@@ -271,7 +271,188 @@ const u8 dMap_HIO_prm_res_src_s::m_other[0x2f0] = {
     0x41, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00,
     0x41, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-const dMpath_HIO_n::list_s dMap_HIO_c::l_list = {dMap_HIO_c::l_listData, 0xb1};
+
+const dMpath_HIO_n::listData_s dMap_HIO_c::l_listData[] = {
+    { dMpath_HIO_n::TYPE_START_NODE2, "", "リソース[パレット]", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■背景■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■背景[アイコン]■", "・背景<アイコン>", &dMap_HIO_c::m_prm_hio.palette[0], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■背景[ダンジョン]■", "・背景<ダンジョン時>", &dMap_HIO_c::m_prm_hio.palette[1], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■背景[フィールド]■", "・背景<フィールド時>", &dMap_HIO_c::m_prm_hio.palette[44], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■未到達部屋■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・床1", &dMap_HIO_c::m_prm_hio.palette[2], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・床2", &dMap_HIO_c::m_prm_hio.palette[3], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・黒<奈落>", &dMap_HIO_c::m_prm_hio.palette[4], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・入禁<進入禁止>", &dMap_HIO_c::m_prm_hio.palette[5], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・水", &dMap_HIO_c::m_prm_hio.palette[6], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・ライン<領域色には含まれません>", &dMap_HIO_c::m_prm_hio.palette[7], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・毒", &dMap_HIO_c::m_prm_hio.palette[8], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■未到達部屋■", "・炎", &dMap_HIO_c::m_prm_hio.palette[9], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■到達部屋■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・床1", &dMap_HIO_c::m_prm_hio.palette[10], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・床2", &dMap_HIO_c::m_prm_hio.palette[11], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・黒<奈落>", &dMap_HIO_c::m_prm_hio.palette[12], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・入禁<進入禁止>", &dMap_HIO_c::m_prm_hio.palette[13], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・水", &dMap_HIO_c::m_prm_hio.palette[14], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・ライン<領域色には含まれません>", &dMap_HIO_c::m_prm_hio.palette[15], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・毒", &dMap_HIO_c::m_prm_hio.palette[16], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■到達部屋■", "・炎", &dMap_HIO_c::m_prm_hio.palette[17], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■プレイヤー在籍部屋■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・床1", &dMap_HIO_c::m_prm_hio.palette[18], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・床2", &dMap_HIO_c::m_prm_hio.palette[19], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・黒<奈落>", &dMap_HIO_c::m_prm_hio.palette[20], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・入禁<進入禁止>", &dMap_HIO_c::m_prm_hio.palette[21], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・水", &dMap_HIO_c::m_prm_hio.palette[22], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・ライン<領域色には含まれません>", &dMap_HIO_c::m_prm_hio.palette[23], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・毒", &dMap_HIO_c::m_prm_hio.palette[24], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤー在籍部屋■", "・炎", &dMap_HIO_c::m_prm_hio.palette[25], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ドア <プレイヤー在籍部屋>■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ドア <プレイヤー在籍部屋>■", "・背景", &dMap_HIO_c::m_prm_hio.palette[26], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ドア <プレイヤー在籍部屋>■", "・本体", &dMap_HIO_c::m_prm_hio.palette[27], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ドア <プレイヤー在籍部屋以外>■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ドア <プレイヤー在籍部屋以外>■", "・背景", &dMap_HIO_c::m_prm_hio.palette[28], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ドア <プレイヤー在籍部屋以外>■", "・本体", &dMap_HIO_c::m_prm_hio.palette[29], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■宝箱■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■宝箱■", "・本体", &dMap_HIO_c::m_prm_hio.palette[33], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■宝箱■", "・本体<プレイヤー在籍部屋以外>", &dMap_HIO_c::m_prm_hio.palette[34], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■プレイヤーカーソル■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■プレイヤーカーソル■", "・カーソル", &dMap_HIO_c::m_prm_hio.palette[30], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■入室位置■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■入室位置■", "・入室位置", &dMap_HIO_c::m_prm_hio.palette[31], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■入室位置■", "・入室位置<プレイヤー在籍部屋以外>", &dMap_HIO_c::m_prm_hio.palette[32], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■鍵■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■鍵■", "・鍵[本体]", &dMap_HIO_c::m_prm_hio.palette[35], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ボス■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ボス■", "・ボス[本体]", &dMap_HIO_c::m_prm_hio.palette[36], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■NPC■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■NPC■", "・NPC[本体]", &dMap_HIO_c::m_prm_hio.palette[37], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■目的地■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■目的地■", "・目的地[本体]", &dMap_HIO_c::m_prm_hio.palette[38], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ステージ出入り口■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ステージ出入り口■", "・色1", &dMap_HIO_c::m_prm_hio.palette[39], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ステージ出入り口■", "・色2", &dMap_HIO_c::m_prm_hio.palette[40], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ステージ出入り口LV8■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ステージ出入り口LV8■", "・色1", &dMap_HIO_c::m_prm_hio.palette[41], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ステージ出入り口LV8■", "・色2", &dMap_HIO_c::m_prm_hio.palette[42], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "", "・はぐれ天空人[本体]", &dMap_HIO_c::m_prm_hio.palette[43], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ナイトストーカ結界■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ナイトストーカ結界<実際にはこのパレット色は未使用>■", "・境界線0", &dMap_HIO_c::m_prm_hio.palette[45], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■ナイトストーカ結界<実際にはこのパレット色は未使用>■", "・境界線1", &dMap_HIO_c::m_prm_hio.palette[46], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■フィールドマップ時縁取り■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■フィールドマップ時縁取り■", "・黒縁0", &dMap_HIO_c::m_prm_hio.palette[47], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■フィールドマップ時縁取り■", "・黒縁1", &dMap_HIO_c::m_prm_hio.palette[48], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■フィールドマップ時縁取り■", "・黒縁2", &dMap_HIO_c::m_prm_hio.palette[49], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGB5A3, "■フィールドマップ時縁取り■", "・黒縁3", &dMap_HIO_c::m_prm_hio.palette[50], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_END_ALL_NODES, "", "パレット", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_START_NODE2, "", "リソース[パレット以外]", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■枠線の縁取り■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "・枠線の縁取りの線の本数", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "", "", &dMap_HIO_c::m_prm_hio.field_0xe2, 0.0f, 4.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "・枠線の縁取りの線の太さ", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "  枠線に対しての加算値になっています。ただし0=描画無し", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "  値は1/6ピクセル単位です", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "  外枠は自分の居る場所が12それ以外は6です", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "↓下になるほど描画優先順位が高くなります", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■フィールドマップの縁取り0■", "0", &dMap_HIO_c::m_prm_hio.fmap_border_0, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■フィールドマップの縁取り1■", "1", &dMap_HIO_c::m_prm_hio.fmap_border_1, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■フィールドマップの縁取り2■", "2", &dMap_HIO_c::m_prm_hio.fmap_border_2, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■フィールドマップの縁取り3■", "3", &dMap_HIO_c::m_prm_hio.fmap_border_3, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■カーソルの大きさ調節■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "みかけ上のドットの大きさを指定できます", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_F32, "■カーソルの大きさ調節■", "mCursorSize", &dMap_HIO_c::m_prm_hio.cursor_size, 1.0f, 128.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "■ナイトストーカー結界■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "・線1", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■ナイトストーカー結界1", "点滅周期", &dMap_HIO_c::m_prm_hio.ns_barrier1_flash_timer, 0.0f, 360.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_U8, "■ナイトストーカー結界1", "線太さ", &dMap_HIO_c::m_prm_hio.ns_barrier1_line_width, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGBA, "■ナイトストーカー結界1", "・色0", &dMap_HIO_c::m_prm_hio.ns_barrier1_color_0, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGBA, "■ナイトストーカー結界1", "・色1", &dMap_HIO_c::m_prm_hio.ns_barrier1_color_1, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_LABEL, "", "・線2", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_S16, "■ナイトストーカー結界2", "点滅周期", &dMap_HIO_c::m_prm_hio.ns_barrier2_flash_timer, 0.0f, 360.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_U8, "■ナイトストーカー結界2", "太さ", &dMap_HIO_c::m_prm_hio.ns_barrier2_line_width, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGBA, "■ナイトストーカー結界2", "・色0", &dMap_HIO_c::m_prm_hio.ns_barrier2_color_0, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_SLIDER_RGBA, "■ナイトストーカー結界2", "・色1", &dMap_HIO_c::m_prm_hio.ns_barrier2_color_1, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_END_ALL_NODES, "", "", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■■エリアマップ関連[リソース以外]■■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■スイッチ地形の強制ONOFF■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・ONで↓有効", &dMap_HIO_c::m_prm_hio.other.field_0x10, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・強制的にON,OFF", &dMap_HIO_c::m_prm_hio.other.field_0x11, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■地形位置確認用■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x0, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "・right", &dMap_HIO_c::m_prm_hio.other.field_0x4, -150000.0f, 150000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x8, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "・top", &dMap_HIO_c::m_prm_hio.other.field_0xc, -150000.0f, 150000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■マップOFFSET変更■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x12, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "", &dMap_HIO_c::m_prm_hio.other.field_0x14, -50000.0f, 50000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "", &dMap_HIO_c::m_prm_hio.other.field_0x18, -50000.0f, 50000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■テスト■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "・ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x1c, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■フィールド屋外部屋切り替えスムーススクロール■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "・以下フレーム数\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_U8, "", "・ウエイト", &dMap_HIO_c::m_prm_hio.other.field_0x1d, 1.0f, 200.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_U8, "", "・縁取り消失", &dMap_HIO_c::m_prm_hio.other.field_0x1e, 1.0f, 200.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_U8, "", "・スクロール", &dMap_HIO_c::m_prm_hio.other.field_0x1f, 1.0f, 200.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_U8, "", "・縁取り出現", &dMap_HIO_c::m_prm_hio.other.field_0x20, 1.0f, 200.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■デバック用全部屋表示スイッチ■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x21, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■枠線の縁取り■\r\n", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x22, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■マップの表示範囲調整■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "・フィールドマップ時", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "表示範囲を調整するときはONにする", &dMap_HIO_c::m_prm_hio.other.field_0x24, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "", &dMap_HIO_c::m_prm_hio.other.field_0x28, 100.0f, 100000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "・ダンジョンマップ時", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "表示範囲を調整するときはONにする", &dMap_HIO_c::m_prm_hio.other.field_0x2c, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "", &dMap_HIO_c::m_prm_hio.other.field_0x30, 100.0f, 50000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■マップデバック用■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "マップの中心をプレイヤーの座標にする", &dMap_HIO_c::m_prm_hio.other.field_0x23, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■マップサイズチェック用■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x34, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_S16, "", "ラインの太さ", &dMap_HIO_c::m_prm_hio.other.field_0x36, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■ステージサイズチェック用■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x38, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_S16, "", "ラインの太さ", &dMap_HIO_c::m_prm_hio.other.field_0x3a, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■部屋サイズチェック用■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x3c, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_S16, "", "ラインの太さ", &dMap_HIO_c::m_prm_hio.other.field_0x3e, 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■アイコンサイズ■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x40, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "宝箱", &dMap_HIO_c::m_prm_hio.other.iconSize[0], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "ダンジョン出入り口", &dMap_HIO_c::m_prm_hio.other.iconSize[1], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "小さな鍵", &dMap_HIO_c::m_prm_hio.other.iconSize[2], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "ボス", &dMap_HIO_c::m_prm_hio.other.iconSize[3], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "光の雫", &dMap_HIO_c::m_prm_hio.other.iconSize[4], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "目的地", &dMap_HIO_c::m_prm_hio.other.iconSize[5], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "ダンジョン出入口LV8", &dMap_HIO_c::m_prm_hio.other.iconSize[6], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "NPC(猿)", &dMap_HIO_c::m_prm_hio.other.iconSize[7], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "馬車", &dMap_HIO_c::m_prm_hio.other.iconSize[8], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "鉄玉", &dMap_HIO_c::m_prm_hio.other.iconSize[9], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "光の玉", &dMap_HIO_c::m_prm_hio.other.iconSize[10], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "雪男", &dMap_HIO_c::m_prm_hio.other.iconSize[11], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "雪女", &dMap_HIO_c::m_prm_hio.other.iconSize[12], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "あやつり石像", &dMap_HIO_c::m_prm_hio.other.iconSize[13], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "はぐれ天空人", &dMap_HIO_c::m_prm_hio.other.iconSize[14], 0.0f, 255.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "部屋単独描画チェック", &dMap_HIO_c::m_prm_hio.other.iconSize[15], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_COMBOBOX_U8, "", "部屋番号", &dMap_HIO_c::m_prm_hio.other.iconSize[16], 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_LABEL, "", "■アイコン優先順位チェック■", NULL, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_CHECKBOX, "", "ONで有効", &dMap_HIO_c::m_prm_hio.other.field_0x8a, 1.0f, 1.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "宝箱", &dMap_HIO_c::m_prm_hio.other.iconPriority[0], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "ステージ出入り口", &dMap_HIO_c::m_prm_hio.other.iconPriority[1], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "小さな鍵", &dMap_HIO_c::m_prm_hio.other.iconPriority[2], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "ボス", &dMap_HIO_c::m_prm_hio.other.iconPriority[3], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "光の雫", &dMap_HIO_c::m_prm_hio.other.iconPriority[4], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "目的地", &dMap_HIO_c::m_prm_hio.other.iconPriority[5], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "Lv8出入り口", &dMap_HIO_c::m_prm_hio.other.iconPriority[8], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "NPC(猿)", &dMap_HIO_c::m_prm_hio.other.iconPriority[9], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "馬車", &dMap_HIO_c::m_prm_hio.other.iconPriority[10], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "鉄玉", &dMap_HIO_c::m_prm_hio.other.iconPriority[11], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "光の玉", &dMap_HIO_c::m_prm_hio.other.iconPriority[12], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "雪男", &dMap_HIO_c::m_prm_hio.other.iconPriority[13], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "雪女", &dMap_HIO_c::m_prm_hio.other.iconPriority[14], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "あやつり石像", &dMap_HIO_c::m_prm_hio.other.iconPriority[15], -5000.0f, 5000.0f, },
+    { dMpath_HIO_n::TYPE_TEMP_SLIDER_F32, "", "はぐれ天空人", &dMap_HIO_c::m_prm_hio.other.iconPriority[16], -5000.0f, 5000.0f, },
+};
+
+const dMpath_HIO_n::list_s dMap_HIO_c::l_list = {dMap_HIO_c::l_listData, 177};
 
 void dMap_HIO_list_c::copySrcToHio() {
     if (!dMap_HIO_c::m_res_src_p) {
@@ -281,10 +462,11 @@ void dMap_HIO_list_c::copySrcToHio() {
     dMpath_RGBA_c color;
     for (int i = 0; i < 51; i++) {
         color.setRGB5A3_palDt(dMap_HIO_c::m_res_src_p->palette_data[i]);
-        dMap_HIO_c::m_prm_hio.field_0x0[i] = color.getGXColor();
+        dMap_HIO_c::m_prm_hio.palette[i] = color.getGXColor();
     }
-    memcpy(dMap_HIO_c::m_prm_hio.field_0xcc, &dMap_HIO_c::m_res_src_p->field_0x198, 0x24);
-    memcpy(&dMap_HIO_c::m_prm_hio.field_0xf0, &dMap_HIO_prm_res_src_s::m_other, 0x2f0);
+
+    memcpy(&dMap_HIO_c::m_prm_hio.ns_barrier1_color_0, &dMap_HIO_c::m_res_src_p->field_0x198, 0x24);
+    memcpy(&dMap_HIO_c::m_prm_hio.other, &dMap_HIO_prm_res_src_s::m_other, sizeof(dMap_HIO_prm_other_s));
 }
 
 void dMap_HIO_list_c::copyHioToDst() {
@@ -294,13 +476,15 @@ void dMap_HIO_list_c::copyHioToDst() {
 
     dMpath_RGB5A3_palDt_c pal_data;
     for (int i = 0; i < 51; i++) {
-        pal_data.setGXColor(dMap_HIO_c::m_prm_hio.field_0x0[i]);
+        pal_data.setGXColor(dMap_HIO_c::m_prm_hio.palette[i]);
         dMap_HIO_prm_res_dst_s::m_res->palette_data[i] = pal_data.getRGB5A3_palDt_s();
     }
-    memcpy(&dMap_HIO_prm_res_dst_s::m_res->field_0x198, dMap_HIO_c::m_prm_hio.field_0xcc, 0x24);
-    memcpy(&dMap_HIO_prm_res_dst_s::m_other, &dMap_HIO_c::m_prm_hio.field_0xf0, 0x2f0);
+
+    memcpy(&dMap_HIO_prm_res_dst_s::m_res->field_0x198, &dMap_HIO_c::m_prm_hio.ns_barrier1_color_0, 0x24);
+    memcpy(&dMap_HIO_prm_res_dst_s::m_other, &dMap_HIO_c::m_prm_hio.other, sizeof(dMap_HIO_prm_other_s));
+
     if (dMap_c::m_mySelfPointer && dMap_c::m_mySelfPointer->getStayType() == 0) {
-        pal_data.setGXColor(dMap_HIO_c::m_prm_hio.field_0x0[44]);
+        pal_data.setGXColor(dMap_HIO_c::m_prm_hio.palette[44]);
         dMap_HIO_prm_res_dst_s::m_res->palette_data[1] = pal_data.getRGB5A3_palDt_s();
     }
 }
@@ -308,12 +492,14 @@ void dMap_HIO_list_c::copyHioToDst() {
 void dMap_HIO_list_c::copyBufToHio(const char* param_1) {
     dMap_prm_res_s* r29 = dMap_HIO_prm_res_dst_s::m_res;
     memcpy(r29, param_1, 0x1bc);
+
     dMpath_RGBA_c color;
     for (int i = 0; i < 51; i++) {
         color.setRGB5A3_palDt(r29->palette_data[i]);
-        dMap_HIO_c::m_prm_hio.field_0x0[i] = color.getGXColor();
+        dMap_HIO_c::m_prm_hio.palette[i] = color.getGXColor();
     }
-    memcpy(dMap_HIO_c::m_prm_hio.field_0xcc, &r29->field_0x198, 0x24);
+
+    memcpy(&dMap_HIO_c::m_prm_hio.ns_barrier1_color_0, &r29->field_0x198, 0x24);
 }
 #endif
 
@@ -328,7 +514,7 @@ f32 renderingAmap_c::getIconSize(u8 i_typeGroup) const {
     f32 iconSize = l_iconSize[i_typeGroup];
 #if DEBUG
     if (dMap_HIO_prm_res_dst_s::m_other.field_0x40) {
-        iconSize = dMap_HIO_prm_res_dst_s::m_other.field_0x44[i_typeGroup] / 100.0f;
+        iconSize = dMap_HIO_prm_res_dst_s::m_other.iconSize[i_typeGroup] / 100.0f;
     }
 #endif
     return iconSize;
@@ -735,7 +921,7 @@ const Vec* dMap_c::getIconPosition(dTres_c::typeGroupData_c* i_data) const {
         u8 r29 = i_data->getTypeGroupNo();
         if (r29 < 17) {
             Vec local_24 = *i_data->getPos();
-            local_24.x += dMap_HIO_prm_res_dst_s::m_other.field_0x8c[r29];
+            local_24.x += dMap_HIO_prm_res_dst_s::m_other.iconPriority[r29];
             i_data->setPos(local_24);
         }
     }
@@ -1001,10 +1187,10 @@ bool renderingAmap_c::isDrawIconSingle2(dTres_c::data_s const* i_data, bool para
 
 #if DEBUG
 void dMap_c::beforeDrawPath() {
-    if (dMap_HIO_c::m_prm_hio.field_0xf0.field_0x0) {
+    if (dMap_HIO_c::m_prm_hio.other.field_0x0) {
         static const GXColor roomSizeColor = {92, 0, 0, 0};
         GXSetMisc(GX_MT_XF_FLUSH,0);
-        f32 f31 = dMap_HIO_c::m_prm_hio.field_0xf0.field_0x4;
+        f32 f31 = dMap_HIO_c::m_prm_hio.other.field_0x4;
         f32 f29 = dMpath_c::getMinZ();
         f32 f28 = dMpath_c::getMaxZ();
         setTevSettingNonTextureDirectColor();
@@ -1022,10 +1208,10 @@ void dMap_c::beforeDrawPath() {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
         GXSetMisc(GX_MT_XF_FLUSH, 8);
     }
-    if (dMap_HIO_c::m_prm_hio.field_0xf0.field_0x8) {
+    if (dMap_HIO_c::m_prm_hio.other.field_0x8) {
         static const GXColor roomSizeColor = {92, 0, 0, 0};
         GXSetMisc(GX_MT_XF_FLUSH,0);
-        f32 f30 = dMap_HIO_c::m_prm_hio.field_0xf0.field_0xc;
+        f32 f30 = dMap_HIO_c::m_prm_hio.other.field_0xc;
         f32 f27 = dMpath_c::getMinX();
         f32 f26 = dMpath_c::getMaxX();
         setTevSettingNonTextureDirectColor();
@@ -1841,13 +2027,13 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
         mCenterX = i_centerX;
         mCenterZ = i_centerZ;
     }
-    if (dMap_HIO_c::m_prm_hio.field_0xf0.field_0x12) {
+    if (dMap_HIO_c::m_prm_hio.other.field_0x12) {
         calcMapCenterXZ(field_0x80, &mCenterX, &mCenterZ);
         calcMapCmPerTexel(field_0x80, &field_0x58);
         f32 local_90, local_94;
         getPack(field_0x80, &local_90, &local_94);
-        local_90 += dMap_HIO_c::m_prm_hio.field_0xf0.field_0x14;
-        local_94 += dMap_HIO_c::m_prm_hio.field_0xf0.field_0x18;
+        local_90 += dMap_HIO_c::m_prm_hio.other.field_0x14;
+        local_94 += dMap_HIO_c::m_prm_hio.other.field_0x18;
         mCenterX += local_90;
         mCenterZ -= local_94;
         OS_REPORT("mCenterX<%10.3f>mCenterZ<%10.3f>\n", mCenterX, mCenterZ);

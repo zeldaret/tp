@@ -23,7 +23,8 @@ struct dMap_HIO_prm_other_s {
     /* 0x21 */ u8 field_0x21;
     /* 0x22 */ u8 field_0x22;
     /* 0x23 */ u8 field_0x23;
-    /* 0x24 */ u8 field_0x24[0x2C - 0x24];
+    /* 0x24 */ u8 field_0x24[0x28 - 0x24];
+    /* 0x28 */ f32 field_0x28;
     /* 0x2C */ u8 field_0x2c;
     /* 0x30 */ f32 field_0x30;
     /* 0x34 */ u8 field_0x34;
@@ -35,12 +36,11 @@ struct dMap_HIO_prm_other_s {
     /* 0x3D */ u8 field_0x3d;
     /* 0x3E */ s16 field_0x3e;
     /* 0x40 */ u8 field_0x40;
-    /* 0x41 */ u8 field_0x41[0x44 - 0x41];
-    /* 0x44 */ f32 field_0x44[17];
+    /* 0x44 */ f32 iconSize[17];
     /* 0x88 */ u8 field_0x88;
     /* 0x89 */ u8 field_0x89;
     /* 0x8A */ u8 field_0x8a;
-    /* 0x8C */ f32 field_0x8c[17];
+    /* 0x8C */ f32 iconPriority[17];
     /* 0xD0 */ u8 field_0xd0[0x114 - 0xD0];
     /* 0x114 */ dTres_c::typeGroupData_c field_0x114[1];
     /* 0x130 */ u8 field_0x130[0x2f0 - 0x130];
@@ -77,9 +77,22 @@ struct dMap_prm_res_s {
 };
 
 struct dMap_prm_hio_s {
-    /* 0x00 */ GXColor field_0x0[51];
-    /* 0xCC */ u8 field_0xcc[0x24];
-    /* 0xF0 */ dMap_HIO_prm_other_s field_0xf0;
+    /* 0x00 */ GXColor palette[51];
+    /* 0xCC */ GXColor ns_barrier1_color_0;
+    /* 0xD0 */ GXColor ns_barrier1_color_1;
+    /* 0xD4 */ GXColor ns_barrier2_color_0;
+    /* 0xD8 */ GXColor ns_barrier2_color_1;
+    /* 0xDC */ u8 ns_barrier1_line_width;
+    /* 0xDD */ u8 ns_barrier2_line_width;
+    /* 0xDE */ s16 ns_barrier1_flash_timer;
+    /* 0xE0 */ s16 ns_barrier2_flash_timer;
+    /* 0xE2 */ s16 field_0xe2;
+    /* 0xE4 */ s16 fmap_border_0;
+    /* 0xE6 */ s16 fmap_border_1;
+    /* 0xE8 */ s16 fmap_border_2;
+    /* 0xEA */ s16 fmap_border_3;
+    /* 0xEC */ f32 cursor_size;
+    /* 0xF0 */ dMap_HIO_prm_other_s other;
 };
 
 struct dMap_HIO_prm_res_src_s {
@@ -256,7 +269,7 @@ public:
     /* 0x08 */ dMap_HIO_list_c mList;
 
     static dMap_HIO_c* mMySelfPointer;
-    static const u8 l_listData[];
+    static const dMpath_HIO_n::listData_s l_listData[];
     static const dMpath_HIO_n::list_s l_list;
     static dMap_prm_res_s* m_res_src_p;
     static dMap_prm_hio_s m_prm_hio;
