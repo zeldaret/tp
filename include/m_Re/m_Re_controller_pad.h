@@ -1,6 +1,10 @@
 #ifndef M_RE_CONTROLLER_PAD_H
 #define M_RE_CONTROLLER_PAD_H
 
+#include "global.h"
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+
 #include <revolution/mtx.h>
 #include <revolution/kpad.h>
 
@@ -194,5 +198,7 @@ public:
     static motorWave_t m_motorWave[WPAD_MAX_CONTROLLERS];
     static int m_cal_value;
 };
+
+#endif // PLATFORM_WII || PLATFORM_SHIELD
 
 #endif /* M_RE_CONTROLLER_PAD_H */

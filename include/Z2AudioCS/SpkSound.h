@@ -5,7 +5,10 @@
 #include "JSystem/JAudio2/JASGadget.h"
 #include "JSystem/JAudio2/JASHeapCtrl.h"
 #include "JSystem/JSupport/JSUList.h"
-#include <revolution/types.h>
+
+#ifndef WPAD_MAX_CONTROLLERS
+#define WPAD_MAX_CONTROLLERS 4
+#endif
 
 class SpkSound;
 

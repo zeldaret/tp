@@ -4608,7 +4608,7 @@ static void play_camera(dmg_rod_class* i_this) {
         i_this->field_0x141a = i_this->field_0x1418 - daAlink_getAlinkActorClass()->getFishingRodAngleY();
         i_this->field_0x140c = i_this->play_cam_fovy;
         break;
-    case 5:
+    case 5: {
         sp70 = 1;
         cLib_addCalc2(&i_this->field_0x141c, 400.0f + BREG_F(7), 0.1f, (20.0f + YREG_F(8)) * i_this->camera_morf_rate);
 
@@ -4737,7 +4737,8 @@ static void play_camera(dmg_rod_class* i_this) {
             }
         }
         break;
-    case 10:
+    }
+    case 10: {
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         sp174.x = (25.0f + (100.0f + DREG_F(0))) - 50.0f;
         sp174.y = (10.0f + DREG_F(1)) - 10.0f;
@@ -4784,7 +4785,8 @@ static void play_camera(dmg_rod_class* i_this) {
         }
         i_this->field_0xf78 = 0.05f;
         break;
-    case 11:
+    }
+    case 11: {
         cLib_addCalc2(&i_this->play_cam_fovy, 55.0f + DREG_F(6), 0.05f, 1.0f);
 
         cMtx_YrotS(*calc_mtx, daAlink_getAlinkActorClass()->getFishingRodAngleY());
@@ -4819,7 +4821,8 @@ static void play_camera(dmg_rod_class* i_this) {
         i_this->field_0xf78 = 0.05f;
         i_this->timers[1] = 20;
         break;
-    case 20:
+    }
+    case 20: {
         i_this->play_cam_fovy = 40.0f + DREG_F(18);
 
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
@@ -4852,7 +4855,8 @@ static void play_camera(dmg_rod_class* i_this) {
             i_this->play_cam_timer = 15;
         }
         break;
-    case 30:
+    }
+    case 30: {
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         sp174.x = (25.0f + (100.0f + DREG_F(0))) - 50.0f;
         sp174.y = (10.0f + DREG_F(1)) - 10.0f;
@@ -4892,7 +4896,8 @@ static void play_camera(dmg_rod_class* i_this) {
 
         i_this->field_0xf78 = 0.05f;
         break;
-    case 900:
+    }
+    case 900: {
         if (!actor->eventInfo.checkCommandDemoAccrpt()) {
             fopAcM_orderPotentialEvent(actor, 2, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_CANDEMO_e);
@@ -4923,7 +4928,8 @@ static void play_camera(dmg_rod_class* i_this) {
         i_this->field_0x1404 = -cM_atan2s(sp174.y, JMAFastSqrt(SQUARE(sp174.x) + SQUARE(sp174.z)));
         i_this->field_0x1464 = sp174.abs();
         i_this->play_cam_center_target = camera0->view.lookat.center;
-    case 901:
+    }
+    case 901: {
         if (daAlink_getAlinkActorClass()->checkCanoeRide()) {
             fopAc_ac_c* sp24 = fopAcM_SearchByID(i_this->boat_actor_id);
             cLib_addCalc0(&sp24->speedF, 1.0f, 1.0f + TREG_F(11));
@@ -5011,14 +5017,16 @@ static void play_camera(dmg_rod_class* i_this) {
         }
         break;
 
-    case 950:
+    }
+    case 950: {
         i_this->play_cam_mode = 951;
         i_this->play_cam_timer = 0;
         i_this->play_cam_fovy = 60.0f;
         i_this->play_cam_center = actor->current.pos;
         i_this->play_cam_center.y += AREG_F(7) - 25.0f;
         // fallthrough
-    case 951:
+    }
+    case 951: {
         dComIfGp_setDoStatusForce(34, 0);
         i_this->field_0xf78 = 0.1f + TREG_F(19);
 
@@ -5110,7 +5118,8 @@ static void play_camera(dmg_rod_class* i_this) {
             }
         }
         break;
-    case 1000:
+    }
+    case 1000: {
         if (!actor->eventInfo.checkCommandDemoAccrpt()) {
             fopAcM_orderPotentialEvent(actor, 2, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_CANDEMO_e);
@@ -5122,7 +5131,8 @@ static void play_camera(dmg_rod_class* i_this) {
         i_this->msgflow.init(actor, 0x2CA, 0, NULL);
         camera->mCamera.Stop();
         camera->mCamera.SetTrimSize(1);
-    case 1001:
+    }
+    case 1001: {
         if (daAlink_getAlinkActorClass()->checkCanoeRide()) {
             fopAc_ac_c* boat = fopAcM_SearchByID(i_this->boat_actor_id);
             cLib_addCalc0(&boat->speedF, 1.0f, 1.0f + TREG_F(11));
@@ -5133,7 +5143,8 @@ static void play_camera(dmg_rod_class* i_this) {
             i_this->play_cam_mode = 1002;
         }
         break;
-    case 1002:
+    }
+    case 1002: {
         if (i_this->play_cam_timer >= 1) {
             u8 sp8 = 0;
             if (i_this->play_cam_timer == 1) {
@@ -5157,7 +5168,8 @@ static void play_camera(dmg_rod_class* i_this) {
             }
         }
         break;
-    case 1050:
+    }
+    case 1050: {
         if (!actor->eventInfo.checkCommandDemoAccrpt()) {
             fopAcM_orderPotentialEvent(actor, 2, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_CANDEMO_e);
@@ -5176,7 +5188,8 @@ static void play_camera(dmg_rod_class* i_this) {
         camera->mCamera.Stop();
         camera->mCamera.SetTrimSize(1);
         // fallthrough
-    case 1051:
+    }
+    case 1051: {
         if (daAlink_getAlinkActorClass()->checkCanoeRide()) {
             fopAc_ac_c* boat = fopAcM_SearchByID(i_this->boat_actor_id);
             cLib_addCalc0(&boat->speedF, 1.0f, 1.0f + TREG_F(11));
@@ -5187,7 +5200,8 @@ static void play_camera(dmg_rod_class* i_this) {
             i_this->play_cam_mode = 1052;
         }
         break;
-    case 1052:
+    }
+    case 1052: {
         if (i_this->play_cam_timer >= 1) {
             if (i_this->play_cam_timer == 1) {
                 if (dMsgObject_getSelectCursorPos() == 0) {
@@ -5208,7 +5222,8 @@ static void play_camera(dmg_rod_class* i_this) {
             i_this->msgflow.doFlow(actor, NULL, 0);
         }
         break;
-    case 1053:
+    }
+    case 1053: {
         if (i_this->msgflow.doFlow(actor, NULL, 0)) {
             dComIfGp_event_reset();
             camera->mCamera.Start();
@@ -5217,7 +5232,8 @@ static void play_camera(dmg_rod_class* i_this) {
             i_this->input_cooldown = 30;
         }
         break;
-    case 1055:
+    }
+    case 1055: {
         if (i_this->msgflow.doFlow(actor, NULL, 0)) {
             if (dMsgObject_getSelectCursorPos() != 0) {
                 dComIfGp_event_reset();
@@ -5231,7 +5247,8 @@ static void play_camera(dmg_rod_class* i_this) {
             }
         }
         break;
-    case 1058:
+    }
+    case 1058: {
         if (i_this->play_cam_timer >= 5) {
             if (i_this->play_cam_timer == 5) {
                 i_this->msgflow.init(actor, 0x2C8, 0, NULL);
@@ -5249,6 +5266,7 @@ static void play_camera(dmg_rod_class* i_this) {
             }
         }
         break;
+    }
     }
 
     if (i_this->play_cam_mode != 0) {
@@ -5317,9 +5335,10 @@ static void play_camera_u(dmg_rod_class* i_this) {
     // debug indicates these case bodies are likely unscoped despite containing declarations
     // (due to extra an b instruction at the end)
     switch (i_this->play_cam_mode) {
-    case 0:
+    case 0: {
         break;
-    case 1:
+    }
+    case 1: {
         i_this->play_cam_mode = 2;
         camera->mCamera.Stop();
         i_this->play_cam_timer = 0;
@@ -5333,7 +5352,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
         i_this->play_cam_center = sp10->view.lookat.center;
         i_this->camera_morf_rate = 1000.0f;
         /* fallthrough */
-    case 2:
+    }
+    case 2: {
         sp14 = 1;
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         spCC.x = 0.0f;
@@ -5369,7 +5389,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
         cLib_addCalc2(&i_this->play_cam_center.z, spA8.z, 0.2f, var_f31);
         cLib_addCalc2(&i_this->play_cam_fovy, 55.0f, 0.2f, 2.0f);
         break;
-    case 3:
+    }
+    case 3: {
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         spCC.x = 0.0f;
         spCC.y = 250.0f + WREG_F(0);
@@ -5396,7 +5417,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
         i_this->play_cam_timer = 0;
         daAlink_getAlinkActorClass()->fishingCastWaitAnimeStart();
         /* fallthrough */
-    case 4:
+    }
+    case 4: {
         cam_3d_morf(i_this, 0.1f);
         cLib_addCalc2(&i_this->camera_morf_rate, 0.1f, 1.0f, 0.02f);
 
@@ -5406,7 +5428,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
 
         cLib_addCalc2(&i_this->play_cam_fovy, 55.0f, 0.2f, 2.0f);
         break;
-    case 5:
+    }
+    case 5: {
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         spCC.x = 0.0f;
         spCC.y = 150.0f + ZREG_F(2);
@@ -5430,7 +5453,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
         i_this->play_cam_mode = 6;
         i_this->play_cam_timer = 0;
         /* fallthrough */
-    case 6:
+    }
+    case 6: {
         cam_3d_morf(i_this, 0.1f);
         cLib_addCalc2(&i_this->camera_morf_rate, 0.1f, 1.0f, 0.01f);
 
@@ -5471,10 +5495,12 @@ static void play_camera_u(dmg_rod_class* i_this) {
 
         cLib_addCalc2(&i_this->play_cam_fovy, i_this->field_0x140c, 0.05f, 2.0f);
         break;
-    case 10:
+    }
+    case 10: {
         daAlink_getAlinkActorClass()->fishingCastWaitAnimeStop();
         i_this->play_cam_mode = 11;
         i_this->play_cam_timer = 0;
+    }
     case 11: {
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
         spCC.x = ZREG_F(16) - 100.0f;
@@ -5495,8 +5521,9 @@ static void play_camera_u(dmg_rod_class* i_this) {
         break;
     }
     // debug indicates this case body is unscoped despite containing declarations
-    case 20:
-    case 21:
+    case 20: {
+    }
+    case 21: {
         if (!actor->eventInfo.checkCommandDemoAccrpt()) {
             fopAcM_orderPotentialEvent(actor, 2, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_CANDEMO_e);
@@ -5651,10 +5678,12 @@ static void play_camera_u(dmg_rod_class* i_this) {
         }
         (void)0;
         break;
-    case 90:
+    }
+    case 90: {
         sp18 = 1;
         break;
-    case 1000:
+    }
+    case 1000: {
         if (!actor->eventInfo.checkCommandDemoAccrpt()) {
             fopAcM_orderPotentialEvent(actor, 2, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_CANDEMO_e);
@@ -5667,7 +5696,8 @@ static void play_camera_u(dmg_rod_class* i_this) {
 
         camera->mCamera.Stop();
         camera->mCamera.SetTrimSize(1);
-    case 1001:
+    }
+    case 1001: {
         if (i_this->msgflow.doFlow(actor, NULL, 0)) {
             dComIfGp_event_reset();
             i_this->play_cam_mode = 0;
@@ -5680,6 +5710,7 @@ static void play_camera_u(dmg_rod_class* i_this) {
             }
         }
         break;
+    }
     }
 
     if (sp18 != 0) {

@@ -236,18 +236,11 @@ static u32 l_texCoord[338] = {
 
 #include "cr/core/dol/table.inc"
 
-static void* pal_d = (void*)&l_Egnd_mantPAL;
-
-static void* tex_d[2] = {
-    (void*)&l_Egnd_mantTEX,
-    (void*)&l_Egnd_mantTEX_U,
-};
-
 static char lbl_277_bss_0;
 
 void daMant_packet_c::draw() {
-    void* image = tex_d[0];
-    void* lut = pal_d;
+    void* image = (void*)l_Egnd_mantTEX;
+    void* lut = (void*)l_Egnd_mantPAL;
 
     j3dSys.reinitGX();
     GXSetNumIndStages(0);

@@ -5,7 +5,7 @@
 
 #include "m_Do/machine.h" // IWYU pragma: keep
 
-#include <gf/GFPixel.h>
+#include <dolphin/gf/GFPixel.h>
 #include <dolphin/gx.h>
 #include "JSystem/J3DGraphAnimator/J3DMaterialAnm.h"
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
@@ -2857,7 +2857,6 @@ void mDoExt_3DlineMat1_c::update(int param_0, f32 param_1, _GXColor& param_2, u1
         sp_38++;
     }
 }
-#include "assets/l_mat2DL__d_a_grass.h"
 
 void mDoExt_3DlineMat2_c::setMaterial() {
     j3dSys.reinitGX();

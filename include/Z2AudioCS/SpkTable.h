@@ -2,8 +2,6 @@
 #define Z2AUDIOCS_SPKTABLE_H
 
 #include "JSystem/JUtility/JUTAssert.h"
-#include <revolution/types.h>
-#include <revolution/wpad.h>
 
 struct SpkTableParams {
     /* 0x00 */ u16 mWaveNum;

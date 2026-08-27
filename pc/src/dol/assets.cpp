@@ -1,5 +1,5 @@
-#include "utility/pc_dol_assets.h"
-#include "utility/pc_embedded_blob.h"
+#include "cr/core/dol/assets.hpp"
+#include "rainfall/platform/pc.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -8,9 +8,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "utility/log.hpp"
-//#include "utility/paths.h"
-//COURAGE_FILENAME_LOGGER();
+#include "cr/utility/log.hpp"
 
 namespace {
 
@@ -38,7 +36,7 @@ std::string s_gameDataDir;
 std::unordered_map<std::string, std::pair<unsigned char*, size_t>> s_relCache;
 
 bool LoadFile(const char* path, unsigned char** outBuf, size_t* outSize) {
-    FILE* f = pc_fopen(path, "rb");
+    FILE* f = fopen(path, "rb");
     if (!f) return false;
     fseek(f, 0, SEEK_END);
     long sz = ftell(f);
@@ -81,7 +79,7 @@ bool ParseDol(unsigned char* buf, size_t bufSize, DolImage* img) {
 
 bool TryRelPath(const std::string& base, const char* relName, std::string* outPath) {
     std::string p = base + "/" + relName + ".rel";
-    FILE* f = pc_fopen(p.c_str(), "rb");
+    FILE* f = fopen(p.c_str(), "rb");
     if (f) { fclose(f); *outPath = std::move(p); return true; }
     return false;
 }

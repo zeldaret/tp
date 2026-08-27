@@ -6,7 +6,7 @@
 #else
 #include <dolphin/dolphin.h>
 #endif
-#include <gf/GFPixel.h>
+#include <dolphin/gf/GFPixel.h>
 
 #include "JSystem/JHostIO/JORFile.h"
 #include "JSystem/JHostIO/JORServer.h"

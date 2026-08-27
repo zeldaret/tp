@@ -1,6 +1,10 @@
 #ifndef D_CURSOR_MNG_H
 #define D_CURSOR_MNG_H
 
+#include "global.h"
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "m_Do/m_Do_graphic.h"
 #include "m_Re/m_Re_controller_pad.h"
@@ -137,5 +141,7 @@ private:
     /* 0x08 */ list_c m_obj_list;
     /* 0x10 */ bool is_csr_on;
 };
+
+#endif // PLATFORM_WII || PLATFORM_SHIELD
 
 #endif /* D_CURSOR_MNG_H */

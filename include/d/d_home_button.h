@@ -1,6 +1,10 @@
 #ifndef D_HOME_BUTTON_H
 #define D_HOME_BUTTON_H
 
+#include "global.h"
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+
 #include <revolution/hbm.h>
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 
@@ -30,5 +34,7 @@ public:
     /* 0x78 */ u32 field_0x78;
     /* 0x7C */ u8 field_0x7c;
 };
+
+#endif // PLATFORM_WII || PLATFORM_SHIELD
 
 #endif /* D_HOME_BUTTON_H */

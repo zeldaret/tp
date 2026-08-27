@@ -73,6 +73,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 target_include_directories(courage PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${GAME_ROOT}/include"
+    "${GAME_ROOT}/src"
     "${GAME_ROOT}/libs/JSystem/include"
     "${GAME_ROOT}/external/rainfall/include"
     "${GAME_ROOT}/external/rainfall/external/stb"
