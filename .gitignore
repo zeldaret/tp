@@ -1,6 +1,7 @@
 # IDE folders
-.idea/
-.vs/
+.*/
+!.github/
+!.vscode/
 
 # Caches
 __pycache__
@@ -39,3 +40,10 @@ compile_commands.json
 
 # ISOs
 *.iso
+*.rvz
+*.ciso
+*.gcz
+*.wia
+*.wbfs
+*.nfs
+*.tgc
