@@ -15,7 +15,7 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include "JSystem/JUtility/JUTAssert.h"
 #include <ai.h>
-#include <os.h>
+#include <dolphin/os.h>
 #include <stdint.h>
 
 s16* JASDriver::sDmaDacBuffer[3];

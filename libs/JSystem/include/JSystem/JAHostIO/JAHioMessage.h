@@ -2,7 +2,7 @@
 #define JAHIOMESSAGE_H
 
 #include <JSystem/JHostIO/JORMContext.h>
-#include <types.h>
+#include <dolphin/types.h>
 
 class JAHioNode;
 class JORMContext;

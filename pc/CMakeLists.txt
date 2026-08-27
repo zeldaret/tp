@@ -1,0 +1,152 @@
+cmake_minimum_required(VERSION 3.13)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 11)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Enable compile_commands.json generation" FORCE)
+
+project(CourageReborn VERSION 0.1.0 LANGUAGES C CXX)
+
+if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
+    set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
+    set(CMAKE_SHARED_LIBRARY_RUNTIME_CXX_FLAG "-Wl,-rpath,")
+    enable_language(OBJC)
+    enable_language(OBJCXX)
+endif()
+
+set(GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
+
+# =============================================================================
+# Options
+# =============================================================================
+
+option(USE_CPM "Fallback to CPM if a dependency isn't found" ON)
+option(USE_TRACY "Enable Tracy profiler (requires having Tracy installed)" OFF)
+
+# =============================================================================
+# Source Files
+# =============================================================================
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/game.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
+
+# =============================================================================
+# Target - Executable & App Bundle
+# =============================================================================
+
+if(APPLE)
+    add_executable(courage MACOSX_BUNDLE ${GAME_SOURCES} ${PORT_SOURCES})
+    set_target_properties(courage PROPERTIES
+        OUTPUT_NAME "CourageReborn"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${MAC_BUNDLE_ID}"
+        MACOSX_BUNDLE_BUNDLE_NAME "${APP_NAME}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${APP_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${APP_VERSION}"
+        MACOSX_BUNDLE_EXECUTABLE_NAME "CourageReborn"
+        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${MAC_BUNDLE_ID}"
+    )
+else()
+    add_executable(courage ${GAME_SOURCES} ${PORT_SOURCES})
+    set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
+endif()
+
+# TEMPORARY: Version hard-coded to VERSION_GCN_USA
+target_compile_definitions(courage PUBLIC VERSION=0)
+
+# =============================================================================
+# Architecture detection (32-bit / 64-bit)
+# =============================================================================
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
+
+# =============================================================================
+# Dependencies
+# =============================================================================
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
+
+# =============================================================================
+# Include Directories
+# =============================================================================
+
+target_include_directories(courage PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${GAME_ROOT}/include"
+    "${GAME_ROOT}/libs/JSystem/include"
+    "${GAME_ROOT}/external/rainfall/include"
+    "${GAME_ROOT}/external/rainfall/external/stb"
+)
+
+if(MSVC)
+    target_compile_options(courage PRIVATE
+        /permissive
+        /wd4244 /wd4267 /wd4305 /wd4996 /wd5033 /wd4005 /wd4838
+        /we4302 /we4311 /we4312
+        /bigobj)
+    target_compile_definitions(courage PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+
+# =============================================================================
+# Helper Libraries & Linking
+# =============================================================================
+
+if(WIN32)
+    target_link_libraries(courage PRIVATE
+        -Wl,--whole-archive
+        rainfall
+        -Wl,--no-whole-archive)
+elseif(APPLE)
+    target_link_libraries(courage PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,rainfall>")
+else()
+    target_link_libraries(courage PRIVATE rainfall)
+endif()
+
+target_link_libraries(courage PRIVATE
+    siphon
+    rainfall
+    $<$<TARGET_EXISTS:sanitizers>:sanitizers>
+)
+
+if(APPLE)
+    target_link_libraries(courage PRIVATE "-framework CoreFoundation")
+endif()
+
+if(WIN32)
+    target_link_libraries(courage PRIVATE dbghelp)
+endif()
+
+
+# =============================================================================
+# Versioning
+# =============================================================================
+
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/cr/version.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/cr_version.hpp
+)
+
+# =============================================================================
+# Post-Build Assets & Dynamic Libraries Copying
+# =============================================================================
+
+foreach(_runtime_dep dxcompiler dxildll)
+    if(TARGET ${_runtime_dep})
+        add_custom_command(TARGET courage POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:${_runtime_dep}>" "$<TARGET_FILE_DIR:courage>"
+            VERBATIM)
+    endif()
+endforeach()
+
+if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
+    get_target_property(_dxc_loc DirectXShaderCompiler::dxcompiler IMPORTED_LOCATION)
+    if(_dxc_loc)
+        get_filename_component(_dxc_dir "${_dxc_loc}" DIRECTORY)
+        set_property(TARGET courage APPEND PROPERTY BUILD_RPATH "${_dxc_dir}")
+        add_custom_command(TARGET courage POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${_dxc_loc}" "$<TARGET_FILE_DIR:courage>"
+            VERBATIM)
+    endif()
+endif()

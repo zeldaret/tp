@@ -1,7 +1,7 @@
 #ifndef D_D_PATH_H
 #define D_D_PATH_H
 
-#include <types.h>
+#include <dolphin/types.h>
 #include <mtx.h>
 
 class cBgS_PolyInfo;

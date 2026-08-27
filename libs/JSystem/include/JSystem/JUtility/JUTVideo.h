@@ -2,8 +2,8 @@
 #define JUTVIDEO_H
 
 #include <gx.h>
-#include <os.h>
-#include <os.h>
+#include <dolphin/os.h>
+#include <dolphin/os.h>
 
 typedef u8 (*Pattern)[2];
 

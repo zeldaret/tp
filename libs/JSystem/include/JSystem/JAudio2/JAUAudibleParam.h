@@ -1,7 +1,7 @@
 #ifndef JAUAUDIBLEPARAM_H
 #define JAUAUDIBLEPARAM_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 /**
  * @ingroup jsystem-jaudio

@@ -1,7 +1,7 @@
 #ifndef JMATRIGONOMETRIC_H
 #define JMATRIGONOMETRIC_H
 
-#include <types.h>
+#include <dolphin/types.h>
 #include <cmath>
 #include <utility>
 

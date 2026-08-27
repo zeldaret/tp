@@ -5,7 +5,7 @@
 #include "SSystem/SComponent/c_sxyz.h"
 #include "d/d_bg_w_base.h"
 #include <mtx.h>
-#include <types.h>
+#include <dolphin/types.h>
 
 class cBgS_GrpPassChk;
 class cBgS_PolyPassChk;

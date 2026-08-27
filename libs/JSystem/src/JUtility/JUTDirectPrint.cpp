@@ -2,7 +2,7 @@
 
 #include "JSystem/JUtility/JUTDirectPrint.h"
 #include <cstdio>
-#include <os.h>
+#include <dolphin/os.h>
 #include "global.h"
 #include "angle_utils.h"
 

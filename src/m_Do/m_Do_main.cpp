@@ -976,7 +976,7 @@ static u8 mainThreadStack[MAIN_THREAD_STACK_SIZE];
 
 OSThread mainThread;
 
-void main(int argc, const char* argv[]) {
+void tp_main(int argc, const char* argv[]) {
     OSThread* current_thread = OSGetCurrentThread();
 #if PLATFORM_GCN
     u8* stack = mainThreadStack;

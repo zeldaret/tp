@@ -3,7 +3,7 @@
 
 #include <cstring>
 #include "SSystem/SComponent/c_xyz.h"
-#include <os.h>
+#include <dolphin/os.h>
 #include "global.h"
 #include "d/d_item_data.h"
 #include "JSystem/JUtility/JUTAssert.h"

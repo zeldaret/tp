@@ -1,7 +1,7 @@
 #ifndef JASCRITICALSECTION_H
 #define JASCRITICALSECTION_H
 
-#include <os.h>
+#include <dolphin/os.h>
 
 /**
  * @ingroup jsystem-jaudio

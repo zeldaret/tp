@@ -2,7 +2,7 @@
 #define JASDSPINTERFACE_H
 
 #include <cstdint>
-#include <types.h>
+#include <dolphin/types.h>
 
 /**
  * Amount of separate audio channels (i.e. individual playbacks, voices) the DSP can mix at once.

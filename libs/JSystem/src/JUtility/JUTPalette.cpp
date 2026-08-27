@@ -2,7 +2,7 @@
 
 #include "JSystem/JUtility/JUTPalette.h"
 #include <gx.h>
-#include <os.h>
+#include <dolphin/os.h>
 
 void JUTPalette::storeTLUT(GXTlut param_0, ResTLUT* tlut) {
     if (tlut == NULL) {

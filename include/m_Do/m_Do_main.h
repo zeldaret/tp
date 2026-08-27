@@ -2,7 +2,7 @@
 #define M_DO_M_DO_MAIN_H
 
 #include "JSystem/JKernel/JKRExpHeap.h"
-#include <os.h>
+#include <dolphin/os.h>
 
 class JKRExpHeap;
 
@@ -84,5 +84,7 @@ struct mDoMain {
     static OSTime sHungUpTime;
     static s8 developmentMode;
 };
+
+void tp_main(int argc, const char* argv[]);
 
 #endif /* M_DO_M_DO_MAIN_H */

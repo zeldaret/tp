@@ -1,7 +1,7 @@
 #ifndef D_D_ITEM_H
 #define D_D_ITEM_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 #if PLATFORM_WII
 #define SELECT_ITEMS_COUNT 4

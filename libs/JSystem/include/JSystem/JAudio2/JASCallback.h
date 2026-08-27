@@ -1,7 +1,7 @@
 #ifndef JASCALLBACK_H
 #define JASCALLBACK_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 typedef s32 JASCallback(void*);
 

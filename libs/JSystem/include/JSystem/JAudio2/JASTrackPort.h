@@ -1,7 +1,7 @@
 #ifndef JASTRACKPORT_H
 #define JASTRACKPORT_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 /**
  * @ingroup jsystem-jaudio

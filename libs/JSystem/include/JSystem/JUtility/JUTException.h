@@ -5,7 +5,7 @@
 #include "JSystem/JUtility/JUTGamePad.h"
 #include <cstdarg>
 #include <gx.h>
-#include <os.h>
+#include <dolphin/os.h>
 #include "global.h"
 
 typedef struct _GXRenderModeObj GXRenderModeObj;

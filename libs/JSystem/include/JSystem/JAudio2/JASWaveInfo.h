@@ -1,7 +1,7 @@
 #ifndef JASWAVEINFO_H
 #define JASWAVEINFO_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JASWaveArc;
 

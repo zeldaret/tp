@@ -1,7 +1,7 @@
 #ifndef JORREFLEXIBLE_H
 #define JORREFLEXIBLE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 #include "JSystem/JHostIO/JORServer.h"
 
 struct JOREvent;

@@ -1,7 +1,7 @@
 #ifndef JPARESOURCE_H
 #define JPARESOURCE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 class JKRHeap;
 struct JPAEmitterWorkData;

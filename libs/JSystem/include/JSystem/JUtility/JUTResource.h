@@ -1,7 +1,7 @@
 #ifndef JUTRESOURCE_H
 #define JUTRESOURCE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 class JKRArchive;
 class JSUInputStream;

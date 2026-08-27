@@ -1,7 +1,7 @@
 #ifndef DSPTASK_H
 #define DSPTASK_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 void DspBoot(void (*requestCallback)(void*));
 void DspFinishWork(u16 param_0);

@@ -9,7 +9,7 @@
 #include "JSystem/JKernel/JKRDecomp.h"
 #include "JSystem/JUtility/JUTException.h"
 #include <cstring>
-#include <os.h>
+#include <dolphin/os.h>
 #include <vi.h>
 #include <stdint.h>
 

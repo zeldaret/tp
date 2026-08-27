@@ -1,7 +1,7 @@
 #ifndef JHIHIOASYNC_H
 #define JHIHIOASYNC_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JHIContext;
 

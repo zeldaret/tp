@@ -1,7 +1,7 @@
 #ifndef JPAEXTRASHAPE_H
 #define JPAEXTRASHAPE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JPAEmitterWorkData;
 class JPABaseParticle;

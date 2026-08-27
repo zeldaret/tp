@@ -1,7 +1,7 @@
 #ifndef JGADGET_DEFINE_H
 #define JGADGET_DEFINE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,7 +1,7 @@
 #ifndef JASMUTEX_H
 #define JASMUTEX_H
 
-#include <os.h>
+#include <dolphin/os.h>
 
 /**
  * @ingroup jsystem-jaudio

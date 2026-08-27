@@ -1,7 +1,7 @@
 #ifndef JPALIST_H
 #define JPALIST_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 /**
  * @ingroup jsystem-jparticle

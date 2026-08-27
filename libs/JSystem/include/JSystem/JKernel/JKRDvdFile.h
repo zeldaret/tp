@@ -3,8 +3,8 @@
 
 #include "JSystem/JKernel/JKRFile.h"
 #include <dvd.h>
-#include <os.h>
-#include <os.h>
+#include <dolphin/os.h>
+#include <dolphin/os.h>
 
 struct OSThread;
 

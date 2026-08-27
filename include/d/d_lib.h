@@ -3,7 +3,7 @@
 
 #include "SSystem/SComponent/c_xyz.h"
 #include <mtx.h>
-#include <os.h>
+#include <dolphin/os.h>
 
 class fopAc_ac_c;
 

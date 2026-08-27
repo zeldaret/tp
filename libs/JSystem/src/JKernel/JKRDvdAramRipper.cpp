@@ -7,8 +7,8 @@
 #include "JSystem/JKernel/JKRDecomp.h"
 #include "JSystem/JKernel/JKRDvdFile.h"
 #include "JSystem/JSupport/JSUFileStream.h"
-#include <os.h>
-#include <os.h>
+#include <dolphin/os.h>
+#include <dolphin/os.h>
 #include <vi.h>
 #include "global.h"
 #include <cstring>

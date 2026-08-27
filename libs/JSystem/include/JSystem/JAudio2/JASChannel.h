@@ -7,7 +7,7 @@
 #include "JSystem/JAudio2/JASOscillator.h"
 #include "JSystem/JAudio2/JASSoundParams.h"
 #include "JSystem/JAudio2/JASWaveInfo.h"
-#include <os.h>
+#include <dolphin/os.h>
 
 struct JASDSPChannel;
 

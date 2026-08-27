@@ -1,7 +1,7 @@
 #ifndef DSPPROC_H
 #define DSPPROC_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 void DSPReleaseHalt2(u32 msg);
 void DsetupTable(u32 channelCount, u32 channelBufferAddress, u32 param_2, u32 param_3, u32 param_4);

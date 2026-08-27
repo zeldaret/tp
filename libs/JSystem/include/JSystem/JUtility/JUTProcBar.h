@@ -2,7 +2,7 @@
 #define JUTPROCBAR_H
 
 #include "JSystem/JUtility/TColor.h"
-#include <os.h>
+#include <dolphin/os.h>
 
 class JKRHeap;
 

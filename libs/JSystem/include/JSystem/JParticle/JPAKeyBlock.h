@@ -1,7 +1,7 @@
 #ifndef JPAKEYBLOCK_H
 #define JPAKEYBLOCK_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 /**
  * @ingroup jsystem-jparticle

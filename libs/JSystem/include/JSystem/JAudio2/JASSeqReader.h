@@ -1,7 +1,7 @@
 #ifndef JASSEQREADER_H
 #define JASSEQREADER_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 #define JAS_SEQ_STACK_SIZE 8
 

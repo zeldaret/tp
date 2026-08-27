@@ -1,7 +1,7 @@
 #ifndef JASSEQPARSER_H
 #define JASSEQPARSER_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JASTrack;
 

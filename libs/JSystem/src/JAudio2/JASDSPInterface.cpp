@@ -9,7 +9,7 @@
 #include "JSystem/JAudio2/osdsp_task.h"
 #include "JSystem/JAudio2/JASCriticalSection.h"
 #include "JSystem/JKernel/JKRSolidHeap.h"
-#include <os.h>
+#include <dolphin/os.h>
 
 JASDsp::TChannel* JASDsp::CH_BUF;
 

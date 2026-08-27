@@ -1,7 +1,7 @@
 #ifndef JPAEXTEXSHAPE_H
 #define JPAEXTEXSHAPE_H
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JPAEmitterWorkData;
 

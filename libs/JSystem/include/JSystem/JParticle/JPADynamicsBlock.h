@@ -3,7 +3,7 @@
 
 #include "JSystem/JGeometry.h"
 
-#include <types.h>
+#include <dolphin/types.h>
 
 struct JPAEmitterWorkData;
 
