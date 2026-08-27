@@ -5,9 +5,6 @@ void RunGame(int argc, const char* argv[]) {
 }
 
 int main(int argc, const char* argv[]) {
-
-
-
     RunGame(argc,argv);
 
     #ifdef _WIN32

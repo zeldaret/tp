@@ -2504,66 +2504,261 @@ bool daKago_c::executeFirstDemo() {
 
     int unkFlag1;
     switch (mDemoMode) {
-    case 0:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
+        case 0: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
 
-        cLib_chaseAngleS(&field_0x6bc, 0x1400, 0x40);
-        cLib_chaseF(&field_0x6cc, 1250.0f, 6.7f);
-        cLib_chaseF(&field_0x6d0, -400.0f, 7.1f);
+            cLib_chaseAngleS(&field_0x6bc, 0x1400, 0x40);
+            cLib_chaseF(&field_0x6cc, 1250.0f, 6.7f);
+            cLib_chaseF(&field_0x6d0, -400.0f, 7.1f);
 
-        offset.set(0.0f, field_0x6d0, field_0x6cc);
-        cLib_offsetPos(&mDemoCamEye, &current.pos, shape_angle.y + field_0x6bc, &offset);
+            offset.set(0.0f, field_0x6d0, field_0x6cc);
+            cLib_offsetPos(&mDemoCamEye, &current.pos, shape_angle.y + field_0x6bc, &offset);
 
-        unkXyz1.set(0.0f, -200.0f, 400.0f);
-        cLib_chasePos(&field_0x680, unkXyz1, 4.0f);
-        cLib_offsetPos(&mDemoCamCenter, &current.pos, shape_angle.y, &field_0x680);
+            unkXyz1.set(0.0f, -200.0f, 400.0f);
+            cLib_chasePos(&field_0x680, unkXyz1, 4.0f);
+            cLib_offsetPos(&mDemoCamCenter, &current.pos, shape_angle.y, &field_0x680);
 
-        mDemoCamFovy = 70.0f;
+            mDemoCamFovy = 70.0f;
 
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
 
-        if (field_0x728 < 10) {
-            setMidnaTagPos();
-            if (field_0x728 == 0) {
-                mDemoMode = 1;
-                return 1;
+            if (field_0x728 < 10) {
+                setMidnaTagPos();
+                if (field_0x728 == 0) {
+                    mDemoMode = 1;
+                    return 1;
+                }
             }
+
+            break;
         }
+        case 1: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
 
-        break;
-    case 1:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
+            cLib_chaseAngleS(&field_0x6bc, 0x1000, 0x20);
 
-        cLib_chaseAngleS(&field_0x6bc, 0x1000, 0x20);
+            offset.set(0.0f, 0.0f, field_0x6cc);
+            cLib_offsetPos(&mDemoCamEye, &current.pos, shape_angle.y + field_0x6bc, &offset);
 
-        offset.set(0.0f, 0.0f, field_0x6cc);
-        cLib_offsetPos(&mDemoCamEye, &current.pos, shape_angle.y + field_0x6bc, &offset);
+            if (field_0x728 < 70) {
+                cLib_addCalcPos(&mDemoCamCenter, midnaPos, 0.5f, 10.0f, 10.0f);
+            } else {
+                mDemoCamCenter = current.pos;
+            }
 
-        if (field_0x728 < 70) {
-            cLib_addCalcPos(&mDemoCamCenter, midnaPos, 0.5f, 10.0f, 10.0f);
-        } else {
-            mDemoCamCenter = current.pos;
-        }
-
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-        setMidnaTagPos();
-
-        if (field_0x728 == 30) {
-            setBck(dRes_ID_E_YC_BCK_YC_HANGED_WAIT_e, 2, 10.0f, 1.0f);
-        }
-
-        if (field_0x728 > 30) {
-            cLib_chaseF(&field_0x6cc, 350.0f, 4.0f);
-            cLib_addCalcAngleS(&mHeadRotZ, -0x800, 8, 0x100, 0x10);
-        } else {
-            cLib_chaseF(&field_0x6cc, 350.0f, 6.0f);
-            cLib_addCalcAngleS(&mHeadRotZ, 0x400, 8, 0x200, 0x10);
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+            setMidnaTagPos();
 
             if (field_0x728 == 30) {
-                setMidnaRideOn();
+                setBck(dRes_ID_E_YC_BCK_YC_HANGED_WAIT_e, 2, 10.0f, 1.0f);
             }
 
-            if (field_0x728 == 20) {
+            if (field_0x728 > 30) {
+                cLib_chaseF(&field_0x6cc, 350.0f, 4.0f);
+                cLib_addCalcAngleS(&mHeadRotZ, -0x800, 8, 0x100, 0x10);
+            } else {
+                cLib_chaseF(&field_0x6cc, 350.0f, 6.0f);
+                cLib_addCalcAngleS(&mHeadRotZ, 0x400, 8, 0x200, 0x10);
+
+                if (field_0x728 == 30) {
+                    setMidnaRideOn();
+                }
+
+                if (field_0x728 == 20) {
+                    if (mType == TYPE_NORMAL) {
+                        mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
+                    } else {
+                        mSound.startCreatureVoice(Z2SE_EN_YC_V_NAKU, -1);
+                    }
+                }
+
+                if (field_0x728 == 0) {
+                    mDemoMode = 2;
+
+                    return true;
+                }
+            }
+            break;
+        }
+        case 2: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 3);
+
+            setMidnaTagPos();
+            cLib_addCalcPos(&mDemoCamCenter, midnaPos, 0.5f, 10.0f, 10.0f);
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+
+            mMsgFlow.doFlow(this, NULL, 0);
+
+            if (field_0x728 != 0) {
+                if (field_0x728 == 1) {
+                    setBck(dRes_ID_E_YC_BCK_YC_FLY_WL_e, 2, 20.0f, 1.0f);
+                }
+
+                if (mMsgFlow.getNowMsgNo() == 0x1774) {
+                    setBck(dRes_ID_E_YC_BCK_YC_FLY_WL_e, 2, 20.0f, 1.0f);
+                    field_0x728 = 0;
+                }
+            }
+
+            if (mMsgFlow.getNowMsgNo() == 0x1775) {
+                mDemoMode = 3;
+                return true;
+            }
+
+            break;
+        }
+        case 3: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 3);
+
+            setMidnaTagPos();
+            cLib_addCalcAngleS(
+                &mHeadRotZ, cLib_targetAngleX(&current.pos, &playerPos) / 4,
+                8, 0x100, 0x10);
+
+            // adding braces to the switch case for this decl regresses debug match
+            s16 targetYaw = cLib_targetAngleY(&current.pos, &playerPos) - shape_angle.y;
+            cLib_addCalcAngleS(
+                &mHeadRotY, targetYaw / 4,
+                8, 0x100, 0x10);
+
+            if (mMsgFlow.doFlow(this, NULL, 0)) {
+                mDemoMode = 4;
+                return true;
+            }
+
+            break;
+        }
+        case 4: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
+
+            cLib_addCalcAngleS(&mHeadRotZ, 0, 8, 0x100, 0x10);
+            cLib_addCalcAngleS(&mHeadRotY, 0, 8, 0x100, 0x10);
+
+            cLib_chaseF(&field_0x6cc, -300.0f, 10.0f);
+
+            mDoMtx_stack_c::transS(playerPos);
+            mDoMtx_stack_c::YrotM(field_0x6bc);
+            mDoMtx_stack_c::transM(0.0f, 300.0f, field_0x6cc);
+            mDoMtx_stack_c::multVecZero(&field_0x6a4);
+
+            cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 4, 0x800, 0x100);
+            cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 4, 0x1000, 0x100);
+            shape_angle.y = current.angle.y;
+            shape_angle.x = current.angle.x;
+
+            cLib_chaseF(&mFlySpeed, 20.0f, 1.0f);
+
+            speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
+            speed.y = -mFlySpeed * cM_ssin(current.angle.x);
+            mDemoCamCenter += speed;
+            mDemoCamEye += speed;
+
+            offset.set(0.0f, 200.0f, -500.0f);
+            cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
+            cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
+            offset.set(0.0f, 0.0f, 0.0f);
+
+            cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
+            cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
+
+            mDemoCamFovy = 70.0f;
+
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+
+            if (field_0x6a4.abs(current.pos) < 100.0f) {
+                mDemoMode = 5;
+                return true;
+            }
+
+            break;
+        }
+        case 5: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
+
+            cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 4, 0x800, 0x100);
+            cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 4, 0x400, 0x100);
+            shape_angle.y = current.angle.y;
+            shape_angle.x = current.angle.x;
+
+            cLib_chaseF(&mFlySpeed, 20.0f, 1.0f);
+            speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
+
+            speed.y = -mFlySpeed * cM_ssin(current.angle.x);
+            mDemoCamCenter += speed;
+            mDemoCamEye += speed;
+
+            offset.set(400.0f, 50.0f, -300.0f);
+            cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
+            cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
+
+            offset.set(0.0f, 50.0f, 0.0f);
+            cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
+            cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
+
+            mDemoCamFovy = 70.0f;
+
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+
+            if (field_0x6a4.abs(current.pos) < 100.0f) {
+                mDemoMode = 6;
+                return true;
+            }
+            break;
+        }
+        case 6: {
+            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
+
+            cLib_addCalcAngleS(&current.angle.x, -0x2000, 8, 0x100, 0x40);
+            shape_angle.x = current.angle.x;
+            shape_angle.y = current.angle.y;
+
+            speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
+            speed.y = -mFlySpeed * cM_ssin(current.angle.x);
+
+            if (field_0x728 > 120) {
+                mDemoCamCenter += speed;
+                mDemoCamEye += speed;
+
+                offset.set(400.0f, 100.0f, -300.0f);
+                cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
+                cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
+
+                offset.set(0.0f, 100.0f, 0.0f);
+                cLib_offsetPos(&unkXyz1, &playerPos, shape_angle.y, &offset);
+                cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
+            } else {
+                cLib_chaseF(&field_0x6cc, 0.0f, 0.1f);
+
+                mDemoCamCenter += speed;
+                mDemoCamEye += speed * field_0x6cc;
+
+                offset.set(0.0f, 100.0f, 0.0f);
+                cLib_offsetPos(&unkXyz1, &playerPos, shape_angle.y, &offset);
+                cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
+            }
+
+            mDemoCamFovy = 70.0f;
+
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+            if (field_0x728 == 0) {
+                mDemoMode = 7;
+                return true;
+            }
+            break;
+        }
+        case 7:
+        case 8: {
+            unkFlag1 = 0;
+
+            if (mDemoMode == 7 || field_0x6e8 == 0) {
+                if (field_0x728 == 110) {
+                    unkFlag1 = 1;
+                }
+            } else if (mDemoMode == 8 && field_0x728 == 140) {
+                unkFlag1 = 1;
+            }
+
+            if (unkFlag1 != 0) {
                 if (mType == TYPE_NORMAL) {
                     mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
                 } else {
@@ -2571,217 +2766,31 @@ bool daKago_c::executeFirstDemo() {
                 }
             }
 
-            if (field_0x728 == 0) {
-                mDemoMode = 2;
-
-                return true;
-            }
-        }
-        break;
-    case 2:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 3);
-
-        setMidnaTagPos();
-        cLib_addCalcPos(&mDemoCamCenter, midnaPos, 0.5f, 10.0f, 10.0f);
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-
-        mMsgFlow.doFlow(this, NULL, 0);
-
-        if (field_0x728 != 0) {
-            if (field_0x728 == 1) {
-                setBck(dRes_ID_E_YC_BCK_YC_FLY_WL_e, 2, 20.0f, 1.0f);
-            }
-
-            if (mMsgFlow.getNowMsgNo() == 0x1774) {
-                setBck(dRes_ID_E_YC_BCK_YC_FLY_WL_e, 2, 20.0f, 1.0f);
-                field_0x728 = 0;
-            }
-        }
-
-        if (mMsgFlow.getNowMsgNo() == 0x1775) {
-            mDemoMode = 3;
-            return true;
-        }
-
-        break;
-    case 3:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 3);
-
-        setMidnaTagPos();
-        cLib_addCalcAngleS(
-            &mHeadRotZ, cLib_targetAngleX(&current.pos, &playerPos) / 4,
-            8, 0x100, 0x10);
-
-        // adding braces to the switch case for this decl regresses debug match
-        s16 targetYaw = cLib_targetAngleY(&current.pos, &playerPos) - shape_angle.y;
-        cLib_addCalcAngleS(
-            &mHeadRotY, targetYaw / 4,
-            8, 0x100, 0x10);
-
-        if (mMsgFlow.doFlow(this, NULL, 0)) {
-            mDemoMode = 4;
-            return true;
-        }
-
-        break;
-    case 4:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
-
-        cLib_addCalcAngleS(&mHeadRotZ, 0, 8, 0x100, 0x10);
-        cLib_addCalcAngleS(&mHeadRotY, 0, 8, 0x100, 0x10);
-
-        cLib_chaseF(&field_0x6cc, -300.0f, 10.0f);
-
-        mDoMtx_stack_c::transS(playerPos);
-        mDoMtx_stack_c::YrotM(field_0x6bc);
-        mDoMtx_stack_c::transM(0.0f, 300.0f, field_0x6cc);
-        mDoMtx_stack_c::multVecZero(&field_0x6a4);
-
-        cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 4, 0x800, 0x100);
-        cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 4, 0x1000, 0x100);
-        shape_angle.y = current.angle.y;
-        shape_angle.x = current.angle.x;
-
-        cLib_chaseF(&mFlySpeed, 20.0f, 1.0f);
-
-        speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
-        speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-        mDemoCamCenter += speed;
-        mDemoCamEye += speed;
-
-        offset.set(0.0f, 200.0f, -500.0f);
-        cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
-        cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
-        offset.set(0.0f, 0.0f, 0.0f);
-
-        cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
-        cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
-
-        mDemoCamFovy = 70.0f;
-
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-
-        if (field_0x6a4.abs(current.pos) < 100.0f) {
-            mDemoMode = 5;
-            return true;
-        }
-
-        break;
-    case 5:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
-
-        cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 4, 0x800, 0x100);
-        cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 4, 0x400, 0x100);
-        shape_angle.y = current.angle.y;
-        shape_angle.x = current.angle.x;
-
-        cLib_chaseF(&mFlySpeed, 20.0f, 1.0f);
-        speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
-
-        speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-        mDemoCamCenter += speed;
-        mDemoCamEye += speed;
-
-        offset.set(400.0f, 50.0f, -300.0f);
-        cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
-        cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
-
-        offset.set(0.0f, 50.0f, 0.0f);
-        cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
-        cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
-
-        mDemoCamFovy = 70.0f;
-
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-
-        if (field_0x6a4.abs(current.pos) < 100.0f) {
-            mDemoMode = 6;
-            return true;
-        }
-        break;
-    case 6:
-        dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 2);
-
-        cLib_addCalcAngleS(&current.angle.x, -0x2000, 8, 0x100, 0x40);
-        shape_angle.x = current.angle.x;
-        shape_angle.y = current.angle.y;
-
-        speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
-        speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-
-        if (field_0x728 > 120) {
-            mDemoCamCenter += speed;
-            mDemoCamEye += speed;
-
-            offset.set(400.0f, 100.0f, -300.0f);
-            cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
-            cLib_addCalcPos(&mDemoCamEye, unkXyz1, 0.5f, 10.0f, 3.0f);
-
-            offset.set(0.0f, 100.0f, 0.0f);
-            cLib_offsetPos(&unkXyz1, &playerPos, shape_angle.y, &offset);
-            cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
-        } else {
-            cLib_chaseF(&field_0x6cc, 0.0f, 0.1f);
-
-            mDemoCamCenter += speed;
-            mDemoCamEye += speed * field_0x6cc;
-
-            offset.set(0.0f, 100.0f, 0.0f);
-            cLib_offsetPos(&unkXyz1, &playerPos, shape_angle.y, &offset);
-            cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
-        }
-
-        mDemoCamFovy = 70.0f;
-
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-        if (field_0x728 == 0) {
-            mDemoMode = 7;
-            return true;
-        }
-        break;
-    case 7:
-    case 8:
-        unkFlag1 = 0;
-
-        if (mDemoMode == 7 || field_0x6e8 == 0) {
-            if (field_0x728 == 110) {
-                unkFlag1 = 1;
-            }
-        } else if (mDemoMode == 8 && field_0x728 == 140) {
-            unkFlag1 = 1;
-        }
-
-        if (unkFlag1 != 0) {
-            if (mType == TYPE_NORMAL) {
-                mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
+            if (field_0x728 != 0) {
+                dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 1);
             } else {
-                mSound.startCreatureVoice(Z2SE_EN_YC_V_NAKU, -1);
+                if (mSceneType == SCENE_TYPE_LAKE_HYLIA && setSceneChange(0)) {
+                    mDemoMode = 9;
+                }
             }
         }
+        case 9: {
+            cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 0x10, 0x100, 0x80);
+            cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 0x10, 0x200, 0x80);
+            shape_angle.y = current.angle.y;
+            shape_angle.x = current.angle.x;
 
-        if (field_0x728 != 0) {
-            dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 1);
-        } else {
-            if (mSceneType == SCENE_TYPE_LAKE_HYLIA && setSceneChange(0)) {
-                mDemoMode = 9;
-            }
+            speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
+            speed.y = -mFlySpeed * cM_ssin(current.angle.x);
+
+            offset.set(0.0f, 100.0f, 0.0f);
+            cLib_offsetPos(&mDemoCamCenter, &current.pos, shape_angle.y, &offset);
+
+            mDemoCamFovy = 70.0f;
+
+            camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
+            break;
         }
-    case 9:
-        cLib_addCalcAngleS(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x6a4), 0x10, 0x100, 0x80);
-        cLib_addCalcAngleS(&current.angle.x, -cLib_targetAngleX(&current.pos, &field_0x6a4), 0x10, 0x200, 0x80);
-        shape_angle.y = current.angle.y;
-        shape_angle.x = current.angle.x;
-
-        speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
-        speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-
-        offset.set(0.0f, 100.0f, 0.0f);
-        cLib_offsetPos(&mDemoCamCenter, &current.pos, shape_angle.y, &offset);
-
-        mDemoCamFovy = 70.0f;
-
-        camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-        break;
     }
 
     return false;

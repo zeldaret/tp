@@ -1,7 +1,7 @@
 #ifndef J3DFIFO_H
 #define J3DFIFO_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 #include <gd.h>
 
 inline void J3DFifoLoadBPCmd(u32 regval) {

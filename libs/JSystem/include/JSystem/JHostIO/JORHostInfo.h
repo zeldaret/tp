@@ -4,7 +4,7 @@
 #ifdef __REVOLUTION_SDK__
 #include <revolution.h>
 #else
-#include <dolphin.h>
+#include <dolphin/dolphin.h>
 #endif
 
 #define HOSTINFO_REQ_COMPUTER_NAME 0

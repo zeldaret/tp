@@ -84,8 +84,6 @@ static const char l_cWShdArcName[] = "CWShd";
 
 static const char l_sWShdArcName[] = "SWShd";
 
-#include "d/actor/d_a_alink_HIO.inc"
-
 static const f32 l_boardSlopeAngleMin = 910.0f;
 static const f32 l_boardSlopeRowAngleMin = 2000.0f;
 
@@ -136,8 +134,6 @@ static cXyz l_wolfRopeBaseAnime(0.115164f, 68.336296f, -7.667817f);
 static void dummy_lit_3757() {
     Vec temp = { 0.0f, 0.0f, 0.0f };
 }
-
-#include "d/actor/d_a_alink_HIO_data.inc"
 
 static char const l_worldChangeEventName[16] = "WORLD_CHANGE_IN";
 
@@ -1900,60 +1896,6 @@ static dJntColData_c l_wolfJntColData[] = {
         l_wolfJntColPos16,
     },
 };
-
-#include "d/actor/d_a_alink_link.inc"
-
-#include "d/actor/d_a_alink_cut.inc"
-
-#include "d/actor/d_a_alink_damage.inc"
-
-#include "d/actor/d_a_alink_guard.inc"
-
-#include "d/actor/d_a_alink_bow.inc"
-
-#include "d/actor/d_a_alink_boom.inc"
-
-#include "d/actor/d_a_alink_copyrod.inc"
-
-#include "d/actor/d_a_alink_hvyboots.inc"
-
-#include "d/actor/d_a_alink_bomb.inc"
-
-#include "d/actor/d_a_alink_grab.inc"
-
-#include "d/actor/d_a_alink_sumou.inc"
-
-#include "d/actor/d_a_alink_horse.inc"
-
-#include "d/actor/d_a_alink_canoe.inc"
-
-#include "d/actor/d_a_alink_crawl.inc"
-
-#include "d/actor/d_a_alink_hang.inc"
-
-#include "d/actor/d_a_alink_swim.inc"
-
-#include "d/actor/d_a_alink_iceleaf.inc"
-
-#include "d/actor/d_a_alink_hook.inc"
-
-#include "d/actor/d_a_alink_spinner.inc"
-
-#include "d/actor/d_a_alink_bottle.inc"
-
-#include "d/actor/d_a_alink_kandelaar.inc"
-
-#include "d/actor/d_a_alink_whistle.inc"
-
-#include "d/actor/d_a_alink_ironball.inc"
-
-#include "d/actor/d_a_alink_demo.inc"
-
-#include "d/actor/d_a_alink_effect.inc"
-
-#include "d/actor/d_a_alink_wolf.inc"
-
-#include "d/actor/d_a_alink_swindow.inc"
 
 // TODO: These ctors and dtors below might need to go in a new .inc file that gets included right
 // after d_a_alink_swindow.inc to slightly improve function order?

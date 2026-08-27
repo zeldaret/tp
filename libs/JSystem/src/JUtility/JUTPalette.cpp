@@ -1,7 +1,7 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JUtility/JUTPalette.h"
-#include <gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/os.h>
 
 void JUTPalette::storeTLUT(GXTlut param_0, ResTLUT* tlut) {

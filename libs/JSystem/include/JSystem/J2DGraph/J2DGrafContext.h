@@ -3,7 +3,7 @@
 
 #include "JSystem/JGeometry.h"
 #include "JSystem/JUtility/TColor.h"
-#include <mtx.h>
+#include <dolphin/mtx.h>
 
 /**
  * @ingroup jsystem-j2d

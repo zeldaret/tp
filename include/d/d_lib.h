@@ -2,7 +2,7 @@
 #define D_D_LIB_H
 
 #include "SSystem/SComponent/c_xyz.h"
-#include <mtx.h>
+#include <dolphin/mtx.h>
 #include <dolphin/os.h>
 
 class fopAc_ac_c;

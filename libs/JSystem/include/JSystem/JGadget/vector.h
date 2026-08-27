@@ -2,7 +2,7 @@
 #define VECTOR_H
 
 #include "JSystem/JGadget/std-memory.h"
-#include "types.h"
+#include <dolphin/types.h>
 
 namespace JGadget {
 

@@ -1,7 +1,7 @@
 #ifndef JUTVIDEO_H
 #define JUTVIDEO_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/os.h>
 

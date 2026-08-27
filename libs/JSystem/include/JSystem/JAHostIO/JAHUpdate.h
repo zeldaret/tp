@@ -4,7 +4,7 @@
 #include "JSystem/JAHostIO/JAHioNode.h"
 #include "JSystem/JHostIO/JORMContext.h"
 #include "JSystem/JHostIO/JORServer.h"
-#include "types.h"
+#include <dolphin/types.h>
 
 namespace JAHUpdate {
 

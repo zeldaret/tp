@@ -1,8 +1,8 @@
 #ifndef J2DTEVS_H
 #define J2DTEVS_H
 
-#include <gx.h>
-#include <mtx.h>
+#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
 #include "global.h"
 
 /**

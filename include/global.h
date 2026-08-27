@@ -1,6 +1,9 @@
 #ifndef _global_h_
 #define _global_h_
 
+#include <memory>
+#include "rainfall/platform/pc.h"
+
 // Version ordering defined in configure.py
 #define VERSION_GCN_USA          0
 #define VERSION_GCN_PAL          1
@@ -70,17 +73,6 @@
 #endif
 #else
 #define STATIC_ASSERT(...)
-#endif
-
-#ifndef __MWERKS__
-// Silence clangd errors about MWCC PPC intrinsics by declaring them here.
-extern int __cntlzw(unsigned int);
-extern int __rlwimi(int, int, int, int, int);
-extern void __dcbf(void*, int);
-extern void __dcbz(void*, int);
-extern void __sync();
-extern int __abs(int);
-void* __memcpy(void*, const void*, int);
 #endif
 
 #define FAST_DIV(x, n) (x >> (n / 2))

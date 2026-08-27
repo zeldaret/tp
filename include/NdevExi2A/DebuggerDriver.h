@@ -2,7 +2,7 @@
 #define NDEVEXI2A_DEBUGGERDRIVER_H
 
 #include <dolphin/os.h>
-#include "types.h"
+#include <dolphin/types.h>
 
 typedef void (*MtrCallback)(s32, OSContext*);
 typedef void (*IntrCallback)(s16, OSContext*);

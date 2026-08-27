@@ -2,7 +2,7 @@
 #define _ANGLE_UTILS_H_
 
 #include "global.h"
-#include "types.h"
+#include <dolphin/types.h>
 
 #define VAR_ADD(x, y)  ((x) += (y))
 #define VAR_SUB(x, y)  ((x) -= (y))

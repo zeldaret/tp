@@ -3,7 +3,7 @@
 
 #include <revolution/types.h>
 
-#include "types.h"
+#include <dolphin/types.h>
 
 namespace nw4hbm {
     namespace math {

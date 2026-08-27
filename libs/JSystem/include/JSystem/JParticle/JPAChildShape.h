@@ -1,7 +1,7 @@
 #ifndef JPACHILDSHAPE_H
 #define JPACHILDSHAPE_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 
 struct JPAEmitterWorkData;
 class JPABaseParticle;

@@ -1,7 +1,7 @@
 #ifndef ODEMUEXI_DEBUGGERDRIVER_H
 #define ODEMUEXI_DEBUGGERDRIVER_H
 
-#include "types.h"
+#include <dolphin/types.h>
 
 typedef void (*MTRCallbackType)(int);
 

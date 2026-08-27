@@ -3,7 +3,7 @@
 
 #include <revolution/os.h>
 #include <revolution/types.h>
-#include "types.h"
+#include <dolphin/types.h>
 
 #ifdef __cplusplus
 extern "C" {

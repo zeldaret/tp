@@ -66,7 +66,7 @@ const dCcD_SrcGObjInf daNpc_Kn_c::mCcDObjData = {
     {0},
 };
 
-#include "d/actor/d_a_npc_kn_base.inc"
+#include "d_a_npc_kn_base.inc"
 
 const daNpc_Kn_HIOParam daNpc_Kn_Param_c::m = {
     50.0f,
@@ -5254,9 +5254,9 @@ static int daNpc_Kn_IsDelete(void* i_this) {
     return 1;
 }
 
-#include "d/actor/d_a_npc_kn_teach01.inc"
+#include "d_a_npc_kn_teach01.inc"
 
-#include "d/actor/d_a_npc_kn_teach02.inc"
+#include "d_a_npc_kn_teach02.inc"
 
 static actor_method_class daNpc_Kn_MethodTable = {
     (process_method_func)daNpc_Kn_Create,  (process_method_func)daNpc_Kn_Delete,

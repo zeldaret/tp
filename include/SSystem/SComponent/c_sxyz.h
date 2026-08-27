@@ -1,7 +1,7 @@
 #ifndef C_SXYZ_H
 #define C_SXYZ_H
 
-#include <mtx.h>
+#include <dolphin/mtx.h>
 
 struct SVec {
     s16 x, y, z;
@@ -13,6 +13,10 @@ public:
     ~csXyz() {}
     csXyz() {}
     csXyz(s16, s16, s16);
+#ifdef PLATFORM_PC
+    csXyz(const SVec& v) { x = v.x; y = v.y; z = v.z; }
+    csXyz& operator=(const SVec& v) { x = v.x; y = v.y; z = v.z; return *this; }
+#endif
     csXyz operator+(csXyz&);
     void operator+=(csXyz&);
     csXyz operator-(csXyz&);

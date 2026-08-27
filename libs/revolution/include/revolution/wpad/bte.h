@@ -2,7 +2,7 @@
 #define CONTEXT_BTE_H
 
 #include <stdint.h>
-#include "types.h"
+#include <dolphin/types.h>
 
 // taken from https://github.com/doldecomp/sdk_2009-12-11/blob/main/include/context_bte.h
 

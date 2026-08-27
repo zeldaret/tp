@@ -2,7 +2,7 @@
 #define _REVOLUTION_KPAD_PRIVATE_H_
 
 #include <revolution/kpad.h>
-#include "types.h"
+#include <dolphin/types.h>
 
 static void calc_dpd2pos_scale(KPADInsideStatus* kp);
 void reset_kpad(KPADInsideStatus* kp);

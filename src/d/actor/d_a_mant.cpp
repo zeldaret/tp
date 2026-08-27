@@ -10,11 +10,6 @@
 #include "d/actor/d_a_b_gnd.h"
 #include "d/d_com_inf_game.h"
 
-#include "assets/l_Egnd_mantTEX.h"
-
-#include "assets/l_Egnd_mantTEX_U.h"
-
-#include "assets/l_Egnd_mantPAL.h"
 #include "d/d_s_play.h"
 
 static u32 l_pos[507] = {
@@ -239,7 +234,7 @@ static u32 l_texCoord[338] = {
     0x3F800000, 0x00000000,
 };
 
-#include "assets/l_Egnd_mantDL.h"
+#include "cr/core/dol/table.inc"
 
 static void* pal_d = (void*)&l_Egnd_mantPAL;
 

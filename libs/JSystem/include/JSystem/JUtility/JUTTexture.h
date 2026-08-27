@@ -1,7 +1,7 @@
 #ifndef JUTTEXTURE_H
 #define JUTTEXTURE_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 #include <stdint.h>
 
 class JUTPalette;

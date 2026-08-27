@@ -1,7 +1,7 @@
 #ifndef J3DTRANSFORM_H
 #define J3DTRANSFORM_H
 
-#include <mtx.h>
+#include <dolphin/mtx.h>
 
 struct J3DTextureSRTInfo;
 

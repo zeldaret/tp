@@ -238,7 +238,7 @@ static anmTblPrm const l_btpTWTbl[30] = {
     l_resMATa2[1], -1, l_resWCNa2[1], 7, l_resWONa2[1], 7, l_resWGNa2[1], 7, l_resWANb2[1], 7,
 };
 
-#include "d/actor/d_a_npc_cd2_HIO.inc"
+#include "d_a_npc_cd2_HIO.inc"
 
 daNpcCd2_HIO_c l_Cd2_HIO;
 

@@ -1,7 +1,7 @@
 #ifndef JUTPALETTE_H
 #define JUTPALETTE_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 
 enum JUTTransparency { UNK0, UNK1 };
 

@@ -1,7 +1,7 @@
 #ifndef JOREVENT_H
 #define JOREVENT_H
 
-#include "types.h"
+#include <dolphin/types.h>
 
 class JORReflexible;
 

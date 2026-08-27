@@ -1,7 +1,7 @@
 #ifndef JAHUASNNDATA_H
 #define JAHUASNNDATA_H
 
-#include "types.h"
+#include <dolphin/types.h>
 
 class JORReflexible;
 class JAHControl;

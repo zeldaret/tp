@@ -394,37 +394,39 @@ static void e_gb_damage(e_gb_class* i_this) {
 
     i_this->invulnerabilityTimer = 35;
     switch (i_this->mode) {
-    case 0:
-        i_this->mode = 1;
-        s16 angleDiff = i_this->angleYTarget - actor->current.angle.y;
-        if (angleDiff < 0) {
-            ANGLE_ADD(actor->current.angle.y, KREG_S(6) + 0x2000);
-        } else {
-            ANGLE_SUB(actor->current.angle.y, KREG_S(6) + 0x2000);
-        }
-
-        cMtx_YrotS(*calc_mtx, actor->current.angle.y);
-        work.x = 0.0f;
-        work.y = AREG_F(2) + 50.0f;
-        work.z = AREG_F(1) + 800.0f;
-        MtxPosition(&work, &i_this->currentPosTarget);
-        i_this->currentPosTarget += actor->home.pos;
-        actor->speed.x = fabsf(actor->current.pos.x - i_this->currentPosTarget.x) * 0.2f;
-        actor->speed.y = fabsf(actor->current.pos.y - i_this->currentPosTarget.y) * 0.2f;
-        actor->speed.z = fabsf(actor->current.pos.z - i_this->currentPosTarget.z) * 0.2f;
-        i_this->timer[0] = KREG_S(7) + 15;
-        // fallthrough
-    case 1:
-        if (i_this->timer[0] == 0) {
-            if (actor->health <= 0) {
-                i_this->headAction = HEAD_ACTION_END;
-                i_this->mode = 0;
+        case 0: {
+            i_this->mode = 1;
+            s16 angleDiff = i_this->angleYTarget - actor->current.angle.y;
+            if (angleDiff < 0) {
+                ANGLE_ADD(actor->current.angle.y, KREG_S(6) + 0x2000);
             } else {
-                i_this->headAction = HEAD_ACTION_WAIT;
-                i_this->mode = -2;
+                ANGLE_SUB(actor->current.angle.y, KREG_S(6) + 0x2000);
             }
+
+            cMtx_YrotS(*calc_mtx, actor->current.angle.y);
+            work.x = 0.0f;
+            work.y = AREG_F(2) + 50.0f;
+            work.z = AREG_F(1) + 800.0f;
+            MtxPosition(&work, &i_this->currentPosTarget);
+            i_this->currentPosTarget += actor->home.pos;
+            actor->speed.x = fabsf(actor->current.pos.x - i_this->currentPosTarget.x) * 0.2f;
+            actor->speed.y = fabsf(actor->current.pos.y - i_this->currentPosTarget.y) * 0.2f;
+            actor->speed.z = fabsf(actor->current.pos.z - i_this->currentPosTarget.z) * 0.2f;
+            i_this->timer[0] = KREG_S(7) + 15;
+            // fallthrough
         }
-        break;
+        case 1: {
+            if (i_this->timer[0] == 0) {
+                if (actor->health <= 0) {
+                    i_this->headAction = HEAD_ACTION_END;
+                    i_this->mode = 0;
+                } else {
+                    i_this->headAction = HEAD_ACTION_WAIT;
+                    i_this->mode = -2;
+                }
+            }
+            break;
+        }
     }
 
     cLib_addCalc2(&actor->current.pos.x, i_this->currentPosTarget.x, 0.1f, actor->speed.x);

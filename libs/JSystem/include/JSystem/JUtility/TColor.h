@@ -1,7 +1,7 @@
 #ifndef TCOLOR_H
 #define TCOLOR_H
 
-#include <gx.h>
+#include <dolphin/gx.h>
 
 namespace JUtility {
     

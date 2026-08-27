@@ -1,7 +1,7 @@
 #ifndef JPADRAWINFO_H
 #define JPADRAWINFO_H
 
-#include <mtx.h>
+#include <dolphin/mtx.h>
 
 /**
  * @ingroup jsystem-jparticle

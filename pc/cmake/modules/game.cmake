@@ -3,9 +3,14 @@
 # =============================================================================
 
 set(GAME_SRC_DIRS
-    game
-    libhu
-    msm
+    c
+    d
+    f_ap
+    f_op
+    f_pc
+    m_Do
+    SSystem
+    Z2AudioLib
 )
 
 set(GAME_SOURCES ${GAME_ROOT}/src/m_Do/m_Do_main.cpp)

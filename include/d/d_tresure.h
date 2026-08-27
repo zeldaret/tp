@@ -1,7 +1,7 @@
 #ifndef D_D_TRESURE_H
 #define D_D_TRESURE_H
 
-#include <mtx.h>
+#include <dolphin/mtx.h>
 
 class dTres_c {
 public:

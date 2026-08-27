@@ -4,7 +4,7 @@
 #include "JSystem/JKernel/JKRThread.h"
 #include "JSystem/JUtility/JUTGamePad.h"
 #include <cstdarg>
-#include <gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include "global.h"
 

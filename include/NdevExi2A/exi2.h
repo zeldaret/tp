@@ -1,7 +1,7 @@
 #ifndef NDEVEXI2A_EXI2_H
 #define NDEVEXI2A_EXI2_H
 
-#include "types.h"
+#include <dolphin/types.h>
 
 #ifdef __cplusplus
 extern "C" {

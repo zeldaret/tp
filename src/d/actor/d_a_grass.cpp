@@ -12,8 +12,8 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
-#include "d/actor/d_grass.inc" // IWYU pragma: keep
-#include "d/actor/d_flower.inc"
+#include "d_grass.inc" // IWYU pragma: keep
+#include "d_flower.inc"
 
 static void randam_addcol_set(s16* param_0) {
     s16 temp_r4 = *param_0;

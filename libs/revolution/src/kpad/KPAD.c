@@ -1,7 +1,7 @@
 #include <revolution/kpad.h>
 
 #include <revolution/mtx.h>
-#include "types.h"
+#include <dolphin/types.h>
 #include <cmath>
 #include <cstdio>
 #include <cstring>

@@ -2908,6 +2908,6 @@ const dCcD_SrcGObjInf daNpcT_c::mCcDObjData = {
     {0},
 };
 
-#include "d/actor/d_a_npc2.cpp"
+#include "d_a_npc2.cpp"
 
-#include "d/actor/d_a_npc4.cpp"
+#include "d_a_npc4.cpp"

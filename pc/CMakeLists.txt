@@ -76,6 +76,15 @@ target_include_directories(courage PRIVATE
     "${GAME_ROOT}/libs/JSystem/include"
     "${GAME_ROOT}/external/rainfall/include"
     "${GAME_ROOT}/external/rainfall/external/stb"
+    "${GAME_ROOT}/assets/RZDP01"
+)
+
+target_compile_options(courage PRIVATE
+    $<$<COMPILE_LANGUAGE:C,CXX>:
+        $<$<CXX_COMPILER_ID:MSVC>:/FIglobal.h>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-include>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:global.h>
+    >
 )
 
 if(MSVC)
