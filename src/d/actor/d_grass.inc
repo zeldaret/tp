@@ -16,13 +16,7 @@ const u16 l_M_Hijiki00TEX__height = 31;
 const u16 l_M_kusa05_RGBATEX__width = 31;
 const u16 l_M_kusa05_RGBATEX__height = 31;
 
-#include "cr/core/dol/assets.hpp"
-
-PC_REL_ASSET(l_M_kusa05_RGBATEX, d_a_grass, 0x7680, 0x800);
-PC_REL_ASSET(l_M_Hijiki00TEX,    d_a_grass, 0x7E80, 0x800);
-
-#define l_M_kusa05_RGBATEX (l_M_kusa05_RGBATEX_get())
-#define l_M_Hijiki00TEX    (l_M_Hijiki00TEX_get())
+#include "cr/core/dol/table.inc"
 
 static u8 l_pos[960] = {
     0x3F, 0x4A, 0x56, 0xEF, 0xC2, 0x20, 0x00, 0x00, 0x41, 0xFB, 0x17, 0xE4, 0x41, 0xAA, 0xBB, 0xEA,
@@ -107,13 +101,6 @@ static u8 l_texCoord[160] = {
     0x3F, 0x94, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00, 0xBD, 0xC0, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00,
 };
 
-PC_REL_ASSET(l_M_Kusa_9qDL,   d_a_grass, 0x8B00, 0xCB);
-PC_REL_ASSET(l_M_Kusa_9q_cDL, d_a_grass, 0x8BE0, 0xCB);
-PC_REL_ASSET(l_M_TenGusaDL,   d_a_grass, 0x8CC0, 0xD4);
-
-#define l_M_Kusa_9qDL   (l_M_Kusa_9qDL_get())
-#define l_M_Kusa_9q_cDL (l_M_Kusa_9q_cDL_get())
-#define l_M_TenGusaDL   (l_M_TenGusaDL_get())
 
 static PC_ASSET_ALIGN(32) uint8_t l_Tengusa_matDL_buf[0xA8];
 static inline uint8_t* l_Tengusa_matDL_get() {
