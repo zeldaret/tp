@@ -25,12 +25,12 @@ bool loadRelRange(void* dst, const char* relName, uint32_t fileOffset, uint32_t 
   #define PC_ASSET_ALIGN(n) alignas(n)
 #endif
 
-#define PC_DOL_ASSET(name, vaddr, size)                                      \
-    static PC_ASSET_ALIGN(32) uint8_t name##_buf[(size)];                    \
+#define PC_DOL_ASSET(name, vaddr, size)                                     \
+    static PC_ASSET_ALIGN(32) uint8_t name##_buf[(size)];                   \
     static inline uint8_t* name##_get(void) {                               \
         static bool loaded = false;                                         \
         if (!loaded)                                                        \
-            loaded = cr::dol::loadDolRange(name##_buf, (vaddr), (size));     \
+            loaded = cr::dol::loadDolRange(name##_buf, (vaddr), (size));    \
         return name##_buf;                                                  \
     }
 
@@ -40,6 +40,18 @@ bool loadRelRange(void* dst, const char* relName, uint32_t fileOffset, uint32_t 
         static bool loaded = false;                                         \
         if (!loaded)                                                        \
             loaded = cr::dol::loadRelRange(name##_buf, #relName,            \
-                                            (fileOffset), (size));           \
+                                            (fileOffset), (size));          \
+        return name##_buf;                                                  \
+    }
+
+#define PC_REL_ASSET_MATDL(name, relName, fileOffset, size, texPtr)         \
+    static PC_ASSET_ALIGN(32) uint8_t name##_buf[(size)];                   \
+    static inline uint8_t* name##_get(void) {                               \
+        static bool loaded = false;                                         \
+        if (!loaded) {                                                      \
+            loaded = cr::dol::loadRelRange(name##_buf, #relName,            \
+                                            (fileOffset), (size));          \
+            cr::dol::patchMatDLSetImage3(name##_buf, (size), (texPtr));     \
+        }                                                                   \
         return name##_buf;                                                  \
     }

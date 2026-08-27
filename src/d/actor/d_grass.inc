@@ -101,40 +101,6 @@ static u8 l_texCoord[160] = {
     0x3F, 0x94, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00, 0xBD, 0xC0, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00,
 };
 
-
-static PC_ASSET_ALIGN(32) uint8_t l_Tengusa_matDL_buf[0xA8];
-static inline uint8_t* l_Tengusa_matDL_get() {
-    static bool loaded = false;
-    if (!loaded) {
-        loaded = cr::dol::loadRelRange(l_Tengusa_matDL_buf, "d_a_grass", 0x8DA0, 0xA8);
-        cr::dol::patchMatDLSetImage3(l_Tengusa_matDL_buf, 0xA8, l_M_Hijiki00TEX);
-    }
-    return l_Tengusa_matDL_buf;
-}
-#define l_Tengusa_matDL (l_Tengusa_matDL_get())
-
-static PC_ASSET_ALIGN(32) uint8_t l_kusa9q_matDL_buf[0xA8];
-static inline uint8_t* l_kusa9q_matDL_get() {
-    static bool loaded = false;
-    if (!loaded) {
-        loaded = cr::dol::loadRelRange(l_kusa9q_matDL_buf, "d_a_grass", 0x8E60, 0xA8);
-        cr::dol::patchMatDLSetImage3(l_kusa9q_matDL_buf, 0xA8, l_M_kusa05_RGBATEX);
-    }
-    return l_kusa9q_matDL_buf;
-}
-#define l_kusa9q_matDL (l_kusa9q_matDL_get())
-
-static PC_ASSET_ALIGN(32) uint8_t l_kusa9q_l4_matDL_buf[0xA8];
-static inline uint8_t* l_kusa9q_l4_matDL_get() {
-    static bool loaded = false;
-    if (!loaded) {
-        loaded = cr::dol::loadRelRange(l_kusa9q_l4_matDL_buf, "d_a_grass", 0x8F20, 0xA8);
-        cr::dol::patchMatDLSetImage3(l_kusa9q_l4_matDL_buf, 0xA8, l_M_kusa05_RGBATEX);
-    }
-    return l_kusa9q_l4_matDL_buf;
-}
-#define l_kusa9q_l4_matDL (l_kusa9q_l4_matDL_get())
-
 void dGrass_data_c::WorkCo(fopAc_ac_c* i_hitActor, u32 i_massFlg, int i_roomNo) {
     cXyz sp18;
 
