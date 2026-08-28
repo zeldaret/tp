@@ -10,7 +10,7 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_USE_VCPKG": "ON",
+        "USE_VCPKG": "ON",
         "VCPKG_TARGET_TRIPLET": "x64-windows"
       }
     },
@@ -23,7 +23,7 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_USE_VCPKG": "OFF",
+        "USE_VCPKG": "OFF",
         "VCPKG_TARGET_TRIPLET": "x64-windows"
       }
     },
@@ -38,7 +38,7 @@
         "CMAKE_C_FLAGS": "-m32 -B/usr/lib/gcc/x86_64-pc-linux-gnu/16/32/",
         "CMAKE_CXX_FLAGS": "-m32 -B/usr/lib/gcc/x86_64-pc-linux-gnu/16/32/",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_PC_32BIT": "ON",
+        "PC_32BIT": "ON",
         "VCPKG_TARGET_TRIPLET": "x86-linux"
       }
     },
@@ -51,7 +51,7 @@
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_PC_32BIT": "OFF",
+        "PC_32BIT": "OFF",
         "VCPKG_TARGET_TRIPLET": "x64-linux"
       }
     },
@@ -64,7 +64,7 @@
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_PC_32BIT": "OFF",
+        "PC_32BIT": "OFF",
         "VCPKG_TARGET_TRIPLET": "x64-linux"
       }
     },
@@ -76,8 +76,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "MEGA_USE_VCPKG": "OFF",
-        "MEGA_PC_32BIT": "OFF"
+        "USE_VCPKG": "OFF",
+        "PC_32BIT": "OFF"
       }
     }
   ]

@@ -229,7 +229,7 @@ using std::isnan;
 #define IF_PORT_BLOCK_END }
 #define IF_PORT_ARG(expr) , expr
 #define IF_NOT_PORT(statement)
-#define PORT_IF_ELSE(port, orig) dusk
+#define PORT_IF_ELSE(port, orig) port
 #else
 #define IF_PORT(statement)
 #define IF_PORT_ARG(expr)

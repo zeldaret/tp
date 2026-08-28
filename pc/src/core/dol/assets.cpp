@@ -10,6 +10,8 @@
 
 #include "cr/utility/log.hpp"
 
+CR_FILENAME_LOGGER();
+
 namespace {
 
 uint32_t be32(const unsigned char* p) {

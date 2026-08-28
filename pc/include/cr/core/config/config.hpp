@@ -39,6 +39,7 @@ constexpr static const char* GAME_FOLDERNAME  = "game_data";
 constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
 constexpr static const char* CRASH_FOLDERNAME = "crash_dumps";
+constexpr static const char* LOGS_FOLDERNAME = "logs";
 constexpr static const char* CONFIG_FILENAME  = "config.ini";
 
 /* Configurations */
@@ -225,6 +226,7 @@ struct PathConfig {
     ConfigEntry<std::string> save_folder     = CONFIG_ENTRY("save_folder", std::string(SAVES_FOLDERNAME));
     ConfigEntry<std::string> shader_cache    = CONFIG_ENTRY("cache_folder", std::string(CACHE_FOLDERNAME));
     ConfigEntry<std::string> crash_dumps     = CONFIG_ENTRY("crash_dumps", std::string(CRASH_FOLDERNAME));
+    ConfigEntry<std::string> log_dumps       = CONFIG_ENTRY("log_dumps", std::string(LOGS_FOLDERNAME));
 
     ConfigEntry<std::string> active_save     = CONFIG_ENTRY("active_save",  std::string("gczelda2"));
 

@@ -3,7 +3,7 @@
 #include <rainfall/platform.h>
 
 #ifdef _WIN32
-#include "cr/platform/windows.hpp"
+#include "cr/core/platform/windows.hpp"
 FILE* pc_fopen(const char* path, const char* mode) {
     wchar_t wpath[1024];
     wchar_t wmode[16];

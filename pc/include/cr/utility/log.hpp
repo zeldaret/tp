@@ -3,6 +3,8 @@
 #ifndef CR_LOG_H
 #define CR_LOG_H
 
+#if defined(__SWITCH__)
+
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -169,5 +171,90 @@ inline void crLogPrint(const char* prefix, const char* fmt, Args&&... args) {
 #define FILE_LOG_WARN(...)
 #define FILE_LOG_ERROR(...)
 #define FILE_LOG_EVERY_FRAMES(INTERVAL, LOG_MACRO, ...)
+
+#else // !__SWITCH__
+
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
+#include <spdlog/sinks/rotating_file_sink.h>
+#include <spdlog/async.h>
+
+#include "cr/core/paths.hpp"
+#include "cr/core/config/config.hpp"
+
+// Core macros: always active, write to the per-file console logger
+
+#define LOG_INFO(...)  logger->info(__VA_ARGS__)
+#define LOG_WARN(...)  logger->warn(__VA_ARGS__)
+#define LOG_ERROR(...) logger->error(__VA_ARGS__)
+#define LOG_DEBUG(...) logger->debug(__VA_ARGS__)
+
+inline void InitAsyncLogging()
+{
+    static bool initialized = false;
+    if (initialized) return;
+    spdlog::init_thread_pool(8192, 1);
+    initialized = true;
+}
+
+// File logger
+
+inline std::shared_ptr<spdlog::logger> GetFileLogger()
+{
+    static auto instance = [] {
+        InitAsyncLogging();
+        const std::filesystem::path p = Paths::UserDirFolder(Config::paths.log_dumps);
+        Paths::EnsureDirectory(p);
+        printf("Dumping here: %s\n", p.string().c_str());
+        return spdlog::rotating_logger_mt<spdlog::async_factory>(
+            "file_logger", p.string(), 1024 * 1024 * 10, 3);
+    }();
+    return instance;
+}
+
+#define CR_FILENAME_LOGGER() \
+    static auto logger = [] { \
+        InitAsyncLogging(); \
+        return spdlog::stdout_color_mt<spdlog::async_factory>( \
+            std::filesystem::path(__FILE__).filename().string()); \
+    }()
+
+// DEBUG_LOG_*: console only, stripped in release
+
+#if defined(CR_DEBUG_LOGGING)
+#define DEBUG_LOG_INFO(...)  logger->info(__VA_ARGS__)
+#define DEBUG_LOG_WARN(...)  logger->warn(__VA_ARGS__)
+#define DEBUG_LOG_ERROR(...) logger->error(__VA_ARGS__)
+#define DEBUG_LOG_EVERY_FRAMES(INTERVAL, LOG_MACRO, ...) \
+    do { \
+        static int _sLogThrottle = 0; \
+        if ((_sLogThrottle++ % (INTERVAL)) == 0) { LOG_MACRO(__VA_ARGS__); } \
+    } while (0)
+#else
+#define DEBUG_LOG_INFO(...)
+#define DEBUG_LOG_WARN(...)
+#define DEBUG_LOG_ERROR(...)
+#define DEBUG_LOG_EVERY_FRAMES(INTERVAL, LOG_MACRO, ...)
+#endif
+
+// FILE_LOG_*: rotating file only, stripped in debug
+
+#if !defined(CR_DEBUG_LOGGING)
+#define FILE_LOG_INFO(...)  GetFileLogger()->info(__VA_ARGS__)
+#define FILE_LOG_WARN(...)  GetFileLogger()->warn(__VA_ARGS__)
+#define FILE_LOG_ERROR(...) GetFileLogger()->error(__VA_ARGS__)
+#define FILE_LOG_EVERY_FRAMES(INTERVAL, LOG_MACRO, ...) \
+        do { \
+            static int _sFileLogThrottle = 0; \
+            if ((_sFileLogThrottle++ % (INTERVAL)) == 0) { LOG_MACRO(__VA_ARGS__); } \
+        } while (0)
+#else
+#define FILE_LOG_INFO(...)
+#define FILE_LOG_WARN(...)
+#define FILE_LOG_ERROR(...)
+#define FILE_LOG_EVERY_FRAMES(INTERVAL, LOG_MACRO, ...)
+#endif
+
+#endif // __SWITCH__
 
 #endif // CR_LOG_H
