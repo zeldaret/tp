@@ -34,6 +34,11 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
 # Target - Executable & App Bundle
 # =============================================================================
 
+set(APP_NAME "Courage Reborn" CACHE STRING "Application display name")
+set(APP_VERSION "${PROJECT_VERSION}" CACHE STRING "Application version string")
+set(MAC_BUNDLE_ID "org.linifadomra.courage_reborn" CACHE STRING
+    "macOS bundle identifier for the app bundle (must match SDL_SetAppMetadata)")
+
 if(APPLE)
     add_executable(courage MACOSX_BUNDLE ${GAME_SOURCES} ${PORT_SOURCES})
     set_target_properties(courage PROPERTIES
@@ -55,9 +60,10 @@ endif()
 target_compile_definitions(courage PUBLIC VERSION=0)
 
 # =============================================================================
-# Architecture detection (32-bit / 64-bit)
+# Setup: Architecture & compile definitions
 # =============================================================================
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/compile_defs.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 
 # =============================================================================

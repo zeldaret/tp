@@ -1,4 +1,13 @@
 #include "m_Do/m_Do_main.h"
+#include <SDL3/SDL.h>
+
+static void initSDLMeta() {
+    SDL_SetAppMetadata(APP_NAME, APP_VERSION, nullptr);
+	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING, APP_NAME);
+	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_IDENTIFIER_STRING, MAC_BUNDLE_ID);
+	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_URL_STRING, "https://github.com/Linifadomra");
+	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, "game");
+}
 
 void RunGame(int argc, const char* argv[]) {
     tp_main(argc,argv);

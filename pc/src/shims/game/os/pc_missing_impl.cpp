@@ -83,11 +83,3 @@ u32 OSGetStackPointer() {
 void OSFillFPUContext(OSContext*) {}
 
 }
-
-bool pcFreecamIsEnabled() {
-    return false;
-}
-
-bool pcFreecamIsMenuFocused() {
-    return false;
-}
