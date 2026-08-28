@@ -50,7 +50,6 @@ public:
         field_0x78 = -40.0f;
     }
     virtual ~e_krHIO_c() {}
-    void genMessage(JORMContext*);
 
     /* 0x04 */ u8 field_0x4;
     /* 0x05 */ u8 field_0x5;

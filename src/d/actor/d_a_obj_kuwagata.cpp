@@ -18,7 +18,9 @@ public:
     daObj_KuwHIO_c();
     virtual ~daObj_KuwHIO_c() {}
 
+#if DEBUG
     void genMessage(JORMContext* ctx);
+#endif
 
     /* 0x04 */ s8 mId;
     /* 0x08 */ f32 mFemaleModelScale;

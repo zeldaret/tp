@@ -32,6 +32,10 @@ JOREventCallbackListNode::~JOREventCallbackListNode() {
     JORRemove();
 }
 
+int JOREventCallbackListNode::JORAct(u32, const char*) {
+    return 0;
+}
+
 void JORReflexible::listen(u32 command, const JOREvent* event) {
     switch (command) {
     case JORServer::ECommand_GenObjInfo:

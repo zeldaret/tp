@@ -1,6 +1,6 @@
 #include <JSystem/JAHostIO/JAHioMessage.h>
 
-void dummy(JAHControl* cont, u16 s) {
+static void dummy(JAHControl* cont, u16 s) {
     cont->startRadioButton(NULL, (u8*)NULL, (u8)0, 0);
     cont->makeRadioButtonItem(NULL, (u8)0);
     cont->endRadioButton();

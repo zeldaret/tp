@@ -2180,9 +2180,13 @@ void mDoExt_offCupOnAupPacket::draw() {
     GFSetBlendModeEtc(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR, 0, 1, 1);
 }
 
+mDoExt_offCupOnAupPacket::~mDoExt_offCupOnAupPacket() {}
+
 void mDoExt_onCupOffAupPacket::draw() {
     GFSetBlendModeEtc(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR, 1, 0, 1);
 }
+
+mDoExt_onCupOffAupPacket::~mDoExt_onCupOffAupPacket() {}
 
 void mDoExt_invJntPacket::draw() {
     J3DShape::resetVcdVatCache();

@@ -246,10 +246,6 @@ static int daTag_SSDrink_IsDelete(void* i_this) {
 
 daTag_SSDrink_c::~daTag_SSDrink_c() {}
 
-void daObj_SSBase_c::setSoldOut() {
-    /* empty function */
-}
-
 static actor_method_class daTag_SSDrink_MethodTable = {
     (process_method_func)daTag_SSDrink_Create,  (process_method_func)daTag_SSDrink_Delete,
     (process_method_func)daTag_SSDrink_Execute, (process_method_func)daTag_SSDrink_IsDelete,

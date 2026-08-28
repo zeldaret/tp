@@ -22,7 +22,7 @@ public:
     virtual void virt_func_0() = 0;
 };
 class dummy_child_class : dummy_abstract_class {
-    virtual void virt_func_0();
+    virtual void virt_func_0() {}
 };
 static dummy_child_class dummy() {
     dummy_child_class temp;

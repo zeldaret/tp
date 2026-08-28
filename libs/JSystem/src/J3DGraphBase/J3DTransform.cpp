@@ -438,6 +438,14 @@ static f32 Unit01[2] = {
     0.0f, 1.0f
 };
 
+#ifndef __MWERKS__
+void J3DPSMtxArrayConcat(f32 (*mA)[4], f32 (*mB)[4], f32 (*mAB)[4], u32 count) {
+    for (u32 i = 0; i < count; i++) {
+        PSMTXConcat(mA, mB + i * 3, mAB + i * 3);
+    }
+}
+#endif
+
 #ifdef __MWERKS__ // clang-format off
 asm void J3DPSMtxArrayConcat(register Mtx mA, register Mtx mB, register Mtx mAB, register u32 count) {
 #define FP0 fp0

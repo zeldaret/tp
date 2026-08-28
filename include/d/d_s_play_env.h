@@ -6,7 +6,9 @@ public:
     dScnPly_env_otherHIO_c();
 
     virtual ~dScnPly_env_otherHIO_c() {}
+#if DEBUG
     void listenPropertyEvent(const JORPropertyEvent*);
+#endif
     void genMessage(JORMContext*);
 
     void addSetEmitterID(u16 param_0) {
@@ -57,7 +59,9 @@ public:
     dScnPly_env_debugHIO_c();
 
     virtual ~dScnPly_env_debugHIO_c() {}
+#if DEBUG
     void listenPropertyEvent(const JORPropertyEvent*);
+#endif
     void genMessage(JORMContext*);
 
     /* 0x04 */ u8 field_0x4;

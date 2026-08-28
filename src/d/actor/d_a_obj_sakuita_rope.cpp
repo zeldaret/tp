@@ -137,7 +137,7 @@ void Sakuita_c::calcAngle() {
 static char* l_arcName = "A_Sakuita";
 
 #if DEBUG
-daObjItaRope_Hio_c M_hio;
+static daObjItaRope_Hio_c M_hio;
 #endif
 
 inline daObjItaRope_c::~daObjItaRope_c() {

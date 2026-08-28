@@ -64,7 +64,6 @@ class daTkraDai_HIO_c : public mDoHIO_entry_c {
 public:
     daTkraDai_HIO_c();
     virtual ~daTkraDai_HIO_c() {}
-    void genMessage(JORMContext *);
 
     /* 0x04 */ f32 field_0x04;
     /* 0x08 */ f32 field_0x08;

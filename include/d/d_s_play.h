@@ -40,13 +40,17 @@ class dScnPly_preLoad_HIO_c : public mDoHIO_entry_c {
 public:
     virtual ~dScnPly_preLoad_HIO_c() {}
 
+#if DEBUG
     void genMessage(JORMContext*);
+#endif
 };
 
 class dScnPly_env_HIO_c : public JORReflexible {
 public:
     virtual ~dScnPly_env_HIO_c() {}
+#if DEBUG
     void genMessage(JORMContext*);
+#endif
 
     /* 0x04 */ s8 field_0x4;
     /* 0x08 */ dScnPly_env_otherHIO_c mOther;

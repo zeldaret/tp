@@ -360,13 +360,13 @@ static BOOL other_bg_check2(e_dn_class* i_this, cXyz* i_pos) {
     return FALSE;
 }
 
-u8 hio_set;
+static u8 hio_set;
 
-daE_DN_HIO_c l_HIO;
+static daE_DN_HIO_c l_HIO;
 
-fopAc_ac_c* target_info[10];
+static fopAc_ac_c* target_info[10];
 
-int target_info_count;
+static int target_info_count;
 
 static void* s_b_sub(void* i_actor, void* i_data) {
     UNUSED(i_data);
@@ -2995,7 +2995,7 @@ static void anm_se_set(e_dn_class* i_this) {
     }
 }
 
-int c_start;
+static int c_start;
 
 static int daE_DN_Execute(e_dn_class* i_this) {
     if (i_this->status != 0) {

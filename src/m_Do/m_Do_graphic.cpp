@@ -42,6 +42,10 @@
 #include "d/d_cursor_mng.h"
 #endif
 
+#ifdef PLATFORM_PC
+bool g_inItem3DDrawMode = false;
+#endif
+
 class mDoGph_HIO_c : public JORReflexible {
 public:
     mDoGph_HIO_c() {
@@ -1510,9 +1514,15 @@ static void drawItem3D() {
 
     setLight();
     j3dSys.setViewMtx(item_mtx);
+    #ifdef PLATFORM_PC
+    g_inItem3DDrawMode = true;
+    #endif
     GXSetClipMode(GX_CLIP_DISABLE);
     dComIfGd_drawListItem3d();
     GXSetClipMode(GX_CLIP_ENABLE);
+    #ifdef PLATFORM_PC
+    g_inItem3DDrawMode = false;
+    #endif
     j3dSys.reinitGX();
 }
 

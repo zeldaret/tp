@@ -48,7 +48,7 @@ public:
     /* 0x8 */ daObjFlag2_Attr_c mAttr;
 };
 
-daObjFlag2_Hio_c M_hio;
+static daObjFlag2_Hio_c M_hio;
 #endif
 
 daObjFlag2_Attr_c const daObjFlag2_c::M_attr = {

@@ -33,8 +33,6 @@ public:
     daObj_KagHIO_c();
     virtual ~daObj_KagHIO_c() {}
 
-    void genMessage(JORMContext*);
-
     /* 黄金蟲(カゲロウ) - Golden Bug (Mayfly) */
     /* 0x04 */ s8 id;
     /* 0x08 */ f32 model_scale_female;  // モデルスケール(メス) - Model Scale (Female)

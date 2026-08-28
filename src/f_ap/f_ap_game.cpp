@@ -61,10 +61,11 @@ fapGm_HIO_c::fapGm_HIO_c() {
 #endif
 }
 
-#if DEBUG
-u8 fapGm_HIO_c::mCaptureMagnification = 1;
 u8 fapGm_HIO_c::mCaptureScreenDivH = 1;
 u8 fapGm_HIO_c::mCaptureScreenDivV = 1;
+
+#if DEBUG
+u8 fapGm_HIO_c::mCaptureMagnification = 1;
 u8 fapGm_HIO_c::mPackArchiveMode = 1;
 
 CaptureScreen* fapGm_HIO_c::mCaptureScreen;

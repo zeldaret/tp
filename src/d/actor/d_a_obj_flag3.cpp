@@ -46,7 +46,7 @@ public:
 };
 
 #if DEBUG
-daObjFlag3_Hio_c M_hio;
+static daObjFlag3_Hio_c M_hio;
 #endif
 
 daObjFlag3_Attr_c const daObjFlag3_c::M_attr = {

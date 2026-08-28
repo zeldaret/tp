@@ -19,7 +19,9 @@ public:
     daObj_BattaHIO_c();
     virtual ~daObj_BattaHIO_c() {}
 
+#if DEBUG
     void genMessage(JORMContext* ctx);
+#endif
 
     /* 0x4 */ s8 mId;
     /* 0x8 */ f32 mModelScaleFemale;

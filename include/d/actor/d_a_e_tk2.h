@@ -58,7 +58,9 @@ class daE_TK2_HIO_c : public JORReflexible {
 public:
     daE_TK2_HIO_c();
     virtual ~daE_TK2_HIO_c() {};
+#if DEBUG
     void genMessage(JORMContext *);
+#endif
 
     /* 0x04 */ s8 mNo;
     /* 0x08 */ f32 mBaseSize;

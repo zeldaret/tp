@@ -51,3 +51,37 @@ list(FILTER GAME_SOURCES EXCLUDE REGEX "JHIMccBuf\\.cpp$")
 # osdsp.cpp / osdsp_task.cpp: GameCube DSP hardware register
 list(FILTER GAME_SOURCES EXCLUDE REGEX "osdsp\\.cpp$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX "osdsp_task\\.cpp$")
+
+# c_dylink.cpp: GameCube/Wii REL dynamic module loading
+list(FILTER GAME_SOURCES EXCLUDE REGEX "c_dylink\\.cpp$")
+
+# d_debug_viewer.cpp / d_event_debug.cpp / d_kankyo_debug.cpp: debug
+list(FILTER GAME_SOURCES EXCLUDE REGEX "d_debug_viewer\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "d_event_debug\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "d_kankyo_debug\\.cpp$")
+
+# d_jcam_editor.cpp / d_jpreviewer.cpp: JStudio camera/scene editor 
+list(FILTER GAME_SOURCES EXCLUDE REGEX "d_jcam_editor\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "d_jpreviewer\\.cpp$")
+
+# m_Do_hostIO.cpp: mDoHIO_root_c HIO tree root
+list(FILTER GAME_SOURCES EXCLUDE REGEX "m_Do_hostIO\\.cpp$")
+
+# JStudioPreviewer / JStudioCameraEditor / JStudioToolLibrary: editor tooling
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JStudio/JStudioPreviewer/")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JStudio/JStudioCameraEditor/")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JStudio/JStudioToolLibrary/")
+
+# JGadget std-stream.cpp / std-streambuf.cpp: incomplete TStream base
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JGadget/std-stream\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JGadget/std-streambuf\\.cpp$")
+
+# JOREntry.cpp / JHIhioASync.cpp: HIO2 devkit USB debugger
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JHostIO/JOREntry\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JHostIO/JHIhioASync\\.cpp$")
+
+# Z2SoundPlayer.cpp: audio debug menu tooling
+list(FILTER GAME_SOURCES EXCLUDE REGEX "Z2SoundPlayer\\.cpp$")
+
+# Z2F1TestWindow.cpp: audio debug test window
+list(FILTER GAME_SOURCES EXCLUDE REGEX "Z2F1TestWindow\\.cpp$")

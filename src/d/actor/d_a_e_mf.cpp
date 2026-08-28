@@ -292,13 +292,13 @@ static BOOL other_bg_check2(e_mf_class* i_this, cXyz* param_2) {
     return FALSE;
 }
 
-u8 hio_set;
+static u8 hio_set;
 
-daE_MF_HIO_c l_HIO;
+static daE_MF_HIO_c l_HIO;
 
-fopAc_ac_c* target_info[10];
+static fopAc_ac_c* target_info[10];
 
-int target_info_count;
+static int target_info_count;
 
 static void* s_b_sub(void* i_actor, void* i_data) {
     if (fopAcM_IsActor(i_actor) && dBomb_c::checkBombActor((fopAc_ac_c*)i_actor) && !((dBomb_c*)i_actor)->checkStateExplode() && target_info_count < 10) {
@@ -2776,7 +2776,7 @@ static void anm_se_set(e_mf_class* i_this) {
     }
 }
 
-int c_start;
+static int c_start;
 
 static int daE_MF_Execute(e_mf_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;

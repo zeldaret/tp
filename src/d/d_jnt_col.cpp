@@ -15,7 +15,7 @@
 #include <cstring>
 
 #if DEBUG
-dJntCol_HIO_c l_HIO;
+static dJntCol_HIO_c l_HIO;
 
 Vec l_debugTmpPos[] = {
     {0.0f, 0.0f, 0.0f},

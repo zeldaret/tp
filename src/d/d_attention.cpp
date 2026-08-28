@@ -20,7 +20,9 @@ public:
     dAttDrawParam_c();
     virtual ~dAttDrawParam_c() {}
 
+#if DEBUG
     void genMessage(JORMContext*);
+#endif
 
     /* 0x4 */ s8 field_0x4;
     /* 0x8 */ f32 mCursorDistance;
