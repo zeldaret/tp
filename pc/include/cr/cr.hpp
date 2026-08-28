@@ -5,21 +5,19 @@
 
 namespace cr {
     namespace debug {
-        void install_crash_handler();
-        void crash_log_capture(const char* line);
-        void install_emergency_exit();
+        void installCrashHandler();
+        void crashLogCapture(const char* line);
+        void installEmergencyExit();
     }
 
     namespace rf {
-        RFRendererConfig init_config(std::string& cache_dir, std::string& backend);
-        void init_card();
-        void init_module();
-        void flush_deferred_module_unloads();
+        RFRendererConfig initConfig(std::string& cache_dir, std::string& backend);
+        void initCard();
 
         namespace input {
             void tick();
             void init();
-            void rcv_events(void* event);
+            void rcvEvents(void* event);
         }
     }
 

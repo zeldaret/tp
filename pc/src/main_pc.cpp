@@ -31,6 +31,9 @@ void run(int argc, const char* argv[]) {
 int main(int argc, const char* argv[]) {
     LOG_INFO("Starting Courage Reborn...");
 
+    cr::debug::installCrashHandler();
+    cr::debug::installEmergencyExit();
+
 #ifdef DEBUG
     spdlog::set_level(spdlog::level::debug); 
 #endif
