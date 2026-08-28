@@ -822,60 +822,62 @@ void main01(void) {
 
     g_mDoAud_audioHeap = JKRCreateSolidHeap(audioHeapSize, JKRGetCurrentHeap(), false);
 
-    do {
-        static u32 frame;
-        frame++;
+    // loop now lives in tp_frame()
+}
 
-        #if DEBUG
-        if (memorycheck_check_frame != 0 && frame % memorycheck_check_frame == 0) {
-            FixedMemoryCheck::checkAll();
-        }
-        #endif
+void tp_frame(void) {
+    static u32 frame;
+    frame++;
 
-        if (fillcheck_check_frame != 0 && frame % fillcheck_check_frame == 0) {
-            mDoMch_HeapCheckAll();
-        }
+    #if DEBUG
+    if (memorycheck_check_frame != 0 && frame % memorycheck_check_frame == 0) {
+        FixedMemoryCheck::checkAll();
+    }
+    #endif
+
+    if (fillcheck_check_frame != 0 && frame % fillcheck_check_frame == 0) {
+        mDoMch_HeapCheckAll();
+    }
 
 #if PLATFORM_GCN || PLATFORM_SHIELD
-        if (mDoDvdThd::SyncWidthSound) {
-            mDoMemCd_UpDate();
-        }
+    if (mDoDvdThd::SyncWidthSound) {
+        mDoMemCd_UpDate();
+    }
 #endif
 
 #if PLATFORM_WII
-        mReCPd::read(); // read Wii controller input
+    mReCPd::read();
 #endif
 
-        mDoCPd_c::read();   // read GCN controller input
+    mDoCPd_c::read();
 
-        #if DEBUG
-        if (mDoMch::GXWarningExecuteFrame) {
-            GXSetVerifyLevel(GX_WARN_ALL);
-        }
-        #endif
+    #if DEBUG
+    if (mDoMch::GXWarningExecuteFrame) {
+        GXSetVerifyLevel(GX_WARN_ALL);
+    }
+    #endif
 
-        fapGm_Execute();    // handle game execution
+    fapGm_Execute();
 
-        #if DEBUG
-        if (mDoMch::GXWarningExecuteFrame) {
-            mDoMch::GXWarningExecuteFrame = 0;
-            GXSetVerifyLevel((GXWarningLevel)mDoMch::GXWarningLevel);
-        }
-        #endif
+    #if DEBUG
+    if (mDoMch::GXWarningExecuteFrame) {
+        mDoMch::GXWarningExecuteFrame = 0;
+        GXSetVerifyLevel((GXWarningLevel)mDoMch::GXWarningLevel);
+    }
+    #endif
 
-        #if DEBUG
-        fapGm_HIO_c::startCpuTimer();
-        #endif
+    #if DEBUG
+    fapGm_HIO_c::startCpuTimer();
+    #endif
 
-        mDoAud_Execute();   // handle audio execution
+    mDoAud_Execute();
 
-        #if DEBUG
-        fapGm_HIO_c::printCpuTimer("");
-        fapGm_HIO_c::stopCpuTimer("オーディオ");
-        #endif
+    #if DEBUG
+    fapGm_HIO_c::printCpuTimer("");
+    fapGm_HIO_c::stopCpuTimer("オーディオ");
+    #endif
 
-        debug();            // run debugger
-    } while (true);
+    debug();
 }
 
 #if DEBUG
@@ -977,7 +979,7 @@ static u8 mainThreadStack[MAIN_THREAD_STACK_SIZE];
 
 OSThread mainThread;
 
-void tp_main(int argc, const char* argv[]) {
+void tp_init(int argc, const char* argv[]) {
     OSThread* current_thread = OSGetCurrentThread();
 #if PLATFORM_GCN
     u8* stack = mainThreadStack;
@@ -1045,6 +1047,9 @@ void tp_main(int argc, const char* argv[]) {
         }
     }
 
+#ifdef PLATFORM_PC
+    main01();
+#else
     OS_REPORT("メインスレッドを作成します\n");
     OSCreateThread(&mainThread, (void*(*)(void*))main01, NULL, stack + MAIN_THREAD_STACK_SIZE,
                    MAIN_THREAD_STACK_SIZE, OSGetThreadPriority(current_thread), 0);
@@ -1052,6 +1057,7 @@ void tp_main(int argc, const char* argv[]) {
     OS_REPORT("メインスレッドを起動しました <%x>\n", &mainThread);
     OSSetThreadPriority(current_thread, 0x1F);
     OSSuspendThread(current_thread);
+#endif
 }
 
 // hack to fix JKRHeap::dump_sort placement in .text

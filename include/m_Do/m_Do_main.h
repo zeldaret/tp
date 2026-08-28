@@ -85,6 +85,7 @@ struct mDoMain {
     static s8 developmentMode;
 };
 
-void tp_main(int argc, const char* argv[]);
+void tp_init(int argc, const char* argv[]);
+void tp_frame(void);
 
 #endif /* M_DO_M_DO_MAIN_H */

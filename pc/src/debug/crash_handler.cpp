@@ -180,7 +180,7 @@ static LONG WINAPI CrashHandler(EXCEPTION_POINTERS* ep) {
 
     FILE* log = _wfopen(wLogPath, L"w");
     if (log) {
-        fprintf(log, "=== MEGAPARTY - CRASH REPORT ===\n");
+        fprintf(log, "=== CRASH REPORT ===\n");
         fprintf(log, "Version: %s\n", MEGA_APP_VERSION);
         fprintf(log, "Build:   %s %s\n", __DATE__, __TIME__);
 

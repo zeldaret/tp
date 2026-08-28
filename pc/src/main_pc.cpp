@@ -3,6 +3,8 @@
 #include <unistd.h>
 #endif
 
+#include "rainfall/render/rf/rf_renderer.h"
+
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -25,7 +27,32 @@ static void initSDLMeta() {
 }
 
 void run(int argc, const char* argv[]) {
-    tp_main(argc,argv);
+    tp_init(argc,argv);
+
+    constexpr Uint64 FRAME_NS = 1000000000ULL / 30;
+    Uint64 lastTickNs = SDL_GetTicksNS();
+
+    while (rfRendererProcessEvents()) {
+        Uint64 frameStart = SDL_GetTicksNS();
+
+        /*float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
+        lastTickNs = frameStart;
+        if (dt < 0.0f) dt = 0.0f;
+        if (dt > 0.25f) dt = 0.25f;*/
+
+        cr::rf::input::tick();
+
+        tp_frame();
+        rfRendererEndFrame();
+
+        Uint64 elapsed = SDL_GetTicksNS() - frameStart;
+
+        if (elapsed < FRAME_NS) {
+            SDL_DelayNS(FRAME_NS - elapsed);
+        }
+    }
+
+    rfRendererShutdown();
 }
 
 int main(int argc, const char* argv[]) {
@@ -65,6 +92,16 @@ int main(int argc, const char* argv[]) {
         LOG_INFO("DOL assets failed to initialize..?");
         exit(1);
     }
+
+    std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
+    RFRendererConfig rfConfig = cr::rf::initConfig(shader_cache, config.backend);
+
+	if (!rfRendererInit(&rfConfig)) {
+		exit(1);
+	}
+
+    cr::rf::input::init();
+    cr::rf::initCard();
 
     run(argc,argv);
 
