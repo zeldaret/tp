@@ -58,13 +58,14 @@ function(exclude_game_source_dir path_fragment reason)
     set(GAME_SOURCES ${_kept} PARENT_SCOPE)
 endfunction()
 
-# use pc/src/d/actor/d_a_movie_player_pc.cpp instead
+# pc reimplementations
 exclude_game_source(d_a_movie_player.cpp "PC replacement used instead")
+exclude_game_source(m_Do_dvd_thread.cpp  "PC replacement used instead")
 
 # Wii only logic
 exclude_game_source(d_home_button.cpp "Wii only logic")
-exclude_game_source(d_cursor_mng.cpp "Wii only logic")
-exclude_game_source(d_error_msg.cpp "Wii only logic")
+exclude_game_source(d_cursor_mng.cpp  "Wii only logic")
+exclude_game_source(d_error_msg.cpp   "Wii only logic")
 
 # use rainfall stuff
 exclude_game_source(m_Do_printf.cpp "use rainfall stuff")
@@ -76,11 +77,11 @@ exclude_game_source(Z2DebugSys.cpp "audio debug menu tooling")
 exclude_game_source(Z2WaveArcLoader.cpp "JAW debug window")
 
 # HIO2 devkit USB debugger
-exclude_game_source(JHIRMcc.cpp "HIO2 devkit USB debugger")
+exclude_game_source(JHIRMcc.cpp   "HIO2 devkit USB debugger")
 exclude_game_source(JHIMccBuf.cpp "HIO2 devkit USB debugger")
 
 # GameCube DSP hardware register
-exclude_game_source(osdsp.cpp "GameCube DSP hardware register")
+exclude_game_source(osdsp.cpp      "GameCube DSP hardware register")
 exclude_game_source(osdsp_task.cpp "GameCube DSP hardware register")
 
 # GameCube/Wii REL dynamic module loading
@@ -88,27 +89,27 @@ exclude_game_source(c_dylink.cpp "GameCube/Wii REL dynamic module loading")
 
 # debug
 exclude_game_source(d_debug_viewer.cpp "debug")
-exclude_game_source(d_event_debug.cpp "debug")
+exclude_game_source(d_event_debug.cpp  "debug")
 exclude_game_source(d_kankyo_debug.cpp "debug")
 
 # JStudio camera/scene editor
 exclude_game_source(d_jcam_editor.cpp "JStudio camera/scene editor")
-exclude_game_source(d_jpreviewer.cpp "JStudio camera/scene editor")
+exclude_game_source(d_jpreviewer.cpp  "JStudio camera/scene editor")
 
 # mDoHIO_root_c HIO tree root
 exclude_game_source(m_Do_hostIO.cpp "mDoHIO_root_c HIO tree root")
 
 # editor tooling
-exclude_game_source_dir("JStudio/JStudioPreviewer/" "editor tooling")
+exclude_game_source_dir("JStudio/JStudioPreviewer/"    "editor tooling")
 exclude_game_source_dir("JStudio/JStudioCameraEditor/" "editor tooling")
-exclude_game_source_dir("JStudio/JStudioToolLibrary/" "editor tooling")
+exclude_game_source_dir("JStudio/JStudioToolLibrary/"  "editor tooling")
 
 # incomplete TStream base
-exclude_game_source(std-stream.cpp "incomplete TStream base")
+exclude_game_source(std-stream.cpp    "incomplete TStream base")
 exclude_game_source(std-streambuf.cpp "incomplete TStream base")
 
 # HIO2 devkit USB debugger
-exclude_game_source(JOREntry.cpp "HIO2 devkit USB debugger")
+exclude_game_source(JOREntry.cpp    "HIO2 devkit USB debugger")
 exclude_game_source(JHIhioASync.cpp "HIO2 devkit USB debugger")
 
 # audio debug menu tooling
