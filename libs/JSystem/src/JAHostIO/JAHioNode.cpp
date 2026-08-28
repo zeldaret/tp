@@ -24,9 +24,11 @@ JAHioNode::~JAHioNode() {
 }
 
 void JAHioNode::updateNode() {
+#if DEBUG
     JORMContext* mctx = JORReflexible::getJORServer()->attachMCTX(5);
     mctx->invalidNode(this, 3);
     JORReflexible::getJORServer()->releaseMCTX(mctx);
+#endif
 }
 
 void JAHioNode::setNodeName(const char* name) {
@@ -101,7 +103,9 @@ JAHioNode* JAHioNode::getParent() {
 
 void JAHioNode::listenPropertyEvent(const JORPropertyEvent* event) {
     propertyEvent(JAH_P_EVENT0, (u32)event->id);
+#if DEBUG
     JORReflexible::listenPropertyEvent(event);
+#endif
     propertyEvent(JAH_P_EVENT1, (u32)event->id);
 }
 

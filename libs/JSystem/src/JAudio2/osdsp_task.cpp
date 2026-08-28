@@ -2,7 +2,7 @@
 
 #include "JSystem/JAudio2/osdsp_task.h"
 #include "JSystem/JAudio2/dspproc.h"
-#include <dsp.h>
+#include <dolphin/dsp.h>
 #include <dolphin/os.h>
 
 extern DSPTaskInfo* __DSP_first_task;

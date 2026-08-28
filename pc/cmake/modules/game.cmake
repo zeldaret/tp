@@ -19,6 +19,10 @@ foreach(dir ${GAME_SRC_DIRS})
     list(APPEND GAME_SOURCES ${_dir_sources})
 endforeach()
 
+# JSystem
+file(GLOB_RECURSE _jsystem_sources "${GAME_ROOT}/libs/JSystem/src/*.cpp" "${GAME_ROOT}/libs/JSystem/src/*.c")
+list(APPEND GAME_SOURCES ${_jsystem_sources})
+
 # use pc/src/d/actor/d_a_movie_player_pc.cpp instead
 list(FILTER GAME_SOURCES EXCLUDE REGEX "d_a_movie_player\\.cpp$")
 
@@ -36,3 +40,14 @@ list(FILTER GAME_SOURCES EXCLUDE REGEX "m_Do_printf\\.cpp$")
 
 # Z2DebugSys.cpp: audio debug menu tooling
 list(FILTER GAME_SOURCES EXCLUDE REGEX "Z2DebugSys\\.cpp$")
+
+# Z2WaveArcLoader.cpp: JAW debug window
+list(FILTER GAME_SOURCES EXCLUDE REGEX "Z2WaveArcLoader\\.cpp$")
+
+# JHIRMcc.cpp / JHIMccBuf.cpp: HIO2 devkit USB debugger
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JHIRMcc\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "JHIMccBuf\\.cpp$")
+
+# osdsp.cpp / osdsp_task.cpp: GameCube DSP hardware register
+list(FILTER GAME_SOURCES EXCLUDE REGEX "osdsp\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "osdsp_task\\.cpp$")

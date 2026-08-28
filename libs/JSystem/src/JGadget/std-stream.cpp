@@ -3,14 +3,14 @@
 #include "JSystem/JGadget/std-stream.h"
 #include "JSystem/JGadget/define.h"
 #include <cctype>
+#include <cmath>
 #include <float.h>
 
 namespace JGadget {
 namespace {
     namespace floatingpoint_ {
         int classify(double x) {
-            int fp = __fpclassifyd(x);
-            switch (fp) {
+            switch (std::fpclassify(x)) {
             case FP_ZERO:
                 return 1;
             case FP_SUBNORMAL:
@@ -19,7 +19,7 @@ namespace {
                 return 3;
             case FP_INFINITE:
                 return 4;
-            case FP_QNAN:
+            case FP_NAN:
                 return 5;
             }
 

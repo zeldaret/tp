@@ -13,13 +13,13 @@ dBgS_CaptPoly::dBgS_CaptPoly() {
 void dBgS_CaptPoly::Set(cXyz& min, cXyz& max) {
     m_bnd.Set(&min, &max);
 
-    JUT_ASSERT(36, !(fpclassify(min.x) == FP_QNAN));
-    JUT_ASSERT(37, !(fpclassify(min.y) == FP_QNAN));
-    JUT_ASSERT(38, !(fpclassify(min.z) == FP_QNAN));
-    JUT_ASSERT(39, !(fpclassify(max.x) == FP_QNAN));
-    JUT_ASSERT(40, !(fpclassify(max.y) == FP_QNAN));
+    JUT_ASSERT(36, !(fpclassify(min.x) == FP_NAN));
+    JUT_ASSERT(37, !(fpclassify(min.y) == FP_NAN));
+    JUT_ASSERT(38, !(fpclassify(min.z) == FP_NAN));
+    JUT_ASSERT(39, !(fpclassify(max.x) == FP_NAN));
+    JUT_ASSERT(40, !(fpclassify(max.y) == FP_NAN));
     // BUG: Assertion on wrong cXyz member (should be max.z)
-    JUT_ASSERT(41, !(fpclassify(max.y) == FP_QNAN));
+    JUT_ASSERT(41, !(fpclassify(max.y) == FP_NAN));
 
     JUT_ASSERT(45, -INF < min.x && min.x < INF);
     JUT_ASSERT(46, -INF < min.y && min.y < INF);
