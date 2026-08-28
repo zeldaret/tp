@@ -3088,9 +3088,9 @@ static int daE_MF_Delete(e_mf_class* i_this) {
     return 1;
 }
 
-Vec jv_offset = { 0.0f, 0.0f, 0.0f };
+static Vec jv_offset = { 0.0f, 0.0f, 0.0f };
 
-dJntColData_c jc_data[12] = {
+static dJntColData_c jc_data[12] = {
     {0, 1, 2, 40.0f, &jv_offset}, {0, 1, 3, 30.0f, &jv_offset},
     {0, 1, 22, 40.0f, &jv_offset}, {0, 1, 11, 15.0f, &jv_offset},
     {0, 1, 12, 10.0f, &jv_offset}, {0, 1, 17, 15.0f, &jv_offset},
