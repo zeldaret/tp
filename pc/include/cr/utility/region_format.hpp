@@ -1,0 +1,48 @@
+#pragma once
+
+#ifndef REGION_FORMAT_H
+#define REGION_FORMAT_H
+
+#include <cstdint>
+#include <array>
+
+// Disc image format magic bytes (file byte order, from Dolphin source).
+constexpr std::array<std::array<uint8_t,4>,7> IMAGE_FORMATS = {{
+    {'C','I','S','O'},      // CISO
+    {'W','I','A',0x01},     // WIA
+    {'R','V','Z',0x01},     // RVZ
+    {0x01,0xC0,0x0B,0xB1}, // GCZ
+    {0xAE,0x0F,0x38,0xA2}, // TGC
+    {'W','B','F','S'}, // WBFS
+    {'E','G','G','S'} // NFS
+}};
+
+/*
+
+(Some may be wrong, and feel free to add more. These are useful to have saved.)
+
+All formats:
+GZ2E01    - GC USA
+GZ2J01    - GC Japan
+GZ2P01    - GC PAL
+RZDE01_00 - Wii USA (Rev. 1)
+RZDE01_02 - Wii USA (Rev. 2)
+RZDJ01    - Wii Japan
+RZDP01    - Wii PAL
+
+Shield    - Decomp
+ShieldD   - Also decomp
+*/
+
+constexpr const char* REGIONS[] = {
+    "GZ2E01", // GC US
+    "GZ2J01", // GC Japan
+    "GZ2P01", // GC PAL
+    "RZDE01_00", // Wii US
+    "RZDE01_02", // Wii US
+    "RZDJ01", // Wii Japan
+    "RZDP01", // Wii PAL
+};
+constexpr size_t NUM_REGIONS = sizeof(REGIONS) / sizeof(REGIONS[0]);
+
+#endif

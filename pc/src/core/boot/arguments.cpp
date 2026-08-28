@@ -5,7 +5,7 @@
 namespace cr::args {
 
 Config parse(int argc, const char** argv) {
-    CLI::App app{"App description"};
+    CLI::App app{"Courage Reborn"};
     Config config;
 
     app.add_option("-a,--assets", config.assets_root, "Custom Assets Root");

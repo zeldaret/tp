@@ -276,8 +276,7 @@ bool LoadRelByName(const char* relName, unsigned char** outBuf, size_t* outSize)
 namespace cr::dol {
 
 bool init(const char* gameDataDir) {
-    fprintf(stderr, "[boot] pcAssets_Init: enter dir=%s\n", gameDataDir ? gameDataDir : "(null)");
-    fflush(stderr);
+    LOG_INFO("init: enter dir={}", gameDataDir ? gameDataDir : "(null)");
     if (!gameDataDir || !gameDataDir[0]) {
         LOG_ERROR("init: no game data dir");
         return false;
@@ -310,8 +309,6 @@ bool init(const char* gameDataDir) {
     }
     s_dolReady = true;
     LOG_INFO("init: gameDataDir={} main.dol={} bytes, {} sections", s_gameDataDir, sz, s_dol.count);
-    fprintf(stderr, "[boot] pcAssets_Init: ok (%zu bytes, %d sections)\n", sz, s_dol.count);
-    fflush(stderr);
 
     static const char* kKnownRels[] = { "d_a_mant", "d_a_grass" };
     for (const char* relName : kKnownRels) {

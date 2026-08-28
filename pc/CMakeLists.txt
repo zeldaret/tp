@@ -119,6 +119,7 @@ target_link_libraries(courage PRIVATE
     siphon
     rainfall
     spdlog
+    gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
 )
 

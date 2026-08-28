@@ -33,4 +33,4 @@ else()
     message(FATAL_ERROR "Unsupported pointer size: ${CMAKE_SIZEOF_VOID_P}")
 endif()
 
-message(STATUS "Target architecture: ${MEGA_ARCH_BITS}-bit")
+message(STATUS "Target architecture: ${ARCH_BITS}-bit")

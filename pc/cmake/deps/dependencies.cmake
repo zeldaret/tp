@@ -118,7 +118,7 @@ set(RAINFALL_HOST_USES_JSYSTEM ON CACHE BOOL "" FORCE)
 
 set(RAINFALL_USE_INICPP ON CACHE BOOL "" FORCE)
 
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall" "${CMAKE_CURRENT_BINARY_DIR}/rainfall")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 
 target_include_directories(rainfall PUBLIC
     "${GAME_ROOT}/libs/JSystem/include"
@@ -143,3 +143,5 @@ if(NOT BUILD_SWITCH)
         unset(_courage_saved_bsl)
     endif()
 endif()
+
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/gcesfa")
