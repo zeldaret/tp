@@ -3,6 +3,8 @@
 #include "JSystem/JUtility/JUTVideo.h"
 #include "JSystem/JUtility/JUTDirectPrint.h"
 #include "JSystem/JUtility/JUTXfb.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <dolphin/gx.h>
 #include <dolphin/vi.h>
 
@@ -16,7 +18,7 @@ static bool data_80451544;
 
 JUTVideo* JUTVideo::createManager(_GXRenderModeObj const* param_0) {
     if (sManager == NULL) {
-        sManager = new JUTVideo(param_0);
+        sManager = JKR_NEW JUTVideo(param_0);
     }
     return sManager;
 }

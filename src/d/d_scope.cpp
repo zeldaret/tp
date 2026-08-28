@@ -42,13 +42,13 @@ dScope_c::dScope_c(u8 param_0) : field_0x58(-1), field_0x5c(-1) {
         }
     }
 
-    mpWipeTex = new J2DPicture(mp_image);
+    mpWipeTex = JKR_NEW J2DPicture(mp_image);
     mpWipeTex->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
     mWidth = mp_image->width;
     mHeight = mp_image->height;
 
     mp_image = (ResTIMG*)dComIfGp_getMain2DArchive()->getResource('TIMG', "tt_block8x8.bti");
-    mpBlackTex = new J2DPicture(mp_image);
+    mpBlackTex = JKR_NEW J2DPicture(mp_image);
     mpBlackTex->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
     mScale = 3.0f;
     mAlpha = 0.0f;

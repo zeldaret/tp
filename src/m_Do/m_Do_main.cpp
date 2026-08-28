@@ -1062,7 +1062,7 @@ static void dummy() {
 }
 #endif
 
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
 template<>
 Z2WolfHowlMgr* JASGlobalInstance<Z2WolfHowlMgr>::sInstance JAS_GLOBAL_INSTANCE_INIT;
 

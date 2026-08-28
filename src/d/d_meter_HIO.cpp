@@ -5726,7 +5726,7 @@ void dMeter_fmapHIO_c::createEvtCallBackObject() {
     if (mpEvtCallBack) {
         return;
     }
-    mpEvtCallBack = new subJOREventCallbackListNode();
+    mpEvtCallBack = JKR_NEW subJOREventCallbackListNode();
     JUT_ASSERT(7460, mpEvtCallBack != NULL)
 }
 

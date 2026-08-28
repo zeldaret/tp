@@ -20,6 +20,10 @@ public:
     u32 getDisplayListSize() const { return mDisplayListSize; }
     void setDisplayListSize(u32 size) { mDisplayListSize = size; }
 
+#ifdef PLATFORM_PC
+    void* mCachedList;
+    u32 mCacheGeneration;
+#endif
 private:
     /* 0x04 */ u32 mDisplayListSize;
     /* 0x08 */ void* mDisplayList;

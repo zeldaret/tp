@@ -258,9 +258,9 @@ JAISe* JAISeMgr::newSe_(int category, u32 priority) {
         return NULL;
     }
 
-    JAISe* se = new JAISe(this, mStrategyMgr, priority);
+    JAISe* se = JKR_NEW JAISe(this, mStrategyMgr, priority);
     if (se == NULL) {
-        JUT_WARN(410, "%s", "JASPoolAllocObject::<JAISe>::operator new failed .\n")
+        JUT_WARN(410, "%s", "JASPoolAllocObject::<JAISe>::operator JKR_NEW failed .\n")
         return NULL;
     }
 
@@ -303,7 +303,7 @@ bool JAISeMgr::startSound(JAISoundID id, JAISoundHandle* handle, const JGeometry
     JAISe* se = newSe_(category, priority);
     if (se == NULL) {
         #if !PLATFORM_SHIELD
-        JASReport("cannot new Se %08x.", id.id_.composite_);
+        JASReport("cannot JKR_NEW Se %08x.", id.id_.composite_);
         #endif
         return false;
     } 

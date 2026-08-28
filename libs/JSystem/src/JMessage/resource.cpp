@@ -3,6 +3,8 @@
 #include "JSystem/JMessage/resource.h"
 #include "JSystem/JGadget/search.h"
 #include "JSystem/JGadget/define.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <algorithm>
 #include <cstring>
 
@@ -112,7 +114,7 @@ JMessage::TResource* JMessage::TResourceContainer::TCResource::Get_groupID(u16 u
 }
 
 JMessage::TResource* JMessage::TResourceContainer::TCResource::Do_create() {
-    return new TResource();
+    return JKR_NEW TResource();
 }
 
 void JMessage::TResourceContainer::TCResource::Do_destroy(JMessage::TResource* pResource) {

@@ -2,9 +2,13 @@
 
 #include "JSystem/J3DGraphBase/J3DShapeDraw.h"
 #include "JSystem/JKernel/JKRHeap.h"
-#include <cstring>
+#include <string>
 #include <stdint.h>
 #include <dolphin/gx.h>
+
+#ifdef PLATFORM_PC
+#include <rainfall/platform/pc.h>
+#endif
 
 u32 J3DShapeDraw::countVertex(u32 stride) {
     u32 count = 0;
@@ -15,7 +19,12 @@ u32 J3DShapeDraw::countVertex(u32 stride) {
         dl++;
         if (cmd != GX_TRIANGLEFAN && cmd != GX_TRIANGLESTRIP)
             break;
+#ifdef PLATFORM_PC
+        // ENDIAN
+        int vtxNum = BSWAP16(*((u16*)(dl)));
+#else
         int vtxNum = *((u16*)(dl));
+#endif
         dl += 2;
         count += vtxNum;
         dl = (u8*)dl + stride * vtxNum;
@@ -28,13 +37,12 @@ void J3DShapeDraw::addTexMtxIndexInDL(u32 stride, u32 attrOffs, u32 valueBase) {
     u32 byteNum = countVertex(stride);
     u32 oldSize = mDisplayListSize;
     u32 newSize = ALIGN_NEXT(oldSize + byteNum, 0x20);
-    u8* newDLStart = new (0x20) u8[newSize];
+    u8* newDLStart = JKR_NEW_ARRAY_ARGS(u8, newSize, 0x20);
     u8* oldDLStart = (u8*)mDisplayList;
     u8* oldDL = oldDLStart;
     u8* newDL = newDLStart;
 
     for (; (oldDL - oldDLStart) < mDisplayListSize;) {
-        // Copy command
         u8 cmd = *(u8*)oldDL;
         oldDL++;
         *newDL++ = cmd;
@@ -42,10 +50,14 @@ void J3DShapeDraw::addTexMtxIndexInDL(u32 stride, u32 attrOffs, u32 valueBase) {
         if (cmd != GX_TRIANGLEFAN && cmd != GX_TRIANGLESTRIP)
             break;
 
-        // Copy count
+#ifdef PLATFORM_PC
+        // ENDIAN
+        int vtxNum = BSWAP16(*(u16*)oldDL);
+#else
         int vtxNum = *(u16*)oldDL;
+#endif
         oldDL += 2;
-        *(u16*)newDL = vtxNum;
+        *(u16*)newDL = *(u16*)(oldDL - 2);
         newDL += 2;
 
         for (int i = 0; i < vtxNum; i++) {
@@ -73,10 +85,18 @@ void J3DShapeDraw::addTexMtxIndexInDL(u32 stride, u32 attrOffs, u32 valueBase) {
 J3DShapeDraw::J3DShapeDraw(const u8* displayList, u32 displayListSize) {
     mDisplayList = (void*)displayList;
     mDisplayListSize = displayListSize;
+#ifdef PLATFORM_PC
+    mCachedList = NULL;
+    mCacheGeneration = 0;
+#endif
 }
 
 void J3DShapeDraw::draw() const {
+#ifdef PLATFORM_PC
+    GXCallDisplayListFast(mDisplayList, mDisplayListSize, (void**)&mCachedList, (u32*)&mCacheGeneration);
+#else
     GXCallDisplayList(mDisplayList, mDisplayListSize);
+#endif
 }
 
 J3DShapeDraw::~J3DShapeDraw() {}

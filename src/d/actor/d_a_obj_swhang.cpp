@@ -162,7 +162,7 @@ int daObjSwHang_c::CreateHeap() {
     if (mpModel == NULL) {
         return 0;
     }
-    mpBgW = new dBgW();
+    mpBgW = JKR_NEW dBgW();
     if (mpBgW == NULL ||
         mpBgW->Set((cBgD_t*)dComIfG_getObjectRes(l_arcName[mType], l_dzbIdx[mType]), 1,
                    &field_0x738) != 0)

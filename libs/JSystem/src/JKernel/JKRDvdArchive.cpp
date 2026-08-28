@@ -60,7 +60,7 @@ bool JKRDvdArchive::open(s32 entryNum) {
     mFiles = NULL;
     mStringTable = NULL;
 
-    mDvdFile = new (JKRGetSystemHeap(), 0) JKRDvdFile(entryNum);
+    mDvdFile = JKR_NEW_ARGS(JKRGetSystemHeap(), 0) JKRDvdFile(entryNum);
     if (!mDvdFile) {
         mMountMode = UNKNOWN_MOUNT_MODE;
         return false;

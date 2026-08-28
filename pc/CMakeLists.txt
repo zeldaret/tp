@@ -56,9 +56,6 @@ else()
     set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
 endif()
 
-# TEMPORARY: Version hard-coded to VERSION_GCN_USA
-target_compile_definitions(courage PUBLIC VERSION=0)
-
 # =============================================================================
 # Setup: Architecture & compile definitions
 # =============================================================================

@@ -198,7 +198,7 @@ int daObjSwChain_c::Create() {
 }
 
 int daObjSwChain_c::CreateHeap() {
-    mChains = new chain_s[mChainNum + 1];
+    mChains = JKR_NEW_ARRAY(chain_s, mChainNum + 1);
 
     if (mChains == NULL) {
         return 0;

@@ -338,12 +338,12 @@ dMenu_Fmap_c::~dMenu_Fmap_c() {
 
 void dMenu_Fmap_c::_create() {
     mpHeap->getTotalFreeSize();
-    mpDraw2DBack = new dMenu_Fmap2DBack_c();
+    mpDraw2DBack = JKR_NEW dMenu_Fmap2DBack_c();
     JUT_ASSERT(594, mpDraw2DBack != NULL);
     mpDraw2DBack->setRegionCursor(dComIfGp_getNowLevel() - 1);
-    mpDraw2DTop = new dMenu_Fmap2DTop_c(mpHeap, mpStick);
+    mpDraw2DTop = JKR_NEW dMenu_Fmap2DTop_c(mpHeap, mpStick);
     JUT_ASSERT(599, mpDraw2DTop != NULL);
-    mpMenuFmapMap = new dMenu_FmapMap_c();
+    mpMenuFmapMap = JKR_NEW dMenu_FmapMap_c();
     JUT_ASSERT(603, mpMenuFmapMap != NULL);
     mpMenuFmapMap->_create(dMeter2Info_get2DWidth(), dMeter2Info_get2DHeight(),
                            dMeter2Info_get2DWidth(), dMeter2Info_get2DHeight(), mpFmapMapRes);
@@ -1999,7 +1999,7 @@ bool dMenu_Fmap_c::readWorldData(u8 i_regionNo) {
     }
 
     if (head != -1 && mpWorldData == NULL) {
-        mpWorldData = new dMenu_Fmap_world_data_c(mpRegionData[head]);
+        mpWorldData = JKR_NEW dMenu_Fmap_world_data_c(mpRegionData[head]);
         mpDraw2DBack->setWorldPosMinMax(mpWorldData->getWorldMinX(), mpWorldData->getWorldMinZ(),
                                         mpWorldData->getWorldMaxX(), mpWorldData->getWorldMaxZ());
     }
@@ -2099,7 +2099,7 @@ bool dMenu_Fmap_c::readAreaData(u8 i_regionNo, bool i_isSelectedRegion) {
         }
 
         if (bVar2) {
-            dMenu_Fmap_stage_data_c* stage_data = new dMenu_Fmap_stage_data_c();
+            dMenu_Fmap_stage_data_c* stage_data = JKR_NEW dMenu_Fmap_stage_data_c();
             if (mpStageData[i_regionNo - 1] == NULL) {
                 mpStageData[i_regionNo - 1] = stage_data;
             } else {
@@ -2140,7 +2140,7 @@ bool dMenu_Fmap_c::readAreaData(u8 i_regionNo, bool i_isSelectedRegion) {
                 mSpotNum++;
             }
 
-            dMenuMapCommon_c::RoomData_c* room_data = new dMenuMapCommon_c::RoomData_c();
+            dMenuMapCommon_c::RoomData_c* room_data = JKR_NEW dMenuMapCommon_c::RoomData_c();
             if (mpRoomData[i_regionNo - 1] == NULL) {
                 mpRoomData[i_regionNo - 1] = room_data;
             } else {
@@ -2160,7 +2160,7 @@ bool dMenu_Fmap_c::readAreaData(u8 i_regionNo, bool i_isSelectedRegion) {
     }
 
     if (mpRegionData[i_regionNo - 1] == NULL) {
-        mpRegionData[i_regionNo - 1] = new dMenu_Fmap_region_data_c(i_regionNo,
+        mpRegionData[i_regionNo - 1] = JKR_NEW dMenu_Fmap_region_data_c(i_regionNo,
                                                                     mpStageData[i_regionNo - 1],
                                                                     mRegionOffsetX[i_regionNo - 1],
                                                                     mRegionOffsetZ[i_regionNo - 1]);
@@ -2201,9 +2201,9 @@ bool dMenu_Fmap_c::readRoomData(char const* i_stageName, dMenu_Fmap_stage_data_c
             sprintf(room_path, "%s/room%d.dzs", i_stageName, room_nos[i]);
 
             if (readRoomDzsData(&dzs_data, 0x1500, room_path)) {
-                dMenu_Fmap_data_c* map_data = new dMenu_Fmap_data_c();
+                dMenu_Fmap_data_c* map_data = JKR_NEW dMenu_Fmap_data_c();
                 dMenu_Fmap_room_data_c* room_data
-                    = new dMenu_Fmap_room_data_c(room_nos[i], i_stageData, map_data);
+                    = JKR_NEW dMenu_Fmap_room_data_c(room_nos[i], i_stageData, map_data);
                 if (prev_room_data == NULL) {
                     i_stageData->setFmapRoomDataTop(room_data);
                 } else {

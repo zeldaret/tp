@@ -62,26 +62,25 @@ bool JUTResFont::protected_initiate(const ResFONT* pFont, JKRHeap* pHeap) {
     mValid = true;
 
     countBlock();
-    mMemBlocks = new (pHeap, 0) void*[mWid1BlockNum + mGly1BlockNum + mMap1BlockNum];
+    mMemBlocks = JKR_NEW_ARRAY_ARGS(void*, mWid1BlockNum + mGly1BlockNum + mMap1BlockNum, pHeap, 0);
 
     if (!mMemBlocks) {
         return false;
     }
     p = mMemBlocks;
     if (mWid1BlockNum != 0) {
-        mpWidthBlocks = new (p) ResFONT::WID1*[mWid1BlockNum];
+        mpWidthBlocks = JKR_NEW_ARRAY_ARGS(ResFONT::WID1*, mWid1BlockNum, p);
         p += mWid1BlockNum;
     }
     if (mGly1BlockNum != 0) {
-        mpGlyphBlocks = new (p) ResFONT::GLY1*[mGly1BlockNum];
+        mpGlyphBlocks = JKR_NEW_ARRAY_ARGS(ResFONT::GLY1*, mGly1BlockNum, p);
         p += mGly1BlockNum;
     }
     if (mMap1BlockNum != 0) {
-        mpMapBlocks = new (p) ResFONT::MAP1*[mMap1BlockNum];
+        mpMapBlocks = JKR_NEW_ARRAY_ARGS(ResFONT::MAP1*, mMap1BlockNum, p);
     }
     setBlock();
     return true;
-
 }
 
 void JUTResFont::countBlock() {

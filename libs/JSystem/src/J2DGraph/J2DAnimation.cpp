@@ -6,6 +6,7 @@
 #include "JSystem/J3DGraphBase/J3DTransform.h"
 #include "JSystem/JUtility/JUTPalette.h"
 #include "JSystem/JUtility/JUTResource.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include <dolphin/os.h>
 
 template<typename T>
@@ -586,7 +587,7 @@ void J2DAnmTexPattern::searchUpdateMaterialID(J2DScreen* pScreen) {
             }
         }
         delete[] mTIMGPtrArray;
-        mTIMGPtrArray = new J2DAnmTexPatternTIMGPointer[pScreen->mTexRes->mCount];
+        mTIMGPtrArray = JKR_NEW_ARRAY(J2DAnmTexPatternTIMGPointer, pScreen->mTexRes->mCount);
         if (mTIMGPtrArray != NULL) {
             JUTResReference resRef;
             for (u16 i = 0; i < pScreen->mTexRes->mCount; i++) {
@@ -601,7 +602,7 @@ void J2DAnmTexPattern::searchUpdateMaterialID(J2DScreen* pScreen) {
                 }
                 mTIMGPtrArray[i].mRes = var2;
                 if (var2 != NULL && var2->indexTexture) {
-                    mTIMGPtrArray[i].mPalette = new JUTPalette(
+                    mTIMGPtrArray[i].mPalette = JKR_NEW JUTPalette(
                         GX_TLUT0,
                         GXTlutFmt(var2->colorFormat),
                         JUTTransparency(var2->alphaEnabled),

@@ -5,6 +5,7 @@
 #include "JSystem/JAHostIO/JAHioUtil.h"
 #include "JSystem/JAudio2/JAISoundStarter.h"
 #include "JSystem/JAudio2/JAUSoundTable.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 JAHUSeBox::JAHUSeBox(u32 param_1, u32* param_2) : JAHVirtualNode(NULL) {
     unk4C = getVirNodeNum() | 0x12000000;
@@ -13,7 +14,7 @@ JAHUSeBox::JAHUSeBox(u32 param_1, u32* param_2) : JAHVirtualNode(NULL) {
     unk5C = param_2;
     mAsnCalc = NULL;
 
-    mAsnCalc = new JAHUAsn(0x10);
+    mAsnCalc = JKR_NEW JAHUAsn(0x10);
     JUT_ASSERT(611, mAsnCalc);
 
     unk48 = false;

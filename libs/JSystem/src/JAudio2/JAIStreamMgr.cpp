@@ -114,9 +114,9 @@ JAIStream* JAIStreamMgr::newStream_() {
         return NULL;
     } 
 
-    JAIStream* stream = new JAIStream(this, field_0x6c);
+    JAIStream* stream = JKR_NEW JAIStream(this, field_0x6c);
     if (stream == NULL) {
-        JUT_WARN(235, "%s", "JASPoolAllocObject::<JAIStream>::operator new failed .\n");
+        JUT_WARN(235, "%s", "JASPoolAllocObject::<JAIStream>::operator JKR_NEW failed .\n");
         return NULL;
     }
 

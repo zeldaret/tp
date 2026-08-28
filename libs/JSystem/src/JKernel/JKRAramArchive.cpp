@@ -104,8 +104,7 @@ bool JKRAramArchive::open(s32 entryNum) {
     mStringTable = NULL;
     mBlock = NULL;
 
-    mDvdFile = new (JKRGetSystemHeap(), mMountDirection == MOUNT_DIRECTION_HEAD ? 4 : -4)
-        JKRDvdFile(entryNum);
+    mDvdFile = JKR_NEW_ARGS(JKRGetSystemHeap(), mMountDirection == MOUNT_DIRECTION_HEAD ? 4 : -4) JKRDvdFile(entryNum);
     if (mDvdFile == NULL) {
         mMountMode = 0;
         return 0;

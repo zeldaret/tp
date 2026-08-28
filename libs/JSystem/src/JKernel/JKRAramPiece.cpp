@@ -9,7 +9,7 @@
 JKRAMCommand* JKRAramPiece::prepareCommand(int direction, u32 src, u32 dst, u32 length,
                                            JKRAramBlock* block,
                                            JKRAMCommand::AsyncCallback callback) {
-    JKRAMCommand* command = new (JKRGetSystemHeap(), -4) JKRAMCommand();
+    JKRAMCommand* command = JKR_NEW_ARGS(JKRGetSystemHeap(), -4) JKRAMCommand();
     command->mTransferDirection = direction;
     command->mSrc = src;
     command->mDst = dst;
@@ -38,7 +38,7 @@ JKRAMCommand* JKRAramPiece::orderAsync(int direction, u32 source, u32 destinatio
         JUTException::panic(__FILE__, 108, "illegal address. abort.");
     }
 
-    JKRAramCommand* message = new (JKRGetSystemHeap(), -4) JKRAramCommand();
+    JKRAramCommand* message = JKR_NEW_ARGS(JKRGetSystemHeap(), -4) JKRAramCommand();
     JKRAMCommand* command =
         JKRAramPiece::prepareCommand(direction, source, destination, length, block, callback);
     message->setting(1, command);

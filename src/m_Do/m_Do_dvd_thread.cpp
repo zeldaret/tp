@@ -260,10 +260,10 @@ s32 mDoDvdThd_mountArchive_c::execute() {
 #endif
         if (mMountDirection == 0) {
             memArchive =
-                new (heap, 0) JKRMemArchive(mEntryNumber, JKRArchive::MOUNT_DIRECTION_HEAD);
+                JKR_NEW_ARGS(heap, 0) JKRMemArchive(mEntryNumber, JKRArchive::MOUNT_DIRECTION_HEAD);
         } else {
             memArchive =
-                new (heap, -4) JKRMemArchive(mEntryNumber, JKRArchive::MOUNT_DIRECTION_TAIL);
+                JKR_NEW_ARGS(heap, -4) JKRMemArchive(mEntryNumber, JKRArchive::MOUNT_DIRECTION_TAIL);
         }
         if (memArchive != NULL && memArchive->isMounted()) {
             mArchive = memArchive;
@@ -324,9 +324,9 @@ s32 mDoDvdThd_mountAramArchive_c::execute() {
     BOOL result = FALSE;
     if (!mArchive) {
         if (mMountDirection == 0) {
-            mArchive = new (heap, 0x20) JKRAramArchive();
+            mArchive = JKR_NEW_ARGS(heap, 0x20) JKRAramArchive();
         } else {
-            mArchive = new (heap, -0x20) JKRAramArchive();
+            mArchive = JKR_NEW_ARGS(heap, -0x20) JKRAramArchive();
         }
 #if DEBUG
         if (mDoDvdThd::verbose) {

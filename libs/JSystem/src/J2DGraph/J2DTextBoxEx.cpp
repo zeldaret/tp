@@ -8,6 +8,7 @@
 #include "JSystem/J2DGraph/J2DPrint.h"
 #include "JSystem/JSupport/JSURandomInputStream.h"
 #include "JSystem/JUtility/JUTResFont.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 J2DTextBoxEx::J2DTextBoxEx(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 param_2,
                                J2DMaterial* p_material) {
@@ -65,7 +66,7 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 
     mStringPtr = NULL;
 
     if (strLength != 0) {
-        mStringPtr = new char[strLength];
+        mStringPtr = JKR_NEW_ARRAY(char, strLength);
     }
 
     if (mStringPtr != NULL) {

@@ -22,7 +22,7 @@ dMeterHaihai_c::~dMeterHaihai_c() {
 }
 
 int dMeterHaihai_c::_create() {
-    mpHaihaiScreen = new J2DScreen();
+    mpHaihaiScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(0, mpHaihaiScreen != NULL);
 
     bool fg =
@@ -30,7 +30,7 @@ int dMeterHaihai_c::_create() {
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpHaihaiScreen);
 
-    mpParent = new CPaneMgr(mpHaihaiScreen, MULTI_CHAR('n_all'), 2, NULL);
+    mpParent = JKR_NEW CPaneMgr(mpHaihaiScreen, MULTI_CHAR('n_all'), 2, NULL);
     JUT_ASSERT(0, mpParent != NULL);
 
     OSInitFastCast();

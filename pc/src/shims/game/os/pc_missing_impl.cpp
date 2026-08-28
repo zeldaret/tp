@@ -16,6 +16,10 @@
 #include "JSystem/JHostIO/JHICommonMem.h"
 #include "JSystem/JUtility/JUTResFont.h"
 
+#include "cr/utility/log.hpp"
+
+CR_FILENAME_LOGGER();
+
 void dMsgObject_c::setWord(const char* word) {
     dMsgObject_c* obj = dMsgObject_getMsgObjectClass();
     if (obj != nullptr && word != nullptr) {
@@ -82,4 +86,4 @@ u32 OSGetStackPointer() {
 
 void OSFillFPUContext(OSContext*) {}
 
-}
+} // extern "C"

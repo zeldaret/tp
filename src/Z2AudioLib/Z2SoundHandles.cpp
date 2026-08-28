@@ -64,7 +64,7 @@ Z2SoundHandlePool* Z2SoundHandles::getFreeHandle() {
     }
 
     if (getNumHandles() < handleNum_) {
-        Z2SoundHandlePool* handle = new Z2SoundHandlePool();
+        Z2SoundHandlePool* handle = JKR_NEW Z2SoundHandlePool();
         if (handle != NULL) {
             append(handle);
             JUT_ASSERT(113, handle->getSupervisor() == this);

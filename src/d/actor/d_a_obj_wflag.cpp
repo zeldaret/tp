@@ -185,12 +185,12 @@ static int useHeapInit(fopAc_ac_c* i_actor) {
         return 0;
     } 
 
-    i_this->anm_p = new mDoExt_McaMorf((J3DModelData*)dComIfG_getObjectRes("Obj_wflag", 11), NULL, NULL, (J3DAnmTransform*)dComIfG_getObjectRes("Obj_wflag", 6), 2, 1.0f, 0, -1, 1, NULL, 0x80000, 0x11020284);
+    i_this->anm_p = JKR_NEW mDoExt_McaMorf((J3DModelData*)dComIfG_getObjectRes("Obj_wflag", 11), NULL, NULL, (J3DAnmTransform*)dComIfG_getObjectRes("Obj_wflag", 6), 2, 1.0f, 0, -1, 1, NULL, 0x80000, 0x11020284);
     if (i_this->anm_p == NULL || i_this->anm_p->getModel() == NULL) {
         return 0;
     } 
 
-    i_this->kolin_btk = new mDoExt_btkAnm();
+    i_this->kolin_btk = JKR_NEW mDoExt_btkAnm();
     if (i_this->kolin_btk == NULL) {
         return 0;
     }
@@ -199,7 +199,7 @@ static int useHeapInit(fopAc_ac_c* i_actor) {
         return 0;
     }
 
-    i_this->kolin_btp = new mDoExt_btpAnm();
+    i_this->kolin_btp = JKR_NEW mDoExt_btpAnm();
     if (i_this->kolin_btp == NULL) {
         return cPhs_ERROR_e;
     } 

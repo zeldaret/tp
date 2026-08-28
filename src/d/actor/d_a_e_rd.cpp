@@ -7161,7 +7161,7 @@ static int useHeapInit(fopAc_ac_c* a_this) {
     J3DModel* model;
 
     if (i_this->actor_set != ACTOR_SET_NONE) {
-        i_this->anm_p = new mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes("E_rdb", e_rdb_class::BMDR_RB), NULL, NULL,
+        i_this->anm_p = JKR_NEW mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes("E_rdb", e_rdb_class::BMDR_RB), NULL, NULL,
                                                    (J3DAnmTransform*)dComIfG_getObjectRes("E_rdb", e_rdb_class::BCK_RB_RWAIT), 2, 1.0f,
                                                    0, -1, &i_this->sound, 0x80000, 0x11000084);
         if (i_this->anm_p == NULL || i_this->anm_p->getModel() == NULL) {
@@ -7176,7 +7176,7 @@ static int useHeapInit(fopAc_ac_c* a_this) {
         }
 
         if (i_this->actor_set == ACTOR_SET_E3_2005) {
-            i_this->horn_anm = new mDoExt_McaMorf((J3DModelData*)dComIfG_getObjectRes("E_rdb", e_rdb_class::BMDR_RB_HORN), 
+            i_this->horn_anm = JKR_NEW mDoExt_McaMorf((J3DModelData*)dComIfG_getObjectRes("E_rdb", e_rdb_class::BMDR_RB_HORN), 
                                                        NULL, NULL, NULL, 2, 1.0f, 0, -1, 1, NULL, 0x80000, 0x11000084);
             if (i_this->horn_anm == NULL || i_this->horn_anm->getModel() == NULL) {
                 return 0;
@@ -7222,7 +7222,7 @@ static int useHeapInit(fopAc_ac_c* a_this) {
             }
         }
     } else {
-        i_this->anm_p = new mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, BMDR_RD), NULL, NULL,
+        i_this->anm_p = JKR_NEW mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, BMDR_RD), NULL, NULL,
                                                    (J3DAnmTransform*)dComIfG_getObjectRes(i_this->resName, BCK_RD_WAIT01), 0, 1.0f,
                                                    0, -1, &i_this->sound, 0x80000, 0x11000084);
         if (i_this->anm_p == NULL || i_this->anm_p->getModel() == NULL) {
@@ -7254,7 +7254,7 @@ static int useHeapInit(fopAc_ac_c* a_this) {
 
             i_this->arrow_model->setBaseTRMtx(mDoMtx_stack_c::get());
         } else if (i_this->weapon_type >= WEAPON_TYPE_BOW) {
-            i_this->bow_anm = new mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, BMDR_RD_BOW), NULL, NULL,
+            i_this->bow_anm = JKR_NEW mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, BMDR_RD_BOW), NULL, NULL,
                                                        (J3DAnmTransform*)dComIfG_getObjectRes(i_this->resName, BCK_RD_BOW_SHOOT), 0, 1.0f,
                                                        0, -1, NULL, 0x80000, 0x11000084);
             if (i_this->bow_anm == NULL || i_this->bow_anm->getModel() == NULL) {

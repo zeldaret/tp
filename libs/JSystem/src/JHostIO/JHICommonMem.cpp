@@ -1,12 +1,13 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JHostIO/JHICommonMem.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 JHIMemBuf* JHICommonMem::instance;
 
 JHIMemBuf* JHICommonMem::Instance() {
     if (instance == NULL) {
-        instance = new JHIMemBuf();
+        instance = JKR_NEW JHIMemBuf();
     }
 
     return instance;

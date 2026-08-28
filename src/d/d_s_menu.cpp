@@ -1583,7 +1583,7 @@ int phase_2(dScnMenu_c* i_this) {
     }
 
     if (l_groupPoint == NULL) {
-        l_groupPoint = new s8[menu_info->num];
+        l_groupPoint = JKR_NEW_ARRAY(s8, menu_info->num);
         JUT_ASSERT(3252, l_groupPoint != NULL);
 
         if (mDoExt_getSafeZeldaHeapSize() >= 0) {
@@ -1619,7 +1619,7 @@ int phase_2(dScnMenu_c* i_this) {
     delete i_this->fontCommand;
 
     if (i_this->fontRes != NULL) {
-        i_this->font = new myFontClass(i_this->fontRes, NULL);
+        i_this->font = JKR_NEW myFontClass(i_this->fontRes, NULL);
         if (i_this->font != NULL) {
             JUTDbPrint::getManager()->changeFont(i_this->font);
         }

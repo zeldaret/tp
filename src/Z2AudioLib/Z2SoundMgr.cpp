@@ -334,6 +334,19 @@ void Z2SoundMgr::pauseAllGameSound(bool paused) {
     }
 }
 
+#if PLATFORM_PC
+void Z2SoundMgr::pauseAllSe(bool paused) {
+    for (int i = 0; i < 10; i++) {
+        seMgr_.getCategory(i)->pause(paused);
+    }
+    if (paused) {
+        Z2GetSeMgr()->seMoveVolumeAll(0.0f, 10);
+    } else {
+        Z2GetSeMgr()->seMoveVolumeAll(1.0f, 10);
+    }
+}
+#endif
+
 void Z2SoundMgr::stopSoundID(JAISoundID soundID) {
     seMgr_.stopSoundID(soundID);
     seqMgr_.stopSoundID(soundID);

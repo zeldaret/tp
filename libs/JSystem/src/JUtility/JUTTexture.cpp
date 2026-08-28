@@ -2,6 +2,8 @@
 
 #include "JSystem/JUtility/JUTTexture.h"
 #include "JSystem/JUtility/JUTPalette.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <dolphin/gx.h>
 
 JUTTexture::~JUTTexture() {
@@ -43,7 +45,7 @@ void JUTTexture::storeTIMG(ResTIMG const* param_0, u8 param_1) {
             }
 
             if (mEmbPalette == NULL || !getEmbPaletteDelFlag()) {
-                mEmbPalette = new JUTPalette(tlut, (GXTlutFmt)mTexInfo->colorFormat,
+                mEmbPalette = JKR_NEW JUTPalette(tlut, (GXTlutFmt)mTexInfo->colorFormat,
                                              (JUTTransparency)mTexInfo->alphaEnabled, mTexInfo->numColors,
                                              (void*)(&mTexInfo->format + mTexInfo->paletteOffset));
                 setEmbPaletteDelFlag(true);

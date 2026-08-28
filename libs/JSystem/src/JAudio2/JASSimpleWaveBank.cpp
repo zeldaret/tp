@@ -14,7 +14,7 @@ JASSimpleWaveBank::~JASSimpleWaveBank() {
 
 void JASSimpleWaveBank::setWaveTableSize(u32 size, JKRHeap* heap) {
     delete[] mWaveTable;
-    mWaveTable = new (heap, 0) TWaveHandle[size];
+    mWaveTable = JKR_NEW_ARRAY_ARGS(TWaveHandle, size, heap, 0);
     JUT_ASSERT(29, mWaveTable != NULL);
     mWaveTableSize = size;
 }

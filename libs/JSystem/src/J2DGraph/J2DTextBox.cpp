@@ -5,6 +5,7 @@
 #include "JSystem/JSupport/JSURandomInputStream.h"
 #include "JSystem/JUtility/JUTResFont.h"
 #include "JSystem/JUtility/JUTResource.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include <cstring>
 
 J2DTextBox::J2DTextBox()
@@ -74,7 +75,7 @@ J2DTextBox::J2DTextBox(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 para
     mStringPtr = NULL;
 
     if (strLength != 0) {
-        mStringPtr = new char[strLength];
+        mStringPtr = JKR_NEW_ARRAY(char, strLength);
     }
 
     if (mStringPtr != NULL) {
@@ -121,7 +122,7 @@ J2DTextBox::J2DTextBox(u64 tag, JGeometry::TBox2<f32> const& bounds, ResFONT con
 void J2DTextBox::initiate(ResFONT const* p_font, char const* string, s16 length,
                           J2DTextBoxHBinding hBind, J2DTextBoxVBinding vBind) {
     if (p_font != NULL) {
-        mFont = new JUTResFont(p_font, NULL);
+        mFont = JKR_NEW JUTResFont(p_font, NULL);
     }
 
     mCharColor.set(0xFFFFFFFF);
@@ -144,7 +145,7 @@ void J2DTextBox::initiate(ResFONT const* p_font, char const* string, s16 length,
             stringLen = len + 1;
         }
 
-        mStringPtr = new char[stringLen];
+        mStringPtr = JKR_NEW_ARRAY(char, stringLen);
 
         if (stringLen != 0 && mStringPtr != NULL) {
             strncpy(mStringPtr, string, stringLen - 1);
@@ -185,7 +186,7 @@ void J2DTextBox::private_readStream(J2DPane* p_pane, JSURandomInputStream* p_str
 
     ResFONT* fontPtr = (ResFONT*)getPointer(p_stream, 'FONT', p_archive);
     if (fontPtr != NULL) {
-        mFont = new JUTResFont(fontPtr, NULL);
+        mFont = JKR_NEW JUTResFont(fontPtr, NULL);
     }
 
     mCharColor.set(p_stream->read32b());
@@ -198,7 +199,7 @@ void J2DTextBox::private_readStream(J2DPane* p_pane, JSURandomInputStream* p_str
     mFontSizeY = p_stream->read16b();
 
     s16 stringLen = p_stream->read16b();
-    mStringPtr = new char[stringLen + 1];
+    mStringPtr = JKR_NEW_ARRAY(char, stringLen + 1);
 
     if (mStringPtr != NULL) {
         p_stream->read(mStringPtr, stringLen);
@@ -326,7 +327,7 @@ s32 J2DTextBox::setString(char const* string, ...) {
     }
 
     mStringLength = 0;
-    mStringPtr = new char[len + 1];
+    mStringPtr = JKR_NEW_ARRAY(char, len + 1);
 
     if (mStringPtr) {
         mStringLength = len + 1;
@@ -357,7 +358,7 @@ s32 J2DTextBox::setString(s16 length, char const* string, ...) {
     mStringLength = 0;
 
     if (stringLen != 0) {
-        mStringPtr = new char[stringLen];
+        mStringPtr = JKR_NEW_ARRAY(char, stringLen);
     }
 
     if (mStringPtr != NULL) {

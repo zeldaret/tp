@@ -3,8 +3,6 @@
  * Game Reset Management
  */
 
-#include "m_Do/machine.h" // IWYU pragma: keep
-
 #include "m_Do/m_Do_Reset.h"
 #include "JSystem/JAudio2/JASDvdThread.h"
 #include "JSystem/JUtility/JUTGamePad.h"
@@ -16,7 +14,11 @@
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_MemCard.h"
 
-#if !PLATFORM_GCN
+#ifdef PLATFORM_PC
+#include "Z2AudioLib/Z2SoundMgr.h"
+#endif
+
+#if PLATFORM_WII || PLATFORM_SHIELD
 #include <revolution/os.h>
 #endif
 
@@ -40,6 +42,11 @@ void mDoRst_reset(int reset, u32 resetCode, int forceMenu) {
     cAPICPad_recalibrate();
 
     if (mDoAud_zelAudio_c::isInitFlag()) {
+#ifdef PLATFORM_PC
+        if (Z2GetSoundMgr()) {
+            Z2GetSoundMgr()->pauseAllSe(false);
+        }
+#endif
         do {
         } while (!Z2AudioMgr::getInterface()->hasReset());
     }
@@ -85,6 +92,11 @@ void mDoRst_reset(int reset, u32 resetCode, int forceMenu) {
 #if PLATFORM_GCN
     OSSetSaveRegion(mDoRst::mResetData, (u8*)&mDoRst::getResetData + 0x18);
     OSResetSystem(reset, resetCode, forceMenu);
+#elif PLATFORM_PC
+    (void)reset; (void)resetCode; (void)forceMenu;
+    mDoRst::offReset();
+    mDoRst::off3ButtonReset();
+    return;
 #else
     if (reset == 2) {
         OSShutdownSystem();
@@ -101,7 +113,7 @@ void mDoRst_reset(int reset, u32 resetCode, int forceMenu) {
 }
 
 void checkDiskCallback(s32 result, DVDCommandBlock* block) {
-    block->userData = (void*)(intptr_t)result;
+    block->userData = (void*)result;
 }
 
 void mDoRst_resetCallBack(int port, void*) {
@@ -127,12 +139,14 @@ void mDoRst_resetCallBack(int port, void*) {
     int check;
 #if PLATFORM_GCN
     check = DVDCheckDisk();
+#elif PLATFORM_PC
+    check = 1;  // simulate disc present
 #else
     DVDCommandBlock block;
     block.userData = (void*)-1;
     while (DVDCheckDiskAsync(&block, checkDiskCallback));
     do {
-        check = (int)block.userData;
+        check = (int)(intptr_t)block.userData;
     } while (check == -1);
 #endif
     if (check == 0) {

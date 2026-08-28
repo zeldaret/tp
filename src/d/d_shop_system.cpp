@@ -123,11 +123,11 @@ void dShopSystem_c::initShopSystem() {
     dShopSystem_camera_count = 0;
 
     if (mpStick == NULL) {
-        mpStick = new STControl();
+        mpStick = JKR_NEW STControl();
     }
 
     if (mpDrawCursor == NULL) {
-        mpDrawCursor = new dSelect_cursor_c(1, 1.0f, NULL);
+        mpDrawCursor = JKR_NEW dSelect_cursor_c(1, 1.0f, NULL);
         mpDrawCursor->setParam(1.0f, 1.0f, 0.1f, 0.7f, 0.7f);
     }
 

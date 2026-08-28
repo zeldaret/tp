@@ -135,7 +135,7 @@ static void mDoAud_Create() {
         JUTReportConsole("mDoAud_Create g_mDoAud_zelAudio.reset after\n");
 #endif
 
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
         mDoAud_setOutputMode(OSGetSoundMode());
 #else
         mDoAud_setOutputMode(SCGetSoundMode());

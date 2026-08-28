@@ -7,6 +7,7 @@
 #include "JSystem/JUtility/JUTTexture.h"
 #include "JSystem/JUtility/JUTResource.h"
 #include "JSystem/JSupport/JSURandomInputStream.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include <dolphin/gx.h>
 
 J2DPicture::J2DPicture() : mPalette(NULL) {
@@ -207,12 +208,12 @@ void J2DPicture::private_readStream(J2DPane* parent, JSURandomInputStream* strea
     field_0x109 = 1;
 
     if (img != NULL) {
-        mTexture[0] = new JUTTexture(img, 0);
+        mTexture[0] = JKR_NEW JUTTexture(img, 0);
         mTextureNum++;
     }
 
     if (lut != NULL) {
-        mPalette = new JUTPalette(GX_TLUT0, lut);
+        mPalette = JKR_NEW JUTPalette(GX_TLUT0, lut);
         mTexture[0]->attachPalette(mPalette);
     }
 
@@ -236,7 +237,7 @@ void J2DPicture::private_initiate(const ResTIMG* timg, const ResTLUT* tlut) {
 
     if (timg != NULL) {
         if (mTexture[0] == NULL) {
-            mTexture[0] = new JUTTexture(timg, 0);
+            mTexture[0] = JKR_NEW JUTTexture(timg, 0);
             if (mTexture[0] != NULL) {
                 mTextureNum++;
                 field_0x109 = (field_0x109 & 2) | 1;
@@ -250,7 +251,7 @@ void J2DPicture::private_initiate(const ResTIMG* timg, const ResTLUT* tlut) {
 
     mPalette = NULL;
     if (tlut && mPalette == NULL) {
-        mPalette = new JUTPalette(GX_TLUT0, const_cast<ResTLUT*>(tlut));
+        mPalette = JKR_NEW JUTPalette(GX_TLUT0, const_cast<ResTLUT*>(tlut));
         if (mTexture[0] != NULL) {
             mTexture[0]->attachPalette(mPalette);
         }
@@ -285,7 +286,7 @@ bool J2DPicture::prepareTexture(u8 param_0) {
         }
 
         if (mTexture[i] == NULL) {
-            mTexture[i] = new JUTTexture();
+            mTexture[i] = JKR_NEW JUTTexture();
 
             if (mTexture[i] == NULL) {
                 return 0;
@@ -308,7 +309,7 @@ bool J2DPicture::insert(ResTIMG const* img, JUTPalette* palette, u8 param_2, f32
 
     JUTTexture* var_r31;
     if (mTexture[mTextureNum] == NULL) {
-        var_r31 = new JUTTexture(img, var_r26);
+        var_r31 = JKR_NEW JUTTexture(img, var_r26);
 
         if (palette != NULL) {
             var_r31->storeTIMG(img, palette);

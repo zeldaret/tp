@@ -1460,7 +1460,7 @@ static int phase_4(dScnPly_c* i_this) {
     #endif
 
     dAttention_c* attention = dComIfGp_getAttention();
-    new (attention) dAttention_c(dComIfGp_getPlayer(0), 0);
+    JKR_NEW_ARGS(attention) dAttention_c(dComIfGp_getPlayer(0), 0);
     dComIfGp_getVibration().Init();
     daYkgr_c::init();
 

@@ -1,6 +1,7 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JStudio/JStudio/ctb.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include <iterator>
 #include <cstring>
 #include <algorithm>
@@ -68,7 +69,7 @@ JStudio::ctb::TFactory::~TFactory() {}
 JStudio::ctb::TObject* JStudio::ctb::TFactory::create(JStudio::ctb::data::TParse_TBlock const& param_0) {
     switch(param_0.get_scheme()) {
     case 1:
-        return new TObject_TxyzRy(param_0);
+        return JKR_NEW TObject_TxyzRy(param_0);
     default:
         return NULL;
     }

@@ -1,10 +1,11 @@
 #ifndef JASHEAPCTRL_H
 #define JASHEAPCTRL_H
 
+// Credits to Dusklight (https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/include/JSystem/JAudio2/JASHeapCtrl.h)
+
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JSupport/JSUList.h"
 #include "JSystem/JUtility/JUTAssert.h"
-#include <dolphin/os.h>
 #include <dolphin/os.h>
 
 struct JASDisposer;
@@ -150,7 +151,7 @@ namespace JASKernel { JKRHeap* getSystemHeap(); };
  * 
  */
 template<u32 ChunkSize, template<typename> class T>
-class JASMemChunkPool : public T<JASMemChunkPool<ChunkSize, T> >::ObjectLevelLockable {
+class JASMemChunkPool : public T<JASMemChunkPool<ChunkSize, T> > {
     struct MemoryChunk {
         MemoryChunk(MemoryChunk* nextChunk) {
             mNextChunk = nextChunk;
@@ -212,12 +213,12 @@ public:
             return true;
         }
         MemoryChunk* pMVar4 = field_0x18;
-        field_0x18 = new (JASKernel::getSystemHeap(), 0) MemoryChunk(pMVar4);
+        field_0x18 = JKR_NEW_ARGS (JASKernel::getSystemHeap(), 0) MemoryChunk(pMVar4);
         if (field_0x18 != NULL) {
             return true;
         }
         JUT_WARN(428, "%s", "Not enough JASSystemHeap");
-        field_0x18 = new (JKRHeap::getSystemHeap(), 0) MemoryChunk(pMVar4);
+        field_0x18 = JKR_NEW_ARGS (JKRHeap::getSystemHeap(), 0) MemoryChunk(pMVar4);
         if (field_0x18 != NULL) {
             return true;
         }
@@ -249,7 +250,7 @@ public:
                 bool r26 = false;
                 if (chunk != field_0x18 && chunk->isEmpty()) {
                     MemoryChunk* nextChunk = chunk->getNextChunk();
-                    delete chunk;
+                    JKR_DELETE(chunk);
                     prevChunk->setNextChunk(nextChunk);
                 }
                 return;
@@ -268,13 +269,13 @@ namespace JASKernel {
     void setupRootHeap(JKRSolidHeap*, u32);
     JKRHeap* getSystemHeap();
     JASMemChunkPool<1024, JASThreadingModel::ObjectLevelLockable>* getCommandHeap();
-    void setupAramHeap(u32, u32);
+    void setupAramHeap(uintptr_t, u32);
     JASHeap* getAramHeap();
     u32 getAramFreeSize();
     u32 getAramSize();
 
     extern JASHeap audioAramHeap;
-    extern u32 sAramBase;
+    extern uintptr_t sAramBase;
     extern JKRHeap* sSystemHeap;
     extern JASMemChunkPool<1024, JASThreadingModel::ObjectLevelLockable>* sCommandHeap;
 };
@@ -286,16 +287,29 @@ namespace JASKernel {
 template <typename T>
 class JASPoolAllocObject {
 public:
-    static void* operator new(size_t n) {
+#if PLATFORM_PC
+    static void* operator new(size_t n, JKRHeapToken) IF_PORT(noexcept) {
+        return operator new(n);
+    }
+#endif
+
+    static void* operator new(size_t n) IF_PORT(noexcept) {
 #if PLATFORM_GCN
         JASMemPool<T>& memPool_ = getMemPool_();
 #endif
         return memPool_.alloc(n);
     }
-    static void* operator new(size_t n, void* ptr) {
+    static void* operator new(size_t n, void* ptr) IF_PORT(noexcept) {
         return ptr;
     }
-    static void operator delete(void* ptr, size_t n) {
+
+#if PLATFORM_PC
+    static void operator delete(void* ptr, size_t n, JKRHeapToken) IF_PORT(noexcept) {
+        operator delete(ptr, n);
+    }
+#endif
+
+    static void operator delete(void* ptr, size_t n) IF_PORT(noexcept) {
 #if PLATFORM_GCN
         JASMemPool<T>& memPool_ = getMemPool_();
 #endif
@@ -342,6 +356,28 @@ template <typename T> JASMemPool<T> JASPoolAllocObject<T>::memPool_;
 template <typename T>
 class JASMemPool_MultiThreaded : public JASGenericMemPool {
 public:
+#if PLATFORM_PC
+    OSMutex mutex;
+
+    JASMemPool_MultiThreaded() {
+        OSInitMutex(&mutex);
+    }
+
+    void newMemPool(int param_0) {
+        JASThreadingModel::ObjectLevelLockable<OSMutex>::Lock lock(mutex);
+        JASGenericMemPool::newMemPool(sizeof(T), param_0);
+    }
+
+    void* alloc(size_t count) {
+        JASThreadingModel::ObjectLevelLockable<OSMutex>::Lock lock(mutex);
+        return JASGenericMemPool::alloc(count);
+    }
+
+    void free(void* ptr, u32 param_1) {
+        JASThreadingModel::ObjectLevelLockable<OSMutex>::Lock lock(mutex);
+        JASGenericMemPool::free(ptr, param_1);
+    }
+#else
     void newMemPool(int param_0) {
         typename JASThreadingModel::InterruptsDisable<JASMemPool_MultiThreaded<T> >::Lock lock(*this);
         JASGenericMemPool::newMemPool(sizeof(T), param_0);
@@ -356,6 +392,7 @@ public:
         typename JASThreadingModel::InterruptsDisable<JASMemPool_MultiThreaded<T> >::Lock lock(*this);
         JASGenericMemPool::free(ptr, param_1);
     }
+#endif
 };
 
 /**
@@ -365,16 +402,29 @@ public:
 template <typename T>
 class JASPoolAllocObject_MultiThreaded {
 public:
-    static void* operator new(size_t n) {
+#if PLATFORM_PC
+    static void* operator new(size_t n, JKRHeapToken) IF_PORT(noexcept) {
+        return operator new(n);
+    }
+#endif
+
+    static void* operator new(size_t n) IF_PORT(noexcept) {
 #if PLATFORM_GCN
         JASMemPool_MultiThreaded<T>& memPool_ = getMemPool();
 #endif
         return memPool_.alloc(n);
     }
-    static void* operator new(size_t n, void* ptr) {
+    static void* operator new(size_t n, void* ptr) IF_PORT(noexcept) {
         return ptr;
     }
-    static void operator delete(void* ptr, size_t n) {
+
+#if PLATFORM_PC
+    static void operator delete(void* ptr, size_t n, JKRHeapToken) IF_PORT(noexcept) {
+        return operator delete(ptr, n);
+    }
+#endif
+
+    static void operator delete(void* ptr, size_t n) IF_PORT(noexcept) {
 #if PLATFORM_GCN
         JASMemPool_MultiThreaded<T>& memPool_ = getMemPool();
 #endif

@@ -53,22 +53,22 @@ void JPAResourceLoader::load_jpc(u8 const* data, JPAResourceManager* p_res_mgr) 
     JKRHeap* heap = p_res_mgr->mpHeap;
     p_res_mgr->resMaxNum = *(u16*)(data + 8);
     p_res_mgr->texMaxNum = *(u16*)(data + 0xA);
-    p_res_mgr->pResAry = new (heap, 0) JPAResource*[p_res_mgr->resMaxNum];
-    p_res_mgr->pTexAry = new (heap, 0) JPATexture*[p_res_mgr->texMaxNum];
+    p_res_mgr->pResAry = JKR_NEW_ARRAY_ARGS(JPAResource*, p_res_mgr->resMaxNum, heap, 0);
+    p_res_mgr->pTexAry = JKR_NEW_ARRAY_ARGS(JPATexture*, p_res_mgr->texMaxNum, heap, 0);
     JUT_ASSERT(199, (p_res_mgr->pResAry != NULL) && (p_res_mgr->pTexAry != 0));
 
     u32 offset = 0x10;
     for (int i = 0; i < *(u16*)(data + 8); i++) {
         JPAResourceHeader* header = (JPAResourceHeader*)(data + offset);
-        JPAResource* p_res = new (heap, 0) JPAResource();
+        JPAResource* p_res = JKR_NEW_ARGS (heap, 0) JPAResource;
         JUT_ASSERT(211, p_res != NULL);
         p_res->fldNum = header->mFieldBlockNum;
         p_res->ppFld = p_res->fldNum != 0 ?
-            new (heap, 0) JPAFieldBlock*[p_res->fldNum] : NULL;
+            JKR_NEW_ARRAY_ARGS(JPAFieldBlock*, p_res->fldNum, heap, 0) : NULL;
         JUT_ASSERT(216, (p_res->ppFld != NULL) || (p_res->fldNum == 0));
         p_res->keyNum = header->mKeyBlockNum;
         p_res->ppKey = p_res->keyNum != 0 ?
-            new (heap, 0) JPAKeyBlock*[p_res->keyNum] : NULL;
+            JKR_NEW_ARRAY_ARGS(JPAKeyBlock*, p_res->keyNum, heap, 0) : NULL;
         JUT_ASSERT(221, (p_res->ppKey != NULL) || (p_res->keyNum == 0));
         p_res->texNum = header->mTDB1Num;
         p_res->mpTDB1 = NULL;
@@ -79,40 +79,42 @@ void JPAResourceLoader::load_jpc(u8 const* data, JPAResourceManager* p_res_mgr) 
         u32 key_no = 0;
 
         for (int j = 0; j < header->mBlockNum; j++) {
+            // ENDIAN (not ported: https://github.com/Linifadomra/courage-reborn-alpha/blob/4781a1940021aaf566f953191cfd8dd60201fc45/src/JSystem/JParticle/JPAResourceLoader.cpp)
             u32 magic = *(u32*)(data + offset);
             u32 size = *(u32*)(data + offset + 4);
             switch (magic) {
             case 'FLD1':
-                p_res->ppFld[fld_no] = new (heap, 0) JPAFieldBlock(data + offset, heap);
+                p_res->ppFld[fld_no] = JKR_NEW_ARGS (heap, 0) JPAFieldBlock(data + offset, heap);
                 JUT_ASSERT(244, p_res->ppFld[fld_no] != NULL);
                 fld_no++;
                 break;
             case 'KFA1':
-                p_res->ppKey[key_no] = new (heap, 0) JPAKeyBlock(data + offset);
+                p_res->ppKey[key_no] = JKR_NEW_ARGS (heap, 0) JPAKeyBlock(data + offset);
                 JUT_ASSERT(249, p_res->ppKey[key_no] != NULL);
                 key_no++;
                 break;
             case 'BEM1':
-                p_res->pDyn = new (heap, 0) JPADynamicsBlock(data + offset);
+                p_res->pDyn = JKR_NEW_ARGS (heap, 0) JPADynamicsBlock(data + offset);
                 JUT_ASSERT(254, p_res->pDyn != NULL);
                 break;
             case 'BSP1':
-                p_res->pBsp = new (heap, 0) JPABaseShape(data + offset, heap);
+                p_res->pBsp = JKR_NEW_ARGS (heap, 0) JPABaseShape(data + offset, heap);
                 JUT_ASSERT(258, p_res->pBsp != NULL);
                 break;
             case 'ESP1':
-                p_res->pEsp = new (heap, 0) JPAExtraShape(data + offset);
+                p_res->pEsp = JKR_NEW_ARGS (heap, 0) JPAExtraShape(data + offset);
                 JUT_ASSERT(262, p_res->pEsp != NULL);
                 break;
             case 'SSP1':
-                p_res->pCsp = new (heap, 0) JPAChildShape(data + offset);
+                p_res->pCsp = JKR_NEW_ARGS (heap, 0) JPAChildShape(data + offset);
                 JUT_ASSERT(266, p_res->pCsp != NULL);
                 break;
             case 'ETX1':
-                p_res->pEts = new (heap, 0) JPAExTexShape(data + offset);
+                p_res->pEts = JKR_NEW_ARGS (heap, 0) JPAExTexShape(data + offset);
                 JUT_ASSERT(270, p_res->pEts != NULL);
                 break;
             case 'TDB1':
+                // ENDIAN (not ported: https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/src/JParticle/JPAResourceLoader.cpp#L117)
                 p_res->mpTDB1 = (const u16*)(data + offset + 8);
                 break;
             default:
@@ -126,10 +128,11 @@ void JPAResourceLoader::load_jpc(u8 const* data, JPAResourceManager* p_res_mgr) 
         p_res_mgr->registRes(p_res);
     }
 
+    // ENDIAN (not ported: https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/src/JParticle/JPAResourceLoader.cpp#L131)
     offset = *(u32*)(data + 0xC);
     for (int i = 0; i < *(u16*)(data + 0xA); i++) {
         u32 size = *(u32*)(data + offset + 4);
-        JPATexture* p_tex = new (heap, 0) JPATexture(data + offset);
+        JPATexture* p_tex = JKR_NEW_ARGS (heap, 0) JPATexture(data + offset);
         JUT_ASSERT(298, p_tex != NULL);
         p_res_mgr->registTex(p_tex);
         offset += size;

@@ -1,10 +1,14 @@
 #ifndef JKRHEAP_H
 #define JKRHEAP_H
 
+// Credits to Dusklight for the base implementation
+// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/include/JSystem/JKernel/JKRHeap.h
+
 #include "JSystem/JKernel/JKRDisposer.h"
 #include <dolphin/os.h>
 #include "global.h"
 #include <new>
+#include <utility>
 #include <cstdint>
 
 class JKRHeap;
@@ -16,6 +20,12 @@ extern u8 JKRValue_DEBUGFILL_DELETE;
 
 extern s32 fillcheck_dispcount;
 extern bool data_8074A8D0_debug;
+
+#if TARGET_ARCHITECTURE == TARGET_64BIT
+#define MEM_BLOCK_SIZE 0x20
+#else
+#define MEM_BLOCK_SIZE 0x10
+#endif
 
 /**
  * @ingroup jsystem-jkernel
@@ -135,6 +145,10 @@ protected:
     /* 0x68 */ bool mErrorFlag;
     /* 0x69 */ bool mInitFlag;
 
+#if PLATFORM_PC
+    char mName[32];
+#endif
+
 public:
     static bool initArena(char** memory, u32* size, int maxHeaps);
     static bool initArena2(char** memory, u32* size, int maxHeaps);
@@ -164,9 +178,17 @@ public:
     static JKRHeap* getRootHeap2() { return sRootHeap2; }
 
     static JKRHeap* getSystemHeap() { return sSystemHeap; }
+#if PLATFORM_PC
+    static JKRHeap* getCurrentHeap();
+#else
     static JKRHeap* getCurrentHeap() { return sCurrentHeap; }
+#endif
     static void setSystemHeap(JKRHeap* heap) { sSystemHeap = heap; }
+#if PLATFORM_PC
+    static void setCurrentHeap(JKRHeap* heap);
+#else
     static void setCurrentHeap(JKRHeap* heap) { sCurrentHeap = heap; }
+#endif
 
     static void setState_u32ID_(TState* state, u32 id) { state->mId = id; }
     static void setState_uUsedSize_(TState* state, u32 usedSize) { state->mUsedSize = usedSize; }
@@ -190,21 +212,181 @@ public:
     static JKRHeap* sRootHeap2;
 
     static JKRHeap* sSystemHeap;
+#if !PLATFORM_PC // Hide sCurrentHeap, we need to make it thread local.
     static JKRHeap* sCurrentHeap;
+#endif
 
     static JKRErrorHandler mErrorHandler;
+
+#if PLATFORM_PC
+    void setName(const char* name);
+    void setNamef(const char* fmt, ...);
+    const char* getName() const;
+
+#define JKRHEAP_NAME(heap, name) (heap)->setName(name)
+#define JKRHEAP_NAMEF(heap, name, ...) (heap)->setNamef(name, __VA_ARGS__)
+#define JKRHEAP_CURRENT_NAME(heap, name) JKRHEAP_NAME(mDoExt_getCurrentHeap(), name)
+#define JKRHEAP_CURRENT_NAMEF(heap, name, ...) JKRHEAP_NAMEF(mDoExt_getCurrentHeap(), name, __VA_ARGS__)
+#else
+#define JKRHEAP_NAME(heap, name)
+#define JKRHEAP_NAMEF(heap, name, ...)
+#define JKRHEAP_CURRENT_NAME(heap, name)
+#define JKRHEAP_CURRENT_NAMEF(heap, name, ...)
+#endif
 };
 
-void* operator new(size_t size);
-void* operator new(size_t size, int alignment);
-void* operator new(size_t size, JKRHeap* heap, int alignment);
+#if PLATFORM_PC
+enum class JKRHeapToken {
+    Dummy
+};
 
-void* operator new[](size_t size);
-void* operator new[](size_t size, int alignment);
-void* operator new[](size_t size, JKRHeap* heap, int alignment);
+inline void* operator new(size_t, JKRHeapToken, void* where) noexcept {
+    return where;
+}
 
-void operator delete(void* ptr);
-void operator delete[](void* ptr);
+inline void* operator new[](size_t, JKRHeapToken, void* where) noexcept {
+    return where;
+}
+
+#define JKR_NEW new (JKRHeapToken::Dummy)
+#define JKR_NEW_ARRAY(type, count) jkrNewArray(count, std::in_place_type<type>)
+#define JKR_NEW_ARGS(...) new (JKRHeapToken::Dummy, __VA_ARGS__)
+#define JKR_NEW_ARRAY_ARGS(type, count, ...) jkrNewArray(count, std::in_place_type<type>, __VA_ARGS__)
+#define JKR_DELETE(expr) jkrDelete(expr)
+#define JKR_DELETE_ARRAY(expr) jkrDeleteArray(expr)
+#define JKR_HEAP_TOKEN , JKRHeapToken::Dummy
+#define JKR_HEAP_TOKEN_PARAM , JKRHeapToken
+#else
+#define JKR_NEW new
+#define JKR_NEW_ARRAY(type, count) new type[count]
+#define JKR_NEW_ARGS(...) new (__VA_ARGS__ )
+#define JKR_NEW_ARRAY_ARGS(type, count, ...) new (JKRHeapToken::Dummy, __VA_ARGS__ ) type[count]
+#define JKR_DELETE(expr) delete (expr)
+#define JKR_DELETE_ARRAY(expr) delete[] (expr)
+#define JKR_HEAP_TOKEN
+#define JKR_HEAP_TOKEN_PARAM
+#endif
+
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept);
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, int alignment) IF_PORT(noexcept);
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, JKRHeap* heap, int alignment) IF_PORT(noexcept);
+
+// On PC, these new[] overloads are only used to catch usages of JKR_NEW with [].
+void* operator new[](size_t size JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept);
+void* operator new[](size_t size JKR_HEAP_TOKEN_PARAM, int alignment) IF_PORT(noexcept);
+void* operator new[](size_t size JKR_HEAP_TOKEN_PARAM, JKRHeap* heap, int alignment) IF_PORT(noexcept);
+
+void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept);
+void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept);
+
+#if PLATFORM_PC
+template<typename T>
+void jkrDelete(T* ptr) IF_PORT(noexcept) {
+    if (ptr == nullptr) {
+        return;
+    }
+    ptr->~T();
+
+    if constexpr (requires { T::operator delete(ptr, JKRHeapToken::Dummy); }) {
+        T::operator delete(ptr, JKRHeapToken::Dummy);
+    } else if constexpr (requires { T::operator delete(ptr, sizeof(T), JKRHeapToken::Dummy); }) {
+        T::operator delete(ptr, sizeof(T), JKRHeapToken::Dummy);
+    } else if constexpr (requires { T::operator delete(ptr); }) {
+        T::operator delete(ptr);
+    } else if constexpr (requires { T::operator delete(ptr, sizeof(T)); }) {
+        T::operator delete(ptr, sizeof(T));
+    } else {
+        operator delete(ptr, JKRHeapToken::Dummy);
+    }
+}
+
+template<>
+inline void jkrDelete(void* ptr) IF_PORT(noexcept) {
+    if (ptr == nullptr) {
+        return;
+    }
+
+    operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+template<typename... Args>
+bool constexpr newArgsHasCustomAlignment() {
+    return false;
+}
+
+template<int>
+constexpr bool newArgsHasCustomAlignment() {
+    return true;
+}
+
+template<JKRHeap*, int>
+constexpr bool newArgsHasCustomAlignment() {
+    return true;
+}
+
+template<typename T, typename... Args>
+T* jkrNewArray(size_t count, std::in_place_type_t<T>, Args&&... args) IF_PORT(noexcept) {
+    size_t allocSize = count * sizeof(T);
+    if constexpr (!std::is_trivially_destructible<T>()) {
+        static_assert(
+            !newArgsHasCustomAlignment<Args...>(),
+            "jkrNewArray cannot currently handle non-trivially-destructible array allocations with custom alignment");
+
+        allocSize += sizeof(size_t);
+    }
+
+    void* ptr = operator new(allocSize, JKRHeapToken::Dummy, args...);
+    if (!ptr) {
+        return nullptr;
+    }
+
+    T* dataPtr;
+    if constexpr (!std::is_trivially_destructible<T>()) {
+        auto length = static_cast<size_t*>(ptr);
+        *length = count;
+        dataPtr = reinterpret_cast<T*>(length + 1);
+    } else {
+        dataPtr = static_cast<T*>(ptr);
+    }
+
+    if constexpr (!std::is_trivially_constructible<T>()) {
+        for (int i = 0; i < count; ++i) {
+            new (dataPtr + i) T();
+        }
+    }
+
+    return dataPtr;
+}
+
+template<typename T>
+void jkrDeleteArray(T* pointer) IF_PORT(noexcept) {
+    if (pointer == nullptr) {
+        return;
+    }
+
+    if constexpr (!std::is_trivially_destructible<T>()) {
+        auto countPtr = reinterpret_cast<size_t*>(pointer) - 1;
+        auto count = *countPtr;
+
+        for (int i = 0; i < count; ++i) {
+            (pointer + i)->~T();
+        }
+
+        operator delete(countPtr, JKRHeapToken::Dummy);
+    } else {
+        operator delete(pointer, JKRHeapToken::Dummy);
+    }
+}
+
+template<>
+inline void jkrDeleteArray(void* pointer) IF_PORT(noexcept) {
+    if (pointer == nullptr) {
+        return;
+    }
+
+    operator delete(pointer, JKRHeapToken::Dummy);
+}
+#endif
 
 void JKRDefaultMemoryErrorRoutine(void* heap, u32 size, int alignment);
 

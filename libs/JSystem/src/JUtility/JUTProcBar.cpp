@@ -35,7 +35,7 @@ JUTProcBar::~JUTProcBar() {
 
 JUTProcBar* JUTProcBar::create() {
     if (!sManager) {
-        sManager = new JUTProcBar();
+        sManager = JKR_NEW JUTProcBar();
     }
     return sManager;
 }

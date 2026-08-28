@@ -33,7 +33,7 @@ JKRFileCache* JKRFileCache::mount(const char* path, JKRHeap* heap, const char* p
     }
 
 
-    JKRFileCache* fileCache = new (heap, 0) JKRFileCache(path, param_3);
+    JKRFileCache* fileCache = JKR_NEW_ARGS(heap, 0) JKRFileCache(path, param_3);
     return fileCache;
 }
 
@@ -123,8 +123,7 @@ void* JKRFileCache::getResource(const char* path) {
             if (buffer) {
                 dvdFile.read(buffer, alignedSize, 0);
 
-                cacheBlock = new (JKRGetSystemHeap(), 0)
-                    CCacheBlock(dvdFile.getFileID(), dvdFile.getFileInfo()->length, buffer);
+                cacheBlock = JKR_NEW_ARGS(JKRGetSystemHeap(), 0) CCacheBlock(dvdFile.getFileID(), dvdFile.getFileInfo()->length, buffer);
                 mCacheBlockList.append(&cacheBlock->mCacheBlockLink);
             }
         } else {
@@ -262,7 +261,7 @@ u32 JKRFileCache::countFile(const char* path) const {
 
 JKRFileFinder* JKRFileCache::getFirstFile(const char* path) const {
     char* name = getDvdPathName(path);
-    JKRDvdFinder* finder = new (JKRGetSystemHeap(), 0) JKRDvdFinder(name);
+    JKRDvdFinder* finder = JKR_NEW_ARGS(JKRGetSystemHeap(), 0) JKRDvdFinder(name);
     JKRFreeToSysHeap(name);
 
     if (finder->isAvailable() != true) {

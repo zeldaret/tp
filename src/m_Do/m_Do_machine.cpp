@@ -28,7 +28,7 @@
 #include "m_Do/m_Do_main.h"
 #include "DynamicLink.h"
 
-#if !PLATFORM_GCN
+#if __REVOLUTION_SDK__
 #include <revolution/sc.h>
 #include <revolution/wpad.h>
 #endif
@@ -439,15 +439,21 @@ static int developKeyCheck(u32 btnTrig, u32 btnHold) {
 }
 
 BOOL mDoMch_IsProgressiveMode() {
+#ifdef PLATFORM_PC
+    return true;
+#else
+
 #if PLATFORM_GCN
     bool result = OSGetProgressiveMode() == true;
 #else
     bool result = SCGetProgressiveMode() == true;
-#endif
+#endif // PLATFORM_GCN
     return result;
+
+#endif // PLATFORM_PC
 }
 
-#if !PLATFORM_GCN
+#if PLATFORM_WII
 void exceptionNNGCReadPad(u32* p_btnTrig, u32* p_btnHold) {
     static u32 l_cnvButton[10][2] = {
         WPAD_BUTTON_MINUS, 0x40,
@@ -479,7 +485,7 @@ void exceptionNNGCReadPad(u32* p_btnTrig, u32* p_btnHold) {
 #endif
 
 void exceptionReadPad(u32* p_btnTrig, u32* p_btnHold) {
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
     JUTException::getManager()->readPad(p_btnTrig, p_btnHold);
 #else
     exceptionNNGCReadPad(p_btnTrig, p_btnHold);
@@ -490,7 +496,7 @@ void forever() {
     while (true) {}
 }
 
-#if !PLATFORM_GCN
+#if PLATFORM_WII
 void exceptionShutdown() {
     mDoRst_reset(2, 0, 0);
     OSShutdownSystem();
@@ -527,7 +533,7 @@ void myExceptionCallback(u16, OSContext*, u32, u32) {
     } else {
         manager->setTraceSuppress(0x80);
         if (mDoMain::developmentMode == 0) {
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
             JUTGamePad pad(JUTGamePad::EPort1);
             manager->setGamePad(&pad);
 #endif
@@ -539,7 +545,7 @@ void myExceptionCallback(u16, OSContext*, u32, u32) {
                     exceptionReadPad(&btnTrig, &btnHold);
                     developKeyCheck(btnTrig, btnHold);
                     JUTException::waitTime(30);
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
                     if (JUTGamePad::C3ButtonReset::sResetOccurred) {
                         exceptionRestart();
                     }
@@ -588,7 +594,7 @@ static void fault_callback_scroll(u16, OSContext* p_context, u32, u32) {
                            *(u32*)(srr0 - 0x8), *(u32*)(srr0 - 0x4), *(u32*)srr0);
     }
 
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
     JUTGamePad pad(JUTGamePad::EPort1);
     manager->setGamePad(&pad);
 
@@ -607,7 +613,7 @@ static void fault_callback_scroll(u16, OSContext* p_context, u32, u32) {
         while (true) {
             u32 btnHold, btnTrig;
             exceptionReadPad(&btnTrig, &btnHold);
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
             if (JUTGamePad::C3ButtonReset::sResetOccurred) {
                 OSResetSystem(1, 0, 0);
             }
@@ -945,7 +951,7 @@ int mDoMch_Create() {
     JKRSetAramTransferBuffer(NULL, 0x2000, JKRGetSystemHeap());
     JKRThreadSwitch::createManager(NULL);
     { // Fakematch to fix stack on debug, unsure where this block is supposed to go
-    JKRThread* thread = new JKRThread(OSGetCurrentThread(), 0);
+    JKRThread* thread = JKR_NEW JKRThread(OSGetCurrentThread(), 0);
     }
 
     JUTConsole* sysConsole = JFWSystem::getSystemConsole();

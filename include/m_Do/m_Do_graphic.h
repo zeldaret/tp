@@ -54,7 +54,7 @@ public:
         /* 0x10 */ void* m_buffer;
     };
 
-    #if PLATFORM_WII || PLATFORM_SHIELD
+    #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
     class csr_c {
     public:
         virtual ~csr_c() {}

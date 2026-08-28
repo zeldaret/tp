@@ -56,7 +56,7 @@ JKRADCommand* JKRDvdAramRipper::loadToAram_Async(JKRDvdFile* dvdFile, u32 addres
                                                  JKRExpandSwitch expandSwitch,
                                                  void (*callback)(u32), u32 param_4, u32 param_5,
                                                  u32* param_6) {
-    JKRADCommand* command = new (JKRGetSystemHeap(), -4) JKRADCommand();
+    JKRADCommand* command = JKR_NEW_ARGS(JKRGetSystemHeap(), -4) JKRADCommand();
     command->mDvdFile = dvdFile;
     command->mAddress = address;
     command->mBlock = NULL;
@@ -94,7 +94,7 @@ JKRADCommand* JKRDvdAramRipper::callCommand_Async(JKRADCommand* command) {
         bVar1 = false;
     } else {
         dvdFile->field_0x50 = OSGetCurrentThread();
-        JSUFileInputStream* stream = new (JKRGetSystemHeap(), -4) JSUFileInputStream(dvdFile);
+        JSUFileInputStream* stream = JKR_NEW_ARGS(JKRGetSystemHeap(), -4) JSUFileInputStream(dvdFile);
         dvdFile->mFileStream = stream;
         u32 fileSize = dvdFile->getFileSize();
         if (command->field_0x40 && fileSize > command->field_0x40) {

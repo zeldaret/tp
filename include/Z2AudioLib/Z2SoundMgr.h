@@ -23,6 +23,9 @@ public:
     void mixOut();
     void framework();
     void pauseAllGameSound(bool paused);
+#if PLATFORM_PC
+    void pauseAllSe(bool paused);
+#endif
     void stopSoundID(JAISoundID soundID);
     void stopSync();
     void stop();

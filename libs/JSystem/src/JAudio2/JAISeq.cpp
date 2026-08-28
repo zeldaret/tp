@@ -56,7 +56,7 @@ void JAISeq::reserveChildTracks_(int param_0) {
     JUT_ASSERT(92, inner_.outputTrack.getStatus() == JASTrack::STATUS_FREE);
 
     for (int i = 0; i < 2; i++) {
-        JASTrack* track = new JASTrack();
+        JASTrack* track = JKR_NEW JASTrack();
         if (track) {
             track->setAutoDelete(true);
             inner_.outputTrack.connectChild(i, track);
@@ -67,17 +67,17 @@ void JAISeq::reserveChildTracks_(int param_0) {
                     continue;
                 }
 
-                JASTrack* track2 = new JASTrack();
+                JASTrack* track2 = JKR_NEW JASTrack();
                 if (track2) {
                     track2->setAutoDelete(true);
                     track->connectChild(j, track2);
                 } else {
-                    JUT_WARN(117, "%s", "JASPoolAllocObject::<JASTrack>::operator new failed .\n");
+                    JUT_WARN(117, "%s", "JASPoolAllocObject::<JASTrack>::operator JKR_NEW failed .\n");
                     continue;
                 }
             }
         } else {
-            JUT_WARN(124, "%s", "JASPoolAllocObject::<JASTrack>::operator new failed .\n");
+            JUT_WARN(124, "%s", "JASPoolAllocObject::<JASTrack>::operator JKR_NEW failed .\n");
             continue;
         }
     }
@@ -257,9 +257,9 @@ JAISoundChild* JAISeq::getChild(int index) {
         return inner_.mSoundChild[index];
     }
 
-    inner_.mSoundChild[index] = new JAISoundChild();
+    inner_.mSoundChild[index] = JKR_NEW JAISoundChild();
     if (!inner_.mSoundChild[index]) {
-        JUT_WARN(379, "%s", "JASPoolAllocObject::<JAISoundChild>::operator new failed .\n");
+        JUT_WARN(379, "%s", "JASPoolAllocObject::<JAISoundChild>::operator JKR_NEW failed .\n");
         return NULL;
     }
 

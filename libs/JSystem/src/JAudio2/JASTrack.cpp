@@ -34,7 +34,7 @@ void JASTrack::setChannelMgrCount(u32 count) {
     mChannelMgrCount = 1;
     for (int i = 1; i < count; i++) {
         if (mChannelMgrs[i] == NULL) {
-            mChannelMgrs[i] = new TChannelMgr(this);
+            mChannelMgrs[i] = JKR_NEW TChannelMgr(this);
             if (mChannelMgrs[i] == NULL) {
                 JUT_WARN(87, "%s", "Not enough JASTrackChannelMgr\n");
                 return;
@@ -259,7 +259,7 @@ JASTrack* JASTrack::openChild(u32 trk_no) {
             break;
         }
     } else {
-        child = new JASTrack();
+        child = JKR_NEW JASTrack();
         if (child == NULL) {
             JUT_WARN(388, "%s", "Not enough JASTrack\n");
             return NULL;

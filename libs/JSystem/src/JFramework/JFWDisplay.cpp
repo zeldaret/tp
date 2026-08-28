@@ -6,6 +6,8 @@
 #include "JSystem/JUtility/JUTConsole.h"
 #include "JSystem/JUtility/JUTDbPrint.h"
 #include "JSystem/JUtility/JUTProcBar.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <dolphin/gx.h>
 #include <dolphin/vi.h>
 #include "global.h"
@@ -60,7 +62,7 @@ JFWDisplay* JFWDisplay::createManager(_GXRenderModeObj const* p_rObj, JKRHeap* p
     }
 
     if (sManager == NULL) {
-        sManager = new JFWDisplay(p_heap, xfb_num, enableAlpha);
+        sManager = JKR_NEW JFWDisplay(p_heap, xfb_num, enableAlpha);
     }
 
     return sManager;

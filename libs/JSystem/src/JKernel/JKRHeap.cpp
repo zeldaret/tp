@@ -3,13 +3,30 @@
  * JSystem Heap Framework
  */
 
+// Credits to Dusklight for the base implementation
+// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/src/JKernel/JKRHeap.cpp
+
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JKernel/JKRHeap.h"
+
+#if PLATFORM_PC
+#include <algorithm>
+#endif
+
+#include <cassert>
+
 #include "JSystem/JUtility/JUTAssert.h"
 #include "JSystem/JUtility/JUTException.h"
+#ifdef __MWERKS__
 #include <stdint.h>
+#else
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#endif
 #include <cstring>
+#include <dolphin/os.h>
 
 #if DEBUG
 u8 JKRValue_DEBUGFILL_NOTUSE = 0xFD;
@@ -21,7 +38,20 @@ bool JKRHeap::sDefaultFillFlag = true;
 
 JKRHeap* JKRHeap::sSystemHeap;
 
+#if PLATFORM_PC
+// JSystem normally has a thread switch callback to track the correct heap.
+// We can't do this as we're (currently) using true OS threads. So use a true thread local.
+// On Linux/GCC, thread_local in a shared library requires global-dynamic TLS model
+// (the default local-exec is incompatible with -fPIC). MSVC and macOS/Clang handle this automatically.
+#if defined(__GNUC__) && !defined(__clang__) && !defined(_MSC_VER)
+#define TLS_GLOBAL_DYNAMIC __attribute__((tls_model("global-dynamic")))
+#else
+#define TLS_GLOBAL_DYNAMIC
+#endif
+static thread_local TLS_GLOBAL_DYNAMIC JKRHeap* sCurrentHeap;
+#else
 JKRHeap* JKRHeap::sCurrentHeap;
+#endif
 
 JKRHeap* JKRHeap::sRootHeap;
 
@@ -63,6 +93,10 @@ JKRHeap::JKRHeap(void* data, u32 size, JKRHeap* parent, bool errorFlag)
     mDebugFill = sDefaultFillFlag;
     mCheckMemoryFilled = data_80451380;
     mInitFlag = false;
+
+#if PLATFORM_PC
+    memset(mName, 0, sizeof(mName));
+#endif
 }
 
 JKRHeap::~JKRHeap() {
@@ -95,12 +129,28 @@ JKRHeap::JKRFreeCallback JKRHeap::sFreeCallback;
 bool JKRHeap::initArena(char** memory, u32* size, int maxHeaps) {
     void* arenaLo = OSGetArenaLo();
     void* arenaHi = OSGetArenaHi();
-#if !PLATFORM_GCN
-    OSReport("original arenaLo = %p arenaHi = %p\n", arenaLo, arenaHi);
-#endif
+
+    OSReport("[JKRHeap] initArena: Lo=%p Hi=%p Size=0x%X\n", arenaLo, arenaHi,
+             (uintptr_t)arenaHi - (uintptr_t)arenaLo);
+
     if (arenaLo == arenaHi)
         return false;
 
+#ifdef PLATFORM_PC
+    // PC: Simple arena setup without GameCube-specific memory management
+    arenaLo = (void*)ALIGN_NEXT((uintptr_t)arenaLo, 0x20);
+    arenaHi = (void*)ALIGN_PREV((uintptr_t)arenaHi, 0x20);
+
+    mCodeStart = nullptr;
+    mCodeEnd = nullptr;
+    mUserRamStart = arenaLo;
+    mUserRamEnd = arenaHi;
+    mMemorySize = (uintptr_t)arenaHi - (uintptr_t)arenaLo;
+
+    *memory = (char*)arenaLo;
+    *size = (uintptr_t)arenaHi - (uintptr_t)arenaLo;
+    return true;
+#else
     arenaLo = OSInitAlloc(arenaLo, arenaHi, maxHeaps);
     arenaLo = (void*)ALIGN_NEXT((uintptr_t)arenaLo, 0x20);
     arenaHi = (void*)ALIGN_PREV((uintptr_t)arenaHi, 0x20);
@@ -119,6 +169,7 @@ bool JKRHeap::initArena(char** memory, u32* size, int maxHeaps) {
     *memory = (char*)arenaLo;
     *size = (uintptr_t)arenaHi - (uintptr_t)arenaLo;
     return true;
+#endif
 }
 
 #if PLATFORM_WII || PLATFORM_SHIELD
@@ -289,8 +340,8 @@ u8 JKRHeap::getCurrentGroupId() {
 }
 
 u32 JKRHeap::getMaxAllocatableSize(int alignment) {
-    u32 maxFreeBlock = (uintptr_t)getMaxFreeBlock();
-    u32 ptrOffset = (alignment - 1) & alignment - (maxFreeBlock & 0xf);
+    uintptr_t maxFreeBlock = (uintptr_t)getMaxFreeBlock();
+    uintptr_t ptrOffset = (alignment - 1) & alignment - (maxFreeBlock & (MEM_BLOCK_SIZE - 1));
     return ~(alignment - 1) & (getFreeSize() - ptrOffset);
 }
 
@@ -468,37 +519,148 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
     return false;
 }
 
+#if PLATFORM_PC
+[[nodiscard]]
+static void* fallback_alloc(size_t size, size_t align, bool log=true) {
+    if (log) {
+        auto curHeap = JKRHeap::getCurrentHeap();
+        const char* name = "<null>";
+        if (curHeap != nullptr) {
+            name = curHeap->getName();
+        }
+
+        OSReport(
+            "[NEW] JKRHeap (%s) FULL! Fallback to malloc for size %u\n",
+            name, (unsigned)size);
+    }
+
+    if (align == 0) {
+        align = alignof(max_align_t);
+    }
+
+    assert((align & (align - 1)) == 0 && "Alignment must be a power of two");
+
+#if _WIN32
+    // aligned_alloc() is not available on Windows.
+    // NOTE: We always use _aligned_malloc(), even for allocs <= max_align_t,
+    // because otherwise we can't tell in operator delete() whether a pointer needs to be freed with
+    // _aligned_free() or regular free().
+    return _aligned_malloc(size, align);
+#else
+    // aligned_alloc() requires size be a multiple of align. So ensure it is.
+    size = ALIGN_NEXT(size, align);
+    return aligned_alloc(align, size);
+#endif
+
+}
+#endif
+
+#if !PLATFORM_PC
 void* operator new(size_t size) {
     return JKRHeap::alloc(size, 4, NULL);
 }
+#else
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM) noexcept {
+    if (sCurrentHeap == NULL) {
+        return fallback_alloc(size, 0, false);
+    }
+    void* mem = JKRHeap::alloc(size, alignof(max_align_t), NULL);
+    if (mem == nullptr) {
+        return fallback_alloc(size, 0, true);
+    }
+    return mem;
+}
+#endif
 
+#if !PLATFORM_PC
 void* operator new(size_t size, int alignment) {
     return JKRHeap::alloc(size, alignment, NULL);
 }
+#else
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, int alignment) noexcept {
+    void* mem = JKRHeap::alloc(size, alignment, nullptr);
+    if (mem == nullptr) {
+        return fallback_alloc(size, abs(alignment), true);
+    }
+    return mem;
+}
+#endif
 
-void* operator new(size_t size, JKRHeap* heap, int alignment) {
-    return JKRHeap::alloc(size, alignment, heap);
+void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, JKRHeap* heap, int alignment) IF_PORT(noexcept) {
+    void* mem = JKRHeap::alloc(size, alignment, heap);
+#if PLATFORM_PC
+    if (mem == nullptr) {
+        return fallback_alloc(size, abs(alignment), true);
+    }
+#endif
+    return mem;
 }
 
+#if !PLATFORM_PC
 void* operator new[](size_t size) {
     return JKRHeap::alloc(size, 4, NULL);
 }
+#else
+void* operator new[](size_t JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
+    OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
+}
+#endif
 
+#if !PLATFORM_PC
 void* operator new[](size_t size, int alignment) {
     return JKRHeap::alloc(size, alignment, NULL);
 }
+#else
+void* operator new[](size_t JKR_HEAP_TOKEN_PARAM, int) IF_PORT(noexcept) {
+    OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
+}
+#endif
 
-void* operator new[](size_t size, JKRHeap* heap, int alignment) {
-    return JKRHeap::alloc(size, alignment, heap);
+void* operator new[](size_t JKR_HEAP_TOKEN_PARAM, JKRHeap*, int) IF_PORT(noexcept) {
+    OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
 }
 
+#if !PLATFORM_PC
 void operator delete(void* ptr) {
     JKRHeap::free(ptr, NULL);
 }
+#else
+void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
+    if (ptr == NULL)
+        return;
+    JKRHeap* heap = JKRHeap::findFromRoot(ptr);
+    if (heap == NULL) {
+#if !_WIN32
+        free(ptr);
+#else
+        _aligned_free(ptr);
+#endif
+        return;
+    }
+    JKRHeap::free(ptr, heap);
+}
+#endif
 
+#if !PLATFORM_PC
 void operator delete[](void* ptr) {
     JKRHeap::free(ptr, NULL);
 }
+#else
+void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
+    if (ptr == NULL)
+        return;
+    JKRHeap* heap = JKRHeap::findFromRoot(ptr);
+    if (heap == NULL) {
+#if !_WIN32
+        free(ptr);
+#else
+        _aligned_free(ptr);
+#endif
+        return;
+    }
+    JKRHeap::free(ptr, heap);
+}
+#endif
 
 s32 fillcheck_dispcount = 100;
 bool data_8074A8D0_debug = true;
@@ -530,3 +692,57 @@ s32 JKRHeap::do_changeGroupID(u8 param_0) {
 u8 JKRHeap::do_getCurrentGroupId() {
     return 0;
 }
+
+#if PLATFORM_PC
+
+// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/src/helpers/string.cpp#L4
+namespace {
+void strncpyProxy(char* dst, const char* src, size_t count) {
+#if _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
+    strncpy(dst, src, count);
+#if _MSC_VER
+#pragma warning(pop)
+#endif
+}
+} // namespace
+
+// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/src/helpers/string.cpp#L21
+void SafeStringCopyTruncate(char* buffer, size_t bufSize, const char* src) {
+    if (buffer == src) [[unlikely]] {
+        OSPanic("JKRHeap.cpp", 699, "Cannot copy string to same buffer");
+    }
+
+    if (bufSize == 0) [[unlikely]] {
+        OSPanic("JKRHeap.cpp", 703, "Target buffer cannot be size zero");
+    }
+
+    strncpyProxy(buffer, src, bufSize);
+    buffer[bufSize - 1] = 0;
+}
+
+void JKRHeap::setCurrentHeap(JKRHeap* heap) {
+    sCurrentHeap = heap;
+}
+
+JKRHeap* JKRHeap::getCurrentHeap() {
+    return sCurrentHeap;
+}
+
+void JKRHeap::setName(const char* name) {
+    SafeStringCopyTruncate(mName, sizeof(mName), name);
+}
+
+void JKRHeap::setNamef(const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(mName, sizeof(mName), fmt, args);
+    va_end(args);
+}
+
+const char* JKRHeap::getName() const {
+    return mName;
+}
+#endif

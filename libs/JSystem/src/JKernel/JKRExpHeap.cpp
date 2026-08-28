@@ -2,6 +2,8 @@
 // JKRExpHeap
 //
 
+// Credits to Dusklight (https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/src/JKernel/JKRExpHeap.cpp)
+
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JKernel/JKRExpHeap.h"
@@ -14,7 +16,7 @@
 JKRExpHeap* JKRExpHeap::createRoot(int maxHeaps, bool errorFlag) {
     JKRExpHeap* heap = NULL;
     if (!sRootHeap) {
-#if !PLATFORM_GCN
+#if !PLATFORM_GCN && !PLATFORM_PC
         u8* mem2;
         u32 mem2Size;
         initArena2((char**)&mem2, &mem2Size, 1);
@@ -30,7 +32,7 @@ JKRExpHeap* JKRExpHeap::createRoot(int maxHeaps, bool errorFlag) {
             }
         }
 #endif
-        JKRExpHeap* heap2 = new (mem2) JKRExpHeap(local_20, local_24, NULL, errorFlag);
+        JKRExpHeap* heap2 = JKR_NEW_ARGS (mem2) JKRExpHeap(local_20, local_24, NULL, errorFlag);
         sRootHeap2 = heap2;
         heap2->field_0x6e = true;
 #endif
@@ -49,8 +51,9 @@ JKRExpHeap* JKRExpHeap::createRoot(int maxHeaps, bool errorFlag) {
             }
         }
 #endif
-        heap = new (mem1) JKRExpHeap(start1, alignedSize, NULL, errorFlag);
+        heap = JKR_NEW_ARGS (mem1) JKRExpHeap(start1, alignedSize, NULL, errorFlag);
         sRootHeap = heap;
+        JKRHEAP_NAME(sRootHeap, "Root");
     }
     heap->field_0x6e = true;
     return heap;
@@ -79,7 +82,7 @@ JKRExpHeap* JKRExpHeap::create(u32 size, JKRHeap* parent, bool errorFlag) {
         return NULL;
     }
 
-    newHeap = new (memory) JKRExpHeap(dataPtr, alignedSize - expHeapSize, parent, errorFlag);
+    newHeap = JKR_NEW_ARGS (memory) JKRExpHeap(dataPtr, alignedSize - expHeapSize, parent, errorFlag);
 
     if (newHeap == NULL) {
         JKRFree(memory);
@@ -117,7 +120,7 @@ JKRExpHeap* JKRExpHeap::create(void* ptr, u32 size, JKRHeap* parent, bool errorF
     u8* dataPtr = r28 + expHeapSize;
     u32 alignedSize = ALIGN_PREV((uintptr_t)ptr + size - (uintptr_t)dataPtr, 0x10);
     if (r28) {
-        newHeap = new (r28) JKRExpHeap(dataPtr, alignedSize, parent2, errorFlag);
+        newHeap = JKR_NEW_ARGS (r28) JKRExpHeap(dataPtr, alignedSize, parent2, errorFlag);
     }
 #if DEBUG
     if (newHeap) {
@@ -212,12 +215,46 @@ void* JKRExpHeap::do_alloc(u32 size, int alignment) {
     }
 #endif
 
+#if PLATFORM_PC
+    if (!ptr) {
+        // Allocation failed.
+        OSReport_Error(
+            "Failed to alloc memory! (%s) (0x%X bytes).\n  Heap size: 0x%X\n  Used size: 0x%X\n",
+            this->getName(), size, getSize(), getTotalUsedSize());
+        OSReport_Error("Free block list as follows:\n");
+        OSReport_Error("Start    | End      | Size    \n");
+
+        for (const CMemBlock* block = mHeadFreeList; block; block = block->mNext) {
+            if (block->mMagic) {
+                // Allocated, ignore.
+                continue;
+            }
+
+            auto blockStart = (uintptr_t)block - (uintptr_t)mStart;
+            auto blockEnd = (uintptr_t)block + block->size - (uintptr_t)mStart;
+            auto blockSize = block->size;
+            OSReport_Error("%08X | %08X | %08X\n", (u32) blockStart, (u32) blockEnd, (u32) blockSize);
+        }
+
+        OSReport_Error("Child heaps as follows:\n");
+        OSReport_Error("Start    | End      | Name    \n");
+
+        const JSUTree<JKRHeap>& tree = getHeapTree();
+        for (JSUTreeIterator iter(tree.getFirstChild()); iter != tree.getEndChild(); ++iter) {
+            OSReport_Error("%08X | %08X | %s\n", iter->getStartAddr(), iter->getEndAddr(), iter->getName());
+        }
+
+        OSPanic("JKRExpHeap.cpp", 247, "Aborting due to allocation failure!");
+    }
+#else
     if (ptr == NULL) {
         JUTWarningConsole_f(":::cannot alloc memory (0x%x byte).\n", size);
         if (getErrorFlag() == true) {
             callErrorHandler(this, size, alignment);
         }
     }
+#endif
+
     unlock();
 
     return ptr;
@@ -373,7 +410,7 @@ void* JKRExpHeap::allocFromTail(u32 size, int align) {
     CMemBlock* foundBlock = NULL;
     CMemBlock* newBlock = NULL;
     u32 usedSize;
-    u32 start;
+    uintptr_t start;
 
     for (CMemBlock* block = mTailFreeList; block; block = block->mPrev) {
         start = ALIGN_PREV((uintptr_t)block->getContent() + block->size - size, align);
@@ -783,9 +820,9 @@ void JKRExpHeap::recycleFreeBlock(JKRExpHeap::CMemBlock* block) {
 }
 
 void JKRExpHeap::joinTwoBlocks(CMemBlock* block) {
-    u32 endAddr = (uintptr_t)(block + 1) + block->size;
+    uintptr_t endAddr = (uintptr_t)(block + 1) + block->size;
     CMemBlock* next = block->mNext;
-    u32 nextAddr = (uintptr_t)next - (next->mFlags & 0x7f);
+    uintptr_t nextAddr = (uintptr_t)next - (next->mFlags & 0x7f);
     if (endAddr > nextAddr) {
         JUTWarningConsole_f(":::Heap may be broken. (block = %x)", block);
         OS_REPORT(":::block = %x\n", block);
@@ -1005,6 +1042,10 @@ JKRExpHeap::CMemBlock* JKRExpHeap::CMemBlock::allocFore(u32 size1, u8 groupId1, 
     mGroupId = groupId1;
     mFlags = alignment1;
     if (size >= size1 + sizeof(CMemBlock)) {
+#if PLATFORM_PC
+        if ((size - size1) <= sizeof(CMemBlock))
+            return NULL;
+#endif
         block = (CMemBlock*)(size1 + (uintptr_t)this);
         block[1].mGroupId = groupId2;
         block[1].mFlags = alignment2;

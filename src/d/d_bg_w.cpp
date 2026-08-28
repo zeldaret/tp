@@ -135,7 +135,7 @@ bool cBgW::SetVtx() {
     if (mFlags & NO_VTX_TBL_e) {
         pm_vtx_tbl = NULL;
     } else if (mFlags & MOVE_BG_e) {
-        pm_vtx_tbl = (cBgD_Vtx_t*)new Vec[pm_bgd->m_v_num];
+        pm_vtx_tbl = (cBgD_Vtx_t*)JKR_NEW_ARRAY(Vec, pm_bgd->m_v_num);
 
         if (pm_vtx_tbl == NULL) {
             OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません。\n", 272);
@@ -190,7 +190,7 @@ bool cBgW::SetTri() {
     ASSERT_SOLDHEAP();
     #endif
 
-    pm_tri = new cBgW_TriElm[pm_bgd->m_t_num];
+    pm_tri = JKR_NEW_ARRAY(cBgW_TriElm, pm_bgd->m_t_num);
 
     if (pm_tri == NULL) {
         OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません\n", 353);
@@ -437,28 +437,28 @@ bool cBgW::Set(cBgD_t* pbgd, u32 flags, Mtx* pbase_mtx) {
         return true;
     }
 
-    pm_rwg = new cBgW_RwgElm[pm_bgd->m_t_num];
+    pm_rwg = JKR_NEW_ARRAY(cBgW_RwgElm, pm_bgd->m_t_num);
     if (pm_rwg == NULL) {
         OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません。\n", 892);
         FreeArea();
         return true;
     }
 
-    pm_blk = new cBgW_BlkElm[pm_bgd->m_b_num];
+    pm_blk = JKR_NEW_ARRAY(cBgW_BlkElm, pm_bgd->m_b_num);
     if (pm_blk == NULL) {
         OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません。\n", 914);
         FreeArea();
         return true;
     }
 
-    pm_node_tree = new cBgW_NodeTree[pm_bgd->m_tree_num];
+    pm_node_tree = JKR_NEW_ARRAY(cBgW_NodeTree, pm_bgd->m_tree_num);
     if (pm_node_tree == NULL) {
         OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません\n", 936);
         FreeArea();
         return true;
     }
 
-    pm_grp = new cBgW_GrpElm[pm_bgd->m_g_num];
+    pm_grp = JKR_NEW_ARRAY(cBgW_GrpElm, pm_bgd->m_g_num);
     if (pm_grp == NULL) {
         OS_REPORT_ERROR("c_bg_w.cpp[%d] メモリ確保できません\n", 958);
         FreeArea();
@@ -2463,7 +2463,7 @@ u32 dBgW::ChkMoveFlag() const {
 }
 
 dBgW* dBgW_NewSet(cBgD_t* pbgd, u32 flags, Mtx* pbase_mtx) {
-    dBgW* nw = new dBgW();
+    dBgW* nw = JKR_NEW dBgW();
 
     if (nw == NULL) {
         OS_REPORT_ERROR("dBgW_NewSet():dBgWの確保失敗\n");

@@ -5,6 +5,43 @@
 #include "rainfall/platform/pc.h"
 
 // Version ordering defined in configure.py
+#ifdef PLATFORM_PC
+
+#ifndef VERSION_GCN_USA
+#define VERSION_GCN_USA          0
+#endif
+#ifndef VERSION_GCN_PAL
+#define VERSION_GCN_PAL          1
+#endif
+#ifndef VERSION_GCN_JPN
+#define VERSION_GCN_JPN          2
+#endif
+#define VERSION_WII_USA_R0       3
+#define VERSION_WII_USA_R2       4
+#define VERSION_WII_PAL          5
+#define VERSION_WII_JPN          6
+#define VERSION_WII_KOR          7
+#define VERSION_WII_USA_KIOSK    8
+#define VERSION_WII_PAL_KIOSK    9
+#define VERSION_SHIELD           10
+#define VERSION_SHIELD_PROD      11
+#define VERSION_SHIELD_DEBUG     12
+
+#undef PLATFORM_GCN
+#undef PLATFORM_WII
+#undef PLATFORM_SHIELD
+#define PLATFORM_GCN    0
+#define PLATFORM_WII    0
+#define PLATFORM_SHIELD 0
+
+#define REGION_USA (VERSION == VERSION_GCN_USA || VERSION == VERSION_WII_USA_R0 || VERSION == VERSION_WII_USA_R2 || VERSION == VERSION_WII_USA_KIOSK)
+#define REGION_PAL (VERSION == VERSION_GCN_PAL || VERSION == VERSION_WII_PAL || VERSION == VERSION_WII_PAL_KIOSK)
+#define REGION_JPN (VERSION == VERSION_GCN_JPN || VERSION == VERSION_WII_JPN)
+#define REGION_KOR (VERSION == VERSION_WII_KOR)
+#define REGION_CHN (VERSION == VERSION_SHIELD || VERSION == VERSION_SHIELD_PROD || VERSION == VERSION_SHIELD_DEBUG)
+
+#else
+
 #define VERSION_GCN_USA          0
 #define VERSION_GCN_PAL          1
 #define VERSION_GCN_JPN          2
@@ -28,6 +65,8 @@
 #define REGION_JPN (VERSION == VERSION_GCN_JPN || VERSION == VERSION_WII_JPN)
 #define REGION_KOR (VERSION == VERSION_WII_KOR)
 #define REGION_CHN (VERSION == VERSION_SHIELD || VERSION == VERSION_SHIELD_PROD || VERSION == VERSION_SHIELD_DEBUG)
+
+#endif // PLATFORM_PC
 
 // define DEBUG if it isn't already so it can be used in conditions
 #ifndef DEBUG
@@ -181,6 +220,23 @@ using std::isnan;
 #else
 #define IS_REF_NULL(r) (0)
 #define IS_REF_NONNULL(r) (1)
+#endif
+
+// Credits to Dusklight for these convenient macros
+#if PLATFORM_PC
+#define IF_PORT(statement) statement
+#define IF_PORT_BLOCK(cond) if (cond) {
+#define IF_PORT_BLOCK_END }
+#define IF_PORT_ARG(expr) , expr
+#define IF_NOT_PORT(statement)
+#define PORT_IF_ELSE(port, orig) dusk
+#else
+#define IF_PORT(statement)
+#define IF_PORT_ARG(expr)
+#define IF_PORT_BLOCK(cond)
+#define IF_PORT_BLOCK_END
+#define IF_NOT_PORT(statement) statement
+#define PORT_IF_ELSE(port, orig) orig
 #endif
 
 #endif

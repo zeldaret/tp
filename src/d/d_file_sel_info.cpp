@@ -31,15 +31,15 @@ dFile_info_c::~dFile_info_c() {
 }
 
 void dFile_info_c::screenSet() {
-    mFileInfo.Scr = new J2DScreen();
+    mFileInfo.Scr = JKR_NEW J2DScreen();
     JUT_ASSERT(0, mFileInfo.Scr != NULL);
 
     mFileInfo.Scr->setPriority("zelda_file_select_info_text.blo", 0x1100000, mArchive);
     mFileInfo.mFont = mDoExt_getMesgFont();
     mFileInfo.Scr->search(MULTI_CHAR('w_cp_ef1'))->hide();
     mFileInfo.field_0x10 = mFileInfo.Scr->search(MULTI_CHAR('w_dat_i1'));
-    mDatBase = new CPaneMgrAlpha(mFileInfo.Scr, MULTI_CHAR('w_dat_i1'), 2, NULL);
-    mNoDatBase = new CPaneMgrAlpha(mFileInfo.Scr, MULTI_CHAR('w_nda_i1'), 2, NULL);
+    mDatBase = JKR_NEW CPaneMgrAlpha(mFileInfo.Scr, MULTI_CHAR('w_dat_i1'), 2, NULL);
+    mNoDatBase = JKR_NEW CPaneMgrAlpha(mFileInfo.Scr, MULTI_CHAR('w_nda_i1'), 2, NULL);
 
     J2DTextBox* info_text[4];
     
@@ -100,10 +100,10 @@ int dFile_info_c::setSaveData(dSv_save_c* i_savedata, BOOL i_validChksum, u8 i_d
                 strcpy(mPlayerName, dComIfGs_getPlayerName());
                 strcpy(mSaveDate, "");
                 strcpy(mPlayTime, "");
-                dMeter2Info_getString(0x4D, mSaveStatus, NULL);  // New Quest Log
+                dMeter2Info_getString(0x4D, mSaveStatus, NULL);  // JKR_NEW Quest Log
                 result = 2;
             } else {
-                dMeter2Info_getString(0x4D, mSaveStatus, NULL);  // New Quest Log
+                dMeter2Info_getString(0x4D, mSaveStatus, NULL);  // JKR_NEW Quest Log
                 result = 1;
             }
         } else {

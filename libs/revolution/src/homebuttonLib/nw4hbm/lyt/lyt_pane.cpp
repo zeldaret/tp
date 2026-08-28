@@ -223,7 +223,7 @@ namespace nw4hbm {
         }
 
         void Pane::CalculateMtx(const DrawInfo& drawInfo) {
-            // this doesnt even get referenced, an entirely new constant is generated lol
+            // this doesnt even get referenced, an entirely JKR_NEW constant is generated lol
             const f32 invAlpha = 1.0f / 255.0f;
 
             if (!detail::TestBit(mFlag, 0) && !drawInfo.IsInvisiblePaneCalculateMtx()) {

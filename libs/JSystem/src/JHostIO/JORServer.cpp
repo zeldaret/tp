@@ -5,6 +5,8 @@
 #include "JSystem/JHostIO/JORFile.h"
 #include "JSystem/JHostIO/JORHostInfo.h"
 #include "JSystem/JSupport/JSUMemoryStream.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <cstring>
 
 void JOREventCallbackListNode::JORAppend() {
@@ -119,7 +121,7 @@ JORServer* JORServer::instance;
 
 JORServer* JORServer::create() {
     if (instance == NULL) {
-        instance = new JORServer();
+        instance = JKR_NEW JORServer();
     }
 
     return instance;

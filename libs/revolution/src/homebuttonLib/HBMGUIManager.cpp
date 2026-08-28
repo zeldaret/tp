@@ -109,9 +109,9 @@ namespace homebutton {
 
             if (mpAllocator) {
                 void* p = MEMAllocFromAllocator(mpAllocator, sizeof(IDToComponent));
-                nw4hbm::ut::List_Append(&mIDToComponent, new (p) IDToComponent(uID, pComponent));
+                nw4hbm::ut::List_Append(&mIDToComponent, JKR_NEW_ARGS(p) IDToComponent(uID, pComponent));
             } else {
-                nw4hbm::ut::List_Append(&mIDToComponent, new IDToComponent(uID, pComponent));
+                nw4hbm::ut::List_Append(&mIDToComponent, JKR_NEW IDToComponent(uID, pComponent));
             }
         }
 
@@ -251,11 +251,11 @@ namespace homebutton {
                     void* p1 = MEMAllocFromAllocator(mpAllocator, sizeof(*pPaneComponent));
                     void* p2 = MEMAllocFromAllocator(mpAllocator, sizeof(*pPaneToComponent));
 
-                    pPaneComponent = new (p1) PaneComponent(suIDCounter);
-                    pPaneToComponent = new (p2) PaneToComponent(&(*it), pPaneComponent);
+                    pPaneComponent = JKR_NEW_ARGS(p1) PaneComponent(suIDCounter);
+                    pPaneToComponent = JKR_NEW_ARGS(p2) PaneToComponent(&(*it), pPaneComponent);
                 } else {
-                    pPaneComponent = new PaneComponent(suIDCounter);
-                    pPaneToComponent = new PaneToComponent(&(*it), pPaneComponent);
+                    pPaneComponent = JKR_NEW PaneComponent(suIDCounter);
+                    pPaneToComponent = JKR_NEW PaneToComponent(&(*it), pPaneComponent);
                 }
 
                 nw4hbm::ut::List_Append(&mPaneToComponent, pPaneToComponent);

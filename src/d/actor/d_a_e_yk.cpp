@@ -104,7 +104,7 @@ static void yk_disappear(e_yk_class* i_this) {
  * @param i_attr Animation play mode
  * @param i_rate Animation play speed
  * 
- * Sets up a new animation on the Shadow Keese's morph model using the specified parameters.
+ * Sets up a JKR_NEW animation on the Shadow Keese's morph model using the specified parameters.
  * Updates the current resource index to track which animation is playing.
  */
 static void anm_init(e_yk_class* i_this, int i_resIdx, f32 i_morf, u8 i_attr, f32 i_rate) {
@@ -1413,7 +1413,7 @@ static int daE_YK_Delete(e_yk_class* i_this) {
 static int useHeapInit(fopAc_ac_c* i_this) {
     e_yk_class* yk = (e_yk_class*)i_this;
 
-    yk->mpMorfSO = new mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes("E_YK", 12), 
+    yk->mpMorfSO = JKR_NEW mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes("E_YK", 12), 
         NULL, NULL, (J3DAnmTransform*)dComIfG_getObjectRes("E_YK",9), 2, 1.0f, 0, -1, &yk->mCreature, 0x80000,0x11000084);
     if (!yk->mpMorfSO || !yk->mpMorfSO->mpModel) {
         return 0;
@@ -1423,7 +1423,7 @@ static int useHeapInit(fopAc_ac_c* i_this) {
 }
 
 /**
- * @brief Creates and initializes a new Shadow Keese actor instance
+ * @brief Creates and initializes a JKR_NEW Shadow Keese actor instance
  * 
  * @param i_this Pointer to the actor base class
  * @return Phase step status (cPhs_ERROR_e on failure, phase_step otherwise)

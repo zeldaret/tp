@@ -249,9 +249,9 @@ s32 JAIStream::getNumChild() const {
 
 JAISoundChild* JAIStream::getChild(int index) {
     if (children_[index] == NULL) {
-         children_[index] = new JAISoundChild();
+         children_[index] = JKR_NEW JAISoundChild();
         if (children_[index] == NULL) {
-            JUT_WARN(370, "%s", "JASPoolAllocObject::<JAISoundChild>::operator new failed .\n")
+            JUT_WARN(370, "%s", "JASPoolAllocObject::<JAISoundChild>::operator JKR_NEW failed .\n")
         }
     }
     return children_[index];

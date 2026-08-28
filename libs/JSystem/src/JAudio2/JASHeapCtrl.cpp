@@ -1,5 +1,7 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
+// Credits to Dusklight (https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/libs/JSystem/src/JAudio2/JASHeapCtrl.cpp)
+
 #include "JSystem/JAudio2/JASHeapCtrl.h"
 #include "JSystem/JAudio2/JASMutex.h"
 #include "JSystem/JAudio2/JASWaveArcLoader.h"
@@ -24,9 +26,9 @@ JASHeap::JASHeap(JASDisposer* disposer) : mTree(this) {
 void JASHeap::initRootHeap(void* param_0, u32 param_1) {
     JUT_ASSERT(97, ! isAllocated());
     JASMutexLock lock(&mMutex);
-    mBase = (u8*)OSRoundUp32B(param_0);
+    mBase = (u8*)OSRoundUp32B((uintptr_t)param_0);
     field_0x40 = NULL;
-    mSize = param_1 - (u32(mBase) - u32(param_0));
+    mSize = param_1 - (uintptr_t(mBase) - uintptr_t(param_0));
 }
 
 bool JASHeap::alloc(JASHeap* mother, u32 param_1) {
@@ -56,7 +58,8 @@ bool JASHeap::alloc(JASHeap* mother, u32 param_1) {
         if (r29 >= mother->mBase + local_2c) {
             break;
         }
-        u32 local_3c = u32(it->mBase) - u32(r29);
+        u32 local_3c = uintptr_t(it->mBase) - uintptr_t(r29);
+
         if (local_3c >= param_1 && local_3c < r27) {
             local_30 = *it;
             local_34 = r29;
@@ -241,7 +244,7 @@ JASGenericMemPool::~JASGenericMemPool() {
     void* chunk = field_0x0;
     while (chunk != NULL) {
         void* next_chunk = *(void**)chunk;
-        delete[] chunk;
+        JKR_DELETE_ARRAY(chunk);
         chunk = next_chunk;
     }
 }
@@ -257,7 +260,7 @@ void JASGenericMemPool::newMemPool(u32 n, int param_1) {
     JUT_ASSERT(734, n >= sizeof(TNextOnFreeList));
     void* runner;
     for (int i = 0; i < param_1; i++) {
-        runner = new (JASDram, 0) u8[n];
+        runner = JKR_NEW_ARRAY_ARGS(u8, n, JASDram, 0);
         JUT_ASSERT(739, runner);
         *(void**)runner = field_0x0;
         field_0x0 = runner;
@@ -299,7 +302,7 @@ void JASKernel::setupRootHeap(JKRSolidHeap* heap, u32 size) {
     JUT_ASSERT(784, heap);
     sSystemHeap = JKRExpHeap::create(size, heap, false);
     JUT_ASSERT(787, sSystemHeap);
-    sCommandHeap = new (heap, 0) JASMemChunkPool<1024, JASThreadingModel::ObjectLevelLockable>();
+    sCommandHeap = JKR_NEW_ARGS (heap, 0) JASMemChunkPool<1024, JASThreadingModel::ObjectLevelLockable>;
     JUT_ASSERT(790, sCommandHeap);
     JASDram = heap;
 }

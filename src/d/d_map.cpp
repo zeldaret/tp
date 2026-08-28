@@ -729,6 +729,7 @@ const GXColor* renderingAmap_c::getDecoLineColor(int param_0, int param_1) {
     }
 }
 
+// ENDIAN (not ported: https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/src/d/d_map.cpp#L744)
 const Vec* dMap_c::getIconPosition(dTres_c::typeGroupData_c* i_data) const {
 #if DEBUG
     if (dMap_HIO_prm_res_dst_s::m_other.field_0x8a && i_data) {
@@ -1130,7 +1131,7 @@ dMap_c::dMap_c(int param_0, int param_1, int param_2, int param_3) {
     m_mySelfPointer = this;
 #endif
 
-    m_res = new (0x20) dMap_prm_res_s;
+    m_res = JKR_NEW_ARGS (0x20) dMap_prm_res_s;
     JUT_ASSERT(2559, m_res != NULL);
 
     dMap_HIO_prm_res_dst_s::m_res = m_res;
@@ -1175,12 +1176,12 @@ dMap_c::dMap_c(int param_0, int param_1, int param_2, int param_3) {
     }
 
     int buffer_size = GXGetTexBufferSize(param_2, param_3, 9, GX_FALSE, 0);
-    mImage_p = new (0x20) u8[buffer_size];
+    mImage_p = JKR_NEW_ARRAY_ARGS(u8, buffer_size, 0x20);
     JUT_ASSERT(2638, mImage_p != NULL);
 
     renderingDAmap_c::init(mImage_p, mTexSizeX, mTexSizeY, mTexSizeX, mTexSizeY);
 
-    mResTIMG = new (0x20) ResTIMG;
+    mResTIMG = JKR_NEW_ARGS (0x20) ResTIMG;
     JUT_ASSERT(2647, mResTIMG != NULL);
 
     makeResTIMG(mResTIMG, mTexSizeX, mTexSizeY, mImage_p, (u8*)m_res, 0x33);

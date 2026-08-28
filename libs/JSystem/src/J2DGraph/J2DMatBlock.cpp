@@ -5,6 +5,8 @@
 #include "JSystem/JUtility/JUTPalette.h"
 #include "JSystem/JUtility/JUTResFont.h"
 #include "JSystem/JUtility/JUTTexture.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
 #include <dolphin/gx.h>
 
 void J2DColorBlock::initialize() {
@@ -64,7 +66,7 @@ void J2DTexGenBlock::setTexMtx(u32 param_0, J2DTexMtx& param_1) {
     J3D_PANIC(103, param_0 < 8, "Error : range over.");
     
     if (!mTexMtx[param_0]) {
-        mTexMtx[param_0] = new J2DTexMtx(param_1.getTexMtxInfo());
+        mTexMtx[param_0] = JKR_NEW J2DTexMtx(param_1.getTexMtxInfo());
         if (!mTexMtx[param_0]) {
             return;
         }
@@ -139,7 +141,7 @@ bool J2DTevBlock1::prepareTexture(u8 param_0) {
     }
 
     if (mTexture[0] == NULL) {
-        mTexture[0] = new JUTTexture();
+        mTexture[0] = JKR_NEW JUTTexture();
 
         if (mTexture[0] == NULL) {
             return false;
@@ -166,7 +168,7 @@ bool J2DTevBlock1::insertTexture(u32 param_0, ResTIMG const* p_timg, JUTPalette*
     }
 
     if (mTexture[0] == NULL) {
-        mTexture[0] = new JUTTexture(p_timg, 0);
+        mTexture[0] = JKR_NEW JUTTexture(p_timg, 0);
 
         if (mTexture[0] == NULL) {
             return false;
@@ -214,7 +216,7 @@ bool J2DTevBlock1::setTexture(u32 param_0, ResTIMG const* p_timg) {
 
     if (mTexture[0] == NULL) {
         if (p_timg != NULL) {
-            mTexture[0] = new JUTTexture(p_timg, 0);
+            mTexture[0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[0] == NULL) {
                 return false;
@@ -236,7 +238,7 @@ bool J2DTevBlock1::setTexture(u32 param_0, ResTIMG const* p_timg) {
         mTexture[0] = NULL;
 
         if (p_timg != NULL) {
-            mTexture[0] = new JUTTexture(p_timg, 0);
+            mTexture[0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[0] == NULL) {
                 return false;
@@ -290,7 +292,7 @@ bool J2DTevBlock1::setFont(ResFONT* p_font) {
         return false;
     }
 
-    JUTResFont* resFont = new JUTResFont(p_font, NULL);
+    JUTResFont* resFont = JKR_NEW JUTResFont(p_font, NULL);
     if (resFont == NULL) {
         return false;
     }
@@ -325,7 +327,7 @@ bool J2DTevBlock1::setPalette(u32 param_0, ResTLUT const* p_tlut) {
 
     if (p_tlut != NULL) {
         if (mPalette[0] == NULL) {
-            mPalette[0] = new JUTPalette(GX_TLUT0, (ResTLUT*)p_tlut);
+            mPalette[0] = JKR_NEW JUTPalette(GX_TLUT0, (ResTLUT*)p_tlut);
 
             if (mPalette[0] == NULL) {
                 return false;
@@ -454,7 +456,7 @@ bool J2DTevBlock2::prepareTexture(u8 param_0) {
         }
 
         if (mTexture[i] == NULL) {
-            mTexture[i] = new JUTTexture();
+            mTexture[i] = JKR_NEW JUTTexture();
 
             if (mTexture[i] == NULL) {
                 return false;
@@ -499,7 +501,7 @@ bool J2DTevBlock2::insertTexture(u32 param_0, ResTIMG const* p_timg, JUTPalette*
 
     JUTTexture* tex;
     if (mTexture[texNo] == NULL) {
-        tex = new JUTTexture(p_timg, tlutid);
+        tex = JKR_NEW JUTTexture(p_timg, tlutid);
 
         if (tex == NULL) {
             return false;
@@ -617,7 +619,7 @@ bool J2DTevBlock2::setTexture(u32 param_0, ResTIMG const* p_timg) {
 
     if (mTexture[param_0] == NULL) {
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, tlutid);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, tlutid);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -639,7 +641,7 @@ bool J2DTevBlock2::setTexture(u32 param_0, ResTIMG const* p_timg) {
         mTexture[param_0] = NULL;
 
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, 0);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -700,7 +702,7 @@ bool J2DTevBlock2::setFont(ResFONT* p_font) {
         return false;
     }
 
-    JUTResFont* resFont = new JUTResFont(p_font, NULL);
+    JUTResFont* resFont = JKR_NEW JUTResFont(p_font, NULL);
     if (resFont == NULL) {
         return false;
     }
@@ -735,7 +737,7 @@ bool J2DTevBlock2::setPalette(u32 param_0, ResTLUT const* p_tlut) {
 
     if (p_tlut != NULL) {
         if (mPalette[param_0] == NULL) {
-            mPalette[param_0] = new JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
+            mPalette[param_0] = JKR_NEW JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
 
             if (mPalette[param_0] == NULL) {
                 return false;
@@ -892,7 +894,7 @@ bool J2DTevBlock4::prepareTexture(u8 param_0) {
         }
 
         if (mTexture[i] == NULL) {
-            mTexture[i] = new JUTTexture();
+            mTexture[i] = JKR_NEW JUTTexture();
 
             if (mTexture[i] == NULL) {
                 return false;
@@ -949,7 +951,7 @@ bool J2DTevBlock4::insertTexture(u32 param_0, ResTIMG const* p_timg, JUTPalette*
     }
     JUTTexture* texture;
     if (!mTexture[idx]) {
-        texture = new JUTTexture(p_timg, local_43);
+        texture = JKR_NEW JUTTexture(p_timg, local_43);
         if (!texture) {
             return false;
         }
@@ -1069,7 +1071,7 @@ bool J2DTevBlock4::setTexture(u32 param_0, ResTIMG const* p_timg) {
 
     if (mTexture[param_0] == NULL) {
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, tlutid);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, tlutid);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -1091,7 +1093,7 @@ bool J2DTevBlock4::setTexture(u32 param_0, ResTIMG const* p_timg) {
         mTexture[param_0] = NULL;
 
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, 0);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -1152,7 +1154,7 @@ bool J2DTevBlock4::setFont(ResFONT* p_font) {
         return false;
     }
 
-    JUTResFont* resFont = new JUTResFont(p_font, NULL);
+    JUTResFont* resFont = JKR_NEW JUTResFont(p_font, NULL);
     if (resFont == NULL) {
         return false;
     }
@@ -1187,7 +1189,7 @@ bool J2DTevBlock4::setPalette(u32 param_0, ResTLUT const* p_tlut) {
 
     if (p_tlut != NULL) {
         if (mPalette[param_0] == NULL) {
-            mPalette[param_0] = new JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
+            mPalette[param_0] = JKR_NEW JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
 
             if (mPalette[param_0] == NULL) {
                 return false;
@@ -1337,7 +1339,7 @@ bool J2DTevBlock8::prepareTexture(u8 param_0) {
         }
 
         if (mTexture[i] == NULL) {
-            mTexture[i] = new JUTTexture();
+            mTexture[i] = JKR_NEW JUTTexture();
 
             if (mTexture[i] == NULL) {
                 return false;
@@ -1394,7 +1396,7 @@ bool J2DTevBlock8::insertTexture(u32 param_0, ResTIMG const* p_timg, JUTPalette*
     }
     JUTTexture* texture;
     if (!mTexture[idx]) {
-        texture = new JUTTexture(p_timg, local_43);
+        texture = JKR_NEW JUTTexture(p_timg, local_43);
         if (!texture) {
             return false;
         }
@@ -1514,7 +1516,7 @@ bool J2DTevBlock8::setTexture(u32 param_0, ResTIMG const* p_timg) {
 
     if (mTexture[param_0] == NULL) {
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, tlutid);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, tlutid);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -1536,7 +1538,7 @@ bool J2DTevBlock8::setTexture(u32 param_0, ResTIMG const* p_timg) {
         mTexture[param_0] = NULL;
 
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, 0);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -1597,7 +1599,7 @@ bool J2DTevBlock8::setFont(ResFONT* p_font) {
         return false;
     }
 
-    JUTResFont* resFont = new JUTResFont(p_font, NULL);
+    JUTResFont* resFont = JKR_NEW JUTResFont(p_font, NULL);
     if (resFont == NULL) {
         return false;
     }
@@ -1632,7 +1634,7 @@ bool J2DTevBlock8::setPalette(u32 param_0, ResTLUT const* p_tlut) {
 
     if (p_tlut != NULL) {
         if (mPalette[param_0] == NULL) {
-            mPalette[param_0] = new JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
+            mPalette[param_0] = JKR_NEW JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
 
             if (mPalette[param_0] == NULL) {
                 return false;
@@ -1777,7 +1779,7 @@ bool J2DTevBlock16::prepareTexture(u8 param_0) {
         }
 
         if (mTexture[i] == NULL) {
-            mTexture[i] = new JUTTexture();
+            mTexture[i] = JKR_NEW JUTTexture();
 
             if (mTexture[i] == NULL) {
                 return false;
@@ -1834,7 +1836,7 @@ bool J2DTevBlock16::insertTexture(u32 param_0, ResTIMG const* p_timg, JUTPalette
     }
     JUTTexture* texture;
     if (!mTexture[idx]) {
-        texture = new JUTTexture(p_timg, local_43);
+        texture = JKR_NEW JUTTexture(p_timg, local_43);
         if (!texture) {
             return false;
         }
@@ -1954,7 +1956,7 @@ bool J2DTevBlock16::setTexture(u32 param_0, ResTIMG const* p_timg) {
 
     if (mTexture[param_0] == NULL) {
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, tlutid);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, tlutid);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -1976,7 +1978,7 @@ bool J2DTevBlock16::setTexture(u32 param_0, ResTIMG const* p_timg) {
         mTexture[param_0] = NULL;
 
         if (p_timg != NULL) {
-            mTexture[param_0] = new JUTTexture(p_timg, 0);
+            mTexture[param_0] = JKR_NEW JUTTexture(p_timg, 0);
 
             if (mTexture[param_0] == NULL) {
                 return false;
@@ -2037,7 +2039,7 @@ bool J2DTevBlock16::setFont(ResFONT* p_font) {
         return false;
     }
 
-    JUTResFont* resFont = new JUTResFont(p_font, NULL);
+    JUTResFont* resFont = JKR_NEW JUTResFont(p_font, NULL);
     if (resFont == NULL) {
         return false;
     }
@@ -2072,7 +2074,7 @@ bool J2DTevBlock16::setPalette(u32 param_0, ResTLUT const* p_tlut) {
 
     if (p_tlut != NULL) {
         if (mPalette[param_0] == NULL) {
-            mPalette[param_0] = new JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
+            mPalette[param_0] = JKR_NEW JUTPalette((GXTlut)param_0, (ResTLUT*)p_tlut);
 
             if (mPalette[param_0] == NULL) {
                 return false;

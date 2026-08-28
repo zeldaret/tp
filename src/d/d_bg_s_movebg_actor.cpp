@@ -67,7 +67,7 @@ int dBgS_MoveBgActor::MoveBGCreateHeap() {
         return 1;
     }
 
-    mpBgW = new dBgW();
+    mpBgW = JKR_NEW dBgW();
     if (mpBgW != NULL) {
         if (!mpBgW->Set((cBgD_t*)dComIfG_getObjectRes(m_name, m_dzb_id), cBgW::MOVE_BG_e, &mBgMtx)) {
             if (m_set_func != NULL) {

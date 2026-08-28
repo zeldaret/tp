@@ -54,7 +54,7 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
         "",
     };
 
-    mpCursorHIO = new dSelect_cursorHIO_c();
+    mpCursorHIO = JKR_NEW dSelect_cursorHIO_c();
     mpCursorHIO->field_0x4 = -1;
     mNameIdx = 0;
     field_0xb6 = param_0;
@@ -92,7 +92,7 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
         param_2 = dComIfGp_getMain2DArchive();
     }
 
-    mpScreen = new J2DScreen();
+    mpScreen = JKR_NEW J2DScreen();
     mpScreen->setPriority(blo_name[mNameIdx], 0x20000, param_2);
     dPaneClass_showNullPane(mpScreen);
 
@@ -102,13 +102,13 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
 
     switch(mNameIdx) {
         case 0:
-            mpPaneMgr = new CPaneMgr(mpScreen, MULTI_CHAR('n_all'), 2, NULL);
+            mpPaneMgr = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('n_all'), 2, NULL);
             mpPaneMgr->hide();
             mpPaneMgr->setAlpha(0);
 
             static u64 const corner_tag[4] = {MULTI_CHAR('l_u_null'), MULTI_CHAR('l_d_null'), MULTI_CHAR('r_u_null'), MULTI_CHAR('r_d_null')};
             for (int i = 0; i< 4; i++) {
-                field_0x1C[i] = new CPaneMgr(mpScreen, corner_tag[i], 0, NULL);
+                field_0x1C[i] = JKR_NEW CPaneMgr(mpScreen, corner_tag[i], 0, NULL);
                 field_0x94[i] = mpScreen->search(corner_tag[i])->getTranslateX();
                 field_0xa4[i] = mpScreen->search(corner_tag[i])->getTranslateY();
                 field_0x74[i] = field_0x94[i];
@@ -120,16 +120,16 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
             field_0x18 = NULL;
             break;
         case 1:
-            mpPaneMgr = new CPaneMgr(mpScreen, MULTI_CHAR('n_all'), 2, NULL);
+            mpPaneMgr = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('n_all'), 2, NULL);
             mpPaneMgr->hide();
             mpPaneMgr->setAlpha(0);
             mpPaneMgr->scale(param_1, param_1);
-            field_0x14 = new CPaneMgr(mpScreen, MULTI_CHAR('sel_po00'), 0, NULL);
+            field_0x14 = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('sel_po00'), 0, NULL);
             field_0x14->hide();
-            field_0x18 = new CPaneMgr(mpScreen, MULTI_CHAR('n_all2'), 2, NULL);
+            field_0x18 = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('n_all2'), 2, NULL);
             break;
         case 2:
-            mpPaneMgr = new CPaneMgr(mpScreen, 'Null', 2, NULL);
+            mpPaneMgr = JKR_NEW CPaneMgr(mpScreen, 'Null', 2, NULL);
             mpPaneMgr->hide();
             mpPaneMgr->setAlpha(0);
             mpPaneMgr->scale(param_1, param_1);
@@ -137,7 +137,7 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
             field_0x18 = NULL;
             break;
         case 3:
-            mpPaneMgr = new CPaneMgr(mpScreen, MULTI_CHAR('batsu'), 2, NULL);
+            mpPaneMgr = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('batsu'), 2, NULL);
             mpPaneMgr->hide();
             mpPaneMgr->setAlpha(0);
             mpPaneMgr->scale(param_1, param_1);

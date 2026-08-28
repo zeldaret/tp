@@ -662,7 +662,7 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                     }
                 }
             } else if (fopAcM::HeapAdjustVerbose) {
-                // Could not allocate new exact size heap.
+                // Could not allocate JKR_NEW exact size heap.
                 OS_REPORT("ぴったりサイズヒープを新たに確保できませんでした。\n");
             }
 

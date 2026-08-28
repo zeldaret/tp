@@ -26,10 +26,10 @@ void Z2FxLineMgr::initDataArc(JKRArchive* arc, JKRHeap* heap) {
     JUT_ASSERT(44, arc);
     JUT_ASSERT(45, heap);
 
-    mFxLineBuffer[0] = new (heap, 0x20) u8[0x2800];
-    mFxLineBuffer[1] = new (heap, 0x20) u8[0x2800];
-    mFxLineBuffer[2] = new (heap, 0x20) u8[0x4B00];
-    mFxLineBuffer[3] = new (heap, 0x20) u8[0x4B00];
+    mFxLineBuffer[0] = JKR_NEW_ARRAY_ARGS(u8, 0x2800, heap, 0x20);
+    mFxLineBuffer[1] = JKR_NEW_ARRAY_ARGS(u8, 0x2800, heap, 0x20);
+    mFxLineBuffer[2] = JKR_NEW_ARRAY_ARGS(u8, 0x4B00, heap, 0x20);
+    mFxLineBuffer[3] = JKR_NEW_ARRAY_ARGS(u8, 0x4B00, heap, 0x20);
 
     JUT_ASSERT(53, mFxLineBuffer[0]);
     JUT_ASSERT(54, mFxLineBuffer[1]);
@@ -37,7 +37,7 @@ void Z2FxLineMgr::initDataArc(JKRArchive* arc, JKRHeap* heap) {
     JUT_ASSERT(56, mFxLineBuffer[3]);
 
     mFxDataNum = arc->countResource();
-    mConfig = new (heap, 0) Z2FxLineConfig[mFxDataNum];
+    mConfig = JKR_NEW_ARRAY_ARGS(Z2FxLineConfig, mFxDataNum, heap, 0);
 
     for (u8 i = 0; i < mFxDataNum; i++) {
         void* res = arc->getResource(i);
@@ -273,9 +273,9 @@ void Z2FxLineMgr::setSceneFx(s32 sceneNo) {
 
 Z2FxLineEditNode::Z2FxLineEditNode(JKRExpHeap* heap) : JAHFrameNode("FxLineEdit"), mHeap(heap) {
     JUT_ASSERT(340, mHeap);
-    unk74 = new (mHeap, 0) LineStereo(false);
+    unk74 = JKR_NEW_ARGS(mHeap, 0) LineStereo(false);
     appendNode(unk74, NULL);
-    unk78 = new (mHeap, 0) LineStereo(true);
+    unk78 = JKR_NEW_ARGS(mHeap, 0) LineStereo(true);
     appendNode(unk78, NULL);
     Z2GetFxLineMgr()->setHIOEdit(this);
 }

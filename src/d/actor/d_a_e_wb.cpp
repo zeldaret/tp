@@ -5484,7 +5484,7 @@ static int useHeapInit(fopAc_ac_c* actor) {
     e_wb_class* i_this = (e_wb_class*)actor;
 
     i_this->anm_p =
-        new mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, 0x2e), NULL,
+        JKR_NEW mDoExt_McaMorfSO((J3DModelData*)dComIfG_getObjectRes(i_this->resName, 0x2e), NULL,
                              NULL, (J3DAnmTransform*)dComIfG_getObjectRes(i_this->resName, 0x28),
                              0, 1.0f, 0, -1, &i_this->sound, 0x80000, 0x11000084);
 

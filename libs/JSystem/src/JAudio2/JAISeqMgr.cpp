@@ -120,9 +120,9 @@ void JAISeqMgr::mixOut() {
 }
 
 JAISeq* JAISeqMgr::beginStartSeq_() {
-    JAISeq* seq = new JAISeq(this, field_0x10);
+    JAISeq* seq = JKR_NEW JAISeq(this, field_0x10);
     if (seq == NULL) {
-        JUT_WARN(273, "%s", "JASPoolAllocObject::<JAISeq>::operator new failed .\n");
+        JUT_WARN(273, "%s", "JASPoolAllocObject::<JAISeq>::operator JKR_NEW failed .\n");
     }
     return seq;
 }
