@@ -21,6 +21,7 @@
 #include "JSystem/JKernel/JKRMemArchive.h"
 #include "dolphin/types.h"
 #include "m_Do/m_Do_dvd_thread.h"
+#include "m_Do/m_Do_ext.h"
 
 #include "rainfall/utility/helpers.hpp"
 
@@ -124,11 +125,8 @@ mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(const char* path, unsigned 
             cmd->mDataSize = ftell(fp);
             fseek(fp, 0, SEEK_SET);
 
-            if (cmd->mHeap) {
-                cmd->mData = JKRAllocFromHeap(cmd->mHeap, cmd->mDataSize, 32);
-            } else {
-                cmd->mData = JKRAllocFromSysHeap(cmd->mDataSize, 32);
-            }
+            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
+            cmd->mData = JKRAllocFromHeap(heap, cmd->mDataSize, 32);
 
             if (cmd->mData) {
                 fread(cmd->mData, 1, cmd->mDataSize, fp);
@@ -136,11 +134,8 @@ mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(const char* path, unsigned 
             fclose(fp);
         } else {
             printf("[mDoDvdThd] WARNING: Could not load: %s (using empty data)\n", pathStr.c_str());
-            if (cmd->mHeap) {
-                cmd->mData = JKRAllocFromHeap(cmd->mHeap, 256, 32);
-            } else {
-                cmd->mData = JKRAllocFromSysHeap(256, 32);
-            }
+            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
+            cmd->mData = JKRAllocFromHeap(heap, 256, 32);
             if (cmd->mData)
                 memset(cmd->mData, 0, 256);
             cmd->mDataSize = 256;
