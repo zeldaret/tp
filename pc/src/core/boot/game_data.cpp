@@ -118,14 +118,10 @@ static bool dataExists() {
            std::filesystem::directory_iterator();
 }
 
-static const char* const expected_ids[] = {
-    "GMPE01", //"GMPJ01", "GMPP01", "GMPF01", "GMPD01",
-};
-
 bool siphonExtract(const char* path, const std::string& root) {
     LOG_INFO("Extracting GameCube disc image: {}", path);
     SiphonError err = siphon_disc_extract(
-        path, root.c_str(), expected_ids, SDL_arraysize(expected_ids),
+        path, root.c_str(), REGIONS, SDL_arraysize(REGIONS),
         [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
 
     if (err != SIPHON_OK) {
