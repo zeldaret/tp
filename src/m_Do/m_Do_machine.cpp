@@ -843,6 +843,15 @@ int mDoMch_Create() {
     arenaSize -= 0x6C00;
     arenaSize -= 0xC800;
     #endif
+
+    #if PLATFORM_PC
+    arenaSize = 32 * 1024 * 1024;
+    commandHeapSize *= 2;
+    archiveHeapSize *= 2;
+    j2dHeapSize *= 2;
+    gameHeapSize *= 20;
+    #endif
+
     JFWSystem::setSysHeapSize(arenaSize);
     my_PrintHeap("システムヒープ", arenaSize);
 
