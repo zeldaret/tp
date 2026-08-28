@@ -2,7 +2,9 @@
 #define JMATH_H
 
 #include <dolphin/mtx.h>
+#include "rainfall/platform/pc.h"
 #include <cmath>
+#include <cstring>
 
 void JMAMTXApplyScale(const Mtx, Mtx, f32, f32, f32);
 void JMAEulerToQuat(s16 param_0, s16 param_1, s16 param_2, Quaternion* param_3);
@@ -14,47 +16,49 @@ void JMAVECScaleAdd(__REGISTER const Vec* vec1, __REGISTER const Vec* vec2, __RE
 inline int JMAAbs(int value) {
 #ifdef __MWERKS__
     return __abs(value);
+#else
+    return value < 0 ? -value : value;
 #endif
 }
 
 inline f32 JMAAbs(f32 x) {
 #ifdef __MWERKS__
     return __fabsf(x);
+#else
+    return fabsf(x);
 #endif
 }
 
 inline f32 JMAFastReciprocal(f32 value) {
 #ifdef __MWERKS__
     return __fres(value);
+#else
+    return 1.0f / value;
 #endif
 }
 
+#ifndef HAS_PPC_MATH_INTRINSICS
 inline float __frsqrtes(__REGISTER double f) {
 #ifdef __MWERKS__
     __REGISTER float out;
     // clang-format off
-
     asm {
         frsqrte out, f
     }
-
     // clang-format on
     return out;
+#else
+    return (float)ppc_frsqrte(f);
 #endif
 }
+#endif
 
 inline f32 JMAFastSqrt(__REGISTER const f32 input) {
-#ifdef __MWERKS__
     if (input > 0.0f) {
-        __REGISTER f32 out;
-        asm {
-            frsqrte out, input
-        }
-        return out * input;
+        return __frsqrtes((double)input) * input;
     } else {
         return input;
     }
-#endif
 }
 
 inline f32 JMAHermiteInterpolation(__REGISTER f32 p1, __REGISTER f32 p2, __REGISTER f32 p3,
@@ -87,6 +91,18 @@ inline f32 JMAHermiteInterpolation(__REGISTER f32 p1, __REGISTER f32 p2, __REGIS
     }
     // clang-format on
     return ff25;
+#else
+    f32 duration = p5 - p2;
+    if (duration == 0.0f) {
+        return p3;
+    }
+    f32 t = (p1 - p2) / duration;
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+    return (2*t3 - 3*t2 + 1) * p3
+         + (t3 - 2*t2 + t) * p4 * duration
+         + (-2*t3 + 3*t2) * p6
+         + (t3 - t2) * p7 * duration;
 #endif
 }
 
@@ -94,7 +110,7 @@ namespace JMath {
 
 template <typename T>
 inline T fastSqrt(T value) {
-    return JMAFastSqrt(value);
+    return JMAFastSqrt((f32)value);
 }
 
 inline f32 fastReciprocal(f32 value) {
@@ -115,6 +131,8 @@ inline void gekko_ps_copy3(__REGISTER void* dst, __REGISTER const void* src) {
         psq_st src0, 0(dst), 0, 0
         stfs src1, 8(dst)
     };
+#else
+    memcpy(dst, src, 12);
 #endif
 }
 
@@ -131,6 +149,8 @@ inline void gekko_ps_copy6(__REGISTER void* dst, __REGISTER const void* src) {
         psq_st src1, 8(dst), 0, 0
         psq_st src2, 16(dst), 0, 0
     };
+#else
+    memcpy(dst, src, 24);
 #endif
 }
 
@@ -156,6 +176,8 @@ inline void gekko_ps_copy12(__REGISTER void* dst, __REGISTER const void* src) {
         psq_st src4, 32(dst), 0, 0
         psq_st src5, 40(dst), 0, 0
     };
+#else
+    memcpy(dst, src, 48);
 #endif
 }
 
@@ -187,6 +209,8 @@ inline void gekko_ps_copy16(__REGISTER void* dst, __REGISTER const void* src) {
         psq_st src6, 48(dst), 0, 0
         psq_st src7, 56(dst), 0, 0
     };
+#else
+    memcpy(dst, src, 64);
 #endif
 }
 
@@ -211,6 +235,10 @@ namespace JMathInlineVEC {
             ps_add sumz, az, bz
             psq_st sumz, 8(ab), 1, 0
         }
+    #else
+        ab->x = a->x + b->x;
+        ab->y = a->y + b->y;
+        ab->z = a->z + b->z;
     #endif
     }
 
@@ -231,6 +259,10 @@ namespace JMathInlineVEC {
             ps_sub subz, az, bz
             psq_st subz, 8(ab), 1, 0
         }
+    #else
+        ab->x = a->x - b->x;
+        ab->y = a->y - b->y;
+        ab->z = a->z - b->z;
     #endif
     }
 
@@ -248,6 +280,8 @@ namespace JMathInlineVEC {
             ps_sum0 res, res, x_y, x_y
         }
         return res;
+    #else
+        return v->x * v->x + v->y * v->y + v->z * v->z;
     #endif
     }
 
@@ -268,19 +302,19 @@ namespace JMathInlineVEC {
             ps_sum0 res, otheryz, thisyz, thisyz
         };
         return res;
+    #else
+        return a->x * b->x + a->y * b->y + a->z * b->z;
     #endif
     }
 };
 
 template<typename T>
 inline T JMAMax(T param_0, T param_1) {
-    T ret;
     if (param_0 > param_1) {
-        ret = param_0;
+        return param_0;
     } else {
-        ret = param_1;
+        return param_1;
     }
-    return ret;
 }
 
 #endif /* JMATH_H */
