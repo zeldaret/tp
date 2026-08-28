@@ -14,6 +14,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
+#include "dolphin/vi/vifuncs.h"
 
 #include "m_Do/m_Do_main.h"
 
@@ -42,6 +43,7 @@ void run(int argc, const char* argv[]) {
 
         cr::rf::input::tick();
 
+        VIWaitForRetrace();
         tp_frame();
         rfRendererEndFrame();
 
