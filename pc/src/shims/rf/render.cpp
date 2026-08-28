@@ -100,7 +100,7 @@ RFRendererConfig cr::rf::initConfig(std::string& cache_dir, std::string& backend
 		break;
 	case RenderBackend::SDL3GPU:
 		config.backendChoice = RF_BACKEND_CHOICE_SDL3GPU;
-		if (!backend.empty()) {
+		if (backend != "auto") {
 			SDL_SetHint(SDL_HINT_GPU_DRIVER, backend.c_str());
 			LOG_INFO("[GPU] Requesting backend: {}", backend);
 		}
@@ -116,7 +116,7 @@ RFRendererConfig cr::rf::initConfig(std::string& cache_dir, std::string& backend
 		break;
 	}
 #else
-	if (!backend.empty()) {
+	if (backend != "auto") {
 		LOG_ERROR("Your device only supports OpenGL. Setting a backend ({}) does nothing.", backend);
 	}
 	config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
