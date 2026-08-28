@@ -51,7 +51,9 @@ public:
     daFireWood2_HIO_c();
     virtual ~daFireWood2_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 mFlameOffsetY;
     /* 0x08 */ f32 mCollisionDiameter;

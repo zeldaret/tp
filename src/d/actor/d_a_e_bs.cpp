@@ -13,7 +13,9 @@ public:
     daE_BS_HIO_c();
     virtual ~daE_BS_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     /* 0x04 */ s8 id;
     /* 0x08 */ f32 base_size;

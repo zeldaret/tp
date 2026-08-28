@@ -104,7 +104,9 @@ public:
     daE_WW_HIO_c();
     virtual ~daE_WW_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* ホワイトウルフォス - White Werewolf */
     /* 0x04 */ s8 field_0x04;

@@ -17,7 +17,9 @@ struct daYkgr_HIO_c : public mDoHIO_entry_c {
     daYkgr_HIO_c();
     virtual ~daYkgr_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 field_0x4;
     /* 0x08 */ s32 field_0x8;

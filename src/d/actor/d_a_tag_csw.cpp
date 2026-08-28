@@ -14,7 +14,9 @@ class daTagCsw_HIO_c : public mDoHIO_entry_c {
 public:
     daTagCsw_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     f32 field_0x8;
 };

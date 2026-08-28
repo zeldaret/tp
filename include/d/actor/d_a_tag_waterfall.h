@@ -40,7 +40,9 @@ public:
     daTagWaterFall_HIO_c();
     virtual ~daTagWaterFall_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 */ /* vtable */
 

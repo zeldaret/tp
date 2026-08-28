@@ -36,7 +36,9 @@ class daObjWStatue_HIO_c : public fOpAcm_HIO_entry_c {
 public:
     daObjWStatue_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext* context);
+    #endif
 
     u8 mRespawnTimer;
 };

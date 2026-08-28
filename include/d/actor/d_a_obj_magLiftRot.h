@@ -66,7 +66,9 @@ public:
     daMagLiftRot_HIO_c();
     virtual ~daMagLiftRot_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 mWaitTime;
     /* 0x08 */ f32 mInitSpeed;

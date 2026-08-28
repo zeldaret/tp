@@ -49,7 +49,9 @@ struct daSaidan_HIO_c : public mDoHIO_entry_c {
     daSaidan_HIO_c();
     virtual ~daSaidan_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 vtable */
     /* 0x04 */ f32 mMaxStep;

@@ -24,8 +24,12 @@ public:
     daObj_Gadget_HIO_c() {
         mAttr = daObj_Gadget_Param_c::m;
     }
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
+    #if DEBUG
     void listenPropertyEvent(const JORPropertyEvent*);
+    #endif
 
     /* 0x8 */ daObj_Gadget_HIOParam mAttr;
 };

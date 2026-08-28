@@ -55,7 +55,9 @@ public:
     daObj_Kita_HIO_c();
     virtual ~daObj_Kita_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ s8 mId;
     /* 0x08 */ f32 mModelSizeX;

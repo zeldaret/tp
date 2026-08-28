@@ -215,7 +215,9 @@ public:
     daE_ST_HIO_c();
     virtual ~daE_ST_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* スタルチュラ - Skulltula */
 

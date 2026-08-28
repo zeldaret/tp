@@ -61,7 +61,9 @@ public:
     daZrTurara_HIO_c();
     ~daZrTurara_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 mDebrisRange;
     /* 0x8 */ u8 mDebrisNum;

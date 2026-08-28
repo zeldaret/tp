@@ -107,7 +107,9 @@ public:
     daL8Lift_HIO_c();
     virtual ~daL8Lift_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 mStopDisappearTime;
     /* 0x05 */ u8 mStartMoveTime;

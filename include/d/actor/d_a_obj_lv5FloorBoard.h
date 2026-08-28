@@ -56,7 +56,9 @@ public:
     daFlorBoad_HIO_c();
     virtual ~daFlorBoad_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ cXyz field_0x4;
     /* 0x10 */ u8 field_0x10;

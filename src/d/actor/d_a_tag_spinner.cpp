@@ -14,7 +14,9 @@ class daTagSpinner_HIO_c : public mDoHIO_entry_c {
 public:
     daTagSpinner_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 enable_debug_display;
 };

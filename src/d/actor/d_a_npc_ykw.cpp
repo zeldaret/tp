@@ -28,9 +28,13 @@ public:
     }
     virtual ~daNpc_ykW_HIO_c() {}
 
+    #if DEBUG
     void listenPropertyEvent(const JORPropertyEvent*);
+    #endif
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     daNpc_ykW_HIOParam m;
 };

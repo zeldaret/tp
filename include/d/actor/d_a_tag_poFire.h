@@ -24,7 +24,9 @@ public:
     daTagPoFire_HIO_c();
     virtual ~daTagPoFire_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 unk_0x4;
 };

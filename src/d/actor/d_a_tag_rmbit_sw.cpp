@@ -14,9 +14,13 @@ class daTagRmbitSw_HIO_c : public mDoHIO_entry_c {
 public:
     daTagRmbitSw_HIO_c();
 
+    #if DEBUG
     void setScale(const cXyz& i_scale);
+    #endif
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     cXyz scale;
     u8 show_tag;

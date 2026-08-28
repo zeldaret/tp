@@ -1233,8 +1233,12 @@ public:
     void createEvtCallBackObject();
     void deleteEvtCallBackObject();
 
+    #if DEBUG
     virtual void listenPropertyEvent(const JORPropertyEvent*);
+    #endif
+    #if DEBUG
     virtual void genMessage(JORMContext*);
+    #endif
 #endif
     virtual ~dMeter_fmapHIO_c();
 

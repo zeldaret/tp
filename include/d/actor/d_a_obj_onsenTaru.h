@@ -84,7 +84,9 @@ public:
     daOnsTaru_HIO_c();
     virtual ~daOnsTaru_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ s16 mCoolTime;
     /* 0x06 */ u8 mVibration;

@@ -32,7 +32,9 @@ public:
     daE_HZ_HIO_c();
     virtual ~daE_HZ_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 enemy_sample;
     /* 0x8 */ f32 basic_size;

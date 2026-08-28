@@ -19,7 +19,9 @@ public:
     daE_SM2_HIO_c();
     virtual ~daE_SM2_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ s16 unk_0x4;
     /* 0x06 */ u8 merge_OFF;

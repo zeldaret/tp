@@ -51,7 +51,9 @@ public:
     daRotBridge_HIO_c();
     virtual ~daRotBridge_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 shake_power;
     /* 0x05 */ u8 field_0x5;

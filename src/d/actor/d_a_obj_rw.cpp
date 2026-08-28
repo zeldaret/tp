@@ -15,7 +15,9 @@ public:
     daOBJ_RW_HIO_c();
     virtual ~daOBJ_RW_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 id;
     /* 0x8 */ f32 base_size;

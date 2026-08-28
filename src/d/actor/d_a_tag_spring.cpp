@@ -15,7 +15,9 @@ class daTagSpring_HIO_c : public mDoHIO_entry_c {
 public:
     daTagSpring_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 draw_range;
     u8 recovery_time;

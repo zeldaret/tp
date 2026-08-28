@@ -21,9 +21,13 @@ public:
 
     daNpc_grR_HIO_c();
 
+    #if DEBUG
     void listenPropertyEvent(const JORPropertyEvent* event);
+    #endif
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 };
 
 #define NPC_GRR_HIO_CLASS daNpc_grR_HIO_c

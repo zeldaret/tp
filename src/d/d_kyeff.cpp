@@ -16,7 +16,9 @@ public:
     dKyeff_HIO_c();
     virtual ~dKyeff_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ cXyz camera_eye;
     /* 0x10 */ cXyz camera_cnt;

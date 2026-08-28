@@ -52,7 +52,9 @@ public:
     daLv6Lblock_HIO_c();
     virtual ~daLv6Lblock_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 speed;
     /* 0x8 */ f32 move_amount;

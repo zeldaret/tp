@@ -65,7 +65,9 @@ public:
     daIceWall_HIO_c();
     virtual ~daIceWall_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ cXyz xyz;
     /* 0x10 */ u8 hitcount;

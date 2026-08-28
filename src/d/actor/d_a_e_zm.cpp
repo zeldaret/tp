@@ -52,7 +52,9 @@ public:
     daE_ZM_HIO_c();
     virtual ~daE_ZM_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* ザントの首 Zant's Head */
     /* 0x04 */ s8 id;

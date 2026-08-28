@@ -74,7 +74,9 @@ public:
     daObjWaterFall_HIO_c();
     ~daObjWaterFall_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x08 */ f32 mPushStrengthHuman;
     /* 0x0C */ f32 mPushStrengthWolf;

@@ -14,7 +14,9 @@ class daTagStatue_HIO_c : public mDoHIO_entry_c {
 public:
     daTagStatue_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     f32 check_range;
     f32 event_trigger_range;

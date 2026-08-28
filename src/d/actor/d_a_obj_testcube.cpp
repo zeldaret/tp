@@ -19,7 +19,9 @@ public:
     daObjCube_HIO_c();
     virtual ~daObjCube_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x6 */ GXColor mColor[255];
 };

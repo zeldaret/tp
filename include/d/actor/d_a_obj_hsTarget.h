@@ -36,7 +36,9 @@ public:
     daHsTarget_HIO_c();
     virtual ~daHsTarget_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 };
 
 #endif /* D_A_OBJ_HSTARGET_H */

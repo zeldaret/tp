@@ -21,9 +21,11 @@ daLv6SzGate_HIO_c::daLv6SzGate_HIO_c() {
     mShockStrength = 3;
 }
 
+#if DEBUG
 void daLv6SzGate_HIO_c::genMessage(JORMContext* arg) {
     // DEBUG NONMATCHING
 }
+#endif
 
 void daLv6SzGate_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);

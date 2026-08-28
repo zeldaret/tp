@@ -32,7 +32,9 @@ class daNpc_Henna_HIO_c : public JORReflexible {
 public:
     daNpc_Henna_HIO_c();
     virtual ~daNpc_Henna_HIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     s8 id;
     f32 field_0x8;

@@ -13,7 +13,9 @@ public:
     daTwGate_HIO_c();
     ~daTwGate_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     /* 0x4 */ f32 mRange;
 };

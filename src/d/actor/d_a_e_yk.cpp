@@ -24,7 +24,9 @@ class daE_YK_HIO_c : public JORReflexible {
 public:
     daE_YK_HIO_c();
     virtual ~daE_YK_HIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 */ // vtable
     /* 0x04 */ s8 field_0x04;       ///< @brief Initialized to -1, appears unused.

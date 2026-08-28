@@ -14,7 +14,9 @@ class daTagMist_HIO_c : public mDoHIO_entry_c {
 public:
     daTagMist_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 show_range;
 };

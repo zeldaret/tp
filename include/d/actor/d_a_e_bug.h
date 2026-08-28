@@ -63,7 +63,9 @@ public:
     daE_Bug_HIO_c();
     virtual ~daE_Bug_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 field_0x4;
     /* 0x8 */ f32 field_0x8;

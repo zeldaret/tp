@@ -14,7 +14,9 @@ public:
     daBsGate_HIO_c();
     ~daBsGate_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 mOpenSpeed;
     /* 0x8 */ f32 mCloseSpeed;

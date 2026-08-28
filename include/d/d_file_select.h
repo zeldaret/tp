@@ -118,7 +118,9 @@ public:
     dFs_HIO_c();
     virtual ~dFs_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x0000 */ // void* vtable;
     /* 0x0004 */ s8 no;

@@ -15,7 +15,9 @@ public:
     dalv4CandleDemoTag_HIO_c();
     virtual ~dalv4CandleDemoTag_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s16 mEnemyWaitTime;
 };

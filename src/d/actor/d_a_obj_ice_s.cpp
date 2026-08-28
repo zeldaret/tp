@@ -19,7 +19,9 @@ public:
     daOBJ_ICE_S_HIO_c();
     virtual ~daOBJ_ICE_S_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 mId;
     /* 0x8 */ f32 mSlopeMagnitude;

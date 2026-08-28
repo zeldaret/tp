@@ -18,7 +18,9 @@ class daObjTagQs_HIO_c : public mDoHIO_entry_c {
 public:
     daObjTagQs_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x08 */ f32 powerOutsideRadius;
     /* 0x0C */ f32 safeArea;

@@ -31,7 +31,9 @@ public:
     daE_RD_HIO_c();
     virtual ~daE_RD_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 */ s8 no;
 

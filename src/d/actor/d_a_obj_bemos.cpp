@@ -128,7 +128,9 @@ class daObjBm_HIO_c : public mDoHIO_entry_c {
 public:
     daObjBm_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x08 */ cXyz beam_scale;
     /* 0x14 */ f32 beam_lower_dist;

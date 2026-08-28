@@ -58,7 +58,9 @@ struct daWtGate_HIO_c : public mDoHIO_entry_c {
     daWtGate_HIO_c();
     ~daWtGate_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 mMaxSpeed;
     /* 0x8 */ u8 field_0x8;    // Modified, but never read; unused?

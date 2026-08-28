@@ -25,7 +25,9 @@ struct dMenu_DmapMapCtrl_c;
 class dMdm_HIO_c : public JORReflexible {
 public:
     virtual ~dMdm_HIO_c() {}
+    #if DEBUG
     virtual void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 field_0x4[0xb8 - 0x4];
 

@@ -16,7 +16,9 @@
 class daObjLv4Chan_HIO_c : public mDoHIO_entry_c {
 public:
     daObjLv4Chan_HIO_c();
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 };
 
 daObjLv4Chan_HIO_c::daObjLv4Chan_HIO_c() {

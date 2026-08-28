@@ -59,7 +59,9 @@ class daLv6SwGate_HIO_c : public fOpAcm_HIO_entry_c {
 public:
     daLv6SwGate_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x8  */ float mSpeed;
     /* 0xC  */ float mMaximumSpeed;

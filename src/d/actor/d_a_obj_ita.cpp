@@ -15,7 +15,9 @@ public:
     daObj_ITA_HIO_c();
     virtual ~daObj_ITA_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     /* ヒメクジ */
     /* 0x04 */ s8 id;

@@ -76,7 +76,9 @@ public:
     daGrdWater_HIO_c();
     virtual ~daGrdWater_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 field_0x04;
     /* 0x05 */ u8 field_0x05;

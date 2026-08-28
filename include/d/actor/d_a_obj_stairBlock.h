@@ -42,7 +42,9 @@ public:
     daStairBlock_HIO_c();
     virtual ~daStairBlock_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 collision_radius[10];
 }; // Size: 0x2C

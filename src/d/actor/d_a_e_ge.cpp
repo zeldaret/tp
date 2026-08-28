@@ -17,7 +17,9 @@ public:
     daE_GE_HIO_c();
     virtual ~daE_GE_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ s8 id;
     /* 0x08 */ f32 player_recognition_distance;

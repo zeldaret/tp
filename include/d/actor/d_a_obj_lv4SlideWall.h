@@ -48,7 +48,9 @@ public:
     daSldWall_HIO_c();
     virtual ~daSldWall_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x08 */ f32 move_amount;
     /* 0x0C */ f32 speed;

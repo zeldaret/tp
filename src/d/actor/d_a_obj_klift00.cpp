@@ -16,7 +16,9 @@ struct daObjKLift00_HIO_c : public mDoHIO_entry_c {
     daObjKLift00_HIO_c();
     ~daObjKLift00_HIO_c() {};
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 mChainGravity;
     /* 0x08 */ f32 mRideParameters;

@@ -15,7 +15,9 @@ public:
     daObjLv7Brg_HIO_c();
     virtual ~daObjLv7Brg_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 field_0x04[0x08 - 0x04];
     f32 field_0x08;

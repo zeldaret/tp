@@ -20,7 +20,9 @@ public:
     daNpc_grS_HIO_c();
     virtual ~daNpc_grS_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     daNpc_grS_HIOParam m;
 };

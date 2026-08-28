@@ -57,7 +57,9 @@ public:
     daRotTrap_HIO_c();
     virtual ~daRotTrap_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 rotate_time;
     /* 0x8 */ u8 field_0x8;

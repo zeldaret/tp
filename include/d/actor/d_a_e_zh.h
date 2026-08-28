@@ -118,7 +118,9 @@ public:
     daE_ZH_HIO_c();
     virtual ~daE_ZH_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     // ボールマスター (Ball Master)
     /* 0x04 */ s8 field_0x4;

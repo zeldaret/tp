@@ -14,7 +14,9 @@ class daTagChgRestart_HIO_c : public mDoHIO_entry_c {
 public:
     daTagChgRestart_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     u8 show_range;
 };

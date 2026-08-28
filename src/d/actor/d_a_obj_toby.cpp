@@ -54,7 +54,9 @@ public:
     daObj_Toby_HIO_c();
     virtual ~daObj_Toby_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 field_0x4;
     /* 0x8 */ f32 field_0x8;

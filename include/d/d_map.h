@@ -236,7 +236,9 @@ class dMap_HIO_c : public dMpath_HIO_file_base_c  {
 public:
     dMap_HIO_c();
     virtual void listenPropertyEvent(const JORPropertyEvent*);
+    #if DEBUG
     virtual void genMessage(JORMContext*);
+    #endif
     virtual u32 addString(char* param_1, u32 param_2, u32 param_3) { return mList.addString(param_1, param_2, param_3); }
     virtual u32 addData(char* param_1, u32 param_2, u32 param_3) {
         UNUSED(param_2);

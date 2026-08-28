@@ -10,7 +10,9 @@ class daTagAtkItem_HIO_c : public mDoHIO_entry_c {
 public:
     daTagAtkItem_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     f32 field_0x8;
     u8 show_range;

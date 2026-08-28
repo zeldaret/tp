@@ -15,7 +15,9 @@ public:
     daE_DF_HIO_c();
     virtual ~daE_DF_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 mNo;
     /* 0x8 */ f32 field_0x8;

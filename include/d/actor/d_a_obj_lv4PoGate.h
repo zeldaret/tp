@@ -70,7 +70,9 @@ public:
     daLv4PoGate_HIO_c();
     virtual ~daLv4PoGate_HIO_c() {};
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 mOpenSpeed;
     /* 0x08 */ f32 mCloseStep1Speed;

@@ -12,7 +12,9 @@ public:
     daLv4EdShutter_HIO_c();
     virtual ~daLv4EdShutter_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 close_max_speed;
     /* 0x08 */ f32 open_speed_max;

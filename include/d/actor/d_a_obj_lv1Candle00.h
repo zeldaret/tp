@@ -57,7 +57,9 @@ public:
     daLv1Cdl00_HIO_c();
     ~daLv1Cdl00_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ u8 field_0x4;
     /* 0x5 */ u8 field_0x5;

@@ -52,7 +52,9 @@ public:
     daKago_HIO_c();
     virtual ~daKago_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     /* 0x04 */ s8 mChild;
     /* 0x08 */ f32 mRevoconUpDown;

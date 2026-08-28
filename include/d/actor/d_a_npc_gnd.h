@@ -19,8 +19,12 @@ class daNpc_Gnd_HIO_c : public mDoHIO_entry_c {
 public:
     daNpc_Gnd_HIO_c();
 
+    #if DEBUG
     void listenPropertyEvent(const JORPropertyEvent*);
+    #endif
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     daNpc_Gnd_HIOParam m;
 };

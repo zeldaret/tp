@@ -12,7 +12,9 @@ public:
     daPoCandle_HIO_c();
     virtual ~daPoCandle_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ u8 waittimer;
     /* 0x8 */ f32 firescale;

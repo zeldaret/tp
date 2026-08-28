@@ -24,7 +24,9 @@ public:
     daLv3Water_HIO_c();
     virtual ~daLv3Water_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 */ /* vtable */
     /* 0x04 */ u8 mLevelControlWaitFrames;

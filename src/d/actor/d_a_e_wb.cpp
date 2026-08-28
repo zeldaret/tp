@@ -25,7 +25,9 @@ class daE_WB_HIO_c : public JORReflexible {
 public:
     daE_WB_HIO_c();
     virtual ~daE_WB_HIO_c() {};
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* イノシシ - Wild Boar */
     /* 0x00 */ // vtable

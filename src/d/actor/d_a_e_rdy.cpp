@@ -26,7 +26,9 @@ public:
     daE_RDY_HIO_c();
     virtual ~daE_RDY_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ s8 field_0x4;
     /* 0x08 */ f32 mScale;

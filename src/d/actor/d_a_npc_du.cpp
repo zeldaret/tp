@@ -73,7 +73,9 @@ class daNpc_Du_HIO_c : public JORReflexible {
 public:
     daNpc_Du_HIO_c();
     virtual ~daNpc_Du_HIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 id;
     /* 0x8 */ f32 base_size;

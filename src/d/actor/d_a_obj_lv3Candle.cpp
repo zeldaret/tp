@@ -16,7 +16,9 @@ public:
     daLv3Candle_HIO_c();
     virtual ~daLv3Candle_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 vtable */
     /* 0x04 */ u8 mTimer; // Written to, but never read

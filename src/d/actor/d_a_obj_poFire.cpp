@@ -12,7 +12,9 @@ public:
     daPoFire_HIO_c();
     virtual ~daPoFire_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x06 */ s8 unk6;
     /* 0x08 */ f32 mWaitPeriod;       // Wait oscillation period

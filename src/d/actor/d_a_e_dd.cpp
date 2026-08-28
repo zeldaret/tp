@@ -16,7 +16,9 @@ public:
     daE_DD_HIO_c();
     virtual ~daE_DD_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* ドドンゴ - Dodongo */
     /* 0x04 */ s8 field_0x4;

@@ -110,7 +110,9 @@ public:
     dLog_HIO_c();
     virtual ~dLog_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 field_0x4[0x8 - 0x4];
 };  // Size: 0x8

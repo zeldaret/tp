@@ -51,7 +51,9 @@ public:
     daTimeFire_HIO_c();
     virtual ~daTimeFire_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 field_0x4;
 };

@@ -20,7 +20,9 @@ struct daAmiShutter_HIO_c : public mDoHIO_entry_c {
     daAmiShutter_HIO_c();
     ~daAmiShutter_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 };
 
 daAmiShutter_HIO_c::daAmiShutter_HIO_c() {

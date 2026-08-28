@@ -75,7 +75,9 @@ public:
     daObjGOMIKABE_HIO_c();
     virtual ~daObjGOMIKABE_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext* ctx);
+    #endif
 
     /* 0x04 */ s8 mId;
 };

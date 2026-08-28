@@ -15,7 +15,9 @@ struct daWtPillar_HIO_c : public mDoHIO_entry_c {
     daWtPillar_HIO_c();
     ~daWtPillar_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ cXyz mDbgDrawScale;
     /* 0x10 */ csXyz mDbgDrawAngle;

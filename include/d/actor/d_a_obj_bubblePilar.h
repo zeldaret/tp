@@ -63,7 +63,9 @@ public:
     daBubbPilar_HIO_c();
     virtual ~daBubbPilar_HIO_c() {};
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     u8 field_0x4;
     u8 field_0x5;

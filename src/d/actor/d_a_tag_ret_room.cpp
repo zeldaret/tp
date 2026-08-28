@@ -14,7 +14,9 @@ class daTagRetRm_HIO_c : public mDoHIO_entry_c {
 public:
     daTagRetRm_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     void setScale(const cXyz& i_scale) { scale = i_scale; };
 

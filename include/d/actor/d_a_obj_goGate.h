@@ -58,7 +58,9 @@ public:
     daGoGate_HIO_c();
     virtual ~daGoGate_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x8 */ f32 mSpeed;
     /* 0xc */ u8 mShockStrength;

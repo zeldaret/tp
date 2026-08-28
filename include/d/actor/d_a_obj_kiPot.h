@@ -37,7 +37,9 @@ public:
     daKiPot_HIO_c();
     virtual ~daKiPot_HIO_c() {};
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x00 */ /* vtable */
     /* 0x06 */ u8 field_0x06;

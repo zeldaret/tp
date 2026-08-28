@@ -21,7 +21,9 @@ class daE_GOB_HIO_c : public JORReflexible {
 public:
     daE_GOB_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
     virtual ~daE_GOB_HIO_c() {}
 
     /* 0x04 */ s8 id;

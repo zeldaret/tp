@@ -12,7 +12,9 @@ public:
     daKekaiTrap_HIO_c();
     virtual ~daKekaiTrap_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 appear_init_speed;
     /* 0x08 */ f32 appear_max_speed;

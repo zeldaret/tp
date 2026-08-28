@@ -15,7 +15,9 @@ class daTagHjump_HIO_c : public mDoHIO_entry_c {
 public:
     daTagHjump_HIO_c();
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     f32 depth;
     f32 height;

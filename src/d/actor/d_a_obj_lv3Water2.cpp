@@ -15,7 +15,9 @@ struct daLv3Water2_HIO_c : public mDoHIO_entry_c {
     daLv3Water2_HIO_c();
     ~daLv3Water2_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 mLevelControlWaitFrames;
 };

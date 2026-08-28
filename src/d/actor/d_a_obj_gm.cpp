@@ -25,7 +25,9 @@ public:
     daObj_Gm_HIO_c();
     virtual ~daObj_Gm_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s8 id;
 };

@@ -214,7 +214,9 @@ public:
     void init();
 
     virtual ~dSvBit_HIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x004 */ s8 field_0x4;
     /* 0x008 */ dSvBit_childSwitchHIO_c mSwitch;

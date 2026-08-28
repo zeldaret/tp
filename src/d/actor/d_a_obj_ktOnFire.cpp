@@ -13,7 +13,9 @@ public:
     daKtOnFire_HIO_c();
     ~daKtOnFire_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ u8 wait_time;
 };

@@ -93,7 +93,9 @@ public:
     daPillar_HIO_c();
     virtual ~daPillar_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ daPillar_c::sdata_t mShakeData;
     /* 0x10 */ u8 field_0x10[0x1C - 0x10];

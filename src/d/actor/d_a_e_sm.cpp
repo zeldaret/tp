@@ -72,7 +72,9 @@ public:
     daE_Sm_HIO_c();
     virtual ~daE_Sm_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* スライム - Slime */
     /* 0x04 */ s8 field_0x4;

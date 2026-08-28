@@ -8,7 +8,9 @@ public:
     dMw_DHIO_c();
 
     virtual ~dMw_DHIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     void bitCheck();
 
@@ -51,7 +53,9 @@ public:
     void setBombFlag(u8 i_flag) { mBombFlag = i_flag; }
 
     virtual ~dMw_HIO_c() {}
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x004 */ s8 field_0x4;
     /* 0x006 */ s16 mLife;

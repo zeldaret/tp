@@ -81,7 +81,9 @@ public:
     daGpTaru_HIO_c();
     virtual ~daGpTaru_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ f32 weight;
     /* 0x08 */ f32 shake;

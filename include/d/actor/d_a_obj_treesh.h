@@ -41,7 +41,9 @@ public:
     daTreeSh_HIO_c();
     virtual ~daTreeSh_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ s16 shake_strength;
     /* 0x6 */ s16 shake_speed;

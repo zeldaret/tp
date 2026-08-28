@@ -51,7 +51,9 @@ public:
     daLv4Gate_HIO_c();
     virtual ~daLv4Gate_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x4 */ f32 mMoveSpeed;
     /* 0x8 */ u8 mShockStrength;

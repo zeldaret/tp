@@ -30,7 +30,9 @@ struct daNpcCd2_HIO_Jnt_c : public JORReflexible {
     virtual ~daNpcCd2_HIO_Jnt_c() {}
     daNpcCd2_HIO_Jnt_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ daNpcCd2_HIO_Jnt_UnkStruct_s field_0x04;
 };
@@ -81,7 +83,9 @@ struct daNpcCd2_HIO_c : public fOpAcm_HIO_entry_c {
     daNpcCd2_HIO_c();
     virtual ~daNpcCd2_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x0004 */ daNpcCd2_HIO_MChild_c field_0x0004[16];
     /* 0x20C4 */ daNpcCd2_HIO_WChild_c field_0x20c4[14];

@@ -35,7 +35,9 @@ public:
     daLv4HsTarget_HIO_c();
     virtual ~daLv4HsTarget_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 };
 
 #endif /* D_A_OBJ_LV4HSTARGET_H */

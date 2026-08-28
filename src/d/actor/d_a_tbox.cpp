@@ -51,7 +51,9 @@ public:
     daTbox_HIO_c();
     virtual ~daTbox_HIO_c() {}
 
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
     /* 0x04 */ u8 mItemNo;
     /* 0x05 */ u8 mUseDebugItemNo;

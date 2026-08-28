@@ -14,7 +14,9 @@
 class daObjSmgDoor_HIO_c : public mDoHIO_entry_c {
 public:
     daObjSmgDoor_HIO_c();
+    #if DEBUG
     void genMessage(JORMContext*);
+    #endif
 
 public:
     /* 0x06 */ u8 field_0x6;
