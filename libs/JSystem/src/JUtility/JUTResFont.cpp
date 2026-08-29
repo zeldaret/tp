@@ -105,7 +105,7 @@ void JUTResFont::countBlock() {
         default:
             JUTReportConsole("JUTResFont: Unknown data block\n");
         }
-        pData += (u32)((BlockHeader*)pData)->size;
+        pData += ((BlockHeader*)pData)->size;
     }
 }
 
@@ -154,7 +154,7 @@ void JUTResFont::setBlock() {
 			JUTReportConsole("Unknown data block\n");
 			break;
 		}
-        data = (BlockHeader*)(((Ptr)data) + (u32)data->size);
+        data = (BlockHeader*)(((Ptr)data) + data->size);
 	}
 }
 
@@ -337,8 +337,7 @@ int JUTResFont::getFontCode(int chr) const {
                 ret = chr - mpMapBlocks[i]->startCode;
             } else if (mpMapBlocks[i]->mappingMethod == 2) {
                 u16* leading_temp = &mpMapBlocks[i]->mLeading;
-                // ENDIAN
-                ret = BSWAP16(leading_temp[chr - mpMapBlocks[i]->startCode]);
+                ret = leading_temp[chr - mpMapBlocks[i]->startCode];
             } else if (mpMapBlocks[i]->mappingMethod == 3) {
                 // invented struct to help match debug, unsure of real struct
                 struct paired_u16 {
@@ -352,16 +351,14 @@ int JUTResFont::getFontCode(int chr) const {
 
                 while (binarySearchMax >= binarySearchMin) {
                     int midIndex = (binarySearchMax + binarySearchMin) / 2;
-                    // ENDIAN
-                    u16 midChar = BSWAP16(leading_temp[midIndex].fullChar);
+                    u16 midChar = leading_temp[midIndex].fullChar;
 
                     if (chr < midChar) {
                         binarySearchMax = midIndex - 1;
                     } else if (chr > midChar) {
                         binarySearchMin = midIndex + 1;
                     } else {
-                        // ENDIAN
-                        ret = BSWAP16(leading_temp[midIndex].fontCode);
+                        ret = leading_temp[midIndex].fontCode;
                         break;
                     }
                 }
@@ -426,8 +423,7 @@ int JUTResFont::convertSjis(int inChr, u16* inLead) const {
     u16 lead = 0x31c;
 
     if (inLead) {
-        // ENDIAN
-        lead = BSWAP16(*inLead);
+        lead = *inLead;
     }
 
     r29 = tmp2 + (tmp - 0x88) * 0xbc + -0x5e + lead;

@@ -2,7 +2,6 @@
 #define JUTFONT_H
 
 #include "JSystem/JUtility/TColor.h"
-#include "be_val.h"
 #include <cstring>
 
 /**
@@ -10,60 +9,55 @@
 *
 */
 struct ResFONT {
-    // ENDIAN
     struct INF1 {
-        /* 0x00 */ be_val<u32> magic;
-        /* 0x04 */ be_val<u32> size;
-        /* 0x08 */ be_val<u16> fontType;
-        /* 0x0A */ be_val<u16> ascent;
-        /* 0x0C */ be_val<u16> descent;
-        /* 0x0E */ be_val<u16> width;
-        /* 0x10 */ be_val<u16> leading;
-        /* 0x12 */ be_val<u16> defaultCode;
+        /* 0x00 */ u32 magic;
+        /* 0x04 */ u32 size;
+        /* 0x08 */ u16 fontType;
+        /* 0x0A */ u16 ascent;
+        /* 0x0C */ u16 descent;
+        /* 0x0E */ u16 width;
+        /* 0x10 */ u16 leading;
+        /* 0x12 */ u16 defaultCode;
     };
 
-    // ENDIAN
     struct WID1 {
-        /* 0x00 */ be_val<u32> magic;
-        /* 0x04 */ be_val<u32> size;
-        /* 0x08 */ be_val<u16> startCode;
-        /* 0x0A */ be_val<u16> endCode;
+        /* 0x00 */ u32 magic;
+        /* 0x04 */ u32 size;
+        /* 0x08 */ u16 startCode;
+        /* 0x0A */ u16 endCode;
         /* 0x0C */ u8 mChunkNum[4];
     };
 
-    // ENDIAN
     struct MAP1 {
-        /* 0x00 */ be_val<u32> magic;
-        /* 0x04 */ be_val<u32> size;
-        /* 0x08 */ be_val<u16> mappingMethod;
-        /* 0x0A */ be_val<u16> startCode;
-        /* 0x0C */ be_val<u16> endCode;
-        /* 0x0E */ be_val<u16> numEntries;
+        /* 0x00 */ u32 magic;
+        /* 0x04 */ u32 size;
+        /* 0x08 */ u16 mappingMethod;
+        /* 0x0A */ u16 startCode;
+        /* 0x0C */ u16 endCode;
+        /* 0x0E */ u16 numEntries;
         /* 0x10 */ u16 mLeading;
     };
 
-    // ENDIAN
     struct GLY1 {
-        /* 0x00 */ be_val<u32> magic;
-        /* 0x04 */ be_val<u32> size;
-        /* 0x08 */ be_val<u16> startCode;
-        /* 0x0A */ be_val<u16> endCode;
-        /* 0x0C */ be_val<u16> cellWidth;
-        /* 0x0E */ be_val<u16> cellHeight;
-        /* 0x10 */ be_val<u32> textureSize;
-        /* 0x14 */ be_val<u16> textureFormat;
-        /* 0x16 */ be_val<u16> numRows;
-        /* 0x18 */ be_val<u16> numColumns;
-        /* 0x1A */ be_val<u16> textureWidth;
-        /* 0x1C */ be_val<u16> textureHeight;
-        /* 0x1E */ be_val<u16> padding;
+        /* 0x00 */ u32 magic;
+        /* 0x04 */ u32 size;
+        /* 0x08 */ u16 startCode;
+        /* 0x0A */ u16 endCode;
+        /* 0x0C */ u16 cellWidth;
+        /* 0x0E */ u16 cellHeight;
+        /* 0x10 */ u32 textureSize;
+        /* 0x14 */ u16 textureFormat;
+        /* 0x16 */ u16 numRows;
+        /* 0x18 */ u16 numColumns;
+        /* 0x1A */ u16 textureWidth;
+        /* 0x1C */ u16 textureHeight;
+        /* 0x1E */ u16 padding;
         /* 0x20 */ u8 data[];
     };
 
     /* 0x00 */ u64 magic;
-    // ENDIAN
-    /* 0x08 */ be_val<u32> filesize;
-    /* 0x0C */ be_val<u32> numBlocks;
+    /* 0x08 */ u32 filesize;
+    /* 0x0C */ u32 numBlocks;
     /* 0x10 */ u8 padding[0x10];
     /* 0x20 */ u8 data[];
 };
