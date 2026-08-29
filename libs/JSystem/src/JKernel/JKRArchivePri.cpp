@@ -3,6 +3,7 @@
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JKernel/JKRHeap.h"
 #include <cctype>
+#include <cstdlib>
 #include <cstring>
 
 u32 JKRArchive::sCurrentDirID;
@@ -18,14 +19,13 @@ void** JKRArchive::allocFileDataCache() {
     if (count == 0) {
         count = 1;
     }
-    mFileDataCache = (void**)JKRAllocFromHeap(mHeap, count * sizeof(void*), 4);
-    memset(mFileDataCache, 0, count * sizeof(void*));
+    mFileDataCache = (void**)std::calloc(count, sizeof(void*));
     return mFileDataCache;
 }
 
 void JKRArchive::freeFileDataCache() {
     if (mFileDataCache != NULL) {
-        JKRFreeToHeap(mHeap, mFileDataCache);
+        std::free(mFileDataCache);
         mFileDataCache = NULL;
     }
 }
