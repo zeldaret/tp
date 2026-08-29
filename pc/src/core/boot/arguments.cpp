@@ -4,7 +4,7 @@
 
 namespace cr::args {
 
-Config parse(int argc, const char** argv) {
+Config parse(int argc, char** argv) {
     CLI::App app{"Courage Reborn"};
     Config config;
 
