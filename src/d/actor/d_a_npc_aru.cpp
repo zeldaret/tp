@@ -475,7 +475,7 @@ int daNpc_Aru_c::CreateHeap() {
     for (u16 i = 0; i < mdlData_p->getJointNum(); i++) {
         mdlData_p->getJointNodePointer(i)->setCallBack(ctrlJointCallBack);
     }
-    model->setUserArea((u32)this);
+    model->setUserArea((uintptr_t)this);
 
     mpMatAnm[0] = JKR_NEW daNpcT_MatAnm_c();
     if (mpMatAnm[0] == NULL) {
@@ -1082,18 +1082,18 @@ int daNpc_Aru_c::drawDbgInfo() {
     if (mpHIO->m.common.debug_info_ON) {
         f32 dist_max_speak = dComIfGp_getAttention()->getDistTable(attention_info.distances[fopAc_attn_SPEAK_e]).mDistMax;
         f32 dist_max_talk = dComIfGp_getAttention()->getDistTable(attention_info.distances[fopAc_attn_TALK_e]).mDistMax;
-        dDbVw_drawCircleOpa(attention_info.position, dist_max_speak, (GXColor){0x00, 0xC8, 0x00, 0xFF}, 1, 12);
-        dDbVw_drawCircleOpa(attention_info.position, dist_max_talk, (GXColor){0xC8, 0x00, 0x00, 0xFF}, 1, 12);
-        dDbVw_drawSphereXlu(eyePos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xA0}, 1);
-        dDbVw_drawSphereXlu(attention_info.position, 9.0f, (GXColor){0x80, 0x80, 0x80, 0xA0}, 1);
+        dDbVw_drawCircleOpa(attention_info.position, dist_max_speak, GXColor{0x00, 0xC8, 0x00, 0xFF}, 1, 12);
+        dDbVw_drawCircleOpa(attention_info.position, dist_max_talk, GXColor{0xC8, 0x00, 0x00, 0xFF}, 1, 12);
+        dDbVw_drawSphereXlu(eyePos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xA0}, 1);
+        dDbVw_drawSphereXlu(attention_info.position, 9.0f, GXColor{0x80, 0x80, 0x80, 0xA0}, 1);
         cXyz vec_0x2c = mFootLPos;
         cXyz vec_0x20 = vec_0x2c;
         vec_0x20.y -= MREG_F(19);
-        dDbVw_drawLineOpa(vec_0x2c, vec_0x20, (GXColor){0x80, 0x80, 0x00, 0xA0}, 1, 12);
+        dDbVw_drawLineOpa(vec_0x2c, vec_0x20, GXColor{0x80, 0x80, 0x00, 0xA0}, 1, 12);
         vec_0x2c = mFootRPos;
         vec_0x20 = vec_0x2c;
         vec_0x20.y -= MREG_F(19);
-        dDbVw_drawLineOpa(vec_0x2c, vec_0x20, (GXColor){0x80, 0x80, 0x00, 0xA0}, 1, 12);
+        dDbVw_drawLineOpa(vec_0x2c, vec_0x20, GXColor{0x80, 0x80, 0x00, 0xA0}, 1, 12);
         return TRUE;
     }
 #endif

@@ -343,6 +343,8 @@ static void* s_limit_sub(void* i_actor, void* i_data) {
 }
 
 static void e_arrow_demo_fire(e_arrow_class* i_this) {
+    static u16 fire_name[] = {0x84EE, 0x84EF, 0x84F0, 0x84F1};
+
     cXyz sp9C;
     csXyz spB0;
 
@@ -360,8 +362,6 @@ static void e_arrow_demo_fire(e_arrow_class* i_this) {
         i_this->mTimers[0] = 20;
     case 1:
         spB0.set(0, i_this->field_0xa0c, 0);
-
-        static u16 fire_name[] = {0x84EE, 0x84EF, 0x84F0, 0x84F1};
 
         for (int i = 0; i < 4; i++) {
             i_this->field_0x9f0[i] = dComIfGp_particle_set(i_this->field_0x9f0[i], fire_name[i],

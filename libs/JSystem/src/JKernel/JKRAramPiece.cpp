@@ -88,20 +88,20 @@ BOOL JKRAramPiece::orderSync(int direction, u32 source, u32 destination, u32 len
 
 void JKRAramPiece::startDMA(JKRAMCommand* command) {
     if (command->mTransferDirection == 1) {
-        DCInvalidateRange((void*)command->mDst, command->mDataLength);
+        DCInvalidateRange((void*)(uintptr_t)command->mDst, command->mDataLength);
     } else {
-        DCStoreRange((void*)command->mSrc, command->mDataLength);
+        DCStoreRange((void*)(uintptr_t)command->mSrc, command->mDataLength);
     }
 
     ARQPostRequest(&command->mRequest, 0, command->mTransferDirection, 0, command->mSrc,
                    command->mDst, command->mDataLength, JKRAramPiece::doneDMA);
 }
 
-void JKRAramPiece::doneDMA(u32 requestAddress) {
+void JKRAramPiece::doneDMA(uintptr_t requestAddress) {
     JKRAMCommand* command = (JKRAMCommand*)requestAddress;
 
     if (command->mTransferDirection == 1) {
-        DCInvalidateRange((void*)command->mDst, command->mDataLength);
+        DCInvalidateRange((void*)(uintptr_t)command->mDst, command->mDataLength);
     }
 
     if (command->field_0x60 != 0) {

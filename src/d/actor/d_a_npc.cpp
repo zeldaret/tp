@@ -2687,7 +2687,7 @@ BOOL daNpcT_chkActorInScreen(fopAc_ac_c* i_ActorP, f32 param_1, f32 param_2, f32
 
         if (param_8) {
 #if DEBUG
-            dDbVw_drawCube8pOpa(pos_array, (GXColor){0x0, 0xc0, 0x0, 0xff});
+            dDbVw_drawCube8pOpa(pos_array, GXColor{0x0, 0xc0, 0x0, 0xff});
 #endif
 
             return false;

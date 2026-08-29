@@ -1,5 +1,7 @@
 #include <SDL3/SDL.h>
-#ifndef _WIN32
+#ifdef _WIN32
+#include "cr/core/platform/windows.hpp"
+#else
 #include <unistd.h>
 #endif
 
@@ -114,6 +116,6 @@ int main(int argc, char* argv[]) {
 
 #ifdef _WIN32
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-    return main(__argc, __argv);
+    return main(__argc, (const char**)__argv);
 }
 #endif

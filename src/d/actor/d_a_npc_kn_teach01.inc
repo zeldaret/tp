@@ -293,6 +293,24 @@ int daNpc_Kn_c::teach01_swordFinishWait(void* param_0) {
 int daNpc_Kn_c::ctrlWarp() {
     int sp28 = 0;
 
+    static Vec l_WarpInScaleTable[] = {
+        {1.0f, 1.0f, 1.0f},
+        {1.594f, 0.824f, 1.67f},
+        {1.91f, 0.72f, 1.79f},
+        {1.594f, 0.81699997f, 1.67f},
+        {0.4f, 1.5f, 1.0f},
+        {0.0f, 1.3f, 0.0f},
+        {0.0f, 1.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+    };
+
+    static Vec l_WarpOutScaleTable[] = {
+        {0.0f, 1.0f, 0.0f},
+        {0.0f, 1.32f, 0.0f},
+        {0.594f, 1.5f, 1.0f},
+        {1.0f, 1.0f, 1.0f},
+    };
+
     switch (field_0x170c) {
     case 0: {
         cXyz spEC(daPy_getPlayerActorClass()->current.pos);
@@ -337,17 +355,6 @@ int daNpc_Kn_c::ctrlWarp() {
         sp28 = 1;
         field_0x170d++;
 
-        static Vec l_WarpInScaleTable[] = {
-            {1.0f, 1.0f, 1.0f},
-            {1.594f, 0.824f, 1.67f},
-            {1.91f, 0.72f, 1.79f},
-            {1.594f, 0.81699997f, 1.67f},
-            {0.4f, 1.5f, 1.0f},
-            {0.0f, 1.3f, 0.0f},
-            {0.0f, 1.0f, 0.0f},
-            {0.0f, 0.0f, 0.0f},
-        };
-
         if (field_0x170d < 15) {
             for (int i = 0; i < 7; i++) {
                 static u8 l_warpInTimeTable[] = {1, 4, 8, 11, 13, 14, 15, 16};
@@ -381,13 +388,6 @@ int daNpc_Kn_c::ctrlWarp() {
     case 3:
         sp28 = 1;
         field_0x170d++;
-
-        static Vec l_WarpOutScaleTable[] = {
-            {0.0f, 1.0f, 0.0f},
-            {0.0f, 1.32f, 0.0f},
-            {0.594f, 1.5f, 1.0f},
-            {1.0f, 1.0f, 1.0f},
-        };
 
         if (field_0x170d < 6) {
             for (int i = 0; i < 3; i++) {

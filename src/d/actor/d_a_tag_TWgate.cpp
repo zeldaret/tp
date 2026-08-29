@@ -1121,7 +1121,7 @@ int daTagTWGate_c::draw() {
 
 #if DEBUG
     if (attr().show_range) {
-        dDbVw_drawCylinderOpa(current.pos, scale.x * 100.0f, scale.y * 100.0f, (GXColor){0xff, 0xff, 0xff, 0xff}, 1);
+        dDbVw_drawCylinderOpa(current.pos, scale.x * 100.0f, scale.y * 100.0f, GXColor{0xff, 0xff, 0xff, 0xff}, 1);
     }
 #endif
 

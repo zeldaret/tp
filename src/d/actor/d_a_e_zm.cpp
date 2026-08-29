@@ -326,6 +326,11 @@ void daE_ZM_c::executeWait() {
         return;
     }
 
+    static u16 eff_delete_id[2] = {
+        dPa_RM(ID_ZI_S_ZM_DISAPP_A),
+        dPa_RM(ID_ZI_S_ZM_DISAPP_B),
+    };
+
     switch (mMode) {
         case MODE_0: {
             if (arg0 == 1) {
@@ -396,11 +401,6 @@ void daE_ZM_c::executeWait() {
             field_0x700.x = 0;
             sp44.set(current.pos);
             sp44.y += field_0x71c;
-
-            static u16 eff_delete_id[2] = {
-                dPa_RM(ID_ZI_S_ZM_DISAPP_A),
-                dPa_RM(ID_ZI_S_ZM_DISAPP_B),
-            };
 
             for (int i = 0; i < 2; i++) {
                 dComIfGp_particle_set(eff_delete_id[i], &sp44, &shape_angle, &i_scale);

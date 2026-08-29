@@ -19,7 +19,7 @@ class JKRDecompCommand;
  */
 class JKRAMCommand {
 public:
-    typedef void (*AsyncCallback)(u32);
+    typedef void (*AsyncCallback)(uintptr_t);
 
     JKRAMCommand();
     ~JKRAMCommand();
@@ -75,7 +75,7 @@ public:
     static BOOL sync(JKRAMCommand*, int);
     static BOOL orderSync(int, u32, u32, u32, JKRAramBlock*);
     static void startDMA(JKRAMCommand*);
-    static void doneDMA(u32);
+    static void doneDMA(uintptr_t);
 
 private:
     static void lock() { OSLockMutex(&mMutex); }

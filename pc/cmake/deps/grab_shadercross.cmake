@@ -21,7 +21,7 @@ endif()
 # Use the rainfall copy so we get DXC. Skip find_package (vcpkg CLI often has no DXC).
 set(CMAKE_DISABLE_FIND_PACKAGE_SDL3_shadercross ON CACHE BOOL "" FORCE)
 
-set(_sx_src "${GAME_ROOT}/external/rainfall/external/SDL_shadercross")
+set(_sx_src "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/SDL_shadercross")
 if(NOT EXISTS "${_sx_src}/CMakeLists.txt")
     message(WARNING "grab_shadercross: SDL_shadercross not found at ${_sx_src}")
     return()

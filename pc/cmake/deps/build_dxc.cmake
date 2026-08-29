@@ -8,7 +8,7 @@ if(TARGET DirectXShaderCompiler::dxcompiler)
     return()
 endif()
 
-set(_dxc_src "${GAME_ROOT}/external/rainfall/external/SDL_shadercross/external/DirectXShaderCompiler")
+set(_dxc_src "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/SDL_shadercross/external/DirectXShaderCompiler")
 
 if(NOT EXISTS "${_dxc_src}/CMakeLists.txt")
     message(STATUS "DirectXShaderCompiler submodule not found at ${_dxc_src}; skipping DXC build.")

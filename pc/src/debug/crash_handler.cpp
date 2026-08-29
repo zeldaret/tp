@@ -181,7 +181,7 @@ static LONG WINAPI CrashHandler(EXCEPTION_POINTERS* ep) {
     FILE* log = _wfopen(wLogPath, L"w");
     if (log) {
         fprintf(log, "=== CRASH REPORT ===\n");
-        fprintf(log, "Version: %s\n", MEGA_APP_VERSION);
+        fprintf(log, "Version: %s\n", APP_VERSION);
         fprintf(log, "Build:   %s %s\n", __DATE__, __TIME__);
 
         char timeBuf[64];
@@ -310,12 +310,12 @@ static LONG WINAPI CrashHandler(EXCEPTION_POINTERS* ep) {
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-void cr::debug::install_crash_handler() {
+void cr::debug::installCrashHandler() {
     std::string dir = crashDumpDirectory();
     snprintf(s_crashDumpDir, sizeof(s_crashDumpDir), "%s", dir.c_str());
     MultiByteToWideChar(CP_UTF8, 0, s_crashDumpDir, -1, s_crashDumpDirW, _countof(s_crashDumpDirW));
 
-    std::string cfgUtf8 = Config::configFilePath();
+    std::string cfgUtf8 = configPath();
     MultiByteToWideChar(CP_UTF8, 0, cfgUtf8.c_str(), -1, s_cfgPathW, _countof(s_cfgPathW));
 
     InitializeCriticalSection(&s_logLock);

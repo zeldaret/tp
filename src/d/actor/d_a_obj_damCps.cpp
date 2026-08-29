@@ -151,7 +151,7 @@ u8 daObjDamCps_c::getSwNo() {
 
 int daObjDamCps_c::draw() {
     Mtx mtx;
-    GXColor color = (GXColor){0xff, 0x00, 0x00, 0x80};
+    GXColor color = GXColor{0xff, 0x00, 0x00, 0x80};
 
     if (fopAcM_isSwitch(this, getSwNo())) {
         return 1;

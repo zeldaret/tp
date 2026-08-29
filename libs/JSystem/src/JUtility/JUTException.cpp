@@ -257,9 +257,9 @@ bool JUTException::searchPartialModule(u32 address, u32* module_id, u32* section
         return false;
     }
 
-    OSModuleInfo* module = *(OSModuleInfo**)0x800030C8;
+    OSModuleInfo* module = *(OSModuleInfo**)(uintptr_t)0x800030C8;
     while (module) {
-        OSSectionInfo* section = (OSSectionInfo*)module->sectionInfoOffset;
+        OSSectionInfo* section = (OSSectionInfo*)(uintptr_t)module->sectionInfoOffset;
         for (u32 i = 0; i < module->numSections; i++) {
             if (section->size) {
                 u32 addr = ALIGN_PREV(section->offset, 2);
@@ -312,11 +312,11 @@ void JUTException::showStack(OSContext* context) {
 
     u32 i;
     sConsole->print("-------------------------------- TRACE\n");
-    u32* stackPointer = (u32*)mStackPointer;
+    u32* stackPointer = (u32*)(uintptr_t)mStackPointer;
     sConsole->print_f("Address:   BackChain   LR save\n");
 
     for (i = 0; (stackPointer != NULL) && ((uintptr_t)stackPointer != -1) && (i++ < 0x100);
-         stackPointer = (u32*)stackPointer[0])
+         stackPointer = (u32*)(uintptr_t)stackPointer[0])
     {
         if (i > mTraceSuppress) {
             sConsole->print("Suppress trace.\n");
@@ -422,7 +422,7 @@ bool JUTException::showMapInfo_subroutine(u32 address, bool begin_with_newline) 
 
     bool result = searchPartialModule(address, &module_id, &section_id, &section_offset, &name_offset);
     if (result == true) {
-        search_name_part((u8*)name_offset, name_part, 32);
+        search_name_part((u8*)(uintptr_t)name_offset, name_part, 32);
         sConsole->print_f("%s %s:%x section:%d\n", new_line, name_part, section_offset, section_id);
         new_line = "";
         begin_with_newline = false;
@@ -522,7 +522,7 @@ void JUTException::printDebugInfo(JUTException::EInfoPage page, OSError error, O
 }
 
 bool JUTException::isEnablePad() const {
-    if (mGamePad == (JUTGamePad*)0xFFFFFFFF)
+    if (mGamePad == (JUTGamePad*)~(uintptr_t)0)
         return true;
 
     if (mGamePadPort >= 0)
@@ -542,7 +542,7 @@ bool JUTException::readPad(u32* out_trigger, u32* out_button) {
         // nop
     }
 
-    if (mGamePad == (JUTGamePad*)0xffffffff) {
+    if (mGamePad == (JUTGamePad*)~(uintptr_t)0) {
         JUTGamePad gamePad0(JUTGamePad::EPort1);
         JUTGamePad gamePad1(JUTGamePad::EPort2);
         JUTGamePad gamePad2(JUTGamePad::EPort3);
@@ -775,7 +775,7 @@ void JUTException::createFB() {
     u32 size = ((u16)ALIGN_NEXT((u16)renderMode->fbWidth, 16) * renderMode->xfbHeight) * 2;
 
     void* begin = (void*)ALIGN_PREV((uintptr_t)end - size, 32);
-    void* object = (void*)ALIGN_PREV((s32)begin - sizeof(JUTExternalFB), 32);
+    void* object = (void*)ALIGN_PREV((uintptr_t)begin - sizeof(JUTExternalFB), 32);
     JKR_NEW_ARGS(object) JUTExternalFB(renderMode, GX_GM_1_7, begin, size);
 
     mDirectPrint->changeFrameBuffer(begin, renderMode->fbWidth, renderMode->efbHeight);

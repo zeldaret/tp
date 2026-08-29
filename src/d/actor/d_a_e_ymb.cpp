@@ -1013,6 +1013,10 @@ void daE_YMB_c::executeFlyAttack() {
 
     s16 sVar1;
     fopAc_ac_c* actor;
+    static s16 ymb_chance_time[3] = {
+        110, 80, 50,
+    };
+
     switch (mMode) {
         case 0:
             field_0x70c = cM_rndF(150.0f) + 300.0f;
@@ -1140,9 +1144,6 @@ void daE_YMB_c::executeFlyAttack() {
                 cLib_chaseAngleS(&shape_angle.y, fopAcM_searchPlayerAngleY(this), 0x400);
             }
 
-            static s16 ymb_chance_time[3] = {
-                110, 80, 50,
-            };
             if (field_0x6fc == 0) {
                 mMode = 9;
                 speedF = 0.0f;

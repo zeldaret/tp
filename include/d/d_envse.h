@@ -3,7 +3,7 @@
 
 #include "f_op/f_op_kankyo.h"
 
-class dStage_SoundInfo_c;
+struct dStage_SoundInfo_c;
 
 class dEnvSe_c : public kankyo_class {
 public:

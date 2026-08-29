@@ -107,7 +107,7 @@ int daTagWaterFall_c::draw() {
             endPos.x += paramX * rotCos + paramY * rotSin;
             endPos.z += -paramX * rotSin + paramY * rotCos;
 
-            dDbVw_drawLineXlu(startPos, endPos, (GXColor){0, 0xff, 0, 0xff}, 1, 0xc);
+            dDbVw_drawLineXlu(startPos, endPos, GXColor{0, 0xff, 0, 0xff}, 1, 0xc);
 
             startPos = endPos;
         }

@@ -24,12 +24,13 @@
 #include "f_op/f_op_actor_mng.h"
 #include "d/actor/d_a_player.h"
 #include "SSystem/SComponent/c_math.h"
+#include "c/c_damagereaction.h"
 
 #if DEBUG
 //#pragma nosyminline on
 #endif
 
-extern dPa_particleTracePcallBack_c JPTracePCB4;
+extern JPTraceParticleCallBack4 JPTracePCB4;
 
 void dPa_cleanupGX() {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);

@@ -89,7 +89,7 @@ namespace homebutton {
             int getFrame() const { return frame_; }
             int getMaxFrame() const { return maxFrame_; }
             void start() { state_ = 1; }
-            GXColor GetColor(u8 alpha) { return (GXColor){red_, green_, blue_, alpha}; }
+            GXColor GetColor(u8 alpha) { return GXColor{red_, green_, blue_, alpha}; }
 
             bool isDone();
             void init(int maxFrame);

@@ -26,7 +26,7 @@ void DEMOWinInit() {
     __last_node = NULL;
     __curr_node = NULL;
     __rmp = DEMOGetRenderModeObj();
-    GXSetCopyClear((GXColor){0, 0, 0, 0}, 0xFFFFFF);
+    GXSetCopyClear(GXColor{0, 0, 0, 0}, 0xFFFFFF);
 }
 
 DEMOWindow* DEMOWinCreateWindow(s32 x1, s32 y1, s32 x2, s32 y2, char* caption, u16 scroll, void* func) {

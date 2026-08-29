@@ -1184,9 +1184,9 @@ BOOL daNpc_grA_c::drawDbgInfo() {
         s16 ang = cLib_targetAngleX(&current.pos, &eyePos);
         s16 ang2 = cLib_targetAngleY(&current.pos, &eyePos);
 
-        dDbVw_drawCircleOpa(attention_info.position, maxSpeakDist, (GXColor){0, 0xc8, 0, 0xff}, 1,
+        dDbVw_drawCircleOpa(attention_info.position, maxSpeakDist, GXColor{0, 0xc8, 0, 0xff}, 1,
                             12);
-        dDbVw_drawCircleOpa(attention_info.position, maxTalkDist, (GXColor){0xc8, 0, 0, 0xff}, 1,
+        dDbVw_drawCircleOpa(attention_info.position, maxTalkDist, GXColor{0xc8, 0, 0, 0xff}, 1,
                             12);
 
         if (mpHIO->m.common.fov != 180.0f) {
@@ -1196,27 +1196,27 @@ BOOL daNpc_grA_c::drawDbgInfo() {
             mDoMtx_stack_c::YrotM(cM_deg2s(-mpHIO->m.common.fov));
             mDoMtx_stack_c::multVec(&offset, &o_pos);
 
-            dDbVw_drawLineOpa(attention_info.position, o_pos, (GXColor){0, 0, 0xc8, 0xff}, 1, 12);
+            dDbVw_drawLineOpa(attention_info.position, o_pos, GXColor{0, 0, 0xc8, 0xff}, 1, 12);
 
             mDoMtx_stack_c::transS(attention_info.position);
             mDoMtx_stack_c::YrotM(mHeadAngle.y);
             mDoMtx_stack_c::YrotM(cM_deg2s(mpHIO->m.common.fov));
             mDoMtx_stack_c::multVec(&offset, &o_pos);
 
-            dDbVw_drawLineOpa(attention_info.position, o_pos, (GXColor){0, 0, 0xc8, 0xff}, 1, 12);
+            dDbVw_drawLineOpa(attention_info.position, o_pos, GXColor{0, 0, 0xc8, 0xff}, 1, 12);
         }
         dDbVw_drawCircleOpa(attention_info.position, mpHIO->m.common.search_distance,
-                            (GXColor){0, 0, 0xc8, 0xff}, 1, 12);
+                            GXColor{0, 0, 0xc8, 0xff}, 1, 12);
 
-        dDbVw_drawSphereXlu(eyePos, 18.f, (GXColor){0x80, 0x80, 0x80, 0xA0}, 1);
+        dDbVw_drawSphereXlu(eyePos, 18.f, GXColor{0x80, 0x80, 0x80, 0xA0}, 1);
 
-        dDbVw_drawSphereXlu(mLookPos, 18.f, (GXColor){0x80, 0x80, 0x80, 0xA0}, 1);
+        dDbVw_drawSphereXlu(mLookPos, 18.f, GXColor{0x80, 0x80, 0x80, 0xA0}, 1);
 
         int tableidx = getDistTableIdx(field_0x145C, field_0x1460);
         maxSpeakDist = dComIfGp_getAttention()->getDistTable(tableidx).mDistMax;
 
         dDbVw_drawCircleOpa(attention_info.position, maxSpeakDist,
-                            (GXColor){0xc8, 0xc8, 0xc8, 0xff}, 1, 0xc);
+                            GXColor{0xc8, 0xc8, 0xc8, 0xff}, 1, 0xc);
 
         if (field_0xDD4.getPathInfo() != NULL) {
             field_0xDD4.drawDbgInfoXyz();

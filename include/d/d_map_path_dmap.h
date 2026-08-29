@@ -147,7 +147,7 @@ public:
     /* 0x31 */ bool mIsDraw;
 };  // Size: 0x34
 
-class stage_tgsc_data_class;
+struct stage_tgsc_data_class;
 
 class renderingPlusDoor_c : public renderingDAmap_c {
 public:

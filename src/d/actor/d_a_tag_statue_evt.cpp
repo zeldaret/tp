@@ -490,8 +490,8 @@ int daTagStatue_c::draw() {
 
 #if DEBUG
     if (l_HIO.show_range) {
-        GXColor color1 = (GXColor){0xff, 0, 0, 0xff};
-        GXColor color2 = (GXColor){0, 0, 0xff, 0xff};
+        GXColor color1 = GXColor{0xff, 0, 0, 0xff};
+        GXColor color2 = GXColor{0, 0, 0xff, 0xff};
         dDbVw_drawCircleXlu(current.pos, l_HIO.check_range, color1, 1, 12);
         dDbVw_drawCircleXlu(current.pos, l_HIO.event_trigger_range, color2, 1, 12);
     }
