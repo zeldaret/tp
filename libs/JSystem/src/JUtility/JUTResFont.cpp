@@ -105,7 +105,7 @@ void JUTResFont::countBlock() {
         default:
             JUTReportConsole("JUTResFont: Unknown data block\n");
         }
-        pData += ((BlockHeader*)pData)->size;
+        pData += (u32)((BlockHeader*)pData)->size;
     }
 }
 
@@ -154,7 +154,7 @@ void JUTResFont::setBlock() {
 			JUTReportConsole("Unknown data block\n");
 			break;
 		}
-        data = (BlockHeader*)(((Ptr)data) + data->size);
+        data = (BlockHeader*)(((Ptr)data) + (u32)data->size);
 	}
 }
 
@@ -337,7 +337,8 @@ int JUTResFont::getFontCode(int chr) const {
                 ret = chr - mpMapBlocks[i]->startCode;
             } else if (mpMapBlocks[i]->mappingMethod == 2) {
                 u16* leading_temp = &mpMapBlocks[i]->mLeading;
-                ret = leading_temp[chr - mpMapBlocks[i]->startCode];
+                // ENDIAN
+                ret = BSWAP16(leading_temp[chr - mpMapBlocks[i]->startCode]);
             } else if (mpMapBlocks[i]->mappingMethod == 3) {
                 // invented struct to help match debug, unsure of real struct
                 struct paired_u16 {
@@ -351,13 +352,16 @@ int JUTResFont::getFontCode(int chr) const {
 
                 while (binarySearchMax >= binarySearchMin) {
                     int midIndex = (binarySearchMax + binarySearchMin) / 2;
+                    // ENDIAN
+                    u16 midChar = BSWAP16(leading_temp[midIndex].fullChar);
 
-                    if (chr < leading_temp[midIndex].fullChar) {
+                    if (chr < midChar) {
                         binarySearchMax = midIndex - 1;
-                    } else if (chr > leading_temp[midIndex].fullChar) {
+                    } else if (chr > midChar) {
                         binarySearchMin = midIndex + 1;
                     } else {
-                        ret = leading_temp[midIndex].fontCode;
+                        // ENDIAN
+                        ret = BSWAP16(leading_temp[midIndex].fontCode);
                         break;
                     }
                 }
@@ -398,7 +402,7 @@ void JUTResFont::loadImage(int code, GXTexMapID id){
         {
             void* pImg = &mpGlyphBlocks[i]->data[pageIdx * mpGlyphBlocks[i]->textureSize];
             GXInitTexObj(&mTexObj, pImg, mpGlyphBlocks[i]->textureWidth,
-                         mpGlyphBlocks[i]->textureHeight, (GXTexFmt)mpGlyphBlocks[i]->textureFormat,
+                         mpGlyphBlocks[i]->textureHeight, (GXTexFmt)(u16)mpGlyphBlocks[i]->textureFormat,
                          GX_CLAMP, GX_CLAMP, 0);
 
             GXInitTexObjLOD(&mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0U, 0U, GX_ANISO_1);
@@ -422,7 +426,8 @@ int JUTResFont::convertSjis(int inChr, u16* inLead) const {
     u16 lead = 0x31c;
 
     if (inLead) {
-        lead = *inLead;
+        // ENDIAN
+        lead = BSWAP16(*inLead);
     }
 
     r29 = tmp2 + (tmp - 0x88) * 0xbc + -0x5e + lead;
