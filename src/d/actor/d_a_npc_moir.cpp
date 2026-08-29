@@ -533,7 +533,7 @@ void daNpcMoiR_c::searchActors() {
     }
 }
 
-#if DEBUG
+#if DEBUG && !PLATFORM_PC
 static s16 dummy_lit_120628(int sel) {
     const s16 arr[2] = {0x00C8, 0x00FF};
     return arr[sel];

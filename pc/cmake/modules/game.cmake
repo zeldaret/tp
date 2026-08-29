@@ -70,7 +70,6 @@ exclude_game_source(d_error_msg.cpp   "Wii only logic")
 # use rainfall stuff
 exclude_game_source(m_Do_printf.cpp "use rainfall stuff")
 
-
 # JAW debug window
 exclude_game_source(Z2WaveArcLoader.cpp "JAW debug window")
 

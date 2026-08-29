@@ -28,6 +28,10 @@
 #include "m_Do/m_Do_main.h"
 #include "DynamicLink.h"
 
+#if DEBUG
+#include "dolphin/gx/GXVerify.h"
+#endif
+
 #if __REVOLUTION_SDK__
 #include <revolution/sc.h>
 #include <revolution/wpad.h>
@@ -249,10 +253,10 @@ GXRenderModeObj g_ntscZeldaProg = {
 #endif
 
 #if DEBUG
-static void myGXVerifyCallback(GXWarningLevel, u32, const char*);
+static void myGXVerifyCallback(GXWarningLevel param_1, u32 param_2, const char* param_3);
 #endif
 
-#if DEBUG || VERSION == VERSION_WII_PAL
+#if DEBUG && VERSION == VERSION_WII_PAL
 GXRenderModeObj g_palZeldaProg60 = {
     VI_TVMODE_EURGB60_PROG,
     640, 456, 456, 25, 12, 670, 456,
@@ -724,7 +728,7 @@ void my_SysPrintHeap(char const* message, void* start, u32 size) {
 #if DEBUG
 u8 myWarningCount[115];
 
-void myGXVerifyCallback(GXWarningLevel param_1, u32 param_2, const char* param_3) {
+static void myGXVerifyCallback(GXWarningLevel param_1, u32 param_2, const char* param_3) {
     if (param_2 < ARRAY_SIZE(myWarningCount)) {
         if (myWarningCount[param_2] >= 255) {
             return;
@@ -869,7 +873,11 @@ int mDoMch_Create() {
         mDoMch_render_c::setProgressiveMode();
         OSReport("=== プログレッシブモードです ===\n");
     } else if (VIGetTvFormat() == 5) {
+#if PLATFORM_PC
+        mDoMch_render_c::setRenderModeObj(&g_ntscZeldaIntDf);
+#else
         mDoMch_render_c::setRenderModeObj(&g_palZeldaProg60);
+#endif
     }
     #elif VERSION != VERSION_GCN_PAL
     if ((OSGetResetCode() >> 31) == 0) {

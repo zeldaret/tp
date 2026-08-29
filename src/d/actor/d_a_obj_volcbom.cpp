@@ -807,7 +807,7 @@ int daObjVolcBom_c::Draw() {
         cXyz cStack_24;
         mDoMtx_stack_c::copy(mModel1->getAnmMtx(0));
         mDoMtx_stack_c::multVecZero(&cStack_24);
-        dDbVw_drawSphereOpa(cStack_24, 30.0f, (GXColor) {0, 0, 0xff, 0xff}, 1);
+        dDbVw_drawSphereOpa(cStack_24, 30.0f, GXColor{0, 0, 0xff, 0xff}, 1);
         field_0x960 = true;
         return 1;
     } 

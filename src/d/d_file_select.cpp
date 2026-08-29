@@ -4141,11 +4141,15 @@ void dFile_select_c::MemCardLoadWait() {
             char errmsg[264];
             // "Savedata version is different\n\nVersion %d\n\nFormatting data."
             sprintf(errmsg, "セーブデータのバージョンが違います\n\nバージョン %d\n\nデータを初期化します。", mDoMemCd_getDataVersion());
+            #if PLATFORM_WII || PLATFORM_SHIELD
             errDispInitSet(errmsg);
+            #endif
             field_0x0280 = false;
             mWindowCloseMsgDispCb = NULL;
             mNextCardCheckProc = MEMCARDCHECKPROC_ERRMSG_WAIT_KEY;
+            #if PLATFORM_WII || PLATFORM_SHIELD
             mKeyWaitMsgDispCb = &dFile_select_c::saveDataClearInit;
+            #endif
             mKeyWaitCardCheckProc = MEMCARDCHECKPROC_SAVEDATA_CLEAR;
         } else
         #endif

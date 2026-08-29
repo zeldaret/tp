@@ -50,6 +50,10 @@ daUdFloor_HIO_c::daUdFloor_HIO_c() {
     up_framecount = 15;
 }
 
+#if DEBUG
+void daUdFloor_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 void daUdFloor_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
     mDoMtx_stack_c::ZXYrotM(0, current.angle.y, 0);

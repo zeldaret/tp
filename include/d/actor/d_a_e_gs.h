@@ -3,6 +3,7 @@
 
 #include "f_op/f_op_actor_mng.h"
 #include "d/d_cc_uty.h"
+#include "m_Do/m_Do_ext.h"
 
 /**
  * @ingroup actors-enemies

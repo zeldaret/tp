@@ -16,7 +16,7 @@ public:
     virtual ~daOBJ_RW_HIO_c() {}
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
 
     /* 0x4 */ s8 id;

@@ -158,7 +158,7 @@ bool JAISe::prepare_getSeqData_() {
 
     switch (inner_.seMgr->getSeqDataMgr()->getSeqData(getID(), &inner_.mSeqData)) {
     case 0:
-        OS_REPORT("Failed In Loading Sequence Data:SE(0x%08x)\n", *(u32*)&getID());
+        OS_REPORT("Failed In Loading Sequence Data:SE(0x%08x)\n", (u32)getID());
         status_.state.unk = 2;
         return false;
     case 1:

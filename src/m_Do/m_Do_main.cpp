@@ -39,6 +39,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
+#if DEBUG
+#include <dolphin/gx/GXVerify.h>
+#endif
+
 #if PLATFORM_WII
 #include "d/d_cursor_mng.h"
 #endif
@@ -759,7 +763,7 @@ void main01(void) {
     // Setup heaps, setup exception manager, set RNG seed, setup DVDError Thread, setup Memory card Thread
     mDoMch_Create();
 
-    #if DEBUG
+    #if DEBUG && (PLATFORM_GCN || PLATFORM_WII)
     FixedMemoryCheck* local_20 = FixedMemoryCheck::easyCreate(_f_text, intptr_t(_e_text - _f_text));
     FixedMemoryCheck* local_24 = FixedMemoryCheck::easyCreate(_f_ctors, intptr_t(_e_ctors - _f_ctors));
     FixedMemoryCheck* local_28 = FixedMemoryCheck::easyCreate(_f_dtors, intptr_t(_e_dtors - _f_dtors));
@@ -811,7 +815,7 @@ void main01(void) {
     dCsr_mng_c::create();
 #endif
 
-    #if DEBUG
+    #if DEBUG && ENABLE_REGHIO
     mDoMain_HIO.entryHIO("メイン");
     g_regHIO.id = mDoHIO_createChild("レジスタ", &g_regHIO);
     g_presetHIO.field_0x4 = mDoHIO_createChild("状況ファイル", &g_presetHIO);
@@ -882,10 +886,10 @@ void tp_frame(void) {
 }
 
 #if DEBUG
-JHIComPortManager<JHICmnMem>* JHIComPortManager<JHICmnMem>:: instance;
+template<> JHIComPortManager<JHICmnMem>* JHIComPortManager<JHICmnMem>:: instance;
 
 // DEBUG NONMATCHING
-void parse_args(int argc, const char* argv[]) {
+void parse_args(int argc, char* argv[]) {
     int i;
 
     OS_REPORT("argc = %d\n", argc);
@@ -903,7 +907,7 @@ void parse_args(int argc, const char* argv[]) {
             fapGm_HIO_c::mParticle254Fix = 1;
             OSReport_Warning("パーティクル２５４固定にしました\n");
         } else if (strncmp(argv[i], "--menu=", sizeof("--menu=") - 1) == 0) {
-            char* var_r27 = strchr(argv[i] + 7, ',');
+            char* var_r27 = std::strchr(argv[i] + 7, ',');
             if (var_r27 != NULL) {
                 *var_r27 = '\0';
                 var_r27++;
@@ -980,7 +984,7 @@ static u8 mainThreadStack[MAIN_THREAD_STACK_SIZE];
 
 OSThread mainThread;
 
-void tp_init(int argc, const char* argv[]) {
+void tp_init(int argc, char* argv[]) {
     OSThread* current_thread = OSGetCurrentThread();
 #if PLATFORM_GCN
     u8* stack = mainThreadStack;

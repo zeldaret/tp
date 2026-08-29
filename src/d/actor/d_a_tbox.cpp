@@ -98,6 +98,10 @@ daTbox_HIO_c::daTbox_HIO_c() {
     mForPlacementCheck = 0;
 }
 
+#if DEBUG
+void daTbox_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 daTbox_ModelInfo* daTbox_c::getModelInfo() {
     return &l_modelInfo[getShapeType()];
 }

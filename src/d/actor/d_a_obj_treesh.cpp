@@ -19,6 +19,10 @@ daTreeSh_HIO_c::daTreeSh_HIO_c() {
     field_0xa.x = 0;
 }
 
+#if DEBUG
+void daTreeSh_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 static int nodeCallBack(J3DJoint* i_joint, int param_1) {
     if (!param_1) {
         int jnt_no = i_joint->getJntNo();

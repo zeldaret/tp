@@ -23,6 +23,10 @@ daZrTuraRc_HIO_c::daZrTuraRc_HIO_c() {
     field_0x1c = 5.0f;
 }
 
+#if DEBUG
+void daZrTuraRc_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 dCcD_SrcGObjInf const daZrTuraRc_c::mCcDObjInfo = {
     {0, {
         {0x20, 1, 0x1F},

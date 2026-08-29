@@ -9,5 +9,5 @@ namespace cr::args {
         std::string disc_location = "";
     };
 
-    Config parse(int argc, const char** argv);
+    Config parse(int argc, char** argv);
 }
