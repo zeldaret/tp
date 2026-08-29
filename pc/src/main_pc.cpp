@@ -116,6 +116,6 @@ int main(int argc, char* argv[]) {
 
 #ifdef _WIN32
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-    return main(__argc, (const char**)__argv);
+    return main(__argc, __argv);
 }
 #endif
