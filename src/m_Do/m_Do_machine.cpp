@@ -28,6 +28,10 @@
 #include "m_Do/m_Do_main.h"
 #include "DynamicLink.h"
 
+#if DEBUG
+#include "dolphin/gx/GXVerify.h"
+#endif
+
 #if __REVOLUTION_SDK__
 #include <revolution/sc.h>
 #include <revolution/wpad.h>
