@@ -4111,7 +4111,7 @@ int daAlink_c::initDemoBck(mDoExt_bckAnm** i_ppbck, char const* i_resName) {
     return 1;
 }
 
-extern "C" daAlinkHIO_data_c* l_HIO_before;
+extern daAlinkHIO_data_c* l_HIO_before;
 
 int daAlink_c::createHeap() {
     #if DEBUG

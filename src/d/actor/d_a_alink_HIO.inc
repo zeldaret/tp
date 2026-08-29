@@ -126,7 +126,7 @@ void daAlinkHIO_data_c::setStructData(char* o_data) {
     sprintf(o_data + strlen(o_data), "};\n\n");
 }
 
-extern "C" daAlinkHIO_data_c* l_HIO_before;
+extern daAlinkHIO_data_c* l_HIO_before;
 static daAlinkHIO_data_c* l_HIO_top;
 
 void daAlinkHIO_data_c::checkDataSize() {

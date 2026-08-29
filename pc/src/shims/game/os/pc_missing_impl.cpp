@@ -1,3 +1,4 @@
+#include "d/actor/d_a_alink.h"
 #include "dolphin/types.h"
 #include "dolphin/gx.h"
 #include "dolphin/gx/GXVerify.h"
@@ -103,4 +104,9 @@ u8 print_threadID = 0;
 u8 print_callerPC = 0;
 u8 print_callerPCLevel = 3;
 u8 g_printOtherHeapDebug = 0;
+#endif
+
+#if DEBUG
+// l_HIO_before stub - used by d_a_alink HIO debug data
+daAlinkHIO_data_c* l_HIO_before = nullptr;
 #endif
