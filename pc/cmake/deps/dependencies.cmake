@@ -126,7 +126,11 @@ target_include_directories(rainfall PUBLIC
     "${GAME_ROOT}/libs/JSystem/include"
     "${GAME_ROOT}/include"
 )
-target_compile_definitions(rainfall PUBLIC PLATFORM_PC=1 $<$<CONFIG:Debug>:DEBUG=1>)
+
+target_compile_definitions(rainfall PUBLIC 
+    PLATFORM_PC=1 
+    $<$<BOOL:${GAME_DEBUG}>:DEBUG=1>
+)
 
 if(USE_TRACY)
     set(TRACY_ENABLE ON CACHE BOOL "" FORCE)

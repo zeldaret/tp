@@ -22,6 +22,7 @@ set(GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
 option(USE_CPM "Fallback to CPM if a dependency isn't found" ON)
 option(USE_TRACY "Enable Tracy profiler (requires having Tracy installed)" OFF)
+option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
 
 # =============================================================================
 # Source Files
