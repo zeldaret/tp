@@ -1333,7 +1333,7 @@ void daNpc_Kn_c::setCollisionTeach07() {
 int daNpc_Kn_c::drawDbgInfo() {
 #if DEBUG
     if (mpHIO->m.common.debug_info_ON) {
-        dDbVw_drawSphereXlu(eyePos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xA0}, 1);
+        dDbVw_drawSphereXlu(eyePos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xA0}, 1);
         if (mPath.getPathInfo() != NULL) {
             mPath.drawDbgInfo(attention_info.position.y, 4);
         }

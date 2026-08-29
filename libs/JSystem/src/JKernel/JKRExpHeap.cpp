@@ -983,7 +983,7 @@ bool JKRExpHeap::dump_sort() {
     } else {
         CMemBlock* var1 = NULL;
         while (true) {
-            CMemBlock* block = (CMemBlock*)0xffffffff;
+            CMemBlock* block = (CMemBlock*)~(uintptr_t)0;
             for (CMemBlock* iterBlock = mHeadUsedList; iterBlock; iterBlock = iterBlock->mNext) {
                 if (var1 < iterBlock && iterBlock < block) {
                     block = iterBlock;

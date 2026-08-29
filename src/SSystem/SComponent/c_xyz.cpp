@@ -82,7 +82,7 @@ cXyz cXyz::normZC() const {
             outVec.x = 0.0f;
             outVec.y = 0.0f;
             outVec.z = 1.0f;
-            outVec = (Vec){0,0,1};
+            outVec = Vec{0,0,1};
         }
     }
 

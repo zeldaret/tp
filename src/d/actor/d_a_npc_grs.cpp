@@ -681,9 +681,9 @@ int daNpc_grS_c::drawDbgInfo() {
         s16 targetAngleX = cLib_targetAngleX(&current.pos, &eyePos);
         s16 targetAngleY = cLib_targetAngleY(&current.pos, &eyePos);
         dDbVw_drawCircleOpa(attention_info.position, distMax1,
-                            (GXColor){0x0, 0xc8, 0x0, 0xff}, 1, 12);
+                            GXColor{0x0, 0xc8, 0x0, 0xff}, 1, 12);
         dDbVw_drawCircleOpa(attention_info.position, distMax2,
-                            (GXColor){0xc8, 0x0, 0x0, 0xff}, 1, 12);
+                            GXColor{0xc8, 0x0, 0x0, 0xff}, 1, 12);
 
         if (mpHIO->m.common.fov != 180.0f) {
             cXyz cStack_54(0.0f, 0.0f, mpHIO->m.common.search_distance);
@@ -691,26 +691,26 @@ int daNpc_grS_c::drawDbgInfo() {
             mDoMtx_stack_c::YrotM(mHeadAngle.y);
             mDoMtx_stack_c::YrotM(cM_deg2s(-mpHIO->m.common.fov));
             mDoMtx_stack_c::multVec(&cStack_54, &acStack_48);
-            dDbVw_drawLineOpa(attention_info.position, acStack_48, (GXColor){0x0, 0x0, 0xc8, 0xff},
+            dDbVw_drawLineOpa(attention_info.position, acStack_48, GXColor{0x0, 0x0, 0xc8, 0xff},
                               1, 12);
 
             mDoMtx_stack_c::transS(attention_info.position);
             mDoMtx_stack_c::YrotM(mHeadAngle.y);
             mDoMtx_stack_c::YrotM(cM_deg2s(mpHIO->m.common.fov));
             mDoMtx_stack_c::multVec(&cStack_54, &acStack_48);
-            dDbVw_drawLineOpa(attention_info.position, acStack_48, (GXColor){0x0, 0x0, 0xc8, 0xff},
+            dDbVw_drawLineOpa(attention_info.position, acStack_48, GXColor{0x0, 0x0, 0xc8, 0xff},
                               1, 12);
         }
 
         dDbVw_drawCircleOpa(attention_info.position, mpHIO->m.common.search_distance,
-                            (GXColor){0x0, 0x0, 0xc8, 0xff}, 1, 12);
-        dDbVw_drawSphereXlu(eyePos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
-        dDbVw_drawSphereXlu(mLookPos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
+                            GXColor{0x0, 0x0, 0xc8, 0xff}, 1, 12);
+        dDbVw_drawSphereXlu(eyePos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
+        dDbVw_drawSphereXlu(mLookPos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
 
         int idx = getDistTableIdx(field_0xdfc, field_0xe00);
         distMax1 = dComIfGp_getAttention()->getDistTable(idx).mDistMax;
         dDbVw_drawCircleOpa(attention_info.position, distMax1,
-                            (GXColor){0xc8, 0xc8, 0xc8, 0xff}, 1, 12);
+                            GXColor{0xc8, 0xc8, 0xc8, 0xff}, 1, 12);
     }
 #endif
 

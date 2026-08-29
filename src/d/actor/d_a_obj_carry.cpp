@@ -1683,7 +1683,7 @@ int daObjCarry_c::execute() {
             cLib_chaseF(&field_0xe20, 2.0f, 0.05f + KREG_F(1));
         }
 
-        GXColor color = (GXColor){0x5F, 0x5F, 0x5F, 0xFF};
+        GXColor color = GXColor{0x5F, 0x5F, 0x5F, 0xFF};
         int var_r27 = dKy_BossLight_set(&current.pos, &color, field_0xe20 + KREG_F(0), 0);
         if (!var_r27) {
             OS_REPORT_ERROR("光球：ライト登録できませんでした\n");
@@ -2007,7 +2007,7 @@ void daObjCarry_c::debugDraw() {
         sp80 += current.pos;
         dDbVw_drawArrowOpa(current.pos, sp80, color, TRUE, 12);
 
-        color = (GXColor){0x00, 0x00, 0xFF, 0xFF};
+        color = GXColor{0x00, 0x00, 0xFF, 0xFF};
         sp80.set(0.0f, 0.0f, 100.0f);
         mDoMtx_stack_c::YrotS(shape_angle.y);
         mDoMtx_stack_c::multVec(&sp80, &sp80);

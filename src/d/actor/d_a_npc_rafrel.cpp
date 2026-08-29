@@ -691,11 +691,11 @@ BOOL daNpcRafrel_c::drawDbgInfo() {
     pos.y += 100.0f;
 
     dDbVw_drawArrowOpa(pos, eyePos,
-                        (GXColor){0xFF, 0xFF, 0xFF, 0xFF}, 1, 12);
+                        GXColor{0xFF, 0xFF, 0xFF, 0xFF}, 1, 12);
     dDbVw_drawCircleOpa(attention_info.position, distMax1,
-                        (GXColor){0x0, 0xc8, 0x0, 0xff}, 1, 12);
+                        GXColor{0x0, 0xc8, 0x0, 0xff}, 1, 12);
     dDbVw_drawCircleOpa(attention_info.position, distMax2,
-                        (GXColor){0xc8, 0x0, 0x0, 0xff}, 1, 12);
+                        GXColor{0xc8, 0x0, 0x0, 0xff}, 1, 12);
 
     f32 fov = mType == 0 ? 135.0f : mpHIO->m.common.fov;
     if (fov != 180.0f) {
@@ -705,21 +705,21 @@ BOOL daNpcRafrel_c::drawDbgInfo() {
         mDoMtx_stack_c::YrotM(mHeadAngle.y);
         mDoMtx_stack_c::YrotM(cM_deg2s(-fov));
         mDoMtx_stack_c::multVec(&cStack_54, &end);
-        dDbVw_drawLineOpa(attention_info.position, end, (GXColor){0x0, 0x0, 0xc8, 0xff},
+        dDbVw_drawLineOpa(attention_info.position, end, GXColor{0x0, 0x0, 0xc8, 0xff},
                             1, 12);
 
         mDoMtx_stack_c::transS(attention_info.position);
         mDoMtx_stack_c::YrotM(mHeadAngle.y);
         mDoMtx_stack_c::YrotM(cM_deg2s(fov));
         mDoMtx_stack_c::multVec(&cStack_54, &end);
-        dDbVw_drawLineOpa(attention_info.position, end, (GXColor){0x0, 0x0, 0xc8, 0xff},
+        dDbVw_drawLineOpa(attention_info.position, end, GXColor{0x0, 0x0, 0xc8, 0xff},
                             1, 12);
     }
 
     dDbVw_drawCircleOpa(attention_info.position, mpHIO->m.common.search_distance,
-                        (GXColor){0x0, 0x0, 0xc8, 0xff}, 1, 12);
-    dDbVw_drawSphereXlu(eyePos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
-    dDbVw_drawSphereXlu(mLookPos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
+                        GXColor{0x0, 0x0, 0xc8, 0xff}, 1, 12);
+    dDbVw_drawSphereXlu(eyePos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
+    dDbVw_drawSphereXlu(mLookPos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
 #endif
 
     return false;

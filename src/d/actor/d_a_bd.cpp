@@ -167,13 +167,13 @@ static void pl_check(bd_class* i_this) {
     f32 var_f31;
 
     cXyz sp8 = i_this->field_0x5C4 - player->current.pos;
-    u32 var_r28 = 0;
+    base_process_class* var_r28 = NULL;
     if (i_this->field_0x658 != 0 || i_this->field_0x5B6 >= 1) {
         return;
     }
 
     if ((i_this->field_0x618 & 0xF) == 0) {
-        var_r28 = (u32)fpcM_Search(s_a_sub, i_this);
+        var_r28 = fpcM_Search(s_a_sub, i_this);
     }
 
     if (daPy_getPlayerActorClass()->checkHorseRide()) {
@@ -186,7 +186,7 @@ static void pl_check(bd_class* i_this) {
     if (player->getCutType() != daPy_py_c::CUT_TYPE_NONE) {
         var_f31 += 300.0f;
     }
-    if (i_this->field_0x5DC < var_f31 || sp8.abs() < var_f31 || var_r28 != 0) {
+    if (i_this->field_0x5DC < var_f31 || sp8.abs() < var_f31 || var_r28 != NULL) {
         if (i_this->mActionID != ACT_FLY) {
             i_this->mActionID = ACT_FLY;
             i_this->field_0x61C = 0;

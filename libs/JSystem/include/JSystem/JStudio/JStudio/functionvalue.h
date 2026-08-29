@@ -173,7 +173,7 @@ private:
 class TFunctionValue_composite : public TFunctionValue, public TFunctionValueAttribute_refer {
 public:
     struct TData {
-        TData(void* data) : u32data((u32)data) {}
+        TData(void* data) : rawData(data) {}
         TData(const void* data) : rawData(data) {}
         TData(u32 data) : u32data(data) {}
         TData(f32 data) : f32data(data) {}
@@ -333,7 +333,7 @@ public:
             return r1.pf_ == r2.pf_;
         }
 
-        f32 operator*() {
+        f32 operator*() const {
             // this guard is required - removing it breaks float regalloc in std::upper_bound
             #if DEBUG
             JUT_ASSERT(947, pf_!=NULL);
@@ -444,7 +444,7 @@ public:
             return r1.pf_ == r2.pf_;
         }
 
-        f32 operator*() {
+        f32 operator*() const {
 #if DEBUG
             JUT_ASSERT(1098, pf_!=NULL);
 #endif

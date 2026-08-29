@@ -24,7 +24,7 @@ class J2DPane;
 class J2DAnmBase;
 class J3DAnmTevRegKey;
 class dDemo_actor_c;
-class daAlinkHIO_anm_c;
+struct daAlinkHIO_anm_c;
 class daScex_c;
 class fopEn_enemy_c;
 

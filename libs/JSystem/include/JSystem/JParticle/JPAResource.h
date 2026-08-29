@@ -8,13 +8,13 @@ struct JPAEmitterWorkData;
 class JPABaseEmitter;
 class JPABaseParticle;
 
-class JPABaseShape;
+struct JPABaseShape;
 class JPAExtraShape;
 class JPAChildShape;
 class JPAExTexShape;
 class JPADynamicsBlock;
 class JPAFieldBlock;
-class JPAKeyBlock;
+struct JPAKeyBlock;
 
 /**
  * @ingroup jsystem-jparticle

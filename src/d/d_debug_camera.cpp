@@ -1690,6 +1690,8 @@ int dDbgCamera_c::DrawShape() {
     }
 
     if (mCamSetup.CheckFlag(0x10)) {
+        static GXColor l_color1 = {0xC0, 0x78, 0x78, 0x80};
+
         switch (mLchkNum) {
         case 2: {
             static GXColor l_color2 = {0xC0, 0x78, 0x0, 0x80};
@@ -1697,7 +1699,6 @@ int dDbgCamera_c::DrawShape() {
             /* fallthrough */
         }
         case 1:
-             static GXColor l_color1 = {0xC0, 0x78, 0x78, 0x80};
             dComIfG_Bgsp().DrawPoly(mLchk[0], l_color1);
             break;
         }

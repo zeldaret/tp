@@ -232,7 +232,7 @@ void* JKRCompArchive::fetchResource(SDIFileEntry *fileEntry, u32 *pSize) {
     if (fileEntry->data == NULL) {
         u32 flag = fileEntry->type_flags_and_name_offset >> 0x18;
         if(flag & 0x10) {
-            fileEntry->data = (void *)(field_0x64 + fileEntry->data_offset);
+            fileEntry->data = (void *)(uintptr_t)(field_0x64 + fileEntry->data_offset);
             *pSize = size;
         }
         else if (flag & 0x20) {
@@ -291,7 +291,7 @@ void *JKRCompArchive::fetchResource(void *data, u32 compressedSize, SDIFileEntry
         }
     else {
         if (fileFlag & 0x10) {
-            size = JKRMemArchive::fetchResource_subroutine((u8 *)(field_0x64 + fileEntry->data_offset), alignedSize, (u8 *)data,
+            size = JKRMemArchive::fetchResource_subroutine((u8 *)(uintptr_t)(field_0x64 + fileEntry->data_offset), alignedSize, (u8 *)data,
                                                            compressedSize & ~31, compression);
         }
         else if (fileFlag & 0x20) {

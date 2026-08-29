@@ -1830,7 +1830,7 @@ void daObjBm_c::debugDraw() {
         dDbVw_drawCircleXlu(cStack_3c, getBeamSearchDistance(), local_50, 1, 0xc);
         dDbVw_drawCircleXlu(cStack_3c, BEAM_MIDDLE_DIST, local_4c, 1, 0xc);
         dDbVw_drawCircleXlu(cStack_3c, BEAM_LOWER_DIST, local_4c, 1, 0xc);
-        local_4c = (GXColor){0, 0, 0xFF, 0xFF};
+        local_4c = GXColor{0, 0, 0xFF, 0xFF};
         cXyz cStack_48;
 
         cStack_48.set(0.0f, 10.0f, getSearchDistance());
@@ -1846,7 +1846,7 @@ void daObjBm_c::debugDraw() {
         mDoMtx_stack_c::multVec(&cStack_48, &cStack_48);
         cStack_48 += cStack_3c;
         dDbVw_drawLineOpa(cStack_3c, cStack_48, local_4c, 1, 0xc);
-        local_4c = (GXColor){0, 0xFF, 0xFF, 0xFF};
+        local_4c = GXColor{0, 0xFF, 0xFF, 0xFF};
         cStack_48.set(0.0f, 10.0f, getSearchDistance());
 
         sVar1 = DETECTION_ANGLE / 2;
@@ -1860,7 +1860,7 @@ void daObjBm_c::debugDraw() {
         mDoMtx_stack_c::multVec(&cStack_48, &cStack_48);
         cStack_48 += cStack_3c;
         dDbVw_drawLineOpa(cStack_3c, cStack_48, local_4c, 1, 0xC);
-        dDbVw_drawSphereOpa(field_0xfcc, 30.0f, (GXColor){0x0, 0x0, 0xFF, 0xFF}, 1);
+        dDbVw_drawSphereOpa(field_0xfcc, 30.0f, GXColor{0x0, 0x0, 0xFF, 0xFF}, 1);
     }
 
     if (CHECK_DRAW) {

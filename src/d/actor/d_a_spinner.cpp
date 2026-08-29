@@ -954,6 +954,6 @@ actor_process_profile_definition g_profile_SPINNER = {
 };
 
 AUDIO_INSTANCES
-struct JAUSectionHeap;
+class JAUSectionHeap;
 template<>
 JAUSectionHeap* JASGlobalInstance<JAUSectionHeap>::sInstance; 

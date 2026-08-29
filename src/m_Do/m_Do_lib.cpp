@@ -143,11 +143,11 @@ void mDoLib_2Dto3D(f32 i_x, f32 i_y, f32 i_z, Vec* o_dst) {
 static void dummy() {
     std::tan(0.0f);
     J3DAlphaComp* alphaComp = NULL;
-    alphaComp->setAlphaCompInfo((J3DAlphaCompInfo){});
+    alphaComp->setAlphaCompInfo(J3DAlphaCompInfo{});
     J3DPEBlock* peBlock = NULL;
-    peBlock->getZMode()->setZModeInfo((J3DZModeInfo){});
+    peBlock->getZMode()->setZModeInfo(J3DZModeInfo{});
     dComIfGd_getInvViewMtx();
     J3DMaterial* mat = NULL;
     mat->getTevKColor(0);
-    mDoLib_clipper::clip(j3dSys.getViewMtx(), (Vec){}, 0.0f);
+    mDoLib_clipper::clip(j3dSys.getViewMtx(), Vec{}, 0.0f);
 }

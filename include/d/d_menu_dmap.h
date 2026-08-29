@@ -20,7 +20,7 @@ class dMsgString_c;
 class dMeterHaihai_c;
 class dMenu_ItemExplain_c;
 class J2DPictureEx;
-struct dMenu_DmapMapCtrl_c;
+class dMenu_DmapMapCtrl_c;
 
 class dMdm_HIO_c : public JORReflexible {
 public:

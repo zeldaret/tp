@@ -4,7 +4,7 @@
 #include "JSystem/JAudio2/JASOscillator.h"
 #include "JSystem/JAudio2/JASSoundParams.h"
 
-struct JKRHeap;
+class JKRHeap;
 
 const int OSC_MAX = 2;
 

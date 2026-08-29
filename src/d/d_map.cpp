@@ -694,13 +694,14 @@ GXColor* renderingAmap_c::getLineColor(int param_0, int param_1) {
     GXColor* color = &backColor;
 
     if (param_1 == 4) {
+        static const GXColor borderColor0 = {0xB4, 0x00, 0x00, 0x00};
+        static const GXColor borderColor1 = {0xB8, 0x00, 0x00, 0x00};
+
         switch (field_0x3c) {
         case 0:
-            static const GXColor borderColor0 = {0xB4, 0x00, 0x00, 0x00};
             *color = borderColor0;
             break;
         case 1:
-            static const GXColor borderColor1 = {0xB8, 0x00, 0x00, 0x00};
             *color = borderColor1;
             break;
         default:

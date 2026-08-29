@@ -35,7 +35,7 @@ void JAHFrameNode::listenPropertyEvent(const JORPropertyEvent* event) {
     for (JSUTreeIterator<JAHVirtualNode> iter = mTree.getFirstChild(); iter != mTree.getEndChild();
          ++iter)
     {
-        iter->listenVirtualPropertyEvent(JAH_P_EVENT0, (u32)event->id);
+        iter->listenVirtualPropertyEvent(JAH_P_EVENT0, (u32)(uintptr_t)event->id);
     }
 
     JAHioNode::listenPropertyEvent(event);
@@ -43,7 +43,7 @@ void JAHFrameNode::listenPropertyEvent(const JORPropertyEvent* event) {
     for (JSUTreeIterator<JAHVirtualNode> iter = mTree.getFirstChild(); iter != mTree.getEndChild();
          ++iter)
     {
-        iter->listenVirtualPropertyEvent(JAH_P_EVENT1, (u32)event->id);
+        iter->listenVirtualPropertyEvent(JAH_P_EVENT1, (u32)(uintptr_t)event->id);
     }
 }
 

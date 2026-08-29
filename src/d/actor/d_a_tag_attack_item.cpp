@@ -163,7 +163,7 @@ void daTagAtkItem_c::createItem() {
 int daTagAtkItem_c::draw() {
 #if DEBUG
     if (l_HIO.show_range) {
-        GXColor color = (GXColor){0, 0, 0xff, 0x80};
+        GXColor color = GXColor{0, 0, 0xff, 0x80};
         dDbVw_drawCylinderXlu(current.pos, scale.x * 50.0f, scale.y * 100.0f, color, 1);
     }
 #endif

@@ -123,7 +123,7 @@ bool daTagSpring_c::checkArea() {
 int daTagSpring_c::draw() {
 #if DEBUG
     if (l_HIO.draw_range) {
-        GXColor color = (GXColor){0, 0, 0xff, 0x80};
+        GXColor color = GXColor{0, 0, 0xff, 0x80};
         dDbVw_drawCylinderXlu(current.pos, scale.x * 1000.0f, 100.0f, color, 1);
     }
 #endif

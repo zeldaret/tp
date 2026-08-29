@@ -202,7 +202,7 @@ void JORServer::receive(const char* pBuffer, s32 length) {
         stream.skip(4);
 
         if (stream.isGood()) {
-            reinterpret_cast<JORReflexible*>(obj_addr)->listen(command, pEvent);
+            reinterpret_cast<JORReflexible*>((uintptr_t)obj_addr)->listen(command, pEvent);
         }
     }
     break;
@@ -217,7 +217,7 @@ void JORServer::receive(const char* pBuffer, s32 length) {
         }
 
         if (stream.isGood()) {
-            reinterpret_cast<JORReflexible*>(obj_addr)->listen(command, pEvent);
+            reinterpret_cast<JORReflexible*>((uintptr_t)obj_addr)->listen(command, pEvent);
         }
     }
     break;
@@ -226,7 +226,7 @@ void JORServer::receive(const char* pBuffer, s32 length) {
         stream.read(obj_addr);
 
         if (stream.isGood()) {
-            reinterpret_cast<JORReflexible*>(obj_addr)->listen(command, NULL);
+            reinterpret_cast<JORReflexible*>((uintptr_t)obj_addr)->listen(command, NULL);
         }
     }
     break;
@@ -254,7 +254,7 @@ void JORServer::receive(const char* pBuffer, s32 length) {
 void JORServer::fio_openFile_(JSUMemoryInputStream& stream) {
     u32 file_addr;
     stream >> file_addr;
-    JORFile* file = (JORFile*)file_addr;
+    JORFile* file = (JORFile*)(uintptr_t)file_addr;
 
     u32 handle;
     stream >> handle;
@@ -281,7 +281,7 @@ void JORServer::fio_openFile_(JSUMemoryInputStream& stream) {
 void JORServer::fio_closeFile_(JSUMemoryInputStream& stream) {
     u32 file_addr;
     stream >> file_addr;
-    JORFile* file = (JORFile*)file_addr;
+    JORFile* file = (JORFile*)(uintptr_t)file_addr;
 
     u32 sp8;
     stream >> sp8;
@@ -296,7 +296,7 @@ void JORServer::fio_closeFile_(JSUMemoryInputStream& stream) {
 void JORServer::fio_readData_(JSUMemoryInputStream& stream) {
     u32 file_addr;
     stream >> file_addr;
-    JORFile* file = (JORFile*)file_addr;
+    JORFile* file = (JORFile*)(uintptr_t)file_addr;
 
     u32 status;
     stream >> status;
@@ -320,7 +320,7 @@ void JORServer::fio_readData_(JSUMemoryInputStream& stream) {
 void JORServer::fio_writeData_(JSUMemoryInputStream& stream) {
     u32 file_addr;
     stream >> file_addr;
-    JORFile* file = (JORFile*)file_addr;
+    JORFile* file = (JORFile*)(uintptr_t)file_addr;
 
     u32 status;
     stream >> status;
@@ -352,7 +352,7 @@ void JORServer::dir_dispatchMessage_(JSUMemoryInputStream& stream) {
     u32 command, status, dir_addr;
     stream >> command >> dir_addr >> status;
 
-    JORDir* dir = (JORDir*)dir_addr;
+    JORDir* dir = (JORDir*)(uintptr_t)dir_addr;
     dir->setStatus(status);
 
     if (status != 2) {
@@ -413,7 +413,7 @@ void JORServer::hostinfo_dispatchMessage_(JSUMemoryInputStream& stream) {
     u32 command, spC, hostinfo_addr;
     stream >> command >> hostinfo_addr >> spC;
 
-    JORHostInfo* hostinfo = (JORHostInfo*)hostinfo_addr;
+    JORHostInfo* hostinfo = (JORHostInfo*)(uintptr_t)hostinfo_addr;
     hostinfo->setResult(spC != 0 ? 1 : 2);
 
     if (spC != 0) {
@@ -482,7 +482,7 @@ void JORServer::readResultU32_(JSUMemoryInputStream& stream) {
     u32 ptr_addr, val;
     stream >> ptr_addr >> val;
 
-    u32* ptr = (u32*)ptr_addr;
+    u32* ptr = (u32*)(uintptr_t)ptr_addr;
     *ptr = val;
 }
 
@@ -490,7 +490,7 @@ void JORServer::readResultS32_(JSUMemoryInputStream& stream) {
     u32 ptr_addr, val;
     stream >> ptr_addr >> val;
 
-    s32* ptr = (s32*)ptr_addr;
+    s32* ptr = (s32*)(uintptr_t)ptr_addr;
     *ptr = val;
 }
 

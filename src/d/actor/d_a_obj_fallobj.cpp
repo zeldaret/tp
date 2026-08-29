@@ -403,7 +403,7 @@ int daObjFallObj_c::Draw() {
     if (l_HIO.mCheckDisplay) {
         mpBgW->DebugDraw();
         daPy_py_c* player = daPy_getPlayerActorClass();
-        GXColor color = (GXColor){0xff, 0, 0, 0xff};
+        GXColor color = GXColor{0xff, 0, 0, 0xff};
         cXyz cStack_1c(attention_info.position);
         cStack_1c.y = player->current.pos.y + 10.0f;
         dDbVw_drawCircleXlu(cStack_1c, 2000.0f, color, 1, 0xc);

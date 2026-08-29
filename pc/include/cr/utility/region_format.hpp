@@ -17,6 +17,16 @@ constexpr std::array<std::array<uint8_t,4>,7> IMAGE_FORMATS = {{
     {'E','G','G','S'} // NFS
 }};
 
+// Raw discs carry no container magic. ISO and GCM
+constexpr std::array<std::array<uint8_t,6>,6> RAW_DISC_IDS = {{
+    {'G','Z','2','E','0','1'}, // GC USA
+    {'G','Z','2','J','0','1'}, // GC Japan
+    {'G','Z','2','P','0','1'}, // GC PAL
+    {'R','Z','D','E','0','1'}, // Wii USA
+    {'R','Z','D','J','0','1'}, // Wii Japan
+    {'R','Z','D','P','0','1'}  // Wii PAL
+}};
+
 /*
 
 (Some may be wrong, and feel free to add more. These are useful to have saved.)

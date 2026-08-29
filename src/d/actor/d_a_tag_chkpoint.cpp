@@ -94,14 +94,14 @@ int daTag_Chk_c::draw() {
             cXyz sp40 = (mVtxB - mVtxA) * 0.5f;
             cXyz sp34 = mVtxA + sp40;
             csXyz sp14(0,0,0);
-            dDbVw_drawCubeXlu(sp34, sp40, sp14,(GXColor){0xc0, 0x78, 0xff, 0xa0});
+            dDbVw_drawCubeXlu(sp34, sp40, sp14,GXColor{0xc0, 0x78, 0xff, 0xa0});
         } else {
             cXyz sp28 = current.pos;
-            dDbVw_drawCylinderXlu(sp28, scale.x, scale.y, (GXColor){0xc0, 0x78, 0xff, 0xa0}, 1);
+            dDbVw_drawCylinderXlu(sp28, scale.x, scale.y, GXColor{0xc0, 0x78, 0xff, 0xa0}, 1);
         }
     }
     if (g_envHIO.mOther.mDisplayTransparentCyl) {
-        dDbVw_drawSphereXlu(attention_info.position, 20.0f, (GXColor){0xc0, 0x78, 0xff, 0xc0}, 1);
+        dDbVw_drawSphereXlu(attention_info.position, 20.0f, GXColor{0xc0, 0x78, 0xff, 0xc0}, 1);
     }
 #endif
     return 1;

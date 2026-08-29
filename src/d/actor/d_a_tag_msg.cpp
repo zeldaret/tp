@@ -152,7 +152,7 @@ int daTag_Msg_c::draw() {
     if (mpHIO->m.mDebugAdjustON) {
         cXyz sp0C(current.pos);
         sp0C.y -= scale.y;
-        dDbVw_drawCylinderXlu(sp0C, scale.x, 2.0f * scale.y, (GXColor){0x80, 0x80, 0x80, 0x80}, 1);
+        dDbVw_drawCylinderXlu(sp0C, scale.x, 2.0f * scale.y, GXColor{0x80, 0x80, 0x80, 0x80}, 1);
     }
 #endif
 

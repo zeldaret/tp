@@ -111,12 +111,13 @@ static void action(obj_ystone_class* i_this) {
 
         J3DAnmTransform* anm;
         J3DAnmTextureSRTKey* btk_anm;
+        static u16 mirror_effect_id[10] = {
+            0x89A0, 0x89A1, 0x89A2, 0x89A5, 0x89A6, 0x89A7, 0x89A8, 0x89A9, 0x89AA, 0x89AB
+        };
+
         switch (i_this->mMirrorMode) {
         case 0:
             g_env_light.settingTevStruct(0, &i_this->current.pos, &i_this->tevStr);
-            static u16 mirror_effect_id[10] = {
-                0x89A0, 0x89A1, 0x89A2, 0x89A5, 0x89A6, 0x89A7, 0x89A8, 0x89A9, 0x89AA, 0x89AB
-            };
             for (int i = 0; i < 10; i++) {
                 dComIfGp_particle_set(mirror_effect_id[i], &i_this->current.pos, &i_this->tevStr,
                                       &i_this->shape_angle, NULL);

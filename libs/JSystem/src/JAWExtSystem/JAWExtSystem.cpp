@@ -9,7 +9,7 @@
 
 JGadget::TList<JAWWindow*> JAWExtSystem::sPage[128];
 JAWExtSystem::TSystemInterface JAWExtSystem::sInterface;
-s32 JAWExtSystem::sCurrentPage = ARRAY_SIZE(sPage) - 1;
+s32 JAWExtSystem::sCurrentPage = ARRAY_SIZE(JAWExtSystem::sPage) - 1;
 u8 JAWExtSystem::lbl_80748E44;
 
 BOOL JAWExtSystem::registWindow(u32 param_1, JAWWindow* param_2, int param_3, int param_4) {
