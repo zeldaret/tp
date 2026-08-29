@@ -8,6 +8,7 @@
 
 #include <siphon.h>
 
+#include "esfa/interface/registry.hpp"
 #include "gcesfa/gcesfa.hpp"
 #include "gcesfa/progress.hpp"
 #include "gcesfa/search/search.hpp"
@@ -154,21 +155,23 @@ void gcesfa_log(gcesfa::LogLevel level, std::string_view msg) {
     }
 }
 
+esfa::interface::Registry cr::assets::registry = esfa::interface::Registry{};
+
 bool runGCESFA(const std::filesystem::path& dir) {
     gcesfa::setLogger(gcesfa_log);
-    auto registry = esfa::interface::Registry{};
-    gcesfa::RegisterDefaultFormats(registry);
+    
+    gcesfa::RegisterDefaultFormats(cr::assets::registry);
 
     gcesfa::search::SearchConfig searchConfig;
     searchConfig.match = [](const std::filesystem::path& path) -> gcesfa::search::matchResult {
         return {false, ""};
     };
 
-    auto catalog = gcesfa::BuildAssetCatalog(registry, dir, searchConfig);
+    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
 
     try
     {
-        gcesfa::SwapAssets(registry, dir, catalog);
+        gcesfa::SwapAssets(cr::assets::registry, dir, catalog);
         return true;
     }
     catch (const std::exception& e)
