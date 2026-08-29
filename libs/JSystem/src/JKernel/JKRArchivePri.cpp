@@ -10,10 +10,29 @@ u32 JKRArchive::sCurrentDirID;
 JKRArchive::JKRArchive() {
     mIsMounted = false;
     mMountDirection = MOUNT_DIRECTION_HEAD;
+    mFileDataCache = NULL;
+}
+
+void** JKRArchive::allocFileDataCache() {
+    u32 count = (mArcInfoBlock != NULL) ? mArcInfoBlock->num_file_entries : 0;
+    if (count == 0) {
+        count = 1;
+    }
+    mFileDataCache = (void**)JKRAllocFromHeap(mHeap, count * sizeof(void*), 4);
+    memset(mFileDataCache, 0, count * sizeof(void*));
+    return mFileDataCache;
+}
+
+void JKRArchive::freeFileDataCache() {
+    if (mFileDataCache != NULL) {
+        JKRFreeToHeap(mHeap, mFileDataCache);
+        mFileDataCache = NULL;
+    }
 }
 
 JKRArchive::JKRArchive(intptr_t entryNumber, JKRArchive::EMountMode mountMode) {
     mIsMounted = false;
+    mFileDataCache = NULL;
     mMountMode = mountMode;
     mMountCount = 1;
     field_0x58 = 1;
@@ -30,7 +49,9 @@ JKRArchive::JKRArchive(intptr_t entryNumber, JKRArchive::EMountMode mountMode) {
     }
 }
 
-JKRArchive::~JKRArchive() {}
+JKRArchive::~JKRArchive() {
+    freeFileDataCache();
+}
 
 bool JKRArchive::isSameName(JKRArchive::CArcName& name, u32 nameOffset, u16 nameHash) const {
     u16 hash = name.getHash();
@@ -143,7 +164,7 @@ JKRArchive::SDIFileEntry* JKRArchive::findNameResource(const char* name) const {
 JKRArchive::SDIFileEntry* JKRArchive::findPtrResource(const void* resource) const {
     SDIFileEntry* fileEntry = mFiles;
     for (int i = 0; i < mArcInfoBlock->num_file_entries; i++) {
-        if (fileEntry->data == resource) {
+        if (fileData(fileEntry) == resource) {
             return fileEntry;
         }
         fileEntry++;
