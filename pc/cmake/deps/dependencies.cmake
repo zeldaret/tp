@@ -107,6 +107,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SIZEOF_VOID_P EQUAL 4)
 
     message(WARNING "Building for x86 Linux... SDL3GPU and post-processing will be unavailable!")
 else()
+    set(RAINFALL_POST_PROCESSING ON CACHE BOOL "" FORCE)
+
     # Build SDL_shadercross (with CLI) before rainfall.
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/grab_shadercross.cmake)
 endif()
