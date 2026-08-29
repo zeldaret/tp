@@ -97,12 +97,12 @@ static bool showFolderPicker(char* outPath, int size) {
 static bool validateISO(const char* path) {
     FILE* f = fopen(path, "rb");
     if (!f) return false;
-    char id[4];
-    size_t r = fread(id, 1, 4, f);
+    char id[6];
+    size_t r = fread(id, 1, sizeof(id), f);
     fclose(f);
-    if (r < 4) return false;
-    for (auto &s : IMAGE_FORMATS) if (memcmp(id, s.data(), 4) == 0) return true;
-    if (id[0] == 'G' && id[1] == 'M' && id[2] == 'P') return true; // other regions
+    if (r < sizeof(id)) return false;
+    for (auto &magic : IMAGE_FORMATS) if (memcmp(id, magic.data(), magic.size()) == 0) return true;
+    for (auto &discId : RAW_DISC_IDS) if (memcmp(id, discId.data(), discId.size()) == 0) return true;
     return false;
 }
 
