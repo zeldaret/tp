@@ -21,9 +21,13 @@ void Z2F1TestWindow::calcF1() {}
 
 void Z2F1TestWindow::onPadProc(const JUTGamePad&) {}
 
-f32 Z2F1TestWindow::tau(f32) {}
+f32 Z2F1TestWindow::tau(f32) {
+    return 0.0f;
+}
 
-f32 Z2F1TestWindow::calcThreshold(int) {}
+f32 Z2F1TestWindow::calcThreshold(int) {
+    return 0.0f;
+}
 
 f32 Z2F1TestWindow::getRawX() const {
     return field_0x3f0;
