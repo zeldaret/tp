@@ -1118,7 +1118,7 @@ int daObjSwChain_c::draw() {
         sp2c *= 200.0f;
         sp2c += home.pos;
         sp2c.y += 10.0f;
-        dDbVw_drawArrowOpa(home.pos, sp2c, (GXColor) {0, 0xFF, 0, 0xFF}, 1, 12);
+        dDbVw_drawArrowOpa(home.pos, sp2c, GXColor{0, 0xFF, 0, 0xFF}, 1, 12);
 
         int iVar1 = l_HIO.field_0x3e;
         if (iVar1 >= 0) {
@@ -1127,15 +1127,15 @@ int daObjSwChain_c::draw() {
             }
 
             cXyz& i_pos = mChains[iVar1].field_0x34;
-            dDbVw_drawSphereOpa(i_pos, 30.0f, (GXColor) {0xFF, 0xFF, 0xFF, 0xFF}, 1);
+            dDbVw_drawSphereOpa(i_pos, 30.0f, GXColor{0xFF, 0xFF, 0xFF, 0xFF}, 1);
         } else if (iVar1 == -2) {
             chains_p = mChains;
             for (int i = 0; i < mChainNum; i++, chains_p++) {
-                dDbVw_drawSphereOpa(chains_p[1].field_0x34, 10.0f, (GXColor) {0xFF, 0xFF, 0xFF, 0xFF}, 1);
+                dDbVw_drawSphereOpa(chains_p[1].field_0x34, 10.0f, GXColor{0xFF, 0xFF, 0xFF, 0xFF}, 1);
             }
         }
 
-        dDbVw_drawCircleOpa(home.pos, l_HIO.field_0xc * (mChainNum - 2), (GXColor) {0xFF, 0xFF, 0xFF, 0xFF}, 1, 12);
+        dDbVw_drawCircleOpa(home.pos, l_HIO.field_0xc * (mChainNum - 2), GXColor{0xFF, 0xFF, 0xFF, 0xFF}, 1, 12);
     }
 
     cXyz i_start, i_end;
@@ -1145,13 +1145,13 @@ int daObjSwChain_c::draw() {
         mDoMtx_stack_c::transS(home.pos);
         mDoMtx_stack_c::YrotM(shape_angle.y + l_HIO.mReactionAngle);
         mDoMtx_stack_c::multVec(&i_end, &i_end);
-        dDbVw_drawLineOpa(i_start, i_end, (GXColor) {0xFF, 0, 0, 0xFF}, 1, 12);
+        dDbVw_drawLineOpa(i_start, i_end, GXColor{0xFF, 0, 0, 0xFF}, 1, 12);
 
         i_end.set(0.0f, 0.0f, KREG_F(19) + 1000.0f);
         mDoMtx_stack_c::transS(home.pos);
         mDoMtx_stack_c::YrotM(shape_angle.y - l_HIO.mReactionAngle);
         mDoMtx_stack_c::multVec(&i_end, &i_end);
-        dDbVw_drawLineOpa(i_start, i_end, (GXColor) {0xFF, 0, 0, 0xFF}, 1, 12);
+        dDbVw_drawLineOpa(i_start, i_end, GXColor{0xFF, 0, 0, 0xFF}, 1, 12);
     }
     #endif
 
