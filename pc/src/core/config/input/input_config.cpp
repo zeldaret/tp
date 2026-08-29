@@ -1,5 +1,7 @@
 #include "cr/core/config/input/input_config.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/input/platform.hpp"
+#include "rainfall/input/local_source.hpp"
 
 #include <rainfall/input/backend/input_backend.h>
 
@@ -95,19 +97,21 @@ void InputConfig::WriteSection(inih::INIReader& r) {
 
 void InputConfig::resetDefaults() {
     background_input = false;
-    //PCInput_ResetDefaultBindings(bindings);
+    cr::input::platform::resetDefaults(bindings);
 }
 
 void InputConfig::registerWithRainfall() const {
-    rfInput_RegisterBindings(
-        const_cast<RF_InputBinding*>(&bindings[0][0]),
-        GC_ACTION_COUNT
-    );
-    rfInput_RegisterDeadzones(deadzone_left, deadzone_right);
-    rfInput_RegisterMouseSensitivity(mouse_sensitivity);
     rfInputSetMouseModeEnabled(mouse_mode);
-    //rfInput_SetVirtualNotches(virtual_notches);
-    //PCInput_ApplyRuntimeOptions(background_input, gyro_enabled, gyro_use_mouse, gyro_sensitivity, gyro_invert_x, gyro_invert_y, gyro_roll_mode);
+
+    for (int ch = 0; ch < RF_INPUT_MAX_GAMEPADS; ch++) {
+        rainfall::pad::LocalSource* src = rainfall::pad::GetLocalSource(ch);
+        if (!src) continue;
+
+        src->SetBindings(const_cast<RF_InputBinding*>(&bindings[0][0]), GC_ACTION_COUNT);
+        src->SetDeadzones(deadzone_left, deadzone_right);
+        src->SetMouseSensitivity(mouse_sensitivity);
+        //src->SetVirtualNotches(virtual_notches);
+    }
 }
 
 const char* InputConfig::getActionName(int action) {
@@ -115,16 +119,12 @@ const char* InputConfig::getActionName(int action) {
     return sActionNames[action] ? sActionNames[action] : "???";
 }
 
-// TODO unstub
 const char* InputConfig::getBindingDisplayName(RF_InputBinding binding) {
-    return "";
-    //return PCInput_GetBindingDisplayName(binding);
+    return cr::input::platform::getDisplayName(binding);
 }
 
-// TODO unstub
 bool InputConfig::isListenCandidate(int scancode) {
-    return "";
-    //return PCInput_IsListenCandidate(scancode);
+    return cr::input::platform::isListenCandidate(scancode);
 }
 
 void InputConfig::setBinding(int action, int slot, RF_InputBinding binding) {
