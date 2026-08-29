@@ -8,7 +8,7 @@
 #include "d/actor/d_a_obj_testcube.h"
 
 #if DEBUG
-const char* l_arcName[] = {
+static const char* l_arcName[] = {
     "K_cube00",
     "K_cube01",
     "K_cyli00",

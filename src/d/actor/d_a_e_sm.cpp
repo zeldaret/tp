@@ -73,7 +73,7 @@ public:
     virtual ~daE_Sm_HIO_c() {}
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
 
     /* スライム - Slime */

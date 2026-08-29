@@ -24,7 +24,7 @@ enum daE_HB_ACTION {
 class daE_HB_HIO_c : public JORReflexible {
 public:
 #if DEBUG
-    virtual void genMessage(JORMContext*);
+    virtual void genMessage(JORMContext*) {}
 #endif
 
     daE_HB_HIO_c();

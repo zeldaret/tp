@@ -53,7 +53,7 @@ public:
     virtual ~daE_ZM_HIO_c() {}
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
 
     /* ザントの首 Zant's Head */

@@ -19,7 +19,7 @@ public:
     virtual ~daE_BI_HIO_c() {}
 
 #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
 #endif
 
     /* 爆弾虫 - Bomb Bug */
