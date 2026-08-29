@@ -993,9 +993,9 @@ void dSv_player_config_c::init() {
     mAttentionType = 0;
     mVibration = 1;
 
-#if DEBUG
+#if DEBUG && __REVOLUTION_SDK__
     mLanguage = SCGetLanguage();
-#elif REGION_PAL || VERSION >= VERSION_WII_USA_R2
+#elif (REGION_PAL || VERSION >= VERSION_WII_USA_R2) || PLATFORM_PC
     mLanguage = OSGetLanguage();
 #else
     mLanguage = 0;

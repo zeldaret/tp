@@ -8425,4 +8425,8 @@ inline daAlink_c* daAlink_getAlinkActorClass() {
     return (daAlink_c*)dComIfGp_getLinkPlayer();
 }
 
+#if DEBUG
+extern daAlinkHIO_data_c* l_HIO_before;
+#endif
+
 #endif /* D_A_D_A_ALINK_H */

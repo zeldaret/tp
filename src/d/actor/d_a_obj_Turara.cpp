@@ -14,7 +14,7 @@ public:
     virtual ~daTurara_HIO_c() {}
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
 
     /* 0x04 */ f32 field_0x04;

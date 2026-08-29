@@ -23,6 +23,10 @@ daWdStick_HIO_c::daWdStick_HIO_c() {
     field_0x08 = 0;
 }
 
+#if DEBUG
+void daWdStick_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 void daWdStick_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
     mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z);

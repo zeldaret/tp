@@ -1,5 +1,7 @@
+#include "d/actor/d_a_alink.h"
 #include "dolphin/types.h"
 #include "dolphin/gx.h"
+#include "dolphin/gx/GXVerify.h"
 #include "dolphin/os/OSContext.h"
 #include "dolphin/os/OSError.h"
 #include "dolphin/dsp.h"
@@ -78,6 +80,12 @@ void DsyncFrame2(u32, u32, u32) {}
 
 extern "C" {
 
+void GXSetVerifyLevel(GXWarningLevel) {}
+
+GXVerifyCallback GXSetVerifyCallback(GXVerifyCallback) {
+    return NULL;
+}
+
 u32 __OSFpscrEnableBits;
 
 u32 OSGetStackPointer() {
@@ -87,3 +95,18 @@ u32 OSGetStackPointer() {
 void OSFillFPUContext(OSContext*) {}
 
 } // extern "C"
+
+#if DEBUG
+// Debug print configuration variables (stub implementations for PC). 
+// Defined in m_Do_printf which isn't compiled (excluded in game.cmake)
+u8 print_highPriority = 0;
+u8 print_threadID = 0;
+u8 print_callerPC = 0;
+u8 print_callerPCLevel = 3;
+u8 g_printOtherHeapDebug = 0;
+#endif
+
+#if DEBUG
+// l_HIO_before stub - used by d_a_alink HIO debug data
+daAlinkHIO_data_c* l_HIO_before = nullptr;
+#endif

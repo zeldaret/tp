@@ -22,7 +22,7 @@ public:
     daE_GOB_HIO_c();
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
     virtual ~daE_GOB_HIO_c() {}
 

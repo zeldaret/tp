@@ -17,6 +17,10 @@ daZrTurara_HIO_c::daZrTurara_HIO_c() {
     mDebrisRange = 250.0f;
 }
 
+#if DEBUG
+void daZrTurara_HIO_c::genMessage(JORMContext*) {}
+#endif
+
 static daZrTurara_HIO_c l_HIO;
 
 dCcD_SrcGObjInf const daZrTurara_c::mCcDObjInfo = {

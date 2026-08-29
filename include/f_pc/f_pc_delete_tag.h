@@ -14,7 +14,7 @@ typedef struct delete_tag_class {
     /* 0x14 */ layer_class* layer;
     /* 0x18 */ s16 timer;
 
-#if VERSION == VERSION_SHIELD_DEBUG
+#if VERSION == VERSION_SHIELD_DEBUG || (PLATFORM_PC && DEBUG)
     /* 0x1C */ int unk_0x1c;
 #endif
 } delete_tag_class;

@@ -8,6 +8,7 @@ target_compile_definitions(courage PRIVATE
     PLATFORM_GCN=0
     PLATFORM_WII=0
     PLATFORM_SHIELD=0
+    WIDESCREEN_SUPPORT=1
 
     # version (use GCN USA. ordinals in global.h)
     VERSION=VERSION_GCN_USA

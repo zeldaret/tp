@@ -17,7 +17,7 @@ public:
     virtual ~daE_DD_HIO_c() {}
 
     #if DEBUG
-    void genMessage(JORMContext*);
+    void genMessage(JORMContext*) {}
     #endif
 
     /* ドドンゴ - Dodongo */

@@ -142,7 +142,7 @@ s8 dScnPly_c::calcPauseTimer() {
     }
 }
 
-#if DEBUG
+#if DEBUG && ENABLE_REGHIO
 dScnPly_reg_childHIO_c::dScnPly_reg_childHIO_c() {
     for (int i = 0; i < 30; i++) {
         mFloatReg[i] = 0.0f;

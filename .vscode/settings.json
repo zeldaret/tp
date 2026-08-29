@@ -12,5 +12,12 @@
   "[cpp]": {
     "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
   },
-  "git.ignoreLimitWarning": true
+  "git.ignoreLimitWarning": true,
+  "search.exclude": {
+    "**/configure.py": true,
+    "**/Doxyfile": true,
+    "**/*.txt": true,
+    "**/*build*": true,
+    "**/*.md": true
+  }
 }

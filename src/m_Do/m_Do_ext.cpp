@@ -3711,7 +3711,7 @@ J3DModel* mDoExt_J3DModel__create(J3DModelData* i_modelData, u32 i_modelFlag, u3
 
         if (model != NULL) {
 #if DEBUG
-            model->getBaseTRMtx()[0][0] = MAXFLOAT;
+            model->getBaseTRMtx()[0][0] = FLT_MAX;
 #endif
             bool hasSharedDlistObj =
                 i_modelData->getMaterialNodePointer(0)->getSharedDisplayListObj() != NULL;
