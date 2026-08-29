@@ -844,7 +844,7 @@ int mDoMch_Create() {
     arenaSize = 32 * 1024 * 1024;
     commandHeapSize *= 2;
     archiveHeapSize *= 2;
-    j2dHeapSize *= 2;
+    j2dHeapSize *= 8;
     gameHeapSize *= 20;
     #endif
 
