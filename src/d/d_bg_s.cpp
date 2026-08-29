@@ -369,7 +369,7 @@ void* cBgS::ConvDzb(void* pdzb) {
     pbgd->m_ti_tbl += (uintptr_t)pdzb;
 
     for (int i = 0; i < pbgd->m_g_num; i++) {
-        ((cBgD_Grp_t_*)pbgd->m_g_tbl)[i].strOffset = (uintptr_t)pdzb + ((cBgD_Grp_t_*)pbgd->m_g_tbl)[i].strOffset;
+        ((cBgD_Grp_t_*)(uintptr_t)pbgd->m_g_tbl)[i].strOffset = (uintptr_t)pdzb + ((cBgD_Grp_t_*)(uintptr_t)pbgd->m_g_tbl)[i].strOffset;
     }
 
     return pdzb;
@@ -740,12 +740,12 @@ void dBgS::Draw() {
         dBgS_LinChk linechk;
         linechk.Set(&m_hio.m_linecheck_start, &m_hio.m_linecheck_end, NULL);
 
-        dDbVw_drawLineOpa(m_hio.m_linecheck_start, m_hio.m_linecheck_end, (GXColor){0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
-        dDbVw_drawSphereOpa(m_hio.m_linecheck_start, 10.0f, (GXColor){0xFF, 0, 0, 0xFF}, TRUE);
-        dDbVw_drawSphereOpa(m_hio.m_linecheck_end, 10.0f, (GXColor){0, 0, 0xFF, 0xFF}, TRUE);
+        dDbVw_drawLineOpa(m_hio.m_linecheck_start, m_hio.m_linecheck_end, GXColor{0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
+        dDbVw_drawSphereOpa(m_hio.m_linecheck_start, 10.0f, GXColor{0xFF, 0, 0, 0xFF}, TRUE);
+        dDbVw_drawSphereOpa(m_hio.m_linecheck_end, 10.0f, GXColor{0, 0, 0xFF, 0xFF}, TRUE);
 
         if (LineCross(&linechk)) {
-            dDbVw_drawSphereOpa(*linechk.GetCrossP(), 10.0f, (GXColor){0, 0xFF, 0, 0xFF}, TRUE);
+            dDbVw_drawSphereOpa(*linechk.GetCrossP(), 10.0f, GXColor{0, 0xFF, 0, 0xFF}, TRUE);
         }
     }
 
@@ -768,11 +768,11 @@ void dBgS::Draw() {
         sp3C = sp54;
         sp3C.y = var_f30;
 
-        dDbVw_drawLineOpa(sp54, sp3C, (GXColor){0, 0xFF, 0, 0xFF}, TRUE, 12);
-        dDbVw_drawPointOpa(sp3C, (GXColor){0xFF, 0, 0, 0xFF}, TRUE, 12);
+        dDbVw_drawLineOpa(sp54, sp3C, GXColor{0, 0xFF, 0, 0xFF}, TRUE, 12);
+        dDbVw_drawPointOpa(sp3C, GXColor{0xFF, 0, 0, 0xFF}, TRUE, 12);
 
         if (var_f30 != G_CM3D_F_INF) {
-            DrawPoly(gndchk, (GXColor){0xFF, 0xFF, 0, 0xFF});
+            DrawPoly(gndchk, GXColor{0xFF, 0xFF, 0, 0xFF});
         }
     }
 

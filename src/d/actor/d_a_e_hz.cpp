@@ -146,13 +146,13 @@ int daE_HZ_c::draw() {
     if (l_HIO.pl_detection_radius_display) {
         cXyz pos(home.pos);
         pos.y += 100.0f;
-        dDbVw_drawCircleOpa(pos, l_HIO.pl_detection_radius_in, (GXColor){0xC8, 0xC8, 0x00, 0xFF}, 1, 12);
-        dDbVw_drawCircleOpa(pos, l_HIO.pl_detection_radius_outside, (GXColor){0x00, 0xC8, 0x00, 0xFF}, 1, 12);
+        dDbVw_drawCircleOpa(pos, l_HIO.pl_detection_radius_in, GXColor{0xC8, 0xC8, 0x00, 0xFF}, 1, 12);
+        dDbVw_drawCircleOpa(pos, l_HIO.pl_detection_radius_outside, GXColor{0x00, 0xC8, 0x00, 0xFF}, 1, 12);
 
         if (field_0x6e4) {
             pos = current.pos;
             pos.y += mAcchCir.GetWallH();
-            dDbVw_drawCircleOpa(pos, mAcchCir.GetWallR(), (GXColor){0x00, 0x00, 0xC8, 0xFF}, 1, 12);
+            dDbVw_drawCircleOpa(pos, mAcchCir.GetWallR(), GXColor{0x00, 0x00, 0xC8, 0xFF}, 1, 12);
         }
     }
     #endif
@@ -1975,7 +1975,7 @@ int daE_HZ_c::CreateHeap() {
     }
 
     J3DModel* morfModel = mpMorfSO->getModel();
-    morfModel->setUserArea((u32)this);
+    morfModel->setUserArea((uintptr_t)this);
     for (u16 i = 0; i < morfModel->getModelData()->getJointNum(); i++) {
         if (i != 0) {
             morfModel->getModelData()->getJointNodePointer(i)->setCallBack(JointCallBack);

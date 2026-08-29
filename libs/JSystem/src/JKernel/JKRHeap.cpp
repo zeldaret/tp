@@ -603,6 +603,7 @@ void* operator new[](size_t size) {
 #else
 void* operator new[](size_t JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
     OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
+    return NULL;
 }
 #endif
 
@@ -613,11 +614,13 @@ void* operator new[](size_t size, int alignment) {
 #else
 void* operator new[](size_t JKR_HEAP_TOKEN_PARAM, int) IF_PORT(noexcept) {
     OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
+    return NULL;
 }
 #endif
 
 void* operator new[](size_t JKR_HEAP_TOKEN_PARAM, JKRHeap*, int) IF_PORT(noexcept) {
     OSPanic(__FILE__, __LINE__, "Allocation should go through JKR_NEW_ARRAY instead");
+    return NULL;
 }
 
 #if !PLATFORM_PC
@@ -681,7 +684,7 @@ void JKRHeap::state_dump(const JKRHeap::TState& p) const {
     JUT_LOG(1248, "used size  : %u", p.getUsedSize());
 }
 
-void* ARALT_AramStartAdr = (void*)0x90000000;
+void* ARALT_AramStartAdr = (void*)(uintptr_t)0x90000000;
 
 void* JKRHeap::getAltAramStartAdr() { return ARALT_AramStartAdr; }
 

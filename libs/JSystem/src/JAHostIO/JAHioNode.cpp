@@ -102,11 +102,11 @@ JAHioNode* JAHioNode::getParent() {
 }
 
 void JAHioNode::listenPropertyEvent(const JORPropertyEvent* event) {
-    propertyEvent(JAH_P_EVENT0, (u32)event->id);
+    propertyEvent(JAH_P_EVENT0, (u32)(uintptr_t)event->id);
 #if DEBUG
     JORReflexible::listenPropertyEvent(event);
 #endif
-    propertyEvent(JAH_P_EVENT1, (u32)event->id);
+    propertyEvent(JAH_P_EVENT1, (u32)(uintptr_t)event->id);
 }
 
 void JAHioNode::listenNodeEvent(const JORNodeEvent* event) {

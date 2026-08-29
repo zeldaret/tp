@@ -10,7 +10,9 @@
 namespace JGadget {
 namespace search {
 template <typename T>
-struct TExpandStride_ {};
+struct TExpandStride_ {
+    static T get(T n) { return n << 3; }
+};
 
 template <>
 struct TExpandStride_<s32> {

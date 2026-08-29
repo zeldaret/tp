@@ -42,7 +42,7 @@ int dCamera_c::StartEventCamera(int param_0, int param_1, ...) {
         if (param_name != NULL) {
             strcpy(mEventData.mEventParams[i].name, param_name);
             mEventData.mEventParams[i].field_0x10 = va_arg(args, int);
-            mEventData.mEventParams[i].value = va_arg(args, int);
+            mEventData.mEventParams[i].value = (uintptr_t)va_arg(args, void*);
         } else {
             mEventData.mEventParams[i].name[0] = 0;
             break;
@@ -101,7 +101,7 @@ bool dCamera_c::getEvIntData(int* i_data, char* i_event) {
         }
 
         if (mEventData.mEventParams[index].field_0x10 < 0) {
-            *i_data = mEventData.mEventParams[index].value;
+            *i_data = (int)mEventData.mEventParams[index].value;
         } else {
             *i_data = *(int*)mEventData.mEventParams[index].value;
         }
