@@ -5,7 +5,7 @@
 #include "JSystem/JAudio2/JAIStream.h"
 #include "JSystem/JUtility/JUTAssert.h"
 
-class JAIStreamAramMgr;
+struct JAIStreamAramMgr;
 struct JAIStreamDataMgr;
 
 /**

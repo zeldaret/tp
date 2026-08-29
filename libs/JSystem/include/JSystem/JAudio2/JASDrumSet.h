@@ -3,7 +3,7 @@
 
 #include "JSystem/JAudio2/JASBasicInst.h"
 
-struct JKRHeap;
+class JKRHeap;
 
 /**
  * @ingroup jsystem-jaudio

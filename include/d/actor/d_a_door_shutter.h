@@ -8,7 +8,7 @@
 #include "d/d_msg_flow.h"
 #include "d/d_bg_s_acch.h"
 
-struct daDoor20_c;
+class daDoor20_c;
 
 class dDoor_stop_c {
 public:

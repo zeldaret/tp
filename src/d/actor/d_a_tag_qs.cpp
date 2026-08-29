@@ -367,6 +367,7 @@ int daTagQs_c::execute() {
 }
 
 int daTagQs_c::draw() {
+#if DEBUG
     if (TAG_QS_FLAGS & 0x1) {
         GXColor color;
         color.r = 0xff;
@@ -375,6 +376,7 @@ int daTagQs_c::draw() {
         color.a = 0x80;
         dDbVw_drawCylinderXlu(current.pos, field_0x568, field_0x56c, color, 1);
     }
+#endif
 
     return 1;
 }

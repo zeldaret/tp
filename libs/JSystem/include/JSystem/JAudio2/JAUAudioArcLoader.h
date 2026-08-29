@@ -3,7 +3,7 @@
 
 #include "JSystem/JAudio2/JAUAudioArcInterpreter.h"
 
-struct JAUSection;
+class JAUSection;
 
 /**
  * @ingroup jsystem-jaudio

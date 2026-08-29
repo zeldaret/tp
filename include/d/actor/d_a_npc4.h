@@ -36,7 +36,7 @@ void daNpcF_onTmpBit(u32 i_idx);
 void daNpcF_offTmpBit(u32 i_idx);
 u8 daNpcF_getDistTableIdx(int param_0, int param_1);
 #if DEBUG
-class daNpcF_HIOParam;
+struct daNpcF_HIOParam;
 void daNpcF_commonListenPropertyEvent(char*, int*, daNpcF_HIOParam*);
 void daNpcF_commonGenMessage(JORMContext*, daNpcF_HIOParam*);
 #endif
