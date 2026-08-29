@@ -345,11 +345,11 @@ static int daE_ST_Draw(e_st_class* i_this) {
 
     if (i_this->field_0x720 != 0) {
         u8 brightness = JREG_S(5) + 180;
-        i_this->mLineMat1.update(20, (GXColor){brightness, brightness, brightness, 0xFF}, &a_this->tevStr);
+        i_this->mLineMat1.update(20, GXColor{brightness, brightness, brightness, 0xFF}, &a_this->tevStr);
         dComIfGd_set3DlineMat(&i_this->mLineMat1);
 
         if (i_this->field_0x760 != 0) {
-            i_this->mLineMat2.update(20, (GXColor){brightness, brightness, brightness, 0xFF}, &a_this->tevStr);
+            i_this->mLineMat2.update(20, GXColor{brightness, brightness, brightness, 0xFF}, &a_this->tevStr);
             dComIfGd_set3DlineMat(&i_this->mLineMat2);
         }
     }

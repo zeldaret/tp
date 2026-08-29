@@ -181,7 +181,7 @@ void daNpcF_Path_c::drawDbgInfoXyz() {
             if (i == getIdx()) {
                 dDbVw_drawSphereOpa(unkXyz1, 50.0f, yellow, 1);
             } else {
-                dDbVw_drawSphereOpa(unkXyz1, 9.0f, (GXColor){0xff, 0xff, 0xff, 0xff}, 1);
+                dDbVw_drawSphereOpa(unkXyz1, 9.0f, GXColor{0xff, 0xff, 0xff, 0xff}, 1);
             }
         } else if (mIsClosed) {
             unkXyz1.set(getPntPos(i - 1).x, getPntPos(i - 1).y, getPntPos(i - 1).z);

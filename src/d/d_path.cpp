@@ -209,9 +209,9 @@ void dPath_Draw() {
                         end_pos.set(pnt[1].m_position);
 
                         if (counter == 0) {
-                            dDbVw_drawLineOpa(start_pos, end_pos, (GXColor){0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
+                            dDbVw_drawLineOpa(start_pos, end_pos, GXColor{0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
                         } else {
-                            dDbVw_drawLineOpa(start_pos, end_pos, (GXColor){0xFF, 0, 0, 0xFF}, TRUE, 12);
+                            dDbVw_drawLineOpa(start_pos, end_pos, GXColor{0xFF, 0, 0, 0xFF}, TRUE, 12);
                         }
 
                         counter++;
@@ -227,9 +227,9 @@ void dPath_Draw() {
                         end_pos.set(path[1].m_points->m_position);
 
                         if (counter == 0) {
-                            dDbVw_drawLineOpa(start_pos, end_pos, (GXColor){0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
+                            dDbVw_drawLineOpa(start_pos, end_pos, GXColor{0xFF, 0xFF, 0xFF, 0xFF}, TRUE, 12);
                         } else {
-                            dDbVw_drawLineOpa(start_pos, end_pos, (GXColor){0xFF, 0, 0, 0xFF}, TRUE, 12);
+                            dDbVw_drawLineOpa(start_pos, end_pos, GXColor{0xFF, 0, 0, 0xFF}, TRUE, 12);
                         }
 
                         counter++;

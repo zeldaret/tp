@@ -465,7 +465,7 @@ u32 J3DMaterialFactory::calcSizeLockedMaterial(J3DMaterial* i_material, int i_id
 }
 
 J3DGXColor J3DMaterialFactory::newMatColor(int i_idx, int i_no) const {
-    J3DGXColor dflt = (GXColor){0xff, 0xff, 0xff, 0xff};
+    J3DGXColor dflt = GXColor{0xff, 0xff, 0xff, 0xff};
     J3DMaterialInitData* mtl_init_data = &mpMaterialInitData[mpMaterialID[i_idx]];
     if (mtl_init_data->mMatColorIdx[i_no] != 0xffff) {
         return mpMatColor[mtl_init_data->mMatColorIdx[i_no]];
@@ -494,7 +494,7 @@ J3DColorChan J3DMaterialFactory::newColorChan(int i_idx, int i_no) const {
 }
 
 J3DGXColor J3DMaterialFactory::newAmbColor(int i_idx, int i_no) const {
-    J3DGXColor dflt = (GXColor){0x32, 0x32, 0x32, 0x32};
+    J3DGXColor dflt = GXColor{0x32, 0x32, 0x32, 0x32};
     J3DMaterialInitData* mtl_init_data = &mpMaterialInitData[mpMaterialID[i_idx]];
     if (mtl_init_data->mAmbColorIdx[i_no] != 0xffff) {
         return mpAmbColor[mtl_init_data->mAmbColorIdx[i_no]];
@@ -571,7 +571,7 @@ J3DGXColorS10 J3DMaterialFactory::newTevColor(int i_idx, int i_no) const {
 }
 
 J3DGXColor J3DMaterialFactory::newTevKColor(int i_idx, int i_no) const {
-    J3DGXColor dflt = (GXColor){0xff, 0xff, 0xff, 0xff};
+    J3DGXColor dflt = GXColor{0xff, 0xff, 0xff, 0xff};
     J3DMaterialInitData* mtl_init_data = &mpMaterialInitData[mpMaterialID[i_idx]];
     if (mtl_init_data->mTevKColorIdx[i_no] != 0xffff) {
         return mpTevKColor[mtl_init_data->mTevKColorIdx[i_no]];

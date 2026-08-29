@@ -115,7 +115,7 @@ int daTagSpinner_c::execute() {
 
 int daTagSpinner_c::draw() {
 #if DEBUG
-    GXColor color = (GXColor){0, 0, 0x80, 0x80};
+    GXColor color = GXColor{0, 0, 0x80, 0x80};
 
     if (l_HIO.enable_debug_display) {
         dDbVw_drawCylinderXlu(current.pos, mRadius, field_0x56c, color, 1);

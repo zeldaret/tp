@@ -110,7 +110,7 @@ int daTag_Lantern_c::Draw() {
 #if DEBUG
     if (mpHIO->m.enable_debug_info) {
         dDbVw_drawCylinderXlu(current.pos, scale.x, scale.y,
-                              (GXColor){0x80, 0x80, 0x80, 0x80}, 1);
+                              GXColor{0x80, 0x80, 0x80, 0x80}, 1);
     }
 #endif
 

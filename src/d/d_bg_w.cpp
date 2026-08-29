@@ -1146,7 +1146,7 @@ void dBgW::DrawBox() const {
     points[7].y = min.y;
     points[7].z = max.z;
 
-    dDbVw_drawCube8pXlu(points, (GXColor){0, 0xFF, 0, 0x64});
+    dDbVw_drawCube8pXlu(points, GXColor{0, 0xFF, 0, 0x64});
 }
 
 void dBgW::DebugDraw() const {

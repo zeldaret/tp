@@ -86,7 +86,7 @@ int daLv6CstaSw_c::Draw() {
 #if DEBUG
     if (l_HIO.show_range) {
         g_env_light.settingTevStruct(16, &current.pos, &tevStr);
-        GXColor color = (GXColor){0, 0, 0xff, 0x80};
+        GXColor color = GXColor{0, 0, 0xff, 0x80};
         dDbVw_drawCylinderXlu(current.pos, scale.x * 100.0f, scale.y * 100.0f, color, 1);
     }
 #endif

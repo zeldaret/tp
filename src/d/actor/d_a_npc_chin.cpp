@@ -776,9 +776,9 @@ int daNpcChin_c::drawDbgInfo() {
 
     s16 targetAngleX = cLib_targetAngleX(&current.pos, &eyePos);
     s16 targetAngleY = cLib_targetAngleY(&current.pos, &eyePos);
-    dDbVw_drawCircleOpa(attention_info.position, speakDistMax, (GXColor){0x00, 0xc8, 0x00, 0xff}, 1,
+    dDbVw_drawCircleOpa(attention_info.position, speakDistMax, GXColor{0x00, 0xc8, 0x00, 0xff}, 1,
                         12);
-    dDbVw_drawCircleOpa(attention_info.position, talkDistMax, (GXColor){0xc8, 0x00, 0x00, 0xff}, 1,
+    dDbVw_drawCircleOpa(attention_info.position, talkDistMax, GXColor{0xc8, 0x00, 0x00, 0xff}, 1,
                         12);
 
     if (mpHIO->m.common.fov != 180.0f) {
@@ -788,21 +788,21 @@ int daNpcChin_c::drawDbgInfo() {
         mDoMtx_stack_c::YrotM(cM_deg2s(-mpHIO->m.common.fov));
         mDoMtx_stack_c::multVec(&searchDistBase, &searchDistFinal);
         dDbVw_drawLineOpa(attention_info.position, searchDistFinal,
-                          (GXColor){0x00, 0x00, 0xc8, 0xff}, 1, 12);
+                          GXColor{0x00, 0x00, 0xc8, 0xff}, 1, 12);
 
         mDoMtx_stack_c::transS(attention_info.position);
         mDoMtx_stack_c::YrotM(mHeadAngle.y);
         mDoMtx_stack_c::YrotM(cM_deg2s(mpHIO->m.common.fov));
         mDoMtx_stack_c::multVec(&searchDistBase, &searchDistFinal);
         dDbVw_drawLineOpa(attention_info.position, searchDistFinal,
-                          (GXColor){0x00, 0x00, 0xc8, 0xff}, 1, 12);
+                          GXColor{0x00, 0x00, 0xc8, 0xff}, 1, 12);
     }
 
     dDbVw_drawCircleOpa(attention_info.position, mpHIO->m.common.search_distance,
-                        (GXColor){0x00, 0x00, 0xc8, 0xff}, 1, 12);
+                        GXColor{0x00, 0x00, 0xc8, 0xff}, 1, 12);
 
-    dDbVw_drawSphereXlu(eyePos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
-    dDbVw_drawSphereXlu(mLookPos, 18.0f, (GXColor){0x80, 0x80, 0x80, 0xa0}, 1);
+    dDbVw_drawSphereXlu(eyePos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
+    dDbVw_drawSphereXlu(mLookPos, 18.0f, GXColor{0x80, 0x80, 0x80, 0xa0}, 1);
 #endif
 
     return 0;

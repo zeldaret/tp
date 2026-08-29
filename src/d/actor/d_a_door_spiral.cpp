@@ -808,7 +808,7 @@ BOOL daSpiral_c::drawCheck(int) {
 
 #if DEBUG
 void daSpiral_c::debugDraw() {
-    GXColor color = (GXColor){0xFF, 0xFF, 0xFF, 0xFF};
+    GXColor color = GXColor{0xFF, 0xFF, 0xFF, 0xFF};
 
     cXyz sp68[4];
     cXyz sp38[4];

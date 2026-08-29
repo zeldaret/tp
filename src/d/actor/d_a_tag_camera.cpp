@@ -293,10 +293,10 @@ int daTag_Cam_c::draw() {
             cXyz sp3C = (mBoundsHi - mBoundsLo) * 0.5f;
             cXyz sp30 = mBoundsLo + sp3C;
             csXyz sp10(0, 0, 0);
-            dDbVw_drawCubeXlu(sp30, sp3C, sp10, (GXColor){0xc0, 0xff, 0x78, 0xa0});
+            dDbVw_drawCubeXlu(sp30, sp3C, sp10, GXColor{0xc0, 0xff, 0x78, 0xa0});
         } else {
             cXyz cStack_3c = current.pos;
-            dDbVw_drawCylinderXlu(cStack_3c, scale.x, scale.y, (GXColor){0xc0, 0xff, 0x78, 0xa0},
+            dDbVw_drawCylinderXlu(cStack_3c, scale.x, scale.y, GXColor{0xc0, 0xff, 0x78, 0xa0},
                                   1);
         }
     }
