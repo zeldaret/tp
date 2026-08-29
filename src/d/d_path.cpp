@@ -153,7 +153,7 @@ dPath_HIO::~dPath_HIO() {}
 static dPath_HIO s_hio;
 #endif
 
-#if VERSION == VERSION_SHIELD_DEBUG
+#if VERSION == VERSION_SHIELD_DEBUG || (PLATFORM_PC && DEBUG)
 void dPath_Ct() {
     #if DEBUG
     s_hio.Ct();

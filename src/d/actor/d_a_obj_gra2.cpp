@@ -1206,7 +1206,7 @@ void daObj_GrA_c::setAttnPos() {
     attention_info.position.set(sp18.x, sp18.y + mpHIO->m.field_0x00, sp18.z);
 }
 
-#if DEBUG
+#if DEBUG && !PLATFORM_PC
 static s16 dummy_lit_124881(int sel) {
     const s16 arr[2] = {0x00C8, 0x0040};
     return arr[sel];

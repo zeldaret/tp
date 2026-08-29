@@ -54,6 +54,10 @@
 #include "res/Object/Alink.h"
 #include <cstring>
 
+#ifdef DEBUG
+#include "d/d_s_menu.h"
+#endif
+
 static int daAlink_Create(fopAc_ac_c* i_this);
 static int daAlink_Delete(daAlink_c* i_this);
 static int daAlink_Execute(daAlink_c* i_this);
@@ -4106,6 +4110,8 @@ int daAlink_c::initDemoBck(mDoExt_bckAnm** i_ppbck, char const* i_resName) {
 
     return 1;
 }
+
+extern "C" daAlinkHIO_data_c* l_HIO_before;
 
 int daAlink_c::createHeap() {
     #if DEBUG

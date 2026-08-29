@@ -25,7 +25,7 @@ struct dPath {
     /* 0x8 */ dPnt* m_points;
 };
 
-#if VERSION == VERSION_SHIELD_DEBUG
+#if VERSION == VERSION_SHIELD_DEBUG || (PLATFORM_PC && DEBUG)
 void dPath_Move();
 void dPath_Draw();
 void dPath_Dt();

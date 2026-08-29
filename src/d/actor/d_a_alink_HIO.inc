@@ -126,8 +126,8 @@ void daAlinkHIO_data_c::setStructData(char* o_data) {
     sprintf(o_data + strlen(o_data), "};\n\n");
 }
 
-daAlinkHIO_data_c* l_HIO_before;
-daAlinkHIO_data_c* l_HIO_top;
+extern "C" daAlinkHIO_data_c* l_HIO_before;
+static daAlinkHIO_data_c* l_HIO_top;
 
 void daAlinkHIO_data_c::checkDataSize() {
     u32 dataSize = (m_u8_num + m_anm_num * sizeof(daAlinkHIO_anm_c)) + (m_s16_num * sizeof(s16)) + (m_f32_num * sizeof(f32));

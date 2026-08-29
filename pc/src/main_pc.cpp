@@ -26,7 +26,7 @@ static void initSDLMeta() {
 	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, "game");
 }
 
-void run(int argc, const char* argv[]) {
+void run(int argc, char* argv[]) {
     tp_init(argc,argv);
 
     constexpr Uint64 FRAME_NS = 1000000000ULL / 30;
@@ -55,7 +55,7 @@ void run(int argc, const char* argv[]) {
     rfRendererShutdown();
 }
 
-int main(int argc, const char* argv[]) {
+int main(int argc, char* argv[]) {
     LOG_INFO("Starting Courage Reborn...");
 
     cr::debug::installCrashHandler();

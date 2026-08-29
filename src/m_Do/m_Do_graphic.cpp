@@ -2085,8 +2085,10 @@ int mDoGph_Painter() {
 
 #if DEBUG
         j3dSys.setViewMtx(m5);
+#if (VERSION > VERSION_GCN_JPN)
         dComIfGd_drawListCursor();
-#endif
+#endif // (VERSION > VERSION_GCN_JPN)
+#endif // DEBUG
 
         if (strcmp(dComIfGp_getStartStageName(), "F_SP127") == 0 || (mDoGph_gInf_c::isFade() & 0x80) != 0)
         {
