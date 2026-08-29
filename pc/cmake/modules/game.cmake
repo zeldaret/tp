@@ -70,8 +70,6 @@ exclude_game_source(d_error_msg.cpp   "Wii only logic")
 # use rainfall stuff
 exclude_game_source(m_Do_printf.cpp "use rainfall stuff")
 
-# audio debug menu tooling
-exclude_game_source(Z2DebugSys.cpp "audio debug menu tooling")
 
 # JAW debug window
 exclude_game_source(Z2WaveArcLoader.cpp "JAW debug window")
@@ -96,8 +94,17 @@ exclude_game_source(d_kankyo_debug.cpp "debug")
 exclude_game_source(d_jcam_editor.cpp "JStudio camera/scene editor")
 exclude_game_source(d_jpreviewer.cpp  "JStudio camera/scene editor")
 
-# mDoHIO_root_c HIO tree root
-exclude_game_source(m_Do_hostIO.cpp "mDoHIO_root_c HIO tree root")
+if(NOT GAME_DEBUG)
+    # mDoHIO_root_c HIO tree root
+    exclude_game_source(m_Do_hostIO.cpp "mDoHIO_root_c HIO tree root")
+
+    # audio debug menu tooling
+    exclude_game_source(Z2DebugSys.cpp "audio debug menu tooling")
+    exclude_game_source(Z2SoundPlayer.cpp "audio debug menu tooling")
+
+    # audio debug test window
+    exclude_game_source(Z2F1TestWindow.cpp "audio debug test window")
+endif()
 
 # editor tooling
 exclude_game_source_dir("JStudio/JStudioPreviewer/"    "editor tooling")
@@ -111,12 +118,6 @@ exclude_game_source(std-streambuf.cpp "incomplete TStream base")
 # HIO2 devkit USB debugger
 exclude_game_source(JOREntry.cpp    "HIO2 devkit USB debugger")
 exclude_game_source(JHIhioASync.cpp "HIO2 devkit USB debugger")
-
-# audio debug menu tooling
-exclude_game_source(Z2SoundPlayer.cpp "audio debug menu tooling")
-
-# audio debug test window
-exclude_game_source(Z2F1TestWindow.cpp "audio debug test window")
 
 # actor
 exclude_game_source(d_a_npc2.cpp "included by d_a_npc.cpp")
