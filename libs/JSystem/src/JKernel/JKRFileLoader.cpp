@@ -1,6 +1,7 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JKernel/JKRFileLoader.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 #define MSL_USE_INLINES 1  // needed to inline tolower call. not inlined elsewhere in the repo
 
@@ -23,7 +24,7 @@ JKRFileLoader::~JKRFileLoader() {
 void JKRFileLoader::unmount(void) {
     if (mMountCount != 0) {
         if (--mMountCount == 0) {
-            delete this;
+            JKR_DELETE(this);
         }
     }
 }

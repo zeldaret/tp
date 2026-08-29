@@ -74,7 +74,7 @@ JKRArchive* JKRArchive::mount(s32 entryNum, JKRArchive::EMountMode mountMode, JK
     }
 
     if (newArchive && newArchive->mMountMode == JKRArchive::UNKNOWN_MOUNT_MODE) {
-        delete newArchive;
+        JKR_DELETE(newArchive);
         newArchive = NULL;
     }
 
