@@ -4,16 +4,9 @@
  * PC stub implementations for J3D debug features.
  */
 
-#include <dolphin/types.h>
+#include "JSystem/J3DGraphLoader/J3DModelSaver.h"
 
-class J3DModel;
-enum J3DBinaryDisplayListSaverFlag {};
-
-class J3DModelSaverDataBase {
-public:
-    static void saveBinaryDisplayList(J3DModel const*, J3DBinaryDisplayListSaverFlag, u32);
-};
-
-void J3DModelSaverDataBase::saveBinaryDisplayList(J3DModel const*, J3DBinaryDisplayListSaverFlag, u32) {
-    // No-op on PC
+void* J3DModelSaverDataBase::saveBinaryDisplayList(const J3DModel*, J3DBinaryDisplayListSaverFlag,
+                                                   u32) {
+    return NULL;
 }

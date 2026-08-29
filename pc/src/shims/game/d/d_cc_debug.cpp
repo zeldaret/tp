@@ -4,13 +4,6 @@
  * PC stub implementations for collision debug features.
  */
 
-#include <dolphin/types.h>
+#include "d/d_cc_s.h"
 
-class fopAc_ac_c;
-
-class dCcS {
-public:
-    static bool ChkActor(fopAc_ac_c*);
-};
-
-bool dCcS::ChkActor(fopAc_ac_c*) { return false; }
+void dCcS::ChkActor(fopAc_ac_c*) {}

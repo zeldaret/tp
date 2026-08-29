@@ -6,7 +6,7 @@
  * DEBUG mode is decompilated more.
  */
 
-#ifdef DEBUG
+#if DEBUG
 
 #include "d/actor/d_a_e_bi.h"
 #include "d/actor/d_a_e_bs.h"
@@ -74,6 +74,28 @@
 #include "d/actor/d_a_npc_kolin.h"
 #include "d/actor/d_a_npc_kolinb.h"
 #include "d/actor/d_a_obj_laundry_rope.h"
+#include "d/d_event_debug.h"
+#include "d/d_s_play.h"
+#include "d/d_save_HIO.h"
+
+// Event manager HIO implementations
+void dEvM_HIO_c::genMessage(JORMContext*) {}
+void dEvM_HIO_c::listenPropertyEvent(const JORPropertyEvent*) {}
+void dEvM_play_HIO_c::genMessage(JORMContext*) {}
+void dEvM_play_HIO_c::listenPropertyEvent(const JORPropertyEvent*) {}
+void dEvM_reg_HIO_c::genMessage(JORMContext*) {}
+void dEvM_reg_HIO_c::listenPropertyEvent(const JORPropertyEvent*) {}
+void dEvM_bit_HIO_c::genMessage(JORMContext*) {}
+void dEvM_bit_HIO_c::listenPropertyEvent(const JORPropertyEvent*) {}
+void dEvM_root_bit_HIO_c::genMessage(JORMContext*) {}
+void dEvM_root_reg_HIO_c::genMessage(JORMContext*) {}
+
+// Scene play preset HIO implementations
+void dScnPly_preset_HIO_c::genMessage(JORMContext*) {}
+void dScnPly_preset_HIO_c::listenPropertyEvent(const JORPropertyEvent*) {}
+
+// Save bit HIO implementations
+void dSvBit_HIO_c::genMessage(JORMContext*) {}
 
 // Enemy HIO implementations
 void daE_Bug_HIO_c::genMessage(JORMContext*) {}

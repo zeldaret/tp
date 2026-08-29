@@ -7,10 +7,12 @@
 
 #include <dolphin/types.h>
 #include "JSystem/JAudio2/JASGadget.h"
+#include "JSystem/JAudio2/JAISound.h"
+#include "JSystem/JAudio2/JAISeqDataMgr.h"
+#include "Z2AudioCS/Z2AudioCS.h"
+#include "Z2AudioLib/Z2Audience.h"
 
 class Z2DebugSys;
-struct JAISoundID {};
-struct JAISeqData {};
 
 // JAW debug window stubs
 class JAWSysMemView {
@@ -106,27 +108,13 @@ public:
 Z2WaveArcLoader::Z2WaveArcLoader() {}
 
 // Z2AudioCS stubs
-class Z2AudioCS {
-public:
-    static const char* getName(int);
-    static void start(int, int);
-    static void stop(int);
-    static void startLevel(int, int);
-    static int getNumOfSound();
-};
-
-const char* Z2AudioCS::getName(int) { return ""; }
-void Z2AudioCS::start(int, int) {}
-void Z2AudioCS::stop(int) {}
-void Z2AudioCS::startLevel(int, int) {}
-int Z2AudioCS::getNumOfSound() { return 0; }
+const char* Z2AudioCS::getName(s32) { return ""; }
+SpkSoundHandle* Z2AudioCS::start(s32, s32) { return NULL; }
+void Z2AudioCS::stop(s32) {}
+SpkSoundHandle* Z2AudioCS::startLevel(s32, s32) { return NULL; }
+s32 Z2AudioCS::getNumOfSound() { return 0; }
 
 // Z2SpotMic stub
-class Z2SpotMic {
-public:
-    static void calcPriorityFactor();
-};
-
 void Z2SpotMic::calcPriorityFactor() {}
 
 // JASGlobalInstance template specialization for Z2DebugSys

@@ -8,6 +8,9 @@
 #include <dolphin/types.h>
 #include <stdarg.h>
 
+#include "JSystem/J3DGraphBase/J3DSys.h"
+#include "d/d_debug_viewer.h"
+
 void dDbVw_deleteDrawPacketList() {
     // No-op on PC
 }
@@ -19,12 +22,8 @@ int dDbVw_Report(int x, int y, char const* fmt, ...) {
     return 0;
 }
 
-// Forward declarations for types
-struct cXyz;
-struct _GXColor;
-
-void dDbVw_drawArrow(int, cXyz&, cXyz&, _GXColor const&, unsigned char, unsigned char) {}
-void dDbVw_drawCylinder(int, cXyz&, float, float, _GXColor const&, unsigned char) {}
-void dDbVw_drawCylinderM(int, float (*) [4], _GXColor const&, unsigned char) {}
-void dDbVw_drawPoint(int, cXyz&, _GXColor const&, unsigned char, unsigned char) {}
-void dDbVw_drawTriangle(int, cXyz*, _GXColor const&, unsigned char) {}
+void dDbVw_drawArrow(int, cXyz&, cXyz&, const GXColor&, u8, u8) {}
+void dDbVw_drawCylinder(int, cXyz&, f32, f32, const GXColor&, u8) {}
+void dDbVw_drawCylinderM(int, Mtx, const GXColor&, u8) {}
+void dDbVw_drawPoint(int, cXyz&, const GXColor&, u8, u8) {}
+void dDbVw_drawTriangle(int, cXyz*, const GXColor&, u8) {}

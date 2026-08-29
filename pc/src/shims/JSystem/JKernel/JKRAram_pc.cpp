@@ -4,11 +4,8 @@
  * PC stub implementations for JSystem debug features.
  */
 
-#include <dolphin/types.h>
+#include "JSystem/JKernel/JKRAramHeap.h"
 
-class JKRAramHeap {
-public:
-    static u32 getUsedSize(u8);
-};
-
-u32 JKRAramHeap::getUsedSize(u8) { return 0; }
+u32 JKRAramHeap::getUsedSize(u8) {
+    return 0;
+}
