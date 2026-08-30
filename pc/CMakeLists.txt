@@ -97,15 +97,24 @@ if(MSVC)
         /permissive
         /wd4244 /wd4267 /wd4305 /wd4996 /wd5033 /wd4005 /wd4838
         /we4302 /we4311 /we4312
-        /bigobj)
+        /bigobj
+        $<$<CONFIG:RelWithDebInfo>:/Oy->
+        $<$<CONFIG:RelWithDebInfo>:/Zo>)
     target_compile_definitions(courage PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_options(courage PRIVATE
+        /INCREMENTAL:NO
+        $<$<CONFIG:Debug>:/DEBUG:FULL>
+        $<$<CONFIG:RelWithDebInfo>:/DEBUG:FULL>)
 endif()
 
 # =============================================================================
 # Helper Libraries & Linking
 # =============================================================================
 
-if(WIN32)
+if(WIN32 AND MSVC)
+    target_link_libraries(courage PRIVATE rainfall)
+    target_link_options(courage PRIVATE "/WHOLEARCHIVE:$<TARGET_FILE_NAME:rainfall>")
+elseif(WIN32)
     target_link_libraries(courage PRIVATE
         -Wl,--whole-archive
         rainfall
