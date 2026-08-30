@@ -665,6 +665,32 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 }
 #endif
 
+#if PLATFORM_PC
+void* operator new(size_t size) noexcept {
+    return fallback_alloc(size, 0, false);
+}
+
+void* operator new[](size_t size) noexcept {
+    return fallback_alloc(size, 0, false);
+}
+
+void operator delete(void* ptr) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete[](void* ptr) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete(void* ptr, size_t) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete[](void* ptr, size_t) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+#endif
+
 s32 fillcheck_dispcount = 100;
 bool data_8074A8D0_debug = true;
 
