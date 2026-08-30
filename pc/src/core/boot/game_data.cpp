@@ -193,11 +193,46 @@ bool runGCESFA(const std::filesystem::path& dir) {
     }
 }
 
+static std::filesystem::path masterDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
+}
+
+static bool restoreFromMaster(const std::filesystem::path& dir) {
+    const auto master = masterDir();
+    std::error_code ec;
+    if (!std::filesystem::exists(master, ec)) return false;
+    if (std::filesystem::directory_iterator(master, ec) == std::filesystem::directory_iterator()) return false;
+
+    LOG_INFO("Restoring game data from pristine copy at {}", master.string());
+    std::filesystem::copy(master, dir, std::filesystem::copy_options::recursive, ec);
+    if (ec) {
+        LOG_ERROR("Failed to restore from pristine copy: {}", ec.message());
+        return false;
+    }
+    return true;
+}
+
+static void saveMaster(const std::filesystem::path& dir) {
+    const auto master = masterDir();
+    std::error_code ec;
+    if (std::filesystem::exists(master, ec)) return;
+
+    LOG_INFO("Saving pristine copy of extracted game data to {}", master.string());
+    std::filesystem::copy(dir, master, std::filesystem::copy_options::recursive, ec);
+    if (ec) LOG_ERROR("Failed to save pristine copy: {}", ec.message());
+}
+
 bool ensureGameAssets(const std::string& disc_location) {
+    const auto dataDir = Paths::UserDirFolder(Config::paths.game_folder);
+
     if (dataExists()) {
-        const auto dir = Paths::UserDirFolder(Config::paths.game_folder);
-        LOG_INFO("Game data found at: {}", dir.string());
-        if (!runGCESFA(dir)) return false;
+        LOG_INFO("Game data found at: {}", dataDir.string());
+        if (!runGCESFA(dataDir)) return false;
+        return true;
+    }
+
+    if (restoreFromMaster(dataDir)) {
+        if (!runGCESFA(dataDir)) return false;
         return true;
     }
 
@@ -249,6 +284,8 @@ bool ensureGameAssets(const std::string& disc_location) {
 
     if (!siphonExtract(isoPath.c_str(), extractRoot.string()))
         return false;
+
+    saveMaster(extractRoot);
 
     if (!runGCESFA(extractRoot))
         return false;
