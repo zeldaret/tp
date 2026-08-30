@@ -949,7 +949,9 @@ JKRSolidHeap* mDoExt_createSolidHeapToCurrent(JKRHeap** o_heap, u32 i_size, JKRH
 }
 
 JKRSolidHeap* mDoExt_createSolidHeapToCurrent(u32 i_size, JKRHeap* i_parent, u32 i_alignment) {
+#if !PLATFORM_PC
     JUT_ASSERT(2427, OSGetCurrentThread() == &mainThread);
+#endif
     JUT_ASSERT(2428, mDoExt_SaveCurrentHeap == NULL);
     JKRSolidHeap* heap =
         mDoExt_createSolidHeapToCurrent(&mDoExt_SaveCurrentHeap, i_size, i_parent, i_alignment);
@@ -1067,7 +1069,9 @@ JKRHeap* mDoExt_getCurrentHeap() {
 }
 
 void mDoExt_restoreCurrentHeap() {
+#if !PLATFORM_PC
     JUT_ASSERT(2711, OSGetCurrentThread() == &mainThread);
+#endif
     JUT_ASSERT(2712, mDoExt_SaveCurrentHeap != FALSE);
     JKRHeap* result = JKRSetCurrentHeap(mDoExt_SaveCurrentHeap);
     if (mDoExt::CurrentHeapAdjustVerbose) {
