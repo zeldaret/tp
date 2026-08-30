@@ -512,21 +512,21 @@ f32 mDoGph_gInf_c::m_scale = 1.0f;
 
 f32 mDoGph_gInf_c::m_invScale = 1.0f;
 
-int mDoGph_gInf_c::m_maxX = FB_WIDTH_BASE - 1;
+int mDoGph_gInf_c::m_maxX = FB_WIDTH - 1;
 
-int mDoGph_gInf_c::m_maxY = FB_HEIGHT_BASE - 1;
+int mDoGph_gInf_c::m_maxY = FB_HEIGHT - 1;
 
-int mDoGph_gInf_c::m_width = FB_WIDTH_BASE;
+int mDoGph_gInf_c::m_width = FB_WIDTH;
 
-int mDoGph_gInf_c::m_height = FB_HEIGHT_BASE;
+int mDoGph_gInf_c::m_height = FB_HEIGHT;
 
-f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH_BASE - 1;
+f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH - 1;
 
-f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT_BASE - 1;
+f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT - 1;
 
-f32 mDoGph_gInf_c::m_widthF = FB_WIDTH_BASE;
+f32 mDoGph_gInf_c::m_widthF = FB_WIDTH;
 
-f32 mDoGph_gInf_c::m_heightF = FB_HEIGHT_BASE;
+f32 mDoGph_gInf_c::m_heightF = FB_HEIGHT;
 
 struct tvSize {
     u16 width;

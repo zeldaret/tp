@@ -91,9 +91,9 @@ static u32 heapErrors;
 #if VERSION == VERSION_GCN_USA || VERSION == VERSION_GCN_JPN
 GXRenderModeObj g_ntscZeldaIntDf = {
     VI_TVMODE_NTSC_INT,
-    608,
-    448,
-    448,
+    640,
+    456,
+    456,
     27,
     16,
     666,
@@ -118,9 +118,9 @@ GXRenderModeObj g_ntscZeldaIntDf = {
 
 GXRenderModeObj g_ntscZeldaProg = {
     VI_TVMODE_NTSC_PROG,
-    608,
-    448,
-    448,
+    640,
+    456,
+    456,
     27,
     16,
     666,
