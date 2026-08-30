@@ -18,6 +18,12 @@
 
 #include "JSystem/JUtility/JUTAssert.h"
 #include "JSystem/JUtility/JUTException.h"
+
+#ifdef HEAP_ANALYSIS
+#include "cr/debug/heap_analysis.hpp"
+#include "cr/utility/log.hpp"
+CR_FILENAME_LOGGER();
+#endif
 #ifdef __MWERKS__
 #include <stdint.h>
 #else
@@ -234,6 +240,13 @@ void* JKRHeap::alloc(u32 size, int alignment) {
         sAllocCallback(size, alignment, this, mem);
     }
 #endif
+#ifdef HEAP_ANALYSIS
+    if (mem) {
+        HEAP_TRACK_ALLOC(mem, size);
+        DEBUG_LOG_INFO("[heap][alloc] ptr={} size={:#x} heap={} name='{}'",
+                       mem, size, static_cast<void*>(this), getName());
+    }
+#endif
     return mem;
 }
 
@@ -254,6 +267,12 @@ void JKRHeap::free(void* ptr) {
 #if DEBUG
     if (sFreeCallback) {
         sFreeCallback(ptr, this);
+    }
+#endif
+#ifdef HEAP_ANALYSIS
+    if (ptr) {
+        HEAP_TRACK_FREE(ptr);
+        DEBUG_LOG_INFO("[heap][free] ptr={} heap={}", ptr, static_cast<void*>(this));
     }
 #endif
     do_free(ptr);
@@ -631,6 +650,9 @@ void operator delete(void* ptr) {
 void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
     if (ptr == NULL)
         return;
+#ifdef HEAP_ANALYSIS
+    HEAP_TRACK_FREE(ptr);
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
 #if !_WIN32
@@ -652,6 +674,9 @@ void operator delete[](void* ptr) {
 void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
     if (ptr == NULL)
         return;
+#ifdef HEAP_ANALYSIS
+    HEAP_TRACK_FREE(ptr);
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
 #if !_WIN32
