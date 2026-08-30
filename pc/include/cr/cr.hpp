@@ -4,12 +4,6 @@
 #include <string>
 
 namespace cr {
-    namespace debug {
-        void installCrashHandler();
-        void crashLogCapture(const char* line);
-        void installEmergencyExit();
-    }
-
     namespace rf {
         RFRendererConfig initConfig(std::string& cache_dir, std::string& backend);
         void initCard();

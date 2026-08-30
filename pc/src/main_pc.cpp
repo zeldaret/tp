@@ -17,6 +17,7 @@ CR_FILENAME_LOGGER();
 #include "m_Do/m_Do_main.h"
 
 #include "cr/platform/platform_factory.hpp"
+#include "cr/core/service_locator.hpp"
 
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc,argv);
@@ -59,6 +60,7 @@ int main(int argc, char* argv[]) {
         LOG_ERROR("Failed to create platform, aborting...");
         return 1;
     }
+    cr::core::service_locator::ProvidePlatform(platform.get());
 
     if (!platform->Initialize()) {
         LOG_ERROR("Failed to initialize platform {}, aborting...", platform->GetName().c_str());
