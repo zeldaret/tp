@@ -3,6 +3,7 @@
  * Exception Management
  */
 
+#include "dolphin/os.h"
 #include "m_Do/machine.h" // IWYU pragma: keep
 
 #include "m_Do/m_Do_machine.h"
@@ -844,13 +845,52 @@ int mDoMch_Create() {
     arenaSize -= 0xC800;
     #endif
 
-    #if PLATFORM_PC
-    arenaSize = 32 * 1024 * 1024;
-    commandHeapSize *= 2;
-    archiveHeapSize *= 2;
-    j2dHeapSize *= 8;
-    gameHeapSize *= 20;
-    #endif
+#if PLATFORM_PC
+#if DEBUG
+    u32 baseCommandHeapSize = commandHeapSize;
+    u32 baseArchiveHeapSize = archiveHeapSize;
+    u32 baseJ2dHeapSize     = j2dHeapSize;
+    u32 baseGameHeapSize    = gameHeapSize;
+#endif
+
+    arenaSize = 32 * 1024 * 1024; // 0x02000000
+    commandHeapSize *= 2;         // 0x00002000
+    archiveHeapSize *= 2;         // 0x011BE800
+    j2dHeapSize *= 8;             // 0x003E8000
+    gameHeapSize *= 20;           // 0x05618000
+
+#if DEBUG
+    OSReport("==================== HEAP SIZE CONFIG ====================\n");
+
+    OSReport("[Command] base=0x%08X (%u KB) x2   -> 0x%08X (%u KB / %.2f MB)\n",
+        baseCommandHeapSize, baseCommandHeapSize / 1024,
+        commandHeapSize, commandHeapSize / 1024, commandHeapSize / (1024.0f * 1024.0f));
+
+    OSReport("[Archive] base=0x%08X (%u KB) x2   -> 0x%08X (%u KB / %.2f MB)\n",
+        baseArchiveHeapSize, baseArchiveHeapSize / 1024,
+        archiveHeapSize, archiveHeapSize / 1024, archiveHeapSize / (1024.0f * 1024.0f));
+
+    OSReport("[J2D]     base=0x%08X (%u KB) x8   -> 0x%08X (%u KB / %.2f MB)\n",
+        baseJ2dHeapSize, baseJ2dHeapSize / 1024,
+        j2dHeapSize, j2dHeapSize / 1024, j2dHeapSize / (1024.0f * 1024.0f));
+
+    OSReport("[Game]    base=0x%08X (%u KB) x20  -> 0x%08X (%u KB / %.2f MB)\n",
+        baseGameHeapSize, baseGameHeapSize / 1024,
+        gameHeapSize, gameHeapSize / 1024, gameHeapSize / (1024.0f * 1024.0f));
+
+    u32 totalHeapSize = commandHeapSize + archiveHeapSize + j2dHeapSize + gameHeapSize;
+    OSReport("-----------------------------------------------------------------\n");
+    OSReport("[Total]   sum of above = 0x%08X (%u KB / %.2f MB)\n",
+        totalHeapSize, totalHeapSize / 1024, totalHeapSize / (1024.0f * 1024.0f));
+    OSReport("[Arena]   available    = 0x%08X (%u KB / %.2f MB)\n",
+        arenaSize, arenaSize / 1024, arenaSize / (1024.0f * 1024.0f));
+    OSReport("[Margin]  arena - total = %d KB (%s)\n",
+        (int)(((s32)arenaSize - (s32)totalHeapSize) / 1024),
+        (arenaSize >= totalHeapSize) ? "OK" : "OVER BUDGET");
+    OSReport("==================================================================\n");
+#endif
+
+#endif
 
     JFWSystem::setSysHeapSize(arenaSize);
     my_PrintHeap("システムヒープ", arenaSize);
