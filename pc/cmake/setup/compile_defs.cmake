@@ -21,3 +21,14 @@ target_compile_definitions(courage PRIVATE
     "APP_VERSION=\"${APP_VERSION}\""
     "MAC_BUNDLE_ID=\"${MAC_BUNDLE_ID}\""
 )
+
+if(WIN32)
+    target_compile_definitions(courage PRIVATE CR_PLATFORM_WINDOWS=1)
+else()
+    target_compile_definitions(courage PRIVATE CR_PLATFORM_POSIX=1)
+    if(APPLE)
+        target_compile_definitions(courage PRIVATE CR_PLATFORM_APPLE=1)
+    elseif(UNIX)
+        target_compile_definitions(courage PRIVATE CR_PLATFORM_LINUX=1)
+    endif()
+endif()

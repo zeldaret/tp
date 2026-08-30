@@ -1,8 +1,5 @@
-#include <SDL3/SDL.h>
 #ifdef _WIN32
 #include "cr/core/platform/windows.hpp"
-#else
-#include <unistd.h>
 #endif
 
 #include "rainfall/render/rf/rf_renderer.h"
@@ -19,23 +16,16 @@ CR_FILENAME_LOGGER();
 
 #include "m_Do/m_Do_main.h"
 
+#include "cr/platform/platform_factory.hpp"
 
-static void initSDLMeta() {
-    SDL_SetAppMetadata(APP_NAME, APP_VERSION, nullptr);
-	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING, APP_NAME);
-	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_IDENTIFIER_STRING, MAC_BUNDLE_ID);
-	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_URL_STRING, "https://github.com/Linifadomra");
-	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, "game");
-}
-
-void run(int argc, char* argv[]) {
+void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc,argv);
 
-    constexpr Uint64 FRAME_NS = 1000000000ULL / 30;
-    Uint64 lastTickNs = SDL_GetTicksNS();
+    constexpr uint64_t FRAME_NS = 1000000000ULL / 30;
+    uint64_t lastTickNs = platform->GetTickNS();
 
     while (rfRendererProcessEvents()) {
-        Uint64 frameStart = SDL_GetTicksNS();
+        uint64_t frameStart = platform->GetTickNS();
 
         /*float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
         lastTickNs = frameStart;
@@ -47,10 +37,10 @@ void run(int argc, char* argv[]) {
         tp_frame();
         rfRendererEndFrame();
 
-        Uint64 elapsed = SDL_GetTicksNS() - frameStart;
+        uint64_t elapsed = platform->GetTickNS() - frameStart;
 
         if (elapsed < FRAME_NS) {
-            SDL_DelayNS(FRAME_NS - elapsed);
+            platform->DelayNS(FRAME_NS - elapsed);
         }
     }
 
@@ -60,21 +50,22 @@ void run(int argc, char* argv[]) {
 int main(int argc, char* argv[]) {
     LOG_INFO("Starting Courage Reborn...");
 
-    cr::debug::installCrashHandler();
-    cr::debug::installEmergencyExit();
-
 #ifdef DEBUG
-    spdlog::set_level(spdlog::level::debug); 
+    spdlog::set_level(spdlog::level::debug);
 #endif
+
+    std::unique_ptr<cr::platform::IPlatform> platform = cr::platform::CreatePlatform();
+    if (!platform) {
+        LOG_ERROR("Failed to create platform, aborting...");
+        return 1;
+    }
+
+    if (!platform->Initialize()) {
+        LOG_ERROR("Failed to initialize platform {}, aborting...", platform->GetName().c_str());
+        return 1;
+    }
 
     cr::args::Config config = cr::args::parse(argc, argv);
-
-    initSDLMeta();
-#if defined(__APPLE__) || defined(__linux__)
-	if (const char* base = SDL_GetBasePath()) {
-		chdir(base);
-	}
-#endif
 
     if (!Config::ConfigExists()) {
         Config::WriteConfig();
@@ -105,13 +96,11 @@ int main(int argc, char* argv[]) {
     cr::rf::input::init();
     cr::rf::initCard();
 
-    run(argc,argv);
+    run(argc,argv, platform);
 
-    #ifdef _WIN32
-    ExitProcess(0);
-    #else
-    _Exit(0);
-    #endif
+    platform->Shutdown();
+
+    return 0;
 }
 
 #ifdef _WIN32
