@@ -272,11 +272,11 @@ void J2DPicture::initinfo() {
 J2DPicture::~J2DPicture() {
     for (int i = 0; i < 2; i++) {
         if ((int)(field_0x109 & 1 << i) != 0) {
-            delete mTexture[i];
+            JKR_DELETE(mTexture[i]);
         }
     }
 
-    delete mPalette;
+    JKR_DELETE(mPalette);
 }
 
 bool J2DPicture::prepareTexture(u8 param_0) {
