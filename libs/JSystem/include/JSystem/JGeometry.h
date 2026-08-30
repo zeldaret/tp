@@ -91,6 +91,7 @@ template <>
 struct TVec3<f64> {
     f64 x, y, z;
 
+    TVec3() {}
     template <class U>
     void set(U x_, U y_, U z_) {
         x = (f64)x_;
