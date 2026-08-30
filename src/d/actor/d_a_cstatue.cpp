@@ -1220,7 +1220,7 @@ actor_process_profile_definition g_profile_CSTATUE = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_CSTATUE_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000B2C,
+    /* Size         */ sizeof(daCstatue_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,

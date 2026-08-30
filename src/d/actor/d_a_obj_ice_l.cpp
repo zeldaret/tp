@@ -261,7 +261,7 @@ actor_process_profile_definition g_profile_Obj_Ice_l = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_Obj_Ice_l_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000640,
+    /* Size         */ sizeof(daObjIce_l_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
