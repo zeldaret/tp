@@ -9,11 +9,11 @@ JASSimpleWaveBank::JASSimpleWaveBank() {
 }
 
 JASSimpleWaveBank::~JASSimpleWaveBank() {
-    delete[] mWaveTable;
+    JKR_DELETE_ARRAY(mWaveTable);
 }
 
 void JASSimpleWaveBank::setWaveTableSize(u32 size, JKRHeap* heap) {
-    delete[] mWaveTable;
+    JKR_DELETE_ARRAY(mWaveTable);
     mWaveTable = JKR_NEW_ARRAY_ARGS(TWaveHandle, size, heap, 0);
     JUT_ASSERT(29, mWaveTable != NULL);
     mWaveTableSize = size;

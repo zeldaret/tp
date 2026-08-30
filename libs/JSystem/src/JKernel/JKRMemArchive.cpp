@@ -125,15 +125,15 @@ bool JKRMemArchive::open(void* buffer, u32 bufferSize, JKRMemBreakFlag flag) {
 
 void* JKRMemArchive::fetchResource(SDIFileEntry* fileEntry, u32* resourceSize) {
     JUT_ASSERT(555, isMounted());
-    if (!fileEntry->data) {
-        fileEntry->data = mArchiveData + fileEntry->data_offset;
+    if (!fileData(fileEntry)) {
+        fileData(fileEntry) = mArchiveData + fileEntry->data_offset;
     }
 
     if (resourceSize) {
         *resourceSize = fileEntry->data_size;
     }
 
-    return fileEntry->data;
+    return fileData(fileEntry);
 }
 
 void* JKRMemArchive::fetchResource(void* buffer, u32 bufferSize, SDIFileEntry* fileEntry,
@@ -144,8 +144,8 @@ void* JKRMemArchive::fetchResource(void* buffer, u32 bufferSize, SDIFileEntry* f
         srcLength = bufferSize;
     }
 
-    if (fileEntry->data != NULL) {
-        memcpy(buffer, fileEntry->data, srcLength);
+    if (fileData(fileEntry) != NULL) {
+        memcpy(buffer, fileData(fileEntry), srcLength);
     } else {
         u8 flags = fileEntry->type_flags_and_name_offset >> 24;
         JKRCompression compression = JKRConvertAttrToCompressionType(flags);
@@ -172,8 +172,8 @@ void JKRMemArchive::removeResourceAll(void) {
     // first fileEntry will clear/remove the resource data.
     SDIFileEntry* fileEntry = mFiles;
     for (int i = 0; i < mArcInfoBlock->num_file_entries; i++) {
-        if (fileEntry->data) {
-            fileEntry->data = NULL;
+        if (fileData(fileEntry)) {
+            fileData(fileEntry) = NULL;
         }
     }
     fileEntry++;
@@ -186,7 +186,7 @@ bool JKRMemArchive::removeResource(void* resource) {
     if (!fileEntry)
         return false;
 
-    fileEntry->data = NULL;
+    fileData(fileEntry) = NULL;
     return true;
 }
 

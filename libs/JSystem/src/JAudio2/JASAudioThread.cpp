@@ -11,6 +11,8 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include <dolphin/dsp.h>
 #include <stdint.h>
+#include <chrono>
+#include <thread>
 
 JASAudioThread::JASAudioThread(int stackSize, int msgCount, u32 threadPriority)
     : 
@@ -33,6 +35,12 @@ void JASAudioThread::create(s32 threadPriority) {
     JUT_ASSERT(48, pCurrentHeap);
     pAudioThread->setCurrentHeap(pCurrentHeap);
     pAudioThread->resume();
+
+#if PLATFORM_PC
+    for (int i = 0; i < 20000 && !sbBooted; i++) {
+        std::this_thread::sleep_for(std::chrono::microseconds(100));
+    }
+#endif
 }
 
 void JASAudioThread::stop() {
@@ -40,6 +48,7 @@ void JASAudioThread::stop() {
 }
 
 volatile int JASAudioThread::snIntCount;
+volatile bool JASAudioThread::sbBooted;
 
 class Lock {
 public:
@@ -67,6 +76,8 @@ void* JASAudioThread::run() {
 
     JASPoolAllocObject_MultiThreaded<JASChannel>::newMemPool(0x48);
     JASDriver::startDMA();
+
+    sbBooted = true;
 
     OSMessage msg;
     while (true) {

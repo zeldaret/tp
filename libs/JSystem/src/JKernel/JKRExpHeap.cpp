@@ -990,7 +990,7 @@ bool JKRExpHeap::dump_sort() {
                 }
             }
 
-            if (uintptr_t(block) == 0xffffffff) {
+            if (uintptr_t(block) == ~(uintptr_t)0) {
                 break;
             }
 

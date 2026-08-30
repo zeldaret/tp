@@ -19,6 +19,12 @@ uint32_t be32(const unsigned char* p) {
            ((uint32_t)p[2] << 8)  |  (uint32_t)p[3];
 }
 
+uint32_t host32(const unsigned char* p) {
+    uint32_t value;
+    memcpy(&value, p, sizeof(value));
+    return value;
+}
+
 struct DolSection {
     uint32_t fileOff;
     uint32_t vaddr;
@@ -130,16 +136,16 @@ unsigned char* DecompressYaz0(const unsigned char* src, size_t srcSize, size_t* 
 bool ExtractFromRARC(const unsigned char* arc, size_t arcSize, const char* fileName,
                      unsigned char** outBuf, size_t* outSize) {
     if (arcSize < 0x60) return false;
-    if (be32(arc) != 0x52415243u) return false;
+    if (host32(arc) != 0x52415243u) return false;
 
-    uint32_t headerLen     = be32(arc + 0x08);
-    uint32_t fileDataOff   = be32(arc + 0x0C);
+    uint32_t headerLen     = host32(arc + 0x08);
+    uint32_t fileDataOff   = host32(arc + 0x0C);
     if ((uint64_t)headerLen + 0x20 > arcSize) return false;
 
     const unsigned char* info = arc + headerLen;
-    uint32_t numFiles      = be32(info + 0x08);
-    uint32_t fileEntryOff  = be32(info + 0x0C);
-    uint32_t stringTableOff= be32(info + 0x14);
+    uint32_t numFiles      = host32(info + 0x08);
+    uint32_t fileEntryOff  = host32(info + 0x0C);
+    uint32_t stringTableOff= host32(info + 0x14);
 
     const unsigned char* files   = info + fileEntryOff;
     const char*          strings = (const char*)info + stringTableOff;
@@ -149,15 +155,15 @@ bool ExtractFromRARC(const unsigned char* arc, size_t arcSize, const char* fileN
 
     for (uint32_t i = 0; i < numFiles; i++) {
         const unsigned char* e = files + i * 20;
-        uint32_t typeFlagsName = be32(e + 0x04);
+        uint32_t typeFlagsName = host32(e + 0x04);
         uint32_t flags         = (typeFlagsName >> 24) & 0xFF;
         uint32_t nameOff       = typeFlagsName & 0xFFFFFF;
         if (flags & 0x02) continue;
         const char* name = strings + nameOff;
         if (strcmp(name, fileName) != 0) continue;
 
-        uint32_t dataOff  = be32(e + 0x08);
-        uint32_t dataSize = be32(e + 0x0C);
+        uint32_t dataOff  = host32(e + 0x08);
+        uint32_t dataSize = host32(e + 0x0C);
         if ((uint64_t)(dataBase - arc) + dataOff + dataSize > arcSize) return false;
 
         unsigned char* buf = (unsigned char*)malloc(dataSize);

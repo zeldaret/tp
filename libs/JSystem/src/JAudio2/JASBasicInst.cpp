@@ -17,7 +17,7 @@ JASBasicInst::JASBasicInst() {
 }
 
 JASBasicInst::~JASBasicInst() {
-    delete[] mKeymap;
+    JKR_DELETE_ARRAY(mKeymap);
 }
 
 bool JASBasicInst::getParam(int param_0, int param_1, JASInstParam* param_2) const {

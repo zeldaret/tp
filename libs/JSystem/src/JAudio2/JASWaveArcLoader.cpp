@@ -174,7 +174,7 @@ void JASWaveArc::setFileName(char const* fileName) {
     strcat(path, fileName);
     path[length] = '\0';
     int entryNum = DVDConvertPathToEntrynum(path);
-    delete[] path;
+    JKR_DELETE_ARRAY(path);
     if (entryNum < 0) {
         return;
     }

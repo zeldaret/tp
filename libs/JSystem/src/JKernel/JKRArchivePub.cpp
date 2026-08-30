@@ -74,7 +74,7 @@ JKRArchive* JKRArchive::mount(s32 entryNum, JKRArchive::EMountMode mountMode, JK
     }
 
     if (newArchive && newArchive->mMountMode == JKRArchive::UNKNOWN_MOUNT_MODE) {
-        delete newArchive;
+        JKR_DELETE(newArchive);
         newArchive = NULL;
     }
 
@@ -248,9 +248,9 @@ void JKRArchive::removeResourceAll() {
     if (mArcInfoBlock && mMountMode != MOUNT_MEM) {
         SDIFileEntry* fileEntry = mFiles;
         for (int i = 0; i < mArcInfoBlock->num_file_entries; i++) {
-            if (fileEntry->data) {
-                JKRFreeToHeap(mHeap, fileEntry->data);
-                fileEntry->data = NULL;
+            if (fileData(fileEntry)) {
+                JKRFreeToHeap(mHeap, fileData(fileEntry));
+                fileData(fileEntry) = NULL;
             }
             fileEntry++;
         }
@@ -263,7 +263,7 @@ bool JKRArchive::removeResource(void* resource) {
     if (fileEntry == NULL)
         return false;
 
-    fileEntry->data = NULL;
+    fileData(fileEntry) = NULL;
     JKRFreeToHeap(mHeap, resource);
     return true;
 }
@@ -274,7 +274,7 @@ bool JKRArchive::detachResource(void* resource) {
     if (fileEntry == NULL)
         return false;
 
-    fileEntry->data = NULL;
+    fileData(fileEntry) = NULL;
     return true;
 }
 
