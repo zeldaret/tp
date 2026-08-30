@@ -2164,6 +2164,15 @@ static void dStage_setLayerTagName(FuncTable* funcTbl, int tblSize, int i_layerN
     }
 }
 
+static u32 dStage_tagValue(const char* i_identifier) {
+#ifdef __MWERKS__
+    return *(u32*)i_identifier;
+#else
+    return ((u32)(u8)i_identifier[0] << 24) | ((u32)(u8)i_identifier[1] << 16) |
+           ((u32)(u8)i_identifier[2] << 8) | (u32)(u8)i_identifier[3];
+#endif
+}
+
 static void dStage_dt_c_decode(void* i_data, dStage_dt_c* i_stage, FuncTable* funcTbl,
                                int tblSize) {
     if (i_data != NULL) {
@@ -2176,7 +2185,7 @@ static void dStage_dt_c_decode(void* i_data, dStage_dt_c* i_stage, FuncTable* fu
 
             for (int j = 0; j < file->m_chunkCount; j++) {
                 dStage_nodeHeader* node2 = node1;
-                if ((int)node2->m_tag == *(int*)nodeFunc->identifier) {
+                if ((u32)node2->m_tag == dStage_tagValue(nodeFunc->identifier)) {
                     if (funcTbl[i].function != NULL) {
                         funcTbl[i].function(i_stage, node1, node1->m_entryNum, i_data);
                     }
