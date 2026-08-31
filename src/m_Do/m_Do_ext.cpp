@@ -620,8 +620,15 @@ void mDoExt_setupStageTexture(J3DModelData* i_modelData) {
 
                     ResTIMG* timg = (ResTIMG*)dComIfG_getStageRes(res_name);
                     JUT_ASSERT(1623, timg != NULL);
+#if PLATFORM_PC
+                    if (timg != NULL) {
+                        texture_p->setResTIMG(i, *timg);
+                        set_timg = true;
+                    }
+#else
                     texture_p->setResTIMG(i, *timg);
                     set_timg = true;
+#endif
                 }
             }
 
@@ -2375,6 +2382,9 @@ void mDoExt_3DlineMat0_c::draw() {
     mDoExt_3Dline_c* var_r28 = field_0x18;
     int var_r26 = (field_0x14 << 1) & 0xFFFF;
 
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(true);
+#endif
     for (int i = 0; i < field_0x10; i++) {
         GXSetArray(GX_VA_POS, ((mDoExt_3Dline_c*)((intptr_t)var_r28 + field_0x16 * 4))->field_0x8, sizeof(cXyz));
         GXSetArray(GX_VA_NRM, ((mDoExt_3Dline_c*)((intptr_t)var_r28 + field_0x16 * 4))->field_0x10, 3);
@@ -2390,6 +2400,9 @@ void mDoExt_3DlineMat0_c::draw() {
         GXEnd();
         var_r28++;
     }
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(false);
+#endif
 
     field_0x16 ^= (u8)1;
 }
@@ -2691,6 +2704,9 @@ void mDoExt_3DlineMat1_c::draw() {
     }
     mDoExt_3Dline_c* lines = mpLines;
     u16 vert_num = field_0x34 << 1;
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(true);
+#endif
     for (s32 i = 0; i < mNumLines; i++) {
         GXSetArray(GX_VA_POS, ((mDoExt_3Dline_c*)((uintptr_t)lines + (mIsDrawn << 2)))->field_0x8, 0xC);
         GXSetArray(GX_VA_NRM, ((mDoExt_3Dline_c*)((uintptr_t)lines + (mIsDrawn << 2)))->field_0x10, 0x3);
@@ -2710,6 +2726,9 @@ void mDoExt_3DlineMat1_c::draw() {
         GXEnd();
         lines++;
     }
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(false);
+#endif
     GXSetTexCoordScaleManually(GX_TEXCOORD0, 0, 0, 0);
     mIsDrawn ^= (u8)1;
 }
@@ -3729,6 +3748,13 @@ J3DModel* mDoExt_J3DModel__create(J3DModelData* i_modelData, u32 i_modelFlag, u3
                     i_modelFlag = J3DMdlFlag_DifferedDLBuffer;
                 }
             }
+#if PLATFORM_PC
+            else {
+                if (i_modelFlag & J3DMdlFlag_DifferedDLBuffer) {
+                    i_modelFlag &= ~J3DMdlFlag_DifferedDLBuffer;
+                }
+            }
+#endif
 
             // Set up the model
             s32 entryModelData = model->entryModelData(i_modelData, i_modelFlag, 1);
