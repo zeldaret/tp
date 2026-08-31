@@ -56,6 +56,53 @@ namespace cr::platform::impl {
         SDL_DelayNS(static_cast<Uint64>(ns));
     }
 
+    void PlatformWindows::Delay(uint32_t ms) {
+        SDL_Delay(ms);
+    }
+
+    void PlatformWindows::PumpEvents() {
+        SDL_PumpEvents();
+    }
+
+    bool PlatformWindows::InitVideo() {
+        if (!SDL_Init(SDL_INIT_VIDEO)) {
+            LOG_INFO("SDL_Init failed: {}", SDL_GetError());
+            return false;
+        }
+        return true;
+    }
+
+    void PlatformWindows::ShowOpenFileDialog(FileDialogCallback callback, void* userdata, void* window, const FileDialogFilter* filters, int nfilters, const char* default_location, bool allow_many) {
+        SDL_ShowOpenFileDialog(
+            reinterpret_cast<SDL_DialogFileCallback>(callback),
+            userdata,
+            static_cast<SDL_Window*>(window),
+            reinterpret_cast<const SDL_DialogFileFilter*>(filters),
+            nfilters,
+            default_location,
+            allow_many
+        );
+    }
+
+    void PlatformWindows::ShowOpenFolderDialog(FileDialogCallback callback, void* userdata, void* window, const char* default_location, bool allow_many) {
+        SDL_ShowOpenFolderDialog(
+            reinterpret_cast<SDL_DialogFileCallback>(callback),
+            userdata,
+            static_cast<SDL_Window*>(window),
+            default_location,
+            allow_many
+        );
+    }
+
+    bool PlatformWindows::ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) {
+        return SDL_ShowSimpleMessageBox(
+            static_cast<Uint32>(flags),
+            title,
+            message,
+            static_cast<SDL_Window*>(window)
+        );
+    }
+
     // === Protected ===
     void PlatformWindows::InstallEmergencyExit() {
         std::signal(SIGINT, cr::platform::common::emergency_exit::HandleEmergencyExit);

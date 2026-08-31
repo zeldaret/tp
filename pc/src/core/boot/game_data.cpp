@@ -1,11 +1,6 @@
 #include <atomic>
 #include <filesystem>
 
-#include <SDL3/SDL_dialog.h>
-#include <SDL3/SDL_init.h>
-#include <SDL3/SDL_messagebox.h>
-#include <SDL3/SDL_timer.h>
-
 #include <siphon.h>
 
 #include "gcesfa/gcesfa.hpp"
@@ -17,6 +12,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/utility/log.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/core/service_locator.hpp"
 
 #include "cr/utility/region_format.hpp"
 
@@ -25,72 +21,55 @@ CR_FILENAME_LOGGER();
 #define UNCHOSEN_DATA_DIR ""
 
 struct FileDialogResult {
-    char path[512];
-    std::atomic<bool> done{false};
-    bool cancelled = false;
+    char mPath[512];
+    std::atomic<bool> mDone{false};
+    bool mCancelled = false;
 };
 
-static void SDLCALL fileDialogCallback(
+static void fileDialogCallback(
     void* userdata,
     const char* const* filelist,
     int filter)
 {
-    auto* result = static_cast<FileDialogResult*>(userdata);
+    FileDialogResult* result = static_cast<FileDialogResult*>(userdata);
+    result->mCancelled = (filelist == nullptr || filelist[0] == nullptr);
 
-    if (!filelist) {
-        result->cancelled = true;
-    } else if (!filelist[0]) {
-        result->cancelled = true;
-    } else {
-        SDL_strlcpy(
-            result->path,
-            filelist[0],
-            sizeof(result->path)
-        );
+    if(!result->mCancelled) {
+        std::snprintf(result->mPath, sizeof(result->mPath), "%s", filelist[0]);
     }
 
-    result->done.store(true, std::memory_order_release);
+    result->mDone.store(true, std::memory_order_release);
 }
 
 static bool showFilePicker(char* outPath, int size) {
-    SDL_DialogFileFilter filters[1];
-    filters[0].name = "GameCube Disc Image";
-    filters[0].pattern = "iso;gcm;ciso;gcz;wia;rvz;wbfs;nfs;tgc";
+    cr::platform::IPlatform::FileDialogFilter filters[1];
+    filters[0].mName = "GameCube Disc Image";
+    filters[0].mPattern = "iso;gcm;ciso;gcz;wia;rvz;wbfs;nfs;tgc";
 
-    FileDialogResult result = {};
-    SDL_ShowOpenFileDialog(fileDialogCallback, &result, NULL, filters, 1, NULL, false);
+    FileDialogResult result{};
+    cr::core::service_locator::GetPlatform()->ShowOpenFileDialog(fileDialogCallback, &result, nullptr, filters, 1, nullptr, false);
 
-    while (!result.done) {
-        SDL_PumpEvents();
-        SDL_Delay(10);
+    while (!result.mDone.load(std::memory_order_acquire)) {
+        cr::core::service_locator::GetPlatform()->PumpEvents();
+        cr::core::service_locator::GetPlatform()->Delay(10);
     }
 
-    if (result.cancelled || result.path[0] == '\0') return false;
-    snprintf(outPath, size, "%s", result.path);
+    if (result.mCancelled || result.mPath[0] == '\0') return false;
+    snprintf(outPath, size, "%s", result.mPath);
     return true;
 }
 
 static bool showFolderPicker(char* outPath, int size) {
-    FileDialogResult result = {};
+    FileDialogResult result{};
+    cr::core::service_locator::GetPlatform()->ShowOpenFolderDialog(fileDialogCallback, &result, nullptr, nullptr, false);
 
-    SDL_ShowOpenFolderDialog(
-        fileDialogCallback,
-        &result,
-        NULL,
-        NULL,
-        false
-    );
-
-    while (!result.done.load(std::memory_order_acquire)) {
-        SDL_PumpEvents();
-        SDL_Delay(10);
+    while (!result.mDone.load(std::memory_order_acquire)) {
+        cr::core::service_locator::GetPlatform()->PumpEvents();
+        cr::core::service_locator::GetPlatform()->Delay(10);
     }
 
-    if (result.cancelled || result.path[0] == '\0') {
-        return false;
-    }
-
-    snprintf(outPath, size, "%s", result.path);
+    if (result.mCancelled || result.mPath[0] == '\0') return false;
+    snprintf(outPath, size, "%s", result.mPath);
     return true;
 }
 
@@ -121,12 +100,13 @@ static bool dataExists() {
 bool siphonExtract(const char* path, const std::string& root) {
     LOG_INFO("Extracting GameCube disc image: {}", path);
     SiphonError err = siphon_disc_extract(
-        path, root.c_str(), REGIONS, SDL_arraysize(REGIONS),
+        path, root.c_str(), REGIONS, NUM_REGIONS,
         [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
 
     if (err != SIPHON_OK) {
         LOG_INFO("Disc extraction failed with code {}", (int)err);
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
+        cr::core::service_locator::GetPlatform()->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
             "Extraction Failed",
             "Failed to extract the game disc image.",
             NULL);
@@ -201,12 +181,12 @@ bool ensureGameAssets(const std::string& disc_location) {
     std::string isoPath;
 
     if (disc_location.empty()) {
-        if (!SDL_Init(SDL_INIT_VIDEO)) {
-            LOG_INFO("SDL_Init failed: {}", SDL_GetError());
+        if (!cr::core::service_locator::GetPlatform()->InitVideo()) {
             return false;
         }
 
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION,
+        cr::core::service_locator::GetPlatform()->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_INFORMATION,
             GAME_TITLE,
             "Game assets not found.\n\n"
             "Please select your Twilight Princess GameCube disc file.",
@@ -225,7 +205,8 @@ bool ensureGameAssets(const std::string& disc_location) {
                 break;
             }
 
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
+            cr::core::service_locator::GetPlatform()->ShowSimpleMessageBox(
+                cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                 "Invalid ISO",
                 "Not a recognized Twilight Princess disc image.\n"
                 "Supported formats: ISO, CISO, GCZ, WIA, RVZ, WBFS, NFS, TGC\n\n"
@@ -256,8 +237,8 @@ bool ensureGameAssets(const std::string& disc_location) {
 bool ensureDataDirectory() {
     if (Config::paths.data_path.value != UNCHOSEN_DATA_DIR) return true;
 
-    SDL_ShowSimpleMessageBox(
-        SDL_MESSAGEBOX_INFORMATION,
+    cr::core::service_locator::GetPlatform()->ShowSimpleMessageBox(
+        cr::platform::IPlatform::MessageBoxFlags::MSG_INFORMATION,
         GAME_TITLE,
         "Data directory not chosen.\n\n"
         "Please select your desired data directory. This is where your extracted game disc, mods, crash dumps, logs, and all data will live!",

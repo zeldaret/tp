@@ -18,6 +18,12 @@ namespace cr::platform::impl {
 
         uint64_t GetTickNS() override;
         void DelayNS(uint64_t ns) override;
+        void Delay(uint32_t ms) override;
+        void PumpEvents() override;
+        bool InitVideo() override;
+        void ShowOpenFileDialog(FileDialogCallback callback, void* userdata, void* window, const FileDialogFilter* filters, int nfilters, const char* default_location, bool allow_many) override;
+        void ShowOpenFolderDialog(FileDialogCallback callback, void* userdata, void* window, const char* default_location, bool allow_many) override;
+        bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) override;
     protected:
         void InstallEmergencyExit();
         void InstallCrashHandler();
