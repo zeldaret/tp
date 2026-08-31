@@ -344,6 +344,11 @@ J2DIndTevStage J2DMaterialFactory::newIndTevStage(int param_0, int param_1) cons
     J2DIndTevStage rv;
     if (field_0xc != NULL) {
         if (field_0xc[param_0].field_0x0 == 1) {
+#if PLATFORM_PC
+            if ((u32)param_1 >= 4) {
+                return rv;
+            }
+#endif
             return J2DIndTevStage(field_0xc[param_0].field_0x68[param_1]);
         }
     }

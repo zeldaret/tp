@@ -10,6 +10,7 @@
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JSupport/JSUMemoryStream.h"
 #include <dolphin/types.h>
+#include <string.h>
 
 J2DScreen::J2DScreen()
     : J2DPane(NULL, true, 'root', JGeometry::TBox2<f32>(JGeometry::TVec2<f32>(0, 0), JGeometry::TVec2<f32>(640, 480))), mColor() {
@@ -119,10 +120,33 @@ bool J2DScreen::getScreenInformation(JSURandomInputStream* p_stream) {
 s32 J2DScreen::makeHierarchyPanes(J2DPane* p_basePane, JSURandomInputStream* p_stream, u32 param_2,
                                   JKRArchive* p_archive) {
     J2DPane* next_pane = p_basePane;
+#if PLATFORM_PC
+    s32 lastPos = -1;
+    int samePosCnt = 0;
+#endif
 
     while (true) {
         J2DScrnBlockHeader header;
+#if PLATFORM_PC
+        s32 loopStartPos = p_stream->getPosition();
+#endif
         p_stream->peek(&header, sizeof(J2DScrnBlockHeader));
+
+#if PLATFORM_PC
+        if (loopStartPos == lastPos) {
+            samePosCnt++;
+            if (samePosCnt > 2) {
+                return 2;
+            }
+        } else {
+            samePosCnt = 0;
+        }
+        lastPos = loopStartPos;
+
+        if (header.mSize == 0 || header.mSize > 0x100000) {
+            return 2;
+        }
+#endif
 
         switch (header.mTag) {
         case 'EXT1':
@@ -360,8 +384,13 @@ bool J2DScreen::createMaterial(JSURandomInputStream* p_stream, u32 param_1, JKRA
         }
 
         if (param_1 & 0x1F0000) {
+#if PLATFORM_PC
+            u32 offset;
+            memcpy(&offset, buffer + 0x14, sizeof(offset));
+#else
             u32 offset =
                 buffer[0x14] << 0x18 | buffer[0x15] << 0x10 | buffer[0x16] << 8 | buffer[0x17];
+#endif
             ResNTAB* sec_s = (ResNTAB*)(buffer + offset);
             u16 entryNum = sec_s->mEntryNum;
             u16 lastOffset = sec_s->mEntries[entryNum - 1].mOffs;

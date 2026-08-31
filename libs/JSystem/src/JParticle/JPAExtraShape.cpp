@@ -6,6 +6,24 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include <dolphin/os.h>
 
+#if PLATFORM_PC
+#include <cmath>
+
+static inline s16 JPA_SAFE_ANGLE_S16(f32 value) {
+    if (!std::isfinite(value)) {
+        return 0;
+    }
+    f32 wrapped = std::fmod(value, 65536.0f);
+    if (wrapped < 0.0f) {
+        wrapped += 65536.0f;
+    }
+    if (wrapped > 32767.0f) {
+        wrapped -= 65536.0f;
+    }
+    return (s16)wrapped;
+}
+#endif
+
 void JPACalcScaleX(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     JPAExtraShape* esp = work->mpRes->getEsp();
     if (work->mScaleAnm < esp->getScaleInTiming()) {
@@ -91,7 +109,11 @@ void JPACalcAlphaFlickAnm(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     } else {
         alpha = esp->getAlphaBaseValue();
     }
+#if PLATFORM_PC
+    f32 wave = JMASSin(JPA_SAFE_ANGLE_S16(ptcl->mAlphaWaveRandom * ptcl->mAge * 16384.0f * (1.0f - esp->getAlphaFreq())));
+#else
     f32 wave = JMASSin(ptcl->mAlphaWaveRandom * ptcl->mAge * 16384.0f * (1.0f - esp->getAlphaFreq()));
+#endif
     alpha *= (1.0f + esp->getAlphaAmp() * (wave - 1.0f) * 0.5f) * 255.0f;
     OSf32tou8(&alpha, &ptcl->mPrmColorAlphaAnm);
 }

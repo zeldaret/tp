@@ -220,6 +220,11 @@ void TObject_composite::prepare_data_(const data::TParse_TParagraph::TData& rDat
     JUT_ASSERT(311, pContent!=NULL);
 
     data::TEComposite type = pContent->composite_type;
+#if PLATFORM_PC
+    if ((u32)type >= data::COMPOSITE_ENUM_SIZE) {
+        return;
+    }
+#endif
     const data::CompositeOperation* op = getCompositeOperation_(type);
     data::CompositeDataFunc pfn = op->getCompositeData;
     JUT_ASSERT(316, pfn!=NULL);
