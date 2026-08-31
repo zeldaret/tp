@@ -112,8 +112,13 @@ struct J3DTevStage {
     void setTexSel(u8 tex_sel) { mTevSwapModeInfo = (mTevSwapModeInfo & ~0xc) | (tex_sel << 2); }
 
     void load(u32 param_1) const {
+#if PLATFORM_PC
+        J3DGDWriteBPCmd(BSWAP32(*(u32*)&field_0x0));
+        J3DGDWriteBPCmd(BSWAP32(*(u32*)&field_0x4));
+#else
         J3DGDWriteBPCmd(*(u32*)&field_0x0);
         J3DGDWriteBPCmd(*(u32*)&field_0x4);
+#endif
     }
 
     J3DTevStage& operator=(const J3DTevStage& other) {
@@ -299,6 +304,11 @@ struct J3DTexCoord;
 void loadNBTScale(J3DNBTScale& param_0);
 void loadTexCoordGens(u32 param_0, J3DTexCoord* param_1);
 void loadTexNo(u32 param_0, u16 const& param_1);
+#if PLATFORM_PC
+class J3DTexture;
+class J3DTevBlock;
+void j3dLoadTevBlockTexturesPC(J3DTevBlock* pTevBlock, J3DTexture* pTexture);
+#endif
 void patchTexNo_PtrToIdx(u32 texID, u16 const& idx);
 bool isTexNoReg(void* param_0);
 u16 getTexNoReg(void* param_0);

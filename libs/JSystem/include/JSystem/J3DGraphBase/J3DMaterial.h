@@ -8,6 +8,7 @@
 
 class J3DJoint;
 class J3DMaterialAnm;
+class J3DTexture;
 
 /**
  * @ingroup jsystem-j3d
@@ -26,6 +27,9 @@ public:
     static u32 calcSizeIndBlock(int);
     static u32 calcSizePEBlock(u32, u32);
     void initialize();
+#if PLATFORM_PC
+    void loadTexturesPC();
+#endif
     u32 countDLSize();
     void makeDisplayList_private(J3DDisplayListObj*);
     void setCurrentMtx();

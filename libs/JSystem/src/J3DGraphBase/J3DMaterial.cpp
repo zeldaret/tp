@@ -2,6 +2,9 @@
 
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "JSystem/J3DGraphBase/J3DGD.h"
+#include "JSystem/J3DGraphBase/J3DSys.h"
+#include "JSystem/J3DGraphBase/J3DTevs.h"
+#include "JSystem/J3DGraphBase/J3DTexture.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
 J3DColorBlock* J3DMaterial::createColorBlock(u32 flags) {
@@ -216,9 +219,18 @@ void J3DMaterial::makeSharedDisplayList() {
     makeDisplayList_private(mSharedDLObj);
 }
 
+#if PLATFORM_PC
+void J3DMaterial::loadTexturesPC() {
+    j3dLoadTevBlockTexturesPC(mTevBlock, j3dSys.getTexture());
+}
+#endif
+
 void J3DMaterial::load() {
     j3dSys.setMaterialMode(mMaterialMode);
     if (!j3dSys.checkFlag(2)) {
+#if PLATFORM_PC
+        loadTexturesPC();
+#endif
         loadNBTScale(*mTexGenBlock->getNBTScale());
     }
 }
@@ -227,6 +239,9 @@ void J3DMaterial::loadSharedDL() {
     j3dSys.setMaterialMode(mMaterialMode);
     if (!j3dSys.checkFlag(2)) {
         mSharedDLObj->callDL();
+#if PLATFORM_PC
+        loadTexturesPC();
+#endif
         loadNBTScale(*mTexGenBlock->getNBTScale());
     }
 }
@@ -378,12 +393,19 @@ void J3DPatchedMaterial::load() {
     if (j3dSys.checkFlag(2)) {
         return;
     }
+#if PLATFORM_PC
+    loadTexturesPC();
+#endif
 }
 
 void J3DPatchedMaterial::loadSharedDL() {
     j3dSys.setMaterialMode(mMaterialMode);
-    if (!j3dSys.checkFlag(0x02))
+    if (!j3dSys.checkFlag(0x02)) {
         mSharedDLObj->callDL();
+#if PLATFORM_PC
+        loadTexturesPC();
+#endif
+    }
 }
 
 void J3DPatchedMaterial::reset() {}
@@ -403,12 +425,19 @@ void J3DLockedMaterial::load() {
     if (j3dSys.checkFlag(2)) {
         return;
     }
+#if PLATFORM_PC
+    loadTexturesPC();
+#endif
 }
 
 void J3DLockedMaterial::loadSharedDL() {
     j3dSys.setMaterialMode(mMaterialMode);
-    if (!j3dSys.checkFlag(0x02))
+    if (!j3dSys.checkFlag(0x02)) {
         mSharedDLObj->callDL();
+#if PLATFORM_PC
+        loadTexturesPC();
+#endif
+    }
 }
 
 void J3DLockedMaterial::patch() {}
