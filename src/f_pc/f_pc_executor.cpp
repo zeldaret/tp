@@ -30,6 +30,11 @@ BOOL fpcEx_IsExist(fpc_ProcID i_id) {
 }
 
 int fpcEx_Execute(base_process_class* i_proc) {
+#if PLATFORM_PC
+    if (i_proc == NULL) {
+        return 0;
+    }
+#endif
     if (i_proc->state.init_state != 2 || fpcPause_IsEnable(i_proc, 1) == TRUE)
         return 0;
 
@@ -37,9 +42,27 @@ int fpcEx_Execute(base_process_class* i_proc) {
 }
 
 int fpcEx_ToLineQ(base_process_class* i_proc) {
+#if PLATFORM_PC
+    if (i_proc == NULL) {
+        return 0;
+    }
+
+    if (i_proc->layer_tag.layer == NULL) {
+        return 0;
+    }
+
+    int tag_in_use = FALSE;
+    if (i_proc->layer_tag.layer->process_node != NULL) {
+        base_process_class* process = &i_proc->layer_tag.layer->process_node->base;
+        tag_in_use = cTg_IsUse(&process->line_tag_.base);
+    }
+
+    if (i_proc->layer_tag.layer->layer_id == fpcLy_ROOT_e || tag_in_use == TRUE) {
+#else
     base_process_class* process = &i_proc->layer_tag.layer->process_node->base;
 
     if (i_proc->layer_tag.layer->layer_id == fpcLy_ROOT_e || cTg_IsUse(&process->line_tag_.base) == TRUE) {
+#endif
         int var_r28 = i_proc->priority.current_info.list_id;
         if (fpcLnTg_ToQueue(&i_proc->line_tag_, var_r28) == 0) {
             fpcLyTg_QueueTo(&i_proc->layer_tag);
@@ -73,6 +96,11 @@ int fpcEx_ExecuteQTo(base_process_class* i_proc) {
 }
 
 int fpcEx_ToExecuteQ(base_process_class* i_proc) {
+#if PLATFORM_PC
+    if (i_proc == NULL) {
+        return 0;
+    }
+#endif
     process_priority_class* priority = &i_proc->priority;
     if (fpcLyTg_ToQueue(&i_proc->layer_tag, priority->current_info.layer_id, priority->current_info.list_id, priority->current_info.list_priority) == 1) {
         fpcEx_ToLineQ(i_proc);

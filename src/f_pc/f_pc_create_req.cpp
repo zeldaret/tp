@@ -94,6 +94,13 @@ BOOL fpcCtRq_Do(create_request* i_request) {
 
     switch (phase) {
     case cPhs_COMPLEATE_e: {
+#if PLATFORM_PC
+        if (i_request->process == NULL) {
+            fpcCtRq_CreateQTo(i_request);
+            cMl::free(i_request);
+            return TRUE;
+        }
+#endif
         if (fpcEx_ToExecuteQ(i_request->process) == 0)
             return fpcCtRq_Cancel(i_request);
         else

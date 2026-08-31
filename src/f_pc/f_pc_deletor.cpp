@@ -17,6 +17,11 @@ BOOL fpcDt_IsComplete() {
 }
 
 int fpcDt_deleteMethod(base_process_class* i_proc) {
+#if PLATFORM_PC
+    if (i_proc == NULL) {
+        return 1;
+    }
+#endif
     fpc_ProcID id = i_proc->id;
     layer_class* layer = i_proc->delete_tag.layer;
     s16 profname = i_proc->profname;
