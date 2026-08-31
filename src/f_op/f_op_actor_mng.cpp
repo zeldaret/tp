@@ -444,6 +444,10 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                   procNameString, i_size);
     }
 
+#if PLATFORM_PC
+    i_size = 0;
+#endif
+
     if (i_size != 0) {
         i_size = ALIGN_NEXT(i_size, 0x10);
     }
