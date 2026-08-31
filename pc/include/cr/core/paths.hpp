@@ -21,6 +21,4 @@ public:
     static void EnsureDirectory(const std::filesystem::path& path);
 };
 
-FILE* pc_fopen(const char* path, const char* mode);
-
 #endif
