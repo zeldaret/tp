@@ -19,6 +19,6 @@ void cr::rf::input::init() {
 }
 
 void cr::rf::input::tick() {
-        rainfall::pad::TickAll();
-        rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::TickAll();
+    rainfall::pad::UpdateGamepadAssignments();
 }
