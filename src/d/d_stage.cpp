@@ -468,6 +468,11 @@ void* dStage_roomControl_c::roomDzs_c::add(u8 i_no, u8 roomNo) {
 
         u32 expandSize =
             dLib_getExpandSizeFromAramArchive(dComIfGp_getFieldMapArchive2(), (const char*)dzsName);
+#if PLATFORM_PC
+        if (expandSize == 0) {
+            return NULL;
+        }
+#endif
         JUT_ASSERT(1172, expandSize);
         OS_REPORT("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ <%s> <%d>\n", dzsName, expandSize);
         *dzs = mDoExt_getArchiveHeap()->alloc(expandSize, -0x20);
@@ -476,6 +481,13 @@ void* dStage_roomControl_c::roomDzs_c::add(u8 i_no, u8 roomNo) {
         if (*dzs != NULL) {
             u32 readSize = dComIfGp_getFieldMapArchive2()->readResource(*dzs, expandSize, dzsName);
             JUT_ASSERT(1186, readSize <= expandSize);
+#if PLATFORM_PC
+            if (readSize == 0) {
+                mDoExt_getArchiveHeap()->free(*dzs);
+                *dzs = NULL;
+                return NULL;
+            }
+#endif
         }
     }
 
@@ -514,6 +526,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("NoneCam", fpcNm_CAMERA_e,            -1),
     OBJNAME("NormCam", fpcNm_CAMERA_e,            -1),
     OBJNAME("Link",    fpcNm_ALINK_e,             -1),
+    { {'d','e','m','o','9','8','_','0'}, fpcNm_MOVIE_PLAYER_e, 98 },
     OBJNAME("carry00", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry01", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry02", fpcNm_Obj_Carry_e,         -1),
@@ -1507,7 +1520,7 @@ dStage_objectNameInf* dStage_searchName(char const* objName) {
     dStage_objectNameInf* obj = l_objectName;
 
     for (u32 i = 0; i < ARRAY_SIZEU(l_objectName); i++) {
-        if (!strcmp(obj->name, objName)) {
+        if (!strncmp(obj->name, objName, 8)) {
             return obj;
         }
         obj++;
@@ -2797,6 +2810,14 @@ int dStage_RoomCheck(cBgS_GndChk* gndChk) {
         dComIfGp_roomControl_setTimePass(dStage_roomRead_dt_c_GetTimePass(*room->m_entries[dComIfGp_roomControl_getStayNo()]));
 
         roomRead_data_class* room_data = room->m_entries[roomReadId];
+#if PLATFORM_PC
+        if (room_data == NULL) {
+            return 1;
+        }
+        if (room_data->m_rooms == NULL) {
+            return 1;
+        }
+#endif
         return dComIfGp_roomControl_loadRoom(room_data->num, room_data->m_rooms, false);
     }
 
