@@ -88,9 +88,13 @@ void mDoMemCd_Ctrl_c::ThdInit() {
 
     OSInitMutex(&mMutex);
     OSInitCond(&mCond);
+    #if PLATFORM_PC
+    attach();
+    #else
     OSCreateThread(&MemCardThread, (void*(*)(void*))mDoMemCd_main, NULL, MemCardStack + sizeof(MemCardStack),
                    sizeof(MemCardStack), OSGetThreadPriority(OSGetCurrentThread()) + 1, 1);
     OSResumeThread(&MemCardThread);
+    #endif
 
     // "Memory Card Thread Init\n"
     OS_REPORT("メモリーカードスレッド起動\n");
@@ -178,12 +182,16 @@ void mDoMemCd_Ctrl_c::update() {
 }
 
 void mDoMemCd_Ctrl_c::load() {
+    #if PLATFORM_PC
+    restore();
+    #else
     if (OSTryLockMutex(&mMutex)) {
         field_0x1fc8 = 0;
         mCardCommand = COMM_RESTORE_e;
         OSUnlockMutex(&mMutex);
         OSSignalCond(&mCond);
     }
+    #endif
 }
 
 #if !PLATFORM_SHIELD
@@ -233,6 +241,10 @@ s32 mDoMemCd_Ctrl_c::LoadSync(void* i_buffer, u32 i_size, u32 i_position) {
 }
 
 void mDoMemCd_Ctrl_c::save(void* i_buffer, u32 i_size, u32 i_position) {
+    #if PLATFORM_PC
+    memcpy(&mData[i_position], i_buffer, i_size);
+    store();
+    #else
     if (OSTryLockMutex(&mMutex)) {
         memcpy(&mData[i_position], i_buffer, i_size);
         field_0x1fc8 = 0;
@@ -240,16 +252,17 @@ void mDoMemCd_Ctrl_c::save(void* i_buffer, u32 i_size, u32 i_position) {
         OSUnlockMutex(&mMutex);
         OSSignalCond(&mCond);
     }
+    #endif
 }
 
 #if !PLATFORM_SHIELD
 void mDoMemCd_Ctrl_c::store() {
     CARDFileInfo file;
-    s32 ret;
+    s32 ret = CARD_RESULT_NOFILE;
     field_0x1fc8 = 0;
 
     if (mCardState == CARD_STATE_NO_FILE_e) {
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         ret = CARDCreate(mChannel, "gczelda2", CARD_FILE_SIZE, &file);
         #else
         ret = CARDCreate(mChannel, "zeldaTp.dat", CARD_FILE_SIZE, &file);
@@ -363,11 +376,15 @@ u32 mDoMemCd_Ctrl_c::getStatus(u32) {
 }
 
 void mDoMemCd_Ctrl_c::command_format() {
+    #if PLATFORM_PC
+    format();
+    #else
     if (OSTryLockMutex(&mMutex)) {
         mCardCommand = COMM_FORMAT_e;
         OSUnlockMutex(&mMutex);
         OSSignalCond(&mCond);
     }
+    #endif
 }
 
 #if !PLATFORM_SHIELD
@@ -448,12 +465,17 @@ void mDoMemCd_Ctrl_c::attach() {
 }
 
 void mDoMemCd_Ctrl_c::command_attach() {
+    #if PLATFORM_PC
+    mCardState = CARD_STATE_13_e;
+    attach();
+    #else
     if (OSTryLockMutex(&mMutex)) {
         mCardState = CARD_STATE_13_e;
         mCardCommand = COMM_ATTACH_e;
         OSUnlockMutex(&mMutex);
         OSSignalCond(&mCond);
     }
+    #endif
 }
 
 void mDoMemCd_Ctrl_c::detach() {
