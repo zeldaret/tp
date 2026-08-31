@@ -149,6 +149,11 @@ s32 fopAcM_SearchByID(fpc_ProcID i_actorID, fopAc_ac_c** i_outActor) {
         *i_outActor = NULL;
     } else {
         *i_outActor = (fopAc_ac_c*)fopAcIt_Judge((fopAcIt_JudgeFunc)fpcSch_JudgeByID, &i_actorID);
+#if PLATFORM_PC
+        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
+            *i_outActor = NULL;
+        }
+#endif
         if (*i_outActor == NULL) {
             return 0;
         }
@@ -164,6 +169,11 @@ s32 fopAcM_SearchByName(s16 i_procName, fopAc_ac_c** i_outActor) {
         if (fpcM_IsCreating(fopAcM_GetID(*i_outActor))) {
             *i_outActor = NULL;
         }
+#if PLATFORM_PC
+        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
+            *i_outActor = NULL;
+        }
+#endif
         return 1;
     }
 }
@@ -1003,10 +1013,40 @@ cull_sphere l_cullSizeSphere[fopAc_CULLSPHERE_MAX_e] = {
 
 s32 fopAcM_cullingCheck(fopAc_ac_c const* i_actor) {
     MtxP mtx_p;
+    Mtx concat_mtx;
+#if PLATFORM_PC
+    {
+        int unset_cull_size = fopAcM_GetCullSize(i_actor);
+        if (unset_cull_size == fopAc_CULLBOX_CUSTOM_e) {
+            const cull_box& unset_box = i_actor->cull.box;
+            if (unset_box.min.x == 0.0f && unset_box.min.y == 0.0f && unset_box.min.z == 0.0f &&
+                unset_box.max.x == 0.0f && unset_box.max.y == 0.0f && unset_box.max.z == 0.0f)
+            {
+                return 0;
+            }
+        } else if (unset_cull_size == fopAc_CULLSPHERE_CUSTOM_e) {
+            if (i_actor->cull.sphere.radius <= 0.0f) {
+                return 0;
+            }
+        }
+    }
+#endif
     if (fopAcM_GetMtx(i_actor) == NULL) {
+#if PLATFORM_PC
+        int cull_size = fopAcM_GetCullSize(i_actor);
+        if (cull_size == fopAc_CULLBOX_CUSTOM_e || cull_size == fopAc_CULLSPHERE_CUSTOM_e) {
+            mtx_p = j3dSys.getViewMtx();
+        } else {
+            Mtx transMtx;
+            MTXTrans(transMtx, i_actor->current.pos.x, i_actor->current.pos.y,
+                     i_actor->current.pos.z);
+            cMtx_concat(j3dSys.getViewMtx(), transMtx, concat_mtx);
+            mtx_p = concat_mtx;
+        }
+#else
         mtx_p = j3dSys.getViewMtx();
+#endif
     } else {
-        Mtx concat_mtx;
         cMtx_concat(j3dSys.getViewMtx(), fopAcM_GetMtx(i_actor), concat_mtx);
         mtx_p = concat_mtx;
     }
@@ -1854,6 +1894,11 @@ fpc_ProcID fopAcM_createWarpHole(const cXyz* i_pos, const csXyz* i_angle, int i_
 void* enemySearchJugge(void* i_actor, void* i_data) {
     if (i_actor != NULL && fopAcM_IsActor(i_actor) && fopAcM_GetGroup((fopAc_ac_c*)i_actor) == fopAc_ENEMY_e)
     {
+#if PLATFORM_PC
+        if (((base_process_class*)i_actor)->state.init_state >= 3) {
+            return NULL;
+        }
+#endif
         return i_actor;
     } else {
         return NULL;
@@ -1994,6 +2039,11 @@ BOOL fopAcM_otoCheck(fopAc_ac_c const* i_actor, f32 param_1) {
 }
 
 BOOL fopAcM_otherBgCheck(fopAc_ac_c const* param_0, fopAc_ac_c const* param_1) {
+#if PLATFORM_PC
+    if (param_0 == NULL || param_1 == NULL) {
+        return TRUE;
+    }
+#endif
     dBgS_LinChk linChk;
     cXyz _;
     cXyz start;
