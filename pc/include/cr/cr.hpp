@@ -1,6 +1,7 @@
 #pragma once
 
 #include "rainfall/render/rf/rf_renderer.h"
+#include "cr/boot/assets/setup.hpp"
 #include <string>
 
 namespace cr {
@@ -13,9 +14,5 @@ namespace cr {
             void init();
             void rcvEvents(void* event);
         }
-    }
-
-    namespace assets {
-        bool setup(const std::string& disc_location);
     }
 }
