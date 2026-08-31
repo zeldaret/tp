@@ -14,7 +14,7 @@ actor_process_profile_definition2 g_profile_PATH_LINE = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_PATH_LINE_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000574,
+    /* Size         */ sizeof(fopAc_ac_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
