@@ -9,7 +9,7 @@
 #define FB_HEIGHT_BASE (448)
 #if WIDESCREEN_SUPPORT
 #define FB_WIDTH  (640)
-#define FB_HEIGHT (456)
+#define FB_HEIGHT (480)
 #else
 #define FB_WIDTH  FB_WIDTH_BASE
 #define FB_HEIGHT FB_HEIGHT_BASE

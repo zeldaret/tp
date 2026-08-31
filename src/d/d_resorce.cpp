@@ -18,6 +18,9 @@
 #include "m_Do/m_Do_graphic.h"
 #include <cstdio>
 #include <cstring>
+#if PLATFORM_PC
+#include "rainfall/heap_diag.h"
+#endif
 
 dRes_info_c::dRes_info_c() {
     mCount = 0;
@@ -35,6 +38,12 @@ dRes_info_c::~dRes_info_c() {
     } else if (mArchive != NULL) {
         deleteArchiveRes();
         if (mDataHeap != NULL) {
+#if PLATFORM_PC
+            uintptr_t crStart = (uintptr_t)mDataHeap->getStartAddr();
+            uintptr_t crEnd = crStart + (uintptr_t)mDataHeap->getSize();
+            rfTextureCacheInvalidateRange(crStart, crEnd);
+            rfDLCacheInvalidateRange((const void*)crStart, (const void*)crEnd);
+#endif
             mDoExt_destroySolidHeap(mDataHeap);
             mDataHeap = NULL;
             mArchive->unmount();
