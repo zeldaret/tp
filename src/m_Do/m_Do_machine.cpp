@@ -91,13 +91,23 @@ static u32 heapErrors;
 #if VERSION == VERSION_GCN_USA || VERSION == VERSION_GCN_JPN
 GXRenderModeObj g_ntscZeldaIntDf = {
     VI_TVMODE_NTSC_INT,
+#if PLATFORM_PC
     640,
-    456,
-    456,
+    480,
+    480,
+    0,
+    0,
+    640,
+    480,
+#else
+    608,
+    448,
+    448,
     27,
     16,
     666,
     448,
+#endif
     VI_XFBMODE_DF,
     0,
     0,
@@ -118,13 +128,23 @@ GXRenderModeObj g_ntscZeldaIntDf = {
 
 GXRenderModeObj g_ntscZeldaProg = {
     VI_TVMODE_NTSC_PROG,
+#if PLATFORM_PC
     640,
-    456,
-    456,
+    480,
+    480,
+    0,
+    0,
+    640,
+    480,
+#else
+    608,
+    448,
+    448,
     27,
     16,
     666,
     448,
+#endif
     VI_XFBMODE_SF,
     0,
     0,
@@ -845,7 +865,7 @@ int mDoMch_Create() {
     #endif
 
     #if PLATFORM_PC
-    arenaSize = 32 * 1024 * 1024;
+    arenaSize = 128 * 1024 * 1024;
     commandHeapSize *= 2;
     archiveHeapSize *= 2;
     j2dHeapSize *= 8;
