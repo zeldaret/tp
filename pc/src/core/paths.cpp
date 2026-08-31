@@ -2,6 +2,21 @@
 #include "cr/core/config/config.hpp"
 #include <rainfall/platform.h>
 
+#ifdef _WIN32
+#include "cr/core/platform/windows.hpp"
+FILE* pc_fopen(const char* path, const char* mode) {
+    wchar_t wpath[1024];
+    wchar_t wmode[16];
+    MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath, 1024);
+    MultiByteToWideChar(CP_UTF8, 0, mode, -1, wmode, 16);
+    return _wfopen(wpath, wmode);
+}
+#else
+FILE* pc_fopen(const char* path, const char* mode) {
+    return fopen(path, mode);
+}
+#endif
+
 namespace fs = std::filesystem;
 
 bool Paths::IsDirectoryWritable(const fs::path& path) {
