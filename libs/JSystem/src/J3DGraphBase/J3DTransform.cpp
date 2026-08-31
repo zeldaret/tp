@@ -5,6 +5,10 @@
 #include "JSystem/JMath/JMATrigonometric.h"
 #include "JSystem/JMath/JMath.h"
 
+#ifndef __MWERKS__
+u32 j3dGQR7Value = 0;
+#endif
+
 void __MTGQR7(__REGISTER u32 v) {
 #ifdef __MWERKS__
     // clang-format off
@@ -12,6 +16,8 @@ void __MTGQR7(__REGISTER u32 v) {
 	    mtspr GQR7, v
     }
     // clang-format on
+#else
+    j3dGQR7Value = v;
 #endif
 }
 
@@ -29,6 +35,8 @@ inline f32 J3D_sqrtf(__REGISTER f32 x) {
 	if (x > 0.0f) {
 #ifdef __MWERKS__ // clang-format off
 		asm { frsqrte recip, x }
+#else
+		recip = __frsqrtes((double)x);
 #endif // clang-format on
 		return recip * x;
 	}
@@ -159,6 +167,30 @@ lbl_8005F118:
 	li       r3, 1
 	psq_st   f8, 32(r4), 1, 0
 	blr
+#else
+    f32 a00 = src[0][0], a01 = src[0][1], a02 = src[0][2];
+    f32 a10 = src[1][0], a11 = src[1][1], a12 = src[1][2];
+    f32 a20 = src[2][0], a21 = src[2][1], a22 = src[2][2];
+
+    f32 det = a00 * (a11 * a22 - a12 * a21)
+            - a01 * (a10 * a22 - a12 * a20)
+            + a02 * (a10 * a21 - a11 * a20);
+
+    if (det == 0.0f) {
+        return;
+    }
+
+    f32 invDet = 1.0f / det;
+
+    dst[0][0] = (a11 * a22 - a12 * a21) * invDet;
+    dst[0][1] = (a12 * a20 - a10 * a22) * invDet;
+    dst[0][2] = (a10 * a21 - a11 * a20) * invDet;
+    dst[1][0] = (a02 * a21 - a01 * a22) * invDet;
+    dst[1][1] = (a00 * a22 - a02 * a20) * invDet;
+    dst[1][2] = (a01 * a20 - a00 * a21) * invDet;
+    dst[2][0] = (a01 * a12 - a02 * a11) * invDet;
+    dst[2][1] = (a02 * a10 - a00 * a12) * invDet;
+    dst[2][2] = (a00 * a11 - a01 * a10) * invDet;
 #endif // clang-format on
 }
 
@@ -327,6 +359,10 @@ ASM void J3DScaleNrmMtx(__REGISTER Mtx mtx, const __REGISTER Vec& scl) {
 	fmuls  f4, fp1, fp3
 	stfs   f4, 40(mtx)
 	blr
+#else
+    mtx[0][0] *= scl.x; mtx[0][1] *= scl.y; mtx[0][2] *= scl.z;
+    mtx[1][0] *= scl.x; mtx[1][1] *= scl.y; mtx[1][2] *= scl.z;
+    mtx[2][0] *= scl.x; mtx[2][1] *= scl.y; mtx[2][2] *= scl.z;
 #endif // clang-format on
 }
 
@@ -353,6 +389,10 @@ ASM void J3DScaleNrmMtx33(__REGISTER Mtx33 mtx, const __REGISTER Vec& scale) {
 	psq_st   f4, 24(mtx), 0, 0
 	stfs     f5, 0x20(mtx)
 	blr
+#else
+    mtx[0][0] *= scale.x; mtx[0][1] *= scale.y; mtx[0][2] *= scale.z;
+    mtx[1][0] *= scale.x; mtx[1][1] *= scale.y; mtx[1][2] *= scale.z;
+    mtx[2][0] *= scale.x; mtx[2][1] *= scale.y; mtx[2][2] *= scale.z;
 #endif // clang-format on
 }
 
@@ -431,6 +471,15 @@ ASM void J3DMtxProjConcat(__REGISTER Mtx mtx1, __REGISTER Mtx mtx2, __REGISTER M
 	ps_madd  f0, f9, f13, f0
 	psq_st   f0, 40(dst), 0, 0
 	blr
+#else
+    const f32 (*b)[4] = (const f32 (*)[4])mtx2;
+    for (int r = 0; r < 3; r++) {
+        f32 a0 = mtx1[r][0], a1 = mtx1[r][1], a2 = mtx1[r][2], a3 = mtx1[r][3];
+        dst[r][0] = a0 * b[0][0] + a1 * b[1][0] + a2 * b[2][0] + a3 * b[3][0];
+        dst[r][1] = a0 * b[0][1] + a1 * b[1][1] + a2 * b[2][1] + a3 * b[3][1];
+        dst[r][2] = a0 * b[0][2] + a1 * b[1][2] + a2 * b[2][2] + a3 * b[3][2];
+        dst[r][3] = a0 * b[0][3] + a1 * b[1][3] + a2 * b[2][3] + a3 * b[3][3];
+    }
 #endif // clang-format on
 }
 
