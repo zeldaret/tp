@@ -56,6 +56,10 @@ namespace cr::platform::impl {
         SDL_DelayNS(static_cast<Uint64>(ns));
     }
 
+    uint64_t PlatformWindows::GetTicks() {
+        return static_cast<uint64_t>(SDL_GetTicks());
+    }
+
     void PlatformWindows::Delay(uint32_t ms) {
         SDL_Delay(ms);
     }

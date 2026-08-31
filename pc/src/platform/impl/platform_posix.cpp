@@ -70,6 +70,10 @@ namespace cr::platform::impl {
         SDL_DelayNS(static_cast<Uint64>(ns));
     }
 
+    uint64_t PlatformPosix::GetTicks() {
+        return static_cast<uint64_t>(SDL_GetTicks());
+    }
+
     void PlatformPosix::Delay(uint32_t ms) {
         SDL_Delay(ms);
     }

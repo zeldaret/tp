@@ -31,6 +31,7 @@ namespace cr::platform {
 
         virtual uint64_t GetTickNS() = 0;
         virtual void DelayNS(uint64_t ns) = 0;
+        virtual uint64_t GetTicks() = 0;
         virtual void Delay(uint32_t ms) = 0;
         virtual void PumpEvents() = 0;
 

@@ -18,6 +18,7 @@ namespace cr::platform::impl {
 
         uint64_t GetTickNS() override;
         void DelayNS(uint64_t ns) override;
+        uint64_t GetTicks() override;
         void Delay(uint32_t ms) override;
         void PumpEvents() override;
         bool InitVideo() override;
