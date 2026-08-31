@@ -6,6 +6,36 @@
 #include "JSystem/JMath/JMATrigonometric.h"
 #include <dolphin/base/PPCArch.h>
 
+#if PLATFORM_PC
+#include <cstring>
+
+static inline u32 J3DPcClusterSwap32(u32 v) {
+    return (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
+}
+
+static inline f32 J3DPcClusterLoadBE(const f32* p) {
+    u32 raw;
+    memcpy(&raw, p, sizeof(raw));
+    raw = J3DPcClusterSwap32(raw);
+    f32 out;
+    memcpy(&out, &raw, sizeof(out));
+    return out;
+}
+
+static inline void J3DPcClusterStoreBE(f32* p, f32 v) {
+    u32 raw;
+    memcpy(&raw, &v, sizeof(raw));
+    raw = J3DPcClusterSwap32(raw);
+    memcpy(p, &raw, sizeof(raw));
+}
+
+#define J3D_CLUSTER_LOAD_ARRAY(p) J3DPcClusterLoadBE(p)
+#define J3D_CLUSTER_STORE_ARRAY(p, v) J3DPcClusterStoreBE(p, v)
+#else
+#define J3D_CLUSTER_LOAD_ARRAY(p) (*(p))
+#define J3D_CLUSTER_STORE_ARRAY(p, v) (void)(*(p) = (v))
+#endif
+
 J3DDeformData::J3DDeformData() {
     mClusterNum = 0;
     mClusterKeyNum = 0;
@@ -96,9 +126,9 @@ void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_clus
 
     for (int i = 0; i < posNum; i++) {
         int index = iVar9[i] * 3;
-        vtxPosArray[index] = 0.0f;
-        vtxPosArray[index + 1] = 0.0f;
-        vtxPosArray[index + 2] = 0.0f;
+        J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index], 0.0f);
+        J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index + 1], 0.0f);
+        J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index + 2], 0.0f);
     }
 
     f32 local_58[2] = {1.0f, -1.0f};
@@ -118,9 +148,15 @@ void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_clus
             deform0 *= local_58[((uVar8 & 0x8000) >> 0xF)];
             deform1 *= local_58[((uVar8 & 0x4000) >> 0xE)];
             deform2 *= local_58[((uVar8 & 0x2000) >> 0xD)];
-            vtxPosArray[index] += deform0 * i_weights[j];
-            vtxPosArray[index + 1] += deform1 * i_weights[j];
-            vtxPosArray[index + 2] += deform2 * i_weights[j];
+            J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index],
+                                    J3D_CLUSTER_LOAD_ARRAY(&vtxPosArray[index]) +
+                                        deform0 * i_weights[j]);
+            J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index + 1],
+                                    J3D_CLUSTER_LOAD_ARRAY(&vtxPosArray[index + 1]) +
+                                        deform1 * i_weights[j]);
+            J3D_CLUSTER_STORE_ARRAY(&vtxPosArray[index + 2],
+                                    J3D_CLUSTER_LOAD_ARRAY(&vtxPosArray[index + 2]) +
+                                        deform2 * i_weights[j]);
         }
     }
 }
@@ -204,21 +240,24 @@ void J3DDeformer::deform_VtxNrmF32(J3DVertexBuffer* i_buffer, J3DCluster* i_clus
             }
 
             if (angle <= i_cluster->mMinAngle) {
-                vtxNrmArray[index] = vec.x;
-                vtxNrmArray[index + 1] = vec.y;
-                vtxNrmArray[index + 2] = vec.z;
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index], vec.x);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 1], vec.y);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 2], vec.z);
             } else if (angle > i_cluster->mMaxAngle) {
-                vtxNrmArray[index] = iVar13[iVar4 * 3];
-                vtxNrmArray[index + 1] = iVar13[iVar4 * 3 + 1];
-                vtxNrmArray[index + 2] = iVar13[iVar4 * 3 + 2];
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index], iVar13[iVar4 * 3]);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 1], iVar13[iVar4 * 3 + 1]);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 2], iVar13[iVar4 * 3 + 2]);
             } else {
                 f32 weights[2];
                 weights[0] = (angle - i_cluster->mMinAngle)
                     / (i_cluster->mMaxAngle - i_cluster->mMinAngle);
                 weights[1] = 1.0f - weights[0];
-                vtxNrmArray[index] = weights[0] * iVar13[index2] + weights[1] * vec.x;
-                vtxNrmArray[index + 1] = weights[0] * iVar13[index2 + 1] + weights[1] * vec.y;
-                vtxNrmArray[index + 2] = weights[0] * iVar13[index2 + 2] + weights[1] * vec.z;
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index],
+                                        weights[0] * iVar13[index2] + weights[1] * vec.x);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 1],
+                                        weights[0] * iVar13[index2 + 1] + weights[1] * vec.y);
+                J3D_CLUSTER_STORE_ARRAY(&vtxNrmArray[index + 2],
+                                        weights[0] * iVar13[index2 + 2] + weights[1] * vec.z);
             }
         }
     }
@@ -231,14 +270,30 @@ void J3DDeformer::deform(J3DVertexBuffer* i_buffer, u16 param_1, f32* i_weights)
         JUT_ASSERT_MSG(512, i_buffer->getVertexData()->getVtxPosType() == 4, "Error : Invalid Verex Format");
         if (i_buffer->getVertexData()->getVtxPosType() == 4) {
             J3DCluster* cluster = mDeformData->getClusterPointer(param_1);
-            u16 offset = 0;
-            J3DClusterKey* clusterKey = NULL;
-
-            for (u16 i = 0; i < param_1; i++) {
-                offset += mDeformData->getClusterPointer(i)->mKeyNum + 1;
+#if PLATFORM_PC
+            J3DClusterKey* keyBase = mDeformData->getClusterKeyPointer(0);
+            int totalKeys = mDeformData->getClusterKeyNum();
+            J3DClusterKey* clusterKey = cluster->mClusterKey;
+            bool keyBaseValid = false;
+            if (clusterKey != NULL && keyBase != NULL) {
+                ptrdiff_t keyIdx = clusterKey - keyBase;
+                keyBaseValid = (keyIdx >= 0 && keyIdx + cluster->mKeyNum <= totalKeys);
             }
-
-            clusterKey = mDeformData->getClusterKeyPointer(offset);
+            if (!keyBaseValid) {
+                u16 keyOffset = 0;
+                for (u16 i = 0; i < param_1; i++) {
+                    keyOffset += mDeformData->getClusterPointer(i)->mKeyNum;
+                }
+                clusterKey = (keyBase != NULL && keyOffset + cluster->mKeyNum <= totalKeys)
+                                 ? &keyBase[keyOffset]
+                                 : NULL;
+            }
+            if (clusterKey == NULL) {
+                return;
+            }
+#else
+            J3DClusterKey* clusterKey = cluster->mClusterKey;
+#endif
             
             int var_r23 = cluster->mKeyNum;
             normalizeWeight(var_r23, i_weights);

@@ -1,0 +1,21 @@
+#include "dolphin/types.h"
+
+#include "rainfall/render/gx/gx.h"
+#include "rainfall/render/gx/gx_internal.h"
+#include "rainfall/render/gx/gx_state.h"
+
+extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB)
+{
+	GXSetCurrentMtx(regA & 0x3F);
+
+	g_gxSubmitState.texCoordGens[0].mtx = (GXTexMtx)((regA >> 6) & 0x3F);
+	g_gxSubmitState.texCoordGens[1].mtx = (GXTexMtx)((regA >> 12) & 0x3F);
+	g_gxSubmitState.texCoordGens[2].mtx = (GXTexMtx)((regA >> 18) & 0x3F);
+	g_gxSubmitState.texCoordGens[3].mtx = (GXTexMtx)((regA >> 24) & 0x3F);
+	g_gxSubmitState.texCoordGens[4].mtx = (GXTexMtx)(regB & 0x3F);
+	g_gxSubmitState.texCoordGens[5].mtx = (GXTexMtx)((regB >> 6) & 0x3F);
+	g_gxSubmitState.texCoordGens[6].mtx = (GXTexMtx)((regB >> 12) & 0x3F);
+	g_gxSubmitState.texCoordGens[7].mtx = (GXTexMtx)((regB >> 18) & 0x3F);
+
+	rfGXSetDirty(&g_gxSubmitState, RF_DIRTY_TEXGEN | RF_DIRTY_MATRIX);
+}

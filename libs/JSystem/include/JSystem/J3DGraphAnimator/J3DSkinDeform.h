@@ -4,6 +4,9 @@
 #include "JSystem/J3DGraphAnimator/J3DCluster.h"
 #include "JSystem/J3DGraphAnimator/J3DMtxBuffer.h"
 #include <dolphin/types.h>
+#if PLATFORM_PC
+#include <cstring>
+#endif
 
 class J3DModel;
 class J3DAnmCluster;
@@ -48,7 +51,20 @@ public:
     void deformVtxNrm_S16(J3DVertexBuffer*) const;
     void deform(J3DModel*);
     void setNrmMtx(int i, MtxP mtx) {
+#if PLATFORM_PC
+        Mtx3P dst = (Mtx3P)mNrmMtx[i];
+        dst[0][0] = mtx[0][0];
+        dst[0][1] = mtx[0][1];
+        dst[0][2] = mtx[0][2];
+        dst[1][0] = mtx[1][0];
+        dst[1][1] = mtx[1][1];
+        dst[1][2] = mtx[1][2];
+        dst[2][0] = mtx[2][0];
+        dst[2][1] = mtx[2][1];
+        dst[2][2] = mtx[2][2];
+#else
         J3DPSMtx33CopyFrom34(mtx, (Mtx3P)mNrmMtx[i]);
+#endif
     }
     Mtx3P getNrmMtx(int i) { return mNrmMtx[i]; }
     void onFlag(u32 flag) { mFlags |= flag; }
@@ -110,6 +126,8 @@ inline void J3DFillZero32B(__REGISTER void* param_0, __REGISTER u32 param_1) {
     	addi param_0, param_0, 0x20
     	bdnz lbl_8032D948
     }
+#elif PLATFORM_PC
+    memset(param_0, 0, param_1);
 #endif
 }
 
