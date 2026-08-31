@@ -4,6 +4,7 @@
 #include "cr/core/platform/windows.hpp"
 #else
 #include <unistd.h>
+#include <cstdio>
 #endif
 
 #include "rainfall/render/rf/rf_renderer.h"
@@ -72,6 +73,9 @@ void run(int argc, char* argv[]) {
 }
 
 int main(int argc, char* argv[]) {
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
     LOG_INFO("Starting Courage Reborn...");
 
     cr::debug::installCrashHandler();
@@ -110,6 +114,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
+    LOG_INFO("Shader cache: {}", shader_cache);
     RFRendererConfig rfConfig = cr::rf::initConfig(shader_cache, config.backend);
 
 	if (!rfRendererInit(&rfConfig)) {

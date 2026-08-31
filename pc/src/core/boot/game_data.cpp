@@ -141,10 +141,7 @@ bool siphonExtract(const char* path, const std::string& root) {
 void gcesfa_log(gcesfa::LogLevel level, std::string_view msg) {
     switch (level) {
         case gcesfa::LogLevel::Debug:
-            LOG_DEBUG("{}", msg);
-            break;
         case gcesfa::LogLevel::Info:
-            LOG_INFO("{}", msg);
             break;
         case gcesfa::LogLevel::Warning:
             LOG_WARN("{}", msg);
