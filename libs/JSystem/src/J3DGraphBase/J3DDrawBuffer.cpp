@@ -7,7 +7,20 @@
 
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
+#include "JSystem/J3DGraphBase/J3DPacket.h"
 #include "JSystem/JKernel/JKRHeap.h"
+
+#if PLATFORM_PC
+static bool pcPacketInChain(J3DPacket* head, J3DPacket* pPacket) {
+    int n = 0;
+    for (J3DPacket* it = head; it != NULL && n < 65536; it = it->getNextPacket(), n++) {
+        if (it == pPacket) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
 
 void J3DDrawBuffer::calcZRatio() {
     mZRatio = (mZFar - mZNear) / (f32)mEntryTableSize;
@@ -44,6 +57,12 @@ J3DDrawBuffer::~J3DDrawBuffer() {
 }
 
 void J3DDrawBuffer::frameInit() {
+#if PLATFORM_PC
+    j3dPcEntryEpoch++;
+    if (j3dPcEntryEpoch == 0) {
+        j3dPcEntryEpoch = 1;
+    }
+#endif
     u32 bufSize = mEntryTableSize;
     for (u32 i = 0; i < bufSize; i++)
         mpBuffer[i] = NULL;
@@ -53,6 +72,33 @@ void J3DDrawBuffer::frameInit() {
 
 int J3DDrawBuffer::entryMatSort(J3DMatPacket* pMatPacket) {
     J3D_ASSERT_NULLPTR(122, pMatPacket != NULL);
+
+#if PLATFORM_PC
+    if (pMatPacket->pcIsEnteredThisFrame()) {
+        return 1;
+    }
+    pMatPacket->pcMarkEntered();
+
+    if (pMatPacket->isChanged()) {
+        if (pcPacketInChain(mpBuffer[0], pMatPacket)) {
+            return 1;
+        }
+    } else {
+        J3DTexture* pcTex = j3dSys.getTexture();
+        u16 pcTexNo = pMatPacket->getMaterial()->getTexNo(0);
+        uintptr_t pcHash;
+        if (pcTexNo == 0xFFFF || pcTex == NULL) {
+            pcHash = 0;
+        } else {
+            ResTIMG* pcTimg = pcTex->getResTIMG(pcTexNo);
+            pcHash = ((uintptr_t)pcTimg + pcTimg->imageOffset) >> 5;
+        }
+        u32 pcSlot = (u32)(pcHash & (mEntryTableSize - 1));
+        if (pcPacketInChain(mpBuffer[pcSlot], pMatPacket)) {
+            return 1;
+        }
+    }
+#endif
 
     pMatPacket->drawClear();
     pMatPacket->getShapePacket()->drawClear();
@@ -129,8 +175,10 @@ int J3DDrawBuffer::entryMatAnmSort(J3DMatPacket* pMatPacket) {
 int J3DDrawBuffer::entryZSort(J3DMatPacket* pMatPacket) {
     J3D_ASSERT_NULLPTR(257, pMatPacket != NULL);
 
+#if !PLATFORM_PC
     pMatPacket->drawClear();
     pMatPacket->getShapePacket()->drawClear();
+#endif
 
     Vec tmp;
     tmp.x = mpZMtx[0][3];
@@ -151,6 +199,19 @@ int J3DDrawBuffer::entryZSort(J3DMatPacket* pMatPacket) {
     }
 
     index = (mEntryTableSize - 1) - index;
+#if PLATFORM_PC
+    if (pMatPacket->pcIsEnteredThisFrame()) {
+        return 1;
+    }
+    pMatPacket->pcMarkEntered();
+
+    if (pcPacketInChain(mpBuffer[index], pMatPacket)) {
+        return 1;
+    }
+
+    pMatPacket->drawClear();
+    pMatPacket->getShapePacket()->drawClear();
+#endif
     pMatPacket->setNextPacket(mpBuffer[index]);
     mpBuffer[index] = pMatPacket;
     return 1;
@@ -187,6 +248,16 @@ int J3DDrawBuffer::entryInvalidSort(J3DMatPacket* pMatPacket) {
 int J3DDrawBuffer::entryNonSort(J3DMatPacket* pMatPacket) {
     J3D_ASSERT_NULLPTR(370, pMatPacket != NULL);
 
+#if PLATFORM_PC
+    if (pMatPacket->pcIsEnteredThisFrame()) {
+        return 1;
+    }
+    pMatPacket->pcMarkEntered();
+
+    if (pcPacketInChain(mpBuffer[0], pMatPacket)) {
+        return 1;
+    }
+#endif
     pMatPacket->drawClear();
     pMatPacket->getShapePacket()->drawClear();
 
@@ -199,6 +270,11 @@ int J3DDrawBuffer::entryImm(J3DPacket* pPacket, u16 index) {
     J3D_ASSERT_NULLPTR(394, pPacket != NULL);
     J3D_ASSERT_RANGE(395, index < mEntryTableSize);
 
+#if PLATFORM_PC
+    if (pcPacketInChain(mpBuffer[index], pPacket)) {
+        return 1;
+    }
+#endif
     pPacket->setNextPacket(mpBuffer[index]);
     mpBuffer[index] = pPacket;
     return 1;
@@ -228,7 +304,15 @@ void J3DDrawBuffer::drawHead() const {
     J3DPacket** buf = mpBuffer;
 
     for (u32 i = 0; i < size; i++) {
+#if PLATFORM_PC
+        u32 walked = 0;
+#endif
         for (J3DPacket* packet = buf[i]; packet != NULL; packet = packet->getNextPacket()) {
+#if PLATFORM_PC
+            if (++walked > 0x40000) {
+                break;
+            }
+#endif
             packet->draw();
         }
     }
@@ -236,7 +320,15 @@ void J3DDrawBuffer::drawHead() const {
 
 void J3DDrawBuffer::drawTail() const {
     for (int i = mEntryTableSize - 1; i >= 0; i--) {
+#if PLATFORM_PC
+        u32 walked = 0;
+#endif
         for (J3DPacket* packet = mpBuffer[i]; packet != NULL; packet = packet->getNextPacket()) {
+#if PLATFORM_PC
+            if (++walked > 0x40000) {
+                break;
+            }
+#endif
             packet->draw();
         }
     }

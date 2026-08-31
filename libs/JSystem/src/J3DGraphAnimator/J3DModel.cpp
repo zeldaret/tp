@@ -310,6 +310,9 @@ void J3DModel::calcDiffTexMtx() {
 }
 
 void J3DModel::diff() {
+#if PLATFORM_PC
+    j3dSys.setTexture(mModelData->getTexture());
+#endif
     u16 matNum = mModelData->getMaterialNum();
     for (u16 i = 0; i < matNum; i++) {
         j3dSys.setMatPacket(&mMatPacket[i]);

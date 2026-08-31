@@ -10,6 +10,10 @@
 
 class J3DMatPacket;
 
+#if PLATFORM_PC
+extern u32 j3dPcEntryEpoch;
+#endif
+
 class J3DDrawBuffer;
 class J3DMaterial;
 class J3DMaterialAnm;
@@ -312,6 +316,10 @@ public:
     void setMaterialID(u32 id) { mDiffFlag = id; }
     void setMaterialAnmID(J3DMaterialAnm* materialAnm) { mpMaterialAnm = materialAnm; }
     BOOL isChanged() { return mDiffFlag & J3DDiffFlag_Changed; }
+#if PLATFORM_PC
+    bool pcIsEnteredThisFrame() const { return mPcEntryEpoch == j3dPcEntryEpoch; }
+    void pcMarkEntered() { mPcEntryEpoch = j3dPcEntryEpoch; }
+#endif
     bool isEnabled_Diff() { return mpInitShapePacket->getDisplayListObj() != NULL; }
 
     virtual ~J3DMatPacket();
@@ -325,6 +333,9 @@ public:
     /* 0x34 */ u32 mDiffFlag;
     /* 0x38 */ J3DTexture* mpTexture;
     /* 0x3C */ J3DMaterialAnm* mpMaterialAnm;
+#if PLATFORM_PC
+    u32 mPcEntryEpoch;
+#endif
 };  // Size: 0x40
 
 #endif /* J3DPACKET_H */
