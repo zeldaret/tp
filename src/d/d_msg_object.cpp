@@ -1796,6 +1796,11 @@ bool dMsgObject_c::isMidonaNormalTalkWait() {
 bool dMsgObject_c::isMidonaTalkWait() {
     daMidna_c* midna = daPy_py_c::getMidnaActor();
     if (midna != NULL) {
+#if PLATFORM_PC
+        if (fopAcM_SearchByID(fopAcM_GetID(midna)) == NULL) {
+            return false;
+        }
+#endif
         return midna->checkShadowModeTalkWait();
     }
     return false;
@@ -2209,14 +2214,29 @@ void dMsgObject_c::readMessageGroup(mDoDvdThd_mountXArchive_c** p_arcMount) {
 }
 
 void dMsgObject_c::changeFlowGroup(s32 param_0) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->changeFlowGroupLocal(param_0);
 }
 
 void dMsgObject_c::demoMessageGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->demoMessageGroupLocal();
 }
 
 void dMsgObject_c::endFlowGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->endFlowGroupLocal();
 }
 
@@ -2275,14 +2295,29 @@ void dMsgObject_c::setTalkActor(fopAc_ac_c* actor) {
 }
 
 void dMsgObject_c::onMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->onMsgSendControlLocal();
 }
 
 void dMsgObject_c::offMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->offMsgSendControlLocal();
 }
 
 int dMsgObject_c::isMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->isMsgSendControlLocal();
 }
 

@@ -40,6 +40,11 @@ static int daVrbox2_Draw(vrbox2_class* i_this) {
     s16 temp_r18;
 
     camera_p = (camera_class*)dComIfGp_getCamera(0);
+#if PLATFORM_PC
+    if (camera_p == NULL) {
+        return 1;
+    }
+#endif
     lenz_p = g_env_light.mpSunLenzPacket;
     kumo_model_p = i_this->mpKumoModel;
     sun_model_p = i_this->model2;
@@ -233,6 +238,11 @@ static int daVrbox2_color_set(vrbox2_class* i_this) {
     }
 
     camera_p = dComIfGp_getCamera(0);
+#if PLATFORM_PC
+    if (camera_p == NULL) {
+        return 1;
+    }
+#endif
 
     cXyz cam_eye;
     cXyz cam_center;

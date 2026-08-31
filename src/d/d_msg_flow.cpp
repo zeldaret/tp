@@ -23,6 +23,11 @@ dMsgFlow_c::dMsgFlow_c() {
 dMsgFlow_c::~dMsgFlow_c() {}
 
 void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac_c** i_talkPartners) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     if (!dMsgObject_isTalkNowCheck()) {
         if (i_talkPartners == NULL) {
             dComIfGp_setMesgCameraInfoActor(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -78,6 +83,11 @@ void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac
 
 void dMsgFlow_c::initWord(fopAc_ac_c* i_partner, const char* i_word, u8 i_outputType, int param_3, fopAc_ac_c** param_4) {
     int flowID = 0x1324;
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_setWord(i_word);
     dMsgObject_setSelectWord(0, "");
     dMsgObject_setSelectWord(1, "");
@@ -91,6 +101,11 @@ void dMsgFlow_c::initWord(fopAc_ac_c* i_partner, const char* i_word, u8 i_output
 }
 
 int dMsgFlow_c::checkOpenDoor(fopAc_ac_c* i_speaker_p, int* param_2) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL || mFlow_p == NULL) {
+        return 0;
+    }
+#endif
     if (dMsgObject_isTalkNowCheck()) {
         return 0;
     }
@@ -171,6 +186,14 @@ int dMsgFlow_c::checkOpenDoor(fopAc_ac_c* i_speaker_p, int* param_2) {
 }
 
 int dMsgFlow_c::doFlow(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartners, int i_flowID) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+    if (mFlow_p == NULL || mLabelInfo_p == NULL || mFlowNodeTBL == NULL || mFlowIdxTBL == NULL) {
+        return 0;
+    }
+#endif
     BOOL check = FALSE;
     int var_r26 = 0;
 

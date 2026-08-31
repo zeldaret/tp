@@ -1141,7 +1141,13 @@ public:
         return dComIfGs_getSelectEquipClothes() == dItemNo_WEAR_CASUAL_e;
     }
 
+#if PLATFORM_PC
+    static u32 checkNowWolf() {
+        return dComIfGp_getLinkPlayer() != NULL ? ((daPy_py_c*)dComIfGp_getLinkPlayer())->checkWolf() : 0;
+    }
+#else
     static u32 checkNowWolf() { return ((daPy_py_c*)dComIfGp_getLinkPlayer())->checkWolf(); }
+#endif
 
     static bool checkZoraWearFlg() {
         return dComIfGs_getSelectEquipClothes() == dItemNo_WEAR_ZORA_e;

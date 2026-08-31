@@ -79,6 +79,12 @@ inline Z2LinkSoundStarter::~Z2LinkSoundStarter() {}
 
 Z2CreatureLink::~Z2CreatureLink() {
     deleteObject();
+#if PLATFORM_PC
+    if (mLinkPtr == this) {
+        mLinkPtr = NULL;
+    }
+    Z2GetAudience()->getLinkMic()->setPosPtr(NULL);
+#endif
 }
 
 void Z2CreatureLink::deleteObject() {

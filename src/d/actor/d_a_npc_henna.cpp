@@ -2335,6 +2335,13 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
     fopAc_ac_c* actor = &i_this->actor;
     fopAc_ac_c* unusedPlayer = dComIfGp_getPlayer(0);
 
+#if PLATFORM_PC
+    if (unusedPlayer == NULL || dComIfGp_getCamera(0) == NULL ||
+        i_this->mpMorf == NULL || i_this->mpMorf->getModel() == NULL) {
+        return 1;
+    }
+#endif
+
     cXyz lookat_pos;
     cXyz target_pos;
 
@@ -2690,6 +2697,13 @@ static int useHeapInit(fopAc_ac_c* i_this) {
 
 static int daNpc_Henna_Create(fopAc_ac_c* i_this) {
     npc_henna_class* a_this = (npc_henna_class*)i_this;
+
+#if PLATFORM_PC
+    if (dComIfGp_getPlayer(0) == NULL || dComIfGp_getCamera(0) == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
+
     fopAcM_ct(&a_this->actor, npc_henna_class);
 
     cPhs_Step loadResult = dComIfG_resLoad(&a_this->phase, "Henna");
@@ -2760,6 +2774,11 @@ static int daNpc_Henna_Create(fopAc_ac_c* i_this) {
                 lbl_82_bss_90 = 1;
                 if (kankyo->fishing_hole_season == 3) {
                     fopAc_ac_c* player = dComIfGp_getPlayer(0);
+#if PLATFORM_PC
+                    if (player == NULL || dComIfGp_getCamera(0) == NULL) {
+                        return cPhs_INIT_e;
+                    }
+#endif
                     npcDfPos.set(player->current.pos.x, player->current.pos.y + 700.0f,
                                  player->current.pos.z);
                     fopAcM_create(fpcNm_NPC_DF_e, WREG_S(3) - 0xf4, &npcDfPos,

@@ -421,6 +421,22 @@ void dMeterButton_c::draw() {
 int dMeterButton_c::_delete() {
     dMeter2Info_resetFloatingMessage();
 
+#if PLATFORM_PC
+    dMsgObject_c* msg = dMsgObject_getMsgObjectClass();
+    if (msg != NULL && fpcM_SearchByID(msg->base.id) != (base_process_class*)msg) {
+        msg = NULL;
+    }
+
+    if (msg == NULL ||
+        (!dMsgObject_isFukidashiCheck() && !msg->isMidonaTalkWait()) ||
+        msg->isPlaceMessage() ||
+        msg->isHowlMessage() ||
+        msg->isBossMessage() ||
+        msg->isBookMessage() ||
+        msg->isStaffMessage() ||
+        msg->isKanbanMessage() ||
+        msg->getFukiKind() == 0x11)
+#else
     if ((!dMsgObject_isFukidashiCheck() && !dMsgObject_getMsgObjectClass()->isMidonaTalkWait()) ||
         dMsgObject_getMsgObjectClass()->isPlaceMessage() ||
         dMsgObject_getMsgObjectClass()->isHowlMessage() ||
@@ -429,6 +445,7 @@ int dMeterButton_c::_delete() {
         dMsgObject_getMsgObjectClass()->isStaffMessage() ||
         dMsgObject_getMsgObjectClass()->isKanbanMessage() ||
         dMsgObject_getMsgObjectClass()->getFukiKind() == 0x11)
+#endif
     {
         dComIfGp_getMsgArchive(1)->removeResourceAll();
         dComIfGp_getMsgCommonArchive()->removeResourceAll();

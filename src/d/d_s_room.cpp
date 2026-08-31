@@ -300,7 +300,18 @@ static bool isReadRoom(int i_roomNo) {
 
     JUT_ASSERT(589, 0 <= dComIfGp_getNextStageRoomNo() && dComIfGp_getNextStageRoomNo() < 64);
 
+#if PLATFORM_PC
+    if (dComIfGp_getNextStageRoomNo() < 0 || dComIfGp_getNextStageRoomNo() >= room->num) {
+        return false;
+    }
+#endif
+
     roomRead_data_class* roomData = room->m_entries[dComIfGp_getNextStageRoomNo()];
+#if PLATFORM_PC
+    if (roomData == NULL) {
+        return false;
+    }
+#endif
     u8* room_data = roomData->m_rooms;
 
     for (int i = 0; i < roomData->num; i++) {

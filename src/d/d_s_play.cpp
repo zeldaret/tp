@@ -837,8 +837,15 @@ static int dScnPly_Delete(dScnPly_c* i_this) {
 
     dComIfGp_particle_removeScene(0);
 
+#if PLATFORM_PC
+    if (dComIfGp_getMsgDtArchive(1) != NULL) {
+        dComIfGp_getMsgDtArchive(1)->removeResourceAll();
+        JKRUnmountArchive(dComIfGp_getMsgDtArchive(1));
+    }
+#else
     dComIfGp_getMsgDtArchive(1)->removeResourceAll();
     JKRUnmountArchive(dComIfGp_getMsgDtArchive(1));
+#endif
 
     #if DEBUG
     dJcame_c::remove();
@@ -1047,6 +1054,9 @@ void dScnPly_c::offReset() {
     if (field_0x1d4 != 0 && !fopOvlpM_IsPeek()) {
         mDoRst::offReset();
         mDoRst::offResetPrepare();
+        #if PLATFORM_PC
+        mDoRst::off3ButtonReset();
+        #endif
         #if VERSION != VERSION_SHIELD_DEBUG
         JUTGamePad::C3ButtonReset::sResetOccurred = false;
         JUTGamePad::setResetCallback(mDoRst_resetCallBack, NULL);
@@ -1383,7 +1393,14 @@ static int phase_4(dScnPly_c* i_this) {
     }
 
     if (i_this->field_0x1d0 != NULL) {
+#if PLATFORM_PC
+        JKRArchive* msgArc = i_this->field_0x1d0->getArchive();
+        if (msgArc != NULL) {
+            dComIfGp_setMsgDtArchive(1, msgArc);
+        }
+#else
         dComIfGp_setMsgDtArchive(1, i_this->field_0x1d0->getArchive());
+#endif
         i_this->field_0x1d0->destroy();
     }
 

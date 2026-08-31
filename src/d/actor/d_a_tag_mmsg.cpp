@@ -6,6 +6,11 @@
 #include "f_op/f_op_actor_mng.h"
 
 int daTagMmsg_c::create() {
+#if PLATFORM_PC
+    if (dComIfGp_getPlayer(0) == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     fopAcM_ct(this, daTagMmsg_c);
 
     field_0x570 = fopAcM_GetParam(this) & 0x3FF;

@@ -22,7 +22,11 @@
 #include <cstring>
 
 fapGm_HIO_c::fapGm_HIO_c() {
+#if PLATFORM_PC
+    mUsingHostIO = false;
+#else
     mUsingHostIO = true;
+#endif
 
     if (mDoMain::developmentMode) {
         mDisplayMeter = true;

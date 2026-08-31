@@ -112,6 +112,11 @@ int daPoTbox_c::create() {
     fopAcM_ct(this, daPoTbox_c);
 
     mStat = getStat();
+#if PLATFORM_PC
+    if (mStat >= ARRAY_SIZEU(l_type)) {
+        return cPhs_ERROR_e;
+    }
+#endif
     
     int phase_state = dComIfG_resLoad(&mPhase, l_type[mStat]);
     if (phase_state == cPhs_COMPLEATE_e) {

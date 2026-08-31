@@ -180,7 +180,11 @@ bool Z2SoundMgr::startSound(JAISoundID soundID, JAISoundHandle* handle, const JG
         }
         return streamMgr_.startSound(soundID, handle, posPtr);
     default:
+#if PLATFORM_PC
+        char error[64];
+#else
         char error[32];
+#endif
         sprintf(error, "Unknown Sound-Type id :%08x\n", *(u32*)&soundID);
         JUT_WARN(277, "%s", error);
     }

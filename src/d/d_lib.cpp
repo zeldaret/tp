@@ -275,6 +275,14 @@ BOOL dLib_checkActorInRectangle(fopAc_ac_c* param_0, fopAc_ac_c* param_1, cXyz c
 }
 
 u32 dLib_getExpandSizeFromAramArchive(JKRAramArchive* i_aramArchive, char const* param_2) {
+#if PLATFORM_PC
+    JKRArchive* archive = (JKRArchive*)i_aramArchive;
+    void* res = archive->getResource(param_2);
+    if (res == NULL) {
+        return 0;
+    }
+    return archive->getExpandedResSize(res);
+#else
     u8 header[32] ATTRIBUTE_ALIGN(32);
     JUT_ASSERT(1252, i_aramArchive != NULL);
     u32 address = i_aramArchive->getAramAddress(param_2);
@@ -289,6 +297,7 @@ u32 dLib_getExpandSizeFromAramArchive(JKRAramArchive* i_aramArchive, char const*
     u32 uVar1 = ALIGN_NEXT(JKRDecompExpandSize(header), 32);
     u32 uVar5 = ALIGN_NEXT(entry->data_size, 32);
     return uVar1 > uVar5 ? uVar1 : uVar5;
+#endif
 }
 
 OSTime dLib_time_c::m_diffTime;

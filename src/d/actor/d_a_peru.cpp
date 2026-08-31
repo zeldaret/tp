@@ -161,6 +161,11 @@ int daPeru_c::create() {
     daNpcT_ct(this, daPeru_c, (daNpcT_faceMotionAnmData_c*)l_faceMotionAnmData, (daNpcT_motionAnmData_c*)l_motionAnmData, (daNpcT_MotionSeqMngr_c::sequenceStepData_c*)l_faceMotionSequenceData, 4, (daNpcT_MotionSeqMngr_c::sequenceStepData_c*)l_motionSequenceData, 4, l_evtList, l_resNameList);
     OS_REPORT("------------ ルイーズ生成処理開始\n");
     mType = getType();
+#if PLATFORM_PC
+    if (mType >= ARRAY_SIZEU(l_loadResPtrnList)) {
+        return cPhs_ERROR_e;
+    }
+#endif
     OS_REPORT("type=%d\n", mType);
     if (typeInitialize() == cPhs_ERROR_e) {
         return cPhs_ERROR_e;

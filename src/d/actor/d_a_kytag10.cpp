@@ -64,6 +64,12 @@ static dPath* get_Extent_pos_end_get(kytag10_class* i_this, dPath* i_path, cXyz*
 }
 
 static void sparks_move(kytag10_class* i_this) {
+#if PLATFORM_PC
+    if (i_this->mpEmitter1 == NULL || i_this->mpEmitter2 == NULL) {
+        return;
+    }
+#endif
+
     camera_process_class* camera_p = dComIfGp_getCamera(0);
 
     cXyz ratio_pos_1;
@@ -195,8 +201,20 @@ static int daKytag10_Create(fopAc_ac_c* i_this) {
     a_this->field_0x594 = 0.0f;
     a_this->mPathPoint = 0;
     a_this->mpPath = set_path_info(i_this);
+#if PLATFORM_PC
+    if (a_this->mpPath == NULL || a_this->mpPath->m_num < 2) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     a_this->mpEmitter1 = dComIfGp_particle_set(0x852B, &i_this->current.pos, NULL, NULL);
     a_this->mpEmitter2 = dComIfGp_particle_set(0x852C, &i_this->current.pos, NULL, NULL);
+#if PLATFORM_PC
+    if (a_this->mpEmitter1 == NULL || a_this->mpEmitter2 == NULL) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     return cPhs_COMPLEATE_e;
 }
 

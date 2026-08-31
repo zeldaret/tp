@@ -152,6 +152,12 @@ int daLv3Water_c::create() {
 
     mType = getParamType();
 
+#if PLATFORM_PC
+    if (mType >= ARRAY_SIZEU(l_resNameIdx)) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     int phase = dComIfG_resLoad(&mPhase, l_resNameIdx[mType]);
 
     if (phase == cPhs_COMPLEATE_e) {

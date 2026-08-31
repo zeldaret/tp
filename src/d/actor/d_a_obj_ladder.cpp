@@ -176,6 +176,11 @@ char const Act_c::M_arcname[5] = "Mhsg";
 int Act_c::CreateHeap() {
     J3DModelData* model_data = (J3DModelData*)dComIfG_getObjectRes(M_arcname, attr_type(mType).field_0x0);
     JUT_ASSERT(382, model_data != NULL);
+#if PLATFORM_PC
+    if (model_data == NULL) {
+        return 0;
+    }
+#endif
     mModel = mDoExt_J3DModel__create(model_data, 0x80000, 0x11000084);
     return mModel != NULL;
 }

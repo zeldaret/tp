@@ -57,6 +57,11 @@ static int useHeapInit(fopAc_ac_c* i_this) {
 static int daObjYOUSEI_Create(fopAc_ac_c* i_this) {
     daObjYOUSEI_c* a_this = (daObjYOUSEI_c*)i_this;
     fpc_ProcID id = fopAcM_GetID(i_this);
+#if PLATFORM_PC
+    if (dComIfGp_getPlayer(0) == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     return a_this->create();
 }
 

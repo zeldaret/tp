@@ -29,6 +29,11 @@ daObj_SSDrink_c::~daObj_SSDrink_c() {
 }
 
 int daObj_SSDrink_c::create() {
+#if PLATFORM_PC
+    if (daPy_getPlayerActorClass() == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     fopAcM_ct(this, daObj_SSDrink_c);
     field_0xb0b = getTypeFromParam();
     field_0xb0a = getCapacityFromParam();

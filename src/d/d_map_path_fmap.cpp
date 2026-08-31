@@ -345,6 +345,12 @@ bool dMenuFmapIconPointer_c::init(dMenu_Fmap_region_data_c* i_regionData,
         return false;
     }
 
+#if PLATFORM_PC
+    if (i_stageData == NULL || i_regionData == NULL) {
+        return false;
+    }
+#endif
+
     mSaveTbl = dStage_stagInfo_GetSaveTbl(stag_info);
     mpRegionData = i_regionData;
     mpStageData = i_stageData;

@@ -208,6 +208,11 @@ static int daCstatue_createHeap(fopAc_ac_c* actor) {
 }
 
 int daCstatue_c::create() {
+#if PLATFORM_PC
+    if (daPy_getLinkPlayerActorClass() == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     static f32 const bossSphR[9] = {450.0f, 200.0f, 250.0f, 220.0f, 280.0f,
                                     200.0f, 250.0f, 220.0f, 280.0f};
 

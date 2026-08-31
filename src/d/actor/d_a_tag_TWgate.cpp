@@ -1100,6 +1100,15 @@ int daTagTWGate_c::create() {
     fopAcM_ct(this, daTagTWGate_c);
 
     mType = getType();
+#if PLATFORM_PC
+    if (mType >= ARRAY_SIZEU(l_zevParamTbl)) {
+        return cPhs_ERROR_e;
+    }
+
+    if (l_zevParamTbl[mType].mArcName == NULL) {
+        return cPhs_ERROR_e;
+    }
+#endif
 
     int phase_state;
     if (dComIfGs_isDarkClearLV(l_zevParamTbl[mType].mLv)) {

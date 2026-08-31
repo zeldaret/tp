@@ -102,6 +102,11 @@ static dCcD_SrcCyl l_cylSrc = {
 };
 
 int daCstaF_c::create() {
+#if PLATFORM_PC
+    if (daPy_getLinkPlayerActorClass() == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     fopAcM_ct(this, daCstaF_c);
 
     m_type = fopAcM_GetParam(this) & 0xF;
