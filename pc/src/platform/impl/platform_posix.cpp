@@ -1,11 +1,7 @@
 #include "cr/platform/impl/platform_posix.hpp"
 
-#include "cr/platform/common/emergency_exit.hpp"
 #include "cr/platform/common/crash_handler.hpp"
-#include "cr/platform/common/sdl.hpp"
 #include "cr/utility/log.hpp"
-#include "cr/core/config/config.hpp"
-#include "cr/cr.hpp"
 
 #include <stdio.h>
 #include <string.h>
@@ -42,20 +38,6 @@ static pthread_t sMainThread;
 
 namespace cr::platform::impl {
 
-    // === Public ===
-    bool PlatformPosix::Initialize() {
-        InstallCrashHandler();
-        InstallEmergencyExit();
-
-        cr::platform::common::sdl::InitializeSDLMeta();
-
-        if (const char* base = SDL_GetBasePath()) {
-            chdir(base);
-        }
-
-        return true;
-    }
-
     void PlatformPosix::Shutdown() {
         _Exit(0);
     }
@@ -64,113 +46,10 @@ namespace cr::platform::impl {
         return "POSIX (SDL)";
     }
 
-    RFRendererConfig PlatformPosix::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
-        RFRendererConfig config;
-        memset(&config, 0, sizeof(config));
-        config.shaderCacheDir = cacheDir.c_str();
-        config.gameWidth      = 640;
-        config.gameHeight     = 480;
-        config.windowWidth    = Config::display.width;
-        config.windowHeight   = Config::display.height;
-        config.renderScale    = Config::display.render_scale;
-        config.windowMode = Config::display.window_mode;
-        config.windowTitle    = APP_NAME;
-
-        config.getClearColor  = [](float* r, float* g, float* b, float* a) {
-            *r = 0.0f;
-            *g = 0.0f;
-            *b = 0.0f;
-            *a = 1.0f;
-        };
-
-        config.onEvent        = [](void* event) {
-            cr::rf::input::rcvEvents(event);
-        };
-
-        config.backendChoice = RF_BACKEND_CHOICE_AUTO;
-        if(backend == "opengl") {
-            config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
-        } else if(backend == "sdl3gpu") {
-            config.backendChoice = RF_BACKEND_CHOICE_SDL3GPU;
-            if (backend != "auto") {
-                SDL_SetHint(SDL_HINT_GPU_DRIVER, backend.c_str());
-                LOG_INFO("[GPU] Requesting backend: {}", backend);
-            }
-            SDL_SetHint(SDL_HINT_HIDAPI_IGNORE_DEVICES, "0x1e71/0x0000");
-        } else if(backend == "auto") {
-            config.backendChoice = RF_BACKEND_CHOICE_AUTO;
-        } else {
-            LOG_INFO("[GPU] Unknown backend: {}", backend);
+    void PlatformPosix::OnInitialized() {
+        if (const char* base = SDL_GetBasePath()) {
+            chdir(base);
         }
-        return config;
-    }
-
-    uint64_t PlatformPosix::GetTickNS() {
-        return static_cast<uint64_t>(SDL_GetTicksNS());
-    }
-
-    void PlatformPosix::DelayNS(uint64_t ns) {
-        SDL_DelayNS(static_cast<Uint64>(ns));
-    }
-
-    uint64_t PlatformPosix::GetTicks() {
-        return static_cast<uint64_t>(SDL_GetTicks());
-    }
-
-    void PlatformPosix::Delay(uint32_t ms) {
-        SDL_Delay(ms);
-    }
-
-    void PlatformPosix::PumpEvents() {
-        SDL_PumpEvents();
-    }
-
-    bool PlatformPosix::InitVideo() {
-        if (!SDL_Init(SDL_INIT_VIDEO)) {
-            LOG_INFO("SDL_Init failed: {}", SDL_GetError());
-            return false;
-        }
-        return true;
-    }
-
-    void PlatformPosix::ShowOpenFileDialog(FileDialogCallback callback, void* userdata, void* window, const FileDialogFilter* filters, int nfilters, const char* default_location, bool allow_many) {
-        SDL_ShowOpenFileDialog(
-            reinterpret_cast<SDL_DialogFileCallback>(callback),
-            userdata,
-            static_cast<SDL_Window*>(window),
-            reinterpret_cast<const SDL_DialogFileFilter*>(filters),
-            nfilters,
-            default_location,
-            allow_many
-        );
-    }
-
-    void PlatformPosix::ShowOpenFolderDialog(FileDialogCallback callback, void* userdata, void* window, const char* default_location, bool allow_many) {
-        SDL_ShowOpenFolderDialog(
-            reinterpret_cast<SDL_DialogFileCallback>(callback),
-            userdata,
-            static_cast<SDL_Window*>(window),
-            default_location,
-            allow_many
-        );
-    }
-
-    bool PlatformPosix::ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) {
-        return SDL_ShowSimpleMessageBox(
-            static_cast<Uint32>(flags),
-            title,
-            message,
-            static_cast<SDL_Window*>(window)
-        );
-    }
-
-    // === Protected ===
-    void PlatformPosix::InstallEmergencyExit() {
-        std::signal(SIGINT, cr::platform::common::emergency_exit::HandleEmergencyExit);
-
-#ifdef SIGTERM
-        std::signal(SIGTERM, cr::platform::common::emergency_exit::HandleEmergencyExit);
-#endif
     }
 
     void PlatformPosix::InstallCrashHandler() {
@@ -212,12 +91,7 @@ namespace cr::platform::impl {
     }
 
     void PlatformPosix::WriteGameState(FILE* log) {
-        fprintf(log, "\nGame State:\n");
-        const char* gpuDriver = SDL_GetHint(SDL_HINT_GPU_DRIVER);
-        if (gpuDriver) fprintf(log, "  GPU Driver: %s\n", gpuDriver);
-
-        fprintf(log, "  SDL Version: %d.%d.%d\n",
-                SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION);
+        WriteSdlGameState(log);
     }
 
     void PlatformPosix::WriteSystemInfo(FILE* log) {
