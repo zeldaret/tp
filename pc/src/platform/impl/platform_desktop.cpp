@@ -3,7 +3,7 @@
 #include "cr/platform/common/emergency_exit.hpp"
 #include "cr/platform/common/sdl.hpp"
 #include "cr/core/config/config.hpp"
-#include "cr/cr.hpp"
+#include "cr/core/input/setup.hpp"
 #include "cr/utility/log.hpp"
 
 #include <csignal>
@@ -41,9 +41,7 @@ namespace cr::platform::impl {
             *a = 1.0f;
         };
 
-        config.onEvent = [](void* event) {
-            cr::rf::input::rcvEvents(event);
-        };
+        config.onEvent = cr::input::ProcessEvent;
 
         config.backendChoice = RF_BACKEND_CHOICE_AUTO;
         if (backend == "opengl") {

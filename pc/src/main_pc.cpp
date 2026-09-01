@@ -33,7 +33,7 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         if (dt < 0.0f) dt = 0.0f;
         if (dt > 0.25f) dt = 0.25f;*/
 
-        cr::rf::input::tick();
+        cr::input::Tick();
 
         tp_frame();
         rfRendererEndFrame();
@@ -95,7 +95,7 @@ int main(int argc, char* argv[]) {
 		exit(1);
 	}
 
-    cr::rf::input::init();
+    cr::input::Initialize();
     cr::rf::initCard();
 
     run(argc,argv, platform);
