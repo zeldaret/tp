@@ -4,6 +4,8 @@
 #include "cr/platform/common/crash_handler.hpp"
 #include "cr/platform/common/sdl.hpp"
 #include "cr/utility/log.hpp"
+#include "cr/core/config/config.hpp"
+#include "cr/cr.hpp"
 
 #include <stdio.h>
 #include <string.h>
@@ -46,6 +48,47 @@ namespace cr::platform::impl {
 
     std::string PlatformWindows::GetName() const {
         return "Windows (SDL)";
+    }
+
+    RFRendererConfig PlatformWindows::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
+        RFRendererConfig config;
+        memset(&config, 0, sizeof(config));
+        config.shaderCacheDir = cacheDir.c_str();
+        config.gameWidth      = 640;
+        config.gameHeight     = 480;
+        config.windowWidth    = Config::display.width;
+        config.windowHeight   = Config::display.height;
+        config.renderScale    = Config::display.render_scale;
+        config.windowMode = Config::display.window_mode;
+        config.windowTitle    = APP_NAME;
+
+        config.getClearColor  = [](float* r, float* g, float* b, float* a) {
+            *r = 0.0f;
+            *g = 0.0f;
+            *b = 0.0f;
+            *a = 1.0f;
+        };
+
+        config.onEvent        = [](void* event) {
+            cr::rf::input::rcvEvents(event);
+        };
+
+        config.backendChoice = RF_BACKEND_CHOICE_AUTO;
+        if(backend == "opengl") {
+            config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
+        } else if(backend == "sdl3gpu") {
+            config.backendChoice = RF_BACKEND_CHOICE_SDL3GPU;
+            if (backend != "auto") {
+                SDL_SetHint(SDL_HINT_GPU_DRIVER, backend.c_str());
+                LOG_INFO("[GPU] Requesting backend: {}", backend);
+            }
+            SDL_SetHint(SDL_HINT_HIDAPI_IGNORE_DEVICES, "0x1e71/0x0000");
+        } else if(backend == "auto") {
+            config.backendChoice = RF_BACKEND_CHOICE_AUTO;
+        } else {
+            LOG_INFO("[GPU] Unknown backend: {}", backend);
+        }
+        return config;
     }
 
     uint64_t PlatformWindows::GetTickNS() {

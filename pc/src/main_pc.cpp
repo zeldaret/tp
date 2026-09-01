@@ -89,7 +89,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
-    RFRendererConfig rfConfig = cr::rf::initConfig(shader_cache, config.backend);
+    RFRendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
 
 	if (!rfRendererInit(&rfConfig)) {
 		exit(1);

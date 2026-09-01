@@ -6,7 +6,6 @@
 
 namespace cr {
     namespace rf {
-        RFRendererConfig initConfig(std::string& cache_dir, std::string& backend);
         void initCard();
 
         namespace input {

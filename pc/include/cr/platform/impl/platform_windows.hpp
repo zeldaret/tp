@@ -18,6 +18,8 @@ namespace cr::platform::impl {
 
         std::string GetName() const override;
 
+        RFRendererConfig CreateRainfallConfig(std::string& cacheDir, std::string& backend) override;
+
         uint64_t GetTickNS() override;
         void DelayNS(uint64_t ns) override;
         uint64_t GetTicks() override;
