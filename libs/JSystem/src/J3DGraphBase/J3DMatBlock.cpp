@@ -432,6 +432,22 @@ void J3DColorBlockLightOff::diffColorChan() {
     mColorChan[3].load();
 }
 
+void J3DColorBlockAmbientOn::diff(u32 diffFlags) {
+    if (diffFlags & J3DDiffFlag_AmbColor)
+        diffAmbColor();
+
+    if (diffFlags & J3DDiffFlag_MatColor)
+        diffMatColor();
+
+    if (diffFlags & J3DDiffFlag_ColorChan)
+        diffColorChan();
+}
+
+void J3DColorBlockAmbientOn::diffAmbColor() {
+    GDOverflowCheck(SizeOfLoadAmbColors);
+    loadAmbColors(mAmbColor);
+}
+
 void J3DColorBlockLightOn::diff(u32 diffFlags) {
     if (diffFlags & J3DDiffFlag_AmbColor)
         diffAmbColor();
