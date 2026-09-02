@@ -761,19 +761,36 @@ int dMsgFlow_c::getParam(u16* prm0, u16* prm1, u8* params) {
     *prm0 = *(u16*)params;
     *prm1 = *(u16*)(params + 2);
 
+#if PLATFORM_PC
+    return (int)(((u32)*prm0 << 16) | (u32)*prm1);
+#else
     return *(int*)params;
+#endif
 }
 
 int dMsgFlow_c::getParam(u8* prm0, u8* params) {
+#if PLATFORM_PC
+    prm0[0] = params[1];
+    prm0[1] = params[0];
+    prm0[2] = params[3];
+    prm0[3] = params[2];
+
+    return (int)(((u32)*(u16*)params << 16) | (u32)*(u16*)(params + 2));
+#else
     for (int i = 0; i < 4; i++) {
         prm0[i] = params[i];
     }
 
     return *(int*)params;
+#endif
 }
 
 int dMsgFlow_c::getParam(u8* params) {
+#if PLATFORM_PC
+    return (int)(((u32)*(u16*)params << 16) | (u32)*(u16*)(params + 2));
+#else
     return *(int*)params;
+#endif
 }
 
 queryFunc dMsgFlow_c::mQueryList[53] = {
@@ -2039,7 +2056,12 @@ int dMsgFlow_c::event015(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
 int dMsgFlow_c::event016(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speaker_p) {
     dShopSystem_c* shop = (dShopSystem_c*)i_speaker_p;
+#if PLATFORM_PC
+    shop->setEventParam(((u32)*(u16*)i_flowNode_p->params << 16) |
+                        (u32)*(u16*)(i_flowNode_p->params + 2));
+#else
     shop->setEventParam(*(u32*)i_flowNode_p->params);
+#endif
 
     u8 prm[4];
     getParam(prm, i_flowNode_p->params);
