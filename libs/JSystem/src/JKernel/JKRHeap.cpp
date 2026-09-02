@@ -523,15 +523,21 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
 [[nodiscard]]
 static void* fallback_alloc(size_t size, size_t align, bool log=true) {
     if (log) {
-        auto curHeap = JKRHeap::getCurrentHeap();
-        const char* name = "<null>";
-        if (curHeap != nullptr) {
-            name = curHeap->getName();
-        }
+        static u32 count = 0;
+        static size_t total = 0;
+        count++;
+        total += size;
 
-        OSReport(
-            "[NEW] JKRHeap (%s) FULL! Fallback to malloc for size %u\n",
-            name, (unsigned)size);
+        if ((count & (count - 1)) == 0) {
+            auto curHeap = JKRHeap::getCurrentHeap();
+            const char* name = "<null>";
+            if (curHeap != nullptr) {
+                name = curHeap->getName();
+            }
+
+            OSReport("[NEW] JKRHeap (%s) FULL! Fallback to malloc, %u allocs, %u bytes total\n",
+                     name, (unsigned)count, (unsigned)total);
+        }
     }
 
     if (align == 0) {
@@ -564,7 +570,7 @@ void* operator new(size_t size JKR_HEAP_TOKEN_PARAM) noexcept {
     if (sCurrentHeap == NULL) {
         return fallback_alloc(size, 0, false);
     }
-    void* mem = JKRHeap::alloc(size, alignof(max_align_t), NULL);
+    void* mem = JKRHeap::alloc(size, 4, NULL);
     if (mem == nullptr) {
         return fallback_alloc(size, 0, true);
     }
