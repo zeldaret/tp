@@ -1,5 +1,6 @@
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_init.h>
@@ -190,6 +191,37 @@ bool runGCESFA(const std::filesystem::path& dir) {
     }
 }
 
+static constexpr int kSwapSchemaVersion = 2;
+
+static std::filesystem::path schemaFile(const std::filesystem::path& dir) {
+    return dir / ".gcesfa_schema";
+}
+
+static int readSwapSchema(const std::filesystem::path& dir) {
+    std::ifstream in(schemaFile(dir));
+    int version = 0;
+    if (in) {
+        in >> version;
+    }
+    return version;
+}
+
+static void writeSwapSchema(const std::filesystem::path& dir) {
+    std::ofstream out(schemaFile(dir), std::ios::trunc);
+    if (out) {
+        out << kSwapSchemaVersion << '\n';
+    } else {
+        LOG_ERROR("Failed to write swap schema file: {}", schemaFile(dir).string());
+    }
+}
+
+static bool swapSchemaCurrent(const std::filesystem::path& dir) {
+    if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::NotStarted) {
+        return true;
+    }
+    return readSwapSchema(dir) == kSwapSchemaVersion;
+}
+
 static std::filesystem::path masterDir() {
     return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
 }
@@ -223,12 +255,28 @@ bool ensureGameAssets(const std::string& disc_location) {
     const auto dataDir = Paths::UserDirFolder(Config::paths.game_folder);
 
     if (dataExists()) {
-        LOG_INFO("Game data found at: {}", dataDir.string());
-        if (!runGCESFA(dataDir)) return false;
-        return true;
+        if (swapSchemaCurrent(dataDir)) {
+            LOG_INFO("Game data found at: {}", dataDir.string());
+            writeSwapSchema(dataDir);
+            if (!runGCESFA(dataDir)) return false;
+            return true;
+        }
+
+        LOG_INFO("Game data at {} was converted by an older gcesfa "
+                 "(schema {} vs current {}); reconverting from pristine data",
+                 dataDir.string(), readSwapSchema(dataDir), kSwapSchemaVersion);
+
+        std::error_code ec;
+        std::filesystem::remove_all(dataDir, ec);
+        if (ec) {
+            LOG_ERROR("Failed to remove stale game data at {}: {}",
+                      dataDir.string(), ec.message());
+            return false;
+        }
     }
 
     if (restoreFromMaster(dataDir)) {
+        writeSwapSchema(dataDir);
         if (!runGCESFA(dataDir)) return false;
         return true;
     }
@@ -284,6 +332,7 @@ bool ensureGameAssets(const std::string& disc_location) {
 
     saveMaster(extractRoot);
 
+    writeSwapSchema(extractRoot);
     if (!runGCESFA(extractRoot))
         return false;
 
