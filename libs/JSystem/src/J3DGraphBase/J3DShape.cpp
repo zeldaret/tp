@@ -227,6 +227,9 @@ void J3DShape::loadVtxArray() const {
     }
 
     GXSetArray(GX_VA_CLR0, j3dSys.getVtxCol(), clr0Stride);
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
 
     if (mVertexData != NULL) {
         GXVtxAttrFmtList* fmt = mVertexData->getVtxAttrFmtList();
@@ -449,6 +452,9 @@ void J3DShape::draw() const {
 
 void J3DShape::simpleDraw() const {
     resetVcdVatCache();
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
     loadPreDrawSetting();
     J3DShapeMtx::setCurrentPipeline((mFlags & 0x1C) >> 2);
     loadVtxArray();

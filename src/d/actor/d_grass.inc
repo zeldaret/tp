@@ -495,7 +495,13 @@ void dGrass_packet_c::draw() {
     GXSetVtxDescv(l_vtxDescList);
     GXSetVtxAttrFmtv(GX_VTXFMT0, l_vtxAttrFmtList);
     GXSetArray(GX_VA_POS, mp_pos, sizeof(Vec));
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(true);
+#endif
     GXSetArray(GX_VA_NRM, mp_normal, sizeof(Vec));
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(false);
+#endif
     GXSetArray(GX_VA_CLR0, mp_colors, sizeof(GXColor));
     GXSetArray(GX_VA_TEX0, mp_texCoords, 8);
 
