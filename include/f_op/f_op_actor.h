@@ -271,9 +271,8 @@ struct cull_box {
 #if PLATFORM_PC
 class fopAc_ac_c : public leafdraw_class {
 public:
-    __declspec(property(get=_get_base_ld)) leafdraw_class& base;
-    leafdraw_class& _get_base_ld() { return *this; }
-    const leafdraw_class& _get_base_ld() const { return *this; }
+    leafdraw_class& base() { return *this; }
+    const leafdraw_class& base() const { return *this; }
 #else
 class fopAc_ac_c {
 public:

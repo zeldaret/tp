@@ -15,9 +15,8 @@ typedef struct leafdraw_method_class {
 
 #if PLATFORM_PC
 struct leafdraw_class : public base_process_class {
-    __declspec(property(get=_get_base)) base_process_class& base;
-    base_process_class& _get_base() { return *this; }
-    const base_process_class& _get_base() const { return *this; }
+    base_process_class& base() { return *this; }
+    const base_process_class& base() const { return *this; }
 #else
 typedef struct leafdraw_class {
     /* 0x00 */ base_process_class base;

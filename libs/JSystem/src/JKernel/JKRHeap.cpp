@@ -672,11 +672,11 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #endif
 
 #if PLATFORM_PC
-void* operator new(size_t size) noexcept {
+void* operator new(size_t size) {
     return fallback_alloc(size, 0, false);
 }
 
-void* operator new[](size_t size) noexcept {
+void* operator new[](size_t size) {
     return fallback_alloc(size, 0, false);
 }
 

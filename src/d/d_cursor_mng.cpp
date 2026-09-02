@@ -359,7 +359,7 @@ BOOL dCsr_mng_c::ccObj_c::isInside(s16 param_0, s16 param_1) {
     fopAc_ac_c* actor_p = NULL;
     dComIfG_Ccsp()->ChkLine(sp0C, sp18, 15.0f, &actor_p);
     if (actor_p != NULL) {
-        actor_id = actor_p->base.base.id;
+        actor_id = actor_p->base().base().id;
     } else {
         actor_id = fpcM_ERROR_PROCESS_ID_e;
     }
