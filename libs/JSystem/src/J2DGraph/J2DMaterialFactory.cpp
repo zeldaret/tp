@@ -71,6 +71,13 @@ J2DMaterial* J2DMaterialFactory::create(J2DMaterial* param_0, int index, u32 par
     bool local_403 = (param_2 & 0x1f0000);
     param_0->mTevBlock = J2DMaterial::createTevBlock((u16)local_370, local_403);
     param_0->mIndBlock = J2DMaterial::createIndBlock(local_378, local_403);
+#if PLATFORM_PC
+    u8 maxStage = param_0->mTevBlock->getMaxStage();
+    if (local_370 > maxStage) {
+        local_370 = maxStage;
+        local_374 = local_370 > 8 ? 8 : local_370;
+    }
+#endif
     param_0->mIndex = index;
     param_0->field_0x8 = getMaterialMode(index);
     param_0->getColorBlock()->setColorChanNum(newColorChanNum(index));

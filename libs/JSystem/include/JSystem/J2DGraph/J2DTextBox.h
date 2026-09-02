@@ -42,8 +42,8 @@ struct J2DTextBoxInfo {
     /* 0x0C */ u16 mFontSizeY;
     /* 0x0E */ u8 mHBind;
     /* 0x0F */ u8 mVBind;
-    /* 0x10 */ u32 mCharColor;
-    /* 0x14 */ u32 mGradColor;
+    /* 0x10 */ GXColor mCharColor;
+    /* 0x14 */ GXColor mGradColor;
     /* 0x18 */ u8 mConnected;
     /* 0x19 */ char field_0x19[3];
     /* 0x1C */ u16 field_0x1c;
