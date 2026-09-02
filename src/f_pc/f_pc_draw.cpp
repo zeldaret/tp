@@ -14,6 +14,10 @@ int fpcDw_Execute(base_process_class* i_proc) {
     if (i_proc == NULL) {
         return 0;
     }
+
+    if (i_proc->state.init_state != 2) {
+        return 0;
+    }
 #endif
     if (!fpcPause_IsEnable(i_proc, 2)) {
         layer_class* save_layer;
