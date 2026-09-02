@@ -366,6 +366,9 @@ u32 mDoMemCd_Ctrl_c::getStatus(u32) {
         case CARD_STATE_13_e:
             status = 14;
             break;
+        default:
+            status = 0;
+            break;
         }
 
         OSUnlockMutex(&mMutex);
@@ -466,7 +469,6 @@ void mDoMemCd_Ctrl_c::attach() {
 
 void mDoMemCd_Ctrl_c::command_attach() {
     #if PLATFORM_PC
-    mCardState = CARD_STATE_13_e;
     attach();
     #else
     if (OSTryLockMutex(&mMutex)) {
