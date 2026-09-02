@@ -465,14 +465,14 @@ static int checkObjectSize(void* i_process, void* i_data) {
     s16 profname = fpcM_GetProfName(i_process);
     if (profname == fpcNm_BG_e) {
         fopAc_ac_c* actor = (fopAc_ac_c*)i_process;
-        *((u32*)i_data) += ((l_usedMemoryBlockSize != 0 && actor->heap == NULL) ? 0 : actor->heap->getHeapSize()) + actor->base.base.profile->process_size;
+        *((u32*)i_data) += ((l_usedMemoryBlockSize != 0 && actor->heap == NULL) ? 0 : actor->heap->getHeapSize()) + actor->base().base().profile->process_size;
     } else if (profname == fpcNm_PLAY_SCENE_e || profname == fpcNm_ROOM_SCENE_e) {
         *((u32*)i_data) += ((base_process_class*)i_process)->profile->process_size;
     } else if (fopKyM_IsKy(i_process)) {
         *((u32*)i_data + 1) += ((base_process_class*)i_process)->profile->process_size;
     } else if (fopAcM_IsActor(i_process)) {
         fopAc_ac_c* actor = (fopAc_ac_c*)i_process;
-        *((u32*)i_data + 1) += (actor->heap == NULL ? 0 : actor->heap->getHeapSize()) + actor->base.base.profile->process_size;
+        *((u32*)i_data + 1) += (actor->heap == NULL ? 0 : actor->heap->getHeapSize()) + actor->base().base().profile->process_size;
 
         if (profname == fpcNm_ALINK_e) {
             daAlink_c* alink = (daAlink_c*)actor;

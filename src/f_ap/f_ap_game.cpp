@@ -238,7 +238,7 @@ int dumpObject(void* i_object, void* i_data) {
 
         s16 profname = fopAcM_GetProfName(a_actor);
         const char* actor_name = dStage_getName(profname, -1);
-        u32 actor_size = a_actor->base.base.profile->process_size + (a_actor->heap == NULL ? 0 : a_actor->heap->getHeapSize());
+        u32 actor_size = a_actor->base().base().profile->process_size + (a_actor->heap == NULL ? 0 : a_actor->heap->getHeapSize());
 
         u32 other_heap_size = 0;
         if (profname == fpcNm_ALINK_e) {
