@@ -2083,10 +2083,20 @@ static int dStage_roomReadInit(dStage_dt_c* i_stage, void* i_data, int param_2, 
     i_stage->setRoom(p_node);
 
     for (int i = 0; i < p_node->num; i++) {
+#if PLATFORM_PC
+        uintptr_t dataBase = (uintptr_t)param_3;
+        if ((uintptr_t)rtbl[i] < dataBase) {
+            rtbl[i] = (roomRead_data_class*)((uintptr_t)rtbl[i] + dataBase);
+        }
+        if ((uintptr_t)rtbl[i]->m_rooms < dataBase) {
+            rtbl[i]->m_rooms = (u8*)((uintptr_t)rtbl[i]->m_rooms + dataBase);
+        }
+#else
         if ((intptr_t)rtbl[i] < 0x80000000) {
             rtbl[i] = (roomRead_data_class*)((intptr_t)rtbl[i] + (intptr_t)param_3);
             rtbl[i]->m_rooms = (u8*)((intptr_t)rtbl[i]->m_rooms + (intptr_t)param_3);
         }
+#endif
     }
 
     return 1;
@@ -2118,9 +2128,15 @@ static int dStage_pathInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
     i_stage->setPathInfo(path_c);
 
     for (int i = 0; i < path_c->num; i++) {
+#if PLATFORM_PC
+        if ((uintptr_t)path->m_points < (uintptr_t)i_stage->getPntInf()->m_pnt_offset) {
+            path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
+        }
+#else
         if ((uintptr_t)path->m_points < 0x80000000) {
             path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
         }
+#endif
         path++;
     }
 
@@ -2143,9 +2159,15 @@ static int dStage_rpatInfoInit(dStage_dt_c* i_stage, void* i_data, int i_num, vo
 
     i_stage->setPath2Info(pStagePath);
     for (s32 i = 0; i < pStagePath->num; pPath++, i++, (void)0) {
+#if PLATFORM_PC
+        if ((uintptr_t)pPath->m_points >= (uintptr_t)i_stage->getPnt2Inf()->m_pnt_offset) {
+            continue;
+        }
+#else
         if ((uintptr_t)pPath->m_points >= 0x80000000) {
             continue;
         }
+#endif
         pPath->m_points = (dPnt*)((uintptr_t)pPath->m_points + i_stage->getPnt2Inf()->m_pnt_offset);
     }
     return 1;
@@ -2306,9 +2328,15 @@ static void dStage_dt_c_offsetToPtr(void* i_data) {
 
     for (int i = 0; i < file->m_chunkCount; i++) {
         JUT_ASSERT(3381, p_tno->m_offset != 0);
+#if PLATFORM_PC
+        if (p_tno->m_offset != 0 && p_tno->m_offset < (uintptr_t)i_data) {
+            p_tno->m_offset += (uintptr_t)i_data;
+        }
+#else
         if (p_tno->m_offset != 0 && p_tno->m_offset < 0x80000000) {
             p_tno->m_offset += (uintptr_t)i_data;
         }
+#endif
         p_tno++;
     }
 }
