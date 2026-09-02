@@ -223,8 +223,13 @@ bool J3DMatPacket::isSame(J3DMatPacket* pOther) const {
     return mDiffFlag == pOther->mDiffFlag && (mDiffFlag >> 31) == 0;
 }
 
+#if PLATFORM_PC
+extern "C" void pcJ3DResetTevColors(void);
+#endif
+
 void J3DMatPacket::draw() {
 #if PLATFORM_PC
+    pcJ3DResetTevColors();
     j3dSys.setTexture(mpTexture);
 #endif
     mpMaterial->load();

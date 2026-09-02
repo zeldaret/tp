@@ -19,3 +19,16 @@ extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB)
 
 	rfGXSetDirty(&g_gxSubmitState, RF_DIRTY_TEXGEN | RF_DIRTY_MATRIX);
 }
+
+extern "C" void pcJ3DResetTevColors(void)
+{
+	const GXColor white = { 255, 255, 255, 255 };
+	for (int i = 0; i < 4; i++) {
+		GXSetTevKColor((GXTevKColorID)i, white);
+	}
+
+	const GXColorS10 defaultTevColor = { 255, 255, 255, 255 };
+	for (int i = 0; i < 4; i++) {
+		GXSetTevColorS10((GXTevRegID)i, defaultTevColor);
+	}
+}
