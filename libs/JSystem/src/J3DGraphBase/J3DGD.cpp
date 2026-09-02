@@ -345,7 +345,14 @@ void J3DGDSetTexLookupMode(GXTexMapID id, GXTexWrapMode wrap_s,
 }
 
 void J3DGDSetTexImgAttr(GXTexMapID id, u16 width, u16 height, GXTexFmt format) {
+#if PLATFORM_PC
+    (void)id;
+    (void)width;
+    (void)height;
+    (void)format;
+#else
     J3DGDWriteBPCmd(BP_IMAGE_ATTR(width - 1, height - 1, format, J3DGDTexImage0Ids[id]));
+#endif
 }
 
 void J3DGDSetTexImgPtr(GXTexMapID id, void* image_ptr) {
