@@ -164,6 +164,28 @@ foreach(_runtime_dep dxcompiler dxildll)
     endif()
 endforeach()
 
+# The Windows SDK ships a dxcompiler.dll without a SPIR-V backend, which SDL_shadercross
+# needs for Vulkan. Prefer an override DLL when one is available.
+if(WIN32 AND NOT CR_DXC_RUNTIME_DLL)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(_cr_dxc_arch_dir "x64")
+    else()
+        set(_cr_dxc_arch_dir "x86")
+    endif()
+    set(_cr_dxc_bundled "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/dxc/${_cr_dxc_arch_dir}/dxcompiler.dll")
+    if(EXISTS "${_cr_dxc_bundled}")
+        set(CR_DXC_RUNTIME_DLL "${_cr_dxc_bundled}" CACHE FILEPATH
+            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
+    elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
+        set(CR_DXC_RUNTIME_DLL "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll" CACHE FILEPATH
+            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
+    else()
+        message(WARNING
+            "No SPIR-V capable dxcompiler.dll found. The Windows SDK build cannot compile "
+            "shaders for Vulkan; set CR_DXC_RUNTIME_DLL or install the Vulkan SDK.")
+    endif()
+endif()
+
 if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
     add_custom_command(TARGET courage POST_BUILD
         COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:courage>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:courage>;$<TARGET_FILE_DIR:courage>>"
@@ -182,6 +204,14 @@ if(NOT APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
             endif()
         endif()
     endforeach()
+endif()
+
+# Runs last so it wins over any dxcompiler.dll copied by the rules above.
+if(WIN32 AND CR_DXC_RUNTIME_DLL)
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CR_DXC_RUNTIME_DLL}" "$<TARGET_FILE_DIR:courage>"
+        VERBATIM)
 endif()
 
 if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
