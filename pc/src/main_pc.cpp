@@ -59,6 +59,7 @@ void run(int argc, char* argv[]) {
         cr::rf::input::tick();
 
         VIWaitForRetrace();
+        rfRendererBeginFrame();
         tp_frame();
         rfRendererEndFrame();
 
