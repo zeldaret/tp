@@ -33,6 +33,7 @@
 #include "JSystem/JFramework/JFWSystem.h"
 #include "f_ap/f_ap_game.h"
 #include "d/d_bg_parts.h"
+#include "rainfall/heap_diag.h"
 #include "f_op/f_op_kankyo_mng.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_midna.h"
@@ -806,6 +807,10 @@ static int dScnPly_IsDelete(dScnPly_c i_this) {
 static int dScnPly_Delete(dScnPly_c* i_this) {
     UNUSED(i_this);
 
+#if PLATFORM_PC
+    rfDLCacheClear();
+#endif
+
     #if VERSION == VERSION_SHIELD_DEBUG
     for (int i = 0; i < 32; i++) {
         char* bank = dStage_roomControl_c::getArcBank(i);
@@ -1436,7 +1441,11 @@ static int phase_4(dScnPly_c* i_this) {
     dComIfGd_setViewport(NULL);
     dComIfGd_setView(NULL);
 
+#if PLATFORM_PC
+    JKRExpHeap* heap = fopMsgM_createExpHeap(0xBF800, NULL);
+#else
     JKRExpHeap* heap = fopMsgM_createExpHeap(0xBB800, NULL);
+#endif
     JUT_ASSERT(2704, heap != NULL);
     dComIfGp_setExpHeap2D(heap);
 
