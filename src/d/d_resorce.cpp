@@ -348,7 +348,11 @@ int dRes_info_c::loadResource() {
                     JUT_ASSERT(769, resNameLen <= NAME_MAX);
 #endif
 
+#if PLATFORM_PC
+                    char arcName[256];
+#else
                     char arcName[9];
+#endif
                     strncpy(arcName, name_p, resNameLen);
                     arcName[resNameLen] = '\0';
 
@@ -508,6 +512,17 @@ int dRes_info_c::loadResource() {
                     res = cBgS::ConvDzb(res);
                 } else if (nodeType == 'KCL ') {
                     res = dBgWKCol::initKCollision(res);
+                } else {
+                    u8* bytes = (u8*)res;
+                    if (bytes[0] == 'J' && bytes[1] == '3' && bytes[2] == 'D' && bytes[3] == '2') {
+                        if ((bytes[4] == 'b' && bytes[5] == 'm' && bytes[6] == 'd') ||
+                            (bytes[4] == 'b' && bytes[5] == 'd' && bytes[6] == 'l')) {
+                            res = (J3DModelData*)J3DModelLoaderDataBase::load(res, 0x59020010);
+                            if (res == NULL) {
+                                return -1;
+                            }
+                        }
+                    }
                 }
 
                 JUT_ASSERT(1092, fileIndex < countFile);
@@ -537,7 +552,11 @@ void dRes_info_c::deleteArchiveRes() {
                     JUT_ASSERT(1132, resNameLen <= NAME_MAX);
 #endif
 
+#if PLATFORM_PC
+                    char nameBuffer[256];
+#else
                     char nameBuffer[12];
+#endif
                     strncpy(nameBuffer, fileName, resNameLen);
                     nameBuffer[resNameLen] = '\0';
 
