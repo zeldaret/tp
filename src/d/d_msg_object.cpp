@@ -688,7 +688,12 @@ u32 dMsgObject_c::getRevoMessageIndex(u32 param_1) {
         if (pMsg->entries[i].message_id == param_1) {
             s8* ptr = (s8*)pMsg + pMsg->header.size + pMsg->entries[i].string_offset + 8;
             if (ptr[0] == 26 && ptr[2] == 3 && (s8)ptr[4] == 0) {
+#if PLATFORM_PC
+                rv = pMsg->entries[(int)(((u32)(u8)ptr[5] << 24) | ((u32)(u8)ptr[6] << 16) |
+                                         ((u32)(u8)ptr[7] << 8) | (u32)(u8)ptr[8])].message_id;
+#else
                 rv = pMsg->entries[*(int*)(ptr + 5)].message_id;
+#endif
             } else {
                 rv = param_1;
             }
