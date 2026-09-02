@@ -335,6 +335,10 @@ STATIC_ASSERT(sizeof(dDlst_window_c) == 0x2C);
 struct view_port_class;
 struct view_class;
 
+#if PLATFORM_PC
+extern u32 g_dDlstListEpoch;
+#endif
+
 class dDlst_list_c {
 public:
     dDlst_list_c();

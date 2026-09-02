@@ -1758,7 +1758,14 @@ dDlst_list_c::~dDlst_list_c() {
     }
 }
 
+#if PLATFORM_PC
+u32 g_dDlstListEpoch = 1;
+#endif
+
 void dDlst_list_c::reset() {
+#if PLATFORM_PC
+    g_dDlstListEpoch++;
+#endif
     J3DDrawBuffer** buffer = mDrawBuffers;
     for (int i = 0; i < 21; i++) {
         J3DDrawBuffer* tmp = *buffer;
