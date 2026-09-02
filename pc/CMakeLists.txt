@@ -164,6 +164,26 @@ foreach(_runtime_dep dxcompiler dxildll)
     endif()
 endforeach()
 
+if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:courage>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:courage>;$<TARGET_FILE_DIR:courage>>"
+        COMMAND_EXPAND_LISTS)
+endif()
+
+if(NOT APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
+    foreach(_dxc_imported DirectXShaderCompiler::dxcompiler DirectXShaderCompiler::dxil)
+        if(TARGET ${_dxc_imported})
+            get_target_property(_dxc_imported_loc ${_dxc_imported} IMPORTED_LOCATION)
+            if(_dxc_imported_loc AND _dxc_imported_loc MATCHES "\.(dll|so|dylib)$")
+                add_custom_command(TARGET courage POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${_dxc_imported_loc}" "$<TARGET_FILE_DIR:courage>"
+                    VERBATIM)
+            endif()
+        endif()
+    endforeach()
+endif()
+
 if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
     get_target_property(_dxc_loc DirectXShaderCompiler::dxcompiler IMPORTED_LOCATION)
     if(_dxc_loc)
