@@ -365,11 +365,19 @@ u8* dMsgFlow_c::getMsgDataBlock(char const* block_tag) {
 
     for (u32 i = 0; i < num; i++) {
         block_p = aMsgRes_p;
+#if PLATFORM_PC
+        u32 wantTag = ((u32)(u8)block_tag[0] << 24) | ((u32)(u8)block_tag[1] << 16) |
+                      ((u32)(u8)block_tag[2] << 8) | (u32)(u8)block_tag[3];
+        if (*(u32*)block_p == wantTag) {
+            return aMsgRes_p;
+        }
+#else
         memcpy(tag, block_p, 4);
 
         if (strcmp(tag, block_tag) == 0) {
             return aMsgRes_p;
         }
+#endif
 
         aMsgRes_p += *(int*)(block_p + 4);
     }
