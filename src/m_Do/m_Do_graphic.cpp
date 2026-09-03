@@ -43,6 +43,7 @@
 #endif
 
 #ifdef PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
 bool g_inItem3DDrawMode = false;
 #endif
 
@@ -1538,12 +1539,14 @@ static void drawItem3D() {
     j3dSys.setViewMtx(item_mtx);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = true;
+    rainfall::render::setItem3DDrawMode(true);
     #endif
     GXSetClipMode(GX_CLIP_DISABLE);
     dComIfGd_drawListItem3d();
     GXSetClipMode(GX_CLIP_ENABLE);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = false;
+    rainfall::render::setItem3DDrawMode(false);
     #endif
     j3dSys.reinitGX();
 }

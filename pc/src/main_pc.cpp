@@ -7,7 +7,7 @@
 #include <cstdio>
 #endif
 
-#include "rainfall/render/rf/rf_renderer.h"
+#include "rainfall/render/rf/renderer.h"
 
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "esfa/interface/registry.hpp"
-#include "rainfall/render/rf/rf_renderer.h"
+#include "rainfall/render/rf/renderer.h"
 #include <string>
 
 namespace cr {
