@@ -90,7 +90,6 @@ void OSFillFPUContext(OSContext*) {}
 
 } // extern "C"
 
-#if DEBUG
 // Debug print configuration variables (stub implementations for PC). 
 // Defined in m_Do_printf which isn't compiled (excluded in game.cmake)
 u8 print_highPriority = 0;
@@ -98,7 +97,6 @@ u8 print_threadID = 0;
 u8 print_callerPC = 0;
 u8 print_callerPCLevel = 3;
 u8 g_printOtherHeapDebug = 0;
-#endif
 
 #if DEBUG
 // l_HIO_before stub - used by d_a_alink HIO debug data
