@@ -128,7 +128,7 @@ endif()
 target_link_libraries(courage PRIVATE
     siphon
     rainfall
-    spdlog
+    spdlog::spdlog
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
 )
