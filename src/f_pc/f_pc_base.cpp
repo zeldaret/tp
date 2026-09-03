@@ -55,12 +55,6 @@ int fpcBs_Execute(base_process_class* i_proc) {
         layer_class* save_layer = fpcLy_CurrentLayer();
 
         fpcLy_SetCurrentLayer(i_proc->layer_tag.layer);
-#if PLATFORM_PC
-        if (i_proc->methods == NULL) {
-            fpcLy_SetCurrentLayer(save_layer);
-            return 1;
-        }
-#endif
         result = fpcMtd_Execute(i_proc->methods, i_proc);
 
         fpcLy_SetCurrentLayer(save_layer);
@@ -81,12 +75,6 @@ int fpcBs_IsDelete(base_process_class* i_proc) {
     layer_class* save_layer = fpcLy_CurrentLayer();
 
     fpcLy_SetCurrentLayer(i_proc->layer_tag.layer);
-#if PLATFORM_PC
-    if (i_proc->methods == NULL) {
-        fpcLy_SetCurrentLayer(save_layer);
-        return 1;
-    }
-#endif
     result = fpcMtd_IsDelete(i_proc->methods, i_proc);
 
     fpcLy_SetCurrentLayer(save_layer);
@@ -95,11 +83,6 @@ int fpcBs_IsDelete(base_process_class* i_proc) {
 
 int fpcBs_Delete(base_process_class* i_proc) {
     BOOL result = TRUE;
-#if PLATFORM_PC
-    if (i_proc->methods == NULL) {
-        return 1;
-    }
-#endif
     if (result == TRUE) {
         result = fpcMtd_Delete(i_proc->methods, i_proc);
         if (result == 1) {
