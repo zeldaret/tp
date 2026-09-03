@@ -73,6 +73,12 @@
 #define DEBUG 0
 #endif
 
+#if TARGET_ARCHITECTURE == TARGET_64BIT || defined(PLATFORM_PC)
+typedef u32 void32_t;
+#else
+typedef void* void32_t;
+#endif
+
 #define MSL_INLINE inline
 
 #define ARRAY_SIZE(o) (s32)(sizeof(o) / sizeof(o[0]))

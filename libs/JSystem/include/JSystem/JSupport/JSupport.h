@@ -1,6 +1,7 @@
 #ifndef JSUPPORT_H
 #define JSUPPORT_H
 
+#include "global.h"
 #ifdef __REVOLUTION_SDK__
 #include <revolution.h>
 #else

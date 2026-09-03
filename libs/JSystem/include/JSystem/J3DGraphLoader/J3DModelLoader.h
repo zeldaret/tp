@@ -39,7 +39,7 @@ struct J3DModelInfoBlock : public J3DModelBlock {
     /* 0x08 */ u16 mFlags;
     /* 0x0C */ u32 mPacketNum;
     /* 0x10 */ u32 mVtxNum;
-    /* 0x14 */ u32 mpHierarchy;
+    /* 0x14 */ void32_t mpHierarchy;
 }; // size 0x18
 
 /**
@@ -47,12 +47,12 @@ struct J3DModelInfoBlock : public J3DModelBlock {
  * 
  */
 struct J3DVertexBlock : public J3DModelBlock {
-    /* 0x08 */ u32 mpVtxAttrFmtList;
-    /* 0x0C */ u32 mpVtxPosArray;
-    /* 0x10 */ u32 mpVtxNrmArray;
-    /* 0x14 */ u32 mpVtxNBTArray;
-    /* 0x18 */ u32 mpVtxColorArray[2];
-    /* 0x20 */ u32 mpVtxTexCoordArray[8];
+    /* 0x08 */ void32_t mpVtxAttrFmtList;
+    /* 0x0C */ void32_t mpVtxPosArray;
+    /* 0x10 */ void32_t mpVtxNrmArray;
+    /* 0x14 */ void32_t mpVtxNBTArray;
+    /* 0x18 */ void32_t mpVtxColorArray[2];
+    /* 0x20 */ void32_t mpVtxTexCoordArray[8];
 }; // size 0x40
 
 /**
@@ -61,10 +61,10 @@ struct J3DVertexBlock : public J3DModelBlock {
  */
 struct J3DEnvelopeBlock : public J3DModelBlock {
     /* 0x08 */ u16 mWEvlpMtxNum;
-    /* 0x0C */ u32 mpWEvlpMixMtxNum;
-    /* 0x10 */ u32 mpWEvlpMixIndex;
-    /* 0x14 */ u32 mpWEvlpMixWeight;
-    /* 0x18 */ u32 mpInvJointMtx;
+    /* 0x0C */ void32_t mpWEvlpMixMtxNum;
+    /* 0x10 */ void32_t mpWEvlpMixIndex;
+    /* 0x14 */ void32_t mpWEvlpMixWeight;
+    /* 0x18 */ void32_t mpInvJointMtx;
 }; // size 0x1C
 
 /**
@@ -73,8 +73,8 @@ struct J3DEnvelopeBlock : public J3DModelBlock {
  */
 struct J3DDrawBlock : public J3DModelBlock {
     /* 0x08 */ u16 mMtxNum;
-    /* 0x0C */ u32 mpDrawMtxFlag;
-    /* 0x10 */ u32 mpDrawMtxIndex;
+    /* 0x0C */ void32_t mpDrawMtxFlag;
+    /* 0x10 */ void32_t mpDrawMtxIndex;
 }; // size 0x14
 
 /**
@@ -83,9 +83,9 @@ struct J3DDrawBlock : public J3DModelBlock {
  */
 struct J3DJointBlock : public J3DModelBlock {
     /* 0x08 */ u16 mJointNum;
-    /* 0x0C */ u32 mpJointInitData;
-    /* 0x10 */ u32 mpIndexTable;
-    /* 0x14 */ u32 mpNameTable;
+    /* 0x0C */ void32_t mpJointInitData;
+    /* 0x10 */ void32_t mpIndexTable;
+    /* 0x14 */ void32_t mpNameTable;
 }; // size 0x18
 
 /**
@@ -94,36 +94,36 @@ struct J3DJointBlock : public J3DModelBlock {
  */
 struct J3DMaterialBlock : public J3DModelBlock {
     /* 0x08 */ u16 mMaterialNum;
-    /* 0x0C */ u32 mpMaterialInitData;
-    /* 0x10 */ u32 mpMaterialID;
-    /* 0x14 */ u32 mpNameTable;
-    /* 0x18 */ u32 mpIndInitData;
-    /* 0x1C */ u32 mpCullMode;
-    /* 0x20 */ u32 mpMatColor;
-    /* 0x24 */ u32 mpColorChanNum;
-    /* 0x28 */ u32 mpColorChanInfo;
-    /* 0x2C */ u32 mpAmbColor;
-    /* 0x30 */ u32 mpLightInfo;
-    /* 0x34 */ u32 mpTexGenNum;
-    /* 0x38 */ u32 mpTexCoordInfo;
-    /* 0x3C */ u32 mpTexCoord2Info;
-    /* 0x40 */ u32 mpTexMtxInfo;
-    /* 0x44 */ u32 field_0x44;
-    /* 0x48 */ u32 mpTexNo;
-    /* 0x4C */ u32 mpTevOrderInfo;
-    /* 0x50 */ u32 mpTevColor;
-    /* 0x54 */ u32 mpTevKColor;
-    /* 0x58 */ u32 mpTevStageNum;
-    /* 0x5C */ u32 mpTevStageInfo;
-    /* 0x60 */ u32 mpTevSwapModeInfo;
-    /* 0x64 */ u32 mpTevSwapModeTableInfo;
-    /* 0x68 */ u32 mpFogInfo;
-    /* 0x6C */ u32 mpAlphaCompInfo;
-    /* 0x70 */ u32 mpBlendInfo;
-    /* 0x74 */ u32 mpZModeInfo;
-    /* 0x78 */ u32 mpZCompLoc;
-    /* 0x7C */ u32 mpDither;
-    /* 0x80 */ u32 mpNBTScaleInfo;
+    /* 0x0C */ void32_t mpMaterialInitData;
+    /* 0x10 */ void32_t mpMaterialID;
+    /* 0x14 */ void32_t mpNameTable;
+    /* 0x18 */ void32_t mpIndInitData;
+    /* 0x1C */ void32_t mpCullMode;
+    /* 0x20 */ void32_t mpMatColor;
+    /* 0x24 */ void32_t mpColorChanNum;
+    /* 0x28 */ void32_t mpColorChanInfo;
+    /* 0x2C */ void32_t mpAmbColor;
+    /* 0x30 */ void32_t mpLightInfo;
+    /* 0x34 */ void32_t mpTexGenNum;
+    /* 0x38 */ void32_t mpTexCoordInfo;
+    /* 0x3C */ void32_t mpTexCoord2Info;
+    /* 0x40 */ void32_t mpTexMtxInfo;
+    /* 0x44 */ void32_t field_0x44;
+    /* 0x48 */ void32_t mpTexNo;
+    /* 0x4C */ void32_t mpTevOrderInfo;
+    /* 0x50 */ void32_t mpTevColor;
+    /* 0x54 */ void32_t mpTevKColor;
+    /* 0x58 */ void32_t mpTevStageNum;
+    /* 0x5C */ void32_t mpTevStageInfo;
+    /* 0x60 */ void32_t mpTevSwapModeInfo;
+    /* 0x64 */ void32_t mpTevSwapModeTableInfo;
+    /* 0x68 */ void32_t mpFogInfo;
+    /* 0x6C */ void32_t mpAlphaCompInfo;
+    /* 0x70 */ void32_t mpBlendInfo;
+    /* 0x74 */ void32_t mpZModeInfo;
+    /* 0x78 */ void32_t mpZCompLoc;
+    /* 0x7C */ void32_t mpDither;
+    /* 0x80 */ void32_t mpNBTScaleInfo;
 };
 
 /**
@@ -132,33 +132,33 @@ struct J3DMaterialBlock : public J3DModelBlock {
  */
 struct J3DMaterialBlock_v21 : public J3DModelBlock {
     /* 0x08 */ u16 mMaterialNum;
-    /* 0x0C */ u32 mpMaterialInitData;
-    /* 0x10 */ u32 mpMaterialID;
-    /* 0x14 */ u32 mpNameTable;
-    /* 0x18 */ u32 mpCullMode;
-    /* 0x1C */ u32 mpMatColor;
-    /* 0x20 */ u32 mpColorChanNum;
-    /* 0x24 */ u32 mpColorChanInfo;
-    /* 0x28 */ u32 mpTexGenNum;
-    /* 0x2C */ u32 mpTexCoordInfo;
-    /* 0x30 */ u32 mpTexCoord2Info;
-    /* 0x34 */ u32 mpTexMtxInfo;
-    /* 0x38 */ u32 field_0x38;
-    /* 0x3C */ u32 mpTexNo;
-    /* 0x40 */ u32 mpTevOrderInfo;
-    /* 0x44 */ u32 mpTevColor;
-    /* 0x48 */ u32 mpTevKColor;
-    /* 0x4C */ u32 mpTevStageNum;
-    /* 0x50 */ u32 mpTevStageInfo;
-    /* 0x54 */ u32 mpTevSwapModeInfo;
-    /* 0x58 */ u32 mpTevSwapModeTableInfo;
-    /* 0x5C */ u32 mpFogInfo;
-    /* 0x60 */ u32 mpAlphaCompInfo;
-    /* 0x64 */ u32 mpBlendInfo;
-    /* 0x68 */ u32 mpZModeInfo;
-    /* 0x6C */ u32 mpZCompLoc;
-    /* 0x70 */ u32 mpDither;
-    /* 0x74 */ u32 mpNBTScaleInfo;
+    /* 0x0C */ void32_t mpMaterialInitData;
+    /* 0x10 */ void32_t mpMaterialID;
+    /* 0x14 */ void32_t mpNameTable;
+    /* 0x18 */ void32_t mpCullMode;
+    /* 0x1C */ void32_t mpMatColor;
+    /* 0x20 */ void32_t mpColorChanNum;
+    /* 0x24 */ void32_t mpColorChanInfo;
+    /* 0x28 */ void32_t mpTexGenNum;
+    /* 0x2C */ void32_t mpTexCoordInfo;
+    /* 0x30 */ void32_t mpTexCoord2Info;
+    /* 0x34 */ void32_t mpTexMtxInfo;
+    /* 0x38 */ void32_t field_0x38;
+    /* 0x3C */ void32_t mpTexNo;
+    /* 0x40 */ void32_t mpTevOrderInfo;
+    /* 0x44 */ void32_t mpTevColor;
+    /* 0x48 */ void32_t mpTevKColor;
+    /* 0x4C */ void32_t mpTevStageNum;
+    /* 0x50 */ void32_t mpTevStageInfo;
+    /* 0x54 */ void32_t mpTevSwapModeInfo;
+    /* 0x58 */ void32_t mpTevSwapModeTableInfo;
+    /* 0x5C */ void32_t mpFogInfo;
+    /* 0x60 */ void32_t mpAlphaCompInfo;
+    /* 0x64 */ void32_t mpBlendInfo;
+    /* 0x68 */ void32_t mpZModeInfo;
+    /* 0x6C */ void32_t mpZCompLoc;
+    /* 0x70 */ void32_t mpDither;
+    /* 0x74 */ void32_t mpNBTScaleInfo;
 };
 
 /**
@@ -167,12 +167,12 @@ struct J3DMaterialBlock_v21 : public J3DModelBlock {
  */
 struct J3DMaterialDLBlock : public J3DModelBlock {
     /* 0x08 */ u16 mMaterialNum;
-    /* 0x0C */ u32 mpDisplayListInit;
-    /* 0x10 */ u32 mpPatchingInfo;
-    /* 0x14 */ u32 mpCurrentMtxInfo;
-    /* 0x18 */ u32 mpMaterialMode;
-    /* 0x1C */ u32 field_0x1c;
-    /* 0x20 */ u32 mpNameTable;
+    /* 0x0C */ void32_t mpDisplayListInit;
+    /* 0x10 */ void32_t mpPatchingInfo;
+    /* 0x14 */ void32_t mpCurrentMtxInfo;
+    /* 0x18 */ void32_t mpMaterialMode;
+    /* 0x1C */ void32_t field_0x1c;
+    /* 0x20 */ void32_t mpNameTable;
 };
 
 /**
@@ -181,14 +181,14 @@ struct J3DMaterialDLBlock : public J3DModelBlock {
  */
 struct J3DShapeBlock : public J3DModelBlock {
     /* 0x08 */ u16 mShapeNum;
-    /* 0x0C */ u32 mpShapeInitData;
-    /* 0x10 */ u32 mpIndexTable;
-    /* 0x14 */ u32 mpNameTable;
-    /* 0x18 */ u32 mpVtxDescList;
-    /* 0x1C */ u32 mpMtxTable;
-    /* 0x20 */ u32 mpDisplayListData;
-    /* 0x24 */ u32 mpMtxInitData;
-    /* 0x28 */ u32 mpDrawInitData;
+    /* 0x0C */ void32_t mpShapeInitData;
+    /* 0x10 */ void32_t mpIndexTable;
+    /* 0x14 */ void32_t mpNameTable;
+    /* 0x18 */ void32_t mpVtxDescList;
+    /* 0x1C */ void32_t mpMtxTable;
+    /* 0x20 */ void32_t mpDisplayListData;
+    /* 0x24 */ void32_t mpMtxInitData;
+    /* 0x28 */ void32_t mpDrawInitData;
 }; // size 0x2C
 
 /**
@@ -197,8 +197,8 @@ struct J3DShapeBlock : public J3DModelBlock {
  */
 struct J3DTextureBlock : public J3DModelBlock {
     /* 0x08 */ u16 mTextureNum;
-    /* 0x0C */ u32 mpTextureRes;
-    /* 0x10 */ u32 mpNameTable;
+    /* 0x0C */ void32_t mpTextureRes;
+    /* 0x10 */ void32_t mpNameTable;
 };
 
 enum J3DModelLoaderFlagTypes {
