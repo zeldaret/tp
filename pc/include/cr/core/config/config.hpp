@@ -47,9 +47,10 @@ constexpr static int META_VERSION = 1;
 struct MetaConfig {
     const char* header = "meta";
     ConfigEntry<int> version = CONFIG_ENTRY("version", META_VERSION);
+    ConfigEntry<bool> verbose_logging = CONFIG_ENTRY("verbose_logging", false);
 
     auto entries() {
-        return std::tie(version);
+        return std::tie(version, verbose_logging);
     }
 };
 
