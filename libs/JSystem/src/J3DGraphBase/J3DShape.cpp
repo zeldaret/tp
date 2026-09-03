@@ -12,7 +12,7 @@ void J3DFifoLoadPosMtxImm(Mtx, u32);
 void J3DFifoLoadNrmMtxImm(Mtx, u32);
 
 #if PLATFORM_PC
-void pcJ3DCurrentMtxLoad(u32 regA, u32 regB);
+#include "cr/shims/j3d.hpp"
 
 static u8 J3DPcArrayStride(GXAttr attr, GXCompCnt cnt, GXCompType type) {
     u8 compSize;
@@ -376,7 +376,7 @@ void* J3DShape::sOldVcdVatCmd;
 
 #if PLATFORM_PC
 void J3DCurrentMtx::load() const {
-    pcJ3DCurrentMtxLoad(mMtxIdxRegA, mMtxIdxRegB);
+    cr::j3d::currentMtxLoad(mMtxIdxRegA, mMtxIdxRegB);
 }
 #else
 void J3DCurrentMtx::load() const {
