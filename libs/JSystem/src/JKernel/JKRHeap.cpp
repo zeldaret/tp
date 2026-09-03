@@ -676,21 +676,20 @@ static void* fallback_alloc(size_t size, size_t align, bool log=true,
 
     assert((align & (align - 1)) == 0 && "Alignment must be a power of two");
 
+    void* mem = nullptr;
 #if _WIN32
     // aligned_alloc() is not available on Windows.
     // NOTE: We always use _aligned_malloc(), even for allocs <= max_align_t,
     // because otherwise we can't tell in operator delete() whether a pointer needs to be freed with
     // _aligned_free() or regular free().
-    void* mem = _aligned_malloc(size, align);
+    mem = _aligned_malloc(size, align);
 #else
     // POSIX posix_memalign requires alignment to be a multiple of sizeof(void*).
     size_t actual_align = std::max(align, sizeof(void*));
     size = ALIGN_NEXT(size, actual_align);
-    void* ptr = nullptr;
-    if (posix_memalign(&ptr, actual_align, size) != 0) {
-        return nullptr;
+    if (posix_memalign(&mem, actual_align, size) != 0) {
+        mem = nullptr;
     }
-    return ptr;
 #endif
 
     if (mem == nullptr) {
