@@ -108,6 +108,17 @@ inline s16 J3DPSQuantToS16(f32 v) {
 }
 #endif
 
+#ifndef __MWERKS__
+template <typename TSrc>
+inline void J3DMtx33CopyRows(TSrc src, Mtx3P dst) {
+    for (int i = 0; i < 3; i++) {
+        dst[i][0] = src[i][0];
+        dst[i][1] = src[i][1];
+        dst[i][2] = src[i][2];
+    }
+}
+#endif
+
 inline void J3DPSMtx33Copy(__REGISTER Mtx3P src, __REGISTER Mtx3P dst) {
 #ifdef __MWERKS__
     __REGISTER f32 fr4;
@@ -129,9 +140,7 @@ inline void J3DPSMtx33Copy(__REGISTER Mtx3P src, __REGISTER Mtx3P dst) {
         stfs fr0, 0x20(dst)
     }
 #else
-    dst[0][0] = src[0][0]; dst[0][1] = src[0][1]; dst[0][2] = src[0][2];
-    dst[1][0] = src[1][0]; dst[1][1] = src[1][1]; dst[1][2] = src[1][2];
-    dst[2][0] = src[2][0]; dst[2][1] = src[2][1]; dst[2][2] = src[2][2];
+    J3DMtx33CopyRows(src, dst);
 #endif
 }
 
@@ -158,9 +167,7 @@ inline void J3DPSMtx33CopyFrom34(__REGISTER MtxP src, __REGISTER Mtx3P dst) {
         stfs z3, 0x20(dst)
     }
 #else
-    dst[0][0] = src[0][0]; dst[0][1] = src[0][1]; dst[0][2] = src[0][2];
-    dst[1][0] = src[1][0]; dst[1][1] = src[1][1]; dst[1][2] = src[1][2];
-    dst[2][0] = src[2][0]; dst[2][1] = src[2][1]; dst[2][2] = src[2][2];
+    J3DMtx33CopyRows(src, dst);
 #endif
 }
 
