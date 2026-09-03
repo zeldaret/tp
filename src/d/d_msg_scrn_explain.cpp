@@ -58,7 +58,7 @@ dMsgScrnExplain_c::dMsgScrnExplain_c(STControl* i_stick, u8 param_1, bool i_isUs
     mpScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(88, mpScreen != NULL);
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     #define MSG_WINDOW_BLO_FILENAME "zelda_message_window_new.blo"
     #else
     #define MSG_WINDOW_BLO_FILENAME "zelda_message_window_new_revo.blo"
@@ -73,7 +73,7 @@ dMsgScrnExplain_c::dMsgScrnExplain_c(STControl* i_stick, u8 param_1, bool i_isUs
     field_0x48 = FB_WIDTH_BASE;
 
     if (param_1 == 1 || param_1 == 3) {
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         #define MSG_WINDOW_TXT_SAVEROAD_BLO_FILENAME "zelda_message_window_text_save_road.blo"
         #else
         #define MSG_WINDOW_TXT_SAVEROAD_BLO_FILENAME "zelda_message_window_save_road_text_revo.blo"
