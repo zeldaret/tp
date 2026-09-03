@@ -683,9 +683,14 @@ static void* fallback_alloc(size_t size, size_t align, bool log=true,
     // _aligned_free() or regular free().
     void* mem = _aligned_malloc(size, align);
 #else
-    // aligned_alloc() requires size be a multiple of align. So ensure it is.
-    size = ALIGN_NEXT(size, align);
-    void* mem = aligned_alloc(align, size);
+    // POSIX posix_memalign requires alignment to be a multiple of sizeof(void*).
+    size_t actual_align = std::max(align, sizeof(void*));
+    size = ALIGN_NEXT(size, actual_align);
+    void* ptr = nullptr;
+    if (posix_memalign(&ptr, actual_align, size) != 0) {
+        return nullptr;
+    }
+    return ptr;
 #endif
 
     if (mem == nullptr) {
