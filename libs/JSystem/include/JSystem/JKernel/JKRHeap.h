@@ -72,7 +72,7 @@ public:
     s32 getTotalFreeSize();
     s32 changeGroupID(u8 newGroupId);
     u8 getCurrentGroupId();
-    u32 getMaxAllocatableSize(int alignment);
+    virtual u32 getMaxAllocatableSize(int alignment);
 
     JKRHeap* find(void* ptr) const;
     JKRHeap* findAllHeap(void* ptr) const;
@@ -256,8 +256,8 @@ inline void* operator new[](size_t, JKRHeapToken, void* where) noexcept {
 #define JKR_NEW_ARRAY(type, count) jkrNewArray(count, std::in_place_type<type>)
 #define JKR_NEW_ARGS(...) new (JKRHeapToken::Dummy, __VA_ARGS__)
 #define JKR_NEW_ARRAY_ARGS(type, count, ...) jkrNewArray(count, std::in_place_type<type>, __VA_ARGS__)
-#define JKR_DELETE(expr) jkrDelete(expr)
-#define JKR_DELETE_ARRAY(expr) jkrDeleteArray(expr)
+#define JKR_DELETE(expr) delete (expr)
+#define JKR_DELETE_ARRAY(expr) delete[] (expr)
 #define JKR_HEAP_TOKEN , JKRHeapToken::Dummy
 #define JKR_HEAP_TOKEN_PARAM , JKRHeapToken
 #else

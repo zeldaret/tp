@@ -94,6 +94,8 @@ public:
     /* vt[22] */ virtual bool state_compare(JKRHeap::TState const& r1,
                                             JKRHeap::TState const& r2) const; /* override */
 
+    u32 getMaxAllocatableSize(int alignment);
+
     /* 0x6C */ u8 mAllocMode;
     /* 0x6D */ u8 mCurrentGroupId;
     /* 0x6E */ bool field_0x6e;

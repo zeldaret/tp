@@ -351,9 +351,21 @@ u8 JKRHeap::getCurrentGroupId() {
 }
 
 u32 JKRHeap::getMaxAllocatableSize(int alignment) {
+    int align = alignment < 0 ? -alignment : alignment;
+    if (align < 4) {
+        align = 4;
+    }
     uintptr_t maxFreeBlock = (uintptr_t)getMaxFreeBlock();
-    uintptr_t ptrOffset = (alignment - 1) & alignment - (maxFreeBlock & (MEM_BLOCK_SIZE - 1));
-    return ~(alignment - 1) & (getFreeSize() - ptrOffset);
+    if (!maxFreeBlock) {
+        return 0;
+    }
+    uintptr_t content = maxFreeBlock + sizeof(void*) * 2;
+    uintptr_t ptrOffset = ALIGN_PREV(align - 1 + content, align) - content;
+    s32 freeSize = getFreeSize();
+    if (freeSize <= (s32)ptrOffset) {
+        return 0;
+    }
+    return ALIGN_PREV((u32)(freeSize - ptrOffset), align);
 }
 
 JKRHeap* JKRHeap::findFromRoot(void* ptr) {
