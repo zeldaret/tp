@@ -714,7 +714,7 @@ static void debug() {
         Debug_console(PAD_3);
         #endif
 
-        #if DEBUG
+        #if DEBUG && !PLATFORM_PC
         fapGm_HIO_c::startCpuTimer();
 
         if (fapGmHIO_getHostIO()) {
@@ -791,7 +791,7 @@ void main01(void) {
 #endif
     CommandHeapCheck.setHeap(mDoExt_getCommandHeap());
 
-    #if DEBUG
+    #if DEBUG && !PLATFORM_PC
     JKRHeap* var_r28 = mDoExt_getHostIOHeap();
     JKRHeap* sp10 = mDoExt_setCurrentHeap(var_r28);
     JOR_INIT();
