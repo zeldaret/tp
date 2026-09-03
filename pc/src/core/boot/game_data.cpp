@@ -198,7 +198,7 @@ bool runGCESFA(const std::filesystem::path& dir) {
     }
 }
 
-static constexpr int kSwapSchemaVersion = 2;
+static constexpr int kSwapSchemaVersion = gcesfa::kSwapSchemaVersion;
 
 static std::filesystem::path schemaFile(const std::filesystem::path& dir) {
     return dir / ".gcesfa_schema";
