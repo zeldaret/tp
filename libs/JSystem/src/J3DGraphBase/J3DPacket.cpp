@@ -224,7 +224,7 @@ bool J3DMatPacket::isSame(J3DMatPacket* pOther) const {
 }
 
 #if PLATFORM_PC
-extern "C" void pcJ3DResetTevColors(void);
+void pcJ3DResetTevColors(void);
 #endif
 
 void J3DMatPacket::draw() {

@@ -6,7 +6,7 @@
 #include "rainfall/render/gx/gx_internal.h"
 #include "rainfall/render/gx/gx_state.h"
 
-extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB)
+void pcJ3DCurrentMtxLoad(u32 regA, u32 regB)
 {
 	GXSetCurrentMtx(regA & 0x3F);
 
@@ -22,7 +22,7 @@ extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB)
 	rfGXSetDirty(&g_gxSubmitState, RF_DIRTY_TEXGEN | RF_DIRTY_MATRIX);
 }
 
-extern "C" void pcJ3DResetTevColors(void)
+void pcJ3DResetTevColors(void)
 {
 	const GXColor white = { 255, 255, 255, 255 };
 	for (int i = 0; i < 4; i++) {
@@ -35,7 +35,7 @@ extern "C" void pcJ3DResetTevColors(void)
 	}
 }
 
-extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS, f32 scaleT,
+void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS, f32 scaleT,
                                   f32 transS, f32 transT)
 {
 	memset(dst, 0, sizeof(f32) * 12);

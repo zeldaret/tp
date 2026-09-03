@@ -12,7 +12,7 @@ void J3DFifoLoadPosMtxImm(Mtx, u32);
 void J3DFifoLoadNrmMtxImm(Mtx, u32);
 
 #if PLATFORM_PC
-extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB);
+void pcJ3DCurrentMtxLoad(u32 regA, u32 regB);
 
 static u8 J3DPcArrayStride(GXAttr attr, GXCompCnt cnt, GXCompType type) {
     u8 compSize;

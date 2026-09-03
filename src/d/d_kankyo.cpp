@@ -32,7 +32,7 @@
 #include <cstring>
 
 #if PLATFORM_PC
-extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
+void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
                                   f32 scaleT, f32 transS, f32 transT);
 #endif
 
