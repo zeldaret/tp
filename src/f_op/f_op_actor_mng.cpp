@@ -1505,7 +1505,13 @@ fpc_ProcID fopAcM_createItemFromEnemyID(u8 i_enemyID, cXyz const* i_pos, int i_i
     int tableNo = 0xFF;
     u32* data = (u32*)dEnemyItem_c::getItemData();
     data++;
+#if PLATFORM_PC
+    const u8* countBytes = (const u8*)data;
+    int tableNum = (int)(((u32)countBytes[0] << 24) | ((u32)countBytes[1] << 16) |
+                         ((u32)countBytes[2] << 8) | (u32)countBytes[3]);
+#else
     int tableNum = (int) *data;
+#endif
     data++;
     EnemyTable* table = (EnemyTable*)data;
     
