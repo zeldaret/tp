@@ -28,7 +28,9 @@ CosmeticsConfig Config::cosmetics;
 
 static const std::string LAUNCH_DIR = [] {
 #ifndef _WIN32
-    return Paths::GetWriteDir();
+    const std::string& dir = Paths::GetWriteDir();
+    Paths::EnsureDirectory(dir);
+    return dir;
 #else
     return Paths::GetLaunchDir();
 #endif
