@@ -587,6 +587,15 @@ void dAttention_c::setList(int i_listType, fopAc_ac_c* i_actor, f32 i_weight, f3
 void dAttention_c::initList(u32 flags) {
     mPlayerAttentionFlags = flags;
 
+#ifdef PLATFORM_PC
+    if (mLockTargetID != fpcM_ERROR_PROCESS_ID_e && !fopAcM_IsExecuting(mLockTargetID)) {
+        mLockTargetID = fpcM_ERROR_PROCESS_ID_e;
+        mTargetActorID = fpcM_ERROR_PROCESS_ID_e;
+        field_0x328 = -1;
+        mLockonCount = 0;
+    }
+#endif
+
     if (!chkFlag(0x4000)) {
         int lockonIndex;
         mLockonCount = lockonIndex = mLockTargetID != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
@@ -784,6 +793,10 @@ fopAc_ac_c* dAttention_c::nextAttention() {
 int dAttention_c::freeAttention() {
     mLockTargetID = fpcM_ERROR_PROCESS_ID_e;
     initList(0xFFFFFFFF);
+#ifdef PLATFORM_PC
+    mTargetActorID = fpcM_ERROR_PROCESS_ID_e;
+    field_0x328 = -1;
+#endif
     return 0;
 }
 
@@ -1446,8 +1459,13 @@ void dAttention_c::Draw() {
         return;
     }
 
+    view_class* view = dComIfGd_getView();
+    if (view == NULL) {
+        return;
+    }
+
     Mtx inv_m;
-    cMtx_inverse(dComIfGd_getViewRotMtx(), inv_m);
+    cMtx_inverse(view->viewMtxNoTrans, inv_m);
     fopAc_ac_c* lockon_actor = LockonTarget(0);
 
     if (!dComIfGp_event_runCheck()) {
