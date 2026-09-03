@@ -1,5 +1,7 @@
 #include "dolphin/types.h"
 
+#include <string.h>
+
 #include "rainfall/render/gx/gx.h"
 #include "rainfall/render/gx/gx_internal.h"
 #include "rainfall/render/gx/gx_state.h"
@@ -31,4 +33,15 @@ extern "C" void pcJ3DResetTevColors(void)
 	for (int i = 0; i < 4; i++) {
 		GXSetTevColorS10((GXTevRegID)i, defaultTevColor);
 	}
+}
+
+extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS, f32 scaleT,
+                                  f32 transS, f32 transT)
+{
+	memset(dst, 0, sizeof(f32) * 12);
+	dst[0][0] = proj[0][0] * scaleS;
+	dst[0][2] = proj[0][2] * scaleS - transS;
+	dst[1][1] = proj[1][1] * scaleT;
+	dst[1][2] = proj[1][2] * scaleT - transT;
+	dst[2][2] = -1.0f;
 }

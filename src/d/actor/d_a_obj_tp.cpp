@@ -17,6 +17,11 @@
 #include "f_op/f_op_actor_mng.h"
 #include "m_Do/m_Do_graphic.h"
 
+#if PLATFORM_PC
+extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
+                                  f32 scaleT, f32 transS, f32 transT);
+#endif
+
 static int daObj_Tp_Draw(obj_tp_class* i_this) {
     g_env_light.settingTevStruct(0x10, &i_this->current.pos, &i_this->tevStr);
     g_env_light.setLightTevColorType_MAJI(i_this->mMorf->getModel(), &i_this->tevStr);
@@ -36,11 +41,15 @@ static int daObj_Tp_Draw(obj_tp_class* i_this) {
                         &material->getTexGenBlock()->getTexMtx(0)->getTexMtxInfo();
                     if (texMtxInfo != NULL) {
                         Mtx lightProjMtx;
+#if PLATFORM_PC
+                        pcWaterProjTexMtx(lightProjMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                         C_MTXLightPerspective(lightProjMtx, dComIfGd_getView()->fovy,
                                               dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0);
                         #if WIDESCREEN_SUPPORT
                         mDoGph_gInf_c::setWideZoomLightProjection(lightProjMtx);
                         #endif
+#endif
                         texMtxInfo->setEffectMtx(lightProjMtx);
                         modelData->simpleCalcMaterial(0, (MtxP)j3dDefaultMtx);
                     }

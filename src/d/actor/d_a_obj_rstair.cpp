@@ -10,6 +10,11 @@
 #include "d/d_com_inf_game.h"
 #include "m_Do/m_Do_graphic.h"
 
+#if PLATFORM_PC
+extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
+                                  f32 scaleT, f32 transS, f32 transT);
+#endif
+
 void daObjRotStair_c::initBaseMtx() {
     mWaterModels[0]->setBaseScale(scale);
     mWaterModels[1]->setBaseScale(scale);
@@ -313,11 +318,15 @@ int daObjRotStair_c::Draw() {
             J3DTexMtxInfo* texMtxInfo = &material->getTexGenBlock()->getTexMtx(0)->getTexMtxInfo();
             if (texMtxInfo != NULL) {
                 Mtx lightMtx;
+#if PLATFORM_PC
+                pcWaterProjTexMtx(lightMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                 C_MTXLightPerspective(lightMtx, dComIfGd_getView()->fovy,
                                       dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0);
                 #if WIDESCREEN_SUPPORT
                 mDoGph_gInf_c::setWideZoomLightProjection(lightMtx);
                 #endif
+#endif
                 texMtxInfo->setEffectMtx(lightMtx);
                 modelData->simpleCalcMaterial(0, (MtxP)j3dDefaultMtx);
             }

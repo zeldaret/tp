@@ -13,6 +13,11 @@
 #include "f_op/f_op_actor.h"
 #include "f_op/f_op_actor_mng.h"
 
+#if PLATFORM_PC
+extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
+                                  f32 scaleT, f32 transS, f32 transT);
+#endif
+
 static int daObj_Lv3waterB_Draw(obj_lv3WaterB_class* i_this) {
     fopAc_ac_c* const actor = i_this;
 
@@ -27,11 +32,15 @@ static int daObj_Lv3waterB_Draw(obj_lv3WaterB_class* i_this) {
         J3DTexMtxInfo* tex_mtx_info = &material_p->getTexGenBlock()->getTexMtx(0)->getTexMtxInfo();
         if (tex_mtx_info != NULL) {
             Mtx m;
+#if PLATFORM_PC
+            pcWaterProjTexMtx(m, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
             C_MTXLightPerspective(m, dComIfGd_getView()->fovy, dComIfGd_getView()->aspect, 1.0f,
                                   1.0f, -0.015f, 0.0f);
             #if WIDESCREEN_SUPPORT
             mDoGph_gInf_c::setWideZoomLightProjection(m);
             #endif
+#endif
 
             tex_mtx_info->setEffectMtx(m);
             i_this->mpBWaterModel->getModelData()->simpleCalcMaterial((MtxP)j3dDefaultMtx);

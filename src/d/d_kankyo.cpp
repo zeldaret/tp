@@ -31,6 +31,11 @@
 #include <cstdlib>
 #include <cstring>
 
+#if PLATFORM_PC
+extern "C" void pcWaterProjTexMtx(f32 dst[3][4], const f32 proj[4][4], f32 scaleS,
+                                  f32 scaleT, f32 transS, f32 transT);
+#endif
+
 static void GxXFog_set();
 
 struct sub_kankyo__class : public kankyo_class {};
@@ -11378,11 +11383,19 @@ void dKy_bg_MAxx_proc(void* bg_model_p) {
 
                             Mtx sp1D8;
                             if (mat_name[6] == '2') {
+#if PLATFORM_PC
+                                pcWaterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                                 C_MTXLightPerspective(sp1D8, dComIfGd_getView()->fovy,
                                                       camera_p->view.aspect, 1.0f, 1.0f, -0.01f, 0.0f);
+#endif
                             } else {
+#if PLATFORM_PC
+                                pcWaterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 0.49f, -0.49f, 0.5f, 0.5f);
+#else
                                 C_MTXLightPerspective(sp1D8, dComIfGd_getView()->fovy,
                                                       camera_p->view.aspect, 0.49f, -0.49f, 0.5f, 0.5f);
+#endif
                             }
 
                             #if WIDESCREEN_SUPPORT
