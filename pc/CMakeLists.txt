@@ -181,8 +181,17 @@ if(WIN32 AND NOT CR_DXC_RUNTIME_DLL)
             "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
     else()
         message(WARNING
-            "No SPIR-V capable dxcompiler.dll found. The Windows SDK build cannot compile "
-            "shaders for Vulkan; set CR_DXC_RUNTIME_DLL or install the Vulkan SDK.")
+            "No SPIR-V capable dxcompiler.dll found - the Vulkan backend will fail to "
+            "compile shaders at runtime (OpenGL is unaffected; run with --backend opengl).
+"
+            "Fix by any one of:
+"
+            "  - install the Vulkan SDK (provides Bin/dxcompiler.dll)
+"
+            "  - drop a SPIR-V capable dxcompiler.dll in "
+            "pc/thirdparty/dxc/${_cr_dxc_arch_dir}/ (from the DirectXShaderCompiler releases)
+"
+            "  - configure with -DCR_DXC_RUNTIME_DLL=<path to dxcompiler.dll>")
     endif()
 endif()
 
