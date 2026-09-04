@@ -25,6 +25,14 @@ namespace {
         }
         return false;
     }
+    static u32 dEvCam_tagValue(const char* i_name) {
+#ifdef __MWERKS__
+        return *(u32*)i_name;
+#else
+        return ((u32)(u8)i_name[0] << 24) | ((u32)(u8)i_name[1] << 16) |
+               ((u32)(u8)i_name[2] << 8) | (u32)(u8)i_name[3];
+#endif
+    }
 } // namespace
 
 int dCamera_c::StartEventCamera(int param_0, int param_1, ...) {
@@ -401,19 +409,19 @@ fopAc_ac_c* dCamera_c::getEvActor(char* i_event) {
     }
 
     fopAc_ac_c* actor;
-    if (*(u32*)string == '@PLA') {
+    if (dEvCam_tagValue(string) == '@PLA') {
         actor = mpPlayerActor;
-    } else if (*(u32*)string == '@STA') {
+    } else if (dEvCam_tagValue(string) == '@STA') {
         actor = dComIfGp_event_getPt1();
-    } else if (*(u32*)string == '@PAR') {
+    } else if (dEvCam_tagValue(string) == '@PAR') {
         actor = dComIfGp_event_getPt2();
-    } else if (*(u32*)string == '@TAL') {
+    } else if (dEvCam_tagValue(string) == '@TAL') {
         actor = dComIfGp_event_getTalkPartner();
-    } else if (*(u32*)string == '@DOO') {
+    } else if (dEvCam_tagValue(string) == '@DOO') {
         actor = dComIfGp_event_getDoorPartner();
-    } else if (*(u32*)string == '@TAR' || *(u32*)string == '@ITE') {
+    } else if (dEvCam_tagValue(string) == '@TAR' || dEvCam_tagValue(string) == '@ITE') {
         actor = dComIfGp_event_getItemPartner();
-    } else if (*(u32*)string == 'Link') {
+    } else if (dEvCam_tagValue(string) == 'Link') {
         actor = dComIfGp_getLinkPlayer();
     } else {
         actor = fopAcM_searchFromName4Event(string, -1);
@@ -441,19 +449,19 @@ fopAc_ac_c* dCamera_c::getEvActor(char* i_event, char* param_1) {
     char* name_str = string;
 
     fopAc_ac_c* actor;
-    if (*(u32*)string == '@PLA') {
+    if (dEvCam_tagValue(string) == '@PLA') {
         actor = mpPlayerActor;
-    } else if (*(u32*)string == '@STA') {
+    } else if (dEvCam_tagValue(string) == '@STA') {
         actor = dComIfGp_event_getPt1();
-    } else if (*(u32*)string == '@PAR') {
+    } else if (dEvCam_tagValue(string) == '@PAR') {
         actor = dComIfGp_event_getPt2();
-    } else if (*(u32*)string == '@TAL') {
+    } else if (dEvCam_tagValue(string) == '@TAL') {
         actor = dComIfGp_event_getTalkPartner();
-    } else if (*(u32*)string == '@DOO') {
+    } else if (dEvCam_tagValue(string) == '@DOO') {
         actor = dComIfGp_event_getDoorPartner();
-    } else if (*(u32*)string == '@TAR' || *(u32*)string == '@ITE') {
+    } else if (dEvCam_tagValue(string) == '@TAR' || dEvCam_tagValue(string) == '@ITE') {
         actor = dComIfGp_event_getItemPartner();
-    } else if (*(u32*)string == 'Link') {
+    } else if (dEvCam_tagValue(string) == 'Link') {
         actor = dComIfGp_getLinkPlayer();
     } else {
         actor = fopAcM_searchFromName4Event(name_str, -1);
@@ -1926,7 +1934,7 @@ bool dCamera_c::styleEvCamera() {
         field_0x160 = 0;
     }
 
-    s32 style = mCamParam.SearchStyle(*(u32*)getEvStringPntData("Name", "FN01"));
+    s32 style = mCamParam.SearchStyle(dEvCam_tagValue(getEvStringPntData("Name", "FN01")));
     (this->*engine_tbl[mCamParam.Algorythmn(style)])(style);
     return isModeOK();
 }
