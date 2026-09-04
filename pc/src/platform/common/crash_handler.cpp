@@ -19,6 +19,7 @@ namespace cr::platform::common {
     }
 
     std::string crash_handler::GetConfigPath() {
+        namespace fs = std::filesystem;
         static const fs::path configPath = []() {
             fs::path launch = fs::path(Paths::GetLaunchDir() + CONFIG_FILENAME);
             std::error_code ec;
