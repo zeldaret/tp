@@ -11,6 +11,10 @@
 #include "d/d_debug_viewer.h"
 #include "m_Do/m_Do_graphic.h"
 
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
+
 static u32 const l_bmd[2] = {5, 5};
 
 static u32 const l_brk[2] = {8, 8};
@@ -316,11 +320,15 @@ int daObjMHole_c::draw() {
                     cXyz* unused = dKyw_get_wind_vec();
                     cXyz unused2;
                     Mtx effect_mtx;
+#if PLATFORM_PC
+                    cr::j3d::waterProjTexMtx(effect_mtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                     MTXLightPerspective(effect_mtx, dComIfGd_getView()->fovy,
                                           dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0.0f);
                     #if WIDESCREEN_SUPPORT
                     mDoGph_gInf_c::setWideZoomLightProjection(effect_mtx);
                     #endif
+#endif
                     tex_mtx_info->setEffectMtx(effect_mtx);
                     modelData->simpleCalcMaterial((MtxP)j3dDefaultMtx);
                 }

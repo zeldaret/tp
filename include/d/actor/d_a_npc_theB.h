@@ -125,8 +125,10 @@ public:
         if (coach == NULL) {
             return 0.0f;
         }
-#endif
+        return fopAcM_GetSpeedF(coach);
+#else
         return fopAcM_GetSpeedF((fopAc_ac_c*)fpcM_SearchByID(parentActorID));
+#endif
     }
     void setAction(actionFunc action) {
         mMode = 3;

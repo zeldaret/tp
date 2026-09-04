@@ -113,6 +113,7 @@ struct J3DTevStage {
 
     void load(u32 param_1) const {
 #if PLATFORM_PC
+        // ENDIAN: tev regs are packed big endian, swap before the bp write
         J3DGDWriteBPCmd(BSWAP32(*(u32*)&field_0x0));
         J3DGDWriteBPCmd(BSWAP32(*(u32*)&field_0x4));
 #else

@@ -12,7 +12,7 @@ void J3DFifoLoadPosMtxImm(Mtx, u32);
 void J3DFifoLoadNrmMtxImm(Mtx, u32);
 
 #if PLATFORM_PC
-extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB);
+#include "cr/shims/j3d.hpp"
 
 static u8 J3DPcArrayStride(GXAttr attr, GXCompCnt cnt, GXCompType type) {
     u8 compSize;
@@ -220,6 +220,10 @@ void J3DShape::loadVtxArray() const {
         }
     }
 
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
+
     GXSetArray(GX_VA_POS, j3dSys.getVtxPos(), posStride);
 
     if (!mHasNBT) {
@@ -227,9 +231,6 @@ void J3DShape::loadVtxArray() const {
     }
 
     GXSetArray(GX_VA_CLR0, j3dSys.getVtxCol(), clr0Stride);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(GX_FALSE);
-#endif
 
     if (mVertexData != NULL) {
         GXVtxAttrFmtList* fmt = mVertexData->getVtxAttrFmtList();
@@ -343,6 +344,10 @@ void J3DShape::makeVtxArrayCmd() {
         }
     }
 
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
+
     for (u32 i = 0; i < 12; i++) {
         if (array[i] != 0) {
 #if PLATFORM_PC
@@ -376,7 +381,7 @@ void* J3DShape::sOldVcdVatCmd;
 
 #if PLATFORM_PC
 void J3DCurrentMtx::load() const {
-    pcJ3DCurrentMtxLoad(mMtxIdxRegA, mMtxIdxRegB);
+    cr::j3d::currentMtxLoad(mMtxIdxRegA, mMtxIdxRegB);
 }
 #else
 void J3DCurrentMtx::load() const {

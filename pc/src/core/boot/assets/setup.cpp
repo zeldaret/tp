@@ -27,7 +27,7 @@ esfa::interface::Registry cr::assets::registry{};
 
 namespace {
 
-constexpr int kSwapSchemaVersion = 2;
+constexpr int kSwapSchemaVersion = gcesfa::kSwapSchemaVersion;
 
 bool dataExists() {
     const std::filesystem::path dataPath =
@@ -64,7 +64,14 @@ bool siphonExtract(const char* path, const std::string& root, cr::platform::IPla
 void gcesfaLog(gcesfa::LogLevel level, std::string_view msg) {
     switch (level) {
         case gcesfa::LogLevel::Debug:
+            if (Config::meta.verbose_logging.value) {
+                LOG_DEBUG("{}", msg);
+            }
+            break;
         case gcesfa::LogLevel::Info:
+            if (Config::meta.verbose_logging.value) {
+                LOG_INFO("{}", msg);
+            }
             break;
         case gcesfa::LogLevel::Warning:
             LOG_WARN("{}", msg);

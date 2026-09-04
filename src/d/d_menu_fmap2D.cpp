@@ -2166,7 +2166,7 @@ dMenu_Fmap2DTop_c::dMenu_Fmap2DTop_c(JKRExpHeap* i_heap, STControl* i_stick) {
 
     mpTitleScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(3872, mpTitleScreen != NULL);
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
     bool fg = mpTitleScreen->setPriority("zelda_map_screen_title.blo", 0x1020000,
                                          dComIfGp_getFmapResArchive());
 #else

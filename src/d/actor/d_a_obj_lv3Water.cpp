@@ -17,6 +17,10 @@
 #include "f_ap/f_ap_game.h"
 #include "m_Do/m_Do_graphic.h"
 #include "CaptureScreen.h"
+
+#endif
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
 #endif
 
 class daLv3Water_HIO_c : public mDoHIO_entry_c {
@@ -379,8 +383,12 @@ int daLv3Water_c::Draw() {
             texMtxInfo = &material->getTexGenBlock()->getTexMtx(0)->getTexMtxInfo();
             if (texMtxInfo != NULL) {
                 Mtx lightProjMtx;
+#if PLATFORM_PC
+                cr::j3d::waterProjTexMtx(lightProjMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                 C_MTXLightPerspective(lightProjMtx, dComIfGd_getView()->fovy,
                                       dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0.0f);
+#endif
 
                 #if WIDESCREEN_SUPPORT
                 mDoGph_gInf_c::setWideZoomLightProjection(lightProjMtx);

@@ -3,7 +3,7 @@
 #include <string>
 #include <cstdint>
 #include "cr/utility/castable.hpp"
-#include "rainfall/render/rf/rf_renderer.h"
+#include "rainfall/render/rf/renderer.h"
 
 namespace cr::platform {
     class IPlatform : public cr::utility::Castable {

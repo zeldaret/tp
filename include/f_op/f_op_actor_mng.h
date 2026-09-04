@@ -12,10 +12,17 @@
 #include "f_pc/f_pc_manager.h"
 #include "m_Do/m_Do_hostIO.h"
 #include "SSystem/SComponent/c_phase.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
+#if !__MWERKS__
+#define fopAcM_ct_placement(ptr, ClassName) JKR_NEW_ARGS (ptr) ClassName
+#else
+#define fopAcM_ct_placement(ptr, ClassName) new (ptr) ClassName()
+#endif
 
 #define fopAcM_ct(ptr, ClassName)                                           \
     if (!fopAcM_CheckCondition(ptr, fopAcCnd_INIT_e)) {                     \
-        new (ptr) ClassName;                                                \
+        fopAcM_ct_placement(ptr, ClassName);                                \
         fopAcM_OnCondition(ptr, fopAcCnd_INIT_e);                           \
     }
 
@@ -206,15 +213,7 @@ inline fopAc_ac_c* fopAcM_Search(fopAcIt_JudgeFunc i_judgeFunc, void* i_process)
 }
 
 inline fopAc_ac_c* fopAcM_SearchByID(fpc_ProcID id) {
-#if PLATFORM_PC
-    fopAc_ac_c* actor = (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeByID, &id);
-    if (actor != NULL && ((base_process_class*)actor)->state.init_state >= 3) {
-        return NULL;
-    }
-    return actor;
-#else
     return (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeByID, &id);
-#endif
 }
 
 inline fpc_ProcID fopAcM_GetLinkId(const fopAc_ac_c* i_actor) {
@@ -456,15 +455,7 @@ inline BOOL fopAcM_isSwitch(const fopAc_ac_c* i_actor, int sw) {
 }
 
 inline fopAc_ac_c* fopAcM_SearchByName(s16 proc_id) {
-#if PLATFORM_PC
-    fopAc_ac_c* actor = (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeForPName, &proc_id);
-    if (actor != NULL && ((base_process_class*)actor)->state.init_state >= 3) {
-        return NULL;
-    }
-    return actor;
-#else
     return (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeForPName, &proc_id);
-#endif
 }
 
 void dComIfGs_onItem(int bitNo, int roomNo);

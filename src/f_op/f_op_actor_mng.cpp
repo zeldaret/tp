@@ -149,11 +149,6 @@ s32 fopAcM_SearchByID(fpc_ProcID i_actorID, fopAc_ac_c** i_outActor) {
         *i_outActor = NULL;
     } else {
         *i_outActor = (fopAc_ac_c*)fopAcIt_Judge((fopAcIt_JudgeFunc)fpcSch_JudgeByID, &i_actorID);
-#if PLATFORM_PC
-        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
-            *i_outActor = NULL;
-        }
-#endif
         if (*i_outActor == NULL) {
             return 0;
         }
@@ -169,11 +164,6 @@ s32 fopAcM_SearchByName(s16 i_procName, fopAc_ac_c** i_outActor) {
         if (fpcM_IsCreating(fopAcM_GetID(*i_outActor))) {
             *i_outActor = NULL;
         }
-#if PLATFORM_PC
-        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
-            *i_outActor = NULL;
-        }
-#endif
         return 1;
     }
 }
@@ -1505,7 +1495,13 @@ fpc_ProcID fopAcM_createItemFromEnemyID(u8 i_enemyID, cXyz const* i_pos, int i_i
     int tableNo = 0xFF;
     u32* data = (u32*)dEnemyItem_c::getItemData();
     data++;
+#if PLATFORM_PC
+    const u8* countBytes = (const u8*)data;
+    int tableNum = (int)(((u32)countBytes[0] << 24) | ((u32)countBytes[1] << 16) |
+                         ((u32)countBytes[2] << 8) | (u32)countBytes[3]);
+#else
     int tableNum = (int) *data;
+#endif
     data++;
     EnemyTable* table = (EnemyTable*)data;
     
@@ -1898,11 +1894,6 @@ fpc_ProcID fopAcM_createWarpHole(const cXyz* i_pos, const csXyz* i_angle, int i_
 void* enemySearchJugge(void* i_actor, void* i_data) {
     if (i_actor != NULL && fopAcM_IsActor(i_actor) && fopAcM_GetGroup((fopAc_ac_c*)i_actor) == fopAc_ENEMY_e)
     {
-#if PLATFORM_PC
-        if (((base_process_class*)i_actor)->state.init_state >= 3) {
-            return NULL;
-        }
-#endif
         return i_actor;
     } else {
         return NULL;

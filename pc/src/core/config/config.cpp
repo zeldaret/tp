@@ -26,7 +26,7 @@ AudioConfig Config::audio;
 CosmeticsConfig Config::cosmetics;
 
 static const std::string LAUNCH_DIR = [] {
-#if PLATFORM_IOS
+#ifndef _WIN32
     return Paths::GetWriteDir();
 #else
     return Paths::GetLaunchDir();

@@ -11,6 +11,10 @@
 #include "f_op/f_op_msg_mng.h"
 #include "m_Do/m_Do_graphic.h"
 
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
+
 struct daLv3Water2_HIO_c : public mDoHIO_entry_c {
     daLv3Water2_HIO_c();
     ~daLv3Water2_HIO_c() {}
@@ -199,7 +203,11 @@ int daLv3Water2_c::Draw() {
         texMtxInfo = &btkMaterial->getTexGenBlock()->getTexMtx(0)->getTexMtxInfo();
         if(texMtxInfo) {
             Mtx lightProjMtx;
+#if PLATFORM_PC
+            cr::j3d::waterProjTexMtx(lightProjMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
             C_MTXLightPerspective(lightProjMtx, dComIfGd_getView()->fovy, dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0);
+#endif
 
             #if WIDESCREEN_SUPPORT
             mDoGph_gInf_c::setWideZoomLightProjection(lightProjMtx);

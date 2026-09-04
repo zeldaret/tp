@@ -261,7 +261,7 @@ void daAlink_c::initStatusWindow() {
     }
 
     JKRReadIdxResource(tmpBuffer, 0x1400, bckResIdx, dComIfGp_getAnmArchive());
-    m_sWindowBck = new mDoExt_bckAnm();
+    m_sWindowBck = JKR_NEW mDoExt_bckAnm();
     JUT_ASSERT(428, m_sWindowBck);
 
     if (!m_sWindowBck->init((J3DAnmTransform*)J3DAnmLoaderDataBase::load(tmpBuffer), TRUE, 2, 1.0f, 0, -1, false)) {

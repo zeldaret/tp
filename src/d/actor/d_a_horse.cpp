@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstring>
 
+
 #define ANM_HS_BACK_WALK           6
 #define ANM_HS_WALK_START          7
 #define ANM_HS_EXCITEMENT          8
@@ -4339,9 +4340,7 @@ void daHorse_c::searchSceneChangeArea(fopAc_ac_c* i_scnChg) {
         if (m_scnChg_num == 50) {
             // "Exceeded buffer!!!!!\n"
             OS_PANIC(0x1CD6, "バッファ越え！！！！！\n");
-#if PLATFORM_GCN || PLATFORM_WII
             m_scnChg_num = 49;
-#endif
         }
 
         m_scnChg_buffer[m_scnChg_num] = (daScex_c*)i_scnChg;

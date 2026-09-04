@@ -224,12 +224,12 @@ bool J3DMatPacket::isSame(J3DMatPacket* pOther) const {
 }
 
 #if PLATFORM_PC
-extern "C" void pcJ3DResetTevColors(void);
+#include "cr/shims/j3d.hpp"
 #endif
 
 void J3DMatPacket::draw() {
 #if PLATFORM_PC
-    pcJ3DResetTevColors();
+    cr::j3d::resetTevColors();
     j3dSys.setTexture(mpTexture);
 #endif
     mpMaterial->load();

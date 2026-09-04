@@ -43,6 +43,7 @@
 #endif
 
 #ifdef PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
 bool g_inItem3DDrawMode = false;
 #endif
 
@@ -444,6 +445,7 @@ void darwFilter(GXColor matColor) {
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGB8, 0);
 #if PLATFORM_PC
+    // pc needs explicit f32 pos and per vertex color, chan mat color alone is not applied
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1537,12 +1539,14 @@ static void drawItem3D() {
     j3dSys.setViewMtx(item_mtx);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = true;
+    rainfall::render::setItem3DDrawMode(true);
     #endif
     GXSetClipMode(GX_CLIP_DISABLE);
     dComIfGd_drawListItem3d();
     GXSetClipMode(GX_CLIP_ENABLE);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = false;
+    rainfall::render::setItem3DDrawMode(false);
     #endif
     j3dSys.reinitGX();
 }
