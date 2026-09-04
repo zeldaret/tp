@@ -1291,6 +1291,12 @@ int dComIfG_resLoad(request_of_phase_process_class* i_phase, char const* i_arcNa
         return cPhs_COMPLEATE_e;
     }
 
+#if PLATFORM_PC
+    if (i_arcName == NULL) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     return dComLbG_PhaseHandler(i_phase, l_method, (void*)i_arcName);
 }
 

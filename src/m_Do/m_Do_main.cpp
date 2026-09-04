@@ -20,6 +20,7 @@
 #include "JSystem/JHostIO/JORServer.h"
 #include "Z2AudioLib/Z2WolfHowlMgr.h"
 #include "c/c_dylink.h"
+#include "REL/executor.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_s_logo.h"
 #include "d/d_s_menu.h"
@@ -1052,6 +1053,7 @@ void tp_init(int argc, char* argv[]) {
     }
 
 #ifdef PLATFORM_PC
+    ModuleProlog();
     main01();
 #else
     OS_REPORT("メインスレッドを作成します\n");

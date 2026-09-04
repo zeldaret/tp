@@ -688,7 +688,12 @@ u32 dMsgObject_c::getRevoMessageIndex(u32 param_1) {
         if (pMsg->entries[i].message_id == param_1) {
             s8* ptr = (s8*)pMsg + pMsg->header.size + pMsg->entries[i].string_offset + 8;
             if (ptr[0] == 26 && ptr[2] == 3 && (s8)ptr[4] == 0) {
+#if PLATFORM_PC
+                rv = pMsg->entries[(int)(((u32)(u8)ptr[5] << 24) | ((u32)(u8)ptr[6] << 16) |
+                                         ((u32)(u8)ptr[7] << 8) | (u32)(u8)ptr[8])].message_id;
+#else
                 rv = pMsg->entries[*(int*)(ptr + 5)].message_id;
+#endif
             } else {
                 rv = param_1;
             }
@@ -1796,6 +1801,11 @@ bool dMsgObject_c::isMidonaNormalTalkWait() {
 bool dMsgObject_c::isMidonaTalkWait() {
     daMidna_c* midna = daPy_py_c::getMidnaActor();
     if (midna != NULL) {
+#if PLATFORM_PC
+        if (fopAcM_SearchByID(fopAcM_GetID(midna)) == NULL) {
+            return false;
+        }
+#endif
         return midna->checkShadowModeTalkWait();
     }
     return false;
@@ -2209,14 +2219,29 @@ void dMsgObject_c::readMessageGroup(mDoDvdThd_mountXArchive_c** p_arcMount) {
 }
 
 void dMsgObject_c::changeFlowGroup(s32 param_0) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->changeFlowGroupLocal(param_0);
 }
 
 void dMsgObject_c::demoMessageGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->demoMessageGroupLocal();
 }
 
 void dMsgObject_c::endFlowGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->endFlowGroupLocal();
 }
 
@@ -2275,14 +2300,29 @@ void dMsgObject_c::setTalkActor(fopAc_ac_c* actor) {
 }
 
 void dMsgObject_c::onMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->onMsgSendControlLocal();
 }
 
 void dMsgObject_c::offMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->offMsgSendControlLocal();
 }
 
 int dMsgObject_c::isMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->isMsgSendControlLocal();
 }
 

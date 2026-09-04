@@ -39,12 +39,23 @@ void dMdl_c::create(J3DModelData* i_modelData, u16 i_materialId, dKy_tevstr_c* i
     mMaterialId = i_materialId;
     mpTevstr = i_tevstr;
     field_0x1a = false;
+#if PLATFORM_PC
+    mEntryFrame = g_dDlstListEpoch;
+#endif
 }
 
 void dMdl_c::entryObj(dMdl_obj_c* i_obj) {
+#if PLATFORM_PC
+    if (field_0x1a && mEntryFrame != g_dDlstListEpoch) {
+        field_0x1a = false;
+    }
+#endif
     if (!field_0x1a) {
         dComIfGd_getListPacket()->entryImm(this, 0);
         field_0x1a = true;
+#if PLATFORM_PC
+        mEntryFrame = g_dDlstListEpoch;
+#endif
         mpModelObj = NULL;
     }
 

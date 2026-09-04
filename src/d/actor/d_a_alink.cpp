@@ -18086,6 +18086,12 @@ int daAlink_c::execute() {
         checkLightSwordMtrl();
         (this->*mpProcFunc)();
 
+#if PLATFORM_PC
+        if (mpLinkModel == NULL) {
+            return 1;
+        }
+#endif
+
         if (!checkEndResetFlg0(ERFLG0_UNK_2000) && checkWindDashAnime()) {
             resetUpperAnime(UPPER_2, 3.0f);
         }

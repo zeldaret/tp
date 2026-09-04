@@ -110,6 +110,12 @@ int daObjGeyser_c::create1st() {
         return phase_state;
     }
 
+#if PLATFORM_PC
+    if (getType() >= ARRAY_SIZEU(l_dzb)) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     phase_state = MoveBGCreate(l_arcName, l_dzb[getType()], dBgS_MoveBGProc_TypicalRotY, 0x1540, NULL);
     if (phase_state == cPhs_ERROR_e) {
         return phase_state;

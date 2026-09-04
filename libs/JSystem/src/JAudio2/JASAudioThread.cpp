@@ -11,6 +11,8 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include <dolphin/dsp.h>
 #include <stdint.h>
+#include <chrono>
+#include <thread>
 
 JASAudioThread::JASAudioThread(int stackSize, int msgCount, u32 threadPriority)
     : 
@@ -33,6 +35,21 @@ void JASAudioThread::create(s32 threadPriority) {
     JUT_ASSERT(48, pCurrentHeap);
     pAudioThread->setCurrentHeap(pCurrentHeap);
     pAudioThread->resume();
+
+#if PLATFORM_PC
+    const std::chrono::steady_clock::time_point audioBootStart = std::chrono::steady_clock::now();
+    const std::chrono::steady_clock::time_point audioBootDeadline =
+        audioBootStart + std::chrono::seconds(2);
+    while (!sbBooted && std::chrono::steady_clock::now() < audioBootDeadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    if (!sbBooted) {
+        const long long waitedMs = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - audioBootStart).count();
+        OSReport("JASAudioThread::create timed out after %lld ms waiting for audio thread boot\n",
+                 waitedMs);
+    }
+#endif
 }
 
 void JASAudioThread::stop() {
@@ -40,6 +57,7 @@ void JASAudioThread::stop() {
 }
 
 volatile int JASAudioThread::snIntCount;
+volatile bool JASAudioThread::sbBooted;
 
 class Lock {
 public:
@@ -67,6 +85,8 @@ void* JASAudioThread::run() {
 
     JASPoolAllocObject_MultiThreaded<JASChannel>::newMemPool(0x48);
     JASDriver::startDMA();
+
+    sbBooted = true;
 
     OSMessage msg;
     while (true) {

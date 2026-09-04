@@ -44,6 +44,16 @@ J3DModelData* J3DModelLoaderDataBase::load(void const* i_data, u32 i_flags) {
         J3DModelLoader_v26 loader;
         return loader.load(i_data, i_flags);
     }
+#if PLATFORM_PC
+    if (header->mMagic1 == 'J3D2' && header->mMagic2 == 'bdl3') {
+        J3DModelLoader_v21 loader;
+        return loader.loadBinaryDisplayList(i_data, i_flags);
+    }
+    if (header->mMagic1 == 'J3D2' && header->mMagic2 == 'bdl4') {
+        J3DModelLoader_v26 loader;
+        return loader.loadBinaryDisplayList(i_data, i_flags);
+    }
+#endif
     JUT_PANIC(89, "Error : version error.");
     return NULL;
 }

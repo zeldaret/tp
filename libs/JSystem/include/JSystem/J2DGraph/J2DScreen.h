@@ -29,7 +29,7 @@ struct J2DScrnInfoHeader {
     /* 0x4 */ u32 mSize;
     /* 0x8 */ u16 mWidth;
     /* 0xA */ u16 mHeight;
-    /* 0xC */ u32 mColor;
+    /* 0xC */ GXColor mColor;
 };
 
 /**

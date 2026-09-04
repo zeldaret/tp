@@ -631,12 +631,12 @@ int daHorse_c::createHeap() {
 
     daHorseRein_c* rein_p = m_rein;
     for (int i = 0; i < 3; i++, rein_p++) {
-        rein_p->field_0x0[0] = JKR_NEW cXyz[rein_p->field_0x8[1]];
+        rein_p->field_0x0[0] = JKR_NEW_ARRAY(cXyz, rein_p->field_0x8[1]);
         if (rein_p->field_0x0[0] == NULL) {
             return 0;
         }
 
-        rein_p->field_0x0[1] = JKR_NEW cXyz[rein_p->field_0x8[1]];
+        rein_p->field_0x0[1] = JKR_NEW_ARRAY(cXyz, rein_p->field_0x8[1]);
         if (rein_p->field_0x0[1] == NULL) {
             return 0;
         }

@@ -91,6 +91,15 @@ static u32 heapErrors;
 #if VERSION == VERSION_GCN_USA || VERSION == VERSION_GCN_JPN
 GXRenderModeObj g_ntscZeldaIntDf = {
     VI_TVMODE_NTSC_INT,
+#if PLATFORM_PC
+    640,
+    480,
+    480,
+    0,
+    0,
+    640,
+    480,
+#else
     608,
     448,
     448,
@@ -98,6 +107,7 @@ GXRenderModeObj g_ntscZeldaIntDf = {
     16,
     666,
     448,
+#endif
     VI_XFBMODE_DF,
     0,
     0,
@@ -118,6 +128,15 @@ GXRenderModeObj g_ntscZeldaIntDf = {
 
 GXRenderModeObj g_ntscZeldaProg = {
     VI_TVMODE_NTSC_PROG,
+#if PLATFORM_PC
+    640,
+    480,
+    480,
+    0,
+    0,
+    640,
+    480,
+#else
     608,
     448,
     448,
@@ -125,6 +144,7 @@ GXRenderModeObj g_ntscZeldaProg = {
     16,
     666,
     448,
+#endif
     VI_XFBMODE_SF,
     0,
     0,
@@ -843,6 +863,15 @@ int mDoMch_Create() {
     arenaSize -= 0x6C00;
     arenaSize -= 0xC800;
     #endif
+
+    #if PLATFORM_PC
+    arenaSize = 128 * 1024 * 1024;
+    commandHeapSize *= 2;
+    archiveHeapSize *= 2;
+    j2dHeapSize *= 8;
+    gameHeapSize *= 20;
+    #endif
+
     JFWSystem::setSysHeapSize(arenaSize);
     my_PrintHeap("システムヒープ", arenaSize);
 

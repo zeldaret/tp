@@ -26,6 +26,12 @@ void JUTNameTab::setResource(const ResNTAB* pNameTable) {
 s32 JUTNameTab::getIndex(const char* pName) const {
     JUT_ASSERT(101, mNameTable != NULL);
 
+#if PLATFORM_PC
+    if (pName == NULL || mNameTable == NULL) {
+        return -1;
+    }
+#endif
+
     const ResNTAB::Entry* pEntry = mNameTable->mEntries;
     u16 keyCode = calcKeyCode(pName);
 

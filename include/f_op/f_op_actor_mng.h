@@ -15,7 +15,7 @@
 
 #define fopAcM_ct(ptr, ClassName)                                           \
     if (!fopAcM_CheckCondition(ptr, fopAcCnd_INIT_e)) {                     \
-        new (ptr) ClassName();                                              \
+        new (ptr) ClassName;                                                \
         fopAcM_OnCondition(ptr, fopAcCnd_INIT_e);                           \
     }
 
@@ -98,9 +98,9 @@ struct fOpAcm_HIO_entry_c : public mDoHIO_entry_c {
 
     #if DEBUG
     void removeHIO(const fopAc_ac_c* i_this) { removeHIO(*i_this); }
-    void removeHIO(const fopAc_ac_c& i_this) { removeHIO(i_this.base); }
-    void removeHIO(const fopEn_enemy_c& i_this) { removeHIO(i_this.base); }
-    void removeHIO(const leafdraw_class& i_this) { removeHIO(i_this.base); }
+    void removeHIO(const fopAc_ac_c& i_this) { removeHIO(i_this.base()); }
+    void removeHIO(const fopEn_enemy_c& i_this) { removeHIO(i_this.base()); }
+    void removeHIO(const leafdraw_class& i_this) { removeHIO(i_this.base()); }
     void removeHIO(const base_process_class& i_this) { removeHIO(i_this.state); }
     void removeHIO(const state_class& state) {
         if (state.create_phase == cPhs_NEXT_e) {
@@ -206,7 +206,15 @@ inline fopAc_ac_c* fopAcM_Search(fopAcIt_JudgeFunc i_judgeFunc, void* i_process)
 }
 
 inline fopAc_ac_c* fopAcM_SearchByID(fpc_ProcID id) {
+#if PLATFORM_PC
+    fopAc_ac_c* actor = (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeByID, &id);
+    if (actor != NULL && ((base_process_class*)actor)->state.init_state >= 3) {
+        return NULL;
+    }
+    return actor;
+#else
     return (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeByID, &id);
+#endif
 }
 
 inline fpc_ProcID fopAcM_GetLinkId(const fopAc_ac_c* i_actor) {
@@ -448,7 +456,15 @@ inline BOOL fopAcM_isSwitch(const fopAc_ac_c* i_actor, int sw) {
 }
 
 inline fopAc_ac_c* fopAcM_SearchByName(s16 proc_id) {
+#if PLATFORM_PC
+    fopAc_ac_c* actor = (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeForPName, &proc_id);
+    if (actor != NULL && ((base_process_class*)actor)->state.init_state >= 3) {
+        return NULL;
+    }
+    return actor;
+#else
     return (fopAc_ac_c*)fopAcIt_Judge(fpcSch_JudgeForPName, &proc_id);
+#endif
 }
 
 void dComIfGs_onItem(int bitNo, int roomNo);

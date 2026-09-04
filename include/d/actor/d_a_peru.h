@@ -158,6 +158,11 @@ public:
         if (type == 0xff) {
             type = 0;
         }
+#if PLATFORM_PC
+        if (type >= 3) {
+            type = 0;
+        }
+#endif
         return type;
     }
 

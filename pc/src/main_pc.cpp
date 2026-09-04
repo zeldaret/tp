@@ -1,5 +1,8 @@
 #ifdef _WIN32
 #include "cr/core/platform/windows.hpp"
+#else
+#include <unistd.h>
+#include <cstdio>
 #endif
 
 #include "rainfall/render/rf/rf_renderer.h"
@@ -13,11 +16,25 @@ CR_FILENAME_LOGGER();
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
+#include "dolphin/vi/vifuncs.h"
 
 #include "m_Do/m_Do_main.h"
+#include "JSystem/JUtility/JUTResFont.h"
 
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
+
+#include "gcesfa/gcesfa.hpp"
+
+void runStaticInit() {
+    // this specific font is embedded as a raw byte-array rather than read from disk.
+    // we swap it in memory via. a pointer to the data + the size of the data
+    gcesfa::InMemorySwap(
+        cr::assets::registry,
+        "bfn",
+        JUTResFONT_Ascfont_fix12,
+        JUTResFONT_Ascfont_fix12_size);
+}
 
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc,argv);
@@ -35,6 +52,8 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
 
         cr::input::Tick();
 
+        VIWaitForRetrace();
+        rfRendererBeginFrame();
         tp_frame();
         rfRendererEndFrame();
 
@@ -49,6 +68,9 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
 }
 
 int main(int argc, char* argv[]) {
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
     LOG_INFO("Starting Courage Reborn...");
 
 #ifdef DEBUG
@@ -89,6 +111,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
+    LOG_INFO("Shader cache: {}", shader_cache);
     RFRendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
 
 	if (!rfRendererInit(&rfConfig)) {
@@ -98,7 +121,8 @@ int main(int argc, char* argv[]) {
     cr::input::Initialize();
     cr::rf::initCard();
 
-    run(argc,argv, platform);
+    runStaticInit();
+    run(argc, argv, platform);
 
     platform->Shutdown();
 

@@ -991,6 +991,15 @@ jmessage_tControl::~jmessage_tControl() {}
 int dDemo_c::start(u8 const* p_data, cXyz* p_translation, f32 rotationY) {
     JUT_ASSERT(1886, m_system != NULL);
 
+#if PLATFORM_PC
+    if (m_control == NULL || m_system == NULL || m_object == NULL) {
+        m_data = NULL;
+        m_branchData = NULL;
+        m_mode = 0;
+        return 0;
+    }
+#endif
+
     m_control->reset();
     JStudio::TParse parser(m_control);
 
@@ -1032,6 +1041,15 @@ static void dummyString2() {
 void dDemo_c::end() {
     JUT_ASSERT(1956, m_system != NULL);
 
+#if PLATFORM_PC
+    if (m_control == NULL || m_object == NULL) {
+        m_data = NULL;
+        m_branchData = NULL;
+        m_mode = 0;
+        return;
+    }
+#endif
+
     m_control->destroyObject_all();
     m_object->remove();
     m_data = NULL;
@@ -1051,6 +1069,17 @@ void dDemo_c::branch() {
 
 int dDemo_c::update() {
     JUT_ASSERT(2064, m_system != NULL);
+
+#if PLATFORM_PC
+    if (m_control == NULL || m_system == NULL || m_object == NULL) {
+        if (m_data != NULL || m_branchData != NULL || m_mode != 0) {
+            m_data = NULL;
+            m_branchData = NULL;
+            m_mode = 0;
+        }
+        return 0;
+    }
+#endif
 
     if (m_data == NULL) {
         if (m_branchData == NULL) {

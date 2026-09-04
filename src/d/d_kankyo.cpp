@@ -9688,7 +9688,11 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
         }
         #endif
 
+#if PLATFORM_PC
+        f32 var_f31 = 100000000.0f;
+#else
         f32 var_f31;
+#endif
         if (dKy_SunMoon_Light_Check() == TRUE && i <= 1) {
             if (g_env_light.daytime >= 90.0f && g_env_light.daytime <= 285.0f) {
                 if (i == 0) {
@@ -10959,6 +10963,12 @@ void dKy_depth_dist_set(void* process_p) {
 
     fopAc_ac_c* actor_p = (fopAc_ac_c*)process_p;
     sp24 = actor_p->eyePos;
+
+#if PLATFORM_PC
+    if (camera_p == NULL) {
+        return;
+    }
+#endif
 
     if (dComIfGp_event_runCheck() && actor_p->tevStr.Type <= 10) {
         if (fabsf(sp24.y - camera_p->view.lookat.eye.y) < 400.0f) {

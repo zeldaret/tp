@@ -20,6 +20,9 @@ typedef struct state_class {
 } state_class;
 
 typedef struct base_process_class {
+#if PLATFORM_PC
+    virtual ~base_process_class() {}
+#endif
     /* 0x00 */ int type;
     /* 0x04 */ fpc_ProcID id;
     /* 0x08 */ s16 name;

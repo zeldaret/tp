@@ -64,6 +64,50 @@ void J3DScaleNrmMtx33(f32 (*)[3], const Vec&);
 void J3DMtxProjConcat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void J3DPSMtxArrayConcat(f32 (*)[4], f32 (*)[4], f32 (*)[4], u32);
 
+#ifndef __MWERKS__
+extern u32 j3dGQR7Value;
+
+inline f32 J3DPSQuantLoadScale() {
+    s32 e = (s32)((j3dGQR7Value >> 24) & 0x3F);
+    if (e & 0x20) {
+        e -= 0x40;
+    }
+    f32 s = 1.0f;
+    for (; e > 0; e--) {
+        s *= 0.5f;
+    }
+    for (; e < 0; e++) {
+        s *= 2.0f;
+    }
+    return s;
+}
+
+inline f32 J3DPSQuantStoreScale() {
+    s32 e = (s32)((j3dGQR7Value >> 8) & 0x3F);
+    if (e & 0x20) {
+        e -= 0x40;
+    }
+    f32 s = 1.0f;
+    for (; e > 0; e--) {
+        s *= 2.0f;
+    }
+    for (; e < 0; e++) {
+        s *= 0.5f;
+    }
+    return s;
+}
+
+inline s16 J3DPSQuantToS16(f32 v) {
+    if (v > 32767.0f) {
+        return (s16)32767;
+    }
+    if (v < -32768.0f) {
+        return (s16)-32768;
+    }
+    return (s16)v;
+}
+#endif
+
 inline void J3DPSMtx33Copy(__REGISTER Mtx3P src, __REGISTER Mtx3P dst) {
 #ifdef __MWERKS__
     __REGISTER f32 fr4;
@@ -84,6 +128,10 @@ inline void J3DPSMtx33Copy(__REGISTER Mtx3P src, __REGISTER Mtx3P dst) {
         psq_st fr1, 0x18(dst), 0, 0
         stfs fr0, 0x20(dst)
     }
+#else
+    dst[0][0] = src[0][0]; dst[0][1] = src[0][1]; dst[0][2] = src[0][2];
+    dst[1][0] = src[1][0]; dst[1][1] = src[1][1]; dst[1][2] = src[1][2];
+    dst[2][0] = src[2][0]; dst[2][1] = src[2][1]; dst[2][2] = src[2][2];
 #endif
 }
 
@@ -109,6 +157,10 @@ inline void J3DPSMtx33CopyFrom34(__REGISTER MtxP src, __REGISTER Mtx3P dst) {
         psq_st x_y3, 24(dst), 0, 0
         stfs z3, 0x20(dst)
     }
+#else
+    dst[0][0] = src[0][0]; dst[0][1] = src[0][1]; dst[0][2] = src[0][2];
+    dst[1][0] = src[1][0]; dst[1][1] = src[1][1]; dst[1][2] = src[1][2];
+    dst[2][0] = src[2][0]; dst[2][1] = src[2][1]; dst[2][2] = src[2][2];
 #endif
 }
 
@@ -136,6 +188,14 @@ inline void J3DPSMulMtxVec(__REGISTER MtxP mtx, __REGISTER Vec* vec, __REGISTER 
         ps_sum0 f6, f5, f6, f5
         psq_st f6, 8(dst), 1, 0
     }
+#else
+    f32 vx = vec->x, vy = vec->y, vz = vec->z;
+    f32 rx = mtx[0][0] * vx + mtx[0][1] * vy + mtx[0][2] * vz + mtx[0][3];
+    f32 ry = mtx[1][0] * vx + mtx[1][1] * vy + mtx[1][2] * vz + mtx[1][3];
+    f32 rz = mtx[2][0] * vx + mtx[2][1] * vy + mtx[2][2] * vz + mtx[2][3];
+    dst->x = rx;
+    dst->y = ry;
+    dst->z = rz;
 #endif
 }
 
@@ -163,6 +223,16 @@ inline void J3DPSMulMtxVec(__REGISTER MtxP mtx, __REGISTER S16Vec* vec, __REGIST
         ps_sum0 f6, f5, f6, f5
         psq_st f6, 4(dst), 1, 7
     }
+#else
+    f32 ld = J3DPSQuantLoadScale();
+    f32 st = J3DPSQuantStoreScale();
+    f32 vx = (f32)vec->x * ld, vy = (f32)vec->y * ld, vz = (f32)vec->z * ld;
+    f32 rx = mtx[0][0] * vx + mtx[0][1] * vy + mtx[0][2] * vz + mtx[0][3];
+    f32 ry = mtx[1][0] * vx + mtx[1][1] * vy + mtx[1][2] * vz + mtx[1][3];
+    f32 rz = mtx[2][0] * vx + mtx[2][1] * vy + mtx[2][2] * vz + mtx[2][3];
+    dst->x = J3DPSQuantToS16(rx * st);
+    dst->y = J3DPSQuantToS16(ry * st);
+    dst->z = J3DPSQuantToS16(rz * st);
 #endif
 }
 
@@ -194,6 +264,14 @@ inline void J3DPSMulMtxVec(__REGISTER Mtx3P mtx, __REGISTER Vec* vec, __REGISTER
         ps_sum0 f6, f5, f6, f5
         psq_st f6, 8(dst), 1, 0
     }
+#else
+    f32 vx = vec->x, vy = vec->y, vz = vec->z;
+    f32 rx = mtx[0][0] * vx + mtx[0][1] * vy + mtx[0][2] * vz;
+    f32 ry = mtx[1][0] * vx + mtx[1][1] * vy + mtx[1][2] * vz;
+    f32 rz = mtx[2][0] * vx + mtx[2][1] * vy + mtx[2][2] * vz;
+    dst->x = rx;
+    dst->y = ry;
+    dst->z = rz;
 #endif
 }
 
@@ -225,6 +303,16 @@ inline void J3DPSMulMtxVec(__REGISTER Mtx3P mtx, __REGISTER S16Vec* vec, __REGIS
         ps_sum0 f6, f5, f6, f5
         psq_st f6, 4(dst), 1, 7
     }
+#else
+    f32 ld = J3DPSQuantLoadScale();
+    f32 st = J3DPSQuantStoreScale();
+    f32 vx = (f32)vec->x * ld, vy = (f32)vec->y * ld, vz = (f32)vec->z * ld;
+    f32 rx = mtx[0][0] * vx + mtx[0][1] * vy + mtx[0][2] * vz;
+    f32 ry = mtx[1][0] * vx + mtx[1][1] * vy + mtx[1][2] * vz;
+    f32 rz = mtx[2][0] * vx + mtx[2][1] * vy + mtx[2][2] * vz;
+    dst->x = J3DPSQuantToS16(rx * st);
+    dst->y = J3DPSQuantToS16(ry * st);
+    dst->z = J3DPSQuantToS16(rz * st);
 #endif
 }
 

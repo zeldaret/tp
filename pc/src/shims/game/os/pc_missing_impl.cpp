@@ -1,7 +1,6 @@
 #include "d/actor/d_a_alink.h"
 #include "dolphin/types.h"
 #include "dolphin/gx.h"
-#include "dolphin/gx/GXVerify.h"
 #include "dolphin/os/OSContext.h"
 #include "dolphin/os/OSError.h"
 #include "dolphin/dsp.h"
@@ -79,12 +78,6 @@ void DSPAddPriorTask(STRUCT_DSP_TASK*) {}
 void DsyncFrame2(u32, u32, u32) {}
 
 extern "C" {
-
-void GXSetVerifyLevel(GXWarningLevel) {}
-
-GXVerifyCallback GXSetVerifyCallback(GXVerifyCallback) {
-    return NULL;
-}
 
 u32 __OSFpscrEnableBits;
 

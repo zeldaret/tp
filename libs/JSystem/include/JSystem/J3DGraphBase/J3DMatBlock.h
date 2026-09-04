@@ -278,6 +278,8 @@ public:
     virtual void load();
     virtual void reset(J3DColorBlock*);
     virtual s32 countDLSize();
+    virtual void diff(u32);
+    virtual void diffAmbColor();
     virtual u32 getType() { return 'CLAB'; }
     virtual void setAmbColor(u32 idx, J3DGXColor const* color) {
         J3D_ASSERT_RANGE(0x1a3, idx >= 0 && idx < ARRAY_SIZEU(mAmbColor));

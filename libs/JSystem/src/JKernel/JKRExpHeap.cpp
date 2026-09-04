@@ -216,7 +216,7 @@ void* JKRExpHeap::do_alloc(u32 size, int alignment) {
 #endif
 
 #if PLATFORM_PC
-    if (!ptr) {
+    if (!ptr && getErrorFlag()) {
         // Allocation failed.
         OSReport_Error(
             "Failed to alloc memory! (%s) (0x%X bytes).\n  Heap size: 0x%X\n  Used size: 0x%X\n",
@@ -990,7 +990,7 @@ bool JKRExpHeap::dump_sort() {
                 }
             }
 
-            if (uintptr_t(block) == 0xffffffff) {
+            if (uintptr_t(block) == ~(uintptr_t)0) {
                 break;
             }
 

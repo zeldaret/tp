@@ -131,7 +131,14 @@ struct J3DSys {
     J3DTexture* getTexture() { return mTexture; }
 
     void setNBTScale(Vec* scale) { mNBTScale = scale; }
+#if PLATFORM_PC
+    Vec* getNBTScale() {
+        static Vec sDefaultNBTScale = {1.0f, 1.0f, 1.0f};
+        return mNBTScale != NULL ? mNBTScale : &sDefaultNBTScale;
+    }
+#else
     Vec* getNBTScale() { return mNBTScale; }
+#endif
 
     void onFlag(u32 flag) { mFlags |= flag; }
 

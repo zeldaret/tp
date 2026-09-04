@@ -12,6 +12,20 @@
 #include "d/d_lib.h"
 #include "JSystem/JUtility/JUTFont.h"
 
+#if PLATFORM_PC
+static inline u16 MSG_U16(const void* p) {
+    const u8* b = (const u8*)p;
+    return (u16)(((u16)b[0] << 8) | b[1]);
+}
+static inline u32 MSG_U32(const void* p) {
+    const u8* b = (const u8*)p;
+    return ((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | (u32)b[3];
+}
+#else
+static inline u16 MSG_U16(const void* p) { return *(const u16*)p; }
+static inline u32 MSG_U32(const void* p) { return *(const u32*)p; }
+#endif
+
 #if REGION_JPN
 #define CHAR_CODE_MALE_ICON 0x8189
 #define CHAR_CODE_FEMALE_ICON 0x818A
@@ -1051,7 +1065,7 @@ bool jmessage_tMeasureProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_siz
         case MSGTAG_COLOR:
             return true;
         case MSGTAG_SCALE: {
-            u16 scale = *(u16*)i_data;
+            u16 scale = MSG_U16(i_data);
             pReference->setLineScale(mTotalLineCnt, scale);
             do_scale(scale / 100.0f);
             return true;
@@ -1102,13 +1116,13 @@ bool jmessage_tMeasureProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_siz
         }
         case MSGTAG_UNK_3:
         case MSGTAG_AUTOBOX:
-            if (*(u16*)i_data != 0) {
+            if (MSG_U16(i_data) != 0) {
                 dMsgObject_c* objectPtr = pReference->mpObjectPtr;  // fakematch, should be getObjectPtr
                 objectPtr->onAutoMessageFlag();
             }
             return true;
         case MSGTAG_DEMOBOX:
-            pReference->setDemoFrame(*(u32*)i_data);
+            pReference->setDemoFrame(MSG_U32(i_data));
             return true;
         case MSGTAG_PLAYER_NAME: {
             if (field_0x49 != 0) {
@@ -1414,7 +1428,7 @@ bool jmessage_tMeasureProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_siz
             dMsgUnit_setTag(1, (s32)dComIfGp_getMessageCountNumber(), buffer);
             break;
         case MSGTAG_FUNDRAISE_REMAIN: {
-            s16 fund_raise_val = *(u32*)i_data;
+            s16 fund_raise_val = MSG_U32(i_data);
             dMsgObject_c* objectPtr = pReference->getObjectPtr();
             objectPtr->setFundRaisingValue(fund_raise_val);
 
@@ -1555,7 +1569,7 @@ bool jmessage_tMeasureProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_siz
             do_space(i_tag);
             return true;
         case MSGTAG_WII_MSGID_OVERRIDE:
-            pReference->setRevoMessageID(*(u32*)i_data);
+            pReference->setRevoMessageID(MSG_U32(i_data));
             return true;
         }
     }
@@ -2169,7 +2183,7 @@ bool jmessage_tSequenceProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_si
             pReference->setNowColorType(*(u8*)i_data & 0xFF);
             return true;
         case MSGTAG_SCALE:
-            pReference->setNowTagScale(*(u16*)i_data & 0xFFFF);
+            pReference->setNowTagScale(MSG_U16(i_data) & 0xFFFF);
             return true;
         case MSGTAG_RUBY:
         case 0xFFFF02:
@@ -2220,7 +2234,7 @@ bool jmessage_tSequenceProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_si
             return true;
         case MSGTAG_UNK_3:
         case MSGTAG_AUTOBOX:
-            pReference->setSendTimer(*(u16*)i_data);
+            pReference->setSendTimer(MSG_U16(i_data));
             if (pReference->getSendTimer() == 0) {
                 pReference->setSendFlag(3);
             } else {
@@ -2228,24 +2242,24 @@ bool jmessage_tSequenceProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_si
             }
             return true;
         case MSGTAG_BOXATMOST:
-            pReference->setSendTimer(*(u16*)i_data);
+            pReference->setSendTimer(MSG_U16(i_data));
             pReference->setSendFlag(2);
             return true;
         case MSGTAG_BOXATLEAST:
-            dMeter2Info_setMsgKeyWaitTimer(*(u16*)i_data);
-            pReference->setSendTimer(*(u16*)i_data);
+            dMeter2Info_setMsgKeyWaitTimer(MSG_U16(i_data));
+            pReference->setSendTimer(MSG_U16(i_data));
             pReference->setSendFlag(6);
             return true;
         case MSGTAG_DEMOBOX:
-            pReference->setDemoFrame(*(u32*)i_data);
+            pReference->setDemoFrame(MSG_U32(i_data));
             pReference->setSendFlag(4);
             return true;
         case MSGTAG_UNK_6:
-            field_0xa8 = *(u16*)i_data;
+            field_0xa8 = MSG_U16(i_data);
             field_0xa4 = field_0xa8;
             return true;
         case MSGTAG_PAUSE:
-            field_0xa4 = *(u16*)i_data;
+            field_0xa4 = MSG_U16(i_data);
             mMouthCheck = 0;
             return true;
         case MSGTAG_SELECT_2WAY:
@@ -2361,7 +2375,7 @@ bool jmessage_tSequenceProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_si
             pReference->resetInputFigure();
             pReference->setSendFlag(5);
 
-            if (*(u32*)i_data == 1) {
+            if (MSG_U32(i_data) == 1) {
                 dComIfGs_onTmpBit(dSv_event_tmp_flag_c::tempBitLabels[80]);
             }
             return true;
@@ -2903,7 +2917,7 @@ bool jmessage_tRenderingProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_s
             do_color(*(u8*)i_data & 0xFF);
             return 1;
         case MSGTAG_SCALE:
-            field_0x13c = *(u16*)i_data & 0xFFFF;
+            field_0x13c = MSG_U16(i_data) & 0xFFFF;
             do_scale(field_0x13c / 100.0f);
             return 1;
         case MSGTAG_RUBY:
@@ -2937,7 +2951,7 @@ bool jmessage_tRenderingProcessor::do_tag(u32 i_tag, void const* i_data, u32 i_s
             stack_pushCurrent(pReference->getObjectPtr()->getLetterName());
             return 1;
         case MSGTAG_LINE_DOWN:
-            do_linedown(*(u16*)i_data);
+            do_linedown(MSG_U16(i_data));
             return 1;
         case MSGTAG_CURRENT_LETTER_PAGE:
         case MSGTAG_MAX_LETTER_PAGE:
@@ -4178,7 +4192,7 @@ bool jmessage_string_tMeasureProcessor::do_tag(u32 i_tag, void const* i_data, u3
             dMsgUnit_setTag(1, (s32)dComIfGp_getMessageCountNumber(), buffer);
             break;
         case MSGTAG_FUNDRAISE_REMAIN: {
-            s16 uVar9 = *(int*)i_data;
+            s16 uVar9 = (int)MSG_U32(i_data);
             dMsgObject_getMsgObjectClass()->setFundRaisingValue(uVar9);
             dMsgUnit_setTag(10, uVar9 - dMsgObject_getFundRaising(), buffer);
             break;
@@ -4384,7 +4398,7 @@ bool jmessage_string_tSequenceProcessor::do_tag(u32 i_tag, void const* i_data, u
     case MSGTAG_GROUP(0):
         switch(i_tag) {
         case MSGTAG_BOXATLEAST:
-            dMeter2Info_setMsgKeyWaitTimer(*(u16*)i_data);
+            dMeter2Info_setMsgKeyWaitTimer(MSG_U16(i_data));
             break;
         }
         break;
@@ -4537,7 +4551,7 @@ bool jmessage_string_tRenderingProcessor::do_tag(u32 i_tag, void const* i_data, 
             do_color(*(u8*)i_data & 0xFF);
             break;
         case MSGTAG_SCALE:
-            do_scale(*(u16*)i_data / 100.0f);
+            do_scale(MSG_U16(i_data) / 100.0f);
             break;
         case MSGTAG_RUBY:
         case 0xFFFF02:
@@ -4572,7 +4586,7 @@ bool jmessage_string_tRenderingProcessor::do_tag(u32 i_tag, void const* i_data, 
             push_word(dMsgObject_getMsgObjectClass()->getLetterName());
             break;
         case MSGTAG_LINE_DOWN:
-            do_linedown(*(u16*)i_data);
+            do_linedown(MSG_U16(i_data));
             break;
         case MSGTAG_CURRENT_LETTER_PAGE: {
             char buffer[4];
@@ -4788,7 +4802,7 @@ bool jmessage_string_tRenderingProcessor::do_tag(u32 i_tag, void const* i_data, 
             dMsgUnit_setTag(1, (s32)dComIfGp_getMessageCountNumber(), buffer);
             break;
         case MSGTAG_FUNDRAISE_REMAIN: {
-            s16 uVar9 = *(int*)i_data;
+            s16 uVar9 = (int)MSG_U32(i_data);
             dMsgObject_getMsgObjectClass()->setFundRaisingValue(uVar9);
             dMsgUnit_setTag(10, uVar9 - dMsgObject_getFundRaising(), buffer);
             break;

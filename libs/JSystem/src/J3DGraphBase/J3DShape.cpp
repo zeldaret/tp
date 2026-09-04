@@ -11,6 +11,64 @@ void J3DGDSetVtxAttrFmtv(_GXVtxFmt, GXVtxAttrFmtList const*, bool);
 void J3DFifoLoadPosMtxImm(Mtx, u32);
 void J3DFifoLoadNrmMtxImm(Mtx, u32);
 
+#if PLATFORM_PC
+extern "C" void pcJ3DCurrentMtxLoad(u32 regA, u32 regB);
+
+static u8 J3DPcArrayStride(GXAttr attr, GXCompCnt cnt, GXCompType type) {
+    u8 compSize;
+    u8 compNum;
+
+    switch (attr) {
+    case GX_VA_CLR0:
+    case GX_VA_CLR1:
+        switch (type) {
+        case GX_RGB565:
+        case GX_RGBA4:
+            return 2;
+        case GX_RGB8:
+        case GX_RGBA6:
+            return 3;
+        default:
+            return 4;
+        }
+    case GX_VA_POS:
+        compNum = (cnt == GX_POS_XY) ? 2 : 3;
+        break;
+    case GX_VA_NRM:
+        compNum = (cnt == GX_NRM_NBT) ? 9 : 3;
+        break;
+    case GX_VA_TEX0:
+    case GX_VA_TEX1:
+    case GX_VA_TEX2:
+    case GX_VA_TEX3:
+    case GX_VA_TEX4:
+    case GX_VA_TEX5:
+    case GX_VA_TEX6:
+    case GX_VA_TEX7:
+        compNum = (cnt == GX_TEX_S) ? 1 : 2;
+        break;
+    default:
+        return 0;
+    }
+
+    switch (type) {
+    case GX_U8:
+    case GX_S8:
+        compSize = 1;
+        break;
+    case GX_U16:
+    case GX_S16:
+        compSize = 2;
+        break;
+    default:
+        compSize = 4;
+        break;
+    }
+
+    return (u8)(compNum * compSize);
+}
+#endif
+
 void J3DShape::initialize() {
     mMaterial = NULL;
     mIndex = -1;
@@ -129,12 +187,73 @@ void J3DLoadCPCmd(u8 addr, u32 val) {
     GXCmd1u32(val);
 }
 
+#if !PLATFORM_PC
 static void J3DLoadArrayBasePtr(GXAttr attr, void* data) {
     u32 idx = (attr == GX_VA_NBT) ? 1 : (attr - GX_VA_POS);
     J3DLoadCPCmd(0xA0 + idx, ((uintptr_t)data & 0x7FFFFFFF));
 }
+#endif
 
 void J3DShape::loadVtxArray() const {
+#if PLATFORM_PC
+    u8 posStride = 12;
+    u8 nrmStride = 12;
+    u8 clr0Stride = 4;
+
+    if (mVertexData != NULL) {
+        GXVtxAttrFmtList* fmtScan = mVertexData->getVtxAttrFmtList();
+        if (fmtScan != NULL) {
+            for (; fmtScan->attr != GX_VA_NULL; fmtScan++) {
+                u8 stride = J3DPcArrayStride((GXAttr)fmtScan->attr, (GXCompCnt)fmtScan->cnt,
+                                             (GXCompType)fmtScan->type);
+                if (stride == 0) {
+                    continue;
+                }
+                if (fmtScan->attr == GX_VA_POS) {
+                    posStride = stride;
+                } else if (fmtScan->attr == GX_VA_NRM) {
+                    nrmStride = stride;
+                } else if (fmtScan->attr == GX_VA_CLR0) {
+                    clr0Stride = stride;
+                }
+            }
+        }
+    }
+
+    GXSetArray(GX_VA_POS, j3dSys.getVtxPos(), posStride);
+
+    if (!mHasNBT) {
+        GXSetArray(GX_VA_NRM, j3dSys.getVtxNrm(), nrmStride);
+    }
+
+    GXSetArray(GX_VA_CLR0, j3dSys.getVtxCol(), clr0Stride);
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
+
+    if (mVertexData != NULL) {
+        GXVtxAttrFmtList* fmt = mVertexData->getVtxAttrFmtList();
+        if (fmt != NULL) {
+            for (; fmt->attr != GX_VA_NULL; fmt++) {
+                if (fmt->attr >= GX_VA_TEX0 && fmt->attr <= GX_VA_TEX7) {
+                    void* texArray = mVertexData->getVtxTexCoordArray((u8)(fmt->attr - GX_VA_TEX0));
+                    if (texArray != NULL) {
+                        GXSetArray(fmt->attr, texArray,
+                                   J3DPcArrayStride((GXAttr)fmt->attr, (GXCompCnt)fmt->cnt,
+                                                    (GXCompType)fmt->type));
+                    }
+                } else if (fmt->attr == GX_VA_CLR1) {
+                    GXColor* colArray = mVertexData->getVtxColorArray(1);
+                    if (colArray != NULL) {
+                        GXSetArray(GX_VA_CLR1, colArray,
+                                   J3DPcArrayStride((GXAttr)fmt->attr, (GXCompCnt)fmt->cnt,
+                                                    (GXCompType)fmt->type));
+                    }
+                }
+            }
+        }
+    }
+#else
     J3DLoadArrayBasePtr(GX_VA_POS, j3dSys.getVtxPos());
 
     if (!mHasNBT) {
@@ -142,6 +261,7 @@ void J3DShape::loadVtxArray() const {
     }
 
     J3DLoadArrayBasePtr(GX_VA_CLR0, j3dSys.getVtxCol());
+#endif
 }
 
 bool J3DShape::isSameVcdVatCmd(J3DShape* other) {
@@ -224,10 +344,14 @@ void J3DShape::makeVtxArrayCmd() {
     }
 
     for (u32 i = 0; i < 12; i++) {
-        if (array[i] != 0)
+        if (array[i] != 0) {
+#if PLATFORM_PC
+            GXSetArray((GXAttr)(i + GX_VA_POS), array[i], stride[i]);
+#endif
             GDSetArray((GXAttr)(i + GX_VA_POS), array[i], stride[i]);
-        else
+        } else {
             GDSetArrayRaw((GXAttr)(i + GX_VA_POS), 0, stride[i]);
+        }
     }
 }
 
@@ -249,6 +373,20 @@ void J3DShape::makeVcdVatCmd() {
 }
 
 void* J3DShape::sOldVcdVatCmd;
+
+#if PLATFORM_PC
+void J3DCurrentMtx::load() const {
+    pcJ3DCurrentMtxLoad(mMtxIdxRegA, mMtxIdxRegB);
+}
+#else
+void J3DCurrentMtx::load() const {
+    J3DFifoLoadCPCmd(CP_REG_MTXIDXA_ID, mMtxIdxRegA);
+    J3DFifoLoadCPCmd(CP_REG_MTXIDXB_ID, mMtxIdxRegB);
+    J3DFifoLoadXFCmdHdr(GX_XF_REG_MATRIXINDEX0, 2);
+    GXCmd1u32(mMtxIdxRegA);
+    GXCmd1u32(mMtxIdxRegB);
+}
+#endif
 
 void J3DShape::loadCurrentMtx() const {
     mCurrentMtx.load();
@@ -282,8 +420,9 @@ void J3DShape::drawFast() const {
         sOldVcdVatCmd = mVcdVatCmd;
     }
 
-    if (sEnvelopeFlag != 0 && !mHasPNMTXIdx)
+    if (sEnvelopeFlag != 0 && !mHasPNMTXIdx) {
         mCurrentMtx.load();
+    }
 
     setArrayAndBindPipeline();
     if (!checkFlag(J3DShpFlag_NoMtx)) {
@@ -313,6 +452,9 @@ void J3DShape::draw() const {
 
 void J3DShape::simpleDraw() const {
     resetVcdVatCache();
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
     loadPreDrawSetting();
     J3DShapeMtx::setCurrentPipeline((mFlags & 0x1C) >> 2);
     loadVtxArray();
@@ -329,8 +471,9 @@ void J3DShape::simpleDrawCache() const {
         sOldVcdVatCmd = mVcdVatCmd;
     }
 
-    if (sEnvelopeFlag && !mHasPNMTXIdx)
+    if (sEnvelopeFlag && !mHasPNMTXIdx) {
         mCurrentMtx.load();
+    }
 
     loadVtxArray();
     for (u16 n = mMtxGroupNum, i = 0; i < n; i++)

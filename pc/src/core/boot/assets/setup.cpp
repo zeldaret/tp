@@ -18,11 +18,16 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 CR_FILENAME_LOGGER();
 
+esfa::interface::Registry cr::assets::registry{};
+
 namespace {
+
+constexpr int kSwapSchemaVersion = 2;
 
 bool dataExists() {
     const std::filesystem::path dataPath =
@@ -59,10 +64,7 @@ bool siphonExtract(const char* path, const std::string& root, cr::platform::IPla
 void gcesfaLog(gcesfa::LogLevel level, std::string_view msg) {
     switch (level) {
         case gcesfa::LogLevel::Debug:
-            LOG_DEBUG("{}", msg);
-            break;
         case gcesfa::LogLevel::Info:
-            LOG_INFO("{}", msg);
             break;
         case gcesfa::LogLevel::Warning:
             LOG_WARN("{}", msg);
@@ -73,20 +75,77 @@ void gcesfaLog(gcesfa::LogLevel level, std::string_view msg) {
     }
 }
 
+std::filesystem::path schemaFile(const std::filesystem::path& dir) {
+    return dir / ".gcesfa_schema";
+}
+
+int readSwapSchema(const std::filesystem::path& dir) {
+    std::ifstream in(schemaFile(dir));
+    int version = 0;
+    if (in) {
+        in >> version;
+    }
+    return version;
+}
+
+void writeSwapSchema(const std::filesystem::path& dir) {
+    std::ofstream out(schemaFile(dir), std::ios::trunc);
+    if (out) {
+        out << kSwapSchemaVersion << '\n';
+    } else {
+        LOG_ERROR("Failed to write swap schema file: {}", schemaFile(dir).string());
+    }
+}
+
+bool swapSchemaCurrent(const std::filesystem::path& dir) {
+    if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::NotStarted) {
+        return true;
+    }
+    return readSwapSchema(dir) == kSwapSchemaVersion;
+}
+
+std::filesystem::path masterDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
+}
+
+bool restoreFromMaster(const std::filesystem::path& dir) {
+    const auto master = masterDir();
+    std::error_code ec;
+    if (!std::filesystem::exists(master, ec)) return false;
+    if (std::filesystem::directory_iterator(master, ec) == std::filesystem::directory_iterator()) return false;
+
+    LOG_INFO("Restoring game data from pristine copy at {}", master.string());
+    std::filesystem::copy(master, dir, std::filesystem::copy_options::recursive, ec);
+    if (ec) {
+        LOG_ERROR("Failed to restore from pristine copy: {}", ec.message());
+        return false;
+    }
+    return true;
+}
+
+void saveMaster(const std::filesystem::path& dir) {
+    const auto master = masterDir();
+    std::error_code ec;
+    if (std::filesystem::exists(master, ec)) return;
+
+    LOG_INFO("Saving pristine copy of extracted game data to {}", master.string());
+    std::filesystem::copy(dir, master, std::filesystem::copy_options::recursive, ec);
+    if (ec) LOG_ERROR("Failed to save pristine copy: {}", ec.message());
+}
+
 bool runGCESFA(const std::filesystem::path& dir) {
     gcesfa::setLogger(gcesfaLog);
-    auto registry = esfa::interface::Registry{};
-    gcesfa::RegisterDefaultFormats(registry);
+    gcesfa::RegisterDefaultFormats(cr::assets::registry);
 
     gcesfa::search::SearchConfig searchConfig;
     searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
         return {false, ""};
     };
 
-    auto catalog = gcesfa::BuildAssetCatalog(registry, dir, searchConfig);
+    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
 
     try {
-        gcesfa::SwapAssets(registry, dir, catalog);
+        gcesfa::SwapAssets(cr::assets::registry, dir, catalog);
         return true;
     } catch (const std::exception& e) {
         const auto progress = gcesfa::IsSwapped(dir);
@@ -145,10 +204,31 @@ bool cr::assets::setup(const std::string& disc_location) {
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
 
     if (dataExists()) {
-        LOG_INFO("Game data found at: {}", extractRoot.string());
-        if (!runGCESFA(extractRoot)) {
+        if (swapSchemaCurrent(extractRoot)) {
+            LOG_INFO("Game data found at: {}", extractRoot.string());
+            writeSwapSchema(extractRoot);
+            if (!runGCESFA(extractRoot)) return false;
+            Config::WriteConfig();
+            return true;
+        }
+
+        LOG_INFO("Game data at {} was converted by an older gcesfa "
+                 "(schema {} vs current {}); reconverting from pristine data",
+                 extractRoot.string(), readSwapSchema(extractRoot), kSwapSchemaVersion);
+
+        std::error_code ec;
+        std::filesystem::remove_all(extractRoot, ec);
+        if (ec) {
+            LOG_ERROR("Failed to remove stale game data at {}: {}",
+                      extractRoot.string(), ec.message());
             return false;
         }
+    }
+
+    if (restoreFromMaster(extractRoot)) {
+        LOG_INFO("Game data found at: {}", extractRoot.string());
+        writeSwapSchema(extractRoot);
+        if (!runGCESFA(extractRoot)) return false;
         Config::WriteConfig();
         return true;
     }
@@ -166,6 +246,10 @@ bool cr::assets::setup(const std::string& disc_location) {
     if (!siphonExtract(isoPath.c_str(), extractRoot.string(), *platform)) {
         return false;
     }
+
+    saveMaster(extractRoot);
+
+    writeSwapSchema(extractRoot);
     if (!runGCESFA(extractRoot)) {
         return false;
     }

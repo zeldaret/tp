@@ -438,11 +438,21 @@ void daGrass_c::deleteRoomFlower(int param_0) {
 daMP_c* daMP_c::m_myObj;
 
 u32 daMP_c::daMP_c_Get_MovieRestFrame() {
+#if PLATFORM_PC
+    if (m_myObj == NULL) {
+        return 0;
+    }
+#endif
     JUT_ASSERT(668, m_myObj != NULL);
     return m_myObj->mpGetMovieRestFrame();
 }
 
 void daMP_c::daMP_c_Set_PercentMovieVolume(f32 i_volume) {
+#if PLATFORM_PC
+    if (m_myObj == NULL) {
+        return;
+    }
+#endif
     JUT_ASSERT(673, m_myObj != NULL);
     m_myObj->mpSetPercentMovieVol(i_volume);
 }
@@ -458,6 +468,11 @@ int daMP_c::daMP_c_THPPlayerPlay() {
 }
 
 void daMP_c::daMP_c_THPPlayerPause() {
+#if PLATFORM_PC
+    if (m_myObj == NULL) {
+        return;
+    }
+#endif
     JUT_ASSERT(697, m_myObj != NULL);
     m_myObj->mpTHPPause();
 }

@@ -36,6 +36,9 @@ public:
     u8* getScaleFlagArray() const { return mpScaleFlagArr; }
     u8 getScaleFlag(int idx) const { return mpScaleFlagArr[idx]; }
     u8 getEnvScaleFlag(int idx) const { return mpEvlpScaleFlagArr[idx]; }
+#if PLATFORM_PC
+    u8* getEnvScaleFlagArray() const { return mpEvlpScaleFlagArr; }
+#endif
     Mtx** getDrawMtxPtrPtr() { return mpDrawMtxArr[1]; }
     Mtx* getDrawMtxPtr() { return mpDrawMtxArr[1][mCurrentViewNo]; }
     Mtx* getDrawMtx(int idx) { return &mpDrawMtxArr[1][mCurrentViewNo][idx]; }

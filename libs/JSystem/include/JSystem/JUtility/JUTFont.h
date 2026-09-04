@@ -6,7 +6,7 @@
 
 /**
 * @ingroup jsystem-jutility
-* 
+*
 */
 struct ResFONT {
     struct INF1 {

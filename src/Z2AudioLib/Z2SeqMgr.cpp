@@ -513,7 +513,13 @@ void Z2SeqMgr::bgmStreamPrepare(u32 bgmID) {
     }
 
     Z2GetSoundMgr()->startSound(bgmID, &mStreamBgmHandle, NULL);
+#if PLATFORM_PC
+    if (mStreamBgmHandle) {
+        mStreamBgmHandle->lockWhenPrepared();
+    }
+#else
     mStreamBgmHandle->lockWhenPrepared();
+#endif
 
     switch (bgmID) {
 #if PLATFORM_GCN

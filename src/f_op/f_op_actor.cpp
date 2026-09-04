@@ -69,7 +69,7 @@ print_error_check_c::~print_error_check_c() {
 void print_error_check_c::start() {
     if (!cCc_Check()) {
         OS_REPORT("\x1b[36mPRE  %s_SUBMETHOD %08x %08x %s %s\n\x1b[m",
-            mName, mpActor, mpActor->base.base.name, fpcDbSv_getNameString(mpActor->base.base.name), fopAcM_getProcNameString(mpActor));
+            mName, mpActor, mpActor->base().base().name, fpcDbSv_getNameString(mpActor->base().base().name), fopAcM_getProcNameString(mpActor));
     }
 
     mPrintErrors = print_errors;
@@ -95,7 +95,7 @@ void print_error_check_c::start() {
 void print_error_check_c::check() {
     if (!cCc_Check()) {
         OS_REPORT("\x1b[36mPOST %s_SUBMETHOD %08x %08x %s %s\n\x1b[m",
-            mName, mpActor, mpActor->base.base.name, fpcDbSv_getNameString(mpActor->base.base.name), fopAcM_getProcNameString(mpActor));
+            mName, mpActor, mpActor->base().base().name, fpcDbSv_getNameString(mpActor->base().base().name), fopAcM_getProcNameString(mpActor));
     }
 
     OSTick tick = OSGetTick();
@@ -113,7 +113,7 @@ void print_error_check_c::check() {
         static char l_name[dStage_NAME_LENGTH];
         fopAcM_getNameString(mpActor, l_name);
         OS_REPORT("\x1b[36m↑%s_SUBMETHOD %08x %08x %s %s\n\x1b[m",
-            mName, mpActor, mpActor->base.base.name, fpcDbSv_getNameString(mpActor->base.base.name), l_name);
+            mName, mpActor, mpActor->base().base().name, fpcDbSv_getNameString(mpActor->base().base().name), l_name);
     }
 
     if (mThresholdEnable) {
@@ -122,7 +122,7 @@ void print_error_check_c::check() {
             static char l_name[dStage_NAME_LENGTH];
             fopAcM_getNameString(mpActor, l_name);
             OSReport_Warning("%s_SUBMETHOD 処理時間ながすぎ %4d us [%s] %s\n",
-                mName, OSTicksToMicroseconds(tick_diff), fpcDbSv_getNameString(mpActor->base.base.name), l_name);
+                mName, OSTicksToMicroseconds(tick_diff), fpcDbSv_getNameString(mpActor->base().base().name), l_name);
         }
     }
 }

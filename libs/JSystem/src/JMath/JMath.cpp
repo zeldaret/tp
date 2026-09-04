@@ -2,6 +2,7 @@
 
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JMath/JMATrigonometric.h"
+#include <math.h>
 
 void JMAEulerToQuat(s16 x, s16 y, s16 z, Quaternion* quat) {
     f32 cosX = JMASCos(x / 2);
@@ -37,6 +38,8 @@ void JMAQuatLerp(__REGISTER const Quaternion* p, __REGISTER const Quaternion* q,
         
         ps_sum0     dp, dp, dp, dp
     }
+#else
+    dp = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
 #endif // clang-format on
     f32 local_78 = dp;
     if (local_78 < 0.0) {
@@ -54,8 +57,9 @@ void JMAQuatLerp(__REGISTER const Quaternion* p, __REGISTER const Quaternion* q,
 }
 
 void JMAFastVECNormalize(__REGISTER const Vec* src, __REGISTER Vec* dst) {
+#ifdef __MWERKS__
     __REGISTER f32 vxy, rxy, vz, length;
-#ifdef __MWERKS__  // clang-format off
+    // clang-format off
 	asm {
 		psq_l vxy, 0(src), 0, 0
 		ps_mul rxy, vxy, vxy
@@ -68,15 +72,29 @@ void JMAFastVECNormalize(__REGISTER const Vec* src, __REGISTER Vec* dst) {
 		fmuls vz, vz, length
 		stfs vz, dst->z
 	}
-#endif  // clang-format on
+    // clang-format on
+#else
+    f32 len = src->x * src->x + src->y * src->y + src->z * src->z;
+    if (len > 0.0f) {
+        f32 invLen = 1.0f / sqrtf(len);
+        dst->x = src->x * invLen;
+        dst->y = src->y * invLen;
+        dst->z = src->z * invLen;
+    } else {
+        dst->x = 0.0f;
+        dst->y = 0.0f;
+        dst->z = 0.0f;
+    }
+#endif
 }
 
 void JMAVECScaleAdd(__REGISTER const Vec* vec1, __REGISTER const Vec* vec2, __REGISTER Vec* dst,
                     __REGISTER f32 scale) {
+#ifdef __MWERKS__
     __REGISTER f32 v1xy;
     __REGISTER f32 v2xy;
     __REGISTER f32 rxy, v1z, v2z, rz;
-#ifdef __MWERKS__  // clang-format off
+    // clang-format off
 	asm {
         psq_l v1xy, 0(vec1), 0, 0
         psq_l v2xy, 0(vec2), 0, 0
@@ -88,15 +106,21 @@ void JMAVECScaleAdd(__REGISTER const Vec* vec1, __REGISTER const Vec* vec2, __RE
         ps_madds0 rz, v1z,  scale, v2z
         psq_st rz, 8(dst), 1, 0
 	}
-#endif  // clang-format on
+    // clang-format on
+#else
+    dst->x = vec1->x * scale + vec2->x;
+    dst->y = vec1->y * scale + vec2->y;
+    dst->z = vec1->z * scale + vec2->z;
+#endif
 }
 
 void JMAMTXApplyScale(__REGISTER const Mtx src, __REGISTER Mtx dst, __REGISTER f32 xScale,
                       __REGISTER f32 yScale, __REGISTER f32 zScale) {
+#ifdef __MWERKS__
     __REGISTER f32 scale = yScale;
     __REGISTER f32 x, y, z;
     __REGISTER f32 normal = 1.0f;
-#ifdef __MWERKS__  // clang-format off
+    // clang-format off
     asm {
         // scale first 2 components
         ps_merge00 scale, xScale, scale
@@ -122,5 +146,19 @@ void JMAMTXApplyScale(__REGISTER const Mtx src, __REGISTER Mtx dst, __REGISTER f
         psq_st y, 24(dst), 0, 0
         psq_st z, 40(dst), 0, 0
     }
-#endif  // clang-format on
+    // clang-format on
+#else
+    dst[0][0] = src[0][0] * xScale;
+    dst[0][1] = src[0][1] * yScale;
+    dst[0][2] = src[0][2] * zScale;
+    dst[0][3] = src[0][3];
+    dst[1][0] = src[1][0] * xScale;
+    dst[1][1] = src[1][1] * yScale;
+    dst[1][2] = src[1][2] * zScale;
+    dst[1][3] = src[1][3];
+    dst[2][0] = src[2][0] * xScale;
+    dst[2][1] = src[2][1] * yScale;
+    dst[2][2] = src[2][2] * zScale;
+    dst[2][3] = src[2][3];
+#endif
 }

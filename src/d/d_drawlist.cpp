@@ -1039,6 +1039,9 @@ void dDlst_shadowReal_c::imageDraw(Mtx param_0) {
 
     for (u8 i = 0; i < mModelNum; i++) {
         model_data = (*models)->getModelData();
+#if PLATFORM_PC
+        (*models)->getVertexBuffer()->setArray();
+#endif
         model_data->getShapeNodePointer(0)->loadPreDrawSetting();
 
         for (u16 j = 0; j < model_data->getShapeNum(); j++) {
@@ -1468,6 +1471,9 @@ void dDlst_shadowControl_c::imageDraw(Mtx param_0) {
     }
     GXSetClipMode(GX_CLIP_ENABLE);
     GXSetDither(GX_TRUE);
+#if PLATFORM_PC
+    j3dSys.reinitGX();
+#endif
 }
 
 void dDlst_shadowControl_c::draw(Mtx param_0) {
@@ -1528,6 +1534,9 @@ void dDlst_shadowControl_c::draw(Mtx param_0) {
 
     GXSetColorUpdate(GX_ENABLE);
     GXSetAlphaUpdate(GX_DISABLE);
+#if PLATFORM_PC
+    j3dSys.reinitGX();
+#endif
 }
 
 int dDlst_shadowControl_c::setReal(u32 param_1, s8 param_2, J3DModel* param_3, cXyz* param_4,
@@ -1749,7 +1758,14 @@ dDlst_list_c::~dDlst_list_c() {
     }
 }
 
+#if PLATFORM_PC
+u32 g_dDlstListEpoch = 1;
+#endif
+
 void dDlst_list_c::reset() {
+#if PLATFORM_PC
+    g_dDlstListEpoch++;
+#endif
     J3DDrawBuffer** buffer = mDrawBuffers;
     for (int i = 0; i < 21; i++) {
         J3DDrawBuffer* tmp = *buffer;

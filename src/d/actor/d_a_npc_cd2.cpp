@@ -641,6 +641,12 @@ int daNpcCd2_c::setAttention(int param_1) {
 }
 
 int daNpcCd2_c::loadResrc(int idx, int param_1) {
+#if PLATFORM_PC
+    if (idx < 0 || idx >= (int)ARRAY_SIZEU(l_resNameTbl)) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     int result;
     if (mIsDarkWorld) {
         result = dComIfG_resLoad(&mPhase1, l_resNameTbl[idx][1]);
@@ -673,6 +679,12 @@ int daNpcCd2_c::loadResrc(int idx, int param_1) {
 }
 
 int daNpcCd2_c::removeResrc(int idx, int param_1) {
+#if PLATFORM_PC
+    if (idx < 0 || idx >= (int)ARRAY_SIZEU(l_resNameTbl)) {
+        return 0;
+    }
+#endif
+
     if (mIsDarkWorld) {
         dComIfG_resDelete(&mPhase1, l_resNameTbl[idx][1]);
         dComIfG_resDelete(&mPhase4, l_resNameTbl[idx][5]);

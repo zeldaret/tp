@@ -268,9 +268,16 @@ struct cull_box {
     /* 0xC */ Vec max;
 };
 
+#if PLATFORM_PC
+class fopAc_ac_c : public leafdraw_class {
+public:
+    leafdraw_class& base() { return *this; }
+    const leafdraw_class& base() const { return *this; }
+#else
 class fopAc_ac_c {
 public:
     /* 0x000 */ leafdraw_class base;
+#endif
     /* 0x0C0 */ int actor_type;
     /* 0x0C4 */ create_tag_class actor_tag;
     /* 0x0D8 */ create_tag_class draw_tag;
@@ -314,7 +321,11 @@ public:
     /* 0x567 */ s8 field_0x567;
 
     fopAc_ac_c();
+#if PLATFORM_PC
+    virtual ~fopAc_ac_c();
+#else
     ~fopAc_ac_c();
+#endif
 
     static u32 getStopStatus() { return stopStatus; }
     static void setStopStatus(u32 status) { stopStatus = status; }

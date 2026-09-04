@@ -636,6 +636,12 @@ void daBoomerang_c::setRoomInfo() {
 void daBoomerang_c::setKeepMatrix() {
     daAlink_c* player = daAlink_getAlinkActorClass();
 
+#if PLATFORM_PC
+    if (player == NULL || player->mpLinkModel == NULL) {
+        return;
+    }
+#endif
+
     mDoMtx_stack_c::copy(player->getLeftItemMatrix());
     mDoMtx_stack_c::transM(32.0f, -5.0f, -6.0f);
     mDoMtx_stack_c::XYZrotM(cM_deg2s(-4.0f), cM_deg2s(39.0f), cM_deg2s(-9.0f));

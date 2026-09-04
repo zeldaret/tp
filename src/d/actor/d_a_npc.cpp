@@ -1336,6 +1336,16 @@ int daNpcT_c::setBpkAnm(J3DAnmColor* i_bpk, J3DModelData* i_modelData, f32 i_spe
 }
 
 int daNpcT_c::loadRes(s8 const* i_resNoList, char const** i_resNameList) {
+#if PLATFORM_PC
+    if (i_resNoList == NULL || i_resNameList == NULL) {
+        return cPhs_ERROR_e;
+    }
+
+    if ((uintptr_t)i_resNoList < 0x100000ULL) {
+        return cPhs_ERROR_e;
+    }
+#endif
+
     int phase_state;
     int resLoad_cnt = 0;
     for (int i = 0; i < 10; i++) {
@@ -1345,6 +1355,12 @@ int daNpcT_c::loadRes(s8 const* i_resNoList, char const** i_resNameList) {
             }
             return cPhs_COMPLEATE_e;
         }
+
+#if PLATFORM_PC
+        if (i_resNoList[i] < 0) {
+            return cPhs_ERROR_e;
+        }
+#endif
 
         phase_state = dComIfG_resLoad(&mPhase[i], i_resNameList[i_resNoList[i]]);
         if (phase_state == cPhs_COMPLEATE_e) {

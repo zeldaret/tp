@@ -14,6 +14,11 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 #include "m_Do/m_Do_audio.h"
+#if PLATFORM_PC
+#include "f_op/f_op_actor_mng.h"
+#include "f_pc/f_pc_name.h"
+#include <dolphin/os.h>
+#endif
 
 static void dKyw_pntlight_set(WIND_INFLUENCE* pntwind);
 
@@ -415,10 +420,19 @@ static void wether_move_sun() {
     s32 sunVisible = false;
     if (dComIfGp_checkStatus(1) && !g_env_light.hide_vrbox) {
         roomRead_class* room = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+        int sun_stay_no = dComIfGp_roomControl_getStayNo();
+        if (room != NULL && sun_stay_no >= 0 && sun_stay_no < room->num &&
+            room->m_entries[sun_stay_no] != NULL)
+        {
+            sunVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[sun_stay_no]);
+        }
+#else
         if (room != NULL && room->num > dComIfGp_roomControl_getStayNo()) {
             sunVisible = dStage_roomRead_dt_c_GetVrboxswitch(
                 *room->m_entries[dComIfGp_roomControl_getStayNo()]);
         }
+#endif
 
         // Stage is Hero Shade arena
         if (!strcmp(dComIfGp_getStartStageName(), "F_SP200")) {
@@ -584,10 +598,19 @@ static void wether_move_star() {
             !strcmp(dComIfGp_getStartStageName(), "F_SP200"))
         {
             roomRead_class* room = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+            int star_stay_no = dComIfGp_roomControl_getStayNo();
+            if (room != NULL && star_stay_no >= 0 && star_stay_no < room->num &&
+                room->m_entries[star_stay_no] != NULL)
+            {
+                starsVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[star_stay_no]);
+            }
+#else
             if (room != NULL && room->num > dComIfGp_roomControl_getStayNo()) {
                 starsVisible = dStage_roomRead_dt_c_GetVrboxswitch(
                     *room->m_entries[dComIfGp_roomControl_getStayNo()]);
             }
+#endif
 
             // Stage is Hero Shade arena
             if (!strcmp(dComIfGp_getStartStageName(), "F_SP200")) {
@@ -870,10 +893,19 @@ static void wether_move_vrkumo() {
     }
 
     roomRead_class* room_p = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+    int vrkumo_stay_no = dComIfGp_roomControl_getStayNo();
+    if (room_p != NULL && vrkumo_stay_no >= 0 && vrkumo_stay_no < room_p->num &&
+        room_p->m_entries[vrkumo_stay_no] != NULL)
+    {
+        var_r31 = dStage_roomRead_dt_c_GetVrboxswitch(*room_p->m_entries[vrkumo_stay_no]);
+    }
+#else
     if (room_p != NULL && room_p->num > dComIfGp_roomControl_getStayNo()) {
         var_r31 = dStage_roomRead_dt_c_GetVrboxswitch(
             *room_p->m_entries[dComIfGp_roomControl_getStayNo()]);
     }
+#endif
 
     if (strcmp(dComIfGp_getStartStageName(), "F_SP200") == 0) {
         g_env_light.mVrkumoCount = 30;

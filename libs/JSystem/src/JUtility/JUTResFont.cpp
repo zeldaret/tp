@@ -351,10 +351,11 @@ int JUTResFont::getFontCode(int chr) const {
 
                 while (binarySearchMax >= binarySearchMin) {
                     int midIndex = (binarySearchMax + binarySearchMin) / 2;
+                    u16 midChar = leading_temp[midIndex].fullChar;
 
-                    if (chr < leading_temp[midIndex].fullChar) {
+                    if (chr < midChar) {
                         binarySearchMax = midIndex - 1;
-                    } else if (chr > leading_temp[midIndex].fullChar) {
+                    } else if (chr > midChar) {
                         binarySearchMin = midIndex + 1;
                     } else {
                         ret = leading_temp[midIndex].fontCode;
@@ -398,7 +399,7 @@ void JUTResFont::loadImage(int code, GXTexMapID id){
         {
             void* pImg = &mpGlyphBlocks[i]->data[pageIdx * mpGlyphBlocks[i]->textureSize];
             GXInitTexObj(&mTexObj, pImg, mpGlyphBlocks[i]->textureWidth,
-                         mpGlyphBlocks[i]->textureHeight, (GXTexFmt)mpGlyphBlocks[i]->textureFormat,
+                         mpGlyphBlocks[i]->textureHeight, (GXTexFmt)(u16)mpGlyphBlocks[i]->textureFormat,
                          GX_CLAMP, GX_CLAMP, 0);
 
             GXInitTexObjLOD(&mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0U, 0U, GX_ANISO_1);

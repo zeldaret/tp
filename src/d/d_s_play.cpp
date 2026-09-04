@@ -33,6 +33,7 @@
 #include "JSystem/JFramework/JFWSystem.h"
 #include "f_ap/f_ap_game.h"
 #include "d/d_bg_parts.h"
+#include "rainfall/heap_diag.h"
 #include "f_op/f_op_kankyo_mng.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_midna.h"
@@ -464,14 +465,14 @@ static int checkObjectSize(void* i_process, void* i_data) {
     s16 profname = fpcM_GetProfName(i_process);
     if (profname == fpcNm_BG_e) {
         fopAc_ac_c* actor = (fopAc_ac_c*)i_process;
-        *((u32*)i_data) += ((l_usedMemoryBlockSize != 0 && actor->heap == NULL) ? 0 : actor->heap->getHeapSize()) + actor->base.base.profile->process_size;
+        *((u32*)i_data) += ((l_usedMemoryBlockSize != 0 && actor->heap == NULL) ? 0 : actor->heap->getHeapSize()) + actor->base().base().profile->process_size;
     } else if (profname == fpcNm_PLAY_SCENE_e || profname == fpcNm_ROOM_SCENE_e) {
         *((u32*)i_data) += ((base_process_class*)i_process)->profile->process_size;
     } else if (fopKyM_IsKy(i_process)) {
         *((u32*)i_data + 1) += ((base_process_class*)i_process)->profile->process_size;
     } else if (fopAcM_IsActor(i_process)) {
         fopAc_ac_c* actor = (fopAc_ac_c*)i_process;
-        *((u32*)i_data + 1) += (actor->heap == NULL ? 0 : actor->heap->getHeapSize()) + actor->base.base.profile->process_size;
+        *((u32*)i_data + 1) += (actor->heap == NULL ? 0 : actor->heap->getHeapSize()) + actor->base().base().profile->process_size;
 
         if (profname == fpcNm_ALINK_e) {
             daAlink_c* alink = (daAlink_c*)actor;
@@ -806,6 +807,10 @@ static int dScnPly_IsDelete(dScnPly_c i_this) {
 static int dScnPly_Delete(dScnPly_c* i_this) {
     UNUSED(i_this);
 
+#if PLATFORM_PC
+    rfDLCacheClear();
+#endif
+
     #if VERSION == VERSION_SHIELD_DEBUG
     for (int i = 0; i < 32; i++) {
         char* bank = dStage_roomControl_c::getArcBank(i);
@@ -837,8 +842,15 @@ static int dScnPly_Delete(dScnPly_c* i_this) {
 
     dComIfGp_particle_removeScene(0);
 
+#if PLATFORM_PC
+    if (dComIfGp_getMsgDtArchive(1) != NULL) {
+        dComIfGp_getMsgDtArchive(1)->removeResourceAll();
+        JKRUnmountArchive(dComIfGp_getMsgDtArchive(1));
+    }
+#else
     dComIfGp_getMsgDtArchive(1)->removeResourceAll();
     JKRUnmountArchive(dComIfGp_getMsgDtArchive(1));
+#endif
 
     #if DEBUG
     dJcame_c::remove();
@@ -1047,6 +1059,9 @@ void dScnPly_c::offReset() {
     if (field_0x1d4 != 0 && !fopOvlpM_IsPeek()) {
         mDoRst::offReset();
         mDoRst::offResetPrepare();
+        #if PLATFORM_PC
+        mDoRst::off3ButtonReset();
+        #endif
         #if VERSION != VERSION_SHIELD_DEBUG
         JUTGamePad::C3ButtonReset::sResetOccurred = false;
         JUTGamePad::setResetCallback(mDoRst_resetCallBack, NULL);
@@ -1383,7 +1398,14 @@ static int phase_4(dScnPly_c* i_this) {
     }
 
     if (i_this->field_0x1d0 != NULL) {
+#if PLATFORM_PC
+        JKRArchive* msgArc = i_this->field_0x1d0->getArchive();
+        if (msgArc != NULL) {
+            dComIfGp_setMsgDtArchive(1, msgArc);
+        }
+#else
         dComIfGp_setMsgDtArchive(1, i_this->field_0x1d0->getArchive());
+#endif
         i_this->field_0x1d0->destroy();
     }
 
@@ -1419,7 +1441,11 @@ static int phase_4(dScnPly_c* i_this) {
     dComIfGd_setViewport(NULL);
     dComIfGd_setView(NULL);
 
+#if PLATFORM_PC
+    JKRExpHeap* heap = fopMsgM_createExpHeap(0xBF800, NULL);
+#else
     JKRExpHeap* heap = fopMsgM_createExpHeap(0xBB800, NULL);
+#endif
     JUT_ASSERT(2704, heap != NULL);
     dComIfGp_setExpHeap2D(heap);
 

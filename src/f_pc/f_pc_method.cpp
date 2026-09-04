@@ -6,10 +6,16 @@
 #include "f_pc/f_pc_method.h"
 
 int fpcMtd_Method(process_method_func i_method, void* i_process) {
-    if (i_method != NULL)
-        return i_method(i_process);
-    else
+    if (i_method != NULL) {
+        int result = i_method(i_process);
+#if PLATFORM_PC
+        return result & 0xFF;
+#else
+        return result;
+#endif
+    } else {
         return 1;
+    }
 }
 
 int fpcMtd_Execute(process_method_class* i_methods, void* i_process) {

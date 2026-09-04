@@ -120,7 +120,7 @@ static void* s_hitfish_sub(void* a, void* b) {
     if (fopAc_IsActor(a)) {
         mg_fish_class* fish = (mg_fish_class*)a;
         if (fopAcM_GetName(fish) == fpcNm_MG_FISH_e && fish->mCurAction == ACTION_MG_FISH_MF_HIT) {
-            return &fish->actor.base;
+            return &fish->actor.base();
         }
     }
     return NULL;

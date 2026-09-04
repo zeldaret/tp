@@ -92,6 +92,11 @@ int daPasserMng_c::getPasserParam() {
         groupInd = 0;
     }
     const Group* pGroup = mGroupTbl[groupInd];
+#if PLATFORM_PC
+    if (pGroup == NULL || pGroup->field_0x00 == 0) {
+        return param;
+    }
+#endif
     int iVar5;
     do {
         iVar5 = cLib_getRndValue(0, (int)pGroup->field_0x00);

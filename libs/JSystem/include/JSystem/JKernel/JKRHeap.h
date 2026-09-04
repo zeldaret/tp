@@ -175,7 +175,11 @@ public:
     static u32 getMemorySize(void) { return mMemorySize; }
     static JKRHeap* getRootHeap() { return sRootHeap; }
 
+#if PLATFORM_PC
+    static JKRHeap* getRootHeap2() { return sRootHeap2 ? sRootHeap2 : sRootHeap; }
+#else
     static JKRHeap* getRootHeap2() { return sRootHeap2; }
+#endif
 
     static JKRHeap* getSystemHeap() { return sSystemHeap; }
 #if PLATFORM_PC
