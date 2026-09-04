@@ -11,17 +11,17 @@ s16 fpcLf_GetPriority(const leafdraw_class* i_leaf) {
 }
 
 int fpcLf_DrawMethod(leafdraw_method_class* i_methods, void* i_process) {
+#if PLATFORM_PC
+    if (i_methods == NULL) {
+        return 1;
+    }
+#endif
     return fpcMtd_Method(i_methods->draw_method, i_process);
 }
 
 int fpcLf_Draw(leafdraw_class* i_leaf) {
     int ret = 0;
     if (i_leaf->unk_0xBC == 0) {
-#if PLATFORM_PC
-        if (i_leaf->leaf_methods == NULL || i_leaf->leaf_methods->draw_method == NULL) {
-            return 1;
-        }
-#endif
         ret = fpcLf_DrawMethod(i_leaf->leaf_methods, i_leaf);
     }
     return ret;
