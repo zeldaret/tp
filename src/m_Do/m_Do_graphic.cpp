@@ -236,7 +236,7 @@ static ResTIMG* createTimg(u16 width, u16 height, u32 format) {
     u32 bufferSize = GXGetTexBufferSize(width, height, format, GX_FALSE, 0) + 0x20;
     ResTIMG* timg;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     timg = (ResTIMG*)JKRAlloc(bufferSize, 0x20);
     #else
     timg = (ResTIMG*)JKRHeap::getRootHeap2()->alloc(bufferSize, 0x20);
@@ -294,8 +294,8 @@ void mDoGph_gInf_c::create() {
     VISetTrapFilter(0);
     #endif
 
-    #if PLATFORM_GCN
-    JFWDisplay::createManager(JKRHeap::sCurrentHeap, JUTXfb::UNK_2, true);
+    #if PLATFORM_GCN || PLATFORM_PC
+    JFWDisplay::createManager(JKRHeap::getCurrentHeap(), JUTXfb::UNK_2, true);
     #else
     JFWDisplay::createManager(JKRHeap::getRootHeap2(), JUTXfb::UNK_2, true);
     #endif

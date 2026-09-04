@@ -672,7 +672,7 @@ public:
     /* 0x2374 */ u8 mFadeFlag;
     /* 0x2375 */ bool mHasDrawn;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     /* 0x2378 */ J2DPicture* mpFadePict;
     #endif
 
