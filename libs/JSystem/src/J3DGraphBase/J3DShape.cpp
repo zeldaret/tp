@@ -220,6 +220,10 @@ void J3DShape::loadVtxArray() const {
         }
     }
 
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
+
     GXSetArray(GX_VA_POS, j3dSys.getVtxPos(), posStride);
 
     if (!mHasNBT) {
@@ -227,9 +231,6 @@ void J3DShape::loadVtxArray() const {
     }
 
     GXSetArray(GX_VA_CLR0, j3dSys.getVtxCol(), clr0Stride);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(GX_FALSE);
-#endif
 
     if (mVertexData != NULL) {
         GXVtxAttrFmtList* fmt = mVertexData->getVtxAttrFmtList();
@@ -342,6 +343,10 @@ void J3DShape::makeVtxArrayCmd() {
             mHasPNMTXIdx = true;
         }
     }
+
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_FALSE);
+#endif
 
     for (u32 i = 0; i < 12; i++) {
         if (array[i] != 0) {
