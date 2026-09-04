@@ -35,25 +35,23 @@ namespace cr::platform::impl {
         return "Windows (SDL)";
     }
 
+    static BOOL WINAPI ConsoleCtrlHandler(DWORD ctrlType) {
+        switch (ctrlType) {
+        case CTRL_C_EVENT:
+        case CTRL_BREAK_EVENT:
+        case CTRL_CLOSE_EVENT:
+        case CTRL_LOGOFF_EVENT:
+        case CTRL_SHUTDOWN_EVENT:
+            std::_Exit(130);
+            return TRUE;
+        default:
+            return FALSE;
+        }
+    }
+
     void PlatformWindows::InstallEmergencyExit() {
         PlatformDesktop::InstallEmergencyExit();
-
-        SetConsoleCtrlHandler(
-            +[](DWORD ctrlType) -> BOOL {
-                switch (ctrlType) {
-                case CTRL_C_EVENT:
-                case CTRL_BREAK_EVENT:
-                case CTRL_CLOSE_EVENT:
-                case CTRL_LOGOFF_EVENT:
-                case CTRL_SHUTDOWN_EVENT:
-                    std::_Exit(130);
-                    return TRUE;
-                default:
-                    return FALSE;
-                }
-            },
-            TRUE
-        );
+        SetConsoleCtrlHandler(ConsoleCtrlHandler, TRUE);
     }
 
     void PlatformWindows::InstallCrashHandler() {
