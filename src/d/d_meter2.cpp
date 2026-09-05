@@ -28,13 +28,13 @@ int dMeter2_c::_create() {
     stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
     if (dStage_stagInfo_GetUpButton(stag_info) == 1) {
 #if PLATFORM_PC
-        mpHeap = fopMsgM_createExpHeap(0x5E400, NULL);
+        mpHeap = fopMsgM_createExpHeap(0xA0000, NULL);
 #else
         mpHeap = fopMsgM_createExpHeap(0x5A400, NULL);
 #endif
     } else {
 #if PLATFORM_PC
-        mpHeap = fopMsgM_createExpHeap(0x64800, NULL);
+        mpHeap = fopMsgM_createExpHeap(0xC1000, NULL);
 #else
         mpHeap = fopMsgM_createExpHeap(0x60800, NULL);
 #endif
