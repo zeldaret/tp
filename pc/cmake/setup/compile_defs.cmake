@@ -21,3 +21,7 @@ target_compile_definitions(courage PRIVATE
     "APP_VERSION=\"${APP_VERSION}\""
     "MAC_BUNDLE_ID=\"${MAC_BUNDLE_ID}\""
 )
+
+if(HEAP_ANALYSIS)
+    target_compile_definitions(courage PRIVATE HEAP_ANALYSIS=1)
+endif()

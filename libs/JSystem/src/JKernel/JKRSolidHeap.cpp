@@ -8,6 +8,12 @@
 #include <stdint.h>
 #include <cstdlib>
 
+#ifdef HEAP_ANALYSIS
+#include "cr/debug/heap_analysis.hpp"
+#include "cr/utility/log.hpp"
+CR_FILENAME_LOGGER();
+#endif
+
 JKRSolidHeap* JKRSolidHeap::create(u32 size, JKRHeap* heap, bool useErrorHandler) {
     if (!heap) {
         heap = sRootHeap;
@@ -49,9 +55,17 @@ JKRSolidHeap::JKRSolidHeap(void* start, u32 size, JKRHeap* parent, bool useError
         JKRFillMemory(mStart, mSize, JKRValue_DEBUGFILL_NOTUSE);
     }
 #endif
+#ifdef HEAP_ANALYSIS
+    DEBUG_LOG_INFO("[heap][SolidHeap ctor] base={} size={:#x} heap={} name='{}'",
+                   start, size, static_cast<void*>(this), getName());
+#endif
 }
 
 JKRSolidHeap::~JKRSolidHeap(void) {
+#ifdef HEAP_ANALYSIS
+    DEBUG_LOG_INFO("[heap][SolidHeap dtor] base={} size={:#x} heap={} name='{}'",
+                   static_cast<void*>(mStart), mSize, static_cast<void*>(this), getName());
+#endif
     dispose();
 }
 
@@ -122,6 +136,11 @@ void* JKRSolidHeap::allocFromHead(u32 size, int alignment) {
         ptr = (void*)alignedStart;
         mSolidHead += totalSize;
         mFreeSize -= totalSize;
+#ifdef HEAP_ANALYSIS
+        HEAP_TRACK_ALLOC_AT(ptr, size);
+        DEBUG_LOG_INFO("[heap][allocFromHead] ptr={} size={:#x} align={} free={:#x}",
+                       ptr, size, alignment, mFreeSize);
+#endif
     } else {
         JUTWarningConsole_f("allocFromHead: cannot alloc memory (0x%x byte).\n", totalSize);
         if (getErrorFlag() == true) {
@@ -149,6 +168,11 @@ void* JKRSolidHeap::allocFromTail(u32 size, int alignment) {
             JKRFillMemory((u8*)alignedStart, totalSize, JKRValue_DEBUGFILL_NEW);
         }
 #endif
+#ifdef HEAP_ANALYSIS
+        HEAP_TRACK_ALLOC_AT(ptr, size);
+        DEBUG_LOG_INFO("[heap][allocFromTail] ptr={} size={:#x} align={} free={:#x}",
+                       ptr, size, alignment, mFreeSize);
+#endif
     } else {
         JUTWarningConsole_f("allocFromTail: cannot alloc memory (0x%x byte).\n", totalSize);
         if (getErrorFlag() == true) {
@@ -166,6 +190,18 @@ void JKRSolidHeap::do_freeAll(void) {
     lock();
 
     this->JKRHeap::callAllDisposer();
+#ifdef HEAP_ANALYSIS
+    const u32 usedHead = (u8*)mSolidHead - (u8*)mStart;
+    const u32 usedTail = (u8*)mEnd - (u8*)mSolidTail;
+    DEBUG_LOG_INFO("[heap][freeAll] base={} clearing head={:#x} tail={:#x}",
+                   static_cast<void*>(mStart), usedHead, usedTail);
+    if (usedHead > 0) {
+        HeapTracker::get().removeRange(mStart, usedHead);
+    }
+    if (usedTail > 0) {
+        HeapTracker::get().removeRange(mSolidTail, usedTail);
+    }
+#endif
     mFreeSize = mSize;
     mSolidHead = (u8*)mStart;
     mSolidTail = (u8*)mEnd;
@@ -184,6 +220,14 @@ void JKRSolidHeap::do_freeTail(void) {
     if (mSolidTail != mEnd) {
         dispose(mSolidTail, mEnd);
     }
+#ifdef HEAP_ANALYSIS
+    const u32 tailSize = (u8*)mEnd - (u8*)mSolidTail;
+    if (tailSize > 0) {
+        DEBUG_LOG_INFO("[heap][freeTail] base={} clearing={:#x}",
+                       static_cast<void*>(mSolidTail), tailSize);
+        HeapTracker::get().removeRange(mSolidTail, tailSize);
+    }
+#endif
 #if DEBUG
     if (mDebugFill) {
         JKRFillMemory(mSolidTail, mEnd - mSolidTail, JKRValue_DEBUGFILL_DELETE);
