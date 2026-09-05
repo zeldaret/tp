@@ -160,7 +160,7 @@ class JASMemChunkPool : public T<JASMemChunkPool<ChunkSize, T> > {
         }
 
         bool checkArea(const void* ptr) const {
-            return (u8*)this + 0xc <= (u8*)ptr && (u8*)ptr < (u8*)this + (ChunkSize + 0xc);
+            return (const u8*)mBuffer <= (const u8*)ptr && (const u8*)ptr < (const u8*)mBuffer + ChunkSize;
         }
 
         MemoryChunk* getNextChunk() {
