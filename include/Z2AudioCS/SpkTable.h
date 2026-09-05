@@ -19,14 +19,14 @@ public:
     inline const char* getName(s32 num) {
         JUT_ASSERT(0x35, num >= 0);
         JUT_ASSERT(0x36, num < mNumOfSound);
-        return (const char*)*(mDataOffsets + num);
+        return (const char*)(uintptr_t)(u32)*(mDataOffsets + num);
     }
     inline s32 getNumOfSound() const { return mNumOfSound; }
     inline bool isValid(void) const { return mIsInitialized; }
     inline SpkTableParams* getParams(s32 num) {
         JUT_ASSERT(46, num >= 0);
         JUT_ASSERT(47, num < mNumOfSound);
-        return (SpkTableParams*)mEntryOffset + num;
+        return (SpkTableParams*)(uintptr_t)mEntryOffset + num;
     }
 
     // private:

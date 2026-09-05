@@ -801,12 +801,10 @@ void dBgWKCol::ShdwDraw(cBgS_ShdwDraw* param_0) {
                                                 m_pkc_head->m_pos_data[prismData_sp20->pos_i];
 
                                             nrm1_sp1C =
-                                                m_pkc_head->m_nrm_data + prismData_sp20->fnrm_i;
-                                            nrm2_sp18 = m_pkc_head->m_nrm_data +
-                                                        prismData_sp20->enrm1_i;
+                                                &m_pkc_head->m_nrm_data[prismData_sp20->fnrm_i];
+                                            nrm2_sp18 = &m_pkc_head->m_nrm_data[prismData_sp20->enrm1_i];
 
-                                            unk_sp14 = m_pkc_head->m_nrm_data +
-                                                       prismData_sp20->enrm3_i;
+                                            unk_sp14 = &m_pkc_head->m_nrm_data[prismData_sp20->enrm3_i];
                                             PSVECCrossProduct(nrm1_sp1C, nrm2_sp18,
                                                               &cross1_spBC);
                                             f32 dot = PSVECDotProduct(&cross1_spBC, unk_sp14);
@@ -817,8 +815,7 @@ void dBgWKCol::ShdwDraw(cBgS_ShdwDraw* param_0) {
                                                          &sp11C[2]);
 
                                                 // Second edge direction
-                                                temp_sp10 = m_pkc_head->m_nrm_data +
-                                                            prismData_sp20->enrm2_i;
+                                                temp_sp10 = &m_pkc_head->m_nrm_data[prismData_sp20->enrm2_i];
                                                 PSVECCrossProduct(temp_sp10, nrm1_sp1C,
                                                                   &cross2_spB0);
                                                 f32 dot2 =
@@ -1152,7 +1149,7 @@ bool dBgWKCol::WallCorrectSort(dBgS_Acch* pwi) {
                 } else {
                     while (*++sp_c8 != 0) {
                         KC_PrismData* sp_c0 = (KC_PrismData*)getPrismData(*sp_c8);
-                        Vec* sp_bc = m_pkc_head->m_nrm_data + sp_c0->fnrm_i;
+                        Vec* sp_bc = &m_pkc_head->m_nrm_data[sp_c0->fnrm_i];
                         if (!cBgW_CheckBGround(sp_bc->y)) {
                             f32 sp_b8 = JMAFastSqrt(sp_bc->x * sp_bc->x + sp_bc->z * sp_bc->z);
                             if (!cM3d_IsZero(sp_b8)) {
@@ -1255,7 +1252,7 @@ bool dBgWKCol::WallCorrectSort(dBgS_Acch* pwi) {
         }
         int sp_a0 = sp_a4->_4;
         KC_PrismData* sp_9c = (KC_PrismData*)getPrismData(sp_a0);
-        Vec* sp_98 = m_pkc_head->m_nrm_data + sp_9c->fnrm_i;
+        Vec* sp_98 = &m_pkc_head->m_nrm_data[sp_9c->fnrm_i];
         f32 sp_94 = JMAFastSqrt(sp_98->x * sp_98->x + sp_98->z * sp_98->z);
         cXyz sp_168;
         cXyz sp_15c;
@@ -1615,7 +1612,7 @@ bool dBgWKCol::WallCorrect(dBgS_Acch* pwi) {
 
                 while (*++spA4 != 0) {
                     KC_PrismData* sp9C = (KC_PrismData*)getPrismData(*spA4);
-                    Vec* sp98 = m_pkc_head->m_nrm_data + sp9C->fnrm_i;
+                    Vec* sp98 = &m_pkc_head->m_nrm_data[sp9C->fnrm_i];
                     if (cBgW_CheckBGround(sp98->y)) {
                         continue;
                     }
@@ -1913,9 +1910,9 @@ bool dBgWKCol::RoofChk(dBgS_RoofChk* param_0) {
 
         while (*++sp20 != 0) {
             sp1C = getPrismData(*sp20);
-            sp18 = m_pkc_head->m_nrm_data + sp1C->fnrm_i;
+            sp18 = &m_pkc_head->m_nrm_data[sp1C->fnrm_i];
             if (cBgW_CheckBRoof(sp18->y)) {
-                sp14 = m_pkc_head->m_pos_data + sp1C->pos_i;
+                sp14 = &m_pkc_head->m_pos_data[sp1C->pos_i];
 
                 cXyz sp5C;
                 sp5C.x = sp40->x - sp14->x;
@@ -2032,7 +2029,7 @@ bool dBgWKCol::SplGrpChk(dBgS_SplGrpChk* param_0) {
         u16* sp1C = (u16*)(sp28 + (sp20 & 0x7fffffff));
         while (*++sp1C != 0) {
             KC_PrismData* sp18 = getPrismData(*sp1C);
-            Vec* sp14 = m_pkc_head->m_nrm_data + sp18->fnrm_i;
+            Vec* sp14 = &m_pkc_head->m_nrm_data[sp18->fnrm_i];
             if (!(sp14->y <= 0.0f) && !cM3d_IsZero(sp14->y)) {
                 dBgPc sp64;
                 getPolyCode(*sp1C, &sp64);
@@ -2040,7 +2037,7 @@ bool dBgWKCol::SplGrpChk(dBgS_SplGrpChk* param_0) {
                 if (!chkPolyThrough(&sp64, param_0->GetPolyPassChk(),
                                     param_0->GetGrpPassChk(), sp4C))
                 {
-                    Vec* sp10 = m_pkc_head->m_pos_data + sp18->pos_i;
+                    Vec* sp10 = &m_pkc_head->m_pos_data[sp18->pos_i];
                     cXyz sp40;
                     sp40.x = sp3C->x - sp10->x;
                     sp40.z = sp3C->z - sp10->z;

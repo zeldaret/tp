@@ -391,7 +391,7 @@ void dMpath_c::createWork() {
 int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param_2) {
     int var_r6 = 0;
 #if PLATFORM_PC
-    if (i_room == NULL || i_room->mpFloor == NULL) {
+    if (i_room == NULL || !i_room->mpFloor) {
         return 0;
     }
     if (i_room->mpFloor.isRelocated()) {
@@ -416,11 +416,11 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
 
         if (group_e->mPolyNum != 0) {
             dDrawPath_c::poly_class* poly_e = &group_e->mpPoly[group_e->mPolyNum - 1];
-            return (uintptr_t)(poly_e->mpData + poly_e->mDataNum) - (uintptr_t)i_room;
+            return (uintptr_t)&poly_e->mpData[poly_e->mDataNum] - (uintptr_t)i_room;
         }
 
         dDrawPath_c::line_class* line_e = &group_e->mpLine[group_e->mLineNum - 1];
-        return (uintptr_t)(line_e->mpData + line_e->mDataNum) - (uintptr_t)i_room;
+        return (uintptr_t)&line_e->mpData[line_e->mDataNum] - (uintptr_t)i_room;
     }
 
 #if PLATFORM_PC
@@ -451,7 +451,7 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
 
             dDrawPath_c::line_class* line_p = group_p->mpLine;
             for (int k = 0; k < group_p->mLineNum; k++) {
-                var_r6 = (uintptr_t)(line_p->mpData + line_p->mDataNum);
+                var_r6 = (uintptr_t)&line_p->mpData[line_p->mDataNum];
 #if PLATFORM_PC
                 line_p->mpData.setBase((void*)room);
 #else
@@ -468,7 +468,7 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
 
             dDrawPath_c::poly_class* poly_p = group_p->mpPoly;
             for (int l = 0; l < group_p->mPolyNum; l++) {
-                var_r6 = (uintptr_t)(poly_p->mpData + poly_p->mDataNum);
+                var_r6 = (uintptr_t)&poly_p->mpData[poly_p->mDataNum];
 #if PLATFORM_PC
                 poly_p->mpData.setBase((void*)room);
 #else

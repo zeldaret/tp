@@ -458,7 +458,7 @@ int daSpinner_c::setNextPathNum() {
 Vec* daSpinner_c::getPathNextPos() {
     int next_point_no = mPathNo + mPathDirection;
     if (next_point_no < 0) {
-        return &(mpPathMove->m_points + mpPathMove->m_num - 1)->m_position;
+        return &mpPathMove->m_points[mpPathMove->m_num - 1].m_position;
     }
 
     if (next_point_no >= mpPathMove->m_num) {

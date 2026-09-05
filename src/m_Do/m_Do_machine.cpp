@@ -780,7 +780,7 @@ int mDoMch_Create() {
     #endif
     JFWSystem::setMaxStdHeap(1);
 
-    #if !DEBUG
+    #if !DEBUG && !PLATFORM_PC
     uintptr_t arenaHi = (uintptr_t)OSGetArenaHi();
     uintptr_t arenaLo = (uintptr_t)OSGetArenaLo();
 

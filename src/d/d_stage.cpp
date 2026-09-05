@@ -1741,7 +1741,7 @@ stage_map_info_class* dStage_roomDt_c::getMapInfo2(int param_0) const {
     stage_map_info_dummy_class* map_info_p = NULL;
     map_info_p = getMapInfoBase();
 
-    if (map_info_p == NULL || map_info_p->num == 0 || map_info_p->m_entries == NULL) {
+    if (map_info_p == NULL || map_info_p->num == 0 || !map_info_p->m_entries) {
         return NULL;
     }
 
@@ -1766,7 +1766,7 @@ stage_map_info_class* dStage_stageDt_c::getMapInfo2(int param_0) const {
     stage_map_info_dummy_class* map_info_p = NULL;
     map_info_p = getMapInfoBase();
 
-    if (map_info_p == NULL || map_info_p->num == 0 || map_info_p->m_entries == NULL) {
+    if (map_info_p == NULL || map_info_p->num == 0 || !map_info_p->m_entries) {
         return NULL;
     }
 
@@ -2835,7 +2835,7 @@ int dStage_RoomCheck(cBgS_GndChk* gndChk) {
         if (room_data == NULL) {
             return 1;
         }
-        if (room_data->m_rooms == NULL) {
+        if (!room_data->m_rooms) {
             return 1;
         }
 #endif
