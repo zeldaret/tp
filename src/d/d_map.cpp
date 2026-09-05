@@ -1092,6 +1092,16 @@ void dMap_c::setMapPaletteColorAlphaPer(int param_0, int param_1, f32 param_2) {
 
 void dMap_c::resCopy() {
     cLib_memCpy(m_res, m_res_src, sizeof(dMap_prm_res_s));
+#if PLATFORM_PC
+    m_res->field_0x1aa = BSWAP16(m_res->field_0x1aa);
+    m_res->field_0x1ac = BSWAP16(m_res->field_0x1ac);
+    m_res->field_0x1ae = BSWAP16(m_res->field_0x1ae);
+    m_res->field_0x1b0 = BSWAP16(m_res->field_0x1b0);
+    m_res->field_0x1b2 = BSWAP16(m_res->field_0x1b2);
+    m_res->field_0x1b4 = BSWAP16(m_res->field_0x1b4);
+    m_res->field_0x1b6 = BSWAP16(m_res->field_0x1b6);
+    m_res->cursor_size = BSWAP_F32(m_res->cursor_size);
+#endif
     if (getStayType() == 0) {
         copyPalette(1, 0x2C, 1.0f);
     }

@@ -521,12 +521,20 @@ void dMenu_FmapMap_c::draw() {
 
     GXColor color;
     f32 f31;
+#if PLATFORM_PC
+    f31 = getRateWithFrameCount(BSWAP16(m_res->field_0x168));
+#else
     f31 = getRateWithFrameCount(m_res->field_0x168);
+#endif
     f31 = cM_ssin(f31 * 0x10000 - 0x8000) * 0.5f + 0.5f;
     twoColorLineInterporation(m_res->field_0xd8, m_res->field_0xdc, f31, color);
     setFmapPaletteColor(PALETTE_19, color);
 
+#if PLATFORM_PC
+    f31 = getRateWithFrameCount(BSWAP16(m_res->field_0x16a));
+#else
     f31 = getRateWithFrameCount(m_res->field_0x16a);
+#endif
     f31 = cM_ssin(f31 * 0x10000 - 0x8000) * 0.5f + 0.5f;
     twoColorLineInterporation(m_res->field_0xe0, m_res->field_0xe4, f31, color);
     setFmapPaletteColor(PALETTE_1A, color);
