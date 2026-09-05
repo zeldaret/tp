@@ -15,6 +15,15 @@
 #include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
+static u32 dEvDt_cutValue(const char* i_name) {
+#ifdef __MWERKS__
+    return *(u32*)i_name;
+#else
+    return ((u32)(u8)i_name[0] << 24) | ((u32)(u8)i_name[1] << 16) |
+           ((u32)(u8)i_name[2] << 8) | (u32)(u8)i_name[3];
+#endif
+}
+
 inline BOOL dEvDtFlagCheck(int i_flag) {
     return dComIfGp_getEventManager().getFlags().flagCheck(i_flag);
 }
@@ -494,7 +503,7 @@ void dEvDtStaff_c::specialProcLight() {
 
     f32 time;
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'CHAN':
             fdata = dComIfGp_evmng_getMyFloatP(staffId, "Hour");
             if (fdata != NULL) {
@@ -542,7 +551,7 @@ void dEvDtStaff_c::specialProcMessage() {
     char* nowCutName = spC;
 
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT':
             specialProc_WaitStart(staffId);
             break;
@@ -615,7 +624,7 @@ void dEvDtStaff_c::specialProcMessage() {
         }
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'WAIT':
         specialProc_WaitProc(staffId);
         break;
@@ -741,7 +750,7 @@ void dEvDtStaff_c::specialProcSound() {
     char* nowCutName = var_r26;
 
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT':
             specialProc_WaitStart(staffId);
             break;
@@ -781,7 +790,7 @@ void dEvDtStaff_c::specialProcSound() {
         }
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'WAIT':
         specialProc_WaitProc(staffId);
         break;
@@ -818,7 +827,7 @@ void dEvDtStaff_c::specialProcCreate() {
     char* nowCutName = sp14;
 
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT':
             break;
         case 'CREA':
@@ -827,6 +836,11 @@ void dEvDtStaff_c::specialProcCreate() {
 
             objectName = dStage_searchName(name);
             JUT_ASSERT(1073, objectName);
+#if PLATFORM_PC
+            if (objectName == NULL) {
+                break;
+            }
+#endif
 
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "ARG");
             if (idata == NULL) {
@@ -964,7 +978,7 @@ void dEvDtStaff_c::specialProcDirector() {
             dComIfGs_offTmpBit(dSv_event_tmp_flag_c::tempBitLabels[*idata_flag]);
         }
 
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT':
             specialProc_WaitStart(staffId);
             break;
@@ -1158,7 +1172,7 @@ void dEvDtStaff_c::specialProcDirector() {
         }
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'WAIT':
         specialProc_WaitProc(staffId);
         break;
@@ -1245,7 +1259,7 @@ void dEvDtStaff_c::specialProcPackage() {
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
         sp8 = 1;
 
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT':
             specialProc_WaitStart(staffId);
             break;
@@ -1281,7 +1295,7 @@ void dEvDtStaff_c::specialProcPackage() {
         }
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'WAIT':
         specialProc_WaitProc(staffId);
         break;
@@ -1322,7 +1336,7 @@ void dEvDtStaff_c::specialProcTimekeeper() {
     char* nowCutName = var_r27;
 
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'COUN':
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Timer");
 
@@ -1346,7 +1360,7 @@ void dEvDtStaff_c::specialProcTimekeeper() {
         }
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'COUN':
         if (data->timer > 0) {
             data->timer--;
@@ -1378,7 +1392,7 @@ void dEvDtStaff_c::specialProcEffect() {
     if (evtMgr.getIsAddvance(staffId)) {
         data->unk = 0;
 
-        switch (*(int*)nowCutName) {
+        switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT': {
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Timer");
             data->unk = idata != NULL ? *idata : 0;
@@ -1464,7 +1478,7 @@ void dEvDtStaff_c::specialProcEffect() {
         data->unk--;
     }
 
-    switch (*(int*)nowCutName) {
+    switch (dEvDt_cutValue(nowCutName)) {
     case 'WAIT':
         if (data->unk == 0) {
             dComIfGp_evmng_cutEnd(staffId);

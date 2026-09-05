@@ -242,7 +242,7 @@ BOOL dCsr_mng_c::list_c::isEntry(const node_c* i_node) const {
 
 dCsr_mng_c::bloObj_c::~bloObj_c() {
     if (m_panes != NULL) {
-        delete[] m_panes;
+        JKR_DELETE_ARRAY(m_panes);
         m_panes = NULL;
     }
     m_screen = NULL;
@@ -359,7 +359,7 @@ BOOL dCsr_mng_c::ccObj_c::isInside(s16 param_0, s16 param_1) {
     fopAc_ac_c* actor_p = NULL;
     dComIfG_Ccsp()->ChkLine(sp0C, sp18, 15.0f, &actor_p);
     if (actor_p != NULL) {
-        actor_id = actor_p->base.base.id;
+        actor_id = actor_p->base().base().id;
     } else {
         actor_id = fpcM_ERROR_PROCESS_ID_e;
     }

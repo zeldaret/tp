@@ -368,7 +368,7 @@ actor_process_profile_definition g_profile_Obj_MagLiftRot = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_Obj_MagLiftRot_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000634,
+    /* Size         */ sizeof(daMagLiftRot_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,

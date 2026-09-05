@@ -110,9 +110,9 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
 
 void fpcM_Init() {
     static layer_class rootlayer;
-    static node_list_class queue[10];
+    static node_list_class queue[16];
 
-    fpcLy_Create(&rootlayer, NULL, queue, 10);
+    fpcLy_Create(&rootlayer, NULL, queue, 16);
     fpcLn_Create();
 }
 

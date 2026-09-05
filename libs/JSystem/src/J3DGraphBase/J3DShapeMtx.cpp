@@ -7,9 +7,14 @@
 #include "JSystem/J3DGraphBase/J3DSys.h"
 #include "JSystem/J3DGraphBase/J3DTexture.h"
 
-u16 J3DShapeMtx::sMtxLoadCache[10];
+u16 J3DShapeMtx::sMtxLoadCache[20];
 
 void J3DShapeMtx::resetMtxLoadCache() {
+#if PLATFORM_PC
+    for (int i = 0; i < 20; i++) {
+        sMtxLoadCache[i] = 0xFFFF;
+    }
+#else
     sMtxLoadCache[0] =
     sMtxLoadCache[1] =
     sMtxLoadCache[2] =
@@ -20,21 +25,36 @@ void J3DShapeMtx::resetMtxLoadCache() {
     sMtxLoadCache[7] =
     sMtxLoadCache[8] =
     sMtxLoadCache[9] = 0xFFFF;
+#endif
 }
 
 void J3DShapeMtx::loadMtxIndx_PNGP(int slot, u16 indx) const {
+#if PLATFORM_PC
+    Mtx& drawMtx = j3dSys.getModelDrawMtx(indx);
+    J3DFifoLoadPosMtxImm(drawMtx, slot * 3);
+    J3DFifoLoadNrmMtxImm(drawMtx, slot * 3);
+#else
     // J3DFifoLoadPosMtxIndx(indx, slot * 3);  // matches debug, but not retail 
     J3DFifoLoadIndx(GX_LOAD_INDX_A, indx, 0xB000 | ((u16)(slot * 0x0C)));
     J3DFifoLoadNrmMtxIndx3x3(indx, slot * 3);
+#endif
 }
 
 void J3DShapeMtx::loadMtxIndx_PCPU(int slot, u16 indx) const {
     J3DFifoLoadPosMtxImm(*j3dSys.getShapePacket()->getBaseMtxPtr(), slot * 3);
+#if PLATFORM_PC
+    J3DFifoLoadNrmMtxImm(j3dSys.getModelDrawMtx(indx), slot * 3);
+#else
     j3dSys.loadNrmMtxIndx(slot, indx);
+#endif
 }
 
 void J3DShapeMtx::loadMtxIndx_NCPU(int slot, u16 indx) const {
+#if PLATFORM_PC
+    J3DFifoLoadPosMtxImm(j3dSys.getModelDrawMtx(indx), slot * 3);
+#else
     j3dSys.loadPosMtxIndx(slot, indx);
+#endif
     J3DFifoLoadNrmMtxImm(*j3dSys.getShapePacket()->getBaseMtxPtr(), slot * 3);
 }
 
@@ -353,7 +373,15 @@ void J3DShapeMtxConcatView::load() const {
     sMtxPtrTbl[1] = j3dSys.getModel()->getWeightAnmMtx(0);
     J3DShapeMtxConcatView_LoadFunc func = sMtxLoadPipeline[sCurrentPipeline];
 
+#if PLATFORM_PC
+    u8 drawMtxFlag = j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndex);
+    j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[drawMtxFlag]);
+    if (drawMtxFlag) {
+        sCurrentScaleFlag = j3dSys.getModel()->getMtxBuffer()->getEnvScaleFlagArray();
+    }
+#else
     j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndex)]);
+#endif
 
     u16 draw_mtx_index = j3dSys.getModel()->getModelData()->getDrawMtxIndex(mUseMtxIndex);
     (this->*func)(0, draw_mtx_index);
@@ -427,7 +455,15 @@ void J3DShapeMtxMultiConcatView::load() const {
         for (int i = 0; i < use_mtx_num; i++) {
             if (mUseMtxIndexTable[i] != 0xffff) {
                 u16 draw_mtx_index = j3dSys.getModel()->getModelData()->getDrawMtxIndex(mUseMtxIndexTable[i]);
+#if PLATFORM_PC
+                u8 drawMtxFlag = j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndexTable[i]);
+                j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[drawMtxFlag]);
+                sCurrentScaleFlag = drawMtxFlag
+                                        ? j3dSys.getModel()->getMtxBuffer()->getEnvScaleFlagArray()
+                                        : j3dSys.getModel()->getMtxBuffer()->getScaleFlagArray();
+#else
                 j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndexTable[i])]);
+#endif
                 (this->*func)(i, draw_mtx_index);
             }
         }
@@ -495,6 +531,9 @@ void J3DShapeMtxBBoardConcatView::load() const {
 
     J3DCalcBBoardMtx(mtx);
     J3DFifoLoadPosMtxImm(mtx, 0);
+#if PLATFORM_PC
+    GXSetCurrentMtx(0);
+#endif
 
     mtx[0][0] = 1.0f / mtx[0][0];
     mtx[1][1] = 1.0f / mtx[1][1];
@@ -526,6 +565,9 @@ void J3DShapeMtxYBBoardConcatView::load() const {
 
     J3DCalcYBBoardMtx(mtx1);
     J3DFifoLoadPosMtxImm(mtx1, 0);
+#if PLATFORM_PC
+    GXSetCurrentMtx(0);
+#endif
 
     if (sCurrentScaleFlag[mUseMtxIndex] == 1) {
         if (!sNBTFlag) {

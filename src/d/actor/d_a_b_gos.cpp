@@ -278,6 +278,12 @@ static int daB_GOS_Execute(b_gos_class* i_this) {
 
     boss = (b_go_class*)fopAcM_SearchByID(i_this->parentActorID);
 
+#if PLATFORM_PC
+    if (boss == NULL) {
+        return 1;
+    }
+#endif
+
     for (int i = 0; i < 4; i++) {
         if (i_this->mTimers[i] != 0) {
             i_this->mTimers[i]--;
@@ -402,6 +408,12 @@ static int daB_GOS_Create(fopAc_ac_c* i_this) {
         a_this->mCcStts.Init(0xFA, 0, a_this);
         a_this->mCyl.Set(cc_cyl_src);
         a_this->mCyl.SetStts(&a_this->mCcStts);
+
+#if PLATFORM_PC
+        if (fopAcM_SearchByID(a_this->parentActorID) == NULL) {
+            return cPhs_ERROR_e;
+        }
+#endif
 
         daB_GOS_Execute(a_this);
     }

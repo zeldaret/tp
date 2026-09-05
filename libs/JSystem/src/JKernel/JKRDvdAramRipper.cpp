@@ -38,17 +38,17 @@ JKRAramBlock* JKRDvdAramRipper::loadToAram(JKRDvdFile* dvdFile, u32 address,
     syncAram(command, 0);
 
     if (command->field_0x48 < 0) {
-        delete command;
+        JKR_DELETE(command);
         return NULL;
     }
 
     if (address) {
-        delete command;
+        JKR_DELETE(command);
         return (JKRAramBlock*)-1;
     }
 
     JKRAramBlock* result = command->mBlock;
-    delete command;
+    JKR_DELETE(command);
     return result;
 }
 
@@ -68,7 +68,7 @@ JKRADCommand* JKRDvdAramRipper::loadToAram_Async(JKRDvdFile* dvdFile, u32 addres
 
     JKRADCommand* cmd2 = callCommand_Async(command);
     if (!cmd2) {
-        delete command;
+        JKR_DELETE(command);
         return NULL;
     }
 
@@ -111,7 +111,7 @@ JKRADCommand* JKRDvdAramRipper::callCommand_Async(JKRADCommand* command) {
                 }
 
                 if (JKRDvdAramRipper::errorRetry == 0) {
-                    delete stream;
+                    JKR_DELETE(stream);
                     return NULL;
                 }
 
@@ -206,10 +206,10 @@ bool JKRDvdAramRipper::syncAram(JKRADCommand* command, int param_1) {
 
     (*((JSUList<JKRADCommand>*)&sDvdAramAsyncList)).remove(&command->mLink);
     if (command->mStreamCommand) {
-        delete command->mStreamCommand;
+        JKR_DELETE(command->mStreamCommand);
     }
 
-    delete dvdFile->mFileStream;
+    JKR_DELETE(dvdFile->mFileStream);
     dvdFile->field_0x50 = NULL;
     OSUnlockMutex(&dvdFile->mMutex2);
     return true;
@@ -222,7 +222,7 @@ JKRADCommand::JKRADCommand() : mLink(this) {
 
 JKRADCommand::~JKRADCommand() {
     if (field_0x4c == 1) {
-        delete mDvdFile;
+        JKR_DELETE(mDvdFile);
     }
 }
 

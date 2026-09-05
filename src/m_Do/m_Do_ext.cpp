@@ -620,8 +620,15 @@ void mDoExt_setupStageTexture(J3DModelData* i_modelData) {
 
                     ResTIMG* timg = (ResTIMG*)dComIfG_getStageRes(res_name);
                     JUT_ASSERT(1623, timg != NULL);
+#if PLATFORM_PC
+                    if (timg != NULL) {
+                        texture_p->setResTIMG(i, *timg);
+                        set_timg = true;
+                    }
+#else
                     texture_p->setResTIMG(i, *timg);
                     set_timg = true;
+#endif
                 }
             }
 
@@ -658,6 +665,7 @@ static JKRAssertHeap* AssertHeap;
 JKRAssertHeap* mDoExt_createAssertHeap(JKRHeap* parentHeap) {
     JUT_ASSERT(1666, AssertHeap == NULL);
     AssertHeap = JKRAssertHeap::create(parentHeap);
+    JKRHEAP_NAME(AssertHeap, "Assert");
     return AssertHeap;
 }
 
@@ -670,6 +678,7 @@ static JKRExpHeap* DbPrintHeap;
 JKRExpHeap* mDoExt_createDbPrintHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(1693, DbPrintHeap == NULL || heapSize == 0);
     DbPrintHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(DbPrintHeap, "DbPrint");
     return DbPrintHeap;
 }
 
@@ -683,6 +692,7 @@ static intptr_t safeGameHeapSize = -1;
 JKRExpHeap* mDoExt_createGameHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(1739, gameHeap == NULL || heapSize == 0);
     gameHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(gameHeap, "Game");
     gameHeap->setAllocationMode(JKRExpHeap::ALLOC_MODE_1);
     return gameHeap;
 }
@@ -715,6 +725,7 @@ intptr_t safeZeldaHeapSize = -1;
 JKRExpHeap* mDoExt_createZeldaHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(1815, zeldaHeap == NULL || heapSize == 0);
     zeldaHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(zeldaHeap, "Zelda");
     return zeldaHeap;
 }
 
@@ -748,6 +759,7 @@ intptr_t safeCommandHeapSize = -1;
 JKRExpHeap* mDoExt_createCommandHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(1894, commandHeap == 0 || heapSize == 0);
     commandHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(commandHeap, "Command");
     return commandHeap;
 }
 
@@ -774,6 +786,7 @@ intptr_t safeArchiveHeapSize = -1;
 JKRExpHeap* mDoExt_createArchiveHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(1966, archiveHeap == 0 || heapSize == 0);
     archiveHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(archiveHeap, "Archive");
     archiveHeap->setAllocationMode(JKRExpHeap::ALLOC_MODE_1);
     return archiveHeap;
 }
@@ -811,6 +824,7 @@ intptr_t safeJ2dHeapSize = -1;
 JKRExpHeap* mDoExt_createJ2dHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(2059, j2dHeap == 0 || heapSize == 0);
     j2dHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(j2dHeap, "J2D");
     j2dHeap->setAllocationMode(JKRExpHeap::ALLOC_MODE_1);
     return j2dHeap;
 }
@@ -843,6 +857,7 @@ static JKRExpHeap* HostIOHeap;
 JKRHeap* mDoExt_createHostIOHeap(u32 heapSize, JKRHeap* parentHeap) {
     JUT_ASSERT(2142, HostIOHeap == 0 || heapSize == 0);
     HostIOHeap = JKRExpHeap::create(heapSize, parentHeap, true);
+    JKRHEAP_NAME(HostIOHeap, "HostIO");
     return HostIOHeap;
 }
 
@@ -892,6 +907,7 @@ JKRSolidHeap* mDoExt_createSolidHeap(u32 i_size, JKRHeap* i_parent, u32 i_alignm
     }
 
     if (createdHeap != NULL) {
+        JKRHEAP_NAME(createdHeap, "Solid");
         JKRSetErrorFlag(createdHeap, true);
         #if DEBUG
         if (mDoExt::HeapAdjustVerbose != 0) {
@@ -949,7 +965,9 @@ JKRSolidHeap* mDoExt_createSolidHeapToCurrent(JKRHeap** o_heap, u32 i_size, JKRH
 }
 
 JKRSolidHeap* mDoExt_createSolidHeapToCurrent(u32 i_size, JKRHeap* i_parent, u32 i_alignment) {
+#if !PLATFORM_PC
     JUT_ASSERT(2427, OSGetCurrentThread() == &mainThread);
+#endif
     JUT_ASSERT(2428, mDoExt_SaveCurrentHeap == NULL);
     JKRSolidHeap* heap =
         mDoExt_createSolidHeapToCurrent(&mDoExt_SaveCurrentHeap, i_size, i_parent, i_alignment);
@@ -1036,10 +1054,12 @@ u32 mDoExt_adjustSolidHeapToSystem(JKRSolidHeap* i_heap) {
 
 void mDoExt_destroySolidHeap(JKRSolidHeap* i_heap) {
     JKRDestroySolidHeap(i_heap);
+#if DEBUG
     if (g_printOtherHeapDebug) {
         // "Solid heap destruction"
         OS_REPORT("mDoExt_destroySolidHeap ソリッドヒープ破壊 %08x\n", i_heap);
     }
+#endif
 }
 
 void mDoExt_destroyExpHeap(JKRExpHeap* i_heap) {
@@ -1067,7 +1087,9 @@ JKRHeap* mDoExt_getCurrentHeap() {
 }
 
 void mDoExt_restoreCurrentHeap() {
+#if !PLATFORM_PC
     JUT_ASSERT(2711, OSGetCurrentThread() == &mainThread);
+#endif
     JUT_ASSERT(2712, mDoExt_SaveCurrentHeap != FALSE);
     JKRHeap* result = JKRSetCurrentHeap(mDoExt_SaveCurrentHeap);
     if (mDoExt::CurrentHeapAdjustVerbose) {
@@ -2371,6 +2393,9 @@ void mDoExt_3DlineMat0_c::draw() {
     mDoExt_3Dline_c* var_r28 = field_0x18;
     int var_r26 = (field_0x14 << 1) & 0xFFFF;
 
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(true);
+#endif
     for (int i = 0; i < field_0x10; i++) {
         GXSetArray(GX_VA_POS, ((mDoExt_3Dline_c*)((intptr_t)var_r28 + field_0x16 * 4))->field_0x8, sizeof(cXyz));
         GXSetArray(GX_VA_NRM, ((mDoExt_3Dline_c*)((intptr_t)var_r28 + field_0x16 * 4))->field_0x10, 3);
@@ -2386,6 +2411,9 @@ void mDoExt_3DlineMat0_c::draw() {
         GXEnd();
         var_r28++;
     }
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(false);
+#endif
 
     field_0x16 ^= (u8)1;
 }
@@ -2687,6 +2715,9 @@ void mDoExt_3DlineMat1_c::draw() {
     }
     mDoExt_3Dline_c* lines = mpLines;
     u16 vert_num = field_0x34 << 1;
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(true);
+#endif
     for (s32 i = 0; i < mNumLines; i++) {
         GXSetArray(GX_VA_POS, ((mDoExt_3Dline_c*)((uintptr_t)lines + (mIsDrawn << 2)))->field_0x8, 0xC);
         GXSetArray(GX_VA_NRM, ((mDoExt_3Dline_c*)((uintptr_t)lines + (mIsDrawn << 2)))->field_0x10, 0x3);
@@ -2706,6 +2737,9 @@ void mDoExt_3DlineMat1_c::draw() {
         GXEnd();
         lines++;
     }
+#if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(false);
+#endif
     GXSetTexCoordScaleManually(GX_TEXCOORD0, 0, 0, 0);
     mIsDrawn ^= (u8)1;
 }
@@ -3591,7 +3625,7 @@ static void mDoExt_initFontCommon(JUTFont** mDoExt_font_p, ResFONT** mDoExt_resf
     if (*mDoExt_font != NULL && !(*mDoExt_font)->isValid()) {
         // "Failed to create cache font class"
         OSReport_FatalError("\nキャッシュフォントクラス作成に失敗しました\n");
-        delete *mDoExt_font;
+        JKR_DELETE(*mDoExt_font);
         *mDoExt_font = NULL;
     }
     JUT_ASSERT_MSG(7183, *mDoExt_font != NULL, "mDoExt_font != 0");
@@ -3629,7 +3663,7 @@ void mDoExt_removeMesgFont() {
         mDoExt_font0_getCount--;
         JUT_ASSERT(7241, mDoExt_font0_getCount > 0);
         if (mDoExt_font0_getCount == 0) {
-            delete mDoExt_font0;
+            JKR_DELETE(mDoExt_font0);
             mDoExt_font0 = NULL;
             if (mDoExt_resfont0 != NULL) {
 #if REGION_JPN
@@ -3695,7 +3729,7 @@ void mDoExt_removeSubFont() {
         mDoExt_font2_getCount--;
         JUT_ASSERT(7357, mDoExt_font2_getCount > 0);
         if (mDoExt_font2_getCount == 0) {
-            delete mDoExt_font2;
+            JKR_DELETE(mDoExt_font2);
             mDoExt_font2 = NULL;
             if (mDoExt_resfont2 != NULL) {
                 JKRFree(mDoExt_resfont2);
@@ -3725,6 +3759,13 @@ J3DModel* mDoExt_J3DModel__create(J3DModelData* i_modelData, u32 i_modelFlag, u3
                     i_modelFlag = J3DMdlFlag_DifferedDLBuffer;
                 }
             }
+#if PLATFORM_PC
+            else {
+                if (i_modelFlag & J3DMdlFlag_DifferedDLBuffer) {
+                    i_modelFlag &= ~J3DMdlFlag_DifferedDLBuffer;
+                }
+            }
+#endif
 
             // Set up the model
             s32 entryModelData = model->entryModelData(i_modelData, i_modelFlag, 1);

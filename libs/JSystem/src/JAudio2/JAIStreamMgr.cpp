@@ -63,7 +63,7 @@ void JAIStreamMgr::freeDeadStream_() {
                 JUT_ASSERT(105, result);
             }
             
-            delete stream;
+            JKR_DELETE(stream);
         }
         i = next;
     }

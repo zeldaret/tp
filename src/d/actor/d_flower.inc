@@ -557,6 +557,19 @@ void dFlower_packet_c::draw() {
                 }
             }
 
+#if PLATFORM_PC
+            {
+                static GXTexObj s_texObj_ohana00;
+                static bool s_init = false;
+                if (!s_init) {
+                    GXInitTexObj(&s_texObj_ohana00, l_J_Ohana00_64TEX,
+                                 l_J_Ohana00_64TEX__width + 1, l_J_Ohana00_64TEX__height + 1,
+                                 GX_TF_CMPR, GX_MIRROR, GX_MIRROR, GX_FALSE);
+                    s_init = true;
+                }
+                GXLoadTexObj(&s_texObj_ohana00, GX_TEXMAP0);
+            }
+#endif
             if (sp4C <= 2) {
                 GXCallDisplayList(l_matLight4DL, 0x80);
             } else {
@@ -653,6 +666,20 @@ void dFlower_packet_c::draw() {
                 sp2C = 2;
             }
 
+#if PLATFORM_PC
+            {
+                static GXTexObj s_texObj_ohana01;
+                static bool s_init2 = false;
+                if (!s_init2) {
+                    GXInitTexObj(&s_texObj_ohana01, l_J_Ohana01_64128_0419TEX,
+                                 l_J_Ohana01_64128_0419TEX__width + 1,
+                                 l_J_Ohana01_64128_0419TEX__height + 1,
+                                 GX_TF_CMPR, GX_MIRROR, GX_MIRROR, GX_FALSE);
+                    s_init2 = true;
+                }
+                GXLoadTexObj(&s_texObj_ohana01, GX_TEXMAP0);
+            }
+#endif
             if (sp2C <= 2) {
                 GXCallDisplayList(mp_mat2Light4DL, m_mat2Light4DL_size);
             } else {

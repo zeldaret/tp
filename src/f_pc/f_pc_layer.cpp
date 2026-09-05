@@ -52,10 +52,20 @@ BOOL fpcLy_IsDeletingMesg(layer_class* i_layer) {
 }
 
 void fpcLy_DeletingMesg(layer_class* i_layer) {
+#if PLATFORM_PC
+    if (i_layer == NULL) {
+        return;
+    }
+#endif
     i_layer->counts.delete_count++;
 }
 
 void fpcLy_DeletedMesg(layer_class* i_layer) {
+#if PLATFORM_PC
+    if (i_layer == NULL) {
+        return;
+    }
+#endif
     if (i_layer->counts.delete_count > 0) {
         i_layer->counts.delete_count--;
     }

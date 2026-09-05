@@ -794,25 +794,25 @@ JStage::TObject* dDemo_object_c::createFog() {
 
 void dDemo_object_c::remove() {
     while (mActorNum != 0) {
-        delete mpActors[--mActorNum];
+        JKR_DELETE(mpActors[--mActorNum]);
     }
 
     if (mpCamera != NULL) {
-        delete mpCamera;
+        JKR_DELETE(mpCamera);
         mpCamera = NULL;
     }
 
     if (mpAmbient != NULL) {
-        delete mpAmbient;
+        JKR_DELETE(mpAmbient);
         mpAmbient = NULL;
     }
 
     while (mLightNum != 0) {
-        delete mpLights[--mLightNum];
+        JKR_DELETE(mpLights[--mLightNum]);
     }
 
     if (mpFog != NULL) {
-        delete mpFog;
+        JKR_DELETE(mpFog);
         mpFog = NULL;
     }
 }
@@ -820,7 +820,7 @@ void dDemo_object_c::remove() {
 #if DEBUG
 void dDemo_object_c::removeEditorCamera() {
     if (mpEditorCamera) {
-        delete mpEditorCamera;
+        JKR_DELETE(mpEditorCamera);
         mpEditorCamera = NULL;
     }
 }
@@ -939,47 +939,47 @@ void dDemo_c::remove() {
     end();
 
     if (m_object != NULL) {
-        delete m_object;
+        JKR_DELETE(m_object);
         m_object = NULL;
     }
 
     if (m_factory != NULL) {
-        delete m_factory;
+        JKR_DELETE(m_factory);
         m_factory = NULL;
     }
 
     if (m_message != NULL) {
-        delete m_message;
+        JKR_DELETE(m_message);
         m_message = NULL;
     }
 
     if (m_particle != NULL) {
-        delete m_particle;
+        JKR_DELETE(m_particle);
         m_particle = NULL;
     }
 
     if (m_audio != NULL) {
-        delete m_audio;
+        JKR_DELETE(m_audio);
         m_audio = NULL;
     }
 
     if (m_stage != NULL) {
-        delete m_stage;
+        JKR_DELETE(m_stage);
         m_stage = NULL;
     }
 
     if (m_mesgControl != NULL) {
-        delete m_mesgControl;
+        JKR_DELETE(m_mesgControl);
         m_mesgControl = NULL;
     }
 
     if (m_control != NULL) {
-        delete m_control;
+        JKR_DELETE(m_control);
         m_control = NULL;
     }
 
     if (m_system != NULL) {
-        delete m_system;
+        JKR_DELETE(m_system);
         m_system = NULL;
     }
 }
@@ -990,6 +990,15 @@ jmessage_tControl::~jmessage_tControl() {}
 
 int dDemo_c::start(u8 const* p_data, cXyz* p_translation, f32 rotationY) {
     JUT_ASSERT(1886, m_system != NULL);
+
+#if PLATFORM_PC
+    if (m_control == NULL || m_system == NULL || m_object == NULL) {
+        m_data = NULL;
+        m_branchData = NULL;
+        m_mode = 0;
+        return 0;
+    }
+#endif
 
     m_control->reset();
     JStudio::TParse parser(m_control);
@@ -1032,6 +1041,15 @@ static void dummyString2() {
 void dDemo_c::end() {
     JUT_ASSERT(1956, m_system != NULL);
 
+#if PLATFORM_PC
+    if (m_control == NULL || m_object == NULL) {
+        m_data = NULL;
+        m_branchData = NULL;
+        m_mode = 0;
+        return;
+    }
+#endif
+
     m_control->destroyObject_all();
     m_object->remove();
     m_data = NULL;
@@ -1051,6 +1069,17 @@ void dDemo_c::branch() {
 
 int dDemo_c::update() {
     JUT_ASSERT(2064, m_system != NULL);
+
+#if PLATFORM_PC
+    if (m_control == NULL || m_system == NULL || m_object == NULL) {
+        if (m_data != NULL || m_branchData != NULL || m_mode != 0) {
+            m_data = NULL;
+            m_branchData = NULL;
+            m_mode = 0;
+        }
+        return 0;
+    }
+#endif
 
     if (m_data == NULL) {
         if (m_branchData == NULL) {

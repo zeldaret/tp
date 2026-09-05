@@ -302,7 +302,7 @@ int dTimer_c::_delete() {
         mp_heap->getTotalFreeSize();
 
         mp_tm_scrn->deleteScreen();
-        delete mp_tm_scrn;
+        JKR_DELETE(mp_tm_scrn);
         mp_tm_scrn = NULL;
 
         fopMsgM_destroyExpHeap(mp_heap);
@@ -791,42 +791,42 @@ void dDlst_TimerScrnDraw_c::hideDenominator() {
 }
 
 void dDlst_TimerScrnDraw_c::deleteScreen() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
     if (mpParent != NULL) {
-        delete mpParent;
+        JKR_DELETE(mpParent);
         mpParent = NULL;
     }
 
     if (mpTimeParent != NULL) {
-        delete mpTimeParent;
+        JKR_DELETE(mpTimeParent);
         mpTimeParent = NULL;
     }
 
     if (mpCowParent != NULL) {
-        delete mpCowParent;
+        JKR_DELETE(mpCowParent);
         mpCowParent = NULL;
     }
 
     if (mpImageParent != NULL) {
-        delete mpImageParent;
+        JKR_DELETE(mpImageParent);
         mpImageParent = NULL;
     }
 
-    delete mpGetInScreen;
+    JKR_DELETE(mpGetInScreen);
     mpGetInScreen = NULL;
 
-    delete mpGetInBck;
+    JKR_DELETE(mpGetInBck);
     mpGetInBck = NULL;
 
-    delete mpGetInParent;
+    JKR_DELETE(mpGetInParent);
     mpGetInParent = NULL;
 
-    delete mpGetInRoot;
+    JKR_DELETE(mpGetInRoot);
     mpGetInRoot = NULL;
 
-    delete mpGetInText;
+    JKR_DELETE(mpGetInText);
     mpGetInText = NULL;
 }
 

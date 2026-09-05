@@ -31,6 +31,10 @@
 #include <cstdlib>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
+
 static void GxXFog_set();
 
 struct sub_kankyo__class : public kankyo_class {};
@@ -9688,7 +9692,11 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
         }
         #endif
 
+#if PLATFORM_PC
+        f32 var_f31 = 100000000.0f;
+#else
         f32 var_f31;
+#endif
         if (dKy_SunMoon_Light_Check() == TRUE && i <= 1) {
             if (g_env_light.daytime >= 90.0f && g_env_light.daytime <= 285.0f) {
                 if (i == 0) {
@@ -10960,6 +10968,12 @@ void dKy_depth_dist_set(void* process_p) {
     fopAc_ac_c* actor_p = (fopAc_ac_c*)process_p;
     sp24 = actor_p->eyePos;
 
+#if PLATFORM_PC
+    if (camera_p == NULL) {
+        return;
+    }
+#endif
+
     if (dComIfGp_event_runCheck() && actor_p->tevStr.Type <= 10) {
         if (fabsf(sp24.y - camera_p->view.lookat.eye.y) < 400.0f) {
             sp24.y = camera_p->view.lookat.eye.y;
@@ -11368,11 +11382,19 @@ void dKy_bg_MAxx_proc(void* bg_model_p) {
 
                             Mtx sp1D8;
                             if (mat_name[6] == '2') {
+#if PLATFORM_PC
+                                cr::j3d::waterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+#else
                                 C_MTXLightPerspective(sp1D8, dComIfGd_getView()->fovy,
                                                       camera_p->view.aspect, 1.0f, 1.0f, -0.01f, 0.0f);
+#endif
                             } else {
+#if PLATFORM_PC
+                                cr::j3d::waterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 0.49f, -0.49f, 0.5f, 0.5f);
+#else
                                 C_MTXLightPerspective(sp1D8, dComIfGd_getView()->fovy,
                                                       camera_p->view.aspect, 0.49f, -0.49f, 0.5f, 0.5f);
+#endif
                             }
 
                             #if WIDESCREEN_SUPPORT

@@ -56,7 +56,14 @@ static std::string crashDumpDirectory() {
 
 static std::string configPath() {
     namespace fs = std::filesystem;
-    static const fs::path configPath = fs::path(Paths::GetWriteDir() + CONFIG_FILENAME);
+    static const fs::path configPath = []() {
+        fs::path launch = fs::path(Paths::GetLaunchDir() + CONFIG_FILENAME);
+        std::error_code ec;
+        if (fs::exists(launch, ec)) {
+            return launch;
+        }
+        return fs::path(Paths::GetWriteDir() + CONFIG_FILENAME);
+    }();
     return configPath.string();
 }
 

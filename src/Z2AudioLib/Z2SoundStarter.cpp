@@ -71,11 +71,21 @@ bool Z2SoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handlePtr,
 void Z2SoundStarter::setPortData(JAISoundHandle* handlePtr, u32 portNum, u16 data, s8 childIndex) {
     if (handlePtr != NULL && *handlePtr) {
         JASTrack* track = handlePtr->getSound()->getTrack();
+#if PLATFORM_PC
+        if (track == NULL) {
+            return;
+        }
+#endif
         if (childIndex != -1) {
             if (track->getChild(childIndex) == NULL) {
                 track->openChild(childIndex);
             }
             track = track->getChild(childIndex);
+#if PLATFORM_PC
+            if (track == NULL) {
+                return;
+            }
+#endif
         }
 
         JUT_ASSERT(122, track);

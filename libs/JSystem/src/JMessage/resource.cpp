@@ -119,9 +119,9 @@ JMessage::TResource* JMessage::TResourceContainer::TCResource::Do_create() {
 
 void JMessage::TResourceContainer::TCResource::Do_destroy(JMessage::TResource* pResource) {
 #if DEBUG
-    delete pResource;
+    JKR_DELETE(pResource);
 #else
-    operator delete(pResource);
+    operator delete(pResource JKR_HEAP_TOKEN);
 #endif
 }
 

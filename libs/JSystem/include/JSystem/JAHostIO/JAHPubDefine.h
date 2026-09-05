@@ -2,6 +2,7 @@
 #define JAHPUBDEFINE_H
 
 #include "JSystem/JUtility/JUTAssert.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 template <class T>
 class JAHSingletonBase {
@@ -14,7 +15,7 @@ public:
         JUT_ASSERT(82, sInstance==NULL);
         // clang-format on
         if (!sInstance) {
-            sInstance = new T();
+            sInstance = JKR_NEW T();
         }
         // clang-format off
         JUT_ASSERT(85, sInstance!=NULL);

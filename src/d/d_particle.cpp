@@ -634,7 +634,7 @@ void dPa_modelEcallBack::create(u8 param_0) {
 
 void dPa_modelEcallBack::remove() {
     if (mModel != NULL) {
-        delete [] mModel;
+        JKR_DELETE_ARRAY(mModel);
         mModel = NULL;
     }
 }

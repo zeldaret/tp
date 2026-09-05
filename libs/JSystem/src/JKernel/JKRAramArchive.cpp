@@ -31,8 +31,8 @@ JKRAramArchive::~JKRAramArchive() {
         if (mArcInfoBlock != NULL) {
             SDIFileEntry* entry = mFiles;
             for (int i = 0; i < mArcInfoBlock->num_file_entries; i++) {
-                if (entry->data != NULL) {
-                    JKRFreeToHeap(mHeap, entry->data);
+                if (fileData(entry) != NULL) {
+                    JKRFreeToHeap(mHeap, fileData(entry));
                 }
                 entry++;
             }
@@ -47,11 +47,11 @@ JKRAramArchive::~JKRAramArchive() {
         }
 
         if (mDvdFile != NULL) {
-            delete mDvdFile;
+            JKR_DELETE(mDvdFile);
         }
 
         if (mBlock != NULL) {
-            delete mBlock;
+            JKR_DELETE(mBlock);
         }
 
         JKRFileLoader::sVolumeList.remove(&mFileLoaderLink);
@@ -182,7 +182,7 @@ cleanup:
     if (mMountMode == 0) {
         OS_REPORT(":::[%s: %d] Cannot alloc memory\n", __FILE__, 415);
         if (mDvdFile != NULL) {
-            delete mDvdFile;
+            JKR_DELETE(mDvdFile);
         }
         return false;
     }
@@ -198,7 +198,7 @@ void* JKRAramArchive::fetchResource(SDIFileEntry* pEntry, u32* pOutSize) {
     }
 
     JKRCompression compression = JKRConvertAttrToCompressionType(u8(pEntry->type_flags_and_name_offset >> 24));
-    if (pEntry->data == NULL) {
+    if (fileData(pEntry) == NULL) {
         u32 size = JKRAramArchive::fetchResource_subroutine(
             pEntry->data_offset + mBlock->getAddress(), pEntry->data_size, mHeap, compression,
             &outBuf);
@@ -208,7 +208,7 @@ void* JKRAramArchive::fetchResource(SDIFileEntry* pEntry, u32* pOutSize) {
             return NULL;
         }
 
-        pEntry->data = outBuf;
+        fileData(pEntry) = outBuf;
         if (compression == COMPRESSION_YAZ0) {
             this->setExpandSize(pEntry, *pOutSize);
         }
@@ -220,7 +220,7 @@ void* JKRAramArchive::fetchResource(SDIFileEntry* pEntry, u32* pOutSize) {
         }
     }
 
-    return pEntry->data;
+    return fileData(pEntry);
 }
 
 void* JKRAramArchive::fetchResource(void* buffer, u32 bufferSize, SDIFileEntry* pEntry,
@@ -232,7 +232,7 @@ void* JKRAramArchive::fetchResource(void* buffer, u32 bufferSize, SDIFileEntry* 
     }
 
     JKRCompression compression = JKRConvertAttrToCompressionType(u8(pEntry->type_flags_and_name_offset >> 24));
-    if (pEntry->data == NULL) {
+    if (fileData(pEntry) == NULL) {
         bufferSize = (s32)ALIGN_PREV(bufferSize, 0x20);
         size = JKRAramArchive::fetchResource_subroutine(pEntry->data_offset + mBlock->getAddress(),
                                                         size, (u8*)buffer, bufferSize, compression);
@@ -246,7 +246,7 @@ void* JKRAramArchive::fetchResource(void* buffer, u32 bufferSize, SDIFileEntry* 
         if (size > bufferSize) {
             size = bufferSize;
         }
-        JKRHeap::copyMemory(buffer, pEntry->data, size);
+        JKRHeap::copyMemory(buffer, fileData(pEntry), size);
     }
 
     if (resourceSize != NULL) {

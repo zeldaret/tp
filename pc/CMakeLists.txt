@@ -24,6 +24,35 @@ option(USE_CPM "Fallback to CPM if a dependency isn't found" ON)
 option(USE_TRACY "Enable Tracy profiler (requires having Tracy installed)" OFF)
 option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
 option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+
+# =============================================================================
+# Sanitizers (Undefined Behavior & Addresses)
+# =============================================================================
+
+if(ENABLE_ASAN OR ENABLE_UBSAN)
+    add_library(sanitizers INTERFACE)
+
+    if(ENABLE_ASAN)
+        target_compile_options(sanitizers INTERFACE
+            -fsanitize=address
+            -fno-omit-frame-pointer
+        )
+        target_link_options(sanitizers INTERFACE
+            -fsanitize=address
+        )
+    endif()
+
+    if(ENABLE_UBSAN)
+        target_compile_options(sanitizers INTERFACE
+            -fsanitize=undefined
+        )
+        target_link_options(sanitizers INTERFACE
+            -fsanitize=undefined
+        )
+    endif()
+endif()
 
 # =============================================================================
 # Source Files
@@ -98,15 +127,24 @@ if(MSVC)
         /permissive
         /wd4244 /wd4267 /wd4305 /wd4996 /wd5033 /wd4005 /wd4838
         /we4302 /we4311 /we4312
-        /bigobj)
+        /bigobj
+        $<$<CONFIG:RelWithDebInfo>:/Oy->
+        $<$<CONFIG:RelWithDebInfo>:/Zo>)
     target_compile_definitions(courage PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_options(courage PRIVATE
+        /INCREMENTAL:NO
+        $<$<CONFIG:Debug>:/DEBUG:FULL>
+        $<$<CONFIG:RelWithDebInfo>:/DEBUG:FULL>)
 endif()
 
 # =============================================================================
 # Helper Libraries & Linking
 # =============================================================================
 
-if(WIN32)
+if(WIN32 AND MSVC)
+    target_link_libraries(courage PRIVATE rainfall)
+    target_link_options(courage PRIVATE "/WHOLEARCHIVE:$<TARGET_FILE_NAME:rainfall>")
+elseif(WIN32)
     target_link_libraries(courage PRIVATE
         -Wl,--whole-archive
         rainfall
@@ -155,6 +193,61 @@ foreach(_runtime_dep dxcompiler dxildll)
             VERBATIM)
     endif()
 endforeach()
+
+# The Windows SDK ships a dxcompiler.dll without a SPIR-V backend, which SDL_shadercross
+# needs for Vulkan. Prefer an override DLL when one is available.
+if(WIN32 AND NOT CR_DXC_RUNTIME_DLL)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(_cr_dxc_arch_dir "x64")
+    else()
+        set(_cr_dxc_arch_dir "x86")
+    endif()
+    set(_cr_dxc_bundled "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/dxc/${_cr_dxc_arch_dir}/dxcompiler.dll")
+    if(EXISTS "${_cr_dxc_bundled}")
+        set(CR_DXC_RUNTIME_DLL "${_cr_dxc_bundled}" CACHE FILEPATH
+            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
+    elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
+        set(CR_DXC_RUNTIME_DLL "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll" CACHE FILEPATH
+            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
+    else()
+        message(WARNING
+            "No SPIR-V capable dxcompiler.dll found - the Vulkan backend will fail to "
+            "compile shaders at runtime (OpenGL is unaffected; run with --backend opengl).\n"
+            "Fix by any one of:\n"
+            "  - install the Vulkan SDK (provides Bin/dxcompiler.dll)\n"
+            "  - drop a SPIR-V capable dxcompiler.dll in "
+            "pc/thirdparty/dxc/${_cr_dxc_arch_dir}/ (from the DirectXShaderCompiler releases)\n"
+            "  - configure with -DCR_DXC_RUNTIME_DLL=<path to dxcompiler.dll>")
+    endif()
+endif()
+
+if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:courage>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:courage>;$<TARGET_FILE_DIR:courage>>"
+        COMMAND_EXPAND_LISTS)
+endif()
+
+if(NOT APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
+    foreach(_dxc_imported DirectXShaderCompiler::dxcompiler DirectXShaderCompiler::dxil)
+        if(TARGET ${_dxc_imported})
+            get_target_property(_dxc_imported_loc ${_dxc_imported} IMPORTED_LOCATION)
+            if(_dxc_imported_loc AND _dxc_imported_loc MATCHES "\.(dll|so|dylib)$")
+                add_custom_command(TARGET courage POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${_dxc_imported_loc}" "$<TARGET_FILE_DIR:courage>"
+                    VERBATIM)
+            endif()
+        endif()
+    endforeach()
+endif()
+
+# Runs last so it wins over any dxcompiler.dll copied by the rules above.
+if(WIN32 AND CR_DXC_RUNTIME_DLL)
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CR_DXC_RUNTIME_DLL}" "$<TARGET_FILE_DIR:courage>"
+        VERBATIM)
+endif()
 
 if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
     get_target_property(_dxc_loc DirectXShaderCompiler::dxcompiler IMPORTED_LOCATION)

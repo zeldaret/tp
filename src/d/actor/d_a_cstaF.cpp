@@ -102,6 +102,11 @@ static dCcD_SrcCyl l_cylSrc = {
 };
 
 int daCstaF_c::create() {
+#if PLATFORM_PC
+    if (daPy_getLinkPlayerActorClass() == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     fopAcM_ct(this, daCstaF_c);
 
     m_type = fopAcM_GetParam(this) & 0xF;
@@ -585,7 +590,7 @@ actor_process_profile_definition g_profile_CSTAF = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_CSTAF_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000B38,
+    /* Size         */ sizeof(daCstaF_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,

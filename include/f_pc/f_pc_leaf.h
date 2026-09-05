@@ -13,13 +13,23 @@ typedef struct leafdraw_method_class {
     /* 0x10 */ process_method_func draw_method;
 } leafdraw_method_class;
 
+#if PLATFORM_PC
+struct leafdraw_class : public base_process_class {
+    base_process_class& base() { return *this; }
+    const base_process_class& base() const { return *this; }
+#else
 typedef struct leafdraw_class {
     /* 0x00 */ base_process_class base;
+#endif
     /* 0xB8 */ leafdraw_method_class* leaf_methods;
     /* 0xBC */ s8 unk_0xBC;
     /* 0xBD */ u8 unk_0xBD;
     /* 0xBE */ draw_priority_class draw_priority;
+#if PLATFORM_PC
+};
+#else
 } leafdraw_class;
+#endif
 
 typedef struct leaf_process_profile_definition {
     /* 0x00 */ process_profile_definition base;

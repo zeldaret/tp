@@ -135,7 +135,7 @@ int daObjE_CREATE_c::Execute() {
 
 int daObjE_CREATE_c::Delete() {
     if (mActorList != NULL) {
-        delete[] mActorList;
+        JKR_DELETE_ARRAY(mActorList);
     }
 
     return 1;

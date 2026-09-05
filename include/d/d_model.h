@@ -39,6 +39,9 @@ private:
     /* 0x18 */ u16 mMaterialId;
     /* 0x1A */ bool field_0x1a;
     /* 0x1C */ dMdl_obj_c* mpModelObj;
+#if PLATFORM_PC
+    u32 mEntryFrame;
+#endif
 };
 
 class dMdl_mng_c {

@@ -67,6 +67,21 @@ void J3DVertexBuffer::init() {
 
 J3DVertexBuffer::~J3DVertexBuffer() {}
 
+#if PLATFORM_PC
+static u32 J3DGetCompSize(int type) {
+    switch (type) {
+    case GX_U8:
+    case GX_S8:
+        return 1;
+    case GX_U16:
+    case GX_S16:
+        return 2;
+    default:
+        return 4;
+    }
+}
+#endif
+
 void J3DVertexBuffer::setArray() const {
     j3dSys.setVtxPos(mCurrentVtxPos);
     j3dSys.setVtxNrm(mCurrentVtxNrm);
@@ -74,56 +89,68 @@ void J3DVertexBuffer::setArray() const {
 }
 
 s32 J3DVertexBuffer::copyLocalVtxPosArray(u32 flag) {
+#if PLATFORM_PC
+    u32 totalBytes = mVtxData->getVtxNum() * 3 * J3DGetCompSize(mVtxData->getVtxPosType());
+#else
+    u32 totalBytes = mVtxData->getVtxNum() * 3 * 4;
+#endif
+
     if (flag & 1) {
         for (int i = 0; i < 2; i++) {
-            mVtxPosArray[i] = JKR_NEW_ARRAY_ARGS(char, mVtxData->getVtxNum() * 3 * 4, 0x20);
+            mVtxPosArray[i] = JKR_NEW_ARRAY_ARGS(char, totalBytes, 0x20);
             if (mVtxPosArray[i] == NULL) {
                 return kJ3DError_Alloc;
             }
 
-            memcpy(mVtxPosArray[i], mVtxData->getVtxPosArray(), mVtxData->getVtxNum() * 3 * 4);
-            DCStoreRange(mVtxPosArray[i], mVtxData->getVtxNum() * 3 * 4);
+            memcpy(mVtxPosArray[i], mVtxData->getVtxPosArray(), totalBytes);
+            DCStoreRange(mVtxPosArray[i], totalBytes);
         }
     } else {
         mVtxPosArray[0] = mVtxData->getVtxPosArray();
 
         if (mVtxPosArray[1] == NULL) {
-            mVtxPosArray[1] = JKR_NEW_ARRAY_ARGS(char, mVtxData->getVtxNum() * 3 * 4, 0x20);
+            mVtxPosArray[1] = JKR_NEW_ARRAY_ARGS(char, totalBytes, 0x20);
             if (mVtxPosArray[1] == NULL) {
                 return kJ3DError_Alloc;
             }
         }
 
-        memcpy(mVtxPosArray[1], mVtxData->getVtxPosArray(), mVtxData->getVtxNum() * 3 * 4);
-        DCStoreRange(mVtxPosArray[1], mVtxData->getVtxNum() * 3 * 4);
+        memcpy(mVtxPosArray[1], mVtxData->getVtxPosArray(), totalBytes);
+        DCStoreRange(mVtxPosArray[1], totalBytes);
     }
 
     return kJ3DError_Success;
 }
 
 s32 J3DVertexBuffer::copyLocalVtxNrmArray(u32 flag) {
+#if PLATFORM_PC
+    u32 totalBytes = mVtxData->getNrmNum() * 3 * J3DGetCompSize(mVtxData->getVtxNrmType());
+#else
+    u32 totalBytes = mVtxData->getNrmNum() * 3 * 4;
+#endif
+
     if (flag & 1) {
         for (int i = 0; i < 2; i++) {
-            mVtxNrmArray[i] = JKR_NEW_ARRAY_ARGS(char, mVtxData->getNrmNum() * 3 * 4, 0x20);
+            mVtxNrmArray[i] = JKR_NEW_ARRAY_ARGS(char, totalBytes, 0x20);
             if (mVtxNrmArray[i] == NULL) {
                 return kJ3DError_Alloc;
             }
 
-            memcpy(mVtxNrmArray[i], mVtxData->getVtxNrmArray(), mVtxData->getNrmNum() * 3 * 4);
-            DCStoreRange(mVtxNrmArray[i], mVtxData->getNrmNum() * 3 * 4);
+            memcpy(mVtxNrmArray[i], mVtxData->getVtxNrmArray(), totalBytes);
+            DCStoreRange(mVtxNrmArray[i], totalBytes);
         }
     } else {
         mVtxNrmArray[0] = mVtxData->getVtxNrmArray();
 
         if (mVtxNrmArray[1] == NULL) {
-            mVtxNrmArray[1] = JKR_NEW_ARRAY_ARGS(char, mVtxData->getNrmNum() * 3 * 4, 0x20);
+            mVtxNrmArray[1] = JKR_NEW_ARRAY_ARGS(char, totalBytes, 0x20);
             if (mVtxNrmArray[1] == NULL) {
                 return kJ3DError_Alloc;
             }
         }
 
-        memcpy(mVtxNrmArray[1], mVtxData->getVtxNrmArray(), mVtxData->getNrmNum() * 3 * 4);
-        DCStoreRange(mVtxNrmArray[1], mVtxData->getNrmNum() * 3 * 4);
+        memcpy(mVtxNrmArray[1], mVtxData->getVtxNrmArray(), totalBytes);
+        DCStoreRange(mVtxNrmArray[1], totalBytes);
     }
 
     return kJ3DError_Success;
@@ -142,7 +169,7 @@ s32 J3DVertexBuffer::copyLocalVtxArray(u32 flag) {
             for (int i = 0; i < 2; i++) {
                 if (oldPosArray[i] != mVtxPosArray[i]) {
                     if (mVtxPosArray[i] != mVtxData->getVtxPosArray())
-                        delete mVtxPosArray[i];
+                        JKR_DELETE(mVtxPosArray[i]);
                     mVtxPosArray[i] = oldPosArray[i];
                 }
             }
@@ -161,13 +188,13 @@ s32 J3DVertexBuffer::copyLocalVtxArray(u32 flag) {
             for (int i = 0; i < 2; i++) {
                 if (oldPosArray[i] != mVtxPosArray[i]) {
                     if (mVtxPosArray[i] != mVtxData->getVtxPosArray())
-                        delete mVtxPosArray[i];
+                        JKR_DELETE(mVtxPosArray[i]);
                     mVtxPosArray[i] = oldPosArray[i];
                 }
 
                 if (oldNrmArray[i] != mVtxNrmArray[i]) {
                     if (mVtxNrmArray[i] != mVtxData->getVtxNrmArray())
-                        delete mVtxNrmArray[i];
+                        JKR_DELETE(mVtxNrmArray[i]);
                     mVtxNrmArray[i] = oldNrmArray[i];
                 }
             }

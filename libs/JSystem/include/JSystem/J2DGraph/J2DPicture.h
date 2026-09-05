@@ -46,7 +46,7 @@ struct J2DScrnBlockPictureParameter {
     /* 0x06 */ u16 field_0x6;
     /* 0x08 */ u16 field_0x8[4];
     /* 0x10 */ JGeometry::TVec2<s16> field_0x10[4];
-    /* 0x20 */ u32 mCornerColor[4];
+    /* 0x20 */ GXColor mCornerColor[4];
 };  // Size: 0x30
 
 /**

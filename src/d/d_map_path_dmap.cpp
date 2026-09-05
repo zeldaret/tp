@@ -390,7 +390,16 @@ void dMpath_c::createWork() {
 
 int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param_2) {
     int var_r6 = 0;
+#if PLATFORM_PC
+    if (i_room == NULL || i_room->mpFloor == NULL) {
+        return 0;
+    }
+#endif
+#if PLATFORM_PC
+    if ((uintptr_t)i_room->mpFloor > 0x100000) {
+#else
     if ((uintptr_t)i_room->mpFloor >= 0x80000000) {
+#endif
         dDrawPath_c::floor_class* floor_p = i_room->mpFloor;
         for (int i = 0; i < i_room->mFloorNum; i++) {
             if (floor_p->mFloorNo < *param_1) {

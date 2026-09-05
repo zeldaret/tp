@@ -63,23 +63,23 @@ dMenuMapCommon_c::dMenuMapCommon_c() {
 dMenuMapCommon_c::~dMenuMapCommon_c() {
     for (int i = 0; i < ICON_MAX_e; i++) {
         if (mPictures[i] != NULL) {
-            delete mPictures[i];
+            JKR_DELETE(mPictures[i]);
             mPictures[i] = NULL;
         }
     }
 
     if (mLightDropPic != NULL) {
-        delete mLightDropPic;
+        JKR_DELETE(mLightDropPic);
         mLightDropPic = NULL;
     }
 
     if (mpDrawCursor != NULL) {
-        delete mpDrawCursor;
+        JKR_DELETE(mpDrawCursor);
         mpDrawCursor = NULL;
     }
 
     if (mpPortalIcon != NULL) {
-        delete mpPortalIcon;
+        JKR_DELETE(mpPortalIcon);
         mpPortalIcon = NULL;
     }
 }

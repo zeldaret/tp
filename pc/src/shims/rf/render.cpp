@@ -9,7 +9,7 @@
 #include "rainfall/input/backend/input_backend.h"
 
 #include "rainfall/render/backend.h"
-#include "rainfall/render/rf/rf_renderer.h"
+#include "rainfall/render/rf/renderer.h"
 
 #include "cr/cr.hpp"
 

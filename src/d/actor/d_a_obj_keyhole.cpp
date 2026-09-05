@@ -719,6 +719,11 @@ static int daObj_Keyhole_Create(fopAc_ac_c* a_this) {
     if (i_this->arg0 == 0xFF) {
         i_this->arg0 = 0;
     }
+#if PLATFORM_PC
+    if (i_this->arg0 >= ARRAY_SIZEU(arc_name)) {
+        return cPhs_ERROR_e;
+    }
+#endif
     if (i_this->arg0 == 0 || i_this->arg0 == 3) {
         i_this->chain_num = 16;
     } else {

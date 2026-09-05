@@ -80,12 +80,6 @@ void DsyncFrame2(u32, u32, u32) {}
 
 extern "C" {
 
-void GXSetVerifyLevel(GXWarningLevel) {}
-
-GXVerifyCallback GXSetVerifyCallback(GXVerifyCallback) {
-    return NULL;
-}
-
 u32 __OSFpscrEnableBits;
 
 u32 OSGetStackPointer() {

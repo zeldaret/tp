@@ -163,11 +163,19 @@ void J3DJoint::entryIn() {
     j3dSys.getDrawBuffer(J3DSysDrawBuf_Xlu)->setZMtx(anmMtx);
     for (J3DMaterial* mesh = mMesh; mesh != NULL;) {
         if (mesh->getShape()->checkFlag(J3DShpFlag_Visible)) {
+#if PLATFORM_PC
+            j3dSys.getModel()
+                ->getShapePacket(mesh->getShape()->getIndex())
+                ->onFlag(J3DShpFlag_Hidden);
+#endif
             mesh = mesh->getNext();
         } else {
             J3DMatPacket* matPacket = j3dSys.getModel()->getMatPacket(mesh->getIndex());
             J3DShapePacket* shapePacket =
                 j3dSys.getModel()->getShapePacket(mesh->getShape()->getIndex());
+#if PLATFORM_PC
+            shapePacket->offFlag(J3DShpFlag_Hidden);
+#endif
             if (!matPacket->isLocked()) {
                 if (mesh->getMaterialAnm()) {
                     mesh->getMaterialAnm()->calc(mesh);
@@ -176,6 +184,12 @@ void J3DJoint::entryIn() {
             }
             mesh->setCurrentMtx();
             matPacket->setMaterialAnmID(mesh->getMaterialAnm());
+#if PLATFORM_PC
+            if (matPacket->pcIsEnteredThisFrame()) {
+                mesh = mesh->getNext();
+                continue;
+            }
+#endif
             matPacket->setShapePacket(shapePacket);
             bool isDrawModeOpaTexEdge = mesh->isDrawModeOpaTexEdge() == FALSE;
             u8 r24 = matPacket->entry(j3dSys.getDrawBuffer(isDrawModeOpaTexEdge));

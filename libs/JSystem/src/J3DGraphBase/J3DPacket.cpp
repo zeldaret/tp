@@ -173,7 +173,14 @@ void J3DDrawPacket::draw() {
     callDL();
 }
 
+#if PLATFORM_PC
+u32 j3dPcEntryEpoch = 1;
+#endif
+
 J3DMatPacket::J3DMatPacket() {
+#if PLATFORM_PC
+    mPcEntryEpoch = 0;
+#endif
     mpInitShapePacket = NULL;
     mpShapePacket = NULL;
     mpMaterial = NULL;
@@ -185,6 +192,16 @@ J3DMatPacket::J3DMatPacket() {
 J3DMatPacket::~J3DMatPacket() {}
 
 void J3DMatPacket::addShapePacket(J3DShapePacket* pShape) {
+#if PLATFORM_PC
+    u32 walked = 0;
+    for (J3DShapePacket* p = mpShapePacket; p != NULL; p = (J3DShapePacket*)p->getNextPacket()) {
+        if (p == pShape || ++walked > 0x40000) {
+            return;
+        }
+    }
+    pShape->drawClear();
+#endif
+
     if (mpShapePacket == NULL) {
         mpShapePacket = pShape;
     } else {
@@ -206,14 +223,36 @@ bool J3DMatPacket::isSame(J3DMatPacket* pOther) const {
     return mDiffFlag == pOther->mDiffFlag && (mDiffFlag >> 31) == 0;
 }
 
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
+
 void J3DMatPacket::draw() {
+#if PLATFORM_PC
+    cr::j3d::resetTevColors();
+    j3dSys.setTexture(mpTexture);
+#endif
     mpMaterial->load();
+#if PLATFORM_PC
+    if (mpDisplayListObj != NULL) {
+        callDL();
+    }
+#else
     callDL();
+#endif
 
     J3DShapePacket* packet = getShapePacket();
     packet->getShape()->loadPreDrawSetting();
 
+#if PLATFORM_PC
+    u32 walked = 0;
+#endif
     while (packet != NULL) {
+#if PLATFORM_PC
+        if (++walked > 0x40000) {
+            break;
+        }
+#endif
         if (packet->getDisplayListObj() != NULL) {
             packet->getDisplayListObj()->callDL();
         }
@@ -338,7 +377,11 @@ void J3DShapePacket::prepareDraw() const {
     mpShape->setScaleFlagArray(mpMtxBuffer->getScaleFlagArray());
     mpShape->setDrawMtx(mpMtxBuffer->getDrawMtxPtrPtr());
 
+#if PLATFORM_PC
+    if (!mpShape->getNBTFlag() || mpMtxBuffer->mpBumpMtxArr[1] == NULL) {
+#else
     if (!mpShape->getNBTFlag()) {
+#endif
         mpShape->setNrmMtx(mpMtxBuffer->getNrmMtxPtrPtr());
     } else {
         mpShape->setNrmMtx(mpMtxBuffer->mpBumpMtxArr[1][mpShape->getBumpMtxOffset()]);

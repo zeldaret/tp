@@ -437,6 +437,11 @@ f32 daPy_py_c::getAttentionOffsetY() {
 }
 
 int daPy_py_c::checkNowWolfEyeUp() {
+#if PLATFORM_PC
+    if (daAlink_getAlinkActorClass() == NULL) {
+        return 0;
+    }
+#endif
     return daAlink_getAlinkActorClass()->checkWolfEyeUp();
 }
 

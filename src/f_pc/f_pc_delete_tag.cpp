@@ -6,6 +6,9 @@
 #include "SSystem/SComponent/c_list.h"
 #include "f_pc/f_pc_delete_tag.h"
 #include "f_pc/f_pc_debug_sv.h"
+#if PLATFORM_PC
+#include "f_pc/f_pc_layer.h"
+#endif
 
 node_list_class g_fpcDtTg_Queue = {NULL, NULL, 0};
 
@@ -27,8 +30,22 @@ void fpcDtTg_DeleteQTo(delete_tag_class* i_deleteTag) {
 }
 
 int fpcDtTg_Do(delete_tag_class* i_deleteTag, delete_tag_func i_func) {
+#if PLATFORM_PC
+    if (i_deleteTag == NULL) {
+        return 1;
+    }
+#endif
     if (i_deleteTag->timer <= 0) {
         fpcDtTg_DeleteQTo(i_deleteTag);
+
+#if PLATFORM_PC
+        if (i_deleteTag->base.mpTagData == NULL) {
+            if (i_deleteTag->layer != NULL) {
+                fpcLy_DeletedMesg(i_deleteTag->layer);
+            }
+            return 1;
+        }
+#endif
 
         if (i_func(i_deleteTag->base.mpTagData) == 0) {
             fpcDtTg_ToDeleteQ(i_deleteTag);

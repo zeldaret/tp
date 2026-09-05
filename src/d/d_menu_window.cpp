@@ -1035,7 +1035,7 @@ void dMw_c::dMw_capture_create() {
 void dMw_c::dMw_capture_delete() {
     if (dComIfGp_isPauseFlag()) {
         if (mpCapture != NULL) {
-            delete mpCapture;
+            JKR_DELETE(mpCapture);
             mpCapture = NULL;
         }
         dComIfGp_offPauseFlag();
@@ -1062,12 +1062,12 @@ void dMw_c::dMw_ring_create(u8 i_origin) {
 bool dMw_c::dMw_ring_delete() {
     if (mpMenuRing != NULL) {
         mpMenuRing->_delete();
-        delete mpMenuRing;
+        JKR_DELETE(mpMenuRing);
         mpMenuRing = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1092,7 +1092,7 @@ void dMw_c::dMw_collect_create() {
 bool dMw_c::dMw_collect_delete(bool) {
     if (mpMenuCollect != NULL) {
         mpMenuCollect->_delete();
-        delete mpMenuCollect;
+        JKR_DELETE(mpMenuCollect);
         mpMenuCollect = NULL;
     }
     checkMemSize();
@@ -1144,12 +1144,12 @@ bool dMw_c::dMw_fmap_delete(bool param_0) {
         mFmapStageTransZ = mpMenuFmap->getStageTransZ();
 
         mpMenuFmap->_delete();
-        delete mpMenuFmap;
+        JKR_DELETE(mpMenuFmap);
         mpMenuFmap = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1193,12 +1193,12 @@ bool dMw_c::dMw_dmap_delete(bool param_0) {
 
         field_0x14C = mpMenuDmap->getZoomState();
 
-        delete mpMenuDmap;
+        JKR_DELETE(mpMenuDmap);
         mpMenuDmap = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1225,12 +1225,12 @@ void dMw_c::dMw_save_create() {
 bool dMw_c::dMw_save_delete() {
     if (mpMenuSave != NULL) {
         mpMenuSave->_delete();
-        delete mpMenuSave;
+        JKR_DELETE(mpMenuSave);
         mpMenuSave = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1256,12 +1256,12 @@ bool dMw_c::dMw_option_delete() {
             return false;
         }
         mpMenuOption->_delete();
-        delete mpMenuOption;
+        JKR_DELETE(mpMenuOption);
         mpMenuOption = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1286,12 +1286,12 @@ bool dMw_c::dMw_letter_delete() {
         if (!mpMenuLetter->isSync()) {
             return false;
         }
-        delete mpMenuLetter;
+        JKR_DELETE(mpMenuLetter);
         mpMenuLetter = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1316,12 +1316,12 @@ bool dMw_c::dMw_fishing_delete() {
         if (!mpMenuFishing->isSync()) {
             return false;
         }
-        delete mpMenuFishing;
+        JKR_DELETE(mpMenuFishing);
         mpMenuFishing = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1346,12 +1346,12 @@ bool dMw_c::dMw_skill_delete() {
         if (!mpMenuSkill->isSync()) {
             return false;
         }
-        delete mpMenuSkill;
+        JKR_DELETE(mpMenuSkill);
         mpMenuSkill = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1376,12 +1376,12 @@ bool dMw_c::dMw_insect_delete() {
         if (!mpMenuInsect->isSync()) {
             return false;
         }
-        delete mpMenuInsect;
+        JKR_DELETE(mpMenuInsect);
         mpMenuInsect = NULL;
     }
 
     if (mpCapture != NULL) {
-        delete mpCapture;
+        JKR_DELETE(mpCapture);
         mpCapture = NULL;
     }
 
@@ -1644,10 +1644,10 @@ int dMw_c::_draw() {
 int dMw_c::_delete() {
     JKRHeap* heap = mDoExt_getCurrentHeap();
 
-    delete mpStick;
+    JKR_DELETE(mpStick);
     mpStick = NULL;
 
-    delete mpCStick;
+    JKR_DELETE(mpCStick);
     mpCStick = NULL;
 
     mDoExt_setCurrentHeap(mpHeap);

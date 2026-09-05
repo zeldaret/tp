@@ -254,7 +254,7 @@ static int daNpc_Ks_Draw(npc_ks_class* i_this) {
     J3DModel* model = i_this->model->getModel();
     // This happens to work with MWCC since the member will only ever be initialized a pointer to a
     // string in this TU's .data section, but comparing against a string literal is still UB.
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->res_name, "Npc_kst") == 0) {
 #else
     if (i_this->res_name == "Npc_kst") {

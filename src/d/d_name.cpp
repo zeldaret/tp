@@ -104,27 +104,27 @@ dName_c::dName_c(J2DPane* pane) {
 }
 
 dName_c::~dName_c() {
-    delete stick;
-    delete nameIn.NameInScr;
+    JKR_DELETE(stick);
+    JKR_DELETE(nameIn.NameInScr);
     mDoExt_removeMesgFont();
 
     for (int i = 0; i < 8; i++) {
-        delete mNameCursor[i];
+        JKR_DELETE(mNameCursor[i]);
     }
 
     for (int i = 0; i < 65; i++) {
-        delete mMojiIcon[i];
+        JKR_DELETE(mMojiIcon[i]);
     }
 
     for (int i = 0; i < 4; i++) {
         if (mMenuIcon[i] != NULL) {
-            delete mMenuIcon[i];
+            JKR_DELETE(mMenuIcon[i]);
         }
     }
 
-    delete mCursorColorKey;
-    delete mCursorTexKey;
-    delete mSelIcon;
+    JKR_DELETE(mCursorColorKey);
+    JKR_DELETE(mCursorTexKey);
+    JKR_DELETE(mSelIcon);
     archive->removeResourceAll();
 }
 

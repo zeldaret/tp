@@ -1,6 +1,7 @@
 #pragma once
 
-#include "rainfall/render/rf/rf_renderer.h"
+#include "esfa/interface/registry.hpp"
+#include "rainfall/render/rf/renderer.h"
 #include <string>
 
 namespace cr {
@@ -22,6 +23,7 @@ namespace cr {
     }
 
     namespace assets {
+        extern esfa::interface::Registry registry;
         bool setup(const std::string& disc_location);
     }
 }

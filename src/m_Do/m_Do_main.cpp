@@ -20,6 +20,7 @@
 #include "JSystem/JHostIO/JORServer.h"
 #include "Z2AudioLib/Z2WolfHowlMgr.h"
 #include "c/c_dylink.h"
+#include "REL/executor.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_s_logo.h"
 #include "d/d_s_menu.h"
@@ -713,7 +714,7 @@ static void debug() {
         Debug_console(PAD_3);
         #endif
 
-        #if DEBUG
+        #if DEBUG && !PLATFORM_PC
         fapGm_HIO_c::startCpuTimer();
 
         if (fapGmHIO_getHostIO()) {
@@ -790,7 +791,7 @@ void main01(void) {
 #endif
     CommandHeapCheck.setHeap(mDoExt_getCommandHeap());
 
-    #if DEBUG
+    #if DEBUG && !PLATFORM_PC
     JKRHeap* var_r28 = mDoExt_getHostIOHeap();
     JKRHeap* sp10 = mDoExt_setCurrentHeap(var_r28);
     JOR_INIT();
@@ -1052,6 +1053,7 @@ void tp_init(int argc, char* argv[]) {
     }
 
 #ifdef PLATFORM_PC
+    ModuleProlog();
     main01();
 #else
     OS_REPORT("メインスレッドを作成します\n");

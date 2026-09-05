@@ -277,12 +277,21 @@ bool isTexNoReg(void* pDL) {
 
 u16 getTexNoReg(void* pDL) {
     u32 var_r31 = *(u32*)((u8*)pDL + 1);
+#if PLATFORM_PC
+    var_r31 = BSWAP32(var_r31);
+#endif
     return var_r31 & 0xFFFFFF;
 }
 
 void loadTexNo(u32 param_0, const u16& texNo) {
     ResTIMG* resTIMG = j3dSys.getTexture()->getResTIMG(texNo);
     J3D_ASSERT_NULLPTR(462, resTIMG != NULL);
+
+#if PLATFORM_PC
+    if (resTIMG->imageOffset == 0) {
+        return;
+    }
+#endif
 
     J3DSys::sTexCoordScaleTable[param_0].field_0x00 = (u16)resTIMG->width;
     J3DSys::sTexCoordScaleTable[param_0].field_0x02 = (u16)resTIMG->height;
@@ -299,6 +308,48 @@ void loadTexNo(u32 param_0, const u16& texNo) {
         J3DGDSetTexTlut(GXTexMapID(param_0), (param_0 << 13) + 0xf0000, GXTlutFmt(resTIMG->colorFormat));
     }
 }
+
+#if PLATFORM_PC
+void j3dLoadTevBlockTexturesPC(J3DTevBlock* pTevBlock, J3DTexture* pTexture) {
+    if (pTevBlock == NULL || pTexture == NULL) {
+        return;
+    }
+
+    u32 texMapNum;
+    switch (pTevBlock->getType()) {
+    case 'TVB1':
+        texMapNum = 1;
+        break;
+    case 'TVB2':
+        texMapNum = 2;
+        break;
+    case 'TVB4':
+        texMapNum = 4;
+        break;
+    case 'TV16':
+    case 'TVPT':
+        texMapNum = 8;
+        break;
+    default:
+        return;
+    }
+
+    u16 texNum = pTexture->getNum();
+    for (u32 i = 0; i < texMapNum; i++) {
+        u16 texNo = pTevBlock->getTexNo(i);
+        if (texNo == 0xffff || texNo >= texNum) {
+            continue;
+        }
+
+        ResTIMG* resTIMG = pTexture->getResTIMG(texNo);
+        if (resTIMG == NULL || resTIMG->imageOffset == 0) {
+            continue;
+        }
+
+        pTexture->loadGX(texNo, GXTexMapID(i));
+    }
+}
+#endif
 
 void patchTexNo_PtrToIdx(u32 texID, const u16& idx) {
     ResTIMG* timg = j3dSys.getTexture()->getResTIMG(idx);

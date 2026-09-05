@@ -221,8 +221,16 @@ int daSpinner_c::posMove() {
         f32 var_f31 = speedF;
         cM3dGLin sp60;
         cXyz sp54;
+#if PLATFORM_PC
+        int spinnerPathIter = 0;
+#endif
 
         while (var_f31 > 0.0f) {
+#if PLATFORM_PC
+            if (++spinnerPathIter > 4096) {
+                break;
+            }
+#endif
             Vec* curr_path_pos = &mpPathMove->m_points[mPathNo].m_position;
             Vec* next_path_pos = getPathNextPos();
 

@@ -49,6 +49,7 @@ public:
     JUTTexture() {
         setCaptureFlag(false);
         mEmbPalette = NULL;
+        field_0x2c = NULL;
         mTexInfo = NULL;
     }
 

@@ -2469,7 +2469,7 @@ int daAlink_c::procHorseHookshotSubjectInit() {
     setBaseRideAnime();
     initHookshotUpperAnimeSpeed(1);
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     setHookshotReadyMaterial();
     #endif
 

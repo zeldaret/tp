@@ -40,13 +40,7 @@ public:
     u32 getMtxIdxRegA() const { return mMtxIdxRegA; }
     u32 getMtxIdxRegB() const { return mMtxIdxRegB; }
 
-    void load() const {
-        J3DFifoLoadCPCmd(CP_REG_MTXIDXA_ID, mMtxIdxRegA);
-        J3DFifoLoadCPCmd(CP_REG_MTXIDXB_ID, mMtxIdxRegB);
-        J3DFifoLoadXFCmdHdr(GX_XF_REG_MATRIXINDEX0, 2);
-        GXCmd1u32(mMtxIdxRegA);
-        GXCmd1u32(mMtxIdxRegB);
-    }
+    void load() const;
 
     void setCurrentTexMtx(u8 param_1, u8 param_2, u8 param_3, u8 param_4,
                           u8 param_5, u8 param_6, u8 param_7, u8 param_8) {
@@ -80,7 +74,7 @@ public:
     virtual void calcNBTScale(Vec const&, f32 (*)[3][3], f32 (*)[3][3]);
 
     static J3DShapeMtx_LoadFunc sMtxLoadPipeline[4];
-    static u16 sMtxLoadCache[10];
+    static u16 sMtxLoadCache[20];
     static u32 sCurrentPipeline;
     static u8* sCurrentScaleFlag;
     static bool sNBTFlag;

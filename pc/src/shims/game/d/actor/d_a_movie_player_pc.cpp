@@ -176,7 +176,7 @@ public:
         int next = mActiveDisp ^ 1;
         memcpy(mDisp[next].data(), mSlotBufs[slot].data(), mDisp[next].size());
         uintptr_t bufStart = (uintptr_t)mDisp[next].data();
-        rfTextureCacheInvalidateRange(bufStart, bufStart + mDisp[next].size());
+        g_rfTextureCache.invalidateRange(bufStart, bufStart + mDisp[next].size());
         mActiveDisp = next;
         mFirstFrame = true;
 

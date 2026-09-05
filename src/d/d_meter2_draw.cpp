@@ -151,127 +151,127 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     dComIfGp_getMsgDtArchive(0)->removeResource(dMeter2Info_getMsgUnitResource());
     dComIfGp_getItemIconArchive()->removeResourceAll();
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpKanteraScreen;
+    JKR_DELETE(mpKanteraScreen);
     mpKanteraScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpKanteraMeter[i];
+        JKR_DELETE(mpKanteraMeter[i]);
         mpKanteraMeter[i] = NULL;
     }
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
-    delete mpPikariScreen;
+    JKR_DELETE(mpPikariScreen);
     mpPikariScreen = NULL;
 
-    delete mpPikariParent;
+    JKR_DELETE(mpPikariParent);
     mpPikariParent = NULL;
 
-    delete mPikariBck;
+    JKR_DELETE(mPikariBck);
     mPikariBck = NULL;
 
-    delete mPikariBpk;
+    JKR_DELETE(mPikariBpk);
     mPikariBpk = NULL;
 
     for (int i = 0; i < 5; i++) {
-        delete mpAText[i];
+        JKR_DELETE(mpAText[i]);
         mpAText[i] = NULL;
 
-        delete mpBText[i];
+        JKR_DELETE(mpBText[i]);
         mpBText[i] = NULL;
 
         for (int j = 0; j < 3; j++) {
-            delete mpXYText[i][j];
+            JKR_DELETE(mpXYText[i][j]);
             mpXYText[i][j] = NULL;
         }
     }
 
-    delete mpLifeParent;
+    JKR_DELETE(mpLifeParent);
     mpLifeParent = NULL;
 
     for (int i = 0; i < 20; i++) {
-        delete mpLifeParts[i];
+        JKR_DELETE(mpLifeParts[i]);
         mpLifeParts[i] = NULL;
 
-        delete mpHeartMark[i];
+        JKR_DELETE(mpHeartMark[i]);
         mpHeartMark[i] = NULL;
 
-        delete mpHeartBase[i];
+        JKR_DELETE(mpHeartBase[i]);
         mpHeartBase[i] = NULL;
 
-        delete mpLifeTexture[i][0];
+        JKR_DELETE(mpLifeTexture[i][0]);
         mpLifeTexture[i][0] = NULL;
 
-        delete mpLifeTexture[i][1];
+        JKR_DELETE(mpLifeTexture[i][1]);
         mpLifeTexture[i][1] = NULL;
     }
 
-    delete mpBigHeart;
+    JKR_DELETE(mpBigHeart);
     mpBigHeart = NULL;
 
-    delete mpMagicParent;
+    JKR_DELETE(mpMagicParent);
     mpMagicParent = NULL;
 
-    delete mpMagicBase;
+    JKR_DELETE(mpMagicBase);
     mpMagicBase = NULL;
 
-    delete mpMagicFrameL;
+    JKR_DELETE(mpMagicFrameL);
     mpMagicFrameL = NULL;
 
-    delete mpMagicFrameR;
+    JKR_DELETE(mpMagicFrameR);
     mpMagicFrameR = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpOxygenBpk[i];
+        JKR_DELETE(mpOxygenBpk[i]);
         mpOxygenBpk[i] = NULL;
     }
 
-    delete mpMagicMeter;
+    JKR_DELETE(mpMagicMeter);
     mpMagicMeter = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpSIParent[i];
+        JKR_DELETE(mpSIParent[i]);
         mpSIParent[i] = NULL;
     }
 
-    delete mpLightDropParent;
+    JKR_DELETE(mpLightDropParent);
     mpLightDropParent = NULL;
 
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpSIParts[i][j] != NULL) {
-                delete mpSIParts[i][j];
+                JKR_DELETE(mpSIParts[i][j]);
                 mpSIParts[i][j] = NULL;
             }
         }
     }
 
-    delete mpRupeeKeyParent;
+    JKR_DELETE(mpRupeeKeyParent);
     mpRupeeKeyParent = NULL;
 
     for (int i = 0; i < 4; i++) {
-        delete mpRupeeTexture[i][0];
+        JKR_DELETE(mpRupeeTexture[i][0]);
         mpRupeeTexture[i][0] = NULL;
 
-        delete mpRupeeTexture[i][1];
+        JKR_DELETE(mpRupeeTexture[i][1]);
         mpRupeeTexture[i][1] = NULL;
     }
 
     for (int i = 0; i < 3; i++) {
-        delete mpRupeeParent[i];
+        JKR_DELETE(mpRupeeParent[i]);
         mpRupeeParent[i] = NULL;
     }
 
     for (int i = 0; i < 5; i++) {
-        delete mpKeyTexture[i];
+        JKR_DELETE(mpKeyTexture[i]);
         mpKeyTexture[i] = NULL;
     }
 
-    delete mpKeyParent;
+    JKR_DELETE(mpKeyParent);
     mpKeyParent = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -290,105 +290,105 @@ dMeter2Draw_c::~dMeter2Draw_c() {
         }
     }
 
-    delete mpItemB;
+    JKR_DELETE(mpItemB);
     mpItemB = NULL;
     mpItemBPane = NULL;
 
     for (int i = 0; i < 2; i++) {
         if (mpItemXY[i] != NULL) {
-            delete mpItemXY[i];
+            JKR_DELETE(mpItemXY[i]);
             mpItemXY[i] = NULL;
         }
     }
 
-    delete mpItemR;
+    JKR_DELETE(mpItemR);
     mpItemR = NULL;
 
     for (int i = 0; i < 3; i++) {
         mpItemXYPane[i] = NULL;
     }
 
-    delete mpLightB;
+    JKR_DELETE(mpLightB);
     mpLightB = NULL;
 
     for (int i = 0; i < 3; i++) {
         if (mpLightXY[i] != NULL) {
-            delete mpLightXY[i];
+            JKR_DELETE(mpLightXY[i]);
             mpLightXY[i] = NULL;
         }
     }
 
-    delete mpBTextA;
+    JKR_DELETE(mpBTextA);
     mpBTextA = NULL;
 
-    delete mpBTextB;
+    JKR_DELETE(mpBTextB);
     mpBTextB = NULL;
 
     for (int i = 0; i < 3; i++) {
         if (mpBTextXY[i] != NULL) {
-            delete mpBTextXY[i];
+            JKR_DELETE(mpBTextXY[i]);
             mpBTextXY[i] = NULL;
         }
     }
 
-    delete mpTextA;
+    JKR_DELETE(mpTextA);
     mpTextA = NULL;
 
-    delete mpTextB;
+    JKR_DELETE(mpTextB);
     mpTextB = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpTextXY[i];
+        JKR_DELETE(mpTextXY[i]);
         mpTextXY[i] = NULL;
     }
 
-    delete mpTextI;
+    JKR_DELETE(mpTextI);
     mpTextI = NULL;
 
-    delete mpTextM;
+    JKR_DELETE(mpTextM);
     mpTextM = NULL;
 
     for (int i = 0; i < 5; i++) {
         if (mpJujiI[i] != NULL) {
-            delete mpJujiI[i];
+            JKR_DELETE(mpJujiI[i]);
             mpJujiI[i] = NULL;
         }
 
         if (mpJujiM[i] != NULL) {
-            delete mpJujiM[i];
+            JKR_DELETE(mpJujiM[i]);
             mpJujiM[i] = NULL;
         }
     }
 
-    delete mpButtonParent;
+    JKR_DELETE(mpButtonParent);
     mpButtonParent = NULL;
 
-    delete mpButtonA;
+    JKR_DELETE(mpButtonA);
     mpButtonA = NULL;
 
-    delete mpButtonB;
+    JKR_DELETE(mpButtonB);
     mpButtonB = NULL;
 
-    delete mpButtonMidona;
+    JKR_DELETE(mpButtonMidona);
     mpButtonMidona = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpButtonXY[i];
+        JKR_DELETE(mpButtonXY[i]);
         mpButtonXY[i] = NULL;
     }
 
     if (mpUzu != NULL) {
-        delete mpUzu;
+        JKR_DELETE(mpUzu);
         mpUzu = NULL;
     }
 
-    delete mpButtonCrossParent;
+    JKR_DELETE(mpButtonCrossParent);
     mpButtonCrossParent = NULL;
 
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpItemNumTex[i][j] != NULL) {
-                delete mpItemNumTex[i][j];
+                JKR_DELETE(mpItemNumTex[i][j]);
                 mpItemNumTex[i][j] = NULL;
             }
         }
@@ -396,7 +396,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x9c[i] != NULL) {
-            delete field_0x9c[i];
+            JKR_DELETE(field_0x9c[i]);
             field_0x9c[i] = NULL;
         }
     }

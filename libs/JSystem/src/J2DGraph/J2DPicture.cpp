@@ -272,11 +272,11 @@ void J2DPicture::initinfo() {
 J2DPicture::~J2DPicture() {
     for (int i = 0; i < 2; i++) {
         if ((int)(field_0x109 & 1 << i) != 0) {
-            delete mTexture[i];
+            JKR_DELETE(mTexture[i]);
         }
     }
 
-    delete mPalette;
+    JKR_DELETE(mPalette);
 }
 
 bool J2DPicture::prepareTexture(u8 param_0) {
@@ -381,7 +381,7 @@ bool J2DPicture::insert(JUTTexture* texture, u8 param_1, f32 param_2) {
     }
 
     if (mTexture[1] != NULL && field_0x109 & 2) {
-        delete mTexture[1];
+        JKR_DELETE(mTexture[1]);
         field_0x109 &= 1;
     }
 
@@ -417,7 +417,7 @@ bool J2DPicture::remove(u8 param_0) {
     }
 
     if (field_0x109 & (1 << param_0)) {
-        delete mTexture[param_0];
+        JKR_DELETE(mTexture[param_0]);
     }
 
     for (u8 i = param_0; i < mTextureNum - 1; i++) {

@@ -6,7 +6,8 @@
 
 #include <dolphin/types.h>
 
-// JORInit stub - HIO2 devkit initialization
+#include "JSystem/JHostIO/JORServer.h"
+
 void JORInit() {
-    // No-op on PC - HIO2 USB debugger not available
+    JORServer::create();
 }

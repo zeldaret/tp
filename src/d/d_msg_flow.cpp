@@ -23,6 +23,11 @@ dMsgFlow_c::dMsgFlow_c() {
 dMsgFlow_c::~dMsgFlow_c() {}
 
 void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac_c** i_talkPartners) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     if (!dMsgObject_isTalkNowCheck()) {
         if (i_talkPartners == NULL) {
             dComIfGp_setMesgCameraInfoActor(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -78,6 +83,11 @@ void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac
 
 void dMsgFlow_c::initWord(fopAc_ac_c* i_partner, const char* i_word, u8 i_outputType, int param_3, fopAc_ac_c** param_4) {
     int flowID = 0x1324;
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_setWord(i_word);
     dMsgObject_setSelectWord(0, "");
     dMsgObject_setSelectWord(1, "");
@@ -91,6 +101,11 @@ void dMsgFlow_c::initWord(fopAc_ac_c* i_partner, const char* i_word, u8 i_output
 }
 
 int dMsgFlow_c::checkOpenDoor(fopAc_ac_c* i_speaker_p, int* param_2) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL || mFlow_p == NULL) {
+        return 0;
+    }
+#endif
     if (dMsgObject_isTalkNowCheck()) {
         return 0;
     }
@@ -171,6 +186,14 @@ int dMsgFlow_c::checkOpenDoor(fopAc_ac_c* i_speaker_p, int* param_2) {
 }
 
 int dMsgFlow_c::doFlow(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartners, int i_flowID) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+    if (mFlow_p == NULL || mLabelInfo_p == NULL || mFlowNodeTBL == NULL || mFlowIdxTBL == NULL) {
+        return 0;
+    }
+#endif
     BOOL check = FALSE;
     int var_r26 = 0;
 
@@ -342,11 +365,19 @@ u8* dMsgFlow_c::getMsgDataBlock(char const* block_tag) {
 
     for (u32 i = 0; i < num; i++) {
         block_p = aMsgRes_p;
+#if PLATFORM_PC
+        u32 wantTag = ((u32)(u8)block_tag[0] << 24) | ((u32)(u8)block_tag[1] << 16) |
+                      ((u32)(u8)block_tag[2] << 8) | (u32)(u8)block_tag[3];
+        if (*(u32*)block_p == wantTag) {
+            return aMsgRes_p;
+        }
+#else
         memcpy(tag, block_p, 4);
 
         if (strcmp(tag, block_tag) == 0) {
             return aMsgRes_p;
         }
+#endif
 
         aMsgRes_p += *(int*)(block_p + 4);
     }
@@ -730,19 +761,36 @@ int dMsgFlow_c::getParam(u16* prm0, u16* prm1, u8* params) {
     *prm0 = *(u16*)params;
     *prm1 = *(u16*)(params + 2);
 
+#if PLATFORM_PC
+    return (int)(((u32)*prm0 << 16) | (u32)*prm1);
+#else
     return *(int*)params;
+#endif
 }
 
 int dMsgFlow_c::getParam(u8* prm0, u8* params) {
+#if PLATFORM_PC
+    prm0[0] = params[1];
+    prm0[1] = params[0];
+    prm0[2] = params[3];
+    prm0[3] = params[2];
+
+    return (int)(((u32)*(u16*)params << 16) | (u32)*(u16*)(params + 2));
+#else
     for (int i = 0; i < 4; i++) {
         prm0[i] = params[i];
     }
 
     return *(int*)params;
+#endif
 }
 
 int dMsgFlow_c::getParam(u8* params) {
+#if PLATFORM_PC
+    return (int)(((u32)*(u16*)params << 16) | (u32)*(u16*)(params + 2));
+#else
     return *(int*)params;
+#endif
 }
 
 queryFunc dMsgFlow_c::mQueryList[53] = {
@@ -2008,7 +2056,12 @@ int dMsgFlow_c::event015(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
 int dMsgFlow_c::event016(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speaker_p) {
     dShopSystem_c* shop = (dShopSystem_c*)i_speaker_p;
+#if PLATFORM_PC
+    shop->setEventParam(((u32)*(u16*)i_flowNode_p->params << 16) |
+                        (u32)*(u16*)(i_flowNode_p->params + 2));
+#else
     shop->setEventParam(*(u32*)i_flowNode_p->params);
+#endif
 
     u8 prm[4];
     getParam(prm, i_flowNode_p->params);
@@ -2231,7 +2284,7 @@ int dMsgFlow_c::event027(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
     // !@bug aParam8 is undersized; getParam always writes 4 bytes, stomping the
     // 2 bytes past the buffer. Harmless on GC/Wii (MWCC stack layout absorbs it).
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     u8 aParam8[4];
 #else
     u8 aParam8[2];

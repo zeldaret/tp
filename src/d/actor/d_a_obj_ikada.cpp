@@ -90,6 +90,11 @@ static char* l_arcName = "M_Ikada";
 int daObjIkada_c::CreateHeap() {
     J3DModelData* modelData = (J3DModelData*)dComIfG_getObjectRes(l_arcName, "M_Ikada.bmd");
     JUT_ASSERT(82, modelData != NULL);
+#if PLATFORM_PC
+    if (modelData == NULL) {
+        return 0;
+    }
+#endif
     mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x11000084);
     if (mpModel == NULL) {
         return 0;

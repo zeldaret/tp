@@ -12,14 +12,14 @@ dKantera_icon_c::dKantera_icon_c() {
 }
 
 dKantera_icon_c::~dKantera_icon_c() {
-    delete mpKanteraIcon->getScreen();
-    delete mpKanteraIcon;
+    JKR_DELETE(mpKanteraIcon->getScreen());
+    JKR_DELETE(mpKanteraIcon);
     mpKanteraIcon = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
-    delete mpGauge;
+    JKR_DELETE(mpGauge);
     mpGauge = NULL;
 }
 

@@ -22,6 +22,10 @@ int cTg_SingleCutFromTree(create_tag_class* tag) {
 }
 
 int cTg_AdditionToTree(node_lists_tree_class* tree, int listIdx, create_tag_class* tag) {
+    if (tag->mpTagData == NULL) {
+        return 0;
+    }
+
     if (!tag->mbIsUse) {
         int ret = cTr_Addition(tree, listIdx, &tag->mpNode);
         if (ret) {
@@ -34,6 +38,9 @@ int cTg_AdditionToTree(node_lists_tree_class* tree, int listIdx, create_tag_clas
 }
 
 int cTg_InsertToTree(node_lists_tree_class* tree, int listIdx, create_tag_class* tag, int idx) {
+    if (tag->mpTagData == NULL) {
+        return 0;
+    }
     if (!tag->mbIsUse) {
         int ret = cTr_Insert(tree, listIdx, &tag->mpNode, idx);
         if (ret) {

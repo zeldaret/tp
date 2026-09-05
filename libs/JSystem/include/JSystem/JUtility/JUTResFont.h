@@ -9,7 +9,7 @@ typedef bool (*IsLeadByte_func)(int);
 
 /**
 * @ingroup jsystem-jutility
-* 
+*
 */
 struct BlockHeader {
     const BlockHeader* getNext() const { return reinterpret_cast<const BlockHeader*>(reinterpret_cast<const u8*>(this) + size); }
@@ -79,7 +79,12 @@ public:
     /* 0x6C */ const IsLeadByte_func* mIsLeadByte;
 };
 
-extern u8 const JUTResFONT_Ascfont_fix12[];
+#ifdef PLATFORM_PC
+extern u8 JUTResFONT_Ascfont_fix12[];
+extern const unsigned int JUTResFONT_Ascfont_fix12_size;
+#else
+extern const u8 JUTResFONT_Ascfont_fix12[];
+#endif
 extern u8 const JUTResFONT_Ascfont_fix16[];
 
 #endif /* JUTRESFONT_H */

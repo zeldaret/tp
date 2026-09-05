@@ -498,11 +498,11 @@ void dMeterMap_c::setDispPosInSide() {
 
 void dMeterMap_c::_delete() {
     if (mMapJ2DPicture != NULL) {
-        delete mMapJ2DPicture;
+        JKR_DELETE(mMapJ2DPicture);
     }
 
     if (mMap != NULL) {
-        delete mMap;
+        JKR_DELETE(mMap);
     }
 
     if (isEnableDispMapAndMapDispSizeTypeNo()) {

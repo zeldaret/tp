@@ -345,7 +345,14 @@ void J3DGDSetTexLookupMode(GXTexMapID id, GXTexWrapMode wrap_s,
 }
 
 void J3DGDSetTexImgAttr(GXTexMapID id, u16 width, u16 height, GXTexFmt format) {
+#if PLATFORM_PC
+    (void)id;
+    (void)width;
+    (void)height;
+    (void)format;
+#else
     J3DGDWriteBPCmd(BP_IMAGE_ATTR(width - 1, height - 1, format, J3DGDTexImage0Ids[id]));
+#endif
 }
 
 void J3DGDSetTexImgPtr(GXTexMapID id, void* image_ptr) {
@@ -608,6 +615,9 @@ void J3DGDSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable* table) {
 }
 
 void J3DFifoLoadPosMtxImm(MtxP mtx, u32 id) {
+#if PLATFORM_PC
+    GXLoadPosMtxImm(mtx, id);
+#else
     J3DFifoWriteXFCmdHdr(4 * id, 12);
     J3DGXCmd1f32ptr(&mtx[0][0]);
     J3DGXCmd1f32ptr(&mtx[0][1]);
@@ -621,9 +631,13 @@ void J3DFifoLoadPosMtxImm(MtxP mtx, u32 id) {
     J3DGXCmd1f32ptr(&mtx[2][1]);
     J3DGXCmd1f32ptr(&mtx[2][2]);
     J3DGXCmd1f32ptr(&mtx[2][3]);
+#endif
 }
 
 void J3DFifoLoadNrmMtxImm(MtxP mtx, u32 id) {
+#if PLATFORM_PC
+    GXLoadNrmMtxImm(mtx, id);
+#else
     J3DFifoWriteXFCmdHdr(id * 3 + 0x400, 9);
     J3DGXCmd1f32ptr(&mtx[0][0]);
     J3DGXCmd1f32ptr(&mtx[0][1]);
@@ -634,9 +648,13 @@ void J3DFifoLoadNrmMtxImm(MtxP mtx, u32 id) {
     J3DGXCmd1f32ptr(&mtx[2][0]);
     J3DGXCmd1f32ptr(&mtx[2][1]);
     J3DGXCmd1f32ptr(&mtx[2][2]);
+#endif
 }
 
 void J3DFifoLoadNrmMtxImm3x3(Mtx3P mtx, u32 id) {
+#if PLATFORM_PC
+    GXLoadNrmMtxImm3x3(mtx, id);
+#else
     J3DFifoWriteXFCmdHdr(id * 3 + 0x400, 9);
     J3DGXCmd1f32ptr(&mtx[0][0]);
     J3DGXCmd1f32ptr(&mtx[0][1]);
@@ -647,9 +665,18 @@ void J3DFifoLoadNrmMtxImm3x3(Mtx3P mtx, u32 id) {
     J3DGXCmd1f32ptr(&mtx[2][0]);
     J3DGXCmd1f32ptr(&mtx[2][1]);
     J3DGXCmd1f32ptr(&mtx[2][2]);
+#endif
 }
 
 void J3DFifoLoadNrmMtxToTexMtx(MtxP mtx, u32 id) {
+#if PLATFORM_PC
+    f32 texMtx[3][4] = {
+        { mtx[0][0], mtx[0][1], mtx[0][2], 0.0f },
+        { mtx[1][0], mtx[1][1], mtx[1][2], 0.0f },
+        { mtx[2][0], mtx[2][1], mtx[2][2], 0.0f },
+    };
+    GXLoadTexMtxImm(texMtx, id, GX_MTX3x4);
+#else
     J3DFifoWriteXFCmdHdr(4 * id, 12);
     J3DGXCmd1f32ptr(&mtx[0][0]);
     J3DGXCmd1f32ptr(&mtx[0][1]);
@@ -663,9 +690,18 @@ void J3DFifoLoadNrmMtxToTexMtx(MtxP mtx, u32 id) {
     J3DGXCmd1f32ptr(&mtx[2][1]);
     J3DGXCmd1f32ptr(&mtx[2][2]);
     J3DGXCmd1f32(0.0f);
+#endif
 }
 
 void J3DFifoLoadNrmMtxToTexMtx3x3(Mtx3P mtx, u32 id) {
+#if PLATFORM_PC
+    f32 texMtx[3][4] = {
+        { mtx[0][0], mtx[0][1], mtx[0][2], 0.0f },
+        { mtx[1][0], mtx[1][1], mtx[1][2], 0.0f },
+        { mtx[2][0], mtx[2][1], mtx[2][2], 0.0f },
+    };
+    GXLoadTexMtxImm(texMtx, id, GX_MTX3x4);
+#else
     J3DFifoWriteXFCmdHdr(4 * id, 0xc);
     J3DGXCmd1f32ptr(&mtx[0][0]);
     J3DGXCmd1f32ptr(&mtx[0][1]);
@@ -679,6 +715,7 @@ void J3DFifoLoadNrmMtxToTexMtx3x3(Mtx3P mtx, u32 id) {
     J3DGXCmd1f32ptr(&mtx[2][1]);
     J3DGXCmd1f32ptr(&mtx[2][2]);
     J3DGXCmd1f32(0.0f);
+#endif
 }
 
 static u8 J3DTexImage1Ids[8] = {

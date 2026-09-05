@@ -11,6 +11,11 @@
 node_lists_tree_class g_fopDwTg_Queue = {NULL, 0};
 
 void fopDwTg_ToDrawQ(create_tag_class* i_createTag, int i_priority) {
+#if PLATFORM_PC
+    if (i_createTag->mpTagData == NULL) {
+        return;
+    }
+#endif
     cTg_AdditionToTree(&g_fopDwTg_Queue, i_priority, i_createTag);
 }
 

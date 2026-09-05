@@ -188,7 +188,7 @@ void JAIStream::die_JAIStream_() {
 
     for (int i = 0; i < NUM_CHILDREN; i++) {
         if (children_[i] != NULL) {
-            delete children_[i];
+            JKR_DELETE(children_[i]);
             children_[i] = NULL;
         }
     }
@@ -259,7 +259,7 @@ JAISoundChild* JAIStream::getChild(int index) {
 
 void JAIStream::releaseChild(int index) {
     if (children_[index] != NULL) {
-        delete children_[index];
+        JKR_DELETE(children_[index]);
         children_[index] = NULL;
     }
 }

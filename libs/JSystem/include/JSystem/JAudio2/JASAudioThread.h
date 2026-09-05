@@ -31,6 +31,7 @@ struct JASAudioThread : public JKRThread, public JASGlobalInstance<JASAudioThrea
 	/* 0x84 */ bool sbPauseFlag;        // type unsure
 	
     static volatile int snIntCount; // type unsure
+    static volatile bool sbBooted;
 };
 
 #endif /* JASAUDIOTHREAD_H */

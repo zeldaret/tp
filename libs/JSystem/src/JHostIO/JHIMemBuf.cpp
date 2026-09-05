@@ -30,7 +30,7 @@ int JHIMemBuf::open() {
 
 void JHIMemBuf::close() {
     if (mp_buffer != NULL) {
-        delete[] mp_buffer;
+        JKR_DELETE_ARRAY(mp_buffer);
     }
 }
 
