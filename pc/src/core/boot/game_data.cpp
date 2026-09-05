@@ -264,8 +264,8 @@ bool ensureGameAssets(const std::string& disc_location) {
     if (dataExists()) {
         if (swapSchemaCurrent(dataDir)) {
             LOG_INFO("Game data found at: {}", dataDir.string());
-            writeSwapSchema(dataDir);
             if (!runGCESFA(dataDir)) return false;
+            writeSwapSchema(dataDir);
             return true;
         }
 
@@ -283,8 +283,8 @@ bool ensureGameAssets(const std::string& disc_location) {
     }
 
     if (restoreFromMaster(dataDir)) {
-        writeSwapSchema(dataDir);
         if (!runGCESFA(dataDir)) return false;
+        writeSwapSchema(dataDir);
         return true;
     }
 
@@ -339,10 +339,10 @@ bool ensureGameAssets(const std::string& disc_location) {
 
     saveMaster(extractRoot);
 
-    writeSwapSchema(extractRoot);
     if (!runGCESFA(extractRoot))
         return false;
 
+    writeSwapSchema(extractRoot);
     return true;
 }
 
