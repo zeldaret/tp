@@ -215,7 +215,7 @@ static f32 dummy_m300() {
 }
 
 static void dummy_dt_cm3dgpla() {
-    delete (cM3dGPla*)NULL;
+    JKR_DELETE((cM3dGPla*)NULL);
 }
 
 static void* s_npc_sub(void* param_0, void* param_1) {

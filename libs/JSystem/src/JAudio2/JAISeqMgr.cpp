@@ -43,7 +43,7 @@ void JAISeqMgr::freeDeadSeq_() {
         JSULink<JAISeq>* next = i->getNext();
         if (seq->status_.isDead()) {
             mSeqList.remove(i);
-            delete seq;
+            JKR_DELETE(seq);
         }
         i = next;
     }
@@ -137,7 +137,7 @@ bool JAISeqMgr::endStartSeq_(JAISeq* seq, JAISoundHandle* handle) {
             }
             return true;
         }
-        delete sound;
+        JKR_DELETE(sound);
     }
     return false;
 }

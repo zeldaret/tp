@@ -28,19 +28,19 @@ J2DScreen::~J2DScreen() {
 }
 
 void J2DScreen::clean() {
-    delete[] mMaterials;
+    JKR_DELETE_ARRAY(mMaterials);
     mMaterialNum = 0;
     mMaterials = NULL;
 
-    delete[] mTexRes;
+    JKR_DELETE_ARRAY(mTexRes);
     mTexRes = NULL;
 
-    delete[] mFontRes;
+    JKR_DELETE_ARRAY(mFontRes);
     mFontRes = NULL;
 
     if (mNameTable != NULL) {
-        delete[] mNameTable->getResNameTable();
-        delete mNameTable;
+        JKR_DELETE_ARRAY(const_cast<ResNTAB*>(mNameTable->getResNameTable()));
+        JKR_DELETE(mNameTable);
         mNameTable = NULL;
     }
 }
@@ -411,18 +411,18 @@ bool J2DScreen::createMaterial(JSURandomInputStream* p_stream, u32 param_1, JKRA
 
             mNameTable = JKR_NEW JUTNameTab((ResNTAB*)nametab);
             if (mNameTable == NULL) {
-                delete[] nametab;
+                JKR_DELETE_ARRAY(nametab);
                 goto failure;
             }
         }
 
     success:
-        delete[] buffer;
+        JKR_DELETE_ARRAY(buffer);
         return true;
     }
 
 failure:
-    delete[] buffer;
+    JKR_DELETE_ARRAY(buffer);
     clean();
     return false;
 }

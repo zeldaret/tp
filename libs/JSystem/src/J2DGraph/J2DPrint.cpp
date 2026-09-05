@@ -90,7 +90,7 @@ u8* J2DPrint::setBuffer(size_t size) {
 
     u8* u8Buff = (u8*)mStrBuff;
     if (sStrBufInitialized) {
-        delete mStrBuff;
+        JKR_DELETE(mStrBuff);
     }
 
     mStrBuff = JKR_NEW_ARRAY_ARGS(char, size, JKRGetSystemHeap(), 0);

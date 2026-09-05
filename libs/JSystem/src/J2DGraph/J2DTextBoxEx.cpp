@@ -95,7 +95,7 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 
 
 J2DTextBoxEx::~J2DTextBoxEx() {
     if (field_0x140 != 0) {
-        delete mMaterial;
+        JKR_DELETE(mMaterial);
     }
 }
 

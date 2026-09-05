@@ -447,7 +447,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
                 mpSelectItemTexBuf[i][j][k] = NULL;
             }
             if (mpSelectItemTex[i][j] != NULL) {
-                delete mpSelectItemTex[i][j];
+                JKR_DELETE(mpSelectItemTex[i][j]);
                 mpSelectItemTex[i][j] = NULL;
             }
         }
@@ -455,23 +455,23 @@ dMenu_Ring_c::~dMenu_Ring_c() {
 
     for (int i = 0; i < 3; i++) {
         if (mpItemNumTex[i] != NULL) {
-            delete mpItemNumTex[i];
+            JKR_DELETE(mpItemNumTex[i]);
             mpItemNumTex[i] = NULL;
         }
     }
 
-    delete mpKanteraMeter;
+    JKR_DELETE(mpKanteraMeter);
     mpKanteraMeter = NULL;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpMessageParent;
+    JKR_DELETE(mpMessageParent);
     mpMessageParent = NULL;
 
     for (int i = 0; i < 10; i++) {
         if (mpTextParent[i] != NULL) {
-            delete mpTextParent[i];
+            JKR_DELETE(mpTextParent[i]);
             mpTextParent[i] = NULL;
         }
     }
@@ -479,7 +479,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
     for (int i = 0; i < MAX_ITEM_SLOTS; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpItemTex[i][j] != NULL) {
-                delete mpItemTex[i][j];
+                JKR_DELETE(mpItemTex[i][j]);
                 mpItemTex[i][j] = NULL;
             }
 
@@ -490,21 +490,21 @@ dMenu_Ring_c::~dMenu_Ring_c() {
         }
     }
 
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
 
     mpHeap->getTotalFreeSize();
 
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
-    delete mpSpotScreen;
+    JKR_DELETE(mpSpotScreen);
     mpSpotScreen = NULL;
 
-    delete mpSpotParent;
+    JKR_DELETE(mpSpotParent);
     mpSpotParent = NULL;
 
-    delete mpCenterScreen;
+    JKR_DELETE(mpCenterScreen);
     mpCenterScreen = NULL;
 
     for (int i = 0; i < 3; i++) {
@@ -514,19 +514,19 @@ dMenu_Ring_c::~dMenu_Ring_c() {
         }
     }
 
-    delete mpCenterParent;
+    JKR_DELETE(mpCenterParent);
     mpCenterParent = NULL;
 
-    delete mpNameParent;
+    JKR_DELETE(mpNameParent);
     mpNameParent = NULL;
 
-    delete mpCircle;
+    JKR_DELETE(mpCircle);
     mpCircle = NULL;
 
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
 
-    delete mpItemExplain;
+    JKR_DELETE(mpItemExplain);
     mpItemExplain = NULL;
 
     dComIfGp_getRingResArchive()->removeResourceAll();

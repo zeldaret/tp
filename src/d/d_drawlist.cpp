@@ -875,7 +875,7 @@ void dDlst_blo_c::draw() {
 
 // stand-in for a function that pulls in a bunch of inline functions but was presumably stripped
 static void dummy_misc(J2DAnmBase* anmBase, J2DPicture* picture, J2DPane* pane, J2DScreen* screen) {
-    delete anmBase;
+    JKR_DELETE(anmBase);
     picture->setBlack(JUtility::TColor(0, 0, 0, 0));
     picture->setWhite(JUtility::TColor(0, 0, 0, 0));
     pane->getTypeID();
@@ -1020,7 +1020,7 @@ static J3DDrawBuffer* J3DDrawBuffer__create(u32 size) {
         if (error == kJ3DError_Success) {
             return buffer;
         }
-        delete buffer;
+        JKR_DELETE(buffer);
     }
     return NULL;
 }
@@ -1754,7 +1754,7 @@ dDlst_list_c::~dDlst_list_c() {
         J3DDrawBuffer* tmp = *buffer;
         buffer++;
 
-        delete tmp;
+        JKR_DELETE(tmp);
     }
 }
 

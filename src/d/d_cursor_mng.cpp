@@ -242,7 +242,7 @@ BOOL dCsr_mng_c::list_c::isEntry(const node_c* i_node) const {
 
 dCsr_mng_c::bloObj_c::~bloObj_c() {
     if (m_panes != NULL) {
-        delete[] m_panes;
+        JKR_DELETE_ARRAY(m_panes);
         m_panes = NULL;
     }
     m_screen = NULL;

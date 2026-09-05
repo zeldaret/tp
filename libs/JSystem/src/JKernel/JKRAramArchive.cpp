@@ -47,11 +47,11 @@ JKRAramArchive::~JKRAramArchive() {
         }
 
         if (mDvdFile != NULL) {
-            delete mDvdFile;
+            JKR_DELETE(mDvdFile);
         }
 
         if (mBlock != NULL) {
-            delete mBlock;
+            JKR_DELETE(mBlock);
         }
 
         JKRFileLoader::sVolumeList.remove(&mFileLoaderLink);
@@ -182,7 +182,7 @@ cleanup:
     if (mMountMode == 0) {
         OS_REPORT(":::[%s: %d] Cannot alloc memory\n", __FILE__, 415);
         if (mDvdFile != NULL) {
-            delete mDvdFile;
+            JKR_DELETE(mDvdFile);
         }
         return false;
     }

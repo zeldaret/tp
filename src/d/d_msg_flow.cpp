@@ -2284,7 +2284,7 @@ int dMsgFlow_c::event027(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
     // !@bug aParam8 is undersized; getParam always writes 4 bytes, stomping the
     // 2 bytes past the buffer. Harmless on GC/Wii (MWCC stack layout absorbs it).
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     u8 aParam8[4];
 #else
     u8 aParam8[2];

@@ -1232,7 +1232,7 @@ int daAlink_c::procSwimHookshotSubjectInit() {
     mProcVar4.field_0x3010 = 0;
     field_0x30d0 = 0;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     setHookshotReadyMaterial();
     #endif
 

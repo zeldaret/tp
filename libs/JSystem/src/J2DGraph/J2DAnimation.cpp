@@ -9,6 +9,10 @@
 #include "JSystem/JKernel/JKRHeap.h"
 #include <dolphin/os.h>
 
+J2DAnmTexPattern::J2DAnmTexPatternTIMGPointer::~J2DAnmTexPatternTIMGPointer() {
+    JKR_DELETE(mPalette);
+}
+
 template<typename T>
 f32 J2DGetKeyFrameInterpolation(f32 param_0, J3DAnmKeyTableBase* param_1, T* param_2) {
     J3D_PANIC(101, param_2, "Error : null pointer.");
@@ -586,7 +590,7 @@ void J2DAnmTexPattern::searchUpdateMaterialID(J2DScreen* pScreen) {
                 mUpdateMaterialID[entry] = 0xFFFF;
             }
         }
-        delete[] mTIMGPtrArray;
+        JKR_DELETE_ARRAY(mTIMGPtrArray);
         mTIMGPtrArray = JKR_NEW_ARRAY(J2DAnmTexPatternTIMGPointer, pScreen->mTexRes->mCount);
         if (mTIMGPtrArray != NULL) {
             JUTResReference resRef;

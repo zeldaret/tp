@@ -17,7 +17,7 @@ J3DPacket* dDbVw_setDrawPacketList(J3DPacket* i_packet, int i_bufferType) {
     }
 
     if (l_drawPacketListNum >= 1000) {
-        delete (void*)i_packet;
+        JKR_DELETE((void*)i_packet);
         return NULL;
     }
 
@@ -28,7 +28,7 @@ J3DPacket* dDbVw_setDrawPacketList(J3DPacket* i_packet, int i_bufferType) {
 
 void dDbVw_deleteDrawPacketList() {
     for (int i = 0; i < l_drawPacketListNum; i++) {
-        delete (void*)l_drawPacketList[i];
+        JKR_DELETE((void*)l_drawPacketList[i]);
     }
 
     l_drawPacketListNum = 0;

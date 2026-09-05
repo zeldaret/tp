@@ -22,6 +22,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/helpers/string.hpp"
+#endif
+
 void dStage_nextStage_c::set(const char* i_stage, s8 i_roomId, s16 i_point, s8 i_layer, s8 i_wipe,
                              u8 i_speed) {
     if (!enabled) {
@@ -147,7 +151,13 @@ static int dStage_RoomKeepDoorInit(dStage_dt_c* i_stage, void* i_data, int entry
 }
 
 void dStage_startStage_c::set(const char* i_Name, s8 i_RoomNo, s16 i_Point, s8 i_Layer) {
+#if PLATFORM_PC
+    if (mName != i_Name) {
+        SAFE_STRCPY(mName, i_Name);
+    }
+#else
     strcpy(mName, i_Name);
+#endif
     mRoomNo = i_RoomNo;
     mPoint = i_Point;
     mLayer = i_Layer;

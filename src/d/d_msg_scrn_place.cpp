@@ -76,20 +76,20 @@ dMsgScrnPlace_c::dMsgScrnPlace_c() {
 }
 
 dMsgScrnPlace_c::~dMsgScrnPlace_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
-    delete mpFontParent;
+    JKR_DELETE(mpFontParent);
     mpFontParent = NULL;
 
-    delete mpBaseParent;
+    JKR_DELETE(mpBaseParent);
     mpBaseParent = NULL;
 
     for (int i = 0; i < 7; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
     }
 

@@ -23,6 +23,36 @@ set(GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 option(USE_CPM "Fallback to CPM if a dependency isn't found" ON)
 option(USE_TRACY "Enable Tracy profiler (requires having Tracy installed)" OFF)
 option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
+option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+
+# =============================================================================
+# Sanitizers (Undefined Behavior & Addresses)
+# =============================================================================
+
+if(ENABLE_ASAN OR ENABLE_UBSAN)
+    add_library(sanitizers INTERFACE)
+
+    if(ENABLE_ASAN)
+        target_compile_options(sanitizers INTERFACE
+            -fsanitize=address
+            -fno-omit-frame-pointer
+        )
+        target_link_options(sanitizers INTERFACE
+            -fsanitize=address
+        )
+    endif()
+
+    if(ENABLE_UBSAN)
+        target_compile_options(sanitizers INTERFACE
+            -fsanitize=undefined
+        )
+        target_link_options(sanitizers INTERFACE
+            -fsanitize=undefined
+        )
+    endif()
+endif()
 
 # =============================================================================
 # Source Files
@@ -182,15 +212,11 @@ if(WIN32 AND NOT CR_DXC_RUNTIME_DLL)
     else()
         message(WARNING
             "No SPIR-V capable dxcompiler.dll found - the Vulkan backend will fail to "
-            "compile shaders at runtime (OpenGL is unaffected; run with --backend opengl).
-"
-            "Fix by any one of:
-"
-            "  - install the Vulkan SDK (provides Bin/dxcompiler.dll)
-"
+            "compile shaders at runtime (OpenGL is unaffected; run with --backend opengl).\n"
+            "Fix by any one of:\n"
+            "  - install the Vulkan SDK (provides Bin/dxcompiler.dll)\n"
             "  - drop a SPIR-V capable dxcompiler.dll in "
-            "pc/thirdparty/dxc/${_cr_dxc_arch_dir}/ (from the DirectXShaderCompiler releases)
-"
+            "pc/thirdparty/dxc/${_cr_dxc_arch_dir}/ (from the DirectXShaderCompiler releases)\n"
             "  - configure with -DCR_DXC_RUNTIME_DLL=<path to dxcompiler.dll>")
     endif()
 endif()

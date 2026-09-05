@@ -575,12 +575,12 @@ dCamSetup_c::dCamSetup_c() {
     field_0x15c = 0.0f;
     field_0x160 = 0.0f;
     mDebugFlags |= (u16)0x800;
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
     mWaitRollTimer = 120;
 #else
     mWaitRollTimer = 20;
 #endif
-#if PLATFORM_GCN
+#if PLATFORM_GCN || PLATFORM_PC
     mWaitRollSpeed = 0.02f;
 #else
     mWaitRollSpeed = 0.05f;

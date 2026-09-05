@@ -78,73 +78,73 @@ dMenu_Letter_c::dMenu_Letter_c(JKRExpHeap* i_heap, STControl* i_stick, CSTContro
 
 
 dMenu_Letter_c::~dMenu_Letter_c() {
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
 
-    delete mpArrow;
+    JKR_DELETE(mpArrow);
     mpArrow = NULL;
 
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
 
-    delete mpMenuScreen;
+    JKR_DELETE(mpMenuScreen);
     mpMenuScreen = NULL;
 
-    delete mpMenuDMYScreen;
+    JKR_DELETE(mpMenuDMYScreen);
     mpMenuDMYScreen = NULL;
 
-    delete mpBaseScreen;
+    JKR_DELETE(mpBaseScreen);
     mpBaseScreen = NULL;
 
-    delete mpSdwScreen;
+    JKR_DELETE(mpSdwScreen);
     mpSdwScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpLetterScreen[i];
+        JKR_DELETE(mpLetterScreen[i]);
         mpLetterScreen[i] = NULL;
 
-        delete field_0x2ec[i];
+        JKR_DELETE(field_0x2ec[i]);
         field_0x2ec[i] = NULL;
 
         if (field_0x2f4[i] != NULL) {
-            delete field_0x2f4[i];
+            JKR_DELETE(field_0x2f4[i]);
             field_0x2f4[i] = NULL;
         }
 
-        delete mpTextParent[i];
+        JKR_DELETE(mpTextParent[i]);
         mpTextParent[i] = NULL;
     }
 
-    delete mpLineParent;
+    JKR_DELETE(mpLineParent);
     mpLineParent = NULL;
 
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpParent[i];
+        JKR_DELETE(mpParent[i]);
         mpParent[i] = NULL;
     }
 
     for (int i = 0; i < 6; i++) {
-        delete mpLetterParent[i];
+        JKR_DELETE(mpLetterParent[i]);
         mpLetterParent[i] = NULL;
     }
 
-    delete mpDMYParent;
+    JKR_DELETE(mpDMYParent);
     mpDMYParent = NULL;
 
-    delete mpIconScreen;
+    JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i] != NULL) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
 
         if (mpButtonText[i] != NULL) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }
@@ -311,7 +311,7 @@ int dMenu_Letter_c::_open() {
         if (mpMount->sync() != 0) {
             if (!mpArchive) {
                 mpArchive = (JKRArchive*)mpMount->getArchive();
-                delete mpMount;
+                JKR_DELETE(mpMount);
                 mpMount = NULL;
                 _create();
             }

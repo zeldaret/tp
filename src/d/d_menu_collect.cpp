@@ -132,81 +132,81 @@ void dMenu_Collect2D_c::_create() {
 void dMenu_Collect2D_c::_delete() {
     mpHeap->getTotalFreeSize();
     dMeter2Info_setCollectCursorPosXY(mCursorX, mCursorY);
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
-    delete mpScreenIcon;
+    JKR_DELETE(mpScreenIcon);
     mpScreenIcon = NULL;
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i]) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
         if (mpButtonText[i]) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }
-    delete mpDraw2DTop;
+    JKR_DELETE(mpDraw2DTop);
     mpDraw2DTop = NULL;
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
     JKRHeap* heap = mDoExt_setCurrentHeap(mpSubHeap);
     if (mpSaveScrn) {
         mpSaveScrn->_delete();
-        delete mpSaveScrn;
+        JKR_DELETE(mpSaveScrn);
         mpSaveScrn = NULL;
         mpSubHeap->freeAll();
     }
     if (mpOptionScrn) {
         mpOptionScrn->_delete();
-        delete mpOptionScrn;
+        JKR_DELETE(mpOptionScrn);
         mpOptionScrn = NULL;
         mpSubHeap->freeAll();
     }
     if (mpLetterScrn) {
-        delete mpLetterScrn;
+        JKR_DELETE(mpLetterScrn);
         mpLetterScrn = NULL;
         mpSubHeap->freeAll();
     }
     if (mpFishingScrn) {
-        delete mpFishingScrn;
+        JKR_DELETE(mpFishingScrn);
         mpFishingScrn = NULL;
         mpSubHeap->freeAll();
     }
     if (mpSkillScrn) {
-        delete mpSkillScrn;
+        JKR_DELETE(mpSkillScrn);
         mpSkillScrn = NULL;
         mpSubHeap->freeAll();
     }
     if (mpInsectScrn) {
-        delete mpInsectScrn;
+        JKR_DELETE(mpInsectScrn);
         mpInsectScrn = NULL;
         mpSubHeap->freeAll();
     }
     mDoExt_setCurrentHeap(heap);
-    delete mpAnmKey;
+    JKR_DELETE(mpAnmKey);
     mpAnmKey = NULL;
     for (int i = 0; i < 7; i++) {
         for (int j = 0; j < 6; j++) {
             if (mpSelPm[i][j]) {
-                delete mpSelPm[i][j];
+                JKR_DELETE(mpSelPm[i][j]);
                 mpSelPm[i][j] = NULL;
             }
         }
     }
-    delete mpLinkPm;
+    JKR_DELETE(mpLinkPm);
     mpLinkPm = NULL;
-    delete mpMaskPm;
+    JKR_DELETE(mpMaskPm);
     mpMaskPm = NULL;
-    delete mpModelBg;
+    JKR_DELETE(mpModelBg);
     mpModelBg = NULL;
-    delete mpHeartParent;
+    JKR_DELETE(mpHeartParent);
     mpHeartParent = NULL;
-    delete mpHeartPiece;
+    JKR_DELETE(mpHeartPiece);
     mpHeartPiece = NULL;
     dComIfGp_getCollectResArchive()->removeResourceAll();
 }
@@ -1538,38 +1538,38 @@ void dMenu_Collect2D_c::wait_init() {
 
     if (mpSaveScrn != NULL) {
         mpSaveScrn->_delete();
-        delete mpSaveScrn;
+        JKR_DELETE(mpSaveScrn);
         mpSaveScrn = NULL;
         mpSubHeap->freeAll();
     }
 
     if (mpOptionScrn != NULL) {
         mpOptionScrn->_delete();
-        delete mpOptionScrn;
+        JKR_DELETE(mpOptionScrn);
         mpOptionScrn = NULL;
         mpSubHeap->freeAll();
     }
 
     if (mpLetterScrn != NULL) {
-        delete mpLetterScrn;
+        JKR_DELETE(mpLetterScrn);
         mpLetterScrn = NULL;
         mpSubHeap->freeAll();
     }
 
     if (mpFishingScrn != NULL) {
-        delete mpFishingScrn;
+        JKR_DELETE(mpFishingScrn);
         mpFishingScrn = NULL;
         mpSubHeap->freeAll();
     }
 
     if (mpSkillScrn != NULL) {
-        delete mpSkillScrn;
+        JKR_DELETE(mpSkillScrn);
         mpSkillScrn = NULL;
         mpSubHeap->freeAll();
     }
 
     if (mpInsectScrn != NULL) {
-        delete mpInsectScrn;
+        JKR_DELETE(mpInsectScrn);
         mpInsectScrn = NULL;
         mpSubHeap->freeAll();
     }
@@ -2622,11 +2622,11 @@ dMenu_Collect_c::dMenu_Collect_c(JKRExpHeap* param_0, STControl* param_1, CSTCon
 
 dMenu_Collect_c::~dMenu_Collect_c() {
     if (mpCollect2D) {
-        delete mpCollect2D;
+        JKR_DELETE(mpCollect2D);
         mpCollect2D = NULL;
     }
     if (mpCollect3D) {
-        delete mpCollect3D;
+        JKR_DELETE(mpCollect3D);
         mpCollect3D = NULL;
     }
 }

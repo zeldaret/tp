@@ -32,7 +32,7 @@ void dMpath_n::dTexObjAggregate_c::create() {
 
 void dMpath_n::dTexObjAggregate_c::remove() {
     for (int i = 0; i < 7; i++) {
-        delete mp_texObj[i];
+        JKR_DELETE(mp_texObj[i]);
         mp_texObj[i] = NULL;
     }
 }
@@ -218,7 +218,7 @@ bool dMpath_HIO_file_base_c::readBinaryFile(const char* param_1)  {
         copyReadBufToData(buf, r28);
         OSReport("write read success!::%6d\n", r28);
         result = true;
-        delete[] buf;
+        JKR_DELETE_ARRAY(buf);
         buf = NULL;
         file.close();
     } else {
@@ -295,6 +295,9 @@ void dDrawPath_c::rendering(dDrawPath_c::floor_class const* p_floor) {
 void dDrawPath_c::rendering(dDrawPath_c::room_class const* room) {
     JUT_ASSERT(1043, room != NULL);
     if (room != NULL) {
+#if PLATFORM_PC
+        GXSetArrayNativeEndian_PC(true);
+#endif
         GXSetArray(GX_VA_POS, room->mpFloatData, 8);
         floor_class* floor = room->mpFloor;
 
@@ -306,6 +309,9 @@ void dDrawPath_c::rendering(dDrawPath_c::room_class const* room) {
                 floor++;
             }
         }
+#if PLATFORM_PC
+        GXSetArrayNativeEndian_PC(false);
+#endif
     }
 }
 

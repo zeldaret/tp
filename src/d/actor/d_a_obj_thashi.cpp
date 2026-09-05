@@ -102,8 +102,8 @@ static int daObjTHASHI_Delete(daObjTHASHI_c* i_this) {
 
 // stripped function to move dtor weak ordering
 static void strippedFunc3(cXyz* a, csXyz* b) {
-    delete[] b;
-    delete[] a;
+    JKR_DELETE_ARRAY(b);
+    JKR_DELETE_ARRAY(a);
 }
 
 void daObjTHASHI_c::setBaseMtx() {

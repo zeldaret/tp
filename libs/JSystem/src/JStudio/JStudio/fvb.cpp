@@ -375,7 +375,7 @@ TObject* TFactory::create(data::TParse_TBlock const& rBlock) {
 }
 
 void TFactory::destroy(TObject* pObject) {
-    delete pObject;
+    JKR_DELETE(pObject);
 }
 
 TParse::TParse(TControl* pControl) : pControl_(pControl) {

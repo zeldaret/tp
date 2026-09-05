@@ -53,11 +53,11 @@ dJprev_c::dJprev_c(JStudio::TControl* param_1, const JUTGamePad& param_2) {
 
 dJprev_c::~dJprev_c() {
     mDoHIO_deleteChild(mHIOId);
-    delete mControl;
+    JKR_DELETE(mControl);
     mHeap->destroy();
-    delete m_parse;
-    delete mFont;
-    delete mOrthoGraph;
+    JKR_DELETE(m_parse);
+    JKR_DELETE(mFont);
+    JKR_DELETE(mOrthoGraph);
     m_myObj = NULL;
 }
 
@@ -69,7 +69,7 @@ void dJprev_c::create(JStudio::TControl* pControl, const JUTGamePad& pad) {
 
 void dJprev_c::remove() {
     JUT_ASSERT(147, m_myObj != NULL);
-    delete m_myObj;
+    JKR_DELETE(m_myObj);
 }
 
 void dJprev_c::update() {

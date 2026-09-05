@@ -80,7 +80,7 @@ BOOL JKRAramPiece::orderSync(int direction, u32 source, u32 destination, u32 len
     JKRAMCommand* command =
         JKRAramPiece::orderAsync(direction, source, destination, length, block, NULL);
     BOOL result = JKRAramPiece::sync(command, 0);
-    delete command;
+    JKR_DELETE(command);
 
     unlock();
     return result;
@@ -132,9 +132,9 @@ JKRAMCommand::JKRAMCommand() : mPieceLink(this), field_0x30(this) {
 
 JKRAMCommand::~JKRAMCommand() {
     if (field_0x8C)
-        delete field_0x8C;
+        JKR_DELETE(field_0x8C);
     if (field_0x90)
-        delete field_0x90;
+        JKR_DELETE(field_0x90);
 
     if (field_0x94)
         JKRFree(field_0x94);

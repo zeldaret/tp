@@ -342,7 +342,7 @@ static int dScnRoom_Delete(room_of_scene_class* i_this) {
             return 0;
         }
 
-        delete bgp;
+        JKR_DELETE(bgp);
         dStage_roomControl_c::setBgp(roomNo, NULL);
     }
     #endif

@@ -54,7 +54,7 @@ JKRCompArchive::~JKRCompArchive() {
     }
 
     if (mDvdFile != NULL) {
-        delete mDvdFile;
+        JKR_DELETE(mDvdFile);
     }
 
     sVolumeList.remove(&mFileLoaderLink);
@@ -211,7 +211,7 @@ bool JKRCompArchive::open(s32 entryNum) {
     if (mMountMode == 0) {
         OS_REPORT(":::[%s: %d] Cannot alloc memory in mounting CompArchive\n", __FILE__, 567);
         if(mDvdFile != NULL) {
-            delete mDvdFile;
+            JKR_DELETE(mDvdFile);
         }
         return false;
     }

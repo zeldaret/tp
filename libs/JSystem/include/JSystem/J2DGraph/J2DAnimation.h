@@ -3,6 +3,7 @@
 
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/J3DGraphAnimator/J3DAnimation.h"
+#include "JSystem/JKernel/JKRHeap.h"
 
 typedef struct _GXColor GXColor;
 typedef struct _GXColorS10 GXColorS10;
@@ -285,9 +286,7 @@ public:
             mRes = NULL;
             mPalette = NULL;
         }
-        ~J2DAnmTexPatternTIMGPointer() {
-            delete mPalette;
-        }
+        ~J2DAnmTexPatternTIMGPointer();
 
         /* 0x0 */ ResTIMG* mRes;
         /* 0x4 */ JUTPalette* mPalette;
@@ -306,7 +305,7 @@ public:
     ResTIMG* getResTIMG(u16) const;
     JUTPalette* getPalette(u16) const;
 
-    virtual ~J2DAnmTexPattern() { delete[] mTIMGPtrArray; }
+    virtual ~J2DAnmTexPattern() { JKR_DELETE_ARRAY(mTIMGPtrArray); }
     virtual void searchUpdateMaterialID(J2DScreen*);
     u16 getUpdateMaterialNum() const { return mUpdateMaterialNum; }
     u16 getUpdateMaterialID(u16 i) const {

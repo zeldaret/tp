@@ -141,19 +141,19 @@ void dMeterString_c::draw() {
 }
 
 int dMeterString_c::_delete() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpGetInBck;
+    JKR_DELETE(mpGetInBck);
     mpGetInBck = NULL;
 
-    delete mpParentPane;
+    JKR_DELETE(mpParentPane);
     mpParentPane = NULL;
 
-    delete mpRootPane;
+    JKR_DELETE(mpRootPane);
     mpRootPane = NULL;
 
-    delete mpTextPane;
+    JKR_DELETE(mpTextPane);
     mpTextPane = NULL;
 
     if (field_0x28 != 0) {

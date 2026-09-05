@@ -75,7 +75,7 @@ bool daGrass_c::createGrass() {
 
 void daGrass_c::deleteGrass() {
     if (m_grass != NULL) {
-        delete m_grass;
+        JKR_DELETE(m_grass);
         m_grass = NULL;
     }
 }
@@ -115,7 +115,7 @@ bool daGrass_c::createFlower() {
 
 void daGrass_c::deleteFlower() {
     if (m_flower != NULL) {
-        delete m_flower;
+        JKR_DELETE(m_flower);
         m_flower = NULL;
     }
 }

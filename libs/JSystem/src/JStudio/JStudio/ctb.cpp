@@ -76,7 +76,7 @@ JStudio::ctb::TObject* JStudio::ctb::TFactory::create(JStudio::ctb::data::TParse
 }
 
 void JStudio::ctb::TFactory::destroy(JStudio::ctb::TObject* param_0) {
-    delete param_0;
+    JKR_DELETE(param_0);
 }
 
 // NONMATCHING TParse_header_block vtable location
