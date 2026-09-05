@@ -2288,6 +2288,11 @@ void dMsgObject_c::setStatus(u16 status) {
 }
 
 u16 dMsgObject_c::getStatus() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->getStatusLocal();
 }
 
