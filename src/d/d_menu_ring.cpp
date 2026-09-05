@@ -447,7 +447,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
                 mpSelectItemTexBuf[i][j][k] = NULL;
             }
             if (mpSelectItemTex[i][j] != NULL) {
-                delete mpSelectItemTex[i][j];
+                JKR_DELETE(mpSelectItemTex[i][j]);
                 mpSelectItemTex[i][j] = NULL;
             }
         }
@@ -455,7 +455,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
 
     for (int i = 0; i < 3; i++) {
         if (mpItemNumTex[i] != NULL) {
-            delete mpItemNumTex[i];
+            JKR_DELETE(mpItemNumTex[i]);
             mpItemNumTex[i] = NULL;
         }
     }
@@ -471,7 +471,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
 
     for (int i = 0; i < 10; i++) {
         if (mpTextParent[i] != NULL) {
-            delete mpTextParent[i];
+            JKR_DELETE(mpTextParent[i]);
             mpTextParent[i] = NULL;
         }
     }
@@ -479,7 +479,7 @@ dMenu_Ring_c::~dMenu_Ring_c() {
     for (int i = 0; i < MAX_ITEM_SLOTS; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpItemTex[i][j] != NULL) {
-                delete mpItemTex[i][j];
+                JKR_DELETE(mpItemTex[i][j]);
                 mpItemTex[i][j] = NULL;
             }
 

@@ -602,7 +602,7 @@ void daPasserMng_c::create_init() {
                                                        -1, 0);
             currentChildIndex = (currentChildIndex + 1) % getMaxNum();
         }
-        delete [] arr;
+        JKR_DELETE_ARRAY(arr);
     }
 }
 

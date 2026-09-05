@@ -237,17 +237,17 @@ dMsgScrnHowl_c::~dMsgScrnHowl_c() {
     mpPmP_c = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpButtonIcon[i];
+        JKR_DELETE(mpButtonIcon[i]);
         mpButtonIcon[i] = NULL;
-        delete mpButtonText[i];
+        JKR_DELETE(mpButtonText[i]);
         mpButtonText[i] = NULL;
     }
     for (int i = 0; i < 3; i++) {
-        delete mpLineH[i];
+        JKR_DELETE(mpLineH[i]);
         mpLineH[i] = NULL;
     }
     for (int i = 0; i < 7; i++) {
-        delete mpLineV[i];
+        JKR_DELETE(mpLineV[i]);
         mpLineV[i] = NULL;
     }
     JKR_DELETE(mpABase);
@@ -261,7 +261,7 @@ dMsgScrnHowl_c::~dMsgScrnHowl_c() {
     JKR_DELETE(mpTopBall);
     mpTopBall = NULL;
     for (int i = 0; i < 5; i++) {
-        delete mpTopBallTail[i];
+        JKR_DELETE(mpTopBallTail[i]);
         mpTopBallTail[i] = NULL;
     }
     JKR_DELETE(mpWaveTex);

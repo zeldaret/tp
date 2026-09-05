@@ -201,7 +201,7 @@ void JKRFileCache::removeResourceAll(void) {
     while (iterator != mCacheBlockList.getEnd()) {
         JKRFreeToHeap(mParentHeap, iterator->mMemoryPtr);
         mCacheBlockList.remove(&iterator.getObject()->mCacheBlockLink);
-        delete (iterator++).getObject();
+        JKR_DELETE((iterator++).getObject());
     }
 }
 

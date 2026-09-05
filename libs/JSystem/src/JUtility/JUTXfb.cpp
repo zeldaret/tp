@@ -44,7 +44,7 @@ JUTXfb::~JUTXfb() {
 
 void JUTXfb::delXfb(int xfbIdx) {
     if (mXfbAllocated[xfbIdx] && mBuffer[xfbIdx]) {
-        delete mBuffer[xfbIdx];
+        JKR_DELETE(mBuffer[xfbIdx]);
     }
 }
 

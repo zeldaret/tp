@@ -23,7 +23,7 @@ JASTrack::TList JASTrack::sTrackList;
 JASTrack::~JASTrack() {
     JUT_ASSERT(70, mStatus != STATUS_RUN);
     for (int i = 1; i < 4; i++) {
-        delete mChannelMgrs[i];
+        JKR_DELETE(mChannelMgrs[i]);
     }
 }
 
@@ -44,7 +44,7 @@ void JASTrack::setChannelMgrCount(u32 count) {
     }
     for (u32 i = mChannelMgrCount; i < 4; i++) {
         if (mChannelMgrs[i] != NULL) {
-            delete mChannelMgrs[i];
+            JKR_DELETE(mChannelMgrs[i]);
             mChannelMgrs[i] = NULL;
         }
     }
@@ -81,7 +81,7 @@ void JASTrack::init() {
     mChannelMgrCount = 1;
     for (int i = 1; i < 4; i++) {
         if (mChannelMgrs[i] != NULL) {
-            delete mChannelMgrs[i];
+            JKR_DELETE(mChannelMgrs[i]);
             mChannelMgrs[i] = NULL;
         }
     }
@@ -794,7 +794,7 @@ void JASTrack::TList::seqMain() {
         if (seqMainRes < 0) {
             Remove(&*it);
             if (it->mFlags.autoDelete) {
-                delete &*it;
+                JKR_DELETE(&*it);
             }
         }
     }
@@ -811,7 +811,7 @@ void JASTrack::TList::seqMain() {
         if (seqMainRes < 0) {
             Remove(&*it);
             if (it->mFlags.autoDelete) {
-                delete &*it;
+                JKR_DELETE(&*it);
             }
         }
         it = it2;

@@ -90,7 +90,7 @@ dMenu_Insect_c::~dMenu_Insect_c() {
     mpParent = NULL;
 
     for (int i = 0; i < MAX_INSECT_NUM; i++) {
-        delete mpINSParent[i];
+        JKR_DELETE(mpINSParent[i]);
         mpINSParent[i] = NULL;
     }
 
@@ -101,7 +101,7 @@ dMenu_Insect_c::~dMenu_Insect_c() {
     mpExpParent = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpExpSubWin[i];
+        JKR_DELETE(mpExpSubWin[i]);
         mpExpSubWin[i] = NULL;
     }
 
@@ -113,12 +113,12 @@ dMenu_Insect_c::~dMenu_Insect_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i] != NULL) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
 
         if (mpButtonText[i] != NULL) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }

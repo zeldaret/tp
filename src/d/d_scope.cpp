@@ -72,7 +72,7 @@ dScope_c::~dScope_c() {
 
     for (int i = 0; i < 3; i++) {
         if (mHawkEyePanes[i] != NULL) {
-            delete mHawkEyePanes[i];
+            JKR_DELETE(mHawkEyePanes[i]);
             mHawkEyePanes[i] = NULL;
         }
     }
@@ -90,7 +90,7 @@ dScope_c::~dScope_c() {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 2; j++) {
             if (mZoomInOutPanes[i][j] != NULL) {
-                delete mZoomInOutPanes[i][j];
+                JKR_DELETE(mZoomInOutPanes[i][j]);
                 mZoomInOutPanes[i][j] = NULL;
             }
         }

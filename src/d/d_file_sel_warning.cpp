@@ -25,8 +25,8 @@ dFile_warning_c::dFile_warning_c(JKRArchive* i_archive, u8 param_1) {
 }
 
 dFile_warning_c::~dFile_warning_c() {
-    delete mFileWarn.mMsgString;
-    delete mFileWarn.Scr;
+    JKR_DELETE(mFileWarn.mMsgString);
+    JKR_DELETE(mFileWarn.Scr);
     JKR_DELETE(field_0x24);
     JKR_DELETE(mpRootPane);
 

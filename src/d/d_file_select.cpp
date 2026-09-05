@@ -138,37 +138,37 @@ dFile_select_c::~dFile_select_c() {
     int i;
 
     for (i = 0; i < 3; i++) {
-        delete mSelFileMoyoPane[i];
-        delete mSelFileGoldPane[i];
-        delete mSelFileGold2Pane[i];
-        delete m3mSelPane_mo[i];
-        delete m3mSelPane_g[i];
-        delete m3mSelPane_gr[i];
-        delete m3mSelTextPane[i];
-        delete mSelFilePane_Book_l[i];
-        delete mDeleteEfPane[i];
-        delete mCopyEfPane[i];
-        delete mSelFilePanes[i];
-        delete m3mSelPane[i];
-        delete mFileInfo[i];
+        JKR_DELETE(mSelFileMoyoPane[i]);
+        JKR_DELETE(mSelFileGoldPane[i]);
+        JKR_DELETE(mSelFileGold2Pane[i]);
+        JKR_DELETE(m3mSelPane_mo[i]);
+        JKR_DELETE(m3mSelPane_g[i]);
+        JKR_DELETE(m3mSelPane_gr[i]);
+        JKR_DELETE(m3mSelTextPane[i]);
+        JKR_DELETE(mSelFilePane_Book_l[i]);
+        JKR_DELETE(mDeleteEfPane[i]);
+        JKR_DELETE(mCopyEfPane[i]);
+        JKR_DELETE(mSelFilePanes[i]);
+        JKR_DELETE(m3mSelPane[i]);
+        JKR_DELETE(mFileInfo[i]);
     }
 
     JKR_DELETE(mBaseMovePane);
 
     for (i = 0; i < 2; i++) {
-        delete mYnSelPane[i];
-        delete mYnSelPane_m[i];
-        delete mYnSelPane_g[i];
-        delete mYnSelPane_gr[i];
-        delete mHeaderTxtPane[i];
-        delete mErrorMsgTxtPane[i];
-        delete mYnSelTxtPane[i];
-        delete mCpFileInfo[i];
-        delete mCpSelPane[i];
-        delete mCpSelPane_moyo[i];
-        delete mCpSelPane_gold[i];
-        delete mCpSelPane_gold2[i];
-        delete mCpSelPane_book[i];
+        JKR_DELETE(mYnSelPane[i]);
+        JKR_DELETE(mYnSelPane_m[i]);
+        JKR_DELETE(mYnSelPane_g[i]);
+        JKR_DELETE(mYnSelPane_gr[i]);
+        JKR_DELETE(mHeaderTxtPane[i]);
+        JKR_DELETE(mErrorMsgTxtPane[i]);
+        JKR_DELETE(mYnSelTxtPane[i]);
+        JKR_DELETE(mCpFileInfo[i]);
+        JKR_DELETE(mCpSelPane[i]);
+        JKR_DELETE(mCpSelPane_moyo[i]);
+        JKR_DELETE(mCpSelPane_gold[i]);
+        JKR_DELETE(mCpSelPane_gold2[i]);
+        JKR_DELETE(mCpSelPane_book[i]);
     }
 
     JKR_DELETE(mBbtnPane);

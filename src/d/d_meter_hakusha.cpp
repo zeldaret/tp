@@ -154,7 +154,7 @@ void dMeterHakusha_c::draw() {
 
 int dMeterHakusha_c::_delete() {
     for (int i = 0; i < 6; i++) {
-        delete mpHakushaPos[i];
+        JKR_DELETE(mpHakushaPos[i]);
         mpHakushaPos[i] = NULL;
     }
 

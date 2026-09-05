@@ -2370,7 +2370,7 @@ bool dMenu_Fmap_c::removeAreaData() {
     for (int i = 0; i < 8; i++) {
         if (mpRegionData[i] != NULL) {
             if (mpRegionData[i] != NULL) {
-                delete mpRegionData[i];
+                JKR_DELETE(mpRegionData[i]);
             }
             mpRegionData[i] = NULL;
         }

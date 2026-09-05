@@ -501,36 +501,36 @@ void dMenu_save_c::_delete() {
     }
 
     if (mSaveSel.mMsgString != NULL) {
-        delete mSaveSel.mMsgString;
+        JKR_DELETE(mSaveSel.mMsgString);
     }
 
     if (mSaveSel.Scr != NULL) {
-        delete mSaveSel.Scr;
+        JKR_DELETE(mSaveSel.Scr);
     }
 
     for (int i = 0; i < 3; i++) {
         if (mpSelWakuMoyo[i] != NULL) {
-            delete mpSelWakuMoyo[i];
+            JKR_DELETE(mpSelWakuMoyo[i]);
         }
 
         if (mpSelWakuGold[i] != NULL) {
-            delete mpSelWakuGold[i];
+            JKR_DELETE(mpSelWakuGold[i]);
         }
 
         if (mpSelWakuGold2[i] != NULL) {
-            delete mpSelWakuGold2[i];
+            JKR_DELETE(mpSelWakuGold2[i]);
         }
 
         if (mpBookWaku[i] != NULL) {
-            delete mpBookWaku[i];
+            JKR_DELETE(mpBookWaku[i]);
         }
 
         if (mpSelData[i] != NULL) {
-            delete mpSelData[i];
+            JKR_DELETE(mpSelData[i]);
         }
 
         if (mFileInfo[i] != NULL) {
-            delete mFileInfo[i];
+            JKR_DELETE(mFileInfo[i]);
         }
     }
 
@@ -540,31 +540,31 @@ void dMenu_save_c::_delete() {
 
     for (int i = 0; i < 2; i++) {
         if (mpNoYes[i] != NULL) {
-            delete mpNoYes[i];
+            JKR_DELETE(mpNoYes[i]);
         }
 
         if (mNoYesBase[i] != NULL) {
-            delete mNoYesBase[i];
+            JKR_DELETE(mNoYesBase[i]);
         }
 
         if (mNoYesGold[i] != NULL) {
-            delete mNoYesGold[i];
+            JKR_DELETE(mNoYesGold[i]);
         }
 
         if (mNoYesGold2[i] != NULL) {
-            delete mNoYesGold2[i];
+            JKR_DELETE(mNoYesGold2[i]);
         }
 
         if (mpHeaderTxtPane[i] != NULL) {
-            delete mpHeaderTxtPane[i];
+            JKR_DELETE(mpHeaderTxtPane[i]);
         }
 
         if (mpErrTxtPane[i] != NULL) {
-            delete mpErrTxtPane[i];
+            JKR_DELETE(mpErrTxtPane[i]);
         }
 
         if (mpNoYesTxt[i] != NULL) {
-            delete mpNoYesTxt[i];
+            JKR_DELETE(mpNoYesTxt[i]);
         }
     }
 

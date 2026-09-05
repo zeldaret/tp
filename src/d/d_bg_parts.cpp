@@ -242,7 +242,7 @@ void dBgp_c::share_c::reset() {
         for (u16 i = 0; i < mModelData->getMaterialNum(); i++) {
             J3DMaterial* material = mModelData->getMaterialNodePointer(i);
             if (material->getMaterialAnm() != NULL) {
-                delete material->getMaterialAnm();
+                JKR_DELETE(material->getMaterialAnm());
             }
         }
 

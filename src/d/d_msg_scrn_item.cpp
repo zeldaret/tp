@@ -299,7 +299,7 @@ dMsgScrnItem_c::~dMsgScrnItem_c() {
             mpItemTex[i] = NULL;
         }
         if (mpItemPane[i] != NULL) {
-            delete mpItemPane[i];
+            JKR_DELETE(mpItemPane[i]);
             mpItemPane[i] = NULL;
         }
     }
@@ -320,24 +320,24 @@ dMsgScrnItem_c::~dMsgScrnItem_c() {
     JKR_DELETE(mpArw_c);
     mpArw_c = NULL;
     for (int i = 0; i < 2; i++) {
-        delete mpMg_c[i];
+        JKR_DELETE(mpMg_c[i]);
         mpMg_c[i] = NULL;
     }
     for (int i = 0; i < 1; i++) {
-        delete field_0x118[i];
+        JKR_DELETE(field_0x118[i]);
         field_0x118[i] = NULL;
     }
     for (int i = 0; i < 2; i++) {
-        delete field_0x12c[i];
+        JKR_DELETE(field_0x12c[i]);
         field_0x12c[i] = NULL;
     }
     JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
     for (int i = 0; i < 3; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
         if (mpTmr_c[i] != NULL) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
     }

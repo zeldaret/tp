@@ -256,7 +256,7 @@ dMenu_Fmap2DBack_c::~dMenu_Fmap2DBack_c() {
 
     for (int i = 0; i < 8; i++) {
         if (mpAreaTex[i] != NULL) {
-            delete mpAreaTex[i];
+            JKR_DELETE(mpAreaTex[i]);
             mpAreaTex[i] = NULL;
         }
     }
@@ -2453,12 +2453,12 @@ dMenu_Fmap2DTop_c::~dMenu_Fmap2DTop_c() {
     mpContPane = NULL;
     for (int i = 0; i < 2; i++) {
         if (mpArrowLAlpha[i] != NULL) {
-            delete mpArrowLAlpha[i];
+            JKR_DELETE(mpArrowLAlpha[i]);
             if (mpArrowLAlpha[i] != NULL) {
             }
         }
         if (mpArrowRAlpha[i] != NULL) {
-            delete mpArrowRAlpha[i];
+            JKR_DELETE(mpArrowRAlpha[i]);
             if (mpArrowRAlpha[i] != NULL) {
             }
         }

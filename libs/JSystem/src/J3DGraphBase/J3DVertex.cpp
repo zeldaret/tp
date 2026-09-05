@@ -169,7 +169,7 @@ s32 J3DVertexBuffer::copyLocalVtxArray(u32 flag) {
             for (int i = 0; i < 2; i++) {
                 if (oldPosArray[i] != mVtxPosArray[i]) {
                     if (mVtxPosArray[i] != mVtxData->getVtxPosArray())
-                        delete mVtxPosArray[i];
+                        JKR_DELETE(mVtxPosArray[i]);
                     mVtxPosArray[i] = oldPosArray[i];
                 }
             }
@@ -188,13 +188,13 @@ s32 J3DVertexBuffer::copyLocalVtxArray(u32 flag) {
             for (int i = 0; i < 2; i++) {
                 if (oldPosArray[i] != mVtxPosArray[i]) {
                     if (mVtxPosArray[i] != mVtxData->getVtxPosArray())
-                        delete mVtxPosArray[i];
+                        JKR_DELETE(mVtxPosArray[i]);
                     mVtxPosArray[i] = oldPosArray[i];
                 }
 
                 if (oldNrmArray[i] != mVtxNrmArray[i]) {
                     if (mVtxNrmArray[i] != mVtxData->getVtxNrmArray())
-                        delete mVtxNrmArray[i];
+                        JKR_DELETE(mVtxNrmArray[i]);
                     mVtxNrmArray[i] = oldNrmArray[i];
                 }
             }

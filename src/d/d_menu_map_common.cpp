@@ -63,7 +63,7 @@ dMenuMapCommon_c::dMenuMapCommon_c() {
 dMenuMapCommon_c::~dMenuMapCommon_c() {
     for (int i = 0; i < ICON_MAX_e; i++) {
         if (mPictures[i] != NULL) {
-            delete mPictures[i];
+            JKR_DELETE(mPictures[i]);
             mPictures[i] = NULL;
         }
     }

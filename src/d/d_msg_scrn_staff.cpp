@@ -59,7 +59,7 @@ dMsgScrnStaff_c::~dMsgScrnStaff_c() {
     mpPmP_c = NULL;
 
     for (int i = 0; i < 6; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = 0;
     }
 

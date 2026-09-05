@@ -665,13 +665,13 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     mpDrawCursor = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mMapScreen[i];
+        JKR_DELETE(mMapScreen[i]);
         mMapScreen[i] = NULL;
 
-        delete mpMapSpace[i];
+        JKR_DELETE(mpMapSpace[i]);
         mpMapSpace[i] = NULL;
 
-        delete mpMapRoot[i];
+        JKR_DELETE(mpMapRoot[i]);
         mpMapRoot[i] = NULL;
     }
 
@@ -681,11 +681,11 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     }
 
     for (int i = 0; i < 1; i++) {
-        delete field_0xd28[i];
+        JKR_DELETE(field_0xd28[i]);
     }
 
     for (int i = 0; i < 2; i++) {
-        delete mpMapSpace[i];
+        JKR_DELETE(mpMapSpace[i]);
         mpMapSpace[i] = NULL;
     }
 
@@ -735,12 +735,12 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i] != NULL) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
 
         if (mpButtonText[i] != NULL) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }
@@ -1430,22 +1430,22 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
 
     for (int i = 0; i < 8; i++) {
         if (mSelFloor[i] != NULL) {
-            delete mSelFloor[i];
+            JKR_DELETE(mSelFloor[i]);
             mSelFloor[i] = NULL;
         }
         if (mIconLinkPos[i] != NULL) {
-            delete mIconLinkPos[i];
+            JKR_DELETE(mIconLinkPos[i]);
             mIconLinkPos[i] = NULL;
         }
         if (mIconBossPos[i] != NULL) {
-            delete mIconBossPos[i];
+            JKR_DELETE(mIconBossPos[i]);
             mIconBossPos[i] = NULL;
         }
     }
 
     for (int i = 0; i < 2; i++) {
         if (mStayIcon[i] != NULL) {
-            delete mStayIcon[i];
+            JKR_DELETE(mStayIcon[i]);
             mStayIcon[i] = NULL;
         }
     }
@@ -1456,11 +1456,11 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x7c[i] != NULL) {
-            delete field_0x7c[i];
+            JKR_DELETE(field_0x7c[i]);
             field_0x7c[i] = NULL;
         }
         if (field_0x88[i] != NULL) {
-            delete field_0x88[i];
+            JKR_DELETE(field_0x88[i]);
             field_0x88[i] = NULL;
         }
     }

@@ -12,7 +12,7 @@ dKantera_icon_c::dKantera_icon_c() {
 }
 
 dKantera_icon_c::~dKantera_icon_c() {
-    delete mpKanteraIcon->getScreen();
+    JKR_DELETE(mpKanteraIcon->getScreen());
     JKR_DELETE(mpKanteraIcon);
     mpKanteraIcon = NULL;
 

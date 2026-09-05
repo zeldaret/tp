@@ -32,7 +32,7 @@ void dMpath_n::dTexObjAggregate_c::create() {
 
 void dMpath_n::dTexObjAggregate_c::remove() {
     for (int i = 0; i < 7; i++) {
-        delete mp_texObj[i];
+        JKR_DELETE(mp_texObj[i]);
         mp_texObj[i] = NULL;
     }
 }

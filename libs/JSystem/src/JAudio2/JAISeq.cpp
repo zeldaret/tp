@@ -176,7 +176,7 @@ void JAISeq::die_() {
 
     for (int i = 0; i < 32; i++) {
         if (inner_.mSoundChild[i]) {
-            delete inner_.mSoundChild[i];
+            JKR_DELETE(inner_.mSoundChild[i]);
             inner_.mSoundChild[i] = NULL;
         }
     }
@@ -273,7 +273,7 @@ void JAISeq::releaseChild(int index) {
         if (track) {
             track->assignExtBuffer(0, NULL);
         }
-        delete inner_.mSoundChild[index];
+        JKR_DELETE(inner_.mSoundChild[index]);
         inner_.mSoundChild[index] = NULL;
     }
 }

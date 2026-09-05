@@ -51,17 +51,17 @@ dMenu_Fishing_c::~dMenu_Fishing_c() {
     mpParent = NULL;
 
     for (int i = 0; i < MAX_FINDABLE_FISHES; i++) {
-        delete mpFishParent[i];
+        JKR_DELETE(mpFishParent[i]);
         mpFishParent[i] = NULL;
 
         for (int j = 0; j < MAX_FINDABLE_FISHES; j++) {
-            delete mpFishParts[j][i];
+            JKR_DELETE(mpFishParts[j][i]);
             mpFishParts[j][i] = NULL;
         }
     }
 
     for (int i = 0; i < 2; i++) {
-        delete mpFishInfoParent[i];
+        JKR_DELETE(mpFishInfoParent[i]);
         mpFishInfoParent[i] = NULL;
     }
 
@@ -70,11 +70,11 @@ dMenu_Fishing_c::~dMenu_Fishing_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i]) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
         if (mpButtonText[i]) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }

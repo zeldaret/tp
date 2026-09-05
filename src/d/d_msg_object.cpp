@@ -1607,7 +1607,7 @@ u8 dMsgObject_c::isSend() {
 }
 
 void dMsgObject_c::readMessageGroupLocal(mDoDvdThd_mountXArchive_c** p_arcMount) {
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     // largest possible value msgGroup appears to be 99, but just in case
     // we leave enough space to fit INT_MAX
     static char arcName[32];

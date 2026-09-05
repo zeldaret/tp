@@ -264,18 +264,18 @@ dMsgScrnTalk_c::~dMsgScrnTalk_c() {
     JKR_DELETE(mpArw_c);
     mpArw_c = NULL;
     for (int i = 0; i < 2; i++) {
-        delete mpMg_c[i];
+        JKR_DELETE(mpMg_c[i]);
         mpMg_c[i] = NULL;
     }
     JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
     for (int i = 0; i < 6; i++) {
         if (mpTm_c[i] != NULL) {
-            delete mpTm_c[i];
+            JKR_DELETE(mpTm_c[i]);
             mpTm_c[i] = NULL;
         }
         if (mpTmr_c[i] != NULL) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
     }

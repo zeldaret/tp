@@ -4962,7 +4962,7 @@ BOOL subJOREventCallbackListNode::JORAct(u32 param_1, const char* param_2) {
         file.close();
         if (g_fmapHIO.mpArcData) {
             JKRUnmountArchive(g_fmapHIO.mpArcData);
-            delete g_fmapHIO.mpArcData;
+            JKR_DELETE(g_fmapHIO.mpArcData);
             g_fmapHIO.mpArcData = NULL;
         }
         JKRDecompress((u8*)g_fmapHIO.mpArcFile, (u8*)g_fmapHIO.mpDecompBuf, 0x46000, 0);

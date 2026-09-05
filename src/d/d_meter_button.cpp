@@ -490,7 +490,7 @@ int dMeterButton_c::_delete() {
 
     for (int i = 0; i < 4; i++) {
         if (field_0x0fc[i] != NULL) {
-            delete field_0x0fc[i];
+            JKR_DELETE(field_0x0fc[i]);
             field_0x0fc[i] = NULL;
         }
     }
@@ -580,7 +580,7 @@ int dMeterButton_c::_delete() {
     }
 
     for (int i = 0; i < 2; i++) {
-        delete mpText[i];
+        JKR_DELETE(mpText[i]);
         mpText[i] = NULL;
     }
 
@@ -608,11 +608,11 @@ int dMeterButton_c::_delete() {
     mpTmRoot_c = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
 
         if (field_0x0ec[i] != NULL) {
-            delete field_0x0ec[i];
+            JKR_DELETE(field_0x0ec[i]);
             field_0x0ec[i] = NULL;
         }
     }

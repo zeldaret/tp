@@ -83,7 +83,7 @@ dMenu_Skill_c::~dMenu_Skill_c() {
     mpParent = NULL;
 
     for (int i = 0; i < 7; i++) {
-        delete mpLetterParent[i];
+        JKR_DELETE(mpLetterParent[i]);
         mpLetterParent[i] = NULL;
     }
 
@@ -92,11 +92,11 @@ dMenu_Skill_c::~dMenu_Skill_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i] != NULL) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
         if (mpButtonText[i] != NULL) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }

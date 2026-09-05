@@ -111,7 +111,7 @@ void J2DWindowEx::setMinSize() {
 J2DWindowEx::~J2DWindowEx() {
     for (u8 i = 0; i < 4; i++) {
         if (field_0x170 & (1 << i)) {
-            delete mFrameMaterial[i];
+            JKR_DELETE(mFrameMaterial[i]);
         }
     }
 

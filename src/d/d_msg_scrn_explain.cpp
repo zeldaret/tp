@@ -242,18 +242,18 @@ dMsgScrnExplain_c::~dMsgScrnExplain_c() {
     mpArw_c = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
 
         if (mpTmr_c[i] != NULL) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
 
-        delete mpMg_c[i];
+        JKR_DELETE(mpMg_c[i]);
         mpMg_c[i] = NULL;
 
-        delete mpRoot_c[i];
+        JKR_DELETE(mpRoot_c[i]);
         mpRoot_c[i] = NULL;
     }
 

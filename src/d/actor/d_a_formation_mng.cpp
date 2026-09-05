@@ -226,7 +226,7 @@ void daFmtMng_c::executeReverse() {
             currentPos->chgDir();
             currentPos->setNextPoint(&currentPos->field_0x10);
         }
-        delete [] (tempPos + 1);
+        JKR_DELETE_ARRAY((tempPos + 1));
         setAction(MODE_1_e);
     }
 }

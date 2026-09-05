@@ -154,11 +154,11 @@ dMsgScrnTree_c::~dMsgScrnTree_c() {
     field_0xc8 = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
 
         if (mpTmr_c[i]) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
     }

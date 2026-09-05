@@ -158,7 +158,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpKanteraScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpKanteraMeter[i];
+        JKR_DELETE(mpKanteraMeter[i]);
         mpKanteraMeter[i] = NULL;
     }
 
@@ -178,14 +178,14 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mPikariBpk = NULL;
 
     for (int i = 0; i < 5; i++) {
-        delete mpAText[i];
+        JKR_DELETE(mpAText[i]);
         mpAText[i] = NULL;
 
-        delete mpBText[i];
+        JKR_DELETE(mpBText[i]);
         mpBText[i] = NULL;
 
         for (int j = 0; j < 3; j++) {
-            delete mpXYText[i][j];
+            JKR_DELETE(mpXYText[i][j]);
             mpXYText[i][j] = NULL;
         }
     }
@@ -194,19 +194,19 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpLifeParent = NULL;
 
     for (int i = 0; i < 20; i++) {
-        delete mpLifeParts[i];
+        JKR_DELETE(mpLifeParts[i]);
         mpLifeParts[i] = NULL;
 
-        delete mpHeartMark[i];
+        JKR_DELETE(mpHeartMark[i]);
         mpHeartMark[i] = NULL;
 
-        delete mpHeartBase[i];
+        JKR_DELETE(mpHeartBase[i]);
         mpHeartBase[i] = NULL;
 
-        delete mpLifeTexture[i][0];
+        JKR_DELETE(mpLifeTexture[i][0]);
         mpLifeTexture[i][0] = NULL;
 
-        delete mpLifeTexture[i][1];
+        JKR_DELETE(mpLifeTexture[i][1]);
         mpLifeTexture[i][1] = NULL;
     }
 
@@ -226,7 +226,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpMagicFrameR = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpOxygenBpk[i];
+        JKR_DELETE(mpOxygenBpk[i]);
         mpOxygenBpk[i] = NULL;
     }
 
@@ -234,7 +234,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpMagicMeter = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpSIParent[i];
+        JKR_DELETE(mpSIParent[i]);
         mpSIParent[i] = NULL;
     }
 
@@ -244,7 +244,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpSIParts[i][j] != NULL) {
-                delete mpSIParts[i][j];
+                JKR_DELETE(mpSIParts[i][j]);
                 mpSIParts[i][j] = NULL;
             }
         }
@@ -254,20 +254,20 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpRupeeKeyParent = NULL;
 
     for (int i = 0; i < 4; i++) {
-        delete mpRupeeTexture[i][0];
+        JKR_DELETE(mpRupeeTexture[i][0]);
         mpRupeeTexture[i][0] = NULL;
 
-        delete mpRupeeTexture[i][1];
+        JKR_DELETE(mpRupeeTexture[i][1]);
         mpRupeeTexture[i][1] = NULL;
     }
 
     for (int i = 0; i < 3; i++) {
-        delete mpRupeeParent[i];
+        JKR_DELETE(mpRupeeParent[i]);
         mpRupeeParent[i] = NULL;
     }
 
     for (int i = 0; i < 5; i++) {
-        delete mpKeyTexture[i];
+        JKR_DELETE(mpKeyTexture[i]);
         mpKeyTexture[i] = NULL;
     }
 
@@ -296,7 +296,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpItemXY[i] != NULL) {
-            delete mpItemXY[i];
+            JKR_DELETE(mpItemXY[i]);
             mpItemXY[i] = NULL;
         }
     }
@@ -313,7 +313,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 3; i++) {
         if (mpLightXY[i] != NULL) {
-            delete mpLightXY[i];
+            JKR_DELETE(mpLightXY[i]);
             mpLightXY[i] = NULL;
         }
     }
@@ -326,7 +326,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 3; i++) {
         if (mpBTextXY[i] != NULL) {
-            delete mpBTextXY[i];
+            JKR_DELETE(mpBTextXY[i]);
             mpBTextXY[i] = NULL;
         }
     }
@@ -338,7 +338,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpTextB = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpTextXY[i];
+        JKR_DELETE(mpTextXY[i]);
         mpTextXY[i] = NULL;
     }
 
@@ -350,12 +350,12 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 5; i++) {
         if (mpJujiI[i] != NULL) {
-            delete mpJujiI[i];
+            JKR_DELETE(mpJujiI[i]);
             mpJujiI[i] = NULL;
         }
 
         if (mpJujiM[i] != NULL) {
-            delete mpJujiM[i];
+            JKR_DELETE(mpJujiM[i]);
             mpJujiM[i] = NULL;
         }
     }
@@ -373,7 +373,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     mpButtonMidona = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpButtonXY[i];
+        JKR_DELETE(mpButtonXY[i]);
         mpButtonXY[i] = NULL;
     }
 
@@ -388,7 +388,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 3; j++) {
             if (mpItemNumTex[i][j] != NULL) {
-                delete mpItemNumTex[i][j];
+                JKR_DELETE(mpItemNumTex[i][j]);
                 mpItemNumTex[i][j] = NULL;
             }
         }
@@ -396,7 +396,7 @@ dMeter2Draw_c::~dMeter2Draw_c() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x9c[i] != NULL) {
-            delete field_0x9c[i];
+            JKR_DELETE(field_0x9c[i]);
             field_0x9c[i] = NULL;
         }
     }

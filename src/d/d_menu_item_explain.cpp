@@ -186,7 +186,7 @@ dMenu_ItemExplain_c::~dMenu_ItemExplain_c() {
 
     for (int i = 0; i < 2; i++) {
         if (mpParent[i] != NULL) {
-            delete mpParent[i];
+            JKR_DELETE(mpParent[i]);
             mpParent[i] = NULL;
         }
     }
@@ -198,7 +198,7 @@ dMenu_ItemExplain_c::~dMenu_ItemExplain_c() {
     mpInfoText = NULL;
 
     for (int i = 0; i < 4; i++) {
-        delete mpNameText[i];
+        JKR_DELETE(mpNameText[i]);
         mpNameText[i] = NULL;
     }
 
@@ -209,7 +209,7 @@ dMenu_ItemExplain_c::~dMenu_ItemExplain_c() {
 
     for (int i = 0; i < 2; i++) {
         if (field_0x44[i] != NULL) {
-            delete field_0x44[i];
+            JKR_DELETE(field_0x44[i]);
             field_0x44[i] = NULL;
         }
     }
@@ -231,14 +231,14 @@ dMenu_ItemExplain_c::~dMenu_ItemExplain_c() {
 
     for (int i = 0; i < 4; i++) {
         if (field_0x28[i] != NULL) {
-            delete field_0x28[i];
+            JKR_DELETE(field_0x28[i]);
             field_0x28[i] = NULL;
         }
     }
 
     for (int i = 0; i < 3; i++) {
         if (field_0x60[i] != NULL) {
-            delete field_0x60[i];
+            JKR_DELETE(field_0x60[i]);
             field_0x60[i] = NULL;
         }
     }

@@ -794,7 +794,7 @@ JStage::TObject* dDemo_object_c::createFog() {
 
 void dDemo_object_c::remove() {
     while (mActorNum != 0) {
-        delete mpActors[--mActorNum];
+        JKR_DELETE(mpActors[--mActorNum]);
     }
 
     if (mpCamera != NULL) {
@@ -808,7 +808,7 @@ void dDemo_object_c::remove() {
     }
 
     while (mLightNum != 0) {
-        delete mpLights[--mLightNum];
+        JKR_DELETE(mpLights[--mLightNum]);
     }
 
     if (mpFog != NULL) {

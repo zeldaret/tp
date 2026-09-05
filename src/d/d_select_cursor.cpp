@@ -207,7 +207,7 @@ dSelect_cursor_c::~dSelect_cursor_c() {
     }
     for (int i = 0; i < 4; i++) {
         if (field_0x1C[i]) {
-            delete field_0x1C[i];
+            JKR_DELETE(field_0x1C[i]);
             field_0x1C[i] = NULL;
         }
     }
@@ -229,7 +229,7 @@ dSelect_cursor_c::~dSelect_cursor_c() {
     }
     for (int i = 0; i < 2; i++) {
         if (field_0x34[i]) {
-            delete field_0x34[i];
+            JKR_DELETE(field_0x34[i]);
             field_0x34[i] = NULL;
         }
     }

@@ -39,7 +39,7 @@ void J2DScreen::clean() {
     mFontRes = NULL;
 
     if (mNameTable != NULL) {
-        delete[] mNameTable->getResNameTable();
+        JKR_DELETE_ARRAY(const_cast<ResNTAB*>(mNameTable->getResNameTable()));
         JKR_DELETE(mNameTable);
         mNameTable = NULL;
     }

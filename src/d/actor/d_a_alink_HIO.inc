@@ -5181,15 +5181,15 @@ void daAlinkHIO_c::listenPropertyEvent(const JORPropertyEvent* event) {
                     OS_REPORT("メモリ破壊が起こりました！！！！！\n");
                 }
 
-                delete[] fileData;
-                delete[] structData;
+                JKR_DELETE_ARRAY(fileData);
+                JKR_DELETE_ARRAY(structData);
             } else {
                 if (fileData != NULL) {
-                    delete[] fileData;
+                    JKR_DELETE_ARRAY(fileData);
                 }
 
                 if (structData != NULL) {
-                    delete[] structData;
+                    JKR_DELETE_ARRAY(structData);
                 }
 
                 // Could not secure the write area
@@ -5209,7 +5209,7 @@ void daAlinkHIO_c::listenPropertyEvent(const JORPropertyEvent* event) {
             if (fileData != NULL) {
                 file.readData(fileData, 0);
                 readFileData(fileData);
-                delete[] fileData;
+                JKR_DELETE_ARRAY(fileData);
             } else {
                 // Could not secure the read area
                 OS_REPORT("読み込み用領域確保できませんでした\n");

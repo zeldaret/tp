@@ -138,11 +138,11 @@ void dMenu_Collect2D_c::_delete() {
     mpScreenIcon = NULL;
     for (int i = 0; i < 2; i++) {
         if (mpButtonAB[i]) {
-            delete mpButtonAB[i];
+            JKR_DELETE(mpButtonAB[i]);
             mpButtonAB[i] = NULL;
         }
         if (mpButtonText[i]) {
-            delete mpButtonText[i];
+            JKR_DELETE(mpButtonText[i]);
             mpButtonText[i] = NULL;
         }
     }
@@ -193,7 +193,7 @@ void dMenu_Collect2D_c::_delete() {
     for (int i = 0; i < 7; i++) {
         for (int j = 0; j < 6; j++) {
             if (mpSelPm[i][j]) {
-                delete mpSelPm[i][j];
+                JKR_DELETE(mpSelPm[i][j]);
                 mpSelPm[i][j] = NULL;
             }
         }

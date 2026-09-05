@@ -291,11 +291,11 @@ void dMenu_DmapMap_c::_create(u16 param_0, u16 param_1, u16 param_2, u16 param_3
 void dMenu_DmapMap_c::_delete() {
     for (int i = 0; i < 2; i++) {
         if (mMapImage_p[i] != NULL) {
-            delete[] mMapImage_p[i];
+            JKR_DELETE_ARRAY(mMapImage_p[i]);
         }
 
         if (mResTIMG[i] != NULL) {
-            delete[] mResTIMG[i];
+            JKR_DELETE_ARRAY(mResTIMG[i]);
         }
     }
 }
