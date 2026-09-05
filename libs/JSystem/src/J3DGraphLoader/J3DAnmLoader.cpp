@@ -375,6 +375,25 @@ void J3DAnmFullLoader_v15::setAnmVtxColor(J3DAnmVtxColorFull* dst,
         JSUConvertOffsetToPtr<J3DAnmColorFullTable>(data, data->mTableOffsets[0]);
     dst->mpTable[1] =
         JSUConvertOffsetToPtr<J3DAnmColorFullTable>(data, data->mTableOffsets[1]);
+#if PLATFORM_PC
+    for (int ch = 0; ch < 2; ch++) {
+        J3DAnmVtxColorIndexData_File* fileArr =
+            JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData_File>(data, data->mVtxColorIndexDataOffsets[ch]);
+        u16* indexBase = JSUConvertOffsetToPtr<u16>(data, data->mVtxColorIndexPointerOffsets[ch]);
+        s32 count = dst->mAnmTableNum[ch];
+        if (fileArr != NULL && count > 0) {
+            J3DAnmVtxColorIndexData* nativeArr = new J3DAnmVtxColorIndexData[count];
+            for (s32 i = 0; i < count; i++) {
+                nativeArr[i].mNum = fileArr[i].mNum;
+                nativeArr[i].mpData =
+                    (void*)((uintptr_t)indexBase + (s32)fileArr[i].mpDataOffset * 2);
+            }
+            dst->mAnmVtxColorIndexData[ch] = nativeArr;
+        } else {
+            dst->mAnmVtxColorIndexData[ch] = NULL;
+        }
+    }
+#else
     dst->mAnmVtxColorIndexData[0] = JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData>(
         data, data->mVtxColorIndexDataOffsets[0]);
     dst->mAnmVtxColorIndexData[1] = JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData>(
@@ -390,6 +409,7 @@ void J3DAnmFullLoader_v15::setAnmVtxColor(J3DAnmVtxColorFull* dst,
     for (s32 i = 0; i < dst->mAnmTableNum[1]; i++)
         dst->mAnmVtxColorIndexData[1][i].mpData =
             (void*)((uintptr_t)indexPtr1 + (uintptr_t)dst->mAnmVtxColorIndexData[1][i].mpData * 2);
+#endif
 
     dst->mColorR = JSUConvertOffsetToPtr<u8>(data, data->mRValuesOffset);
     dst->mColorG = JSUConvertOffsetToPtr<u8>(data, data->mGValuesOffset);
@@ -658,6 +678,25 @@ void J3DAnmKeyLoader_v15::setAnmVtxColor(J3DAnmVtxColorKey* dst,
         JSUConvertOffsetToPtr<J3DAnmColorKeyTable>(data, data->mTableOffsets[0]);
     dst->mpTable[1] =
         JSUConvertOffsetToPtr<J3DAnmColorKeyTable>(data, data->mTableOffsets[1]);
+#if PLATFORM_PC
+    for (int ch = 0; ch < 2; ch++) {
+        J3DAnmVtxColorIndexData_File* fileArr =
+            JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData_File>(data, data->mVtxColoIndexDataOffset[ch]);
+        u16* indexBase = JSUConvertOffsetToPtr<u16>(data, data->mVtxColoIndexPointerOffset[ch]);
+        s32 count = dst->mAnmTableNum[ch];
+        if (fileArr != NULL && count > 0) {
+            J3DAnmVtxColorIndexData* nativeArr = new J3DAnmVtxColorIndexData[count];
+            for (s32 i = 0; i < count; i++) {
+                nativeArr[i].mNum = fileArr[i].mNum;
+                nativeArr[i].mpData =
+                    (void*)((uintptr_t)indexBase + (s32)fileArr[i].mpDataOffset * 2);
+            }
+            dst->mAnmVtxColorIndexData[ch] = nativeArr;
+        } else {
+            dst->mAnmVtxColorIndexData[ch] = NULL;
+        }
+    }
+#else
     dst->mAnmVtxColorIndexData[0] = JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData>(
         data, data->mVtxColoIndexDataOffset[0]);
     dst->mAnmVtxColorIndexData[1] = JSUConvertOffsetToPtr<J3DAnmVtxColorIndexData>(
@@ -671,6 +710,7 @@ void J3DAnmKeyLoader_v15::setAnmVtxColor(J3DAnmVtxColorKey* dst,
     for (s32 i = 0; i < dst->mAnmTableNum[1]; i++)
         dst->mAnmVtxColorIndexData[1][i].mpData =
             (void*)((uintptr_t)indexPtr1 + (uintptr_t)dst->mAnmVtxColorIndexData[1][i].mpData * 2);
+#endif
 
     dst->mColorR = JSUConvertOffsetToPtr<s16>(data, data->mRValOffset);
     dst->mColorG = JSUConvertOffsetToPtr<s16>(data, data->mGValOffset);

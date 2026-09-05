@@ -73,6 +73,14 @@ struct J3DAnmColorKeyTable {
  * @ingroup jsystem-j3d
  * 
  */
+#if PLATFORM_PC
+struct J3DAnmVtxColorIndexData_File {
+    u16 mNum;
+    u16 mPad;
+    u32 mpDataOffset;
+};
+#endif
+
 struct J3DAnmVtxColorIndexData {
     /* 0x00 */ u16 mNum;
     /* 0x04 */ void* mpData;
