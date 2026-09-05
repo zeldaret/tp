@@ -10,6 +10,15 @@
 #include "f_pc/f_pc_pause.h"
 
 int fpcDw_Execute(base_process_class* i_proc) {
+#if PLATFORM_PC
+    if (i_proc == NULL) {
+        return 0;
+    }
+
+    if (i_proc->state.init_state != 2) {
+        return 0;
+    }
+#endif
     if (!fpcPause_IsEnable(i_proc, 2)) {
         layer_class* save_layer;
         int ret;
@@ -21,6 +30,11 @@ int fpcDw_Execute(base_process_class* i_proc) {
         } else {
             draw_func = ((nodedraw_method_class*)i_proc->methods)->draw_method;
         }
+#if PLATFORM_PC
+        if (draw_func == NULL) {
+            return 0;
+        }
+#endif
     
         fpcLy_SetCurrentLayer(i_proc->layer_tag.layer);
         ret = draw_func(i_proc);

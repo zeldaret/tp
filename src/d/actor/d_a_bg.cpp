@@ -518,6 +518,11 @@ static int daBg_Create(fopAc_ac_c* i_this) {
 
 int daBg_c::create() {
     int roomNo = fopAcM_GetParam(this);
+#if PLATFORM_PC
+    if (roomNo < 0 || roomNo >= 64) {
+        return cPhs_ERROR_e;
+    }
+#endif
     field_0x5f0 = 0;
     field_0x5f1 = 0;
     dBgp_c* bgp = dStage_roomControl_c::getBgp(roomNo);

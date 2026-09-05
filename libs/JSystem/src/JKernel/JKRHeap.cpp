@@ -12,6 +12,8 @@
 
 #if PLATFORM_PC
 #include <algorithm>
+#include "cr/helpers/string.hpp"
+
 #endif
 
 #include <cassert>
@@ -520,6 +522,7 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
 }
 
 #if PLATFORM_PC
+
 [[nodiscard]]
 static void* fallback_alloc(size_t size, size_t align, bool log=true) {
     if (log) {
@@ -711,20 +714,6 @@ void strncpyProxy(char* dst, const char* src, size_t count) {
 #endif
 }
 } // namespace
-
-// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/src/helpers/string.cpp#L21
-void SafeStringCopyTruncate(char* buffer, size_t bufSize, const char* src) {
-    if (buffer == src) [[unlikely]] {
-        OSPanic("JKRHeap.cpp", 699, "Cannot copy string to same buffer");
-    }
-
-    if (bufSize == 0) [[unlikely]] {
-        OSPanic("JKRHeap.cpp", 703, "Target buffer cannot be size zero");
-    }
-
-    strncpyProxy(buffer, src, bufSize);
-    buffer[bufSize - 1] = 0;
-}
 
 void JKRHeap::setCurrentHeap(JKRHeap* heap) {
     sCurrentHeap = heap;

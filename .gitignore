@@ -47,3 +47,5 @@ compile_commands.json
 *.wbfs
 *.nfs
 *.tgc
+
+pc/thirdparty/

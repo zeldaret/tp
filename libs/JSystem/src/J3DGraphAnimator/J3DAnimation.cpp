@@ -986,7 +986,18 @@ J3DAnmColor::J3DAnmColor() : field_0xc(0), field_0xe(0), field_0x10(0),
 
 
 void J3DAnmColor::searchUpdateMaterialID(J3DMaterialTable* pMatTable) {
+#if PLATFORM_PC
+    if (pMatTable == NULL || pMatTable->getMaterialName() == NULL) {
+        return;
+    }
+#endif
     for (u16 i = 0; i < mUpdateMaterialNum; i++) {
+#if PLATFORM_PC
+        if (mUpdateMaterialName.getName(i) == NULL) {
+            mUpdateMaterialID[i] = 0xffff;
+            continue;
+        }
+#endif
         int index = pMatTable->getMaterialName()->getIndex(mUpdateMaterialName.getName(i));
         if (index != -1) {
             mUpdateMaterialID[i] = index;
@@ -1186,7 +1197,18 @@ void J3DAnmTexPattern::getTexNo(u16 index, u16* pTexNo) const {
 void J3DAnmTexPattern::searchUpdateMaterialID(J3DMaterialTable* pMatTable) {
     J3D_ASSERT_NULLPTR(1790, pMatTable != NULL);
 
+#if PLATFORM_PC
+    if (pMatTable == NULL || pMatTable->getMaterialName() == NULL) {
+        return;
+    }
+#endif
     for (u16 i = 0; i < mUpdateMaterialNum; i++) {
+#if PLATFORM_PC
+        if (mUpdateMaterialName.getName(i) == NULL) {
+            mUpdateMaterialID[i] = -1;
+            continue;
+        }
+#endif
         s32 index = pMatTable->getMaterialName()->getIndex(mUpdateMaterialName.getName(i));
         if (index != -1) {
             mUpdateMaterialID[i] = index;

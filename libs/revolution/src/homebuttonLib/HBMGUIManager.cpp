@@ -132,7 +132,7 @@ namespace homebutton {
             if (mpAllocator) {
                 MEMFreeToAllocator(mpAllocator, p);
             } else {
-                delete p;
+                JKR_DELETE(p);
             }
         }
 
@@ -220,8 +220,8 @@ namespace homebutton {
                     MEMFreeToAllocator(mpAllocator, pPaneToComponent->mpComponent);
                     MEMFreeToAllocator(mpAllocator, pPaneToComponent);
                 } else {
-                    delete pPaneToComponent->mpComponent;
-                    delete pPaneToComponent;
+                    JKR_DELETE(pPaneToComponent->mpComponent);
+                    JKR_DELETE(pPaneToComponent);
                 }
             }
         }
@@ -306,8 +306,8 @@ namespace homebutton {
                     MEMFreeToAllocator(mpAllocator, pPaneToComponent->mpComponent);
                     MEMFreeToAllocator(mpAllocator, pPaneToComponent);
                 } else {
-                    delete pPaneToComponent->mpComponent;
-                    delete pPaneToComponent;
+                    JKR_DELETE(pPaneToComponent->mpComponent);
+                    JKR_DELETE(pPaneToComponent);
                 }
 
                 walkInChildrenDel(it->GetChildList());

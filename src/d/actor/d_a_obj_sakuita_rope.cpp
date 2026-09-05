@@ -144,8 +144,8 @@ inline daObjItaRope_c::~daObjItaRope_c() {
 #if DEBUG
     M_hio.dt();
 #endif
-    delete [] mRopes;
-    delete [] mSakuitas;
+    JKR_DELETE_ARRAY(mRopes);
+    JKR_DELETE_ARRAY(mSakuitas);
 
     if (field_0x636 != 0) {
         J3DModelData* modelData = (J3DModelData*) dComIfG_getObjectRes(l_arcName, "A_Sakuita.bmd");

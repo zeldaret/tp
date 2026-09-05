@@ -1008,7 +1008,7 @@ bool daObj_Sekizoa_c::afterSetMotionAnm(int i_frame, int i_mode, f32 i_morf, int
         if (mBtkAnm.getBtkAnm() == anm_text) {
             mAnmFlags |= ANM_PLAY_BTK;
         } else {
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
             // negative attribute values are ignored in favor of the animation's default value
             if (setBtkAnm(anm_text, mpMorf[0]->getModel()->getModelData(), 1.0f, -1)) {
 #else
@@ -1039,7 +1039,7 @@ bool daObj_Sekizoa_c::afterSetMotionAnm(int i_frame, int i_mode, f32 i_morf, int
         } else {
             // !@bug OoB index into brkAnmData ends up indexing into btkAnmData instead.
             //       This was probably supposed to use brkAnmData[5] instead.
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
             frame_1 = setBrkAnm(anm_tev, mpMorf[0]->getModel()->getModelData(), 1.0f,
                                 btkAnmData[0].field_0x4);
 #else

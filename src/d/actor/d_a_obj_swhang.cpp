@@ -490,7 +490,7 @@ static int daObjSwHang_MoveBGDraw(daObjSwHang_c* i_this) {
 
 static void dummy() {
     ((dEvLib_callback_c*)NULL)->eventStart();
-    delete (cCcD_GStts*)NULL;
+    JKR_DELETE((cCcD_GStts*)NULL);
 }
 
 static actor_method_class daObjSwHang_METHODS = {

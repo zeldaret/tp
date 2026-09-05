@@ -293,7 +293,7 @@ void daE_PM_c::SetAnm(int i_anm, int i_attr, f32 i_morf, f32 i_rate) {
 }
 
 static void dummy() {
-    delete (cM3dGPla*)NULL;
+    JKR_DELETE((cM3dGPla*)NULL);
 }
 
 static BOOL way_bg_check2(daE_PM_c* i_this, cXyz i_start, cXyz i_end) {

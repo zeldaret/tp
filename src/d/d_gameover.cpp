@@ -351,13 +351,13 @@ int dGameover_c::_delete() {
     JKRHeap* old_heap = mDoExt_setCurrentHeap(mpHeap);
 
     if (dgo_screen_c != NULL) {
-        delete dgo_screen_c;
+        JKR_DELETE(dgo_screen_c);
         dgo_screen_c = NULL;
     }
 
     dMs_c->_delete();
-    delete dMs_c;
-    delete dgo_capture_c;
+    JKR_DELETE(dMs_c);
+    JKR_DELETE(dgo_capture_c);
 
     mpHeap->freeAll();
     dComIfGp_offHeapLockFlag(0);
@@ -407,8 +407,8 @@ dDlst_GameOverScrnDraw_c::dDlst_GameOverScrnDraw_c(JKRArchive* i_archive) {
 
 
 dDlst_GameOverScrnDraw_c::~dDlst_GameOverScrnDraw_c() {
-    delete mpBackImg;
-    delete mpScreen;
+    JKR_DELETE(mpBackImg);
+    JKR_DELETE(mpScreen);
     dComIfGp_getMain2DArchive()->removeResourceAll();
 }
 

@@ -22,8 +22,8 @@ dBrightCheck_c::dBrightCheck_c(JKRArchive* i_archive) {
 }
 
 dBrightCheck_c::~dBrightCheck_c() {
-    delete mBrightCheck.Scr;
-    delete mBrightCheck.mMsgString;
+    JKR_DELETE(mBrightCheck.Scr);
+    JKR_DELETE(mBrightCheck.mMsgString);
 }
 
 void dBrightCheck_c::screenSet() {

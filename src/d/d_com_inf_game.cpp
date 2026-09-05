@@ -906,7 +906,7 @@ dSmplMdl_draw_c* dComIfG_play_c::createSimpleModel() {
 
 void dComIfG_play_c::deleteSimpleModel() {
     if (mSimpleModel != NULL) {
-        delete mSimpleModel;
+        JKR_DELETE(mSimpleModel);
         mSimpleModel = NULL;
     }
 }
@@ -1290,6 +1290,12 @@ int dComIfG_resLoad(request_of_phase_process_class* i_phase, char const* i_arcNa
     if (i_phase->id == 2) {
         return cPhs_COMPLEATE_e;
     }
+
+#if PLATFORM_PC
+    if (i_arcName == NULL) {
+        return cPhs_ERROR_e;
+    }
+#endif
 
     return dComLbG_PhaseHandler(i_phase, l_method, (void*)i_arcName);
 }
@@ -2065,6 +2071,17 @@ s32 dComIfGp_offHeapLockFlag(int flag) {
                 g_dComIfG_gameInfo.play.offHeapLockFlag();
             }
         }
+#if PLATFORM_PC
+    } else if (flag == 7 || flag == 8) {
+        int heapIndex = dComIfGp_searchUseSubHeap2D(flag);
+        if (heapIndex >= 0) {
+            dComIfGp_setSubHeapLockFlag(heapIndex, 0);
+        }
+
+        if (!dComIfGp_getSubHeapLockFlag(0) && !dComIfGp_getSubHeapLockFlag(1)) {
+            dComIfGp_destroySubExpHeap2D();
+        }
+#endif
     } else {
         g_dComIfG_gameInfo.play.offHeapLockFlag();
     }

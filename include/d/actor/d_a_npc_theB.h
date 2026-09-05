@@ -119,7 +119,17 @@ public:
     s16 getMessageNo() { return fopAcM_GetParam(this) & 0xFFFF; }
     void setTRMtx(MtxP mtx) { mAnm_p->getModel()->setBaseTRMtx(mtx); }
     void setGameOver() { mGameOver = 1; }
-    f32 getCoachSpeed() { return fopAcM_GetSpeedF((fopAc_ac_c*)fpcM_SearchByID(parentActorID)); }
+    f32 getCoachSpeed() {
+#if PLATFORM_PC
+        fopAc_ac_c* coach = (fopAc_ac_c*)fpcM_SearchByID(parentActorID);
+        if (coach == NULL) {
+            return 0.0f;
+        }
+        return fopAcM_GetSpeedF(coach);
+#else
+        return fopAcM_GetSpeedF((fopAc_ac_c*)fpcM_SearchByID(parentActorID));
+#endif
+    }
     void setAction(actionFunc action) {
         mMode = 3;
 

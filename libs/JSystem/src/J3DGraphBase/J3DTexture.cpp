@@ -61,7 +61,8 @@ void J3DTexture::addResTIMG(u16 newNum, const ResTIMG* newRes) {
         setResTIMG(i, oldRes[i]);
     }
 
+    const ResTIMG* actualNewRes = newRes + oldNum;
     for (u16 i = oldNum; i < mNum; i++) {
-        setResTIMG(i, newRes[i]);
+        setResTIMG(i, actualNewRes[i - oldNum]);
     }
 }

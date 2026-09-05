@@ -155,16 +155,16 @@ dMsgScrnLight_c::dMsgScrnLight_c(u8 i_colorType, u8 param_1) {
 dMsgScrnLight_c::~dMsgScrnLight_c() {
     l_lightCount--;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpBck;
+    JKR_DELETE(mpBck);
     mpBck = NULL;
 
-    delete mpBpk;
+    JKR_DELETE(mpBpk);
     mpBpk = NULL;
 
-    delete mpParent_c;
+    JKR_DELETE(mpParent_c);
     mpParent_c = NULL;
 }
 

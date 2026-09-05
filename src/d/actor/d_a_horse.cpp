@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstring>
 
+
 #define ANM_HS_BACK_WALK           6
 #define ANM_HS_WALK_START          7
 #define ANM_HS_EXCITEMENT          8
@@ -631,12 +632,12 @@ int daHorse_c::createHeap() {
 
     daHorseRein_c* rein_p = m_rein;
     for (int i = 0; i < 3; i++, rein_p++) {
-        rein_p->field_0x0[0] = JKR_NEW cXyz[rein_p->field_0x8[1]];
+        rein_p->field_0x0[0] = JKR_NEW_ARRAY(cXyz, rein_p->field_0x8[1]);
         if (rein_p->field_0x0[0] == NULL) {
             return 0;
         }
 
-        rein_p->field_0x0[1] = JKR_NEW cXyz[rein_p->field_0x8[1]];
+        rein_p->field_0x0[1] = JKR_NEW_ARRAY(cXyz, rein_p->field_0x8[1]);
         if (rein_p->field_0x0[1] == NULL) {
             return 0;
         }
@@ -4339,9 +4340,7 @@ void daHorse_c::searchSceneChangeArea(fopAc_ac_c* i_scnChg) {
         if (m_scnChg_num == 50) {
             // "Exceeded buffer!!!!!\n"
             OS_PANIC(0x1CD6, "バッファ越え！！！！！\n");
-#if PLATFORM_GCN || PLATFORM_WII
             m_scnChg_num = 49;
-#endif
         }
 
         m_scnChg_buffer[m_scnChg_num] = (daScex_c*)i_scnChg;

@@ -635,6 +635,11 @@ int dAttention_c::makeList() {
 }
 
 void dAttention_c::setOwnerAttentionPos() {
+#if PLATFORM_PC
+    if (mpPlayer == NULL) {
+        return;
+    }
+#endif
     mOwnerAttnPos = mpPlayer->attention_info.position;
 
     if (fopAcM_GetName(mpPlayer) == fpcNm_ALINK_e) {
@@ -648,6 +653,12 @@ int dAttention_c::SelectAttention(fopAc_ac_c* i_actor) {
     if (i_actor == mpPlayer || mpPlayer == NULL) {
         return 0;
     }
+
+#if PLATFORM_PC
+    if (!fopAcM_IsExecuting(fopAcM_GetID(i_actor))) {
+        return 0;
+    }
+#endif
 
     mPlayerAttentionFlags = mpPlayer->attention_info.flags;
 
@@ -850,6 +861,12 @@ f32 dAttention_c::EnemyDistance(fopAc_ac_c* i_actor) {
 
 static int sound_attention(fopAc_ac_c* i_actor, void* i_attention) {
     dAttention_c* attention = (dAttention_c*)i_attention;
+
+#if PLATFORM_PC
+    if (!fopAcM_IsExecuting(fopAcM_GetID(i_actor))) {
+        return 0;
+    }
+#endif
 
     f32 dist = attention->EnemyDistance(i_actor);
     if (dist < 0.0f) {

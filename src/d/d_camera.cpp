@@ -2205,14 +2205,14 @@ int dCamera_c::GetCameraTypeFromMapToolID(s32 param_0, s32 i_roomNo) {
 
         if (camera == NULL) {
             if (!(mFrameCounter & 0xFFF)) {
-                OS_REPORT("camera: no room camera list. camera ID ignored\n");
+                OSReport("camera: no room camera list. camera ID ignored\n");
             }
             return 0xFF;
         }
     }
 
     if (param_0 < 0 || camera == NULL || (camera != NULL && param_0 >= camera->num)) {
-        OS_REPORT("camera: bad number %d for map data ID [%x:%d] room %d\n", param_0, camera,
+        OSReport("camera: bad number %d for map data ID [%x:%d] room %d\n", param_0, camera,
                   camera != NULL ? camera->num : -99, i_roomNo);
         return 0xFF;
     }
@@ -2229,7 +2229,7 @@ int dCamera_c::GetCameraTypeFromMapToolID(s32 param_0, s32 i_roomNo) {
     }
 
     if (i == mCamTypeNum) {
-        OS_REPORT("camera: type \'%s\' not found\n", camera->m_entries[param_0].m_cam_type);
+        OSReport("camera: type \'%s\' not found\n", camera->m_entries[param_0].m_cam_type);
         return 0xFF;
     }
 

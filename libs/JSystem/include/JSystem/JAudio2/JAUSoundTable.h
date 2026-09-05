@@ -118,7 +118,7 @@ struct JAUSoundTableGroup {
         if (index >= mNumItems) {
             return 0xff;
         }
-        return mTypeIds[index * 4];
+        return (u8)(*(u32*)(mTypeIds + index * 4) >> 24);
     }
 
     u32 getItemOffset(int index) const {

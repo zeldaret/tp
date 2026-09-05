@@ -43,6 +43,7 @@
 #endif
 
 #ifdef PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
 bool g_inItem3DDrawMode = false;
 #endif
 
@@ -102,8 +103,13 @@ void dDlst_heapMap_c::draw() {
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
     GXSetNumChans(1);
+#if PLATFORM_PC
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE,
+                  GX_AF_NONE);
+#else
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
                   GX_AF_NONE);
+#endif
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -230,7 +236,7 @@ static ResTIMG* createTimg(u16 width, u16 height, u32 format) {
     u32 bufferSize = GXGetTexBufferSize(width, height, format, GX_FALSE, 0) + 0x20;
     ResTIMG* timg;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     timg = (ResTIMG*)JKRAlloc(bufferSize, 0x20);
     #else
     timg = (ResTIMG*)JKRHeap::getRootHeap2()->alloc(bufferSize, 0x20);
@@ -288,8 +294,8 @@ void mDoGph_gInf_c::create() {
     VISetTrapFilter(0);
     #endif
 
-    #if PLATFORM_GCN
-    JFWDisplay::createManager(JKRHeap::sCurrentHeap, JUTXfb::UNK_2, true);
+    #if PLATFORM_GCN || PLATFORM_PC
+    JFWDisplay::createManager(JKRHeap::getCurrentHeap(), JUTXfb::UNK_2, true);
     #else
     JFWDisplay::createManager(JKRHeap::getRootHeap2(), JUTXfb::UNK_2, true);
     #endif
@@ -438,12 +444,29 @@ void darwFilter(GXColor matColor) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGB8, 0);
+#if PLATFORM_PC
+    // pc needs explicit f32 pos and per vertex color, chan mat color alone is not applied
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor4u8(matColor.r, matColor.g, matColor.b, matColor.a);
+    GXPosition3f32(1.0f, 0.0f, 0.0f);
+    GXColor4u8(matColor.r, matColor.g, matColor.b, matColor.a);
+    GXPosition3f32(1.0f, 1.0f, 0.0f);
+    GXColor4u8(matColor.r, matColor.g, matColor.b, matColor.a);
+    GXPosition3f32(0.0f, 1.0f, 0.0f);
+    GXColor4u8(matColor.r, matColor.g, matColor.b, matColor.a);
+    GXEnd();
+#else
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s8(0, 0, -5);
     GXPosition3s8(1, 0, -5);
     GXPosition3s8(1, 1, -5);
     GXPosition3s8(0, 1, -5);
     GXEnd();
+#endif
 }
 
 void mDoGph_gInf_c::calcFade() {
@@ -1516,12 +1539,14 @@ static void drawItem3D() {
     j3dSys.setViewMtx(item_mtx);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = true;
+    rainfall::render::setItem3DDrawMode(true);
     #endif
     GXSetClipMode(GX_CLIP_DISABLE);
     dComIfGd_drawListItem3d();
     GXSetClipMode(GX_CLIP_ENABLE);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = false;
+    rainfall::render::setItem3DDrawMode(false);
     #endif
     j3dSys.reinitGX();
 }
@@ -1614,24 +1639,7 @@ int mDoGph_Painter() {
             JPADrawInfo draw_info(camera_p->view.viewMtx, camera_p->view.fovy, camera_p->view.aspect);
 
             #if WIDESCREEN_SUPPORT
-            if (mDoGph_gInf_c::isWideZoom()) {
-                Mtx44 sp140;
-                draw_info.getPrjMtx(sp140);
-
-                sp140[0][0] *= 2.0f;
-                sp140[0][2] = 0.0f;
-                sp140[1][1] *= -2.0f;
-                sp140[1][2] = 0.0f;
-                sp140[2][2] = -2.0f;
-                mDoGph_gInf_c::setWideZoomProjection(sp140);
-
-                sp140[0][0] *= 0.5f;
-                sp140[0][2] = (0.5f * sp140[0][2]) - 0.5f;
-                sp140[1][1] *= -0.5f;
-                sp140[1][2] = (-0.5f * sp140[1][2]) - 0.5f;
-                sp140[2][2] = 0.0f;
-                draw_info.setPrjMtx(sp140);
-            }
+            mDoGph_gInf_c::setWideZoomLightProjection(draw_info.mPrjMtx);
             #endif
 
             #if DEBUG

@@ -8,10 +8,10 @@
 
 JUTTexture::~JUTTexture() {
     if (getCaptureFlag()) {
-        delete[] field_0x3c;
+        JKR_DELETE_ARRAY(field_0x3c);
     }
     if (getEmbPaletteDelFlag()) {
-        delete mEmbPalette;
+        JKR_DELETE(mEmbPalette);
     }
 }
 
@@ -82,7 +82,7 @@ void JUTTexture::storeTIMG(ResTIMG const* param_0, JUTPalette* param_1, GXTlut p
         mTexData = ((u8*)mTexInfo) + sizeof(ResTIMG);
     }
     if (getEmbPaletteDelFlag()) {
-            delete mEmbPalette;
+            JKR_DELETE(mEmbPalette);
     }
     mEmbPalette = param_1;
     setEmbPaletteDelFlag(false);

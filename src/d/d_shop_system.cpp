@@ -721,6 +721,12 @@ int dShopSystem_c::itemRotate() {
 int dShopSystem_c::itemZoom(cXyz* param_0) {
     cXyz local_1c;
 
+#if PLATFORM_PC
+    if (mCursorPos == 0) {
+        return 1;
+    }
+#endif
+
     if (field_0xf60 >= 0) {
         local_1c.set(*param_0);
 
@@ -1388,12 +1394,12 @@ void dShopSystem_c::setSoldOutItemHide() {
 
 void dShopSystem_c::deleteObject() {
     if (mpStick != NULL) {
-        delete mpStick;
+        JKR_DELETE(mpStick);
         mpStick = NULL;
     }
 
     if (mpDrawCursor != NULL) {
-        delete mpDrawCursor;
+        JKR_DELETE(mpDrawCursor);
         mpDrawCursor = NULL;
     }
 }

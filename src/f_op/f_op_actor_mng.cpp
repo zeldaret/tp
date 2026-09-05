@@ -434,6 +434,10 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                   procNameString, i_size);
     }
 
+#if PLATFORM_PC
+    i_size = 0;
+#endif
+
     if (i_size != 0) {
         i_size = ALIGN_NEXT(i_size, 0x10);
     }
@@ -1003,10 +1007,40 @@ cull_sphere l_cullSizeSphere[fopAc_CULLSPHERE_MAX_e] = {
 
 s32 fopAcM_cullingCheck(fopAc_ac_c const* i_actor) {
     MtxP mtx_p;
+    Mtx concat_mtx;
+#if PLATFORM_PC
+    {
+        int unset_cull_size = fopAcM_GetCullSize(i_actor);
+        if (unset_cull_size == fopAc_CULLBOX_CUSTOM_e) {
+            const cull_box& unset_box = i_actor->cull.box;
+            if (unset_box.min.x == 0.0f && unset_box.min.y == 0.0f && unset_box.min.z == 0.0f &&
+                unset_box.max.x == 0.0f && unset_box.max.y == 0.0f && unset_box.max.z == 0.0f)
+            {
+                return 0;
+            }
+        } else if (unset_cull_size == fopAc_CULLSPHERE_CUSTOM_e) {
+            if (i_actor->cull.sphere.radius <= 0.0f) {
+                return 0;
+            }
+        }
+    }
+#endif
     if (fopAcM_GetMtx(i_actor) == NULL) {
+#if PLATFORM_PC
+        int cull_size = fopAcM_GetCullSize(i_actor);
+        if (cull_size == fopAc_CULLBOX_CUSTOM_e || cull_size == fopAc_CULLSPHERE_CUSTOM_e) {
+            mtx_p = j3dSys.getViewMtx();
+        } else {
+            Mtx transMtx;
+            MTXTrans(transMtx, i_actor->current.pos.x, i_actor->current.pos.y,
+                     i_actor->current.pos.z);
+            cMtx_concat(j3dSys.getViewMtx(), transMtx, concat_mtx);
+            mtx_p = concat_mtx;
+        }
+#else
         mtx_p = j3dSys.getViewMtx();
+#endif
     } else {
-        Mtx concat_mtx;
         cMtx_concat(j3dSys.getViewMtx(), fopAcM_GetMtx(i_actor), concat_mtx);
         mtx_p = concat_mtx;
     }
@@ -1461,7 +1495,13 @@ fpc_ProcID fopAcM_createItemFromEnemyID(u8 i_enemyID, cXyz const* i_pos, int i_i
     int tableNo = 0xFF;
     u32* data = (u32*)dEnemyItem_c::getItemData();
     data++;
+#if PLATFORM_PC
+    const u8* countBytes = (const u8*)data;
+    int tableNum = (int)(((u32)countBytes[0] << 24) | ((u32)countBytes[1] << 16) |
+                         ((u32)countBytes[2] << 8) | (u32)countBytes[3]);
+#else
     int tableNum = (int) *data;
+#endif
     data++;
     EnemyTable* table = (EnemyTable*)data;
     
@@ -1994,6 +2034,11 @@ BOOL fopAcM_otoCheck(fopAc_ac_c const* i_actor, f32 param_1) {
 }
 
 BOOL fopAcM_otherBgCheck(fopAc_ac_c const* param_0, fopAc_ac_c const* param_1) {
+#if PLATFORM_PC
+    if (param_0 == NULL || param_1 == NULL) {
+        return TRUE;
+    }
+#endif
     dBgS_LinChk linChk;
     cXyz _;
     cXyz start;

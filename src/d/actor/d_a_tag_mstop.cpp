@@ -12,6 +12,11 @@
 #include "f_op/f_op_actor_mng.h"
 
 int daTagMstop_c::create() {
+#if PLATFORM_PC
+    if (dComIfGp_getPlayer(0) == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     fopAcM_ct(this, daTagMstop_c);
 
     field_0x56b = (fopAcM_GetParam(this) >> 16) & 0xFF;

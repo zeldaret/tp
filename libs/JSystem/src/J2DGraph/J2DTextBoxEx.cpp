@@ -65,6 +65,12 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 
     mStringLength = 0;
     mStringPtr = NULL;
 
+#if PLATFORM_PC
+    if (strLength > 0x1000) {
+        strLength = 0;
+    }
+#endif
+
     if (strLength != 0) {
         mStringPtr = JKR_NEW_ARRAY(char, strLength);
     }
@@ -89,7 +95,7 @@ J2DTextBoxEx::J2DTextBoxEx(J2DPane* p_pane, JSURandomInputStream* p_stream, u32 
 
 J2DTextBoxEx::~J2DTextBoxEx() {
     if (field_0x140 != 0) {
-        delete mMaterial;
+        JKR_DELETE(mMaterial);
     }
 }
 

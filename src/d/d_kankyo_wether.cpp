@@ -14,6 +14,11 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 #include "m_Do/m_Do_audio.h"
+#if PLATFORM_PC
+#include "f_op/f_op_actor_mng.h"
+#include "f_pc/f_pc_name.h"
+#include <dolphin/os.h>
+#endif
 
 static void dKyw_pntlight_set(WIND_INFLUENCE* pntwind);
 
@@ -316,50 +321,50 @@ void dKyw_wether_init2() {
 
 void dKyw_wether_delete() {
     if (g_env_light.mSunInitialized) {
-        delete g_env_light.mpSunPacket;
-        delete g_env_light.mpSunLenzPacket;
+        JKR_DELETE(g_env_light.mpSunPacket);
+        JKR_DELETE(g_env_light.mpSunLenzPacket);
         g_env_light.mpSunPacket = NULL;
         g_env_light.mpSunLenzPacket = NULL;
     }
 
     if (g_env_light.mRainInitialized) {
-        delete g_env_light.mpRainPacket;
+        JKR_DELETE(g_env_light.mpRainPacket);
         g_env_light.mpRainPacket = NULL;
     }
 
     if (g_env_light.mSnowInitialized) {
-        delete g_env_light.mpSnowPacket;
+        JKR_DELETE(g_env_light.mpSnowPacket);
         g_env_light.mpSnowPacket = NULL;
         g_env_light.field_0xe90 = 0;
     }
 
     if (g_env_light.mStarInitialized) {
-        delete g_env_light.mpStarPacket;
+        JKR_DELETE(g_env_light.mpStarPacket);
         g_env_light.mpStarPacket = NULL;
     }
 
     if (g_env_light.mHousiInitialized) {
-        delete g_env_light.mpHousiPacket;
+        JKR_DELETE(g_env_light.mpHousiPacket);
         g_env_light.mpHousiPacket = NULL;
     }
 
     if (g_env_light.mCloudInitialized) {
-        delete g_env_light.mpCloudPacket;
+        JKR_DELETE(g_env_light.mpCloudPacket);
         g_env_light.mpCloudPacket = NULL;
     }
 
     if (g_env_light.mOdourData.mOdourPacketStatus) {
-        delete g_env_light.mOdourData.mpOdourPacket;
+        JKR_DELETE(g_env_light.mOdourData.mpOdourPacket);
         g_env_light.mOdourData.mpOdourPacket = NULL;
     }
 
     if (g_env_light.mMudInitialized) {
-        delete g_env_light.mpMudPacket;
+        JKR_DELETE(g_env_light.mpMudPacket);
         g_env_light.mpMudPacket = NULL;
     }
 
     if (g_env_light.mEvilInitialized) {
-        delete g_env_light.mpEvilPacket;
+        JKR_DELETE(g_env_light.mpEvilPacket);
         g_env_light.mpEvilPacket = NULL;
     }
 }
@@ -386,7 +391,7 @@ dKankyo_sun_Packet::~dKankyo_sun_Packet() {}
 
 void dKyw_wether_delete2() {
     if (g_env_light.mVrkumoStatus != 0) {
-        delete g_env_light.mpVrkumoPacket;
+        JKR_DELETE(g_env_light.mpVrkumoPacket);
         g_env_light.mpVrkumoPacket = NULL;
     }
 }
@@ -415,10 +420,19 @@ static void wether_move_sun() {
     s32 sunVisible = false;
     if (dComIfGp_checkStatus(1) && !g_env_light.hide_vrbox) {
         roomRead_class* room = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+        int sun_stay_no = dComIfGp_roomControl_getStayNo();
+        if (room != NULL && sun_stay_no >= 0 && sun_stay_no < room->num &&
+            room->m_entries[sun_stay_no] != NULL)
+        {
+            sunVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[sun_stay_no]);
+        }
+#else
         if (room != NULL && room->num > dComIfGp_roomControl_getStayNo()) {
             sunVisible = dStage_roomRead_dt_c_GetVrboxswitch(
                 *room->m_entries[dComIfGp_roomControl_getStayNo()]);
         }
+#endif
 
         // Stage is Hero Shade arena
         if (!strcmp(dComIfGp_getStartStageName(), "F_SP200")) {
@@ -499,8 +513,8 @@ static void wether_move_sun() {
         case TRUE:
             if (!sunVisible) {
                 g_env_light.mSunInitialized = false;
-                delete g_env_light.mpSunPacket;
-                delete g_env_light.mpSunLenzPacket;
+                JKR_DELETE(g_env_light.mpSunPacket);
+                JKR_DELETE(g_env_light.mpSunLenzPacket);
                 g_env_light.mpSunPacket = NULL;
                 g_env_light.mpSunLenzPacket = NULL;
             } else {
@@ -547,7 +561,7 @@ static void wether_move_rain() {
         if (g_env_light.raincnt <= 3) {
             g_env_light.mRainInitialized = 0;
             mDoAud_seStart(JA_SE_ATM_RAIN_END, NULL, 0, 0);
-            delete g_env_light.mpRainPacket;
+            JKR_DELETE(g_env_light.mpRainPacket);
             g_env_light.mpRainPacket = NULL;
         }
         break;
@@ -584,10 +598,19 @@ static void wether_move_star() {
             !strcmp(dComIfGp_getStartStageName(), "F_SP200"))
         {
             roomRead_class* room = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+            int star_stay_no = dComIfGp_roomControl_getStayNo();
+            if (room != NULL && star_stay_no >= 0 && star_stay_no < room->num &&
+                room->m_entries[star_stay_no] != NULL)
+            {
+                starsVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[star_stay_no]);
+            }
+#else
             if (room != NULL && room->num > dComIfGp_roomControl_getStayNo()) {
                 starsVisible = dStage_roomRead_dt_c_GetVrboxswitch(
                     *room->m_entries[dComIfGp_roomControl_getStayNo()]);
             }
+#endif
 
             // Stage is Hero Shade arena
             if (!strcmp(dComIfGp_getStartStageName(), "F_SP200")) {
@@ -653,7 +676,7 @@ static void wether_move_star() {
                     if (g_env_light.mStarCount == 0) {
                         g_env_light.mStarInitialized = false;
 
-                        delete g_env_light.mpStarPacket;
+                        JKR_DELETE(g_env_light.mpStarPacket);
                         g_env_light.mpStarPacket = NULL;
                     }
                     break;
@@ -748,7 +771,7 @@ static void wether_move_housi() {
             g_env_light.mpHousiPacket->field_0x5de8 <= 0.0f)
         {
             g_env_light.mHousiInitialized = false;
-            delete g_env_light.mpHousiPacket;
+            JKR_DELETE(g_env_light.mpHousiPacket);
             g_env_light.mpHousiPacket = NULL;
         } else {
             dKyr_housi_move();
@@ -778,7 +801,7 @@ static void wether_move_odour() {
         if (g_env_light.mOdourData.field_0xf21 == 0) {
             g_env_light.mOdourData.mOdourPacketStatus = 0;
             if (g_env_light.mOdourData.mpOdourPacket != NULL) {
-                delete g_env_light.mOdourData.mpOdourPacket;
+                JKR_DELETE(g_env_light.mOdourData.mpOdourPacket);
                 g_env_light.mOdourData.mpOdourPacket = NULL;
             }
         } else {
@@ -788,7 +811,7 @@ static void wether_move_odour() {
     case 2:
         g_env_light.mOdourData.field_0xf21 = 0;
         g_env_light.mOdourData.mOdourPacketStatus = 0;
-        delete g_env_light.mOdourData.mpOdourPacket;
+        JKR_DELETE(g_env_light.mOdourData.mpOdourPacket);
         g_env_light.mOdourData.mpOdourPacket = NULL;
         break;
     }
@@ -822,7 +845,7 @@ static void wether_move_moya() {
         if (g_env_light.mMoyaCount == 0 && g_env_light.mpCloudPacket->mCount == 0) {
             g_env_light.mCloudInitialized = 0;
 
-            delete g_env_light.mpCloudPacket;
+            JKR_DELETE(g_env_light.mpCloudPacket);
             g_env_light.mpCloudPacket = NULL;
         }
         break;
@@ -870,10 +893,19 @@ static void wether_move_vrkumo() {
     }
 
     roomRead_class* room_p = dComIfGp_getStageRoom();
+#if PLATFORM_PC
+    int vrkumo_stay_no = dComIfGp_roomControl_getStayNo();
+    if (room_p != NULL && vrkumo_stay_no >= 0 && vrkumo_stay_no < room_p->num &&
+        room_p->m_entries[vrkumo_stay_no] != NULL)
+    {
+        var_r31 = dStage_roomRead_dt_c_GetVrboxswitch(*room_p->m_entries[vrkumo_stay_no]);
+    }
+#else
     if (room_p != NULL && room_p->num > dComIfGp_roomControl_getStayNo()) {
         var_r31 = dStage_roomRead_dt_c_GetVrboxswitch(
             *room_p->m_entries[dComIfGp_roomControl_getStayNo()]);
     }
+#endif
 
     if (strcmp(dComIfGp_getStartStageName(), "F_SP200") == 0) {
         g_env_light.mVrkumoCount = 30;
@@ -979,7 +1011,7 @@ static void wether_move_mud() {
         if (g_env_light.field_0x1048 == 0 && g_env_light.mpMudPacket->mEffectNum == 0) {
             g_env_light.mMudInitialized = 0;
 
-            delete g_env_light.mpMudPacket;
+            JKR_DELETE(g_env_light.mpMudPacket);
             g_env_light.mpMudPacket = NULL;
         }
         break;
@@ -1005,7 +1037,7 @@ static void wether_move_evil() {
         if (g_env_light.field_0x1054 == 0 && g_env_light.mpEvilPacket->mEffectNum == 0) {
             g_env_light.mEvilInitialized = 0;
 
-            delete g_env_light.mpEvilPacket;
+            JKR_DELETE(g_env_light.mpEvilPacket);
             g_env_light.mpEvilPacket = NULL;
         }
         break;

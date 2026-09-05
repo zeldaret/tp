@@ -396,6 +396,9 @@ void dMenu_FmapMap_c::setFmapPaletteColor(renderingFmap_c::palette_e i_palette, 
     }
 
     dMpath_RGB5A3_palDt_s* palette_entry = &m_palette[i_palette];
+#if PLATFORM_PC
+    color = BSWAP16((u16)color);
+#endif
     palette_entry->field_0x0.color = color;
     palette_entry->field_0x2.color = color;
     palette_entry->field_0x4.color = color;
@@ -490,11 +493,11 @@ void dMenu_FmapMap_c::_create(u16 i_texWidth, u16 i_texHeight, u16 param_2, u16 
 
 void dMenu_FmapMap_c::_delete() {
     if (mResTIMG != NULL) {
-        delete mResTIMG;
+        JKR_DELETE(mResTIMG);
         mResTIMG = NULL;
     }
     if (mMapImage_p != NULL) {
-        delete[] mMapImage_p;
+        JKR_DELETE_ARRAY(mMapImage_p);
         mMapImage_p = NULL;
     }
 }
@@ -518,12 +521,20 @@ void dMenu_FmapMap_c::draw() {
 
     GXColor color;
     f32 f31;
+#if PLATFORM_PC
+    f31 = getRateWithFrameCount(BSWAP16(m_res->field_0x168));
+#else
     f31 = getRateWithFrameCount(m_res->field_0x168);
+#endif
     f31 = cM_ssin(f31 * 0x10000 - 0x8000) * 0.5f + 0.5f;
     twoColorLineInterporation(m_res->field_0xd8, m_res->field_0xdc, f31, color);
     setFmapPaletteColor(PALETTE_19, color);
 
+#if PLATFORM_PC
+    f31 = getRateWithFrameCount(BSWAP16(m_res->field_0x16a));
+#else
     f31 = getRateWithFrameCount(m_res->field_0x16a);
+#endif
     f31 = cM_ssin(f31 * 0x10000 - 0x8000) * 0.5f + 0.5f;
     twoColorLineInterporation(m_res->field_0xe0, m_res->field_0xe4, f31, color);
     setFmapPaletteColor(PALETTE_1A, color);
@@ -659,7 +670,11 @@ const GXColor* dMenu_FmapMap_c::getColor(int param_0) {
 void dMenu_FmapMap_c::setTexture(u16 i_width, u16 i_height, u16 param_2, u16 param_3) {
     mMapImage_p = NULL;
     mResTIMG = NULL;
+#if PLATFORM_PC
+    int size = 0x20;
+#else
     int size = GXGetTexBufferSize(i_width, i_height, GX_TF_C8, 0, 0);
+#endif
     mMapImage_p = JKR_NEW_ARRAY_ARGS(u8, size, 0x20);
     init(mMapImage_p, i_width, i_height, param_2, param_3);
     mResTIMG = JKR_NEW_ARGS(0x20) ResTIMG();

@@ -49,7 +49,7 @@ void JAISeCategoryMgr::JAISeMgr_freeDeadSe_() {
         if (i->getObject()->status_.isDead()) {
             JUT_ASSERT(71, ! i->getObject() ->isHandleAttached());
             mSeList.remove(i);
-            delete i->getObject();
+            JKR_DELETE(i->getObject());
         }
         i = link_next;
     }

@@ -251,8 +251,8 @@ s32 dScnName_c::draw() {
 dScnName_c::~dScnName_c() {
     mDoHIO_DELETE_CHILD(g_snHIO.id);
 
-    delete dFs_c;
-    delete mBrightCheck;
+    JKR_DELETE(dFs_c);
+    JKR_DELETE(mBrightCheck);
     dComIfG_deleteObjectResMain("fileSel");
     mHeap->destroy();
 

@@ -34,7 +34,11 @@ void JPAVolumeCircle(JPAEmitterWorkData* work) {
     f32 distance;
     
     if (work->mpEmtr->checkFlag(JPADynFlag_FixedInterval)) {
+#if PLATFORM_PC
+        theta = (s16)ppc_div(work->mVolumeEmitIdx << 16, work->mEmitCount);
+#else
         theta = (s16)((work->mVolumeEmitIdx << 16) / work->mEmitCount);
+#endif
         theta = theta * work->mVolumeSweep;
         work->mVolumeEmitIdx++;
     } else {
@@ -65,8 +69,13 @@ void JPAVolumeCube(JPAEmitterWorkData* work) {
 static void JPAVolumeSphere(JPAEmitterWorkData* work) {
     s16 phi, r28;
     if (work->mpEmtr->checkFlag(JPADynFlag_FixedInterval)) {
+#if PLATFORM_PC
+        phi = u16(ppc_div(work->mVolumeX * 0x8000, work->mDivNumber - 1) + 0x4000);
+        u16 r26 = u16(ppc_div(work->mVolumeAngleNum * 0x10000, work->mVolumeAngleMax - 1));
+#else
         phi = u16(work->mVolumeX * 0x8000 / (work->mDivNumber - 1) + 0x4000);
         u16 r26 = u16(work->mVolumeAngleNum * 0x10000 / (work->mVolumeAngleMax - 1));
+#endif
         r28 = f32(r26) * work->mVolumeSweep + 0x8000;
         work->mVolumeAngleNum++;
         if (work->mVolumeAngleNum == work->mVolumeAngleMax) {

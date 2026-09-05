@@ -201,7 +201,7 @@ void JKRFileCache::removeResourceAll(void) {
     while (iterator != mCacheBlockList.getEnd()) {
         JKRFreeToHeap(mParentHeap, iterator->mMemoryPtr);
         mCacheBlockList.remove(&iterator.getObject()->mCacheBlockLink);
-        delete (iterator++).getObject();
+        JKR_DELETE((iterator++).getObject());
     }
 }
 
@@ -215,7 +215,7 @@ bool JKRFileCache::removeResource(void* resource) {
     if (--cacheBlock->mReferenceCount == 0) {
         JKRFreeToHeap(mParentHeap, resource);
         mCacheBlockList.remove(&cacheBlock->mCacheBlockLink);
-        delete cacheBlock;
+        JKR_DELETE(cacheBlock);
     }
 
     return true;
@@ -229,7 +229,7 @@ bool JKRFileCache::detachResource(void* resource) {
         return false;
 
     mCacheBlockList.remove(&cacheBlock->mCacheBlockLink);
-    delete cacheBlock;
+    JKR_DELETE(cacheBlock);
     return true;
 }
 
@@ -265,7 +265,7 @@ JKRFileFinder* JKRFileCache::getFirstFile(const char* path) const {
     JKRFreeToSysHeap(name);
 
     if (finder->isAvailable() != true) {
-        delete finder;
+        JKR_DELETE(finder);
         return NULL;
     }
 

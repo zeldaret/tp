@@ -551,27 +551,27 @@ int dMsgObject_c::_draw() {
 int dMsgObject_c::_delete() {
     mpResCont->destroyResource_all();
     if (mpScrnDraw != NULL) {
-        delete mpScrnDraw;
+        JKR_DELETE(mpScrnDraw);
         mpScrnDraw = 0;
     }
     mpMsgDt = 0;
     mpMsgRes = 0;
     field_0x12c = 0;
     if (mpOutFont != NULL) {
-        delete mpOutFont;
+        JKR_DELETE(mpOutFont);
         mpOutFont = NULL;
     }
-    delete mpResCont;
+    JKR_DELETE(mpResCont);
     mpResCont = NULL;
-    delete mpRefer;
+    JKR_DELETE(mpRefer);
     mpRefer = NULL;
-    delete mpSeqProc;
+    JKR_DELETE(mpSeqProc);
     mpSeqProc = NULL;
-    delete mpRenProc;
+    JKR_DELETE(mpRenProc);
     mpRenProc = NULL;
-    delete field_0x124;
+    JKR_DELETE(field_0x124);
     field_0x124 = NULL;
-    delete mpMsgString;
+    JKR_DELETE(mpMsgString);
     mpMsgString = NULL;
     if (mpTalkHeap != NULL) {
         mpTalkHeap = NULL;
@@ -688,7 +688,12 @@ u32 dMsgObject_c::getRevoMessageIndex(u32 param_1) {
         if (pMsg->entries[i].message_id == param_1) {
             s8* ptr = (s8*)pMsg + pMsg->header.size + pMsg->entries[i].string_offset + 8;
             if (ptr[0] == 26 && ptr[2] == 3 && (s8)ptr[4] == 0) {
+#if PLATFORM_PC
+                rv = pMsg->entries[(int)(((u32)(u8)ptr[5] << 24) | ((u32)(u8)ptr[6] << 16) |
+                                         ((u32)(u8)ptr[7] << 8) | (u32)(u8)ptr[8])].message_id;
+#else
                 rv = pMsg->entries[*(int*)(ptr + 5)].message_id;
+#endif
             } else {
                 rv = param_1;
             }
@@ -1509,11 +1514,11 @@ u16 dMsgObject_c::getStatusLocal() {
 
 void dMsgObject_c::delete_screen(bool param_1) {
     if (mpOutFont != NULL) {
-        delete mpOutFont;
+        JKR_DELETE(mpOutFont);
         mpOutFont = NULL;
     }
     if (mpScrnDraw != NULL) {
-        delete mpScrnDraw;
+        JKR_DELETE(mpScrnDraw);
         mpScrnDraw = NULL;
         if (param_1 && dComIfGp_isHeapLockFlag() == 5)
         {
@@ -1602,7 +1607,7 @@ u8 dMsgObject_c::isSend() {
 }
 
 void dMsgObject_c::readMessageGroupLocal(mDoDvdThd_mountXArchive_c** p_arcMount) {
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     // largest possible value msgGroup appears to be 99, but just in case
     // we leave enough space to fit INT_MAX
     static char arcName[32];
@@ -1796,6 +1801,11 @@ bool dMsgObject_c::isMidonaNormalTalkWait() {
 bool dMsgObject_c::isMidonaTalkWait() {
     daMidna_c* midna = daPy_py_c::getMidnaActor();
     if (midna != NULL) {
+#if PLATFORM_PC
+        if (fopAcM_SearchByID(fopAcM_GetID(midna)) == NULL) {
+            return false;
+        }
+#endif
         return midna->checkShadowModeTalkWait();
     }
     return false;
@@ -2209,14 +2219,29 @@ void dMsgObject_c::readMessageGroup(mDoDvdThd_mountXArchive_c** p_arcMount) {
 }
 
 void dMsgObject_c::changeFlowGroup(s32 param_0) {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->changeFlowGroupLocal(param_0);
 }
 
 void dMsgObject_c::demoMessageGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->demoMessageGroupLocal();
 }
 
 void dMsgObject_c::endFlowGroup() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->endFlowGroupLocal();
 }
 
@@ -2263,6 +2288,11 @@ void dMsgObject_c::setStatus(u16 status) {
 }
 
 u16 dMsgObject_c::getStatus() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->getStatusLocal();
 }
 
@@ -2275,14 +2305,29 @@ void dMsgObject_c::setTalkActor(fopAc_ac_c* actor) {
 }
 
 void dMsgObject_c::onMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->onMsgSendControlLocal();
 }
 
 void dMsgObject_c::offMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return;
+    }
+#endif
     dMsgObject_getMsgObjectClass()->offMsgSendControlLocal();
 }
 
 int dMsgObject_c::isMsgSendControl() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->isMsgSendControlLocal();
 }
 

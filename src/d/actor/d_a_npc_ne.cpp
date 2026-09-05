@@ -137,7 +137,7 @@ static int daNpc_Ne_Draw(npc_ne_class* i_this) {
     J3DModel* model = i_this->mpMorf->getModel();
     // This happens to work with MWCC since the member will only ever be initialized a pointer to a
     // string in this TU's .data section, but comparing against a string literal is still UB.
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
     if (i_this->mResName == "Npc_net") {
@@ -433,7 +433,7 @@ static void npc_ne_wait(npc_ne_class* i_this) {
     cLib_addCalc0(&_this->speedF, 1.0f, 1.3f);
 
     // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
     if (i_this->mResName == "Npc_net") {
@@ -2185,7 +2185,7 @@ static void action(npc_ne_class* i_this) {
     _this->gravity = -7.0f;
 
     // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
     if (i_this->mResName == "Npc_net") {
@@ -2315,7 +2315,7 @@ static void action(npc_ne_class* i_this) {
         }
 
         // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
         if (strcmp(i_this->mResName, "Npc_net") != 0) {
 #else
         if (i_this->mResName != "Npc_net") {
@@ -2869,7 +2869,7 @@ static void demo_camera(npc_ne_class* i_this) {
 
 static int message(npc_ne_class* i_this) {
     // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
     if (i_this->mResName == "Npc_net") {
@@ -2902,7 +2902,7 @@ static int message(npc_ne_class* i_this) {
             fopAcM_OnStatus(i_this, 0);
             cLib_onBit<u32>(i_this->attention_info.flags, fopAc_AttnFlag_SPEAK_e | fopAc_AttnFlag_TALK_e);
             // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
             if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
             if (i_this->mResName == "Npc_net") {
@@ -3013,7 +3013,7 @@ static int daNpc_Ne_Execute(npc_ne_class* i_this) {
     demo_camera(i_this);
 
     // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(i_this->mResName, "Npc_net") == 0) {
 #else
     if (i_this->mResName == "Npc_net") {
@@ -3273,7 +3273,7 @@ static cPhs_Step daNpc_Ne_Create(fopAc_ac_c* i_this) {
         _this->mDistScale = cM_rndFX(0.2f) + 1.0f;
         _this->mGroundY = i_this->current.pos.y;
         // See comment in daNpc_Ne_Draw
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
         if (strcmp(_this->mResName, "Npc_net") == 0) {
 #else
         if (_this->mResName == "Npc_net") {

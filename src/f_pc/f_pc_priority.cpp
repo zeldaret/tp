@@ -6,6 +6,8 @@
 #include "f_pc/f_pc_priority.h"
 #include "f_pc/f_pc_base.h"
 #include "f_pc/f_pc_layer.h"
+#include <stdio.h>
+#include <stddef.h>
 
 int fpcPi_IsInQueue(process_priority_class* i_procPriority) {
     return cTg_IsUse(&i_procPriority->base);
@@ -71,6 +73,10 @@ int fpcPi_IsNormal(fpc_ProcID i_layerID, u16 i_listID, u16 i_priority) {
 int fpcPi_Change(process_priority_class* i_procPriority, fpc_ProcID i_layerID, u16 i_listID, u16 i_priority) {
     base_process_class* process = (base_process_class*)i_procPriority->base.mpTagData;
     BOOL changed = FALSE;
+
+    if (process == NULL) {
+        return 0;
+    }
 
     if (process->state.init_state == 3)
         return 0;

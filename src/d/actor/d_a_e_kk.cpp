@@ -1369,6 +1369,16 @@ int daE_KK_c::create() {
     if (phase_state == cPhs_COMPLEATE_e) {
         OS_REPORT("E_KK PARAM %x\n", fopAcM_GetParam(this));
 
+#if PLATFORM_PC
+        u8 earlyType = fopAcM_GetParam(this) & 0xFF;
+        if (earlyType == 0xFF) {
+            earlyType = 0;
+        }
+        if (earlyType == 3 && dComIfGp_getPlayer(0) == NULL) {
+            return cPhs_INIT_e;
+        }
+#endif
+
         if (!fopAcM_entrySolidHeap(this, useHeapInit, 0x3e90)) {
             return cPhs_ERROR_e;
         }

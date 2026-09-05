@@ -12,10 +12,17 @@
 #include "f_pc/f_pc_manager.h"
 #include "m_Do/m_Do_hostIO.h"
 #include "SSystem/SComponent/c_phase.h"
+#include "JSystem/JKernel/JKRHeap.h"
+
+#if !__MWERKS__
+#define fopAcM_ct_placement(ptr, ClassName) JKR_NEW_ARGS (ptr) ClassName
+#else
+#define fopAcM_ct_placement(ptr, ClassName) new (ptr) ClassName()
+#endif
 
 #define fopAcM_ct(ptr, ClassName)                                           \
     if (!fopAcM_CheckCondition(ptr, fopAcCnd_INIT_e)) {                     \
-        new (ptr) ClassName();                                              \
+        fopAcM_ct_placement(ptr, ClassName);                                \
         fopAcM_OnCondition(ptr, fopAcCnd_INIT_e);                           \
     }
 
@@ -98,9 +105,9 @@ struct fOpAcm_HIO_entry_c : public mDoHIO_entry_c {
 
     #if DEBUG
     void removeHIO(const fopAc_ac_c* i_this) { removeHIO(*i_this); }
-    void removeHIO(const fopAc_ac_c& i_this) { removeHIO(i_this.base); }
-    void removeHIO(const fopEn_enemy_c& i_this) { removeHIO(i_this.base); }
-    void removeHIO(const leafdraw_class& i_this) { removeHIO(i_this.base); }
+    void removeHIO(const fopAc_ac_c& i_this) { removeHIO(i_this.base()); }
+    void removeHIO(const fopEn_enemy_c& i_this) { removeHIO(i_this.base()); }
+    void removeHIO(const leafdraw_class& i_this) { removeHIO(i_this.base()); }
     void removeHIO(const base_process_class& i_this) { removeHIO(i_this.state); }
     void removeHIO(const state_class& state) {
         if (state.create_phase == cPhs_NEXT_e) {

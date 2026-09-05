@@ -27,9 +27,17 @@
 int dMeter2_c::_create() {
     stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
     if (dStage_stagInfo_GetUpButton(stag_info) == 1) {
+#if PLATFORM_PC
+        mpHeap = fopMsgM_createExpHeap(0x5E400, NULL);
+#else
         mpHeap = fopMsgM_createExpHeap(0x5A400, NULL);
+#endif
     } else {
+#if PLATFORM_PC
+        mpHeap = fopMsgM_createExpHeap(0x64800, NULL);
+#else
         mpHeap = fopMsgM_createExpHeap(0x60800, NULL);
+#endif
     }
 
     JKRHeap* heap = mDoExt_setCurrentHeap(mpHeap);
@@ -361,30 +369,30 @@ int dMeter2_c::_delete() {
 
     mpHeap->getTotalFreeSize();
     if (mpMap != NULL) {
-        delete mpMap;
+        JKR_DELETE(mpMap);
         mpMap = NULL;
     }
 
     mpHeap->getTotalFreeSize();
     mDoExt_setCurrentHeap(mpSubHeap);
     if (mpSubContents != NULL) {
-        delete mpSubContents;
+        JKR_DELETE(mpSubContents);
         mpSubContents = NULL;
     }
 
     if (mpSubSubContents != NULL) {
-        delete mpSubSubContents;
+        JKR_DELETE(mpSubSubContents);
         mpSubSubContents = NULL;
     }
 
     mpHeap->getTotalFreeSize();
     if (field_0x11c != NULL) {
-        delete field_0x11c;
+        JKR_DELETE(field_0x11c);
         field_0x11c = NULL;
     }
 
     mDoExt_setCurrentHeap(heap);
-    delete mpMeterDraw;
+    JKR_DELETE(mpMeterDraw);
     mpMeterDraw = NULL;
 
     fopMsgM_destroyExpHeap(mpSubHeap);
@@ -399,7 +407,7 @@ int dMeter2_c::emphasisButtonDelete() {
         mpEmpButton->hideAll();
 
         if (heap != NULL) {
-            delete mpEmpButton;
+            JKR_DELETE(mpEmpButton);
             mpEmpButton = NULL;
             heap->freeAll();
             dComIfGp_offHeapLockFlag(8);
@@ -2382,13 +2390,13 @@ void dMeter2_c::checkSubContents() {
             bool free_heap = false;
 
             if (mpSubContents != NULL && mpSubContents->isDead()) {
-                delete mpSubContents;
+                JKR_DELETE(mpSubContents);
                 mpSubContents = NULL;
                 free_heap = true;
             }
 
             if (mpSubSubContents != NULL && mpSubSubContents->isDead()) {
-                delete mpSubSubContents;
+                JKR_DELETE(mpSubSubContents);
                 mpSubSubContents = NULL;
                 free_heap = true;
             }
@@ -2405,13 +2413,13 @@ void dMeter2_c::checkSubContents() {
         bool free_heap = false;
 
         if (mpSubContents != NULL) {
-            delete mpSubContents;
+            JKR_DELETE(mpSubContents);
             mpSubContents = NULL;
             free_heap = true;
         }
 
         if (mpSubSubContents != NULL) {
-            delete mpSubSubContents;
+            JKR_DELETE(mpSubSubContents);
             mpSubSubContents = NULL;
             free_heap = true;
         }
@@ -2450,7 +2458,7 @@ void dMeter2_c::check2DContents() {
             !mpMeterDraw->isEmphasisS() && !mpMeterDraw->isEmphasisX() &&
             !mpMeterDraw->isEmphasisY() && !mpMeterDraw->isEmphasisBin() && mpEmpButton->isClose())
         {
-            delete mpEmpButton;
+            JKR_DELETE(mpEmpButton);
             mpEmpButton = NULL;
             dComIfGp_getSubHeap2D(8)->freeAll();
 
@@ -2988,13 +2996,13 @@ void dMeter2_c::killSubContents(u8 param_0) {
         bool free = false;
 
         if (mpSubContents != NULL) {
-            delete mpSubContents;
+            JKR_DELETE(mpSubContents);
             mpSubContents = NULL;
             free = true;
         }
 
         if (mpSubSubContents != NULL) {
-            delete mpSubSubContents;
+            JKR_DELETE(mpSubSubContents);
             mpSubSubContents = NULL;
             free = true;
         }

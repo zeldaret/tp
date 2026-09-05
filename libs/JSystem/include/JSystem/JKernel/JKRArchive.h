@@ -76,7 +76,7 @@ public:
         u32 type_flags_and_name_offset;
         u32 data_offset;
         u32 data_size;
-        void* data;
+        u32 padding;
 
         u32 getNameOffset() const { return type_flags_and_name_offset & 0xFFFFFF; }
         u16 getNameHash() const { return name_hash; }
@@ -91,6 +91,9 @@ public:
         bool isYAZ0Compressed() const { return (getFlags() & 0x80) != 0; }
         u32 getSize() const { return data_size; }
     };
+
+    static_assert(sizeof(SDIFileEntry) == 20, "SDIFileEntry must match the on-disk RARC stride");
+    static_assert(sizeof(SDIDirEntry) == 16, "SDIDirEntry must match the on-disk RARC stride");
 
     enum EMountMode {
         UNKNOWN_MOUNT_MODE = 0,
@@ -186,6 +189,16 @@ public:
     /* 0x4C */ SDIFileEntry* mFiles;
     /* 0x50 */ s32* mExpandedSize;
     /* 0x54 */ const char* mStringTable;
+    void** mFileDataCache;
+
+    void** allocFileDataCache();
+    void freeFileDataCache();
+    void*& fileData(SDIFileEntry* entry) {
+        return (mFileDataCache != NULL ? mFileDataCache : allocFileDataCache())[entry - mFiles];
+    }
+    void* fileData(const SDIFileEntry* entry) const {
+        return mFileDataCache != NULL ? mFileDataCache[entry - mFiles] : NULL;
+    }
 
 protected:
     /* 0x58 */ u32 field_0x58;

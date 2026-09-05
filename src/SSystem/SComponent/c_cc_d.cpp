@@ -64,6 +64,12 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
         if (!mXDiffIsZero) {
             s32 var1 = mInvScaledXDiff * (aab.GetMinP()->x - GetMinP()->x);
             s32 var3 = mInvScaledXDiff * (aab.GetMaxP()->x - GetMinP()->x);
+#if PLATFORM_PC
+            if (var3 < 0 || 31 < var1) {
+                xDivInfo = 0;
+            } else
+#endif
+            {
             if (31 < var3) {
                 var3 = 31;
             }
@@ -73,6 +79,7 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
                 var1--;
                 xDivInfo &= ~l_base[var1];
             }
+            }
         } else {
             xDivInfo = 0xFFFFFFFF;
         }
@@ -80,6 +87,12 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
         if (!mYDiffIsZero) {
             s32 var1 = mInvScaledYDiff * (aab.GetMinP()->y - GetMinP()->y);
             s32 var3 = mInvScaledYDiff * (aab.GetMaxP()->y - GetMinP()->y);
+#if PLATFORM_PC
+            if (var3 < 0 || 31 < var1) {
+                yDivInfo = 0;
+            } else
+#endif
+            {
             if (31 < var3) {
                 var3 = 31;
             }
@@ -89,6 +102,7 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
                 var1--;
                 yDivInfo &= ~l_base[var1];
             }
+            }
         } else {
             yDivInfo = 0xFFFFFFFF;
         }
@@ -96,6 +110,12 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
         if (!mZDiffIsZero) {
             s32 var1 = mInvScaledZDiff * (aab.GetMinP()->z - GetMinP()->z);
             s32 var3 = mInvScaledZDiff * (aab.GetMaxP()->z - GetMinP()->z);
+#if PLATFORM_PC
+            if (var3 < 0 || 31 < var1) {
+                zDivInfo = 0;
+            } else
+#endif
+            {
             if (31 < var3) {
                 var3 = 31;
             }
@@ -104,6 +124,7 @@ void cCcD_DivideArea::CalcDivideInfo(cCcD_DivideInfo* pDivideInfo, const cM3dGAa
             if (0 < var1) {
                 var1--;
                 zDivInfo &= ~l_base[var1];
+            }
             }
         } else {
             zDivInfo = 0xFFFFFFFF;

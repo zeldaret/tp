@@ -1,11 +1,13 @@
 #include <SDL3/SDL.h>
+#include "gcesfa/gcesfa.hpp"
 #ifdef _WIN32
 #include "cr/core/platform/windows.hpp"
 #else
 #include <unistd.h>
+#include <cstdio>
 #endif
 
-#include "rainfall/render/rf/rf_renderer.h"
+#include "rainfall/render/rf/renderer.h"
 
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -16,9 +18,10 @@ CR_FILENAME_LOGGER();
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
+#include "dolphin/vi/vifuncs.h"
 
 #include "m_Do/m_Do_main.h"
-
+#include "JSystem/JUtility/JUTResFont.h"
 
 static void initSDLMeta() {
     SDL_SetAppMetadata(APP_NAME, APP_VERSION, nullptr);
@@ -26,6 +29,17 @@ static void initSDLMeta() {
 	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_IDENTIFIER_STRING, MAC_BUNDLE_ID);
 	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_URL_STRING, "https://github.com/Linifadomra");
 	SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, "game");
+}
+
+void runStaticInit() {
+    // this specific font is embedded as a raw byte-array rather than read from disk.
+    // we swap it in memory via. a pointer to the data + the size of the data
+    gcesfa::InMemorySwap(
+        cr::assets::registry, 
+        "bfn", 
+        &JUTResFONT_Ascfont_fix12,
+        JUTResFONT_Ascfont_fix12_size
+    );
 }
 
 void run(int argc, char* argv[]) {
@@ -44,6 +58,8 @@ void run(int argc, char* argv[]) {
 
         cr::rf::input::tick();
 
+        VIWaitForRetrace();
+        rfRendererBeginFrame();
         tp_frame();
         rfRendererEndFrame();
 
@@ -58,6 +74,9 @@ void run(int argc, char* argv[]) {
 }
 
 int main(int argc, char* argv[]) {
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
     LOG_INFO("Starting Courage Reborn...");
 
     cr::debug::installCrashHandler();
@@ -96,6 +115,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
+    LOG_INFO("Shader cache: {}", shader_cache);
     RFRendererConfig rfConfig = cr::rf::initConfig(shader_cache, config.backend);
 
 	if (!rfRendererInit(&rfConfig)) {
@@ -105,6 +125,7 @@ int main(int argc, char* argv[]) {
     cr::rf::input::init();
     cr::rf::initCard();
 
+    runStaticInit();
     run(argc,argv);
 
     #ifdef _WIN32

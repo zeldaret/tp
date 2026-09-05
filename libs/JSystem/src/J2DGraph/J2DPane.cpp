@@ -207,7 +207,7 @@ void J2DPane::changeUseTrans(J2DPane* p_pane) {
 J2DPane::~J2DPane() {
     JSUTreeIterator<J2DPane> iterator = mPaneTree.getFirstChild();
     for (; iterator != mPaneTree.getEndChild();) {
-        delete (iterator++).getObject();
+        JKR_DELETE((iterator++).getObject());
     }
 }
 
@@ -269,8 +269,8 @@ void J2DPane::draw(f32 x, f32 y, J2DGrafContext const* p_grafCtx, bool isOrthoGr
             mGlobalBounds.addPos(JGeometry::TVec2<f32>(parent->mGlobalBounds.i.x - parent->mBounds.i.x, parent->mGlobalBounds.i.y - parent->mBounds.i.y));
 #if !PLATFORM_GCN
             f32 f28 = mPositionMtx[0][0];
-            f32 f27 = mPositionMtx[1][0];
-            f32 f26 = mPositionMtx[2][0];
+            f32 f27 = mPositionMtx[0][1];
+            f32 f26 = mPositionMtx[0][2];
             if (getUserInfo() == 'n_43' && p_grafCtx->getGrafType() == 1) {
                 JGeometry::TBox2<f32>* bounds = ((J2DOrthoGraph*)p_grafCtx)->getBounds();
                 const JGeometry::TBox2<f32>* ortho = ((J2DOrthoGraph*)p_grafCtx)->getOrtho();
@@ -283,8 +283,8 @@ void J2DPane::draw(f32 x, f32 y, J2DGrafContext const* p_grafCtx, bool isOrthoGr
             MTXConcat(parent->mGlobalMtx, mPositionMtx, mGlobalMtx);
 #if !PLATFORM_GCN
             mPositionMtx[0][0] = f28;
-            mPositionMtx[1][0] = f27;
-            mPositionMtx[2][0] = f26;
+            mPositionMtx[0][1] = f27;
+            mPositionMtx[0][2] = f26;
 #endif
 
             if (param_4) {

@@ -6,9 +6,23 @@
 #include "JSystem/J3DGraphLoader/J3DModelLoader.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
+#if PLATFORM_PC
+Mtx J3DMtxBuffer::sNoUseDrawMtx = {
+    {1.0f, 0.0f, 0.0f, 0.0f},
+    {0.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 1.0f, 0.0f}
+};
+
+Mtx33 J3DMtxBuffer::sNoUseNrmMtx = {
+    {1.0f, 0.0f, 0.0f},
+    {0.0f, 1.0f, 0.0f},
+    {0.0f, 0.0f, 1.0f}
+};
+#else
 Mtx J3DMtxBuffer::sNoUseDrawMtx;
 
 Mtx33 J3DMtxBuffer::sNoUseNrmMtx;
+#endif
 
 Mtx* J3DMtxBuffer::sNoUseDrawMtxPtr = &J3DMtxBuffer::sNoUseDrawMtx;
 
@@ -62,12 +76,20 @@ s32 J3DMtxBuffer::create(J3DModelData* pModelData, u32 mtxNum) {
         return ret;
 
     if (pModelData->checkFlag(J3DMdlDataFlag_NoAnimation)) {
+#if PLATFORM_PC
+        ret = createDoubleDrawMtx(pModelData, mtxNum);
+#else
         setNoUseDrawMtx();
+#endif
     } else {
         u32 loadType = getMdlDataFlag_MtxLoadType(pModelData->getFlag());
         switch (loadType) {
         case J3DMdlDataFlag_ConcatView:
+#if PLATFORM_PC
+            ret = createDoubleDrawMtx(pModelData, mtxNum);
+#else
             ret = setNoUseDrawMtx();
+#endif
             break;
         case 0:
         default:
@@ -104,6 +126,14 @@ J3DError J3DMtxBuffer::createAnmMtx(J3DModelData* pModelData) {
     if (mpAnmMtx == NULL) {
         return kJ3DError_Alloc;
     }
+
+#if PLATFORM_PC
+    u16 jointNum = pModelData->getJointNum();
+    for (u16 i = 0; i < jointNum; i++) {
+        MTXIdentity(mpAnmMtx[i]);
+        mpScaleFlagArr[i] = 1;
+    }
+#endif
 
     return kJ3DError_Success;
 }
@@ -153,6 +183,12 @@ s32 J3DMtxBuffer::createDoubleDrawMtx(J3DModelData* pModelData, u32 mtxNum) {
                 mpDrawMtxArr[i][j] = JKR_NEW_ARRAY_ARGS(Mtx, pModelData->getDrawMtxNum(), 0x20);
                 mpNrmMtxArr[i][j] = JKR_NEW_ARRAY_ARGS(Mtx33, pModelData->getDrawMtxNum(), 0x20);
             }
+#if PLATFORM_PC
+            else {
+                mpDrawMtxArr[i][j] = NULL;
+                mpNrmMtxArr[i][j] = NULL;
+            }
+#endif
         }
     }
 
@@ -166,6 +202,25 @@ s32 J3DMtxBuffer::createDoubleDrawMtx(J3DModelData* pModelData, u32 mtxNum) {
             }
         }
     }
+
+#if PLATFORM_PC
+    u16 drawMtxNum = pModelData->getDrawMtxNum();
+    for (s32 i = 0; i < 2; i++) {
+        for (u32 j = 0; j < mtxNum; j++) {
+            for (u16 k = 0; k < drawMtxNum; k++) {
+                if (mpDrawMtxArr[i][j] != NULL) {
+                    MTXIdentity(mpDrawMtxArr[i][j][k]);
+                }
+                if (mpNrmMtxArr[i][j] != NULL) {
+                    Mtx33* nrm = &mpNrmMtxArr[i][j][k];
+                    (*nrm)[0][0] = 1.0f; (*nrm)[0][1] = 0.0f; (*nrm)[0][2] = 0.0f;
+                    (*nrm)[1][0] = 0.0f; (*nrm)[1][1] = 1.0f; (*nrm)[1][2] = 0.0f;
+                    (*nrm)[2][0] = 0.0f; (*nrm)[2][1] = 0.0f; (*nrm)[2][2] = 1.0f;
+                }
+            }
+        }
+    }
+#endif
 
     return kJ3DError_Success;
 }

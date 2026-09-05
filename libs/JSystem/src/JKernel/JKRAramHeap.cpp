@@ -21,7 +21,7 @@ JKRAramHeap::JKRAramHeap(u32 startAddress, u32 size) {
 }
 
 JKRAramHeap::~JKRAramHeap() {
-    for (JSUListIterator<JKRAramBlock> iterator = sAramList.getFirst(); iterator != sAramList.getEnd(); delete (iterator++).getObject()) {}
+    for (JSUListIterator<JKRAramBlock> iterator = sAramList.getFirst(); iterator != sAramList.getEnd(); JKR_DELETE((iterator++).getObject())) {}
 }
 
 JKRAramBlock* JKRAramHeap::alloc(u32 size, JKRAramHeap::EAllocMode allocationMode) {

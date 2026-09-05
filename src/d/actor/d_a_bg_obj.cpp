@@ -70,18 +70,44 @@ static const char* dummy() {
     return "spec.dat";
 }
 
+#if PLATFORM_PC
+static u32 dBgObj_specU32(const void* i_ptr) {
+    const u8* p = (const u8*)i_ptr;
+    return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | (u32)p[3];
+}
+
+static u16 dBgObj_specU16(const void* i_ptr) {
+    const u8* p = (const u8*)i_ptr;
+    return (u16)(((u32)p[0] << 8) | (u32)p[1]);
+}
+
+static f32 dBgObj_specF32(const void* i_ptr) {
+    u32 v = dBgObj_specU32(i_ptr);
+    f32 f;
+    memcpy(&f, &v, sizeof(f));
+    return f;
+}
+#define SPEC_U32(p) dBgObj_specU32(p)
+#define SPEC_U16(p) dBgObj_specU16(p)
+#define SPEC_F32(p) dBgObj_specF32(p)
+#else
+#define SPEC_U32(p) (*(u32*)(p))
+#define SPEC_U16(p) (*(u16*)(p))
+#define SPEC_F32(p) (*(f32*)(p))
+#endif
+
 u8* daBgObj_c::spec_data_c::initParticleBlock(u8* i_dataPtr) {
     mpParticleBlock = i_dataPtr;
-    mParticleNum = *(u32*)mpParticleBlock >> 4 & 0xFFFFF;
+    mParticleNum = SPEC_U32(mpParticleBlock) >> 4 & 0xFFFFF;
 
-    return i_dataPtr + ((*(u32*)mpParticleBlock & 0xFFFFFF) + 4);
+    return i_dataPtr + ((SPEC_U32(mpParticleBlock) & 0xFFFFFF) + 4);
 }
 
 u8* daBgObj_c::spec_data_c::initSoundBlock(u8* i_dataPtr) {
     mpSoundBlock = i_dataPtr;
-    mSoundNum = *(u32*)mpSoundBlock >> 2 & 0x3FFFFF;
+    mSoundNum = SPEC_U32(mpSoundBlock) >> 2 & 0x3FFFFF;
 
-    return i_dataPtr + ((*(u32*)mpSoundBlock & 0xFFFFFF) + 4);
+    return i_dataPtr + ((SPEC_U32(mpSoundBlock) & 0xFFFFFF) + 4);
 }
 
 u8* daBgObj_c::spec_data_c::initTexShareBlock(u8* i_dataPtr) {
@@ -111,7 +137,7 @@ u8* daBgObj_c::spec_data_c::initTexShareBlock(u8* i_dataPtr) {
 }
 
 u8* daBgObj_c::spec_data_c::initFarInfoBlock(u8* i_dataPtr) {
-    mpFarInfoBlock = *(f32*)(i_dataPtr + 4);
+    mpFarInfoBlock = SPEC_F32(i_dataPtr + 4);
     return i_dataPtr + 8;
 }
 
@@ -120,7 +146,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
 
     u8* data = (u8*)i_ptr;
 
-    mSpecType = *(u16*)i_ptr;
+    mSpecType = SPEC_U16(i_ptr);
 
     u8 block_type;
     u16 temp_r3;
@@ -155,7 +181,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
         break;
     }
     case 1: {
-        temp_r3 = *(u16*)(data + 2);
+        temp_r3 = SPEC_U16(data + 2);
         field_0x02 = temp_r3 & 0xF;
         field_0x03 = (temp_r3 >> 0xE) & 3;
         field_0x15 = (temp_r3 >> 0xC) & 3;
@@ -196,7 +222,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
         break;
     }
     case 2: {
-        temp_r3 = *(u16*)(data + 2);
+        temp_r3 = SPEC_U16(data + 2);
         field_0x02 = temp_r3 & 0xF;
         field_0x03 = (temp_r3 >> 0xE) & 3;
         field_0x15 = (temp_r3 >> 0xC) & 3;

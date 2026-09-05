@@ -22,6 +22,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/helpers/string.hpp"
+#endif
+
 void dStage_nextStage_c::set(const char* i_stage, s8 i_roomId, s16 i_point, s8 i_layer, s8 i_wipe,
                              u8 i_speed) {
     if (!enabled) {
@@ -147,7 +151,13 @@ static int dStage_RoomKeepDoorInit(dStage_dt_c* i_stage, void* i_data, int entry
 }
 
 void dStage_startStage_c::set(const char* i_Name, s8 i_RoomNo, s16 i_Point, s8 i_Layer) {
+#if PLATFORM_PC
+    if (mName != i_Name) {
+        SAFE_STRCPY(mName, i_Name);
+    }
+#else
     strcpy(mName, i_Name);
+#endif
     mRoomNo = i_RoomNo;
     mPoint = i_Point;
     mLayer = i_Layer;
@@ -468,6 +478,11 @@ void* dStage_roomControl_c::roomDzs_c::add(u8 i_no, u8 roomNo) {
 
         u32 expandSize =
             dLib_getExpandSizeFromAramArchive(dComIfGp_getFieldMapArchive2(), (const char*)dzsName);
+#if PLATFORM_PC
+        if (expandSize == 0) {
+            return NULL;
+        }
+#endif
         JUT_ASSERT(1172, expandSize);
         OS_REPORT("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ <%s> <%d>\n", dzsName, expandSize);
         *dzs = mDoExt_getArchiveHeap()->alloc(expandSize, -0x20);
@@ -476,6 +491,13 @@ void* dStage_roomControl_c::roomDzs_c::add(u8 i_no, u8 roomNo) {
         if (*dzs != NULL) {
             u32 readSize = dComIfGp_getFieldMapArchive2()->readResource(*dzs, expandSize, dzsName);
             JUT_ASSERT(1186, readSize <= expandSize);
+#if PLATFORM_PC
+            if (readSize == 0) {
+                mDoExt_getArchiveHeap()->free(*dzs);
+                *dzs = NULL;
+                return NULL;
+            }
+#endif
         }
     }
 
@@ -514,6 +536,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("NoneCam", fpcNm_CAMERA_e,            -1),
     OBJNAME("NormCam", fpcNm_CAMERA_e,            -1),
     OBJNAME("Link",    fpcNm_ALINK_e,             -1),
+    { {'d','e','m','o','9','8','_','0'}, fpcNm_MOVIE_PLAYER_e, 98 },
     OBJNAME("carry00", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry01", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry02", fpcNm_Obj_Carry_e,         -1),
@@ -1507,7 +1530,7 @@ dStage_objectNameInf* dStage_searchName(char const* objName) {
     dStage_objectNameInf* obj = l_objectName;
 
     for (u32 i = 0; i < ARRAY_SIZEU(l_objectName); i++) {
-        if (!strcmp(obj->name, objName)) {
+        if (!strncmp(obj->name, objName, 8)) {
             return obj;
         }
         obj++;
@@ -2070,10 +2093,20 @@ static int dStage_roomReadInit(dStage_dt_c* i_stage, void* i_data, int param_2, 
     i_stage->setRoom(p_node);
 
     for (int i = 0; i < p_node->num; i++) {
+#if PLATFORM_PC
+        uintptr_t dataBase = (uintptr_t)param_3;
+        if ((uintptr_t)rtbl[i] < dataBase) {
+            rtbl[i] = (roomRead_data_class*)((uintptr_t)rtbl[i] + dataBase);
+        }
+        if ((uintptr_t)rtbl[i]->m_rooms < dataBase) {
+            rtbl[i]->m_rooms = (u8*)((uintptr_t)rtbl[i]->m_rooms + dataBase);
+        }
+#else
         if ((intptr_t)rtbl[i] < 0x80000000) {
             rtbl[i] = (roomRead_data_class*)((intptr_t)rtbl[i] + (intptr_t)param_3);
             rtbl[i]->m_rooms = (u8*)((intptr_t)rtbl[i]->m_rooms + (intptr_t)param_3);
         }
+#endif
     }
 
     return 1;
@@ -2105,9 +2138,15 @@ static int dStage_pathInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
     i_stage->setPathInfo(path_c);
 
     for (int i = 0; i < path_c->num; i++) {
+#if PLATFORM_PC
+        if ((uintptr_t)path->m_points < (uintptr_t)i_stage->getPntInf()->m_pnt_offset) {
+            path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
+        }
+#else
         if ((uintptr_t)path->m_points < 0x80000000) {
             path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
         }
+#endif
         path++;
     }
 
@@ -2130,9 +2169,15 @@ static int dStage_rpatInfoInit(dStage_dt_c* i_stage, void* i_data, int i_num, vo
 
     i_stage->setPath2Info(pStagePath);
     for (s32 i = 0; i < pStagePath->num; pPath++, i++, (void)0) {
+#if PLATFORM_PC
+        if ((uintptr_t)pPath->m_points >= (uintptr_t)i_stage->getPnt2Inf()->m_pnt_offset) {
+            continue;
+        }
+#else
         if ((uintptr_t)pPath->m_points >= 0x80000000) {
             continue;
         }
+#endif
         pPath->m_points = (dPnt*)((uintptr_t)pPath->m_points + i_stage->getPnt2Inf()->m_pnt_offset);
     }
     return 1;
@@ -2164,6 +2209,15 @@ static void dStage_setLayerTagName(FuncTable* funcTbl, int tblSize, int i_layerN
     }
 }
 
+static u32 dStage_tagValue(const char* i_identifier) {
+#ifdef __MWERKS__
+    return *(u32*)i_identifier;
+#else
+    return ((u32)(u8)i_identifier[0] << 24) | ((u32)(u8)i_identifier[1] << 16) |
+           ((u32)(u8)i_identifier[2] << 8) | (u32)(u8)i_identifier[3];
+#endif
+}
+
 static void dStage_dt_c_decode(void* i_data, dStage_dt_c* i_stage, FuncTable* funcTbl,
                                int tblSize) {
     if (i_data != NULL) {
@@ -2176,7 +2230,7 @@ static void dStage_dt_c_decode(void* i_data, dStage_dt_c* i_stage, FuncTable* fu
 
             for (int j = 0; j < file->m_chunkCount; j++) {
                 dStage_nodeHeader* node2 = node1;
-                if ((int)node2->m_tag == *(int*)nodeFunc->identifier) {
+                if ((u32)node2->m_tag == dStage_tagValue(nodeFunc->identifier)) {
                     if (funcTbl[i].function != NULL) {
                         funcTbl[i].function(i_stage, node1, node1->m_entryNum, i_data);
                     }
@@ -2284,9 +2338,15 @@ static void dStage_dt_c_offsetToPtr(void* i_data) {
 
     for (int i = 0; i < file->m_chunkCount; i++) {
         JUT_ASSERT(3381, p_tno->m_offset != 0);
+#if PLATFORM_PC
+        if (p_tno->m_offset != 0 && p_tno->m_offset < (uintptr_t)i_data) {
+            p_tno->m_offset += (uintptr_t)i_data;
+        }
+#else
         if (p_tno->m_offset != 0 && p_tno->m_offset < 0x80000000) {
             p_tno->m_offset += (uintptr_t)i_data;
         }
+#endif
         p_tno++;
     }
 }
@@ -2788,6 +2848,14 @@ int dStage_RoomCheck(cBgS_GndChk* gndChk) {
         dComIfGp_roomControl_setTimePass(dStage_roomRead_dt_c_GetTimePass(*room->m_entries[dComIfGp_roomControl_getStayNo()]));
 
         roomRead_data_class* room_data = room->m_entries[roomReadId];
+#if PLATFORM_PC
+        if (room_data == NULL) {
+            return 1;
+        }
+        if (room_data->m_rooms == NULL) {
+            return 1;
+        }
+#endif
         return dComIfGp_roomControl_loadRoom(room_data->num, room_data->m_rooms, false);
     }
 

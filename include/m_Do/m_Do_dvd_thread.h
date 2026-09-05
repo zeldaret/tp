@@ -2,6 +2,7 @@
 #define M_DO_M_DO_DVD_THREAD_H
 
 #include "JSystem/JKernel/JKRArchive.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include <dolphin/os.h>
 #include <dolphin/os.h>
 #include "f_pc/f_pc_node.h"
@@ -23,7 +24,7 @@ public:
     virtual ~mDoDvdThd_command_c();
     mDoDvdThd_command_c();
     inline s32 sync() { return mIsDone; }
-    inline void destroy() { delete this; }
+    inline void destroy() { JKR_DELETE(this); }
     virtual s32 execute() = 0;
 };  // Size = 0x14
 

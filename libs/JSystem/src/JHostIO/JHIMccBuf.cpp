@@ -64,7 +64,7 @@ void JHIMccBuf::initBuf() {
 JHIMccBuf::~JHIMccBuf() {
     mRefCount--;
     if (mRefCount == 0) {
-        delete[] mTempBuf; 
+        JKR_DELETE_ARRAY(mTempBuf);
     }
 }
 

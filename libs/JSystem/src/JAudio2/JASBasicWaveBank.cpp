@@ -15,8 +15,8 @@ JASBasicWaveBank::JASBasicWaveBank() {
 }
 
 JASBasicWaveBank::~JASBasicWaveBank() {
-    delete[] mWaveTable;
-    delete[] mWaveGroupArray;
+    JKR_DELETE_ARRAY(mWaveTable);
+    JKR_DELETE_ARRAY(mWaveGroupArray);
 }
 
 JASBasicWaveBank::TWaveGroup* JASBasicWaveBank::getWaveGroup(u32 param_0) {
@@ -27,7 +27,7 @@ JASBasicWaveBank::TWaveGroup* JASBasicWaveBank::getWaveGroup(u32 param_0) {
 }
 
 void JASBasicWaveBank::setGroupCount(u32 param_0, JKRHeap* param_1) {
-    delete[] mWaveGroupArray;
+    JKR_DELETE_ARRAY(mWaveGroupArray);
     mGroupCount = param_0;
     mWaveGroupArray = JKR_NEW_ARRAY_ARGS(TWaveGroup, param_0, param_1, 0);
     JUT_ASSERT(62, mWaveGroupArray != NULL);
@@ -37,7 +37,7 @@ void JASBasicWaveBank::setGroupCount(u32 param_0, JKRHeap* param_1) {
 }
 
 void JASBasicWaveBank::setWaveTableSize(u32 param_0, JKRHeap* param_1) {
-    delete[] mWaveTable;
+    JKR_DELETE_ARRAY(mWaveTable);
     mWaveTable = JKR_NEW_ARRAY_ARGS(TWaveHandle, param_0, param_1, 0);
     JUT_ASSERT(92, mWaveTable != NULL);
     mHandleCount = param_0;
@@ -98,11 +98,11 @@ JASBasicWaveBank::TWaveGroup::TWaveGroup() {
 }
 
 JASBasicWaveBank::TWaveGroup::~TWaveGroup() {
-    delete[] mCtrlWaveArray;
+    JKR_DELETE_ARRAY(mCtrlWaveArray);
 }
 
 void JASBasicWaveBank::TWaveGroup::setWaveCount(u32 param_0, JKRHeap* param_1) {
-    delete[] mCtrlWaveArray;
+    JKR_DELETE_ARRAY(mCtrlWaveArray);
     mWaveCount = param_0;
     mCtrlWaveArray = JKR_NEW_ARRAY_ARGS(TGroupWaveInfo, param_0, param_1, 0);
     JUT_ASSERT(255, mCtrlWaveArray != NULL);

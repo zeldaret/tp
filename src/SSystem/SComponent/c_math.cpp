@@ -107,11 +107,34 @@ static u16 atntable[1025] = {
 };
 
 u16 U_GetAtanTable(f32 f0, f32 f1) {
+#if PLATFORM_PC
+    if (f1 == 0.0f) {
+        return atntable[1024];
+    }
+    f32 fidx = (f0 / f1) * 1024.0f;
+    if (std::isnan(fidx)) {
+        return 0;
+    }
+    int pcIdx = (int)fidx;
+    if (pcIdx < 0) {
+        pcIdx = 0;
+    }
+    if (pcIdx > 1024) {
+        pcIdx = 1024;
+    }
+    return atntable[pcIdx];
+#else
     int idx = f0 / f1 * 0x400;
     return atntable[idx];
+#endif
 }
 
 s16 cM_atan2s(f32 y, f32 x) {
+#if PLATFORM_PC
+    if (std::isnan(y) || std::isnan(x) || !std::isfinite(y) || !std::isfinite(x)) {
+        return 0;
+    }
+#endif
     u32 ret;
     if (cM3d_IsZero(y)) {
         if (x >= 0.0f) {

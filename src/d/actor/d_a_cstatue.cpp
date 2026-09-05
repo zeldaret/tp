@@ -208,6 +208,11 @@ static int daCstatue_createHeap(fopAc_ac_c* actor) {
 }
 
 int daCstatue_c::create() {
+#if PLATFORM_PC
+    if (daPy_getLinkPlayerActorClass() == NULL) {
+        return cPhs_INIT_e;
+    }
+#endif
     static f32 const bossSphR[9] = {450.0f, 200.0f, 250.0f, 220.0f, 280.0f,
                                     200.0f, 250.0f, 220.0f, 280.0f};
 
@@ -1220,7 +1225,7 @@ actor_process_profile_definition g_profile_CSTATUE = {
     /* List Prio    */ fpcPi_CURRENT_e,
     /* Proc Name    */ fpcNm_CSTATUE_e,
     /* Proc SubMtd  */ &g_fpcLf_Method.base,
-    /* Size         */ 0x00000B2C,
+    /* Size         */ sizeof(daCstatue_c),
     /* Size Other   */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,

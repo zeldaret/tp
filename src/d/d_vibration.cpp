@@ -26,6 +26,11 @@ u16* makedata(u16* data, u32 pattern, s32 length) {
 }
 
 s32 rollshift(u32 pattern, s32 length, s32 index) {
+#if PLATFORM_PC
+    if (length == 0) {
+        return 0;
+    }
+#endif
     index %= length;
     u32 var_r31 = pattern;
     return (var_r31 >> index) | (var_r31 << (length - index));

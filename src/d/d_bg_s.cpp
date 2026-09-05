@@ -277,8 +277,13 @@ bool cBgS::LineCross(cBgS_LinChk* plinchk) {
 
     cBgS_ChkElm* elm = m_chk_element;
     for (int i = 0; i < 0x100; i++) {
+#if PLATFORM_PC
+        if (elm->ChkUsed() && elm->m_bgw_base_ptr != NULL && !elm->m_bgw_base_ptr->ChkNotReady() &&
+            !plinchk->ChkSameActorPid(elm->m_actor_id) && elm->m_bgw_base_ptr->LineCheck(plinchk))
+#else
         if (elm->ChkUsed() && !elm->m_bgw_base_ptr->ChkNotReady() &&
             !plinchk->ChkSameActorPid(elm->m_actor_id) && elm->m_bgw_base_ptr->LineCheck(plinchk))
+#endif
         {
             plinchk->SetActorInfo(i, elm->m_bgw_base_ptr, elm->m_actor_id);
             plinchk->SetHit();
@@ -296,8 +301,13 @@ f32 cBgS::GroundCross(cBgS_GndChk* pgndchk) {
 
     cBgS_ChkElm* elm = m_chk_element;
     for (int i = 0; i < 0x100; i++) {
+#if PLATFORM_PC
+        if (elm->ChkUsed() && elm->m_bgw_base_ptr != NULL && !elm->m_bgw_base_ptr->ChkNotReady() &&
+            !pgndchk->ChkSameActorPid(elm->m_actor_id) && elm->m_bgw_base_ptr->GroundCross(pgndchk))
+#else
         if (elm->ChkUsed() && !elm->m_bgw_base_ptr->ChkNotReady() &&
             !pgndchk->ChkSameActorPid(elm->m_actor_id) && elm->m_bgw_base_ptr->GroundCross(pgndchk))
+#endif
         {
             pgndchk->SetActorInfo(i, elm->m_bgw_base_ptr, elm->m_actor_id);
         }
@@ -529,6 +539,11 @@ void dBgS::ClrMoveFlag() {
     for (int i = 0; i < 0x100; i++) {
         if (m_chk_element[i].ChkUsed()) {
             dBgW_Base* bgw_base = m_chk_element[i].m_bgw_base_ptr;
+#if PLATFORM_PC
+            if (bgw_base == NULL) {
+                continue;
+            }
+#endif
             bgw_base->OffMoveFlag();
         }
     }
@@ -539,7 +554,13 @@ void dBgS::Move() {
     for (int i = 0; i < 0x100; i++) {
         if (elm->ChkUsed()) {
             fopAc_ac_c* bgw_actor = elm->m_actor_ptr;
+#if PLATFORM_PC
+            if (elm->m_bgw_base_ptr != NULL && bgw_actor != NULL) {
+                elm->m_bgw_base_ptr->CalcDiffShapeAngleY(bgw_actor->shape_angle.y);
+            }
+#else
             elm->m_bgw_base_ptr->CalcDiffShapeAngleY(bgw_actor->shape_angle.y);
+#endif
         }
         elm++;
     }

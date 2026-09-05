@@ -28,15 +28,15 @@ JUTCacheFont::~JUTCacheFont() {
 
 void JUTCacheFont::deleteMemBlocks_CacheFont() {
     if (field_0xb0 != 0) {
-        delete[] mCacheBuffer;
+        JKR_DELETE_ARRAY(mCacheBuffer);
     }
 
     JKRFreeToAram(field_0xac);
-    delete mInf1Ptr;
-    delete mMemBlocks;
-    delete field_0x7c;
-    delete field_0x80;
-    delete field_0x84;
+    JKR_DELETE(mInf1Ptr);
+    JKR_DELETE(mMemBlocks);
+    JKR_DELETE(field_0x7c);
+    JKR_DELETE(field_0x80);
+    JKR_DELETE(field_0x84);
 }
 
 void JUTCacheFont::initialize_state() {
