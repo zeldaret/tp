@@ -69,17 +69,17 @@ dMenuMapCommon_c::~dMenuMapCommon_c() {
     }
 
     if (mLightDropPic != NULL) {
-        delete mLightDropPic;
+        JKR_DELETE(mLightDropPic);
         mLightDropPic = NULL;
     }
 
     if (mpDrawCursor != NULL) {
-        delete mpDrawCursor;
+        JKR_DELETE(mpDrawCursor);
         mpDrawCursor = NULL;
     }
 
     if (mpPortalIcon != NULL) {
-        delete mpPortalIcon;
+        JKR_DELETE(mpPortalIcon);
         mpPortalIcon = NULL;
     }
 }

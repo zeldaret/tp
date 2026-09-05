@@ -493,11 +493,11 @@ void dMenu_FmapMap_c::_create(u16 i_texWidth, u16 i_texHeight, u16 param_2, u16 
 
 void dMenu_FmapMap_c::_delete() {
     if (mResTIMG != NULL) {
-        delete mResTIMG;
+        JKR_DELETE(mResTIMG);
         mResTIMG = NULL;
     }
     if (mMapImage_p != NULL) {
-        delete[] mMapImage_p;
+        JKR_DELETE_ARRAY(mMapImage_p);
         mMapImage_p = NULL;
     }
 }

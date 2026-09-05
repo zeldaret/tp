@@ -221,7 +221,7 @@ mDoDvdThd_mountArchive_c* mDoDvdThd_mountArchive_c::create(char const* pArchiveP
         mountArcCmd->mEntryNumber = my_DVDConvertPathToEntrynum(pArchivePath);
         if (mountArcCmd->mEntryNumber == -1) {
             mountArcCmd->mIsDone = true;
-            delete mountArcCmd;
+            JKR_DELETE(mountArcCmd);
             mountArcCmd = NULL;
         } else {
             mountArcCmd->mHeap = pHeap;
@@ -279,7 +279,7 @@ s32 mDoDvdThd_mountArchive_c::execute() {
         OSReport_Error("mDoDvdThd_mountArchive_c::execute マウント失敗\n");
         OS_REPORT_ERROR("Name = %s\n", mDoDvdHack::ConvertEntrynumToName(mEntryNumber));
         if (memArchive) {
-            delete memArchive;
+            JKR_DELETE(memArchive);
         }
         memArchive = NULL;
 #if PLATFORM_GCN
@@ -376,7 +376,7 @@ mDoDvdThd_mountXArchive_c* mDoDvdThd_mountXArchive_c::create(char const* pArchiv
         mountXArcCmd->mEntryNum = my_DVDConvertPathToEntrynum(pArchivePath);
         if (mountXArcCmd->mEntryNum == -1) {
             mountXArcCmd->mIsDone = true;
-            delete mountXArcCmd;
+            JKR_DELETE(mountXArcCmd);
             mountXArcCmd = NULL;
         } else {
             mountXArcCmd->mHeap = pHeap;
@@ -460,7 +460,7 @@ mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(char const* pArchivePath, u
         toMainRAMCmd->mEntryNum = my_DVDConvertPathToEntrynum(pArchivePath);
         if (toMainRAMCmd->mEntryNum == -1) {
             toMainRAMCmd->mIsDone = true;
-            delete toMainRAMCmd;
+            JKR_DELETE(toMainRAMCmd);
             toMainRAMCmd = NULL;
         } else {
             toMainRAMCmd->mHeap = pHeap;

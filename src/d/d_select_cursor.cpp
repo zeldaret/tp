@@ -199,10 +199,10 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
 
 
 dSelect_cursor_c::~dSelect_cursor_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
     if (mpPaneMgr) {
-        delete mpPaneMgr;
+        JKR_DELETE(mpPaneMgr);
         mpPaneMgr = NULL;
     }
     for (int i = 0; i < 4; i++) {
@@ -212,19 +212,19 @@ dSelect_cursor_c::~dSelect_cursor_c() {
         }
     }
     if (field_0x14) {
-        delete field_0x14;
+        JKR_DELETE(field_0x14);
         field_0x14 = NULL;
     }
     if (field_0x18) {
-        delete field_0x18;
+        JKR_DELETE(field_0x18);
         field_0x18 = NULL;
     }
     if (mpSelectIcon) {
-        delete mpSelectIcon;
+        JKR_DELETE(mpSelectIcon);
         mpSelectIcon = NULL;
     }
     if (field_0x30) {
-        delete field_0x30;
+        JKR_DELETE(field_0x30);
         field_0x30 = NULL;
     }
     for (int i = 0; i < 2; i++) {
@@ -234,11 +234,11 @@ dSelect_cursor_c::~dSelect_cursor_c() {
         }
     }
     if (field_0x2C) {
-        delete field_0x2C;
+        JKR_DELETE(field_0x2C);
         field_0x2C = NULL;
     }
     if (mpCursorHIO) {
-        delete mpCursorHIO;
+        JKR_DELETE(mpCursorHIO);
         mpCursorHIO = NULL;
     }
 }

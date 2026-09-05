@@ -90,10 +90,10 @@ void JAISeq::releaseChildTracks_() {
             for (u32 j = 0; j < 16; j++) {
                 JASTrack* track2 = track->getChild(j);
                 if (track2) {
-                    delete track2;
+                    JKR_DELETE(track2);
                 }
             }
-            delete track;
+            JKR_DELETE(track);
         }
     }
 }

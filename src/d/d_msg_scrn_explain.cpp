@@ -226,19 +226,19 @@ dMsgScrnExplain_c::dMsgScrnExplain_c(STControl* i_stick, u8 param_1, bool i_isUs
 }
 
 dMsgScrnExplain_c::~dMsgScrnExplain_c() {
-    delete mpString_c;
+    JKR_DELETE(mpString_c);
     mpString_c = NULL;
 
-    delete mpOutFont;
+    JKR_DELETE(mpOutFont);
     mpOutFont = NULL;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpTxScreen;
+    JKR_DELETE(mpTxScreen);
     mpTxScreen = NULL;
 
-    delete mpArw_c;
+    JKR_DELETE(mpArw_c);
     mpArw_c = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -258,17 +258,17 @@ dMsgScrnExplain_c::~dMsgScrnExplain_c() {
     }
 
     if (mpBackTex != NULL) {
-        delete mpBackTex;
+        JKR_DELETE(mpBackTex);
         mpBackTex = NULL;
     }
 
     if (mpArrow_c != NULL) {
-        delete mpArrow_c;
+        JKR_DELETE(mpArrow_c);
         mpArrow_c = NULL;
     }
 
     if (mpSelect_c) {
-        delete mpSelect_c;
+        JKR_DELETE(mpSelect_c);
         mpSelect_c = NULL;
     }
 

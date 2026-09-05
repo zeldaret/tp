@@ -133,7 +133,7 @@ void dScnLogo_c::preLoad_dyl_create() {
 }
 
 void dScnLogo_c::preLoad_dyl_remove() {
-    delete[] m_preLoad_dylPhase;
+    JKR_DELETE_ARRAY(m_preLoad_dylPhase);
 }
 
 typedef void (dScnLogo_c::*execFunc)();
@@ -770,18 +770,18 @@ dScnLogo_c::~dScnLogo_c() {
     }
 
     #if PLATFORM_WII || PLATFORM_SHIELD
-    delete mStrapImg;
+    JKR_DELETE(mStrapImg);
     #endif
 
     #if !(PLATFORM_WII || PLATFORM_SHIELD)
-    delete mNintendoLogo;
-    delete mWarning;
-    delete mWarningStart;
-    delete mDolbyLogo;
-    delete mProgressiveChoice;
-    delete mProgressiveYes;
-    delete mProgressiveNo;
-    delete mProgressiveSel;
+    JKR_DELETE(mNintendoLogo);
+    JKR_DELETE(mWarning);
+    JKR_DELETE(mWarningStart);
+    JKR_DELETE(mDolbyLogo);
+    JKR_DELETE(mProgressiveChoice);
+    JKR_DELETE(mProgressiveYes);
+    JKR_DELETE(mProgressiveNo);
+    JKR_DELETE(mProgressiveSel);
 
     #if VERSION == VERSION_GCN_PAL
     mpPalLogoResCommand->getArchive()->removeResourceAll();
@@ -791,8 +791,8 @@ dScnLogo_c::~dScnLogo_c() {
     #endif
 
     #if VERSION == VERSION_SHIELD
-    delete mNvLogo;
-    delete mMocImg;
+    JKR_DELETE(mNvLogo);
+    JKR_DELETE(mMocImg);
     #endif
 
     preLoad_dyl_remove();
@@ -896,7 +896,7 @@ dScnLogo_c::~dScnLogo_c() {
     #if !PLATFORM_SHIELD
     mParticleCommand->destroy();
     #else
-    delete mParticleCommand;
+    JKR_DELETE(mParticleCommand);
     #endif
 
     JKRAramHeap* aram_heap = JKRAram::getAramHeap();
@@ -917,14 +917,14 @@ dScnLogo_c::~dScnLogo_c() {
     #if !PLATFORM_SHIELD
     mItemTableCommand->destroy();
     #else
-    delete mItemTableCommand;
+    JKR_DELETE(mItemTableCommand);
     #endif
 
     dEnemyItem_c::setItemData((u8*)mEnemyItemCommand->getMemAddress());
     #if !PLATFORM_SHIELD
     mEnemyItemCommand->destroy();
     #else
-    delete mEnemyItemCommand;
+    JKR_DELETE(mEnemyItemCommand);
     #endif
 
     dDlst_shadowControl_c::setSimpleTex((ResTIMG*)dComIfG_getObjectRes("Always", 0x4A));

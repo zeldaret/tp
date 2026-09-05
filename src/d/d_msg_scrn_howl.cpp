@@ -230,10 +230,10 @@ dMsgScrnHowl_c::dMsgScrnHowl_c() {
 }
 
 dMsgScrnHowl_c::~dMsgScrnHowl_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -250,21 +250,21 @@ dMsgScrnHowl_c::~dMsgScrnHowl_c() {
         delete mpLineV[i];
         mpLineV[i] = NULL;
     }
-    delete mpABase;
+    JKR_DELETE(mpABase);
     mpABase = NULL;
-    delete mpLineAll;
+    JKR_DELETE(mpLineAll);
     mpLineAll = NULL;
-    delete mpDot;
+    JKR_DELETE(mpDot);
     mpDot = NULL;
-    delete mpGuideDot;
+    JKR_DELETE(mpGuideDot);
     mpGuideDot = NULL;
-    delete mpTopBall;
+    JKR_DELETE(mpTopBall);
     mpTopBall = NULL;
     for (int i = 0; i < 5; i++) {
         delete mpTopBallTail[i];
         mpTopBallTail[i] = NULL;
     }
-    delete mpWaveTex;
+    JKR_DELETE(mpWaveTex);
     mpWaveTex = NULL;
     dComIfGp_getMsgArchive(5)->removeResourceAll();;
 }

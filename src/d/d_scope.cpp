@@ -61,12 +61,12 @@ dScope_c::dScope_c(u8 param_0) : field_0x58(-1), field_0x5c(-1) {
 
 dScope_c::~dScope_c() {
     if (mHawkEyeScrn != NULL) {
-        delete mHawkEyeScrn;
+        JKR_DELETE(mHawkEyeScrn);
         mHawkEyeScrn = NULL;
     }
 
     if (mHawkEyeRootPane != NULL) {
-        delete mHawkEyeRootPane;
+        JKR_DELETE(mHawkEyeRootPane);
         mHawkEyeRootPane = NULL;
     }
 
@@ -78,12 +78,12 @@ dScope_c::~dScope_c() {
     }
 
     if (mZoomInOutScrn != NULL) {
-        delete mZoomInOutScrn;
+        JKR_DELETE(mZoomInOutScrn);
         mZoomInOutScrn = NULL;
     }
 
     if (mZoomInOutRootPane != NULL) {
-        delete mZoomInOutRootPane;
+        JKR_DELETE(mZoomInOutRootPane);
         mZoomInOutRootPane = NULL;
     }
 
@@ -96,10 +96,10 @@ dScope_c::~dScope_c() {
         }
     }
 
-    delete mpWipeTex;
+    JKR_DELETE(mpWipeTex);
     mpWipeTex = NULL;
 
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
     dMeter2Info_setScopeZoomPointer(0);

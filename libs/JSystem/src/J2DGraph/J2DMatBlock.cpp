@@ -109,7 +109,7 @@ J2DTevBlock1::~J2DTevBlock1() {
     delete mPalette[0];
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 }
 
@@ -298,7 +298,7 @@ bool J2DTevBlock1::setFont(ResFONT* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = resFont;
@@ -312,7 +312,7 @@ bool J2DTevBlock1::setFont(JUTFont* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = (JUTResFont*)p_font;
@@ -416,7 +416,7 @@ J2DTevBlock2::~J2DTevBlock2() {
     delete mPalette[1];
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 }
 
@@ -708,7 +708,7 @@ bool J2DTevBlock2::setFont(ResFONT* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = resFont;
@@ -722,7 +722,7 @@ bool J2DTevBlock2::setFont(JUTFont* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = (JUTResFont*)p_font;
@@ -849,7 +849,7 @@ J2DTevBlock4::~J2DTevBlock4() {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 }
 
@@ -1160,7 +1160,7 @@ bool J2DTevBlock4::setFont(ResFONT* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = resFont;
@@ -1174,7 +1174,7 @@ bool J2DTevBlock4::setFont(JUTFont* p_font) {
     }
 
     if (mUndeleteFlag & 0x80) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = (JUTResFont*)p_font;
@@ -1293,7 +1293,7 @@ J2DTevBlock8::~J2DTevBlock8() {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 }
 
@@ -1605,7 +1605,7 @@ bool J2DTevBlock8::setFont(ResFONT* p_font) {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = resFont;
@@ -1619,7 +1619,7 @@ bool J2DTevBlock8::setFont(JUTFont* p_font) {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = (JUTResFont*)p_font;
@@ -1733,7 +1733,7 @@ J2DTevBlock16::~J2DTevBlock16() {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 }
 
@@ -2045,7 +2045,7 @@ bool J2DTevBlock16::setFont(ResFONT* p_font) {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = resFont;
@@ -2059,7 +2059,7 @@ bool J2DTevBlock16::setFont(JUTFont* p_font) {
     }
 
     if (mFontUndeleteFlag) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
     mFont = (JUTResFont*)p_font;

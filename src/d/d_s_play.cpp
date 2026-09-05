@@ -1392,7 +1392,7 @@ static int phase_4(dScnPly_c* i_this) {
     if (i_this->sceneCommand) {
         JUT_ASSERT(2610, i_this->sceneCommand->getMemAddress() != NULL);
         dComIfGp_particle_createScene(i_this->sceneCommand->getMemAddress());
-        delete i_this->sceneCommand;
+        JKR_DELETE(i_this->sceneCommand);
     } else {
         dComIfGp_particle_createScene(NULL);
     }

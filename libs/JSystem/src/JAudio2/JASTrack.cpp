@@ -201,7 +201,7 @@ void JASTrack::close() {
         if (child != NULL) {
             child->close();
             if (child->mFlags.autoDelete) {
-                delete child;
+                JKR_DELETE(child);
                 mChildren[i] = NULL;
             }
         }
@@ -232,7 +232,7 @@ void JASTrack::closeChild(u32 track_no) {
         getRootTrack()->updateSeq(false, 1.0f);
         child->close();
         if (child->mFlags.autoDelete) {
-            delete child;
+            JKR_DELETE(child);
             mChildren[track_no] = NULL;
         }
     }
@@ -736,7 +736,7 @@ int JASTrack::tickProc() {
                 getRootTrack()->updateSeq(false, 1.0f);
                 child->close();
                 if (child->mFlags.autoDelete) {
-                    delete child;
+                    JKR_DELETE(child);
                     mChildren[i] = NULL;
                 }
             }

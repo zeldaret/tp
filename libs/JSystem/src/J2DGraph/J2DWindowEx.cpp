@@ -116,7 +116,7 @@ J2DWindowEx::~J2DWindowEx() {
     }
 
     if (field_0x170 & 0x10) {
-        delete mContentsMaterial;
+        JKR_DELETE(mContentsMaterial);
     }
 }
 

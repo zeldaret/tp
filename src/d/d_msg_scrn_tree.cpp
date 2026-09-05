@@ -132,25 +132,25 @@ dMsgScrnTree_c::dMsgScrnTree_c(JUTFont* param_0, JKRExpHeap* param_1) {
 }
 
 dMsgScrnTree_c::~dMsgScrnTree_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete field_0xcc;
+    JKR_DELETE(field_0xcc);
     field_0xcc = NULL;
 
-    delete field_0xd0;
+    JKR_DELETE(field_0xd0);
     field_0xd0 = NULL;
 
-    delete field_0xd4;
+    JKR_DELETE(field_0xd4);
     field_0xd4 = NULL;
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
-    delete field_0xc4;
+    JKR_DELETE(field_0xc4);
     field_0xc4 = NULL;
 
-    delete field_0xc8;
+    JKR_DELETE(field_0xc8);
     field_0xc8 = NULL;
 
     for (int i = 0; i < 3; i++) {

@@ -5456,13 +5456,13 @@ dMeter_fmapHIO_c::~dMeter_fmapHIO_c() {
 
     if (mpArcData != NULL) {
         JKRUnmountArchive(mpArcData);
-        delete mpArcData;
+        JKR_DELETE(mpArcData);
         mpArcData = NULL;
     }
 
     #if DEBUG
     if (mpEvtCallBack != NULL) {
-        delete mpEvtCallBack;
+        JKR_DELETE(mpEvtCallBack);
         mpEvtCallBack = NULL;
     }
     #endif
@@ -5699,7 +5699,7 @@ void dMeter_fmapHIO_c::listenPropertyEvent(const JORPropertyEvent* property) {
             file.close();
             if (mpArcData) {
                 JKRUnmountArchive(mpArcData);
-                delete mpArcData;
+                JKR_DELETE(mpArcData);
                 mpArcData = NULL;
             }
             JKRDecompress((u8*)mpArcFile, (u8*)mpDecompBuf, 0x46000, 0);
@@ -5732,7 +5732,7 @@ void dMeter_fmapHIO_c::createEvtCallBackObject() {
 
 void dMeter_fmapHIO_c::deleteEvtCallBackObject() {
     if (mpEvtCallBack) {
-        delete mpEvtCallBack;
+        JKR_DELETE(mpEvtCallBack);
         mpEvtCallBack = NULL;
     }
 }

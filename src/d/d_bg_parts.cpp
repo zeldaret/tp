@@ -246,7 +246,7 @@ void dBgp_c::share_c::reset() {
             }
         }
 
-        delete[] mMaterial;
+        JKR_DELETE_ARRAY(mMaterial);
 
         dComIfG_deleteObjectResMain(getArcName());
         mStatus = -1;

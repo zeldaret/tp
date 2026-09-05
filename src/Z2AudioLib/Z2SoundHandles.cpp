@@ -20,7 +20,7 @@ void Z2SoundHandles::deleteHandlesPool() {
         JUT_ASSERT(48, handle->getSupervisor() == this);
 
         remove(handle);
-        delete handle;
+        JKR_DELETE(handle);
     }
 
     handleNum_ = 0;
@@ -141,7 +141,7 @@ void Z2SoundHandles::setPos(const JGeometry::TVec3<f32>& pos) {
         }
         else {
             remove(handle);
-            delete handle;
+            JKR_DELETE(handle);
         }
     }
 }

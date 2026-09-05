@@ -493,10 +493,10 @@ int dMenu_save_c::_close() {
 }
 
 void dMenu_save_c::_delete() {
-    delete stick;
+    JKR_DELETE(stick);
 
     if (mpScrnExplain != NULL) {
-        delete mpScrnExplain;
+        JKR_DELETE(mpScrnExplain);
         mpScrnExplain = NULL;
     }
 
@@ -535,7 +535,7 @@ void dMenu_save_c::_delete() {
     }
 
     if (mpSelectMoveBase != NULL) {
-        delete mpSelectMoveBase;
+        JKR_DELETE(mpSelectMoveBase);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -569,63 +569,63 @@ void dMenu_save_c::_delete() {
     }
 
     if (field_0x40 != NULL) {
-        delete field_0x40;
+        JKR_DELETE(field_0x40);
     }
 
     if (field_0x44 != NULL) {
-        delete field_0x44;
+        JKR_DELETE(field_0x44);
     }
 
     if (field_0x48 != NULL) {
-        delete field_0x48;
+        JKR_DELETE(field_0x48);
     }
 
     if (mpFileWakuAnm != NULL) {
-        delete mpFileWakuAnm;
+        JKR_DELETE(mpFileWakuAnm);
     }
 
     if (mpFileWakuRotAnm != NULL) {
-        delete mpFileWakuRotAnm;
+        JKR_DELETE(mpFileWakuRotAnm);
     }
 
     if (field_0x150 != NULL) {
-        delete field_0x150;
+        JKR_DELETE(field_0x150);
     }
 
     if (field_0x158 != NULL) {
-        delete field_0x158;
+        JKR_DELETE(field_0x158);
     }
 
     if (field_0x160 != NULL) {
-        delete field_0x160;
+        JKR_DELETE(field_0x160);
     }
 
     if (field_0x4c != NULL) {
-        delete field_0x4c;
+        JKR_DELETE(field_0x4c);
     }
 
     if (mpBBtnIcon != NULL) {
-        delete mpBBtnIcon;
+        JKR_DELETE(mpBBtnIcon);
     }
 
     if (mpABtnIcon != NULL) {
-        delete mpABtnIcon;
+        JKR_DELETE(mpABtnIcon);
     }
 
     if (mpBackTxt != NULL) {
-        delete mpBackTxt;
+        JKR_DELETE(mpBackTxt);
     }
 
     if (mpConfirmTxt != NULL) {
-        delete mpConfirmTxt;
+        JKR_DELETE(mpConfirmTxt);
     }
 
     if (mSelIcon != NULL) {
-        delete mSelIcon;
+        JKR_DELETE(mSelIcon);
     }
 
     if (mWarning != NULL) {
-        delete mWarning;
+        JKR_DELETE(mWarning);
     }
 
     mDoExt_removeMesgFont();

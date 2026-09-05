@@ -1218,17 +1218,17 @@ void dMap_c::changeTextureSize(int param_1, int param_2, int param_3) {
 
 void dMap_c::_remove() {
     if (mImage_p != NULL) {
-        delete[] mImage_p;
+        JKR_DELETE_ARRAY(mImage_p);
         mImage_p = NULL;
     }
 
     if (mResTIMG != NULL) {
-        delete mResTIMG;
+        JKR_DELETE(mResTIMG);
         mResTIMG = NULL;
     }
 
     if (m_res != NULL) {
-        delete m_res;
+        JKR_DELETE(m_res);
         m_res = NULL;
     }
 }

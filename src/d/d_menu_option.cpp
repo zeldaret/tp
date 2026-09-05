@@ -293,38 +293,38 @@ void dMenu_Option_c::_create() {
 }
 
 void dMenu_Option_c::_delete() {
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpMeterHaihai;
+    JKR_DELETE(mpMeterHaihai);
     mpMeterHaihai = NULL;
 
-    delete mpBackScreen;
+    JKR_DELETE(mpBackScreen);
     mpBackScreen = NULL;
 
-    delete mpClipScreen;
+    JKR_DELETE(mpClipScreen);
     mpClipScreen = NULL;
 
-    delete mpShadowScreen;
+    JKR_DELETE(mpShadowScreen);
     mpShadowScreen = NULL;
 
-    delete mpTVScreen;
+    JKR_DELETE(mpTVScreen);
     mpTVScreen = NULL;
 
     if (mpTVButtonAB != NULL) {
-        delete mpTVButtonAB;
+        JKR_DELETE(mpTVButtonAB);
         mpTVButtonAB = NULL;
     }
 
     if (mpTVButtonText != NULL) {
-        delete mpTVButtonText;
+        JKR_DELETE(mpTVButtonText);
         mpTVButtonText = NULL;
     }
 
-    delete mpScreenIcon;
+    JKR_DELETE(mpScreenIcon);
     mpScreenIcon = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -339,22 +339,22 @@ void dMenu_Option_c::_delete() {
         }
     }
 
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
-    delete mpWarning;
+    JKR_DELETE(mpWarning);
     mpWarning = NULL;
 
-    delete mpSelectScreen;
+    JKR_DELETE(mpSelectScreen);
     mpSelectScreen = NULL;
 
-    delete field_0x24;
+    JKR_DELETE(field_0x24);
     field_0x24 = NULL;
 
-    delete field_0x28;
+    JKR_DELETE(field_0x28);
     field_0x28 = NULL;
 
-    delete field_0x20;
+    JKR_DELETE(field_0x20);
     field_0x20 = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -374,10 +374,10 @@ void dMenu_Option_c::_delete() {
         mpYesNoCurWakuG1_c[i] = NULL;
     }
 
-    delete field_0x2c;
+    JKR_DELETE(field_0x2c);
     field_0x2c = NULL;
 
-    delete field_0x30;
+    JKR_DELETE(field_0x30);
     field_0x30 = NULL;
 
     if (
@@ -389,14 +389,14 @@ void dMenu_Option_c::_delete() {
             #endif
         )
     ) {
-        delete mpStick;
+        JKR_DELETE(mpStick);
         mpStick = NULL;
     }
 
-    delete mpTitle;
+    JKR_DELETE(mpTitle);
     mpTitle = NULL;
 
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
 
     for (int i = 0; i < 5; i++) {
@@ -644,7 +644,7 @@ bool dMenu_Option_c::_open() {
         if (!dComIfGp_getOptionResArchive()) {
             dComIfGp_setOptionResArchive(mpMount->getArchive());
             mpArchive = dComIfGp_getOptionResArchive();
-            delete mpMount;
+            JKR_DELETE(mpMount);
             mpMount = NULL;
             _create();
         }

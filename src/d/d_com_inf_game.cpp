@@ -906,7 +906,7 @@ dSmplMdl_draw_c* dComIfG_play_c::createSimpleModel() {
 
 void dComIfG_play_c::deleteSimpleModel() {
     if (mSimpleModel != NULL) {
-        delete mSimpleModel;
+        JKR_DELETE(mSimpleModel);
         mSimpleModel = NULL;
     }
 }

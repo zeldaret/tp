@@ -218,22 +218,22 @@ dMsgScrn3Select_c::dMsgScrn3Select_c() {
 }
 
 dMsgScrn3Select_c::~dMsgScrn3Select_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpAnmBck;
+    JKR_DELETE(mpAnmBck);
     mpAnmBck = NULL;
 
-    delete mpAnmBpk;
+    JKR_DELETE(mpAnmBpk);
     mpAnmBpk = NULL;
 
-    delete mpAnmBtk;
+    JKR_DELETE(mpAnmBtk);
     mpAnmBtk = NULL;
 
-    delete mpSelectCursor;
+    JKR_DELETE(mpSelectCursor);
     mpSelectCursor = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
     for (int i = 0; i < 3; i++) {

@@ -68,25 +68,25 @@ dMenu_Insect_c::dMenu_Insect_c(JKRExpHeap* i_heap, STControl* i_stick, CSTContro
 }
 
 dMenu_Insect_c::~dMenu_Insect_c() {
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
 
-    delete mpSelect_c;
+    JKR_DELETE(mpSelect_c);
     mpSelect_c = NULL;
 
     mpHeap->free(mpExpItemTex);
     mpExpItemTex = NULL;
 
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
     for (int i = 0; i < MAX_INSECT_NUM; i++) {
@@ -94,10 +94,10 @@ dMenu_Insect_c::~dMenu_Insect_c() {
         mpINSParent[i] = NULL;
     }
 
-    delete mpExpScreen;
+    JKR_DELETE(mpExpScreen);
     mpExpScreen = NULL;
 
-    delete mpExpParent;
+    JKR_DELETE(mpExpParent);
     mpExpParent = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -105,10 +105,10 @@ dMenu_Insect_c::~dMenu_Insect_c() {
         mpExpSubWin[i] = NULL;
     }
 
-    delete mpInfoText;
+    JKR_DELETE(mpInfoText);
     mpInfoText = NULL;
 
-    delete mpIconScreen;
+    JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -125,7 +125,7 @@ dMenu_Insect_c::~dMenu_Insect_c() {
 
     if (mpMount != NULL) {
         mpMount->getArchive()->unmount();
-        delete mpMount;
+        JKR_DELETE(mpMount);
         mpMount = NULL;
     }
 
@@ -208,7 +208,7 @@ int dMenu_Insect_c::_open() {
         if (mpMount->sync() != 0) {
             if (mpArchive == NULL) {
                 mpArchive = (JKRArchive*)mpMount->getArchive();
-                delete mpMount;
+                JKR_DELETE(mpMount);
                 mpMount = NULL;
                 _create();
             }

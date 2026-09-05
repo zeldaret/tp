@@ -296,16 +296,16 @@ dMenu_Fmap_c::~dMenu_Fmap_c() {
     removeAreaData();
 
     if (mpDraw2DBack != NULL) {
-        delete mpDraw2DBack;
+        JKR_DELETE(mpDraw2DBack);
         mpDraw2DBack = NULL;
     }
     if (mpDraw2DTop != NULL) {
-        delete mpDraw2DTop;
+        JKR_DELETE(mpDraw2DTop);
         mpDraw2DTop = NULL;
     }
     if (mpMenuFmapMap != NULL) {
         mpMenuFmapMap->_delete();
-        delete mpMenuFmapMap;
+        JKR_DELETE(mpMenuFmapMap);
         mpMenuFmapMap = NULL;
     }
 
@@ -2362,7 +2362,7 @@ bool dMenu_Fmap_c::removeAreaData() {
 
     if (mpWorldData != NULL) {
         if (mpWorldData != NULL) {
-            delete mpWorldData;
+            JKR_DELETE(mpWorldData);
         }
         mpWorldData = NULL;
     }
@@ -2382,7 +2382,7 @@ bool dMenu_Fmap_c::removeAreaData() {
             dMenu_Fmap_stage_data_c* next_data = stage_data->getNextData();
             removeRoomData(stage_data);
             if (stage_data != NULL) {
-                delete stage_data;
+                JKR_DELETE(stage_data);
             }
             stage_data = next_data;
         }
@@ -2394,7 +2394,7 @@ bool dMenu_Fmap_c::removeAreaData() {
             if (data != NULL) {
                 mpHeap->free(data);
             }
-            delete room_data;
+            JKR_DELETE(room_data);
             room_data = next_data;
         }
     }
@@ -2426,9 +2426,9 @@ bool dMenu_Fmap_c::removeRoomData(dMenu_Fmap_stage_data_c* i_stageData) {
             mpHeap->free(dzs_data);
         }
         if (fmap_data != NULL) {
-            delete fmap_data;
+            JKR_DELETE(fmap_data);
         }
-        delete room_data;
+        JKR_DELETE(room_data);
         room_data = next_data;
     }
     return true;

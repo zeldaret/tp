@@ -24,8 +24,8 @@ dFile_info_c::dFile_info_c(JKRArchive* i_archive, u8 param_1) {
 
 dFile_info_c::~dFile_info_c() {
     delete mFileInfo.Scr;
-    delete mDatBase;
-    delete mNoDatBase;
+    JKR_DELETE(mDatBase);
+    JKR_DELETE(mNoDatBase);
 
     mDoExt_removeMesgFont();
 }

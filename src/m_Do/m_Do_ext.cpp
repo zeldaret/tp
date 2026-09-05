@@ -3661,7 +3661,7 @@ void mDoExt_removeMesgFont() {
         mDoExt_font0_getCount--;
         JUT_ASSERT(7241, mDoExt_font0_getCount > 0);
         if (mDoExt_font0_getCount == 0) {
-            delete mDoExt_font0;
+            JKR_DELETE(mDoExt_font0);
             mDoExt_font0 = NULL;
             if (mDoExt_resfont0 != NULL) {
 #if REGION_JPN
@@ -3727,7 +3727,7 @@ void mDoExt_removeSubFont() {
         mDoExt_font2_getCount--;
         JUT_ASSERT(7357, mDoExt_font2_getCount > 0);
         if (mDoExt_font2_getCount == 0) {
-            delete mDoExt_font2;
+            JKR_DELETE(mDoExt_font2);
             mDoExt_font2 = NULL;
             if (mDoExt_resfont2 != NULL) {
                 JKRFree(mDoExt_resfont2);

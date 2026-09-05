@@ -218,7 +218,7 @@ bool dMpath_HIO_file_base_c::readBinaryFile(const char* param_1)  {
         copyReadBufToData(buf, r28);
         OSReport("write read success!::%6d\n", r28);
         result = true;
-        delete[] buf;
+        JKR_DELETE_ARRAY(buf);
         buf = NULL;
         file.close();
     } else {

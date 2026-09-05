@@ -153,7 +153,7 @@ dFile_select_c::~dFile_select_c() {
         delete mFileInfo[i];
     }
 
-    delete mBaseMovePane;
+    JKR_DELETE(mBaseMovePane);
 
     for (i = 0; i < 2; i++) {
         delete mYnSelPane[i];
@@ -171,61 +171,61 @@ dFile_select_c::~dFile_select_c() {
         delete mCpSelPane_book[i];
     }
 
-    delete mBbtnPane;
-    delete mModoruTxtPane;
-    delete mAbtnPane;
-    delete mKetteiTxtPane;
-    delete mBaseMoveAnm;
-    delete field_0x0088;
-    delete mYnSelBck3;
-    delete mFileSelBpk;
-    delete mFileSel05Btk;
-    delete mSelFileBookBpk;
-    delete mSelFileBookBtk;
-    delete mSelFileBookBrk;
-    delete mDtEffBtk;
-    delete mCpEffBtk;
-    delete mCpDtEffBrk;
-    delete field_0x0090;
-    delete field_0x0094;
-    delete field_0x0098;
-    delete field_0x009c;
+    JKR_DELETE(mBbtnPane);
+    JKR_DELETE(mModoruTxtPane);
+    JKR_DELETE(mAbtnPane);
+    JKR_DELETE(mKetteiTxtPane);
+    JKR_DELETE(mBaseMoveAnm);
+    JKR_DELETE(field_0x0088);
+    JKR_DELETE(mYnSelBck3);
+    JKR_DELETE(mFileSelBpk);
+    JKR_DELETE(mFileSel05Btk);
+    JKR_DELETE(mSelFileBookBpk);
+    JKR_DELETE(mSelFileBookBtk);
+    JKR_DELETE(mSelFileBookBrk);
+    JKR_DELETE(mDtEffBtk);
+    JKR_DELETE(mCpEffBtk);
+    JKR_DELETE(mCpDtEffBrk);
+    JKR_DELETE(field_0x0090);
+    JKR_DELETE(field_0x0094);
+    JKR_DELETE(field_0x0098);
+    JKR_DELETE(field_0x009c);
 
     mDoExt_removeMesgFont();
     mDoExt_removeSubFont();
 
-    delete stick;
-    delete mSelIcon;
-    delete mSelIcon2;
-    delete mpName;
-    delete mpFileWarning;
+    JKR_DELETE(stick);
+    JKR_DELETE(mSelIcon);
+    JKR_DELETE(mSelIcon2);
+    JKR_DELETE(mpName);
+    JKR_DELETE(mpFileWarning);
 
-    delete mCpSelBck;
-    delete mCpSelBck2;
-    delete mCpSelBpk;
-    delete mCpSel03Btk;
-    delete mCpSelBookBpk;
-    delete mCpSelBookBtk;
-    delete mCpSelBookBrk;
+    JKR_DELETE(mCpSelBck);
+    JKR_DELETE(mCpSelBck2);
+    JKR_DELETE(mCpSelBpk);
+    JKR_DELETE(mCpSel03Btk);
+    JKR_DELETE(mCpSelBookBpk);
+    JKR_DELETE(mCpSelBookBtk);
+    JKR_DELETE(mCpSelBookBrk);
 
-    delete mYnSelBck;
-    delete mYnSelBck2;
-    delete mYnSelBpk;
-    delete mYnSelBtk;
+    JKR_DELETE(mYnSelBck);
+    JKR_DELETE(mYnSelBck2);
+    JKR_DELETE(mYnSelBpk);
+    JKR_DELETE(mYnSelBtk);
 
-    delete m3mBck;
-    delete m3mBck2;
-    delete m3mBpk;
-    delete m3mBtk;
+    JKR_DELETE(m3mBck);
+    JKR_DELETE(m3mBck2);
+    JKR_DELETE(m3mBpk);
+    JKR_DELETE(m3mBtk);
 
-    delete mSelDtBtk;
-    delete mSelDtPane_mset;
+    JKR_DELETE(mSelDtBtk);
+    JKR_DELETE(mSelDtPane_mset);
 
     mpFileSelect3d->_delete();
-    delete mpFileSelect3d;
+    JKR_DELETE(mpFileSelect3d);
     
     #if PLATFORM_GCN || PLATFORM_PC
-    delete mpFadePict;
+    JKR_DELETE(mpFadePict);
     dComIfGp_getMain2DArchive()->removeResourceAll();
     #endif
 

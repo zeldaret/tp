@@ -25,7 +25,7 @@ JUTVideo* JUTVideo::createManager(_GXRenderModeObj const* param_0) {
 
 void JUTVideo::destroyManager() {
     if (sManager != NULL) {
-        delete sManager;
+        JKR_DELETE(sManager);
         sManager = NULL;
     }
 }

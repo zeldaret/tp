@@ -104,7 +104,7 @@ dName_c::dName_c(J2DPane* pane) {
 }
 
 dName_c::~dName_c() {
-    delete stick;
+    JKR_DELETE(stick);
     delete nameIn.NameInScr;
     mDoExt_removeMesgFont();
 
@@ -122,9 +122,9 @@ dName_c::~dName_c() {
         }
     }
 
-    delete mCursorColorKey;
-    delete mCursorTexKey;
-    delete mSelIcon;
+    JKR_DELETE(mCursorColorKey);
+    JKR_DELETE(mCursorTexKey);
+    JKR_DELETE(mSelIcon);
     archive->removeResourceAll();
 }
 

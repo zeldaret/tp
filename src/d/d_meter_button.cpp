@@ -456,35 +456,35 @@ int dMeterButton_c::_delete() {
     mpHeap->free(mpFishingTex);
     mpFishingTex = NULL;
 
-    delete mpButtonScreen;
+    JKR_DELETE(mpButtonScreen);
     mpButtonScreen = NULL;
 
     if (field_0x00c != NULL) {
-        delete field_0x00c;
+        JKR_DELETE(field_0x00c);
         field_0x00c = NULL;
     }
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
-    delete mpButtonA;
+    JKR_DELETE(mpButtonA);
     mpButtonA = NULL;
 
-    delete mpButtonB;
+    JKR_DELETE(mpButtonB);
     mpButtonB = NULL;
 
     if (mpButtonR != NULL) {
-        delete mpButtonR;
+        JKR_DELETE(mpButtonR);
         mpButtonR = NULL;
     }
 
     if (mpButtonZ != NULL) {
-        delete mpButtonZ;
+        JKR_DELETE(mpButtonZ);
         mpButtonZ = NULL;
     }
 
     if (mpMidona != NULL) {
-        delete mpMidona;
+        JKR_DELETE(mpMidona);
         mpMidona = NULL;
     }
 
@@ -495,87 +495,87 @@ int dMeterButton_c::_delete() {
         }
     }
 
-    delete mpButton3D;
+    JKR_DELETE(mpButton3D);
     mpButton3D = NULL;
 
-    delete mpButtonC;
+    JKR_DELETE(mpButtonC);
     mpButtonC = NULL;
 
-    delete mpButtonS;
+    JKR_DELETE(mpButtonS);
     mpButtonS = NULL;
 
     if (mpButtonX != NULL) {
-        delete mpButtonX;
+        JKR_DELETE(mpButtonX);
         mpButtonX = NULL;
     }
 
     if (mpButtonY != NULL) {
-        delete mpButtonY;
+        JKR_DELETE(mpButtonY);
         mpButtonY = NULL;
     }
 
     if (mpButtonNun != NULL) {
-        delete mpButtonNun;
+        JKR_DELETE(mpButtonNun);
         mpButtonNun = NULL;
     }
 
     if (mpButtonRemo != NULL) {
-        delete mpButtonRemo;
+        JKR_DELETE(mpButtonRemo);
         mpButtonRemo = NULL;
     }
 
     if (mpButtonRemo2 != NULL) {
-        delete mpButtonRemo2;
+        JKR_DELETE(mpButtonRemo2);
         mpButtonRemo2 = NULL;
     }
 
     if (mpButtonAR != NULL) {
-        delete mpButtonAR;
+        JKR_DELETE(mpButtonAR);
         mpButtonAR = NULL;
     }
 
     if (mpButton3DB != NULL) {
-        delete mpButton3DB;
+        JKR_DELETE(mpButton3DB);
         mpButton3DB = NULL;
     }
 
     if (mpButtonNURE != NULL) {
-        delete mpButtonNURE;
+        JKR_DELETE(mpButtonNURE);
         mpButtonNURE = NULL;
     }
 
     if (mpButtonReel != NULL) {
-        delete mpButtonReel;
+        JKR_DELETE(mpButtonReel);
         mpButtonReel = NULL;
     }
 
     if (mpButtonReel2 != NULL) {
-        delete mpButtonReel2;
+        JKR_DELETE(mpButtonReel2);
         mpButtonReel2 = NULL;
     }
 
     if (mpButtonAB != NULL) {
-        delete mpButtonAB;
+        JKR_DELETE(mpButtonAB);
         mpButtonAB = NULL;
     }
 
     if (mpButtonTate != NULL) {
-        delete mpButtonTate;
+        JKR_DELETE(mpButtonTate);
         mpButtonTate = NULL;
     }
 
     if (mpButtonNunZ != NULL) {
-        delete mpButtonNunZ;
+        JKR_DELETE(mpButtonNunZ);
         mpButtonNunZ = NULL;
     }
 
     if (mpButtonNunC != NULL) {
-        delete mpButtonNunC;
+        JKR_DELETE(mpButtonNunC);
         mpButtonNunC = NULL;
     }
 
     if (mpButtonBin != NULL) {
-        delete mpButtonBin;
+        JKR_DELETE(mpButtonBin);
         mpButtonBin = NULL;
     }
 
@@ -584,27 +584,27 @@ int dMeterButton_c::_delete() {
         mpText[i] = NULL;
     }
 
-    delete mpItem_c;
+    JKR_DELETE(mpItem_c);
     mpItem_c = NULL;
 
     if (field_0x080 != NULL) {
-        delete field_0x080;
+        JKR_DELETE(field_0x080);
         field_0x080 = NULL;
     }
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpFkAll_c;
+    JKR_DELETE(mpFkAll_c);
     mpFkAll_c = NULL;
 
-    delete mpFkRoot_c;
+    JKR_DELETE(mpFkRoot_c);
     mpFkRoot_c = NULL;
 
-    delete mpTextScreen;
+    JKR_DELETE(mpTextScreen);
     mpTextScreen = NULL;
 
-    delete mpTmRoot_c;
+    JKR_DELETE(mpTmRoot_c);
     mpTmRoot_c = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -617,10 +617,10 @@ int dMeterButton_c::_delete() {
         }
     }
 
-    delete mpString_c;
+    JKR_DELETE(mpString_c);
     mpString_c = NULL;
 
-    delete mpOutFont;
+    JKR_DELETE(mpOutFont);
     mpOutFont = NULL;
 
     dComIfGp_getMeterButtonArchive()->removeResourceAll();

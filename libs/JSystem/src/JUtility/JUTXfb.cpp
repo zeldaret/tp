@@ -58,7 +58,7 @@ JUTXfb* JUTXfb::createManager(JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
 
 void JUTXfb::destroyManager() {
     JUT_CONFIRM(344, sManager);
-    delete sManager;
+    JKR_DELETE(sManager);
     sManager = NULL;
 }
 

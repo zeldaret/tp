@@ -457,7 +457,7 @@ void dMenu_DmapBg_c::createExplain() {
 void dMenu_DmapBg_c::deleteExplain() {
     if (mpItemExplain != NULL) {
         JKRHeap* prevHeap = mDoExt_setCurrentHeap(mpTalkHeap);
-        delete mpItemExplain;
+        JKR_DELETE(mpItemExplain);
         mpItemExplain = NULL;
         mDoExt_setCurrentHeap(prevHeap);
     }
@@ -642,26 +642,26 @@ bool dMenu_DmapBg_c::dpdMove(s8 param_0, s8 param_1, s8 param_2, u8* param_3, u8
 
 dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     dComIfGp_getDmapResArchive()->removeResourceAll();
-    delete mString;
+    JKR_DELETE(mString);
 
     if (mpMeterHaihai != NULL) {
-        delete mpMeterHaihai;
+        JKR_DELETE(mpMeterHaihai);
         mpMeterHaihai = NULL;
     }
 
-    delete mBaseScreen;
+    JKR_DELETE(mBaseScreen);
     mBaseScreen = NULL;
 
-    delete mFloorScreen;
+    JKR_DELETE(mFloorScreen);
     mFloorScreen = NULL;
 
-    delete mpBaseRoot;
+    JKR_DELETE(mpBaseRoot);
     mpBaseRoot = NULL;
 
-    delete mpFloorRoot;
+    JKR_DELETE(mpFloorRoot);
     mpFloorRoot = NULL;
 
-    delete mpDrawCursor;
+    JKR_DELETE(mpDrawCursor);
     mpDrawCursor = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -676,7 +676,7 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     }
 
     if (mpBlack != NULL) {
-        delete mpBlack;
+        JKR_DELETE(mpBlack);
         mpBlack = NULL;
     }
 
@@ -690,12 +690,12 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     }
 
     if (field_0xcf4 != NULL) {
-        delete field_0xcf4;
+        JKR_DELETE(field_0xcf4);
         field_0xcf4 = NULL;
     }
 
     if (field_0xcf8 != NULL) {
-        delete field_0xcf8;
+        JKR_DELETE(field_0xcf8);
         field_0xcf8 = NULL;
     }
 
@@ -713,24 +713,24 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
     }
 
     if (mpBackTexture != NULL) {
-        delete mpBackTexture;
+        JKR_DELETE(mpBackTexture);
         mpBackTexture = NULL;
     }
 
-    delete mButtonScreen;
+    JKR_DELETE(mButtonScreen);
     mButtonScreen = NULL;
 
     if (mDecorateScreen != NULL) {
-        delete mDecorateScreen;
+        JKR_DELETE(mDecorateScreen);
         mDecorateScreen = NULL;
     }
 
     if (mpDecorateRoot != NULL) {
-        delete mpDecorateRoot;
+        JKR_DELETE(mpDecorateRoot);
         mpDecorateRoot = NULL;
     }
 
-    delete mpButtonRoot;
+    JKR_DELETE(mpButtonRoot);
     mpButtonRoot = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -745,11 +745,11 @@ dMenu_DmapBg_c::~dMenu_DmapBg_c() {
         }
     }
 
-    delete mpCButton;
+    JKR_DELETE(mpCButton);
     mpCButton = NULL;
 
     if (mpJButton != NULL) {
-        delete mpJButton;
+        JKR_DELETE(mpJButton);
         mpJButton = NULL;
     }
 
@@ -1408,7 +1408,7 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
     s32 iVar4 = field_0xe8->getTotalFreeSize();
 
     if (mpDrawBg != NULL) {
-        delete mpDrawBg;
+        JKR_DELETE(mpDrawBg);
         mpDrawBg = NULL;
     }
 
@@ -1421,11 +1421,11 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
               field_0xe8->getTotalFreeSize() - iVar4, field_0xe8->getTotalFreeSize());
 
     if (mSelStick != NULL) {
-        delete mSelStick;
+        JKR_DELETE(mSelStick);
     }
 
     if (field_0x94 != NULL) {
-        delete field_0x94;
+        JKR_DELETE(field_0x94);
     }
 
     for (int i = 0; i < 8; i++) {
@@ -1451,7 +1451,7 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
     }
 
     if (field_0x10 != NULL) {
-        delete field_0x10;
+        JKR_DELETE(field_0x10);
     }
 
     for (int i = 0; i < 3; i++) {
@@ -1466,12 +1466,12 @@ dMenu_Dmap_c::~dMenu_Dmap_c() {
     }
 
     if (field_0x98 != NULL) {
-        delete field_0x98;
+        JKR_DELETE(field_0x98);
     }
 
     if (mMapCtrl != NULL) {
         mMapCtrl->_delete();
-        delete mMapCtrl;
+        JKR_DELETE(mMapCtrl);
     }
 
     if (mpDresArchiveMount != NULL) {

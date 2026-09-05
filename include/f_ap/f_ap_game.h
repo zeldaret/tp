@@ -1,6 +1,7 @@
 #ifndef F_AP_F_AP_GAME_H
 #define F_AP_F_AP_GAME_H
 
+#include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JUtility/TColor.h"
 #include "JSystem/JHostIO/JORReflexible.h"
 #include "JSystem/JFramework/JFWDisplay.h"
@@ -28,7 +29,7 @@ public:
     static void executeCaptureScreen() {}
 
     static void createCaptureScreen() {
-        mCaptureScreen = new CaptureScreen(JFWDisplay::getManager());
+        mCaptureScreen = JKR_NEW CaptureScreen(JFWDisplay::getManager());
         JUT_ASSERT(46, mCaptureScreen != NULL);
     }
 

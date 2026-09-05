@@ -19,7 +19,7 @@ dMsgString_c::dMsgString_c(u8 param_0) {
 }
 
 dMsgString_c::~dMsgString_c() {
-    delete mpOutFont;
+    JKR_DELETE(mpOutFont);
     mpOutFont = NULL;
 }
 

@@ -798,12 +798,12 @@ void dDemo_object_c::remove() {
     }
 
     if (mpCamera != NULL) {
-        delete mpCamera;
+        JKR_DELETE(mpCamera);
         mpCamera = NULL;
     }
 
     if (mpAmbient != NULL) {
-        delete mpAmbient;
+        JKR_DELETE(mpAmbient);
         mpAmbient = NULL;
     }
 
@@ -812,7 +812,7 @@ void dDemo_object_c::remove() {
     }
 
     if (mpFog != NULL) {
-        delete mpFog;
+        JKR_DELETE(mpFog);
         mpFog = NULL;
     }
 }
@@ -820,7 +820,7 @@ void dDemo_object_c::remove() {
 #if DEBUG
 void dDemo_object_c::removeEditorCamera() {
     if (mpEditorCamera) {
-        delete mpEditorCamera;
+        JKR_DELETE(mpEditorCamera);
         mpEditorCamera = NULL;
     }
 }
@@ -939,47 +939,47 @@ void dDemo_c::remove() {
     end();
 
     if (m_object != NULL) {
-        delete m_object;
+        JKR_DELETE(m_object);
         m_object = NULL;
     }
 
     if (m_factory != NULL) {
-        delete m_factory;
+        JKR_DELETE(m_factory);
         m_factory = NULL;
     }
 
     if (m_message != NULL) {
-        delete m_message;
+        JKR_DELETE(m_message);
         m_message = NULL;
     }
 
     if (m_particle != NULL) {
-        delete m_particle;
+        JKR_DELETE(m_particle);
         m_particle = NULL;
     }
 
     if (m_audio != NULL) {
-        delete m_audio;
+        JKR_DELETE(m_audio);
         m_audio = NULL;
     }
 
     if (m_stage != NULL) {
-        delete m_stage;
+        JKR_DELETE(m_stage);
         m_stage = NULL;
     }
 
     if (m_mesgControl != NULL) {
-        delete m_mesgControl;
+        JKR_DELETE(m_mesgControl);
         m_mesgControl = NULL;
     }
 
     if (m_control != NULL) {
-        delete m_control;
+        JKR_DELETE(m_control);
         m_control = NULL;
     }
 
     if (m_system != NULL) {
-        delete m_system;
+        JKR_DELETE(m_system);
         m_system = NULL;
     }
 }

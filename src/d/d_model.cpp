@@ -101,7 +101,7 @@ dMdl_c::~dMdl_c() {}
 
 void dMdl_mng_c::remove() {
     if (m_myObj != NULL) {
-        delete m_myObj;
+        JKR_DELETE(m_myObj);
         m_myObj = NULL;
     }
 }

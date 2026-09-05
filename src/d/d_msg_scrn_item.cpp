@@ -303,21 +303,21 @@ dMsgScrnItem_c::~dMsgScrnItem_c() {
             mpItemPane[i] = NULL;
         }
     }
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
-    delete mpTxScreen;
+    JKR_DELETE(mpTxScreen);
     mpTxScreen = NULL;
-    delete mpArrow_c;
+    JKR_DELETE(mpArrow_c);
     mpArrow_c = NULL;
-    delete mpSelect_c;
+    JKR_DELETE(mpSelect_c);
     mpSelect_c = NULL;
-    delete mpLight_c;
+    JKR_DELETE(mpLight_c);
     mpLight_c = NULL;
     if (mCharInfoPtr != 0) {
         field_0x138->free(mCharInfoPtr);
         mCharInfoPtr = NULL;
     }
-    delete mpArw_c;
+    JKR_DELETE(mpArw_c);
     mpArw_c = NULL;
     for (int i = 0; i < 2; i++) {
         delete mpMg_c[i];
@@ -331,7 +331,7 @@ dMsgScrnItem_c::~dMsgScrnItem_c() {
         delete field_0x12c[i];
         field_0x12c[i] = NULL;
     }
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
     for (int i = 0; i < 3; i++) {
         delete mpTm_c[i];

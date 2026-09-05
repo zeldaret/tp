@@ -30,16 +30,16 @@ dJcame_c::dJcame_c(const JStage::TSystem* i_system, f32 param_1, JUTGamePad& i_p
 
 dJcame_c::~dJcame_c() {
     if (mAdaptor != NULL) {
-        delete mAdaptor;
+        JKR_DELETE(mAdaptor);
     }
 
     mControl->jstudio_setAdaptor(NULL);
     mDoHIO_deleteChild(mHioId);
 
-    delete mControl;
+    JKR_DELETE(mControl);
     mHeap->destroy();
-    delete mFont;
-    delete mOrthoGraph;
+    JKR_DELETE(mFont);
+    JKR_DELETE(mOrthoGraph);
 
     m_myObj = NULL;
 }
@@ -52,7 +52,7 @@ void dJcame_c::create(const JStage::TSystem* i_system, f32 param_1, JUTGamePad& 
 
 void dJcame_c::remove() {
     JUT_ASSERT(126, m_myObj != NULL);
-    delete m_myObj;
+    JKR_DELETE(m_myObj);
 }
 
 void dJcame_c::update() {

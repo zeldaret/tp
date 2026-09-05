@@ -52,10 +52,10 @@ dMsgScrnStaff_c::dMsgScrnStaff_c(u8 unused) {
 }
 
 dMsgScrnStaff_c::~dMsgScrnStaff_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
     for (int i = 0; i < 6; i++) {

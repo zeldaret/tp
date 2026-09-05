@@ -224,34 +224,34 @@ dMenu_Fmap2DBack_c::dMenu_Fmap2DBack_c() {
 }
 
 dMenu_Fmap2DBack_c::~dMenu_Fmap2DBack_c() {
-    delete mpBackScreen;
+    JKR_DELETE(mpBackScreen);
     mpBackScreen = NULL;
 
-    delete mpBaseScreen;
+    JKR_DELETE(mpBaseScreen);
     mpBaseScreen = NULL;
 
-    delete mpBaseAnm;
+    JKR_DELETE(mpBaseAnm);
     mpBaseAnm = NULL;
 
-    delete mpBaseRoot;
+    JKR_DELETE(mpBaseRoot);
     mpBaseRoot = NULL;
 
-    delete mpMapArea;
+    JKR_DELETE(mpMapArea);
     mpMapArea = NULL;
 
-    delete mpMapBlack;
+    JKR_DELETE(mpMapBlack);
     mpMapBlack = NULL;
 
-    delete mpMeterHaihai;
+    JKR_DELETE(mpMeterHaihai);
     mpMeterHaihai = NULL;
 
-    delete mpBackTex;
+    JKR_DELETE(mpBackTex);
     mpBackTex = NULL;
 
-    delete mpPointScreen;
+    JKR_DELETE(mpPointScreen);
     mpPointScreen = NULL;
 
-    delete mpPointParent;
+    JKR_DELETE(mpPointParent);
     mpPointParent = NULL;
 
     for (int i = 0; i < 8; i++) {
@@ -680,7 +680,7 @@ void dMenu_Fmap2DBack_c::setSpotPane(ResTIMG* i_timg) {
 
 void dMenu_Fmap2DBack_c::deleteSpotPane() {
     if (mpSpotTexture != NULL) {
-        delete mpSpotTexture;
+        JKR_DELETE(mpSpotTexture);
         mpSpotTexture = NULL;
     }
 }
@@ -2412,44 +2412,44 @@ dMenu_Fmap2DTop_c::dMenu_Fmap2DTop_c(JKRExpHeap* i_heap, STControl* i_stick) {
 
 dMenu_Fmap2DTop_c::~dMenu_Fmap2DTop_c() {
     deleteExplain();
-    delete mpTitleScreen;
+    JKR_DELETE(mpTitleScreen);
     mpTitleScreen = NULL;
-    delete mpTitleRoot;
+    JKR_DELETE(mpTitleRoot);
     if (mpTitleRoot != NULL) {
     }
-    delete mpButtonA;
+    JKR_DELETE(mpButtonA);
     mpButtonA = NULL;
-    delete mpButtonB;
+    JKR_DELETE(mpButtonB);
     mpButtonB = NULL;
-    delete mpButtonZ;
+    JKR_DELETE(mpButtonZ);
     mpButtonZ = NULL;
-    delete mpButtonTextA;
+    JKR_DELETE(mpButtonTextA);
     mpButtonTextA = NULL;
-    delete mpButtonTextB;
+    JKR_DELETE(mpButtonTextB);
     mpButtonTextB = NULL;
-    delete mpButtonTextZ;
+    JKR_DELETE(mpButtonTextZ);
     mpButtonTextZ = NULL;
     if (mpDpadAlpha != NULL) {
-        delete mpDpadAlpha;
+        JKR_DELETE(mpDpadAlpha);
         mpDpadAlpha = NULL;
     }
     if (mpAnalogStickAlpha != NULL) {
-        delete mpAnalogStickAlpha;
+        JKR_DELETE(mpAnalogStickAlpha);
         mpAnalogStickAlpha = NULL;
     }
-    delete mpNamePane;
+    JKR_DELETE(mpNamePane);
     mpNamePane = NULL;
-    delete mpSubPane;
+    JKR_DELETE(mpSubPane);
     mpSubPane = NULL;
     if (mpAnalogStick != NULL) {
-        delete mpAnalogStick;
+        JKR_DELETE(mpAnalogStick);
         mpAnalogStick = NULL;
     }
     if (mpDpad != NULL) {
-        delete mpDpad;
+        JKR_DELETE(mpDpad);
         mpDpad = NULL;
     }
-    delete mpContPane;
+    JKR_DELETE(mpContPane);
     mpContPane = NULL;
     for (int i = 0; i < 2; i++) {
         if (mpArrowLAlpha[i] != NULL) {
@@ -2463,7 +2463,7 @@ dMenu_Fmap2DTop_c::~dMenu_Fmap2DTop_c() {
             }
         }
     }
-    delete mpAnm;
+    JKR_DELETE(mpAnm);
     mpAnm = NULL;
 }
 
@@ -2789,7 +2789,7 @@ void dMenu_Fmap2DTop_c::createExplain(JKRExpHeap* i_heap, STControl* i_stick) {
 
 void dMenu_Fmap2DTop_c::deleteExplain() {
     if (mpScrnExplain) {
-        delete mpScrnExplain;
+        JKR_DELETE(mpScrnExplain);
         mpScrnExplain = NULL;
     }
 }

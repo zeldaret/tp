@@ -38,16 +38,16 @@ dMenu_Fishing_c::dMenu_Fishing_c(JKRExpHeap* i_heap, STControl* i_stick, CSTCont
 }
 
 dMenu_Fishing_c::~dMenu_Fishing_c() {
-    delete mpString;
+    JKR_DELETE(mpString);
     mpString = NULL;
 
-    delete mpBlackTex;
+    JKR_DELETE(mpBlackTex);
     mpBlackTex = NULL;
 
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
     for (int i = 0; i < MAX_FINDABLE_FISHES; i++) {
@@ -65,7 +65,7 @@ dMenu_Fishing_c::~dMenu_Fishing_c() {
         mpFishInfoParent[i] = NULL;
     }
 
-    delete mpIconScreen;
+    JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
     for (int i = 0; i < 2; i++) {
@@ -164,7 +164,7 @@ int dMenu_Fishing_c::_open() {
         if (mpMount->sync()) {
             if (mpArchive == NULL) {
                 mpArchive = (JKRArchive*)mpMount->getArchive();
-                delete mpMount;
+                JKR_DELETE(mpMount);
                 mpMount = NULL;
                 _create();
             }
