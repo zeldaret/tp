@@ -69,7 +69,7 @@ u32 JHIEventLoop() {
 }
 
 int Dsp_Running_Check() {
-    return 0;
+    return 1;
 }
 
 void Dsp_Running_Start() {}

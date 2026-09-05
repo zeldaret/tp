@@ -353,6 +353,26 @@ struct cBgD_Grp_t_ {
 };
 
 void* cBgS::ConvDzb(void* pdzb) {
+#if PLATFORM_PC
+    cBgD_t* pbgd = (cBgD_t*)pdzb;
+
+    if ((pbgd->mFlags & 0x80000000) == 0) {
+        pbgd->mFlags |= 0x80000000;
+    } else {
+        return pdzb;
+    }
+
+    pbgd->m_v_tbl.setBase(pdzb);
+    pbgd->m_t_tbl.setBase(pdzb);
+    pbgd->m_b_tbl.setBase(pdzb);
+    pbgd->m_tree_tbl.setBase(pdzb);
+    pbgd->m_g_tbl.setBase(pdzb);
+    pbgd->m_ti_tbl.setBase(pdzb);
+
+    for (int i = 0; i < pbgd->m_g_num; i++) {
+        pbgd->m_g_tbl[i].m_name.setBase(pdzb);
+    }
+#else
     cBgD_t_* pbgd = (cBgD_t_*)pdzb;
 
     if (((pbgd->m_flags & 0x80000000) == 0)) {
@@ -381,6 +401,7 @@ void* cBgS::ConvDzb(void* pdzb) {
     for (int i = 0; i < pbgd->m_g_num; i++) {
         ((cBgD_Grp_t_*)(uintptr_t)pbgd->m_g_tbl)[i].strOffset = (uintptr_t)pdzb + ((cBgD_Grp_t_*)(uintptr_t)pbgd->m_g_tbl)[i].strOffset;
     }
+#endif
 
     return pdzb;
 }

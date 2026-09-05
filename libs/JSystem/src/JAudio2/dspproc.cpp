@@ -12,14 +12,24 @@ void DSPReleaseHalt2(u32 msg) {
     DSPSendCommands2(msgs, 0, NULL);
 }
 
+#if !PLATFORM_PC
 static volatile BOOL flag;
 
 static void setup_callback(u16 param_0) {
     OS_REPORT("Finish %d\n", param_0);
     flag = FALSE;
 }
+#endif
 
 void DsetupTable(u32 channelCount, u32 channelBufferAddress, u32 param_2, u32 param_3, u32 param_4) {
+#if PLATFORM_PC
+    (void)channelCount;
+    (void)channelBufferAddress;
+    (void)param_2;
+    (void)param_3;
+    (void)param_4;
+    return;
+#else
     u32 table[5];
     table[0] = (channelCount & 0xFFFF) | 0x81000000;
     table[1] = channelBufferAddress;
@@ -35,6 +45,7 @@ void DsetupTable(u32 channelCount, u32 channelBufferAddress, u32 param_2, u32 pa
             return;
         }
     }
+#endif
 }
 
 static u16 DSP_MIXERLEVEL = 0x4000;

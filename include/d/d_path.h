@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "helpers/offset_ptr.h"
 
 class cBgS_PolyInfo;
 struct cXyz;
@@ -22,7 +23,7 @@ struct dPath {
     /* 0x5 */ bool m_closed;
     /* 0x6 */ u8 swbit;
     /* 0x7 */ u8 field_0x7;
-    /* 0x8 */ dPnt* m_points;
+    /* 0x8 */ OFFSET_PTR(dPnt) m_points;
 };
 
 #if VERSION == VERSION_SHIELD_DEBUG || (PLATFORM_PC && DEBUG)

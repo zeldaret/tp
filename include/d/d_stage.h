@@ -6,6 +6,7 @@
 #include "d/d_kankyo_data.h"
 #include "f_op/f_op_actor_mng.h"
 #include "global.h"
+#include "helpers/offset_ptr.h"
 
 enum StageType {
     /* 0x0 */ ST_FIELD,
@@ -20,7 +21,7 @@ enum StageType {
 struct dStage_nodeHeader {
     /* 0x0 */ u32 m_tag;
     /* 0x4 */ int m_entryNum;
-    /* 0x8 */ u32 m_offset;
+    /* 0x8 */ OFFSET_PTR(void) m_offset;
 };
 
 // made up name
@@ -56,7 +57,7 @@ struct stage_tresure_data_class {
 
 struct stage_tresure_class {
     /* 0x00 */ int num;
-    /* 0x04 */ stage_tresure_data_class* m_entries;
+    /* 0x04 */ OFFSET_PTR(stage_tresure_data_class) m_entries;
 };
 
 // STAG
@@ -102,7 +103,7 @@ struct stage_scls_info_class {
 
 struct stage_scls_info_dummy_class {
     /* 0x00 */ int num;
-    /* 0x04 */ stage_scls_info_class* m_entries;
+    /* 0x04 */ OFFSET_PTR(stage_scls_info_class) m_entries;
 };
 
 // LGT
@@ -159,7 +160,7 @@ struct stage_map_info_class {
 
 struct stage_map_info_dummy_class {
     /* 0x0 */ int num;
-    /* 0x4 */ stage_map_info_class* m_entries;
+    /* 0x4 */ OFFSET_PTR(stage_map_info_class) m_entries;
 };
 
 // Env
@@ -180,7 +181,7 @@ struct stage_camera2_data_class {
 
 struct stage_camera_class {
     /* 0x0 */ int num;
-    /* 0x4 */ stage_camera2_data_class* m_entries;
+    /* 0x4 */ OFFSET_PTR(stage_camera2_data_class) m_entries;
 };
 
 // AROB / RARO
@@ -196,7 +197,7 @@ struct stage_arrow_data_class {
 
 struct stage_arrow_class {
     /* 0x00 */ int num;
-    /* 0x04 */ stage_arrow_data_class* m_entries;
+    /* 0x04 */ OFFSET_PTR(stage_arrow_data_class) m_entries;
 };
 
 // ACT
@@ -207,7 +208,7 @@ struct stage_actor_data_class {
 
 struct stage_actor_class {
     /* 0x0 */ int num;
-    /* 0x4 */ stage_actor_data_class* m_entries;
+    /* 0x4 */ OFFSET_PTR(stage_actor_data_class) m_entries;
 };
 
 // TGSC / SCOB / TGDR / Door
@@ -221,13 +222,13 @@ STATIC_ASSERT(sizeof(stage_tgsc_data_class) == 0x24);
 
 struct stage_tgsc_class {
     /* 0x00 */ int num;
-    /* 0x04 */ stage_tgsc_data_class* m_entries;
+    /* 0x04 */ OFFSET_PTR(stage_tgsc_data_class) m_entries;
 };
 
 // MPAT
 struct map_path_class {
     /* 0x0 */ int num;
-    /* 0x4 */ void* m_entries;
+    /* 0x4 */ OFFSET_PTR(void) m_entries;
 };
 
 // RTBL
@@ -235,18 +236,18 @@ struct roomRead_data_class {
     /* 0x0 */ u8 num;
     /* 0x1 */ u8 field_0x1;
     /* 0x2 */ u8 field_0x2;
-    /* 0x4 */ u8* m_rooms;
+    /* 0x4 */ OFFSET_PTR(u8) m_rooms;
 };  // Size: 0x8
 
 struct roomRead_class {
     /* 0x0 */ int num;
-    /* 0x4 */ roomRead_data_class** m_entries;
+    /* 0x4 */ OFFSET_PTR(OFFSET_PTR(roomRead_data_class)) m_entries;
 };
 
 // MEM
 struct dStage_MemoryMap_c {
     /* 0x0 */ int m_num;
-    /* 0x4 */ u32* field_0x4;
+    /* 0x4 */ OFFSET_PTR(u32) field_0x4;
 };
 
 // MEC
@@ -257,20 +258,21 @@ struct dStage_MemoryConfig_data {
 
 struct dStage_MemoryConfig_c {
     /* 0x0 */ int m_num;
-    /* 0x4 */ dStage_MemoryConfig_data* field_0x4;
+    /* 0x4 */ OFFSET_PTR(dStage_MemoryConfig_data) field_0x4;
 };
 
 // PATH / RPAT
 struct dPath;
 struct dStage_dPath_c {
     /* 0x0 */ int num;
-    /* 0x4 */ dPath* m_path;
+    /* 0x4 */ OFFSET_PTR(dPath) m_path;
 };
 
 // PPNT / RPPN
+struct dPnt;
 struct dStage_dPnt_c {
     /* 0x0 */ int num;
-    /* 0x4 */ u32 m_pnt_offset;
+    /* 0x4 */ OFFSET_PTR(dPnt) m_pnt_offset;
 };  // Size: 0x8
 
 // MULT
@@ -284,7 +286,7 @@ struct dStage_Mult_info {
 class dStage_Multi_c {
 public:
     /* 0x0 */ int num;
-    /* 0x4 */ dStage_Mult_info* m_entries;
+    /* 0x4 */ OFFSET_PTR(dStage_Mult_info) m_entries;
 };
 
 // SOND
@@ -302,7 +304,7 @@ struct stage_sound_data {
 
 struct dStage_SoundInfo_c {
     /* 0x0 */ int num;
-    /* 0x4 */ stage_sound_data* entries;
+    /* 0x4 */ OFFSET_PTR(stage_sound_data) entries;
 };
 
 // FILI
@@ -336,7 +338,7 @@ public:
 
 struct dStage_FileList2_c {
     /* 0x0 */ int num;
-    /* 0x4 */ dStage_FileList2_dt_c* entries;
+    /* 0x4 */ OFFSET_PTR(dStage_FileList2_dt_c) entries;
 };
 
 // FLOR
@@ -349,7 +351,7 @@ struct dStage_FloorInfo_dt_c {
 
 struct dStage_FloorInfo_c {
     /* 0x00 */ int num;
-    /* 0x04 */ dStage_FloorInfo_dt_c* m_entries;
+    /* 0x04 */ OFFSET_PTR(dStage_FloorInfo_dt_c) m_entries;
 };
 
 // LBNK
@@ -362,7 +364,7 @@ public:
 
 struct dStage_Lbnk_c {
     /* 0x0 */ int num;
-    /* 0x4 */ dStage_Lbnk_dt_c* entries;
+    /* 0x4 */ OFFSET_PTR(dStage_Lbnk_dt_c) entries;
 };
 
 struct dStage_Elst_dt_c {
@@ -371,7 +373,7 @@ struct dStage_Elst_dt_c {
 
 struct dStage_Elst_c {
     /* 0x0 */ int m_entryNum;
-    /* 0x4 */ dStage_Elst_dt_c* m_entries;
+    /* 0x4 */ OFFSET_PTR(dStage_Elst_dt_c) m_entries;
 };
 
 // DMAP
@@ -385,7 +387,7 @@ struct dStage_DMap_dt_c {
 
 struct dStage_DMap_c {
     /* 0x00 */ int num;
-    /* 0x04 */ dStage_DMap_dt_c* entries;
+    /* 0x04 */ OFFSET_PTR(dStage_DMap_dt_c) entries;
 };
 
 /**
@@ -438,7 +440,7 @@ enum dStage_MapEvent_dt_type {
 
 struct dStage_MapEventInfo_c {
     /* 0x0 */ int num;
-    /* 0x4 */ dStage_MapEvent_dt_c* m_entries;
+    /* 0x4 */ OFFSET_PTR(dStage_MapEvent_dt_c) m_entries;
 };
 
 class dStage_dt_c {

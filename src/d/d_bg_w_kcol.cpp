@@ -20,10 +20,18 @@ dBgWKCol::dBgWKCol() {
 dBgWKCol::~dBgWKCol() {}
 
 void* dBgWKCol::initKCollision(void* i_kclData) {
+#if PLATFORM_PC
+    KC_Header* kcl = (KC_Header*)i_kclData;
+    kcl->m_pos_data.setBase(kcl);
+    kcl->m_nrm_data.setBase(kcl);
+    kcl->m_prism_data.setBase(kcl);
+    kcl->m_block_data.setBase(kcl);
+#else
     ((KC_Header*)i_kclData)->m_pos_data = (Vec*)((uintptr_t)((KC_Header*)i_kclData) + (uintptr_t)((KC_Header*)i_kclData)->m_pos_data);
     ((KC_Header*)i_kclData)->m_nrm_data = (Vec*)((uintptr_t)((KC_Header*)i_kclData) + (uintptr_t)((KC_Header*)i_kclData)->m_nrm_data);
     ((KC_Header*)i_kclData)->m_prism_data = (KC_PrismData*)((uintptr_t)((KC_Header*)i_kclData) + (uintptr_t)((KC_Header*)i_kclData)->m_prism_data);
     ((KC_Header*)i_kclData)->m_block_data = (KC_PrismData*)((uintptr_t)((KC_Header*)i_kclData) + (uintptr_t)((KC_Header*)i_kclData)->m_block_data);
+#endif
 
     return i_kclData;
 }

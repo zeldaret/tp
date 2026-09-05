@@ -6,6 +6,7 @@
 #include "d/d_bg_plc.h"
 #include "d/d_bg_s_sph_chk.h"
 #include "d/d_bg_w_base.h"
+#include "helpers/offset_ptr.h"
 
 class cBgS_GrpPassChk;
 class cBgS_PolyPassChk;
@@ -23,10 +24,10 @@ struct KC_PrismData {
 };  // Size: 0x10
 
 struct KC_Header {
-    /* 0x00 */ Vec* m_pos_data;
-    /* 0x04 */ Vec* m_nrm_data;
-    /* 0x08 */ KC_PrismData* m_prism_data;
-    /* 0x0C */ KC_PrismData* m_block_data;
+    /* 0x00 */ OFFSET_PTR(Vec) m_pos_data;
+    /* 0x04 */ OFFSET_PTR(Vec) m_nrm_data;
+    /* 0x08 */ OFFSET_PTR(KC_PrismData) m_prism_data;
+    /* 0x0C */ OFFSET_PTR(KC_PrismData) m_block_data;
     /* 0x10 */ f32 m_prism_thickness;
     /* 0x14 */ Vec m_area_min_pos;
     /* 0x20 */ u32 m_area_x_width_mask;
