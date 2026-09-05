@@ -1421,6 +1421,9 @@ inline void getRGBA_RGB5A3(const dMpath_RGB5A3_palDt_s& palette, u8& r, u8& g, u
     int t_a;
 
     temp_r0 = palette.field_0x0.color;
+#if PLATFORM_PC
+    temp_r0 = BSWAP16(temp_r0);
+#endif
     if (temp_r0 & 0x8000) {
         t_r = (temp_r0 >> 7) & 0xF8;
         t_r |= r >> 5;
@@ -1466,6 +1469,9 @@ void dMap_c::setMapPaletteColorAlphaPer(int i_paletteNo, f32 param_1) {
     }
 
     u16 r30 = pixel;
+#if PLATFORM_PC
+    r30 = BSWAP16(r30);
+#endif
     temp_r31.field_0x0.color = r30;
     temp_r31.field_0x2.color = r30;
     temp_r31.field_0x4.color = r30;
@@ -1494,6 +1500,9 @@ void dMap_c::copyPalette(int i_dstPaletteNo, int i_srcPaletteNo, f32 param_2) {
     }
 
     u16 r30 = pixel;
+#if PLATFORM_PC
+    r30 = BSWAP16(r30);
+#endif
     temp_r31.field_0x0.color = r30;
     temp_r31.field_0x2.color = r30;
     temp_r31.field_0x4.color = r30;
@@ -1514,6 +1523,9 @@ void dMap_c::setAmapPaletteColor(int i_paletteNo, u8 i_r, u8 i_g, u8 i_b, u8 i_s
     }
 
     u16 r30 = pixel;
+#if PLATFORM_PC
+    r30 = BSWAP16(r30);
+#endif
     dMpath_RGB5A3_palDt_s& temp_r31 = dMap_HIO_prm_res_dst_s::m_res->palette_data[i_paletteNo];
     temp_r31.field_0x0.color = r30;
     temp_r31.field_0x2.color = r30;

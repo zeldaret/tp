@@ -396,6 +396,9 @@ void dMenu_FmapMap_c::setFmapPaletteColor(renderingFmap_c::palette_e i_palette, 
     }
 
     dMpath_RGB5A3_palDt_s* palette_entry = &m_palette[i_palette];
+#if PLATFORM_PC
+    color = BSWAP16((u16)color);
+#endif
     palette_entry->field_0x0.color = color;
     palette_entry->field_0x2.color = color;
     palette_entry->field_0x4.color = color;
