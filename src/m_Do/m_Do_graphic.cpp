@@ -1639,24 +1639,7 @@ int mDoGph_Painter() {
             JPADrawInfo draw_info(camera_p->view.viewMtx, camera_p->view.fovy, camera_p->view.aspect);
 
             #if WIDESCREEN_SUPPORT
-            if (mDoGph_gInf_c::isWideZoom()) {
-                Mtx44 sp140;
-                draw_info.getPrjMtx(sp140);
-
-                sp140[0][0] *= 2.0f;
-                sp140[0][2] = 0.0f;
-                sp140[1][1] *= -2.0f;
-                sp140[1][2] = 0.0f;
-                sp140[2][2] = -2.0f;
-                mDoGph_gInf_c::setWideZoomProjection(sp140);
-
-                sp140[0][0] *= 0.5f;
-                sp140[0][2] = (0.5f * sp140[0][2]) - 0.5f;
-                sp140[1][1] *= -0.5f;
-                sp140[1][2] = (-0.5f * sp140[1][2]) - 0.5f;
-                sp140[2][2] = 0.0f;
-                draw_info.setPrjMtx(sp140);
-            }
+            mDoGph_gInf_c::setWideZoomLightProjection(draw_info.mPrjMtx);
             #endif
 
             #if DEBUG
