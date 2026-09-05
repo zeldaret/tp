@@ -49,7 +49,7 @@ public:
     JASPtrTable(T** param_0, u32 size) {
         mTable = param_0;
         mSize = size;
-        memset(mTable, 0, size * 4);
+        memset(mTable, 0, size * sizeof(T*));
     }
     T* get(u32 index) {
         if (index >= mSize) {
