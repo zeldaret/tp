@@ -649,6 +649,9 @@ void dGrass_packet_c::draw() {
                     GXCallDisplayList(l_Tengusa_matDL, 0xA0);
                 }
 
+#if PLATFORM_PC
+                GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+#endif
                 if (var_r29->field_0x02 <= -1) {
                     sp98.a = 0;
                 } else {
