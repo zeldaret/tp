@@ -1577,7 +1577,9 @@ static int phase_6(dScnPly_c* i_this) {
 
         if (phase_state == cPhs_COMPLEATE_e) {
             dylPreLoadTime1 = OSGetTime();
+#if DEBUG
             OS_REPORT("\x1b[32mダイナミックリンクプリロード %lld ms\n\x1b[m", OSTicksToMilliseconds(dylPreLoadTime1 - dylPreLoadTime0));
+#endif
         }
 
         return phase_state;
