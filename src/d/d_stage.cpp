@@ -1800,7 +1800,7 @@ static void dummy4() {
 static int dStage_paletteInfoInit(dStage_dt_c* i_stage, void* i_data, int param_2, void* param_3) {
     UNUSED(param_3);
     dStage_nodeHeader* pal_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setPaletteInfo((stage_palette_info_class*)pal_info->m_offset);
+    i_stage->setPaletteInfo((stage_palette_info_class*)(uintptr_t)pal_info->m_offset);
 #if DEBUG
     i_stage->setPaletteNumInfo(param_2);
 #endif
@@ -1810,7 +1810,7 @@ static int dStage_paletteInfoInit(dStage_dt_c* i_stage, void* i_data, int param_
 static int dStage_pselectInfoInit(dStage_dt_c* i_stage, void* i_data, int param_2, void* param_3) {
     UNUSED(param_3);
     dStage_nodeHeader* psel_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setPselectInfo((stage_pselect_info_class*)psel_info->m_offset);
+    i_stage->setPselectInfo((stage_pselect_info_class*)(uintptr_t)psel_info->m_offset);
 #if DEBUG
     i_stage->setPselectNumInfo(param_2);
 #endif
@@ -1820,7 +1820,7 @@ static int dStage_pselectInfoInit(dStage_dt_c* i_stage, void* i_data, int param_
 static int dStage_envrInfoInit(dStage_dt_c* i_stage, void* i_data, int param_2, void* param_3) {
     UNUSED(param_3);
     dStage_nodeHeader* envr_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setEnvrInfo((stage_envr_info_class*)envr_info->m_offset);
+    i_stage->setEnvrInfo((stage_envr_info_class*)(uintptr_t)envr_info->m_offset);
 #if DEBUG
     i_stage->setEnvrNumInfo(param_2);
 #endif
@@ -1854,7 +1854,7 @@ static int dStage_filiInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
     if (entryNum == 0) {
         i_stage->setFileListInfo(NULL);
     } else {
-        i_stage->setFileListInfo((dStage_FileList_dt_c*)fili_info->m_offset);
+        i_stage->setFileListInfo((dStage_FileList_dt_c*)(uintptr_t)fili_info->m_offset);
     }
 
     return 1;
@@ -1863,7 +1863,7 @@ static int dStage_filiInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
 static int dStage_vrboxInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum, void* param_3) {
     UNUSED(param_3);
     dStage_nodeHeader* vrbox_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setVrboxInfo((stage_vrbox_info_class*)vrbox_info->m_offset);
+    i_stage->setVrboxInfo((stage_vrbox_info_class*)(uintptr_t)vrbox_info->m_offset);
 #if DEBUG
     i_stage->setVrboxNumInfo(entryNum);
 #endif
@@ -1874,7 +1874,7 @@ static int dStage_vrboxcolInfoInit(dStage_dt_c* i_stage, void* i_data, int entry
                                    void* param_3) {
     UNUSED(param_3);
     dStage_nodeHeader* vrcol_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setVrboxcolInfo((stage_vrboxcol_info_class*)vrcol_info->m_offset);
+    i_stage->setVrboxcolInfo((stage_vrboxcol_info_class*)(uintptr_t)vrcol_info->m_offset);
 #if DEBUG
     i_stage->setVrboxcolNumInfo(entryNum);
 #endif
@@ -1883,7 +1883,7 @@ static int dStage_vrboxcolInfoInit(dStage_dt_c* i_stage, void* i_data, int entry
 
 static int dStage_plightInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum, void* param_3) {
     dStage_nodeHeader* plight_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setPlightInfo((stage_plight_info_class*)plight_info->m_offset);
+    i_stage->setPlightInfo((stage_plight_info_class*)(uintptr_t)plight_info->m_offset);
     i_stage->setPlightNumInfo(entryNum);
     return 1;
 }
@@ -1895,7 +1895,7 @@ static int dStage_lgtvInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
         i_stage->setLightVecInfo(NULL);
     } else {
         dStage_nodeHeader* lgtv_info = (dStage_nodeHeader*)(i_data);
-        i_stage->setLightVecInfo((stage_pure_lightvec_info_class*)lgtv_info->m_offset);
+        i_stage->setLightVecInfo((stage_pure_lightvec_info_class*)(uintptr_t)lgtv_info->m_offset);
     }
 
     return 1;
@@ -1910,7 +1910,7 @@ static int dStage_stagInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
     UNUSED(entryNum);
     UNUSED(param_3);
     dStage_nodeHeader* stag_info = (dStage_nodeHeader*)(i_data);
-    i_stage->setStagInfo((stage_stag_info_class*)stag_info->m_offset);
+    i_stage->setStagInfo((stage_stag_info_class*)(uintptr_t)stag_info->m_offset);
 
     if (!dStage_isBossStage(i_stage)) {
         dComIfG_deleteStageRes("Xtg_00");

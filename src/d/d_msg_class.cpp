@@ -4531,7 +4531,7 @@ void jmessage_string_tRenderingProcessor::do_character(int iCharacter) {
                 }
 
                 if (mpReference->getRubyPanePtr() != NULL) {
-                    field_0x48 += ((J2DTextBox*)mpReference->getRubyPanePtr())->getCharSpace() + ((int)fVar3 + field_0x44);
+                    field_0x48 += ((J2DTextBox*)mpReference->getRubyPanePtr())->getCharSpace() + ((uintptr_t)fVar3 + field_0x44);
                 } else {
                     field_0x48 += (int)fVar3 + field_0x44;
                 }
