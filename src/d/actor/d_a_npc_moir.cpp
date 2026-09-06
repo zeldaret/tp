@@ -1628,7 +1628,7 @@ BOOL daNpcMoiR_c::EvCut_Appear(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 break;
 
@@ -1655,7 +1655,7 @@ BOOL daNpcMoiR_c::EvCut_Appear(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return TRUE;
 
@@ -1700,7 +1700,7 @@ BOOL daNpcMoiR_c::EvCut_Appear2(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
             case '0005':
                 setLookMode(LOOK_PLAYER_TALK);
@@ -1745,7 +1745,7 @@ BOOL daNpcMoiR_c::EvCut_Appear2(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (fopAcM_searchPlayerAngleY(this) == mCurAngle.y) {
                 if (talkProc(NULL, TRUE, NULL)) {

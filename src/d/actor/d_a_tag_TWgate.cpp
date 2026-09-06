@@ -228,7 +228,7 @@ void daTagTWGate_c::executeDemoFilone1() {
         cutName = (int*)event_manager.getMyNowCutName(staffId);
 
         if (event_manager.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 break;
@@ -237,7 +237,7 @@ void daTagTWGate_c::executeDemoFilone1() {
             }
         }
 
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             if (dComIfGp_getEvent()->checkSkipEdge()) {
                 dComIfGp_getEvent()->onSkipFade();
@@ -279,7 +279,7 @@ void daTagTWGate_c::executeDemoFilone2() {
         int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
         if (eventManager.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0002':
                 initTalk(0xBC1, NULL);
                 break;
@@ -291,7 +291,7 @@ void daTagTWGate_c::executeDemoFilone2() {
             }
         }
 
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
         case '0003':
             eventManager.cutEnd(staffId);
@@ -339,7 +339,7 @@ void daTagTWGate_c::executeDemoFilone3() {
         int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
         if (eventManager.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0001':
                 break;
             case '0002':
@@ -359,7 +359,7 @@ void daTagTWGate_c::executeDemoFilone3() {
 #ifndef __MWERKS__
         int modelSts;
 #endif
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
 #ifndef __MWERKS__
             modelSts = downloadModels();
@@ -436,7 +436,7 @@ void daTagTWGate_c::executeDemoOrdin1() {
     if (staffId != -1) {
         cutName = (int*)evtMng.getMyNowCutName(staffId);
         if (evtMng.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 break;
@@ -444,7 +444,7 @@ void daTagTWGate_c::executeDemoOrdin1() {
                 JUT_ASSERT(674, FALSE);
             }
         }
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             if (dComIfGp_getEvent()->checkSkipEdge()) {
                 dComIfGp_getEvent()->onSkipFade();
@@ -483,7 +483,7 @@ void daTagTWGate_c::executeDemoOrdin2() {
     }
     int* cutName = (int*)evtMng.getMyNowCutName(staffId);
     if (evtMng.getIsAddvance(staffId)) {
-        switch(*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             break;
         case '0002':
@@ -496,7 +496,7 @@ void daTagTWGate_c::executeDemoOrdin2() {
             break;
         }
     }
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001':
     case '0003':
         evtMng.cutEnd(staffId);
@@ -545,7 +545,7 @@ void daTagTWGate_c::executeDemoOrdin3() {
     }
     int* cutName = (int*)evtMng.getMyNowCutName(staffId);
     if (evtMng.getIsAddvance(staffId)) {
-        switch(*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             break;
         case '0002':
@@ -563,7 +563,7 @@ void daTagTWGate_c::executeDemoOrdin3() {
         }
 
     }
-    switch(*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001':
         int downloadResult;
         downloadResult = downloadModels();
@@ -632,7 +632,7 @@ void daTagTWGate_c::executeDemoRanail1() {
     if (staffId != -1) {
         cutName = (int*)evtMng.getMyNowCutName(staffId);
         if (evtMng.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 break;
@@ -641,7 +641,7 @@ void daTagTWGate_c::executeDemoRanail1() {
                 break;
             }
         }
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             if (dComIfGp_getEvent()->checkSkipEdge()) {
                 dComIfGp_getEvent()->onSkipFade();
@@ -680,7 +680,7 @@ void daTagTWGate_c::executeDemoRanail2() {
     }
     int* cutName = (int*)evtMng.getMyNowCutName(staffId);
     if (evtMng.getIsAddvance(staffId)) {
-        switch(*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             break;
         case '0002':
@@ -693,7 +693,7 @@ void daTagTWGate_c::executeDemoRanail2() {
             break;
         }
     }
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001':
     case '0003':
         evtMng.cutEnd(staffId);
@@ -744,7 +744,7 @@ void daTagTWGate_c::executeDemoRanail3() {
     }
     int* cutName = (int*)evtMng.getMyNowCutName(staffId);
     if (evtMng.getIsAddvance(staffId)) {
-        switch(*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             break;
         case '0002':
@@ -761,7 +761,7 @@ void daTagTWGate_c::executeDemoRanail3() {
             break;
         }
     }
-    switch(*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001': 
         int downloadResult;
         downloadResult = downloadModels();
@@ -830,7 +830,7 @@ void daTagTWGate_c::executeDemoHyral1() {
     if (staffId != -1) {
         cutName = (int*)evtMng.getMyNowCutName(staffId);
         if (evtMng.getIsAddvance(staffId)) {
-            switch (*cutName) {
+            switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 break;
@@ -838,7 +838,7 @@ void daTagTWGate_c::executeDemoHyral1() {
                 JUT_ASSERT(1213, FALSE);
             }
         }
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             if (dComIfGp_getEvent()->checkSkipEdge()) {
                 dComIfGp_getEvent()->onSkipFade();

@@ -221,7 +221,7 @@ int daTagLv7Gate_c::execute() {
             daPy_getPlayerActorClass()->onShieldBackBone();
 
             if (evtMgr.getIsAddvance(cut_index)) {
-                switch (*cut_name) {
+                switch (CUT_TAG(cut_name)) {
                 case '0002':
                     field_0x5b1 = true;
                     speedF = 96.0f;
@@ -236,7 +236,7 @@ int daTagLv7Gate_c::execute() {
                 }
             }
 
-            switch (*cut_name) {
+            switch (CUT_TAG(cut_name)) {
             case '0001':
                 evtMgr.cutEnd(cut_index);
                 break;

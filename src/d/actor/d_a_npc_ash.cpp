@@ -1069,7 +1069,7 @@ BOOL daNpcAsh_c::EvCut_Meeting(int i_staffID) {
 
     int* cutName = (int*)evtMgr.getMyNowCutName(i_staffID);
     if (evtMgr.getIsAddvance(i_staffID)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
         case '0002':
             dComIfGp_setMesgCameraInfoActor(actors[0], actors[1], actors[2], actors[3], NULL, NULL,
@@ -1090,7 +1090,7 @@ BOOL daNpcAsh_c::EvCut_Meeting(int i_staffID) {
     }
 
     fopAc_ac_c* talk_partner;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001':
         if (talkProc(NULL, 1, actors)) {
             return true;
@@ -1124,7 +1124,7 @@ BOOL daNpcAsh_c::EvCut_WiretapSponsor(int i_staffID) {
 
     int* cutName = (int*)evtMgr.getMyNowCutName(i_staffID);
     if (evtMgr.getIsAddvance(i_staffID)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
         case '0001':
             dComIfGp_setMesgCameraInfoActor(actors[0], actors[1], actors[2], actors[3], NULL, NULL,
                                             NULL, NULL, NULL, NULL);
@@ -1145,7 +1145,7 @@ BOOL daNpcAsh_c::EvCut_WiretapSponsor(int i_staffID) {
     }
 
     fopAc_ac_c* talk_partner;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
     case '0001':
         if (talkProc(NULL, 1, actors)) {
             return true;

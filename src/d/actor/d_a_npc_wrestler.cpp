@@ -4642,7 +4642,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry(int i_cutIndex) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_cutIndex);
 
     if (eventManager.getIsAddvance(i_cutIndex) != 0) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 setLookMode(3);
                 mActorMngr[0].entry(daPy_getPlayerActorClass());
@@ -4686,7 +4686,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry(int i_cutIndex) {
     }
 
     int* piVar1;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0007':
             return TRUE;
@@ -4756,7 +4756,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry2(int i_cutIndex) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_cutIndex);
 
     if (eventManager.getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
             case '0002':
                 setLookMode(3);
@@ -4769,7 +4769,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry2(int i_cutIndex) {
         }
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return TRUE;
 
@@ -4798,7 +4798,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry3_4(int i_cutIndex) {
     }
 
     if (eventManager.getIsAddvance(i_cutIndex)){
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 setLookMode(3);
                 mActorMngr[0].entry(daPy_getPlayerActorClass());
@@ -4823,7 +4823,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry3_4(int i_cutIndex) {
         }
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (setTalkAngle() && talkProc(NULL, TRUE, NULL)) {
                 s16 choice_no = mFlow.getChoiceNo();
@@ -4857,7 +4857,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry5(int i_cutIndex) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_cutIndex);
 
     if (eventManager.getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
             case '0002':
                 setLookMode(3);
@@ -4883,7 +4883,7 @@ BOOL daNpcWrestler_c::EvCut_grDSEntry5(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return TRUE;
 
@@ -4913,7 +4913,7 @@ BOOL daNpcWrestler_c::EvCut_grDSLose(int i_cutIndex) {
     cXyz* pcVar1;
 
     if (eventManager.getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 break;
 
@@ -4957,7 +4957,7 @@ BOOL daNpcWrestler_c::EvCut_grDSLose(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0002':
             return TRUE;

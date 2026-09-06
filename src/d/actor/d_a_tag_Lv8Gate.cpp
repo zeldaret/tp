@@ -130,7 +130,7 @@ int daTagLv8Gate_c::execute() {
             int* cut_name = (int*)eventManager.getMyNowCutName(cut_index);
 
             if (eventManager.getIsAddvance(cut_index)) {
-                switch (*cut_name) {
+                switch (CUT_TAG(cut_name)) {
                 case '0001': {
                     dComIfGp_getEvent()->startCheckSkipEdge(this);
                     daPy_getPlayerActorClass()->setPlayerPosAndAngle(&current.pos, shape_angle.y,
@@ -160,7 +160,7 @@ int daTagLv8Gate_c::execute() {
                 dStage_changeScene(getSceneNo(), 0.0f, 0, fopAcM_GetRoomNo(this), 0, -1);
             }
 
-            switch (*cut_name) {
+            switch (CUT_TAG(cut_name)) {
             case '0001':
             case '0002':
                 eventManager.cutEnd(cut_index);

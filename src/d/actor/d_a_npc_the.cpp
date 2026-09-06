@@ -900,7 +900,7 @@ BOOL daNpcThe_c::EvCut_Introduction(int i_staffID) {
     dEvent_manager_c& event_manager = dComIfGp_getEventManager();
     int* cut_name = (int*)event_manager.getMyNowCutName(i_staffID);
     if (event_manager.getIsAddvance(i_staffID)) {
-        switch (*cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0001':
         case '0002':
         case '0003':
@@ -911,7 +911,7 @@ BOOL daNpcThe_c::EvCut_Introduction(int i_staffID) {
         }
     }
 
-    switch (*cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001':
     case '0002':
     case '0003':

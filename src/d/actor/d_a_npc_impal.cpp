@@ -905,7 +905,7 @@ BOOL daNpcImpal_c::EvCut_ImpalAppear1(int i_cut_index) {
     int* cut_name = (int*)dComIfGp_getEventManager().getMyNowCutName(i_cut_index);
 
     if (dComIfGp_evmng_getIsAddvance(i_cut_index)) {
-        switch (*cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0001':
             field_0xde9 = 1;
             break;
@@ -953,7 +953,7 @@ BOOL daNpcImpal_c::EvCut_ImpalAppear1(int i_cut_index) {
         setExpressionTalkAfter();
     }
 
-    switch (*cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001':
     case '0002':
     case '0004':
@@ -999,7 +999,7 @@ BOOL daNpcImpal_c::EvCut_ImpalAppear2(int i_cut_index) {
     int* cut_name = (int*)dComIfGp_getEventManager().getMyNowCutName(i_cut_index);
 
     if (dComIfGp_evmng_getIsAddvance(i_cut_index)) {
-        switch (*cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0001':
         case '0002':
             initTalk(mFlowID, NULL);
@@ -1024,7 +1024,7 @@ BOOL daNpcImpal_c::EvCut_ImpalAppear2(int i_cut_index) {
         setExpressionTalkAfter();
     }
 
-    switch (*cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001':
     case '0002':
         if (talkProc(NULL, 1, NULL)) {
@@ -1043,7 +1043,7 @@ BOOL daNpcImpal_c::EvCut_CopyRod(int i_cut_index) {
     int* cut_name = (int*)dComIfGp_getEventManager().getMyNowCutName(i_cut_index);
 
     if (dComIfGp_evmng_getIsAddvance(i_cut_index)) {
-        switch (*cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0000':
             break;
         case '0001':
@@ -1078,7 +1078,7 @@ BOOL daNpcImpal_c::EvCut_CopyRod(int i_cut_index) {
         setExpressionTalkAfter();
     }
 
-    switch (*cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001': {
         if (talkProc(NULL, 1, NULL)) {
             return TRUE;

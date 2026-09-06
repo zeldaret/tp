@@ -1360,7 +1360,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo1(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 setLookMode(LOOK_PLAYER_TALK);
                 mActorMngrs[0].entry(daPy_getPlayerActorClass());
@@ -1396,7 +1396,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo1(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0004':
             return 1;
@@ -1434,7 +1434,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo2(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 initTalk(9, NULL);
                 setLookMode(LOOK_PLAYER_TALK);
@@ -1456,7 +1456,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo2(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (mCurAngle.y == fopAcM_searchPlayerAngleY(this)) {
                 if (talkProc(NULL, TRUE, NULL)) {
@@ -1489,7 +1489,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo3(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 setLookMode(LOOK_PLAYER_TALK);
                 mActorMngrs[0].entry(daPy_getPlayerActorClass());
@@ -1513,7 +1513,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo3(int i_staffId) {
     int msgTimer = mMsgTimer;
 
     if (ctrlMsgAnm(i_expression, i_motion, this, FALSE)) {
-        if (*cutName != 0x30303033) {
+        if (CUT_TAG(cutName) != 0x30303033) {
             setExpression(i_expression, -1.0f);
             setMotion(i_motion, -1.0f, 0);
         }
@@ -1521,7 +1521,7 @@ int daNpcBouS_c::EvCut_BousIntroSumo3(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return 1;
         
