@@ -42,7 +42,7 @@ u32 JASDriver::sOutputRate;
 
 JASMixMode JASDriver::sMixMode = MIX_MODE_EXTRA;
 
-f32 JASDriver::sDacRate = 32028.5f;
+f32 JASDriver::sDacRate = 32000.0f;
 
 u32 JASDriver::sSubFrames = 0x00000007;
 
@@ -98,7 +98,11 @@ void JASDriver::setOutputRate(JASOutputRate param_0) {
         sSubFrames = 10;
         sDacRate = 48000.0f;
     }
+#ifdef PLATFORM_PC
+    sDacRate *= 1000.0f / 1001.0f;
+#else
     sDacRate *= 1.0008897f;
+#endif
 }
 
 const JASDriver::MixFunc JASDriver::sMixFuncs[4] = {
@@ -158,6 +162,7 @@ void JASDriver::updateDSP() {
     int r26 = JASAudioThread::getDSPSyncCount();
     JUT_ASSERT(254, subFrame <= 10);
     history[subFrame - r26] = r27;
+#ifndef PLATFORM_PC
     if (subFrame != r26 && f32(history[0]) / r27 < 1.1f) {
         #if DEBUG
         static int killCounter;
@@ -169,6 +174,7 @@ void JASDriver::updateDSP() {
         JASDSPChannel::killActiveChannel();
         #endif
     }
+#endif
     JASChannel::receiveBankDisposeMsg();
     JASDSPChannel::updateAll();
 
@@ -207,7 +213,7 @@ void JASDriver::readDspBuffer(s16* param_0, u32 param_1) {
     }
     s16* dacBuffer = sDspDacBuffer[sDspDacReadBuffer];
     s16* endDacBuffer = dacBuffer + param_1;
-    JASCalc::imixcopy(endDacBuffer, dacBuffer, param_0, param_1);
+    JASCalc::imixcopy(dacBuffer, endDacBuffer, param_0, param_1);
 }
 
 u32 sDspUpCount;
@@ -245,12 +251,30 @@ void JASDriver::finishDSPFrame() {
     JASAudioThread::setDSPSyncCount(getSubFrames());
     JASProbe::start(7, "DSP-MAIN");
     u32 r27 = getFrameSamples();
-    JASDsp::syncFrame(getSubFrames(), u32((uintptr_t)sDspDacBuffer[sDspDacWriteBuffer]), u32((uintptr_t)(sDspDacBuffer[sDspDacWriteBuffer] + r27)));
+#ifdef PLATFORM_PC
+    {
+        u32 numSF = getSubFrames();
+        s16* baseL = sDspDacBuffer[sDspDacWriteBuffer];
+        s16* baseR = sDspDacBuffer[sDspDacWriteBuffer] + r27;
+        for (u32 sf = 0; sf < numSF; sf++) {
+            JASDsp::syncFrame(1, (uintptr_t)(baseL + sf * 80), (uintptr_t)(baseR + sf * 80));
+            JASAudioThread::snIntCount--;
+            updateDSP();
+        }
+    }
+    sDspStatus = 1;
+    if (sDspDacCallback) {
+        sDspDacCallback(sDspDacBuffer[sDspDacWriteBuffer], r27);
+    }
+    finishDSPFrame();
+#else
+    JASDsp::syncFrame(getSubFrames(), u32(sDspDacBuffer[sDspDacWriteBuffer]), u32(sDspDacBuffer[sDspDacWriteBuffer] + r27));
     sDspStatus = 1;
     updateDSP();
     if (sDspDacCallback) {
         sDspDacCallback(sDspDacBuffer[sDspDacWriteBuffer], r27);
     }
+#endif
 }
 
 void JASDriver::registerMixCallback(MixCallback param_0, JASMixMode param_1) {
@@ -275,7 +299,7 @@ u32 JASDriver::getDacSize() {
 }
 
 u32 JASDriver::getFrameSamples() {
-    return sSubFrames * 0x50;
+    return sSubFrames * 80;
 }
 
 void JASDriver::mixMonoTrack(s16* buffer, u32 param_1, MixCallback param_2) {

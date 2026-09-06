@@ -57,7 +57,7 @@ void JASDsp::finishWork(u16 param_0) {
     DspFinishWork(param_0);
 }
 
-void JASDsp::syncFrame(u32 param_0, u32 param_1, u32 param_2) {
+void JASDsp::syncFrame(u32 param_0, uintptr_t param_1, uintptr_t param_2) {
     DsyncFrame2(param_0, param_1, param_2);
 }
 
@@ -72,8 +72,8 @@ f32 JASDsp::getDSPMixerLevel() {
     return sDSPVolume;
 }
 
-JASDsp::TChannel* JASDsp::getDSPHandle(int index) {
-    return CH_BUF + index;
+JASDsp::TChannel* JASDsp::getDSPHandle(int param_0) {
+    return CH_BUF + param_0;
 }
 
 JASDsp::TChannel* JASDsp::getDSPHandleNc(int param_0) {
@@ -87,12 +87,12 @@ void JASDsp::setFilterTable(s16* param_0, s16* param_1, u32 param_2) {
 }
 
 void JASDsp::flushBuffer() {
-    DCFlushRange(CH_BUF, sizeof(TChannel) * DSP_CHANNELS);
+    DCFlushRange(CH_BUF, sizeof(TChannel) * DSP_CHANNEL_COUNT);
     DCFlushRange(FX_BUF, sizeof(FxBuf) * 4);
 }
 
 void JASDsp::invalChannelAll() {
-    DCInvalidateRange(CH_BUF, sizeof(TChannel) * DSP_CHANNELS);
+    DCInvalidateRange(CH_BUF, sizeof(TChannel) * DSP_CHANNEL_COUNT);
 }
 
 u8 const ATTRIBUTE_ALIGN(32) JASDsp::DSPADPCM_FILTER[64] = {
@@ -426,16 +426,16 @@ u32 const ATTRIBUTE_ALIGN(32) JASDsp::DSPRES_FILTER[320] = {
 };
 
 void JASDsp::initBuffer() {
-    CH_BUF = JKR_NEW_ARRAY_ARGS(TChannel, DSP_CHANNELS, JASDram, 0x20);
+    CH_BUF = JKR_NEW_ARRAY_ARGS(TChannel, DSP_CHANNEL_COUNT, JASDram, 0x20);
     JUT_ASSERT(354, CH_BUF);
     FX_BUF = JKR_NEW_ARRAY_ARGS(FxBuf, 4, JASDram, 0x20);
     JUT_ASSERT(356, FX_BUF);
-    JASCalc::bzero(CH_BUF, sizeof(TChannel) * DSP_CHANNELS);
+    JASCalc::bzero(CH_BUF, sizeof(TChannel) * DSP_CHANNEL_COUNT);
     JASCalc::bzero(FX_BUF, sizeof(FxBuf) * 4);
     for (u8 i = 0; i < 4; i++) {
         setFXLine(i, NULL, NULL);
     }
-    DsetupTable(DSP_CHANNELS, u32((uintptr_t)CH_BUF), u32((uintptr_t)&DSPRES_FILTER), u32((uintptr_t)&DSPADPCM_FILTER), u32((uintptr_t)FX_BUF));
+    DsetupTable(DSP_CHANNEL_COUNT, (uintptr_t)CH_BUF, (uintptr_t)&DSPRES_FILTER, (uintptr_t)&DSPADPCM_FILTER, (uintptr_t)FX_BUF);
     flushBuffer();
 }
 
@@ -455,7 +455,7 @@ int JASDsp::setFXLine(u8 param_0, s16* buffer, JASDsp::FxlineConfig_* param_2) {
         u32 bufsize = param_2->field_0xc * 0xa0;
         puVar3->field_0x4 = buffer;
         JASCalc::bzero(buffer, bufsize);
-        JUT_ASSERT(420, (reinterpret_cast<u32>(buffer) & 0x1f) == 0);
+        JUT_ASSERT(420, (reinterpret_cast<uintptr_t>(buffer) & 0x1f) == 0);
         JUT_ASSERT(421, (bufsize & 0x1f) == 0);
         DCFlushRange(buffer, bufsize);
     } else if (param_2 == NULL || buffer != NULL) {
@@ -471,7 +471,7 @@ int JASDsp::setFXLine(u8 param_0, s16* buffer, JASDsp::FxlineConfig_* param_2) {
     return 1;
 }
 
-BOOL JASDsp::changeFXLineParam(u8 param_0, u8 param_1, uintptr_t param_2) {
+BOOL JASDsp::changeFXLineParam(u8 param_0, u8 param_1, u32 param_2) {
     JUT_ASSERT(450, dspMutex);
     FxBuf* buf = &FX_BUF[param_0];
     switch (param_1) {
@@ -592,11 +592,11 @@ void JASDsp::TChannel::setWaveInfo(JASWaveInfo const& waveInfo, u32 aramAddress,
     }
 }
 
-void JASDsp::TChannel::setOscInfo(u32 param_0) {
+void JASDsp::TChannel::setOscInfo(uintptr_t param_0) {
     JUT_ASSERT(671, dspMutex);
     mWaveAramAddress = 0;
     mSamplesPerBlock = 16;
-    mBytesPerBlock = param_0;
+    mBytesPerBlock = (u16)param_0;
 }
 
 void JASDsp::TChannel::initAutoMixer() {
@@ -609,11 +609,12 @@ void JASDsp::TChannel::initAutoMixer() {
     }
 }
 
-void JASDsp::TChannel::setAutoMixer(u16 volume, u8 pan, u8 dolby, u8 fxMix, u8) {
+void JASDsp::TChannel::setAutoMixer(u16 param_0, u8 param_1, u8 param_2, u8 param_3,
+                                        u8 param_4) {
     JUT_ASSERT(709, dspMutex);
-    mAutoMixerPanDolby = (pan << 8) | dolby;
-    mAutoMixerFxMix = fxMix << 8 | fxMix << 1;
-    mAutoMixerVolume = volume;
+    mAutoMixerPanDolby = (param_1 << 8) | param_2;
+    mAutoMixerFxMix = (param_3 << 8) | param_4;
+    mAutoMixerVolume = param_0;
     mAutoMixerBeenSet = 1;
 }
 
@@ -625,21 +626,21 @@ void JASDsp::TChannel::setPitch(u16 param_0) {
     mPitch = param_0;
 }
 
-void JASDsp::TChannel::setMixerInitVolume(u8 outputChannel, s16 volume) {
+void JASDsp::TChannel::setMixerInitVolume(u8 param_0, s16 param_1) {
     JUT_ASSERT(798, dspMutex);
-    OutputChannelConfig& cfg = mOutputChannels[outputChannel];
-    cfg.mCurrentVolume = volume;
-    cfg.mTargetVolume = volume;
-    cfg.mVolumeProgress = 0;
+    u16* tmp = (u16*)&mOutputChannels[param_0];
+    tmp[2] = param_1;
+    tmp[1] = param_1;
+    tmp[3] = 0;
 }
 
-void JASDsp::TChannel::setMixerVolume(u8 outputChannel, s16 volume) {
-    OutputChannelConfig* cfg;
+void JASDsp::TChannel::setMixerVolume(u8 param_0, s16 param_1) {
+    u16* tmp;
     JUT_ASSERT(841, dspMutex);
     if (mForcedStop == 0) {
-        cfg = &mOutputChannels[outputChannel];
-        cfg->mTargetVolume = volume;
-        cfg->mVolumeProgress &= 0xff;
+        tmp = (u16*)&mOutputChannels[param_0];
+        tmp[1] = param_1;
+        tmp[3] &= 0xff;
     }
 }
 
@@ -697,16 +698,17 @@ void JASDsp::TChannel::setDistFilter(s16 param_0) {
     iir_filter_params[4] = param_0;
 }
 
-void JASDsp::TChannel::setBusConnect(u8 outputChannel, u8 param_1) {
+void JASDsp::TChannel::setBusConnect(u8 param_0, u8 param_1) {
     JUT_ASSERT(973, dspMutex);
-    OutputChannelConfig& tmp = mOutputChannels[outputChannel];
+    u16* tmp = (u16*)&mOutputChannels[param_0];
     static u16 const connect_table[12] = {
         0x0000, 0x0D00, 0x0D60, 0x0DC0, 0x0E20, 0x0E80,
         0x0EE0, 0x0CA0, 0x0F40, 0x0FA0, 0x0B00, 0x09A0,
     };
     u16 r30 = 0;
-    r30 = connect_table[param_1];
-    tmp.mBusConnect = r30;
+    if (param_1 < 12)
+        r30 = connect_table[param_1];
+    tmp[0] = r30;
 }
 
 u16 DSP_CreateMap2(u32 param_0) {

@@ -89,8 +89,13 @@ void* JASAudioThread::run() {
     sbBooted = true;
 
     OSMessage msg;
+    int msgCount = 0;
     while (true) {
         msg = waitMessageBlock();
+        msgCount++;
+        if (msgCount % 300 == 0) {  // Log every ~5 seconds
+            printf("[AUDIO] JASAudioThread still processing messages: %d\n", msgCount);
+        }
         switch ((intptr_t)msg) {
         case AUDIOMSG_DMA:
             if (sbPauseFlag) {
@@ -131,11 +136,17 @@ void* JASAudioThread::run() {
 }
 
 void JASAudioThread::DMACallback() {
+    static int dmaCallbackCount = 0;
+    dmaCallbackCount++;
+    if (dmaCallbackCount % 300 == 0) {  // Log every ~5 seconds
+        printf("[AUDIO] JASAudioThread::DMACallback still being called: %d\n", dmaCallbackCount);
+    }
     JASAudioThread* pAudioThread = getInstance();
     JUT_ASSERT(167, pAudioThread);
 	JASProbe::stop(4);
 	JASProbe::start(4, "UPDATE-DAC");
 	if (!pAudioThread->sendMessage((void*)AUDIOMSG_DMA)) {
+        printf("[AUDIO] DMACallback: Failed to send message!\n");
         JUT_WARN_DEVICE(173, 1, "%s","----- DMACallback : Can\'t send DAC_SYNC message\n");
     }
 }

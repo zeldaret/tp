@@ -32,7 +32,7 @@ JASChannel::JASChannel(Callback i_callback, void* i_callbackData) :
     mSkipSamples(0)
 {
     field_0xdc.mChannelType = 0;
-    field_0x104 = 0;
+    mWaveAramAddress = 0;
     mMixConfig[0].whole = 0x150;
     mMixConfig[1].whole = 0x210;
     mMixConfig[2].whole = 0x352;
