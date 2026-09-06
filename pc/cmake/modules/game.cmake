@@ -80,6 +80,8 @@ exclude_game_source(JHIMccBuf.cpp "HIO2 devkit USB debugger")
 # GameCube DSP hardware register
 exclude_game_source(osdsp.cpp      "GameCube DSP hardware register")
 exclude_game_source(osdsp_task.cpp "GameCube DSP hardware register")
+exclude_game_source(dspproc.cpp    "GameCube DSP hardware register")
+exclude_game_source(dsptask.cpp    "GameCube DSP hardware register")
 
 # GameCube/Wii REL dynamic module loading
 exclude_game_source(c_dylink.cpp "GameCube/Wii REL dynamic module loading")

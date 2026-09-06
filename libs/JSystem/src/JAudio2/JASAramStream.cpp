@@ -472,7 +472,7 @@ void JASAramStream::updateChannel(u32 i_callbackType, JASChannel* i_channel,
                     field_0x0bc += (mLoopEnd - 1) / block_samples - mLoopStart / block_samples + 1;
                     field_0x0c0 = true;
                 }
-                u32 uvar4 = i_dspChannel->mAramStreamPosition - i_channel->mWaveAramAddress;
+                u32 uvar4 = i_dspChannel->mWaveAramAddress - i_channel->mWaveAramAddress;
                 if (uvar4 != 0) {
                     uvar4--;
                 }
@@ -482,7 +482,7 @@ void JASAramStream::updateChannel(u32 i_callbackType, JASChannel* i_channel,
                     bool cmp = blockCount < field_0x0b0;
                     while (blockCount != field_0x0b0) {
                         if (!sLoadThread->sendCmdMsg(loadToAramTask, this)) {
-                            JUT_WARN(741, "sendCmdMsg Failed %d %d (%d %d)", i_dspChannel->mAramStreamPosition, i_channel->mWaveAramAddress, blockCount, field_0x0b0);
+                            JUT_WARN(741, "sendCmdMsg Failed %d %d (%d %d)", i_dspChannel->mWaveAramAddress, i_channel->mWaveAramAddress, blockCount, field_0x0b0);
                             hasErrored = true;
                             break;
                         }

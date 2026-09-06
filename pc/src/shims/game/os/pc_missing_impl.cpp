@@ -68,15 +68,7 @@ u32 JHIEventLoop() {
     return 0;
 }
 
-int Dsp_Running_Check() {
-    return 1;
-}
-
-void Dsp_Running_Start() {}
-
 void DSPAddPriorTask(STRUCT_DSP_TASK*) {}
-
-void DsyncFrame2(u32, u32, u32) {}
 
 extern "C" {
 

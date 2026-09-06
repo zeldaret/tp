@@ -1,8 +1,7 @@
 #ifndef JASDSPINTERFACE_H
 #define JASDSPINTERFACE_H
-
-#include <cstdint>
 #include <dolphin/types.h>
+#include <stdint.h>
 
 /**
  * Amount of separate audio channels (i.e. individual playbacks, voices) the DSP can mix at once.
@@ -70,8 +69,8 @@ namespace JASDsp {
          * Check whether the DSP has finished playing this channel.
          */
         bool isFinish() const;
-        void setWaveInfo(JASWaveInfo const&, u32, u32);
-        void setOscInfo(u32);
+        void setWaveInfo(JASWaveInfo const&, uintptr_t, u32);
+        void setOscInfo(uintptr_t);
         void initAutoMixer();
         void setAutoMixer(u16, u8, u8, u8, u8);
         void setPitch(u16);
@@ -136,7 +135,7 @@ namespace JASDsp {
         /* 0x10C */ int field_0x10c;
         /* 0x110 */ u32 mLoopStartSample;
         /* 0x114 */ u32 mEndSample;
-        /* 0x118 */ u32 mWaveAramAddress;
+        /* 0x118 */ uintptr_t mWaveAramAddress;
         /* 0x11C */ int mSampleCount;
         /* 0x120 */ s16 fir_filter_params[8];
         /* 0x130 */ u8 _unused9[0x148 - 0x130];
@@ -147,7 +146,7 @@ namespace JASDsp {
     void boot(void (*)(void*));
     void releaseHalt(u32);
     void finishWork(u16);
-    void syncFrame(u32, u32, u32);
+    void syncFrame(u32, uintptr_t, uintptr_t);
     void setDSPMixerLevel(f32);
     f32 getDSPMixerLevel();
     TChannel* getDSPHandle(int);
@@ -158,6 +157,12 @@ namespace JASDsp {
     void initBuffer();
     int setFXLine(u8, s16*, JASDsp::FxlineConfig_*);
     BOOL changeFXLineParam(u8, u8, uintptr_t);
+
+#if PLATFORM_PC
+    static constexpr int DSP_CHANNEL_COUNT = 128;
+#else
+    static constexpr int DSP_CHANNEL_COUNT = DSP_CHANNELS;
+#endif
 
     extern u8 const DSPADPCM_FILTER[64];
     extern u32 const DSPRES_FILTER[320];

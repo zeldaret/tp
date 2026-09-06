@@ -130,8 +130,9 @@ static int objectDeleteJugge(void* i_process, void* i_data) {
             if (!fopAcM_CheckCondition((fopAc_ac_c*)i_process, fopAcCnd_NODRAW_e)) {
                 return 0;
             }
-            
+#if DEBUG
             OS_REPORT("削除！<%s>\n", namebuf);
+#endif
         }
 
         fpcM_Delete(i_process);
