@@ -386,7 +386,7 @@ static u8 __THPReadHuffmanTableSpecification() {
     u16 length, num_Vij;
 
     __THPHuffmanSizeTab = __THPWorkArea;
-    __THPHuffmanCodeTab = (u16*)((u32)__THPWorkArea + 256 + 1);
+    __THPHuffmanCodeTab = (u16*)((uintptr_t)__THPWorkArea + 256 + 1);
     length = (u16)((__THPInfo->c)[0] << 8 | (__THPInfo->c)[1]);
     __THPInfo->c += 2;
 #if PLATFORM_SHIELD

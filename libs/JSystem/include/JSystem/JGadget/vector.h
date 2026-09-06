@@ -28,7 +28,7 @@ struct TVector {
             return 0;
         }
 
-        return ((int)pEnd_ - (int)pBegin_) / 4;
+        return ((uintptr_t)pEnd_ - (uintptr_t)pBegin_) / sizeof(void*);
     }
 
     void **const begin() const { return pBegin_; }
