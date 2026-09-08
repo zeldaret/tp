@@ -119,7 +119,11 @@ static void mDoAud_Create() {
             Z2AudioCS::init(mDoExt_getGameHeap(), l_CSarcCommand->getArchive(), 15, 1);
 #endif
             JKRGetCurrentHeap()->changeGroupID(groupID);
+#if PLATFORM_PC
+            s32 r28 = 0;
+#else
             s32 r28 = g_mDoAud_audioHeap->adjustSize();
+#endif
         } else {
             // "Cannot initialize audio due to heap allocation failure\n"
             OSReport_Error("ヒープ確保失敗につきオーディオ初期化できません\n");
