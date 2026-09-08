@@ -79,6 +79,10 @@ typedef u32 void32_t;
 typedef void* void32_t;
 #endif
 
+#ifdef __cplusplus
+static_assert(sizeof(void32_t) == 4, "void32_t must stay 4 bytes, structs are overlaid on file data");
+#endif
+
 #define MSL_INLINE inline
 
 #define ARRAY_SIZE(o) (s32)(sizeof(o) / sizeof(o[0]))

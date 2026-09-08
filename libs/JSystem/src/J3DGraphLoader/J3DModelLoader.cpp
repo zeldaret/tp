@@ -571,7 +571,7 @@ void J3DModelLoader_v26::readMaterialTable(J3DMaterialBlock const* i_block, u32 
     }
     for (u16 i = 0; i < mpMaterialTable->mMaterialNum; i++) {
         mpMaterialTable->mMaterialNodePointer[i]->mDiffFlag =
-            (((uintptr_t)mpMaterialTable->mMaterialNodePointer + factory.getMaterialID(i)) & 0x3FFFFFFF);
+            ((((uintptr_t)mpMaterialTable->mMaterialNodePointer >> 4) + factory.getMaterialID(i)) & 0x3FFFFFFF);
     }
 }
 
