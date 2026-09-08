@@ -1,0 +1,391 @@
+name: courage-rebirthed
+
+x-common: &common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  environment:
+    VCPKG_BINARY_SOURCES: clear;files,/vcpkg-bincache,readwrite
+    CCACHE_DIR: /ccache
+    CCACHE_MAXSIZE: 10G
+    CMAKE_C_COMPILER_LAUNCHER: ccache
+    CMAKE_CXX_COMPILER_LAUNCHER: ccache
+    CMAKE_OBJC_COMPILER_LAUNCHER: ccache
+    CMAKE_OBJCXX_COMPILER_LAUNCHER: ccache
+  volumes:
+    - ..:/src
+    - cpm-cache:/cpm-cache
+
+services:
+  linux-x64:
+    <<: *common
+    command:
+      - bash
+      - -c
+      - |
+        cmake -B /build/linux-x64 -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_C_COMPILER=/usr/bin/clang \
+          -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
+          "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DSDL_X11_XFIXES=OFF \
+          -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+          -DCR_BUILD_REACT_UI=ON \
+          -DCR_ENABLE_CONSOLE=${CR_ENABLE_CONSOLE:-1} \
+          -DCOURAGE_USE_VCPKG=OFF \
+        && cmake --build /build/linux-x64 --target courage -j$(nproc) \
+        && /src/pc/scripts/package.sh /build/linux-x64/ \
+        && mkdir -p /out \
+        && cp /build/linux-x64/CourageReborn /out/ \
+        && cp -r /build/linux-x64/ui /out/ \
+        && cp /build/linux-x64/appimage-workspace/out/Courage-Reborn-x86_64.AppImage /out/
+    volumes:
+        - ..:/src
+        - cpm-cache:/cpm-cache
+        - build-linux-x64:/build/linux-x64
+        - nm-ui-linux-x64:/src/pc/ui/node_modules
+        - nm-creact-linux-x64:/src/pc/external/creact/node_modules
+        - nm-plugin-linux-x64:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+        - ccache:/ccache
+        - ./out/linux-x64:/out
+
+  windows-x64:
+    <<: *common
+    command:
+      - bash
+      - -c
+      - |
+        /src/pc/scripts/setup_vcpkg.sh &&
+        cmake -B /build/windows-x64/host-tools -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
+        cmake --build /build/windows-x64/host-tools --target shadercross -j$(nproc) &&
+        cmake -B /build/windows-x64 -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCREACT_SHADERCROSS_EXE=/build/windows-x64/host-tools/_deps/sdl3_shadercross-build/shadercross \
+          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
+          -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x64/dxcompiler.dll \
+          -DDirectXShaderCompiler_dxcompiler_IMPLIB=/opt/dxc/windows/lib/x64/dxcompiler.lib \
+          -DDirectXShaderCompiler_dxil_DLL=/opt/dxc/windows/bin/x64/dxil.dll \
+          -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x64/dxil.lib \
+          -DCREACT_SHADER_FORMATS="SPIRV;DXIL" \
+          -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
+          -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
+          -DVCPKG_TARGET_TRIPLET=x64-mingw-dynamic \
+          -DVCPKG_APPLOCAL_DEPS=OFF \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+          -DCR_BUILD_REACT_UI=ON \
+          -DCR_ENABLE_CONSOLE=${CR_ENABLE_CONSOLE:-1} \
+          -DCOURAGE_USE_VCPKG=ON &&
+        cmake --build /build/windows-x64 --target courage -j$(nproc) &&
+        mkdir -p /out &&
+        cp -r /build/windows-x64/ui /out/ &&
+        cp /build/windows-x64/CourageReborn.exe \
+          /build/windows-x64/CourageReborn.pdb \
+          /build/windows-x64/vcpkg_installed/x64-mingw-dynamic/bin/*.dll \
+          /build/windows-x64/augment.bin \
+          /opt/llvm-mingw/x86_64-w64-mingw32/bin/libc++.dll \
+          /opt/llvm-mingw/x86_64-w64-mingw32/bin/libunwind.dll \
+          /out/ &&
+        find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
+    volumes:
+      - ..:/src
+      - cpm-cache:/cpm-cache
+      - build-windows-x64:/build/windows-x64
+      - nm-ui-windows-x64:/src/pc/ui/node_modules
+      - nm-creact-windows-x64:/src/pc/external/creact/node_modules
+      - nm-plugin-windows-x64:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+      - ccache:/ccache
+      - vcpkg-bincache:/vcpkg-bincache
+      - ./out/windows-x64:/out
+
+  windows-x86:
+    <<: *common
+    command:
+      - bash
+      - -c
+      - |
+        /src/pc/scripts/setup_vcpkg.sh &&
+        cmake -B /build/windows-x86/host-tools -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
+        cmake --build /build/windows-x86/host-tools --target shadercross -j$(nproc) &&
+        cmake -B /build/windows-x86 -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCREACT_SHADERCROSS_EXE=/build/windows-x86/host-tools/_deps/sdl3_shadercross-build/shadercross \
+          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
+          -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x86/dxcompiler.dll \
+          -DDirectXShaderCompiler_dxcompiler_IMPLIB=/opt/dxc/windows/lib/x86/dxcompiler.lib \
+          -DDirectXShaderCompiler_dxil_DLL=/opt/dxc/windows/bin/x86/dxil.dll \
+          -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x86/dxil.lib \
+          -DCREACT_SHADER_FORMATS="SPIRV;DXIL" \
+          -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
+          -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/i686-w64-mingw32.cmake \
+          -DVCPKG_TARGET_TRIPLET=x86-mingw-dynamic \
+          -DVCPKG_APPLOCAL_DEPS=OFF \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+          -DCR_BUILD_REACT_UI=ON \
+          -DCR_ENABLE_CONSOLE=${CR_ENABLE_CONSOLE:-1} \
+          -DCOURAGE_USE_VCPKG=ON &&
+        cmake --build /build/windows-x86 --target courage -j$(nproc) &&
+        mkdir -p /out &&
+        cp -r /build/windows-x86/ui /out/ &&
+        cp /build/windows-x86/CourageReborn.exe \
+          /build/windows-x86/CourageReborn.pdb \
+          /build/windows-x86/vcpkg_installed/x86-mingw-dynamic/bin/*.dll \
+          /build/windows-x86/augment.bin \
+          /opt/llvm-mingw/i686-w64-mingw32/bin/libc++.dll \
+          /opt/llvm-mingw/i686-w64-mingw32/bin/libunwind.dll \
+          /out/ &&
+        find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
+    volumes:
+      - ..:/src
+      - cpm-cache:/cpm-cache
+      - build-windows-x86:/build/windows-x86
+      - nm-ui-windows-x86:/src/pc/ui/node_modules
+      - nm-creact-windows-x86:/src/pc/external/creact/node_modules
+      - nm-plugin-windows-x86:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+      - ccache:/ccache
+      - vcpkg-bincache:/vcpkg-bincache
+      - ./out/windows-x86:/out
+
+  macos-cross:
+    <<: *common
+    command:
+      - bash
+      - -c
+      - |
+        RD=$$(/usr/bin/clang-19 -print-resource-dir) \
+        && mkdir -p $$RD/lib/darwin \
+        && cp /opt/mac/libclang_rt.osx.a $$RD/lib/darwin/ \
+        && cmake -B /build/host-tools -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+        && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
+        && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
+        && cmake -B /build/macos-cross -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/darwin-cross.cmake \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCR_BUILD_REACT_UI=ON \
+          -DCR_ENABLE_CONSOLE=$${CR_ENABLE_CONSOLE:-1} \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+          -DCREACT_SHADERCROSS_EXE=/build/host-tools/_deps/sdl3_shadercross-build/shadercross \
+          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/mac/dxc-macos/include/dxc \
+          -DDirectXShaderCompiler_dxcompiler_LIBRARY=/opt/mac/dxc-macos/lib/libdxcompiler.dylib \
+          -DDirectXShaderCompiler_dxil_LIBRARY=/opt/mac/dxc-macos/lib/libdxil.dylib \
+          -DFFI_INCLUDE_DIR=/opt/mac/MacOSX.sdk/usr/include/ffi \
+          -DFFI_LIBRARY=/opt/mac/MacOSX.sdk/usr/lib/libffi.tbd \
+        && cmake --build /build/macos-cross --target courage -j$$(nproc) \
+        && /src/pc/scripts/package_mac.sh /build/macos-cross \
+        && mkdir -p /out \
+        && rm -rf /out/CourageReborn.app \
+        && cp -R /build/macos-cross/CourageReborn.app /out/ \
+        && if [ -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip ]; then cp -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip /out/ ; fi
+    volumes:
+        - ..:/src
+        - cpm-cache:/cpm-cache
+        - build-macos-cross:/build/macos-cross
+        - build-macos-host-tools:/build/host-tools
+        - nm-ui-macos-cross:/src/pc/ui/node_modules
+        - nm-creact-macos-cross:/src/pc/external/creact/node_modules
+        - nm-plugin-macos-cross:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+        - ${CR_MACOS_SDK_DIR:-/opt/mac}:/opt/mac:ro
+        - ccache:/ccache
+        - ./out/macos-arm64:/out
+
+  ios-cross:
+    <<: *common
+    command:
+      - bash
+      - -c
+      - |
+        RD=$$(/usr/bin/clang-19 -print-resource-dir) \
+        && mkdir -p $$RD/lib/darwin \
+        && cp /opt/mac/libclang_rt.ios.a $$RD/lib/darwin/ \
+        && cmake -B /build/host-tools -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+        && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
+        && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
+        && cmake -B /build/ios-cross -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCR_BUILD_REACT_UI=ON \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCREACT_SHADERCROSS_EXE=/build/host-tools/_deps/sdl3_shadercross-build/shadercross \
+        && cmake --build /build/ios-cross --target courage -j$$(nproc) \
+        && APP=/build/ios-cross/CourageReborn.app \
+        && if [ -d /build/ios-cross/ui ]; then rm -rf $$APP/ui && cp -RL /build/ios-cross/ui $$APP/ui ; fi \
+        && if [ -d /build/ios-cross/_creact_build/shaders ]; then mkdir -p $$APP/ui/shaders && cp -L /build/ios-cross/_creact_build/shaders/* $$APP/ui/shaders/ ; fi \
+        && if [ -n "$${CR_RUN_NUMBER:-}" ]; then python3 -c "import plistlib,os;p=\"$$APP/Info.plist\";d=plistlib.load(open(p,\"rb\"));d[\"CFBundleShortVersionString\"]=d[\"CFBundleShortVersionString\"]+\".\"+os.environ[\"CR_RUN_NUMBER\"];d[\"CFBundleVersion\"]=os.environ[\"CR_RUN_NUMBER\"];plistlib.dump(d,open(p,\"wb\"))" ; fi \
+        && rm -rf /tmp/Payload && mkdir -p /tmp/Payload /out \
+        && cp -R $$APP /tmp/Payload/ \
+        && (cd /tmp && zip -qry /out/CourageReborn-ios-arm64-unsigned.ipa Payload)
+    environment:
+      CR_RUN_NUMBER: ${CR_RUN_NUMBER:-}
+      CCACHE_DIR: /ccache
+      CCACHE_MAXSIZE: 10G
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CMAKE_OBJC_COMPILER_LAUNCHER: ccache
+      CMAKE_OBJCXX_COMPILER_LAUNCHER: ccache
+    volumes:
+        - ..:/src
+        - cpm-cache:/cpm-cache
+        - build-ios-cross:/build/ios-cross
+        - build-macos-host-tools:/build/host-tools
+        - nm-ui-macos-cross:/src/pc/ui/node_modules
+        - nm-creact-macos-cross:/src/pc/external/creact/node_modules
+        - nm-plugin-macos-cross:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+        - ${CR_MACOS_SDK_DIR:-/opt/mac}:/opt/mac:ro
+        - ccache:/ccache
+        - ./out/ios-arm64:/out
+
+  switch-libs:
+    build:
+      context: .
+      dockerfile: Dockerfile.switch
+    command:
+      - bash
+      - -c
+      - |
+        git config --global --add safe.directory '*' \
+        && bash /src/nx/libs/build_clang_switch_libs.sh
+    volumes:
+      - ..:/src
+      - cpm-cache:/cpm-cache
+
+  android:
+    build:
+      context: .
+      dockerfile: Dockerfile.android
+    cpus: ${ANDROID_CPUS:-14}
+    mem_limit: ${ANDROID_MEM:-10g}
+    command:
+      - bash
+      - -c
+      - |
+        cd /src/pc/android \
+        && NDK_BIN="/opt/android-sdk/ndk/30.0.15729638/toolchains/llvm/prebuilt/linux-x86_64/bin" \
+        && if [ -f "$$NDK_BIN/lld.real" ]; then \
+             mv -f "$$NDK_BIN/lld.real" "$$NDK_BIN/lld" ; \
+             ln -sf lld "$$NDK_BIN/ld.lld" ; \
+             echo "Restored original NDK lld." ; \
+           fi \
+        && if [ "$${ANDROID_CLEAN:-0}" = "1" ]; then \
+             find app/.cxx -mindepth 1 -delete 2>/dev/null || true ; \
+             rm -rf app/build ; \
+             echo "Clean build requested: wiped app/.cxx and app/build." ; \
+           fi \
+        && cmake -B /build/android-host-tools -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCOURAGE_USE_VCPKG=OFF \
+          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
+          -DCMAKE_INCLUDE_PATH=/usr/include/x86_64-linux-gnu \
+          -DCMAKE_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu \
+          -DFFI_INCLUDE_DIR=/usr/include/x86_64-linux-gnu \
+          -DFFI_LIBRARY=/usr/lib/x86_64-linux-gnu/libffi.so \
+        && cmake --build /build/android-host-tools --target shadercross -j$${ANDROID_JOBS:-12} \
+        && env -u CMAKE_LIBRARY_PATH -u CMAKE_INCLUDE_PATH -u FFI_INCLUDE_DIR -u FFI_LIBRARY \
+        PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
+        gradle assembleDebug --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} -PCREACT_SHADERCROSS_EXE=/build/android-host-tools/_deps/sdl3_shadercross-build/shadercross 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
+        BUILD_RC=$${PIPESTATUS[0]} ; \
+        if [ "$${BUILD_RC:-1}" -ne 0 ]; then \
+          echo "=== BUILD FAILED (rc=$${BUILD_RC:-no-gradle-run}) ===" ; \
+          if [ -f /tmp/build.log ]; then \
+            echo "Last 100 lines of log:" ; \
+            tail -100 /tmp/build.log ; \
+            echo "=== ERRORS ONLY ===" ; \
+            grep -i "error\|FAILED" /tmp/build.log | head -30 ; \
+          else \
+            echo "gradle never ran: the host-tools step above failed." ; \
+          fi ; \
+          exit 1 ; \
+        fi \
+        && mkdir -p /out \
+        && cp app/build/outputs/apk/debug/*.apk /out/
+    volumes:
+      - ..:/src
+      - cpm-cache:/cpm-cache
+      - gradle-cache-android:/gradle-cache
+      - build-android:/src/pc/android/app/.cxx
+      - build-android-host-tools:/build/android-host-tools
+      - nm-ui-android:/src/pc/ui/node_modules
+      - nm-creact-android:/src/pc/external/creact/node_modules
+      - nm-plugin-android:/src/pc/external/creact/compiler/vite-plugin-creact/node_modules
+      - android-debug-keystore:/root/.android
+      - ccache:/ccache
+      - ./out/android:/out
+
+  switch:
+    build:
+      context: .
+      dockerfile: Dockerfile.switch
+    command:
+      - bash
+      - -c
+      - |
+        cmake -B /build/switch -S /src/pc -G Ninja \
+          -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DBUILD_SWITCH=ON \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+        && cmake --build /build/switch -j"$(nproc)" \
+        && mkdir -p /out \
+        && cp /build/switch/CourageReborn.nro /out/ \
+        && cp /build/switch/CourageReborn.elf /out/
+    volumes:
+      - ..:/src
+      - cpm-cache:/cpm-cache
+      - build-switch:/build/switch
+      - ./out/switch:/out
+
+volumes:
+  cpm-cache:
+  build-linux-x64:
+  build-windows-x64:
+  build-windows-x86:
+  build-switch:
+  build-macos-cross:
+  build-ios-cross:
+  build-macos-host-tools:
+  nm-ui-macos-cross:
+  nm-creact-macos-cross:
+  nm-plugin-macos-cross:
+  nm-ui-linux-x64:
+  nm-creact-linux-x64:
+  nm-plugin-linux-x64:
+  nm-ui-windows-x64:
+  nm-creact-windows-x64:
+  nm-plugin-windows-x64:
+  nm-ui-windows-x86:
+  nm-creact-windows-x86:
+  nm-plugin-windows-x86:
+  gradle-cache-android:
+  build-android:
+  build-android-host-tools:
+  nm-ui-android:
+  nm-creact-android:
+  nm-plugin-android:
+  android-debug-keystore:
+  ccache:
+  vcpkg-bincache:

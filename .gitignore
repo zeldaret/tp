@@ -23,6 +23,9 @@ build/
 .ninja_*
 build.ninja
 
+# Docker build outputs
+docker/out/
+
 # decompctx output
 ctx.*
 *.ctx
