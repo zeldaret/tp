@@ -100,6 +100,11 @@ static inline MixerEntry* getMixerEntry(JASDsp::TChannel* ch, int bus) {
     return (MixerEntry*)((u8*)ch + 0x010 + bus * sizeof(MixerEntry));
 }
 
+static const u16 kBusConnectTable[12] = {
+    0x0000, 0x0D00, 0x0D60, 0x0DC0, 0x0E20, 0x0E80,
+    0x0EE0, 0x0CA0, 0x0F40, 0x0FA0, 0x0B00, 0x09A0,
+};
+
 static bool pcDspIsReadableRange(const void* ptr, size_t len) {
     if (!ptr || len == 0) return false;
 
@@ -451,17 +456,16 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
             s32 vol = mix->targetVol;
             if (vol == 0) continue;
 
-            if (conn == JASDsp::SEND_TABLE[0]) { volL += vol; continue; }
-            if (conn == JASDsp::SEND_TABLE[1]) { volR += vol; continue; }
+            if (conn == kBusConnectTable[1]) { volL += vol; continue; }
+            if (conn == kBusConnectTable[2]) { volR += vol; continue; }
 
-            if (conn == JASDsp::SEND_TABLE[2]) { volFxL0 += vol; continue; }
-            if (conn == JASDsp::SEND_TABLE[3]) { volFxR0 += vol; continue; }
-            if (conn == JASDsp::SEND_TABLE[4]) { volFxL1 += vol; continue; }
-            if (conn == JASDsp::SEND_TABLE[5]) { volFxR1 += vol; continue; }
+            if (conn == kBusConnectTable[3]) { volFxL0 += vol; continue; }
+            if (conn == kBusConnectTable[4]) { volFxR0 += vol; continue; }
+            if (conn == kBusConnectTable[5]) { volFxL1 += vol; continue; }
+            if (conn == kBusConnectTable[6]) { volFxR1 += vol; continue; }
 
-
-            if (conn == JASDsp::SEND_TABLE[6]) { volL += vol; continue; }
-            if (conn == JASDsp::SEND_TABLE[7]) { volR += vol; continue; }
+            if (conn == kBusConnectTable[7]) { volL += vol; continue; }
+            if (conn == kBusConnectTable[8]) { volR += vol; continue; }
 
             volL += vol; volR += vol;
         }
