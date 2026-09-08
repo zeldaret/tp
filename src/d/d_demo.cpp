@@ -868,11 +868,15 @@ int dDemo_system_c::JSGFindObject(JStage::TObject** p_TObj, char const* actorNam
 
         *p_TObj = mpObject->appendActor(actor);
     } else if (objType == JStage::OBJECT_CAMERA) {
+#if DEBUG
         if (DEBUG && !strcmp(actorName, "EditCam")) {
             *p_TObj = mpObject->createEditorCamera();
         } else {
+#endif
             *p_TObj = mpObject->createCamera();
+#if DEBUG
         }
+#endif
     } else if (objType == JStage::OBJECT_AMBIENT) {
         *p_TObj = mpObject->createAmbient();
     } else if (objType == JStage::OBJECT_LIGHT) {
