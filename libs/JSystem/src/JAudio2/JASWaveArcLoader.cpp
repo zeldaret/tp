@@ -77,10 +77,32 @@ bool JASWaveArc::eraseSetup() {
 void JASWaveArc::loadToAramCallback(void* this_) {
     loadToAramCallbackParams* tmp = (loadToAramCallbackParams*)this_;
     JASWaveArc* wavArc = tmp->mWavArc;
+#if PLATFORM_PC
+    if (tmp->mBase == 0 || tmp->mSize == 0) {
+        JUT_WARN(129, "%s", "loadToAram Failed");
+        return;
+    }
+    DVDFileInfo fileInfo;
+    if (!DVDFastOpen(tmp->mEntryNum, &fileInfo)) {
+        JUT_WARN(129, "%s", "loadToAram Failed");
+        return;
+    }
+    s32 readLen = (s32)fileInfo.length;
+    if ((u32)readLen > tmp->mSize) {
+        readLen = (s32)tmp->mSize;
+    }
+    s32 bytesRead = DVDReadPrio(&fileInfo, (void*)tmp->mBase, readLen, 0, 2);
+    DVDClose(&fileInfo);
+    if (bytesRead < 0) {
+        JUT_WARN(129, "%s", "loadToAram Failed");
+        return;
+    }
+#else
     if (JKRDvdAramRipper::loadToAram(tmp->mEntryNum, tmp->mBase, EXPAND_SWITCH_UNKNOWN0, 0, 0, NULL) == NULL) {
         JUT_WARN(129, "%s", "loadToAram Failed");
         return;
     }
+#endif
     wavArc->_5a--;
     if (wavArc->loadSetup(tmp->_c)) {
         wavArc->onLoadDone();
@@ -95,6 +117,7 @@ bool JASWaveArc::sendLoadCmd() {
     commandInfo.mWavArc = this;
     commandInfo.mEntryNum = mEntryNum;
     commandInfo.mBase = (uintptr_t)mHeap.getBase();
+    commandInfo.mSize = mHeap.getSize();
     commandInfo._c = ++_58;
 
     _5a++;

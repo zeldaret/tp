@@ -40,6 +40,13 @@ void JAU_JASInitializer::initJASystem(JKRSolidHeap* heap) {
     } else {
         JASKernel::setupRootHeap(heap, heapSize_);
 
+#if PLATFORM_PC
+        if (audioMemSize_ == 0) {
+            audioMemSize_ = 0x1000000;
+        }
+
+        JASKernel::setupAramHeap(0, audioMemSize_);
+#else
         if (audioMemory_ == 0) {
             audioMemory_ = JKRAram::getManager()->getAudioMemory();
         }
@@ -49,6 +56,7 @@ void JAU_JASInitializer::initJASystem(JKRSolidHeap* heap) {
         }
 
         JASKernel::setupAramHeap(audioMemory_, audioMemSize_);
+#endif
 
         JASTrack::newMemPool(mJasTrackPoolSize);
         if (field_0x20 > 0) {

@@ -318,12 +318,24 @@ JASMemChunkPool<1024, JASThreadingModel::ObjectLevelLockable>* JASKernel::getCom
 JASHeap JASKernel::audioAramHeap;
 
 void JASKernel::setupAramHeap(uintptr_t param_0, u32 param_1) {
+#if PLATFORM_PC
+    void* aramMem = malloc(param_1);
+    if (aramMem == NULL) {
+        OS_REPORT("[JASKernel::setupAramHeap] FAILED to allocate ARAM heap (0x%x bytes)\n", param_1);
+        sAramBase = 0;
+        return;
+    }
+    memset(aramMem, 0, param_1);
+    sAramBase = (uintptr_t)aramMem;
+    audioAramHeap.initRootHeap(aramMem, param_1);
+#else
 #if !PLATFORM_GCN
     OSReport("setupAramHeap %x, %x, %x\n", param_0, ARGetBaseAddress(), param_1);
     param_0 = ARGetBaseAddress();
 #endif
     sAramBase = param_0;
     audioAramHeap.initRootHeap((void*)sAramBase, param_1);
+#endif
 }
 
 JASHeap* JASKernel::getAramHeap() {
