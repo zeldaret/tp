@@ -1096,6 +1096,80 @@ void dPa_control_c::level_c::addTable(dPa_control_c::level_c::emitter_c* i_emitt
     mTable[id] = i_emitter;
 }
 
+#if PLATFORM_PC
+void dPa_control_c::level_c::cutCallBackInRange(const void* i_start, const void* i_end) {
+    emitter_c* emitter = mEmitter;
+
+    for (int i = 0; i < EMITTER_MAX; i++, emitter++) {
+        if (emitter->getId() == 0) {
+            continue;
+        }
+
+        JPABaseEmitter* base = emitter->getEmitter();
+        const void* levelCallBack = emitter->getCallback();
+        const void* emtrCallBack = base->getEmitterCallBackPtr();
+        bool levelHit = levelCallBack >= i_start && levelCallBack < i_end;
+        bool emtrHit = emtrCallBack >= i_start && emtrCallBack < i_end;
+
+        if (!levelHit && !emtrHit) {
+            continue;
+        }
+
+        if (levelHit) {
+            emitter->discardCallback();
+        }
+
+        if (emtrHit) {
+            base->setEmitterCallBackPtr(NULL);
+        }
+
+        emitter->clearStatus();
+        cutTable(emitter);
+        mFreeNo = i;
+    }
+}
+
+void dPa_control_c::cutCallBackInRange(const void* i_start, u32 i_size) {
+    if (mEmitterMng == NULL) {
+        return;
+    }
+
+    const u8* start = (const u8*)i_start;
+    const u8* end = start + i_size;
+
+    field_0x210.cutCallBackInRange(start, end);
+
+    for (u8 group = 0; group < mEmitterMng->gidMax; group++) {
+        JSUList<JPABaseEmitter>* list = &mEmitterMng->pEmtrUseList[group];
+
+        for (JSULink<JPABaseEmitter>* link = list->getFirst(); link != NULL;
+             link = link->getNext()) {
+            JPABaseEmitter* emitter = link->getObject();
+            const u8* ptclCallBack = (const u8*)emitter->getParticleCallBackPtr();
+            const u8* emtrCallBack = (const u8*)emitter->getEmitterCallBackPtr();
+
+            if (ptclCallBack >= start && ptclCallBack < end) {
+                emitter->setParticleCallBackPtr(NULL);
+            }
+
+            if (emtrCallBack >= start && emtrCallBack < end) {
+                emitter->setEmitterCallBackPtr(NULL);
+                emitter->becomeInvalidEmitter();
+                emitter->quitImmortalEmitter();
+            }
+        }
+    }
+}
+
+void dPa_cutCallBackInProcess(const void* i_start, u32 i_size) {
+    dPa_control_c* particle = g_dComIfG_gameInfo.play.getParticle();
+
+    if (particle != NULL) {
+        particle->cutCallBackInRange(i_start, i_size);
+    }
+}
+#endif
+
 void dPa_control_c::level_c::cutTable(dPa_control_c::level_c::emitter_c* i_emitter) {
     emitter_c* pre = i_emitter->getPre();
     emitter_c* next = i_emitter->getNext();
