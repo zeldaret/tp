@@ -149,6 +149,11 @@ s32 fopAcM_SearchByID(fpc_ProcID i_actorID, fopAc_ac_c** i_outActor) {
         *i_outActor = NULL;
     } else {
         *i_outActor = (fopAc_ac_c*)fopAcIt_Judge((fopAcIt_JudgeFunc)fpcSch_JudgeByID, &i_actorID);
+#if PLATFORM_PC
+        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
+            *i_outActor = NULL;
+        }
+#endif
         if (*i_outActor == NULL) {
             return 0;
         }
@@ -164,6 +169,11 @@ s32 fopAcM_SearchByName(s16 i_procName, fopAc_ac_c** i_outActor) {
         if (fpcM_IsCreating(fopAcM_GetID(*i_outActor))) {
             *i_outActor = NULL;
         }
+#if PLATFORM_PC
+        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
+            *i_outActor = NULL;
+        }
+#endif
         return 1;
     }
 }
@@ -382,7 +392,9 @@ u8 fopAcM::HeapDummyCreate;
 u8 fopAcM::HeapSkipMargin;
 u8 fopAcM::HeapDummyCheck;
 int fopAcM::HeapAdjustMargin =
-#if VERSION == VERSION_SHIELD_DEBUG
+#if PLATFORM_PC
+    0x1000000;
+#elif VERSION == VERSION_SHIELD_DEBUG
     0x1000;
 #else
     0x10000;
@@ -435,7 +447,9 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
     }
 
 #if PLATFORM_PC
-    i_size = 0;
+    if (i_size != 0) {
+        i_size = i_size * 4 + 0x8000;
+    }
 #endif
 
     if (i_size != 0) {
@@ -458,8 +472,21 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                               procNameString);
                 }
 
+#if PLATFORM_PC
+                u32 fallbackCount = JKRGetFallbackAllocCount();
+#endif
                 result = fopAcM_callCallback(i_actor, i_heapCallback, heap);
-                if (!result) {
+#if PLATFORM_PC
+                if (result && JKRGetFallbackAllocCount() != fallbackCount) {
+                    mDoExt_destroySolidHeap(heap);
+                    heap = NULL;
+                }
+#endif
+                if (
+#if PLATFORM_PC
+                    heap != NULL &&
+#endif
+                    !result) {
                     if (!DEBUG || !fopAcM::HeapAdjustQuiet) {
                         // Registration failed with estimated heap size (%08x). %08x[%s]
                         OSReport_Error("見積もりヒープサイズ(%08x)で登録失敗しました。%08x[%s]\n",
@@ -469,7 +496,7 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                     heap = NULL;
                 }
 #if !PLATFORM_GCN && VERSION != VERSION_WII_JPN
-                else {
+                else if (heap != NULL) {
                     int margin = fopAcM::HeapAdjustMargin;
                     adjustedHeap = ALIGN_NEXT(heap->getHeapSize() - heap->getFreeSize(), 0x20);
 #if PLATFORM_SHIELD
