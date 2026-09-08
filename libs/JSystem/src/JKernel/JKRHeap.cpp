@@ -672,6 +672,12 @@ void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #ifdef HEAP_ANALYSIS
     HEAP_TRACK_FREE(ptr);
 #endif
+#if PLATFORM_PC
+    if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+        _aligned_free(ptr);
+        return;
+    }
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
 #if !_WIN32
@@ -695,6 +701,12 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
         return;
 #ifdef HEAP_ANALYSIS
     HEAP_TRACK_FREE(ptr);
+#endif
+#if PLATFORM_PC
+    if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+        _aligned_free(ptr);
+        return;
+    }
 #endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
