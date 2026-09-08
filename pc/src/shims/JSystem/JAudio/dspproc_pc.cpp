@@ -421,10 +421,6 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         return;
     }
 
-    static const u16 connect_table[12] = {
-        0x0000, 0x0D00, 0x0D60, 0x0DC0, 0x0E20, 0x0E80,
-        0x0EE0, 0x0CA0, 0x0F40, 0x0FA0, 0x0B00, 0x09A0,
-    };
 
     s32 volL = 0, volR = 0;
     s32 volFxL0 = 0, volFxR0 = 0;
@@ -449,23 +445,23 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         volFxL1 = 0;
         volFxR1 = 0;
     } else {
-        for (int bus = 0; bus < 8; bus++) {
+        for (int bus = 0; bus < DSP_OUTPUT_CHANNELS; bus++) {
             MixerEntry* mix = getMixerEntry((JASDsp::TChannel*)&channelState, bus);
             u16 conn = mix->busConnect;
             s32 vol = mix->targetVol;
             if (vol == 0) continue;
 
-            if (conn == connect_table[1]) { volL += vol; continue; }
-            if (conn == connect_table[2]) { volR += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[0]) { volL += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[1]) { volR += vol; continue; }
 
-            if (conn == connect_table[3]) { volFxL0 += vol; continue; }
-            if (conn == connect_table[4]) { volFxR0 += vol; continue; }
-            if (conn == connect_table[5]) { volFxL1 += vol; continue; }
-            if (conn == connect_table[6]) { volFxR1 += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[2]) { volFxL0 += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[3]) { volFxR0 += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[4]) { volFxL1 += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[5]) { volFxR1 += vol; continue; }
 
 
-            if (conn == connect_table[7]) { volL += vol; continue; }
-            if (conn == connect_table[8]) { volR += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[6]) { volL += vol; continue; }
+            if (conn == JASDsp::SEND_TABLE[7]) { volR += vol; continue; }
 
             volL += vol; volR += vol;
         }
@@ -734,33 +730,14 @@ void DsyncFrame2ch(u32 numSubframes, uintptr_t leftBufAddr, uintptr_t rightBufAd
     f32 gain = g_baseMixerLevel / 8.0f;
     bool mirror = false;
 
-    static int sampleCheckCount = 0;
-    static int lastReportTime = 0;
-    int nonZeroSamples = 0;
 
     for (u32 i = 0; i < totalSamples; i++) {
         s16 l = clampS16((s32)(accumL[i] * gain));
         s16 r = clampS16((s32)(accumR[i] * gain));
         leftBuf[i]  = mirror ? r : l;
         rightBuf[i] = mirror ? l : r;
-
-        if (l != 0 || r != 0) {
-            nonZeroSamples++;
-        }
     }
 
-    sampleCheckCount++;
-
-    // Report every 60 frames (~1 second) or when we first get non-zero audio
-    if (nonZeroSamples > 0 && lastReportTime == 0) {
-        printf("[AUDIO] FIRST NON-ZERO AUDIO! Frame %d: %d/%u non-zero samples, gain=%.3f\n",
-               sampleCheckCount, nonZeroSamples, totalSamples, gain);
-        lastReportTime = sampleCheckCount;
-    } else if (sampleCheckCount % 60 == 0) {
-        printf("[AUDIO] Frame %d: %d/%u non-zero samples (%.1f%% full), activeCh=%d\n",
-               sampleCheckCount, nonZeroSamples, totalSamples,
-               100.0f * nonZeroSamples / totalSamples, g_voiceFxCount);
-    }
 
     // On PC, DSP processing is synchronous (not async like real hardware).
     // Reset sDspStatus to 0 so the next frame can be processed.
