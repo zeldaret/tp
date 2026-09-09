@@ -112,28 +112,6 @@ namespace cr::platform::impl {
         return true;
     }
 
-    void PlatformDesktop::ShowOpenFileDialog(FileDialogCallback callback, void* userdata, void* window, const FileDialogFilter* filters, int nfilters, const char* default_location, bool allow_many) {
-        SDL_ShowOpenFileDialog(
-            reinterpret_cast<SDL_DialogFileCallback>(callback),
-            userdata,
-            static_cast<SDL_Window*>(window),
-            reinterpret_cast<const SDL_DialogFileFilter*>(filters),
-            nfilters,
-            default_location,
-            allow_many
-        );
-    }
-
-    void PlatformDesktop::ShowOpenFolderDialog(FileDialogCallback callback, void* userdata, void* window, const char* default_location, bool allow_many) {
-        SDL_ShowOpenFolderDialog(
-            reinterpret_cast<SDL_DialogFileCallback>(callback),
-            userdata,
-            static_cast<SDL_Window*>(window),
-            default_location,
-            allow_many
-        );
-    }
-
     bool PlatformDesktop::ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) {
         return SDL_ShowSimpleMessageBox(
             static_cast<Uint32>(flags),

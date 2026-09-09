@@ -8,11 +8,6 @@
 namespace cr::platform {
     class IPlatform : public cr::utility::Castable {
     public:
-        struct FileDialogFilter {
-            const char* mName;
-            const char* mPattern;
-        };
-
         enum class MessageBoxFlags : uint32_t {
             MSG_ERROR = 0x00000010u,
             MSG_WARNING = 0x00000020u,
@@ -20,8 +15,6 @@ namespace cr::platform {
             MSG_BUTTONS_LEFT_TO_RIGHT = 0x00000080u,
             MSG_BUTTONS_RIGHT_TO_LEFT = 0x00000100u
         };
-
-        using FileDialogCallback = void (*)(void* userdata, const char* const* filelist, int filter);
 
         virtual ~IPlatform() = default;
 
@@ -40,8 +33,6 @@ namespace cr::platform {
 
         virtual bool InitVideo() = 0;
 
-        virtual void ShowOpenFileDialog(FileDialogCallback callback, void* userdata, void* window, const FileDialogFilter* filters, int nfilters, const char* default_location, bool allow_many) = 0;
-        virtual void ShowOpenFolderDialog(FileDialogCallback callback, void* userdata, void* window, const char* default_location, bool allow_many) = 0;
         virtual bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) = 0;
     };
 }

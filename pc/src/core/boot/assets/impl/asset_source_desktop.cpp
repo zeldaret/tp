@@ -2,6 +2,7 @@
 
 #include "cr/boot/assets/setup.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/platform/common/sdl.hpp"
 #include "cr/utility/log.hpp"
 
 #include <atomic>
@@ -62,7 +63,7 @@ namespace cr::boot::assets::impl {
             nullptr);
 
         FileDialogResult result{};
-        mPlatform.ShowOpenFolderDialog(fileDialogCallback, &result, nullptr, nullptr, false);
+        cr::platform::common::dialogs::ShowOpenFolderDialog(fileDialogCallback, &result, nullptr, nullptr, false);
 
         if (!waitForDialog(mPlatform, result)) {
             LOG_INFO("User cancelled folder selection.");
@@ -85,14 +86,14 @@ namespace cr::boot::assets::impl {
             "Please select your Twilight Princess GameCube disc file.",
             nullptr);
 
-        cr::platform::IPlatform::FileDialogFilter filters[1];
+        cr::platform::common::dialogs::FileFilter filters[1];
         filters[0].mName = "GameCube Disc Image";
         filters[0].mPattern = "iso;gcm;ciso;gcz;wia;rvz;wbfs;nfs;tgc";
 
         char selectedPath[512]{};
         while (true) {
             FileDialogResult result{};
-            mPlatform.ShowOpenFileDialog(
+            cr::platform::common::dialogs::ShowOpenFileDialog(
                 fileDialogCallback, &result, nullptr, filters, 1, nullptr, false);
 
             if (!waitForDialog(mPlatform, result)) {
