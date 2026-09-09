@@ -23,7 +23,6 @@ namespace cr::platform::impl {
         bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) override;
 
     protected:
-        virtual void InstallCrashHandler() = 0;
         virtual void InstallEmergencyExit();
         virtual void OnInitialized() {}
 

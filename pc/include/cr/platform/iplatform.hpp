@@ -34,5 +34,8 @@ namespace cr::platform {
         virtual bool InitVideo() = 0;
 
         virtual bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) = 0;
+
+    protected:
+        virtual void InstallCrashHandler() = 0;
     };
 }
