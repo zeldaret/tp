@@ -22,6 +22,17 @@ target_compile_definitions(courage PRIVATE
     "MAC_BUNDLE_ID=\"${MAC_BUNDLE_ID}\""
 )
 
+if(WIN32)
+    target_compile_definitions(courage PRIVATE CR_PLATFORM_WINDOWS=1)
+else()
+    target_compile_definitions(courage PRIVATE CR_PLATFORM_POSIX=1)
+    if(APPLE)
+        target_compile_definitions(courage PRIVATE CR_PLATFORM_APPLE=1)
+    elseif(UNIX)
+        target_compile_definitions(courage PRIVATE CR_PLATFORM_LINUX=1)
+    endif()
+endif()
+
 if(HEAP_ANALYSIS)
     target_compile_definitions(courage PRIVATE HEAP_ANALYSIS=1)
 endif()

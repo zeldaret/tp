@@ -1,7 +1,6 @@
 #include "d/actor/d_a_alink.h"
 #include "dolphin/types.h"
 #include "dolphin/gx.h"
-#include "dolphin/gx/GXVerify.h"
 #include "dolphin/os/OSContext.h"
 #include "dolphin/os/OSError.h"
 #include "dolphin/dsp.h"

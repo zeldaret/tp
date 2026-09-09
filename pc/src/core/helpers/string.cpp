@@ -1,5 +1,5 @@
 #include "cr/helpers/string.hpp"
-#include <fmt/format.h>
+#include <spdlog/fmt/fmt.h>
 #include "dolphin/os.h"
 
 // Credits to Dusklight: https://github.com/TwilitRealm/dusklight/blob/58c31d304c70effe9454aa0200c578f7ac86144f/src/helpers/string.cpp
