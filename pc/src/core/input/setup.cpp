@@ -1,15 +1,16 @@
+#include "cr/core/input/setup.hpp"
+
 #include "rainfall/input/backend/input_backend.h"
 #include "rainfall/input/gamepad.h"
 #include "rainfall/input/local_source.hpp"
 
-#include "cr/cr.hpp"
 #include "cr/core/config/config.hpp"
 
-void cr::rf::input::rcvEvents(void* event) {
+void cr::input::ProcessEvent(void* event) {
     rfInputProcessEvent(event);
 }
 
-void cr::rf::input::init() {
+void cr::input::Initialize() {
     rfGamepadInitAttached();
     rainfall::pad::InitLocalSources();
     rainfall::pad::UpdateGamepadAssignments();
@@ -18,7 +19,7 @@ void cr::rf::input::init() {
     Config::input.registerWithRainfall();
 }
 
-void cr::rf::input::tick() {
-        rainfall::pad::TickAll();
-        rainfall::pad::UpdateGamepadAssignments();
+void cr::input::Tick() {
+    rainfall::pad::TickAll();
+    rainfall::pad::UpdateGamepadAssignments();
 }
