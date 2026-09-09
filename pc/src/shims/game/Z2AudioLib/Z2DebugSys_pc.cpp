@@ -9,7 +9,14 @@
 #include "JSystem/JAudio2/JASGadget.h"
 #include "JSystem/JAudio2/JAISound.h"
 #include "JSystem/JAudio2/JAISeqDataMgr.h"
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4312)
+#endif
 #include "Z2AudioCS/Z2AudioCS.h"
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 #include "Z2AudioLib/Z2Audience.h"
 
 class Z2DebugSys;
