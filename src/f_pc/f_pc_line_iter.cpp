@@ -18,13 +18,7 @@ static int fpcLnIt_MethodCall(create_tag_class* i_createTag, method_filter* i_fi
     layer_class* save_layer = fpcLy_CurrentLayer();
     int ret;
 
-#if PLATFORM_PC
-    if (layer != NULL) {
-        fpcLy_SetCurrentLayer(layer);
-    }
-#else
     fpcLy_SetCurrentLayer(layer);
-#endif
     ret = cTgIt_MethodCall(i_createTag, i_filter);
     fpcLy_SetCurrentLayer(save_layer);
 

@@ -1394,12 +1394,12 @@ void dShopSystem_c::setSoldOutItemHide() {
 
 void dShopSystem_c::deleteObject() {
     if (mpStick != NULL) {
-        delete mpStick;
+        JKR_DELETE(mpStick);
         mpStick = NULL;
     }
 
     if (mpDrawCursor != NULL) {
-        delete mpDrawCursor;
+        JKR_DELETE(mpDrawCursor);
         mpDrawCursor = NULL;
     }
 }

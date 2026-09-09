@@ -218,57 +218,57 @@ dMsgScrn3Select_c::dMsgScrn3Select_c() {
 }
 
 dMsgScrn3Select_c::~dMsgScrn3Select_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpAnmBck;
+    JKR_DELETE(mpAnmBck);
     mpAnmBck = NULL;
 
-    delete mpAnmBpk;
+    JKR_DELETE(mpAnmBpk);
     mpAnmBpk = NULL;
 
-    delete mpAnmBtk;
+    JKR_DELETE(mpAnmBtk);
     mpAnmBtk = NULL;
 
-    delete mpSelectCursor;
+    JKR_DELETE(mpSelectCursor);
     mpSelectCursor = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpSel_c[i];
+        JKR_DELETE(mpSel_c[i]);
         mpSel_c[i] = NULL;
 
-        delete mpSelCld_c[i];
+        JKR_DELETE(mpSelCld_c[i]);
         mpSelCld_c[i] = NULL;
 
-        delete mpSelCldr_c[i];
+        JKR_DELETE(mpSelCldr_c[i]);
         mpSelCldr_c[i] = NULL;
 
-        delete mpSelCldm_c[i];
+        JKR_DELETE(mpSelCldm_c[i]);
         mpSelCldm_c[i] = NULL;
 
-        delete mpTmSel_c[i];
+        JKR_DELETE(mpTmSel_c[i]);
         mpTmSel_c[i] = NULL;
 
-        delete mpKahen_c[i];
+        JKR_DELETE(mpKahen_c[i]);
         mpKahen_c[i] = NULL;
 
-        delete mpCursor_c[i];
+        JKR_DELETE(mpCursor_c[i]);
         mpCursor_c[i] = NULL;
 
         if (mpTmrSel_c[i] != NULL) {
-            delete mpTmrSel_c[i];
+            JKR_DELETE(mpTmrSel_c[i]);
             mpTmrSel_c[i] = NULL;
         }
 
         for (int j = 0; j < 5; j++) {
-            delete mpSelCldw_c[j][i];
+            JKR_DELETE(mpSelCldw_c[j][i]);
             mpSelCldw_c[j][i] = NULL;
         }
 
-        delete mpSelPo_c[i];
+        JKR_DELETE(mpSelPo_c[i]);
         mpSelPo_c[i] = NULL;
     }
 }

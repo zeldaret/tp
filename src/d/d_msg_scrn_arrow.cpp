@@ -45,22 +45,22 @@ dMsgScrnArrow_c::dMsgScrnArrow_c() {
 }
 
 dMsgScrnArrow_c::~dMsgScrnArrow_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpBck;
+    JKR_DELETE(mpBck);
     mpBck = NULL;
 
-    delete mpBpk;
+    JKR_DELETE(mpBpk);
     mpBpk = NULL;
 
-    delete mpParent_c;
+    JKR_DELETE(mpParent_c);
     mpParent_c = NULL;
 
-    delete mpArw_c;
+    JKR_DELETE(mpArw_c);
     mpArw_c = NULL;
 
-    delete mpDot_c;
+    JKR_DELETE(mpDot_c);
     mpDot_c = NULL;
 }
 

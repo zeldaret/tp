@@ -389,8 +389,8 @@ int daTitle_c::Delete() {
     mDoHIO_DELETE_CHILD(g_daTitHIO.id);
 
     dComIfG_resDelete(&mPhaseReq, l_arcName);
-    delete mTitle.Scr;
-    delete field_0x600;
+    JKR_DELETE(mTitle.Scr);
+    JKR_DELETE(field_0x600);
     
     mpMount->getArchive()->removeResourceAll();
     JKRUnmountArchive(mpMount->getArchive());

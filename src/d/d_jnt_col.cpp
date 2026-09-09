@@ -266,7 +266,7 @@ void dJntCol_HIO_c::fileOut() {
     } else {
         OSReport("書き込みファイルが開けません\n");
     }
-    delete[] buffer;
+    JKR_DELETE_ARRAY(buffer);
 }
 #endif
 

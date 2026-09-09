@@ -130,10 +130,10 @@ dMsgScrnJimaku_c::dMsgScrnJimaku_c(u8 param_0, JKRExpHeap* i_heap) {
 }
 
 dMsgScrnJimaku_c::~dMsgScrnJimaku_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete mpLight_c;
+    JKR_DELETE(mpLight_c);
     mpLight_c = NULL;
 
     if (mCharInfoPtr != NULL) {
@@ -141,15 +141,15 @@ dMsgScrnJimaku_c::~dMsgScrnJimaku_c() {
         mCharInfoPtr = NULL;
     }
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
     for (int i = 0; i < 2; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
 
         if (mpTmr_c[i] != NULL) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
     }

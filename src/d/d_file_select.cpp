@@ -138,94 +138,94 @@ dFile_select_c::~dFile_select_c() {
     int i;
 
     for (i = 0; i < 3; i++) {
-        delete mSelFileMoyoPane[i];
-        delete mSelFileGoldPane[i];
-        delete mSelFileGold2Pane[i];
-        delete m3mSelPane_mo[i];
-        delete m3mSelPane_g[i];
-        delete m3mSelPane_gr[i];
-        delete m3mSelTextPane[i];
-        delete mSelFilePane_Book_l[i];
-        delete mDeleteEfPane[i];
-        delete mCopyEfPane[i];
-        delete mSelFilePanes[i];
-        delete m3mSelPane[i];
-        delete mFileInfo[i];
+        JKR_DELETE(mSelFileMoyoPane[i]);
+        JKR_DELETE(mSelFileGoldPane[i]);
+        JKR_DELETE(mSelFileGold2Pane[i]);
+        JKR_DELETE(m3mSelPane_mo[i]);
+        JKR_DELETE(m3mSelPane_g[i]);
+        JKR_DELETE(m3mSelPane_gr[i]);
+        JKR_DELETE(m3mSelTextPane[i]);
+        JKR_DELETE(mSelFilePane_Book_l[i]);
+        JKR_DELETE(mDeleteEfPane[i]);
+        JKR_DELETE(mCopyEfPane[i]);
+        JKR_DELETE(mSelFilePanes[i]);
+        JKR_DELETE(m3mSelPane[i]);
+        JKR_DELETE(mFileInfo[i]);
     }
 
-    delete mBaseMovePane;
+    JKR_DELETE(mBaseMovePane);
 
     for (i = 0; i < 2; i++) {
-        delete mYnSelPane[i];
-        delete mYnSelPane_m[i];
-        delete mYnSelPane_g[i];
-        delete mYnSelPane_gr[i];
-        delete mHeaderTxtPane[i];
-        delete mErrorMsgTxtPane[i];
-        delete mYnSelTxtPane[i];
-        delete mCpFileInfo[i];
-        delete mCpSelPane[i];
-        delete mCpSelPane_moyo[i];
-        delete mCpSelPane_gold[i];
-        delete mCpSelPane_gold2[i];
-        delete mCpSelPane_book[i];
+        JKR_DELETE(mYnSelPane[i]);
+        JKR_DELETE(mYnSelPane_m[i]);
+        JKR_DELETE(mYnSelPane_g[i]);
+        JKR_DELETE(mYnSelPane_gr[i]);
+        JKR_DELETE(mHeaderTxtPane[i]);
+        JKR_DELETE(mErrorMsgTxtPane[i]);
+        JKR_DELETE(mYnSelTxtPane[i]);
+        JKR_DELETE(mCpFileInfo[i]);
+        JKR_DELETE(mCpSelPane[i]);
+        JKR_DELETE(mCpSelPane_moyo[i]);
+        JKR_DELETE(mCpSelPane_gold[i]);
+        JKR_DELETE(mCpSelPane_gold2[i]);
+        JKR_DELETE(mCpSelPane_book[i]);
     }
 
-    delete mBbtnPane;
-    delete mModoruTxtPane;
-    delete mAbtnPane;
-    delete mKetteiTxtPane;
-    delete mBaseMoveAnm;
-    delete field_0x0088;
-    delete mYnSelBck3;
-    delete mFileSelBpk;
-    delete mFileSel05Btk;
-    delete mSelFileBookBpk;
-    delete mSelFileBookBtk;
-    delete mSelFileBookBrk;
-    delete mDtEffBtk;
-    delete mCpEffBtk;
-    delete mCpDtEffBrk;
-    delete field_0x0090;
-    delete field_0x0094;
-    delete field_0x0098;
-    delete field_0x009c;
+    JKR_DELETE(mBbtnPane);
+    JKR_DELETE(mModoruTxtPane);
+    JKR_DELETE(mAbtnPane);
+    JKR_DELETE(mKetteiTxtPane);
+    JKR_DELETE(mBaseMoveAnm);
+    JKR_DELETE(field_0x0088);
+    JKR_DELETE(mYnSelBck3);
+    JKR_DELETE(mFileSelBpk);
+    JKR_DELETE(mFileSel05Btk);
+    JKR_DELETE(mSelFileBookBpk);
+    JKR_DELETE(mSelFileBookBtk);
+    JKR_DELETE(mSelFileBookBrk);
+    JKR_DELETE(mDtEffBtk);
+    JKR_DELETE(mCpEffBtk);
+    JKR_DELETE(mCpDtEffBrk);
+    JKR_DELETE(field_0x0090);
+    JKR_DELETE(field_0x0094);
+    JKR_DELETE(field_0x0098);
+    JKR_DELETE(field_0x009c);
 
     mDoExt_removeMesgFont();
     mDoExt_removeSubFont();
 
-    delete stick;
-    delete mSelIcon;
-    delete mSelIcon2;
-    delete mpName;
-    delete mpFileWarning;
+    JKR_DELETE(stick);
+    JKR_DELETE(mSelIcon);
+    JKR_DELETE(mSelIcon2);
+    JKR_DELETE(mpName);
+    JKR_DELETE(mpFileWarning);
 
-    delete mCpSelBck;
-    delete mCpSelBck2;
-    delete mCpSelBpk;
-    delete mCpSel03Btk;
-    delete mCpSelBookBpk;
-    delete mCpSelBookBtk;
-    delete mCpSelBookBrk;
+    JKR_DELETE(mCpSelBck);
+    JKR_DELETE(mCpSelBck2);
+    JKR_DELETE(mCpSelBpk);
+    JKR_DELETE(mCpSel03Btk);
+    JKR_DELETE(mCpSelBookBpk);
+    JKR_DELETE(mCpSelBookBtk);
+    JKR_DELETE(mCpSelBookBrk);
 
-    delete mYnSelBck;
-    delete mYnSelBck2;
-    delete mYnSelBpk;
-    delete mYnSelBtk;
+    JKR_DELETE(mYnSelBck);
+    JKR_DELETE(mYnSelBck2);
+    JKR_DELETE(mYnSelBpk);
+    JKR_DELETE(mYnSelBtk);
 
-    delete m3mBck;
-    delete m3mBck2;
-    delete m3mBpk;
-    delete m3mBtk;
+    JKR_DELETE(m3mBck);
+    JKR_DELETE(m3mBck2);
+    JKR_DELETE(m3mBpk);
+    JKR_DELETE(m3mBtk);
 
-    delete mSelDtBtk;
-    delete mSelDtPane_mset;
+    JKR_DELETE(mSelDtBtk);
+    JKR_DELETE(mSelDtPane_mset);
 
     mpFileSelect3d->_delete();
-    delete mpFileSelect3d;
+    JKR_DELETE(mpFileSelect3d);
     
-    #if PLATFORM_GCN
-    delete mpFadePict;
+    #if PLATFORM_GCN || PLATFORM_PC
+    JKR_DELETE(mpFadePict);
     dComIfGp_getMain2DArchive()->removeResourceAll();
     #endif
 
@@ -356,7 +356,7 @@ void dFile_select_c::_move() {
     if ((mDoMemCd_getProbeStat() == 0 || mDoMemCd_getProbeStat() == 1) &&
         (!mDoRst::isReset() && !field_0x03b1))
     {
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         if (mpFadePict->getAlpha() != 0) {
             mpFadePict->setAlpha(0);
         }
@@ -1460,7 +1460,7 @@ void dFile_select_c::nameToDataSelectMove() {
 void dFile_select_c::nameInputFade() {
     mFadeTimer--;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
     mpFadePict->setAlpha(alpha);
     #endif
@@ -1488,7 +1488,7 @@ void dFile_select_c::nameInput2Move() {
     if (!mDoRst::isReset()) {
         mFadeTimer--;
 
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
         mpFadePict->setAlpha(alpha);
         #endif
@@ -1532,7 +1532,7 @@ void dFile_select_c::nameInput2() {
 void dFile_select_c::backNameInputMove0() {
     mFadeTimer--;
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
     mpFadePict->setAlpha(alpha);
     #endif
@@ -1558,7 +1558,7 @@ void dFile_select_c::backNameInputMove() {
     if (!mDoRst::isReset()) {
         mFadeTimer--;
 
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
         mpFadePict->setAlpha(alpha);
         #endif
@@ -3167,7 +3167,7 @@ void dFile_select_c::screenSet() {
     mpFileWarning = JKR_NEW dFile_warning_c(mpArchive, 0);
     mSelDt.mpPane = fileSel.Scr->search(MULTI_CHAR('w_moyo03'));
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     JUtility::TColor black = mDoGph_gInf_c::getFadeColor();
     JUtility::TColor white = mDoGph_gInf_c::getFadeColor();
     black.a = 0;
@@ -3760,7 +3760,7 @@ void dFile_select_c::_draw() {
         dComIfGd_set2DOpa(mSelIcon);
         dComIfGd_set2DOpa(mSelIcon2);
 
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         mpFadePict->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
                            mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(), false, false,
                            false);

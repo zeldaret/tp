@@ -19235,7 +19235,7 @@ int daAlink_c::draw() {
     initTevCustomColor();
 
     if (mSight.getDrawFlg() && !checkEventRun()) {
-        #if PLATFORM_GCN
+        #if PLATFORM_GCN || PLATFORM_PC
         mSight.setSight();
         #endif
     }

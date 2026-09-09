@@ -86,7 +86,7 @@ JKRAram::JKRAram(u32 audio_buffer_size, u32 audio_graph_size, s32 priority)
 JKRAram::~JKRAram() {
     sAramObject = NULL;
     if (mAramHeap)
-        delete mAramHeap;
+        JKR_DELETE(mAramHeap);
 }
 
 void* JKRAram::run(void) {
@@ -97,7 +97,7 @@ void* JKRAram::run(void) {
         JKRAramCommand* message = (JKRAramCommand*)msg;
         int result = message->field_0x00;
         JKRAMCommand* command = (JKRAMCommand*)message->command;
-        delete message;
+        JKR_DELETE(message);
 
         switch (result) {
         case 1:

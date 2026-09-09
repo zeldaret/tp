@@ -52,7 +52,7 @@ int J3DDrawBuffer::allocBuffer(u32 size) {
 J3DDrawBuffer::~J3DDrawBuffer() {
     frameInit();
 
-    delete[] mpBuffer;
+    JKR_DELETE_ARRAY(mpBuffer);
     mpBuffer = NULL;
 }
 

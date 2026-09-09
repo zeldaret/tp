@@ -44,7 +44,7 @@ JUTXfb::~JUTXfb() {
 
 void JUTXfb::delXfb(int xfbIdx) {
     if (mXfbAllocated[xfbIdx] && mBuffer[xfbIdx]) {
-        delete mBuffer[xfbIdx];
+        JKR_DELETE(mBuffer[xfbIdx]);
     }
 }
 
@@ -58,7 +58,7 @@ JUTXfb* JUTXfb::createManager(JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
 
 void JUTXfb::destroyManager() {
     JUT_CONFIRM(344, sManager);
-    delete sManager;
+    JKR_DELETE(sManager);
     sManager = NULL;
 }
 

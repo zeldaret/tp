@@ -247,16 +247,16 @@ void J2DTextBox::private_readStream(J2DPane* p_pane, JSURandomInputStream* p_str
 
 J2DTextBox::~J2DTextBox() {
     if (mTextFontOwned) {
-        delete mFont;
+        JKR_DELETE(mFont);
     }
 
-    delete[] mStringPtr;
+    JKR_DELETE_ARRAY(mStringPtr);
 }
 
 void J2DTextBox::setFont(JUTFont* p_font) {
     if (p_font) {
         if (mTextFontOwned) {
-            delete mFont;
+            JKR_DELETE(mFont);
         }
         mFont = p_font;
         mTextFontOwned = false;
@@ -324,7 +324,7 @@ s32 J2DTextBox::setString(char const* string, ...) {
     va_list args;
     va_start(args, string);
 
-    delete[] mStringPtr;
+    JKR_DELETE_ARRAY(mStringPtr);
 
     u32 len = strlen(string);
 
@@ -348,7 +348,7 @@ s32 J2DTextBox::setString(s16 length, char const* string, ...) {
     va_list args;
     va_start(args, string);
 
-    delete[] mStringPtr;
+    JKR_DELETE_ARRAY(mStringPtr);
     mStringPtr = NULL;
 
     u32 len = strlen(string);

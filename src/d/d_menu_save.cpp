@@ -493,139 +493,139 @@ int dMenu_save_c::_close() {
 }
 
 void dMenu_save_c::_delete() {
-    delete stick;
+    JKR_DELETE(stick);
 
     if (mpScrnExplain != NULL) {
-        delete mpScrnExplain;
+        JKR_DELETE(mpScrnExplain);
         mpScrnExplain = NULL;
     }
 
     if (mSaveSel.mMsgString != NULL) {
-        delete mSaveSel.mMsgString;
+        JKR_DELETE(mSaveSel.mMsgString);
     }
 
     if (mSaveSel.Scr != NULL) {
-        delete mSaveSel.Scr;
+        JKR_DELETE(mSaveSel.Scr);
     }
 
     for (int i = 0; i < 3; i++) {
         if (mpSelWakuMoyo[i] != NULL) {
-            delete mpSelWakuMoyo[i];
+            JKR_DELETE(mpSelWakuMoyo[i]);
         }
 
         if (mpSelWakuGold[i] != NULL) {
-            delete mpSelWakuGold[i];
+            JKR_DELETE(mpSelWakuGold[i]);
         }
 
         if (mpSelWakuGold2[i] != NULL) {
-            delete mpSelWakuGold2[i];
+            JKR_DELETE(mpSelWakuGold2[i]);
         }
 
         if (mpBookWaku[i] != NULL) {
-            delete mpBookWaku[i];
+            JKR_DELETE(mpBookWaku[i]);
         }
 
         if (mpSelData[i] != NULL) {
-            delete mpSelData[i];
+            JKR_DELETE(mpSelData[i]);
         }
 
         if (mFileInfo[i] != NULL) {
-            delete mFileInfo[i];
+            JKR_DELETE(mFileInfo[i]);
         }
     }
 
     if (mpSelectMoveBase != NULL) {
-        delete mpSelectMoveBase;
+        JKR_DELETE(mpSelectMoveBase);
     }
 
     for (int i = 0; i < 2; i++) {
         if (mpNoYes[i] != NULL) {
-            delete mpNoYes[i];
+            JKR_DELETE(mpNoYes[i]);
         }
 
         if (mNoYesBase[i] != NULL) {
-            delete mNoYesBase[i];
+            JKR_DELETE(mNoYesBase[i]);
         }
 
         if (mNoYesGold[i] != NULL) {
-            delete mNoYesGold[i];
+            JKR_DELETE(mNoYesGold[i]);
         }
 
         if (mNoYesGold2[i] != NULL) {
-            delete mNoYesGold2[i];
+            JKR_DELETE(mNoYesGold2[i]);
         }
 
         if (mpHeaderTxtPane[i] != NULL) {
-            delete mpHeaderTxtPane[i];
+            JKR_DELETE(mpHeaderTxtPane[i]);
         }
 
         if (mpErrTxtPane[i] != NULL) {
-            delete mpErrTxtPane[i];
+            JKR_DELETE(mpErrTxtPane[i]);
         }
 
         if (mpNoYesTxt[i] != NULL) {
-            delete mpNoYesTxt[i];
+            JKR_DELETE(mpNoYesTxt[i]);
         }
     }
 
     if (field_0x40 != NULL) {
-        delete field_0x40;
+        JKR_DELETE(field_0x40);
     }
 
     if (field_0x44 != NULL) {
-        delete field_0x44;
+        JKR_DELETE(field_0x44);
     }
 
     if (field_0x48 != NULL) {
-        delete field_0x48;
+        JKR_DELETE(field_0x48);
     }
 
     if (mpFileWakuAnm != NULL) {
-        delete mpFileWakuAnm;
+        JKR_DELETE(mpFileWakuAnm);
     }
 
     if (mpFileWakuRotAnm != NULL) {
-        delete mpFileWakuRotAnm;
+        JKR_DELETE(mpFileWakuRotAnm);
     }
 
     if (field_0x150 != NULL) {
-        delete field_0x150;
+        JKR_DELETE(field_0x150);
     }
 
     if (field_0x158 != NULL) {
-        delete field_0x158;
+        JKR_DELETE(field_0x158);
     }
 
     if (field_0x160 != NULL) {
-        delete field_0x160;
+        JKR_DELETE(field_0x160);
     }
 
     if (field_0x4c != NULL) {
-        delete field_0x4c;
+        JKR_DELETE(field_0x4c);
     }
 
     if (mpBBtnIcon != NULL) {
-        delete mpBBtnIcon;
+        JKR_DELETE(mpBBtnIcon);
     }
 
     if (mpABtnIcon != NULL) {
-        delete mpABtnIcon;
+        JKR_DELETE(mpABtnIcon);
     }
 
     if (mpBackTxt != NULL) {
-        delete mpBackTxt;
+        JKR_DELETE(mpBackTxt);
     }
 
     if (mpConfirmTxt != NULL) {
-        delete mpConfirmTxt;
+        JKR_DELETE(mpConfirmTxt);
     }
 
     if (mSelIcon != NULL) {
-        delete mSelIcon;
+        JKR_DELETE(mSelIcon);
     }
 
     if (mWarning != NULL) {
-        delete mWarning;
+        JKR_DELETE(mWarning);
     }
 
     mDoExt_removeMesgFont();

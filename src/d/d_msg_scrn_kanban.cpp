@@ -129,29 +129,29 @@ dMsgScrnKanban_c::dMsgScrnKanban_c(JKRExpHeap* param_0) {
 }
 
 dMsgScrnKanban_c::~dMsgScrnKanban_c() {
-    delete mpScreen;
+    JKR_DELETE(mpScreen);
     mpScreen = NULL;
 
-    delete field_0xcc;
+    JKR_DELETE(field_0xcc);
     field_0xcc = NULL;
 
-    delete field_0xd0;
+    JKR_DELETE(field_0xd0);
     field_0xd0 = NULL;
 
-    delete mpPmP_c;
+    JKR_DELETE(mpPmP_c);
     mpPmP_c = NULL;
 
-    delete mpBack_c;
+    JKR_DELETE(mpBack_c);
     mpBack_c = NULL;
 
-    delete mpSpot_c;
+    JKR_DELETE(mpSpot_c);
     mpSpot_c = NULL;
 
     for (int i = 0; i < 3; i++) {
-        delete mpTm_c[i];
+        JKR_DELETE(mpTm_c[i]);
         mpTm_c[i] = NULL;
         if (mpTmr_c[i] != NULL) {
-            delete mpTmr_c[i];
+            JKR_DELETE(mpTmr_c[i]);
             mpTmr_c[i] = NULL;
         }
     }

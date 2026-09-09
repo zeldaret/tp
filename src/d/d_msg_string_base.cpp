@@ -37,17 +37,17 @@ dMsgStringBase_c::dMsgStringBase_c() {
 
 dMsgStringBase_c::~dMsgStringBase_c() {
     mpResCont->destroyResource_all();
-    delete mpResCont;
+    JKR_DELETE(mpResCont);
     mpResCont = NULL;
-    delete mpCtrl;
+    JKR_DELETE(mpCtrl);
     mpCtrl = NULL;
-    delete mpRefer;
+    JKR_DELETE(mpRefer);
     mpRefer = NULL;
-    delete mpSeqProc;
+    JKR_DELETE(mpSeqProc);
     mpSeqProc = NULL;
-    delete mpRenProc;
+    JKR_DELETE(mpRenProc);
     mpRenProc = NULL;
-    delete mpParse;
+    JKR_DELETE(mpParse);
     mpParse = NULL;
    
     void* iVar1 = dMeter2Info_getMsgResource();

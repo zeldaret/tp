@@ -154,28 +154,28 @@ void dMeterHakusha_c::draw() {
 
 int dMeterHakusha_c::_delete() {
     for (int i = 0; i < 6; i++) {
-        delete mpHakushaPos[i];
+        JKR_DELETE(mpHakushaPos[i]);
         mpHakushaPos[i] = NULL;
     }
 
     mpHakushaParent->paneTrans(0.0f, 0.0f);
     mpHakushaParent->scale(1.0f, 1.0f);
-    delete mpHakushaParent;
+    JKR_DELETE(mpHakushaParent);
     mpHakushaParent = NULL;
 
-    delete mpHakushaScreen;
+    JKR_DELETE(mpHakushaScreen);
     mpHakushaScreen = NULL;
 
-    delete mpHakushaOn;
+    JKR_DELETE(mpHakushaOn);
     mpHakushaOn = NULL;
 
-    delete mpHakushaOff;
+    JKR_DELETE(mpHakushaOff);
     mpHakushaOff = NULL;
 
-    delete mpButtonScreen;
+    JKR_DELETE(mpButtonScreen);
     mpButtonScreen = NULL;
 
-    delete mpButtonA;
+    JKR_DELETE(mpButtonA);
     mpButtonA = NULL;
     return 1;
 }

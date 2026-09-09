@@ -32,3 +32,7 @@ else()
         target_compile_definitions(courage PRIVATE CR_PLATFORM_LINUX=1)
     endif()
 endif()
+
+if(HEAP_ANALYSIS)
+    target_compile_definitions(courage PRIVATE HEAP_ANALYSIS=1)
+endif()

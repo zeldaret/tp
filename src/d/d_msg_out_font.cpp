@@ -56,7 +56,7 @@ COutFont_c::COutFont_c(u8 param_0) {
 
 COutFont_c::~COutFont_c() {
     for (int i = 0; i < 35; i++) {
-        delete mpOfs[i];
+        JKR_DELETE(mpOfs[i]);
         mpOfs[i] = NULL;
     }
 
@@ -65,7 +65,7 @@ COutFont_c::~COutFont_c() {
 
         for (int i = 0; i < 70; i++) {
             if (mpPane[i] != NULL) {
-                delete mpPane[i];
+                JKR_DELETE(mpPane[i]);
                 mpPane[i] = NULL;
             }
         }

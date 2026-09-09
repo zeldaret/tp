@@ -213,8 +213,8 @@ bool cr::assets::setup(const std::string& disc_location) {
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {
             LOG_INFO("Game data found at: {}", extractRoot.string());
-            writeSwapSchema(extractRoot);
             if (!runGCESFA(extractRoot)) return false;
+            writeSwapSchema(extractRoot);
             Config::WriteConfig();
             return true;
         }
@@ -234,8 +234,8 @@ bool cr::assets::setup(const std::string& disc_location) {
 
     if (restoreFromMaster(extractRoot)) {
         LOG_INFO("Game data found at: {}", extractRoot.string());
-        writeSwapSchema(extractRoot);
         if (!runGCESFA(extractRoot)) return false;
+        writeSwapSchema(extractRoot);
         Config::WriteConfig();
         return true;
     }
@@ -256,10 +256,11 @@ bool cr::assets::setup(const std::string& disc_location) {
 
     saveMaster(extractRoot);
 
-    writeSwapSchema(extractRoot);
     if (!runGCESFA(extractRoot)) {
         return false;
     }
+
+    writeSwapSchema(extractRoot);
 
     Config::WriteConfig();
     return true;

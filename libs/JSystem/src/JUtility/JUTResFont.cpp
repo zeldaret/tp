@@ -26,7 +26,7 @@ JUTResFont::~JUTResFont() {
 }
 
 void JUTResFont::deleteMemBlocks_ResFont() {
-    delete[] mMemBlocks;
+    JKR_DELETE_ARRAY(mMemBlocks);
 }
 
 void JUTResFont::initialize_state() {

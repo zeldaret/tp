@@ -1054,10 +1054,12 @@ u32 mDoExt_adjustSolidHeapToSystem(JKRSolidHeap* i_heap) {
 
 void mDoExt_destroySolidHeap(JKRSolidHeap* i_heap) {
     JKRDestroySolidHeap(i_heap);
+#if DEBUG
     if (g_printOtherHeapDebug) {
         // "Solid heap destruction"
         OS_REPORT("mDoExt_destroySolidHeap ソリッドヒープ破壊 %08x\n", i_heap);
     }
+#endif
 }
 
 void mDoExt_destroyExpHeap(JKRExpHeap* i_heap) {
@@ -3623,7 +3625,7 @@ static void mDoExt_initFontCommon(JUTFont** mDoExt_font_p, ResFONT** mDoExt_resf
     if (*mDoExt_font != NULL && !(*mDoExt_font)->isValid()) {
         // "Failed to create cache font class"
         OSReport_FatalError("\nキャッシュフォントクラス作成に失敗しました\n");
-        delete *mDoExt_font;
+        JKR_DELETE(*mDoExt_font);
         *mDoExt_font = NULL;
     }
     JUT_ASSERT_MSG(7183, *mDoExt_font != NULL, "mDoExt_font != 0");
@@ -3661,7 +3663,7 @@ void mDoExt_removeMesgFont() {
         mDoExt_font0_getCount--;
         JUT_ASSERT(7241, mDoExt_font0_getCount > 0);
         if (mDoExt_font0_getCount == 0) {
-            delete mDoExt_font0;
+            JKR_DELETE(mDoExt_font0);
             mDoExt_font0 = NULL;
             if (mDoExt_resfont0 != NULL) {
 #if REGION_JPN
@@ -3727,7 +3729,7 @@ void mDoExt_removeSubFont() {
         mDoExt_font2_getCount--;
         JUT_ASSERT(7357, mDoExt_font2_getCount > 0);
         if (mDoExt_font2_getCount == 0) {
-            delete mDoExt_font2;
+            JKR_DELETE(mDoExt_font2);
             mDoExt_font2 = NULL;
             if (mDoExt_resfont2 != NULL) {
                 JKRFree(mDoExt_resfont2);

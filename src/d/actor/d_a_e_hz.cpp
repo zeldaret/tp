@@ -1938,7 +1938,7 @@ int daE_HZ_c::CreateHeap() {
 
     // This happens to work with MWCC since the member will only ever be initialized a pointer to a
     // string in this TU's .data section, but comparing against a string literal is still UB.
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     if (strcmp(mpName, "E_hzp") == 0) {
 #else
     if (mpName == "E_hzp") {

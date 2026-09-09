@@ -112,8 +112,8 @@ static const int l_dzbidx[] = {9};
 
 // force dCcD_Sph::~dCcD_Sph to be emitted earlier than it otherwise would
 static void dummy() {
-    delete (dCcD_Sph*)NULL;
-    delete (dCcD_Cyl*)NULL;
+    JKR_DELETE((dCcD_Sph*)NULL);
+    JKR_DELETE((dCcD_Cyl*)NULL);
 }
 
 cPhs_Step daObjKLift00_c::create1st() {

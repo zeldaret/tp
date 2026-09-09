@@ -17,9 +17,9 @@ J2DMaterial::J2DMaterial() {
 }
 
 J2DMaterial::~J2DMaterial() {
-    delete mTevBlock;
-    delete mIndBlock;
-    delete mAnmPointer;
+    JKR_DELETE(mTevBlock);
+    JKR_DELETE(mIndBlock);
+    JKR_DELETE(mAnmPointer);
 }
 
 void J2DMaterial::setGX() {

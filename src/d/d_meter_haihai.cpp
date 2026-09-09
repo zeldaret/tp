@@ -256,19 +256,19 @@ void dMeterHaihai_c::setScale(f32 i_scaleFactor) {
 }
 
 int dMeterHaihai_c::_delete() {
-    delete mpHaihaiScreen;
+    JKR_DELETE(mpHaihaiScreen);
     mpHaihaiScreen = NULL;
 
-    delete mpParent;
+    JKR_DELETE(mpParent);
     mpParent = NULL;
 
-    delete mpCursorBck;
+    JKR_DELETE(mpCursorBck);
     mpCursorBck = NULL;
 
-    delete mpCursorBtk;
+    JKR_DELETE(mpCursorBtk);
     mpCursorBtk = NULL;
 
-    delete mpCursorBpk;
+    JKR_DELETE(mpCursorBpk);
     mpCursorBpk = NULL;
     return 1;
 }

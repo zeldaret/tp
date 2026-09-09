@@ -12,15 +12,20 @@
 
 #if PLATFORM_PC
 #include <algorithm>
-#include <mutex>
-#include <thread>
-#include "rainfall/heap_diag.h"
+#include "cr/helpers/string.hpp"
+
 #endif
 
 #include <cassert>
 
 #include "JSystem/JUtility/JUTAssert.h"
 #include "JSystem/JUtility/JUTException.h"
+
+#ifdef HEAP_ANALYSIS
+#include "cr/debug/heap_analysis.hpp"
+#include "cr/utility/log.hpp"
+CR_FILENAME_LOGGER();
+#endif
 #ifdef __MWERKS__
 #include <stdint.h>
 #else
@@ -35,10 +40,6 @@
 u8 JKRValue_DEBUGFILL_NOTUSE = 0xFD;
 u8 JKRValue_DEBUGFILL_NEW = 0xCD;
 u8 JKRValue_DEBUGFILL_DELETE = 0xDD;
-#endif
-
-#if PLATFORM_PC
-void JKRHeap_releaseFallbackBlocks(JKRHeap* owner);
 #endif
 
 bool JKRHeap::sDefaultFillFlag = true;
@@ -107,10 +108,6 @@ JKRHeap::JKRHeap(void* data, u32 size, JKRHeap* parent, bool errorFlag)
 }
 
 JKRHeap::~JKRHeap() {
-#if PLATFORM_PC
-    JKRHeap_releaseFallbackBlocks(this);
-#endif
-
     mChildTree.getParent()->removeChild(&mChildTree);
     JSUTree<JKRHeap>* nextRootHeap = sRootHeap->mChildTree.getFirstChild();
 
@@ -245,6 +242,13 @@ void* JKRHeap::alloc(u32 size, int alignment) {
         sAllocCallback(size, alignment, this, mem);
     }
 #endif
+#ifdef HEAP_ANALYSIS
+    if (mem) {
+        HEAP_TRACK_ALLOC(mem, size);
+        DEBUG_LOG_INFO("[heap][alloc] ptr={} size={:#x} heap={} name='{}'",
+                       mem, size, static_cast<void*>(this), getName());
+    }
+#endif
     return mem;
 }
 
@@ -265,6 +269,12 @@ void JKRHeap::free(void* ptr) {
 #if DEBUG
     if (sFreeCallback) {
         sFreeCallback(ptr, this);
+    }
+#endif
+#ifdef HEAP_ANALYSIS
+    if (ptr) {
+        HEAP_TRACK_FREE(ptr);
+        DEBUG_LOG_INFO("[heap][free] ptr={} heap={}", ptr, static_cast<void*>(this));
     }
 #endif
     do_free(ptr);
@@ -531,143 +541,19 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
 }
 
 #if PLATFORM_PC
-namespace {
-
-struct JKRFallbackBlock {
-    void*    ptr;
-    size_t   size;
-    JKRHeap* owner;
-};
-
-JKRFallbackBlock* s_fallbackBlocks = nullptr;
-size_t            s_fallbackCount = 0;
-size_t            s_fallbackCapacity = 0;
-
-std::mutex& jkrFallbackMutex() {
-    static std::mutex mutex;
-    return mutex;
-}
-
-void jkrFallbackRegister(void* ptr, size_t size, JKRHeap* owner) {
-    if (ptr == nullptr || owner == nullptr) {
-        return;
-    }
-
-    std::lock_guard<std::mutex> lock(jkrFallbackMutex());
-
-    if (s_fallbackCount == s_fallbackCapacity) {
-        size_t capacity = s_fallbackCapacity != 0 ? s_fallbackCapacity * 2 : 256;
-        JKRFallbackBlock* grown = (JKRFallbackBlock*)realloc(
-            s_fallbackBlocks, capacity * sizeof(JKRFallbackBlock));
-        if (grown == nullptr) {
-            return;
-        }
-        s_fallbackBlocks = grown;
-        s_fallbackCapacity = capacity;
-    }
-
-    s_fallbackBlocks[s_fallbackCount].ptr = ptr;
-    s_fallbackBlocks[s_fallbackCount].size = size;
-    s_fallbackBlocks[s_fallbackCount].owner = owner;
-    s_fallbackCount++;
-}
-
-bool jkrFallbackUnregister(void* ptr) {
-    std::lock_guard<std::mutex> lock(jkrFallbackMutex());
-
-    for (size_t i = 0; i < s_fallbackCount; i++) {
-        if (s_fallbackBlocks[i].ptr == ptr) {
-            s_fallbackBlocks[i] = s_fallbackBlocks[s_fallbackCount - 1];
-            s_fallbackCount--;
-            return true;
-        }
-    }
-    return false;
-}
-
-void jkrFallbackFree(void* ptr) {
-#if _WIN32
-    _aligned_free(ptr);
-#else
-    free(ptr);
-#endif
-}
-
-}
-
-void JKRHeap_releaseFallbackBlocks(JKRHeap* owner) {
-    JKRFallbackBlock* owned = nullptr;
-    size_t ownedCount = 0;
-
-    {
-        std::lock_guard<std::mutex> lock(jkrFallbackMutex());
-
-        for (size_t i = 0; i < s_fallbackCount; i++) {
-            if (s_fallbackBlocks[i].owner == owner) {
-                ownedCount++;
-            }
-        }
-
-        if (ownedCount == 0) {
-            return;
-        }
-
-        owned = (JKRFallbackBlock*)malloc(ownedCount * sizeof(JKRFallbackBlock));
-        if (owned == nullptr) {
-            return;
-        }
-
-        size_t keep = 0;
-        size_t take = 0;
-        for (size_t i = 0; i < s_fallbackCount; i++) {
-            if (s_fallbackBlocks[i].owner == owner) {
-                owned[take++] = s_fallbackBlocks[i];
-            } else {
-                s_fallbackBlocks[keep++] = s_fallbackBlocks[i];
-            }
-        }
-        s_fallbackCount = keep;
-    }
-
-    size_t total = 0;
-    for (size_t i = 0; i < ownedCount; i++) {
-        uintptr_t blockStart = (uintptr_t)owned[i].ptr;
-        uintptr_t blockEnd = blockStart + owned[i].size;
-        rfTextureCacheInvalidateRange(blockStart, blockEnd);
-        rfDLCacheInvalidateRange((const void*)blockStart, (const void*)blockEnd);
-        jkrFallbackFree(owned[i].ptr);
-        total += owned[i].size;
-    }
-    free(owned);
-
-}
 
 [[nodiscard]]
-static void* fallback_alloc(size_t size, size_t align, bool log=true,
-                            JKRHeap* owner=nullptr) {
-    if (owner == nullptr) {
-        owner = JKRHeap::getCurrentHeap();
-    }
-
+static void* fallback_alloc(size_t size, size_t align, bool log=true) {
     if (log) {
-        static u32 count = 0;
-        static size_t total = 0;
-        count++;
-        total += size;
-
-        if (count <= 16 || (count & (count - 1)) == 0) {
-            const char* name = "<null>";
-            u32 heapSize = 0;
-            u32 freeSize = 0;
-            if (owner != nullptr) {
-                name = owner->getName();
-                heapSize = owner->getHeapSize();
-                freeSize = owner->getFreeSize();
-            }
-
-            OSReport("[NEW] JKRHeap (%s) FULL! Fallback to malloc, %u allocs, %u bytes total\n",
-                     name, (unsigned)count, (unsigned)total);
+        auto curHeap = JKRHeap::getCurrentHeap();
+        const char* name = "<null>";
+        if (curHeap != nullptr) {
+            name = curHeap->getName();
         }
+
+        OSReport(
+            "[NEW] JKRHeap (%s) FULL! Fallback to malloc for size %u\n",
+            name, (unsigned)size);
     }
 
     if (align == 0) {
@@ -681,22 +567,13 @@ static void* fallback_alloc(size_t size, size_t align, bool log=true,
     // NOTE: We always use _aligned_malloc(), even for allocs <= max_align_t,
     // because otherwise we can't tell in operator delete() whether a pointer needs to be freed with
     // _aligned_free() or regular free().
-    void* mem = _aligned_malloc(size, align);
+    return _aligned_malloc(size, align);
 #else
     // aligned_alloc() requires size be a multiple of align. So ensure it is.
     size = ALIGN_NEXT(size, align);
-    void* mem = aligned_alloc(align, size);
+    return aligned_alloc(align, size);
 #endif
 
-    if (mem == nullptr) {
-        const char* ownerName = owner != nullptr ? owner->getName() : "<null>";
-        OSReport("[NEW] OUT OF MEMORY: host allocation of %u bytes (align %u) failed, heap '%s' %p\n",
-                 (unsigned)size, (unsigned)align, ownerName, (void*)owner);
-        OSPanic(__FILE__, __LINE__, "host allocator exhausted");
-    }
-
-    jkrFallbackRegister(mem, size, owner);
-    return mem;
 }
 #endif
 
@@ -709,7 +586,7 @@ void* operator new(size_t size JKR_HEAP_TOKEN_PARAM) noexcept {
     if (sCurrentHeap == NULL) {
         return fallback_alloc(size, 0, false);
     }
-    void* mem = JKRHeap::alloc(size, 4, NULL);
+    void* mem = JKRHeap::alloc(size, alignof(max_align_t), NULL);
     if (mem == nullptr) {
         return fallback_alloc(size, 0, true);
     }
@@ -735,8 +612,7 @@ void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, JKRHeap* heap, int alignmen
     void* mem = JKRHeap::alloc(size, alignment, heap);
 #if PLATFORM_PC
     if (mem == nullptr) {
-        return fallback_alloc(size, abs(alignment), true,
-                              heap != nullptr ? heap : JKRHeap::getCurrentHeap());
+        return fallback_alloc(size, abs(alignment), true);
     }
 #endif
     return mem;
@@ -777,9 +653,11 @@ void operator delete(void* ptr) {
 void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
     if (ptr == NULL)
         return;
+#ifdef HEAP_ANALYSIS
+    HEAP_TRACK_FREE(ptr);
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
-        jkrFallbackUnregister(ptr);
 #if !_WIN32
         free(ptr);
 #else
@@ -799,9 +677,11 @@ void operator delete[](void* ptr) {
 void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
     if (ptr == NULL)
         return;
+#ifdef HEAP_ANALYSIS
+    HEAP_TRACK_FREE(ptr);
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
-        jkrFallbackUnregister(ptr);
 #if !_WIN32
         free(ptr);
 #else
@@ -810,32 +690,6 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
         return;
     }
     JKRHeap::free(ptr, heap);
-}
-#endif
-
-#if PLATFORM_PC
-void* operator new(size_t size) {
-    return fallback_alloc(size, 0, false);
-}
-
-void* operator new[](size_t size) {
-    return fallback_alloc(size, 0, false);
-}
-
-void operator delete(void* ptr) noexcept {
-    ::operator delete(ptr, JKRHeapToken::Dummy);
-}
-
-void operator delete[](void* ptr) noexcept {
-    ::operator delete(ptr, JKRHeapToken::Dummy);
-}
-
-void operator delete(void* ptr, size_t) noexcept {
-    ::operator delete(ptr, JKRHeapToken::Dummy);
-}
-
-void operator delete[](void* ptr, size_t) noexcept {
-    ::operator delete(ptr, JKRHeapToken::Dummy);
 }
 #endif
 
@@ -885,20 +739,6 @@ void strncpyProxy(char* dst, const char* src, size_t count) {
 #endif
 }
 } // namespace
-
-// https://github.com/TwilitRealm/dusklight/blob/a775418c667f748724c24283b9bad62ebe2dc48b/src/helpers/string.cpp#L21
-void SafeStringCopyTruncate(char* buffer, size_t bufSize, const char* src) {
-    if (buffer == src) [[unlikely]] {
-        OSPanic("JKRHeap.cpp", 699, "Cannot copy string to same buffer");
-    }
-
-    if (bufSize == 0) [[unlikely]] {
-        OSPanic("JKRHeap.cpp", 703, "Target buffer cannot be size zero");
-    }
-
-    strncpyProxy(buffer, src, bufSize);
-    buffer[bufSize - 1] = 0;
-}
 
 void JKRHeap::setCurrentHeap(JKRHeap* heap) {
     sCurrentHeap = heap;

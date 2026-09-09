@@ -424,7 +424,7 @@ jmessage_tReference::jmessage_tReference() {
 }
 
 jmessage_tReference::~jmessage_tReference() {
-    delete mpStick;
+    JKR_DELETE(mpStick);
     mpStick = NULL;
 }
 

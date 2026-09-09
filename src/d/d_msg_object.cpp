@@ -551,27 +551,27 @@ int dMsgObject_c::_draw() {
 int dMsgObject_c::_delete() {
     mpResCont->destroyResource_all();
     if (mpScrnDraw != NULL) {
-        delete mpScrnDraw;
+        JKR_DELETE(mpScrnDraw);
         mpScrnDraw = 0;
     }
     mpMsgDt = 0;
     mpMsgRes = 0;
     field_0x12c = 0;
     if (mpOutFont != NULL) {
-        delete mpOutFont;
+        JKR_DELETE(mpOutFont);
         mpOutFont = NULL;
     }
-    delete mpResCont;
+    JKR_DELETE(mpResCont);
     mpResCont = NULL;
-    delete mpRefer;
+    JKR_DELETE(mpRefer);
     mpRefer = NULL;
-    delete mpSeqProc;
+    JKR_DELETE(mpSeqProc);
     mpSeqProc = NULL;
-    delete mpRenProc;
+    JKR_DELETE(mpRenProc);
     mpRenProc = NULL;
-    delete field_0x124;
+    JKR_DELETE(field_0x124);
     field_0x124 = NULL;
-    delete mpMsgString;
+    JKR_DELETE(mpMsgString);
     mpMsgString = NULL;
     if (mpTalkHeap != NULL) {
         mpTalkHeap = NULL;
@@ -1514,11 +1514,11 @@ u16 dMsgObject_c::getStatusLocal() {
 
 void dMsgObject_c::delete_screen(bool param_1) {
     if (mpOutFont != NULL) {
-        delete mpOutFont;
+        JKR_DELETE(mpOutFont);
         mpOutFont = NULL;
     }
     if (mpScrnDraw != NULL) {
-        delete mpScrnDraw;
+        JKR_DELETE(mpScrnDraw);
         mpScrnDraw = NULL;
         if (param_1 && dComIfGp_isHeapLockFlag() == 5)
         {
@@ -1607,7 +1607,7 @@ u8 dMsgObject_c::isSend() {
 }
 
 void dMsgObject_c::readMessageGroupLocal(mDoDvdThd_mountXArchive_c** p_arcMount) {
-#if AVOID_UB
+#if AVOID_UB || PLATFORM_PC
     // largest possible value msgGroup appears to be 99, but just in case
     // we leave enough space to fit INT_MAX
     static char arcName[32];
@@ -2288,6 +2288,11 @@ void dMsgObject_c::setStatus(u16 status) {
 }
 
 u16 dMsgObject_c::getStatus() {
+#if PLATFORM_PC
+    if (dMsgObject_getMsgObjectClass() == NULL) {
+        return 0;
+    }
+#endif
     return dMsgObject_getMsgObjectClass()->getStatusLocal();
 }
 

@@ -289,12 +289,12 @@ J2DWindowMirror J2DWindow::convertMirror(J2DTextureBase texBase) {
 }
 
 J2DWindow::~J2DWindow() {
-    delete field_0x100;
-    delete field_0x104;
-    delete field_0x108;
-    delete field_0x10c;
-    delete mPalette;
-    delete field_0x110;
+    JKR_DELETE(field_0x100);
+    JKR_DELETE(field_0x104);
+    JKR_DELETE(field_0x108);
+    JKR_DELETE(field_0x10c);
+    JKR_DELETE(mPalette);
+    JKR_DELETE(field_0x110);
 }
 
 void J2DWindow::draw(JGeometry::TBox2<f32> const& param_0) {

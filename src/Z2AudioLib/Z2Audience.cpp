@@ -552,7 +552,7 @@ JAIAudible* Z2Audience::newAudible(const JGeometry::TVec3<f32>& pos, JAISoundID 
 }
 
 void Z2Audience::deleteAudible(JAIAudible* audible) {
-    delete audible;
+    JKR_DELETE(audible);
 }
 
 Z2Audible::~Z2Audible() {}
