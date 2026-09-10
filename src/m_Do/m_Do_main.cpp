@@ -745,7 +745,7 @@ extern u8 _e_rodata[];
 #if PLATFORM_WII || PLATFORM_SHIELD
 const int audioHeapSize = 0x169000;
 #else
-const int audioHeapSize = 0x14D800;
+const int audioHeapSize = HEAP_SIZE(0x14D800, 0x29B000);
 #endif
 
 inline void HeapCheck::setHeap(JKRExpHeap* i_heap) {

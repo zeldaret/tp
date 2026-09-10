@@ -651,7 +651,7 @@ void dCamSetup_c::genMessage(JORMContext* ctx) {
     // "Unused"
     ctx->genComboBoxItem("未使用", -1);
     for (i = 0; i < mTypeNum; i++) {
-        ctx->genComboBoxItem((char*)((int)mTypeTable + i * 0x44), i);
+        ctx->genComboBoxItem((char*)((uintptr_t)mTypeTable + i * 0x44), i);
     }
     ctx->endComboBox();
 

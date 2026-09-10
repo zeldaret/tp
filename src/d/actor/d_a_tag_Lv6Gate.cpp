@@ -132,7 +132,7 @@ inline int daTagLv6Gate_c::execute() {
             daPy_getPlayerActorClass()->onShieldBackBone();
 
             if (eventManager.getIsAddvance(cut_index)) {
-                switch (*cut_name) {
+                switch (CUT_TAG(cut_name)) {
                 case '0001': {
                     dComIfGp_getEvent()->setSkipZev(this, "LV6_GATE_APPEAR_SKIP");
 
@@ -200,7 +200,7 @@ inline int daTagLv6Gate_c::execute() {
                 }
             }
 
-            switch (*cut_name) {
+            switch (CUT_TAG(cut_name)) {
             case '0001':
             case '0002':
             case '0003':

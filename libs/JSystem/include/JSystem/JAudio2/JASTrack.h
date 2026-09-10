@@ -48,16 +48,7 @@ struct JASTrack : public JASPoolAllocObject_MultiThreaded<JASTrack> {
         /* 0x4c */ JASTrack* mTrack;
     };
 
-    struct TList : JGadget::TLinkList<JASTrack, -0x240> {
-        TList() : mCallbackRegistered(false) {}
-        void append(JASTrack*);
-        void seqMain();
-        ~TList() {}
-
-        static s32 cbSeqMain(void*);
-
-        /* 0xC */ bool mCallbackRegistered;
-    };
+    struct TList;
 
     struct MoveParam_ {
         // TODO: fix this on debug
@@ -263,6 +254,21 @@ struct JASTrack : public JASPoolAllocObject_MultiThreaded<JASTrack> {
     /* 0x233 */ u8 mGateRate;
     /* 0x234 */ u16 mMixConfig[6];
     /* 0x240 */ JGadget::TLinkListNode field_0x240;
+
+    static const int NodeOffset;
+};
+
+inline const int JASTrack::NodeOffset = -(int)offsetof(JASTrack, field_0x240);
+
+struct JASTrack::TList : JGadget::TLinkList<JASTrack, JASTrack::NodeOffset> {
+    TList() : mCallbackRegistered(false) {}
+    void append(JASTrack*);
+    void seqMain();
+    ~TList() {}
+
+    static s32 cbSeqMain(void*);
+
+    bool mCallbackRegistered;
 };
 
 #endif /* JASTRACK_H */

@@ -977,7 +977,7 @@ BOOL daNpcAshB_c::EvCut_Appear(int i_staffID) {
     int* cut_name = (int*)evtMgr.getMyNowCutName(i_staffID);
 
     if (evtMgr.getIsAddvance(i_staffID)) {
-        switch (*cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0001':
             break;
         case '0002':
@@ -1010,7 +1010,7 @@ BOOL daNpcAshB_c::EvCut_Appear(int i_staffID) {
         }
     }
 
-    switch (*cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001':
     case '0002':
         return TRUE;

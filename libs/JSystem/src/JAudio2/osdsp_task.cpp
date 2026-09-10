@@ -19,7 +19,7 @@ DSPTaskInfo* DSP_prior_task;
 
 extern "C" void __DSPHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext funcContext;
-    __DSPRegs[5] = ((u16)(__DSPRegs[5]) & ~0x28) | 0x80;
+    //__DSPRegs[5] = ((u16)(__DSPRegs[5]) & ~0x28) | 0x80;
     OSClearContext(&funcContext);
     OSSetCurrentContext(&funcContext);
 

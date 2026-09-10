@@ -423,7 +423,7 @@ static void wether_move_sun() {
 #if PLATFORM_PC
         int sun_stay_no = dComIfGp_roomControl_getStayNo();
         if (room != NULL && sun_stay_no >= 0 && sun_stay_no < room->num &&
-            room->m_entries[sun_stay_no] != NULL)
+            room->m_entries[sun_stay_no])
         {
             sunVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[sun_stay_no]);
         }
@@ -601,7 +601,7 @@ static void wether_move_star() {
 #if PLATFORM_PC
             int star_stay_no = dComIfGp_roomControl_getStayNo();
             if (room != NULL && star_stay_no >= 0 && star_stay_no < room->num &&
-                room->m_entries[star_stay_no] != NULL)
+                room->m_entries[star_stay_no])
             {
                 starsVisible = dStage_roomRead_dt_c_GetVrboxswitch(*room->m_entries[star_stay_no]);
             }
@@ -896,7 +896,7 @@ static void wether_move_vrkumo() {
 #if PLATFORM_PC
     int vrkumo_stay_no = dComIfGp_roomControl_getStayNo();
     if (room_p != NULL && vrkumo_stay_no >= 0 && vrkumo_stay_no < room_p->num &&
-        room_p->m_entries[vrkumo_stay_no] != NULL)
+        room_p->m_entries[vrkumo_stay_no])
     {
         var_r31 = dStage_roomRead_dt_c_GetVrboxswitch(*room_p->m_entries[vrkumo_stay_no]);
     }

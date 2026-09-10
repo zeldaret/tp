@@ -282,7 +282,7 @@ void dDrawPath_c::rendering(dDrawPath_c::group_class const* p_group) {
 }
 
 void dDrawPath_c::rendering(dDrawPath_c::floor_class const* p_floor) {
-    if (p_floor->mpGroup != NULL) {
+    if (p_floor->mpGroup) {
         group_class* group = p_floor->mpGroup;
 
         for (int i = 0; i < p_floor->mGroupNum; i++) {

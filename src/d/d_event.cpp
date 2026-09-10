@@ -993,7 +993,9 @@ int dEvt_control_c::Step() {
 
     if (mEventStatus == 2) {
         // "%06d: event: end (%d)"
+#if DEBUG
         OS_REPORT("\x1b[36m%06d: event: 終了 (%d)\n\x1b[m", g_Counter.mCounter0, prevEvId);
+#endif
 
         evtMng->cancelStaff("ALL");
         evtMng->setCameraPlay(0);
@@ -1027,7 +1029,9 @@ int dEvt_control_c::Step() {
         mEventStatus = 2;
 
         // "%06d: event: order info (%d)"
+#if DEBUG
         OS_REPORT("\x1b[36m%06d: event: オーダー受付 (%d)\n\x1b[m", g_Counter.mCounter0, prevEvId);
+#endif
     } else if (mEventStatus == 5 && (chkFlag2(2) || mSkipTimer < 0)) {
         clear_tmpflag_for_message();
     }

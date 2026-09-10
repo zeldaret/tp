@@ -550,7 +550,7 @@ int daNpcTkj_c::cutLv7Start(int i_staffId) {
 
     char* cut_name = evtmng_p->getMyNowCutName(i_staffId);
     if (evtmng_p->getIsAddvance(i_staffId)) {
-        switch (*(u32*)cut_name) {
+        switch (CUT_TAG(cut_name)) {
         case '0001':
             mMotionSeqMngr.setNo(0, -1.0f, 0, 0);
             break;
@@ -575,7 +575,7 @@ int daNpcTkj_c::cutLv7Start(int i_staffId) {
         }
     }
 
-    switch (*(u32*)cut_name) {
+    switch (CUT_TAG(cut_name)) {
     case '0001':
         rt = 1;
         break;

@@ -313,7 +313,7 @@ void dMfm_HIO_c::listenPropertyEvent(const JORPropertyEvent* property) {
     }
     JORFile file;
     JORMContext* mctx;
-    switch (reinterpret_cast<u32>(property->id)) {
+    switch ((u32)reinterpret_cast<uintptr_t>(property->id)) {
     case 0x4000002: {
         int i = 0;
         if (!field_0x8) {

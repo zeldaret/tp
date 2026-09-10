@@ -618,7 +618,7 @@ void daObjTks_c::demo() {
             char* cut_name = eventMgr.getMyNowCutName(staff_id);
 
             if (eventMgr.getIsAddvance(staff_id)) {
-                switch (*(u32*)cut_name) {
+                switch (CUT_TAG(cut_name)) {
                 case '0001':
                 case '0003':
                 case '0004':
@@ -637,7 +637,7 @@ void daObjTks_c::demo() {
                 }
             }
 
-            switch (*(u32*)cut_name) {
+            switch (CUT_TAG(cut_name)) {
             case '0001':
             case '0003':
             case '0004':
@@ -648,7 +648,7 @@ void daObjTks_c::demo() {
                 dComIfGp_setMesgCameraInfoActor(mesg_actor_list[0], mesg_actor_list[1], NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
                 if (talkProc(NULL, 1, mesg_actor_list)) {
-                    if (*(u32*)cut_name == '0001') {
+                    if (CUT_TAG(cut_name) == '0001') {
                         Z2GetAudioMgr()->bgmAllMute(140, 0.0f);
                     }
                     eventMgr.cutEnd(staff_id);
@@ -745,7 +745,7 @@ void daObjTks_c::warp() {
             if (staff_id != -1) {
                 char* cut_name = eventMgr.getMyNowCutName(staff_id);
                 if (eventMgr.getIsAddvance(staff_id)) {
-                    switch (*(u32*)cut_name) {
+                    switch (CUT_TAG(cut_name)) {
                     case '0002':
                         gravity = mpHIO->m.common.gravity;
                         break;
@@ -754,7 +754,7 @@ void daObjTks_c::warp() {
                     }
                 }
 
-                switch (*(u32*)cut_name) {
+                switch (CUT_TAG(cut_name)) {
                 case '0001':
                     eventMgr.cutEnd(staff_id);
                     break;

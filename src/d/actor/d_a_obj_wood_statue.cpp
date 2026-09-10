@@ -452,6 +452,9 @@ int daObjWStatue_c::draw() {
 void daObjWStatue_c::setListStart() {}
 
 int daObjWStatue_c::_delete() {
+#if PLATFORM_PC
+    effectStop();
+#endif
     DeleteBase(dItem_data::getFieldArc(m_itemNo));
 
     #if DEBUG

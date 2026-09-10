@@ -40,7 +40,7 @@ dPnt* dPath_GetPnt(const dPath* path, int pnt_index) {
     JUT_ASSERT(27, path != NULL);
     JUT_ASSERT(28, 0 <= pnt_index && pnt_index < path->m_num);
 
-    if (path == NULL || path->m_points == NULL || pnt_index < 0 || pnt_index >= path->m_num) {
+    if (path == NULL || !path->m_points || pnt_index < 0 || pnt_index >= path->m_num) {
         return NULL;
     }
 

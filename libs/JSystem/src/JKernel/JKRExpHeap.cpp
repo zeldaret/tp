@@ -244,7 +244,7 @@ void* JKRExpHeap::do_alloc(u32 size, int alignment) {
             OSReport_Error("%08X | %08X | %s\n", iter->getStartAddr(), iter->getEndAddr(), iter->getName());
         }
 
-        OSPanic("JKRExpHeap.cpp", 247, "Aborting due to allocation failure!");
+        callErrorHandler(this, size, alignment);
     }
 #else
     if (ptr == NULL) {
@@ -258,6 +258,28 @@ void* JKRExpHeap::do_alloc(u32 size, int alignment) {
     unlock();
 
     return ptr;
+}
+
+u32 JKRExpHeap::getMaxAllocatableSize(int alignment) {
+    int align = alignment < 0 ? -alignment : alignment;
+    if (align < 4) {
+        align = 4;
+    }
+    lock();
+    u32 maxAllocatable = 0;
+    for (CMemBlock* block = mHeadFreeList; block; block = block->mNext) {
+        uintptr_t content = (uintptr_t)block->getContent();
+        u32 offset = ALIGN_PREV(align - 1 + content, align) - content;
+        if (block->size > offset) {
+            u32 available = block->size - offset;
+            available = ALIGN_PREV(available, 4);
+            if (available > maxAllocatable) {
+                maxAllocatable = available;
+            }
+        }
+    }
+    unlock();
+    return maxAllocatable;
 }
 
 static u32 DBfoundSize;

@@ -391,12 +391,10 @@ void dMpath_c::createWork() {
 int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param_2) {
     int var_r6 = 0;
 #if PLATFORM_PC
-    if (i_room == NULL || i_room->mpFloor == NULL) {
+    if (i_room == NULL || !i_room->mpFloor) {
         return 0;
     }
-#endif
-#if PLATFORM_PC
-    if ((uintptr_t)i_room->mpFloor > 0x100000) {
+    if (i_room->mpFloor.isRelocated()) {
 #else
     if ((uintptr_t)i_room->mpFloor >= 0x80000000) {
 #endif
@@ -418,45 +416,70 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
 
         if (group_e->mPolyNum != 0) {
             dDrawPath_c::poly_class* poly_e = &group_e->mpPoly[group_e->mPolyNum - 1];
-            return (uintptr_t)(poly_e->mpData + poly_e->mDataNum) - (uintptr_t)i_room;
+            return (uintptr_t)&poly_e->mpData[poly_e->mDataNum] - (uintptr_t)i_room;
         }
 
         dDrawPath_c::line_class* line_e = &group_e->mpLine[group_e->mLineNum - 1];
-        return (uintptr_t)(line_e->mpData + line_e->mDataNum) - (uintptr_t)i_room;
+        return (uintptr_t)&line_e->mpData[line_e->mDataNum] - (uintptr_t)i_room;
     }
-    
+
+#if PLATFORM_PC
+    i_room->mpFloor.setBase(i_room);
+    i_room->mpFloatData.setBase(i_room);
+#else
     i_room->mpFloor = (dDrawPath_c::floor_class*)((uintptr_t)i_room + (uintptr_t)i_room->mpFloor);
     i_room->mpFloatData = (f32*)((uintptr_t)i_room + (uintptr_t)i_room->mpFloatData);
+#endif
 
     dDrawPath_c::floor_class* floor_p = i_room->mpFloor;
-    int room = (intptr_t)i_room;
+    intptr_t room = (intptr_t)i_room;
     for (int i = 0; i < i_room->mFloorNum; i++) {
+#if PLATFORM_PC
+        floor_p->mpGroup.setBase((void*)room);
+#else
         floor_p->mpGroup = (dDrawPath_c::group_class*)(room + (uintptr_t)floor_p->mpGroup);
+#endif
 
         dDrawPath_c::group_class* group_p = floor_p->mpGroup;
         for (int j = 0; j < floor_p->mGroupNum; j++) {
             var_r6 = (uintptr_t)group_p->mpPoly;
+#if PLATFORM_PC
+            group_p->mpLine.setBase((void*)room);
+#else
             group_p->mpLine = (dDrawPath_c::line_class*)(room + (uintptr_t)group_p->mpLine);
+#endif
 
             dDrawPath_c::line_class* line_p = group_p->mpLine;
             for (int k = 0; k < group_p->mLineNum; k++) {
-                var_r6 = (uintptr_t)(line_p->mpData + line_p->mDataNum);
+                var_r6 = (uintptr_t)&line_p->mpData[line_p->mDataNum];
+#if PLATFORM_PC
+                line_p->mpData.setBase((void*)room);
+#else
                 line_p->mpData = (u16*)(room + (uintptr_t)line_p->mpData);
+#endif
                 line_p++;
             }
 
+#if PLATFORM_PC
+            group_p->mpPoly.setBase((void*)room);
+#else
             group_p->mpPoly = (dDrawPath_c::poly_class*)(room + (uintptr_t)group_p->mpPoly);
-            
+#endif
+
             dDrawPath_c::poly_class* poly_p = group_p->mpPoly;
             for (int l = 0; l < group_p->mPolyNum; l++) {
-                var_r6 = (uintptr_t)(poly_p->mpData + poly_p->mDataNum);
+                var_r6 = (uintptr_t)&poly_p->mpData[poly_p->mDataNum];
+#if PLATFORM_PC
+                poly_p->mpData.setBase((void*)room);
+#else
                 poly_p->mpData = (u16*)(room + (uintptr_t)poly_p->mpData);
+#endif
                 poly_p++;
             }
 
             group_p++;
         }
-        
+
         if (floor_p->mFloorNo < *param_1) {
             *param_1 = floor_p->mFloorNo;
         }

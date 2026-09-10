@@ -62,6 +62,18 @@ public:
 
     union {
         u32 composite_;
+#if PLATFORM_PC
+        struct {
+            u16 waveID;
+            union {
+                u16 value;
+                struct {
+                    u8 groupID;
+                    u8 sectionID;
+                } parts;
+            } type;
+        } info;
+#else
         struct {
             union {
                 u16 value;
@@ -72,6 +84,7 @@ public:
             } type;
             u16 waveID;
         } info;
+#endif
     } id_;
 };
 

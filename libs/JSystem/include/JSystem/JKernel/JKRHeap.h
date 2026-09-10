@@ -72,7 +72,7 @@ public:
     s32 getTotalFreeSize();
     s32 changeGroupID(u8 newGroupId);
     u8 getCurrentGroupId();
-    u32 getMaxAllocatableSize(int alignment);
+    virtual u32 getMaxAllocatableSize(int alignment);
 
     JKRHeap* find(void* ptr) const;
     JKRHeap* findAllHeap(void* ptr) const;

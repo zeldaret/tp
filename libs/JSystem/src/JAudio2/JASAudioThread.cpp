@@ -71,9 +71,13 @@ private:
     BOOL mInterrupts;
 };
 
+#if !PLATFORM_PC
 class JASChannel {
     u8 filler[0x108];
 };
+#else
+#include "JSystem/JAudio2/JASChannel.h"
+#endif
 
 // NONMATCHING location of JASPoolAllocObject_MultiThreaded<JASChannel>
 void* JASAudioThread::run() {

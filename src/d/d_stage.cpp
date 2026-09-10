@@ -1751,7 +1751,7 @@ stage_map_info_class* dStage_roomDt_c::getMapInfo2(int param_0) const {
     stage_map_info_dummy_class* map_info_p = NULL;
     map_info_p = getMapInfoBase();
 
-    if (map_info_p == NULL || map_info_p->num == 0 || map_info_p->m_entries == NULL) {
+    if (map_info_p == NULL || map_info_p->num == 0 || !map_info_p->m_entries) {
         return NULL;
     }
 
@@ -1776,7 +1776,7 @@ stage_map_info_class* dStage_stageDt_c::getMapInfo2(int param_0) const {
     stage_map_info_dummy_class* map_info_p = NULL;
     map_info_p = getMapInfoBase();
 
-    if (map_info_p == NULL || map_info_p->num == 0 || map_info_p->m_entries == NULL) {
+    if (map_info_p == NULL || map_info_p->num == 0 || !map_info_p->m_entries) {
         return NULL;
     }
 
@@ -2088,19 +2088,18 @@ static int dStage_doorInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
 static int dStage_roomReadInit(dStage_dt_c* i_stage, void* i_data, int param_2, void* param_3) {
     UNUSED(param_2);
     roomRead_class* p_node = (roomRead_class*)((int*)i_data + 1);
+#if PLATFORM_PC
+    OFFSET_PTR(roomRead_data_class)* rtbl = (OFFSET_PTR(roomRead_data_class)*)p_node->m_entries;
+#else
     roomRead_data_class** rtbl = p_node->m_entries;
+#endif
 
     i_stage->setRoom(p_node);
 
     for (int i = 0; i < p_node->num; i++) {
 #if PLATFORM_PC
-        uintptr_t dataBase = (uintptr_t)param_3;
-        if ((uintptr_t)rtbl[i] < dataBase) {
-            rtbl[i] = (roomRead_data_class*)((uintptr_t)rtbl[i] + dataBase);
-        }
-        if ((uintptr_t)rtbl[i]->m_rooms < dataBase) {
-            rtbl[i]->m_rooms = (u8*)((uintptr_t)rtbl[i]->m_rooms + dataBase);
-        }
+        rtbl[i].setBase(param_3);
+        rtbl[i]->m_rooms.setBase(param_3);
 #else
         if ((intptr_t)rtbl[i] < 0x80000000) {
             rtbl[i] = (roomRead_data_class*)((intptr_t)rtbl[i] + (intptr_t)param_3);
@@ -2139,9 +2138,7 @@ static int dStage_pathInfoInit(dStage_dt_c* i_stage, void* i_data, int entryNum,
 
     for (int i = 0; i < path_c->num; i++) {
 #if PLATFORM_PC
-        if ((uintptr_t)path->m_points < (uintptr_t)i_stage->getPntInf()->m_pnt_offset) {
-            path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
-        }
+        path->m_points.setBase(i_stage->getPntInf()->m_pnt_offset);
 #else
         if ((uintptr_t)path->m_points < 0x80000000) {
             path->m_points = (dPnt*)((uintptr_t)path->m_points + i_stage->getPntInf()->m_pnt_offset);
@@ -2170,15 +2167,13 @@ static int dStage_rpatInfoInit(dStage_dt_c* i_stage, void* i_data, int i_num, vo
     i_stage->setPath2Info(pStagePath);
     for (s32 i = 0; i < pStagePath->num; pPath++, i++, (void)0) {
 #if PLATFORM_PC
-        if ((uintptr_t)pPath->m_points >= (uintptr_t)i_stage->getPnt2Inf()->m_pnt_offset) {
-            continue;
-        }
+        pPath->m_points.setBase(i_stage->getPnt2Inf()->m_pnt_offset);
 #else
         if ((uintptr_t)pPath->m_points >= 0x80000000) {
             continue;
         }
-#endif
         pPath->m_points = (dPnt*)((uintptr_t)pPath->m_points + i_stage->getPnt2Inf()->m_pnt_offset);
+#endif
     }
     return 1;
 }
@@ -2339,9 +2334,7 @@ static void dStage_dt_c_offsetToPtr(void* i_data) {
     for (int i = 0; i < file->m_chunkCount; i++) {
         JUT_ASSERT(3381, p_tno->m_offset != 0);
 #if PLATFORM_PC
-        if (p_tno->m_offset != 0 && p_tno->m_offset < (uintptr_t)i_data) {
-            p_tno->m_offset += (uintptr_t)i_data;
-        }
+        p_tno->m_offset.setBase(i_data);
 #else
         if (p_tno->m_offset != 0 && p_tno->m_offset < 0x80000000) {
             p_tno->m_offset += (uintptr_t)i_data;
@@ -2852,7 +2845,7 @@ int dStage_RoomCheck(cBgS_GndChk* gndChk) {
         if (room_data == NULL) {
             return 1;
         }
-        if (room_data->m_rooms == NULL) {
+        if (!room_data->m_rooms) {
             return 1;
         }
 #endif

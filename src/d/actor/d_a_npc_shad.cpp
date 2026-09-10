@@ -1707,7 +1707,7 @@ BOOL daNpcShad_c::EvCut_ToChantSpell1(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
             case '0002':
                 setLookMode(LOOK_NONE, NULL, NULL);
@@ -1762,7 +1762,7 @@ BOOL daNpcShad_c::EvCut_ToChantSpell1(int i_cutIndex) {
     }
 
     cXyz sp30;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (!step(fopAcM_searchPlayerAngleY(this), MOT_STEP, 15.0f)) {
                 break;
@@ -1849,7 +1849,7 @@ BOOL daNpcShad_c::EvCut_ToChantSpell2(int i_cutIndex) {
     daCstaF_c* statue;
 
     if (eventManager->getIsAddvance(i_cutIndex) != 0) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0002':
                 dComIfGs_setItem(SLOT_22, 0xFF);
                 mTurnMode = 0;
@@ -1934,7 +1934,7 @@ BOOL daNpcShad_c::EvCut_ToChantSpell2(int i_cutIndex) {
     }
 
     cXyz sp30;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0002':
             if (step(fopAcM_searchPlayerAngleY(this), MOT_STEP, 15.0f)) {
                 setExpression(EXPR_NONE, -1.0f);
@@ -2007,7 +2007,7 @@ BOOL daNpcShad_c::EvCut_ToChantSpell2Skip(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 return TRUE;
 
@@ -2045,7 +2045,7 @@ BOOL daNpcShad_c::EvCut_DiscoveryCannon(int i_cutIndex) {
     int* angle;
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 Z2GetAudioMgr()->bgmStreamPrepare(0x200007C);
@@ -2117,7 +2117,7 @@ BOOL daNpcShad_c::EvCut_DiscoveryCannon(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0003':
             return TRUE;
@@ -2162,7 +2162,7 @@ BOOL daNpcShad_c::EvCut_DiscoveryCannonSkip(int i_cutIndex) {
     int* angle;
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 return TRUE;
 
@@ -2200,7 +2200,7 @@ BOOL daNpcShad_c::EvCut_Disappear(int i_cutIndex) {
     int* angle;
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_getEvent()->startCheckSkipEdge(this);
                 // fallthrough
@@ -2274,7 +2274,7 @@ BOOL daNpcShad_c::EvCut_Disappear(int i_cutIndex) {
     }
 
     cXyz* pos2;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (fopAcM_searchPlayerAngleY(this) == mCurAngle.y) {
                 if (talkProc(NULL, TRUE, NULL)) {
@@ -2328,7 +2328,7 @@ BOOL daNpcShad_c::EvCut_DisappearSkip(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 return TRUE;
 
@@ -2356,7 +2356,7 @@ BOOL daNpcShad_c::EvCut_CallBack(int i_cutIndex) {
     cXyz sp30;
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 sp30.set(4100.0f, -1520.0f, -3855.8125f);
                 setAngle(cLib_targetAngleY(&current.pos, &sp30));
@@ -2382,7 +2382,7 @@ BOOL daNpcShad_c::EvCut_CallBack(int i_cutIndex) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return TRUE;
 
@@ -2406,7 +2406,7 @@ BOOL daNpcShad_c::EvCut_WiretapSponsor(int i_cutIndex) {
     int* cutName = (int*)eventManager->getMyNowCutName(i_cutIndex);
 
     if (eventManager->getIsAddvance(i_cutIndex)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 dComIfGp_setMesgCameraInfoActor(actors[0], actors[1], actors[2], actors[3], NULL, NULL, NULL, NULL, NULL, NULL);
                 initTalk(field_0xe14, (fopAc_ac_c**)&actors[0]);
@@ -2428,7 +2428,7 @@ BOOL daNpcShad_c::EvCut_WiretapSponsor(int i_cutIndex) {
     }
 
     fopAc_ac_c* talkPartner;
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (talkProc(NULL, TRUE, (fopAc_ac_c**)&actors[0])) {
                 return TRUE;

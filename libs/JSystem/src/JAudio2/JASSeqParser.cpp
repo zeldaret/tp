@@ -541,7 +541,47 @@ s32 JASSeqParser::cmdEnvScaleSet(JASTrack* param_0, u32* param_1) {
 
 
 s32 JASSeqParser::cmdEnvSet(JASTrack* param_0, u32* param_1) {
-    param_0->setOscTable(param_1[0], (JASOscillator::Point*)param_0->getSeqCtrl()->getAddr(param_1[1]));
+    JASOscillator::Point* table =
+        (JASOscillator::Point*)param_0->getSeqCtrl()->getAddr(param_1[1]);
+#if PLATFORM_PC
+    static const void* seen[256];
+    static JASOscillator::Point* copies[256];
+    static int seenCount = 0;
+    JASOscillator::Point* converted = NULL;
+    for (int i = 0; i < seenCount; i++) {
+        if (seen[i] == table) {
+            converted = copies[i];
+            break;
+        }
+    }
+    if (converted == NULL) {
+        const u8* src = (const u8*)table;
+        int count = 0;
+        while (count < 128) {
+            const u8* e = src + count * sizeof(JASOscillator::Point);
+            s16 mode = (s16)((e[0] << 8) | e[1]);
+            count++;
+            if (mode >= 0x0D) {
+                break;
+            }
+        }
+        converted = new JASOscillator::Point[count];
+        for (int i = 0; i < count; i++) {
+            const u8* e = src + i * sizeof(JASOscillator::Point);
+            converted[i].mEnvelopeMode = (s16)((e[0] << 8) | e[1]);
+            converted[i].mTime = (s16)((e[2] << 8) | e[3]);
+            converted[i].mValue = (s16)((e[4] << 8) | e[5]);
+        }
+        if (seenCount < 256) {
+            seen[seenCount] = table;
+            copies[seenCount] = converted;
+            seenCount++;
+        }
+    }
+    param_0->setOscTable(param_1[0], converted);
+#else
+    param_0->setOscTable(param_1[0], table);
+#endif
     return 0;
 }
 
@@ -614,8 +654,17 @@ s32 JASSeqParser::cmdNop(JASTrack* param_0, u32* param_1) {
 }
 
 s32 JASSeqParser::cmdFIRSet(JASTrack* param_0, u32* param_1) {
+#if PLATFORM_PC
+    u8* addr = (u8*)param_0->getSeqCtrl()->getAddr(param_1[0]);
+    s16 fir[8];
+    for (int i = 0; i < 8; i++) {
+        fir[i] = (s16)((addr[i * 2] << 8) | addr[i * 2 + 1]);
+    }
+    param_0->setFIR(fir);
+#else
     s16* addr = (s16*)param_0->getSeqCtrl()->getAddr(param_1[0]);
     param_0->setFIR(addr);
+#endif
     return 0;
 }
 
@@ -895,12 +944,21 @@ s32 JASSeqParser::execNoteOnGate(JASTrack* param_0, u32 param_1, u32 param_2, u3
     } tmp;
     tmp.val = param_4;
     int r31 = 0;
+#if PLATFORM_PC
+    if (param_4 & 0x40) {
+        r31 |= 2;
+    }
+    if (param_4 & 0x80) {
+        r31 |= 1;
+    }
+#else
     if (tmp.bits.bit1) {
         r31 |= 2;
     }
     if (tmp.bits.bit0) {
         r31 |= 1;
     }
+#endif
     if (param_3 == 0) {
         r31 |= 4;
     }

@@ -1,7 +1,6 @@
 #ifndef JASCHANNEL_H
 #define JASCHANNEL_H
 
-#include "JSystem/JAudio2/JASDSPInterface.h"
 #include "JSystem/JAudio2/JASHeapCtrl.h"
 #include "JSystem/JAudio2/JASLfo.h"
 #include "JSystem/JAudio2/JASOscillator.h"
@@ -9,7 +8,7 @@
 #include "JSystem/JAudio2/JASWaveInfo.h"
 #include <dolphin/os.h>
 
-struct JASDSPChannel;
+class JASDSPChannel;
 
 namespace JASDsp {
     struct TChannel;
@@ -51,12 +50,12 @@ public:
 
 /**
  * @ingroup jsystem-jaudio
- * 
+ *
  */
 class JASChannel : public JASPoolAllocObject_MultiThreaded<JASChannel> {
 public:
     typedef void (*Callback)(u32, JASChannel*, JASDsp::TChannel*, void*);
-    static const int BUSOUT_CPUCH = DSP_OUTPUT_CHANNELS;
+    static const int BUSOUT_CPUCH = 6;
     static const int OSC_NUM = 2;
 
     enum CallbackType {
@@ -81,9 +80,15 @@ public:
     union MixConfig {
         u16 whole;
         struct {
+#ifdef PLATFORM_PC
+            u8 lower1 : 4;
+            u8 lower0 : 4;
+            u8 upper;
+#else
             u8 upper;
             u8 lower0 : 4;
             u8 lower1 : 4;
+#endif
         } parts;
     };
 
@@ -131,7 +136,12 @@ public:
     void setInitPitch(f32 param_0) { mSoundParams.mPitch = param_0; }
     void setInitPan(f32 param_0) { mSoundParams.mPan = param_0; }
     void setInitDolby(f32 param_0) { mSoundParams.mDolby = param_0; }
-    void setKey(s32 param_0) { mKey = param_0; }
+    void setKey(s32 param_0) {
+        mKey = param_0;
+        mKeySweep = 0.0f;
+        mKeySweepTarget = 0.0f;
+        mKeySweepCount = 0;
+    }
     void setVelocity(u32 param_0) { mVelocity = param_0; }
     void setSkipSamples(u32 param_0) { mSkipSamples = param_0; }
     bool isDolbyMode() const { return mMixConfig[0].whole == 0xffff; }
@@ -161,9 +171,9 @@ public:
         JASWaveInfo mWaveInfo;
     } field_0xdc;
     union {
-        u32 mWaveAramAddress;
-        u32 mOscillatorSomething;
-        u32 field_0x104;
+        uintptr_t mWaveAramAddress;
+        uintptr_t mOscillatorSomething;
+        uintptr_t field_0x104;
     };
 
     static OSMessageQueue sBankDisposeMsgQ;

@@ -10,6 +10,9 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 
 void dPa_cleanupGX();
+#if PLATFORM_PC
+void dPa_cutCallBackInProcess(const void*, u32);
+#endif
 
 class J3DAnmTexPattern;
 class J3DModel;
@@ -312,6 +315,9 @@ public:
             BOOL isActive() { return mStatus & 1; }
             u16 getNameId() { return mNameId; }
             dPa_levelEcallBack* getCallback() { return mCallback; }
+#if PLATFORM_PC
+            void discardCallback() { mCallback = NULL; }
+#endif
 
         private:
             /* 0x00 */ u32 mId;
@@ -334,6 +340,9 @@ public:
         u32 entry(u16, JPABaseEmitter*, dPa_levelEcallBack*);
         void addTable(dPa_control_c::level_c::emitter_c*);
         void cutTable(dPa_control_c::level_c::emitter_c*);
+#if PLATFORM_PC
+        void cutCallBackInRange(const void*, const void*);
+#endif
 
         static const int EMITTER_MAX = 0x80;
 
@@ -383,6 +392,9 @@ public:
                                       cXyz const*);
     u16 setCommonPoly(u32*, cBgS_PolyInfo*, cXyz const*, cXyz const*,
                                       dKy_tevstr_c const*, u32, u32, csXyz const*, cXyz const*, s8);
+#if PLATFORM_PC
+    void cutCallBackInRange(const void*, u32);
+#endif
 
     void forceOnEventMove(u32 param_0) { field_0x210.forceOnEventMove(param_0); }
     JPABaseEmitter* getEmitter(u32 param_0) { return field_0x210.getEmitter(param_0); }

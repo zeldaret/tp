@@ -361,9 +361,21 @@ u8 JKRHeap::getCurrentGroupId() {
 }
 
 u32 JKRHeap::getMaxAllocatableSize(int alignment) {
+    int align = alignment < 0 ? -alignment : alignment;
+    if (align < 4) {
+        align = 4;
+    }
     uintptr_t maxFreeBlock = (uintptr_t)getMaxFreeBlock();
-    uintptr_t ptrOffset = (alignment - 1) & alignment - (maxFreeBlock & (MEM_BLOCK_SIZE - 1));
-    return ~(alignment - 1) & (getFreeSize() - ptrOffset);
+    if (!maxFreeBlock) {
+        return 0;
+    }
+    uintptr_t content = maxFreeBlock + sizeof(void*) * 2;
+    uintptr_t ptrOffset = ALIGN_PREV(align - 1 + content, align) - content;
+    s32 freeSize = getFreeSize();
+    if (freeSize <= (s32)ptrOffset) {
+        return 0;
+    }
+    return ALIGN_PREV((u32)(freeSize - ptrOffset), align);
 }
 
 JKRHeap* JKRHeap::findFromRoot(void* ptr) {
@@ -569,11 +581,15 @@ static void* fallback_alloc(size_t size, size_t align, bool log=true) {
     // _aligned_free() or regular free().
     return _aligned_malloc(size, align);
 #else
-    // aligned_alloc() requires size be a multiple of align. So ensure it is.
-    size = ALIGN_NEXT(size, align);
-    return aligned_alloc(align, size);
+    // POSIX posix_memalign requires alignment to be a multiple of sizeof(void*).
+    void* mem = nullptr;
+    size_t actual_align = std::max(align, sizeof(void*));
+    size = ALIGN_NEXT(size, actual_align);
+    if (posix_memalign(&mem, actual_align, size) != 0) {
+        mem = nullptr;
+    }
+    return mem;
 #endif
-
 }
 #endif
 
@@ -656,6 +672,12 @@ void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #ifdef HEAP_ANALYSIS
     HEAP_TRACK_FREE(ptr);
 #endif
+#if PLATFORM_PC
+    if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+        _aligned_free(ptr);
+        return;
+    }
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
 #if !_WIN32
@@ -680,6 +702,12 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #ifdef HEAP_ANALYSIS
     HEAP_TRACK_FREE(ptr);
 #endif
+#if PLATFORM_PC
+    if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+        _aligned_free(ptr);
+        return;
+    }
+#endif
     JKRHeap* heap = JKRHeap::findFromRoot(ptr);
     if (heap == NULL) {
 #if !_WIN32
@@ -690,6 +718,32 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
         return;
     }
     JKRHeap::free(ptr, heap);
+}
+#endif
+
+#if PLATFORM_PC
+void* operator new(size_t size) {
+    return fallback_alloc(size, 0, false);
+}
+
+void* operator new[](size_t size) {
+    return fallback_alloc(size, 0, false);
+}
+
+void operator delete(void* ptr) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete[](void* ptr) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete(void* ptr, size_t) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
+}
+
+void operator delete[](void* ptr, size_t) noexcept {
+    ::operator delete(ptr, JKRHeapToken::Dummy);
 }
 #endif
 

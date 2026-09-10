@@ -1441,15 +1441,11 @@ static int phase_4(dScnPly_c* i_this) {
     dComIfGd_setViewport(NULL);
     dComIfGd_setView(NULL);
 
-#if PLATFORM_PC
-    JKRExpHeap* heap = fopMsgM_createExpHeap(0xBF800, NULL);
-#else
-    JKRExpHeap* heap = fopMsgM_createExpHeap(0xBB800, NULL);
-#endif
+    JKRExpHeap* heap = fopMsgM_createExpHeap(HEAP_SIZE(0xBB800, 0x177000), NULL);
     JUT_ASSERT(2704, heap != NULL);
     dComIfGp_setExpHeap2D(heap);
 
-    JKRExpHeap* heap2 = fopMsgM_createExpHeap(0xA800, NULL);
+    JKRExpHeap* heap2 = fopMsgM_createExpHeap(HEAP_SIZE(0xA800, 0x15000), NULL);
     JUT_ASSERT(2709, heap2 != NULL);
     dComIfGp_setMsgExpHeap(heap2);
 
@@ -1577,7 +1573,9 @@ static int phase_6(dScnPly_c* i_this) {
 
         if (phase_state == cPhs_COMPLEATE_e) {
             dylPreLoadTime1 = OSGetTime();
+#if DEBUG
             OS_REPORT("\x1b[32mダイナミックリンクプリロード %lld ms\n\x1b[m", OSTicksToMilliseconds(dylPreLoadTime1 - dylPreLoadTime0));
+#endif
         }
 
         return phase_state;

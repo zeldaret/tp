@@ -22,13 +22,13 @@ public:
     /* 0x0C */ u16 mClusterVertexNum;
     /* 0x0E */ u16 mVtxPosNum;
     /* 0x10 */ u16 mVtxNrmNum;
-    /* 0x14 */ void* mClusterPointer;
-    /* 0x18 */ void* mClusterKeyPointer;
-    /* 0x1C */ void* mClusterVertex;
-    /* 0x20 */ void* mVtxPos;
-    /* 0x24 */ void* mVtxNrm;
-    /* 0x28 */ void* mClusterName;
-    /* 0x2C */ void* mClusterKeyName;
+    /* 0x14 */ void32_t mClusterPointer;
+    /* 0x18 */ void32_t mClusterKeyPointer;
+    /* 0x1C */ void32_t mClusterVertex;
+    /* 0x20 */ void32_t mVtxPos;
+    /* 0x24 */ void32_t mVtxNrm;
+    /* 0x28 */ void32_t mClusterName;
+    /* 0x2C */ void32_t mClusterKeyName;
 };
 
 /**

@@ -29,14 +29,23 @@ public:
     }
 
     u32 get24(u32 param_0) const {
+#if PLATFORM_PC
+        return BSWAP32(*(u32*)(mBase + param_0 - 1)) & 0xffffff;
+#else
         return (*(u32*)(mBase + param_0 - 1)) & 0xffffff;
+#endif
     }
 
     u32* getBase() { return (u32*)mBase; }
     void* getAddr(u32 param_0) { return mBase + param_0; }
     u8 getByte(u32 param_0) const { return *(mBase + param_0); }
+#if PLATFORM_PC
+    u16 get16(u32 param_0) const { return BSWAP16(*(u16*)(mBase + param_0)); }
+    u32 get32(u32 param_0) const { return BSWAP32(*(u32*)(mBase + param_0)); }
+#else
     u16 get16(u32 param_0) const { return *(u16*)(mBase + param_0); }
     u32 get32(u32 param_0) const { return *(u32*)(mBase + param_0); }
+#endif
     u8* getCur() { return mCurPos; }
     u32 readByte() { return *mCurPos++; }
     u32 read16() {
@@ -45,7 +54,11 @@ public:
 #else
         u16* value = (u16*)mCurPos;
         mCurPos += 2;
+#if PLATFORM_PC
+        return BSWAP16(*value);
+#else
         return *value;
+#endif
 #endif
     }
     u32 read24() {
@@ -55,7 +68,11 @@ public:
 #else
         u32* value = (u32*)mCurPos;
         mCurPos += 4;
+#if PLATFORM_PC
+        return BSWAP32(*value) & 0x00ffffff;
+#else
         return (*value) & 0x00ffffff;
+#endif
 #endif
     }
     u16 getLoopCount() const { 

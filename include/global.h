@@ -73,10 +73,26 @@
 #define DEBUG 0
 #endif
 
+#if TARGET_ARCHITECTURE == TARGET_64BIT || defined(PLATFORM_PC)
+typedef u32 void32_t;
+#else
+typedef void* void32_t;
+#endif
+
+#ifdef __cplusplus
+static_assert(sizeof(void32_t) == 4, "void32_t must stay 4 bytes, structs are overlaid on file data");
+#endif
+
 #define MSL_INLINE inline
 
 #define ARRAY_SIZE(o) (s32)(sizeof(o) / sizeof(o[0]))
 #define ARRAY_SIZEU(o) (sizeof(o) / sizeof(o[0]))
+
+#if PLATFORM_PC
+#define HEAP_SIZE(gcn, pc) (pc)
+#else
+#define HEAP_SIZE(gcn, pc) (gcn)
+#endif
 
 // Align X to the previous N bytes (N must be power of two)
 #define ALIGN_PREV(X, N) ((X) & ~((N)-1))

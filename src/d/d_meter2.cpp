@@ -27,17 +27,9 @@
 int dMeter2_c::_create() {
     stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
     if (dStage_stagInfo_GetUpButton(stag_info) == 1) {
-#if PLATFORM_PC
-        mpHeap = fopMsgM_createExpHeap(0x5E400, NULL);
-#else
-        mpHeap = fopMsgM_createExpHeap(0x5A400, NULL);
-#endif
+        mpHeap = fopMsgM_createExpHeap(HEAP_SIZE(0x5A400, 0xA0000), NULL);
     } else {
-#if PLATFORM_PC
-        mpHeap = fopMsgM_createExpHeap(0x64800, NULL);
-#else
-        mpHeap = fopMsgM_createExpHeap(0x60800, NULL);
-#endif
+        mpHeap = fopMsgM_createExpHeap(HEAP_SIZE(0x60800, 0xC1000), NULL);
     }
 
     JKRHeap* heap = mDoExt_setCurrentHeap(mpHeap);
@@ -239,7 +231,7 @@ int dMeter2_c::_create() {
     dMeter2Info_setMeterMapClass(mpMap);
 
     mpHeap->getTotalFreeSize();
-    mpSubHeap = fopMsgM_createExpHeap(0x5000, mpHeap);
+    mpSubHeap = fopMsgM_createExpHeap(HEAP_SIZE(0x5000, 0x6500), mpHeap);
     field_0x108 = NULL;
     mpSubContents = NULL;
     mpSubSubContents = NULL;

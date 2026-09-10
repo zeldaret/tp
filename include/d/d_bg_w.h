@@ -6,6 +6,7 @@
 #include "d/d_bg_w_base.h"
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
+#include "helpers/offset_ptr.h"
 
 class cBgS_GrpPassChk;
 class cBgS_PolyPassChk;
@@ -79,7 +80,7 @@ struct cBgD_Tree_t {
 };  // Size: 0x14
 
 struct cBgD_Grp_t {
-    /* 0x00 */ char* m_name;
+    /* 0x00 */ OFFSET_PTR(char) m_name;
     /* 0x04 */ cXyz m_scale;
     /* 0x10 */ csXyz m_rotation;
     /* 0x18 */ cXyz m_translation;
@@ -93,18 +94,18 @@ struct cBgD_Grp_t {
 }; // Size: 0x34
 
 struct cBgD_t {
-    /* 0x00 */ int m_v_num;                // vertex num
-    /* 0x04 */ cBgD_Vtx_t* m_v_tbl;        // vertex table
-    /* 0x08 */ int m_t_num;                // triangle num
-    /* 0x0C */ cBgD_Tri_t* m_t_tbl;        // triangle table
+    /* 0x00 */ int m_v_num;                     // vertex num
+    /* 0x04 */ OFFSET_PTR(cBgD_Vtx_t) m_v_tbl;  // vertex table
+    /* 0x08 */ int m_t_num;                     // triangle num
+    /* 0x0C */ OFFSET_PTR(cBgD_Tri_t) m_t_tbl;  // triangle table
     /* 0x10 */ int m_b_num;
-    /* 0x14 */ cBgD_Blk_t* m_b_tbl;
+    /* 0x14 */ OFFSET_PTR(cBgD_Blk_t) m_b_tbl;
     /* 0x18 */ int m_tree_num;
-    /* 0x1C */ cBgD_Tree_t* m_tree_tbl;
+    /* 0x1C */ OFFSET_PTR(cBgD_Tree_t) m_tree_tbl;
     /* 0x20 */ int m_g_num;
-    /* 0x24 */ cBgD_Grp_t* m_g_tbl;
+    /* 0x24 */ OFFSET_PTR(cBgD_Grp_t) m_g_tbl;
     /* 0x28 */ int m_ti_num;
-    /* 0x2C */ cBgD_Ti_t* m_ti_tbl;
+    /* 0x2C */ OFFSET_PTR(cBgD_Ti_t) m_ti_tbl;
     /* 0x30 */ int mFlags;
 };
 

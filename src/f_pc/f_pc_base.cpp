@@ -14,6 +14,9 @@
 #include "f_pc/f_pc_profile.h"
 #include "f_pc/f_pc_debug_sv.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
+#if PLATFORM_PC
+#include "d/d_particle.h"
+#endif
 
 BOOL fpcBs_Is_JustOfType(int i_typeA, int i_typeB) {
     if (i_typeB == i_typeA) {
@@ -87,6 +90,12 @@ int fpcBs_Delete(base_process_class* i_proc) {
         result = fpcMtd_Delete(i_proc->methods, i_proc);
         if (result == 1) {
             s16 profname = i_proc->profname;
+#if PLATFORM_PC
+            if (i_proc->profile != NULL) {
+                dPa_cutCallBackInProcess(
+                    i_proc, i_proc->profile->process_size + i_proc->profile->unk_size);
+            }
+#endif
             fpcBs_DeleteAppend(i_proc);
             i_proc->type = 0;
             cMl::free(i_proc);

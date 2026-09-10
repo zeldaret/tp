@@ -4,6 +4,13 @@
 #include "global.h"
 #include "f_pc/f_pc_base.h"
 
+#if PLATFORM_PC
+#define CUT_TAG(p) ((int)(((u32)((const u8*)(p))[0] << 24) | ((u32)((const u8*)(p))[1] << 16) | \
+                          ((u32)((const u8*)(p))[2] << 8) | (u32)((const u8*)(p))[3]))
+#else
+#define CUT_TAG(p) (*(int*)(p))
+#endif
+
 struct msg_class;
 
 struct event_binary_data_header {

@@ -11,6 +11,31 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include "JSystem/JSupport/JSupport.h"
 
+#if PLATFORM_PC
+#include <map>
+#include <string>
+#include <cstring>
+#include <cstdio>
+#include "rainfall/utility/helpers.hpp"
+
+extern "C" const char* DVDGetPathFromEntrynum(s32 entryNum);
+extern "C" const char* DVDGetRoot();
+extern u32 PC_PlayAST(const char* filename, bool loop);
+extern void PC_StopAST(u32 token);
+extern void PC_FadeOutAST(u32 token, u16 directRelease);
+extern void PC_PauseAST(bool paused);
+extern bool PC_IsASTPlaying();
+extern void PC_SetASTVolume(u32 token, f32 volume);
+
+namespace {
+struct PcAstSlot {
+    u32 token;
+    char path[512];
+};
+std::map<JASAramStream*, PcAstSlot> s_pcAstSlots;
+}
+#endif
+
 JASTaskThread* JASAramStream::sLoadThread;
 
 u8* JASAramStream::sReadBuffer;
@@ -88,7 +113,7 @@ JASAramStream::JASAramStream() {
     }
 }
 
-void JASAramStream::init(u32 aramAddress, u32 aramSize, StreamCallback i_callback, void* i_callbackData) {
+void JASAramStream::init(uintptr_t aramAddress, u32 aramSize, StreamCallback i_callback, void* i_callbackData) {
     JUT_ASSERT(153, sReadBuffer != NULL);
     mAramAddress = aramAddress;
     mAramSize = aramSize;
@@ -118,6 +143,32 @@ bool JASAramStream::prepare(s32 param_0, int param_1) {
         JUT_WARN(240, "%s", "DVDFastOpen Failed");
         return false;
     }
+#if PLATFORM_PC
+    {
+        const char* gamePath = DVDGetPathFromEntrynum(param_0);
+        if (gamePath != NULL) {
+            PcAstSlot& slot = s_pcAstSlots[this];
+            const char* root = DVDGetRoot();
+            const char* rel = gamePath[0] == '/' ? gamePath + 1 : gamePath;
+            if (strncmp(rel, "files/", 6) == 0 || strncmp(rel, "files\\", 6) == 0) {
+                snprintf(slot.path, sizeof(slot.path), "%s/%s", root, rel);
+            } else {
+                snprintf(slot.path, sizeof(slot.path), "%s/files/%s", root, rel);
+            }
+#ifdef _WIN32
+            for (char* p = slot.path; *p; p++) {
+                if (*p == '/') {
+                    *p = '\\';
+                }
+            }
+#else
+            std::string normalized = rainfall::utils::normalizePathCasing(slot.path);
+            snprintf(slot.path, sizeof(slot.path), "%s", normalized.c_str());
+#endif
+            slot.token = 0;
+        }
+    }
+#endif
     if (!JASDriver::registerSubFrameCallback(channelProcCallback, this)) {
         JUT_WARN(245, "%s", "registerSubFrameCallback Failed");
         return false;
@@ -151,6 +202,9 @@ bool JASAramStream::stop(u16 param_0) {
 }
 
 bool JASAramStream::pause(bool param_0) {
+#if PLATFORM_PC
+    PC_PauseAST(param_0);
+#endif
     OSMessage msg = param_0 ? (OSMessage)2 : (OSMessage)3;
     if (!OSSendMessage(&field_0x000, msg, OS_MESSAGE_NOBLOCK)) {
         JUT_WARN(308, "%s", "OSSendMessage Failed");
@@ -240,6 +294,21 @@ bool JASAramStream::headerLoad(u32 aramSize, int param_1) {
         return false;
     }
     Header* header = (Header*)sReadBuffer;
+#if PLATFORM_PC
+    {
+        const u8* raw = sReadBuffer;
+        header->tag = ((u32)raw[0x00] << 24) | ((u32)raw[0x01] << 16) | ((u32)raw[0x02] << 8) | raw[0x03];
+        header->soundBlockSize = ((u32)raw[0x04] << 24) | ((u32)raw[0x05] << 16) | ((u32)raw[0x06] << 8) | raw[0x07];
+        header->bits = (u16)(((u16)raw[0x0a] << 8) | raw[0x0b]);
+        header->channels = (u16)(((u16)raw[0x0c] << 8) | raw[0x0d]);
+        header->loop = (u16)(((u16)raw[0x0e] << 8) | raw[0x0f]);
+        header->mSampleRate = (int)(((u32)raw[0x10] << 24) | ((u32)raw[0x11] << 16) | ((u32)raw[0x12] << 8) | raw[0x13]);
+        header->mSampleCount = ((u32)raw[0x14] << 24) | ((u32)raw[0x15] << 16) | ((u32)raw[0x16] << 8) | raw[0x17];
+        header->loop_start = (int)(((u32)raw[0x18] << 24) | ((u32)raw[0x19] << 16) | ((u32)raw[0x1a] << 8) | raw[0x1b]);
+        header->loop_end = (int)(((u32)raw[0x1c] << 24) | ((u32)raw[0x1d] << 16) | ((u32)raw[0x1e] << 8) | raw[0x1f]);
+        header->block_size = ((u32)raw[0x20] << 24) | ((u32)raw[0x21] << 16) | ((u32)raw[0x22] << 8) | raw[0x23];
+    }
+#endif
     JUT_ASSERT(426, header->tag == 'STRM');
     JUT_ASSERT(427, header->format <= 1);
     JUT_ASSERT(428, header->bits == 16);
@@ -315,11 +384,26 @@ bool JASAramStream::load() {
         return false;
     }
     BlockHeader* bhead = (BlockHeader*)sReadBuffer;
+#if PLATFORM_PC
+    {
+        const u8* raw = sReadBuffer;
+        bhead->tag = ((u32)raw[0x00] << 24) | ((u32)raw[0x01] << 16) | ((u32)raw[0x02] << 8) | raw[0x03];
+        bhead->mSize = ((u32)raw[0x04] << 24) | ((u32)raw[0x05] << 16) | ((u32)raw[0x06] << 8) | raw[0x07];
+        for (int i = 0; i < CHANNEL_MAX; i++) {
+            const u8* p = raw + 8 + i * 4;
+            bhead->mAdpcmContinuationData[i].mpLast = (s16)(((u16)p[0] << 8) | p[1]);
+            bhead->mAdpcmContinuationData[i].mpPenult = (s16)(((u16)p[2] << 8) | p[3]);
+        }
+    }
+#endif
     JUT_ASSERT(512, bhead->tag == 'BLCK');
     if (field_0x114 != 0) {
         return false;
     }
-    u32 sp08 = mAramAddress + field_0x10c * sBlockSize;
+    uintptr_t sp08 = (uintptr_t)(mAramAddress + (intptr_t)field_0x10c * sBlockSize);
+#if PLATFORM_PC
+    (void)sp08;
+#else
     for (int i = 0; i < mChannelNum; i++) {
         (void)i;
         // Fakematch? It seems the only way to get the bhead->field_0x4 load in the right order is
@@ -332,6 +416,7 @@ bool JASAramStream::load() {
             return false;
         }
     }
+#endif
     field_0x10c++;
     if (field_0x10c >= field_0x108) {
         u32 r28 = mBlock;
@@ -472,7 +557,7 @@ void JASAramStream::updateChannel(u32 i_callbackType, JASChannel* i_channel,
                     field_0x0bc += (mLoopEnd - 1) / block_samples - mLoopStart / block_samples + 1;
                     field_0x0c0 = true;
                 }
-                u32 uvar4 = i_dspChannel->mAramStreamPosition - i_channel->mWaveAramAddress;
+                u32 uvar4 = i_dspChannel->mWaveAramAddress - i_channel->mWaveAramAddress;
                 if (uvar4 != 0) {
                     uvar4--;
                 }
@@ -482,7 +567,7 @@ void JASAramStream::updateChannel(u32 i_callbackType, JASChannel* i_channel,
                     bool cmp = blockCount < field_0x0b0;
                     while (blockCount != field_0x0b0) {
                         if (!sLoadThread->sendCmdMsg(loadToAramTask, this)) {
-                            JUT_WARN(741, "sendCmdMsg Failed %d %d (%d %d)", i_dspChannel->mAramStreamPosition, i_channel->mWaveAramAddress, blockCount, field_0x0b0);
+                            JUT_WARN(741, "sendCmdMsg Failed %d %d (%d %d)", i_dspChannel->mWaveAramAddress, i_channel->mWaveAramAddress, blockCount, field_0x0b0);
                             hasErrored = true;
                             break;
                         }
@@ -614,12 +699,43 @@ s32 JASAramStream::channelProc() {
         }
     }
 
+#if PLATFORM_PC
+    {
+        std::map<JASAramStream*, PcAstSlot>::iterator it = s_pcAstSlots.find(this);
+        if (it != s_pcAstSlots.end() && it->second.token != 0 && field_0x114 == 0 &&
+            !PC_IsASTPlaying()) {
+            PC_StopAST(it->second.token);
+            s_pcAstSlots.erase(it);
+            field_0x114 = 1;
+            if (!sLoadThread->sendCmdMsg(finishTask, this)) {
+                JASDriver::rejectCallback(channelProcCallback, this);
+            }
+        }
+    }
+#endif
+
     if (hasErrored) {
         field_0x0ae |= 8;
     }
     if (dvdHasErrored) {
         field_0x0ae |= 2;
     }
+
+#if PLATFORM_PC
+    {
+        std::map<JASAramStream*, PcAstSlot>::iterator volIt = s_pcAstSlots.find(this);
+        if (volIt != s_pcAstSlots.end() && volIt->second.token != 0 && mChannelNum > 0) {
+            f32 streamVolume = 0.0f;
+            for (int i = 0; i < mChannelNum && i < CHANNEL_MAX; i++) {
+                f32 channelVolume = mVolume * mChannelVolume[i];
+                if (channelVolume > streamVolume) {
+                    streamVolume = channelVolume;
+                }
+            }
+            PC_SetASTVolume(volIt->second.token, streamVolume);
+        }
+    }
+#endif
 
     for (int i = 0; i < mChannelNum; i++) {
         JASChannel* channel = mChannels[i];
@@ -646,6 +762,15 @@ static JASOscillator::Point const OSC_RELEASE_TABLE[2] = {
 static JASOscillator::Data const OSC_ENV = {0, 1.0f, NULL, OSC_RELEASE_TABLE, 1.0f, 0.0f};
 
 void JASAramStream::channelStart() {
+#if PLATFORM_PC
+    {
+        std::map<JASAramStream*, PcAstSlot>::iterator it = s_pcAstSlots.find(this);
+        if (it != s_pcAstSlots.end() && it->second.path[0] != '\0') {
+            it->second.token = PC_PlayAST(it->second.path, mLoop);
+        }
+    }
+    mInitialChannel = NULL;
+#else
     u8 format;
     switch (mFormat) {
     case 0:
@@ -684,10 +809,32 @@ void JASAramStream::channelStart() {
         mChannels[i] = jc;
     }
     mInitialChannel = NULL;
+#endif
 }
 
 
 void JASAramStream::channelStop(u16 i_directRelease) {
+#if PLATFORM_PC
+    {
+        std::map<JASAramStream*, PcAstSlot>::iterator it = s_pcAstSlots.find(this);
+        if (it != s_pcAstSlots.end()) {
+            u32 token = it->second.token;
+            if (token != 0) {
+                if (i_directRelease != 0) {
+                    PC_FadeOutAST(token, i_directRelease);
+                } else {
+                    PC_StopAST(token);
+                }
+            }
+            s_pcAstSlots.erase(it);
+            field_0x114 = 1;
+            if (!sLoadThread->sendCmdMsg(finishTask, this)) {
+                JASDriver::rejectCallback(channelProcCallback, this);
+            }
+            return;
+        }
+    }
+#endif
     for (int i = 0; i < mChannelNum; i++) {
         JASChannel* channel = mChannels[i];
         if (channel != NULL) {

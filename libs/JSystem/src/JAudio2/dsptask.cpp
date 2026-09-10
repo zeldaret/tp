@@ -548,6 +548,12 @@ void DspBoot(void (*requestCallback)(void*)) {
 }
 
 int DSPSendCommands2(u32* param_1, u32 param_2, void (*callBack)(u16)) {
+#if PLATFORM_PC
+    (void)param_1;
+    (void)param_2;
+    (void)callBack;
+    return 0;
+#else
     s32 i;
     BOOL interruptFlag;
     s32 startWorkStatus;
@@ -582,6 +588,7 @@ int DSPSendCommands2(u32* param_1, u32 param_2, void (*callBack)(u16)) {
 
     OSRestoreInterrupts(interruptFlag);
     return startWorkStatus;
+#endif
 }
 
 typedef struct {

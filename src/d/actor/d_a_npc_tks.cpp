@@ -1574,7 +1574,7 @@ void daNpcTks_c::demo_appear() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 break;
 
@@ -1631,7 +1631,7 @@ void daNpcTks_c::demo_appear() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -1728,7 +1728,7 @@ void daNpcTks_c::demo_scannon() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 break;
                             
@@ -1754,7 +1754,7 @@ void daNpcTks_c::demo_scannon() {
                         }
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -1834,7 +1834,7 @@ void daNpcTks_c::demo_Lv6Gate() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 break;
 
@@ -1851,7 +1851,7 @@ void daNpcTks_c::demo_Lv6Gate() {
                         }
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -1909,7 +1909,7 @@ void daNpcTks_c::demo_farewell() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 dComIfGp_getEvent()->setSkipZev(this, "TKS_FAREWELL_SKIP");
                                 // fallthrough
@@ -1971,7 +1971,7 @@ void daNpcTks_c::demo_farewell() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                         case '0006':
                         case '0007':
@@ -2093,7 +2093,7 @@ void daNpcTks_c::demo_warpBack() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 dComIfGs_resetLastWarpAcceptStage();
                                 break;
@@ -2127,7 +2127,7 @@ void daNpcTks_c::demo_warpBack() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -2221,7 +2221,7 @@ void daNpcTks_c::demo_walkBack() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 dComIfGs_resetLastWarpAcceptStage();
                                 break;
@@ -2255,7 +2255,7 @@ void daNpcTks_c::demo_walkBack() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -2326,7 +2326,7 @@ void daNpcTks_c::demo_Lv7Start() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0000':
                                 break;
                                 
@@ -2414,7 +2414,7 @@ void daNpcTks_c::demo_Lv7Start() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             gravity = 0.0f;
                             if (!daPy_getPlayerActorClass()->checkSwimUp()) {
@@ -2661,7 +2661,7 @@ void daNpcTks_c::demo_Lv3PickUp() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 dComIfGs_resetLastWarpAcceptStage();
                                 break;
@@ -2697,7 +2697,7 @@ void daNpcTks_c::demo_Lv3PickUp() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;
@@ -2792,7 +2792,7 @@ void daNpcTks_c::demo_Lv6PickUp() {
                     int* cutName = (int*)eventManager.getMyNowCutName(staffId);
 
                     if (eventManager.getIsAddvance(staffId)) {
-                        switch (*cutName) {
+                        switch (CUT_TAG(cutName)) {
                             case '0001':
                                 dComIfGs_resetLastWarpAcceptStage();
                                 break;
@@ -2828,7 +2828,7 @@ void daNpcTks_c::demo_Lv6PickUp() {
                         setExpressionTalkAfter();
                     }
 
-                    switch (*cutName) {
+                    switch (CUT_TAG(cutName)) {
                         case '0001':
                             eventManager.cutEnd(staffId);
                             break;

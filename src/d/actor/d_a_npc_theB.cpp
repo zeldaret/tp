@@ -1179,7 +1179,7 @@ int daNpcTheB_c::EvCut_PersonalCombatIntro(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 break;
                 
@@ -1207,7 +1207,7 @@ int daNpcTheB_c::EvCut_PersonalCombatIntro(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             return 1;
         
@@ -1232,7 +1232,7 @@ int daNpcTheB_c::EvCut_PersonalCombatRevenge(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001': {
                 fopAc_ac_c* actor_p = getEvtAreaTagP(5, 0);
                 cXyz* pos = dComIfGp_evmng_getMyXyzP(i_staffId, "pos");
@@ -1285,7 +1285,7 @@ int daNpcTheB_c::EvCut_PersonalCombatRevenge(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (getCoachSpeed() == 0.0f) {
                 return 1;
@@ -1414,7 +1414,7 @@ int daNpcTheB_c::EvCut_AnnulationFieldRace(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 if (startAndGoal_p != NULL) {
                     startAndGoal_p->readyStartTimer();
@@ -1427,7 +1427,7 @@ int daNpcTheB_c::EvCut_AnnulationFieldRace(int i_staffId) {
         }
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
             if (startAndGoal_p != NULL && startAndGoal_p->isStartCheck()) {
                 return 1;
@@ -1447,7 +1447,7 @@ int daNpcTheB_c::EvCut_TheBHint(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 setMotionAnm(ANM_SIT, 0.0f);
                 break;
@@ -1482,7 +1482,7 @@ int daNpcTheB_c::EvCut_TheBHint(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0003':
             return 1;
@@ -1507,7 +1507,7 @@ int daNpcTheB_c::EvCut_CoachGuardGameOver(int i_staffId) {
     int* cutName = (int*)eventManager.getMyNowCutName(i_staffId);
 
     if (eventManager.getIsAddvance(i_staffId)) {
-        switch (*cutName) {
+        switch (CUT_TAG(cutName)) {
             case '0001':
                 Z2GetAudioMgr()->bgmStart(Z2BGM_GAME_OVER, 0, 0);
                 break;
@@ -1532,7 +1532,7 @@ int daNpcTheB_c::EvCut_CoachGuardGameOver(int i_staffId) {
         }
     }
 
-    switch (*cutName) {
+    switch (CUT_TAG(cutName)) {
         case '0001':
         case '0002':
         case '0003':
