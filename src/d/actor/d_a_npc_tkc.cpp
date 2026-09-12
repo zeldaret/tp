@@ -1010,9 +1010,12 @@ void daNpcTkc_c::setExpression(int i_expression, f32 i_morf) {
 void daNpcTkc_c::warpTalk() {
     switch (mMode) {
         case 0: {
+#if PLATFORM_PC
+            // ooccoo softlock: obj_tks posts message during Create, before event. event entry kills it. works in retail because load latency
             if (!fopAcM_IsExecuting(fopAcM_GetID(this))) {
                 return;
             }
+#endif
 
             daPy_py_c* player = daPy_getPlayerActorClass();        
             mDoMtx_stack_c::transS(player->eyePos);

@@ -544,9 +544,11 @@ void daObjTks_c::lookat() {
 void daObjTks_c::talk() {
     switch (field_0xdde) {
     case 0:
+#if PLATFORM_PC
         if (field_0xde1 == 0) {
             return;
         }
+#endif
 
         setExpression(1, -1.0f);
         setMotion(0, -1.0f, 0);
