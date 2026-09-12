@@ -341,12 +341,8 @@ void Z2SoundObjAnime::init(Vec* posPtr, u8 handleNum) {
 
 void Z2SoundObjAnime::initAnime(void* animation, bool param_1, f32 startFrame, f32 param_3) {
     ageSounds_();
-#if PLATFORM_PC
-    animation_ = NULL;
-    return;
-#else
     animation_ = (JAUSoundAnimation*)animation;
-#endif
+
     if (animation_ != NULL) {
         reverse_ = !param_1;
         field_0x3c = 0;
