@@ -1010,6 +1010,10 @@ void daNpcTkc_c::setExpression(int i_expression, f32 i_morf) {
 void daNpcTkc_c::warpTalk() {
     switch (mMode) {
         case 0: {
+            if (!fopAcM_IsExecuting(fopAcM_GetID(this))) {
+                return;
+            }
+
             daPy_py_c* player = daPy_getPlayerActorClass();        
             mDoMtx_stack_c::transS(player->eyePos);
             mDoMtx_stack_c::YrotM(fopAcM_GetShapeAngle_p(player)->y);
