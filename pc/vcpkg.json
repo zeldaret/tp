@@ -1,0 +1,19 @@
+{
+  "name": "courage-reborn",
+  "version": "0.0.1",
+  "dependencies": [
+    "xxhash",
+    "sdl3",
+    "sdl3-shadercross",
+    "spdlog",
+    "zlib",
+    "libffi",
+    "openssl",
+    "fmt",
+    {
+      "name": "minhook",
+      "platform": "windows | mingw"
+    }
+  ],
+  "builtin-baseline": "f7805f1a46ba696714b74479ac358305cb087fd4"
+}
