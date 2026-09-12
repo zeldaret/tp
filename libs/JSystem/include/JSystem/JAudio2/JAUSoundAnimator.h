@@ -2,6 +2,9 @@
 #define JAUSOUNDANIMATOR_H
 
 #include "JSystem/JAudio2/JAISound.h"
+#if PLATFORM_PC
+#include "be_val.h"
+#endif
 
 class JAUSoundAnimation;
 
@@ -61,11 +64,19 @@ public:
         }
     }
 
+#if PLATFORM_PC
+    /* 0x00 */ be_val<u32> mSoundId;
+    /* 0x04 */ be_val<f32> field_0x04;
+    /* 0x08 */ be_val<f32> field_0x08;
+    /* 0x0C */ be_val<f32> field_0x0c;
+    /* 0x10 */ be_val<u32> mFlags;
+#else
     /* 0x00 */ JAISoundID mSoundId;
     /* 0x04 */ f32 field_0x04;
     /* 0x08 */ f32 field_0x08;
     /* 0x0C */ f32 field_0x0c;
     /* 0x10 */ u32 mFlags;
+#endif
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15;
     /* 0x16 */ u8 field_0x16;
@@ -96,6 +107,19 @@ public:
     int getStartSoundIndex(f32) const;
     int getEndSoundIndex(f32) const;
 
+#if PLATFORM_PC
+    u16 getNumSounds() const {
+        return mNumSounds;
+    }
+
+    const JAUSoundAnimationSound* getSound(int i_index) const {
+        return (const JAUSoundAnimationSound*)((const u8*)this + 8) + i_index;
+    }
+
+    /* 0x0 */ be_val<u16> mNumSounds;
+    /* 0x2 */ u16 mPad;
+    /* 0x4 */ u32 mControl;
+#else
     u16 getNumSounds() const {
         if (mControl != NULL) {
             return mControl->getNumSounds(this);
@@ -115,6 +139,7 @@ public:
     /* 0x0 */ u16 mNumSounds;
     /* 0x4 */ JAUSoundAnimationControl* mControl;
     /* 0x8 */ JAUSoundAnimationSound mSounds;  // actually an array
+#endif
 };
 
 #endif /* JAUSOUNDANIMATOR_H */
