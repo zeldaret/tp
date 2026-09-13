@@ -1,0 +1,30 @@
+{
+  "name": "courage-creact-ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "creact overlay UI bundle loaded by the Courage PC host.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-reconciler": "^0.32.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/parser": "^7.29.0",
+    "@babel/traverse": "^7.29.0",
+    "@babel/types": "^7.29.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-reconciler": "^0.28.9",
+    "esbuild": "^0.28.0",
+    "lightningcss": "^1.32.0",
+    "magic-string": "^0.30.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

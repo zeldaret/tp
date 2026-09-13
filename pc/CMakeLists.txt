@@ -26,6 +26,7 @@ option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
 option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+option(CR_UI_CREACT "Build the creact React UI overlay" ON)
 
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
@@ -99,6 +100,23 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 # =============================================================================
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
+
+if(CR_UI_CREACT)
+    target_link_libraries(courage PRIVATE creact)
+    target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
+
+    if(TARGET cr_creact_ui_dist)
+        add_dependencies(courage cr_creact_ui_dist)
+    endif()
+
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND ${CMAKE_COMMAND}
+            -DUI_DIST_DIR=${CMAKE_CURRENT_SOURCE_DIR}/ui/dist
+            -DUI_TARGET_DIR=$<TARGET_FILE_DIR:courage>/ui
+            -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
+        VERBATIM)
+endif()
 
 # =============================================================================
 # Include Directories

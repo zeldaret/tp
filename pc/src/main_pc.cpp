@@ -23,6 +23,9 @@ CR_FILENAME_LOGGER();
 
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
+#if CR_UI_CREACT
+#include "cr/ui/overlay.hpp"
+#endif
 
 #include "cr/boot/assets/setup.hpp"
 #include "cr/core/input/setup.hpp"
@@ -54,6 +57,14 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         if (dt > 0.25f) dt = 0.25f;*/
 
         cr::input::Tick();
+
+        float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
+        lastTickNs = frameStart;
+        if (dt < 0.0f) dt = 0.0f;
+        if (dt > 0.25f) dt = 0.25f;
+#if CR_UI_CREACT
+        cr::ui::overlay().tick(dt);
+#endif
 
         VIWaitForRetrace();
         rfRendererBeginFrame();
@@ -116,10 +127,21 @@ int main(int argc, char* argv[]) {
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
     LOG_INFO("Shader cache: {}", shader_cache);
     RFRendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
+#if CR_UI_CREACT
+    cr::ui::overlay().installHooks(rfConfig);
+#endif
 
 	if (!rfRendererInit(&rfConfig)) {
 		exit(1);
 	}
+
+#if CR_UI_CREACT
+    cr::ui::Overlay::Config uiConfig;
+    uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
+    if (!cr::ui::overlay().open(uiConfig)) {
+        LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
+    }
+#endif
 
     cr::input::Initialize();
     cr::rf::initCard();

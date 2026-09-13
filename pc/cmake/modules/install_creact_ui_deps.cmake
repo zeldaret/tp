@@ -1,0 +1,62 @@
+if(NOT BUN OR NOT UI_DIR OR NOT CREACT_ROOT)
+    message(FATAL_ERROR "install_creact_ui_deps.cmake needs -DBUN -DUI_DIR -DCREACT_ROOT.")
+endif()
+
+set(_runtime_js "${CREACT_ROOT}/compiler/runtime-js")
+set(_vite_plugin "${CREACT_ROOT}/compiler/vite-plugin-creact")
+
+function(_creact_dist_is_stale _pkg _entry _out_var)
+    set(${_out_var} FALSE PARENT_SCOPE)
+    if(NOT EXISTS "${_pkg}/dist/${_entry}")
+        set(${_out_var} TRUE PARENT_SCOPE)
+        return()
+    endif()
+    file(TIMESTAMP "${_pkg}/dist/${_entry}" _dist_ts "%Y%m%d%H%M%S")
+    file(GLOB_RECURSE _srcs "${_pkg}/src/*")
+    foreach(_src ${_srcs})
+        file(TIMESTAMP "${_src}" _src_ts "%Y%m%d%H%M%S")
+        if(_src_ts STRGREATER _dist_ts)
+            set(${_out_var} TRUE PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+endfunction()
+
+foreach(_pkg "${_vite_plugin}" "${_runtime_js}")
+    _creact_dist_is_stale("${_pkg}" "index.js" _stale)
+    if(_stale)
+        message(STATUS "creact: dist missing or stale in ${_pkg}, building it")
+        execute_process(COMMAND "${BUN}" install WORKING_DIRECTORY "${_pkg}"
+                        RESULT_VARIABLE _res)
+        if(NOT _res EQUAL 0)
+            message(FATAL_ERROR "creact: bun install failed in ${_pkg}")
+        endif()
+        execute_process(COMMAND "${BUN}" run build WORKING_DIRECTORY "${_pkg}"
+                        RESULT_VARIABLE _res)
+        if(NOT _res EQUAL 0)
+            message(FATAL_ERROR "creact: bun run build failed in ${_pkg}")
+        endif()
+    endif()
+endforeach()
+
+execute_process(COMMAND "${BUN}" install WORKING_DIRECTORY "${UI_DIR}"
+                RESULT_VARIABLE _bun_res)
+if(NOT _bun_res EQUAL 0)
+    message(STATUS
+        "creact: bun install exited ${_bun_res} in ${UI_DIR}. ")
+endif()
+
+function(_creact_stage_package _src _name)
+    set(_dest "${UI_DIR}/node_modules/${_name}")
+    file(REMOVE_RECURSE "${_dest}")
+    file(MAKE_DIRECTORY "${_dest}")
+    file(COPY "${_src}/dist" "${_src}/package.json" DESTINATION "${_dest}")
+    if(NOT EXISTS "${_dest}/dist/index.js")
+        message(FATAL_ERROR "creact: staging ${_name} failed, ${_dest}/dist/index.js is missing")
+    endif()
+endfunction()
+
+_creact_stage_package("${_runtime_js}" "creact")
+_creact_stage_package("${_vite_plugin}" "vite-plugin-creact")
+
+message(STATUS "creact: staged runtime-js and vite-plugin into ${UI_DIR}/node_modules")

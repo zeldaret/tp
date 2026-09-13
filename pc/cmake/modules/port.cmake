@@ -13,6 +13,10 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_desktop\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_desktop\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
 
+if(NOT CR_UI_CREACT)
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
+endif()
+
 if(WIN32)
     list(APPEND PORT_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl/platform_windows.cpp"

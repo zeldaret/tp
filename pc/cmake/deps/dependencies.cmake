@@ -133,3 +133,5 @@ if(NOT TARGET fmt::fmt)
         FALSE
     )
 endif()
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
