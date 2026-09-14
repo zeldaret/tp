@@ -3878,7 +3878,7 @@ static BOOL daMP_ActivePlayer_Init(char const* moviePath) {
 
     daMP_THPPlayerSetBuffer((u8*)daMP_buffer);
 
-    if (!daMP_THPPlayerPrepare(0, 0, daMP_audioInfo.sndNumTracks != 1 ? OSGetTick() % daMP_audioInfo.sndNumTracks : 0)) {
+    if (!daMP_THPPlayerPrepare(0, 0, daMP_audioInfo.sndNumTracks != 1 ? PPC_MODU(OSGetTick(), daMP_audioInfo.sndNumTracks) : 0)) {
         OSReport("Fail to prepare\n");
         #if DEBUG
         JUT_ASSERT(9190, FALSE);
