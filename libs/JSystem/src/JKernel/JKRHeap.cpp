@@ -554,8 +554,16 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
 
 #if PLATFORM_PC
 
+static thread_local u32 s_fallbackAllocCount = 0;
+
+u32 JKRGetFallbackAllocCount() {
+    return s_fallbackAllocCount;
+}
+
 [[nodiscard]]
 static void* fallback_alloc(size_t size, size_t align, bool log=true) {
+    s_fallbackAllocCount++;
+
     if (log) {
         auto curHeap = JKRHeap::getCurrentHeap();
         const char* name = "<null>";

@@ -13,6 +13,8 @@
 #include "d/d_msg_object.h"
 #include "m_Do/m_Do_graphic.h"
 #include "SSystem/SComponent/c_counter.h"
+#include "JSystem/JKernel/JKRExpHeap.h"
+#include "m_Do/m_Do_ext.h"
 #include <cstring>
 
 static u32 dEvDt_cutValue(const char* i_name) {
@@ -327,6 +329,14 @@ static int dEvDt_Next_Stage(int i_staffId, int i_wipe) {
     return 1;
 }
 
+#if PLATFORM_PC
+void dEvDtStaff_c::StaffWorkPtrHolder::createPtr() {
+    if (m_ptr == NULL) {
+        m_ptr = (StaffWork*)JKRAllocFromHeap(mDoExt_getGameHeap(), sizeof(StaffWork), 8);
+    }
+}
+#endif
+
 BOOL dEvDtFlag_c::flagCheck(int flag) {
     if (flagMaxCheck(flag)) {
         return FALSE;
@@ -536,7 +546,12 @@ void dEvDtStaff_c::specialProcLight() {
 
 void dEvDtStaff_c::specialProcMessage() {
     MessageData* data = (MessageData*)&mData;
+#if PLATFORM_PC
+    StaffWorkPtrHolder& wk = *(StaffWorkPtrHolder*)&mWork;
+    wk.createPtr();
+#else
     StaffWork* wk = (StaffWork*)&mWork;
+#endif
 
     int staffId = dComIfGp_evmng_getMyStaffId("MESSAGE", NULL, 0);
     if (staffId == -1) {
