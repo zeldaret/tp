@@ -491,9 +491,8 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
 
         if (sampleIdx >= totalWaveSamples) {
             if (loopEnabled && loopStart < totalWaveSamples) {
-                voice->samplePos = loopStart << 12;
+                voice->samplePos = (loopStart << 12) | frac;
                 sampleIdx = loopStart;
-                frac = 0;
                 voice->yn1 = channelState.mpLast;
                 voice->yn2 = channelState.mpPenult;
                 voice->lastBlockIdx = (s32)(loopStart / 16) - 1;
