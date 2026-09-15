@@ -131,6 +131,9 @@ bool restoreFromMaster(const std::filesystem::path& dir) {
 }
 
 void saveMaster(const std::filesystem::path& dir) {
+#if PLATFORM_IOS || PLATFORM_ANDROID
+    (void)dir;
+#else
     const auto master = masterDir();
     std::error_code ec;
     if (std::filesystem::exists(master, ec)) return;
@@ -138,6 +141,7 @@ void saveMaster(const std::filesystem::path& dir) {
     LOG_INFO("Saving pristine copy of extracted game data to {}", master.string());
     std::filesystem::copy(dir, master, std::filesystem::copy_options::recursive, ec);
     if (ec) LOG_ERROR("Failed to save pristine copy: {}", ec.message());
+#endif
 }
 
 bool runGCESFA(const std::filesystem::path& dir) {

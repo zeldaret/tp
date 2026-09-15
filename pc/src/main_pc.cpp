@@ -5,6 +5,31 @@
 #include <cstdio>
 #endif
 
+#if defined(_M_IX86) || defined(_M_X64) || defined(__i386__) || defined(__x86_64__)
+#include <xmmintrin.h>
+#include <pmmintrin.h>
+#endif
+
+static void pcSetDenormalFlush(void) {
+#if defined(_M_IX86) || defined(_M_X64) || defined(__i386__) || defined(__x86_64__)
+    _MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON);
+    _MM_SET_DENORMALS_ZERO_MODE(_MM_DENORMALS_ZERO_ON);
+#elif defined(__aarch64__)
+    unsigned long long fpcr;
+    __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
+    fpcr |= (1ULL << 24);
+    __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr));
+#endif
+}
+
+#if PLATFORM_IOS || PLATFORM_ANDROID
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL_main.h>
+#endif
+#if PLATFORM_IOS
+static int ios_main(int argc, char* argv[]);
+#endif
+
 #include "rainfall/render/rf/renderer.h"
 
 #include "cr/boot/arguments.hpp"
@@ -74,7 +99,19 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
     rfRendererShutdown();
 }
 
+#if PLATFORM_ANDROID
+extern "C" int SDL_main(int argc, char* argv[]);
+int SDL_main(int argc, char* argv[]) {
+#elif PLATFORM_IOS
 int main(int argc, char* argv[]) {
+    return SDL_RunApp(argc, argv, ios_main, NULL);
+}
+static int ios_main(int argc, char* argv[]) {
+#else
+int main(int argc, char* argv[]) {
+#endif
+    pcSetDenormalFlush();
+
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 

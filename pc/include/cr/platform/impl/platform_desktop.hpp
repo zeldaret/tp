@@ -2,6 +2,7 @@
 
 #include "cr/platform/iplatform.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <string>
 
@@ -20,9 +21,18 @@ namespace cr::platform::impl {
         void Delay(uint32_t ms) override;
         void PumpEvents() override;
         bool InitVideo() override;
+
+        const char* GetDefaultGpuDriver() const override;
+        bool SupportsProcessRelaunch() const override;
+        bool SupportsOpenGLBackend() const override;
+        float MinRenderScale() const override;
+        size_t GetMemoryFootprint() const override;
+
         bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) override;
 
     protected:
+        void ApplyDefaultGpuDriverHint();
+
         virtual void InstallEmergencyExit();
         virtual void OnInitialized() {}
 

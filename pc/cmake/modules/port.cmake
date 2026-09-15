@@ -10,19 +10,48 @@ file(GLOB_RECURSE PORT_SOURCES CONFIGURE_DEPENDS
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_windows\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_posix\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_desktop\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_linux\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_apple\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_ios\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_desktop\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
 
-if(WIN32)
+set(CR_PLATFORM_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl")
+set(CR_ASSET_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl")
+
+list(APPEND PORT_SOURCES
+    "${CR_PLATFORM_IMPL_DIR}/platform_desktop.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Android")
     list(APPEND PORT_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl/platform_windows.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl/platform_desktop.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl/asset_source_desktop.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+        "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
+        "${CR_PLATFORM_IMPL_DIR}/platform_android.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_android.cpp")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    enable_language(OBJC)
+    enable_language(OBJCXX)
+    list(APPEND PORT_SOURCES
+        "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
+        "${CR_PLATFORM_IMPL_DIR}/platform_apple.cpp"
+        "${CR_PLATFORM_IMPL_DIR}/platform_ios.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_ios.mm")
+    set_source_files_properties("${CR_ASSET_IMPL_DIR}/asset_source_ios.mm"
+        PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+elseif(WIN32)
+    list(APPEND PORT_SOURCES
+        "${CR_PLATFORM_IMPL_DIR}/platform_windows.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
+elseif(APPLE)
+    list(APPEND PORT_SOURCES
+        "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
+        "${CR_PLATFORM_IMPL_DIR}/platform_apple.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
 else()
     list(APPEND PORT_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl/platform_posix.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl/platform_desktop.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl/asset_source_desktop.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+        "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
+        "${CR_PLATFORM_IMPL_DIR}/platform_linux.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
 endif()
