@@ -28,3 +28,14 @@ Thumbs.db
 build.ninja
 compile_commands.json
 objdiff.json
+
+pc/dev64/
+pc/debug32/
+pc/relwithdeb32*/
+pc/relwithdeb64/
+**/dev64/
+**/debug32/
+**/relwithdeb*/
+**/node_modules/
+pc/ui/dist/
+**/.ci-cache/

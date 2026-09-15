@@ -1,0 +1,33 @@
+services:
+  linux-x64:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+
+  windows-x64:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+      - ../.ci-cache/vcpkg-bincache:/vcpkg-bincache
+
+  windows-x86:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+      - ../.ci-cache/vcpkg-bincache:/vcpkg-bincache
+
+  macos-cross:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+
+  ios-cross:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+
+  android:
+    volumes:
+      - ../.ci-cache/cpm-cache:/cpm-cache
+      - ../.ci-cache/ccache:/ccache
+      - ../.ci-cache/gradle-cache:/gradle-cache

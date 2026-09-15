@@ -100,20 +100,6 @@ RUN curl -L -o /tmp/dxc_win.zip \
     && unzip -q /tmp/dxc_win.zip -d /opt/dxc/windows \
     && rm /tmp/dxc_win.zip
 
-# Bun (React UI build)
-RUN ARCH=$(uname -m) \
-    && case "$ARCH" in \
-        x86_64)  PKG=bun-linux-x64 ;; \
-        aarch64) PKG=bun-linux-aarch64 ;; \
-        *) echo "Unsupported host arch: $ARCH" >&2 && exit 1 ;; \
-    esac \
-    && curl -L -o /tmp/bun.zip \
-        "https://github.com/oven-sh/bun/releases/download/bun-v1.3.14/${PKG}.zip" \
-    && unzip -q /tmp/bun.zip -d /tmp \
-    && mv "/tmp/${PKG}/bun" /usr/local/bin/bun \
-    && chmod +x /usr/local/bin/bun \
-    && rm -rf /tmp/bun.zip "/tmp/${PKG}"
-
 RUN ARCH=$(uname -m) \
     && case "$ARCH" in \
         x86_64)  PKG=apple-codesign-0.29.0-x86_64-unknown-linux-musl ;; \
