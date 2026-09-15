@@ -11,6 +11,9 @@
 #include "f_pc/f_pc_name.h"
 #include "SSystem/SComponent/c_math.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 
 static char const l_arcName[7] = "Wchain";
@@ -316,6 +319,10 @@ void daObjWchain_shape_c::draw() {
     j3dSys.setVtxNrm(model_data->getVtxNrmArray());
     j3dSys.setVtxCol(model_data->getVtxColorArray(0));
     J3DShape::resetVcdVatCache();
+#if PLATFORM_PC
+    cr::j3d::resetTevColors();
+    j3dSys.setTexture(model_data->getTexture());
+#endif
     material->loadSharedDL();
     material->getShape()->loadPreDrawSetting();
     GXColor amb_color;
