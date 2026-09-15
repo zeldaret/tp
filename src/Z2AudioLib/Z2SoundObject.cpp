@@ -341,12 +341,8 @@ void Z2SoundObjAnime::init(Vec* posPtr, u8 handleNum) {
 
 void Z2SoundObjAnime::initAnime(void* animation, bool param_1, f32 startFrame, f32 param_3) {
     ageSounds_();
-#if PLATFORM_PC
-    animation_ = NULL;
-    return;
-#else
     animation_ = (JAUSoundAnimation*)animation;
-#endif
+
     if (animation_ != NULL) {
         reverse_ = !param_1;
         field_0x3c = 0;
@@ -551,7 +547,7 @@ bool Z2SoundObjAnime::playsSound(const JAUSoundAnimationSound* animationSound,
             return false;
         }
     } else {
-        if (animationSound->playsAtIntervals() && animationSound->field_0x16 != field_0x3c % animationSound->field_0x19) {
+        if (animationSound->playsAtIntervals() && animationSound->field_0x16 != PPC_MOD(field_0x3c, animationSound->field_0x19)) {
             return false;
         }
     }

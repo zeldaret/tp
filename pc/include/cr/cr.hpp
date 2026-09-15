@@ -1,7 +1,6 @@
 #pragma once
 
-#include "cr/boot/assets/setup.hpp"
-#include "cr/core/input/setup.hpp"
+#include "rainfall/render/rf/renderer.h"
 #include <string>
 
 namespace cr {

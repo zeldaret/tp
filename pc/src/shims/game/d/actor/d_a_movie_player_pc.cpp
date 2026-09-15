@@ -11,6 +11,7 @@
 #include "m_Do/m_Do_mtx.h"
 
 #include "cr/utility/log.hpp"
+#include "rainfall/heap_diag.h"
 
 #include <rainfall/movie/thp_player.h>
 #include <rainfall/render/texture/texture_cache.h>

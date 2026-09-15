@@ -682,7 +682,11 @@ void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #endif
 #if PLATFORM_PC
     if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+#if !_WIN32
+        free(ptr);
+#else
         _aligned_free(ptr);
+#endif
         return;
     }
 #endif
@@ -712,7 +716,11 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #endif
 #if PLATFORM_PC
     if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+#if !_WIN32
+        free(ptr);
+#else
         _aligned_free(ptr);
+#endif
         return;
     }
 #endif

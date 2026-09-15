@@ -32,7 +32,7 @@
 
 CR_FILENAME_LOGGER();
 
-static alignas(16) char sAltStack[65536];
+alignas(16) static char sAltStack[65536];
 static char sCrashDumpDir[512] = "";
 static pthread_t sMainThread;
 

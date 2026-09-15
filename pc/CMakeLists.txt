@@ -161,6 +161,7 @@ target_link_libraries(courage PRIVATE
     spdlog::spdlog
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
+    fmt::fmt
 )
 
 if(APPLE)

@@ -240,6 +240,37 @@ using std::isnan;
 
 // Credits to Dusklight for these convenient macros
 #if PLATFORM_PC
+static inline int ppcDiv(int num, int den) {
+    if (den == 0) {
+        return 0;
+    }
+    if (den == -1 && num == (-2147483647 - 1)) {
+        return num;
+    }
+    return num / den;
+}
+static inline int ppcMod(int num, int den) {
+    if (den == 0 || (den == -1 && num == (-2147483647 - 1))) {
+        return 0;
+    }
+    return num % den;
+}
+static inline unsigned int ppcDivU(unsigned int num, unsigned int den) {
+    if (den == 0u) {
+        return 0u;
+    }
+    return num / den;
+}
+static inline unsigned int ppcModU(unsigned int num, unsigned int den) {
+    if (den == 0u) {
+        return 0u;
+    }
+    return num % den;
+}
+#define PPC_DIV(num, den) ppcDiv((num), (den))
+#define PPC_MOD(num, den) ppcMod((num), (den))
+#define PPC_DIVU(num, den) ppcDivU((num), (den))
+#define PPC_MODU(num, den) ppcModU((num), (den))
 #define IF_PORT(statement) statement
 #define IF_PORT_BLOCK(cond) if (cond) {
 #define IF_PORT_BLOCK_END }
@@ -247,6 +278,10 @@ using std::isnan;
 #define IF_NOT_PORT(statement)
 #define PORT_IF_ELSE(port, orig) port
 #else
+#define PPC_DIV(num, den) ((num) / (den))
+#define PPC_MOD(num, den) ((num) % (den))
+#define PPC_DIVU(num, den) ((num) / (den))
+#define PPC_MODU(num, den) ((num) % (den))
 #define IF_PORT(statement)
 #define IF_PORT_ARG(expr)
 #define IF_PORT_BLOCK(cond)
