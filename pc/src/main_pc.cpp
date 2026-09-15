@@ -24,6 +24,9 @@ CR_FILENAME_LOGGER();
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
 
+#include "cr/boot/assets/setup.hpp"
+#include "cr/core/input/setup.hpp"
+
 #include "gcesfa/gcesfa.hpp"
 
 void runStaticInit() {

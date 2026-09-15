@@ -8908,6 +8908,7 @@ void dKy_setLight_nowroom_actor(dKy_tevstr_c* tevstr_p) {
                     light->mLightDirection.z = -light->mLightDirection.z;
                 }
 
+#if DEBUG
                 if (i < g_kankyoHIO.dungeonLight.usedLights) {
                     lightMask |= lightMaskData[i + 2];
 
@@ -8918,6 +8919,7 @@ void dKy_setLight_nowroom_actor(dKy_tevstr_c* tevstr_p) {
                     light->mColor.g = 0;
                     light->mColor.b = 0;
                 }
+#endif
             }
         }
 

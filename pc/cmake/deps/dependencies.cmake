@@ -124,3 +124,12 @@ if(NOT BUILD_SWITCH)
 endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/gcesfa")
+
+if(NOT TARGET fmt::fmt)
+    grab_dep(
+        fmt
+        fmtlib/fmt
+        12.1.0
+        FALSE
+    )
+endif()
