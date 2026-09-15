@@ -39,8 +39,9 @@ void runStaticInit() {
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc,argv);
 
-    constexpr uint64_t FRAME_NS = 1000000000ULL / 30;
+    constexpr uint64_t FRAME_NS = 1001000000000ULL / 30000;
     uint64_t lastTickNs = platform->GetTickNS();
+    uint64_t nextFrameNs = lastTickNs;
 
     while (rfRendererProcessEvents()) {
         uint64_t frameStart = platform->GetTickNS();
@@ -57,10 +58,13 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         tp_frame();
         rfRendererEndFrame();
 
-        uint64_t elapsed = platform->GetTickNS() - frameStart;
+        nextFrameNs += FRAME_NS;
 
-        if (elapsed < FRAME_NS) {
-            platform->DelayNS(FRAME_NS - elapsed);
+        uint64_t now = platform->GetTickNS();
+        if (now < nextFrameNs) {
+            platform->DelayNS(nextFrameNs - now);
+        } else if (now - nextFrameNs > 4 * FRAME_NS) {
+            nextFrameNs = now;
         }
     }
 
