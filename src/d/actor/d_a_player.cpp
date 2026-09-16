@@ -243,13 +243,13 @@ void daPy_anmHeap_c::createHeap(daPy_anmHeap_c::daAlinkHEAP_TYPE i_heapType) {
     if (i_heapType == 4) {
         size = mBufferSize;
     } else if (i_heapType == 3) {
-        size = 0x50;
+        size = HEAP_SIZE(0x50, ALIGN_NEXT(sizeof(mDoExt_transAnmBas), 0x20));
     } else if (i_heapType == 0) {
-        size = 0x40;
+        size = HEAP_SIZE(0x40, ALIGN_NEXT(sizeof(J3DAnmTransformKey), 0x20));
     } else if (i_heapType == 1) {
-        size = 0x40;
+        size = HEAP_SIZE(0x40, ALIGN_NEXT(sizeof(J3DAnmTexPattern), 0x20));
     } else {
-        size = 0xA0;
+        size = HEAP_SIZE(0xA0, ALIGN_NEXT(sizeof(J3DAnmTextureSRTKey), 0x20));
     }
 
     char* tmpWork;
