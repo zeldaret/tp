@@ -142,6 +142,16 @@ public:
         } msgs;
     };
 
+#if PLATFORM_PC
+    struct StaffWorkPtrHolder {
+        StaffWork* m_ptr;
+
+        StaffWork* operator->() const { return m_ptr; }
+
+        void createPtr();
+    };
+#endif
+
     struct MessageData {
         s16 unk;
     };

@@ -234,7 +234,7 @@ void cLib_addCalcPosXZ2(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep) 
 s16 cLib_addCalcAngleS(s16* pvalue, s16 target, const s16 scale, s16 maxStep, s16 minStep) {
     s16 diff = target - *pvalue;
     if (*pvalue != target) {
-        s16 step = (diff) / scale;
+        s16 step = PPC_DIV(diff, scale);
         if (step > minStep || step < -minStep) {
             if (step > maxStep) {
                 step = maxStep;
@@ -272,7 +272,7 @@ s16 cLib_addCalcAngleS(s16* pvalue, s16 target, const s16 scale, s16 maxStep, s1
  */
 void cLib_addCalcAngleS2(s16* pvalue, s16 target, s16 scale, s16 maxStep) {
     s16 diff = target - *pvalue;
-    s16 step = diff / scale;
+    s16 step = PPC_DIV(diff, scale);
     if (step > maxStep) {
         *pvalue += maxStep;
     } else if (step < -maxStep) {

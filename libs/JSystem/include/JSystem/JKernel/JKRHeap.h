@@ -240,6 +240,8 @@ public:
 };
 
 #if PLATFORM_PC
+u32 JKRGetFallbackAllocCount();
+
 enum class JKRHeapToken {
     Dummy
 };
