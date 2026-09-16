@@ -69,8 +69,8 @@ if [[ -n "$ICON_PATH" ]]; then
     echo "==> Copying icon from $ICON_PATH..."
     cp "$ICON_PATH" "$APPDIR/courage-reborn.png"
 else
-    echo "Warning: no application icon found, writing a placeholder."
-    printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' | base64 -d > "$APPDIR/courage-reborn.png"
+    echo "Error: no application icon found" >&2
+    exit 1
 fi
 
 echo "==> Downloading appimagetool..."
