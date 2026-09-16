@@ -35,6 +35,10 @@ namespace cr::platform::impl {
         return 0.25f;
     }
 
+    float PlatformAndroid::MaxRenderScale() const {
+        return 1.0f;
+    }
+
     void PlatformAndroid::InstallCrashHandler() {}
 
     void PlatformAndroid::OnInitialized() {

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "cr/platform/impl/platform_desktop.hpp"
 
 #include "cr/platform/common/emergency_exit.hpp"
@@ -30,7 +31,7 @@ namespace cr::platform::impl {
         config.gameHeight     = 480;
         config.windowWidth    = Config::display.width;
         config.windowHeight   = Config::display.height;
-        config.renderScale    = Config::display.render_scale;
+        config.renderScale    = std::clamp(static_cast<float>(Config::display.render_scale), MinRenderScale(), MaxRenderScale());
         config.windowMode     = Config::display.window_mode;
         config.windowTitle    = APP_NAME;
 
@@ -80,7 +81,7 @@ namespace cr::platform::impl {
     }
 
     const char* PlatformDesktop::GetDefaultGpuDriver() const {
-        return "vulkan";
+        return nullptr;
     }
 
     bool PlatformDesktop::SupportsProcessRelaunch() const {
@@ -93,6 +94,10 @@ namespace cr::platform::impl {
 
     float PlatformDesktop::MinRenderScale() const {
         return 1.0f;
+    }
+
+    float PlatformDesktop::MaxRenderScale() const {
+        return 8.0f;
     }
 
     size_t PlatformDesktop::GetMemoryFootprint() const {

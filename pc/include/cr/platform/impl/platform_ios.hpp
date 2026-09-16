@@ -17,6 +17,7 @@ namespace cr::platform::impl {
         bool SupportsProcessRelaunch() const override;
         bool SupportsOpenGLBackend() const override;
         float MinRenderScale() const override;
+        float MaxRenderScale() const override;
 
     protected:
         void OnInitialized() override;

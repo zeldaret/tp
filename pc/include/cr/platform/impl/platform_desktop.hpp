@@ -26,6 +26,7 @@ namespace cr::platform::impl {
         bool SupportsProcessRelaunch() const override;
         bool SupportsOpenGLBackend() const override;
         float MinRenderScale() const override;
+        float MaxRenderScale() const override;
         size_t GetMemoryFootprint() const override;
 
         bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) override;

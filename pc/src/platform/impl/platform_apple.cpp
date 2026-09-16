@@ -17,7 +17,7 @@ namespace cr::platform::impl {
     }
 
     const char* PlatformApple::GetDefaultGpuDriver() const {
-        return "metal";
+        return nullptr;
     }
 
     size_t PlatformApple::GetMemoryFootprint() const {

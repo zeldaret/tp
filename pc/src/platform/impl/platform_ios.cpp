@@ -27,6 +27,10 @@ namespace cr::platform::impl {
         return 0.25f;
     }
 
+    float PlatformIOS::MaxRenderScale() const {
+        return 1.0f;
+    }
+
     void PlatformIOS::OnInitialized() {}
 
     bool PlatformIOS::ShouldShowCrashMessageBox() const {

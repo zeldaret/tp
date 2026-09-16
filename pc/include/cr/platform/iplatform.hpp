@@ -38,6 +38,7 @@ namespace cr::platform {
         virtual bool SupportsProcessRelaunch() const = 0;
         virtual bool SupportsOpenGLBackend() const = 0;
         virtual float MinRenderScale() const = 0;
+        virtual float MaxRenderScale() const = 0;
         virtual size_t GetMemoryFootprint() const = 0;
 
         virtual bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) = 0;
