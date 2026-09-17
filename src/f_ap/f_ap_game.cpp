@@ -600,7 +600,7 @@ void fapGm_HIO_c::listenPropertyEvent(const JORPropertyEvent* property) {
                 OSReport("ＢＭＤデータロード失敗！！\n");
             }
 
-            JKRSolidHeap* heap = mDoExt_createSolidHeapFromGameToCurrent(0x4B000, 0x20);
+            JKRSolidHeap* heap = mDoExt_createSolidHeapFromGameToCurrent(HEAP_SIZE(0x4B000, 0x96000), 0x20);
             if (heap == NULL) {
                 OSReport("Ｊ３ＤＭｏｄｅｌ用メモリがありません！！\n");
                 JKRFree(model_buffer);

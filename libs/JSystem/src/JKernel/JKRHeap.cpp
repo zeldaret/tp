@@ -579,7 +579,9 @@ u32 JKREndFallbackWatch(const JKRFallbackWatch& i_prev) {
 [[nodiscard]]
 static void* fallback_alloc(size_t size, size_t align, JKRHeap* failedHeap, bool log=true) {
     s_fallbackAllocCount++;
-    if (failedHeap != nullptr && failedHeap == s_fallbackWatchHeap) {
+    if (s_fallbackWatchHeap != nullptr && failedHeap != nullptr &&
+        (failedHeap == s_fallbackWatchHeap ||
+         s_fallbackWatchHeap->isSubHeap(failedHeap))) {
         s_fallbackWatchCount++;
     }
 

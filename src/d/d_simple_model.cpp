@@ -127,7 +127,7 @@ int dSmplMdl_draw_c::removeModel(J3DModelData* i_modelData, int roomNo) {
 BOOL diff_model_c::create(J3DModelData* i_modelData, int roomNo, u8 drawBG) {
     JUT_ASSERT(397, i_modelData != NULL);
     if (mpHeap == NULL) {
-        mpHeap = mDoExt_createSolidHeapFromGameToCurrent(0x2000, 0x20);
+        mpHeap = mDoExt_createSolidHeapFromGameToCurrent(HEAP_SIZE(0x2000, 0x4000), 0x20);
 
         if (mpHeap != NULL) {
             mpModel = mDoExt_J3DModel__create(i_modelData, 0x80000, 0x11000084);
