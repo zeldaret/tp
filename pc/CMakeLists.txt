@@ -301,3 +301,8 @@ if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
             VERBATIM)
     endif()
 endif()
+
+if(USE_TRACY)
+    target_link_libraries(courage PRIVATE Tracy::TracyClient)
+    target_compile_definitions(courage PRIVATE USE_TRACY=1)
+endif()

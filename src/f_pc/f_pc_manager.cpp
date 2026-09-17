@@ -21,6 +21,10 @@
 #include "f_pc/f_pc_priority.h"
 #include "m_Do/m_Do_controller_pad.h"
 
+#if PLATFORM_PC
+#include "cr/debug/profiling.hpp"
+#endif
+
 void fpcM_Draw(void* i_proc) {
     fpcDw_Execute((base_process_class*)i_proc);
 }
@@ -58,20 +62,29 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
                 l_dvdError = false;
             }
 
+            {
+            ZONE_NAMED("Painter");
             cAPIGph_Painter();
+            }
 
             if (!dPa_control_c::isStatus(1)) {
-                fpcDt_Handler();
+                { ZONE_NAMED("DeleteHandler"); fpcDt_Handler(); }
             } else {
                 dPa_control_c::offStatus(1);
             }
 
+            {
+            ZONE_NAMED("PriorityHandler");
             if (!fpcPi_Handler()) {
                 JUT_ASSERT(353, FALSE);
             }
+            }
 
+            {
+            ZONE_NAMED("CreateHandler");
             if (!fpcCt_Handler()) {
                 JUT_ASSERT(357, FALSE);
+            }
             }
 
             if (i_preExecuteFn != NULL) {
@@ -79,9 +92,11 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
             }
 
             if (!fapGm_HIO_c::isCaptureScreen()) {
+                ZONE_NAMED("ExecuteHandler");
                 fpcEx_Handler((fpcLnIt_QueueFunc)fpcM_Execute);
             }
             if (!fapGm_HIO_c::isCaptureScreen() || fapGm_HIO_c::getCaptureScreenDivH() != 1) {
+                ZONE_NAMED("DrawHandler");
                 fpcDw_Handler((fpcDw_HandlerFuncFunc)fpcM_DrawIterater, (fpcDw_HandlerFunc)fpcM_Draw);
             }
 
@@ -89,7 +104,10 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
                 i_postExecuteFn();
             }
 
+            {
+            ZONE_NAMED("SimpleModel");
             dComIfGp_drawSimpleModel();
+            }
         } else if (!l_dvdError) {
             dLib_time_c::stopTime();
             Z2GetSoundMgr()->pauseAllGameSound(true);
