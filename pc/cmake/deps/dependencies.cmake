@@ -93,6 +93,9 @@ set(RAINFALL_HOST_USES_JSYSTEM ON CACHE BOOL "" FORCE)
 
 set(RAINFALL_USE_INICPP ON CACHE BOOL "" FORCE)
 
+# NOTE: this was fixed in SPIRV-Tools issue #6805 , we just need to wait for the bump in SDL shadercross
+set(SPIRV_WERROR OFF CACHE BOOL "" FORCE)
+
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 
 target_include_directories(rainfall PUBLIC
