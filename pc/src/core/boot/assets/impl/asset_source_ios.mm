@@ -49,7 +49,7 @@ UIViewController* topViewController() {
 }
 
 NSURL* presentIsoPicker() {
-    NSArray<NSString *> *exts = @[@"iso", @"gcm", @"ciso", @"gcz", @"wia", @"rvz", @"wbfs", @"nfs", @"tgc"];
+    NSArray<NSString *> *exts = @[@"iso", @"gcm", @"ciso", @"gcz", @"wia", @"rvz", @"wbfs"];
     NSMutableArray<UTType *> *types = [NSMutableArray array];
     for (NSString *ext in exts) {
         UTType *t = [UTType typeWithFilenameExtension:ext];
@@ -142,7 +142,7 @@ namespace cr::boot::assets::impl {
                 cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                 "Invalid ISO",
                 "Not a recognized Twilight Princess disc image.\n"
-                "Supported formats: ISO, CISO, GCZ, WIA, RVZ, WBFS, NFS, TGC\n\n"
+                "Supported formats: ISO, GCM, CISO, GCZ, WIA, RVZ, WBFS\n\n"
                 "Please select the correct file.",
                 nullptr);
         }

@@ -88,7 +88,7 @@ namespace cr::boot::assets::impl {
 
         cr::platform::common::dialogs::FileFilter filters[1];
         filters[0].mName = "GameCube Disc Image";
-        filters[0].mPattern = "iso;gcm;ciso;gcz;wia;rvz;wbfs;nfs;tgc";
+        filters[0].mPattern = "iso;gcm;ciso;gcz;wia;rvz;wbfs";
 
         char selectedPath[512]{};
         while (true) {
@@ -111,7 +111,7 @@ namespace cr::boot::assets::impl {
                 cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                 "Invalid ISO",
                 "Not a recognized Twilight Princess disc image.\n"
-                "Supported formats: ISO, CISO, GCZ, WIA, RVZ, WBFS, NFS, TGC\n\n"
+                "Supported formats: ISO, GCM, CISO, GCZ, WIA, RVZ, WBFS\n\n"
                 "Please select the correct file.",
                 nullptr);
         }

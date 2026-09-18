@@ -2,6 +2,7 @@
 #include "cr/boot/assets/asset_factory.hpp"
 
 #include "cr/core/config/config.hpp"
+#include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/core/service_locator.hpp"
 #include "cr/platform/iplatform.hpp"
@@ -115,6 +116,74 @@ std::filesystem::path masterDir() {
     return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
 }
 
+bool isSupportedGameId(const char* gameId) {
+    for (size_t i = 0; i < NUM_REGIONS; i++) {
+        if (std::strncmp(gameId, REGIONS[i], 6) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool installedDiscMatches(const std::filesystem::path& dir, const std::string& isoPath) {
+    if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
+        return true;
+    }
+
+    cr::game::DiscIdentity installed{};
+    if (!cr::game::ReadDiscIdentity(dir, installed)) {
+        LOG_WARN("Installed game data at {} has no readable disc header! "
+                 "discarding it and reextracting from {}.", dir.string(), isoPath);
+        return false;
+    }
+
+    SiphonDiscInfo info{};
+    const SiphonError err = siphon_disc_inspect(
+        isoPath.c_str(), &info,
+        [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
+
+    if (err != SIPHON_OK) {
+        LOG_WARN("Could not identify {} (code {}); keeping the installed game data",
+                 isoPath, static_cast<int>(err));
+        return true;
+    }
+
+    if (!isSupportedGameId(info.game_id)) {
+        LOG_WARN("{} is {}, which is not a supported Twilight Princess disc "
+                 "keeping the installed game data.", isoPath, info.game_id);
+        return true;
+    }
+
+    char installedId[7];
+    std::snprintf(installedId, sizeof(installedId), "%s%s", installed.gameCode, installed.makerCode);
+
+    if (std::strncmp(installedId, info.game_id, 6) == 0) {
+        return true;
+    }
+
+    LOG_INFO("Installed game data is {} but {} is {}. reextracting.",
+             installedId, isoPath, info.game_id);
+    return false;
+}
+
+bool discardInstalledData(const std::filesystem::path& dir) {
+    std::error_code ec;
+
+    std::filesystem::remove_all(dir, ec);
+    if (ec) {
+        LOG_ERROR("Failed to remove game data at {}: {}", dir.string(), ec.message());
+        return false;
+    }
+
+    std::filesystem::remove_all(masterDir(), ec);
+    if (ec) {
+        LOG_ERROR("Failed to remove pristine copy at {}: {}", masterDir().string(), ec.message());
+        return false;
+    }
+
+    return true;
+}
+
 bool restoreFromMaster(const std::filesystem::path& dir) {
     const auto master = masterDir();
     std::error_code ec;
@@ -184,19 +253,29 @@ bool cr::boot::assets::IsValidDiscImage(const char* path) {
     const size_t r = fread(id, 1, sizeof(id), f);
     fclose(f);
     if (r < sizeof(id)) {
+        LOG_ERROR("Disc image is too small to identify: {}", path);
         return false;
     }
 
-    for (auto& magic : IMAGE_FORMATS) {
-        if (memcmp(id, magic.data(), magic.size()) == 0) {
-            return true;
+    for (const auto& format : IMAGE_FORMATS) {
+        if (memcmp(id, format.magic.data(), format.magic.size()) != 0) {
+            continue;
         }
+        if (!format.supported) {
+            LOG_ERROR("{} disc images are not supported. Convert '{}' to ISO or RVZ first.",
+                      format.name, path);
+            return false;
+        }
+        return true;
     }
-    for (auto& discId : RAW_DISC_IDS) {
+
+    for (const auto& discId : RAW_DISC_IDS) {
         if (memcmp(id, discId.data(), discId.size()) == 0) {
             return true;
         }
     }
+
+    LOG_ERROR("'{}' is not a recognised Twilight Princess disc image.", path);
     return false;
 }
 
@@ -213,6 +292,13 @@ bool cr::assets::setup(const std::string& disc_location) {
     }
 
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+
+    if (dataExists() && !disc_location.empty() &&
+        !installedDiscMatches(extractRoot, disc_location)) {
+        if (!discardInstalledData(extractRoot)) {
+            return false;
+        }
+    }
 
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {
