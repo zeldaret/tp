@@ -10,9 +10,6 @@
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_com_inf_game.h"
-#if PLATFORM_PC
-#include "cr/shims/j3d.hpp"
-#endif
 #include <cstring>
 
 static char const l_arcName[] = "Fchain";
@@ -261,7 +258,6 @@ void daObjFchain_shape_c::draw() {
     j3dSys.setVtxCol(modelData->getVtxColorArray(0));
     J3DShape::resetVcdVatCache();
 #if PLATFORM_PC
-    cr::j3d::resetTevColors();
     j3dSys.setTexture(modelData->getTexture());
 #endif
     material->loadSharedDL();

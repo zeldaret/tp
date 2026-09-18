@@ -8,9 +8,6 @@
 #include "d/actor/d_a_obj_swhang.h"
 #include "d/actor/d_a_obj_chandelier.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
-#if PLATFORM_PC
-#include "cr/shims/j3d.hpp"
-#endif
 
 enum {
     HS_MODE_NONE_e,
@@ -34,7 +31,6 @@ void daAlink_c::hsChainShape_c::draw() {
     J3DShape::resetVcdVatCache();
 
 #if PLATFORM_PC
-    cr::j3d::resetTevColors();
     j3dSys.setTexture(modelData->getTexture());
 #endif
     material->loadSharedDL();
