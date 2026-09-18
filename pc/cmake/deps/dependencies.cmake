@@ -51,6 +51,24 @@ if(NOT TARGET ZLIB::ZLIB)
 endif()
 
 CPMAddPackage(
+    NAME zstd
+    GIT_REPOSITORY https://github.com/facebook/zstd
+    GIT_TAG v1.5.6
+    SOURCE_SUBDIR build/cmake
+    OPTIONS
+        "ZSTD_BUILD_PROGRAMS OFF"
+        "ZSTD_BUILD_TESTS OFF"
+        "ZSTD_BUILD_SHARED OFF"
+        "ZSTD_BUILD_STATIC ON"
+        "ZSTD_LEGACY_SUPPORT OFF"
+)
+
+if(zstd_ADDED)
+    set(ZSTD_INCLUDE_DIRS "${zstd_SOURCE_DIR}/lib" CACHE PATH "" FORCE)
+    set(ZSTD_LIBRARIES libzstd_static CACHE STRING "" FORCE)
+endif()
+
+CPMAddPackage(
     NAME siphon
     GIT_REPOSITORY https://github.com/Linifadomra/Siphon
     GIT_TAG ec905c02758af69bc5e4eddd152a6e284b932c9d
