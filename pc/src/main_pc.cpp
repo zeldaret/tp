@@ -22,6 +22,7 @@ CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
 #include "cr/core/dol/assets.hpp"
+#include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
@@ -37,6 +38,8 @@ CR_FILENAME_LOGGER();
 #include "cr/core/input/setup.hpp"
 
 #include "gcesfa/gcesfa.hpp"
+
+void dMeter_applyDiscHudDefaults();
 
 void runStaticInit() {
     // this specific font is embedded as a raw byte-array rather than read from disk.
@@ -131,6 +134,15 @@ int main(int argc, char* argv[]) {
 
     std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
     DVDSetRoot(gameData.c_str());
+
+    if (!cr::game::Init(gameData)) {
+        LOG_ERROR("Could not determine which version of the game is installed.");
+        exit(1);
+    }
+
+    cr::game::ApplyLanguage();
+
+    dMeter_applyDiscHudDefaults();
 
     if (!cr::dol::init(gameData.c_str())) {
         LOG_INFO("DOL assets failed to initialize..?");

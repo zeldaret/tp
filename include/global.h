@@ -277,6 +277,18 @@ static inline unsigned int ppcModU(unsigned int num, unsigned int den) {
 #define IF_PORT_ARG(expr) , expr
 #define IF_NOT_PORT(statement)
 #define PORT_IF_ELSE(port, orig) port
+namespace cr { namespace game {
+bool IsGcn();
+bool IsWii();
+bool IsRegionUsa();
+bool IsRegionPal();
+bool IsRegionJpn();
+} }
+#define DISC_IS_GCN     (cr::game::IsGcn())
+#define DISC_IS_WII     (cr::game::IsWii())
+#define DISC_REGION_USA (cr::game::IsRegionUsa())
+#define DISC_REGION_PAL (cr::game::IsRegionPal())
+#define DISC_REGION_JPN (cr::game::IsRegionJpn())
 #else
 #define PPC_DIV(num, den) ((num) / (den))
 #define PPC_MOD(num, den) ((num) % (den))
@@ -288,6 +300,11 @@ static inline unsigned int ppcModU(unsigned int num, unsigned int den) {
 #define IF_PORT_BLOCK_END
 #define IF_NOT_PORT(statement) statement
 #define PORT_IF_ELSE(port, orig) orig
+#define DISC_IS_GCN     PLATFORM_GCN
+#define DISC_IS_WII     PLATFORM_WII
+#define DISC_REGION_USA REGION_USA
+#define DISC_REGION_PAL REGION_PAL
+#define DISC_REGION_JPN REGION_JPN
 #endif
 
 #endif

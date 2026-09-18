@@ -2359,7 +2359,8 @@ dMeter_drawHIO_c::dMeter_drawHIO_c() {
 
 #if WIDESCREEN_SUPPORT
 void dMeter_drawHIO_c::updateOnWide() {
-#if PLATFORM_WII
+    IF_PORT(if (!DISC_IS_WII) { return; })
+#if PLATFORM_WII || PLATFORM_PC
     mLifeTopPosX = 27.5f;
     mLifeTopPosY = -5.6f;
 
@@ -3028,7 +3029,8 @@ void dMeter_drawHIO_c::updateOnWide() {
 
 #if VERSION != VERSION_WII_USA_KIOSK
 void dMeter_drawHIO_c::updateOffWide() {
-#if PLATFORM_WII
+    IF_PORT(if (!DISC_IS_WII) { return; })
+#if PLATFORM_WII || PLATFORM_PC
     mLifeTopPosX = 27.5f;
     mLifeTopPosY = -5.6f;
 
@@ -5793,6 +5795,14 @@ void dMeter_cursorHIO_c::genMessage(JORMContext* mctx) {
 dMeter_menuHIO_c g_menuHIO;
 
 dMeter_drawHIO_c g_drawHIO;
+
+#if PLATFORM_PC
+void dMeter_applyDiscHudDefaults() {
+    if (DISC_IS_WII) {
+        g_drawHIO.updateOnWide();
+    }
+}
+#endif
 
 dMeter_ringHIO_c g_ringHIO;
 
