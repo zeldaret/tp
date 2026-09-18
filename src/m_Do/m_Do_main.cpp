@@ -655,7 +655,9 @@ static bool Debug_console(u32 i_padNo) {
     return 0;
 }
 
-#if VERSION == VERSION_SHIELD_DEBUG
+#if PLATFORM_PC
+#define COPYDATE_PATH (DISC_IS_WII ? "/str/Rfinal/Release/COPYDATE" : "/str/Final/Release/COPYDATE")
+#elif VERSION == VERSION_SHIELD_DEBUG
 #define COPYDATE_PATH "/str/RVL/Debug/COPYDATE"
 #elif PLATFORM_WII
 #define COPYDATE_PATH "/str/Rfinal/Release/COPYDATE"

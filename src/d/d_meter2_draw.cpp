@@ -22,6 +22,12 @@
 #include "d/d_pane_class.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#define GAME_IMAGE_BLO (DISC_IS_WII ? "zelda_game_image_revo.blo" : "zelda_game_image.blo")
+#else
+#define GAME_IMAGE_BLO "zelda_game_image.blo"
+#endif
+
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
 
@@ -46,7 +52,7 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
 
     mpScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(0, mpScreen != NULL);
-    bool fg = mpScreen->setPriority("zelda_game_image.blo", 0x20000, dComIfGp_getMain2DArchive());
+    bool fg = mpScreen->setPriority(GAME_IMAGE_BLO, 0x20000, dComIfGp_getMain2DArchive());
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpScreen);
 
