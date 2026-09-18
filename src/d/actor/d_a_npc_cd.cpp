@@ -1,3 +1,7 @@
+#if PLATFORM_PC
+#include "cr/utility/endian.hpp"
+#endif
+
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_npc_cd.h"
@@ -1188,13 +1192,25 @@ daNpcCd_HIO_c::daNpcCd_HIO_c() {
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 12; j++) {
             memcpy((void*)&field_0x0004[i].field_0x4[j].jntT, a_jntTbl_M[i][j], 20);
+            IF_PORT(cr::utility::swapBytes32((u8*)&field_0x0004[i].field_0x4[j].jntT, 3));
+            IF_PORT(cr::utility::swapBytes16((u8*)&field_0x0004[i].field_0x4[j].jntT + 12, 3));
         }
         memcpy(&field_0x0004[i].field_0x124, a_prmTbl_M + i * 0x40, 0x40);
+        IF_PORT(cr::utility::swapBytes16((u8*)&field_0x0004[i].field_0x124, 12));
+        IF_PORT(cr::utility::swapBytes32((u8*)&field_0x0004[i].field_0x124 + 24, 1));
+        IF_PORT(cr::utility::swapBytes16((u8*)&field_0x0004[i].field_0x124 + 28, 1));
+        IF_PORT(cr::utility::swapBytes32((u8*)&field_0x0004[i].field_0x124 + 32, 8));
     }
     for (int i = 0; i < 14; i++) {
         for (int j = 0; j < 12; j++) {
             memcpy((void*)&field_0x1648[i].field_0x4[j].jntT, a_jntTbl_W[i][j], 20);
+            IF_PORT(cr::utility::swapBytes32((u8*)&field_0x1648[i].field_0x4[j].jntT, 3));
+            IF_PORT(cr::utility::swapBytes16((u8*)&field_0x1648[i].field_0x4[j].jntT + 12, 3));
         }
         memcpy(&field_0x1648[i].field_0x124, a_prmTbl_W + i * 0x40, 0x40);
+        IF_PORT(cr::utility::swapBytes16((u8*)&field_0x1648[i].field_0x124, 12));
+        IF_PORT(cr::utility::swapBytes32((u8*)&field_0x1648[i].field_0x124 + 24, 1));
+        IF_PORT(cr::utility::swapBytes16((u8*)&field_0x1648[i].field_0x124 + 28, 1));
+        IF_PORT(cr::utility::swapBytes32((u8*)&field_0x1648[i].field_0x124 + 32, 8));
     }
 }

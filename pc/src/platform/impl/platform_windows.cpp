@@ -12,6 +12,7 @@
 #include <filesystem>
 
 #include <dbghelp.h>
+#include <psapi.h>
 #include <stdarg.h>
 
 #include <SDL3/SDL.h>
@@ -33,6 +34,27 @@ namespace cr::platform::impl {
 
     std::string PlatformWindows::GetName() const {
         return "Windows (SDL)";
+    }
+
+    size_t PlatformWindows::GetMemoryFootprint() const {
+        using GetProcessMemoryInfoFn = BOOL(WINAPI*)(HANDLE, PROCESS_MEMORY_COUNTERS*, DWORD);
+        static GetProcessMemoryInfoFn queryMemory = []() -> GetProcessMemoryInfoFn {
+            HMODULE kernel32 = GetModuleHandleW(L"kernel32.dll");
+            if (!kernel32) return nullptr;
+            return reinterpret_cast<GetProcessMemoryInfoFn>(
+                reinterpret_cast<void*>(GetProcAddress(kernel32, "K32GetProcessMemoryInfo")));
+        }();
+
+        if (!queryMemory) {
+            return 0;
+        }
+
+        PROCESS_MEMORY_COUNTERS_EX pmc = {};
+        pmc.cb = sizeof(pmc);
+        if (!queryMemory(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc), sizeof(pmc))) {
+            return 0;
+        }
+        return static_cast<size_t>(pmc.PrivateUsage);
     }
 
     static BOOL WINAPI ConsoleCtrlHandler(DWORD ctrlType) {

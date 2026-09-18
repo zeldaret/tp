@@ -2,6 +2,7 @@
 
 #include <string>
 #include <cstdint>
+#include <cstddef>
 #include "cr/utility/castable.hpp"
 #include "rainfall/render/rf/renderer.h"
 
@@ -32,6 +33,13 @@ namespace cr::platform {
         virtual void PumpEvents() = 0;
 
         virtual bool InitVideo() = 0;
+
+        virtual const char* GetDefaultGpuDriver() const = 0;
+        virtual bool SupportsProcessRelaunch() const = 0;
+        virtual bool SupportsOpenGLBackend() const = 0;
+        virtual float MinRenderScale() const = 0;
+        virtual float MaxRenderScale() const = 0;
+        virtual size_t GetMemoryFootprint() const = 0;
 
         virtual bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) = 0;
 

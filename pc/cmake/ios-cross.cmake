@@ -1,0 +1,46 @@
+set(CMAKE_SYSTEM_NAME iOS)
+set(CMAKE_SYSTEM_PROCESSOR arm64)
+set(CMAKE_OSX_ARCHITECTURES arm64)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0)
+
+if(NOT DEFINED CR_DARWIN_SDK)
+    set(CR_DARWIN_SDK /opt/mac/iPhoneOS.sdk)
+endif()
+set(CMAKE_OSX_SYSROOT ${CR_DARWIN_SDK})
+
+set(CMAKE_C_COMPILER /usr/bin/clang-19)
+set(CMAKE_CXX_COMPILER /usr/bin/clang++-19)
+set(CMAKE_OBJC_COMPILER /usr/bin/clang-19)
+set(CMAKE_OBJCXX_COMPILER /usr/bin/clang++-19)
+set(CMAKE_ASM_COMPILER /usr/bin/clang-19)
+
+set(_cr_triple arm64-apple-ios15.0)
+set(CMAKE_C_COMPILER_TARGET ${_cr_triple})
+set(CMAKE_CXX_COMPILER_TARGET ${_cr_triple})
+set(CMAKE_OBJC_COMPILER_TARGET ${_cr_triple})
+set(CMAKE_OBJCXX_COMPILER_TARGET ${_cr_triple})
+set(CMAKE_ASM_COMPILER_TARGET ${_cr_triple})
+
+set(CMAKE_AR /usr/bin/llvm-ar-19)
+set(CMAKE_RANLIB /usr/bin/llvm-ranlib-19)
+set(CMAKE_INSTALL_NAME_TOOL /usr/bin/llvm-install-name-tool-19)
+
+set(_cr_subfw "-iframework ${CR_DARWIN_SDK}/System/Library/SubFrameworks -isystem /opt/vulkan-headers/include")
+set(CMAKE_C_FLAGS_INIT "${_cr_subfw} -Wno-unknown-warning-option")
+set(CMAKE_CXX_FLAGS_INIT "${_cr_subfw}")
+set(CMAKE_OBJC_FLAGS_INIT "${_cr_subfw}")
+set(CMAKE_OBJCXX_FLAGS_INIT "${_cr_subfw}")
+
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld -Wl,-rpath,@executable_path")
+set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
+set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+
+set(CMAKE_INSTALL_NAME_DIR "@rpath")
+set(CMAKE_BUILD_WITH_INSTALL_NAME_DIR ON)
+
+set(CMAKE_FIND_ROOT_PATH ${CR_DARWIN_SDK})
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+set(CMAKE_SYSTEM_IGNORE_PATH /usr/lib/x86_64-linux-gnu /usr/lib /lib /usr/local/lib)

@@ -1,0 +1,87 @@
+package org.linifadomra.couragereborn
+
+import android.os.Bundle
+import android.widget.RelativeLayout
+import org.libsdl.app.SDLActivity
+import java.io.File
+import java.io.FileOutputStream
+
+class MainActivity : SDLActivity() {
+
+    private var touchOverlayView: TouchOverlayView? = null
+    private var gyroListener: GyroSensorListener? = null
+
+    override fun getLibraries(): Array<String> {
+        return arrayOf("CourageReborn")
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        syncBundledAssets()
+        super.onCreate(savedInstanceState)
+
+        val overlay = TouchOverlayView(this)
+        touchOverlayView = overlay
+        (getContentView() as? RelativeLayout)?.addView(
+            overlay,
+            RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        gyroListener = GyroSensorListener(this, overlay)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        gyroListener?.start()
+    }
+
+    override fun onPause() {
+        gyroListener?.stop()
+        super.onPause()
+    }
+
+    private fun syncBundledAssets() {
+        val stamp = File(filesDir, ".assets_stamp")
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
+        } catch (e: Exception) {
+            "0"
+        }
+
+        if (stamp.exists() && stamp.readText() == version) {
+            return
+        }
+
+        for (dir in ASSET_DIRS) {
+            copyAssetTree(dir, File(filesDir, dir))
+        }
+        stamp.writeText(version)
+    }
+
+    private fun copyAssetTree(assetPath: String, dest: File) {
+        val children = try {
+            assets.list(assetPath)
+        } catch (e: Exception) {
+            null
+        } ?: return
+
+        if (children.isEmpty()) {
+            dest.parentFile?.mkdirs()
+            assets.open(assetPath).use { input ->
+                FileOutputStream(dest).use { output -> input.copyTo(output) }
+            }
+            return
+        }
+
+        dest.mkdirs()
+        for (child in children) {
+            copyAssetTree("$assetPath/$child", File(dest, child))
+        }
+    }
+
+    companion object {
+        private val ASSET_DIRS = arrayOf("touch")
+    }
+}

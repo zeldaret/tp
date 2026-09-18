@@ -98,7 +98,7 @@ dMenu_DmapBg_c::dMenu_DmapBg_c(JKRExpHeap* i_heap, STControl* i_stick) {
     mString = JKR_NEW dMsgString_c();
     JUT_ASSERT(621, mString != NULL);
 
-    mpTalkHeap = JKRCreateExpHeap(0x32000, mpHeap, false);
+    mpTalkHeap = JKRCreateExpHeap(HEAP_SIZE(0x32000, 0x40000), mpHeap, false);
     JUT_ASSERT(624, mpTalkHeap != NULL);
 
     mpItemExplain = NULL;

@@ -138,7 +138,7 @@ int daTitle_c::create() {
     mIsDispLogo = 0;
     field_0x5f9 = 0;
 
-    m2DHeap = JKRCreateExpHeap(0x8000, mDoExt_getGameHeap(), false);
+    m2DHeap = JKRCreateExpHeap(HEAP_SIZE(0x8000, 0x10000), mDoExt_getGameHeap(), false);
     JUT_ASSERT(345, m2DHeap != NULL);
     loadWait_init();
 

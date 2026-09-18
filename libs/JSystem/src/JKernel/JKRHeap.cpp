@@ -555,20 +555,40 @@ bool JKRHeap::isSubHeap(JKRHeap* heap) const {
 #if PLATFORM_PC
 
 static thread_local u32 s_fallbackAllocCount = 0;
+static thread_local JKRHeap* s_fallbackWatchHeap = nullptr;
+static thread_local u32 s_fallbackWatchCount = 0;
 
 u32 JKRGetFallbackAllocCount() {
     return s_fallbackAllocCount;
 }
 
+JKRFallbackWatch JKRBeginFallbackWatch(JKRHeap* heap) {
+    JKRFallbackWatch prev = { s_fallbackWatchHeap, s_fallbackWatchCount };
+    s_fallbackWatchHeap = heap;
+    s_fallbackWatchCount = 0;
+    return prev;
+}
+
+u32 JKREndFallbackWatch(const JKRFallbackWatch& i_prev) {
+    u32 count = s_fallbackWatchCount;
+    s_fallbackWatchHeap = i_prev.heap;
+    s_fallbackWatchCount = i_prev.count;
+    return count;
+}
+
 [[nodiscard]]
-static void* fallback_alloc(size_t size, size_t align, bool log=true) {
+static void* fallback_alloc(size_t size, size_t align, JKRHeap* failedHeap, bool log=true) {
     s_fallbackAllocCount++;
+    if (s_fallbackWatchHeap != nullptr && failedHeap != nullptr &&
+        (failedHeap == s_fallbackWatchHeap ||
+         s_fallbackWatchHeap->isSubHeap(failedHeap))) {
+        s_fallbackWatchCount++;
+    }
 
     if (log) {
-        auto curHeap = JKRHeap::getCurrentHeap();
         const char* name = "<null>";
-        if (curHeap != nullptr) {
-            name = curHeap->getName();
+        if (failedHeap != nullptr) {
+            name = failedHeap->getName();
         }
 
         OSReport(
@@ -608,11 +628,11 @@ void* operator new(size_t size) {
 #else
 void* operator new(size_t size JKR_HEAP_TOKEN_PARAM) noexcept {
     if (sCurrentHeap == NULL) {
-        return fallback_alloc(size, 0, false);
+        return fallback_alloc(size, 0, nullptr, false);
     }
     void* mem = JKRHeap::alloc(size, alignof(max_align_t), NULL);
     if (mem == nullptr) {
-        return fallback_alloc(size, 0, true);
+        return fallback_alloc(size, 0, JKRHeap::getCurrentHeap(), true);
     }
     return mem;
 }
@@ -626,7 +646,7 @@ void* operator new(size_t size, int alignment) {
 void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, int alignment) noexcept {
     void* mem = JKRHeap::alloc(size, alignment, nullptr);
     if (mem == nullptr) {
-        return fallback_alloc(size, abs(alignment), true);
+        return fallback_alloc(size, abs(alignment), JKRHeap::getCurrentHeap(), true);
     }
     return mem;
 }
@@ -636,7 +656,8 @@ void* operator new(size_t size JKR_HEAP_TOKEN_PARAM, JKRHeap* heap, int alignmen
     void* mem = JKRHeap::alloc(size, alignment, heap);
 #if PLATFORM_PC
     if (mem == nullptr) {
-        return fallback_alloc(size, abs(alignment), true);
+        return fallback_alloc(size, abs(alignment),
+                              heap != nullptr ? heap : JKRHeap::getCurrentHeap(), true);
     }
 #endif
     return mem;
@@ -682,7 +703,11 @@ void operator delete(void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #endif
 #if PLATFORM_PC
     if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+#if !_WIN32
+        free(ptr);
+#else
         _aligned_free(ptr);
+#endif
         return;
     }
 #endif
@@ -712,7 +737,11 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 #endif
 #if PLATFORM_PC
     if (ptr < JKRHeap::getUserRamStart() || ptr >= JKRHeap::getUserRamEnd()) {
+#if !_WIN32
+        free(ptr);
+#else
         _aligned_free(ptr);
+#endif
         return;
     }
 #endif
@@ -731,11 +760,11 @@ void operator delete[](void* ptr JKR_HEAP_TOKEN_PARAM) IF_PORT(noexcept) {
 
 #if PLATFORM_PC
 void* operator new(size_t size) {
-    return fallback_alloc(size, 0, false);
+    return fallback_alloc(size, 0, nullptr, false);
 }
 
 void* operator new[](size_t size) {
-    return fallback_alloc(size, 0, false);
+    return fallback_alloc(size, 0, nullptr, false);
 }
 
 void operator delete(void* ptr) noexcept {

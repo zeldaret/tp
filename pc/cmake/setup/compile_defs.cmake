@@ -8,6 +8,8 @@ target_compile_definitions(courage PRIVATE
     PLATFORM_GCN=0
     PLATFORM_WII=0
     PLATFORM_SHIELD=0
+    PLATFORM_IOS=$<BOOL:$<STREQUAL:${CMAKE_SYSTEM_NAME},iOS>>
+    PLATFORM_ANDROID=$<BOOL:$<STREQUAL:${CMAKE_SYSTEM_NAME},Android>>
     WIDESCREEN_SUPPORT=1
 
     # version (use GCN USA. ordinals in global.h)

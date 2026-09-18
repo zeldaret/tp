@@ -70,17 +70,45 @@ set(APP_VERSION "${PROJECT_VERSION}" CACHE STRING "Application version string")
 set(MAC_BUNDLE_ID "org.linifadomra.courage_reborn" CACHE STRING
     "macOS bundle identifier for the app bundle (must match SDL_SetAppMetadata)")
 
-if(APPLE)
+if(ANDROID)
+    add_library(courage SHARED ${GAME_SOURCES} ${PORT_SOURCES})
+    set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
+    target_link_libraries(courage PRIVATE android log)
+elseif(APPLE)
+    if(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM)
+        set(IOS_CODE_SIGN_IDENTITY "Apple Development")
+        set(IOS_DEVELOPMENT_TEAM "${CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM}")
+    else()
+        set(IOS_CODE_SIGN_IDENTITY "-")
+        set(IOS_DEVELOPMENT_TEAM "")
+    endif()
+
+    set(CR_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in")
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_GENERATOR STREQUAL "Xcode")
+        set(_cr_ios_plist_keys "\t<key>MinimumOSVersion</key>\n\t<string>15.0</string>\n\t<key>CFBundleSupportedPlatforms</key>\n\t<array>\n\t\t<string>iPhoneOS</string>\n\t</array>\n\t<key>UIDeviceFamily</key>\n\t<array>\n\t\t<integer>1</integer>\n\t\t<integer>2</integer>\n\t</array>\n")
+        file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in" _cr_plist)
+        string(REGEX REPLACE "</dict>[ \t\r\n]*</plist>" "${_cr_ios_plist_keys}</dict>\n</plist>\n" _cr_plist "${_cr_plist}")
+        file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Info.ios.plist.in" "${_cr_plist}")
+        set(CR_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.ios.plist.in")
+    endif()
+
     add_executable(courage MACOSX_BUNDLE ${GAME_SOURCES} ${PORT_SOURCES})
     set_target_properties(courage PROPERTIES
         OUTPUT_NAME "CourageReborn"
-        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
+        MACOSX_BUNDLE_INFO_PLIST "${CR_INFO_PLIST}"
         MACOSX_BUNDLE_GUI_IDENTIFIER "${MAC_BUNDLE_ID}"
         MACOSX_BUNDLE_BUNDLE_NAME "${APP_NAME}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${APP_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${APP_VERSION}"
         MACOSX_BUNDLE_EXECUTABLE_NAME "CourageReborn"
         XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${MAC_BUNDLE_ID}"
+        XCODE_ATTRIBUTE_CLANG_ENABLE_OBJC_ARC YES
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+        XCODE_ATTRIBUTE_MARKETING_VERSION "${APP_VERSION}"
+        XCODE_ATTRIBUTE_CURRENT_PROJECT_VERSION "1"
+        XCODE_ATTRIBUTE_SUPPORTS_MACCATALYST "NO"
+        XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "${IOS_CODE_SIGN_IDENTITY}"
+        XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "${IOS_DEVELOPMENT_TEAM}"
     )
 else()
     add_executable(courage ${GAME_SOURCES} ${PORT_SOURCES})
@@ -161,10 +189,23 @@ target_link_libraries(courage PRIVATE
     spdlog::spdlog
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
+    fmt::fmt
 )
 
 if(APPLE)
-    target_link_libraries(courage PRIVATE "-framework CoreFoundation")
+    target_link_libraries(courage PRIVATE
+        "-framework CoreFoundation"
+        "-framework Metal"
+        "-framework Foundation"
+        "-weak_framework MetalFX"
+    )
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        target_link_libraries(courage PRIVATE
+            "-framework UIKit"
+            "-framework CoreMotion"
+            "-framework UniformTypeIdentifiers"
+        )
+    endif()
 endif()
 
 if(WIN32)
@@ -259,4 +300,9 @@ if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
                 "${_dxc_loc}" "$<TARGET_FILE_DIR:courage>"
             VERBATIM)
     endif()
+endif()
+
+if(USE_TRACY)
+    target_link_libraries(courage PRIVATE Tracy::TracyClient)
+    target_compile_definitions(courage PRIVATE USE_TRACY=1)
 endif()
