@@ -57,16 +57,8 @@
 #define MAP_FOLDER_MODE "/Release"
 #endif
 
-#if PLATFORM_PC
-#define MAP_FOLDER_GC  "/map/Final" MAP_FOLDER_MODE
-#define MAP_FOLDER_WII "/map/Rfinal" MAP_FOLDER_MODE
-#define MAP_FOLDER (DISC_IS_WII ? MAP_FOLDER_WII : MAP_FOLDER_GC)
-#define MAP_FULL_PATH (DISC_IS_WII     ? MAP_FOLDER_WII "/Rframework" MAP_FILE_SUFFIX ".map"     : MAP_FOLDER_GC "/framework" MAP_FILE_SUFFIX ".map")
-#else
 #define MAP_FOLDER "/map" MAP_FOLDER_PLATFORM MAP_FOLDER_MODE
 #define MAP_FILE "/" MAP_FILE_PLATFORM "framework" MAP_FILE_SUFFIX ".map"
-#define MAP_FULL_PATH MAP_FOLDER MAP_FILE
-#endif
 
 #if DEBUG
 u8 mDoMch::mDebugFill = true;
@@ -1043,7 +1035,7 @@ int mDoMch_Create() {
     sysConsole->setOutput(JUTConsole::OUTPUT_CONSOLE | JUTConsole::OUTPUT_OSREPORT);
     sysConsole->setPosition(16, 42);
 
-    JUTException::setMapFile(MAP_FULL_PATH);
+    JUTException::setMapFile(MAP_FOLDER MAP_FILE);
     JUTException::setPreUserCallback(myExceptionCallback);
     JUTException::setPostUserCallback(fault_callback_scroll);
 

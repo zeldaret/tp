@@ -15,13 +15,6 @@
 #include "d/d_pane_class.h"
 #include <cstring>
 
-#if PLATFORM_PC
-#define HAKUSHA_A_BTN_BLO \
-    (DISC_IS_WII ? "zelda_game_image_hakusha_a_btn_revo.blo" : "zelda_game_image_hakusha_a_btn.blo")
-#else
-#define HAKUSHA_A_BTN_BLO "zelda_game_image_hakusha_a_btn.blo"
-#endif
-
 dMeterHakusha_c::dMeterHakusha_c(void* i_screen) {
     field_0x004 = (J2DScreen*)i_screen;
     _create();
@@ -76,7 +69,7 @@ int dMeterHakusha_c::_create() {
     mpButtonScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(0, mpButtonScreen != NULL);
 
-    fg = mpButtonScreen->setPriority(HAKUSHA_A_BTN_BLO, 0x20000,
+    fg = mpButtonScreen->setPriority("zelda_game_image_hakusha_a_btn.blo", 0x20000,
                                      dComIfGp_getMain2DArchive());
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpButtonScreen);

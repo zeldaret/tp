@@ -72,17 +72,7 @@ struct homeBtnData {
 #define PROGRESSIVE_MODE_ON  OS_PROGRESSIVE_MODE_ON
 #endif
 
-#if PLATFORM_PC
-#define FMAP_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/fmapresR.arc" : "/res/Layout/fmapres.arc")
-#define DMAP_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/dmapresR.arc" : "/res/Layout/dmapres.arc")
-#define COLLECT_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/clctresR.arc" : "/res/Layout/clctres.arc")
-
-#define MSG_COM_PATH (DISC_IS_WII ? "/res/LayoutRevo/msgcomR.arc" : "/res/Layout/msgcom.arc")
-#define MSG_RES0_PATH (DISC_IS_WII ? "/res/LayoutRevo/msgres00R.arc" : "/res/Layout/msgres00.arc")
-#define MSG_RES1_PATH (DISC_IS_WII ? "/res/LayoutRevo/msgres01R.arc" : "/res/Layout/msgres01.arc")
-#define MSG_RES2_PATH (DISC_IS_WII ? "/res/LayoutRevo/msgres02R.arc" : "/res/Layout/msgres02.arc")
-#define MSG_RES3_PATH (DISC_IS_WII ? "/res/LayoutRevo/msgres03R.arc" : "/res/Layout/msgres03.arc")
-#elif PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
+#if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
 #define FMAP_RES_PATH "/res/LayoutRevo/fmapresR.arc"
 #define DMAP_RES_PATH "/res/LayoutRevo/dmapresR.arc"
 #define COLLECT_RES_PATH "/res/LayoutRevo/clctresR.arc"
@@ -104,10 +94,7 @@ struct homeBtnData {
 #define MSG_RES3_PATH "/res/Layout/msgres03.arc"
 #endif
 
-#if PLATFORM_PC
-#define ICON_RES_PATH (DISC_IS_WII ? "/res/WiiBannerIcon/bannerIcon.arc" : "/res/CardIcon/cardicon.arc")
-#define PARTICLE_COM_PATH (DISC_IS_WII ? "/res/Particle/common-r.jpc" : "/res/Particle/common.jpc")
-#elif PLATFORM_WII || PLATFORM_SHIELD
+#if PLATFORM_WII || PLATFORM_SHIELD
 #define ICON_RES_PATH "/res/WiiBannerIcon/bannerIcon.arc"
 #define PARTICLE_COM_PATH "/res/Particle/common-r.jpc"
 #else
@@ -115,12 +102,7 @@ struct homeBtnData {
 #define PARTICLE_COM_PATH "/res/Particle/common.jpc"
 #endif
 
-#if PLATFORM_PC
-#define RING_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/ringresR.arc" : "/res/Layout/ringres.arc")
-#define ITEM_INF_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/itmInfResR.arc" : "/res/Layout/itmInfRes.arc")
-#define BUTTON_RES_PATH (DISC_IS_WII ? "/res/LayoutRevo/buttonR.arc" : "/res/Layout/button.arc")
-#define MAIN2D_PATH (DISC_IS_WII ? "/res/LayoutRevo/main2DR.arc" : "/res/Layout/main2D.arc")
-#elif PLATFORM_WII
+#if PLATFORM_WII
 #define RING_RES_PATH "/res/LayoutRevo/ringresR.arc"
 #define ITEM_INF_RES_PATH "/res/LayoutRevo/itmInfResR.arc"
 #define BUTTON_RES_PATH "/res/LayoutRevo/buttonR.arc"

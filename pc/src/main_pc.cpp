@@ -39,8 +39,6 @@ CR_FILENAME_LOGGER();
 
 #include "gcesfa/gcesfa.hpp"
 
-void dMeter_applyDiscHudDefaults();
-
 void runStaticInit() {
     // this specific font is embedded as a raw byte-array rather than read from disk.
     // we swap it in memory via. a pointer to the data + the size of the data
@@ -140,9 +138,19 @@ int main(int argc, char* argv[]) {
         exit(1);
     }
 
-    cr::game::ApplyLanguage();
+    if (cr::game::IsWii()) {
+        LOG_ERROR("{} game data is installed, but Wii discs are not supported yet.",
+                  cr::game::Name(cr::game::Current()));
+        platform->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+            "Wii Discs Not Supported",
+            "The installed game data came from a Wii disc, which is not supported yet. "
+            "Delete the game data folder and extract a GameCube disc image instead.",
+            nullptr);
+        exit(1);
+    }
 
-    dMeter_applyDiscHudDefaults();
+    cr::game::ApplyLanguage();
 
     if (!cr::dol::init(gameData.c_str())) {
         LOG_INFO("DOL assets failed to initialize..?");
