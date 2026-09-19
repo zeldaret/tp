@@ -40,12 +40,12 @@ namespace cr::platform::impl {
         using GetProcessMemoryInfoFn = BOOL(WINAPI*)(HANDLE, PROCESS_MEMORY_COUNTERS*, DWORD);
         static GetProcessMemoryInfoFn queryMemory = []() -> GetProcessMemoryInfoFn {
             HMODULE kernel32 = GetModuleHandleW(L"kernel32.dll");
-            if (!kernel32) return nullptr;
+            if (kernel32 == nullptr) return nullptr;
             return reinterpret_cast<GetProcessMemoryInfoFn>(
                 reinterpret_cast<void*>(GetProcAddress(kernel32, "K32GetProcessMemoryInfo")));
         }();
 
-        if (!queryMemory) {
+        if (queryMemory == nullptr) {
             return 0;
         }
 
