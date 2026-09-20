@@ -473,6 +473,112 @@ void renderingAmap_c::afterDrawPath() {
     renderingPlusDoorAndCursor_c::afterDrawPath();
 }
 
+#if PLATFORM_PC
+static bool isSameDecoColor(const GXColor& i_a, const GXColor& i_b) {
+    return i_a.r == i_b.r && i_a.g == i_b.g && i_a.b == i_b.b && i_a.a == i_b.a;
+}
+
+void renderingAmap_c::decorationRoomPass(dDrawPath_c::room_class const* i_room, int i_pass,
+                                         decoBatch_s* io_batch) {
+    dDrawPath_c::floor_class* floor = i_room->mpFloor;
+    if (floor == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < i_room->mFloorNum; i++, floor++) {
+        if (!isRenderingFloor(floor->mFloorNo) || !floor->mpGroup) {
+            continue;
+        }
+
+        dDrawPath_c::group_class* group = floor->mpGroup;
+        for (int j = 0; j < floor->mGroupNum; j++, group++) {
+            if (!isSwitch(group)) {
+                continue;
+            }
+
+            dDrawPath_c::line_class* line = group->mpLine;
+            for (int k = 0; k < group->mLineNum; k++, line++) {
+                if (!isDrawType(line->field_0x0) || line->field_0x1 != 2 || line->mDataNum == 0) {
+                    continue;
+                }
+
+                s32 width = getDecorationLineWidth(line->field_0x1);
+                if (width <= 0) {
+                    continue;
+                }
+
+                const GXColor* color = getDecoLineColor(line->field_0x0 & 0x3f, line->field_0x1);
+
+                switch (i_pass) {
+                case DECO_PASS_COUNT:
+                    if (io_batch->mWidth < 0) {
+                        io_batch->mWidth = width;
+                        io_batch->mColor = *color;
+                    } else if (width != io_batch->mWidth ||
+                               !isSameDecoColor(io_batch->mColor, *color)) {
+                        io_batch->mIsUniform = false;
+                    }
+                    io_batch->mLineVtxNum += getDecorationLineVtxNum(line);
+                    io_batch->mPointVtxNum += getDecorationPointVtxNum(line);
+                    break;
+                case DECO_PASS_LINE:
+                    emitDecorationLineVtx(line);
+                    break;
+                case DECO_PASS_POINT:
+                    emitDecorationPointVtx(line);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+bool renderingAmap_c::renderingDecorationRoom(dDrawPath_c::room_class const* i_room) {
+    static const GXColor l_nullColor = {0, 0, 0, 0};
+
+    if (i_room == NULL || !isDrawOutSideTrim() || field_0x38 == 2) {
+        return false;
+    }
+
+    decoBatch_s batch;
+    batch.mWidth = -1;
+    batch.mColor = l_nullColor;
+    batch.mLineVtxNum = 0;
+    batch.mPointVtxNum = 0;
+    batch.mIsUniform = true;
+
+    decorationRoomPass(i_room, DECO_PASS_COUNT, &batch);
+
+    if (!batch.mIsUniform || batch.mLineVtxNum > 0xFFFF || batch.mPointVtxNum > 0xFFFF) {
+        return false;
+    }
+
+    GXSetArrayNativeEndian_PC(true);
+    GXSetArray(GX_VA_POS, i_room->mpFloatData, 8);
+
+    if (batch.mWidth >= 0) {
+        renderingDecorationSetup(batch.mWidth, batch.mColor);
+
+        if (batch.mLineVtxNum != 0) {
+            renderingDecorationTevLine();
+            GXBegin(GX_LINES, GX_VTXFMT0, (u16)batch.mLineVtxNum);
+            decorationRoomPass(i_room, DECO_PASS_LINE, &batch);
+            GXEnd();
+        }
+
+        renderingDecorationTevPoint();
+        GXBegin(GX_POINTS, GX_VTXFMT0, (u16)batch.mPointVtxNum);
+        decorationRoomPass(i_room, DECO_PASS_POINT, &batch);
+        GXEnd();
+
+        renderingDecorationRestore();
+    }
+
+    GXSetArrayNativeEndian_PC(false);
+    return true;
+}
+#endif
+
 void renderingAmap_c::rendering(dDrawPath_c::room_class const* i_room) {
     static const GXColor roomSizeColor = {92, 0, 0, 0};
 #if DEBUG
@@ -500,6 +606,11 @@ void renderingAmap_c::rendering(dDrawPath_c::room_class const* i_room) {
         GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
         GXSetMisc(GX_MT_XF_FLUSH, 8);
+    }
+#endif
+#if PLATFORM_PC
+    if (renderingDecorationRoom(i_room)) {
+        return;
     }
 #endif
     dDrawPath_c::rendering(i_room);
