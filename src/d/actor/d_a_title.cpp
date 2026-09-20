@@ -46,7 +46,12 @@ static u8 const lit_3772[12] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-#if VERSION == VERSION_GCN_PAL
+#if PLATFORM_PC
+static const char* getArcName() {
+    return (DISC_IS_GCN && DISC_REGION_PAL) ? "TitlePal" : "Title";
+}
+#define l_arcName (getArcName())
+#elif VERSION == VERSION_GCN_PAL
 static char const l_arcName[] = "TitlePal";
 #else
 static char const l_arcName[] = "Title";
@@ -55,24 +60,7 @@ static char const l_arcName[] = "Title";
 daTit_HIO_c::daTit_HIO_c() {
     mPSScaleX = 1.0f;
     mPSScaleY = 1.0f;
-
-    #if VERSION == VERSION_GCN_PAL
-    switch (OSGetLanguage()) {
-    case OS_LANGUAGE_ENGLISH:
-    case OS_LANGUAGE_GERMAN:
-    case OS_LANGUAGE_SPANISH:
-    case OS_LANGUAGE_ITALIAN:
-    case OS_LANGUAGE_DUTCH:
-        mPSPosX = 303.0f;
-        break;
-    case OS_LANGUAGE_FRENCH:
-        mPSPosX = FB_WIDTH / 2;
-        break;
-    }
-    #else
     mPSPosX = 303.0f;
-    #endif
-
     mPSPosY = 347.0f;
     mAppear = 15;
     mArrow = 60;
@@ -124,6 +112,22 @@ static procFunc daTitleProc[6] = {
 
 int daTitle_c::create() {
     fopAcM_ct(this, daTitle_c);
+
+    #if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_PAL) {
+        if (OSGetLanguage() == OS_LANGUAGE_FRENCH) {
+            g_daTitHIO.mPSPosX = FB_WIDTH / 2;
+        } else {
+            g_daTitHIO.mPSPosX = 303.0f;
+        }
+    }
+    #elif VERSION == VERSION_GCN_PAL
+    if (OSGetLanguage() == OS_LANGUAGE_FRENCH) {
+        g_daTitHIO.mPSPosX = FB_WIDTH / 2;
+    } else {
+        g_daTitHIO.mPSPosX = 303.0f;
+    }
+    #endif
     
     int phase_state = dComIfG_resLoad(&mPhaseReq, l_arcName);
     if (phase_state != cPhs_COMPLEATE_e) {
@@ -392,9 +396,9 @@ int daTitle_c::Delete() {
     JKR_DELETE(mTitle.Scr);
     JKR_DELETE(field_0x600);
     
-    mpMount->getArchive()->removeResourceAll();
-    JKRUnmountArchive(mpMount->getArchive());
-    mpMount->destroy();
+            mpMount->getArchive()->removeResourceAll();
+            JKRUnmountArchive(mpMount->getArchive());
+        mpMount->destroy();
 
     if (m2DHeap != NULL) {
         m2DHeap->destroy();

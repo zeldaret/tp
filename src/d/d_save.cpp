@@ -1041,7 +1041,22 @@ void dSv_player_config_c::setVibration(u8 i_status) {
 }
 
 u8 dSv_player_config_c::getPalLanguage() const {
-#if VERSION == VERSION_GCN_PAL
+#if PLATFORM_PC
+    if (DISC_REGION_PAL) {
+        switch (OSGetLanguage()) {
+        case 0:
+            return LANGUAGE_ENGLISH;
+        case 1:
+            return LANGUAGE_GERMAN;
+        case 2:
+            return LANGUAGE_FRENCH;
+        case 3:
+            return LANGUAGE_SPANISH;
+        case 4:
+            return LANGUAGE_ITALIAN;
+        }
+    }
+#elif VERSION == VERSION_GCN_PAL
     switch (OSGetLanguage()) {
     case 0:
         return LANGUAGE_ENGLISH;
