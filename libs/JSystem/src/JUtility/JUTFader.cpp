@@ -7,6 +7,11 @@
 
 #include "JSystem/JUtility/JUTFader.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
+#include "cr/core/render/ortho.hpp"
+
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#endif
 
 JUTFader::JUTFader(int x, int y, int width, int height, JUtility::TColor pColor)
     : mColor(pColor), mBox(x, y, x + width, y + height) {
@@ -65,11 +70,24 @@ void JUTFader::control() {
 }
 
 void JUTFader::draw() {
+#if PLATFORM_PC
+    if (mColor.a == 0) {
+        return;
+    }
+
+    cr::render::ortho::fullWidthOrtho(nullptr);
+    J2DOrthoGraph orthograph(0.0f, 0.0f, 640.0f, 480.0f, -1.0f, 1.0f);
+    orthograph.setPort();
+    cr::render::ortho::resetOrtho(nullptr);
+	orthograph.setColor(mColor);
+	orthograph.fillBox(mBox);
+#else
     if (mColor.a != 0) {
         J2DOrthoGraph orthograph;
         orthograph.setColor(mColor);
         orthograph.fillBox(mBox);
     }
+#endif
 }
 
 bool JUTFader::startFadeIn(int param_0) {

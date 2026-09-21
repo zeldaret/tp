@@ -30,6 +30,13 @@
 #include "res/Object/LogoUsWii.h"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/utility/log.hpp"
+
+CR_FILENAME_LOGGER();
+#endif
+
 #if PLATFORM_WII || VERSION == VERSION_SHIELD
 #include "m_Re/m_Re_controller_pad.h"
 #include "d/d_cursor_mng.h"
@@ -1371,11 +1378,17 @@ void dScnLogo_c::logoInitGC() {
     mProgressiveSel = JKR_NEW dDlst_2D_c(mProgressivePro, 153, 309, 336, 88, 255);
 #else
     ResTIMG* warningImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 10);
+#ifdef PLATFORM_PC
+    mWarning = JKR_NEW dDlst_2D_c(warningImg, -cr::render::viewport::getPixelWidthCorrection(), 0, FB_WIDTH, FB_HEIGHT, 255);
+#else
     mWarning = JKR_NEW dDlst_2D_c(warningImg, 0, 0, FB_WIDTH, FB_HEIGHT, 255);
-
+#endif
     ResTIMG* warnStartImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 11);
+#ifdef PLATFORM_PC
+    mWarningStart = JKR_NEW dDlst_2D_c(warnStartImg, -cr::render::viewport::getPixelWidthCorrection(), 359 + cr::render::viewport::getPixelHeightCorrection(), FB_WIDTH, 48, 255);
+#else
     mWarningStart = JKR_NEW dDlst_2D_c(warnStartImg, 0, 359, FB_WIDTH, 48, 255);
-
+#endif
     ResTIMG* progChoiceImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 5);
     mProgressiveChoice = JKR_NEW dDlst_2D_c(progChoiceImg, 113, 281, 416, 72, 255);
 

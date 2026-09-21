@@ -54,6 +54,10 @@
 #include "d/d_cursor_mng.h"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#endif
+
 static int dScnPly_Create(scene_class*);
 static int dScnPly_Delete(dScnPly_c*);
 static int dScnPly_IsDelete(dScnPly_c);
@@ -697,6 +701,10 @@ static u32 l_sceneChangeStartTick;
 #endif
 
 static int dScnPly_Execute(dScnPly_c* i_this) {
+    #if PLATFORM_PC
+    cr::render::set3DScene(true);
+    #endif
+
     #if DEBUG
     fapGm_HIO_c::startCpuTimer();
     #endif
