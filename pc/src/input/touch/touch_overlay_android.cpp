@@ -4,47 +4,53 @@
 
 #include "cr/input/touch/touch_overlay_android.hpp"
 
-static const int kAndroidTouchOverlayDefaultState = 3;
+namespace cr::input::touch::android {
 
-static int g_androidTouchOverlayState = kAndroidTouchOverlayDefaultState;
-static int g_androidTouchOverlayUserForced = 0;
+    namespace {
+        constexpr int kDefaultState = 3;
 
-void Android_TouchOverlay_Install(void) {
-    TouchOverlay_Install();
-    Android_TouchOverlay_SetState(kAndroidTouchOverlayDefaultState);
-}
+        int gState = kDefaultState;
+        int gUserForced = 0;
+    }
 
-void Android_TouchOverlay_Shutdown(void) {
-    TouchOverlay_Shutdown();
-}
+    void Install() {
+        TouchOverlay_Install();
+        SetState(kDefaultState);
+    }
 
-void Android_TouchOverlay_SetVisible(bool visible) {
-    Android_TouchOverlay_SetState(visible ? kAndroidTouchOverlayDefaultState : 0);
-}
+    void Shutdown() {
+        TouchOverlay_Shutdown();
+    }
 
-void Android_TouchOverlay_SetState(int state) {
-    g_androidTouchOverlayState = state;
-    TouchOverlay_SetVisible(state == 2 || state == 3);
-}
+    void SetVisible(bool visible) {
+        SetState(visible ? kDefaultState : 0);
+    }
 
-int Android_TouchOverlay_GetState(void) {
-    return g_androidTouchOverlayState;
-}
+    void SetState(int state) {
+        gState = state;
+        TouchOverlay_SetVisible(state == 2 || state == 3);
+    }
 
-bool Android_TouchOverlay_IsVisible(void) {
-    return g_androidTouchOverlayState != 0;
-}
+    int GetState() {
+        return gState;
+    }
 
-void Android_TouchOverlay_SetUserForced(int forced) {
-    g_androidTouchOverlayUserForced = forced ? 1 : 0;
-}
+    bool IsVisible() {
+        return gState != 0;
+    }
 
-int Android_TouchOverlay_GetUserForced(void) {
-    return g_androidTouchOverlayUserForced;
-}
+    void SetUserForced(int forced) {
+        gUserForced = forced ? 1 : 0;
+    }
 
-void Android_TouchOverlay_ToggleUserForced(void) {
-    Android_TouchOverlay_SetUserForced(g_androidTouchOverlayUserForced ? 0 : 1);
+    int GetUserForced() {
+        return gUserForced;
+    }
+
+    void ToggleUserForced() {
+        SetUserForced(gUserForced ? 0 : 1);
+    }
+
 }
 
 #endif

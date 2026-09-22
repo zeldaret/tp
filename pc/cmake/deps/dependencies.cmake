@@ -107,6 +107,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_CROSSCOMPILING)
     set(SDLSHADERCROSS_DXC_VENDORED OFF CACHE BOOL "" FORCE)
 endif()
 
+# NOTE: this was fixed in SPIRV-Tools issue #6805 , we just need to wait for the bump in SDL shadercross
+set(SPIRV_WERROR OFF CACHE BOOL "" FORCE)
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/mobile_shaders.cmake")
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")

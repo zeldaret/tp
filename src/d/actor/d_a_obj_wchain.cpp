@@ -316,6 +316,9 @@ void daObjWchain_shape_c::draw() {
     j3dSys.setVtxNrm(model_data->getVtxNrmArray());
     j3dSys.setVtxCol(model_data->getVtxColorArray(0));
     J3DShape::resetVcdVatCache();
+#if PLATFORM_PC
+    j3dSys.setTexture(model_data->getTexture());
+#endif
     material->loadSharedDL();
     material->getShape()->loadPreDrawSetting();
     GXColor amb_color;

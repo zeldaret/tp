@@ -39,7 +39,7 @@ int dTimer_c::_create() {
         JUT_ASSERT(0, resInfo != NULL);
         dComIfGp_setAllMapArchive(resInfo->getArchive());
 
-        mp_heap = fopMsgM_createExpHeap(0x11000, NULL);
+        mp_heap = fopMsgM_createExpHeap(HEAP_SIZE(0x11000, 0x22000), NULL);
         JKRHeap* prev_heap = mDoExt_setCurrentHeap(mp_heap);
         if (mp_heap != NULL) {
             mp_heap->getTotalFreeSize();

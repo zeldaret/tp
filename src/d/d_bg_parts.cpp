@@ -21,6 +21,9 @@ void dBgp_c::modelMaterial_c::drawSimple() {
         return;
     }
 
+#if PLATFORM_PC
+    j3dSys.setTexture(mpModelData->getTexture());
+#endif
     mpMaterial->loadSharedDL();
     mpModelData->syncJ3DSysFlags();
     j3dSys.setTexture(mpModelData->getTexture());

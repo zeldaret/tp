@@ -905,8 +905,9 @@ void daBgObj_c::setParticle() {
     u32* partBlockItems = (u32*)mSpecData.mpParticleBlock;
     partBlockItems++;
     for (; partNum != 0; partNum--) {
-        u32 flags = *partBlockItems++;
-        u16 res_id = *partBlockItems;
+        u32 flags = SPEC_U32(partBlockItems);
+        partBlockItems++;
+        u16 res_id = (u16)SPEC_U32(partBlockItems);
         partBlockItems++;
 
         GXColor prmColor = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -1002,7 +1003,7 @@ void daBgObj_c::setSe() {
     temp++;
 
     for (; i != 0; i--) {
-        fopAcM_seStart(this, *temp, 0);
+        fopAcM_seStart(this, SPEC_U32(temp), 0);
         temp++;
     }
 }

@@ -53,15 +53,15 @@ JNIEXPORT void JNICALL CR_TOUCH_JNI(GetControlRect)(
 }
 
 JNIEXPORT jboolean JNICALL CR_TOUCH_JNI(IsVisible)(JNIEnv*, jobject) {
-    return Android_TouchOverlay_IsVisible() ? JNI_TRUE : JNI_FALSE;
+    return cr::input::touch::android::IsVisible() ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jint JNICALL CR_TOUCH_JNI(GetState)(JNIEnv*, jobject) {
-    return Android_TouchOverlay_GetState();
+    return cr::input::touch::android::GetState();
 }
 
 JNIEXPORT void JNICALL CR_TOUCH_JNI(ToggleUserForced)(JNIEnv*, jobject) {
-    Android_TouchOverlay_ToggleUserForced();
+    cr::input::touch::android::ToggleUserForced();
 }
 
 }

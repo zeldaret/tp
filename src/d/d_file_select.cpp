@@ -5184,7 +5184,7 @@ dFile_select3D_c::~dFile_select3D_c() {
 void dFile_select3D_c::_create(u8 i_mirrorIdx, u8 i_maskIdx) {
     JKRHeap* ppHeap;
 
-    mpSolidHeap = mDoExt_createSolidHeapFromGameToCurrent(&ppHeap, 0x25800, 32);
+    mpSolidHeap = mDoExt_createSolidHeapFromGameToCurrent(&ppHeap, HEAP_SIZE(0x25800, 0x4B000), 32);
     JUT_ASSERT(8680, mpSolidHeap != NULL);
 
     field_0x03c4 = 0.0f;
