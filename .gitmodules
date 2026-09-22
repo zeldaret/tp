@@ -1,6 +1,6 @@
 [submodule "pc/external/rainfall"]
 	path = pc/external/rainfall
-	url = https://github.com/linifadomra/Rainfall
+	url = https://github.com/Linifadomra/rainfall
 [submodule "pc/external/siphon"]
 	path = pc/external/siphon
 	url = https://github.com/linifadomra/Siphon

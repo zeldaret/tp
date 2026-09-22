@@ -69,18 +69,14 @@ const std::string& Paths::GetWriteDir() {
         const char* home = getenv("HOME");
         if (home) return std::string(home) + "/Documents/";
 #endif
+        const char* pref = rfPlatformGetPrefPath("Linifadomra", "CourageReborn");
 #if PLATFORM_ANDROID
-        const char* pref = rfPlatformGetPrefPath("Linifadomra", "CourageReborn");
         std::string result = pref ? pref : "./";
-        rfPlatformFree(pref);
-        return WithTrailingSeparator(std::move(result));
 #else
-        const std::string& exeDir = Paths::GetLaunchDir();
-        const char* pref = rfPlatformGetPrefPath("Linifadomra", "CourageReborn");
-        std::string result = pref ? pref : exeDir;
+        std::string result = pref ? pref : Paths::GetLaunchDir();
+#endif
         rfPlatformFree(pref);
         return WithTrailingSeparator(std::move(result));
-#endif
     }();
 
     return writePath;

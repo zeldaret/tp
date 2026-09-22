@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <cstdint>
 #include <cstddef>
@@ -39,6 +40,9 @@ namespace cr::platform {
         virtual bool SupportsOpenGLBackend() const = 0;
         virtual float MinRenderScale() const = 0;
         virtual float MaxRenderScale() const = 0;
+        float ClampRenderScale(float scale) const {
+            return std::clamp(scale, MinRenderScale(), MaxRenderScale());
+        }
         virtual size_t GetMemoryFootprint() const = 0;
 
         virtual bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) = 0;
