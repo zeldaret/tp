@@ -40,15 +40,27 @@ bool Paths::DirectoryExists(const fs::path& path) {
    return fs::is_directory(path);
 }
 
+static std::string WithTrailingSeparator(std::string dir) {
+    if (dir.empty()) return std::string("./");
+    const char last = dir.back();
+    if (last != '/' && last != '\\')
+        dir.push_back('/');
+    return dir;
+}
+
 const std::string& Paths::GetLaunchDir() {
+#if PLATFORM_ANDROID
+    return Paths::GetWriteDir();
+#else
     static std::string launchPath = [] {
         const char* base = rfPlatformGetBasePath();
         std::string exeDir = base ? base : "./";
         rfPlatformFree(base);
-        return exeDir;
+        return WithTrailingSeparator(std::move(exeDir));
     }();
 
     return launchPath;
+#endif
 }
 
 const std::string& Paths::GetWriteDir() {
@@ -57,11 +69,14 @@ const std::string& Paths::GetWriteDir() {
         const char* home = getenv("HOME");
         if (home) return std::string(home) + "/Documents/";
 #endif
-        const std::string& exeDir = Paths::GetLaunchDir();
         const char* pref = rfPlatformGetPrefPath("Linifadomra", "CourageReborn");
-        std::string result = pref ? pref : exeDir;
+#if PLATFORM_ANDROID
+        std::string result = pref ? pref : "./";
+#else
+        std::string result = pref ? pref : Paths::GetLaunchDir();
+#endif
         rfPlatformFree(pref);
-        return result;
+        return WithTrailingSeparator(std::move(result));
     }();
 
     return writePath;

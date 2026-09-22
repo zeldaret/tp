@@ -11,3 +11,6 @@
 
 # decomp-toolkit writes files with LF
 config/**/*.txt  text eol=lf
+
+# Docker build environment (consumed inside Linux containers)
+docker/**  text eol=lf

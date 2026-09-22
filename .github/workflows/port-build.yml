@@ -1,0 +1,176 @@
+name: port-build
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: 'Comma separated subset of linux-x64,windows-x64,windows-x86,android,macos-cross,ios-cross (empty means all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: port-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_apple_sdk: ${{ steps.plan.outputs.has_apple_sdk }}
+    steps:
+      - name: Plan matrix
+        id: plan
+        env:
+          HAS_APPLE_SDK: ${{ secrets.CR_APPLE_SDK_URL != '' && '1' || '0' }}
+          REQUESTED_TARGETS: ${{ github.event.inputs.targets }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          all_targets = [
+              {"service": "linux-x64",   "out": "linux-x64",   "apple": "0"},
+              {"service": "windows-x64", "out": "windows-x64", "apple": "0"},
+              {"service": "windows-x86", "out": "windows-x86", "apple": "0"},
+              {"service": "android",     "out": "android",     "apple": "0"},
+              {"service": "macos-cross", "out": "macos-arm64", "apple": "1"},
+              {"service": "ios-cross",   "out": "ios-arm64",   "apple": "1"},
+          ]
+
+          has_apple = os.environ.get("HAS_APPLE_SDK", "0") == "1"
+          requested = [t.strip() for t in os.environ.get("REQUESTED_TARGETS", "").split(",") if t.strip()]
+
+          selected = list(all_targets)
+          if requested:
+              known = {t["service"] for t in all_targets}
+              unknown = [t for t in requested if t not in known]
+              if unknown:
+                  raise SystemExit("unknown target(s): " + ", ".join(unknown))
+              selected = [t for t in selected if t["service"] in requested]
+
+          skipped = []
+          if not has_apple:
+              skipped = [t["service"] for t in selected if t["apple"] == "1"]
+              selected = [t for t in selected if t["apple"] == "0"]
+
+          if skipped:
+              print("CR_APPLE_SDK_URL is not set, skipping: " + ", ".join(skipped))
+          print("building: " + ", ".join(t["service"] for t in selected))
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("matrix=" + json.dumps(selected) + "\n")
+              fh.write("has_apple_sdk=" + ("1" if has_apple else "0") + "\n")
+          PY
+
+  build:
+    needs: meta
+    if: needs.meta.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.meta.outputs.matrix) }}
+    env:
+      CR_RUN_NUMBER: ${{ github.run_number }}
+      COMPOSE_FILES: -f docker-compose.yml -f docker-compose.ci.yml
+    steps:
+      - name: Android runner sizing notice
+        if: matrix.service == 'android'
+        run: |
+          echo "::notice title=android::The android image is larger than 10GB. A hosted ubuntu-latest runner has roughly 14GB free after cleanup, so this target may need a larger runner."
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare Apple SDK directory
+        if: matrix.apple == '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/mac"
+          echo "CR_MACOS_SDK_DIR=$RUNNER_TEMP/mac" >> "$GITHUB_ENV"
+
+      - name: Fetch Apple SDK bundle
+        if: matrix.apple == '1'
+        env:
+          CR_APPLE_SDK_URL: ${{ secrets.CR_APPLE_SDK_URL }}
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/mac"
+          archive="$RUNNER_TEMP/apple-sdk-bundle"
+          curl -fsSL "$CR_APPLE_SDK_URL" -o "$archive"
+          if file "$archive" | grep -qi zip; then
+            unzip -q "$archive" -d "$dest"
+          else
+            tar -xf "$archive" -C "$dest"
+          fi
+          if [ ! -d "$dest/MacOSX.sdk" ] && [ -d "$dest/mac/MacOSX.sdk" ]; then
+            mv "$dest/mac/"* "$dest/"
+          fi
+          missing=0
+          for p in \
+            MacOSX.sdk \
+            MacOSX.sdk/usr/include/ffi \
+            MacOSX.sdk/usr/lib/libffi.tbd \
+            iPhoneOS.sdk \
+            iPhoneOS.sdk/System/Library/SubFrameworks \
+            libclang_rt.osx.a \
+            libclang_rt.ios.a \
+            dxc-macos/include/dxc \
+            dxc-macos/lib/libdxcompiler.dylib \
+            dxc-macos/lib/libdxil.dylib ; do
+            if [ ! -e "$dest/$p" ]; then
+              echo "missing from Apple SDK bundle: $p"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Apple SDK bundle at CR_APPLE_SDK_URL is incomplete."
+            exit 1
+          fi
+
+      - name: Restore build caches
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: ci-cache-${{ matrix.service }}-${{ hashFiles('pc/CMakeLists.txt', 'pc/cmake/**', 'docker/Dockerfile*') }}-${{ github.sha }}
+          restore-keys: |
+            ci-cache-${{ matrix.service }}-${{ hashFiles('pc/CMakeLists.txt', 'pc/cmake/**', 'docker/Dockerfile*') }}-
+            ci-cache-${{ matrix.service }}-
+
+      - name: Create cache directories
+        run: mkdir -p .ci-cache/ccache .ci-cache/cpm-cache .ci-cache/vcpkg-bincache .ci-cache/gradle-cache
+
+      - name: Build image
+        working-directory: docker
+        run: docker compose $COMPOSE_FILES build ${{ matrix.service }}
+
+      - name: Build ${{ matrix.service }}
+        working-directory: docker
+        run: docker compose $COMPOSE_FILES run --rm ${{ matrix.service }}
+
+      - name: Reclaim workspace ownership
+        if: always()
+        run: docker run --rm -v "$GITHUB_WORKSPACE":/ws alpine chown -R "$(id -u):$(id -g)" /ws || true
+
+      - name: Upload ${{ matrix.out }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: docker/out/${{ matrix.out }}/**
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,65 @@
+FROM eclipse-temurin:17-jdk
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates wget unzip curl git cmake ninja-build zip \
+      ccache \
+    bison flex python3 python3-yaml \
+      clang lld libc++-dev libc++abi-dev pkg-config \
+      libgl-dev libglu1-mesa-dev libgles-dev \
+      libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+      libxss-dev libxtst-dev libxfixes-dev \
+      libwayland-dev libxkbcommon-dev wayland-protocols \
+      libasound2-dev libpulse-dev libpipewire-0.3-dev \
+      libdbus-1-dev libudev-dev libffi-dev libzstd-dev \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /usr/include/ffi \
+ && ln -s /usr/include/x86_64-linux-gnu/ffi.h /usr/include/ffi/ffi.h \
+ && ln -s /usr/include/x86_64-linux-gnu/ffitarget.h /usr/include/ffi/ffitarget.h \
+ && rm -f /usr/bin/ld.lld /usr/bin/lld
+
+ENV ANDROID_HOME=/opt/android-sdk
+ENV ANDROID_SDK_ROOT=${ANDROID_HOME}
+ENV ANDROID_NDK_VERSION=30.0.15729638
+ENV ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}"
+
+RUN mkdir -p ${ANDROID_HOME}/cmdline-tools \
+ && wget -O /tmp/cmdline-tools.zip \
+      https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+ && unzip -q /tmp/cmdline-tools.zip -d ${ANDROID_HOME}/cmdline-tools \
+ && mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest \
+ && rm /tmp/cmdline-tools.zip
+
+RUN yes | sdkmanager --licenses > /dev/null \
+ && sdkmanager \
+      "platform-tools" \
+      "platforms;android-34" \
+      "build-tools;34.0.0" \
+      "ndk;${ANDROID_NDK_VERSION}" \
+      "cmake;3.30.5" \
+      "cmake;3.22.1"
+
+RUN ARCH=$(uname -m) \
+    && case "$ARCH" in \
+        x86_64)  PKG=bun-linux-x64 ;; \
+        aarch64) PKG=bun-linux-aarch64 ;; \
+        *) echo "Unsupported host arch: $ARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -L -o /tmp/bun.zip \
+        "https://github.com/oven-sh/bun/releases/download/bun-v1.3.14/${PKG}.zip" \
+    && unzip -q /tmp/bun.zip -d /tmp \
+    && mv "/tmp/${PKG}/bun" /usr/local/bin/bun \
+    && chmod +x /usr/local/bin/bun \
+    && rm -rf /tmp/bun.zip "/tmp/${PKG}"
+
+RUN wget -O /tmp/gradle.zip \
+      https://services.gradle.org/distributions/gradle-8.9-bin.zip \
+ && unzip -q /tmp/gradle.zip -d /opt \
+ && ln -s /opt/gradle-8.9/bin/gradle /usr/local/bin/gradle \
+ && rm /tmp/gradle.zip
+
+ENV CPM_SOURCE_CACHE=/cpm-cache
+ENV GRADLE_USER_HOME=/gradle-cache
+WORKDIR /src

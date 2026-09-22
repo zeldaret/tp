@@ -23,6 +23,9 @@ build/
 .ninja_*
 build.ninja
 
+# Docker build outputs
+docker/out/
+
 # decompctx output
 ctx.*
 *.ctx
@@ -49,3 +52,11 @@ compile_commands.json
 *.tgc
 
 pc/thirdparty/
+
+pc/dev64/
+pc/debug32/
+pc/relwithdeb32*/
+pc/relwithdeb64/
+pc/ui/node_modules/
+pc/ui/dist/
+.ci-cache/

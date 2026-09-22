@@ -69,8 +69,11 @@ void JUTVideo::preRetraceProc(u32 retrace_count) {
     }
 
     OSTick tick = OSGetTick();
-    sVideoInterval = tick - sVideoLastTick;
-    sVideoLastTick = tick;
+    OSTick delta = tick - sVideoLastTick;
+    if (delta != 0) {
+        sVideoInterval = delta;
+        sVideoLastTick = tick;
+    }
 
     JUTXfb* xfb = JUTXfb::getManager();
     if (!xfb) {

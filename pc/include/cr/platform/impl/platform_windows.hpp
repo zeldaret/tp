@@ -2,6 +2,7 @@
 
 #include "cr/platform/impl/platform_desktop.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <string>
 
@@ -15,6 +16,8 @@ namespace cr::platform::impl {
 
         void Shutdown() override;
         std::string GetName() const override;
+
+        size_t GetMemoryFootprint() const override;
 
     protected:
         void InstallEmergencyExit() override;

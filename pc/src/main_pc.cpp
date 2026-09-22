@@ -5,6 +5,15 @@
 #include <cstdio>
 #endif
 
+
+#if PLATFORM_IOS || PLATFORM_ANDROID
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL_main.h>
+#endif
+#if PLATFORM_IOS
+static int ios_main(int argc, char* argv[]);
+#endif
+
 #include "rainfall/render/rf/renderer.h"
 
 #include "cr/boot/arguments.hpp"
@@ -74,7 +83,18 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
     rfRendererShutdown();
 }
 
+#if PLATFORM_ANDROID
+extern "C" int SDL_main(int argc, char* argv[]);
+int SDL_main(int argc, char* argv[]) {
+#elif PLATFORM_IOS
 int main(int argc, char* argv[]) {
+    return SDL_RunApp(argc, argv, ios_main, NULL);
+}
+static int ios_main(int argc, char* argv[]) {
+#else
+int main(int argc, char* argv[]) {
+#endif
+
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 
