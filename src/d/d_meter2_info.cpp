@@ -15,6 +15,10 @@
 
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/utility/endian.hpp"
+#endif
+
 enum ITEMICON_RES_FILE_ID {
     ITEMICON_BTI_ARI_MESU_00=0x3,
     ITEMICON_BTI_ARI_OSU_00=0x4,
@@ -1641,6 +1645,9 @@ u8 dMeter2Info_getPixel(f32 i_posX, f32 i_posY, f32 param_2, f32 param_3, f32 i_
 
     u16* palette_p = (u16*)((uintptr_t)i_resTimg + i_resTimg->paletteOffset);
     u16 var_r24 = (u16)palette_p[*pixel];
+#if PLATFORM_PC
+    var_r24 = CR_BSWAP16(var_r24);
+#endif
     if (var_r24 & 0x8000) {
         return 1;
     }
