@@ -4401,7 +4401,11 @@ void daAlink_c::playerInit() {
     mAtSph.SetStts(&mCcStts);
     mAtSph.StartCAt(current.pos);
 
+#if PLATFORM_PC
+    mAnmHeap3.setBufferSize(0x40000); //if this isn't doubled half of link's shit doesn't alloc and falls back
+#else
     mAnmHeap3.setBufferSize(0x20000);
+#endif
     mAnmHeap3.createHeap(daPy_anmHeap_c::HEAP_TYPE_4);
 
     if (checkWolf()) {
@@ -4409,8 +4413,11 @@ void daAlink_c::playerInit() {
     } else {
         changeLink(0);
     }
-
+#if PLATFORM_PC
+    mAnmHeap4.setBufferSize(0xC00); //same thing here. Shield anims don't all alloc without the increased buffer
+#else
     mAnmHeap4.setBufferSize(0xB00);
+#endif
     mAnmHeap4.createHeap(daPy_anmHeap_c::HEAP_TYPE_4);
     setShieldModel();
 
