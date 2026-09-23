@@ -4414,7 +4414,7 @@ void daAlink_c::playerInit() {
         changeLink(0);
     }
 #if PLATFORM_PC
-    mAnmHeap4.setBufferSize(0xC00); //same thing here. Shield anims don't all alloc without the increased buffer
+    mAnmHeap4.setBufferSize(0xC00); //same thing here
 #else
     mAnmHeap4.setBufferSize(0xB00);
 #endif
