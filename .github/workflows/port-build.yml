@@ -2,175 +2,129 @@ name: port-build
 
 on:
   push:
-    branches:
-      - main
-      - 'feat/**'
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
-    inputs:
-      targets:
-        description: 'Comma separated subset of linux-x64,windows-x64,windows-x86,android,macos-cross,ios-cross (empty means all)'
-        required: false
-        default: ''
 
 permissions:
   contents: read
+  checks: write
+  pull-requests: write
 
 concurrency:
   group: port-build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  SERVE_ROOT: /srv/builds.linifadomra.org/cr
+  PUBLIC_BASE: https://builds.linifadomra.org/cr
+  CRCI: /opt/cr-ci
+  UPLOAD_HOST: 15.204.118.156
+  SCOPE: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}
+  SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
-  meta:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      has_apple_sdk: ${{ steps.plan.outputs.has_apple_sdk }}
-    steps:
-      - name: Plan matrix
-        id: plan
-        env:
-          HAS_APPLE_SDK: ${{ secrets.CR_APPLE_SDK_URL != '' && '1' || '0' }}
-          REQUESTED_TARGETS: ${{ github.event.inputs.targets }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-
-          all_targets = [
-              {"service": "linux-x64",   "out": "linux-x64",   "apple": "0"},
-              {"service": "windows-x64", "out": "windows-x64", "apple": "0"},
-              {"service": "windows-x86", "out": "windows-x86", "apple": "0"},
-              {"service": "android",     "out": "android",     "apple": "0"},
-              {"service": "macos-cross", "out": "macos-arm64", "apple": "1"},
-              {"service": "ios-cross",   "out": "ios-arm64",   "apple": "1"},
-          ]
-
-          has_apple = os.environ.get("HAS_APPLE_SDK", "0") == "1"
-          requested = [t.strip() for t in os.environ.get("REQUESTED_TARGETS", "").split(",") if t.strip()]
-
-          selected = list(all_targets)
-          if requested:
-              known = {t["service"] for t in all_targets}
-              unknown = [t for t in requested if t not in known]
-              if unknown:
-                  raise SystemExit("unknown target(s): " + ", ".join(unknown))
-              selected = [t for t in selected if t["service"] in requested]
-
-          skipped = []
-          if not has_apple:
-              skipped = [t["service"] for t in selected if t["apple"] == "1"]
-              selected = [t for t in selected if t["apple"] == "0"]
-
-          if skipped:
-              print("CR_APPLE_SDK_URL is not set, skipping: " + ", ".join(skipped))
-          print("building: " + ", ".join(t["service"] for t in selected))
-
-          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-              fh.write("matrix=" + json.dumps(selected) + "\n")
-              fh.write("has_apple_sdk=" + ("1" if has_apple else "0") + "\n")
-          PY
-
   build:
-    needs: meta
-    if: needs.meta.outputs.matrix != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
+    if: >-
+      (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+      || (github.event_name == 'pull_request' && github.event.action != 'closed' && !github.event.pull_request.head.repo.fork)
+      || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.service == 'android' && fromJSON('["self-hosted","vps"]') || fromJSON('["self-hosted","sprintrunner"]') }}
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.meta.outputs.matrix) }}
+        include:
+          - { service: linux-x64, out: linux-x64 }
+          - { service: windows-x64, out: windows-x64 }
+          - { service: windows-x86, out: windows-x86 }
+          - { service: android, out: android }
+          - { service: macos-cross, out: macos-arm64 }
+          - { service: ios-cross, out: ios-arm64 }
     env:
       CR_RUN_NUMBER: ${{ github.run_number }}
-      COMPOSE_FILES: -f docker-compose.yml -f docker-compose.ci.yml
     steps:
-      - name: Android runner sizing notice
-        if: matrix.service == 'android'
-        run: |
-          echo "::notice title=android::The android image is larger than 10GB. A hosted ubuntu-latest runner has roughly 14GB free after cleanup, so this target may need a larger runner."
+      - name: Select build cache
+        run: command -v sprint-state >/dev/null && sprint-state select "$TARGET" || true
+        env:
+          TARGET: ${{ matrix.service }}
 
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
+      - name: Reclaim workspace ownership
+        run: docker run --rm -v "$GITHUB_WORKSPACE":/ws alpine chown -R "$(id -u):$(id -g)" /ws || true
 
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           submodules: recursive
-
-      - name: Prepare Apple SDK directory
-        if: matrix.apple == '1'
-        run: |
-          mkdir -p "$RUNNER_TEMP/mac"
-          echo "CR_MACOS_SDK_DIR=$RUNNER_TEMP/mac" >> "$GITHUB_ENV"
-
-      - name: Fetch Apple SDK bundle
-        if: matrix.apple == '1'
-        env:
-          CR_APPLE_SDK_URL: ${{ secrets.CR_APPLE_SDK_URL }}
-        run: |
-          set -euo pipefail
-          dest="$RUNNER_TEMP/mac"
-          archive="$RUNNER_TEMP/apple-sdk-bundle"
-          curl -fsSL "$CR_APPLE_SDK_URL" -o "$archive"
-          if file "$archive" | grep -qi zip; then
-            unzip -q "$archive" -d "$dest"
-          else
-            tar -xf "$archive" -C "$dest"
-          fi
-          if [ ! -d "$dest/MacOSX.sdk" ] && [ -d "$dest/mac/MacOSX.sdk" ]; then
-            mv "$dest/mac/"* "$dest/"
-          fi
-          missing=0
-          for p in \
-            MacOSX.sdk \
-            MacOSX.sdk/usr/include/ffi \
-            MacOSX.sdk/usr/lib/libffi.tbd \
-            iPhoneOS.sdk \
-            iPhoneOS.sdk/System/Library/SubFrameworks \
-            libclang_rt.osx.a \
-            libclang_rt.ios.a \
-            dxc-macos/include/dxc \
-            dxc-macos/lib/libdxcompiler.dylib \
-            dxc-macos/lib/libdxil.dylib ; do
-            if [ ! -e "$dest/$p" ]; then
-              echo "missing from Apple SDK bundle: $p"
-              missing=1
-            fi
-          done
-          if [ "$missing" -ne 0 ]; then
-            echo "Apple SDK bundle at CR_APPLE_SDK_URL is incomplete."
-            exit 1
-          fi
-
-      - name: Restore build caches
-        uses: actions/cache@v4
-        with:
-          path: .ci-cache
-          key: ci-cache-${{ matrix.service }}-${{ hashFiles('pc/CMakeLists.txt', 'pc/cmake/**', 'docker/Dockerfile*') }}-${{ github.sha }}
-          restore-keys: |
-            ci-cache-${{ matrix.service }}-${{ hashFiles('pc/CMakeLists.txt', 'pc/cmake/**', 'docker/Dockerfile*') }}-
-            ci-cache-${{ matrix.service }}-
-
-      - name: Create cache directories
-        run: mkdir -p .ci-cache/ccache .ci-cache/cpm-cache .ci-cache/vcpkg-bincache .ci-cache/gradle-cache
-
-      - name: Build image
-        working-directory: docker
-        run: docker compose $COMPOSE_FILES build ${{ matrix.service }}
+          token: ${{ secrets.GH_CLONE_TOKEN || github.token }}
+          persist-credentials: false
 
       - name: Build ${{ matrix.service }}
         working-directory: docker
-        run: docker compose $COMPOSE_FILES run --rm ${{ matrix.service }}
+        run: |
+          ANDROID_CPUS="$(nproc)"
+          ANDROID_JOBS="$ANDROID_CPUS"
+          export ANDROID_CPUS ANDROID_JOBS
+          docker compose build ${{ matrix.service }}
+          docker compose run --rm ${{ matrix.service }}
 
-      - name: Reclaim workspace ownership
-        if: always()
-        run: docker run --rm -v "$GITHUB_WORKSPACE":/ws alpine chown -R "$(id -u):$(id -g)" /ws || true
+      - name: Publish ${{ matrix.out }}
+        env:
+          TARGET: ${{ matrix.out }}
+          UPLOAD_KEY: ${{ secrets.CR_UPLOAD_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -d "$SERVE_ROOT" ]; then
+            dest="$SERVE_ROOT/$SCOPE/$SHA"
+            bash "$CRCI/publish_target.sh" "$TARGET" docker/out "$dest"
+            bash "$CRCI/gen_index.sh" "$dest"
+          else
+            key="$(mktemp)"
+            printf '%s\n' "$UPLOAD_KEY" > "$key"
+            rsync -a --mkpath --chmod=Dg+w \
+              -e "ssh -i $key -o StrictHostKeyChecking=accept-new" \
+              "docker/out/$TARGET/" "cr-upload@$UPLOAD_HOST:$SCOPE/$SHA/$TARGET/"
+            rm -f "$key"
+          fi
 
-      - name: Upload ${{ matrix.out }}
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.out }}
-          path: docker/out/${{ matrix.out }}/**
-          if-no-files-found: warn
-          retention-days: 14
+  publish:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: [self-hosted, vps]
+    steps:
+      - name: Index + surface + prune
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          DEF: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          dir="$SERVE_ROOT/$SCOPE/$SHA"
+          base="$PUBLIC_BASE/$SCOPE/$SHA"
+          [ -d "$dir" ] || { echo "::error::no artifacts at $dir"; exit 1; }
+          bash "$CRCI/gen_index.sh" "$dir"
+          links="$(cd "$dir" && find . -maxdepth 2 -type f ! -name index.html ! -name '*.dll' \
+                   | sed 's#^\./##' | sort \
+                   | while read -r f; do printf '%s\t%s/%s\n' "$f" "$base" "$f"; done)"
+          HEAD_SHA="$SHA" DETAILS_URL="$base/" LINKS="$links" \
+            bash "$CRCI/surface.sh"
+          bash "$CRCI/prune.sh" "$SERVE_ROOT" "$DEF" 15 10
+
+      - name: Update AltStore repo
+        if: env.SCOPE == github.event.repository.default_branch
+        run: |
+          set -euo pipefail
+          ipa="$SERVE_ROOT/$SCOPE/$SHA/ios-arm64/CourageReborn-ios-arm64-unsigned.ipa"
+          [ -f "$ipa" ] || { echo "no ios build at $ipa"; exit 0; }
+          python3 "$CRCI/altstore_publish.py" --channel dev "$ipa" "$SCOPE" "$SHA"
+
+  prune_pr:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: [self-hosted, vps]
+    steps:
+      - name: Remove PR builds
+        run: |
+          set -euo pipefail
+          d="$SERVE_ROOT/$SCOPE"
+          [ -d "$d" ] && { rm -rf "$d"; echo "removed $d"; } || echo "nothing to remove at $d"
