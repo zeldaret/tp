@@ -3,6 +3,8 @@
 #include "rainfall/render/backend.h"
 #include "rainfall/render/rf/renderer.h"
 
+#include <SDL3/SDL.h>
+
 namespace cr::ui {
 
 namespace {
@@ -74,6 +76,13 @@ SurfaceMetrics readSurfaceMetrics() {
                         static_cast<float>(pixelW) / static_cast<float>(logicalW) :
                         1.0f;
     return metrics;
+}
+
+float readDisplayRefreshRate() {
+    SDL_Window* window = static_cast<SDL_Window*>(rfRendererGetWindow().getNativeHandle());
+    const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
+    const SDL_DisplayMode* mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
+    return mode && mode->refresh_rate > 0.0f ? mode->refresh_rate : 0.0f;
 }
 
 bool describeRainfallBackend(creact::Host::CreateInfo& info, std::string& error) {

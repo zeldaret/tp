@@ -138,6 +138,7 @@ int main(int argc, char* argv[]) {
 #if CR_UI_CREACT
     cr::ui::Overlay::Config uiConfig;
     uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
+    uiConfig.bundleCachePath = Paths::UserDirFolder(Config::paths.shader_cache) / "ui.bundle.qbc";
     if (!cr::ui::overlay().open(uiConfig)) {
         LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
     }

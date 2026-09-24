@@ -8,6 +8,8 @@ CR_FILENAME_LOGGER();
 
 #include <SDL3/SDL.h>
 
+#include <limits>
+
 static_assert(cr::ui::kDefaultToggleKey == SDLK_ESCAPE,
               "kDefaultToggleKey must stay in sync with SDLK_ESCAPE");
 
@@ -52,6 +54,8 @@ bool Overlay::open(const Config& config) {
     info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
     info.deviceScale = metrics_.scale;
     info.assetsRoot = config_.assetsRoot.string();
+    if (!config_.bundleCachePath.empty())
+        info.bundleCachePath = config_.bundleCachePath.string();
 
     host_ = std::make_unique<creact::Host>(info);
     if (!host_->ok()) {
@@ -61,6 +65,9 @@ bool Overlay::open(const Config& config) {
         host_.reset();
         return false;
     }
+
+    refreshFrameInterval();
+    host_->setOpen(visible_);
 
     LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
              rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
@@ -77,12 +84,24 @@ void Overlay::setVisible(bool visible) {
     if (visible_ == visible)
         return;
     visible_ = visible;
-    if (host_)
+    if (host_) {
+        host_->setOpen(visible_);
         host_->requestRedraw();
+    }
+}
+
+bool Overlay::needsRedraw() const {
+    return host_ && visible_ && host_->needsRedraw();
+}
+
+float Overlay::nextDeadlineSeconds() const {
+    if (!host_ || !visible_)
+        return std::numeric_limits<float>::infinity();
+    return host_->nextDeadlineSeconds();
 }
 
 void Overlay::tick(float dt) {
-    if (!host_ || !visible_)
+    if (!host_)
         return;
     syncSurfaceMetrics();
     host_->tick(dt);
@@ -94,7 +113,13 @@ void Overlay::syncSurfaceMetrics() {
         return;
 
     metrics_ = current;
+    refreshFrameInterval();
     host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
+}
+
+void Overlay::refreshFrameInterval() {
+    const float refresh = readDisplayRefreshRate();
+    frameInterval_ = refresh > 0.0f ? 1.0f / refresh : 1.0f / 60.0f;
 }
 
 void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {

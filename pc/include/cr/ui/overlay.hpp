@@ -28,6 +28,7 @@ class Overlay {
 public:
     struct Config {
         std::filesystem::path assetsRoot;
+        std::filesystem::path bundleCachePath;
         /// Key that toggles the overlay. Zero disables the built-in toggle.
         std::uint32_t toggleKey = kDefaultToggleKey;
         /// Used only while Rainfall reports no usable window size.
@@ -52,6 +53,10 @@ public:
     void setVisible(bool visible);
     void toggle() { setVisible(!visible_); }
 
+    bool needsRedraw() const;
+    float nextDeadlineSeconds() const;
+    float frameIntervalSeconds() const { return frameInterval_; }
+
     bool opened() const { return host_ != nullptr; }
     const char* error() const { return error_.c_str(); }
     SurfaceMetrics metrics() const { return metrics_; }
@@ -61,6 +66,7 @@ private:
     void presentInto(void* commandBuffer, void* colorTarget, int targetWidth, int targetHeight);
     void processEvent(void* sdlEvent);
     void syncSurfaceMetrics();
+    void refreshFrameInterval();
 
     static void onGLPresent(int framebufferWidth, int framebufferHeight);
     static void onSwapchainPresent(void* commandBuffer, void* swapchainTexture, void* sceneTexture,
@@ -72,6 +78,7 @@ private:
     std::string error_;
     Config config_{};
     SurfaceMetrics metrics_{};
+    float frameInterval_ = 1.0f / 60.0f;
     bool visible_ = false;
     void (*chainedOnEvent_)(void*) = nullptr;
 };

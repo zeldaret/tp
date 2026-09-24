@@ -23,6 +23,8 @@ struct SurfaceMetrics {
 
 SurfaceMetrics readSurfaceMetrics();
 
+float readDisplayRefreshRate();
+
 bool describeRainfallBackend(creact::Host::CreateInfo& info, std::string& error);
 }  // namespace cr::ui
 
