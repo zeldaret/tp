@@ -563,7 +563,7 @@ void JASTrack::setFIR(s16 const* i_FIR) {
 }
 
 void JASTrack::setIIR(s16 const* i_IIR) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 4; i++) {
         mIIR[i] = i_IIR[i];
     }
     mFilterMode |= JASDsp::FILTER_MODE_IIR;
