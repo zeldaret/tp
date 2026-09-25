@@ -76,7 +76,7 @@ void JUTFader::draw() {
     }
 
     cr::render::ortho::fullWidthOrtho(nullptr);
-    J2DOrthoGraph orthograph(0.0f, 0.0f, 640.0f, 480.0f, -1.0f, 1.0f);
+    J2DOrthoGraph orthograph(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
     orthograph.setPort();
     cr::render::ortho::resetOrtho(nullptr);
 	orthograph.setColor(mColor);
