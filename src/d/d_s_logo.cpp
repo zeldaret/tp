@@ -31,7 +31,6 @@
 #endif
 
 #if PLATFORM_PC
-#include "cr/core/render/viewport.hpp"
 #include "cr/utility/log.hpp"
 
 CR_FILENAME_LOGGER();
