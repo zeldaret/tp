@@ -32,7 +32,11 @@ inline f32 cM_ssin(s16 x) {
 }
 
 inline s16 cM_deg2s(f32 deg) {
+#if PLATFORM_PC
+    return (s16)(int)(deg * 182.04445f);
+#else
     return deg * 182.04445f;
+#endif
 }
 
 inline s16 i_cM_deg2s(f32 deg) {
