@@ -4411,7 +4411,7 @@ void dMeter_drawHIO_c::updateFMsgDebug() {
 #endif
 
 dMeter_ringHIO_c::dMeter_ringHIO_c() {
-#if WIDESCREEN_SUPPORT
+#if WIDESCREEN_SUPPORT && !PLATFORM_PC
     updateOnWide();
 
     // needed to match DZDE01 .sdata2
