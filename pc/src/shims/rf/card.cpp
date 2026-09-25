@@ -130,17 +130,28 @@ u64 gciCalcCheckSumGameData(u8* data, u32 size) {
     return (u64)high << 32 | low;
 }
 
-u32 gciCalcCheckSum(u8* data, u32 size) {
+u32 gciCalcCheckSum(u8* data, u32 size, bool bigEndian) {
     u16 high = 0, low = 0;
-    u16* d = (u16*)data;
-    for (u32 i = 0; i < size / 2; i++) {
-        high += d[i];
-        low += (u16)~d[i];
+    for (u32 i = 0; i + 1 < size; i += 2) {
+        u16 v = bigEndian ? (u16)((data[i] << 8) | data[i + 1])
+                          : (u16)(data[i] | (data[i + 1] << 8));
+        high += v;
+        low += (u16)~v;
     }
     return (u32)high << 16 | low;
 }
 
-void swapDataSectors(u8* cardData) {
+void storeCheckSum64(u8* p, u64 v, bool bigEndian) {
+    for (int i = 0; i < 8; i++)
+        p[i] = (u8)(v >> (bigEndian ? 56 - i * 8 : i * 8));
+}
+
+void storeCheckSum32(u8* p, u32 v, bool bigEndian) {
+    for (int i = 0; i < 4; i++)
+        p[i] = (u8)(v >> (bigEndian ? 24 - i * 8 : i * 8));
+}
+
+void swapDataSectors(u8* cardData, bool toDisk) {
     for (int sector = 0; sector < 2; sector++) {
         u8* ds = cardData + 0x4000 + sector * kDataSSize;
 
@@ -155,11 +166,11 @@ void swapDataSectors(u8* cardData) {
 
             u64 checksum = gciCalcCheckSumGameData(slotBase, kSavedataSize - 8);
             u8* csPtr = slotBase + kSavedataSize - 8;
-            memcpy(csPtr, &checksum, 8);
+            storeCheckSum64(csPtr, checksum, toDisk);
         }
 
-        u32 outerCS = gciCalcCheckSum(ds, kDataSSize - 4);
-        memcpy(ds + kDataSSize - 4, &outerCS, 4);
+        u32 outerCS = gciCalcCheckSum(ds, kDataSSize - 4, toDisk);
+        storeCheckSum32(ds + kDataSSize - 4, outerCS, toDisk);
     }
 }
 
@@ -187,12 +198,12 @@ protected:
 
     void swapToNative(u8* data, size_t size) override {
         if (size < 0x4000 + 2 * kDataSSize) return;
-        swapDataSectors(data);
+        swapDataSectors(data, false);
     }
 
     void swapToDisk(u8* data, size_t size) override {
         if (size < 0x4000 + 2 * kDataSSize) return;
-        swapDataSectors(data);
+        swapDataSectors(data, true);
     }
 
     void prepareNewFile(card::File& file) override {
