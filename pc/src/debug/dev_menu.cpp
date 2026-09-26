@@ -7,6 +7,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_s_menu.h"
+#include "d/d_kankyo.h"
 
 static bool s_showCheatsPanel = false;
 static bool s_infiniteRupees = false;
@@ -58,6 +59,14 @@ static void drawCheatsPanel(void) {
         }
         ImGui::SameLine();
         ImGui::Checkbox("Infinite##rupees", &s_infiniteRupees);
+
+        ImGui::Separator();
+        ImGui::TextUnformatted("Time of Day");
+        float time = dComIfGs_getTime();
+        ImGui::Text("%02d:%02d", dKy_getdaytime_hour(), dKy_getdaytime_minute());
+        if (ImGui::SliderFloat("##time", &time, 0.0f, 360.0f, "")) {
+            dComIfGs_setTime(time);
+        }
 
         ImGui::Separator();
         ImGui::TextUnformatted("Position");
