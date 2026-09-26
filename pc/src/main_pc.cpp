@@ -15,6 +15,7 @@ static int ios_main(int argc, char* argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/dev/overlay.h"
 
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -70,9 +71,11 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         tp_frame();
         rfRendererEndFrame();
 
+        uint64_t now = platform->GetTickNS();
+        rfDevOverlayPushFrameSample((float)(now - frameStart) / 1.0e6f);
+
         nextFrameNs += FRAME_NS;
 
-        uint64_t now = platform->GetTickNS();
         if (now < nextFrameNs) {
             platform->DelayNS(nextFrameNs - now);
         } else if (now - nextFrameNs > 4 * FRAME_NS) {

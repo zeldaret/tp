@@ -108,6 +108,12 @@ set(SPIRV_WERROR OFF CACHE BOOL "" FORCE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/mobile_shaders.cmake")
 
+option(COURAGE_DEV_MENU "Enable ImGui dev menu" ON)
+if(COURAGE_DEV_MENU)
+    set(RAINFALL_DEV_MODE ON CACHE BOOL "" FORCE)
+    set(RAINFALL_DEV_IMGUI ON CACHE BOOL "" FORCE)
+endif()
+
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 
 target_include_directories(rainfall PUBLIC
