@@ -174,8 +174,31 @@ bool runGCESFA(const std::filesystem::path& dir) {
 
 } // namespace
 
+#if defined(__ANDROID__) || defined(__linux__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
+
+namespace {
+FILE* discFOpen(const char* path) {
+    if (!path) return nullptr;
+#if defined(__ANDROID__) || defined(__linux__) || defined(__APPLE__)
+    if (strncmp(path, "fd:", 3) == 0) {
+        int fd = atoi(path + 3);
+        if (fd < 0) return nullptr;
+        int dupfd = dup(fd);
+        if (dupfd < 0) return nullptr;
+        FILE* f = fdopen(dupfd, "rb");
+        if (!f) { close(dupfd); return nullptr; }
+        rewind(f);
+        return f;
+    }
+#endif
+    return fopen(path, "rb");
+}
+}
+
 bool cr::boot::assets::IsValidDiscImage(const char* path) {
-    FILE* f = fopen(path, "rb");
+    FILE* f = discFOpen(path);
     if (!f) {
         return false;
     }
@@ -263,6 +286,13 @@ bool cr::assets::setup(const std::string& disc_location) {
     if (!runGCESFA(extractRoot)) {
         return false;
     }
+
+#if defined(__ANDROID__)
+    if (isoPath.rfind("fd:", 0) == 0) {
+        int fd = atoi(isoPath.c_str() + 3);
+        if (fd >= 0) close(fd);
+    }
+#endif
 
     writeSwapSchema(extractRoot);
 
