@@ -1,0 +1,41 @@
+# Build artifacts
+**/build*/
+**/out/
+
+# IDE
+**/.vscode/
+**/.vs/
+**/.idea/
+**/.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Game ISOs / ROMs (large, never needed in image)
+*.iso
+*.gcm
+*.wbfs
+*.nkit
+*.rvz
+
+# Saves
+**/saves/
+
+# Ninja build state (GC decomp)
+.ninja_deps
+.ninja_log
+build.ninja
+compile_commands.json
+objdiff.json
+
+pc/dev64/
+pc/debug32/
+pc/relwithdeb32*/
+pc/relwithdeb64/
+**/dev64/
+**/debug32/
+**/relwithdeb*/
+**/node_modules/
+pc/ui/dist/
+**/.ci-cache/

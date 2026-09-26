@@ -5,6 +5,15 @@
 #include <cstdio>
 #endif
 
+
+#if PLATFORM_IOS || PLATFORM_ANDROID
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL_main.h>
+#endif
+#if PLATFORM_IOS
+static int ios_main(int argc, char* argv[]);
+#endif
+
 #include "rainfall/render/rf/renderer.h"
 
 #include "cr/boot/arguments.hpp"
@@ -45,8 +54,9 @@ void runStaticInit() {
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc,argv);
 
-    constexpr uint64_t FRAME_NS = 1000000000ULL / 30;
+    constexpr uint64_t FRAME_NS = 1001000000000ULL / 30000;
     uint64_t lastTickNs = platform->GetTickNS();
+    uint64_t nextFrameNs = lastTickNs;
 
     while (rfRendererProcessEvents()) {
         uint64_t frameStart = platform->GetTickNS();
@@ -71,17 +81,31 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         tp_frame();
         rfRendererEndFrame();
 
-        uint64_t elapsed = platform->GetTickNS() - frameStart;
+        nextFrameNs += FRAME_NS;
 
-        if (elapsed < FRAME_NS) {
-            platform->DelayNS(FRAME_NS - elapsed);
+        uint64_t now = platform->GetTickNS();
+        if (now < nextFrameNs) {
+            platform->DelayNS(nextFrameNs - now);
+        } else if (now - nextFrameNs > 4 * FRAME_NS) {
+            nextFrameNs = now;
         }
     }
 
     rfRendererShutdown();
 }
 
+#if PLATFORM_ANDROID
+extern "C" int SDL_main(int argc, char* argv[]);
+int SDL_main(int argc, char* argv[]) {
+#elif PLATFORM_IOS
 int main(int argc, char* argv[]) {
+    return SDL_RunApp(argc, argv, ios_main, NULL);
+}
+static int ios_main(int argc, char* argv[]) {
+#else
+int main(int argc, char* argv[]) {
+#endif
+
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 

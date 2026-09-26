@@ -36,7 +36,7 @@ int dkWpillar_c::create() {
 
     BOOL var_r30;
 
-    mpHeap = mDoExt_createSolidHeapFromGameToCurrent(0x2200, 0x20);
+    mpHeap = mDoExt_createSolidHeapFromGameToCurrent(HEAP_SIZE(0x2200, 0x4400), 0x20);
     if (mpHeap != NULL) {
         J3DModelData* modelData = (J3DModelData*)dComIfG_getObjectRes(l_arcName, 0x1C);
         JUT_ASSERT(96, modelData);

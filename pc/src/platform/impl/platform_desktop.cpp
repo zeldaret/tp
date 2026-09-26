@@ -30,7 +30,7 @@ namespace cr::platform::impl {
         config.gameHeight     = 480;
         config.windowWidth    = Config::display.width;
         config.windowHeight   = Config::display.height;
-        config.renderScale    = Config::display.render_scale;
+        config.renderScale    = ClampRenderScale(static_cast<float>(Config::display.render_scale));
         config.windowMode     = Config::display.window_mode;
         config.windowTitle    = APP_NAME;
 
@@ -45,25 +45,62 @@ namespace cr::platform::impl {
 
         config.backendChoice = RF_BACKEND_CHOICE_AUTO;
         if (backend == "opengl") {
-            config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
+            if (!SupportsOpenGLBackend()) {
+                LOG_INFO("[GPU] OpenGL backend is unavailable on {}, falling back to auto", GetName());
+            } else {
+                config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
+            }
         } else if (backend == "sdl3gpu") {
             config.backendChoice = RF_BACKEND_CHOICE_SDL3GPU;
-            if (backend != "auto") {
-                SDL_SetHint(SDL_HINT_GPU_DRIVER, backend.c_str());
-                LOG_INFO("[GPU] Requesting backend: {}", backend);
-            }
-#if defined(__APPLE__)
-		    else {
-			    SDL_SetHint(SDL_HINT_GPU_DRIVER, "metal");
-		    }
-#endif
+            ApplyDefaultGpuDriverHint();
             SDL_SetHint(SDL_HINT_HIDAPI_IGNORE_DEVICES, "0x1e71/0x0000");
         } else if (backend == "auto") {
             config.backendChoice = RF_BACKEND_CHOICE_AUTO;
+            ApplyDefaultGpuDriverHint();
         } else {
             LOG_INFO("[GPU] Unknown backend: {}", backend);
         }
         return config;
+    }
+
+    void PlatformDesktop::ApplyDefaultGpuDriverHint() {
+        const char* current = SDL_GetHint(SDL_HINT_GPU_DRIVER);
+        if (current && current[0] != 0) {
+            LOG_INFO("[GPU] Using driver override: {}", current);
+            return;
+        }
+
+        const char* driver = GetDefaultGpuDriver();
+        if (!driver) {
+            return;
+        }
+
+        SDL_SetHint(SDL_HINT_GPU_DRIVER, driver);
+        LOG_INFO("[GPU] Requesting driver: {}", driver);
+    }
+
+    const char* PlatformDesktop::GetDefaultGpuDriver() const {
+        return nullptr;
+    }
+
+    bool PlatformDesktop::SupportsProcessRelaunch() const {
+        return true;
+    }
+
+    bool PlatformDesktop::SupportsOpenGLBackend() const {
+        return true;
+    }
+
+    float PlatformDesktop::MinRenderScale() const {
+        return 1.0f;
+    }
+
+    float PlatformDesktop::MaxRenderScale() const {
+        return 8.0f;
+    }
+
+    size_t PlatformDesktop::GetMemoryFootprint() const {
+        return 0;
     }
 
     void PlatformDesktop::InstallEmergencyExit() {

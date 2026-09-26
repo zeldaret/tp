@@ -242,6 +242,14 @@ public:
 #if PLATFORM_PC
 u32 JKRGetFallbackAllocCount();
 
+struct JKRFallbackWatch {
+    JKRHeap* heap;
+    u32 count;
+};
+
+JKRFallbackWatch JKRBeginFallbackWatch(JKRHeap* heap);
+u32 JKREndFallbackWatch(const JKRFallbackWatch& i_prev);
+
 enum class JKRHeapToken {
     Dummy
 };

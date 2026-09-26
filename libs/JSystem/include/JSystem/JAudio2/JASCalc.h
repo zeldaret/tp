@@ -4,6 +4,12 @@
 #include <dolphin/types.h>
 #include <limits>
 
+#ifdef __ANDROID__
+#include <strings.h>
+#undef bcopy
+#undef bzero
+#endif
+
 /**
  * @ingroup jsystem-jaudio
  *

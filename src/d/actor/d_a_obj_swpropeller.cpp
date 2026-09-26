@@ -174,8 +174,11 @@ void daObjSwPr_c::execute_type_boomerang() {
     bool tg_hit = mCyl1.ChkTgHit();
 
     field_0x82c += mRotateSpeed;
+#ifdef PLATFORM_PC
+    cLib_chaseAngleS(&mRotateSpeed, 0, PPC_DIV(mRotateInitSpeed, mRotateTime));
+#else
     cLib_chaseAngleS(&mRotateSpeed, 0, mRotateInitSpeed / mRotateTime);
-
+#endif
     BOOL start_rotate = false;
     if (mCyl1.ChkTgHit() && field_0x838 == 0) {
         cCcD_Obj* tg_obj = mCyl1.GetTgHitObj();

@@ -1648,12 +1648,12 @@ static int daFshop_Create(fopAc_ac_c* actor) {
         OS_REPORT("FSHOP//////////////FSHOP SET 1 !!\n");
 
 #if PLATFORM_SHIELD
-    #define HEAP_SIZE 0x522E0
+    #define FSHOP_HEAP_SIZE 0x522E0
 #else
-    #define HEAP_SIZE 0x5B000
+    #define FSHOP_HEAP_SIZE 0x5B000
 #endif
 
-        if (!fopAcM_entrySolidHeap(actor, useHeapInit, HEAP_SIZE)) {
+        if (!fopAcM_entrySolidHeap(actor, useHeapInit, FSHOP_HEAP_SIZE)) {
             OS_REPORT("//////////////FSHOP SET NON !!\n");
             return cPhs_ERROR_e;
         }

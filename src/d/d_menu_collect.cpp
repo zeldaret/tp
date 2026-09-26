@@ -2221,7 +2221,7 @@ dMenu_Collect3D_c::~dMenu_Collect3D_c() {
 
 void dMenu_Collect3D_c::_create() {
     mpHeap->getTotalFreeSize();
-    mpSolidHeap = mDoExt_createSolidHeapToCurrent(0x25800, mpHeap, 0x20);
+    mpSolidHeap = mDoExt_createSolidHeapToCurrent(HEAP_SIZE(0x25800, 0x4B000), mpHeap, 0x20);
     mDoExt_setCurrentHeap((JKRHeap*)mpSolidHeap);
     daAlink_c* linkActor = daAlink_getAlinkActorClass();
     if (linkActor != NULL) {

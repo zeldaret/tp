@@ -17,6 +17,20 @@ struct JAUAudibleParam {
             u16 f0;
             u16 f1;
         } half;
+#if PLATFORM_PC
+        struct {
+            u8 b0_7 : 1;
+            u8 b0_6 : 1;
+            u8 b0_5 : 1;
+            u8 b0_4 : 1;
+            u8 b0_0 : 4;
+            u8 b1_2_7 : 6;
+            u8 b1_1 : 1;
+            u8 b1_0 : 1;
+            u8 b2;
+            u8 b3;
+        } bytes;
+#else
         struct {
             u8 b0_0 : 4;
             u8 b0_4 : 1;
@@ -29,6 +43,7 @@ struct JAUAudibleParam {
             u8 b2;
             u8 b3;
         } bytes;
+#endif
         u32 raw;
     } field_0x0;
 };

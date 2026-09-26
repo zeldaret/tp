@@ -30,6 +30,9 @@ void daAlink_c::hsChainShape_c::draw() {
     j3dSys.setVtxCol(modelData->getVtxColorArray(0));
     J3DShape::resetVcdVatCache();
 
+#if PLATFORM_PC
+    j3dSys.setTexture(modelData->getTexture());
+#endif
     material->loadSharedDL();
     material->getShape()->loadPreDrawSetting();
 

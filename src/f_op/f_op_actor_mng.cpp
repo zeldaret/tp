@@ -473,11 +473,11 @@ bool fopAcM_entrySolidHeap_(fopAc_ac_c* i_actor, heapCallbackFunc i_heapCallback
                 }
 
 #if PLATFORM_PC
-                u32 fallbackCount = JKRGetFallbackAllocCount();
+                JKRFallbackWatch watch = JKRBeginFallbackWatch(heap);
 #endif
                 result = fopAcM_callCallback(i_actor, i_heapCallback, heap);
 #if PLATFORM_PC
-                if (result && JKRGetFallbackAllocCount() != fallbackCount) {
+                if (JKREndFallbackWatch(watch) != 0 && result) {
                     mDoExt_destroySolidHeap(heap);
                     heap = NULL;
                 }

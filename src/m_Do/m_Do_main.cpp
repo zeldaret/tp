@@ -39,6 +39,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/debug/profiling.hpp"
+#endif
+
 #if DEBUG
 #include <dolphin/gx/GXVerify.h>
 #endif
@@ -862,7 +866,7 @@ void tp_frame(void) {
     }
     #endif
 
-    fapGm_Execute();
+    { ZONE_NAMED("GameExecute"); fapGm_Execute(); }
 
     #if DEBUG
     if (mDoMch::GXWarningExecuteFrame) {
@@ -875,7 +879,7 @@ void tp_frame(void) {
     fapGm_HIO_c::startCpuTimer();
     #endif
 
-    mDoAud_Execute();
+    { ZONE_NAMED("AudioExecute"); mDoAud_Execute(); }
 
     #if DEBUG
     fapGm_HIO_c::printCpuTimer("");
