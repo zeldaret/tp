@@ -91,6 +91,9 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         }
     }
 
+#if CR_UI_CREACT
+    cr::ui::overlay().close();
+#endif
     rfRendererShutdown();
 }
 

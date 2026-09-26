@@ -137,13 +137,22 @@ if(CR_UI_CREACT)
         add_dependencies(courage cr_creact_ui_dist)
     endif()
 
-    add_custom_command(TARGET courage POST_BUILD
+    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        set(_cr_ui_target_dir "$<TARGET_BUNDLE_CONTENT_DIR:courage>/Resources/ui")
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(_cr_ui_target_dir "$<TARGET_BUNDLE_DIR:courage>/ui")
+    else()
+        set(_cr_ui_target_dir "$<TARGET_FILE_DIR:courage>/ui")
+    endif()
+
+    add_custom_target(cr_stage_ui ALL
         COMMAND ${CMAKE_COMMAND}
-            -DUI_DIST_DIR=${CMAKE_CURRENT_SOURCE_DIR}/ui/dist
-            -DUI_TARGET_DIR=$<TARGET_FILE_DIR:courage>/ui
+            -DUI_DIST_DIR=${CR_UI_DIST_DIR}
+            -DUI_TARGET_DIR=${_cr_ui_target_dir}
             -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
         VERBATIM)
+    add_dependencies(cr_stage_ui courage)
 endif()
 
 # =============================================================================

@@ -26,7 +26,7 @@ if(NOT _creact_root)
     message(FATAL_ERROR
         "creact not found. Tried:\n"
         "    ${_creact_candidates}\n"
-        "Init submodules with git init submodules --recursive, "
+        "Init submodules with git submodule update --init --recursive, "
         "Clone creact to pc/external/creact, "
         "set -DCREACT_DIR=<path>, export CREACT_DIR, "
         "or configure with -DCR_UI_CREACT=OFF to build without the React overlay.")
@@ -90,7 +90,8 @@ if(TARGET creact_shaders AND TARGET shadercross)
 endif()
 
 if(TARGET creact_shaders)
-    set(CREACT_STAGED_SHADER_DIR "${CMAKE_BINARY_DIR}/_creact/runtime/shaders"
+    get_target_property(_creact_shader_dir creact CREACT_COMPILED_SHADERS_DIR)
+    set(CREACT_STAGED_SHADER_DIR "${_creact_shader_dir}"
         CACHE INTERNAL "Where creact writes its compiled shader blobs")
 else()
     set(CREACT_STAGED_SHADER_DIR "${CR_UI_CREACT_SHADER_DIR}"

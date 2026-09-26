@@ -34,9 +34,13 @@ file(GLOB_RECURSE _ui_sources CONFIGURE_DEPENDS
     "${CR_UI_SRC_DIR}/src/*.ts"
     "${CR_UI_SRC_DIR}/src/*.tsx"
     "${CR_UI_SRC_DIR}/src/*.css"
+    "${CR_UI_SRC_DIR}/public/*"
     "${CR_UI_SRC_DIR}/package.json"
+    "${CR_UI_SRC_DIR}/bun.lock"
     "${CR_UI_SRC_DIR}/tsconfig.json"
     "${CR_UI_SRC_DIR}/vite.config.ts"
+    "${_creact_root}/compiler/runtime-js/src/*"
+    "${_creact_root}/compiler/vite-plugin-creact/src/*"
 )
 
 set(_ui_stamp "${CMAKE_CURRENT_BINARY_DIR}/creact_ui.stamp")
