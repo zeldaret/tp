@@ -371,7 +371,7 @@ mDoDvdThd_mountXArchive_c* mDoDvdThd_mountXArchive_c::create(char const* pArchiv
                                                              JKRArchive::EMountMode mountMode,
                                                              JKRHeap* pHeap) {
     mDoDvdThd_mountXArchive_c* mountXArcCmd =
-        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_mountXArchive_c(mountDirection, mountMode);(mDoExt_getCommandHeap(), -4) mDoDvdThd_mountXArchive_c(mountDirection, mountMode);
+        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_mountXArchive_c(mountDirection, mountMode);
     if (mountXArcCmd != NULL) {
         mountXArcCmd->mEntryNum = my_DVDConvertPathToEntrynum(pArchivePath);
         if (mountXArcCmd->mEntryNum == -1) {
