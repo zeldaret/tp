@@ -25,15 +25,18 @@ GameConfig Config::game;
 AudioConfig Config::audio;
 CosmeticsConfig Config::cosmetics;
 
-static const std::string LAUNCH_DIR = [] {
+static const std::string& configDir() {
+    static const std::string dir = [] {
 #ifndef _WIN32
-    const std::string& dir = Paths::GetWriteDir();
-    Paths::EnsureDirectory(dir);
-    return dir;
+        const std::string& writeDir = Paths::GetWriteDir();
+        Paths::EnsureDirectory(writeDir);
+        return writeDir;
 #else
-    return Paths::GetLaunchDir();
+        return Paths::GetLaunchDir();
 #endif
-}();
+    }();
+    return dir;
+}
 
 /* Mode Helpers */
 DisplayMode Config::strDisplayMode(const char* displayMode) {
@@ -70,16 +73,16 @@ const char* Config::fmtWindowMode(WindowMode mode) {
 
 /* INI Helpers */
 bool Config::ConfigExists() {
-    return Paths::FileExists(LAUNCH_DIR + CONFIG_FILENAME);
+    return Paths::FileExists(configDir() + CONFIG_FILENAME);
 }
 
 const void Config::ParseConfig() {
-    parseConfiguration(LAUNCH_DIR + CONFIG_FILENAME, meta, paths, display, enhancements, input, game,
+    parseConfiguration(configDir() + CONFIG_FILENAME, meta, paths, display, enhancements, input, game,
                        audio, cosmetics);
 }
 
 const void Config::WriteConfig() {
-    std::string path = LAUNCH_DIR + CONFIG_FILENAME;
+    std::string path = configDir() + CONFIG_FILENAME;
     writeConfiguration(path, meta, paths, display, enhancements, input, game, audio, cosmetics);
 #ifndef _WIN32
     int fd = open(path.c_str(), O_RDONLY);
