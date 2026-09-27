@@ -89,4 +89,6 @@ u8 dSm_read_stageset(u8* i_data);
 class dScnMenu_c {};
 #endif
 
+extern bool g_cheatInvincible;
+
 #endif /* D_S_D_S_MENU_H */

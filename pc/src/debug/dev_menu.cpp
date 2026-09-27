@@ -1,0 +1,105 @@
+#include "rainfall/dev/overlay.h"
+
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
+
+#include "imgui.h"
+
+#include "d/d_com_inf_game.h"
+#include "d/actor/d_a_player.h"
+#include "d/d_s_menu.h"
+#include "d/d_kankyo.h"
+
+static bool s_showCheatsPanel = false;
+static bool s_infiniteRupees = false;
+
+static s16 lifeMaxQuarters(void) {
+    return (dComIfGs_getMaxLife() / 5) * 4;
+}
+
+static void applyStickyCheats(void) {
+    if (s_infiniteRupees) {
+        dComIfGs_setRupee(dComIfGs_getRupeeMax());
+    }
+    if (g_cheatInvincible) {
+        dComIfGs_setLife(lifeMaxQuarters());
+    }
+}
+
+static void drawCheatsPanel(void) {
+    applyStickyCheats();
+
+    if (!s_showCheatsPanel) return;
+
+    ImGui::SetNextWindowPos(ImVec2(10, 30), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(300, 280), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Cheats", &s_showCheatsPanel)) {
+        ImGui::TextUnformatted("Health");
+        int lifeMax = lifeMaxQuarters();
+        int life = dComIfGs_getLife();
+        ImGui::Text("%d / %d (quarter hearts)", life, lifeMax);
+        if (ImGui::SliderInt("##life", &life, 0, lifeMax)) {
+            dComIfGs_setLife((s16)life);
+        }
+        if (ImGui::Button("Full heal")) {
+            dComIfGs_setLife(lifeMax);
+        }
+        ImGui::SameLine();
+        ImGui::Checkbox("Invincible", &g_cheatInvincible);
+
+        ImGui::Separator();
+        ImGui::TextUnformatted("Rupees");
+        int rupeeMax = dComIfGs_getRupeeMax();
+        int rupees = dComIfGs_getRupee();
+        ImGui::Text("%d / %d", rupees, rupeeMax);
+        if (ImGui::SliderInt("##rupees", &rupees, 0, rupeeMax)) {
+            dComIfGs_setRupee((u16)rupees);
+        }
+        if (ImGui::Button("Max rupees")) {
+            dComIfGs_setRupee(rupeeMax);
+        }
+        ImGui::SameLine();
+        ImGui::Checkbox("Infinite##rupees", &s_infiniteRupees);
+
+        ImGui::Separator();
+        ImGui::TextUnformatted("Time of Day");
+        float time = dComIfGs_getTime();
+        ImGui::Text("%02d:%02d", dKy_getdaytime_hour(), dKy_getdaytime_minute());
+        if (ImGui::SliderFloat("##time", &time, 0.0f, 360.0f, "")) {
+            dComIfGs_setTime(time);
+        }
+
+        ImGui::Separator();
+        ImGui::TextUnformatted("Position");
+        daPy_py_c* player = daPy_getPlayerActorClass();
+        if (player) {
+            ImGui::Text("%.1f, %.1f, %.1f",
+                        player->current.pos.x, player->current.pos.y, player->current.pos.z);
+        } else {
+            ImGui::TextUnformatted("no player");
+        }
+    }
+    ImGui::End();
+}
+
+void pcDevDrawMenuItems(void) {
+    ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
+}
+
+static void pcDevDrawHostOverlay(void) {
+    drawCheatsPanel();
+}
+
+namespace {
+struct PcDevOverlayRegistrar {
+    PcDevOverlayRegistrar() {
+        rfDevOverlaySetHostCallbacks(pcDevDrawHostOverlay, nullptr, pcDevDrawMenuItems);
+    }
+};
+PcDevOverlayRegistrar g_pcDevOverlayRegistrar;
+} // namespace
+
+#else
+
+void pcDevDrawMenuItems(void) {}
+
+#endif
