@@ -75,6 +75,8 @@ services:
         mkdir -p /out &&
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/CourageReborn.pdb \
+          /opt/dxc/windows/bin/x64/dxcompiler.dll \
+          /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
@@ -115,6 +117,8 @@ services:
         mkdir -p /out &&
         cp /build/windows-x86/CourageReborn.exe \
           /build/windows-x86/CourageReborn.pdb \
+          /opt/dxc/windows/bin/x86/dxcompiler.dll \
+          /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
