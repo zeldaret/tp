@@ -69,14 +69,14 @@ if(NOT SDL3_FOUND)
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.8
+            GIT_TAG release-3.4.16
             PATCH_COMMAND ${CMAKE_COMMAND} -DSDL3_SOURCE_DIR=<SOURCE_DIR> -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/patches/sdl3_vulkan_maintenance1.cmake"
         )
     else()
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.8
+            GIT_TAG release-3.4.16
         )
     endif()
 endif()
