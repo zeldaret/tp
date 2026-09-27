@@ -57,7 +57,7 @@ services:
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x64/host-tools --target shadercross -j$(nproc) &&
-        cmake -B /build/windows-x64 -S /src/pc -G Ninja \
+        cmake --fresh -B /build/windows-x64 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x64/dxcompiler.dll \
@@ -97,7 +97,7 @@ services:
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x86/host-tools --target shadercross -j$(nproc) &&
-        cmake -B /build/windows-x86 -S /src/pc -G Ninja \
+        cmake --fresh -B /build/windows-x86 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x86/dxcompiler.dll \
