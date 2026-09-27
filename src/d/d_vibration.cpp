@@ -18,10 +18,17 @@
 
 namespace {
 u16* makedata(u16* data, u32 pattern, s32 length) {
+#if PLATFORM_PC
+    data[0] = BSWAP16((u16)length);
+    data[1] = BSWAP16((u16)(pattern >> 16));
+    data[2] = BSWAP16((u16)pattern);
+    data[3] = 0;
+#else
     data[0] = length;
     data[1] = pattern >> 16;
     data[2] = pattern;
     data[3] = 0;
+#endif
     return data;
 }
 
