@@ -23,6 +23,10 @@
 #include <cmath>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/utility/endian.hpp"
+#endif
+
 #if DEBUG
 #include "d/d_debug_pad.h"
 #include "d/d_debug_camera.h"
@@ -10132,6 +10136,9 @@ bool dCamera_c::eventCamera(s32 param_0) {
 
         int* sp90_i;
         if (getEvStringData(sp90, "Trim", "DEFAULT") != false) {
+#if PLATFORM_PC
+            cr::utility::swapBytes32(sp90, 1);
+#endif
             sp90_i = (int*)sp90;
             if (*sp90_i == 'STAN') {
                 mEventData.field_0x1c = 0;
