@@ -152,7 +152,13 @@ int dThunder_c::create() {
     f32 var_r28;
     f32 var_r27;
 
+#if PLATFORM_PC
+    JKRSolidHeap* savedHeap = mpHeap;
+#endif
     JKR_NEW_ARGS(this) dThunder_c();
+#if PLATFORM_PC
+    mpHeap = savedHeap; //JKR_NEW_ARGS makes mpHeap NULL, leading to a crash
+#endif
 
     J3DModelData* modelData;
     if (cM_rndF(1.0f) < 0.5f) {
