@@ -4840,7 +4840,11 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         }
     }
 
+#if PLATFORM_PC
+    f32 sp194 = 1.0f;
+#else
     f32 sp194;
+#endif
     if (mCurCamStyleTimer < lockon_change_timer && !lockon->field_0x2a) {
         sp194 = dCamMath::rationalBezierRatio((f32)mCurCamStyleTimer / lockon_change_timer, 0.5f);
         ang2 *= sp194;
