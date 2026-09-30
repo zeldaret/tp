@@ -536,7 +536,7 @@ void JUTGamePad::CRumble::stopPatternedRumble(s16 port) {
 void JUTGamePad::CRumble::stopPatternedRumbleAtThePeriod() {
 #if PLATFORM_PC
     if (mFrameCount == 0) {
-        mLength = 0;
+        mLength = mFrame;
         return;
     }
 #endif
