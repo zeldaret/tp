@@ -35,7 +35,11 @@ namespace {
     }
 } // namespace
 
+#if PLATFORM_PC
+int dCamera_c::StartEventCameraArgs(int param_0, int param_1, ...) {
+#else
 int dCamera_c::StartEventCamera(int param_0, int param_1, ...) {
+#endif
     if (chkFlag(0x20000000)) {
         return 0;
     }
@@ -46,11 +50,20 @@ int dCamera_c::StartEventCamera(int param_0, int param_1, ...) {
     va_list args;
     va_start(args, param_1);
     for (int i = 0; i < 8; i++) {
+#if PLATFORM_PC
+        char* param_name = (char*)va_arg(args, intptr_t);
+#else
         char* param_name = va_arg(args, char*);
+#endif
         if (param_name != NULL) {
             strcpy(mEventData.mEventParams[i].name, param_name);
+#if PLATFORM_PC
+            mEventData.mEventParams[i].field_0x10 = (int)va_arg(args, intptr_t);
+            mEventData.mEventParams[i].value = (uintptr_t)va_arg(args, intptr_t);
+#else
             mEventData.mEventParams[i].field_0x10 = va_arg(args, int);
             mEventData.mEventParams[i].value = (uintptr_t)va_arg(args, void*);
+#endif
         } else {
             mEventData.mEventParams[i].name[0] = 0;
             break;
