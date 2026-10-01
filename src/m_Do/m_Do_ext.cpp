@@ -2218,6 +2218,9 @@ void mDoExt_invJntPacket::draw() {
         J3DJoint* sp1C = sp20->getJointNodePointer(field_0x14);
 
         for (J3DMaterial* mesh = sp1C->getMesh(); mesh != NULL; mesh = mesh->getNext()) {
+#if PLATFORM_PC
+            j3dSys.setTexture(field_0x10->getMatPacket(mesh->getIndex())->mpTexture);
+#endif
             mesh->load();
             J3DMatPacket* sp18 = field_0x10->getMatPacket(mesh->getIndex());
             sp18->callDL();
