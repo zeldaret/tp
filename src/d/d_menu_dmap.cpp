@@ -286,6 +286,11 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
     static u64 const cont_bt[5] = {MULTI_CHAR('cont_bt'), MULTI_CHAR('cont_bt1'), MULTI_CHAR('cont_bt2'), MULTI_CHAR('cont_bt3'), MULTI_CHAR('cont_bt4')};
     static u64 const font_at[5] = {MULTI_CHAR('font_at'), MULTI_CHAR('font_at1'), MULTI_CHAR('font_at2'), MULTI_CHAR('font_at3'), MULTI_CHAR('font_at4')};
     static u64 const font_bt[5] = {MULTI_CHAR('font_bt'), MULTI_CHAR('font_bt1'), MULTI_CHAR('font_bt2'), MULTI_CHAR('font_bt3'), MULTI_CHAR('font_bt4')};
+    #if PLATFORM_PC
+    static u64 const c_tag_jpn[2] = {MULTI_CHAR('c_text_s'), MULTI_CHAR('c_text')};
+    static u64 const c_tag_foreign[2] = {MULTI_CHAR('f_text_s'), MULTI_CHAR('f_text')};
+    u64 const* c_tag = DISC_IS_GCN && DISC_REGION_JPN ? c_tag_jpn : c_tag_foreign;
+    #else
     static u64 const c_tag[2] = {
         #if VERSION == VERSION_GCN_JPN
         MULTI_CHAR('c_text_s'), MULTI_CHAR('c_text')
@@ -293,6 +298,7 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
         MULTI_CHAR('f_text_s'), MULTI_CHAR('f_text')
         #endif
     };
+    #endif
 
     mButtonScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(916, mButtonScreen != NULL);
@@ -332,7 +338,23 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
     mpJButton = NULL;
 
     for (int i = 0; i < 5; i++) {
-        #if VERSION == VERSION_GCN_JPN
+        #if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            ((J2DTextBox*)mButtonScreen->search(cont_at[i]))->setFont(mDoExt_getMesgFont());
+            ((J2DTextBox*)mButtonScreen->search(cont_bt[i]))->setFont(mDoExt_getMesgFont());
+            ((J2DTextBox*)mButtonScreen->search(cont_at[i]))->setString(32, "");
+            ((J2DTextBox*)mButtonScreen->search(cont_bt[i]))->setString(32, "");
+            ((J2DTextBox*)mButtonScreen->search(font_at[i]))->hide();
+            ((J2DTextBox*)mButtonScreen->search(font_bt[i]))->hide();
+        } else {
+            ((J2DTextBox*)mButtonScreen->search(font_at[i]))->setFont(mDoExt_getMesgFont());
+            ((J2DTextBox*)mButtonScreen->search(font_bt[i]))->setFont(mDoExt_getMesgFont());
+            ((J2DTextBox*)mButtonScreen->search(font_at[i]))->setString(32, "");
+            ((J2DTextBox*)mButtonScreen->search(font_bt[i]))->setString(32, "");
+            ((J2DTextBox*)mButtonScreen->search(cont_at[i]))->hide();
+            ((J2DTextBox*)mButtonScreen->search(cont_bt[i]))->hide();
+        }
+        #elif VERSION == VERSION_GCN_JPN
         ((J2DTextBox*)mButtonScreen->search(cont_at[i]))->setFont(mDoExt_getMesgFont());
         ((J2DTextBox*)mButtonScreen->search(cont_bt[i]))->setFont(mDoExt_getMesgFont());
         ((J2DTextBox*)mButtonScreen->search(cont_at[i]))->setString(32, "");
@@ -371,6 +393,11 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
 }
 
 void dMenu_DmapBg_c::setAButtonString(u32 i_msgNo) {
+    #if PLATFORM_PC
+    static u64 const cont_at_jpn[5] = {MULTI_CHAR('cont_at'), MULTI_CHAR('cont_at1'), MULTI_CHAR('cont_at2'), MULTI_CHAR('cont_at3'), MULTI_CHAR('cont_at4')};
+    static u64 const cont_at_foreign[5] = {MULTI_CHAR('font_at'), MULTI_CHAR('font_at1'), MULTI_CHAR('font_at2'), MULTI_CHAR('font_at3'), MULTI_CHAR('font_at4')};
+    u64 const* cont_at = DISC_IS_GCN && DISC_REGION_JPN ? cont_at_jpn : cont_at_foreign;
+    #else
     static u64 const cont_at[5] = {
         #if VERSION == VERSION_GCN_JPN
         MULTI_CHAR('cont_at'), MULTI_CHAR('cont_at1'), MULTI_CHAR('cont_at2'), MULTI_CHAR('cont_at3'), MULTI_CHAR('cont_at4')
@@ -378,6 +405,7 @@ void dMenu_DmapBg_c::setAButtonString(u32 i_msgNo) {
         MULTI_CHAR('font_at'), MULTI_CHAR('font_at1'), MULTI_CHAR('font_at2'), MULTI_CHAR('font_at3'), MULTI_CHAR('font_at4')
         #endif
     };
+    #endif
     for (int i = 0; i < 5; i++) {
         if (i_msgNo == 0) {
             strcpy(((J2DTextBox*)mButtonScreen->search(cont_at[i]))->getStringPtr(), "");
@@ -388,6 +416,11 @@ void dMenu_DmapBg_c::setAButtonString(u32 i_msgNo) {
 }
 
 void dMenu_DmapBg_c::setBButtonString(u32 i_msgNo) {
+    #if PLATFORM_PC
+    static u64 const cont_bt_jpn[5] = {MULTI_CHAR('cont_bt'), MULTI_CHAR('cont_bt1'), MULTI_CHAR('cont_bt2'), MULTI_CHAR('cont_bt3'), MULTI_CHAR('cont_bt4')};
+    static u64 const cont_bt_foreign[5] = {MULTI_CHAR('font_bt'), MULTI_CHAR('font_bt1'), MULTI_CHAR('font_bt2'), MULTI_CHAR('font_bt3'), MULTI_CHAR('font_bt4')};
+    u64 const* cont_bt = DISC_IS_GCN && DISC_REGION_JPN ? cont_bt_jpn : cont_bt_foreign;
+    #else
     static u64 const cont_bt[5] = {
         #if VERSION == VERSION_GCN_JPN
         MULTI_CHAR('cont_bt'), MULTI_CHAR('cont_bt1'), MULTI_CHAR('cont_bt2'), MULTI_CHAR('cont_bt3'), MULTI_CHAR('cont_bt4')
@@ -395,6 +428,7 @@ void dMenu_DmapBg_c::setBButtonString(u32 i_msgNo) {
         MULTI_CHAR('font_bt'), MULTI_CHAR('font_bt1'), MULTI_CHAR('font_bt2'), MULTI_CHAR('font_bt3'), MULTI_CHAR('font_bt4')
         #endif
     };
+    #endif
     for (int i = 0; i < 5; i++) {
         if (i_msgNo == 0) {
             strcpy(((J2DTextBox*)mButtonScreen->search(cont_bt[i]))->getStringPtr(), "");
@@ -411,6 +445,11 @@ static f32 player_py;
 dMenu_Dmap_c* dMenu_Dmap_c::myclass;
 
 void dMenu_DmapBg_c::setCButtonString(u32 i_msgNo) {
+    #if PLATFORM_PC
+    static u64 const c_tag_jpn[2] = {MULTI_CHAR('c_text_s'), MULTI_CHAR('c_text')};
+    static u64 const c_tag_foreign[2] = {MULTI_CHAR('f_text_s'), MULTI_CHAR('f_text')};
+    u64 const* c_tag = DISC_IS_GCN && DISC_REGION_JPN ? c_tag_jpn : c_tag_foreign;
+    #else
     static u64 const c_tag[2] = {
         #if VERSION == VERSION_GCN_JPN
         MULTI_CHAR('c_text_s'), MULTI_CHAR('c_text')
@@ -418,6 +457,7 @@ void dMenu_DmapBg_c::setCButtonString(u32 i_msgNo) {
         MULTI_CHAR('f_text_s'), MULTI_CHAR('f_text')
         #endif
     };
+    #endif
     int i;
 
     u32 msgNo;
@@ -493,7 +533,16 @@ void dMenu_DmapBg_c::baseScreenInit() {
     mpDrawCursor->setAlphaRate(1.0f);
     mpDrawCursor->setParam(0.95f, 0.9f, 0.1f, 0.6f, 0.5f);
 
-    #if VERSION == VERSION_GCN_JPN
+    #if PLATFORM_PC
+    J2DTextBox* uVar9;
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        uVar9 = (J2DTextBox*)mBaseScreen->search(MULTI_CHAR('t_t00'));
+        mBaseScreen->search(MULTI_CHAR('f_t_00'))->hide();
+    } else {
+        uVar9 = (J2DTextBox*)mBaseScreen->search(MULTI_CHAR('f_t_00'));
+        mBaseScreen->search(MULTI_CHAR('t_t00'))->hide();
+    }
+    #elif VERSION == VERSION_GCN_JPN
     J2DTextBox* uVar9 = (J2DTextBox*)mBaseScreen->search(MULTI_CHAR('t_t00'));
     mBaseScreen->search(MULTI_CHAR('f_t_00'))->hide();
     #else
@@ -523,7 +572,10 @@ void dMenu_DmapBg_c::setFloorMessage() {
         0x036E, 0x036F, 0x03DC, 0x03DD, 0x03D9, 0x03D8,
     };
 
-    #if VERSION == VERSION_GCN_JPN
+    #if PLATFORM_PC
+    #define FLOOR_TAG(A, B) ((DISC_IS_GCN && DISC_REGION_JPN ? MULTI_CHAR('ffoor0_0') : MULTI_CHAR('floor0_0')) | (A<<16) | (B))
+    #define FFOOR_TAG(A, B) ((DISC_IS_GCN && DISC_REGION_JPN ? MULTI_CHAR('floor0_0') : MULTI_CHAR('ffoor0_0')) | (A<<16) | (B))
+    #elif VERSION == VERSION_GCN_JPN
     #define FLOOR_TAG(A, B) (MULTI_CHAR('ffoor0_0') | (A<<16) | (B))
     #define FFOOR_TAG(A, B) (MULTI_CHAR('floor0_0') | (A<<16) | (B))
     #else

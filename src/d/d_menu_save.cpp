@@ -162,7 +162,16 @@ void dMenu_save_c::screenSet() {
     static u64 l_tagName10[2] = {MULTI_CHAR('w_no_g'), MULTI_CHAR('w_yes_g')};
     static u64 l_tagName11[2] = {MULTI_CHAR('w_no_gr'), MULTI_CHAR('w_yes_gr')};
     static u64 l_tagName12[3] = {MULTI_CHAR('w_bk_l00'), MULTI_CHAR('w_bk_l01'), MULTI_CHAR('w_bk_l02')};
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    static u64 l_tagName21Jpn[2] = {MULTI_CHAR('w_tabi_s'), MULTI_CHAR('w_tabi_x')};
+    static u64 l_tagName20Jpn[2] = {MULTI_CHAR('w_er_msg'), MULTI_CHAR('w_er_msR')};
+    static u64 l_tagName21Foreign[2] = {MULTI_CHAR('t_for'), MULTI_CHAR('t_for1')};
+    static u64 l_tagName211[10] = {MULTI_CHAR('tmoyou00'), MULTI_CHAR('tmoyou01'), MULTI_CHAR('tmoyou02'), MULTI_CHAR('tmoyou03'), MULTI_CHAR('tmoyou04'),
+                                MULTI_CHAR('tmoyou05'), MULTI_CHAR('tmoyou06'), MULTI_CHAR('tmoyou07'), MULTI_CHAR('tmoyou08'), MULTI_CHAR('tmoyou09')};
+    static u64 l_tagName20Foreign[2] = {MULTI_CHAR('er_for0'), MULTI_CHAR('er_for1')};
+    u64* l_tagName21 = DISC_IS_GCN && DISC_REGION_JPN ? l_tagName21Jpn : l_tagName21Foreign;
+    u64* l_tagName20 = DISC_IS_GCN && DISC_REGION_JPN ? l_tagName20Jpn : l_tagName20Foreign;
+#elif VERSION == VERSION_GCN_JPN
     static u64 l_tagName21[2] = {MULTI_CHAR('w_tabi_s'), MULTI_CHAR('w_tabi_x')};
     static u64 l_tagName20[2] = {MULTI_CHAR('w_er_msg'), MULTI_CHAR('w_er_msR')};
 #else
@@ -204,7 +213,15 @@ void dMenu_save_c::screenSet() {
     mpNoYes[1] = JKR_NEW CPaneMgr(mSaveSel.Scr, MULTI_CHAR('w_yes_n'), 0, NULL);
 
     for (int i = 0; i < 2; i++) {
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            mpNoYesTxt[i] = JKR_NEW CPaneMgr(mSaveSel.Scr, l_tagName000[i], 0, NULL);
+            mSaveSel.Scr->search(l_tagName000U[i])->hide();
+        } else {
+            mpNoYesTxt[i] = JKR_NEW CPaneMgr(mSaveSel.Scr, l_tagName000U[i], 0, NULL);
+            mSaveSel.Scr->search(l_tagName000[i])->hide();
+        }
+#elif VERSION == VERSION_GCN_JPN
         mpNoYesTxt[i] = JKR_NEW CPaneMgr(mSaveSel.Scr, l_tagName000[i], 0, NULL);
         mSaveSel.Scr->search(l_tagName000U[i])->hide();
 #else
@@ -223,7 +240,15 @@ void dMenu_save_c::screenSet() {
 
     mpBBtnIcon = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_nbbtn'), 2, NULL);
     mpABtnIcon = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_nabtn'), 2, NULL);
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mpBackTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_modo'), 2, NULL);
+        mpConfirmTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_kete'), 2, NULL);
+    } else {
+        mpBackTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('f_modo'), 2, NULL);
+        mpConfirmTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('f_kete'), 2, NULL);
+    }
+#elif VERSION == VERSION_GCN_JPN
     mpBackTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_modo'), 2, NULL);
     mpConfirmTxt = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, MULTI_CHAR('w_kete'), 2, NULL);
 #else
@@ -238,7 +263,15 @@ void dMenu_save_c::screenSet() {
 
     for (int i = 0; i < 2; i++) {
         J2DTextBox* tbox[2];
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            tbox[i] = (J2DTextBox*)mSaveSel.Scr->search(l_tagName00[i]);
+            mSaveSel.Scr->search(l_tagName00U[i])->hide();
+        } else {
+            tbox[i] = (J2DTextBox*)mSaveSel.Scr->search(l_tagName00U[i]);
+            mSaveSel.Scr->search(l_tagName00[i])->hide();
+        }
+#elif VERSION == VERSION_GCN_JPN
         tbox[i] = (J2DTextBox*)mSaveSel.Scr->search(l_tagName00[i]);
         mSaveSel.Scr->search(l_tagName00U[i])->hide();
 #else
@@ -313,7 +346,19 @@ void dMenu_save_c::screenSet() {
         mpBookWaku[i]->setAlpha(0);
     }
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mSaveSel.Scr->search(MULTI_CHAR('t_for'))->hide();
+        mSaveSel.Scr->search(MULTI_CHAR('t_for1'))->hide();
+    } else {
+        mSaveSel.Scr->search(MULTI_CHAR('w_tabi_s'))->hide();
+        mSaveSel.Scr->search(MULTI_CHAR('w_tabi_x'))->hide();
+
+        for (int i = 0; i < 10; i++) {
+            mSaveSel.Scr->search(l_tagName211[i])->hide();
+        }
+    }
+#elif VERSION == VERSION_GCN_JPN
     mSaveSel.Scr->search(MULTI_CHAR('t_for'))->hide();
     mSaveSel.Scr->search(MULTI_CHAR('t_for1'))->hide();
 #else
@@ -330,7 +375,17 @@ void dMenu_save_c::screenSet() {
 
         ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setFont(mSaveSel.font[0]);
         ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setString(0x100, "");
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setFontSize(21.0f, 21.0f);
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setLineSpace(22.0f);
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setCharSpace(2.0f);
+        } else {
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setFontSize(19.0f, 19.0f);
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setLineSpace(20.0f);
+            ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setCharSpace(0.0f);
+        }
+#elif VERSION == VERSION_GCN_JPN
         ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setFontSize(21.0f, 21.0f);
         ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setLineSpace(22.0f);
         ((J2DTextBox*)mpHeaderTxtPane[i]->getPanePtr())->setCharSpace(2.0f);
@@ -347,7 +402,15 @@ void dMenu_save_c::screenSet() {
     mHeaderTxtType = 0;
 
     field_0xb4 = mSaveSel.Scr->search(MULTI_CHAR('w_er_n'));
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mSaveSel.Scr->search(MULTI_CHAR('er_for0'))->hide();
+        mSaveSel.Scr->search(MULTI_CHAR('er_for1'))->hide();
+    } else {
+        mSaveSel.Scr->search(MULTI_CHAR('w_er_msg'))->hide();
+        mSaveSel.Scr->search(MULTI_CHAR('w_er_msR'))->hide();
+    }
+#elif VERSION == VERSION_GCN_JPN
     mSaveSel.Scr->search(MULTI_CHAR('er_for0'))->hide();
     mSaveSel.Scr->search(MULTI_CHAR('er_for1'))->hide();
 #else
@@ -356,7 +419,13 @@ void dMenu_save_c::screenSet() {
 #endif
 
     for (int i = 0; i < 2; i++) {
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            mpErrTxtPane[i] = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, l_tagName20[i], 0, NULL);
+        } else {
+            mpErrTxtPane[i] = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, l_tagName20[i], 0, NULL);
+        }
+#elif VERSION == VERSION_GCN_JPN
         mpErrTxtPane[i] = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, l_tagName20[i], 0, NULL);
 #else
         mpErrTxtPane[i] = JKR_NEW CPaneMgrAlpha(mSaveSel.Scr, l_tagName20[i], 0, NULL);
@@ -364,7 +433,18 @@ void dMenu_save_c::screenSet() {
 
         ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setFont(mSaveSel.font[0]);
         ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setString(0x200, "");
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setFontSize(21.0f, 21.0f);
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setLineSpace(22.0f);
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setCharSpace(2.0f);
+        } else {
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->resize(440.0f, 198.0f);
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setFontSize(21.0f, 21.0f);
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setLineSpace(21.0f);
+            ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setCharSpace(1.0f);
+        }
+#elif VERSION == VERSION_GCN_JPN
         ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setFontSize(21.0f, 21.0f);
         ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setLineSpace(22.0f);
         ((J2DTextBox*)mpErrTxtPane[i]->getPanePtr())->setCharSpace(2.0f);
