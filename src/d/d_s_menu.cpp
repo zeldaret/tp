@@ -21,7 +21,9 @@
 
 #include <cstdlib>
 #include <cstring>
- 
+
+bool g_cheatInvincible = false;
+
 #if DEBUG
 void dScnMenu_setItem(int i_slotNo, u8 i_itemNo);
 void dScnMenu_setPlayerDebugMode();

@@ -149,6 +149,14 @@ s32 J3DMtxBuffer::createWeightEnvelopeMtx(J3DModelData* pModelData) {
     if (pModelData->getWEvlpMtxNum() != 0 && mpWeightEvlpMtx == NULL)
         return kJ3DError_Alloc;
 
+#if PLATFORM_PC
+    u16 wEvlpMtxNum = pModelData->getWEvlpMtxNum();
+    for (u16 i = 0; i < wEvlpMtxNum; i++) {
+        MTXIdentity(mpWeightEvlpMtx[i]);
+        mpEvlpScaleFlagArr[i] = 1;
+    }
+#endif
+
     return kJ3DError_Success;
 }
 

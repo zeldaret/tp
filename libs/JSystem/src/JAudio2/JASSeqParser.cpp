@@ -863,14 +863,14 @@ s32 JASSeqParser::cmdDump(JASTrack* param_0, u32* param_1) {
 }
 
 s32 JASSeqParser::cmdPrintf(JASTrack* param_0, u32* param_1) {
-    u8 stack_c[4];
-    u32 stack_10[4];
+    u8 stack_c[8] = {0};
+    uintptr_t stack_10[8] = {0};
     char buffer[128];
 
     JASSeqCtrl* seqCtrl = param_0->getSeqCtrl();
     u32 r30 = 0;
     u32 i = 0;
-    for (; i < 128; i++) {
+    for (; i < sizeof(buffer) - 1; i++) {
         buffer[i] = seqCtrl->readByte();
         if (buffer[i] == 0) {
             break;
@@ -887,43 +887,57 @@ s32 JASSeqParser::cmdPrintf(JASTrack* param_0, u32* param_1) {
             }
         } else if (buffer[i] == '%') {
             i++;
+            if (i >= sizeof(buffer) - 1) {
+                buffer[sizeof(buffer) - 1] = 0;
+                break;
+            }
             buffer[i] = seqCtrl->readByte();
             if (buffer[i] == 0) {
                 break;
             }
+            u8 type = 0;
             switch (buffer[i]) {
             case 'd':
-                stack_c[r30] = 0;
+                type = 0;
                 break;
             case 'x':
-                stack_c[r30] = 1;
+                type = 1;
                 break;
             case 's':
-                stack_c[r30] = 2;
+                type = 2;
                 break;
             case 'r':
-                stack_c[r30] = 3;
+                type = 3;
                 buffer[i] = 'd';
                 break;
             case 'R':
-                stack_c[r30] = 4;
+                type = 4;
                 buffer[i] = 'x';
                 break;
+            }
+            if (r30 < sizeof(stack_c)) {
+                stack_c[r30] = type;
             }
             r30++;
         }
     }
+    buffer[sizeof(buffer) - 1] = 0;
 
     for (i = 0; i < r30; i++) {
-        stack_10[i] = (u8)seqCtrl->readByte();
-        switch (stack_c[i]) {
-        case 2:
-            stack_10[i] = (u32)(uintptr_t)seqCtrl->getAddr(stack_10[i]);
-            break;
-        case 3:
-        case 4:
-            stack_10[i] = readReg(param_0, stack_10[i] & 0xff);
-            break;
+        u8 val = (u8)seqCtrl->readByte();
+        if (i < sizeof(stack_10) / sizeof(stack_10[0])) {
+            switch (stack_c[i]) {
+            case 2:
+                stack_10[i] = (uintptr_t)seqCtrl->getAddr(val);
+                break;
+            case 3:
+            case 4:
+                stack_10[i] = readReg(param_0, val & 0xff);
+                break;
+            default:
+                stack_10[i] = val;
+                break;
+            }
         }
     }
 

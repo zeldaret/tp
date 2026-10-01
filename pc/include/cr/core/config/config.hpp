@@ -191,8 +191,8 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>  width              = CONFIG_ENTRY("width", 640);
-    ConfigEntry<int>  height             = CONFIG_ENTRY("height", 480);
+    ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
+    ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
     ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
     ConfigEntry<float>  render_scale     = CONFIG_ENTRY("render_scale", 2.25f);
     ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);

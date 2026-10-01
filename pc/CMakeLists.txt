@@ -165,6 +165,23 @@ if(MSVC)
         $<$<CONFIG:RelWithDebInfo>:/DEBUG:FULL>)
 endif()
 
+if(WIN32 AND NOT MSVC)
+    target_compile_options(courage PRIVATE
+        $<$<CONFIG:Release>:-gcodeview>
+        $<$<CONFIG:RelWithDebInfo>:-gcodeview>)
+    target_link_options(courage PRIVATE
+        $<$<CONFIG:Release>:-Wl,--pdb=$<TARGET_FILE_DIR:courage>/$<TARGET_FILE_BASE_NAME:courage>.pdb>
+        $<$<CONFIG:RelWithDebInfo>:-Wl,--pdb=$<TARGET_FILE_DIR:courage>/$<TARGET_FILE_BASE_NAME:courage>.pdb>)
+endif()
+
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    if(MSVC)
+        target_link_options(courage PRIVATE /LARGEADDRESSAWARE)
+    else()
+        target_link_options(courage PRIVATE -Wl,--large-address-aware)
+    endif()
+endif()
+
 # =============================================================================
 # Helper Libraries & Linking
 # =============================================================================

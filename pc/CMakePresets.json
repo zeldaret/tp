@@ -56,10 +56,10 @@
       }
     },
     {
-      "name": "clang-x64-debug",
+      "name": "clang-x64",
       "displayName": "Clang / G++ x64 (Ninja, Linux).",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build_x64-clang-debug",
+      "binaryDir": "${sourceDir}/build_x64-clang",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",

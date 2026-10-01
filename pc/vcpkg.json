@@ -15,5 +15,12 @@
       "platform": "windows | mingw"
     }
   ],
+  "overrides": [
+    {
+      "name": "sdl3",
+      "version": "3.4.16",
+      "port-version": 1
+    }
+  ],
   "builtin-baseline": "f7805f1a46ba696714b74479ac358305cb087fd4"
 }

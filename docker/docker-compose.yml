@@ -57,7 +57,7 @@ services:
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x64/host-tools --target shadercross -j$(nproc) &&
-        cmake -B /build/windows-x64 -S /src/pc -G Ninja \
+        cmake --fresh -B /build/windows-x64 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x64/dxcompiler.dll \
@@ -66,7 +66,7 @@ services:
           -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x64/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
-          -DVCPKG_TARGET_TRIPLET=x64-mingw-dynamic \
+          -DVCPKG_TARGET_TRIPLET=x64-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
@@ -75,9 +75,8 @@ services:
         mkdir -p /out &&
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/CourageReborn.pdb \
-          /build/windows-x64/vcpkg_installed/x64-mingw-dynamic/bin/*.dll \
-          /opt/llvm-mingw/x86_64-w64-mingw32/bin/libc++.dll \
-          /opt/llvm-mingw/x86_64-w64-mingw32/bin/libunwind.dll \
+          /opt/dxc/windows/bin/x64/dxcompiler.dll \
+          /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
@@ -100,7 +99,7 @@ services:
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x86/host-tools --target shadercross -j$(nproc) &&
-        cmake -B /build/windows-x86 -S /src/pc -G Ninja \
+        cmake --fresh -B /build/windows-x86 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x86/dxcompiler.dll \
@@ -109,7 +108,7 @@ services:
           -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x86/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/i686-w64-mingw32.cmake \
-          -DVCPKG_TARGET_TRIPLET=x86-mingw-dynamic \
+          -DVCPKG_TARGET_TRIPLET=x86-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
@@ -118,9 +117,8 @@ services:
         mkdir -p /out &&
         cp /build/windows-x86/CourageReborn.exe \
           /build/windows-x86/CourageReborn.pdb \
-          /build/windows-x86/vcpkg_installed/x86-mingw-dynamic/bin/*.dll \
-          /opt/llvm-mingw/i686-w64-mingw32/bin/libc++.dll \
-          /opt/llvm-mingw/i686-w64-mingw32/bin/libunwind.dll \
+          /opt/dxc/windows/bin/x86/dxcompiler.dll \
+          /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:

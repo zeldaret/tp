@@ -1,4 +1,3 @@
-#include <algorithm>
 #include "cr/platform/impl/platform_desktop.hpp"
 
 #include "cr/platform/common/emergency_exit.hpp"
@@ -27,11 +26,11 @@ namespace cr::platform::impl {
         RFRendererConfig config;
         memset(&config, 0, sizeof(config));
         config.shaderCacheDir = cacheDir.c_str();
-        config.gameWidth      = 640;
-        config.gameHeight     = 480;
+        config.gameWidth      = 608;
+        config.gameHeight     = 448;
         config.windowWidth    = Config::display.width;
         config.windowHeight   = Config::display.height;
-        config.renderScale    = std::clamp(static_cast<float>(Config::display.render_scale), MinRenderScale(), MaxRenderScale());
+        config.renderScale    = ClampRenderScale(static_cast<float>(Config::display.render_scale));
         config.windowMode     = Config::display.window_mode;
         config.windowTitle    = APP_NAME;
 

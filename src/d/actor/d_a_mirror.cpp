@@ -13,6 +13,9 @@
 #include <dolphin/gf/GFGeometry.h>
 #include <dolphin/gf/GFLight.h>
 #include "m_Do/m_Do_lib.h"
+#if PLATFORM_PC
+#include "cr/shims/j3d.hpp"
+#endif
 
 static BOOL daMirror_c_createHeap(fopAc_ac_c* i_this) {
     return ((daMirror_c*)i_this)->createHeap();
@@ -217,6 +220,10 @@ void dMirror_packet_c::modelDraw(J3DModel* i_model, Mtx param_1) {
             u8 tevStageNum = material->getTevBlock()->getTevStageNum();
             u8 indTexStageNum = material->getIndBlock()->getIndTexStageNum();
 
+#if PLATFORM_PC
+            cr::j3d::resetTevColors();
+            j3dSys.setTexture(matPacket->mpTexture);
+#endif
             material->load();
             matPacket->callDL();
             shape->loadPreDrawSetting();

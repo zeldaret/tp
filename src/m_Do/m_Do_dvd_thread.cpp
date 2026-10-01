@@ -185,7 +185,7 @@ mDoDvdThd_callback_c::mDoDvdThd_callback_c(mDoDvdThd_callback_func pFunc, void* 
 
 mDoDvdThd_callback_c* mDoDvdThd_callback_c::create(mDoDvdThd_callback_func pFunc, void* pData) {
     mDoDvdThd_callback_c* callCmd =
-        new (mDoExt_getCommandHeap(), -4) mDoDvdThd_callback_c(pFunc, pData);
+        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_callback_c(pFunc, pData);
     if (callCmd != NULL) {
         mDoDvdThd::l_param.addition(callCmd);
         if (mDoDvdThd::DVDLogoMode) {
@@ -216,7 +216,7 @@ mDoDvdThd_mountArchive_c::mDoDvdThd_mountArchive_c(u8 param_0) {
 mDoDvdThd_mountArchive_c* mDoDvdThd_mountArchive_c::create(char const* pArchivePath,
                                                            u8 mountDirection, JKRHeap* pHeap) {
     mDoDvdThd_mountArchive_c* mountArcCmd =
-        new (mDoExt_getCommandHeap(), -4) mDoDvdThd_mountArchive_c(mountDirection);
+        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_mountArchive_c(mountDirection);
     if (mountArcCmd != NULL) {
         mountArcCmd->mEntryNumber = my_DVDConvertPathToEntrynum(pArchivePath);
         if (mountArcCmd->mEntryNumber == -1) {
@@ -371,7 +371,7 @@ mDoDvdThd_mountXArchive_c* mDoDvdThd_mountXArchive_c::create(char const* pArchiv
                                                              JKRArchive::EMountMode mountMode,
                                                              JKRHeap* pHeap) {
     mDoDvdThd_mountXArchive_c* mountXArcCmd =
-        new (mDoExt_getCommandHeap(), -4) mDoDvdThd_mountXArchive_c(mountDirection, mountMode);
+        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_mountXArchive_c(mountDirection, mountMode);
     if (mountXArcCmd != NULL) {
         mountXArcCmd->mEntryNum = my_DVDConvertPathToEntrynum(pArchivePath);
         if (mountXArcCmd->mEntryNum == -1) {
@@ -455,7 +455,7 @@ mDoDvdThd_toMainRam_c::mDoDvdThd_toMainRam_c(u8 param_0) {
 mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(char const* pArchivePath, u8 mountDirection,
                                                      JKRHeap* pHeap) {
     mDoDvdThd_toMainRam_c* toMainRAMCmd =
-        new (mDoExt_getCommandHeap(), -4) mDoDvdThd_toMainRam_c(mountDirection);
+        JKR_NEW_ARGS(mDoExt_getCommandHeap(), -4) mDoDvdThd_toMainRam_c(mountDirection);
     if (toMainRAMCmd != NULL) {
         toMainRAMCmd->mEntryNum = my_DVDConvertPathToEntrynum(pArchivePath);
         if (toMainRAMCmd->mEntryNum == -1) {

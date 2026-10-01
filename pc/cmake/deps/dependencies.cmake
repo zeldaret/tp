@@ -68,11 +68,7 @@ if(zstd_ADDED)
     set(ZSTD_LIBRARIES libzstd_static CACHE STRING "" FORCE)
 endif()
 
-CPMAddPackage(
-    NAME siphon
-    GIT_REPOSITORY https://github.com/Linifadomra/Siphon
-    GIT_TAG ec905c02758af69bc5e4eddd152a6e284b932c9d
-)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/siphon")
 
 if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
     find_package(SDL3 CONFIG QUIET)
@@ -91,14 +87,14 @@ if(NOT SDL3_FOUND)
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.8
+            GIT_TAG release-3.4.16
             PATCH_COMMAND ${CMAKE_COMMAND} -DSDL3_SOURCE_DIR=<SOURCE_DIR> -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/patches/sdl3_vulkan_maintenance1.cmake"
         )
     else()
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.8
+            GIT_TAG release-3.4.16
         )
     endif()
 endif()
@@ -129,6 +125,12 @@ endif()
 set(SPIRV_WERROR OFF CACHE BOOL "" FORCE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/mobile_shaders.cmake")
+
+option(COURAGE_DEV_MENU "Enable ImGui dev menu" ON)
+if(COURAGE_DEV_MENU)
+    set(RAINFALL_DEV_MODE ON CACHE BOOL "" FORCE)
+    set(RAINFALL_DEV_IMGUI ON CACHE BOOL "" FORCE)
+endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 

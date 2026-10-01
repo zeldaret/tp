@@ -7053,7 +7053,7 @@ int daAlink_c::procWolfRollAttackCharge() {
         return 1;
     }
 
-    #if PLATFORM_GCN
+    #if PLATFORM_GCN || PLATFORM_PC
     if (!itemButtonCheck(BTN_B)) {
         checkWolfAttackAction();
     } else

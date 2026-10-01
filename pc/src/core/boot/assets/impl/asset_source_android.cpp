@@ -27,18 +27,6 @@ struct IsoPickResult {
 
 IsoPickResult gIsoPick;
 
-std::string ResolvePickedPath(const char* raw) {
-    if (!raw) {
-        return {};
-    }
-    if (std::strncmp(raw, "fd:", 3) == 0) {
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "/proc/self/fd/%s", raw + 3);
-        return buf;
-    }
-    return raw;
-}
-
 bool RequestIsoPicker() {
     JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
@@ -128,10 +116,9 @@ namespace cr::boot::assets::impl {
                 return false;
             }
 
-            const std::string resolved = ResolvePickedPath(gIsoPick.mPath);
-            if (!resolved.empty() && cr::boot::assets::IsValidDiscImage(resolved.c_str())) {
-                LOG_INFO("Selected ISO: {}", resolved);
-                outPath = resolved;
+            if (cr::boot::assets::IsValidDiscImage(gIsoPick.mPath)) {
+                LOG_INFO("Selected ISO: {}", gIsoPick.mPath);
+                outPath = gIsoPick.mPath;
                 return true;
             }
 

@@ -23,6 +23,10 @@
 #include <cmath>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/utility/endian.hpp"
+#endif
+
 #if DEBUG
 #include "d/d_debug_pad.h"
 #include "d/d_debug_camera.h"
@@ -4836,7 +4840,11 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         }
     }
 
+#if PLATFORM_PC
+    f32 sp194 = 1.0f;
+#else
     f32 sp194;
+#endif
     if (mCurCamStyleTimer < lockon_change_timer && !lockon->field_0x2a) {
         sp194 = dCamMath::rationalBezierRatio((f32)mCurCamStyleTimer / lockon_change_timer, 0.5f);
         ang2 *= sp194;
@@ -10132,6 +10140,9 @@ bool dCamera_c::eventCamera(s32 param_0) {
 
         int* sp90_i;
         if (getEvStringData(sp90, "Trim", "DEFAULT") != false) {
+#if PLATFORM_PC
+            cr::utility::swapBytes32(sp90, 1);
+#endif
             sp90_i = (int*)sp90;
             if (*sp90_i == 'STAN') {
                 mEventData.field_0x1c = 0;

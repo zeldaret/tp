@@ -149,11 +149,6 @@ s32 fopAcM_SearchByID(fpc_ProcID i_actorID, fopAc_ac_c** i_outActor) {
         *i_outActor = NULL;
     } else {
         *i_outActor = (fopAc_ac_c*)fopAcIt_Judge((fopAcIt_JudgeFunc)fpcSch_JudgeByID, &i_actorID);
-#if PLATFORM_PC
-        if (*i_outActor != NULL && ((base_process_class*)*i_outActor)->state.init_state >= 3) {
-            *i_outActor = NULL;
-        }
-#endif
         if (*i_outActor == NULL) {
             return 0;
         }
