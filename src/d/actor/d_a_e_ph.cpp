@@ -1164,6 +1164,12 @@ int daE_PH_c::create() {
             return cPhs_ERROR_e;
         }
 
+#if PLATFORM_PC
+        if (mAction == 5 && (dCam_getCamera() == NULL || !dCam_getBody()->field_0xb0c)) {
+            return cPhs_INIT_e;
+        }
+#endif
+
         OS_REPORT("E_PH PARAM %x\n", fopAcM_GetParam(this));
 
         if (!fopAcM_entrySolidHeap(this, useHeapInit, 0x11E0)) {
