@@ -304,6 +304,11 @@ dMsgObject_HIO_c::dMsgObject_HIO_c() {
 }
 
 int dMsgObject_c::_create(msg_class* param_1) {
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        g_MsgObject_HIO_c.mBoxTalkScaleX = 1.1f;
+    }
+#endif
     field_0x124 = NULL;
     field_0x100 = param_1;
     field_0x16c = -1;

@@ -26,7 +26,18 @@ static inline u16 MSG_U16(const void* p) { return *(const u16*)p; }
 static inline u32 MSG_U32(const void* p) { return *(const u32*)p; }
 #endif
 
-#if REGION_JPN
+#if PLATFORM_PC
+#define CHAR_CODE_MALE_ICON (DISC_REGION_JPN ? 0x8189 : 0xB2)
+#define CHAR_CODE_FEMALE_ICON (DISC_REGION_JPN ? 0x818A : 0xB3)
+#define CHAR_CODE_STAR_ICON (DISC_REGION_JPN ? 0x819A : 0xB1)
+#define CHAR_CODE_REFMARK (DISC_REGION_JPN ? 0x81A6 : 0x89)
+#define CHAR_CODE_THIN_LEFT_ARROW (DISC_REGION_JPN ? 0x81A9 : 0xB9)
+#define CHAR_CODE_THIN_RIGHT_ARROW (DISC_REGION_JPN ? 0x81A8 : 0xBC)
+#define CHAR_CODE_THIN_UP_ARROW (DISC_REGION_JPN ? 0x81AA : 0xBD)
+#define CHAR_CODE_THIN_DOWN_ARROW (DISC_REGION_JPN ? 0x81AB : 0xBE)
+#define D_MSG_CLASS_CHAR_CNT_LIMIT (DISC_REGION_JPN ? 0x210 : 0x200)
+#define D_MSG_CLASS_LINE_LIMIT (DISC_REGION_JPN ? 9 : 12)
+#elif REGION_JPN
 #define CHAR_CODE_MALE_ICON 0x8189
 #define CHAR_CODE_FEMALE_ICON 0x818A
 #define CHAR_CODE_STAR_ICON 0x819A
@@ -44,6 +55,11 @@ static inline u32 MSG_U32(const void* p) { return *(const u32*)p; }
 #define CHAR_CODE_THIN_RIGHT_ARROW 0xBC
 #define CHAR_CODE_THIN_UP_ARROW 0xBD
 #define CHAR_CODE_THIN_DOWN_ARROW 0xBE
+#endif
+
+#if !PLATFORM_PC
+#define D_MSG_CLASS_CHAR_CNT_LIMIT D_MSG_CLASS_CHAR_CNT_MAX
+#define D_MSG_CLASS_LINE_LIMIT D_MSG_CLASS_LINE_MAX
 #endif
 
 static bool checkCharInfoCharactor(int c) {
@@ -441,7 +457,33 @@ void jmessage_tReference::calcDistance() {
 u8 jmessage_tReference::getLineMax() {
     int line_max;
 
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        if (isKanban()) {
+            line_max = 6;
+        } else if (isBook()) {
+            line_max = 7;
+        } else if (isStaffRoll()) {
+            line_max = 10;
+        } else if (isSaveSeq()) {
+            line_max = 5;
+        } else {
+            line_max = 3;
+        }
+    } else {
+        if (isKanban()) {
+            line_max = 7;
+        } else if (isBook()) {
+            line_max = 9;
+        } else if (isStaffRoll()) {
+            line_max = 10;
+        } else if (isSaveSeq()) {
+            line_max = 6;
+        } else {
+            line_max = 4;
+        }
+    }
+#elif REGION_JPN
     if (isKanban()) {
         line_max = 6;
     } else if (isBook()) {
@@ -907,7 +949,11 @@ void jmessage_tMeasureProcessor::do_begin(void const* pEntry, char const* pszTex
                 pReference->setLineArrange(i, 1);
             }
 
-#if !REGION_JPN
+#if PLATFORM_PC
+            if (!DISC_REGION_JPN && ((JMSMesgEntry_c*)pEntry)->unk_0xd == 0) {
+                pReference->setLineArrange(i, 1);
+            }
+#elif !REGION_JPN
             if (((JMSMesgEntry_c*)pEntry)->unk_0xd == 0) {
                 pReference->setLineArrange(i, 1);
             }
@@ -1586,7 +1632,17 @@ void jmessage_tMeasureProcessor::do_scale(f32 i_scale) {
         mPageLineMax--;
         JUT_ASSERT(0x930, mPageLineMax > 0);
 
-#if REGION_JPN
+#if PLATFORM_PC
+        if (field_0x3e == 0) {
+            pReference->setPageType(field_0x40, 2);
+        } else if (!DISC_REGION_JPN && field_0x3e == 2 && mPageLineMax == 3) {
+            if (pReference->getPageType(field_0x40) == 4) {
+                pReference->setPageType(field_0x40, 5);
+            } else {
+                pReference->setPageType(field_0x40, 8);
+            }
+        }
+#elif REGION_JPN
         if (field_0x3e == 0) {
             pReference->setPageType(field_0x40, 2);
         }
@@ -1757,7 +1813,14 @@ void jmessage_tMeasureProcessor::do_pageType(int param_0) {
 
 void jmessage_tMeasureProcessor::do_name1() {
     const char* name = dComIfGs_getPlayerName();
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
+        if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
+            push_word(changeCodeToChar(c));
+        }
+    }
+#elif REGION_JPN
     int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
     // if first character is hiragana or katakana
     if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
@@ -2024,7 +2087,7 @@ bool jmessage_tSequenceProcessor::do_isReady() {
                 field_0xae = 1;
                 field_0xa4 = 0;
                 pReference->onBatchFlag();
-                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_MAX);
+                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_LIMIT);
                 field_0xa4 = field_0xa8;
                 return true;
             }
@@ -2044,7 +2107,7 @@ bool jmessage_tSequenceProcessor::do_isReady() {
                 field_0xae = 1;
                 field_0xa4 = 0;
                 pReference->onBatchFlag();
-                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_MAX);
+                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_LIMIT);
                 return true;
             }
             
@@ -2067,7 +2130,7 @@ bool jmessage_tSequenceProcessor::do_isReady() {
                 if (mDoCPd_c::getTrigA(PAD_1) || field_0xb2 != 0) {
                     field_0xa4 = 0;
                     pReference->onBatchFlag();
-                    pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_MAX);
+                    pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_LIMIT);
                 }
                 break;
             case 1:
@@ -2076,7 +2139,7 @@ bool jmessage_tSequenceProcessor::do_isReady() {
             case 9:
                 field_0xa4 = 0;
                 pReference->onBatchFlag();
-                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_MAX);
+                pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_LIMIT);
                 break;
             case 2:
                 if (field_0xb2 != 0) {
@@ -2091,7 +2154,9 @@ bool jmessage_tSequenceProcessor::do_isReady() {
             }
 
             field_0xa6++;
-#if REGION_JPN
+#if PLATFORM_PC
+            if (field_0xa6 >= (DISC_REGION_JPN ? 1 : 2)) {
+#elif REGION_JPN
             if (field_0xa6 >= 1) {
 #else
             if (field_0xa6 >= 2) {
@@ -2504,7 +2569,14 @@ bool jmessage_tSequenceProcessor::do_jump_isReady() {
 
 void jmessage_tSequenceProcessor::do_name1() {
     const char* name = dComIfGs_getPlayerName();
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
+        if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
+            push_word();
+        }
+    }
+#elif REGION_JPN
     int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
     // if first character is hiragana or katakana
     if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
@@ -3328,7 +3400,13 @@ void jmessage_tRenderingProcessor::do_heightcenter() {
         }
         break;
     }
-#if REGION_JPN
+#if PLATFORM_PC
+    }
+
+    if (DISC_REGION_JPN) {
+        switch (pReference->getNowPageType()) {
+#endif
+#if REGION_JPN || PLATFORM_PC
     case 2:
         if ((s8)pReference->getLineMax() == 3) {
             int nowPageLine = pReference->getNowPageLine();
@@ -3394,7 +3472,13 @@ void jmessage_tRenderingProcessor::do_heightcenter() {
             field_0x138 = 0.5f * pReference->getLineSpace();
             var_f31 += field_0x138;
         }
-#else
+#endif
+#if PLATFORM_PC
+        }
+    } else {
+        switch (pReference->getNowPageType()) {
+#endif
+#if !REGION_JPN || PLATFORM_PC
     case 2:
         if (field_0x142 == 0) {
             field_0x138 = pReference->getLineSpace();
@@ -3456,6 +3540,9 @@ void jmessage_tRenderingProcessor::do_heightcenter() {
         if (field_0x142 == 2) {
             field_0x138 = 0.5f * pReference->getLineSpace();
             var_f31 += field_0x138;
+        }
+#endif
+#if PLATFORM_PC
         }
 #endif
     }
@@ -3633,7 +3720,7 @@ void jmessage_tRenderingProcessor::do_strcat(char* i_str, bool param_2, bool par
             } else {
                 JUT_WARN(5316, "%s", "TextBox Alloc Byte Over!!");
             }
-        } else if (field_0x11c < D_MSG_CLASS_CHAR_CNT_MAX) {
+        } else if (field_0x11c < D_MSG_CLASS_CHAR_CNT_LIMIT) {
             if (param_2) {
                 field_0x146++;
                 if (pReference->getBatchColorFlag() != 0) {
@@ -3668,7 +3755,7 @@ void jmessage_tRenderingProcessor::do_strcat(char* i_str, bool param_2, bool par
                         int length = 0;
                         length = strlen(buffer);
 
-                        if (field_0x11c + length < D_MSG_CLASS_CHAR_CNT_MAX) {
+                        if (field_0x11c + length < D_MSG_CLASS_CHAR_CNT_LIMIT) {
                             field_0x148 = strlen(pReference->getTextPtr());
                             field_0x14a = strlen(pReference->getTextSPtr());
 
@@ -3763,7 +3850,14 @@ void jmessage_tRenderingProcessor::do_rubystrcat(char* i_src, char* i_dst, f32 i
 
 void jmessage_tRenderingProcessor::do_name1() {
     const char* name = dComIfGs_getPlayerName();
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
+        if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
+            push_word();
+        }
+    }
+#elif REGION_JPN
     int c = (((char)name[0] & 0xFF) << 8) | ((char)name[1] & 0xFF);
     // if first character is hiragana or katakana
     if ((c >= 0x829F && c <= 0x82F1) || (c >= 0x8340 && c <= 0x8396)) {
@@ -3860,7 +3954,7 @@ void jmessage_string_tReference::init(J2DTextBox* panePtr, J2DTextBox* runyPaneP
     mRubyPanePtr = runyPanePtr;
     mOutFontPtr = outFontPtr;
     mLineCount = 0;
-    mLineMax = D_MSG_CLASS_LINE_MAX;
+    mLineMax = D_MSG_CLASS_LINE_LIMIT;
     mNowPage = 0;
     mFlags = flags;
     if (font != NULL) {
