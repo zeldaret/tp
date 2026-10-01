@@ -416,7 +416,9 @@ void dScnLogo_c::progOutDraw() {
     dComIfGd_set2DOpa(mProgressiveNo);
 
     if (mTimer == 0) {
-        #if REGION_PAL
+        #if PLATFORM_PC
+        if ((DISC_REGION_PAL ? field_0x218 == 1 : field_0x218 != 0) && field_0x209 == 0)
+        #elif REGION_PAL
         if (field_0x218 == 1 && field_0x209 == 0)
         #else
         if (field_0x218 != 0 && field_0x209 == 0)
@@ -944,7 +946,12 @@ dScnLogo_c::~dScnLogo_c() {
     mDoExt_getRubyFont();
     mDoExt_setAraCacheSize(free_size - aram_heap->getTotalFreeSize());
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN && dComIfGp_getFontArchive() != NULL) {
+        dComIfGp_getFontArchive()->unmount();
+        dComIfGp_setFontArchive(NULL);
+    }
+#elif VERSION == VERSION_GCN_JPN
     if (dComIfGp_getFontArchive() != NULL) {
         dComIfGp_getFontArchive()->unmount();
         dComIfGp_setFontArchive(NULL);
@@ -1347,7 +1354,13 @@ void dScnLogo_c::logoInitWii() {
 void dScnLogo_c::logoInitGC() {
     ResTIMG* nintendoImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 4);
     mNintendoLogo = JKR_NEW dDlst_2D_c(nintendoImg, 117, 154, 376, 104, 255);
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mNintendoLogo->getPicture()->setWhite(JUtility::TColor(0, 70, 255, 255));
+    } else {
+        mNintendoLogo->getPicture()->setWhite(JUtility::TColor(220, 0, 0, 255));
+    }
+#elif VERSION == VERSION_GCN_JPN
     mNintendoLogo->getPicture()->setWhite(JUtility::TColor(0, 70, 255, 255));
 #else
     mNintendoLogo->getPicture()->setWhite(JUtility::TColor(220, 0, 0, 255));

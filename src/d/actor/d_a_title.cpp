@@ -60,7 +60,24 @@ static char const l_arcName[] = "Title";
 daTit_HIO_c::daTit_HIO_c() {
     mPSScaleX = 1.0f;
     mPSScaleY = 1.0f;
+
+    #if VERSION == VERSION_GCN_PAL
+    switch (OSGetLanguage()) {
+    case OS_LANGUAGE_ENGLISH:
+    case OS_LANGUAGE_GERMAN:
+    case OS_LANGUAGE_SPANISH:
+    case OS_LANGUAGE_ITALIAN:
+    case OS_LANGUAGE_DUTCH:
+        mPSPosX = 303.0f;
+        break;
+    case OS_LANGUAGE_FRENCH:
+        mPSPosX = FB_WIDTH / 2;
+        break;
+    }
+    #else
     mPSPosX = 303.0f;
+    #endif
+
     mPSPosY = 347.0f;
     mAppear = 15;
     mArrow = 60;
@@ -120,12 +137,6 @@ int daTitle_c::create() {
         } else {
             g_daTitHIO.mPSPosX = 303.0f;
         }
-    }
-    #elif VERSION == VERSION_GCN_PAL
-    if (OSGetLanguage() == OS_LANGUAGE_FRENCH) {
-        g_daTitHIO.mPSPosX = FB_WIDTH / 2;
-    } else {
-        g_daTitHIO.mPSPosX = 303.0f;
     }
     #endif
     
@@ -396,9 +407,9 @@ int daTitle_c::Delete() {
     JKR_DELETE(mTitle.Scr);
     JKR_DELETE(field_0x600);
     
-            mpMount->getArchive()->removeResourceAll();
-            JKRUnmountArchive(mpMount->getArchive());
-        mpMount->destroy();
+    mpMount->getArchive()->removeResourceAll();
+    JKRUnmountArchive(mpMount->getArchive());
+    mpMount->destroy();
 
     if (m2DHeap != NULL) {
         m2DHeap->destroy();

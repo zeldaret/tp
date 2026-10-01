@@ -974,7 +974,9 @@ void dSv_player_info_c::init() {
 }
 
 void dSv_player_config_c::init() {
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    mRuby = DISC_IS_GCN && DISC_REGION_JPN ? 0 : 1;
+#elif VERSION == VERSION_GCN_JPN
     mRuby = 0;
 #else
     mRuby = 1;
