@@ -2734,8 +2734,14 @@ cPhs_Step daNpcChat_c::Create() {
 
         setEnvTevColor();
         setRoomNo();
+#if PLATFORM_PC
+        // dist table index, the flag sum below only equals 0xd9 with the GCN attention layout
+        attention_info.distances[fopAc_attn_SPEAK_e] = 0xd9;
+        attention_info.distances[fopAc_attn_TALK_e] = 0xd9;
+#else
         attention_info.distances[fopAc_attn_SPEAK_e] = fopAc_AttnFlag_ETC_e | fopAc_AttnFlag_JUEL_e | fopAc_AttnFlag_CARRY_e | fopAc_AttnFlag_SPEAK_e | fopAc_AttnFlag_LOCK_e;
         attention_info.distances[fopAc_attn_TALK_e] = fopAc_AttnFlag_ETC_e | fopAc_AttnFlag_JUEL_e | fopAc_AttnFlag_CARRY_e | fopAc_AttnFlag_SPEAK_e | fopAc_AttnFlag_LOCK_e;
+#endif
 
         reset();
         Execute();
