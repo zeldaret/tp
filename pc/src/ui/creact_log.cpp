@@ -13,16 +13,16 @@ void forwardCreactLog(creact_log_level level, const char* message) {
         return;
     switch (level) {
     case CREACT_LOG_LEVEL_ERROR:
-        LOG_ERROR("creact: {}", message);
+        LOG_ERROR("{}", message);
         break;
     case CREACT_LOG_LEVEL_WARN:
-        LOG_WARN("creact: {}", message);
+        LOG_WARN("{}", message);
         break;
     case CREACT_LOG_LEVEL_DEBUG:
-        LOG_DEBUG("creact: {}", message);
+        LOG_DEBUG("{}", message);
         break;
     default:
-        LOG_INFO("creact: {}", message);
+        LOG_INFO("{}", message);
         break;
     }
 }
