@@ -50,11 +50,7 @@ if(NOT TARGET ZLIB::ZLIB)
     )
 endif()
 
-CPMAddPackage(
-    NAME siphon
-    GIT_REPOSITORY https://github.com/Linifadomra/Siphon
-    GIT_TAG ec905c02758af69bc5e4eddd152a6e284b932c9d
-)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/siphon")
 
 if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
     find_package(SDL3 CONFIG QUIET)

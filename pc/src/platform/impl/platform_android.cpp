@@ -12,6 +12,7 @@ namespace cr::platform::impl {
 
     bool PlatformAndroid::Initialize() {
         RedirectStdioToLogcat();
+        SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES, "0x0000/0x0000");
         return PlatformDesktop::Initialize();
     }
 

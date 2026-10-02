@@ -8915,9 +8915,11 @@ void dKy_setLight_nowroom_actor(dKy_tevstr_c* tevstr_p) {
                     light->mColor = dKy_light_influence_col(
                         &g_env_light.dungeonlight[i].mColor, tevstr_p->field_0x374);
                 } else {
+#endif
                     light->mColor.r = 0;
                     light->mColor.g = 0;
                     light->mColor.b = 0;
+#if DEBUG
                 }
 #endif
             }

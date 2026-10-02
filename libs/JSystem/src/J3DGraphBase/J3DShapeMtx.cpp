@@ -376,9 +376,8 @@ void J3DShapeMtxConcatView::load() const {
 #if PLATFORM_PC
     u8 drawMtxFlag = j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndex);
     j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[drawMtxFlag]);
-    if (drawMtxFlag) {
-        sCurrentScaleFlag = j3dSys.getModel()->getMtxBuffer()->getEnvScaleFlagArray();
-    }
+    sCurrentScaleFlag = drawMtxFlag ? j3dSys.getModel()->getMtxBuffer()->getEnvScaleFlagArray()
+                                    : j3dSys.getModel()->getMtxBuffer()->getScaleFlagArray();
 #else
     j3dSys.setModelDrawMtx((Mtx*)sMtxPtrTbl[j3dSys.getModel()->getModelData()->getDrawMtxFlag(mUseMtxIndex)]);
 #endif

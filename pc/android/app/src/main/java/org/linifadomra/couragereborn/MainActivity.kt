@@ -1,5 +1,7 @@
 package org.linifadomra.couragereborn
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
 import android.widget.RelativeLayout
 import org.libsdl.app.SDLActivity
@@ -42,6 +44,43 @@ class MainActivity : SDLActivity() {
         super.onPause()
     }
 
+    fun openIsoPicker() {
+        runOnUiThread {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            try {
+                startActivityForResult(intent, ISO_PICK_REQUEST)
+            } catch (e: ActivityNotFoundException) {
+                nativeNotifyIsoPicked(null)
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != ISO_PICK_REQUEST) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            nativeNotifyIsoPicked(null)
+            return
+        }
+
+        val fd = try {
+            contentResolver.openFileDescriptor(uri, "r")?.detachFd()
+        } catch (e: Exception) {
+            null
+        }
+        nativeNotifyIsoPicked(fd?.let { "fd:$it" })
+    }
+
+    private external fun nativeNotifyIsoPicked(path: String?)
+
     private fun syncBundledAssets() {
         val stamp = File(filesDir, ".assets_stamp")
         val version = try {
@@ -83,5 +122,6 @@ class MainActivity : SDLActivity() {
 
     companion object {
         private val ASSET_DIRS = arrayOf("touch")
+        private const val ISO_PICK_REQUEST = 0x150
     }
 }

@@ -224,7 +224,7 @@ dFile_select_c::~dFile_select_c() {
     mpFileSelect3d->_delete();
     JKR_DELETE(mpFileSelect3d);
     
-    #if PLATFORM_GCN || PLATFORM_PC
+    #if PLATFORM_GCN
     JKR_DELETE(mpFadePict);
     dComIfGp_getMain2DArchive()->removeResourceAll();
     #endif
@@ -356,7 +356,7 @@ void dFile_select_c::_move() {
     if ((mDoMemCd_getProbeStat() == 0 || mDoMemCd_getProbeStat() == 1) &&
         (!mDoRst::isReset() && !field_0x03b1))
     {
-        #if PLATFORM_GCN || PLATFORM_PC
+        #if PLATFORM_GCN
         if (mpFadePict->getAlpha() != 0) {
             mpFadePict->setAlpha(0);
         }
@@ -1429,7 +1429,7 @@ void dFile_select_c::nameInput() {
         mpName->hideIcon();
         mFadeTimer = 15;
 
-        #if PLATFORM_WII || PLATFORM_SHIELD
+        #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
         mDoGph_gInf_c::startFadeOut(15);
         mFadeFlag = true;
         #endif
@@ -1460,7 +1460,7 @@ void dFile_select_c::nameToDataSelectMove() {
 void dFile_select_c::nameInputFade() {
     mFadeTimer--;
 
-    #if PLATFORM_GCN || PLATFORM_PC
+    #if PLATFORM_GCN
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
     mpFadePict->setAlpha(alpha);
     #endif
@@ -1475,7 +1475,7 @@ void dFile_select_c::nameInputFade() {
 
         mFadeTimer = 15;
 
-        #if PLATFORM_WII || PLATFORM_SHIELD
+        #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
         mDoGph_gInf_c::startFadeIn(15);
         mFadeFlag = false;
         #endif
@@ -1488,7 +1488,7 @@ void dFile_select_c::nameInput2Move() {
     if (!mDoRst::isReset()) {
         mFadeTimer--;
 
-        #if PLATFORM_GCN || PLATFORM_PC
+        #if PLATFORM_GCN
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
         mpFadePict->setAlpha(alpha);
         #endif
@@ -1515,7 +1515,7 @@ void dFile_select_c::nameInput2() {
         mpName->hideIcon();
         mFadeTimer = 15;
 
-        #if PLATFORM_WII || PLATFORM_SHIELD
+        #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
         mDoGph_gInf_c::startFadeOut(15);
         mFadeFlag = true;
         #endif
@@ -1532,7 +1532,7 @@ void dFile_select_c::nameInput2() {
 void dFile_select_c::backNameInputMove0() {
     mFadeTimer--;
 
-    #if PLATFORM_GCN || PLATFORM_PC
+    #if PLATFORM_GCN
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
     mpFadePict->setAlpha(alpha);
     #endif
@@ -1545,7 +1545,7 @@ void dFile_select_c::backNameInputMove0() {
 
         mFadeTimer = 15;
 
-        #if PLATFORM_WII || PLATFORM_SHIELD
+        #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
         mDoGph_gInf_c::startFadeIn(15);
         mFadeFlag = false;
         #endif
@@ -1558,7 +1558,7 @@ void dFile_select_c::backNameInputMove() {
     if (!mDoRst::isReset()) {
         mFadeTimer--;
 
-        #if PLATFORM_GCN || PLATFORM_PC
+        #if PLATFORM_GCN
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
         mpFadePict->setAlpha(alpha);
         #endif
@@ -3167,7 +3167,7 @@ void dFile_select_c::screenSet() {
     mpFileWarning = JKR_NEW dFile_warning_c(mpArchive, 0);
     mSelDt.mpPane = fileSel.Scr->search(MULTI_CHAR('w_moyo03'));
 
-    #if PLATFORM_GCN || PLATFORM_PC
+    #if PLATFORM_GCN
     JUtility::TColor black = mDoGph_gInf_c::getFadeColor();
     JUtility::TColor white = mDoGph_gInf_c::getFadeColor();
     black.a = 0;
@@ -3760,7 +3760,7 @@ void dFile_select_c::_draw() {
         dComIfGd_set2DOpa(mSelIcon);
         dComIfGd_set2DOpa(mSelIcon2);
 
-        #if PLATFORM_GCN || PLATFORM_PC
+        #if PLATFORM_GCN
         mpFadePict->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
                            mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(), false, false,
                            false);

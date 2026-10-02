@@ -30,6 +30,12 @@
 #include "res/Object/LogoUsWii.h"
 #endif
 
+#if PLATFORM_PC
+#include "cr/utility/log.hpp"
+
+CR_FILENAME_LOGGER();
+#endif
+
 #if PLATFORM_WII || VERSION == VERSION_SHIELD
 #include "m_Re/m_Re_controller_pad.h"
 #include "d/d_cursor_mng.h"

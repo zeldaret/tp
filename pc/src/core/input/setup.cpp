@@ -6,11 +6,18 @@
 
 #include "cr/core/config/config.hpp"
 
+#if PLATFORM_ANDROID
+#include "cr/input/touch/touch_overlay_android.hpp"
+#endif
+
 void cr::input::ProcessEvent(void* event) {
     rfInputProcessEvent(event);
 }
 
 void cr::input::Initialize() {
+#if PLATFORM_ANDROID
+    cr::input::touch::android::Install();
+#endif
     rfGamepadInitAttached();
     rainfall::pad::InitLocalSources();
     rainfall::pad::UpdateGamepadAssignments();
