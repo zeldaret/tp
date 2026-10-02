@@ -144,6 +144,7 @@ int main(int argc, char* argv[]) {
     LOG_INFO("Shader cache: {}", shader_cache);
     RFRendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
 
+	rfRendererSetClipDepthRemapEnabled(1);
 	if (!rfRendererInit(&rfConfig)) {
 		exit(1);
 	}
