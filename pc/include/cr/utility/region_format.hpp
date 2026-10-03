@@ -7,14 +7,20 @@
 #include <array>
 
 // Disc image format magic bytes (file byte order, from Dolphin source).
-constexpr std::array<std::array<uint8_t,4>,7> IMAGE_FORMATS = {{
-    {'C','I','S','O'},      // CISO
-    {'W','I','A',0x01},     // WIA
-    {'R','V','Z',0x01},     // RVZ
-    {0x01,0xC0,0x0B,0xB1}, // GCZ
-    {0xAE,0x0F,0x38,0xA2}, // TGC
-    {'W','B','F','S'}, // WBFS
-    {'E','G','G','S'} // NFS
+struct DiscImageFormat {
+    std::array<uint8_t,4> magic;
+    const char* name;
+    bool supported;
+};
+
+constexpr std::array<DiscImageFormat,7> IMAGE_FORMATS = {{
+    {{'C','I','S','O'},       "CISO", true },
+    {{'W','I','A',0x01},      "WIA",  true },
+    {{'R','V','Z',0x01},      "RVZ",  true },
+    {{0x01,0xC0,0x0B,0xB1},   "GCZ",  true },
+    {{0xAE,0x0F,0x38,0xA2},   "TGC",  false},
+    {{'W','B','F','S'},       "WBFS", true },
+    {{'E','G','G','S'},       "NFS",  false}
 }};
 
 // Raw discs carry no container magic. ISO and GCM

@@ -57,7 +57,52 @@ dMsgScrnTree_c::dMsgScrnTree_c(JUTFont* param_0, JKRExpHeap* param_1) {
 
     mpScreen->search(MULTI_CHAR('white_m'))->setAnimation(field_0xd4);
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        if (dComIfGs_getOptRuby() != 0) {
+            for (int i = 0; i < 3; i++) {
+                static u64 const t_tag[3] = {MULTI_CHAR('mg_3line'), 't3_w', 't3_s'};
+
+                mpTm_c[i] = JKR_NEW CPaneMgr(mpScreen, t_tag[i], 0, NULL);
+                ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setFont(field_0x54);
+                ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x210, "");
+            }
+
+            mpScreen->search(MULTI_CHAR('n_3line'))->show();
+            mpScreen->search(MULTI_CHAR('n_3fline'))->hide();
+            mpScreen->search(MULTI_CHAR('n_e4line'))->hide();
+        } else {
+            for (int i = 0; i < 3; i++) {
+                static u64 const t_tag[3] = {MULTI_CHAR('t3fline'), MULTI_CHAR('t3f_w'), MULTI_CHAR('t3f_s')};
+                static u64 const tr_tag[3] = {MULTI_CHAR('mg_3f'), MULTI_CHAR('mg_3f_w'), MULTI_CHAR('mg_3f_s')};
+
+                mpTm_c[i] = JKR_NEW CPaneMgr(mpScreen, t_tag[i], 0, NULL);
+                ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setFont(field_0x54);
+                ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x210, "");
+
+                mpTmr_c[i] = JKR_NEW CPaneMgr(mpScreen, tr_tag[i], 0, NULL);
+                ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setFont(field_0x54);
+                ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setString(0x210, "");
+            }
+
+            mpScreen->search(MULTI_CHAR('n_3line'))->hide();
+            mpScreen->search(MULTI_CHAR('n_3fline'))->show();
+            mpScreen->search(MULTI_CHAR('n_e4line'))->hide();
+        }
+    } else {
+        for (int i = 0; i < 3; i++) {
+            static u64 const t_tag[3] = {MULTI_CHAR('mg_e4lin'), 'f4_w', 't4_s'};
+
+            mpTm_c[i] = JKR_NEW CPaneMgr(mpScreen, t_tag[i], 0, NULL);
+            ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setFont(field_0x54);
+            ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x200, "");
+        }
+
+        mpScreen->search(MULTI_CHAR('n_3line'))->hide();
+        mpScreen->search(MULTI_CHAR('n_3fline'))->hide();
+        mpScreen->search(MULTI_CHAR('n_e4line'))->show();
+    }
+#elif VERSION == VERSION_GCN_JPN
     if (dComIfGs_getOptRuby() != 0) {
         for (int i = 0; i < 3; i++) {
             static u64 const t_tag[3] = {MULTI_CHAR('mg_3line'), 't3_w', 't3_s'};

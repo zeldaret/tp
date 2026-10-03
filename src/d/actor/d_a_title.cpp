@@ -46,7 +46,12 @@ static u8 const lit_3772[12] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-#if VERSION == VERSION_GCN_PAL
+#if PLATFORM_PC
+static const char* getArcName() {
+    return (DISC_IS_GCN && DISC_REGION_PAL) ? "TitlePal" : "Title";
+}
+#define l_arcName (getArcName())
+#elif VERSION == VERSION_GCN_PAL
 static char const l_arcName[] = "TitlePal";
 #else
 static char const l_arcName[] = "Title";
@@ -124,6 +129,16 @@ static procFunc daTitleProc[6] = {
 
 int daTitle_c::create() {
     fopAcM_ct(this, daTitle_c);
+
+    #if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_PAL) {
+        if (OSGetLanguage() == OS_LANGUAGE_FRENCH) {
+            g_daTitHIO.mPSPosX = FB_WIDTH / 2;
+        } else {
+            g_daTitHIO.mPSPosX = 303.0f;
+        }
+    }
+    #endif
     
     int phase_state = dComIfG_resLoad(&mPhaseReq, l_arcName);
     if (phase_state != cPhs_COMPLEATE_e) {

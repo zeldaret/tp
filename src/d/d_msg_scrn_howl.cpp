@@ -84,7 +84,21 @@ dMsgScrnHowl_c::dMsgScrnHowl_c() {
     JUT_ASSERT(96, mpButtonIcon[1] != NULL);
     mpButtonText[1] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('gr_txt_n'), 2, NULL);
     JUT_ASSERT(98, mpButtonText[1] != NULL);
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    J2DTextBox* piStack_19c;
+    J2DTextBox* piStack_1a0;
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        piStack_19c = (J2DTextBox*)mpScreen->search(MULTI_CHAR('g_l_info'));
+        piStack_1a0 = (J2DTextBox*)mpScreen->search(MULTI_CHAR('g_r_info'));
+        mpScreen->search(MULTI_CHAR('fgr_info'))->hide();
+        mpScreen->search(MULTI_CHAR('fgl_info'))->hide();
+    } else {
+        piStack_19c = (J2DTextBox*)mpScreen->search(MULTI_CHAR('fgl_info'));
+        piStack_1a0 = (J2DTextBox*)mpScreen->search(MULTI_CHAR('fgr_info'));
+        mpScreen->search(MULTI_CHAR('g_l_info'))->hide();
+        mpScreen->search(MULTI_CHAR('g_r_info'))->hide();
+    }
+#elif VERSION == VERSION_GCN_JPN
     J2DTextBox* piStack_19c = (J2DTextBox*)mpScreen->search(MULTI_CHAR('g_l_info'));
     J2DTextBox* piStack_1a0 = (J2DTextBox*)mpScreen->search(MULTI_CHAR('g_r_info'));
     mpScreen->search(MULTI_CHAR('fgr_info'))->hide();

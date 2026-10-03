@@ -35,7 +35,17 @@ void dBrightCheck_c::screenSet() {
         MULTI_CHAR('font_a1'), MULTI_CHAR('font_at2'), MULTI_CHAR('font_at3'), MULTI_CHAR('font_at4'), MULTI_CHAR('font_at'),
     };
 
-    #if (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
+    #if PLATFORM_PC
+    static u64 const txTV_jpn[] = {
+        MULTI_CHAR('menu_t6s'), MULTI_CHAR('menu_t6'),  MULTI_CHAR('menu_t9s'), MULTI_CHAR('menu_t9'),  MULTI_CHAR('menut10s'),
+        MULTI_CHAR('menu_t10'), MULTI_CHAR('menu_t7s'), MULTI_CHAR('menu_t7'),  MULTI_CHAR('menu_t8s'), MULTI_CHAR('menu_t8'),
+    };
+    static u64 const txTV_foreign[] = {
+        MULTI_CHAR('menu_t61'), MULTI_CHAR('menu_t2'),  MULTI_CHAR('menu_t91'), MULTI_CHAR('menu_t1'),  MULTI_CHAR('menut101'),
+        MULTI_CHAR('menu_t01'), MULTI_CHAR('menu_t71'), MULTI_CHAR('menu_t3'),  MULTI_CHAR('menu_t81'), MULTI_CHAR('menu_t4'),
+    };
+    u64 const* txTV = DISC_REGION_JPN ? txTV_jpn : txTV_foreign;
+    #elif (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
     static u64 const txTV[] = {
         MULTI_CHAR('menu_t6s'), MULTI_CHAR('menu_t6'),  MULTI_CHAR('menu_t9s'), MULTI_CHAR('menu_t9'),  MULTI_CHAR('menut10s'),
         MULTI_CHAR('menu_t10'), MULTI_CHAR('menu_t7s'), MULTI_CHAR('menu_t7'),  MULTI_CHAR('menu_t8s'), MULTI_CHAR('menu_t8'),
@@ -47,7 +57,15 @@ void dBrightCheck_c::screenSet() {
     };
     #endif
 
-    #if (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
+    #if PLATFORM_PC
+    static u64 const txTVhide_jpn[] = {
+        MULTI_CHAR('fmenu_6n'), MULTI_CHAR('fmenu_9n'), MULTI_CHAR('fmenu_10'), MULTI_CHAR('fmenu_7n'), MULTI_CHAR('fmenu_8n'),
+    };
+    static u64 const txTVhide_foreign[] = {
+        MULTI_CHAR('menu_6n'), MULTI_CHAR('menu_9n'), MULTI_CHAR('menu_10n'), MULTI_CHAR('menu_7n'), MULTI_CHAR('menu_8n'),
+    };
+    u64 const* txTVhide = DISC_REGION_JPN ? txTVhide_jpn : txTVhide_foreign;
+    #elif (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
     static u64 const txTVhide[] = {
         MULTI_CHAR('fmenu_6n'), MULTI_CHAR('fmenu_9n'), MULTI_CHAR('fmenu_10'), MULTI_CHAR('fmenu_7n'), MULTI_CHAR('fmenu_8n'),
     };
@@ -63,7 +81,18 @@ void dBrightCheck_c::screenSet() {
 
     mBrightCheck.Scr->search(MULTI_CHAR('g_abtn_n'))->hide();
 
-    #if (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
+    #if PLATFORM_PC
+    J2DTextBox* settings_text;
+    if (DISC_REGION_JPN) {
+        settings_text = (J2DTextBox*)mBrightCheck.Scr->search(MULTI_CHAR('t_t00'));
+        mBrightCheck.Scr->search(MULTI_CHAR('t_t00'))->show();
+        mBrightCheck.Scr->search(MULTI_CHAR('f_t00'))->hide();
+    } else {
+        settings_text = (J2DTextBox*)mBrightCheck.Scr->search(MULTI_CHAR('f_t00'));
+        mBrightCheck.Scr->search(MULTI_CHAR('f_t00'))->show();
+        mBrightCheck.Scr->search(MULTI_CHAR('t_t00'))->hide();
+    }
+    #elif (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
     J2DTextBox* settings_text = (J2DTextBox*)mBrightCheck.Scr->search(MULTI_CHAR('t_t00'));
     mBrightCheck.Scr->search(MULTI_CHAR('t_t00'))->show();
     mBrightCheck.Scr->search(MULTI_CHAR('f_t00'))->hide();
@@ -79,7 +108,15 @@ void dBrightCheck_c::screenSet() {
 
     J2DTextBox* btna_text[5];
     for (int i = 0; i < 5; i++) {
-        #if (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
+        #if PLATFORM_PC
+        if (DISC_REGION_JPN) {
+            btna_text[i] = (J2DTextBox*)mBrightCheck.Scr->search(tv_btnA[i]);
+            mBrightCheck.Scr->search(ftv_btnA[i])->hide();
+        } else {
+            btna_text[i] = (J2DTextBox*)mBrightCheck.Scr->search(ftv_btnA[i]);
+            mBrightCheck.Scr->search(tv_btnA[i])->hide();
+        }
+        #elif (VERSION == VERSION_GCN_JPN) || (VERSION == VERSION_WII_JPN)
         btna_text[i] = (J2DTextBox*)mBrightCheck.Scr->search(tv_btnA[i]);
         mBrightCheck.Scr->search(ftv_btnA[i])->hide();
         #else
@@ -100,7 +137,11 @@ void dBrightCheck_c::screenSet() {
         J2DTextBox* check_text = (J2DTextBox*)mBrightCheck.Scr->search(txTV[i]);
         check_text->setFont(mDoExt_getMesgFont());
 
-        #if (VERSION != VERSION_GCN_JPN) && (VERSION != VERSION_WII_JPN)
+        #if PLATFORM_PC
+        if (!DISC_REGION_JPN) {
+            check_text->setCharSpace(0.0f);
+        }
+        #elif (VERSION != VERSION_GCN_JPN) && (VERSION != VERSION_WII_JPN)
         check_text->setCharSpace(0.0f);
         #endif
 

@@ -884,7 +884,17 @@ public:
         f32 field_0x48;
     };
 
+#if PLATFORM_PC
+    static intptr_t EventCameraArg(int i_value) { return i_value; }
+    static intptr_t EventCameraArg(const void* i_ptr) { return (intptr_t)i_ptr; }
+    template <typename... Args>
+    int StartEventCamera(int i_type, int i_id, Args... i_args) {
+        return StartEventCameraArgs(i_type, i_id, EventCameraArg(i_args)...);
+    }
+    int StartEventCameraArgs(int, int, ...);
+#else
     int StartEventCamera(int, int, ...);
+#endif
     int EndEventCamera(int);
     int searchEventArgData(char*);
     bool getEvIntData(int*, char*, int);

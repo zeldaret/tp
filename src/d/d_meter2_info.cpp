@@ -536,7 +536,17 @@ f32 dMeter2Info_c::getStringLength(J2DTextBox* i_textbox, char* i_string) {
             str_width = 0.0f;
         } else {
             int c = (u8)*string;
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+            if (DISC_IS_GCN && DISC_REGION_JPN) {
+                bool unkFlag1 = false;
+                if ((c >= 0x81 && c <= 0x9f) || (c >= 0xe0 && c <= 0xfc)) {
+                    unkFlag1 = true;
+                }
+                if (unkFlag1) {
+                    c = (c << 8) | (u8)*++string;
+                }
+            }
+#elif VERSION == VERSION_GCN_JPN
             bool unkFlag1 = false;
             if ((c >= 0x81 && c <= 0x9f) || (c >= 0xe0 && c <= 0xfc)) {
                 unkFlag1 = true;
@@ -568,7 +578,17 @@ f32 dMeter2Info_c::getStringLength(JUTFont* i_font, f32 param_2, f32 param_3, ch
             str_width = 0.0f;
         } else {
             int c = (u8)*string;
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+            if (DISC_IS_GCN && DISC_REGION_JPN) {
+                bool unkFlag1 = false;
+                if ((c >= 0x81 && c <= 0x9f) || (c >= 0xe0 && c <= 0xfc)) {
+                    unkFlag1 = true;
+                }
+                if (unkFlag1) {
+                    c = (c << 8) | (u8)*++string;
+                }
+            }
+#elif VERSION == VERSION_GCN_JPN
             bool unkFlag1 = false;
             if ((c >= 0x81 && c <= 0x9f) || (c >= 0xe0 && c <= 0xfc)) {
                 unkFlag1 = true;

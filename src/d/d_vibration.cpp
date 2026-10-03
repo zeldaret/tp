@@ -18,10 +18,17 @@
 
 namespace {
 u16* makedata(u16* data, u32 pattern, s32 length) {
+#if PLATFORM_PC
+    data[0] = BSWAP16((u16)length);
+    data[1] = BSWAP16((u16)(pattern >> 16));
+    data[2] = BSWAP16((u16)pattern);
+    data[3] = 0;
+#else
     data[0] = length;
     data[1] = pattern >> 16;
     data[2] = pattern;
     data[3] = 0;
+#endif
     return data;
 }
 
@@ -126,6 +133,9 @@ int dVibration_c::Run() {
             }
 
             if (dComIfGp_getCamera(0) != NULL && dComIfGp_getCamera(0)->field_0x22f == 0x47) {
+#if PLATFORM_PC
+                pattern = BSWAP32(pattern);
+#endif
                 dCam_getBody()->StartShake(length, (u8*)&pattern, flags, mCamera.mShock.mPos.norm());
             }
 
@@ -146,6 +156,9 @@ int dVibration_c::Run() {
             }
 
             if (dComIfGp_getCamera(0) != NULL && dComIfGp_getCamera(0)->field_0x22f == 0x47) {
+#if PLATFORM_PC
+                pattern = BSWAP32(pattern);
+#endif
                 dCam_getBody()->StartShake(length, (u8*)&pattern, flags, mCamera.mQuake.mPos.norm());
             }
 
@@ -168,6 +181,9 @@ int dVibration_c::Run() {
             }
 
             if (dComIfGp_getCamera(0) != NULL && dComIfGp_getCamera(0)->field_0x22f == 0x47) {
+#if PLATFORM_PC
+                pattern = BSWAP32(pattern);
+#endif
                 dCam_getBody()->StartShake(length, (u8*)&pattern, flags, cXyz(mCamera.mShock.mPos + mCamera.mQuake.mPos).norm());
             }
 

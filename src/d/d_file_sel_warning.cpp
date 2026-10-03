@@ -63,7 +63,19 @@ void dFile_warning_c::screenSet() {
     JUT_ASSERT(0, mpRootPane != NULL);
     field_0x34 = mpRootPane->getTranslateY();
 
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        mFileWarn.Scr->search(MULTI_CHAR('ms_for_2'))->hide();
+        mFileWarn.Scr->search(MULTI_CHAR('ms_for_3'))->hide();
+
+        field_0x20 = static_cast<J2DTextBox*>(mFileWarn.Scr->search(MULTI_CHAR('w_msg_jp')));
+    } else {
+        mFileWarn.Scr->search(MULTI_CHAR('w_msg_jp'))->hide();
+        mFileWarn.Scr->search(MULTI_CHAR('ms_for_2'))->hide();
+
+        field_0x20 = static_cast<J2DTextBox*>(mFileWarn.Scr->search(MULTI_CHAR('ms_for_3')));
+    }
+#elif REGION_JPN
     mFileWarn.Scr->search(MULTI_CHAR('ms_for_2'))->hide();
     mFileWarn.Scr->search(MULTI_CHAR('ms_for_3'))->hide();
 

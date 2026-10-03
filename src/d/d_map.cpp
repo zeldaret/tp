@@ -14,6 +14,9 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
 #include <cstring>
+#if PLATFORM_PC
+#include "rainfall/heap_diag.h"
+#endif
 
 #if DEBUG
 void dMap_HIO_c::genMessage(JORMContext* mctx) {
@@ -1218,6 +1221,10 @@ void dMap_c::changeTextureSize(int param_1, int param_2, int param_3) {
 
 void dMap_c::_remove() {
     if (mImage_p != NULL) {
+#if PLATFORM_PC
+        uintptr_t imageStart = (uintptr_t)mImage_p;
+        rfTextureCacheInvalidateRange(imageStart, imageStart + GXGetTexBufferSize(mTexSizeX, mTexSizeY, GX_TF_C8, GX_FALSE, 0));
+#endif
         JKR_DELETE_ARRAY(mImage_p);
         mImage_p = NULL;
     }

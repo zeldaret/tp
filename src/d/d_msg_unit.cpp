@@ -37,12 +37,44 @@ typedef struct dMsgUnit_inf1_section_t {
     /* 0x10 */ dMsgUnit_inf1_entry entries[0];
 } dMsgUnit_inf1_section_t;
 
+#if PLATFORM_PC
+typedef struct dMsgUnit_inf1_entry_jpn {
+    u32 dat1EntryOffset;
+    u16 field_0x04;
+    u16 field_0x06;
+    u16 field_0x08;
+    u16 field_0x0a;
+    u16 field_0x0c;
+    u16 field_0x0e;
+    u16 field_0x10;
+    u16 field_0x12;
+    u16 field_0x14;
+    u16 field_0x16;
+    u16 field_0x18;
+} dMsgUnit_inf1_entry_jpn;
+
+typedef struct dMsgUnit_inf1_section_jpn_t {
+    u32 msgType;
+    u32 size;
+    u16 entryCount;
+    u16 entryLength;
+    u16 msgArchiveId;
+    dMsgUnit_inf1_entry_jpn entries[0];
+} dMsgUnit_inf1_section_jpn_t;
+#else
+typedef dMsgUnit_inf1_section_t dMsgUnit_inf1_section_jpn_t;
+#endif
+
 dMsgUnit_c::dMsgUnit_c() {}
 
 dMsgUnit_c::~dMsgUnit_c() {}
 
-#if REGION_JPN
+#if REGION_JPN || PLATFORM_PC
+#if PLATFORM_PC
+void dMsgUnit_c::setTagJpn(int i_type, int i_value, char* o_buffer, bool param_4) {
+#else
 void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
+#endif
     *o_buffer = 0;
     bool stack9 = false;
     bool stack8 = false;
@@ -114,7 +146,7 @@ void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
 
     if (!stack9) {
         bmg_header_t* pHeader = (bmg_header_t*)dMeter2Info_getMsgUnitResource();
-        dMsgUnit_inf1_section_t* pInfoBlock = NULL;
+        dMsgUnit_inf1_section_jpn_t* pInfoBlock = NULL;
         const void* pMsgDataBlock = NULL;
         str1_section_t* pStrAttributeBlock = NULL;
         int filepos = sizeof(bmg_header_t);
@@ -128,7 +160,7 @@ void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
                 case 'FLI1':
                     break;
                 case 'INF1':
-                    pInfoBlock = (dMsgUnit_inf1_section_t*)pSection;
+                    pInfoBlock = (dMsgUnit_inf1_section_jpn_t*)pSection;
                     break;
                 case 'DAT1':
                     pMsgDataBlock = pSection;
@@ -206,8 +238,16 @@ void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
         strcat(o_buffer, buffer);
     }
 }
-#else
+#endif
+
+#if !REGION_JPN || PLATFORM_PC
 void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        setTagJpn(i_type, i_value, o_buffer, param_4);
+        return;
+    }
+#endif
     *o_buffer = 0;
     bool stack9 = false;
     bool stack8 = false;
@@ -309,7 +349,12 @@ void dMsgUnit_c::setTag(int i_type, int i_value, char* o_buffer, bool param_4) {
             vals[1] = ((dMsgUnit_inf1_section_t*)pInfoBlock)->entries[i_type].endFrame;
 #endif
 
-#if REGION_PAL
+#if PLATFORM_PC
+            if (i_value == 1 ||
+                (DISC_REGION_PAL &&
+                    dComIfGs_getPalLanguage() == dSv_player_config_c::LANGUAGE_FRENCH &&
+                    i_value == 0)) {
+#elif REGION_PAL
             if (i_value == 1 ||
                 (dComIfGs_getPalLanguage() == dSv_player_config_c::LANGUAGE_FRENCH &&
                     i_value == 0)) {

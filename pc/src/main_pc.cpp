@@ -15,6 +15,7 @@ static int ios_main(int argc, char* argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/dev/overlay.h"
 
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -22,6 +23,7 @@ CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
 #include "cr/core/dol/assets.hpp"
+#include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
@@ -81,9 +83,11 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         tp_frame();
         rfRendererEndFrame();
 
+        uint64_t now = platform->GetTickNS();
+        rfDevOverlayPushFrameSample((float)(now - frameStart) / 1.0e6f);
+
         nextFrameNs += FRAME_NS;
 
-        uint64_t now = platform->GetTickNS();
         if (now < nextFrameNs) {
             platform->DelayNS(nextFrameNs - now);
         } else if (now - nextFrameNs > 4 * FRAME_NS) {
@@ -146,6 +150,25 @@ int main(int argc, char* argv[]) {
     std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
     DVDSetRoot(gameData.c_str());
 
+    if (!cr::game::Init(gameData)) {
+        LOG_ERROR("Could not determine which version of the game is installed.");
+        exit(1);
+    }
+
+    if (cr::game::IsWii()) {
+        LOG_ERROR("{} game data is installed, but Wii discs are not supported yet.",
+                  cr::game::Name(cr::game::Current()));
+        platform->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+            "Wii Discs Not Supported",
+            "The installed game data came from a Wii disc, which is not supported yet. "
+            "Delete the game data folder and extract a GameCube disc image instead.",
+            nullptr);
+        exit(1);
+    }
+
+    cr::game::ApplyLanguage();
+
     if (!cr::dol::init(gameData.c_str())) {
         LOG_INFO("DOL assets failed to initialize..?");
         exit(1);
@@ -158,6 +181,7 @@ int main(int argc, char* argv[]) {
     cr::ui::overlay().installHooks(rfConfig);
 #endif
 
+	rfRendererSetClipDepthRemapEnabled(1);
 	if (!rfRendererInit(&rfConfig)) {
 		exit(1);
 	}

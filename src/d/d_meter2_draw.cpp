@@ -25,6 +25,12 @@
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
 
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        g_drawHIO.mButtonATextSpacing = -2.0f;
+    }
+#endif
+
     heap = mp_heap;
     JKRHeap* heap = mDoExt_setCurrentHeap(dComIfGp_getMsgExpHeap());
 
@@ -125,7 +131,19 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     }
 
     J2DTextBox::TFontSize font_size;
-#if VERSION != VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (!(DISC_IS_GCN && DISC_REGION_JPN)) {
+        font_size.mSizeX = 17.0f;
+        font_size.mSizeY = 20.0f;
+        for (int i = 0; i < 5; i++) {
+            static_cast<J2DTextBox*>(mpAText[i]->getPanePtr())->setFontSize(font_size);
+            static_cast<J2DTextBox*>(mpBText[i]->getPanePtr())->setFontSize(font_size);
+            static_cast<J2DTextBox*>(mpXYText[i][0]->getPanePtr())->setFontSize(font_size);
+            static_cast<J2DTextBox*>(mpXYText[i][1]->getPanePtr())->setFontSize(font_size);
+            static_cast<J2DTextBox*>(mpXYText[i][2]->getPanePtr())->setFontSize(font_size);
+        }
+    }
+#elif VERSION != VERSION_GCN_JPN
     font_size.mSizeX = 17.0f;
     font_size.mSizeY = 20.0f;
     for (int i = 0; i < 5; i++) {

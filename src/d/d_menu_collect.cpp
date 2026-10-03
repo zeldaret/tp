@@ -262,7 +262,21 @@ void dMenu_Collect2D_c::screenSet() {
     static const u64 text_a_tag[5] = {MULTI_CHAR('atext1_1'), MULTI_CHAR('atext1_2'), MULTI_CHAR('atext1_3'), MULTI_CHAR('atext1_4'), MULTI_CHAR('atext1_5')};
     static const u64 text_b_tag[5] = {MULTI_CHAR('btext1_1'), MULTI_CHAR('btext1_2'), MULTI_CHAR('btext1_3'), MULTI_CHAR('btext1_4'), MULTI_CHAR('btext1_5')};
 
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setFont(mDoExt_getRubyFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setString(0x20, "");
+        dMeter2Info_getStringKanji(
+            0x3E1, static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->getStringPtr(), NULL);
+        mpScreen->search(MULTI_CHAR('f_t00'))->hide();
+    } else {
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_t00')))->setFont(mDoExt_getRubyFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_t00')))->setString(0x20, "");
+        dMeter2Info_getStringKanji(
+            0x3E1, static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_t00')))->getStringPtr(), NULL);
+        mpScreen->search(MULTI_CHAR('t_t00'))->hide();
+    }
+#elif REGION_JPN
     static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setFont(mDoExt_getRubyFont());
     static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setString(0x20, "");
     dMeter2Info_getStringKanji(
@@ -277,7 +291,31 @@ void dMenu_Collect2D_c::screenSet() {
 #endif
 
     for (int i = 0; i < 3; i++) {
-#if REGION_JPN
+#if PLATFORM_PC
+        if (DISC_REGION_JPN) {
+            static_cast<J2DTextBox*>(mpScreen->search(text_sv[i]))->setFont(mDoExt_getMesgFont());
+            static_cast<J2DTextBox*>(mpScreen->search(text_op[i]))->setFont(mDoExt_getMesgFont());
+            static_cast<J2DTextBox*>(mpScreen->search(text_sv[i]))->setString(0x20, "");
+            static_cast<J2DTextBox*>(mpScreen->search(text_op[i]))->setString(0x20, "");
+            dMeter2Info_getStringKanji(
+                0x60, static_cast<J2DTextBox*>(mpScreen->search(text_sv[i]))->getStringPtr(), NULL);
+            dMeter2Info_getStringKanji(
+                0x5F, static_cast<J2DTextBox*>(mpScreen->search(text_op[i]))->getStringPtr(), NULL);
+            mpScreen->search(ftext_sv[i])->hide();
+            mpScreen->search(ftext_op[i])->hide();
+        } else {
+            static_cast<J2DTextBox*>(mpScreen->search(ftext_sv[i]))->setFont(mDoExt_getMesgFont());
+            static_cast<J2DTextBox*>(mpScreen->search(ftext_op[i]))->setFont(mDoExt_getMesgFont());
+            static_cast<J2DTextBox*>(mpScreen->search(ftext_sv[i]))->setString(0x20, "");
+            static_cast<J2DTextBox*>(mpScreen->search(ftext_op[i]))->setString(0x20, "");
+            dMeter2Info_getStringKanji(
+                0x60, static_cast<J2DTextBox*>(mpScreen->search(ftext_sv[i]))->getStringPtr(), NULL);
+            dMeter2Info_getStringKanji(
+                0x5F, static_cast<J2DTextBox*>(mpScreen->search(ftext_op[i]))->getStringPtr(), NULL);
+            mpScreen->search(text_sv[i])->hide();
+            mpScreen->search(text_op[i])->hide();
+        }
+#elif REGION_JPN
         static_cast<J2DTextBox*>(mpScreen->search(text_sv[i]))->setFont(mDoExt_getMesgFont());
         static_cast<J2DTextBox*>(mpScreen->search(text_op[i]))->setFont(mDoExt_getMesgFont());
         static_cast<J2DTextBox*>(mpScreen->search(text_sv[i]))->setString(0x20, "");
@@ -311,7 +349,49 @@ void dMenu_Collect2D_c::screenSet() {
         static_cast<J2DTextBox*>(mpScreenIcon->search(text_b_tag[i]))->setString(0x20, "");
     }
 
-#if REGION_JPN
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n00')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n01')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n02')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n03')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n00')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n01')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n02')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n03')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text1')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text1')))->setString(0x100, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')))->setString(0x100, "");
+
+        mpScreen->search(MULTI_CHAR('item_n04'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n05'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n06'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n07'))->hide();
+        mpScreen->search(MULTI_CHAR('f_text1'))->hide();
+        mpScreen->search(MULTI_CHAR('f_text0'))->hide();
+    } else {
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n04')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n05')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n06')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n07')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n04')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n05')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n06')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n07')))->setString(0x20, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text1')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')))->setFont(mDoExt_getMesgFont());
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text1')))->setString(0x100, "");
+        static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')))->setString(0x100, "");
+
+        mpScreen->search(MULTI_CHAR('item_n00'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n01'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n02'))->hide();
+        mpScreen->search(MULTI_CHAR('item_n03'))->hide();
+        mpScreen->search(MULTI_CHAR('i_text1'))->hide();
+        mpScreen->search(MULTI_CHAR('i_text0'))->hide();
+    }
+#elif REGION_JPN
     static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n00')))->setFont(mDoExt_getMesgFont());
     static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n01')))->setFont(mDoExt_getMesgFont());
     static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n02')))->setFont(mDoExt_getMesgFont());
@@ -2033,35 +2113,49 @@ void dMenu_Collect2D_c::_draw() {
     mpScreen->draw(0.0f, 0.0f, grafPort);
 
     if (mItemNameString == 0) {
-#if REGION_JPN
+#if PLATFORM_PC
+        char* stringPtr1 = static_cast<J2DTextBox*>(mpScreen->search(DISC_REGION_JPN ? MULTI_CHAR('i_text1') : MULTI_CHAR('f_text1')))->getStringPtr();
+#elif REGION_JPN
         char* stringPtr1 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text1')))->getStringPtr();
 #else
         char* stringPtr1 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text1')))->getStringPtr();
 #endif
         strcpy(stringPtr1, "");
 
-#if REGION_JPN
+#if PLATFORM_PC
+        char* stringPtr0 = static_cast<J2DTextBox*>(mpScreen->search(DISC_REGION_JPN ? MULTI_CHAR('i_text0') : MULTI_CHAR('f_text0')))->getStringPtr();
+#elif REGION_JPN
         char* stringPtr0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')))->getStringPtr();
 #else
         char* stringPtr0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')))->getStringPtr();
 #endif
         strcpy(stringPtr0, "");
     } else {
-#if REGION_JPN
+#if PLATFORM_PC
+        J2DTextBox* textBox1 = static_cast<J2DTextBox*>(mpScreen->search(DISC_REGION_JPN ? MULTI_CHAR('i_text1') : MULTI_CHAR('f_text1')));
+#elif REGION_JPN
         J2DTextBox* textBox1 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text1')));
 #else
         J2DTextBox* textBox1 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text1')));
 #endif
         mpString->getString(mItemNameString, textBox1, NULL, NULL, NULL, 0);
 
-#if REGION_JPN
+#if PLATFORM_PC
+        J2DTextBox* textBox0 = static_cast<J2DTextBox*>(mpScreen->search(DISC_REGION_JPN ? MULTI_CHAR('i_text0') : MULTI_CHAR('f_text0')));
+#elif REGION_JPN
         J2DTextBox* textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')));
 #else
         J2DTextBox* textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')));
 #endif
         mpString->getString(mItemNameString, textBox0, NULL, NULL, NULL, 0);
 
-#if REGION_JPN
+#if PLATFORM_PC
+        if (DISC_REGION_JPN) {
+            textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')));
+        } else {
+            textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')));
+        }
+#elif REGION_JPN
         textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('i_text0')));
 #else
         textBox0 = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('f_text0')));
@@ -2144,7 +2238,29 @@ void dMenu_Collect2D_c::setItemNameString(u8 param_0, u8 param_1) {
         if (uVar6 == 0) {
             setItemNameStringNull();
         } else {
-#if REGION_JPN
+#if PLATFORM_PC
+            if (DISC_REGION_JPN) {
+                char* stringPtr =
+                    static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n00')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n01')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n02')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n03')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+            } else {
+                char* stringPtr =
+                    static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n04')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n05')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n06')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+                stringPtr = static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n07')))->getStringPtr();
+                dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
+            }
+#elif REGION_JPN
             char* stringPtr =
                 static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('item_n00')))->getStringPtr();
             dMeter2Info_getStringKanji(uVar6, stringPtr, NULL);
@@ -2171,7 +2287,26 @@ void dMenu_Collect2D_c::setItemNameString(u8 param_0, u8 param_1) {
 
 void dMenu_Collect2D_c::setItemNameStringNull() {
     mItemNameString = 0;
-#if REGION_JPN
+#if PLATFORM_PC
+    J2DTextBox* textBox;
+    if (DISC_REGION_JPN) {
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n00'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n01'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n02'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n03'));
+    } else {
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n04'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n05'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n06'));
+        strcpy(textBox->getStringPtr(), "");
+        textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n07'));
+    }
+#elif REGION_JPN
     J2DTextBox* textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n00'));
     strcpy(textBox->getStringPtr(), "");
     textBox = (J2DTextBox*)mpScreen->search(MULTI_CHAR('item_n01'));

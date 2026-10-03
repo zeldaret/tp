@@ -66,15 +66,23 @@ static const char* l_mojiEisu[65] = {
     "X", "k", "x", ",", "L", "Y", "l", "y", ".", "M", "Z", "m", "z", " ",
 };
 
-#if REGION_PAL
+#if REGION_PAL || PLATFORM_PC
+#if PLATFORM_PC
+static char l_mojiEisuPal_1[65][3] = {
+#else
 static char* l_mojiEisuPal_1[65] = {
+#endif
     "A", "N", "AA", "BB", "1", "B", "O", "CC", "DD", "2", "C", "P", "EE", "FF", "3", "D", "Q",
     "GG", "HH", "4", "E", "R", "II", "JJ", "5", "F", "S", "KK", "LL", "6", "G", "T", "MM", "NN",
     "7", "H", "U", "OO", "PP", "8", "I", "V", "QQ", "RR", "9", "J", "W", "SS", "TT", "0", "K",
     "X", "UU", "VV", ",", "L", "Y", "WW", "XX", ".", "M", "Z", "YY", "ZZ", " ",
 };
 
+#if PLATFORM_PC
+static char l_mojiEisuPal_2[65][3] = {
+#else
 static char* l_mojiEisuPal_2[65] = {
+#endif
     "a", "n", "aa", "bb", "1", "b", "o", "cc", "dd", "2", "c", "p", "ee", "ff", "3", "d", "q",
     "gg", "hh", "4", "e", "r", "ii", "jj", "5", "f", "s", "kk", "ll", "6", "g", "t", "mm",
     "nn", "7", "h", "u", "oo", "pp", "8", "i", "v", "qq", "rr", "9", "j", "w", "ss", "tt", "0",
@@ -163,13 +171,23 @@ void dName_c::init() {
     field_0x2ac = mSelProc;
     field_0x2ad = mSelProc;
     field_0x2ae = field_0x2ac;
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    mMojiSet = DISC_REGION_PAL ? MOJI_HIRA : MOJI_EIGO;
+    #elif REGION_PAL || REGION_JPN
     mMojiSet = MOJI_HIRA;
     #else
     mMojiSet = MOJI_EIGO;
     #endif
     mPrevMojiSet = 255;
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL) {
+        mSelMenu = MENU_HIRA;
+        mPrevSelMenu = MENU_HIRA;
+    } else {
+        mSelMenu = MENU_END;
+        mPrevSelMenu = MENU_END;
+    }
+    #elif REGION_PAL || REGION_JPN
     mSelMenu = MENU_HIRA;
     mPrevSelMenu = MENU_HIRA;
     #else
@@ -187,7 +205,16 @@ void dName_c::initial() {
         mNextNameStr[0] = 0;
     }
 
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL && mSelProc == PROC_MOJI_SELECT) {
+        mMenuIcon[mMojiSet]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
+        mMenuText[mMojiSet]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
+        if (mPrevMojiSet != 255) {
+            mMenuIcon[mPrevMojiSet]->scale(1.0f, 1.0f);
+            mMenuText[mPrevMojiSet]->setWhite(JUtility::TColor(0x96, 0x96, 0x96, 0xFF));
+        }
+    }
+    #elif REGION_PAL || REGION_JPN
     if (mSelProc == PROC_MOJI_SELECT) {
         mMenuIcon[mMojiSet]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
         mMenuText[mMojiSet]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
@@ -230,7 +257,17 @@ void dName_c::_move() {
     stick->checkTrigger();
     (this->*SelProc[mSelProc])();
 
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL && mDoCPd_c::getTrigY(PAD_1)) {
+        mDoAud_seStart(Z2SE_SY_DUMMY, 0, 0, 0);
+        mPrevMojiSet = mMojiSet;
+        mMojiSet++;
+        if (mMojiSet > MOJI_KATA) {
+            mMojiSet = MOJI_HIRA;
+        }
+        mojiListChange();
+    } else {
+    #elif REGION_PAL || REGION_JPN
     if (mDoCPd_c::getTrigY(PAD_1)) {
         mDoAud_seStart(Z2SE_SY_DUMMY, 0, 0, 0);
         mPrevMojiSet = mMojiSet;
@@ -283,7 +320,11 @@ void dName_c::_move() {
             backSpace();
         }
     } else if (mDoCPd_c::getTrigStart(PAD_1)) {
-        #if REGION_PAL
+        #if PLATFORM_PC
+        if ((mSelProc != PROC_MENU_SELECT || mSelMenu != (DISC_REGION_PAL ? MENU_EIGO : MENU_END)) &&
+            (mSelProc == PROC_MENU_SELECT || mSelProc == PROC_MOJI_SELECT))
+        {
+        #elif REGION_PAL
         if ((mSelProc != PROC_MENU_SELECT || mSelMenu != MENU_EIGO) &&
             (mSelProc == PROC_MENU_SELECT || mSelProc == PROC_MOJI_SELECT))
         {
@@ -294,7 +335,9 @@ void dName_c::_move() {
         #endif
             mDoAud_seStart(Z2SE_SY_CURSOR_OPTION, 0, 0, 0);
             mPrevSelMenu = mSelMenu;
-            #if REGION_PAL
+            #if PLATFORM_PC
+            mSelMenu = DISC_REGION_PAL ? MENU_EIGO : MENU_END;
+            #elif REGION_PAL
             mSelMenu = MENU_EIGO;
             #else
             mSelMenu = MENU_END;
@@ -317,7 +360,7 @@ void dName_c::_move() {
     #if REGION_JPN
     }
     #endif
-    #if REGION_PAL || REGION_JPN
+    #if REGION_PAL || REGION_JPN || PLATFORM_PC
     }
     #endif
 
@@ -727,7 +770,30 @@ int dName_c::getMoji() {
     int result = -1;
     const char* moji;
 
-    #if REGION_PAL
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL) {
+        switch (mMojiSet) {
+        case MOJI_HIRA:
+            moji = l_mojiEisuPal_1[mCharRow + mCharColumn * 5];
+            break;
+        case MOJI_KATA:
+            moji = l_mojiEisuPal_2[mCharRow + mCharColumn * 5];
+            break;
+        }
+    } else {
+        switch (mMojiSet) {
+        case MOJI_HIRA:
+            moji = l_mojiHira[mCharRow + mCharColumn * 5];
+            break;
+        case MOJI_KATA:
+            moji = l_mojikata[mCharRow + mCharColumn * 5];
+            break;
+        case MOJI_EIGO:
+            moji = l_mojiEisu[mCharRow + mCharColumn * 5];
+            break;
+        }
+    }
+    #elif REGION_PAL
     switch (mMojiSet) {
     case MOJI_HIRA:
         moji = l_mojiEisuPal_1[mCharRow + mCharColumn * 5];
@@ -797,7 +863,9 @@ void dName_c::setMoji(int moji) {
                 mChrInfo[mCurPos].mRow = mCharRow;
                 mChrInfo[mCurPos].mMojiSet = mMojiSet;
                 mChrInfo[mCurPos].field_0x3 = 1;
-                #if REGION_PAL
+                #if PLATFORM_PC
+                mChrInfo[mCurPos].mCharacter = DISC_REGION_PAL ? moji & 0xFF : moji;
+                #elif REGION_PAL
                 mChrInfo[mCurPos].mCharacter = moji & 0xFF;
                 #else
                 mChrInfo[mCurPos].mCharacter = moji;
@@ -814,7 +882,9 @@ void dName_c::setMoji(int moji) {
             mChrInfo[mCurPos].mRow = mCharRow;
             mChrInfo[mCurPos].mMojiSet = mMojiSet;
             mChrInfo[mCurPos].field_0x3 = 1;
-            #if REGION_PAL
+            #if PLATFORM_PC
+            mChrInfo[mCurPos].mCharacter = DISC_REGION_PAL ? moji & 0xFF : moji;
+            #elif REGION_PAL
             mChrInfo[mCurPos].mCharacter = moji & 0xFF;
             #else
             mChrInfo[mCurPos].mCharacter = moji;
@@ -889,7 +959,17 @@ void dName_c::nameCursorMove() {
 
 void dName_c::selectCursorMove() {
     int idx;
-    #if REGION_PAL
+    #if PLATFORM_PC
+    if (!DISC_REGION_PAL) {
+        idx = 3;
+    } else if (mCharColumn < 3) {
+        idx = 0;
+    } else if (mCharColumn < 6) {
+        idx = 1;
+    } else if (mCharColumn >= 6) {
+        idx = 2;
+    }
+    #elif REGION_PAL
     if (mCharColumn < 3) {
         idx = 0;
     } else if (mCharColumn < 6) {
@@ -926,7 +1006,17 @@ void dName_c::selectCursorMove() {
 
 void dName_c::menuCursorPosSet() {
     mPrevSelMenu = mSelMenu;
-    #if REGION_PAL
+    #if PLATFORM_PC
+    if (!DISC_REGION_PAL) {
+        mSelMenu = MENU_END;
+    } else if (mCharColumn < 3) {
+        mSelMenu = MENU_HIRA;
+    } else if (mCharColumn < 6) {
+        mSelMenu = MENU_KATA;
+    } else if (mCharColumn >= 6) {
+        mSelMenu = MENU_EIGO;
+    }
+    #elif REGION_PAL
     if (mCharColumn < 3) {
         mSelMenu = MENU_HIRA;
     } else if (mCharColumn < 6) {
@@ -957,7 +1047,28 @@ void dName_c::menuCursorPosSet() {
 }
 
 void dName_c::MenuSelect() {
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL && stick->checkRightTrigger()) {
+        mDoAud_seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0);
+        mPrevSelMenu = mSelMenu;
+        mSelMenu++;
+        if (mSelMenu > MENU_EIGO) {
+            mSelMenu = MENU_HIRA;
+        }
+        MenuSelectAnmInit();
+        mSelProc = PROC_MENU_SEL_ANM;
+    } else if (DISC_REGION_PAL && stick->checkLeftTrigger()) {
+        mDoAud_seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0);
+        mPrevSelMenu = mSelMenu;
+        if (mSelMenu == MENU_HIRA) {
+            mSelMenu = MENU_EIGO;
+        } else {
+            mSelMenu--;
+        }
+        MenuSelectAnmInit();
+        mSelProc = PROC_MENU_SEL_ANM;
+    } else if (DISC_REGION_PAL || (!stick->checkRightTrigger() && !stick->checkLeftTrigger())) {
+    #elif REGION_PAL || REGION_JPN
     if (stick->checkRightTrigger()) {
         mDoAud_seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0);
         mPrevSelMenu = mSelMenu;
@@ -1002,7 +1113,9 @@ void dName_c::MenuSelect() {
             MenuSelectAnmInit();
             mSelProc = PROC_MENU_SEL_ANM2;
         } else if (mDoCPd_c::getTrigA(PAD_1)) {
-            #if REGION_PAL
+            #if PLATFORM_PC
+            if (mSelMenu == (DISC_REGION_PAL ? MENU_EIGO : MENU_END)) {
+            #elif REGION_PAL
             if (mSelMenu == MENU_EIGO) {
             #else
             if (mSelMenu == MENU_END) {
@@ -1017,7 +1130,9 @@ void dName_c::MenuSelect() {
             }
             menuAbtnSelect();
         } else if (mDoCPd_c::getTrigStart(PAD_1)) {
-            #if REGION_PAL
+            #if PLATFORM_PC
+            if (mSelMenu == (DISC_REGION_PAL ? MENU_EIGO : MENU_END)) {
+            #elif REGION_PAL
             if (mSelMenu == MENU_EIGO) {
             #else
             if (mSelMenu == MENU_END) {
@@ -1063,7 +1178,12 @@ void dName_c::MenuSelectAnm2() {
     if (canMove == true) {
         if (prevMenu_i != mojiSet_i) {
             mMenuText[prevMenu_i]->setWhite(JUtility::TColor(0x96, 0x96, 0x96, 0xFF));
-            #if REGION_PAL || REGION_JPN
+            #if PLATFORM_PC
+            if (DISC_REGION_PAL) {
+                mMenuIcon[mojiSet_i]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
+                mMenuText[mojiSet_i]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
+            }
+            #elif REGION_PAL || REGION_JPN
             mMenuIcon[mojiSet_i]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
             mMenuText[mojiSet_i]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
             #endif
@@ -1077,6 +1197,21 @@ void dName_c::MenuSelectAnm2() {
 void dName_c::MenuSelectAnm3() {}
 
 void dName_c::menuAbtnSelect() {
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL && mSelMenu == MENU_EIGO) {
+        int nameNum = nameCheck();
+        if (nameNum != 0) {
+            playNameSet(nameNum);
+            field_0x2ac = mSelProc;
+            field_0x2ae = mSelProc;
+            mSelProc = PROC_WAIT;
+            mIsInputEnd = 2;
+        } else {
+            mDoAud_seStart(Z2SE_SY_DUMMY, NULL, 0, 0);
+        }
+        return;
+    }
+    #endif
     switch (mSelMenu) {
     case MENU_HIRA:
     case MENU_KATA:
@@ -1120,7 +1255,9 @@ void dName_c::backSpace() {
         #endif
             mChrInfo[7].mColumn = 7;
             mChrInfo[7].mRow = 1;
-            #if REGION_PAL || REGION_JPN
+            #if PLATFORM_PC
+            mChrInfo[7].mMojiSet = DISC_REGION_PAL ? MOJI_HIRA : MOJI_EIGO;
+            #elif REGION_PAL || REGION_JPN
             mChrInfo[7].mMojiSet = MOJI_HIRA;
             #else
             mChrInfo[7].mMojiSet = MOJI_EIGO;
@@ -1138,7 +1275,9 @@ void dName_c::backSpace() {
             }
             mChrInfo[7].mColumn = 7;
             mChrInfo[7].mRow = 1;
-            #if REGION_PAL || REGION_JPN
+            #if PLATFORM_PC
+            mChrInfo[7].mMojiSet = DISC_REGION_PAL ? MOJI_HIRA : MOJI_EIGO;
+            #elif REGION_PAL || REGION_JPN
             mChrInfo[7].mMojiSet = MOJI_HIRA;
             #else
             mChrInfo[7].mMojiSet = MOJI_EIGO;
@@ -1160,7 +1299,27 @@ void dName_c::backSpace() {
 }
 
 void dName_c::mojiListChange() {
-    #if REGION_PAL
+    #if PLATFORM_PC
+    const char* mojiSet[65];
+
+    for (int i = 0; i < 65; i++) {
+        if (DISC_REGION_PAL) {
+            mojiSet[i] = mMojiSet == MOJI_HIRA ? l_mojiEisuPal_1[i] : l_mojiEisuPal_2[i];
+        } else {
+            switch (mMojiSet) {
+            case MOJI_HIRA:
+                mojiSet[i] = l_mojiHira[i];
+                break;
+            case MOJI_KATA:
+                mojiSet[i] = l_mojikata[i];
+                break;
+            case MOJI_EIGO:
+                mojiSet[i] = l_mojiEisu[i];
+                break;
+            }
+        }
+    }
+    #elif REGION_PAL
     char** mojiSet;
 
     switch (mMojiSet) {
@@ -1208,7 +1367,16 @@ void dName_c::mojiListChange() {
         strcpy(mMojiText[i], buf);
     }
 
-    #if REGION_PAL || REGION_JPN
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL && mSelProc == PROC_MOJI_SELECT) {
+        mMenuIcon[mMojiSet]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
+        mMenuText[mMojiSet]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
+        if (mPrevMojiSet != 255) {
+            mMenuIcon[mPrevMojiSet]->scale(1.0f, 1.0f);
+            mMenuText[mPrevMojiSet]->setWhite(JUtility::TColor(0x96, 0x96, 0x96, 0xFF));
+        }
+    }
+    #elif REGION_PAL || REGION_JPN
     if (mSelProc == PROC_MOJI_SELECT) {
         mMenuIcon[mMojiSet]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
         mMenuText[mMojiSet]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
@@ -1237,7 +1405,12 @@ void dName_c::menuCursorMove2() {
     if (menu_i != mojiSet_i) {
         mMenuIcon[menu_i]->scale(g_nmHIO.mMenuScale, g_nmHIO.mMenuScale);
         mMenuText[menu_i]->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
-        #if REGION_PAL || REGION_JPN
+        #if PLATFORM_PC
+        if (DISC_REGION_PAL) {
+            mMenuIcon[mojiSet_i]->scale(1.0f, 1.0f);
+            mMenuText[mojiSet_i]->setWhite(JUtility::TColor(0x96, 0x96, 0x96, 0xFF));
+        }
+        #elif REGION_PAL || REGION_JPN
         mMenuIcon[mojiSet_i]->scale(1.0f, 1.0f);
         mMenuText[mojiSet_i]->setWhite(JUtility::TColor(0x96, 0x96, 0x96, 0xFF));
         #endif
@@ -1261,7 +1434,9 @@ void dName_c::selectCursorPosSet(int row) {
             mCharColumn = 3;
             break;
         case MENU_EIGO:
-            #if REGION_PAL
+            #if PLATFORM_PC
+            mCharColumn = DISC_REGION_PAL ? 8 : 6;
+            #elif REGION_PAL
             mCharColumn = 8;
             #else
             mCharColumn = 6;
@@ -1422,7 +1597,12 @@ void dName_c::screenSet() {
         #endif
     }
 
-    #if !(REGION_PAL || REGION_JPN)
+    #if PLATFORM_PC
+    if (!DISC_REGION_PAL) {
+        mMenuIcon[0]->hide();
+        mMenuIcon[1]->hide();
+    }
+    #elif !(REGION_PAL || REGION_JPN)
     mMenuIcon[0]->hide();
     mMenuIcon[1]->hide();
     #endif
@@ -1442,13 +1622,17 @@ void dName_c::screenSet() {
         ((J2DTextBox*)nameTagPane[i])->setFont(nameIn.font);
         ((J2DTextBox*)nameTagPane[i])->setString(72, "");
         ((J2DTextBox*)nameTagPane[i])->setWhite(JUtility::TColor(0xC8, 0xC8, 0xC8, 0xFF));
-        #if REGION_PAL
+        #if PLATFORM_PC
+        if (DISC_REGION_PAL) {
+            ((J2DTextBox*)nameTagPane[i])->resize(24.0f, 23.0f);
+        }
+        #elif REGION_PAL
         ((J2DTextBox*)nameTagPane[i])->resize(24.0f, 23.0f);
         #endif
         mNameText[i] = ((J2DTextBox*)nameTagPane[i])->getStringPtr();
     }
 
-    #if REGION_PAL
+    #if REGION_PAL || PLATFORM_PC
     int idx = 2;
 
     static u8 palMoji00[13] = {
@@ -1464,6 +1648,9 @@ void dName_c::screenSet() {
         0xEF, 0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF6, 0x9C, 0xF9, 0xFA, 0xFB, 0xFC, 0xDF,
     };
 
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL)
+    #endif
     for (int i = 0; i < 13; i++, idx += 5) {
         l_mojiEisuPal_1[idx][0] = palMoji00[i];
         l_mojiEisuPal_1[idx][1] = 0;
@@ -1514,7 +1701,9 @@ void dName_c::displayInit() {
         mNameCursor[i]->hide();
         mChrInfo[i].mColumn = 7;
         mChrInfo[i].mRow = 1;
-        #if REGION_PAL || REGION_JPN
+        #if PLATFORM_PC
+        mChrInfo[i].mMojiSet = DISC_REGION_PAL ? MOJI_HIRA : MOJI_EIGO;
+        #elif REGION_PAL || REGION_JPN
         mChrInfo[i].mMojiSet = MOJI_HIRA;
         #else
         mChrInfo[i].mMojiSet = MOJI_EIGO;
@@ -1536,6 +1725,25 @@ void dName_c::NameStrSet() {
 
     int i = 0;
     while (*moji != 0) {
+        #if PLATFORM_PC
+        if (DISC_REGION_PAL) {
+            mChrInfo[i].mCharacter = static_cast<u8>(*moji);
+
+            for (int j = 0; j < 65; j++) {
+                if (mChrInfo[i].mCharacter == *(u8*)l_mojiEisuPal_1[j] ||
+                    mChrInfo[i].mCharacter == *(u16*)l_mojiEisuPal_2[j])
+                {
+                    mChrInfo[i].mColumn = j / 5;
+                    mChrInfo[i].mRow = j % 5;
+                    mChrInfo[i].mMojiSet = MOJI_HIRA;
+                    break;
+                }
+            }
+            moji++;
+            i++;
+            continue;
+        }
+        #endif
         #if REGION_PAL
         mChrInfo[i].mCharacter = static_cast<u8>(*moji);
 
@@ -1609,7 +1817,9 @@ s32 dName_c::getMenuPosIdx(u8 selPos) {
         result = 1;
         break;
     case 2:
-        #if REGION_PAL
+        #if PLATFORM_PC
+        result = DISC_REGION_PAL ? 3 : 2;
+        #elif REGION_PAL
         result = 3;
         #else
         result = 2;

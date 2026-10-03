@@ -8,10 +8,7 @@
 #include "d/actor/d_a_horse.h"
 #include "d/actor/d_a_crod.h"
 #include "d/d_msg_object.h"
-
-#if DEBUG
 #include "d/d_s_menu.h"
-#endif
 
 s16 daAlink_c::getFreezeR() const {
     return mpHIO->mDamage.m.mFreezeR;
@@ -181,11 +178,11 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
 
     if (checkMagicArmorNoDamage()) {
         dComIfGp_setItemRupeeCount(-i_dmgAmount * 10);
-    } else
+    } else if (!g_cheatInvincible
     #if DEBUG
-    if (!mpHIO->mDamage.m.mInvincible && g_debugHpMode == 0)
+        && !mpHIO->mDamage.m.mInvincible && g_debugHpMode == 0
     #endif
-    {
+        ) {
         dComIfGp_setItemLifeCount(-i_dmgAmount, 0);
     }
 
