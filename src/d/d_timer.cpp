@@ -1431,7 +1431,7 @@ void dDlst_TimerScrnDraw_c::playBckAnimation(f32 i_frame) {
     mpGetInParent->getPanePtr()->setAnimation((J2DAnmTransform*)NULL);
 }
 
-#if VERSION == VERSION_GCN_JPN
+#if VERSION == VERSION_GCN_JPN || PLATFORM_PC
 bool dDlst_TimerScrnDraw_c::isLeadByte(int i_char) {
     return (i_char >= 0x81 && i_char <= 0x9f) || (i_char >= 0xe0 && i_char <= 0xfc);
 }
@@ -1467,7 +1467,18 @@ void dDlst_TimerScrnDraw_c::drawPikari(int i_no) {
                 var_f25 * static_cast<J2DTextBox*>(mpGetInText->getPanePtr())->getCharSpace();
         }
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            if (isLeadByte(c)) {
+                c = ((string[str_idx] & 0xFF) << 8) | (string[str_idx + 1] & 0xFF);
+                str_idx++;
+            } else {
+                c = string[str_idx] & 0xFF;
+            }
+        } else {
+            c = string[str_idx] & 0xFF;
+        }
+#elif VERSION == VERSION_GCN_JPN
         if (isLeadByte(c)) {
             c = ((string[str_idx] & 0xFF) << 8) | (string[str_idx + 1] & 0xFF);
             str_idx++;
@@ -1493,7 +1504,18 @@ void dDlst_TimerScrnDraw_c::drawPikari(int i_no) {
                 var_f25 * static_cast<J2DTextBox*>(mpGetInText->getPanePtr())->getCharSpace();
         }
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            if (isLeadByte(c)) {
+                c = ((string[str_idx] & 0xFF) << 8) | (string[str_idx + 1] & 0xFF);
+                str_idx++;
+            } else {
+                c = string[str_idx] & 0xFF;
+            }
+        } else {
+            c = string[str_idx] & 0xFF;
+        }
+#elif VERSION == VERSION_GCN_JPN
         if (isLeadByte(c)) {
             c = ((string[str_idx] & 0xFF) << 8) | (string[str_idx + 1] & 0xFF);
             str_idx++;

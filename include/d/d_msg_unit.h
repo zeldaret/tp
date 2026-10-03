@@ -7,6 +7,9 @@ class dMsgUnit_c {
 public:
     dMsgUnit_c();
     void setTag(int, int, char*, bool);
+#if PLATFORM_PC
+    void setTagJpn(int, int, char*, bool);
+#endif
 
     virtual ~dMsgUnit_c();
 };

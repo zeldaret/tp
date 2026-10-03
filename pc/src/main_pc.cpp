@@ -23,6 +23,7 @@ CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
 #include "cr/core/dol/assets.hpp"
+#include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 
 #include "dolphin/dvd.h"
@@ -134,6 +135,25 @@ int main(int argc, char* argv[]) {
 
     std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
     DVDSetRoot(gameData.c_str());
+
+    if (!cr::game::Init(gameData)) {
+        LOG_ERROR("Could not determine which version of the game is installed.");
+        exit(1);
+    }
+
+    if (cr::game::IsWii()) {
+        LOG_ERROR("{} game data is installed, but Wii discs are not supported yet.",
+                  cr::game::Name(cr::game::Current()));
+        platform->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+            "Wii Discs Not Supported",
+            "The installed game data came from a Wii disc, which is not supported yet. "
+            "Delete the game data folder and extract a GameCube disc image instead.",
+            nullptr);
+        exit(1);
+    }
+
+    cr::game::ApplyLanguage();
 
     if (!cr::dol::init(gameData.c_str())) {
         LOG_INFO("DOL assets failed to initialize..?");

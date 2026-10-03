@@ -304,6 +304,11 @@ dMsgObject_HIO_c::dMsgObject_HIO_c() {
 }
 
 int dMsgObject_c::_create(msg_class* param_1) {
+#if PLATFORM_PC
+    if (DISC_REGION_JPN) {
+        g_MsgObject_HIO_c.mBoxTalkScaleX = 1.1f;
+    }
+#endif
     field_0x124 = NULL;
     field_0x100 = param_1;
     field_0x16c = -1;
@@ -1619,7 +1624,30 @@ void dMsgObject_c::readMessageGroupLocal(mDoDvdThd_mountXArchive_c** p_arcMount)
 #endif
 
     int msgGroup = dStage_stagInfo_GetMsgGroup(dComIfGp_getStage()->getStagInfo());
-    #if REGION_PAL
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL) {
+        switch (dComIfGs_getPalLanguage()) {
+        case dSv_player_config_c::LANGUAGE_GERMAN:
+            sprintf(arcName, "/res/Msgde/bmgres%d.arc", msgGroup);
+            break;
+        case dSv_player_config_c::LANGUAGE_FRENCH:
+            sprintf(arcName, "/res/Msgfr/bmgres%d.arc", msgGroup);
+            break;
+        case dSv_player_config_c::LANGUAGE_SPANISH:
+            sprintf(arcName, "/res/Msgsp/bmgres%d.arc", msgGroup);
+            break;
+        case dSv_player_config_c::LANGUAGE_ITALIAN:
+            sprintf(arcName, "/res/Msgit/bmgres%d.arc", msgGroup);
+            break;
+        default:
+            sprintf(arcName, "/res/Msguk/bmgres%d.arc", msgGroup);
+        }
+    } else if (DISC_IS_GCN && DISC_REGION_JPN) {
+        sprintf(arcName, "/res/Msgjp/bmgres%d.arc", msgGroup);
+    } else {
+        sprintf(arcName, "/res/Msgus/bmgres%d.arc", msgGroup);
+    }
+    #elif REGION_PAL
     switch (dComIfGs_getPalLanguage()) {
     case dSv_player_config_c::LANGUAGE_GERMAN:
         sprintf(arcName, "/res/Msgde/bmgres%d.arc", msgGroup);

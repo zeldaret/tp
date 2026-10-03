@@ -28,7 +28,13 @@ dMsgScrnPlace_c::dMsgScrnPlace_c() {
     }
 
     mpScreen = JKR_NEW J2DScreen();
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mpScreen->setPriority("zelda_stage_title.blo", 0x20000, dComIfGp_getMsgArchive(4));
+    } else {
+        mpScreen->setPriority("zelda_stage_title_foreign.blo", 0x20000, dComIfGp_getMsgArchive(4));
+    }
+#elif VERSION == VERSION_GCN_JPN
     mpScreen->setPriority("zelda_stage_title.blo", 0x20000, dComIfGp_getMsgArchive(4));
 #else
     mpScreen->setPriority("zelda_stage_title_foreign.blo", 0x20000, dComIfGp_getMsgArchive(4));
@@ -54,7 +60,11 @@ dMsgScrnPlace_c::dMsgScrnPlace_c() {
         mpTm_c[i] = JKR_NEW CPaneMgr(mpScreen, t_tag[i], 0, NULL);
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setFont(mDoExt_getRubyFont());
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x80, "");
-#if VERSION != VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (!(DISC_IS_GCN && DISC_REGION_JPN)) {
+            ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setCharSpace(1.0f);
+        }
+#elif VERSION != VERSION_GCN_JPN
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setCharSpace(1.0f);
 #endif
     }

@@ -47,7 +47,13 @@ struct homeBtnData {
 };
 #endif
 
-#if VERSION == VERSION_SHIELD
+#if PLATFORM_PC
+#define IS_GCN_PAL_DISC (DISC_IS_GCN && DISC_REGION_PAL)
+#define LOGO_ARC (DISC_IS_GCN && DISC_REGION_JPN ? "Logo" \
+                  : IS_GCN_PAL_DISC ? "LogoPal" : "LogoUs")
+#define MSG_PATH (DISC_IS_GCN && DISC_REGION_JPN ? "/res/Msgjp/bmgres.arc" \
+                  : "/res/Msgus/bmgres.arc")
+#elif VERSION == VERSION_SHIELD
 #define LOGO_ARC "LogoUs"
 #define MSG_PATH  "/res/Msgcn/bmgres.arc"
 #elif VERSION == VERSION_GCN_JPN
@@ -61,7 +67,10 @@ struct homeBtnData {
 #define MSG_PATH  "/res/Msgus/bmgres.arc"
 #endif
 
-#if VERSION == VERSION_GCN_PAL
+#if PLATFORM_PC
+#define PROGRESSIVE_MODE_OFF (IS_GCN_PAL_DISC ? OS_EURGB60_OFF : OS_PROGRESSIVE_MODE_OFF)
+#define PROGRESSIVE_MODE_ON  (IS_GCN_PAL_DISC ? OS_EURGB60_ON : OS_PROGRESSIVE_MODE_ON)
+#elif VERSION == VERSION_GCN_PAL
 #define PROGRESSIVE_MODE_OFF OS_EURGB60_OFF
 #define PROGRESSIVE_MODE_ON  OS_EURGB60_ON
 #else
@@ -205,7 +214,24 @@ u8 dScnLogo_c::mOpeningCut;
 #endif
 
 void dScnLogo_c::checkProgSelect() {
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        if (mDoRst::getProgSeqFlag() == 0) {
+            field_0x20a = 1;
+
+            if (isProgressiveMode()) {
+                field_0x209 = 0;
+            } else {
+                field_0x209 = 1;
+            }
+        }
+    } else if (mDoRst::getProgSeqFlag() == 0 && VIGetDTVStatus() != 0) {
+        if (isProgressiveMode() || mDoCPd_c::getHoldB(PAD_1)) {
+            field_0x20a = 1;
+            field_0x209 = 0;
+        }
+    }
+    #elif VERSION == VERSION_GCN_PAL
     if (mDoRst::getProgSeqFlag() == 0) {
         field_0x20a = 1;
 
@@ -390,7 +416,9 @@ void dScnLogo_c::progOutDraw() {
     dComIfGd_set2DOpa(mProgressiveNo);
 
     if (mTimer == 0) {
-        #if REGION_PAL
+        #if PLATFORM_PC
+        if ((DISC_REGION_PAL ? field_0x218 == 1 : field_0x218 != 0) && field_0x209 == 0)
+        #elif REGION_PAL
         if (field_0x218 == 1 && field_0x209 == 0)
         #else
         if (field_0x218 != 0 && field_0x209 == 0)
@@ -789,7 +817,13 @@ dScnLogo_c::~dScnLogo_c() {
     JKR_DELETE(mProgressiveNo);
     JKR_DELETE(mProgressiveSel);
 
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        mpPalLogoResCommand->getArchive()->removeResourceAll();
+        mpPalLogoResCommand->getArchive()->unmount();
+        mpPalLogoResCommand->destroy();
+    }
+    #elif VERSION == VERSION_GCN_PAL
     mpPalLogoResCommand->getArchive()->removeResourceAll();
     mpPalLogoResCommand->getArchive()->unmount();
     mpPalLogoResCommand->destroy();
@@ -912,7 +946,12 @@ dScnLogo_c::~dScnLogo_c() {
     mDoExt_getRubyFont();
     mDoExt_setAraCacheSize(free_size - aram_heap->getTotalFreeSize());
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN && dComIfGp_getFontArchive() != NULL) {
+        dComIfGp_getFontArchive()->unmount();
+        dComIfGp_setFontArchive(NULL);
+    }
+#elif VERSION == VERSION_GCN_JPN
     if (dComIfGp_getFontArchive() != NULL) {
         dComIfGp_getFontArchive()->unmount();
         dComIfGp_setFontArchive(NULL);
@@ -966,7 +1005,28 @@ static int phase_0(dScnLogo_c* i_this) {
     i_this->mLogo01Heap = JKRCreateExpHeap(var_r28, i_this->mLogoHeap, false);
     JUT_ASSERT(1528, i_this->mLogo01Heap != NULL);
 
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        switch (i_this->getPalLanguage()) {
+        case 1:
+            i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalGm.arc", 0, NULL);
+            break;
+        case 2:
+            i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalFr.arc", 0, NULL);
+            break;
+        case 3:
+            i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalSp.arc", 0, NULL);
+            break;
+        case 4:
+            i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalIt.arc", 0, NULL);
+            break;
+        case 0:
+        default:
+            i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalUk.arc", 0, NULL);
+            break;
+        }
+    }
+    #elif VERSION == VERSION_GCN_PAL
     switch (i_this->getPalLanguage()) {
     case 1:
         i_this->mpPalLogoResCommand = mDoDvdThd_mountArchive_c::create("/res/Layout/LogoPalGm.arc", 0, NULL);
@@ -1005,7 +1065,17 @@ static int phase_1(dScnLogo_c* i_this) {
     }
     #endif
 
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        if (!mDoDvdThd::SyncWidthSound) {
+            return cPhs_INIT_e;
+        }
+
+        if (!i_this->mpPalLogoResCommand->sync()) {
+            return cPhs_INIT_e;
+        }
+    }
+    #elif VERSION == VERSION_GCN_PAL
     if (!mDoDvdThd::SyncWidthSound) {
         return cPhs_INIT_e;
     }
@@ -1284,7 +1354,13 @@ void dScnLogo_c::logoInitWii() {
 void dScnLogo_c::logoInitGC() {
     ResTIMG* nintendoImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 4);
     mNintendoLogo = JKR_NEW dDlst_2D_c(nintendoImg, 117, 154, 376, 104, 255);
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mNintendoLogo->getPicture()->setWhite(JUtility::TColor(0, 70, 255, 255));
+    } else {
+        mNintendoLogo->getPicture()->setWhite(JUtility::TColor(220, 0, 0, 255));
+    }
+#elif VERSION == VERSION_GCN_JPN
     mNintendoLogo->getPicture()->setWhite(JUtility::TColor(0, 70, 255, 255));
 #else
     mNintendoLogo->getPicture()->setWhite(JUtility::TColor(220, 0, 0, 255));
@@ -1293,7 +1369,112 @@ void dScnLogo_c::logoInitGC() {
     ResTIMG* dolbyImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 3);
     mDolbyLogo = JKR_NEW dDlst_2D_c(dolbyImg, 189, 150, 232, 112, 255);
 
-#if VERSION == VERSION_GCN_PAL
+#if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        u8 language = getPalLanguage();
+        if (language >= 5) {
+            language = 0;
+        }
+
+        static const char* choice[] = {
+            "50_60_choice_eng.bti",
+            "50_60_choice_ger.bti",
+            "50_60_choice_fra.bti",
+            "50_60_choice_spa.bti",
+            "50_60_choice_ita.bti",
+        };
+
+        static const char* yes[] = {
+            "60_set_eng.bti",
+            "60_set_ger.bti",
+            "60_set_fra.bti",
+            "60_set_spa.bti",
+            "60_set_ita.bti",
+        };
+
+        static const char* no[] = {
+            "50_set_eng.bti",
+            "50_set_ger.bti",
+            "50_set_fra.bti",
+            "50_set_spa.bti",
+            "50_set_ita.bti",
+        };
+
+        static const char* prog[] = {
+            "progressive_pro.bti",
+            "progressive_pro_gm.bti",
+            "progressive_pro_fr.bti",
+            "progressive_pro_sp.bti",
+            "progressive_pro_it.bti",
+        };
+
+        static const char* intr[] = {
+            "progressive_inter.bti",
+            "progressive_inter_gm.bti",
+            "progressive_inter_fr.bti",
+            "progressive_inter_sp.bti",
+            "progressive_inter_it.bti",
+        };
+
+        static const char* warning[] = {
+            "warning.bti",
+            "warning_gm.bti",
+            "warning_fr.bti",
+            "warning_sp.bti",
+            "warning_it.bti",
+        };
+
+        static const char* warningPs[] = {
+            "warning_pstart.bti",
+            "warning_pstart_gm.bti",
+            "warning_pstart_fr.bti",
+            "warning_pstart_sp.bti",
+            "warning_pstart_it.bti",
+        };
+
+        ResTIMG* warningImg = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', warning[language]);
+        mWarning = JKR_NEW dDlst_2D_c(warningImg, 0, 0, FB_WIDTH, FB_HEIGHT, 255);
+
+        ResTIMG* warnStartImg = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', warningPs[language]);
+        mWarningStart = JKR_NEW dDlst_2D_c(warnStartImg, 0, 359, FB_WIDTH, 48, 255);
+
+        ResTIMG* progChoiceImg = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', choice[language]);
+        mProgressiveChoice = JKR_NEW dDlst_2D_c(progChoiceImg, 113, 143, 416, 210, 255);
+
+        ResTIMG* progYesImg = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', yes[language]);
+        mProgressiveYes = JKR_NEW dDlst_2D_c(progYesImg, 121, 352, 200, 72, 255);
+        mProgressiveYes->getPicture()->setWhite(JUtility::TColor(160, 160, 160, 255));
+
+        ResTIMG* progNoImg = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', no[language]);
+        mProgressiveNo = JKR_NEW dDlst_2D_c(progNoImg, 320, 352, 200, 72, 255);
+        mProgressiveNo->getPicture()->setWhite(JUtility::TColor(160, 160, 160, 255));
+
+        mProgressivePro = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', prog[language]);
+        mProgressiveInter = (ResTIMG*)mpPalLogoResCommand->getArchive()->getResource('DAT ', intr[language]);
+        mProgressiveSel = JKR_NEW dDlst_2D_c(mProgressivePro, 153, 309, 336, 88, 255);
+    } else {
+        ResTIMG* warningImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 10);
+        mWarning = JKR_NEW dDlst_2D_c(warningImg, 0, 0, FB_WIDTH, FB_HEIGHT, 255);
+
+        ResTIMG* warnStartImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 11);
+        mWarningStart = JKR_NEW dDlst_2D_c(warnStartImg, 0, 359, FB_WIDTH, 48, 255);
+
+        ResTIMG* progChoiceImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 5);
+        mProgressiveChoice = JKR_NEW dDlst_2D_c(progChoiceImg, 113, 281, 416, 72, 255);
+
+        ResTIMG* progYesImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 9);
+        mProgressiveYes = JKR_NEW dDlst_2D_c(progYesImg, 211, 372, 80, 32, 255);
+        mProgressiveYes->getPicture()->setWhite(JUtility::TColor(160, 160, 160, 255));
+
+        ResTIMG* progNoImg = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 7);
+        mProgressiveNo = JKR_NEW dDlst_2D_c(progNoImg, 350, 372, 80, 32, 255);
+        mProgressiveNo->getPicture()->setWhite(JUtility::TColor(160, 160, 160, 255));
+
+        mProgressivePro = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 8);
+        mProgressiveInter = (ResTIMG*)dComIfG_getObjectRes(LOGO_ARC, 6);
+        mProgressiveSel = JKR_NEW dDlst_2D_c(mProgressivePro, 153, 309, 336, 88, 255);
+    }
+#elif VERSION == VERSION_GCN_PAL
     u8 language = getPalLanguage();
     if (language >= 5) {
         language = 0;
@@ -1460,7 +1641,30 @@ void dScnLogo_c::dvdDataLoad() {
     mpButtonCommand = aramMount(BUTTON_RES_PATH, mDoExt_getJ2dHeap());
     mpCardIconCommand = aramMount(ICON_RES_PATH, mDoExt_getJ2dHeap());
 
-    #if REGION_PAL
+    #if PLATFORM_PC
+    if (DISC_REGION_PAL) {
+        switch (getPalLanguage()) {
+        case 1:
+            mpBmgResCommand = onMemMount("/res/Msgde/bmgres.arc");
+            break;
+        case 2:
+            mpBmgResCommand = onMemMount("/res/Msgfr/bmgres.arc");
+            break;
+        case 3:
+            mpBmgResCommand = onMemMount("/res/Msgsp/bmgres.arc");
+            break;
+        case 4:
+            mpBmgResCommand = onMemMount("/res/Msgit/bmgres.arc");
+            break;
+        case 0:
+        default:
+            mpBmgResCommand = onMemMount("/res/Msguk/bmgres.arc");
+            break;
+        }
+    } else {
+        mpBmgResCommand = onMemMount(MSG_PATH);
+    }
+    #elif REGION_PAL
     switch (getPalLanguage()) {
     case 1:
         mpBmgResCommand = onMemMount("/res/Msgde/bmgres.arc");
@@ -1500,7 +1704,11 @@ void dScnLogo_c::dvdDataLoad() {
     mpMsgResCommand[1] = aramMount(MSG_RES1_PATH, mDoExt_getJ2dHeap());
     mpMsgResCommand[2] = aramMount(MSG_RES2_PATH, mDoExt_getJ2dHeap());
     mpMsgResCommand[3] = aramMount(MSG_RES3_PATH, mDoExt_getJ2dHeap());
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    mpMsgResCommand[4] = aramMount(DISC_IS_GCN && DISC_REGION_JPN ? "/res/Layout/msgres04.arc"
+                                                                  : "/res/Layout/msgres04F.arc",
+                                   mDoExt_getJ2dHeap());
+#elif VERSION == VERSION_GCN_JPN
     mpMsgResCommand[4] = aramMount("/res/Layout/msgres04.arc", mDoExt_getJ2dHeap());
 #else
     mpMsgResCommand[4] = aramMount("/res/Layout/msgres04F.arc", mDoExt_getJ2dHeap());
@@ -1510,7 +1718,18 @@ void dScnLogo_c::dvdDataLoad() {
 
     mpMain2DCommand = onMemMount(MAIN2D_PATH);
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        mpFontResCommand = mDoDvdThd_mountXArchive_c::create("/res/Fontjp/fontres.arc", 1, JKRArchive::MOUNT_MEM, NULL);
+        mpRubyResCommand = onMemMount("/res/Fontjp/rubyres.arc");
+    } else if (DISC_REGION_PAL) {
+        mpFontResCommand = onMemMount("/res/Fonteu/fontres.arc");
+        mpRubyResCommand = onMemMount("/res/Fonteu/rubyres.arc");
+    } else {
+        mpFontResCommand = onMemMount("/res/Fontus/fontres.arc");
+        mpRubyResCommand = onMemMount("/res/Fontus/rubyres.arc");
+    }
+#elif VERSION == VERSION_GCN_JPN
     mpFontResCommand = mDoDvdThd_mountXArchive_c::create("/res/Fontjp/fontres.arc", 1, JKRArchive::MOUNT_MEM, NULL);
     mpRubyResCommand = onMemMount("/res/Fontjp/rubyres.arc");
 #elif REGION_PAL
@@ -1609,7 +1828,7 @@ static int dScnLogo_IsDelete(dScnLogo_c* i_this) {
     return 1;
 }
 
-#if VERSION == VERSION_GCN_PAL || PLATFORM_WII || PLATFORM_SHIELD
+#if VERSION == VERSION_GCN_PAL || PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
 u8 dScnLogo_c::getPalLanguage() {
     u8 language;
 
@@ -1669,7 +1888,13 @@ void dScnLogo_c::setProgressiveMode(u8 mode) {
     return;
     #endif
 
-    #if VERSION == VERSION_WII_PAL
+    #if PLATFORM_PC
+    if (IS_GCN_PAL_DISC) {
+        OSSetEuRgb60Mode(mode);
+    } else {
+        OSSetProgressiveMode(mode);
+    }
+    #elif VERSION == VERSION_WII_PAL
     SCSetEuRgb60Mode(mode);
     #elif PLATFORM_WII
     SCSetProgressiveMode(mode);
@@ -1687,7 +1912,9 @@ u8 dScnLogo_c::getProgressiveMode() {
     return SCGetProgressiveMode();
     #endif
 
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    return IS_GCN_PAL_DISC ? OSGetEuRgb60Mode() : OSGetProgressiveMode();
+    #elif VERSION == VERSION_GCN_PAL
     return OSGetEuRgb60Mode();
     #else
     return OSGetProgressiveMode();
@@ -1695,7 +1922,10 @@ u8 dScnLogo_c::getProgressiveMode() {
 }
 
 bool dScnLogo_c::isProgressiveMode() {
-    #if VERSION == VERSION_GCN_PAL
+    #if PLATFORM_PC
+    return IS_GCN_PAL_DISC ? (OSGetEuRgb60Mode() == OS_EURGB60_ON)
+                           : (OSGetProgressiveMode() == OS_PROGRESSIVE_MODE_ON);
+    #elif VERSION == VERSION_GCN_PAL
     return OSGetEuRgb60Mode() == OS_EURGB60_ON;
     #else
     return OSGetProgressiveMode() == OS_PROGRESSIVE_MODE_ON;

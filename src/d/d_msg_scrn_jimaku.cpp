@@ -46,7 +46,38 @@ dMsgScrnJimaku_c::dMsgScrnJimaku_c(u8 param_0, JKRExpHeap* i_heap) {
     field_0xcc = g_MsgObject_HIO_c.mBoxPos[0][5];
     mpPmP_c->paneTrans(0.0f, field_0xcc);
 
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+    if (DISC_IS_GCN && DISC_REGION_JPN) {
+        if (dComIfGs_getOptRuby() == 0) {
+            mpTm_c[0] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_3flin'), 0, NULL);
+            mpTm_c[1] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('t3f_s'), 0, NULL);
+
+            mpTmr_c[0] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_3f'), 0, NULL);
+            mpTmr_c[1] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_3f_s'), 0, NULL);
+
+            mpScreen->search(MULTI_CHAR('n_3line'))->hide();
+            mpScreen->search(MULTI_CHAR('n_3fline'))->show();
+            mpScreen->search(MULTI_CHAR('n_e4line'))->hide();
+        } else {
+            mpTm_c[0] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_3line'), 0, NULL);
+            mpTm_c[1] = JKR_NEW CPaneMgr(mpScreen, 't3_s', 0, NULL);
+
+            mpScreen->search(MULTI_CHAR('n_3line'))->show();
+            mpScreen->search(MULTI_CHAR('n_3fline'))->hide();
+            mpScreen->search(MULTI_CHAR('n_e4line'))->hide();
+        }
+    } else {
+        mpTm_c[0] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_e4lin'), 0, NULL);
+        JUT_ASSERT(0, mpTm_c[0] != NULL);
+
+        mpTm_c[1] = JKR_NEW CPaneMgr(mpScreen, 't4_s', 0, NULL);
+        JUT_ASSERT(0, mpTm_c[1] != NULL);
+
+        mpScreen->search(MULTI_CHAR('n_3line'))->hide();
+        mpScreen->search(MULTI_CHAR('n_3fline'))->hide();
+        mpScreen->search(MULTI_CHAR('n_e4line'))->show();
+    }
+#elif VERSION == VERSION_GCN_JPN
     if (dComIfGs_getOptRuby() == 0) {
         mpTm_c[0] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('mg_3flin'), 0, NULL);
         mpTm_c[1] = JKR_NEW CPaneMgr(mpScreen, MULTI_CHAR('t3f_s'), 0, NULL);
@@ -79,7 +110,13 @@ dMsgScrnJimaku_c::dMsgScrnJimaku_c(u8 param_0, JKRExpHeap* i_heap) {
 
     for (int i = 0; i < 2; i++) {
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setFont(mDoExt_getMesgFont());
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+        if (DISC_IS_GCN && DISC_REGION_JPN) {
+            ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x210, "");
+        } else {
+            ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x200, "");
+        }
+#elif VERSION == VERSION_GCN_JPN
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x210, "");
 #else
         ((J2DTextBox*)mpTm_c[i]->getPanePtr())->setString(0x200, "");
@@ -89,7 +126,13 @@ dMsgScrnJimaku_c::dMsgScrnJimaku_c(u8 param_0, JKRExpHeap* i_heap) {
 
         if (mpTmr_c[i] != NULL) {
             ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setFont(mDoExt_getMesgFont());
-#if VERSION == VERSION_GCN_JPN
+#if PLATFORM_PC
+            if (DISC_IS_GCN && DISC_REGION_JPN) {
+                ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setString(0x210, "");
+            } else {
+                ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setString(0x200, "");
+            }
+#elif VERSION == VERSION_GCN_JPN
             ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setString(0x210, "");
 #else
             ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setString(0x200, "");
