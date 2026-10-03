@@ -18,6 +18,10 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_desktop\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
 
+if(NOT CR_UI_CREACT)
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
+endif()
+
 set(CR_PLATFORM_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl")
 set(CR_ASSET_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl")
 
