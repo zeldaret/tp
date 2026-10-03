@@ -69,18 +69,6 @@ u32 JHIEventLoop() {
 
 void DSPAddPriorTask(STRUCT_DSP_TASK*) {}
 
-extern "C" {
-
-u32 __OSFpscrEnableBits;
-
-u32 OSGetStackPointer() {
-    return 0;
-}
-
-void OSFillFPUContext(OSContext*) {}
-
-} // extern "C"
-
 // Debug print configuration variables (stub implementations for PC). 
 // Defined in m_Do_printf which isn't compiled (excluded in game.cmake)
 u8 print_highPriority = 0;
