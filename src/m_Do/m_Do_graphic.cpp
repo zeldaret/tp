@@ -535,17 +535,29 @@ f32 mDoGph_gInf_c::m_scale = 1.0f;
 
 f32 mDoGph_gInf_c::m_invScale = 1.0f;
 
+#if PLATFORM_PC
+int mDoGph_gInf_c::m_maxX = FB_WIDTH_BASE;
+
+int mDoGph_gInf_c::m_maxY = FB_HEIGHT_BASE;
+#else
 int mDoGph_gInf_c::m_maxX = FB_WIDTH_BASE - 1;
 
 int mDoGph_gInf_c::m_maxY = FB_HEIGHT_BASE - 1;
+#endif
 
 int mDoGph_gInf_c::m_width = FB_WIDTH_BASE;
 
 int mDoGph_gInf_c::m_height = FB_HEIGHT_BASE;
 
+#if PLATFORM_PC
+f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH_BASE;
+
+f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT_BASE;
+#else
 f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH_BASE - 1;
 
 f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT_BASE - 1;
+#endif
 
 f32 mDoGph_gInf_c::m_widthF = FB_WIDTH_BASE;
 
