@@ -3572,7 +3572,11 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                 cXyz spAC;
                                 cXyz spA0;
 
+#if PLATFORM_PC
+                                f32 temp_f26_2 = cM_ssin((s16)(int)((f32)j * 123.0f + (f32)(g_Counter.mCounter0 * 600)));
+#else
                                 f32 temp_f26_2 = cM_ssin((f32)j * 123.0f + (f32)(g_Counter.mCounter0 * 600));
+#endif
 
                                 cXyz* temp_r3 = &sp7C[k];
                                 spAC.x = temp_r3->x * (8.0f * (1.0f + (temp_f26_2 * 0.3f)));
@@ -3580,7 +3584,11 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                 spAC.z = temp_r3->z * (8.0f * (1.0f + (temp_f26_2 * 0.3f)));
 
                                 mDoMtx_stack_c::transS(spD0.x, spD0.y, spD0.z);
+#if PLATFORM_PC
+                                mDoMtx_stack_c::YrotM((s16)(int)(temp_f26_2 * 65536.0f));
+#else
                                 mDoMtx_stack_c::YrotM(temp_f26_2 * 65536.0f);
+#endif
                                 mDoMtx_stack_c::multVec(&spAC, &spA0);
                                 pos[k] = spA0;
                             }
