@@ -360,7 +360,16 @@ void e_ai_class::e_ai_damage() {
             }
             break;
         case 1:
-            field_0x67c = 1;
+#if PLATFORM_PC
+            //TODO: When we add DT, this logic might need to change.
+            //This just checks if it's past the first frame of the death animation then
+            //moved the hurtbox. Fames are different in DT so it'll need to change
+            if (m_modelMorf->getFrame() > 1.0f) {
+#endif
+                field_0x67c = 1;
+#if PLATFORM_PC
+            }
+#endif
 
             if (m_modelMorf->checkFrame(4.0f)) {
                 m_sound.startCreatureVoice(Z2SE_EN_AI_V_HAMMER, -1);
