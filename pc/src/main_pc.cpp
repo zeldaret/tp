@@ -25,6 +25,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/mod/texture_pack.hpp"
 
 #include "dolphin/dvd.h"
 #include "dolphin/vi/vifuncs.h"
@@ -172,8 +173,12 @@ int main(int argc, char* argv[]) {
     cr::input::Initialize();
     cr::rf::initCard();
 
+    cr::texpack::init();
+
     runStaticInit();
     run(argc, argv, platform);
+
+    cr::texpack::shutdown();
 
     platform->Shutdown();
 
