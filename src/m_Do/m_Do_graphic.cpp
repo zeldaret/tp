@@ -1278,10 +1278,12 @@ void mDoGph_gInf_c::bloom_c::draw() {
             GXPixModeSync();
             mDoGph_drawFilterQuad(1, 1);
             GXSetTexCopySrc(0, 0, FB_WIDTH / 4, FB_HEIGHT / 4);
+            void* zBufferTexEighth = (char*)zBufferTex +
+                                     GXGetTexBufferSize(FB_WIDTH / 4, FB_HEIGHT / 4, GX_TF_RGBA8, GX_FALSE, 0);
             GXSetTexCopyDst(FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_TRUE);
-            GXCopyTex(zBufferTex, GX_FALSE);
+            GXCopyTex(zBufferTexEighth, GX_FALSE);
             GXTexObj auStack_e0;
-            GXInitTexObj(&auStack_e0, zBufferTex, FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
+            GXInitTexObj(&auStack_e0, zBufferTexEighth, FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
                          GX_FALSE);
             GXInitTexObjLOD(&auStack_c0, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                             GX_ANISO_1);
