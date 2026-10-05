@@ -1,0 +1,546 @@
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+#include "rainfall/dev/console.h"
+#include "imgui.h"
+
+#include "cr/debug/dev/warp_targets.hpp"
+#include "cr/debug/dev/map_loader.hpp"
+
+#include "d/d_com_inf_game.h"
+#include "f_op/f_op_actor.h"
+
+extern "C" const char* DVDGetRoot(void);
+#include "cr/core/paths.hpp"
+
+namespace {
+int stageNameCount() {
+    int count = 0;
+    cr::dev::warptargets::Stages(&count);
+    return count;
+}
+
+struct StageName { const char* id; const char* name; };
+
+bool showSceneChanger = false;
+const StageName* stageNames = reinterpret_cast<const StageName*>(cr::dev::warptargets::Stages(nullptr));
+const int numStageNames = stageNameCount();
+
+int scanRoomCount(const char* stageId) {
+    const char* dvdRoot = DVDGetRoot();
+    char stageRoot[512];
+    snprintf(stageRoot, sizeof(stageRoot), "%s/files/res/Stage", dvdRoot);
+
+    char path[512];
+    int count = 0;
+    for (int r = 0; r < 64; r++) {
+        snprintf(path, sizeof(path), "%s/%s/R%02d_00.arc", stageRoot, stageId, r);
+        FILE* f = pc_fopen(path, "rb");
+        if (f) {
+            fclose(f);
+            count++;
+        }
+    }
+    return count;
+}
+
+} // namespace
+
+namespace cr::dev::map {
+
+void drawSceneChangerPanel(void) {
+    if (!showSceneChanger) return;
+
+    ImGui::SetNextWindowPos(ImVec2(150, 80), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(460, 500), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Map Loader", &showSceneChanger)) {
+        const char* curStage = dComIfGp_getStartStageName();
+        int curRoom  = dComIfGp_getStartStageRoomNo();
+        int curSpawn = dComIfGp_getStartStagePoint();
+        int curLayer = dComIfGp_getStartStageLayer();
+        const char* curFriendly = curStage ? cr::dev::warptargets::StageName(curStage) : nullptr;
+
+        fopAc_ac_c* mlPlayer = dComIfGp_getPlayer(0);
+        int mlLiveRoom = mlPlayer ? mlPlayer->current.roomNo : -1;
+
+        ImGui::TextColored(ImVec4(0.4f,0.75f,1,1), "Warp-in values (frozen at load):");
+        char stageBuf[32]; snprintf(stageBuf, sizeof(stageBuf), "%s", curStage ? curStage : "");
+        char roomBuf[16];  snprintf(roomBuf,  sizeof(roomBuf),  "%d", curRoom);
+        char spawnBuf[16]; snprintf(spawnBuf, sizeof(spawnBuf), "%d", curSpawn);
+        char layerBuf[16]; snprintf(layerBuf, sizeof(layerBuf), "%d", curLayer);
+        char liveRoomBuf[16]; snprintf(liveRoomBuf, sizeof(liveRoomBuf), "%d", mlLiveRoom);
+        ImGuiInputTextFlags ro = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_AutoSelectAll;
+        ImGui::Text("Stage:"); ImGui::SameLine(90);
+        ImGui::SetNextItemWidth(140); ImGui::InputText("##curStage", stageBuf, sizeof(stageBuf), ro);
+        if (curFriendly) { ImGui::SameLine(); ImGui::TextColored(ImVec4(0.7f,0.7f,1,1), "%s", curFriendly); }
+        ImGui::Text("Start Room:");  ImGui::SameLine(90);
+        ImGui::SetNextItemWidth(60); ImGui::InputText("##curRoom",  roomBuf,  sizeof(roomBuf),  ro);
+        ImGui::Text("Start Spawn:"); ImGui::SameLine(90);
+        ImGui::SetNextItemWidth(60); ImGui::InputText("##curSpawn", spawnBuf, sizeof(spawnBuf), ro);
+        ImGui::Text("Start Layer:"); ImGui::SameLine(90);
+        ImGui::SetNextItemWidth(60); ImGui::InputText("##curLayer", layerBuf, sizeof(layerBuf), ro);
+        ImGui::TextColored(ImVec4(0.6f,1,0.6f,1), "Live Room:");
+        ImGui::SameLine(90); ImGui::SetNextItemWidth(60);
+        ImGui::InputText("##mlLiveRoom", liveRoomBuf, sizeof(liveRoomBuf), ro);
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(0.5f,0.5f,0.5f,1), "(updates live)");
+        if (ImGui::Button("Copy all##here")) {
+            char all[160];
+            snprintf(all, sizeof(all), "%s  Room=%d  Spawn=%d  Layer=%d%s%s",
+                     stageBuf, curRoom, curSpawn, curLayer,
+                     curFriendly ? "  " : "", curFriendly ? curFriendly : "");
+            ImGui::SetClipboardText(all);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Copy warp##here")) {
+            char cmd[96];
+            snprintf(cmd, sizeof(cmd), "warp %s %d %d %d", stageBuf, curRoom, curSpawn, curLayer);
+            ImGui::SetClipboardText(cmd);
+        }
+        ImGui::Separator();
+
+        static char filterBuf[32] = "";
+        static char selectedStage[16] = "";
+        static int warpRoom = 0, warpSpawn = 0, warpLayer = -1;
+        static int selectedQuickRoomNo = -1;
+        static int scannedRooms = -1;
+
+        if (!selectedStage[0]) {
+            bool picked = false;
+            if (curStage && curStage[0]) {
+                for (int i = 0; i < numStageNames; i++) {
+                    if (strcmp(stageNames[i].id, curStage) == 0) {
+                        strncpy(selectedStage, curStage, sizeof(selectedStage) - 1);
+                        selectedStage[sizeof(selectedStage) - 1] = '\0';
+                        picked = true;
+                        break;
+                    }
+                }
+            }
+            if (!picked && numStageNames > 0) {
+                strncpy(selectedStage, stageNames[0].id, sizeof(selectedStage) - 1);
+                selectedStage[sizeof(selectedStage) - 1] = '\0';
+            }
+            if (selectedStage[0]) {
+                scannedRooms = scanRoomCount(selectedStage);
+                cr::dev::warptargets::Rescan(selectedStage);
+            }
+        }
+
+        ImGui::SetNextItemWidth(200);
+        ImGui::InputTextWithHint("##filter", "Search stages...", filterBuf, sizeof(filterBuf));
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(0.5f,0.5f,0.5f,1), "(%d stages)", numStageNames);
+        ImGui::SameLine();
+        if (selectedStage[0] && ImGui::Button("Rescan")) {
+            scannedRooms = scanRoomCount(selectedStage);
+            cr::dev::warptargets::Rescan(selectedStage);
+        }
+
+        const float lineH = ImGui::GetTextLineHeightWithSpacing();
+        const float minVisibleRows = 13.0f;
+        const float minListHeight = minVisibleRows * lineH + 12.0f;
+        const float bottomSectionReserve = lineH * 8.0f;
+        float listHeight = ImGui::GetContentRegionAvail().y - bottomSectionReserve;
+        if (listHeight < minListHeight) {
+            listHeight = minListHeight;
+        }
+
+        ImGui::BeginChild("##stageList", ImVec2(240, listHeight), true);
+        for (int i = 0; i < numStageNames; i++) {
+            const char* id = stageNames[i].id;
+            const char* name = stageNames[i].name;
+
+            if (filterBuf[0]) {
+                char lowerFilter[32], lowerName[64], lowerId[16];
+                strncpy(lowerFilter, filterBuf, 31);
+                strncpy(lowerName, name ? name : "", 63);
+                strncpy(lowerId, id, 15);
+                for (char* p = lowerFilter; *p; p++) *p = (char)tolower(*p);
+                for (char* p = lowerName; *p; p++) *p = (char)tolower(*p);
+                for (char* p = lowerId; *p; p++) *p = (char)tolower(*p);
+                if (!strstr(lowerName, lowerFilter) && !strstr(lowerId, lowerFilter))
+                    continue;
+            }
+
+            char label[128];
+            if (name) {
+                snprintf(label, sizeof(label), "%s (%s)", name, id);
+            } else {
+                snprintf(label, sizeof(label), "%s", id);
+            }
+            
+            bool selected = strcmp(selectedStage, id) == 0;
+            if (ImGui::Selectable(label, selected)) {
+                strncpy(selectedStage, id, sizeof(selectedStage) - 1);
+                selectedStage[sizeof(selectedStage) - 1] = '\0';
+                warpRoom = 0; warpSpawn = 0;
+                selectedQuickRoomNo = -1;
+                scannedRooms = scanRoomCount(id);
+                cr::dev::warptargets::Rescan(id);
+            }
+        }
+        ImGui::EndChild();
+
+        ImGui::SameLine();
+        ImGui::BeginChild("##roomList", ImVec2(0, listHeight), true);
+        if (selectedStage[0]) {
+            const cr::dev::warptargets::ScanResult* mapScan = cr::dev::warptargets::Scan(selectedStage);
+            if (mapScan && mapScan->valid && strcmp(mapScan->stageId, selectedStage) == 0) {
+                ImGui::TextColored(ImVec4(0.75f, 0.85f, 1.0f, 1.0f), "Quick room warps (%d)", mapScan->roomCount);
+                for (int ri = 0; ri < mapScan->roomCount; ri++) {
+                    const cr::dev::warptargets::RoomInfo& roomInfo = mapScan->rooms[ri];
+
+                    const char* roomName = cr::dev::warptargets::RoomName(selectedStage, roomInfo.roomNo);
+                    if (roomName && strstr(roomName, "(BUG)")) continue;
+                    
+                    ImGui::PushID(roomInfo.roomNo);
+                    char roomLabel[64];
+                    if (roomName) {
+                        snprintf(roomLabel, sizeof(roomLabel), "%s", roomName);
+                    } else {
+                        snprintf(roomLabel, sizeof(roomLabel), "Room %d", roomInfo.roomNo);
+                    }
+                    
+                    bool isSelected = (selectedQuickRoomNo == roomInfo.roomNo);
+                    int forcedLayer = cr::dev::warptargets::ForcedLayer(selectedStage, roomInfo.roomNo);
+
+                    static int s_roomLayerIndices[64] = {0};
+                    static char s_lastStageForLayers[16] = "";
+                    if (strcmp(s_lastStageForLayers, selectedStage) != 0) {
+                        strncpy(s_lastStageForLayers, selectedStage, 15);
+                        memset(s_roomLayerIndices, 0, sizeof(s_roomLayerIndices));
+                    }
+
+                    ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
+                    if (ImGui::Selectable(roomLabel, isSelected, ImGuiSelectableFlags_AllowOverlap, ImVec2(0, 18))) {
+                        selectedQuickRoomNo = roomInfo.roomNo;
+                        warpRoom = roomInfo.roomNo;
+
+                        if (forcedLayer != -1) {
+                            warpLayer = forcedLayer;
+                        } else if (roomInfo.layerCount > 0) {
+                            int li = s_roomLayerIndices[ri];
+                            if (li >= roomInfo.layerCount) li = 0;
+                            warpLayer = roomInfo.layers[li].layerNo;
+                        } else {
+                            warpLayer = 0;
+                        }
+
+                        if (roomInfo.layerCount > 0) {
+                            int li = (forcedLayer != -1) ? 0 : s_roomLayerIndices[ri];
+                            if (li >= roomInfo.layerCount) li = 0;
+                            
+                            int defSpawn = cr::dev::warptargets::DefaultSpawn(selectedStage, roomInfo.roomNo);
+                            bool foundSpawn = false;
+                            for (int si = 0; si < roomInfo.layers[li].spawnCount; si++) {
+                                if (roomInfo.layers[li].spawns[si] == defSpawn) {
+                                    warpSpawn = defSpawn;
+                                    foundSpawn = true;
+                                    break;
+                                }
+                            }
+                            if (!foundSpawn && roomInfo.layers[li].spawnCount > 0) {
+                                warpSpawn = roomInfo.layers[li].spawns[0];
+                            }
+                        }
+                    }
+                    ImGui::PopStyleVar();
+                    
+                    if (forcedLayer != -1) {
+                        ImGui::SameLine(125);
+                        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2);
+                        const char* lName = cr::dev::warptargets::LayerName(selectedStage, roomInfo.roomNo, forcedLayer);
+                        if (lName) {
+                            ImGui::Text("%s", lName);
+                        } else {
+                            ImGui::Text("Layer %d", forcedLayer);
+                        }
+                        s_roomLayerIndices[ri] = 0;
+                    } else if (roomInfo.layerCount > 1) {
+                        ImGui::SameLine(125);
+                        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2);
+                        ImGui::SetNextItemWidth(100);
+                        
+                        char comboLabel[32];
+                        snprintf(comboLabel, sizeof(comboLabel), "##layer_%d", ri);
+                        
+                        const char* layerLabels[15];
+                        char layerNames[15][32];
+                        for (int li = 0; li < roomInfo.layerCount; li++) {
+                            int lNo = roomInfo.layers[li].layerNo;
+                            const char* lName = cr::dev::warptargets::LayerName(selectedStage, roomInfo.roomNo, lNo);
+                            if (lName) {
+                                snprintf(layerNames[li], 32, "%s", lName);
+                            } else {
+                                snprintf(layerNames[li], 32, "Layer %d", lNo);
+                            }
+                            layerLabels[li] = layerNames[li];
+                        }
+
+                        if (s_roomLayerIndices[ri] >= roomInfo.layerCount) s_roomLayerIndices[ri] = 0;
+                        
+                        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2, 0));
+                        if (ImGui::Combo(comboLabel, &s_roomLayerIndices[ri], layerLabels, roomInfo.layerCount)) {
+                            if (isSelected) {
+                                warpLayer = roomInfo.layers[s_roomLayerIndices[ri]].layerNo;
+                            }
+                        }
+                        ImGui::PopStyleVar();
+                    } else if (roomInfo.layerCount == 1) {
+                        ImGui::SameLine(125);
+                        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2);
+                        int lNo = roomInfo.layers[0].layerNo;
+                        const char* lName = cr::dev::warptargets::LayerName(selectedStage, roomInfo.roomNo, lNo);
+                        if (lName) {
+                            ImGui::Text("%s", lName);
+                        } else {
+                            ImGui::Text("L%d", lNo);
+                        }
+                        s_roomLayerIndices[ri] = 0;
+                    }
+
+                    ImGui::SameLine(230);
+                    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2, 0));
+                    
+                    int li = s_roomLayerIndices[ri];
+                    int currentLNo = (forcedLayer != -1) ? forcedLayer : ((li < roomInfo.layerCount) ? roomInfo.layers[li].layerNo : 0);
+                    const char* currentLName = cr::dev::warptargets::LayerName(selectedStage, roomInfo.roomNo, currentLNo);
+                    bool isLayerBuggy = (currentLName && strstr(currentLName, "BUG"));
+
+                    if (isLayerBuggy) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.3f, 0.1f, 0.1f, 1.0f));
+                        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.3f, 0.1f, 0.1f, 1.0f));
+                        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.3f, 0.1f, 0.1f, 1.0f));
+                        ImGui::Button("BUG", ImVec2(50, 18));
+                        ImGui::PopStyleColor(3);
+                    } else {
+                        if (ImGui::Button("Warp", ImVec2(50, 18))) {
+                            selectedQuickRoomNo = roomInfo.roomNo;
+                            warpRoom = roomInfo.roomNo;
+                            int defSpawn = cr::dev::warptargets::DefaultSpawn(selectedStage, roomInfo.roomNo);
+                            rfDevConsolePrint(RF_CON_INFO, "Warping: Stage=%s Room=%d DefaultSpawn=%d", selectedStage, roomInfo.roomNo, defSpawn);
+                            
+                            int li_warp = s_roomLayerIndices[ri];
+                            if (forcedLayer != -1) {
+                                warpLayer = forcedLayer;
+                                warpSpawn = defSpawn;
+                            } else if (li_warp < roomInfo.layerCount) {
+                                const cr::dev::warptargets::LayerInfo& layer = roomInfo.layers[li_warp];
+                                warpLayer = layer.layerNo;
+
+                                warpSpawn = defSpawn;
+                                
+                                bool foundSpawn = false;
+                                for (int si = 0; si < layer.spawnCount; si++) {
+                                    if (layer.spawns[si] == defSpawn) {
+                                        foundSpawn = true;
+                                        break;
+                                    }
+                                }
+                            } else {
+                                warpLayer = 0;
+                                warpSpawn = defSpawn;
+                            }
+                            
+                            dComIfGp_setNextStage(selectedStage, (s16)warpSpawn, (s8)warpRoom, (s8)warpLayer);
+                            rfDevConsolePrint(RF_CON_SUCCESS, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
+                        }
+                    }
+                    ImGui::PopStyleVar();
+                    ImGui::PopID();
+                }
+            }
+        } else {
+            ImGui::TextColored(ImVec4(0.5f,0.5f,0.5f,1), "Select a stage from the list");
+        }
+        ImGui::EndChild();
+
+        ImGui::Separator();
+        bool canWarp = selectedStage[0] != 0;
+        if (!canWarp) ImGui::BeginDisabled();
+        ImGui::TextUnformatted("Custom:");
+        float customTopY = ImGui::GetCursorPosY();
+        ImGui::BeginGroup();
+        ImGui::Text("Room");
+        ImGui::SameLine(170);
+        ImGui::SetNextItemWidth(90);
+        ImGui::InputInt("##room_inline", &warpRoom, 1, 1);
+        if (warpRoom < 0) warpRoom = 0;
+        ImGui::Text("Spawn");
+        ImGui::SameLine(170);
+        ImGui::SetNextItemWidth(90);
+        ImGui::InputInt("##spawn_inline", &warpSpawn, 1, 1);
+        if (warpSpawn < 0) warpSpawn = 0;
+        ImGui::Text("Layer");
+        ImGui::SameLine(170);
+        ImGui::SetNextItemWidth(90);
+        ImGui::InputInt("##layer_inline", &warpLayer, 1, 1);
+        if (warpLayer < -1) warpLayer = -1;
+        if (warpLayer > 14) warpLayer = 14;
+        ImGui::EndGroup();
+
+        const float customBottomY = ImGui::GetCursorPosY();
+        const float customGroupHeight = customBottomY - customTopY;
+        const float customBtnHeight = 54.0f;
+        float customBtnY = customTopY + (customGroupHeight - customBtnHeight) * 0.5f;
+        if (customBtnY < customTopY) customBtnY = customTopY;
+        ImGui::SameLine(280);
+        ImGui::SetCursorPosY(customBtnY);
+        if (ImGui::Button("Warp##custom", ImVec2(96, customBtnHeight))) {
+            dComIfGp_setNextStage(selectedStage, (s16)warpSpawn, (s8)warpRoom, (s8)warpLayer);
+            rfDevConsolePrint(RF_CON_SUCCESS, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
+        }
+        if (!canWarp) ImGui::EndDisabled();
+        ImGui::Spacing();
+        ImGui::TextColored(ImVec4(0.75f, 0.85f, 1.0f, 1.0f), "Manual stage warp");
+        static char manualBuf[16] = "";
+        ImGui::SetNextItemWidth(170);
+        ImGui::InputTextWithHint("##manual", "Manual ID", manualBuf, sizeof(manualBuf));
+        ImGui::SameLine();
+        if (manualBuf[0] && ImGui::Button("Go##manual")) {
+            dComIfGp_setNextStage(manualBuf, (s16)warpSpawn, (s8)warpRoom, (s8)warpLayer);
+        }
+    }
+    ImGui::End();
+}
+
+void cmdWarp(int argc, const char** argv) {
+    if (argc < 2) {
+        rfDevConsolePrint(RF_CON_INFO, "Usage: warp <stage> [room] [spawn] [layer]");
+        rfDevConsolePrint(RF_CON_TEXT, "");
+        rfDevConsolePrint(RF_CON_INFO, "=== Overworld ===");
+        rfDevConsolePrint(RF_CON_TEXT, "  F_SP102  King Bulbin       F_SP103  Ordon Village");
+        rfDevConsolePrint(RF_CON_TEXT, "  F_SP104  Ordon Spring      F_SP108  Faron Woods");
+        rfDevConsolePrint(RF_CON_TEXT, "  F_SP109  HF South          F_SP110  HF East");
+        rfDevConsolePrint(RF_CON_TEXT, "  F_SP116  Castle Town       F_SP121  Lake Hylia");
+        rfDevConsolePrint(RF_CON_TEXT, "  F_SP200  Kakariko          F_SP113  Zora's Domain");
+        rfDevConsolePrint(RF_CON_INFO, "=== Dungeons ===");
+        rfDevConsolePrint(RF_CON_TEXT, "  D_MN05   Forest Temple     D_MN06   Goron Mines");
+        rfDevConsolePrint(RF_CON_TEXT, "  D_MN07   Lakebed Temple    D_MN08   Arbiter's Grounds");
+        rfDevConsolePrint(RF_CON_TEXT, "  D_MN09   Snowpeak Ruins    D_MN10   Temple of Time");
+        rfDevConsolePrint(RF_CON_TEXT, "  D_MN11   City in the Sky   D_MN11B  Palace of Twilight");
+        rfDevConsolePrint(RF_CON_TEXT, "  R_SP301  Hyrule Castle");
+        return;
+    }
+    const char* stage = argv[1];
+    int room = (argc > 2) ? atoi(argv[2]) : 0;
+    int spawn = (argc > 3) ? atoi(argv[3]) : 0;
+    int layer = (argc > 4) ? atoi(argv[4]) : -1;
+    rfDevConsolePrint(RF_CON_SUCCESS, "Warping to %s room=%d spawn=%d layer=%d", stage, room, spawn, layer);
+    dComIfGp_setNextStage(stage, (s16)spawn, (s8)room, (s8)layer);
+}
+
+void drawSceneChangerMenuItem(void) {
+    ImGui::MenuItem("Map Loader", nullptr, &showSceneChanger);
+}
+
+} // namespace cr::dev::map
+
+namespace {
+
+void cmdSceneChanger(int argc, const char** argv) {
+    (void)argc; (void)argv;
+    showSceneChanger = !showSceneChanger;
+    rfDevConsolePrint(RF_CON_SUCCESS, "Scene changer %s (requires F9 overlay)", showSceneChanger ? "opened" : "closed");
+}
+
+void cmdRespawn(int argc, const char** argv) {
+    (void)argc; (void)argv;
+    const char* stage = dComIfGp_getStartStageName();
+    s16 point = dComIfGp_getStartStagePoint();
+    s8 room = dComIfGp_getStartStageRoomNo();
+    s8 layer = dComIfGp_getStartStageLayer();
+    dComIfGp_setNextStage(stage, point, room, layer);
+    rfDevConsolePrint(RF_CON_SUCCESS, "Respawning at %s room=%d point=%d layer=%d", stage, room, point, layer);
+}
+
+bool resolveRoomWarp(const char* stageId, int roomNo, DevMapRoomWarp* out) {
+    if (!stageId || !out) {
+        return false;
+    }
+
+    const cr::dev::warptargets::ScanResult* mapScan = cr::dev::warptargets::Scan(stageId);
+    if (!mapScan || !mapScan->valid) {
+        return false;
+    }
+
+    for (int ri = 0; ri < mapScan->roomCount; ri++) {
+        const cr::dev::warptargets::RoomInfo& roomInfo = mapScan->rooms[ri];
+        if (roomInfo.roomNo != roomNo) {
+            continue;
+        }
+
+        const char* roomName = cr::dev::warptargets::RoomName(stageId, roomNo);
+        if (roomName && strstr(roomName, "(BUG)")) {
+            return false;
+        }
+
+        int warpLayer = 0;
+        int warpSpawn = 0;
+        int forcedLayer = cr::dev::warptargets::ForcedLayer(stageId, roomNo);
+        if (forcedLayer != -1) {
+            warpLayer = forcedLayer;
+            warpSpawn = cr::dev::warptargets::DefaultSpawn(stageId, roomNo);
+        } else if (roomInfo.layerCount > 0) {
+            warpLayer = roomInfo.layers[0].layerNo;
+            int defSpawn = cr::dev::warptargets::DefaultSpawn(stageId, roomNo);
+            bool foundSpawn = false;
+            for (int si = 0; si < roomInfo.layers[0].spawnCount; si++) {
+                if (roomInfo.layers[0].spawns[si] == defSpawn) {
+                    warpSpawn = defSpawn;
+                    foundSpawn = true;
+                    break;
+                }
+            }
+            if (!foundSpawn && roomInfo.layers[0].spawnCount > 0) {
+                warpSpawn = roomInfo.layers[0].spawns[0];
+            }
+        }
+
+        strncpy(out->stage, stageId, sizeof(out->stage) - 1);
+        out->stage[sizeof(out->stage) - 1] = '\0';
+        out->room = roomNo;
+        out->spawn = warpSpawn;
+        out->layer = warpLayer;
+        return true;
+    }
+
+    return false;
+}
+
+void executeWarp(const DevMapRoomWarp* warp) {
+    if (!warp) {
+        return;
+    }
+    dComIfGp_setNextStage(warp->stage, (s16)warp->spawn, (s8)warp->room, (s8)warp->layer);
+}
+
+int buildRoomWarpList(const char* const* stages, int stageCount, DevMapRoomWarp* out,
+                                  int maxOut) {
+    if (!stages || !out || maxOut <= 0) {
+        return 0;
+    }
+
+    int count = 0;
+    for (int si = 0; si < stageCount; si++) {
+        const cr::dev::warptargets::ScanResult* mapScan = cr::dev::warptargets::Rescan(stages[si]);
+        if (!mapScan || !mapScan->valid) {
+            continue;
+        }
+        for (int ri = 0; ri < mapScan->roomCount && count < maxOut; ri++) {
+            DevMapRoomWarp warp = {};
+            if (cr::dev::map::resolveRoomWarp(stages[si], mapScan->rooms[ri].roomNo, &warp)) {
+                out[count++] = warp;
+            }
+        }
+    }
+    return count;
+}
+}
+
+#endif
