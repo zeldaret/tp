@@ -732,7 +732,13 @@ static void wether_move_housi() {
 
             if (g_env_light.mpHousiPacket != NULL) {
                 if (dKy_darkworld_check() == true) {
-                    g_env_light.mpHousiPacket->mpResTex = (u8*)dComIfG_getObjectRes("Always", 0x5E);
+                    ResTIMG* img = (ResTIMG*)dComIfG_getObjectRes("Always", 0x5E);
+                    if (img != NULL && img->imageOffset == 0x20000000) {
+                        img->width = BSWAP16(img->width);
+                        img->height = BSWAP16(img->height);
+                        img->imageOffset = BSWAP32(img->imageOffset);
+                    }
+                    g_env_light.mpHousiPacket->mpResTex = (u8*)img;
                 } else {
                     if (g_env_light.field_0xea9 == 2) {
                         if (g_env_light.fishing_hole_season == 3) {
