@@ -534,7 +534,7 @@ int buildRoomWarpList(const char* const* stages, int stageCount, DevMapRoomWarp*
         }
         for (int ri = 0; ri < mapScan->roomCount && count < maxOut; ri++) {
             DevMapRoomWarp warp = {};
-            if (cr::dev::map::resolveRoomWarp(stages[si], mapScan->rooms[ri].roomNo, &warp)) {
+            if (resolveRoomWarp(stages[si], mapScan->rooms[ri].roomNo, &warp)) {
                 out[count++] = warp;
             }
         }
