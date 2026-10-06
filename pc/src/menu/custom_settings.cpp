@@ -74,6 +74,7 @@ static constexpr u64 TAG_VALUE_NEIGHBORS[MENU_VISIBLE_SLOTS][4] = {
     { J2D_TAG("menut319"), J2D_TAG("menut318"), J2D_TAG("menut317"), J2D_TAG("menut316") },
     { J2D_TAG("menut5a8"), J2D_TAG("menut5a7"), J2D_TAG("menut5a6"), J2D_TAG("menut5a5") },
 };
+static constexpr int BACKGROUND_PARENT     = 1;
 static constexpr int NEIGHBOR_PLUS_SHADOW  = 1;
 static constexpr int NEIGHBOR_MINUS_SHADOW = 3;
 
@@ -498,6 +499,7 @@ void dMenuCust_Settings_c::_create() {
         }
         mpParent[i]->scale(1.0f, 1.0f);
         mpParent[i]->setAlphaRate(1.0f);
+        mParentBase[i] = {mpParent[i]->getTranslateX(), mpParent[i]->getTranslateY()};
     }
 
     initSliderGeometry();
@@ -558,6 +560,7 @@ void dMenuCust_Settings_c::navPush(int idx) {
             });
             for (int i = 0; i < 2; i++)
                 mpHeaderTb[i]->setString(0x40, v.label);
+            startListTransition(1);
         } else {
             applyOptionChange(v, 1);
             if (v.onChange) v.onChange(0);
@@ -577,6 +580,7 @@ void dMenuCust_Settings_c::navPop() {
     const char* label = activeFrame().headerLabel;
     for (int i = 0; i < 2; i++)
         mpHeaderTb[i]->setString(0x40, label);
+    startListTransition(-1);
 
     updateAllSlotText();
     updateCursorPos();
@@ -802,6 +806,34 @@ void dMenuCust_Settings_c::setNeighborText(int slot, int firstPane, const char* 
     }
 }
 
+void dMenuCust_Settings_c::startListTransition(int dir) {
+    mListTransition = { LIST_SLIDE_FRAMES, dir };
+    updateListTransition();
+}
+
+void dMenuCust_Settings_c::updateListTransition() {
+    if (mListTransition.dir == 0)
+        return;
+
+    if (mListTransition.frames == 0) {
+        mListTransition = {};
+        updateCursorPos();
+        return;
+    }
+
+    mListTransition.frames--;
+    const f32 progress = 1.0f - static_cast<f32>(mListTransition.frames) / LIST_SLIDE_FRAMES;
+    const f32 offset = mListTransition.dir * LIST_SLIDE_DISTANCE * (1.0f - progress);
+    mListAlpha = progress;
+
+    for (int i = 0; i < 5; i++) {
+        if (i != BACKGROUND_PARENT && mpParent[i] != nullptr)
+            mpParent[i]->translate(mParentBase[i][0] + offset, mParentBase[i][1]);
+    }
+
+    updateCursorPos();
+}
+
 void dMenuCust_Settings_c::startValueSlide(int dir, const std::string& previousLabel) {
     const int slot = activeFrame().cursorSlot;
     if (slot < 0 || slot >= MENU_VISIBLE_SLOTS)
@@ -875,6 +907,7 @@ void dMenuCust_Settings_c::_move() {
 
     updateDpad();
     updateValueSlide();
+    updateListTransition();
 
     if (mStatus == MenuStatus::Confirm) {
         processConfirmInput();
@@ -1201,7 +1234,7 @@ void dMenuCust_Settings_c::_draw() {
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
         if (mpMenuSlider[i] != nullptr) {
-            mpMenuSlider[i]->draw(mFade);
+            mpMenuSlider[i]->draw(mFade * mListAlpha);
         }
     }
     if (mpSliderScreen != nullptr) {
@@ -1252,13 +1285,14 @@ void dMenuCust_Settings_c::applyFade() {
     if (mClosed)
         return;
 
-    for (CPaneMgr* pParent : mpParent) {
-        if (pParent != nullptr)
-            pParent->setAlphaRate(mFade);
+    const f32 alpha = mFade * mListAlpha;
+    for (int i = 0; i < 5; i++) {
+        if (mpParent[i] != nullptr)
+            mpParent[i]->setAlphaRate(i == BACKGROUND_PARENT ? mFade : alpha);
     }
 
     if (mpDrawCursor)
-        mpDrawCursor->setAlphaRate(mFade);
+        mpDrawCursor->setAlphaRate(alpha);
 }
 
 void dMenuCust_Settings_c::setDraw() {
@@ -1279,6 +1313,14 @@ void dMenuCust_Settings_c::scaleForAspect() {
     }
 }
 
+void dMenuCust_Settings_c::setRowVisible(int slot, bool visible) {
+    for (CPaneMgr* pPane : {mpMenuBarPane[slot], mpMenuSelBackPane[slot], mpMenuBarShadowPane[slot], mpMenuBarTextPane[slot]}) {
+        if (pPane == nullptr)
+            continue;
+        visible ? pPane->show() : pPane->hide();
+    }
+}
+
 void dMenuCust_Settings_c::updateAllSlotText() {
     finishValueSlide();
 
@@ -1296,6 +1338,8 @@ void dMenuCust_Settings_c::updateAllSlotText() {
 
         mpMenuSlider[slot]->mpCircle->hide();
         mpMenuSlider[slot]->mDrawLine = false;
+
+        setRowVisible(slot, occupied);
 
         if (!occupied) {
             for (int j = 0; j < 2; j++) {

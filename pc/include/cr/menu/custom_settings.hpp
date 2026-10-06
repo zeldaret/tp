@@ -32,6 +32,13 @@ enum DpadDir {
 };
 
 static constexpr int VALUE_SLIDE_FRAMES  = 5;
+static constexpr int LIST_SLIDE_FRAMES   = 6;
+static constexpr f32 LIST_SLIDE_DISTANCE = 56.0f; // again dont ask, this just looks the best
+
+struct ListTransitionState {
+    int frames = 0;
+    int dir    = 0;
+};
 
 struct ValueSlideState {
     int slot   = -1;
@@ -181,6 +188,8 @@ private:
     [[nodiscard]] int visibleListCount() const;
 
     void updateDpad();
+    void startListTransition(int dir);
+    void updateListTransition();
     void startValueSlide(int dir, const std::string& previousLabel);
     void updateValueSlide();
     void finishValueSlide();
@@ -213,6 +222,7 @@ private:
     void resetSliderHold();
     void modifyInputAcceleration(s16 accelStep, s16 accelPrewait, s16 repeatDelayX);
 
+    void setRowVisible(int slot, bool visible);
     void updateAllSlotText();
     void updateSlotText(int slot, const MenuOption* opt, bool isCategory);
     void updateCursorPos();
@@ -271,6 +281,9 @@ private:
     std::array<std::array<f32, 4>, MENU_VISIBLE_SLOTS> mValueNeighborBaseX = {};
     ValueSlideState mValueSlide;
     f32 mFade = 1.0f;
+    f32 mListAlpha = 1.0f;
+    ListTransitionState mListTransition;
+    std::array<std::array<f32, 2>, 5> mParentBase = {};
     bool mClosed = false;
 
     std::array<CPaneMgr*, MENU_VISIBLE_SLOTS> mpArrowL = {};
