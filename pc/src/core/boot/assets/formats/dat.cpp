@@ -316,6 +316,47 @@ bool SwapCamStyleDat(std::vector<uint8_t>& data)
     return true;
 }
 
+bool SwapSpecDat(std::vector<uint8_t>& data)
+{
+    if (data.size() >= 2) {
+        SwapInPlace(data.data() + 0x00, 2);
+    }
+    if (data.size() >= 4) {
+        SwapInPlace(data.data() + 0x02, 2);
+    }
+
+    size_t pos = 0x04;
+    while (pos + 4 <= data.size()) {
+        const uint32_t header = ReadBE32(data.data() + pos);
+        const uint8_t blockType = static_cast<uint8_t>((header >> 24) & 0xFF);
+        const uint32_t blockSize = header & 0x00FFFFFFu;
+
+        SwapInPlace(data.data() + pos, 4);
+
+        if (blockType == 0) {
+            return true;
+        }
+
+        const size_t payload = pos + 4;
+        if (payload + blockSize > data.size()) {
+            return false;
+        }
+
+        if (blockType == 1 || blockType == 2 || blockType == 4) {
+            if ((blockSize % 4) != 0) {
+                return false;
+            }
+            for (size_t off = 0; off < blockSize; off += 4) {
+                SwapInPlace(data.data() + payload + off, 4);
+            }
+        }
+
+        pos = payload + blockSize;
+    }
+
+    return true;
+}
+
 std::string ResourceName(const esfa::interface::AssetMeta& meta)
 {
     std::string name = meta.sourceFile.filename().string();
@@ -362,6 +403,8 @@ std::shared_ptr<esfa::interface::ParsedAsset> ParseDat(
         handled = SwapCamTypeDat(dat->data);
     } else if (name == "camstyle.dat") {
         handled = SwapCamStyleDat(dat->data);
+    } else if (name == "spec.dat") {
+        handled = SwapSpecDat(dat->data);
     }
 
     if (!handled) {

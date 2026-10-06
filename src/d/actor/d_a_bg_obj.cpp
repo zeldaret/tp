@@ -70,31 +70,9 @@ static const char* dummy() {
     return "spec.dat";
 }
 
-#if PLATFORM_PC
-static u32 dBgObj_specU32(const void* i_ptr) {
-    const u8* p = (const u8*)i_ptr;
-    return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | (u32)p[3];
-}
-
-static u16 dBgObj_specU16(const void* i_ptr) {
-    const u8* p = (const u8*)i_ptr;
-    return (u16)(((u32)p[0] << 8) | (u32)p[1]);
-}
-
-static f32 dBgObj_specF32(const void* i_ptr) {
-    u32 v = dBgObj_specU32(i_ptr);
-    f32 f;
-    memcpy(&f, &v, sizeof(f));
-    return f;
-}
-#define SPEC_U32(p) dBgObj_specU32(p)
-#define SPEC_U16(p) dBgObj_specU16(p)
-#define SPEC_F32(p) dBgObj_specF32(p)
-#else
 #define SPEC_U32(p) (*(u32*)(p))
 #define SPEC_U16(p) (*(u16*)(p))
 #define SPEC_F32(p) (*(f32*)(p))
-#endif
 
 u8* daBgObj_c::spec_data_c::initParticleBlock(u8* i_dataPtr) {
     mpParticleBlock = i_dataPtr;
