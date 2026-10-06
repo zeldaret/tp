@@ -74,7 +74,6 @@ static void drawCheatsPanel(void) {
 
         ImGui::Separator();
         ImGui::TextUnformatted("Fill Ammo & Lantern Oil");
-        int arrowsMax = dComIfGs_getArrowMax();
         if (ImGui::Button("Fill Ammo")) {
             for (int i = 0; i < dSv_player_item_c::BOMB_BAG_MAX; i++) {
                 int slot = SLOT_15 + i;
@@ -92,7 +91,7 @@ static void drawCheatsPanel(void) {
                     dComIfGs_setBombNum(i, bombMax);
                 }
             }
-            dComIfGs_setArrowNum(arrowsMax);
+            dComIfGs_setArrowNum(dComIfGs_getArrowMax());
             dComIfGs_setPachinkoNum(50);
         }
         ImGui::SameLine();
