@@ -2,12 +2,11 @@
 /**
  * @file dat.hpp
  *
- * Byte swapper for Courage-Reborn `.dat` files.
+ * Byte swapper for the Twilight Princess `.dat` containers.
  *
- * `.dat` is a catch-all extension whose layout depends entirely on the game, so
- * this registration is intentionally kept out of gcesfa's default format set
- * and lives with the game instead. The tables below describe the Twilight
- * Princess resources that need swapping.
+ * `.dat` is a game-defined extension; the reader/writer dispatches on the
+ * resource filename and byte-reverses the multi-byte fields of the known
+ * tables. All multi-byte integers in file streams are big-endian.
  */
 
 #include <cstdint>
@@ -25,7 +24,8 @@ public:
 };
 
 /// Registers the reader/writer for the Twilight Princess `.dat` resources
-/// (`field.dat`, `portal.dat`, `event_list.dat`, `camtype.dat`, `camstyle.dat`).
+/// (`field.dat`, `portal.dat`, `event_list.dat`, `camtype.dat`, `camstyle.dat`,
+/// `spec.dat`).
 void RegisterDat(esfa::interface::Registry& registry);
 
 } // namespace cr::assets

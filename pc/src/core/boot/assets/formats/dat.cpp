@@ -1,3 +1,18 @@
+/**
+ * @file dat.cpp
+ *
+ * In-place byte swapper for the Twilight Princess `.dat` containers.
+ *
+ * All multi-byte integers in file streams are big-endian:
+ *
+ *  - `field.dat`      - field map header plus stage, region and room tables
+ *  - `portal.dat`     - portal warp table
+ *  - `event_list.dat` - event actor, staff, cut, data and word tables
+ *  - `camtype.dat`    - camera type table
+ *  - `camstyle.dat`   - camera style table
+ *  - `spec.dat`       - special parameters
+ */
+
 #include "cr/boot/assets/formats/dat.hpp"
 
 #include <algorithm>
