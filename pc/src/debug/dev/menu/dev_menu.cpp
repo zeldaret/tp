@@ -9,6 +9,7 @@
 #include "d/d_s_menu.h"
 #include "d/d_kankyo.h"
 #include "cr/debug/dev/map_loader.hpp"
+#include "cr/debug/dev/save_states.hpp"
 
 namespace {
 static bool s_showCheatsPanel = false;
@@ -87,11 +88,13 @@ static void drawCheatsPanel(void) {
 void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
     cr::dev::map::drawSceneChangerMenuItem();
+    cr::dev::savestates::drawMenuItem();
 }
 
 static void drawHostOverlay(void) {
     drawCheatsPanel();
     cr::dev::map::drawSceneChangerPanel();
+    cr::dev::savestates::drawPanel();
 }
 
 namespace {
