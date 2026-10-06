@@ -4,9 +4,6 @@
  *
  * Byte swapper for the Twilight Princess `.dat` containers.
  *
- * `.dat` is a game-defined extension; the reader/writer dispatches on the
- * resource filename and byte-reverses the multi-byte fields of the known
- * tables. All multi-byte integers in file streams are big-endian.
  */
 
 #include <cstdint>
