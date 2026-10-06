@@ -8,9 +8,13 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_s_menu.h"
 #include "d/d_kankyo.h"
+#include "cr/debug/dev/map_loader.hpp"
+#include "cr/debug/dev/save_states.hpp"
 
+namespace {
 static bool s_showCheatsPanel = false;
 static bool s_infiniteRupees = false;
+}
 
 static s16 lifeMaxQuarters(void) {
     return (dComIfGs_getMaxLife() / 5) * 4;
@@ -81,25 +85,25 @@ static void drawCheatsPanel(void) {
     ImGui::End();
 }
 
-void pcDevDrawMenuItems(void) {
+void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
+    cr::dev::map::drawSceneChangerMenuItem();
+    cr::dev::savestates::drawMenuItem();
 }
 
-static void pcDevDrawHostOverlay(void) {
+static void drawHostOverlay(void) {
     drawCheatsPanel();
+    cr::dev::map::drawSceneChangerPanel();
+    cr::dev::savestates::drawPanel();
 }
 
 namespace {
 struct PcDevOverlayRegistrar {
     PcDevOverlayRegistrar() {
-        rfDevOverlaySetHostCallbacks(pcDevDrawHostOverlay, nullptr, pcDevDrawMenuItems);
+        rfDevOverlaySetHostCallbacks(drawHostOverlay, nullptr, drawMenuItems);
     }
 };
 PcDevOverlayRegistrar g_pcDevOverlayRegistrar;
 } // namespace
-
-#else
-
-void pcDevDrawMenuItems(void) {}
 
 #endif

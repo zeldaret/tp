@@ -56,6 +56,11 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/render.hpp"
+
+#if RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
+#include "cr/debug/dev/save_states.hpp"
+#endif
+
 #endif
 
 static int dScnPly_Create(scene_class*);
@@ -1085,6 +1090,17 @@ static int phase_00(dScnPly_c* i_this) {
 
     #if PLATFORM_WII
     g_rvlEnableExtraFramebufferCopy = true;
+    #endif
+
+    #if PLATFORM_PC && RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
+        cr::dev::savestates::PendingCameraRestore restore = cr::dev::savestates::getPendingCamRestore();
+        if (restore.valid) {
+            dComIfGs_getTurnRestart().setCameraEye(restore.eye);
+            dComIfGs_getTurnRestart().setCameraCtr(restore.center);
+            dComIfGs_getTurnRestart().setCameraUp(restore.up);
+            dComIfGs_getTurnRestart().setCameraFvy(restore.fvy);
+            restore.valid = false;
+        }
     #endif
 
     #if DEBUG
