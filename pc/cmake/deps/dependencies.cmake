@@ -38,7 +38,11 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/reservoir")
+CPMAddPackage(
+    NAME Reservoir
+    GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
+    GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
+)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
