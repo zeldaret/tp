@@ -73,6 +73,34 @@ static void drawCheatsPanel(void) {
         }
 
         ImGui::Separator();
+        ImGui::TextUnformatted("Fill Ammo & Lantern Oil");
+        int arrowsMax = dComIfGs_getArrowMax();
+        if (ImGui::Button("Fill Ammo")) {
+            for (int i = 0; i < dSv_player_item_c::BOMB_BAG_MAX; i++) {
+                int slot = SLOT_15 + i;
+                u8 bombType = dComIfGs_getItem(slot, false);
+
+                if (bombType == dItemNo_NONE_e) {
+                    continue;
+                }
+                else if (bombType == dItemNo_BOMB_BAG_LV1_e) {
+                    dComIfGs_setEmptyBombBagItemIn(dItemNo_NORMAL_BOMB_e, false);
+                    bombType = dItemNo_NORMAL_BOMB_e;
+                }
+                u8 bombMax = dComIfGs_getBombMax(bombType);
+                if (bombMax > 0) {
+                    dComIfGs_setBombNum(i, bombMax);
+                }
+            }
+            dComIfGs_setArrowNum(arrowsMax);
+            dComIfGs_setPachinkoNum(50);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Refill Oil")) {
+            dComIfGs_setOil(dComIfGs_getMaxOil());
+        }
+
+        ImGui::Separator();
         ImGui::TextUnformatted("Position");
         daPy_py_c* player = daPy_getPlayerActorClass();
         if (player) {
