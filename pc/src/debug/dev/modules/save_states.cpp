@@ -50,21 +50,6 @@ void saveSaveStatesToDisk(void) {
     fclose(f);
 }
 
-void loadSaveStatesFromDisk(void) {
-    const std::string& dir = Paths::GetUserDir().string();
-    char path[512];
-    snprintf(path, sizeof(path), "%s/save_states.bin", dir.c_str());
-    FILE* f = pc_fopen(path, "rb");
-    if (!f) return;
-    u32 magic = 0, version = 0;
-    fread(&magic,   sizeof(u32), 1, f);
-    fread(&version, sizeof(u32), 1, f);
-    if (magic == SAVESTATE_MAGIC && version == SAVESTATE_VERSION) {
-        fread(saveStates, sizeof(DevSaveState), SAVESTATE_SLOTS, f);
-    }
-    fclose(f);
-}
-
 static bool doSaveToSlot(int slot) {
     DevSaveState& st = saveStates[slot];
     const char* stageName = dComIfGp_getStartStageName();
@@ -260,4 +245,20 @@ PendingCameraRestore getPendingCamRestore() {
 void drawMenuItem(void) {
     ImGui::MenuItem("Save States", nullptr, &showSaveStates);
 }
+
+void loadFromDisk(void) {
+    const std::string& dir = Paths::GetUserDir().string();
+    char path[512];
+    snprintf(path, sizeof(path), "%s/save_states.bin", dir.c_str());
+    FILE* f = pc_fopen(path, "rb");
+    if (!f) return;
+    u32 magic = 0, version = 0;
+    fread(&magic,   sizeof(u32), 1, f);
+    fread(&version, sizeof(u32), 1, f);
+    if (magic == SAVESTATE_MAGIC && version == SAVESTATE_VERSION) {
+        fread(saveStates, sizeof(DevSaveState), SAVESTATE_SLOTS, f);
+    }
+    fclose(f);
+}
+
 }
