@@ -535,17 +535,29 @@ f32 mDoGph_gInf_c::m_scale = 1.0f;
 
 f32 mDoGph_gInf_c::m_invScale = 1.0f;
 
+#if PLATFORM_PC
+int mDoGph_gInf_c::m_maxX = FB_WIDTH_BASE;
+
+int mDoGph_gInf_c::m_maxY = FB_HEIGHT_BASE;
+#else
 int mDoGph_gInf_c::m_maxX = FB_WIDTH_BASE - 1;
 
 int mDoGph_gInf_c::m_maxY = FB_HEIGHT_BASE - 1;
+#endif
 
 int mDoGph_gInf_c::m_width = FB_WIDTH_BASE;
 
 int mDoGph_gInf_c::m_height = FB_HEIGHT_BASE;
 
+#if PLATFORM_PC
+f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH_BASE;
+
+f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT_BASE;
+#else
 f32 mDoGph_gInf_c::m_maxXF = FB_WIDTH_BASE - 1;
 
 f32 mDoGph_gInf_c::m_maxYF = FB_HEIGHT_BASE - 1;
+#endif
 
 f32 mDoGph_gInf_c::m_widthF = FB_WIDTH_BASE;
 
@@ -1266,10 +1278,16 @@ void mDoGph_gInf_c::bloom_c::draw() {
             GXPixModeSync();
             mDoGph_drawFilterQuad(1, 1);
             GXSetTexCopySrc(0, 0, FB_WIDTH / 4, FB_HEIGHT / 4);
+            #if PLATFORM_PC
+            void* zBufferTexEighth = (char*)zBufferTex +
+                                     GXGetTexBufferSize(FB_WIDTH / 4, FB_HEIGHT / 4, GX_TF_RGBA8, GX_FALSE, 0);
+            #else
+            void* zBufferTexEighth = zBufferTex;
+            #endif
             GXSetTexCopyDst(FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_TRUE);
-            GXCopyTex(zBufferTex, GX_FALSE);
+            GXCopyTex(zBufferTexEighth, GX_FALSE);
             GXTexObj auStack_e0;
-            GXInitTexObj(&auStack_e0, zBufferTex, FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
+            GXInitTexObj(&auStack_e0, zBufferTexEighth, FB_WIDTH / 8, FB_HEIGHT / 8, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
                          GX_FALSE);
             GXInitTexObjLOD(&auStack_c0, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                             GX_ANISO_1);

@@ -19,7 +19,8 @@ orig/*/*
 *.MAP
 
 # Build files
-build/
+*Build*/
+*build*/
 .ninja_*
 build.ninja
 
