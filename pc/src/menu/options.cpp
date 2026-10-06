@@ -1,6 +1,8 @@
 #include "cr/menu/menu_model.hpp"
 
+#include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/service_locator.hpp"
 
 #include <rainfall/render/rf/renderer.h>
 
@@ -24,6 +26,18 @@ std::vector<MenuItem> rebindOptions(RebindSource source) {
     return options;
 }
 
+constexpr float kNativeHeight = 448.0f;
+
+float scaleForHeight(int height) {
+    return static_cast<float>(height) / kNativeHeight;
+}
+
+void applyRenderScale(float) {
+    const float scale = Config::display.render_scale.value;
+    cr::platform::IPlatform* pPlatform = cr::core::service_locator::GetPlatform();
+    rfRendererSetRenderScale(pPlatform != nullptr ? pPlatform->ClampRenderScale(scale) : scale);
+}
+
 }  // namespace
 
 const std::vector<MenuItem>& rootItems() {
@@ -32,6 +46,38 @@ const std::vector<MenuItem>& rootItems() {
             MenuOption{{.label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
+            MenuOption{{.label = "Window Mode",
+                        .type = OptionType::Cycle,
+                        .choices = {"Windowed", "Borderless", "Fullscreen"},
+                        .rawValues = {0, 1, 2},
+                        .valuePtr = &Config::display.window_mode.value,
+                        .confirmOnChange = true,
+                        .onChange = [](float) { rfRendererSetWindowMode(Config::display.window_mode.value); }}},
+            MenuOption{{.label = "Render Resolution",
+                        .type = OptionType::Cycle,
+                        .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
+                        .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
+                        .fvaluePtr = &Config::display.render_scale.value,
+                        .onChange = applyRenderScale}},
+        }},
+
+        MenuCategory{"Audio", {
+            MenuOption{{.label = "Music Volume",
+                        .type = OptionType::Slider,
+                        .sliderMin = 0,
+                        .sliderMax = 100,
+                        .sliderStep = 5,
+                        .valuePtr = &Config::audio.music_vol.value,
+                        .isPercentage = true,
+                        .onChange = [](float) { cr::audio::applyConfig(); }}},
+            MenuOption{{.label = "SFX Volume",
+                        .type = OptionType::Slider,
+                        .sliderMin = 0,
+                        .sliderMax = 100,
+                        .sliderStep = 5,
+                        .valuePtr = &Config::audio.sfx_vol.value,
+                        .isPercentage = true,
+                        .onChange = [](float) { cr::audio::applyConfig(); }}},
         }},
 
         MenuCategory{"Input", {
