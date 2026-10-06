@@ -38,6 +38,8 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/reservoir")
+
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 unset(ZLIB_CONF_WRITTEN CACHE)

@@ -7,3 +7,6 @@
 [submodule "pc/external/gcesfa"]
 	path = pc/external/gcesfa
 	url = https://github.com/linifadomra/gcesfa
+[submodule "pc/external/reservoir"]
+	path = pc/external/reservoir
+	url = https://github.com/Linifadomra/Reservoir

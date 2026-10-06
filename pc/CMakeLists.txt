@@ -60,6 +60,7 @@ endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/game.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 
 # =============================================================================
 # Target - Executable & App Bundle
@@ -207,6 +208,7 @@ target_link_libraries(courage PRIVATE
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
     fmt::fmt
+    Reservoir::Reservoir
 )
 
 if(APPLE)

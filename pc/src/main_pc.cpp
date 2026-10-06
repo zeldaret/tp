@@ -26,6 +26,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/mod/texture_pack.hpp"
+#include "cr/patching/blo_patcher.hpp"
 #include "cr/debug/dev/save_states.hpp"
 
 #include "dolphin/dvd.h"
@@ -175,6 +176,7 @@ int main(int argc, char* argv[]) {
     cr::rf::initCard();
 
     cr::texpack::init();
+    cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
 
     runStaticInit();
