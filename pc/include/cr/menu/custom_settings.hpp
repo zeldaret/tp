@@ -83,7 +83,7 @@ struct SliderInputState {
 class dMenu_Slider {
 public:
     dMenu_Slider();
-    void draw();
+    void draw(f32 alphaRate);
 
     void initSliderPos() {
         f32 distFromStart = mpCircle->getPosX() - mInitPosX;
@@ -147,6 +147,7 @@ public:
     }
 
     void setDraw();
+    void setFade(f32 fade);
     virtual void draw() override { _draw(); }
 
 private:
@@ -217,6 +218,7 @@ private:
     void updateCursorPos();
     void updateConfirmText();
     void drawArrows();
+    void applyFade();
 
     void scaleForAspect();
 
@@ -268,6 +270,8 @@ private:
     std::array<std::array<J2DTextBox*, 4>, MENU_VISIBLE_SLOTS> mpValueNeighborTb = {};
     std::array<std::array<f32, 4>, MENU_VISIBLE_SLOTS> mValueNeighborBaseX = {};
     ValueSlideState mValueSlide;
+    f32 mFade = 1.0f;
+    bool mClosed = false;
 
     std::array<CPaneMgr*, MENU_VISIBLE_SLOTS> mpArrowL = {};
     std::array<CPaneMgr*, MENU_VISIBLE_SLOTS> mpArrowR = {};

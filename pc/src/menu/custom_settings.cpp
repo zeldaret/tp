@@ -39,9 +39,9 @@ dMenu_Slider::dMenu_Slider() {
     mSettingMax = 100;
 }
 
-void dMenu_Slider::draw() {
+void dMenu_Slider::draw(f32 alphaRate) {
     if (mDrawLine) {
-        mpBlackLine->setAlpha(0xFF);
+        mpBlackLine->setAlpha(static_cast<u8>(0xFF * alphaRate));
         mpBlackLine->draw(mLineX, mLineY, mLineWidth, 2.0f, false, false, false);
     }
 }
@@ -249,6 +249,7 @@ void dMenuCust_Settings_c::_delete() {
 }
 
 void dMenuCust_Settings_c::_close() {
+    mClosed = true;
     Config::WriteConfig();
     for (int i = 0; i < 4; i++) {
         if (mpParent[i] == nullptr)
@@ -1185,6 +1186,8 @@ void dMenuCust_Settings_c::_draw() {
 
     scaleForAspect();
 
+    applyFade();
+
     cr::render::ortho::fullWidthOrtho(ctx);
     mpBlackTex->setAlpha(0xFF);
     mpBlackTex->draw(0.0f, 0.0f, 640.0f, 480.0f, false, false, false);
@@ -1198,7 +1201,7 @@ void dMenuCust_Settings_c::_draw() {
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
         if (mpMenuSlider[i] != nullptr) {
-            mpMenuSlider[i]->draw();
+            mpMenuSlider[i]->draw(mFade);
         }
     }
     if (mpSliderScreen != nullptr) {
@@ -1239,6 +1242,23 @@ void dMenuCust_Settings_c::_draw() {
         mYesNoTexAnmFrame = (mYesNoTexAnmFrame + 2) % mpYesNoCurWakuTexAnm->getFrameMax();
         mpYesNoCurWakuTexAnm->setFrame(mYesNoTexAnmFrame);
     }
+}
+
+void dMenuCust_Settings_c::setFade(f32 fade) {
+    mFade = fade;
+}
+
+void dMenuCust_Settings_c::applyFade() {
+    if (mClosed)
+        return;
+
+    for (CPaneMgr* pParent : mpParent) {
+        if (pParent != nullptr)
+            pParent->setAlphaRate(mFade);
+    }
+
+    if (mpDrawCursor)
+        mpDrawCursor->setAlphaRate(mFade);
 }
 
 void dMenuCust_Settings_c::setDraw() {
@@ -1427,7 +1447,7 @@ void dMenuCust_Settings_c::updateCursorPos() {
 }
 
 void dMenuCust_Settings_c::drawArrows() {
-    if (mStatus != MenuStatus::Active || mpMeterArrows == nullptr || atCategoryList() || visibleListCount() == 0)
+    if (mFade < 1.0f || mStatus != MenuStatus::Active || mpMeterArrows == nullptr || atCategoryList() || visibleListCount() == 0)
         return;
 
     const OptionType type = activeOption().type;
