@@ -25,6 +25,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/core/render/render.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
 #include "cr/debug/dev/save_states.hpp"
@@ -72,6 +73,7 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
         if (dt > 0.25f) dt = 0.25f;*/
 
         cr::input::Tick();
+        cr::render::tickViewport();
 
         float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
         lastTickNs = frameStart;
