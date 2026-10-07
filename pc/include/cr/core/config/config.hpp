@@ -76,6 +76,7 @@ struct EnhancementConfig {
     ConfigEntry<int> water_tex         = CONFIG_ENTRY("water_tex", 0);
     ConfigEntry<bool> mirror_mode      = CONFIG_ENTRY_BOOLEAN("mirror_mode");
     ConfigEntry<bool> show_fps_counter = CONFIG_ENTRY_BOOLEAN("show_fps_counter");
+    ConfigEntry<float> fps_counter_scale = CONFIG_ENTRY("fps_counter_scale", 1.0f);
     ConfigEntry<bool> draw_map_outline = { "draw_map_outline", true };
 
     /* MOVEMENT */
@@ -143,6 +144,7 @@ struct EnhancementConfig {
             water_tex,
             mirror_mode,
             show_fps_counter,
+            fps_counter_scale,
             draw_map_outline,
 
             /* MOVEMENT */
@@ -274,9 +276,13 @@ struct GameConfig {
     const char* header = "game";
     /** OS language id (0–6), or -1 to match system locale from available ROM packs. */
     ConfigEntry<int> language = CONFIG_ENTRY("language", -1);
+    ConfigEntry<bool> play_style_chosen = CONFIG_ENTRY_BOOLEAN("play_style_chosen");
+    ConfigEntry<int> creact_mode = CONFIG_ENTRY("creact_mode", 0);
+    ConfigEntry<float> creact_ui_scale = CONFIG_ENTRY("creact_ui_scale", 1.0f);
+    ConfigEntry<int> ui_form_factor = CONFIG_ENTRY("ui_form_factor", 0);
 
     auto entries() {
-        return std::tie(language);
+        return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor);
     }
 };
 
