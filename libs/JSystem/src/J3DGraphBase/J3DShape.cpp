@@ -221,7 +221,7 @@ void J3DShape::loadVtxArray() const {
     }
 
 #if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(GX_FALSE);
+    GXSetArrayNativeEndian_PC(GX_TRUE);
 #endif
 
     GXSetArray(GX_VA_POS, j3dSys.getVtxPos(), posStride);
@@ -345,7 +345,7 @@ void J3DShape::makeVtxArrayCmd() {
     }
 
 #if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(GX_FALSE);
+    GXSetArrayNativeEndian_PC(GX_TRUE);
 #endif
 
     for (u32 i = 0; i < 12; i++) {
@@ -458,7 +458,7 @@ void J3DShape::draw() const {
 void J3DShape::simpleDraw() const {
     resetVcdVatCache();
 #if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(GX_FALSE);
+    GXSetArrayNativeEndian_PC(GX_TRUE);
 #endif
     loadPreDrawSetting();
     J3DShapeMtx::setCurrentPipeline((mFlags & 0x1C) >> 2);
