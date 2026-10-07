@@ -220,6 +220,10 @@ bool runGCESFA(const std::filesystem::path& dir) {
 
     cr::assets::RegisterDat(cr::assets::registry);
 
+    if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::Complete) {
+        return true;
+    }
+
     gcesfa::search::SearchConfig searchConfig;
     searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
         return {false, ""};

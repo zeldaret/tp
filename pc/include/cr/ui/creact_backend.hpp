@@ -6,26 +6,26 @@
 #include <string>
 
 namespace cr::ui {
-struct SurfaceMetrics {
-    int logicalWidth = 0;
-    int logicalHeight = 0;
-    float scale = 1.0f;
+    struct SurfaceMetrics {
+        int logicalWidth = 0;
+        int logicalHeight = 0;
+        float scale = 1.0f;
 
-    bool valid() const { return logicalWidth > 0 && logicalHeight > 0; }
+        bool valid() const { return logicalWidth > 0 && logicalHeight > 0; }
 
-    bool operator==(const SurfaceMetrics& other) const {
-        return logicalWidth == other.logicalWidth && logicalHeight == other.logicalHeight &&
-               scale == other.scale;
-    }
+        bool operator==(const SurfaceMetrics &other) const {
+            return logicalWidth == other.logicalWidth && logicalHeight == other.logicalHeight &&
+                   scale == other.scale;
+        }
 
-    bool operator!=(const SurfaceMetrics& other) const { return !(*this == other); }
-};
+        bool operator!=(const SurfaceMetrics &other) const { return !(*this == other); }
+    };
 
-SurfaceMetrics readSurfaceMetrics();
+    SurfaceMetrics readSurfaceMetrics(float uiScale);
 
-float readDisplayRefreshRate();
+    float readDisplayRefreshRate();
 
-bool describeRainfallBackend(creact::Host::CreateInfo& info, std::string& error);
-}  // namespace cr::ui
+    bool describeRainfallBackend(creact::Host::CreateInfo &info, std::string &error);
+} // namespace cr::ui
 
 #endif

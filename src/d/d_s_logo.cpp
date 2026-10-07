@@ -37,6 +37,7 @@
 
 #if PLATFORM_PC
 #include "cr/utility/log.hpp"
+#include "cr/ui/saves.hpp"
 #include "cr/core/render/render.hpp"
 CR_FILENAME_LOGGER();
 #endif
@@ -786,6 +787,10 @@ void dScnLogo_c::dvdWaitDraw() {
 
 void dScnLogo_c::nextSceneChange() {
     if (!mDoRst::isReset()) {
+        #if PLATFORM_PC
+        if (cr::ui::saves::startPendingLoad(this))
+            return;
+        #endif
         if (!isOpeningCut())
         {
             dComIfG_changeOpeningScene(this, fpcNm_OPENING_SCENE_e);

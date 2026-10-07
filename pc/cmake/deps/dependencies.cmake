@@ -43,6 +43,14 @@ CPMAddPackage(
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
     GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
 )
+if(CR_UI_CREACT)
+    CPMAddPackage(
+        NAME rapidjson
+        GITHUB_REPOSITORY Tencent/rapidjson
+        GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
+        DOWNLOAD_ONLY YES
+    )
+endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 

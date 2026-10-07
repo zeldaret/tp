@@ -183,9 +183,12 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 if(CR_UI_CREACT)
     target_link_libraries(courage PRIVATE creact)
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
+    target_include_directories(courage PRIVATE
+        ${rapidjson_SOURCE_DIR}/include)
 
     if(TARGET cr_creact_ui_dist)
         add_dependencies(courage cr_creact_ui_dist)
+        set_property(TARGET courage APPEND PROPERTY LINK_DEPENDS "${CR_UI_STAMP}")
     endif()
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -196,14 +199,13 @@ if(CR_UI_CREACT)
         set(_cr_ui_target_dir "$<TARGET_FILE_DIR:courage>/ui")
     endif()
 
-    add_custom_target(cr_stage_ui ALL
+    add_custom_command(TARGET courage POST_BUILD
         COMMAND ${CMAKE_COMMAND}
             -DUI_DIST_DIR=${CR_UI_DIST_DIR}
             -DUI_TARGET_DIR=${_cr_ui_target_dir}
             -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
         VERBATIM)
-    add_dependencies(cr_stage_ui courage)
 endif()
 
 # =============================================================================

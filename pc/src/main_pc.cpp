@@ -12,11 +12,13 @@
 #include <SDL3/SDL_main.h>
 #endif
 #if PLATFORM_IOS
-static int ios_main(int argc, char* argv[]);
+static int ios_main(int argc, char *argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
 #include "rainfall/dev/overlay.h"
+
+#include <algorithm>
 
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -34,6 +36,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/frames/frame_pacer.hpp"
 #include "cr/interp/interp.hpp"
 #include "cr/debug/dev/save_states.hpp"
+#include "cr/core/settings/settings.hpp"
 
 #include "dolphin/dvd.h"
 #include "dolphin/vi/vifuncs.h"
@@ -45,6 +48,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/service_locator.hpp"
 #if CR_UI_CREACT
 #include "cr/ui/overlay.hpp"
+#include "cr/ui/session.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -65,79 +69,129 @@ void runStaticInit() {
 extern "C" bool s_turboInput;
 
 namespace {
+    constexpr uint64_t kIdlePollNs = 8000000ULL;
+    constexpr int MAX_TICKS_PER_FRAME = 4;
 
-constexpr int MAX_TICKS_PER_FRAME = 4;
-
-void runFrames(cr::core::FramePacer& rPacer) {
-    using cr::core::SIM_FRAME_NS;
-
-    uint64_t lastNs = rPacer.beginFrame();
-    uint64_t accumulator = SIM_FRAME_NS;
-
-    while (rfRendererProcessEvents()) {
-        const uint64_t frameStart = rPacer.beginFrame();
-        const bool interpolating = Config::display.frame_interpolation.value;
-        const bool turbo = s_turboInput;
-
-        const uint64_t delta = frameStart - lastNs;
-        lastNs = frameStart;
-
-        rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
-        if (interpolating) {
-            const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
-            accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
-        } else {
-            accumulator = SIM_FRAME_NS;
-        }
-
-        cr::render::tickViewport();
-        cr::discord::tick();
-
-        const float dtSeconds = std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f);
+    bool gameRunning() {
 #if CR_UI_CREACT
-        cr::ui::overlay().tick(dtSeconds);
+        return cr::ui::phase() == cr::ui::Phase::Game;
+#else
+        return true;
 #endif
-        cr::mod::tickIdle(dtSeconds);
+    }
 
-        VIWaitForRetrace();
-        rfRendererBeginFrame();
-        cr::mod::preFrame(dtSeconds);
+    bool exitRequested() {
+#if CR_UI_CREACT
+        return cr::ui::exitRequested();
+#else
+        return false;
+#endif
+    }
 
-        bool ticked = false;
-        for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
-            accumulator -= SIM_FRAME_NS;
-            cr::render::clearAspectOverride();
-            cr::input::Tick();
-            tp_tick();
-            ticked = true;
+    void presentOverlayOnly(cr::platform::IPlatform &platform, uint64_t frameStart) {
+#if CR_UI_CREACT
+        cr::ui::Overlay &ui = cr::ui::overlay();
+        if (ui.needsRedraw()) {
+            rfRendererBeginFrame();
+            rfRendererEndFrame();
         }
-        if (accumulator >= SIM_FRAME_NS) {
-            accumulator = 0;
+        const double intervalNs = ui.frameIntervalSeconds() * 1.0e9;
+        const double deadlineNs = static_cast<double>(ui.nextDeadlineSeconds()) * 1.0e9;
+        const double waitNs = std::clamp(deadlineNs, intervalNs,
+                                         (std::max)(intervalNs, static_cast<double>(kIdlePollNs)));
+        const uint64_t wakeNs = frameStart + static_cast<uint64_t>(waitNs);
+        const uint64_t now = platform.GetTickNS();
+        if (now < wakeNs) {
+            platform.DelayNS(wakeNs - now);
         }
+#else
+        (void) platform;
+        (void) frameStart;
+#endif
+    }
 
-        const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
-        tp_draw(alpha, ticked);
-        cr::mod::postFrame();
-        rfRendererEndFrame();
+    void runFrames(int argc, char* argv[], cr::platform::IPlatform& platform, cr::core::FramePacer& rPacer) {
+        using cr::core::SIM_FRAME_NS;
 
-        rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
-        rPacer.endFrame(frameStart);
+        bool gameInitialized = false;
+        uint64_t lastNs = rPacer.beginFrame();
+        uint64_t accumulator = SIM_FRAME_NS;
+
+        while (rfRendererProcessEvents() && !exitRequested()) {
+            const uint64_t frameStart = rPacer.beginFrame();
+            const bool interpolating = Config::display.frame_interpolation.value;
+            const bool turbo = s_turboInput;
+
+            const uint64_t delta = frameStart - lastNs;
+            lastNs = frameStart;
+
+            const float dtSeconds = std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f);
+#if CR_UI_CREACT
+            cr::ui::overlay().tick(dtSeconds);
+#endif
+            cr::mod::tickIdle(dtSeconds);
+
+            const bool running = gameRunning();
+            if (!running) {
+                presentOverlayOnly(platform, frameStart);
+            }
+
+            if (!gameInitialized) {
+                tp_init(argc, argv);
+                rfRendererSetVSync(Config::display.vsync.value);
+                gameInitialized = true;
+            }
+
+            if (!running) {
+                continue;
+            }
+
+            rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
+            if (interpolating) {
+                const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
+                accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
+            } else {
+                accumulator = SIM_FRAME_NS;
+            }
+
+            cr::render::tickViewport();
+            cr::discord::tick();
+
+            VIWaitForRetrace();
+            rfRendererBeginFrame();
+            cr::mod::preFrame(dtSeconds);
+
+            bool ticked = false;
+            for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
+                accumulator -= SIM_FRAME_NS;
+                cr::render::clearAspectOverride();
+                cr::input::Tick();
+                tp_tick();
+                ticked = true;
+            }
+            if (accumulator >= SIM_FRAME_NS) {
+                accumulator = 0;
+            }
+
+            const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
+            tp_draw(alpha, ticked);
+            cr::mod::postFrame();
+            rfRendererEndFrame();
+
+            rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
+            rPacer.endFrame(frameStart);
+        }
     }
 }
 
-}  // namespace
-
-void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
-    tp_init(argc, argv);
-
-    rfRendererSetVSync(Config::display.vsync.value);
-
+void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platform) {
     const bool interpolate = Config::display.frame_interpolation.value;
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
     cr::interp::setEnabled(interpolate);
-    runFrames(pacer);
+    runFrames(argc, argv, *platform, pacer);
 
     cr::mod::shutdown();
+    cr::settings::save();
 #if CR_UI_CREACT
     cr::ui::overlay().close();
 #endif
@@ -145,15 +199,17 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
 }
 
 #if PLATFORM_ANDROID
-extern "C" int SDL_main(int argc, char* argv[]);
-int SDL_main(int argc, char* argv[]) {
+extern "C" int SDL_main(int argc, char *argv[]);
+int SDL_main(int argc, char *argv[]) {
+
 #elif PLATFORM_IOS
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
     return SDL_RunApp(argc, argv, ios_main, NULL);
 }
-static int ios_main(int argc, char* argv[]) {
+static int ios_main(int argc, char *argv[]) {
+
 #else
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
 #endif
 
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -180,6 +236,7 @@ int main(int argc, char* argv[]) {
     cr::args::Config config = cr::args::parse(argc, argv);
 
     if (!Config::ConfigExists()) {
+        Config::input.resetDefaults();
         Config::WriteConfig();
     } else {
         Config::ParseConfig();
@@ -212,10 +269,10 @@ int main(int argc, char* argv[]) {
     cr::ui::overlay().installHooks(rfConfig);
 #endif
 
-	rfRendererSetClipDepthRemapEnabled(1);
-	if (!rfRendererInit(&rfConfig)) {
-		exit(1);
-	}
+    rfRendererSetClipDepthRemapEnabled(1);
+    if (!rfRendererInit(&rfConfig)) {
+        exit(1);
+    }
 
     rfRendererSetVSync(Config::display.vsync.value);
     rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
@@ -228,8 +285,16 @@ int main(int argc, char* argv[]) {
     cr::ui::Overlay::Config uiConfig;
     uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
     uiConfig.bundleCachePath = Paths::UserDirFolder(Config::paths.shader_cache) / "ui.bundle.qbc";
-    if (!cr::ui::overlay().open(uiConfig)) {
+    const int creactMode = Config::game.creact_mode.value;
+    if (creactMode == 2) {
+        cr::ui::enterGame();
+    } else if (!cr::ui::overlay().open(uiConfig)) {
         LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
+        cr::ui::enterGame();
+    } else if (creactMode == 1) {
+        cr::ui::enterGame();
+    } else {
+        cr::ui::overlay().setVisible(true);
     }
 #endif
 
