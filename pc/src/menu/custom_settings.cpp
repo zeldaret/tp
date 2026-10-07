@@ -25,7 +25,7 @@
 
 #include "Z2AudioLib/Z2SeMgr.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
-
+#include "cr/core/settings/settings.hpp"
 #include "rainfall/input/backend/input_backend.h"
 
 #include "cr/core/render/ortho.hpp"
@@ -53,6 +53,16 @@ void dMenu_Slider::draw(f32 alphaRate) {
         const f32 extend = wide ? 10.0f : 0.0f; // awesome 10 pixel left extention for the slider
         mpBlackLine->draw(mLineX - extend, mLineY, mLineWidth * (wide ? 1.23f : 1.0f) + extend, 2.0f, false, false, false); // line width
     }
+}
+
+static void commitOption(const MenuOption& opt, float newVal) {
+    const void* target = opt.boolPtr  ? static_cast<const void*>(opt.boolPtr)
+                       : opt.valuePtr ? static_cast<const void*>(opt.valuePtr)
+                                      : static_cast<const void*>(opt.fvaluePtr);
+    if (target != nullptr)
+        cr::settings::commit(target);
+    if (opt.onChange)
+        opt.onChange(newVal);
 }
 
 static constexpr u64 TAG_FLAME[MENU_VISIBLE_SLOTS] = {
@@ -621,7 +631,7 @@ void dMenuCust_Settings_c::navPush(int idx) {
             startListTransition(1);
         } else {
             applyOptionChange(v, 1);
-            if (v.onChange) v.onChange(0);
+            commitOption(v, 0);
             seConfirm();
         }
     }, item);
@@ -1049,8 +1059,8 @@ void dMenuCust_Settings_c::processOptionListInput() {
             const std::string previousLabel = previous ? previous : "";
 
             int newVal = applyOptionChange(opt, dir);
-            if (newVal >= 0 && opt.onChange)
-                opt.onChange(newVal);
+            if (newVal >= 0)
+                commitOption(opt, newVal);
 
             seChange();
             updateAllSlotText();
@@ -1072,8 +1082,7 @@ void dMenuCust_Settings_c::processOptionListInput() {
 
             if (shouldTick) {
                 float newVal = opt.sliderAdvance(mSliderInput.dir);
-                if (opt.onChange)
-                    opt.onChange(newVal);
+                commitOption(opt, newVal);
                 seChange();
                 updateAllSlotText();
             }
@@ -1089,7 +1098,7 @@ void dMenuCust_Settings_c::processOptionListInput() {
         const MenuOption& opt = activeOption();
         if (opt.type == OptionType::Action) {
             seConfirm();
-            if (opt.onChange) opt.onChange(0);
+            commitOption(opt, 0);
         } else if (opt.type == OptionType::Rebind) {
             seConfirm();
             openRebindDialog(opt);
@@ -1119,8 +1128,7 @@ int dMenuCust_Settings_c::applyOptionChange(const MenuOption& opt, int dir) {
             if (opt.fvaluePtr || opt.valuePtr) {
                 const float newVal = opt.sliderAdvance(dir);
                 result = 0;
-                if (opt.onChange)
-                    opt.onChange(newVal);
+                commitOption(opt, newVal);
             }
             break;
         case OptionType::Action:
@@ -1144,8 +1152,7 @@ void dMenuCust_Settings_c::updateSliderHold(int dir) {
 
         const MenuOption& opt = activeOption();
         float newVal = opt.sliderAdvance(dir);
-        if (opt.onChange)
-            opt.onChange(newVal);
+        commitOption(opt, newVal);
         seChange();
         updateAllSlotText();
     }
@@ -1222,8 +1229,7 @@ void dMenuCust_Settings_c::revertConfirmChange() {
     if (opt.boolPtr)
         *opt.boolPtr  = mConfirm.snapshotBool;
 
-    if (opt.onChange)
-        opt.onChange(mConfirm.snapshotInt);
+    commitOption(opt, mConfirm.snapshotInt);
 
     mConfirm = {};
     mStatus  = MenuStatus::Active;

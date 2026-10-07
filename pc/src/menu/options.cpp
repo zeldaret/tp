@@ -1,9 +1,7 @@
 #include "cr/core/render/render.hpp"
 #include "cr/menu/menu_model.hpp"
 
-#include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
-#include "cr/core/service_locator.hpp"
 #include "cr/interp/interp.hpp"
 #include "m_Do/m_Do_Reset.h"
 #include "d/d_drawlist.h"
@@ -40,12 +38,6 @@ float scaleForHeight(int height) {
     return static_cast<float>(height) / kNativeHeight;
 }
 
-void applyRenderScale(float) {
-    const float scale = Config::display.render_scale.value;
-    cr::platform::IPlatform* pPlatform = cr::core::service_locator::GetPlatform();
-    rfRendererSetRenderScale(pPlatform != nullptr ? pPlatform->ClampRenderScale(scale) : scale);
-}
-
 }  // namespace
 
 const std::vector<MenuItem>& rootItems() {
@@ -53,8 +45,7 @@ const std::vector<MenuItem>& rootItems() {
         MenuCategory{"Display", {
             MenuOption{{
                         .label = "VSync Enabled",
-                        .boolPtr = &Config::display.vsync.value,
-                        .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
+                        .boolPtr = &Config::display.vsync.value}},
             MenuOption{{
                         .label = "Frame Interpolation",
                         .type = OptionType::Toggle,
@@ -83,8 +74,7 @@ const std::vector<MenuItem>& rootItems() {
                         .choices = {"Windowed", "Borderless", "Fullscreen"},
                         .rawValues = {0, 1, 2},
                         .valuePtr = &Config::display.window_mode.value,
-                        .confirmOnChange = true,
-                        .onChange = [](float) { rfRendererSetWindowMode(Config::display.window_mode.value); }}},
+                        .confirmOnChange = true}},
             #endif
             MenuOption{{
                         .label = "Render Resolution",
@@ -96,8 +86,7 @@ const std::vector<MenuItem>& rootItems() {
                         .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
                         .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
                         #endif
-                        .fvaluePtr = &Config::display.render_scale.value,
-                        .onChange = applyRenderScale}},
+                        .fvaluePtr = &Config::display.render_scale.value}},
             MenuOption{{.label = "Shadow Quality",
                         .type = OptionType::Cycle,
                         .choices = {"Low", "Normal", "High", "Ultra"},
@@ -127,8 +116,7 @@ const std::vector<MenuItem>& rootItems() {
                         .sliderMax = 100,
                         .sliderStep = 5,
                         .valuePtr = &Config::audio.music_vol.value,
-                        .isPercentage = true,
-                        .onChange = [](float) { cr::audio::applyConfig(); }}},
+                        .isPercentage = true}},
             MenuOption{{
                         .label = "SFX Volume",
                         .type = OptionType::Slider,
@@ -136,8 +124,7 @@ const std::vector<MenuItem>& rootItems() {
                         .sliderMax = 100,
                         .sliderStep = 5,
                         .valuePtr = &Config::audio.sfx_vol.value,
-                        .isPercentage = true,
-                        .onChange = [](float) { cr::audio::applyConfig(); }}},
+                        .isPercentage = true}},
         }},
 
         MenuCategory{"Input", {
@@ -150,20 +137,14 @@ const std::vector<MenuItem>& rootItems() {
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.01f,
-                            .fvaluePtr = &Config::input.deadzone_left,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                            }}},
+                            .fvaluePtr = &Config::input.deadzone_left}},
                 MenuOption{{
                             .label = "Right Stick Deadzone",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.01f,
-                            .fvaluePtr = &Config::input.deadzone_right,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                            }}},
+                            .fvaluePtr = &Config::input.deadzone_right}},
                 MenuOption{{.label = "Virtual Notches",
                             .boolPtr = &Config::input.virtual_notches,
                             .onChange = [](float) {
@@ -219,21 +200,14 @@ const std::vector<MenuItem>& rootItems() {
             MenuCategory{"Mouse", {
                 MenuOption{{
                             .label = "Mouse Input Enabled",
-                            .boolPtr = &Config::input.mouse_mode,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                                Config::WriteConfig();
-                            }}},
+                            .boolPtr = &Config::input.mouse_mode}},
                 MenuOption{{
                             .label = "Mouse Sensitivity",
                             .type = OptionType::Slider,
                             .sliderMin = 0.1f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.05f,
-                            .fvaluePtr = &Config::input.mouse_sensitivity,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                            }}},
+                            .fvaluePtr = &Config::input.mouse_sensitivity}},
             }},
             MenuOption{{
                     .label = "Background Input",
