@@ -302,6 +302,10 @@ void mDoGph_gInf_c::create() {
 
     JFWDisplay::getManager()->setDrawDoneMethod(JFWDisplay::UNK_METHOD_1);
 
+    #if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_TRUE);
+    #endif
+
     JUTFader* faderPtr = JKR_NEW JUTFader(0, 0, JUTVideo::getManager()->getRenderMode()->fbWidth,
                                       JUTVideo::getManager()->getRenderMode()->efbHeight,
                                       JUtility::TColor(0, 0, 0, 0));

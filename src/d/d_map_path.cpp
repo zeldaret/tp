@@ -295,9 +295,6 @@ void dDrawPath_c::rendering(dDrawPath_c::floor_class const* p_floor) {
 void dDrawPath_c::rendering(dDrawPath_c::room_class const* room) {
     JUT_ASSERT(1043, room != NULL);
     if (room != NULL) {
-#if PLATFORM_PC
-        GXSetArrayNativeEndian_PC(true);
-#endif
         GXSetArray(GX_VA_POS, room->mpFloatData, 8);
         floor_class* floor = room->mpFloor;
 
@@ -309,9 +306,6 @@ void dDrawPath_c::rendering(dDrawPath_c::room_class const* room) {
                 floor++;
             }
         }
-#if PLATFORM_PC
-        GXSetArrayNativeEndian_PC(false);
-#endif
     }
 }
 

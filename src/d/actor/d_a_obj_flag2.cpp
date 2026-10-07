@@ -274,15 +274,9 @@ void FlagCloth_c::draw() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_CLR_RGB, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_F32, 0);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_POS, getPos(), sizeof(cXyz));
     GXSetArray(GX_VA_NRM, getNormal(), sizeof(cXyz));
     GXSetArray(GX_VA_TEX0, mpTexCoord, 8);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
     GXSetZCompLoc(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXLoadTexObj(&mTexObj, GX_TEXMAP0);
@@ -310,13 +304,7 @@ void FlagCloth_c::draw() {
     GXSetClipMode(GX_CLIP_ENABLE);
     GXSetCullMode(GX_CULL_BACK);
     GXCallDisplayList(l_pennant_flagDL, 0x80);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_NRM, getNormalBack(), sizeof(cXyz));
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
     GXSetCullMode(GX_CULL_FRONT);
     GXCallDisplayList(l_pennant_flagDL, 0x80);
     J3DShape::resetVcdVatCache();
