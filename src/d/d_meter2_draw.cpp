@@ -22,6 +22,10 @@
 #include "d/d_pane_class.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#endif
+
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
 
@@ -553,6 +557,10 @@ void dMeter2Draw_c::init() {
 }
 
 void dMeter2Draw_c::exec(u32 i_status) {
+#ifdef PLATFORM_PC
+    applyHeartsTrans();
+#endif
+
     if (mParentScale != g_drawHIO.mParentScale) {
         mParentScale = g_drawHIO.mParentScale;
         mpParent->scale(g_drawHIO.mParentScale, g_drawHIO.mParentScale);
@@ -564,26 +572,42 @@ void dMeter2Draw_c::exec(u32 i_status) {
     }
 
     if (i_status & 0x1000000) {
+#ifdef PLATFORM_PC
+        mpButtonParent->paneTrans(
+            cr::render::viewport::ScaleHUDXRight(g_drawHIO.mRingHUDButtonsPosX) + cr::render::viewport::mHUDButtonsX,
+            g_drawHIO.mRingHUDButtonsPosY + cr::render::viewport::mHUDButtonsY);
+        mButtonsPosX = g_drawHIO.mRingHUDButtonsPosX;
+        mButtonsPosY = g_drawHIO.mRingHUDButtonsPosY;
+#else
         if (mButtonsPosX != g_drawHIO.mRingHUDButtonsPosX ||
             mButtonsPosY != g_drawHIO.mRingHUDButtonsPosY)
         {
             mButtonsPosX = g_drawHIO.mRingHUDButtonsPosX;
             mButtonsPosY = g_drawHIO.mRingHUDButtonsPosY;
-            mpButtonParent->paneTrans(g_drawHIO.mRingHUDButtonsPosX, g_drawHIO.mRingHUDButtonsPosY);
+            mpButtonParent->paneTrans(mDoGph_gInf_c::ScaleHUDXRight(g_drawHIO.mRingHUDButtonsPosX), g_drawHIO.mRingHUDButtonsPosY);
         }
+#endif
 
         if (mButtonsScale != g_drawHIO.mRingHUDButtonsScale) {
             mButtonsScale = g_drawHIO.mRingHUDButtonsScale;
             mpButtonParent->scale(g_drawHIO.mRingHUDButtonsScale, g_drawHIO.mRingHUDButtonsScale);
         }
     } else {
+#ifdef PLATFORM_PC
+        mpButtonParent->paneTrans(
+            cr::render::viewport::ScaleHUDXRight(g_drawHIO.mMainHUDButtonsPosX) + cr::render::viewport::mHUDButtonsX,
+            g_drawHIO.mMainHUDButtonsPosY + cr::render::viewport::mHUDButtonsY);
+        mButtonsPosX = g_drawHIO.mMainHUDButtonsPosX;
+        mButtonsPosY = g_drawHIO.mMainHUDButtonsPosY;
+#else
         if (mButtonsPosX != g_drawHIO.mMainHUDButtonsPosX ||
             mButtonsPosY != g_drawHIO.mMainHUDButtonsPosY)
         {
             mButtonsPosX = g_drawHIO.mMainHUDButtonsPosX;
             mButtonsPosY = g_drawHIO.mMainHUDButtonsPosY;
-            mpButtonParent->paneTrans(g_drawHIO.mMainHUDButtonsPosX, g_drawHIO.mMainHUDButtonsPosY);
+            mpButtonParent->paneTrans(mDoGph_gInf_c::ScaleHUDXRight(g_drawHIO.mMainHUDButtonsPosX), g_drawHIO.mMainHUDButtonsPosY);
         }
+#endif
 
         if (mButtonsScale != g_drawHIO.mMainHUDButtonsScale) {
             mButtonsScale = g_drawHIO.mMainHUDButtonsScale;
@@ -596,7 +620,13 @@ void dMeter2Draw_c::draw() {
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
     graf_ctx->setup2D();
 
+#ifdef PLATFORM_PC
+    cr::render::viewport::beginFrame(mpScreen, false, false, false);
+    cr::render::viewport::end();
+#else
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
+#endif
+
     drawKanteraScreen(1);
     drawKanteraScreen(2);
 
@@ -1449,6 +1479,17 @@ void dMeter2Draw_c::changeTextureLife(int i_no, bool param_1, u8 i_quarterNum) {
     }
 }
 
+#ifdef PLATFORM_PC
+void dMeter2Draw_c::applyHeartsTrans() {
+    // heart_n layout trans minus juji_n layout trans (124 - 79), taken from CHAIN
+    const f32 kHeartToDpadDx = 45.0f;
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    const f32 x = cr::render::viewport::ScaleHUDXLeft(mHeartsPosX) + cr::render::viewport::mHUDHeartsX;
+    mpLifeParent->paneTrans(x + kHeartToDpadDx * (shrink - 1.0f),
+                            mHeartsPosY + cr::render::viewport::mHUDHeartsY);
+}
+#endif
+
 void dMeter2Draw_c::drawLife(s16 i_maxLife, s16 i_life, f32 i_posX, f32 i_posY) {
     s16 max_heart_cnt = i_maxLife / 5;
     s16 heart_cnt = i_life / 4;
@@ -1494,7 +1535,13 @@ void dMeter2Draw_c::drawLife(s16 i_maxLife, s16 i_life, f32 i_posX, f32 i_posY) 
         mpBigHeart->scale(g_drawHIO.mBigHeartScale, g_drawHIO.mBigHeartScale);
     }
 
-    mpLifeParent->paneTrans(i_posX, i_posY);
+#ifdef PLATFORM_PC
+    mHeartsPosX = i_posX;
+    mHeartsPosY = i_posY;
+    applyHeartsTrans();
+#else
+    mpLifeParent->paneTrans(mDoGph_gInf_c::ScaleHUDXLeft(i_posX), i_posY);
+#endif
 }
 
 void dMeter2Draw_c::setAlphaLifeChange(bool param_0) {

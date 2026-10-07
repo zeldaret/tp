@@ -1996,8 +1996,16 @@ int mDoGph_Painter() {
                     ortho.setPort();
 
                     Mtx m3;
-                    MTXTrans(m3, FB_WIDTH_BASE / 2, FB_HEIGHT_BASE / 2, 0.0f);
-                    JPADrawInfo draw_info2(m3, 0.0f, FB_HEIGHT_BASE, 0.0f, FB_WIDTH_BASE);
+
+#ifdef PLATFORM_PC
+                    MTXTrans(m3, mDoGph_gInf_c::getWidthF() * 0.5f + mDoGph_gInf_c::getMinXF(),
+                                 mDoGph_gInf_c::getHeightF() * 0.5f + mDoGph_gInf_c::getMinYF(), 0.0f);
+                    JPADrawInfo draw_info2(m3, 0.0f, mDoGph_gInf_c::getHeightF(),
+                                               0.0f, mDoGph_gInf_c::getWidthF());
+#else
+                    MTXTrans(m3, FB_WIDTH / 2, FB_HEIGHT / 2, 0.0f);
+                    JPADrawInfo draw_info2(m3, 0.0f, FB_HEIGHT, 0.0f, FB_WIDTH);
+#endif
                     dComIfGp_particle_draw2Dgame(&draw_info2);
                 }
 

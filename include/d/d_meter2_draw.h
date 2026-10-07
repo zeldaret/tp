@@ -148,6 +148,13 @@ public:
     void setEmphasisB(u8 param_0) { field_0x762 = param_0; }
     u8 getInsideObjCheck() { return field_0x772; }
 
+#ifdef PLATFORM_PC
+    // Hearts
+    f32 mHeartsPosX;
+    f32 mHeartsPosY;
+    void applyHeartsTrans();
+#endif
+
 private:
     /* 0x004 */ item_params mItemParams[4];
     /* 0x074 */ JKRExpHeap* heap;
