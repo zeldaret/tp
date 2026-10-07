@@ -131,7 +131,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
 
     switch (mSpecType) {
     case 0: {
-        block_type = data[4];
+        block_type = (u8)(SPEC_U32(data + 4) >> 24);
         data += 4;
 
         do {
@@ -154,7 +154,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
                 break;
             }
 
-            block_type = *data;
+            block_type = (u8)(SPEC_U32(data) >> 24);
         } while (1);
         break;
     }
@@ -166,7 +166,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
         field_0x14 = (temp_r3 >> 9) & 7;
         field_0x16 = (temp_r3 >> 8) & 1;
 
-        block_type = data[4];
+        block_type = (u8)(SPEC_U32(data + 4) >> 24);
         data += 4;
 
         do {
@@ -195,7 +195,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
                 break;
             }
 
-            block_type = *data;
+            block_type = (u8)(SPEC_U32(data) >> 24);
         } while (1);
         break;
     }
@@ -207,7 +207,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
         field_0x14 = (temp_r3 >> 9) & 7;
         field_0x16 = (temp_r3 >> 8) & 1;
 
-        block_type = data[4];
+        block_type = (u8)(SPEC_U32(data + 4) >> 24);
         data += 4;
 
         do {
@@ -237,7 +237,7 @@ bool daBgObj_c::spec_data_c::Set(void* i_ptr) {
                 break;
             }
 
-            block_type = *data;
+            block_type = (u8)(SPEC_U32(data) >> 24);
         } while (1);
         break;
     }
