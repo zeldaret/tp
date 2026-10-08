@@ -63,6 +63,13 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/game.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 
+# Route position matrix throught the frame interpolator, couldnt think of something cleaner
+foreach(_src ${GAME_SOURCES})
+    if(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
+        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_DEFINITIONS GXLoadPosMtxImm=cr_GXLoadPosMtxImm)
+    endif()
+endforeach()
+
 # =============================================================================
 # Target - Executable & App Bundle
 # =============================================================================

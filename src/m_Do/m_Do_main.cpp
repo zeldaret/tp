@@ -41,6 +41,10 @@
 
 #if PLATFORM_PC
 #include "cr/debug/profiling.hpp"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#include "SSystem/SComponent/c_API_graphic.h"
+#endif
 #endif
 
 #if DEBUG
@@ -834,7 +838,33 @@ void main01(void) {
     // loop now lives in tp_frame()
 }
 
+#if PLATFORM_PC
+extern bool g_fpcM_skipPainter;
+
+static void tp_run_frame(void);
+
 void tp_frame(void) {
+    tp_run_frame();
+}
+
+void tp_tick(void) {
+    cr::interp::beginTick();
+    g_fpcM_skipPainter = true;
+    tp_run_frame();
+    g_fpcM_skipPainter = false;
+    cr::interp::endTick();
+}
+
+void tp_draw(float alpha, bool ticked) {
+    cr::interp::beginDraw(alpha, ticked);
+    cAPIGph_Painter();
+    cr::interp::endDraw();
+}
+
+static void tp_run_frame(void) {
+#else
+void tp_frame(void) {
+#endif
     static u32 frame;
     frame++;
 

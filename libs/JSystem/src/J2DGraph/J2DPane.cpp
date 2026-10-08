@@ -8,6 +8,10 @@
 #include "JSystem/JSupport/JSURandomInputStream.h"
 #include "JSystem/JUtility/JUTResource.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 J2DPane::J2DPane() : mBounds(), mGlobalBounds(), mClipRect(), mPaneTree(this) {
     mTransform = NULL;
     mKind = 'PAN1';
@@ -280,7 +284,14 @@ void J2DPane::draw(f32 x, f32 y, J2DGrafContext const* p_grafCtx, bool isOrthoGr
                 mPositionMtx[0][2] *= f31;
             }
 #endif
+#if PLATFORM_PC
+            Mtx interpLocal;
+            MTXConcat(parent->mGlobalMtx,
+                      (MtxP)cr::interp::resolvePaneLocal(this, &mPositionMtx[0][0], &interpLocal[0][0]),
+                      mGlobalMtx);
+#else
             MTXConcat(parent->mGlobalMtx, mPositionMtx, mGlobalMtx);
+#endif
 #if !PLATFORM_GCN
             mPositionMtx[0][0] = f28;
             mPositionMtx[0][1] = f27;
@@ -313,7 +324,12 @@ void J2DPane::draw(f32 x, f32 y, J2DGrafContext const* p_grafCtx, bool isOrthoGr
 #endif
             mGlobalBounds.addPos(JGeometry::TVec2<f32>(x, y));
             makeMatrix(mTranslateX + x, mTranslateY + y);
+#if PLATFORM_PC
+            Mtx interpLocal;
+            MTXCopy((MtxP)cr::interp::resolvePaneLocal(this, &mPositionMtx[0][0], &interpLocal[0][0]), mGlobalMtx);
+#else
             MTXCopy(mPositionMtx, mGlobalMtx);
+#endif
             mClipRect = mGlobalBounds;
             mColorAlpha = mAlpha;
 #if !PLATFORM_GCN

@@ -45,6 +45,10 @@ BOOL fpcM_IsCreating(fpc_ProcID i_id) {
     return fpcCt_IsCreatingByID(i_id);
 }
 
+#if PLATFORM_PC
+bool g_fpcM_skipPainter = false;
+#endif
+
 void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_postExecuteFn) {
     MtxInit();
     if (!fapGm_HIO_c::isCaptureScreen()) {
@@ -62,6 +66,9 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
                 l_dvdError = false;
             }
 
+#if PLATFORM_PC
+            if (!g_fpcM_skipPainter)
+#endif
             {
             ZONE_NAMED("Painter");
             cAPIGph_Painter();

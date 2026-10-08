@@ -11,6 +11,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/render.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 JUTFader::JUTFader(int x, int y, int width, int height, JUtility::TColor pColor)
@@ -23,6 +24,15 @@ JUTFader::JUTFader(int x, int y, int width, int height, JUtility::TColor pColor)
 }
 
 void JUTFader::control() {
+#if PLATFORM_PC
+    if (cr::interp::isReplayDraw()) {
+        if (mStatus != 1) {
+            draw();
+        }
+        return;
+    }
+#endif
+
     if (0 <= mEStatus && mEStatus-- == 0) {
 		mStatus = field_0x24;
 	}

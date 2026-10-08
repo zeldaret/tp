@@ -36,6 +36,7 @@
 
 #include "cr/core/render/ortho.hpp"
 #include "cr/core/render/viewport.hpp"
+#include "cr/interp/interp.hpp"
 
 #if PLATFORM_WII || PLATFORM_SHIELD
 #include <revolution/sc.h>
@@ -474,14 +475,19 @@ void darwFilter(GXColor matColor) {
 
 void mDoGph_gInf_c::calcFade() {
     if (mDoGph_gInf_c::mFade != 0) {
-        mFadeRate += mFadeSpeed;
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw())
+#endif
+        {
+            mFadeRate += mFadeSpeed;
 
-        if (mFadeRate < 0.0f) {
-            mFadeRate = 0.0f;
-            mDoGph_gInf_c::mFade = 0;
-        } else {
-            if (mFadeRate > 1.0f) {
-                mFadeRate = 1.0f;
+            if (mFadeRate < 0.0f) {
+                mFadeRate = 0.0f;
+                mDoGph_gInf_c::mFade = 0;
+            } else {
+                if (mFadeRate > 1.0f) {
+                    mFadeRate = 1.0f;
+                }
             }
         }
         mFadeColor.a = 255.0f * mFadeRate;
@@ -1581,7 +1587,12 @@ int mDoGph_Painter() {
     drawHeapMap();
     #endif
 
-    dComIfGp_particle_calcMenu();
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        dComIfGp_particle_calcMenu();
+    }
 
     JFWDisplay::getManager()->setFader(mDoGph_gInf_c::getFader());
     mDoGph_gInf_c::setClearColor(mDoGph_gInf_c::getBackColor());
@@ -2101,7 +2112,12 @@ int mDoGph_Painter() {
     #endif
 
     GXSetClipMode(GX_CLIP_ENABLE);
-    dDlst_list_c::calcWipe();
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        dDlst_list_c::calcWipe();
+    }
     j3dSys.reinitGX();
 
     ortho.setOrtho(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),

@@ -9,6 +9,10 @@
 #include "JSystem/J3DGraphBase/J3DSys.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 #define J3D_ASSERTMSG(LINE, COND, MSG) JUT_ASSERT_MSG(LINE, (COND) != 0, MSG)
 #define J3D_WARN1(LINE, MSG, ARG1) JUT_WARN(LINE, MSG, ARG1)
 
@@ -480,6 +484,10 @@ void J3DModel::entry() {
 }
 
 void J3DModel::viewCalc() {
+#if PLATFORM_PC
+    cr::interp::onModelViewCalc(this);
+#endif
+
     mMtxBuffer->swapDrawMtx();
     mMtxBuffer->swapNrmMtx();
 
