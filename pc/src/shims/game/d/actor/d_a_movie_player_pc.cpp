@@ -300,8 +300,8 @@ public:
 
         f32 w = (f32)g_session.width();
         f32 h = (f32)g_session.height();
-        f32 dstX = (640.0f - w) * 0.5f;
-        f32 dstY = (480.0f - h) * 0.5f;
+        f32 dstX = (FB_WIDTH_BASE - w) * 0.5f;
+        f32 dstY = (FB_HEIGHT_BASE - h) * 0.5f;
         f32 dstR = dstX + w;
         f32 dstB = dstY + h;
 
