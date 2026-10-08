@@ -639,6 +639,9 @@ void dMenu_Ring_c::_move() {
 }
 
 void dMenu_Ring_c::_draw() {
+#if PLATFORM_PC
+    dMeter2Info_onWide2D();
+#endif
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
     grafPort->setup2D();
     if (mDrawFlag == 0) {

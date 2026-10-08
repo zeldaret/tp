@@ -29,9 +29,16 @@
 #include "cr/menu/custom_settings.hpp"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#endif
+
 class dDlst_MENU_CAPTURE_c : public dDlst_base_c {
 public:
     virtual void draw() {
+#if PLATFORM_PC
+        cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
+#endif
         if (getDrawFlag() == 1) {
             setDrawFlag();
             dComIfGp_onPauseFlag();
@@ -86,6 +93,9 @@ public:
             GXTexCoord2s8(0, 1);
             GXEnd();
         }
+#if PLATFORM_PC
+        cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
     }
 
     virtual ~dDlst_MENU_CAPTURE_c() {}

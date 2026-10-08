@@ -1895,6 +1895,24 @@ f32 dMeter2Info_getWide2DPosX(f32* param_0) {
 }
 
 void dMeter2Info_onWide2D() {
+#if PLATFORM_PC
+    g_ringHIO.mGuidePosX[dMeter_ringHIO_c::GUIDE_SET_ITEM] = -59.0f;
+    g_ringHIO.mGuidePosY[dMeter_ringHIO_c::GUIDE_SET_ITEM] = -64.0f;
+    g_ringHIO.mGuideScale[dMeter_ringHIO_c::GUIDE_SET_ITEM] = 0.8f;
+
+    g_ringHIO.mGuidePosX[dMeter_ringHIO_c::GUIDE_DIRECT_SELECT] = 90.0f;
+    g_ringHIO.mGuidePosY[dMeter_ringHIO_c::GUIDE_DIRECT_SELECT] = -124.0f;
+    g_ringHIO.mGuideScale[dMeter_ringHIO_c::GUIDE_DIRECT_SELECT] = 0.8f;
+
+    g_ringHIO.mGuidePosX[dMeter_ringHIO_c::GUIDE_ROTATE] = 118.0f;
+    g_ringHIO.mGuidePosY[dMeter_ringHIO_c::GUIDE_ROTATE] = -127.0f;
+    g_ringHIO.mGuideScale[dMeter_ringHIO_c::GUIDE_ROTATE] = 0.8f;
+
+    g_ringHIO.mGuidePosX[dMeter_ringHIO_c::GUIDE_COMBO_ITEM] = -1.3f;
+    g_ringHIO.mGuidePosY[dMeter_ringHIO_c::GUIDE_COMBO_ITEM] = -14.0f;
+    g_ringHIO.mGuideScale[dMeter_ringHIO_c::GUIDE_COMBO_ITEM] = 0.85f;
+    return;
+#endif
     g_ringHIO.updateOnWide();
     g_drawHIO.updateOnWide();
 }
