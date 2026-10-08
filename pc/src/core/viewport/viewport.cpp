@@ -72,6 +72,15 @@ J2DOrthoGraph* beginFrame(J2DScreen* screen, const bool setViewport, const bool 
     return curGph;
 }
 
+void scissorInPort(J2DGrafContext* port, f32 x, f32 y, f32 w, f32 h) {
+    f32 vpX, widthScale;
+    if (static_cast<J2DOrthoGraph*>(port)->getPillarbox(&vpX, &widthScale)) {
+        x = vpX + (x - port->getBounds()->i.x) * widthScale;
+        w *= widthScale;
+    }
+    port->scissor(x, y, w, h);
+}
+
 f32 getAspectWidthScale() {
     const f32 padX = GetHUDPadX();
     return (f32)FB_WIDTH / ((f32)FB_WIDTH + 2.0f * padX);

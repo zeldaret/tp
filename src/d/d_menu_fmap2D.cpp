@@ -19,6 +19,10 @@
 #include "d/actor/d_a_midna.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#endif
+
 dMenu_Fmap2DBack_c::dMenu_Fmap2DBack_c() {
     dMeter2Info_setMapDrugFlag(0);
 
@@ -295,9 +299,15 @@ void dMenu_Fmap2DBack_c::draw() {
     f32 width = mDoGph_gInf_c::getWidthF() / FB_WIDTH;
     f32 height = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
 
+#if PLATFORM_PC
+    cr::render::viewport::scissorInPort(grafPort, mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
+                                        mTransZ + (vec1.y / height), (vec2.x - vec1.x) / width,
+                                        (vec2.y - vec1.y) / height);
+#else
     grafPort->scissor(mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
                       mTransZ + (vec1.y / height), (vec2.x - vec1.x) / width,
                       (vec2.y - vec1.y) / height);
+#endif
 
     grafPort->setScissor();
 

@@ -30,6 +30,7 @@ f32 ScaleHUDXLeft(f32 x);
 f32 ScaleHUDXRight(f32 x);
 
 f32 getAspectWidthScale();
+void scissorInPort(J2DGrafContext* port, f32 x, f32 y, f32 w, f32 h);
 J2DOrthoGraph* beginFrame(J2DScreen* screen, bool setViewport = true, bool fullWidth = true, bool correctHudX = false);
 void end();
 

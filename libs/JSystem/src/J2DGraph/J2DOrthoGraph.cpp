@@ -20,22 +20,35 @@ J2DOrthoGraph::J2DOrthoGraph(f32 x, f32 y, f32 width, f32 height, f32 far, f32 n
     this->setLookat();
 }
 
+#ifdef PLATFORM_PC
+bool J2DOrthoGraph::getPillarbox(f32* o_viewportX, f32* o_widthScale) {
+    float wa = cr::render::getAspectRatio();
+    float orthoW = mOrtho.f.x - mOrtho.i.x;
+    float orthoH = mOrtho.f.y - mOrtho.i.y;
+    float boundsW = mBounds.f.x - mBounds.i.x;
+    float boundsH = mBounds.f.y - mBounds.i.y;
+    if (wa >= 1.3f && cr::render::is3DScene() && !cr::render::ortho::isFullWidthOrtho() && boundsW > 0 && boundsH > 0 && orthoW > 0 && orthoH > 0) {
+        float targetW = orthoW * boundsH * 604.0f / (448.0f * orthoH * wa);
+        if (targetW < boundsW) {
+            float vpX = mBounds.i.x + (boundsW - targetW) / 2.0f;
+            if (vpX < 0) vpX = 0;
+            *o_viewportX = vpX;
+            *o_widthScale = targetW / boundsW;
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 void J2DOrthoGraph::setPort() {
     this->J2DGrafContext::setPort();
 #ifdef PLATFORM_PC
     {
-        float wa = cr::render::getAspectRatio();
-        float orthoW = mOrtho.f.x - mOrtho.i.x;
-        float orthoH = mOrtho.f.y - mOrtho.i.y;
-        float boundsW = mBounds.f.x - mBounds.i.x;
-        float boundsH = mBounds.f.y - mBounds.i.y;
-        if (wa >= 1.3f && cr::render::is3DScene() && !cr::render::ortho::isFullWidthOrtho() && boundsW > 0 && boundsH > 0 && orthoW > 0 && orthoH > 0) {
-            float targetW = orthoW * boundsH * 604.0f / (448.0f * orthoH * wa);
-            if (targetW < boundsW) {
-                float vpX = mBounds.i.x + (boundsW - targetW) / 2.0f;
-                if (vpX < 0) vpX = 0;
-                GXSetViewport(vpX, mBounds.i.y >= 0 ? mBounds.i.y : 0, targetW, boundsH, 0.0f, 1.0f);
-            }
+        float vpX, widthScale;
+        if (getPillarbox(&vpX, &widthScale)) {
+            GXSetViewport(vpX, mBounds.i.y >= 0 ? mBounds.i.y : 0, (mBounds.f.x - mBounds.i.x) * widthScale,
+                          mBounds.f.y - mBounds.i.y, 0.0f, 1.0f);
         }
     }
 #endif
