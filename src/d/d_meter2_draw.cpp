@@ -1352,13 +1352,13 @@ void dMeter2Draw_c::drawPikari(CPaneMgr* i_pane, f32* i_framep, f32 i_scale,
                                f32 param_7, u8 param_8) {
     Vec pos = i_pane->getGlobalVtxCenter(false, 0);
     drawPikari(pos.x, pos.y, i_framep, i_scale, i_moyaBlack, i_moyaWhite, i_moyabsBlack,
-               i_moyabsWhite, param_7, param_8);
+               i_moyabsWhite, param_7, param_8, true); // Makes just the HUD pikari uses the wide ortho
 }
 
 void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
-                               f32 param_8, u8 param_9) {
+                               f32 param_8, u8 param_9, bool i_inHud) {
     f32 var_f31 = 28.0f;
 
     if (param_9 == 4) {
@@ -1423,7 +1423,15 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
                 ->setBlackWhite(g_MsgObject_HIO_c.mPikariPikaR1, g_MsgObject_HIO_c.mPikariPikaR0);
         }
 
-        mpPikariScreen->draw(0.0f, 0.0f, dComIfGp_getCurrentGrafPort());
+#if PLATFORM_PC
+        if (i_inHud) {
+            cr::render::viewport::beginFrame(mpPikariScreen, false, false, false);
+            cr::render::viewport::end();
+        } else
+#endif
+        {
+            mpPikariScreen->draw(0.0f, 0.0f, dComIfGp_getCurrentGrafPort());
+        }
     }
 }
 
