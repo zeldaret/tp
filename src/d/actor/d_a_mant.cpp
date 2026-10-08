@@ -236,9 +236,18 @@ static u32 l_texCoord[338] = {
 
 #include "cr/core/dol/table.inc"
 
-static char lbl_277_bss_0;
+#if PLATFORM_PC
+#include "gcesfa/utils/j3d_anim_swap.hpp"
+#endif
 
 void daMant_packet_c::draw() {
+#if PLATFORM_PC
+    static bool s_swapped = false;
+    if (!s_swapped) {
+        gcesfa::utils::SwapArray32(l_texCoord);
+        s_swapped = true;
+    }
+#endif
     void* image = (void*)l_Egnd_mantTEX;
     void* lut = (void*)l_Egnd_mantPAL;
 
