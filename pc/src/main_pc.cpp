@@ -206,6 +206,7 @@ int main(int argc, char* argv[]) {
     cr::texpack::init();
     cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
+    cr::render::init();
 
     runStaticInit();
     run(argc, argv, platform);

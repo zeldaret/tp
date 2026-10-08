@@ -31,25 +31,13 @@ double getAspectRatio() {
     return ratio > getBaseRatio() ? ratio : getBaseRatio();
 }
 
-void setWide(const bool truthy) {
-    truthy ? mDoGph_gInf_c::onWide()     :     mDoGph_gInf_c::offWide();
-    truthy ? mDoGph_gInf_c::onWideZoom() : mDoGph_gInf_c::offWideZoom();
+void init() {
+    mDoGph_gInf_c::offWide();
+    mDoGph_gInf_c::offWideZoom();
 }
 
 void tickViewport() {
-    double ratio = getAspectRatio();
-
-    if (ratio == getBaseRatio()) {
-        setWide(false);
-        return;
-    }
-
-    bool wide = is3DScene();
-    if (wide != mDoGph_gInf_c::isWide()) {
-        setWide(wide);
-    }
-
-    rfRendererSetGameAspectRatio(ratio);
+    rfRendererSetGameAspectRatio(getAspectRatio());
 }
 
 }
