@@ -22,6 +22,10 @@
 #include "m_Do/m_Do_main.h"
 #include "JSystem/JUtility/JUTConsole.h"
 
+#if PLATFORM_PC
+#include "rainfall/render/rf/renderer.h"
+#endif
+
 #if __REVOLUTION_SDK__
 #include <revolution/os.h>
 #include <revolution/sc.h>
@@ -252,6 +256,10 @@ void dScnLogo_c::checkProgSelect() {
 }
 
 int dScnLogo_c::draw() {
+#if PLATFORM_PC
+    // the logo scene should always be base aspect
+    rfRendererSetGameAspectRatio((f32)FB_WIDTH / (f32)FB_HEIGHT);
+#endif
     cLib_calcTimer<u16>(&mTimer);
     (this->*l_execFunc[mExecCommand])();
     return 1;
