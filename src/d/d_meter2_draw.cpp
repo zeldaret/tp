@@ -80,6 +80,9 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     fg = mpPikariScreen->setPriority("zelda_icon_pikari.blo", 0x20000, dComIfGp_getMain2DArchive());
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpPikariScreen);
+#if PLATFORM_PC
+    mpPikariScreen->setUserInfo('n_43');
+#endif
 
     mpPikariParent = JKR_NEW CPaneMgr(mpPikariScreen, MULTI_CHAR('pika_n'), 0, NULL);
     JUT_ASSERT(0, mpPikariParent != NULL);
@@ -1350,7 +1353,19 @@ void dMeter2Draw_c::drawPikari(CPaneMgr* i_pane, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
                                f32 param_7, u8 param_8) {
+#if PLATFORM_PC
+    J2DPane* pane = i_pane->getPanePtr();
+    MtxP glb = pane->getGlbMtx();
+    const JGeometry::TBox2<f32>* bounds = i_pane->getBounds(pane);
+    const f32 cx = (bounds->i.x + bounds->f.x) * 0.5f;
+    const f32 cy = (bounds->i.y + bounds->f.y) * 0.5f;
+    Vec pos;
+    pos.x = glb[0][0] * cx + glb[0][1] * cy + glb[0][3];
+    pos.y = glb[1][0] * cx + glb[1][1] * cy + glb[1][3];
+    pos.z = 0.0f;
+#else
     Vec pos = i_pane->getGlobalVtxCenter(false, 0);
+#endif
     drawPikari(pos.x, pos.y, i_framep, i_scale, i_moyaBlack, i_moyaWhite, i_moyabsBlack,
                i_moyabsWhite, param_7, param_8, true); // Makes just the HUD pikari uses the wide ortho
 }
