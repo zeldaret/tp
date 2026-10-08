@@ -28,6 +28,7 @@ f32 GetHUDYShift();
 f32 TvOrthoXToHudViewportX(f32 i_tvOrthoX);
 f32 ScaleHUDXLeft(f32 x);
 f32 ScaleHUDXRight(f32 x);
+f32 StretchHUDX(f32 x);
 
 f32 getAspectWidthScale();
 void scissorInPort(J2DGrafContext* port, f32 x, f32 y, f32 w, f32 h);

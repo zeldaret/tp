@@ -53,6 +53,11 @@ f32 ScaleHUDXRight(const f32 x) {
     return x + GetHUDPadX() * mHUDRightShiftK;
 }
 
+f32 StretchHUDX(const f32 x) {
+    const f32 center = static_cast<f32>(FB_WIDTH) * 0.5f;
+    return (x - center) * (GetHUDOrthoW() / static_cast<f32>(FB_WIDTH)) + center;
+}
+
 J2DOrthoGraph* beginFrame(J2DScreen* screen, const bool setViewport, const bool fullWidth, const bool correctHudX) {
     if (cr::render::is3DScene()) {
         if (fullWidth) cr::render::ortho::fullWidthOrtho(nullptr);
