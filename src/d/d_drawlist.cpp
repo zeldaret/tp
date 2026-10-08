@@ -1,5 +1,12 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#define GXLoadPosMtxImm_SHADOW cr::interp::loadShadowMtx
+#else
+#define GXLoadPosMtxImm_SHADOW GXLoadPosMtxImm
+#endif
+
 #include "JSystem/J2DGraph/J2DAnimation.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "JSystem/J2DGraph/J2DScreen.h"
@@ -1288,13 +1295,13 @@ void dDlst_shadowSimple_c::draw() {
     GXSetTevColor(GX_TEVREG0, l_color);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
-    GXLoadPosMtxImm(mVolumeMtx, GX_PNMTX0);
+    GXLoadPosMtxImm_SHADOW(mVolumeMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXCallDisplayList(l_frontMat, 0x40);
     GXCallDisplayList(l_shadowVolumeDL, 0x40);
     GXCallDisplayList(l_backSubMat, 0x20);
     GXCallDisplayList(l_shadowVolumeDL, 0x40);
-    GXLoadPosMtxImm(mMtx, GX_PNMTX1);
+    GXLoadPosMtxImm_SHADOW(mMtx, GX_PNMTX1);
     GXSetCurrentMtx(GX_PNMTX1);
 
     if (mpTexObj != NULL) {

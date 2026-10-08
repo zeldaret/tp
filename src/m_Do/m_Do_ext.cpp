@@ -22,6 +22,10 @@
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_main.h"
 #include "m_Do/m_Do_mtx.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#include "cr/shims/m_Do_ext.hpp"
+#endif
 #include <cstdio>
 #include <cstring>
 
@@ -2402,6 +2406,9 @@ void mDoExt_3DlineMat0_c::draw() {
     for (int i = 0; i < field_0x10; i++) {
         GXSetArray(GX_VA_POS, var_r28->field_0x8[field_0x16], sizeof(cXyz));
         GXSetArray(GX_VA_NRM, var_r28->field_0x10[field_0x16], 3);
+#if PLATFORM_PC
+        cr::ext::setLineArrays(var_r28, field_0x16, var_r26, false);
+#endif
 
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, var_r26);
         for (u16 j = 0; j < (u16)var_r26; j++) {
@@ -2418,6 +2425,9 @@ void mDoExt_3DlineMat0_c::draw() {
     GXSetArrayNativeEndian_PC(false);
 #endif
 
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
     field_0x16 ^= (u8)1;
 }
 
@@ -2725,6 +2735,9 @@ void mDoExt_3DlineMat1_c::draw() {
         GXSetArray(GX_VA_POS, lines->field_0x8[mIsDrawn], 0xC);
         GXSetArray(GX_VA_NRM, lines->field_0x10[mIsDrawn], 0x3);
         GXSetArray(GX_VA_TEX0, lines->field_0x18[mIsDrawn], 0x8);
+#if PLATFORM_PC
+        cr::ext::setLineArrays(lines, mIsDrawn, vert_num, true);
+#endif
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, vert_num);
 
         u16 j = 0;
@@ -2744,6 +2757,9 @@ void mDoExt_3DlineMat1_c::draw() {
     GXSetArrayNativeEndian_PC(false);
 #endif
     GXSetTexCoordScaleManually(GX_TEXCOORD0, 0, 0, 0);
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
     mIsDrawn ^= (u8)1;
 }
 

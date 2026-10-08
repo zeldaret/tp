@@ -5,6 +5,10 @@
 
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 #include "d/actor/d_a_alink.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
@@ -18850,6 +18854,10 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d4->show();
     }
+
+#if PLATFORM_PC
+    cr::interp::trackModelShapes(mpLinkHandModel, field_0x06d0, field_0x06d4);
+#endif
 }
 
 bool daAlink_c::checkSwordDraw() {

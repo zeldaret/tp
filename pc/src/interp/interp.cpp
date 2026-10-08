@@ -9,12 +9,16 @@
 #include <JSystem/J3DGraphAnimator/J3DModel.h>
 #include <JSystem/J3DGraphAnimator/J3DModelData.h>
 #include <JSystem/J3DGraphAnimator/J3DMtxBuffer.h>
+#include <JSystem/J3DGraphBase/J3DMaterial.h>
 #include <JSystem/J3DGraphBase/J3DSys.h>
+#include <JSystem/J3DGraphBase/J3DTexture.h>
 #include <JSystem/JParticle/JPAEmitter.h>
 #include <JSystem/JParticle/JPAParticle.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <deque>
 #include <unordered_map>
 #include <vector>
 
@@ -42,26 +46,74 @@ namespace {
         uint16_t evlpNum = 0;
         bool poseOk = false;
         bool jump = false;
+        uint32_t snapTick = kInvalidTick;
+        const void* shapeA = nullptr;
+        const void* shapeB = nullptr;
     };
 
     constexpr float kMtxJumpDist = 300.0f;
     constexpr float kTexMtxJumpDist = 0.5f;
 
-    struct MtxEntry {
-        float prev[12];
-        float cur[12];
-        uint32_t tick = 0;
-        bool hasPrev = false;
-    };
-
-    struct PaneEntry {
-        float prev[12];
-        float cur[12];
-        uint32_t tick = 0;
-        bool hasPrev = false;
-    };
-
     constexpr float kPaneJumpDist = 200.0f;
+    constexpr float kPaneSnapDist = 8.0f;
+    constexpr float kRibbonJumpDist = 300.0f;
+
+    template <size_t N>
+    struct Tracked {
+        float prev[N];
+        float cur[N];
+        uint32_t tick = 0;
+        bool hasPrev = false;
+    };
+
+    using MtxEntry = Tracked<12>;
+    struct PaneEntry : Tracked<12> {
+        uint32_t snapPosTick = kInvalidTick;
+    };
+    using SrtEntry = Tracked<5>;
+
+    template <size_t N>
+    bool advance(Tracked<N>& rEntry, const float* pData, uint32_t tick) {
+        if (rEntry.tick != tick) {
+            if (rEntry.tick + 1 == tick) {
+                std::memcpy(rEntry.prev, rEntry.cur, sizeof(rEntry.prev));
+                rEntry.hasPrev = true;
+            } else {
+                rEntry.hasPrev = false;
+            }
+            std::memcpy(rEntry.cur, pData, sizeof(rEntry.cur));
+            rEntry.tick = tick;
+        }
+
+        return rEntry.hasPrev && std::memcmp(rEntry.cur, pData, sizeof(rEntry.cur)) == 0;
+    }
+
+    template <class Map>
+    void pruneStale(Map& rMap, uint32_t tick) {
+        for (auto it = rMap.begin(); it != rMap.end();) {
+            if (it->second.tick + 2 < tick) {
+                it = rMap.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+
+    constexpr float kShadowMatchDist = 150.0f;
+    constexpr float kShadowJumpDist = 300.0f;
+
+    struct ShadowEntry {
+        float world[12];
+        float prevWorld[12];
+        bool hasPrev = false;
+    };
+
+    struct ShadowFrame {
+        std::vector<ShadowEntry> entries;
+        std::vector<bool> claimed;
+        std::unordered_map<const void*, size_t> index;
+        uint32_t tick = kInvalidTick;
+    };
 
     struct CameraPose {
         Xform world;
@@ -76,6 +128,17 @@ namespace {
         bool curValid = false;
         bool prevValid = false;
         bool cut = false;
+    };
+
+    struct TexMtxBackup {
+        J3DTexMtx* pTexMtx;
+        float mtx[12];
+    };
+
+    struct InfoBackup {
+        J3DTexMtxInfo* pInfo;
+        J3DTextureSRTInfo srt;
+        float effect[16];
     };
 
     struct CameraBackup {
@@ -99,8 +162,15 @@ namespace {
         std::unordered_map<J3DModel*, ModelEntry> models;
         std::unordered_map<const void*, MtxEntry> mtxs;
         std::unordered_map<const void*, PaneEntry> panes;
+        std::unordered_map<const void*, SrtEntry> srts;
+        ShadowFrame shadowCur[2];
+        ShadowFrame shadowPrev[2];
+        std::deque<std::vector<unsigned char>> scratch;
         std::vector<J3DModel*> viewed;
         std::vector<J3DModel*> posed;
+        std::vector<J3DModel*> texPosed;
+        std::vector<TexMtxBackup> texBackups;
+        std::vector<InfoBackup> infoBackups;
         CameraState camera;
         CameraBackup backup;
         bool cameraApplied = false;
@@ -178,8 +248,8 @@ namespace {
         rEntry.curScale[2] = pModel->mBaseScale.z;
         rEntry.curTick = tick;
 
-        rEntry.jump = false;
-        if (rEntry.prevTick + 1 == tick && rEntry.prev.size() == count) {
+        rEntry.jump = rEntry.snapTick == tick;
+        if (!rEntry.jump && rEntry.prevTick + 1 == tick && rEntry.prev.size() == count) {
             for (size_t i = 0; i < count; i++) {
                 if (translationDistSq(rEntry.prev[i], rEntry.cur[i]) > kModelJumpDistSq) {
                     rEntry.jump = true;
@@ -303,6 +373,180 @@ namespace {
         rState.cameraApplied = false;
     }
 
+    bool usesDiffDisplayList(J3DModel* pModel) {
+        J3DModelData* pData = pModel->mModelData;
+        return pData->getMaterialNum() != 0 && pData->getMaterialNodePointer(0)->getSharedDisplayListObj() != nullptr && !pData->isLocked();
+    }
+
+    void rebuildDiff(J3DModel* pModel) {
+        j3dSys.setModel(pModel);
+        pModel->mModelData->syncJ3DSysFlags();
+        pModel->diff();
+    }
+
+    bool isScreenSpaceWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4]) {
+        const Mtx44& e = rInfo.mEffectMtx;
+        if (e[2][2] != -1.0f || e[0][1] != 0.0f || e[0][3] != 0.0f || e[1][0] != 0.0f || e[1][3] != 0.0f || e[2][0] != 0.0f || e[2][1] != 0.0f ||
+            e[2][3] != 0.0f || projCur[0][0] == 0.0f || projCur[1][1] == 0.0f) {
+            return false;
+        }
+
+        auto plausible = [](float effect, float proj) {
+            const float ratio = std::fabs(effect / proj);
+            return std::fabs(ratio - 1.0f) < 1e-3f || std::fabs(ratio - 0.49f) < 1e-3f;
+        };
+        return plausible(e[0][0], projCur[0][0]) && plausible(e[1][1], projCur[1][1]);
+    }
+
+    void buildWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4], Mtx out) {
+        const Mtx44& e = rInfo.mEffectMtx;
+        std::memset(&out[0][0], 0, sizeof(Mtx));
+        const float scaleS = e[0][0] / projCur[0][0];
+        const float scaleT = e[1][1] / projCur[1][1];
+        out[0][0] = e[0][0] * projDraw[0][0] / projCur[0][0];
+        out[0][2] = e[0][2] + (projDraw[0][2] - projCur[0][2]) * scaleS;
+        out[1][1] = e[1][1] * projDraw[1][1] / projCur[1][1];
+        out[1][2] = e[1][2] + (projDraw[1][2] - projCur[1][2]) * scaleT;
+        out[2][2] = -1.0f;
+    }
+
+    void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
+        TexMtxBackup backup;
+        backup.pTexMtx = pTexMtx;
+        std::memcpy(backup.mtx, &pTexMtx->getMtx()[0][0], sizeof(backup.mtx));
+        rState.texBackups.push_back(backup);
+    }
+
+    void overrideWaterEffect(State& rState, J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4]) {
+        InfoBackup backup;
+        backup.pInfo = &rInfo;
+        backup.srt = rInfo.mSRT;
+        std::memcpy(backup.effect, rInfo.mEffectMtx, sizeof(backup.effect));
+        rState.infoBackups.push_back(backup);
+
+        const J3DTextureSRTInfo& rSrt = rInfo.mSRT;
+        const float srtCur[5] = {rSrt.mScaleX, rSrt.mScaleY, static_cast<float>(rSrt.mRotation), rSrt.mTranslationX, rSrt.mTranslationY};
+        float srtOut[5];
+        const float* pSrt = resolveTexSrt(&rInfo, srtCur, srtOut);
+        rInfo.mSRT.mScaleX = pSrt[0];
+        rInfo.mSRT.mScaleY = pSrt[1];
+        rInfo.mSRT.mRotation = static_cast<s16>(static_cast<s32>(pSrt[2]));
+        rInfo.mSRT.mTranslationX = pSrt[3];
+        rInfo.mSRT.mTranslationY = pSrt[4];
+
+        Mtx effect;
+        buildWaterEffect(rInfo, projCur, projDraw, effect);
+        rInfo.setEffectMtx(effect);
+    }
+
+    bool applyWaterMaterial(State& rState, J3DModel* pModel, J3DMaterial* pMaterial, camera_process_class* pCamera) {
+        constexpr u32 kMaxTexGen = 8;
+        const u32 texGenNum = std::min<u32>(pMaterial->getTexGenNum(), kMaxTexGen);
+
+        const float (*projDraw)[4] = pCamera->view.projMtx;
+        const float (*projCur)[4] = rState.cameraApplied ? rState.backup.projMtx : pCamera->view.projMtx;
+
+        bool water[kMaxTexGen] = {};
+        bool anyWater = false;
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx != nullptr && isScreenSpaceWaterEffect(pTexMtx->getTexMtxInfo(), projCur)) {
+                water[j] = true;
+                anyWater = true;
+            }
+        }
+
+        if (!anyWater) {
+            return false;
+        }
+
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx == nullptr) {
+                continue;
+            }
+
+            backupTexMtx(rState, pTexMtx);
+            if (water[j]) {
+                overrideWaterEffect(rState, pTexMtx->getTexMtxInfo(), projCur, projDraw);
+            }
+        }
+
+        MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
+        if (j3dSys.checkFlag(0x40000000)) {
+            pMaterial->getTexGenBlock()->calcPostTexMtx(anmMtx);
+        } else {
+            pMaterial->getTexGenBlock()->calc(anmMtx);
+        }
+        return true;
+    }
+
+    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial) {
+        bool changed = false;
+        const u32 texGenNum = pMaterial->getTexGenNum();
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx == nullptr) {
+                continue;
+            }
+
+            float* pLive = &pTexMtx->getMtx()[0][0];
+            float scratch[12];
+            if (resolveTexMtx(pLive, scratch) == pLive) {
+                continue;
+            }
+
+            backupTexMtx(rState, pTexMtx);
+            std::memcpy(pLive, scratch, sizeof(scratch));
+            changed = true;
+        }
+        return changed;
+    }
+
+    void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_class* pCamera) {
+        if (!usesDiffDisplayList(pModel)) {
+            return;
+        }
+
+        J3DModelData* pData = pModel->mModelData;
+        j3dSys.setModel(pModel);
+        pData->syncJ3DSysFlags();
+
+        bool changed = false;
+        for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+            J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+            if (pCamera != nullptr && applyWaterMaterial(rState, pModel, pMaterial, pCamera)) {
+                changed = true;
+            }
+            if (lerpMaterialTexMtx(rState, pMaterial)) {
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            rebuildDiff(pModel);
+            rState.texPosed.push_back(pModel);
+        }
+    }
+
+    void restoreTexMtx(State& rState) {
+        for (const TexMtxBackup& rBackup : rState.texBackups) {
+            std::memcpy(&rBackup.pTexMtx->getMtx()[0][0], rBackup.mtx, sizeof(rBackup.mtx));
+        }
+        rState.texBackups.clear();
+
+        for (const InfoBackup& rBackup : rState.infoBackups) {
+            rBackup.pInfo->mSRT = rBackup.srt;
+            std::memcpy(rBackup.pInfo->mEffectMtx, rBackup.effect, sizeof(rBackup.effect));
+        }
+        rState.infoBackups.clear();
+
+        for (J3DModel* pModel : rState.texPosed) {
+            rebuildDiff(pModel);
+        }
+        rState.texPosed.clear();
+    }
+
     void applyPendingEnable(State& rState) {
         const bool wanted = rState.wanted.load();
         if (rState.enabled.load() == wanted) {
@@ -312,8 +556,14 @@ namespace {
         rState.models.clear();
         rState.mtxs.clear();
         rState.panes.clear();
+        rState.srts.clear();
         rState.viewed.clear();
         rState.posed.clear();
+        rState.texPosed.clear();
+        rState.texBackups.clear();
+        rState.infoBackups.clear();
+        rState.shadowCur[0] = rState.shadowCur[1] = ShadowFrame();
+        rState.shadowPrev[0] = rState.shadowPrev[1] = ShadowFrame();
         rState.shifted.clear();
         rState.camera = CameraState();
         rState.enabled.store(wanted);
@@ -360,21 +610,9 @@ void endTick() {
         }
     }
 
-    for (auto it = rState.mtxs.begin(); it != rState.mtxs.end();) {
-        if (it->second.tick + 2 < tick) {
-            it = rState.mtxs.erase(it);
-        } else {
-            ++it;
-        }
-    }
-
-    for (auto it = rState.panes.begin(); it != rState.panes.end();) {
-        if (it->second.tick + 2 < tick) {
-            it = rState.panes.erase(it);
-        } else {
-            ++it;
-        }
-    }
+    pruneStale(rState.mtxs, tick);
+    pruneStale(rState.panes, tick);
+    pruneStale(rState.srts, tick);
 
     CameraState& rCamera = rState.camera;
     camera_process_class* pCamera = findCamera();
@@ -403,6 +641,7 @@ void endTick() {
 
 void beginDraw(float alpha, bool ticked) {
     State& rState = state();
+    rState.scratch.clear();
     applyPendingEnable(rState);
     rState.drawAlpha = alpha;
     rState.replay = !ticked;
@@ -436,6 +675,8 @@ void beginDraw(float alpha, bool ticked) {
             continue;
         }
 
+        applyInterpolatedTexMtx(rState, pModel, pCamera);
+
         const bool pose = rEntry.poseOk && !rEntry.jump && rEntry.curTick == tick && rEntry.prevTick + 1 == tick;
         if (!pose && !cameraInterp) {
             continue;
@@ -467,6 +708,8 @@ void endDraw() {
     }
     rState.posed.clear();
 
+    restoreTexMtx(rState);
+
     if (rState.cameraApplied) {
         camera_process_class* pCamera = findCamera();
         if (pCamera != nullptr) {
@@ -480,6 +723,20 @@ void endDraw() {
 
 void setItem3DList(bool active) {
     state().item3D = active;
+}
+
+void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    ModelEntry& rEntry = rState.models[pModel];
+    if (rEntry.shapeA != pShapeA || rEntry.shapeB != pShapeB) {
+        rEntry.shapeA = pShapeA;
+        rEntry.shapeB = pShapeB;
+        rEntry.snapTick = rState.tick;
+    }
 }
 
 void onModelViewCalc(J3DModel* pModel) {
@@ -517,18 +774,8 @@ namespace {
         const uint32_t tick = rState.tick;
 
         MtxEntry& rEntry = rState.mtxs[pKey];
-        if (rEntry.tick != tick) {
-            if (rEntry.tick + 1 == tick) {
-                std::memcpy(rEntry.prev, rEntry.cur, sizeof(rEntry.prev));
-                rEntry.hasPrev = true;
-            } else {
-                rEntry.hasPrev = false;
-            }
-            std::memcpy(rEntry.cur, pData, sizeof(rEntry.cur));
-            rEntry.tick = tick;
-        }
-
-        if (!rState.inDraw || !rEntry.hasPrev || std::memcmp(rEntry.cur, pData, sizeof(rEntry.cur)) != 0) {
+        const bool steady = advance(rEntry, pData, tick);
+        if (!rState.inDraw || !steady) {
             return pData;
         }
 
@@ -571,6 +818,214 @@ void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
     GXLoadTexMtxImm(pMtx == out ? reinterpret_cast<const float(*)[4]>(out) : mtx, id, GX_MTX3x4);
 }
 
+const float* resolveTexMtx(const float* pMtx, float* pScratch) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return pMtx;
+    }
+
+    const uint32_t tick = rState.tick;
+
+    MtxEntry& rEntry = rState.mtxs[pMtx];
+    const bool steady = advance(rEntry, pMtx, tick);
+    if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+        return pMtx;
+    }
+
+    float delta[12];
+    for (int i = 0; i < 12; i++) {
+        delta[i] = rEntry.cur[i] - rEntry.prev[i];
+    }
+
+    for (int i = 0; i < 12; i++) {
+        if (i == 3 || i == 7) {
+            delta[i] -= std::round(delta[i]);
+        } else if (std::fabs(delta[i]) > kTexMtxJumpDist * 8.0f) {
+            return pMtx;
+        }
+    }
+
+    for (int i = 0; i < 12; i++) {
+        pScratch[i] = rEntry.prev[i] + delta[i] * rState.drawAlpha;
+    }
+    return pScratch;
+}
+
+const float* resolveTexSrt(const void* pKey, const float* pCur, float* pScratch) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return pCur;
+    }
+
+    const uint32_t tick = rState.tick;
+
+    SrtEntry& rEntry = rState.srts[pKey];
+    const bool steady = advance(rEntry, pCur, tick);
+    if (!rState.inDraw || !steady) {
+        return pCur;
+    }
+
+    float delta[5];
+    for (int i = 0; i < 5; i++) {
+        delta[i] = rEntry.cur[i] - rEntry.prev[i];
+    }
+    if (delta[2] > 32768.0f) {
+        delta[2] -= 65536.0f;
+    } else if (delta[2] < -32768.0f) {
+        delta[2] += 65536.0f;
+    }
+
+    delta[3] -= std::round(delta[3]);
+    delta[4] -= std::round(delta[4]);
+
+    if (std::fabs(delta[0]) > kTexMtxJumpDist || std::fabs(delta[1]) > kTexMtxJumpDist) {
+        return pCur;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        pScratch[i] = rEntry.prev[i] + delta[i] * rState.drawAlpha;
+    }
+    return pScratch;
+}
+
+void loadShadowMtx(const float mtx[3][4], unsigned int id) {
+    State& rState = state();
+    camera_process_class* pCamera = findCamera();
+    if (!rState.enabled.load(std::memory_order_relaxed) || pCamera == nullptr) {
+        GXLoadPosMtxImm(mtx, id);
+        return;
+    }
+
+    const int slot = id == GX_PNMTX0 ? 0 : 1;
+    ShadowFrame& rCur = rState.shadowCur[slot];
+    ShadowFrame& rPrev = rState.shadowPrev[slot];
+    if (rCur.tick != rState.tick) {
+        rPrev = std::move(rCur);
+        rCur = ShadowFrame();
+        rCur.tick = rState.tick;
+        rPrev.claimed.assign(rPrev.entries.size(), false);
+    }
+
+    Mtx tickView;
+    std::memcpy(tickView, rState.cameraApplied ? rState.backup.viewMtx : pCamera->view.viewMtx, sizeof(Mtx));
+    Mtx invTickView;
+    cMtx_inverse(tickView, invTickView);
+
+    Mtx world;
+    cMtx_concat(invTickView, mtx, world);
+
+    const void* pKey = mtx;
+    auto found = rCur.index.find(pKey);
+    if (found == rCur.index.end()) {
+        ShadowEntry entry;
+        std::memcpy(entry.world, &world[0][0], sizeof(entry.world));
+
+        size_t best = rPrev.entries.size();
+        float bestDist = kShadowMatchDist * kShadowMatchDist;
+        for (size_t i = 0; i < rPrev.entries.size(); i++) {
+            if (rPrev.claimed[i]) {
+                continue;
+            }
+
+            const float* pOld = rPrev.entries[i].world;
+            const float dx = pOld[3] - world[0][3];
+            const float dy = pOld[7] - world[1][3];
+            const float dz = pOld[11] - world[2][3];
+            const float dist = dx * dx + dy * dy + dz * dz;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = i;
+            }
+        }
+
+        if (best < rPrev.entries.size()) {
+            rPrev.claimed[best] = true;
+            std::memcpy(entry.prevWorld, rPrev.entries[best].world, sizeof(entry.prevWorld));
+            entry.hasPrev = true;
+        }
+
+        rCur.index[pKey] = rCur.entries.size();
+        rCur.entries.push_back(entry);
+        found = rCur.index.find(pKey);
+    }
+
+    const ShadowEntry& rEntry = rCur.entries[found->second];
+    if (!rState.inDraw || !rEntry.hasPrev || std::memcmp(rEntry.world, &world[0][0], sizeof(rEntry.world)) != 0) {
+        GXLoadPosMtxImm(mtx, id);
+        return;
+    }
+
+    Xform prevWorld, curWorld;
+    decompose(rEntry.prevWorld, prevWorld);
+    decompose(rEntry.world, curWorld);
+    if (std::sqrt(translationDistSq(prevWorld, curWorld)) > kShadowJumpDist) {
+        GXLoadPosMtxImm(mtx, id);
+        return;
+    }
+
+    Mtx lerped;
+    lerpXform(prevWorld, curWorld, rState.drawAlpha, &lerped[0][0]);
+
+    Mtx out;
+    cMtx_concat(j3dSys.mViewMtx, lerped, out);
+    GXLoadPosMtxImm(out, id);
+}
+
+void* frameScratch(unsigned bytes) {
+    State& rState = state();
+    rState.scratch.emplace_back(bytes);
+    return rState.scratch.back().data();
+}
+
+bool resolveRibbon(const float* pPrev, const float* pCur, const signed char* pPrevNrm, const signed char* pCurNrm, unsigned vertCount, float* pOutPos,
+                   signed char* pOutNrm) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.inDraw || vertCount < 2 || (vertCount & 1) != 0) {
+        return false;
+    }
+
+    const float alpha = rState.drawAlpha;
+    const float jumpSq = kRibbonJumpDist * kRibbonJumpDist;
+
+    for (unsigned k = 0; k < vertCount / 2; k++) {
+        const float* a0 = pPrev + k * 6;
+        const float* a1 = a0 + 3;
+        const float* b0 = pCur + k * 6;
+        const float* b1 = b0 + 3;
+        const signed char* n0 = pPrevNrm + k * 6;
+        const signed char* n1 = n0 + 3;
+        const signed char* m0 = pCurNrm + k * 6;
+        const signed char* m1 = m0 + 3;
+
+        float keep = 0.0f;
+        float swap = 0.0f;
+        for (int c = 0; c < 3; c++) {
+            const float k0 = b0[c] - a0[c];
+            const float k1 = b1[c] - a1[c];
+            const float s0 = b0[c] - a1[c];
+            const float s1 = b1[c] - a0[c];
+            keep += k0 * k0 + k1 * k1;
+            swap += s0 * s0 + s1 * s1;
+        }
+        if (std::min(keep, swap) > jumpSq) {
+            return false;
+        }
+
+        if (swap < keep) {
+            std::swap(a0, a1);
+            std::swap(n0, n1);
+        }
+
+        for (int c = 0; c < 3; c++) {
+            pOutPos[k * 6 + c] = a0[c] + (b0[c] - a0[c]) * alpha;
+            pOutPos[k * 6 + 3 + c] = a1[c] + (b1[c] - a1[c]) * alpha;
+            pOutNrm[k * 6 + c] = static_cast<signed char>(std::lround(n0[c] + (m0[c] - n0[c]) * alpha));
+            pOutNrm[k * 6 + 3 + c] = static_cast<signed char>(std::lround(n1[c] + (m1[c] - n1[c]) * alpha));
+        }
+    }
+    return true;
+}
+
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
@@ -580,19 +1035,8 @@ const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pSc
     const uint32_t tick = rState.tick;
 
     PaneEntry& rEntry = rState.panes[pPane];
-    if (rEntry.tick != tick) {
-        if (rEntry.tick + 1 == tick) {
-            std::memcpy(rEntry.prev, rEntry.cur, sizeof(rEntry.prev));
-            rEntry.hasPrev = true;
-        } else {
-            rEntry.hasPrev = false;
-        }
-        std::memcpy(rEntry.cur, pLocal, sizeof(rEntry.cur));
-        rEntry.tick = tick;
-    }
-
-    if (!rState.inDraw || !rEntry.hasPrev || std::memcmp(rEntry.cur, pLocal, sizeof(rEntry.cur)) != 0 ||
-        std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+    const bool steady = advance(rEntry, pLocal, tick);
+    if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
         return pLocal;
     }
 
@@ -604,7 +1048,22 @@ const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pSc
     }
 
     lerpXform(prev, cur, rState.drawAlpha, pScratch);
+
+    if (rEntry.snapPosTick == tick && (std::fabs(rEntry.cur[3] - rEntry.prev[3]) > kPaneSnapDist || std::fabs(rEntry.cur[7] - rEntry.prev[7]) > kPaneSnapDist)) {
+        pScratch[3] = rEntry.cur[3];
+        pScratch[7] = rEntry.cur[7];
+        pScratch[11] = rEntry.cur[11];
+    }
     return pScratch;
+}
+
+void snapPanePosition(const void* pPane) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    rState.panes[pPane].snapPosTick = rState.tick;
 }
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter) {

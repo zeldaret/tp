@@ -250,6 +250,7 @@ dSelect_cursor_c::~dSelect_cursor_c() {
 void dSelect_cursor_c::draw() {
     mpPaneMgr->getAlphaRate();
 #if PLATFORM_PC
+    cr::interp::snapPanePosition(mpPaneMgr->getPanePtr());
     if (!cr::interp::isReplayDraw())
 #endif
     {

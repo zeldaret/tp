@@ -21,11 +21,21 @@ bool isReplayDraw();
 void setItem3DList(bool active);
 
 void onModelViewCalc(J3DModel* pModel);
+void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB);
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);
+void loadShadowMtx(const float mtx[3][4], unsigned int id);
+
+const float* resolveTexMtx(const float* pMtx, float* pScratch);
+const float* resolveTexSrt(const void* pKey, const float* pCur, float* pScratch);
+
+void* frameScratch(unsigned bytes);
+bool resolveRibbon(const float* pPrev, const float* pCur, const signed char* pPrevNrm, const signed char* pCurNrm, unsigned vertCount, float* pOutPos,
+                   signed char* pOutNrm);
 
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch);
+void snapPanePosition(const void* pPane);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);
 void endEmitterDraw();
