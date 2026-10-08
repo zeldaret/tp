@@ -236,6 +236,7 @@ static u32 l_texCoord[338] = {
 
 #include "cr/core/dol/table.inc"
 
+static char lbl_277_bss_0;
 #if PLATFORM_PC
 #include "gcesfa/utils/j3d_anim_swap.hpp"
 #endif
