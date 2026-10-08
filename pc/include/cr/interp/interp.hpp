@@ -23,6 +23,7 @@ void setItem3DList(bool active);
 void onModelViewCalc(J3DModel* pModel);
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
+void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);
 
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch);
 

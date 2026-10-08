@@ -45,6 +45,7 @@ namespace {
     };
 
     constexpr float kMtxJumpDist = 300.0f;
+    constexpr float kTexMtxJumpDist = 0.5f;
 
     struct MtxEntry {
         float prev[12];
@@ -510,50 +511,64 @@ void onModelViewCalc(J3DModel* pModel) {
     }
 }
 
+namespace {
+
+    const float* resolveTracked(State& rState, const void* pKey, const float* pData, float jumpDist, float distScale, float* pScratch) {
+        const uint32_t tick = rState.tick;
+
+        MtxEntry& rEntry = rState.mtxs[pKey];
+        if (rEntry.tick != tick) {
+            if (rEntry.tick + 1 == tick) {
+                std::memcpy(rEntry.prev, rEntry.cur, sizeof(rEntry.prev));
+                rEntry.hasPrev = true;
+            } else {
+                rEntry.hasPrev = false;
+            }
+            std::memcpy(rEntry.cur, pData, sizeof(rEntry.cur));
+            rEntry.tick = tick;
+        }
+
+        if (!rState.inDraw || !rEntry.hasPrev || std::memcmp(rEntry.cur, pData, sizeof(rEntry.cur)) != 0) {
+            return pData;
+        }
+
+        Xform prev, cur;
+        decompose(rEntry.prev, prev);
+        decompose(rEntry.cur, cur);
+
+        const float origin = std::sqrt(cur.m[3] * cur.m[3] + cur.m[7] * cur.m[7] + cur.m[11] * cur.m[11]);
+        if (std::sqrt(translationDistSq(prev, cur)) - distScale * origin > jumpDist) {
+            return pData;
+        }
+
+        lerpXform(prev, cur, rState.drawAlpha, pScratch);
+        return pScratch;
+    }
+
+}  // namespace
+
 void loadPosMtxImm(const float mtx[3][4], unsigned int id) {
     State& rState = state();
-    if (!rState.enabled.load(std::memory_order_relaxed)) {
-        GXLoadPosMtxImm(mtx, id);
-        return;
-    }
-
-    if (mtx == reinterpret_cast<const float(*)[4]>(j3dSys.mViewMtx)) {
-        GXLoadPosMtxImm(mtx, id);
-        return;
-    }
-
-    const uint32_t tick = rState.tick;
-    const float* data = &mtx[0][0];
-
-    MtxEntry& rEntry = rState.mtxs[mtx];
-    if (rEntry.tick != tick) {
-        if (rEntry.tick + 1 == tick) {
-            std::memcpy(rEntry.prev, rEntry.cur, sizeof(rEntry.prev));
-            rEntry.hasPrev = true;
-        } else {
-            rEntry.hasPrev = false;
-        }
-        std::memcpy(rEntry.cur, data, sizeof(rEntry.cur));
-        rEntry.tick = tick;
-    }
-
-    if (!rState.inDraw || !rEntry.hasPrev || std::memcmp(rEntry.cur, data, sizeof(rEntry.cur)) != 0) {
-        GXLoadPosMtxImm(mtx, id);
-        return;
-    }
-
-    Xform prev, cur;
-    decompose(rEntry.prev, prev);
-    decompose(rEntry.cur, cur);
-    const float reach = std::sqrt(translationDistSq(prev, cur)) - 0.6f * std::sqrt(cur.m[3] * cur.m[3] + cur.m[7] * cur.m[7] + cur.m[11] * cur.m[11]);
-    if (reach > kMtxJumpDist) {
+    if (!rState.enabled.load(std::memory_order_relaxed) || mtx == reinterpret_cast<const float(*)[4]>(j3dSys.mViewMtx)) {
         GXLoadPosMtxImm(mtx, id);
         return;
     }
 
     float out[12];
-    lerpXform(prev, cur, rState.drawAlpha, out);
-    GXLoadPosMtxImm(reinterpret_cast<const float(*)[4]>(out), id);
+    const float* pMtx = resolveTracked(rState, mtx, &mtx[0][0], kMtxJumpDist, 0.6f, out);
+    GXLoadPosMtxImm(pMtx == out ? reinterpret_cast<const float(*)[4]>(out) : mtx, id);
+}
+
+void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || type != GX_MTX3x4) {
+        GXLoadTexMtxImm(mtx, id, static_cast<GXTexMtxType>(type));
+        return;
+    }
+
+    float out[12];
+    const float* pMtx = resolveTracked(rState, mtx, &mtx[0][0], kTexMtxJumpDist, 0.0f, out);
+    GXLoadTexMtxImm(pMtx == out ? reinterpret_cast<const float(*)[4]>(out) : mtx, id, GX_MTX3x4);
 }
 
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch) {
