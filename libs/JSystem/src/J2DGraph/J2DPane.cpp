@@ -324,12 +324,7 @@ void J2DPane::draw(f32 x, f32 y, J2DGrafContext const* p_grafCtx, bool isOrthoGr
 #endif
             mGlobalBounds.addPos(JGeometry::TVec2<f32>(x, y));
             makeMatrix(mTranslateX + x, mTranslateY + y);
-#if PLATFORM_PC
-            Mtx interpLocal;
-            MTXCopy((MtxP)cr::interp::resolvePaneLocal(this, &mPositionMtx[0][0], &interpLocal[0][0]), mGlobalMtx);
-#else
             MTXCopy(mPositionMtx, mGlobalMtx);
-#endif
             mClipRect = mGlobalBounds;
             mColorAlpha = mAlpha;
 #if !PLATFORM_GCN
@@ -532,6 +527,13 @@ void J2DPane::makeMatrix(f32 param_0, f32 param_1, f32 param_2, f32 param_3) {
     MTXScaleApply(mtx, mPositionMtx, mScaleX, mScaleY, 1);
     MTXConcat(rotMtx, mPositionMtx, tmp);
     MTXTransApply(tmp, mPositionMtx, param_0 + tmpX, param_1 + tmpY, 0);
+#if PLATFORM_PC
+    Mtx interpLocal;
+    const float* pInterp = cr::interp::resolvePaneExplicit(this, &mPositionMtx[0][0], &interpLocal[0][0]);
+    if (pInterp != &mPositionMtx[0][0]) {
+        MTXCopy(interpLocal, mPositionMtx);
+    }
+#endif
 }
 
 void J2DPane::setCullBack(GXCullMode mode) {

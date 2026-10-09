@@ -31,6 +31,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 typedef void (dMenu_Ring_c::*initFunc)();
@@ -1618,7 +1619,12 @@ void dMenu_Ring_c::setSelectItem(int i_idx, u8 i_itemNo) {
 void dMenu_Ring_c::drawSelectItem() {
     for (int i = 0; i < 4; i++) {
         if (field_0x674[i] != 0) {
-            if (field_0x674[i] < 10) {
+#if PLATFORM_PC
+            const int animFrame = cr::interp::isReplayDraw() ? field_0x674[i] - 1 : field_0x674[i];
+#else
+            const int animFrame = field_0x674[i];
+#endif
+            if (animFrame < 10) {
                 f32 initSizeX = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeX() * 1.7f;
                 f32 initSizeY = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeY() * 1.7f;
                 f32 initScaleX = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleX();
@@ -1626,7 +1632,7 @@ void dMenu_Ring_c::drawSelectItem() {
                 Vec pos = dMeter2Info_getMeterItemPanePtr(i)->getGlobalVtxCenter(
                     dMeter2Info_getMeterItemPanePtr(i)->mPane, true, 0);
 
-                f32 fVar14 = field_0x674[i] / 10.0f;
+                f32 fVar14 = animFrame / 10.0f;
                 if (field_0x6cd != 0xff) {
                     fVar14 = 1.0f - fVar14;
                 }
@@ -1647,9 +1653,19 @@ void dMenu_Ring_c::drawSelectItem() {
                                                     0);
                     }
                 }
-                field_0x674[i]++;
+#if PLATFORM_PC
+                if (!cr::interp::isReplayDraw())
+#endif
+                {
+                    field_0x674[i]++;
+                }
             } else {
-                setSelectItemForce(i);
+#if PLATFORM_PC
+                if (!cr::interp::isReplayDraw())
+#endif
+                {
+                    setSelectItemForce(i);
+                }
             }
         }
     }

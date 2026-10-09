@@ -6,6 +6,7 @@
 #if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 J2DOrthoGraph::J2DOrthoGraph() : J2DGrafContext(0, 0, 0, 0) {
@@ -111,5 +112,13 @@ void J2DDrawFrame(JGeometry::TBox2<f32> const& box, JUtility::TColor color, u8 l
     J2DOrthoGraph oGrph;
     oGrph.setColor(color);
     oGrph.setLineWidth(line_width);
+#if PLATFORM_PC
+    const float cur[4] = {box.i.x, box.i.y, box.f.x, box.f.y};
+    float out[4];
+    if (cr::interp::resolveSequenced(1, cur, out, 400.0f)) {
+        oGrph.drawFrame(JGeometry::TBox2<f32>(out[0], out[1], out[2], out[3]));
+        return;
+    }
+#endif
     oGrph.drawFrame(box);
 }

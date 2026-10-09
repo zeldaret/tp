@@ -56,6 +56,9 @@ namespace {
 
     constexpr float kPaneJumpDist = 200.0f;
     constexpr float kPaneSnapDist = 8.0f;
+    constexpr float kPaneMatchDist = 80.0f;
+    constexpr float kPaneScaleSnapRatio = 0.02f;
+    constexpr float kExplicitDimsJumpDist = 400.0f;
     constexpr float kRibbonJumpDist = 300.0f;
 
     template <size_t N>
@@ -67,8 +70,34 @@ namespace {
     };
 
     using MtxEntry = Tracked<12>;
-    struct PaneEntry : Tracked<12> {
-        uint32_t snapPosTick = kInvalidTick;
+    using PaneEntry = Tracked<12>;
+
+    struct Mat12 {
+        float m[12];
+        float dims[2];
+    };
+
+    struct ExplicitEntry {
+        float cur[12];
+        float prev[12];
+        float dims[2] = {0.0f, 0.0f};
+        float prevDims[2] = {0.0f, 0.0f};
+        bool hasDims = false;
+        bool hasPrev = false;
+    };
+
+    struct ExplicitFrame {
+        uint32_t tick = kInvalidTick;
+        std::vector<ExplicitEntry> cur;
+        std::vector<Mat12> prev;
+        std::vector<bool> claimed;
+    };
+
+    struct PaneSnap {
+        uint32_t markTick = kInvalidTick;
+        uint32_t movedTick = kInvalidTick;
+        uint32_t decidedTick = kInvalidTick;
+        bool snap = false;
     };
     using SrtEntry = Tracked<5>;
 
@@ -161,7 +190,17 @@ namespace {
         uint32_t tick = 0;
         std::unordered_map<J3DModel*, ModelEntry> models;
         std::unordered_map<const void*, MtxEntry> mtxs;
-        std::unordered_map<const void*, PaneEntry> panes;
+        std::unordered_map<uint64_t, PaneEntry> panes;
+        std::unordered_map<const void*, PaneSnap> paneSnaps;
+        std::unordered_map<const void*, uint8_t> paneCalls;
+        std::unordered_map<const void*, ExplicitFrame> explicitFrames;
+        float pendingDims[2] = {0.0f, 0.0f};
+        bool pendingDimsValid = false;
+        float outDims[2] = {0.0f, 0.0f};
+        bool outDimsValid = false;
+        std::unordered_map<uint64_t, Tracked<4>> sequenced;
+        uint8_t sequenceCalls[8] = {};
+        bool drawing = false;
         std::unordered_map<const void*, SrtEntry> srts;
         ShadowFrame shadowCur[2];
         ShadowFrame shadowPrev[2];
@@ -556,6 +595,9 @@ namespace {
         rState.models.clear();
         rState.mtxs.clear();
         rState.panes.clear();
+        rState.paneSnaps.clear();
+        rState.sequenced.clear();
+        rState.explicitFrames.clear();
         rState.srts.clear();
         rState.viewed.clear();
         rState.posed.clear();
@@ -612,6 +654,8 @@ void endTick() {
 
     pruneStale(rState.mtxs, tick);
     pruneStale(rState.panes, tick);
+    pruneStale(rState.sequenced, tick);
+    pruneStale(rState.explicitFrames, tick);
     pruneStale(rState.srts, tick);
 
     CameraState& rCamera = rState.camera;
@@ -645,6 +689,9 @@ void beginDraw(float alpha, bool ticked) {
     applyPendingEnable(rState);
     rState.drawAlpha = alpha;
     rState.replay = !ticked;
+    rState.drawing = rState.enabled.load(std::memory_order_relaxed);
+    rState.paneCalls.clear();
+    std::memset(rState.sequenceCalls, 0, sizeof(rState.sequenceCalls));
 
     if (!rState.enabled.load(std::memory_order_relaxed) || alpha >= 1.0f) {
         return;
@@ -696,6 +743,7 @@ void beginDraw(float alpha, bool ticked) {
 void endDraw() {
     State& rState = state();
     rState.replay = false;
+    rState.drawing = false;
     if (!rState.inDraw) {
         return;
     }
@@ -1026,18 +1074,172 @@ bool resolveRibbon(const float* pPrev, const float* pCur, const signed char* pPr
     return true;
 }
 
+namespace {
+
+    const float* resolvePaneKeyed(State& rState, const void* pPane, uint64_t key, const float* pLocal, float* pScratch) {
+        const uint32_t tick = rState.tick;
+
+        PaneEntry& rEntry = rState.panes[key];
+        const bool steady = advance(rEntry, pLocal, tick);
+        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+            return pLocal;
+        }
+
+        Xform prev, cur;
+        decompose(rEntry.prev, prev);
+        decompose(rEntry.cur, cur);
+        if (std::sqrt(translationDistSq(prev, cur)) > kPaneJumpDist) {
+            return pLocal;
+        }
+
+        lerpXform(prev, cur, rState.drawAlpha, pScratch);
+
+        auto found = rState.paneSnaps.find(pPane);
+        if (found != rState.paneSnaps.end() && found->second.markTick == tick) {
+            PaneSnap& rSnap = found->second;
+            if (rSnap.decidedTick != tick) {
+                const bool bigMove = std::fabs(rEntry.cur[3] - rEntry.prev[3]) > kPaneSnapDist || std::fabs(rEntry.cur[7] - rEntry.prev[7]) > kPaneSnapDist;
+                rSnap.snap = bigMove && rSnap.movedTick + 1 != tick;
+                if (bigMove) {
+                    rSnap.movedTick = tick;
+                }
+                rSnap.decidedTick = tick;
+            }
+
+            if (rSnap.snap) {
+                pScratch[3] = rEntry.cur[3];
+                pScratch[7] = rEntry.cur[7];
+                pScratch[11] = rEntry.cur[11];
+            }
+        }
+        return pScratch;
+    }
+
+}  // namespace
+
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
         return pLocal;
     }
 
+    return resolvePaneKeyed(rState, pPane, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(pPane)) << 8, pLocal, pScratch);
+}
+
+void beginExplicitDims(float width, float height) {
+    State& rState = state();
+    rState.pendingDims[0] = width;
+    rState.pendingDims[1] = height;
+    rState.pendingDimsValid = true;
+}
+
+void endExplicitDims(float* pWidth, float* pHeight) {
+    State& rState = state();
+    if (rState.outDimsValid) {
+        *pWidth = rState.outDims[0];
+        *pHeight = rState.outDims[1];
+    }
+    rState.outDimsValid = false;
+}
+
+const float* resolvePaneExplicit(const void* pPane, const float* pLocal, float* pScratch) {
+    State& rState = state();
+    const bool hasDims = rState.pendingDimsValid;
+    const float dims[2] = {rState.pendingDims[0], rState.pendingDims[1]};
+    rState.pendingDimsValid = false;
+    rState.outDimsValid = false;
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.drawing) {
+        return pLocal;
+    }
+
     const uint32_t tick = rState.tick;
 
-    PaneEntry& rEntry = rState.panes[pPane];
-    const bool steady = advance(rEntry, pLocal, tick);
-    if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+    uint8_t& rCalls = rState.paneCalls[pPane];
+    const size_t callIndex = rCalls < 255 ? rCalls++ : 255;
+
+    ExplicitFrame& rFrame = rState.explicitFrames[pPane];
+    if (rFrame.tick != tick) {
+        rFrame.prev.clear();
+        if (rFrame.tick + 1 == tick) {
+            for (const ExplicitEntry& rOld : rFrame.cur) {
+                Mat12 old;
+                std::memcpy(old.m, rOld.cur, sizeof(old.m));
+                std::memcpy(old.dims, rOld.dims, sizeof(old.dims));
+                rFrame.prev.push_back(old);
+            }
+        }
+        rFrame.cur.clear();
+        rFrame.claimed.assign(rFrame.prev.size(), false);
+        rFrame.tick = tick;
+    }
+
+    const bool known = callIndex < rFrame.cur.size();
+    if (!known || std::memcmp(rFrame.cur[callIndex].cur, pLocal, sizeof(rFrame.cur[callIndex].cur)) != 0 ||
+        (hasDims && std::memcmp(rFrame.cur[callIndex].dims, dims, sizeof(dims)) != 0)) {
+        if (known) {
+            return pLocal;
+        }
+
+        ExplicitEntry entry;
+        std::memcpy(entry.cur, pLocal, sizeof(entry.cur));
+        entry.hasDims = hasDims;
+        if (hasDims) {
+            std::memcpy(entry.dims, dims, sizeof(entry.dims));
+        }
+
+        const float matchDist = rFrame.prev.size() > 1 ? kPaneMatchDist : kPaneJumpDist;
+        float bestDistSq = matchDist * matchDist;
+        size_t best = rFrame.prev.size();
+        for (size_t i = 0; i < rFrame.prev.size(); i++) {
+            if (rFrame.claimed[i]) {
+                continue;
+            }
+
+            const float* pOld = rFrame.prev[i].m;
+            const float dx = pOld[3] - pLocal[3];
+            const float dy = pOld[7] - pLocal[7];
+            const float dz = pOld[11] - pLocal[11];
+            const float distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq;
+                best = i;
+            }
+        }
+
+        if (best < rFrame.prev.size()) {
+            rFrame.claimed[best] = true;
+            std::memcpy(entry.prev, rFrame.prev[best].m, sizeof(entry.prev));
+            std::memcpy(entry.prevDims, rFrame.prev[best].dims, sizeof(entry.prevDims));
+            entry.hasPrev = true;
+        }
+        rFrame.cur.push_back(entry);
+    }
+
+    const ExplicitEntry& rEntry = rFrame.cur[std::min(callIndex, rFrame.cur.size() - 1)];
+    const bool matrixSame = std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0;
+    const bool dimsSame = !rEntry.hasDims || std::memcmp(rEntry.prevDims, rEntry.dims, sizeof(rEntry.dims)) == 0;
+    if (!rState.inDraw || !rEntry.hasPrev || (matrixSame && dimsSame)) {
         return pLocal;
+    }
+
+    if (rEntry.hasDims && !dimsSame && std::fabs(rEntry.dims[0] - rEntry.prevDims[0]) < kExplicitDimsJumpDist &&
+        std::fabs(rEntry.dims[1] - rEntry.prevDims[1]) < kExplicitDimsJumpDist) {
+        for (int i = 0; i < 2; i++) {
+            rState.outDims[i] = rEntry.prevDims[i] + (rEntry.dims[i] - rEntry.prevDims[i]) * rState.drawAlpha;
+        }
+        rState.outDimsValid = true;
+    }
+
+    if (matrixSame) {
+        return pLocal;
+    }
+
+    for (int col = 0; col < 2; col++) {
+        const float prevLen = std::sqrt(rEntry.prev[col] * rEntry.prev[col] + rEntry.prev[4 + col] * rEntry.prev[4 + col]);
+        const float curLen = std::sqrt(rEntry.cur[col] * rEntry.cur[col] + rEntry.cur[4 + col] * rEntry.cur[4 + col]);
+        if (std::fabs(curLen - prevLen) > kPaneScaleSnapRatio * std::max(prevLen, curLen)) {
+            return pLocal;
+        }
     }
 
     Xform prev, cur;
@@ -1048,13 +1250,35 @@ const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pSc
     }
 
     lerpXform(prev, cur, rState.drawAlpha, pScratch);
-
-    if (rEntry.snapPosTick == tick && (std::fabs(rEntry.cur[3] - rEntry.prev[3]) > kPaneSnapDist || std::fabs(rEntry.cur[7] - rEntry.prev[7]) > kPaneSnapDist)) {
-        pScratch[3] = rEntry.cur[3];
-        pScratch[7] = rEntry.cur[7];
-        pScratch[11] = rEntry.cur[11];
-    }
     return pScratch;
+}
+
+bool resolveSequenced(unsigned channel, const float* pCur, float* pOut, float jumpDist) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.drawing || channel >= 8) {
+        return false;
+    }
+
+    uint8_t& rCalls = rState.sequenceCalls[channel];
+    const uint64_t index = rCalls < 255 ? rCalls++ : 255;
+    Tracked<4>& rEntry = rState.sequenced[(static_cast<uint64_t>(channel + 1) << 56) | index];
+    const bool steady = advance(rEntry, pCur, rState.tick);
+    if (!rState.inDraw || !steady) {
+        return false;
+    }
+
+    float delta[4];
+    for (int i = 0; i < 4; i++) {
+        delta[i] = rEntry.cur[i] - rEntry.prev[i];
+        if (std::fabs(delta[i]) > jumpDist) {
+            return false;
+        }
+    }
+
+    for (int i = 0; i < 4; i++) {
+        pOut[i] = rEntry.prev[i] + delta[i] * rState.drawAlpha;
+    }
+    return true;
 }
 
 void snapPanePosition(const void* pPane) {
@@ -1063,7 +1287,7 @@ void snapPanePosition(const void* pPane) {
         return;
     }
 
-    rState.panes[pPane].snapPosTick = rState.tick;
+    rState.paneSnaps[pPane].markTick = rState.tick;
 }
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter) {

@@ -35,6 +35,10 @@ bool resolveRibbon(const float* pPrev, const float* pCur, const signed char* pPr
                    signed char* pOutNrm);
 
 const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pScratch);
+void beginExplicitDims(float width, float height);
+void endExplicitDims(float* pWidth, float* pHeight);
+const float* resolvePaneExplicit(const void* pPane, const float* pLocal, float* pScratch);
+bool resolveSequenced(unsigned channel, const float* pCur, float* pOut, float jumpDist);
 void snapPanePosition(const void* pPane);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);
