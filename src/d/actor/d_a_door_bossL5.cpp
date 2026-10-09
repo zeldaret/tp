@@ -11,6 +11,7 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_meter2_info.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_lib.h"
 
 const char* daBdoorL5_c::getArcName() {
     return "Z_bdor00";
@@ -348,7 +349,12 @@ int daBdoorL5_c::checkArea() {
     if (fabsf(local_48.z) > 100.0f) {
         return 0;
     }
+#if PLATFORM_PC
+    // note(port) using cLib_distanceAngleS to avoid an issue in Apple Clang where the angle doesn't wrap as it should.
+    if (cLib_distanceAngleS(current.angle.y - 0x7fff, player->current.angle.y) <= 0x4000) {
+#else
     if ((s16)fabs((f64)(current.angle.y - 0x7fff - player->current.angle.y)) <= 0x4000) {
+#endif
         return 1;
     } else {
         return 0;
