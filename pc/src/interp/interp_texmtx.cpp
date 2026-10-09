@@ -112,6 +112,174 @@ namespace {
         return true;
     }
 
+    constexpr float kColorJumpDelta = 160.0f;
+
+    bool lerpColor(State& rState, void* pColor, bool wide) {
+        float cur[4];
+        if (wide) {
+            const J3DGXColorS10* pWide = static_cast<J3DGXColorS10*>(pColor);
+            cur[0] = pWide->r;
+            cur[1] = pWide->g;
+            cur[2] = pWide->b;
+            cur[3] = pWide->a;
+        } else {
+            const J3DGXColor* pByte = static_cast<J3DGXColor*>(pColor);
+            cur[0] = pByte->r;
+            cur[1] = pByte->g;
+            cur[2] = pByte->b;
+            cur[3] = pByte->a;
+        }
+
+        Tracked<4>& rEntry = rState.tex.colors[pColor];
+        const bool steady = advance(rEntry, cur, rState.tick);
+        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+            return false;
+        }
+
+        float out[4];
+        for (int i = 0; i < 4; i++) {
+            const float delta = rEntry.cur[i] - rEntry.prev[i];
+            if (std::fabs(delta) > kColorJumpDelta) {
+                return false;
+            }
+            out[i] = rEntry.prev[i] + delta * rState.drawAlpha;
+        }
+
+        ColorBackup backup;
+        backup.pColor = pColor;
+        backup.wide = wide;
+        for (int i = 0; i < 4; i++) {
+            backup.value[i] = static_cast<s16>(cur[i]);
+        }
+        rState.tex.colorBackups.push_back(backup);
+
+        if (wide) {
+            J3DGXColorS10* pWide = static_cast<J3DGXColorS10*>(pColor);
+            pWide->r = static_cast<s16>(std::lround(out[0]));
+            pWide->g = static_cast<s16>(std::lround(out[1]));
+            pWide->b = static_cast<s16>(std::lround(out[2]));
+            pWide->a = static_cast<s16>(std::lround(out[3]));
+        } else {
+            J3DGXColor* pByte = static_cast<J3DGXColor*>(pColor);
+            pByte->r = static_cast<u8>(std::lround(out[0]));
+            pByte->g = static_cast<u8>(std::lround(out[1]));
+            pByte->b = static_cast<u8>(std::lround(out[2]));
+            pByte->a = static_cast<u8>(std::lround(out[3]));
+        }
+        return true;
+    }
+
+    bool lerpLightPosition(State& rState, J3DLightInfo* pInfo, const Mtx tickView, const Mtx invTickView, const Mtx drawView) {
+        Vec world;
+        cMtx_multVec(invTickView, &pInfo->mLightPosition, &world);
+        const float cur[3] = {world.x, world.y, world.z};
+
+        Tracked<3>& rEntry = rState.tex.lights[pInfo];
+        const bool steady = advance(rEntry, cur, rState.tick);
+        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+            return false;
+        }
+
+        float distSq = 0.0f;
+        Vec lerped;
+        float* pOut = &lerped.x;
+        for (int i = 0; i < 3; i++) {
+            const float delta = rEntry.cur[i] - rEntry.prev[i];
+            distSq += delta * delta;
+            pOut[i] = rEntry.prev[i] + delta * rState.drawAlpha;
+        }
+        if (distSq > kLightJumpDist * kLightJumpDist) {
+            return false;
+        }
+
+        LightBackup backup;
+        backup.pInfo = pInfo;
+        backup.position = pInfo->mLightPosition;
+        backup.color = pInfo->mColor;
+        backup.distAtten = pInfo->mDistAtten;
+        rState.tex.lightBackups.push_back(backup);
+
+        cMtx_multVec(drawView, &lerped, &pInfo->mLightPosition);
+        return true;
+    }
+
+    bool lerpLightAttrs(State& rState, J3DLightInfo* pInfo) {
+        const float cur[7] = {static_cast<float>(pInfo->mColor.r), static_cast<float>(pInfo->mColor.g), static_cast<float>(pInfo->mColor.b),
+                              static_cast<float>(pInfo->mColor.a), pInfo->mDistAtten.x, pInfo->mDistAtten.y, pInfo->mDistAtten.z};
+
+        Tracked<7>& rEntry = rState.tex.lightAttrs[pInfo];
+        const bool steady = advance(rEntry, cur, rState.tick);
+        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+            return false;
+        }
+
+        for (int i = 0; i < 4; i++) {
+            if (std::fabs(rEntry.cur[i] - rEntry.prev[i]) > kColorJumpDelta) {
+                return false;
+            }
+        }
+
+        float out[7];
+        for (int i = 0; i < 7; i++) {
+            out[i] = rEntry.prev[i] + (rEntry.cur[i] - rEntry.prev[i]) * rState.drawAlpha;
+        }
+
+        LightBackup backup;
+        backup.pInfo = pInfo;
+        backup.position = pInfo->mLightPosition;
+        backup.color = pInfo->mColor;
+        backup.distAtten = pInfo->mDistAtten;
+        rState.tex.lightBackups.push_back(backup);
+
+        pInfo->mColor.r = static_cast<u8>(std::lround(out[0]));
+        pInfo->mColor.g = static_cast<u8>(std::lround(out[1]));
+        pInfo->mColor.b = static_cast<u8>(std::lround(out[2]));
+        pInfo->mColor.a = static_cast<u8>(std::lround(out[3]));
+        pInfo->mDistAtten.x = out[4];
+        pInfo->mDistAtten.y = out[5];
+        pInfo->mDistAtten.z = out[6];
+        return true;
+    }
+
+    bool lerpMaterialLights(State& rState, J3DMaterial* pMaterial, camera_process_class* pCamera) {
+        if (pCamera == nullptr || pMaterial->getColorBlock() == nullptr) {
+            return false;
+        }
+
+        Mtx tickView;
+        std::memcpy(tickView, rState.camera.applied ? rState.camera.backup.viewMtx : pCamera->view.viewMtx, sizeof(Mtx));
+        Mtx invTickView;
+        cMtx_inverse(tickView, invTickView);
+
+        bool changed = false;
+        for (u32 i = 0; i < 8; i++) {
+            J3DLightObj* pLight = pMaterial->getColorBlock()->getLight(i);
+            if (pLight != nullptr) {
+                changed |= lerpLightPosition(rState, pLight->getLightInfo(), tickView, invTickView, pCamera->view.viewMtx);
+                changed |= lerpLightAttrs(rState, pLight->getLightInfo());
+            }
+        }
+        return changed;
+    }
+
+    bool lerpMaterialColors(State& rState, J3DMaterial* pMaterial) {
+        bool changed = false;
+        for (u32 i = 0; i < 4; i++) {
+            if (J3DGXColorS10* pColor = pMaterial->getTevColor(i)) {
+                changed |= lerpColor(rState, pColor, true);
+            }
+            if (J3DGXColor* pColor = pMaterial->getTevKColor(i)) {
+                changed |= lerpColor(rState, pColor, false);
+            }
+        }
+        for (u32 i = 0; i < 2; i++) {
+            if (J3DGXColor* pColor = pMaterial->getMatColor(i)) {
+                changed |= lerpColor(rState, pColor, false);
+            }
+        }
+        return changed;
+    }
+
     bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial) {
         bool changed = false;
         const u32 texGenNum = pMaterial->getTexGenNum();
@@ -154,6 +322,12 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_cla
         if (lerpMaterialTexMtx(rState, pMaterial)) {
             changed = true;
         }
+        if (lerpMaterialColors(rState, pMaterial)) {
+            changed = true;
+        }
+        if (lerpMaterialLights(rState, pMaterial, pCamera)) {
+            changed = true;
+        }
     }
 
     if (changed) {
@@ -173,6 +347,30 @@ void restoreTexMtx(State& rState) {
         std::memcpy(rBackup.pInfo->mEffectMtx, rBackup.effect, sizeof(rBackup.effect));
     }
     rState.tex.infoBackups.clear();
+
+    for (const ColorBackup& rBackup : rState.tex.colorBackups) {
+        if (rBackup.wide) {
+            J3DGXColorS10* pWide = static_cast<J3DGXColorS10*>(rBackup.pColor);
+            pWide->r = rBackup.value[0];
+            pWide->g = rBackup.value[1];
+            pWide->b = rBackup.value[2];
+            pWide->a = rBackup.value[3];
+        } else {
+            J3DGXColor* pByte = static_cast<J3DGXColor*>(rBackup.pColor);
+            pByte->r = static_cast<u8>(rBackup.value[0]);
+            pByte->g = static_cast<u8>(rBackup.value[1]);
+            pByte->b = static_cast<u8>(rBackup.value[2]);
+            pByte->a = static_cast<u8>(rBackup.value[3]);
+        }
+    }
+    rState.tex.colorBackups.clear();
+
+    for (auto it = rState.tex.lightBackups.rbegin(); it != rState.tex.lightBackups.rend(); ++it) {
+        it->pInfo->mLightPosition = it->position;
+        it->pInfo->mColor = it->color;
+        it->pInfo->mDistAtten = it->distAtten;
+    }
+    rState.tex.lightBackups.clear();
 
     for (J3DModel* pModel : rState.tex.posed) {
         rebuildDiff(pModel);

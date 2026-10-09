@@ -173,6 +173,21 @@ struct InfoBackup {
     float effect[16];
 };
 
+struct ColorBackup {
+    void* pColor;
+    bool wide;
+    s16 value[4];
+};
+
+struct LightBackup {
+    J3DLightInfo* pInfo;
+    Vec position;
+    GXColor color;
+    Vec distAtten;
+};
+
+constexpr float kLightJumpDist = 1000.0f;
+
 struct CameraBackup {
     Mtx viewMtx;
     Mtx invViewMtx;
@@ -209,6 +224,11 @@ struct TexMtxState {
     std::vector<J3DModel*> posed;
     std::vector<TexMtxBackup> backups;
     std::vector<InfoBackup> infoBackups;
+    std::unordered_map<const void*, Tracked<4>> colors;
+    std::vector<ColorBackup> colorBackups;
+    std::unordered_map<const void*, Tracked<3>> lights;
+    std::unordered_map<const void*, Tracked<7>> lightAttrs;
+    std::vector<LightBackup> lightBackups;
 };
 
 struct PaneState {
