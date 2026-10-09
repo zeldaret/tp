@@ -76,7 +76,35 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
                 continue;
             }
 
+            ParticleTrack& rTrack = rState.fx.particles[pParticle];
+            if (rTrack.tick != rState.tick) {
+                rTrack.hasPrev = rTrack.tick + 1 == rState.tick && rTrack.age + 1 == pParticle->mAge;
+                if (rTrack.hasPrev) {
+                    std::memcpy(rTrack.prev, rTrack.cur, sizeof(rTrack.prev));
+                }
+                rTrack.cur[0] = pParticle->mPosition.x;
+                rTrack.cur[1] = pParticle->mPosition.y;
+                rTrack.cur[2] = pParticle->mPosition.z;
+                rTrack.age = pParticle->mAge;
+                rTrack.tick = rState.tick;
+            }
+
             rState.fx.shifted.emplace_back(pParticle, pParticle->mPosition);
+
+            const bool steady = rTrack.hasPrev && rTrack.cur[0] == pParticle->mPosition.x && rTrack.cur[1] == pParticle->mPosition.y &&
+                                rTrack.cur[2] == pParticle->mPosition.z;
+            if (steady) {
+                const float dx = rTrack.cur[0] - rTrack.prev[0];
+                const float dy = rTrack.cur[1] - rTrack.prev[1];
+                const float dz = rTrack.cur[2] - rTrack.prev[2];
+                if (dx * dx + dy * dy + dz * dz <= kParticleJumpDist * kParticleJumpDist) {
+                    pParticle->mPosition.x = rTrack.prev[0] + dx * rState.drawAlpha;
+                    pParticle->mPosition.y = rTrack.prev[1] + dy * rState.drawAlpha;
+                    pParticle->mPosition.z = rTrack.prev[2] + dz * rState.drawAlpha;
+                }
+                continue;
+            }
+
             pParticle->mPosition.x -= pParticle->mVelocity.x * rScale.x * back;
             pParticle->mPosition.y -= pParticle->mVelocity.y * rScale.y * back;
             pParticle->mPosition.z -= pParticle->mVelocity.z * rScale.z * back;

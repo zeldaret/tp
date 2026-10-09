@@ -247,7 +247,18 @@ struct PaneState {
     uint8_t sequenceCalls[8] = {};
 };
 
+struct ParticleTrack {
+    float prev[3] = {};
+    float cur[3] = {};
+    s16 age = 0;
+    uint32_t tick = 0;
+    bool hasPrev = false;
+};
+
+constexpr float kParticleJumpDist = 200.0f;
+
 struct EffectState {
+    std::unordered_map<const void*, ParticleTrack> particles;
     std::deque<std::vector<unsigned char>> scratch;
     std::vector<std::pair<JPABaseParticle*, JGeometry::TVec3<f32>>> shifted;
 };

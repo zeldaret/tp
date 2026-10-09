@@ -85,6 +85,7 @@ void endTick() {
     pruneStale(rState.pane.explicitFrames, tick);
     pruneStale(rState.tex.srts, tick);
     pruneStale(rState.tex.colors, tick);
+    pruneStale(rState.fx.particles, tick);
     pruneStale(rState.tex.lights, tick);
     pruneStale(rState.tex.lightAttrs, tick);
     captureCameraTick(rState);
