@@ -16,25 +16,19 @@ static inline u32 J3DPcSwap32(u32 v) {
 }
 
 static inline f32 J3DPcLoadBEF32(const void* p) {
-    u32 raw;
-    memcpy(&raw, p, sizeof(raw));
-    raw = J3DPcSwap32(raw);
     f32 out;
-    memcpy(&out, &raw, sizeof(out));
+    memcpy(&out, p, sizeof(out));
     return out;
 }
 
 static inline void J3DPcStoreBEF32(void* p, f32 v) {
-    u32 raw;
-    memcpy(&raw, &v, sizeof(raw));
-    raw = J3DPcSwap32(raw);
-    memcpy(p, &raw, sizeof(raw));
+    memcpy(p, &v, sizeof(v));
 }
 
 static inline s16 J3DPcLoadBES16(const void* p) {
-    u16 raw;
-    memcpy(&raw, p, sizeof(raw));
-    return (s16)J3DPcSwap16(raw);
+    s16 out;
+    memcpy(&out, p, sizeof(out));
+    return out;
 }
 
 static inline void J3DPcStoreBES16(void* p, f32 v) {
@@ -43,7 +37,7 @@ static inline void J3DPcStoreBES16(void* p, f32 v) {
     } else if (v < -32768.0f) {
         v = -32768.0f;
     }
-    u16 raw = J3DPcSwap16((u16)(s16)v);
+    s16 raw = (s16)v;
     memcpy(p, &raw, sizeof(raw));
 }
 
