@@ -29,6 +29,10 @@
 
 #include <cstdio>
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#endif
+
 typedef void (dMenu_Ring_c::*initFunc)();
 static initFunc stick_init[] = {
     /* STATUS_WAIT          */ &dMenu_Ring_c::stick_wait_init,
@@ -641,12 +645,20 @@ void dMenu_Ring_c::_move() {
 void dMenu_Ring_c::_draw() {
 #if PLATFORM_PC
     dMeter2Info_onWide2D();
+    cr::render::ortho::fullWidthOrtho(nullptr);
 #endif
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+    grafPort->setPort();
+    cr::render::ortho::resetOrtho(nullptr);
+#endif
     grafPort->setup2D();
     if (mDrawFlag == 0) {
         mpSpotParent->setAlphaRate(mAlphaRate * g_ringHIO.mOverlayAlpha);
         mpSpotScreen->draw(0.0f, 0.0f, grafPort);
+#if PLATFORM_PC
+        grafPort->setPort();
+#endif
         if (mRingItemNameScale != g_ringHIO.mItemNameScale) {
             mRingItemNameScale = g_ringHIO.mItemNameScale;
             mpNameParent->scale(mRingItemNameScale, mRingItemNameScale);
@@ -692,6 +704,9 @@ void dMenu_Ring_c::_draw() {
         }
         mDrawFlag = 1;
     } else {
+#if PLATFORM_PC
+        grafPort->setPort();
+#endif
         drawSelectItem();
         drawItem2();
         mpDrawCursor->draw();
