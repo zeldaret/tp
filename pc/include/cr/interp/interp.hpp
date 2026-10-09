@@ -17,6 +17,7 @@ void beginDraw(float alpha, bool ticked);
 void endDraw();
 
 bool isReplayDraw();
+float drawAlpha();
 
 void setItem3DList(bool active);
 
@@ -38,8 +39,13 @@ const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pSc
 void beginExplicitDims(float width, float height);
 void endExplicitDims(float* pWidth, float* pHeight);
 const float* resolvePaneExplicit(const void* pPane, const float* pLocal, float* pScratch);
-bool resolveSequenced(unsigned channel, const float* pCur, float* pOut, float jumpDist);
-void snapPanePosition(const void* pPane);
+bool resolveSequenced(unsigned channel, const float* pCur, float* pOut, float jumpDist, int scaleIndex = -1);
+void lockPanePosition(const void* pPane);
+void markPaneJump(const void* pPane, float transThreshold, float scaleRatio);
+void setExplicitKey(unsigned key);
+void setDrawScope(unsigned scope);
+void clearDrawScope();
+void setMatrixInterpSuppressed(bool suppressed);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);
 void endEmitterDraw();

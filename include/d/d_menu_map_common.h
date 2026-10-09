@@ -45,6 +45,9 @@ public:
         /* 0x10 */ f32 alpha_rate;
         /* 0x14 */ u8 icon_no;
         /* 0x15 */ u8 _15;
+#if PLATFORM_PC
+        u32 key;
+#endif
     };
 
     dMenuMapCommon_c();

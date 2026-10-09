@@ -247,15 +247,30 @@ dSelect_cursor_c::~dSelect_cursor_c() {
     }
 }
 
+#if PLATFORM_PC
+static void markCursorPanes(J2DPane* pPane) {
+    cr::interp::markPaneJump(pPane, 6.0f, 0.08f);
+    for (J2DPane* pChild = pPane->getFirstChildPane(); pChild != NULL; pChild = pChild->getNextChildPane()) {
+        markCursorPanes(pChild);
+    }
+}
+#endif
+
 void dSelect_cursor_c::draw() {
     mpPaneMgr->getAlphaRate();
 #if PLATFORM_PC
-    cr::interp::snapPanePosition(mpPaneMgr->getPanePtr());
+    markCursorPanes(mpScreen);
+    cr::interp::lockPanePosition(mpPaneMgr->getPanePtr());
     if (!cr::interp::isReplayDraw())
 #endif
     {
         update();
     }
+#if PLATFORM_PC
+    else {
+        mpPaneMgr->translate(mPositionX, mPositionY);
+    }
+#endif
     J2DGrafContext* gphCtx = dComIfGp_getCurrentGrafPort();
     gphCtx->setup2D();
     mpScreen->draw(0.0f, 0.0f, gphCtx);
