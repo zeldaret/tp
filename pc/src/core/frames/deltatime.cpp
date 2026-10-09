@@ -223,8 +223,8 @@ float snapSimulationFPS(float fps) {
         fps = 30.0f;
     }
 
-    if (fps > 120.0f) {
-        fps = 120.0f;
+    if (fps > MAX_DT_FPS) {
+        fps = MAX_DT_FPS;
     }
 
     return fps;
