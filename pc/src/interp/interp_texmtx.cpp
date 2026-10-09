@@ -1,0 +1,271 @@
+#include "interp_internal.hpp"
+
+namespace cr::interp::detail {
+
+namespace {
+
+    bool usesDiffDisplayList(J3DModel* pModel) {
+        J3DModelData* pData = pModel->mModelData;
+        return pData->getMaterialNum() != 0 && pData->getMaterialNodePointer(0)->getSharedDisplayListObj() != nullptr && !pData->isLocked();
+    }
+
+    void rebuildDiff(J3DModel* pModel) {
+        j3dSys.setModel(pModel);
+        pModel->mModelData->syncJ3DSysFlags();
+        pModel->diff();
+    }
+
+    bool isScreenSpaceWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4]) {
+        const Mtx44& e = rInfo.mEffectMtx;
+        if (e[2][2] != -1.0f || e[0][1] != 0.0f || e[0][3] != 0.0f || e[1][0] != 0.0f || e[1][3] != 0.0f || e[2][0] != 0.0f || e[2][1] != 0.0f ||
+            e[2][3] != 0.0f || projCur[0][0] == 0.0f || projCur[1][1] == 0.0f) {
+            return false;
+        }
+
+        auto plausible = [](float effect, float proj) {
+            const float ratio = std::fabs(effect / proj);
+            return std::fabs(ratio - 1.0f) < 1e-3f || std::fabs(ratio - 0.49f) < 1e-3f;
+        };
+        return plausible(e[0][0], projCur[0][0]) && plausible(e[1][1], projCur[1][1]);
+    }
+
+    void buildWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4], Mtx out) {
+        const Mtx44& e = rInfo.mEffectMtx;
+        std::memset(&out[0][0], 0, sizeof(Mtx));
+        const float scaleS = e[0][0] / projCur[0][0];
+        const float scaleT = e[1][1] / projCur[1][1];
+        out[0][0] = e[0][0] * projDraw[0][0] / projCur[0][0];
+        out[0][2] = e[0][2] + (projDraw[0][2] - projCur[0][2]) * scaleS;
+        out[1][1] = e[1][1] * projDraw[1][1] / projCur[1][1];
+        out[1][2] = e[1][2] + (projDraw[1][2] - projCur[1][2]) * scaleT;
+        out[2][2] = -1.0f;
+    }
+
+    void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
+        TexMtxBackup backup;
+        backup.pTexMtx = pTexMtx;
+        std::memcpy(backup.mtx, &pTexMtx->getMtx()[0][0], sizeof(backup.mtx));
+        rState.tex.backups.push_back(backup);
+    }
+
+    void overrideWaterEffect(State& rState, J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4]) {
+        InfoBackup backup;
+        backup.pInfo = &rInfo;
+        backup.srt = rInfo.mSRT;
+        std::memcpy(backup.effect, rInfo.mEffectMtx, sizeof(backup.effect));
+        rState.tex.infoBackups.push_back(backup);
+
+        const J3DTextureSRTInfo& rSrt = rInfo.mSRT;
+        const float srtCur[5] = {rSrt.mScaleX, rSrt.mScaleY, static_cast<float>(rSrt.mRotation), rSrt.mTranslationX, rSrt.mTranslationY};
+        float srtOut[5];
+        const float* pSrt = resolveTexSrt(&rInfo, srtCur, srtOut);
+        rInfo.mSRT.mScaleX = pSrt[0];
+        rInfo.mSRT.mScaleY = pSrt[1];
+        rInfo.mSRT.mRotation = static_cast<s16>(static_cast<s32>(pSrt[2]));
+        rInfo.mSRT.mTranslationX = pSrt[3];
+        rInfo.mSRT.mTranslationY = pSrt[4];
+
+        Mtx effect;
+        buildWaterEffect(rInfo, projCur, projDraw, effect);
+        rInfo.setEffectMtx(effect);
+    }
+
+    bool applyWaterMaterial(State& rState, J3DModel* pModel, J3DMaterial* pMaterial, camera_process_class* pCamera) {
+        constexpr u32 kMaxTexGen = 8;
+        const u32 texGenNum = std::min<u32>(pMaterial->getTexGenNum(), kMaxTexGen);
+
+        const float (*projDraw)[4] = pCamera->view.projMtx;
+        const float (*projCur)[4] = rState.camera.applied ? rState.camera.backup.projMtx : pCamera->view.projMtx;
+
+        bool water[kMaxTexGen] = {};
+        bool anyWater = false;
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx != nullptr && isScreenSpaceWaterEffect(pTexMtx->getTexMtxInfo(), projCur)) {
+                water[j] = true;
+                anyWater = true;
+            }
+        }
+
+        if (!anyWater) {
+            return false;
+        }
+
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx == nullptr) {
+                continue;
+            }
+
+            backupTexMtx(rState, pTexMtx);
+            if (water[j]) {
+                overrideWaterEffect(rState, pTexMtx->getTexMtxInfo(), projCur, projDraw);
+            }
+        }
+
+        MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
+        if (j3dSys.checkFlag(0x40000000)) {
+            pMaterial->getTexGenBlock()->calcPostTexMtx(anmMtx);
+        } else {
+            pMaterial->getTexGenBlock()->calc(anmMtx);
+        }
+        return true;
+    }
+
+    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial) {
+        bool changed = false;
+        const u32 texGenNum = pMaterial->getTexGenNum();
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx == nullptr) {
+                continue;
+            }
+
+            float* pLive = &pTexMtx->getMtx()[0][0];
+            float scratch[12];
+            if (resolveTexMtx(pLive, scratch) == pLive) {
+                continue;
+            }
+
+            backupTexMtx(rState, pTexMtx);
+            std::memcpy(pLive, scratch, sizeof(scratch));
+            changed = true;
+        }
+        return changed;
+    }
+
+}  // namespace
+
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_class* pCamera) {
+    if (!usesDiffDisplayList(pModel)) {
+        return;
+    }
+
+    J3DModelData* pData = pModel->mModelData;
+    j3dSys.setModel(pModel);
+    pData->syncJ3DSysFlags();
+
+    bool changed = false;
+    for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+        J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+        if (pCamera != nullptr && applyWaterMaterial(rState, pModel, pMaterial, pCamera)) {
+            changed = true;
+        }
+        if (lerpMaterialTexMtx(rState, pMaterial)) {
+            changed = true;
+        }
+    }
+
+    if (changed) {
+        rebuildDiff(pModel);
+        rState.tex.posed.push_back(pModel);
+    }
+}
+
+void restoreTexMtx(State& rState) {
+    for (const TexMtxBackup& rBackup : rState.tex.backups) {
+        std::memcpy(&rBackup.pTexMtx->getMtx()[0][0], rBackup.mtx, sizeof(rBackup.mtx));
+    }
+    rState.tex.backups.clear();
+
+    for (const InfoBackup& rBackup : rState.tex.infoBackups) {
+        rBackup.pInfo->mSRT = rBackup.srt;
+        std::memcpy(rBackup.pInfo->mEffectMtx, rBackup.effect, sizeof(rBackup.effect));
+    }
+    rState.tex.infoBackups.clear();
+
+    for (J3DModel* pModel : rState.tex.posed) {
+        rebuildDiff(pModel);
+    }
+    rState.tex.posed.clear();
+}
+
+}  // namespace cr::interp::detail
+
+namespace cr::interp {
+
+using namespace detail;
+
+void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || type != GX_MTX3x4) {
+        GXLoadTexMtxImm(mtx, id, static_cast<GXTexMtxType>(type));
+        return;
+    }
+
+    float out[12];
+    const float* pMtx = resolveTracked(rState, mtx, &mtx[0][0], kTexMtxJumpDist, 0.0f, out);
+    GXLoadTexMtxImm(pMtx == out ? reinterpret_cast<const float(*)[4]>(out) : mtx, id, GX_MTX3x4);
+}
+
+const float* resolveTexMtx(const float* pMtx, float* pScratch) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return pMtx;
+    }
+
+    const uint32_t tick = rState.tick;
+
+    MtxEntry& rEntry = rState.matrix.tracked[pMtx];
+    const bool steady = advance(rEntry, pMtx, tick);
+    if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
+        return pMtx;
+    }
+
+    float delta[12];
+    for (int i = 0; i < 12; i++) {
+        delta[i] = rEntry.cur[i] - rEntry.prev[i];
+    }
+
+    for (int i = 0; i < 12; i++) {
+        if (i == 3 || i == 7) {
+            delta[i] -= std::round(delta[i]);
+        } else if (std::fabs(delta[i]) > kTexMtxJumpDist * 8.0f) {
+            return pMtx;
+        }
+    }
+
+    for (int i = 0; i < 12; i++) {
+        pScratch[i] = rEntry.prev[i] + delta[i] * rState.drawAlpha;
+    }
+    return pScratch;
+}
+
+const float* resolveTexSrt(const void* pKey, const float* pCur, float* pScratch) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return pCur;
+    }
+
+    const uint32_t tick = rState.tick;
+
+    SrtEntry& rEntry = rState.tex.srts[pKey];
+    const bool steady = advance(rEntry, pCur, tick);
+    if (!rState.inDraw || !steady) {
+        return pCur;
+    }
+
+    float delta[5];
+    for (int i = 0; i < 5; i++) {
+        delta[i] = rEntry.cur[i] - rEntry.prev[i];
+    }
+    if (delta[2] > 32768.0f) {
+        delta[2] -= 65536.0f;
+    } else if (delta[2] < -32768.0f) {
+        delta[2] += 65536.0f;
+    }
+
+    delta[3] -= std::round(delta[3]);
+    delta[4] -= std::round(delta[4]);
+
+    if (std::fabs(delta[0]) > kTexMtxJumpDist || std::fabs(delta[1]) > kTexMtxJumpDist) {
+        return pCur;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        pScratch[i] = rEntry.prev[i] + delta[i] * rState.drawAlpha;
+    }
+    return pScratch;
+}
+
+}  // namespace cr::interp
