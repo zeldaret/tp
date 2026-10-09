@@ -125,6 +125,23 @@ void loadShadowMtx(const float mtx[3][4], unsigned int id) {
     GXLoadPosMtxImm(out, id);
 }
 
+void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id) {
+    State& rState = state();
+    const float* pWorld = &mtx[0][0];
+    float out[12];
+    if (rState.enabled.load(std::memory_order_relaxed)) {
+        const void* pKey = reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pBase) * 1469598103ull + index * 2 + 1);
+        pWorld = resolveTracked(rState, pKey, pWorld, kMtxJumpDist, 0.0f, out);
+    }
+
+    Mtx world;
+    std::memcpy(world, pWorld, sizeof(world));
+    Mtx view;
+    cMtx_concat(j3dSys.mViewMtx, world, view);
+    GXLoadPosMtxImm(view, id);
+    GXLoadNrmMtxImm(view, id);
+}
+
 void setMatrixInterpSuppressed(bool suppressed) {
     state().matrix.suppressed = suppressed;
 }
