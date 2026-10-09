@@ -407,7 +407,21 @@ void dGrass_room_c::deleteData() {
     }
 }
 
+#if PLATFORM_PC
+#include "gcesfa/utils/j3d_anim_swap.hpp"
+#endif
+
 dGrass_packet_c::dGrass_packet_c() {
+#if PLATFORM_PC
+    static bool s_arraysSwapped = false;
+    if (!s_arraysSwapped) {
+        using gcesfa::utils::SwapArray32;
+        SwapArray32(l_pos);
+        SwapArray32(l_texCoord);
+        s_arraysSwapped = true;
+    }
+#endif
+
     dGrass_data_c* data_p = m_data;
     for (int i = 0; i < 1500; i++) {
         data_p->m_state = 0;
