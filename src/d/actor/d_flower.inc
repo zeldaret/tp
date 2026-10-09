@@ -496,6 +496,8 @@ void dFlower_room_c::deleteData() {
 
 dFlower_packet_c::dFlower_packet_c() {
 #if PLATFORM_PC
+    // note(port): embedded as big-endian byte arrays,
+    // so we endian-swap in the ctor.
     static bool s_arraysSwapped = false;
     if (!s_arraysSwapped) {
         using gcesfa::utils::SwapArray32;

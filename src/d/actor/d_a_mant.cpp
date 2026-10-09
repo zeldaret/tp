@@ -243,6 +243,8 @@ static char lbl_277_bss_0;
 
 void daMant_packet_c::draw() {
 #if PLATFORM_PC
+    // note(port): embedded as big-endian byte arrays,
+    // so we endian-swap in the ctor.
     static bool s_swapped = false;
     if (!s_swapped) {
         gcesfa::utils::SwapArray32(l_texCoord);
