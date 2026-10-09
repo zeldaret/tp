@@ -29,6 +29,8 @@
 #include "d/d_meter2_info.h"
 #include <dolphin/os.h>
 #include <cstring>
+
+#include "cr/core/render/viewport.hpp"
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_mtx.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
@@ -2701,8 +2703,14 @@ void dMenu_Collect3D_c::setupItem3D(Mtx param_0) {
 void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz* param_3) {
     Mtx adStack_98;
     Mtx auStack_c8;
-    param_0 =
-        (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
+#ifdef PLATFORM_PC
+    f32 padX = cr::render::viewport::GetHUDPadX();
+    f32 vpW = FB_WIDTH_BASE + padX * 2.0f;
+    f32 vpX = -padX;
+    param_0 = (2.0f * ((param_0 - vpX) / vpW) - 1.0f);
+#else
+    param_0 = (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
+#endif
     param_1 = (2.0f * ((param_1 - -100.0f) / FB_HEIGHT_BASE) - 1.0f);
     calcViewMtx(adStack_98);
     MTXInverse(adStack_98, auStack_c8);
