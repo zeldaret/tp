@@ -706,6 +706,7 @@ void dMenu_Ring_c::_draw() {
     } else {
 #if PLATFORM_PC
         grafPort->setPort();
+        dMeter2Info_offWide2D();
 #endif
         drawSelectItem();
         drawItem2();

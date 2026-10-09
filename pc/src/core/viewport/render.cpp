@@ -2,8 +2,11 @@
 
 #include "cr/core/render/render.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/render/ortho.hpp"
 
 #include "m_Do/m_Do_graphic.h"
+#include "d/d_menu_window.h"
+#include "d/d_meter2_info.h"
 
 namespace {
 bool is3D = false;
@@ -41,6 +44,13 @@ void init() {
 
 void tickViewport() {
     setAspectRatio(getAspectRatio());
+
+    dMw_c* menu = dMeter2Info_getMenuWindowClass();
+    if (!menu || !menu->isRingMenuActive()) {
+        ortho::toggleMenuScale(true);
+    } else {
+        ortho::toggleMenuScale(false);
+    }
 }
 
 }

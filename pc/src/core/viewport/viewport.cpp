@@ -5,8 +5,6 @@
 
 namespace {
 J2DOrthoGraph* curGph = nullptr;
-
-static inline f32 BaseAspect() { return static_cast<f32>(FB_WIDTH) / static_cast<f32>(FB_HEIGHT); }
 }
 
 namespace cr::render::viewport {
@@ -22,12 +20,12 @@ f32 mHUDRupeesX  = 0.0f, mHUDRupeesY  = 0.0f;
 f32 mHUDButtonAHorseGap = 27.67f;
 
 f32 GetHUDPadX() {
-    const f32 extra = (cr::render::getAspectRatio() - BaseAspect()) * static_cast<f32>(FB_HEIGHT);
+    const double extra = (getAspectRatio() - BASE_GAME_RATIO) * static_cast<f32>(FB_HEIGHT);
     return extra > 0.0f ? extra * 0.5f : 0.0f;
 }
 
 f32 GetInteractPikariAspectWa() {
-    return std::max(static_cast<f32>(cr::render::getAspectRatio()), BaseAspect());
+    return std::max(getAspectRatio(), BASE_GAME_RATIO);
 }
 
 f32 GetHUDOrthoW()    { return static_cast<f32>(FB_WIDTH) + 2.0f * GetHUDPadX(); }
@@ -79,7 +77,7 @@ J2DOrthoGraph* beginFrame(J2DScreen* screen, const bool setViewport, const bool 
 
 void scissorInPort(J2DGrafContext* port, f32 x, f32 y, f32 w, f32 h) {
     f32 vpX, widthScale;
-    if (static_cast<J2DOrthoGraph*>(port)->getPillarbox(&vpX, &widthScale)) {
+    if (dynamic_cast<J2DOrthoGraph*>(port)->getPillarbox(&vpX, &widthScale)) {
         x = vpX + (x - port->getBounds()->i.x) * widthScale;
         w *= widthScale;
     }
@@ -88,7 +86,7 @@ void scissorInPort(J2DGrafContext* port, f32 x, f32 y, f32 w, f32 h) {
 
 f32 getAspectWidthScale() {
     const f32 padX = GetHUDPadX();
-    return (f32)FB_WIDTH / ((f32)FB_WIDTH + 2.0f * padX);
+    return static_cast<f32>(FB_WIDTH) / (static_cast<f32>(FB_WIDTH) + 2.0f * padX);
 }
 
 void end() {

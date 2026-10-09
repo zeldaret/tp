@@ -201,6 +201,7 @@ struct DisplayConfig {
     ConfigEntry<bool> vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
     ConfigEntry<bool> blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
     ConfigEntry<bool> dynamic_resolution = CONFIG_ENTRY_BOOLEAN("dynamic_resolution");
+    ConfigEntry<bool> scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
 
     auto entries() {
         return std::tie(
@@ -213,7 +214,8 @@ struct DisplayConfig {
             backend,
             blos_patched,
             vsync,
-            dynamic_resolution
+            dynamic_resolution,
+            scale_menus
         );
     }
 };

@@ -199,6 +199,9 @@ public:
     void offShowFlag() { mShowFlag &= ~1; }
     bool isShowFlag() { return (mShowFlag & 1) != 0; }
     bool isFadeNowCheck() { return mDoGph_gInf_c::getFader()->getStatus() == 1; }
+#if PLATFORM_PC
+    bool isRingMenuActive() const { return mMenuProc >= RING_OPEN && mMenuProc <= RING_CLOSE; }
+#endif
 
 private:
     /* 0x0FC */ int field_0xfc;
