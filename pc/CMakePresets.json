@@ -30,6 +30,20 @@
       }
     },
     {
+      "name": "clang-cl-x64",
+      "displayName": "Clang-CL x64 + CPM (Ninja, Windows)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build_vcpkg_x64",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "USE_VCPKG": "OFF",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "CMAKE_COLOR_DIAGNOSTICS": "ON"
+      }
+    },
+    {
       "name": "gcc-x86",
       "displayName": "GCC / G++ x86 (Ninja, Linux).",
       "generator": "Ninja",
