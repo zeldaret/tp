@@ -10,6 +10,7 @@
 
 namespace {
 bool is3D = false;
+bool isScale = false;
 }
 
 namespace cr::render {
@@ -48,9 +49,15 @@ void tickViewport() {
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
     if (menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive()) {
         ortho::toggleMenuScale(true);
+        isScale = true;
     } else {
         ortho::toggleMenuScale(false);
+        isScale = false;
     }
+}
+
+bool isMenuScale() {
+    return isScale;
 }
 
 }

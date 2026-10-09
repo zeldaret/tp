@@ -14,5 +14,6 @@ void tickViewport();
 inline bool isBaseRatio() {
     return getAspectRatio() == BASE_GAME_RATIO;
 }
+bool isMenuScale();
 
 }

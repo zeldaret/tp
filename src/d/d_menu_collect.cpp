@@ -2708,9 +2708,18 @@ void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz*
     Mtx auStack_c8;
 #ifdef PLATFORM_PC
     f32 padX = cr::render::viewport::GetHUDPadX();
+
+    if (cr::render::isMenuScale()) {
+        padX = 0.0f;
+    } else {
+        constexpr f32 maxPadX = (FB_HEIGHT_BASE * (16.0f / 9.0f) - FB_WIDTH_BASE) * 0.5f;
+        padX = std::min(padX, maxPadX);
+    }
+
     f32 vpW = FB_WIDTH_BASE + padX * 2.0f;
     f32 vpX = -padX;
-    param_0 = (2.0f * ((param_0 - vpX) / vpW) - 1.0f);
+
+    param_0 = 2.0f * ((param_0 - vpX) / vpW) - 1.0f;
 #else
     param_0 = (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
 #endif
@@ -2719,8 +2728,14 @@ void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz*
     MTXInverse(adStack_98, auStack_c8);
     f32 tangent = tan(0.39269909262657166);
     f32 dVar12 = -param_2;
-    cXyz cStack_d4((param_0 * param_2) * (mDoGph_gInf_c::getAspect() * tangent),
-                   (tangent * (param_1 * dVar12)), dVar12);
+    f32 aspect = mDoGph_gInf_c::getAspect();
+
+    #ifdef PLATFORM_PC
+    aspect = std::min(aspect, 16.0f / 9.0f);
+    #endif
+
+    cXyz cStack_d4((param_0 * param_2) * (aspect * tangent),
+                (tangent * (param_1 * dVar12)), dVar12);
     MTXMultVec(auStack_c8, &cStack_d4, param_3);
 }
 #pragma pop
