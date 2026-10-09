@@ -70,7 +70,6 @@ constexpr int MAX_TICKS_PER_FRAME = 4;
 
 void runFrames(cr::core::FramePacer& rPacer) {
     using cr::core::SIM_FRAME_NS;
-    cr::vdt::setSimulationDelta(Config::display.fps_limit);
 
     uint64_t lastNs = rPacer.beginFrame();
     uint64_t accumulator = SIM_FRAME_NS;
@@ -127,6 +126,7 @@ void runFrames(cr::core::FramePacer& rPacer) {
 
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc, argv);
+    cr::vdt::setSimulationDelta(Config::display.fps_limit);
 
     rfRendererSetVSync(Config::display.vsync.value);
 
