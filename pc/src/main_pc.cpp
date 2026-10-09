@@ -28,7 +28,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/render/render.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
-#include "cr/core/frame_pacer.hpp"
+#include "cr/core/frames/frame_pacer.hpp"
 #include "cr/interp/interp.hpp"
 #include "cr/debug/dev/save_states.hpp"
 

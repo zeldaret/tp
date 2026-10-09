@@ -1,4 +1,4 @@
-#include "cr/core/frame_pacer.hpp"
+#include "cr/core/frames/frame_pacer.hpp"
 
 #include "cr/platform/iplatform.hpp"
 
@@ -7,7 +7,6 @@
 namespace cr::core {
 
 namespace {
-
     uint64_t frameDurationNs(int fpsLimit) {
         if (fpsLimit <= 0 || fpsLimit == 30) {
             return SIM_FRAME_NS;
