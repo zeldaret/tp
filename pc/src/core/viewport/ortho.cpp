@@ -41,6 +41,7 @@ void toggleMenuScale(const bool toggle) {
             // warn(port): not sure why this is necessary, otherwise there's a couple px gap on menus.
             // probably related to no longer using the Wii widescreen code path
             fullWidthOrtho(nullptr);
+            mDoGph_gInf_c::offWide();
         } else {
             resetOrtho(nullptr);
             if (Config::display.scale_menus) {

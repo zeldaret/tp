@@ -47,7 +47,7 @@ void tickViewport() {
     setAspectRatio(getAspectRatio());
 
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
-    if (menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive()) {
+    if ((menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive()) || fpcM_SearchByName(fpcNm_NAME_SCENE_e)) {
         ortho::toggleMenuScale(true);
         isScale = true;
     } else {
