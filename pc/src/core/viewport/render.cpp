@@ -46,7 +46,7 @@ void tickViewport() {
     setAspectRatio(getAspectRatio());
 
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
-    if (!menu || !menu->isRingMenuActive()) {
+    if (menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive()) {
         ortho::toggleMenuScale(true);
     } else {
         ortho::toggleMenuScale(false);

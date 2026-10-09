@@ -201,6 +201,7 @@ public:
     bool isFadeNowCheck() { return mDoGph_gInf_c::getFader()->getStatus() == 1; }
 #if PLATFORM_PC
     bool isRingMenuActive() const { return mMenuProc >= RING_OPEN && mMenuProc <= RING_CLOSE; }
+    bool isAnyMenuActive() const { return mMenuProc != NO_MENU; }
 #endif
 
 private:
