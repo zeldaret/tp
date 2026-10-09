@@ -1,3 +1,4 @@
+#include "cr/core/frames/vdt.hpp"
 #ifdef _WIN32
 #define NOMINMAX
 #include "cr/core/platform/windows.hpp"
@@ -69,6 +70,7 @@ constexpr int MAX_TICKS_PER_FRAME = 4;
 
 void runFrames(cr::core::FramePacer& rPacer) {
     using cr::core::SIM_FRAME_NS;
+    cr::vdt::setSimulationDelta(Config::display.fps_limit);
 
     uint64_t lastNs = rPacer.beginFrame();
     uint64_t accumulator = SIM_FRAME_NS;
@@ -104,6 +106,7 @@ void runFrames(cr::core::FramePacer& rPacer) {
             accumulator -= SIM_FRAME_NS;
             cr::render::clearAspectOverride();
             cr::input::Tick();
+            cr::vdt::update();
             tp_tick();
             ticked = true;
         }
