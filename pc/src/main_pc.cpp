@@ -130,6 +130,8 @@ void runInterpolated(cr::core::FramePacer& rPacer) {
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc, argv);
 
+    rfRendererSetVSync(Config::display.vsync.value);
+
     const bool interpolate = Config::display.frame_interpolation.value;
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
 
