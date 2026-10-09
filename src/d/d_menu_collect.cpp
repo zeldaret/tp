@@ -30,6 +30,7 @@
 #include <dolphin/os.h>
 #include <cstring>
 
+#include "cr/core/render/ortho.hpp"
 #include "cr/core/render/viewport.hpp"
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_mtx.h"
@@ -2111,8 +2112,20 @@ void dMenu_Collect2D_c::_move() {
 
 void dMenu_Collect2D_c::_draw() {
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+    if (cr::render::isBaseRatio()) {
+        // warn(port): not sure why this is necessary, otherwise there's a couple px gap.
+        // probably related to no longer using the Wii widescreen code path
+        cr::render::ortho::fullWidthOrtho(grafPort);
+    }
+#endif
     grafPort->setup2D();
     mpScreen->draw(0.0f, 0.0f, grafPort);
+#if PLATFORM_PC
+    if (cr::render::isBaseRatio()) {
+        cr::render::ortho::resetOrtho(grafPort);
+    }
+#endif
 
     if (mItemNameString == 0) {
 #if PLATFORM_PC

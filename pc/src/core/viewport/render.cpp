@@ -6,14 +6,17 @@
 #include "m_Do/m_Do_graphic.h"
 
 namespace {
-
 bool is3D = false;
-double getBaseRatio() {
-    return static_cast<double>(FB_WIDTH) / static_cast<double>(FB_HEIGHT);
-}
 }
 
 namespace cr::render {
+void setAspectRatio(const float aspectRatio) {
+    rfRendererSetGameAspectRatio(aspectRatio);
+}
+
+void setAspectRatio(const double aspectRatio) {
+    rfRendererSetGameAspectRatio(static_cast<f32>(aspectRatio));
+}
 
 void set3DScene(const bool truthy) {
     is3D = truthy;
@@ -28,7 +31,7 @@ double getAspectRatio() {
     const double wh = Config::display.dynamic_resolution ? rfRendererGetWindowHeight() : Config::display.height;
     const double ratio = ww / wh;
 
-    return ratio > getBaseRatio() ? ratio : getBaseRatio();
+    return ratio > BASE_GAME_RATIO ? ratio : BASE_GAME_RATIO;
 }
 
 void init() {
@@ -37,7 +40,7 @@ void init() {
 }
 
 void tickViewport() {
-    rfRendererSetGameAspectRatio(getAspectRatio());
+    setAspectRatio(getAspectRatio());
 }
 
 }
