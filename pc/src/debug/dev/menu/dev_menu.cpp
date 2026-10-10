@@ -10,6 +10,7 @@
 #include "d/d_kankyo.h"
 #include "cr/debug/dev/map_loader.hpp"
 #include "cr/debug/dev/save_states.hpp"
+#include "cr/core/config/config.hpp"
 
 namespace {
 static bool s_showCheatsPanel = false;
@@ -116,6 +117,12 @@ void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
     cr::dev::map::drawSceneChangerMenuItem();
     cr::dev::savestates::drawMenuItem();
+
+    ImGui::Separator();
+    if (ImGui::MenuItem("Background Input", nullptr, &Config::input.background_input)) {
+        Config::input.registerWithRainfall();
+        Config::WriteConfig();
+    }
 }
 
 static void drawHostOverlay(void) {
