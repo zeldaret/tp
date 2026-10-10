@@ -10548,7 +10548,12 @@ int dCamera_c::StartShake(s32 i_length, u8* i_pattern, s32 i_flags, cXyz i_pos) 
     }
 
     var_r28 = i_length & 7;
+#if PLATFORM_PC
+    // note(port): fix OOB crash
+    mShake.field_0x0[i] = (0xFF << (8 - var_r28)) & ((i < PATTERN_LENGTH_MAX) ? i_pattern[i] : 0);
+#else
     mShake.field_0x0[i] = (0xFF << (8 - var_r28)) & i_pattern[i];
+#endif
 
     if (i_length == PATTERN_LENGTH_MAX << 3) {
         mShake.field_0x4[i] = mShake.field_0x0[i] | (i_pattern[0] >> var_r28);
