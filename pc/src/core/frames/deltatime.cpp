@@ -1,44 +1,90 @@
 #include "cr/core/frames/vdt.hpp"
 
-#if !defined(__SWITCH__)
-#include <SDL3/SDL_timer.h>
-#endif
-#include <rainfall/platform/pc.h>
-#include <rainfall/platform.h>
-#include "d/d_com_inf_game.h"
+#include "cr/core/frames/frame_pacer.hpp"
+
+#include <algorithm>
+#include <iterator>
 
 namespace {
-u64 lastCounter = 0;
-int initialized = 0;
-int wasStale = 0;
-float lastUnit = 0.0f;
-float virtualTickAccum = 0.0f;
-float forcedDelta = 0.0f;
 
-float deltaTime = 1.0f;
-int virtual30FpsTick = 1;
-float targetFrameTime = 1.0f / 30.0f;
-float targetFramerate = 60.0f;
-float selectedFramerate = 60.0f;
-float curFps = 0.0f;
-float override = 1.0f;
+constexpr float MIN_FORCED_DT = 1.0f / 64.0f;
+constexpr float MAX_FORCED_DT = 4.0f;
+constexpr float FPS_SMOOTHING = 0.1f;
+constexpr float AVG_SMOOTHING = 0.05f;
+constexpr double FIT_TOLERANCE = 1.05;
+constexpr double LOWER_THRESHOLD = 1.15;
+constexpr double RAISE_THRESHOLD = 0.6;
+constexpr uint64_t LOWER_AFTER_NS = 500000000ULL;
+constexpr uint64_t RAISE_AFTER_NS = 3000000000ULL;
+constexpr uint64_t COOLDOWN_NS = 2000000000ULL;
+constexpr uint64_t SAMPLE_CAP_NS = 100000000ULL;
 
-int frameSkip = 1;
-int scaleTime = 1;
-int ticksElapsed = 0;
-int menuTicksElapsed = 0;
-float timeElapsed = 0.0f;
-float menuTimeElapsed = 0.0f;
-float frameCounter = 0.0f;
-float timeError = 0.0f;
+constexpr int LADDER[] = {30, 32, 40, 48, 60, 64, 80, 96, 120};
+constexpr int LADDER_SIZE = static_cast<int>(std::size(LADDER));
 
-int shouldUpdateGameLogic = 1;
+int requested = LADDER[0];
+int effective = LADDER[0];
+int pending = LADDER[0];
 int staleMode = 0;
-float simulationDelta = 0.0f;
-constexpr float MAX_DT_FPS = 120.0f;
-} // namespace
+float forcedDelta = 0.0f;
+float curFps = 0.0f;
+double avgFrameNs = 0.0;
+double avgWorkNs = 0.0;
+uint64_t overloadNs = 0;
+uint64_t headroomNs = 0;
+uint64_t cooldownNs = 0;
+
+double stepFor(int rate) {
+    return static_cast<double>(cr::core::SIM_FRAME_NS) * 30.0 / static_cast<double>(rate);
+}
+
+int ladderIndex(int rate) {
+    int index = 0;
+    for (int i = 0; i < LADDER_SIZE; i++) {
+        if (LADDER[i] <= rate) {
+            index = i;
+        }
+    }
+    return index;
+}
+
+void resetAdaptation() {
+    avgFrameNs = 0.0;
+    avgWorkNs = 0.0;
+    overloadNs = 0;
+    headroomNs = 0;
+    cooldownNs = COOLDOWN_NS;
+}
+
+}  // namespace
 
 namespace cr::vdt {
+
+int simRateForFPS(float fps) {
+    if (fps <= 0.0f) {
+        return LADDER[LADDER_SIZE - 1];
+    }
+    return LADDER[ladderIndex(static_cast<int>(fps))];
+}
+
+void setSimRate(int rate) {
+    requested = LADDER[ladderIndex(rate)];
+    effective = requested;
+    pending = requested;
+    resetAdaptation();
+}
+
+int getSimRate() {
+    return effective;
+}
+
+void commit() {
+    effective = pending;
+}
+
+int getRequestedRate() {
+    return requested;
+}
 
 void setStaleMode(int mode) {
     staleMode = mode;
@@ -48,53 +94,8 @@ int getStaleMode() {
     return staleMode;
 }
 
-int doUpdateLogic() {
-    return shouldUpdateGameLogic;
-}
-
-void setTargetFPS(float fps) {
-    if (fps <= 0.0f) {
-        targetFramerate = 0.0f;
-        targetFrameTime = 0.0f;
-        return;
-    }
-
-    if (fps < 1.0f) {
-        fps = 1.0f;
-    }
-
-    targetFramerate = fps;
-    targetFrameTime = 1.0f / fps;
-}
-
-float getTargetFPS() {
-    return targetFramerate;
-}
-
-void setSelectedFramerate(float fps) {
-    selectedFramerate = fps;
-    setTargetFPS(fps);
-}
-
-float getSelFramerate() {
-    return selectedFramerate;
-}
-
 void setForcedVDT(float dt) {
-    if (dt <= 0.0f) {
-        forcedDelta = 0.0f;
-        return;
-    }
-
-    if (dt < 1.0f / 64.0f) {
-        dt = 1.0f / 64.0f;
-    }
-
-    if (dt > 4.0f) {
-        dt = 4.0f;
-    }
-
-    forcedDelta = dt;
+    forcedDelta = dt <= 0.0f ? 0.0f : std::clamp(dt, MIN_FORCED_DT, MAX_FORCED_DT);
 }
 
 float getForcedVDT() {
@@ -105,11 +106,6 @@ bool isForcedVDT() {
     return forcedDelta > 0.0f;
 }
 
-void resetVirtualTickAccum() {
-    virtualTickAccum = 0.0f;
-    frameCounter = 0.0f;
-}
-
 float fps() {
     return curFps;
 }
@@ -118,120 +114,65 @@ void setFPS(float value) {
     curFps = value;
 }
 
-void update() {
-    static const u64 counterFreq = rfPlatformGetPerformanceFrequency();
-    const u64 currentCounter = rfPlatformGetPerformanceCounter();
-
-    float targetFps = targetFramerate;
-    const bool hasLimit = targetFps > 0.0f && targetFps < 9000.0f;
-
-    if (!hasLimit) {
-        targetFps = 60.0f;
-    }
-
-    const float unit = 30.0f / targetFps;
-
-    if (!initialized) {
-        lastCounter = currentCounter;
-        initialized = 1;
-        deltaTime = unit;
+void reportFrame(uint64_t frameNs, uint64_t workNs) {
+    if (frameNs == 0) {
         return;
     }
 
-    if (forcedDelta > 0.0f) {
-        lastCounter = currentCounter;
-        lastUnit = -1.0f;
-        wasStale = staleMode;
+    frameNs = std::min(frameNs, SAMPLE_CAP_NS);
+    workNs = std::min(workNs, SAMPLE_CAP_NS);
 
-        deltaTime = staleMode ? 0.0f : forcedDelta;
-    } else {
-        const u64 deltaCounter = currentCounter - lastCounter;
-        lastCounter = currentCounter;
+    const float instant = 1.0e9f / static_cast<float>(frameNs);
+    curFps = curFps <= 0.0f ? instant : curFps + (instant - curFps) * FPS_SMOOTHING;
 
-        float measured = counterFreq > 0
-            ? (static_cast<float>(deltaCounter) /
-               static_cast<float>(counterFreq)) * 30.0f
-            : unit;
-
-        if (wasStale != 0 || lastUnit != unit) {
-            measured = unit;
-        }
-
-        wasStale = staleMode;
-        lastUnit = unit;
-
-        const float maxStep = unit > 1.0f
-            ? (unit < 4.0f ? unit : 4.0f)
-            : 1.0f;
-
-        if (measured > maxStep) {
-            measured = maxStep;
-        }
-
-        // TODO: rate snapping
-        if (!hasLimit) {
-            deltaTime = measured;
-        } else if (unit >= 1.0f - 0.001f) {
-            deltaTime = 1.0f;
-        } else {
-            deltaTime = unit;
-        }
-
-        if (staleMode) {
-            deltaTime = 0.0f;
-        } else if (override > 0.0f && override != 1.0f) {
-            deltaTime *= override;
-        }
-    }
+    avgFrameNs = avgFrameNs <= 0.0 ? static_cast<double>(frameNs) : avgFrameNs + (frameNs - avgFrameNs) * AVG_SMOOTHING;
+    avgWorkNs = avgWorkNs <= 0.0 ? static_cast<double>(workNs) : avgWorkNs + (workNs - avgWorkNs) * AVG_SMOOTHING;
 
     if (staleMode) {
-        virtual30FpsTick = 0;
-    } else {
-        virtualTickAccum += deltaTime;
+        return;
+    }
 
-        int ticks = 0;
-        while (virtualTickAccum >= 1.0f) {
-            virtualTickAccum -= 1.0f;
-            ++ticks;
+    cooldownNs = cooldownNs > frameNs ? cooldownNs - frameNs : 0;
+    if (cooldownNs > 0) {
+        return;
+    }
 
-            if (ticks >= 4) {
-                break;
-            }
+    if (effective > LADDER[0] && avgFrameNs > stepFor(effective) * LOWER_THRESHOLD) {
+        headroomNs = 0;
+        overloadNs += frameNs;
+        if (overloadNs >= LOWER_AFTER_NS) {
+            const int fit = ladderIndex(static_cast<int>(1.0e9 / avgFrameNs * FIT_TOLERANCE));
+            pending = LADDER[std::min(fit, ladderIndex(effective) - 1)];
+            resetAdaptation();
         }
+        return;
+    }
+    overloadNs = 0;
 
-        virtual30FpsTick = ticks;
+    const int nextRate = LADDER[std::min(ladderIndex(effective) + 1, LADDER_SIZE - 1)];
+    if (effective < requested && avgWorkNs < stepFor(nextRate) * RAISE_THRESHOLD) {
+        headroomNs += frameNs;
+        if (headroomNs >= RAISE_AFTER_NS) {
+            pending = nextRate;
+            resetAdaptation();
+        }
+    } else {
+        headroomNs = 0;
     }
 }
 
 float get() {
-    return simulationDelta > 0.0f ? simulationDelta : deltaTime;
-}
-
-void setSimulationDelta(float simulationFPS) {
-    simulationFPS = snapSimulationFPS(simulationFPS);
-    simulationDelta = 30.0f / simulationFPS;
-}
-
-float snapSimulationFPS(float fps) {
-    if (fps <= 0.0f) {
-        fps = MAX_DT_FPS;
+    if (staleMode) {
+        return 0.0f;
     }
-
-    fps = std::floor(fps / 30.0f) * 30.0f;
-
-    if (fps < 30.0f) {
-        fps = 30.0f;
+    if (forcedDelta > 0.0f) {
+        return forcedDelta;
     }
-
-    if (fps > MAX_DT_FPS) {
-        fps = MAX_DT_FPS;
-    }
-
-    return fps;
+    return 30.0f / static_cast<float>(effective);
 }
 
-void clearSimulationDelta() {
-    simulationDelta = 0.0f;
+uint64_t getStepNs() {
+    return static_cast<uint64_t>(stepFor(effective));
 }
 
-} // namespace cr::vdt
+}  // namespace cr::vdt
