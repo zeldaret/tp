@@ -1318,7 +1318,12 @@ int daMBdoorL1_c::checkArea() {
         return 0;
     }
     
+#if PLATFORM_PC
+    // note(port): avoids relying on undefined float-to-s16 conversion behavior to wrap angles.
+    if (cLib_distanceAngleS(angle - 0x7fff, player->current.angle.y) > 0x4000) {
+#else
     if ((s16)fabs((f64)(angle - 0x7fff - player->current.angle.y)) > 0x4000) {
+#endif
         return 0;
     } else {
         return 1;

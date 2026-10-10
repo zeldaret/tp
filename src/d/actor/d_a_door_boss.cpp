@@ -11,6 +11,7 @@
 #include "f_pc/f_pc_name.h"
 #include "d/d_door_param2.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_lib.h"
 
 char* daBdoor_c::getArcName() {
     return "Z_bdor00";
@@ -254,7 +255,12 @@ BOOL daBdoor_c::checkArea() {
     if (fabsf(vec.z) > 100.0f) {
         return false;
     }
+#if PLATFORM_PC
+    // note(port): avoids relying on undefined float-to-s16 conversion behavior to wrap angles.
+    return cLib_distanceAngleS(current.angle.y - 0x7fff, player->current.angle.y) <= 0x4000 ? 1 : 0;
+#else
     return (s16)fabs((f64)(current.angle.y - 0x7fff - player->current.angle.y)) <= 0x4000 ? 1 : 0;
+#endif
 }
 
 BOOL daBdoor_c::checkFront() {

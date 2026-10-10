@@ -12,6 +12,7 @@
 #include "d/d_particle.h"
 #include "d/d_meter2_info.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_lib.h"
 #include "f_op/f_op_actor_mng.h"
 #include <cstring>
 
@@ -825,7 +826,12 @@ int daBdoorL1_c::checkArea() {
     if (fabsf(local_48.z) > 100.0f) {
         return 0;
     }
+#if PLATFORM_PC
+    // note(port): avoids relying on undefined float-to-s16 conversion behavior to wrap angles.
+    if (cLib_distanceAngleS(current.angle.y - 0x7fff, player->current.angle.y) <= 0x4000) {
+#else
     if ((s16)fabs((f64)(current.angle.y - 0x7fff - player->current.angle.y)) <= 0x4000) {
+#endif
         return 1;
     } else {
         return 0;
