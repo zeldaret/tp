@@ -307,4 +307,10 @@ bool IsRegionJpn();
 #define DISC_REGION_JPN REGION_JPN
 #endif
 
+#if PLATFORM_PC && defined(__cplusplus)
+#include "cr/core/frames/vdt.hpp"
+#elif !defined(DELTA_TIME)
+#define DELTA_TIME 1.0f
+#endif
+
 #endif

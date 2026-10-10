@@ -1234,7 +1234,7 @@ void mDoExt_MtxCalcOldFrame::initOldFrameMorf(f32 param_0, u16 frameStartJoint, 
 void mDoExt_MtxCalcOldFrame::decOldFrameMorfCounter() {
     if (mOldFrameMorfCounter > 0.0f) {
 
-        mOldFrameMorfCounter -= 1.0f;
+        mOldFrameMorfCounter -= DELTA_TIME;
         if (mOldFrameMorfCounter <= 0.0f) {
             mOldFrameMorfCounter = 0.0f;
             field_0x8 = 0.0f;

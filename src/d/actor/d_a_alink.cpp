@@ -6,7 +6,10 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #if PLATFORM_PC
+#include "cr/core/frames/vdt.hpp"
 #include "cr/interp/interp.hpp"
+#else
+#define DELTA_TIME 1.0f
 #endif
 
 #include "d/actor/d_a_alink.h"
@@ -3823,11 +3826,12 @@ void daAlink_c::footBgCheck() {
 
         f32 var_f30;
 
+        const u8 foot_hold_frames = DELTA_TIME > 0.0f ? (u8)(5 / DELTA_TIME) : 5;
         for (i = 0; i < 2; i++, var_r29++, sp24++) {
             cXyz sp5C = (sp80[i] + sp68[i]) * 0.5f;
 
             if (sp1C) {
-                var_r29->field_0x1 = 5;
+                var_r29->field_0x1 = foot_hold_frames;
             } else {
                 cXyz sp50 = sp5C - var_r29->field_0x8;
                 if (sp50.abs2XZ() < 100.0f && sp28 != 0) {
@@ -3837,7 +3841,7 @@ void daAlink_c::footBgCheck() {
                         sp5C = var_r29->field_0x8;
                     }
                 } else {
-                    var_r29->field_0x1 = 5;
+                    var_r29->field_0x1 = foot_hold_frames;
                 }
             }
 
@@ -9899,7 +9903,7 @@ void daAlink_c::setNormalSpeedF(f32 i_speed, f32 i_deceleration) {
     f32 move_speed;
     f32 target_speed;
     if (max_speed < mNormalSpeed || 0.0f == max_speed) {
-        move_speed = mNormalSpeed - max_speed;
+        move_speed = DELTA_TIME > 0.0f ? (mNormalSpeed - max_speed) / DELTA_TIME : 0.0f;
         move_speed = move_speed > i_deceleration ? i_deceleration : move_speed;
         i_speed = 0.0f;
         target_speed = max_speed;
@@ -9909,7 +9913,7 @@ void daAlink_c::setNormalSpeedF(f32 i_speed, f32 i_deceleration) {
     }
 
     if (!cM3d_IsZero(i_speed)) {
-        mNormalSpeed += i_speed;
+        mNormalSpeed += i_speed * DELTA_TIME;
         if (mNormalSpeed > max_speed) {
             mNormalSpeed = max_speed;
         }
@@ -12991,7 +12995,7 @@ void daAlink_c::posMove() {
 
     speedF = mNormalSpeed * (1.0f - fabsf(mSpeedModifier));
 
-    f32 mod = mFootSpeed * (1.0f - m_oldFrameCalc->getOldFrameRate()) * mSpeedModifier;
+    f32 mod = DELTA_TIME > 0.0f ? (mFootSpeed / DELTA_TIME) * (1.0f - m_oldFrameCalc->getOldFrameRate()) * mSpeedModifier : 0.0f;
     if (speedF < 0.0f) {
         speedF -= mod;
     } else {
@@ -13050,8 +13054,8 @@ void daAlink_c::posMove() {
     }
 
     if (checkModeFlg(MODE_SWIMMING)) {
-        cLib_chasePos(&field_0x3750, cXyz::Zero, mpHIO->mDamage.mDamSwim.m.mDeceleration);
-        current.pos += field_0x3750;
+        cLib_chasePos(&field_0x3750, cXyz::Zero, mpHIO->mDamage.mDamSwim.m.mDeceleration * DELTA_TIME);
+        current.pos += field_0x3750 * DELTA_TIME;
 
         if (checkNoResetFlg0(FLG0_SWIM_UP) && mProcID != PROC_SWIM_DIVE) {
             current.pos.y = mWaterY;
@@ -13061,13 +13065,13 @@ void daAlink_c::posMove() {
             speed.y = 0.0f;
         } else if (checkWolf()) {
             if (checkHeavyStateOn(TRUE, TRUE)) {
-                speed.y += mpHIO->mWolf.mWlSwim.m.mHeavyBuoyancy;
+                speed.y += mpHIO->mWolf.mWlSwim.m.mHeavyBuoyancy * DELTA_TIME;
 
                 if (speed.y > mpHIO->mWolf.mWlSwim.m.mHeavyMaxSurfacingSpeed) {
                     speed.y = mpHIO->mWolf.mWlSwim.m.mHeavyMaxSurfacingSpeed;
                 }
             } else {
-                speed.y += mpHIO->mWolf.mWlSwim.m.mBuoyancy;
+                speed.y += mpHIO->mWolf.mWlSwim.m.mBuoyancy * DELTA_TIME;
 
                 if (speed.y > mpHIO->mWolf.mWlSwim.m.mMaxSurfacingSpeed) {
                     speed.y = mpHIO->mWolf.mWlSwim.m.mMaxSurfacingSpeed;
@@ -13077,26 +13081,26 @@ void daAlink_c::posMove() {
             speed.y = -sp28 * cM_ssin(var_r26);
         } else if ((checkBootsOrArmorHeavy() && mProcID != PROC_DEAD) || mProcID == PROC_SWIM_DIVE)
         {
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (speed.y < maxFallSpeed) {
                 speed.y = maxFallSpeed;
             }
         } else if (speed.y > mpHIO->mSwim.m.mMaxFloatUpSpeed) {
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
         } else if (speed.y < maxFallSpeed) {
-            speed.y += 1.0f;
+            speed.y += DELTA_TIME;
         } else {
             if (checkZoraWearAbility() &&
                 mWaterY > current.pos.y + mpHIO->mSwim.m.mNormalBuoyancyWaterDepth)
             {
-                speed.y += mpHIO->mSwim.m.mZoraClothesBuoyancy;
+                speed.y += mpHIO->mSwim.m.mZoraClothesBuoyancy * DELTA_TIME;
 
                 if (speed.y < 0.0f) {
                     speed.y = 0.0f;
                 }
             } else {
-                speed.y += mpHIO->mSwim.m.mBuoyancy;
+                speed.y += mpHIO->mSwim.m.mBuoyancy * DELTA_TIME;
             }
 
             if (speed.y > mpHIO->mSwim.m.mMaxFloatUpSpeed) {
@@ -13107,13 +13111,13 @@ void daAlink_c::posMove() {
         if (checkHeavyStateOn(TRUE, TRUE) && mProcID != PROC_SPINNER_READY &&
             !checkNoResetFlg0(FLG0_WATER_IN_MOVE))
         {
-            speed.y += gravity * 2.25f;
+            speed.y += gravity * 2.25f * DELTA_TIME;
 
             if (speed.y < maxFallSpeed * 1.5f) {
                 speed.y = maxFallSpeed * 1.5f;
             }
         } else {
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (speed.y < maxFallSpeed) {
                 speed.y = maxFallSpeed;
@@ -13121,7 +13125,7 @@ void daAlink_c::posMove() {
         }
     } else if (checkBoardRide()) {
         mLinkAcch.OffLineCheck();
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
 
         if (speed.y < maxFallSpeed) {
             speed.y = maxFallSpeed;
@@ -13145,13 +13149,13 @@ void daAlink_c::posMove() {
             Vec spFC = {0.0f, 0.0f, 0.0f};
             sp08 = spFC.z = speedF;
             mDoMtx_stack_c::multVecSR(&spFC, &speed);
-            current.pos += speed;
-            current.pos.x += field_0x342c;
-            current.pos.z += field_0x3430;
+            current.pos += speed * DELTA_TIME;
+            current.pos.x += field_0x342c * DELTA_TIME;
+            current.pos.z += field_0x3430 * DELTA_TIME;
         } else {
-            current.pos += speed;
-            current.pos.x += field_0x342c;
-            current.pos.z += field_0x3430;
+            current.pos += speed * DELTA_TIME;
+            current.pos.x += field_0x342c * DELTA_TIME;
+            current.pos.z += field_0x3430 * DELTA_TIME;
 
             if (checkEndResetFlg1(ERFLG1_WATERFALL_FRONT_HIT) && checkStageName("F_SP113")) {
                 current.pos.y -= 50.0f;
@@ -13160,7 +13164,7 @@ void daAlink_c::posMove() {
     }
 
     if (checkBoardRide() && !checkModeFlg(2)) {
-        current.pos.y -= speedF * cM_ssin(var_r26);
+        current.pos.y -= speedF * cM_ssin(var_r26) * DELTA_TIME;
     }
 
     if (getSumouMode() && mProcID != PROC_SUMOU_WIN_LOSE) {
@@ -13177,37 +13181,37 @@ void daAlink_c::posMove() {
 
     if (!checkNoCollisionCorret() && !checkModeFlg(0x40)) {
         if (!checkNoResetFlg3(FLG3_UNK_20000000)) {
-            current.pos += *mCcStts.GetCCMoveP();
+            current.pos += *mCcStts.GetCCMoveP() * (DELTA_TIME < 1.0f ? DELTA_TIME : 1.0f);
         }
 
         if (!eventRunning) {
             if (!checkEndResetFlg0(ERFLG0_UNK_8) || !checkHeavyStateOn(TRUE, TRUE)) {
-                current.pos.x += field_0x3400;
-                current.pos.z += field_0x3404;
+                current.pos.x += field_0x3400 * DELTA_TIME;
+                current.pos.z += field_0x3404 * DELTA_TIME;
             }
 
             if (mLinkAcch.ChkGroundHit() && dComIfG_Bgsp().ChkPolySafe(mLinkAcch.m_gnd)) {
                 s16 angle = getGroundAngle(&mLinkAcch.m_gnd, 0);
-                current.pos.z += field_0x35c4.z * cM_scos(angle);
+                current.pos.z += field_0x35c4.z * cM_scos(angle) * DELTA_TIME;
 
                 angle = getGroundAngle(&mLinkAcch.m_gnd, 0x4000);
-                current.pos.x += field_0x35c4.x * cM_scos(angle);
+                current.pos.x += field_0x35c4.x * cM_scos(angle) * DELTA_TIME;
 
                 if (checkZeroSpeedF() && field_0x35c4.abs2() > SQUARE(3.0f)) {
                     seStartOnlyReverbLevel(Z2SE_AL_ICE_SLIP);
                 }
             }
 
-            current.pos += field_0x3594;
+            current.pos += field_0x3594 * DELTA_TIME;
 
             if (checkModeFlg(2)) {
-                current.pos += mWindSpeed;
+                current.pos += mWindSpeed * DELTA_TIME;
             } else {
-                current.pos.x += mWindSpeed.x;
-                current.pos.z += mWindSpeed.z;
+                current.pos.x += mWindSpeed.x * DELTA_TIME;
+                current.pos.z += mWindSpeed.z * DELTA_TIME;
             }
         } else if (checkNoResetFlg0(daPy_FLG0(FLG0_DEMO_STREAM_ACCEPT | FLG0_UNK_4000))) {
-            current.pos += field_0x3594;
+            current.pos += field_0x3594 * DELTA_TIME;
         }
     } else if (checkOctaIealSpecialCollect()) {
         sp18 = getHookshotTopPos()->abs(current.pos);
