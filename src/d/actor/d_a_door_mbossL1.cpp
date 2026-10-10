@@ -1319,7 +1319,7 @@ int daMBdoorL1_c::checkArea() {
     }
     
 #if PLATFORM_PC
-    // note(port) using cLib_distanceAngleS to avoid an issue in Apple Clang where the angle doesn't wrap as it should.
+    // note(port): avoids relying on undefined float-to-s16 conversion behavior to wrap angles.
     if (cLib_distanceAngleS(angle - 0x7fff, player->current.angle.y) > 0x4000) {
 #else
     if ((s16)fabs((f64)(angle - 0x7fff - player->current.angle.y)) > 0x4000) {
