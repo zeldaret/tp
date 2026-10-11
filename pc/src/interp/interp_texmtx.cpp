@@ -15,30 +15,9 @@ namespace {
         pModel->diff();
     }
 
-    bool isScreenSpaceWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4]) {
-        const Mtx44& e = rInfo.mEffectMtx;
-        if (e[2][2] != -1.0f || e[0][1] != 0.0f || e[0][3] != 0.0f || e[1][0] != 0.0f || e[1][3] != 0.0f || e[2][0] != 0.0f || e[2][1] != 0.0f ||
-            e[2][3] != 0.0f || projCur[0][0] == 0.0f || projCur[1][1] == 0.0f) {
-            return false;
-        }
-
-        auto plausible = [](float effect, float proj) {
-            const float ratio = std::fabs(effect / proj);
-            return std::fabs(ratio - 1.0f) < 1e-3f || std::fabs(ratio - 0.49f) < 1e-3f;
-        };
-        return plausible(e[0][0], projCur[0][0]) && plausible(e[1][1], projCur[1][1]);
-    }
-
-    void buildWaterEffect(const J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4], Mtx out) {
-        const Mtx44& e = rInfo.mEffectMtx;
-        std::memset(&out[0][0], 0, sizeof(Mtx));
-        const float scaleS = e[0][0] / projCur[0][0];
-        const float scaleT = e[1][1] / projCur[1][1];
-        out[0][0] = e[0][0] * projDraw[0][0] / projCur[0][0];
-        out[0][2] = e[0][2] + (projDraw[0][2] - projCur[0][2]) * scaleS;
-        out[1][1] = e[1][1] * projDraw[1][1] / projCur[1][1];
-        out[1][2] = e[1][2] + (projDraw[1][2] - projCur[1][2]) * scaleT;
-        out[2][2] = -1.0f;
+    bool isWaterMaterial(J3DModel* pModel, u16 index) {
+        const char* name = pModel->mModelData->getMaterialName()->getName(index);
+        return name[3] == 'M' && name[4] == 'A' && (std::memcmp(&name[3], "MA10", 4) == 0 || std::memcmp(&name[3], "MA02", 4) == 0);
     }
 
     void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
@@ -48,7 +27,7 @@ namespace {
         rState.tex.backups.push_back(backup);
     }
 
-    void overrideWaterEffect(State& rState, J3DTexMtxInfo& rInfo, const float projCur[4][4], const float projDraw[4][4]) {
+    void overrideWaterSrt(State& rState, J3DTexMtxInfo& rInfo) {
         InfoBackup backup;
         backup.pInfo = &rInfo;
         backup.srt = rInfo.mSRT;
@@ -64,44 +43,25 @@ namespace {
         rInfo.mSRT.mRotation = static_cast<s16>(static_cast<s32>(pSrt[2]));
         rInfo.mSRT.mTranslationX = pSrt[3];
         rInfo.mSRT.mTranslationY = pSrt[4];
-
-        Mtx effect;
-        buildWaterEffect(rInfo, projCur, projDraw, effect);
-        rInfo.setEffectMtx(effect);
     }
 
-    bool applyWaterMaterial(State& rState, J3DModel* pModel, J3DMaterial* pMaterial, camera_process_class* pCamera) {
-        constexpr u32 kMaxTexGen = 8;
-        const u32 texGenNum = std::min<u32>(pMaterial->getTexGenNum(), kMaxTexGen);
-
-        const float (*projDraw)[4] = pCamera->view.projMtx;
-        const float (*projCur)[4] = rState.camera.applied ? rState.camera.backup.projMtx : pCamera->view.projMtx;
-
-        bool water[kMaxTexGen] = {};
-        bool anyWater = false;
-        for (u32 j = 0; j < texGenNum; j++) {
-            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
-            if (pTexMtx != nullptr && isScreenSpaceWaterEffect(pTexMtx->getTexMtxInfo(), projCur)) {
-                water[j] = true;
-                anyWater = true;
-            }
-        }
-
-        if (!anyWater) {
+    bool applyWaterMaterial(State& rState, J3DModel* pModel, u16 index) {
+        J3DMaterial* pMaterial = pModel->mModelData->getMaterialNodePointer(index);
+        J3DTexMtx* pWaterMtx = pMaterial->getTexMtx(0);
+        if (pWaterMtx == nullptr || pMaterial->getTexGenNum() == 0 || !isWaterMaterial(pModel, index)) {
             return false;
         }
 
-        for (u32 j = 0; j < texGenNum; j++) {
-            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
-            if (pTexMtx == nullptr) {
-                continue;
-            }
-
-            backupTexMtx(rState, pTexMtx);
-            if (water[j]) {
-                overrideWaterEffect(rState, pTexMtx->getTexMtxInfo(), projCur, projDraw);
+        J3DModelData* pData = pModel->mModelData;
+        for (u16 s = 0; s < pData->getShapeNum(); s++) {
+            J3DTexMtxObj* pObj = pModel->getShapePacket(s)->getTexMtxObj();
+            if (pData->getShapeNodePointer(s)->getMaterial() == pMaterial && pObj != nullptr && pObj->getNumTexMtx() != 0) {
+                rState.tex.waterMtx.insert(&pObj->getMtx(0));
             }
         }
+
+        backupTexMtx(rState, pWaterMtx);
+        overrideWaterSrt(rState, pWaterMtx->getTexMtxInfo());
 
         MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
         if (j3dSys.checkFlag(0x40000000)) {
@@ -280,10 +240,10 @@ namespace {
         return changed;
     }
 
-    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial) {
+    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial, bool skipFirst) {
         bool changed = false;
         const u32 texGenNum = pMaterial->getTexGenNum();
-        for (u32 j = 0; j < texGenNum; j++) {
+        for (u32 j = skipFirst ? 1 : 0; j < texGenNum; j++) {
             J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
             if (pTexMtx == nullptr) {
                 continue;
@@ -316,10 +276,11 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_cla
     bool changed = false;
     for (u16 i = 0; i < pData->getMaterialNum(); i++) {
         J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
-        if (pCamera != nullptr && applyWaterMaterial(rState, pModel, pMaterial, pCamera)) {
+        const bool water = applyWaterMaterial(rState, pModel, i);
+        if (water) {
             changed = true;
         }
-        if (lerpMaterialTexMtx(rState, pMaterial)) {
+        if (lerpMaterialTexMtx(rState, pMaterial, water)) {
             changed = true;
         }
         if (lerpMaterialColors(rState, pMaterial)) {
@@ -347,6 +308,7 @@ void restoreTexMtx(State& rState) {
         std::memcpy(rBackup.pInfo->mEffectMtx, rBackup.effect, sizeof(rBackup.effect));
     }
     rState.tex.infoBackups.clear();
+    rState.tex.waterMtx.clear();
 
     for (const ColorBackup& rBackup : rState.tex.colorBackups) {
         if (rBackup.wide) {
@@ -386,7 +348,7 @@ using namespace detail;
 
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
     State& rState = state();
-    if (!rState.enabled.load(std::memory_order_relaxed) || type != GX_MTX3x4) {
+    if (!rState.enabled.load(std::memory_order_relaxed) || type != GX_MTX3x4 || rState.tex.waterMtx.count(mtx) != 0) {
         GXLoadTexMtxImm(mtx, id, static_cast<GXTexMtxType>(type));
         return;
     }

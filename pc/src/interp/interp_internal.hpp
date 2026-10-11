@@ -22,6 +22,7 @@
 #include <cstring>
 #include <deque>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace cr::interp::detail {
@@ -224,6 +225,7 @@ struct TexMtxState {
     std::vector<J3DModel*> posed;
     std::vector<TexMtxBackup> backups;
     std::vector<InfoBackup> infoBackups;
+    std::unordered_set<const void*> waterMtx;
     std::unordered_map<const void*, Tracked<4>> colors;
     std::vector<ColorBackup> colorBackups;
     std::unordered_map<const void*, Tracked<3>> lights;
