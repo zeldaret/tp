@@ -26,6 +26,8 @@ int requested = LADDER[0];
 int effective = LADDER[0];
 int pending = LADDER[0];
 int staleMode = 0;
+bool dtEnabled = true;
+bool adaptive = true;
 float forcedDelta = 0.0f;
 float curFps = 0.0f;
 double avgFrameNs = 0.0;
@@ -74,8 +76,27 @@ void setSimRate(int rate) {
     resetAdaptation();
 }
 
+void requestSimRate(int rate) {
+    requested = LADDER[ladderIndex(rate)];
+    pending = requested;
+    resetAdaptation();
+}
+
+void setEnabled(bool enabled) {
+    dtEnabled = enabled;
+    resetAdaptation();
+}
+
+bool isEnabled() {
+    return dtEnabled;
+}
+
+void setAdaptive(bool value) {
+    adaptive = value;
+}
+
 int getSimRate() {
-    return effective;
+    return dtEnabled ? effective : LADDER[0];
 }
 
 void commit() {
@@ -128,7 +149,7 @@ void reportFrame(uint64_t frameNs, uint64_t workNs) {
     avgFrameNs = avgFrameNs <= 0.0 ? static_cast<double>(frameNs) : avgFrameNs + (frameNs - avgFrameNs) * AVG_SMOOTHING;
     avgWorkNs = avgWorkNs <= 0.0 ? static_cast<double>(workNs) : avgWorkNs + (workNs - avgWorkNs) * AVG_SMOOTHING;
 
-    if (staleMode) {
+    if (staleMode || !dtEnabled || !adaptive) {
         return;
     }
 
@@ -168,11 +189,11 @@ float get() {
     if (forcedDelta > 0.0f) {
         return forcedDelta;
     }
-    return 30.0f / static_cast<float>(effective);
+    return 30.0f / static_cast<float>(getSimRate());
 }
 
 uint64_t getStepNs() {
-    return static_cast<uint64_t>(stepFor(effective));
+    return static_cast<uint64_t>(stepFor(getSimRate()));
 }
 
 }  // namespace cr::vdt

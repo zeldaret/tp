@@ -18,6 +18,7 @@ public:
     void endFrame(uint64_t frameStart);
     void setLimit(int fpsLimit);
     void setSpeed(float speed);
+    void setFrameNs(uint64_t frameNs);
 
 private:
     platform::IPlatform& mPlatform;

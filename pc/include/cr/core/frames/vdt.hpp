@@ -8,6 +8,10 @@ constexpr int MAX_SIM_RATE = 120;
 
 int simRateForFPS(float fps);
 void setSimRate(int rate);
+void requestSimRate(int rate);
+void setEnabled(bool enabled);
+bool isEnabled();
+void setAdaptive(bool adaptive);
 int getSimRate();
 int getRequestedRate();
 void commit();

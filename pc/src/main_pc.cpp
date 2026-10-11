@@ -81,18 +81,22 @@ void runFrames(cr::core::FramePacer& rPacer) {
 
     while (rfRendererProcessEvents()) {
         const uint64_t frameStart = rPacer.beginFrame();
-        const bool interpolating = Config::display.frame_interpolation.value;
+        const bool interpolating = cr::interp::isEnabled();
         const bool turbo = s_turboInput;
+
+        cr::vdt::setAdaptive(interpolating);
+        stepNs = cr::vdt::getStepNs();
 
         const uint64_t delta = frameStart - lastNs;
         lastNs = frameStart;
         const auto workStart = std::chrono::steady_clock::now();
 
-        rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
         if (interpolating) {
+            rPacer.setLimit(Config::display.fps_limit.value);
             const uint64_t step = delta > MAX_TICKS_PER_FRAME * stepNs ? stepNs : delta;
             accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
         } else {
+            rPacer.setFrameNs(stepNs);
             accumulator = stepNs;
         }
 
@@ -134,13 +138,14 @@ void runFrames(cr::core::FramePacer& rPacer) {
 
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc, argv);
-    cr::vdt::setSimRate(Config::display.frame_interpolation.value ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
+    const bool interpolate = Config::display.frame_interpolation.value;
+    cr::vdt::setSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
+    cr::vdt::setEnabled(interpolate);
+    cr::interp::setEnabled(interpolate);
 
     rfRendererSetVSync(Config::display.vsync.value);
 
-    const bool interpolate = Config::display.frame_interpolation.value;
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
-    cr::interp::setEnabled(interpolate);
     runFrames(pacer);
 
 #if CR_UI_CREACT

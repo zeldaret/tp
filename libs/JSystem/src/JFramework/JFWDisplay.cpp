@@ -15,6 +15,7 @@
 
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
+#include "cr/core/frames/vdt.hpp"
 #endif
 
 void JFWDisplay::ctor_subroutine(bool enableAlpha) {
