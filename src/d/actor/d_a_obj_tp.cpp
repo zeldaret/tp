@@ -300,7 +300,11 @@ static int bmd[2] = {
     0x11, 0x12,
 };
 
+#if PLATFORM_PC
+static int brkb[2] = {
+#else
 static int brk[2] = {
+#endif
     0x17, 0x18,
 };
 
@@ -345,7 +349,13 @@ static int useHeapInit(fopAc_ac_c* i_this) {
     if (tp->mBrk == NULL) {
         return 0;
     }
-    J3DAnmTevRegKey* regKey = (J3DAnmTevRegKey*)dComIfG_getObjectRes("Obj_tp", brk[tp->field_0x594]);
+    J3DAnmTevRegKey* regKey = (J3DAnmTevRegKey*)dComIfG_getObjectRes("Obj_tp", 
+    #if PLATFORM_PC
+        brkb[tp->field_0x594]
+    #else
+        brk[tp->field_0x594]
+    #endif
+    );
     J3DModelData* modelData = tp->mMorf->getModel()->getModelData();
     if (!tp->mBrk->init(
             modelData,

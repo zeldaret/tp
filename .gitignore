@@ -52,6 +52,7 @@ compile_commands.json
 *.nfs
 *.tgc
 
+CMakeUserPresets.json
 pc/thirdparty/
 
 pc/dev64/

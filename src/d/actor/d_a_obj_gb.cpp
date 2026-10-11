@@ -111,7 +111,12 @@ static int bmd[2] = {
     6, 7,
 };
 
+#if PLATFORM_PC
+// note(port): renamed to avoid conflict with unistd
+static int brkb[2] = {
+#else
 static int brk[2] = {
+#endif
     10, 11,
 };
 
@@ -145,7 +150,13 @@ static int useHeapInit(fopAc_ac_c* actor) {
         return 0;
     }
     J3DAnmTevRegKey* anmTevKey = (J3DAnmTevRegKey*)dComIfG_getObjectRes(
-        "Obj_gb", brk[i_this->field_0x57c]);
+        "Obj_gb", 
+#if PLATFORM_PC
+        brkb[i_this->field_0x57c]
+#else
+        brk[i_this->field_0x57c]
+#endif
+    );
     if (i_this->mBrk->init(i_this->mModel->getModelData(), anmTevKey, 1, 2, 0.0f, 0, -1) == 0) {
         return 0;
     }

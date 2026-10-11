@@ -188,17 +188,33 @@ void* JKRExpHeap::do_alloc(u32 size, int alignment) {
     void* ptr = NULL;
 
     if (alignment >= 0) {
+#if PLATFORM_PC
+        if (alignment <= (int)alignof(std::max_align_t)) {
+            ptr = allocFromHead(size, alignof(std::max_align_t));
+        } else {
+            ptr = allocFromHead(size, alignment);
+        }
+#else
         if (alignment <= 4) {
             ptr = allocFromHead(size);
         } else {
             ptr = allocFromHead(size, alignment);
         }
+#endif
     } else {
+#if PLATFORM_PC
+        if (-alignment <= (int)alignof(std::max_align_t)) {
+            ptr = allocFromTail(size, alignof(std::max_align_t));
+        } else {
+            ptr = allocFromTail(size, -alignment);
+        }
+#else
         if (-alignment <= 4) {
             ptr = allocFromTail(size);
         } else {
             ptr = allocFromTail(size, -alignment);
         }
+#endif
     }
 #if DEBUG
     if (ptr) {

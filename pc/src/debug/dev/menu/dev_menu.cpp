@@ -10,9 +10,11 @@
 #include "d/d_kankyo.h"
 #include "cr/debug/dev/map_loader.hpp"
 #include "cr/debug/dev/save_states.hpp"
+#include "cr/core/config/config.hpp"
 
 namespace {
 static bool s_showCheatsPanel = false;
+static bool s_showInputConfigPanel = false;
 static bool s_infiniteRupees = false;
 }
 
@@ -112,16 +114,47 @@ static void drawCheatsPanel(void) {
     ImGui::End();
 }
 
+static void drawInputConfigPanel(void) {
+    if (!s_showInputConfigPanel) return;
+    ImGui::SetNextWindowPos(ImVec2(10, 30), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(300, 280), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Input Config", &s_showInputConfigPanel)) {
+        if (ImGui::Checkbox("Background Input", &Config::input.background_input)) {
+            Config::input.registerWithRainfall();
+            Config::WriteConfig();
+        }
+        ImGui::Separator();
+        if (ImGui::Checkbox("Virtual Notches", &Config::input.virtual_notches)) {
+            Config::input.registerWithRainfall();
+            Config::WriteConfig();
+        }
+        ImGui::BeginDisabled(!Config::input.virtual_notches);
+        if (ImGui::SliderFloat("Intensity", &Config::input.virtual_notch_intensity, 0.0f, 1.0f, "%.2f")) {
+            Config::input.registerWithRainfall();
+        }
+        if (ImGui::IsItemDeactivatedAfterEdit()) {
+            Config::WriteConfig();
+        }
+        ImGui::EndDisabled();
+    }
+    ImGui::End();
+}
+
 void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
     cr::dev::map::drawSceneChangerMenuItem();
     cr::dev::savestates::drawMenuItem();
+
+    ImGui::Separator();
+
+    ImGui::MenuItem("Input Config", nullptr, &s_showInputConfigPanel);
 }
 
 static void drawHostOverlay(void) {
     drawCheatsPanel();
     cr::dev::map::drawSceneChangerPanel();
     cr::dev::savestates::drawPanel();
+    drawInputConfigPanel();
 }
 
 namespace {
