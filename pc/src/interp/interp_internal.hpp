@@ -189,6 +189,19 @@ struct LightBackup {
 
 constexpr float kLightJumpDist = 1000.0f;
 
+struct TrimState {
+    float prevTop = 0.0f;
+    float prevBottom = 0.0f;
+    float curTop = 0.0f;
+    float curBottom = 0.0f;
+    uint32_t curTick = kInvalidTick;
+    bool curValid = false;
+    bool prevValid = false;
+    bool applied = false;
+    float backupTop = 0.0f;
+    float backupHeight = 0.0f;
+};
+
 struct CameraBackup {
     Mtx viewMtx;
     Mtx invViewMtx;
@@ -210,6 +223,7 @@ struct ModelState {
 struct CameraData {
     CameraState track;
     CameraBackup backup;
+    TrimState trim;
     bool applied = false;
 };
 
@@ -289,6 +303,9 @@ bool isMainView(camera_process_class* pCamera);
 bool beginCameraDraw(State& rState, float alpha);
 void endCameraDraw(State& rState);
 void captureCameraTick(State& rState);
+void captureTrimTick(State& rState);
+void beginTrimDraw(State& rState, float alpha);
+void endTrimDraw(State& rState);
 
 void pruneModels(State& rState);
 void applyModelsForDraw(State& rState, bool cameraInterp, float alpha);

@@ -24,6 +24,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
@@ -1398,6 +1399,9 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
     if (param_9 != 3 && param_9 != 4 && param_9 != 5 && dMsgObject_isTalkNowCheck()) {
         *i_framep = 0.0f;
     } else {
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw()) {
+#endif
         *i_framep += param_8;
         if (*i_framep > var_f31) {
             if (param_9 == 1 || param_9 == 2 || param_9 == 3) {
@@ -1412,9 +1416,20 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
         } else if (*i_framep == 18.0f && param_9 == 2) {
             mDoAud_seStart(Z2SE_SY_ITEM_COMBINE_ICON, NULL, 0, 0);
         }
+#if PLATFORM_PC
+        }
 
+        f32 play_frame = *i_framep;
+        if (cr::interp::isEnabled() && param_8 > 0.0f && play_frame >= param_8) {
+            play_frame -= param_8 * (1.0f - cr::interp::drawAlpha());
+        }
+
+        playPikariBckAnimation(play_frame);
+        playPikariBpkAnimation(play_frame);
+#else
         playPikariBckAnimation(*i_framep);
         playPikariBpkAnimation(*i_framep);
+#endif
 
         mpPikariParent->getPanePtr()->translate(i_posX, i_posY);
         mpPikariParent->scale(i_scale * mpPikariParent->getScaleX(),

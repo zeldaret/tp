@@ -150,4 +150,57 @@ void captureCameraTick(State& rState) {
     rCamera.cut = rCamera.prevValid && isCameraCut(rCamera.prev, rCamera.cur);
 }
 
+void captureTrimTick(State& rState) {
+    TrimState& rTrim = rState.camera.trim;
+    const uint32_t tick = rState.tick;
+
+    if (dComIfGp_getWindowNum() == 0) {
+        rTrim.curValid = false;
+        rTrim.prevValid = false;
+        return;
+    }
+
+    const scissor_class* pScissor = dComIfGp_getWindow(0)->getScissor();
+    rTrim.prevValid = rTrim.curValid && rTrim.curTick + 1 == tick;
+    rTrim.prevTop = rTrim.curTop;
+    rTrim.prevBottom = rTrim.curBottom;
+    rTrim.curTop = pScissor->y_orig;
+    rTrim.curBottom = pScissor->y_orig + pScissor->height;
+    rTrim.curValid = true;
+    rTrim.curTick = tick;
+}
+
+void beginTrimDraw(State& rState, float alpha) {
+    TrimState& rTrim = rState.camera.trim;
+    if (!rTrim.prevValid || rTrim.curTick != rState.tick || dComIfGp_getWindowNum() == 0) {
+        return;
+    }
+
+    scissor_class* pScissor = dComIfGp_getWindow(0)->getScissor();
+    rTrim.backupTop = pScissor->y_orig;
+    rTrim.backupHeight = pScissor->height;
+
+    const float top = rTrim.prevTop + (rTrim.curTop - rTrim.prevTop) * alpha;
+    const float bottom = rTrim.prevBottom + (rTrim.curBottom - rTrim.prevBottom) * alpha;
+    pScissor->y_orig = top;
+    pScissor->height = bottom - top;
+    rTrim.applied = true;
+}
+
+void endTrimDraw(State& rState) {
+    TrimState& rTrim = rState.camera.trim;
+    if (!rTrim.applied) {
+        return;
+    }
+
+    rTrim.applied = false;
+    if (dComIfGp_getWindowNum() == 0) {
+        return;
+    }
+
+    scissor_class* pScissor = dComIfGp_getWindow(0)->getScissor();
+    pScissor->y_orig = rTrim.backupTop;
+    pScissor->height = rTrim.backupHeight;
+}
+
 }  // namespace cr::interp::detail

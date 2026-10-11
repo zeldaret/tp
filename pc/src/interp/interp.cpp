@@ -89,6 +89,7 @@ void endTick() {
     pruneStale(rState.tex.lights, tick);
     pruneStale(rState.tex.lightAttrs, tick);
     captureCameraTick(rState);
+    captureTrimTick(rState);
 }
 
 void beginDraw(float alpha, bool ticked) {
@@ -108,6 +109,7 @@ void beginDraw(float alpha, bool ticked) {
     }
 
     rState.inDraw = true;
+    beginTrimDraw(rState, alpha);
     const bool cameraInterp = beginCameraDraw(rState, alpha);
     applyModelsForDraw(rState, cameraInterp, alpha);
 }
@@ -123,6 +125,7 @@ void endDraw() {
     restoreModels(rState);
     restoreTexMtx(rState);
     endCameraDraw(rState);
+    endTrimDraw(rState);
     rState.inDraw = false;
 }
 
