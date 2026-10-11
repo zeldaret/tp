@@ -334,7 +334,9 @@ void dMenu_ItemExplain_c::draw(J2DOrthoGraph* i_graph) {
             cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
 #endif
             mpBackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, false, false, false);
+#if PLATFORM_PC
             cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
         }
         if (field_0xc8 != field_0xd0) {
             field_0xd0 = field_0xc8;
