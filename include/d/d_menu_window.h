@@ -16,6 +16,13 @@ class dMenu_Fmap_c;
 class dMenu_Insect_c;
 class dMenu_Letter_c;
 class dMenu_Option_c;
+class dMenuCust_Settings_c;
+
+#if PLATFORM_PC
+typedef dMenuCust_Settings_c dMw_Option_t;
+#else
+typedef dMenu_Option_c dMw_Option_t;
+#endif
 class dMenu_Ring_c;
 class dMenu_Skill_c;
 class dMenu_save_c;
@@ -204,7 +211,7 @@ private:
     /* 0x118 */ dMenu_Dmap_c* mpMenuDmap;
     /* 0x11C */ dMenu_Fmap_c* mpMenuFmap;
     /* 0x120 */ dMenu_save_c* mpMenuSave;
-    /* 0x124 */ dMenu_Option_c* mpMenuOption;
+    /* 0x124 */ dMw_Option_t* mpMenuOption;
     /* 0x128 */ dMenu_Letter_c* mpMenuLetter;
     /* 0x12C */ dMenu_Fishing_c* mpMenuFishing;
     /* 0x130 */ dMenu_Skill_c* mpMenuSkill;

@@ -1,0 +1,132 @@
+[
+    {
+        "blo_file": "zelda_file_select.blo",
+        "action": "edit",
+        "arc": "fileSel.arc"
+    },
+    [
+        {
+            "action": "add",
+            "element_name": "m_txt_00",
+            "secondary_name": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+            "parent": "w_sel_00",
+            "type": "TBX2",
+            "mat_name": "f_kete",
+            "unk_idx": 0,
+            "char_space": 1,
+            "line_space": 24,
+            "font_size_x": 26,
+            "font_size_y": 26,
+            "h_bind": "Center",
+            "v_bind": "Center",
+            "char_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "grad_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "connected": 1,
+            "text_cutoff": 16,
+            "text": "ABCDEFGHIJKLMNOP",
+            "bck_idx": 65535,
+            "enabled": 1,
+            "anchor": "Top-Left",
+            "size_x": 408.0,
+            "size_y": 44.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "rotation": 0.0,
+            "offset_x": -204.0,
+            "offset_y": -22.0,
+            "has_children": "No"
+        },
+        {
+            "action": "add",
+            "element_name": "m_txt_01",
+            "secondary_name": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+            "parent": "w_sel_01",
+            "type": "TBX2",
+            "mat_name": "f_kete",
+            "unk_idx": 0,
+            "char_space": 1,
+            "line_space": 24,
+            "font_size_x": 26,
+            "font_size_y": 26,
+            "h_bind": "Center",
+            "v_bind": "Center",
+            "char_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "grad_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "connected": 1,
+            "text_cutoff": 16,
+            "text": "ABCDEFGHIJKLMNOP",
+            "bck_idx": 65535,
+            "enabled": 1,
+            "anchor": "Top-Left",
+            "size_x": 408.0,
+            "size_y": 44.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "rotation": 0.0,
+            "offset_x": -204.0,
+            "offset_y": -22.0,
+            "has_children": "No"
+        },
+        {
+            "action": "add",
+            "element_name": "m_txt_02",
+            "secondary_name": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+            "parent": "w_sel_02",
+            "type": "TBX2",
+            "mat_name": "f_kete",
+            "unk_idx": 0,
+            "char_space": 1,
+            "line_space": 24,
+            "font_size_x": 26,
+            "font_size_y": 26,
+            "h_bind": "Center",
+            "v_bind": "Center",
+            "char_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "grad_color": [
+                255,
+                255,
+                255,
+                255
+            ],
+            "connected": 1,
+            "text_cutoff": 16,
+            "text": "ABCDEFGHIJKLMNOP",
+            "bck_idx": 65535,
+            "enabled": 1,
+            "anchor": "Top-Left",
+            "size_x": 408.0,
+            "size_y": 44.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "rotation": 0.0,
+            "offset_x": -204.0,
+            "offset_y": -22.0,
+            "has_children": "No"
+        }
+    ]
+]

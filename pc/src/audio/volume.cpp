@@ -1,0 +1,39 @@
+#include "cr/audio/volume.hpp"
+
+#include "cr/core/config/config.hpp"
+
+#include "Z2AudioLib/Z2AudioMgr.h"
+
+#include <algorithm>
+
+namespace cr::audio {
+
+namespace {
+
+    float percentToScale(int percent) {
+        return std::clamp(percent, 0, 100) / 100.0f;
+    }
+
+}  // namespace
+
+float musicVolumeScale() {
+    return percentToScale(Config::audio.music_vol.value);
+}
+
+float sfxVolumeScale() {
+    return percentToScale(Config::audio.sfx_vol.value);
+}
+
+void applyConfig() {
+    Z2AudioMgr* pAudioMgr = Z2GetAudioMgr();
+    if (pAudioMgr == nullptr) {
+        return;
+    }
+
+    Z2SoundMgr& rSoundMgr = pAudioMgr->mSoundMgr;
+    rSoundMgr.getSeqMgr()->getParams()->moveVolume(musicVolumeScale(), 0);
+    rSoundMgr.getStreamMgr()->getParams()->moveVolume(musicVolumeScale(), 0);
+    rSoundMgr.getSeMgr()->getParams()->moveVolume(sfxVolumeScale(), 0);
+}
+
+}  // namespace cr::audio

@@ -1,4 +1,8 @@
 #include "Z2AudioLib/Z2SoundMgr.h"
+
+#if PLATFORM_PC
+#include "cr/audio/volume.hpp"
+#endif
 #include "Z2AudioLib/Z2Param.h"
 #include "Z2AudioLib/Z2SceneMgr.h"
 #include "Z2AudioLib/Z2SpeechMgr2.h"
@@ -333,8 +337,13 @@ void Z2SoundMgr::pauseAllGameSound(bool paused) {
         streamMgr_.getParams()->moveVolume(0.0f, 10);
     } else {
         Z2GetSeMgr()->seMoveVolumeAll(1.0f, 10);
+#if PLATFORM_PC
+        seqMgr_.getParams()->moveVolume(cr::audio::musicVolumeScale(), 10);
+        streamMgr_.getParams()->moveVolume(cr::audio::musicVolumeScale(), 10);
+#else
         seqMgr_.getParams()->moveVolume(1.0f, 10);
         streamMgr_.getParams()->moveVolume(1.0f, 10);
+#endif
     }
 }
 

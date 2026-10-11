@@ -25,6 +25,9 @@
 #include "f_op/f_op_msg_mng.h"
 #include "f_op/f_op_overlap_mng.h"
 #include "m_Do/m_Do_controller_pad.h"
+#if PLATFORM_PC
+#include "cr/menu/custom_settings.hpp"
+#endif
 
 class dDlst_MENU_CAPTURE_c : public dDlst_base_c {
 public:
@@ -329,6 +332,11 @@ void dMw_c::collect_move_init(u8 i_proc) {
         break;
     case OPTIONS_CLOSE:
         dMw_fade_in();
+#if PLATFORM_PC
+        if (mpMenuOption != NULL) {
+            mpMenuOption->_close();
+        }
+#endif
         dMw_option_delete();
         field_0x144 = 3;
         dMeter2Info_setWindowStatus(3);
@@ -1241,7 +1249,7 @@ bool dMw_c::dMw_save_delete() {
 void dMw_c::dMw_option_create() {
     markMemSize();
 
-    mpMenuOption = JKR_NEW dMenu_Option_c(dComIfGp_getCollectResArchive(), mpStick);
+    mpMenuOption = JKR_NEW dMw_Option_t(dComIfGp_getCollectResArchive(), mpStick);
     JUT_ASSERT(2415, mpMenuOption != NULL);
 
     if (mpCapture == NULL) {

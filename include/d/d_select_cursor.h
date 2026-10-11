@@ -58,6 +58,9 @@ public:
     bool chkPlayAnime(int i_flag) { return field_0xb4 & (1 << i_flag); }
     void onPlayAllAnime() { field_0xb4 = 0xff; }
     void offPlayAllAnime() { field_0xb4 = 0; }
+#if PLATFORM_PC
+    CPaneMgr* getPaneMgr() { return mpPaneMgr; }
+#endif
 
 private:
     /* 0x04 */ J2DScreen* mpScreen;
