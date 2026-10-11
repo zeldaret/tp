@@ -34,7 +34,8 @@ void InputConfig::ParseSection(inih::INIReader& r) {
     mouse_sensitivity  = r.Get<float>(header, "mouse_sensitivity", std::move(float(mouse_sensitivity)));
     mouse_mode         = r.Get<bool> (header, "mousemode",         std::move(bool(mouse_mode)));
     background_input   = r.Get<bool> (header, "background_input",  std::move(bool(background_input)));
-    //virtual_notches    = r.Get<bool> (header, "virtual_notches",   std::move(bool(virtual_notches)));
+    virtual_notches    = r.Get<bool> (header, "virtual_notches",   std::move(bool(virtual_notches)));
+    virtual_notch_intensity = r.Get<float>(header, "virtual_notch_intensity", std::move(float(virtual_notch_intensity)));
 
     gyro_enabled       = r.Get<bool> (header, "gyro_enabled",      std::move(bool(gyro_enabled)));
     //gyro_use_mouse     = r.Get<bool> (header, "gyro_use_mouse",    std::move(bool(gyro_use_mouse)));
@@ -65,7 +66,8 @@ void InputConfig::ParseSection(inih::INIReader& r) {
 
 void InputConfig::WriteSection(inih::INIReader& r) {
     r.InsertEntry(header, "background_input",  background_input);
-    //r.InsertEntry(header, "virtual_notches",   virtual_notches);
+    r.InsertEntry(header, "virtual_notches",   virtual_notches);
+    r.InsertEntry(header, "virtual_notch_intensity", virtual_notch_intensity);
     r.InsertEntry(header, "deadzone_left",     deadzone_left);
     r.InsertEntry(header, "deadzone_right",    deadzone_right);
     r.InsertEntry(header, "mouse_sensitivity", mouse_sensitivity);
@@ -98,6 +100,8 @@ void InputConfig::WriteSection(inih::INIReader& r) {
 
 void InputConfig::resetDefaults() {
     background_input = false;
+    virtual_notches = false;
+    virtual_notch_intensity = 1.0f;
     cr::input::platform::resetDefaults(bindings);
 }
 
@@ -113,7 +117,8 @@ void InputConfig::registerWithRainfall() const {
         src->SetBindings(const_cast<RF_InputBinding*>(&bindings[0][0]), GC_ACTION_COUNT);
         src->SetDeadzones(deadzone_left, deadzone_right);
         src->SetMouseSensitivity(mouse_sensitivity);
-        //src->SetVirtualNotches(virtual_notches);
+        src->SetVirtualNotches(virtual_notches);
+        src->SetVirtualNotchIntensity(virtual_notch_intensity);
     }
 }
 
