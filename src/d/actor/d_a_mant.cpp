@@ -237,8 +237,20 @@ static u32 l_texCoord[338] = {
 #include "cr/core/dol/table.inc"
 
 static char lbl_277_bss_0;
+#if PLATFORM_PC
+#include "gcesfa/utils/j3d_anim_swap.hpp"
+#endif
 
 void daMant_packet_c::draw() {
+#if PLATFORM_PC
+    // note(port): embedded as big-endian byte arrays,
+    // so we endian-swap in the ctor.
+    static bool s_swapped = false;
+    if (!s_swapped) {
+        gcesfa::utils::SwapArray32(l_texCoord);
+        s_swapped = true;
+    }
+#endif
     void* image = (void*)l_Egnd_mantTEX;
     void* lut = (void*)l_Egnd_mantPAL;
 
@@ -256,15 +268,9 @@ void daMant_packet_c::draw() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_CLR_RGB, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_F32, 0);
 
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_POS, this->getPos(), 12);
     GXSetArray(GX_VA_NRM, this->getNrm(), 12);
     GXSetArray(GX_VA_TEX0, &l_texCoord, 8);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
 
     GXSetZCompLoc(0);
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_ENABLE);
