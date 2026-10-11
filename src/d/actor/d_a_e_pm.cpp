@@ -337,7 +337,11 @@ static s16 s_TargetAngle;
 
 void daE_PM_c::SearchFarP() {
     //! @bug best_distance is not initialized
+#if PLATFORM_PC
+    f32 best_distance = 0.0f;
+#else
     f32 best_distance;
+#endif
     int best_index;
     dPnt* pnt = dPath_GetPnt(mpPath, 0);
     Vec pos;

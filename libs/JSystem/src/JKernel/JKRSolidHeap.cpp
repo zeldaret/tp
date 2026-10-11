@@ -109,11 +109,20 @@ void* JKRSolidHeap::do_alloc(u32 size, int alignment) {
     }
 
     void* ptr;
+#if PLATFORM_PC
+    int minAlign = (int)alignof(std::max_align_t);
+    if (alignment >= 0) {
+        ptr = allocFromHead(size, alignment < minAlign ? minAlign : alignment);
+    } else {
+        ptr = allocFromTail(size, -alignment < minAlign ? minAlign : -alignment);
+    }
+#else
     if (alignment >= 0) {
         ptr = allocFromHead(size, alignment < 4 ? 4 : alignment);
     } else {
         ptr = allocFromTail(size, -alignment < 4 ? 4 : -alignment);
     }
+#endif
 
     unlock();
     return ptr;

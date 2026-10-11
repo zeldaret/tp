@@ -26,8 +26,13 @@ static int daObj_Sw_Draw(obj_sw_class* i_this) {
     fopAc_ac_c* a_this = &i_this->actor;
     if (i_this->field_0x570 == 8) {
         g_env_light.settingTevStruct(0, &a_this->current.pos, &a_this->tevStr);
+#ifndef PLATFORM_PC
         obj_sc_s* sc_p = i_this->field_0x5a8;
+#endif
         for (int i = 0; i < 8; i++) {
+#ifdef PLATFORM_PC
+            obj_sc_s* sc_p = &i_this->field_0x5a8[i];
+#endif
             if (sc_p->field_0x0 != 0) {
                 g_env_light.setLightTevColorType_MAJI(sc_p->mpModelMorf->getModel(),
                                                       &a_this->tevStr);
@@ -38,7 +43,9 @@ static int daObj_Sw_Draw(obj_sw_class* i_this) {
                     mDoExt_modelUpdateDL(i_this->field_0x8c8);
                 }
             }
+#ifndef PLATFORM_PC
             sc_p = (obj_sc_s*)((s8*)sc_p + 100);
+#endif
         }
     } else {
         g_env_light.settingTevStruct(16, &a_this->current.pos, &a_this->tevStr);
@@ -114,10 +121,15 @@ static void anm_init(obj_sc_s* i_this, int param_2, f32 i_morf, u8 i_mode, f32 i
 
 static void sc_build(obj_sw_class* i_this) {
     fopAc_ac_c* a_this = &i_this->actor;
+#ifndef PLATFORM_PC
     obj_sc_s* sc_p = i_this->field_0x5a8;
+#endif
     cXyz sp24, sp30;
 
     for (int i = 0; i < 8; i++) {
+#ifdef PLATFORM_PC
+        obj_sc_s* sc_p = &i_this->field_0x5a8[i];
+#endif
         if (sc_p->field_0x34 != 0) {
             sc_p->field_0x34--;
         }
@@ -226,7 +238,9 @@ static void sc_build(obj_sw_class* i_this) {
             sc_p->field_0x35 = 1;
         }
 
+#ifndef PLATFORM_PC
         sc_p = (obj_sc_s*)((s8*)sc_p + 100);
+#endif
     }
 }
 

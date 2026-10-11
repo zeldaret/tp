@@ -217,7 +217,7 @@ static const float INF = 2000000000.0f;
 #if DEBUG
 #define FABSF fabsf
 #else
-#define FABSF std::fabsf
+#define FABSF std::fabs
 #endif
 
 #ifndef __MWERKS__
