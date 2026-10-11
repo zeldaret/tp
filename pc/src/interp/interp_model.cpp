@@ -169,6 +169,39 @@ void setItem3DList(bool active) {
     state().model.item3D = active;
 }
 
+void snapModel(J3DModel* pModel) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    rState.model.entries[pModel].snapTick = rState.tick;
+
+    J3DModelData* pData = pModel->mModelData;
+    for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+        J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+        for (u32 j = 0; j < pMaterial->getTexGenNum(); j++) {
+            if (J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j)) {
+                rState.tex.srts.erase(&pTexMtx->getTexMtxInfo());
+                rState.matrix.tracked.erase(&pTexMtx->getMtx()[0][0]);
+            }
+        }
+        for (u32 j = 0; j < 4; j++) {
+            rState.tex.colors.erase(pMaterial->getTevColor(j));
+            rState.tex.colors.erase(pMaterial->getTevKColor(j));
+        }
+        for (u32 j = 0; j < 2; j++) {
+            rState.tex.colors.erase(pMaterial->getMatColor(j));
+        }
+    }
+    for (u16 i = 0; i < pData->getShapeNum(); i++) {
+        J3DTexMtxObj* pObj = pModel->getShapePacket(i)->getTexMtxObj();
+        for (u16 j = 0; pObj != nullptr && j < pObj->getNumTexMtx(); j++) {
+            rState.matrix.tracked.erase(&pObj->getMtx(j));
+        }
+    }
+}
+
 void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
@@ -189,7 +222,7 @@ void onModelViewCalc(J3DModel* pModel) {
         return;
     }
 
-    if (rState.model.item3D || pModel->mModelData == nullptr || !isMainView(findCamera())) {
+    if (pModel->mModelData == nullptr || (!rState.model.item3D && !isMainView(findCamera()))) {
         return;
     }
 

@@ -100,6 +100,7 @@ struct ExplicitFrame {
 struct PaneSnap {
     uint32_t lockTick = kInvalidTick;
     uint32_t jumpTick = kInvalidTick;
+    uint32_t skipTick = kInvalidTick;
     float jumpTrans = 0.0f;
     float jumpScale = 0.0f;
 };

@@ -22,6 +22,7 @@ float drawAlpha();
 void setItem3DList(bool active);
 
 void onModelViewCalc(J3DModel* pModel);
+void snapModel(J3DModel* pModel);
 void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB);
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
@@ -42,6 +43,7 @@ void endExplicitDims(float* pWidth, float* pHeight);
 const float* resolvePaneExplicit(const void* pPane, const float* pLocal, float* pScratch);
 bool resolveSequenced(unsigned channel, const float* pCur, float* pOut, float jumpDist, int scaleIndex = -1);
 void lockPanePosition(const void* pPane);
+void skipPaneInterp(const void* pPane);
 void markPaneJump(const void* pPane, float transThreshold, float scaleRatio);
 void setExplicitKey(unsigned key);
 void setDrawScope(unsigned scope);

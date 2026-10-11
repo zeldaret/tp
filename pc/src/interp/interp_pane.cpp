@@ -56,6 +56,11 @@ const float* resolvePaneLocal(const void* pPane, const float* pLocal, float* pSc
         return pLocal;
     }
 
+    const auto skip = rState.pane.snaps.find(pPane);
+    if (skip != rState.pane.snaps.end() && skip->second.skipTick == rState.tick) {
+        return pLocal;
+    }
+
     uint64_t index = 0;
     const uint64_t scopeMix = static_cast<uint64_t>(rState.pane.scope) * 0x9E3779B97F4A7C15ull;
     if (rState.pane.scope == 0 && rState.drawing) {
@@ -261,6 +266,15 @@ void markPaneJump(const void* pPane, float transThreshold, float scaleRatio) {
     rSnap.jumpTick = rState.tick;
     rSnap.jumpTrans = transThreshold;
     rSnap.jumpScale = scaleRatio;
+}
+
+void skipPaneInterp(const void* pPane) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    rState.pane.snaps[pPane].skipTick = rState.tick;
 }
 
 void lockPanePosition(const void* pPane) {
