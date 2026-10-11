@@ -1,5 +1,8 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "d/d_msg_scrn_light.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -168,6 +171,15 @@ dMsgScrnLight_c::~dMsgScrnLight_c() {
     mpParent_c = NULL;
 }
 
+#if PLATFORM_PC
+static f32 lightPlayFrame(f32 i_frame, f32 i_rate) {
+    if (cr::interp::isEnabled() && i_rate > 0.0f && i_frame >= i_rate) {
+        return i_frame - i_rate * (1.0f - cr::interp::drawAlpha());
+    }
+    return i_frame;
+}
+#endif
+
 void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX, f32 i_scaleY,
                            f32 i_alpha, u8 i_colorType) {
     if (g_MsgScrnLight_HIO_c.mDebugON) {
@@ -202,13 +214,21 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
     }
 
     if (mPlayAnim) {
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw()) {
+#endif
         *i_anmFrame += 1.0f;
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
         }
+#if PLATFORM_PC
+        }
 
+        mBckFrame = mBpkFrame = lightPlayFrame(*i_anmFrame, 1.0f);
+#else
         mBckFrame = *i_anmFrame;
         mBpkFrame = *i_anmFrame;
+#endif
     }
 
     drawCommon(i_posX, i_posY, i_scaleX, i_scaleY, i_alpha);
@@ -220,14 +240,22 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
     mpParent_c->setBlackWhite(i_black, i_white);
 
     if (mPlayAnim) {
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw()) {
+#endif
         *i_anmFrame += i_anmRate;
 
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
         }
+#if PLATFORM_PC
+        }
 
+        mBckFrame = mBpkFrame = lightPlayFrame(*i_anmFrame, i_anmRate);
+#else
         mBckFrame = *i_anmFrame;
         mBpkFrame = *i_anmFrame;
+#endif
     }
 
     drawCommon(i_posX, i_posY, i_scaleX, i_scaleY, i_alpha);
