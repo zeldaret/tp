@@ -21,8 +21,7 @@ void cr::input::Initialize() {
     rfGamepadInitAttached();
     rainfall::pad::InitLocalSources();
     rainfall::pad::UpdateGamepadAssignments();
-
-    Config::input.resetDefaults();
+    
     Config::input.registerWithRainfall();
 }
 
