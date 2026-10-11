@@ -39,6 +39,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
+#include "cr/core/render/letterbox.hpp"
 #endif
 
 typedef void (dMenu_Collect2D_c::*initFunc)();
@@ -2115,6 +2116,9 @@ void dMenu_Collect2D_c::_move() {
 void dMenu_Collect2D_c::_draw() {
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
     grafPort->setup2D();
+#if PLATFORM_PC
+    cr::render::letterbox::draw();
+#endif
     mpScreen->draw(0.0f, 0.0f, grafPort);
 
     if (mItemNameString == 0) {

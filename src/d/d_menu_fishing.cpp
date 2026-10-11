@@ -16,6 +16,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 typedef void (dMenu_Fishing_c::*initFunc)();
 initFunc map_init_process[] = {
     &dMenu_Fishing_c::wait_init,
@@ -113,6 +117,9 @@ void dMenu_Fishing_c::_move() {
 void dMenu_Fishing_c::_draw() {
     if (mpArchive) {
         J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
         mpScreen->draw(0.0f, 0.0f, grafPort);

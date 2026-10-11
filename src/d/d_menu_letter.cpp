@@ -18,6 +18,10 @@
 #include "d/d_lib.h"
 
 #if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
+#if PLATFORM_PC
 #define D_MENU_LETTER_LINE_MAX (DISC_IS_GCN && DISC_REGION_JPN ? 9 : 12)
 #elif VERSION == VERSION_GCN_JPN
 #define D_MENU_LETTER_LINE_MAX 9
@@ -209,6 +213,9 @@ void dMenu_Letter_c::_draw() {
         return;
     }
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+    cr::render::letterbox::draw();
+#endif
     u8 prevAlpha = mpBlackTex->getAlpha();
     mpBlackTex->setAlpha(0xff);
     mpBlackTex->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),

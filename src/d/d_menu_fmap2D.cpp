@@ -21,6 +21,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
+#include "cr/core/render/letterbox.hpp"
 #endif
 
 dMenu_Fmap2DBack_c::dMenu_Fmap2DBack_c() {
@@ -275,6 +276,10 @@ void dMenu_Fmap2DBack_c::draw() {
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
 
     grafPort->setup2D();
+
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
 
     u32 scissorLeft, scissorTop, scissorWidth, scissorHeight;
     GXGetScissor(&scissorLeft, &scissorTop, &scissorWidth, &scissorHeight);
