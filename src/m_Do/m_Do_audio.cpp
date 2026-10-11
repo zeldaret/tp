@@ -6,6 +6,10 @@
 #include "m_Do/machine.h" // IWYU pragma: keep
 
 #include "m_Do/m_Do_audio.h"
+
+#if PLATFORM_PC
+#include "cr/audio/volume.hpp"
+#endif
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "JSystem/JKernel/JKRMemArchive.h"
 #include "JSystem/JKernel/JKRSolidHeap.h"
@@ -141,6 +145,9 @@ static void mDoAud_Create() {
 
 #if PLATFORM_GCN || PLATFORM_PC
         mDoAud_setOutputMode(OSGetSoundMode());
+#if PLATFORM_PC
+        cr::audio::applyConfig();
+#endif
 #else
         mDoAud_setOutputMode(SCGetSoundMode());
 #endif
@@ -224,6 +231,9 @@ bool mDoAud_resetRecover() {
         }
         Z2AudioMgr::getInterface()->resetRecover();
         mDoAud_zelAudio_c::offResetFlag();
+#if PLATFORM_PC
+        cr::audio::applyConfig();
+#endif
     }
     return 1;
 }
