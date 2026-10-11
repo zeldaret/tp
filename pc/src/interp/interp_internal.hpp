@@ -210,6 +210,7 @@ struct CameraBackup {
     Mtx44 projViewMtx;
     Mtx sysViewMtx;
     cXyz eye;
+    cXyz center;
     f32 fovy;
 };
 

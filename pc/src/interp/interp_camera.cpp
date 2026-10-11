@@ -48,6 +48,7 @@ namespace {
         std::memcpy(rBackup.projViewMtx, rView.projViewMtx, sizeof(Mtx44));
         std::memcpy(rBackup.sysViewMtx, j3dSys.mViewMtx, sizeof(Mtx));
         rBackup.eye = rView.lookat.eye;
+        rBackup.center = rView.lookat.center;
         rBackup.fovy = rView.fovy;
 
         const CameraPose& rPrev = rState.camera.track.prev;
@@ -71,6 +72,11 @@ namespace {
         rView.lookat.eye.y = world[1][3];
         rView.lookat.eye.z = world[2][3];
 
+        const float centerDist = (rBackup.center - rBackup.eye).abs();
+        rView.lookat.center.x = world[0][3] - world[0][2] * centerDist;
+        rView.lookat.center.y = world[1][3] - world[1][2] * centerDist;
+        rView.lookat.center.z = world[2][3] - world[2][2] * centerDist;
+
         rView.fovy = rPrev.fovy + (rCur.fovy - rPrev.fovy) * alpha;
         if (rView.fovy != rBackup.fovy) {
             C_MTXPerspective(rView.projMtx, rView.fovy, rView.aspect, rView.near, rView.far);
@@ -93,6 +99,7 @@ namespace {
         std::memcpy(rView.projViewMtx, rBackup.projViewMtx, sizeof(Mtx44));
         std::memcpy(j3dSys.mViewMtx, rBackup.sysViewMtx, sizeof(Mtx));
         rView.lookat.eye = rBackup.eye;
+        rView.lookat.center = rBackup.center;
         rView.fovy = rBackup.fovy;
         rState.camera.applied = false;
     }

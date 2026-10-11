@@ -14,6 +14,7 @@
 #include "SSystem/SComponent/c_bg_s_shdw_draw.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_com_inf_game.h"
+#include "d/actor/d_a_mirror.h"
 #include "d/d_drawlist.h"
 #include "d/d_s_play.h"
 #include "m_Do/m_Do_graphic.h"
@@ -1778,6 +1779,9 @@ u32 g_dDlstListEpoch = 1;
 void dDlst_list_c::reset() {
 #if PLATFORM_PC
     g_dDlstListEpoch++;
+    if (daMirror_c::m_myObj != NULL) {
+        daMirror_c::m_myObj->mPacket.reset();
+    }
 #endif
     J3DDrawBuffer** buffer = mDrawBuffers;
     for (int i = 0; i < 21; i++) {
