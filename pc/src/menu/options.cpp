@@ -98,6 +98,16 @@ const std::vector<MenuItem>& rootItems() {
                             .sliderStep = 0.01f,
                             .fvaluePtr = &Config::input.deadzone_right,
                             .onChange = [](float) { Config::input.registerWithRainfall(); }}},
+                MenuOption{{.label = "Virtual Notches",
+                            .boolPtr = &Config::input.virtual_notches,
+                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
+                MenuOption{{.label = "Notch Intensity",
+                            .type = OptionType::Slider,
+                            .sliderMin = 0.05f,
+                            .sliderMax = 1.0f,
+                            .sliderStep = 0.05f,
+                            .fvaluePtr = &Config::input.virtual_notch_intensity,
+                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
             }},
 
             MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
@@ -114,6 +124,11 @@ const std::vector<MenuItem>& rootItems() {
                             .fvaluePtr = &Config::input.mouse_sensitivity,
                             .onChange = [](float) { Config::input.registerWithRainfall(); }}},
             }},
+            MenuOption{
+                {.label = "Background Input",
+                    .boolPtr = &Config::input.background_input,
+                    .onChange = [](float) { Config::input.registerWithRainfall(); }
+                }}
         }},
     };
     return kRootItems;
