@@ -36,7 +36,7 @@ bool is3DScene() {
 void setAspectRatio(AspectRatio value) {
     switch (value) {
     case DYNAMIC:
-        break; // handled by render.cpp
+        break;
     case STANDARD:
         Config::display.width.value = 608;
         Config::display.height.value = 448;
