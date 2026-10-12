@@ -19,6 +19,10 @@ bool inNameScene() {
     return fpcM_SearchByName(fpcNm_NAME_SCENE_e) != nullptr;
 }
 
+bool inGameOver() {
+    return fpcM_SearchByName(fpcNm_GAMEOVER_e) != nullptr;
+}
+
 bool shouldToggleMenuScale(const dMw_c* menu) {
     // in-game options (custom settings), or the file-select settings once transition is fully black.
     const bool inOptions =
@@ -29,7 +33,7 @@ bool shouldToggleMenuScale(const dMw_c* menu) {
     const bool otherMenuOpen =
         menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive();
 
-    return otherMenuOpen || inOptions || inNameScene();
+    return otherMenuOpen || inOptions || inNameScene() || inGameOver();
 }
 }
 
