@@ -60,12 +60,12 @@ namespace {
     public:
         BlackOverlay() {
             ResTIMG* pImage = static_cast<ResTIMG*>(dComIfGp_getMain2DArchive()->getResource('TIMG', "tt_block8x8.bti"));
-            mpPicture = new J2DPicture(pImage);
+            mpPicture = JKR_NEW J2DPicture(pImage);
             mpPicture->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 0xFF));
         }
 
         ~BlackOverlay() {
-            delete mpPicture;
+            JKR_DELETE(mpPicture);
         }
 
         void setAlpha(f32 alpha) {
@@ -77,7 +77,9 @@ namespace {
             mpPicture->setAlpha(static_cast<u8>(0xFF * mAlpha));
 
             cr::render::ortho::fullWidthOrtho(pContext);
-            mpPicture->draw(0.0f, 0.0f, 640.0f, 480.0f, false, false, false);
+            mpPicture->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
+                            mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(),
+                            false, false, false);
             cr::render::ortho::resetOrtho(pContext);
         }
 
@@ -146,6 +148,19 @@ namespace {
         rFileSelect.mDataSelProc = dFile_select_c::DATASELPROC_DATA_SELECT_IN;
     }
 
+    void applyLabelScale(dFile_select_c& rFileSelect) {
+        f32 inv = mDoGph_gInf_c::getInvScale();
+
+        for (int slot = 0; slot < kSlotCount; slot++) {
+            J2DTextBox* pBox = labelBox(rFileSelect, slot);
+            if (pBox == nullptr) {
+                continue;
+            }
+            pBox->setBasePosition(J2DBasePosition_4);
+            pBox->scale(inv, 1.0f);
+        }
+    }
+
     void applyMenuRows(dFile_select_c& rFileSelect) {
         for (int slot = 0; slot < kSlotCount; slot++) {
             rFileSelect.mFileInfoDatBasePane[slot]->setAlpha(0);
@@ -153,6 +168,7 @@ namespace {
             setSlotDecorVisible(rFileSelect, slot, false);
         }
         setLabelsVisible(rFileSelect, true);
+        applyLabelScale(rFileSelect);
     }
 
     void leaveMenu(dFile_select_c& rFileSelect) {
@@ -168,7 +184,7 @@ namespace {
     }
 
     void openSettings(dFile_select_c& rFileSelect) {
-        sSettings = new dMenuCust_Settings_c(dComIfGp_getCollectResArchive(), rFileSelect.stick);
+        sSettings = JKR_NEW dMenuCust_Settings_c(dComIfGp_getCollectResArchive(), rFileSelect.stick);
         sSettings->setFade(0.0f);
         sStage = SettingsStage::FadeToBlack;
         sFadeFrame = 0;
@@ -179,7 +195,7 @@ namespace {
     void closeSettings(dFile_select_c& rFileSelect) {
         sSettings->_close();
         sSettings->_delete();
-        delete sSettings;
+        JKR_DELETE(sSettings);
         sSettings = nullptr;
 
         applyFileSelectStickParams(rFileSelect);
@@ -195,6 +211,10 @@ namespace {
     }
 
 }  // namespace
+
+bool isCustomSettings() {
+    return sPhase == Phase::Settings && sSettings != nullptr;
+}
 
 void init(dFile_select_c& rFileSelect) {
     J2DTextBox* pReference = static_cast<J2DTextBox*>(rFileSelect.fileSel.Scr->search(J2D_TAG("f_kete")));
@@ -223,14 +243,14 @@ void init(dFile_select_c& rFileSelect) {
 }
 
 void shutdown() {
-    delete sOverlay;
+    JKR_DELETE(sOverlay);
     sOverlay = nullptr;
     sOverlayAlpha = 0.0f;
     sRevealing = false;
 
     if (sSettings != nullptr) {
         sSettings->_delete();
-        delete sSettings;
+        JKR_DELETE(sSettings);
         sSettings = nullptr;
     }
     sPhase = Phase::Closed;
@@ -286,6 +306,10 @@ void confirm(dFile_select_c& rFileSelect) {
 }
 
 bool updateSettings(dFile_select_c& rFileSelect) {
+    if (sPhase == Phase::Menu) {
+        applyLabelScale(rFileSelect);
+    }
+
     if (sRevealing) {
         sOverlayAlpha -= 1.0f / kFadeFrames;
         if (sOverlayAlpha <= 0.0f) {
@@ -353,7 +377,7 @@ void drawOverlay() {
     }
 
     if (sOverlay == nullptr) {
-        sOverlay = new BlackOverlay();
+        sOverlay = JKR_NEW BlackOverlay();
     }
 
     sOverlay->setAlpha(sOverlayAlpha);

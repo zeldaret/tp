@@ -1,29 +1,35 @@
-#include "d/dolzel.h"
+#include <algorithm>
+#include <cstdio>
 
-#include "cr/menu/custom_settings.hpp"
-#include "d/d_com_inf_game.h"
-#include "d/d_meter2_info.h"
-#include "d/d_lib.h"
-#include "d/d_meter_HIO.h"
+#include <SDL3/SDL_scancode.h>
+
+#include "JSystem/JKernel/JKRMemArchive.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "JSystem/J2DGraph/J2DTextBox.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
-#include "JSystem/JKernel/JKRMemArchive.h"
+
+#include "cr/core/render/render.hpp"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_graphic.h"
-#include "cr/core/render/ortho.hpp"
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_dvd_thread.h"
+#include "d/d_menu_window.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_meter2_info.h"
+#include "d/d_lib.h"
+#include "d/d_meter_HIO.h"
+
 #include "Z2AudioLib/Z2SeMgr.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
-#include "cr/core/config/config.hpp"
+
 #include "rainfall/input/backend/input_backend.h"
-#include <SDL3/SDL_scancode.h>
-#include <algorithm>
-#include <cstdio>
-#include <d/d_menu_window.h>
+
+#include "cr/core/render/ortho.hpp"
+#include "cr/menu/custom_settings.hpp"
+#include "cr/core/config/config.hpp"
 
 #include "cr/utility/log.hpp"
 
@@ -31,7 +37,7 @@ CR_FILENAME_LOGGER();
 
 dMenu_Slider::dMenu_Slider() {
     ResTIMG* timg = (ResTIMG*)dComIfGp_getMain2DArchive()->getResource('TIMG', "tt_block8x8.bti");
-    mpBlackLine = new J2DPicture(timg);
+    mpBlackLine = JKR_NEW J2DPicture(timg);
     mpBlackLine->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 0xff));
     mHasSetSliderPos = false;
     mDrawLine = false;
@@ -183,7 +189,7 @@ bool dMenuCust_Settings_c::_open() {
         if (!dComIfGp_getOptionResArchive()) {
             dComIfGp_setOptionResArchive(mpMount->getArchive());
             mpArchive = dComIfGp_getOptionResArchive();
-            delete mpMount;
+            JKR_DELETE(mpMount);
             mpMount = nullptr;
             _create();
             if (mpScreen != nullptr) {
@@ -196,42 +202,42 @@ bool dMenuCust_Settings_c::_open() {
 }
 
 void dMenuCust_Settings_c::_delete() {
-    delete mpDrawCursor;   mpDrawCursor   = nullptr;
-    delete mpWarning;      mpWarning      = nullptr;
-    delete mpMeterArrows;  mpMeterArrows  = nullptr;
-    delete mpBlackTex;     mpBlackTex     = nullptr;
+    JKR_DELETE(mpDrawCursor);   mpDrawCursor   = nullptr;
+    JKR_DELETE(mpWarning);      mpWarning      = nullptr;
+    JKR_DELETE(mpMeterArrows);  mpMeterArrows  = nullptr;
+    JKR_DELETE(mpBlackTex);     mpBlackTex     = nullptr;
 
-    delete mpScreen;       mpScreen       = nullptr;
-    delete mpBackScreen;   mpBackScreen   = nullptr;
-    delete mpTextScreen;   mpTextScreen   = nullptr;
-    delete mpShadowScreen; mpShadowScreen = nullptr;
-    delete mpSelectScreen; mpSelectScreen = nullptr;
-    delete mpSliderScreen; mpSliderScreen = nullptr;
+    JKR_DELETE(mpScreen);       mpScreen       = nullptr;
+    JKR_DELETE(mpBackScreen);   mpBackScreen   = nullptr;
+    JKR_DELETE(mpTextScreen);   mpTextScreen   = nullptr;
+    JKR_DELETE(mpShadowScreen); mpShadowScreen = nullptr;
+    JKR_DELETE(mpSelectScreen); mpSelectScreen = nullptr;
+    JKR_DELETE(mpSliderScreen); mpSliderScreen = nullptr;
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
-        delete mpMenuBarPane[i];      mpMenuBarPane[i]      = nullptr;
-        delete mpMenuSelBackPane[i];  mpMenuSelBackPane[i]  = nullptr;
-        delete mpMenuBarShadowPane[i];mpMenuBarShadowPane[i]= nullptr;
-        delete mpMenuBarTextPane[i];  mpMenuBarTextPane[i]  = nullptr;
-        delete mpArrowL[i];           mpArrowL[i]           = nullptr;
-        delete mpArrowR[i];           mpArrowR[i]           = nullptr;
-        delete mpMenuSlider[i];       mpMenuSlider[i]       = nullptr;
+        JKR_DELETE(mpMenuBarPane[i]);      mpMenuBarPane[i]      = nullptr;
+        JKR_DELETE(mpMenuSelBackPane[i]);  mpMenuSelBackPane[i]  = nullptr;
+        JKR_DELETE(mpMenuBarShadowPane[i]);mpMenuBarShadowPane[i]= nullptr;
+        JKR_DELETE(mpMenuBarTextPane[i]);  mpMenuBarTextPane[i]  = nullptr;
+        JKR_DELETE(mpArrowL[i]);           mpArrowL[i]           = nullptr;
+        JKR_DELETE(mpArrowR[i]);           mpArrowR[i]           = nullptr;
+        JKR_DELETE(mpMenuSlider[i]);       mpMenuSlider[i]       = nullptr;
     }
 
     for (int i = 0; i < 2; i++) {
-        delete mpYesNoBase[i];    mpYesNoBase[i]    = nullptr;
-        delete mpYesNoText[i];    mpYesNoText[i]    = nullptr;
-        delete mpYesNoCurWaku[i]; mpYesNoCurWaku[i] = nullptr;
+        JKR_DELETE(mpYesNoBase[i]);    mpYesNoBase[i]    = nullptr;
+        JKR_DELETE(mpYesNoText[i]);    mpYesNoText[i]    = nullptr;
+        JKR_DELETE(mpYesNoCurWaku[i]); mpYesNoCurWaku[i] = nullptr;
     }
 
-    delete mpYesNoMoveAnm;          mpYesNoMoveAnm         = nullptr;
-    delete mpYesNoSelBaseAnm;       mpYesNoSelBaseAnm       = nullptr;
-    delete mpYesNoUnselBaseAnm;     mpYesNoUnselBaseAnm     = nullptr;
-    delete mpYesNoCurWakuColorAnm;  mpYesNoCurWakuColorAnm  = nullptr;
-    delete mpYesNoCurWakuTexAnm;    mpYesNoCurWakuTexAnm    = nullptr;
+    JKR_DELETE(mpYesNoMoveAnm);          mpYesNoMoveAnm         = nullptr;
+    JKR_DELETE(mpYesNoSelBaseAnm);       mpYesNoSelBaseAnm       = nullptr;
+    JKR_DELETE(mpYesNoUnselBaseAnm);     mpYesNoUnselBaseAnm     = nullptr;
+    JKR_DELETE(mpYesNoCurWakuColorAnm);  mpYesNoCurWakuColorAnm  = nullptr;
+    JKR_DELETE(mpYesNoCurWakuTexAnm);    mpYesNoCurWakuTexAnm    = nullptr;
 
     for (int i = 0; i < 5; i++) {
-        delete mpParent[i];
+        JKR_DELETE(mpParent[i]);
         mpParent[i] = nullptr;
     }
 
@@ -304,10 +310,10 @@ bool dMenuCust_Settings_c::setupSlider() {
         J2D_TAG("y_set_p3"), J2D_TAG("y_set_p4"), J2D_TAG("y_set_p5"),
     };
 
-    mpSliderScreen = new J2DScreen();
+    mpSliderScreen = JKR_NEW J2DScreen();
     if (!setScreenPriorityWithFallback(mpSliderScreen, "zelda_cust_option_select_menu.blo",
                                        "zelda_option_select_menu.blo", 0x20000, mpArchive)) {
-        delete mpSliderScreen;
+        JKR_DELETE(mpSliderScreen);
         mpSliderScreen = nullptr;
         return false;
     }
@@ -322,21 +328,19 @@ bool dMenuCust_Settings_c::setupSlider() {
         hidePaneIfFound(mpSliderScreen, TAG_SLIDER_MENU[i]);
         hidePaneIfFound(mpSliderScreen, TAG_SLIDER_MENU_N[i]);
         hidePaneIfFound(mpSliderScreen, TAG_SET_L[i]);
-    }
 
-    for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
-        mpMenuSlider[i] = new dMenu_Slider();
-        mpMenuSlider[i]->mpCircle = new CPaneMgr(mpSliderScreen, TAG_CIRCLE[i], 0, nullptr);
+        mpMenuSlider[i] = JKR_NEW dMenu_Slider();
+        mpMenuSlider[i]->mpCircle = JKR_NEW CPaneMgr(mpSliderScreen, TAG_CIRCLE[i], 0, nullptr);
         hidePaneIfFound(mpScreen, TAG_CIRCLE[i]);
     }
     return true;
 }
 
 void dMenuCust_Settings_c::_create() {
-    mpBackScreen = new J2DScreen();
+    mpBackScreen = JKR_NEW J2DScreen();
     mpBackScreen->setPriority("zelda_option_base.blo", 0x20000, mpArchive);
 
-    mpScreen = new J2DScreen();
+    mpScreen = JKR_NEW J2DScreen();
     if (!setScreenPriorityWithFallback(mpScreen, "zelda_cust_option_select_menu.blo",
                                        "zelda_option_select_menu.blo", 0x20000, mpArchive)) {
         _delete();
@@ -347,11 +351,11 @@ void dMenuCust_Settings_c::_create() {
     hidePaneIfFound(mpScreen, J2D_TAG("r_arrow"));
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
-        mpArrowL[i] = new CPaneMgr(mpScreen, TAG_ARROW_L[i], 0, nullptr);
-        mpArrowR[i] = new CPaneMgr(mpScreen, TAG_ARROW_R[i], 0, nullptr);
+        mpArrowL[i] = JKR_NEW CPaneMgr(mpScreen, TAG_ARROW_L[i], 0, nullptr);
+        mpArrowR[i] = JKR_NEW CPaneMgr(mpScreen, TAG_ARROW_R[i], 0, nullptr);
     }
 
-    mpTextScreen = new J2DScreen();
+    mpTextScreen = JKR_NEW J2DScreen();
     if (!setScreenPriorityWithFallback(mpTextScreen, "zelda_cust_option_menu_text.blo",
                                        "zelda_option_menu_text.blo", 0x20000, mpArchive)) {
         _delete();
@@ -360,7 +364,7 @@ void dMenuCust_Settings_c::_create() {
     mpTextScreen->setScissor(true);
     dPaneClass_showNullPane(mpTextScreen);
 
-    mpShadowScreen = new J2DScreen();
+    mpShadowScreen = JKR_NEW J2DScreen();
     if (!setScreenPriorityWithFallback(mpShadowScreen, "zelda_cust_option_menu_shadow.blo",
                                        "zelda_option_menu_shadow.blo", 0x20000, mpArchive)) {
         _delete();
@@ -368,12 +372,12 @@ void dMenuCust_Settings_c::_create() {
     }
     dPaneClass_showNullPane(mpShadowScreen);
 
-    mpSelectScreen = new J2DScreen();
+    mpSelectScreen = JKR_NEW J2DScreen();
     mpSelectScreen->setPriority("zelda_file_select_yes_no_window.blo", 0x1100000, mpArchive);
     dPaneClass_showNullPane(mpSelectScreen);
 
     ResTIMG* timg = (ResTIMG*)dComIfGp_getMain2DArchive()->getResource('TIMG', "tt_block8x8.bti");
-    mpBlackTex = new J2DPicture(timg);
+    mpBlackTex = JKR_NEW J2DPicture(timg);
     mpBlackTex->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 0xff));
     mpBlackTex->setAlpha(0);
 
@@ -381,10 +385,10 @@ void dMenuCust_Settings_c::_create() {
     JUTFont* rubyfont = mDoExt_getRubyFont();
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
-        mpMenuBarPane[i]      = new CPaneMgr(mpScreen,       TAG_LET_N[i],  0, nullptr);
-        mpMenuSelBackPane[i]  = new CPaneMgr(mpScreen,       TAG_MENU_N[i], 0, nullptr);
-        mpMenuBarShadowPane[i]= new CPaneMgr(mpShadowScreen, TAG_LET_N[i],  0, nullptr);
-        mpMenuBarTextPane[i]  = new CPaneMgr(mpTextScreen,   TAG_LET_N[i],  0, nullptr);
+        mpMenuBarPane[i]      = JKR_NEW CPaneMgr(mpScreen,       TAG_LET_N[i],  0, nullptr);
+        mpMenuSelBackPane[i]  = JKR_NEW CPaneMgr(mpScreen,       TAG_MENU_N[i], 0, nullptr);
+        mpMenuBarShadowPane[i]= JKR_NEW CPaneMgr(mpShadowScreen, TAG_LET_N[i],  0, nullptr);
+        mpMenuBarTextPane[i]  = JKR_NEW CPaneMgr(mpTextScreen,   TAG_LET_N[i],  0, nullptr);
         mpMenuBarFrame[i]     = (J2DPicture*)mpScreen->search(TAG_FLAME[i]);
 
         mpLabelTb[i][0] = (J2DTextBox*)mpScreen->search(TAG_LABEL_SHADOW[i]);
@@ -439,13 +443,13 @@ void dMenuCust_Settings_c::_create() {
     hidePaneIfFound(mpBackScreen, J2D_TAG("t_t00"));
     hidePaneIfFound(mpBackScreen, J2D_TAG("t_t01"));
 
-    mpDrawCursor = new dSelect_cursor_c(2, 1.0f, nullptr);
+    mpDrawCursor = JKR_NEW dSelect_cursor_c(2, 1.0f, nullptr);
     mpDrawCursor->setAlphaRate(0.0f);
     mpDrawCursor->setScale(0.0f);
     mpDrawCursor->setParam(1.01f, 0.85f, 0.02f, 0.5f, 0.5f);
     mpDrawCursor->offPlayAnime(0);
 
-    mpMeterArrows = new dMeterHaihai_c(3);
+    mpMeterArrows = JKR_NEW dMeterHaihai_c(3);
 
     void* bck = JKRGetNameResource("zelda_file_select_yes_no_window.bck", mpArchive);
     mpYesNoMoveAnm      = (J2DAnmTransform*)J2DAnmLoaderDataBase::load(bck);
@@ -464,16 +468,16 @@ void dMenuCust_Settings_c::_create() {
     mpYesNoCurWakuTexAnm->searchUpdateMaterialID(mpSelectScreen);
 
     for (int i = 0; i < 2; i++) {
-        mpYesNoBase[i]    = new CPaneMgr(mpSelectScreen, TAG_YES_BASE[i], 0, nullptr);
-        mpYesNoText[i]    = new CPaneMgr(mpSelectScreen, TAG_YES_TEXT[i], 0, nullptr);
-        mpYesNoCurWaku[i] = new CPaneMgr(mpSelectScreen, TAG_YES_WAKU[i], 0, nullptr);
+        mpYesNoBase[i]    = JKR_NEW CPaneMgr(mpSelectScreen, TAG_YES_BASE[i], 0, nullptr);
+        mpYesNoText[i]    = JKR_NEW CPaneMgr(mpSelectScreen, TAG_YES_TEXT[i], 0, nullptr);
+        mpYesNoCurWaku[i] = JKR_NEW CPaneMgr(mpSelectScreen, TAG_YES_WAKU[i], 0, nullptr);
 
         J2DTextBox* tb = (J2DTextBox*)mpYesNoText[i]->getPanePtr();
         tb->setFont(font);
         tb->setString(0x20, i == (int)ConfirmSel::Yes ? "Yes" : "No");
     }
 
-    mpWarning = new dFile_warning_c(mpArchive, 1);
+    mpWarning = JKR_NEW dFile_warning_c(mpArchive, 1);
     mpWarning->setFontColor(
         JUtility::TColor(0, 0, 0, 0),
         JUtility::TColor(0xc8, 0xc8, 0xc8, 0xff));
@@ -485,12 +489,12 @@ void dMenuCust_Settings_c::_create() {
 
     setupSlider();
 
-    mpParent[0] = new CPaneMgr(mpScreen,       J2D_TAG("n_all"), 2, nullptr);
-    mpParent[1] = new CPaneMgr(mpBackScreen,   J2D_TAG("n_all"), 2, nullptr);
-    mpParent[2] = new CPaneMgr(mpTextScreen,   J2D_TAG("n_all"), 2, nullptr);
-    mpParent[3] = new CPaneMgr(mpShadowScreen, J2D_TAG("nall"),  2, nullptr);
+    mpParent[0] = JKR_NEW CPaneMgr(mpScreen,       J2D_TAG("n_all"), 2, nullptr);
+    mpParent[1] = JKR_NEW CPaneMgr(mpBackScreen,   J2D_TAG("n_all"), 2, nullptr);
+    mpParent[2] = JKR_NEW CPaneMgr(mpTextScreen,   J2D_TAG("n_all"), 2, nullptr);
+    mpParent[3] = JKR_NEW CPaneMgr(mpShadowScreen, J2D_TAG("nall"),  2, nullptr);
     if (mpSliderScreen != nullptr) {
-        mpParent[4] = new CPaneMgr(mpSliderScreen, J2D_TAG("n_all"), 2, nullptr);
+        mpParent[4] = JKR_NEW CPaneMgr(mpSliderScreen, J2D_TAG("n_all"), 2, nullptr);
     }
 
     for (int i = 0; i < 5; i++) {

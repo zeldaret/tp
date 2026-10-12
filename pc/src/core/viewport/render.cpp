@@ -3,6 +3,9 @@
 #include "cr/core/render/render.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/render/ortho.hpp"
+#include "cr/menu/main_menu.hpp"
+#include "cr/utility/log.hpp"
+CR_FILENAME_LOGGER();
 
 #include "m_Do/m_Do_graphic.h"
 #include "d/d_menu_window.h"
@@ -43,11 +46,31 @@ void init() {
     mDoGph_gInf_c::offWideZoom();
 }
 
+static bool inNameScene() {
+    return fpcM_SearchByName(fpcNm_NAME_SCENE_e) != nullptr;
+}
+
+static bool shouldToggleMenuScale(const dMw_c* menu) {
+    // in-game options (custom settings), or the file-select settings once transition is fully black.
+    const bool inOptions =
+        (menu != nullptr && menu->isOptionsMenuActive()) ||
+        cr::menu::main_menu::isSettingsOpaque();
+
+    // in some menu, excluding the ring menu and the options menu
+    const bool otherMenuOpen =
+        menu != nullptr && menu->isAnyMenuActive() &&
+        !menu->isRingMenuActive() && !inOptions;
+
+    const bool nameSceneMenu = inNameScene() && !inOptions;
+
+    return otherMenuOpen || nameSceneMenu;
+}
+
 void tickViewport() {
     setAspectRatio(getAspectRatio());
 
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
-    if ((menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive()) || fpcM_SearchByName(fpcNm_NAME_SCENE_e)) {
+    if (shouldToggleMenuScale(menu)) {
         ortho::toggleMenuScale(true);
         isScale = true;
     } else {
