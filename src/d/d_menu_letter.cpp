@@ -238,6 +238,7 @@ void dMenu_Letter_c::_draw() {
     f32 y1 = local_178.y;
     Vec local_184;
     local_184 = afStack_138.getGlobalVtx(field_0x1ec, &mtx, 3, false, 0);
+#ifndef PLATFORM_PC
     f32 dVar17 = mDoGph_gInf_c::getWidthF() / FB_WIDTH;
     f32 dVar16 = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
     f32 fVar1 = (x1 - mDoGph_gInf_c::getMinXF()) / dVar17;
@@ -246,6 +247,7 @@ void dMenu_Letter_c::_draw() {
                          (local_184.x - x1) / dVar17,
                          (local_184.y - y1) / dVar16);
     grafContext->setScissor();
+#endif
     mpMenuScreen->draw(field_0x358, 0.0f, grafContext);
     if (mProcess == 2 || mProcess == 1) {
         mpMenuDMYScreen->draw(field_0x358 + field_0x35c, 0.0f, grafContext);
