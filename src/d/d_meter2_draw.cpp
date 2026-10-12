@@ -20,6 +20,7 @@
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
+#include <algorithm>
 #include <cstring>
 
 #if PLATFORM_PC
@@ -1419,9 +1420,15 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
 #if PLATFORM_PC
         }
 
+        if (cr::interp::isEnabled() && *i_framep <= 0.0f) {
+            return;
+        }
+
         f32 play_frame = *i_framep;
         if (cr::interp::isEnabled() && param_8 > 0.0f && play_frame >= param_8) {
-            play_frame -= param_8 * (1.0f - cr::interp::drawAlpha());
+            const f32 blended = play_frame - param_8 * (1.0f - cr::interp::drawAlpha());
+            const bool looping = param_9 == 1 || param_9 == 2 || param_9 == 3;
+            play_frame = (looping && play_frame >= 18.0f) ? std::max(blended, 18.0f) : blended;
         }
 
         playPikariBckAnimation(play_frame);
