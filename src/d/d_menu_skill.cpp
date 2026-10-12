@@ -20,6 +20,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
 #endif
 
 typedef void (dMenu_Skill_c::*initFunc)();
@@ -91,6 +92,10 @@ dMenu_Skill_c::~dMenu_Skill_c() {
         mpLetterParent[i] = NULL;
     }
 
+#if PLATFORM_PC
+    mpButtonsParent = NULL;
+#endif
+
     JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
@@ -146,6 +151,7 @@ void dMenu_Skill_c::_draw() {
     if (mpArchive != NULL) {
         J2DGrafContext* context = dComIfGp_getCurrentGrafPort();
 #if PLATFORM_PC
+        cr::render::ortho::correctScale(mpButtonsParent);
         cr::render::letterbox::draw();
 #endif
         u8 alpha = mpBlackTex->mAlpha;
@@ -603,6 +609,11 @@ void dMenu_Skill_c::screenSetDoIcon() {
         mpAButtonString[i]->setString(0x20, "");
         mpBButtonString[i]->setString(0x20, "");
     }
+#if PLATFORM_PC
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
 }
 
 void dMenu_Skill_c::setCursorPos() {

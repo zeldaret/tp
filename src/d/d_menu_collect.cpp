@@ -41,6 +41,7 @@
 #include "cr/core/render/viewport.hpp"
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/core/render/ortho.hpp"
 #endif
 
 typedef void (dMenu_Collect2D_c::*initFunc)();
@@ -264,22 +265,6 @@ static u8 const lit_3778[12] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-
-#if PLATFORM_PC
-static void applyWideCorrection(J2DPane* buttonsParent) {
-    if (buttonsParent == NULL) {
-        return;
-    }
-
-    f32 scaleX = 1.0f;
-    if (Config::display.scale_menus) {
-        scaleX = cr::render::BASE_GAME_RATIO / mDoGph_gInf_c::getAspect();
-    }
-
-    buttonsParent->scale(scaleX, 1.0f);
-}
-#endif
-
 void dMenu_Collect2D_c::screenSet() {
     static const u64 text_sv[3] = {MULTI_CHAR('sav_0'), MULTI_CHAR('sav_1'), MULTI_CHAR('sav_2')};
     static const u64 text_op[3] = {MULTI_CHAR('opt_0'), MULTI_CHAR('opt_1'), MULTI_CHAR('opt_2'),};
@@ -291,7 +276,7 @@ void dMenu_Collect2D_c::screenSet() {
 #if PLATFORM_PC
     J2DPane* aTextN = mpScreenIcon->search(MULTI_CHAR('a_text_n'));
     mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
-    applyWideCorrection(mpButtonsParent);
+    cr::render::ortho::correctScale(mpButtonsParent);
     if (DISC_REGION_JPN) {
         static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setFont(mDoExt_getRubyFont());
         static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setString(0x20, "");
@@ -2140,7 +2125,7 @@ void dMenu_Collect2D_c::_draw() {
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
     grafPort->setup2D();
 #if PLATFORM_PC
-    applyWideCorrection(mpButtonsParent);
+    cr::render::ortho::correctScale(mpButtonsParent);
     cr::render::letterbox::draw();
 #endif
     mpScreen->draw(0.0f, 0.0f, grafPort);
@@ -2734,14 +2719,20 @@ void dMenu_Collect3D_c::setupItem3D(Mtx param_0) {
 void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz* param_3) {
     Mtx adStack_98;
     Mtx auStack_c8;
+    f32 aspect = mDoGph_gInf_c::getAspect();
 #ifdef PLATFORM_PC
     f32 padX = cr::render::viewport::GetHUDPadX();
 
-    if (cr::render::isMenuScale()) {
+    if (!Config::display.scale_menus) {
         padX = 0.0f;
+        aspect = (f32)FB_WIDTH_BASE / (f32)FB_HEIGHT_BASE;
+    } else if (cr::render::isMenuScale()) {
+        padX = 0.0f;
+        aspect = std::min(aspect, 16.0f / 9.0f);
     } else {
         constexpr f32 maxPadX = (FB_HEIGHT_BASE * (16.0f / 9.0f) - FB_WIDTH_BASE) * 0.5f;
         padX = std::min(padX, maxPadX);
+        aspect = std::min(aspect, 16.0f / 9.0f);
     }
 
     f32 vpW = FB_WIDTH_BASE + padX * 2.0f;
@@ -2756,14 +2747,9 @@ void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz*
     MTXInverse(adStack_98, auStack_c8);
     f32 tangent = tan(0.39269909262657166);
     f32 dVar12 = -param_2;
-    f32 aspect = mDoGph_gInf_c::getAspect();
-
-    #ifdef PLATFORM_PC
-    aspect = std::min(aspect, 16.0f / 9.0f);
-    #endif
-
     cXyz cStack_d4((param_0 * param_2) * (aspect * tangent),
                 (tangent * (param_1 * dVar12)), dVar12);
+
     MTXMultVec(auStack_c8, &cStack_d4, param_3);
 }
 #pragma pop

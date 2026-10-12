@@ -18,6 +18,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
 #endif
 
 typedef void (dMenu_Fishing_c::*initFunc)();
@@ -69,6 +70,10 @@ dMenu_Fishing_c::~dMenu_Fishing_c() {
         mpFishInfoParent[i] = NULL;
     }
 
+#if PLATFORM_PC
+    mpButtonsParent = NULL;
+#endif
+
     JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
@@ -119,6 +124,7 @@ void dMenu_Fishing_c::_draw() {
         J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
 #if PLATFORM_PC
         cr::render::letterbox::draw();
+        cr::render::ortho::correctScale(mpButtonsParent);
 #endif
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
@@ -385,6 +391,11 @@ void dMenu_Fishing_c::screenSetDoIcon() {
         mpAButtonString[i]->setString(0x20, "");
         mpBButtonString[i]->setString(0x20, "");
     }
+#if PLATFORM_PC
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
 }
 
 void dMenu_Fishing_c::setAButtonString(u16 i_stringID) {

@@ -56,4 +56,17 @@ void toggleMenuScale(const bool toggle) {
     }
 }
 
+void correctScale(J2DPane* pane) {
+    if (pane == NULL) {
+        return;
+    }
+
+    f32 scaleX = 1.0f;
+    if (Config::display.scale_menus) {
+        scaleX = cr::render::BASE_GAME_RATIO / mDoGph_gInf_c::getAspect();
+    }
+
+    pane->scale(scaleX, 1.0f);
+}
+
 }
