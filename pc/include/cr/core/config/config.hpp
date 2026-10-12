@@ -19,10 +19,11 @@ enum WindowMode {
     FULLSCREEN          = 2
 };
 
-enum DisplayMode {
-    STANDARD   = 0,
-    WIDESCREEN = 1,
-    ULTRAWIDE  = 2
+enum AspectRatio {
+    DYNAMIC = 0,    // whatever the window res is
+    STANDARD   = 1, // 4:3
+    WIDESCREEN = 2, // 16:9
+    ULTRAWIDE  = 3  // 21:9
 };
 
 enum BackendChoice {
@@ -191,17 +192,16 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
-    ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
-    ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
-    ConfigEntry<float>  render_scale     = CONFIG_ENTRY("render_scale", 2.25f);
-    ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);
-    ConfigEntry<int>  window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
-    ConfigEntry<int>  backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
-    ConfigEntry<bool> vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
-    ConfigEntry<bool> blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
-    ConfigEntry<bool> dynamic_resolution = CONFIG_ENTRY_BOOLEAN("dynamic_resolution");
-    ConfigEntry<bool> scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
+    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 608);
+    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 448);
+    ConfigEntry<int>   fps_limit          = CONFIG_ENTRY("fps_limit", 30);
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 2.25f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
+    ConfigEntry<int>   backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
+    ConfigEntry<bool>  vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
+    ConfigEntry<bool>  blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
+    ConfigEntry<bool>  scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
+    ConfigEntry<int>   aspect_ratio       = CONFIG_ENTRY("aspect_ratio", (int)AspectRatio::DYNAMIC);
 
     auto entries() {
         return std::tie(
@@ -209,12 +209,11 @@ struct DisplayConfig {
             height, 
             fps_limit, 
             render_scale, 
-            display_mode, 
+            aspect_ratio, 
             window_mode, 
             backend,
             blos_patched,
             vsync,
-            dynamic_resolution,
             scale_menus
         );
     }
@@ -356,10 +355,7 @@ public:
     static CosmeticsConfig cosmetics;
     
     /* Enum <-> String Helpers */
-    static DisplayMode strDisplayMode(const char* displayMode); // Throws runtime_error if not valid displayMode
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode
-
-    static const char* fmtDisplayMode(DisplayMode mode); // STANDARD="4:3" : WIDESCREEN="16:9" : ULTRAWIDE="21:9"
     static const char* fmtWindowMode(WindowMode mode);   // WINDOWED="windowed" : WINDOWED_BORDERLESS="borderless" : FULLSCREEN="fullscreen"
     
     /* INI Helpers */

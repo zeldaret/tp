@@ -39,27 +39,11 @@ static const std::string& configDir() {
 }
 
 /* Mode Helpers */
-DisplayMode Config::strDisplayMode(const char* displayMode) {
-    if (strcmp(displayMode, "4:3")  == 0) return DisplayMode::STANDARD;
-    if (strcmp(displayMode, "16:9") == 0) return DisplayMode::WIDESCREEN;
-    if (strcmp(displayMode, "21:9") == 0) return DisplayMode::ULTRAWIDE;
-    throw std::runtime_error(std::string("Invalid display mode: '") + displayMode + "'");
-}
-
 WindowMode Config::strWindowMode(const char* windowMode) {
     if (strcmp(windowMode, "windowed")   == 0) return WindowMode::WINDOWED;
     if (strcmp(windowMode, "borderless") == 0) return WindowMode::WINDOWED_BORDERLESS;
     if (strcmp(windowMode, "fullscreen") == 0) return WindowMode::FULLSCREEN;
     throw std::runtime_error(std::string("Invalid window mode: '") + windowMode + "'");
-}
-
-const char* Config::fmtDisplayMode(DisplayMode mode) {
-    switch (mode) {
-        case DisplayMode::STANDARD:  return "4:3";
-        case DisplayMode::WIDESCREEN: return "16:9";
-        case DisplayMode::ULTRAWIDE: return "21:9";
-        default: throw std::runtime_error("Invalid DisplayMode value");
-    }
 }
 
 const char* Config::fmtWindowMode(WindowMode mode) {

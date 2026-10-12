@@ -1,3 +1,4 @@
+#include "cr/core/render/render.hpp"
 #include "cr/menu/menu_model.hpp"
 
 #include "cr/audio/volume.hpp"
@@ -59,8 +60,18 @@ const std::vector<MenuItem>& rootItems() {
                         .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
                         .fvaluePtr = &Config::display.render_scale.value,
                         .onChange = applyRenderScale}},
+            MenuOption{{.label = "Aspect Ratio",
+                        .type = OptionType::Cycle,
+                        .choices = {"Dynamic", "4:3", "16:9", "21:9"},
+                        .rawValues = {0, 1, 2, 3},
+                        .valuePtr = &Config::display.aspect_ratio.value,
+                        .confirmOnChange = false,
+                        .onChange = [](float) { cr::render::setAspectRatio((AspectRatio)Config::display.aspect_ratio.value); }}},
+            MenuOption{{.label = "Scale Menus",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::display.scale_menus.value,
+                        .onChange = [](float) {}}},
         }},
-
         MenuCategory{"Audio", {
             MenuOption{{.label = "Music Volume",
                         .type = OptionType::Slider,
