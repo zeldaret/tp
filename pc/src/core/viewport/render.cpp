@@ -25,14 +25,11 @@ bool shouldToggleMenuScale(const dMw_c* menu) {
         (menu != nullptr && menu->isOptionsMenuActive()) ||
         cr::menu::main_menu::isSettingsOpaque();
 
-    // in some menu, excluding the ring menu and the options menu
+    // in some menu, excluding the ring menu
     const bool otherMenuOpen =
-        menu != nullptr && menu->isAnyMenuActive() &&
-        !menu->isRingMenuActive() && !inOptions;
+        menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive();
 
-    const bool nameSceneMenu = inNameScene() && !inOptions;
-
-    return otherMenuOpen || nameSceneMenu;
+    return otherMenuOpen || inOptions || inNameScene();
 }
 }
 

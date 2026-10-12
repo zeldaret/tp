@@ -120,6 +120,7 @@ public:
     f32 mLineX;
     f32 mLineY;
     f32 mLineWidth;
+    f32 mShiftApplied = 0.0f;
     f32 mInitPosX;
     bool mHasSetSliderPos;
     bool mDrawLine;

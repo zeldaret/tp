@@ -46,6 +46,8 @@ void toggleMenuScale(const bool toggle) {
             resetOrtho(nullptr);
             if (Config::display.scale_menus) {
                 mDoGph_gInf_c::onWide();
+            } else {
+                mDoGph_gInf_c::offWide();
             }
         }
     } else {

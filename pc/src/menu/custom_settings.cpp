@@ -48,7 +48,9 @@ dMenu_Slider::dMenu_Slider() {
 void dMenu_Slider::draw(f32 alphaRate) {
     if (mDrawLine) {
         mpBlackLine->setAlpha(static_cast<u8>(0xFF * alphaRate));
-        mpBlackLine->draw(mLineX, mLineY, mLineWidth, 2.0f, false, false, false);
+        const bool wide = mDoGph_gInf_c::isWide();
+        const f32 extend = wide ? 10.0f : 0.0f; // awesome 10 pixel left extention for the slider
+        mpBlackLine->draw(mLineX - extend, mLineY, mLineWidth * (wide ? 1.23f : 1.0f) + extend, 2.0f, false, false, false); // line width
     }
 }
 
@@ -484,8 +486,11 @@ void dMenuCust_Settings_c::_create() {
 
     mpSelectScreen->scale(mDoGph_gInf_c::getScale(), 1.0f);
     mpSelectScreen->translate(mDoGph_gInf_c::getMinXF(), 0.0f);
-    mpSelectScreen->search(TAG_YES_TEXT[0])->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
-    mpSelectScreen->search(TAG_YES_TEXT[1])->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+    for (int i = 0; i < 2; i++) {
+        J2DPane* yesNoText = mpSelectScreen->search(TAG_YES_TEXT[i]);
+        yesNoText->setBasePosition(J2DBasePosition_4);
+        yesNoText->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+    }
 
     setupSlider();
 
@@ -1227,17 +1232,28 @@ void dMenuCust_Settings_c::_draw() {
 
     cr::render::ortho::fullWidthOrtho(ctx);
     mpBlackTex->setAlpha(0xFF);
-    mpBlackTex->draw(0.0f, 0.0f, 640.0f, 480.0f, false, false, false);
+    mpBlackTex->draw(mDoGph_gInf_c::getMinXF() - 2000.0f, mDoGph_gInf_c::getMinYF() - 2000.0f,
+                     mDoGph_gInf_c::getWidthF() + 4000.0f, mDoGph_gInf_c::getHeightF() + 4000.0f,
+                     false, false, false);
     cr::render::ortho::resetOrtho(ctx);
+    mpBackScreen->draw(0.0f, 0.0f, ctx);
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++)
-        mpMenuBarPane[i]->scale(mDoGph_gInf_c::getScale() * mRowScale[i], mRowScale[i]);
+        mpMenuBarPane[i]->scale(mRowScale[i], mRowScale[i]);
 
-    mpBackScreen->draw(0.0f, 0.0f, ctx);
     mpScreen->draw(0.0f, 0.0f, ctx);
 
+    const f32 sliderShift = mDoGph_gInf_c::isWide() ? 30.0f : 0.0f; // offset for the dot on the line
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
         if (mpMenuSlider[i] != nullptr) {
+            dMenu_Slider* sl = mpMenuSlider[i];
+            const f32 delta = sliderShift - sl->mShiftApplied;
+            if (delta != 0.0f) {
+                sl->mpCircle->translate(sl->mpCircle->getTranslateX() + delta, sl->mpCircle->getTranslateY());
+                sl->mInitPosX += delta;
+                sl->mLineX += delta;
+                sl->mShiftApplied = sliderShift;
+            }
             mpMenuSlider[i]->draw(mFade * mListAlpha);
         }
     }
@@ -1247,7 +1263,6 @@ void dMenuCust_Settings_c::_draw() {
 
     mpTextScreen->draw(0.0f, 0.0f, ctx);
 
-    mpShadowScreen->search(J2D_TAG("nall"))->scale(mDoGph_gInf_c::getScale(), 1.0f);
     mpShadowScreen->draw(0.0f, 0.0f, ctx);
 
     if (mStatus == MenuStatus::Confirm || mStatus == MenuStatus::Rebind) {
@@ -1256,7 +1271,6 @@ void dMenuCust_Settings_c::_draw() {
     }
 
     if (mpDrawCursor) {
-        mpDrawCursor->getPaneMgr()->scale(mDoGph_gInf_c::getScale(), 1.0f);
         mpDrawCursor->draw();
     }
 
@@ -1305,15 +1319,32 @@ void dMenuCust_Settings_c::setDraw() {
         dComIfGd_set2DOpa(mpDrawCursor);
 }
 
+static void counterScaleLeaves(J2DPane* pane, f32 inv) {
+    if (pane == nullptr) {
+        return;
+    }
+    J2DPane* child = pane->getFirstChildPane();
+    if (child == nullptr) {
+        pane->setBasePosition(J2DBasePosition_4);
+        pane->scale(inv, 1.0f);
+        return;
+    }
+    for (; child != nullptr; child = child->getNextChildPane()) {
+        counterScaleLeaves(child, inv);
+    }
+}
+
 void dMenuCust_Settings_c::scaleForAspect() {
-    mpBackScreen->scale(mDoGph_gInf_c::getScale(), 1.0f);
-    mpBackScreen->translate(mDoGph_gInf_c::getMinXF(), 0.0f);
+    mpBackScreen->scale(1.0f, 1.0f);
+    mpBackScreen->translate(0.0f, 0.0f);
+
+    const f32 counter = 1.0f;
 
     for (u64 tag : { J2D_TAG("t_t00"), J2D_TAG("f_t00"), J2D_TAG("t_t01"),
                      J2D_TAG("g_zbtn_n"), J2D_TAG("g_z_t_n"),
                      J2D_TAG("w_btn_n2"), J2D_TAG("w_btn_n3"),
                      J2D_TAG("w_p_t_n1"), J2D_TAG("w_p_t_n") }) {
-        mpBackScreen->search(tag)->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+        counterScaleLeaves(mpBackScreen->search(tag), counter);
     }
 }
 
