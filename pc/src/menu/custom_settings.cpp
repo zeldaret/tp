@@ -162,6 +162,37 @@ static constexpr s16 STICK_DEADZONE_WIDTH        = 0x2000;
 
 static bool mSliderParamsApplied = false;
 
+void dMenuCust_Settings_c::screenSetDoIcon() {
+    static const u64 text_a_tag[5] = {
+        MULTI_CHAR('atext1_1'), MULTI_CHAR('atext1_2'), MULTI_CHAR('atext1_3'), MULTI_CHAR('atext1_4'), MULTI_CHAR('atext1_5'),
+    };
+    static const u64 text_b_tag[5] = {
+        MULTI_CHAR('btext1_1'), MULTI_CHAR('btext1_2'), MULTI_CHAR('btext1_3'), MULTI_CHAR('btext1_4'), MULTI_CHAR('btext1_5'),
+    };
+
+    mpIconScreen = JKR_NEW J2DScreen();
+    mpIconScreen->setPriority("zelda_collect_soubi_do_icon_parts.blo", 0x20000, mpArchive);
+
+    for (int i = 0; i < 2; i++) {
+        mpButtonAB[i] = 0;
+        mpButtonText[i] = 0;
+    }
+
+    dPaneClass_showNullPane(mpIconScreen);
+    for (int i = 0; i < 5; i++) {
+        mpAButtonString[i] = (J2DTextBox*)mpIconScreen->search(text_a_tag[i]);
+        mpBButtonString[i] = (J2DTextBox*)mpIconScreen->search(text_b_tag[i]);
+        mpAButtonString[i]->setFont(mDoExt_getMesgFont());
+        mpBButtonString[i]->setFont(mDoExt_getMesgFont());
+        mpAButtonString[i]->setString(0x20, "");
+        mpBButtonString[i]->setString(0x20, "");
+    }
+
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+}
+
 void dMenuCust_Settings_c::modifyInputAcceleration(s16 accelStep, s16 accelPrewait, s16 repeatDelayX) {
     if (mpStick) {
         mpStick->setWaitParm(
@@ -237,6 +268,22 @@ void dMenuCust_Settings_c::_delete() {
     JKR_DELETE(mpYesNoUnselBaseAnm);     mpYesNoUnselBaseAnm     = nullptr;
     JKR_DELETE(mpYesNoCurWakuColorAnm);  mpYesNoCurWakuColorAnm  = nullptr;
     JKR_DELETE(mpYesNoCurWakuTexAnm);    mpYesNoCurWakuTexAnm    = nullptr;
+
+    mpButtonsParent = NULL;
+
+    JKR_DELETE(mpIconScreen);
+    mpIconScreen = NULL;
+
+    for (int i = 0; i < 2; i++) {
+        if (mpButtonAB[i] != NULL) {
+            JKR_DELETE(mpButtonAB[i]);
+            mpButtonAB[i] = NULL;
+        }
+        if (mpButtonText[i] != NULL) {
+            JKR_DELETE(mpButtonText[i]);
+            mpButtonText[i] = NULL;
+        }
+    }
 
     for (int i = 0; i < 5; i++) {
         JKR_DELETE(mpParent[i]);
@@ -513,6 +560,7 @@ void dMenuCust_Settings_c::_create() {
 
     initSliderGeometry();
     screenSet();
+    screenSetDoIcon();
 }
 
 void dMenuCust_Settings_c::initSliderGeometry() {
@@ -1227,6 +1275,7 @@ void dMenuCust_Settings_c::_draw() {
     J2DGrafContext* ctx = dComIfGp_getCurrentGrafPort();
 
     scaleForAspect();
+    cr::render::ortho::correctScale(mpButtonsParent);
 
     applyFade();
 
@@ -1293,6 +1342,7 @@ void dMenuCust_Settings_c::_draw() {
         mYesNoTexAnmFrame = (mYesNoTexAnmFrame + 2) % mpYesNoCurWakuTexAnm->getFrameMax();
         mpYesNoCurWakuTexAnm->setFrame(mYesNoTexAnmFrame);
     }
+    mpIconScreen->draw(0.0f, 0.0f, ctx);
 }
 
 void dMenuCust_Settings_c::setFade(f32 fade) {
