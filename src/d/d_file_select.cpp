@@ -728,6 +728,7 @@ void dFile_select_c::dataSelectIn() {
 #if PLATFORM_PC
         if (cr::menu::main_menu::isOpen()) {
             headerTxtSet(0xFFFF, 0, 0);
+            mSelectNum = 0;
         } else
 #endif
         {
