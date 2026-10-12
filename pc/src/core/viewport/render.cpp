@@ -33,9 +33,29 @@ bool is3DScene() {
     return is3D;
 }
 
+void setAspectRatio(AspectRatio value) {
+    switch (value) {
+    case DYNAMIC:
+        break; // handled by render.cpp
+    case STANDARD:
+        Config::display.width.value = 608;
+        Config::display.height.value = 448;
+        break;
+    case WIDESCREEN:
+        Config::display.width.value = 1920;
+        Config::display.height.value = 1080;
+        break;
+    case ULTRAWIDE:
+        Config::display.width.value = 2560;
+        Config::display.height.value = 1080;
+        break;
+    }
+}
+
+
 double getAspectRatio() {
-    const double ww = Config::display.dynamic_resolution ? rfRendererGetWindowWidth()  : Config::display.width;
-    const double wh = Config::display.dynamic_resolution ? rfRendererGetWindowHeight() : Config::display.height;
+    const double ww = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rfRendererGetWindowWidth()  : Config::display.width;
+    const double wh = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rfRendererGetWindowHeight() : Config::display.height;
     const double ratio = ww / wh;
 
     return ratio > BASE_GAME_RATIO ? ratio : BASE_GAME_RATIO;
