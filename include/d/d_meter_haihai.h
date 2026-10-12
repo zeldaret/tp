@@ -28,6 +28,9 @@ public:
     void setScale(f32);
     void alphaAnimeHaihai(u32);
     void updateHaihai();
+#if PLATFORM_PC
+    void updateHaihaiInterp(f32 i_alpha);
+#endif
     void playBckAnime(J2DAnmTransformKey*);
     void playBtkAnime(J2DAnmTextureSRTKey*);
     void playBpkAnime(J2DAnmColor*);
