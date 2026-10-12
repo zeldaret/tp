@@ -3,6 +3,7 @@
  * Menu - Hidden Skills
  */
 
+#include "cr/core/render/viewport.hpp"
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_menu_skill.h"
@@ -153,15 +154,20 @@ void dMenu_Skill_c::_draw() {
 #if PLATFORM_PC
         cr::render::ortho::correctScale(mpButtonsParent);
         cr::render::letterbox::draw();
-#endif
+#else
         u8 alpha = mpBlackTex->mAlpha;
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
         mpBlackTex->setAlpha(alpha);
+#endif
         mpMenuScreen->draw(mPosX, 0.0f, context);
         mpDrawCursor->draw();
         if (mProcess == 1 || mProcess == 2 || mProcess == 3) {
+#if PLATFORM_PC
+            cr::render::letterbox::draw(mpBlackTex);
+#else
             mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
+#endif
             mpLetterScreen->draw(0.0f, 0.0f, context);
             if (mStringID != 0) {
                 mpString->getString(mStringID, (J2DTextBox*)mpTextPane->getPanePtr(), NULL, NULL,

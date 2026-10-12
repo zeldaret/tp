@@ -28,7 +28,7 @@ bool J2DOrthoGraph::getPillarbox(f32* o_viewportX, f32* o_widthScale) {
     float boundsW = mBounds.f.x - mBounds.i.x;
     float boundsH = mBounds.f.y - mBounds.i.y;
     if (wa >= 1.3f && cr::render::is3DScene() && !cr::render::ortho::isFullWidthOrtho() && boundsW > 0 && boundsH > 0 && orthoW > 0 && orthoH > 0) {
-        float targetW = orthoW * boundsH * 604.0f / (448.0f * orthoH * wa);
+        float targetW = orthoW * boundsH * 608.0f / (448.0f * orthoH * wa);
         if (targetW < boundsW) {
             float vpX = mBounds.i.x + (boundsW - targetW) / 2.0f;
             if (vpX < 0) vpX = 0;

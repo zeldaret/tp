@@ -74,3 +74,21 @@ void cr::render::letterbox::draw(J2DGrafContext* grafPort, u8 alpha) {
 
     ortho::resetOrtho(grafPort);
 }
+
+void cr::render::letterbox::draw(J2DPicture* picture, J2DGrafContext* grafPort) {
+    if (grafPort == nullptr) {
+        grafPort = dComIfGp_getCurrentGrafPort();
+    }
+
+    ortho::fullWidthOrtho(grafPort);
+
+    if (picture != nullptr) {
+        f32 screenWidth = ceilf(rfRendererGetWindowWidth() * (448.0f / rfRendererGetWindowHeight())) + 50.0f;
+        if (screenWidth < 608.0f) screenWidth = 608.0f;
+
+        picture->draw(-ceilf((screenWidth - 608.0f) / 2.0f), 0.0f, screenWidth, 448.0f,
+                  false, false, false);
+    }
+
+    ortho::resetOrtho(grafPort);
+}
