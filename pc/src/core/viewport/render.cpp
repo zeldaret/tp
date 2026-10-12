@@ -14,6 +14,26 @@ CR_FILENAME_LOGGER();
 namespace {
 bool is3D = false;
 bool isScale = false;
+
+bool inNameScene() {
+    return fpcM_SearchByName(fpcNm_NAME_SCENE_e) != nullptr;
+}
+
+bool shouldToggleMenuScale(const dMw_c* menu) {
+    // in-game options (custom settings), or the file-select settings once transition is fully black.
+    const bool inOptions =
+        (menu != nullptr && menu->isOptionsMenuActive()) ||
+        cr::menu::main_menu::isSettingsOpaque();
+
+    // in some menu, excluding the ring menu and the options menu
+    const bool otherMenuOpen =
+        menu != nullptr && menu->isAnyMenuActive() &&
+        !menu->isRingMenuActive() && !inOptions;
+
+    const bool nameSceneMenu = inNameScene() && !inOptions;
+
+    return otherMenuOpen || nameSceneMenu;
+}
 }
 
 namespace cr::render {
@@ -64,26 +84,6 @@ double getAspectRatio() {
 void init() {
     mDoGph_gInf_c::offWide();
     mDoGph_gInf_c::offWideZoom();
-}
-
-static bool inNameScene() {
-    return fpcM_SearchByName(fpcNm_NAME_SCENE_e) != nullptr;
-}
-
-static bool shouldToggleMenuScale(const dMw_c* menu) {
-    // in-game options (custom settings), or the file-select settings once transition is fully black.
-    const bool inOptions =
-        (menu != nullptr && menu->isOptionsMenuActive()) ||
-        cr::menu::main_menu::isSettingsOpaque();
-
-    // in some menu, excluding the ring menu and the options menu
-    const bool otherMenuOpen =
-        menu != nullptr && menu->isAnyMenuActive() &&
-        !menu->isRingMenuActive() && !inOptions;
-
-    const bool nameSceneMenu = inNameScene() && !inOptions;
-
-    return otherMenuOpen || nameSceneMenu;
 }
 
 void tickViewport() {
