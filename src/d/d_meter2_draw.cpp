@@ -1676,9 +1676,25 @@ void dMeter2Draw_c::drawKanteraScreen(u8 i_meterType) {
     mpMagicMeter->resize(field_0x584[i_meterType], field_0x590[i_meterType]);
     mpMagicFrameR->move(field_0x59c[i_meterType], field_0x5a8[i_meterType]);
     mpMagicBase->resize(field_0x5b4[i_meterType], field_0x5c0[i_meterType]);
+#if PLATFORM_PC
+    (void)graf_ctx; // unused, silence any warnings
+
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    mpMagicParent->scale(field_0x5cc[i_meterType] * shrink, field_0x5d8[i_meterType]);
+
+    const f32 kMagicDx = 33.0f;
+    const f32 x = cr::render::viewport::ScaleHUDXLeft(field_0x5e4[i_meterType]) +
+                  cr::render::viewport::mHUDHeartsX;
+    mpMagicParent->paneTrans(x + kMagicDx * (1.0f - shrink),
+                             field_0x5f0[i_meterType] + cr::render::viewport::mHUDHeartsY);
+
+    cr::render::viewport::beginFrame(mpKanteraScreen, false, false, false);
+    cr::render::viewport::end();
+#else
     mpMagicParent->scale(field_0x5cc[i_meterType], field_0x5d8[i_meterType]);
     mpMagicParent->paneTrans(field_0x5e4[i_meterType], field_0x5f0[i_meterType]);
     mpKanteraScreen->draw(0.0f, 0.0f, graf_ctx);
+#endif
 }
 
 void dMeter2Draw_c::drawMagic(s16 i_max, s16 i_magic, f32 i_posX, f32 i_posY) {
