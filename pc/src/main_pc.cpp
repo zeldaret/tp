@@ -64,6 +64,8 @@ namespace {
 constexpr int MAX_TICKS_PER_FRAME = 4;
 
 void runLegacy(cr::core::FramePacer& rPacer) {
+    uint64_t lastTickNs = rPacer.beginFrame();
+
     while (rfRendererProcessEvents()) {
         const uint64_t frameStart = rPacer.beginFrame();
 
@@ -101,6 +103,10 @@ void runInterpolated(cr::core::FramePacer& rPacer) {
         accumulator += delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
 
         cr::render::tickViewport();
+
+#if CR_UI_CREACT
+        cr::ui::overlay().tick(std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f));
+#endif
 
         VIWaitForRetrace();
         rfRendererBeginFrame();
