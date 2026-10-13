@@ -1098,7 +1098,11 @@ bool cM3d_Cross_LinSph(cM3dGLin const* line, cM3dGSph const* sph, Vec* param_2) 
 
 int cM3d_Cross_LinSph_CrossPos(cM3dGSph const& sph, cM3dGLin const& line, Vec* param_2,
                                Vec* param_3) {
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     Vec line_vec, vec;
     VECSubtract(line.GetEndP(), line.GetStartP(), &line_vec);
     VECSubtract(line.GetStartP(), sph.GetCP(), &vec);

@@ -42,7 +42,11 @@ static int fopScn_Delete(void* i_this) {
 
 static int fopScn_Create(void* i_this) {
     scene_class* scene = (scene_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     if (fpcM_IsFirstCreating(i_this)) {
         scene_process_profile_definition* profile = (scene_process_profile_definition*)fpcM_GetProfile(i_this);
