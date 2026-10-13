@@ -201,7 +201,14 @@ const std::vector<MenuItem>& rootItems() {
                             Config::WriteConfig();
                         },
                     }},
-            }}
+            }},
+        MenuCategory{ "Accessibility", std::vector<MenuItem>{
+            MenuOption{MenuOption::Init{
+                    .label   = "Retain Wolf Sense",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.retain_wolf_sense.value,
+                }},
+            }},
         }}
     };
     return kRootItems;
