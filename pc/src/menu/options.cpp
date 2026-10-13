@@ -207,6 +207,16 @@ const std::vector<MenuItem>& rootItems() {
                     .label   = "Retain Wolf Sense",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.retain_wolf_sense.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    },
+                }},
+            }},
+        MenuCategory{ "Gameplay", std::vector<MenuItem>{
+            MenuOption{MenuOption::Init{
+                    .label   = "Disable Lament Battle Music",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
                 }},
             }},
         }}

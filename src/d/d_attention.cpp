@@ -12,6 +12,11 @@
 #include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "d/actor/d_a_midna.h"
+#include "cr/core/config/config.hpp"
+#endif
+
 #define DRAW_TYPE_YELLOW 0
 #define DRAW_TYPE_RED    1
 
@@ -904,7 +909,10 @@ void dAttention_c::runSoundProc() {
 
         enemy_p = fopAcM_SearchByID(mEnemyActorID);
         if (enemy_p != NULL) {
-            mDoAud_bgmNowBattle(mEnemyDist * 0.1f);
+#if PLATFORM_PC
+            if (!Config::enhancements.disable_lament_battle_music.value || !daMidna_c::checkMidnaTired())
+#endif
+                mDoAud_bgmNowBattle(mEnemyDist * 0.1f);
             setFlag(0x100);
         }
     }

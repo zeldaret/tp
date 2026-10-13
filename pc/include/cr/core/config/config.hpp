@@ -124,6 +124,9 @@ struct EnhancementConfig {
     ConfigEntry<float> analog_cam_sensitivity_y = CONFIG_ENTRY("analog_cam_sensitivity_y",1.0f);
     ConfigEntry<float> first_person_sensitivity = CONFIG_ENTRY("first_person_sensitivity",1.0f);
 
+    /* GAMEPLAY */
+    ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
+
     auto entries() {
         return std::tie(
             /* PRESET */
@@ -183,7 +186,10 @@ struct EnhancementConfig {
             analog_cam_enabled,
             analog_cam_sensitivity_x,
             analog_cam_sensitivity_y,
-            first_person_sensitivity
+            first_person_sensitivity,
+
+            /* GAMEPLAY */
+            disable_lament_battle_music
         );
     }
 };
