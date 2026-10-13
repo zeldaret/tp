@@ -4,6 +4,7 @@
  * 
  */
 
+#include "cr/core/render/viewport.hpp"
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_menu_ring.h"
@@ -707,8 +708,13 @@ void dMenu_Ring_c::_draw() {
 #if PLATFORM_PC
         grafPort->setPort();
         dMeter2Info_offWide2D();
+
+        cr::render::viewport::beginFrame(nullptr, false, false, false);
 #endif
         drawSelectItem();
+#if PLATFORM_PC
+        cr::render::viewport::end();
+#endif
         drawItem2();
         mpDrawCursor->draw();
         mpItemExplain->trans(mCenterPosX, mCenterPosY);
@@ -1619,12 +1625,25 @@ void dMenu_Ring_c::drawSelectItem() {
     for (int i = 0; i < 4; i++) {
         if (field_0x674[i] != 0) {
             if (field_0x674[i] < 10) {
-                f32 initSizeX = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeX() * 1.7f;
-                f32 initSizeY = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeY() * 1.7f;
-                f32 initScaleX = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleX();
-                f32 initScaleY = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleY();
-                Vec pos = dMeter2Info_getMeterItemPanePtr(i)->getGlobalVtxCenter(
-                    dMeter2Info_getMeterItemPanePtr(i)->mPane, true, 0);
+                CPaneMgr* mgr = dMeter2Info_getMeterItemPanePtr(i);
+                f32 initSizeX = mgr->getInitSizeX() * 1.7f;
+                f32 initSizeY = mgr->getInitSizeY() * 1.7f;
+                f32 initScaleX = mgr->getInitScaleX();
+                f32 initScaleY = mgr->getInitScaleY();
+
+#if PLATFORM_PC
+                J2DPane* p = mgr->getPanePtr();
+                MtxP glb = p->getGlbMtx();
+                const JGeometry::TBox2<f32>* b = mgr->getBounds(p);
+                const f32 cx = (b->i.x + b->f.x) * 0.5f;
+                const f32 cy = (b->i.y + b->f.y) * 0.5f;
+                Vec pos;
+                pos.x = glb[0][0] * cx + glb[0][1] * cy + glb[0][3];
+                pos.y = glb[1][0] * cx + glb[1][1] * cy + glb[1][3];
+                pos.z = 0.0f;
+#else
+                Vec pos = mgr->getGlobalVtxCenter(mgr->mPane, true, 0);
+#endif
 
                 f32 fVar14 = field_0x674[i] / 10.0f;
                 if (field_0x6cd != 0xff) {

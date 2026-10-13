@@ -63,7 +63,9 @@ void correctScale(J2DPane* pane) {
 
     f32 scaleX = 1.0f;
     if (Config::display.scale_menus) {
-        scaleX = cr::render::BASE_GAME_RATIO / mDoGph_gInf_c::getAspect();
+        const f32 kMaxAspect = 16.0f / 9.0f;
+        const f32 aspect = std::min(mDoGph_gInf_c::getAspect(), kMaxAspect);
+        scaleX = cr::render::BASE_GAME_RATIO / aspect;
     }
 
     pane->scale(scaleX, 1.0f);
