@@ -26,6 +26,20 @@
 #include "cr/core/render/viewport.hpp"
 #endif
 
+#if PLATFORM_PC
+static void setRightAnchoredTrans(CPaneMgr* pane, f32 x, f32 y, f32 extraDx = 0.0f) {
+    pane->paneTrans(cr::render::viewport::ScaleHUDXRight(x) +
+                        cr::render::viewport::mHUDButtonsX + extraDx,
+                    y + cr::render::viewport::mHUDButtonsY);
+}
+
+static f32 rupeeDriftCorrection() {
+    const f32 kRupeeDx = 10.198f;
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    return -kRupeeDx * (1.0f - shrink);
+}
+#endif
+
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
 
@@ -562,6 +576,8 @@ void dMeter2Draw_c::init() {
 void dMeter2Draw_c::exec(u32 i_status) {
 #ifdef PLATFORM_PC
     applyHeartsTrans();
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
 #endif
 
     if (mParentScale != g_drawHIO.mParentScale) {
@@ -2105,8 +2121,12 @@ void dMeter2Draw_c::drawRupee(s16 i_rupeeNum) {
 
     mpRupeeKeyParent->scale(g_drawHIO.mRupeeKeyScale * field_0x718,
                             g_drawHIO.mRupeeKeyScale * field_0x718);
+#if PLATFORM_PC
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
+#else
     mpRupeeKeyParent->paneTrans(g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY);
-
+#endif
     mpRupeeParent[0]->scale(g_drawHIO.mRupeeScale, g_drawHIO.mRupeeScale);
     mpRupeeParent[0]->paneTrans(g_drawHIO.mRupeePosX, g_drawHIO.mRupeePosY);
 
