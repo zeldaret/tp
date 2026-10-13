@@ -126,6 +126,16 @@ if(COMMAND target_precompile_headers)
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
+# Objective-C/C++ sources can't use the C++ PCH
+if(APPLE)
+    get_target_property(_cr_all_sources courage SOURCES)
+    foreach(_src IN LISTS _cr_all_sources)
+        if(_src MATCHES "\\.(m|mm)$")
+            set_source_files_properties(${_src} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        endif()
+    endforeach()
+endif()
+
 # =============================================================================
 # Setup: Architecture & compile definitions
 # =============================================================================
