@@ -1,5 +1,6 @@
 #include "cr/boot/assets/setup.hpp"
 #include "cr/boot/assets/asset_factory.hpp"
+#include "cr/boot/assets/formats/dat.hpp"
 
 #include "cr/core/config/config.hpp"
 #include "cr/core/game_version.hpp"
@@ -246,6 +247,8 @@ void saveMaster(const std::filesystem::path& dir) {
 bool runGCESFA(const std::filesystem::path& dir) {
     gcesfa::setLogger(gcesfaLog);
     gcesfa::RegisterDefaultFormats(cr::assets::registry);
+
+    cr::assets::RegisterDat(cr::assets::registry);
 
     gcesfa::search::SearchConfig searchConfig;
     searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {

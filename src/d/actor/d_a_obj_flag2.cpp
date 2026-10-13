@@ -274,15 +274,9 @@ void FlagCloth_c::draw() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_CLR_RGB, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_F32, 0);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_POS, getPos(), sizeof(cXyz));
     GXSetArray(GX_VA_NRM, getNormal(), sizeof(cXyz));
     GXSetArray(GX_VA_TEX0, mpTexCoord, 8);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
     GXSetZCompLoc(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXLoadTexObj(&mTexObj, GX_TEXMAP0);
@@ -310,13 +304,7 @@ void FlagCloth_c::draw() {
     GXSetClipMode(GX_CLIP_ENABLE);
     GXSetCullMode(GX_CULL_BACK);
     GXCallDisplayList(l_pennant_flagDL, 0x80);
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_NRM, getNormalBack(), sizeof(cXyz));
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
     GXSetCullMode(GX_CULL_FRONT);
     GXCallDisplayList(l_pennant_flagDL, 0x80);
     J3DShape::resetVcdVatCache();
@@ -324,12 +312,7 @@ void FlagCloth_c::draw() {
 
 void daObjFlag2_c::create_init() {
     int* pOffset = (int*)dComIfG_getObjectRes(daSetBgObj_c::getArcName(this), "spec.dat");
-#if PLATFORM_PC
-    const u8* spec_bytes = (const u8*)pOffset;
-    f32 offset = (f32)(u16)((spec_bytes[2] << 8) | spec_bytes[3]);
-#else
     f32 offset = (u16)*pOffset;
-#endif
     mFlagPosition.set(current.pos.x, current.pos.y + offset, current.pos.z);
     fopAcM_setCullSizeBox(this, -600.0f, -offset, -600.0f, 600.0f, 400.0f, 600.0f);
     eyePos.set(mFlagCloth.getTargetPos());
