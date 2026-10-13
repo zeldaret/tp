@@ -20,6 +20,10 @@
 #include <cstring>
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 enum Aru_RES_File_ID {
     /* BCK */
     /* 0x06 */ BCK_ARU_F_NORMAL = 0x6,
@@ -1988,6 +1992,33 @@ int daNpc_Aru_c::bullRunning(void*) {
         case MODE_ENTER:
         case MODE_INIT:
             if (!mStagger.checkStagger()) {
+#if PLATFORM_PC
+                if (Config::enhancements.goat_herding_skip) {
+                    mLastGoatIn = true;
+                    static const s16 startFinishPairs[][2] = {
+                        {175, 176}, // 1st day: start -> finish
+                        {179, 180}, // 3rd day: start -> finish
+                        {181, 182}, // Goat herding II: start -> finish
+                    };
+                    bool foundPair = false;
+                    for (int i = 0; i < 3; i++) {
+                        if (daNpcT_chkTmpBit(startFinishPairs[i][0]) && !daNpcT_chkTmpBit(startFinishPairs[i][1])) {
+                            daNpcT_onTmpBit(startFinishPairs[i][1]);
+                            foundPair = true;
+                            break;
+                        }
+                    }
+                    if (!foundPair) {
+                        if (daNpcT_chkEvtBit(32)) {
+                            daNpcT_onTmpBit(179);
+                            daNpcT_onTmpBit(180);
+                        } else {
+                            daNpcT_onTmpBit(175);
+                            daNpcT_onTmpBit(176);
+                        }
+                    }
+                }
+#endif
                 mFaceMotionSeqMngr.setNo(FACE_NONE, -1.0f, FALSE, 0);
                 mMotionSeqMngr.setNo(MOT_WAIT_A, -1.0f, FALSE, 0);
                 field_0xfd1 = false;

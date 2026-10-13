@@ -193,6 +193,14 @@ const std::vector<MenuItem>& rootItems() {
                             Config::WriteConfig();
                         },
                     }},
+                MenuOption{{
+                        .label   = "Skip Goat Herding",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.goat_herding_skip.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
             }}
         }}
     };
