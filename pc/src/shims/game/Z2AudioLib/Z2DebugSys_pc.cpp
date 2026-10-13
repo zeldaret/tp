@@ -9,6 +9,8 @@
 #include "JSystem/JAudio2/JASGadget.h"
 #include "JSystem/JAudio2/JAISound.h"
 #include "JSystem/JAudio2/JAISeqDataMgr.h"
+#include "JSystem/JAWWinLib/JAWHioReceiver.h"
+#include "JSystem/JGadget/define.h"
 #ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4312)
