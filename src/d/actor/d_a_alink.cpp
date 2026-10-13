@@ -12111,6 +12111,18 @@ BOOL daAlink_c::checkItemChangeFromButton() {
 }
 
 BOOL daAlink_c::checkNextActionFromButton() {
+#if PLATFORM_PC
+    if (mDoCPd_c::getTrigDown(PAD_1) && Config::enhancements.dpad_transform &&
+        !checkEventRun() && mProcID != PROC_METAMORPHOSE) {
+        daMidna_c* midna = (daMidna_c*)getMidnaActor();
+
+        if (midna != NULL && midna->checkMetamorphoseEnable() &&
+            mLinkAcch.ChkGroundHit() && !checkModeFlg(MODE_PLAYER_FLY) &&
+            !checkMagneBootsOn()) {
+            return procCoMetamorphoseInit();
+        }
+    }
+#endif
     if (checkItemChangeAutoAction()) {
         return 1;
     }

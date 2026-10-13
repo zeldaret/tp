@@ -184,7 +184,15 @@ const std::vector<MenuItem>& rootItems() {
                         .onChange = [](float) {
                             Config::WriteConfig();
                         },
-                    }},  
+                    }},
+                MenuOption{{
+                        .label   = "D-Pad Wolf Transformation",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.dpad_transform.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
             }}
         }}
     };
