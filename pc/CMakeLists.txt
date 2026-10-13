@@ -26,7 +26,11 @@ option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
 option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
-
+if(CMAKE_SYSTEM_NAME MATCHES "iOS" OR WIN32 AND NOT MSVC)
+    option(ENABLE_PCH "Utilize Precompiled Headers for faster builds" OFF)
+else()
+    option(ENABLE_PCH "Utilize Precompiled Headers for faster builds" ON)
+endif()
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
 # =============================================================================
@@ -115,7 +119,7 @@ else()
     set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
 endif()
 
-if(COMMAND target_precompile_headers)
+if(COMMAND target_precompile_headers AND ENABLE_PCH)
     target_precompile_headers(courage PRIVATE
     ${GAME_ROOT}/libs/JSystem/include/JSystem/JSystem.pch
     ${GAME_ROOT}/include/d/dolzel.pch
