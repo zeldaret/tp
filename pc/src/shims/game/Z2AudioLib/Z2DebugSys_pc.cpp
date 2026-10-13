@@ -9,6 +9,8 @@
 #include "JSystem/JAudio2/JASGadget.h"
 #include "JSystem/JAudio2/JAISound.h"
 #include "JSystem/JAudio2/JAISeqDataMgr.h"
+#include "JSystem/JAWWinLib/JAWHioReceiver.h"
+#include "JSystem/JGadget/define.h"
 #ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4312)
@@ -79,17 +81,6 @@ public:
 
 JAWPlayerChView::JAWPlayerChView() {}
 
-class JAWHioReceiver {
-public:
-    JAWHioReceiver();
-
-    class TSeqList {
-    public:
-        bool getSeqData(JAISoundID, JAISeqData*) const;
-    };
-};
-
-JAWHioReceiver::JAWHioReceiver() {}
 bool JAWHioReceiver::TSeqList::getSeqData(JAISoundID, JAISeqData*) const { return false; }
 
 class JAWEntrySeViewBasic {
@@ -123,14 +114,5 @@ s32 Z2AudioCS::getNumOfSound() { return 0; }
 
 // Z2SpotMic stub
 void Z2SpotMic::calcPriorityFactor() {}
-
-// JASGlobalInstance template specialization for Z2DebugSys
-template<> Z2DebugSys* JASGlobalInstance<Z2DebugSys>::sInstance = nullptr;
-
-// JGadget_outMessage stubs
-class JGadget_outMessage {
-public:
-    JGadget_outMessage& operator<<(unsigned short);
-};
 
 JGadget_outMessage& JGadget_outMessage::operator<<(unsigned short) { return *this; }
