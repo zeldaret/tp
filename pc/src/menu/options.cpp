@@ -7,6 +7,10 @@
 
 #include <rainfall/render/rf/renderer.h>
 
+#if RAINFALL_DEV_MODE
+#include "rainfall/dev/overlay.h"
+#endif
+
 namespace cr::menu {
 
 namespace {
@@ -43,11 +47,17 @@ void applyRenderScale(float) {
 
 const std::vector<MenuItem>& rootItems() {
     static const std::vector<MenuItem> kRootItems = {
-        MenuCategory{"Graphics", {
+        MenuCategory{"Display", {
             MenuOption{{
                         .label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
+#if RAINFALL_DEV_MODE
+            MenuOption{{
+                        .label = "FPS Counter",
+                        .boolPtr = &Config::display.fps_counter.value,
+                        .onChange = [](float) { rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value); }}},
+#endif
             MenuOption{{
                         .label = "Window Mode",
                         .type = OptionType::Cycle,
