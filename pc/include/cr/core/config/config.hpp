@@ -78,7 +78,7 @@ struct EnhancementConfig {
 
     /* MOVEMENT */
     ConfigEntry<float> climb_speed      = CONFIG_ENTRY("climb_speed", 1.0f);
-    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 1.0f);
+    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 0.1f);
     ConfigEntry<int>  hookshot_vines    = CONFIG_ENTRY("hookshot_vines", 0);
     ConfigEntry<bool> agile_everywhere  = CONFIG_ENTRY_BOOLEAN("agile_everywhere");
     ConfigEntry<bool> gallop_everywhere = CONFIG_ENTRY_BOOLEAN("gallop_everywhere");

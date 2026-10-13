@@ -43,17 +43,20 @@ void applyRenderScale(float) {
 const std::vector<MenuItem>& rootItems() {
     static const std::vector<MenuItem> kRootItems = {
         MenuCategory{"Graphics", {
-            MenuOption{{.label = "VSync Enabled",
+            MenuOption{{
+                        .label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
-            MenuOption{{.label = "Window Mode",
+            MenuOption{{
+                        .label = "Window Mode",
                         .type = OptionType::Cycle,
                         .choices = {"Windowed", "Borderless", "Fullscreen"},
                         .rawValues = {0, 1, 2},
                         .valuePtr = &Config::display.window_mode.value,
                         .confirmOnChange = true,
                         .onChange = [](float) { rfRendererSetWindowMode(Config::display.window_mode.value); }}},
-            MenuOption{{.label = "Render Resolution",
+            MenuOption{{
+                        .label = "Render Resolution",
                         .type = OptionType::Cycle,
                         .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
                         .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
@@ -62,7 +65,8 @@ const std::vector<MenuItem>& rootItems() {
         }},
 
         MenuCategory{"Audio", {
-            MenuOption{{.label = "Music Volume",
+            MenuOption{{
+                        .label = "Music Volume",
                         .type = OptionType::Slider,
                         .sliderMin = 0,
                         .sliderMax = 100,
@@ -70,7 +74,8 @@ const std::vector<MenuItem>& rootItems() {
                         .valuePtr = &Config::audio.music_vol.value,
                         .isPercentage = true,
                         .onChange = [](float) { cr::audio::applyConfig(); }}},
-            MenuOption{{.label = "SFX Volume",
+            MenuOption{{
+                        .label = "SFX Volume",
                         .type = OptionType::Slider,
                         .sliderMin = 0,
                         .sliderMax = 100,
@@ -84,7 +89,8 @@ const std::vector<MenuItem>& rootItems() {
             MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
 
             MenuCategory{"Sticks", {
-                MenuOption{{.label = "Left Stick Deadzone",
+                MenuOption{{
+                            .label = "Left Stick Deadzone",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
@@ -93,7 +99,8 @@ const std::vector<MenuItem>& rootItems() {
                             .onChange = [](float) {
                                 Config::input.registerWithRainfall();
                             }}},
-                MenuOption{{.label = "Right Stick Deadzone",
+                MenuOption{{
+                            .label = "Right Stick Deadzone",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
@@ -108,7 +115,8 @@ const std::vector<MenuItem>& rootItems() {
                                 Config::input.registerWithRainfall();
                                 Config::WriteConfig();
                             }}},
-                MenuOption{{.label = "Notch Intensity",
+                MenuOption{{
+                            .label = "Notch Intensity",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
@@ -123,13 +131,15 @@ const std::vector<MenuItem>& rootItems() {
             MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
 
             MenuCategory{"Mouse", {
-                MenuOption{{.label = "Mouse Input Enabled",
+                MenuOption{{
+                            .label = "Mouse Input Enabled",
                             .boolPtr = &Config::input.mouse_mode,
                             .onChange = [](float) {
                                 Config::input.registerWithRainfall();
                                 Config::WriteConfig();
                             }}},
-                MenuOption{{.label = "Mouse Sensitivity",
+                MenuOption{{
+                            .label = "Mouse Sensitivity",
                             .type = OptionType::Slider,
                             .sliderMin = 0.1f,
                             .sliderMax = 1.0f,
@@ -139,8 +149,8 @@ const std::vector<MenuItem>& rootItems() {
                                 Config::input.registerWithRainfall();
                             }}},
             }},
-            MenuOption{
-                {.label = "Background Input",
+            MenuOption{{
+                    .label = "Background Input",
                     .boolPtr = &Config::input.background_input,
                     .onChange = [](float) {
                         Config::input.registerWithRainfall();
@@ -150,21 +160,31 @@ const std::vector<MenuItem>& rootItems() {
         }},
         MenuCategory{"Enhancements", {
             MenuCategory{"Time Savers",{
-                MenuOption{
-                    {.label = "Skip Boot Logo",
+                MenuOption{{
+                        .label = "Skip Boot Logo",
                         .boolPtr = &Config::enhancements.intro_skip.value,
                         .onChange = [](float) {
                             Config::WriteConfig();
                         }
                     }},
-                MenuOption{
-                        {.label = "Skip Rupee Animations",
+                MenuOption{{
+                        .label = "Skip Rupee Animations",
                         .boolPtr = &Config::enhancements.rupee_anim.value,
                         .onChange = [](float) {
                             Config::WriteConfig();
                         }
-                    }
-                }
+                    }},
+                MenuOption{{
+                        .label = "Iron Boots Speed",
+                        .type = OptionType::Cycle,
+                        .choices = {"Vanilla", "Run", "Bolt"},
+                        .rawValues = {0.1, 1, 1.5},
+                        .fvaluePtr = &Config::enhancements.iron_boots_speed.value,
+                        .isMultiplier = true,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},  
             }}
         }}
     };
