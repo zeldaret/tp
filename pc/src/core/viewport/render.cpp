@@ -1,3 +1,4 @@
+#include "f_pc/f_pc_base.h"
 #include "rainfall/render/rf/renderer.h"
 
 #include "cr/core/render/render.hpp"
@@ -10,6 +11,7 @@ CR_FILENAME_LOGGER();
 #include "m_Do/m_Do_graphic.h"
 #include "d/d_menu_window.h"
 #include "d/d_meter2_info.h"
+#include "d/d_gameover.h"
 
 namespace {
 bool is3D = false;
@@ -19,8 +21,10 @@ bool inNameScene() {
     return fpcM_SearchByName(fpcNm_NAME_SCENE_e) != nullptr;
 }
 
-bool inGameOver() {
-    return fpcM_SearchByName(fpcNm_GAMEOVER_e) != nullptr;
+bool inSaveGameOver() {
+    dGameover_c* gAct = (dGameover_c*)fpcM_SearchByName(fpcNm_GAMEOVER_e);
+    if (gAct == nullptr) return false;
+    return gAct->isSaveScrn();
 }
 
 bool shouldToggleMenuScale(const dMw_c* menu) {
@@ -33,7 +37,7 @@ bool shouldToggleMenuScale(const dMw_c* menu) {
     const bool otherMenuOpen =
         menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive();
 
-    return otherMenuOpen || inOptions || inNameScene() || inGameOver();
+    return otherMenuOpen || inOptions || inNameScene() || inSaveGameOver();
 }
 }
 
