@@ -20,6 +20,10 @@
 #include "d/actor/d_a_e_ymb.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 #if DEBUG
 static daObjDrop_HIO_c l_HIO;
 #endif
@@ -288,6 +292,34 @@ int daObjDrop_c::modeWait() {
     cXyz spF0;
     mDoMtx_stack_c::copy(pplayer->getWolfBackbone2Matrix());
     mDoMtx_stack_c::multVecZero(&collect_pos);
+
+#if PLATFORM_PC
+    if (Config::enhancements.auto_collect_tears && mModeAction < 3 &&
+        dComIfGs_isLightDropGetFlag(dComIfGp_getStartStageDarkArea())) {
+        // This just fakes case 1/2/3 conditions skipping directly to collection
+        for (int i = 0; i < 3; i++) {
+            mLinePos[i] = current.pos;
+            mLineMovePos[i] = cXyz::Zero;
+            mTargetAngle[i] = csXyz::Zero;
+
+            mLineIsCross[i] = true;
+        }
+
+        createLineEffect();
+        removeBodyEffect();
+
+        static const s16 target_rel_angle[] = {-0x4000, 0x0000, 0x4000};
+        static const s16 target_angle_x[] = {0x0000, 0x2000, 0x0000};
+
+        for (int i = 0; i < 3; i++) {
+            mTargetAngle[i].x = target_angle_x[i];
+            mTargetRelAngle[i] = target_rel_angle[i];
+        }
+
+        mDrawInTimer = 0;
+        mModeAction = 4;
+    }
+#endif
 
     static const s16 target_rel_angle[] = {-0x4000, 0x0000, 0x4000};
 

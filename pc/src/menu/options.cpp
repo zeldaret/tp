@@ -212,9 +212,14 @@ const std::vector<MenuItem>& rootItems() {
                             Config::WriteConfig();
                         },
                     }},
+                MenuOption{{
+                    .label   = "Auto-Collect Tears",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.auto_collect_tears.value,
+                    }},
             }},
         MenuCategory{ "Accessibility", std::vector<MenuItem>{
-            MenuOption{MenuOption::Init{
+            MenuOption{{
                     .label   = "Retain Wolf Sense",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.retain_wolf_sense.value,
@@ -224,7 +229,7 @@ const std::vector<MenuItem>& rootItems() {
                 }},
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
-            MenuOption{MenuOption::Init{
+            MenuOption{{
                     .label   = "Disable Lament Battle Music",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
