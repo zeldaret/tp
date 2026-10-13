@@ -3,6 +3,7 @@
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/service_locator.hpp"
+#include "m_Do/m_Do_Reset.h"
 
 #include <rainfall/render/rf/renderer.h>
 
@@ -219,6 +220,12 @@ const std::vector<MenuItem>& rootItems() {
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
                 }},
             }},
+        }},
+        MenuOption{{
+            .label = "Back To Title",
+            .type  = OptionType::Action,
+            .actionText = "Press A",
+            .onChange = [](float _) { mDoRst_resetCallBack(0, nullptr); },
         }}
     };
     return kRootItems;
