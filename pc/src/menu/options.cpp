@@ -156,7 +156,15 @@ const std::vector<MenuItem>& rootItems() {
                         .onChange = [](float) {
                             Config::WriteConfig();
                         }
-                    }}
+                    }},
+                MenuOption{
+                        {.label = "Skip Rupee Animations",
+                        .boolPtr = &Config::enhancements.rupee_anim.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }
+                }
             }}
         }}
     };

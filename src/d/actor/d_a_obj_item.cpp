@@ -1,4 +1,4 @@
-/**
+    /**
  * d_a_obj_item.cpp
  * Item (Rupee, Arrow, Heart, etc) Object Actor
  */
@@ -15,6 +15,10 @@
 #include "d/d_s_play.h"
 #include "f_op/f_op_camera_mng.h"
 #include "m_Do/m_Do_mtx.h"
+
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
 
 static f32 Reflect(cXyz* i_vec, cBgS_PolyInfo const& i_polyinfo, f32 i_scale) {
     cM3dGPla plane;
@@ -800,7 +804,7 @@ void daItem_c::itemGetNextExecute() {
         case dItemNo_PURPLE_RUPEE_e:
         case dItemNo_ORANGE_RUPEE_e:
         case dItemNo_SILVER_RUPEE_e:
-        case dItemNo_PACHINKO_SHOT_e:
+            case dItemNo_PACHINKO_SHOT_e:
             if (daPy_getPlayerActorClass()->checkCanoeRide() ||
                 daPy_getPlayerActorClass()->checkHorseRide())
             {
@@ -813,7 +817,11 @@ void daItem_c::itemGetNextExecute() {
                 if (!haveItem) {
                     dComIfGs_offItemFirstBit(m_itemNo);
                 }
-            } else if (!checkItemGet(m_itemNo, 1)) {
+            } else if (!checkItemGet(m_itemNo, 1)
+#if PLATFORM_PC
+            && !Config::enhancements.rupee_anim.value
+#endif
+            ) {
                 procInitGetDemoEvent();
             } else {
                 procInitSimpleGetDemo();
