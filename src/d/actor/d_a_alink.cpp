@@ -58,6 +58,10 @@
 #include "d/d_s_menu.h"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 static int daAlink_Create(fopAc_ac_c* i_this);
 static int daAlink_Delete(daAlink_c* i_this);
 static int daAlink_Execute(daAlink_c* i_this);
@@ -9425,14 +9429,28 @@ void daAlink_c::setStickData() {
             } else {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mInputFactor;
             }
+#if PLATFORM_PC
+            if (checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f) {
+                mHeavySpeedMultiplier = Config::enhancements.iron_boots_speed.value;
+            }
             mStickValue *= mHeavySpeedMultiplier;
+#else
+            mStickValue *= mHeavySpeedMultiplier;
+#endif
         } else if (checkBootsOrArmorHeavy()) {
             if (checkZoraWearAbility()) {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mZoraWaterInputFactor;
             } else {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mWaterInputFactor;
             }
+#if PLATFORM_PC
+            if (checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f) {
+                mHeavySpeedMultiplier = Config::enhancements.iron_boots_speed.value;
+            }
             mStickValue *= mHeavySpeedMultiplier;
+#else
+            mStickValue *= mHeavySpeedMultiplier;
+#endif
         } else if ((checkWolf() && field_0x2fbc == 11 && checkWaterPolygonUnder()) ||
                    mGndPolyAtt0 == 11)
         {
@@ -9961,7 +9979,15 @@ void daAlink_c::setSpeedAndAngleNormal() {
             } else {
                 f32 var_f29 = 0.3f * (1.0f - fabsf(mNormalSpeed / mMaxSpeed));
                 if (checkHeavyStateOn(TRUE, TRUE)) {
+#if PLATFORM_PC
+                    if (!checkEquipHeavyBoots() ||
+                        Config::enhancements.iron_boots_speed.value < 1.0f)
+                    {
+                        var_f29 *= mHeavySpeedMultiplier;
+                    }
+#else
                     var_f29 *= mHeavySpeedMultiplier;
+#endif
                 }
 
                 if (mStickValue > var_f29) {
@@ -12085,6 +12111,18 @@ BOOL daAlink_c::checkItemChangeFromButton() {
 }
 
 BOOL daAlink_c::checkNextActionFromButton() {
+#if PLATFORM_PC
+    if (mDoCPd_c::getTrigDown(PAD_1) && Config::enhancements.dpad_transform &&
+        !checkEventRun() && mProcID != PROC_METAMORPHOSE) {
+        daMidna_c* midna = (daMidna_c*)getMidnaActor();
+
+        if (midna != NULL && midna->checkMetamorphoseEnable() &&
+            mLinkAcch.ChkGroundHit() && !checkModeFlg(MODE_PLAYER_FLY) &&
+            !checkMagneBootsOn()) {
+            return procCoMetamorphoseInit();
+        }
+    }
+#endif
     if (checkItemChangeAutoAction()) {
         return 1;
     }

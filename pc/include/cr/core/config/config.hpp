@@ -78,7 +78,7 @@ struct EnhancementConfig {
 
     /* MOVEMENT */
     ConfigEntry<float> climb_speed      = CONFIG_ENTRY("climb_speed", 1.0f);
-    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 1.0f);
+    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 0.1f);
     ConfigEntry<int>  hookshot_vines    = CONFIG_ENTRY("hookshot_vines", 0);
     ConfigEntry<bool> agile_everywhere  = CONFIG_ENTRY_BOOLEAN("agile_everywhere");
     ConfigEntry<bool> gallop_everywhere = CONFIG_ENTRY_BOOLEAN("gallop_everywhere");
@@ -123,6 +123,9 @@ struct EnhancementConfig {
     ConfigEntry<float> analog_cam_sensitivity_x = CONFIG_ENTRY("analog_cam_sensitivity_x",1.0f);
     ConfigEntry<float> analog_cam_sensitivity_y = CONFIG_ENTRY("analog_cam_sensitivity_y",1.0f);
     ConfigEntry<float> first_person_sensitivity = CONFIG_ENTRY("first_person_sensitivity",1.0f);
+
+    /* GAMEPLAY */
+    ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
 
     auto entries() {
         return std::tie(
@@ -183,7 +186,10 @@ struct EnhancementConfig {
             analog_cam_enabled,
             analog_cam_sensitivity_x,
             analog_cam_sensitivity_y,
-            first_person_sensitivity
+            first_person_sensitivity,
+
+            /* GAMEPLAY */
+            disable_lament_battle_music
         );
     }
 };
@@ -194,6 +200,7 @@ struct DisplayConfig {
     ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
     ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
     ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
+    ConfigEntry<bool> fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
     ConfigEntry<float>  render_scale     = CONFIG_ENTRY("render_scale", 2.25f);
     ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);
     ConfigEntry<int>  window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
@@ -207,6 +214,7 @@ struct DisplayConfig {
             width, 
             height, 
             fps_limit, 
+            fps_counter,
             render_scale, 
             display_mode, 
             window_mode, 

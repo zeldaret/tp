@@ -3,8 +3,13 @@
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/service_locator.hpp"
+#include "m_Do/m_Do_Reset.h"
 
 #include <rainfall/render/rf/renderer.h>
+
+#if RAINFALL_DEV_MODE
+#include "rainfall/dev/overlay.h"
+#endif
 
 namespace cr::menu {
 
@@ -42,18 +47,27 @@ void applyRenderScale(float) {
 
 const std::vector<MenuItem>& rootItems() {
     static const std::vector<MenuItem> kRootItems = {
-        MenuCategory{"Graphics", {
-            MenuOption{{.label = "VSync Enabled",
+        MenuCategory{"Display", {
+            MenuOption{{
+                        .label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
-            MenuOption{{.label = "Window Mode",
+#if RAINFALL_DEV_MODE
+            MenuOption{{
+                        .label = "FPS Counter",
+                        .boolPtr = &Config::display.fps_counter.value,
+                        .onChange = [](float) { rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value); }}},
+#endif
+            MenuOption{{
+                        .label = "Window Mode",
                         .type = OptionType::Cycle,
                         .choices = {"Windowed", "Borderless", "Fullscreen"},
                         .rawValues = {0, 1, 2},
                         .valuePtr = &Config::display.window_mode.value,
                         .confirmOnChange = true,
                         .onChange = [](float) { rfRendererSetWindowMode(Config::display.window_mode.value); }}},
-            MenuOption{{.label = "Render Resolution",
+            MenuOption{{
+                        .label = "Render Resolution",
                         .type = OptionType::Cycle,
                         .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
                         .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
@@ -62,7 +76,8 @@ const std::vector<MenuItem>& rootItems() {
         }},
 
         MenuCategory{"Audio", {
-            MenuOption{{.label = "Music Volume",
+            MenuOption{{
+                        .label = "Music Volume",
                         .type = OptionType::Slider,
                         .sliderMin = 0,
                         .sliderMax = 100,
@@ -70,7 +85,8 @@ const std::vector<MenuItem>& rootItems() {
                         .valuePtr = &Config::audio.music_vol.value,
                         .isPercentage = true,
                         .onChange = [](float) { cr::audio::applyConfig(); }}},
-            MenuOption{{.label = "SFX Volume",
+            MenuOption{{
+                        .label = "SFX Volume",
                         .type = OptionType::Slider,
                         .sliderMin = 0,
                         .sliderMax = 100,
@@ -84,37 +100,148 @@ const std::vector<MenuItem>& rootItems() {
             MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
 
             MenuCategory{"Sticks", {
-                MenuOption{{.label = "Left Stick Deadzone",
+                MenuOption{{
+                            .label = "Left Stick Deadzone",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.01f,
                             .fvaluePtr = &Config::input.deadzone_left,
-                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
-                MenuOption{{.label = "Right Stick Deadzone",
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
+                MenuOption{{
+                            .label = "Right Stick Deadzone",
                             .type = OptionType::Slider,
                             .sliderMin = 0.05f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.01f,
                             .fvaluePtr = &Config::input.deadzone_right,
-                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
+                MenuOption{{.label = "Virtual Notches",
+                            .boolPtr = &Config::input.virtual_notches,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{
+                            .label = "Notch Intensity",
+                            .type = OptionType::Slider,
+                            .sliderMin = 0.05f,
+                            .sliderMax = 1.0f,
+                            .sliderStep = 0.05f,
+                            .fvaluePtr = &Config::input.virtual_notch_intensity,
+                            .isPercentage = true,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
             }},
 
             MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
 
             MenuCategory{"Mouse", {
-                MenuOption{{.label = "Mouse Input Enabled",
+                MenuOption{{
+                            .label = "Mouse Input Enabled",
                             .boolPtr = &Config::input.mouse_mode,
-                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
-                MenuOption{{.label = "Mouse Sensitivity",
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{
+                            .label = "Mouse Sensitivity",
                             .type = OptionType::Slider,
                             .sliderMin = 0.1f,
                             .sliderMax = 1.0f,
                             .sliderStep = 0.05f,
                             .fvaluePtr = &Config::input.mouse_sensitivity,
-                            .onChange = [](float) { Config::input.registerWithRainfall(); }}},
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
+            }},
+            MenuOption{{
+                    .label = "Background Input",
+                    .boolPtr = &Config::input.background_input,
+                    .onChange = [](float) {
+                        Config::input.registerWithRainfall();
+                        Config::WriteConfig();
+                    }
+                }}
+        }},
+        MenuCategory{"Enhancements", {
+            MenuCategory{"Time Savers",{
+                MenuOption{{
+                        .label = "Skip Boot Logo",
+                        .boolPtr = &Config::enhancements.intro_skip.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
+                        .label = "Skip Rupee Animations",
+                        .boolPtr = &Config::enhancements.rupee_anim.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
+                        .label = "Iron Boots Speed",
+                        .type = OptionType::Cycle,
+                        .choices = {"Vanilla", "Run", "Bolt"},
+                        .rawValues = {0.1, 1, 1.5},
+                        .fvaluePtr = &Config::enhancements.iron_boots_speed.value,
+                        .isMultiplier = true,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
+                MenuOption{{
+                        .label   = "D-Pad Wolf Transformation",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.dpad_transform.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
+                MenuOption{{
+                        .label   = "Skip Goat Herding",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.goat_herding_skip.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
+                MenuOption{{
+                    .label   = "Auto-Collect Tears",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.auto_collect_tears.value,
+                    }},
+            }},
+        MenuCategory{ "Accessibility", std::vector<MenuItem>{
+            MenuOption{{
+                    .label   = "Retain Wolf Sense",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.retain_wolf_sense.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    },
+                }},
+            }},
+        MenuCategory{ "Gameplay", std::vector<MenuItem>{
+            MenuOption{{
+                    .label   = "Disable Lament Battle Music",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
+                }},
             }},
         }},
+        MenuOption{{
+            .label = "Back To Title",
+            .type  = OptionType::Action,
+            .actionText = "Press A",
+            .onChange = [](float _) { mDoRst_resetCallBack(0, nullptr); },
+        }}
     };
     return kRootItems;
 }
