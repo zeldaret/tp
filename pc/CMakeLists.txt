@@ -115,6 +115,17 @@ else()
     set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
 endif()
 
+if(COMMAND target_precompile_headers)
+    target_precompile_headers(courage PRIVATE
+    ${GAME_ROOT}/libs/JSystem/include/JSystem/JSystem.pch
+    ${GAME_ROOT}/include/d/dolzel.pch
+    ${GAME_ROOT}/include/d/dolzel_rel.pch
+    ${GAME_ROOT}/include/d/dolzel_base.pch
+    ${GAME_ROOT}/include/m_Do/machine.pch
+    )
+endif()
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+
 # =============================================================================
 # Setup: Architecture & compile definitions
 # =============================================================================
@@ -141,6 +152,7 @@ target_include_directories(courage PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/stb"
     "${GAME_ROOT}/assets/RZDP01"
 )
+
 
 target_compile_options(courage PRIVATE
     $<$<COMPILE_LANGUAGE:C,CXX>:

@@ -4,7 +4,7 @@
 #include "JSystem/JUtility/JUTAssert.h"
 #include <cstring>
 
-#ifdef __MWERKS__
+#ifdef __MWERKS__ || 1
 #define JAS_GLOBAL_INSTANCE_INIT
 #else
 #define JAS_GLOBAL_INSTANCE_INIT {}
