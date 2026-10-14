@@ -16,7 +16,7 @@
 void J2DTexMtx::load(u32 mtxIdx) {
 #if PLATFORM_PC
     float scratch[12];
-    const float* pMtx = cr::interp::resolveTexMtx(&mTexMtx[0][0], scratch);
+    const float* pMtx = cr::interp::resolveTexMtx(&mTexMtx[0][0], scratch, true);
     GXLoadTexMtxImm(reinterpret_cast<const float(*)[4]>(pMtx), mtxIdx * 3 + GX_TEXMTX0, (GXTexMtxType)mInfo.mTexMtxType);
 #else
     GXLoadTexMtxImm(mTexMtx, mtxIdx * 3 + GX_TEXMTX0, (GXTexMtxType)mInfo.mTexMtxType);

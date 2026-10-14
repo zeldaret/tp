@@ -459,7 +459,7 @@ void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
     GXLoadTexMtxImm(pMtx == out ? reinterpret_cast<const float(*)[4]>(out) : mtx, id, GX_MTX3x4);
 }
 
-const float* resolveTexMtx(const float* pMtx, float* pScratch) {
+const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
         return pMtx;
@@ -482,6 +482,9 @@ const float* resolveTexMtx(const float* pMtx, float* pScratch) {
         if (i == 3 || i == 7) {
             delta[i] -= std::round(delta[i]);
         } else if (std::fabs(delta[i]) > kTexMtxJumpDist * 8.0f) {
+            return pMtx;
+        }
+        if (strict && std::fabs(delta[i]) > kPaneTexMtxJumpDist) {
             return pMtx;
         }
     }
