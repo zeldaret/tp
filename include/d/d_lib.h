@@ -48,6 +48,10 @@ public:
     void setFirstWaitTime(s16 time) { mFirstWaitTime = time; }
     s16 getYwaitTimer() { return mYwaitTimer; }
     s16 getXwaitTimer() { return mXwaitTimer; }
+#if PLATFORM_PC
+    void setUseDPad(bool use) { mUseDPad = use;  }
+    bool getUseDPad()         { return mUseDPad; }
+#endif
 
     /* 0x04 */ f32 mThreshold;
     /* 0x08 */ f32 field_0x08;
@@ -69,6 +73,9 @@ public:
     /* 0x28 */ s16 mFirstWaitTime;
     /* 0x2A */ s16 field_0x2a;
     /* 0x2C */ s16 field_0x2c;
+#if PLATFORM_PC
+    bool mUseDPad;
+#endif
 };  // Size = 0x30
 
 struct CSTControl : public STControl {

@@ -1,0 +1,37 @@
+#include "cr/input/dpad.hpp"
+
+namespace {
+std::array<int, cr::input::dpad::DPAD_COUNT>  mDpadFrames = {};
+std::array<bool, cr::input::dpad::DPAD_COUNT> mDpadFired  = {};
+static constexpr int INPUT_HOLD_DELAY  = 20; // todo: configurable ?
+static constexpr int INPUT_HOLD_REPEAT = 10;
+}
+
+namespace cr::input::dpad {
+
+void update() {
+    const bool held[DPAD_COUNT] = {
+        mDoCPd_c::getHoldUp(PAD_1) != 0,
+        mDoCPd_c::getHoldDown(PAD_1) != 0,
+        mDoCPd_c::getHoldLeft(PAD_1) != 0,
+        mDoCPd_c::getHoldRight(PAD_1) != 0,
+    };
+
+    for (int i = 0; i < DPAD_COUNT; i++) {
+        mDpadFired[i] = false;
+        if (!held[i]) {
+            mDpadFrames[i] = 0;
+            continue;
+        }
+
+        const int frames = ++mDpadFrames[i];
+        const bool repeats = i == DPAD_UP || i == DPAD_DOWN;
+        mDpadFired[i] = frames == 1 ||
+            (repeats && frames >= INPUT_HOLD_DELAY && (frames - INPUT_HOLD_DELAY) % INPUT_HOLD_REPEAT == 0);
+    }
+}
+
+int  heldFrames(DpadDir dir) { return mDpadFrames[dir]; }
+bool isHeld(DpadDir dir)     { return mDpadFired[dir];  }
+
+}

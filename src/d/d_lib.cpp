@@ -16,6 +16,10 @@
 #include "f_op/f_op_actor.h"
 #include "m_Do/m_Do_controller_pad.h"
 
+#if PLATFORM_PC
+#include "cr/input/dpad.hpp"
+#endif
+
 static void dummy1(mDoExt_btkAnm* btk, cXyz& pos) {
     GXColor color;
     OS_REPORT("d_lib.cpp");
@@ -69,6 +73,9 @@ void STControl::init() {
     mFirstWaitTime = 0;
     field_0x2a = mFirstWaitTime;
     field_0x2c = mFirstWaitTime;
+#if PLATFORM_PC
+    mUseDPad = false;
+#endif
 }
 
 void STControl::Xinit() {
@@ -178,6 +185,9 @@ u8 STControl::checkTrigger() {
 }
 
 bool STControl::checkLeftTrigger() {
+#if PLATFORM_PC
+    if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_LEFT)) return true;
+#endif
     if (field_0x0e == 0 && mDirectionTrig & TRIG_LEFT) {
         field_0x0e = mXwaitTimer + field_0x2a;
         field_0x2a = 0;
@@ -195,6 +205,9 @@ bool STControl::checkLeftTrigger() {
 }
 
 bool STControl::checkRightTrigger() {
+#if PLATFORM_PC
+    if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_RIGHT)) return true;
+#endif
     if (field_0x0e == 0 && mDirectionTrig & TRIG_RIGHT) {
         field_0x0e = mXwaitTimer + field_0x2a;
         field_0x2a = 0;
@@ -212,6 +225,9 @@ bool STControl::checkRightTrigger() {
 }
 
 bool STControl::checkUpTrigger() {
+#if PLATFORM_PC
+    if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_UP)) return true;
+#endif
     if (field_0x10 == 0 && mDirectionTrig & TRIG_UP) {
         field_0x10 = mYwaitTimer + field_0x2c;
         field_0x2c = 0;
@@ -229,6 +245,9 @@ bool STControl::checkUpTrigger() {
 }
 
 bool STControl::checkDownTrigger() {
+#if PLATFORM_PC
+    if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_DOWN)) return true;
+#endif
     if (field_0x10 == 0 && mDirectionTrig & TRIG_DOWN) {
         field_0x10 = mYwaitTimer + field_0x2c;
         field_0x2c = 0;

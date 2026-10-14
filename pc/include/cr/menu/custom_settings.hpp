@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cr/input/dpad.hpp"
 #ifndef D_MENU_CUSTOM_SETTINGS_H
 #define D_MENU_CUSTOM_SETTINGS_H
 
@@ -22,14 +23,6 @@
 static constexpr int CONFIRM_REVERT_FRAMES = 300;
 static constexpr int INPUT_HOLD_DELAY      = 20;
 static constexpr int INPUT_HOLD_REPEAT     = 10;
-
-enum DpadDir {
-    DPAD_UP,
-    DPAD_DOWN,
-    DPAD_LEFT,
-    DPAD_RIGHT,
-    DPAD_COUNT,
-};
 
 static constexpr int VALUE_SLIDE_FRAMES  = 5;
 static constexpr int LIST_SLIDE_FRAMES   = 6;
@@ -188,17 +181,16 @@ private:
 
     [[nodiscard]] int visibleListCount() const;
 
-    void updateDpad();
     void startListTransition(int dir);
     void updateListTransition();
     void startValueSlide(int dir, const std::string& previousLabel);
     void updateValueSlide();
     void finishValueSlide();
     void setNeighborText(int slot, int firstPane, const char* text);
-    [[nodiscard]] bool navUp() const    { return mpStick->checkUpTrigger() || mDpadFired[DPAD_UP]; }
-    [[nodiscard]] bool navDown() const  { return mpStick->checkDownTrigger() || mDpadFired[DPAD_DOWN]; }
-    [[nodiscard]] bool navLeft() const  { return mpStick->checkLeftTrigger() || mDpadFired[DPAD_LEFT]; }
-    [[nodiscard]] bool navRight() const { return mpStick->checkRightTrigger() || mDpadFired[DPAD_RIGHT]; }
+    [[nodiscard]] bool navUp()    const { return mpStick->checkUpTrigger()    || cr::input::dpad::isHeld(cr::input::dpad::DPAD_UP);    }
+    [[nodiscard]] bool navDown()  const { return mpStick->checkDownTrigger()  || cr::input::dpad::isHeld(cr::input::dpad::DPAD_DOWN);  }
+    [[nodiscard]] bool navLeft()  const { return mpStick->checkLeftTrigger()  || cr::input::dpad::isHeld(cr::input::dpad::DPAD_LEFT);  }
+    [[nodiscard]] bool navRight() const { return mpStick->checkRightTrigger() || cr::input::dpad::isHeld(cr::input::dpad::DPAD_RIGHT); }
 
     void processInput();
     void processCategoryListInput();
@@ -317,9 +309,6 @@ private:
     dFile_warning_c* mpWarning = nullptr;
 
     STControl* mpStick = nullptr;
-
-    std::array<int, DPAD_COUNT>  mDpadFrames = {};
-    std::array<bool, DPAD_COUNT> mDpadFired  = {};
 
     JUtility::TColor mSelBlack,           mSelWhite;
     JUtility::TColor mUnselBlack,         mUnselWhite;
