@@ -1208,8 +1208,15 @@ void daAlink_c::setLadderPos(int param_0) {
 }
 
 f32 daAlink_c::getLadderMoveAnmSpeed() {
+#if PLATFORM_PC
+    f32 speed = getAnmSpeedStickRate(mpHIO->mLadder.m.mMoveMinASpeed,
+                                mpHIO->mLadder.m.mMoveMaxSpeed);
+    speed *= std::clamp(Config::enhancements.climb_speed.value, 0.5f, 5.0f);
+    return speed;
+#else
     return getAnmSpeedStickRate(mpHIO->mLadder.m.mMoveMinASpeed,
                                 mpHIO->mLadder.m.mMoveMaxSpeed);
+#endif
 }
 
 int daAlink_c::changeLadderMoveProc(int param_0) {
@@ -1601,13 +1608,27 @@ int daAlink_c::procLadderMove() {
 }
 
 f32 daAlink_c::getClimbMoveUpDownAnmSpeed() {
+#if PLATFORM_PC
+    f32 speed = getAnmSpeedStickRate(mpHIO->mLadder.m.mWallVerticalMinAnmSpeed,
+                                mpHIO->mLadder.m.mWallVerticalMaxAnmSpeed);
+    speed *= std::clamp(Config::enhancements.climb_speed.value, 0.5f, 5.0f);
+    return speed;
+#else
     return getAnmSpeedStickRate(mpHIO->mLadder.m.mWallVerticalMinAnmSpeed,
                                 mpHIO->mLadder.m.mWallVerticalMaxAnmSpeed);
+#endif
 }
 
 f32 daAlink_c::getClimbMoveSideAnmSpeed() {
+#if PLATFORM_PC
+    f32 speed = getAnmSpeedStickRate(mpHIO->mLadder.m.mWallHorizontalMinAnmSpeed,
+                                mpHIO->mLadder.m.mWallHorizontalMaxAnmSpeed);
+    speed *= std::clamp(Config::enhancements.climb_speed.value, 0.5f, 5.0f);
+    return speed;
+#else
     return getAnmSpeedStickRate(mpHIO->mLadder.m.mWallHorizontalMinAnmSpeed,
                                 mpHIO->mLadder.m.mWallHorizontalMaxAnmSpeed);
+#endif
 }
 
 BOOL daAlink_c::checkClimbCode(cBgS_PolyInfo& i_polyinfo) {

@@ -241,6 +241,14 @@ const std::vector<MenuItem>& rootItems() {
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
             MenuOption{{
+                    .label = "Climb Speed Modifier",
+                    .type  = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 5.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.climb_speed.value,
+                }},
+            MenuOption{{
                     .label   = "Disable Lament Battle Music",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
