@@ -142,6 +142,7 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
 
     if (interpolate) {
+        pacer.followLimit(&Config::display.fps_limit.value);
         cr::interp::setEnabled(true);
         runInterpolated(pacer);
     } else {

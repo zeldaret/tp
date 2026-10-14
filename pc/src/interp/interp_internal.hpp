@@ -213,15 +213,6 @@ struct ColorBackup {
     s16 value[4];
 };
 
-struct LightBackup {
-    J3DLightInfo* pInfo;
-    Vec position;
-    GXColor color;
-    Vec distAtten;
-};
-
-constexpr float kLightJumpDist = 1000.0f;
-
 struct TrimState {
     float prevTop = 0.0f;
     float prevBottom = 0.0f;
@@ -284,9 +275,6 @@ struct TexMtxState {
     std::unordered_set<const void*> waterMtx;
     std::unordered_map<const void*, Tracked<4>> colors;
     std::vector<ColorBackup> colorBackups;
-    std::unordered_map<const void*, Tracked<3>> lights;
-    std::unordered_map<const void*, Tracked<7>> lightAttrs;
-    std::vector<LightBackup> lightBackups;
 };
 
 struct PaneState {

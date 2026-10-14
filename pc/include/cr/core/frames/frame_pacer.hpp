@@ -16,11 +16,14 @@ public:
 
     uint64_t beginFrame() const;
     void endFrame(uint64_t frameStart);
+    void followLimit(const int* pLimit);
 
 private:
     platform::IPlatform& mPlatform;
     uint64_t mFrameNs;
     bool mUnlimited;
+    const int* mpLimit = nullptr;
+    int mLimit;
     uint64_t mNextFrameNs;
 };
 

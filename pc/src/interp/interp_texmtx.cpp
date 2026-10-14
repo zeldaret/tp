@@ -200,99 +200,6 @@ namespace {
         return true;
     }
 
-    bool lerpLightPosition(State& rState, const void* pOwner, J3DLightInfo* pInfo, const Mtx tickView, const Mtx invTickView, const Mtx drawView) {
-        Vec world;
-        cMtx_multVec(invTickView, &pInfo->mLightPosition, &world);
-        const float cur[3] = {world.x, world.y, world.z};
-
-        Tracked<3>& rEntry = rState.tex.lights[ownerKey(pOwner, pInfo)];
-        const bool steady = advance(rEntry, cur, rState.tick);
-        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
-            return false;
-        }
-
-        float distSq = 0.0f;
-        Vec lerped;
-        float* pOut = &lerped.x;
-        for (int i = 0; i < 3; i++) {
-            const float delta = rEntry.cur[i] - rEntry.prev[i];
-            distSq += delta * delta;
-            pOut[i] = rEntry.prev[i] + delta * rState.drawAlpha;
-        }
-        if (distSq > kLightJumpDist * kLightJumpDist) {
-            return false;
-        }
-
-        LightBackup backup;
-        backup.pInfo = pInfo;
-        backup.position = pInfo->mLightPosition;
-        backup.color = pInfo->mColor;
-        backup.distAtten = pInfo->mDistAtten;
-        rState.tex.lightBackups.push_back(backup);
-
-        cMtx_multVec(drawView, &lerped, &pInfo->mLightPosition);
-        return true;
-    }
-
-    bool lerpLightAttrs(State& rState, const void* pOwner, J3DLightInfo* pInfo) {
-        const float cur[7] = {static_cast<float>(pInfo->mColor.r), static_cast<float>(pInfo->mColor.g), static_cast<float>(pInfo->mColor.b),
-                              static_cast<float>(pInfo->mColor.a), pInfo->mDistAtten.x, pInfo->mDistAtten.y, pInfo->mDistAtten.z};
-
-        Tracked<7>& rEntry = rState.tex.lightAttrs[ownerKey(pOwner, pInfo)];
-        const bool steady = advance(rEntry, cur, rState.tick);
-        if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
-            return false;
-        }
-
-        for (int i = 0; i < 4; i++) {
-            if (std::fabs(rEntry.cur[i] - rEntry.prev[i]) > kColorJumpDelta) {
-                return false;
-            }
-        }
-
-        float out[7];
-        for (int i = 0; i < 7; i++) {
-            out[i] = rEntry.prev[i] + (rEntry.cur[i] - rEntry.prev[i]) * rState.drawAlpha;
-        }
-
-        LightBackup backup;
-        backup.pInfo = pInfo;
-        backup.position = pInfo->mLightPosition;
-        backup.color = pInfo->mColor;
-        backup.distAtten = pInfo->mDistAtten;
-        rState.tex.lightBackups.push_back(backup);
-
-        pInfo->mColor.r = static_cast<u8>(std::lround(out[0]));
-        pInfo->mColor.g = static_cast<u8>(std::lround(out[1]));
-        pInfo->mColor.b = static_cast<u8>(std::lround(out[2]));
-        pInfo->mColor.a = static_cast<u8>(std::lround(out[3]));
-        pInfo->mDistAtten.x = out[4];
-        pInfo->mDistAtten.y = out[5];
-        pInfo->mDistAtten.z = out[6];
-        return true;
-    }
-
-    bool lerpMaterialLights(State& rState, const void* pOwner, J3DMaterial* pMaterial, camera_process_class* pCamera) {
-        if (pCamera == nullptr || pMaterial->getColorBlock() == nullptr) {
-            return false;
-        }
-
-        Mtx tickView;
-        std::memcpy(tickView, rState.camera.applied ? rState.camera.backup.viewMtx : pCamera->view.viewMtx, sizeof(Mtx));
-        Mtx invTickView;
-        cMtx_inverse(tickView, invTickView);
-
-        bool changed = false;
-        for (u32 i = 0; i < 8; i++) {
-            J3DLightObj* pLight = pMaterial->getColorBlock()->getLight(i);
-            if (pLight != nullptr) {
-                changed |= lerpLightPosition(rState, pOwner, pLight->getLightInfo(), tickView, invTickView, pCamera->view.viewMtx);
-                changed |= lerpLightAttrs(rState, pOwner, pLight->getLightInfo());
-            }
-        }
-        return changed;
-    }
-
     bool lerpMaterialColors(State& rState, const void* pOwner, J3DMaterial* pMaterial) {
         bool changed = false;
         for (u32 i = 0; i < 4; i++) {
@@ -460,9 +367,6 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<
         if (lerpMaterialColors(rState, pModel, pMaterial)) {
             materialChanged = true;
         }
-        if (lerpMaterialLights(rState, pModel, pMaterial, pCamera)) {
-            materialChanged = true;
-        }
 
         if (materialChanged) {
             changed = true;
@@ -524,13 +428,6 @@ void restoreTexMtx(State& rState) {
         }
     }
     rState.tex.colorBackups.clear();
-
-    for (auto it = rState.tex.lightBackups.rbegin(); it != rState.tex.lightBackups.rend(); ++it) {
-        it->pInfo->mLightPosition = it->position;
-        it->pInfo->mColor = it->color;
-        it->pInfo->mDistAtten = it->distAtten;
-    }
-    rState.tex.lightBackups.clear();
 
     for (DisplayListBackup& rBackup : rState.tex.dlBackups) {
         J3DDisplayListObj* pObj = rBackup.pObj;

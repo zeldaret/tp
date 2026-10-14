@@ -62,6 +62,13 @@ const std::vector<MenuItem>& rootItems() {
                             cr::interp::setEnabled(Config::display.frame_interpolation.value);
                             Config::WriteConfig();
                         }}},
+            MenuOption{{
+                        .label = "FPS Limit",
+                        .type = OptionType::Cycle,
+                        .choices = {"30", "60", "90", "120", "144", "165", "240", "Unlimited"},
+                        .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
+                        .valuePtr = &Config::display.fps_limit.value,
+                        .onChange = [](float) { Config::WriteConfig(); }}},
 #if RAINFALL_DEV_MODE
             MenuOption{{
                         .label = "FPS Counter",

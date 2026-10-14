@@ -21,6 +21,7 @@ FramePacer::FramePacer(platform::IPlatform& rPlatform, int fpsLimit)
     : mPlatform(rPlatform),
       mFrameNs(frameDurationNs(fpsLimit)),
       mUnlimited(fpsLimit <= 0),
+      mLimit(fpsLimit),
       mNextFrameNs(rPlatform.GetTickNS()) {
 }
 
@@ -28,8 +29,18 @@ uint64_t FramePacer::beginFrame() const {
     return mPlatform.GetTickNS();
 }
 
+void FramePacer::followLimit(const int* pLimit) {
+    mpLimit = pLimit;
+}
+
 void FramePacer::endFrame(uint64_t frameStart) {
     const uint64_t now = mPlatform.GetTickNS();
+    if (mpLimit != nullptr && *mpLimit != mLimit) {
+        mLimit = *mpLimit;
+        mFrameNs = frameDurationNs(mLimit);
+        mUnlimited = mLimit <= 0;
+        mNextFrameNs = now;
+    }
     rfDevOverlayPushFrameSample(static_cast<float>(now - frameStart) / 1.0e6f);
 
     if (mUnlimited) {
