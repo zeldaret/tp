@@ -1631,12 +1631,11 @@ void dMenu_Ring_c::drawSelectItem() {
             const int animFrame = field_0x674[i];
 #endif
             if (animFrame < 10) {
-                f32 initSizeX = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeX() * 1.7f;
-                f32 initSizeY = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeY() * 1.7f;
-                f32 initScaleX = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleX();
-                f32 initScaleY = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleY();
-                Vec pos = dMeter2Info_getMeterItemPanePtr(i)->getGlobalVtxCenter(
-                    dMeter2Info_getMeterItemPanePtr(i)->mPane, true, 0);
+                CPaneMgr* mgr = dMeter2Info_getMeterItemPanePtr(i);
+                f32 initSizeX = mgr->getInitSizeX() * 1.7f;
+                f32 initSizeY = mgr->getInitSizeY() * 1.7f;
+                f32 initScaleX = mgr->getInitScaleX();
+                f32 initScaleY = mgr->getInitScaleY();
 
 #if PLATFORM_PC
                 J2DPane* p = mgr->getPanePtr();

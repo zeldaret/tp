@@ -66,7 +66,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 # Route position matrix throught the frame interpolator, couldnt think of something cleaner
 foreach(_src ${GAME_SOURCES})
     if(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
-        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_DEFINITIONS GXLoadPosMtxImm=cr_GXLoadPosMtxImm)
+        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/FI,-include>" cr/interp/pos_mtx_redirect.hpp)
     endif()
 endforeach()
 
