@@ -59,6 +59,8 @@ void runStaticInit() {
         JUTResFONT_Ascfont_fix12_size);
 }
 
+extern "C" bool s_turboInput;
+
 namespace {
 
 constexpr int MAX_TICKS_PER_FRAME = 4;
@@ -85,6 +87,7 @@ void runLegacy(cr::core::FramePacer& rPacer) {
         tp_frame();
         rfRendererEndFrame();
 
+        rPacer.setSpeed(s_turboInput ? Config::display.turbo_speed.value : 1.0f);
         rPacer.endFrame(frameStart);
     }
 }
@@ -100,7 +103,8 @@ void runInterpolated(cr::core::FramePacer& rPacer) {
 
         const uint64_t delta = frameStart - lastNs;
         lastNs = frameStart;
-        accumulator += delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
+        const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
+        accumulator += s_turboInput ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
 
         cr::render::tickViewport();
 

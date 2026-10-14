@@ -206,6 +206,16 @@ const std::vector<MenuItem>& rootItems() {
                         }
                     }},
                 MenuOption{{
+                        .label = "Turbo Speed",
+                        .type = OptionType::Cycle,
+                        .choices = {"2x", "3x", "4x"},
+                        .rawValues = {2.0f, 3.0f, 4.0f},
+                        .fvaluePtr = &Config::display.turbo_speed.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
                         .label = "Skip Rupee Animations",
                         .boolPtr = &Config::enhancements.rupee_anim.value,
                         .onChange = [](float) {

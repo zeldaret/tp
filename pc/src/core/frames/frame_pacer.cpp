@@ -33,6 +33,10 @@ void FramePacer::followLimit(const int* pLimit) {
     mpLimit = pLimit;
 }
 
+void FramePacer::setSpeed(float speed) {
+    mSpeed = speed;
+}
+
 void FramePacer::endFrame(uint64_t frameStart) {
     const uint64_t now = mPlatform.GetTickNS();
     if (mpLimit != nullptr && *mpLimit != mLimit) {
@@ -47,7 +51,7 @@ void FramePacer::endFrame(uint64_t frameStart) {
         return;
     }
 
-    mNextFrameNs += mFrameNs;
+    mNextFrameNs += static_cast<uint64_t>(static_cast<double>(mFrameNs) / mSpeed);
 
     if (now < mNextFrameNs) {
         mPlatform.DelayNS(mNextFrameNs - now);
