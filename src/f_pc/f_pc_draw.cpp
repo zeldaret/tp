@@ -21,7 +21,11 @@ int fpcDw_Execute(base_process_class* i_proc) {
 #endif
     if (!fpcPause_IsEnable(i_proc, 2)) {
         layer_class* save_layer;
+#if PLATFORM_PC
+        int ret = 0;
+#else
         int ret;
+#endif
         process_method_func draw_func;
     
         save_layer = fpcLy_CurrentLayer();

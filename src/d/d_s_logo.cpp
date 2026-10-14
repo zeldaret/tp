@@ -1227,6 +1227,12 @@ int dScnLogo_c::create() {
     JUTGamePad::setResetCallback(mDoRst_resetCallBack, NULL);
     #endif
 
+#if PLATFORM_PC
+    if (Config::enhancements.intro_skip.value) {
+        mExecCommand = EXEC_DVD_WAIT;
+    }
+#endif
+
     mDoRst::offReset();
     mDoRst::offResetPrepare();
 

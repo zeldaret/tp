@@ -69,6 +69,9 @@ public:
 
     s32 deleteCheck() { return mProc == 8; }
     void animeStart() { mIsDemoSave = true; }
+#if PLATFORM_PC
+    bool isSaveScrn() { return (mProc >= PROC_SAVE_OPEN && mProc <= PROC_SAVE_CLOSE) && (dMs_c != nullptr && dMs_c->isSaveScreenShown()); }
+#endif
 
     /* 0x0FC */ dMenu_save_c* dMs_c;
     /* 0x100 */ dDlst_GameOverScrnDraw_c* dgo_screen_c;
@@ -112,5 +115,21 @@ inline s32 d_GameOver_animeStart(fpc_ProcID& id) {
 
     return 0;
 }
+
+#if PLATFORM_PC
+inline bool d_GameOver_isSaveScrn(fpc_ProcID& id) {
+    if (id != fpcM_ERROR_PROCESS_ID_e) {
+        dGameover_c* gameover = (dGameover_c*)fopMsgM_SearchByID(id);
+
+        if (gameover != NULL) {
+            return gameover->isSaveScrn();
+        } else {
+            return false;
+        }
+    }
+
+    return false;
+}
+#endif
 
 #endif /* D_D_GAMEOVER_H */

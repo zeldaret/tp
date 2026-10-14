@@ -17,7 +17,11 @@ BOOL fopKy_IsKankyo(void* i_this) {
 }
 
 static int fopKy_Draw(void* i_this) {
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
 #if DEBUG
     fapGm_HIO_c::startCpuTimer();
@@ -36,7 +40,11 @@ static int fopKy_Draw(void* i_this) {
 
 static int fopKy_Execute(void* i_this) {
     kankyo_class* a_this = (kankyo_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     
 #if DEBUG
     fapGm_HIO_c::startCpuTimer();
@@ -54,7 +62,11 @@ static int fopKy_Execute(void* i_this) {
 }
 
 static int fopKy_IsDelete(void* i_this) {
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     ret = fpcMtd_IsDelete(&((kankyo_class*)i_this)->sub_method->base, i_this);
     if (ret == 1) {
@@ -75,7 +87,11 @@ static int fopKy_Delete(void* i_this) {
 
 static int fopKy_Create(void* i_this) {
     kankyo_class* a_this = (kankyo_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     if (fpcM_IsFirstCreating(i_this)) {
         kankyo_process_profile_definition* profile = (kankyo_process_profile_definition*)fpcM_GetProfile(i_this);

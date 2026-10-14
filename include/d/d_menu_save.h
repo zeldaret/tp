@@ -270,7 +270,9 @@ public:
     u8 getSaveStatus() { return mSaveStatus; }
     u8 getEndStatus() { return mEndStatus; }
     void setUseType(u8 type) { mUseType = type; }
-
+#if PLATFORM_PC
+    bool isSaveScreenShown() const { return mDisplayMenu; }
+#endif
 private:
     /* 0x0004 */ JKRArchive* mpArchive;
     /* 0x0008 */ mDoDvdThd_mountArchive_c* mpMount;

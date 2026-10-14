@@ -31,6 +31,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
+#include "cr/core/render/viewport.hpp"
 #include "cr/interp/interp.hpp"
 #endif
 
@@ -708,8 +709,13 @@ void dMenu_Ring_c::_draw() {
 #if PLATFORM_PC
         grafPort->setPort();
         dMeter2Info_offWide2D();
+
+        cr::render::viewport::beginFrame(nullptr, false, false, false);
 #endif
         drawSelectItem();
+#if PLATFORM_PC
+        cr::render::viewport::end();
+#endif
         drawItem2();
         mpDrawCursor->draw();
         mpItemExplain->trans(mCenterPosX, mCenterPosY);
@@ -1632,6 +1638,19 @@ void dMenu_Ring_c::drawSelectItem() {
                 Vec pos = dMeter2Info_getMeterItemPanePtr(i)->getGlobalVtxCenter(
                     dMeter2Info_getMeterItemPanePtr(i)->mPane, true, 0);
 
+#if PLATFORM_PC
+                J2DPane* p = mgr->getPanePtr();
+                MtxP glb = p->getGlbMtx();
+                const JGeometry::TBox2<f32>* b = mgr->getBounds(p);
+                const f32 cx = (b->i.x + b->f.x) * 0.5f;
+                const f32 cy = (b->i.y + b->f.y) * 0.5f;
+                Vec pos;
+                pos.x = glb[0][0] * cx + glb[0][1] * cy + glb[0][3];
+                pos.y = glb[1][0] * cx + glb[1][1] * cy + glb[1][3];
+                pos.z = 0.0f;
+#else
+                Vec pos = mgr->getGlobalVtxCenter(mgr->mPane, true, 0);
+#endif
                 f32 fVar14 = animFrame / 10.0f;
                 if (field_0x6cd != 0xff) {
                     fVar14 = 1.0f - fVar14;

@@ -22,6 +22,7 @@
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
 #include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
 #include "cr/interp/interp.hpp"
 #endif
 
@@ -285,7 +286,13 @@ void dMenu_Fmap2DBack_c::draw() {
     u32 scissorLeft, scissorTop, scissorWidth, scissorHeight;
     GXGetScissor(&scissorLeft, &scissorTop, &scissorWidth, &scissorHeight);
 
-    grafPort->scissor(mTransX, 0.0f, FB_WIDTH, FB_HEIGHT);
+#if PLATFORM_PC
+    if (Config::display.scale_menus)
+        grafPort->scissor(mTransX + mDoGph_gInf_c::getMinXF(), 0.0f,
+                          mDoGph_gInf_c::getWidthF(), FB_HEIGHT);
+    else
+#endif
+        grafPort->scissor(mTransX, 0.0f, FB_WIDTH, FB_HEIGHT);
     grafPort->setScissor();
 
     mpBackTex->setBlackWhite(field_0x1208, field_0x120c);
@@ -306,9 +313,16 @@ void dMenu_Fmap2DBack_c::draw() {
     f32 height = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
 
 #if PLATFORM_PC
-    cr::render::viewport::scissorInPort(grafPort, mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
-                                        mTransZ + (vec1.y / height), (vec2.x - vec1.x) / width,
-                                        (vec2.y - vec1.y) / height);
+    if (Config::display.scale_menus) {
+        cr::render::viewport::scissorInPort(grafPort,
+            mTransX + vec1.x, mTransZ + vec1.y,
+            vec2.x - vec1.x, vec2.y - vec1.y);
+    } else {
+        cr::render::viewport::scissorInPort(grafPort,
+            mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
+            mTransZ + (vec1.y / height),
+            (vec2.x - vec1.x) / width, (vec2.y - vec1.y) / height);
+    }
 #else
     grafPort->scissor(mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
                       mTransZ + (vec1.y / height), (vec2.x - vec1.x) / width,
@@ -1201,6 +1215,12 @@ f32 dMenu_Fmap2DBack_c::getMapAreaSizeY() {
 f32 dMenu_Fmap2DBack_c::getMapScissorAreaLX() {
     Mtx mtx;
     Vec vec = mpMapArea->getGlobalVtx(mpMapArea->getPanePtr(), &mtx, 0, false, 0);
+#if PLATFORM_PC
+    if (Config::display.scale_menus) {
+        const f32 cx = FB_WIDTH * 0.5f;
+        return cx + (vec.x - cx) * mDoGph_gInf_c::getScale();
+    }
+#endif
     return vec.x;
 }
 
@@ -2532,6 +2552,16 @@ dMenu_Fmap2DTop_c::dMenu_Fmap2DTop_c(JKRExpHeap* i_heap, STControl* i_stick) {
     set3DStickString(0x524);
 #endif
 
+#if PLATFORM_PC
+    J2DPane* jujiAlpha = mpTitleScreen->search(MULTI_CHAR('juji_c_n'));
+    mpDpadStickParent = jujiAlpha ? jujiAlpha->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpDpadStickParent);
+
+    J2DPane* p = mpTitleScreen->search(MULTI_CHAR('abtn_n1'));
+    mpButtonsParent = p ? p->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
+
     setHIO(true);
 }
 
@@ -2593,6 +2623,10 @@ dMenu_Fmap2DTop_c::~dMenu_Fmap2DTop_c() {
 }
 
 void dMenu_Fmap2DTop_c::_execute() {
+#if PLATFORM_PC
+    cr::render::ortho::correctScale(mpDpadStickParent);
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
     switch (mAlphaButtonA) {
     case ALPHA_MIN:
         setAlphaAnimeMax(mpButtonA);

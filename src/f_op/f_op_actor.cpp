@@ -377,7 +377,11 @@ static int fopAc_Execute(void* i_this) {
 
 static int fopAc_IsDelete(void* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     #if DEBUG
     {
@@ -437,7 +441,11 @@ static int fopAc_Delete(void* i_this) {
 // Wii: NONMATCHING, minor temp regalloc
 static int fopAc_Create(void* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     if (fpcM_IsFirstCreating(i_this)) {
         actor_process_profile_definition* profile =

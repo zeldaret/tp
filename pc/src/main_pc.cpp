@@ -239,6 +239,11 @@ int main(int argc, char* argv[]) {
 		exit(1);
 	}
 
+    rfRendererSetVSync(Config::display.vsync.value);
+#if RAINFALL_DEV_MODE
+    rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+#endif
+
 #if CR_UI_CREACT
     cr::ui::Overlay::Config uiConfig;
     uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";

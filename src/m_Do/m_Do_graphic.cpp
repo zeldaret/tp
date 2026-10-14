@@ -306,6 +306,10 @@ void mDoGph_gInf_c::create() {
 
     JFWDisplay::getManager()->setDrawDoneMethod(JFWDisplay::UNK_METHOD_1);
 
+    #if PLATFORM_PC
+    GXSetArrayNativeEndian_PC(GX_TRUE);
+    #endif
+
     JUTFader* faderPtr = JKR_NEW JUTFader(0, 0, JUTVideo::getManager()->getRenderMode()->fbWidth,
                                       JUTVideo::getManager()->getRenderMode()->efbHeight,
                                       JUtility::TColor(0, 0, 0, 0));
@@ -2041,8 +2045,8 @@ int mDoGph_Painter() {
                     JPADrawInfo draw_info2(m3, 0.0f, mDoGph_gInf_c::getHeightF(),
                                                0.0f, mDoGph_gInf_c::getWidthF());
 #else
-                    MTXTrans(m3, FB_WIDTH / 2, FB_HEIGHT / 2, 0.0f);
-                    JPADrawInfo draw_info2(m3, 0.0f, FB_HEIGHT, 0.0f, FB_WIDTH);
+                    MTXTrans(m3, FB_WIDTH_BASE / 2, FB_HEIGHT_BASE / 2, 0.0f);
+                    JPADrawInfo draw_info2(m3, 0.0f, FB_HEIGHT_BASE, 0.0f, FB_WIDTH_BASE);
 #endif
                     dComIfGp_particle_draw2Dgame(&draw_info2);
                 }

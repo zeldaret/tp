@@ -404,6 +404,10 @@ public:
     /* 0xC2 */ u8 mAlphaButtonZ;
     /* 0xC3 */ u8 mAlphaAnalogStick;
     /* 0xC4 */ u8 mAlphaDpad;
+#if PLATFORM_PC
+    J2DPane* mpDpadStickParent;
+    J2DPane* mpButtonsParent;
+#endif
  };
 
 #endif /* D_MENU_D_MENU_FMAP2D_H */

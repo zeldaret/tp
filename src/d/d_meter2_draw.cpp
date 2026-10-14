@@ -28,6 +28,20 @@
 #include "cr/interp/interp.hpp"
 #endif
 
+#if PLATFORM_PC
+static void setRightAnchoredTrans(CPaneMgr* pane, f32 x, f32 y, f32 extraDx = 0.0f) {
+    pane->paneTrans(cr::render::viewport::ScaleHUDXRight(x) +
+                        cr::render::viewport::mHUDButtonsX + extraDx,
+                    y + cr::render::viewport::mHUDButtonsY);
+}
+
+static f32 rupeeDriftCorrection() {
+    const f32 kRupeeDx = 10.198f;
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    return -kRupeeDx * (1.0f - shrink);
+}
+#endif
+
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
 
@@ -564,6 +578,8 @@ void dMeter2Draw_c::init() {
 void dMeter2Draw_c::exec(u32 i_status) {
 #ifdef PLATFORM_PC
     applyHeartsTrans();
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
 #endif
 
     if (mParentScale != g_drawHIO.mParentScale) {
@@ -1369,13 +1385,21 @@ void dMeter2Draw_c::drawPikari(CPaneMgr* i_pane, f32* i_framep, f32 i_scale,
     Vec pos = i_pane->getGlobalVtxCenter(false, 0);
 #endif
     drawPikari(pos.x, pos.y, i_framep, i_scale, i_moyaBlack, i_moyaWhite, i_moyabsBlack,
-               i_moyabsWhite, param_7, param_8, true); // Makes just the HUD pikari uses the wide ortho
+               i_moyabsWhite, param_7, param_8
+#if PLATFORM_PC
+                                            , true  // Makes just the HUD pikari uses the wide ortho
+#endif
+    );
 }
 
 void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
-                               f32 param_8, u8 param_9, bool i_inHud) {
+                               f32 param_8, u8 param_9
+#if PLATFORM_PC
+                               , bool i_inHud
+#endif
+) {
     f32 var_f31 = 28.0f;
 
     if (param_9 == 4) {
@@ -2127,8 +2151,12 @@ void dMeter2Draw_c::drawRupee(s16 i_rupeeNum) {
 
     mpRupeeKeyParent->scale(g_drawHIO.mRupeeKeyScale * field_0x718,
                             g_drawHIO.mRupeeKeyScale * field_0x718);
+#if PLATFORM_PC
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
+#else
     mpRupeeKeyParent->paneTrans(g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY);
-
+#endif
     mpRupeeParent[0]->scale(g_drawHIO.mRupeeScale, g_drawHIO.mRupeeScale);
     mpRupeeParent[0]->paneTrans(g_drawHIO.mRupeePosX, g_drawHIO.mRupeePosY);
 

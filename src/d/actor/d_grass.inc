@@ -407,7 +407,23 @@ void dGrass_room_c::deleteData() {
     }
 }
 
+#if PLATFORM_PC
+#include "gcesfa/utils/j3d_anim_swap.hpp"
+#endif
+
 dGrass_packet_c::dGrass_packet_c() {
+#if PLATFORM_PC
+    // note(port): embedded as big-endian byte arrays,
+    // so we endian-swap in the ctor.
+    static bool s_arraysSwapped = false;
+    if (!s_arraysSwapped) {
+        using gcesfa::utils::SwapArray32;
+        SwapArray32(l_pos);
+        SwapArray32(l_texCoord);
+        s_arraysSwapped = true;
+    }
+#endif
+
     dGrass_data_c* data_p = m_data;
     for (int i = 0; i < 1500; i++) {
         data_p->m_state = 0;
@@ -495,13 +511,7 @@ void dGrass_packet_c::draw() {
     GXSetVtxDescv(l_vtxDescList);
     GXSetVtxAttrFmtv(GX_VTXFMT0, l_vtxAttrFmtList);
     GXSetArray(GX_VA_POS, mp_pos, sizeof(Vec));
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(true);
-#endif
     GXSetArray(GX_VA_NRM, mp_normal, sizeof(Vec));
-#if PLATFORM_PC
-    GXSetArrayNativeEndian_PC(false);
-#endif
     GXSetArray(GX_VA_CLR0, mp_colors, sizeof(GXColor));
     GXSetArray(GX_VA_TEX0, mp_texCoords, 8);
 

@@ -60,12 +60,12 @@ namespace {
     public:
         BlackOverlay() {
             ResTIMG* pImage = static_cast<ResTIMG*>(dComIfGp_getMain2DArchive()->getResource('TIMG', "tt_block8x8.bti"));
-            mpPicture = JKR_NEW J2DPicture(pImage);
+            mpPicture = new J2DPicture(pImage);
             mpPicture->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 0xFF));
         }
 
         ~BlackOverlay() {
-            JKR_DELETE(mpPicture);
+            delete mpPicture;
         }
 
         void setAlpha(f32 alpha) {
@@ -184,7 +184,7 @@ namespace {
     }
 
     void openSettings(dFile_select_c& rFileSelect) {
-        sSettings = JKR_NEW dMenuCust_Settings_c(dComIfGp_getCollectResArchive(), rFileSelect.stick);
+        sSettings = new dMenuCust_Settings_c(dComIfGp_getCollectResArchive(), rFileSelect.stick);
         sSettings->setFade(0.0f);
         sStage = SettingsStage::FadeToBlack;
         sFadeFrame = 0;
@@ -195,7 +195,7 @@ namespace {
     void closeSettings(dFile_select_c& rFileSelect) {
         sSettings->_close();
         sSettings->_delete();
-        JKR_DELETE(sSettings);
+        delete sSettings;
         sSettings = nullptr;
 
         applyFileSelectStickParams(rFileSelect);
@@ -243,14 +243,14 @@ void init(dFile_select_c& rFileSelect) {
 }
 
 void shutdown() {
-    JKR_DELETE(sOverlay);
+    delete sOverlay;
     sOverlay = nullptr;
     sOverlayAlpha = 0.0f;
     sRevealing = false;
 
     if (sSettings != nullptr) {
         sSettings->_delete();
-        JKR_DELETE(sSettings);
+        delete sSettings;
         sSettings = nullptr;
     }
     sPhase = Phase::Closed;
@@ -377,7 +377,7 @@ void drawOverlay() {
     }
 
     if (sOverlay == nullptr) {
-        sOverlay = JKR_NEW BlackOverlay();
+        sOverlay = new BlackOverlay();
     }
 
     sOverlay->setAlpha(sOverlayAlpha);

@@ -11,122 +11,6 @@ static inline u16 J3DPcSwap16(u16 v) {
     return (u16)((v >> 8) | (v << 8));
 }
 
-static inline u32 J3DPcSwap32(u32 v) {
-    return (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
-}
-
-static inline f32 J3DPcLoadBEF32(const void* p) {
-    u32 raw;
-    memcpy(&raw, p, sizeof(raw));
-    raw = J3DPcSwap32(raw);
-    f32 out;
-    memcpy(&out, &raw, sizeof(out));
-    return out;
-}
-
-static inline void J3DPcStoreBEF32(void* p, f32 v) {
-    u32 raw;
-    memcpy(&raw, &v, sizeof(raw));
-    raw = J3DPcSwap32(raw);
-    memcpy(p, &raw, sizeof(raw));
-}
-
-static inline s16 J3DPcLoadBES16(const void* p) {
-    u16 raw;
-    memcpy(&raw, p, sizeof(raw));
-    return (s16)J3DPcSwap16(raw);
-}
-
-static inline void J3DPcStoreBES16(void* p, f32 v) {
-    if (v > 32767.0f) {
-        v = 32767.0f;
-    } else if (v < -32768.0f) {
-        v = -32768.0f;
-    }
-    u16 raw = J3DPcSwap16((u16)(s16)v);
-    memcpy(p, &raw, sizeof(raw));
-}
-
-static inline void J3DPcLoadBEVec(const void* p, Vec* dst) {
-    const f32* src = (const f32*)p;
-    dst->x = J3DPcLoadBEF32(src);
-    dst->y = J3DPcLoadBEF32(src + 1);
-    dst->z = J3DPcLoadBEF32(src + 2);
-}
-
-static inline void J3DPcStoreBEVec(void* p, const Vec* src) {
-    f32* dst = (f32*)p;
-    J3DPcStoreBEF32(dst, src->x);
-    J3DPcStoreBEF32(dst + 1, src->y);
-    J3DPcStoreBEF32(dst + 2, src->z);
-}
-
-static void J3DPcWeightMulMtxVecBE(f32 (*m)[4], f32 weight, const void* src, void* dst) {
-    Vec s;
-    J3DPcLoadBEVec(src, &s);
-    Vec d;
-    J3DPcLoadBEVec(dst, &d);
-    d.x += (m[0][3] + m[0][0] * s.x + m[0][1] * s.y + m[0][2] * s.z) * weight;
-    d.y += (m[1][3] + m[1][0] * s.x + m[1][1] * s.y + m[1][2] * s.z) * weight;
-    d.z += (m[2][3] + m[2][0] * s.x + m[2][1] * s.y + m[2][2] * s.z) * weight;
-    J3DPcStoreBEVec(dst, &d);
-}
-
-static void J3DPcWeightMulMtxVecSRBE(f32 (*m)[4], f32 weight, const void* src, void* dst) {
-    Vec s;
-    J3DPcLoadBEVec(src, &s);
-    Vec d;
-    J3DPcLoadBEVec(dst, &d);
-    d.x += (m[0][0] * s.x + m[0][1] * s.y + m[0][2] * s.z) * weight;
-    d.y += (m[1][0] * s.x + m[1][1] * s.y + m[1][2] * s.z) * weight;
-    d.z += (m[2][0] * s.x + m[2][1] * s.y + m[2][2] * s.z) * weight;
-    J3DPcStoreBEVec(dst, &d);
-}
-
-static void J3DPcMulMtxVecBE(f32 (*m)[4], const void* src, void* dst) {
-    Vec s;
-    J3DPcLoadBEVec(src, &s);
-    Vec d;
-    d.x = m[0][0] * s.x + m[0][1] * s.y + m[0][2] * s.z + m[0][3];
-    d.y = m[1][0] * s.x + m[1][1] * s.y + m[1][2] * s.z + m[1][3];
-    d.z = m[2][0] * s.x + m[2][1] * s.y + m[2][2] * s.z + m[2][3];
-    J3DPcStoreBEVec(dst, &d);
-}
-
-static void J3DPcMulMtx33VecBE(f32 (*m)[3], const void* src, void* dst) {
-    Vec s;
-    J3DPcLoadBEVec(src, &s);
-    Vec d;
-    d.x = m[0][0] * s.x + m[0][1] * s.y + m[0][2] * s.z;
-    d.y = m[1][0] * s.x + m[1][1] * s.y + m[1][2] * s.z;
-    d.z = m[2][0] * s.x + m[2][1] * s.y + m[2][2] * s.z;
-    J3DPcStoreBEVec(dst, &d);
-}
-
-static void J3DPcMulMtxVecBES16(f32 (*m)[4], int frac, const void* src, void* dst) {
-    f32 scale = (f32)(1 << frac);
-    f32 invScale = 1.0f / scale;
-    const s16* s = (const s16*)src;
-    f32 x = (f32)J3DPcLoadBES16(s) * invScale;
-    f32 y = (f32)J3DPcLoadBES16(s + 1) * invScale;
-    f32 z = (f32)J3DPcLoadBES16(s + 2) * invScale;
-    s16* d = (s16*)dst;
-    J3DPcStoreBES16(d, (m[0][0] * x + m[0][1] * y + m[0][2] * z + m[0][3]) * scale);
-    J3DPcStoreBES16(d + 1, (m[1][0] * x + m[1][1] * y + m[1][2] * z + m[1][3]) * scale);
-    J3DPcStoreBES16(d + 2, (m[2][0] * x + m[2][1] * y + m[2][2] * z + m[2][3]) * scale);
-}
-
-static void J3DPcMulMtx33VecBES16(f32 (*m)[3], const void* src, void* dst) {
-    const s16* s = (const s16*)src;
-    f32 x = (f32)J3DPcLoadBES16(s);
-    f32 y = (f32)J3DPcLoadBES16(s + 1);
-    f32 z = (f32)J3DPcLoadBES16(s + 2);
-    s16* d = (s16*)dst;
-    J3DPcStoreBES16(d, m[0][0] * x + m[0][1] * y + m[0][2] * z);
-    J3DPcStoreBES16(d + 1, m[1][0] * x + m[1][1] * y + m[1][2] * z);
-    J3DPcStoreBES16(d + 2, m[2][0] * x + m[2][1] * y + m[2][2] * z);
-}
-
 static void J3DPcCalcInverseTranspose(f32 (*src)[4], f32 (*dst)[3]) {
     f32 c00 = src[1][1] * src[2][2] - src[1][2] * src[2][1];
     f32 c01 = src[1][2] * src[2][0] - src[1][0] * src[2][2];
@@ -160,7 +44,6 @@ J3DSkinNList::J3DSkinNList() {
     field_0x12 = 0;
 }
 
-#if !PLATFORM_PC
 static void J3DPSWeightMTXMultVec(f32 (*param_0)[4], f32 param_1, Vec* param_2, Vec* param_3) {
     f32 f4 = param_0[0][3] + param_0[0][0] * param_2->x;
     f32 f5 = param_0[1][3] + param_0[1][0] * param_2->x;
@@ -191,7 +74,6 @@ static void J3DPSWeightMTXMultVecSR(f32 (*param_0)[4], f32 param_1, Vec* param_2
     param_3->y += f5 * param_1;
     param_3->z += f3 * param_1;
 }
-#endif
 
 void J3DSkinNList::calcSkin_VtxPosF32(f32 (*param_0)[4], void* param_1, void* param_2) {
     int r29 = field_0x10;
@@ -199,11 +81,7 @@ void J3DSkinNList::calcSkin_VtxPosF32(f32 (*param_0)[4], void* param_1, void* pa
         Vec* pVec1 = (Vec*)param_1 + field_0x0[i];
         Vec* pVec2 = (Vec*)param_2 + field_0x0[i];
         f32 weight = field_0x8[i];
-#if PLATFORM_PC
-        J3DPcWeightMulMtxVecBE(param_0, weight, pVec1, pVec2);
-#else
         J3DPSWeightMTXMultVec(param_0, weight, pVec1, pVec2);
-#endif
     }
 }
 
@@ -213,11 +91,7 @@ void J3DSkinNList::calcSkin_VtxNrmF32(f32 (*param_0)[4], void* param_1, void* pa
         Vec* pVec1 = (Vec*)param_1 + field_0x4[i];
         Vec* pVec2 = (Vec*)param_2 + field_0x4[i];
         f32 weight = field_0xc[i];
-#if PLATFORM_PC
-        J3DPcWeightMulMtxVecSRBE(param_0, weight, pVec1, pVec2);
-#else
         J3DPSWeightMTXMultVecSR(param_0, weight, pVec1, pVec2);
-#endif
     }
 }
 
@@ -628,14 +502,7 @@ void J3DSkinDeform::transformVtxPosNrm(J3DModelData* pModelData) {
                 Vec* pos = ((Vec*)pModelData->getVtxPosArray()) + i;
                 Mtx invMtx;
                 MTXInverse(pModelData->getInvJointMtx(drawMtxIndex), invMtx);
-#if PLATFORM_PC
-                Vec tmpPos;
-                J3DPcLoadBEVec(pos, &tmpPos);
-                MTXMultVec(invMtx, &tmpPos, &tmpPos);
-                J3DPcStoreBEVec(pos, &tmpPos);
-#else
                 MTXMultVec(invMtx, pos, pos);
-#endif
             }
         }
 
@@ -646,14 +513,7 @@ void J3DSkinDeform::transformVtxPosNrm(J3DModelData* pModelData) {
                 Vec* nrm = ((Vec*)pModelData->getVtxNrmArray()) + i;
                 Mtx invMtx;
                 MTXInverse(pModelData->getInvJointMtx(drawMtxIndex), invMtx);
-#if PLATFORM_PC
-                Vec tmpNrm;
-                J3DPcLoadBEVec(nrm, &tmpNrm);
-                MTXMultVecSR(invMtx, &tmpNrm, &tmpNrm);
-                J3DPcStoreBEVec(nrm, &tmpNrm);
-#else
                 MTXMultVecSR(invMtx, nrm, nrm);
-#endif
             }
         }
 
@@ -754,11 +614,7 @@ void J3DSkinDeform::deformVtxPos_F32(J3DVertexBuffer* pVtxBuffer, J3DMtxBuffer* 
 
     for (int i = 0; i < vtxNum; i++) {
         anmMtx = anmMtxs[jointTree->getDrawMtxFlag(mPosData[i])];
-#if PLATFORM_PC
-        J3DPcMulMtxVecBE(anmMtx[jointTree->getDrawMtxIndex(mPosData[i])], ((f32*)currentVtxPos) + (i * 3), ((f32*)transformedVtxPos) + (i * 3));
-#else
         J3DPSMulMtxVec(anmMtx[jointTree->getDrawMtxIndex(mPosData[i])], (Vec*)(((f32*)currentVtxPos) + (i * 3)), (Vec*)(((f32*)transformedVtxPos) + (i * 3)));
-#endif
     }
 
     DCStoreRange(pVtxBuffer->getTransformedVtxPos(0), pVtxBuffer->getVertexData()->getVtxNum() * sizeof(Vec));
@@ -782,11 +638,7 @@ void J3DSkinDeform::deformVtxPos_S16(J3DVertexBuffer* pVtxBuffer, J3DMtxBuffer* 
 
     for (int i = 0; i < vtxNum; i++) {
         anmMtx = anmMtxs[jointTree->getDrawMtxFlag(mPosData[i])];
-#if PLATFORM_PC
-        J3DPcMulMtxVecBES16(anmMtx[jointTree->getDrawMtxIndex(mPosData[i])], vtxPosFrac, ((s16*)currentVtxPos) + (i * 3), ((s16*)transformedVtxPos) + (i * 3));
-#else
         J3DPSMulMtxVec(anmMtx[jointTree->getDrawMtxIndex(mPosData[i])], (S16Vec*)(((s16*)currentVtxPos) + (i * 3)), (S16Vec*)(((s16*)transformedVtxPos) + (i * 3)));
-#endif
     }
 
     DCStoreRange(pVtxBuffer->getTransformedVtxPos(0), pVtxBuffer->getVertexData()->getVtxNum() * sizeof(S16Vec));
@@ -800,11 +652,7 @@ void J3DSkinDeform::deformVtxNrm_F32(J3DVertexBuffer* pVtxBuffer) const {
     void* transformedVtxNrm = (void*)pVtxBuffer->getTransformedVtxNrm(0);
 
     for (int i = 0; i < nrmNum; i++) {
-#if PLATFORM_PC
-        J3DPcMulMtx33VecBE(mNrmMtx[mNrmData[i]], (u8*)currentVtxNrm + i * 3 * 4, (u8*)transformedVtxNrm + i * 3 * 4);
-#else
         J3DPSMulMtxVec(mNrmMtx[mNrmData[i]], (Vec*)((u8*)currentVtxNrm + i * 3 * 4), (Vec*)((u8*)transformedVtxNrm + i * 3 * 4));
-#endif
     }
 
     DCStoreRange(pVtxBuffer->getTransformedVtxNrm(0), pVtxBuffer->getVertexData()->getNrmNum() * sizeof(Vec));
@@ -821,11 +669,7 @@ void J3DSkinDeform::deformVtxNrm_S16(J3DVertexBuffer* pVtxBuffer) const {
     void* transformedVtxNrm = (void*)pVtxBuffer->getTransformedVtxNrm(0);
 
     for (int i = 0; i < nrmNum; i++) {
-#if PLATFORM_PC
-        J3DPcMulMtx33VecBES16(mNrmMtx[mNrmData[i]], ((s16*)currentVtxNrm) + (i * 3), ((s16*)transformedVtxNrm) + (i * 3));
-#else
         J3DPSMulMtxVec(mNrmMtx[mNrmData[i]], (S16Vec*)(((s16*)currentVtxNrm) + (i * 3)), (S16Vec*)(((s16*)transformedVtxNrm) + (i * 3)));
-#endif
     }
 
     DCStoreRange(pVtxBuffer->getTransformedVtxNrm(0), pVtxBuffer->getVertexData()->getNrmNum() * sizeof(S16Vec));

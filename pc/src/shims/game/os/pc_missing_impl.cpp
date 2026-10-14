@@ -60,9 +60,6 @@ s32 JSUMemoryOutputStream::getAvailable() const {
     return getLength() - getPosition();
 }
 
-template<>
-JHIComPortManager<JHICmnMem>* JHIComPortManager<JHICmnMem>::instance = nullptr;
-
 u32 JHIEventLoop() {
     return 0;
 }

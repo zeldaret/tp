@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <string.h>
 #include <math.h>
 
@@ -50,45 +51,35 @@ J2DPicture* getLetterboxPicture() {
     }
     return pTex;
 }
-}  // namespace
 
-void cr::render::letterbox::draw(J2DGrafContext* grafPort, u8 alpha) {
-    if (grafPort == nullptr) {
-        grafPort = dComIfGp_getCurrentGrafPort();
-    }
+void drawInternal(J2DGrafContext* grafPort, J2DPicture* picture = nullptr, bool useAlpha = false, u8 alpha = 0) {
+    if (grafPort == nullptr) grafPort = dComIfGp_getCurrentGrafPort();
+    if (picture == nullptr) picture = getLetterboxPicture();
 
-    ortho::fullWidthOrtho(grafPort);
-
-    J2DPicture* pic = getLetterboxPicture();
-    if (pic != nullptr) {
-        u8 oldAlpha = pic->getAlpha();
-        pic->setAlpha(alpha);
-
-        f32 screenWidth = ceilf(rfRendererGetWindowWidth() * (448.0f / rfRendererGetWindowHeight())) + 50.0f;
-        if (screenWidth < 608.0f) screenWidth = 608.0f;
-
-        pic->draw(-ceilf((screenWidth - 608.0f) / 2.0f), 0.0f, screenWidth, 448.0f,
-                  false, false, false);
-        pic->setAlpha(oldAlpha);
-    }
-
-    ortho::resetOrtho(grafPort);
-}
-
-void cr::render::letterbox::draw(J2DPicture* picture, J2DGrafContext* grafPort) {
-    if (grafPort == nullptr) {
-        grafPort = dComIfGp_getCurrentGrafPort();
-    }
-
-    ortho::fullWidthOrtho(grafPort);
+    cr::render::ortho::fullWidthOrtho(grafPort);
 
     if (picture != nullptr) {
+        u8 oldAlpha = picture->getAlpha();
+        if (useAlpha) picture->setAlpha(alpha);
+
         f32 screenWidth = ceilf(rfRendererGetWindowWidth() * (448.0f / rfRendererGetWindowHeight())) + 50.0f;
         if (screenWidth < 608.0f) screenWidth = 608.0f;
 
         picture->draw(-ceilf((screenWidth - 608.0f) / 2.0f), 0.0f, screenWidth, 448.0f,
                   false, false, false);
+        
+        if (useAlpha) picture->setAlpha(oldAlpha);
     }
 
-    ortho::resetOrtho(grafPort);
+    cr::render::ortho::resetOrtho(grafPort);
+}
+
+}  // namespace
+
+void cr::render::letterbox::draw(J2DGrafContext* grafPort, u8 alpha) {
+    drawInternal(grafPort, nullptr, true, alpha);
+}
+
+void cr::render::letterbox::draw(J2DPicture* picture, J2DGrafContext* grafPort) {
+    drawInternal(grafPort, picture);
 }

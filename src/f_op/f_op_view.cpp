@@ -28,7 +28,11 @@ s32 fopVw_Delete(view_class* i_this) {
 
 s32 fopVw_Create(void* i_this) {
     view_class* a_this = (view_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     view_process_profile_definition* profile = (view_process_profile_definition*)fpcM_GetProfile(i_this);
     a_this->sub_method = profile->sub_method;

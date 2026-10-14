@@ -28,7 +28,11 @@ static s32 fopCam_Draw(camera_class* i_this) {
 }
 
 static int fopCam_Execute(camera_class* i_this) {
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     #if DEBUG
     fapGm_HIO_c::startCpuTimer();
     #endif
@@ -65,7 +69,11 @@ int fopCam_Delete(camera_class* i_this) {
 
 static int fopCam_Create(void* i_this) {
     camera_class* a_this = (camera_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     if (fpcM_IsFirstCreating(i_this)) {
         camera_process_profile_definition* profile = (camera_process_profile_definition*)fpcM_GetProfile(i_this);

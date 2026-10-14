@@ -88,7 +88,11 @@ int fpcNd_Delete(process_node_class* i_procNode) {
 }
 
 int fpcNd_Create(process_node_class* i_procNode) {
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     layer_class* save_layer;
     if (i_procNode->base.state.init_state == 0) {
         node_process_profile_definition* pprofile =
