@@ -4,7 +4,6 @@
  * 
  */
 
-#include "cr/core/render/viewport.hpp"
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_menu_ring.h"
@@ -32,6 +31,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
+#include "cr/core/render/viewport.hpp"
 #endif
 
 typedef void (dMenu_Ring_c::*initFunc)();
