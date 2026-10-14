@@ -259,9 +259,15 @@ struct MatrixState {
     bool suppressed = false;
 };
 
+struct MaterialRebuild {
+    J3DModel* pModel;
+    u16 index;
+};
+
 struct TexMtxState {
     std::unordered_map<const void*, SrtEntry> srts;
     std::vector<J3DModel*> posed;
+    std::vector<MaterialRebuild> rebuilt;
     std::vector<TexMtxBackup> backups;
     std::vector<InfoBackup> infoBackups;
     std::unordered_set<const void*> waterMtx;

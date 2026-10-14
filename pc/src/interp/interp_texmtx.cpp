@@ -15,9 +15,33 @@ namespace {
         pModel->diff();
     }
 
+    bool rebuildMaterialDL(J3DModel* pModel, u16 index) {
+        J3DMatPacket* pPacket = pModel->getMatPacket(index);
+        if (pPacket == nullptr || pPacket->getDisplayListObj() == nullptr) {
+            return false;
+        }
+
+        j3dSys.setModel(pModel);
+        j3dSys.setTexture(pModel->mModelData->getTexture());
+        pModel->mModelData->syncJ3DSysFlags();
+        const bool wasLocked = pPacket->isLocked();
+        pPacket->unlock();
+        j3dSys.setMatPacket(pPacket);
+        pModel->mModelData->getMaterialNodePointer(index)->makeDisplayList();
+        if (wasLocked) {
+            pPacket->lock();
+        }
+        return true;
+    }
+
     bool isWaterMaterial(J3DModel* pModel, u16 index) {
         const char* name = pModel->mModelData->getMaterialName()->getName(index);
         return name[3] == 'M' && name[4] == 'A' && (std::memcmp(&name[3], "MA10", 4) == 0 || std::memcmp(&name[3], "MA02", 4) == 0);
+    }
+
+    bool isCloudShadowMaterial(J3DModel* pModel, u16 index) {
+        const char* name = pModel->mModelData->getMaterialName()->getName(index);
+        return name[3] == 'M' && name[4] == 'A' && ((name[5] == '0' && (name[6] == '0' || name[6] == '1')) || (name[5] == '1' && name[6] == '6'));
     }
 
     void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
@@ -62,6 +86,33 @@ namespace {
 
         backupTexMtx(rState, pWaterMtx);
         overrideWaterSrt(rState, pWaterMtx->getTexMtxInfo());
+
+        MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
+        if (j3dSys.checkFlag(0x40000000)) {
+            pMaterial->getTexGenBlock()->calcPostTexMtx(anmMtx);
+        } else {
+            pMaterial->getTexGenBlock()->calc(anmMtx);
+        }
+        return true;
+    }
+
+    bool applyCloudShadowMaterial(State& rState, J3DModel* pModel, u16 index) {
+        J3DMaterial* pMaterial = pModel->mModelData->getMaterialNodePointer(index);
+        J3DTexMtx* pScrollMtx = pMaterial->getTexMtx(1);
+        if (pScrollMtx == nullptr || pMaterial->getTexGenNum() < 2 || !isCloudShadowMaterial(pModel, index)) {
+            return false;
+        }
+
+        J3DModelData* pData = pModel->mModelData;
+        for (u16 s = 0; s < pData->getShapeNum(); s++) {
+            J3DTexMtxObj* pObj = pModel->getShapePacket(s)->getTexMtxObj();
+            if (pData->getShapeNodePointer(s)->getMaterial() == pMaterial && pObj != nullptr && pObj->getNumTexMtx() > 1) {
+                rState.tex.waterMtx.insert(&pObj->getMtx(1));
+            }
+        }
+
+        backupTexMtx(rState, pScrollMtx);
+        overrideWaterSrt(rState, pScrollMtx->getTexMtxInfo());
 
         MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
         if (j3dSys.checkFlag(0x40000000)) {
@@ -240,12 +291,12 @@ namespace {
         return changed;
     }
 
-    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial, bool skipFirst) {
+    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial, bool skipFirst, bool skipSecond) {
         bool changed = false;
         const u32 texGenNum = pMaterial->getTexGenNum();
         for (u32 j = skipFirst ? 1 : 0; j < texGenNum; j++) {
             J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
-            if (pTexMtx == nullptr) {
+            if (pTexMtx == nullptr || (skipSecond && j == 1)) {
                 continue;
             }
 
@@ -265,35 +316,51 @@ namespace {
 }  // namespace
 
 void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_class* pCamera) {
-    if (!usesDiffDisplayList(pModel)) {
-        return;
-    }
-
+    const bool diff = usesDiffDisplayList(pModel);
     J3DModelData* pData = pModel->mModelData;
     j3dSys.setModel(pModel);
     pData->syncJ3DSysFlags();
 
     bool changed = false;
+    std::vector<u16> changedMaterials;
     for (u16 i = 0; i < pData->getMaterialNum(); i++) {
         J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+        bool materialChanged = false;
         const bool water = applyWaterMaterial(rState, pModel, i);
-        if (water) {
-            changed = true;
+        const bool cloudShadow = !water && applyCloudShadowMaterial(rState, pModel, i);
+        if (water || cloudShadow) {
+            materialChanged = true;
         }
-        if (lerpMaterialTexMtx(rState, pMaterial, water)) {
-            changed = true;
+        if (lerpMaterialTexMtx(rState, pMaterial, water, cloudShadow)) {
+            materialChanged = true;
         }
         if (lerpMaterialColors(rState, pMaterial)) {
-            changed = true;
+            materialChanged = true;
         }
         if (lerpMaterialLights(rState, pMaterial, pCamera)) {
+            materialChanged = true;
+        }
+
+        if (materialChanged) {
             changed = true;
+            changedMaterials.push_back(i);
         }
     }
 
-    if (changed) {
+    if (!changed) {
+        return;
+    }
+
+    if (diff) {
         rebuildDiff(pModel);
         rState.tex.posed.push_back(pModel);
+        return;
+    }
+
+    for (u16 index : changedMaterials) {
+        if (rebuildMaterialDL(pModel, index)) {
+            rState.tex.rebuilt.push_back({pModel, index});
+        }
     }
 }
 
@@ -338,6 +405,11 @@ void restoreTexMtx(State& rState) {
         rebuildDiff(pModel);
     }
     rState.tex.posed.clear();
+
+    for (const MaterialRebuild& rRebuild : rState.tex.rebuilt) {
+        rebuildMaterialDL(rRebuild.pModel, rRebuild.index);
+    }
+    rState.tex.rebuilt.clear();
 }
 
 }  // namespace cr::interp::detail
