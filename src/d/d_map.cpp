@@ -553,7 +553,6 @@ bool renderingAmap_c::renderingDecorationRoom(dDrawPath_c::room_class const* i_r
         return false;
     }
 
-    GXSetArrayNativeEndian_PC(true);
     GXSetArray(GX_VA_POS, i_room->mpFloatData, 8);
 
     if (batch.mWidth >= 0) {
@@ -574,7 +573,6 @@ bool renderingAmap_c::renderingDecorationRoom(dDrawPath_c::room_class const* i_r
         renderingDecorationRestore();
     }
 
-    GXSetArrayNativeEndian_PC(false);
     return true;
 }
 #endif
