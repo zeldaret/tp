@@ -1,10 +1,10 @@
 #pragma once
 
-#include "cr/input/dpad.hpp"
 #ifndef D_MENU_CUSTOM_SETTINGS_H
 #define D_MENU_CUSTOM_SETTINGS_H
 
 #include "cr/menu/menu_model.hpp"
+#include "cr/input/dpad.hpp"
 #include "d/d_select_cursor.h"
 #include "d/d_pane_class.h"
 #include "d/d_meter_haihai.h"
