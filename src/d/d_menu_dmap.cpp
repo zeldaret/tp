@@ -999,6 +999,9 @@ void dMenu_DmapBg_c::draw() {
     grafContext->setScissor();
 
     Vec local_26c = pane.getGlobalVtx(mMapPane, &local_110, 0, false, 0);
+#if PLATFORM_PC
+    setIconStretchX(Config::display.scale_menus ? mDoGph_gInf_c::getScale() : 1.0f);
+#endif
     drawIcon(local_26c.x + field_0xd94, local_26c.y, field_0xda8, 1.0f);
     grafContext->scissor(field_0xd94 + mDoGph_gInf_c::getMinXF(), scissor_top, mDoGph_gInf_c::getWidthF(), scissor_height);
     grafContext->setScissor();
