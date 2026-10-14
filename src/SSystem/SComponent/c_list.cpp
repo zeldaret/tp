@@ -24,7 +24,11 @@ int cLs_SingleCut(node_class* node) {
     cNd_SingleCut(node);
     cNd_ClearObject(node);
 
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     if (--list->mSize > 0) {
         ret = 1;
     } else {

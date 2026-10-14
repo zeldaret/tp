@@ -19,6 +19,10 @@
 #include "d/actor/d_a_tag_shop_item.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#endif
+
 
 static daTag_ShopItem_c* dShopSystem_itemActor[7] = {
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -862,6 +866,9 @@ int dShopSystem_c::seq_wait(fopAc_ac_c* param_0, dMsgFlow_c* param_1) {
 
 inline void pos3Dto2D(Vec* a, Vec* b) {
     mDoLib_project(a, b);
+#if PLATFORM_PC
+    b->x = cr::render::viewport::TvOrthoXToHudViewportX(b->x);
+#endif
 }
 
 int dShopSystem_c::seq_start(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {

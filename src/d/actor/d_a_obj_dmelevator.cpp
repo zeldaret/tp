@@ -612,7 +612,11 @@ int daObjDmElevator_c::moveProc() {
         uVar1 = ((uint)(char)((fVar6 < 200.0f) << 3) << 0x1c) >> 0x1f;
     }
 
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     if (uVar1 != 0) {
         if (field_0x5e0 + field_0x5e1 != 1) {
             field_0x5e0 += field_0x5e1;

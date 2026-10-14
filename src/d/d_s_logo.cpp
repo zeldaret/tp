@@ -32,7 +32,7 @@
 
 #if PLATFORM_PC
 #include "cr/utility/log.hpp"
-
+#include "cr/core/render/render.hpp"
 CR_FILENAME_LOGGER();
 #endif
 
@@ -252,6 +252,10 @@ void dScnLogo_c::checkProgSelect() {
 }
 
 int dScnLogo_c::draw() {
+#if PLATFORM_PC
+    // note(port): the logo scene should always be base aspect (avoids stretched logo)
+    cr::render::setAspectRatio(cr::render::BASE_GAME_RATIO);
+#endif
     cLib_calcTimer<u16>(&mTimer);
     (this->*l_execFunc[mExecCommand])();
     return 1;

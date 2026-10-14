@@ -29,9 +29,16 @@
 #include "cr/menu/custom_settings.hpp"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#endif
+
 class dDlst_MENU_CAPTURE_c : public dDlst_base_c {
 public:
     virtual void draw() {
+#if PLATFORM_PC
+        cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
+#endif
         if (getDrawFlag() == 1) {
             setDrawFlag();
             dComIfGp_onPauseFlag();
@@ -86,6 +93,9 @@ public:
             GXTexCoord2s8(0, 1);
             GXEnd();
         }
+#if PLATFORM_PC
+        cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
     }
 
     virtual ~dDlst_MENU_CAPTURE_c() {}
@@ -1550,6 +1560,10 @@ int dMw_c::_create() {
     mpMenuInsect = NULL;
     mMemSize = 0;
     field_0x144 = 3;
+#if PLATFORM_PC
+    mStateFrames = 0;
+    mFadedHalfway = false;
+#endif
 
     dMeter2Info_setWindowStatus(0);
     return cPhs_COMPLEATE_e;
@@ -1581,6 +1595,25 @@ int dMw_c::_execute() {
     if (mMenuProc != prev_proc) {
         (this->*init_proc[mMenuProc])(prev_proc);
     }
+#if PLATFORM_PC
+    // todo(port): adjust for DT?
+    // warn(port): this is super hacky but it works. see render.cpp
+
+    if (mMenuProc != prev_proc) {
+        mStateFrames = 0;
+    } else if (mStateFrames < 255) {
+        mStateFrames++;
+    }
+
+    const u8 HALF = 7;
+    if (mMenuProc == COLLECT_OPEN && mStateFrames >= HALF) {
+        mFadedHalfway = true; // entering: flip at halfway through the fade-out
+    }
+
+    if (mMenuProc == NO_MENU) {
+        mFadedHalfway = false; // exiting: flip at full black, before the fade-in
+    }
+#endif
 
     if (!mDoCPd_c::getHoldLockL(PAD_1) && dMw_isButtonBit(1)) {
         dMw_offButtonBit(1);

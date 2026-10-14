@@ -25,6 +25,10 @@
 #include "d/d_msg_scrn_3select.h"
 #include "d/d_msg_scrn_arrow.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#endif
+
 typedef void (dMenu_ItemExplain_c::*initFunc)();
 static initFunc init_process[] = {
     &dMenu_ItemExplain_c::wait_init,      &dMenu_ItemExplain_c::open_init,
@@ -326,7 +330,13 @@ void dMenu_ItemExplain_c::draw(J2DOrthoGraph* i_graph) {
         mpLabel->scale(g_ringHIO.mItemDescTitleScale, g_ringHIO.mItemDescTitleScale);
         mpLabel->paneTrans(g_ringHIO.mItemDescTitlePosX, g_ringHIO.mItemDescTitlePosY);
         if (mpBackTex != NULL) {
+#if PLATFORM_PC
+            cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
+#endif
             mpBackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, false, false, false);
+#if PLATFORM_PC
+            cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
         }
         if (field_0xc8 != field_0xd0) {
             field_0xd0 = field_0xc8;

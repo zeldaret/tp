@@ -25,6 +25,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 #if (PLATFORM_WII || PLATFORM_SHIELD)
 #define POINTER_OPT dComIfGs_getOptPointer()
 #else
@@ -914,6 +918,10 @@ void dMenu_DmapBg_c::draw() {
 
     J2DOrthoGraph* grafContext = (J2DOrthoGraph*)dComIfGp_getCurrentGrafPort();
     grafContext->setup2D();
+
+#ifdef PLATFORM_PC
+    cr::render::letterbox::draw();
+#endif
 
     GXGetScissor(&scissor_left, &scissor_top, &scissor_width, &scissor_height);
     grafContext->scissor(field_0xd94, 0.0f, FB_WIDTH, FB_HEIGHT);

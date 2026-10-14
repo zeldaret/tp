@@ -26,6 +26,10 @@
 
 #include "JSystem/JAudio2/JASDriverIF.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 typedef void (dMenu_Option_c::*initFunc)();
 static initFunc init[] = {
     &dMenu_Option_c::atten_init,
@@ -553,6 +557,10 @@ void dMenu_Option_c::_draw() {
             return;
         }
         #endif
+
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
 
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);

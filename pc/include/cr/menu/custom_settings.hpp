@@ -120,6 +120,7 @@ public:
     f32 mLineX;
     f32 mLineY;
     f32 mLineWidth;
+    f32 mShiftApplied = 0.0f;
     f32 mInitPosX;
     bool mHasSetSliderPos;
     bool mDrawLine;
@@ -229,6 +230,7 @@ private:
     void updateConfirmText();
     void drawArrows();
     void applyFade();
+    void screenSetDoIcon();
 
     void scaleForAspect();
 
@@ -244,13 +246,21 @@ private:
     JKRArchive* mpArchive    = nullptr;
     mDoDvdThd_mountArchive_c* mpMount = nullptr;
 
-    J2DScreen*  mpBackScreen   = nullptr;
-    J2DScreen*  mpScreen       = nullptr;
-    J2DScreen*  mpTextScreen   = nullptr;
-    J2DScreen*  mpShadowScreen = nullptr;
-    J2DScreen*  mpSelectScreen = nullptr;
+    J2DScreen*  mpBackScreen    = nullptr;
+    J2DScreen*  mpScreen        = nullptr;
+    J2DScreen*  mpTextScreen    = nullptr;
+    J2DScreen*  mpShadowScreen  = nullptr;
+    J2DScreen*  mpSelectScreen  = nullptr;
 
-    J2DScreen*  mpSliderScreen = nullptr;
+    J2DScreen*  mpSliderScreen  = nullptr;
+
+
+    J2DScreen*  mpIconScreen    = nullptr;
+    J2DPane*    mpButtonsParent = nullptr;
+    CPaneMgr*   mpButtonAB[2];
+    CPaneMgr*   mpButtonText[2];
+    J2DTextBox* mpAButtonString[5];
+    J2DTextBox* mpBButtonString[5];
 
     dMenu_Slider* mpMenuSlider[MENU_VISIBLE_SLOTS]    = {};
     Vec           mArrowPosL[MENU_VISIBLE_SLOTS]      = {};

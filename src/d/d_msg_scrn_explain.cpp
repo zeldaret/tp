@@ -14,6 +14,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 #if VERSION == VERSION_GCN_JPN || PLATFORM_PC
 #define STR_BUF_LEN 528
 #else
@@ -363,6 +367,10 @@ void dMsgScrnExplain_c::draw(J2DOrthoGraph* i_graf) {
     if (mStatus == STATUS_WAIT_e || mStatus == STATUS_OPEN_REQ_e) {
         return;
     }
+
+#if PLATFORM_PC
+    cr::render::letterbox::draw();
+#endif
 
     if (mpBackTex != NULL) {
         mpBackTex->draw(0.0f, 0.0f, FB_WIDTH_BASE, FB_HEIGHT_BASE, false, false, false);

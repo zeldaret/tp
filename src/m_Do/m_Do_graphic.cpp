@@ -34,6 +34,9 @@
 #include "DynamicLink.h"
 #include <cstring>
 
+#include "cr/core/render/ortho.hpp"
+#include "cr/core/render/viewport.hpp"
+
 #if PLATFORM_WII || PLATFORM_SHIELD
 #include <revolution/sc.h>
 #endif
@@ -1098,6 +1101,10 @@ static void trimming(view_class* param_0, view_port_class* param_1) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGBA4, 0);
         GXSetProjection(ortho, GX_ORTHOGRAPHIC);
         GXSetCurrentMtx(0);
+#ifdef PLATFORM_PC
+        GXSetViewport(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0.0f, 1.0f);
+        GXSetScissor(0, 0, FB_WIDTH, FB_HEIGHT);
+#endif
         GXBegin(GX_QUADS, GX_VTXFMT0, 8);
         GXPosition3s16(0, 0, -5);
         GXPosition3s16(FB_WIDTH, 0, -5);
@@ -1595,9 +1602,13 @@ int mDoGph_Painter() {
     GXSetDither(GX_ENABLE);
 
     J2DOrthoGraph ortho(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, -1.0f, 1.0f);
+#ifdef PLATFORM_PC
+    ortho.setOrtho(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+#else
     ortho.setOrtho(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
                    mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(),
                    -1.0f, 1.0f);
+#endif
     ortho.setPort();
 
     #if DEBUG
@@ -1919,7 +1930,11 @@ int mDoGph_Painter() {
                                        dComIfGp_getCameraZoomForcus(camera_id));
                 }
 
+                #if PLATFORM_PC
+                cr::render::viewport::beginFrame(nullptr);
+                #else
                 GXSetViewport(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0.0f, 1.0f);
+                #endif
 
                 Mtx m2;
                 Mtx44 m;
@@ -1931,6 +1946,10 @@ int mDoGph_Painter() {
                 cMtx_lookAt(m2, &sp38c, &cXyz::Zero, &sp398, 0);
                 j3dSys.setViewMtx(m2);
                 dComIfGd_drawXluList2DScreen();
+
+                #if PLATFORM_PC
+                cr::render::viewport::end();
+                #endif
 
                 j3dSys.setViewMtx(camera_p->view.viewMtx);
                 GXSetProjection(camera_p->view.projMtx, GX_PERSPECTIVE);
@@ -1987,6 +2006,12 @@ int mDoGph_Painter() {
                 #endif
 
                 if (fapGmHIO_getParticle()) {
+#if PLATFORM_PC
+                    ortho.setOrtho(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
+                                   mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(),
+                                   100000.0f, -100000.0f);
+                    cr::render::ortho::fullWidthOrtho(&ortho);
+#else
                     #if WIDESCREEN_SUPPORT
                     if (mDoGph_gInf_c::isWideZoom()) {
                         ortho.setOrtho(0.0f, 0.0f, FB_WIDTH_BASE, FB_HEIGHT_BASE, 100000.0f, -100000.0f);
@@ -1997,11 +2022,21 @@ int mDoGph_Painter() {
                                        mDoGph_gInf_c::getWidthF(), mDoGph_gInf_c::getHeightF(),
                                        100000.0f, -100000.0f);
                     }
+#endif
                     ortho.setPort();
+                    cr::render::ortho::resetOrtho(nullptr);
 
                     Mtx m3;
+
+#ifdef PLATFORM_PC
+                    MTXTrans(m3, mDoGph_gInf_c::getWidthF() * 0.5f + mDoGph_gInf_c::getMinXF(),
+                                 mDoGph_gInf_c::getHeightF() * 0.5f + mDoGph_gInf_c::getMinYF(), 0.0f);
+                    JPADrawInfo draw_info2(m3, 0.0f, mDoGph_gInf_c::getHeightF(),
+                                               0.0f, mDoGph_gInf_c::getWidthF());
+#else
                     MTXTrans(m3, FB_WIDTH_BASE / 2, FB_HEIGHT_BASE / 2, 0.0f);
                     JPADrawInfo draw_info2(m3, 0.0f, FB_HEIGHT_BASE, 0.0f, FB_WIDTH_BASE);
+#endif
                     dComIfGp_particle_draw2Dgame(&draw_info2);
                 }
 

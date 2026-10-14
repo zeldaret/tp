@@ -11,6 +11,7 @@ void show(dFile_select_c& rFileSelect);
 bool hasShown();
 bool isOpen();
 bool canReturn();
+bool isCustomSettings();
 
 void confirm(dFile_select_c& rFileSelect);
 void back(dFile_select_c& rFileSelect);

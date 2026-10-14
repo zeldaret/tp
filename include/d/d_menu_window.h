@@ -199,6 +199,12 @@ public:
     void offShowFlag() { mShowFlag &= ~1; }
     bool isShowFlag() { return (mShowFlag & 1) != 0; }
     bool isFadeNowCheck() { return mDoGph_gInf_c::getFader()->getStatus() == 1; }
+#if PLATFORM_PC
+    bool isRingMenuActive() const { return mMenuProc >= RING_OPEN && mMenuProc <= RING_CLOSE; }
+    bool isOptionsMenuActive() const { return mMenuProc >= OPTIONS_OPEN && mMenuProc <= OPTIONS_CLOSE; }
+    bool isAnyMenuActive() const { return mMenuProc != NO_MENU; }
+    bool hasFadedHalfway() const { return mFadedHalfway; }
+#endif
 
 private:
     /* 0x0FC */ int field_0xfc;
@@ -236,6 +242,10 @@ private:
     /* 0x152 */ u8 field_0x152;
     /* 0x153 */ u8 field_0x153;
     /* 0x154 */ bool mPauseWindow;
+#if PLATFORM_PC
+    u8 mStateFrames;
+    bool mFadedHalfway;
+#endif
 };
 
 #endif /* D_MENU_D_MENU_WINDOW_H */

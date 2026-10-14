@@ -21,6 +21,10 @@
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "f_op/f_op_msg_mng.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 static int SelStartFrameTbl[3] = {
     59,
     99,
@@ -2870,5 +2874,8 @@ void dDlst_MenuSaveExplain_c::draw() {
 
 
 void dDlst_MenuSave_c::draw() {
+#if PLATFORM_PC
+    cr::render::letterbox::draw();
+#endif
     Scr->draw(0.0f, 0.0f, dComIfGp_getCurrentGrafPort());
 }

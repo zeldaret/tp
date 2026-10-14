@@ -14,6 +14,10 @@
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 class dGov_HIO_c : public mDoHIO_entry_c {
 public:
     dGov_HIO_c();
@@ -431,7 +435,11 @@ void dDlst_GameOverScrnDraw_c::draw() {
         img_white.a = 255;
 
         mpBackImg->setBlackWhite(img_black, img_white);
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#else
         mpBackImg->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, false, false, false);
+#endif
     } else {
         JUtility::TColor img_black;
         JUtility::TColor img_white;
@@ -446,7 +454,11 @@ void dDlst_GameOverScrnDraw_c::draw() {
         img_white.b = l_HIO.mWhite.b;
         img_white.a = l_HIO.mWhite.a;
 
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#else
         mpBackImg->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, false, false, false);
+#endif
 
         static f32 offset[8] = {-138.0f, -96.0f, -56.0f, -18.0f, 42.0f, 75.0f, 110.0f, 143.0f};
 

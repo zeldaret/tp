@@ -12289,7 +12289,11 @@ int daAlink_c::checkNextAction(int param_0) {
         return 0;
     }
 
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     if (isAttention) {
         if (checkBowAnime()) {
             ret = checkNextActionBow();

@@ -29,12 +29,20 @@
 #include "d/d_meter2_info.h"
 #include <dolphin/os.h>
 #include <cstring>
+
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_mtx.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "d/d_menu_window.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
+
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/render.hpp"
+#include "cr/core/render/ortho.hpp"
+#endif
 
 typedef void (dMenu_Collect2D_c::*initFunc)();
 static initFunc init[] = {
@@ -130,6 +138,9 @@ void dMenu_Collect2D_c::_create() {
 }
 
 void dMenu_Collect2D_c::_delete() {
+#if PLATFORM_PC
+    mpButtonsParent = NULL;
+#endif
     mpHeap->getTotalFreeSize();
     dMeter2Info_setCollectCursorPosXY(mCursorX, mCursorY);
     JKR_DELETE(mpScreen);
@@ -263,6 +274,9 @@ void dMenu_Collect2D_c::screenSet() {
     static const u64 text_b_tag[5] = {MULTI_CHAR('btext1_1'), MULTI_CHAR('btext1_2'), MULTI_CHAR('btext1_3'), MULTI_CHAR('btext1_4'), MULTI_CHAR('btext1_5')};
 
 #if PLATFORM_PC
+    J2DPane* aTextN = mpScreenIcon->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
     if (DISC_REGION_JPN) {
         static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setFont(mDoExt_getRubyFont());
         static_cast<J2DTextBox*>(mpScreen->search(MULTI_CHAR('t_t00')))->setString(0x20, "");
@@ -2110,6 +2124,10 @@ void dMenu_Collect2D_c::_move() {
 void dMenu_Collect2D_c::_draw() {
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
     grafPort->setup2D();
+#if PLATFORM_PC
+    cr::render::ortho::correctScale(mpButtonsParent);
+    cr::render::letterbox::draw();
+#endif
     mpScreen->draw(0.0f, 0.0f, grafPort);
 
     if (mItemNameString == 0) {
@@ -2701,15 +2719,37 @@ void dMenu_Collect3D_c::setupItem3D(Mtx param_0) {
 void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz* param_3) {
     Mtx adStack_98;
     Mtx auStack_c8;
-    param_0 =
-        (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
+    f32 aspect = mDoGph_gInf_c::getAspect();
+#ifdef PLATFORM_PC
+    f32 padX = cr::render::viewport::GetHUDPadX();
+
+    if (!Config::display.scale_menus) {
+        padX = 0.0f;
+        aspect = (f32)FB_WIDTH_BASE / (f32)FB_HEIGHT_BASE;
+    } else if (cr::render::isMenuScale()) {
+        padX = 0.0f;
+        aspect = std::min(aspect, 16.0f / 9.0f);
+    } else {
+        constexpr f32 maxPadX = (FB_HEIGHT_BASE * (16.0f / 9.0f) - FB_WIDTH_BASE) * 0.5f;
+        padX = std::min(padX, maxPadX);
+        aspect = std::min(aspect, 16.0f / 9.0f);
+    }
+
+    f32 vpW = FB_WIDTH_BASE + padX * 2.0f;
+    f32 vpX = -padX;
+
+    param_0 = 2.0f * ((param_0 - vpX) / vpW) - 1.0f;
+#else
+    param_0 = (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
+#endif
     param_1 = (2.0f * ((param_1 - -100.0f) / FB_HEIGHT_BASE) - 1.0f);
     calcViewMtx(adStack_98);
     MTXInverse(adStack_98, auStack_c8);
     f32 tangent = tan(0.39269909262657166);
     f32 dVar12 = -param_2;
-    cXyz cStack_d4((param_0 * param_2) * (mDoGph_gInf_c::getAspect() * tangent),
-                   (tangent * (param_1 * dVar12)), dVar12);
+    cXyz cStack_d4((param_0 * param_2) * (aspect * tangent),
+                (tangent * (param_1 * dVar12)), dVar12);
+
     MTXMultVec(auStack_c8, &cStack_d4, param_3);
 }
 #pragma pop
