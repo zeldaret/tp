@@ -21,20 +21,20 @@ void update() {
     };
 
     for (int i = 0; i < DPAD_COUNT; i++) {
-        mDpadFired[i] = false;
+        dpadFired[i] = false;
         if (!held[i]) {
-            mDpadFrames[i] = 0;
+            dpadFrames[i] = 0;
             continue;
         }
 
-        const int frames = ++mDpadFrames[i];
+        const int frames = ++dpadFrames[i];
         const bool repeats = i == DPAD_UP || i == DPAD_DOWN;
-        mDpadFired[i] = frames == 1 ||
+        dpadFired[i] = frames == 1 ||
             (repeats && frames >= INPUT_HOLD_DELAY && (frames - INPUT_HOLD_DELAY) % INPUT_HOLD_REPEAT == 0);
     }
 }
 
-int  heldFrames(DpadDir dir) { return mDpadFrames[dir]; }
-bool isHeld(DpadDir dir)     { return mDpadFired[dir] && enabled;  }
+int  heldFrames(DpadDir dir) { return dpadFrames[dir]; }
+bool isHeld(DpadDir dir)     { return dpadFired[dir] && enabled;  }
 
 }

@@ -11,6 +11,10 @@
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "f_op/f_op_msg_mng.h"
 
+#if PLATFORM_PC
+#include "cr/input/dpad.hpp"
+#endif
+
 static const char* l_mojiHira[65] = {
     "あ", "い", "う", "え", "お", "か", "き", "く", "け", "こ", "さ", "し", "す",
     "せ", "そ", "た", "ち", "つ", "て", "と", "な", "に", "ぬ", "ね", "の", "は",
@@ -303,7 +307,11 @@ void dName_c::_move() {
     auto fire = [](bool held, int& f) { return held ? (++f == 1 || (f >= 15 && f % 4 == 0)) : (f = 0, false); };
     const bool rightFired = fire(mDoCPd_c::getAnalogR(PAD_1) != 0, sFrames[0]);
     const bool leftFired  = fire(mDoCPd_c::getAnalogL(PAD_1) != 0, sFrames[1]);
-    if (rightFired) {
+
+    const bool dpad  = cr::input::dpad::isEnabled();
+    const bool right = dpad ? rightFired : mDoCPd_c::getTrigRight(PAD_1);
+    const bool left  = dpad ? leftFired  : mDoCPd_c::getTrigLeft(PAD_1);
+    if (right) {
 #else
     if (mDoCPd_c::getTrigRight(PAD_1)) {
 #endif
@@ -316,7 +324,7 @@ void dName_c::_move() {
             nameCursorMove();
         }
 #if PLATFORM_PC
-    } else if (leftFired) {
+    } else if (left) {
 #else
     } else if (mDoCPd_c::getTrigLeft(PAD_1)) {
 #endif
