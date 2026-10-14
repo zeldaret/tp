@@ -64,14 +64,20 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 
 # Route position matrix throught the frame interpolator, couldnt think of something cleaner
-# MSVC needs some more hacky stuff
+# MSVC does some weird stuff so we do this
+set(_pos_mtx_sources
+    d_error_msg d_ovlp_fade2 d_ovlp_fade3 d_home_button d_map_path_dmap d_bg_parts d_particle d_model
+    d_menu_fmap_map d_map_path d_kankyo_rain d_menu_window d_gameover d_a_mant d_a_player d_a_movie_player
+    d_a_mirror d_a_obj_fchain d_a_obj_flag2 d_a_obj_wchain d_a_obj_flag3 d_a_alink d_a_grass m_Do_graphic m_Do_ext)
+list(JOIN _pos_mtx_sources "|" _pos_mtx_pattern)
 foreach(_src ${GAME_SOURCES})
-    if(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
-        if(MSVC)
-            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_DEFINITIONS GXLoadPosMtxImm=cr_GXLoadPosMtxImm)
-        else()
-            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS -include cr/interp/pos_mtx_redirect.hpp)
+    if(MSVC)
+        if(_src MATCHES "/(${_pos_mtx_pattern})\\.cpp$")
+            set_source_files_properties(${_src} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS /FIcr/interp/pos_mtx_redirect.hpp)
         endif()
+    elseif(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
+        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS -include cr/interp/pos_mtx_redirect.hpp)
     endif()
 endforeach()
 
@@ -136,7 +142,6 @@ if(COMMAND target_precompile_headers)
     ${GAME_ROOT}/include/d/dolzel_rel.pch
     ${GAME_ROOT}/include/d/dolzel_base.pch
     ${GAME_ROOT}/include/m_Do/machine.pch
-    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:CXX>>:${CMAKE_CURRENT_SOURCE_DIR}/include/cr/interp/pos_mtx_decl.hpp>
     )
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

@@ -1,5 +1,5 @@
 #pragma once
 
-#include "cr/interp/pos_mtx_decl.hpp"
+extern "C" void cr_GXLoadPosMtxImm(const float mtx[3][4], unsigned int id);
 
 #define GXLoadPosMtxImm cr_GXLoadPosMtxImm
