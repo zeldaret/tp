@@ -1383,13 +1383,21 @@ void dMeter2Draw_c::drawPikari(CPaneMgr* i_pane, f32* i_framep, f32 i_scale,
     Vec pos = i_pane->getGlobalVtxCenter(false, 0);
 #endif
     drawPikari(pos.x, pos.y, i_framep, i_scale, i_moyaBlack, i_moyaWhite, i_moyabsBlack,
-               i_moyabsWhite, param_7, param_8, true); // Makes just the HUD pikari uses the wide ortho
+               i_moyabsWhite, param_7, param_8
+#if PLATFORM_PC
+                                            , true  // Makes just the HUD pikari uses the wide ortho
+#endif
+    );
 }
 
 void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
-                               f32 param_8, u8 param_9, bool i_inHud) {
+                               f32 param_8, u8 param_9
+#if PLATFORM_PC
+                               , bool i_inHud
+#endif
+) {
     f32 var_f31 = 28.0f;
 
     if (param_9 == 4) {
