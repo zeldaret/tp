@@ -1,8 +1,8 @@
 #include "cr/input/dpad.hpp"
 
 namespace {
-std::array<int, cr::input::dpad::DPAD_COUNT>  mDpadFrames = {};
-std::array<bool, cr::input::dpad::DPAD_COUNT> mDpadFired  = {};
+std::array<int, cr::input::dpad::DPAD_COUNT>  dpadFrames = {};
+std::array<bool, cr::input::dpad::DPAD_COUNT> dpadFired  = {};
 constexpr int INPUT_HOLD_DELAY  = 20; // todo: configurable ?
 constexpr int INPUT_HOLD_REPEAT = 10;
 bool enabled = true;
