@@ -64,9 +64,14 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 
 # Route position matrix throught the frame interpolator, couldnt think of something cleaner
+# MSVC needs some more hacky stuff
 foreach(_src ${GAME_SOURCES})
     if(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
-        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/FI,-include>" cr/interp/pos_mtx_redirect.hpp)
+        if(MSVC)
+            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_DEFINITIONS GXLoadPosMtxImm=cr_GXLoadPosMtxImm)
+        else()
+            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS -include cr/interp/pos_mtx_redirect.hpp)
+        endif()
     endif()
 endforeach()
 
@@ -131,6 +136,7 @@ if(COMMAND target_precompile_headers)
     ${GAME_ROOT}/include/d/dolzel_rel.pch
     ${GAME_ROOT}/include/d/dolzel_base.pch
     ${GAME_ROOT}/include/m_Do/machine.pch
+    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:CXX>>:${CMAKE_CURRENT_SOURCE_DIR}/include/cr/interp/pos_mtx_decl.hpp>
     )
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
