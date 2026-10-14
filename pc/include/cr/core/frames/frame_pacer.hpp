@@ -16,14 +16,13 @@ public:
 
     uint64_t beginFrame() const;
     void endFrame(uint64_t frameStart);
-    void followLimit(const int* pLimit);
+    void setLimit(int fpsLimit);
     void setSpeed(float speed);
 
 private:
     platform::IPlatform& mPlatform;
     uint64_t mFrameNs;
     bool mUnlimited;
-    const int* mpLimit = nullptr;
     int mLimit;
     float mSpeed = 1.0f;
     uint64_t mNextFrameNs;

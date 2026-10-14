@@ -347,9 +347,7 @@ void JFWDisplay::waitBlanking(int param_0) {
 
 static void waitForTick(u32 p1, u16 p2) {
 #if PLATFORM_PC
-    if (cr::interp::isEnabled()) {
-        return;
-    }
+    return;
 #endif
     if (p1 != 0) {
         static OSTime nextTick = OSGetTime();
