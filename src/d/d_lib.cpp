@@ -73,9 +73,6 @@ void STControl::init() {
     mFirstWaitTime = 0;
     field_0x2a = mFirstWaitTime;
     field_0x2c = mFirstWaitTime;
-#if PLATFORM_PC
-    mUseDPad = false;
-#endif
 }
 
 void STControl::Xinit() {

@@ -74,7 +74,7 @@ public:
     /* 0x2A */ s16 field_0x2a;
     /* 0x2C */ s16 field_0x2c;
 #if PLATFORM_PC
-    bool mUseDPad;
+    bool mUseDPad = false;
 #endif
 };  // Size = 0x30
 
