@@ -249,6 +249,14 @@ const std::vector<MenuItem>& rootItems() {
                     .fvaluePtr = &Config::enhancements.climb_speed.value,
                 }},
             MenuOption{{
+                    .label = "Infinite Spinner",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.infinite_spinner.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
                     .label   = "Disable Lament Battle Music",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
