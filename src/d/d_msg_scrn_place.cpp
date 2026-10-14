@@ -11,9 +11,9 @@
 #include "d/d_camera.h"
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
+
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
-#include "cr/core/render/render.hpp"
 #endif
 
 dMsgScrnPlace_c::dMsgScrnPlace_c() {
