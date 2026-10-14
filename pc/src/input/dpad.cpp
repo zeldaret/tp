@@ -35,6 +35,6 @@ void update() {
 }
 
 int  heldFrames(DpadDir dir) { return mDpadFrames[dir]; }
-bool isHeld(DpadDir dir)     { return mDpadFired[dir];  }
+bool isHeld(DpadDir dir)     { return mDpadFired[dir] && enabled;  }
 
 }
