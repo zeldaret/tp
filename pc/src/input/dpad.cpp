@@ -3,11 +3,14 @@
 namespace {
 std::array<int, cr::input::dpad::DPAD_COUNT>  mDpadFrames = {};
 std::array<bool, cr::input::dpad::DPAD_COUNT> mDpadFired  = {};
-static constexpr int INPUT_HOLD_DELAY  = 20; // todo: configurable ?
-static constexpr int INPUT_HOLD_REPEAT = 10;
+constexpr int INPUT_HOLD_DELAY  = 20; // todo: configurable ?
+constexpr int INPUT_HOLD_REPEAT = 10;
+bool enabled = true;
 }
 
 namespace cr::input::dpad {
+void enable(bool yes) { enabled = yes;  }
+bool isEnabled()      { return enabled; }
 
 void update() {
     const bool held[DPAD_COUNT] = {

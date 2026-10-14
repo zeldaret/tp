@@ -139,6 +139,9 @@ dName_c::~dName_c() {
 void dName_c::_create() {
     stick = JKR_NEW STControl(5, 2, 2, 1, 0.9f, 0.5f, 0, 0x800);
     stick->setFirstWaitTime(5);
+#if PLATFORM_PC
+    stick->setUseDPad(true);
+#endif
     nameIn.font = mDoExt_getMesgFont();
     g_nmHIO.field_0x4 = -1;
     screenSet();
@@ -293,7 +296,17 @@ void dName_c::_move() {
         }
     } else {
     #endif
+#if PLATFORM_PC
+    // note(port): switched to analog L / R to avoid collision with DPad input
+    // todo(port): this likely needs adjustments for deltatime
+    static int sFrames[2];
+    auto fire = [](bool held, int& f) { return held ? (++f == 1 || (f >= 15 && f % 4 == 0)) : (f = 0, false); };
+    const bool rightFired = fire(mDoCPd_c::getAnalogR(PAD_1) != 0, sFrames[0]);
+    const bool leftFired  = fire(mDoCPd_c::getAnalogL(PAD_1) != 0, sFrames[1]);
+    if (rightFired) {
+#else
     if (mDoCPd_c::getTrigRight(PAD_1)) {
+#endif
         // BUG: this check only fails if the cursor is at exactly 7
         // setMoji allows the cursor to reach 8, which is out of bounds here
         if (mCurPos != 7) {
@@ -302,7 +315,11 @@ void dName_c::_move() {
             mCurPos++;
             nameCursorMove();
         }
+#if PLATFORM_PC
+    } else if (leftFired) {
+#else
     } else if (mDoCPd_c::getTrigLeft(PAD_1)) {
+#endif
         if (mCurPos != 0) {
             mDoAud_seStart(Z2SE_SY_DUMMY, 0, 0, 0);
             mLastCurPos = mCurPos;

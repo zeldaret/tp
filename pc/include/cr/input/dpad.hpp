@@ -12,4 +12,6 @@ enum DpadDir {
 void update();
 bool isHeld(DpadDir dir);
 int  heldFrames(DpadDir dir);
+void enable(bool yes);
+bool isEnabled();
 }

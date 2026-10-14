@@ -4,6 +4,10 @@
 #include "JSystem/JUtility/JUTGamePad.h"
 #include "SSystem/SComponent/c_API_controller_pad.h"
 
+#if PLATFORM_PC
+#include "cr/input/dpad.hpp"
+#endif
+
 // Controller Ports 1 - 4
 enum { PAD_1, PAD_2, PAD_3, PAD_4 };
 
@@ -20,10 +24,19 @@ public:
     static u32 getTrig(u32 pad) { return getCpadInfo(pad).mPressedButtonFlags; }
     static u32 getTrigLockL(u32 pad) { return getCpadInfo(pad).mTrigLockL; }
     static u32 getTrigLockR(u32 pad) { return getCpadInfo(pad).mTrigLockR; }
+#if PLATFORM_PC
+    #define DPAD_MDO(x) (cr::input::dpad::isEnabled() && cr::input::dpad::isHeld(x)) 
+    static u32 getTrigUp(u32 pad) { return (getTrig(pad) & PAD_BUTTON_UP)       || DPAD_MDO(cr::input::dpad::DPAD_UP);    }
+    static u32 getTrigDown(u32 pad) { return (getTrig(pad) & PAD_BUTTON_DOWN)   || DPAD_MDO(cr::input::dpad::DPAD_DOWN);  }
+    static u32 getTrigLeft(u32 pad) { return (getTrig(pad) & PAD_BUTTON_LEFT)   || DPAD_MDO(cr::input::dpad::DPAD_LEFT);  }
+    static u32 getTrigRight(u32 pad) { return (getTrig(pad) & PAD_BUTTON_RIGHT) || DPAD_MDO(cr::input::dpad::DPAD_RIGHT); }
+    #undef DPAD_MDO
+#else
     static u32 getTrigUp(u32 pad) { return getTrig(pad) & PAD_BUTTON_UP; }
     static u32 getTrigDown(u32 pad) { return getTrig(pad) & PAD_BUTTON_DOWN; }
     static u32 getTrigLeft(u32 pad) { return getTrig(pad) & PAD_BUTTON_LEFT; }
     static u32 getTrigRight(u32 pad) { return getTrig(pad) & PAD_BUTTON_RIGHT; }
+#endif
     static u32 getTrigL(u32 pad) { return getTrig(pad) & PAD_TRIGGER_L; }
     static u32 getTrigR(u32 pad) { return getTrig(pad) & PAD_TRIGGER_R; }
     static u32 getTrigA(u32 pad) { return getTrig(pad) & PAD_BUTTON_A; }
