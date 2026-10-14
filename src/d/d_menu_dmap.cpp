@@ -85,6 +85,19 @@ static ProcFunc map_move_process[3] = {
     &dMenu_Dmap_c::zoomOut_proc,
 };
 
+#if PLATFORM_PC
+static void dmapSetCursorPos(dSelect_cursor_c* i_cursor, f32 i_x, f32 i_y,
+                             J2DPane* i_pane, bool i_floor) {
+    i_cursor->setPos(i_x, i_y, i_pane, i_floor);
+
+    f32 xFactor = 0.95f;
+    if (!i_floor && Config::display.scale_menus) {
+        xFactor /= mDoGph_gInf_c::getScale();
+    }
+    i_cursor->setParam(xFactor, 0.9f, 0.1f, 0.6f, 0.5f);
+}
+#endif
+
 dMenu_DmapBg_c::dMenu_DmapBg_c(JKRExpHeap* i_heap, STControl* i_stick) {
     mpHeap = i_heap;
     mpStick = i_stick;
@@ -1222,7 +1235,11 @@ void dMenu_Dmap_c::screenInit() {
     field_0x10->getPanePtr()->translate(mSelFloor[getCurFloorPos()]->getPanePtr()->getTranslateX(), mSelFloor[getCurFloorPos()]->getPanePtr()->getTranslateY());
     iconMoveCalc();
     Vec local_b0 = mSelFloor[getDefaultCurFloorPos()]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+    dmapSetCursorPos(mpDrawBg->mpDrawCursor, local_b0.x + field_0x104, local_b0.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), true);
+#else
     mpDrawBg->mpDrawCursor->setPos(local_b0.x + field_0x104, local_b0.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), true);
+#endif
     field_0x94 = JKR_NEW CPaneMgr(mpDrawBg->mBaseScreen, MULTI_CHAR('item_s_n'), 0, NULL);
     field_0x7c[0] = JKR_NEW CPaneMgr(mpDrawBg->mBaseScreen, MULTI_CHAR('map_n'), 3, NULL);
     field_0x7c[1] = JKR_NEW CPaneMgr(mpDrawBg->mBaseScreen, MULTI_CHAR('con_n'), 3, NULL);
@@ -2011,10 +2028,18 @@ bool dMenu_Dmap_c::isOpen() {
 
     if (m_process == 0) {
         Vec sp2C = field_0x7c[field_0x177]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+        dmapSetCursorPos(mpDrawBg->mpDrawCursor, sp2C.x + field_0x104, sp2C.y, field_0x7c[field_0x177]->getPanePtr(), 0);
+#else
         mpDrawBg->mpDrawCursor->setPos(sp2C.x + field_0x104, sp2C.y, field_0x7c[field_0x177]->getPanePtr(), 0);
+#endif
     } else {
         Vec sp20 = mSelFloor[getDefaultCurFloorPos()]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+        dmapSetCursorPos(mpDrawBg->mpDrawCursor, sp20.x + field_0x104, sp20.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), 1);
+#else
         mpDrawBg->mpDrawCursor->setPos(sp20.x + field_0x104, sp20.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), 1);
+#endif
     }
 
     if (field_0x164 >= display_frame_num) {
@@ -2270,7 +2295,11 @@ void dMenu_Dmap_c::itemSelectAnm() {
         field_0x94->show();
 
         Vec sp14 = field_0x7c[field_0x177]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+        dmapSetCursorPos(mpDrawBg->mpDrawCursor, sp14.x + field_0x104, sp14.y, field_0x7c[field_0x177]->getPanePtr(), false);
+#else
         mpDrawBg->mpDrawCursor->setPos(sp14.x + field_0x104, sp14.y, field_0x7c[field_0x177]->getPanePtr(), false);
+#endif
         m_itemSubProcess = 0;
     }
 }
@@ -2395,7 +2424,11 @@ void dMenu_Dmap_c::infoModeChange_proc() {
         field_0x94->show();
 
         Vec sp14 = field_0x7c[field_0x177]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+        dmapSetCursorPos(mpDrawBg->mpDrawCursor, sp14.x + field_0x104, sp14.y, field_0x7c[field_0x177]->getPanePtr(), 0);
+#else
         mpDrawBg->mpDrawCursor->setPos(sp14.x + field_0x104, sp14.y, field_0x7c[field_0x177]->getPanePtr(), 0);
+#endif
         m_process = 0;
         m_itemSubProcess = 0;
     }
@@ -2419,7 +2452,11 @@ void dMenu_Dmap_c::mapModeChange_proc() {
         field_0x10->show();
 
         Vec sp14 = mSelFloor[getDefaultCurFloorPos()]->getGlobalVtxCenter(false, 0);
+#if PLATFORM_PC
+        dmapSetCursorPos(mpDrawBg->mpDrawCursor, sp14.x + field_0x104, sp14.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), 1);
+#else
         mpDrawBg->mpDrawCursor->setPos(sp14.x + field_0x104, sp14.y, mSelFloor[getDefaultCurFloorPos()]->getPanePtr(), 1);
+#endif
         m_process = 1;
         field_0x17d = 0;
 
