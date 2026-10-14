@@ -4,6 +4,7 @@
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/service_locator.hpp"
+#include "cr/interp/interp.hpp"
 #include "m_Do/m_Do_Reset.h"
 
 #include <rainfall/render/rf/renderer.h>
@@ -53,6 +54,14 @@ const std::vector<MenuItem>& rootItems() {
                         .label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
+            MenuOption{{
+                        .label = "Frame Interpolation",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::display.frame_interpolation.value,
+                        .onChange = [](float) {
+                            cr::interp::setEnabled(Config::display.frame_interpolation.value);
+                            Config::WriteConfig();
+                        }}},
 #if RAINFALL_DEV_MODE
             MenuOption{{
                         .label = "FPS Counter",
