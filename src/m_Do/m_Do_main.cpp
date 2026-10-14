@@ -856,6 +856,10 @@ void tp_tick(void) {
 }
 
 void tp_draw(float alpha, bool ticked) {
+    if (ticked) {
+        dKy_saveLightStatus();
+    }
+    dKy_loadLightStatus();
     cr::interp::beginDraw(alpha, ticked);
     cAPIGph_Painter();
     cr::interp::endDraw();

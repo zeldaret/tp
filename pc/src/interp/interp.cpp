@@ -33,8 +33,7 @@ namespace {
         rState.model.viewed.clear();
         rState.model.posed.clear();
         rState.model.deformed.clear();
-        rState.tex.posed.clear();
-        rState.tex.rebuilt.clear();
+        rState.tex.dlBackups.clear();
         rState.tex.backups.clear();
         rState.tex.infoBackups.clear();
         rState.matrix.shadowCur[0] = rState.matrix.shadowCur[1] = ShadowFrame();

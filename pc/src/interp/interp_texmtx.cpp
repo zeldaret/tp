@@ -9,6 +9,22 @@ namespace {
         return pData->getMaterialNum() != 0 && pData->getMaterialNodePointer(0)->getSharedDisplayListObj() != nullptr && !pData->isLocked();
     }
 
+    void backupDisplayList(State& rState, J3DDisplayListObj* pObj) {
+        for (const DisplayListBackup& rBackup : rState.tex.dlBackups) {
+            if (rBackup.pObj == pObj) {
+                return;
+            }
+        }
+
+        DisplayListBackup backup;
+        backup.pObj = pObj;
+        backup.pBuffer = pObj->mpDisplayList[0];
+        backup.size = pObj->mSize;
+        const u8* pBytes = static_cast<const u8*>(pObj->mpDisplayList[0]);
+        backup.bytes.assign(pBytes, pBytes + pObj->mSize);
+        rState.tex.dlBackups.push_back(std::move(backup));
+    }
+
     void rebuildDiff(J3DModel* pModel) {
         j3dSys.setModel(pModel);
         pModel->mModelData->syncJ3DSysFlags();
@@ -125,7 +141,11 @@ namespace {
 
     constexpr float kColorJumpDelta = 160.0f;
 
-    bool lerpColor(State& rState, void* pColor, bool wide) {
+    const void* ownerKey(const void* pOwner, const void* pData) {
+        return reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pOwner) * 1469598103ull + reinterpret_cast<uintptr_t>(pData));
+    }
+
+    bool lerpColor(State& rState, const void* pOwner, void* pColor, bool wide) {
         float cur[4];
         if (wide) {
             const J3DGXColorS10* pWide = static_cast<J3DGXColorS10*>(pColor);
@@ -141,7 +161,7 @@ namespace {
             cur[3] = pByte->a;
         }
 
-        Tracked<4>& rEntry = rState.tex.colors[pColor];
+        Tracked<4>& rEntry = rState.tex.colors[ownerKey(pOwner, pColor)];
         const bool steady = advance(rEntry, cur, rState.tick);
         if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
             return false;
@@ -180,12 +200,12 @@ namespace {
         return true;
     }
 
-    bool lerpLightPosition(State& rState, J3DLightInfo* pInfo, const Mtx tickView, const Mtx invTickView, const Mtx drawView) {
+    bool lerpLightPosition(State& rState, const void* pOwner, J3DLightInfo* pInfo, const Mtx tickView, const Mtx invTickView, const Mtx drawView) {
         Vec world;
         cMtx_multVec(invTickView, &pInfo->mLightPosition, &world);
         const float cur[3] = {world.x, world.y, world.z};
 
-        Tracked<3>& rEntry = rState.tex.lights[pInfo];
+        Tracked<3>& rEntry = rState.tex.lights[ownerKey(pOwner, pInfo)];
         const bool steady = advance(rEntry, cur, rState.tick);
         if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
             return false;
@@ -214,11 +234,11 @@ namespace {
         return true;
     }
 
-    bool lerpLightAttrs(State& rState, J3DLightInfo* pInfo) {
+    bool lerpLightAttrs(State& rState, const void* pOwner, J3DLightInfo* pInfo) {
         const float cur[7] = {static_cast<float>(pInfo->mColor.r), static_cast<float>(pInfo->mColor.g), static_cast<float>(pInfo->mColor.b),
                               static_cast<float>(pInfo->mColor.a), pInfo->mDistAtten.x, pInfo->mDistAtten.y, pInfo->mDistAtten.z};
 
-        Tracked<7>& rEntry = rState.tex.lightAttrs[pInfo];
+        Tracked<7>& rEntry = rState.tex.lightAttrs[ownerKey(pOwner, pInfo)];
         const bool steady = advance(rEntry, cur, rState.tick);
         if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
             return false;
@@ -252,7 +272,7 @@ namespace {
         return true;
     }
 
-    bool lerpMaterialLights(State& rState, J3DMaterial* pMaterial, camera_process_class* pCamera) {
+    bool lerpMaterialLights(State& rState, const void* pOwner, J3DMaterial* pMaterial, camera_process_class* pCamera) {
         if (pCamera == nullptr || pMaterial->getColorBlock() == nullptr) {
             return false;
         }
@@ -266,26 +286,26 @@ namespace {
         for (u32 i = 0; i < 8; i++) {
             J3DLightObj* pLight = pMaterial->getColorBlock()->getLight(i);
             if (pLight != nullptr) {
-                changed |= lerpLightPosition(rState, pLight->getLightInfo(), tickView, invTickView, pCamera->view.viewMtx);
-                changed |= lerpLightAttrs(rState, pLight->getLightInfo());
+                changed |= lerpLightPosition(rState, pOwner, pLight->getLightInfo(), tickView, invTickView, pCamera->view.viewMtx);
+                changed |= lerpLightAttrs(rState, pOwner, pLight->getLightInfo());
             }
         }
         return changed;
     }
 
-    bool lerpMaterialColors(State& rState, J3DMaterial* pMaterial) {
+    bool lerpMaterialColors(State& rState, const void* pOwner, J3DMaterial* pMaterial) {
         bool changed = false;
         for (u32 i = 0; i < 4; i++) {
             if (J3DGXColorS10* pColor = pMaterial->getTevColor(i)) {
-                changed |= lerpColor(rState, pColor, true);
+                changed |= lerpColor(rState, pOwner, pColor, true);
             }
             if (J3DGXColor* pColor = pMaterial->getTevKColor(i)) {
-                changed |= lerpColor(rState, pColor, false);
+                changed |= lerpColor(rState, pOwner, pColor, false);
             }
         }
         for (u32 i = 0; i < 2; i++) {
             if (J3DGXColor* pColor = pMaterial->getMatColor(i)) {
-                changed |= lerpColor(rState, pColor, false);
+                changed |= lerpColor(rState, pOwner, pColor, false);
             }
         }
         return changed;
@@ -315,7 +335,110 @@ namespace {
 
 }  // namespace
 
-void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_class* pCamera) {
+void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut) {
+    J3DModelData* pData = pModel->mModelData;
+    rOut.assign(pData->getMaterialNum(), MaterialSnapshot());
+    for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+        J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+        MaterialSnapshot& rSnap = rOut[i];
+        for (u32 j = 0; j < 4; j++) {
+            if (J3DGXColorS10* pColor = pMaterial->getTevColor(j)) {
+                rSnap.tevPresent[j] = true;
+                rSnap.tev[j][0] = pColor->r;
+                rSnap.tev[j][1] = pColor->g;
+                rSnap.tev[j][2] = pColor->b;
+                rSnap.tev[j][3] = pColor->a;
+            }
+            if (J3DGXColor* pColor = pMaterial->getTevKColor(j)) {
+                rSnap.kPresent[j] = true;
+                rSnap.k[j][0] = pColor->r;
+                rSnap.k[j][1] = pColor->g;
+                rSnap.k[j][2] = pColor->b;
+                rSnap.k[j][3] = pColor->a;
+            }
+        }
+        for (u32 j = 0; j < 2; j++) {
+            if (J3DGXColor* pColor = pMaterial->getMatColor(j)) {
+                rSnap.matPresent[j] = true;
+                rSnap.mat[j][0] = pColor->r;
+                rSnap.mat[j][1] = pColor->g;
+                rSnap.mat[j][2] = pColor->b;
+                rSnap.mat[j][3] = pColor->a;
+            }
+        }
+    }
+}
+
+namespace {
+
+void loadSnapshot(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot) {
+    J3DModelData* pData = pModel->mModelData;
+    if (rSnapshot.size() != pData->getMaterialNum()) {
+        return;
+    }
+
+    for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+        J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
+        const MaterialSnapshot& rSnap = rSnapshot[i];
+        for (u32 j = 0; j < 4; j++) {
+            if (J3DGXColorS10* pColor = pMaterial->getTevColor(j)) {
+                if (rSnap.tevPresent[j]) {
+                    ColorBackup backup;
+                    backup.pColor = pColor;
+                    backup.wide = true;
+                    backup.value[0] = pColor->r;
+                    backup.value[1] = pColor->g;
+                    backup.value[2] = pColor->b;
+                    backup.value[3] = pColor->a;
+                    rState.tex.colorBackups.push_back(backup);
+                    pColor->r = rSnap.tev[j][0];
+                    pColor->g = rSnap.tev[j][1];
+                    pColor->b = rSnap.tev[j][2];
+                    pColor->a = rSnap.tev[j][3];
+                }
+            }
+            if (J3DGXColor* pColor = pMaterial->getTevKColor(j)) {
+                if (rSnap.kPresent[j]) {
+                    ColorBackup backup;
+                    backup.pColor = pColor;
+                    backup.wide = false;
+                    backup.value[0] = pColor->r;
+                    backup.value[1] = pColor->g;
+                    backup.value[2] = pColor->b;
+                    backup.value[3] = pColor->a;
+                    rState.tex.colorBackups.push_back(backup);
+                    pColor->r = rSnap.k[j][0];
+                    pColor->g = rSnap.k[j][1];
+                    pColor->b = rSnap.k[j][2];
+                    pColor->a = rSnap.k[j][3];
+                }
+            }
+        }
+        for (u32 j = 0; j < 2; j++) {
+            if (J3DGXColor* pColor = pMaterial->getMatColor(j)) {
+                if (rSnap.matPresent[j]) {
+                    ColorBackup backup;
+                    backup.pColor = pColor;
+                    backup.wide = false;
+                    backup.value[0] = pColor->r;
+                    backup.value[1] = pColor->g;
+                    backup.value[2] = pColor->b;
+                    backup.value[3] = pColor->a;
+                    rState.tex.colorBackups.push_back(backup);
+                    pColor->r = rSnap.mat[j][0];
+                    pColor->g = rSnap.mat[j][1];
+                    pColor->b = rSnap.mat[j][2];
+                    pColor->a = rSnap.mat[j][3];
+                }
+            }
+        }
+    }
+}
+
+}  // namespace
+
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera) {
+    loadSnapshot(rState, pModel, rSnapshot);
     const bool diff = usesDiffDisplayList(pModel);
     J3DModelData* pData = pModel->mModelData;
     j3dSys.setModel(pModel);
@@ -334,10 +457,10 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_cla
         if (lerpMaterialTexMtx(rState, pMaterial, water, cloudShadow)) {
             materialChanged = true;
         }
-        if (lerpMaterialColors(rState, pMaterial)) {
+        if (lerpMaterialColors(rState, pModel, pMaterial)) {
             materialChanged = true;
         }
-        if (lerpMaterialLights(rState, pMaterial, pCamera)) {
+        if (lerpMaterialLights(rState, pModel, pMaterial, pCamera)) {
             materialChanged = true;
         }
 
@@ -352,14 +475,21 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_cla
     }
 
     if (diff) {
+        for (u16 i = 0; i < pData->getMaterialNum(); i++) {
+            J3DMatPacket* pPacket = pModel->getMatPacket(i);
+            if (pPacket != nullptr && pPacket->getDisplayListObj() != nullptr) {
+                backupDisplayList(rState, pPacket->getDisplayListObj());
+            }
+        }
         rebuildDiff(pModel);
-        rState.tex.posed.push_back(pModel);
         return;
     }
 
     for (u16 index : changedMaterials) {
-        if (rebuildMaterialDL(pModel, index)) {
-            rState.tex.rebuilt.push_back({pModel, index});
+        J3DMatPacket* pPacket = pModel->getMatPacket(index);
+        if (pPacket != nullptr && pPacket->getDisplayListObj() != nullptr) {
+            backupDisplayList(rState, pPacket->getDisplayListObj());
+            rebuildMaterialDL(pModel, index);
         }
     }
 }
@@ -377,7 +507,8 @@ void restoreTexMtx(State& rState) {
     rState.tex.infoBackups.clear();
     rState.tex.waterMtx.clear();
 
-    for (const ColorBackup& rBackup : rState.tex.colorBackups) {
+    for (auto it = rState.tex.colorBackups.rbegin(); it != rState.tex.colorBackups.rend(); ++it) {
+        const ColorBackup& rBackup = *it;
         if (rBackup.wide) {
             J3DGXColorS10* pWide = static_cast<J3DGXColorS10*>(rBackup.pColor);
             pWide->r = rBackup.value[0];
@@ -401,15 +532,16 @@ void restoreTexMtx(State& rState) {
     }
     rState.tex.lightBackups.clear();
 
-    for (J3DModel* pModel : rState.tex.posed) {
-        rebuildDiff(pModel);
+    for (DisplayListBackup& rBackup : rState.tex.dlBackups) {
+        J3DDisplayListObj* pObj = rBackup.pObj;
+        if (pObj->mpDisplayList[0] != rBackup.pBuffer) {
+            pObj->swapBuffer();
+        }
+        std::memcpy(pObj->mpDisplayList[0], rBackup.bytes.data(), rBackup.bytes.size());
+        pObj->mSize = rBackup.size;
+        DCStoreRange(pObj->mpDisplayList[0], rBackup.size);
     }
-    rState.tex.posed.clear();
-
-    for (const MaterialRebuild& rRebuild : rState.tex.rebuilt) {
-        rebuildMaterialDL(rRebuild.pModel, rRebuild.index);
-    }
-    rState.tex.rebuilt.clear();
+    rState.tex.dlBackups.clear();
 }
 
 }  // namespace cr::interp::detail

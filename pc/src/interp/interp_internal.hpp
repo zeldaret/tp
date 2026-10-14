@@ -33,7 +33,17 @@ constexpr float kCameraJumpDist = 1000.0f;
 constexpr float kCameraMinQuatDot = 0.92f;
 constexpr float kCameraJumpFovy = 15.0f;
 
+struct MaterialSnapshot {
+    bool tevPresent[4] = {};
+    s16 tev[4][4] = {};
+    bool kPresent[4] = {};
+    u8 k[4][4] = {};
+    bool matPresent[2] = {};
+    u8 mat[2][4] = {};
+};
+
 struct ModelEntry {
+    std::vector<MaterialSnapshot> materials;
     std::vector<Xform> cur;
     std::vector<Xform> prev;
     float curScale[3] = {1.0f, 1.0f, 1.0f};
@@ -259,15 +269,16 @@ struct MatrixState {
     bool suppressed = false;
 };
 
-struct MaterialRebuild {
-    J3DModel* pModel;
-    u16 index;
+struct DisplayListBackup {
+    J3DDisplayListObj* pObj;
+    void* pBuffer;
+    u32 size;
+    std::vector<u8> bytes;
 };
 
 struct TexMtxState {
     std::unordered_map<const void*, SrtEntry> srts;
-    std::vector<J3DModel*> posed;
-    std::vector<MaterialRebuild> rebuilt;
+    std::vector<DisplayListBackup> dlBackups;
     std::vector<TexMtxBackup> backups;
     std::vector<InfoBackup> infoBackups;
     std::unordered_set<const void*> waterMtx;
@@ -358,7 +369,8 @@ void restoreModels(State& rState);
 
 const float* resolveTracked(State& rState, const void* pKey, const float* pData, float jumpDist, float distScale, float* pScratch);
 
-void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, camera_process_class* pCamera);
+void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut);
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera);
 void restoreTexMtx(State& rState);
 
 }  // namespace cr::interp::detail
