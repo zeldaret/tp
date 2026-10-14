@@ -6,36 +6,8 @@
 #include "JSystem/JMath/JMATrigonometric.h"
 #include <dolphin/base/PPCArch.h>
 
-#if PLATFORM_PC
-#include <cstring>
-
-static inline u32 J3DClusterSwap32(u32 v) {
-    return (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
-}
-
-static inline f32 J3DClusterLoadBE(const f32* p) {
-    u32 raw;
-    memcpy(&raw, p, sizeof(raw));
-    raw = J3DClusterSwap32(raw);
-    f32 out;
-    memcpy(&out, &raw, sizeof(out));
-    return out;
-}
-
-static inline void J3DClusterStoreBE(f32* p, f32 v) {
-    u32 raw;
-    memcpy(&raw, &v, sizeof(raw));
-    raw = J3DClusterSwap32(raw);
-    memcpy(p, &raw, sizeof(raw));
-}
-
-// ENDIAN: j3d vertex arrays stay big endian, swap on access
-#define J3D_CLUSTER_LOAD_ARRAY(p) J3DClusterLoadBE(p)
-#define J3D_CLUSTER_STORE_ARRAY(p, v) J3DClusterStoreBE(p, v)
-#else
 #define J3D_CLUSTER_LOAD_ARRAY(p) (*(p))
 #define J3D_CLUSTER_STORE_ARRAY(p, v) (void)(*(p) = (v))
-#endif
 
 J3DDeformData::J3DDeformData() {
     mClusterNum = 0;

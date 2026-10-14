@@ -17,12 +17,7 @@ int daSetBgObj_c::CreateInit() {
     };
 
     u16* spec_data_p = (u16*)dComIfG_getObjectRes(mArcName, l_specName);
-#if PLATFORM_PC
-    const u8* spec_bytes = (const u8*)spec_data_p;
-    u16 spec_type = (u16)((spec_bytes[0] << 8) | spec_bytes[1]);
-#else
     u16 spec_type = *spec_data_p;
-#endif
     fopAcM_create(l_bg_profName[spec_type], fopAcM_GetParam(this), &current.pos,
                   fopAcM_GetRoomNo(this), &current.angle, &scale, -1);
 

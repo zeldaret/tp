@@ -16,13 +16,7 @@ daObjFlag_c::M_attrs const daObjFlag_c::M_attr = {
 };
 
 void daObjFlag_c::create_init() {
-#if PLATFORM_PC
-    const u8* spec_bytes =
-        (const u8*)dComIfG_getObjectRes(daSetBgObj_c::getArcName(this), "spec.dat");
-    field_0x5dc = (u32)((spec_bytes[2] << 8) | spec_bytes[3]);
-#else
     field_0x5dc = (*(u32*)dComIfG_getObjectRes(daSetBgObj_c::getArcName(this), "spec.dat")) & 0xffff;
-#endif
     mPos = cXyz(current.pos.x, current.pos.y + field_0x5dc, current.pos.z);
     mFlagJoints[0].mRv = (short)(cM_rnd() * 65535.0f);
     mFlagJoints[1].mRv = (short)(cM_rnd() * 65535.0f);

@@ -10,6 +10,10 @@
 #include "JSystem/JAudio2/JAISeq.h"
 #include "Z2AudioLib/SpotName.h"
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 Z2SeqMgr::Z2SeqMgr() : JASGlobalInstance<Z2SeqMgr>(true) {
     mMainBgmMaster.forceIn();
     mSubBgmMaster.forceIn();
@@ -1900,6 +1904,11 @@ void Z2SeqMgr::startBattleBgm(bool isFadeIn) {
     if (mFlags.mBattleBgmOff) {
         return;
     }
+#ifdef PLATFORM_PC
+    if (Config::enhancements.disable_lament_battle_music.value && getMainBgmID() == Z2BGM_MIDNA_SOS) {
+        return;
+    }
+#endif
     if (!Z2GetSceneMgr()->isSceneExist()) {
         return;
     }

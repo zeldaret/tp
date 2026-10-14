@@ -10,6 +10,10 @@
 #include "d/d_msg_object.h"
 #include "d/d_s_menu.h"
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 s16 daAlink_c::getFreezeR() const {
     return mpHIO->mDamage.m.mFreezeR;
 }
@@ -172,7 +176,11 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
         i_dmgAmount++;
     }
 
+#if PLATFORM_PC
+    if (checkWolf() && !Config::enhancements.retain_wolf_sense) {
+#else
     if (checkWolf()) {
+#endif
         offWolfEyeUp();
     }
 

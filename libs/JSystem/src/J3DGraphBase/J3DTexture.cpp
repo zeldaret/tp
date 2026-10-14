@@ -9,15 +9,6 @@ void J3DTexture::loadGX(u16 idx, GXTexMapID texMapID) const {
 
     ResTIMG* timg = getResTIMG(idx);
 
-#if PLATFORM_PC
-    if (timg->width == 0 || timg->height == 0)
-        return;
-    if (timg->indexTexture) {
-        GXLoadTlut(&mpTlutObj[idx], (GXTlut)texMapID);
-        GXInitTexObjTlut(&mpTexObj[idx], (GXTlut)texMapID);
-    }
-    GXLoadTexObj(&mpTexObj[idx], texMapID);
-#else
     GXTexObj texObj;
     GXTlutObj tlutObj;
 
@@ -41,37 +32,7 @@ void J3DTexture::loadGX(u16 idx, GXTexMapID texMapID) const {
                     timg->LODBias * kLODBiasScale, timg->biasClamp, timg->doEdgeLOD,
                     (GXAnisotropy)timg->maxAnisotropy);
     GXLoadTexObj(&texObj, texMapID);
-#endif
 }
-
-#if PLATFORM_PC
-void J3DTexture::loadGXTexObj(u16 idx) {
-    J3D_ASSERT_RANGE(29, idx < mNum);
-    ResTIMG* timg = getResTIMG(idx);
-
-    GXTlutObj& tlutObj = mpTlutObj[idx];
-    GXTexObj& texObj = mpTexObj[idx];
-
-    if (!timg->indexTexture) {
-        GXInitTexObj(&texObj, mpImgDataPtr[idx], timg->width, timg->height,
-                     (GXTexFmt)timg->format, (GXTexWrapMode)timg->wrapS, (GXTexWrapMode)timg->wrapT,
-                     timg->mipmapEnabled);
-    } else {
-        GXInitTexObjCI(&texObj, mpImgDataPtr[idx], timg->width, timg->height,
-                       (GXCITexFmt)timg->format, (GXTexWrapMode)timg->wrapS,
-                       (GXTexWrapMode)timg->wrapT, timg->mipmapEnabled, GX_TLUT0);
-        GXInitTlutObj(&tlutObj, mpTlutDataPtr[idx], (GXTlutFmt)timg->colorFormat,
-                      timg->numColors);
-    }
-
-    const f32 kLODClampScale = 1.0f / 8.0f;
-    const f32 kLODBiasScale = 1.0f / 100.0f;
-    GXInitTexObjLOD(&texObj, (GXTexFilter)timg->minFilter, (GXTexFilter)timg->magFilter,
-                    timg->minLOD * kLODClampScale, timg->maxLOD * kLODClampScale,
-                    timg->LODBias * kLODBiasScale, timg->biasClamp, timg->doEdgeLOD,
-                    (GXAnisotropy)timg->maxAnisotropy);
-}
-#endif
 
 void J3DTexture::entryNum(u16 num) {
     J3D_ASSERT_NONZEROARG(79, num != 0);
@@ -79,17 +40,6 @@ void J3DTexture::entryNum(u16 num) {
     mNum = num;
     mpRes = JKR_NEW_ARRAY(ResTIMG, num);
     J3D_ASSERT_ALLOCMEM(83, mpRes != NULL);
-
-#if PLATFORM_PC
-    delete[] mpTexObj;
-    delete[] mpTlutObj;
-    delete[] mpImgDataPtr;
-    delete[] mpTlutDataPtr;
-    mpTexObj = new GXTexObj[num]();
-    mpTlutObj = new GXTlutObj[num]();
-    mpImgDataPtr = new u8*[num]();
-    mpTlutDataPtr = new u8*[num]();
-#endif
 
     for (int i = 0; i < mNum; i++) {
         mpRes[i].paletteOffset = 0;
@@ -105,33 +55,15 @@ void J3DTexture::addResTIMG(u16 newNum, const ResTIMG* newRes) {
 
     u16 oldNum = mNum;
     ResTIMG* oldRes = mpRes;
-#if PLATFORM_PC
-    u8** oldImg = mpImgDataPtr;
-    u8** oldPal = mpTlutDataPtr;
-    mpImgDataPtr = NULL;
-    mpTlutDataPtr = NULL;
-#endif
 
     entryNum(mNum + newNum);
 
     for (u16 i = 0; i < oldNum; i++) {
-#if PLATFORM_PC
-        mpRes[i] = oldRes[i];
-        mpImgDataPtr[i] = oldImg[i];
-        mpTlutDataPtr[i] = oldPal[i];
-        loadGXTexObj(i);
-#else
         setResTIMG(i, oldRes[i]);
-#endif
     }
 
     const ResTIMG* actualNewRes = newRes + oldNum;
     for (u16 i = oldNum; i < mNum; i++) {
         setResTIMG(i, actualNewRes[i - oldNum]);
     }
-
-#if PLATFORM_PC
-    delete[] oldImg;
-    delete[] oldPal;
-#endif
 }
