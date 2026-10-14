@@ -209,6 +209,9 @@ void J2DPane::changeUseTrans(J2DPane* p_pane) {
 }
 
 J2DPane::~J2DPane() {
+#if PLATFORM_PC
+    cr::interp::forgetPane(this);
+#endif
     JSUTreeIterator<J2DPane> iterator = mPaneTree.getFirstChild();
     for (; iterator != mPaneTree.getEndChild();) {
         JKR_DELETE((iterator++).getObject());

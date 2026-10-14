@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include <JSystem/J2DGraph/J2DPane.h>
+
 namespace cr::interp {
 
 using namespace detail;
@@ -24,15 +26,19 @@ namespace {
         }
 
         auto found = scoped ? rState.pane.snaps.end() : rState.pane.snaps.find(pPane);
-        if (found != rState.pane.snaps.end() && found->second.jumpTick == tick) {
-            const PaneSnap& rJump = found->second;
-            if (std::sqrt(translationDistSq(prev, cur)) > rJump.jumpTrans) {
+        auto policy = scoped ? rState.pane.policies.end() : rState.pane.policies.find(pPane);
+        const bool tickJump = found != rState.pane.snaps.end() && found->second.jumpTick == tick;
+        const bool policyJump = policy != rState.pane.policies.end() && policy->second.hasJump;
+        if (tickJump || policyJump) {
+            const float jumpTrans = tickJump ? found->second.jumpTrans : policy->second.jumpTrans;
+            const float jumpScale = tickJump ? found->second.jumpScale : policy->second.jumpScale;
+            if (std::sqrt(translationDistSq(prev, cur)) > jumpTrans) {
                 return pLocal;
             }
             for (int col = 0; col < 2; col++) {
                 const float prevLen = std::sqrt(rEntry.prev[col] * rEntry.prev[col] + rEntry.prev[4 + col] * rEntry.prev[4 + col]);
                 const float curLen = std::sqrt(rEntry.cur[col] * rEntry.cur[col] + rEntry.cur[4 + col] * rEntry.cur[4 + col]);
-                if (std::fabs(curLen - prevLen) > rJump.jumpScale * std::max(prevLen, curLen)) {
+                if (std::fabs(curLen - prevLen) > jumpScale * std::max(prevLen, curLen)) {
                     return pLocal;
                 }
             }
@@ -40,7 +46,9 @@ namespace {
 
         lerpXform(prev, cur, rState.drawAlpha, pScratch);
 
-        if (found != rState.pane.snaps.end() && found->second.lockTick == tick) {
+        const bool tickLock = found != rState.pane.snaps.end() && found->second.lockTick == tick;
+        const bool policyLock = policy != rState.pane.policies.end() && policy->second.lockPosition;
+        if (tickLock || policyLock) {
             pScratch[3] = rEntry.cur[3];
             pScratch[7] = rEntry.cur[7];
             pScratch[11] = rEntry.cur[11];
@@ -284,6 +292,82 @@ void lockPanePosition(const void* pPane) {
     }
 
     rState.pane.snaps[pPane].lockTick = rState.tick;
+}
+
+float resolveAnmFrame(const void* pAnm, float frame) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.drawing) {
+        return frame;
+    }
+
+    uint8_t& rCalls = rState.pane.anmCalls[pAnm];
+    const uint64_t index = rCalls < 255 ? rCalls++ : 255;
+    Tracked<1>& rEntry = rState.pane.anm[(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(pAnm)) << 8) | index];
+    const bool steady = advance(rEntry, &frame, rState.tick);
+    if (!rState.inDraw || !steady) {
+        return frame;
+    }
+
+    const float delta = rEntry.cur[0] - rEntry.prev[0];
+    if (delta <= 0.0f || delta > kAnmMaxStep) {
+        return frame;
+    }
+    return rEntry.prev[0] + delta * rState.drawAlpha;
+}
+
+void setPanePolicy(const void* pPane, float transThreshold, float scaleRatio) {
+    PanePolicy& rPolicy = state().pane.policies[pPane];
+    rPolicy.hasJump = true;
+    rPolicy.jumpTrans = transThreshold;
+    rPolicy.jumpScale = scaleRatio;
+}
+
+void setPaneTreePolicy(J2DPane* pRoot, float transThreshold, float scaleRatio) {
+    if (pRoot == nullptr) {
+        return;
+    }
+
+    setPanePolicy(pRoot, transThreshold, scaleRatio);
+    for (J2DPane* pChild = pRoot->getFirstChildPane(); pChild != nullptr; pChild = pChild->getNextChildPane()) {
+        setPaneTreePolicy(pChild, transThreshold, scaleRatio);
+    }
+}
+
+void setPaneLockPolicy(const void* pPane) {
+    state().pane.policies[pPane].lockPosition = true;
+}
+
+void forgetPane(const void* pPane) {
+    State& rState = state();
+    rState.pane.policies.erase(pPane);
+    rState.pane.snaps.erase(pPane);
+}
+
+void restoreDrawState(void* pObject, unsigned size) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.drawing || pObject == nullptr || size == 0) {
+        return;
+    }
+
+    char stackProbe;
+    const intptr_t stackDist = reinterpret_cast<intptr_t>(pObject) - reinterpret_cast<intptr_t>(&stackProbe);
+    if (stackDist > -(1 << 20) && stackDist < (1 << 20)) {
+        return;
+    }
+
+    uint8_t& rCalls = rState.drawState.calls[pObject];
+    const uint64_t index = rCalls < 255 ? rCalls++ : 255;
+    DrawSnapshot& rSnap = rState.drawState.snaps[(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(pObject)) << 8) | index];
+    unsigned char* pBytes = static_cast<unsigned char*>(pObject);
+    if (!rState.replay) {
+        rSnap.bytes.assign(pBytes, pBytes + size);
+        rSnap.tick = rState.tick;
+        return;
+    }
+
+    if (rSnap.tick == rState.tick && rSnap.bytes.size() == size) {
+        std::memcpy(pBytes, rSnap.bytes.data(), size);
+    }
 }
 
 }  // namespace cr::interp

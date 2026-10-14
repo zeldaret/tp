@@ -1332,7 +1332,7 @@ void dMeter2Draw_c::initButtonCross() {
 
 void dMeter2Draw_c::playPikariBckAnimation(f32 i_frame) {
     mpPikariParent->getPanePtr()->setAnimation(mPikariBck);
-    mPikariBck->setFrame(i_frame);
+    mPikariBck->setFrameDirect(i_frame);
     mpPikariParent->getPanePtr()->animationTransform();
     mpPikariParent->getPanePtr()->setAnimation((J2DAnmTransformKey*)NULL);
 }
@@ -1345,7 +1345,7 @@ void dMeter2Draw_c::setPikariBpkAnimation(J2DAnmColor* i_bpk) {
 
 void dMeter2Draw_c::playPikariBpkAnimation(f32 i_frame) {
     setPikariBpkAnimation(mPikariBpk);
-    mPikariBpk->setFrame(i_frame);
+    mPikariBpk->setFrameDirect(i_frame);
     mpPikariScreen->animation();
     setPikariBpkAnimation(NULL);
 }
@@ -1425,7 +1425,7 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
         *i_framep = 0.0f;
     } else {
 #if PLATFORM_PC
-        if (!cr::interp::isReplayDraw()) {
+        cr::interp::restoreDrawState(i_framep, sizeof(*i_framep));
 #endif
         *i_framep += param_8;
         if (*i_framep > var_f31) {
@@ -1442,8 +1442,6 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
             mDoAud_seStart(Z2SE_SY_ITEM_COMBINE_ICON, NULL, 0, 0);
         }
 #if PLATFORM_PC
-        }
-
         if (cr::interp::isEnabled() && *i_framep <= 0.0f) {
             return;
         }

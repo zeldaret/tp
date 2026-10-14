@@ -50,6 +50,21 @@ struct ModelEntry {
     uint32_t snapTick = kInvalidTick;
     const void* shapeA = nullptr;
     const void* shapeB = nullptr;
+    std::vector<float> curPos;
+    std::vector<float> prevPos;
+    std::vector<float> curNrm;
+    std::vector<float> prevNrm;
+    uint32_t deformTick = kInvalidTick;
+    uint32_t deformPrevTick = kInvalidTick;
+    float deformFrame = -1.0f;
+    float deformPrevFrame = -1.0f;
+    bool deformSnap = false;
+};
+
+struct DeformBackup {
+    J3DModel* pModel;
+    void* pPos;
+    void* pNrm;
 };
 
 constexpr float kMtxJumpDist = 300.0f;
@@ -61,6 +76,7 @@ constexpr float kPaneScaleSnapRatio = 0.02f;
 constexpr float kExplicitDimsJumpDist = 400.0f;
 constexpr float kExplicitSizeJumpRatio = 0.5f;
 constexpr float kKeyedJumpDist = 1000.0f;
+constexpr float kAnmMaxStep = 8.0f;
 constexpr float kRibbonJumpDist = 300.0f;
 
 template <size_t N>
@@ -103,6 +119,12 @@ struct PaneSnap {
     uint32_t skipTick = kInvalidTick;
     float jumpTrans = 0.0f;
     float jumpScale = 0.0f;
+};
+struct PanePolicy {
+    float jumpTrans = 0.0f;
+    float jumpScale = 0.0f;
+    bool hasJump = false;
+    bool lockPosition = false;
 };
 using SrtEntry = Tracked<5>;
 
@@ -219,6 +241,7 @@ struct ModelState {
     std::unordered_map<J3DModel*, ModelEntry> entries;
     std::vector<J3DModel*> viewed;
     std::vector<J3DModel*> posed;
+    std::vector<DeformBackup> deformed;
     bool item3D = false;
 };
 
@@ -252,6 +275,9 @@ struct TexMtxState {
 struct PaneState {
     std::unordered_map<uint64_t, PaneEntry> local;
     std::unordered_map<const void*, PaneSnap> snaps;
+    std::unordered_map<const void*, PanePolicy> policies;
+    std::unordered_map<uint64_t, Tracked<1>> anm;
+    std::unordered_map<const void*, uint8_t> anmCalls;
     std::unordered_map<const void*, uint8_t> calls;
     std::unordered_map<const void*, uint8_t> localCalls;
     std::unordered_map<const void*, ExplicitFrame> explicitFrames;
@@ -275,6 +301,16 @@ struct ParticleTrack {
 
 constexpr float kParticleJumpDist = 200.0f;
 
+struct DrawSnapshot {
+    std::vector<unsigned char> bytes;
+    uint32_t tick = 0;
+};
+
+struct DrawStateStore {
+    std::unordered_map<uint64_t, DrawSnapshot> snaps;
+    std::unordered_map<const void*, uint8_t> calls;
+};
+
 struct EffectState {
     std::unordered_map<const void*, ParticleTrack> particles;
     std::deque<std::vector<unsigned char>> scratch;
@@ -295,6 +331,7 @@ struct State {
     TexMtxState tex;
     PaneState pane;
     EffectState fx;
+    DrawStateStore drawState;
 };
 
 State& state();

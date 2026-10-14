@@ -138,6 +138,19 @@ void dMenu_Collect2D_c::_create() {
     screenSet();
     initialize();
     setHIO(true);
+
+#if PLATFORM_PC
+    for (int i = 0; i < 7; i++) {
+        for (int j = 0; j < 6; j++) {
+            if (getItemTag(i, j, true) != 0) {
+                J2DPane* pItem = mpScreen->search(getItemTag(i, j, true));
+                if (pItem != NULL) {
+                    cr::interp::setPanePolicy(pItem, 1.0e9f, 0.005f);
+                }
+            }
+        }
+    }
+#endif
 }
 
 void dMenu_Collect2D_c::_delete() {
@@ -2130,16 +2143,6 @@ void dMenu_Collect2D_c::_draw() {
 #if PLATFORM_PC
     cr::render::ortho::correctScale(mpButtonsParent);
     cr::render::letterbox::draw();
-    for (int i = 0; i < 7; i++) {
-        for (int j = 0; j < 6; j++) {
-            if (getItemTag(i, j, true) != 0) {
-                J2DPane* pItem = mpScreen->search(getItemTag(i, j, true));
-                if (pItem != NULL) {
-                    cr::interp::markPaneJump(pItem, 1.0e9f, 0.005f);
-                }
-            }
-        }
-    }
 #endif
     mpScreen->draw(0.0f, 0.0f, grafPort);
 

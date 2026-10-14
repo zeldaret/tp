@@ -1,4 +1,7 @@
 #include "Z2AudioLib/Z2SeMgr.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "Z2AudioLib/Z2Audience.h"
 #include "Z2AudioLib/Z2Calc.h"
 #include "Z2AudioLib/Z2LinkMgr.h"
@@ -119,6 +122,12 @@ bool Z2SeMgr::seStart(JAISoundID soundID, const Vec* posPtr, u32 param_2, s8 rev
     if (soundID == 0xFFFFFFFF) {
         return false;
     }
+
+#if PLATFORM_PC
+    if (cr::interp::isReplayDraw()) {
+        return false;
+    }
+#endif
 
     if (param_8 != 1) {
         switch (soundID) {

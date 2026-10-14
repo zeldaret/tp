@@ -199,6 +199,11 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
 
     mPositionY = 0.0f;
     mPositionX = 0.0f;
+
+#if PLATFORM_PC
+    cr::interp::setPaneTreePolicy(mpScreen, 6.0f, 0.08f);
+    cr::interp::setPaneLockPolicy(mpPaneMgr->getPanePtr());
+#endif
 }
 
 
@@ -247,20 +252,9 @@ dSelect_cursor_c::~dSelect_cursor_c() {
     }
 }
 
-#if PLATFORM_PC
-static void markCursorPanes(J2DPane* pPane) {
-    cr::interp::markPaneJump(pPane, 6.0f, 0.08f);
-    for (J2DPane* pChild = pPane->getFirstChildPane(); pChild != NULL; pChild = pChild->getNextChildPane()) {
-        markCursorPanes(pChild);
-    }
-}
-#endif
-
 void dSelect_cursor_c::draw() {
     mpPaneMgr->getAlphaRate();
 #if PLATFORM_PC
-    markCursorPanes(mpScreen);
-    cr::interp::lockPanePosition(mpPaneMgr->getPanePtr());
     if (!cr::interp::isReplayDraw())
 #endif
     {

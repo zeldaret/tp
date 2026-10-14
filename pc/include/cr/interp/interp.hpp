@@ -4,6 +4,7 @@
 
 class J3DModel;
 class JPABaseEmitter;
+class J2DPane;
 
 namespace cr::interp {
 
@@ -49,6 +50,13 @@ void setExplicitKey(unsigned key);
 void setDrawScope(unsigned scope);
 void clearDrawScope();
 void setMatrixInterpSuppressed(bool suppressed);
+
+void restoreDrawState(void* pObject, unsigned size);
+float resolveAnmFrame(const void* pAnm, float frame);
+void setPanePolicy(const void* pPane, float transThreshold, float scaleRatio);
+void setPaneTreePolicy(J2DPane* pRoot, float transThreshold, float scaleRatio);
+void setPaneLockPolicy(const void* pPane);
+void forgetPane(const void* pPane);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);
 void endEmitterDraw();

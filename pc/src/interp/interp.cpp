@@ -25,11 +25,14 @@ namespace {
         rState.matrix.tracked.clear();
         rState.pane.local.clear();
         rState.pane.snaps.clear();
+        rState.pane.anm.clear();
+        rState.drawState.snaps.clear();
         rState.pane.sequenced.clear();
         rState.pane.explicitFrames.clear();
         rState.tex.srts.clear();
         rState.model.viewed.clear();
         rState.model.posed.clear();
+        rState.model.deformed.clear();
         rState.tex.posed.clear();
         rState.tex.backups.clear();
         rState.tex.infoBackups.clear();
@@ -82,6 +85,8 @@ void endTick() {
     pruneStale(rState.matrix.tracked, tick);
     pruneStale(rState.pane.local, tick);
     pruneStale(rState.pane.sequenced, tick);
+    pruneStale(rState.pane.anm, tick);
+    pruneStale(rState.drawState.snaps, tick);
     pruneStale(rState.pane.explicitFrames, tick);
     pruneStale(rState.tex.srts, tick);
     pruneStale(rState.tex.colors, tick);
@@ -101,6 +106,8 @@ void beginDraw(float alpha, bool ticked) {
     rState.drawing = rState.enabled.load(std::memory_order_relaxed);
     rState.pane.calls.clear();
     rState.pane.localCalls.clear();
+    rState.pane.anmCalls.clear();
+    rState.drawState.calls.clear();
     rState.pane.pendingKey = 0;
     std::memset(rState.pane.sequenceCalls, 0, sizeof(rState.pane.sequenceCalls));
 
