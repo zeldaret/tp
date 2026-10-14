@@ -28,6 +28,7 @@
 #if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
 #include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/viewport.hpp"
 #endif
 
 #if (PLATFORM_WII || PLATFORM_SHIELD)
@@ -947,8 +948,22 @@ void dMenu_DmapBg_c::draw() {
         Mtx mtx;
         Vec local_200 = pane.getGlobalVtx(center_pane, &mtx, 0, false, 0);
         Vec local_20c = pane.getGlobalVtx(center_pane, &mtx, 3, false, 0);
+#if PLATFORM_PC
+    if (Config::display.scale_menus) {
+        cr::render::viewport::scissorInPort(grafContext,
+            local_200.x, local_200.y,
+            local_20c.x - local_200.x, local_20c.y - local_200.y);
+    } else {
+        cr::render::viewport::scissorInPort(grafContext,
+            (local_200.x - mDoGph_gInf_c::getMinXF()) / dVar21,
+            local_200.y / dVar16,
+            (local_20c.x - local_200.x) / dVar21,
+            (local_20c.y - local_200.y) / dVar16);
+    }
+#else
         grafContext->scissor(((local_200.x - mDoGph_gInf_c::getMinXF()) / dVar21), ((local_200.y / dVar16) / dVar16),
                              ((local_20c.x - local_200.x) / dVar21), 2.0f + (local_20c.y - local_200.y));
+#endif
         grafContext->setScissor();
 
         f32 dVar17 = field_0xd8c / 255.0f;
