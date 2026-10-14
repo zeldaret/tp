@@ -26,7 +26,8 @@
 #include "d/d_msg_scrn_arrow.h"
 
 #if PLATFORM_PC
-#include "cr/core/render/ortho.hpp"
+#include "cr/core/render/letterbox.hpp"
+
 #endif
 
 typedef void (dMenu_ItemExplain_c::*initFunc)();
@@ -331,11 +332,9 @@ void dMenu_ItemExplain_c::draw(J2DOrthoGraph* i_graph) {
         mpLabel->paneTrans(g_ringHIO.mItemDescTitlePosX, g_ringHIO.mItemDescTitlePosY);
         if (mpBackTex != NULL) {
 #if PLATFORM_PC
-            cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
-#endif
+            cr::render::letterbox::draw(mpBackTex);            
+#else
             mpBackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, false, false, false);
-#if PLATFORM_PC
-            cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
 #endif
         }
         if (field_0xc8 != field_0xd0) {
