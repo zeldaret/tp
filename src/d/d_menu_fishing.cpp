@@ -19,6 +19,7 @@
 #if PLATFORM_PC
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/ortho.hpp"
+#include "d/d_lib.h"
 #endif
 
 typedef void (dMenu_Fishing_c::*initFunc)();
@@ -36,6 +37,9 @@ dMenu_Fishing_c::dMenu_Fishing_c(JKRExpHeap* i_heap, STControl* i_stick, CSTCont
     mpArchive = 0;
     mpMount = 0;
     mpStick = i_stick;
+#if PLATFORM_PC
+    if (mpStick != nullptr) mpStick->setUseDPad(true);
+#endif
     mpCStick = i_cStick;
     mStatus = READY_OPEN;
     mProcess = 0;

@@ -46,6 +46,9 @@ dMenu_Insect_c::dMenu_Insect_c(JKRExpHeap* i_heap, STControl* i_stick, CSTContro
     mpArchive = NULL;
     mpMount = NULL;
     mpStick = i_stick;
+#if PLATFORM_PC
+    if (mpStick != nullptr) mpStick->setUseDPad(true);
+#endif
     mpCStick = i_cstick;
     mStatus = 1;
     field_0xf3 = 0;

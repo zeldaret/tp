@@ -74,6 +74,9 @@ static processFunc process[] = {
 dMenu_Collect2D_c::dMenu_Collect2D_c(JKRExpHeap* param_0, STControl* param_1, CSTControl* param_2) {
     mpHeap = param_0;
     mpStick = param_1;
+#if PLATFORM_PC
+    if (mpStick != nullptr) mpStick->setUseDPad(true);
+#endif
     mpCStick = param_2;
     field_0xc = NULL;
     mIsWolf = daPy_py_c::checkNowWolf();

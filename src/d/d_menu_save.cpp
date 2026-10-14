@@ -120,7 +120,9 @@ dMenu_save_c::dMenu_save_c() {
 
 void dMenu_save_c::_create() {
     stick = JKR_NEW STControl(2, 2, 1, 1, 0.9f, 0.5f, 0, 0x2000);
-
+#if PLATFORM_PC
+    stick->setUseDPad(true);
+#endif
     if (mUseType == TYPE_DEFAULT || mUseType == TYPE_WHITE_EVENT || mUseType == TYPE_BLACK_EVENT) {
         mpMount =
             mDoDvdThd_mountArchive_c::create("/res/Layout/saveres.arc", 0, mDoExt_getJ2dHeap());
