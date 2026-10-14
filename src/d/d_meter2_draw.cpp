@@ -1449,8 +1449,7 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
         f32 play_frame = *i_framep;
         if (cr::interp::isEnabled() && param_8 > 0.0f && play_frame >= param_8) {
             const f32 blended = play_frame - param_8 * (1.0f - cr::interp::drawAlpha());
-            const bool looping = param_9 == 1 || param_9 == 2 || param_9 == 3;
-            play_frame = (looping && play_frame >= 18.0f) ? std::max(blended, 18.0f) : blended;
+            play_frame = play_frame >= 18.0f ? std::max(blended, 18.0f) : blended;
         }
 
         playPikariBckAnimation(play_frame);
@@ -1473,6 +1472,14 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
             static_cast<J2DPicture*>(mpPikariScreen->search(MULTI_CHAR('moyabs')))
                 ->setBlackWhite(i_moyabsBlack, i_moyabsWhite);
         }
+
+#if PLATFORM_PC
+        cr::interp::skipPaneInterp(mpPikariScreen);
+        cr::interp::skipPaneInterp(mpPikariParent->getPanePtr());
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moya00')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moyabs')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('pika00')));
+#endif
 
         if (param_9 != 4) {
             static_cast<J2DPicture*>(mpPikariScreen->search(MULTI_CHAR('pika00')))
