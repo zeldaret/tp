@@ -360,6 +360,8 @@ void daMant_packet_c::draw() {
     }
     DCStoreRangeNoSync(drawPos, 0x7ec);
     GXSetArray(GX_VA_POS, drawPos, 12);
+#else
+    GXSetArray(GX_VA_POS, this->getPos(), 12);
 #endif
     GXSetArray(GX_VA_NRM, this->getNrm(), 12);
     GXSetArray(GX_VA_TEX0, &l_texCoord, 8);
