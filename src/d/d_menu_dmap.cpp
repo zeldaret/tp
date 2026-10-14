@@ -26,6 +26,7 @@
 #include <cstring>
 
 #if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
 #include "cr/core/render/letterbox.hpp"
 #endif
 
@@ -394,6 +395,11 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
     }
 
     field_0xcf4->paneTrans(321.0f, 0.0f);
+#if PLATFORM_PC
+    J2DPane* aTextN = mButtonScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
 }
 
 void dMenu_DmapBg_c::setAButtonString(u32 i_msgNo) {
@@ -920,6 +926,7 @@ void dMenu_DmapBg_c::draw() {
     grafContext->setup2D();
 
 #ifdef PLATFORM_PC
+    cr::render::ortho::correctScale(mpButtonsParent);
     cr::render::letterbox::draw();
 #endif
 
