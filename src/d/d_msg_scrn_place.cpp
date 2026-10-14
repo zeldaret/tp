@@ -11,6 +11,10 @@
 #include "d/d_camera.h"
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/core/render/render.hpp"
+#endif
 
 dMsgScrnPlace_c::dMsgScrnPlace_c() {
     static u64 t_tag[7] = {
@@ -109,14 +113,20 @@ dMsgScrnPlace_c::~dMsgScrnPlace_c() {
 void dMsgScrnPlace_c::exec() {
     mpPmP_c->scale(g_MsgObject_HIO_c.mStageTitleScaleX, g_MsgObject_HIO_c.mStageTitleScaleY);
 
+#if PLATFORM_PC
+    const f32 xShift = -cr::render::viewport::GetHUDPadX();
+#else
+    const f32 xShift = 0.0f;
+#endif
+
     mpFontParent->scale(g_MsgObject_HIO_c.mStageTitleCharSizeX,
                         g_MsgObject_HIO_c.mStageTitleCharSizeY);
-    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX,
+    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX + xShift,
                             g_MsgObject_HIO_c.mStageTitleCharPosY - mScaleX);
 
     mpBaseParent->scale(g_MsgObject_HIO_c.mStageTitleBaseSizeX,
                         g_MsgObject_HIO_c.mStageTitleBaseSizeY);
-    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX,
+    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX + xShift,
                             g_MsgObject_HIO_c.mStageTitleBasePosY - mScaleY);
 
     if (isTalkNow()) {
