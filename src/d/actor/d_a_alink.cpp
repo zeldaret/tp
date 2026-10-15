@@ -8676,7 +8676,11 @@ void daAlink_c::setFrontWallType() {
                 }
             }
 
-            if (checkRoomOnly() && !checkWolf()) {
+            if (checkRoomOnly() && !checkWolf()
+#if PLATFORM_PC
+            && !Config::enhancements.agile_everywhere
+#endif
+            ) {
                 return;
             }
 
@@ -9744,7 +9748,11 @@ void daAlink_c::setNormalSpeedF(f32 i_speed, f32 i_deceleration) {
 
     f32 temp_f30;
     if ((checkUpperReadyThrowAnime() && mLinkAcch.ChkGroundHit() && field_0x2f8c == 1)
+#if PLATFORM_PC
+        || (((!Config::enhancements.agile_everywhere && checkRoomOnly())
+#else
         || ((checkRoomOnly()
+#endif
             || checkCopyRodControllAnime()
             || checkGrabSlowMoveActor()
             || (checkUpperGuardAnime() && field_0x2f8c == 1)
@@ -10235,7 +10243,11 @@ void daAlink_c::decideCommonDoStatus() {
     if (!checkFmChainGrabAnime() && dComIfGp_getDoStatus() == BUTTON_STATUS_NONE) {
         bool isFshopStage = checkStageName("R_SP127");
 
-        if (checkRoomOnly() && !checkWolf() && !isFshopStage) {
+        if (checkRoomOnly() && !checkWolf() && !isFshopStage
+#if PLATFORM_PC
+            && !Config::enhancements.agile_everywhere
+#endif
+        ) {
             if ((checkNoUpperAnime() || checkIronBallWaitAnime()) &&
                 (mEquipItem != dItemNo_NONE_e && checkModeFlg(4) && mEquipItem != 0x102))
             {
@@ -10367,7 +10379,11 @@ void daAlink_c::decideCommonDoStatus() {
                 }
             }
 
-            if (isFshopStage && dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP) {
+            if (isFshopStage && dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP
+#if PLATFORM_PC
+                && !Config::enhancements.agile_everywhere
+#endif
+            ) {
                 setDoStatus(BUTTON_STATUS_NONE);
             }
 

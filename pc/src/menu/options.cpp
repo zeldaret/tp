@@ -257,6 +257,14 @@ const std::vector<MenuItem>& rootItems() {
                     }
                 }},
             MenuOption{{
+                    .label = "Agile Everywhere",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.agile_everywhere.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
                     .label = "Gallop Everywhere",
                     .type = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.gallop_everywhere.value,
