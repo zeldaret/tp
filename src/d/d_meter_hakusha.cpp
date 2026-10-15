@@ -14,6 +14,7 @@
 #include "d/d_meter_HIO.h"
 #include "d/d_pane_class.h"
 #include <cstring>
+#include "d/actor/d_a_horse.h"
 
 dMeterHakusha_c::dMeterHakusha_c(void* i_screen) {
     field_0x004 = (J2DScreen*)i_screen;
@@ -184,8 +185,12 @@ void dMeterHakusha_c::alphaAnimeHakusha(u32 i_flags) {
     if ((i_flags & 0x4000) || (i_flags & 0x40) || (i_flags & 0x100000) || (i_flags & 0x1000) ||
         (i_flags & 8) || (i_flags & 0x10) || (i_flags & 0x20) || (i_flags & 0x04000000) ||
         (i_flags & 0x08000000) || (i_flags & 0x01000000) || !(i_flags & 0x02000000) ||
+#if PLATFORM_PC
+        crCheckHideHorseSpurs() ||
+#else
         (strcmp(dComIfGp_getStartStageName(), "F_SP00") == 0 &&
          dComIfG_play_c::getLayerNo(0) == 4) ||
+#endif
         (dComIfGp_getDoStatus() != 9 && dComIfGp_getDoStatus() != 0))
     {
         setAlphaHakushaAnimeMin();

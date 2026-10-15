@@ -53,7 +53,13 @@ void daAlink_c::setHorseZeldaDamage() {
 }
 
 BOOL daAlink_c::checkHorseDashAccept() {
+#if PLATFORM_PC
+    if (crCheckGallopEverywhere()) {
+        return TRUE;
+    }
+#endif
     return !checkStageName("F_SP103");
+
 }
 
 BOOL daAlink_c::checkCowGame() {

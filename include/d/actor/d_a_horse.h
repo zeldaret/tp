@@ -582,4 +582,14 @@ public:
     /* 0x8 */ daHorse_hio_c1 m;
 };
 
+#if PLATFORM_PC
+inline bool crCheckGallopEverywhere() {
+    const char* stage = dComIfGp_getStartStageName();
+    return Config::enhancements.gallop_everywhere.value && strcmp(stage , "F_SP102") != 0 && strcmp(stage, "D_MN09B") != 0;
+}
+inline bool crCheckHideHorseSpurs() {
+    return !crCheckGallopEverywhere() && strcmp(dComIfGp_getStartStageName(), "F_SP00") == 0 && dComIfG_play_c::getLayerNo(0) == 4;
+}
+#endif
+
 #endif /* D_A_HORSE_H */

@@ -2340,8 +2340,13 @@ void dMeter2_c::checkSubContents() {
         }
         return;
     } else if (mStatus & 0x2000000) {
-        if (strcmp(dComIfGp_getStartStageName(), "F_SP103") &&
-            (strcmp(dComIfGp_getStartStageName(), "F_SP00") || dComIfG_play_c::getLayerNo(0) != 5))
+
+        if (
+#if PLATFORM_PC
+            crCheckGallopEverywhere() ||
+#endif
+            (strcmp(dComIfGp_getStartStageName(), "F_SP103") &&
+            (strcmp(dComIfGp_getStartStageName(), "F_SP00") || dComIfG_play_c::getLayerNo(0) != 5)))
         {
             killSubContents(1);
 

@@ -257,6 +257,14 @@ const std::vector<MenuItem>& rootItems() {
                     }
                 }},
             MenuOption{{
+                    .label = "Gallop Everywhere",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.gallop_everywhere.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
                     .label   = "Disable Lament Battle Music",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
