@@ -1,31 +1,31 @@
 /**
-* @file d_a_cow.cpp
+ * @file d_a_cow.cpp
  *
  */
 
-#include "d/dolzel_rel.h" // IWYU pragma: keep
+#include "d/dolzel_rel.h"  // IWYU pragma: keep
 
-#include "d/actor/d_a_cow.h"
+#include <cstring>
+#include <dolphin/types.h>
+#include "SSystem/SComponent/c_angle.h"
 #include "SSystem/SComponent/c_lib.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "d/actor/d_a_cow.h"
 #include "d/actor/d_a_npc_aru.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_cc_uty.h"
 #include "d/d_com_inf_actor.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_meter2_info.h"
+#include "d/d_s_play.h"
 #include "d/d_timer.h"
-#include <dolphin/types.h>
-#include <cstring>
 #include "f_op/f_op_actor_mng.h"
 #include "f_op/f_op_camera_mng.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_lib.h"
 #include "m_Do/m_Do_mtx.h"
-#include "d/d_s_play.h"
-#include "SSystem/SComponent/c_angle.h"
 
-#define GET_FLAG(mask) (mFlags & (mask))    // cLib_checkBit<u16>(mFlags, (mask))
+#define GET_FLAG(mask) (mFlags & (mask))  // cLib_checkBit<u16>(mFlags, (mask))
 
 #define TICK_TIMER(name)                                                                           \
     if ((name)) {                                                                                  \
@@ -62,7 +62,8 @@ static f32 l_CowRoomPosX[20] = {-10600.0f, -10600.0f, -10800.0f, -10800.0f, -110
 static f32 l_CowRoomPosZ[2] = {-19646.0f, -20926.0f};
 
 #define N_WOLF_BUSTERS 3
-fpc_ProcID gWolfBustersID[N_WOLF_BUSTERS] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
+fpc_ProcID gWolfBustersID[N_WOLF_BUSTERS] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+                                             fpcM_ERROR_PROCESS_ID_e};
 
 }  // namespace
 
@@ -82,7 +83,8 @@ int daCow_c::calcRunAnime(int resetRunType) {
         }
         break;
     case daCow_c::RunType_Trot:
-        f32 animationSpeed; // needs bad switch-case variable initialization in order to match debug
+        f32 animationSpeed;  // needs bad switch-case variable initialization in order to match
+                             // debug
 
         animationSpeed = (speedF * 3.0f) / 25.0f;
         if (animationSpeed > 5.0f) {
@@ -125,6 +127,9 @@ static cXyz gate_pos(-9246.0f, 15000.0f, -22763.0f);
 
 static u32 l_CowRoomNo = 0;
 static u32 l_CowType = 0;
+#if PLATFORM_PC
+static u32 l_cowCount = 0;
+#endif
 }  // namespace
 
 void daCow_c::setEffect() {
@@ -134,7 +139,6 @@ void daCow_c::setEffect() {
     JPABaseEmitter* emitter;
     if (mShouldSetEffect) {
         if (mShouldSetEffect == 1) {
-
             if (mCounter1 & 1) {
                 cXyz offset(0.0f, 10.0f, -70.0f);
 
@@ -1346,7 +1350,6 @@ bool daCow_c::checkCurringPen() {
         return true;
     }
 }
-
 void daCow_c::setCowInCage() {
     for (int iSphere = 0; iSphere < N_COW_COLLIDERS; iSphere++) {
         mSph[iSphere].OffCoSetBit();
@@ -2612,7 +2615,9 @@ void daCow_c::action_thrown() {
             executeCrazyAttack();
             break;
         case 6:
-            if (checkOutOfGate( daPy_getPlayerActorClass()->current.pos) || checkOutOfGate(current.pos)) {
+            if (checkOutOfGate(daPy_getPlayerActorClass()->current.pos) ||
+                checkOutOfGate(current.pos))
+            {
                 setProcess(&daCow_c::action_run, false);
                 mWillGetAngry = true;
                 return;
@@ -2975,8 +2980,8 @@ int daCow_c::CreateHeap() {
 
     JUT_ASSERT(3826, NULL != modelData);
     int r24 = 0x11020084;
-    mpMorf =
-        JKR_NEW mDoExt_McaMorfSO(modelData, NULL, NULL, NULL, -1, 1.0f, 0, -1, &mSound, 0x80000, r24);
+    mpMorf = JKR_NEW mDoExt_McaMorfSO(modelData, NULL, NULL, NULL, -1, 1.0f, 0, -1, &mSound,
+                                      0x80000, r24);
 
     if (!mpMorf || !mpMorf->getModel()) {
         return cPhs_INIT_e;
@@ -3124,6 +3129,9 @@ bool daCow_c::initialize() {
 }
 
 int daCow_c::create() {
+#if PLATFORM_PC
+    l_cowCount++;
+#endif
     fopAcM_ct(this, daCow_c);
 
     mPrm0 = fopAcM_GetParam(this);
@@ -3160,7 +3168,7 @@ static int daCow_Create(void* actor) {
 }
 
 int daCow_c::ctrlJoint(J3DJoint* joint, J3DModel* model) {
-    J3DJoint *_joint = joint;
+    J3DJoint* _joint = joint;
     int jointNo = _joint->getJntNo();
     cXyz currentMtx, currentOffset;
 
@@ -3178,7 +3186,6 @@ int daCow_c::ctrlJoint(J3DJoint* joint, J3DModel* model) {
 
     model->setAnmMtx(jointNo, mDoMtx_stack_c::get());
     cMtx_copy(mDoMtx_stack_c::get(), &J3DSys::mCurrentMtx[0]);
-
 
     if (!jointNo) {
         switch (mJointIndex) {
@@ -3272,6 +3279,14 @@ int daCow_c::Delete() {
     if (heap != NULL) {
         mSound.deleteObject();
     }
+#if PLATFORM_PC
+    if (--l_cowCount <= 0) {
+        l_cowCount = 0;
+        l_CowRoomNo = 0;
+        l_CowType = 0;
+    }
+#endif
+
     return true;
 }
 
