@@ -1703,6 +1703,9 @@ int mDoGph_Painter() {
 
             j3dSys.setViewMtx(camera_p->view.viewMtx);
             dKy_setLight();
+#if PLATFORM_PC
+            dKy_setLight_again();
+#endif
             dComIfGd_drawOpaListSky();
             dComIfGd_drawXluListSky();
 
