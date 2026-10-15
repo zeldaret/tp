@@ -1,4 +1,5 @@
 #include "cr/input/dpad.hpp"
+#include <array>
 
 namespace {
 std::array<int, cr::input::dpad::DPAD_COUNT>  dpadFrames = {};
