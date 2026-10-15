@@ -333,6 +333,13 @@ bool SwapCamStyleDat(std::vector<uint8_t>& data)
 
 bool SwapSpecDat(std::vector<uint8_t>& data)
 {
+    if (data.size() == 20) {
+        SwapAt(data, 0, 4);
+        SwapAt(data, 4, 4);
+        SwapAt(data, 8, 4);
+        return true;
+    }
+
     if (data.size() >= 2) {
         SwapInPlace(data.data() + 0x00, 2);
     }
