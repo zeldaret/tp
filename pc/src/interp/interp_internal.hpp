@@ -303,6 +303,7 @@ struct ParticleTrack {
     s16 age = 0;
     uint32_t tick = 0;
     bool hasPrev = false;
+    bool frozen = false;
 };
 
 constexpr float kParticleJumpDist = 200.0f;

@@ -78,6 +78,7 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
 
             ParticleTrack& rTrack = rState.fx.particles[pParticle];
             if (rTrack.tick != rState.tick) {
+                rTrack.frozen = rTrack.tick + 1 == rState.tick && rTrack.age == pParticle->mAge;
                 rTrack.hasPrev = rTrack.tick + 1 == rState.tick && rTrack.age + 1 == pParticle->mAge;
                 if (rTrack.hasPrev) {
                     std::memcpy(rTrack.prev, rTrack.cur, sizeof(rTrack.prev));
@@ -102,6 +103,10 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
                     pParticle->mPosition.y = rTrack.prev[1] + dy * rState.drawAlpha;
                     pParticle->mPosition.z = rTrack.prev[2] + dz * rState.drawAlpha;
                 }
+                continue;
+            }
+
+            if (rTrack.frozen) {
                 continue;
             }
 
