@@ -349,4 +349,66 @@ void onModelViewCalc(J3DModel* pModel) {
     }
 }
 
+namespace {
+
+    ModelEntry* poseEntry(State& rState, J3DModel* pModel) {
+        auto it = rState.model.entries.find(pModel);
+        if (it == rState.model.entries.end()) {
+            return nullptr;
+        }
+
+        ModelEntry& rEntry = it->second;
+        const uint32_t tick = rState.tick;
+        if (!rEntry.poseOk || rEntry.jump || rEntry.curTick != tick || rEntry.prevTick + 1 != tick || rEntry.prev.size() != rEntry.cur.size()) {
+            return nullptr;
+        }
+        return &rEntry;
+    }
+
+}  // namespace
+
+bool shadowPoseBegin(J3DModel* const* ppModels, unsigned count, float halfSize, float* pShift) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || !rState.inDraw || count == 0) {
+        return false;
+    }
+
+    ModelEntry* pLead = poseEntry(rState, ppModels[0]);
+    if (pLead == nullptr) {
+        return false;
+    }
+
+    float offset = 0.0f;
+    const size_t indices[2] = {0, pLead->cur.size() - 1};
+    for (size_t index : indices) {
+        offset = std::max(offset, static_cast<float>(std::sqrt(translationDistSq(pLead->prev[index], pLead->cur[index]))));
+    }
+    offset *= 1.0f - rState.drawAlpha;
+    if (offset <= halfSize * 0.25f) {
+        return false;
+    }
+
+    const size_t lead = pLead->jointNum > 0 ? 0 : pLead->cur.size() - 1;
+    const float back = 1.0f - rState.drawAlpha;
+    pShift[0] = (pLead->prev[lead].m[3] - pLead->cur[lead].m[3]) * back;
+    pShift[1] = (pLead->prev[lead].m[7] - pLead->cur[lead].m[7]) * back;
+    pShift[2] = (pLead->prev[lead].m[11] - pLead->cur[lead].m[11]) * back;
+
+    for (unsigned i = 0; i < count; i++) {
+        if (ModelEntry* pEntry = poseEntry(rState, ppModels[i])) {
+            writePose(ppModels[i], *pEntry);
+        }
+    }
+    return true;
+}
+
+void shadowPoseEnd(J3DModel* const* ppModels, unsigned count) {
+    State& rState = state();
+    for (unsigned i = 0; i < count; i++) {
+        if (ModelEntry* pEntry = poseEntry(rState, ppModels[i])) {
+            applyInterpolatedPose(ppModels[i], *pEntry, rState.drawAlpha);
+        }
+    }
+}
+
 }  // namespace cr::interp

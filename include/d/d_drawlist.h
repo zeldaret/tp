@@ -255,7 +255,11 @@ public:
     u32 set(u32, J3DModel*, cXyz*, f32, f32, dKy_tevstr_c*, f32, f32);
     bool add(J3DModel*);
     ~dDlst_shadowReal_c() {}
+#if PLATFORM_PC
+    dDlst_shadowReal_c() { mState = 0; mInterpShifted = false; }
+#else
     dDlst_shadowReal_c() { mState = 0; }
+#endif
 
     dDlst_shadowReal_c* getZsortNext() { return mZsortNext; }
     dDlst_shadowReal_c* getZsortPre() { return mZsortPre; }
@@ -280,6 +284,10 @@ private:
     /* 0x2548 */ f32 mCameraZ;
     /* 0x254C */ dDlst_shadowReal_c* mZsortPre;
     /* 0x2550 */ dDlst_shadowReal_c* mZsortNext;
+#if PLATFORM_PC
+    f32 mInterpShift[3];
+    bool mInterpShifted;
+#endif
 };  // Size: 0x2554
 
 class dDlst_shadowControl_c {

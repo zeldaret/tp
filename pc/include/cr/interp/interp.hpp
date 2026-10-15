@@ -24,6 +24,8 @@ void setItem3DList(bool active);
 
 void onModelViewCalc(J3DModel* pModel);
 void snapModel(J3DModel* pModel);
+bool shadowPoseBegin(J3DModel* const* ppModels, unsigned count, float halfSize, float* pShift);
+void shadowPoseEnd(J3DModel* const* ppModels, unsigned count);
 void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB);
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
