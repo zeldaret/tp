@@ -56,6 +56,9 @@ dMenuMapCommon_c::dMenuMapCommon_c() {
     _c88 = 0.0f;
     mCenterPosX = 0.0f;
     _c90 = 0;
+#if PLATFORM_PC
+    mIconStretchX = 1.0f;
+#endif
 
     clearIconInfo();
 }
@@ -310,6 +313,14 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
         mpPortalIcon->onUpdateFlag();
     }
 
+#if PLATFORM_PC
+    const f32 stretchCx = FB_WIDTH * 0.5f;
+    const f32 stretchX = mIconStretchX;
+#define STRETCH_ICON_X(x) (stretchCx + ((x) - stretchCx) * stretchX)
+#else
+#define STRETCH_ICON_X(x) (x)
+#endif
+
     int icon_draw_num = 0;
     for (int i = 0; i < 128; i++) {
         icon_draw_list[i] = -1;
@@ -342,7 +353,7 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                         }
                     }
 
-                    f32 pos_x = icon_pos_x + i_posX;
+                    f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
                     mpDrawCursor->setPos(pos_x, icon_pos_y + i_posY);
                     mpDrawCursor->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalCursorScale);
                     mpDrawCursor->draw();
@@ -363,7 +374,7 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                         }
                     }
 
-                    f32 pos_x = (icon_pos_x + i_posX);
+                    f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
                     mpPortalIcon->setPos(pos_x, icon_pos_y + i_posY);
                     mpPortalIcon->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalIconScale);
                     mpPortalIcon->draw();
@@ -398,7 +409,7 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                     mPictures[mIconInfo[info_idx].icon_no]->setAlpha(param_4 * (255.0f * param_3 * mIconInfo[info_idx].alpha_rate));
                 }
 
-                f32 pos_x = i_posX + (icon_pos_x - (icon_size_x / 2));
+                f32 pos_x = STRETCH_ICON_X(i_posX + icon_pos_x) - (icon_size_x / 2);
                 mPictures[mIconInfo[info_idx].icon_no]->draw(pos_x, (i_posY + (icon_pos_y - icon_size_y / 2)),
                                                              icon_size_x, icon_size_y, false, false, false);
 
@@ -411,6 +422,8 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
         }
     }
 }
+
+#undef STRETCH_ICON_X
 
 void dMenuMapCommon_c::iconScale(int param_1, f32 param_2, f32 param_3, f32 param_4) {
     _c88 = 1.0f + param_4;
