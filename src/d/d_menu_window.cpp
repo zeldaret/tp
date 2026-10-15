@@ -33,6 +33,10 @@
 #include "cr/core/render/ortho.hpp"
 #endif
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#endif
+
 class dDlst_MENU_CAPTURE_c : public dDlst_base_c {
 public:
     virtual void draw() {

@@ -1,5 +1,12 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#define GXLoadPosMtxImm_SHADOW cr::interp::loadShadowMtx
+#else
+#define GXLoadPosMtxImm_SHADOW GXLoadPosMtxImm
+#endif
+
 #include "JSystem/J2DGraph/J2DAnimation.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "JSystem/J2DGraph/J2DScreen.h"
@@ -7,6 +14,7 @@
 #include "SSystem/SComponent/c_bg_s_shdw_draw.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_com_inf_game.h"
+#include "d/actor/d_a_mirror.h"
 #include "d/d_drawlist.h"
 #include "d/d_s_play.h"
 #include "m_Do/m_Do_graphic.h"
@@ -1031,6 +1039,10 @@ void dDlst_shadowReal_c::reset() {
 }
 
 void dDlst_shadowReal_c::imageDraw(Mtx param_0) {
+#if PLATFORM_PC
+    const bool tickPose = cr::interp::shadowPoseBegin(mpModels, mModelNum, 1.0f / mRenderProjMtx[0][0], mInterpShift);
+    mInterpShifted = tickPose;
+#endif
     GXSetProjection(mRenderProjMtx, GX_ORTHOGRAPHIC);
     JUT_ASSERT(1916, mModelNum);
     J3DModelData* model_data;
@@ -1055,6 +1067,11 @@ void dDlst_shadowReal_c::imageDraw(Mtx param_0) {
 
         models++;
     }
+#if PLATFORM_PC
+    if (tickPose) {
+        cr::interp::shadowPoseEnd(mpModels, mModelNum);
+    }
+#endif
 }
 
 void dDlst_shadowReal_c::draw() {
@@ -1068,7 +1085,18 @@ void dDlst_shadowReal_c::draw() {
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetCurrentMtx(GX_PNMTX0);
+#if PLATFORM_PC
+    Mtx receiverMtx;
+    MTXCopy(mReceiverProjMtx, receiverMtx);
+    if (mInterpShifted) {
+        for (int r = 0; r < 3; r++) {
+            receiverMtx[r][3] -= receiverMtx[r][0] * mInterpShift[0] + receiverMtx[r][1] * mInterpShift[1] + receiverMtx[r][2] * mInterpShift[2];
+        }
+    }
+    GXLoadTexMtxImm(receiverMtx, GX_TEXMTX0, GX_MTX3x4);
+#else
     GXLoadTexMtxImm(mReceiverProjMtx, GX_TEXMTX0, GX_MTX3x4);
+#endif
     mShadowRealPoly.draw();
 }
 
@@ -1219,7 +1247,12 @@ u8 dDlst_shadowReal_c::setShadowRealMtx(cXyz* param_0, cXyz* param_1, f32 param_
     } else {
         local_70.normalize();
     }
+#if PLATFORM_PC
+    const f32 polyRadius = cr::interp::isEnabled() && param_2 < 100.0f ? param_2 + 100.0f : param_2;
+    if (!realPolygonCheck(param_1, polyRadius, param_3, &local_70, &mShadowRealPoly)) {
+#else
     if (!realPolygonCheck(param_1, param_2, param_3, &local_70, &mShadowRealPoly)) {
+#endif
         return 0;
     }
     cMtx_lookAt(mViewMtx, &local_64, param_1, 0);
@@ -1288,13 +1321,13 @@ void dDlst_shadowSimple_c::draw() {
     GXSetTevColor(GX_TEVREG0, l_color);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
-    GXLoadPosMtxImm(mVolumeMtx, GX_PNMTX0);
+    GXLoadPosMtxImm_SHADOW(mVolumeMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXCallDisplayList(l_frontMat, 0x40);
     GXCallDisplayList(l_shadowVolumeDL, 0x40);
     GXCallDisplayList(l_backSubMat, 0x20);
     GXCallDisplayList(l_shadowVolumeDL, 0x40);
-    GXLoadPosMtxImm(mMtx, GX_PNMTX1);
+    GXLoadPosMtxImm_SHADOW(mMtx, GX_PNMTX1);
     GXSetCurrentMtx(GX_PNMTX1);
 
     if (mpTexObj != NULL) {
@@ -1765,6 +1798,9 @@ u32 g_dDlstListEpoch = 1;
 void dDlst_list_c::reset() {
 #if PLATFORM_PC
     g_dDlstListEpoch++;
+    if (daMirror_c::m_myObj != NULL) {
+        daMirror_c::m_myObj->mPacket.reset();
+    }
 #endif
     J3DDrawBuffer** buffer = mDrawBuffers;
     for (int i = 0; i < 21; i++) {

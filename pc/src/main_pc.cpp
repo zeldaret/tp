@@ -28,6 +28,8 @@ CR_FILENAME_LOGGER();
 #include "cr/core/render/render.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
+#include "cr/core/frames/frame_pacer.hpp"
+#include "cr/interp/interp.hpp"
 #include "cr/debug/dev/save_states.hpp"
 
 #include "dolphin/dvd.h"
@@ -57,48 +59,75 @@ void runStaticInit() {
         JUTResFONT_Ascfont_fix12_size);
 }
 
-void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
-    tp_init(argc,argv);
+extern "C" bool s_turboInput;
 
-    constexpr uint64_t FRAME_NS = 1001000000000ULL / 30000;
-    uint64_t lastTickNs = platform->GetTickNS();
-    uint64_t nextFrameNs = lastTickNs;
+namespace {
+
+constexpr int MAX_TICKS_PER_FRAME = 4;
+
+void runFrames(cr::core::FramePacer& rPacer) {
+    using cr::core::SIM_FRAME_NS;
+
+    uint64_t lastNs = rPacer.beginFrame();
+    uint64_t accumulator = SIM_FRAME_NS;
 
     while (rfRendererProcessEvents()) {
-        uint64_t frameStart = platform->GetTickNS();
+        const uint64_t frameStart = rPacer.beginFrame();
+        const bool interpolating = Config::display.frame_interpolation.value;
+        const bool turbo = s_turboInput;
 
-        /*float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
-        lastTickNs = frameStart;
-        if (dt < 0.0f) dt = 0.0f;
-        if (dt > 0.25f) dt = 0.25f;*/
+        const uint64_t delta = frameStart - lastNs;
+        lastNs = frameStart;
 
-        cr::input::Tick();
+        rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
+        if (interpolating) {
+            const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
+            accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
+        } else {
+            accumulator = SIM_FRAME_NS;
+        }
+
         cr::render::tickViewport();
 
-        float dt = (float)((double)(frameStart - lastTickNs) / 1.0e9);
-        lastTickNs = frameStart;
-        if (dt < 0.0f) dt = 0.0f;
-        if (dt > 0.25f) dt = 0.25f;
 #if CR_UI_CREACT
-        cr::ui::overlay().tick(dt);
+        cr::ui::overlay().tick(std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f));
 #endif
 
         VIWaitForRetrace();
         rfRendererBeginFrame();
-        tp_frame();
+
+        bool ticked = false;
+        for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
+            accumulator -= SIM_FRAME_NS;
+            cr::render::clearAspectOverride();
+            cr::input::Tick();
+            tp_tick();
+            ticked = true;
+        }
+        if (accumulator >= SIM_FRAME_NS) {
+            accumulator = 0;
+        }
+
+        const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
+        tp_draw(alpha, ticked);
         rfRendererEndFrame();
 
-        uint64_t now = platform->GetTickNS();
-        rfDevOverlayPushFrameSample((float)(now - frameStart) / 1.0e6f);
-
-        nextFrameNs += FRAME_NS;
-
-        if (now < nextFrameNs) {
-            platform->DelayNS(nextFrameNs - now);
-        } else if (now - nextFrameNs > 4 * FRAME_NS) {
-            nextFrameNs = now;
-        }
+        rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
+        rPacer.endFrame(frameStart);
     }
+}
+
+}  // namespace
+
+void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
+    tp_init(argc, argv);
+
+    rfRendererSetVSync(Config::display.vsync.value);
+
+    const bool interpolate = Config::display.frame_interpolation.value;
+    cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
+    cr::interp::setEnabled(interpolate);
+    runFrames(pacer);
 
 #if CR_UI_CREACT
     cr::ui::overlay().close();

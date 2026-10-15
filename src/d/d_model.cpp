@@ -4,6 +4,9 @@
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "d/d_com_inf_game.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 void dMdl_c::draw() {
     j3dSys.setVtxPos(mpModelData->getVtxPosArray());
@@ -28,9 +31,13 @@ void dMdl_c::draw() {
 
     Mtx m;
     for (dMdl_obj_c* obj = mpModelObj; obj != NULL; obj = obj->mpObj) {
+#if PLATFORM_PC
+        cr::interp::loadWorldMtx(obj, 0, obj->getMtx(), GX_PNMTX0);
+#else
         MTXConcat(j3dSys.getViewMtx(), obj->getMtx(), m);
         GXLoadPosMtxImm(m, GX_PNMTX0);
         GXLoadNrmMtxImm(m, GX_PNMTX0);
+#endif
         shape->simpleDrawCache();
     }
 

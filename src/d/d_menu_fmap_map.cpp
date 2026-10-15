@@ -10,6 +10,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 static u8 twoValueLineInterpolation(u8 i_value1, u8 i_value2, f32 i_param) {
     return (u8)((f32)i_value1 + i_param * ((f32)i_value2 - (f32)i_value1));
 }
@@ -539,7 +543,36 @@ void dMenu_FmapMap_c::draw() {
     twoColorLineInterporation(m_res->field_0xe0, m_res->field_0xe4, f31, color);
     setFmapPaletteColor(PALETTE_1A, color);
 
+#if PLATFORM_PC
+    const f32 savedPosX = mPosX;
+    const f32 savedPosZ = mPosZ;
+    const f32 savedCmPerTexel = mCmPerTexel;
+    const f32 savedWidth = field_0x8;
+    const f32 savedHeight = field_0xc;
+
+    const float cur[4] = {mPosX, mPosZ, mCmPerTexel, 0.0f};
+    float out[4];
+    if (savedCmPerTexel > 0.0f && cr::interp::resolveSequenced(2, cur, out, 100.0f, 2) && out[2] > 0.0f) {
+        const f32 ratio = out[2] / savedCmPerTexel;
+        mPosX = out[0];
+        mPosZ = out[1];
+        mCmPerTexel = out[2];
+        field_0x8 = savedWidth * ratio;
+        field_0xc = savedHeight * ratio;
+    }
+
+    cr::interp::setMatrixInterpSuppressed(true);
     renderingMap();
+    cr::interp::setMatrixInterpSuppressed(false);
+
+    mPosX = savedPosX;
+    mPosZ = savedPosZ;
+    mCmPerTexel = savedCmPerTexel;
+    field_0x8 = savedWidth;
+    field_0xc = savedHeight;
+#else
+    renderingMap();
+#endif
 }
 
 void dMenu_FmapMap_c::rendering(dDrawPath_c::line_class const* i_line) {

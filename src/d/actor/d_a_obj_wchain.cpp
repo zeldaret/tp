@@ -7,6 +7,9 @@
 
 #include "d/actor/d_a_obj_wchain.h"
 #include "d/d_com_inf_game.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "d/actor/d_a_player.h"
 #include "f_pc/f_pc_name.h"
 #include "SSystem/SComponent/c_math.h"
@@ -332,6 +335,13 @@ void daObjWchain_shape_c::draw() {
     dKy_GxFog_tevstr_set(&tevstr);
     GXLoadLightObjImm(&tevstr.mLightObj.mLightObj, GX_LIGHT0);
     for (int i = 0; i < 0x10; pos++, angle++, rotation++, i++) {
+#if PLATFORM_PC
+        mDoMtx_stack_c::transS(*pos);
+        mDoMtx_stack_c::ZrotM(*rotation);
+        mDoMtx_stack_c::ZXYrotM(angle->x, chain->shape_angle.y, angle->z);
+        mDoMtx_stack_c::transM(0.0f, 0.0f, -8.75f);
+        cr::interp::loadWorldMtx(chain, i, mDoMtx_stack_c::get(), 0);
+#else
         mDoMtx_stack_c::copy(j3dSys.getViewMtx());
         mDoMtx_stack_c::transM(*pos);
         mDoMtx_stack_c::ZrotM(*rotation);
@@ -339,6 +349,7 @@ void daObjWchain_shape_c::draw() {
         mDoMtx_stack_c::transM(0.0f, 0.0f, -8.75f);
         GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
         GXLoadNrmMtxImm(mDoMtx_stack_c::get(), 0);
+#endif
         material->getShape()->simpleDrawCache();
     }
     cXyz roof_pos(chain->getRoofPos().x, chain->getRealRoofY(), chain->getRoofPos().z);
@@ -346,6 +357,9 @@ void daObjWchain_shape_c::draw() {
     f32 len = delta.abs();
     if (len > 17.5f) {
         cXyz pos = *chain->getChainPos();
+#if PLATFORM_PC
+        unsigned roofIdx = 0;
+#endif
         csXyz angle(
             delta.atan2sY_XZ(),
             chain->getChainAngle()->y,
@@ -353,12 +367,19 @@ void daObjWchain_shape_c::draw() {
         );
         delta *= (17.5f / len);
         for (; len > 17.5f; len -= 17.5f, pos += delta, angle.z += 0x3000) {
+#if PLATFORM_PC
+            mDoMtx_stack_c::transS(pos);
+            mDoMtx_stack_c::ZXYrotM(angle);
+            mDoMtx_stack_c::transM(0.0f, 0.0f, 8.75f);
+            cr::interp::loadWorldMtx(chain, 0x100 + roofIdx++, mDoMtx_stack_c::get(), 0);
+#else
             mDoMtx_stack_c::copy(j3dSys.getViewMtx());
             mDoMtx_stack_c::transM(pos);
             mDoMtx_stack_c::ZXYrotM(angle);
             mDoMtx_stack_c::transM(0.0f, 0.0f, 8.75f);
             GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
             GXLoadNrmMtxImm(mDoMtx_stack_c::get(), 0);
+#endif
             material->getShape()->simpleDrawCache();
         }
     }

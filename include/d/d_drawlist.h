@@ -280,6 +280,10 @@ private:
     /* 0x2548 */ f32 mCameraZ;
     /* 0x254C */ dDlst_shadowReal_c* mZsortPre;
     /* 0x2550 */ dDlst_shadowReal_c* mZsortNext;
+#if PLATFORM_PC
+    f32 mInterpShift[3];
+    bool mInterpShifted = false;
+#endif
 };  // Size: 0x2554
 
 class dDlst_shadowControl_c {

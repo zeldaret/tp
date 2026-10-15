@@ -1,5 +1,8 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "d/d_msg_scrn_light.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -202,11 +205,16 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
     }
 
     if (mPlayAnim) {
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw()) {
+#endif
         *i_anmFrame += 1.0f;
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
         }
-
+#if PLATFORM_PC
+        }
+#endif
         mBckFrame = *i_anmFrame;
         mBpkFrame = *i_anmFrame;
     }
@@ -220,12 +228,17 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
     mpParent_c->setBlackWhite(i_black, i_white);
 
     if (mPlayAnim) {
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw()) {
+#endif
         *i_anmFrame += i_anmRate;
 
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
         }
-
+#if PLATFORM_PC
+        }
+#endif
         mBckFrame = *i_anmFrame;
         mBpkFrame = *i_anmFrame;
     }

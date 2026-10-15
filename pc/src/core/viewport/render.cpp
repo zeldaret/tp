@@ -15,6 +15,7 @@ CR_FILENAME_LOGGER();
 
 namespace {
 bool is3D = false;
+double aspectOverride = 0.0;
 bool isScale = false;
 
 bool inNameScene() {
@@ -92,7 +93,7 @@ void init() {
 }
 
 void tickViewport() {
-    setAspectRatio(getAspectRatio());
+    setAspectRatio(aspectOverride > 0.0 ? aspectOverride : getAspectRatio());
 
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
     if (shouldToggleMenuScale(menu)) {
@@ -106,6 +107,15 @@ void tickViewport() {
 
 bool isMenuScale() {
     return isScale;
+}
+
+void overrideAspect(const double ratio) {
+    aspectOverride = ratio;
+    setAspectRatio(ratio);
+}
+
+void clearAspectOverride() {
+    aspectOverride = 0.0;
 }
 
 }

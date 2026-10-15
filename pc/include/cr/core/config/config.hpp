@@ -209,6 +209,8 @@ struct DisplayConfig {
     ConfigEntry<bool>  blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
     ConfigEntry<bool>  scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
     ConfigEntry<int>   aspect_ratio       = CONFIG_ENTRY("aspect_ratio", (int)AspectRatio::DYNAMIC);
+    ConfigEntry<bool>  frame_interpolation = CONFIG_ENTRY("frame_interpolation", true);
+    ConfigEntry<float> turbo_speed        = CONFIG_ENTRY("turbo_speed", 2.0f);
 
     auto entries() {
         return std::tie(
@@ -222,7 +224,9 @@ struct DisplayConfig {
             backend,
             blos_patched,
             vsync,
-            scale_menus
+            scale_menus,
+            frame_interpolation,
+            turbo_speed
         );
     }
 };

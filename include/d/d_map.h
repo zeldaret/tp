@@ -101,6 +101,25 @@ public:
     int getStayType() const;
     renderingAmap_c() {}
 
+#if PLATFORM_PC
+    struct decoBatch_s {
+        s32 mWidth;
+        GXColor mColor;
+        u32 mLineVtxNum;
+        u32 mPointVtxNum;
+        bool mIsUniform;
+    };
+
+    enum DecoPass {
+        DECO_PASS_COUNT,
+        DECO_PASS_LINE,
+        DECO_PASS_POINT,
+    };
+
+    void decorationRoomPass(dDrawPath_c::room_class const*, int, decoBatch_s*);
+    bool renderingDecorationRoom(dDrawPath_c::room_class const*);
+#endif
+
     virtual void draw();
     virtual ~renderingAmap_c() {}
     virtual GXColor* getLineColor(int, int);

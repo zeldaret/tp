@@ -211,6 +211,23 @@ public:
     void drawBack() const;
     void renderingDecoration(dDrawPath_c::line_class const*);
 
+#if PLATFORM_PC
+    void renderingDecorationSetup(s32, const GXColor&) const;
+    void renderingDecorationRestore() const;
+    void renderingDecorationTevLine() const;
+    void renderingDecorationTevPoint() const;
+
+    static u32 getDecorationLineVtxNum(dDrawPath_c::line_class const* i_line) {
+        return i_line->mDataNum >= 2 ? (u32)(i_line->mDataNum - 1) * 2 : 0;
+    }
+    static u32 getDecorationPointVtxNum(dDrawPath_c::line_class const* i_line) {
+        return i_line->mDataNum;
+    }
+
+    static void emitDecorationLineVtx(dDrawPath_c::line_class const*);
+    static void emitDecorationPointVtx(dDrawPath_c::line_class const*);
+#endif
+
     virtual ~dRenderingFDAmap_c() {}
     virtual void preRenderingMap();
     virtual void postRenderingMap();

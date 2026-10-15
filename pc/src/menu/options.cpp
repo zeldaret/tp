@@ -4,6 +4,7 @@
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/service_locator.hpp"
+#include "cr/interp/interp.hpp"
 #include "m_Do/m_Do_Reset.h"
 
 #include <rainfall/render/rf/renderer.h>
@@ -53,6 +54,21 @@ const std::vector<MenuItem>& rootItems() {
                         .label = "VSync Enabled",
                         .boolPtr = &Config::display.vsync.value,
                         .onChange = [](float) { rfRendererSetVSync(Config::display.vsync.value); }}},
+            MenuOption{{
+                        .label = "Frame Interpolation",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::display.frame_interpolation.value,
+                        .onChange = [](float) {
+                            cr::interp::setEnabled(Config::display.frame_interpolation.value);
+                            Config::WriteConfig();
+                        }}},
+            MenuOption{{
+                        .label = "FPS Limit",
+                        .type = OptionType::Cycle,
+                        .choices = {"30", "60", "90", "120", "144", "165", "240", "Unlimited"},
+                        .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
+                        .valuePtr = &Config::display.fps_limit.value,
+                        .onChange = [](float) { Config::WriteConfig(); }}},
 #if RAINFALL_DEV_MODE
             MenuOption{{
                         .label = "FPS Counter",
@@ -185,6 +201,16 @@ const std::vector<MenuItem>& rootItems() {
                 MenuOption{{
                         .label = "Skip Boot Logo",
                         .boolPtr = &Config::enhancements.intro_skip.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
+                        .label = "Turbo Speed",
+                        .type = OptionType::Cycle,
+                        .choices = {"2x", "3x", "4x"},
+                        .rawValues = {2.0f, 3.0f, 4.0f},
+                        .fvaluePtr = &Config::display.turbo_speed.value,
                         .onChange = [](float) {
                             Config::WriteConfig();
                         }

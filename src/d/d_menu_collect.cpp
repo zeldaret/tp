@@ -6,6 +6,9 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_menu_collect.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "JSystem/J3DGraphLoader/J3DModelLoader.h"
 #include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DTextBox.h"
@@ -138,6 +141,19 @@ void dMenu_Collect2D_c::_create() {
     screenSet();
     initialize();
     setHIO(true);
+
+#if PLATFORM_PC
+    for (int i = 0; i < 7; i++) {
+        for (int j = 0; j < 6; j++) {
+            if (getItemTag(i, j, true) != 0) {
+                J2DPane* pItem = mpScreen->search(getItemTag(i, j, true));
+                if (pItem != NULL) {
+                    cr::interp::setPanePolicy(pItem, 1.0e9f, 0.005f);
+                }
+            }
+        }
+    }
+#endif
 }
 
 void dMenu_Collect2D_c::_delete() {
@@ -2709,7 +2725,15 @@ u8 dMenu_Collect3D_c::getMaskMdlVisible() {
 f32 dMenu_Collect3D_c::mViewOffsetY = -100.0f;
 
 void dMenu_Collect3D_c::setupItem3D(Mtx param_0) {
+#if PLATFORM_PC
+    static f32 s_usedOffsetY = -100.0f;
+    if (!cr::interp::isReplayDraw()) {
+        s_usedOffsetY = mViewOffsetY;
+    }
+    GXSetViewport(0.0f, s_usedOffsetY, FB_WIDTH, FB_HEIGHT, 0.0f, 1.0f);
+#else
     GXSetViewport(0.0f, mViewOffsetY, FB_WIDTH, FB_HEIGHT, 0.0f, 1.0f);
+#endif
     mViewOffsetY = -100.0f;
     Mtx44 projection;
     C_MTXPerspective(projection, 45.0f, mDoGph_gInf_c::getAspect(), 1.0f, 100000.0f);

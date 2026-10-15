@@ -76,6 +76,14 @@ int dMirror_packet_c::entryModel(J3DModel* i_model) {
         return 0;
     }
 
+#if PLATFORM_PC
+    for (int i = 0; i < mModelCount; i++) {
+        if (mModels[i] == i_model) {
+            return 1;
+        }
+    }
+#endif
+
     mModels[mModelCount++] = i_model;
     return 1;
 }
@@ -441,7 +449,9 @@ void dMirror_packet_c::draw() {
     }
 
     mDoLib_clipper::resetFar();
+#if !PLATFORM_PC
     reset();
+#endif
 }
 
 daMirror_c::daMirror_c() {

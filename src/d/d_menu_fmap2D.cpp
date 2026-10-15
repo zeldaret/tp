@@ -23,6 +23,7 @@
 #include "cr/core/render/viewport.hpp"
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/ortho.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 dMenu_Fmap2DBack_c::dMenu_Fmap2DBack_c() {
@@ -406,10 +407,15 @@ void dMenu_Fmap2DBack_c::draw() {
                         (mArrowPos3DZ + control_ypos + fVar3) - fVar5, &mArrowPos2DX,
                         &mArrowPos2DY);
 
-        field_0x11e0 -= g_fmapHIO.mCursorSpeed;
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw())
+#endif
+        {
+            field_0x11e0 -= g_fmapHIO.mCursorSpeed;
 
-        if (field_0x11e0 < 0.0f) {
-            field_0x11e0 += 360.0f;
+            if (field_0x11e0 < 0.0f) {
+                field_0x11e0 += 360.0f;
+            }
         }
 
         mpPointParent->getPanePtr()->rotate(mpPointParent->getSizeX() / 2.0f,
@@ -439,10 +445,21 @@ void dMenu_Fmap2DBack_c::draw() {
                    6.0f, JUtility::TColor(255, 255, 255, 255));
     }
 
+#if PLATFORM_PC
+    static u8 s_haihaiDir = 0;
+    if (!cr::interp::isReplayDraw()) {
+        s_haihaiDir = field_0x122d;
+        field_0x122d = 0;
+    }
+    if (s_haihaiDir) {
+        mpMeterHaihai->drawHaihai(s_haihaiDir);
+    }
+#else
     if (field_0x122d) {
         mpMeterHaihai->drawHaihai(field_0x122d);
         field_0x122d = 0;
     }
+#endif
 
     if (g_fmapHIO.mRangeCheck && !g_fmapHIO.mRangeCheckDrawPriority) {
         drawDebugStageArea();
@@ -1112,7 +1129,16 @@ void dMenu_Fmap2DBack_c::setIcon2DPos(u8 param_0, f32 param_1, f32 param_2, f32 
         if (param_4 != 0) {
             uVar9 = 3;
         }
+        const u32 iconNum = mIconNum;
         setIconInfo(param_0, local_68, local_6c, 1.0f, param_3, sp30, uVar9);
+#if PLATFORM_PC
+        if (mIconNum > iconNum) {
+            u32 xBits, zBits;
+            std::memcpy(&xBits, &param_1, sizeof(xBits));
+            std::memcpy(&zBits, &param_2, sizeof(zBits));
+            mIconInfo[iconNum].key = ((xBits * 0x9E3779B1u) ^ (zBits * 0x85EBCA6Bu) ^ (param_0 * 0xC2B2AE35u)) & 0x7FFFFFFFu | 1u;
+        }
+#endif
     }
 }
 

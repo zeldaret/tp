@@ -18,6 +18,10 @@
 #include "d/d_pane_class.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 dMeterString_c::dMeterString_c(int i_stringID) {
     mpMapArchive = dComIfGp_getAllMapArchive();
     field_0x28 = 0;
@@ -95,6 +99,9 @@ int dMeterString_c::_execute(u32 unused) {
 }
 
 void dMeterString_c::draw() {
+#if PLATFORM_PC
+    cr::interp::restoreDrawState(this, sizeof(*this));
+#endif
     if (mpMapArchive != NULL && !dComIfGp_isPauseFlag()) {
         J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
         graf_ctx->setup2D();

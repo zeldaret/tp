@@ -20,10 +20,12 @@
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
+#include <algorithm>
 #include <cstring>
 
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 #if PLATFORM_PC
@@ -1330,7 +1332,11 @@ void dMeter2Draw_c::initButtonCross() {
 
 void dMeter2Draw_c::playPikariBckAnimation(f32 i_frame) {
     mpPikariParent->getPanePtr()->setAnimation(mPikariBck);
+#if PLATFORM_PC
+    mPikariBck->setFrameDirect(i_frame);
+#else
     mPikariBck->setFrame(i_frame);
+#endif
     mpPikariParent->getPanePtr()->animationTransform();
     mpPikariParent->getPanePtr()->setAnimation((J2DAnmTransformKey*)NULL);
 }
@@ -1343,7 +1349,11 @@ void dMeter2Draw_c::setPikariBpkAnimation(J2DAnmColor* i_bpk) {
 
 void dMeter2Draw_c::playPikariBpkAnimation(f32 i_frame) {
     setPikariBpkAnimation(mPikariBpk);
+#if PLATFORM_PC
+    mPikariBpk->setFrameDirect(i_frame);
+#else
     mPikariBpk->setFrame(i_frame);
+#endif
     mpPikariScreen->animation();
     setPikariBpkAnimation(NULL);
 }
@@ -1422,6 +1432,9 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
     if (param_9 != 3 && param_9 != 4 && param_9 != 5 && dMsgObject_isTalkNowCheck()) {
         *i_framep = 0.0f;
     } else {
+#if PLATFORM_PC
+        cr::interp::restoreDrawState(i_framep, sizeof(*i_framep));
+#endif
         *i_framep += param_8;
         if (*i_framep > var_f31) {
             if (param_9 == 1 || param_9 == 2 || param_9 == 3) {
@@ -1436,9 +1449,23 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
         } else if (*i_framep == 18.0f && param_9 == 2) {
             mDoAud_seStart(Z2SE_SY_ITEM_COMBINE_ICON, NULL, 0, 0);
         }
+#if PLATFORM_PC
+        if (cr::interp::isEnabled() && *i_framep <= 0.0f) {
+            return;
+        }
 
+        f32 play_frame = *i_framep;
+        if (cr::interp::isEnabled() && param_8 > 0.0f && play_frame >= param_8) {
+            const f32 blended = play_frame - param_8 * (1.0f - cr::interp::drawAlpha());
+            play_frame = play_frame >= 18.0f ? std::max(blended, 18.0f) : blended;
+        }
+
+        playPikariBckAnimation(play_frame);
+        playPikariBpkAnimation(play_frame);
+#else
         playPikariBckAnimation(*i_framep);
         playPikariBpkAnimation(*i_framep);
+#endif
 
         mpPikariParent->getPanePtr()->translate(i_posX, i_posY);
         mpPikariParent->scale(i_scale * mpPikariParent->getScaleX(),
@@ -1453,6 +1480,14 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
             static_cast<J2DPicture*>(mpPikariScreen->search(MULTI_CHAR('moyabs')))
                 ->setBlackWhite(i_moyabsBlack, i_moyabsWhite);
         }
+
+#if PLATFORM_PC
+        cr::interp::skipPaneInterp(mpPikariScreen);
+        cr::interp::skipPaneInterp(mpPikariParent->getPanePtr());
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moya00')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moyabs')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('pika00')));
+#endif
 
         if (param_9 != 4) {
             static_cast<J2DPicture*>(mpPikariScreen->search(MULTI_CHAR('pika00')))

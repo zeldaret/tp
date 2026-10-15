@@ -8323,6 +8323,22 @@ static void dummy_str_0x40a0() {
     char* str2 = "POINTLIGHT RECALL![%f][%f][%f]";
 }
 
+#if PLATFORM_PC
+static LightStatus lightStatusSaved[8];
+
+void dKy_saveLightStatus() {
+    for (int i = 0; i < 8; i++) {
+        lightStatusSaved[i] = lightStatusData[i];
+    }
+}
+
+void dKy_loadLightStatus() {
+    for (int i = 0; i < 8; i++) {
+        lightStatusData[i] = lightStatusSaved[i];
+    }
+}
+#endif
+
 void dKy_setLight_init() {
     for (int i = 0; i < 8; i++) {
         lightStatusData[i] = lightStatusBase;

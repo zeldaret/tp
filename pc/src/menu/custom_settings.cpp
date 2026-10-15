@@ -1,3 +1,4 @@
+#include "cr/interp/interp.hpp"
 #include <algorithm>
 #include <cstdio>
 
@@ -880,7 +881,7 @@ void dMenuCust_Settings_c::startValueSlide(int dir, const std::string& previousL
     for (int j = 0; j < 2; j++)
         mpValueTb[slot][j]->setString(0x40, previousLabel.c_str());
 
-    const int incoming = dir > 0 ? 2 : 0;
+    const int incoming = dir > 0 ? 0 : 2;
     setNeighborText(slot, incoming, mValueSlide.label.c_str());
 
     for (int j = 0; j < 4; j++) {
@@ -923,8 +924,8 @@ void dMenuCust_Settings_c::updateValueSlide() {
     }
 
     const f32 distance = mValueSlide.dir > 0
-        ? mValueNeighborBaseX[slot][NEIGHBOR_PLUS_SHADOW] - mValueBaseX[slot][0]
-        : mValueNeighborBaseX[slot][NEIGHBOR_MINUS_SHADOW] - mValueBaseX[slot][0];
+        ? mValueNeighborBaseX[slot][NEIGHBOR_MINUS_SHADOW] - mValueBaseX[slot][0]
+        : mValueNeighborBaseX[slot][NEIGHBOR_PLUS_SHADOW] - mValueBaseX[slot][0];
     const f32 offset = distance * (VALUE_SLIDE_FRAMES - mValueSlide.frames) / VALUE_SLIDE_FRAMES;
 
     for (int j = 0; j < 2; j++)
@@ -1572,7 +1573,10 @@ void dMenuCust_Settings_c::drawArrows() {
     const f32 width  = right.x - left.x;
     const f32 height = right.y - left.y;
 
-    mpMeterArrows->_execute(0);
+    if (!cr::interp::isReplayDraw()) {
+        mpMeterArrows->_execute(0);
+    }
+    mpMeterArrows->updateHaihaiInterp(cr::interp::drawAlpha());
     mpMeterArrows->drawHaihai(dMeterHaihai_c::DIR_LEFT_e | dMeterHaihai_c::DIR_RIGHT_e,
                               left.x + width / 2 - 5.0f + 4.3f,
                               left.y + height / 2 - 1.0f, width, height);

@@ -12,6 +12,8 @@ bool is3DScene();
 double getAspectRatio();
 void init();
 void tickViewport();
+void overrideAspect(double ratio);
+void clearAspectOverride();
 
 inline bool isBaseRatio() {
     return getAspectRatio() == BASE_GAME_RATIO;

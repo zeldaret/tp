@@ -6,6 +6,10 @@
 #include "d/d_select_cursor.h"
 #include "global.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 struct map_icon_size_t {
     f32 size_x;
     f32 size_y;
@@ -299,6 +303,12 @@ void dMenuMapCommon_c::initiate(JKRArchive* i_archive) {
     }
 }
 
+#if PLATFORM_PC
+static unsigned iconKey(const dMenuMapCommon_c::IconInfo_s& rInfo, int index) {
+    return rInfo.key != 0 ? rInfo.key : 0x80000000u + index;
+}
+#endif
+
 void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4) {
     s16 icon_draw_list[128];
     if (g_fmapHIO.mMapIconHIO.mIconDebug) {
@@ -356,7 +366,13 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                     f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
                     mpDrawCursor->setPos(pos_x, icon_pos_y + i_posY);
                     mpDrawCursor->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalCursorScale);
+#if PLATFORM_PC
+                    cr::interp::setDrawScope(iconKey(mIconInfo[info_idx], info_idx));
+#endif
                     mpDrawCursor->draw();
+#if PLATFORM_PC
+                    cr::interp::clearDrawScope();
+#endif
                     mpDrawCursor->resetUpdateFlag();
                 }
             } else if (mIconInfo[info_idx].icon_no == 1) {
@@ -377,7 +393,13 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                     f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
                     mpPortalIcon->setPos(pos_x, icon_pos_y + i_posY);
                     mpPortalIcon->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalIconScale);
+#if PLATFORM_PC
+                    cr::interp::setDrawScope(iconKey(mIconInfo[info_idx], info_idx));
+#endif
                     mpPortalIcon->draw();
+#if PLATFORM_PC
+                    cr::interp::clearDrawScope();
+#endif
                     mpPortalIcon->resetUpdateFlag();
                 }
             } else if (mPictures[mIconInfo[info_idx].icon_no] != NULL) {
@@ -408,12 +430,17 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                 } else {
                     mPictures[mIconInfo[info_idx].icon_no]->setAlpha(param_4 * (255.0f * param_3 * mIconInfo[info_idx].alpha_rate));
                 }
-
+#if PLATFORM_PC
+                cr::interp::setExplicitKey(iconKey(mIconInfo[info_idx], info_idx));
+#endif
                 f32 pos_x = STRETCH_ICON_X(i_posX + icon_pos_x) - (icon_size_x / 2);
                 mPictures[mIconInfo[info_idx].icon_no]->draw(pos_x, (i_posY + (icon_pos_y - icon_size_y / 2)),
                                                              icon_size_x, icon_size_y, false, false, false);
 
                 if (mIconInfo[info_idx].icon_no == ICON_LIGHT_DROP_e) {
+#if PLATFORM_PC
+                    cr::interp::setExplicitKey(iconKey(mIconInfo[info_idx], info_idx));
+#endif
                     mLightDropPic->draw((pos_x + (icon_size_x / 2)) - (var_f29 / 2),
                                         ((icon_size_y / 2) + (i_posY + (icon_pos_y - icon_size_y / 2))) - (var_f28 / 2),
                                         var_f29, var_f28, false, false, false);
@@ -544,6 +571,9 @@ bool dMenuMapCommon_c::setIconInfo(u8 i_iconNo, f32 i_posX, f32 i_posY, f32 i_al
     mIconInfo[mIconNum].rotation = i_rotation;
     mIconInfo[mIconNum].icon_no = i_iconNo;
     mIconInfo[mIconNum]._15 = param_7;
+#if PLATFORM_PC
+    mIconInfo[mIconNum].key = 0;
+#endif
     mIconInfo[mIconNum].alpha_rate = i_alpharate;
     mIconNum++;
     return true;
@@ -558,6 +588,9 @@ void dMenuMapCommon_c::clearIconInfo() {
         mIconInfo[i].rotation = 0.0f;
         mIconInfo[i].icon_no = ICON_MAX_e;
         mIconInfo[i]._15 = 0;
+#if PLATFORM_PC
+        mIconInfo[i].key = 0;
+#endif
         // !@bug alpha_rate is only set to zero in the first icon.
         // Shouldn't really matter though as setIconInfo sets it on init.
         mIconInfo[mIconNum].alpha_rate = 0.0f;
@@ -575,17 +608,30 @@ void dMenuMapCommon_c::setBlendRatio(u8 i_iconNo, f32 param_2, f32 param_3) {
 }
 
 void dMenuMapCommon_c::blinkMove(s16 param_1) {
-    mBlinkTimer++;
-    if (mBlinkTimer >= param_1) {
-        S16_SUB(mBlinkTimer, param_1 + 15);
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        mBlinkTimer++;
+        if (mBlinkTimer >= param_1) {
+            S16_SUB(mBlinkTimer, param_1 + 15);
+        }
     }
 
-    if (mBlinkTimer < 0) {
+    f32 timer = mBlinkTimer;
+#if PLATFORM_PC
+    timer -= 1.0f - cr::interp::drawAlpha();
+    if (timer < -15.0f) {
+        timer += param_1 + 15;
+    }
+#endif
+
+    if (timer < 0) {
         mBlinkAlpha = 1.0f;
-    } else if (mBlinkTimer <= param_1 / 2.0f) {
-        mBlinkAlpha = (param_1 / 2.0f - mBlinkTimer) / (param_1 / 2.0f);
+    } else if (timer <= param_1 / 2.0f) {
+        mBlinkAlpha = (param_1 / 2.0f - timer) / (param_1 / 2.0f);
     } else {
-        mBlinkAlpha = (mBlinkTimer - param_1 / 2.0f) / (param_1 / 2.0f);
+        mBlinkAlpha = (timer - param_1 / 2.0f) / (param_1 / 2.0f);
     }
 }
 
@@ -601,9 +647,14 @@ void dMenuMapCommon_c::moveLightDropAnime() {
     u8 flash_start_alpha = g_fmapHIO.mMapIconHIO.mLightDropFlashStartAlphaOut[bVar6];
     u8 flash_end_alpha = g_fmapHIO.mMapIconHIO.mLightDropFlashEndAlphaOut[bVar6];
 
-    mLightDropFlashTimer++;
-    if (mLightDropFlashTimer >= flash_frame_num) {
-        mLightDropFlashTimer -= flash_frame_num;
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        mLightDropFlashTimer++;
+        if (mLightDropFlashTimer >= flash_frame_num) {
+            mLightDropFlashTimer -= flash_frame_num;
+        }
     }
 
     f32 fVar7;
@@ -613,8 +664,21 @@ void dMenuMapCommon_c::moveLightDropAnime() {
         fVar7 = (mLightDropFlashTimer - flash_frame_num / 2.0f) / (flash_frame_num / 2.0f);
     }
 
-    _c80 = flash_start_alpha + fVar7 * (flash_end_alpha - flash_start_alpha);
     _c7c = flash_start_scale + fVar7 * (flash_end_scale - flash_start_scale);
+
+#if PLATFORM_PC
+    f32 timer = mLightDropFlashTimer - (1.0f - cr::interp::drawAlpha());
+    if (timer < 0.0f) {
+        timer += flash_frame_num;
+    }
+    if (timer <= flash_frame_num / 2.0f) {
+        fVar7 = (flash_frame_num / 2.0f - timer) / (flash_frame_num / 2.0f);
+    } else {
+        fVar7 = (timer - flash_frame_num / 2.0f) / (flash_frame_num / 2.0f);
+    }
+#endif
+
+    _c80 = flash_start_alpha + fVar7 * (flash_end_alpha - flash_start_alpha);
 }
 
 f32 dMenuMapCommon_c::getIconSizeX(u8 i_iconNo) {
