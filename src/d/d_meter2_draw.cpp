@@ -1332,7 +1332,11 @@ void dMeter2Draw_c::initButtonCross() {
 
 void dMeter2Draw_c::playPikariBckAnimation(f32 i_frame) {
     mpPikariParent->getPanePtr()->setAnimation(mPikariBck);
+#if PLATFORM_PC
     mPikariBck->setFrameDirect(i_frame);
+#else
+    mPikariBck->setFrame(i_frame);
+#endif
     mpPikariParent->getPanePtr()->animationTransform();
     mpPikariParent->getPanePtr()->setAnimation((J2DAnmTransformKey*)NULL);
 }
@@ -1345,7 +1349,11 @@ void dMeter2Draw_c::setPikariBpkAnimation(J2DAnmColor* i_bpk) {
 
 void dMeter2Draw_c::playPikariBpkAnimation(f32 i_frame) {
     setPikariBpkAnimation(mPikariBpk);
+#if PLATFORM_PC
     mPikariBpk->setFrameDirect(i_frame);
+#else
+    mPikariBpk->setFrame(i_frame);
+#endif
     mpPikariScreen->animation();
     setPikariBpkAnimation(NULL);
 }

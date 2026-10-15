@@ -92,8 +92,11 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
 
             rState.fx.shifted.emplace_back(pParticle, pParticle->mPosition);
 
-            const bool steady = rTrack.hasPrev && rTrack.cur[0] == pParticle->mPosition.x && rTrack.cur[1] == pParticle->mPosition.y &&
-                                rTrack.cur[2] == pParticle->mPosition.z;
+            const bool steady = rTrack.hasPrev && 
+                                rTrack.cur[0] == pParticle->mPosition.x 
+                             && rTrack.cur[1] == pParticle->mPosition.y 
+                             && rTrack.cur[2] == pParticle->mPosition.z;
+
             if (steady) {
                 const float dx = rTrack.cur[0] - rTrack.prev[0];
                 const float dy = rTrack.cur[1] - rTrack.prev[1];

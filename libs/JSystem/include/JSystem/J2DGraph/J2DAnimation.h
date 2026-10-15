@@ -45,10 +45,10 @@ public:
     s16 getFrameMax() const { return mFrameMax; }
 #if PLATFORM_PC
     void setFrame(f32 frame) { mFrame = cr::interp::resolveAnmFrame(this, frame); }
+    void setFrameDirect(f32 frame) { mFrame = frame; }
 #else
     void setFrame(f32 frame) { mFrame = frame; }
 #endif
-    void setFrameDirect(f32 frame) { mFrame = frame; }
     f32 getFrame() const { return mFrame; }
     J2DAnmKind getKind() const { return mKind; }
 
