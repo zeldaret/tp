@@ -249,6 +249,9 @@ void dFile_select_c::_create() {
     
     stick = JKR_NEW STControl(2, 2, 1, 1, 0.9f, 0.5f, 0, 0x2000);
     JUT_ASSERT(355, stick != NULL);
+#if PLATFORM_PC
+    stick->setUseDPad(true);
+#endif
 
     g_fsHIO.no = mDoHIO_CREATE_CHILD("ファイルセレクト画面", &g_fsHIO);
 

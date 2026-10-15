@@ -835,28 +835,6 @@ void dMenuCust_Settings_c::processRebindInput() {
         closeRebindDialog(false);
 }
 
-void dMenuCust_Settings_c::updateDpad() {
-    const bool held[DPAD_COUNT] = {
-        mDoCPd_c::getHoldUp(PAD_1) != 0,
-        mDoCPd_c::getHoldDown(PAD_1) != 0,
-        mDoCPd_c::getHoldLeft(PAD_1) != 0,
-        mDoCPd_c::getHoldRight(PAD_1) != 0,
-    };
-
-    for (int i = 0; i < DPAD_COUNT; i++) {
-        mDpadFired[i] = false;
-        if (!held[i]) {
-            mDpadFrames[i] = 0;
-            continue;
-        }
-
-        const int frames = ++mDpadFrames[i];
-        const bool repeats = i == DPAD_UP || i == DPAD_DOWN;
-        mDpadFired[i] = frames == 1 ||
-            (repeats && frames >= INPUT_HOLD_DELAY && (frames - INPUT_HOLD_DELAY) % INPUT_HOLD_REPEAT == 0);
-    }
-}
-
 void dMenuCust_Settings_c::setNeighborText(int slot, int firstPane, const char* text) {
     for (int j = firstPane; j < firstPane + 2; j++) {
         if (mpValueNeighborTb[slot][j] != nullptr)
@@ -963,7 +941,6 @@ void dMenuCust_Settings_c::_move() {
     if (mStatus == MenuStatus::Opening || mStatus == MenuStatus::Done)
         return;
 
-    updateDpad();
     updateValueSlide();
     updateListTransition();
 

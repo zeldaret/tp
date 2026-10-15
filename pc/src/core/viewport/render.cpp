@@ -36,7 +36,7 @@ bool shouldToggleMenuScale(const dMw_c* menu) {
 
     // in some menu, excluding the ring menu
     const bool otherMenuOpen =
-        menu != nullptr && (menu->isAnyMenuActive() && menu->hasFadedHalfway()) && !menu->isRingMenuActive();
+        menu != nullptr && menu->isAnyMenuActive() && !menu->isRingMenuActive();
 
     return otherMenuOpen || inOptions || inNameScene() || inSaveGameOver();
 }

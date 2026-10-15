@@ -69,6 +69,10 @@ public:
         _c90 = param_2;
     }
 
+#if PLATFORM_PC
+    void setIconStretchX(f32 stretch) { mIconStretchX = stretch; }
+#endif
+
     struct Stage_c {
         // Incomplete class
 
@@ -121,6 +125,9 @@ public:
     /* 0xC88 */ f32 _c88;
     /* 0xC8C */ f32 mCenterPosX;
     /* 0xC90 */ u8 _c90;
+#if PLATFORM_PC
+    f32 mIconStretchX;
+#endif
 };
 
 #endif /* D_MENU_D_MENU_MAP_COMMON_H */
