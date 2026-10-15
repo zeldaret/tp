@@ -25,15 +25,9 @@
 #include "f_op/f_op_msg_mng.h"
 #include "f_op/f_op_overlap_mng.h"
 #include "m_Do/m_Do_controller_pad.h"
+
 #if PLATFORM_PC
 #include "cr/menu/custom_settings.hpp"
-#endif
-
-#if PLATFORM_PC
-#include "cr/core/render/ortho.hpp"
-#endif
-
-#if PLATFORM_PC
 #include "cr/core/render/ortho.hpp"
 #endif
 
