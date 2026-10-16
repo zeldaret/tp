@@ -113,6 +113,40 @@ namespace {
         rInfo.setEffectMtx(effect);
     }
 
+    bool relightMaterial(State& rState, J3DMaterial* pMaterial, const Mtx& rXform) {
+        J3DColorBlock* pBlock = pMaterial->getColorBlock();
+        if (pBlock == nullptr) {
+            return false;
+        }
+
+        bool found = false;
+        for (u32 i = 0; i < 8; i++) {
+            J3DLightObj* pLight = pBlock->getLight(i);
+            if (pLight == nullptr) {
+                continue;
+            }
+
+            found = true;
+            J3DLightInfo* pInfo = pLight->getLightInfo();
+            if (!rState.tex.lightsApplied.insert(pInfo).second) {
+                continue;
+            }
+
+            rState.tex.lightBackups.push_back({pInfo, pInfo->mLightPosition, pInfo->mLightDirection});
+
+            const Vec pos = pInfo->mLightPosition;
+            pInfo->mLightPosition.x = rXform[0][0] * pos.x + rXform[0][1] * pos.y + rXform[0][2] * pos.z + rXform[0][3];
+            pInfo->mLightPosition.y = rXform[1][0] * pos.x + rXform[1][1] * pos.y + rXform[1][2] * pos.z + rXform[1][3];
+            pInfo->mLightPosition.z = rXform[2][0] * pos.x + rXform[2][1] * pos.y + rXform[2][2] * pos.z + rXform[2][3];
+
+            const Vec dir = pInfo->mLightDirection;
+            pInfo->mLightDirection.x = rXform[0][0] * dir.x + rXform[0][1] * dir.y + rXform[0][2] * dir.z;
+            pInfo->mLightDirection.y = rXform[1][0] * dir.x + rXform[1][1] * dir.y + rXform[1][2] * dir.z;
+            pInfo->mLightDirection.z = rXform[2][0] * dir.x + rXform[2][1] * dir.y + rXform[2][2] * dir.z;
+        }
+        return found;
+    }
+
     bool applyWaterMaterial(State& rState, J3DModel* pModel, u16 index) {
         J3DMaterial* pMaterial = pModel->mModelData->getMaterialNodePointer(index);
         J3DTexMtx* pWaterMtx = pMaterial->getTexMtx(0);
@@ -373,8 +407,17 @@ void loadSnapshot(State& rState, J3DModel* pModel, const std::vector<MaterialSna
 
 }  // namespace
 
-void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera) {
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera, bool mainView) {
     loadSnapshot(rState, pModel, rSnapshot);
+
+    Mtx lightXform;
+    const bool relight = mainView && rState.camera.applied && std::memcmp(rState.camera.backup.viewMtx, pCamera->view.viewMtx, sizeof(Mtx)) != 0;
+    if (relight) {
+        Mtx tickInv;
+        cMtx_inverse(rState.camera.backup.viewMtx, tickInv);
+        cMtx_concat(pCamera->view.viewMtx, tickInv, lightXform);
+    }
+
     const bool diff = usesDiffDisplayList(pModel);
     J3DModelData* pData = pModel->mModelData;
     j3dSys.setModel(pModel);
@@ -394,6 +437,9 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<
             materialChanged = true;
         }
         if (lerpMaterialColors(rState, pModel, pMaterial)) {
+            materialChanged = true;
+        }
+        if (relight && relightMaterial(rState, pMaterial, lightXform)) {
             materialChanged = true;
         }
 
@@ -457,6 +503,13 @@ void restoreTexMtx(State& rState) {
         }
     }
     rState.tex.colorBackups.clear();
+
+    for (auto it = rState.tex.lightBackups.rbegin(); it != rState.tex.lightBackups.rend(); ++it) {
+        it->pInfo->mLightPosition = it->position;
+        it->pInfo->mLightDirection = it->direction;
+    }
+    rState.tex.lightBackups.clear();
+    rState.tex.lightsApplied.clear();
 
     for (DisplayListBackup& rBackup : rState.tex.dlBackups) {
         J3DDisplayListObj* pObj = rBackup.pObj;

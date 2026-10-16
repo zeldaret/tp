@@ -57,6 +57,7 @@ struct ModelEntry {
     uint16_t jointNum = 0;
     uint16_t evlpNum = 0;
     bool poseOk = false;
+    bool mainView = false;
     bool jump = false;
     uint32_t snapTick = kInvalidTick;
     const void* shapeA = nullptr;
@@ -210,6 +211,12 @@ struct InfoBackup {
     float effect[16];
 };
 
+struct LightBackup {
+    J3DLightInfo* pInfo;
+    Vec position;
+    Vec direction;
+};
+
 struct ColorBackup {
     void* pColor;
     bool wide;
@@ -278,6 +285,8 @@ struct TexMtxState {
     std::unordered_set<const void*> waterMtx;
     std::unordered_map<const void*, Tracked<4>> colors;
     std::vector<ColorBackup> colorBackups;
+    std::vector<LightBackup> lightBackups;
+    std::unordered_set<const void*> lightsApplied;
 };
 
 struct PaneState {
@@ -368,7 +377,7 @@ void restoreModels(State& rState);
 const float* resolveTracked(State& rState, const void* pKey, const float* pData, float jumpDist, float distScale, float* pScratch);
 
 void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut);
-void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera);
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera, bool mainView);
 void restoreTexMtx(State& rState);
 
 }  // namespace cr::interp::detail

@@ -225,7 +225,7 @@ void applyModelsForDraw(State& rState, bool cameraInterp, float alpha) {
             continue;
         }
 
-        applyInterpolatedTexMtx(rState, pModel, rEntry.materials, pCamera);
+        applyInterpolatedTexMtx(rState, pModel, rEntry.materials, pCamera, rEntry.mainView);
 
         const bool pose = rEntry.poseOk && !rEntry.jump && rEntry.curTick == tick && rEntry.prevTick + 1 == tick;
         if (!pose && !cameraInterp) {
@@ -333,6 +333,7 @@ void onModelViewCalc(J3DModel* pModel) {
     ModelEntry& rEntry = rState.model.entries[pModel];
     rEntry.seenTick = tick;
 
+    rEntry.mainView = isMainView(findCamera());
     rEntry.poseOk = canInterpolatePose(pModel);
     if (rEntry.poseOk) {
         capturePose(rState, pModel, rEntry);
