@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/actor/d_a_player.h"
@@ -104,7 +107,12 @@ public:
         mTopFlag = 0;
     }
 
-    void setCaptureFlag() { mFlag = 1; }
+    void setCaptureFlag() {
+        mFlag = 1;
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
+    }
     bool checkDraw() { return mFlag; }
     u8 getAlpha() { return mAlpha; }
     u8 getTopFlag() { return mTopFlag; }

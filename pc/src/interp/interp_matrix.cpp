@@ -125,6 +125,55 @@ void loadShadowMtx(const float mtx[3][4], unsigned int id) {
     GXLoadPosMtxImm(out, id);
 }
 
+bool resolveShadowLight(const void* pKey, const void* pPrevKey, const float* pCur, float* pOut) {
+    State& rState = state();
+    if (!rState.drawing) {
+        return false;
+    }
+
+    auto found = rState.fx.shadowLights.find(pKey);
+    if (found == rState.fx.shadowLights.end()) {
+        Tracked<3> entry;
+        auto prevFound = rState.fx.shadowLights.find(pPrevKey);
+        if (prevFound != rState.fx.shadowLights.end()) {
+            entry = prevFound->second;
+            rState.fx.shadowLights.erase(prevFound);
+        }
+        found = rState.fx.shadowLights.emplace(pKey, entry).first;
+    }
+
+    Tracked<3>& rLight = found->second;
+    advance(rLight, pCur, rState.tick);
+    if (!rState.inDraw || !rLight.hasPrev) {
+        return false;
+    }
+
+    const float prevLen = std::sqrt(dot3(rLight.prev, rLight.prev));
+    const float curLen = std::sqrt(dot3(rLight.cur, rLight.cur));
+    if (prevLen < 1e-4f || curLen < 1e-4f) {
+        return false;
+    }
+
+    float dir[3];
+    for (int i = 0; i < 3; i++) {
+        const float prevDir = rLight.prev[i] / prevLen;
+        const float curDir = rLight.cur[i] / curLen;
+        dir[i] = prevDir + (curDir - prevDir) * rState.drawAlpha;
+    }
+
+    const float dirLen = std::sqrt(dot3(dir, dir));
+    const float dirDot = (rLight.prev[0] * rLight.cur[0] + rLight.prev[1] * rLight.cur[1] + rLight.prev[2] * rLight.cur[2]) / (prevLen * curLen);
+    if (dirLen < 1e-4f || dirDot < kShadowLightMinDot) {
+        return false;
+    }
+
+    const float len = prevLen + (curLen - prevLen) * rState.drawAlpha;
+    for (int i = 0; i < 3; i++) {
+        pOut[i] = dir[i] / dirLen * len;
+    }
+    return true;
+}
+
 void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id) {
     State& rState = state();
     const float* pWorld = &mtx[0][0];

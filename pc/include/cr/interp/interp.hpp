@@ -24,6 +24,7 @@ void setItem3DList(bool active);
 
 void onModelViewCalc(J3DModel* pModel);
 void snapModel(J3DModel* pModel);
+void requestSync(unsigned ticks = 1);
 bool shadowPoseBegin(J3DModel* const* ppModels, unsigned count, float halfSize, float* pShift);
 void shadowPoseEnd(J3DModel* const* ppModels, unsigned count);
 void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB);
@@ -32,6 +33,7 @@ void loadPosMtxImm(const float mtx[3][4], unsigned int id);
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);
 void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id);
 void loadShadowMtx(const float mtx[3][4], unsigned int id);
+bool resolveShadowLight(const void* pKey, const void* pPrevKey, const float* pCur, float* pOut);
 
 const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict = false);
 const float* resolveTexSrt(const void* pKey, const float* pCur, float* pScratch);
@@ -57,7 +59,7 @@ void restoreDrawState(void* pObject, unsigned size);
 float resolveAnmFrame(const void* pAnm, float frame);
 void setPanePolicy(const void* pPane, float transThreshold, float scaleRatio);
 void setPaneTreePolicy(J2DPane* pRoot, float transThreshold, float scaleRatio);
-void setPaneLockPolicy(const void* pPane);
+void setPaneLockPolicy(const void* pPane, bool lock = true);
 void forgetPane(const void* pPane);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);

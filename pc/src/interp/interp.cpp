@@ -39,6 +39,7 @@ namespace {
         rState.matrix.shadowCur[0] = rState.matrix.shadowCur[1] = ShadowFrame();
         rState.matrix.shadowPrev[0] = rState.matrix.shadowPrev[1] = ShadowFrame();
         rState.fx.shifted.clear();
+        rState.fx.shadowLights.clear();
         rState.camera.track = CameraState();
         rState.enabled.store(wanted);
     }
@@ -60,6 +61,16 @@ bool isReplayDraw() {
 float drawAlpha() {
     State& rState = state();
     return rState.enabled.load(std::memory_order_relaxed) ? rState.drawAlpha : 1.0f;
+}
+
+// W dusklight for the refrence
+void requestSync(unsigned ticks) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed) || ticks == 0) {
+        return;
+    }
+
+    rState.syncLastTick = std::max(rState.syncLastTick, rState.tick + ticks - 1);
 }
 
 void beginTick() {
@@ -91,6 +102,9 @@ void endTick() {
     pruneStale(rState.tex.srts, tick);
     pruneStale(rState.tex.colors, tick);
     pruneStale(rState.fx.particles, tick);
+    pruneStale(rState.fx.emitters, tick);
+    pruneStale(rState.fx.shadowLights, tick);
+    pruneStale(rState.fx.emitterRots, tick);
     captureCameraTick(rState);
     captureTrimTick(rState);
 }
@@ -99,7 +113,7 @@ void beginDraw(float alpha, bool ticked) {
     State& rState = state();
     rState.fx.scratch.clear();
     applyPendingEnable(rState);
-    rState.drawAlpha = alpha;
+    rState.drawAlpha = rState.syncLastTick >= rState.tick ? 1.0f : alpha;
     rState.replay = !ticked;
     rState.drawing = rState.enabled.load(std::memory_order_relaxed);
     rState.pane.calls.clear();
@@ -109,7 +123,7 @@ void beginDraw(float alpha, bool ticked) {
     rState.pane.pendingKey = 0;
     std::memset(rState.pane.sequenceCalls, 0, sizeof(rState.pane.sequenceCalls));
 
-    if (!rState.enabled.load(std::memory_order_relaxed) || alpha >= 1.0f) {
+    if (!rState.enabled.load(std::memory_order_relaxed) || rState.drawAlpha >= 1.0f) {
         return;
     }
 

@@ -333,8 +333,8 @@ void setPaneTreePolicy(J2DPane* pRoot, float transThreshold, float scaleRatio) {
     }
 }
 
-void setPaneLockPolicy(const void* pPane) {
-    state().pane.policies[pPane].lockPosition = true;
+void setPaneLockPolicy(const void* pPane, bool lock) {
+    state().pane.policies[pPane].lockPosition = lock;
 }
 
 void forgetPane(const void* pPane) {

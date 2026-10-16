@@ -4,6 +4,9 @@
 */
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "d/actor/d_a_b_gm.h"
 #include "d/actor/d_a_e_gm.h"
@@ -1037,6 +1040,9 @@ static void demo_camera(b_gm_class* i_this) {
 
         spBC.set(0.0f, 0.0f, 2418.0f);
         daPy_getPlayerActorClass()->setPlayerPosAndAngle(&spBC, 0x8000, 0);
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
 
         dComIfGp_getEvent()->startCheckSkipEdge(i_this);
         
@@ -1048,6 +1054,9 @@ static void demo_camera(b_gm_class* i_this) {
             if (i_this->mDemoModeTimer == 1) {
                 i_this->mDemoCamCenter.set(-400.0f, 130.0f, 1883.0f);
                 i_this->mDemoCamEye.set(0.0f, 197.0f, 2680.0f);
+#if PLATFORM_PC
+                cr::interp::requestSync();
+#endif
             }
 
             cLib_addCalc2(&i_this->mDemoCamCenter.x, 400.0f, 0.05f, i_this->field_0x1cdc * 4.0f);
@@ -1068,6 +1077,9 @@ static void demo_camera(b_gm_class* i_this) {
             
             i_this->mDemoCamCenter.set(-1090.0f, 227.0f, -1070.0f);
             i_this->mDemoCamEye.set(-688.0f, 155.0f, -680.0f);
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
         }
         break;
     case 3:
@@ -1095,6 +1107,9 @@ static void demo_camera(b_gm_class* i_this) {
             i_this->field_0x1ce4 = player->shape_angle.y;
             i_this->mDemoCamCenter.set(-973.0f, 192.0f, -991.0f);
             i_this->mDemoCamEye.set(-1368.0f, 158.0f, -1397.0f);
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
             i_this->field_0x1cdc = 0.0f;
             i_this->field_0x6f5 = 0;
             i_this->field_0x1cfc = 2;
@@ -1184,6 +1199,9 @@ static void demo_camera(b_gm_class* i_this) {
         if (i_this->mDemoModeTimer == 0) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
         } else {
             cLib_addCalc2(&i_this->mDemoCamCenter.x, spA4.x, 0.1f, 5.0f);
             cLib_addCalc2(&i_this->mDemoCamCenter.z, spA4.z, 0.1f, 5.0f);
@@ -1223,6 +1241,9 @@ static void demo_camera(b_gm_class* i_this) {
         if (i_this->mDemoModeTimer == 0) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
         } else {
             cLib_addCalc2(&i_this->mDemoCamCenter.x, spA4.x, 0.1f, 5.0f);
             cLib_addCalc2(&i_this->mDemoCamCenter.z, spA4.z, 0.1f, 5.0f);
@@ -1259,6 +1280,11 @@ static void demo_camera(b_gm_class* i_this) {
         Z2GetAudioMgr()->bgmStreamPrepare(0x200004E);
         Z2GetAudioMgr()->bgmStreamPlay();
     case 31:
+#if PLATFORM_PC
+    if (i_this->mDemoModeTimer == 0) {
+        cr::interp::requestSync();
+    }
+#endif
         if (i_this->mDemoModeTimer < 10) {
             cMtx_YrotS(*calc_mtx, cM_atan2s(-a_this->current.pos.x, -a_this->current.pos.z));
             spC8.x = 1100.0f;
@@ -1309,6 +1335,9 @@ static void demo_camera(b_gm_class* i_this) {
         i_this->mDemoMode = 32;
         i_this->mDemoModeTimer = 0;
         i_this->mDemoCamFovy = 65.0f;
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
     case 32:
         cMtx_YrotS(*calc_mtx, player->shape_angle.y + 8000);
         spC8.x = 0.0f;
@@ -1406,6 +1435,9 @@ static void demo_camera(b_gm_class* i_this) {
         
         a_this->current.pos = i_this->field_0x1cec;
         a_this->eyePos = i_this->field_0x1cec;
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
 
         i_this->field_0x1ce4 = -25000;
         i_this->field_0x1ce8 = -2500;
@@ -1528,6 +1560,9 @@ static void demo_camera(b_gm_class* i_this) {
         if (i_this->mDemoModeTimer == 0) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
         } else {
             cLib_addCalc2(&i_this->mDemoCamCenter.x, spA4.x, 0.1f, 5.0f);
             cLib_addCalc2(&i_this->mDemoCamCenter.z, spA4.z, 0.1f, 5.0f);
@@ -1538,6 +1573,9 @@ static void demo_camera(b_gm_class* i_this) {
         if (i_this->mDemoModeTimer == 60) {
             i_this->mDemoMode = 41;
             i_this->mDemoModeTimer = 40;
+#if PLATFORM_PC
+            cr::interp::requestSync(2);
+#endif
             i_this->mDemoCamFovy = 55.0f;
             camera->mCamera.SetTrimSize(3);
             i_this->field_0x1cdc = 0.0f;
@@ -1589,6 +1627,9 @@ static void demo_camera(b_gm_class* i_this) {
         }
 
         camera->mCamera.Reset(i_this->mDemoCamCenter, i_this->mDemoCamEye);
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
         camera->mCamera.Start();
         camera->mCamera.SetTrimSize(0);
         dComIfGp_event_reset();

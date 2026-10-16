@@ -133,6 +133,9 @@ void dShopSystem_c::initShopSystem() {
     if (mpDrawCursor == NULL) {
         mpDrawCursor = JKR_NEW dSelect_cursor_c(1, 1.0f, NULL);
         mpDrawCursor->setParam(1.0f, 1.0f, 0.1f, 0.7f, 0.7f);
+#if PLATFORM_PC
+        mpDrawCursor->setInterpMotion();
+#endif
     }
 
     field_0xf64 = -1;

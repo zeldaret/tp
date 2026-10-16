@@ -1042,6 +1042,15 @@ void dDlst_shadowReal_c::imageDraw(Mtx param_0) {
 #if PLATFORM_PC
     const bool tickPose = cr::interp::shadowPoseBegin(mpModels, mModelNum, 1.0f / mRenderProjMtx[0][0], mInterpShift);
     mInterpShifted = tickPose;
+
+    float lightVec[3];
+    if (cr::interp::resolveShadowLight(reinterpret_cast<const void*>(static_cast<uintptr_t>(mKey)), reinterpret_cast<const void*>(static_cast<uintptr_t>(mPrevKey)), mLightVec, lightVec)) {
+        cXyz center(mLightCenter[0], mLightCenter[1], mLightCenter[2]);
+        cXyz eye(center.x + lightVec[0], center.y + lightVec[1], center.z + lightVec[2]);
+        cMtx_lookAt(mViewMtx, &eye, &center, 0);
+        C_MTXLightOrtho(mReceiverProjMtx, mLightOrtho, -mLightOrtho, -mLightOrtho, mLightOrtho, 0.5f, -0.5f, 0.5f, 0.5f);
+        cMtx_concat(mReceiverProjMtx, mViewMtx, mReceiverProjMtx);
+    }
 #endif
     GXSetProjection(mRenderProjMtx, GX_ORTHOGRAPHIC);
     JUT_ASSERT(1916, mModelNum);
@@ -1255,6 +1264,15 @@ u8 dDlst_shadowReal_c::setShadowRealMtx(cXyz* param_0, cXyz* param_1, f32 param_
 #endif
         return 0;
     }
+#if PLATFORM_PC
+    mLightVec[0] = local_64.x - param_1->x;
+    mLightVec[1] = local_64.y - param_1->y;
+    mLightVec[2] = local_64.z - param_1->z;
+    mLightCenter[0] = param_1->x;
+    mLightCenter[1] = param_1->y;
+    mLightCenter[2] = param_1->z;
+    mLightOrtho = param_2;
+#endif
     cMtx_lookAt(mViewMtx, &local_64, param_1, 0);
     C_MTXOrtho(mRenderProjMtx, param_2, -param_2, -param_2, param_2, 1.0f, 10000.0f);
     C_MTXLightOrtho(mReceiverProjMtx, param_2, -param_2, -param_2, param_2, 0.5f, -0.5f, 0.5f, 0.5f);
@@ -1646,6 +1664,9 @@ int dDlst_shadowControl_c::setReal(u32 param_1, s8 param_2, J3DModel* param_3, c
     if (!rv) {
         return 0;
     } 
+#if PLATFORM_PC
+    pdVar12->setPrevKey(param_1);
+#endif
     mRealNum++;
     if (pdVar10 == NULL) {
         if (pdVar11 == NULL) {

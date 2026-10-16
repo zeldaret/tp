@@ -18,6 +18,7 @@
 #include <JSystem/JParticle/JPAParticle.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstring>
 #include <deque>
@@ -56,6 +57,7 @@ struct ModelEntry {
     uint16_t jointNum = 0;
     uint16_t evlpNum = 0;
     bool poseOk = false;
+    bool mainView = false;
     bool jump = false;
     uint32_t snapTick = kInvalidTick;
     const void* shapeA = nullptr;
@@ -168,6 +170,7 @@ void pruneStale(Map& rMap, uint32_t tick) {
 
 constexpr float kShadowMatchDist = 150.0f;
 constexpr float kShadowJumpDist = 300.0f;
+constexpr float kShadowLightMinDot = 0.5f;
 
 struct ShadowEntry {
     float world[12];
@@ -206,6 +209,12 @@ struct InfoBackup {
     J3DTexMtxInfo* pInfo;
     J3DTextureSRTInfo srt;
     float effect[16];
+};
+
+struct LightBackup {
+    J3DLightInfo* pInfo;
+    Vec position;
+    Vec direction;
 };
 
 struct ColorBackup {
@@ -276,6 +285,8 @@ struct TexMtxState {
     std::unordered_set<const void*> waterMtx;
     std::unordered_map<const void*, Tracked<4>> colors;
     std::vector<ColorBackup> colorBackups;
+    std::vector<LightBackup> lightBackups;
+    std::unordered_set<const void*> lightsApplied;
 };
 
 struct PaneState {
@@ -307,6 +318,7 @@ struct ParticleTrack {
 };
 
 constexpr float kParticleJumpDist = 200.0f;
+constexpr float kEmitterRotMinDot = 0.8f;
 
 struct DrawSnapshot {
     std::vector<unsigned char> bytes;
@@ -320,6 +332,10 @@ struct DrawStateStore {
 
 struct EffectState {
     std::unordered_map<const void*, ParticleTrack> particles;
+    std::unordered_map<const void*, Tracked<3>> emitters;
+    std::unordered_map<const void*, Tracked<3>> shadowLights;
+    std::unordered_map<const void*, Tracked<12>> emitterRots;
+    std::vector<std::pair<JPABaseEmitter*, std::array<float, 12>>> shiftedRots;
     std::deque<std::vector<unsigned char>> scratch;
     std::vector<std::pair<JPABaseParticle*, JGeometry::TVec3<f32>>> shifted;
 };
@@ -331,6 +347,7 @@ struct State {
     bool replay = false;
     bool drawing = false;
     uint32_t tick = 0;
+    uint32_t syncLastTick = 0;
     float drawAlpha = 1.0f;
     ModelState model;
     CameraData camera;
@@ -360,7 +377,7 @@ void restoreModels(State& rState);
 const float* resolveTracked(State& rState, const void* pKey, const float* pData, float jumpDist, float distScale, float* pScratch);
 
 void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut);
-void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera);
+void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera, bool mainView);
 void restoreTexMtx(State& rState);
 
 }  // namespace cr::interp::detail
