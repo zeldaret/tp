@@ -267,6 +267,46 @@ const std::vector<MenuItem>& rootItems() {
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
             MenuOption{{
+                    .label = "Climb Speed Modifier",
+                    .type  = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 5.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.climb_speed.value,
+                }},
+            MenuOption{{
+                    .label = "Infinite Spinner",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.infinite_spinner.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Spinner Speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 5.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.spinner_speed.value,
+                }},
+            MenuOption{{
+                    .label = "Agile Everywhere",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.agile_everywhere.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Gallop Everywhere",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.gallop_everywhere.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
                     .label   = "Disable Lament Battle Music",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,

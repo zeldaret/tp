@@ -30,8 +30,11 @@ f32 daAlink_c::getSpinnerRideSpeedF() {
     if (checkLv4BossRoom()) {
         return mpHIO->mItem.mSpinner.m.mBossRideSpeed;
     }
-
+#if PLATFORM_PC
+    return mpHIO->mItem.mSpinner.m.mRideSpeed * Config::enhancements.spinner_speed.value;
+#else
     return mpHIO->mItem.mSpinner.m.mRideSpeed;
+#endif
 }
 
 f32 daAlink_c::getSpinnerRideDecSpeedMax() const {
