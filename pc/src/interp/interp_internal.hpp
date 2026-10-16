@@ -169,6 +169,7 @@ void pruneStale(Map& rMap, uint32_t tick) {
 
 constexpr float kShadowMatchDist = 150.0f;
 constexpr float kShadowJumpDist = 300.0f;
+constexpr float kShadowLightMinDot = 0.5f;
 
 struct ShadowEntry {
     float world[12];
@@ -323,6 +324,7 @@ struct DrawStateStore {
 struct EffectState {
     std::unordered_map<const void*, ParticleTrack> particles;
     std::unordered_map<const void*, Tracked<3>> emitters;
+    std::unordered_map<const void*, Tracked<3>> shadowLights;
     std::unordered_map<const void*, Tracked<12>> emitterRots;
     std::vector<std::pair<JPABaseEmitter*, std::array<float, 12>>> shiftedRots;
     std::deque<std::vector<unsigned char>> scratch;

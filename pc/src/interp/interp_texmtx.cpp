@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include "cr/shims/j3d.hpp"
+
 namespace cr::interp::detail {
 
 namespace {
@@ -88,6 +90,29 @@ namespace {
         rInfo.mSRT.mTranslationY = pSrt[4];
     }
 
+    void overrideWaterProjection(State& rState, J3DModel* pModel, u16 index, J3DTexMtxInfo& rInfo) {
+        const char* name = pModel->mModelData->getMaterialName()->getName(index);
+        if (!rState.camera.applied || std::memcmp(&name[3], "MA10", 4) != 0 && std::memcmp(&name[3], "MA02", 4) != 0) {
+            return;
+        }
+
+        camera_process_class* pCamera = findCamera();
+        if (pCamera == nullptr || pCamera->view.fovy == rState.camera.backup.fovy) {
+            return;
+        }
+
+        Mtx effect;
+        if (name[6] == '2') {
+            cr::j3d::waterProjTexMtx(effect, pCamera->view.projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+        } else {
+            cr::j3d::waterProjTexMtx(effect, pCamera->view.projMtx, 0.49f, -0.49f, 0.5f, 0.5f);
+        }
+#if WIDESCREEN_SUPPORT
+        mDoGph_gInf_c::setWideZoomLightProjection(effect);
+#endif
+        rInfo.setEffectMtx(effect);
+    }
+
     bool applyWaterMaterial(State& rState, J3DModel* pModel, u16 index) {
         J3DMaterial* pMaterial = pModel->mModelData->getMaterialNodePointer(index);
         J3DTexMtx* pWaterMtx = pMaterial->getTexMtx(0);
@@ -105,6 +130,7 @@ namespace {
 
         backupTexMtx(rState, pWaterMtx);
         overrideWaterSrt(rState, pWaterMtx->getTexMtxInfo());
+        overrideWaterProjection(rState, pModel, index, pWaterMtx->getTexMtxInfo());
 
         MtxP anmMtx = pModel->getAnmMtx(pMaterial->getJoint()->getJntNo());
         if (j3dSys.checkFlag(0x40000000)) {

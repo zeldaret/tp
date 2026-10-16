@@ -254,6 +254,9 @@ public:
     u8 setShadowRealMtx(cXyz*, cXyz*, f32, f32, f32, dKy_tevstr_c*);
     u32 set(u32, J3DModel*, cXyz*, f32, f32, dKy_tevstr_c*, f32, f32);
     bool add(J3DModel*);
+#if PLATFORM_PC
+    void setPrevKey(u32 i_key) { mPrevKey = i_key; }
+#endif
     ~dDlst_shadowReal_c() {}
     dDlst_shadowReal_c() { mState = 0; }
 
@@ -283,6 +286,10 @@ private:
 #if PLATFORM_PC
     f32 mInterpShift[3];
     bool mInterpShifted = false;
+    f32 mLightVec[3];
+    f32 mLightCenter[3];
+    f32 mLightOrtho;
+    u32 mPrevKey = 0;
 #endif
 };  // Size: 0x2554
 

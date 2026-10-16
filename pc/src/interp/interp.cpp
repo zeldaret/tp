@@ -39,6 +39,7 @@ namespace {
         rState.matrix.shadowCur[0] = rState.matrix.shadowCur[1] = ShadowFrame();
         rState.matrix.shadowPrev[0] = rState.matrix.shadowPrev[1] = ShadowFrame();
         rState.fx.shifted.clear();
+        rState.fx.shadowLights.clear();
         rState.camera.track = CameraState();
         rState.enabled.store(wanted);
     }
@@ -102,6 +103,7 @@ void endTick() {
     pruneStale(rState.tex.colors, tick);
     pruneStale(rState.fx.particles, tick);
     pruneStale(rState.fx.emitters, tick);
+    pruneStale(rState.fx.shadowLights, tick);
     pruneStale(rState.fx.emitterRots, tick);
     captureCameraTick(rState);
     captureTrimTick(rState);

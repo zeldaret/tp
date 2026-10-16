@@ -33,6 +33,7 @@ void loadPosMtxImm(const float mtx[3][4], unsigned int id);
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);
 void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id);
 void loadShadowMtx(const float mtx[3][4], unsigned int id);
+bool resolveShadowLight(const void* pKey, const void* pPrevKey, const float* pCur, float* pOut);
 
 const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict = false);
 const float* resolveTexSrt(const void* pKey, const float* pCur, float* pScratch);
