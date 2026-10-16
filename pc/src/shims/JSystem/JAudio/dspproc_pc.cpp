@@ -11,6 +11,7 @@
 
 #include "dolphin/os.h"
 #include "JSystem/JAudio2/JASDSPInterface.h"
+#include "JSystem/JAudio2/JASDriverIF.h"
 
 bool pcMirrorModeIsActive(void);
 
@@ -51,6 +52,9 @@ struct PCDspVoice {
     s32 lastVolR;
     s32 lastVolL0;
     s32 lastVolR0;
+    s32 lastVolL1;
+    s32 lastVolR1;
+    s16 prevSample;
 };
 
 struct PCFxState {
@@ -267,15 +271,18 @@ void DspFinishWork(u16 param_0) {
 
 static bool decodeBlocksUpTo(PCDspVoice* voice, const u8* waveData, s32 targetBlockIdx) {
     if (voice->lastBlockIdx < 0) {
+        voice->prevSample = 0;
         for (s32 b = 0; b <= targetBlockIdx; b++) {
             const u8* blockData = waveData + b * 9;
             if (!pcDspIsReadableRange(blockData, 9)) return false;
+            if (b > 0) voice->prevSample = voice->decodedBlock[15];
             decodeADPCMBlockPC(blockData, voice->decodedBlock, &voice->yn1, &voice->yn2);
         }
     } else if (targetBlockIdx > voice->lastBlockIdx) {
         for (s32 b = voice->lastBlockIdx + 1; b <= targetBlockIdx; b++) {
             const u8* blockData = waveData + b * 9;
             if (!pcDspIsReadableRange(blockData, 9)) return false;
+            voice->prevSample = voice->decodedBlock[15];
             decodeADPCMBlockPC(blockData, voice->decodedBlock, &voice->yn1, &voice->yn2);
         }
     }
@@ -299,6 +306,39 @@ static inline s32 applyIIR(const s16* params, s32& state, s32 sample) {
     filtered = clampS16(filtered);
     state = filtered;
     return filtered;
+}
+
+static inline bool pcFxLineActive(const JASDsp::FxBuf* f) {
+    return f->field_0x0 && f->field_0x4 && f->field_0x2 != 0;
+}
+
+static int pcFxAutoBase() {
+    if (!g_reverbEnabled || !g_hasFxSnapshot) return -1;
+    if (pcFxLineActive(&g_fxBufSnapshot[0]) || pcFxLineActive(&g_fxBufSnapshot[1])) return 0;
+    if (pcFxLineActive(&g_fxBufSnapshot[2]) || pcFxLineActive(&g_fxBufSnapshot[3])) return 2;
+    return -1;
+}
+
+static inline void pcPanGains(u8 pan, f32* gl, f32* gr) {
+    f32 p = (f32)pan / 127.0f;
+    if (p > 1.0f) p = 1.0f;
+    if (JASDriver::getOutputMode() == JAS_OUTPUT_MONO) {
+        *gl = 1.0f - p;
+        *gr = p;
+    } else {
+        *gl = sinf((1.0f - p) * 1.57079632679f);
+        *gr = sinf(p * 1.57079632679f);
+    }
+}
+
+static inline void pcResampleTaps(u32 frac, s32 taps[4]) {
+    u32 phase = (frac >> 6) & 63;
+    u32 a = JASDsp::DSPRES_FILTER[phase * 2];
+    u32 b = JASDsp::DSPRES_FILTER[phase * 2 + 1];
+    taps[0] = (s16)(a >> 16);
+    taps[1] = (s16)(a & 0xFFFF);
+    taps[2] = (s16)(b >> 16);
+    taps[3] = (s16)(b & 0xFFFF);
 }
 
 static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* snapshot,
@@ -339,6 +379,9 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         voice->lastVolR = 0;
         voice->lastVolL0 = 0;
         voice->lastVolR0 = 0;
+        voice->lastVolL1 = 0;
+        voice->lastVolR1 = 0;
+        voice->prevSample = 0;
         memset(voice->firHistory, 0, sizeof(voice->firHistory));
         voice->firPos = 0;
         voice->iirState = 0;
@@ -350,20 +393,25 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         u16 pitch = channelState.mPitch;
         if (pitch == 0) return;
 
-        s32 volL = 0, volR = 0, volFxL0 = 0, volFxR0 = 0;
+        s32 volL = 0, volR = 0, volFxL0 = 0, volFxR0 = 0, volFxL1 = 0, volFxR1 = 0;
         if (channelState.mAutoMixerBeenSet) {
             u16 autoVol = channelState.mAutoMixerVolume;
             u8 pan      = (channelState.mAutoMixerPanDolby >> 8) & 0xFF;
             u8 fxmix    = (channelState.mAutoMixerFxMix >> 8) & 0xFF;
-            bool fxActive = g_reverbEnabled && JASDsp::FX_BUF &&
-                            JASDsp::FX_BUF[2].field_0x0 && JASDsp::FX_BUF[2].field_0x4 &&
-                            JASDsp::FX_BUF[2].field_0x2 != 0;
-            if (!fxActive) fxmix = 0;
+            int fxBase = pcFxAutoBase();
+            if (fxBase < 0) fxmix = 0;
             s32 fxVol  = fxmix ? (s32)autoVol * fxmix / 127 : 0;
-            volL    = (s32)autoVol * (127 - pan) / 127;
-            volR    = (s32)autoVol * pan / 127;
-            volFxL0 = fxVol  * (127 - pan) / 127;
-            volFxR0 = fxVol  * pan / 127;
+            f32 gl, gr;
+            pcPanGains(pan, &gl, &gr);
+            volL    = (s32)(autoVol * gl);
+            volR    = (s32)(autoVol * gr);
+            if (fxBase == 2) {
+                volFxL1 = (s32)(fxVol * gl);
+                volFxR1 = (s32)(fxVol * gr);
+            } else {
+                volFxL0 = (s32)(fxVol * gl);
+                volFxR0 = (s32)(fxVol * gr);
+            }
         }
 
         u16 oscType = channelState.mBytesPerBlock;
@@ -400,6 +448,8 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
             accumR[i]   += (sample * volR)    >> 15;
             fxSendL0[i] += (sample * volFxL0) >> 15;
             fxSendR0[i] += (sample * volFxR0) >> 15;
+            fxSendL1[i] += (sample * volFxL1) >> 15;
+            fxSendR1[i] += (sample * volFxR1) >> 15;
         }
         voice->samplePos = pos;
         return;
@@ -436,19 +486,22 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         u8 pan       = (channelState.mAutoMixerPanDolby >> 8) & 0xFF;
         u8 fxmix     = (channelState.mAutoMixerFxMix >> 8) & 0xFF;
 
-        bool fxActive = g_reverbEnabled && g_hasFxSnapshot &&
-                        g_fxBufSnapshot[2].field_0x0 && g_fxBufSnapshot[2].field_0x4 &&
-                        g_fxBufSnapshot[2].field_0x2 != 0;
-        if (!fxActive) fxmix = 0;
+        int fxBase = pcFxAutoBase();
+        if (fxBase < 0) fxmix = 0;
 
         s32 fxVol  = fxmix ? (s32)autoVol * fxmix / 127 : 0;
 
-        volL    = ((s32)autoVol * (127 - pan) / 127);
-        volR    = ((s32)autoVol * pan / 127);
-        volFxL0 = (fxVol * (127 - pan) / 127);
-        volFxR0 = (fxVol * pan / 127);
-        volFxL1 = 0;
-        volFxR1 = 0;
+        f32 gl, gr;
+        pcPanGains(pan, &gl, &gr);
+        volL    = (s32)(autoVol * gl);
+        volR    = (s32)(autoVol * gr);
+        if (fxBase == 2) {
+            volFxL1 = (s32)(fxVol * gl);
+            volFxR1 = (s32)(fxVol * gr);
+        } else {
+            volFxL0 = (s32)(fxVol * gl);
+            volFxR0 = (s32)(fxVol * gr);
+        }
     } else {
         for (int bus = 0; bus < DSP_OUTPUT_CHANNELS; bus++) {
             MixerEntry* mix = getMixerEntry((JASDsp::TChannel*)&channelState, bus);
@@ -471,21 +524,19 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         }
     }
 
-    s32 rampL = (volL - voice->lastVolL) / (s32)totalSamples;
-    s32 rampR = (volR - voice->lastVolR) / (s32)totalSamples;
-    s32 rampL0 = (volFxL0 - voice->lastVolL0) / (s32)totalSamples;
-    s32 rampR0 = (volFxR0 - voice->lastVolR0) / (s32)totalSamples;
-
-    s32 curVolL = voice->lastVolL;
-    s32 curVolR = voice->lastVolR;
-    s32 curVolL0 = voice->lastVolL0;
-    s32 curVolR0 = voice->lastVolR0;
+    const s32 lastL = voice->lastVolL, lastR = voice->lastVolR;
+    const s32 lastL0 = voice->lastVolL0, lastR0 = voice->lastVolR0;
+    const s32 lastL1 = voice->lastVolL1, lastR1 = voice->lastVolR1;
+    const s64 total = (s64)totalSamples;
 
     for (u32 i = 0; i < totalSamples; i++) {
-        curVolL += rampL;
-        curVolR += rampR;
-        curVolL0 += rampL0;
-        curVolR0 += rampR0;
+        const s64 step = (s64)i + 1;
+        s32 curVolL  = lastL  + (s32)(((s64)(volL    - lastL)  * step) / total);
+        s32 curVolR  = lastR  + (s32)(((s64)(volR    - lastR)  * step) / total);
+        s32 curVolL0 = lastL0 + (s32)(((s64)(volFxL0 - lastL0) * step) / total);
+        s32 curVolR0 = lastR0 + (s32)(((s64)(volFxR0 - lastR0) * step) / total);
+        s32 curVolL1 = lastL1 + (s32)(((s64)(volFxL1 - lastL1) * step) / total);
+        s32 curVolR1 = lastR1 + (s32)(((s64)(volFxR1 - lastR1) * step) / total);
         u32 sampleIdx = voice->samplePos >> 12;
         u32 frac = voice->samplePos & 0xFFF;
 
@@ -502,8 +553,8 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
             }
         }
 
-        s16 sample0 = 0;
-        s16 sample1 = 0;
+        s32 sm1 = 0, sA = 0, sB = 0, sC = 0;
+        const bool loopOk = loopEnabled && loopStart < totalWaveSamples;
 
         if (bytesPerBlock == 9 && samplesPerBlock == 16) {
             s32 blockIdx = sampleIdx / 16;
@@ -516,61 +567,66 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
                 }
             }
 
-            sample0 = voice->decodedBlock[sampleInBlock];
-            if (sampleInBlock < 15) {
-                sample1 = voice->decodedBlock[sampleInBlock + 1];
-            } else {
-                u32 nextBlockStart = (u32)(blockIdx + 1) * 16;
-                if (nextBlockStart < totalWaveSamples) {
-                    const u8* nextBlock = waveData + (blockIdx + 1) * 9;
-                    if (!pcDspIsReadableRange(nextBlock, 9)) {
-                        pcDspDeactivateVoice(channel, voice, false);
-                        break;
-                    }
-                    s32 tmpYn1 = voice->yn1;
-                    s32 tmpYn2 = voice->yn2;
-                    s16 tmpBlock[16];
-                    decodeADPCMBlockPC(nextBlock, tmpBlock, &tmpYn1, &tmpYn2);
-                    sample1 = tmpBlock[0];
-                } else if (loopEnabled && loopStart < totalWaveSamples) {
-                    const u8* loopBlock = waveData + (loopStart / 16) * 9;
-                    if (!pcDspIsReadableRange(loopBlock, 9)) {
-                        pcDspDeactivateVoice(channel, voice, false);
-                        break;
-                    }
-                    s32 tmpYn1 = channelState.mpLast;
-                    s32 tmpYn2 = channelState.mpPenult;
-                    s16 tmpBlock[16];
-                    decodeADPCMBlockPC(loopBlock, tmpBlock, &tmpYn1, &tmpYn2);
-                    sample1 = tmpBlock[loopStart % 16];
-                } else {
-                    sample1 = sample0;
+            sA = voice->decodedBlock[sampleInBlock];
+            sm1 = sampleInBlock > 0 ? voice->decodedBlock[sampleInBlock - 1] : voice->prevSample;
+
+            bool fail = false;
+            s32 fwd[2];
+            for (int k = 1; k <= 2; k++) {
+                u32 logical = sampleIdx + k;
+                bool wrapped = false;
+                if (logical >= totalWaveSamples) {
+                    if (!loopOk) { fwd[k - 1] = sA; continue; }
+                    logical = loopStart + (logical - totalWaveSamples);
+                    wrapped = true;
                 }
+                s32 lb = logical / 16;
+                if (lb == blockIdx) {
+                    fwd[k - 1] = voice->decodedBlock[logical % 16];
+                    continue;
+                }
+                const u8* blk = waveData + lb * 9;
+                if (!pcDspIsReadableRange(blk, 9)) { fail = true; break; }
+                s32 tmpYn1 = wrapped ? channelState.mpLast : voice->yn1;
+                s32 tmpYn2 = wrapped ? channelState.mpPenult : voice->yn2;
+                s16 tmpBlock[16];
+                decodeADPCMBlockPC(blk, tmpBlock, &tmpYn1, &tmpYn2);
+                fwd[k - 1] = tmpBlock[logical % 16];
             }
-        } else if (bytesPerBlock == 2) {
-            const u8* ptr = waveData + sampleIdx * 2;
-            sample0 = (s16)((ptr[0] << 8) | ptr[1]);
-            if (sampleIdx + 1 < totalWaveSamples) {
-                const u8* ptr2 = waveData + (sampleIdx + 1) * 2;
-                sample1 = (s16)((ptr2[0] << 8) | ptr2[1]);
-            } else if (loopEnabled && loopStart < totalWaveSamples) {
-                const u8* ptr2 = waveData + loopStart * 2;
-                sample1 = (s16)((ptr2[0] << 8) | ptr2[1]);
-            } else {
-                sample1 = sample0;
+            if (fail) {
+                pcDspDeactivateVoice(channel, voice, false);
+                break;
             }
-        } else if (bytesPerBlock == 1) {
-            sample0 = (s16)((waveData[sampleIdx] - 128) * 256);
-            if (sampleIdx + 1 < totalWaveSamples) {
-                sample1 = (s16)((waveData[sampleIdx + 1] - 128) * 256);
-            } else if (loopEnabled && loopStart < totalWaveSamples) {
-                sample1 = (s16)((waveData[loopStart] - 128) * 256);
-            } else {
-                sample1 = sample0;
-            }
+            sB = fwd[0];
+            sC = fwd[1];
+        } else {
+            auto rawAt = [&](s64 idx, s32 fallback) -> s32 {
+                if (idx < 0) idx = 0;
+                if (idx >= (s64)totalWaveSamples) {
+                    if (!loopOk) return fallback;
+                    idx = (s64)loopStart + (idx - (s64)totalWaveSamples);
+                    if (idx >= (s64)totalWaveSamples) return fallback;
+                }
+                if (bytesPerBlock == 2) {
+                    const u8* ptr = waveData + idx * 2;
+                    return (s16)((ptr[0] << 8) | ptr[1]);
+                }
+                return (s16)((waveData[idx] - 128) * 256);
+            };
+            sA = rawAt(sampleIdx, 0);
+            sm1 = sampleIdx > 0 ? rawAt((s64)sampleIdx - 1, sA) : sA;
+            sB = rawAt((s64)sampleIdx + 1, sA);
+            sC = rawAt((s64)sampleIdx + 2, sB);
         }
 
-        s32 sample = sample0 + (((s32)(sample1 - sample0) * (s32)frac) >> 12);
+        s32 sample;
+        if (frac == 0 && (pitch & 0xFFF) == 0) {
+            sample = sA;
+        } else {
+            s32 taps[4];
+            pcResampleTaps(frac, taps);
+            sample = clampS16((taps[0] * sm1 + taps[1] * sA + taps[2] * sB + taps[3] * sC) >> 15);
+        }
 
         sample = applyFIR(channelState.fir_filter_params, voice->firHistory, voice->firPos, sample);
         sample = applyIIR(channelState.iir_filter_params, voice->iirState, sample);
@@ -579,28 +635,45 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
         accumR[i]   += ((s32)sample * curVolR)   >> 15;
         fxSendL0[i] += ((s32)sample * curVolL0) >> 15;
         fxSendR0[i] += ((s32)sample * curVolR0) >> 15;
-        fxSendL1[i] += ((s32)sample * volFxL1) >> 15;
-        fxSendR1[i] += ((s32)sample * volFxR1) >> 15;
+        fxSendL1[i] += ((s32)sample * curVolL1) >> 15;
+        fxSendR1[i] += ((s32)sample * curVolR1) >> 15;
 
         voice->samplePos += pitch;
     }
 
     voice->lastVolL = volL; voice->lastVolR = volR; voice->lastVolL0 = volFxL0; voice->lastVolR0 = volFxR0;
+    voice->lastVolL1 = volFxL1; voice->lastVolR1 = volFxR1;
     channel->field_0x10c = voice->samplePos >> 12;
 }
 
-static void processFXLine(JASDsp::FxBuf* fx, s32* fxSend, s32* mainOut, s32* fxOut,
-                           u32 totalSamples, PCFxState* state) {
+static int pcFxDestination(u16 addr) {
+    switch (addr & ~0xF) {
+    case 0x0D00: return 4;
+    case 0x0D60: return 5;
+    case 0x0DC0: return 0;
+    case 0x0E20: return 1;
+    case 0x0E80: return 2;
+    case 0x0EE0: return 3;
+    default: return -1;
+    }
+}
+
+static void processFXLine(JASDsp::FxBuf* fx, int line, s32* const* bufs, u32 totalSamples, PCFxState* state) {
+    s32* fxSend = bufs[line];
     if (!fx->field_0x0) return;
     s16* delayBuf = fx->field_0x4;
     if (!delayBuf) return;
 
     u32 delaySamples = (u32)fx->field_0x2 * 80;
-    if (delaySamples == 0) return;
+    if (delaySamples < 8) return;
     if (!pcDspIsReadableRange(delayBuf, delaySamples * sizeof(s16))) return;
 
-    s32 feedback  = (s32)fx->field_0xa;
-    s32 fxRetGain = (s32)fx->field_0xe;
+    int dest1 = pcFxDestination(fx->field_0x8);
+    int dest2 = pcFxDestination(fx->field_0xc);
+    if (dest1 >= 0 && dest1 < 4 && dest1 <= line) dest1 = -1;
+    if (dest2 >= 0 && dest2 < 4 && dest2 <= line) dest2 = -1;
+    s32 gain1 = (s32)(s16)fx->field_0xa;
+    s32 gain2 = (s32)(s16)fx->field_0xe;
 
     f32 gain = g_baseMixerLevel / 8.0f;
     f32 invGain = (gain > 0.0f) ? (1.0f / gain) : 0.0f;
@@ -611,26 +684,20 @@ static void processFXLine(JASDsp::FxBuf* fx, s32* fxSend, s32* mainOut, s32* fxO
     }
 
     for (u32 i = 0; i < totalSamples; i++) {
-
-        s32 input = (s32)(fxSend[i] * gain);
-
-        s32 delayed = delayBuf[wp];
-
-        s32 newVal = input + (s32)(((s64)feedback * 16384 * delayed) >> 30);
-        delayBuf[wp] = (s16)clampS16(newVal);
-
         s32 filtered = 0;
-        u16* coef = fx->field_0x10;
-        u32 rp = wp;
+        const u16* coef = fx->field_0x10;
+        u32 rp = (u32)wp;
         for (int k = 0; k < 8; k++) {
             filtered += (s32)(s16)coef[k] * (s32)delayBuf[rp];
-            rp = (rp == 0) ? (delaySamples - 1) : (rp - 1);
+            rp = (rp + 1 >= delaySamples) ? 0 : (rp + 1);
         }
         filtered >>= 15;
 
-        mainOut[i] += (s32)(filtered * invGain);
-        if (fxOut && fxRetGain)
-            fxOut[i] += (s32)(((filtered * fxRetGain) >> 15) * invGain);
+        delayBuf[wp] = (s16)clampS16((s32)(fxSend[i] * gain));
+
+        s32 out = (s32)(filtered * invGain);
+        if (dest1 >= 0 && gain1) bufs[dest1][i] += (s32)(((s64)out * gain1) >> 15);
+        if (dest2 >= 0 && gain2) bufs[dest2][i] += (s32)(((s64)out * gain2) >> 15);
 
         wp = (wp + 1 >= (s32)delaySamples) ? 0 : (wp + 1);
     }
@@ -715,18 +782,9 @@ void DsyncFrame2ch(u32 numSubframes, uintptr_t leftBufAddr, uintptr_t rightBufAd
     }
 
     if (g_reverbEnabled && g_hasFxSnapshot) {
-        static s32 fxReturn[PC_DSP_MAX_SAMPLES];
-
-        memset(fxReturn, 0, totalSamples * sizeof(s32));
-        processFXLine(&g_fxBufSnapshot[2], fxSendL0, fxReturn, NULL, totalSamples, &g_fxState[2]);
-        for (u32 i = 0; i < totalSamples; i++) {
-            accumL[i] += fxReturn[i];
-        }
-
-        memset(fxReturn, 0, totalSamples * sizeof(s32));
-        processFXLine(&g_fxBufSnapshot[3], fxSendR0, fxReturn, NULL, totalSamples, &g_fxState[3]);
-        for (u32 i = 0; i < totalSamples; i++) {
-            accumR[i] += fxReturn[i];
+        s32* fxBufs[6] = {fxSendL0, fxSendR0, fxSendL1, fxSendR1, accumL, accumR};
+        for (int line = 0; line < 4; line++) {
+            processFXLine(&g_fxBufSnapshot[line], line, fxBufs, totalSamples, &g_fxState[line]);
         }
     }
 
