@@ -14,6 +14,7 @@
 static int ios_main(int argc, char* argv[]);
 #endif
 
+#include "rainfall/extras/bloom_blur/bloom_blur.h"
 #include "rainfall/render/rf/renderer.h"
 #include "rainfall/dev/overlay.h"
 
@@ -221,6 +222,7 @@ int main(int argc, char* argv[]) {
 	}
 
     rfRendererSetVSync(Config::display.vsync.value);
+    rfBloomBlur_SetEnabled(Config::enhancements.enhanced_bloom.value);
 #if RAINFALL_DEV_MODE
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif

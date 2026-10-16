@@ -7,6 +7,7 @@
 #include "cr/interp/interp.hpp"
 #include "m_Do/m_Do_Reset.h"
 
+#include <rainfall/extras/bloom_blur/bloom_blur.h>
 #include <rainfall/render/rf/renderer.h>
 
 #if RAINFALL_DEV_MODE
@@ -197,6 +198,17 @@ const std::vector<MenuItem>& rootItems() {
                 }}
         }},
         MenuCategory{"Enhancements", {
+            MenuCategory{"Graphics", {
+                MenuOption{{
+                        .label = "Enhanced Bloom",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.enhanced_bloom.value,
+                        .onChange = [](float) {
+                            rfBloomBlur_SetEnabled(Config::enhancements.enhanced_bloom.value);
+                            Config::WriteConfig();
+                        }
+                    }},
+            }},
             MenuCategory{"Time Savers",{
                 MenuOption{{
                         .label = "Skip Boot Logo",

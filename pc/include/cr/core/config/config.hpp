@@ -70,6 +70,7 @@ struct EnhancementConfig {
 
     /* GRAPHICS */
     ConfigEntry<int> bloom             = CONFIG_ENTRY("bloom", 100);
+    ConfigEntry<bool> enhanced_bloom   = CONFIG_ENTRY_BOOLEAN("enhanced_bloom");
     ConfigEntry<int> dof               = CONFIG_ENTRY("dof", -255);
     ConfigEntry<bool> manual_dof       = CONFIG_ENTRY_BOOLEAN("manual_dof");
     ConfigEntry<int> water_tex         = CONFIG_ENTRY("water_tex", 0);
@@ -135,6 +136,7 @@ struct EnhancementConfig {
 
             /* GRAPHICS */
             bloom,
+            enhanced_bloom,
             dof,
             water_tex,
             mirror_mode,
