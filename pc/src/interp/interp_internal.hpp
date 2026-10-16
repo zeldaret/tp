@@ -18,6 +18,7 @@
 #include <JSystem/JParticle/JPAParticle.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstring>
 #include <deque>
@@ -307,6 +308,7 @@ struct ParticleTrack {
 };
 
 constexpr float kParticleJumpDist = 200.0f;
+constexpr float kEmitterRotMinDot = 0.8f;
 
 struct DrawSnapshot {
     std::vector<unsigned char> bytes;
@@ -320,6 +322,9 @@ struct DrawStateStore {
 
 struct EffectState {
     std::unordered_map<const void*, ParticleTrack> particles;
+    std::unordered_map<const void*, Tracked<3>> emitters;
+    std::unordered_map<const void*, Tracked<12>> emitterRots;
+    std::vector<std::pair<JPABaseEmitter*, std::array<float, 12>>> shiftedRots;
     std::deque<std::vector<unsigned char>> scratch;
     std::vector<std::pair<JPABaseParticle*, JGeometry::TVec3<f32>>> shifted;
 };

@@ -68,11 +68,51 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
     const float back = 1.0f - rState.drawAlpha;
     const JGeometry::TVec3<f32>& rScale = pEmitter->mGlobalScl;
 
+    const float trs[3] = {pEmitter->mGlobalTrs.x, pEmitter->mGlobalTrs.y, pEmitter->mGlobalTrs.z};
+    Tracked<3>& rEmitter = rState.fx.emitters[pEmitter];
+    advance(rEmitter, trs, rState.tick);
+
+    Tracked<12>& rRot = rState.fx.emitterRots[pEmitter];
+    const float* pLiveRot = &pEmitter->mGlobalRot[0][0];
+    const bool rotSteady = advance(rRot, pLiveRot, rState.tick);
+    if (rotSteady && std::memcmp(rRot.prev, rRot.cur, sizeof(rRot.cur)) != 0) {
+        Xform prevRot, curRot;
+        decompose(rRot.prev, prevRot);
+        decompose(rRot.cur, curRot);
+        if (prevRot.rigid && curRot.rigid && std::fabs(quatDot(prevRot.q, curRot.q)) > kEmitterRotMinDot) {
+            std::array<float, 12> original;
+            std::memcpy(original.data(), pLiveRot, sizeof(float) * 12);
+            rState.fx.shiftedRots.emplace_back(pEmitter, original);
+
+            float out[12];
+            lerpXform(prevRot, curRot, rState.drawAlpha, out);
+            std::memcpy(&pEmitter->mGlobalRot[0][0], out, sizeof(out));
+        }
+    }
+
+    float emitterShift[3] = {0.0f, 0.0f, 0.0f};
+    if (rEmitter.hasPrev) {
+        const float dx = rEmitter.cur[0] - rEmitter.prev[0];
+        const float dy = rEmitter.cur[1] - rEmitter.prev[1];
+        const float dz = rEmitter.cur[2] - rEmitter.prev[2];
+        if (dx * dx + dy * dy + dz * dz <= kParticleJumpDist * kParticleJumpDist) {
+            emitterShift[0] = dx * back;
+            emitterShift[1] = dy * back;
+            emitterShift[2] = dz * back;
+        }
+    }
+
     JPAList<JPABaseParticle>* lists[2] = {&pEmitter->mAlivePtclBase, &pEmitter->mAlivePtclChld};
     for (JPAList<JPABaseParticle>* pList : lists) {
         for (JPANode<JPABaseParticle>* pNode = pList->getFirst(); pNode != nullptr; pNode = pNode->getNext()) {
             JPABaseParticle* pParticle = pNode->getObject();
             if (pParticle->mAge < 1) {
+                if (emitterShift[0] != 0.0f || emitterShift[1] != 0.0f || emitterShift[2] != 0.0f) {
+                    rState.fx.shifted.emplace_back(pParticle, pParticle->mPosition);
+                    pParticle->mPosition.x -= emitterShift[0];
+                    pParticle->mPosition.y -= emitterShift[1];
+                    pParticle->mPosition.z -= emitterShift[2];
+                }
                 continue;
             }
 
@@ -126,6 +166,11 @@ void endEmitterDraw() {
         rPair.first->mPosition = rPair.second;
     }
     rState.fx.shifted.clear();
+
+    for (auto& rPair : rState.fx.shiftedRots) {
+        std::memcpy(&rPair.first->mGlobalRot[0][0], rPair.second.data(), sizeof(float) * 12);
+    }
+    rState.fx.shiftedRots.clear();
 }
 
 }  // namespace cr::interp
