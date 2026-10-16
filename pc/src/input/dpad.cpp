@@ -1,4 +1,5 @@
 #include "cr/input/dpad.hpp"
+#include "m_Do/m_Do_controller_pad.h"
 #include <array>
 
 namespace {
