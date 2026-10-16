@@ -52,6 +52,9 @@ namespace {
 
     bool isWaterMaterial(J3DModel* pModel, u16 index) {
         const char* name = pModel->mModelData->getMaterialName()->getName(index);
+        if (std::strncmp(name, "mat_nsBarrier", 13) == 0) {
+            return true;
+        }
         return name[3] == 'M' && name[4] == 'A' && (std::memcmp(&name[3], "MA10", 4) == 0 || std::memcmp(&name[3], "MA02", 4) == 0);
     }
 
