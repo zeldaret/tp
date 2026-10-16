@@ -19,6 +19,10 @@
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "Z2AudioLib/Z2WolfHowlMgr.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 // POSIX already defines a macro with this name, but we know that this specific name is
 // used in TP based on assertion messages. This redefinition is scoped to this TU which
 // is unlikely to ever actually need the POSIX define, so we can just redefine it.
@@ -475,6 +479,16 @@ void dMsgScrnHowl_c::drawWave() {
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
     f32 local_e0 = mpLineH[0]->getGlobalPosX();
     s16 sVar14 = field_0x2124;
+#if PLATFORM_PC
+    static s16 sLastStartSlot = -1;
+    static u32 sScrollSerial = 0;
+    if (!cr::interp::isReplayDraw()) {
+        if (sLastStartSlot >= 0 && field_0x2136 > 0 && field_0x2128 >= field_0x2136) {
+            sScrollSerial += (field_0x2124 - sLastStartSlot + field_0x2136) % field_0x2136;
+        }
+        sLastStartSlot = field_0x2124;
+    }
+#endif
     f32 local_60 = 0.0f;
     f32 local_64 = 0.0f;
     f32 local_68 = 0.0f;
@@ -499,6 +513,20 @@ void dMsgScrnHowl_c::drawWave() {
         );
     grafContext->setScissor();
     bool bVar5 = true;
+#if PLATFORM_PC
+    static bool sDrawnLastTick = true;
+    if (field_0x2798 == 0) {
+        if (cr::interp::isReplayDraw()) {
+            bVar5 = sDrawnLastTick;
+        } else if (mPlotTime != field_0x212c) {
+            field_0x212c = mPlotTime;
+            sDrawnLastTick = true;
+        } else {
+            bVar5 = false;
+            sDrawnLastTick = false;
+        }
+    }
+#else
     if (field_0x2798 == 0) {
         if (mPlotTime != field_0x212c) {
             field_0x212c = mPlotTime;
@@ -506,6 +534,7 @@ void dMsgScrnHowl_c::drawWave() {
             bVar5 = false;
         }
     }
+#endif
     if (bVar5) {
         for (int iVar10 = 0; iVar10 < field_0x2128 - 1; iVar10++) {
             f32 local_54 = local_e0;
@@ -541,6 +570,9 @@ void dMsgScrnHowl_c::drawWave() {
                         f32 f17 = (fVar2 - local_c8) / 5.0f;
                         for (int iVar15 = 0; iVar15 < 5; iVar15++) {
                             mpTopBallTail[iVar15]->setAlpha(cVar9);
+#if PLATFORM_PC
+                            cr::interp::setExplicitKey(sScrollSerial + iVar10);
+#endif
                             mpTopBallTail[iVar15]->draw(local_c4 - fVar8 / 2,
                                                         local_c8 - fVar9 / 2, fVar8, fVar9,
                                                         false, false, false);
@@ -565,9 +597,14 @@ void dMsgScrnHowl_c::drawWave() {
                 f17 = local_60;
                 f18 = local_64;
             } else {
-                field_0x2134++;
-                if (field_0x2134 > 30) {
-                    field_0x2134 = 0;
+#if PLATFORM_PC
+                if (!cr::interp::isReplayDraw())
+#endif
+                {
+                    field_0x2134++;
+                    if (field_0x2134 > 30) {
+                        field_0x2134 = 0;
+                    }
                 }
                 if (field_0x2134 < 15) {
                     local_dc = field_0x2134 / 15.0f;
