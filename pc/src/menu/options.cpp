@@ -208,6 +208,40 @@ const std::vector<MenuItem>& rootItems() {
                         }
                     }},
             }},
+            MenuCategory{"Camera", {
+                MenuOption{{
+                        .label = "HD Cam",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.hd_cam_enabled.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
+                        .label = "Invert Horizontal",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.hd_cam_invert_x.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
+                        .label = "Horizontal Sensitivity",
+                        .type = OptionType::Slider,
+                        .sliderMin = 0.25f,
+                        .sliderMax = 3.0f,
+                        .sliderStep = 0.25f,
+                        .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_x.value,
+                    }},
+                MenuOption{{
+                        .label = "Vertical Sensitivity",
+                        .type = OptionType::Slider,
+                        .sliderMin = 0.1f,
+                        .sliderMax = 3.0f,
+                        .sliderStep = 0.1f,
+                        .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
+                    }},
+            }},
             MenuCategory{"Time Savers",{
                 MenuOption{{
                         .label = "Skip Boot Logo",

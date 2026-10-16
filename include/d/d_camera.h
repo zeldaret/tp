@@ -1370,6 +1370,18 @@ public:
     /* 0x970 */ dCamSetup_c mCamSetup;
     /* 0xAEC */ dCamParam_c mCamParam;
     /* 0xB0C */ u8 field_0xb0c;
+#if PLATFORM_PC
+    bool mHdCamHold;
+    s16 mHdCamHoldYaw;
+    bool mHdCamGear;
+    bool mHdCamMoved;
+    int mHdCamPhase;
+    f32 mHdCamT[5];
+    f32 mHdCamBias;
+    f32 mHdCamGain;
+    f32 mHdCamDead;
+    bool hdCamGearStep(f32 i_values[5]);
+#endif
 };  // Size: 0xB10
 
 dCamera_c* dCam_getBody();
