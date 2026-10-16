@@ -1,4 +1,5 @@
 #ifdef _WIN32
+#define NOMINMAX
 #include "cr/core/platform/windows.hpp"
 #else
 #include <unistd.h>
