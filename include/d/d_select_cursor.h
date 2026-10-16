@@ -60,6 +60,7 @@ public:
     void offPlayAllAnime() { field_0xb4 = 0; }
 #if PLATFORM_PC
     CPaneMgr* getPaneMgr() { return mpPaneMgr; }
+    void setInterpMotion();
 #endif
 
 private:

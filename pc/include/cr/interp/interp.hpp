@@ -57,7 +57,7 @@ void restoreDrawState(void* pObject, unsigned size);
 float resolveAnmFrame(const void* pAnm, float frame);
 void setPanePolicy(const void* pPane, float transThreshold, float scaleRatio);
 void setPaneTreePolicy(J2DPane* pRoot, float transThreshold, float scaleRatio);
-void setPaneLockPolicy(const void* pPane);
+void setPaneLockPolicy(const void* pPane, bool lock = true);
 void forgetPane(const void* pPane);
 
 void beginEmitterDraw(JPABaseEmitter* pEmitter);

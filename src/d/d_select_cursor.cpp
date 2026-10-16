@@ -207,6 +207,13 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
 }
 
 
+#if PLATFORM_PC
+void dSelect_cursor_c::setInterpMotion() {
+    cr::interp::setPaneTreePolicy(mpScreen, 600.0f, 0.5f);
+    cr::interp::setPaneLockPolicy(mpPaneMgr->getPanePtr(), false);
+}
+#endif
+
 dSelect_cursor_c::~dSelect_cursor_c() {
     JKR_DELETE(mpScreen);
     mpScreen = NULL;

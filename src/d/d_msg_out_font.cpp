@@ -7,6 +7,22 @@
 #include "d/d_msg_object.h"
 #include "f_op/f_op_msg_mng.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#include <math.h>
+
+static void setBlendAnimeInterp(J2DPicture* i_pic, s16 i_frame, f32 i_lag) {
+    f32 f = fmodf((f32)i_frame - i_lag + 40.0f, 20.0f);
+    f32 t = f < 10.0f ? f / 10.0f : (f - 10.0f) / 10.0f;
+    f32 v = t * t;
+    if (f < 10.0f) {
+        i_pic->setBlendRatio(1.0f - v, v);
+    } else {
+        i_pic->setBlendRatio(v, 1.0f - v);
+    }
+}
+#endif
+
 COutFontSet_c::COutFontSet_c() {
     initialize();
 }
@@ -311,6 +327,13 @@ void COutFont_c::setAlphaRatio(f32 i_ratio) {
 void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param_3) {
     s16 sp256[70];
 
+#if PLATFORM_PC
+    const bool advance = !cr::interp::isReplayDraw();
+    const f32 lag = 1.0f - cr::interp::drawAlpha();
+#else
+    const bool advance = true;
+#endif
+
     for (int i = 0; i < 70; i++) {
         sp256[i] = field_0x1b4[i];
     }
@@ -401,7 +424,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 }
                 case 9:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 80) {
@@ -409,6 +432,9 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
 
                     if (field_0x1b4[type] < 20) {
                         mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, true);
@@ -421,7 +447,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     }
                     break;
                 case 14:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 20) {
@@ -429,10 +455,13 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, true);
                     break;
                 case 15:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 20) {
@@ -440,10 +469,13 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, true, true, true);
                     break;
                 case 16:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 20) {
@@ -451,10 +483,13 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, false);
                     break;
                 case 17:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 20) {
@@ -462,10 +497,13 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, true, true, false);
                     break;
                 case 18:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 40) {
@@ -473,6 +511,9 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
 
                     if (field_0x1b4[type] < 20) {
                         mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, true);
@@ -481,7 +522,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     }
                     break;
                 case 19:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 40) {
@@ -489,6 +530,9 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
 
                     if (field_0x1b4[type] < 20) {
                         mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, false);
@@ -517,17 +561,24 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 20:
                 case 21:
                 case 22:
-                    field_0x1b4[type]++;
-                    if (field_0x1b4[type] >= 28) {
-                        field_0x1b4[type] = 0;
+                    if (advance) {
+                        field_0x1b4[type]++;
+                        if (field_0x1b4[type] >= 28) {
+                            field_0x1b4[type] = 0;
+                        }
                     }
 
+#if PLATFORM_PC
+                    mpPane[type]->rotate(0.5f * sizeX, 0.5f * sizeY, ROTATE_Z,
+                                         (360.0f * ((f32)field_0x1b4[type] - lag)) / 28.0f);
+#else
                     mpPane[type]->rotate(0.5f * sizeX, 0.5f * sizeY, ROTATE_Z,
                                          (360.0f * (f32)field_0x1b4[type]) / 28.0f);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, false);
                     break;
                 case 25:  // some issues in here, 2020
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 18) {
@@ -536,11 +587,21 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     }
 
                     f32 alpha;
+#if PLATFORM_PC
+                    f32 pulse;
+                    pulse = fmodf((f32)field_0x1b4[type] - lag + 18.0f, 18.0f);
+                    if (pulse < 9.0f) {
+                        alpha = 50.0f + 205.0f * (pulse / 9.0f);
+                    } else {
+                        alpha = 50.0f + 205.0f * ((18.0f - pulse) / 9.0f);
+                    }
+#else
                     if (field_0x1b4[type] < 9) {
                         alpha = 50.0f + 205.0f * (field_0x1b4[type] / 9.0f);
                     } else {
                         alpha = 50.0f + 205.0f * ((18.0f - field_0x1b4[type]) / 9.0f);
                     }
+#endif
 
                     mpPane[26]->setAlpha(alpha * mAlphaRatio);
                     mpPane[26]->draw(
@@ -608,7 +669,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 66:
                 case 67:
                 case 68:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 40) {
@@ -616,6 +677,9 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
 
                     mpPane[type]->setBlackWhite(JUtility::TColor(0, 0, 0, 0),
                                                 JUtility::TColor(0, 0, 0, 255));
@@ -628,7 +692,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 48:
                 case 59:
                 case 60:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 40) {
@@ -636,10 +700,13 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
+#if PLATFORM_PC
+                    setBlendAnimeInterp(mpPane[type], field_0x1b4[type], lag);
+#endif
                     mpPane[type]->draw(posX, posY, sizeX, sizeY, false, false, false);
                     break;
                 case 62:
-                    if (sp256[type] == field_0x1b4[type]) {
+                    if (advance && sp256[type] == field_0x1b4[type]) {
                         field_0x1b4[type]++;
 
                         if (field_0x1b4[type] >= 10) {
