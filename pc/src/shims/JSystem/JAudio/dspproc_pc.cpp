@@ -529,14 +529,37 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
     const s32 lastL1 = voice->lastVolL1, lastR1 = voice->lastVolR1;
     const s64 total = (s64)totalSamples;
 
+    const s32 rampStepL  = (s32)((((s64)(volL   - lastL))  << 16) / total);
+    const s32 rampStepR  = (s32)((((s64)(volR   - lastR))  << 16) / total);
+    const s32 rampStepL0 = (s32)((((s64)(volFxL0 - lastL0)) << 16) / total);
+    const s32 rampStepR0 = (s32)((((s64)(volFxR0 - lastR0)) << 16) / total);
+    const s32 rampStepL1 = (s32)((((s64)(volFxL1 - lastL1)) << 16) / total);
+    const s32 rampStepR1 = (s32)((((s64)(volFxR1 - lastR1)) << 16) / total);
+
+    s32 rampFixedL  = ((s32)lastL  << 16);
+    s32 rampFixedR  = ((s32)lastR  << 16);
+    s32 rampFixedL0 = ((s32)lastL0 << 16);
+    s32 rampFixedR0 = ((s32)lastR0 << 16);
+    s32 rampFixedL1 = ((s32)lastL1 << 16);
+    s32 rampFixedR1 = ((s32)lastR1 << 16);
+
+    s32 cachedBlock = -1;
+    s16 cachedData[16];
+
     for (u32 i = 0; i < totalSamples; i++) {
-        const s64 step = (s64)i + 1;
-        s32 curVolL  = lastL  + (s32)(((s64)(volL    - lastL)  * step) / total);
-        s32 curVolR  = lastR  + (s32)(((s64)(volR    - lastR)  * step) / total);
-        s32 curVolL0 = lastL0 + (s32)(((s64)(volFxL0 - lastL0) * step) / total);
-        s32 curVolR0 = lastR0 + (s32)(((s64)(volFxR0 - lastR0) * step) / total);
-        s32 curVolL1 = lastL1 + (s32)(((s64)(volFxL1 - lastL1) * step) / total);
-        s32 curVolR1 = lastR1 + (s32)(((s64)(volFxR1 - lastR1) * step) / total);
+        rampFixedL  += rampStepL;
+        rampFixedR  += rampStepR;
+        rampFixedL0 += rampStepL0;
+        rampFixedR0 += rampStepR0;
+        rampFixedL1 += rampStepL1;
+        rampFixedR1 += rampStepR1;
+
+        s32 curVolL  = rampFixedL  >> 16;
+        s32 curVolR  = rampFixedR  >> 16;
+        s32 curVolL0 = rampFixedL0 >> 16;
+        s32 curVolR0 = rampFixedR0 >> 16;
+        s32 curVolL1 = rampFixedL1 >> 16;
+        s32 curVolR1 = rampFixedR1 >> 16;
         u32 sampleIdx = voice->samplePos >> 12;
         u32 frac = voice->samplePos & 0xFFF;
 
@@ -585,13 +608,17 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
                     fwd[k - 1] = voice->decodedBlock[logical % 16];
                     continue;
                 }
+                if (lb == cachedBlock) {
+                    fwd[k - 1] = cachedData[logical % 16];
+                    continue;
+                }
                 const u8* blk = waveData + lb * 9;
                 if (!pcDspIsReadableRange(blk, 9)) { fail = true; break; }
                 s32 tmpYn1 = wrapped ? channelState.mpLast : voice->yn1;
                 s32 tmpYn2 = wrapped ? channelState.mpPenult : voice->yn2;
-                s16 tmpBlock[16];
-                decodeADPCMBlockPC(blk, tmpBlock, &tmpYn1, &tmpYn2);
-                fwd[k - 1] = tmpBlock[logical % 16];
+                decodeADPCMBlockPC(blk, cachedData, &tmpYn1, &tmpYn2);
+                cachedBlock = lb;
+                fwd[k - 1] = cachedData[logical % 16];
             }
             if (fail) {
                 pcDspDeactivateVoice(channel, voice, false);
