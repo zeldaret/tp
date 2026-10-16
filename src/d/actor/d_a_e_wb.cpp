@@ -4,6 +4,9 @@
  */
  
  #include "d/dolzel_rel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
  #include "d/actor/d_a_e_rdb.h"
  #include "d/actor/d_a_obj_crvgate.h"
  #include "d/actor/d_a_obj_crvsteel.h"
@@ -3728,6 +3731,9 @@ static void demo_camera(e_wb_class* i_this) {
         boss = (e_rdb_class*)fopAcM_SearchByName(fpcNm_E_RDB_e);
     }
     cXyz mae, ato, eye, center;
+#if PLATFORM_PC
+    const s16 entry_demo_mode = i_this->demo_mode;
+#endif
 
     switch (i_this->demo_mode) {
     case 1: {
@@ -4257,6 +4263,9 @@ static void demo_camera(e_wb_class* i_this) {
 
         if (i_this->demo_timer == 325) {
             fpcM_Search(s_wbZrevise_sub, i_this);
+#if PLATFORM_PC
+            cr::interp::requestSync(2);
+#endif
         }
 
         if (i_this->demo_timer == 335) {
@@ -4497,6 +4506,9 @@ static void demo_camera(e_wb_class* i_this) {
             i_this->demo_cam_way_spd.z = fabsf(i_this->demo_cam_way.z - i_this->demo_cam_ctr.z);
             i_this->demo_cam_morf = 0;
             pla->setPlayerPosAndAngle(&pla->current.pos, pla->shape_angle.y - 4000, 0);
+#if PLATFORM_PC
+            cr::interp::requestSync();
+#endif
         }
         if (i_this->demo_timer == 345) {
             daPy_getPlayerActorClass()->setThrowDamage(boss->enemy.shape_angle.y - 8000 + TREG_S(8),
@@ -4743,6 +4755,9 @@ static void demo_camera(e_wb_class* i_this) {
                     i_this->demo_cam_eye.x += 300.0f + VREG_F(8);
                     i_this->demo_cam_eye.y += 150.0f + VREG_F(9);
                     i_this->demo_cam_eye.z -= 1400.0f + VREG_F(10);
+#if PLATFORM_PC
+                    cr::interp::requestSync();
+#endif
                 }
             } else {
                 i_this->demo_cam_eye = enemy->current.pos;
@@ -4998,6 +5013,11 @@ static void demo_camera(e_wb_class* i_this) {
             }
         }
     }
+#if PLATFORM_PC
+    if (entry_demo_mode != i_this->demo_mode) {
+        cr::interp::requestSync(2);
+    }
+#endif
 }
 
 static void anm_se_eff_set(e_wb_class* i_this) {

@@ -359,6 +359,9 @@ void daTitle_c::fastLogoDispInit() {
     field_0x604 = 0;
     mWaitTimer = 30;
     mProcID = 5;
+#if PLATFORM_PC
+    cr::interp::requestSync();
+#endif
 }
 
 void daTitle_c::fastLogoDisp() {

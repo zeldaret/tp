@@ -336,6 +336,7 @@ struct State {
     bool replay = false;
     bool drawing = false;
     uint32_t tick = 0;
+    uint32_t syncLastTick = 0;
     float drawAlpha = 1.0f;
     ModelState model;
     CameraData camera;

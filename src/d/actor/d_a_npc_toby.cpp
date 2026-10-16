@@ -4,6 +4,9 @@
 */
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "d/actor/d_a_npc_toby.h"
 #include "Z2AudioLib/Z2Instances.h"
@@ -1398,6 +1401,9 @@ int daNpc_Toby_c::cutRepairSCannon(int arg0) {
                 old.pos = current.pos;
                 setAngle(cM_deg2s(5.0f * f32(mPath.getArg0())));
                 mEventTimer = mPath.getArg2();
+#if PLATFORM_PC
+                cr::interp::requestSync();
+#endif
             }
         } else if (!mHide) {
             mHide = 1;
