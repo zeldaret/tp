@@ -257,6 +257,14 @@ const std::vector<MenuItem>& rootItems() {
                     }
                 }},
             MenuOption{{
+                    .label = "Spinner Speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 5.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.spinner_speed.value,
+                }},
+            MenuOption{{
                     .label = "Agile Everywhere",
                     .type = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.agile_everywhere.value,
