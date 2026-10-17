@@ -22,6 +22,7 @@ static int ios_main(int argc, char* argv[]);
 CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
+#include "cr/core/discord/discord.hpp"
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
@@ -88,6 +89,7 @@ void runFrames(cr::core::FramePacer& rPacer) {
         }
 
         cr::render::tickViewport();
+        cr::discord::tick();
 
 #if CR_UI_CREACT
         cr::ui::overlay().tick(std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f));
@@ -236,6 +238,7 @@ int main(int argc, char* argv[]) {
 #endif
 
     cr::input::Initialize();
+    cr::discord::init();
     cr::rf::initCard();
 
     cr::texpack::init();
@@ -246,6 +249,7 @@ int main(int argc, char* argv[]) {
     runStaticInit();
     run(argc, argv, platform);
 
+    cr::discord::shutdown();
     cr::texpack::shutdown();
 
     platform->Shutdown();

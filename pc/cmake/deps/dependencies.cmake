@@ -138,6 +138,12 @@ if(COURAGE_DEV_MENU)
     set(RAINFALL_DEV_IMGUI ON CACHE BOOL "" FORCE)
 endif()
 
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$" AND NOT BUILD_SWITCH)
+    set(RAINFALL_INCLUDE_EXTRAS ON CACHE BOOL "" FORCE)
+    set(RAINFALL_EXTRAS_DISCORD_RPC ON CACHE BOOL "" FORCE)
+    set(CR_DISCORD_RPC ON)
+endif()
+
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 
 target_include_directories(rainfall PUBLIC
