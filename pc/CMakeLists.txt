@@ -268,6 +268,10 @@ else()
     target_link_libraries(courage PRIVATE rainfall)
 endif()
 
+if(CR_DISCORD_RPC)
+    target_compile_definitions(courage PRIVATE CR_DISCORD_RPC=1)
+endif()
+
 target_link_libraries(courage PRIVATE
     siphon
     rainfall
