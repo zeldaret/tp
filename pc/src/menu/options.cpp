@@ -232,7 +232,7 @@ const std::vector<MenuItem>& rootItems() {
             MenuOption{{
                     .label = "Vertical Sensitivity",
                     .type = OptionType::Slider,
-                    .sliderMin = 0.25ff,
+                    .sliderMin = 0.25f,
                     .sliderMax = 3.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
