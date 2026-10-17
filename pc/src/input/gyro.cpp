@@ -1,6 +1,7 @@
 #include "cr/input/gyro.hpp"
 #include "cr/core/config/config.hpp"
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_sensor.h>
 #include <cmath>
 
@@ -47,6 +48,29 @@ void processEvent(void* event) {
     smoothPitch += (pitch - smoothPitch) * alpha;
     rateYaw = smoothYaw;
     ratePitch = smoothPitch;
+}
+
+void tick() {
+    static int frames = 0;
+    if (++frames < 30) {
+        return;
+    }
+    frames = 0;
+
+    int count = 0;
+    SDL_JoystickID* ids = SDL_GetGamepads(&count);
+    if (!ids) {
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        SDL_Gamepad* pad = SDL_GetGamepadFromID(ids[i]);
+        if (pad && SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO) &&
+            !SDL_GamepadSensorEnabled(pad, SDL_SENSOR_GYRO))
+        {
+            SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_GYRO, true);
+        }
+    }
+    SDL_free(ids);
 }
 
 bool getAimRate(float* outYaw, float* outPitch) {

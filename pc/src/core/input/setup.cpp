@@ -32,4 +32,5 @@ void cr::input::Tick() {
     rainfall::pad::TickAll();
     rainfall::pad::UpdateGamepadAssignments();
     cr::input::dpad::update();
+    cr::input::gyro::tick();
 }
