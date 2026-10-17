@@ -97,6 +97,7 @@ struct EnhancementConfig {
     ConfigEntry<float> tears_collect_speed = CONFIG_ENTRY("tears_collect_speed", 1.0f);
     ConfigEntry<bool> auto_collect_tears   = CONFIG_ENTRY_BOOLEAN("auto_collect_tears");
     ConfigEntry<bool> retain_wolf_sense    = CONFIG_ENTRY_BOOLEAN("retain_wolf_sense");
+    ConfigEntry<bool> human_warp           = CONFIG_ENTRY_BOOLEAN("human_warp");
 
     /* TIMESAVERS */
     ConfigEntry<bool> intro_skip        = CONFIG_ENTRY_BOOLEAN("intro_skip");
@@ -160,6 +161,7 @@ struct EnhancementConfig {
             /* WOLF */
             wolf_sense_intensity,
             retain_wolf_sense,
+            human_warp,
             auto_collect_tears,
             tears_collect_speed,
 

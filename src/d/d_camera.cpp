@@ -2346,6 +2346,18 @@ cXyz dCamera_c::relationalPos(fopAc_ac_c* i_actor, cXyz* i_offset) {
 
     cXyz offset;
     offset = dCamMath::xyzRotateY(*i_offset, cSAngle(i_actor->shape_angle.y));
+#if PLATFORM_PC
+    if (Config::enhancements.human_warp.value && i_actor == mpPlayerActor && !mIsWolf &&
+        dComIfGp_event_runCheck())
+    {
+        const char* eventName = dComIfGp_getEventManager().getRunEventName();
+        if (eventName != NULL && (strstr(eventName, "PORTALWARP") != NULL || strstr(eventName, "POTAL_WARP") != NULL)) {
+            cXyz forward(0.0f, 0.0f, 70.0f);
+            cXyz wolfForward = dCamMath::xyzRotateY(forward, cSAngle(i_actor->shape_angle.y));
+            offset += wolfForward;
+        }
+    }
+#endif
     return attentionPos(i_actor) + offset;
 }
 

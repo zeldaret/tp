@@ -268,6 +268,13 @@ const std::vector<MenuItem>& rootItems() {
             }},
         MenuCategory{ "Accessibility", std::vector<MenuItem>{
             MenuOption{{
+                    .label   = "Warp As Human",
+                    .type    = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.human_warp.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }}},
+            MenuOption{{
                     .label   = "Retain Wolf Sense",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.retain_wolf_sense.value,

@@ -4870,7 +4870,11 @@ int daAlink_c::create() {
                 #if DEBUG
                 g_playerKind == 1 ||
                 #endif
+#if PLATFORM_PC
+                (startPoint == -4 && !(Config::enhancements.human_warp.value && !dComIfGs_getTransformStatus()))
+#else
                 startPoint == -4
+#endif
             )
             || sceneMode == 9
             )
@@ -17284,6 +17288,15 @@ int daAlink_c::procCrouch() {
 
 int daAlink_c::procCoMetamorphoseInit() {
     int var_r29 = 0;
+#if PLATFORM_PC
+    if (Config::enhancements.human_warp.value && !checkWolf() && checkEventRun() &&
+        mDemo.getDemoMode() == daPy_demo_c::DEMO_METAMORPHOSE_UNK1_e &&
+        strcmp(dComIfGp_getEventManager().getRunEventName(), "POTAL_WARPIN") == 0)
+    {
+        dComIfGp_evmng_cutEnd(mAlinkStaffId);
+        return 1;
+    }
+#endif
 
     if (dComIfGp_getEvent()->isOrderOK()) {
         if (!dComIfGp_event_compulsory(this, NULL, 0xFFFF)) {

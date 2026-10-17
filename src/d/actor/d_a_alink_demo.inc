@@ -4313,6 +4313,15 @@ bool daAlink_c::checkAcceptWarp() {
             !checkForestOldCentury()
            )
         {
+#if PLATFORM_PC
+            if (Config::enhancements.human_warp.value && !checkWolf()) {
+                if ((checkField() || checkCastleTown()) && !checkStageName("R_SP161") &&
+                    (checkModeFlg(4) || dComIfGp_checkPlayerStatus0(0, 0x10)))
+                {
+                    return true;
+                }
+            }
+#endif
             if (checkMidnaRide() || ((daMidna_c*)getMidnaActor())->checkPortalObjRide()) {
                 if ((checkField() || checkCastleTown()) && !checkStageName("R_SP161")) {
                     if ((checkWolf() && (checkModeFlg(MODE_UNK_1000) ||
