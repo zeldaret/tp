@@ -275,6 +275,14 @@ const std::vector<MenuItem>& rootItems() {
                         Config::WriteConfig();
                     },
                 }},
+            MenuOption{{
+                    .label = "Frame-Perfect Rolls",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.hold_roll.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
             MenuOption{{

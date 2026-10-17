@@ -11830,7 +11830,12 @@ BOOL daAlink_c::checkRAction() {
 }
 
 BOOL daAlink_c::checkMoveDoAction() {
-    if (doTrigger()) {
+    if (doTrigger()
+#if PLATFORM_PC
+    || (Config::enhancements.hold_roll.value && mDoCPd_c::getHoldA(PAD_1)
+        && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
+#endif
+    ) {
         if (dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP) {
             if (checkWolf()) {
                 return procWolfSideStepInit(0);
