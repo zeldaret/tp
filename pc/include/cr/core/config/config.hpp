@@ -122,10 +122,11 @@ struct EnhancementConfig {
     ConfigEntry<bool> autosave_on_transition = CONFIG_ENTRY_BOOLEAN("auto_save");
 
     /* CONTROLS */
-    ConfigEntry<bool> analog_cam_enabled = CONFIG_ENTRY_BOOLEAN("analog_cam_enabled");
-    ConfigEntry<float> analog_cam_sensitivity_x = CONFIG_ENTRY("analog_cam_sensitivity_x",1.0f);
-    ConfigEntry<float> analog_cam_sensitivity_y = CONFIG_ENTRY("analog_cam_sensitivity_y",1.0f);
-    ConfigEntry<float> first_person_sensitivity = CONFIG_ENTRY("first_person_sensitivity",1.0f);
+    ConfigEntry<bool> hd_cam_enabled = CONFIG_ENTRY_BOOLEAN("hd_cam_enabled");
+    ConfigEntry<bool> third_person_aim = CONFIG_ENTRY_BOOLEAN("third_person_aim");
+    ConfigEntry<float> hd_cam_sensitivity_x = CONFIG_ENTRY("hd_cam_sensitivity_x",1.0f);
+    ConfigEntry<float> hd_cam_sensitivity_y = CONFIG_ENTRY("hd_cam_sensitivity_y",0.5f);
+    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", true);
 
     /* GAMEPLAY */
     ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
@@ -188,10 +189,11 @@ struct EnhancementConfig {
             autosave_on_transition,
 
             /* CONTROLS */
-            analog_cam_enabled,
-            analog_cam_sensitivity_x,
-            analog_cam_sensitivity_y,
-            first_person_sensitivity,
+            hd_cam_enabled,
+            third_person_aim,
+            hd_cam_sensitivity_x,
+            hd_cam_sensitivity_y,
+            hd_cam_invert_x,
 
             /* GAMEPLAY */
             disable_lament_battle_music

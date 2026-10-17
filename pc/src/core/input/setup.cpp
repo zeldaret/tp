@@ -1,6 +1,7 @@
 #include "cr/core/input/setup.hpp"
 
 #include "cr/input/dpad.hpp"
+#include "cr/input/gyro.hpp"
 #include "rainfall/input/backend/input_backend.h"
 #include "rainfall/input/gamepad.h"
 #include "rainfall/input/local_source.hpp"
@@ -12,6 +13,7 @@
 #endif
 
 void cr::input::ProcessEvent(void* event) {
+    cr::input::gyro::processEvent(event);
     rfInputProcessEvent(event);
 }
 
@@ -30,4 +32,5 @@ void cr::input::Tick() {
     rainfall::pad::TickAll();
     rainfall::pad::UpdateGamepadAssignments();
     cr::input::dpad::update();
+    cr::input::gyro::tick();
 }

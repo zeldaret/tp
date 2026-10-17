@@ -168,6 +168,37 @@ const std::vector<MenuItem>& rootItems() {
 
             MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
 
+            MenuCategory{"Gyro", {
+                MenuOption{{.label = "Gyro Aiming",
+                            .boolPtr = &Config::input.gyro_enabled,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{
+                            .label = "Gyro Sensitivity",
+                            .type = OptionType::Slider,
+                            .sliderMin = 2.0f,
+                            .sliderMax = 30.0f,
+                            .sliderStep = 1.0f,
+                            .fvaluePtr = &Config::input.gyro_sensitivity,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
+                MenuOption{{.label = "Invert Gyro Horizontal",
+                            .boolPtr = &Config::input.gyro_invert_x,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{.label = "Invert Gyro Vertical",
+                            .boolPtr = &Config::input.gyro_invert_y,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+            }},
+
             MenuCategory{"Mouse", {
                 MenuOption{{
                             .label = "Mouse Input Enabled",
@@ -195,6 +226,48 @@ const std::vector<MenuItem>& rootItems() {
                         Config::WriteConfig();
                     }
                 }}
+        }},
+        MenuCategory{"Camera", {
+            MenuOption{{
+                    .label = "HD Cam",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.hd_cam_enabled.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Third-Person Aiming",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.third_person_aim.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Invert Horizontal",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.hd_cam_invert_x.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Horizontal Sensitivity",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.25f,
+                    .sliderMax = 3.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_x.value,
+                }},
+            MenuOption{{
+                    .label = "Vertical Sensitivity",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.25f,
+                    .sliderMax = 3.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
+                }},
         }},
         MenuCategory{"Enhancements", {
             MenuCategory{"Graphics", {

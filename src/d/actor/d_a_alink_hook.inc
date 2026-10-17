@@ -1735,6 +1735,9 @@ int daAlink_c::procHookshotRoofWaitInit(BOOL param_0, fopAc_ac_c* param_1, int p
     mProcVar5.field_0x3012 = param_2;
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     mCcStts.SetWeight(255);
     return 1;
 }
@@ -1820,6 +1823,9 @@ int daAlink_c::procHookshotRoofShootInit(fopAc_ac_c* param_0) {
     initHookshotReady();
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     dComIfGp_setPlayerStatus0(0, 0x4000);
 
     mCcStts.SetWeight(255);
@@ -1912,6 +1918,9 @@ int daAlink_c::procHookshotRoofBootsInit(fopAc_ac_c* param_0) {
     field_0x2b98 = 6.5f;
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
 
     mCcStts.SetWeight(255);
     return 1;
@@ -1980,6 +1989,9 @@ int daAlink_c::procHookshotWallWaitInit(int param_0, s16 param_1, int param_2) {
     }
 
     dComIfGp_setPlayerStatus1(0, 0x2000000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     resetHookshotMode();
     field_0x3024 = 1;
     setSpecialGravity(0.0f, maxFallSpeed, 0);
@@ -2074,6 +2086,10 @@ int daAlink_c::procHookshotWallShootInit() {
     speed.y = 0.0f;
 
     dComIfGp_setPlayerStatus1(0, 0x2000000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+    mThirdPersonAimPrev = false;
+#endif
     initHookshotReady();
     dComIfGp_setPlayerStatus0(0, 0x4000);
 
@@ -2142,12 +2158,23 @@ int daAlink_c::procHookshotWallShoot() {
             mProcVar2.field_0x300c = 0;
         }
 
+#if PLATFORM_PC
+        const bool tp_look = checkThirdPersonAim() && mThirdPersonAimPrev;
+        if (tp_look) {
+            shape_angle.y = mThirdPersonLookYaw;
+        }
+#endif
         s16 var_r27 = shape_angle.y - old_angle;
         if (var_r27 > 0x4000) {
             shape_angle.y = old_angle + 0x4000;
         } else if (var_r27 < -0x4000) {
             shape_angle.y = old_angle - 0x4000;
         }
+#if PLATFORM_PC
+        if (tp_look) {
+            mThirdPersonLookYaw = shape_angle.y;
+        }
+#endif
 
         if (var_r31) {
             setHookshotSight();

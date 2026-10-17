@@ -64,6 +64,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
+#include "cr/input/gyro.hpp"
 #endif
 
 static int daAlink_Create(fopAc_ac_c* i_this);
@@ -4168,6 +4169,12 @@ int daAlink_c::createHeap() {
         }
     }
 
+#if PLATFORM_PC
+    mThirdPersonAimPrev = false;
+    mHookHangAutoLook = 0;
+    mThirdPersonLookYaw = 0;
+    mThirdPersonLookPitch = 0;
+#endif
     if (!mSight.create()) {
         return 0;
     }
