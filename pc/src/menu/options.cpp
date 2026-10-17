@@ -168,6 +168,37 @@ const std::vector<MenuItem>& rootItems() {
 
             MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
 
+            MenuCategory{"Gyro", {
+                MenuOption{{.label = "Gyro Aiming",
+                            .boolPtr = &Config::input.gyro_enabled,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{
+                            .label = "Gyro Sensitivity",
+                            .type = OptionType::Slider,
+                            .sliderMin = 2.0f,
+                            .sliderMax = 30.0f,
+                            .sliderStep = 1.0f,
+                            .fvaluePtr = &Config::input.gyro_sensitivity,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                            }}},
+                MenuOption{{.label = "Invert Gyro Horizontal",
+                            .boolPtr = &Config::input.gyro_invert_x,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+                MenuOption{{.label = "Invert Gyro Vertical",
+                            .boolPtr = &Config::input.gyro_invert_y,
+                            .onChange = [](float) {
+                                Config::input.registerWithRainfall();
+                                Config::WriteConfig();
+                            }}},
+            }},
+
             MenuCategory{"Mouse", {
                 MenuOption{{
                             .label = "Mouse Input Enabled",

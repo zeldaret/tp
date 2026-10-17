@@ -177,6 +177,20 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         }
 #endif
 
+#if PLATFORM_PC
+        {
+            float gyro_x = 0.0f, gyro_y = 0.0f;
+            if (cr::input::gyro::getAimRate(&gyro_x, &gyro_y)) {
+                f32 gyro_scale = 10430.0f / 30.0f * (Config::input.gyro_sensitivity / 10.0f);
+                if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
+                    gyro_scale /= dComIfGp_getCameraZoomScale(field_0x317c);
+                }
+                shape_angle.y = shape_angle.y - (s16)(gyro_x * gyro_scale * 1.3f);
+                sp8 = sp8 + (s16)(gyro_y * gyro_scale);
+            }
+        }
+#endif
+
         if (checkNotItemSinkLimit() && sp8 > 0) {
             cLib_addCalcAngleS(&sp8, 0, 5, 0x1000, 0x400);
         }
