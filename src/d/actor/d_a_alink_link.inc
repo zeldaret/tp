@@ -106,14 +106,29 @@ BOOL daAlink_c::setBodyAngleToCamera() {
 
         s16 sp8;
 #if PLATFORM_PC
-        const bool hd_cam = Config::enhancements.hd_cam_enabled.value;
-        const bool hd_center = hd_cam && mDoCPd_c::getHoldL(PAD_1);
+        const bool tp_aim = checkThirdPersonAim();
+        if (tp_aim) {
+            if (!mThirdPersonAimPrev) {
+                mThirdPersonLookYaw = shape_angle.y;
+                mThirdPersonLookPitch = mBodyAngle.x;
+            }
+            shape_angle.y = mThirdPersonLookYaw;
+            mBodyAngle.x = mThirdPersonLookPitch;
+        }
+        mThirdPersonAimPrev = tp_aim;
+        const bool hd_cam = Config::enhancements.hd_cam_enabled.value || Config::enhancements.third_person_aim.value;
+        const bool hd_center = hd_cam && !tp_aim && mDoCPd_c::getHoldL(PAD_1);
         if (hd_center) {
             sp8 = (s16)((f32)mBodyAngle.x / 1.4f);
         } else
 #endif
         if (checkInputOnR()) {
             f32 var_f31 = 512.0f * mMoveValue * mMoveValue;
+#if PLATFORM_PC
+            if (tp_aim) {
+                var_f31 = 600.0f * std::pow(mMoveValue, 1.2f) * 1.0f;
+            }
+#endif
             if (checkWolfEyeUp()) {
                 var_f31 *= 0.6f;
             }
@@ -123,6 +138,11 @@ BOOL daAlink_c::setBodyAngleToCamera() {
             }
 
             shape_angle.y = shape_angle.y + (var_f31 * cM_ssin(mStickAngle));
+#if PLATFORM_PC
+            if (tp_aim) {
+                sp8 = mBodyAngle.x - (var_f31 * cM_scos(mStickAngle));
+            } else
+#endif
             sp8 = mBodyAngle.x + (var_f31 * cM_scos(mStickAngle));
 
             if (checkNotItemSinkLimit() && sp8 > 0 && sp8 > mBodyAngle.x) {
@@ -138,7 +158,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
             f32 look_y = mDoCPd_c::getSubStickY(PAD_1);
             f32 look_mag = JMAFastSqrt(look_x * look_x + look_y * look_y);
             if (look_mag > 0.08f) {
-                f32 curve = std::pow((look_mag - 0.08f) / 0.92f, 1.5f) / look_mag;
+                f32 curve = std::pow((look_mag - 0.08f) / 0.92f, tp_aim ? 1.2f : 1.5f) / look_mag;
                 f32 zoom = 1.0f;
                 if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
                     zoom = 1.0f / dComIfGp_getCameraZoomScale(field_0x317c);
@@ -146,8 +166,13 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 if (checkWolfEyeUp()) {
                     zoom *= 0.6f;
                 }
-                shape_angle.y = shape_angle.y - (s16)(look_x * curve * 600.0f * zoom);
-                sp8 = sp8 - (s16)(look_y * curve * 400.0f * zoom);
+                if (tp_aim) {
+                    zoom *= 1.0f;
+                }
+                f32 yaw_step = std::clamp(look_x * curve * 600.0f * zoom, -12000.0f, 12000.0f);
+                f32 pitch_step = std::clamp(look_y * curve * 400.0f * zoom, -8000.0f, 8000.0f);
+                shape_angle.y = shape_angle.y - (s16)yaw_step;
+                sp8 = tp_aim ? sp8 + (s16)pitch_step : sp8 - (s16)pitch_step;
             }
         }
 #endif
@@ -167,11 +192,66 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         checkBodyAngleX(mBodyAngle.x);
         mCameraAngleX = mBodyAngle.x;
         mCameraAngleY = shape_angle.y;
+#if PLATFORM_PC
+        if (tp_aim) {
+            mThirdPersonLookYaw = shape_angle.y;
+            mThirdPersonLookPitch = mBodyAngle.x;
+            setThirdPersonAimAngles();
+        }
+#endif
         return 1;
     }
 
+#if PLATFORM_PC
+    mThirdPersonAimPrev = false;
+#endif
     return 0;
 }
+
+#if PLATFORM_PC
+bool daAlink_c::checkHookshotHang() {
+    return mProcID >= PROC_HOOKSHOT_ROOF_WAIT && mProcID <= PROC_HOOKSHOT_WALL_SHOOT;
+}
+
+bool daAlink_c::checkThirdPersonAim() {
+    if (checkHookshotHang()) {
+        return Config::enhancements.third_person_aim.value && !checkWolf() &&
+               (mProcID == PROC_HOOKSHOT_ROOF_SHOOT || mProcID == PROC_HOOKSHOT_WALL_SHOOT);
+    }
+    return Config::enhancements.third_person_aim.value && !checkWolf() &&
+           dComIfGp_checkPlayerStatus0(0, 0x5040) && !dComIfGp_checkPlayerStatus0(0, 0x202000);
+}
+
+void daAlink_c::setThirdPersonAimAngles() {
+    dCamera_c* camera = dCam_getBody();
+    cXyz eye = camera->Eye();
+    cXyz dir = camera->Center() - eye;
+    if (dir.abs() < 1.0f) {
+        return;
+    }
+    dir.normalize();
+
+    cXyz far_pos = eye + dir * 2500.0f;
+    cXyz target = far_pos;
+    if (commonLineCheck(&eye, &far_pos)) {
+        target = mLinkLinChk.GetCross();
+    }
+
+    cXyz to_target = target - eyePos;
+    f32 horizontal = JMAFastSqrt(to_target.x * to_target.x + to_target.z * to_target.z);
+    if (horizontal > 1.0f || fabsf(to_target.y) > 1.0f) {
+        shape_angle.y = cM_atan2s(to_target.x, to_target.z);
+        mBodyAngle.x = cM_atan2s(-to_target.y, horizontal);
+    }
+
+    if (mEquipItem == dItemNo_BOW_e || mEquipItem == dItemNo_BOMB_ARROW_e ||
+        mEquipItem == dItemNo_HAWK_ARROW_e || mEquipItem == dItemNo_PACHINKO_e)
+    {
+        mSight.setPos(&target);
+        mSight.onDrawFlg();
+    }
+}
+#endif
 
 void daAlink_c::setSubjectMode() {
     dComIfGp_setPlayerStatus0(0, 0x2000);

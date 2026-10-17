@@ -218,6 +218,14 @@ const std::vector<MenuItem>& rootItems() {
                         }
                     }},
                 MenuOption{{
+                        .label = "Third-Person Aiming",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.third_person_aim.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        }
+                    }},
+                MenuOption{{
                         .label = "Invert Horizontal",
                         .type = OptionType::Toggle,
                         .boolPtr = &Config::enhancements.hd_cam_invert_x.value,

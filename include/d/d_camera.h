@@ -953,6 +953,9 @@ public:
     void Stop();
     void Stay();
     bool ChangeModeOK(s32);
+#if PLATFORM_PC
+    void requestLookMode();
+#endif
     void initPad();
     void updatePad();
     void initMonitor();
@@ -1380,6 +1383,7 @@ public:
     f32 mHdCamBias;
     f32 mHdCamGain;
     f32 mHdCamDead;
+    f32 mHdCamHorseZoom;
     bool hdCamGearStep(f32 i_values[5]);
 #endif
 };  // Size: 0xB10

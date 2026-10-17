@@ -123,6 +123,7 @@ struct EnhancementConfig {
 
     /* CONTROLS */
     ConfigEntry<bool> hd_cam_enabled = CONFIG_ENTRY_BOOLEAN("hd_cam_enabled");
+    ConfigEntry<bool> third_person_aim = CONFIG_ENTRY_BOOLEAN("third_person_aim");
     ConfigEntry<float> hd_cam_sensitivity_x = CONFIG_ENTRY("hd_cam_sensitivity_x",1.0f);
     ConfigEntry<float> hd_cam_sensitivity_y = CONFIG_ENTRY("hd_cam_sensitivity_y",0.5f);
     ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", true);
@@ -189,6 +190,7 @@ struct EnhancementConfig {
 
             /* CONTROLS */
             hd_cam_enabled,
+            third_person_aim,
             hd_cam_sensitivity_x,
             hd_cam_sensitivity_y,
             hd_cam_invert_x,

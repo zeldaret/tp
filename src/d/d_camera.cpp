@@ -445,6 +445,7 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
     mHdCamHoldYaw = 0;
     mHdCamGear = false;
     mHdCamMoved = false;
+    mHdCamHorseZoom = 0.0f;
     mHdCamPhase = 0;
     mHdCamBias = 0.0f;
     mHdCamGain = 0.0f;
@@ -3507,6 +3508,12 @@ void dCamera_c::checkGroundInfo() {
         mBG.field_0xc0.field_0x40 = 0xff;
     }
 }
+
+#if PLATFORM_PC
+void dCamera_c::requestLookMode() {
+    setComStat(0x1000);
+}
+#endif
 
 #if PLATFORM_PC
 static f32 hdCamCurve(int i_type, f32 i_t) {
@@ -7122,6 +7129,9 @@ bool dCamera_c::subjectCamera(s32 param_0) {
     bool sp14 = check_owner_action(mPadID, 0x1040) != 0;
     bool sp13 = check_owner_action(mPadID, 0x4000) != 0;
     bool sp12 = check_owner_action(mPadID, 0x400) != 0;
+#if PLATFORM_PC
+    const bool hangAim = player->checkHookshotHang() && player->checkThirdPersonAim();
+#endif
     bool magne_boots_on = player->checkMagneBootsOn() != 0;
     bool sp10 = check_owner_action(mPadID, 0x80080) != 0;
     bool sp0F = check_owner_action(mPadID, 0x40) != 0;
@@ -7145,6 +7155,11 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         if (sp14 || sp12) {
             subject->field_0x1d = directionOf(mpPlayerActor) - mViewCache.mDirection.U() > cSAngle::_0;
         } else if (sp13) {
+#if PLATFORM_PC
+            if (Config::enhancements.hd_cam_enabled.value || Config::enhancements.third_person_aim.value) {
+                subject->field_0x1d = directionOf(mpPlayerActor) - mViewCache.mDirection.U() > cSAngle::_0;
+            } else
+#endif
             subject->field_0x1d = player->getHookshotLeft() != 0;
         }
     }
@@ -7179,6 +7194,10 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         sp2D0 = *bow_pos;
         angle_x.Val(bow_angle_x);
         angle_y.Val(bow_angle_y);
+#if PLATFORM_PC
+    } else if (hangAim) {
+        sp2D0 = *player->getSubjectEyePos();
+#endif
     } else if (sp13) {
         if (player->getHookshotLeft()) {
             sp2D0 = player->getLeftHandPos();
@@ -7311,6 +7330,38 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         }
     }
 
+#if PLATFORM_PC
+    const bool thirdPersonAim = hangAim || ((sp13 || sp14) && player->checkThirdPersonAim());
+    if (hangAim) {
+        val0 = player->getHookshotLeft() ? -14.0f : 14.0f;
+        val2 = 10.0f;
+        val1 = 30.0f;
+        val7 = 30.0f;
+    } else if (thirdPersonAim) {
+        if (sp14) {
+            val0 = 70.0f;
+            val2 = 8.0f;
+            val1 = 30.0f;
+            val7 = 230.0f;
+        } else {
+            val0 = subject->field_0x1d ? -88.0f : 42.0f;
+            val2 = 28.0f;
+            val1 = 30.0f;
+            val7 = subject->field_0x1d ? 260.0f : 280.0f;
+        }
+
+        f32 horseZoomTarget = 0.0f;
+        if (player->checkHorseRide()) {
+            s16 twist = player->getCameraAngleY() - directionOf(mpPlayerActor);
+            f32 twistRatio = std::fabs((f32)twist) / 32768.0f;
+            horseZoomTarget = std::clamp((twistRatio - 0.2f) / 0.4f, 0.0f, 1.0f);
+        }
+        mHdCamHorseZoom += (horseZoomTarget - mHdCamHorseZoom) * 0.08f;
+        val7 *= 1.0f - 0.45f * mHdCamHorseZoom;
+        val2 += 14.0f * mHdCamHorseZoom;
+    }
+#endif
+
     if (mCurMode == 4 && getComStat(0x800)) {
         val2 = 50.0f;
     } else if (player->checkHawkWait()) {
@@ -7379,6 +7430,19 @@ bool dCamera_c::subjectCamera(s32 param_0) {
     stack_240 = sp288 + stack_234 * 40.0f;
     if (lineBGCheck(&stack_240, &sp288, &stack_24c, 0x40b7)) {
         sp270 = stack_24c + stack_234 * 10.0f;
+    }
+#endif
+
+#if PLATFORM_PC
+    if (thirdPersonAim) {
+        cXyz behind_chk_end = sp270;
+        dBgS_CamLinChk behind_chk;
+        if (lineBGCheck(&sp288, &behind_chk_end, &behind_chk, 0x40b7)) {
+            cM3dGPla behind_plane;
+            dComIfG_Bgsp().GetTriPla(behind_chk, &behind_plane);
+            sp270 = behind_chk.GetCross();
+            sp270 += *behind_plane.GetNP() * 10.0f;
+        }
     }
 #endif
 

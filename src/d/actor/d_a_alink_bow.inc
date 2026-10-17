@@ -543,6 +543,11 @@ void daAlink_c::setBowNormalAnime() {
 }
 
 void daAlink_c::setBowSight() {
+#if PLATFORM_PC
+    if (checkThirdPersonAim()) {
+        return;
+    }
+#endif
     if (checkBowChargeWaitAnime() && !dComIfGp_checkPlayerStatus0(0, 0x200000)) {
         cXyz sight_pos;
         f32 dist;

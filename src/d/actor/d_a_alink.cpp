@@ -4168,6 +4168,12 @@ int daAlink_c::createHeap() {
         }
     }
 
+#if PLATFORM_PC
+    mThirdPersonAimPrev = false;
+    mHookHangAutoLook = 0;
+    mThirdPersonLookYaw = 0;
+    mThirdPersonLookPitch = 0;
+#endif
     if (!mSight.create()) {
         return 0;
     }

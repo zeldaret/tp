@@ -2025,6 +2025,15 @@ public:
     void setBowHangAnime();
     void setBowNormalAnime();
     void setBowSight();
+#if PLATFORM_PC
+    bool checkThirdPersonAim();
+    bool checkHookshotHang();
+    void setThirdPersonAimAngles();
+    bool mThirdPersonAimPrev;
+    int mHookHangAutoLook;
+    s16 mThirdPersonLookYaw;
+    s16 mThirdPersonLookPitch;
+#endif
     int procBowSubjectInit();
     int procBowSubject();
     int procBowMoveInit();

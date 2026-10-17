@@ -1056,6 +1056,13 @@ int daAlink_c::setRideSubjectAngle(s16 param_0) {
         mCameraAngleY = param_0 + field_0x3190;
     }
 
+#if PLATFORM_PC
+    if (mThirdPersonAimPrev && checkThirdPersonAim()) {
+        mCameraAngleX = mThirdPersonLookPitch;
+        mCameraAngleY = mThirdPersonLookYaw;
+    }
+#endif
+
     return temp_r27;
 }
 
