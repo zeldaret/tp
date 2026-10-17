@@ -105,6 +105,13 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         onEndResetFlg2(ERFLG2_UNK_20);
 
         s16 sp8;
+#if PLATFORM_PC
+        const bool hd_cam = Config::enhancements.hd_cam_enabled.value;
+        const bool hd_center = hd_cam && mDoCPd_c::getHoldL(PAD_1);
+        if (hd_center) {
+            sp8 = (s16)((f32)mBodyAngle.x / 1.4f);
+        } else
+#endif
         if (checkInputOnR()) {
             f32 var_f31 = 512.0f * mMoveValue * mMoveValue;
             if (checkWolfEyeUp()) {
@@ -124,6 +131,26 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         } else {
             sp8 = mBodyAngle.x;
         }
+
+#if PLATFORM_PC
+        if (hd_cam && !hd_center) {
+            f32 look_x = mDoCPd_c::getSubStickX3D(PAD_1);
+            f32 look_y = mDoCPd_c::getSubStickY(PAD_1);
+            f32 look_mag = JMAFastSqrt(look_x * look_x + look_y * look_y);
+            if (look_mag > 0.08f) {
+                f32 curve = std::pow((look_mag - 0.08f) / 0.92f, 1.5f) / look_mag;
+                f32 zoom = 1.0f;
+                if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
+                    zoom = 1.0f / dComIfGp_getCameraZoomScale(field_0x317c);
+                }
+                if (checkWolfEyeUp()) {
+                    zoom *= 0.6f;
+                }
+                shape_angle.y = shape_angle.y - (s16)(look_x * curve * 600.0f * zoom);
+                sp8 = sp8 - (s16)(look_y * curve * 400.0f * zoom);
+            }
+        }
+#endif
 
         if (checkNotItemSinkLimit() && sp8 > 0) {
             cLib_addCalcAngleS(&sp8, 0, 5, 0x1000, 0x400);
@@ -231,6 +258,23 @@ int daAlink_c::procCoSubjectivity() {
         return 1;
     } else {
         setBodyAngleToCamera();
+#if PLATFORM_PC
+        if (Config::enhancements.hd_cam_enabled.value && !checkWolf()) {
+            if (mDoCPd_c::getHoldL(PAD_1)) {
+                s16 aim_yaw = shape_angle.y;
+                mMaxSpeed = mpHIO->mNoActAtnMove.m.mMaxSpeed;
+                field_0x2fe4 = aim_yaw;
+                setSpeedAndAngleAtn();
+                shape_angle.y = aim_yaw;
+                setFootEffectProcType(3);
+                setBlendAtnMoveAnime(-1.0f);
+            } else {
+                setNormalSpeedF(0.0f, mpHIO->mAtnMove.m.mDeceleration);
+                setFootEffectProcType(3);
+                setBlendMoveAnime(-1.0f);
+            }
+        }
+#endif
     }
 
     return 1;

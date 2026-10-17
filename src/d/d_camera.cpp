@@ -882,7 +882,7 @@ void dCamera_c::updatePad() {
 #endif
 
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value && mCurMode == 0) {
+        if (Config::enhancements.hd_cam_enabled.value && (mCurMode == 0 || mCurMode == 4)) {
             mCStickYState = 0;
             mCStickYHoldCount = 0;
         } else
@@ -1751,6 +1751,10 @@ s32 dCamera_c::nextMode(s32 i_curMode) {
             next_mode = 1;
         } else if (link->checkFastShotTime()) {
             mFastShotState = 1;
+#if PLATFORM_PC
+        } else if (Config::enhancements.hd_cam_enabled.value && check_owner_action(mPadID, 0x12000)) {
+            next_mode = 4;
+#endif
         } else if (check_owner_action1(mPadID, 0x10)) {
             next_mode = 9;
         } else if ((check_owner_action1(mPadID, 0x400000)
@@ -7246,6 +7250,11 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         mCamParam.SetFlag(4);
     } else if (mCurMode == 4) {
         mGear = -1;
+#if PLATFORM_PC
+        if (Config::enhancements.hd_cam_enabled.value) {
+            mCStickYState = 0;
+        } else
+#endif
         if (mPadInfo.mCStick.mLastPosY < -mCamSetup.mCStick.SwTHH()) {
             if (mCStickYState != -1 && mGear == -1) {
                 mGear = 0;
