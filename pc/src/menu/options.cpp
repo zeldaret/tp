@@ -283,6 +283,14 @@ const std::vector<MenuItem>& rootItems() {
                         Config::WriteConfig();
                     }
                 }},
+            MenuOption{{
+                    .label = "Instant Text Boxes",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.instant_text.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }}
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
             MenuOption{{
