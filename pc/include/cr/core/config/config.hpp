@@ -194,9 +194,14 @@ struct DisplayConfig {
     ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
     ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
     ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
-    ConfigEntry<float>  render_scale     = CONFIG_ENTRY("render_scale", 2.25f);
+    #if PLATFORM_ANDROID || PLATFORM_IOS
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 1.0f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::FULLSCREEN);
+    #else
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 2.25f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
+    #endif
     ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);
-    ConfigEntry<int>  window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
     ConfigEntry<int>  backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
     ConfigEntry<bool> vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
     ConfigEntry<bool> blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
