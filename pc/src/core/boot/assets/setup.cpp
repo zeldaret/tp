@@ -125,7 +125,7 @@ bool isSupportedGameId(const char* gameId) {
     }
     return false;
 }
-T
+
 bool installedDiscMatches(const std::filesystem::path& dir, const std::string& isoPath) {
     if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
         return true;
