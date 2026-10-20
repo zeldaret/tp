@@ -128,6 +128,7 @@ static cXyz gate_pos(-9246.0f, 15000.0f, -22763.0f);
 static u32 l_CowRoomNo = 0;
 static u32 l_CowType = 0;
 #if PLATFORM_PC
+// note(port): fixes bug where goats could duplicate by explicitly resetting it 
 static u32 l_cowCount = 0;
 #endif
 }  // namespace
