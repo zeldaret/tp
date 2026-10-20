@@ -75,6 +75,7 @@ const std::vector<MenuItem>& rootItems() {
                         .boolPtr = &Config::display.fps_counter.value,
                         .onChange = [](float) { rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value); }}},
 #endif
+            #if !(PLATFORM_ANDROID || PLATFORM_IOS)
             MenuOption{{
                         .label = "Window Mode",
                         .type = OptionType::Cycle,
@@ -83,11 +84,17 @@ const std::vector<MenuItem>& rootItems() {
                         .valuePtr = &Config::display.window_mode.value,
                         .confirmOnChange = true,
                         .onChange = [](float) { rfRendererSetWindowMode(Config::display.window_mode.value); }}},
+            #endif
             MenuOption{{
                         .label = "Render Resolution",
                         .type = OptionType::Cycle,
+                        #if PLATFORM_ANDROID || PLATFORM_IOS
+                        .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)", "112p", "244p"},
+                        .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160), scaleForHeight(112), scaleForHeight(244)},
+                        #else
                         .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
                         .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
+                        #endif
                         .fvaluePtr = &Config::display.render_scale.value,
                         .onChange = applyRenderScale}},
             MenuOption{{.label = "Aspect Ratio",
