@@ -204,19 +204,21 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 608);
-    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 448);
-    ConfigEntry<int>   fps_limit          = CONFIG_ENTRY("fps_limit", 30);
-    ConfigEntry<bool>  fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
+    ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
+    ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
+    ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
+    #if PLATFORM_ANDROID || PLATFORM_IOS
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 1.0f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::FULLSCREEN);
+    #else
     ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 2.25f);
     ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
-    ConfigEntry<int>   backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
-    ConfigEntry<bool>  vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
-    ConfigEntry<bool>  blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
-    ConfigEntry<bool>  scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
-    ConfigEntry<int>   aspect_ratio       = CONFIG_ENTRY("aspect_ratio", (int)AspectRatio::DYNAMIC);
-    ConfigEntry<bool>  frame_interpolation = CONFIG_ENTRY("frame_interpolation", true);
-    ConfigEntry<float> turbo_speed        = CONFIG_ENTRY("turbo_speed", 2.0f);
+    #endif
+    ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);
+    ConfigEntry<int>  backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
+    ConfigEntry<bool> vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
+    ConfigEntry<bool> blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
+    ConfigEntry<bool> dynamic_resolution = CONFIG_ENTRY_BOOLEAN("dynamic_resolution");
 
     auto entries() {
         return std::tie(

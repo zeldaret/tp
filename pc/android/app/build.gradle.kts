@@ -15,13 +15,13 @@ if (cxxDir.exists() && !markerFile.exists()) {
 
 android {
     namespace = "org.linifadomra.couragereborn"
-    compileSdk = 34
+    compileSdk = 35
     ndkVersion = "30.0.15729638"
 
     defaultConfig {
         applicationId = "org.linifadomra.couragereborn"
         minSdk = 28
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "0.9.1"
 

@@ -28,7 +28,7 @@ namespace cr::platform::impl {
     }
 
     float PlatformIOS::MaxRenderScale() const {
-        return 1.0f;
+        return 8.0f;
     }
 
     void PlatformIOS::OnInitialized() {}

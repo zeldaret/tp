@@ -29,7 +29,7 @@ namespace cr::platform::impl {
     }
 
     bool PlatformAndroid::SupportsOpenGLBackend() const {
-        return false;
+        return true;
     }
 
     float PlatformAndroid::MinRenderScale() const {
@@ -37,7 +37,7 @@ namespace cr::platform::impl {
     }
 
     float PlatformAndroid::MaxRenderScale() const {
-        return 1.0f;
+        return 8.0f;
     }
 
     void PlatformAndroid::InstallCrashHandler() {}
