@@ -8,6 +8,10 @@
 // weak data from it (unlike here).
 
 #include "d/d_particle.h"
+
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "d/d_jnt_col.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "JSystem/JKernel/JKRSolidHeap.h"
@@ -593,7 +597,13 @@ void dPa_modelEcallBack::model_c::draw(f32 (*param_0)[4]) {
         dKy_GxFog_tevstr_set(&field_0x8);
         Mtx auStack_48;
         MTXConcat(j3dSys.getViewMtx(), param_0, auStack_48);
+#if PLATFORM_PC
+        cr::interp::setMatrixInterpSuppressed(true);
+#endif
         GXLoadPosMtxImm(auStack_48, 0);
+#if PLATFORM_PC
+        cr::interp::setMatrixInterpSuppressed(false);
+#endif
         GXLoadNrmMtxImm(auStack_48, 0);
         material->getShape()->simpleDrawCache();
     }

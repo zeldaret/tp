@@ -3,6 +3,9 @@
  *
 */
 
+// Credits to Dusklight for the interp refrence
+// https://github.com/TwilitRealm/dusklight/blob/main/src/d/actor/d_a_mant.cpp
+
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_mant.h"
@@ -11,6 +14,10 @@
 #include "d/d_com_inf_game.h"
 
 #include "d/d_s_play.h"
+
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 static u32 l_pos[507] = {
     0x42480000, 0x3F5CFC93, 0xC365BD9C, 0x4226AAAA,
@@ -238,6 +245,36 @@ static u32 l_texCoord[338] = {
 
 static char lbl_277_bss_0;
 #if PLATFORM_PC
+static u32 s_tickCount;
+
+static void mant_build_anchor_frame(const cXyz& anchor_a, const cXyz& anchor_b, Mtx out) {
+    cXyz axis_x = anchor_b - anchor_a;
+    if (!axis_x.normalizeRS()) {
+        axis_x = cXyz::BaseX;
+    }
+
+    cXyz helper = fabsf(axis_x.y) > 0.95f ? cXyz::BaseZ : cXyz::BaseY;
+    cXyz axis_z = axis_x.getCrossProduct(helper);
+    if (!axis_z.normalizeRS()) {
+        axis_z = cXyz::BaseZ;
+    }
+
+    cXyz axis_y = axis_z.getCrossProduct(axis_x);
+    if (!axis_y.normalizeRS()) {
+        axis_y = cXyz::BaseY;
+    }
+
+    const cXyz center = anchor_a + ((anchor_b - anchor_a) * 0.5f);
+
+    const cXyz col[3] = {axis_x, axis_y, axis_z};
+    const f32 t[3] = {center.x, center.y, center.z};
+    for (int r = 0; r < 3; ++r) {
+        out[r][0] = (&col[0].x)[r];
+        out[r][1] = (&col[1].x)[r];
+        out[r][2] = (&col[2].x)[r];
+        out[r][3] = t[r];
+    }
+}
 #include "gcesfa/utils/j3d_anim_swap.hpp"
 #endif
 
@@ -268,7 +305,64 @@ void daMant_packet_c::draw() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_CLR_RGB, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_F32, 0);
 
+#if PLATFORM_PC
+    cXyz* drawPos = this->getPos();
+    if (cr::interp::isEnabled() && s_tickCount >= 2) {
+        const u8 currBuffer = this->field_0x74;
+        const u8 prevBuffer = currBuffer ^ 1;
+        const cXyz* currPos = this->mPos[currBuffer];
+        const cXyz* prevPos = this->mPos[prevBuffer];
+        MtxP currFrame = currBuffer == 0 ? this->mMtx : this->mMtx2;
+        MtxP prevFrame = prevBuffer == 0 ? this->mMtx : this->mMtx2;
+
+        Mtx currInverse;
+        Mtx prevInverse;
+        MTXInverse(currFrame, currInverse);
+        MTXInverse(prevFrame, prevInverse);
+
+        Mtx presentedFrame;
+        MTXCopy(currFrame, presentedFrame);
+
+        mant_class* mant = reinterpret_cast<mant_class*>(reinterpret_cast<u8*>(this) - offsetof(mant_class, field_0x0570));
+        b_gnd_class* parent = (b_gnd_class*)fopAcM_SearchByID(mant->parentActorID);
+        if (parent != NULL && parent->mpModelMorf != NULL && parent->mpModelMorf->getModel() != NULL) {
+            J3DModel* model = parent->mpModelMorf->getModel();
+            cXyz anchorA;
+            cXyz anchorB;
+            cXyz offset;
+
+            MTXCopy(model->getAnmMtx(34), *calc_mtx);
+            offset.set(10.0f, 5.0f, -17.0f);
+            MtxPosition(&offset, &anchorA);
+
+            MTXCopy(model->getAnmMtx(25), *calc_mtx);
+            offset.set(10.0f, 5.0f, 17.0f);
+            MtxPosition(&offset, &anchorB);
+
+            mant_build_anchor_frame(anchorA, anchorB, presentedFrame);
+        }
+
+        const f32 alpha = cr::interp::drawAlpha();
+        cXyz* scratch = (cXyz*)cr::interp::frameScratch(sizeof(cXyz) * 169);
+        for (int i = 0; i < 169; i++) {
+            cXyz currLocal;
+            cXyz prevLocal;
+            MTXMultVec(currInverse, &currPos[i], &currLocal);
+            MTXMultVec(prevInverse, &prevPos[i], &prevLocal);
+
+            cXyz local = currLocal;
+            if ((currLocal - prevLocal).abs2() < 500.0f * 500.0f) {
+                local = prevLocal + (currLocal - prevLocal) * alpha;
+            }
+            MTXMultVec(presentedFrame, &local, &scratch[i]);
+        }
+        drawPos = scratch;
+    }
+    DCStoreRangeNoSync(drawPos, 0x7ec);
+    GXSetArray(GX_VA_POS, drawPos, 12);
+#else
     GXSetArray(GX_VA_POS, this->getPos(), 12);
+#endif
     GXSetArray(GX_VA_NRM, this->getNrm(), 12);
     GXSetArray(GX_VA_TEX0, &l_texCoord, 8);
 
@@ -307,9 +401,16 @@ void daMant_packet_c::draw() {
 
     GXSetCullMode(GX_CULL_BACK);
 
-    GXLoadPosMtxImm(this->mMtx, GX_PNMTX0);
+#if PLATFORM_PC
+    MtxP mtx1 = j3dSys.getViewMtx();
+    MtxP mtx2 = j3dSys.getViewMtx();
+#else
+    MtxP mtx1 = this->mMtx;
+    MtxP mtx2 = this->mMtx2;
+#endif
+    GXLoadPosMtxImm(mtx1, GX_PNMTX0);
     Mtx MStack_54;
-    cMtx_inverseTranspose(this->mMtx, MStack_54);
+    cMtx_inverseTranspose(mtx1, MStack_54);
 
     GXLoadNrmMtxImm(MStack_54, GX_PNMTX0);
     GXCallDisplayList(l_Egnd_mantDL, 0x3e0);
@@ -322,24 +423,28 @@ void daMant_packet_c::draw() {
     GXSetTevKColor(GX_KCOLOR0, GXColor{0, 0, 0, 0});
 
     GXSetCullMode(GX_CULL_FRONT);
-    GXLoadPosMtxImm(this->mMtx2, GX_PNMTX0);
-    cMtx_inverseTranspose(this->mMtx2, MStack_54);
+    GXLoadPosMtxImm(mtx2, GX_PNMTX0);
+    cMtx_inverseTranspose(mtx2, MStack_54);
 
     GXLoadNrmMtxImm(MStack_54, GX_PNMTX0);
     GXCallDisplayList(l_Egnd_mantDL, 0x3e0);
 
+#if !PLATFORM_PC
     this->field_0x74 = lbl_277_bss_0 & 1;
+#endif
     J3DShape::resetVcdVatCache();
 }
 
 static int daMant_Draw(mant_class* i_this) {
     g_env_light.settingTevStruct(0, &i_this->current.pos, &i_this->tevStr);
 
+#if !PLATFORM_PC
     MtxTrans(0.0f, 0.0f, 0.0f, 0.0f);
 
     cMtx_concat(j3dSys.getViewMtx(), *calc_mtx, i_this->field_0x0570.getMtx());
 
     cMtx_concat(j3dSys.getViewMtx(), *calc_mtx, i_this->field_0x0570.getMtx2());
+#endif
 
     i_this->field_0x0570.setTevStr(&i_this->tevStr);
 
@@ -619,6 +724,11 @@ static void mant_move(mant_class* i_this) {
         }
     }
 
+#if PLATFORM_PC
+    mant_build_anchor_frame(i_this->field_0x3928[0], i_this->field_0x3928[1],
+                            i_this->field_0x0570.field_0x74 == 0 ? i_this->field_0x0570.mMtx : i_this->field_0x0570.mMtx2);
+#endif
+
     DCStoreRangeNoSync(i_this->field_0x0570.getPos(), 0x7ec);
 }
 
@@ -637,6 +747,10 @@ static int daMant_Execute(mant_class* i_this) {
 
     i_this->field_0x25a0++;
     lbl_277_bss_0++;
+#if PLATFORM_PC
+    s_tickCount++;
+    i_this->field_0x0570.field_0x74 = lbl_277_bss_0 & 1;
+#endif
 
     if (i_this->field_0x399e != 0) {
         i_this->field_0x399e--;
@@ -786,6 +900,9 @@ static int daMant_Create(fopAc_ac_c* i_this) {
     }
 
     lbl_277_bss_0 = 0;
+#if PLATFORM_PC
+    s_tickCount = 0;
+#endif
     daMant_Execute(m_this);
     return 4;
 }

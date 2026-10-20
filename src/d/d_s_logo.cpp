@@ -22,6 +22,11 @@
 #include "m_Do/m_Do_main.h"
 #include "JSystem/JUtility/JUTConsole.h"
 
+#if PLATFORM_PC
+#include "rainfall/render/rf/renderer.h"
+#include "cr/core/render/render.hpp"
+#endif
+
 #if __REVOLUTION_SDK__
 #include <revolution/os.h>
 #include <revolution/sc.h>
@@ -32,7 +37,7 @@
 
 #if PLATFORM_PC
 #include "cr/utility/log.hpp"
-
+#include "cr/core/render/render.hpp"
 CR_FILENAME_LOGGER();
 #endif
 
@@ -252,6 +257,10 @@ void dScnLogo_c::checkProgSelect() {
 }
 
 int dScnLogo_c::draw() {
+#if PLATFORM_PC
+    // note(port): the logo scene should always be base aspect (avoids stretched logo)
+    cr::render::overrideAspect(cr::render::BASE_GAME_RATIO);
+#endif
     cLib_calcTimer<u16>(&mTimer);
     (this->*l_execFunc[mExecCommand])();
     return 1;
@@ -1217,6 +1226,12 @@ int dScnLogo_c::create() {
     JUTGamePad::clearResetOccurred();
     JUTGamePad::setResetCallback(mDoRst_resetCallBack, NULL);
     #endif
+
+#if PLATFORM_PC
+    if (Config::enhancements.intro_skip.value) {
+        mExecCommand = EXEC_DVD_WAIT;
+    }
+#endif
 
     mDoRst::offReset();
     mDoRst::offResetPrepare();

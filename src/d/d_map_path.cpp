@@ -445,12 +445,98 @@ dMpath_n::dTexObjAggregate_c dMpath_n::m_texObjAgg;
  */
 // #define HYRULE_FIELD_SPEEDHACK
 
+#if PLATFORM_PC
+void dRenderingFDAmap_c::renderingDecorationSetup(s32 i_width, const GXColor& i_color) const {
+    setTevSettingIntensityTextureToCI();
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_POS_XYZ, GX_F32, 0);
+    GXSetNumTevStages(1);
+    GXLoadTexObj(dMpath_n::m_texObjAgg.getTexObjPointer(6), GX_TEXMAP0);
+    GXSetLineWidth(i_width, GX_TO_ONE);
+    GXSetPointSize(i_width, GX_TO_ONE);
+
+    GXColor lineColor = i_color;
+    GXSetTevColor(GX_TEVREG0, lineColor);
+    lineColor.r = lineColor.r - 4;
+    GXSetTevColor(GX_TEVREG1, lineColor);
+}
+
+void dRenderingFDAmap_c::renderingDecorationRestore() const {
+    setTevSettingNonTextureDirectColor();
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGB, GX_F32, 0);
+}
+
+void dRenderingFDAmap_c::renderingDecorationTevLine() const {
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+}
+
+void dRenderingFDAmap_c::renderingDecorationTevPoint() const {
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_C1);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+}
+
+void dRenderingFDAmap_c::emitDecorationLineVtx(dDrawPath_c::line_class const* i_line) {
+    u16* data_p = i_line->mpData;
+    s32 segNum = (s32)i_line->mDataNum - 1;
+
+    for (s32 i = 0; i < segNum; i++) {
+        GXPosition1x16(data_p[i]);
+        GXTexCoord2f32(0, 0);
+        GXPosition1x16(data_p[i + 1]);
+        GXTexCoord2f32(0, 0);
+    }
+}
+
+void dRenderingFDAmap_c::emitDecorationPointVtx(dDrawPath_c::line_class const* i_line) {
+    u16* data_p = i_line->mpData;
+    s32 dataNum = i_line->mDataNum;
+
+    for (s32 i = 0; i < dataNum; i++) {
+        GXPosition1x16(data_p[i]);
+        GXTexCoord2f32(0, 0);
+    }
+}
+#endif
+
 void dRenderingFDAmap_c::renderingDecoration(dDrawPath_c::line_class const* p_line) {
     s32 width = getDecorationLineWidth(p_line->field_0x1);
     if (width <= 0) {
         return;
     }
 
+#if PLATFORM_PC
+    if (p_line->mDataNum == 0) {
+        return;
+    }
+
+    renderingDecorationSetup(width,
+                             *getDecoLineColor(p_line->field_0x0 & 0x3f, p_line->field_0x1));
+
+    u32 lineVtxNum = getDecorationLineVtxNum(p_line);
+    if (lineVtxNum != 0) {
+        renderingDecorationTevLine();
+        GXBegin(GX_LINES, GX_VTXFMT0, (u16)lineVtxNum);
+        emitDecorationLineVtx(p_line);
+        GXEnd();
+    }
+
+    renderingDecorationTevPoint();
+    GXBegin(GX_POINTS, GX_VTXFMT0, (u16)getDecorationPointVtxNum(p_line));
+    emitDecorationPointVtx(p_line);
+    GXEnd();
+
+    renderingDecorationRestore();
+#else
     setTevSettingIntensityTextureToCI();
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
@@ -501,6 +587,7 @@ void dRenderingFDAmap_c::renderingDecoration(dDrawPath_c::line_class const* p_li
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGB, GX_F32, 0);
+#endif
 }
 
 const GXColor* dRenderingFDAmap_c::getDecoLineColor(int param_0, int param_1) {

@@ -995,6 +995,10 @@ void dKy_FiveSenses_fullthrottle_dark();
 BOOL dKy_daynight_check();
 void dKy_clear_game_init();
 void dKy_setLight_init();
+#if PLATFORM_PC
+void dKy_saveLightStatus();
+void dKy_loadLightStatus();
+#endif
 u8 dKy_pol_sound_get(const cBgS_PolyInfo* polyinfo_p);
 void dKy_depth_dist_set(void* process_p);
 void dKy_instant_rainchg();

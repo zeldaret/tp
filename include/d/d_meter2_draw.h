@@ -46,7 +46,11 @@ public:
     void playPikariBpkAnimation(f32);
     void playOxygenBpkAnimation(J2DAnmColor*);
     void drawPikari(f32, f32, f32*, f32, JUtility::TColor, JUtility::TColor,
-                                   JUtility::TColor, JUtility::TColor, f32, u8);
+                                   JUtility::TColor, JUtility::TColor, f32, u8
+#if PLATFORM_PC
+                                   , bool = false
+#endif
+    );
     void drawPikari(CPaneMgr*, f32*, f32, JUtility::TColor, JUtility::TColor,
                                    JUtility::TColor, JUtility::TColor, f32, u8);
     void drawPikariHakusha(f32, f32, f32, f32, JUtility::TColor, JUtility::TColor,
@@ -147,6 +151,13 @@ public:
     void setEmphasisA(u8 param_0) { field_0x761 = param_0; }
     void setEmphasisB(u8 param_0) { field_0x762 = param_0; }
     u8 getInsideObjCheck() { return field_0x772; }
+
+#ifdef PLATFORM_PC
+    // Hearts
+    f32 mHeartsPosX;
+    f32 mHeartsPosY;
+    void applyHeartsTrans();
+#endif
 
 private:
     /* 0x004 */ item_params mItemParams[4];

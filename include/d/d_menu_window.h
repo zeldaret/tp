@@ -16,6 +16,13 @@ class dMenu_Fmap_c;
 class dMenu_Insect_c;
 class dMenu_Letter_c;
 class dMenu_Option_c;
+class dMenuCust_Settings_c;
+
+#if PLATFORM_PC
+typedef dMenuCust_Settings_c dMw_Option_t;
+#else
+typedef dMenu_Option_c dMw_Option_t;
+#endif
 class dMenu_Ring_c;
 class dMenu_Skill_c;
 class dMenu_save_c;
@@ -192,6 +199,11 @@ public:
     void offShowFlag() { mShowFlag &= ~1; }
     bool isShowFlag() { return (mShowFlag & 1) != 0; }
     bool isFadeNowCheck() { return mDoGph_gInf_c::getFader()->getStatus() == 1; }
+#if PLATFORM_PC
+    bool isRingMenuActive() const { return mMenuProc >= RING_OPEN && mMenuProc <= RING_CLOSE; }
+    bool isOptionsMenuActive() const { return mMenuProc >= OPTIONS_OPEN && mMenuProc <= OPTIONS_CLOSE; }
+    bool isAnyMenuActive() const { return mMenuProc != NO_MENU; }
+#endif
 
 private:
     /* 0x0FC */ int field_0xfc;
@@ -204,7 +216,7 @@ private:
     /* 0x118 */ dMenu_Dmap_c* mpMenuDmap;
     /* 0x11C */ dMenu_Fmap_c* mpMenuFmap;
     /* 0x120 */ dMenu_save_c* mpMenuSave;
-    /* 0x124 */ dMenu_Option_c* mpMenuOption;
+    /* 0x124 */ dMw_Option_t* mpMenuOption;
     /* 0x128 */ dMenu_Letter_c* mpMenuLetter;
     /* 0x12C */ dMenu_Fishing_c* mpMenuFishing;
     /* 0x130 */ dMenu_Skill_c* mpMenuSkill;

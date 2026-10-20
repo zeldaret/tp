@@ -57,6 +57,12 @@ void daAlink_c::hsChainShape_c::draw() {
 
         int i;
         for (i = 0; i < 101; i++, ppos++, pangle++) {
+#if PLATFORM_PC
+            mDoMtx_stack_c::transS(*ppos);
+            mDoMtx_stack_c::ZXYrotM(*pangle);
+            mDoMtx_stack_c::scaleM(2.0f, 2.0f, 2.0f);
+            cr::interp::loadWorldMtx(alink, i, mDoMtx_stack_c::get(), GX_PNMTX0);
+#else
             mDoMtx_stack_c::copy(j3dSys.getViewMtx());
             mDoMtx_stack_c::transM(*ppos);
             mDoMtx_stack_c::ZXYrotM(*pangle);
@@ -64,6 +70,7 @@ void daAlink_c::hsChainShape_c::draw() {
 
             GXLoadPosMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
             GXLoadNrmMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
+#endif
 
             material->getShape()->simpleDrawCache();
         }
@@ -112,7 +119,16 @@ void daAlink_c::hsChainShape_c::draw() {
                 sp12 = spC8.atan2sY_XZ();
                 cXyz spB0 = spC8 * (10.0f / var_f29);
 
+#if PLATFORM_PC
+                unsigned gapIdx = 0;
+#endif
                 while (var_f29 > 5.0f) {
+#if PLATFORM_PC
+                    mDoMtx_stack_c::transS(spBC);
+                    mDoMtx_stack_c::ZXYrotM(sp12, sp10, sp14);
+                    mDoMtx_stack_c::scaleM(2.0f, 2.0f, 2.0f);
+                    cr::interp::loadWorldMtx(alink, 0x100 + i * 0x100 + gapIdx++, mDoMtx_stack_c::get(), GX_PNMTX0);
+#else
                     mDoMtx_stack_c::copy(j3dSys.getViewMtx());
                     mDoMtx_stack_c::transM(spBC);
                     mDoMtx_stack_c::ZXYrotM(sp12, sp10, sp14);
@@ -120,6 +136,7 @@ void daAlink_c::hsChainShape_c::draw() {
 
                     GXLoadPosMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
                     GXLoadNrmMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
+#endif
 
                     material->getShape()->simpleDrawCache();
 
@@ -161,6 +178,9 @@ void daAlink_c::hsChainShape_c::draw() {
             }
             (void)0;
 
+#if PLATFORM_PC
+            unsigned hsIdx = 0;
+#endif
             while (maxDistanceF > var_f30) {
                 temp_f27 = var_f28 * cM_fsin(sp34 * var_f30);
                 s16 spC = cM_atan2s(temp_f27 - var_f26, 5.0f);
@@ -172,10 +192,14 @@ void daAlink_c::hsChainShape_c::draw() {
                 static const Vec hsVec = {0.0f, 0.0f, 5.0f};
                 mDoMtx_stack_c::multVec(&hsVec, &sp98);
 
+#if PLATFORM_PC
+                cr::interp::loadWorldMtx(alink, 0x1000 + hsIdx++, mDoMtx_stack_c::get(), GX_PNMTX0);
+#else
                 mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
 
                 GXLoadPosMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
                 GXLoadNrmMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
+#endif
 
                 material->getShape()->simpleDrawCache();
 
@@ -198,13 +222,22 @@ void daAlink_c::hsChainShape_c::draw() {
             sp98 = subChainTopPos;
             sp6C.set(maxDistance.atan2sY_XZ(), maxDistance.atan2sX_Z(), 0);
 
+#if PLATFORM_PC
+            unsigned subIdx = 0;
+#endif
             while (maxDistanceF > var_f30) {
+#if PLATFORM_PC
+                mDoMtx_stack_c::transS(sp98);
+                mDoMtx_stack_c::ZXYrotM(sp6C);
+                cr::interp::loadWorldMtx(alink, 0x2000 + subIdx++, mDoMtx_stack_c::get(), GX_PNMTX0);
+#else
                 mDoMtx_stack_c::copy(j3dSys.getViewMtx());
                 mDoMtx_stack_c::transM(sp98);
                 mDoMtx_stack_c::ZXYrotM(sp6C);
 
                 GXLoadPosMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
                 GXLoadNrmMtxImm(mDoMtx_stack_c::get(), GX_PNMTX0);
+#endif
 
                 material->getShape()->simpleDrawCache();
 
@@ -1702,6 +1735,9 @@ int daAlink_c::procHookshotRoofWaitInit(BOOL param_0, fopAc_ac_c* param_1, int p
     mProcVar5.field_0x3012 = param_2;
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     mCcStts.SetWeight(255);
     return 1;
 }
@@ -1787,6 +1823,9 @@ int daAlink_c::procHookshotRoofShootInit(fopAc_ac_c* param_0) {
     initHookshotReady();
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     dComIfGp_setPlayerStatus0(0, 0x4000);
 
     mCcStts.SetWeight(255);
@@ -1879,6 +1918,9 @@ int daAlink_c::procHookshotRoofBootsInit(fopAc_ac_c* param_0) {
     field_0x2b98 = 6.5f;
 
     dComIfGp_setPlayerStatus1(0, 0x10000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
 
     mCcStts.SetWeight(255);
     return 1;
@@ -1947,6 +1989,9 @@ int daAlink_c::procHookshotWallWaitInit(int param_0, s16 param_1, int param_2) {
     }
 
     dComIfGp_setPlayerStatus1(0, 0x2000000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+#endif
     resetHookshotMode();
     field_0x3024 = 1;
     setSpecialGravity(0.0f, maxFallSpeed, 0);
@@ -2041,6 +2086,10 @@ int daAlink_c::procHookshotWallShootInit() {
     speed.y = 0.0f;
 
     dComIfGp_setPlayerStatus1(0, 0x2000000);
+#if PLATFORM_PC
+    mHookHangAutoLook = 0;
+    mThirdPersonAimPrev = false;
+#endif
     initHookshotReady();
     dComIfGp_setPlayerStatus0(0, 0x4000);
 
@@ -2109,12 +2158,23 @@ int daAlink_c::procHookshotWallShoot() {
             mProcVar2.field_0x300c = 0;
         }
 
+#if PLATFORM_PC
+        const bool tp_look = checkThirdPersonAim() && mThirdPersonAimPrev;
+        if (tp_look) {
+            shape_angle.y = mThirdPersonLookYaw;
+        }
+#endif
         s16 var_r27 = shape_angle.y - old_angle;
         if (var_r27 > 0x4000) {
             shape_angle.y = old_angle + 0x4000;
         } else if (var_r27 < -0x4000) {
             shape_angle.y = old_angle - 0x4000;
         }
+#if PLATFORM_PC
+        if (tp_look) {
+            mThirdPersonLookYaw = shape_angle.y;
+        }
+#endif
 
         if (var_r31) {
             setHookshotSight();

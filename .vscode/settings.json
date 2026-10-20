@@ -16,8 +16,7 @@
   "search.exclude": {
     "**/configure.py": true,
     "**/Doxyfile": true,
-    "**/*.txt": true,
     "**/*build*": true,
-    "**/*.md": true
-  }
+  },
+  "cmake.sourceDirectory": "${workspaceFolder}/pc"
 }

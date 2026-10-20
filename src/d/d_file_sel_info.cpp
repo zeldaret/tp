@@ -14,6 +14,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 dFile_info_c::dFile_info_c(JKRArchive* i_archive, u8 param_1) {
     mArchive = i_archive;
     field_0x22 = param_1;
@@ -258,7 +262,11 @@ void dDlst_FileInfo_c::draw() {
         MTXScale(m, mBasePane->getWidth() / field_0x10->getWidth(),
                  mBasePane->getHeight() / field_0x10->getHeight(), 1.0f);
         MTXConcat(glb_mtx, m, glb_mtx);
-        Scr->search(MULTI_CHAR('Nm_02'))->setMtx(glb_mtx);
+        J2DPane* content = Scr->search(MULTI_CHAR('Nm_02'));
+        content->setMtx(glb_mtx);
+#if PLATFORM_PC
+        cr::interp::skipPaneInterp(content);
+#endif
     }
 
     Scr->draw(0.0f, 0.0f, graf_ctx);

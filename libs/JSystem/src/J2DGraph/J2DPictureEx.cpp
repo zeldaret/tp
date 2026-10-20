@@ -1,3 +1,7 @@
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/J2DGraph/J2DPictureEx.h"
@@ -397,7 +401,14 @@ void J2DPictureEx::draw(f32 param_0, f32 param_1, f32 width, f32 height, bool pa
     }
 
     mMaterial->setGX();
+#if PLATFORM_PC
+    cr::interp::beginExplicitDims(width, height);
+#endif
     makeMatrix(param_0, param_1, 0.0f, 0.0f);
+#if PLATFORM_PC
+    interpolateDrawMatrix();
+    cr::interp::endExplicitDims(&width, &height);
+#endif
     GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 

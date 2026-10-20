@@ -38,6 +38,12 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
+CPMAddPackage(
+    NAME Reservoir
+    GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
+    GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
+)
+
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 unset(ZLIB_CONF_WRITTEN CACHE)
@@ -132,6 +138,12 @@ if(COURAGE_DEV_MENU)
     set(RAINFALL_DEV_IMGUI ON CACHE BOOL "" FORCE)
 endif()
 
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$" AND NOT BUILD_SWITCH)
+    set(RAINFALL_INCLUDE_EXTRAS ON CACHE BOOL "" FORCE)
+    set(RAINFALL_EXTRAS_DISCORD_RPC ON CACHE BOOL "" FORCE)
+    set(CR_DISCORD_RPC ON)
+endif()
+
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
 
 target_include_directories(rainfall PUBLIC
@@ -182,3 +194,5 @@ if(NOT TARGET fmt::fmt)
         FALSE
     )
 endif()
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)

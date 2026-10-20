@@ -14,6 +14,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "SSystem/SComponent/c_math.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#endif
+
 int daBoomerang_sight_c::createHeap() {
     void* tmpData;
     JKRArchive* archive = dComIfG_getObjectResInfo(daAlink_c::getAlinkArcName())->getArchive();
@@ -338,6 +342,9 @@ void daBoomerang_sight_c::setSight(const cXyz* i_pos, int i_no) {
 
         Vec proj;
         mDoLib_project(&m_pos[i_no], &proj);
+#if PLATFORM_PC
+        proj.x = cr::render::viewport::TvOrthoXToHudViewportX(proj.x);
+#endif
         m_proj_posX[i_no] = proj.x;
         m_proj_posY[i_no] = proj.y;
     }

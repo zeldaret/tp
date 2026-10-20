@@ -29,6 +29,12 @@
 
 #include <cstdio>
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#include "cr/core/render/viewport.hpp"
+#include "cr/interp/interp.hpp"
+#endif
+
 typedef void (dMenu_Ring_c::*initFunc)();
 static initFunc stick_init[] = {
     /* STATUS_WAIT          */ &dMenu_Ring_c::stick_wait_init,
@@ -494,6 +500,9 @@ dMenu_Ring_c::dMenu_Ring_c(JKRExpHeap* i_heap, STControl* i_stick, CSTControl* i
     textCentering();
     mpDrawCursor = JKR_NEW dSelect_cursor_c(2, g_ringHIO.mCursorScale, dComIfGp_getMain2DArchive());
     mpDrawCursor->setAlphaRate(1.0f);
+#if PLATFORM_PC
+    mpDrawCursor->setInterpMotion();
+#endif
     mpItemExplain = JKR_NEW dMenu_ItemExplain_c(mpHeap, dComIfGp_getRingResArchive(), i_stick, true);
     setRotate();
     mpDrawCursor->setPos(mItemSlotPosX[0] + mCenterPosX, mItemSlotPosY[0] + mCenterPosY);
@@ -639,11 +648,22 @@ void dMenu_Ring_c::_move() {
 }
 
 void dMenu_Ring_c::_draw() {
+#if PLATFORM_PC
+    dMeter2Info_onWide2D();
+    cr::render::ortho::fullWidthOrtho(nullptr);
+#endif
     J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+    grafPort->setPort();
+    cr::render::ortho::resetOrtho(nullptr);
+#endif
     grafPort->setup2D();
     if (mDrawFlag == 0) {
         mpSpotParent->setAlphaRate(mAlphaRate * g_ringHIO.mOverlayAlpha);
         mpSpotScreen->draw(0.0f, 0.0f, grafPort);
+#if PLATFORM_PC
+        grafPort->setPort();
+#endif
         if (mRingItemNameScale != g_ringHIO.mItemNameScale) {
             mRingItemNameScale = g_ringHIO.mItemNameScale;
             mpNameParent->scale(mRingItemNameScale, mRingItemNameScale);
@@ -689,7 +709,16 @@ void dMenu_Ring_c::_draw() {
         }
         mDrawFlag = 1;
     } else {
+#if PLATFORM_PC
+        grafPort->setPort();
+        dMeter2Info_offWide2D();
+
+        cr::render::viewport::beginFrame(nullptr, false, false, false);
+#endif
         drawSelectItem();
+#if PLATFORM_PC
+        cr::render::viewport::end();
+#endif
         drawItem2();
         mpDrawCursor->draw();
         mpItemExplain->trans(mCenterPosX, mCenterPosY);
@@ -1599,15 +1628,32 @@ void dMenu_Ring_c::setSelectItem(int i_idx, u8 i_itemNo) {
 void dMenu_Ring_c::drawSelectItem() {
     for (int i = 0; i < 4; i++) {
         if (field_0x674[i] != 0) {
-            if (field_0x674[i] < 10) {
-                f32 initSizeX = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeX() * 1.7f;
-                f32 initSizeY = dMeter2Info_getMeterItemPanePtr(i)->getInitSizeY() * 1.7f;
-                f32 initScaleX = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleX();
-                f32 initScaleY = dMeter2Info_getMeterItemPanePtr(i)->getInitScaleY();
-                Vec pos = dMeter2Info_getMeterItemPanePtr(i)->getGlobalVtxCenter(
-                    dMeter2Info_getMeterItemPanePtr(i)->mPane, true, 0);
+#if PLATFORM_PC
+            const int animFrame = cr::interp::isReplayDraw() ? field_0x674[i] - 1 : field_0x674[i];
+#else
+            const int animFrame = field_0x674[i];
+#endif
+            if (animFrame < 10) {
+                CPaneMgr* mgr = dMeter2Info_getMeterItemPanePtr(i);
+                f32 initSizeX = mgr->getInitSizeX() * 1.7f;
+                f32 initSizeY = mgr->getInitSizeY() * 1.7f;
+                f32 initScaleX = mgr->getInitScaleX();
+                f32 initScaleY = mgr->getInitScaleY();
 
-                f32 fVar14 = field_0x674[i] / 10.0f;
+#if PLATFORM_PC
+                J2DPane* p = mgr->getPanePtr();
+                MtxP glb = p->getGlbMtx();
+                const JGeometry::TBox2<f32>* b = mgr->getBounds(p);
+                const f32 cx = (b->i.x + b->f.x) * 0.5f;
+                const f32 cy = (b->i.y + b->f.y) * 0.5f;
+                Vec pos;
+                pos.x = glb[0][0] * cx + glb[0][1] * cy + glb[0][3];
+                pos.y = glb[1][0] * cx + glb[1][1] * cy + glb[1][3];
+                pos.z = 0.0f;
+#else
+                Vec pos = mgr->getGlobalVtxCenter(mgr->mPane, true, 0);
+#endif
+                f32 fVar14 = animFrame / 10.0f;
                 if (field_0x6cd != 0xff) {
                     fVar14 = 1.0f - fVar14;
                 }
@@ -1628,9 +1674,19 @@ void dMenu_Ring_c::drawSelectItem() {
                                                     0);
                     }
                 }
-                field_0x674[i]++;
+#if PLATFORM_PC
+                if (!cr::interp::isReplayDraw())
+#endif
+                {
+                    field_0x674[i]++;
+                }
             } else {
-                setSelectItemForce(i);
+#if PLATFORM_PC
+                if (!cr::interp::isReplayDraw())
+#endif
+                {
+                    setSelectItemForce(i);
+                }
             }
         }
     }

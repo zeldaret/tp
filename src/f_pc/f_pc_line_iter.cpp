@@ -16,7 +16,11 @@ static int fpcLnIt_MethodCall(create_tag_class* i_createTag, method_filter* i_fi
     }
     layer_class* layer = static_cast<base_process_class*>(i_createTag->mpTagData)->layer_tag.layer;
     layer_class* save_layer = fpcLy_CurrentLayer();
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     fpcLy_SetCurrentLayer(layer);
     ret = cTgIt_MethodCall(i_createTag, i_filter);

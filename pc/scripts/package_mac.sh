@@ -42,19 +42,6 @@ for library in libdxcompiler.dylib libdxil.dylib; do
     cp -Lf "$DXC_LIB_DIR/$library" "$MACOS_DIR/"
 done
 
-if [[ -d "$BUILD_DIR/ui" ]]; then
-    echo "==> Copying UI..."
-    mkdir -p "$RESOURCES_DIR"
-    rm -rf "$RESOURCES_DIR/ui"
-    cp -RL "$BUILD_DIR/ui" "$RESOURCES_DIR/ui"
-fi
-
-if [[ -d "$BUILD_DIR/_creact_build/shaders" ]]; then
-    echo "==> Copying shaders..."
-    mkdir -p "$RESOURCES_DIR/ui/shaders"
-    cp -L "$BUILD_DIR"/_creact_build/shaders/* "$RESOURCES_DIR/ui/shaders/"
-fi
-
 if [[ -d "$MACOS_DIR/CourageReborn.dSYM" ]]; then
     rm -rf "$SYMBOL_DIR"
     mv "$MACOS_DIR/CourageReborn.dSYM" "$BUILD_DIR/"

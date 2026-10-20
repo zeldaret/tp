@@ -72,6 +72,9 @@ private:
     /* 0x1F8 */ s16 mFishListScreenFrames;
     /* 0x1FA */ u8 mStatus;
     /* 0x1FB */ u8 mProcess;
+#if PLATFORM_PC
+    J2DPane* mpButtonsParent;
+#endif
 };
 
 #endif /* D_MENU_D_MENU_FISHING_H */

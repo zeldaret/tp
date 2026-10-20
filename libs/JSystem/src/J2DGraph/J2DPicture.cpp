@@ -1,3 +1,7 @@
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/J2DGraph/J2DPicture.h"
@@ -540,7 +544,14 @@ void J2DPicture::draw(f32 x, f32 y, f32 width, f32 height, bool mirrorX, bool mi
         getNewColor(color);
 
         setTevMode();
+#if PLATFORM_PC
+        cr::interp::beginExplicitDims(width, height);
+#endif
         makeMatrix(x, y, 0.0f, 0.0f);
+#if PLATFORM_PC
+        interpolateDrawMatrix();
+        cr::interp::endExplicitDims(&width, &height);
+#endif
         GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         GXClearVtxDesc();

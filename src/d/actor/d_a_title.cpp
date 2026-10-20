@@ -1,3 +1,6 @@
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_title.h"
@@ -348,11 +351,17 @@ void daTitle_c::fastLogoDispInit() {
     mBpk.setFrame(mBpk.getEndFrame() - 1.0f);
     mBrk.setFrame(mBrk.getEndFrame() - 1.0f);
     mBtk.setFrame(mBtk.getEndFrame() - 1.0f);
+#if PLATFORM_PC
+    cr::interp::snapModel(mpModel);
+#endif
 
     field_0x600->alphaAnimeStart(0);
     field_0x604 = 0;
     mWaitTimer = 30;
     mProcID = 5;
+#if PLATFORM_PC
+    cr::interp::requestSync();
+#endif
 }
 
 void daTitle_c::fastLogoDisp() {

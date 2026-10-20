@@ -1,6 +1,9 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JStudio/JStudio/jstudio-object.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 namespace JStudio {
 namespace {
@@ -648,10 +651,25 @@ value_or_fun:
     return;
 
 value:
+#if PLATFORM_PC
+    if (cr::interp::isEnabled() && u <= 5 &&
+        (operation == data::UNK_0x2 || operation == data::UNK_0x3 || operation == data::UNK_0x12))
+    {
+        cr::interp::requestSync();
+    }
+#endif
     adaptor->adaptor_setVariableValue(control, u, operation, param_2, param_3);
     return;
 
 value_n:
+#if PLATFORM_PC
+    if (cr::interp::isEnabled() &&
+        (pN == TAdaptor_camera::sauVariableValue_3_POSITION_XYZ || pN == TAdaptor_camera::sauVariableValue_3_TARGET_POSITION_XYZ) &&
+        (operation == data::UNK_0x2 || operation == data::UNK_0x3 || operation == data::UNK_0x12))
+    {
+        cr::interp::requestSync();
+    }
+#endif
     adaptor->adaptor_setVariableValue_n(control, pN, u, operation, param_2, param_3);
     return;
 

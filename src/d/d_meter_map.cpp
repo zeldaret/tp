@@ -18,6 +18,11 @@
 #include "d/d_camera.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/core/render/render.hpp"
+#endif
+
 #if (PLATFORM_WII || PLATFORM_SHIELD) || (PLATFORM_PC && DEBUG)
 dMeter_map_HIO_c g_meter_mapHIO;
 #endif
@@ -620,7 +625,22 @@ void dMeterMap_c::draw() {
         #endif
         mMapJ2DPicture->setAlpha(alpha);
 
-        mMapJ2DPicture->draw(drawPosX, drawPosY, sizeX, sizeY, false, false, false);
+#if PLATFORM_PC
+        if (cr::render::is3DScene()) {
+            const f32 kMapToDpadDx = 35.0f - 79.0f; // same-ish magic as hearts
+            const f32 shrink = cr::render::viewport::getAspectWidthScale();
+            const f32 x = cr::render::viewport::StretchHUDX(
+                cr::render::viewport::ScaleHUDXLeft(drawPosX) + cr::render::viewport::mHUDMapX +
+                kMapToDpadDx * (shrink - 1.0f));
+            cr::render::viewport::beginFrame(nullptr, false, false, false);
+            mMapJ2DPicture->draw(x, drawPosY + cr::render::viewport::mHUDMapY, sizeX, sizeY, false,
+                                 false, false);
+            cr::render::viewport::end();
+        } else
+#endif
+        {
+            mMapJ2DPicture->draw(drawPosX, drawPosY, sizeX, sizeY, false, false, false);
+        }
         mMapJ2DPicture->calcMtx();
     }
 }

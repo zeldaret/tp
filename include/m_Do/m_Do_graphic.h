@@ -5,6 +5,10 @@
 #include "m_Do/m_Do_mtx.h"
 #include "global.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#endif
+
 #define FB_WIDTH_BASE (608)
 #define FB_HEIGHT_BASE (448)
 #if WIDESCREEN_SUPPORT && !PLATFORM_PC
@@ -172,7 +176,9 @@ public:
     }
 
     static f32 getAspect() {
-        #if WIDESCREEN_SUPPORT
+        #if PLATFORM_PC
+        return cr::render::getAspectRatio();
+        #elif WIDESCREEN_SUPPORT
         return m_aspect;
         #else
         return 1.3571428f;

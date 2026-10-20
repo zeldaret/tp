@@ -12,6 +12,10 @@
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include "d/d_file_sel_info.h"
 #include "d/d_file_select.h"
+
+#if PLATFORM_PC
+#include "cr/menu/main_menu.hpp"
+#endif
 #include "d/d_lib.h"
 #include "d/d_meter2_info.h"
 #include "d/d_msg_string.h"
@@ -137,6 +141,10 @@ dFile_select_c::dFile_select_c(JKRArchive* i_archiveP) {
 dFile_select_c::~dFile_select_c() {
     int i;
 
+#if PLATFORM_PC
+    cr::menu::main_menu::shutdown();
+#endif
+
     for (i = 0; i < 3; i++) {
         JKR_DELETE(mSelFileMoyoPane[i]);
         JKR_DELETE(mSelFileGoldPane[i]);
@@ -241,6 +249,9 @@ void dFile_select_c::_create() {
     
     stick = JKR_NEW STControl(2, 2, 1, 1, 0.9f, 0.5f, 0, 0x2000);
     JUT_ASSERT(355, stick != NULL);
+#if PLATFORM_PC
+    stick->setUseDPad(true);
+#endif
 
     g_fsHIO.no = mDoHIO_CREATE_CHILD("ファイルセレクト画面", &g_fsHIO);
 
@@ -266,6 +277,10 @@ void dFile_select_c::_create() {
     screenSetYesNo();
     screenSetDetail();
     displayInit();
+
+#if PLATFORM_PC
+    cr::menu::main_menu::init(*this);
+#endif
 }
 
 typedef void (dFile_select_c::*DataSelProcFunc)(void);
@@ -367,7 +382,12 @@ void dFile_select_c::_move() {
     }
     #endif
 
-    (this->*DataSelProc[mDataSelProc])();
+#if PLATFORM_PC
+    if (!cr::menu::main_menu::updateSettings(*this))
+#endif
+    {
+        (this->*DataSelProc[mDataSelProc])();
+    }
 
     selFileWakuAnm();
     bookIconAnm();
@@ -708,7 +728,15 @@ void dFile_select_c::dataSelectIn() {
             mSelFilePanes[i]->reinit();
         }
 
-        headerTxtSet(0x43, 1, 0);
+#if PLATFORM_PC
+        if (cr::menu::main_menu::isOpen()) {
+            headerTxtSet(0xFFFF, 0, 0);
+            mSelectNum = 0;
+        } else
+#endif
+        {
+            headerTxtSet(0x43, 1, 0);
+        }
         mLastSelectNum = mSelectNum;
         mSelFilePanes[mSelectNum]->getPanePtr()->setAnimation((J2DAnmTransform*)mBaseMoveAnm);
         field_0x00e0[mSelectNum] = SelStartFrameTbl[mSelectNum];
@@ -760,8 +788,20 @@ void dFile_select_c::dataSelect() {
 
     // If A or Start was pressed
     if (mDoCPd_c::getTrigA(PAD_1) || mDoCPd_c::getTrigStart(PAD_1)) {
+#if PLATFORM_PC
+        if (cr::menu::main_menu::isOpen()) {
+            cr::menu::main_menu::confirm(*this);
+            return;
+        }
+#endif
         dataSelectStart();  // run the quest log open process
-    } else if (stick->checkUpTrigger()) {
+    }
+#if PLATFORM_PC
+    else if (mDoCPd_c::getTrigB(PAD_1) && cr::menu::main_menu::canReturn()) {
+        cr::menu::main_menu::back(*this);
+    }
+#endif
+    else if (stick->checkUpTrigger()) {
         // if we're not on the top quest log
         if (mSelectNum != 0) {
             mDoAud_seStart(Z2SE_FILE_SELECT_CURSOR, NULL, 0, 0);
@@ -3815,6 +3855,13 @@ bool dFile_select_c::yesnoWakuAlpahAnm(u8 param_1) {
 }
 
 void dFile_select_c::_draw() {
+#if PLATFORM_PC
+    if (cr::menu::main_menu::isSettingsOpaque()) {
+        cr::menu::main_menu::drawSettings();
+        return;
+    }
+#endif
+
     if (!mHasDrawn) {
         dComIfGd_set2DOpa(&fileSel);
 
@@ -3849,6 +3896,10 @@ void dFile_select_c::_draw() {
                            false);
         #endif
     }
+
+#if PLATFORM_PC
+    cr::menu::main_menu::drawOverlay();
+#endif
 }
 
 void dDlst_FileSel_c::draw() {
@@ -4280,6 +4331,12 @@ void dFile_select_c::MemCardLoadWait() {
             headerTxtSet(0xffff, 0, 0);
             field_0x021e = 0;
             mDataSelProc = DATASELPROC_DATA_SELECT_IN;
+
+#if PLATFORM_PC
+            if (!cr::menu::main_menu::hasShown()) {
+                cr::menu::main_menu::show(*this);
+            }
+#endif
         }
     } else if (loadRes == 2) {
         #if PLATFORM_WII || PLATFORM_SHIELD

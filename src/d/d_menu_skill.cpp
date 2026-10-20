@@ -3,6 +3,7 @@
  * Menu - Hidden Skills
  */
 
+#include "cr/core/render/viewport.hpp"
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_menu_skill.h"
@@ -17,6 +18,11 @@
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_graphic.h"
 #include <cstring>
+
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
+#endif
 
 typedef void (dMenu_Skill_c::*initFunc)();
 static initFunc map_init_process[] = {
@@ -87,6 +93,10 @@ dMenu_Skill_c::~dMenu_Skill_c() {
         mpLetterParent[i] = NULL;
     }
 
+#if PLATFORM_PC
+    mpButtonsParent = NULL;
+#endif
+
     JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
@@ -141,14 +151,23 @@ void dMenu_Skill_c::_move() {
 void dMenu_Skill_c::_draw() {
     if (mpArchive != NULL) {
         J2DGrafContext* context = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+        cr::render::ortho::correctScale(mpButtonsParent);
+        cr::render::letterbox::draw();
+#else
         u8 alpha = mpBlackTex->mAlpha;
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
         mpBlackTex->setAlpha(alpha);
+#endif
         mpMenuScreen->draw(mPosX, 0.0f, context);
         mpDrawCursor->draw();
         if (mProcess == 1 || mProcess == 2 || mProcess == 3) {
+#if PLATFORM_PC
+            cr::render::letterbox::draw(mpBlackTex);
+#else
             mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
+#endif
             mpLetterScreen->draw(0.0f, 0.0f, context);
             if (mStringID != 0) {
                 mpString->getString(mStringID, (J2DTextBox*)mpTextPane->getPanePtr(), NULL, NULL,
@@ -596,6 +615,11 @@ void dMenu_Skill_c::screenSetDoIcon() {
         mpAButtonString[i]->setString(0x20, "");
         mpBButtonString[i]->setString(0x20, "");
     }
+#if PLATFORM_PC
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
 }
 
 void dMenu_Skill_c::setCursorPos() {

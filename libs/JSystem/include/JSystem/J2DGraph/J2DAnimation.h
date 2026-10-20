@@ -5,6 +5,10 @@
 #include "JSystem/J3DGraphAnimator/J3DAnimation.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 typedef struct _GXColor GXColor;
 typedef struct _GXColorS10 GXColorS10;
 class J2DScreen;
@@ -39,7 +43,12 @@ public:
     virtual void searchUpdateMaterialID(J2DScreen*) {}
 
     s16 getFrameMax() const { return mFrameMax; }
+#if PLATFORM_PC
+    void setFrame(f32 frame) { mFrame = cr::interp::resolveAnmFrame(this, frame); }
+    void setFrameDirect(f32 frame) { mFrame = frame; }
+#else
     void setFrame(f32 frame) { mFrame = frame; }
+#endif
     f32 getFrame() const { return mFrame; }
     J2DAnmKind getKind() const { return mKind; }
 

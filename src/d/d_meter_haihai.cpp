@@ -283,6 +283,37 @@ void dMeterHaihai_c::updateHaihai() {
     setScale(1.0f);
 }
 
+#if PLATFORM_PC
+void dMeterHaihai_c::updateHaihaiInterp(f32 i_alpha) {
+    const f32 back = 1.0f - i_alpha;
+
+    if (checkPlayAnime(1) && mpCursorBck != NULL) {
+        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBCKAnimSpeed : g_drawHIO.mScrollArrowBCKAnimSpeed;
+        mpCursorBck->setFrame(mBckFrame >= speed ? mBckFrame - speed * back : mBckFrame);
+        mpHaihaiScreen->search(MULTI_CHAR('n_anim'))->setAnimation(mpCursorBck);
+        mpHaihaiScreen->search(MULTI_CHAR('n_anim'))->animationTransform();
+        mpHaihaiScreen->search(MULTI_CHAR('n_anim'))->setAnimation((J2DAnmTransform*)NULL);
+    }
+
+    if (checkPlayAnime(2) && mpCursorBtk != NULL) {
+        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBTKAnimSpeed : g_drawHIO.mScrollArrowBTKAnimSpeed;
+        mpCursorBtk->setFrame(mBtkFrame >= speed ? mBtkFrame - speed * back : mBtkFrame);
+        mpHaihaiScreen->search(MULTI_CHAR('yaji00'))->setAnimation(mpCursorBtk);
+        mpHaihaiScreen->search(MULTI_CHAR('yaji01'))->setAnimation(mpCursorBtk);
+    }
+
+    if (checkPlayAnime(0) && mpCursorBpk != NULL) {
+        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBPKAnimSpeed : g_drawHIO.mScrollArrowBPKAnimSpeed;
+        mpCursorBpk->setFrame(mBpkFrame >= speed ? mBpkFrame - speed * back : mBpkFrame);
+        mpHaihaiScreen->search(MULTI_CHAR('npc_l1'))->setAnimation(mpCursorBpk);
+        mpHaihaiScreen->search(MULTI_CHAR('yaji_l'))->setAnimation(mpCursorBpk);
+    }
+
+    mpHaihaiScreen->animation();
+    setScale(1.0f);
+}
+#endif
+
 void dMeterHaihai_c::playBckAnime(J2DAnmTransformKey* i_bck) {
     if (checkPlayAnime(1)) {
         if (i_bck != NULL) {

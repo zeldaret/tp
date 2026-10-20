@@ -953,6 +953,9 @@ public:
     void Stop();
     void Stay();
     bool ChangeModeOK(s32);
+#if PLATFORM_PC
+    void requestLookMode();
+#endif
     void initPad();
     void updatePad();
     void initMonitor();
@@ -1370,6 +1373,19 @@ public:
     /* 0x970 */ dCamSetup_c mCamSetup;
     /* 0xAEC */ dCamParam_c mCamParam;
     /* 0xB0C */ u8 field_0xb0c;
+#if PLATFORM_PC
+    bool mHdCamHold;
+    s16 mHdCamHoldYaw;
+    bool mHdCamGear;
+    bool mHdCamMoved;
+    int mHdCamPhase;
+    f32 mHdCamT[5];
+    f32 mHdCamBias;
+    f32 mHdCamGain;
+    f32 mHdCamDead;
+    f32 mHdCamHorseZoom;
+    bool hdCamGearStep(f32 i_values[5]);
+#endif
 };  // Size: 0xB10
 
 dCamera_c* dCam_getBody();

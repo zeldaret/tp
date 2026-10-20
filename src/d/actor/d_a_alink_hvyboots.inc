@@ -6,6 +6,10 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_tag_magne.h"
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 void daAlink_c::concatMagneBootMtx() {
     if (checkMagneBootsOn()) {
         mDoMtx_stack_c::concat(mMagneBootMtx);
@@ -35,6 +39,11 @@ bool daAlink_c::commonMagneLineCheck(cXyz* i_start, cXyz* i_end) {
 }
 
 BOOL daAlink_c::checkBootsMoveAnime(int param_0) {
+#if PLATFORM_PC
+    if (checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f) {
+        return FALSE;
+    }
+#endif
     return (checkHeavyStateOn(param_0, 1) && !checkNoResetFlg0(FLG0_WATER_IN_MOVE)) ||
            checkDkCaught2Anime();
 }

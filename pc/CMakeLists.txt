@@ -26,6 +26,7 @@ option(GAME_DEBUG "Enable the original game's debug functionality" OFF)
 option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+option(CR_UI_CREACT "Build the creact React UI overlay" ON)
 
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
@@ -60,6 +61,25 @@ endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/game.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
+
+# Route position matrix throught the frame interpolator, couldnt think of something cleaner
+# MSVC does some weird stuff so we do this
+set(_pos_mtx_sources
+    d_error_msg d_ovlp_fade2 d_ovlp_fade3 d_home_button d_map_path_dmap d_bg_parts d_particle d_model
+    d_menu_fmap_map d_map_path d_kankyo_rain d_menu_window d_gameover d_a_mant d_a_player d_a_movie_player
+    d_a_mirror d_a_obj_fchain d_a_obj_flag2 d_a_obj_wchain d_a_obj_flag3 d_a_alink d_a_grass m_Do_graphic m_Do_ext)
+list(JOIN _pos_mtx_sources "|" _pos_mtx_pattern)
+foreach(_src ${GAME_SOURCES})
+    if(MSVC)
+        if(_src MATCHES "/(${_pos_mtx_pattern})\\.cpp$")
+            set_source_files_properties(${_src} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS /FIcr/interp/pos_mtx_redirect.hpp)
+        endif()
+    elseif(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
+        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS -include cr/interp/pos_mtx_redirect.hpp)
+    endif()
+endforeach()
 
 # =============================================================================
 # Target - Executable & App Bundle
@@ -149,6 +169,32 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 
+if(CR_UI_CREACT)
+    target_link_libraries(courage PRIVATE creact)
+    target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
+
+    if(TARGET cr_creact_ui_dist)
+        add_dependencies(courage cr_creact_ui_dist)
+    endif()
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        set(_cr_ui_target_dir "$<TARGET_BUNDLE_CONTENT_DIR:courage>/Resources/ui")
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(_cr_ui_target_dir "$<TARGET_BUNDLE_DIR:courage>/ui")
+    else()
+        set(_cr_ui_target_dir "$<TARGET_FILE_DIR:courage>/ui")
+    endif()
+
+    add_custom_target(cr_stage_ui ALL
+        COMMAND ${CMAKE_COMMAND}
+            -DUI_DIST_DIR=${CR_UI_DIST_DIR}
+            -DUI_TARGET_DIR=${_cr_ui_target_dir}
+            -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
+        VERBATIM)
+    add_dependencies(cr_stage_ui courage)
+endif()
+
 # =============================================================================
 # Include Directories
 # =============================================================================
@@ -222,6 +268,10 @@ else()
     target_link_libraries(courage PRIVATE rainfall)
 endif()
 
+if(CR_DISCORD_RPC)
+    target_compile_definitions(courage PRIVATE CR_DISCORD_RPC=1)
+endif()
+
 target_link_libraries(courage PRIVATE
     siphon
     rainfall
@@ -229,6 +279,7 @@ target_link_libraries(courage PRIVATE
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
     fmt::fmt
+    Reservoir::Reservoir
 )
 
 if(APPLE)

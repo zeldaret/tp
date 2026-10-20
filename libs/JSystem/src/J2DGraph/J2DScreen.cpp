@@ -12,6 +12,10 @@
 #include <dolphin/types.h>
 #include <string.h>
 
+#if PLATFORM_PC
+#include "cr/patching/blo_patcher.hpp"
+#endif
+
 J2DScreen::J2DScreen()
     : J2DPane(NULL, true, 'root', JGeometry::TBox2<f32>(JGeometry::TVec2<f32>(0, 0), JGeometry::TVec2<f32>(640, 480))), mColor() {
     field_0x4 = -1;
@@ -50,11 +54,21 @@ bool J2DScreen::setPriority(char const* resName, u32 param_1, JKRArchive* p_arch
         return false;
     }
 
+#if PLATFORM_PC
+    void* res = JKRGetNameResource(cr::patching::bloSourceName(resName), p_archive);
+    if (res != NULL) {
+        u32 size = p_archive->getExpandedResSize(res);
+        const void* data = cr::patching::patchBloResource(resName, res, size);
+        JSUMemoryInputStream stream(const_cast<void*>(data), size);
+        return setPriority(&stream, param_1, p_archive);
+    }
+#else
     void* res = JKRGetNameResource(resName, p_archive);
     if (res != NULL) {
         JSUMemoryInputStream stream(res, p_archive->getExpandedResSize(res));
         return setPriority(&stream, param_1, p_archive);
     }
+#endif
 
     return false;
 }

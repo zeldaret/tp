@@ -20,7 +20,27 @@
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
+#include <algorithm>
 #include <cstring>
+
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/interp/interp.hpp"
+#endif
+
+#if PLATFORM_PC
+static void setRightAnchoredTrans(CPaneMgr* pane, f32 x, f32 y, f32 extraDx = 0.0f) {
+    pane->paneTrans(cr::render::viewport::ScaleHUDXRight(x) +
+                        cr::render::viewport::mHUDButtonsX + extraDx,
+                    y + cr::render::viewport::mHUDButtonsY);
+}
+
+static f32 rupeeDriftCorrection() {
+    const f32 kRupeeDx = 10.198f;
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    return -kRupeeDx * (1.0f - shrink);
+}
+#endif
 
 dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     OS_REPORT("enter dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap *mp_heap)\n");
@@ -76,6 +96,9 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     fg = mpPikariScreen->setPriority("zelda_icon_pikari.blo", 0x20000, dComIfGp_getMain2DArchive());
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpPikariScreen);
+#if PLATFORM_PC
+    mpPikariScreen->setUserInfo('n_43');
+#endif
 
     mpPikariParent = JKR_NEW CPaneMgr(mpPikariScreen, MULTI_CHAR('pika_n'), 0, NULL);
     JUT_ASSERT(0, mpPikariParent != NULL);
@@ -553,6 +576,12 @@ void dMeter2Draw_c::init() {
 }
 
 void dMeter2Draw_c::exec(u32 i_status) {
+#ifdef PLATFORM_PC
+    applyHeartsTrans();
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
+#endif
+
     if (mParentScale != g_drawHIO.mParentScale) {
         mParentScale = g_drawHIO.mParentScale;
         mpParent->scale(g_drawHIO.mParentScale, g_drawHIO.mParentScale);
@@ -564,6 +593,13 @@ void dMeter2Draw_c::exec(u32 i_status) {
     }
 
     if (i_status & 0x1000000) {
+#ifdef PLATFORM_PC
+        mpButtonParent->paneTrans(
+            cr::render::viewport::ScaleHUDXRight(g_drawHIO.mRingHUDButtonsPosX) + cr::render::viewport::mHUDButtonsX,
+            g_drawHIO.mRingHUDButtonsPosY + cr::render::viewport::mHUDButtonsY);
+        mButtonsPosX = g_drawHIO.mRingHUDButtonsPosX;
+        mButtonsPosY = g_drawHIO.mRingHUDButtonsPosY;
+#else
         if (mButtonsPosX != g_drawHIO.mRingHUDButtonsPosX ||
             mButtonsPosY != g_drawHIO.mRingHUDButtonsPosY)
         {
@@ -571,12 +607,20 @@ void dMeter2Draw_c::exec(u32 i_status) {
             mButtonsPosY = g_drawHIO.mRingHUDButtonsPosY;
             mpButtonParent->paneTrans(g_drawHIO.mRingHUDButtonsPosX, g_drawHIO.mRingHUDButtonsPosY);
         }
+#endif
 
         if (mButtonsScale != g_drawHIO.mRingHUDButtonsScale) {
             mButtonsScale = g_drawHIO.mRingHUDButtonsScale;
             mpButtonParent->scale(g_drawHIO.mRingHUDButtonsScale, g_drawHIO.mRingHUDButtonsScale);
         }
     } else {
+#ifdef PLATFORM_PC
+        mpButtonParent->paneTrans(
+            cr::render::viewport::ScaleHUDXRight(g_drawHIO.mMainHUDButtonsPosX) + cr::render::viewport::mHUDButtonsX,
+            g_drawHIO.mMainHUDButtonsPosY + cr::render::viewport::mHUDButtonsY);
+        mButtonsPosX = g_drawHIO.mMainHUDButtonsPosX;
+        mButtonsPosY = g_drawHIO.mMainHUDButtonsPosY;
+#else
         if (mButtonsPosX != g_drawHIO.mMainHUDButtonsPosX ||
             mButtonsPosY != g_drawHIO.mMainHUDButtonsPosY)
         {
@@ -584,6 +628,7 @@ void dMeter2Draw_c::exec(u32 i_status) {
             mButtonsPosY = g_drawHIO.mMainHUDButtonsPosY;
             mpButtonParent->paneTrans(g_drawHIO.mMainHUDButtonsPosX, g_drawHIO.mMainHUDButtonsPosY);
         }
+#endif
 
         if (mButtonsScale != g_drawHIO.mMainHUDButtonsScale) {
             mButtonsScale = g_drawHIO.mMainHUDButtonsScale;
@@ -596,7 +641,13 @@ void dMeter2Draw_c::draw() {
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
     graf_ctx->setup2D();
 
+#ifdef PLATFORM_PC
+    cr::render::viewport::beginFrame(mpScreen, false, false, false);
+    cr::render::viewport::end();
+#else
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
+#endif
+
     drawKanteraScreen(1);
     drawKanteraScreen(2);
 
@@ -1281,7 +1332,11 @@ void dMeter2Draw_c::initButtonCross() {
 
 void dMeter2Draw_c::playPikariBckAnimation(f32 i_frame) {
     mpPikariParent->getPanePtr()->setAnimation(mPikariBck);
+#if PLATFORM_PC
+    mPikariBck->setFrameDirect(i_frame);
+#else
     mPikariBck->setFrame(i_frame);
+#endif
     mpPikariParent->getPanePtr()->animationTransform();
     mpPikariParent->getPanePtr()->setAnimation((J2DAnmTransformKey*)NULL);
 }
@@ -1294,7 +1349,11 @@ void dMeter2Draw_c::setPikariBpkAnimation(J2DAnmColor* i_bpk) {
 
 void dMeter2Draw_c::playPikariBpkAnimation(f32 i_frame) {
     setPikariBpkAnimation(mPikariBpk);
+#if PLATFORM_PC
+    mPikariBpk->setFrameDirect(i_frame);
+#else
     mPikariBpk->setFrame(i_frame);
+#endif
     mpPikariScreen->animation();
     setPikariBpkAnimation(NULL);
 }
@@ -1320,15 +1379,35 @@ void dMeter2Draw_c::drawPikari(CPaneMgr* i_pane, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
                                f32 param_7, u8 param_8) {
+#if PLATFORM_PC
+    J2DPane* pane = i_pane->getPanePtr();
+    MtxP glb = pane->getGlbMtx();
+    const JGeometry::TBox2<f32>* bounds = i_pane->getBounds(pane);
+    const f32 cx = (bounds->i.x + bounds->f.x) * 0.5f;
+    const f32 cy = (bounds->i.y + bounds->f.y) * 0.5f;
+    Vec pos;
+    pos.x = glb[0][0] * cx + glb[0][1] * cy + glb[0][3];
+    pos.y = glb[1][0] * cx + glb[1][1] * cy + glb[1][3];
+    pos.z = 0.0f;
+#else
     Vec pos = i_pane->getGlobalVtxCenter(false, 0);
+#endif
     drawPikari(pos.x, pos.y, i_framep, i_scale, i_moyaBlack, i_moyaWhite, i_moyabsBlack,
-               i_moyabsWhite, param_7, param_8);
+               i_moyabsWhite, param_7, param_8
+#if PLATFORM_PC
+                                            , true  // Makes just the HUD pikari uses the wide ortho
+#endif
+    );
 }
 
 void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scale,
                                JUtility::TColor i_moyaBlack, JUtility::TColor i_moyaWhite,
                                JUtility::TColor i_moyabsBlack, JUtility::TColor i_moyabsWhite,
-                               f32 param_8, u8 param_9) {
+                               f32 param_8, u8 param_9
+#if PLATFORM_PC
+                               , bool i_inHud
+#endif
+) {
     f32 var_f31 = 28.0f;
 
     if (param_9 == 4) {
@@ -1353,6 +1432,9 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
     if (param_9 != 3 && param_9 != 4 && param_9 != 5 && dMsgObject_isTalkNowCheck()) {
         *i_framep = 0.0f;
     } else {
+#if PLATFORM_PC
+        cr::interp::restoreDrawState(i_framep, sizeof(*i_framep));
+#endif
         *i_framep += param_8;
         if (*i_framep > var_f31) {
             if (param_9 == 1 || param_9 == 2 || param_9 == 3) {
@@ -1367,9 +1449,23 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
         } else if (*i_framep == 18.0f && param_9 == 2) {
             mDoAud_seStart(Z2SE_SY_ITEM_COMBINE_ICON, NULL, 0, 0);
         }
+#if PLATFORM_PC
+        if (cr::interp::isEnabled() && *i_framep <= 0.0f) {
+            return;
+        }
 
+        f32 play_frame = *i_framep;
+        if (cr::interp::isEnabled() && param_8 > 0.0f && play_frame >= param_8) {
+            const f32 blended = play_frame - param_8 * (1.0f - cr::interp::drawAlpha());
+            play_frame = play_frame >= 18.0f ? std::max(blended, 18.0f) : blended;
+        }
+
+        playPikariBckAnimation(play_frame);
+        playPikariBpkAnimation(play_frame);
+#else
         playPikariBckAnimation(*i_framep);
         playPikariBpkAnimation(*i_framep);
+#endif
 
         mpPikariParent->getPanePtr()->translate(i_posX, i_posY);
         mpPikariParent->scale(i_scale * mpPikariParent->getScaleX(),
@@ -1385,6 +1481,14 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
                 ->setBlackWhite(i_moyabsBlack, i_moyabsWhite);
         }
 
+#if PLATFORM_PC
+        cr::interp::skipPaneInterp(mpPikariScreen);
+        cr::interp::skipPaneInterp(mpPikariParent->getPanePtr());
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moya00')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('moyabs')));
+        cr::interp::skipPaneInterp(mpPikariScreen->search(MULTI_CHAR('pika00')));
+#endif
+
         if (param_9 != 4) {
             static_cast<J2DPicture*>(mpPikariScreen->search(MULTI_CHAR('pika00')))
                 ->setBlackWhite(mPikariBlack, mPikariBlack);
@@ -1393,7 +1497,15 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
                 ->setBlackWhite(g_MsgObject_HIO_c.mPikariPikaR1, g_MsgObject_HIO_c.mPikariPikaR0);
         }
 
-        mpPikariScreen->draw(0.0f, 0.0f, dComIfGp_getCurrentGrafPort());
+#if PLATFORM_PC
+        if (i_inHud) {
+            cr::render::viewport::beginFrame(mpPikariScreen, false, false, false);
+            cr::render::viewport::end();
+        } else
+#endif
+        {
+            mpPikariScreen->draw(0.0f, 0.0f, dComIfGp_getCurrentGrafPort());
+        }
     }
 }
 
@@ -1449,6 +1561,17 @@ void dMeter2Draw_c::changeTextureLife(int i_no, bool param_1, u8 i_quarterNum) {
     }
 }
 
+#ifdef PLATFORM_PC
+void dMeter2Draw_c::applyHeartsTrans() {
+    // heart_n layout trans minus juji_n layout trans (124 - 79), taken from CHAIN
+    const f32 kHeartToDpadDx = 45.0f;
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    const f32 x = cr::render::viewport::ScaleHUDXLeft(mHeartsPosX) + cr::render::viewport::mHUDHeartsX;
+    mpLifeParent->paneTrans(x + kHeartToDpadDx * (shrink - 1.0f),
+                            mHeartsPosY + cr::render::viewport::mHUDHeartsY);
+}
+#endif
+
 void dMeter2Draw_c::drawLife(s16 i_maxLife, s16 i_life, f32 i_posX, f32 i_posY) {
     s16 max_heart_cnt = i_maxLife / 5;
     s16 heart_cnt = i_life / 4;
@@ -1494,7 +1617,13 @@ void dMeter2Draw_c::drawLife(s16 i_maxLife, s16 i_life, f32 i_posX, f32 i_posY) 
         mpBigHeart->scale(g_drawHIO.mBigHeartScale, g_drawHIO.mBigHeartScale);
     }
 
-    mpLifeParent->paneTrans(i_posX, i_posY);
+#ifdef PLATFORM_PC
+    mHeartsPosX = i_posX;
+    mHeartsPosY = i_posY;
+    applyHeartsTrans();
+#else
+    mpLifeParent->paneTrans(mDoGph_gInf_c::ScaleHUDXLeft(i_posX), i_posY);
+#endif
 }
 
 void dMeter2Draw_c::setAlphaLifeChange(bool param_0) {
@@ -1606,9 +1735,25 @@ void dMeter2Draw_c::drawKanteraScreen(u8 i_meterType) {
     mpMagicMeter->resize(field_0x584[i_meterType], field_0x590[i_meterType]);
     mpMagicFrameR->move(field_0x59c[i_meterType], field_0x5a8[i_meterType]);
     mpMagicBase->resize(field_0x5b4[i_meterType], field_0x5c0[i_meterType]);
+#if PLATFORM_PC
+    (void)graf_ctx; // unused, silence any warnings
+
+    const f32 shrink = cr::render::viewport::getAspectWidthScale();
+    mpMagicParent->scale(field_0x5cc[i_meterType] * shrink, field_0x5d8[i_meterType]);
+
+    const f32 kMagicDx = 33.0f;
+    const f32 x = cr::render::viewport::ScaleHUDXLeft(field_0x5e4[i_meterType]) +
+                  cr::render::viewport::mHUDHeartsX;
+    mpMagicParent->paneTrans(x + kMagicDx * (1.0f - shrink),
+                             field_0x5f0[i_meterType] + cr::render::viewport::mHUDHeartsY);
+
+    cr::render::viewport::beginFrame(mpKanteraScreen, false, false, false);
+    cr::render::viewport::end();
+#else
     mpMagicParent->scale(field_0x5cc[i_meterType], field_0x5d8[i_meterType]);
     mpMagicParent->paneTrans(field_0x5e4[i_meterType], field_0x5f0[i_meterType]);
     mpKanteraScreen->draw(0.0f, 0.0f, graf_ctx);
+#endif
 }
 
 void dMeter2Draw_c::drawMagic(s16 i_max, s16 i_magic, f32 i_posX, f32 i_posY) {
@@ -2019,8 +2164,12 @@ void dMeter2Draw_c::drawRupee(s16 i_rupeeNum) {
 
     mpRupeeKeyParent->scale(g_drawHIO.mRupeeKeyScale * field_0x718,
                             g_drawHIO.mRupeeKeyScale * field_0x718);
+#if PLATFORM_PC
+    setRightAnchoredTrans(mpRupeeKeyParent, g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY,
+                        rupeeDriftCorrection());
+#else
     mpRupeeKeyParent->paneTrans(g_drawHIO.mRupeeKeyPosX, g_drawHIO.mRupeeKeyPosY);
-
+#endif
     mpRupeeParent[0]->scale(g_drawHIO.mRupeeScale, g_drawHIO.mRupeeScale);
     mpRupeeParent[0]->paneTrans(g_drawHIO.mRupeePosX, g_drawHIO.mRupeePosY);
 

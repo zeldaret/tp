@@ -4657,12 +4657,24 @@ inline void dComIfGd_setXluListDarkBG() {
     g_dComIfG_gameInfo.drawlist.setXluListDarkBG();
 }
 
+#if PLATFORM_PC
+namespace cr::interp {
+void setItem3DList(bool active);
+}
+#endif
+
 inline void dComIfGd_setList() {
+#if PLATFORM_PC
+    cr::interp::setItem3DList(false);
+#endif
     g_dComIfG_gameInfo.drawlist.setOpaList();
     g_dComIfG_gameInfo.drawlist.setXluList();
 }
 
 inline void dComIfGd_setListItem3D() {
+#if PLATFORM_PC
+    cr::interp::setItem3DList(true);
+#endif
     g_dComIfG_gameInfo.drawlist.setOpaListItem3D();
     g_dComIfG_gameInfo.drawlist.setXluListItem3D();
 }

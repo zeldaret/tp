@@ -16,7 +16,7 @@ struct InputConfig {
     float mouse_sensitivity  = 0.1f;
     bool  mouse_mode         = false;
     bool  gyro_enabled       = false;
-    float gyro_sensitivity   = 10.0f;
+    float gyro_sensitivity   = 25.0f;
     bool  gyro_invert_x      = false;
     bool  gyro_invert_y      = false;
     bool  background_input   = false;
