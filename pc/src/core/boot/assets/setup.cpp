@@ -126,36 +126,6 @@ bool isSupportedGameId(const char* gameId) {
     return false;
 }
 
-bool isWiiGameId(const char* gameId) {
-    return std::strncmp(gameId, "RZD", 3) == 0;
-}
-
-bool rejectUnsupportedDisc(const std::string& isoPath, cr::platform::IPlatform& platform) {
-    SiphonDiscInfo info{};
-    const SiphonError err = siphon_disc_inspect(
-        isoPath.c_str(), &info,
-        [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
-
-    if (err != SIPHON_OK) {
-        LOG_WARN("Could not identify {} (code {}); attempting extraction anyway",
-                 isoPath, static_cast<int>(err));
-        return false;
-    }
-
-    if (!isWiiGameId(info.game_id)) {
-        return false;
-    }
-
-    LOG_ERROR("{} is {}, a Wii disc. Wii discs are not supported yet.", isoPath, info.game_id);
-    platform.ShowSimpleMessageBox(
-        cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
-        "Wii Discs Not Supported",
-        "Wii discs are not supported yet. Use a GameCube disc image "
-        "(GZ2E01, GZ2P01 or GZ2J01) instead.",
-        nullptr);
-    return true;
-}
-
 bool installedDiscMatches(const std::filesystem::path& dir, const std::string& isoPath) {
     if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
         return true;
@@ -393,10 +363,6 @@ bool cr::assets::setup(const std::string& disc_location) {
         }
     } else if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
         LOG_INFO("Invalid disc location: {}", isoPath);
-        return false;
-    }
-
-    if (rejectUnsupportedDisc(isoPath, *platform)) {
         return false;
     }
 

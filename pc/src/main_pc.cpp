@@ -192,18 +192,6 @@ int main(int argc, char* argv[]) {
         exit(1);
     }
 
-    if (cr::game::IsWii()) {
-        LOG_ERROR("{} game data is installed, but Wii discs are not supported yet.",
-                  cr::game::Name(cr::game::Current()));
-        platform->ShowSimpleMessageBox(
-            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
-            "Wii Discs Not Supported",
-            "The installed game data came from a Wii disc, which is not supported yet. "
-            "Delete the game data folder and extract a GameCube disc image instead.",
-            nullptr);
-        exit(1);
-    }
-
     cr::game::ApplyLanguage();
 
     if (!cr::dol::init(gameData.c_str())) {

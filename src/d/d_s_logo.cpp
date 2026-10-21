@@ -53,10 +53,10 @@ struct homeBtnData {
 #endif
 
 #if PLATFORM_PC
-#define IS_GCN_PAL_DISC (DISC_IS_GCN && DISC_REGION_PAL)
-#define LOGO_ARC (DISC_IS_GCN && DISC_REGION_JPN ? "Logo" \
+#define IS_GCN_PAL_DISC (DISC_REGION_PAL)
+#define LOGO_ARC (DISC_REGION_JPN ? "Logo" \
                   : IS_GCN_PAL_DISC ? "LogoPal" : "LogoUs")
-#define MSG_PATH (DISC_IS_GCN && DISC_REGION_JPN ? "/res/Msgjp/bmgres.arc" \
+#define MSG_PATH (DISC_REGION_JPN ? "/res/Msgjp/bmgres.arc" \
                   : "/res/Msgus/bmgres.arc")
 #elif VERSION == VERSION_SHIELD
 #define LOGO_ARC "LogoUs"
