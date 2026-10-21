@@ -89,8 +89,8 @@ struct EnhancementConfig {
     ConfigEntry<float> spinner_speed     = CONFIG_ENTRY("spinner_speed", 1.0f);
 
     /* COMBAT */
-    ConfigEntry<int>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1);
-    ConfigEntry<int>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1);
+    ConfigEntry<float>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1.0f);
+    ConfigEntry<float>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1.0f);
 
     /* WOLF */
     ConfigEntry<int>  wolf_sense_intensity = CONFIG_ENTRY("wolf_sense_intensity", 100);

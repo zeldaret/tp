@@ -338,6 +338,22 @@ const std::vector<MenuItem>& rootItems() {
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
                 }},
+            MenuOption{{
+                    .label = "Damage Taken Multiplier",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 4.0f,
+                    .sliderStep = 0.5f,
+                    .fvaluePtr = &Config::enhancements.damage_taken_multiplier.value
+                }},
+            MenuOption{{
+                    .label = "Damage Dealt Multiplier",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 4.0f,
+                    .sliderStep = 0.5f,
+                    .fvaluePtr = &Config::enhancements.damage_dealt_multiplier.value
+                }}
             }},
         }},
         MenuOption{{

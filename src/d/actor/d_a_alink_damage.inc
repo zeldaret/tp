@@ -177,6 +177,21 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
     }
 
 #if PLATFORM_PC
+    int scaled_dmg = static_cast<int>(
+        std::round(
+            i_dmgAmount *
+                std::clamp(
+                    Config::enhancements.damage_taken_multiplier.value,
+                    0.5f,
+                    4.0f
+                )
+            )
+        );
+    if (i_dmgAmount > 0) {
+        scaled_dmg = std::max(1, scaled_dmg);
+    }
+    i_dmgAmount = scaled_dmg;
+
     if (checkWolf() && !Config::enhancements.retain_wolf_sense) {
 #else
     if (checkWolf()) {
