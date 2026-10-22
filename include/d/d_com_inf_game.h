@@ -4884,4 +4884,18 @@ inline void dComIfGd_setListCursor() {
 }
 #endif
 
+#if PLATFORM_PC
+namespace dComIfGp_pc {
+inline bool s_instantMapTransition = false;
+}
+
+inline bool dComIfGp_isInstantMapTransition() {
+    return dComIfGp_pc::s_instantMapTransition;
+}
+
+inline void dComIfGp_setInstantMapTransition(bool i_active) {
+    dComIfGp_pc::s_instantMapTransition = i_active;
+}
+#endif
+
 #endif /* D_COM_D_COM_INF_GAME_H */

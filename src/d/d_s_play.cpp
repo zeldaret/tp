@@ -55,6 +55,7 @@
 #endif
 
 #if PLATFORM_PC
+#include "cr/core/config/config.hpp"
 #include "cr/core/render/render.hpp"
 
 #if RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
@@ -573,26 +574,43 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
             }
             #endif
 
-            int rt = fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, l_wipeType[wipe], 5);
+#ifdef PLATFORM_PC
+            daAlink_c* player = daAlink_getAlinkActorClass();
+            bool instant = Config::enhancements.one_frame_map_transitions.value;
+            bool door_open_anime = player != NULL && player->checkDoorOpenAnimeRun();
 
-            int hour = dKy_getdaytime_hour();
-            BOOL isDaytime = (hour >= 6 && hour < 18) ? FALSE : TRUE;
-
-            if (wipe == 1 || wipe == 2 || wipe == 7 || wipe == 17 || wipe == 21 ||
-                ((wipe == 8 || wipe == 10 || wipe == 18) && isDaytime) ||
-                ((wipe == 9 || wipe == 11 || wipe == 19) && !isDaytime))
+            if (instant && door_open_anime) {
+                dComIfGp_setInstantMapTransition(false);
+            } else if (instant) {
+                dComIfGp_setInstantMapTransition(true);
+                fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, fpcNm_OVERLAP3_e, 0);
+            } else
+#endif
             {
-                mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_saftyWhiteColor);
-            } else if (wipe == 14 || wipe == 20) {
-                GXColor color = {0x2A, 0x1E, 0x46, 0xFF};
-                if (dKy_darkworld_check()) {
-                    color.r = 0xFF;
-                    color.g = 0xCF;
-                    color.b = 0xB4;
+#ifdef PLATFORM_PC
+                dComIfGp_setInstantMapTransition(false);
+#endif
+                int rt = fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, l_wipeType[wipe], 5);
+
+                int hour = dKy_getdaytime_hour();
+                BOOL isDaytime = (hour >= 6 && hour < 18) ? FALSE : TRUE;
+
+                if (wipe == 1 || wipe == 2 || wipe == 7 || wipe == 17 || wipe == 21 ||
+                    ((wipe == 8 || wipe == 10 || wipe == 18) && isDaytime) ||
+                    ((wipe == 9 || wipe == 11 || wipe == 19) && !isDaytime))
+                {
+                    mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_saftyWhiteColor);
+                } else if (wipe == 14 || wipe == 20) {
+                    GXColor color = {0x2A, 0x1E, 0x46, 0xFF};
+                    if (dKy_darkworld_check()) {
+                        color.r = 0xFF;
+                        color.g = 0xCF;
+                        color.b = 0xB4;
+                    }
+                    mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&color);
+                } else {
+                    mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_blackColor);
                 }
-                mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&color);
-            } else {
-                mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_blackColor);
             }
         }
     }

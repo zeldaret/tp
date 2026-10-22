@@ -341,6 +341,14 @@ const std::vector<MenuItem>& rootItems() {
                         },
                     }},
                 MenuOption{{
+                        .label   = "Instant Map Transitions",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.one_frame_map_transitions.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
+                MenuOption{{
                     .label   = "Auto-Collect Tears",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.auto_collect_tears.value,
@@ -362,6 +370,22 @@ const std::vector<MenuItem>& rootItems() {
                         Config::WriteConfig();
                     },
                 }},
+            MenuOption{{
+                    .label = "Frame-Perfect Rolls",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.hold_roll.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }},
+            MenuOption{{
+                    .label = "Instant Text Boxes",
+                    .type = OptionType::Toggle,
+                    .boolPtr = &Config::enhancements.instant_text.value,
+                    .onChange = [](float) {
+                        Config::WriteConfig();
+                    }
+                }}
             }},
         MenuCategory{ "Gameplay", std::vector<MenuItem>{
             MenuOption{{
@@ -409,6 +433,22 @@ const std::vector<MenuItem>& rootItems() {
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
                 }},
+            MenuOption{{
+                    .label = "Damage Taken Multiplier",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 4.0f,
+                    .sliderStep = 0.5f,
+                    .fvaluePtr = &Config::enhancements.damage_taken_multiplier.value
+                }},
+            MenuOption{{
+                    .label = "Damage Dealt Multiplier",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 4.0f,
+                    .sliderStep = 0.5f,
+                    .fvaluePtr = &Config::enhancements.damage_dealt_multiplier.value
+                }}
             }},
         }},
         MenuOption{{

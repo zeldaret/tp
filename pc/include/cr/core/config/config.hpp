@@ -89,8 +89,8 @@ struct EnhancementConfig {
     ConfigEntry<float> spinner_speed     = CONFIG_ENTRY("spinner_speed", 1.0f);
 
     /* COMBAT */
-    ConfigEntry<int>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1);
-    ConfigEntry<int>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1);
+    ConfigEntry<float>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1.0f);
+    ConfigEntry<float>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1.0f);
 
     /* WOLF */
     ConfigEntry<int>  wolf_sense_intensity = CONFIG_ENTRY("wolf_sense_intensity", 100);
@@ -105,7 +105,7 @@ struct EnhancementConfig {
     ConfigEntry<bool> title_skip        = CONFIG_ENTRY_BOOLEAN("title_skip");
     ConfigEntry<bool> story_skip        = CONFIG_ENTRY_BOOLEAN("story_skip");
     ConfigEntry<bool> goat_herding_skip = CONFIG_ENTRY_BOOLEAN("skip_goats");
-    ConfigEntry<bool> skip_midna_hints  = CONFIG_ENTRY_BOOLEAN("skip_midna_hints");
+    ConfigEntry<bool> instant_text  = CONFIG_ENTRY_BOOLEAN("instant_text");
     ConfigEntry<bool> one_frame_map_transitions = CONFIG_ENTRY_BOOLEAN("one_frame_map_transitions");
     ConfigEntry<bool> rupee_anim        = CONFIG_ENTRY_BOOLEAN("rupee_anim");
     ConfigEntry<bool> dpad_transform    = CONFIG_ENTRY_BOOLEAN("dpad_transform");
@@ -174,7 +174,7 @@ struct EnhancementConfig {
             goat_herding_skip,
             one_frame_map_transitions,
             rupee_anim,
-            skip_midna_hints,
+            instant_text,
             warp_as_human,
             dpad_transform,
             disable_screen_freeze,
