@@ -2149,6 +2149,13 @@ bool jmessage_tSequenceProcessor::do_isReady() {
                 if (field_0xb2 != 0) {
                     field_0xa4 = 0;
                 }
+#if PLATFORM_PC
+                if (Config::enhancements.instant_text.value) {
+                    field_0xa4 = 0;
+                    pReference->onBatchFlag();
+                    pReference->setCharCnt(D_MSG_CLASS_CHAR_CNT_LIMIT);
+                }
+#endif
                 break;
             }
 
