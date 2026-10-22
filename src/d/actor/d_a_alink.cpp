@@ -4565,7 +4565,13 @@ void daAlink_c::playerInit() {
         }
     }
 
+#if PLATFORM_PC
+    if (!checkInstantMapTransitionStart()) {
+        dComIfGp_getPEvtManager()->orderStartDemo();
+    }
+#else
     dComIfGp_getPEvtManager()->orderStartDemo();
+#endif
     field_0x2f94 = -1;
     field_0x2f95 = -1;
     field_0x2f96 = -1;
@@ -4602,6 +4608,13 @@ void daAlink_c::playerInit() {
         onNoResetFlg3(FLG3_UNK_40000000);
     }
 }
+
+#if PLATFORM_PC
+BOOL daAlink_c::checkInstantMapTransitionStart() {
+    return dComIfGp_isInstantMapTransition() && mStartEventID == 0xFF &&
+           getStartMode() != 10 && getStartMode() != 11;
+}
+#endif
 
 static void dummy(fopAc_ac_c* i_this) {
     fopAcM_RegisterCreateID(i_this, "ALINK");
@@ -4716,10 +4729,19 @@ int daAlink_c::setStartProcInit() {
                 mNormalSpeed = dComIfGs_getLastSceneSpeedF();
             }
 
-            mDemo.setStartDemoType();
-            mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
-            mDemo.setMoveAngle(current.angle.y);
-            mDemo.setTimer(35);
+            bool instant_map_transition =
+#if PLATFORM_PC
+                checkInstantMapTransitionStart();
+#else
+                false;
+#endif
+
+            if (!instant_map_transition) {
+                mDemo.setStartDemoType();
+                mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
+                mDemo.setMoveAngle(current.angle.y);
+                mDemo.setTimer(35);
+            }
 
             if (checkModeFlg(0x400)) {
                 daHorse_c* horse = dComIfGp_getHorseActor();
@@ -17730,6 +17752,31 @@ int daAlink_c::execute() {
 
     if (dComIfGp_event_runCheck()) {
         mAlinkStaffId = dComIfGp_evmng_getMyStaffId("Alink", this, 0);
+
+#if PLATFORM_PC
+        if (checkInstantMapTransitionStart() &&
+            mAlinkStaffId != -1 &&
+            mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_START_e &&
+            dComIfGp_evmng_checkStartDemo())
+        {
+            bool skipStartCut = true;
+            const char* startCutNm = dComIfGp_getPEvtManager()->getMyNowCutName(mAlinkStaffId);
+            if (startCutNm != NULL) {
+                u32 startDemoMode = ((startCutNm[0] - '0') * 100) +
+                                    ((startCutNm[1] - '0') * 10) + (startCutNm[2] - '0');
+                if (startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_UNK1_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_UNK2_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_ONLY_UNK1_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_ONLY_UNK2_e) {
+                    skipStartCut = false;
+                }
+            }
+            if (skipStartCut) {
+                dComIfGp_evmng_cutEnd(mAlinkStaffId);
+                mStartEventID = -1;
+            }
+        }
+#endif
 
         if (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(4) &&
             mEquipItem == 0x102)

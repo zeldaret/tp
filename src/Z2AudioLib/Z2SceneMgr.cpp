@@ -68,14 +68,28 @@ void Z2SceneMgr::setSceneExist(bool isSceneExist) {
     }
 }
 
+#if PLATFORM_PC
+static bool s_pcBgmStopDone;
+static s16 s_pcWaveHoldTicks;
+#endif
+
 void Z2SceneMgr::setFadeOutStart(u8 fadeType) {
     OS_REPORT("[Z2SceneMgr::setFadeOutStart] fadeType = %d\n", fadeType);
 
+#if PLATFORM_PC
+    s_pcBgmStopDone = false;
+    s_pcWaveHoldTicks = 0;
+#endif
     setSceneExist(false);
     Z2GetSeqMgr()->bgmAllMute(33,  3.0f / 10.0f);
     Z2GetSeMgr()->seMoveVolumeAll(0.0f, 33);
     Z2GetSeqMgr()->setBattleBgmOff(true);
+    Z2GetSeqMgr()->stopWolfHowlSong();
+#if PLATFORM_PC
+    load1stWait = dComIfGp_isInstantMapTransition() ? 1 : 40;
+#else
     load1stWait = 40;
+#endif
     timer = -1;
 }
 
@@ -1769,6 +1783,21 @@ void Z2SceneMgr::_load1stWaveInner_1() {
         }
     }
 
+#if PLATFORM_PC
+    if (field_0x1a && Z2GetSeqMgr()->checkBgmPlaying() && !s_pcBgmStopDone) {
+        s_pcBgmStopDone = true;
+        OS_REPORT("[Z2SceneMgr::load1stDynamicWave]bgm StopCount = %d\n", 15);
+        if (dComIfGp_isInstantMapTransition()) {
+            Z2GetSeqMgr()->bgmStop(0, 0);
+            _load1stWaveInner_2();
+        } else {
+            Z2GetSeqMgr()->bgmStop(15, 0);
+            load1stWait = -15;
+        }
+    } else {
+        _load1stWaveInner_2();
+    }
+#else
     if (field_0x1a && Z2GetSeqMgr()->checkBgmPlaying()) {
         OS_REPORT("[Z2SceneMgr::load1stDynamicWave]bgm StopCount = %d\n", 15);
         Z2GetSeqMgr()->bgmStop(15, 0);
@@ -1776,6 +1805,7 @@ void Z2SceneMgr::_load1stWaveInner_1() {
     } else {
         _load1stWaveInner_2();
     }
+#endif
 }
 
 void Z2SceneMgr::_load1stWaveInner_2() {
@@ -1802,7 +1832,23 @@ void Z2SceneMgr::_load1stWaveInner_2() {
 }
 
 bool Z2SceneMgr::check1stDynamicWave() {
+#if PLATFORM_PC
+    bool busy = load1stWait != 0 || getSeLoadStatus(requestSeWave_1) == 1 ||
+                getBgmLoadStatus(requestBgmWave_1) == 1;
+    if (busy) {
+        if (s_pcWaveHoldTicks <= 90) {
+            s_pcWaveHoldTicks += 1;
+        }
+        if (s_pcWaveHoldTicks > 90) {
+            return false;
+        }
+    } else {
+        s_pcWaveHoldTicks = 0;
+    }
+    return busy;
+#else
     return load1stWait != 0 || getSeLoadStatus(requestSeWave_1) == 1 || getBgmLoadStatus(requestBgmWave_1) == 1;
+#endif
 }
 
 void Z2SceneMgr::load2ndDynamicWave() {

@@ -261,6 +261,14 @@ const std::vector<MenuItem>& rootItems() {
                         },
                     }},
                 MenuOption{{
+                        .label   = "Instant Map Transitions",
+                        .type    = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.one_frame_map_transitions.value,
+                        .onChange = [](float) {
+                            Config::WriteConfig();
+                        },
+                    }},
+                MenuOption{{
                     .label   = "Auto-Collect Tears",
                     .type    = OptionType::Toggle,
                     .boolPtr = &Config::enhancements.auto_collect_tears.value,
