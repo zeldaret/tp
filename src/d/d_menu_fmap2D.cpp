@@ -334,10 +334,6 @@ void dMenu_Fmap2DBack_c::draw() {
         scissorX = mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width);
         scissorW = (vec2.x - vec1.x) / width;
     }
-    if (mapMirror) {
-        const JGeometry::TBox2<f32>* bounds = grafPort->getBounds();
-        scissorX = (bounds->i.x + bounds->f.x) - (scissorX + scissorW);
-    }
     if (Config::display.scale_menus) {
         cr::render::viewport::scissorInPort(grafPort, scissorX, mTransZ + vec1.y, scissorW,
                                             vec2.y - vec1.y);

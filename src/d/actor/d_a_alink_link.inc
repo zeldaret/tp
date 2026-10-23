@@ -185,6 +185,9 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
                     gyro_scale /= dComIfGp_getCameraZoomScale(field_0x317c);
                 }
+                if (rainfall::render::isMirrored()) {
+                    gyro_x = -gyro_x;
+                }
                 shape_angle.y = shape_angle.y - (s16)(gyro_x * gyro_scale * 1.3f);
                 sp8 = sp8 + (s16)(gyro_y * gyro_scale);
             }

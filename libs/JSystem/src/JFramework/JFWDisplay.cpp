@@ -181,7 +181,9 @@ void JFWDisplay::copyXfb_triple() {
 
 void JFWDisplay::preGX() {
     GXInvalidateTexAll();
+#if !PLATFORM_PC
     GXInvalidateVtxCache();
+#endif
 
     if (JUTVideo::getManager()->isAntiAliasing()) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);

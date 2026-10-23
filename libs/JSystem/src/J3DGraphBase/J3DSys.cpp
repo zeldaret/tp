@@ -116,7 +116,9 @@ void J3DSys::setTexCacheRegion(GXTexCacheSize size) {
 }
 
 void J3DSys::drawInit() {
+#if !PLATFORM_PC
     GXInvalidateVtxCache();
+#endif
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetCullMode(GX_CULL_BACK);
     GXSetCoPlanar(GX_FALSE);
