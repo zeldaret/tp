@@ -15,6 +15,7 @@
 #include "SSystem/SComponent/c_math.h"
 
 #if PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
 #include "cr/core/render/viewport.hpp"
 #endif
 
@@ -343,6 +344,9 @@ void daBoomerang_sight_c::setSight(const cXyz* i_pos, int i_no) {
         Vec proj;
         mDoLib_project(&m_pos[i_no], &proj);
 #if PLATFORM_PC
+        if (rainfall::render::isMirrored()) {
+            proj.x = (2.0f * mDoGph_gInf_c::getMinXF() + mDoGph_gInf_c::getWidthF()) - proj.x;
+        }
         proj.x = cr::render::viewport::TvOrthoXToHudViewportX(proj.x);
 #endif
         m_proj_posX[i_no] = proj.x;

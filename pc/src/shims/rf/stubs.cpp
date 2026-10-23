@@ -1,5 +1,6 @@
 // TODO: Refactor all extern "C" so you aren't fixing this at link time xD
 #include "dolphin/types.h"
+#include "rainfall/render/rf/renderer.h"
 
 extern "C" {
 
@@ -25,7 +26,7 @@ void rfDLTexImageDims(u32 texIdx, u16 width, u16 height, u8 format)
 
 bool pcMirrorModeIsActive(void)
 {
-	return false;
+	return rfRendererIsMirrorModeEnabled();
 }
 
 }

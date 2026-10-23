@@ -287,6 +287,15 @@ const std::vector<MenuItem>& rootItems() {
                             Config::WriteConfig();
                         }
                     }},
+                MenuOption{{
+                        .label = "Mirror Mode",
+                        .type = OptionType::Toggle,
+                        .boolPtr = &Config::enhancements.mirror_mode.value,
+                        .onChange = [](float) {
+                            rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+                            Config::WriteConfig();
+                        }
+                    }},
             }},
             MenuCategory{"Time Savers",{
                 MenuOption{{
