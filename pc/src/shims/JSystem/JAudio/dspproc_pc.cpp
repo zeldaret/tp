@@ -13,7 +13,7 @@
 #include "JSystem/JAudio2/JASDSPInterface.h"
 #include "JSystem/JAudio2/JASDriverIF.h"
 
-bool pcMirrorModeIsActive(void);
+extern "C" bool pcMirrorModeIsActive(void);
 
 static constexpr u32 PC_DSP_MAX_SUBFRAMES = 10;
 static constexpr u32 PC_DSP_MAX_SAMPLES = PC_DSP_MAX_SUBFRAMES * 80;
@@ -816,7 +816,7 @@ void DsyncFrame2ch(u32 numSubframes, uintptr_t leftBufAddr, uintptr_t rightBufAd
     }
 
     f32 gain = g_baseMixerLevel / 8.0f;
-    bool mirror = false;
+    bool mirror = pcMirrorModeIsActive();
 
 
     for (u32 i = 0; i < totalSamples; i++) {

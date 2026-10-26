@@ -213,6 +213,7 @@ int main(int argc, char* argv[]) {
 
     rfRendererSetVSync(Config::display.vsync.value);
     rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
+    rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
 #if RAINFALL_DEV_MODE
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif

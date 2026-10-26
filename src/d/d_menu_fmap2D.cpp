@@ -3,6 +3,9 @@
 #include "d/d_menu_fmap2D.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
+#if PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
+#endif
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "JSystem/JUtility/JUTTexture.h"
@@ -272,6 +275,15 @@ dMenu_Fmap2DBack_c::~dMenu_Fmap2DBack_c() {
     dMeter2Info_setMapDrugFlag(0);
 }
 
+#if PLATFORM_PC
+static f32 fmapStickSin(s16 angle) {
+    const f32 x = cM_ssin(angle);
+    return rainfall::render::isMirrored() ? -x : x;
+}
+#else
+#define fmapStickSin cM_ssin
+#endif
+
 void dMenu_Fmap2DBack_c::draw() {
     calcBlink();
 
@@ -313,15 +325,29 @@ void dMenu_Fmap2DBack_c::draw() {
     f32 height = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
 
 #if PLATFORM_PC
+    const bool mapMirror = rainfall::render::isMirrored();
+    f32 scissorX, scissorW;
     if (Config::display.scale_menus) {
-        cr::render::viewport::scissorInPort(grafPort,
-            mTransX + vec1.x, mTransZ + vec1.y,
-            vec2.x - vec1.x, vec2.y - vec1.y);
+        scissorX = mTransX + vec1.x;
+        scissorW = vec2.x - vec1.x;
     } else {
-        cr::render::viewport::scissorInPort(grafPort,
-            mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
-            mTransZ + (vec1.y / height),
-            (vec2.x - vec1.x) / width, (vec2.y - vec1.y) / height);
+        scissorX = mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width);
+        scissorW = (vec2.x - vec1.x) / width;
+    }
+    if (Config::display.scale_menus) {
+        cr::render::viewport::scissorInPort(grafPort, scissorX, mTransZ + vec1.y, scissorW,
+                                            vec2.y - vec1.y);
+    } else {
+        cr::render::viewport::scissorInPort(grafPort, scissorX, mTransZ + (vec1.y / height),
+                                            scissorW, (vec2.y - vec1.y) / height);
+    }
+    if (mapMirror) {
+        // Perspective type keeps Rainfall's UI flip off this draw; the matrix is still orthographic.
+        Mtx44 mapMtx;
+        memcpy(mapMtx, grafPort->mMtx44, sizeof(mapMtx));
+        const f32 pivotX = mTransX + (vec1.x + vec2.x) * 0.5f;
+        mapMtx[0][3] = -mapMtx[0][3] - 2.0f * mapMtx[0][0] * pivotX;
+        GXSetProjection(mapMtx, GX_PERSPECTIVE);
     }
 #else
     grafPort->scissor(mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
@@ -437,6 +463,12 @@ void dMenu_Fmap2DBack_c::draw() {
         mpPointParent->translate(mArrowPos2DX + mTransX, mArrowPos2DY + mTransZ);
         mpPointScreen->draw(0.0f, 0.0f, grafPort);
     }
+
+#if PLATFORM_PC
+    if (mapMirror) {
+        GXSetProjection(grafPort->mMtx44, GX_ORTHOGRAPHIC);
+    }
+#endif
 
     if (g_fmapHIO.mDisplayReferenceArea) {
         J2DDrawFrame(mTransX + getMapAreaGlobalPosX(), mTransZ + getMapAreaGlobalPosY(),
@@ -1028,7 +1060,7 @@ void dMenu_Fmap2DBack_c::allmap_move2(STControl* param_0) {
             }
 
             f32 speed = (sp24 / 100.0f) * zoomRate;
-            f32 delta_y = speed * cM_ssin(angle);
+            f32 delta_y = speed * fmapStickSin(angle);
             f32 delta_x = speed * cM_scos(angle);
 
             control_xpos = control_xpos + delta_y;
@@ -1913,7 +1945,7 @@ void dMenu_Fmap2DBack_c::regionMapMove(STControl* i_stick) {
                 base_speed = g_fmapHIO.mScrollSpeedRegionFast;
             }
             f32 speed = base_speed / 100.0f * local_78;
-            f32 speed_y = speed * cM_ssin(angle);
+            f32 speed_y = speed * fmapStickSin(angle);
             f32 speed_x = speed * cM_scos(angle);
             control_xpos += speed_y;
             control_ypos += speed_x;
@@ -1982,7 +2014,7 @@ void dMenu_Fmap2DBack_c::stageMapMove(STControl* i_stick, u8 param_1, bool param
             base_speed = g_fmapHIO.mScrollSpeedRegionZoomFast;
         }
         f32 speed = base_speed / 100.0f * local_78;
-        f32 speed_x = speed * cM_ssin(angle);
+        f32 speed_x = speed * fmapStickSin(angle);
         f32 speed_z = speed * cM_scos(angle);
         mStageTransX += speed_x;
         mStageTransZ += speed_z;

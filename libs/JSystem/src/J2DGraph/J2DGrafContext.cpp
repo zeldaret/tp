@@ -2,6 +2,9 @@
 
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include <dolphin/gx.h>
+#if PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
+#endif
 
 J2DGrafContext::J2DGrafContext(f32 x, f32 y, f32 width, f32 height)
     : mBounds(x, y, x + width, y + height), mScissorBounds(x, y, x + width, y + height) {
@@ -73,6 +76,12 @@ void J2DGrafContext::setScissor() {
         curBounds.i.y = (u32)curBounds.i.y;
         curBounds.f.x = ceil(curBounds.f.x);
         curBounds.f.y = ceil(curBounds.f.y);
+#if PLATFORM_PC
+        if (rainfall::render::isMirrored()) {
+            const f32 mirroredX = (mBounds.i.x + mBounds.f.x) - curBounds.f.x;
+            GXSetScissor(mirroredX > 0.0f ? mirroredX : 0.0f, curBounds.i.y, curBounds.getWidth(), curBounds.getHeight());
+        } else
+#endif
         GXSetScissor(curBounds.i.x, curBounds.i.y, curBounds.getWidth(), curBounds.getHeight());
     } else {
         GXSetScissor(0, 0, 0, 0);

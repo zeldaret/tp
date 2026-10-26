@@ -65,6 +65,7 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/input/gyro.hpp"
+#include "rainfall/render/rf/render.hpp"
 #endif
 
 static int daAlink_Create(fopAc_ac_c* i_this);
