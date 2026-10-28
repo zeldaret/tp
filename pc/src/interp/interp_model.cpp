@@ -214,6 +214,35 @@ void applyModelsForDraw(State& rState, bool cameraInterp, float alpha) {
     const uint32_t tick = rState.tick;
     camera_process_class* pCamera = findCamera();
 
+    std::vector<J3DModel*> bound;
+
+    auto drawModel = [&](J3DModel* pModel, ModelEntry& rEntry) {
+        applyInterpolatedTexMtx(rState, pModel, rEntry.materials, pCamera, rEntry.mainView);
+
+        const bool pose = rEntry.poseOk && rEntry.curTick == tick && rEntry.prevTick + 1 == tick && !rEntry.jump;
+        if (!pose && !cameraInterp) {
+            return;
+        }
+
+        if (pose) {
+            applyInterpolatedPose(pModel, rEntry, alpha);
+            applyInterpolatedDeform(rState, pModel, rEntry, alpha);
+            rState.model.posed.push_back(pModel);
+        }
+
+        if (rEntry.bindTick == tick) {
+            for (const JointBinding& rBinding : rEntry.bindings) {
+                if (rBinding.pSrc != nullptr && rBinding.pSrc->mMtxBuffer != nullptr && rBinding.pSrc->mMtxBuffer->mpAnmMtx != nullptr) {
+                    std::memcpy(pModel->mMtxBuffer->mpAnmMtx[rBinding.dstJoint], rBinding.pSrc->mMtxBuffer->mpAnmMtx[rBinding.srcJoint], sizeof(Mtx));
+                }
+            }
+        }
+
+        pModel->mMtxBuffer->swapDrawMtx();
+        pModel->mMtxBuffer->swapNrmMtx();
+        pModel->viewCalc();
+    };
+
     for (J3DModel* pModel : rState.model.viewed) {
         auto it = rState.model.entries.find(pModel);
         if (it == rState.model.entries.end()) {
@@ -225,22 +254,16 @@ void applyModelsForDraw(State& rState, bool cameraInterp, float alpha) {
             continue;
         }
 
-        applyInterpolatedTexMtx(rState, pModel, rEntry.materials, pCamera, rEntry.mainView);
-
-        const bool pose = rEntry.poseOk && !rEntry.jump && rEntry.curTick == tick && rEntry.prevTick + 1 == tick;
-        if (!pose && !cameraInterp) {
+        if (rEntry.bindTick == tick) {
+            bound.push_back(pModel);
             continue;
         }
 
-        if (pose) {
-            applyInterpolatedPose(pModel, rEntry, alpha);
-            applyInterpolatedDeform(rState, pModel, rEntry, alpha);
-            rState.model.posed.push_back(pModel);
-        }
+        drawModel(pModel, rEntry);
+    }
 
-        pModel->mMtxBuffer->swapDrawMtx();
-        pModel->mMtxBuffer->swapNrmMtx();
-        pModel->viewCalc();
+    for (J3DModel* pModel : bound) {
+        drawModel(pModel, rState.model.entries.find(pModel)->second);
     }
 }
 
@@ -311,11 +334,22 @@ void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB
     }
 
     ModelEntry& rEntry = rState.model.entries[pModel];
-    if (rEntry.shapeA != pShapeA || rEntry.shapeB != pShapeB) {
-        rEntry.shapeA = pShapeA;
-        rEntry.shapeB = pShapeB;
-        rEntry.snapTick = rState.tick;
+    rEntry.shapeA = pShapeA;
+    rEntry.shapeB = pShapeB;
+}
+
+void bindModelJoint(J3DModel* pDst, unsigned dstJoint, J3DModel* pSrc, unsigned srcJoint) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
     }
+
+    ModelEntry& rEntry = rState.model.entries[pDst];
+    if (rEntry.bindTick != rState.tick) {
+        rEntry.bindings.clear();
+        rEntry.bindTick = rState.tick;
+    }
+    rEntry.bindings.push_back({pSrc, static_cast<uint16_t>(srcJoint), static_cast<uint16_t>(dstJoint)});
 }
 
 void onModelViewCalc(J3DModel* pModel) {
