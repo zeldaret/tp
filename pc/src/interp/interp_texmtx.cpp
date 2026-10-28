@@ -336,10 +336,80 @@ void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut) {
                 rSnap.mat[j][3] = pColor->a;
             }
         }
+        if (J3DColorBlock* pBlock = pMaterial->getColorBlock()) {
+            rSnap.lightsCaptured = true;
+            for (u32 j = 0; j < 2; j++) {
+                if (J3DGXColor* pColor = pBlock->getAmbColor(j)) {
+                    rSnap.ambPresent[j] = true;
+                    rSnap.amb[j][0] = pColor->r;
+                    rSnap.amb[j][1] = pColor->g;
+                    rSnap.amb[j][2] = pColor->b;
+                    rSnap.amb[j][3] = pColor->a;
+                }
+            }
+            for (u32 j = 0; j < 8; j++) {
+                rSnap.lights[j] = pBlock->getLight(j);
+                if (rSnap.lights[j] != nullptr) {
+                    rSnap.lightInfo[j] = *rSnap.lights[j]->getLightInfo();
+                }
+            }
+        }
     }
 }
 
 namespace {
+
+void loadSnapshotLights(State& rState, J3DMaterial* pMaterial, const MaterialSnapshot& rSnap) {
+    J3DColorBlock* pBlock = pMaterial->getColorBlock();
+    if (pBlock == nullptr || !rSnap.lightsCaptured) {
+        return;
+    }
+
+    for (u32 j = 0; j < 2; j++) {
+        J3DGXColor* pColor = pBlock->getAmbColor(j);
+        if (pColor == nullptr || !rSnap.ambPresent[j]) {
+            continue;
+        }
+
+        ColorBackup backup;
+        backup.pColor = pColor;
+        backup.wide = false;
+        backup.value[0] = pColor->r;
+        backup.value[1] = pColor->g;
+        backup.value[2] = pColor->b;
+        backup.value[3] = pColor->a;
+        rState.tex.colorBackups.push_back(backup);
+        pColor->r = rSnap.amb[j][0];
+        pColor->g = rSnap.amb[j][1];
+        pColor->b = rSnap.amb[j][2];
+        pColor->a = rSnap.amb[j][3];
+    }
+
+    for (u32 j = 0; j < 8; j++) {
+        J3DLightObj* pLive = pBlock->getLight(j);
+        J3DLightObj* pSnap = rSnap.lights[j];
+        if (pLive != pSnap) {
+            rState.tex.lightSlotBackups.push_back({pBlock, j, pLive});
+            pBlock->setLight(j, pSnap);
+        }
+        if (pSnap == nullptr) {
+            continue;
+        }
+
+        J3DLightInfo* pInfo = pSnap->getLightInfo();
+        bool saved = false;
+        for (const LightInfoBackup& rBackup : rState.tex.lightInfoBackups) {
+            if (rBackup.pInfo == pInfo) {
+                saved = true;
+                break;
+            }
+        }
+        if (!saved) {
+            rState.tex.lightInfoBackups.push_back({pInfo, *pInfo});
+            *pInfo = rSnap.lightInfo[j];
+        }
+    }
+}
 
 void loadSnapshot(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot) {
     J3DModelData* pData = pModel->mModelData;
@@ -350,6 +420,7 @@ void loadSnapshot(State& rState, J3DModel* pModel, const std::vector<MaterialSna
     for (u16 i = 0; i < pData->getMaterialNum(); i++) {
         J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
         const MaterialSnapshot& rSnap = rSnapshot[i];
+        loadSnapshotLights(rState, pMaterial, rSnap);
         for (u32 j = 0; j < 4; j++) {
             if (J3DGXColorS10* pColor = pMaterial->getTevColor(j)) {
                 if (rSnap.tevPresent[j]) {
@@ -510,6 +581,16 @@ void restoreTexMtx(State& rState) {
     }
     rState.tex.lightBackups.clear();
     rState.tex.lightsApplied.clear();
+
+    for (auto it = rState.tex.lightInfoBackups.rbegin(); it != rState.tex.lightInfoBackups.rend(); ++it) {
+        *it->pInfo = it->info;
+    }
+    rState.tex.lightInfoBackups.clear();
+
+    for (auto it = rState.tex.lightSlotBackups.rbegin(); it != rState.tex.lightSlotBackups.rend(); ++it) {
+        it->pBlock->setLight(it->slot, it->pLight);
+    }
+    rState.tex.lightSlotBackups.clear();
 
     for (DisplayListBackup& rBackup : rState.tex.dlBackups) {
         J3DDisplayListObj* pObj = rBackup.pObj;
