@@ -840,7 +840,6 @@ static int dScnPly_Delete(dScnPly_c* i_this) {
 
 #if PLATFORM_PC
     rfDLCacheClear();
-    cr::render::set3DScene(false);
 #endif
 
     #if VERSION == VERSION_SHIELD_DEBUG
