@@ -41,6 +41,11 @@ struct MaterialSnapshot {
     u8 k[4][4] = {};
     bool matPresent[2] = {};
     u8 mat[2][4] = {};
+    bool lightsCaptured = false;
+    bool ambPresent[2] = {};
+    u8 amb[2][4] = {};
+    J3DLightObj* lights[8] = {};
+    J3DLightInfo lightInfo[8] = {};
 };
 
 struct ModelEntry {
@@ -217,6 +222,17 @@ struct LightBackup {
     Vec direction;
 };
 
+struct LightSlotBackup {
+    J3DColorBlock* pBlock;
+    u32 slot;
+    J3DLightObj* pLight;
+};
+
+struct LightInfoBackup {
+    J3DLightInfo* pInfo;
+    J3DLightInfo info;
+};
+
 struct ColorBackup {
     void* pColor;
     bool wide;
@@ -286,6 +302,8 @@ struct TexMtxState {
     std::unordered_map<const void*, Tracked<4>> colors;
     std::vector<ColorBackup> colorBackups;
     std::vector<LightBackup> lightBackups;
+    std::vector<LightSlotBackup> lightSlotBackups;
+    std::vector<LightInfoBackup> lightInfoBackups;
     std::unordered_set<const void*> lightsApplied;
 };
 
