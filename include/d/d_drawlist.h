@@ -304,6 +304,10 @@ public:
     bool addReal(u32, J3DModel*);
     int setSimple(cXyz*, f32, f32, cXyz*, s16, f32, _GXTexObj*);
     static void setSimpleTex(ResTIMG const*);
+#if PLATFORM_PC
+    void resizeShadowTextures();
+    static void onShadowQualityChanged();
+#endif
 
     static GXTexObj* getSimpleTex() { return &mSimpleTexObj; }
 

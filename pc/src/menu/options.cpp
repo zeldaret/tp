@@ -6,6 +6,7 @@
 #include "cr/core/service_locator.hpp"
 #include "cr/interp/interp.hpp"
 #include "m_Do/m_Do_Reset.h"
+#include "d/d_drawlist.h"
 
 #include <rainfall/render/rf/renderer.h>
 
@@ -97,6 +98,15 @@ const std::vector<MenuItem>& rootItems() {
                         #endif
                         .fvaluePtr = &Config::display.render_scale.value,
                         .onChange = applyRenderScale}},
+            MenuOption{{.label = "Shadow Quality",
+                        .type = OptionType::Cycle,
+                        .choices = {"Low", "Normal", "High", "Ultra"},
+                        .rawValues = {0, 1, 2, 3},
+                        .valuePtr = &Config::display.shadow_quality.value,
+                        .onChange = [](float) {
+                            dDlst_shadowControl_c::onShadowQualityChanged();
+                            Config::WriteConfig();
+                        }}},
             MenuOption{{.label = "Aspect Ratio",
                         .type = OptionType::Cycle,
                         .choices = {"Dynamic", "4:3", "16:9", "21:9"},

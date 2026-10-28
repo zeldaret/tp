@@ -2,6 +2,7 @@
 
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
+#include "cr/core/config/config.hpp"
 #define GXLoadPosMtxImm_SHADOW cr::interp::loadShadowMtx
 #else
 #define GXLoadPosMtxImm_SHADOW GXLoadPosMtxImm
@@ -1427,7 +1428,49 @@ void dDlst_shadowSimple_c::set(cXyz* param_0, f32 param_1, f32 param_2, cXyz* pa
     mpTexObj = param_6;
 }
 
+#if PLATFORM_PC
+static const u16 kShadowTextureBaseSize[2] = {192, 64};
+static const f32 kShadowQualityScale[4] = {0.5f, 1.0f, 2.0f, 3.0f};
+static const f32 kShadowQualityScaleMax = 3.0f;
+static dDlst_shadowControl_c* s_shadowControl;
+
+static u16 shadowTextureSize(int i) {
+    int level = Config::display.shadow_quality.value;
+    if (level < 0) {
+        level = 0;
+    } else if (level > 3) {
+        level = 3;
+    }
+    return static_cast<u16>((static_cast<int>(kShadowTextureBaseSize[i] * kShadowQualityScale[level]) + 7) & ~7);
+}
+
+void dDlst_shadowControl_c::resizeShadowTextures() {
+    for (int i = 0; i < 2; i++) {
+        u16 size = shadowTextureSize(i);
+        GXInitTexObj(&field_0x15eb0[i], field_0x15ef0[i], size, size, GX_TF_RGB5A3, GX_CLAMP,
+                     GX_CLAMP, GX_DISABLE);
+        GXInitTexObjLOD(&field_0x15eb0[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE,
+                        GX_FALSE, GX_ANISO_1);
+    }
+}
+
+void dDlst_shadowControl_c::onShadowQualityChanged() {
+    if (s_shadowControl != NULL) {
+        s_shadowControl->resizeShadowTextures();
+    }
+}
+#endif
+
 void dDlst_shadowControl_c::init() {
+#if PLATFORM_PC
+    s_shadowControl = this;
+    for (int i = 0; i < 2; i++) {
+        u16 maxSize = static_cast<u16>(kShadowTextureBaseSize[i] * kShadowQualityScaleMax);
+        u32 buffer_size = GXGetTexBufferSize(maxSize, maxSize, 5, GX_DISABLE, 0);
+        field_0x15ef0[i] = JKR_NEW_ARRAY_ARGS(u8, buffer_size, 0x20);
+    }
+    resizeShadowTextures();
+#else
     static u16 l_realImageSize[2] = {192, 64};
     for (int i = 0; i < 2; i++) {
         u16 size = l_realImageSize[i];
@@ -1439,6 +1482,7 @@ void dDlst_shadowControl_c::init() {
         GXInitTexObjLOD(&field_0x15eb0[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE,
                         GX_FALSE, GX_ANISO_1);
     }
+#endif
 }
 
 
@@ -1492,7 +1536,11 @@ void dDlst_shadowControl_c::imageDraw(Mtx param_0) {
         if (shadowReal->isUse()) {
             if (r29 == 0) {
                 r27 = GXGetTexObjWidth(field_0x15eb0 + tex);
+#if PLATFORM_PC
+                r26 = kShadowTextureBaseSize[tex < 2 ? tex : 1] * 2;
+#else
                 r26 = r27 * 2;
+#endif
                 GXSetViewport(0.0f, 0.0f, r26, r26, 0.0f, 1.0f);
                 GXSetScissor(0, 0, r26, r26);
             }
