@@ -153,7 +153,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         }
 
 #if PLATFORM_PC
-        if (hd_cam && !hd_center) {
+        if (hd_cam && !hd_center && !dComIfGp_checkCameraAttentionStatus(0, 8)) {
             f32 look_x = mDoCPd_c::getSubStickX3D(PAD_1);
             f32 look_y = mDoCPd_c::getSubStickY(PAD_1);
             f32 look_mag = JMAFastSqrt(look_x * look_x + look_y * look_y);
