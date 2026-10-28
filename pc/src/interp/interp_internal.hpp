@@ -359,6 +359,8 @@ struct EffectState {
 };
 
 struct State {
+    unsigned pendingTicks = 0;
+    unsigned drawTicks = 0;
     std::atomic<bool> enabled{false};
     std::atomic<bool> wanted{false};
     bool inDraw = false;
