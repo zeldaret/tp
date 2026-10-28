@@ -48,7 +48,15 @@ struct MaterialSnapshot {
     J3DLightInfo lightInfo[8] = {};
 };
 
+struct JointBinding {
+    J3DModel* pSrc;
+    uint16_t srcJoint;
+    uint16_t dstJoint;
+};
+
 struct ModelEntry {
+    std::vector<JointBinding> bindings;
+    uint32_t bindTick = kInvalidTick;
     std::vector<MaterialSnapshot> materials;
     std::vector<Xform> cur;
     std::vector<Xform> prev;

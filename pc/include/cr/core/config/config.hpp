@@ -222,6 +222,7 @@ struct DisplayConfig {
     ConfigEntry<int>   aspect_ratio       = CONFIG_ENTRY("aspect_ratio", (int)AspectRatio::DYNAMIC);
     ConfigEntry<bool>  frame_interpolation = CONFIG_ENTRY("frame_interpolation", true);
     ConfigEntry<float> turbo_speed        = CONFIG_ENTRY("turbo_speed", 2.0f);
+    ConfigEntry<int>   shadow_quality     = CONFIG_ENTRY("shadow_quality", 1);
 
     auto entries() {
         return std::tie(
@@ -237,7 +238,8 @@ struct DisplayConfig {
             vsync,
             scale_menus,
             frame_interpolation,
-            turbo_speed
+            turbo_speed,
+            shadow_quality
         );
     }
 };

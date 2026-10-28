@@ -1366,6 +1366,19 @@ void dMenuCust_Settings_c::scaleForAspect() {
     mpBackScreen->scale(1.0f, 1.0f);
     mpBackScreen->translate(0.0f, 0.0f);
 
+    const f32 rowInv = Config::display.scale_menus ? mDoGph_gInf_c::getInvScale() : 1.0f;
+    constexpr int lastSlot = MENU_VISIBLE_SLOTS - 1;
+    for (int j = 0; j < 2; j++) {
+        mpValueTb[lastSlot][j]->setBasePosition(J2DBasePosition_4);
+        mpValueTb[lastSlot][j]->scale(rowInv, 1.0f);
+    }
+    for (int j = 0; j < 4; j++) {
+        if (mpValueNeighborTb[lastSlot][j] != nullptr) {
+            mpValueNeighborTb[lastSlot][j]->setBasePosition(J2DBasePosition_4);
+            mpValueNeighborTb[lastSlot][j]->scale(rowInv, 1.0f);
+        }
+    }
+
     const f32 counter = 1.0f;
 
     for (u64 tag : { J2D_TAG("t_t00"), J2D_TAG("f_t00"), J2D_TAG("t_t01"),

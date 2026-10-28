@@ -18947,6 +18947,9 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d0 = mpLinkHandModel->getModelData()->getMaterialNodePointer(var_r30)->getShape();
         mpLinkHandModel->setAnmMtx(1, mpLinkModel->getAnmMtx(9));
+#if PLATFORM_PC
+        cr::interp::bindModelJoint(mpLinkHandModel, 1, mpLinkModel, 9);
+#endif
     }
 
     if (var_r30 == 0xFB) {
@@ -18966,6 +18969,9 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d4 = mpLinkHandModel->getModelData()->getMaterialNodePointer(var_r29)->getShape();
         mpLinkHandModel->setAnmMtx(2, mpLinkModel->getAnmMtx(0xE));
+#if PLATFORM_PC
+        cr::interp::bindModelJoint(mpLinkHandModel, 2, mpLinkModel, 0xE);
+#endif
     }
 
     if (var_r29 == 0xFB) {
