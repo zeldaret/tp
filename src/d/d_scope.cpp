@@ -9,6 +9,12 @@
 #include "m_Do/m_Do_graphic.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/ortho.hpp"
+#include "cr/core/render/render.hpp"
+#include <algorithm>
+#endif
+
 typedef void (dScope_c::*initFunc)();
 initFunc init_process[] = {
     &dScope_c::open_init,
@@ -130,6 +136,17 @@ int dScope_c::_execute(u32) {
 
 void dScope_c::draw() {
     dComIfGp_getCurrentGrafPort()->setup2D();
+
+    f32 minX = mDoGph_gInf_c::getMinXF();
+    f32 maxX = mDoGph_gInf_c::getMaxXF();
+#if PLATFORM_PC
+    const f32 wideW = FB_HEIGHT_BASE * std::max(static_cast<f32>(mDoGph_gInf_c::getAspect()), static_cast<f32>(cr::render::BASE_GAME_RATIO));
+    minX = (FB_WIDTH_BASE - wideW) / 2.0f;
+    maxX = minX + wideW;
+    J2DOrthoGraph wideGraph(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, -1.0f, 1.0f);
+    wideGraph.setOrtho(minX, mDoGph_gInf_c::getMinYF(), wideW, mDoGph_gInf_c::getHeightF(), 100000.0f, -100000.0f);
+    cr::render::ortho::fullWidthOrtho(&wideGraph);
+#endif
     f32 temp_f1 = mScale;
     f32 temp_f31 = mWidth * temp_f1;
     f32 temp_f30 = mHeight * temp_f1;
@@ -138,7 +155,7 @@ void dScope_c::draw() {
     if (dComIfGp_checkPlayerStatus0(0, 0x1000)) {
         J2DDrawLine(FB_WIDTH_BASE / 2, mDoGph_gInf_c::getMinYF(), FB_WIDTH_BASE / 2,
                     mDoGph_gInf_c::getMaxYF(), JUtility::TColor(255, 0, 0, alpha), 6);
-        J2DDrawLine(mDoGph_gInf_c::getMinXF(), FB_HEIGHT_BASE / 2, mDoGph_gInf_c::getMaxXF(),
+        J2DDrawLine(minX, FB_HEIGHT_BASE / 2, maxX,
                     FB_HEIGHT_BASE / 2, JUtility::TColor(255, 0, 0, alpha), 6);
     }
 
@@ -155,17 +172,20 @@ void dScope_c::draw() {
     mpWipeTex->draw(temp_f29, FB_HEIGHT_BASE / 2, temp_f31, temp_f30, false, true, false);
     mpWipeTex->draw(FB_WIDTH_BASE / 2, FB_HEIGHT_BASE / 2, temp_f31, temp_f30, true, true, false);
 
-    mpBlackTex->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
-                     mDoGph_gInf_c::getWidthF(), temp_f27 - mDoGph_gInf_c::getMinYF(), false, false,
+    mpBlackTex->draw(minX, mDoGph_gInf_c::getMinYF(),
+                     maxX - minX, temp_f27 - mDoGph_gInf_c::getMinYF(), false, false,
                      false);
-    mpBlackTex->draw(mDoGph_gInf_c::getMinXF(), temp_f26, mDoGph_gInf_c::getWidthF(),
+    mpBlackTex->draw(minX, temp_f26, maxX - minX,
                      mDoGph_gInf_c::getMaxYF() - temp_f26, false, false, false);
-    mpBlackTex->draw(mDoGph_gInf_c::getMinXF(), temp_f27, temp_f29 - mDoGph_gInf_c::getMinXF(),
+    mpBlackTex->draw(minX, temp_f27, temp_f29 - minX,
                      temp_f26 - temp_f27, false, false, false);
-    mpBlackTex->draw(temp_f28, temp_f27, mDoGph_gInf_c::getMaxXF() - temp_f28, temp_f26 - temp_f27,
+    mpBlackTex->draw(temp_f28, temp_f27, maxX - temp_f28, temp_f26 - temp_f27,
                      false, false, false);
-}
 
+#if PLATFORM_PC
+    cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
+}
 
 bool dScope_c::isDead() {
     return mIsDead != false ? 1 : 0;
