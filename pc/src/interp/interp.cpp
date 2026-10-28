@@ -58,6 +58,10 @@ bool isReplayDraw() {
     return state().replay;
 }
 
+unsigned ticksThisDraw() {
+    return state().drawTicks;
+}
+
 float drawAlpha() {
     State& rState = state();
     return rState.enabled.load(std::memory_order_relaxed) ? rState.drawAlpha : 1.0f;
@@ -75,6 +79,7 @@ void requestSync(unsigned ticks) {
 
 void beginTick() {
     State& rState = state();
+    rState.pendingTicks++;
     applyPendingEnable(rState);
     if (!rState.enabled.load(std::memory_order_relaxed)) {
         return;
@@ -115,6 +120,8 @@ void beginDraw(float alpha, bool ticked) {
     applyPendingEnable(rState);
     rState.drawAlpha = rState.syncLastTick >= rState.tick ? 1.0f : alpha;
     rState.replay = !ticked;
+    rState.drawTicks = rState.pendingTicks;
+    rState.pendingTicks = 0;
     rState.drawing = rState.enabled.load(std::memory_order_relaxed);
     rState.pane.calls.clear();
     rState.pane.localCalls.clear();

@@ -18,6 +18,7 @@ void beginDraw(float alpha, bool ticked);
 void endDraw();
 
 bool isReplayDraw();
+unsigned ticksThisDraw();
 float drawAlpha();
 
 void setItem3DList(bool active);
