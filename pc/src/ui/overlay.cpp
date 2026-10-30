@@ -113,7 +113,7 @@ namespace cr::ui {
         if (!config_.bundleCachePath.empty())
             info.bundleCachePath = config_.bundleCachePath.string();
 
-        router_ = std::make_unique<BridgeRouter>();
+        router_ = std::make_unique<bridge::Router>();
         info.router = router_.get();
 
         host_ = std::make_unique<creact::Host>(info);
@@ -153,7 +153,7 @@ namespace cr::ui {
         visible_ = visible;
         if (!visible_) {
             if (router_)
-                router_->cancelRebind();
+                router_->cancelCapture();
             settings::save();
         }
         if (host_) {
@@ -253,7 +253,7 @@ namespace cr::ui {
 
         if (router_ && router_->capturingInput() && isCaptureInput(ev)) {
             if (isEscapeEvent(ev, config_.toggleKey))
-                router_->cancelRebind();
+                router_->cancelCapture();
             return;
         }
 

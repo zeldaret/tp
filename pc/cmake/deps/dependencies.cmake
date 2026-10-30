@@ -50,6 +50,11 @@ if(CR_UI_CREACT)
         GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
         DOWNLOAD_ONLY YES
     )
+    CPMAddPackage(
+        NAME nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        DOWNLOAD_ONLY YES
+    )
 endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)

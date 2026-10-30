@@ -1,7 +1,7 @@
 #ifndef CR_UI_OVERLAY_HPP
 #define CR_UI_OVERLAY_HPP
 
-#include "cr/ui/bridge_router.hpp"
+#include "cr/ui/bridge/router.hpp"
 #include "cr/ui/creact_backend.hpp"
 
 #include "rainfall/render/rf/renderer.h"
@@ -59,6 +59,7 @@ namespace cr::ui {
         float frameIntervalSeconds() const { return frameInterval_; }
 
         bool opened() const { return host_ != nullptr; }
+        const std::filesystem::path &assetsRoot() const { return config_.assetsRoot; }
         const char *error() const { return error_.c_str(); }
         SurfaceMetrics metrics() const { return metrics_; }
 
@@ -86,7 +87,7 @@ namespace cr::ui {
 
         static bool isMenuOpen();
 
-        std::unique_ptr<BridgeRouter> router_;
+        std::unique_ptr<bridge::Router> router_;
         std::unique_ptr<creact::Host> host_;
         std::string error_;
         Config config_{};
