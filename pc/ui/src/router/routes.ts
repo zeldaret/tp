@@ -1,0 +1,13 @@
+import { ERoute } from "@/types/router";
+import type { TRouteScreen } from "@/types/router";
+import { MainMenu } from "@/screens/mainMenu/MainMenu";
+import { PressStart } from "@/screens/pressStart/PressStart";
+import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
+import { StudioSplash } from "@/screens/studioSplash/StudioSplash";
+
+export const ROUTES: readonly TRouteScreen[] = [
+  { route: ERoute.Rainfall, screen: RainfallSplash },
+  { route: ERoute.Studio, screen: StudioSplash },
+  { route: ERoute.Menu, screen: MainMenu },
+  { route: ERoute.Title, screen: PressStart },
+];
