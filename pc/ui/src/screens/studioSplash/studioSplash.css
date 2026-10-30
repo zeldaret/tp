@@ -1,0 +1,52 @@
+@keyframes studioSplashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.studioSplash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #000000;
+}
+
+.studioSplashContent {
+  flex-direction: column;
+  align-items: center;
+  animation: studioSplashFadeIn 700ms ease-out both;
+}
+
+.studioSplashBy {
+  font-family: Default-Regular;
+  font-size: 13px;
+  letter-spacing: 10px;
+  color: rgba(229, 231, 235, 0.72);
+}
+
+.studioSplashWordmark {
+  width: 440px;
+  height: 69px;
+  margin-top: 28px;
+  color: #f3e6c2;
+  filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.55));
+}
+
+.studioSplashBlackout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: #000000;
+  pointer-events: none;
+  animation: studioSplashFadeIn 900ms ease-in both;
+}

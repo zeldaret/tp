@@ -32,8 +32,6 @@ export function RainfallSplash({ onFinish }: IRainfallSplashProps) {
     if (event.type === EBridgeEvent.InputConfirm) finish();
   });
 
-  useEffect(() => () => bridge.dispatch({ type: EDispatchType.AudioStop }), [bridge]);
-
   useEffect(() => {
     if (!warm) return;
     const audio = setTimeout(() => bridge.dispatch({ type: EDispatchType.AudioPlay, track: ETrack.Splash }), AUDIO_DELAY_MS);
