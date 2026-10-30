@@ -11,12 +11,48 @@ float ratePitch = 0.0f;
 float smoothYaw = 0.0f;
 float smoothPitch = 0.0f;
 Uint64 lastTimestampNs = 0;
+Uint64 lastAccelNs = 0;
+float gravity[3] = {0.0f, 0.0f, 0.0f};
+bool haveGravity = false;
+
+float worldYawRate(const float* gyro) {
+    float mag = std::sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1] + gravity[2] * gravity[2]);
+    if (!haveGravity || mag < 1.0f) {
+        return gyro[1];
+    }
+    return (gyro[0] * gravity[0] + gyro[1] * gravity[1] + gyro[2] * gravity[2]) / mag;
+}
+
+void processAccel(const SDL_GamepadSensorEvent& sensor) {
+    float dt = lastAccelNs > 0 ? (float)(sensor.sensor_timestamp - lastAccelNs) * 1e-9f : 0.0f;
+    lastAccelNs = sensor.sensor_timestamp;
+
+    if (!haveGravity || dt <= 0.0f || dt > 0.5f) {
+        gravity[0] = sensor.data[0];
+        gravity[1] = sensor.data[1];
+        gravity[2] = sensor.data[2];
+        haveGravity = true;
+        return;
+    }
+
+    float alpha = 1.0f - std::exp(-dt * 6.0f);
+    for (int i = 0; i < 3; i++) {
+        gravity[i] += (sensor.data[i] - gravity[i]) * alpha;
+    }
+}
 }
 
 namespace cr::input::gyro {
 void processEvent(void* event) {
     const SDL_Event* e = static_cast<const SDL_Event*>(event);
-    if (e->type != SDL_EVENT_GAMEPAD_SENSOR_UPDATE || e->gsensor.sensor != SDL_SENSOR_GYRO) {
+    if (e->type != SDL_EVENT_GAMEPAD_SENSOR_UPDATE) {
+        return;
+    }
+    if (e->gsensor.sensor == SDL_SENSOR_ACCEL) {
+        processAccel(e->gsensor);
+        return;
+    }
+    if (e->gsensor.sensor != SDL_SENSOR_GYRO) {
         return;
     }
 
@@ -24,7 +60,7 @@ void processEvent(void* event) {
                                    : 1.0f / 60.0f;
     lastTimestampNs = e->gsensor.sensor_timestamp;
 
-    float yaw = e->gsensor.data[1];
+    float yaw = worldYawRate(e->gsensor.data);
     float pitch = e->gsensor.data[0];
     if (!Config::input.gyro_invert_x) {
         yaw = -yaw;
@@ -64,10 +100,14 @@ void tick() {
     }
     for (int i = 0; i < count; i++) {
         SDL_Gamepad* pad = SDL_GetGamepadFromID(ids[i]);
-        if (pad && SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO) &&
-            !SDL_GamepadSensorEnabled(pad, SDL_SENSOR_GYRO))
-        {
+        if (!pad) {
+            continue;
+        }
+        if (SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO) && !SDL_GamepadSensorEnabled(pad, SDL_SENSOR_GYRO)) {
             SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_GYRO, true);
+        }
+        if (SDL_GamepadHasSensor(pad, SDL_SENSOR_ACCEL) && !SDL_GamepadSensorEnabled(pad, SDL_SENSOR_ACCEL)) {
+            SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_ACCEL, true);
         }
     }
     SDL_free(ids);
