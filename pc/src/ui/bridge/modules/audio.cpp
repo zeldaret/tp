@@ -9,8 +9,25 @@ CR_FILENAME_LOGGER();
 
 namespace cr::ui::bridge {
     namespace {
-        const std::map<std::string, std::string, std::less<>> kTracks = {
-            {"splash", "music/rainfallSplash.ogg"},
+        constexpr float kSoundGain = 0.7f;
+
+        struct Track {
+            const char *file;
+            float gain;
+            bool loop;
+        };
+
+        const std::map<std::string, Track, std::less<>> kTracks = {
+            {"splash", {"music/rainfallSplash.ogg", 0.8f, false}},
+            {"menu", {"music/mainMenu.ogg", 0.6f, true}},
+            {"rain", {"music/rainAndFire.ogg", 0.5f, true}},
+            {"bells", {"music/bells.ogg", 0.5f, true}},
+        };
+
+        const std::map<std::string, std::string, std::less<>> kSounds = {
+            {"hover", "sfx/hover.ogg"},
+            {"click", "sfx/click.ogg"},
+            {"start", "sfx/startGame.ogg"},
         };
 
         class Audio final : public Module {
@@ -18,6 +35,11 @@ namespace cr::ui::bridge {
             Audio() {
                 on("audio/play", &Audio::play);
                 on("audio/stop", &Audio::stop);
+                on("audio/sound", &Audio::sound);
+            }
+
+            void tick(float dt) override {
+                tickAudio(dt);
             }
 
         private:
@@ -28,11 +50,25 @@ namespace cr::ui::bridge {
                     LOG_WARN("audio/play: unknown track {}", name);
                     return;
                 }
-                playTrack(overlay().assetsRoot() / track->second);
+                playTrack(name, overlay().assetsRoot() / track->second.file, track->second.gain, track->second.loop);
             }
 
-            static void stop(const Json &) {
-                stopTrack();
+            static void stop(const Json &message) {
+                const float fadeSeconds = message.value("fadeMs", 0.0f) / 1000.0f;
+                if (message.contains("track"))
+                    stopTrack(message.value("track", ""), fadeSeconds);
+                else
+                    stopTracks(fadeSeconds);
+            }
+
+            static void sound(const Json &message) {
+                const std::string name = message.value("sound", "");
+                const auto file = kSounds.find(name);
+                if (file == kSounds.end()) {
+                    LOG_WARN("audio/sound: unknown sound {}", name);
+                    return;
+                }
+                playSound(overlay().assetsRoot() / file->second, kSoundGain);
             }
         };
 
