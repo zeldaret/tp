@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useBridgeEvent } from "creact";
-import { EBridgeEvent, EDispatchType, ETrack } from "@/types/bridge";
+import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
-import { useAppBridge } from "@/bridge/useAppBridge";
-import { useWarmFrame } from "@/hooks/useWarmFrame";
+import { ERoute } from "@/types/router";
+import { useDelayedTrack, useTimeout, useWarmFrame } from "@/hooks";
+import { useRouter } from "@/router/routerContext";
 import { Rain } from "@/parts/rainfallSplash/Rain";
 import { SquaresL } from "@/parts/rainfallSplash/SquaresL";
 import "./rainfallSplash.css";
@@ -13,34 +14,24 @@ const FADE_IN_MS = 1000;
 const HOLD_MS = 8000;
 const RAIN_COUNT = 180;
 
-export interface IRainfallSplashProps {
-  onFinish: () => void;
-}
-
-export function RainfallSplash({ onFinish }: IRainfallSplashProps) {
-  const bridge = useAppBridge();
+export function RainfallSplash() {
+  const router = useRouter();
   const warm = useWarmFrame();
   const finishedRef = useRef(false);
 
-  const finish = useCallback(() => {
+  const finish = (): void => {
     if (finishedRef.current) return;
+
     finishedRef.current = true;
-    onFinish();
-  }, [onFinish]);
+    router.replace(ERoute.Studio);
+  };
 
   useBridgeEvent<TEvent>((event) => {
     if (event.type === EBridgeEvent.InputConfirm) finish();
   });
 
-  useEffect(() => {
-    if (!warm) return;
-    const audio = setTimeout(() => bridge.dispatch({ type: EDispatchType.AudioPlay, track: ETrack.Splash }), AUDIO_DELAY_MS);
-    const hold = setTimeout(finish, HOLD_MS);
-    return () => {
-      clearTimeout(audio);
-      clearTimeout(hold);
-    };
-  }, [warm, bridge, finish]);
+  useDelayedTrack(ETrack.Splash, AUDIO_DELAY_MS, warm);
+  useTimeout(finish, HOLD_MS, warm);
 
   return (
     <box className="rainfallSplash" onClick={finish}>

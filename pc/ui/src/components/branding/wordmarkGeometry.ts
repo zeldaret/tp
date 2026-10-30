@@ -2,6 +2,8 @@ import type { TWordmarkStroke } from "@/types/wordmark";
 
 export const WORDMARK_VIEW_BOX = "-20 -30 5090.5 800";
 
+export const WORDMARK_ASPECT = 5090.5 / 800;
+
 export const WORDMARK_DURATION_MS = 3600;
 
 export const WORDMARK_STROKE_WIDTH = 172;
