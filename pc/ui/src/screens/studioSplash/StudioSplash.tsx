@@ -1,48 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useBridgeEvent } from "creact";
-import { EBridgeEvent, EDispatchType } from "@/types/bridge";
+import { EBridgeEvent, EDispatchType, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
+import { ERoute } from "@/types/router";
 import { useAppBridge } from "@/bridge/useAppBridge";
-import { Wordmark } from "@/parts/studioSplash/Wordmark";
+import { useTimeout } from "@/hooks";
+import { useRouter } from "@/router/routerContext";
+import { Wordmark } from "@/components/branding/Wordmark";
 import "./studioSplash.css";
 
 const HOLD_MS = 1400;
 const FADE_OUT_MS = 900;
 
-export interface IStudioSplashProps {
-  onFinish: () => void;
-}
-
-export function StudioSplash({ onFinish }: IStudioSplashProps) {
+export function StudioSplash() {
   const bridge = useAppBridge();
+  const router = useRouter();
   const [written, setWritten] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const finishedRef = useRef(false);
 
-  const leave = useCallback(() => setLeaving(true), []);
+  const leave = (): void => setLeaving(true);
+
+  const finish = (): void => {
+    bridge.dispatch({ type: EDispatchType.AudioPlay, track: ETrack.Rain });
+    router.replace(ERoute.Title);
+  };
+
   const markWritten = useCallback(() => setWritten(true), []);
 
-  useEffect(() => () => bridge.dispatch({ type: EDispatchType.AudioStop }), [bridge]);
+  useEffect(() => () => bridge.dispatch({ type: EDispatchType.AudioStop, track: ETrack.Splash }), [bridge]);
 
   useBridgeEvent<TEvent>((event) => {
     if (event.type === EBridgeEvent.InputConfirm) leave();
   });
 
-  useEffect(() => {
-    if (!written) return;
-    const hold = setTimeout(leave, HOLD_MS);
-    return () => clearTimeout(hold);
-  }, [written, leave]);
-
-  useEffect(() => {
-    if (!leaving) return;
-    const fade = setTimeout(() => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      onFinish();
-    }, FADE_OUT_MS);
-    return () => clearTimeout(fade);
-  }, [leaving, onFinish]);
+  useTimeout(leave, HOLD_MS, written);
+  useTimeout(finish, FADE_OUT_MS, leaving);
 
   return (
     <box className="studioSplash" onClick={leave}>
