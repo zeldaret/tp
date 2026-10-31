@@ -1,14 +1,34 @@
 import type { CrBridge } from "creact";
+import type { TSaveFile } from "./saves";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
   AudioStop = "audio/stop",
+  AudioSound = "audio/sound",
   GameStart = "game/start",
+  GameExit = "game/exit",
+  SystemOpen = "system/open",
 }
 
 export enum ETrack {
   Splash = "splash",
+  Menu = "menu",
+  Rain = "rain",
+  Bells = "bells",
 }
+
+export enum ESound {
+  Hover = "hover",
+  Click = "click",
+  Start = "start",
+}
+
+export type TUiSound = {
+  play: (sound: ESound) => void;
+  hover: () => void;
+  click: () => void;
+  start: () => void;
+};
 
 export enum EStartMode {
   New = "new",
@@ -16,15 +36,46 @@ export enum EStartMode {
   Load = "load",
 }
 
+export enum ESystemTarget {
+  Mods = "mods",
+  TexturePacks = "texturepacks",
+}
+
 export enum EBridgeEvent {
   InputConfirm = "input/confirm",
+  InputEscape = "input/escape",
+}
+
+export enum EBridgeQuery {
+  SavesList = "saves/list",
+  InputController = "input/controller",
+  BootState = "boot/state",
 }
 
 export type TCommand =
   | { type: EDispatchType.AudioPlay; track: ETrack }
-  | { type: EDispatchType.AudioStop }
-  | { type: EDispatchType.GameStart; mode: EStartMode; file?: string; slot?: number };
+  | { type: EDispatchType.AudioStop; track?: ETrack; fadeMs?: number }
+  | { type: EDispatchType.AudioSound; sound: ESound }
+  | { type: EDispatchType.GameStart; mode: EStartMode; file?: string; slot?: number }
+  | { type: EDispatchType.GameExit }
+  | { type: EDispatchType.SystemOpen; target: ESystemTarget };
 
-export type TEvent = { type: EBridgeEvent.InputConfirm };
+export type TEvent = { type: EBridgeEvent.InputConfirm } | { type: EBridgeEvent.InputEscape };
 
-export type TBridge = CrBridge<TCommand, TEvent>;
+export type TControllerInfo = {
+  connected: boolean;
+  name: string;
+};
+
+export type TBootState = {
+  phase: string;
+  version: string;
+};
+
+export interface IBridgeQueries {
+  [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] };
+  [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
+  [EBridgeQuery.BootState]: { req: void; res: TBootState };
+}
+
+export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

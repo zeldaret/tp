@@ -8,3 +8,9 @@ export type TViewport = {
   width: number;
   height: number;
 };
+
+export type TUiScale = {
+  screen: TViewport;
+  scale: number;
+  px: (basePixels: number) => number;
+};

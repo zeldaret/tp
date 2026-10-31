@@ -1,4 +1,3 @@
-import type { TViewport } from "./engine";
 import type { TBox } from "./layout";
 
 export type TLockupAnchor = {
@@ -13,8 +12,6 @@ export type TLockupPose = {
 };
 
 export type TPressStartLayout = {
-  u: number;
-  screen: TViewport;
   rest: TLockupPose;
   raised: TLockupPose;
   promptTop: number;
