@@ -1,0 +1,117 @@
+@keyframes goldSlabRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes goldSlabPress {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes goldFrameArcTopLeft {
+  from {
+    transform: translate(-2px, -2px);
+  }
+  to {
+    transform: translate(-6px, -6px);
+  }
+}
+
+@keyframes goldFrameArcTopRight {
+  from {
+    transform: translate(2px, -2px);
+  }
+  to {
+    transform: translate(6px, -6px);
+  }
+}
+
+@keyframes goldFrameArcBottomLeft {
+  from {
+    transform: translate(-2px, 2px);
+  }
+  to {
+    transform: translate(-6px, 6px);
+  }
+}
+
+@keyframes goldFrameArcBottomRight {
+  from {
+    transform: translate(2px, 2px);
+  }
+  to {
+    transform: translate(6px, 6px);
+  }
+}
+
+.goldSlabHit {
+  position: relative;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  pointer-events: auto;
+  animation: goldSlabRise 520ms ease-out 0s 1 both;
+}
+
+.goldSlab {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.goldSlabPress {
+  animation: goldSlabPress 300ms ease-out 0s 1 both;
+}
+
+.goldFrameSkin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.goldFrameArcs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.goldFrameArc {
+  position: absolute;
+}
+
+.goldFrameArcPulseTopLeft {
+  animation: goldFrameArcTopLeft 1.2s ease-in-out infinite alternate;
+}
+
+.goldFrameArcPulseTopRight {
+  animation: goldFrameArcTopRight 1.2s ease-in-out infinite alternate;
+}
+
+.goldFrameArcPulseBottomLeft {
+  animation: goldFrameArcBottomLeft 1.2s ease-in-out infinite alternate;
+}
+
+.goldFrameArcPulseBottomRight {
+  animation: goldFrameArcBottomRight 1.2s ease-in-out infinite alternate;
+}
