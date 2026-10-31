@@ -1,5 +1,10 @@
+import { UiScaleProvider } from "@/engine/UiScaleProvider";
 import { Router } from "@/router/Router";
 
 export function App() {
-  return <Router />;
+  return (
+    <UiScaleProvider>
+      <Router />
+    </UiScaleProvider>
+  );
 }
