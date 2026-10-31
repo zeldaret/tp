@@ -1,0 +1,89 @@
+@keyframes menuDividerDown {
+  from {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes menuDividerUp {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes menuDividerRuleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.menuDividers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.menuDivider {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+}
+
+.menuDividerTop {
+  top: 0;
+  animation: menuDividerDown 750ms ease-out 200ms 1 both;
+}
+
+.menuDividerBottom {
+  bottom: 0;
+  animation: menuDividerUp 750ms ease-out 200ms 1 both;
+}
+
+.menuDividerFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.menuDividerFillTop {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(8, 7, 4, 0.42) 70%, rgba(30, 27, 18, 0.3) 100%);
+}
+
+.menuDividerFillBottom {
+  background: linear-gradient(180deg, rgba(30, 27, 18, 0.3) 0%, rgba(8, 7, 4, 0.45) 30%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.menuDividerRule {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(201, 168, 76, 0.15) 0%, rgba(201, 168, 76, 0.95) 18%, rgba(201, 168, 76, 0.95) 82%, rgba(201, 168, 76, 0.15) 100%);
+  animation: menuDividerRuleDraw 900ms ease-out 420ms 1 both;
+}
+
+.menuDividerFaint {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(201, 168, 76, 0.3) 30%, rgba(201, 168, 76, 0.3) 70%, rgba(0, 0, 0, 0) 100%);
+  animation: menuDividerRuleDraw 900ms ease-out 420ms 1 both;
+}

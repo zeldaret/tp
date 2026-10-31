@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CrNodeHandle } from "creact";
 import type { TLockupFrame, TPressStartLayout } from "@/types/pressStart";
 import { hasDirectEngine, setDirectProps } from "@/engine/directProps";
+import { useUiScale } from "@/hooks";
 import { flightFrame, flightProps, restingFrame } from "./lockupFlight";
 import "./titleLockup.css";
 
@@ -74,18 +75,18 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
     };
   }, [raised]);
 
-  const { u } = layout;
+  const { px } = useUiScale();
   const frame = frameRef.current;
-  const titleFont = 124 * u;
-  const titleSpacing = 20 * u;
-  const subtitleFont = 28 * u;
-  const subtitleSpacing = 30 * u;
-  const rule = { width: Math.round(150 * u), height: Math.max(1, Math.round(u)) };
+  const titleFont = px(124);
+  const titleSpacing = px(20);
+  const subtitleFont = px(28);
+  const subtitleSpacing = px(30);
+  const rule = { width: px(150), height: Math.max(1, px(1)) };
   const diamond = {
-    width: Math.round(9 * u),
-    height: Math.round(9 * u),
-    marginLeft: Math.round(18 * u),
-    marginRight: Math.round(18 * u),
+    width: px(9),
+    height: px(9),
+    marginLeft: px(18),
+    marginRight: px(18),
   };
   const word = { fontSize: titleFont, letterSpacing: titleSpacing, paddingLeft: titleSpacing };
 
@@ -101,7 +102,7 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
         <image
           className={startRaised ? "titleLockupCrest" : "titleLockupCrest titleLockupCrestIn"}
           src="images/wolf.png"
-          style={{ filter: `drop-shadow(0 0 ${Math.round(26 * u)}px #c9a84c)` }}
+          style={{ filter: `drop-shadow(0 0 ${px(26)}px #c9a84c)` }}
         />
       </box>
       <box
@@ -112,12 +113,12 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
         style={{ ...frame.words, opacity: frame.wordsOpacity }}
       >
         <box className={startRaised ? "titleLockupWords" : "titleLockupWords titleLockupWordsIn"}>
-          <box className="titleLockupTitle" style={{ width: Math.round(1200 * u), height: Math.round(150 * u) }}>
+          <box className="titleLockupTitle" style={{ width: px(1200), height: px(150) }}>
             <text
               className="titleLockupWord"
               style={{
                 ...word,
-                textShadow: `0 0 ${Math.round(46 * u)}px rgba(201, 168, 76, 0.55), 0 ${Math.round(2 * u)}px 0 rgba(0, 0, 0, 0.6)`,
+                textShadow: `0 0 ${px(46)}px rgba(201, 168, 76, 0.55), 0 ${px(2)}px 0 rgba(0, 0, 0, 0.6)`,
               }}
             >
               {courage_title}
@@ -125,13 +126,13 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
             <box className="titleLockupGlint">
               <text
                 className="titleLockupWord titleLockupWordLit"
-                style={{ ...word, textShadow: `0 0 ${Math.round(8 * u)}px rgba(255, 255, 255, 0.75)` }}
+                style={{ ...word, textShadow: `0 0 ${px(8)}px rgba(255, 255, 255, 0.75)` }}
               >
                 {courage_title}
               </text>
             </box>
           </box>
-          <box className="titleLockupSubtitleRow" style={{ marginTop: Math.round(14 * u) }}>
+          <box className="titleLockupSubtitleRow" style={{ marginTop: px(14) }}>
             <box className="titleLockupRuleLeft" style={rule} />
             <box className="titleLockupDiamond" style={diamond} />
             <text

@@ -1,0 +1,33 @@
+@keyframes mainMenuFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.mainMenu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1d1b12 0%, #16140e 50%, #0e0d09 100%);
+}
+
+.mainMenuLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.mainMenuLeaving {
+  animation: mainMenuFadeOut 450ms ease-in 0s 1 both;
+}

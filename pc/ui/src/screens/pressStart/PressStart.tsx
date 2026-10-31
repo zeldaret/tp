@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { EDispatchType, ETrack } from "@/types/bridge";
 import { ERoute } from "@/types/router";
 import { useAppBridge } from "@/bridge/useAppBridge";
-import { useAnyKey, useReadyAfter, useUiSound, useViewport } from "@/hooks";
+import { useAnyKey, useReadyAfter, useUiScale, useUiSound } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { Backdrop } from "@/components/backgrounds/Backdrop";
 import { TitleFooter } from "@/parts/pressStart/TitleFooter";
@@ -25,11 +25,11 @@ export function PressStart() {
   const bridge = useAppBridge();
   const router = useRouter();
   const { leaving, entering } = router;
-  const screen = useViewport();
+  const { screen, scale } = useUiScale();
   const sound = useUiSound();
   const ready = useReadyAfter(inputDelayMS);
   const [fromMenu] = useState(entering);
-  const layout = pressStartLayout(screen);
+  const layout = pressStartLayout(screen, scale);
   const listening = ready && !leaving && !entering;
 
   useEffect(() => {

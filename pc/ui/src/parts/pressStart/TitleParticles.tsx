@@ -2,9 +2,8 @@ import { memo, useEffect, useRef, useState } from "react";
 import type { CrNodeHandle } from "creact";
 import type { TTitleParticle } from "@/types/pressStart";
 import { hasDirectEngine, setDirectProps } from "@/engine/directProps";
-import { useViewport } from "@/hooks";
+import { useUiScale } from "@/hooks";
 import { particleTransform, spawnParticle, stepParticle } from "./particleMotion";
-import { pressStartLayout } from "./pressStartLayout";
 import "./titleParticles.css";
 
 const particleCount = 30;
@@ -13,8 +12,7 @@ const emeraldColor = "#5bcfaf"; // Leave here for now since i expect this to get
 const goldColor = "#c9a84c";
 
 export const TitleParticles = memo(function TitleParticles() {
-  const screen = useViewport();
-  const scale = pressStartLayout(screen).u;
+  const { screen, scale } = useUiScale();
   const particlesRef = useRef<TTitleParticle[]>([]);
 
   if (particlesRef.current.length !== particleCount) {

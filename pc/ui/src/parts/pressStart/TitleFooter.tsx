@@ -1,5 +1,5 @@
 import type { TPressStartLayout } from "@/types/pressStart";
-import { useGameVersion, useInputMethod } from "@/hooks";
+import { useGameVersion, useInputMethod, useUiScale } from "@/hooks";
 import { ButtonGlyph } from "@/components/buttons/ButtonGlyph";
 import { CONFIRM_BACK_PROMPTS } from "@/components/buttons/prompts";
 import { Wordmark } from "@/components/branding/Wordmark";
@@ -14,9 +14,10 @@ export interface ITitleFooterProps {
 export function TitleFooter({ layout, leaving }: ITitleFooterProps) {
   const version = useGameVersion();
   const method = useInputMethod();
+  const { screen, px } = useUiScale();
   const confirm = CONFIRM_BACK_PROMPTS[method][0];
 
-  const { u, screen, promptFont, cornerFont } = layout;
+  const { promptFont, cornerFont } = layout;
   const spacing = promptFont * 0.5;
   const glyphGap = promptFont * 0.4;
   const markHeight = Math.round(cornerFont * 1.5);
@@ -34,7 +35,7 @@ export function TitleFooter({ layout, leaving }: ITitleFooterProps) {
           </text>
           {confirm && (
             <box style={{ marginLeft: glyphGap, marginRight: glyphGap + spacing }}>
-              <ButtonGlyph kind={confirm.kind} text={confirm.text} size={Math.round(28 * u)} />
+              <ButtonGlyph kind={confirm.kind} text={confirm.text} size={px(28)} />
             </box>
           )}
           <text className="titleFooterPromptText" style={prompt}>

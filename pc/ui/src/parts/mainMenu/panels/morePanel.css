@@ -1,0 +1,52 @@
+@keyframes morePanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.morePanel {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+  animation: morePanelIn 480ms ease-out 0s 1 both;
+}
+
+.morePanelFrame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-style: solid;
+  border-color: rgba(214, 202, 166, 0.6);
+  background: linear-gradient(180deg, #24211a 0%, #171510 100%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.morePanelInner {
+  position: absolute;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(201, 168, 76, 0.35);
+}
+
+.morePanelCrest {
+  position: absolute;
+  opacity: 0.1;
+}
+
+.morePanelTitle {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+}
+
+.morePanelSlabs {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}

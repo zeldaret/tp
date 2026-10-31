@@ -2,8 +2,6 @@ import type { TViewport } from "@/types/engine";
 import type { TBox } from "@/types/layout";
 import type { TLockupAnchor, TLockupPose, TPressStartLayout } from "@/types/pressStart";
 
-const DESIGN_WIDTH = 1920;
-const DESIGN_HEIGHT = 1080;
 const REST_CENTER_Y = 0.43;
 const LOCKUP_HEIGHT = 400;
 const CREST_SIZE = 140;
@@ -22,35 +20,32 @@ function centeredBox(x: number, y: number, width: number, height: number): TBox 
   return { left, top, width: Math.round(width), height: Math.round(height) };
 }
 
-function pose(anchor: TLockupAnchor, u: number): TLockupPose {
+function pose(anchor: TLockupAnchor, scale: number): TLockupPose {
   const offset = (localY: number): number => (localY - LOCKUP_HEIGHT / 2) * anchor.scale;
   const crestSize = CREST_SIZE * anchor.scale;
 
   return {
     crest: centeredBox(anchor.x, anchor.y + offset(CREST_CENTER_Y), crestSize, crestSize),
-    words: centeredBox(anchor.x, anchor.y + offset(WORDS_CENTER_Y), WORDS_WIDTH * u, WORDS_HEIGHT * u),
+    words: centeredBox(anchor.x, anchor.y + offset(WORDS_CENTER_Y), WORDS_WIDTH * scale, WORDS_HEIGHT * scale),
   };
 }
 
-export function pressStartLayout(screen: TViewport): TPressStartLayout {
-  const u = Math.min(screen.width / DESIGN_WIDTH, screen.height / DESIGN_HEIGHT);
-  const plateHeight = PLATE_HEIGHT * u;
-  const rest: TLockupAnchor = { x: screen.width / 2, y: screen.height * REST_CENTER_Y, scale: u };
+export function pressStartLayout(screen: TViewport, scale: number): TPressStartLayout {
+  const plateHeight = PLATE_HEIGHT * scale;
+  const rest: TLockupAnchor = { x: screen.width / 2, y: screen.height * REST_CENTER_Y, scale };
   const raised: TLockupAnchor = {
-    x: PLATE_LEFT * u + plateHeight * 0.9,
-    y: PLATE_TOP * u + plateHeight / 2,
+    x: PLATE_LEFT * scale + plateHeight * 0.9,
+    y: PLATE_TOP * scale + plateHeight / 2,
     scale: (plateHeight * 1.6) / LOCKUP_HEIGHT,
   };
 
   return {
-    u,
-    screen,
-    rest: pose(rest, u),
-    raised: pose(raised, u),
-    promptTop: Math.round(rest.y + 250 * u),
-    promptFont: 22 * u,
-    cornerFont: 17 * u,
-    cornerInset: Math.round(96 * u * 0.6),
-    cornerBottom: Math.round(34 * u),
+    rest: pose(rest, scale),
+    raised: pose(raised, scale),
+    promptTop: Math.round(rest.y + 250 * scale),
+    promptFont: 22 * scale,
+    cornerFont: 17 * scale,
+    cornerInset: Math.round(96 * scale * 0.6),
+    cornerBottom: Math.round(34 * scale),
   };
 }
