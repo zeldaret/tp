@@ -8,6 +8,7 @@ import { Backdrop } from "@/components/backgrounds/Backdrop";
 import { TitlePlate } from "@/components/panels/TitlePlate";
 import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMoreMenu } from "@/hooks/mainMenu";
 import { MenuDividers, MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
+import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import "./mainMenu.css";
 
 const inputDelayMS = 1500;
@@ -70,6 +71,16 @@ export function MainMenu() {
     nav.focusOn(next);
   };
 
+  const click = (entry: TMenuEntry): void => {
+    if (more.isOpen && !morePanelItems.includes(entry)) return;
+
+    actions.activate(entry);
+  };
+
+  const clickAway = (): void => {
+    if (more.isOpen) more.close(ESound.Click);
+  };
+
   const menu: TMenuContext = {
     save,
     items,
@@ -78,13 +89,13 @@ export function MainMenu() {
     pressed: actions.pressed,
     isFocused: nav.isFocused,
     hover,
-    activate: actions.activate,
+    activate: click,
     closeMore: more.close,
   };
 
   return (
     <MenuContext.Provider value={menu}>
-      <box className="mainMenu">
+      <box className="mainMenu" onClick={clickAway}>
         <Backdrop screen={screen} />
         <MenuDividers />
         <box className={leaving ? "mainMenuLayer mainMenuLeaving" : "mainMenuLayer"}>

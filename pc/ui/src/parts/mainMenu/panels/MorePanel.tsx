@@ -26,7 +26,7 @@ export function MorePanel() {
   const crestSize = px(150);
 
   return (
-    <box className="morePanel" style={{ left: px(685), top: px(28), width, height }}>
+    <box className="morePanel" style={{ left: px(685), top: px(28), width, height }} onClick={(event) => event.stopPropagation()}>
       <box
         className="morePanelFrame"
         style={{
