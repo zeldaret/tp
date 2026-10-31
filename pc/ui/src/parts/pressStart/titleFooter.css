@@ -60,6 +60,7 @@
 
 .titleFooterPromptWrap {
   position: absolute;
+  animation: titleFooterFadeIn 400ms ease-out 0s 1 both;
   left: 0;
   display: flex;
   flex-direction: row;

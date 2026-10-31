@@ -11,7 +11,7 @@ import { TitleParticles } from "@/parts/pressStart/TitleParticles";
 import { pressStartLayout } from "@/parts/pressStart/pressStartLayout";
 import "./pressStart.css";
 
-const inputDelayMS = 900;
+const inputDelayMS = 500;
 const bellFadeMS = 500;
 
 function baseClassName(leaving: boolean, fromMenu: boolean): string {
@@ -61,7 +61,7 @@ export function PressStart() {
         <TitleParticles />
       </box>
       <TitleLockup layout={layout} raised={leaving} startRaised={fromMenu} onSettle={router.settle} />
-      <TitleFooter layout={layout} leaving={leaving} />
+      <TitleFooter layout={layout} leaving={leaving} promptVisible={listening || leaving} />
     </box>
   );
 }
