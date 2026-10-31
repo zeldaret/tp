@@ -1,4 +1,5 @@
 import { GlossyHeart } from "./GlossyHeart";
+import { SaveSlotSkeleton } from "./SaveSlotSkeleton";
 import { useUiScale } from "@/hooks";
 import { useMenu } from "@/hooks/mainMenu/useMenu";
 import "./saveSlot.css";
@@ -29,8 +30,9 @@ function formatPlayTime(hours: number): string {
 }
 
 export function SaveSlot() {
-  const { save } = useMenu();
+  const { save, saveLoading } = useMenu();
   const { px } = useUiScale();
+  if (saveLoading) return <SaveSlotSkeleton />;
   if (!save) return null;
 
   const labelWidth = px(252);

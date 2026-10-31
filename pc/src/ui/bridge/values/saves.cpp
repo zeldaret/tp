@@ -8,6 +8,12 @@ namespace cr::ui::bridge {
         public:
             SaveValues() {
                 answer("saves/list", &SaveValues::list);
+                saves::rescan();
+            }
+
+            void tick(float) override {
+                if (saves::finishScan())
+                    emit({{"type", "saves/changed"}, {"files", Json::parse(saves::listJson())}});
             }
 
         private:

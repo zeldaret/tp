@@ -29,6 +29,7 @@ CR_FILENAME_LOGGER();
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <optional>
 #include <vector>
 
@@ -149,6 +150,8 @@ namespace cr::ui::saves {
         };
 
         PendingLoad sPendingLoad;
+        std::future<std::vector<CardInfo>> sScan;
+        std::optional<std::string> sListJson;
         std::array<u8, SAVEFILE_SIZE> sCardBuffer = {};
 
         fs::path saveFolder() {
@@ -494,23 +497,24 @@ namespace cr::ui::saves {
         }
     } // namespace
 
-    std::string listJson() {
-        rapidjson::StringBuffer buffer;
-        JsonWriter writer(buffer);
-        writeFiles(writer, readCards());
-        return buffer.GetString();
+    void rescan() {
+        if (!sScan.valid())
+            sScan = std::async(std::launch::async, readCards);
     }
 
-    std::string changedEventJson() {
+    bool finishScan() {
+        if (!sScan.valid() || sScan.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+            return false;
+
         rapidjson::StringBuffer buffer;
         JsonWriter writer(buffer);
-        writer.StartObject();
-        writer.Key("type");
-        writer.String("saves/changed");
-        writer.Key("files");
-        writeFiles(writer, readCards());
-        writer.EndObject();
-        return buffer.GetString();
+        writeFiles(writer, sScan.get());
+        sListJson = buffer.GetString();
+        return true;
+    }
+
+    std::string listJson() {
+        return sListJson.value_or("null");
     }
 
     bool hasAny() {

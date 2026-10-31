@@ -15,3 +15,8 @@ export type TSaveFile = {
   filename: string;
   slots: TSaveSlot[];
 };
+
+export type TLatestSave = {
+  loading: boolean;
+  save: TSaveSlot | null;
+};

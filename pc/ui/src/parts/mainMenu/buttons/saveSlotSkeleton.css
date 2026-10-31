@@ -1,0 +1,31 @@
+@keyframes saveSlotSkeletonPulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+.saveSlotSkeleton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.saveSlotSkeletonRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.saveSlotSkeletonLabel {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.saveSlotSkeletonBar {
+  background-color: rgba(235, 228, 205, 0.16);
+  animation: saveSlotSkeletonPulse 900ms ease-in-out 0s infinite alternate both;
+}

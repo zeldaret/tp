@@ -7,9 +7,11 @@
 class scene_class;
 
 namespace cr::ui::saves {
-    std::string listJson();
+    void rescan();
 
-    std::string changedEventJson();
+    bool finishScan();
+
+    std::string listJson();
 
     bool hasAny();
 

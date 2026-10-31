@@ -64,6 +64,7 @@ namespace cr::ui::bridge {
                 if (!fpcM_SearchByName(fpcNm_LOGO_SCENE_e))
                     mDoRst_resetCallBack(-1, nullptr);
                 saves::cancelPendingLoad();
+                saves::rescan();
                 leaveGame();
                 overlay().openMenu("/main");
             }

@@ -57,6 +57,7 @@ export type TMenuActions = {
 
 export type TMenuContext = {
   save: TSaveSlot | null;
+  saveLoading: boolean;
   items: TMenuEntry[];
   entry: TMenuEntry | undefined;
   moreOpen: boolean;

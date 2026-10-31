@@ -35,8 +35,8 @@ function mainItems(hasSave: boolean): TMenuEntry[] {
 export function MainMenu() {
   const { leaving } = useRouter();
   const { screen, px } = useUiScale();
-  const save = useLatestSave();
-  const items = mainItems(save !== null);
+  const { loading: saveLoading, save } = useLatestSave();
+  const items = mainItems(saveLoading || save !== null);
 
   const ready = useReadyAfter(inputDelayMS);
   const nav = useMenuFocus(items);
@@ -83,6 +83,7 @@ export function MainMenu() {
 
   const menu: TMenuContext = {
     save,
+    saveLoading,
     items,
     entry: nav.entry,
     moreOpen: more.isOpen,

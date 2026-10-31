@@ -1,14 +1,13 @@
-import { useBridgeQuery } from "creact";
-import { EBridgeQuery } from "@/types/bridge";
-import type { TSaveSlot } from "@/types/saves";
+import { useState } from "react";
+import { useBridgeEvent, useBridgeQuery } from "creact";
+import { EBridgeEvent, EBridgeQuery } from "@/types/bridge";
+import type { TEvent } from "@/types/bridge";
+import type { TLatestSave, TSaveFile, TSaveSlot } from "@/types/saves";
 import { useAppBridge } from "@/bridge/useAppBridge";
 
-export function useLatestSave(): TSaveSlot | null {
-  const bridge = useAppBridge();
-  const saves = useBridgeQuery(bridge, EBridgeQuery.SavesList);
-
+function newestSlot(files: readonly TSaveFile[]): TSaveSlot | null {
   let latest: TSaveSlot | null = null;
-  for (const file of saves.data ?? []) {
+  for (const file of files) {
     for (const slot of file.slots) {
       if (slot.empty) continue;
 
@@ -17,4 +16,19 @@ export function useLatestSave(): TSaveSlot | null {
   }
 
   return latest;
+}
+
+export function useLatestSave(): TLatestSave {
+  const bridge = useAppBridge();
+  const query = useBridgeQuery(bridge, EBridgeQuery.SavesList);
+  const [pushed, setPushed] = useState<TSaveFile[] | null>(null);
+
+  useBridgeEvent<TEvent>((event) => {
+    if (event.type === EBridgeEvent.SavesChanged) setPushed(event.files);
+  });
+
+  const files = pushed ?? query.data;
+  if (!files) return { loading: true, save: null };
+
+  return { loading: false, save: newestSlot(files) };
 }

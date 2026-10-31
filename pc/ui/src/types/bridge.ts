@@ -44,6 +44,7 @@ export enum ESystemTarget {
 export enum EBridgeEvent {
   InputConfirm = "input/confirm",
   InputEscape = "input/escape",
+  SavesChanged = "saves/changed",
 }
 
 export enum EBridgeQuery {
@@ -60,7 +61,10 @@ export type TCommand =
   | { type: EDispatchType.GameExit }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget };
 
-export type TEvent = { type: EBridgeEvent.InputConfirm } | { type: EBridgeEvent.InputEscape };
+export type TEvent =
+  | { type: EBridgeEvent.InputConfirm }
+  | { type: EBridgeEvent.InputEscape }
+  | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] };
 
 export type TControllerInfo = {
   connected: boolean;
@@ -73,7 +77,7 @@ export type TBootState = {
 };
 
 export interface IBridgeQueries {
-  [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] };
+  [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
 }
