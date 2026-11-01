@@ -146,12 +146,15 @@ namespace cr::ui::saves {
 
         struct PendingLoad {
             bool active = false;
+            bool requested = false;
             int slot = 0;
         };
 
         PendingLoad sPendingLoad;
+        std::future<std::vector<CardInfo>> sNewestScan;
         std::future<std::vector<CardInfo>> sScan;
         std::optional<std::string> sListJson;
+        std::vector<CardInfo> sCards;
         std::array<u8, SAVEFILE_SIZE> sCardBuffer = {};
 
         fs::path saveFolder() {
@@ -340,16 +343,42 @@ namespace cr::ui::saves {
             return (a.size() - i) < (b.size() - j);
         }
 
-        std::vector<CardInfo> readCards() {
-            std::vector<CardInfo> cards;
+        std::vector<fs::directory_entry> cardEntries() {
+            std::vector<fs::directory_entry> entries;
             std::error_code ec;
             const fs::path folder = saveFolder();
             if (!fs::is_directory(folder, ec))
-                return cards;
+                return entries;
 
             for (const fs::directory_entry &entry: fs::directory_iterator(folder, ec)) {
-                if (!entry.is_regular_file(ec) || entry.path().extension() != kExtension)
-                    continue;
+                if (entry.is_regular_file(ec) && entry.path().extension() == kExtension)
+                    entries.push_back(entry);
+            }
+            return entries;
+        }
+
+        std::vector<CardInfo> readNewestCard() {
+            std::vector<CardInfo> cards;
+            std::error_code ec;
+            std::optional<fs::directory_entry> newest;
+            fs::file_time_type newestTime{};
+            for (const fs::directory_entry &entry: cardEntries()) {
+                const fs::file_time_type written = entry.last_write_time(ec);
+                if (!ec && (!newest || written > newestTime)) {
+                    newest = entry;
+                    newestTime = written;
+                }
+            }
+            if (newest) {
+                if (std::optional<CardInfo> card = readCard(newest->path()))
+                    cards.push_back(std::move(*card));
+            }
+            return cards;
+        }
+
+        std::vector<CardInfo> readCards() {
+            std::vector<CardInfo> cards;
+            for (const fs::directory_entry &entry: cardEntries()) {
                 if (std::optional<CardInfo> card = readCard(entry.path()))
                     cards.push_back(std::move(*card));
             }
@@ -451,15 +480,6 @@ namespace cr::ui::saves {
             return stem.empty() ? std::string(kDefaultCardId) : stem;
         }
 
-        std::optional<size_t> newestSlot(const CardInfo &card) {
-            std::optional<size_t> best;
-            for (size_t i = 0; i < card.slots.size(); i++) {
-                if (card.slots[i].used && (!best || card.slots[i].savedTicks > card.slots[*best].savedTicks))
-                    best = i;
-            }
-            return best;
-        }
-
         bool readCardSlot(int slot) {
             mDoMemCd_Load();
             if (mDoMemCd_LoadSync(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0) != 1)
@@ -495,22 +515,40 @@ namespace cr::ui::saves {
             dComIfGs_resetDan();
             dComIfGs_setRestartRoomParam(0);
         }
+
+        bool isReady(const std::future<std::vector<CardInfo>> &scan) {
+            return scan.valid() && scan.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+        }
+
+        void publish(std::vector<CardInfo> cards) {
+            rapidjson::StringBuffer buffer;
+            JsonWriter writer(buffer);
+            sCards = std::move(cards);
+            writeFiles(writer, sCards);
+            sListJson = buffer.GetString();
+        }
     } // namespace
 
     void rescan() {
-        if (!sScan.valid())
-            sScan = std::async(std::launch::async, readCards);
+        if (sNewestScan.valid() || sScan.valid())
+            return;
+        sNewestScan = std::async(std::launch::async, readNewestCard);
+        sScan = std::async(std::launch::async, readCards);
     }
 
     bool finishScan() {
-        if (!sScan.valid() || sScan.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
-            return false;
-
-        rapidjson::StringBuffer buffer;
-        JsonWriter writer(buffer);
-        writeFiles(writer, sScan.get());
-        sListJson = buffer.GetString();
-        return true;
+        if (isReady(sNewestScan)) {
+            std::vector<CardInfo> newest = sNewestScan.get();
+            if (sScan.valid()) {
+                publish(std::move(newest));
+                return true;
+            }
+        }
+        if (isReady(sScan)) {
+            publish(sScan.get());
+            return true;
+        }
+        return false;
     }
 
     std::string listJson() {
@@ -530,13 +568,20 @@ namespace cr::ui::saves {
     bool requestContinue() {
         if (phase() != Phase::Boot)
             return false;
-        const std::optional<CardInfo> card = readCard(cardPath(activeCardId()));
-        if (!card)
+        const std::vector<CardInfo> cards = sListJson ? sCards : readNewestCard();
+        const CardInfo *newestCard = nullptr;
+        size_t newestSlot = 0;
+        for (const CardInfo &card: cards) {
+            for (size_t i = 0; i < card.slots.size(); i++) {
+                if (card.slots[i].used && (!newestCard || card.slots[i].lastPlayed > newestCard->slots[newestSlot].lastPlayed)) {
+                    newestCard = &card;
+                    newestSlot = i;
+                }
+            }
+        }
+        if (!newestCard || !setActiveSave(newestCard->id))
             return false;
-        const std::optional<size_t> slot = newestSlot(*card);
-        if (!slot)
-            return false;
-        sPendingLoad = {true, static_cast<int>(*slot)};
+        sPendingLoad = {.active = true, .slot = static_cast<int>(newestSlot)};
         return true;
     }
 
@@ -549,7 +594,7 @@ namespace cr::ui::saves {
         const std::optional<CardInfo> card = readCard(cardPath(stem));
         if (!card || !card->slots[slot].used || !setActiveSave(stem))
             return false;
-        sPendingLoad = {true, slot};
+        sPendingLoad = {.active = true, .slot = slot};
         return true;
     }
 
@@ -557,7 +602,13 @@ namespace cr::ui::saves {
         sPendingLoad = {};
     }
 
+    bool hasPendingLoad() {
+        return sPendingLoad.active || sPendingLoad.requested;
+    }
+
     void tickPendingLoad() {
+        if (sPendingLoad.requested && fpcM_SearchByName(fpcNm_PLAY_SCENE_e))
+            sPendingLoad = {};
         if (!sPendingLoad.active || phase() != Phase::Game || mDoRst::isReset() || fopOvlpM_IsPeek())
             return;
         base_process_class *opening = fpcM_SearchByName(fpcNm_OPENING_SCENE_e);
@@ -569,6 +620,8 @@ namespace cr::ui::saves {
     }
 
     bool startPendingLoad(scene_class *scene) {
+        if (sPendingLoad.requested)
+            return true;
         if (!sPendingLoad.active || !scene || phase() != Phase::Game || mDoRst::isReset())
             return false;
         const int slot = sPendingLoad.slot;
@@ -579,7 +632,7 @@ namespace cr::ui::saves {
         }
         if (!fopScnM_ChangeReq(scene, fpcNm_PLAY_SCENE_e, 0, 5))
             return false;
-        sPendingLoad = {};
+        sPendingLoad = {.requested = true};
         startCardSlot(slot);
         return true;
     }

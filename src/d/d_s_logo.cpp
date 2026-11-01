@@ -1233,7 +1233,7 @@ int dScnLogo_c::create() {
     #endif
 
 #if PLATFORM_PC
-    if (Config::enhancements.intro_skip.value) {
+    if (Config::enhancements.intro_skip.value || cr::ui::saves::hasPendingLoad()) {
         mExecCommand = EXEC_DVD_WAIT;
     }
 #endif

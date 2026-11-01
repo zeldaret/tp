@@ -21,6 +21,8 @@ namespace cr::ui::saves {
 
     void cancelPendingLoad();
 
+    bool hasPendingLoad();
+
     void tickPendingLoad();
 
     bool startPendingLoad(scene_class *scene);
