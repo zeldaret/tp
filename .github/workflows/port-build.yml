@@ -6,125 +6,31 @@ on:
     types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  checks: write
-  pull-requests: write
-
 concurrency:
   group: port-build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  SERVE_ROOT: /srv/builds.linifadomra.org/cr
-  PUBLIC_BASE: https://builds.linifadomra.org/cr
-  CRCI: /opt/cr-ci
-  UPLOAD_HOST: 15.204.118.156
-  SCOPE: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}
-  SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-
 jobs:
-  build:
-    if: >-
-      (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
-      || (github.event_name == 'pull_request' && github.event.action != 'closed' && !github.event.pull_request.head.repo.fork)
-      || github.event_name == 'workflow_dispatch'
-    runs-on: ${{ matrix.service == 'android' && fromJSON('["self-hosted","vps"]') || fromJSON('["self-hosted","sprintrunner"]') }}
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { service: linux-x64, out: linux-x64 }
-          - { service: windows-x64, out: windows-x64 }
-          - { service: windows-x86, out: windows-x86 }
-          - { service: android, out: android }
-          - { service: macos-cross, out: macos-arm64 }
-          - { service: ios-cross, out: ios-arm64 }
-    env:
-      CR_RUN_NUMBER: ${{ github.run_number }}
-    steps:
-      - name: Select build cache
-        run: command -v sprint-state >/dev/null && sprint-state select "$TARGET" || true
-        env:
-          TARGET: ${{ matrix.service }}
-
-      - name: Reclaim workspace ownership
-        run: docker run --rm -v "$GITHUB_WORKSPACE":/ws alpine chown -R "$(id -u):$(id -g)" /ws || true
-
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          submodules: recursive
-          token: ${{ secrets.GH_CLONE_TOKEN || github.token }}
-          persist-credentials: false
-
-      - name: Build ${{ matrix.service }}
-        working-directory: docker
-        run: |
-          ANDROID_CPUS="$(nproc)"
-          ANDROID_JOBS="$ANDROID_CPUS"
-          export ANDROID_CPUS ANDROID_JOBS
-          docker compose build ${{ matrix.service }}
-          docker compose run --rm ${{ matrix.service }}
-
-      - name: Publish ${{ matrix.out }}
-        env:
-          TARGET: ${{ matrix.out }}
-          UPLOAD_KEY: ${{ secrets.CR_UPLOAD_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -d "$SERVE_ROOT" ]; then
-            dest="$SERVE_ROOT/$SCOPE/$SHA"
-            bash "$CRCI/publish_target.sh" "$TARGET" docker/out "$dest"
-            bash "$CRCI/gen_index.sh" "$dest"
-          else
-            key="$(mktemp)"
-            printf '%s\n' "$UPLOAD_KEY" > "$key"
-            rsync -a --mkpath --chmod=Dg+w \
-              -e "ssh -i $key -o StrictHostKeyChecking=accept-new" \
-              "docker/out/$TARGET/" "cr-upload@$UPLOAD_HOST:$SCOPE/$SHA/$TARGET/"
-            rm -f "$key"
-          fi
-
-  publish:
-    needs: build
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
-    runs-on: [self-hosted, vps]
-    steps:
-      - name: Index + surface + prune
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          DEF: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          dir="$SERVE_ROOT/$SCOPE/$SHA"
-          base="$PUBLIC_BASE/$SCOPE/$SHA"
-          [ -d "$dir" ] || { echo "::error::no artifacts at $dir"; exit 1; }
-          bash "$CRCI/gen_index.sh" "$dir"
-          links="$(cd "$dir" && find . -maxdepth 2 -type f ! -name index.html ! -name '*.dll' \
-                   | sed 's#^\./##' | sort \
-                   | while read -r f; do printf '%s\t%s/%s\n' "$f" "$base" "$f"; done)"
-          HEAD_SHA="$SHA" DETAILS_URL="$base/" LINKS="$links" \
-            bash "$CRCI/surface.sh"
-          bash "$CRCI/prune.sh" "$SERVE_ROOT" "$DEF" 15 10
-
-      - name: Update AltStore repo
-        if: env.SCOPE == github.event.repository.default_branch
-        run: |
-          set -euo pipefail
-          ipa="$SERVE_ROOT/$SCOPE/$SHA/ios-arm64/CourageReborn-ios-arm64-unsigned.ipa"
-          [ -f "$ipa" ] || { echo "no ios build at $ipa"; exit 0; }
-          python3 "$CRCI/altstore_publish.py" --channel dev "$ipa" "$SCOPE" "$SHA"
-
-  prune_pr:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
-    runs-on: [self-hosted, vps]
-    steps:
-      - name: Remove PR builds
-        run: |
-          set -euo pipefail
-          d="$SERVE_ROOT/$SCOPE"
-          [ -d "$d" ] && { rm -rf "$d"; echo "removed $d"; } || echo "nothing to remove at $d"
+  ci:
+    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+    uses: Linifadomra/ci/.github/workflows/port.yml@main
+    permissions:
+      contents: read
+      id-token: write
+      checks: write
+      pull-requests: write
+    with:
+      name: CourageReborn
+      slug: cr
+      altstore: cr-dev
+      altstore-base: https://repo.couragereborn.com
+      targets: >-
+        [
+          {"target": "linux-x64", "service": "linux-x64"},
+          {"target": "windows-x64", "service": "windows-x64"},
+          {"target": "windows-x86", "service": "windows-x86"},
+          {"target": "android", "service": "android", "runs-on": ["self-hosted", "vps"],
+           "env": {"ANDROID_CPUS": "$(nproc)", "ANDROID_JOBS": "$(nproc)"}},
+          {"target": "macos-arm64", "service": "macos-cross"},
+          {"target": "ios-arm64", "service": "ios-cross", "env": {"CR_RUN_NUMBER": "${{ github.run_number }}"}}
+        ]
