@@ -12,6 +12,14 @@ export enum EMenuKey {
   Right = "right",
   Confirm = "confirm",
   Back = "back",
+  Prev = "prev",
+  Next = "next",
+  Extra = "extra",
+}
+
+export enum EKeyLayer {
+  Page = 0,
+  Dialog = 10,
 }
 
 export enum EGlyphKind {
@@ -21,8 +29,14 @@ export enum EGlyphKind {
   Circle = "circle",
 }
 
-export type TPrompt = {
-  label: string;
+export type TPromptKey = EMenuKey.Confirm | EMenuKey.Back | EMenuKey.Prev | EMenuKey.Next | EMenuKey.Extra;
+
+export type TGlyph = {
   kind: EGlyphKind;
   text: string;
+};
+
+export type TLegendEntry = {
+  key: TPromptKey;
+  label: string;
 };

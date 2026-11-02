@@ -8,6 +8,7 @@ export enum EDispatchType {
   GameStart = "game/start",
   GameExit = "game/exit",
   SystemOpen = "system/open",
+  SaveDelete = "save/delete",
 }
 
 export enum ETrack {
@@ -36,14 +37,24 @@ export enum EStartMode {
   Load = "load",
 }
 
+export type TGameStart = {
+  mode: EStartMode;
+  file?: string;
+  slot?: number;
+};
+
 export enum ESystemTarget {
   Mods = "mods",
   TexturePacks = "texturepacks",
+  Saves = "saves",
 }
 
 export enum EBridgeEvent {
   InputConfirm = "input/confirm",
   InputEscape = "input/escape",
+  InputPrev = "input/prev",
+  InputNext = "input/next",
+  InputExtra = "input/extra",
   SavesChanged = "saves/changed",
 }
 
@@ -57,13 +68,17 @@ export type TCommand =
   | { type: EDispatchType.AudioPlay; track: ETrack }
   | { type: EDispatchType.AudioStop; track?: ETrack; fadeMs?: number }
   | { type: EDispatchType.AudioSound; sound: ESound }
-  | { type: EDispatchType.GameStart; mode: EStartMode; file?: string; slot?: number }
+  | ({ type: EDispatchType.GameStart } & TGameStart)
   | { type: EDispatchType.GameExit }
-  | { type: EDispatchType.SystemOpen; target: ESystemTarget };
+  | { type: EDispatchType.SystemOpen; target: ESystemTarget }
+  | { type: EDispatchType.SaveDelete; file: string };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
   | { type: EBridgeEvent.InputEscape }
+  | { type: EBridgeEvent.InputPrev }
+  | { type: EBridgeEvent.InputNext }
+  | { type: EBridgeEvent.InputExtra }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] };
 
 export type TControllerInfo = {

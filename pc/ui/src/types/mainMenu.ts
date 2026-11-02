@@ -16,6 +16,10 @@ export enum EMenuItem {
   Updates = "updates",
 }
 
+export enum EMenuPage {
+  Saves = "saves",
+}
+
 export enum EMenuZone {
   Main = "main",
   Bottom = "bottom",
