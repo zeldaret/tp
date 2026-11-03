@@ -4,7 +4,7 @@ import { EMenuItem } from "@/types/mainMenu";
 import { ERoute } from "@/types/router";
 import type { TMenuActions, TMenuEntry } from "@/types/mainMenu";
 import { useAppBridge } from "@/bridge/useAppBridge";
-import { useUiSound } from "@/hooks";
+import { useMusicControl, useUiSound } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 
 const pressMS = 300;
@@ -16,6 +16,7 @@ export function useMenuActions(openMore: () => void): TMenuActions {
   const bridge = useAppBridge();
   const router = useRouter();
   const sound = useUiSound();
+  const music = useMusicControl();
   const [pressed, setPressed] = useState<EMenuItem | null>(null);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function useMenuActions(openMore: () => void): TMenuActions {
 
   const startGame = (mode: EStartMode): void => {
     sound.start();
-    bridge.dispatch({ type: EDispatchType.AudioStop, fadeMs: musicFadeMS });
+    music.stopAll(musicFadeMS);
     bridge.dispatch({ type: EDispatchType.GameStart, mode });
     router.replace(ERoute.Game);
   };

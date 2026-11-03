@@ -1,4 +1,4 @@
-export * from "./audio/useDelayedTrack";
+export * from "./audio/useMusic";
 export * from "./audio/useUiSound";
 export * from "./input/useAnyKey";
 export * from "./input/useInputMethod";

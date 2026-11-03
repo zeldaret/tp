@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { EDispatchType, ETrack } from "@/types/bridge";
+import { ETrack } from "@/types/bridge";
 import { ERoute } from "@/types/router";
-import { useAppBridge } from "@/bridge/useAppBridge";
-import { useAnyKey, useReadyAfter, useUiScale, useUiSound } from "@/hooks";
+import { useAnyKey, useMusic, useReadyAfter, useUiScale, useUiSound } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { Backdrop } from "@/components/backgrounds/Backdrop";
 import { TitleFooter } from "@/parts/pressStart/TitleFooter";
@@ -22,7 +21,6 @@ function baseClassName(leaving: boolean, fromMenu: boolean): string {
 }
 
 export function PressStart() {
-  const bridge = useAppBridge();
   const router = useRouter();
   const { leaving, entering } = router;
   const { screen, scale } = useUiScale();
@@ -32,16 +30,12 @@ export function PressStart() {
   const layout = pressStartLayout(screen, scale);
   const listening = ready && !leaving && !entering;
 
-  useEffect(() => {
-    bridge.dispatch({ type: EDispatchType.AudioPlay, track: ETrack.Bells });
-  }, [bridge]);
+  useMusic(ETrack.Rain);
+  useMusic(ETrack.Bells, { fadeMs: bellFadeMS, enabled: !leaving });
 
   useEffect(() => {
-    if (!leaving) return;
-
-    sound.click();
-    bridge.dispatch({ type: EDispatchType.AudioStop, track: ETrack.Bells, fadeMs: bellFadeMS });
-  }, [leaving, bridge, sound]);
+    if (leaving) sound.click();
+  }, [leaving, sound]);
 
   const start = (): void => router.go(ERoute.Menu);
 

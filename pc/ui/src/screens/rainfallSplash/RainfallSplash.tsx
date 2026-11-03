@@ -3,7 +3,7 @@ import { useBridgeEvent } from "creact";
 import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
-import { useDelayedTrack, useTimeout, useWarmFrame } from "@/hooks";
+import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { Rain } from "@/parts/rainfallSplash/Rain";
 import { SquaresL } from "@/parts/rainfallSplash/SquaresL";
@@ -30,7 +30,7 @@ export function RainfallSplash() {
     if (event.type === EBridgeEvent.InputConfirm) finish();
   });
 
-  useDelayedTrack(ETrack.Splash, AUDIO_DELAY_MS, warm);
+  useMusic(ETrack.Splash, { delayMs: AUDIO_DELAY_MS, enabled: warm });
   useTimeout(finish, HOLD_MS, warm);
 
   return (

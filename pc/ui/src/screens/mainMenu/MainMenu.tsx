@@ -1,19 +1,17 @@
-import { ESound, ETrack } from "@/types/bridge";
+import { ESound } from "@/types/bridge";
 import { EMenuKey } from "@/types/input";
 import { EMenuItem, EMenuZone } from "@/types/mainMenu";
 import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
-import { useDelayedTrack, useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
+import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
-import { Backdrop } from "@/components/backgrounds/Backdrop";
 import { TitlePlate } from "@/components/panels/TitlePlate";
-import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMoreMenu } from "@/hooks/mainMenu";
-import { MenuDividers, MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
+import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMoreMenu } from "@/hooks/mainMenu";
+import { MenuLayout } from "@/layouts/menu/MenuLayout";
+import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import "./mainMenu.css";
 
 const inputDelayMS = 1500;
-const musicDelayMS = 5000;
-const musicBackFadeDelayMS = 600;
 
 function mainItems(hasSave: boolean): TMenuEntry[] {
   const start: TMenuEntry[] = hasSave
@@ -34,7 +32,7 @@ function mainItems(hasSave: boolean): TMenuEntry[] {
 
 export function MainMenu() {
   const { leaving } = useRouter();
-  const { screen, px } = useUiScale();
+  const { px } = useUiScale();
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
 
@@ -43,7 +41,7 @@ export function MainMenu() {
   const more = useMoreMenu(items, nav.setFocus);
   const actions = useMenuActions(more.open);
 
-  useDelayedTrack(ETrack.Menu, musicDelayMS, !leaving, musicBackFadeDelayMS);
+  useMenuMusic(leaving);
 
   useMenuKeys(ready && !leaving, (key) => {
     if (key === EMenuKey.Back) {
@@ -96,22 +94,15 @@ export function MainMenu() {
 
   return (
     <MenuContext.Provider value={menu}>
-      <box className="mainMenu" onClick={clickAway}>
-        <Backdrop screen={screen} />
-        <MenuDividers />
-        <box className={leaving ? "mainMenuLayer mainMenuLeaving" : "mainMenuLayer"}>
-          <TitlePlate
-            box={{ left: px(96), top: px(62), width: px(400), height: px(66) }}
-            title="Courage Reborn"
-            crest
-            entering
-          />
+      <MenuLayout intro>
+        <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
+          <TitlePlate box={{ left: px(96), top: px(62), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
           <MenuLegend />
           <MenuColumn />
           <MenuSecondary />
           <MenuHint />
         </box>
-      </box>
+      </MenuLayout>
     </MenuContext.Provider>
   );
 }
