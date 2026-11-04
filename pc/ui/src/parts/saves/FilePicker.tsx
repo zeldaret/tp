@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { EKeyLayer, EMenuKey } from "@/types/input";
+import { ESavesTool } from "@/types/saves";
+import type { TSaveFile, TSavesLayout } from "@/types/saves";
+import { useMenuKeys, useUiScale, useUiSound } from "@/hooks";
+import { takeBottom } from "@/engine/boxes";
+import { ButtonRow } from "@/components/buttons/ButtonRow";
+import { List } from "@/components/lists/List";
+import { ListRow } from "@/components/lists/ListRow";
+import { Panel } from "@/components/panels/Panel";
+import { logsLabel } from "@/utils/saves/logsLabel";
+import { panelBody } from "@/utils/panels/panelBody";
+import { fileTools } from "./fileTools";
+import "./filePicker.css";
+
+export interface IFilePickerProps {
+  layout: TSavesLayout;
+  files: readonly TSaveFile[];
+  current: number;
+  onSelect: (index: number) => void;
+  onTool: (tool: ESavesTool, index: number) => void;
+  onClose: () => void;
+}
+
+export function FilePicker({ layout, files, current, onSelect, onTool, onClose }: IFilePickerProps) {
+  const ui = useUiScale();
+  const { screen, px } = ui;
+  const sound = useUiSound();
+  const [row, setRow] = useState(current);
+  const [tool, setTool] = useState<ESavesTool | null>(null);
+
+  const focusRow = (index: number): void => {
+    if (tool === null && index === row) return;
+
+    sound.hover();
+    setTool(null);
+    setRow(index);
+  };
+
+  const focusTool = (next: ESavesTool): void => {
+    if (tool === next) return;
+
+    sound.hover();
+    setTool(next);
+  };
+
+  const pressRow = (index: number): void => {
+    sound.click();
+    onSelect(index);
+  };
+
+  const pressTool = (pressed: ESavesTool): void => onTool(pressed, row);
+
+  useMenuKeys(
+    true,
+    (key) => {
+      if (key === EMenuKey.Back) {
+        sound.click();
+        onClose();
+      } else if (key === EMenuKey.Extra) {
+        pressTool(ESavesTool.DeleteFile);
+      } else if (tool === null) {
+        if (key === EMenuKey.Up) focusRow(Math.max(0, row - 1));
+        else if (key === EMenuKey.Down) {
+          if (row >= files.length - 1) focusTool(ESavesTool.OpenFolder);
+          else focusRow(row + 1);
+        } else if (key === EMenuKey.Confirm) pressRow(row);
+      } else {
+        if (key === EMenuKey.Up) focusRow(row);
+        else if (key === EMenuKey.Left) focusTool(ESavesTool.OpenFolder);
+        else if (key === EMenuKey.Right) focusTool(ESavesTool.DeleteFile);
+        else if (key === EMenuKey.Confirm) pressTool(tool);
+      }
+    },
+    EKeyLayer.Dialog,
+  );
+
+  const body = panelBody(ui, layout.picker, true);
+  const toolHeight = px(50);
+  const [listBox, toolBox] = takeBottom({ left: 0, top: 0, width: body.width, height: body.height }, toolHeight, px(14));
+  const toolGap = px(20);
+
+  return (
+    <box className="filePickerShade" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
+      <box className="filePicker" style={{ width: screen.width, height: screen.height }}>
+        <Panel box={layout.picker} title="Save Files">
+          <List
+            box={listBox}
+            count={files.length}
+            itemHeight={px(66)}
+            gap={px(8)}
+            focus={tool === null ? row : -1}
+            renderItem={(i, width, height) => {
+              const file = files[i];
+              if (!file) return null;
+
+              return (
+                <ListRow
+                  width={width}
+                  height={height}
+                  font={px(23)}
+                  label={file.filename}
+                  sub={logsLabel(file)}
+                  detail={i === current ? "IN VIEW" : undefined}
+                  danger={tool === ESavesTool.DeleteFile && i === row}
+                  selected={tool === null && i === row}
+                  onHover={() => focusRow(i)}
+                  onPress={() => pressRow(i)}
+                />
+              );
+            }}
+          />
+          <ButtonRow
+            box={toolBox}
+            buttons={fileTools}
+            buttonWidth={Math.round((toolBox.width - toolGap) / 2)}
+            height={toolHeight}
+            gap={toolGap}
+            font={layout.buttonFont}
+            focus={tool}
+            onFocus={focusTool}
+            onPress={pressTool}
+          />
+        </Panel>
+      </box>
+    </box>
+  );
+}
