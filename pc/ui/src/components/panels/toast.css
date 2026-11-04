@@ -1,0 +1,36 @@
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.toastWrap {
+  position: absolute;
+  display: flex;
+  animation: toastIn 320ms ease-out 0s 1 both;
+}
+
+.toast {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-style: solid;
+  background: linear-gradient(180deg, #2f2b1e 0%, #1b1912 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+}
+
+.toastDot {
+  transform: rotate(45deg);
+}
+
+.toastText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #f1e8cc;
+  white-space: nowrap;
+}

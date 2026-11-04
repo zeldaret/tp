@@ -1,4 +1,4 @@
-@keyframes menuHintFadeIn {
+@keyframes pageHintFadeIn {
   from {
     opacity: 0;
   }
@@ -7,7 +7,7 @@
   }
 }
 
-.menuHint {
+.pageHint {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -17,29 +17,29 @@
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-  animation: menuHintFadeIn 600ms ease-out 900ms 1 both;
+  animation: pageHintFadeIn 600ms ease-out 0s 1 both;
 }
 
-.menuHintLeft {
+.pageHintLeft {
   display: flex;
   flex-direction: row;
   align-items: center;
 }
 
-.menuHintDiamond {
+.pageHintDiamond {
   background-color: #c9a84c;
   transform: rotate(45deg);
 }
 
-.menuHintText {
+.pageHintText {
   font-family: Raleway-Variable;
   font-weight: 500;
   color: rgba(239, 230, 204, 0.8);
   white-space: nowrap;
-  animation: menuHintFadeIn 260ms ease-out 0s 1 both;
+  animation: pageHintFadeIn 260ms ease-out 0s 1 both;
 }
 
-.menuHintVersion {
+.pageHintVersion {
   font-family: Inter-Medium;
   font-weight: 500;
   color: rgba(239, 230, 204, 0.45);
