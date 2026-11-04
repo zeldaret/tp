@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { useBridgeEvent } from "creact";
 import { EBridgeEvent } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
-import { EMenuKey } from "@/types/input";
+import { EKeyLayer, EMenuKey } from "@/types/input";
+import type { TKeyListener } from "@/types/input";
+import { isTopListener } from "@/utils/input/isTopListener";
 
 const navKeys: Readonly<Record<string, EMenuKey>> = {
   Up: EMenuKey.Up,
@@ -15,31 +17,60 @@ const navKeys: Readonly<Record<string, EMenuKey>> = {
   ArrowRight: EMenuKey.Right,
   Escape: EMenuKey.Back,
   Backspace: EMenuKey.Back,
+  q: EMenuKey.Prev,
+  Q: EMenuKey.Prev,
+  PageUp: EMenuKey.Prev,
+  e: EMenuKey.Next,
+  E: EMenuKey.Next,
+  PageDown: EMenuKey.Next,
+  r: EMenuKey.Extra,
+  R: EMenuKey.Extra,
 };
 
-export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void): void {
+const eventKeys: Readonly<Partial<Record<EBridgeEvent, EMenuKey>>> = {
+  [EBridgeEvent.InputConfirm]: EMenuKey.Confirm,
+  [EBridgeEvent.InputEscape]: EMenuKey.Back,
+  [EBridgeEvent.InputPrev]: EMenuKey.Prev,
+  [EBridgeEvent.InputNext]: EMenuKey.Next,
+  [EBridgeEvent.InputExtra]: EMenuKey.Extra,
+};
+
+const listeners: TKeyListener[] = [];
+let nextListenerId = 0;
+
+export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, layer = EKeyLayer.Page): void {
   const handlerRef = useRef(onKey);
   handlerRef.current = onKey;
-  const enabledRef = useRef(enabled);
-  enabledRef.current = enabled;
+  const listenerRef = useRef<TKeyListener | null>(null);
+
+  const deliver = (key: EMenuKey): void => {
+    const listener = listenerRef.current;
+    if (listener && isTopListener(listeners, listener)) handlerRef.current(key);
+  };
 
   useBridgeEvent<TEvent>((event) => {
-    if (!enabledRef.current) return;
-
-    if (event.type === EBridgeEvent.InputConfirm) handlerRef.current(EMenuKey.Confirm);
-    else if (event.type === EBridgeEvent.InputEscape) handlerRef.current(EMenuKey.Back);
+    const key = eventKeys[event.type];
+    if (key) deliver(key);
   });
 
   useEffect(() => {
     if (!enabled) return;
 
-    const listener = (event: KeyboardEvent): void => {
+    const listener: TKeyListener = { id: ++nextListenerId, layer };
+    listeners.push(listener);
+    listenerRef.current = listener;
+
+    const onKeyDown = (event: KeyboardEvent): void => {
       const key = navKeys[event.key];
-      if (key) handlerRef.current(key);
+      if (key) deliver(key);
     };
 
-    window.addEventListener("keydown", listener);
+    window.addEventListener("keydown", onKeyDown);
 
-    return () => window.removeEventListener("keydown", listener);
-  }, [enabled]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      listeners.splice(listeners.indexOf(listener), 1);
+      listenerRef.current = null;
+    };
+  }, [enabled, layer]);
 }

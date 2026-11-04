@@ -1,45 +1,15 @@
 import { useState } from "react";
 import { EMenuKey } from "@/types/input";
 import { EMenuZone } from "@/types/mainMenu";
+import type { EMenuItem } from "@/types/mainMenu";
 import type { TMenuEntry, TMenuFocus, TMenuNavigation } from "@/types/mainMenu";
 import { useUiSound } from "@/hooks";
-import { BOTTOM_ITEMS } from "@/parts/mainMenu/buttons/MenuSecondary";
-import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
+import { focusedEntry } from "@/utils/mainMenu/focusedEntry";
+import { moveFocus } from "@/utils/mainMenu/moveFocus";
 
-function focusedEntry(focus: TMenuFocus, items: readonly TMenuEntry[]): TMenuEntry | undefined {
-  if (focus.zone === EMenuZone.More) return morePanelItems[focus.index];
-  if (focus.zone === EMenuZone.Bottom) return BOTTOM_ITEMS[focus.index];
-
-  return items[focus.index];
-}
-
-function moveFocus(focus: TMenuFocus, key: EMenuKey, mainCount: number): TMenuFocus {
-  const { zone, index } = focus;
-
-  if (zone === EMenuZone.More) {
-    if (key === EMenuKey.Up) return { zone, index: Math.max(0, index - 1) };
-    if (key === EMenuKey.Down) return { zone, index: Math.min(morePanelItems.length - 1, index + 1) };
-
-    return focus;
-  }
-
-  if (zone === EMenuZone.Bottom) {
-    if (key === EMenuKey.Up) return { zone: EMenuZone.Main, index: mainCount - 1 };
-    if (key === EMenuKey.Left) return { zone, index: Math.max(0, index - 1) };
-    if (key === EMenuKey.Right) return { zone, index: Math.min(BOTTOM_ITEMS.length - 1, index + 1) };
-
-    return focus;
-  }
-
-  if (key === EMenuKey.Up) return { zone, index: Math.max(0, index - 1) };
-  if (key === EMenuKey.Down) return index + 1 < mainCount ? { zone, index: index + 1 } : { zone: EMenuZone.Bottom, index: 0 };
-
-  return focus;
-}
-
-export function useMenuFocus(items: readonly TMenuEntry[]): TMenuNavigation {
+export function useMenuFocus(items: readonly TMenuEntry[], initial?: EMenuItem): TMenuNavigation {
   const sound = useUiSound();
-  const [focus, setFocus] = useState<TMenuFocus>({ zone: EMenuZone.Main, index: 0 });
+  const [focus, setFocus] = useState<TMenuFocus>(() => ({ zone: EMenuZone.Main, index: Math.max(0, items.findIndex((item) => item.key === initial)) }));
 
   const isFocused = (zone: EMenuZone, index: number): boolean => focus.zone === zone && focus.index === index;
 

@@ -4,11 +4,11 @@ import { EMenuItem } from "@/types/mainMenu";
 import { ERoute } from "@/types/router";
 import type { TMenuActions, TMenuEntry } from "@/types/mainMenu";
 import { useAppBridge } from "@/bridge/useAppBridge";
-import { useMusicControl, useUiSound } from "@/hooks";
+import { useUiSound } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
+import { useStartGame } from "./useStartGame";
 
 const pressMS = 300;
-const musicFadeMS = 200;
 
 //TODO could be better
 
@@ -16,7 +16,7 @@ export function useMenuActions(openMore: () => void): TMenuActions {
   const bridge = useAppBridge();
   const router = useRouter();
   const sound = useUiSound();
-  const music = useMusicControl();
+  const startGame = useStartGame();
   const [pressed, setPressed] = useState<EMenuItem | null>(null);
 
   useEffect(() => {
@@ -26,13 +26,6 @@ export function useMenuActions(openMore: () => void): TMenuActions {
 
     return () => clearTimeout(release);
   }, [pressed]);
-
-  const startGame = (mode: EStartMode): void => {
-    sound.start();
-    music.stopAll(musicFadeMS);
-    bridge.dispatch({ type: EDispatchType.GameStart, mode });
-    router.replace(ERoute.Game);
-  };
 
   const openSystem = (target: ESystemTarget): void => {
     sound.click();
@@ -44,11 +37,11 @@ export function useMenuActions(openMore: () => void): TMenuActions {
 
     switch (entry.key) {
       case EMenuItem.Continue:
-        startGame(EStartMode.Continue);
+        startGame({ mode: EStartMode.Continue });
         return;
       case EMenuItem.New:
       case EMenuItem.Classic:
-        startGame(EStartMode.New);
+        startGame({ mode: EStartMode.New });
         return;
       case EMenuItem.Mods:
         openSystem(ESystemTarget.Mods);
@@ -65,6 +58,9 @@ export function useMenuActions(openMore: () => void): TMenuActions {
         bridge.dispatch({ type: EDispatchType.GameExit });
         return;
       case EMenuItem.Load:
+        sound.click();
+        router.replace(ERoute.Saves);
+        return;
       case EMenuItem.Settings:
       case EMenuItem.Screenshots:
       case EMenuItem.Updates:
