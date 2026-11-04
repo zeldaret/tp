@@ -28,7 +28,11 @@ static s32 fopCam_Draw(camera_class* i_this) {
 }
 
 static int fopCam_Execute(camera_class* i_this) {
+#ifdef PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     #if DEBUG
     fapGm_HIO_c::startCpuTimer();
     #endif
