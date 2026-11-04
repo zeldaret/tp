@@ -1,7 +1,8 @@
+import { EMenuKey } from "@/types/input";
 import type { TPressStartLayout } from "@/types/pressStart";
 import { useGameVersion, useInputMethod, useUiScale } from "@/hooks";
 import { ButtonGlyph } from "@/components/buttons/ButtonGlyph";
-import { CONFIRM_BACK_PROMPTS } from "@/components/buttons/prompts";
+import { promptGlyph } from "@/components/buttons/prompts";
 import { Wordmark } from "@/components/branding/Wordmark";
 import { WORDMARK_ASPECT } from "@/components/branding/wordmarkGeometry";
 import "./titleFooter.css";
@@ -16,7 +17,7 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
   const version = useGameVersion();
   const method = useInputMethod();
   const { screen, px } = useUiScale();
-  const confirm = CONFIRM_BACK_PROMPTS[method][0];
+  const confirm = promptGlyph(method, EMenuKey.Confirm);
 
   const { promptFont, cornerFont } = layout;
   const spacing = promptFont * 0.5;
@@ -35,11 +36,9 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
             <text className="titleFooterPromptText" style={prompt}>
               PRESS
             </text>
-            {confirm && (
-              <box style={{ marginLeft: glyphGap, marginRight: glyphGap + spacing }}>
-                <ButtonGlyph kind={confirm.kind} text={confirm.text} size={px(28)} />
-              </box>
-            )}
+            <box style={{ marginLeft: glyphGap, marginRight: glyphGap + spacing }}>
+              <ButtonGlyph kind={confirm.kind} text={confirm.text} size={px(28)} />
+            </box>
             <text className="titleFooterPromptText" style={prompt}>
               TO START
             </text>
