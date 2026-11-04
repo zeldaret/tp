@@ -2,6 +2,7 @@ import { ESound } from "@/types/bridge";
 import { EMenuKey } from "@/types/input";
 import { EMenuItem, EMenuZone } from "@/types/mainMenu";
 import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
+import { ERoute } from "@/types/router";
 import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { TitlePlate } from "@/components/panels/TitlePlate";
@@ -9,35 +10,21 @@ import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic,
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
+import { mainItems } from "@/utils/mainMenu/mainItems";
 import "./mainMenu.css";
 
 const inputDelayMS = 1500;
-
-function mainItems(hasSave: boolean): TMenuEntry[] {
-  const start: TMenuEntry[] = hasSave
-    ? [
-        { key: EMenuItem.Continue, label: "Continue", hint: "Resume your most recent save" },
-        { key: EMenuItem.Load, label: "Load Game", hint: "Pick a hero and load an existing save" },
-      ]
-    : [{ key: EMenuItem.New, label: "New Game", hint: "Choose a slot and begin a fresh save" }];
-
-  return [
-    ...start,
-    { key: EMenuItem.Mods, label: "Mods", hint: "Manage mods" },
-    { key: EMenuItem.TexturePacks, label: "Texture Packs", hint: "Manage texture packs" },
-    { key: EMenuItem.Settings, label: "Settings", hint: "Display, audio, controls" },
-    { key: EMenuItem.More, label: "More", hint: "Show additional options" },
-  ];
-}
+const returnInputDelayMS = 150;
 
 export function MainMenu() {
-  const { leaving } = useRouter();
+  const { leaving, from } = useRouter();
   const { px } = useUiScale();
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
+  const fromSaves = from === ERoute.Saves;
 
-  const ready = useReadyAfter(inputDelayMS);
-  const nav = useMenuFocus(items);
+  const ready = useReadyAfter(fromSaves ? returnInputDelayMS : inputDelayMS);
+  const nav = useMenuFocus(items, fromSaves ? EMenuItem.Load : undefined);
   const more = useMoreMenu(items, nav.setFocus);
   const actions = useMenuActions(more.open);
 
@@ -94,7 +81,7 @@ export function MainMenu() {
 
   return (
     <MenuContext.Provider value={menu}>
-      <MenuLayout intro>
+      <MenuLayout intro={!fromSaves}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
           <TitlePlate box={{ left: px(96), top: px(62), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
           <MenuLegend />
