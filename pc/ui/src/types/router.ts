@@ -5,6 +5,7 @@ export enum ERoute {
   Studio = "studio",
   Title = "title",
   Menu = "menu",
+  Saves = "saves",
   Game = "game",
 }
 
@@ -16,6 +17,7 @@ export type TRouteScreen = {
 export type TRouterState = {
   route: ERoute;
   leaving: ERoute | null;
+  from: ERoute | null;
 };
 
 export type TNavigation = {
@@ -25,6 +27,7 @@ export type TNavigation = {
 };
 
 export type TRouter = TNavigation & {
+  from: ERoute | null;
   leaving: boolean;
   entering: boolean;
 };
