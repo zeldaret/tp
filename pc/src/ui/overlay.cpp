@@ -57,6 +57,21 @@ namespace cr::ui {
             return false;
         }
 
+        const char *menuButtonEvent(const SDL_Event *ev) {
+            if (ev->type != SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+                return nullptr;
+            switch (ev->gbutton.button) {
+                case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+                    return R"({"type":"input/prev"})";
+                case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+                    return R"({"type":"input/next"})";
+                case SDL_GAMEPAD_BUTTON_NORTH:
+                    return R"({"type":"input/extra"})";
+                default:
+                    return nullptr;
+            }
+        }
+
         bool isCaptureInput(const SDL_Event *ev) {
             switch (ev->type) {
                 case SDL_EVENT_KEY_DOWN:
@@ -239,6 +254,11 @@ namespace cr::ui {
             else
                 openMenu("/pause");
             return true;
+        }
+
+        if (booting || visible_) {
+            if (const char *event = menuButtonEvent(ev))
+                pushEvent(event);
         }
 
         if (booting && isConfirmEvent(ev))
