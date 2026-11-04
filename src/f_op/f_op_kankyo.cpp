@@ -17,7 +17,11 @@ BOOL fopKy_IsKankyo(void* i_this) {
 }
 
 static int fopKy_Draw(void* i_this) {
+#ifdef PLATFORM_PC
     int ret = 0;
+#else
+    int ret;
+#endif
 
 #if DEBUG
     fapGm_HIO_c::startCpuTimer();
@@ -36,7 +40,11 @@ static int fopKy_Draw(void* i_this) {
 
 static int fopKy_Execute(void* i_this) {
     kankyo_class* a_this = (kankyo_class*)i_this;
+#ifdef PLATFORM_PC
     int ret = 0;
+#else
+    int ret;
+#endif
     
 #if DEBUG
     fapGm_HIO_c::startCpuTimer();
