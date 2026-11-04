@@ -425,6 +425,20 @@ fopAc_ac_c* cc_at_check(fopAc_ac_c* i_enemy, dCcU_AtInfo* i_AtInfo) {
                 i_AtInfo->mHitStatus = 1;
             }
         }
+#if PLATFORM_PC
+        if (i_AtInfo->mAttackPower != 0 &&
+            static_cast<dCcD_GObjInf*>(i_AtInfo->mpCollider)->GetAtMtrl() != dCcD_MTRL_LIGHT) {
+            i_AtInfo->mAttackPower = static_cast<u16>(
+                std::round(
+                    i_AtInfo->mAttackPower *
+                    std::clamp(
+                        Config::enhancements.damage_dealt_multiplier.value,
+                        0.5f,
+                        4.0f
+                    )
+                ));
+        }
+#endif
 
         if (i_AtInfo->mAttackPower != 0) {
             i_enemy->health -= i_AtInfo->mAttackPower;

@@ -1509,6 +1509,11 @@ void daTbox_c::settingDropDemoCamera() {
     spA0.z = stage_arrow_data->posZ;
     spAC.x = home.pos.x;
     spAC.z = home.pos.z;
+#if PLATFORM_PC
+    // note(port): Initialize y to avoid UB (nan) in camera calculations
+    spA0.y = 0.0f;
+    spAC.y = 0.0f;
+#endif
     f32 var_f30 = spA0.abs(spAC);
 
     cXyz spB8;

@@ -4,6 +4,7 @@
 #define D_MENU_CUSTOM_SETTINGS_H
 
 #include "cr/menu/menu_model.hpp"
+#include "cr/input/dpad.hpp"
 #include "d/d_select_cursor.h"
 #include "d/d_pane_class.h"
 #include "d/d_meter_haihai.h"
@@ -22,14 +23,6 @@
 static constexpr int CONFIRM_REVERT_FRAMES = 300;
 static constexpr int INPUT_HOLD_DELAY      = 20;
 static constexpr int INPUT_HOLD_REPEAT     = 10;
-
-enum DpadDir {
-    DPAD_UP,
-    DPAD_DOWN,
-    DPAD_LEFT,
-    DPAD_RIGHT,
-    DPAD_COUNT,
-};
 
 static constexpr int VALUE_SLIDE_FRAMES  = 5;
 static constexpr int LIST_SLIDE_FRAMES   = 6;
@@ -120,6 +113,7 @@ public:
     f32 mLineX;
     f32 mLineY;
     f32 mLineWidth;
+    f32 mShiftApplied = 0.0f;
     f32 mInitPosX;
     bool mHasSetSliderPos;
     bool mDrawLine;
@@ -187,17 +181,16 @@ private:
 
     [[nodiscard]] int visibleListCount() const;
 
-    void updateDpad();
     void startListTransition(int dir);
     void updateListTransition();
     void startValueSlide(int dir, const std::string& previousLabel);
     void updateValueSlide();
     void finishValueSlide();
     void setNeighborText(int slot, int firstPane, const char* text);
-    [[nodiscard]] bool navUp() const    { return mpStick->checkUpTrigger() || mDpadFired[DPAD_UP]; }
-    [[nodiscard]] bool navDown() const  { return mpStick->checkDownTrigger() || mDpadFired[DPAD_DOWN]; }
-    [[nodiscard]] bool navLeft() const  { return mpStick->checkLeftTrigger() || mDpadFired[DPAD_LEFT]; }
-    [[nodiscard]] bool navRight() const { return mpStick->checkRightTrigger() || mDpadFired[DPAD_RIGHT]; }
+    [[nodiscard]] bool navUp()    const { return mpStick->checkUpTrigger()    || cr::input::dpad::isHeld(cr::input::dpad::DPAD_UP);    }
+    [[nodiscard]] bool navDown()  const { return mpStick->checkDownTrigger()  || cr::input::dpad::isHeld(cr::input::dpad::DPAD_DOWN);  }
+    [[nodiscard]] bool navLeft()  const { return mpStick->checkLeftTrigger()  || cr::input::dpad::isHeld(cr::input::dpad::DPAD_LEFT);  }
+    [[nodiscard]] bool navRight() const { return mpStick->checkRightTrigger() || cr::input::dpad::isHeld(cr::input::dpad::DPAD_RIGHT); }
 
     void processInput();
     void processCategoryListInput();
@@ -229,6 +222,7 @@ private:
     void updateConfirmText();
     void drawArrows();
     void applyFade();
+    void screenSetDoIcon();
 
     void scaleForAspect();
 
@@ -244,13 +238,21 @@ private:
     JKRArchive* mpArchive    = nullptr;
     mDoDvdThd_mountArchive_c* mpMount = nullptr;
 
-    J2DScreen*  mpBackScreen   = nullptr;
-    J2DScreen*  mpScreen       = nullptr;
-    J2DScreen*  mpTextScreen   = nullptr;
-    J2DScreen*  mpShadowScreen = nullptr;
-    J2DScreen*  mpSelectScreen = nullptr;
+    J2DScreen*  mpBackScreen    = nullptr;
+    J2DScreen*  mpScreen        = nullptr;
+    J2DScreen*  mpTextScreen    = nullptr;
+    J2DScreen*  mpShadowScreen  = nullptr;
+    J2DScreen*  mpSelectScreen  = nullptr;
 
-    J2DScreen*  mpSliderScreen = nullptr;
+    J2DScreen*  mpSliderScreen  = nullptr;
+
+
+    J2DScreen*  mpIconScreen    = nullptr;
+    J2DPane*    mpButtonsParent = nullptr;
+    CPaneMgr*   mpButtonAB[2];
+    CPaneMgr*   mpButtonText[2];
+    J2DTextBox* mpAButtonString[5];
+    J2DTextBox* mpBButtonString[5];
 
     dMenu_Slider* mpMenuSlider[MENU_VISIBLE_SLOTS]    = {};
     Vec           mArrowPosL[MENU_VISIBLE_SLOTS]      = {};
@@ -307,9 +309,6 @@ private:
     dFile_warning_c* mpWarning = nullptr;
 
     STControl* mpStick = nullptr;
-
-    std::array<int, DPAD_COUNT>  mDpadFrames = {};
-    std::array<bool, DPAD_COUNT> mDpadFired  = {};
 
     JUtility::TColor mSelBlack,           mSelWhite;
     JUtility::TColor mUnselBlack,         mUnselWhite;

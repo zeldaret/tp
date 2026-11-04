@@ -271,6 +271,9 @@ void J2DTextBox::draw(f32 posX, f32 posY) {
                        mWhiteColor);
         print.setFontSize(mFontSizeX, mFontSizeY);
         makeMatrix(posX, posY, 0.0f, 0.0f);
+#if PLATFORM_PC
+        interpolateDrawMatrix();
+#endif
 
         GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
         GXSetCurrentMtx(0);
@@ -297,6 +300,9 @@ void J2DTextBox::draw(f32 posX, f32 posY, f32 param_2, J2DTextBoxHBinding hBind)
                        mWhiteColor);
         print.setFontSize(mFontSizeX, mFontSizeY);
         makeMatrix(posX, posY, 0.0f, 0.0f);
+#if PLATFORM_PC
+        interpolateDrawMatrix();
+#endif
 
         GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
         GXSetCurrentMtx(0);

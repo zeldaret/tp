@@ -490,7 +490,27 @@ void dFlower_room_c::deleteData() {
     }
 }
 
+#if PLATFORM_PC
+#include "gcesfa/utils/j3d_anim_swap.hpp"
+#endif
+
 dFlower_packet_c::dFlower_packet_c() {
+#if PLATFORM_PC
+    // note(port): embedded as big-endian byte arrays,
+    // so we endian-swap in the ctor.
+    static bool s_arraysSwapped = false;
+    if (!s_arraysSwapped) {
+        using gcesfa::utils::SwapArray32;
+        SwapArray32(l_flowerPos);
+        SwapArray32(l_flowerNormal);
+        SwapArray32(l_flowerTexCoord);
+        SwapArray32(l_flowerPos2);
+        SwapArray32(l_flowerNormal2);
+        SwapArray32(l_flowerTexCoord2);
+        s_arraysSwapped = true;
+    }
+#endif
+
     dFlower_data_c* data_p = m_data;
     for (int i = 0; i < 1000; i++) {
         data_p->m_state = 0;

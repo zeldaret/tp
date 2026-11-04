@@ -122,6 +122,9 @@ private:
     /* 0x3E2 */ u8 field_0x3e2;
     /* 0x3E3 */ u8 field_0x3e3;
     /* 0x3E4 */ u8 field_0x3e4;
+#if PLATFORM_PC
+    J2DPane* mpButtonsParent;
+#endif
 };
 
 #endif /* D_MENU_D_MENU_LETTER_H */

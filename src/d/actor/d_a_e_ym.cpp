@@ -1244,7 +1244,11 @@ void daE_YM_c::executeWind() {
 
 int daE_YM_c::getSurpriseType() {
     cXyz my_vec_0 = mPrevPos - current.pos;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     s16 dist_ang;
     if (my_vec_0.abs() > l_HIO.mMoveRange) {
         ret = 2;

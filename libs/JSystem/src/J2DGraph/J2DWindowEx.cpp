@@ -379,6 +379,9 @@ void J2DWindowEx::draw(JGeometry::TBox2<f32> const& param_1, JGeometry::TBox2<f3
     rewriteAlpha();
     mColorAlpha = mAlpha;
     makeMatrix(param_1.i.x, param_1.i.y, 0.0f, 0.0f);
+#if PLATFORM_PC
+    interpolateDrawMatrix();
+#endif
     GXLoadPosMtxImm(mPositionMtx, 0);
     GXSetCurrentMtx(0);
     JGeometry::TBox2<f32> aTStack_70(0.0f, 0.0f, param_1.getWidth(), param_1.getHeight());

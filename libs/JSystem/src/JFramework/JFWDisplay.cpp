@@ -13,6 +13,10 @@
 #include "global.h"
 #include <stdint.h>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 void JFWDisplay::ctor_subroutine(bool enableAlpha) {
     mEnableAlpha = enableAlpha;
     mClamp = GX_CLAMP_TOP | GX_CLAMP_BOTTOM;
@@ -177,7 +181,9 @@ void JFWDisplay::copyXfb_triple() {
 
 void JFWDisplay::preGX() {
     GXInvalidateTexAll();
+#if !PLATFORM_PC
     GXInvalidateVtxCache();
+#endif
 
     if (JUTVideo::getManager()->isAntiAliasing()) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
@@ -342,6 +348,9 @@ void JFWDisplay::waitBlanking(int param_0) {
 }
 
 static void waitForTick(u32 p1, u16 p2) {
+#if PLATFORM_PC
+    return; // note(port): intentionally skipped for interpolation
+#endif
     if (p1 != 0) {
         static OSTime nextTick = OSGetTime();
         OSTime time = OSGetTime();

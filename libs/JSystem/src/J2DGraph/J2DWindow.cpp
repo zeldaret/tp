@@ -370,6 +370,9 @@ void J2DWindow::draw_private(JGeometry::TBox2<f32> const& param_0,
 void J2DWindow::draw(JGeometry::TBox2<f32> const& param_0, JGeometry::TBox2<f32> const& param_1) {
     if (param_0.getWidth() >= field_0x140 && param_0.getHeight() >= field_0x142 && isVisible()) {
         makeMatrix(param_0.i.x, param_0.i.y, 0, 0);
+#if PLATFORM_PC
+        interpolateDrawMatrix();
+#endif
         GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
         GXSetCurrentMtx(0);
         mColorAlpha = mAlpha;

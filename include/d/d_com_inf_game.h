@@ -4657,12 +4657,24 @@ inline void dComIfGd_setXluListDarkBG() {
     g_dComIfG_gameInfo.drawlist.setXluListDarkBG();
 }
 
+#if PLATFORM_PC
+namespace cr::interp {
+void setItem3DList(bool active);
+}
+#endif
+
 inline void dComIfGd_setList() {
+#if PLATFORM_PC
+    cr::interp::setItem3DList(false);
+#endif
     g_dComIfG_gameInfo.drawlist.setOpaList();
     g_dComIfG_gameInfo.drawlist.setXluList();
 }
 
 inline void dComIfGd_setListItem3D() {
+#if PLATFORM_PC
+    cr::interp::setItem3DList(true);
+#endif
     g_dComIfG_gameInfo.drawlist.setOpaListItem3D();
     g_dComIfG_gameInfo.drawlist.setXluListItem3D();
 }
@@ -4869,6 +4881,20 @@ inline void dComIfGd_set3DlineMatDark(mDoExt_3DlineMat_c* param_0) {
 inline void dComIfGd_setListCursor() {
     g_dComIfG_gameInfo.drawlist.setOpaListCursor();
     g_dComIfG_gameInfo.drawlist.setXluListCursor();
+}
+#endif
+
+#if PLATFORM_PC
+namespace dComIfGp_pc {
+inline bool s_instantMapTransition = false;
+}
+
+inline bool dComIfGp_isInstantMapTransition() {
+    return dComIfGp_pc::s_instantMapTransition;
+}
+
+inline void dComIfGp_setInstantMapTransition(bool i_active) {
+    dComIfGp_pc::s_instantMapTransition = i_active;
 }
 #endif
 

@@ -1,29 +1,36 @@
-#include "d/dolzel.h"
+#include "cr/interp/interp.hpp"
+#include <algorithm>
+#include <cstdio>
 
-#include "cr/menu/custom_settings.hpp"
-#include "d/d_com_inf_game.h"
-#include "d/d_meter2_info.h"
-#include "d/d_lib.h"
-#include "d/d_meter_HIO.h"
+#include <SDL3/SDL_scancode.h>
+
+#include "JSystem/JKernel/JKRMemArchive.h"
+#include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "JSystem/J2DGraph/J2DTextBox.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
-#include "JSystem/JKernel/JKRMemArchive.h"
+
+#include "cr/core/render/render.hpp"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_graphic.h"
-#include "cr/core/render/ortho.hpp"
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_dvd_thread.h"
+#include "d/d_menu_window.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_meter2_info.h"
+#include "d/d_lib.h"
+#include "d/d_meter_HIO.h"
+
 #include "Z2AudioLib/Z2SeMgr.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
-#include "cr/core/config/config.hpp"
+
 #include "rainfall/input/backend/input_backend.h"
-#include <SDL3/SDL_scancode.h>
-#include <algorithm>
-#include <cstdio>
-#include <d/d_menu_window.h>
+
+#include "cr/core/render/ortho.hpp"
+#include "cr/menu/custom_settings.hpp"
+#include "cr/core/config/config.hpp"
 
 #include "cr/utility/log.hpp"
 
@@ -42,7 +49,9 @@ dMenu_Slider::dMenu_Slider() {
 void dMenu_Slider::draw(f32 alphaRate) {
     if (mDrawLine) {
         mpBlackLine->setAlpha(static_cast<u8>(0xFF * alphaRate));
-        mpBlackLine->draw(mLineX, mLineY, mLineWidth, 2.0f, false, false, false);
+        const bool wide = mDoGph_gInf_c::isWide();
+        const f32 extend = wide ? 10.0f : 0.0f; // awesome 10 pixel left extention for the slider
+        mpBlackLine->draw(mLineX - extend, mLineY, mLineWidth * (wide ? 1.23f : 1.0f) + extend, 2.0f, false, false, false); // line width
     }
 }
 
@@ -154,6 +163,37 @@ static constexpr s16 STICK_DEADZONE_WIDTH        = 0x2000;
 
 static bool mSliderParamsApplied = false;
 
+void dMenuCust_Settings_c::screenSetDoIcon() {
+    static const u64 text_a_tag[5] = {
+        MULTI_CHAR('atext1_1'), MULTI_CHAR('atext1_2'), MULTI_CHAR('atext1_3'), MULTI_CHAR('atext1_4'), MULTI_CHAR('atext1_5'),
+    };
+    static const u64 text_b_tag[5] = {
+        MULTI_CHAR('btext1_1'), MULTI_CHAR('btext1_2'), MULTI_CHAR('btext1_3'), MULTI_CHAR('btext1_4'), MULTI_CHAR('btext1_5'),
+    };
+
+    mpIconScreen = new J2DScreen();
+    mpIconScreen->setPriority("zelda_collect_soubi_do_icon_parts.blo", 0x20000, mpArchive);
+
+    for (int i = 0; i < 2; i++) {
+        mpButtonAB[i] = 0;
+        mpButtonText[i] = 0;
+    }
+
+    dPaneClass_showNullPane(mpIconScreen);
+    for (int i = 0; i < 5; i++) {
+        mpAButtonString[i] = (J2DTextBox*)mpIconScreen->search(text_a_tag[i]);
+        mpBButtonString[i] = (J2DTextBox*)mpIconScreen->search(text_b_tag[i]);
+        mpAButtonString[i]->setFont(mDoExt_getMesgFont());
+        mpBButtonString[i]->setFont(mDoExt_getMesgFont());
+        mpAButtonString[i]->setString(0x20, "");
+        mpBButtonString[i]->setString(0x20, "");
+    }
+
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+}
+
 void dMenuCust_Settings_c::modifyInputAcceleration(s16 accelStep, s16 accelPrewait, s16 repeatDelayX) {
     if (mpStick) {
         mpStick->setWaitParm(
@@ -229,6 +269,22 @@ void dMenuCust_Settings_c::_delete() {
     delete mpYesNoUnselBaseAnm;     mpYesNoUnselBaseAnm     = nullptr;
     delete mpYesNoCurWakuColorAnm;  mpYesNoCurWakuColorAnm  = nullptr;
     delete mpYesNoCurWakuTexAnm;    mpYesNoCurWakuTexAnm    = nullptr;
+
+    mpButtonsParent = NULL;
+
+    delete mpIconScreen;
+    mpIconScreen = NULL;
+
+    for (int i = 0; i < 2; i++) {
+        if (mpButtonAB[i] != NULL) {
+            delete mpButtonAB[i];
+            mpButtonAB[i] = NULL;
+        }
+        if (mpButtonText[i] != NULL) {
+            delete mpButtonText[i];
+            mpButtonText[i] = NULL;
+        }
+    }
 
     for (int i = 0; i < 5; i++) {
         delete mpParent[i];
@@ -322,9 +378,7 @@ bool dMenuCust_Settings_c::setupSlider() {
         hidePaneIfFound(mpSliderScreen, TAG_SLIDER_MENU[i]);
         hidePaneIfFound(mpSliderScreen, TAG_SLIDER_MENU_N[i]);
         hidePaneIfFound(mpSliderScreen, TAG_SET_L[i]);
-    }
 
-    for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
         mpMenuSlider[i] = new dMenu_Slider();
         mpMenuSlider[i]->mpCircle = new CPaneMgr(mpSliderScreen, TAG_CIRCLE[i], 0, nullptr);
         hidePaneIfFound(mpScreen, TAG_CIRCLE[i]);
@@ -480,8 +534,11 @@ void dMenuCust_Settings_c::_create() {
 
     mpSelectScreen->scale(mDoGph_gInf_c::getScale(), 1.0f);
     mpSelectScreen->translate(mDoGph_gInf_c::getMinXF(), 0.0f);
-    mpSelectScreen->search(TAG_YES_TEXT[0])->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
-    mpSelectScreen->search(TAG_YES_TEXT[1])->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+    for (int i = 0; i < 2; i++) {
+        J2DPane* yesNoText = mpSelectScreen->search(TAG_YES_TEXT[i]);
+        yesNoText->setBasePosition(J2DBasePosition_4);
+        yesNoText->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+    }
 
     setupSlider();
 
@@ -504,6 +561,7 @@ void dMenuCust_Settings_c::_create() {
 
     initSliderGeometry();
     screenSet();
+    screenSetDoIcon();
 }
 
 void dMenuCust_Settings_c::initSliderGeometry() {
@@ -777,28 +835,6 @@ void dMenuCust_Settings_c::processRebindInput() {
         closeRebindDialog(false);
 }
 
-void dMenuCust_Settings_c::updateDpad() {
-    const bool held[DPAD_COUNT] = {
-        mDoCPd_c::getHoldUp(PAD_1) != 0,
-        mDoCPd_c::getHoldDown(PAD_1) != 0,
-        mDoCPd_c::getHoldLeft(PAD_1) != 0,
-        mDoCPd_c::getHoldRight(PAD_1) != 0,
-    };
-
-    for (int i = 0; i < DPAD_COUNT; i++) {
-        mDpadFired[i] = false;
-        if (!held[i]) {
-            mDpadFrames[i] = 0;
-            continue;
-        }
-
-        const int frames = ++mDpadFrames[i];
-        const bool repeats = i == DPAD_UP || i == DPAD_DOWN;
-        mDpadFired[i] = frames == 1 ||
-            (repeats && frames >= INPUT_HOLD_DELAY && (frames - INPUT_HOLD_DELAY) % INPUT_HOLD_REPEAT == 0);
-    }
-}
-
 void dMenuCust_Settings_c::setNeighborText(int slot, int firstPane, const char* text) {
     for (int j = firstPane; j < firstPane + 2; j++) {
         if (mpValueNeighborTb[slot][j] != nullptr)
@@ -845,7 +881,7 @@ void dMenuCust_Settings_c::startValueSlide(int dir, const std::string& previousL
     for (int j = 0; j < 2; j++)
         mpValueTb[slot][j]->setString(0x40, previousLabel.c_str());
 
-    const int incoming = dir > 0 ? 2 : 0;
+    const int incoming = dir > 0 ? 0 : 2;
     setNeighborText(slot, incoming, mValueSlide.label.c_str());
 
     for (int j = 0; j < 4; j++) {
@@ -888,8 +924,8 @@ void dMenuCust_Settings_c::updateValueSlide() {
     }
 
     const f32 distance = mValueSlide.dir > 0
-        ? mValueNeighborBaseX[slot][NEIGHBOR_PLUS_SHADOW] - mValueBaseX[slot][0]
-        : mValueNeighborBaseX[slot][NEIGHBOR_MINUS_SHADOW] - mValueBaseX[slot][0];
+        ? mValueNeighborBaseX[slot][NEIGHBOR_MINUS_SHADOW] - mValueBaseX[slot][0]
+        : mValueNeighborBaseX[slot][NEIGHBOR_PLUS_SHADOW] - mValueBaseX[slot][0];
     const f32 offset = distance * (VALUE_SLIDE_FRAMES - mValueSlide.frames) / VALUE_SLIDE_FRAMES;
 
     for (int j = 0; j < 2; j++)
@@ -905,7 +941,6 @@ void dMenuCust_Settings_c::_move() {
     if (mStatus == MenuStatus::Opening || mStatus == MenuStatus::Done)
         return;
 
-    updateDpad();
     updateValueSlide();
     updateListTransition();
 
@@ -1218,22 +1253,34 @@ void dMenuCust_Settings_c::_draw() {
     J2DGrafContext* ctx = dComIfGp_getCurrentGrafPort();
 
     scaleForAspect();
+    cr::render::ortho::correctScale(mpButtonsParent);
 
     applyFade();
 
     cr::render::ortho::fullWidthOrtho(ctx);
     mpBlackTex->setAlpha(0xFF);
-    mpBlackTex->draw(0.0f, 0.0f, 640.0f, 480.0f, false, false, false);
+    mpBlackTex->draw(mDoGph_gInf_c::getMinXF() - 2000.0f, mDoGph_gInf_c::getMinYF() - 2000.0f,
+                     mDoGph_gInf_c::getWidthF() + 4000.0f, mDoGph_gInf_c::getHeightF() + 4000.0f,
+                     false, false, false);
     cr::render::ortho::resetOrtho(ctx);
+    mpBackScreen->draw(0.0f, 0.0f, ctx);
 
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++)
-        mpMenuBarPane[i]->scale(mDoGph_gInf_c::getScale() * mRowScale[i], mRowScale[i]);
+        mpMenuBarPane[i]->scale(mRowScale[i], mRowScale[i]);
 
-    mpBackScreen->draw(0.0f, 0.0f, ctx);
     mpScreen->draw(0.0f, 0.0f, ctx);
 
+    const f32 sliderShift = mDoGph_gInf_c::isWide() ? 30.0f : 0.0f; // offset for the dot on the line
     for (int i = 0; i < MENU_VISIBLE_SLOTS; i++) {
         if (mpMenuSlider[i] != nullptr) {
+            dMenu_Slider* sl = mpMenuSlider[i];
+            const f32 delta = sliderShift - sl->mShiftApplied;
+            if (delta != 0.0f) {
+                sl->mpCircle->translate(sl->mpCircle->getTranslateX() + delta, sl->mpCircle->getTranslateY());
+                sl->mInitPosX += delta;
+                sl->mLineX += delta;
+                sl->mShiftApplied = sliderShift;
+            }
             mpMenuSlider[i]->draw(mFade * mListAlpha);
         }
     }
@@ -1243,7 +1290,6 @@ void dMenuCust_Settings_c::_draw() {
 
     mpTextScreen->draw(0.0f, 0.0f, ctx);
 
-    mpShadowScreen->search(J2D_TAG("nall"))->scale(mDoGph_gInf_c::getScale(), 1.0f);
     mpShadowScreen->draw(0.0f, 0.0f, ctx);
 
     if (mStatus == MenuStatus::Confirm || mStatus == MenuStatus::Rebind) {
@@ -1252,7 +1298,6 @@ void dMenuCust_Settings_c::_draw() {
     }
 
     if (mpDrawCursor) {
-        mpDrawCursor->getPaneMgr()->scale(mDoGph_gInf_c::getScale(), 1.0f);
         mpDrawCursor->draw();
     }
 
@@ -1275,6 +1320,7 @@ void dMenuCust_Settings_c::_draw() {
         mYesNoTexAnmFrame = (mYesNoTexAnmFrame + 2) % mpYesNoCurWakuTexAnm->getFrameMax();
         mpYesNoCurWakuTexAnm->setFrame(mYesNoTexAnmFrame);
     }
+    mpIconScreen->draw(0.0f, 0.0f, ctx);
 }
 
 void dMenuCust_Settings_c::setFade(f32 fade) {
@@ -1301,15 +1347,45 @@ void dMenuCust_Settings_c::setDraw() {
         dComIfGd_set2DOpa(mpDrawCursor);
 }
 
+static void counterScaleLeaves(J2DPane* pane, f32 inv) {
+    if (pane == nullptr) {
+        return;
+    }
+    J2DPane* child = pane->getFirstChildPane();
+    if (child == nullptr) {
+        pane->setBasePosition(J2DBasePosition_4);
+        pane->scale(inv, 1.0f);
+        return;
+    }
+    for (; child != nullptr; child = child->getNextChildPane()) {
+        counterScaleLeaves(child, inv);
+    }
+}
+
 void dMenuCust_Settings_c::scaleForAspect() {
-    mpBackScreen->scale(mDoGph_gInf_c::getScale(), 1.0f);
-    mpBackScreen->translate(mDoGph_gInf_c::getMinXF(), 0.0f);
+    mpBackScreen->scale(1.0f, 1.0f);
+    mpBackScreen->translate(0.0f, 0.0f);
+
+    const f32 rowInv = Config::display.scale_menus ? mDoGph_gInf_c::getInvScale() : 1.0f;
+    constexpr int lastSlot = MENU_VISIBLE_SLOTS - 1;
+    for (int j = 0; j < 2; j++) {
+        mpValueTb[lastSlot][j]->setBasePosition(J2DBasePosition_4);
+        mpValueTb[lastSlot][j]->scale(rowInv, 1.0f);
+    }
+    for (int j = 0; j < 4; j++) {
+        if (mpValueNeighborTb[lastSlot][j] != nullptr) {
+            mpValueNeighborTb[lastSlot][j]->setBasePosition(J2DBasePosition_4);
+            mpValueNeighborTb[lastSlot][j]->scale(rowInv, 1.0f);
+        }
+    }
+
+    const f32 counter = 1.0f;
 
     for (u64 tag : { J2D_TAG("t_t00"), J2D_TAG("f_t00"), J2D_TAG("t_t01"),
                      J2D_TAG("g_zbtn_n"), J2D_TAG("g_z_t_n"),
                      J2D_TAG("w_btn_n2"), J2D_TAG("w_btn_n3"),
                      J2D_TAG("w_p_t_n1"), J2D_TAG("w_p_t_n") }) {
-        mpBackScreen->search(tag)->scale(mDoGph_gInf_c::getInvScale(), 1.0f);
+        counterScaleLeaves(mpBackScreen->search(tag), counter);
     }
 }
 
@@ -1510,7 +1586,10 @@ void dMenuCust_Settings_c::drawArrows() {
     const f32 width  = right.x - left.x;
     const f32 height = right.y - left.y;
 
-    mpMeterArrows->_execute(0);
+    if (!cr::interp::isReplayDraw()) {
+        mpMeterArrows->_execute(0);
+    }
+    mpMeterArrows->updateHaihaiInterp(cr::interp::drawAlpha());
     mpMeterArrows->drawHaihai(dMeterHaihai_c::DIR_LEFT_e | dMeterHaihai_c::DIR_RIGHT_e,
                               left.x + width / 2 - 5.0f + 4.3f,
                               left.y + height / 2 - 1.0f, width, height);

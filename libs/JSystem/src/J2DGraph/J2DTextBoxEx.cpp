@@ -157,6 +157,9 @@ void J2DTextBoxEx::draw(f32 posX, f32 posY) {
         if (mMaterial != NULL) {
             mMaterial->setGX();
             makeMatrix(posX, posY, 0.0f, 0.0f);
+#if PLATFORM_PC
+            interpolateDrawMatrix();
+#endif
 
             GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
             GXSetCurrentMtx(0);
@@ -212,6 +215,9 @@ void J2DTextBoxEx::draw(f32 posX, f32 posY, f32 param_2, J2DTextBoxHBinding hBin
         if (mMaterial != NULL) {
             mMaterial->setGX();
             makeMatrix(posX, posY, 0.0f, 0.0f);
+#if PLATFORM_PC
+            interpolateDrawMatrix();
+#endif
 
             GXLoadPosMtxImm(mPositionMtx, GX_PNMTX0);
             GXSetCurrentMtx(0);

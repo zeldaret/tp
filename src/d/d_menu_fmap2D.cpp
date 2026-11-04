@@ -3,6 +3,9 @@
 #include "d/d_menu_fmap2D.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
+#if PLATFORM_PC
+#include "rainfall/render/rf/render.hpp"
+#endif
 #include "JSystem/J2DGraph/J2DScreen.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "JSystem/JUtility/JUTTexture.h"
@@ -18,6 +21,13 @@
 #include "m_Do/m_Do_graphic.h"
 #include "d/actor/d_a_midna.h"
 #include <cstring>
+
+#if PLATFORM_PC
+#include "cr/core/render/viewport.hpp"
+#include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
+#include "cr/interp/interp.hpp"
+#endif
 
 dMenu_Fmap2DBack_c::dMenu_Fmap2DBack_c() {
     dMeter2Info_setMapDrugFlag(0);
@@ -265,6 +275,15 @@ dMenu_Fmap2DBack_c::~dMenu_Fmap2DBack_c() {
     dMeter2Info_setMapDrugFlag(0);
 }
 
+#if PLATFORM_PC
+static f32 fmapStickSin(s16 angle) {
+    const f32 x = cM_ssin(angle);
+    return rainfall::render::isMirrored() ? -x : x;
+}
+#else
+#define fmapStickSin cM_ssin
+#endif
+
 void dMenu_Fmap2DBack_c::draw() {
     calcBlink();
 
@@ -272,10 +291,20 @@ void dMenu_Fmap2DBack_c::draw() {
 
     grafPort->setup2D();
 
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
+
     u32 scissorLeft, scissorTop, scissorWidth, scissorHeight;
     GXGetScissor(&scissorLeft, &scissorTop, &scissorWidth, &scissorHeight);
 
-    grafPort->scissor(mTransX, 0.0f, FB_WIDTH, FB_HEIGHT);
+#if PLATFORM_PC
+    if (Config::display.scale_menus)
+        grafPort->scissor(mTransX + mDoGph_gInf_c::getMinXF(), 0.0f,
+                          mDoGph_gInf_c::getWidthF(), FB_HEIGHT);
+    else
+#endif
+        grafPort->scissor(mTransX, 0.0f, FB_WIDTH, FB_HEIGHT);
     grafPort->setScissor();
 
     mpBackTex->setBlackWhite(field_0x1208, field_0x120c);
@@ -295,9 +324,36 @@ void dMenu_Fmap2DBack_c::draw() {
     f32 width = mDoGph_gInf_c::getWidthF() / FB_WIDTH;
     f32 height = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
 
+#if PLATFORM_PC
+    const bool mapMirror = rainfall::render::isMirrored();
+    f32 scissorX, scissorW;
+    if (Config::display.scale_menus) {
+        scissorX = mTransX + vec1.x;
+        scissorW = vec2.x - vec1.x;
+    } else {
+        scissorX = mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width);
+        scissorW = (vec2.x - vec1.x) / width;
+    }
+    if (Config::display.scale_menus) {
+        cr::render::viewport::scissorInPort(grafPort, scissorX, mTransZ + vec1.y, scissorW,
+                                            vec2.y - vec1.y);
+    } else {
+        cr::render::viewport::scissorInPort(grafPort, scissorX, mTransZ + (vec1.y / height),
+                                            scissorW, (vec2.y - vec1.y) / height);
+    }
+    if (mapMirror) {
+        // Perspective type keeps Rainfall's UI flip off this draw; the matrix is still orthographic.
+        Mtx44 mapMtx;
+        memcpy(mapMtx, grafPort->mMtx44, sizeof(mapMtx));
+        const f32 pivotX = mTransX + (vec1.x + vec2.x) * 0.5f;
+        mapMtx[0][3] = -mapMtx[0][3] - 2.0f * mapMtx[0][0] * pivotX;
+        GXSetProjection(mapMtx, GX_PERSPECTIVE);
+    }
+#else
     grafPort->scissor(mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
                       mTransZ + (vec1.y / height), (vec2.x - vec1.x) / width,
                       (vec2.y - vec1.y) / height);
+#endif
 
     grafPort->setScissor();
 
@@ -377,10 +433,15 @@ void dMenu_Fmap2DBack_c::draw() {
                         (mArrowPos3DZ + control_ypos + fVar3) - fVar5, &mArrowPos2DX,
                         &mArrowPos2DY);
 
-        field_0x11e0 -= g_fmapHIO.mCursorSpeed;
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw())
+#endif
+        {
+            field_0x11e0 -= g_fmapHIO.mCursorSpeed;
 
-        if (field_0x11e0 < 0.0f) {
-            field_0x11e0 += 360.0f;
+            if (field_0x11e0 < 0.0f) {
+                field_0x11e0 += 360.0f;
+            }
         }
 
         mpPointParent->getPanePtr()->rotate(mpPointParent->getSizeX() / 2.0f,
@@ -403,6 +464,12 @@ void dMenu_Fmap2DBack_c::draw() {
         mpPointScreen->draw(0.0f, 0.0f, grafPort);
     }
 
+#if PLATFORM_PC
+    if (mapMirror) {
+        GXSetProjection(grafPort->mMtx44, GX_ORTHOGRAPHIC);
+    }
+#endif
+
     if (g_fmapHIO.mDisplayReferenceArea) {
         J2DDrawFrame(mTransX + getMapAreaGlobalPosX(), mTransZ + getMapAreaGlobalPosY(),
                      getMapAreaSizeX(), getMapAreaSizeY(), JUtility::TColor(255, 255, 255, 255), 6);
@@ -410,10 +477,21 @@ void dMenu_Fmap2DBack_c::draw() {
                    6.0f, JUtility::TColor(255, 255, 255, 255));
     }
 
+#if PLATFORM_PC
+    static u8 s_haihaiDir = 0;
+    if (!cr::interp::isReplayDraw()) {
+        s_haihaiDir = field_0x122d;
+        field_0x122d = 0;
+    }
+    if (s_haihaiDir) {
+        mpMeterHaihai->drawHaihai(s_haihaiDir);
+    }
+#else
     if (field_0x122d) {
         mpMeterHaihai->drawHaihai(field_0x122d);
         field_0x122d = 0;
     }
+#endif
 
     if (g_fmapHIO.mRangeCheck && !g_fmapHIO.mRangeCheckDrawPriority) {
         drawDebugStageArea();
@@ -982,7 +1060,7 @@ void dMenu_Fmap2DBack_c::allmap_move2(STControl* param_0) {
             }
 
             f32 speed = (sp24 / 100.0f) * zoomRate;
-            f32 delta_y = speed * cM_ssin(angle);
+            f32 delta_y = speed * fmapStickSin(angle);
             f32 delta_x = speed * cM_scos(angle);
 
             control_xpos = control_xpos + delta_y;
@@ -1083,7 +1161,16 @@ void dMenu_Fmap2DBack_c::setIcon2DPos(u8 param_0, f32 param_1, f32 param_2, f32 
         if (param_4 != 0) {
             uVar9 = 3;
         }
+        const u32 iconNum = mIconNum;
         setIconInfo(param_0, local_68, local_6c, 1.0f, param_3, sp30, uVar9);
+#if PLATFORM_PC
+        if (mIconNum > iconNum) {
+            u32 xBits, zBits;
+            std::memcpy(&xBits, &param_1, sizeof(xBits));
+            std::memcpy(&zBits, &param_2, sizeof(zBits));
+            mIconInfo[iconNum].key = ((xBits * 0x9E3779B1u) ^ (zBits * 0x85EBCA6Bu) ^ (param_0 * 0xC2B2AE35u)) & 0x7FFFFFFFu | 1u;
+        }
+#endif
     }
 }
 
@@ -1160,6 +1247,12 @@ f32 dMenu_Fmap2DBack_c::getMapAreaSizeY() {
 f32 dMenu_Fmap2DBack_c::getMapScissorAreaLX() {
     Mtx mtx;
     Vec vec = mpMapArea->getGlobalVtx(mpMapArea->getPanePtr(), &mtx, 0, false, 0);
+#if PLATFORM_PC
+    if (Config::display.scale_menus) {
+        const f32 cx = FB_WIDTH * 0.5f;
+        return cx + (vec.x - cx) * mDoGph_gInf_c::getScale();
+    }
+#endif
     return vec.x;
 }
 
@@ -1852,7 +1945,7 @@ void dMenu_Fmap2DBack_c::regionMapMove(STControl* i_stick) {
                 base_speed = g_fmapHIO.mScrollSpeedRegionFast;
             }
             f32 speed = base_speed / 100.0f * local_78;
-            f32 speed_y = speed * cM_ssin(angle);
+            f32 speed_y = speed * fmapStickSin(angle);
             f32 speed_x = speed * cM_scos(angle);
             control_xpos += speed_y;
             control_ypos += speed_x;
@@ -1921,7 +2014,7 @@ void dMenu_Fmap2DBack_c::stageMapMove(STControl* i_stick, u8 param_1, bool param
             base_speed = g_fmapHIO.mScrollSpeedRegionZoomFast;
         }
         f32 speed = base_speed / 100.0f * local_78;
-        f32 speed_x = speed * cM_ssin(angle);
+        f32 speed_x = speed * fmapStickSin(angle);
         f32 speed_z = speed * cM_scos(angle);
         mStageTransX += speed_x;
         mStageTransZ += speed_z;
@@ -2491,6 +2584,16 @@ dMenu_Fmap2DTop_c::dMenu_Fmap2DTop_c(JKRExpHeap* i_heap, STControl* i_stick) {
     set3DStickString(0x524);
 #endif
 
+#if PLATFORM_PC
+    J2DPane* jujiAlpha = mpTitleScreen->search(MULTI_CHAR('juji_c_n'));
+    mpDpadStickParent = jujiAlpha ? jujiAlpha->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpDpadStickParent);
+
+    J2DPane* p = mpTitleScreen->search(MULTI_CHAR('abtn_n1'));
+    mpButtonsParent = p ? p->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
+
     setHIO(true);
 }
 
@@ -2552,6 +2655,10 @@ dMenu_Fmap2DTop_c::~dMenu_Fmap2DTop_c() {
 }
 
 void dMenu_Fmap2DTop_c::_execute() {
+#if PLATFORM_PC
+    cr::render::ortho::correctScale(mpDpadStickParent);
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
     switch (mAlphaButtonA) {
     case ALPHA_MIN:
         setAlphaAnimeMax(mpButtonA);

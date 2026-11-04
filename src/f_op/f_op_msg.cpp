@@ -73,7 +73,11 @@ static int fopMsg_MSG_TYPE;
 
 int fopMsg_Create(void* i_this) {
     msg_class* a_this = (msg_class*)i_this;
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
 
     if (fpcM_IsFirstCreating(i_this)) {
         msg_process_profile_definition* profile =

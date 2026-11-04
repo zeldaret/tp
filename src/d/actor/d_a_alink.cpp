@@ -5,6 +5,10 @@
 
 #include "d/dolzel.h" // IWYU pragma: keep
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 #include "d/actor/d_a_alink.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
@@ -56,6 +60,12 @@
 
 #ifdef DEBUG
 #include "d/d_s_menu.h"
+#endif
+
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#include "cr/input/gyro.hpp"
+#include "rainfall/render/rf/render.hpp"
 #endif
 
 static int daAlink_Create(fopAc_ac_c* i_this);
@@ -4051,17 +4061,11 @@ J3DModel* daAlink_c::initModel(J3DModelData* i_modelData, u32 i_mdlFlags, u32 i_
 
     int warpMaterial = false;
     if (texNo >= 0) {
-#if PLATFORM_PC
-        if (mpWarpTexData == (void*)tex->getImgDataPtr(texNo)) {
-            warpMaterial = true;
-        }
-#else
         ResTIMG* timg = tex->getResTIMG(texNo);
 
         if (mpWarpTexData == (void*)((uintptr_t)timg + timg->imageOffset)) {
             warpMaterial = true;
         }
-#endif
     }
 
     if (warpMaterial) {
@@ -4166,6 +4170,12 @@ int daAlink_c::createHeap() {
         }
     }
 
+#if PLATFORM_PC
+    mThirdPersonAimPrev = false;
+    mHookHangAutoLook = 0;
+    mThirdPersonLookYaw = 0;
+    mThirdPersonLookPitch = 0;
+#endif
     if (!mSight.create()) {
         return 0;
     }
@@ -4563,7 +4573,13 @@ void daAlink_c::playerInit() {
         }
     }
 
+#if PLATFORM_PC
+    if (!checkInstantMapTransitionStart()) {
+        dComIfGp_getPEvtManager()->orderStartDemo();
+    }
+#else
     dComIfGp_getPEvtManager()->orderStartDemo();
+#endif
     field_0x2f94 = -1;
     field_0x2f95 = -1;
     field_0x2f96 = -1;
@@ -4600,6 +4616,13 @@ void daAlink_c::playerInit() {
         onNoResetFlg3(FLG3_UNK_40000000);
     }
 }
+
+#if PLATFORM_PC
+BOOL daAlink_c::checkInstantMapTransitionStart() {
+    return dComIfGp_isInstantMapTransition() && mStartEventID == 0xFF &&
+           getStartMode() != 10 && getStartMode() != 11;
+}
+#endif
 
 static void dummy(fopAc_ac_c* i_this) {
     fopAcM_RegisterCreateID(i_this, "ALINK");
@@ -4714,10 +4737,19 @@ int daAlink_c::setStartProcInit() {
                 mNormalSpeed = dComIfGs_getLastSceneSpeedF();
             }
 
-            mDemo.setStartDemoType();
-            mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
-            mDemo.setMoveAngle(current.angle.y);
-            mDemo.setTimer(35);
+            bool instant_map_transition =
+#if PLATFORM_PC
+                checkInstantMapTransitionStart();
+#else
+                false;
+#endif
+
+            if (!instant_map_transition) {
+                mDemo.setStartDemoType();
+                mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
+                mDemo.setMoveAngle(current.angle.y);
+                mDemo.setTimer(35);
+            }
 
             if (checkModeFlg(0x400)) {
                 daHorse_c* horse = dComIfGp_getHorseActor();
@@ -4868,7 +4900,11 @@ int daAlink_c::create() {
                 #if DEBUG
                 g_playerKind == 1 ||
                 #endif
+#if PLATFORM_PC
+                (startPoint == -4 && !(Config::enhancements.human_warp.value && !dComIfGs_getTransformStatus()))
+#else
                 startPoint == -4
+#endif
             )
             || sceneMode == 9
             )
@@ -8678,7 +8714,11 @@ void daAlink_c::setFrontWallType() {
                 }
             }
 
-            if (checkRoomOnly() && !checkWolf()) {
+            if (checkRoomOnly() && !checkWolf()
+#if PLATFORM_PC
+            && !Config::enhancements.agile_everywhere
+#endif
+            ) {
                 return;
             }
 
@@ -9425,14 +9465,28 @@ void daAlink_c::setStickData() {
             } else {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mInputFactor;
             }
+#if PLATFORM_PC
+            if (checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f) {
+                mHeavySpeedMultiplier = Config::enhancements.iron_boots_speed.value;
+            }
             mStickValue *= mHeavySpeedMultiplier;
+#else
+            mStickValue *= mHeavySpeedMultiplier;
+#endif
         } else if (checkBootsOrArmorHeavy()) {
             if (checkZoraWearAbility()) {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mZoraWaterInputFactor;
             } else {
                 mHeavySpeedMultiplier = mpHIO->mItem.mIronBoots.m.mWaterInputFactor;
             }
+#if PLATFORM_PC
+            if (checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f) {
+                mHeavySpeedMultiplier = Config::enhancements.iron_boots_speed.value;
+            }
             mStickValue *= mHeavySpeedMultiplier;
+#else
+            mStickValue *= mHeavySpeedMultiplier;
+#endif
         } else if ((checkWolf() && field_0x2fbc == 11 && checkWaterPolygonUnder()) ||
                    mGndPolyAtt0 == 11)
         {
@@ -9732,7 +9786,11 @@ void daAlink_c::setNormalSpeedF(f32 i_speed, f32 i_deceleration) {
 
     f32 temp_f30;
     if ((checkUpperReadyThrowAnime() && mLinkAcch.ChkGroundHit() && field_0x2f8c == 1)
+#if PLATFORM_PC
+        || (((!Config::enhancements.agile_everywhere && checkRoomOnly())
+#else
         || ((checkRoomOnly()
+#endif
             || checkCopyRodControllAnime()
             || checkGrabSlowMoveActor()
             || (checkUpperGuardAnime() && field_0x2f8c == 1)
@@ -9961,7 +10019,15 @@ void daAlink_c::setSpeedAndAngleNormal() {
             } else {
                 f32 var_f29 = 0.3f * (1.0f - fabsf(mNormalSpeed / mMaxSpeed));
                 if (checkHeavyStateOn(TRUE, TRUE)) {
+#if PLATFORM_PC
+                    if (!checkEquipHeavyBoots() ||
+                        Config::enhancements.iron_boots_speed.value < 1.0f)
+                    {
+                        var_f29 *= mHeavySpeedMultiplier;
+                    }
+#else
                     var_f29 *= mHeavySpeedMultiplier;
+#endif
                 }
 
                 if (mStickValue > var_f29) {
@@ -10215,7 +10281,11 @@ void daAlink_c::decideCommonDoStatus() {
     if (!checkFmChainGrabAnime() && dComIfGp_getDoStatus() == BUTTON_STATUS_NONE) {
         bool isFshopStage = checkStageName("R_SP127");
 
-        if (checkRoomOnly() && !checkWolf() && !isFshopStage) {
+        if (checkRoomOnly() && !checkWolf() && !isFshopStage
+#if PLATFORM_PC
+            && !Config::enhancements.agile_everywhere
+#endif
+        ) {
             if ((checkNoUpperAnime() || checkIronBallWaitAnime()) &&
                 (mEquipItem != dItemNo_NONE_e && checkModeFlg(4) && mEquipItem != 0x102))
             {
@@ -10347,7 +10417,11 @@ void daAlink_c::decideCommonDoStatus() {
                 }
             }
 
-            if (isFshopStage && dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP) {
+            if (isFshopStage && dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP
+#if PLATFORM_PC
+                && !Config::enhancements.agile_everywhere
+#endif
+            ) {
                 setDoStatus(BUTTON_STATUS_NONE);
             }
 
@@ -11790,7 +11864,12 @@ BOOL daAlink_c::checkRAction() {
 }
 
 BOOL daAlink_c::checkMoveDoAction() {
-    if (doTrigger()) {
+    if (doTrigger()
+#if PLATFORM_PC
+    || (Config::enhancements.hold_roll.value && mDoCPd_c::getHoldA(PAD_1)
+        && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
+#endif
+    ) {
         if (dComIfGp_getDoStatus() == BUTTON_STATUS_JUMP) {
             if (checkWolf()) {
                 return procWolfSideStepInit(0);
@@ -12085,6 +12164,18 @@ BOOL daAlink_c::checkItemChangeFromButton() {
 }
 
 BOOL daAlink_c::checkNextActionFromButton() {
+#if PLATFORM_PC
+    if (mDoCPd_c::getTrigDown(PAD_1) && Config::enhancements.dpad_transform &&
+        !checkEventRun() && mProcID != PROC_METAMORPHOSE) {
+        daMidna_c* midna = (daMidna_c*)getMidnaActor();
+
+        if (midna != NULL && midna->checkMetamorphoseEnable() &&
+            mLinkAcch.ChkGroundHit() && !checkModeFlg(MODE_PLAYER_FLY) &&
+            !checkMagneBootsOn()) {
+            return procCoMetamorphoseInit();
+        }
+    }
+#endif
     if (checkItemChangeAutoAction()) {
         return 1;
     }
@@ -12257,7 +12348,11 @@ int daAlink_c::checkNextAction(int param_0) {
         return 0;
     }
 
+#if PLATFORM_PC
+    int ret = 0;
+#else
     int ret;
+#endif
     if (isAttention) {
         if (checkBowAnime()) {
             ret = checkNextActionBow();
@@ -17228,6 +17323,15 @@ int daAlink_c::procCrouch() {
 
 int daAlink_c::procCoMetamorphoseInit() {
     int var_r29 = 0;
+#if PLATFORM_PC
+    if (Config::enhancements.human_warp.value && !checkWolf() && checkEventRun() &&
+        mDemo.getDemoMode() == daPy_demo_c::DEMO_METAMORPHOSE_UNK1_e &&
+        strcmp(dComIfGp_getEventManager().getRunEventName(), "POTAL_WARPIN") == 0)
+    {
+        dComIfGp_evmng_cutEnd(mAlinkStaffId);
+        return 1;
+    }
+#endif
 
     if (dComIfGp_getEvent()->isOrderOK()) {
         if (!dComIfGp_event_compulsory(this, NULL, 0xFFFF)) {
@@ -17669,6 +17773,31 @@ int daAlink_c::execute() {
 
     if (dComIfGp_event_runCheck()) {
         mAlinkStaffId = dComIfGp_evmng_getMyStaffId("Alink", this, 0);
+
+#if PLATFORM_PC
+        if (checkInstantMapTransitionStart() &&
+            mAlinkStaffId != -1 &&
+            mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_START_e &&
+            dComIfGp_evmng_checkStartDemo())
+        {
+            bool skipStartCut = true;
+            const char* startCutNm = dComIfGp_getPEvtManager()->getMyNowCutName(mAlinkStaffId);
+            if (startCutNm != NULL) {
+                u32 startDemoMode = ((startCutNm[0] - '0') * 100) +
+                                    ((startCutNm[1] - '0') * 10) + (startCutNm[2] - '0');
+                if (startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_UNK1_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_UNK2_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_ONLY_UNK1_e ||
+                    startDemoMode == daPy_demo_c::DEMO_METAMORPHOSE_ONLY_UNK2_e) {
+                    skipStartCut = false;
+                }
+            }
+            if (skipStartCut) {
+                dComIfGp_evmng_cutEnd(mAlinkStaffId);
+                mStartEventID = -1;
+            }
+        }
+#endif
 
         if (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(4) &&
             mEquipItem == 0x102)
@@ -18818,6 +18947,9 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d0 = mpLinkHandModel->getModelData()->getMaterialNodePointer(var_r30)->getShape();
         mpLinkHandModel->setAnmMtx(1, mpLinkModel->getAnmMtx(9));
+#if PLATFORM_PC
+        cr::interp::bindModelJoint(mpLinkHandModel, 1, mpLinkModel, 9);
+#endif
     }
 
     if (var_r30 == 0xFB) {
@@ -18837,6 +18969,9 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d4 = mpLinkHandModel->getModelData()->getMaterialNodePointer(var_r29)->getShape();
         mpLinkHandModel->setAnmMtx(2, mpLinkModel->getAnmMtx(0xE));
+#if PLATFORM_PC
+        cr::interp::bindModelJoint(mpLinkHandModel, 2, mpLinkModel, 0xE);
+#endif
     }
 
     if (var_r29 == 0xFB) {
@@ -18850,6 +18985,10 @@ void daAlink_c::setDrawHand() {
     } else {
         field_0x06d4->show();
     }
+
+#if PLATFORM_PC
+    cr::interp::trackModelShapes(mpLinkHandModel, field_0x06d0, field_0x06d4);
+#endif
 }
 
 bool daAlink_c::checkSwordDraw() {

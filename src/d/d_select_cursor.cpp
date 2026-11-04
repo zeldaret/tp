@@ -7,6 +7,10 @@
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 dSelect_cursorHIO_c::dSelect_cursorHIO_c() {
     field_0x8 = 1.0f;
     mXAxisExpansion = 1.0f;
@@ -195,8 +199,20 @@ dSelect_cursor_c::dSelect_cursor_c(u8 param_0, f32 param_1, JKRArchive* param_2)
 
     mPositionY = 0.0f;
     mPositionX = 0.0f;
+
+#if PLATFORM_PC
+    cr::interp::setPaneTreePolicy(mpScreen, 6.0f, 0.08f);
+    cr::interp::setPaneLockPolicy(mpPaneMgr->getPanePtr());
+#endif
 }
 
+
+#if PLATFORM_PC
+void dSelect_cursor_c::setInterpMotion() {
+    cr::interp::setPaneTreePolicy(mpScreen, 600.0f, 0.5f);
+    cr::interp::setPaneLockPolicy(mpPaneMgr->getPanePtr(), false);
+}
+#endif
 
 dSelect_cursor_c::~dSelect_cursor_c() {
     JKR_DELETE(mpScreen);
@@ -245,7 +261,17 @@ dSelect_cursor_c::~dSelect_cursor_c() {
 
 void dSelect_cursor_c::draw() {
     mpPaneMgr->getAlphaRate();
-    update();
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        update();
+    }
+#if PLATFORM_PC
+    else {
+        mpPaneMgr->translate(mPositionX, mPositionY);
+    }
+#endif
     J2DGrafContext* gphCtx = dComIfGp_getCurrentGrafPort();
     gphCtx->setup2D();
     mpScreen->draw(0.0f, 0.0f, gphCtx);

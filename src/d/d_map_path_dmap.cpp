@@ -11,6 +11,9 @@
 #include "d/d_map_path.h"
 #include "d/d_meter_HIO.h"
 #include "float.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 bool dMapInfo_n::chkGetCompass() {
     return dComIfGs_isDungeonItemCompass() ? true : false;
@@ -620,6 +623,11 @@ bool renderingDAmap_c::isSwitch(dDrawPath_c::group_class const* i_group) {
 }
 
 void renderingDAmap_c::draw() {
+#if PLATFORM_PC
+    if (mIsDraw && cr::interp::isReplayDraw()) {
+        return;
+    }
+#endif
     renderingMap();
     mIsDraw = true;
 }

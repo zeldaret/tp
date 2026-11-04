@@ -14,6 +14,9 @@
 #include "m_Do/m_Do_graphic.h"
 #include "d/actor/d_a_mant.h"
 #include "d/actor/d_a_mg_rod.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "Z2AudioLib/Z2Instances.h"
 
@@ -1196,6 +1199,9 @@ static void b_gnd_h_end(b_gnd_class* i_this) {
                 i_this->mDemoCamTimer = 0;
                 i_this->mMoveMode = 2;
             }
+#if PLATFORM_PC
+            cr::interp::requestSync(2);
+#endif
         }
         break;
     case 2:
@@ -2889,6 +2895,9 @@ static void demo_camera(b_gnd_class* i_this) {
     cXyz spF0;
 
     s8 sp8 = false;
+#if PLATFORM_PC
+    const s16 entry_demo_cam_mode = i_this->mDemoCamMode;
+#endif
     switch (i_this->mDemoCamMode) {
     case 0:
         break;
@@ -3727,6 +3736,12 @@ static void demo_camera(b_gnd_class* i_this) {
             i_this->mDemoCamTimer = 10000;
         }
     }
+
+#if PLATFORM_PC
+    if (entry_demo_cam_mode != i_this->mDemoCamMode) {
+        cr::interp::requestSync(2);
+    }
+#endif
 }
 
 static void anm_se_set(b_gnd_class* i_this) {

@@ -283,7 +283,7 @@ static void e_th_spin_B(e_th_class* i_this) {
     MtxPosition(&sp18, &spC);
     i_this->current.pos += spC;
 
-    f32 speed_target;
+    f32 speed_target = 0.0f;
     f32 anm_frame = i_this->mpModelMorf->getFrame();
 
     switch (i_this->mMode) {

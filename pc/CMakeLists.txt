@@ -63,6 +63,24 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/game.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/port.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/blo_patches.cmake)
 
+# Route position matrix throught the frame interpolator, couldnt think of something cleaner
+# MSVC does some weird stuff so we do this
+set(_pos_mtx_sources
+    d_error_msg d_ovlp_fade2 d_ovlp_fade3 d_home_button d_map_path_dmap d_bg_parts d_particle d_model
+    d_menu_fmap_map d_map_path d_kankyo_rain d_menu_window d_gameover d_a_mant d_a_player d_a_movie_player
+    d_a_mirror d_a_obj_fchain d_a_obj_flag2 d_a_obj_wchain d_a_obj_flag3 d_a_alink d_a_grass m_Do_graphic m_Do_ext)
+list(JOIN _pos_mtx_sources "|" _pos_mtx_pattern)
+foreach(_src ${GAME_SOURCES})
+    if(MSVC)
+        if(_src MATCHES "/(${_pos_mtx_pattern})\\.cpp$")
+            set_source_files_properties(${_src} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+            set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS /FIcr/interp/pos_mtx_redirect.hpp)
+        endif()
+    elseif(NOT _src MATCHES "libs/JSystem|d_drawlist\\.cpp")
+        set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_OPTIONS -include cr/interp/pos_mtx_redirect.hpp)
+    endif()
+endforeach()
+
 # =============================================================================
 # Target - Executable & App Bundle
 # =============================================================================
@@ -117,6 +135,27 @@ else()
     set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
 endif()
 
+if(COMMAND target_precompile_headers)
+    target_precompile_headers(courage PRIVATE
+    ${GAME_ROOT}/libs/JSystem/include/JSystem/JSystem.pch
+    ${GAME_ROOT}/include/d/dolzel.pch
+    ${GAME_ROOT}/include/d/dolzel_rel.pch
+    ${GAME_ROOT}/include/d/dolzel_base.pch
+    ${GAME_ROOT}/include/m_Do/machine.pch
+    )
+endif()
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+
+# Objective-C/C++ sources can't use the C++ PCH
+if(APPLE)
+    get_target_property(_cr_all_sources courage SOURCES)
+    foreach(_src IN LISTS _cr_all_sources)
+        if(_src MATCHES "\\.(m|mm)$")
+            set_source_files_properties(${_src} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        endif()
+    endforeach()
+endif()
+
 # =============================================================================
 # Setup: Architecture & compile definitions
 # =============================================================================
@@ -169,6 +208,7 @@ target_include_directories(courage PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/stb"
     "${GAME_ROOT}/assets/RZDP01"
 )
+
 
 target_compile_options(courage PRIVATE
     $<$<COMPILE_LANGUAGE:C,CXX>:
@@ -226,6 +266,10 @@ elseif(APPLE)
     target_link_libraries(courage PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,rainfall>")
 else()
     target_link_libraries(courage PRIVATE rainfall)
+endif()
+
+if(CR_DISCORD_RPC)
+    target_compile_definitions(courage PRIVATE CR_DISCORD_RPC=1)
 endif()
 
 target_link_libraries(courage PRIVATE

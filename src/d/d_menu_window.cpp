@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/actor/d_a_player.h"
@@ -25,13 +28,18 @@
 #include "f_op/f_op_msg_mng.h"
 #include "f_op/f_op_overlap_mng.h"
 #include "m_Do/m_Do_controller_pad.h"
+
 #if PLATFORM_PC
 #include "cr/menu/custom_settings.hpp"
+#include "cr/core/render/ortho.hpp"
 #endif
 
 class dDlst_MENU_CAPTURE_c : public dDlst_base_c {
 public:
     virtual void draw() {
+#if PLATFORM_PC
+        cr::render::ortho::fullWidthOrtho(dComIfGp_getCurrentGrafPort());
+#endif
         if (getDrawFlag() == 1) {
             setDrawFlag();
             dComIfGp_onPauseFlag();
@@ -86,6 +94,9 @@ public:
             GXTexCoord2s8(0, 1);
             GXEnd();
         }
+#if PLATFORM_PC
+        cr::render::ortho::resetOrtho(dComIfGp_getCurrentGrafPort());
+#endif
     }
 
     virtual ~dDlst_MENU_CAPTURE_c() {}
@@ -96,7 +107,12 @@ public:
         mTopFlag = 0;
     }
 
-    void setCaptureFlag() { mFlag = 1; }
+    void setCaptureFlag() {
+        mFlag = 1;
+#if PLATFORM_PC
+        cr::interp::requestSync();
+#endif
+    }
     bool checkDraw() { return mFlag; }
     u8 getAlpha() { return mAlpha; }
     u8 getTopFlag() { return mTopFlag; }

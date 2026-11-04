@@ -8,6 +8,10 @@
 #include "JSystem/JUtility/JUTAssert.h"
 #include <dolphin/gx.h>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 JPAEmitterManager::JPAEmitterManager(u32 i_ptclNum, u32 i_emtrNum, JKRHeap* pHeap, u8 i_gidMax,
                                      u8 i_ridMax) {
     emtrNum = i_emtrNum;
@@ -115,7 +119,13 @@ void JPAEmitterManager::draw(JPADrawInfo const* drawInfo, u8 group_id) {
         JPABaseEmitter* emtr = pLink->getObject();
         if (!emtr->checkStatus(0x04)) {
             pWd->mpResMgr = pResMgrAry[emtr->mResMgrID];
+#if PLATFORM_PC
+            cr::interp::beginEmitterDraw(emtr);
+#endif
             emtr->pRes->draw(pWd, emtr);
+#if PLATFORM_PC
+            cr::interp::endEmitterDraw();
+#endif
         }
     }
 }

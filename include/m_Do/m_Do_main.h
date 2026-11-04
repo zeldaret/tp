@@ -87,5 +87,9 @@ struct mDoMain {
 
 void tp_init(int argc, char* argv[]);
 void tp_frame(void);
+#if PLATFORM_PC
+void tp_tick(void);
+void tp_draw(float alpha, bool ticked);
+#endif
 
 #endif /* M_DO_M_DO_MAIN_H */

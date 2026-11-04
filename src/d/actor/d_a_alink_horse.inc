@@ -53,7 +53,13 @@ void daAlink_c::setHorseZeldaDamage() {
 }
 
 BOOL daAlink_c::checkHorseDashAccept() {
+#if PLATFORM_PC
+    if (crCheckGallopEverywhere()) {
+        return TRUE;
+    }
+#endif
     return !checkStageName("F_SP103");
+
 }
 
 BOOL daAlink_c::checkCowGame() {
@@ -1049,6 +1055,13 @@ int daAlink_c::setRideSubjectAngle(s16 param_0) {
         mCameraAngleX = mBodyAngle.x;
         mCameraAngleY = param_0 + field_0x3190;
     }
+
+#if PLATFORM_PC
+    if (mThirdPersonAimPrev && checkThirdPersonAim()) {
+        mCameraAngleX = mThirdPersonLookPitch;
+        mCameraAngleY = mThirdPersonLookYaw;
+    }
+#endif
 
     return temp_r27;
 }

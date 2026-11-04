@@ -19,10 +19,11 @@ enum WindowMode {
     FULLSCREEN          = 2
 };
 
-enum DisplayMode {
-    STANDARD   = 0,
-    WIDESCREEN = 1,
-    ULTRAWIDE  = 2
+enum AspectRatio {
+    DYNAMIC = 0,    // whatever the window res is
+    STANDARD   = 1, // 4:3
+    WIDESCREEN = 2, // 16:9
+    ULTRAWIDE  = 3  // 21:9
 };
 
 enum BackendChoice {
@@ -69,6 +70,7 @@ struct EnhancementConfig {
 
     /* GRAPHICS */
     ConfigEntry<int> bloom             = CONFIG_ENTRY("bloom", 100);
+    ConfigEntry<bool> enhanced_bloom   = CONFIG_ENTRY("enhanced_bloom", true);
     ConfigEntry<int> dof               = CONFIG_ENTRY("dof", -255);
     ConfigEntry<bool> manual_dof       = CONFIG_ENTRY_BOOLEAN("manual_dof");
     ConfigEntry<int> water_tex         = CONFIG_ENTRY("water_tex", 0);
@@ -78,7 +80,7 @@ struct EnhancementConfig {
 
     /* MOVEMENT */
     ConfigEntry<float> climb_speed      = CONFIG_ENTRY("climb_speed", 1.0f);
-    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 1.0f);
+    ConfigEntry<float> iron_boots_speed = CONFIG_ENTRY("iron_boots_speed", 0.1f);
     ConfigEntry<int>  hookshot_vines    = CONFIG_ENTRY("hookshot_vines", 0);
     ConfigEntry<bool> agile_everywhere  = CONFIG_ENTRY_BOOLEAN("agile_everywhere");
     ConfigEntry<bool> gallop_everywhere = CONFIG_ENTRY_BOOLEAN("gallop_everywhere");
@@ -87,14 +89,15 @@ struct EnhancementConfig {
     ConfigEntry<float> spinner_speed     = CONFIG_ENTRY("spinner_speed", 1.0f);
 
     /* COMBAT */
-    ConfigEntry<int>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1);
-    ConfigEntry<int>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1);
+    ConfigEntry<float>  damage_taken_multiplier = CONFIG_ENTRY("damage_taken_multiplier", 1.0f);
+    ConfigEntry<float>  damage_dealt_multiplier = CONFIG_ENTRY("damage_dealt_multiplier", 1.0f);
 
     /* WOLF */
     ConfigEntry<int>  wolf_sense_intensity = CONFIG_ENTRY("wolf_sense_intensity", 100);
     ConfigEntry<float> tears_collect_speed = CONFIG_ENTRY("tears_collect_speed", 1.0f);
     ConfigEntry<bool> auto_collect_tears   = CONFIG_ENTRY_BOOLEAN("auto_collect_tears");
     ConfigEntry<bool> retain_wolf_sense    = CONFIG_ENTRY_BOOLEAN("retain_wolf_sense");
+    ConfigEntry<bool> human_warp           = CONFIG_ENTRY_BOOLEAN("human_warp");
 
     /* TIMESAVERS */
     ConfigEntry<bool> intro_skip        = CONFIG_ENTRY_BOOLEAN("intro_skip");
@@ -102,7 +105,7 @@ struct EnhancementConfig {
     ConfigEntry<bool> title_skip        = CONFIG_ENTRY_BOOLEAN("title_skip");
     ConfigEntry<bool> story_skip        = CONFIG_ENTRY_BOOLEAN("story_skip");
     ConfigEntry<bool> goat_herding_skip = CONFIG_ENTRY_BOOLEAN("skip_goats");
-    ConfigEntry<bool> skip_midna_hints  = CONFIG_ENTRY_BOOLEAN("skip_midna_hints");
+    ConfigEntry<bool> instant_text  = CONFIG_ENTRY_BOOLEAN("instant_text");
     ConfigEntry<bool> one_frame_map_transitions = CONFIG_ENTRY_BOOLEAN("one_frame_map_transitions");
     ConfigEntry<bool> rupee_anim        = CONFIG_ENTRY_BOOLEAN("rupee_anim");
     ConfigEntry<bool> dpad_transform    = CONFIG_ENTRY_BOOLEAN("dpad_transform");
@@ -119,10 +122,14 @@ struct EnhancementConfig {
     ConfigEntry<bool> autosave_on_transition = CONFIG_ENTRY_BOOLEAN("auto_save");
 
     /* CONTROLS */
-    ConfigEntry<bool> analog_cam_enabled = CONFIG_ENTRY_BOOLEAN("analog_cam_enabled");
-    ConfigEntry<float> analog_cam_sensitivity_x = CONFIG_ENTRY("analog_cam_sensitivity_x",1.0f);
-    ConfigEntry<float> analog_cam_sensitivity_y = CONFIG_ENTRY("analog_cam_sensitivity_y",1.0f);
-    ConfigEntry<float> first_person_sensitivity = CONFIG_ENTRY("first_person_sensitivity",1.0f);
+    ConfigEntry<bool> hd_cam_enabled = CONFIG_ENTRY_BOOLEAN("hd_cam_enabled");
+    ConfigEntry<bool> third_person_aim = CONFIG_ENTRY_BOOLEAN("third_person_aim");
+    ConfigEntry<float> hd_cam_sensitivity_x = CONFIG_ENTRY("hd_cam_sensitivity_x",1.0f);
+    ConfigEntry<float> hd_cam_sensitivity_y = CONFIG_ENTRY("hd_cam_sensitivity_y",0.5f);
+    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", true);
+
+    /* GAMEPLAY */
+    ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
 
     auto entries() {
         return std::tie(
@@ -131,6 +138,7 @@ struct EnhancementConfig {
 
             /* GRAPHICS */
             bloom,
+            enhanced_bloom,
             dof,
             water_tex,
             mirror_mode,
@@ -154,6 +162,7 @@ struct EnhancementConfig {
             /* WOLF */
             wolf_sense_intensity,
             retain_wolf_sense,
+            human_warp,
             auto_collect_tears,
             tears_collect_speed,
 
@@ -165,7 +174,7 @@ struct EnhancementConfig {
             goat_herding_skip,
             one_frame_map_transitions,
             rupee_anim,
-            skip_midna_hints,
+            instant_text,
             warp_as_human,
             dpad_transform,
             disable_screen_freeze,
@@ -180,10 +189,14 @@ struct EnhancementConfig {
             autosave_on_transition,
 
             /* CONTROLS */
-            analog_cam_enabled,
-            analog_cam_sensitivity_x,
-            analog_cam_sensitivity_y,
-            first_person_sensitivity
+            hd_cam_enabled,
+            third_person_aim,
+            hd_cam_sensitivity_x,
+            hd_cam_sensitivity_y,
+            hd_cam_invert_x,
+
+            /* GAMEPLAY */
+            disable_lament_battle_music
         );
     }
 };
@@ -191,29 +204,42 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>  width              = CONFIG_ENTRY("width", 608);
-    ConfigEntry<int>  height             = CONFIG_ENTRY("height", 448);
-    ConfigEntry<int>  fps_limit          = CONFIG_ENTRY("fps_limit", 30);
-    ConfigEntry<float>  render_scale     = CONFIG_ENTRY("render_scale", 2.25f);
-    ConfigEntry<int>  display_mode       = CONFIG_ENTRY("display_mode", (int)DisplayMode::STANDARD);
-    ConfigEntry<int>  window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
-    ConfigEntry<int>  backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
-    ConfigEntry<bool> vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
-    ConfigEntry<bool> blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
-    ConfigEntry<bool> dynamic_resolution = CONFIG_ENTRY_BOOLEAN("dynamic_resolution");
+    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 608);
+    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 448);
+    ConfigEntry<int>   fps_limit          = CONFIG_ENTRY("fps_limit", 30);
+    ConfigEntry<bool>  fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
+    #if PLATFORM_ANDROID || PLATFORM_IOS
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 1.0f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::FULLSCREEN);
+    #else
+    ConfigEntry<float> render_scale       = CONFIG_ENTRY("render_scale", 2.25f);
+    ConfigEntry<int>   window_mode        = CONFIG_ENTRY("window_mode",  (int)WindowMode::WINDOWED);
+    #endif
+    ConfigEntry<int>   backend            = CONFIG_ENTRY("backend", (int)BackendChoice::AUTO);
+    ConfigEntry<bool>  vsync              = CONFIG_ENTRY_BOOLEAN("vsync");
+    ConfigEntry<bool>  blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
+    ConfigEntry<bool>  scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
+    ConfigEntry<int>   aspect_ratio       = CONFIG_ENTRY("aspect_ratio", (int)AspectRatio::DYNAMIC);
+    ConfigEntry<bool>  frame_interpolation = CONFIG_ENTRY("frame_interpolation", true);
+    ConfigEntry<float> turbo_speed        = CONFIG_ENTRY("turbo_speed", 2.0f);
+    ConfigEntry<int>   shadow_quality     = CONFIG_ENTRY("shadow_quality", 1);
 
     auto entries() {
         return std::tie(
             width, 
             height, 
             fps_limit, 
+            fps_counter,
             render_scale, 
-            display_mode, 
+            aspect_ratio, 
             window_mode, 
             backend,
             blos_patched,
             vsync,
-            dynamic_resolution
+            scale_menus,
+            frame_interpolation,
+            turbo_speed,
+            shadow_quality
         );
     }
 };
@@ -354,10 +380,7 @@ public:
     static CosmeticsConfig cosmetics;
     
     /* Enum <-> String Helpers */
-    static DisplayMode strDisplayMode(const char* displayMode); // Throws runtime_error if not valid displayMode
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode
-
-    static const char* fmtDisplayMode(DisplayMode mode); // STANDARD="4:3" : WIDESCREEN="16:9" : ULTRAWIDE="21:9"
     static const char* fmtWindowMode(WindowMode mode);   // WINDOWED="windowed" : WINDOWED_BORDERLESS="borderless" : FULLSCREEN="fullscreen"
     
     /* INI Helpers */

@@ -781,7 +781,12 @@ int daSpinner_c::execute() {
                 mDeleteFlg = true;
                 return 1;
             }
-        } else if (!player->checkDemoSpinnerKeep() && mpPathMove == NULL) {
+        }
+#if PLATFORM_PC
+        else if (!player->checkDemoSpinnerKeep() && mpPathMove == NULL && !Config::enhancements.infinite_spinner.value) {
+#else
+        else if (!player->checkDemoSpinnerKeep() && mpPathMove == NULL) {
+#endif
             mRideMoveTime--;
         }
 

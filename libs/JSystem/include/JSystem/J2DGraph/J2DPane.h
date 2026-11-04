@@ -117,6 +117,9 @@ public:
         makeMatrix(a, b, -mBounds.i.x, -mBounds.i.y);
     }
     /* vt 0x48 */ virtual void makeMatrix(f32 a, f32 b, f32 c, f32 d);
+#if PLATFORM_PC
+    void interpolateDrawMatrix();
+#endif
     /* vt 0x4C */ virtual bool isUsed(const ResTIMG* timg);
     /* vt 0x50 */ virtual bool isUsed(const ResFONT* font);
     /* vt 0x54 */ virtual void clearAnmTransform();

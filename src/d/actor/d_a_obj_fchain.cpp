@@ -10,6 +10,9 @@
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_com_inf_game.h"
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 #include <cstring>
 
 static char const l_arcName[] = "Fchain";
@@ -280,11 +283,17 @@ void daObjFchain_shape_c::draw() {
         local_30 = 22;
     }
     for (int i = 0; i < local_30; i++, pPos++, pAngle++) {
+#if PLATFORM_PC
+        mDoMtx_stack_c::transS(*pPos);
+        mDoMtx_stack_c::ZXYrotM(*pAngle);
+        cr::interp::loadWorldMtx(i_this, i, mDoMtx_stack_c::get(), 0);
+#else
         mDoMtx_stack_c::copy(j3dSys.getViewMtx());
         mDoMtx_stack_c::transM(*pPos);
         mDoMtx_stack_c::ZXYrotM(*pAngle);
         GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
         GXLoadNrmMtxImm(mDoMtx_stack_c::get(), 0);
+#endif
         material->getShape()->simpleDrawCache();
     }
 }

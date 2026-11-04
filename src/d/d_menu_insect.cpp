@@ -22,6 +22,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#endif
+
 typedef void (dMenu_Insect_c::*initFunc)();
 static initFunc map_init_process[] = {
     &dMenu_Insect_c::wait_init,          &dMenu_Insect_c::explain_open_init,
@@ -42,6 +46,9 @@ dMenu_Insect_c::dMenu_Insect_c(JKRExpHeap* i_heap, STControl* i_stick, CSTContro
     mpArchive = NULL;
     mpMount = NULL;
     mpStick = i_stick;
+#if PLATFORM_PC
+    if (mpStick != nullptr) mpStick->setUseDPad(true);
+#endif
     mpCStick = i_cstick;
     mStatus = 1;
     field_0xf3 = 0;
@@ -160,11 +167,17 @@ void dMenu_Insect_c::_move() {
 void dMenu_Insect_c::_draw() {
     if (mpArchive != NULL) {
         J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
         mpBlackTex->setAlpha(0xff);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
         mpScreen->draw(0.0f, 0.0f, grafPort);
         mpDrawCursor->draw();
         field_0xfc = mpExpParent->getAlphaRate() * 150.0f;
+#if PLATFORM_PC
+        cr::render::letterbox::draw();
+#endif
         mpBlackTex->setAlpha(field_0xfc);
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
         mpExpScreen->draw(0.0f, 0.0f, grafPort);

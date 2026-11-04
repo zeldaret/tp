@@ -9,8 +9,11 @@
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "cr/core/render/ortho.hpp"
 
+#include <algorithm>
+
 #if PLATFORM_PC
 #include "cr/core/render/render.hpp"
+#include "cr/interp/interp.hpp"
 #endif
 
 JUTFader::JUTFader(int x, int y, int width, int height, JUtility::TColor pColor)
@@ -23,12 +26,27 @@ JUTFader::JUTFader(int x, int y, int width, int height, JUtility::TColor pColor)
 }
 
 void JUTFader::control() {
+#if PLATFORM_PC
+    if (cr::interp::isReplayDraw()) {
+        if (mStatus != 1) {
+            draw();
+        }
+        return;
+    }
+#endif
+
+#if PLATFORM_PC
+    const unsigned steps = std::max(1u, cr::interp::ticksThisDraw());
+#else
+    const unsigned steps = 1;
+#endif
+    for (unsigned step = 0; step < steps; step++) {
     if (0 <= mEStatus && mEStatus-- == 0) {
 		mStatus = field_0x24;
 	}
 
 	if (mStatus == 1) {
-		return;
+		break;
 	}
     
 	switch (mStatus) {
@@ -66,6 +84,10 @@ void JUTFader::control() {
 
         break;
 	}
+    }
+    if (mStatus == 1) {
+        return;
+    }
 	draw();
 }
 

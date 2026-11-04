@@ -114,6 +114,17 @@ void dOvlpFd3_dlst_c::draw() {
 dOvlpFd3_c::dOvlpFd3_c() {
     setExecute(&dOvlpFd3_c::execFirstSnap);
     dComIfGp_2dShowOff();
+    field_0x11e = 0;
+
+#if PLATFORM_PC
+    if (dComIfGp_isEnableNextStage() && dComIfGp_isInstantMapTransition()) {
+        field_0x11e = 0x80;
+        mTimer = 0;
+        field_0x11f = 0;
+        dCam_getBody()->Stop();
+        return;
+    }
+#endif
 
     mTimer = 2;
     field_0x11f = dComIfGp_getNextStageWipeSpeed();
@@ -140,6 +151,13 @@ void dOvlpFd3_c::execFirstSnap() {
 void dOvlpFd3_c::execFadeOut() {
     dComIfGp_setWindowNum(0);
 
+#if PLATFORM_PC
+    if ((field_0x11e & 0x80) != 0) {
+        mDoAud_setFadeOutStart(0);
+        mTimer = 0;
+    }
+#endif
+
     if (mTimer == 0) {
         if (fopOvlpM_IsOutReq(this)) {
             fopOvlpM_SceneIsStart();
@@ -162,6 +180,17 @@ void dOvlpFd3_c::execFadeOut() {
 
 void dOvlpFd3_c::execNextSnap() {
     if (cLib_calcTimer(&mTimer) == 0) {
+#if PLATFORM_PC
+        if ((field_0x11e & 0x80) != 0) {
+            JUTFader* fader = JFWDisplay::getManager()->getFader();
+            if (fader != NULL) {
+                fader->setStatus((JUTFader::EStatus)1, 0);
+            }
+            mDoAud_setFadeInStart(0);
+            setExecute(&dOvlpFd3_c::execFadeIn);
+            return;
+        }
+#endif
         if (!JFWDisplay::getManager()->getFader()->startFadeIn(XREG_S(4) + 26)) {
             mDoAud_setFadeInStart(0);
             field_0x110 += field_0x112;

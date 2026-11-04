@@ -1559,7 +1559,7 @@ void daAlink_c::setMetamorphoseEffectStartLink() {
     setEmitter(&field_0x31fc, ID_ZI_J_ATOW_B, &field_0x37c8, NULL);
     JPABaseEmitter* emitter = setEmitter(&field_0x3200, ID_ZI_J_ATOW_C, &cXyz::Zero, NULL);
 
-    #if VERSION == VERSION_SHIELD_DEBUG
+    #if VERSION == VERSION_SHIELD_DEBUG || WIDESCREEN_SUPPORT
     static const Vec effScale = {1.33f, 1.0f, 1.0f};
     if (emitter != NULL) {
         emitter->setGlobalParticleScale(effScale);

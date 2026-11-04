@@ -12,6 +12,10 @@
 #include "f_ap/f_ap_game.h"
 #include "m_Do/m_Do_Reset.h"
 #include "m_Do/m_Do_main.h"
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#include "rainfall/render/rf/render.hpp"
+#endif
 
 JUTGamePad* mDoCPd_c::m_gamePad[4];
 
@@ -101,6 +105,17 @@ void mDoCPd_c::read() {
     }
 }
 
+#if PLATFORM_PC
+static u32 mirrorDpad(u32 flags) {
+    const u32 lr = PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT;
+    const u32 both = flags & lr;
+    if (both == PAD_BUTTON_LEFT || both == PAD_BUTTON_RIGHT) {
+        flags ^= lr;
+    }
+    return flags;
+}
+#endif
+
 void mDoCPd_c::convert(interface_of_controller_pad* pInterface, JUTGamePad* pPad) {
     pInterface->mButtonFlags = pPad->getButton();
     pInterface->mPressedButtonFlags = pPad->getTrigger();
@@ -119,6 +134,17 @@ void mDoCPd_c::convert(interface_of_controller_pad* pInterface, JUTGamePad* pPad
     mDoCPd_TRIGGER_CONV(pPad->getAnalogR(), pInterface->mTriggerRight);
 
     pInterface->mGamepadErrorFlags = pPad->getErrorStatus();
+
+#if PLATFORM_PC
+    if (rainfall::render::isMirrored() && cr::render::is3DScene() && !dComIfGp_isPauseFlag()) {
+        pInterface->mMainStickPosX = -pInterface->mMainStickPosX;
+        pInterface->mMainStickAngle = -pInterface->mMainStickAngle;
+        pInterface->mCStickPosX = -pInterface->mCStickPosX;
+        pInterface->mCStickAngle = -pInterface->mCStickAngle;
+        pInterface->mButtonFlags = mirrorDpad(pInterface->mButtonFlags);
+        pInterface->mPressedButtonFlags = mirrorDpad(pInterface->mPressedButtonFlags);
+    }
+#endif
 }
 
 void mDoCPd_c::LRlockCheck(interface_of_controller_pad* interface) {

@@ -12,6 +12,9 @@
 #include "d/d_drawlist.h"
 #include "d/actor/d_a_alink.h"
 #include <cstring>
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 namespace {
     static bool isStageEvent(int param_0) {
@@ -1835,6 +1838,9 @@ bool dCamera_c::restorePosEvCamera() {
                 mViewCache.mDirection.Val(restorePos->field_0x48.mEye - restorePos->field_0x48.mCenter);
                 mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
                 mViewCache.mFovy = restorePos->field_0x48.mFovy;
+#if PLATFORM_PC
+                cr::interp::requestSync();
+#endif
             }
     }
 
@@ -2685,6 +2691,11 @@ bool dCamera_c::loadEvCamera() {
     }
 
     if (mCurCamStyleTimer < load->mTimer) {
+#if PLATFORM_PC
+        if (mCurCamStyleTimer == 0 && load->mTimer == 1) {
+            cr::interp::requestSync();
+        }
+#endif
         f32 fVar5;
         if (load->mType != 0) {
             mEventData.field_0xf0.Step();
@@ -3490,6 +3501,11 @@ bool dCamera_c::fixedFramesEvCamera() {
     mViewCache.mEye = fframes_p->field_0x10;
     mViewCache.mFovy = fframes_p->field_0x28;
     mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
+#if PLATFORM_PC
+    if (mCurCamStyleTimer == 0) {
+        cr::interp::requestSync();
+    }
+#endif
     if (fframes_p->field_0x0 && mCurCamStyleTimer < fframes_p->mTimer) {
         return 0;
     }
@@ -3543,6 +3559,11 @@ bool dCamera_c::bSplineEvCamera() {
     }
 
     if (bSpline->field_0x1c == 0 && mEventData.field_0xf0.Step()) {
+#if PLATFORM_PC
+        if (mCurCamStyleTimer == 0) {
+            cr::interp::requestSync();
+        }
+#endif
         cXyz tmpcenters = mEventData.field_0xf0.Calc(bSpline->mCenters);
         cXyz tmpeyes = mEventData.field_0xf0.Calc(bSpline->mEyes);
 

@@ -239,6 +239,9 @@ int dMeterButton_c::_execute(u32 i_flags, bool i_drawA, bool i_drawB, bool i_dra
 }
 
 void dMeterButton_c::draw() {
+#if PLATFORM_PC
+    cr::interp::restoreDrawState(this, sizeof(*this));
+#endif
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
     graf_ctx->setup2D();
 

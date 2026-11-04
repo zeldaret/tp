@@ -7,6 +7,10 @@
 #include "JSystem/J3DGraphBase/J3DSys.h"
 #include "JSystem/J3DGraphBase/J3DTexture.h"
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 u16 J3DShapeMtx::sMtxLoadCache[20];
 
 void J3DShapeMtx::resetMtxLoadCache() {
@@ -212,6 +216,11 @@ void J3DDifferedTexMtx::loadExecute(f32 const (*param_0)[4]) {
                     mtx = &tex_mtx_obj->getMtx(i);
                 }
                 }
+#if PLATFORM_PC
+                if (mtx == &tex_mtx_obj->getMtx(i)) {
+                    cr::interp::loadTexMtxImm(*mtx, i * 3 + 0x40, GX_MTX3x4);
+                } else
+#endif
                 GXLoadTexMtxImm(*mtx, i * 3 + 0x40, GX_MTX3x4);
             }
         }
@@ -302,6 +311,11 @@ void J3DDifferedTexMtx::loadExecute(f32 const (*param_0)[4]) {
                     break;
                 }
                 }
+#if PLATFORM_PC
+                if (mtx == &tex_mtx_obj->getMtx(i)) {
+                    cr::interp::loadTexMtxImm(*mtx, i * 3 + 30, tex_mtx_info_1->mProjection);
+                } else
+#endif
                 GXLoadTexMtxImm(*mtx, i * 3 + 30, (GXTexMtxType)tex_mtx_info_1->mProjection);
             }
         }

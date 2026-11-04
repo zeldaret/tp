@@ -18,6 +18,11 @@
 #include "d/d_lib.h"
 
 #if PLATFORM_PC
+#include "cr/core/render/letterbox.hpp"
+#include "cr/core/render/ortho.hpp"
+#endif
+
+#if PLATFORM_PC
 #define D_MENU_LETTER_LINE_MAX (DISC_IS_GCN && DISC_REGION_JPN ? 9 : 12)
 #elif VERSION == VERSION_GCN_JPN
 #define D_MENU_LETTER_LINE_MAX 9
@@ -136,6 +141,10 @@ dMenu_Letter_c::~dMenu_Letter_c() {
     JKR_DELETE(mpDMYParent);
     mpDMYParent = NULL;
 
+#if PLATFORM_PC
+    mpButtonsParent = NULL;
+#endif
+
     JKR_DELETE(mpIconScreen);
     mpIconScreen = NULL;
 
@@ -209,6 +218,10 @@ void dMenu_Letter_c::_draw() {
         return;
     }
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC
+    cr::render::ortho::correctScale(mpButtonsParent);
+    cr::render::letterbox::draw();
+#endif
     u8 prevAlpha = mpBlackTex->getAlpha();
     mpBlackTex->setAlpha(0xff);
     mpBlackTex->draw(mDoGph_gInf_c::getMinXF(), mDoGph_gInf_c::getMinYF(),
@@ -225,6 +238,7 @@ void dMenu_Letter_c::_draw() {
     f32 y1 = local_178.y;
     Vec local_184;
     local_184 = afStack_138.getGlobalVtx(field_0x1ec, &mtx, 3, false, 0);
+#ifndef PLATFORM_PC
     f32 dVar17 = mDoGph_gInf_c::getWidthF() / FB_WIDTH;
     f32 dVar16 = mDoGph_gInf_c::getHeightF() / FB_HEIGHT;
     f32 fVar1 = (x1 - mDoGph_gInf_c::getMinXF()) / dVar17;
@@ -233,6 +247,7 @@ void dMenu_Letter_c::_draw() {
                          (local_184.x - x1) / dVar17,
                          (local_184.y - y1) / dVar16);
     grafContext->setScissor();
+#endif
     mpMenuScreen->draw(field_0x358, 0.0f, grafContext);
     if (mProcess == 2 || mProcess == 1) {
         mpMenuDMYScreen->draw(field_0x358 + field_0x35c, 0.0f, grafContext);
@@ -946,7 +961,6 @@ void dMenu_Letter_c::screenSetBase() {
     static const u64 tag_pii[9] = {
         MULTI_CHAR('pi_00'), MULTI_CHAR('pi_01'), MULTI_CHAR('pi_02'), MULTI_CHAR('pi_03'), MULTI_CHAR('pi_04'), MULTI_CHAR('pi_05'), MULTI_CHAR('pi_06'), MULTI_CHAR('pi_07'), MULTI_CHAR('pi_08'),
     };
-
     mpBaseScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(1357, mpBaseScreen != NULL);
     bool fg = mpBaseScreen->setPriority("zelda_letter_select_base.blo", 0x20000, mpArchive);
@@ -1336,6 +1350,12 @@ void dMenu_Letter_c::screenSetDoIcon() {
         mpAButtonString[i]->setString(0x20, "");
         mpBButtonString[i]->setString(0x20, "");
     }
+
+#if PLATFORM_PC
+    J2DPane* aTextN = mpIconScreen->search(MULTI_CHAR('a_text_n'));
+    mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
+    cr::render::ortho::correctScale(mpButtonsParent);
+#endif
 }
 
 
