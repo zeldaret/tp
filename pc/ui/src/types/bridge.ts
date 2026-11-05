@@ -1,5 +1,5 @@
 import type { CrBridge } from "creact";
-import type { TSaveFile } from "./saves";
+import type { TCollectModel, TSaveFile } from "./saves";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -9,6 +9,8 @@ export enum EDispatchType {
   GameExit = "game/exit",
   SystemOpen = "system/open",
   SaveDelete = "save/delete",
+  CollectShow = "collect/show",
+  CollectHide = "collect/hide",
 }
 
 export enum ETrack {
@@ -71,7 +73,9 @@ export type TCommand =
   | ({ type: EDispatchType.GameStart } & TGameStart)
   | { type: EDispatchType.GameExit }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
-  | { type: EDispatchType.SaveDelete; file: string };
+  | { type: EDispatchType.SaveDelete; file: string }
+  | ({ type: EDispatchType.CollectShow } & TCollectModel)
+  | { type: EDispatchType.CollectHide };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }

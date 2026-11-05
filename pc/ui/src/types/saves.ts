@@ -1,5 +1,28 @@
 import type { TBox } from "./layout";
 
+export enum EGear {
+  WoodenSword = "woodenSword",
+  OrdonSword = "ordonSword",
+  MasterSword = "masterSword",
+  LightSword = "lightSword",
+  WoodenShield = "woodenShield",
+  OrdonShield = "ordonShield",
+  HylianShield = "hylianShield",
+  HeroClothes = "heroClothes",
+  ZoraArmor = "zoraArmor",
+  MagicArmor = "magicArmor",
+}
+
+export enum ECollectModel {
+  FusedShadow = "fusedShadow",
+  Mirror = "mirror",
+}
+
+export type TCollectModel = {
+  model: ECollectModel;
+  pieces: number;
+};
+
 export type TSaveSlot = {
   index: number;
   empty: boolean;
@@ -9,6 +32,13 @@ export type TSaveSlot = {
   hours: number;
   rupees: number;
   hearts: number;
+  heartPieces: number;
+  fusedShadows: number;
+  mirrorShards: number;
+  poeSouls: number;
+  gear: EGear[];
+  equipped: EGear[];
+  collectModel: TCollectModel | null;
   lastPlayedISO: string | null;
 };
 
