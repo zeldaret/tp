@@ -3,6 +3,7 @@
 
 #include "cr/ui/bridge/router.hpp"
 #include "cr/ui/creact_backend.hpp"
+#include "cr/ui/game_assets.hpp"
 
 #include "rainfall/render/rf/renderer.h"
 
@@ -87,6 +88,7 @@ namespace cr::ui {
 
         static bool isMenuOpen();
 
+        std::unique_ptr<GameAssetSource> assets_;
         std::unique_ptr<bridge::Router> router_;
         std::unique_ptr<creact::Host> host_;
         std::string error_;

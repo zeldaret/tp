@@ -125,6 +125,8 @@ namespace cr::ui {
         info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
         info.deviceScale = metrics_.scale;
         info.assetsRoot = config_.assetsRoot.string();
+        assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot);
+        info.assetSource = assets_.get();
         if (!config_.bundleCachePath.empty())
             info.bundleCachePath = config_.bundleCachePath.string();
 
@@ -138,6 +140,7 @@ namespace cr::ui {
                 error_ = "creact host failed to initialize";
             host_.reset();
             router_.reset();
+            assets_.reset();
             return false;
         }
 
@@ -159,6 +162,7 @@ namespace cr::ui {
     void Overlay::close() {
         host_.reset();
         router_.reset();
+        assets_.reset();
         visible_ = false;
     }
 
