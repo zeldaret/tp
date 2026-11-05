@@ -1,5 +1,8 @@
 import type {TBox} from "@/types/layout";
 import type {TLockupFrame, TPressStartLayout} from "@/types/pressStart";
+import {mix} from "@/utils/math/mix";
+import {mixBox} from "@/utils/math/mixBox";
+import {phase} from "@/utils/math/phase";
 
 const RAISE_CREST_FADE_START = 0.6;
 const RAISE_WORDS_FADE_END = 0.45;
@@ -8,23 +11,6 @@ const LOWER_WORDS_FADE_START = 0.4;
 
 function easeOut(t: number): number {
   return 1 - (1 - t) ** 3;
-}
-
-function phase(t: number, start: number, end: number): number {
-  return Math.min(1, Math.max(0, (t - start) / (end - start)));
-}
-
-function mix(from: number, to: number, k: number): number {
-  return from + (to - from) * k;
-}
-
-function mixBox(from: TBox, to: TBox, k: number): TBox {
-  return {
-    left: mix(from.left, to.left, k),
-    top: mix(from.top, to.top, k),
-    width: mix(from.width, to.width, k),
-    height: mix(from.height, to.height, k),
-  };
 }
 
 export function restingFrame(layout: TPressStartLayout, raised: boolean): TLockupFrame {
