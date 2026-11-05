@@ -2,6 +2,7 @@
 
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/ui/collect_model.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -159,6 +160,7 @@ namespace cr::ui::saves {
             int poeSouls = 0;
             std::vector<std::string_view> gear;
             std::vector<std::string_view> equipped;
+            std::optional<collectModel::Selection> model;
             int64_t lastPlayed = 0;
             int64_t savedTicks = 0;
         };
@@ -333,6 +335,7 @@ namespace cr::ui::saves {
                 if (itemFirstBit(slot, gear.item))
                     info.gear.push_back(gear.key);
             }
+            info.model = collectModel::selectionForSlot(slot);
             for (size_t i = 0; i < 3; i++) {
                 if (std::optional<std::string_view> key = gearKey(slot[kSelectEquipOffset + i]))
                     info.equipped.push_back(*key);
@@ -517,6 +520,17 @@ namespace cr::ui::saves {
             for (std::string_view key: slot.equipped)
                 writeString(writer, key);
             writer.EndArray();
+            writer.Key("collectModel");
+            if (slot.used && slot.model) {
+                writer.StartObject();
+                writer.Key("model");
+                writer.String(slot.model->kind == collectModel::Kind::Mirror ? "mirror" : "fusedShadow");
+                writer.Key("pieces");
+                writer.Int(slot.model->pieces);
+                writer.EndObject();
+            } else {
+                writer.Null();
+            }
             writer.Key("lastPlayedISO");
             if (slot.used && slot.lastPlayed > 0)
                 writeString(writer, isoUtc(slot.lastPlayed));
