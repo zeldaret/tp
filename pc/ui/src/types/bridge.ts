@@ -1,5 +1,6 @@
 import type { CrBridge } from "creact";
 import type { TCollectModel, TSaveFile } from "./saves";
+import type { TSetupState } from "./setup";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -11,6 +12,9 @@ export enum EDispatchType {
   SaveDelete = "save/delete",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
+  SetupBrowse = "setup/browse",
+  SetupExtract = "setup/extract",
+  SetupFinish = "setup/finish",
 }
 
 export enum ETrack {
@@ -58,12 +62,14 @@ export enum EBridgeEvent {
   InputNext = "input/next",
   InputExtra = "input/extra",
   SavesChanged = "saves/changed",
+  SetupChanged = "setup/changed",
 }
 
 export enum EBridgeQuery {
   SavesList = "saves/list",
   InputController = "input/controller",
   BootState = "boot/state",
+  SetupState = "setup/state",
 }
 
 export type TCommand =
@@ -75,7 +81,10 @@ export type TCommand =
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
-  | { type: EDispatchType.CollectHide };
+  | { type: EDispatchType.CollectHide }
+  | { type: EDispatchType.SetupBrowse }
+  | { type: EDispatchType.SetupExtract; path: string }
+  | { type: EDispatchType.SetupFinish };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
@@ -83,7 +92,8 @@ export type TEvent =
   | { type: EBridgeEvent.InputPrev }
   | { type: EBridgeEvent.InputNext }
   | { type: EBridgeEvent.InputExtra }
-  | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] };
+  | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
+  | ({ type: EBridgeEvent.SetupChanged } & TSetupState);
 
 export type TControllerInfo = {
   connected: boolean;
@@ -99,6 +109,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
+  [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;
