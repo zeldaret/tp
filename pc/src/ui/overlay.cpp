@@ -3,6 +3,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
+#include "cr/ui/collect_model.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
 #include "cr/utility/log.hpp"
@@ -127,6 +128,10 @@ namespace cr::ui {
         info.assetsRoot = config_.assetsRoot.string();
         assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot);
         info.assetSource = assets_.get();
+        info.resolveGLTexture = [](const std::string &name) { return collectModel::resolve(name); };
+        info.resolveNativeTexture = [](const std::string &name) {
+            return reinterpret_cast<void *>(collectModel::resolve(name));
+        };
         if (!config_.bundleCachePath.empty())
             info.bundleCachePath = config_.bundleCachePath.string();
 
@@ -204,6 +209,11 @@ namespace cr::ui {
         return host_ && visible_ && host_->needsRedraw();
     }
 
+    void Overlay::requestRedraw() {
+        if (host_)
+            host_->requestRedraw();
+    }
+
     float Overlay::nextDeadlineSeconds() const {
         if (!host_ || !visible_)
             return std::numeric_limits<float>::infinity();
@@ -233,6 +243,7 @@ namespace cr::ui {
             return;
         if (framebufferWidth <= 0 || framebufferHeight <= 0)
             return;
+        refreshNativeTextures();
         host_->renderFrame(framebufferWidth, framebufferHeight);
     }
 
@@ -242,7 +253,16 @@ namespace cr::ui {
             return;
         if (targetWidth <= 0 || targetHeight <= 0)
             return;
+        refreshNativeTextures();
         host_->renderInto(commandBuffer, colorTarget, targetWidth, targetHeight);
+    }
+
+    void Overlay::refreshNativeTextures() {
+        const std::uintptr_t texture = collectModel::texture();
+        if (texture == collectTexture_)
+            return;
+        collectTexture_ = texture;
+        host_->invalidateTexture(std::string(collectModel::kImageName));
     }
 
     bool Overlay::handleMenuKey(const void *sdlEvent) {

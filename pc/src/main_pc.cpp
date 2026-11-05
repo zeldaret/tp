@@ -47,6 +47,7 @@ CR_FILENAME_LOGGER();
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
 #if CR_UI_CREACT
+#include "cr/ui/collect_model.hpp"
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/session.hpp"
 #endif
@@ -88,11 +89,18 @@ namespace {
 #endif
     }
 
-    void presentOverlayOnly(cr::platform::IPlatform &platform, uint64_t frameStart) {
+    void presentOverlayOnly(cr::platform::IPlatform &platform, uint64_t frameStart, float dt, bool gameInitialized) {
 #if CR_UI_CREACT
         cr::ui::Overlay &ui = cr::ui::overlay();
+        const bool drawCollectModel = gameInitialized && cr::ui::collectModel::shown();
+        if (drawCollectModel) {
+            ui.requestRedraw();
+        }
         if (ui.needsRedraw()) {
             rfRendererBeginFrame();
+            if (drawCollectModel) {
+                cr::ui::collectModel::render(dt);
+            }
             rfRendererEndFrame();
         }
         const double intervalNs = ui.frameIntervalSeconds() * 1.0e9;
@@ -107,6 +115,8 @@ namespace {
 #else
         (void) platform;
         (void) frameStart;
+        (void) dt;
+        (void) gameInitialized;
 #endif
     }
 
@@ -124,7 +134,6 @@ namespace {
 
             const uint64_t delta = frameStart - lastNs;
             lastNs = frameStart;
-
             const float dtSeconds = std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f);
 #if CR_UI_CREACT
             cr::ui::overlay().tick(dtSeconds);
@@ -133,7 +142,7 @@ namespace {
 
             const bool running = gameRunning();
             if (!running) {
-                presentOverlayOnly(platform, frameStart);
+                presentOverlayOnly(platform, frameStart, dtSeconds, gameInitialized);
             }
 
             if (!gameInitialized) {
@@ -145,6 +154,10 @@ namespace {
             if (!running) {
                 continue;
             }
+
+#if CR_UI_CREACT
+            cr::ui::collectModel::release();
+#endif
 
             rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
             if (interpolating) {

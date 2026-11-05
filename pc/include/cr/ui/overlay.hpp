@@ -55,6 +55,8 @@ namespace cr::ui {
 
         bool needsRedraw() const;
 
+        void requestRedraw();
+
         float nextDeadlineSeconds() const;
 
         float frameIntervalSeconds() const { return frameInterval_; }
@@ -68,6 +70,8 @@ namespace cr::ui {
         void presentGL(int framebufferWidth, int framebufferHeight);
 
         void presentInto(void *commandBuffer, void *colorTarget, int targetWidth, int targetHeight);
+
+        void refreshNativeTextures();
 
         void processEvent(void *sdlEvent);
 
@@ -95,6 +99,7 @@ namespace cr::ui {
         Config config_{};
         SurfaceMetrics metrics_{};
         float frameInterval_ = 1.0f / 60.0f;
+        std::uintptr_t collectTexture_ = 0;
         bool visible_ = false;
 
         void (*chainedOnEvent_)(void *) = nullptr;
