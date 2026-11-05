@@ -4,6 +4,7 @@ import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
 import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
+import { useSetupState } from "@/hooks/setup/useSetupState";
 import { useRouter } from "@/router/routerContext";
 import { Rain } from "@/parts/rainfallSplash/Rain";
 import { SquaresL } from "@/parts/rainfallSplash/SquaresL";
@@ -17,24 +18,29 @@ const RAIN_COUNT = 180;
 export function RainfallSplash() {
   const router = useRouter();
   const warm = useWarmFrame();
+  const setup = useSetupState();
   const finishedRef = useRef(false);
 
   const finish = (): void => {
-    if (finishedRef.current) return;
+    if (finishedRef.current || !setup) return;
 
     finishedRef.current = true;
-    router.replace(ERoute.Studio);
+    router.replace(setup.active ? ERoute.Setup : ERoute.Studio);
+  };
+
+  const skip = (): void => {
+    if (setup?.active === false) finish();
   };
 
   useBridgeEvent<TEvent>((event) => {
-    if (event.type === EBridgeEvent.InputConfirm) finish();
+    if (event.type === EBridgeEvent.InputConfirm) skip();
   });
 
   useMusic(ETrack.Splash, { delayMs: AUDIO_DELAY_MS, enabled: warm });
-  useTimeout(finish, HOLD_MS, warm);
+  useTimeout(finish, HOLD_MS, warm && setup !== null);
 
   return (
-    <box className="rainfallSplash" onClick={finish}>
+    <box className="rainfallSplash" onClick={skip}>
       <Rain count={RAIN_COUNT} />
       <box className="rainfallSplashVignette" />
       {warm && (
