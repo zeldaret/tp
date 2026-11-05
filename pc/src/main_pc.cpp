@@ -255,23 +255,9 @@ int main(int argc, char *argv[]) {
         Config::ParseConfig();
     }
 
-    if (!cr::assets::setup(config.disc_location)) {
+    const cr::assets::Readiness readiness = cr::assets::prepare(config.disc_location);
+    if (readiness == cr::assets::Readiness::Failed) {
         LOG_ERROR("Asset setup failed.");
-        exit(1);
-    }
-
-    std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
-    DVDSetRoot(gameData.c_str());
-
-    if (!cr::game::Init(gameData)) {
-        LOG_ERROR("Could not determine which version of the game is installed.");
-        exit(1);
-    }
-
-    cr::game::ApplyLanguage();
-
-    if (!cr::dol::init(gameData.c_str())) {
-        LOG_INFO("DOL assets failed to initialize..?");
         exit(1);
     }
 
@@ -310,6 +296,26 @@ int main(int argc, char *argv[]) {
         cr::ui::overlay().setVisible(true);
     }
 #endif
+
+    if (readiness == cr::assets::Readiness::NeedsDisc && !cr::assets::installWithDialogs(config.disc_location)) {
+        LOG_ERROR("Asset setup failed.");
+        exit(1);
+    }
+
+    std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
+    DVDSetRoot(gameData.c_str());
+
+    if (!cr::game::Init(gameData)) {
+        LOG_ERROR("Could not determine which version of the game is installed.");
+        exit(1);
+    }
+
+    cr::game::ApplyLanguage();
+
+    if (!cr::dol::init(gameData.c_str())) {
+        LOG_INFO("DOL assets failed to initialize..?");
+        exit(1);
+    }
 
     cr::input::Initialize();
     cr::discord::init();
