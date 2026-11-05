@@ -1,0 +1,37 @@
+.setupPathField {
+  display: flex;
+  flex-direction: column;
+}
+
+.setupPathFieldLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #c9a84c;
+  white-space: nowrap;
+}
+
+.setupPathFieldBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(201, 168, 76, 0.4);
+  background-color: rgba(255, 246, 220, 0.03);
+}
+
+.setupPathFieldBoxFailed {
+  border-color: rgba(224, 144, 122, 0.6);
+}
+
+.setupPathFieldValue {
+  font-family: Inter-Medium;
+  color: rgba(244, 236, 210, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.setupPathFieldEmpty {
+  color: rgba(239, 230, 204, 0.32);
+}
