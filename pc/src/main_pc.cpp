@@ -50,6 +50,7 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/session.hpp"
+#include "cr/ui/setup.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -118,6 +119,40 @@ namespace {
         (void) dt;
         (void) gameInitialized;
 #endif
+    }
+
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+    bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
+        if (!discLocation.empty()) {
+            cr::ui::setup::extract(discLocation);
+        }
+
+        uint64_t lastNs = platform.GetTickNS();
+        while (!cr::ui::setup::finished()) {
+            if (!rfRendererProcessEvents() || exitRequested()) {
+                return false;
+            }
+
+            const uint64_t frameStart = platform.GetTickNS();
+            const float dt = std::min(static_cast<float>(static_cast<double>(frameStart - lastNs) / 1.0e9), 0.25f);
+            lastNs = frameStart;
+
+            cr::ui::overlay().tick(dt);
+            presentOverlayOnly(platform, frameStart, dt, false);
+        }
+        return true;
+    }
+#endif
+
+    bool installGameData(cr::platform::IPlatform &platform, const std::string &discLocation) {
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+        if (cr::ui::overlay().opened() && cr::ui::phase() == cr::ui::Phase::Boot) {
+            return runSetupScreen(platform, discLocation);
+        }
+#else
+        (void) platform;
+#endif
+        return cr::assets::installWithDialogs(discLocation);
     }
 
     void runFrames(int argc, char* argv[], cr::platform::IPlatform& platform, cr::core::FramePacer& rPacer) {
@@ -280,6 +315,12 @@ int main(int argc, char *argv[]) {
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+    if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == 0) {
+        cr::ui::setup::begin();
+    }
+#endif
+
 #if CR_UI_CREACT
     cr::ui::Overlay::Config uiConfig;
     uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
@@ -297,7 +338,7 @@ int main(int argc, char *argv[]) {
     }
 #endif
 
-    if (readiness == cr::assets::Readiness::NeedsDisc && !cr::assets::installWithDialogs(config.disc_location)) {
+    if (readiness == cr::assets::Readiness::NeedsDisc && !installGameData(*platform, config.disc_location)) {
         LOG_ERROR("Asset setup failed.");
         exit(1);
     }
