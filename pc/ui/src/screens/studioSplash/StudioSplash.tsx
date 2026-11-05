@@ -3,17 +3,22 @@ import { useBridgeEvent } from "creact";
 import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
-import { useMusic, useTimeout } from "@/hooks";
+import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { Wordmark } from "@/components/branding/Wordmark";
+import { WORDMARK_DURATION_MS } from "@/components/branding/wordmarkGeometry";
+import { studioByGap, studioByHeight, studioMarkHeight, studioMarkWidth } from "@/utils/branding/studioMark";
 import "./studioSplash.css";
 
 const HOLD_MS = 1400;
 const FADE_OUT_MS = 900;
+const bellsStartMS = 36000;
 
 export function StudioSplash() {
   const router = useRouter();
-  const [written, setWritten] = useState(false);
+  const arrived = router.from === ERoute.Setup;
+  const warm = useWarmFrame();
+  const [written, setWritten] = useState(arrived);
   const [leaving, setLeaving] = useState(false);
 
   const leave = (): void => setLeaving(true);
@@ -22,20 +27,24 @@ export function StudioSplash() {
 
   const markWritten = useCallback(() => setWritten(true), []);
 
-  useMusic(ETrack.Splash);
+  useMusic(arrived ? ETrack.Bells : ETrack.Splash, { startMs: arrived ? bellsStartMS : 0 });
 
   useBridgeEvent<TEvent>((event) => {
     if (event.type === EBridgeEvent.InputConfirm) leave();
   });
 
-  useTimeout(leave, HOLD_MS, written);
+  useTimeout(leave, arrived ? WORDMARK_DURATION_MS + HOLD_MS : HOLD_MS, written && warm);
   useTimeout(finish, FADE_OUT_MS, leaving);
 
   return (
     <box className="studioSplash" onClick={leave}>
-      <box className="studioSplashContent">
-        <text className="studioSplashBy">A PRODUCTION BY</text>
-        <Wordmark className="studioSplashWordmark" onWritten={markWritten} />
+      <box className={arrived ? "studioSplashContent" : "studioSplashContent studioSplashContentIn"}>
+        <text className={arrived ? "studioSplashBy studioSplashByIn" : "studioSplashBy"} style={{ lineHeight: `${studioByHeight}px` }}>
+          A PRODUCTION BY
+        </text>
+        <box style={{ width: studioMarkWidth, height: studioMarkHeight, marginTop: studioByGap }}>
+          <Wordmark className="studioSplashWordmark" animate={!arrived} onWritten={markWritten} />
+        </box>
       </box>
       {leaving && <box className="studioSplashBlackout" />}
     </box>

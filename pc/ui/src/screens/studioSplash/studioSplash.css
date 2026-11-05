@@ -22,6 +22,9 @@
 .studioSplashContent {
   flex-direction: column;
   align-items: center;
+}
+
+.studioSplashContentIn {
   animation: studioSplashFadeIn 700ms ease-out both;
 }
 
@@ -32,10 +35,13 @@
   color: rgba(229, 231, 235, 0.72);
 }
 
+.studioSplashByIn {
+  animation: studioSplashFadeIn 900ms ease-out both;
+}
+
 .studioSplashWordmark {
-  width: 440px;
-  height: 69px;
-  margin-top: 28px;
+  width: 100%;
+  height: 100%;
   color: #f3e6c2;
   filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.55));
 }
