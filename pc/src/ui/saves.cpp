@@ -50,8 +50,13 @@ namespace cr::ui::saves {
 
         constexpr size_t kMaxLifeOffset = 0x000;
         constexpr size_t kRupeeOffset = 0x004;
+        constexpr size_t kSelectEquipOffset = 0x013;
         constexpr size_t kDateIplOffset = 0x028;
         constexpr size_t kReturnStageOffset = 0x058;
+        constexpr size_t kGetItemOffset = 0x0CC;
+        constexpr size_t kFusedShadowOffset = 0x109;
+        constexpr size_t kMirrorShardOffset = 0x10A;
+        constexpr size_t kPoeSoulOffset = 0x10C;
         constexpr size_t kTotalTimeOffset = 0x1A8;
         constexpr size_t kPlayerNameOffset = 0x1B4;
         constexpr size_t kHorseNameOffset = 0x1C5;
@@ -65,6 +70,19 @@ namespace cr::ui::saves {
         constexpr u8 kRupeeItems[] = {
             dItemNo_GREEN_RUPEE_e, dItemNo_BLUE_RUPEE_e, dItemNo_YELLOW_RUPEE_e, dItemNo_RED_RUPEE_e,
             dItemNo_PURPLE_RUPEE_e, dItemNo_ORANGE_RUPEE_e, dItemNo_SILVER_RUPEE_e,
+        };
+
+        struct GearItem {
+            u8 item;
+            std::string_view key;
+        };
+
+        constexpr GearItem kGearItems[] = {
+            {dItemNo_WOOD_STICK_e, "woodenSword"},   {dItemNo_SWORD_e, "ordonSword"},
+            {dItemNo_MASTER_SWORD_e, "masterSword"}, {dItemNo_LIGHT_SWORD_e, "lightSword"},
+            {dItemNo_WOOD_SHIELD_e, "woodenShield"}, {dItemNo_SHIELD_e, "ordonShield"},
+            {dItemNo_HYLIA_SHIELD_e, "hylianShield"}, {dItemNo_WEAR_KOKIRI_e, "heroClothes"},
+            {dItemNo_WEAR_ZORA_e, "zoraArmor"},       {dItemNo_ARMOR_e, "magicArmor"},
         };
 
         struct StageLabel {
@@ -135,6 +153,12 @@ namespace cr::ui::saves {
             double hours = 0.0;
             int rupees = 0;
             int hearts = 0;
+            int heartPieces = 0;
+            int fusedShadows = 0;
+            int mirrorShards = 0;
+            int poeSouls = 0;
+            std::vector<std::string_view> gear;
+            std::vector<std::string_view> equipped;
             int64_t lastPlayed = 0;
             int64_t savedTicks = 0;
         };
@@ -189,6 +213,30 @@ namespace cr::ui::saves {
 
         uint16_t readBE16(const uint8_t *p) {
             return static_cast<uint16_t>((p[0] << 8) | p[1]);
+        }
+
+        uint32_t readBE32(const uint8_t *p) {
+            return (static_cast<uint32_t>(p[0]) << 24) | (static_cast<uint32_t>(p[1]) << 16) |
+                   (static_cast<uint32_t>(p[2]) << 8) | p[3];
+        }
+
+        int countBits(uint8_t value, int bits) {
+            int count = 0;
+            for (int i = 0; i < bits; i++)
+                count += (value >> i) & 1;
+            return count;
+        }
+
+        bool itemFirstBit(const uint8_t *slot, u8 item) {
+            return (readBE32(slot + kGetItemOffset + (item / 32) * 4) >> (item % 32)) & 1;
+        }
+
+        std::optional<std::string_view> gearKey(u8 item) {
+            for (const GearItem &gear: kGearItems) {
+                if (gear.item == item)
+                    return gear.key;
+            }
+            return std::nullopt;
         }
 
         int64_t readBE64(const uint8_t *p) {
@@ -277,6 +325,18 @@ namespace cr::ui::saves {
             info.location = stageLabel(slot + kReturnStageOffset);
             info.rupees = readBE16(slot + kRupeeOffset);
             info.hearts = readBE16(slot + kMaxLifeOffset) / 5;
+            info.heartPieces = readBE16(slot + kMaxLifeOffset) % 5;
+            info.fusedShadows = countBits(slot[kFusedShadowOffset], 3);
+            info.mirrorShards = countBits(slot[kMirrorShardOffset], 4);
+            info.poeSouls = slot[kPoeSoulOffset];
+            for (const GearItem &gear: kGearItems) {
+                if (itemFirstBit(slot, gear.item))
+                    info.gear.push_back(gear.key);
+            }
+            for (size_t i = 0; i < 3; i++) {
+                if (std::optional<std::string_view> key = gearKey(slot[kSelectEquipOffset + i]))
+                    info.equipped.push_back(*key);
+            }
             const int64_t totalTicks = std::max<int64_t>(0, readBE64(slot + kTotalTimeOffset));
             info.hours = std::round(static_cast<double>(totalTicks) / kTicksPerSecond / 3600.0 * 100.0) / 100.0;
             info.savedTicks = readBE64(slot + kDateIplOffset);
@@ -439,6 +499,24 @@ namespace cr::ui::saves {
             writer.Int(slot.used ? slot.rupees : 0);
             writer.Key("hearts");
             writer.Int(slot.used ? slot.hearts : 0);
+            writer.Key("heartPieces");
+            writer.Int(slot.heartPieces);
+            writer.Key("fusedShadows");
+            writer.Int(slot.fusedShadows);
+            writer.Key("mirrorShards");
+            writer.Int(slot.mirrorShards);
+            writer.Key("poeSouls");
+            writer.Int(slot.poeSouls);
+            writer.Key("gear");
+            writer.StartArray();
+            for (std::string_view key: slot.gear)
+                writeString(writer, key);
+            writer.EndArray();
+            writer.Key("equipped");
+            writer.StartArray();
+            for (std::string_view key: slot.equipped)
+                writeString(writer, key);
+            writer.EndArray();
             writer.Key("lastPlayedISO");
             if (slot.used && slot.lastPlayed > 0)
                 writeString(writer, isoUtc(slot.lastPlayed));
