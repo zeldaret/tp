@@ -1,13 +1,13 @@
 import type { ComponentType } from "react";
 import { EArrowDirection } from "@/types/buttons";
-import type { IArrowIconProps } from "@/types/buttons";
+import type { IIconProps } from "@/types/icons";
 import { ArrowDown } from "./ArrowDown";
 import { ArrowLeft } from "./ArrowLeft";
 import { ArrowRight } from "./ArrowRight";
 import { ArrowUp } from "./ArrowUp";
 import "./arrowButton.css";
 
-const arrowIcons: Readonly<Record<EArrowDirection, ComponentType<IArrowIconProps>>> = {
+const arrowIcons: Readonly<Record<EArrowDirection, ComponentType<IIconProps>>> = {
   [EArrowDirection.Left]: ArrowLeft,
   [EArrowDirection.Right]: ArrowRight,
   [EArrowDirection.Up]: ArrowUp,
