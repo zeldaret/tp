@@ -22,7 +22,7 @@ export function savesLayout(ui: TUiScale): TSavesLayout {
   );
   const footer = snapBox({ left: stack.left, top: stack.top + stack.height - footerHeight, width: stack.width, height: footerHeight });
 
-  const detailHeight = Math.round(Math.min(content.height - slotHeight - buttonHeight - gap * 2, px(300)));
+  const detailHeight = Math.round(Math.min(content.height - slotHeight - buttonHeight - gap * 2, px(450)));
   const logColumn = centerBox(content, columnWidth, slotHeight + detailHeight + buttonHeight + gap * 2);
   const [logCard, logRest] = takeTop(logColumn, slotHeight, gap);
   const [logDetail, logActions] = takeBottom(logRest, buttonHeight, gap);

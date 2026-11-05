@@ -1,0 +1,9 @@
+.gearGrid {
+  display: flex;
+  flex-direction: column;
+}
+
+.gearGridRow {
+  display: flex;
+  flex-direction: row;
+}

@@ -146,7 +146,6 @@ export function Saves() {
       {file && slot && inLog && (
         <LogDetail
           layout={layout}
-          filename={file.filename}
           slot={slot}
           onStart={() => startGame({ mode: EStartMode.Load, file: file.id, slot: slot.index })}
           onBack={closeLog}
