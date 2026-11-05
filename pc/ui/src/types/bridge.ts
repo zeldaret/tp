@@ -67,7 +67,7 @@ export enum EBridgeQuery {
 }
 
 export type TCommand =
-  | { type: EDispatchType.AudioPlay; track: ETrack }
+  | { type: EDispatchType.AudioPlay; track: ETrack; startMs?: number }
   | { type: EDispatchType.AudioStop; track?: ETrack; fadeMs?: number }
   | { type: EDispatchType.AudioSound; sound: ESound }
   | ({ type: EDispatchType.GameStart } & TGameStart)

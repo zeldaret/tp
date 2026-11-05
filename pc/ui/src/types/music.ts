@@ -2,6 +2,7 @@ import type { ETrack, TBridge } from "./bridge";
 
 export type TMusicOptions = {
   delayMs?: number;
+  startMs?: number;
   fadeMs?: number;
 };
 

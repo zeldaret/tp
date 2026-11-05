@@ -5,7 +5,7 @@
 #include <string_view>
 
 namespace cr::ui {
-    void playTrack(std::string_view name, const std::filesystem::path &oggPath, float gain, bool loop);
+    void playTrack(std::string_view name, const std::filesystem::path &oggPath, float gain, bool loop, float startSeconds);
 
     void stopTrack(std::string_view name, float fadeSeconds);
 

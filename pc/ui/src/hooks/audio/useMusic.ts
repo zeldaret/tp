@@ -11,12 +11,12 @@ export function useMusicControl(): TMusic {
   return music;
 }
 
-export function useMusic(track: ETrack, { delayMs, fadeMs, enabled = true }: TMusicRequest = {}): void {
+export function useMusic(track: ETrack, { delayMs, startMs, fadeMs, enabled = true }: TMusicRequest = {}): void {
   const music = useMusicControl();
 
   useEffect(() => {
     if (!enabled) return;
 
-    return music.request(track, { delayMs, fadeMs });
-  }, [music, track, delayMs, fadeMs, enabled]);
+    return music.request(track, { delayMs, startMs, fadeMs });
+  }, [music, track, delayMs, startMs, fadeMs, enabled]);
 }

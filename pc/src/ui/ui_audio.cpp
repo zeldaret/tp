@@ -74,8 +74,8 @@ namespace cr::ui {
 
         class Track {
         public:
-            Track(const std::filesystem::path &path, float gain, bool loop)
-                : gain_(gain), loop_(loop), decoding_(std::async(std::launch::async, decode, path.string())) {}
+            Track(const std::filesystem::path &path, float gain, bool loop, float startSeconds)
+                : gain_(gain), loop_(loop), startSeconds_(startSeconds), decoding_(std::async(std::launch::async, decode, path.string())) {}
 
             Track(const Track &) = delete;
 
@@ -97,6 +97,7 @@ namespace cr::ui {
                     if (decoding_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
                         return true;
                     pcm_ = decoding_.get();
+                    cursor_ = std::min(pcm_.bytes, static_cast<int>(startSeconds_ * pcm_.spec.freq) * pcm_.spec.channels * static_cast<int>(sizeof(short)));
                     stream_ = openStream(pcm_, gain_);
                 }
 
@@ -140,6 +141,7 @@ namespace cr::ui {
 
             float gain_;
             bool loop_;
+            float startSeconds_;
             std::future<Pcm> decoding_;
             Pcm pcm_;
             SDL_AudioStream *stream_ = nullptr;
@@ -177,10 +179,10 @@ namespace cr::ui {
         std::map<std::string, Sound, std::less<>> sSounds;
     } // namespace
 
-    void playTrack(std::string_view name, const std::filesystem::path &oggPath, float gain, bool loop) {
+    void playTrack(std::string_view name, const std::filesystem::path &oggPath, float gain, bool loop, float startSeconds) {
         if (const auto playing = sTracks.find(name); playing != sTracks.end())
             sTracks.erase(playing);
-        sTracks.try_emplace(std::string(name), oggPath, gain, loop);
+        sTracks.try_emplace(std::string(name), oggPath, gain, loop, startSeconds);
     }
 
     void stopTrack(std::string_view name, float fadeSeconds) {

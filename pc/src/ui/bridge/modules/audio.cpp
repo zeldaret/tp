@@ -50,7 +50,8 @@ namespace cr::ui::bridge {
                     LOG_WARN("audio/play: unknown track {}", name);
                     return;
                 }
-                playTrack(name, overlay().assetsRoot() / track->second.file, track->second.gain, track->second.loop);
+                const float startSeconds = message.value("startMs", 0.0f) / 1000.0f;
+                playTrack(name, overlay().assetsRoot() / track->second.file, track->second.gain, track->second.loop, startSeconds);
             }
 
             static void stop(const Json &message) {
