@@ -1,0 +1,24 @@
+.pause {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: auto;
+}
+
+.pauseColumn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+.pauseColumnDim {
+  opacity: 0.55;
+}

@@ -4,6 +4,8 @@
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/session.hpp"
 
+#include "d/d_com_inf_game.h"
+
 namespace cr::ui::bridge {
     namespace {
         const char *regionName() {
@@ -16,11 +18,16 @@ namespace cr::ui::bridge {
 #endif
         }
 
+        long long ticksToMinutes(OSTime ticks) {
+            return ticks > 0 ? ticks / (static_cast<OSTime>(OS_TIMER_CLOCK) * 60) : 0;
+        }
+
         class SessionValues final : public Module {
         public:
             SessionValues() {
                 answer("boot/state", &SessionValues::bootState);
                 answer("game/state", &SessionValues::gameState);
+                answer("game/playtime", &SessionValues::playTime);
             }
 
         private:
@@ -43,6 +50,20 @@ namespace cr::ui::bridge {
                     {"buildHash", APP_VERSION},
                 };
             }
+
+            Json playTime(const Json &) {
+                const OSTime saveStart = dComIfGs_getSaveStartTime();
+                if (phase() != Phase::Game || saveStart <= 0)
+                    return nullptr;
+
+                const OSTime now = OSGetTime();
+                return {
+                    {"sessionMinutes", ticksToMinutes(now - launchTime_)},
+                    {"playedMinutes", ticksToMinutes(now - saveStart + dComIfGs_getSaveTotalTime())},
+                };
+            }
+
+            OSTime launchTime_ = OSGetTime();
         };
 
         CR_BRIDGE_MODULE(SessionValues)

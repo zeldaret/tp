@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
+import { useBridgeEvent } from "creact";
+import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
 import type { TNavigation, TRouterState } from "@/types/router";
+import { menuRoute } from "@/utils/router/menuRoute";
 import { RouterContext } from "./routerContext";
 import { ROUTES } from "./routes";
 
@@ -15,6 +18,11 @@ export function Router() {
     }),
     [],
   );
+
+  useBridgeEvent<TEvent>((event) => {
+    const next = menuRoute(event);
+    if (next) navigation.replace(next);
+  });
 
   const shown = ROUTES.filter(({ route }) => route === state.route || route === state.leaving);
 

@@ -24,9 +24,6 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
 }
 
-.toastDot {
-  transform: rotate(45deg);
-}
 
 .toastText {
   font-family: Raleway-Variable;

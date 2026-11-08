@@ -1,0 +1,21 @@
+@keyframes pauseMorePanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.pauseMorePanel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+  animation: pauseMorePanelIn 260ms ease-out 0s 1 both;
+}

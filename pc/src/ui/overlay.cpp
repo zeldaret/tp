@@ -285,7 +285,7 @@ namespace cr::ui {
                 pushEvent(event);
         }
 
-        if (booting && isConfirmEvent(ev))
+        if ((booting || visible_) && isConfirmEvent(ev))
             pushEvent(R"({"type":"input/confirm"})");
         return false;
     }

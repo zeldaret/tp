@@ -1,5 +1,6 @@
 import type { CrBridge } from "creact";
 import type { EPlayStyle } from "./firstRun";
+import type { TPlayTime } from "./pause";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSetupState } from "./setup";
 
@@ -9,6 +10,9 @@ export enum EDispatchType {
   AudioSound = "audio/sound",
   GameStart = "game/start",
   GameExit = "game/exit",
+  GameResume = "game/resume",
+  GameRespawn = "game/respawn",
+  GameTitle = "game/title",
   SystemOpen = "system/open",
   SaveDelete = "save/delete",
   CollectShow = "collect/show",
@@ -65,6 +69,8 @@ export enum EBridgeEvent {
   InputExtra = "input/extra",
   SavesChanged = "saves/changed",
   SetupChanged = "setup/changed",
+  MenuOpen = "menu/open",
+  MenuClose = "menu/close",
 }
 
 export enum EBridgeQuery {
@@ -72,6 +78,7 @@ export enum EBridgeQuery {
   InputController = "input/controller",
   BootState = "boot/state",
   SetupState = "setup/state",
+  GamePlayTime = "game/playtime",
 }
 
 export type TCommand =
@@ -80,6 +87,9 @@ export type TCommand =
   | { type: EDispatchType.AudioSound; sound: ESound }
   | ({ type: EDispatchType.GameStart } & TGameStart)
   | { type: EDispatchType.GameExit }
+  | { type: EDispatchType.GameResume }
+  | { type: EDispatchType.GameRespawn }
+  | { type: EDispatchType.GameTitle }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
@@ -96,7 +106,9 @@ export type TEvent =
   | { type: EBridgeEvent.InputNext }
   | { type: EBridgeEvent.InputExtra }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
-  | ({ type: EBridgeEvent.SetupChanged } & TSetupState);
+  | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
+  | { type: EBridgeEvent.MenuOpen; screen: string }
+  | { type: EBridgeEvent.MenuClose };
 
 export type TControllerInfo = {
   connected: boolean;
@@ -114,6 +126,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
+  [EBridgeQuery.GamePlayTime]: { req: void; res: TPlayTime | null };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

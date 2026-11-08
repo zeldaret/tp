@@ -19,6 +19,7 @@ namespace cr::ui::bridge {
         public:
             Game() {
                 on("game/start", &Game::start);
+                on("game/resume", &Game::resume);
                 on("game/title", &Game::title);
                 on("game/respawn", &Game::respawn);
                 on("game/exit", &Game::exit);
@@ -56,6 +57,11 @@ namespace cr::ui::bridge {
 
                 enterGame();
                 overlay().closeMenu();
+            }
+
+            static void resume(const Json &) {
+                if (phase() == Phase::Game)
+                    overlay().closeMenu();
             }
 
             static void title(const Json &) {

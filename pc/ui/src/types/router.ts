@@ -8,7 +8,13 @@ export enum ERoute {
   Title = "title",
   Menu = "menu",
   Saves = "saves",
+  Pause = "pause",
   Game = "game",
+}
+
+export enum EMenuScreen {
+  Main = "/main",
+  Pause = "/pause",
 }
 
 export type TRouteScreen = {
