@@ -369,7 +369,5 @@ namespace cr::mod::events {
         sSceneStage.clear();
         sStayRoom = -1;
         sNextStageEnabled = false;
-        std::lock_guard<std::mutex> lock(sQueueMutex);
-        sSettingQueue.clear();
     }
 }
