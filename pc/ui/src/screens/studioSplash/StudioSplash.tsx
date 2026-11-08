@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
-import { useBridgeEvent } from "creact";
-import { EBridgeEvent, ETrack } from "@/types/bridge";
+import { useBridgeEvent, useBridgeQuery } from "creact";
+import { EBridgeEvent, EBridgeQuery, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
+import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { Wordmark } from "@/components/branding/Wordmark";
@@ -16,6 +17,8 @@ const bellsStartMS = 36000;
 
 export function StudioSplash() {
   const router = useRouter();
+  const bridge = useAppBridge();
+  const boot = useBridgeQuery(bridge, EBridgeQuery.BootState);
   const arrived = router.from === ERoute.Setup;
   const warm = useWarmFrame();
   const [written, setWritten] = useState(arrived);
@@ -23,7 +26,7 @@ export function StudioSplash() {
 
   const leave = (): void => setLeaving(true);
 
-  const finish = (): void => router.replace(ERoute.Title);
+  const finish = (): void => router.replace(boot.data?.playStyleChosen === false ? ERoute.FirstRun : ERoute.Title);
 
   const markWritten = useCallback(() => setWritten(true), []);
 

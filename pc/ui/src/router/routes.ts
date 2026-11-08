@@ -1,5 +1,6 @@
 import { ERoute } from "@/types/router";
 import type { TRouteScreen } from "@/types/router";
+import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
 import { PressStart } from "@/screens/pressStart/PressStart";
 import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
@@ -11,6 +12,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Rainfall, screen: RainfallSplash },
   { route: ERoute.Setup, screen: Setup },
   { route: ERoute.Studio, screen: StudioSplash },
+  { route: ERoute.FirstRun, screen: FirstRun },
   { route: ERoute.Menu, screen: MainMenu },
   { route: ERoute.Saves, screen: Saves },
   { route: ERoute.Title, screen: PressStart },
