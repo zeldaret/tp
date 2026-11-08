@@ -206,8 +206,8 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 608);
-    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 448);
+    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 1280);
+    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 720);
     ConfigEntry<int>   fps_limit          = CONFIG_ENTRY("fps_limit", 30);
     ConfigEntry<bool>  fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
     #if PLATFORM_ANDROID || PLATFORM_IOS
