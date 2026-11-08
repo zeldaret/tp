@@ -16,3 +16,6 @@
 [submodule "pc/external/augment"]
 	path = pc/external/augment
 	url = https://github.com/Linifadomra/Augment.git
+[submodule "pc/external/miniaudio"]
+	path = pc/external/miniaudio
+	url = https://github.com/mackron/miniaudio.git
