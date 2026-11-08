@@ -15,6 +15,14 @@
 #include "SSystem/SComponent/c_math.h"
 #include <cstring>
 
+#if PC_MOD
+extern "C" {
+void crBmg_onFlowMessage(u32 flowId, u16 infIndex, u32 msgId);
+u8 crBmg_getActiveShopItem(void);
+bool crLuauShop_shouldSkipBottleCheck(u8 itemNo);
+}
+#endif
+
 dMsgFlow_c::dMsgFlow_c() {
     mNonStopJunpFlowFlag = 0;
     setInitValue(1);
@@ -486,6 +494,10 @@ int dMsgFlow_c::setSelectMsg(mesg_flow_node* i_flowNode_p, mesg_flow_node* param
     var_r29 = i_flowNode_p;
     msg_no = ((inf_p + (var_r29->msg_index) * 10))[10];
 
+#if PC_MOD
+    crBmg_onFlowMessage(mFlow, (u16)(var_r29->msg_index), msg_no);
+#endif
+
     // "Message Set (Select)"
     OS_REPORT("\x1B[44;37mメッセ−ジセット（選択）　　　　　　\x1B[m|:");
 
@@ -529,6 +541,10 @@ int dMsgFlow_c::setNormalMsg(mesg_flow_node* i_flowNode_p, fopAc_ac_c* i_speaker
     var_r29 = i_flowNode_p;
     inf_p = (u16*)getMsgDataBlock("INF1");
     msg_no = ((inf_p + (var_r29->msg_index) * 10))[10];
+
+#if PC_MOD
+    crBmg_onFlowMessage(mFlow, (u16)(var_r29->msg_index), msg_no);
+#endif
 
     // "Message Set"
     OS_REPORT("\x1B[44;37mメッセ−ジセット　　　　　　　　　　\x1B[m|:");
@@ -1210,6 +1226,12 @@ u16 dMsgFlow_c::query024(mesg_flow_node_branch* i_flowNode_p, fopAc_ac_c* i_spea
 
 u16 dMsgFlow_c::query025(mesg_flow_node_branch* i_flowNode_p, fopAc_ac_c* i_speaker_p, int param_2) {
     const u8 prm0 = i_flowNode_p->param;
+#if PC_MOD
+    const u8 activeItem = crBmg_getActiveShopItem();
+    if (activeItem != 0xFF && crLuauShop_shouldSkipBottleCheck(activeItem)) {
+        return 0;
+    }
+#endif
     u16 ret = dComIfGs_checkEmptyBottle() >= prm0 ? 0 : 1;
 
     if (param_2 != 0) {

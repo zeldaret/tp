@@ -38,6 +38,15 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
+if(CR_UI_CREACT OR CR_MODDING)
+    CPMAddPackage(
+        NAME rapidjson
+        GITHUB_REPOSITORY Tencent/rapidjson
+        GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
+        DOWNLOAD_ONLY YES
+    )
+endif()
+
 CPMAddPackage(
     NAME Reservoir
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
@@ -196,3 +205,4 @@ if(NOT TARGET fmt::fmt)
 endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/modding.cmake)

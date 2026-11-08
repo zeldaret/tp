@@ -7,6 +7,13 @@
 
 #include "JSystem/JMessage/control.h"
 
+#if PC_MOD
+extern "C" {
+void crBmg_onSetMessageCode(void* ctrl, u16 groupId, u16 messageIndex);
+void crBmg_onSetMessageID(void* ctrl, u32 msgId);
+}
+#endif
+
 JMessage::TControl::TControl()
     : pSequenceProcessor_(NULL),
       pRenderingProcessor_(NULL),
@@ -62,7 +69,11 @@ void JMessage::TControl::render() {
 int JMessage::TControl::setMessageCode(u16 u16GroupID, u16 u16Index) {
     TProcessor* pProcessor = getProcessor();
     JUT_ASSERT(120, pProcessor!=NULL);
-    return setMessageCode_inReset_(pProcessor, u16GroupID, u16Index);
+    const int rv = setMessageCode_inReset_(pProcessor, u16GroupID, u16Index);
+#if PC_MOD
+    crBmg_onSetMessageCode(this, u16GroupID, u16Index);
+#endif
+    return rv;
 }
 
 int JMessage::TControl::setMessageID(u32 uMsgID, u32 param_1, bool* pbValid) {
@@ -74,7 +85,11 @@ int JMessage::TControl::setMessageID(u32 uMsgID, u32 param_1, bool* pbValid) {
         return 0;
     }
 
-    return setMessageCode_inReset_(pProcessor, uCode >> 16, uCode & 0xFFFF);
+    const int rv = setMessageCode_inReset_(pProcessor, uCode >> 16, uCode & 0xFFFF);
+#if PC_MOD
+    crBmg_onSetMessageID(this, uMsgID);
+#endif
+    return rv;
 }
 
 bool JMessage::TControl::setMessageCode_inSequence_(JMessage::TProcessor const* pProcessor, u16 u16GroupID, u16 u16Index) {

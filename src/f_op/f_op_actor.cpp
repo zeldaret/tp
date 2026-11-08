@@ -19,6 +19,14 @@
 #include "c/c_dylink.h"
 #include "m_Do/m_Do_printf.h"
 
+#if PC_MOD
+extern "C" {
+void (*g_crAttachActorDrawHook)(fopAc_ac_c*) = NULL;
+void (*g_crAnimActorPreDrawHook)(fopAc_ac_c*) = NULL;
+void (*g_crAttnActorPostExecHook)(fopAc_ac_c*) = NULL;
+}
+#endif
+
 #if DEBUG
 class print_error_check_c {
 public:
@@ -249,12 +257,24 @@ static int fopAc_Draw(void* i_this) {
         {
             fopAcM_OffCondition(actor, fopAcCnd_NODRAW_e);
 
+#if PC_MOD
+            if (g_crAnimActorPreDrawHook != NULL) {
+                g_crAnimActorPreDrawHook(actor);
+            }
+#endif
+
             #if DEBUG
             {
             print_error_check_c error_check(actor, print_error_check_c::sDRAW);
             #endif
 
             ret = fpcLf_DrawMethod((leafdraw_method_class*)actor->sub_method, actor);
+
+#if PC_MOD
+            if (g_crAttachActorDrawHook != NULL) {
+                g_crAttachActorDrawHook(actor);
+            }
+#endif
 
             #if DEBUG
             }
@@ -336,6 +356,12 @@ static int fopAc_Execute(void* i_this) {
             #endif
 
             ret = fpcMtd_Execute((process_method_class*)actor->sub_method, actor);
+
+#if PC_MOD
+            if (g_crAttnActorPostExecHook != NULL) {
+                g_crAttnActorPostExecHook(actor);
+            }
+#endif
 
             #if DEBUG
             }

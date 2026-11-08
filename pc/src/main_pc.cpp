@@ -28,6 +28,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/game_version.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/mod/runtime.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
 #include "cr/core/frames/frame_pacer.hpp"
@@ -92,12 +93,15 @@ void runFrames(cr::core::FramePacer& rPacer) {
         cr::render::tickViewport();
         cr::discord::tick();
 
+        const float dtSeconds = std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f);
 #if CR_UI_CREACT
-        cr::ui::overlay().tick(std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f));
+        cr::ui::overlay().tick(dtSeconds);
 #endif
+        cr::mod::tickIdle(dtSeconds);
 
         VIWaitForRetrace();
         rfRendererBeginFrame();
+        cr::mod::preFrame(dtSeconds);
 
         bool ticked = false;
         for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
@@ -113,6 +117,7 @@ void runFrames(cr::core::FramePacer& rPacer) {
 
         const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
         tp_draw(alpha, ticked);
+        cr::mod::postFrame();
         rfRendererEndFrame();
 
         rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
@@ -132,6 +137,7 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
     cr::interp::setEnabled(interpolate);
     runFrames(pacer);
 
+    cr::mod::shutdown();
 #if CR_UI_CREACT
     cr::ui::overlay().close();
 #endif
@@ -230,6 +236,7 @@ int main(int argc, char* argv[]) {
     cr::input::Initialize();
     cr::discord::init();
     cr::rf::initCard();
+    cr::mod::init();
 
     cr::texpack::init();
     cr::patching::initBloPatches();
