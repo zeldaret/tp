@@ -1,4 +1,5 @@
 import type { CrBridge } from "creact";
+import type { EPlayStyle } from "./firstRun";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSetupState } from "./setup";
 
@@ -15,6 +16,7 @@ export enum EDispatchType {
   SetupBrowse = "setup/browse",
   SetupExtract = "setup/extract",
   SetupFinish = "setup/finish",
+  PlayStyleChoose = "playstyle/choose",
 }
 
 export enum ETrack {
@@ -84,7 +86,8 @@ export type TCommand =
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
   | { type: EDispatchType.SetupExtract; path: string }
-  | { type: EDispatchType.SetupFinish };
+  | { type: EDispatchType.SetupFinish }
+  | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
@@ -103,6 +106,7 @@ export type TControllerInfo = {
 export type TBootState = {
   phase: string;
   version: string;
+  playStyleChosen: boolean;
 };
 
 export interface IBridgeQueries {
