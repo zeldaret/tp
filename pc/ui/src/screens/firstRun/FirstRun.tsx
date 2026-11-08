@@ -12,6 +12,8 @@ import { ModsStep } from "@/parts/firstRun/ModsStep";
 import { firstRunLayout } from "@/parts/firstRun/firstRunLayout";
 import { PlayStyleStep } from "@/parts/firstRun/PlayStyleStep";
 
+const officialModsReady = false;
+
 export function FirstRun() {
   const router = useRouter();
   const bridge = useAppBridge();
@@ -24,8 +26,9 @@ export function FirstRun() {
 
   const choosePlayStyle = (style: EPlayStyle, menuEnabled: boolean): void => {
     bridge.dispatch({ type: EDispatchType.PlayStyleChoose, style, menuEnabled });
-    if (menuEnabled) setStep(EFirstRunStep.Mods);
-    else startGame({ mode: EStartMode.New });
+    if (!menuEnabled) startGame({ mode: EStartMode.New });
+    else if (officialModsReady) setStep(EFirstRunStep.Mods);
+    else router.replace(ERoute.Title);
   };
 
   return (
