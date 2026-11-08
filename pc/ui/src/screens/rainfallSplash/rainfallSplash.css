@@ -36,28 +36,22 @@
 
 .rainfallSplashMadeWith {
   font-family: GameCube;
-  font-size: 22px;
-  letter-spacing: 7px;
   color: rgba(255, 255, 255, 0.55);
 }
 
 .rainfallSplashWordmark {
   flex-direction: row;
   align-items: flex-end;
-  margin-top: 6px;
 }
 
 .rainfallSplashName {
   font-family: GameCube;
-  font-size: 88px;
-  letter-spacing: 6px;
   line-height: 1;
   color: #ffffff;
 }
 
 .rainfallSplashMark {
-  margin-left: 6px;
-  margin-bottom: 8px;
+  display: flex;
 }
 
 .rainfallSplashBlackout {
