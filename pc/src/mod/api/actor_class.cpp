@@ -27,6 +27,7 @@
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
 #include "JSystem/J3DGraphAnimator/J3DModel.h"
+#include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/J3DGraphAnimator/J3DModelData.h"
 
 #include <lua.h>
@@ -470,6 +471,19 @@ int classShadowAdd(lua_State *L) {
     return 0;
 }
 
+struct FxLive {
+    u32 key;
+    int ttl;
+};
+
+struct FxKeyed {
+    u32 localKey = 0;
+    int ttl = 0;
+};
+
+std::vector<FxLive> g_fxLive;
+std::unordered_map<unsigned long long, FxKeyed> g_fxKeyed;
+
 class ActorClassModule : public cr::mod::IModModule {
 public:
     static ActorClassModule &instance() {
@@ -500,6 +514,31 @@ public:
     }
 
     void onShutdown() override {}
+
+    void onUpdate() override {
+        if (!cr::mod::gameReady())
+            return;
+        for (auto it = g_fxKeyed.begin(); it != g_fxKeyed.end();) {
+            if (--it->second.ttl > 0) {
+                ++it;
+                continue;
+            }
+            if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->second.localKey))
+                emitter->becomeInvalidEmitter();
+            it = g_fxKeyed.erase(it);
+        }
+        if (g_fxLive.empty())
+            return;
+        for (auto it = g_fxLive.begin(); it != g_fxLive.end();) {
+            if (--it->ttl > 0) {
+                ++it;
+                continue;
+            }
+            if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->key))
+                emitter->becomeInvalidEmitter();
+            it = g_fxLive.erase(it);
+        }
+    }
 };
 
 J3DModel *checkModel(lua_State *L, int index, const char *what) {
@@ -622,22 +661,45 @@ int modelSetShapeMask(lua_State *L) {
 int modelLinkFlags(lua_State *L) {
     auto *link = cr::mod::gameReady() ? static_cast<daAlink_c *>(dComIfGp_getLinkPlayer()) : nullptr;
     u32 flags = 0;
-    if (link && !link->checkWolf()) {
-        if (link->checkSwordDraw())
-            flags |= 1u << 0;
-        if (link->checkShieldDraw())
-            flags |= 1u << 1;
-        if (link->checkWoodSwordEquip())
-            flags |= 1u << 2;
-        if (link->checkItemDraw())
-            flags |= 1u << 3;
-        if (link->checkEquipHeavyBoots())
-            flags |= 1u << 4;
-        if (link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1))
-            flags |= 1u << 5;
-        flags |= 1u << 8;
+    if (link) {
+        if (link->mClothesChangeWaitTimer != 0)
+            flags |= 1u << 14;
+        if (link->checkWolf()) {
+            flags |= 1u << 13;
+            if (dComIfGs_isEventBit(dSv_event_flag_c::M_011))
+                flags |= 1u << 12;
+        } else {
+            if (link->checkSwordDraw())
+                flags |= 1u << 0;
+            if (link->checkShieldDraw())
+                flags |= 1u << 1;
+            if (link->checkWoodSwordEquip())
+                flags |= 1u << 2;
+            if (link->checkItemDraw())
+                flags |= 1u << 3;
+            if (link->checkEquipHeavyBoots())
+                flags |= 1u << 4;
+            if (link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1))
+                flags |= 1u << 5;
+            if (daPy_py_c::checkMasterSwordEquip())
+                flags |= 1u << 9;
+            if (daPy_py_c::checkCarvingWoodShieldEquip() || !link->checkShieldGet())
+                flags |= 2u << 10;
+            else if (daPy_py_c::checkShopWoodShieldEquip())
+                flags |= 1u << 10;
+            flags |= 1u << 8;
+        }
     }
     lua_pushnumber(L, static_cast<double>(flags));
+    return 1;
+}
+
+int modelData(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.data");
+    if (m == nullptr)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, m->getModelData());
     return 1;
 }
 
@@ -730,6 +792,168 @@ int modelLinkProps(lua_State *L) {
     return 5;
 }
 
+}
+
+extern void (*g_crParticleHook)(u16, const cXyz *, const csXyz *, const cXyz *, u8);
+extern void (*g_crParticleKeyHook)(u32, u16, const cXyz *, const csXyz *, const cXyz *, u8);
+
+namespace {
+
+struct FxEvent {
+    u32 key;
+    u16 id;
+    f32 pos[3];
+    s16 rot[3];
+    f32 scale[3];
+    u8 alpha;
+};
+
+std::vector<FxEvent> g_fxQueue;
+bool g_fxEmitting = false;
+
+void fxCaptureKeyed(u32 key, u16 id, const cXyz *pos, const csXyz *rot, const cXyz *scale, u8 alpha);
+
+void fxCapture(u16 id, const cXyz *pos, const csXyz *rot, const cXyz *scale, u8 alpha) {
+    fxCaptureKeyed(0, id, pos, rot, scale, alpha);
+}
+
+void fxCaptureKeyed(u32 key, u16 id, const cXyz *pos, const csXyz *rot, const cXyz *scale, u8 alpha) {
+    if (g_fxEmitting || g_fxQueue.size() >= 160)
+        return;
+    fopAc_ac_c *link = dComIfGp_getLinkPlayer();
+    if (!link)
+        return;
+    const f32 dx = pos->x - link->current.pos.x;
+    const f32 dy = pos->y - link->current.pos.y;
+    const f32 dz = pos->z - link->current.pos.z;
+    if (dx * dx + dy * dy + dz * dz > 500.0f * 500.0f)
+        return;
+    FxEvent e{};
+    e.key = key;
+    e.id = id;
+    e.pos[0] = pos->x;
+    e.pos[1] = pos->y;
+    e.pos[2] = pos->z;
+    if (rot) {
+        e.rot[0] = rot->x;
+        e.rot[1] = rot->y;
+        e.rot[2] = rot->z;
+    }
+    e.scale[0] = scale ? scale->x : 1.0f;
+    e.scale[1] = scale ? scale->y : 1.0f;
+    e.scale[2] = scale ? scale->z : 1.0f;
+    e.alpha = alpha;
+    g_fxQueue.push_back(e);
+}
+
+int modelFxCapture(lua_State *L) {
+    g_crParticleHook = lua_toboolean(L, 1) ? fxCapture : nullptr;
+    g_crParticleKeyHook = lua_toboolean(L, 1) ? fxCaptureKeyed : nullptr;
+    if (!lua_toboolean(L, 1))
+        g_fxQueue.clear();
+    return 0;
+}
+
+int modelFxDrain(lua_State *L) {
+    lua_createtable(L, static_cast<int>(g_fxQueue.size()), 0);
+    int i = 1;
+    for (const FxEvent &e : g_fxQueue) {
+        lua_createtable(L, 12, 0);
+        const double values[12] = {static_cast<double>(e.id), e.pos[0], e.pos[1], e.pos[2],
+                                   static_cast<double>(e.rot[0]), static_cast<double>(e.rot[1]),
+                                   static_cast<double>(e.rot[2]), e.scale[0], e.scale[1], e.scale[2],
+                                   static_cast<double>(e.alpha), static_cast<double>(e.key)};
+        for (int k = 0; k < 12; ++k) {
+            lua_pushnumber(L, values[k]);
+            lua_rawseti(L, -2, k + 1);
+        }
+        lua_rawseti(L, -2, i++);
+    }
+    g_fxQueue.clear();
+    return 1;
+}
+
+int modelFxEmit(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.fx_emit");
+    const u16 id = static_cast<u16>(luaL_checkinteger(L, 1));
+    cXyz pos(static_cast<f32>(luaL_checknumber(L, 2)), static_cast<f32>(luaL_checknumber(L, 3)),
+             static_cast<f32>(luaL_checknumber(L, 4)));
+    csXyz rot(static_cast<s16>(luaL_optinteger(L, 5, 0)), static_cast<s16>(luaL_optinteger(L, 6, 0)),
+              static_cast<s16>(luaL_optinteger(L, 7, 0)));
+    cXyz scale(static_cast<f32>(luaL_optnumber(L, 8, 1.0)), static_cast<f32>(luaL_optnumber(L, 9, 1.0)),
+               static_cast<f32>(luaL_optnumber(L, 10, 1.0)));
+    const u8 alpha = static_cast<u8>(luaL_optinteger(L, 11, 255));
+    const u32 senderKey = static_cast<u32>(luaL_optnumber(L, 12, 0));
+    const u32 owner = static_cast<u32>(luaL_optnumber(L, 13, 0));
+
+    g_fxEmitting = true;
+    if (senderKey != 0) {
+        const unsigned long long mapKey = (static_cast<unsigned long long>(owner) << 32) | senderKey;
+        FxKeyed &entry = g_fxKeyed[mapKey];
+        entry.localKey = dComIfGp_particle_set(entry.localKey, id, &pos, &rot, &scale, alpha, NULL, -1, NULL, NULL, NULL);
+        entry.ttl = 14;
+    } else {
+        const u32 key = dComIfGp_particle_set(static_cast<u32>(0), id, &pos, &rot, &scale, alpha, NULL, -1, NULL, NULL, NULL);
+        if (key != 0 && g_fxLive.size() < 128)
+            g_fxLive.push_back({key, 90});
+    }
+    g_fxEmitting = false;
+    return 0;
+}
+
+int modelLinkWarp(lua_State *L) {
+    auto *link = cr::mod::gameReady() ? static_cast<daAlink_c *>(dComIfGp_getLinkPlayer()) : nullptr;
+    const bool active = link && link->mProcID == daAlink_c::PROC_WARP;
+    lua_pushinteger(L, active ? 1 : 0);
+    lua_pushnumber(L, link ? link->field_0x3478 : 0.0f);
+    lua_pushnumber(L, link ? link->field_0x347c : 0.0f);
+    return 3;
+}
+
+std::unordered_map<J3DModelData *, bool> &warpStates() {
+    static std::unordered_map<J3DModelData *, bool> s;
+    return s;
+}
+
+int modelWarpSet(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.warp_set");
+    if (!m)
+        return 0;
+    J3DModelData *data = m->getModelData();
+    const bool active = lua_toboolean(L, 2) != 0;
+    bool &on = warpStates()[data];
+    if (active) {
+        if (!on) {
+            dRes_info_c::onWarpMaterial(data);
+            on = true;
+        }
+        const cXyz pos(static_cast<f32>(luaL_optnumber(L, 3, 0.0)), static_cast<f32>(luaL_optnumber(L, 4, 0.0)),
+                       static_cast<f32>(luaL_optnumber(L, 5, 0.0)));
+        dRes_info_c::setWarpSRT(data, pos, static_cast<f32>(luaL_optnumber(L, 6, 0.0)),
+                                static_cast<f32>(luaL_optnumber(L, 7, 0.0)));
+    } else if (on) {
+        dRes_info_c::offWarpMaterial(data);
+        on = false;
+    }
+    return 0;
+}
+
+int modelLinkTev(lua_State *L) {
+    auto *link = cr::mod::gameReady() ? static_cast<daAlink_c *>(dComIfGp_getLinkPlayer()) : nullptr;
+    if (!link) {
+        for (int i = 0; i < 6; ++i)
+            lua_pushinteger(L, 0);
+        return 6;
+    }
+    lua_pushinteger(L, link->tevStr.TevColor.r);
+    lua_pushinteger(L, link->tevStr.TevColor.g);
+    lua_pushinteger(L, link->tevStr.TevColor.b);
+    lua_pushinteger(L, link->tevStr.TevKColor.r);
+    lua_pushinteger(L, link->tevStr.TevKColor.g);
+    lua_pushinteger(L, link->tevStr.TevKColor.b);
+    return 6;
+}
+
 struct WorldPropScan {
     fopAc_ac_c *origin;
     fopAc_ac_c *found[16];
@@ -772,6 +996,52 @@ int modelWorldProps(lua_State *L) {
     return 1;
 }
 
+constexpr int kPrivCount = 16;
+
+dRes_info_c *privInfos() {
+    static dRes_info_c infos[kPrivCount];
+    return infos;
+}
+
+std::unordered_map<std::string, int> &privStates() {
+    static std::unordered_map<std::string, int> s;
+    return s;
+}
+
+int modelPrivateLoad(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.private_load");
+    const char *name = luaL_checkstring(L, 1);
+    int &state = privStates()[name];
+    if (state == 0) {
+        state = dRes_control_c::setRes(name, privInfos(), kPrivCount, "/res/Object/", 0, nullptr) ? 1 : -1;
+    }
+    if (state == 1) {
+        const int rt = dRes_control_c::syncRes(name, privInfos(), kPrivCount);
+        if (rt == 0)
+            state = 2;
+        else if (rt < 0)
+            state = -1;
+    }
+    lua_pushboolean(L, state == 2);
+    lua_pushinteger(L, state);
+    return 2;
+}
+
+int modelPrivateModel(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.private_model");
+    const char *arc = luaL_checkstring(L, 1);
+    J3DModelData *data = nullptr;
+    if (lua_type(L, 2) == LUA_TNUMBER)
+        data = static_cast<J3DModelData *>(
+            dRes_control_c::getRes(arc, static_cast<s32>(lua_tonumber(L, 2)), privInfos(), kPrivCount));
+    else
+        data = static_cast<J3DModelData *>(dRes_control_c::getRes(arc, luaL_checkstring(L, 2), privInfos(), kPrivCount));
+    const u32 flags = static_cast<u32>(luaL_optnumber(L, 3, 0x80000));
+    const u32 diff = static_cast<u32>(luaL_optnumber(L, 4, 0));
+    pushModel(L, createModelFromData(data, flags, diff));
+    return 1;
+}
+
 int modelJointCount(lua_State *L) {
     J3DModel *m = checkModel(L, 1, "Model.joint_count");
     lua_pushinteger(L, m ? m->getModelData()->getJointNum() : 0);
@@ -807,6 +1077,14 @@ int modelDraw(lua_State *L) {
     auto *actor = static_cast<fopAc_ac_c *>(actorPtr);
     const int tevMode = luaL_optinteger(L, 3, 10);
     g_env_light.settingTevStruct(tevMode, &actor->current.pos, &actor->tevStr);
+    if (lua_gettop(L) >= 9) {
+        actor->tevStr.TevColor.r = static_cast<s16>(lua_tointeger(L, 4));
+        actor->tevStr.TevColor.g = static_cast<s16>(lua_tointeger(L, 5));
+        actor->tevStr.TevColor.b = static_cast<s16>(lua_tointeger(L, 6));
+        actor->tevStr.TevKColor.r = static_cast<u8>(lua_tointeger(L, 7));
+        actor->tevStr.TevKColor.g = static_cast<u8>(lua_tointeger(L, 8));
+        actor->tevStr.TevKColor.b = static_cast<u8>(lua_tointeger(L, 9));
+    }
     g_env_light.setLightTevColorType_MAJI(m, &actor->tevStr);
     mDoExt_modelEntryDL(m);
     return 0;
@@ -863,10 +1141,19 @@ int openCourageApiActorClass(lua_State *L) {
 }
 
 int openCourageApiModel(lua_State *L) {
-    lua_createtable(L, 0, 20);
+    lua_createtable(L, 0, 30);
     lua::setFunction(L, "create", modelCreate);
     lua::setFunction(L, "from_res", modelFromRes);
     lua::setFunction(L, "load_alanm", modelLoadAlanm);
+    lua::setFunction(L, "fx_capture", modelFxCapture);
+    lua::setFunction(L, "fx_drain", modelFxDrain);
+    lua::setFunction(L, "fx_emit", modelFxEmit);
+    lua::setFunction(L, "link_tev", modelLinkTev);
+    lua::setFunction(L, "link_warp", modelLinkWarp);
+    lua::setFunction(L, "warp_set", modelWarpSet);
+    lua::setFunction(L, "private_load", modelPrivateLoad);
+    lua::setFunction(L, "private_model", modelPrivateModel);
+    lua::setFunction(L, "data", modelData);
     lua::setFunction(L, "of_actor", modelOf);
     lua::setFunction(L, "res_of", modelResOf);
     lua::setFunction(L, "arc_request", modelArcRequest);

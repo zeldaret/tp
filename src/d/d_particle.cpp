@@ -1535,11 +1535,22 @@ void dPa_control_c::setWaterRipple(u32* param_0, cBgS_PolyInfo& param_1, cXyz co
     }
 }
 
+#if PLATFORM_PC && CR_MODDING
+void (*g_crParticleHook)(u16, const cXyz*, const csXyz*, const cXyz*, u8) = NULL;
+void (*g_crParticleKeyHook)(u32, u16, const cXyz*, const csXyz*, const cXyz*, u8) = NULL;
+bool g_crParticleKeyedCreate = false;
+#endif
+
 JPABaseEmitter* dPa_control_c::set(u8 param_0, u16 param_1, cXyz const* i_pos,
                                    dKy_tevstr_c const* param_3, csXyz const* i_rotation,
                                    cXyz const* i_scale, u8 i_alpha, dPa_levelEcallBack* param_7,
                                    s8 param_8, _GXColor const* param_9, _GXColor const* param_10,
                                    cXyz const* param_11, f32 param_12) {
+#if PLATFORM_PC && CR_MODDING
+    if (g_crParticleHook != NULL && i_pos != NULL && !g_crParticleKeyedCreate) {
+        g_crParticleHook(param_1, i_pos, i_rotation, i_scale, i_alpha);
+    }
+#endif
     u8 local_e0 = getRM_ID(param_1);
     JPAResourceManager* local_a8 = mEmitterMng->getResourceManager(local_e0);
     if (local_a8 == NULL) {
@@ -1735,6 +1746,11 @@ bool dPa_control_c::newSimple(u16 param_0, u8 param_1, u32* param_2) {
 u32 dPa_control_c::setSimple(u16 param_0, cXyz const* i_pos, dKy_tevstr_c const* param_2,
                                   u8 param_3, _GXColor const& param_4, _GXColor const& param_5,
                                   int param_6, f32 param_7) {
+#if PLATFORM_PC && CR_MODDING
+    if (g_crParticleHook != NULL && i_pos != NULL) {
+        g_crParticleHook(param_0, i_pos, NULL, NULL, param_3);
+    }
+#endif
     dPa_simpleEcallBack* cb = getSimple(param_0);
     if (cb == NULL) {
         JUT_WARN(3443, "One Emitter Error !! <%s>\n", dPa_name::getName(param_0));
@@ -1824,6 +1840,11 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
                 pJVar4->playCreateParticle();
             }
             dPa_kankyocolor_set(param_13, pJVar4, param_4, uVar3, pos, param_10, param_11);
+#if PLATFORM_PC && CR_MODDING
+            if (g_crParticleKeyHook != NULL && pos != NULL) {
+                g_crParticleKeyHook(this_00->getId(), param_2, pos, i_rotation, i_scale, alpha);
+            }
+#endif
             return this_00->getId();
         }
         field_0x210.cutTable(this_00);
@@ -1831,13 +1852,25 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
     if (param_8 != NULL) {
         param_8->cleanup();
     }
+#if PLATFORM_PC && CR_MODDING
+    g_crParticleKeyedCreate = true;
+#endif
     JPABaseEmitter* pJVar5 = set(param_1, param_2, pos, param_4, i_rotation, i_scale, alpha,
                              param_8, param_9, param_10, param_11, param_12, param_13);
+#if PLATFORM_PC && CR_MODDING
+    g_crParticleKeyedCreate = false;
+#endif
     if (pJVar5 == NULL) {
         return 0;
     } 
     
-    return field_0x210.entry(param_2, pJVar5, param_8);
+    u32 crNewKey = field_0x210.entry(param_2, pJVar5, param_8);
+#if PLATFORM_PC && CR_MODDING
+    if (g_crParticleKeyHook != NULL && pos != NULL) {
+        g_crParticleKeyHook(crNewKey, param_2, pos, i_rotation, i_scale, alpha);
+    }
+#endif
+    return crNewKey;
 }
 
 u32 dPa_control_c::setPoly(u32 param_0, u16 param_1, cBgS_PolyInfo& param_2,
