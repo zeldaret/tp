@@ -1,6 +1,8 @@
-import { useUiScale } from "@/hooks";
-import { listRowLabelClass } from "@/utils/lists/listRowLabelClass";
-import { GoldSlab } from "@/components/buttons/GoldSlab";
+import type {CrNodeHandle} from "creact";
+import {useUiScale} from "@/hooks";
+import {useScrollIntoView} from "@/hooks/lists/useScrollIntoView";
+import {listRowLabelClass} from "@/utils/lists/listRowLabelClass";
+import {GoldSlab} from "@/components/buttons/GoldSlab";
 import "./list.css";
 
 export interface IListRowProps {
@@ -9,6 +11,7 @@ export interface IListRowProps {
   font: number;
   label: string;
   selected: boolean;
+  view: CrNodeHandle | null;
   sub?: string;
   detail?: string;
   danger?: boolean;
@@ -16,29 +19,54 @@ export interface IListRowProps {
   onPress: () => void;
 }
 
-export function ListRow({ width, height, font, label, selected, sub, detail, danger = false, onHover, onPress }: IListRowProps) {
-  const { px } = useUiScale();
+export function ListRow({
+                          width,
+                          height,
+                          font,
+                          label,
+                          selected,
+                          view,
+                          sub,
+                          detail,
+                          danger = false,
+                          onHover,
+                          onPress
+                        }: IListRowProps) {
+  const {px} = useUiScale();
   const pad = px(22);
+  const scrollRef = useScrollIntoView(selected, view);
 
   return (
-    <GoldSlab width={width} height={height} selected={selected} pressed={false} delay={0} danger={danger} frameScale={0.8} onHover={onHover} onPress={onPress}>
-      <box className="listRowBody" style={{ width, height, paddingLeft: pad, paddingRight: pad }}>
-        <box className="listRowText">
-          <text className={listRowLabelClass(selected, danger)} style={{ fontSize: font }}>
-            {label}
-          </text>
-          {sub && (
-            <text className="listRowSub" style={{ fontSize: Math.round(font * 0.64), marginTop: px(3) }}>
-              {sub}
+    <box className="listRow" ref={scrollRef}>
+      <GoldSlab
+        width={width}
+        height={height}
+        selected={selected}
+        pressed={false}
+        delay={0}
+        danger={danger}
+        frameScale={0.8}
+        onHover={onHover}
+        onPress={onPress}
+      >
+        <box className="listRowBody" style={{width, height, paddingLeft: pad, paddingRight: pad}}>
+          <box className="listRowText">
+            <text className={listRowLabelClass(selected, danger)} style={{fontSize: font}}>
+              {label}
+            </text>
+            {sub && (
+              <text className="listRowSub" style={{fontSize: Math.round(font * 0.64), marginTop: px(3)}}>
+                {sub}
+              </text>
+            )}
+          </box>
+          {detail && (
+            <text className="listRowDetail" style={{fontSize: Math.round(font * 0.7), marginLeft: px(12)}}>
+              {detail}
             </text>
           )}
         </box>
-        {detail && (
-          <text className="listRowDetail" style={{ fontSize: Math.round(font * 0.7), marginLeft: px(12) }}>
-            {detail}
-          </text>
-        )}
-      </box>
-    </GoldSlab>
+      </GoldSlab>
+    </box>
   );
 }

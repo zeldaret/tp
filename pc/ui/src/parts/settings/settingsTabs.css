@@ -1,0 +1,33 @@
+.settingsTabs {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.settingsTabsGlyph {
+  display: flex;
+  justify-content: center;
+}
+
+.settingsTab {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.settingsTabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #cfc5a8;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.settingsTabLabelOn {
+  color: #fffaea;
+}

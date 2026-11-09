@@ -8,9 +8,14 @@ export function useViewport(): TViewport {
   const [size, setSize] = useState<TViewport>(viewport);
 
   useEffect(() => {
+    let shown = size;
+
     const poll = setInterval(() => {
       const next = viewport();
-      setSize((current) => (current.width === next.width && current.height === next.height ? current : next));
+      if (next.width === shown.width && next.height === shown.height) return;
+
+      shown = next;
+      setSize(next);
     }, pollMS);
 
     return () => clearInterval(poll);

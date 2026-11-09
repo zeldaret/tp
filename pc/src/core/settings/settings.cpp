@@ -1,15 +1,9 @@
 #include "cr/core/settings/settings.hpp"
 
-#include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/config/input/input_config.hpp"
 #include "cr/core/config/qol_presets.hpp"
-#include "cr/core/service_locator.hpp"
-
-#include "Z2AudioLib/Z2AudioMgr.h"
-
-#include <rainfall/input/backend/input_backend.h>
-#include <rainfall/render/rf/renderer.h>
+#include "cr/menu/menu_model.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -22,18 +16,6 @@
 
 namespace cr::settings {
     namespace {
-        struct Effect {
-            const void *target;
-
-            void (*apply)();
-        };
-
-        struct Range {
-            const void *target;
-            float min;
-            float max;
-        };
-
         std::vector<std::pair<int, Listener> > sListeners;
         int sNextToken = 1;
         bool sDirty = false;
@@ -69,49 +51,40 @@ namespace cr::settings {
             out.push_back(Entry{std::string("input.") + key, "input", kindOf<T>(), &field});
         }
 
-        const Range kRanges[] = {
-            {&Config::game.language.value, -1.0f, 4.0f}, // 4 because there is no dutch
-            {&Config::game.creact_mode.value, 0.0f, 2.0f},
-            {&Config::game.creact_ui_scale.value, 0.5f, 2.0f},
-            {&Config::game.ui_form_factor.value, 0.0f, 2.0f},
-            {&Config::display.fps_limit.value, 0.0f, 240.0f},
-            {&Config::display.window_mode.value, 0.0f, 2.0f},
-            {&Config::display.display_mode.value, 0.0f, 2.0f},
-            {&Config::display.render_scale.value, 1.0f, 6.0f},
-            {&Config::enhancements.qol_preset.value, 0.0f, 3.0f},
-            {&Config::enhancements.bloom.value, 0.0f, 200.0f},
-            {&Config::enhancements.dof.value, -255.0f, -180.0f},
-            {&Config::enhancements.water_tex.value, 0.0f, 2.0f},
-            {&Config::enhancements.fps_counter_scale.value, 0.5f, 2.0f},
-            {&Config::enhancements.climb_speed.value, 0.5f, 5.0f},
-            {&Config::enhancements.iron_boots_speed.value, 0.1f, 1.5f},
-            {&Config::enhancements.hookshot_vines.value, 0.0f, 1.0f},
-            {&Config::enhancements.spinner_speed.value, 0.1f, 5.0f},
-            {&Config::enhancements.damage_taken_multiplier.value, 0.0f, 3.0f},
-            {&Config::enhancements.damage_dealt_multiplier.value, 0.0f, 3.0f},
-            {&Config::enhancements.wolf_sense_intensity.value, 0.0f, 100.0f},
-            {&Config::enhancements.tears_collect_speed.value, 0.0f, 5.0f},
-            {&Config::enhancements.analog_cam_sensitivity_x.value, 0.1f, 5.0f},
-            {&Config::enhancements.analog_cam_sensitivity_y.value, 0.1f, 5.0f},
-            {&Config::enhancements.first_person_sensitivity.value, 0.1f, 5.0f},
-            {&Config::audio.music_vol.value, 0.0f, 100.0f},
-            {&Config::audio.sfx_vol.value, 0.0f, 100.0f},
-            {&Config::audio.audio_mode.value, 0.0f, 1.0f},
-            {&Config::audio.reverb.value, 0.0f, 1.0f},
-            {&Config::input.deadzone_left, 0.05f, 1.0f},
-            {&Config::input.deadzone_right, 0.05f, 1.0f},
-            {&Config::input.mouse_sensitivity, 0.1f, 1.0f},
-            {&Config::input.gyro_sensitivity, 1.0f, 25.0f},
-        };
+        const MenuOption *findOption(const std::vector<MenuItem> &items, const void *target) {
+            for (const MenuItem &item: items) {
+                if (const auto *option = std::get_if<MenuOption>(&item)) {
+                    const void *pointer = option->boolPtr != nullptr ? static_cast<const void *>(option->boolPtr)
+                                          : option->valuePtr != nullptr ? static_cast<const void *>(option->valuePtr)
+                                          : static_cast<const void *>(option->fvaluePtr);
+                    if (pointer == target)
+                        return option;
+                } else if (const auto *category = std::get_if<MenuCategory>(&item)) {
+                    if (const MenuOption *found = findOption(category->contents, target))
+                        return found;
+                }
+            }
+            return nullptr;
+        }
+
+        const MenuOption *optionFor(const void *target) {
+            return target != nullptr ? findOption(cr::menu::rootItems(), target) : nullptr;
+        }
 
         void applyRange(Entry &entry) {
-            for (const Range &range: kRanges) {
-                if (range.target == entry.target) {
-                    entry.bounded = true;
-                    entry.minValue = range.min;
-                    entry.maxValue = range.max;
-                    return;
-                }
+            const MenuOption *option = optionFor(entry.target);
+            if (option == nullptr) {
+                return;
+            }
+            if (option->type == OptionType::Slider) {
+                entry.bounded = true;
+                entry.minValue = option->sliderMin;
+                entry.maxValue = option->sliderMax;
+            } else if (option->type == OptionType::Cycle && !option->rawValues.empty()) {
+                const auto [lowest, highest] = std::minmax_element(option->rawValues.begin(), option->rawValues.end());
+                entry.bounded = true;
+                entry.minValue = *lowest;
+                entry.maxValue = *highest;
             }
         }
 
@@ -145,60 +118,23 @@ namespace cr::settings {
             return out;
         }
 
-        void applyVSync() {
-            rfRendererSetVSync(Config::display.vsync.value);
-        }
-
-        void applyWindowMode() {
-            rfRendererSetWindowMode(Config::display.window_mode.value);
-        }
-
-        void applyRenderScale() {
-            const float scale = Config::display.render_scale.value;
-            cr::platform::IPlatform *platform = cr::core::service_locator::GetPlatform();
-            rfRendererSetRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
-        }
-
-        void applyVolume() {
-            cr::audio::applyConfig();
-        }
-
-        void applyAudioMode() {
-            Z2AudioMgr *mgr = Z2GetAudioMgr();
-            if (mgr == nullptr) {
-                return;
+        float asFloat(const Value &value) {
+            if (const bool *flag = std::get_if<bool>(&value)) {
+                return *flag ? 1.0f : 0.0f;
             }
-            mgr->setOutputMode(Config::audio.audio_mode.value == 0 ? 1 : 0);
-        }
-
-        void applyMouseMode() {
-            rfInputSetMouseModeEnabled(Config::input.mouse_mode);
-            Config::input.registerWithRainfall();
-        }
-
-        void applyInputConfig() {
-            Config::input.registerWithRainfall();
-        }
-
-        const Effect kEffects[] = {
-            {&Config::display.vsync.value, applyVSync},
-            {&Config::display.window_mode.value, applyWindowMode},
-            {&Config::display.render_scale.value, applyRenderScale},
-            {&Config::audio.music_vol.value, applyVolume},
-            {&Config::audio.sfx_vol.value, applyVolume},
-            {&Config::audio.audio_mode.value, applyAudioMode},
-            {&Config::input.mouse_mode, applyMouseMode},
-        };
-
-        void applyEffects(const Entry &entry) {
-            for (const Effect &effect: kEffects) {
-                if (effect.target == entry.target) {
-                    effect.apply();
-                    return;
-                }
+            if (const int *number = std::get_if<int>(&value)) {
+                return static_cast<float>(*number);
             }
-            if (entry.category == "input") {
-                applyInputConfig();
+            if (const float *number = std::get_if<float>(&value)) {
+                return *number;
+            }
+            return 0.0f;
+        }
+
+        void applyOption(const Entry &entry) {
+            const MenuOption *option = optionFor(entry.target);
+            if (option != nullptr && option->onChange != nullptr) {
+                option->onChange(asFloat(get(entry)));
             }
         }
 
@@ -374,7 +310,7 @@ namespace cr::settings {
         }
 
         sDirty = true;
-        applyEffects(*entry);
+        applyOption(*entry);
 
         int &preset = Config::enhancements.qol_preset.value;
         if (entry->target == &preset) {

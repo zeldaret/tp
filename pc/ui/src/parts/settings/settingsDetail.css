@@ -1,0 +1,14 @@
+.settingsDetailRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.settingsDetailSpacer {
+  display: flex;
+  flex-grow: 1;
+}
+
+.settingsDetailGap {
+  display: flex;
+}

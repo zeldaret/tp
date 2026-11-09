@@ -11,3 +11,4 @@ export * from "./timing/useTimeout";
 export * from "./timing/useWarmFrame";
 export * from "./timing/useToast";
 export * from "./saves/useSaveFiles";
+export * from "./settings/useSettings";

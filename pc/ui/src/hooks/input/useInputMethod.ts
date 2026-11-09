@@ -21,6 +21,14 @@ export function useInputMethod(): EInputMethod {
 
   useEffect(() => {
     let alive = true;
+    let shown = method;
+
+    const show = (next: EInputMethod): void => {
+      if (next === shown) return;
+
+      shown = next;
+      setMethod(next);
+    };
 
     const readController = (): void => {
       bridge
@@ -29,16 +37,16 @@ export function useInputMethod(): EInputMethod {
           if (!alive || !controller.connected) return;
 
           padRef.current = padFamily(controller.name);
-          setMethod(padRef.current);
+          show(padRef.current);
         })
         .catch(() => undefined);
     };
 
     const onKey = (event: KeyboardEvent): void => {
       if (keyboardKeys.has(event.key)) {
-        setMethod(EInputMethod.Keyboard);
+        show(EInputMethod.Keyboard);
       } else if (padKeys.has(event.key)) {
-        setMethod(padRef.current);
+        show(padRef.current);
         readController();
       }
     };

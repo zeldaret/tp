@@ -6,6 +6,7 @@ import { Pause } from "@/screens/pause/Pause";
 import { PressStart } from "@/screens/pressStart/PressStart";
 import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
 import { Saves } from "@/screens/saves/Saves";
+import { Settings } from "@/screens/settings/Settings";
 import { Setup } from "@/screens/setup/Setup";
 import { StudioSplash } from "@/screens/studioSplash/StudioSplash";
 
@@ -16,6 +17,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.FirstRun, screen: FirstRun },
   { route: ERoute.Menu, screen: MainMenu },
   { route: ERoute.Saves, screen: Saves },
+  { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Title, screen: PressStart },
   { route: ERoute.Pause, screen: Pause },
 ];

@@ -4,6 +4,7 @@
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
 #include "cr/ui/collect_model.hpp"
+#include "cr/ui/layout_images.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
 #include "cr/utility/log.hpp"
@@ -226,6 +227,8 @@ namespace cr::ui {
         syncSurfaceMetrics();
         router_->tick(dt);
         host_->tick(dt);
+        if (layoutImages::buildPending())
+            requestRedraw();
     }
 
     void Overlay::syncSurfaceMetrics() {
@@ -258,6 +261,9 @@ namespace cr::ui {
     }
 
     void Overlay::refreshNativeTextures() {
+        for (const std::string &asset: layoutImages::takeFinished())
+            host_->invalidateTexture(asset);
+
         const std::uintptr_t texture = collectModel::texture();
         if (texture == collectTexture_)
             return;

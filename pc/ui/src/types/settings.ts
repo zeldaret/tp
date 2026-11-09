@@ -1,0 +1,101 @@
+import type { TBox } from "./layout";
+
+export type TSettingValue = boolean | number | string;
+
+export type TSettingValues = Readonly<Record<string, TSettingValue>>;
+
+export type TSettings = {
+  schema: readonly TSettingsCategory[] | null;
+  values: TSettingValues;
+  set: (id: string, value: TSettingValue) => void;
+};
+
+export enum ESettingKind {
+  Header = "header",
+  Toggle = "toggle",
+  Slider = "slider",
+  Select = "select",
+}
+
+export enum ESliderUnit {
+  None = "",
+  Percent = "%",
+  Times = "x",
+}
+
+export type TSettingOption = {
+  value: number;
+  label: string;
+};
+
+export type THeaderItem = {
+  kind: ESettingKind.Header;
+  label: string;
+};
+
+export type TToggleItem = {
+  kind: ESettingKind.Toggle;
+  id: string;
+  label: string;
+  description: string;
+  note?: string;
+};
+
+export type TSliderItem = {
+  kind: ESettingKind.Slider;
+  id: string;
+  label: string;
+  description: string;
+  step: number;
+  unit: ESliderUnit;
+  min: number;
+  max: number;
+  note?: string;
+};
+
+export type TSelectItem = {
+  kind: ESettingKind.Select;
+  id: string;
+  label: string;
+  description: string;
+  options: readonly TSettingOption[];
+  note?: string;
+};
+
+export type TValueItem = TToggleItem | TSliderItem | TSelectItem;
+
+export type TSettingItem = THeaderItem | TValueItem;
+
+export type TSettingsCategory = {
+  label: string;
+  description: string;
+  items: readonly TSettingItem[];
+};
+
+export enum ESettingsZone {
+  Tabs = "tabs",
+  Rows = "rows",
+}
+
+export type TSettingsLayout = {
+  tabs: TBox;
+  list: TBox;
+  listBody: TBox;
+  detail: TBox;
+  tabFont: number;
+  rowFont: number;
+  headerFont: number;
+  rowHeight: number;
+  headerHeight: number;
+  rowGap: number;
+};
+
+export type TRowGeometry = {
+  labelWidth: number;
+  padLeft: number;
+  arrowSize: number;
+  arrowGap: number;
+  rightPad: number;
+  controlWidth: number;
+  controlHeight: number;
+};

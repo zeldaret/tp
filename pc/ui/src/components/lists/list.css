@@ -5,17 +5,20 @@
   pointer-events: auto;
 }
 
-.listContent {
+.listView {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
-  transition: transform 200ms ease-out;
+  flex-direction: column;
+  overflow: scroll;
 }
 
-.listItem {
-  position: absolute;
+.listContent {
+  position: relative;
   display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
 }
 
 .listBar {
@@ -40,6 +43,10 @@
   left: 0;
   background: linear-gradient(180deg, #f0d585 0%, #c9a84c 100%);
   box-shadow: 0 0 6px rgba(232, 193, 90, 0.6);
+}
+
+.listRow {
+  display: flex;
 }
 
 .listRowBody {

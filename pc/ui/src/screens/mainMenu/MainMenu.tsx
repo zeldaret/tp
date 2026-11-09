@@ -1,8 +1,7 @@
 import { ESound } from "@/types/bridge";
 import { EMenuKey } from "@/types/input";
-import { EMenuItem, EMenuZone } from "@/types/mainMenu";
+import { EMenuZone } from "@/types/mainMenu";
 import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
-import { ERoute } from "@/types/router";
 import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { TitlePlate } from "@/components/panels/TitlePlate";
@@ -11,6 +10,7 @@ import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import { mainItems } from "@/utils/mainMenu/mainItems";
+import { returnItem } from "@/utils/mainMenu/returnItem";
 import "./mainMenu.css";
 
 const inputDelayMS = 1500;
@@ -21,10 +21,10 @@ export function MainMenu() {
   const { px } = useUiScale();
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
-  const fromSaves = from === ERoute.Saves;
+  const returnTo = returnItem(from);
 
-  const ready = useReadyAfter(fromSaves ? returnInputDelayMS : inputDelayMS);
-  const nav = useMenuFocus(items, fromSaves ? EMenuItem.Load : undefined);
+  const ready = useReadyAfter(returnTo ? returnInputDelayMS : inputDelayMS);
+  const nav = useMenuFocus(items, returnTo);
   const more = useMoreMenu(items, nav.setFocus);
   const actions = useMenuActions(more.open);
 
@@ -81,7 +81,7 @@ export function MainMenu() {
 
   return (
     <MenuContext.Provider value={menu}>
-      <MenuLayout intro={!fromSaves}>
+      <MenuLayout intro={!returnTo}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
           <TitlePlate box={{ left: px(96), top: px(62), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
           <MenuLegend />

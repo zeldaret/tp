@@ -18,6 +18,18 @@ enum class OptionType : u8 {
     Rebind
 };
 
+enum class OptionUnit : u8 {
+    None,
+    Percent,
+    Times,
+};
+
+enum class MenuTarget : u8 {
+    Both,
+    Native,
+    Creact,
+};
+
 enum class RebindSource : u8 {
     Any,
     Keyboard,
@@ -26,6 +38,8 @@ enum class RebindSource : u8 {
 
 struct MenuOption {
     const char* label = "";
+    const char* description = "";
+    const char* note = "";
     OptionType  type  = OptionType::Toggle;
 
     std::vector<const char*> choices;
@@ -39,10 +53,10 @@ struct MenuOption {
     float* fvaluePtr = nullptr;
     bool*  boolPtr  = nullptr;
 
-    bool isMultiplier = false;
-    bool isPercentage = false;
+    OptionUnit unit = OptionUnit::None;
 
     bool confirmOnChange = false;
+    MenuTarget target = MenuTarget::Both;
 
     int rebindAction = -1;
     int rebindSlot   = 0;
@@ -143,6 +157,8 @@ struct MenuOption {
 
     struct Init {
         const char* label = "";
+        const char* description = "";
+        const char* note = "";
         OptionType type = OptionType::Toggle;
         RebindSource rebindSource = RebindSource::Any;
         std::vector<const char*> choices = {};
@@ -154,9 +170,9 @@ struct MenuOption {
         int*   valuePtr        = nullptr;
         float* fvaluePtr       = nullptr;
         bool*  boolPtr         = nullptr;
+        OptionUnit unit        = OptionUnit::None;
         bool   confirmOnChange = false;
-        bool   isPercentage    = false;
-        bool   isMultiplier    = false;
+        MenuTarget target      = MenuTarget::Both;
         int    rebindAction    = -1;
         int    rebindSlot      = 0;
         void (*onChange)(float newVal) = nullptr;
@@ -165,12 +181,12 @@ struct MenuOption {
     };
 
     MenuOption(Init i)
-        : label(i.label), type(i.type)
+        : label(i.label), description(i.description), note(i.note), type(i.type)
         , rebindSource(i.rebindSource), rebindAction(i.rebindAction), rebindSlot(i.rebindSlot)
         , choices(std::move(i.choices)), rawValues(std::move(i.rawValues))
         , sliderMin(i.sliderMin), sliderMax(i.sliderMax), sliderStep(i.sliderStep)
         , valuePtr(i.valuePtr), fvaluePtr(i.fvaluePtr), boolPtr(i.boolPtr)
-        , confirmOnChange(i.confirmOnChange), isMultiplier(i.isMultiplier), isPercentage(i.isPercentage)
+        , unit(i.unit), confirmOnChange(i.confirmOnChange), target(i.target)
         , onChange(i.onChange), validate(i.validate), visible(i.visible), actionText(i.actionText)
     {}
 };
@@ -181,10 +197,15 @@ using MenuItem = std::variant<MenuOption, MenuCategory>;
 
 struct MenuCategory {
     const char* label;
+    const char* description = "";
     std::vector<MenuItem> contents;
+    MenuTarget target = MenuTarget::Both;
 
     MenuCategory(const char* l, std::vector<MenuItem> items)
         : label(l), contents(std::move(items)) {}
+
+    MenuCategory(const char* l, const char* d, std::vector<MenuItem> items, MenuTarget t = MenuTarget::Both)
+        : label(l), description(d), contents(std::move(items)), target(t) {}
 
     template<typename T>
     void forEach(auto&& fn) const {
@@ -203,6 +224,8 @@ constexpr int MENU_JUMP_SIZE     = MENU_VISIBLE_SLOTS;
 
 namespace cr::menu {
 const std::vector<MenuItem>& rootItems();
+
+const std::vector<MenuItem>& nativeItems();
 }
 
 struct NavFrame {

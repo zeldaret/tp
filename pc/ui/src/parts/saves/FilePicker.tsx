@@ -84,32 +84,26 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
     <box className="filePickerShade" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
       <box className="filePicker" style={{ width: screen.width, height: screen.height }}>
         <Panel box={layout.picker} title="Save Files">
-          <List
-            box={listBox}
-            count={files.length}
-            itemHeight={px(66)}
-            gap={px(8)}
-            focus={tool === null ? row : -1}
-            renderItem={(i, width, height) => {
-              const file = files[i];
-              if (!file) return null;
-
-              return (
+          <List box={listBox} gap={px(8)}>
+            {(rowWidth, view) =>
+              files.map((file, index) => (
                 <ListRow
-                  width={width}
-                  height={height}
+                  key={file.id}
+                  width={rowWidth}
+                  height={px(66)}
                   font={px(23)}
                   label={file.filename}
                   sub={logsLabel(file)}
-                  detail={i === current ? "IN VIEW" : undefined}
-                  danger={tool === ESavesTool.DeleteFile && i === row}
-                  selected={tool === null && i === row}
-                  onHover={() => focusRow(i)}
-                  onPress={() => pressRow(i)}
+                  detail={index === current ? "IN VIEW" : undefined}
+                  danger={tool === ESavesTool.DeleteFile && index === row}
+                  selected={tool === null && index === row}
+                  view={view}
+                  onHover={() => focusRow(index)}
+                  onPress={() => pressRow(index)}
                 />
-              );
-            }}
-          />
+              ))
+            }
+          </List>
           <ButtonRow
             box={toolBox}
             buttons={fileTools}

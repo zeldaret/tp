@@ -1,6 +1,7 @@
 #include "cr/ui/game_assets.hpp"
 
 #include "cr/ui/item_icons.hpp"
+#include "cr/ui/layout_images.hpp"
 
 #include <fstream>
 #include <string_view>
@@ -11,6 +12,10 @@ namespace cr::ui {
     namespace {
         bool isItemIcon(std::string_view relPath) {
             return relPath.starts_with(itemIcons::kPrefix) && relPath.ends_with(".png");
+        }
+
+        bool isLayoutImage(std::string_view relPath) {
+            return relPath.starts_with(layoutImages::kPrefix) && relPath.ends_with(".png");
         }
 
         std::string_view itemIconName(std::string_view relPath) {
@@ -36,6 +41,8 @@ namespace cr::ui {
         out.clear();
         if (isItemIcon(relPath))
             return itemIcons::read(itemIconName(relPath), out);
+        if (isLayoutImage(relPath))
+            return layoutImages::read(relPath, out);
 
         std::ifstream file(pathOf(relPath), std::ios::binary | std::ios::ate);
         if (!file)
@@ -55,6 +62,10 @@ namespace cr::ui {
         if (isItemIcon(relPath)) {
             std::vector<std::uint8_t> png;
             return itemIcons::read(itemIconName(relPath), png);
+        }
+        if (isLayoutImage(relPath)) {
+            std::vector<std::uint8_t> png;
+            return layoutImages::read(relPath, png);
         }
 
         std::error_code ec;

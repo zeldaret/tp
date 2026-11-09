@@ -1,20 +1,27 @@
-#include "cr/core/render/render.hpp"
 #include "cr/menu/menu_model.hpp"
 
+#include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/render/render.hpp"
+#include "cr/core/service_locator.hpp"
 #include "cr/interp/interp.hpp"
-#include "m_Do/m_Do_Reset.h"
-#include "d/d_drawlist.h"
 
+#include "Z2AudioLib/Z2AudioMgr.h"
+#include "d/d_drawlist.h"
+#include "m_Do/m_Do_Reset.h"
+
+#include <rainfall/input/backend/input_backend.h>
 #include <rainfall/render/rf/renderer.h>
 
 #if RAINFALL_DEV_MODE
-#include "rainfall/dev/overlay.h"
+#include <rainfall/dev/overlay.h>
 #endif
 
 namespace cr::menu {
 
 namespace {
+
+constexpr const char* kRestartNote = "Takes effect after restarting the game";
 
 std::vector<MenuItem> rebindOptions(RebindSource source) {
     const int slot = source == RebindSource::Keyboard ? 0 : 1;
@@ -38,420 +45,546 @@ float scaleForHeight(int height) {
     return static_cast<float>(height) / kNativeHeight;
 }
 
+void applyVSync(float) {
+    rfRendererSetVSync(Config::display.vsync.value);
+}
+
+void applyWindowMode(float) {
+    rfRendererSetWindowMode(Config::display.window_mode.value);
+}
+
+void applyRenderScale(float) {
+    const float scale = Config::display.render_scale.value;
+    cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
+    rfRendererSetRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
+}
+
+void applyFrameInterpolation(float) {
+    cr::interp::setEnabled(Config::display.frame_interpolation.value);
+}
+
+void applyShadowQuality(float) {
+    dDlst_shadowControl_c::onShadowQualityChanged();
+}
+
+void applyAspectRatio(float) {
+    cr::render::setAspectRatio(static_cast<AspectRatio>(Config::display.aspect_ratio.value));
+}
+
+#if RAINFALL_DEV_MODE
+void applyFpsCounter(float) {
+    rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+}
+#endif
+
+void applyEnhancedBloom(float) {
+    rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
+}
+
+void applyMirrorMode(float) {
+    rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+}
+
+void applyVolume(float) {
+    cr::audio::applyConfig();
+}
+
+void applyAudioMode(float) {
+    Z2AudioMgr* mgr = Z2GetAudioMgr();
+    if (mgr == nullptr)
+        return;
+    mgr->setOutputMode(Config::audio.audio_mode.value == 0 ? 1 : 0);
+}
+
+void applyInput(float) {
+    Config::input.registerWithRainfall();
+}
+
+void applyMouseMode(float) {
+    rfInputSetMouseModeEnabled(Config::input.mouse_mode);
+    Config::input.registerWithRainfall();
+}
+
+void backToTitle(float) {
+    mDoRst_resetCallBack(0, nullptr);
+}
+
+std::vector<MenuItem> nativeOnly(const std::vector<MenuItem>& items) {
+    std::vector<MenuItem> out;
+    for (const MenuItem& item : items) {
+        if (const auto* option = std::get_if<MenuOption>(&item)) {
+            if (option->target != MenuTarget::Creact)
+                out.push_back(*option);
+        } else if (const auto* category = std::get_if<MenuCategory>(&item)) {
+            if (category->target == MenuTarget::Creact)
+                continue;
+            std::vector<MenuItem> contents = nativeOnly(category->contents);
+            if (!contents.empty())
+                out.push_back(MenuCategory{category->label, category->description, std::move(contents), category->target});
+        }
+    }
+    return out;
+}
+
 }  // namespace
 
 const std::vector<MenuItem>& rootItems() {
     static const std::vector<MenuItem> kRootItems = {
-        MenuCategory{"Display", {
-            MenuOption{{
-                        .label = "VSync Enabled",
-                        .boolPtr = &Config::display.vsync.value}},
-            MenuOption{{
-                        .label = "Frame Interpolation",
-                        .type = OptionType::Toggle,
-                        .boolPtr = &Config::display.frame_interpolation.value,
-                        .onChange = [](float) {
-                            cr::interp::setEnabled(Config::display.frame_interpolation.value);
-                            Config::WriteConfig();
-                        }}},
-            MenuOption{{
-                        .label = "FPS Limit",
-                        .type = OptionType::Cycle,
-                        .choices = {"30", "60", "90", "120", "144", "165", "240", "Unlimited"},
-                        .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
-                        .valuePtr = &Config::display.fps_limit.value,
-                        .onChange = [](float) { Config::WriteConfig(); }}},
-#if RAINFALL_DEV_MODE
-            MenuOption{{
-                        .label = "FPS Counter",
-                        .boolPtr = &Config::display.fps_counter.value,
-                        .onChange = [](float) { rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value); }}},
+        MenuCategory{"Video", "Display and scaling", {
+            MenuCategory{"Display", {
+#if !(PLATFORM_ANDROID || PLATFORM_IOS)
+                MenuOption{{
+                    .label = "Window Mode",
+                    .description = "How the game window is presented",
+                    .type = OptionType::Cycle,
+                    .choices = {"Windowed", "Borderless", "Fullscreen"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::display.window_mode.value,
+                    .confirmOnChange = true,
+                    .onChange = applyWindowMode}},
 #endif
-            #if !(PLATFORM_ANDROID || PLATFORM_IOS)
-            MenuOption{{
-                        .label = "Window Mode",
-                        .type = OptionType::Cycle,
-                        .choices = {"Windowed", "Borderless", "Fullscreen"},
-                        .rawValues = {0, 1, 2},
-                        .valuePtr = &Config::display.window_mode.value,
-                        .confirmOnChange = true}},
-            #endif
-            MenuOption{{
-                        .label = "Render Resolution",
-                        .type = OptionType::Cycle,
-                        #if PLATFORM_ANDROID || PLATFORM_IOS
-                        .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)", "112p", "244p"},
-                        .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160), scaleForHeight(112), scaleForHeight(244)},
-                        #else
-                        .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
-                        .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
-                        #endif
-                        .fvaluePtr = &Config::display.render_scale.value}},
-            MenuOption{{.label = "Shadow Quality",
-                        .type = OptionType::Cycle,
-                        .choices = {"Low", "Normal", "High", "Ultra"},
-                        .rawValues = {0, 1, 2, 3},
-                        .valuePtr = &Config::display.shadow_quality.value,
-                        .onChange = [](float) {
-                            dDlst_shadowControl_c::onShadowQualityChanged();
-                            Config::WriteConfig();
-                        }}},
-            MenuOption{{.label = "Aspect Ratio",
-                        .type = OptionType::Cycle,
-                        .choices = {"Dynamic", "4:3", "16:9", "21:9"},
-                        .rawValues = {0, 1, 2, 3},
-                        .valuePtr = &Config::display.aspect_ratio.value,
-                        .confirmOnChange = false,
-                        .onChange = [](float) { cr::render::setAspectRatio((AspectRatio)Config::display.aspect_ratio.value); }}},
-            MenuOption{{.label = "Scale Menus",
-                        .type = OptionType::Toggle,
-                        .boolPtr = &Config::display.scale_menus.value,
-                        .onChange = [](float) {}}},
-        }},
-        MenuCategory{"Audio", {
-            MenuOption{{
-                        .label = "Music Volume",
-                        .type = OptionType::Slider,
-                        .sliderMin = 0,
-                        .sliderMax = 100,
-                        .sliderStep = 5,
-                        .valuePtr = &Config::audio.music_vol.value,
-                        .isPercentage = true}},
-            MenuOption{{
-                        .label = "SFX Volume",
-                        .type = OptionType::Slider,
-                        .sliderMin = 0,
-                        .sliderMax = 100,
-                        .sliderStep = 5,
-                        .valuePtr = &Config::audio.sfx_vol.value,
-                        .isPercentage = true}},
-        }},
-
-        MenuCategory{"Input", {
-            MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
-
-            MenuCategory{"Sticks", {
                 MenuOption{{
-                            .label = "Left Stick Deadzone",
-                            .type = OptionType::Slider,
-                            .sliderMin = 0.05f,
-                            .sliderMax = 1.0f,
-                            .sliderStep = 0.01f,
-                            .fvaluePtr = &Config::input.deadzone_left}},
+                    .label = "Render Resolution",
+                    .description = "Internal rendering resolution",
+                    .type = OptionType::Cycle,
+#if PLATFORM_ANDROID || PLATFORM_IOS
+                    .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)", "112p", "244p"},
+                    .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160), scaleForHeight(112), scaleForHeight(244)},
+#else
+                    .choices = {"Native (448p)", "720p", "1080p", "1440p", "4K (2160p)"},
+                    .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
+#endif
+                    .fvaluePtr = &Config::display.render_scale.value,
+                    .onChange = applyRenderScale}},
                 MenuOption{{
-                            .label = "Right Stick Deadzone",
-                            .type = OptionType::Slider,
-                            .sliderMin = 0.05f,
-                            .sliderMax = 1.0f,
-                            .sliderStep = 0.01f,
-                            .fvaluePtr = &Config::input.deadzone_right}},
-                MenuOption{{.label = "Virtual Notches",
-                            .boolPtr = &Config::input.virtual_notches,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                                Config::WriteConfig();
-                            }}},
+                    .label = "Aspect Ratio",
+                    .description = "Screen aspect ratio",
+                    .type = OptionType::Cycle,
+                    .choices = {"Dynamic", "4:3", "16:9", "21:9"},
+                    .rawValues = {0, 1, 2, 3},
+                    .valuePtr = &Config::display.aspect_ratio.value,
+                    .onChange = applyAspectRatio}},
                 MenuOption{{
-                            .label = "Notch Intensity",
-                            .type = OptionType::Slider,
-                            .sliderMin = 0.05f,
-                            .sliderMax = 1.0f,
-                            .sliderStep = 0.05f,
-                            .fvaluePtr = &Config::input.virtual_notch_intensity,
-                            .isPercentage = true,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                            }}},
+                    .label = "FPS Limit",
+                    .description = "Maximum frame rate while frame interpolation is on",
+                    .type = OptionType::Cycle,
+                    .choices = {"30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS", "Unlimited"},
+                    .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
+                    .valuePtr = &Config::display.fps_limit.value}},
+                MenuOption{{
+                    .label = "VSync",
+                    .description = "Sync frames to the display refresh rate",
+                    .boolPtr = &Config::display.vsync.value,
+                    .onChange = applyVSync}},
+                MenuOption{{
+                    .label = "Frame Interpolation",
+                    .description = "Render smooth frames between the game's 30 FPS updates",
+                    .boolPtr = &Config::display.frame_interpolation.value,
+                    .onChange = applyFrameInterpolation}},
+                MenuOption{{
+                    .label = "Shadow Quality",
+                    .description = "Resolution of real-time shadows",
+                    .type = OptionType::Cycle,
+                    .choices = {"Low", "Normal", "High", "Ultra"},
+                    .rawValues = {0, 1, 2, 3},
+                    .valuePtr = &Config::display.shadow_quality.value,
+                    .onChange = applyShadowQuality}},
+                MenuOption{{
+                    .label = "Graphics Backend",
+                    .description = "Which GPU API the renderer runs on",
+                    .note = kRestartNote,
+                    .type = OptionType::Cycle,
+                    .choices = {"Automatic", "SDL3 GPU", "OpenGL"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::display.backend.value}},
+                MenuOption{{
+                    .label = "Scale Menus",
+                    .description = "Stretch the in-game menus to fill wide screens",
+                    .boolPtr = &Config::display.scale_menus.value}},
+#if RAINFALL_DEV_MODE
+                MenuOption{{
+                    .label = "FPS Counter",
+                    .description = "Show the frame rate in the corner",
+                    .boolPtr = &Config::display.fps_counter.value,
+                    .onChange = applyFpsCounter}},
+#endif
             }},
-
-            MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
-
-            MenuCategory{"Gyro", {
-                MenuOption{{.label = "Gyro Aiming",
-                            .boolPtr = &Config::input.gyro_enabled,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                                Config::WriteConfig();
-                            }}},
+            MenuCategory{"Effects", {
                 MenuOption{{
-                            .label = "Gyro Sensitivity",
-                            .type = OptionType::Slider,
-                            .sliderMin = 2.0f,
-                            .sliderMax = 30.0f,
-                            .sliderStep = 1.0f,
-                            .fvaluePtr = &Config::input.gyro_sensitivity,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                            }}},
-                MenuOption{{.label = "Invert Gyro Horizontal",
-                            .boolPtr = &Config::input.gyro_invert_x,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                                Config::WriteConfig();
-                            }}},
-                MenuOption{{.label = "Invert Gyro Vertical",
-                            .boolPtr = &Config::input.gyro_invert_y,
-                            .onChange = [](float) {
-                                Config::input.registerWithRainfall();
-                                Config::WriteConfig();
-                            }}},
+                    .label = "Bloom",
+                    .description = "Bloom intensity",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0,
+                    .sliderMax = 200,
+                    .sliderStep = 5,
+                    .valuePtr = &Config::enhancements.bloom.value,
+                    .unit = OptionUnit::Percent}},
+                MenuOption{{
+                    .label = "Enhanced Bloom",
+                    .description = "Smoother, wider bloom blur",
+                    .boolPtr = &Config::enhancements.enhanced_bloom.value,
+                    .onChange = applyEnhancedBloom}},
+                MenuOption{{
+                    .label = "Mirror Mode",
+                    .description = "Flip the world horizontally",
+                    .boolPtr = &Config::enhancements.mirror_mode.value,
+                    .onChange = applyMirrorMode}},
             }},
-
-            MenuCategory{"Mouse", {
-                MenuOption{{
-                            .label = "Mouse Input Enabled",
-                            .boolPtr = &Config::input.mouse_mode}},
-                MenuOption{{
-                            .label = "Mouse Sensitivity",
-                            .type = OptionType::Slider,
-                            .sliderMin = 0.1f,
-                            .sliderMax = 1.0f,
-                            .sliderStep = 0.05f,
-                            .fvaluePtr = &Config::input.mouse_sensitivity}},
-            }},
-            MenuOption{{
-                    .label = "Background Input",
-                    .boolPtr = &Config::input.background_input,
-                    .onChange = [](float) {
-                        Config::input.registerWithRainfall();
-                        Config::WriteConfig();
-                    }
-                }}
         }},
-        MenuCategory{"Camera", {
+        MenuCategory{"Audio", "Volume and output", {
             MenuOption{{
-                    .label = "HD Cam",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.hd_cam_enabled.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
+                .label = "Music Volume",
+                .description = "Music volume",
+                .type = OptionType::Slider,
+                .sliderMin = 0,
+                .sliderMax = 100,
+                .sliderStep = 5,
+                .valuePtr = &Config::audio.music_vol.value,
+                .unit = OptionUnit::Percent,
+                .onChange = applyVolume}},
             MenuOption{{
+                .label = "Effects Volume",
+                .description = "Sound effects volume",
+                .type = OptionType::Slider,
+                .sliderMin = 0,
+                .sliderMax = 100,
+                .sliderStep = 5,
+                .valuePtr = &Config::audio.sfx_vol.value,
+                .unit = OptionUnit::Percent,
+                .onChange = applyVolume}},
+            MenuOption{{
+                .label = "Channels",
+                .description = "Speaker configuration",
+                .type = OptionType::Cycle,
+                .choices = {"Stereo", "Mono"},
+                .rawValues = {0, 1},
+                .valuePtr = &Config::audio.audio_mode.value,
+                .onChange = applyAudioMode}},
+        }},
+        MenuCategory{"Controls", "Camera, sticks and sensitivity", {
+            MenuCategory{"Camera", {
+                MenuOption{{
+                    .label = "HD Camera",
+                    .description = "Free right-stick camera like the HD release",
+                    .boolPtr = &Config::enhancements.hd_cam_enabled.value}},
+                MenuOption{{
                     .label = "Third-Person Aiming",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.third_person_aim.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
-                    .label = "Invert Horizontal",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.hd_cam_invert_x.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
-                    .label = "Horizontal Sensitivity",
+                    .description = "Aim items over Link's shoulder",
+                    .boolPtr = &Config::enhancements.third_person_aim.value}},
+                MenuOption{{
+                    .label = "Invert HD Camera X",
+                    .description = "Flip the horizontal HD camera direction",
+                    .boolPtr = &Config::enhancements.hd_cam_invert_x.value}},
+                MenuOption{{
+                    .label = "HD Camera Speed X",
+                    .description = "Horizontal HD camera speed",
                     .type = OptionType::Slider,
                     .sliderMin = 0.25f,
                     .sliderMax = 3.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_x.value,
-                }},
-            MenuOption{{
-                    .label = "Vertical Sensitivity",
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "HD Camera Speed Y",
+                    .description = "Vertical HD camera speed",
                     .type = OptionType::Slider,
                     .sliderMin = 0.25f,
                     .sliderMax = 3.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
-                }},
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "Invert Camera X",
+                    .description = "Flip the horizontal camera stick",
+                    .boolPtr = &Config::input.invert_x_camera,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Camera Y",
+                    .description = "Flip the vertical camera stick",
+                    .boolPtr = &Config::input.invert_y_camera,
+                    .onChange = applyInput}},
+            }},
+            MenuCategory{"Sticks", {
+                MenuOption{{
+                    .label = "Invert Stick X",
+                    .description = "Flip the horizontal movement stick",
+                    .boolPtr = &Config::input.invert_x,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Stick Y",
+                    .description = "Flip the vertical movement stick",
+                    .boolPtr = &Config::input.invert_y,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Aiming X",
+                    .description = "Flip horizontal aiming",
+                    .boolPtr = &Config::input.invert_x_aiming,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Aiming Y",
+                    .description = "Flip vertical aiming",
+                    .boolPtr = &Config::input.invert_y_aiming,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Left Stick Deadzone",
+                    .description = "Ignore small left stick movements",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.05f,
+                    .sliderMax = 1.0f,
+                    .sliderStep = 0.01f,
+                    .fvaluePtr = &Config::input.deadzone_left,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Right Stick Deadzone",
+                    .description = "Ignore small right stick movements",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.05f,
+                    .sliderMax = 1.0f,
+                    .sliderStep = 0.01f,
+                    .fvaluePtr = &Config::input.deadzone_right,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Virtual Notches",
+                    .description = "Snap the stick to the GameCube's octagonal gate",
+                    .boolPtr = &Config::input.virtual_notches,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Notch Intensity",
+                    .description = "How strongly the stick snaps to the gate",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.05f,
+                    .sliderMax = 1.0f,
+                    .sliderStep = 0.05f,
+                    .fvaluePtr = &Config::input.virtual_notch_intensity,
+                    .onChange = applyInput}},
+            }},
+            MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
+            MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
+            MenuCategory{"Gyro", {
+                MenuOption{{
+                    .label = "Gyro Aiming",
+                    .description = "Use motion controls for aiming",
+                    .boolPtr = &Config::input.gyro_enabled,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Gyro Sensitivity",
+                    .description = "Motion aiming speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 2.0f,
+                    .sliderMax = 30.0f,
+                    .sliderStep = 1.0f,
+                    .fvaluePtr = &Config::input.gyro_sensitivity,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Gyro X",
+                    .description = "Flip horizontal motion aiming",
+                    .boolPtr = &Config::input.gyro_invert_x,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Invert Gyro Y",
+                    .description = "Flip vertical motion aiming",
+                    .boolPtr = &Config::input.gyro_invert_y,
+                    .onChange = applyInput}},
+            }},
+            MenuCategory{"Mouse and Keyboard", {
+                MenuOption{{
+                    .label = "Mouse Input",
+                    .description = "Use the mouse for camera and aiming",
+                    .boolPtr = &Config::input.mouse_mode,
+                    .onChange = applyMouseMode}},
+                MenuOption{{
+                    .label = "Mouse Sensitivity",
+                    .description = "Mouse camera speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.1f,
+                    .sliderMax = 1.0f,
+                    .sliderStep = 0.05f,
+                    .fvaluePtr = &Config::input.mouse_sensitivity,
+                    .onChange = applyInput}},
+                MenuOption{{
+                    .label = "Background Input",
+                    .description = "Accept input while the window is unfocused",
+                    .boolPtr = &Config::input.background_input,
+                    .onChange = applyInput}},
+            }},
         }},
-        MenuCategory{"Enhancements", {
-            MenuCategory{"Graphics", {
+        MenuCategory{"Enhancements", "Quality of life and time savers", {
+            MenuCategory{"Preset", {
                 MenuOption{{
-                        .label = "Enhanced Bloom",
-                        .type = OptionType::Toggle,
-                        .boolPtr = &Config::enhancements.enhanced_bloom.value,
-                        .onChange = [](float) {
-                            rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
-                            Config::WriteConfig();
-                        }
-                    }},
-                MenuOption{{
-                        .label = "Mirror Mode",
-                        .type = OptionType::Toggle,
-                        .boolPtr = &Config::enhancements.mirror_mode.value,
-                        .onChange = [](float) {
-                            rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
-                            Config::WriteConfig();
-                        }
-                    }},
+                    .label = "Preset",
+                    .description = "Quality-of-life preset. Changing any option below switches to Custom",
+                    .type = OptionType::Cycle,
+                    .choices = {"Original", "Wii U", "Courage Reborn", "Custom"},
+                    .rawValues = {0, 1, 2, 3},
+                    .valuePtr = &Config::enhancements.qol_preset.value}},
             }},
-            MenuCategory{"Time Savers",{
+            MenuCategory{"Movement", {
                 MenuOption{{
-                        .label = "Skip Boot Logo",
-                        .boolPtr = &Config::enhancements.intro_skip.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        }
-                    }},
+                    .label = "Iron Boots Speed",
+                    .description = "Walk speed in the Iron Boots",
+                    .type = OptionType::Cycle,
+                    .choices = {"Vanilla", "Run", "Bolt"},
+                    .rawValues = {0.1f, 1.0f, 1.5f},
+                    .fvaluePtr = &Config::enhancements.iron_boots_speed.value}},
                 MenuOption{{
-                        .label = "Turbo Speed",
-                        .type = OptionType::Cycle,
-                        .choices = {"2x", "3x", "4x"},
-                        .rawValues = {2.0f, 3.0f, 4.0f},
-                        .fvaluePtr = &Config::display.turbo_speed.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        }
-                    }},
-                MenuOption{{
-                        .label = "Skip Rupee Animations",
-                        .boolPtr = &Config::enhancements.rupee_anim.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        }
-                    }},
-                MenuOption{{
-                        .label = "Iron Boots Speed",
-                        .type = OptionType::Cycle,
-                        .choices = {"Vanilla", "Run", "Bolt"},
-                        .rawValues = {0.1, 1, 1.5},
-                        .fvaluePtr = &Config::enhancements.iron_boots_speed.value,
-                        .isMultiplier = true,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        },
-                    }},
-                MenuOption{{
-                        .label   = "D-Pad Wolf Transformation",
-                        .type    = OptionType::Toggle,
-                        .boolPtr = &Config::enhancements.dpad_transform.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        },
-                    }},
-                MenuOption{{
-                        .label   = "Skip Goat Herding",
-                        .type    = OptionType::Toggle,
-                        .boolPtr = &Config::enhancements.goat_herding_skip.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        },
-                    }},
-                MenuOption{{
-                        .label   = "Instant Map Transitions",
-                        .type    = OptionType::Toggle,
-                        .boolPtr = &Config::enhancements.one_frame_map_transitions.value,
-                        .onChange = [](float) {
-                            Config::WriteConfig();
-                        },
-                    }},
-                MenuOption{{
-                    .label   = "Auto-Collect Tears",
-                    .type    = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.auto_collect_tears.value,
-                    }},
-            }},
-        MenuCategory{ "Accessibility", std::vector<MenuItem>{
-            MenuOption{{
-                    .label   = "Warp As Human",
-                    .type    = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.human_warp.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }}},
-            MenuOption{{
-                    .label   = "Retain Wolf Sense",
-                    .type    = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.retain_wolf_sense.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    },
-                }},
-            MenuOption{{
-                    .label = "Frame-Perfect Rolls",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.hold_roll.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
-                    .label = "Instant Text Boxes",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.instant_text.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }}
-            }},
-        MenuCategory{ "Gameplay", std::vector<MenuItem>{
-            MenuOption{{
-                    .label = "Climb Speed Modifier",
-                    .type  = OptionType::Slider,
+                    .label = "Climb Speed",
+                    .description = "Multiplier for climbing ladders and vines",
+                    .type = OptionType::Slider,
                     .sliderMin = 0.5f,
                     .sliderMax = 5.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.climb_speed.value,
-                }},
-            MenuOption{{
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "Agile Everywhere",
+                    .description = "Allow agile moves anywhere",
+                    .boolPtr = &Config::enhancements.agile_everywhere.value}},
+                MenuOption{{
+                    .label = "Gallop Everywhere",
+                    .description = "Let Epona gallop in every area",
+                    .boolPtr = &Config::enhancements.gallop_everywhere.value}},
+                MenuOption{{
+                    .label = "Frame-Perfect Rolls",
+                    .description = "Roll by holding the button",
+                    .boolPtr = &Config::enhancements.hold_roll.value}},
+                MenuOption{{
                     .label = "Infinite Spinner",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.infinite_spinner.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
+                    .description = "The Spinner never loses speed",
+                    .boolPtr = &Config::enhancements.infinite_spinner.value}},
+                MenuOption{{
                     .label = "Spinner Speed",
+                    .description = "Multiplier for the Spinner's speed",
                     .type = OptionType::Slider,
                     .sliderMin = 0.5f,
                     .sliderMax = 5.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.spinner_speed.value,
-                }},
-            MenuOption{{
-                    .label = "Agile Everywhere",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.agile_everywhere.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
-                    .label = "Gallop Everywhere",
-                    .type = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.gallop_everywhere.value,
-                    .onChange = [](float) {
-                        Config::WriteConfig();
-                    }
-                }},
-            MenuOption{{
-                    .label   = "Disable Lament Battle Music",
-                    .type    = OptionType::Toggle,
-                    .boolPtr = &Config::enhancements.disable_lament_battle_music.value,
-                }},
-            MenuOption{{
-                    .label = "Damage Taken Multiplier",
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "D-Pad Wolf Transformation",
+                    .description = "Transform with the D-pad",
+                    .boolPtr = &Config::enhancements.dpad_transform.value}},
+                MenuOption{{
+                    .label = "Warp as Human",
+                    .description = "Warp without transforming into a wolf",
+                    .boolPtr = &Config::enhancements.human_warp.value}},
+                MenuOption{{
+                    .label = "Retain Wolf Sense",
+                    .description = "Keep wolf senses on after leaving wolf form",
+                    .boolPtr = &Config::enhancements.retain_wolf_sense.value}},
+                MenuOption{{
+                    .label = "Auto-Collect Tears",
+                    .description = "Tears of Light collect automatically",
+                    .boolPtr = &Config::enhancements.auto_collect_tears.value}},
+            }},
+            MenuCategory{"Combat", {
+                MenuOption{{
+                    .label = "Damage Dealt",
+                    .description = "Multiplier for the damage you deal",
                     .type = OptionType::Slider,
                     .sliderMin = 0.5f,
                     .sliderMax = 4.0f,
                     .sliderStep = 0.5f,
-                    .fvaluePtr = &Config::enhancements.damage_taken_multiplier.value
-                }},
-            MenuOption{{
-                    .label = "Damage Dealt Multiplier",
+                    .fvaluePtr = &Config::enhancements.damage_dealt_multiplier.value,
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "Damage Taken",
+                    .description = "Multiplier for the damage you take",
                     .type = OptionType::Slider,
                     .sliderMin = 0.5f,
                     .sliderMax = 4.0f,
                     .sliderStep = 0.5f,
-                    .fvaluePtr = &Config::enhancements.damage_dealt_multiplier.value
-                }}
+                    .fvaluePtr = &Config::enhancements.damage_taken_multiplier.value,
+                    .unit = OptionUnit::Times}},
+            }},
+            MenuCategory{"Time Savers", {
+                MenuOption{{
+                    .label = "Skip Boot Logo",
+                    .description = "Skip the logos shown on boot",
+                    .boolPtr = &Config::enhancements.intro_skip.value}},
+                MenuOption{{
+                    .label = "Skip Goat Herding",
+                    .description = "Skip the goat herding sequences",
+                    .boolPtr = &Config::enhancements.goat_herding_skip.value}},
+                MenuOption{{
+                    .label = "Instant Map Transitions",
+                    .description = "Remove the delay between areas",
+                    .boolPtr = &Config::enhancements.one_frame_map_transitions.value}},
+                MenuOption{{
+                    .label = "Instant Text",
+                    .description = "Text boxes print instantly",
+                    .boolPtr = &Config::enhancements.instant_text.value}},
+                MenuOption{{
+                    .label = "Skip Rupee Animations",
+                    .description = "Skip the pickup animation for new rupees",
+                    .boolPtr = &Config::enhancements.rupee_anim.value}},
+                MenuOption{{
+                    .label = "Turbo Speed",
+                    .description = "Game speed while the turbo modifier is held",
+                    .type = OptionType::Cycle,
+                    .choices = {"2x", "3x", "4x"},
+                    .rawValues = {2.0f, 3.0f, 4.0f},
+                    .fvaluePtr = &Config::display.turbo_speed.value}},
+            }},
+            MenuCategory{"Music", {
+                MenuOption{{
+                    .label = "Disable Lament Battle Music",
+                    .description = "Mute battle music during Midna's Desperate Hour",
+                    .boolPtr = &Config::enhancements.disable_lament_battle_music.value}},
+            }},
+        }},
+        MenuCategory{"Interface", "Language and menus", {
+            MenuCategory{"Language", {
+                MenuOption{{
+                    .label = "Language",
+                    .description = "Game text language",
+                    .type = OptionType::Cycle,
+                    .choices = {"System", "English", "Deutsch", "Francais", "Espanol", "Italiano"},
+                    .rawValues = {-1, 0, 1, 2, 3, 4},
+                    .valuePtr = &Config::game.language.value}},
+            }},
+            MenuCategory{"CR Menu", {
+                MenuOption{{
+                    .label = "CR Menu Visibility",
+                    .description = "Controls the CR menu's boot screen and pause overlay",
+                    .note = "Fully Disabled can only be undone from the native in-game options menu",
+                    .type = OptionType::Cycle,
+                    .choices = {"Full", "Boot Skip", "Fully Disabled"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::game.creact_mode.value}},
+                MenuOption{{
+                    .label = "CR Menu Scale",
+                    .description = "Size of the CR menu's interface",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 2.0f,
+                    .sliderStep = 0.05f,
+                    .fvaluePtr = &Config::game.creact_ui_scale.value,
+                    .unit = OptionUnit::Times,
+                    .target = MenuTarget::Creact}},
+                MenuOption{{
+                    .label = "Menu Layout",
+                    .description = "Auto picks the handheld layout on phones",
+                    .type = OptionType::Cycle,
+                    .choices = {"Auto", "Desktop", "Phone"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::game.ui_form_factor.value,
+                    .target = MenuTarget::Creact}},
             }},
         }},
         MenuOption{{
             .label = "Back To Title",
-            .type  = OptionType::Action,
+            .type = OptionType::Action,
             .actionText = "Press A",
-            .onChange = [](float _) { mDoRst_resetCallBack(0, nullptr); },
-        }}
+            .target = MenuTarget::Native,
+            .onChange = backToTitle}},
     };
     return kRootItems;
+}
+
+const std::vector<MenuItem>& nativeItems() {
+    static const std::vector<MenuItem> kNativeItems = nativeOnly(rootItems());
+    return kNativeItems;
 }
 
 }  // namespace cr::menu

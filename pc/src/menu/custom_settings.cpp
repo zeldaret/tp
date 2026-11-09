@@ -55,14 +55,19 @@ void dMenu_Slider::draw(f32 alphaRate) {
     }
 }
 
+static bool sCommittingOption = false;
+
 static void commitOption(const MenuOption& opt, float newVal) {
     const void* target = opt.boolPtr  ? static_cast<const void*>(opt.boolPtr)
                        : opt.valuePtr ? static_cast<const void*>(opt.valuePtr)
                                       : static_cast<const void*>(opt.fvaluePtr);
-    if (target != nullptr)
+    if (target != nullptr) {
+        sCommittingOption = true;
         cr::settings::commit(target);
-    if (opt.onChange)
+        sCommittingOption = false;
+    } else if (opt.onChange) {
         opt.onChange(newVal);
+    }
 }
 
 static constexpr u64 TAG_FLAME[MENU_VISIBLE_SLOTS] = {
@@ -155,10 +160,18 @@ static bool setScreenPriorityWithFallback(J2DScreen* screen, const char* customR
 dMenuCust_Settings_c::dMenuCust_Settings_c(JKRArchive* i_archive, STControl* i_stick)
     : mpStick(i_stick)
 {
-    mNavStack.push_back({.categoryList = &cr::menu::rootItems(),
+    mNavStack.push_back({.categoryList = &cr::menu::nativeItems(),
                          .categoryIdx = -1,
                          .cursorSlot = 0,
                          .scrollOffset = 0});
+    mSettingsSubscription = cr::settings::subscribe([this](const cr::settings::Entry&) {
+        if (!sCommittingOption)
+            mSettingsChanged = true;
+    });
+}
+
+dMenuCust_Settings_c::~dMenuCust_Settings_c() {
+    cr::settings::unsubscribe(mSettingsSubscription);
 }
 
 static constexpr s16 STICK_NAV_REPEAT_DELAY_Y    = 4;
@@ -951,6 +964,11 @@ void dMenuCust_Settings_c::_move() {
     if (mStatus == MenuStatus::Opening || mStatus == MenuStatus::Done)
         return;
 
+    if (mSettingsChanged) {
+        mSettingsChanged = false;
+        updateAllSlotText();
+    }
+
     updateValueSlide();
     updateListTransition();
 
@@ -1523,16 +1541,16 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
                         while (end > dot + 1 && *end == '0')
                             *end-- = '\0';
                     }
-                    if (opt->isMultiplier) {
+                    if (opt->unit == OptionUnit::Times) {
                         strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->isPercentage) {
+                    } else if (opt->unit == OptionUnit::Percent) {
                         strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
                     }
                 } else {
                     snprintf(buf, sizeof(buf), "%d", static_cast<int>(val));
-                    if (opt->isMultiplier) {
+                    if (opt->unit == OptionUnit::Times) {
                         strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->isPercentage) {
+                    } else if (opt->unit == OptionUnit::Percent) {
                         strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
                     }
                 }
