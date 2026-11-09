@@ -56,6 +56,10 @@ extern void (*g_crBckEntryHook)(mDoExt_bckAnm *, f32 *);
 
 namespace {
 
+int gTargetMode = 0;
+std::vector<cXyz> gTargetProxies;
+std::vector<cXyz> gLookProxies;
+
 struct ActorClassDef {
     std::string modId;
     int refHeap = LUA_NOREF;
@@ -468,8 +472,11 @@ int classSpawn(lua_State *L) {
     return 1;
 }
 
-namespace {
-fopAc_ac_c *checkLuaActor(lua_State *L, int index, const char *what);
+daLuaActor_c *checkLuaActor(lua_State *L, int index, const char *what) {
+    void *p = cr::mod::lua::checkPointer(L, index, what);
+    if (!p || !fopAc_IsActor(p) || fopAcM_GetName(static_cast<fopAc_ac_c *>(p)) != fpcNm_LUA_ACTOR_e)
+        luaL_error(L, "%s: not a Lua actor", what);
+    return static_cast<daLuaActor_c *>(p);
 }
 
 int classFind(lua_State *L);
@@ -539,13 +546,6 @@ int classDelete(lua_State *L) {
     const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
     cr::mod::api::ActorClassManager::instance().deleteActor(id);
     return 0;
-}
-
-daLuaActor_c *checkLuaActor(lua_State *L, int index, const char *what) {
-    void *p = cr::mod::lua::checkPointer(L, index, what);
-    if (!p || !fopAc_IsActor(p) || fopAcM_GetName(static_cast<fopAc_ac_c *>(p)) != fpcNm_LUA_ACTOR_e)
-        luaL_error(L, "%s: not a Lua actor", what);
-    return static_cast<daLuaActor_c *>(p);
 }
 
 int classState(lua_State *L) {
@@ -1442,9 +1442,6 @@ bool gInDraw = false;
 fopAc_ac_c *gExecActor = nullptr;
 int gMorfIdx = 0;
 int gBaseIdx = 0;
-int gTargetMode = 0;
-std::vector<cXyz> gTargetProxies;
-std::vector<cXyz> gLookProxies;
 bool gSwapped = false;
 cXyz gSavedPos, gSavedAtt, gSavedEye;
 
@@ -2525,7 +2522,7 @@ actor_process_profile_definition g_profile_LUA_ACTOR = {
     /* Cull Type    */ fopAc_CULLBOX_CUSTOM_e,
 };
 
-namespace cr::mod {
+namespace cr::mod::api {
 
 int openCourageApiActorClass(lua_State *L) {
     lua_createtable(L, 0, 12);
