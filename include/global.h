@@ -4,14 +4,6 @@
 #include <memory>
 #include "rainfall/platform/pc.h"
 
-#if PLATFORM_PC
-#include "d/d_meter2_info.h"
-
-static inline u8 Global_GetPauseStatus() {
-    return g_meter2_info.getPauseStatus();
-}
-#endif
-
 // Version ordering defined in configure.py
 #ifdef PLATFORM_PC
 
