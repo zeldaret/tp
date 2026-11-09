@@ -521,10 +521,20 @@ void dCcS::ProcAtTgHitmark(bool i_setAt, bool i_setTg, cCcD_Obj* param_2, cCcD_O
     }
 }
 
+#if PLATFORM_PC && CR_MODDING
+void (*g_crHitHook)(fopAc_ac_c*, fopAc_ac_c*, u32, u8, const cXyz*) = NULL;
+#endif
+
 void dCcS::SetAtTgGObjInf(bool i_setAt, bool i_setTg, cCcD_Obj* i_atObj, cCcD_Obj* i_tgObj,
                           cCcD_GObjInf* i_atObjInf, cCcD_GObjInf* i_tgObjInf, cCcD_Stts* i_atStts,
                           cCcD_Stts* i_tgStts, cCcD_GStts* i_atGStts, cCcD_GStts* i_tgGStts,
                           cXyz* i_hitPos) {
+#if PLATFORM_PC && CR_MODDING
+    if (i_setTg && g_crHitHook != NULL && i_atObj != NULL && i_atStts != NULL && i_tgStts != NULL) {
+        g_crHitHook(i_tgStts->GetActor(), i_atStts->GetActor(), i_atObj->GetAtType(), i_atObj->GetAtAtp(), i_hitPos);
+    }
+#endif
+
     dCcD_GObjInf* atObjInf = (dCcD_GObjInf*)i_atObjInf;
     dCcD_GObjInf* tgObjInf = (dCcD_GObjInf*)i_tgObjInf;
     dCcD_GStts* at_gstts = (dCcD_GStts*)i_atGStts;

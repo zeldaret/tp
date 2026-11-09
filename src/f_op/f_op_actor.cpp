@@ -24,6 +24,10 @@ extern "C" {
 void (*g_crAttachActorDrawHook)(fopAc_ac_c*) = NULL;
 void (*g_crAnimActorPreDrawHook)(fopAc_ac_c*) = NULL;
 void (*g_crAttnActorPostExecHook)(fopAc_ac_c*) = NULL;
+void (*g_crActorPreExecHook)(fopAc_ac_c*) = NULL;
+void (*g_crActorPostExecHook)(fopAc_ac_c*) = NULL;
+void (*g_crActorPreDrawHook)(fopAc_ac_c*) = NULL;
+void (*g_crActorPostDrawHook)(fopAc_ac_c*) = NULL;
 }
 #endif
 
@@ -268,9 +272,18 @@ static int fopAc_Draw(void* i_this) {
             print_error_check_c error_check(actor, print_error_check_c::sDRAW);
             #endif
 
+#if PC_MOD
+            if (g_crActorPreDrawHook != NULL) {
+                g_crActorPreDrawHook(actor);
+            }
+#endif
+
             ret = fpcLf_DrawMethod((leafdraw_method_class*)actor->sub_method, actor);
 
 #if PC_MOD
+            if (g_crActorPostDrawHook != NULL) {
+                g_crActorPostDrawHook(actor);
+            }
             if (g_crAttachActorDrawHook != NULL) {
                 g_crAttachActorDrawHook(actor);
             }
@@ -355,9 +368,18 @@ static int fopAc_Execute(void* i_this) {
             print_error_check_c error_check(actor, print_error_check_c::sEXECUTE);
             #endif
 
+#if PC_MOD
+            if (g_crActorPreExecHook != NULL) {
+                g_crActorPreExecHook(actor);
+            }
+#endif
+
             ret = fpcMtd_Execute((process_method_class*)actor->sub_method, actor);
 
 #if PC_MOD
+            if (g_crActorPostExecHook != NULL) {
+                g_crActorPostExecHook(actor);
+            }
             if (g_crAttnActorPostExecHook != NULL) {
                 g_crAttnActorPostExecHook(actor);
             }

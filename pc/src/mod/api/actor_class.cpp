@@ -9,12 +9,14 @@
 #include "SSystem/SComponent/c_sxyz.h"
 #include "SSystem/SComponent/c_xyz.h"
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_npc.h"
 #include "d/d_bg_s_gnd_chk.h"
 #include "d/d_cc_d.h"
 #include "d/d_resorce.h"
 #include "res/Object/Always.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/d_kankyo.h"
 #include "f_op/f_op_actor_iter.h"
 #include "f_op/f_op_actor_mng.h"
@@ -37,8 +39,20 @@
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <chrono>
 #include <unordered_map>
 #include <vector>
+
+extern void (*g_crMorfHook)(mDoExt_morf_c *);
+extern void (*g_crBaseAnmHook)(mDoExt_baseAnm *);
+extern void (*g_crActorPreExecHook)(fopAc_ac_c *);
+extern void (*g_crActorPostExecHook)(fopAc_ac_c *);
+extern void (*g_crActorPreDrawHook)(fopAc_ac_c *);
+extern void (*g_crActorPostDrawHook)(fopAc_ac_c *);
+extern void (*g_crModelEntryHook)(J3DModel *);
+extern void (*g_crNpcMotionHook)(daNpcT_MotionSeqMngr_c *);
+extern void (*g_crModelCalcHook)(J3DModel *);
+extern void (*g_crBckEntryHook)(mDoExt_bckAnm *, f32 *);
 
 namespace {
 
@@ -92,9 +106,32 @@ std::vector<int> &initRefs() {
     return s;
 }
 
+static dCcD_SrcSph l_luaAtSphSrc = {
+    {
+        {0x0, {{0x0, 0x0, 0x0}, {0x0, 0x0}, 0x0}},
+        {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x1},
+        {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x0},
+        {0x0},
+    },
+    {
+        {{0.0f, 0.0f, 0.0f}, 70.0f}
+    }
+};
+
+struct PendingInject {
+    cXyz pos;
+    u32 atType;
+    u8 atp;
+};
+
+std::vector<PendingInject> &pendingInjects() {
+    static std::vector<PendingInject> v;
+    return v;
+}
+
 static dCcD_SrcCyl l_luaCylSrc = {
     {
-        {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x43}, 0x79}},
+        {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x1F}, 0x79}},
         {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x0},
         {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x4},
         {0x0},
@@ -163,6 +200,22 @@ public:
                 attention_info.position.z = current.pos.z;
                 eyePos = attention_info.position;
             }
+            auto &queue = pendingInjects();
+            if (!queue.empty() && mHasCyl) {
+                if (!mAtSphReady) {
+                    mAtSph.Set(l_luaAtSphSrc);
+                    mAtSph.SetStts(&mStts);
+                    mAtSphReady = true;
+                }
+                PendingInject inj = queue.back();
+                queue.pop_back();
+                mAtSph.ClrAtHit();
+                mAtSph.SetAtType(inj.atType);
+                mAtSph.SetAtAtp(inj.atp);
+                mAtSph.OnAtSPrmBit(0x1B);
+                mAtSph.SetC(inj.pos);
+                dComIfG_Ccsp()->Set(&mAtSph);
+            }
             if (mHasCyl) {
                 cXyz center(current.pos.x, current.pos.y + def->colOffsetY, current.pos.z);
                 mCyl.SetC(center);
@@ -185,6 +238,8 @@ public:
     u32 mShadowKey = 0;
     dCcD_Stts mStts;
     dCcD_Cyl mCyl;
+    dCcD_Sph mAtSph;
+    bool mAtSphReady = false;
 };
 
 int daLuaActor_createHeap(fopAc_ac_c *i_this) {
@@ -903,6 +958,7 @@ int modelLinkProps(lua_State *L) {
 
 }
 
+extern void (*g_crHitHook)(fopAc_ac_c *, fopAc_ac_c *, u32, u8, const cXyz *);
 extern void (*g_crParticleHook)(u16, const cXyz *, const csXyz *, const cXyz *, u8);
 extern void (*g_crParticleKeyHook)(u32, u16, const cXyz *, const csXyz *, const cXyz *, u8);
 
@@ -1122,6 +1178,1059 @@ int modelWorldProps(lua_State *L) {
     return 1;
 }
 
+struct HitEvent {
+    u32 key;
+    u32 atType;
+    u8 atp;
+    cXyz pos;
+    bool fromPlayer;
+};
+
+std::vector<HitEvent> &hitEvents() {
+    static std::vector<HitEvent> v;
+    return v;
+}
+
+bool scanEligible(fopAc_ac_c *actor) {
+    if (!actor || !fopAc_IsActor(actor))
+        return false;
+    const s16 name = fopAcM_GetName(actor);
+    if (name == fpcNm_ALINK_e || name == fpcNm_MIDNA_e || name == fpcNm_LUA_ACTOR_e || name == fpcNm_NBOMB_e ||
+        name == fpcNm_ARROW_e || name == fpcNm_BOOMERANG_e || name == fpcNm_SPINNER_e)
+        return false;
+    return actor->group != fopAc_PLAYER_e && actor->group != fopAc_ENV_e;
+}
+
+u32 actorKey(fopAc_ac_c *a) {
+    u32 h = 2166136261u;
+    auto mix = [&h](u32 v) {
+        for (int i = 0; i < 4; ++i) {
+            h ^= (v >> (i * 8)) & 0xFF;
+            h *= 16777619u;
+        }
+    };
+    mix(static_cast<u32>(static_cast<u16>(fopAcM_GetName(a))));
+    mix(a->parameters);
+    mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.x))));
+    mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.y))));
+    mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.z))));
+    return h;
+}
+
+void hitCapture(fopAc_ac_c *tg, fopAc_ac_c *at, u32 atType, u8 atp, const cXyz *pos) {
+    if (!scanEligible(tg) || !pos)
+        return;
+    auto &events = hitEvents();
+    if (events.size() >= 64)
+        return;
+    const bool fromPlayer = at && fopAc_IsActor(at) && fopAcM_GetName(at) == fpcNm_ALINK_e;
+    events.push_back({actorKey(tg), atType, atp, *pos, fromPlayer});
+}
+
+struct ActorScan {
+    fopAc_ac_c *origin;
+    f32 radius;
+    struct Entry {
+        fopAc_ac_c *actor;
+        u32 key;
+    };
+    std::vector<Entry> found;
+};
+
+void *actorScanJudge(void *actorPtr, void *data) {
+    auto *scan = static_cast<ActorScan *>(data);
+    auto *actor = static_cast<fopAc_ac_c *>(actorPtr);
+    if (actor == scan->origin || scan->found.size() >= 800 || !scanEligible(actor))
+        return nullptr;
+    const f32 dx = actor->current.pos.x - scan->origin->current.pos.x;
+    const f32 dz = actor->current.pos.z - scan->origin->current.pos.z;
+    if (dx * dx + dz * dz > scan->radius * scan->radius)
+        return nullptr;
+    scan->found.push_back({actor, actorKey(actor)});
+    return nullptr;
+}
+
+int classScanActors(lua_State *L) {
+    const f32 radius = static_cast<f32>(luaL_optnumber(L, 1, 9000.0));
+    lua_newtable(L);
+    if (!cr::mod::gameReady())
+        return 1;
+    fopAc_ac_c *link = dComIfGp_getLinkPlayer();
+    if (!link)
+        return 1;
+    ActorScan scan{link, radius, {}};
+    fopAcIt_Judge(actorScanJudge, &scan);
+    std::unordered_map<u32, int> counts;
+    for (const auto &e : scan.found)
+        ++counts[e.key];
+    int n = 0;
+    for (const auto &e : scan.found) {
+        if (counts[e.key] != 1)
+            continue;
+        fopAc_ac_c *a = e.actor;
+        lua_pushlightuserdata(L, a);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, static_cast<double>(e.key));
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, a->current.pos.x);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, a->current.pos.y);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, a->current.pos.z);
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, a->shape_angle.y);
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, a->group);
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, fopAcM_GetProfName(a));
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, static_cast<double>(a->parameters));
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, a->health);
+        lua_rawseti(L, -2, ++n);
+    }
+    return 1;
+}
+
+int classDrainHits(lua_State *L) {
+    lua_newtable(L);
+    auto &events = hitEvents();
+    int n = 0;
+    for (const auto &e : events) {
+        lua_pushnumber(L, static_cast<double>(e.key));
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, static_cast<double>(e.atType));
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, e.atp);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, e.pos.x);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, e.pos.y);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, e.pos.z);
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, e.fromPlayer ? 1 : 0);
+        lua_rawseti(L, -2, ++n);
+    }
+    events.clear();
+    return 1;
+}
+
+struct HookStats {
+    u32 execCalls = 0, drawCalls = 0, npcSwapExec = 0, npcSwapDraw = 0, enemySwap = 0, npcMotion = 0, morfApplied = 0, baseApplied = 0, poseApplied = 0, entryCalls = 0;
+};
+HookStats gStats;
+bool gInDraw = false;
+fopAc_ac_c *gExecActor = nullptr;
+int gMorfIdx = 0;
+int gBaseIdx = 0;
+int gTargetMode = 0;
+std::vector<cXyz> gTargetProxies;
+std::vector<cXyz> gLookProxies;
+bool gSwapped = false;
+cXyz gSavedPos, gSavedAtt, gSavedEye;
+
+void trySwap(fopAc_ac_c *a) {
+    if (gSwapped || !scanEligible(a))
+        return;
+    const bool npc = a->group == fopAc_NPC_e;
+    const bool enemy = a->group == fopAc_ENEMY_e || (a->attention_info.flags & fopAc_AttnFlag_BATTLE_e);
+    if (!npc && !enemy)
+        return;
+    const std::vector<cXyz> &pool = npc ? gLookProxies : gTargetProxies;
+    if (pool.empty() || (!npc && gTargetMode == 0))
+        return;
+    fopAc_ac_c *link = dComIfGp_getLinkPlayer();
+    if (!link || link == a)
+        return;
+    const cXyz *best = &pool[0];
+    if (npc || gTargetMode == 1) {
+        auto d2 = [&](const cXyz &p) {
+            const f32 dx = p.x - a->current.pos.x;
+            const f32 dz = p.z - a->current.pos.z;
+            return dx * dx + dz * dz;
+        };
+        f32 bestD = d2(link->current.pos);
+        best = nullptr;
+        for (const cXyz &t : pool) {
+            const f32 d = d2(t);
+            if (d < bestD) {
+                bestD = d;
+                best = &t;
+            }
+        }
+        if (!best)
+            return;
+    }
+    if (npc) {
+        if (gInDraw)
+            ++gStats.npcSwapDraw;
+        else
+            ++gStats.npcSwapExec;
+    } else {
+        ++gStats.enemySwap;
+    }
+    gSavedPos = link->current.pos;
+    gSavedAtt = link->attention_info.position;
+    gSavedEye = link->eyePos;
+    const cXyz attOff = gSavedAtt - gSavedPos;
+    const cXyz eyeOff = gSavedEye - gSavedPos;
+    link->current.pos = *best;
+    link->attention_info.position = *best + attOff;
+    link->eyePos = *best + eyeOff;
+    gSwapped = true;
+}
+
+void applyXform(fopAc_ac_c *a);
+double nowSeconds();
+
+void preExecHook(fopAc_ac_c *a) {
+    ++gStats.execCalls;
+    gInDraw = false;
+    gExecActor = a;
+    gMorfIdx = 0;
+    gBaseIdx = 0;
+    applyXform(a);
+    trySwap(a);
+}
+
+void restoreSwap();
+
+void postExecHook(fopAc_ac_c *) {
+    gExecActor = nullptr;
+    restoreSwap();
+}
+
+void restoreSwap() {
+    if (!gSwapped)
+        return;
+    gSwapped = false;
+    fopAc_ac_c *link = dComIfGp_getLinkPlayer();
+    if (!link)
+        return;
+    link->current.pos = gSavedPos;
+    link->attention_info.position = gSavedAtt;
+    link->eyePos = gSavedEye;
+}
+
+int classHookStats(lua_State *L) {
+    const u32 v[] = {gStats.execCalls, gStats.drawCalls, gStats.npcSwapExec, gStats.npcSwapDraw, gStats.enemySwap,
+                     gStats.morfApplied, gStats.baseApplied, gStats.poseApplied, gStats.entryCalls, gStats.npcMotion};
+    for (u32 x : v)
+        lua_pushnumber(L, static_cast<double>(x));
+    return 10;
+}
+
+int classSetNpcLookTargets(lua_State *L) {
+    gLookProxies.clear();
+    const int n = lua_gettop(L);
+    for (int i = 1; i + 2 <= n; i += 3) {
+        gLookProxies.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
+                                 static_cast<f32>(luaL_checknumber(L, i + 2)));
+    }
+    return 0;
+}
+
+int classSetEnemyTargets(lua_State *L) {
+    gTargetMode = static_cast<int>(luaL_checkinteger(L, 1));
+    gTargetProxies.clear();
+    const int n = lua_gettop(L);
+    for (int i = 2; i + 2 <= n; i += 3) {
+        gTargetProxies.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
+                                   static_cast<f32>(luaL_checknumber(L, i + 2)));
+    }
+    if (gTargetMode != 0 && gTargetProxies.empty())
+        gTargetMode = 0;
+    return 0;
+}
+
+constexpr int kSwBits = 192;
+constexpr int kItemBits = 160;
+constexpr int kTboxBits = 64;
+constexpr int kFlagWords = (kSwBits + kItemBits + kTboxBits) / 32;
+
+int classStageFlagsGet(lua_State *L) {
+    const int room = static_cast<int>(luaL_checkinteger(L, 1));
+    u32 words[kFlagWords] = {};
+    if (cr::mod::gameReady()) {
+        for (int i = 0; i < kSwBits; ++i)
+            if (dComIfGs_isSwitch(i, room))
+                words[i / 32] |= 1u << (i % 32);
+        for (int i = 0; i < kItemBits; ++i)
+            if (dComIfGs_isItem(i, room))
+                words[(kSwBits + i) / 32] |= 1u << (i % 32);
+        for (int i = 0; i < kTboxBits; ++i)
+            if (dComIfGs_isTbox(i))
+                words[(kSwBits + kItemBits + i) / 32] |= 1u << (i % 32);
+    }
+    for (int i = 0; i < kFlagWords; ++i)
+        lua_pushnumber(L, static_cast<double>(words[i]));
+    return kFlagWords;
+}
+
+int classStageFlagsSet(lua_State *L) {
+    const int room = static_cast<int>(luaL_checkinteger(L, 1));
+    if (!cr::mod::gameReady())
+        return 0;
+    u32 words[kFlagWords];
+    for (int i = 0; i < kFlagWords; ++i)
+        words[i] = static_cast<u32>(luaL_checknumber(L, 2 + i));
+    for (int i = 0; i < kSwBits; ++i)
+        if ((words[i / 32] >> (i % 32) & 1u) && !dComIfGs_isSwitch(i, room))
+            dComIfGs_onSwitch(i, room);
+    for (int i = 0; i < kItemBits; ++i)
+        if ((words[(kSwBits + i) / 32] >> (i % 32) & 1u) && !dComIfGs_isItem(i, room))
+            dComIfGs_onItem(i, room);
+    for (int i = 0; i < kTboxBits; ++i)
+        if ((words[(kSwBits + kItemBits + i) / 32] >> (i % 32) & 1u) && !dComIfGs_isTbox(i))
+            dComIfGs_onTbox(i);
+    return 0;
+}
+
+int classRemoveActor(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.world_delete");
+    bool done = false;
+    if (p && cr::mod::gameReady() && fopAc_IsActor(p)) {
+        auto *actor = static_cast<fopAc_ac_c *>(p);
+        if (scanEligible(actor) && fopAcM_SearchByID(fopAcM_GetID(actor)) == actor) {
+            fopAcM_delete(actor);
+            done = true;
+        }
+    }
+    lua_pushboolean(L, done);
+    return 1;
+}
+
+int classInjectHit(lua_State *L) {
+    PendingInject inj;
+    inj.pos.set(static_cast<f32>(luaL_checknumber(L, 1)), static_cast<f32>(luaL_checknumber(L, 2)),
+                static_cast<f32>(luaL_checknumber(L, 3)));
+    inj.atType = static_cast<u32>(luaL_checknumber(L, 4));
+    inj.atp = static_cast<u8>(luaL_optinteger(L, 5, 1));
+    auto &queue = pendingInjects();
+    if (queue.size() < 16)
+        queue.push_back(inj);
+    return 0;
+}
+
+int classCaptureHits(lua_State *L) {
+    g_crHitHook = lua_toboolean(L, 1) ? hitCapture : nullptr;
+    if (!lua_toboolean(L, 1))
+        hitEvents().clear();
+    return 0;
+}
+
+
+struct MorfSeen {
+    mDoExt_morf_c *morf;
+    u32 stamp;
+};
+
+struct AnimFollow {
+    u32 hash;
+    u16 idx;
+    f32 frame;
+    f32 rate;
+    s16 start;
+    s16 end;
+    u8 attr;
+    u32 stamp;
+};
+
+constexpr int kMorfSlots = 3;
+
+struct ActorMorfs {
+    MorfSeen seen[kMorfSlots] = {};
+    AnimFollow follow[kMorfSlots] = {};
+    bool hasFollow[kMorfSlots] = {};
+};
+
+std::unordered_map<fopAc_ac_c *, ActorMorfs> &actorMorfs() {
+    static std::unordered_map<fopAc_ac_c *, ActorMorfs> m;
+    return m;
+}
+
+
+u32 nameHash(const char *s) {
+    u32 h = 2166136261u;
+    for (; *s; ++s) {
+        h ^= static_cast<u8>(*s);
+        h *= 16777619u;
+    }
+    return h;
+}
+
+template <typename F>
+void forEachResInfo(F &&fn) {
+    auto &rc = g_dComIfG_gameInfo.mResControl;
+    for (auto &info : rc.mObjectInfo) {
+        if (info.getArchive() != nullptr && info.getArchiveName()[0] != 0 && fn(info))
+            return;
+    }
+    for (auto &info : rc.mStageInfo) {
+        if (info.getArchive() != nullptr && info.getArchiveName()[0] != 0 && fn(info))
+            return;
+    }
+}
+
+void *resolveAnim(u32 hash, u16 idx) {
+    void *found = nullptr;
+    forEachResInfo([&](dRes_info_c &info) {
+        if (nameHash(info.getArchiveName()) != hash)
+            return false;
+        if (idx < info.getResNum())
+            found = info.getRes(idx);
+        return found != nullptr;
+    });
+    return found;
+}
+
+bool identifyAnim(void *anm, u32 &hash, u16 &idx) {
+    static std::unordered_map<void *, std::pair<u32, u32>> cache;
+    auto it = cache.find(anm);
+    if (it != cache.end()) {
+        if (it->second.second == 0xFFFFFFFFu) {
+            if (g_Counter.mCounter0 - it->second.first < 300)
+                return false;
+            cache.erase(it);
+        } else {
+            hash = it->second.first;
+            idx = static_cast<u16>(it->second.second);
+            return true;
+        }
+    }
+    bool ok = false;
+    forEachResInfo([&](dRes_info_c &info) {
+        const int n = info.getResNum();
+        for (int i = 0; i < n; ++i) {
+            if (info.getRes(i) == anm) {
+                hash = nameHash(info.getArchiveName());
+                idx = static_cast<u16>(i);
+                ok = true;
+                return true;
+            }
+        }
+        return false;
+    });
+    if (ok)
+        cache[anm] = {hash, idx};
+    else
+        cache[anm] = {g_Counter.mCounter0, 0xFFFFFFFFu};
+    return ok;
+}
+
+void morfHook(mDoExt_morf_c *morf) {
+    if (!gExecActor || !morf->mpModel || gMorfIdx >= kMorfSlots)
+        return;
+    const int slot = gMorfIdx++;
+    const u32 now = g_Counter.mCounter0;
+    ActorMorfs &am = actorMorfs()[gExecActor];
+    am.seen[slot] = {morf, now};
+    if (!am.hasFollow[slot])
+        return;
+    AnimFollow &f = am.follow[slot];
+    if (now - f.stamp > 45) {
+        am.hasFollow[slot] = false;
+        return;
+    }
+    void *anm = resolveAnim(f.hash, f.idx);
+    if (!anm)
+        return;
+    const f32 elapsed = static_cast<f32>(now - f.stamp);
+    f32 expected = f.frame + f.rate * elapsed;
+    const f32 span = static_cast<f32>(f.end - f.start);
+    if (span > 0.0f && f.attr != 0) {
+        while (expected >= f.end)
+            expected -= span;
+    } else if (expected > f.end) {
+        expected = f.end;
+    }
+    if (morf->mpAnm != anm) {
+        morf->mpAnm = static_cast<J3DAnmTransform *>(anm);
+        morf->mFrameCtrl.reset();
+        morf->mFrameCtrl.setStart(f.start);
+        morf->mFrameCtrl.setEnd(f.end);
+        morf->mFrameCtrl.setLoop(f.start);
+        morf->mFrameCtrl.setFrame(expected);
+        morf->mCurMorf = 1.0f;
+    }
+    morf->mFrameCtrl.setAttribute(f.attr);
+    morf->mFrameCtrl.setRate(f.rate);
+    if (morf->mFrameCtrl.getEnd() != f.end)
+        morf->mFrameCtrl.setEnd(f.end);
+    if (std::fabs(morf->mFrameCtrl.getFrame() - expected) > 2.0f)
+        morf->mFrameCtrl.setFrame(expected);
+    ++gStats.morfApplied;
+}
+
+int classAnimState(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.anim_get");
+    const int slot = static_cast<int>(luaL_optinteger(L, 2, 0));
+    if (!p || slot < 0 || slot >= kMorfSlots || !fopAc_IsActor(p))
+        return 0;
+    auto &all = actorMorfs();
+    auto it = all.find(static_cast<fopAc_ac_c *>(p));
+    if (it == all.end())
+        return 0;
+    const MorfSeen &seen = it->second.seen[slot];
+    if (!seen.morf || g_Counter.mCounter0 - seen.stamp > 3)
+        return 0;
+    mDoExt_morf_c *morf = seen.morf;
+    if (!morf->mpAnm)
+        return 0;
+    u32 hash;
+    u16 idx;
+    if (!identifyAnim(morf->mpAnm, hash, idx))
+        return 0;
+    lua_pushnumber(L, static_cast<double>(hash));
+    lua_pushinteger(L, idx);
+    lua_pushnumber(L, morf->mFrameCtrl.getFrame());
+    lua_pushnumber(L, morf->mFrameCtrl.getRate());
+    lua_pushinteger(L, morf->mFrameCtrl.getStart());
+    lua_pushinteger(L, morf->mFrameCtrl.getEnd());
+    lua_pushinteger(L, morf->mFrameCtrl.getAttribute());
+    return 7;
+}
+
+int classAnimDrive(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.anim_follow");
+    const int slot = static_cast<int>(luaL_checkinteger(L, 2));
+    if (!p || slot < 0 || slot >= kMorfSlots || !fopAc_IsActor(p))
+        return 0;
+    AnimFollow f;
+    f.hash = static_cast<u32>(luaL_checknumber(L, 3));
+    f.idx = static_cast<u16>(luaL_checkinteger(L, 4));
+    f.frame = static_cast<f32>(luaL_checknumber(L, 5));
+    f.rate = static_cast<f32>(luaL_checknumber(L, 6));
+    f.start = static_cast<s16>(luaL_checkinteger(L, 7));
+    f.end = static_cast<s16>(luaL_checkinteger(L, 8));
+    f.attr = static_cast<u8>(luaL_checkinteger(L, 9));
+    f.stamp = g_Counter.mCounter0;
+    ActorMorfs &am = actorMorfs()[static_cast<fopAc_ac_c *>(p)];
+    am.follow[slot] = f;
+    am.hasFollow[slot] = true;
+    return 0;
+}
+
+constexpr int kBaseSlots = 8;
+
+struct BaseSeen {
+    J3DFrameCtrl *ctrl;
+    u32 stamp;
+};
+
+struct BaseFollow {
+    f32 frame;
+    f32 rate;
+    s16 start;
+    s16 end;
+    u8 attr;
+    u32 stamp;
+    bool active;
+};
+
+struct ActorBases {
+    BaseSeen seen[kBaseSlots] = {};
+    BaseFollow follow[kBaseSlots] = {};
+};
+
+std::unordered_map<fopAc_ac_c *, ActorBases> &actorBases() {
+    static std::unordered_map<fopAc_ac_c *, ActorBases> m;
+    return m;
+}
+
+void baseAnmHook(mDoExt_baseAnm *anm) {
+    if (!gExecActor || gBaseIdx >= kBaseSlots)
+        return;
+    const int slot = gBaseIdx++;
+    const u32 now = g_Counter.mCounter0;
+    J3DFrameCtrl *ctrl = anm->getFrameCtrl();
+    ActorBases &ab = actorBases()[gExecActor];
+    ab.seen[slot] = {ctrl, now};
+    BaseFollow &f = ab.follow[slot];
+    if (!f.active)
+        return;
+    if (now - f.stamp > 45) {
+        f.active = false;
+        return;
+    }
+    if (ctrl->getStart() != f.start || ctrl->getEnd() != f.end)
+        return;
+    f32 expected = f.frame + f.rate * static_cast<f32>(now - f.stamp);
+    const f32 span = static_cast<f32>(f.end - f.start);
+    if (span > 0.0f && f.attr != 0) {
+        while (expected >= f.end)
+            expected -= span;
+    } else if (expected > f.end) {
+        expected = f.end;
+    }
+    ctrl->setAttribute(f.attr);
+    ctrl->setRate(f.rate);
+    if (std::fabs(ctrl->getFrame() - expected) > 1.5f)
+        ctrl->setFrame(expected);
+    ++gStats.baseApplied;
+}
+
+int classAuxAnimStates(lua_State *L) {
+    lua_newtable(L);
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.anim2_all");
+    if (!p || !fopAc_IsActor(p))
+        return 1;
+    auto &all = actorBases();
+    auto it = all.find(static_cast<fopAc_ac_c *>(p));
+    if (it == all.end())
+        return 1;
+    int n = 0;
+    for (int i = 0; i < kBaseSlots; ++i) {
+        const BaseSeen &s = it->second.seen[i];
+        if (!s.ctrl || g_Counter.mCounter0 - s.stamp > 3)
+            continue;
+        lua_pushinteger(L, i);
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, s.ctrl->getFrame());
+        lua_rawseti(L, -2, ++n);
+        lua_pushnumber(L, s.ctrl->getRate());
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, s.ctrl->getStart());
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, s.ctrl->getEnd());
+        lua_rawseti(L, -2, ++n);
+        lua_pushinteger(L, s.ctrl->getAttribute());
+        lua_rawseti(L, -2, ++n);
+    }
+    return 1;
+}
+
+int classAuxAnimDrive(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.anim2_follow");
+    const int slot = static_cast<int>(luaL_checkinteger(L, 2));
+    if (!p || slot < 0 || slot >= kBaseSlots || !fopAc_IsActor(p))
+        return 0;
+    BaseFollow f;
+    f.frame = static_cast<f32>(luaL_checknumber(L, 3));
+    f.rate = static_cast<f32>(luaL_checknumber(L, 4));
+    f.start = static_cast<s16>(luaL_checkinteger(L, 5));
+    f.end = static_cast<s16>(luaL_checkinteger(L, 6));
+    f.attr = static_cast<u8>(luaL_checkinteger(L, 7));
+    f.stamp = g_Counter.mCounter0;
+    f.active = true;
+    actorBases()[static_cast<fopAc_ac_c *>(p)].follow[slot] = f;
+    return 0;
+}
+
+int classEventPartners(lua_State *L) {
+    int n = 0;
+    if (cr::mod::gameReady() && dComIfGp_event_runCheck()) {
+        fopAc_ac_c *cands[2] = {dComIfGp_event_getPt1(), dComIfGp_event_getPt2()};
+        for (fopAc_ac_c *a : cands) {
+            if (a && fopAc_IsActor(a) && fopAcM_GetName(a) != fpcNm_ALINK_e && fopAcM_GetName(a) != fpcNm_LUA_ACTOR_e) {
+                lua_pushlightuserdata(L, a);
+                ++n;
+            }
+        }
+    }
+    return n;
+}
+
+bool isNpcT(fopAc_ac_c *a) {
+    switch (fopAcM_GetName(a)) {
+    case fpcNm_NPC_ARU_e:
+    case fpcNm_NPC_BANS_e:
+    case fpcNm_NPC_BESU_e:
+    case fpcNm_NPC_BLUENS_e:
+    case fpcNm_NPC_BOU_e:
+    case fpcNm_NPC_CLERKA_e:
+    case fpcNm_NPC_CLERKB_e:
+    case fpcNm_NPC_CLERKT_e:
+    case fpcNm_NPC_DOC_e:
+    case fpcNm_NPC_FAIRY_e:
+    case fpcNm_NPC_FAIRY_SEIREI_e:
+    case fpcNm_NPC_GND_e:
+    case fpcNm_NPC_GRA_e:
+    case fpcNm_NPC_GRMC_e:
+    case fpcNm_NPC_GRM_e:
+    case fpcNm_NPC_GWOLF_e:
+    case fpcNm_NPC_HANJO_e:
+    case fpcNm_NPC_HOZ_e:
+    case fpcNm_NPC_JAGAR_e:
+    case fpcNm_NPC_KAKASHI_e:
+    case fpcNm_NPC_KKRI_e:
+    case fpcNm_NPC_KN_e:
+    case fpcNm_NPC_KNJ_e:
+    case fpcNm_NPC_KOLINB_e:
+    case fpcNm_NPC_KOLIN_e:
+    case fpcNm_NPC_KYURY_e:
+    case fpcNm_NPC_LEN_e:
+    case fpcNm_NPC_LUD_e:
+    case fpcNm_NPC_MARO_e:
+    case fpcNm_NPC_MIDP_e:
+    case fpcNm_NPC_MOI_e:
+    case fpcNm_NPC_PACHI_BESU_e:
+    case fpcNm_NPC_PACHI_MARO_e:
+    case fpcNm_NPC_PACHI_TARO_e:
+    case fpcNm_NPC_POST_e:
+    case fpcNm_NPC_POUYA_e:
+    case fpcNm_NPC_RACA_e:
+    case fpcNm_NPC_SARU_e:
+    case fpcNm_NPC_SEIB_e:
+    case fpcNm_NPC_SEIC_e:
+    case fpcNm_NPC_SEID_e:
+    case fpcNm_NPC_SEIRA_e:
+    case fpcNm_NPC_SEIREI_e:
+    case fpcNm_NPC_SERA2_e:
+    case fpcNm_NPC_SHAMAN_e:
+    case fpcNm_NPC_SOLA_e:
+    case fpcNm_NPC_TARO_e:
+    case fpcNm_NPC_TKJ_e:
+    case fpcNm_NPC_TOBY_e:
+    case fpcNm_NPC_URI_e:
+    case fpcNm_NPC_YAMID_e:
+    case fpcNm_NPC_YAMIS_e:
+    case fpcNm_NPC_YAMIT_e:
+    case fpcNm_NPC_YELIA_e:
+    case fpcNm_NPC_YKM_e:
+    case fpcNm_NPC_YKW_e:
+    case fpcNm_NPC_ZANB_e:
+    case fpcNm_NPC_ZANT_e:
+    case fpcNm_NPC_ZELDA_e:
+    case fpcNm_NPC_ZELR_e:
+    case fpcNm_NPC_ZELRO_e:
+    case fpcNm_PERU_e:
+        return true;
+    default:
+        return false;
+    }
+}
+
+struct NpcMotionFollow {
+    int motion;
+    int face;
+    u32 stamp;
+};
+
+std::unordered_map<fopAc_ac_c *, NpcMotionFollow> &npcFollows() {
+    static std::unordered_map<fopAc_ac_c *, NpcMotionFollow> m;
+    return m;
+}
+
+void npcMotionHook(daNpcT_MotionSeqMngr_c *mgr) {
+    if (!gExecActor || !isNpcT(gExecActor))
+        return;
+    auto it = npcFollows().find(gExecActor);
+    if (it == npcFollows().end() || g_Counter.mCounter0 - it->second.stamp > 45)
+        return;
+    auto *npc = static_cast<daNpcT_c *>(gExecActor);
+    int target;
+    if (mgr == &npc->mMotionSeqMngr)
+        target = it->second.motion;
+    else if (mgr == &npc->mFaceMotionSeqMngr)
+        target = it->second.face;
+    else
+        return;
+    if (target < 0 || mgr->getNo() == target)
+        return;
+    const int offset = mgr->getOffset();
+    mgr->setNo(target - offset, 4.0f, FALSE, offset);
+    ++gStats.npcMotion;
+}
+
+int classNpcMotionState(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.npc_motion_get");
+    if (!p || !fopAc_IsActor(p) || !isNpcT(static_cast<fopAc_ac_c *>(p)))
+        return 0;
+    auto *npc = static_cast<daNpcT_c *>(static_cast<fopAc_ac_c *>(p));
+    lua_pushinteger(L, npc->mMotionSeqMngr.getNo());
+    lua_pushinteger(L, npc->mFaceMotionSeqMngr.getNo());
+    return 2;
+}
+
+int classNpcMotionDrive(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.npc_motion_follow");
+    if (!p || !fopAc_IsActor(p) || !isNpcT(static_cast<fopAc_ac_c *>(p)))
+        return 0;
+    npcFollows()[static_cast<fopAc_ac_c *>(p)] = {static_cast<int>(luaL_checkinteger(L, 2)),
+                                                  static_cast<int>(luaL_checkinteger(L, 3)), g_Counter.mCounter0};
+    return 0;
+}
+
+struct XformFollow {
+    f32 x, y, z;
+    s16 ang;
+    f32 vx, vy, vz;
+    double t;
+};
+
+std::unordered_map<fopAc_ac_c *, XformFollow> &xformFollows() {
+    static std::unordered_map<fopAc_ac_c *, XformFollow> m;
+    return m;
+}
+
+void applyXform(fopAc_ac_c *a) {
+    auto &all = xformFollows();
+    auto it = all.find(a);
+    if (it == all.end())
+        return;
+    const XformFollow &f = it->second;
+    const double now = nowSeconds();
+    if (now - f.t > 1.5) {
+        all.erase(it);
+        return;
+    }
+    const f32 lead = static_cast<f32>(std::min(now - f.t, 0.12));
+    const f32 tx = f.x + f.vx * lead, ty = f.y + f.vy * lead, tz = f.z + f.vz * lead;
+    cXyz &cur = a->current.pos;
+    const f32 dist = std::fabs(tx - cur.x) + std::fabs(ty - cur.y) + std::fabs(tz - cur.z);
+    const f32 k = dist > 400.0f ? 1.0f : 0.35f;
+    cur.x += (tx - cur.x) * k;
+    cur.y += (ty - cur.y) * k;
+    cur.z += (tz - cur.z) * k;
+    a->old.pos = cur;
+    a->speed.x = f.vx / 30.0f;
+    a->speed.y = 0.0f;
+    a->speed.z = f.vz / 30.0f;
+    a->speedF = std::sqrt(a->speed.x * a->speed.x + a->speed.z * a->speed.z);
+    const s16 diff = static_cast<s16>(f.ang - a->current.angle.y);
+    const s16 ang = static_cast<s16>(a->current.angle.y + static_cast<s16>(diff * 0.5f));
+    a->current.angle.y = ang;
+    a->shape_angle.y = ang;
+}
+
+int classTransformDrive(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.xform_follow");
+    if (!p || !fopAc_IsActor(p))
+        return 0;
+    XformFollow f;
+    f.x = static_cast<f32>(luaL_checknumber(L, 2));
+    f.y = static_cast<f32>(luaL_checknumber(L, 3));
+    f.z = static_cast<f32>(luaL_checknumber(L, 4));
+    f.ang = static_cast<s16>(luaL_checkinteger(L, 5));
+    f.vx = static_cast<f32>(luaL_optnumber(L, 6, 0.0));
+    f.vy = static_cast<f32>(luaL_optnumber(L, 7, 0.0));
+    f.vz = static_cast<f32>(luaL_optnumber(L, 8, 0.0));
+    f.t = nowSeconds();
+    xformFollows()[static_cast<fopAc_ac_c *>(p)] = f;
+    return 0;
+}
+
+void postExecHook(fopAc_ac_c *a);
+
+constexpr int kPoseSlots = 2;
+
+struct PoseFollow {
+    std::vector<f32> m;
+    std::vector<f32> prev;
+    double curT = 0.0;
+    double prevT = 0.0;
+    u32 stamp = 0;
+    bool active = false;
+};
+
+double nowSeconds() {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+struct ActorPose {
+    J3DModel *model[kPoseSlots] = {};
+    u32 seen[kPoseSlots] = {};
+    PoseFollow follow[kPoseSlots];
+};
+
+std::unordered_map<fopAc_ac_c *, ActorPose> &actorPoses() {
+    static std::unordered_map<fopAc_ac_c *, ActorPose> m;
+    return m;
+}
+
+fopAc_ac_c *gDrawActor = nullptr;
+int gModelIdx = 0;
+int gBckIdx = 0;
+
+void preDrawHook(fopAc_ac_c *a) {
+    ++gStats.drawCalls;
+    gInDraw = true;
+    gDrawActor = a;
+    gModelIdx = 0;
+    gBckIdx = 0;
+    trySwap(a);
+}
+
+void postDrawHook(fopAc_ac_c *) {
+    gDrawActor = nullptr;
+    restoreSwap();
+}
+
+void applyPose(J3DModel *model, PoseFollow &f, u32 now) {
+    if (!f.active)
+        return;
+    if (now - f.stamp > 45) {
+        f.active = false;
+        return;
+    }
+    const int n = model->getModelData()->getJointNum();
+    if (static_cast<int>(f.m.size()) != n * 12)
+        return;
+    f32 alpha = 1.0f;
+    const bool blend = f.prev.size() == f.m.size() && f.curT > f.prevT;
+    if (blend) {
+        const double render = nowSeconds() - 0.1;
+        alpha = static_cast<f32>((render - f.prevT) / (f.curT - f.prevT));
+        alpha = std::clamp(alpha, 0.0f, 1.0f);
+    }
+    for (int j = 0; j < n; ++j) {
+        MtxP mtx = model->getAnmMtx(j);
+        for (int r = 0; r < 3; ++r)
+            for (int k = 0; k < 4; ++k) {
+                const int i = j * 12 + r * 4 + k;
+                mtx[r][k] = blend ? f.prev[i] + (f.m[i] - f.prev[i]) * alpha : f.m[i];
+            }
+    }
+    model->calcWeightEnvelopeMtx();
+    ++gStats.poseApplied;
+}
+
+void modelSeen(J3DModel *model, bool afterCalc) {
+    if (!gDrawActor)
+        return;
+    const u32 now = g_Counter.mCounter0;
+    ActorPose &ap = actorPoses()[gDrawActor];
+    int slot = -1;
+    for (int i = 0; i < gModelIdx && i < kPoseSlots; ++i)
+        if (ap.model[i] == model && ap.seen[i] == now)
+            slot = i;
+    if (slot < 0) {
+        if (gModelIdx >= kPoseSlots)
+            return;
+        slot = gModelIdx++;
+    }
+    ap.model[slot] = model;
+    ap.seen[slot] = now;
+    if (afterCalc)
+        applyPose(model, ap.follow[slot], now);
+}
+
+void modelEntryHook(J3DModel *model) {
+    ++gStats.entryCalls;
+    modelSeen(model, true);
+}
+
+void modelCalcHook(J3DModel *model) {
+    modelSeen(model, true);
+}
+
+void bckEntryHook(mDoExt_bckAnm *anm, f32 *frame) {
+    if (!gDrawActor || gBckIdx >= kBaseSlots)
+        return;
+    const int slot = gBckIdx++;
+    auto it = actorBases().find(gDrawActor);
+    if (it == actorBases().end())
+        return;
+    BaseFollow &f = it->second.follow[slot];
+    const u32 now = g_Counter.mCounter0;
+    if (!f.active || now - f.stamp > 45)
+        return;
+    f32 expected = f.frame + f.rate * static_cast<f32>(now - f.stamp);
+    const f32 span = static_cast<f32>(f.end - f.start);
+    if (span > 0.0f && f.attr != 0) {
+        while (expected >= f.end)
+            expected -= span;
+    } else if (expected > f.end) {
+        expected = f.end;
+    }
+    *frame = expected;
+    anm->getFrameCtrl()->setFrame(expected);
+    ++gStats.baseApplied;
+}
+
+int classPoseState(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.pose_get");
+    const int slot = static_cast<int>(luaL_optinteger(L, 2, 0));
+    const u32 lastHash = static_cast<u32>(luaL_optnumber(L, 3, 0));
+    const int maxJoints = static_cast<int>(luaL_optinteger(L, 4, 24));
+    if (!p || slot < 0 || slot >= kPoseSlots || !fopAc_IsActor(p))
+        return 0;
+    auto &all = actorPoses();
+    auto it = all.find(static_cast<fopAc_ac_c *>(p));
+    if (it == all.end())
+        return 0;
+    ActorPose &ap = it->second;
+    if (!ap.model[slot] || g_Counter.mCounter0 - ap.seen[slot] > 3)
+        return 0;
+    J3DModel *model = ap.model[slot];
+    const int n = model->getModelData()->getJointNum();
+    if (n <= 0 || n > maxJoints)
+        return 0;
+    u32 h = 2166136261u;
+    for (int j = 0; j < n; ++j) {
+        MtxP mtx = model->getAnmMtx(j);
+        for (int r = 0; r < 3; ++r)
+            for (int k = 0; k < 4; ++k) {
+                h ^= static_cast<u32>(static_cast<s32>(mtx[r][k] * 32.0f));
+                h *= 16777619u;
+            }
+    }
+    if (h == lastHash)
+        return 0;
+    lua_pushnumber(L, static_cast<double>(h));
+    lua_pushinteger(L, n);
+    lua_createtable(L, n * 12, 0);
+    int idx = 0;
+    for (int j = 0; j < n; ++j) {
+        MtxP mtx = model->getAnmMtx(j);
+        for (int r = 0; r < 3; ++r)
+            for (int k = 0; k < 4; ++k) {
+                lua_pushnumber(L, mtx[r][k]);
+                lua_rawseti(L, -2, ++idx);
+            }
+    }
+    return 3;
+}
+
+int classPoseDrive(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.pose_follow");
+    const int slot = static_cast<int>(luaL_checkinteger(L, 2));
+    if (!p || slot < 0 || slot >= kPoseSlots || !fopAc_IsActor(p))
+        return 0;
+    luaL_checktype(L, 3, LUA_TTABLE);
+    const int n = lua_objlen(L, 3);
+    PoseFollow &f = actorPoses()[static_cast<fopAc_ac_c *>(p)].follow[slot];
+    if (f.active && static_cast<int>(f.m.size()) == n) {
+        f.prev = f.m;
+        f.prevT = f.curT;
+    } else {
+        f.prev.clear();
+    }
+    f.curT = nowSeconds();
+    f.m.resize(n);
+    for (int i = 0; i < n; ++i) {
+        lua_rawgeti(L, 3, i + 1);
+        f.m[i] = static_cast<f32>(lua_tonumber(L, -1));
+        lua_pop(L, 1);
+    }
+    f.stamp = g_Counter.mCounter0;
+    f.active = true;
+    return 0;
+}
+
+
+int classCaptureAnims(lua_State *L) {
+    const bool on = lua_toboolean(L, 1) != 0;
+    g_crMorfHook = on ? morfHook : nullptr;
+    g_crBaseAnmHook = on ? baseAnmHook : nullptr;
+    g_crActorPreExecHook = on ? preExecHook : nullptr;
+    g_crActorPostExecHook = on ? postExecHook : nullptr;
+    g_crActorPreDrawHook = on ? preDrawHook : nullptr;
+    g_crActorPostDrawHook = on ? postDrawHook : nullptr;
+    g_crModelEntryHook = on ? modelEntryHook : nullptr;
+    g_crNpcMotionHook = on ? npcMotionHook : nullptr;
+    g_crModelCalcHook = on ? modelCalcHook : nullptr;
+    g_crBckEntryHook = on ? bckEntryHook : nullptr;
+    if (!on) {
+        actorMorfs().clear();
+        actorBases().clear();
+        actorPoses().clear();
+    }
+    return 0;
+}
+
 constexpr int kPrivCount = 16;
 
 dRes_info_c *privInfos() {
@@ -1260,6 +2369,27 @@ int openCourageApiActorClass(lua_State *L) {
     lua::setFunction(L, "id_of", classIdOf);
     lua::setFunction(L, "state", classState);
     lua::setFunction(L, "hit", classHit);
+    lua::setFunction(L, "anim_state", classAnimState);
+    lua::setFunction(L, "aux_anim_states", classAuxAnimStates);
+    lua::setFunction(L, "pose_state", classPoseState);
+    lua::setFunction(L, "transform_drive", classTransformDrive);
+    lua::setFunction(L, "npc_motion_state", classNpcMotionState);
+    lua::setFunction(L, "npc_motion_drive", classNpcMotionDrive);
+    lua::setFunction(L, "pose_drive", classPoseDrive);
+    lua::setFunction(L, "aux_anim_drive", classAuxAnimDrive);
+    lua::setFunction(L, "event_partners", classEventPartners);
+    lua::setFunction(L, "anim_drive", classAnimDrive);
+    lua::setFunction(L, "capture_anims", classCaptureAnims);
+    lua::setFunction(L, "scan_actors", classScanActors);
+    lua::setFunction(L, "drain_hits", classDrainHits);
+    lua::setFunction(L, "inject_hit", classInjectHit);
+    lua::setFunction(L, "stage_flags_get", classStageFlagsGet);
+    lua::setFunction(L, "stage_flags_set", classStageFlagsSet);
+    lua::setFunction(L, "set_enemy_targets", classSetEnemyTargets);
+    lua::setFunction(L, "hook_stats", classHookStats);
+    lua::setFunction(L, "set_npc_look_targets", classSetNpcLookTargets);
+    lua::setFunction(L, "remove_actor", classRemoveActor);
+    lua::setFunction(L, "capture_hits", classCaptureHits);
     lua::setFunction(L, "link_blocking", classLinkBlocking);
     lua::setFunction(L, "link_react", classLinkReact);
     lua::setFunction(L, "carried", classCarried);

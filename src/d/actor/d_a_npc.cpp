@@ -343,7 +343,16 @@ void daNpcT_MotionSeqMngr_c::initialize() {
     mEndSequence = false;
 }
 
+#if PLATFORM_PC && CR_MODDING
+void (*g_crNpcMotionHook)(daNpcT_MotionSeqMngr_c*) = NULL;
+#endif
+
 int daNpcT_MotionSeqMngr_c::play(u16 i_loopNo, int* o_motionNo_p, f32* o_morfFrm_p) {
+#if PLATFORM_PC && CR_MODDING
+    if (g_crNpcMotionHook != NULL) {
+        g_crNpcMotionHook(this);
+    }
+#endif
     int ret = 0;
     JUT_ASSERT(471, NULL != o_motionNo_p);
     JUT_ASSERT(472, NULL != o_morfFrm_p);
