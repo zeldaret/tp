@@ -56,6 +56,9 @@ struct ActorClassDef {
     f32 colRadius = 40.0f;
     f32 colHeight = 120.0f;
     f32 colOffsetY = 0.0f;
+    bool hasCarry = false;
+    f32 carryDist = 42.0f;
+    f32 carryOffY = 100.0f;
     bool alive = false;
     std::vector<fpc_ProcID> spawned;
 };
@@ -150,6 +153,11 @@ public:
     int execute() {
         if (ActorClassDef *def = classOf(parameters & kClassMask)) {
             callRef(*def, def->refExecute, this, mStateRef, false, "ActorClass on_execute");
+            if (def->hasCarry) {
+                attention_info.position.x = current.pos.x;
+                attention_info.position.y = current.pos.y + def->carryOffY;
+                attention_info.position.z = current.pos.z;
+            }
             if (mHasCyl) {
                 cXyz center(current.pos.x, current.pos.y + def->colOffsetY, current.pos.z);
                 mCyl.SetC(center);
@@ -213,6 +221,12 @@ int daLuaActor_c::create() {
         mCyl.Set(l_luaCylSrc);
         mCyl.SetStts(&mStts);
         mHasCyl = true;
+    }
+
+    if (def->hasCarry) {
+        cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);
+        attention_info.distances[fopAc_attn_CARRY_e] = static_cast<u8>(std::min(255.0f, def->carryDist));
+        fopAcM_OnCarryType(this, fopAcM_CARRY_LIGHT);
     }
 
     tevStr.room_no = fopAcM_GetRoomNo(this);
@@ -279,6 +293,18 @@ int classDefine(lua_State *L) {
             lua_pop(L, 1);
         }
         def.hasCull = true;
+    }
+    lua_pop(L, 1);
+
+    lua_getfield(L, 1, "carry");
+    if (lua_istable(L, -1)) {
+        def.hasCarry = true;
+        lua_getfield(L, -1, "distance");
+        def.carryDist = static_cast<f32>(luaL_optnumber(L, -1, 42.0));
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "offset_y");
+        def.carryOffY = static_cast<f32>(luaL_optnumber(L, -1, 100.0));
+        lua_pop(L, 1);
     }
     lua_pop(L, 1);
 
@@ -425,6 +451,12 @@ int classState(lua_State *L) {
         lua_pushnil(L);
     else
         lua_rawgeti(L, LUA_REGISTRYINDEX, actor->mStateRef);
+    return 1;
+}
+
+int classCarried(lua_State *L) {
+    daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.carried");
+    lua_pushboolean(L, fopAcM_checkCarryNow(actor) != 0);
     return 1;
 }
 
@@ -1125,7 +1157,7 @@ int openCourageApiActorClass(lua_State *L) {
         ModuleRegistry::instance().registerModule(&ActorClassModule::instance());
         registered = true;
     }
-    lua_createtable(L, 0, 10);
+    lua_createtable(L, 0, 12);
     lua::setFunction(L, "define", classDefine);
     lua::setFunction(L, "spawn", classSpawn);
     lua::setFunction(L, "find", classFind);
@@ -1134,6 +1166,7 @@ int openCourageApiActorClass(lua_State *L) {
     lua::setFunction(L, "id_of", classIdOf);
     lua::setFunction(L, "state", classState);
     lua::setFunction(L, "hit", classHit);
+    lua::setFunction(L, "carried", classCarried);
     lua::setFunction(L, "shadow", classShadow);
     lua::setFunction(L, "shadow_add", classShadowAdd);
     lua_setreadonly(L, -1, true);
