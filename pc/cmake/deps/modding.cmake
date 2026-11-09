@@ -163,7 +163,7 @@ else()
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${CMAKE_BINARY_DIR}/augment.bin"
                 "$<TARGET_FILE_DIR:courage>/augment.bin"
-            COMMENT "Copying augment.bin to bundle MacOS dir"
+            COMMENT "Copying augment.bin next to the executable"
             VERBATIM
         )
         if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
