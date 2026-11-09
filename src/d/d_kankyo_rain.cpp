@@ -13,6 +13,10 @@
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 static void vectle_calc(DOUBLE_POS* i_pos, cXyz* o_out) {
     double s = sqrt(i_pos->x * i_pos->x + i_pos->y * i_pos->y + i_pos->z * i_pos->z);
 
@@ -3268,7 +3272,26 @@ void dKyr_drawSibuki(Mtx drawMtx, u8** tex) {
         alpha = 200.0f;
     }
 
+#if PLATFORM_PC
+    static u32 splashSeed = 1;
+    const bool replay = cr::interp::isReplayDraw();
+    if (!replay) {
+        splashSeed = (u32)(cM_rnd() * 16777216.0f) | 1;
+    }
+    u32 splashState = splashSeed;
+    auto splashRnd = [&splashState]() {
+        splashState ^= splashState << 13;
+        splashState ^= splashState >> 17;
+        splashState ^= splashState << 5;
+        return (splashState & 0xFFFFFF) / 16777216.0f;
+    };
+
+    if (!replay) {
+        cLib_addCalc(&rain_packet->mSibukiAlpha, alpha, 0.2f, 30.0f, 0.001f);
+    }
+#else
     cLib_addCalc(&rain_packet->mSibukiAlpha, alpha, 0.2f, 30.0f, 0.001f);
+#endif
     dKy_set_eyevect_calc(camera, &eyevect, 7000.0f, 4000.0f);
     cXyz camdir;
     dKyr_get_vectle_calc(&camera->view.lookat.eye, &camera->view.lookat.center, &camdir);
@@ -3325,12 +3348,21 @@ void dKyr_drawSibuki(Mtx drawMtx, u8** tex) {
 
     for (int i = 0; i < g_env_light.raincnt >> 1; i++) {
         cXyz pos[4];
+#if PLATFORM_PC
+        f32 size = scale * (15.0f + splashRnd() * 10.0f);
+        cXyz sp20;
+
+        f32 local_x = 3600.0f * (splashRnd() - 0.5f) * 2.0f;
+        f32 local_y = 1500.0f * (splashRnd() - 0.5f) * 2.0f;
+        f32 local_z = 3600.0f * (splashRnd() - 0.5f) * 2.0f;
+#else
         f32 size = scale * (15.0f + cM_rndF(10.0f));
         cXyz sp20;
 
         f32 local_x = cM_rndFX(3600.0f);
         f32 local_y = cM_rndFX(1500.0f);
         f32 local_z = cM_rndFX(3600.0f);
+#endif
 
         sp20.x = eyevect.x + local_x;
         sp20.y = eyevect.y + local_y;

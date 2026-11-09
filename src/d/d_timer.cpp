@@ -23,6 +23,10 @@
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
+
 static int dTimer_createStart2D(s32 param_0, u16 param_1);
 
 int dTimer_c::_create() {
@@ -1350,6 +1354,12 @@ void dDlst_TimerScrnDraw_c::draw() {
 
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
 
+#if PLATFORM_PC
+    const bool advance = !cr::interp::isReplayDraw();
+#else
+    const bool advance = true;
+#endif
+
     f32 temp = (f32)g_drawHIO.mMiniGame.mGetInTextAlphaFrames +
                ((f32)g_drawHIO.mMiniGame.mGetInTextWaitFrames + 60.0f);
 
@@ -1358,18 +1368,24 @@ void dDlst_TimerScrnDraw_c::draw() {
             f32 var_f29 = 1.0f;
 
             if (m_getin_info[i].bck_frame < 60.0f) {
-                m_getin_info[i].bck_frame += g_drawHIO.mMiniGame.mGetInTextAnimSpeed;
-                if (m_getin_info[i].bck_frame > 60.0f) {
-                    m_getin_info[i].bck_frame = 60.0f;
+                if (advance) {
+                    m_getin_info[i].bck_frame += g_drawHIO.mMiniGame.mGetInTextAnimSpeed;
+                    if (m_getin_info[i].bck_frame > 60.0f) {
+                        m_getin_info[i].bck_frame = 60.0f;
+                    }
                 }
 
                 playBckAnimation(m_getin_info[i].bck_frame);
             } else if (m_getin_info[i].bck_frame < g_drawHIO.mMiniGame.mGetInTextWaitFrames + 60.0f)
             {
-                m_getin_info[i].bck_frame++;
+                if (advance) {
+                    m_getin_info[i].bck_frame++;
+                }
                 playBckAnimation(60.0f);
             } else if (m_getin_info[i].bck_frame < temp) {
-                m_getin_info[i].bck_frame++;
+                if (advance) {
+                    m_getin_info[i].bck_frame++;
+                }
                 playBckAnimation(60.0f);
 
                 var_f29 = acc(g_drawHIO.mMiniGame.mGetInTextAlphaFrames,
@@ -1378,6 +1394,9 @@ void dDlst_TimerScrnDraw_c::draw() {
 
             mpGetInParent->setAlphaRate(var_f29);
 
+#if PLATFORM_PC
+            cr::interp::setDrawScope(i);
+#endif
             if (g_drawHIO.mMiniGame.mGetInTextLocation == 1) {
                 mpGetInRoot->translate(m_getin_info[i].pos_x + g_drawHIO.mMiniGame.mGetInTextPosX,
                                        m_getin_info[i].pos_y + g_drawHIO.mMiniGame.mGetInTextPosY);
@@ -1396,6 +1415,9 @@ void dDlst_TimerScrnDraw_c::draw() {
             mpGetInRoot->scale(g_drawHIO.mMiniGame.mGetInTextSizeX,
                                g_drawHIO.mMiniGame.mGetInTextSizeY);
             mpGetInScreen->draw(0.0f, 0.0f, graf_ctx);
+#if PLATFORM_PC
+            cr::interp::clearDrawScope();
+#endif
 
             if (m_getin_info[i].pikari_frame > 0.0f) {
                 drawPikari(i);
@@ -1553,6 +1575,11 @@ void dDlst_TimerScrnDraw_c::drawPikari(int i_no) {
         var_f26 += temp_f24;
     }
 
+#if PLATFORM_PC
+    if (cr::interp::isReplayDraw()) {
+        return;
+    }
+#endif
     m_getin_info[i_no].pikari_frame = frame;
 }
 
