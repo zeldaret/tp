@@ -624,11 +624,41 @@ bool renderingDAmap_c::isSwitch(dDrawPath_c::group_class const* i_group) {
 
 void renderingDAmap_c::draw() {
 #if PLATFORM_PC
-    if (mIsDraw && cr::interp::isReplayDraw()) {
+    const f32 savedPosX = mPosX;
+    const f32 savedPosZ = mPosZ;
+    const f32 savedCmPerTexel = mCmPerTexel;
+    const f32 savedWidth = field_0x8;
+    const f32 savedHeight = field_0xc;
+
+    const float cur[4] = {mPosX, mPosZ, mCmPerTexel, 0.0f};
+    float out[4];
+    bool moved = false;
+    if (savedCmPerTexel > 0.0f && cr::interp::resolveSequenced(3, cur, out, 100.0f, 2) && out[2] > 0.0f) {
+        moved = out[0] != cur[0] || out[1] != cur[1] || out[2] != cur[2];
+        const f32 ratio = out[2] / savedCmPerTexel;
+        mPosX = out[0];
+        mPosZ = out[1];
+        mCmPerTexel = out[2];
+        field_0x8 = savedWidth * ratio;
+        field_0xc = savedHeight * ratio;
+    }
+
+    if (mIsDraw && cr::interp::isReplayDraw() && !moved) {
         return;
     }
-#endif
+
+    cr::interp::setMatrixInterpSuppressed(true);
     renderingMap();
+    cr::interp::setMatrixInterpSuppressed(false);
+
+    mPosX = savedPosX;
+    mPosZ = savedPosZ;
+    mCmPerTexel = savedCmPerTexel;
+    field_0x8 = savedWidth;
+    field_0xc = savedHeight;
+#else
+    renderingMap();
+#endif
     mIsDraw = true;
 }
 
