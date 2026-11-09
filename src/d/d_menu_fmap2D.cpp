@@ -1845,32 +1845,51 @@ void dMenu_Fmap2DBack_c::calcBlink() {
                                  t * (g_fmapHIO.mMapBlink[i + 1].mUnselectedRegion.mBlinkSpeed -
                                       g_fmapHIO.mMapBlink[i].mUnselectedRegion.mBlinkSpeed);
 
-    field_0x1218++;
-    if (field_0x1218 >= selected_blink_speed) {
-        field_0x1218 = 0;
+#if PLATFORM_PC
+    if (!cr::interp::isReplayDraw())
+#endif
+    {
+        field_0x1218++;
+        if (field_0x1218 >= selected_blink_speed) {
+            field_0x1218 = 0;
+        }
+
+        field_0x121a++;
+        if (field_0x121a >= unselected_blink_speed) {
+            field_0x121a = 0;
+        }
     }
 
-    field_0x121a++;
-    if (field_0x121a >= unselected_blink_speed) {
-        field_0x121a = 0;
+    f32 selected_frame = field_0x1218;
+    f32 unselected_frame = field_0x121a;
+#if PLATFORM_PC
+    const f32 lag = 1.0f - cr::interp::drawAlpha();
+    selected_frame -= lag;
+    if (selected_frame < 0.0f) {
+        selected_frame += selected_blink_speed;
     }
+    unselected_frame -= lag;
+    if (unselected_frame < 0.0f) {
+        unselected_frame += unselected_blink_speed;
+    }
+#endif
 
     f32 t_selected = 0.0f;
     f32 t_unselected = 0.0f;
 
     if (selected_blink_speed > 0.0f) {
-        if (field_0x1218 < selected_blink_speed * 0.5f) {
-            t_selected = field_0x1218 / (selected_blink_speed * 0.5f);
+        if (selected_frame < selected_blink_speed * 0.5f) {
+            t_selected = selected_frame / (selected_blink_speed * 0.5f);
         } else {
-            t_selected = (selected_blink_speed - field_0x1218) / (selected_blink_speed * 0.5f);
+            t_selected = (selected_blink_speed - selected_frame) / (selected_blink_speed * 0.5f);
         }
     }
 
     if (unselected_blink_speed > 0.0f) {
-        if (field_0x121a < unselected_blink_speed * 0.5f) {
-            t_unselected = field_0x121a / (unselected_blink_speed * 0.5f);
+        if (unselected_frame < unselected_blink_speed * 0.5f) {
+            t_unselected = unselected_frame / (unselected_blink_speed * 0.5f);
         } else {
-            t_unselected = (unselected_blink_speed - field_0x121a) / (unselected_blink_speed * 0.5f);
+            t_unselected = (unselected_blink_speed - unselected_frame) / (unselected_blink_speed * 0.5f);
         }
     }
 

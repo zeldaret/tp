@@ -113,20 +113,18 @@ namespace {
         rInfo.setEffectMtx(effect);
     }
 
-    bool relightMaterial(State& rState, J3DMaterial* pMaterial, const Mtx& rXform) {
+    void relightMaterial(State& rState, J3DMaterial* pMaterial, const Mtx& rXform) {
         J3DColorBlock* pBlock = pMaterial->getColorBlock();
         if (pBlock == nullptr) {
-            return false;
+            return;
         }
 
-        bool found = false;
         for (u32 i = 0; i < 8; i++) {
             J3DLightObj* pLight = pBlock->getLight(i);
             if (pLight == nullptr) {
                 continue;
             }
 
-            found = true;
             J3DLightInfo* pInfo = pLight->getLightInfo();
             if (!rState.tex.lightsApplied.insert(pInfo).second) {
                 continue;
@@ -144,7 +142,6 @@ namespace {
             pInfo->mLightDirection.y = rXform[1][0] * dir.x + rXform[1][1] * dir.y + rXform[1][2] * dir.z;
             pInfo->mLightDirection.z = rXform[2][0] * dir.x + rXform[2][1] * dir.y + rXform[2][2] * dir.z;
         }
-        return found;
     }
 
     bool applyWaterMaterial(State& rState, J3DModel* pModel, u16 index) {
@@ -510,8 +507,8 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<
         if (lerpMaterialColors(rState, pModel, pMaterial)) {
             materialChanged = true;
         }
-        if (relight && relightMaterial(rState, pMaterial, lightXform)) {
-            materialChanged = true;
+        if (relight) {
+            relightMaterial(rState, pMaterial, lightXform);
         }
 
         if (materialChanged) {
