@@ -1,4 +1,4 @@
-#include "cr/menu/menu_model.hpp"
+#include "cr/core/settings/catalog.hpp"
 #include "cr/ui/bridge/module.hpp"
 #include "cr/ui/bridge/settings_json.hpp"
 
@@ -18,19 +18,11 @@ namespace cr::ui::bridge {
             return "";
         }
 
-        const void *targetOf(const MenuOption &option) {
-            if (option.boolPtr != nullptr)
-                return option.boolPtr;
-            if (option.valuePtr != nullptr)
-                return option.valuePtr;
-            return option.fvaluePtr;
-        }
-
         std::optional<Json> optionJson(const MenuOption &option) {
             if (option.target == MenuTarget::Native)
                 return std::nullopt;
 
-            const settings::Entry *entry = settings::findByTarget(targetOf(option));
+            const settings::Entry *entry = settings::findByTarget(option.valueAddress());
             if (entry == nullptr)
                 return std::nullopt;
 
@@ -98,7 +90,7 @@ namespace cr::ui::bridge {
         private:
             static Json schema(const Json &) {
                 Json categories = Json::array();
-                for (const MenuItem &item: cr::menu::rootItems()) {
+                for (const MenuItem &item: settings::rootItems()) {
                     const auto *category = std::get_if<MenuCategory>(&item);
                     if (category == nullptr || category->target == MenuTarget::Native)
                         continue;

@@ -58,9 +58,7 @@ void dMenu_Slider::draw(f32 alphaRate) {
 static bool sCommittingOption = false;
 
 static void commitOption(const MenuOption& opt, float newVal) {
-    const void* target = opt.boolPtr  ? static_cast<const void*>(opt.boolPtr)
-                       : opt.valuePtr ? static_cast<const void*>(opt.valuePtr)
-                                      : static_cast<const void*>(opt.fvaluePtr);
+    const void* target = opt.valueAddress();
     if (target != nullptr) {
         sCommittingOption = true;
         cr::settings::commit(target);
@@ -160,7 +158,7 @@ static bool setScreenPriorityWithFallback(J2DScreen* screen, const char* customR
 dMenuCust_Settings_c::dMenuCust_Settings_c(JKRArchive* i_archive, STControl* i_stick)
     : mpStick(i_stick)
 {
-    mNavStack.push_back({.categoryList = &cr::menu::nativeItems(),
+    mNavStack.push_back({.categoryList = &cr::settings::nativeItems(),
                          .categoryIdx = -1,
                          .cursorSlot = 0,
                          .scrollOffset = 0});

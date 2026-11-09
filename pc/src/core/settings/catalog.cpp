@@ -1,4 +1,4 @@
-#include "cr/menu/menu_model.hpp"
+#include "cr/core/settings/catalog.hpp"
 
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
@@ -17,7 +17,7 @@
 #include <rainfall/dev/overlay.h>
 #endif
 
-namespace cr::menu {
+namespace cr::settings {
 
 namespace {
 
@@ -587,4 +587,4 @@ const std::vector<MenuItem>& nativeItems() {
     return kNativeItems;
 }
 
-}  // namespace cr::menu
+}  // namespace cr::settings

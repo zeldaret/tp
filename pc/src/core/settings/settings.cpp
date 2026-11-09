@@ -1,9 +1,10 @@
 #include "cr/core/settings/settings.hpp"
 
+#include "cr/core/settings/catalog.hpp"
+
 #include "cr/core/config/config.hpp"
 #include "cr/core/config/input/input_config.hpp"
 #include "cr/core/config/qol_presets.hpp"
-#include "cr/menu/menu_model.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -54,10 +55,7 @@ namespace cr::settings {
         const MenuOption *findOption(const std::vector<MenuItem> &items, const void *target) {
             for (const MenuItem &item: items) {
                 if (const auto *option = std::get_if<MenuOption>(&item)) {
-                    const void *pointer = option->boolPtr != nullptr ? static_cast<const void *>(option->boolPtr)
-                                          : option->valuePtr != nullptr ? static_cast<const void *>(option->valuePtr)
-                                          : static_cast<const void *>(option->fvaluePtr);
-                    if (pointer == target)
+                    if (option->valueAddress() == target)
                         return option;
                 } else if (const auto *category = std::get_if<MenuCategory>(&item)) {
                     if (const MenuOption *found = findOption(category->contents, target))
@@ -68,7 +66,7 @@ namespace cr::settings {
         }
 
         const MenuOption *optionFor(const void *target) {
-            return target != nullptr ? findOption(cr::menu::rootItems(), target) : nullptr;
+            return target != nullptr ? findOption(rootItems(), target) : nullptr;
         }
 
         void applyRange(Entry &entry) {
