@@ -89,6 +89,10 @@ void applyVolume(float) {
     cr::audio::applyConfig();
 }
 
+void applyReverb(float) {
+    cr::audio::applyReverb();
+}
+
 void applyAudioMode(float) {
     Z2AudioMgr* mgr = Z2GetAudioMgr();
     if (mgr == nullptr)
@@ -260,6 +264,11 @@ const std::vector<MenuItem>& rootItems() {
                 .rawValues = {0, 1},
                 .valuePtr = &Config::audio.audio_mode.value,
                 .onChange = applyAudioMode}},
+            MenuOption{{
+                .label = "Reverb",
+                .description = "Room echo on music and sound effects",
+                .boolPtr = &Config::audio.reverb_enabled.value,
+                .onChange = applyReverb}},
         }},
         MenuCategory{"Controls", "Camera, sticks and sensitivity", {
             MenuCategory{"Camera", {

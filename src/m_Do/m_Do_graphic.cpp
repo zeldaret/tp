@@ -47,6 +47,7 @@
 #endif
 
 #ifdef PLATFORM_PC
+#include "cr/core/config/config.hpp"
 #include "rainfall/render/rf/render.hpp"
 bool g_inItem3DDrawMode = false;
 #endif
@@ -1334,7 +1335,15 @@ void mDoGph_gInf_c::bloom_c::draw() {
             GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE, GX_LO_OR);
             mDoGph_drawFilterQuad(2, 2);
             GXLoadTexObj(&auStack_c0, GX_TEXMAP0);
+            #if PLATFORM_PC
+            GXColor blendColor = mBlendColor;
+            blendColor.r = (u8)std::min(255, mBlendColor.r * Config::enhancements.bloom.value / 100);
+            blendColor.g = (u8)std::min(255, mBlendColor.g * Config::enhancements.bloom.value / 100);
+            blendColor.b = (u8)std::min(255, mBlendColor.b * Config::enhancements.bloom.value / 100);
+            GXSetTevColor(GX_TEVREG0, blendColor);
+            #else
             GXSetTevColor(GX_TEVREG0, mBlendColor);
+            #endif
             GXSetNumTevStages(1);
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
             GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);

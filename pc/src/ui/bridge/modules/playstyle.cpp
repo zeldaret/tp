@@ -9,8 +9,6 @@
 
 namespace cr::ui::bridge {
     namespace {
-        constexpr int kCreactFull = 0;
-        constexpr int kCreactDisabled = 2;
         constexpr float kOriginalHeight = 480.0f;
         constexpr float kMaxRenderScale = 6.0f;
 
@@ -43,7 +41,7 @@ namespace cr::ui::bridge {
                 applySetting("enhancements.qol_preset", static_cast<int>(vanilla ? QolPreset::Original : QolPreset::CourageReborn));
                 applySetting("display.frame_interpolation", !vanilla);
                 applySetting("display.fps_limit", vanilla ? 30 : 0);
-                applySetting("game.creact_mode", menuEnabled ? kCreactFull : kCreactDisabled);
+                applySetting("game.creact_mode", menuEnabled ? CREACT_FULL : CREACT_DISABLED);
 
                 Config::display.render_scale.value = vanilla ? 1.0f : nativeRenderScale();
                 Config::game.play_style_chosen.value = true;

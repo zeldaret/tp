@@ -221,7 +221,28 @@ namespace cr::ui {
         return host_->nextDeadlineSeconds();
     }
 
+    void Overlay::syncCreactMode() {
+        const int mode = ::Config::game.creact_mode.value;
+        if (mode == creactMode_)
+            return;
+        creactMode_ = mode;
+
+        if (mode == CREACT_DISABLED) {
+            if (!host_)
+                return;
+            if (phase() == Phase::Boot)
+                enterGame();
+            closeMenu();
+            close();
+            return;
+        }
+
+        if (!host_ && !config_.assetsRoot.empty() && !open(config_))
+            LOG_ERROR("creact overlay failed to open: {}", error());
+    }
+
     void Overlay::tick(float dt) {
+        syncCreactMode();
         if (!host_)
             return;
         syncSurfaceMetrics();

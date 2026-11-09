@@ -39,6 +39,7 @@
 #include "cr/utility/log.hpp"
 #include "cr/ui/saves.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/core/game_version.hpp"
 CR_FILENAME_LOGGER();
 #endif
 
@@ -1003,6 +1004,9 @@ dScnLogo_c::~dScnLogo_c() {
 }
 
 static int phase_0(dScnLogo_c* i_this) {
+#if PLATFORM_PC
+    cr::game::ApplyLanguage();
+#endif
     mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_blackColor);
     dComIfGp_particle_create();
 

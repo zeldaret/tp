@@ -32,6 +32,12 @@ enum BackendChoice {
     OPENGL   = 2
 };
 
+enum CreactMode {
+    CREACT_FULL      = 0,
+    CREACT_BOOT_SKIP = 1,
+    CREACT_DISABLED  = 2
+};
+
 /* Default Names */
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
@@ -292,14 +298,14 @@ struct AudioConfig {
     ConfigEntry<int> music_vol      = CONFIG_ENTRY("music_vol", 100);
     ConfigEntry<int> sfx_vol        = CONFIG_ENTRY("sfx_vol", 100);
     ConfigEntry<int> audio_mode     = CONFIG_ENTRY("audio_mode", 1);
-    ConfigEntry<int> reverb         = CONFIG_ENTRY("reverb", 0);
+    ConfigEntry<bool> reverb_enabled = CONFIG_ENTRY("reverb_enabled", true);
 
     auto entries() {
         return std::tie(
             music_vol, 
             sfx_vol, 
             audio_mode, 
-            reverb
+            reverb_enabled
         );
     }
 };

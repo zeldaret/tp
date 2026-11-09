@@ -20,6 +20,7 @@ static int ios_main(int argc, char *argv[]);
 
 #include <algorithm>
 
+#include "cr/audio/volume.hpp"
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -80,6 +81,17 @@ namespace {
 #else
         return true;
 #endif
+    }
+
+    const char *backendName(int choice) {
+        switch (choice) {
+            case BackendChoice::SDL3_GPU:
+                return "sdl3gpu";
+            case BackendChoice::OPENGL:
+                return "opengl";
+            default:
+                return "auto";
+        }
     }
 
     bool exitRequested() {
@@ -290,6 +302,10 @@ int main(int argc, char *argv[]) {
         Config::ParseConfig();
     }
 
+    if (config.backend.empty()) {
+        config.backend = backendName(Config::display.backend.value);
+    }
+
     const cr::assets::Readiness readiness = cr::assets::prepare(config.disc_location);
     if (readiness == cr::assets::Readiness::Failed) {
         LOG_ERROR("Asset setup failed.");
@@ -316,7 +332,7 @@ int main(int argc, char *argv[]) {
 #endif
 
 #if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
-    if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == 0) {
+    if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
         cr::ui::setup::begin();
     }
 #endif
@@ -326,12 +342,13 @@ int main(int argc, char *argv[]) {
     uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
     uiConfig.bundleCachePath = Paths::UserDirFolder(Config::paths.shader_cache) / "ui.bundle.qbc";
     const int creactMode = Config::game.creact_mode.value;
-    if (creactMode == 2) {
+    if (creactMode == CREACT_DISABLED) {
+        cr::ui::overlay().configure(uiConfig);
         cr::ui::enterGame();
     } else if (!cr::ui::overlay().open(uiConfig)) {
         LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
         cr::ui::enterGame();
-    } else if (creactMode == 1) {
+    } else if (creactMode == CREACT_BOOT_SKIP) {
         cr::ui::enterGame();
     } else {
         cr::ui::overlay().setVisible(true);
@@ -352,6 +369,7 @@ int main(int argc, char *argv[]) {
     }
 
     cr::game::ApplyLanguage();
+    cr::audio::applyReverb();
 
     if (!cr::dol::init(gameData.c_str())) {
         LOG_INFO("DOL assets failed to initialize..?");

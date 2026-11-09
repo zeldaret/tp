@@ -39,6 +39,8 @@ namespace cr::ui {
 
         bool open(const Config &config);
 
+        void configure(const Config &config) { config_ = config; }
+
         void close();
 
         void tick(float dt);
@@ -81,6 +83,8 @@ namespace cr::ui {
 
         void refreshFrameInterval();
 
+        void syncCreactMode();
+
         static void onGLPresent(int framebufferWidth, int framebufferHeight);
 
         static void onSwapchainPresent(void *commandBuffer, void *swapchainTexture, void *sceneTexture,
@@ -101,6 +105,7 @@ namespace cr::ui {
         float frameInterval_ = 1.0f / 60.0f;
         std::uintptr_t collectTexture_ = 0;
         bool visible_ = false;
+        int creactMode_ = -1;
 
         void (*chainedOnEvent_)(void *) = nullptr;
     };
