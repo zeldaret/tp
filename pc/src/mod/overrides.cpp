@@ -464,7 +464,7 @@ namespace cr::mod::overrides {
                 }
 
                 RarcFileEntry &entry = archive->fileEntries[found->second];
-                entry.data = std::move(data);
+                entry.SetOwned(std::move(data));
                 entry.dataSize = static_cast<std::uint32_t>(entry.data.size());
                 entry.typeFlags &= static_cast<std::uint8_t>(~(kEntryCompressed | kEntryYaz0));
                 mods.insert(source.modId);
