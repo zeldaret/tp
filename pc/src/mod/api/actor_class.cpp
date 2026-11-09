@@ -59,6 +59,9 @@ struct ActorClassDef {
     bool hasCarry = false;
     f32 carryDist = 42.0f;
     f32 carryOffY = 100.0f;
+    bool hasTarget = false;
+    f32 targetDist = 62.0f;
+    f32 targetOffY = 90.0f;
     bool alive = false;
     std::vector<fpc_ProcID> spawned;
 };
@@ -91,7 +94,7 @@ std::vector<int> &initRefs() {
 
 static dCcD_SrcCyl l_luaCylSrc = {
     {
-        {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x10}, 0x79}},
+        {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x43}, 0x79}},
         {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x0},
         {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x4},
         {0x0},
@@ -153,10 +156,12 @@ public:
     int execute() {
         if (ActorClassDef *def = classOf(parameters & kClassMask)) {
             callRef(*def, def->refExecute, this, mStateRef, false, "ActorClass on_execute");
-            if (def->hasCarry) {
+            if (def->hasCarry || def->hasTarget) {
                 attention_info.position.x = current.pos.x;
-                attention_info.position.y = current.pos.y + def->carryOffY;
+                const f32 offY = def->hasTarget ? def->targetOffY : def->carryOffY;
+                attention_info.position.y = current.pos.y + offY;
                 attention_info.position.z = current.pos.z;
+                eyePos = attention_info.position;
             }
             if (mHasCyl) {
                 cXyz center(current.pos.x, current.pos.y + def->colOffsetY, current.pos.z);
@@ -227,6 +232,12 @@ int daLuaActor_c::create() {
         cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);
         attention_info.distances[fopAc_attn_CARRY_e] = static_cast<u8>(std::min(255.0f, def->carryDist));
         fopAcM_OnCarryType(this, fopAcM_CARRY_LIGHT);
+    }
+
+    if (def->hasTarget) {
+        cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_BATTLE_e);
+        attention_info.distances[fopAc_attn_BATTLE_e] = static_cast<u8>(std::min(255.0f, def->targetDist));
+        health = 1;
     }
 
     tevStr.room_no = fopAcM_GetRoomNo(this);
@@ -304,6 +315,18 @@ int classDefine(lua_State *L) {
         lua_pop(L, 1);
         lua_getfield(L, -1, "offset_y");
         def.carryOffY = static_cast<f32>(luaL_optnumber(L, -1, 100.0));
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+
+    lua_getfield(L, 1, "target");
+    if (lua_istable(L, -1)) {
+        def.hasTarget = true;
+        lua_getfield(L, -1, "distance");
+        def.targetDist = static_cast<f32>(luaL_optnumber(L, -1, 62.0));
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "offset_y");
+        def.targetOffY = static_cast<f32>(luaL_optnumber(L, -1, 90.0));
         lua_pop(L, 1);
     }
     lua_pop(L, 1);
@@ -471,7 +494,61 @@ int classHit(lua_State *L) {
         lua_pushlightuserdata(L, hitter);
     else
         lua_pushboolean(L, 1);
+    cCcD_Obj *obj = actor->mCyl.GetTgHitObj();
+    lua_pushinteger(L, obj ? obj->GetAtAtp() : 1);
+    bool big = false;
+    if (hitter && fopAcM_GetName(hitter) == fpcNm_ALINK_e) {
+        switch (static_cast<daAlink_c *>(hitter)->mProcID) {
+        case daAlink_c::PROC_CUT_FINISH_JUMP_UP:
+        case daAlink_c::PROC_CUT_JUMP:
+        case daAlink_c::PROC_CUT_TURN:
+        case daAlink_c::PROC_CUT_TURN_MOVE:
+        case daAlink_c::PROC_CUT_DOWN:
+        case daAlink_c::PROC_CUT_HEAD:
+        case daAlink_c::PROC_CUT_LARGE_JUMP:
+            big = true;
+            break;
+        default:
+            break;
+        }
+    }
+    lua_pushboolean(L, big);
+    return 3;
+}
+
+int classLinkBlocking(lua_State *L) {
+    const f32 sx = static_cast<f32>(luaL_checknumber(L, 1));
+    const f32 sz = static_cast<f32>(luaL_checknumber(L, 2));
+    daAlink_c *link = dComIfGp_getLinkPlayer() ? daAlink_getAlinkActorClass() : nullptr;
+    bool blocking = false;
+    if (link) {
+        const s16 toSource = cM_atan2s(sx - link->current.pos.x, sz - link->current.pos.z);
+        const s16 diff = static_cast<s16>(toSource - link->shape_angle.y);
+        blocking = link->checkUpperGuardAnime() && diff > -0x3000 && diff < 0x3000;
+    }
+    lua_pushboolean(L, blocking);
     return 1;
+}
+
+int classLinkReact(lua_State *L) {
+    const f32 sx = static_cast<f32>(luaL_checknumber(L, 1));
+    const f32 sz = static_cast<f32>(luaL_checknumber(L, 2));
+    const bool large = lua_toboolean(L, 3) != 0;
+    const int amount = static_cast<int>(luaL_optinteger(L, 4, 0));
+    daAlink_c *link = dComIfGp_getLinkPlayer() ? daAlink_getAlinkActorClass() : nullptr;
+    if (!link)
+        return 0;
+    const s16 toSource = cM_atan2s(sx - link->current.pos.x, sz - link->current.pos.z);
+    if (amount > 0)
+        link->setDamagePoint(amount, FALSE, TRUE, 0);
+    if (large) {
+        link->field_0x311e = static_cast<s16>(toSource + 0x8000);
+        link->procCoLargeDamageInit(-5, TRUE, 0, 0, nullptr, 0);
+    } else {
+        link->field_0x3102 = toSource;
+        link->procDamageInit(nullptr, TRUE);
+    }
+    return 0;
 }
 
 int classShadow(lua_State *L) {
@@ -980,9 +1057,26 @@ int modelLinkTev(lua_State *L) {
     lua_pushinteger(L, link->tevStr.TevColor.r);
     lua_pushinteger(L, link->tevStr.TevColor.g);
     lua_pushinteger(L, link->tevStr.TevColor.b);
-    lua_pushinteger(L, link->tevStr.TevKColor.r);
-    lua_pushinteger(L, link->tevStr.TevKColor.g);
-    lua_pushinteger(L, link->tevStr.TevKColor.b);
+    int kr = link->tevStr.TevKColor.r, kg = link->tevStr.TevKColor.g, kb = link->tevStr.TevKColor.b;
+    if (link->mDamageTimer != 0 && !link->checkMagicArmorNoDamage() && !link->checkFreezeDamage()) {
+        const int t = link->mDamageTimer + link->mDamageColorTime;
+        const auto &d = link->mpHIO->mDamage.m;
+        int r, g, b;
+        if (t > 32) {
+            r = d.mDamageR0; g = d.mDamageG0; b = d.mDamageB0;
+        } else if (t > 16) {
+            r = d.mDamageR1; g = d.mDamageG1; b = d.mDamageB1;
+        } else {
+            r = d.mDamageR2; g = d.mDamageG2; b = d.mDamageB2;
+        }
+        const f32 k = fabsf(cM_ssin(t * 0x800));
+        kr = static_cast<int>(r * k);
+        kg = static_cast<int>(g * k);
+        kb = static_cast<int>(b * k);
+    }
+    lua_pushinteger(L, kr);
+    lua_pushinteger(L, kg);
+    lua_pushinteger(L, kb);
     return 6;
 }
 
@@ -1166,6 +1260,8 @@ int openCourageApiActorClass(lua_State *L) {
     lua::setFunction(L, "id_of", classIdOf);
     lua::setFunction(L, "state", classState);
     lua::setFunction(L, "hit", classHit);
+    lua::setFunction(L, "link_blocking", classLinkBlocking);
+    lua::setFunction(L, "link_react", classLinkReact);
     lua::setFunction(L, "carried", classCarried);
     lua::setFunction(L, "shadow", classShadow);
     lua::setFunction(L, "shadow_add", classShadowAdd);
