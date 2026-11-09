@@ -73,6 +73,9 @@ public:
     void iconScaleAnmInit(f32, f32, u8);
     bool iconScaleAnm();
     void buttonIconScreenInit();
+#if PLATFORM_PC
+    void updateStickPos();
+#endif
     void setAButtonString(u32);
     void setBButtonString(u32);
     void setCButtonString(u32);
@@ -179,6 +182,8 @@ public:
     /* 0xDDA */ u8 field_0xdda;
 #if PLATFORM_PC
     J2DPane* mpButtonsParent;
+    J2DPane* mpStickPane;
+    f32 mStickBaseX;
 #endif
 };
 
