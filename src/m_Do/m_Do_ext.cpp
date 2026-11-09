@@ -124,12 +124,12 @@ int mDoExt_baseAnm::initPlay(s16 i_frameMax, int i_attribute, f32 i_rate, s16 i_
     return 1;
 }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
 void (*g_crBaseAnmHook)(mDoExt_baseAnm*) = NULL;
 #endif
 
 int mDoExt_baseAnm::play() {
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crBaseAnmHook != NULL) {
         g_crBaseAnmHook(this);
     }
@@ -247,13 +247,13 @@ void dummy4(J3DModel* i_model, void* i_bxa, bool i_modify) {
     JUT_ASSERT(0, (i_modify || isCurrentSolidHeap()) && i_model != NULL && i_bxa != NULL);
 }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
 void (*g_crBckEntryHook)(mDoExt_bckAnm*, f32*) = NULL;
 void (*g_crModelCalcHook)(J3DModel*) = NULL;
 #endif
 
 void mDoExt_bckAnm::entry(J3DModelData* i_modelData, f32 i_frame) {
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crBckEntryHook != NULL) {
         g_crBckEntryHook(this, &i_frame);
     }
@@ -348,7 +348,7 @@ void mDoExt_modelUpdate(J3DModel* i_model) {
         i_model->lock();
     }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crModelCalcHook != NULL) {
         g_crModelCalcHook(i_model);
     }
@@ -372,7 +372,7 @@ void mDoExt_modelUpdateDL(J3DModel* i_model) {
         i_model->lock();
     }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crModelCalcHook != NULL) {
         g_crModelCalcHook(i_model);
     }
@@ -380,12 +380,12 @@ void mDoExt_modelUpdateDL(J3DModel* i_model) {
     i_model->viewCalc();
 }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
 void (*g_crModelEntryHook)(J3DModel*) = NULL;
 #endif
 
 void mDoExt_modelEntryDL(J3DModel* i_model) {
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crModelEntryHook != NULL) {
         g_crModelEntryHook(i_model);
     }
@@ -1313,12 +1313,12 @@ void mDoExt_morf_c::setMorf(f32 i_morf) {
     mPrevMorf = mCurMorf;
 }
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
 void (*g_crMorfHook)(mDoExt_morf_c*) = NULL;
 #endif
 
 void mDoExt_morf_c::frameUpdate() {
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     if (g_crMorfHook != NULL) {
         g_crMorfHook(this);
     }

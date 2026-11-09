@@ -5,7 +5,7 @@
 
 #include "f_pc/f_pc_profile_lst.h"
 
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
 extern actor_process_profile_definition g_profile_LUA_ACTOR;
 #endif
 
@@ -802,7 +802,7 @@ process_profile_definition* g_fpcPfLst_ProfileList[] = {
     (process_profile_definition*)&g_profile_TIMER,
     (process_profile_definition*)&g_profile_METER2,
     (process_profile_definition*)&g_profile_GAMEOVER,
-#if PLATFORM_PC && CR_MODDING
+#if PC_MOD
     (process_profile_definition*)&g_profile_LUA_ACTOR,
 #endif
     NULL,

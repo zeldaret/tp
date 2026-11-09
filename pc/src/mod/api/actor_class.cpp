@@ -468,10 +468,47 @@ int classSpawn(lua_State *L) {
     return 1;
 }
 
+namespace {
+fopAc_ac_c *checkLuaActor(lua_State *L, int index, const char *what);
+}
+
+int classFind(lua_State *L);
+int classFindAny(lua_State *L);
+int classIdOf(lua_State *L);
+int classDelete(lua_State *L);
+int classState(lua_State *L);
+int classCarried(lua_State *L);
+int classHit(lua_State *L);
+int classLinkBlocking(lua_State *L);
+int classLinkReact(lua_State *L);
+int classShadow(lua_State *L);
+int classShadowAdd(lua_State *L);
+int classScanActors(lua_State *L);
+int classDrainHits(lua_State *L);
+int classHookStats(lua_State *L);
+int classSetNpcLookTargets(lua_State *L);
+int classSetEnemyTargets(lua_State *L);
+int classStageFlagsGet(lua_State *L);
+int classStageFlagsSet(lua_State *L);
+int classRemoveActor(lua_State *L);
+int classInjectHit(lua_State *L);
+int classCaptureHits(lua_State *L);
+int classAnimState(lua_State *L);
+int classAnimDrive(lua_State *L);
+int classAuxAnimStates(lua_State *L);
+int classAuxAnimDrive(lua_State *L);
+int classNpcMotionState(lua_State *L);
+int classNpcMotionDrive(lua_State *L);
+int classTransformDrive(lua_State *L);
+int classPoseState(lua_State *L);
+int classPoseDrive(lua_State *L);
+int classCaptureAnims(lua_State *L);
+int classEventPartners(lua_State *L);
+
 int classFind(lua_State *L) {
     const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
-    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
-    if (actor == nullptr || fopAcM_GetName(actor) != fpcNm_LUA_ACTOR_e)
+    fopAc_ac_c *actor = cr::mod::api::ActorClassManager::instance().findActor(id);
+    if (actor == nullptr)
         lua_pushnil(L);
     else
         lua_pushlightuserdata(L, actor);
@@ -490,13 +527,8 @@ int classFindAny(lua_State *L) {
 
 int classIdOf(lua_State *L) {
     void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.id_of");
-    if (!p || !cr::mod::gameReady() || !fopAc_IsActor(p)) {
-        lua_pushnil(L);
-        return 1;
-    }
-    auto *actor = static_cast<fopAc_ac_c *>(p);
-    const fpc_ProcID id = fopAcM_GetID(actor);
-    if (fopAcM_SearchByID(id) != actor)
+    const fpc_ProcID id = cr::mod::api::ActorClassManager::instance().getId(static_cast<fopAc_ac_c *>(p));
+    if (id == fpcM_ERROR_PROCESS_ID_e)
         lua_pushnil(L);
     else
         lua_pushnumber(L, static_cast<double>(id));
@@ -505,9 +537,7 @@ int classIdOf(lua_State *L) {
 
 int classDelete(lua_State *L) {
     const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
-    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
-    if (actor != nullptr && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e)
-        fopAcM_delete(actor);
+    cr::mod::api::ActorClassManager::instance().deleteActor(id);
     return 0;
 }
 
@@ -534,40 +564,23 @@ int classState(lua_State *L) {
 
 int classCarried(lua_State *L) {
     daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.carried");
-    lua_pushboolean(L, fopAcM_checkCarryNow(actor) != 0);
+    lua_pushboolean(L, cr::mod::api::ActorClassManager::instance().isCarried(actor));
     return 1;
 }
 
 int classHit(lua_State *L) {
     daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.hit");
-    if (!actor->mHasCyl || !actor->mCyl.ChkTgHit()) {
+    cr::mod::api::LuaHitInfo hit;
+    if (!cr::mod::api::ActorClassManager::instance().getHitInfo(actor, hit)) {
         lua_pushnil(L);
         return 1;
     }
-    fopAc_ac_c *hitter = actor->mCyl.GetTgHitAc();
-    if (hitter)
-        lua_pushlightuserdata(L, hitter);
+    if (hit.hitter)
+        lua_pushlightuserdata(L, hit.hitter);
     else
         lua_pushboolean(L, 1);
-    cCcD_Obj *obj = actor->mCyl.GetTgHitObj();
-    lua_pushinteger(L, obj ? obj->GetAtAtp() : 1);
-    bool big = false;
-    if (hitter && fopAcM_GetName(hitter) == fpcNm_ALINK_e) {
-        switch (static_cast<daAlink_c *>(hitter)->mProcID) {
-        case daAlink_c::PROC_CUT_FINISH_JUMP_UP:
-        case daAlink_c::PROC_CUT_JUMP:
-        case daAlink_c::PROC_CUT_TURN:
-        case daAlink_c::PROC_CUT_TURN_MOVE:
-        case daAlink_c::PROC_CUT_DOWN:
-        case daAlink_c::PROC_CUT_HEAD:
-        case daAlink_c::PROC_CUT_LARGE_JUMP:
-            big = true;
-            break;
-        default:
-            break;
-        }
-    }
-    lua_pushboolean(L, big);
+    lua_pushinteger(L, hit.damage);
+    lua_pushboolean(L, hit.isHeavy);
     return 3;
 }
 
@@ -648,62 +661,164 @@ struct FxKeyed {
 std::vector<FxLive> g_fxLive;
 std::unordered_map<unsigned long long, FxKeyed> g_fxKeyed;
 
-class ActorClassModule : public cr::mod::IModModule {
-public:
-    static ActorClassModule &instance() {
-        static ActorClassModule s;
-        return s;
-    }
+void restoreSwap();
+void cleanupStaleActors();
+void clearAllSyncState();
+void setAnimCaptureHooks(bool on);
+void setHitCaptureHook(bool on);
 
-    void onModUnload(std::string_view modId) override {
-        lua_State *L = petrichor::lua_state();
-        for (ActorClassDef &def : classes()) {
-            if (!def.alive || def.modId != modId)
-                continue;
-            if (cr::mod::gameReady()) {
-                for (fpc_ProcID id : def.spawned) {
-                    fopAc_ac_c *actor = fopAcM_SearchByID(id);
-                    if (actor && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e)
-                        fopAcM_delete(actor);
-                }
+} // namespace
+
+namespace cr::mod::api {
+
+ActorClassManager &ActorClassManager::instance() {
+    static ActorClassManager s;
+    return s;
+}
+
+void ActorClassManager::enableAnimCapture(bool enable) {
+    m_animCaptureEnabled = enable;
+    setAnimCaptureHooks(enable);
+}
+
+void ActorClassManager::enableHitCapture(bool enable) {
+    m_hitCaptureEnabled = enable;
+    setHitCaptureHook(enable);
+}
+
+void ActorClassManager::clearSyncState() {
+    clearAllSyncState();
+}
+
+void ActorClassManager::onModUnload(std::string_view modId) {
+    lua_State *L = petrichor::lua_state();
+    for (ActorClassDef &def : classes()) {
+        if (!def.alive || def.modId != modId)
+            continue;
+        if (cr::mod::gameReady()) {
+            for (fpc_ProcID id : def.spawned) {
+                fopAc_ac_c *actor = fopAcM_SearchByID(id);
+                if (actor && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e)
+                    fopAcM_delete(actor);
             }
-            def.spawned.clear();
-            def.alive = false;
-            releaseRef(L, def.refHeap);
-            releaseRef(L, def.refCreate);
-            releaseRef(L, def.refExecute);
-            releaseRef(L, def.refDraw);
-            releaseRef(L, def.refDelete);
+        }
+        def.spawned.clear();
+        def.alive = false;
+        releaseRef(L, def.refHeap);
+        releaseRef(L, def.refCreate);
+        releaseRef(L, def.refExecute);
+        releaseRef(L, def.refDraw);
+        releaseRef(L, def.refDelete);
+    }
+}
+
+void ActorClassManager::onShutdown() {
+    enableAnimCapture(false);
+    enableHitCapture(false);
+    clearSyncState();
+}
+
+void ActorClassManager::onUpdate() {
+    restoreSwap();
+    cleanupStaleActors();
+
+    if (!cr::mod::gameReady())
+        return;
+    for (auto it = g_fxKeyed.begin(); it != g_fxKeyed.end();) {
+        if (--it->second.ttl > 0) {
+            ++it;
+            continue;
+        }
+        if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->second.localKey))
+            emitter->becomeInvalidEmitter();
+        it = g_fxKeyed.erase(it);
+    }
+    if (g_fxLive.empty())
+        return;
+    for (auto it = g_fxLive.begin(); it != g_fxLive.end();) {
+        if (--it->ttl > 0) {
+            ++it;
+            continue;
+        }
+        if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->key))
+            emitter->becomeInvalidEmitter();
+        it = g_fxLive.erase(it);
+    }
+}
+
+fopAc_ac_c *ActorClassManager::findActor(fpc_ProcID id) const {
+    if (!cr::mod::gameReady())
+        return nullptr;
+    fopAc_ac_c *actor = fopAcM_SearchByID(id);
+    return (actor && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e) ? actor : nullptr;
+}
+
+fpc_ProcID ActorClassManager::getId(fopAc_ac_c *actor) const {
+    if (!actor || !cr::mod::gameReady() || !fopAc_IsActor(actor))
+        return fpcM_ERROR_PROCESS_ID_e;
+    const fpc_ProcID id = fopAcM_GetID(actor);
+    return (fopAcM_SearchByID(id) == actor) ? id : fpcM_ERROR_PROCESS_ID_e;
+}
+
+bool ActorClassManager::deleteActor(fpc_ProcID id) {
+    fopAc_ac_c *actor = findActor(id);
+    if (actor != nullptr) {
+        fopAcM_delete(actor);
+        return true;
+    }
+    return false;
+}
+
+bool ActorClassManager::isLuaActor(fopAc_ac_c *actor) const {
+    return actor && fopAc_IsActor(actor) && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e;
+}
+
+bool ActorClassManager::isCarried(fopAc_ac_c *actor) const {
+    return isLuaActor(actor) && fopAcM_checkCarryNow(actor) != 0;
+}
+
+bool ActorClassManager::getHitInfo(fopAc_ac_c *actor, LuaHitInfo &outHit) const {
+    if (!isLuaActor(actor))
+        return false;
+    auto *luaActor = static_cast<daLuaActor_c *>(actor);
+    if (!luaActor->mHasCyl || !luaActor->mCyl.ChkTgHit())
+        return false;
+    outHit.hitter = luaActor->mCyl.GetTgHitAc();
+    cCcD_Obj *obj = luaActor->mCyl.GetTgHitObj();
+    outHit.damage = obj ? obj->GetAtAtp() : 1;
+    outHit.isHeavy = false;
+    if (outHit.hitter && fopAcM_GetName(outHit.hitter) == fpcNm_ALINK_e) {
+        switch (static_cast<daAlink_c *>(outHit.hitter)->mProcID) {
+        case daAlink_c::PROC_CUT_FINISH_JUMP_UP:
+        case daAlink_c::PROC_CUT_JUMP:
+        case daAlink_c::PROC_CUT_TURN:
+        case daAlink_c::PROC_CUT_TURN_MOVE:
+        case daAlink_c::PROC_CUT_DOWN:
+        case daAlink_c::PROC_CUT_HEAD:
+        case daAlink_c::PROC_CUT_LARGE_JUMP:
+            outHit.isHeavy = true;
+            break;
+        default:
+            break;
         }
     }
+    return true;
+}
 
-    void onShutdown() override {}
+void ActorClassManager::setNpcLookTargets(std::vector<cXyz> targets) {
+    gLookProxies = std::move(targets);
+}
 
-    void onUpdate() override {
-        if (!cr::mod::gameReady())
-            return;
-        for (auto it = g_fxKeyed.begin(); it != g_fxKeyed.end();) {
-            if (--it->second.ttl > 0) {
-                ++it;
-                continue;
-            }
-            if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->second.localKey))
-                emitter->becomeInvalidEmitter();
-            it = g_fxKeyed.erase(it);
-        }
-        if (g_fxLive.empty())
-            return;
-        for (auto it = g_fxLive.begin(); it != g_fxLive.end();) {
-            if (--it->ttl > 0) {
-                ++it;
-                continue;
-            }
-            if (JPABaseEmitter *emitter = dComIfGp_particle_getEmitter(it->key))
-                emitter->becomeInvalidEmitter();
-            it = g_fxLive.erase(it);
-        }
-    }
-};
+void ActorClassManager::setEnemyTargets(int mode, std::vector<cXyz> targets) {
+    gTargetMode = mode;
+    gTargetProxies = std::move(targets);
+    if (gTargetMode != 0 && gTargetProxies.empty())
+        gTargetMode = 0;
+}
+
+} // namespace cr::mod::api
+
+namespace {
 
 J3DModel *checkModel(lua_State *L, int index, const char *what) {
     void *p = cr::mod::lua::checkPointer(L, index, what);
@@ -1214,6 +1329,9 @@ u32 actorKey(fopAc_ac_c *a) {
     mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.x))));
     mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.y))));
     mix(static_cast<u32>(static_cast<s32>(std::lround(a->home.pos.z))));
+    if (a->home.pos.x == 0.0f && a->home.pos.y == 0.0f && a->home.pos.z == 0.0f) {
+        mix(static_cast<u32>(fopAcM_GetID(a)));
+    }
     return h;
 }
 
@@ -1422,25 +1540,25 @@ int classHookStats(lua_State *L) {
 }
 
 int classSetNpcLookTargets(lua_State *L) {
-    gLookProxies.clear();
+    std::vector<cXyz> targets;
     const int n = lua_gettop(L);
     for (int i = 1; i + 2 <= n; i += 3) {
-        gLookProxies.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
-                                 static_cast<f32>(luaL_checknumber(L, i + 2)));
+        targets.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
+                             static_cast<f32>(luaL_checknumber(L, i + 2)));
     }
+    cr::mod::api::ActorClassManager::instance().setNpcLookTargets(std::move(targets));
     return 0;
 }
 
 int classSetEnemyTargets(lua_State *L) {
-    gTargetMode = static_cast<int>(luaL_checkinteger(L, 1));
-    gTargetProxies.clear();
+    const int mode = static_cast<int>(luaL_checkinteger(L, 1));
+    std::vector<cXyz> targets;
     const int n = lua_gettop(L);
     for (int i = 2; i + 2 <= n; i += 3) {
-        gTargetProxies.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
-                                   static_cast<f32>(luaL_checknumber(L, i + 2)));
+        targets.emplace_back(static_cast<f32>(luaL_checknumber(L, i)), static_cast<f32>(luaL_checknumber(L, i + 1)),
+                             static_cast<f32>(luaL_checknumber(L, i + 2)));
     }
-    if (gTargetMode != 0 && gTargetProxies.empty())
-        gTargetMode = 0;
+    cr::mod::api::ActorClassManager::instance().setEnemyTargets(mode, std::move(targets));
     return 0;
 }
 
@@ -1513,10 +1631,14 @@ int classInjectHit(lua_State *L) {
     return 0;
 }
 
-int classCaptureHits(lua_State *L) {
-    g_crHitHook = lua_toboolean(L, 1) ? hitCapture : nullptr;
-    if (!lua_toboolean(L, 1))
+void setHitCaptureHook(bool on) {
+    g_crHitHook = on ? hitCapture : nullptr;
+    if (!on)
         hitEvents().clear();
+}
+
+int classCaptureHits(lua_State *L) {
+    cr::mod::api::ActorClassManager::instance().enableHitCapture(lua_toboolean(L, 1) != 0);
     return 0;
 }
 
@@ -1976,7 +2098,7 @@ void applyXform(fopAc_ac_c *a) {
         all.erase(it);
         return;
     }
-    const f32 lead = static_cast<f32>(std::min(now - f.t, 0.12));
+    const f32 lead = static_cast<f32>(std::clamp(now - f.t, 0.0, 0.12));
     const f32 tx = f.x + f.vx * lead, ty = f.y + f.vy * lead, tz = f.z + f.vz * lead;
     cXyz &cur = a->current.pos;
     const f32 dist = std::fabs(tx - cur.x) + std::fabs(ty - cur.y) + std::fabs(tz - cur.z);
@@ -2197,9 +2319,11 @@ int classPoseDrive(lua_State *L) {
         f.prevT = f.curT;
     } else {
         f.prev.clear();
+        f.m.resize(n);
     }
     f.curT = nowSeconds();
-    f.m.resize(n);
+    if (static_cast<int>(f.m.size()) != n)
+        f.m.resize(n);
     for (int i = 0; i < n; ++i) {
         lua_rawgeti(L, 3, i + 1);
         f.m[i] = static_cast<f32>(lua_tonumber(L, -1));
@@ -2211,8 +2335,7 @@ int classPoseDrive(lua_State *L) {
 }
 
 
-int classCaptureAnims(lua_State *L) {
-    const bool on = lua_toboolean(L, 1) != 0;
+void setAnimCaptureHooks(bool on) {
     g_crMorfHook = on ? morfHook : nullptr;
     g_crBaseAnmHook = on ? baseAnmHook : nullptr;
     g_crActorPreExecHook = on ? preExecHook : nullptr;
@@ -2224,11 +2347,61 @@ int classCaptureAnims(lua_State *L) {
     g_crModelCalcHook = on ? modelCalcHook : nullptr;
     g_crBckEntryHook = on ? bckEntryHook : nullptr;
     if (!on) {
-        actorMorfs().clear();
-        actorBases().clear();
-        actorPoses().clear();
+        clearAllSyncState();
     }
+}
+
+int classCaptureAnims(lua_State *L) {
+    cr::mod::api::ActorClassManager::instance().enableAnimCapture(lua_toboolean(L, 1) != 0);
     return 0;
+}
+
+void clearAllSyncState() {
+    actorMorfs().clear();
+    actorBases().clear();
+    actorPoses().clear();
+    xformFollows().clear();
+    npcFollows().clear();
+    pendingInjects().clear();
+    hitEvents().clear();
+    gTargetProxies.clear();
+    gLookProxies.clear();
+    restoreSwap();
+}
+
+void cleanupStaleActors() {
+    if (!cr::mod::gameReady())
+        return;
+    for (auto it = actorMorfs().begin(); it != actorMorfs().end();) {
+        if (!fopAc_IsActor(it->first) || fopAcM_SearchByID(fopAcM_GetID(it->first)) != it->first)
+            it = actorMorfs().erase(it);
+        else
+            ++it;
+    }
+    for (auto it = actorBases().begin(); it != actorBases().end();) {
+        if (!fopAc_IsActor(it->first) || fopAcM_SearchByID(fopAcM_GetID(it->first)) != it->first)
+            it = actorBases().erase(it);
+        else
+            ++it;
+    }
+    for (auto it = actorPoses().begin(); it != actorPoses().end();) {
+        if (!fopAc_IsActor(it->first) || fopAcM_SearchByID(fopAcM_GetID(it->first)) != it->first)
+            it = actorPoses().erase(it);
+        else
+            ++it;
+    }
+    for (auto it = xformFollows().begin(); it != xformFollows().end();) {
+        if (!fopAc_IsActor(it->first) || fopAcM_SearchByID(fopAcM_GetID(it->first)) != it->first)
+            it = xformFollows().erase(it);
+        else
+            ++it;
+    }
+    for (auto it = npcFollows().begin(); it != npcFollows().end();) {
+        if (!fopAc_IsActor(it->first) || fopAcM_SearchByID(fopAcM_GetID(it->first)) != it->first)
+            it = npcFollows().erase(it);
+        else
+            ++it;
+    }
 }
 
 constexpr int kPrivCount = 16;
@@ -2355,11 +2528,6 @@ actor_process_profile_definition g_profile_LUA_ACTOR = {
 namespace cr::mod {
 
 int openCourageApiActorClass(lua_State *L) {
-    static bool registered = false;
-    if (!registered) {
-        ModuleRegistry::instance().registerModule(&ActorClassModule::instance());
-        registered = true;
-    }
     lua_createtable(L, 0, 12);
     lua::setFunction(L, "define", classDefine);
     lua::setFunction(L, "spawn", classSpawn);

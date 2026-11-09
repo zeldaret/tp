@@ -80,6 +80,7 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::LayoutManager::instance());
         ModuleRegistry::instance().registerModule(&api::ComponentManager::instance());
         ModuleRegistry::instance().registerModule(&api::StageManager::instance());
+        ModuleRegistry::instance().registerModule(&api::ActorClassManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
             ModuleRegistry::instance().notifyModUnload(modId);
