@@ -4,6 +4,7 @@
 #include "cr/mod/api/assets_override.hpp"
 #include "cr/mod/api/attach.hpp"
 #include "cr/mod/api/attention.hpp"
+#include "cr/mod/api/actor_class.hpp"
 #include "cr/mod/api/audio.hpp"
 #include "cr/mod/api/component.hpp"
 #include "cr/mod/api/j2d.hpp"
@@ -60,6 +61,8 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.J2D", api::openCourageJ2d);
         petrichor::luau_register_module("Courage.Shaders", api::openCourageShaders);
         petrichor::luau_register_module("Courage.Layout", api::openCourageLayout);
+        petrichor::luau_register_module("Courage.ActorClass", openCourageApiActorClass);
+        petrichor::luau_register_module("Courage.Model", openCourageApiModel);
 
         api::AttachmentManager::instance().install();
         api::AnimationManager::instance().install();

@@ -5,6 +5,10 @@
 
 #include "f_pc/f_pc_profile_lst.h"
 
+#if PLATFORM_PC && CR_MODDING
+extern actor_process_profile_definition g_profile_LUA_ACTOR;
+#endif
+
 process_profile_definition* g_fpcPfLst_ProfileList[] = {
     (process_profile_definition*)&g_profile_OVERLAP0,
     (process_profile_definition*)&g_profile_OVERLAP1,
@@ -798,6 +802,9 @@ process_profile_definition* g_fpcPfLst_ProfileList[] = {
     (process_profile_definition*)&g_profile_TIMER,
     (process_profile_definition*)&g_profile_METER2,
     (process_profile_definition*)&g_profile_GAMEOVER,
+#if PLATFORM_PC && CR_MODDING
+    (process_profile_definition*)&g_profile_LUA_ACTOR,
+#endif
     NULL,
 };
 

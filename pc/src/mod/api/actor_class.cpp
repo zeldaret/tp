@@ -1,0 +1,658 @@
+#include "cr/mod/api/actor_class.hpp"
+
+#include "cr/mod/context.hpp"
+#include "cr/mod/game_api.hpp"
+#include "cr/mod/lua_util.hpp"
+#include "cr/mod/module.hpp"
+#include "cr/mod/runtime.hpp"
+
+#include "SSystem/SComponent/c_sxyz.h"
+#include "SSystem/SComponent/c_xyz.h"
+#include "d/actor/d_a_alink.h"
+#include "d/d_bg_s_gnd_chk.h"
+#include "d/d_cc_d.h"
+#include "d/d_resorce.h"
+#include "res/Object/Always.h"
+#include "d/actor/d_a_player.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_kankyo.h"
+#include "f_op/f_op_actor_mng.h"
+#include "f_pc/f_pc_draw_priority.h"
+#include "f_pc/f_pc_layer.h"
+#include "f_pc/f_pc_leaf.h"
+#include "f_pc/f_pc_manager.h"
+#include "f_pc/f_pc_name.h"
+#include "f_pc/f_pc_profile.h"
+#include "m_Do/m_Do_ext.h"
+#include "m_Do/m_Do_mtx.h"
+#include "JSystem/J3DGraphAnimator/J3DModel.h"
+#include "JSystem/J3DGraphAnimator/J3DModelData.h"
+
+#include <lua.h>
+#include <lualib.h>
+#include <petrichor/petrichor.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct ActorClassDef {
+    std::string modId;
+    int refHeap = LUA_NOREF;
+    int refCreate = LUA_NOREF;
+    int refExecute = LUA_NOREF;
+    int refDraw = LUA_NOREF;
+    int refDelete = LUA_NOREF;
+    u32 heapSize = 0x40000;
+    bool hasCull = false;
+    f32 cull[6] = {};
+    bool hasCollider = false;
+    f32 colRadius = 40.0f;
+    f32 colHeight = 120.0f;
+    f32 colOffsetY = 0.0f;
+    bool alive = false;
+    std::vector<fpc_ProcID> spawned;
+};
+
+std::vector<ActorClassDef> &classes() {
+    static std::vector<ActorClassDef> s;
+    return s;
+}
+
+ActorClassDef *classOf(u32 id) {
+    auto &c = classes();
+    if (id >= c.size() || !c[id].alive)
+        return nullptr;
+    return &c[id];
+}
+
+void releaseRef(lua_State *L, int &ref) {
+    if (ref != LUA_NOREF && L)
+        lua_unref(L, ref);
+    ref = LUA_NOREF;
+}
+
+constexpr u32 kClassMask = 0xFFF;
+constexpr int kInitShift = 12;
+
+std::vector<int> &initRefs() {
+    static std::vector<int> s(1, LUA_NOREF);
+    return s;
+}
+
+static dCcD_SrcCyl l_luaCylSrc = {
+    {
+        {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x10}, 0x79}},
+        {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x0},
+        {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x4},
+        {0x0},
+    },
+    {
+        {
+            {0.0f, 0.0f, 0.0f},
+            40.0f,
+            120.0f
+        }
+    }
+};
+
+bool callRef(const ActorClassDef &def, int ref, fopAc_ac_c *actor, int stateRef, bool wantBool, const char *what) {
+    if (ref == LUA_NOREF)
+        return true;
+    lua_State *T = cr::mod::lua::callbackThread();
+    if (!T)
+        return !wantBool;
+    const int top = lua_gettop(T);
+    lua_rawgeti(T, LUA_REGISTRYINDEX, ref);
+    lua_pushlightuserdata(T, actor);
+    if (stateRef != LUA_NOREF)
+        lua_rawgeti(T, LUA_REGISTRYINDEX, stateRef);
+    else
+        lua_pushnil(T);
+    bool ok = cr::mod::lua::protectedCall(T, 2, wantBool ? 1 : 0, def.modId, what);
+    bool result = true;
+    if (ok && wantBool) {
+        result = lua_isnil(T, -1) ? true : lua_toboolean(T, -1) != 0;
+    }
+    if (!ok)
+        result = !wantBool;
+    lua_settop(T, top);
+    return result;
+}
+
+class daLuaActor_c : public fopAc_ac_c {
+public:
+    int createHeap() {
+        ActorClassDef *def = classOf(parameters & kClassMask);
+        if (!def)
+            return 0;
+        return callRef(*def, def->refHeap, this, mStateRef, true, "ActorClass on_heap") ? 1 : 0;
+    }
+
+    int create();
+
+    ~daLuaActor_c() {
+        if (ActorClassDef *def = classOf(parameters & kClassMask))
+            callRef(*def, def->refDelete, this, mStateRef, false, "ActorClass on_delete");
+        if (mStateRef != LUA_NOREF) {
+            if (lua_State *L = petrichor::lua_state())
+                lua_unref(L, mStateRef);
+            mStateRef = LUA_NOREF;
+        }
+    }
+
+    int execute() {
+        if (ActorClassDef *def = classOf(parameters & kClassMask)) {
+            callRef(*def, def->refExecute, this, mStateRef, false, "ActorClass on_execute");
+            if (mHasCyl) {
+                cXyz center(current.pos.x, current.pos.y + def->colOffsetY, current.pos.z);
+                mCyl.SetC(center);
+                mCyl.SetR(def->colRadius);
+                mCyl.SetH(def->colHeight);
+                dComIfG_Ccsp()->Set(&mCyl);
+            }
+        }
+        return 1;
+    }
+
+    int draw() {
+        if (ActorClassDef *def = classOf(parameters & kClassMask))
+            callRef(*def, def->refDraw, this, mStateRef, false, "ActorClass on_draw");
+        return 1;
+    }
+
+    int mStateRef = LUA_NOREF;
+    bool mHasCyl = false;
+    u32 mShadowKey = 0;
+    dCcD_Stts mStts;
+    dCcD_Cyl mCyl;
+};
+
+int daLuaActor_createHeap(fopAc_ac_c *i_this) {
+    return static_cast<daLuaActor_c *>(i_this)->createHeap();
+}
+
+int daLuaActor_c::create() {
+    fopAcM_ct(this, daLuaActor_c);
+
+    ActorClassDef *def = classOf(parameters & kClassMask);
+    if (!def)
+        return cPhs_ERROR_e;
+
+    if (mStateRef == LUA_NOREF) {
+        lua_State *L = petrichor::lua_state();
+        if (!L)
+            return cPhs_ERROR_e;
+        const u32 slot = parameters >> kInitShift;
+        auto &refs = initRefs();
+        if (slot > 0 && slot < refs.size() && refs[slot] != LUA_NOREF) {
+            mStateRef = refs[slot];
+            refs[slot] = LUA_NOREF;
+        } else {
+            lua_newtable(L);
+            mStateRef = lua_ref(L, -1);
+            lua_pop(L, 1);
+        }
+    }
+
+    if (!fopAcM_entrySolidHeap(this, daLuaActor_createHeap, def->heapSize))
+        return cPhs_ERROR_e;
+
+    if (def->hasCull)
+        fopAcM_setCullSizeBox(this, def->cull[0], def->cull[1], def->cull[2], def->cull[3], def->cull[4], def->cull[5]);
+
+    if (def->hasCollider) {
+        mStts.Init(50, 0, this);
+        mStts.SetRoomId(fopAcM_GetRoomNo(this));
+        mCyl.Set(l_luaCylSrc);
+        mCyl.SetStts(&mStts);
+        mHasCyl = true;
+    }
+
+    tevStr.room_no = fopAcM_GetRoomNo(this);
+    callRef(*def, def->refCreate, this, mStateRef, false, "ActorClass on_create");
+    return cPhs_COMPLEATE_e;
+}
+
+int daLuaActor_Create(fopAc_ac_c *i_this) {
+    return static_cast<daLuaActor_c *>(i_this)->create();
+}
+
+int daLuaActor_Delete(daLuaActor_c *i_this) {
+    i_this->~daLuaActor_c();
+    return 1;
+}
+
+int daLuaActor_Execute(daLuaActor_c *i_this) {
+    return i_this->execute();
+}
+
+int daLuaActor_Draw(daLuaActor_c *i_this) {
+    return i_this->draw();
+}
+
+actor_method_class l_daLuaActor_Method = {
+    (process_method_func)daLuaActor_Create,  (process_method_func)daLuaActor_Delete,
+    (process_method_func)daLuaActor_Execute, (process_method_func)nullptr,
+    (process_method_func)daLuaActor_Draw,
+};
+
+int takeRef(lua_State *L, int table, const char *field) {
+    lua_getfield(L, table, field);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        return LUA_NOREF;
+    }
+    if (!lua_isfunction(L, -1))
+        luaL_error(L, "ActorClass.define: '%s' must be a function", field);
+    const int ref = lua_ref(L, -1);
+    lua_pop(L, 1);
+    return ref;
+}
+
+int classDefine(lua_State *L) {
+    luaL_checktype(L, 1, LUA_TTABLE);
+    ActorClassDef def;
+    def.modId = cr::mod::activeModId();
+    def.refHeap = takeRef(L, 1, "on_heap");
+    def.refCreate = takeRef(L, 1, "on_create");
+    def.refExecute = takeRef(L, 1, "on_execute");
+    def.refDraw = takeRef(L, 1, "on_draw");
+    def.refDelete = takeRef(L, 1, "on_delete");
+
+    lua_getfield(L, 1, "heap_size");
+    if (lua_isnumber(L, -1))
+        def.heapSize = static_cast<u32>(lua_tonumber(L, -1));
+    lua_pop(L, 1);
+
+    lua_getfield(L, 1, "cull");
+    if (lua_istable(L, -1)) {
+        for (int i = 0; i < 6; ++i) {
+            lua_rawgeti(L, -1, i + 1);
+            def.cull[i] = static_cast<f32>(luaL_optnumber(L, -1, 0.0));
+            lua_pop(L, 1);
+        }
+        def.hasCull = true;
+    }
+    lua_pop(L, 1);
+
+    lua_getfield(L, 1, "collider");
+    if (lua_istable(L, -1)) {
+        def.hasCollider = true;
+        lua_getfield(L, -1, "radius");
+        def.colRadius = static_cast<f32>(luaL_optnumber(L, -1, 40.0));
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "height");
+        def.colHeight = static_cast<f32>(luaL_optnumber(L, -1, 120.0));
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "offset_y");
+        def.colOffsetY = static_cast<f32>(luaL_optnumber(L, -1, 0.0));
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+
+    def.alive = true;
+    classes().push_back(std::move(def));
+    lua_pushinteger(L, static_cast<lua_Integer>(classes().size() - 1));
+    return 1;
+}
+
+int classSpawn(lua_State *L) {
+    cr::mod::requireGameReady(L, "ActorClass.spawn");
+    const u32 classId = static_cast<u32>(luaL_checkinteger(L, 1));
+    ActorClassDef *def = classOf(classId);
+    if (!def)
+        luaL_error(L, "ActorClass.spawn: unknown class %d", static_cast<int>(classId));
+
+    const cXyz position(static_cast<f32>(luaL_checknumber(L, 2)), static_cast<f32>(luaL_checknumber(L, 3)),
+                        static_cast<f32>(luaL_checknumber(L, 4)));
+    const int angleY = luaL_optinteger(L, 5, 0);
+    int room = luaL_optinteger(L, 6, -1);
+
+    fopAc_ac_c *anchor = dComIfGp_getLinkPlayer();
+    if (!anchor || !anchor->layer_tag.layer) {
+        lua_pushnil(L);
+        lua_pushstring(L, "no player is loaded");
+        return 2;
+    }
+    if (room < 0)
+        room = fopAcM_GetRoomNo(anchor);
+
+    u32 params = classId;
+    int initSlot = 0;
+    if (lua_istable(L, 7)) {
+        lua_pushvalue(L, 7);
+        const int ref = lua_ref(L, -1);
+        lua_pop(L, 1);
+        auto &refs = initRefs();
+        for (size_t i = 1; i < refs.size() && initSlot == 0; ++i) {
+            if (refs[i] == LUA_NOREF) {
+                refs[i] = ref;
+                initSlot = static_cast<int>(i);
+            }
+        }
+        if (initSlot == 0) {
+            refs.push_back(ref);
+            initSlot = static_cast<int>(refs.size() - 1);
+        }
+        params |= static_cast<u32>(initSlot) << kInitShift;
+    }
+
+    const csXyz angle(0, static_cast<s16>(angleY), 0);
+    layer_class *previous = fpcLy_CurrentLayer();
+    fpcLy_SetCurrentLayer(anchor->layer_tag.layer);
+    const fpc_ProcID id = fopAcM_create(fpcNm_LUA_ACTOR_e, params, &position, room, &angle, nullptr, -1);
+    fpcLy_SetCurrentLayer(previous);
+
+    if (id == fpcM_ERROR_PROCESS_ID_e) {
+        if (initSlot > 0) {
+            lua_unref(L, initRefs()[initSlot]);
+            initRefs()[initSlot] = LUA_NOREF;
+        }
+        lua_pushnil(L);
+        lua_pushstring(L, "the game refused to create the actor");
+        return 2;
+    }
+    def->spawned.push_back(id);
+    lua_pushnumber(L, static_cast<double>(id));
+    return 1;
+}
+
+int classFind(lua_State *L) {
+    const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
+    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
+    if (actor == nullptr || fopAcM_GetName(actor) != fpcNm_LUA_ACTOR_e)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, actor);
+    return 1;
+}
+
+int classDelete(lua_State *L) {
+    const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
+    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
+    if (actor != nullptr && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e)
+        fopAcM_delete(actor);
+    return 0;
+}
+
+daLuaActor_c *checkLuaActor(lua_State *L, int index, const char *what) {
+    void *p = cr::mod::lua::checkPointer(L, index, what);
+    if (!p || !fopAc_IsActor(p) || fopAcM_GetName(static_cast<fopAc_ac_c *>(p)) != fpcNm_LUA_ACTOR_e)
+        luaL_error(L, "%s: not a Lua actor", what);
+    return static_cast<daLuaActor_c *>(p);
+}
+
+int classState(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.state");
+    if (!p || !fopAc_IsActor(p) || fopAcM_GetName(static_cast<fopAc_ac_c *>(p)) != fpcNm_LUA_ACTOR_e) {
+        lua_pushnil(L);
+        return 1;
+    }
+    auto *actor = static_cast<daLuaActor_c *>(p);
+    if (actor->mStateRef == LUA_NOREF)
+        lua_pushnil(L);
+    else
+        lua_rawgeti(L, LUA_REGISTRYINDEX, actor->mStateRef);
+    return 1;
+}
+
+int classHit(lua_State *L) {
+    daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.hit");
+    if (!actor->mHasCyl || !actor->mCyl.ChkTgHit()) {
+        lua_pushnil(L);
+        return 1;
+    }
+    fopAc_ac_c *hitter = actor->mCyl.GetTgHitAc();
+    if (hitter)
+        lua_pushlightuserdata(L, hitter);
+    else
+        lua_pushboolean(L, 1);
+    return 1;
+}
+
+int classShadow(lua_State *L) {
+    daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.shadow");
+    J3DModel *model = static_cast<J3DModel *>(cr::mod::lua::checkPointer(L, 2, "ActorClass.shadow"));
+    const f32 range = static_cast<f32>(luaL_optnumber(L, 3, 800.0));
+    if (!model)
+        return 0;
+
+    dBgS_GndChk gnd;
+    cXyz probe(actor->current.pos.x, actor->current.pos.y + 100.0f, actor->current.pos.z);
+    gnd.SetPos(&probe);
+    const f32 groundY = dComIfG_Bgsp().GroundCross(&gnd);
+    if (groundY == -G_CM3D_F_INF)
+        return 0;
+
+    cXyz center(actor->current.pos.x, actor->current.pos.y, actor->current.pos.z);
+    actor->mShadowKey = dComIfGd_setShadow(actor->mShadowKey, 0, model, &center, range, 0.0f, actor->current.pos.y,
+                                           groundY, gnd, &actor->tevStr, 0, 1.0f,
+                                           dDlst_shadowControl_c::getSimpleTex());
+    return 0;
+}
+
+int classShadowAdd(lua_State *L) {
+    daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.shadow_add");
+    J3DModel *model = static_cast<J3DModel *>(cr::mod::lua::checkPointer(L, 2, "ActorClass.shadow_add"));
+    if (model && actor->mShadowKey != 0)
+        dComIfGd_addRealShadow(actor->mShadowKey, model);
+    return 0;
+}
+
+class ActorClassModule : public cr::mod::IModModule {
+public:
+    static ActorClassModule &instance() {
+        static ActorClassModule s;
+        return s;
+    }
+
+    void onModUnload(std::string_view modId) override {
+        lua_State *L = petrichor::lua_state();
+        for (ActorClassDef &def : classes()) {
+            if (!def.alive || def.modId != modId)
+                continue;
+            if (cr::mod::gameReady()) {
+                for (fpc_ProcID id : def.spawned) {
+                    fopAc_ac_c *actor = fopAcM_SearchByID(id);
+                    if (actor && fopAcM_GetName(actor) == fpcNm_LUA_ACTOR_e)
+                        fopAcM_delete(actor);
+                }
+            }
+            def.spawned.clear();
+            def.alive = false;
+            releaseRef(L, def.refHeap);
+            releaseRef(L, def.refCreate);
+            releaseRef(L, def.refExecute);
+            releaseRef(L, def.refDraw);
+            releaseRef(L, def.refDelete);
+        }
+    }
+
+    void onShutdown() override {}
+};
+
+J3DModel *checkModel(lua_State *L, int index, const char *what) {
+    void *p = cr::mod::lua::checkPointer(L, index, what);
+    return static_cast<J3DModel *>(p);
+}
+
+J3DModel *createModelFromData(J3DModelData *data, u32 flags, u32 diff) {
+    if (data == nullptr)
+        return nullptr;
+
+    bool warpMaterial = false;
+    J3DTexture *tex = data->getTexture();
+    if (tex != nullptr) {
+        const int texNo = tex->getNum() - 1;
+        if (texNo >= 0) {
+            auto *warpTex = static_cast<ResTIMG *>(dComIfG_getObjectRes("Always", dRes_ID_ALWAYS_BTI_WARP_TEX_e));
+            ResTIMG *timg = tex->getResTIMG(texNo);
+            if (warpTex != nullptr && timg != nullptr &&
+                reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(warpTex) + warpTex->imageOffset) ==
+                    reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(timg) + timg->imageOffset))
+                warpMaterial = true;
+        }
+    }
+
+    if (warpMaterial) {
+        dRes_info_c::onWarpMaterial(data);
+        diff |= 0x2000400;
+    }
+    J3DModel *model = mDoExt_J3DModel__create(data, flags, diff | 0x11000084);
+    if (warpMaterial)
+        dRes_info_c::offWarpMaterial(data);
+    return model;
+}
+
+void pushModel(lua_State *L, J3DModel *model) {
+    if (model == nullptr)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, model);
+}
+
+int modelCreate(lua_State *L) {
+    J3DModel *src = checkModel(L, 1, "Model.create");
+    const u32 flags = static_cast<u32>(luaL_optnumber(L, 2, 0x80000));
+    const u32 diff = static_cast<u32>(luaL_optnumber(L, 3, 0));
+    pushModel(L, src ? createModelFromData(src->getModelData(), flags, diff) : nullptr);
+    return 1;
+}
+
+int modelFromRes(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.from_res");
+    const char *arc = luaL_checkstring(L, 1);
+    J3DModelData *data = nullptr;
+    if (lua_type(L, 2) == LUA_TNUMBER)
+        data = static_cast<J3DModelData *>(dComIfG_getObjectRes(arc, static_cast<int>(lua_tonumber(L, 2))));
+    else
+        data = static_cast<J3DModelData *>(dComIfG_getObjectRes(arc, luaL_checkstring(L, 2)));
+    const u32 flags = static_cast<u32>(luaL_optnumber(L, 3, 0x80000));
+    const u32 diff = static_cast<u32>(luaL_optnumber(L, 4, 0));
+    pushModel(L, createModelFromData(data, flags, diff));
+    return 1;
+}
+
+int modelLoadAlanm(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.load_alanm");
+    auto *link = static_cast<daAlink_c *>(dComIfGp_getLinkPlayer());
+    const u16 resIdx = static_cast<u16>(luaL_checkinteger(L, 1));
+    const u32 bufSize = static_cast<u32>(luaL_checknumber(L, 2));
+    const bool env = lua_toboolean(L, 3) != 0;
+    const u32 diff = static_cast<u32>(luaL_optnumber(L, 4, 0));
+    if (!link) {
+        lua_pushnil(L);
+        return 1;
+    }
+    J3DModelData *data = link->loadAramBmd(resIdx, bufSize);
+    pushModel(L, createModelFromData(data, env ? 0 : 0x80000, diff));
+    return 1;
+}
+
+int modelJointCount(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.joint_count");
+    lua_pushinteger(L, m ? m->getModelData()->getJointNum() : 0);
+    return 1;
+}
+
+int modelJointMtx(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.joint_mtx");
+    const int joint = luaL_checkinteger(L, 2);
+    if (!m || joint < 0 || joint >= m->getModelData()->getJointNum())
+        luaL_error(L, "Model.joint_mtx: joint %d is out of range", joint);
+    lua_pushlightuserdata(L, m->getAnmMtx(joint));
+    return 1;
+}
+
+int modelBaseMtx(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.base_mtx");
+    lua_pushlightuserdata(L, m ? &m->getBaseTRMtx()[0][0] : nullptr);
+    return 1;
+}
+
+int modelRecalc(lua_State *L) {
+    if (J3DModel *m = checkModel(L, 1, "Model.recalc"))
+        m->calcWeightEnvelopeMtx();
+    return 0;
+}
+
+int modelDraw(lua_State *L) {
+    void *actorPtr = cr::mod::lua::checkPointer(L, 1, "Model.draw");
+    J3DModel *m = checkModel(L, 2, "Model.draw");
+    if (!actorPtr || !m)
+        return 0;
+    auto *actor = static_cast<fopAc_ac_c *>(actorPtr);
+    const int tevMode = luaL_optinteger(L, 3, 10);
+    g_env_light.settingTevStruct(tevMode, &actor->current.pos, &actor->tevStr);
+    g_env_light.setLightTevColorType_MAJI(m, &actor->tevStr);
+    mDoExt_modelEntryDL(m);
+    return 0;
+}
+
+int modelSetActorModel(lua_State *L) {
+    void *actorPtr = cr::mod::lua::checkPointer(L, 1, "Model.attach_to_actor");
+    J3DModel *m = checkModel(L, 2, "Model.attach_to_actor");
+    if (actorPtr)
+        static_cast<fopAc_ac_c *>(actorPtr)->model = m;
+    return 0;
+}
+
+}
+
+actor_process_profile_definition g_profile_LUA_ACTOR = {
+    /* Layer ID     */ fpcLy_CURRENT_e,
+    /* List ID      */ 7,
+    /* List Prio    */ fpcPi_CURRENT_e,
+    /* Proc Name    */ fpcNm_LUA_ACTOR_e,
+    /* Proc SubMtd  */ &g_fpcLf_Method.base,
+    /* Size         */ sizeof(daLuaActor_c),
+    /* Size Other   */ 0,
+    /* Parameters   */ 0,
+    /* Leaf SubMtd  */ &g_fopAc_Method.base,
+    /* Draw Prio    */ fpcDwPi_DMIDNA_e,
+    /* Actor SubMtd */ &l_daLuaActor_Method,
+    /* Status       */ fopAcStts_NOPAUSE_e,
+    /* Group        */ fopAc_ENV_e,
+    /* Cull Type    */ fopAc_CULLBOX_CUSTOM_e,
+};
+
+namespace cr::mod {
+
+int openCourageApiActorClass(lua_State *L) {
+    static bool registered = false;
+    if (!registered) {
+        ModuleRegistry::instance().registerModule(&ActorClassModule::instance());
+        registered = true;
+    }
+    lua_createtable(L, 0, 8);
+    lua::setFunction(L, "define", classDefine);
+    lua::setFunction(L, "spawn", classSpawn);
+    lua::setFunction(L, "find", classFind);
+    lua::setFunction(L, "delete", classDelete);
+    lua::setFunction(L, "state", classState);
+    lua::setFunction(L, "hit", classHit);
+    lua::setFunction(L, "shadow", classShadow);
+    lua::setFunction(L, "shadow_add", classShadowAdd);
+    lua_setreadonly(L, -1, true);
+    return 1;
+}
+
+int openCourageApiModel(lua_State *L) {
+    lua_createtable(L, 0, 10);
+    lua::setFunction(L, "create", modelCreate);
+    lua::setFunction(L, "from_res", modelFromRes);
+    lua::setFunction(L, "load_alanm", modelLoadAlanm);
+    lua::setFunction(L, "joint_count", modelJointCount);
+    lua::setFunction(L, "joint_mtx", modelJointMtx);
+    lua::setFunction(L, "base_mtx", modelBaseMtx);
+    lua::setFunction(L, "recalc", modelRecalc);
+    lua::setFunction(L, "draw", modelDraw);
+    lua::setFunction(L, "attach_to_actor", modelSetActorModel);
+    lua_setreadonly(L, -1, true);
+    return 1;
+}
+
+}
