@@ -16,6 +16,7 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
+#include "f_op/f_op_actor_iter.h"
 #include "f_op/f_op_actor_mng.h"
 #include "f_pc/f_pc_draw_priority.h"
 #include "f_pc/f_pc_layer.h"
@@ -33,7 +34,9 @@
 #include <petrichor/petrichor.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace {
@@ -370,6 +373,31 @@ int classFind(lua_State *L) {
     return 1;
 }
 
+int classFindAny(lua_State *L) {
+    const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
+    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
+    if (actor == nullptr)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, actor);
+    return 1;
+}
+
+int classIdOf(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.id_of");
+    if (!p || !cr::mod::gameReady() || !fopAc_IsActor(p)) {
+        lua_pushnil(L);
+        return 1;
+    }
+    auto *actor = static_cast<fopAc_ac_c *>(p);
+    const fpc_ProcID id = fopAcM_GetID(actor);
+    if (fopAcM_SearchByID(id) != actor)
+        lua_pushnil(L);
+    else
+        lua_pushnumber(L, static_cast<double>(id));
+    return 1;
+}
+
 int classDelete(lua_State *L) {
     const auto id = static_cast<fpc_ProcID>(luaL_checknumber(L, 1));
     fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByID(id) : nullptr;
@@ -552,6 +580,198 @@ int modelLoadAlanm(lua_State *L) {
     return 1;
 }
 
+int modelShapeMask(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.shape_mask");
+    u32 lo = 0, hi = 0;
+    if (m) {
+        J3DModelData *data = m->getModelData();
+        const int count = std::min<int>(data->getShapeNum(), 64);
+        for (int i = 0; i < count; ++i) {
+            if (!data->getShapeNodePointer(i)->checkFlag(J3DShpFlag_Visible)) {
+                if (i < 32)
+                    lo |= 1u << i;
+                else
+                    hi |= 1u << (i - 32);
+            }
+        }
+    }
+    lua_pushnumber(L, static_cast<double>(lo));
+    lua_pushnumber(L, static_cast<double>(hi));
+    return 2;
+}
+
+int modelSetShapeMask(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.set_shape_mask");
+    const u32 lo = static_cast<u32>(luaL_checknumber(L, 2));
+    const u32 hi = static_cast<u32>(luaL_checknumber(L, 3));
+    if (!m)
+        return 0;
+    J3DModelData *data = m->getModelData();
+    const int count = std::min<int>(data->getShapeNum(), 64);
+    for (int i = 0; i < count; ++i) {
+        const bool visible = i < 32 ? (lo >> i) & 1u : (hi >> (i - 32)) & 1u;
+        J3DShape *shape = data->getShapeNodePointer(i);
+        if (visible)
+            shape->show();
+        else
+            shape->hide();
+    }
+    return 0;
+}
+
+int modelLinkFlags(lua_State *L) {
+    auto *link = cr::mod::gameReady() ? static_cast<daAlink_c *>(dComIfGp_getLinkPlayer()) : nullptr;
+    u32 flags = 0;
+    if (link && !link->checkWolf()) {
+        if (link->checkSwordDraw())
+            flags |= 1u << 0;
+        if (link->checkShieldDraw())
+            flags |= 1u << 1;
+        if (link->checkWoodSwordEquip())
+            flags |= 1u << 2;
+        if (link->checkItemDraw())
+            flags |= 1u << 3;
+        if (link->checkEquipHeavyBoots())
+            flags |= 1u << 4;
+        if (link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1))
+            flags |= 1u << 5;
+        flags |= 1u << 8;
+    }
+    lua_pushnumber(L, static_cast<double>(flags));
+    return 1;
+}
+
+int modelOf(lua_State *L) {
+    void *p = cr::mod::lua::checkPointer(L, 1, "Model.of_actor");
+    J3DModel *model = nullptr;
+    if (p && fopAc_IsActor(p)) {
+        auto *actor = static_cast<fopAc_ac_c *>(p);
+        model = fopAcM_GetName(actor) == fpcNm_ARROW_e ? *reinterpret_cast<J3DModel **>(reinterpret_cast<char *>(actor) + 0x658) : actor->model;
+    }
+    if (model == nullptr)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, model);
+    return 1;
+}
+
+int modelResOf(lua_State *L) {
+    J3DModel *m = checkModel(L, 1, "Model.res_of");
+    if (!m || !cr::mod::gameReady()) {
+        lua_pushnil(L);
+        return 1;
+    }
+    J3DModelData *data = m->getModelData();
+    dRes_control_c &control = g_dComIfG_gameInfo.mResControl;
+    for (int i = 0; i < 128; ++i) {
+        dRes_info_c &info = control.mObjectInfo[i];
+        if (info.getArchive() == nullptr || info.getCount() == 0)
+            continue;
+        const int num = info.getResNum();
+        for (int j = 0; j < num; ++j) {
+            if (info.getRes(j) == static_cast<void *>(data)) {
+                lua_pushstring(L, info.getArchiveName());
+                lua_pushinteger(L, j);
+                return 2;
+            }
+        }
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+std::unordered_map<std::string, std::unique_ptr<request_of_phase_process_class>> &arcRequests() {
+    static std::unordered_map<std::string, std::unique_ptr<request_of_phase_process_class>> s;
+    return s;
+}
+
+int modelArcRequest(lua_State *L) {
+    cr::mod::requireGameReady(L, "Model.arc_request");
+    const char *name = luaL_checkstring(L, 1);
+    auto &requests = arcRequests();
+    auto it = requests.find(name);
+    if (it == requests.end()) {
+        auto phase = std::make_unique<request_of_phase_process_class>();
+        std::memset(phase.get(), 0, sizeof(*phase));
+        it = requests.emplace(name, std::move(phase)).first;
+    }
+    const int state = dComIfG_resLoad(it->second.get(), it->first.c_str());
+    lua_pushboolean(L, state == cPhs_COMPLEATE_e);
+    return 1;
+}
+
+int modelArcRelease(lua_State *L) {
+    const char *name = luaL_checkstring(L, 1);
+    auto &requests = arcRequests();
+    auto it = requests.find(name);
+    if (it != requests.end()) {
+        dComIfG_resDelete(it->second.get(), it->first.c_str());
+        requests.erase(it);
+    }
+    return 0;
+}
+
+int modelLinkProps(lua_State *L) {
+    auto *link = cr::mod::gameReady() ? static_cast<daAlink_c *>(dComIfGp_getLinkPlayer()) : nullptr;
+    fopAc_ac_c *props[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
+    if (link) {
+        props[0] = link->mItemAcKeep.getActor();
+        props[1] = link->mGrabItemAcKeep.getActor();
+        props[2] = link->mThrowBoomerangAcKeep.getActor();
+        props[3] = reinterpret_cast<fopAc_ac_c *>(link->getSpinnerActor());
+        props[4] = link->mCopyRodAcKeep.getActor();
+    }
+    for (int i = 0; i < 5; ++i) {
+        if (props[i] != nullptr && fopAcM_SearchByID(fopAcM_GetID(props[i])) == props[i])
+            lua_pushlightuserdata(L, props[i]);
+        else
+            lua_pushnil(L);
+    }
+    return 5;
+}
+
+struct WorldPropScan {
+    fopAc_ac_c *origin;
+    fopAc_ac_c *found[16];
+    int count;
+};
+
+void *worldPropJudge(void *actorPtr, void *data) {
+    auto *scan = static_cast<WorldPropScan *>(data);
+    auto *actor = static_cast<fopAc_ac_c *>(actorPtr);
+    if (scan->count >= 16 || actor == scan->origin)
+        return nullptr;
+    const s16 name = fopAcM_GetName(actor);
+    const bool shared = name == fpcNm_NBOMB_e || name == fpcNm_ARROW_e;
+    if (!shared && name != fpcNm_BOOMERANG_e && name != fpcNm_SPINNER_e)
+        return nullptr;
+    if (!shared && actor->model == nullptr)
+        return nullptr;
+    const f32 dx = actor->current.pos.x - scan->origin->current.pos.x;
+    const f32 dy = actor->current.pos.y - scan->origin->current.pos.y;
+    const f32 dz = actor->current.pos.z - scan->origin->current.pos.z;
+    if (dx * dx + dy * dy + dz * dz > 2500.0f * 2500.0f)
+        return nullptr;
+    scan->found[scan->count++] = actor;
+    return nullptr;
+}
+
+int modelWorldProps(lua_State *L) {
+    lua_newtable(L);
+    if (!cr::mod::gameReady())
+        return 1;
+    fopAc_ac_c *link = dComIfGp_getLinkPlayer();
+    if (!link)
+        return 1;
+    WorldPropScan scan{link, {}, 0};
+    fopAcIt_Judge(worldPropJudge, &scan);
+    for (int i = 0; i < scan.count; ++i) {
+        lua_pushlightuserdata(L, scan.found[i]);
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
 int modelJointCount(lua_State *L) {
     J3DModel *m = checkModel(L, 1, "Model.joint_count");
     lua_pushinteger(L, m ? m->getModelData()->getJointNum() : 0);
@@ -627,11 +847,13 @@ int openCourageApiActorClass(lua_State *L) {
         ModuleRegistry::instance().registerModule(&ActorClassModule::instance());
         registered = true;
     }
-    lua_createtable(L, 0, 8);
+    lua_createtable(L, 0, 10);
     lua::setFunction(L, "define", classDefine);
     lua::setFunction(L, "spawn", classSpawn);
     lua::setFunction(L, "find", classFind);
     lua::setFunction(L, "delete", classDelete);
+    lua::setFunction(L, "find_any", classFindAny);
+    lua::setFunction(L, "id_of", classIdOf);
     lua::setFunction(L, "state", classState);
     lua::setFunction(L, "hit", classHit);
     lua::setFunction(L, "shadow", classShadow);
@@ -641,10 +863,19 @@ int openCourageApiActorClass(lua_State *L) {
 }
 
 int openCourageApiModel(lua_State *L) {
-    lua_createtable(L, 0, 10);
+    lua_createtable(L, 0, 20);
     lua::setFunction(L, "create", modelCreate);
     lua::setFunction(L, "from_res", modelFromRes);
     lua::setFunction(L, "load_alanm", modelLoadAlanm);
+    lua::setFunction(L, "of_actor", modelOf);
+    lua::setFunction(L, "res_of", modelResOf);
+    lua::setFunction(L, "arc_request", modelArcRequest);
+    lua::setFunction(L, "arc_release", modelArcRelease);
+    lua::setFunction(L, "link_props", modelLinkProps);
+    lua::setFunction(L, "world_props", modelWorldProps);
+    lua::setFunction(L, "link_flags", modelLinkFlags);
+    lua::setFunction(L, "shape_mask", modelShapeMask);
+    lua::setFunction(L, "set_shape_mask", modelSetShapeMask);
     lua::setFunction(L, "joint_count", modelJointCount);
     lua::setFunction(L, "joint_mtx", modelJointMtx);
     lua::setFunction(L, "base_mtx", modelBaseMtx);
