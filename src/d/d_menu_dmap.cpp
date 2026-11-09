@@ -23,9 +23,11 @@
 #include "d/d_menu_window.h"
 #include "f_op/f_op_msg_mng.h"
 #include "m_Do/m_Do_graphic.h"
+#include <algorithm>
 #include <cstring>
 
 #if PLATFORM_PC
+#include "cr/core/render/render.hpp"
 #include "cr/core/render/ortho.hpp"
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/viewport.hpp"
@@ -414,8 +416,28 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
     J2DPane* aTextN = mButtonScreen->search(MULTI_CHAR('a_text_n'));
     mpButtonsParent = aTextN ? aTextN->getParentPane() : NULL;
     cr::render::ortho::correctScale(mpButtonsParent);
+
+    mpStickPane = field_0xcf4->getPanePtr();
+    mStickBaseX = mpStickPane->getTranslateX();
+    updateStickPos();
 #endif
 }
+
+#if PLATFORM_PC
+void dMenu_DmapBg_c::updateStickPos() {
+    if (mpStickPane == NULL) {
+        return;
+    }
+
+    f32 offset = 0.0f;
+    if (Config::display.scale_menus) {
+        const f32 aspect = std::min(mDoGph_gInf_c::getAspect(), 16.0f / 9.0f);
+        offset = -86.0f * (aspect / cr::render::BASE_GAME_RATIO - 1.0f); // Some more awesome magic, makes the move icon be correct on wide
+    }
+
+    mpStickPane->translate(mStickBaseX + offset, mpStickPane->getTranslateY());
+}
+#endif
 
 void dMenu_DmapBg_c::setAButtonString(u32 i_msgNo) {
     #if PLATFORM_PC
@@ -942,6 +964,7 @@ void dMenu_DmapBg_c::draw() {
 
 #ifdef PLATFORM_PC
     cr::render::ortho::correctScale(mpButtonsParent);
+    updateStickPos();
     cr::render::letterbox::draw();
 #endif
 
