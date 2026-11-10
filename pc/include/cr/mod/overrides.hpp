@@ -18,9 +18,15 @@ namespace cr::mod::overrides {
 
     Bytes load(std::string_view gamePath);
 
+    Bytes read(std::string_view gamePath);
+
     void invalidate();
 
 #else
+
+    inline Bytes read(std::string_view) {
+        return {};
+    }
 
     inline Bytes load(std::string_view) {
         return {};

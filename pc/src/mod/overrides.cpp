@@ -1,6 +1,7 @@
 #include "cr/mod/overrides.hpp"
 
 #include "cr/boot/assets/setup.hpp"
+#include "cr/mod/api/assets_override.hpp"
 #include "cr/mod/registry.hpp"
 #include "cr/mod/runtime.hpp"
 #include "cr/utility/log.hpp"
@@ -187,6 +188,8 @@ namespace cr::mod::overrides {
                     continue;
                 scanMod(record);
             }
+            for (const auto &[key, path, modId]: api::AssetsOverrideManager::instance().snapshot())
+                addOverride(fs::path(key), fs::path(path), modId);
             sStale = false;
 
             std::size_t members = 0;
@@ -525,6 +528,15 @@ namespace cr::mod::overrides {
         Bytes bytes = built.bytes;
         sBuilt[key] = std::move(built);
         return bytes;
+    }
+
+    Bytes read(std::string_view gamePath) {
+        if (Bytes served = load(gamePath))
+            return served;
+        std::vector<std::uint8_t> bytes;
+        if (gamePath.empty() || !readFile(diskPath(gamePath), bytes))
+            return {};
+        return std::make_shared<const std::vector<std::uint8_t>>(std::move(bytes));
     }
 
     void invalidate() {

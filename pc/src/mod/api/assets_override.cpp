@@ -76,6 +76,15 @@ bool AssetsOverrideManager::clearOverride(const char* virtualPath) {
     return removed;
 }
 
+std::vector<std::tuple<std::string, std::string, std::string>> AssetsOverrideManager::snapshot() {
+    std::shared_lock<std::shared_mutex> lock(s_overrideMutex);
+    std::vector<std::tuple<std::string, std::string, std::string>> out;
+    out.reserve(s_overrides.size());
+    for (const auto& [key, record] : s_overrides)
+        out.emplace_back(key, record.realPath, record.modId);
+    return out;
+}
+
 bool AssetsOverrideManager::lookup(const char* virtualPath, char* outPath, unsigned outSize) {
     if (!virtualPath || !virtualPath[0] || !outPath || outSize == 0) return false;
     const std::string key = normalizeVirtualPath(virtualPath);
