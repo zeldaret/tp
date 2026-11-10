@@ -3,17 +3,19 @@ import { EDispatchType, ESystemTarget } from "@/types/bridge";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { EPauseItem, EPauseZone } from "@/types/pause";
+import { ERoute } from "@/types/router";
 import type { TPauseEntry, TPauseFocus } from "@/types/pause";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMenuKeys, useToast, useUiScale, useUiSound } from "@/hooks";
 import { usePlayTime } from "@/hooks/pause/usePlayTime";
 import { OverlayLayout } from "@/layouts/overlay/OverlayLayout";
+import { useRouter } from "@/router/routerContext";
 import { PageFrame } from "@/components/page/PageFrame";
 import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseMoreIndex, pauseMoreItems, pauseSettingsIndex } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
@@ -36,11 +38,12 @@ const moreLegend: readonly TLegendEntry[] = [
 
 export function Pause() {
   const bridge = useAppBridge();
+  const router = useRouter();
   const sound = useUiSound();
   const playTime = usePlayTime();
   const layout = pauseLayout(useUiScale(), pauseMainItems.length, pauseMoreItems.length);
 
-  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: 0 });
+  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: router.from === ERoute.PauseSettings ? pauseSettingsIndex : 0 });
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirming, setConfirming] = useState<TPauseEntry | null>(null);
   const [toast, showToast] = useToast();
@@ -109,6 +112,10 @@ export function Pause() {
         return;
       case EPauseItem.TexturePacks:
         openFolder(ESystemTarget.TexturePacks, "texture packs");
+        return;
+      case EPauseItem.Settings:
+        sound.click();
+        router.replace(ERoute.PauseSettings);
         return;
       default:
         notReady(entry);

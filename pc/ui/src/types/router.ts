@@ -10,6 +10,7 @@ export enum ERoute {
   Saves = "saves",
   Pause = "pause",
   Settings = "settings",
+  PauseSettings = "pauseSettings",
   Game = "game",
 }
 

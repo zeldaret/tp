@@ -3,14 +3,15 @@ import { MenuDividers } from "@/layouts/menu/MenuDividers";
 import "./overlayLayout.css";
 
 export interface IOverlayLayoutProps {
+  clear?: boolean;
   children: ReactNode;
 }
 
-export function OverlayLayout({ children }: IOverlayLayoutProps) {
+export function OverlayLayout({ clear = false, children }: IOverlayLayoutProps) {
   return (
     <box className="overlayLayout">
-      <box className="overlayLayoutFill overlayLayoutShade" />
-      <box className="overlayLayoutFill overlayLayoutVignette" />
+      {!clear && <box className="overlayLayoutFill overlayLayoutShade" />}
+      {!clear && <box className="overlayLayoutFill overlayLayoutVignette" />}
       <MenuDividers intro={false} />
       {children}
     </box>

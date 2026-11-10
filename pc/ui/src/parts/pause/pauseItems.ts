@@ -51,3 +51,5 @@ export const pauseMoreItems: readonly TPauseEntry[] = [
 ];
 
 export const pauseMoreIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.More);
+
+export const pauseSettingsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Settings);

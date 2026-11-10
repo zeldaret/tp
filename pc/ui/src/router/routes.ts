@@ -3,6 +3,7 @@ import type { TRouteScreen } from "@/types/router";
 import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
 import { Pause } from "@/screens/pause/Pause";
+import { PauseSettings } from "@/screens/pauseSettings/PauseSettings";
 import { PressStart } from "@/screens/pressStart/PressStart";
 import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
 import { Saves } from "@/screens/saves/Saves";
@@ -20,4 +21,5 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Title, screen: PressStart },
   { route: ERoute.Pause, screen: Pause },
+  { route: ERoute.PauseSettings, screen: PauseSettings },
 ];

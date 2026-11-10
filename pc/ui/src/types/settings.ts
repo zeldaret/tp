@@ -1,3 +1,4 @@
+import type { EMenuKey } from "./input";
 import type { TBox } from "./layout";
 
 export type TSettingValue = boolean | number | string;
@@ -81,13 +82,31 @@ export type TSettingsLayout = {
   tabs: TBox;
   list: TBox;
   listBody: TBox;
-  detail: TBox;
   tabFont: number;
   rowFont: number;
   headerFont: number;
   rowHeight: number;
   headerHeight: number;
   rowGap: number;
+};
+
+export type TMenuSettingsLayout = {
+  browser: TSettingsLayout;
+  detail: TBox;
+};
+
+export type TSettingsFocus = {
+  categories: readonly TSettingsCategory[];
+  categoryIndex: number;
+  category: TSettingsCategory | undefined;
+  zone: ESettingsZone;
+  rowIndex: number;
+  followFocus: boolean;
+  focusedItem: TValueItem | undefined;
+  selectTab: (index: number) => void;
+  hoverRow: (index: number) => void;
+  change: (id: string, value: TSettingValue) => void;
+  handleKey: (key: EMenuKey) => void;
 };
 
 export type TRowGeometry = {
