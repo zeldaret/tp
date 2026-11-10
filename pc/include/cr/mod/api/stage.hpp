@@ -35,6 +35,9 @@ public:
     bool unregisterStage(std::string_view name);
     const StageDefinition *findStage(std::string_view name) const;
     bool hasStage(std::string_view name) const;
+    const std::unordered_map<std::string, StageDefinition, TransparentStringHash, std::equal_to<>> &stages() const {
+        return m_stages;
+    }
 
     void releaseMod(std::string_view modId);
     void clearAll();
