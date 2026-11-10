@@ -153,6 +153,7 @@ else()
             OUTPUT "${CMAKE_BINARY_DIR}/augment.bin"
             COMPILE_COMMANDS "${CMAKE_BINARY_DIR}/compile_commands.json"
             PROJECT_ROOT "${_cr_manifest_root}"
+            AST_MANIFEST_HINT_DIR "${CMAKE_SOURCE_DIR}/generated"
             SEPARATE_TARGET
             POST_BUILD
             EXCLUDE_PATH ${_cr_manifest_skip_paths}
