@@ -20,9 +20,7 @@
 #include <unordered_map>
 #include <vector>
 
-extern "C" {
 extern void (*g_crAttnActorPostExecHook)(fopAc_ac_c*);
-}
 
 namespace cr::mod::api {
 namespace {

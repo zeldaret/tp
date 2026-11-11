@@ -20,7 +20,6 @@
 #include "m_Do/m_Do_printf.h"
 
 #if PC_MOD
-extern "C" {
 void (*g_crAttachActorDrawHook)(fopAc_ac_c*) = NULL;
 void (*g_crAnimActorPreDrawHook)(fopAc_ac_c*) = NULL;
 void (*g_crAttnActorPostExecHook)(fopAc_ac_c*) = NULL;
@@ -28,7 +27,6 @@ void (*g_crActorPreExecHook)(fopAc_ac_c*) = NULL;
 void (*g_crActorPostExecHook)(fopAc_ac_c*) = NULL;
 void (*g_crActorPreDrawHook)(fopAc_ac_c*) = NULL;
 void (*g_crActorPostDrawHook)(fopAc_ac_c*) = NULL;
-}
 #endif
 
 #if DEBUG

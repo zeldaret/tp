@@ -25,9 +25,7 @@
 #include <utility>
 #include <vector>
 
-extern "C" {
 extern void (*g_crAttachActorDrawHook)(fopAc_ac_c*);
-}
 
 namespace cr::mod::api {
 namespace {
