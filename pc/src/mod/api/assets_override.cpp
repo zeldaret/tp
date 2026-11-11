@@ -78,6 +78,10 @@ std::string resolveReal(const char* realPath) {
         const std::filesystem::path modDir = host().modDir(modId);
         if (!modDir.empty() && isUnder(candidate, modDir))
             return std::filesystem::weakly_canonical(candidate, ec).string();
+
+        const std::filesystem::path storeDir = host().storeRoot() / std::string(modId);
+        if (!host().storeRoot().empty() && isUnder(candidate, storeDir))
+            return std::filesystem::weakly_canonical(candidate, ec).string();
     }
 
     LOG_WARN("assets-override: path '{}' escapes mod root, rejected", raw);
