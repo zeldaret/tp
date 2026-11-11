@@ -15,6 +15,9 @@
 #include "../../../external/miniaudio/miniaudio.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <deque>
 #include <memory>
@@ -34,6 +37,9 @@ constexpr int kFrameSamples = kSampleRate / 1000 * kFrameMs; // 960
 constexpr int kBitrate = 32000;
 constexpr int kMaxPacketBytes = 1275;     // max size of a single Opus packet
 constexpr size_t kMaxQueuedPackets = 100; // ~2s; drop oldest beyond this
+constexpr float kSilenceDb = -90.0f;      // floor for volume level readings
+constexpr float kMaxInputGain = 4.0f;     // +12 dB
+constexpr int kGateHoldFrames = 10;       // keep transmitting 200 ms after the level drops below the threshold
 
 struct State {
     bool initialized = false;
@@ -49,6 +55,19 @@ struct State {
 
     // submit() may be called from the SDL audio thread or externally
     std::mutex mutex;
+
+    // input processing
+    std::atomic<float> inputGain{1.0f};
+    std::atomic<float> thresholdDb{kSilenceDb};
+    std::atomic<float> levelDb{kSilenceDb};  // last frame's level after gain, for UI meters
+    std::atomic<bool> transmitting{false};    // gate was open on the last frame
+
+    int gateHoldFrames = 0; // guarded by mutex
+
+    std::atomic<bool> enabled{true};
+
+    // raw SDL device name, empty = system default
+    std::string preferredDevice;
 };
 
 State g;
@@ -137,18 +156,48 @@ Speaker* getSpeaker(int id) {
 
 // must be called with g.mutex held
 void encodePending() {
+    const float gain = g.inputGain.load(std::memory_order_relaxed);
+    const float thresholdDb = g.thresholdDb.load(std::memory_order_relaxed);
+    const bool enabled = g.enabled.load(std::memory_order_relaxed);
+
     while (g.pending.size() >= static_cast<size_t>(kFrameSamples)) {
-        std::vector<uint8_t> packet(kMaxPacketBytes);
-        const int bytes = opus_encode_float(g.encoder, g.pending.data(), kFrameSamples,
-                                            packet.data(), static_cast<opus_int32>(packet.size()));
-        if (bytes > 0) {
-            packet.resize(static_cast<size_t>(bytes));
-            g.packets.push_back(std::move(packet));
-            while (g.packets.size() > kMaxQueuedPackets) {
-                g.packets.pop_front();
+        float* frame = g.pending.data();
+
+        // apply input gain, then measure the frame's RMS level
+        double sumSquares = 0.0;
+        for (int i = 0; i < kFrameSamples; ++i) {
+            const float v = std::clamp(frame[i] * gain, -1.0f, 1.0f);
+            frame[i] = v;
+            sumSquares += static_cast<double>(v) * v;
+        }
+
+        const float rms = static_cast<float>(std::sqrt(sumSquares / kFrameSamples));
+        const float levelDb = rms > 0.0f ? std::max(kSilenceDb, 20.0f * std::log10(rms)) : kSilenceDb;
+        g.levelDb.store(levelDb, std::memory_order_relaxed);
+
+        // holds open briefly so word endings don't get clipped
+        bool open = enabled && (thresholdDb <= kSilenceDb || levelDb >= thresholdDb);
+        if (open) {
+            g.gateHoldFrames = kGateHoldFrames;
+        } else if (enabled && g.gateHoldFrames > 0) {
+            --g.gateHoldFrames;
+            open = true;
+        }
+        g.transmitting.store(open, std::memory_order_relaxed);
+
+        if (open) {
+            std::vector<uint8_t> packet(kMaxPacketBytes);
+            const int bytes = opus_encode_float(g.encoder, frame, kFrameSamples,
+                                                packet.data(), static_cast<opus_int32>(packet.size()));
+            if (bytes > 0) {
+                packet.resize(static_cast<size_t>(bytes));
+                g.packets.push_back(std::move(packet));
+                while (g.packets.size() > kMaxQueuedPackets) {
+                    g.packets.pop_front();
+                }
+            } else if (bytes < 0) {
+                SDL_Log("microphone: opus_encode_float failed: %s", opus_strerror(bytes));
             }
-        } else if (bytes < 0) {
-            SDL_Log("microphone: opus_encode_float failed: %s", opus_strerror(bytes));
         }
         g.pending.erase(g.pending.begin(), g.pending.begin() + kFrameSamples);
     }
@@ -177,6 +226,152 @@ void SDLCALL captureCallback(void* /*userdata*/, SDL_AudioStream* stream,
     submitSamples(buffer.data(), got / static_cast<int>(sizeof(float)));
 }
 
+struct DeviceInfo {
+    std::string name;  // raw SDL name. set_device() matches against this name and it gets persisted
+    std::string label; // cleaned up for display
+};
+
+// clean SDL device names
+std::string cleanDeviceName(const char* raw) {
+    std::string s = raw ? raw : "";
+
+    // "Realtek(R) Audio" -> "Realtek Audio"
+    for (const std::string mark : { "(R)", "(TM)" }) {
+        size_t pos;
+        while ((pos = s.find(mark)) != std::string::npos) s.erase(pos, mark.size());
+    }
+
+    // Windows numbers duplicate devices: "Microphone (2- Logitech G PRO X)" -> "Microphone (Logitech G PRO X)"
+    for (size_t open = s.find('('); open != std::string::npos; open = s.find('(', open + 1)) {
+        size_t i = open + 1;
+        while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i]))) ++i;
+        if (i == open + 1 || i >= s.size() || s[i] != '-') continue;
+        ++i;
+        while (i < s.size() && s[i] == ' ') ++i;
+        s.erase(open + 1, i - (open + 1));
+    }
+
+    // collapse whitespace and drop control characters
+    std::string out;
+    bool pendingSpace = false;
+    for (unsigned char c : s) {
+        if (c < 32 || std::isspace(c)) {
+            pendingSpace = !out.empty();
+            continue;
+        }
+        if (pendingSpace) {
+            out += ' ';
+            pendingSpace = false;
+        }
+        out += static_cast<char>(c);
+    }
+    return out.empty() ? "Unknown device" : out;
+}
+
+std::vector<DeviceInfo> listDevices() {
+    std::vector<DeviceInfo> devices;
+    if (!SDL_WasInit(SDL_INIT_AUDIO)) return devices;
+
+    int count = 0;
+    SDL_AudioDeviceID* ids = SDL_GetAudioRecordingDevices(&count);
+    if (!ids) {
+        SDL_Log("microphone: SDL_GetAudioRecordingDevices failed: %s", SDL_GetError());
+        return devices;
+    }
+    for (int i = 0; i < count; ++i) {
+        const char* name = SDL_GetAudioDeviceName(ids[i]);
+        if (name) devices.push_back({ name, cleanDeviceName(name) });
+    }
+    SDL_free(ids);
+    return devices;
+}
+
+// 0 if no recording device has exactly this name
+SDL_AudioDeviceID findDevice(const std::string& name) {
+    SDL_AudioDeviceID found = 0;
+    int count = 0;
+    if (SDL_AudioDeviceID* ids = SDL_GetAudioRecordingDevices(&count)) {
+        for (int i = 0; i < count && !found; ++i) {
+            const char* n = SDL_GetAudioDeviceName(ids[i]);
+            if (n && name == n) found = ids[i];
+        }
+        SDL_free(ids);
+    }
+    return found;
+}
+
+// opens and starts a capture stream on the preferred device (system default if unset or missing)
+SDL_AudioStream* openCaptureStream() {
+    SDL_AudioDeviceID device = SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
+    if (!g.preferredDevice.empty()) {
+        device = findDevice(g.preferredDevice);
+        if (device == 0) {
+            SDL_Log("microphone: input device '%s' not found, using the system default",
+                    g.preferredDevice.c_str());
+            device = SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
+        }
+    }
+
+    SDL_AudioSpec spec{};
+    spec.format = SDL_AUDIO_F32;
+    spec.channels = kChannels;
+    spec.freq = kSampleRate;
+
+    SDL_AudioStream* stream = SDL_OpenAudioDeviceStream(device, &spec, captureCallback, nullptr);
+    if (!stream) {
+        SDL_Log("microphone: SDL_OpenAudioDeviceStream failed: %s", SDL_GetError());
+        return nullptr;
+    }
+
+    // devices start paused, so resume them
+    if (!SDL_ResumeAudioStreamDevice(stream)) {
+        SDL_Log("microphone: SDL_ResumeAudioStreamDevice failed: %s", SDL_GetError());
+        SDL_DestroyAudioStream(stream);
+        return nullptr;
+    }
+    return stream;
+}
+
+// empty name = system default. before init() this only records the preference.
+// returns false if the requested device wouldn't open
+bool setDevice(const std::string& name) {
+    g.preferredDevice = name;
+    if (!g.initialized) return true;
+
+    // destroy the old stream first so the callback can no longer fire
+    if (g.stream) {
+        SDL_DestroyAudioStream(g.stream);
+        g.stream = nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g.mutex);
+        g.pending.clear();
+        g.gateHoldFrames = 0;
+    }
+
+    g.stream = openCaptureStream();
+    if (g.stream) return true;
+
+    SDL_Log("microphone: could not open input device '%s', falling back to the system default",
+            name.c_str());
+    g.preferredDevice.clear();
+    g.stream = openCaptureStream();
+    return false;
+}
+
+DeviceInfo currentDevice() {
+    if (g.preferredDevice.empty()) return { "", "System Default" };
+    return { g.preferredDevice, cleanDeviceName(g.preferredDevice.c_str()) };
+}
+
+void setInputVolume(float v) {
+    if (std::isfinite(v)) g.inputGain.store(std::clamp(v, 0.0f, kMaxInputGain));
+}
+
+void setThreshold(float db) {
+    if (std::isfinite(db)) g.thresholdDb.store(std::clamp(db, kSilenceDb, 0.0f));
+}
+
 } // namespace
 
 bool init() {
@@ -203,30 +398,15 @@ bool init() {
     opus_encoder_ctl(g.encoder, OPUS_SET_INBAND_FEC(1));
     opus_encoder_ctl(g.encoder, OPUS_SET_PACKET_LOSS_PERC(10));
 
-    SDL_AudioSpec spec{};
-    spec.format = SDL_AUDIO_F32;
-    spec.channels = kChannels;
-    spec.freq = kSampleRate;
-
-    // TODO: allow switching input device
-    g.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_RECORDING, &spec,
-                                         captureCallback, nullptr);
-    if (!g.stream) {
-        SDL_Log("microphone: SDL_OpenAudioDeviceStream failed: %s", SDL_GetError());
-        shutdown();
-        return false;
-    }
-
     g.pending.reserve(kFrameSamples * 2);
-    g.initialized = true;
 
-    // devices start paused, so resume them
-    if (!SDL_ResumeAudioStreamDevice(g.stream)) {
-        SDL_Log("microphone: SDL_ResumeAudioStreamDevice failed: %s", SDL_GetError());
+    g.stream = openCaptureStream();
+    if (!g.stream) {
         shutdown();
         return false;
     }
 
+    g.initialized = true;
     return true;
 }
 
@@ -245,7 +425,10 @@ void shutdown() {
         }
         g.pending.clear();
         g.packets.clear();
+        g.gateHoldFrames = 0;
     }
+    g.levelDb.store(kSilenceDb);
+    g.transmitting.store(false);
 
     speakers.clear();
 
@@ -359,6 +542,58 @@ int openCourageMicrophone(lua_State *L) {
     mic["release_speaker"] = [](int speakerId) {
         microphone::releaseSpeaker(speakerId);
     };
+
+    mic["get_devices"] = [](sol::this_state s) -> sol::table {
+        sol::state_view lua(s);
+        sol::table list = lua.create_table();
+        const std::string& selected = microphone::g.preferredDevice;
+
+        sol::table def = lua.create_table();
+        def["name"] = "";
+        def["label"] = "System Default";
+        def["is_selected"] = selected.empty();
+        list[1] = def;
+
+        int index = 2;
+        for (const auto& d : microphone::listDevices()) {
+            sol::table entry = lua.create_table();
+            entry["name"] = d.name;
+            entry["label"] = d.label;
+            entry["is_selected"] = (d.name == selected);
+            list[index++] = entry;
+        }
+        return list;
+    };
+
+    // current device as { name, label }
+    mic["get_device"] = [](sol::this_state s) -> sol::table {
+        sol::state_view lua(s);
+        const microphone::DeviceInfo d = microphone::currentDevice();
+        sol::table t = lua.create_table();
+        t["name"] = d.name;
+        t["label"] = d.label;
+        return t;
+    };
+
+    // nil or "" = system default. safe to call before init(). false = couldn't open it, fell back to default
+    mic["set_device"] = [](sol::optional<std::string> name) -> bool {
+        return microphone::setDevice(name.value_or(""));
+    };
+
+    // linear gain on mic, 0..4 (1 = unchanged)
+    mic["set_input_volume"] = [](float v) { microphone::setInputVolume(v); };
+    mic["get_input_volume"] = []() -> float { return microphone::g.inputGain.load(); };
+
+    // noise gate in dBFS, -90..0. at or below -90 the gate is off
+    mic["set_threshold"] = [](float db) { microphone::setThreshold(db); };
+    mic["get_threshold"] = []() -> float { return microphone::g.thresholdDb.load(); };
+
+    // level of mic in dBFS (-90..0, after input volume, before the gate) and whether the gate is open
+    mic["get_level"] = []() -> float { return microphone::g.levelDb.load(); };
+    mic["is_transmitting"] = []() -> bool { return microphone::g.transmitting.load(); };
+
+    mic["set_enabled"] = [](bool v) { microphone::g.enabled.store(v); };
+    mic["get_enabled"] = []() -> bool { return microphone::g.enabled.load(); };
 
     sol::stack::push(L, mic);
     return 1;
