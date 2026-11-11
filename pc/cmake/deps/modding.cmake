@@ -67,6 +67,20 @@ else()
         add_library(minhook::minhook ALIAS minhook)
     endif()
 
+    set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+    set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    set(OPUS_INSTALL_PKG_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
+    set(OPUS_INSTALL_CMAKE_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
+
+    include(FetchContent)
+    FetchContent_Declare(
+    opus
+    GIT_REPOSITORY https://github.com/xiph/opus.git
+    GIT_TAG        0145a6248c2171bb6c4e03fb54fe016b5123e37e
+    )
+
+    FetchContent_MakeAvailable(opus)
+
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/augment" EXCLUDE_FROM_ALL)
     unset(AUGMENT_PREFIX_EXCLUSIONS)
     unset(AUGMENT_SUBSTR_EXCLUSIONS)
@@ -74,9 +88,9 @@ else()
     target_compile_definitions(augment PUBLIC AUGMENT_STATIC_DEFINE)
 
     if(WIN32)
-        target_link_libraries(courage PRIVATE petrichor augment minhook::minhook)
+        target_link_libraries(courage PRIVATE petrichor augment minhook::minhook opus)
     else()
-        target_link_libraries(courage PRIVATE petrichor augment dobby)
+        target_link_libraries(courage PRIVATE petrichor augment dobby opus)
     endif()
     target_include_directories(courage PRIVATE ${rapidjson_SOURCE_DIR}/include "${CMAKE_BINARY_DIR}/_deps/stb-src" "${_cr_augment_source}/vendor/dobby/include")
     target_compile_definitions(courage PRIVATE CR_MODDING=1 PC_MOD=1)

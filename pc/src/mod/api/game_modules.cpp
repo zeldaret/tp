@@ -6,6 +6,7 @@
 #include "cr/mod/api/attention.hpp"
 #include "cr/mod/api/actor_class.hpp"
 #include "cr/mod/api/audio.hpp"
+#include "cr/mod/api/microphone.hpp"
 #include "cr/mod/api/component.hpp"
 #include "cr/mod/api/j2d.hpp"
 #include "cr/mod/api/layout.hpp"
@@ -63,6 +64,7 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.Layout", api::openCourageLayout);
         petrichor::luau_register_module("Courage.ActorClass", openCourageApiActorClass);
         petrichor::luau_register_module("Courage.Model", openCourageApiModel);
+        petrichor::luau_register_module("Courage.Microphone", api::openCourageMicrophone);
 
         api::AttachmentManager::instance().install();
         api::AnimationManager::instance().install();
