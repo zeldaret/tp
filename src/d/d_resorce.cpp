@@ -20,11 +20,10 @@
 #include <cstring>
 #if PLATFORM_PC
 #include "rainfall/heap_diag.h"
-extern "C" void* (*g_crResRedirectHook)(const char*, int);
 #endif
 
-#if PLATFORM_PC
-extern "C" void* (*g_crResRedirectHook)(const char*, int) = NULL;
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
 #endif
 
 dRes_info_c::dRes_info_c() {
@@ -909,9 +908,9 @@ dRes_info_c* dRes_control_c::getResInfoLoaded(char const* i_arcName, dRes_info_c
 }
 
 void* dRes_control_c::getRes(char const* i_arcName, s32 i_index, dRes_info_c* i_resInfo, int i_infoNum) {
-#if PLATFORM_PC
-    if (g_crResRedirectHook != NULL) {
-        void* redirected = g_crResRedirectHook(i_arcName, i_index);
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::hooks::resRedirect != NULL) {
+        void* redirected = cr::mod::hooks::resRedirect(i_arcName, i_index);
         if (redirected != NULL) {
             return redirected;
         }

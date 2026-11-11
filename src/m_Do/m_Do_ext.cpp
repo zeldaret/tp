@@ -124,14 +124,14 @@ int mDoExt_baseAnm::initPlay(s16 i_frameMax, int i_attribute, f32 i_rate, s16 i_
     return 1;
 }
 
-#if PC_MOD
-void (*g_crBaseAnmHook)(mDoExt_baseAnm*) = NULL;
+#if PC_MOD && PLATFORM_PC
+#include "cr/mod/hooks.hpp"
 #endif
 
 int mDoExt_baseAnm::play() {
 #if PC_MOD
-    if (g_crBaseAnmHook != NULL) {
-        g_crBaseAnmHook(this);
+    if (cr::mod::hooks::baseAnm != NULL) {
+        cr::mod::hooks::baseAnm(this);
     }
 #endif
     mFrameCtrl.update();
@@ -247,15 +247,10 @@ void dummy4(J3DModel* i_model, void* i_bxa, bool i_modify) {
     JUT_ASSERT(0, (i_modify || isCurrentSolidHeap()) && i_model != NULL && i_bxa != NULL);
 }
 
-#if PC_MOD
-void (*g_crBckEntryHook)(mDoExt_bckAnm*, f32*) = NULL;
-void (*g_crModelCalcHook)(J3DModel*) = NULL;
-#endif
-
 void mDoExt_bckAnm::entry(J3DModelData* i_modelData, f32 i_frame) {
 #if PC_MOD
-    if (g_crBckEntryHook != NULL) {
-        g_crBckEntryHook(this, &i_frame);
+    if (cr::mod::hooks::bckEntry != NULL) {
+        cr::mod::hooks::bckEntry(this, &i_frame);
     }
 #endif
     mAnmTransform->setFrame(i_frame);
@@ -349,8 +344,8 @@ void mDoExt_modelUpdate(J3DModel* i_model) {
     }
 
 #if PC_MOD
-    if (g_crModelCalcHook != NULL) {
-        g_crModelCalcHook(i_model);
+    if (cr::mod::hooks::modelCalc != NULL) {
+        cr::mod::hooks::modelCalc(i_model);
     }
 #endif
     i_model->viewCalc();
@@ -373,21 +368,17 @@ void mDoExt_modelUpdateDL(J3DModel* i_model) {
     }
 
 #if PC_MOD
-    if (g_crModelCalcHook != NULL) {
-        g_crModelCalcHook(i_model);
+    if (cr::mod::hooks::modelCalc != NULL) {
+        cr::mod::hooks::modelCalc(i_model);
     }
 #endif
     i_model->viewCalc();
 }
 
-#if PC_MOD
-void (*g_crModelEntryHook)(J3DModel*) = NULL;
-#endif
-
 void mDoExt_modelEntryDL(J3DModel* i_model) {
 #if PC_MOD
-    if (g_crModelEntryHook != NULL) {
-        g_crModelEntryHook(i_model);
+    if (cr::mod::hooks::modelEntry != NULL) {
+        cr::mod::hooks::modelEntry(i_model);
     }
 #endif
     modelMtxErrorCheck(i_model);
@@ -1313,14 +1304,10 @@ void mDoExt_morf_c::setMorf(f32 i_morf) {
     mPrevMorf = mCurMorf;
 }
 
-#if PC_MOD
-void (*g_crMorfHook)(mDoExt_morf_c*) = NULL;
-#endif
-
 void mDoExt_morf_c::frameUpdate() {
 #if PC_MOD
-    if (g_crMorfHook != NULL) {
-        g_crMorfHook(this);
+    if (cr::mod::hooks::morf != NULL) {
+        cr::mod::hooks::morf(this);
     }
 #endif
     if (mCurMorf < 1.0f) {

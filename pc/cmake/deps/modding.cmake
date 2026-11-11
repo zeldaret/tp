@@ -54,15 +54,19 @@ else()
         "Petrichor"
         "petrichor"
     )
-    if(WIN32 AND NOT TARGET minhook::minhook)
-        CPMAddPackage(
-            NAME minhook
-            GITHUB_REPOSITORY TsudaKageyu/minhook
-            GIT_TAG d94c64d32ea37bc4f5ee47d580709f70c6fb6080
-            EXCLUDE_FROM_ALL YES
+
+    if(WIN32 AND (NOT TARGET minhook::minhook AND NOT TARGET minhook))
+        include(FetchContent)
+        FetchContent_Declare(
+        minhook
+        GIT_REPOSITORY https://github.com/tsudakageyu/minhook.git
+        GIT_TAG        8af6b4acae5a9388fd742b56fa79ece89d96f823
         )
+
+        FetchContent_MakeAvailable(minhook)
         add_library(minhook::minhook ALIAS minhook)
     endif()
+
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/augment" EXCLUDE_FROM_ALL)
     unset(AUGMENT_PREFIX_EXCLUSIONS)
     unset(AUGMENT_SUBSTR_EXCLUSIONS)
@@ -70,7 +74,7 @@ else()
     target_compile_definitions(augment PUBLIC AUGMENT_STATIC_DEFINE)
 
     if(WIN32)
-        target_link_libraries(courage PRIVATE petrichor augment)
+        target_link_libraries(courage PRIVATE petrichor augment minhook::minhook)
     else()
         target_link_libraries(courage PRIVATE petrichor augment dobby)
     endif()

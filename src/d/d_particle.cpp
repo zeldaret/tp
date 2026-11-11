@@ -1535,10 +1535,11 @@ void dPa_control_c::setWaterRipple(u32* param_0, cBgS_PolyInfo& param_1, cXyz co
     }
 }
 
-#if PC_MOD
-void (*g_crParticleHook)(u16, const cXyz*, const csXyz*, const cXyz*, u8) = NULL;
-void (*g_crParticleKeyHook)(u32, u16, const cXyz*, const csXyz*, const cXyz*, u8) = NULL;
-bool g_crParticleKeyedCreate = false;
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
+
+// true while dPa_control_c::set (keyed) is calling the unkeyed set() so the particle hook doesn't double-report a creation
+bool particleKeyedCreate = false;
 #endif
 
 JPABaseEmitter* dPa_control_c::set(u8 param_0, u16 param_1, cXyz const* i_pos,
@@ -1547,8 +1548,8 @@ JPABaseEmitter* dPa_control_c::set(u8 param_0, u16 param_1, cXyz const* i_pos,
                                    s8 param_8, _GXColor const* param_9, _GXColor const* param_10,
                                    cXyz const* param_11, f32 param_12) {
 #if PC_MOD
-    if (g_crParticleHook != NULL && i_pos != NULL && !g_crParticleKeyedCreate) {
-        g_crParticleHook(param_1, i_pos, i_rotation, i_scale, i_alpha);
+    if (cr::mod::hooks::particle != NULL && i_pos != NULL && !particleKeyedCreate) {
+        cr::mod::hooks::particle(param_1, i_pos, i_rotation, i_scale, i_alpha);
     }
 #endif
     u8 local_e0 = getRM_ID(param_1);
@@ -1747,8 +1748,8 @@ u32 dPa_control_c::setSimple(u16 param_0, cXyz const* i_pos, dKy_tevstr_c const*
                                   u8 param_3, _GXColor const& param_4, _GXColor const& param_5,
                                   int param_6, f32 param_7) {
 #if PC_MOD
-    if (g_crParticleHook != NULL && i_pos != NULL) {
-        g_crParticleHook(param_0, i_pos, NULL, NULL, param_3);
+    if (cr::mod::hooks::particle != NULL && i_pos != NULL) {
+        cr::mod::hooks::particle(param_0, i_pos, NULL, NULL, param_3);
     }
 #endif
     dPa_simpleEcallBack* cb = getSimple(param_0);
@@ -1841,8 +1842,8 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
             }
             dPa_kankyocolor_set(param_13, pJVar4, param_4, uVar3, pos, param_10, param_11);
 #if PC_MOD
-            if (g_crParticleKeyHook != NULL && pos != NULL) {
-                g_crParticleKeyHook(this_00->getId(), param_2, pos, i_rotation, i_scale, alpha);
+            if (cr::mod::hooks::particleKey != NULL && pos != NULL) {
+                cr::mod::hooks::particleKey(this_00->getId(), param_2, pos, i_rotation, i_scale, alpha);
             }
 #endif
             return this_00->getId();
@@ -1853,12 +1854,12 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
         param_8->cleanup();
     }
 #if PC_MOD
-    g_crParticleKeyedCreate = true;
+    particleKeyedCreate = true;
 #endif
     JPABaseEmitter* pJVar5 = set(param_1, param_2, pos, param_4, i_rotation, i_scale, alpha,
                              param_8, param_9, param_10, param_11, param_12, param_13);
 #if PC_MOD
-    g_crParticleKeyedCreate = false;
+    particleKeyedCreate = false;
 #endif
     if (pJVar5 == NULL) {
         return 0;
@@ -1866,8 +1867,8 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
     
     u32 crNewKey = field_0x210.entry(param_2, pJVar5, param_8);
 #if PC_MOD
-    if (g_crParticleKeyHook != NULL && pos != NULL) {
-        g_crParticleKeyHook(crNewKey, param_2, pos, i_rotation, i_scale, alpha);
+    if (cr::mod::hooks::particleKey != NULL && pos != NULL) {
+        cr::mod::hooks::particleKey(crNewKey, param_2, pos, i_rotation, i_scale, alpha);
     }
 #endif
     return crNewKey;

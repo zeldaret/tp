@@ -4,16 +4,13 @@
 #include "cr/mod/overrides.hpp"
 #include "d/d_com_inf_game.h"
 #include "SSystem/SComponent/c_phase.h"
+#include "cr/mod/hooks.hpp"
 
 #include <algorithm>
 #include <cstring>
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-extern "C" {
-extern void* (*g_crResRedirectHook)(const char*, int);
-}
 
 namespace cr::mod::api {
 namespace {
@@ -86,7 +83,7 @@ ResRedirectManager &ResRedirectManager::instance() {
 }
 
 void ResRedirectManager::install() {
-    g_crResRedirectHook = onGetResHook;
+    hooks::resRedirect = onGetResHook;
 }
 
 void ResRedirectManager::update() {

@@ -2,6 +2,7 @@
 
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/hooks.hpp"
 
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_mng.h"
@@ -23,8 +24,6 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-extern void (*g_crAnimActorPreDrawHook)(fopAc_ac_c*);
 
 namespace cr::mod::api {
 namespace {
@@ -162,7 +161,7 @@ AnimationManager &AnimationManager::instance() {
 }
 
 void AnimationManager::install() {
-    g_crAnimActorPreDrawHook = onActorPreDrawCallback;
+    hooks::actorPreDraw = onActorPreDrawCallback;
 }
 
 void AnimationManager::update() {
