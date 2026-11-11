@@ -25,17 +25,63 @@ struct OverrideRecord {
 std::shared_mutex s_overrideMutex;
 std::unordered_map<std::string, OverrideRecord> s_overrides;
 
+bool isUnder(const std::filesystem::path& path, const std::filesystem::path& root) {
+    if (root.empty()) return false;
+    std::error_code ec;
+    const std::filesystem::path cPath = std::filesystem::weakly_canonical(path, ec);
+    if (ec) return false;
+    const std::filesystem::path cRoot = std::filesystem::weakly_canonical(root, ec);
+    if (ec) return false;
+    std::string pathStr = cPath.generic_string();
+    std::string rootStr = cRoot.generic_string();
+    if (!rootStr.empty() && rootStr.back() != '/')
+        rootStr += '/';
+    return pathStr.size() >= rootStr.size() && pathStr.compare(0, rootStr.size(), rootStr) == 0;
+}
+
 std::string resolveReal(const char* realPath) {
     std::string raw = realPath ? realPath : "";
     for (char& c : raw) if (c == '\\') c = '/';
-    if (raw.empty()) return raw;
-    std::filesystem::path p(raw);
-    if (p.is_absolute()) return p.string();
+    if (raw.empty()) return {};
+
+    const std::filesystem::path p(raw);
+    std::filesystem::path candidate;
     std::error_code ec;
-    std::filesystem::path modsRel = host().modsRoot() / p;
-    if (std::filesystem::exists(modsRel, ec)) return modsRel.string();
-    if (std::filesystem::exists(p, ec)) return std::filesystem::absolute(p, ec).string();
-    return modsRel.string();
+
+    if (p.is_absolute()) {
+        candidate = p;
+    } else {
+        const std::filesystem::path modsRel = host().modsRoot() / p;
+        if (std::filesystem::exists(modsRel, ec)) {
+            candidate = modsRel;
+        } else {
+            const std::string_view modId = activeModId();
+            if (!modId.empty()) {
+                const std::filesystem::path modRel = host().modDir(modId) / p;
+                if (std::filesystem::exists(modRel, ec))
+                    candidate = modRel;
+            }
+        }
+        if (candidate.empty())
+            candidate = modsRel;
+    }
+
+    if (!std::filesystem::exists(candidate, ec) || !std::filesystem::is_regular_file(candidate, ec))
+        return {};
+
+    const std::filesystem::path modsRoot = host().modsRoot();
+    if (isUnder(candidate, modsRoot))
+        return std::filesystem::weakly_canonical(candidate, ec).string();
+
+    const std::string_view modId = activeModId();
+    if (!modId.empty()) {
+        const std::filesystem::path modDir = host().modDir(modId);
+        if (!modDir.empty() && isUnder(candidate, modDir))
+            return std::filesystem::weakly_canonical(candidate, ec).string();
+    }
+
+    LOG_WARN("assets-override: path '{}' escapes mod root, rejected", raw);
+    return {};
 }
 
 } // namespace
@@ -50,8 +96,8 @@ bool AssetsOverrideManager::setOverride(const char* virtualPath, const char* rea
     if (key.empty() || !realPath || !realPath[0]) return false;
     const std::string resolved = resolveReal(realPath);
     std::error_code ec;
-    if (!std::filesystem::exists(resolved, ec)) {
-        LOG_WARN("assets-override: set '{}' rejected: file not found '{}'", key, resolved);
+    if (resolved.empty() || !std::filesystem::exists(resolved, ec)) {
+        LOG_WARN("assets-override: set '{}' rejected: file not found or invalid '{}'", key, realPath);
         return false;
     }
     {

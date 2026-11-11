@@ -184,13 +184,13 @@ namespace cr::mod::overrides {
             sFiles.clear();
             sMembers.clear();
             sBuilt.clear();
+            for (const auto &[key, path, modId]: api::AssetsOverrideManager::instance().snapshot())
+                addOverride(fs::path(key), fs::path(path), modId);
             for (const registry::Record &record: registry::snapshot()) {
                 if (!record.info.enabled || !record.loaded)
                     continue;
                 scanMod(record);
             }
-            for (const auto &[key, path, modId]: api::AssetsOverrideManager::instance().snapshot())
-                addOverride(fs::path(key), fs::path(path), modId);
             sStale.store(false, std::memory_order_release);
 
             std::size_t members = 0;
@@ -550,6 +550,7 @@ namespace cr::mod::overrides {
         std::vector<std::uint8_t> bytes;
         if (!readFile(resolved, bytes))
             return {};
+        bytes = toNative(gamePath, std::move(bytes), resolved);
         return std::make_shared<const std::vector<std::uint8_t>>(std::move(bytes));
     }
 
