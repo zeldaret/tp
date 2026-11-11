@@ -3,7 +3,10 @@
 
 #include "cr/mod/module.hpp"
 
+#include <string>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
 namespace cr::mod::api {
 
@@ -14,6 +17,7 @@ public:
     bool setOverride(const char* virtualPath, const char* realPath);
     bool clearOverride(const char* virtualPath);
     bool lookup(const char* virtualPath, char* outPath, unsigned outSize);
+    std::vector<std::tuple<std::string, std::string, std::string>> snapshot();
 
     void clearAll();
     void releaseMod(std::string_view modId);

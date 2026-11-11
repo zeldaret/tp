@@ -5,6 +5,7 @@
 #include "cr/mod/context.hpp"
 #include "cr/mod/host.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/overrides.hpp"
 #include "cr/mod/registry.hpp"
 
 #include <lua.h>
@@ -161,6 +162,17 @@ int pushResolved(lua_State *L, std::string_view text, bool assets, const char *w
     return 1;
 }
 
+int assetsRead(lua_State *L) {
+    const char *path = luaL_checkstring(L, 1);
+    const overrides::Bytes bytes = overrides::read(path);
+    if (!bytes) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushlstring(L, reinterpret_cast<const char *>(bytes->data()), bytes->size());
+    return 1;
+}
+
 int assetsPath(lua_State *L) {
     std::size_t length = 0;
     const char *text = luaL_checklstring(L, 1, &length);
@@ -228,7 +240,8 @@ int assetsCall(lua_State *L) {
 } // namespace
 
 int openCourageAssets(lua_State *L) {
-    lua_createtable(L, 0, 7);
+    lua_createtable(L, 0, 8);
+    lua::setFunction(L, "read", assetsRead);
     lua::setFunction(L, "path", assetsPath);
     lua::setFunction(L, "mod_path", assetsModPath);
     lua::setFunction(L, "set_override", assetsSetOverride);

@@ -1,6 +1,7 @@
 #include "cr/mod/overrides.hpp"
 
 #include "cr/boot/assets/setup.hpp"
+#include "cr/mod/api/assets_override.hpp"
 #include "cr/mod/registry.hpp"
 #include "cr/mod/runtime.hpp"
 #include "cr/utility/log.hpp"
@@ -19,6 +20,7 @@ CR_FILENAME_LOGGER();
 #include <algorithm>
 #include <any>
 #include <array>
+#include <atomic>
 #include <cctype>
 #include <exception>
 #include <filesystem>
@@ -84,7 +86,7 @@ namespace cr::mod::overrides {
         std::unordered_map<std::string, Source> sFiles;
         std::unordered_map<std::string, std::map<std::string, Source> > sMembers;
         std::unordered_map<std::string, Built> sBuilt;
-        bool sStale = true;
+        std::atomic<bool> sStale{true};
         int sListener = 0;
 
         std::string lowerAscii(std::string_view text) {
@@ -182,12 +184,14 @@ namespace cr::mod::overrides {
             sFiles.clear();
             sMembers.clear();
             sBuilt.clear();
+            for (const auto &[key, path, modId]: api::AssetsOverrideManager::instance().snapshot())
+                addOverride(fs::path(key), fs::path(path), modId);
             for (const registry::Record &record: registry::snapshot()) {
                 if (!record.info.enabled || !record.loaded)
                     continue;
                 scanMod(record);
             }
-            sStale = false;
+            sStale.store(false, std::memory_order_release);
 
             std::size_t members = 0;
             for (const auto &[key, entries]: sMembers)
@@ -490,7 +494,7 @@ namespace cr::mod::overrides {
 
         std::lock_guard<std::mutex> lock(sMutex);
         ensureListener();
-        if (sStale)
+        if (sStale.load(std::memory_order_acquire))
             rescan();
         if (sFiles.empty() && sMembers.empty())
             return {};
@@ -527,8 +531,30 @@ namespace cr::mod::overrides {
         return bytes;
     }
 
+    Bytes read(std::string_view gamePath) {
+        if (Bytes served = load(gamePath))
+            return served;
+        if (gamePath.empty())
+            return {};
+        const fs::path resolved = fs::weakly_canonical(diskPath(gamePath));
+        const fs::path dvdFiles = fs::weakly_canonical(diskPath(""));
+        std::string resolvedStr = resolved.generic_string();
+        std::string dvdFilesStr = dvdFiles.generic_string();
+        if (!dvdFilesStr.empty() && dvdFilesStr.back() != '/')
+            dvdFilesStr += '/';
+        if (resolvedStr.size() < dvdFilesStr.size() ||
+            resolvedStr.compare(0, dvdFilesStr.size(), dvdFilesStr) != 0) {
+            LOG_WARN("Assets.read: path '{}' escapes the DVD root, rejected", gamePath);
+            return {};
+        }
+        std::vector<std::uint8_t> bytes;
+        if (!readFile(resolved, bytes))
+            return {};
+        bytes = toNative(gamePath, std::move(bytes), resolved);
+        return std::make_shared<const std::vector<std::uint8_t>>(std::move(bytes));
+    }
+
     void invalidate() {
-        std::lock_guard<std::mutex> lock(sMutex);
-        sStale = true;
+        sStale.store(true, std::memory_order_relaxed);
     }
 }
