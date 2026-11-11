@@ -265,8 +265,8 @@ static int fopAc_Draw(void* i_this) {
             #endif
 
 #if PC_MOD
-            if (cr::mod::hooks::animActorPreDraw != NULL) {
-                cr::mod::hooks::animActorPreDraw(actor);
+            if (cr::mod::hooks::actorPreDraw != NULL) {
+                cr::mod::hooks::actorPreDraw(actor);
             }
 #endif
 
