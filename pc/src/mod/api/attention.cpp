@@ -3,6 +3,7 @@
 #include "cr/mod/api/component.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/hooks.hpp"
 
 #include "d/d_com_inf_game.h"
 #include "d/d_msg_flow.h"
@@ -19,10 +20,6 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-extern "C" {
-extern void (*g_crAttnActorPostExecHook)(fopAc_ac_c*);
-}
 
 namespace cr::mod::api {
 namespace {
@@ -145,7 +142,7 @@ AttentionManager &AttentionManager::instance() {
 }
 
 void AttentionManager::install() {
-    g_crAttnActorPostExecHook = onActorPostExecCallback;
+    hooks::attnActorPostExec = onActorPostExecCallback;
 }
 
 void AttentionManager::update() {

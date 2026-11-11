@@ -3,6 +3,7 @@
 #include "cr/mod/api/component.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/hooks.hpp"
 
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
@@ -24,10 +25,6 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-extern "C" {
-extern void (*g_crAttachActorDrawHook)(fopAc_ac_c*);
-}
 
 namespace cr::mod::api {
 namespace {
@@ -129,7 +126,7 @@ AttachmentManager &AttachmentManager::instance() {
 }
 
 void AttachmentManager::install() {
-    g_crAttachActorDrawHook = onActorDrawCallback;
+    hooks::attachActorDraw = onActorDrawCallback;
 }
 
 void AttachmentManager::update() {

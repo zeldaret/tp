@@ -5,6 +5,7 @@
 #include "cr/mod/lua_util.hpp"
 #include "cr/mod/module.hpp"
 #include "cr/mod/runtime.hpp"
+#include "cr/mod/hooks.hpp"
 
 #include "SSystem/SComponent/c_sxyz.h"
 #include "SSystem/SComponent/c_xyz.h"
@@ -42,17 +43,6 @@
 #include <chrono>
 #include <unordered_map>
 #include <vector>
-
-extern void (*g_crMorfHook)(mDoExt_morf_c *);
-extern void (*g_crBaseAnmHook)(mDoExt_baseAnm *);
-extern void (*g_crActorPreExecHook)(fopAc_ac_c *);
-extern void (*g_crActorPostExecHook)(fopAc_ac_c *);
-extern void (*g_crActorPreDrawHook)(fopAc_ac_c *);
-extern void (*g_crActorPostDrawHook)(fopAc_ac_c *);
-extern void (*g_crModelEntryHook)(J3DModel *);
-extern void (*g_crNpcMotionHook)(daNpcT_MotionSeqMngr_c *);
-extern void (*g_crModelCalcHook)(J3DModel *);
-extern void (*g_crBckEntryHook)(mDoExt_bckAnm *, f32 *);
 
 namespace {
 
@@ -1073,10 +1063,6 @@ int modelLinkProps(lua_State *L) {
 
 }
 
-extern void (*g_crHitHook)(fopAc_ac_c *, fopAc_ac_c *, u32, u8, const cXyz *);
-extern void (*g_crParticleHook)(u16, const cXyz *, const csXyz *, const cXyz *, u8);
-extern void (*g_crParticleKeyHook)(u32, u16, const cXyz *, const csXyz *, const cXyz *, u8);
-
 namespace {
 
 struct FxEvent {
@@ -1127,8 +1113,8 @@ void fxCaptureKeyed(u32 key, u16 id, const cXyz *pos, const csXyz *rot, const cX
 }
 
 int modelFxCapture(lua_State *L) {
-    g_crParticleHook = lua_toboolean(L, 1) ? fxCapture : nullptr;
-    g_crParticleKeyHook = lua_toboolean(L, 1) ? fxCaptureKeyed : nullptr;
+    cr::mod::hooks::particle = lua_toboolean(L, 1) ? fxCapture : nullptr;
+    cr::mod::hooks::particleKey = lua_toboolean(L, 1) ? fxCaptureKeyed : nullptr;
     if (!lua_toboolean(L, 1))
         g_fxQueue.clear();
     return 0;
@@ -1629,7 +1615,7 @@ int classInjectHit(lua_State *L) {
 }
 
 void setHitCaptureHook(bool on) {
-    g_crHitHook = on ? hitCapture : nullptr;
+    cr::mod::hooks::hit = on ? hitCapture : nullptr;
     if (!on)
         hitEvents().clear();
 }
@@ -2333,16 +2319,16 @@ int classPoseDrive(lua_State *L) {
 
 
 void setAnimCaptureHooks(bool on) {
-    g_crMorfHook = on ? morfHook : nullptr;
-    g_crBaseAnmHook = on ? baseAnmHook : nullptr;
-    g_crActorPreExecHook = on ? preExecHook : nullptr;
-    g_crActorPostExecHook = on ? postExecHook : nullptr;
-    g_crActorPreDrawHook = on ? preDrawHook : nullptr;
-    g_crActorPostDrawHook = on ? postDrawHook : nullptr;
-    g_crModelEntryHook = on ? modelEntryHook : nullptr;
-    g_crNpcMotionHook = on ? npcMotionHook : nullptr;
-    g_crModelCalcHook = on ? modelCalcHook : nullptr;
-    g_crBckEntryHook = on ? bckEntryHook : nullptr;
+    cr::mod::hooks::morf = on ? morfHook : nullptr;
+    cr::mod::hooks::baseAnm = on ? baseAnmHook : nullptr;
+    cr::mod::hooks::actorPreExec = on ? preExecHook : nullptr;
+    cr::mod::hooks::actorPostExec = on ? postExecHook : nullptr;
+    cr::mod::hooks::actorPreDraw = on ? preDrawHook : nullptr;
+    cr::mod::hooks::actorPostDraw = on ? postDrawHook : nullptr;
+    cr::mod::hooks::modelEntry = on ? modelEntryHook : nullptr;
+    cr::mod::hooks::npcMotion = on ? npcMotionHook : nullptr;
+    cr::mod::hooks::modelCalc = on ? modelCalcHook : nullptr;
+    cr::mod::hooks::bckEntry = on ? bckEntryHook : nullptr;
     if (!on) {
         clearAllSyncState();
     }

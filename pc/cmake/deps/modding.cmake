@@ -54,13 +54,30 @@ else()
         "Petrichor"
         "petrichor"
     )
+
+    if(WIN32 AND (NOT TARGET minhook::minhook AND NOT TARGET minhook))
+        include(FetchContent)
+        FetchContent_Declare(
+        minhook
+        GIT_REPOSITORY https://github.com/tsudakageyu/minhook.git
+        GIT_TAG        8af6b4acae5a9388fd742b56fa79ece89d96f823
+        )
+
+        FetchContent_MakeAvailable(minhook)
+        add_library(minhook::minhook ALIAS minhook)
+    endif()
+
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/augment" EXCLUDE_FROM_ALL)
     unset(AUGMENT_PREFIX_EXCLUSIONS)
     unset(AUGMENT_SUBSTR_EXCLUSIONS)
 
     target_compile_definitions(augment PUBLIC AUGMENT_STATIC_DEFINE)
 
-    target_link_libraries(courage PRIVATE petrichor augment dobby)
+    if(WIN32)
+        target_link_libraries(courage PRIVATE petrichor augment minhook::minhook)
+    else()
+        target_link_libraries(courage PRIVATE petrichor augment dobby)
+    endif()
     target_include_directories(courage PRIVATE ${rapidjson_SOURCE_DIR}/include "${CMAKE_BINARY_DIR}/_deps/stb-src" "${_cr_augment_source}/vendor/dobby/include")
     target_compile_definitions(courage PRIVATE CR_MODDING=1 PC_MOD=1)
     if(FFI_DLL)

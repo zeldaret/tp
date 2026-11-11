@@ -19,16 +19,8 @@
 #include "c/c_dylink.h"
 #include "m_Do/m_Do_printf.h"
 
-#if PC_MOD
-extern "C" {
-void (*g_crAttachActorDrawHook)(fopAc_ac_c*) = NULL;
-void (*g_crAnimActorPreDrawHook)(fopAc_ac_c*) = NULL;
-void (*g_crAttnActorPostExecHook)(fopAc_ac_c*) = NULL;
-void (*g_crActorPreExecHook)(fopAc_ac_c*) = NULL;
-void (*g_crActorPostExecHook)(fopAc_ac_c*) = NULL;
-void (*g_crActorPreDrawHook)(fopAc_ac_c*) = NULL;
-void (*g_crActorPostDrawHook)(fopAc_ac_c*) = NULL;
-}
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
 #endif
 
 #if DEBUG
@@ -262,8 +254,8 @@ static int fopAc_Draw(void* i_this) {
             fopAcM_OffCondition(actor, fopAcCnd_NODRAW_e);
 
 #if PC_MOD
-            if (g_crAnimActorPreDrawHook != NULL) {
-                g_crAnimActorPreDrawHook(actor);
+            if (cr::mod::hooks::animActorPreDraw != NULL) {
+                cr::mod::hooks::animActorPreDraw(actor);
             }
 #endif
 
@@ -273,19 +265,19 @@ static int fopAc_Draw(void* i_this) {
             #endif
 
 #if PC_MOD
-            if (g_crActorPreDrawHook != NULL) {
-                g_crActorPreDrawHook(actor);
+            if (cr::mod::hooks::animActorPreDraw != NULL) {
+                cr::mod::hooks::animActorPreDraw(actor);
             }
 #endif
 
             ret = fpcLf_DrawMethod((leafdraw_method_class*)actor->sub_method, actor);
 
 #if PC_MOD
-            if (g_crActorPostDrawHook != NULL) {
-                g_crActorPostDrawHook(actor);
+            if (cr::mod::hooks::actorPostDraw != NULL) {
+                cr::mod::hooks::actorPostDraw(actor);
             }
-            if (g_crAttachActorDrawHook != NULL) {
-                g_crAttachActorDrawHook(actor);
+            if (cr::mod::hooks::attachActorDraw != NULL) {
+                cr::mod::hooks::attachActorDraw(actor);
             }
 #endif
 
@@ -369,19 +361,19 @@ static int fopAc_Execute(void* i_this) {
             #endif
 
 #if PC_MOD
-            if (g_crActorPreExecHook != NULL) {
-                g_crActorPreExecHook(actor);
+            if (cr::mod::hooks::actorPreExec != NULL) {
+                cr::mod::hooks::actorPreExec(actor);
             }
 #endif
 
             ret = fpcMtd_Execute((process_method_class*)actor->sub_method, actor);
 
 #if PC_MOD
-            if (g_crActorPostExecHook != NULL) {
-                g_crActorPostExecHook(actor);
+            if (cr::mod::hooks::actorPostExec != NULL) {
+                cr::mod::hooks::actorPostExec(actor);
             }
-            if (g_crAttnActorPostExecHook != NULL) {
-                g_crAttnActorPostExecHook(actor);
+            if (cr::mod::hooks::attnActorPostExec != NULL) {
+                cr::mod::hooks::attnActorPostExec(actor);
             }
 #endif
 
