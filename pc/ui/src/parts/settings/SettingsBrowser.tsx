@@ -2,9 +2,9 @@ import { ESettingKind, ESettingsZone } from "@/types/settings";
 import type { TSettings, TSettingsFocus, TSettingsLayout } from "@/types/settings";
 import { List } from "@/components/lists/List";
 import { Panel } from "@/components/panels/Panel";
+import { TabBar } from "@/components/tabs/TabBar";
 import { SettingHeader } from "./SettingHeader";
 import { SettingRow } from "./SettingRow";
-import { SettingsTabs } from "./SettingsTabs";
 
 export interface ISettingsBrowserProps {
   layout: TSettingsLayout;
@@ -18,10 +18,10 @@ export function SettingsBrowser({ layout, settings, focus }: ISettingsBrowserPro
 
   return (
     <>
-      <SettingsTabs
+      <TabBar
         box={layout.tabs}
         font={layout.tabFont}
-        categories={focus.categories}
+        labels={focus.categories.map((category) => category.label)}
         selectedIndex={focus.categoryIndex}
         focused={focus.zone === ESettingsZone.Tabs}
         onSelect={focus.selectTab}

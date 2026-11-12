@@ -20,11 +20,6 @@ export type TMod = {
   needsRestart: boolean;
 };
 
-export type TPickedMod = {
-  id: string;
-  original: TMod[];
-};
-
 export enum EModsZone {
   Head = "head",
   List = "list",
@@ -61,7 +56,7 @@ export type TModsFocus = {
   zone: EModsZone;
   index: number;
   mod: TMod | undefined;
-  picked: TPickedMod | null;
+  picked: TMod | null;
   canMove: boolean;
   focusZone: (zone: EModsZone) => void;
   focusRow: (index: number) => void;

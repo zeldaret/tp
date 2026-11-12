@@ -1,25 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { EMenuKey } from "@/types/input";
 import { EModsZone } from "@/types/mods";
-import type { TMod, TModCommands, TModsFocus, TPickedMod } from "@/types/mods";
+import type { TMod, TModCommands, TModsFocus } from "@/types/mods";
 import { useUiSound } from "@/hooks";
+import { useMoveMode } from "@/hooks/lists/useMoveMode";
 import { clamp } from "@/utils/math/clamp";
-import { moveItem } from "@/utils/mods/moveItem";
 
 export function useModsFocus(source: TMod[] | null, commands: TModCommands): TModsFocus {
   const sound = useUiSound();
-  const [edited, setEdited] = useState<TMod[] | null>(null);
+  const move = useMoveMode(source);
   const [zone, setZone] = useState(EModsZone.List);
   const [row, setRow] = useState(0);
-  const [picked, setPicked] = useState<TPickedMod | null>(null);
 
-  useEffect(() => {
-    setEdited(null);
-    setPicked(null);
-  }, [source]);
-
-  const mods = edited ?? source ?? [];
-  const index = clamp(row, 0, Math.max(0, mods.length - 1));
+  const mods = move.items;
+  const picked = move.picked;
+  const index = picked ? move.index : clamp(row, 0, Math.max(0, mods.length - 1));
   const mod = mods[index];
   const canMove = mods.length > 1;
 
@@ -40,59 +35,56 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
 
   const toggle = (target: number): void => {
     const entry = mods[target];
-    if (!entry || picked) return;
-
-    setEdited(mods.map((item, position) => (position === target ? { ...item, enabled: !item.enabled } : item)));
-    commands.toggle(entry);
+    if (entry && !picked) commands.toggle(entry);
   };
 
-  const shift = (from: number, delta: number): boolean => {
-    const to = from + delta;
-    if (to < 0 || to >= mods.length) return false;
+  const shift = (delta: number): void => {
+    const to = index + delta;
+    if (to < 0 || to >= mods.length) return;
 
     sound.hover();
-    setEdited(moveItem(mods, from, to));
-    setRow(to);
-
-    return true;
+    move.shift(delta);
   };
 
   const nudge = (from: number, delta: number): void => {
     const entry = mods[from];
+    const to = from + delta;
     if (picked) {
-      if (from === index) shift(from, delta);
+      if (from === index) shift(delta);
       return;
     }
-    if (!entry || !shift(from, delta)) return;
+    if (!entry || to < 0 || to >= mods.length) return;
 
+    sound.hover();
+    move.reorder(from, to);
     setZone(EModsZone.List);
-    commands.move(entry, from + delta);
+    setRow(to);
+    commands.move(entry, to);
   };
 
   const pickUp = (): void => {
     if (!mod || !canMove) return;
 
     sound.click();
-    setPicked({ id: mod.id, original: mods });
+    move.start(index);
     setZone(EModsZone.List);
   };
 
   const drop = (): void => {
-    if (!picked || !mod) return;
+    if (!picked) return;
 
-    const start = picked.original.findIndex((item) => item.id === picked.id);
-    setPicked(null);
-    if (start !== index) commands.move(mod, index);
-    commands.placed(mod, index);
+    if (move.index !== move.startIndex) commands.move(picked, move.index);
+    commands.placed(picked, move.index);
+    setRow(move.index);
+    move.place();
   };
 
   const cancelPick = (): void => {
     if (!picked) return;
 
     sound.click();
-    setEdited(picked.original);
-    setRow(Math.max(0, picked.original.findIndex((item) => item.id === picked.id)));
-    setPicked(null);
+    setRow(move.startIndex);
+    move.cancel();
   };
 
   const pressAction = (): void => {
@@ -113,8 +105,8 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   };
 
   const pickedKey = (key: EMenuKey): void => {
-    if (key === EMenuKey.Up) shift(index, -1);
-    else if (key === EMenuKey.Down) shift(index, 1);
+    if (key === EMenuKey.Up) shift(-1);
+    else if (key === EMenuKey.Down) shift(1);
     else if (key === EMenuKey.Confirm || key === EMenuKey.Extra) drop();
   };
 

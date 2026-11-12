@@ -6,7 +6,7 @@ import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
 import { ArrowButton } from "@/components/buttons/ArrowButton/ArrowButton";
 import { GoldSlab } from "@/components/buttons/GoldSlab";
 import { ModTag } from "./ModTag";
-import { RowToggle } from "./RowToggle";
+import { RowToggle } from "@/components/buttons/RowToggle";
 import "./modRow.css";
 
 export interface IModRowProps {

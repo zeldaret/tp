@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import type { TMoveMode } from "@/types/lists";
+import { moveItem } from "@/utils/lists/moveItem";
+
+type TDraft<TItem> = {
+  items: TItem[];
+  pickedId: string | null;
+  startIndex: number;
+};
+
+const noItems: never[] = [];
+
+export function useMoveMode<TItem extends { id: string }>(source: TItem[] | null): TMoveMode<TItem> {
+  const [draft, setDraft] = useState<TDraft<TItem> | null>(null);
+  const loaded = source ?? noItems;
+
+  useEffect(() => {
+    setDraft((current) => (current?.pickedId ? current : null));
+  }, [loaded]);
+
+  const items = draft?.items ?? loaded;
+  const index = draft?.pickedId ? items.findIndex((item) => item.id === draft.pickedId) : -1;
+  const picked = items[index] ?? null;
+
+  const start = (position: number): void => {
+    const item = items[position];
+    if (item) setDraft({ items, pickedId: item.id, startIndex: position });
+  };
+
+  const shift = (delta: number): void => {
+    if (!draft || index < 0) return;
+
+    setDraft({ ...draft, items: moveItem(items, index, index + delta) });
+  };
+
+  const place = (): void => {
+    if (draft) setDraft({ ...draft, pickedId: null });
+  };
+
+  const cancel = (): void => setDraft(null);
+
+  const reorder = (from: number, to: number): void => setDraft({ items: moveItem(items, from, to), pickedId: null, startIndex: to });
+
+  return { items, picked, index, startIndex: draft?.startIndex ?? -1, start, shift, place, cancel, reorder };
+}
