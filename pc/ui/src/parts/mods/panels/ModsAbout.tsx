@@ -2,7 +2,6 @@ import { EModKind } from "@/types/mods";
 import type { TModsLayout } from "@/types/mods";
 import { useUiScale } from "@/hooks";
 import { Parchment } from "@/components/panels/Parchment";
-import { parchmentBody } from "@/utils/panels/parchmentBody";
 import { ModTag } from "@/parts/mods/list/ModTag";
 import "./modsAbout.css";
 
@@ -17,26 +16,18 @@ export interface IModsAboutProps {
 }
 
 export function ModsAbout({ layout }: IModsAboutProps) {
-  const ui = useUiScale();
-  const { px } = ui;
-  const { side, bodyFont, smallFont } = layout;
-  const titleFont = px(30);
-  const textWidth = parchmentBody(ui, side, titleFont).width;
+  const { px } = useUiScale();
 
   return (
-    <Parchment box={side} title="About Mods" font={titleFont}>
-      <text className="parchmentText" style={{ fontSize: bodyFont, width: textWidth, lineHeight: `${Math.round(bodyFont * 1.45)}px` }}>
-        Mods are packages placed in the mods folder. They load in list order when the game starts.
-      </text>
-      <box className="modsAboutRule" style={{ marginTop: px(18), marginBottom: px(18) }} />
+    <Parchment box={layout.side} title="About Mods">
+      <Parchment.Text>Mods are packages placed in the mods folder. They load in list order when the game starts.</Parchment.Text>
+      <Parchment.Divider />
       {kindTexts.map((entry) => (
-        <box key={entry.kind} className="modsAboutKind" style={{ marginBottom: px(14) }}>
+        <box key={entry.kind} className="modsAboutKind">
           <box className="modsAboutTag" style={{ marginBottom: px(6) }}>
-            <ModTag kind={entry.kind} font={Math.round(smallFont * 0.8)} parch />
+            <ModTag kind={entry.kind} font={Math.round(layout.smallFont * 0.8)} parch />
           </box>
-          <text className="parchmentText" style={{ fontSize: smallFont, width: textWidth, lineHeight: `${Math.round(smallFont * 1.4)}px` }}>
-            {entry.text}
-          </text>
+          <Parchment.Text small>{entry.text}</Parchment.Text>
         </box>
       ))}
     </Parchment>

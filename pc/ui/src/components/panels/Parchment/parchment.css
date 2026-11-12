@@ -83,3 +83,68 @@
   height: 1px;
   background: linear-gradient(90deg, rgba(92, 66, 26, 0.4) 0%, rgba(92, 66, 26, 0.15) 70%, rgba(92, 66, 26, 0) 100%);
 }
+
+@keyframes parchmentContentIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.parchmentContent {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.parchmentContentFade {
+  animation: parchmentContentIn 220ms ease-out 0s 1 both;
+}
+
+.parchmentRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.parchmentRowValue {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #3a2c16;
+  white-space: nowrap;
+}
+
+.parchmentRowNote {
+  font-weight: 600;
+  color: #8a3a22;
+}
+
+.parchmentRowGood {
+  font-weight: 600;
+  color: #3f6b2a;
+}
+
+.parchmentRowMono {
+  font-family: GeistMono-Regular;
+  color: rgba(58, 44, 22, 0.75);
+  white-space: nowrap;
+}
+
+.parchmentHint {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.parchmentHintGlyph {
+  display: flex;
+}
+
+.parchmentFooter {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}

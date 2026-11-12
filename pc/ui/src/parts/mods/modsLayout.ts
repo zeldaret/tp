@@ -34,7 +34,6 @@ export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
     rowFont: px(22),
     buttonHeight,
     buttonFont: px(20),
-    bodyFont: px(21),
     smallFont: px(16),
   };
 }

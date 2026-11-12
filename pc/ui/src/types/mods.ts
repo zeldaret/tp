@@ -40,7 +40,6 @@ export type TModsLayout = {
   rowFont: number;
   buttonHeight: number;
   buttonFont: number;
-  bodyFont: number;
   smallFont: number;
 };
 
