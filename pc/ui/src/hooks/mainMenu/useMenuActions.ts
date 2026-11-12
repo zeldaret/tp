@@ -44,7 +44,8 @@ export function useMenuActions(openMore: () => void): TMenuActions {
         startGame({ mode: EStartMode.New });
         return;
       case EMenuItem.Mods:
-        openSystem(ESystemTarget.Mods);
+        sound.click();
+        router.replace(ERoute.Mods);
         return;
       case EMenuItem.TexturePacks:
         openSystem(ESystemTarget.TexturePacks);

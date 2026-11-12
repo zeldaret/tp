@@ -1,0 +1,13 @@
+.modsAboutRule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(92, 66, 26, 0.4) 0%, rgba(92, 66, 26, 0.15) 70%, rgba(92, 66, 26, 0) 100%);
+}
+
+.modsAboutKind {
+  display: flex;
+  flex-direction: column;
+}
+
+.modsAboutTag {
+  display: flex;
+}

@@ -1,6 +1,7 @@
 import type { CrBridge } from "creact";
 import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
+import type { TMod } from "./mods";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
 import type { TSetupState } from "./setup";
@@ -16,6 +17,8 @@ export enum EDispatchType {
   GameTitle = "game/title",
   SystemOpen = "system/open",
   SaveDelete = "save/delete",
+  ModEnable = "mod/enable",
+  ModMove = "mod/move",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
@@ -70,6 +73,7 @@ export enum EBridgeEvent {
   InputNext = "input/next",
   InputExtra = "input/extra",
   SavesChanged = "saves/changed",
+  ModsChanged = "mods/changed",
   SetupChanged = "setup/changed",
   MenuOpen = "menu/open",
   MenuClose = "menu/close",
@@ -78,6 +82,7 @@ export enum EBridgeEvent {
 
 export enum EBridgeQuery {
   SavesList = "saves/list",
+  ModsList = "mods/list",
   InputController = "input/controller",
   BootState = "boot/state",
   SetupState = "setup/state",
@@ -97,6 +102,8 @@ export type TCommand =
   | { type: EDispatchType.GameTitle }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
+  | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
+  | { type: EDispatchType.ModMove; id: string; index: number }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
@@ -112,6 +119,7 @@ export type TEvent =
   | { type: EBridgeEvent.InputNext }
   | { type: EBridgeEvent.InputExtra }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
+  | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
   | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
   | { type: EBridgeEvent.MenuOpen; screen: string }
   | { type: EBridgeEvent.MenuClose }
@@ -130,6 +138,7 @@ export type TBootState = {
 
 export interface IBridgeQueries {
   [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
+  [EBridgeQuery.ModsList]: { req: void; res: TMod[] };
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
