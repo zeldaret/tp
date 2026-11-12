@@ -2,10 +2,10 @@
 
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/mod/texture_pack.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
-#include <rainfall/render/texture/texture_pack.h>
 
 #include <SDL3/SDL.h>
 
@@ -79,7 +79,7 @@ namespace cr::ui::bridge {
                 else if (target == "mods")
                     openFolder(mods);
                 else if (target == "texturepacks")
-                    openFolder(mods / RF_TEXPACK_SUBDIR);
+                    openFolder(texpack::getRootDir());
                 else
                     LOG_WARN("system/open: unknown target {}", target);
             }

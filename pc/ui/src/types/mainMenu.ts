@@ -8,7 +8,6 @@ export enum EMenuItem {
   Load = "load",
   Classic = "classic",
   Mods = "mods",
-  TexturePacks = "texturepacks",
   Settings = "settings",
   More = "more",
   Quit = "quit",

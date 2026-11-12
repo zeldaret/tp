@@ -11,8 +11,7 @@ export function mainItems(hasSave: boolean): TMenuEntry[] {
 
   return [
     ...start,
-    { key: EMenuItem.Mods, label: "Mods", hint: "Manage mods" },
-    { key: EMenuItem.TexturePacks, label: "Texture Packs", hint: "Manage texture packs" },
+    { key: EMenuItem.Mods, label: "Mods & Packs", hint: "Manage mods, texture packs and themes" },
     { key: EMenuItem.Settings, label: "Settings", hint: "Display, audio, controls" },
     { key: EMenuItem.More, label: "More", hint: "Show additional options" },
   ];

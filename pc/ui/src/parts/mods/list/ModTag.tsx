@@ -1,7 +1,16 @@
 import { EModKind } from "@/types/mods";
 import { useUiScale } from "@/hooks";
-import { kindTag } from "@/utils/mods/kindTag";
 import "./modTag.css";
+
+const kindTags: Readonly<Record<EModKind, string>> = {
+  [EModKind.Code]: "CODE",
+  [EModKind.Asset]: "ASSETS",
+  [EModKind.Mixed]: "CODE + ASSETS",
+};
+
+function kindTag(kind: EModKind): string {
+  return kindTags[kind] ?? kindTags[EModKind.Code];
+}
 
 const kindTones: Readonly<Record<EModKind, string>> = {
   [EModKind.Code]: "Code",

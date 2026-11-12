@@ -1,0 +1,19 @@
+import type { TBox } from "./layout";
+
+export enum EModsPacksTab {
+  Mods = 0,
+  TexturePacks = 1,
+}
+
+export type TModsPacksLayout = {
+  tabs: TBox;
+  body: TBox;
+  tabFont: number;
+};
+
+export type TModsPacksTabProps = {
+  tab: EModsPacksTab;
+  onSelectTab: (tab: EModsPacksTab) => void;
+  onSwitchTab: (delta: number) => void;
+  onExit: () => void;
+};

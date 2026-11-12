@@ -1,40 +1,41 @@
-import { useState } from "react";
+import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
 import { EModsZone } from "@/types/mods";
 import type { TMod, TModCommands, TModsFocus } from "@/types/mods";
 import { useUiSound } from "@/hooks";
+import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
-import { clamp } from "@/utils/math/clamp";
+
+function modsZones(modCount: number): TZone<EModsZone>[] {
+  const hasMods = modCount > 0;
+
+  return [
+    { id: EModsZone.Head, count: 1, down: EModsZone.List },
+    { id: EModsZone.List, count: Math.max(1, modCount), vertical: true, up: EModsZone.Head, right: hasMods ? EModsZone.Actions : undefined },
+    { id: EModsZone.Actions, count: 1, left: EModsZone.List, up: EModsZone.Head },
+  ];
+}
 
 export function useModsFocus(source: TMod[] | null, commands: TModCommands): TModsFocus {
   const sound = useUiSound();
   const move = useMoveMode(source);
-  const [zone, setZone] = useState(EModsZone.List);
-  const [row, setRow] = useState(0);
-
   const mods = move.items;
   const picked = move.picked;
-  const index = picked ? move.index : clamp(row, 0, Math.max(0, mods.length - 1));
+  const zones = useZoneFocus(modsZones(mods.length), EModsZone.List);
+  const index = picked ? move.index : zones.indexOf(EModsZone.List);
   const mod = mods[index];
   const canMove = mods.length > 1;
 
-  const focusZone = (next: EModsZone): void => {
-    if (picked || next === zone) return;
-
-    sound.hover();
-    setZone(next);
+  const focusZone = (zone: EModsZone): void => {
+    if (!picked) zones.focus(zone);
   };
 
-  const focusRow = (next: number): void => {
-    if (picked || (zone === EModsZone.List && next === index)) return;
-
-    sound.hover();
-    setZone(EModsZone.List);
-    setRow(next);
+  const focusRow = (row: number): void => {
+    if (!picked) zones.focus(EModsZone.List, row);
   };
 
-  const toggle = (target: number): void => {
-    const entry = mods[target];
+  const toggle = (row: number): void => {
+    const entry = mods[row];
     if (entry && !picked) commands.toggle(entry);
   };
 
@@ -55,10 +56,8 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     }
     if (!entry || to < 0 || to >= mods.length) return;
 
-    sound.hover();
     move.reorder(from, to);
-    setZone(EModsZone.List);
-    setRow(to);
+    zones.focus(EModsZone.List, to);
     commands.move(entry, to);
   };
 
@@ -67,7 +66,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
 
     sound.click();
     move.start(index);
-    setZone(EModsZone.List);
+    zones.focus(EModsZone.List, index);
   };
 
   const drop = (): void => {
@@ -75,15 +74,13 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
 
     if (move.index !== move.startIndex) commands.move(picked, move.index);
     commands.placed(picked, move.index);
-    setRow(move.index);
+    zones.focus(EModsZone.List, move.index);
     move.place();
   };
 
   const cancelPick = (): void => {
-    if (!picked) return;
-
     sound.click();
-    setRow(move.startIndex);
+    zones.focus(EModsZone.List, move.startIndex);
     move.cancel();
   };
 
@@ -92,16 +89,11 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     else pickUp();
   };
 
-  const headKey = (key: EMenuKey): void => {
-    if (key === EMenuKey.Confirm) commands.openFolder();
-    else if (key === EMenuKey.Down) focusZone(EModsZone.List);
-  };
-
-  const actionKey = (key: EMenuKey): void => {
-    if (key === EMenuKey.Left) focusZone(EModsZone.List);
-    else if (key === EMenuKey.Up) focusZone(EModsZone.Head);
-    else if (key === EMenuKey.Confirm) pressAction();
-    else if (key === EMenuKey.Extra) pickUp();
+  const confirm = (): void => {
+    if (zones.zone === EModsZone.Head) commands.openFolder();
+    else if (zones.zone === EModsZone.Actions) pressAction();
+    else if (mod) toggle(index);
+    else commands.openFolder();
   };
 
   const pickedKey = (key: EMenuKey): void => {
@@ -110,29 +102,15 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     else if (key === EMenuKey.Confirm || key === EMenuKey.Extra) drop();
   };
 
-  const listKey = (key: EMenuKey): void => {
-    if (!mod) {
-      if (key === EMenuKey.Up) focusZone(EModsZone.Head);
-      else if (key === EMenuKey.Confirm) commands.openFolder();
-    } else if (key === EMenuKey.Up) {
-      if (index === 0) focusZone(EModsZone.Head);
-      else focusRow(index - 1);
-    } else if (key === EMenuKey.Down) {
-      if (index < mods.length - 1) focusRow(index + 1);
-    } else if (key === EMenuKey.Right) focusZone(EModsZone.Actions);
-    else if (key === EMenuKey.Confirm) toggle(index);
-    else if (key === EMenuKey.Extra) pickUp();
-  };
-
   const handleKey = (key: EMenuKey): void => {
     if (key === EMenuKey.Back) {
       if (picked) cancelPick();
-      else focusZone(EModsZone.List);
+      else zones.focus(EModsZone.List);
     } else if (picked) pickedKey(key);
-    else if (zone === EModsZone.Head) headKey(key);
-    else if (zone === EModsZone.Actions) actionKey(key);
-    else listKey(key);
+    else if (key === EMenuKey.Confirm) confirm();
+    else if (key === EMenuKey.Extra && zones.zone !== EModsZone.Head) pickUp();
+    else zones.move(key);
   };
 
-  return { mods, zone, index, mod, picked, canMove, focusZone, focusRow, toggle, nudge, pressAction, handleKey };
+  return { mods, zone: zones.zone, index, mod, picked, canMove, focusZone, focusRow, toggle, nudge, pressAction, handleKey };
 }

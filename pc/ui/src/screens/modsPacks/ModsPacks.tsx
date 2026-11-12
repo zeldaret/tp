@@ -1,0 +1,38 @@
+import { useState } from "react";
+import { EModsPacksTab } from "@/types/modsPacks";
+import type { TModsPacksTabProps } from "@/types/modsPacks";
+import { ERoute } from "@/types/router";
+import { useUiSound } from "@/hooks";
+import { useMenuMusic } from "@/hooks/mainMenu";
+import { MenuLayout } from "@/layouts/menu/MenuLayout";
+import { useRouter } from "@/router/routerContext";
+import { ModsTab } from "@/parts/mods/ModsTab";
+import { modsPacksTabs } from "@/parts/modsPacks/modsPacksTabs";
+import { PacksTab } from "@/parts/texturePacks/PacksTab";
+
+export function ModsPacks() {
+  const router = useRouter();
+  const sound = useUiSound();
+  const [tab, setTab] = useState(EModsPacksTab.Mods);
+
+  useMenuMusic(false);
+
+  const selectTab = (next: EModsPacksTab): void => {
+    if (next === tab) return;
+
+    sound.hover();
+    setTab(next);
+  };
+
+  const tabProps: TModsPacksTabProps = {
+    tab,
+    onSelectTab: selectTab,
+    onSwitchTab: (delta) => selectTab((tab + delta + modsPacksTabs.length) % modsPacksTabs.length),
+    onExit: () => {
+      sound.click();
+      router.replace(ERoute.Menu);
+    },
+  };
+
+  return <MenuLayout intro={false}>{tab === EModsPacksTab.Mods ? <ModsTab {...tabProps} /> : <PacksTab {...tabProps} />}</MenuLayout>;
+}

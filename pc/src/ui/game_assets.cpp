@@ -2,6 +2,7 @@
 
 #include "cr/ui/item_icons.hpp"
 #include "cr/ui/layout_images.hpp"
+#include "cr/mod/texture_pack.hpp"
 
 #include <fstream>
 #include <string_view>
@@ -21,6 +22,23 @@ namespace cr::ui {
         std::string_view itemIconName(std::string_view relPath) {
             relPath.remove_prefix(itemIcons::kPrefix.size());
             relPath.remove_suffix(std::string_view(".png").size());
+            return relPath;
+        }
+
+        constexpr std::string_view kPackPrefix = "texturepacks/";
+        constexpr std::string_view kPreviewSuffix = "/preview.png"; // T
+
+        bool isPackPreview(std::string_view relPath) {
+            if (!relPath.starts_with(kPackPrefix) || !relPath.ends_with(kPreviewSuffix))
+                return false;
+
+            const std::string_view name = relPath.substr(kPackPrefix.size(), relPath.size() - kPackPrefix.size() - kPreviewSuffix.size());
+            return !name.empty() && !name.starts_with('.') && name.find_first_of("/\\:") == std::string_view::npos;
+        }
+
+        std::string_view packName(std::string_view relPath) {
+            relPath.remove_prefix(kPackPrefix.size());
+            relPath.remove_suffix(kPreviewSuffix.size());
             return relPath;
         }
 
@@ -90,6 +108,8 @@ namespace cr::ui {
     }
 
     std::filesystem::path GameAssetSource::pathOf(const std::string &relPath) const {
+        if (isPackPreview(relPath))
+            return texpack::previewPath(packName(relPath));
         return relPath.empty() ? root_ : root_ / toPath(relPath);
     }
 }

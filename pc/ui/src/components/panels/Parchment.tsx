@@ -15,6 +15,7 @@ export interface IParchmentProps {
   children?: ReactNode;
 }
 
+// TODO make a modular parchment component
 export function Parchment({ box, title, font, children }: IParchmentProps) {
   const { px } = useUiScale();
   const padX = px(64);

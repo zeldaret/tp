@@ -286,9 +286,12 @@ struct GameConfig {
     ConfigEntry<int> creact_mode = CONFIG_ENTRY("creact_mode", 0);
     ConfigEntry<float> creact_ui_scale = CONFIG_ENTRY("creact_ui_scale", 1.0f);
     ConfigEntry<int> ui_form_factor = CONFIG_ENTRY("ui_form_factor", 0);
+    ConfigEntry<std::string> texture_pack_order = CONFIG_ENTRY("texture_pack_order", std::string(""));
+    ConfigEntry<std::string> disabled_texture_packs = CONFIG_ENTRY("disabled_texture_packs", std::string(""));
 
     auto entries() {
-        return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor);
+        return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor, texture_pack_order,
+                        disabled_texture_packs);
     }
 };
 

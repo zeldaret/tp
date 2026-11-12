@@ -1,0 +1,11 @@
+.parchmentRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.parchmentRowMono {
+  font-family: GeistMono-Regular;
+  color: rgba(58, 44, 22, 0.75);
+  white-space: nowrap;
+}

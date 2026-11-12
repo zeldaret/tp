@@ -1,11 +1,11 @@
 import type { TUiScale } from "@/types/engine";
+import type { TBox } from "@/types/layout";
 import type { TModsLayout } from "@/types/mods";
-import { pageContent, snapBox, takeBottom, takeTop } from "@/engine/boxes";
+import { snapBox, takeBottom, takeTop } from "@/engine/boxes";
 import { panelBody } from "@/utils/panels/panelBody";
 
-export function modsLayout(ui: TUiScale): TModsLayout {
+export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
   const { px } = ui;
-  const content = pageContent(ui);
   const buttonHeight = px(56);
   const sideGap = px(32);
 

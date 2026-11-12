@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EDispatchType, EStartMode, ESystemTarget } from "@/types/bridge";
+import { EDispatchType, EStartMode } from "@/types/bridge";
 import { EMenuItem } from "@/types/mainMenu";
 import { ERoute } from "@/types/router";
 import type { TMenuActions, TMenuEntry } from "@/types/mainMenu";
@@ -27,11 +27,6 @@ export function useMenuActions(openMore: () => void): TMenuActions {
     return () => clearTimeout(release);
   }, [pressed]);
 
-  const openSystem = (target: ESystemTarget): void => {
-    sound.click();
-    bridge.dispatch({ type: EDispatchType.SystemOpen, target });
-  };
-
   const activate = (entry: TMenuEntry): void => {
     setPressed(entry.key);
 
@@ -46,9 +41,6 @@ export function useMenuActions(openMore: () => void): TMenuActions {
       case EMenuItem.Mods:
         sound.click();
         router.replace(ERoute.Mods);
-        return;
-      case EMenuItem.TexturePacks:
-        openSystem(ESystemTarget.TexturePacks);
         return;
       case EMenuItem.More:
         sound.click();

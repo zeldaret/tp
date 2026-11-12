@@ -5,6 +5,7 @@ import type { TMod } from "./mods";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
 import type { TSetupState } from "./setup";
+import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -26,6 +27,10 @@ export enum EDispatchType {
   SetupFinish = "setup/finish",
   PlayStyleChoose = "playstyle/choose",
   SettingSet = "setting/set",
+  TexturePacksEnable = "texturepacks/enable",
+  TexturePacksRescan = "texturepacks/rescan",
+  TexturePackEnable = "texturepacks/pack-enable",
+  TexturePackMove = "texturepacks/move",
 }
 
 export enum ETrack {
@@ -78,6 +83,7 @@ export enum EBridgeEvent {
   MenuOpen = "menu/open",
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
+  TexturePacksChanged = "texturepacks/changed",
 }
 
 export enum EBridgeQuery {
@@ -89,6 +95,8 @@ export enum EBridgeQuery {
   GamePlayTime = "game/playtime",
   SettingsSchema = "settings/schema",
   SettingsValues = "settings/values",
+  TexturePacksList = "texturepacks/list",
+  TexturePacksState = "texturepacks/state",
 }
 
 export type TCommand =
@@ -110,7 +118,11 @@ export type TCommand =
   | { type: EDispatchType.SetupExtract; path: string }
   | { type: EDispatchType.SetupFinish }
   | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean }
-  | { type: EDispatchType.SettingSet; id: string; value: TSettingValue };
+  | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }
+  | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
+  | { type: EDispatchType.TexturePacksRescan }
+  | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
+  | { type: EDispatchType.TexturePackMove; id: string; index: number };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
@@ -123,7 +135,8 @@ export type TEvent =
   | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
   | { type: EBridgeEvent.MenuOpen; screen: string }
   | { type: EBridgeEvent.MenuClose }
-  | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue };
+  | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
+  | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks);
 
 export type TControllerInfo = {
   connected: boolean;
@@ -145,6 +158,8 @@ export interface IBridgeQueries {
   [EBridgeQuery.GamePlayTime]: { req: void; res: TPlayTime | null };
   [EBridgeQuery.SettingsSchema]: { req: void; res: TSettingsCategory[] };
   [EBridgeQuery.SettingsValues]: { req: void; res: TSettingValues };
+  [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
+  [EBridgeQuery.TexturePacksState]: { req: void; res: TTexturePackState };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

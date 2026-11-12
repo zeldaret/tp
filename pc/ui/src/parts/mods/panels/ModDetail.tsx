@@ -1,12 +1,22 @@
 import { EMenuKey } from "@/types/input";
+import { EModKind } from "@/types/mods";
 import type { TMod, TModsLayout } from "@/types/mods";
 import { useUiScale } from "@/hooks";
 import { Parchment } from "@/components/panels/Parchment";
-import { kindName } from "@/utils/mods/kindName";
 import { parchmentBody } from "@/utils/panels/parchmentBody";
 import { ParchHint } from "./ParchHint";
 import { ParchMeta } from "./ParchMeta";
 import "./modDetail.css";
+
+const kindNames: Readonly<Record<EModKind, string>> = {
+  [EModKind.Code]: "Code mod",
+  [EModKind.Asset]: "Asset mod",
+  [EModKind.Mixed]: "Code and assets",
+};
+
+function kindName(kind: EModKind): string {
+  return kindNames[kind] ?? kindNames[EModKind.Code];
+}
 
 export interface IModDetailProps {
   layout: TModsLayout;
