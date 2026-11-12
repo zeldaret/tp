@@ -83,6 +83,7 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::ComponentManager::instance());
         ModuleRegistry::instance().registerModule(&api::StageManager::instance());
         ModuleRegistry::instance().registerModule(&api::ActorClassManager::instance());
+        ModuleRegistry::instance().registerModule(&api::MicrophoneManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
             ModuleRegistry::instance().notifyModUnload(modId);

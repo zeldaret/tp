@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <opus.h>
 
+#include "cr/mod/context.hpp"
 #include "rainfall/audio/audio.h"
 
 #include <lua.h>
@@ -84,6 +85,7 @@ struct Speaker {
 
     int sourceHandle = -1;
     float volume = -1.0f;
+    std::string modId;
 
     // Jjitter buffer
     std::mutex bufMutex;
@@ -119,9 +121,11 @@ void speakerSource(void* user, s16* out, int numStereoFrames) {
     }
 }
 
+std::mutex s_speakersMutex;
 std::unordered_map<int, std::unique_ptr<Speaker>> speakers;
 
 Speaker* getSpeaker(int id) {
+    std::lock_guard<std::mutex> lock(s_speakersMutex);
     auto it = speakers.find(id);
     if (it != speakers.end()) return it->second.get();
 
@@ -147,6 +151,7 @@ Speaker* getSpeaker(int id) {
         SDL_Log("microphone: PC_AddPCMSource failed");
         return nullptr;
     }
+    sp->modId = std::string(activeModId());
 
     Speaker* raw = sp.get();
     speakers[id] = std::move(sp);
@@ -428,7 +433,10 @@ void shutdown() {
     g.levelDb.store(kSilenceDb);
     g.transmitting.store(false);
 
-    speakers.clear();
+    {
+        std::lock_guard<std::mutex> lock(s_speakersMutex);
+        speakers.clear();
+    }
 
     g.initialized = false;
 }
@@ -456,9 +464,11 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
         return -1;
     }
 
-    std::vector<float> pcm32(static_cast<size_t>(outFrames));
+    constexpr size_t kMaxOutFrames = static_cast<size_t>(kMaxDecodeSamples * kGameSampleRate / kSampleRate + 128);
+    float pcm32[kMaxOutFrames];
     ma_uint64 inUsed = inFrames;
-    if (ma_resampler_process_pcm_frames(&sp->resampler, pcm48, &inUsed, pcm32.data(), &outFrames) != MA_SUCCESS ||
+    if (outFrames > kMaxOutFrames ||
+        ma_resampler_process_pcm_frames(&sp->resampler, pcm48, &inUsed, pcm32, &outFrames) != MA_SUCCESS ||
         outFrames == 0) {
         return -1;
     }
@@ -467,7 +477,7 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
     {
         std::lock_guard<std::mutex> lock(sp->bufMutex);
         for (ma_uint64 i = 0; i < outFrames; ++i) {
-            const float v = std::clamp(pcm32[static_cast<size_t>(i)], -1.0f, 1.0f);
+            const float v = std::clamp(pcm32[i], -1.0f, 1.0f);
             sp->buffer.push_back(static_cast<s16>(v * 32767.0f));
         }
         while (sp->buffer.size() > kMaxBufferedSamples) sp->buffer.pop_front();
@@ -482,7 +492,20 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
 }
 
 void releaseSpeaker(int speakerId) {
+    std::lock_guard<std::mutex> lock(s_speakersMutex);
     speakers.erase(speakerId);
+}
+
+void releaseMod(std::string_view modId) {
+    if (modId.empty()) return;
+    std::lock_guard<std::mutex> lock(s_speakersMutex);
+    for (auto it = speakers.begin(); it != speakers.end();) {
+        if (it->second && it->second->modId == modId) {
+            it = speakers.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 std::vector<uint8_t> getNextPacket() {
@@ -497,6 +520,35 @@ std::vector<uint8_t> getNextPacket() {
 } // namespace cr::mod::api::microphone
 
 namespace cr::mod::api {
+
+MicrophoneManager &MicrophoneManager::instance() {
+    static MicrophoneManager s_instance;
+    return s_instance;
+}
+
+bool MicrophoneManager::init() {
+    return microphone::init();
+}
+
+void MicrophoneManager::shutdown() {
+    microphone::shutdown();
+}
+
+std::vector<uint8_t> MicrophoneManager::getNextPacket() {
+    return microphone::getNextPacket();
+}
+
+int MicrophoneManager::playPacket(int speakerId, const uint8_t* data, int size, float volume) {
+    return microphone::playPacket(speakerId, data, size, volume);
+}
+
+void MicrophoneManager::releaseSpeaker(int speakerId) {
+    microphone::releaseSpeaker(speakerId);
+}
+
+void MicrophoneManager::releaseMod(std::string_view modId) {
+    microphone::releaseMod(modId);
+}
 
 int openCourageMicrophone(lua_State *L) {
     sol::state_view lua(L);
