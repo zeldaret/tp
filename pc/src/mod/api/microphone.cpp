@@ -43,7 +43,6 @@ constexpr int kGateHoldFrames = 10;       // keep transmitting 200 ms after the 
 
 struct State {
     bool initialized = false;
-    bool audioSubsystemOwned = false;
 
     SDL_AudioStream* stream = nullptr;
     OpusEncoder* encoder = nullptr;
@@ -382,7 +381,6 @@ bool init() {
             SDL_Log("microphone: SDL_InitSubSystem(AUDIO) failed: %s", SDL_GetError());
             return false;
         }
-        g.audioSubsystemOwned = true;
     }
 
     int opusErr = 0;
@@ -431,11 +429,6 @@ void shutdown() {
     g.transmitting.store(false);
 
     speakers.clear();
-
-    if (g.audioSubsystemOwned) {
-        SDL_QuitSubSystem(SDL_INIT_AUDIO);
-        g.audioSubsystemOwned = false;
-    }
 
     g.initialized = false;
 }
