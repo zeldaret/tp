@@ -3,6 +3,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/mod/texture_pack.hpp"
+#include "cr/ui/themes/paths.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -80,6 +81,8 @@ namespace cr::ui::bridge {
                     openFolder(mods);
                 else if (target == "texturepacks")
                     openFolder(texpack::getRootDir());
+                else if (target == "themes")
+                    openFolder(themes::userDir());
                 else
                     LOG_WARN("system/open: unknown target {}", target);
             }

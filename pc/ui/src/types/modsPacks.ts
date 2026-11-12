@@ -3,6 +3,7 @@ import type { TBox } from "./layout";
 export enum EModsPacksTab {
   Mods = 0,
   TexturePacks = 1,
+  Themes = 2,
 }
 
 export type TModsPacksLayout = {

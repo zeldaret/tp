@@ -11,9 +11,11 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace cr::ui {
     inline constexpr std::uint32_t kDefaultToggleKey = 0x0000001bu;
@@ -21,6 +23,7 @@ namespace cr::ui {
     public:
         struct Config {
             std::filesystem::path assetsRoot;
+            std::filesystem::path engineRoot;
             std::filesystem::path bundleCachePath;
             std::uint32_t toggleKey = kDefaultToggleKey;
             int fallbackWidth = 640;
@@ -40,8 +43,11 @@ namespace cr::ui {
         bool open(const Config &config);
 
         void configure(const Config &config) { config_ = config; }
+        bool reopen(const Config &config);
 
         void close();
+
+        void defer(std::function<void()> task);
 
         void tick(float dt);
 
@@ -84,6 +90,7 @@ namespace cr::ui {
         void refreshFrameInterval();
 
         void syncCreactMode();
+        void runDeferred();
 
         static void onGLPresent(int framebufferWidth, int framebufferHeight);
 
@@ -99,6 +106,7 @@ namespace cr::ui {
         std::unique_ptr<GameAssetSource> assets_;
         std::unique_ptr<bridge::Router> router_;
         std::unique_ptr<creact::Host> host_;
+        std::vector<std::function<void()>> deferred_;
         std::string error_;
         Config config_{};
         SurfaceMetrics metrics_{};

@@ -52,6 +52,7 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/setup.hpp"
+#include "cr/ui/themes/runtime.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -338,14 +339,11 @@ int main(int argc, char *argv[]) {
 #endif
 
 #if CR_UI_CREACT
-    cr::ui::Overlay::Config uiConfig;
-    uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
-    uiConfig.bundleCachePath = Paths::UserDirFolder(Config::paths.shader_cache) / "ui.bundle.qbc";
     const int creactMode = Config::game.creact_mode.value;
     if (creactMode == CREACT_DISABLED) {
-        cr::ui::overlay().configure(uiConfig);
+        cr::ui::themes::configureOverlay();
         cr::ui::enterGame();
-    } else if (!cr::ui::overlay().open(uiConfig)) {
+    } else if (!cr::ui::themes::openOverlay()) {
         LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
         cr::ui::enterGame();
     } else if (creactMode == CREACT_BOOT_SKIP) {

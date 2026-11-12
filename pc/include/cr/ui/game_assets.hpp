@@ -11,7 +11,7 @@
 namespace cr::ui {
     class GameAssetSource final : public creact::IAssetSource {
     public:
-        explicit GameAssetSource(std::filesystem::path root);
+        GameAssetSource(std::filesystem::path root, std::filesystem::path engineRoot);
 
         bool read(const std::string &relPath, std::vector<std::uint8_t> &out) const override;
 
@@ -23,6 +23,7 @@ namespace cr::ui {
         std::filesystem::path pathOf(const std::string &relPath) const;
 
         std::filesystem::path root_;
+        std::filesystem::path engineRoot_;
     };
 }
 

@@ -1,0 +1,24 @@
+{
+  "id": "default",
+  "name": "Courage Reborn",
+  "author": "Courage Reborn team",
+  "version": "1.0.0",
+  "description": "The built-in Courage Reborn menu.",
+  "preview": "images/wolf.png",
+  "engines": {
+    "bridge": "1.0.0"
+  },
+  "audio": {
+    "tracks": {
+      "splash": { "file": "music/rainfallSplash.ogg", "gain": 0.8, "loop": false },
+      "menu": { "file": "music/mainMenu.ogg", "gain": 0.6, "loop": true },
+      "rain": { "file": "music/rainAndFire.ogg", "gain": 0.5, "loop": true },
+      "bells": { "file": "music/bells.ogg", "gain": 0.5, "loop": true }
+    },
+    "sounds": {
+      "hover": { "file": "sfx/hover.ogg", "gain": 0.7 },
+      "click": { "file": "sfx/click.ogg", "gain": 0.7 },
+      "start": { "file": "sfx/startGame.ogg", "gain": 0.7 }
+    }
+  }
+}

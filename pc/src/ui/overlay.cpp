@@ -23,6 +23,7 @@ CR_FILENAME_LOGGER();
 #include <cstdlib>
 #include <limits>
 #include <string>
+#include <utility>
 
 static_assert(cr::ui::kDefaultToggleKey == SDLK_ESCAPE,
               "kDefaultToggleKey must stay in sync with SDLK_ESCAPE");
@@ -127,7 +128,7 @@ namespace cr::ui {
         info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
         info.deviceScale = metrics_.scale;
         info.assetsRoot = config_.assetsRoot.string();
-        assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot);
+        assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot, config_.engineRoot);
         info.assetSource = assets_.get();
         info.resolveGLTexture = [](const std::string &name) { return collectModel::resolve(name); };
         info.resolveNativeTexture = [](const std::string &name) {
@@ -165,11 +166,32 @@ namespace cr::ui {
         frameInterval_ = refresh > 0.0f ? 1.0f / refresh : 1.0f / 60.0f;
     }
 
+    bool Overlay::reopen(const Config &config) {
+        if (router_)
+            router_->cancelCapture();
+        host_.reset();
+        router_.reset();
+        assets_.reset();
+        collectTexture_ = 0;
+        return open(config);
+    }
+
     void Overlay::close() {
         host_.reset();
         router_.reset();
         assets_.reset();
         visible_ = false;
+    }
+
+    void Overlay::defer(std::function<void()> task) {
+        deferred_.push_back(std::move(task));
+    }
+
+    void Overlay::runDeferred() {
+        std::vector<std::function<void()>> tasks = std::move(deferred_);
+        deferred_.clear();
+        for (const std::function<void()> &task: tasks)
+            task();
     }
 
     void Overlay::setVisible(bool visible) {
@@ -242,6 +264,7 @@ namespace cr::ui {
     }
 
     void Overlay::tick(float dt) {
+        runDeferred();
         syncCreactMode();
         if (!host_)
             return;

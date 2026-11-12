@@ -6,6 +6,7 @@ import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
+import type { TTheme } from "./themes";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -31,6 +32,7 @@ export enum EDispatchType {
   TexturePacksRescan = "texturepacks/rescan",
   TexturePackEnable = "texturepacks/pack-enable",
   TexturePackMove = "texturepacks/move",
+  ThemeSelect = "themes/select",
 }
 
 export enum ETrack {
@@ -69,6 +71,7 @@ export enum ESystemTarget {
   Mods = "mods",
   TexturePacks = "texturepacks",
   Saves = "saves",
+  Themes = "themes",
 }
 
 export enum EBridgeEvent {
@@ -80,6 +83,7 @@ export enum EBridgeEvent {
   SavesChanged = "saves/changed",
   ModsChanged = "mods/changed",
   SetupChanged = "setup/changed",
+  ThemesChanged = "themes/changed",
   MenuOpen = "menu/open",
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
@@ -97,6 +101,7 @@ export enum EBridgeQuery {
   SettingsValues = "settings/values",
   TexturePacksList = "texturepacks/list",
   TexturePacksState = "texturepacks/state",
+  ThemesList = "themes/list",
 }
 
 export type TCommand =
@@ -122,7 +127,8 @@ export type TCommand =
   | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
   | { type: EDispatchType.TexturePacksRescan }
   | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
-  | { type: EDispatchType.TexturePackMove; id: string; index: number };
+  | { type: EDispatchType.TexturePackMove; id: string; index: number }
+  | { type: EDispatchType.ThemeSelect; id: string };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
@@ -133,6 +139,7 @@ export type TEvent =
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
   | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
   | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
+  | { type: EBridgeEvent.ThemesChanged; themes: TTheme[] }
   | { type: EBridgeEvent.MenuOpen; screen: string }
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
@@ -160,6 +167,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.SettingsValues]: { req: void; res: TSettingValues };
   [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
   [EBridgeQuery.TexturePacksState]: { req: void; res: TTexturePackState };
+  [EBridgeQuery.ThemesList]: { req: void; res: TTheme[] };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

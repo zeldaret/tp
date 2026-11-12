@@ -3,6 +3,7 @@
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/saves.hpp"
 #include "cr/ui/session.hpp"
+#include "cr/ui/themes/runtime.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -102,7 +103,10 @@ namespace cr::ui::bridge {
             }
 
             static void uiCrashed(const Json &message) {
-                LOG_ERROR("creact UI crashed: {} {}", message.value("message", ""), message.value("componentStack", ""));
+                const std::string reason = message.value("message", "");
+                LOG_ERROR("creact UI crashed: {} {}", reason, message.value("componentStack", ""));
+                if (themes::recoverFromCrash(reason))
+                    return;
                 if (phase() == Phase::Boot)
                     enterGame();
                 overlay().closeMenu();

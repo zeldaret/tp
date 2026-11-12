@@ -1,34 +1,33 @@
 #include "cr/ui/bridge/module.hpp"
 
 #include "cr/ui/overlay.hpp"
+#include "cr/ui/themes/runtime.hpp"
 #include "cr/ui/ui_audio.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
-#include <map>
+#include <string>
 
 namespace cr::ui::bridge {
     namespace {
-        constexpr float kSoundGain = 0.7f;
+        const themes::AudioFile *findIn(const themes::AudioTable &table, std::string_view name) {
+            const auto found = table.find(name);
+            return found == table.end() ? nullptr : &found->second;
+        }
 
-        struct Track {
-            const char *file;
-            float gain;
-            bool loop;
-        };
+        const themes::AudioFile *findTrack(std::string_view name) {
+            const themes::Theme *theme = themes::active();
+            return theme ? findIn(theme->tracks, name) : nullptr;
+        }
 
-        const std::map<std::string, Track, std::less<>> kTracks = {
-            {"splash", {"music/rainfallSplash.ogg", 0.8f, false}},
-            {"menu", {"music/mainMenu.ogg", 0.6f, true}},
-            {"rain", {"music/rainAndFire.ogg", 0.5f, true}},
-            {"bells", {"music/bells.ogg", 0.5f, true}},
-        };
+        const themes::AudioFile *findSound(std::string_view name) {
+            const themes::Theme *theme = themes::active();
+            return theme ? findIn(theme->sounds, name) : nullptr;
+        }
 
-        const std::map<std::string, std::string, std::less<>> kSounds = {
-            {"hover", "sfx/hover.ogg"},
-            {"click", "sfx/click.ogg"},
-            {"start", "sfx/startGame.ogg"},
-        };
+        std::filesystem::path themeFile(const std::string &file) {
+            return overlay().assetsRoot() / std::filesystem::path(std::u8string(file.begin(), file.end()));
+        }
 
         class Audio final : public Module {
         public:
@@ -45,13 +44,13 @@ namespace cr::ui::bridge {
         private:
             static void play(const Json &message) {
                 const std::string name = message.value("track", "");
-                const auto track = kTracks.find(name);
-                if (track == kTracks.end()) {
+                const themes::AudioFile *track = findTrack(name);
+                if (!track) {
                     LOG_WARN("audio/play: unknown track {}", name);
                     return;
                 }
                 const float startSeconds = message.value("startMs", 0.0f) / 1000.0f;
-                playTrack(name, overlay().assetsRoot() / track->second.file, track->second.gain, track->second.loop, startSeconds);
+                playTrack(name, themeFile(track->file), track->gain, track->loop, startSeconds);
             }
 
             static void stop(const Json &message) {
@@ -64,12 +63,12 @@ namespace cr::ui::bridge {
 
             static void sound(const Json &message) {
                 const std::string name = message.value("sound", "");
-                const auto file = kSounds.find(name);
-                if (file == kSounds.end()) {
+                const themes::AudioFile *sound = findSound(name);
+                if (!sound) {
                     LOG_WARN("audio/sound: unknown sound {}", name);
                     return;
                 }
-                playSound(overlay().assetsRoot() / file->second, kSoundGain);
+                playSound(themeFile(sound->file), sound->gain);
             }
         };
 

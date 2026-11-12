@@ -31,7 +31,7 @@ export function Router() {
       {shown.map(({ route, screen: Screen }) => (
         <RouterContext.Provider
           key={route}
-          value={{ ...navigation, from: state.from, leaving: route === state.leaving, entering: route === state.route && state.leaving !== null }}
+          value={{ ...navigation, route, from: state.from, leaving: route === state.leaving, entering: route === state.route && state.leaving !== null }}
         >
           <Screen />
         </RouterContext.Provider>

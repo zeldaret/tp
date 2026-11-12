@@ -42,6 +42,7 @@ enum CreactMode {
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
 constexpr static const char* MODS_FOLDERNAME  = "mods";
+constexpr static const char* THEMES_FOLDERNAME = "themes";
 constexpr static const char* GAME_FOLDERNAME  = "game_data";
 constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
@@ -257,6 +258,7 @@ struct PathConfig {
     const char* header = "paths";
     ConfigEntry<std::string> data_path       = CONFIG_ENTRY("data_path",   std::string("")); // This is NOT the same as game_data. game_data lives inside of this.
     ConfigEntry<std::string> mods_folder     = CONFIG_ENTRY("mods_folder", std::string(MODS_FOLDERNAME));
+    ConfigEntry<std::string> themes_folder   = CONFIG_ENTRY("themes_folder", std::string(THEMES_FOLDERNAME));
     ConfigEntry<std::string> game_folder     = CONFIG_ENTRY("game_folder", std::string(GAME_FOLDERNAME));
     ConfigEntry<std::string> save_folder     = CONFIG_ENTRY("save_folder", std::string(SAVES_FOLDERNAME));
     ConfigEntry<std::string> shader_cache    = CONFIG_ENTRY("cache_folder", std::string(CACHE_FOLDERNAME));
@@ -269,6 +271,7 @@ struct PathConfig {
         return std::tie(
             data_path, 
             mods_folder, 
+            themes_folder,
             game_folder, 
             save_folder,
             shader_cache,
@@ -288,10 +291,11 @@ struct GameConfig {
     ConfigEntry<int> ui_form_factor = CONFIG_ENTRY("ui_form_factor", 0);
     ConfigEntry<std::string> texture_pack_order = CONFIG_ENTRY("texture_pack_order", std::string(""));
     ConfigEntry<std::string> disabled_texture_packs = CONFIG_ENTRY("disabled_texture_packs", std::string(""));
+    ConfigEntry<std::string> ui_theme = CONFIG_ENTRY("ui_theme", std::string("default"));
 
     auto entries() {
         return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor, texture_pack_order,
-                        disabled_texture_packs);
+                        disabled_texture_packs, ui_theme);
     }
 };
 

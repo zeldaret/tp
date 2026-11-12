@@ -9,6 +9,7 @@ import { useRouter } from "@/router/routerContext";
 import { ModsTab } from "@/parts/mods/ModsTab";
 import { modsPacksTabs } from "@/parts/modsPacks/modsPacksTabs";
 import { PacksTab } from "@/parts/texturePacks/PacksTab";
+import { ThemesTab } from "@/parts/themes/ThemesTab";
 
 export function ModsPacks() {
   const router = useRouter();
@@ -34,5 +35,11 @@ export function ModsPacks() {
     },
   };
 
-  return <MenuLayout intro={false}>{tab === EModsPacksTab.Mods ? <ModsTab {...tabProps} /> : <PacksTab {...tabProps} />}</MenuLayout>;
+  return (
+    <MenuLayout intro={false}>
+      {tab === EModsPacksTab.Mods && <ModsTab {...tabProps} />}
+      {tab === EModsPacksTab.TexturePacks && <PacksTab {...tabProps} />}
+      {tab === EModsPacksTab.Themes && <ThemesTab {...tabProps} />}
+    </MenuLayout>
+  );
 }

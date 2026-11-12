@@ -1,1 +1,1 @@
-export const modsPacksTabs: readonly string[] = ["Mods", "Texture Packs"];
+export const modsPacksTabs: readonly string[] = ["Mods", "Texture Packs", "Themes"];

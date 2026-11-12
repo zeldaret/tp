@@ -3,6 +3,7 @@
 #include "cr/ui/item_icons.hpp"
 #include "cr/ui/layout_images.hpp"
 #include "cr/mod/texture_pack.hpp"
+#include "cr/ui/themes/registry.hpp"
 
 #include <fstream>
 #include <string_view>
@@ -11,6 +12,12 @@
 
 namespace cr::ui {
     namespace {
+        constexpr std::string_view kEngineDir = "shaders";
+
+        bool isEngineAsset(std::string_view relPath) {
+            return relPath.starts_with(kEngineDir) && (relPath.size() == kEngineDir.size() || relPath[kEngineDir.size()] == '/');
+        }
+
         bool isItemIcon(std::string_view relPath) {
             return relPath.starts_with(itemIcons::kPrefix) && relPath.ends_with(".png");
         }
@@ -52,7 +59,8 @@ namespace cr::ui {
         }
     }
 
-    GameAssetSource::GameAssetSource(std::filesystem::path root) : root_(std::move(root)) {
+    GameAssetSource::GameAssetSource(std::filesystem::path root, std::filesystem::path engineRoot)
+        : root_(std::move(root)), engineRoot_(std::move(engineRoot)) {
     }
 
     bool GameAssetSource::read(const std::string &relPath, std::vector<std::uint8_t> &out) const {
@@ -108,6 +116,10 @@ namespace cr::ui {
     }
 
     std::filesystem::path GameAssetSource::pathOf(const std::string &relPath) const {
+        if (relPath.starts_with(themes::kAssetPrefix))
+            return themes::assetPath(relPath);
+        if (isEngineAsset(relPath))
+            return engineRoot_ / toPath(relPath);
         if (isPackPreview(relPath))
             return texpack::previewPath(packName(relPath));
         return relPath.empty() ? root_ : root_ / toPath(relPath);

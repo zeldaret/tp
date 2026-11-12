@@ -1,0 +1,17 @@
+.themesTabPreview {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(214, 180, 96, 0.6);
+  border-radius: 8px;
+  background-color: #0f0d09;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+}
+
+.themesTabPreviewImage {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

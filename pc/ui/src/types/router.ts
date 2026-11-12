@@ -38,6 +38,7 @@ export type TNavigation = {
 };
 
 export type TRouter = TNavigation & {
+  route: ERoute;
   from: ERoute | null;
   leaving: boolean;
   entering: boolean;
