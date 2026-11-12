@@ -89,6 +89,8 @@ else()
 
     if(WIN32)
         target_link_libraries(courage PRIVATE petrichor augment minhook::minhook opus)
+    elseif(APPLE)
+        target_link_libraries(courage PRIVATE petrichor augment dobby opus "-framework Security")
     else()
         target_link_libraries(courage PRIVATE petrichor augment dobby opus)
     endif()
