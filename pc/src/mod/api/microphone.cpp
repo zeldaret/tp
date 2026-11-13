@@ -15,6 +15,7 @@
 #define MA_NO_THREADING
 #include "../../../external/miniaudio/miniaudio.h"
 
+#include <array>
 #include <algorithm>
 #include <atomic>
 #include <cctype>
@@ -42,6 +43,11 @@ constexpr float kSilenceDb = -90.0f;      // floor for volume level readings
 constexpr float kMaxInputGain = 4.0f;     // +12 dB
 constexpr int kGateHoldFrames = 10;       // keep transmitting 200 ms after the level drops below the threshold
 
+struct PacketSlot {
+    uint16_t size = 0;
+    uint8_t data[kMaxPacketBytes];
+};
+
 struct State {
     bool initialized = false;
 
@@ -51,7 +57,10 @@ struct State {
     // accumulates incoming samples until a full Opus frame is available
     std::vector<float> pending;
 
-    std::deque<std::vector<uint8_t>> packets;
+    // fixed ring of encoded packets
+    std::array<PacketSlot, kMaxQueuedPackets> ring;
+    size_t ringHead = 0; // oldest packet
+    size_t ringCount = 0;
 
     // submit() may be called from the SDL audio thread or externally
     std::mutex mutex;
@@ -87,9 +96,11 @@ struct Speaker {
     float volume = -1.0f;
     std::string modId;
 
-    // Jjitter buffer
+    // jitter buffer (fixed ring)
     std::mutex bufMutex;
-    std::deque<s16> buffer; // mono, 32 kHz
+    std::array<s16, kMaxBufferedSamples> samples{};
+    size_t readPos = 0;
+    size_t count = 0;
     bool primed = false;
 
     ~Speaker() {
@@ -104,14 +115,15 @@ void speakerSource(void* user, s16* out, int numStereoFrames) {
     auto* sp = static_cast<Speaker*>(user);
     std::lock_guard<std::mutex> lock(sp->bufMutex);
 
-    if (!sp->primed && sp->buffer.size() >= kPrebufferSamples) sp->primed = true;
+    if (!sp->primed && sp->count >= kPrebufferSamples) sp->primed = true;
 
     for (int i = 0; i < numStereoFrames; ++i) {
         s16 s = 0;
         if (sp->primed) {
-            if (!sp->buffer.empty()) {
-                s = sp->buffer.front();
-                sp->buffer.pop_front();
+            if (sp->count > 0) {
+                s = sp->samples[sp->readPos];
+                sp->readPos = (sp->readPos + 1) % kMaxBufferedSamples;
+                --sp->count;
             } else {
                 sp->primed = false; // underrun
             }
@@ -192,15 +204,18 @@ void encodePending() {
         g.transmitting.store(open, std::memory_order_relaxed);
 
         if (open) {
-            std::vector<uint8_t> packet(kMaxPacketBytes);
+            // if full, drop the oldest to make room
+            if (g.ringCount == kMaxQueuedPackets) {
+                g.ringHead = (g.ringHead + 1) % kMaxQueuedPackets;
+                --g.ringCount;
+            }
+
+            PacketSlot& slot = g.ring[(g.ringHead + g.ringCount) % kMaxQueuedPackets];
             const int bytes = opus_encode_float(g.encoder, frame, kFrameSamples,
-                                                packet.data(), static_cast<opus_int32>(packet.size()));
+                                                slot.data, kMaxPacketBytes);
             if (bytes > 0) {
-                packet.resize(static_cast<size_t>(bytes));
-                g.packets.push_back(std::move(packet));
-                while (g.packets.size() > kMaxQueuedPackets) {
-                    g.packets.pop_front();
-                }
+                slot.size = static_cast<uint16_t>(bytes);
+                ++g.ringCount;
             } else if (bytes < 0) {
                 SDL_Log("microphone: opus_encode_float failed: %s", opus_strerror(bytes));
             }
@@ -221,15 +236,18 @@ void submitSamples(const float* samples, int sampleCount) {
 }
 
 void SDLCALL captureCallback(void* /*userdata*/, SDL_AudioStream* stream,
-                             int additionalAmount, int /*totalAmount*/) {
-    if (additionalAmount <= 0) return;
+                            int additionalAmount, int /*totalAmount*/) {
+    float buffer[kFrameSamples * 2];
 
-    std::vector<float> buffer(static_cast<size_t>(additionalAmount) / sizeof(float));
-    const int got = SDL_GetAudioStreamData(stream, buffer.data(),
-                                           static_cast<int>(buffer.size() * sizeof(float)));
-    if (got <= 0) return;
+    int remaining = additionalAmount;
+    while (remaining > 0) {
+        const int want = std::min(remaining, static_cast<int>(sizeof(buffer)));
+        const int got = SDL_GetAudioStreamData(stream, buffer, want);
+        if (got <= 0) break;
 
-    submitSamples(buffer.data(), got / static_cast<int>(sizeof(float)));
+        submitSamples(buffer, got / static_cast<int>(sizeof(float)));
+        remaining -= got;
+    }
 }
 
 struct DeviceInfo {
@@ -427,7 +445,8 @@ void shutdown() {
             g.encoder = nullptr;
         }
         g.pending.clear();
-        g.packets.clear();
+        g.ringHead = 0;
+        g.ringCount = 0;
         g.gateHoldFrames = 0;
     }
     g.levelDb.store(kSilenceDb);
@@ -478,9 +497,15 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
         std::lock_guard<std::mutex> lock(sp->bufMutex);
         for (ma_uint64 i = 0; i < outFrames; ++i) {
             const float v = std::clamp(pcm32[i], -1.0f, 1.0f);
-            sp->buffer.push_back(static_cast<s16>(std::lrintf(v * 32767.0f)));
+
+            if (sp->count == kMaxBufferedSamples) { // if full, drop the oldest to make room
+                sp->readPos = (sp->readPos + 1) % kMaxBufferedSamples;
+                --sp->count;
+            }
+            sp->samples[(sp->readPos + sp->count) % kMaxBufferedSamples] =
+                static_cast<s16>(std::lrintf(v * 32767.0f));
+            ++sp->count;
         }
-        while (sp->buffer.size() > kMaxBufferedSamples) sp->buffer.pop_front();
     }
 
     if (std::isfinite(volume) && volume != sp->volume) {
@@ -510,10 +535,12 @@ void releaseMod(std::string_view modId) {
 
 std::vector<uint8_t> getNextPacket() {
     std::lock_guard<std::mutex> lock(g.mutex);
-    if (g.packets.empty()) return {};
+    if (g.ringCount == 0) return {};
 
-    std::vector<uint8_t> packet = std::move(g.packets.front());
-    g.packets.pop_front();
+    const PacketSlot& slot = g.ring[g.ringHead];
+    std::vector<uint8_t> packet(slot.data, slot.data + slot.size);
+    g.ringHead = (g.ringHead + 1) % kMaxQueuedPackets;
+    --g.ringCount;
     return packet;
 }
 
