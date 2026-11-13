@@ -416,10 +416,8 @@ bool init() {
     if (g.initialized) return true;
 
     if (!SDL_WasInit(SDL_INIT_AUDIO)) {
-        if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
-            SDL_Log("microphone: SDL_InitSubSystem(AUDIO) failed: %s", SDL_GetError());
-            return false;
-        }
+        SDL_Log("microphone: SDL audio subsystem is not initialized, cannot start");
+        return false;
     }
 
     int opusErr = 0;
