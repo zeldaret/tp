@@ -181,9 +181,11 @@ void encodePending() {
 
         // holds open briefly so word endings don't get clipped
         bool open = enabled && (thresholdDb <= kSilenceDb || levelDb >= thresholdDb);
-        if (open) {
+        if (!enabled) {
+            g.gateHoldFrames = 0;
+        } else if (open) {
             g.gateHoldFrames = kGateHoldFrames;
-        } else if (enabled && g.gateHoldFrames > 0) {
+        } else if (g.gateHoldFrames > 0) {
             --g.gateHoldFrames;
             open = true;
         }
