@@ -478,7 +478,7 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
         std::lock_guard<std::mutex> lock(sp->bufMutex);
         for (ma_uint64 i = 0; i < outFrames; ++i) {
             const float v = std::clamp(pcm32[i], -1.0f, 1.0f);
-            sp->buffer.push_back(static_cast<s16>(v * 32767.0f));
+            sp->buffer.push_back(static_cast<s16>(std::lrintf(v * 32767.0f)));
         }
         while (sp->buffer.size() > kMaxBufferedSamples) sp->buffer.pop_front();
     }
