@@ -435,6 +435,31 @@ void setThreshold(float db) {
     if (std::isfinite(db)) g.thresholdDb.store(std::clamp(db, kSilenceDb, 0.0f));
 }
 
+void stopCapture() {
+    // destroy the stream first so the callback can no longer fire
+    if (g.stream) {
+        SDL_DestroyAudioStream(g.stream);
+        g.stream = nullptr;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(g.mutex);
+        if (g.encoder) {
+            opus_encoder_destroy(g.encoder);
+            g.encoder = nullptr;
+        }
+        g.pending.clear();
+        g.ringHead = 0;
+        g.ringCount = 0;
+        g.gateHoldFrames = 0;
+    }
+    g.deviceId = 0;
+    g.levelDb.store(kSilenceDb);
+    g.transmitting.store(false);
+
+    g.initialized = false;
+}
+
 } // namespace
 
 void handleEvent(const SDL_Event* e) {
@@ -461,7 +486,7 @@ bool init() {
     if (opusErr != OPUS_OK || !g.encoder) {
         SDL_Log("microphone: opus_encoder_create failed: %s", opus_strerror(opusErr));
         g.encoder = nullptr;
-        shutdown();
+        stopCapture();
         return false;
     }
     opus_encoder_ctl(g.encoder, OPUS_SET_BITRATE(kBitrate));
@@ -480,33 +505,11 @@ bool init() {
 }
 
 void shutdown() {
-    // destroy the stream first so the callback can no longer fire
-    if (g.stream) {
-        SDL_DestroyAudioStream(g.stream); // closes the underlying device
-        g.stream = nullptr;
-    }
+    stopCapture();
 
-    {
-        std::lock_guard<std::mutex> lock(g.mutex);
-        if (g.encoder) {
-            opus_encoder_destroy(g.encoder);
-            g.encoder = nullptr;
-        }
-        g.pending.clear();
-        g.ringHead = 0;
-        g.ringCount = 0;
-        g.gateHoldFrames = 0;
-    }
-    g.levelDb.store(kSilenceDb);
-    g.transmitting.store(false);
-
-    {
-        std::lock_guard<std::mutex> lock(s_speakersMutex);
-        speakers.clear();
-        failedSpeakers.clear();
-    }
-
-    g.initialized = false;
+    std::lock_guard<std::mutex> lock(s_speakersMutex);
+    speakers.clear(); // ~Speaker calls PC_RemovePCMSource
+    failedSpeakers.clear();
 }
 
 int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
@@ -641,7 +644,7 @@ int openCourageMicrophone(lua_State *L) {
     };
 
     mic["shutdown"] = []() {
-        microphone::shutdown();
+        microphone::stopCapture();
     };
 
     mic["get_next_packet"] = [](sol::this_state s) -> sol::object {
