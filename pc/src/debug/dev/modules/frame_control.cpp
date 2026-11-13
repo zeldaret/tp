@@ -51,7 +51,7 @@ void drawPanel(void) {
             cr::vdt::setForcedVDT(forcedDt);
             forcedDt = cr::vdt::getForcedVDT();
         }
-        for (float preset : {1.0f / 32.0f, 0.25f, 0.5f, 1.0f, 2.0f}) {
+        for (float preset : {0.0f, 1.0f / 32.0f, 0.25f, 0.5f, 1.0f, 2.0f}) {
             char label[24];
             snprintf(label, sizeof(label), "%.4g", preset);
             if (ImGui::SmallButton(label)) {
@@ -61,7 +61,7 @@ void drawPanel(void) {
             ImGui::SameLine();
         }
         if (ImGui::SmallButton("Auto")) {
-            cr::vdt::setForcedVDT(0.0f);
+            cr::vdt::clearForcedVDT();
         }
 
         ImGui::Separator();

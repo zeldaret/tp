@@ -20,6 +20,7 @@ void setStaleMode(int mode);
 int getStaleMode();
 
 void setForcedVDT(float dt);
+void clearForcedVDT();
 float getForcedVDT();
 bool isForcedVDT();
 

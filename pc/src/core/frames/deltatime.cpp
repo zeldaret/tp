@@ -29,6 +29,7 @@ int staleMode = 0;
 bool dtEnabled = true;
 bool adaptive = true;
 float forcedDelta = 0.0f;
+bool forced = false;
 float curFps = 0.0f;
 double avgFrameNs = 0.0;
 double avgWorkNs = 0.0;
@@ -116,7 +117,13 @@ int getStaleMode() {
 }
 
 void setForcedVDT(float dt) {
+    forced = true;
     forcedDelta = dt <= 0.0f ? 0.0f : std::clamp(dt, MIN_FORCED_DT, MAX_FORCED_DT);
+}
+
+void clearForcedVDT() {
+    forced = false;
+    forcedDelta = 0.0f;
 }
 
 float getForcedVDT() {
@@ -124,7 +131,7 @@ float getForcedVDT() {
 }
 
 bool isForcedVDT() {
-    return forcedDelta > 0.0f;
+    return forced;
 }
 
 float fps() {
@@ -186,7 +193,7 @@ float get() {
     if (staleMode) {
         return 0.0f;
     }
-    if (forcedDelta > 0.0f) {
+    if (forced) {
         return forcedDelta;
     }
     return 30.0f / static_cast<float>(getSimRate());
