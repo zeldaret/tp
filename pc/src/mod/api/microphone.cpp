@@ -5,6 +5,9 @@
 
 #include "cr/mod/context.hpp"
 #include "rainfall/audio/audio.h"
+#include "cr/utility/log.hpp"
+
+CR_FILENAME_LOGGER();
 
 #include <lua.h>
 #include <lualib.h>
@@ -152,21 +155,21 @@ std::unique_ptr<Speaker> createSpeaker(int id) {
     int err = 0;
     sp->decoder = opus_decoder_create(kSampleRate, kChannels, &err);
     if (err != OPUS_OK || !sp->decoder) {
-        SDL_Log("microphone: speaker %d: opus_decoder_create failed: %s", id, opus_strerror(err));
+        LOG_ERROR("microphone: speaker {}: opus_decoder_create failed: {}", id, opus_strerror(err));
         return nullptr;
     }
 
     ma_resampler_config cfg = ma_resampler_config_init(
         ma_format_f32, kChannels, kSampleRate, kGameSampleRate, ma_resample_algorithm_linear);
     if (ma_resampler_init(&cfg, nullptr, &sp->resampler) != MA_SUCCESS) {
-        SDL_Log("microphone: speaker %d: ma_resampler_init failed", id);
+        LOG_ERROR("microphone: speaker {}: ma_resampler_init failed", id);
         return nullptr;
     }
     sp->resamplerReady = true;
 
     sp->sourceHandle = PC_AddPCMSource(speakerSource, sp.get());
     if (sp->sourceHandle < 0) {
-        SDL_Log("microphone: speaker %d: PC_AddPCMSource failed", id);
+        LOG_ERROR("microphone: speaker {}: PC_AddPCMSource failed", id);
         return nullptr;
     }
     sp->modId = std::string(activeModId());
@@ -241,7 +244,7 @@ void encodePending() {
                 slot.size = static_cast<uint16_t>(bytes);
                 ++g.ringCount;
             } else if (bytes < 0) {
-                SDL_Log("microphone: opus_encode_float failed: %s", opus_strerror(bytes));
+                LOG_ERROR("microphone: opus_encode_float failed: {}", opus_strerror(bytes));
             }
         }
         g.pending.erase(g.pending.begin(), g.pending.begin() + kFrameSamples);
@@ -323,7 +326,7 @@ std::vector<DeviceInfo> listDevices() {
     int count = 0;
     SDL_AudioDeviceID* ids = SDL_GetAudioRecordingDevices(&count);
     if (!ids) {
-        SDL_Log("microphone: SDL_GetAudioRecordingDevices failed: %s", SDL_GetError());
+        LOG_ERROR("microphone: SDL_GetAudioRecordingDevices failed: {}", SDL_GetError());
         return devices;
     }
     for (int i = 0; i < count; ++i) {
@@ -355,7 +358,7 @@ SDL_AudioStream* openCaptureStream() {
     if (!g.preferredDevice.empty()) {
         device = findDevice(g.preferredDevice);
         if (device == 0) {
-            SDL_Log("microphone: input device '%s' not found, using the system default",
+            LOG_WARN("microphone: input device '{}' not found, using the system default",
                     g.preferredDevice.c_str());
             device = SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
         }
@@ -368,13 +371,13 @@ SDL_AudioStream* openCaptureStream() {
 
     SDL_AudioStream* stream = SDL_OpenAudioDeviceStream(device, &spec, captureCallback, nullptr);
     if (!stream) {
-        SDL_Log("microphone: SDL_OpenAudioDeviceStream failed: %s", SDL_GetError());
+        LOG_ERROR("microphone: SDL_OpenAudioDeviceStream failed: {}", SDL_GetError());
         return nullptr;
     }
 
     // devices start paused, so resume them
     if (!SDL_ResumeAudioStreamDevice(stream)) {
-        SDL_Log("microphone: SDL_ResumeAudioStreamDevice failed: %s", SDL_GetError());
+        LOG_ERROR("microphone: SDL_ResumeAudioStreamDevice failed: {}", SDL_GetError());
         SDL_DestroyAudioStream(stream);
         return nullptr;
     }
@@ -407,17 +410,17 @@ bool setDevice(const std::string& name) {
 
     if (name.empty()) {
         // the default was what we just tried, so there's nothing to fall back to
-        SDL_Log("microphone: could not open the system default input device, "
+        LOG_ERROR("microphone: could not open the system default input device, "
                 "no mic input until a working device is set");
         return false;
     }
 
-    SDL_Log("microphone: could not open input device '%s', falling back to the system default",
+    LOG_WARN("microphone: could not open input device '%s', falling back to the system default",
             name.c_str());
     g.preferredDevice.clear();
     g.stream = openCaptureStream();
     if (!g.stream) {
-        SDL_Log("microphone: system default input device also failed to open, "
+        LOG_ERROR("microphone: system default input device also failed to open, "
                 "mic input is unavailable (playback is unaffected)");
     }
     return false;
@@ -468,7 +471,7 @@ void handleEvent(const SDL_Event* e) {
     if (!g.initialized || !g.stream || g.deviceId == 0) return;
     if (!e->adevice.recording || e->adevice.which != g.deviceId) return;
 
-    SDL_Log("microphone: input device '%s' was removed, falling back to the system default",
+    LOG_WARN("microphone: input device '%s' was removed, falling back to the system default",
             g.preferredDevice.c_str());
     setDevice("");
 }
@@ -478,14 +481,14 @@ bool init() {
     if (g.initialized) return true;
 
     if (!SDL_WasInit(SDL_INIT_AUDIO)) {
-        SDL_Log("microphone: SDL audio subsystem is not initialized, cannot start");
+        LOG_ERROR("microphone: SDL audio subsystem is not initialized, cannot start");
         return false;
     }
 
     int opusErr = 0;
     g.encoder = opus_encoder_create(kSampleRate, kChannels, OPUS_APPLICATION_VOIP, &opusErr);
     if (opusErr != OPUS_OK || !g.encoder) {
-        SDL_Log("microphone: opus_encoder_create failed: %s", opus_strerror(opusErr));
+        LOG_ERROR("microphone: opus_encoder_create failed: {}", opus_strerror(opusErr));
         g.encoder = nullptr;
         stopCapture();
         return false;
@@ -527,7 +530,7 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
     const int decoded = opus_decode_float(sp->decoder, plc ? nullptr : data, size, pcm48,
                                           plc ? kFrameSamples : kMaxDecodeSamples, 0);
     if (decoded <= 0) {
-        if (decoded < 0) SDL_Log("microphone: opus_decode_float failed: %s", opus_strerror(decoded));
+        if (decoded < 0) LOG_ERROR("microphone: opus_decode_float failed: {}", opus_strerror(decoded));
         return -1;
     }
 
