@@ -398,8 +398,6 @@ bool init() {
     }
     opus_encoder_ctl(g.encoder, OPUS_SET_BITRATE(kBitrate));
     opus_encoder_ctl(g.encoder, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
-    opus_encoder_ctl(g.encoder, OPUS_SET_INBAND_FEC(1));
-    opus_encoder_ctl(g.encoder, OPUS_SET_PACKET_LOSS_PERC(10));
 
     g.pending.reserve(kFrameSamples * 2);
 
