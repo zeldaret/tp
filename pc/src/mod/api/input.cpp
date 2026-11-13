@@ -52,6 +52,20 @@ namespace cr::mod {
             return 1;
         }
 
+        int padStick(lua_State *L) {
+            const int pad = padIndex(L);
+            lua_createtable(L, 0, 4);
+            lua_pushnumber(L, pad < 0 ? 0 : mDoCPd_c::getStickX(static_cast<u32>(pad)));
+            lua_setfield(L, -2, "x");
+            lua_pushnumber(L, pad < 0 ? 0 : mDoCPd_c::getStickY(static_cast<u32>(pad)));
+            lua_setfield(L, -2, "y");
+            lua_pushnumber(L, pad < 0 ? 0 : mDoCPd_c::getStickValue(static_cast<u32>(pad)));
+            lua_setfield(L, -2, "value");
+            lua_pushnumber(L, pad < 0 ? 0 : mDoCPd_c::getStickAngle(static_cast<u32>(pad)));
+            lua_setfield(L, -2, "angle");
+            return 1;
+        }
+
         int keyDown(lua_State *L) {
             const int scancode = luaL_checkinteger(L, 1);
             int count = 0;
@@ -62,9 +76,10 @@ namespace cr::mod {
     }
 
     int openCourageInput(lua_State *L) {
-        lua_createtable(L, 0, 4);
+        lua_createtable(L, 0, 5);
         lua::setFunction(L, "pad_trigger", padTrigger);
         lua::setFunction(L, "pad_hold", padHold);
+        lua::setFunction(L, "stick", padStick);
         lua::setFunction(L, "key_down", keyDown);
         lua_createtable(L, 0, static_cast<int>(std::size(kButtons)));
         for (const ButtonName &button: kButtons) {

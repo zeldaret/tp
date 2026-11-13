@@ -11,6 +11,8 @@
 #include "SSystem/SComponent/c_xyz.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_npc.h"
+#include "d/d_bg_s_acch.h"
+#include "d/d_camera.h"
 #include "d/d_bg_s_gnd_chk.h"
 #include "d/d_cc_d.h"
 #include "d/d_resorce.h"
@@ -64,6 +66,9 @@ struct ActorClassDef {
     f32 colRadius = 40.0f;
     f32 colHeight = 120.0f;
     f32 colOffsetY = 0.0f;
+    bool hasMove = false;
+    f32 moveRadius = 40.0f;
+    f32 moveHeight = 100.0f;
     bool hasCarry = false;
     f32 carryDist = 42.0f;
     f32 carryOffY = 100.0f;
@@ -175,6 +180,8 @@ public:
     int create();
 
     ~daLuaActor_c() {
+        if (g_crCameraFollow == this)
+            g_crCameraFollow = nullptr;
         if (ActorClassDef *def = classOf(parameters & kClassMask))
             callRef(*def, def->refDelete, this, mStateRef, false, "ActorClass on_delete");
         if (mStateRef != LUA_NOREF) {
@@ -187,6 +194,10 @@ public:
     int execute() {
         if (ActorClassDef *def = classOf(parameters & kClassMask)) {
             callRef(*def, def->refExecute, this, mStateRef, false, "ActorClass on_execute");
+            if (g_crCameraFollow == this) {
+                attention_info.position.set(current.pos.x, current.pos.y + 110.0f, current.pos.z);
+                eyePos = attention_info.position;
+            }
             if (def->hasCarry || def->hasTarget) {
                 attention_info.position.x = current.pos.x;
                 const f32 offY = def->hasTarget ? def->targetOffY : def->carryOffY;
@@ -234,6 +245,9 @@ public:
     dCcD_Cyl mCyl;
     dCcD_Sph mAtSph;
     bool mAtSphReady = false;
+    bool mHasAcch = false;
+    dBgS_Acch mAcch;
+    dBgS_AcchCir mAcchCir;
 };
 
 int daLuaActor_createHeap(fopAc_ac_c *i_this) {
@@ -275,6 +289,15 @@ int daLuaActor_c::create() {
         mCyl.Set(l_luaCylSrc);
         mCyl.SetStts(&mStts);
         mHasCyl = true;
+    }
+
+    if (def->hasMove) {
+        mAcchCir.SetWall(def->moveHeight, def->moveRadius);
+        mAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this), this, 1, &mAcchCir,
+                  fopAcM_GetSpeed_p(this), fopAcM_GetAngle_p(this), fopAcM_GetShapeAngle_p(this));
+        gravity = -4.0f;
+        maxFallSpeed = -100.0f;
+        mHasAcch = true;
     }
 
     if (def->hasCarry) {
@@ -376,6 +399,18 @@ int classDefine(lua_State *L) {
         lua_pop(L, 1);
         lua_getfield(L, -1, "offset_y");
         def.targetOffY = static_cast<f32>(luaL_optnumber(L, -1, 90.0));
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+
+    lua_getfield(L, 1, "movement");
+    if (lua_istable(L, -1)) {
+        def.hasMove = true;
+        lua_getfield(L, -1, "radius");
+        def.moveRadius = static_cast<f32>(luaL_optnumber(L, -1, 40.0));
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "height");
+        def.moveHeight = static_cast<f32>(luaL_optnumber(L, -1, 100.0));
         lua_pop(L, 1);
     }
     lua_pop(L, 1);
@@ -628,6 +663,38 @@ int classShadow(lua_State *L) {
                                            groundY, gnd, &actor->tevStr, 0, 1.0f,
                                            dDlst_shadowControl_c::getSimpleTex());
     return 0;
+}
+
+int classMove(lua_State *L) {
+    daLuaActor_c *actor = checkLuaActor(L, 1, "ActorClass.move");
+    if (!actor->mHasAcch)
+        luaL_error(L, "ActorClass.move: class was defined without a 'movement' table");
+    const f32 dx = static_cast<f32>(luaL_checknumber(L, 2));
+    const f32 dz = static_cast<f32>(luaL_checknumber(L, 3));
+    actor->old.pos = actor->current.pos;
+    actor->current.pos.x += dx;
+    actor->current.pos.z += dz;
+    if (lua_isnumber(L, 4)) {
+        const s16 yaw = static_cast<s16>(static_cast<f32>(lua_tonumber(L, 4)) * (32768.0f / 3.14159265f));
+        actor->current.angle.y = yaw;
+        actor->shape_angle.y = yaw;
+    }
+    if (actor->mAcch.ChkGroundHit())
+        actor->speed.y = 0.0f;
+    else
+        actor->speed.y = std::max(actor->speed.y + actor->gravity, actor->maxFallSpeed);
+    actor->current.pos.y += actor->speed.y;
+    actor->mAcch.CrrPos(dComIfG_Bgsp());
+    lua_createtable(L, 0, 4);
+    lua_pushboolean(L, actor->mAcch.ChkGroundHit() ? 1 : 0);
+    lua_setfield(L, -2, "on_ground");
+    lua_pushboolean(L, actor->mAcch.ChkWallHit() ? 1 : 0);
+    lua_setfield(L, -2, "wall");
+    lua_pushnumber(L, actor->mAcch.GetGroundH());
+    lua_setfield(L, -2, "ground_y");
+    lua_pushnumber(L, actor->speed.y);
+    lua_setfield(L, -2, "fall_speed");
+    return 1;
 }
 
 int classShadowAdd(lua_State *L) {
@@ -2546,6 +2613,7 @@ int openCourageApiActorClass(lua_State *L) {
     lua::setFunction(L, "carried", classCarried);
     lua::setFunction(L, "shadow", classShadow);
     lua::setFunction(L, "shadow_add", classShadowAdd);
+    lua::setFunction(L, "move", classMove);
     lua_setreadonly(L, -1, true);
     return 1;
 }

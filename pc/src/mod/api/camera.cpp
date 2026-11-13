@@ -23,6 +23,11 @@ namespace cr::mod {
             lua_setfield(L, -2, key);
         }
 
+        int cameraFollow(lua_State *L) {
+            g_crCameraFollow = lua_isnil(L, 1) ? nullptr : static_cast<fopAc_ac_c *>(lua::checkPointer(L, 1, "Camera.follow"));
+            return 0;
+        }
+
         int cameraState(lua_State *L) {
             camera_process_class *camera = gameReady() ? dComIfGp_getCamera(0) : nullptr;
             if (!camera) {
@@ -45,6 +50,7 @@ namespace cr::mod {
     int openCourageCamera(lua_State *L) {
         lua_createtable(L, 0, 1);
         lua::setFunction(L, "state", cameraState);
+        lua::setFunction(L, "follow", cameraFollow);
         lua_setreadonly(L, -1, true);
         return 1;
     }

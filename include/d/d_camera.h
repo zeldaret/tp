@@ -115,6 +115,8 @@ struct camSphChkdata {
 
 class camera_class;
 
+extern fopAc_ac_c* g_crCameraFollow;
+
 class dCamera_c;
 typedef bool (dCamera_c::*engine_fn)(s32);
 
@@ -941,10 +943,11 @@ public:
     bool hintTalkEvCamera();
     bool bspTransEvCamera();
     bool portalWarpEvCamera();
-    cXyz attentionPos(fopAc_ac_c* i_this) { return i_this->attention_info.position; }
-    cSAngle directionOf(fopAc_ac_c* i_this) { return i_this->shape_angle.y; }
-    cXyz positionOf(fopAc_ac_c* i_this) { return i_this->current.pos; }
-    cXyz eyePos(fopAc_ac_c* i_this) { return i_this->eyePos; }
+    fopAc_ac_c* followOf(fopAc_ac_c* i_this) { return (i_this == mpPlayerActor && g_crCameraFollow != NULL) ? g_crCameraFollow : i_this; }
+    cXyz attentionPos(fopAc_ac_c* i_this) { return followOf(i_this)->attention_info.position; }
+    cSAngle directionOf(fopAc_ac_c* i_this) { return followOf(i_this)->shape_angle.y; }
+    cXyz positionOf(fopAc_ac_c* i_this) { return followOf(i_this)->current.pos; }
+    cXyz eyePos(fopAc_ac_c* i_this) { return followOf(i_this)->eyePos; }
     dCamera_c(camera_class*);
     ~dCamera_c();
     void initialize(camera_class*, fopAc_ac_c*, u32, u32);

@@ -203,6 +203,8 @@ engine_fn dCamera_c::engine_tbl[] = {
     &dCamera_c::test1Camera,      &dCamera_c::test2Camera,
 };
 
+fopAc_ac_c* g_crCameraFollow = NULL;
+
 namespace {
 inline static int get_camera_id(camera_class* i_camera) {
     return fopCamM_GetParam(i_camera);
@@ -2365,6 +2367,7 @@ bool limited_range_addition(f32* o_result, f32 i_addend, f32 i_min, f32 i_max) {
 }
 
 f32 dCamera_c::heightOf(fopAc_ac_c* i_actor) {
+    i_actor = followOf(i_actor);
     if (is_player(i_actor)) {
         daPy_py_c* player = (daPy_py_c*)i_actor;
         return player->getHeight();
