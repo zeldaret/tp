@@ -483,7 +483,7 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
         while (sp->buffer.size() > kMaxBufferedSamples) sp->buffer.pop_front();
     }
 
-    if (sp->volume != volume) {
+    if (std::isfinite(volume) && volume != sp->volume) {
         PC_SetPCMSourceVolume(sp->sourceHandle, volume);
         sp->volume = volume;
     }
