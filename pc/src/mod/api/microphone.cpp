@@ -373,13 +373,27 @@ bool setDevice(const std::string& name) {
         g.gateHoldFrames = 0;
     }
 
+    g.levelDb.store(kSilenceDb);
+    g.transmitting.store(false);
+
     g.stream = openCaptureStream();
     if (g.stream) return true;
+
+    if (name.empty()) {
+        // the default was what we just tried, so there's nothing to fall back to
+        SDL_Log("microphone: could not open the system default input device, "
+                "no mic input until a working device is set");
+        return false;
+    }
 
     SDL_Log("microphone: could not open input device '%s', falling back to the system default",
             name.c_str());
     g.preferredDevice.clear();
     g.stream = openCaptureStream();
+    if (!g.stream) {
+        SDL_Log("microphone: system default input device also failed to open, "
+                "mic input is unavailable (playback is unaffected)");
+    }
     return false;
 }
 
