@@ -73,6 +73,10 @@ public:
     /* 0x94 */ u8 mTexAnmIdx;
     /* 0x95 */ u8 mAnmRandom;
     /* 0x96 */ u8 mPrmColorAlphaAnm;
+    f32 f_mAge;
+    f32 f_mLifeTime;
+    f32 f_mRotateRemainder;
+    f32 f_mPhysAccum;
 };
 
 /**

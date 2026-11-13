@@ -4,6 +4,7 @@
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JParticle/JPAParticle.h"
+#include "global.h"
 
 void JPAFieldBase::calcAffect(JPAFieldBlock* block, JPABaseParticle* ptcl) {
     JGeometry::TVec3<f32> vec = mAccel;
@@ -151,7 +152,8 @@ void JPAFieldConvection::calc(JPAEmitterWorkData* work, JPAFieldBlock* block,
 }
 
 void JPAFieldRandom::calc(JPAEmitterWorkData* work, JPAFieldBlock* block, JPABaseParticle* ptcl) {
-    if (ptcl->mAge == 0 || (block->getCycle() != 0 && ptcl->mAge % block->getCycle() == 0)) {
+    s32 age = (s32)std::floor(ptcl->f_mAge + 0.001f);
+    if (age == 0 || (block->getCycle() != 0 && age % block->getCycle() == 0)) {
         JPABaseEmitter* emtr = work->mpEmtr;
         mAccel.set(emtr->get_r_zh(), emtr->get_r_zh(), emtr->get_r_zh());
         mAccel.scale(block->getMag());
@@ -162,7 +164,7 @@ void JPAFieldRandom::calc(JPAEmitterWorkData* work, JPAFieldBlock* block, JPABas
 void JPAFieldDrag::calc(JPAEmitterWorkData* work, JPAFieldBlock* block, JPABaseParticle* ptcl) {
     if (!ptcl->checkStatus(4)) {
         f32 fade = calcFadeAffect(block, ptcl->mTime);
-        ptcl->mDrag *= 1.0f - fade * (1.0f - block->getMag());
+        ptcl->mDrag *= (1.0f - fade * (1.0f - block->getMag()));
     } else {
         ptcl->mDrag *= block->getMag();
     }

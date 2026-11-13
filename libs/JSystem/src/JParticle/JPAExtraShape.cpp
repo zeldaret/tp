@@ -5,6 +5,12 @@
 #include "JSystem/JParticle/JPAParticle.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include <dolphin/os.h>
+#include "global.h"
+
+static inline s32 JPA_ANIM_AGE(const JPABaseParticle* ptcl) {
+    f32 age = ptcl->f_mAge;
+    return age >= 0.0f ? (s32)(age + 0.001f) : 0;
+}
 
 #if PLATFORM_PC
 #include <cmath>
@@ -62,25 +68,25 @@ void JPACalcScaleAnmNormal(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
 
 void JPACalcScaleAnmRepeatX(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     JPAExtraShape* esp = work->mpRes->getEsp();
-    work->mScaleAnm = (ptcl->mAge % esp->getScaleAnmCycleX()) / (f32)esp->getScaleAnmCycleX();
+    work->mScaleAnm = (JPA_ANIM_AGE(ptcl) % esp->getScaleAnmCycleX()) / (f32)esp->getScaleAnmCycleX();
 }
 
 void JPACalcScaleAnmRepeatY(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     JPAExtraShape* esp = work->mpRes->getEsp();
-    work->mScaleAnm = (ptcl->mAge % esp->getScaleAnmCycleY()) / (f32)esp->getScaleAnmCycleY();
+    work->mScaleAnm = (JPA_ANIM_AGE(ptcl) % esp->getScaleAnmCycleY()) / (f32)esp->getScaleAnmCycleY();
 }
 
 void JPACalcScaleAnmReverseX(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     JPAExtraShape* esp = work->mpRes->getEsp();
-    f32 cycle = ptcl->mAge / esp->getScaleAnmCycleX() & 1;
-    f32 base = (ptcl->mAge % esp->getScaleAnmCycleX()) / (f32)esp->getScaleAnmCycleX();
+    f32 cycle = JPA_ANIM_AGE(ptcl) / esp->getScaleAnmCycleX() & 1;
+    f32 base = (JPA_ANIM_AGE(ptcl) % esp->getScaleAnmCycleX()) / (f32)esp->getScaleAnmCycleX();
     work->mScaleAnm = base + cycle * (1.0f - base * 2.0f);
 }
 
 void JPACalcScaleAnmReverseY(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     JPAExtraShape* esp = work->mpRes->getEsp();
-    f32 cycle = ptcl->mAge / esp->getScaleAnmCycleY() & 1;
-    f32 base = (ptcl->mAge % esp->getScaleAnmCycleY()) / (f32)esp->getScaleAnmCycleY();
+    f32 cycle = JPA_ANIM_AGE(ptcl) / esp->getScaleAnmCycleY() & 1;
+    f32 base = (JPA_ANIM_AGE(ptcl) % esp->getScaleAnmCycleY()) / (f32)esp->getScaleAnmCycleY();
     work->mScaleAnm = base + cycle * (1.0f - base * 2.0f);
 }
 
@@ -110,9 +116,9 @@ void JPACalcAlphaFlickAnm(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
         alpha = esp->getAlphaBaseValue();
     }
 #if PLATFORM_PC
-    f32 wave = JMASSin(JPA_SAFE_ANGLE_S16(ptcl->mAlphaWaveRandom * ptcl->mAge * 16384.0f * (1.0f - esp->getAlphaFreq())));
+    f32 wave = JMASSin(JPA_SAFE_ANGLE_S16(ptcl->mAlphaWaveRandom * JPA_ANIM_AGE(ptcl) * 16384.0f * (1.0f - esp->getAlphaFreq())));
 #else
-    f32 wave = JMASSin(ptcl->mAlphaWaveRandom * ptcl->mAge * 16384.0f * (1.0f - esp->getAlphaFreq()));
+    f32 wave = JMASSin(ptcl->mAlphaWaveRandom * JPA_ANIM_AGE(ptcl) * 16384.0f * (1.0f - esp->getAlphaFreq()));
 #endif
     alpha *= (1.0f + esp->getAlphaAmp() * (wave - 1.0f) * 0.5f) * 255.0f;
     OSf32tou8(&alpha, &ptcl->mPrmColorAlphaAnm);
