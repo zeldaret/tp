@@ -119,7 +119,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         const bool hd_cam = Config::enhancements.hd_cam_enabled.value || Config::enhancements.third_person_aim.value;
         const bool hd_center = hd_cam && !tp_aim && mDoCPd_c::getHoldL(PAD_1);
         if (hd_center) {
-            sp8 = (s16)((f32)mBodyAngle.x / 1.4f);
+            sp8 = (s16)((f32)mBodyAngle.x * std::pow(1.0f / 1.4f, DELTA_TIME));
         } else
 #endif
         if (checkInputOnR()) {
@@ -129,6 +129,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 var_f31 = 600.0f * std::pow(mMoveValue, 1.2f) * 1.0f;
             }
 #endif
+            var_f31 *= DELTA_TIME;
             if (checkWolfEyeUp()) {
                 var_f31 *= 0.6f;
             }
@@ -169,8 +170,8 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 if (tp_aim) {
                     zoom *= 1.0f;
                 }
-                f32 yaw_step = std::clamp(look_x * curve * 600.0f * zoom, -12000.0f, 12000.0f);
-                f32 pitch_step = std::clamp(look_y * curve * 400.0f * zoom, -8000.0f, 8000.0f);
+                f32 yaw_step = std::clamp(look_x * curve * 600.0f * zoom, -12000.0f, 12000.0f) * DELTA_TIME;
+                f32 pitch_step = std::clamp(look_y * curve * 400.0f * zoom, -8000.0f, 8000.0f) * DELTA_TIME;
                 shape_angle.y = shape_angle.y - (s16)yaw_step;
                 sp8 = tp_aim ? sp8 + (s16)pitch_step : sp8 - (s16)pitch_step;
             }
@@ -181,7 +182,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
         {
             float gyro_x = 0.0f, gyro_y = 0.0f;
             if (cr::input::gyro::getAimRate(&gyro_x, &gyro_y)) {
-                f32 gyro_scale = 10430.0f / 30.0f * (Config::input.gyro_sensitivity / 10.0f);
+                f32 gyro_scale = 10430.0f / 30.0f * (Config::input.gyro_sensitivity / 10.0f) * DELTA_TIME;
                 if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
                     gyro_scale /= dComIfGp_getCameraZoomScale(field_0x317c);
                 }
