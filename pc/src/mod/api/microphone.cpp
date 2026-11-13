@@ -105,8 +105,9 @@ struct Speaker {
     bool primed = false;
 
     ~Speaker() {
-        // remove the source first so the mixer can no longer call into us
+        // remove the source first so the mixer can start no new callbacks
         if (sourceHandle >= 0) PC_RemovePCMSource(sourceHandle);
+        { std::lock_guard<std::mutex> lock(bufMutex); } // wait out an in-flight speakerSource
         if (resamplerReady) ma_resampler_uninit(&resampler, nullptr);
         if (decoder) opus_decoder_destroy(decoder);
     }
@@ -496,7 +497,7 @@ bool init() {
 
     g.stream = openCaptureStream();
     if (!g.stream) {
-        shutdown();
+        stopCapture();
         return false;
     }
 
@@ -507,9 +508,12 @@ bool init() {
 void shutdown() {
     stopCapture();
 
-    std::lock_guard<std::mutex> lock(s_speakersMutex);
-    speakers.clear(); // ~Speaker calls PC_RemovePCMSource
-    failedSpeakers.clear();
+    std::unordered_map<int, std::unique_ptr<Speaker>> doomed;
+    {
+        std::lock_guard<std::mutex> lock(s_speakersMutex);
+        doomed.swap(speakers);
+        failedSpeakers.clear();
+    }
 }
 
 int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
@@ -569,21 +573,36 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
 }
 
 void releaseSpeaker(int speakerId) {
-    std::lock_guard<std::mutex> lock(s_speakersMutex);
-    speakers.erase(speakerId);
-    failedSpeakers.erase(speakerId);
+    std::unique_ptr<Speaker> doomed;
+    {
+        std::lock_guard<std::mutex> lock(s_speakersMutex);
+        auto it = speakers.find(speakerId);
+        if (it != speakers.end()) {
+            doomed = std::move(it->second);
+            speakers.erase(it);
+        }
+        failedSpeakers.erase(speakerId);
+    }
 }
 
 void releaseMod(std::string_view modId) {
     if (modId.empty()) return;
-    std::lock_guard<std::mutex> lock(s_speakersMutex);
-    for (auto it = speakers.begin(); it != speakers.end();) {
-        if (it->second && it->second->modId == modId) it = speakers.erase(it);
-        else ++it;
-    }
-    for (auto it = failedSpeakers.begin(); it != failedSpeakers.end();) {
-        if (it->second.modId == modId) it = failedSpeakers.erase(it);
-        else ++it;
+
+    std::vector<std::unique_ptr<Speaker>> doomed;
+    {
+        std::lock_guard<std::mutex> lock(s_speakersMutex);
+        for (auto it = speakers.begin(); it != speakers.end();) {
+            if (it->second && it->second->modId == modId) {
+                doomed.push_back(std::move(it->second));
+                it = speakers.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        for (auto it = failedSpeakers.begin(); it != failedSpeakers.end();) {
+            if (it->second.modId == modId) it = failedSpeakers.erase(it);
+            else ++it;
+        }
     }
 }
 
