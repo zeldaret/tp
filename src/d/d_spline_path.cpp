@@ -13,7 +13,7 @@ void d2DBSplinePath::Init(s32 param_0, s32 param_1) {
     s32 tmp;
     s32 tmp2;
 
-    field_0x00 = 0;
+    field_0x00 = 0.0f;
     field_0x04 = param_0;
     field_0x08 = 1;
     field_0x0c = param_1;
@@ -26,21 +26,18 @@ void d2DBSplinePath::Init(s32 param_0, s32 param_1) {
 }
 
 bool d2DBSplinePath::Step() {
-    if (field_0x00 >= field_0x0c) {
+    if (field_0x00 >= (f32)field_0x0c) {
         field_0x08 = 0;
     }
     if (field_0x08 == 1) {
         field_0x08 = 2;
     }
     if (field_0x08 == 2) {
-        if (field_0x00 <= field_0x0c - 1) {
+        f32 limit = (f32)(field_0x0c - 1);
+        if (field_0x00 < limit) {
             f32 fVar2 = field_0x10 * field_0x00;
             int uVar1 = fVar2;
             fVar2 -= uVar1;
-            if (field_0x00 == field_0x0c - 1) {
-                field_0x08 = 3;
-                fVar2 = 1.0f;
-            }
             mCurveKey[0] = (uVar1 < field_0x04 - 1) ? uVar1 : field_0x04 - 1;
             mCurveKey[1] = (uVar1 + 1 < field_0x04 - 1) ? uVar1 + 1 : field_0x04 - 1;
             mCurveKey[2] = (uVar1 + 2 < field_0x04 - 1) ? uVar1 + 2 : field_0x04 - 1;
@@ -48,7 +45,22 @@ bool d2DBSplinePath::Step() {
             mCurveWeight[0] = fVar7 * fVar7 * 0.5f;
             mCurveWeight[1] = (fVar2 * (1.0f - fVar2)) + 0.5f;
             mCurveWeight[2] = fVar2 * fVar2 * 0.5f;
-            field_0x00++;
+            field_0x00 += DELTA_TIME;
+            if (field_0x00 >= limit) {
+                field_0x00 = limit;
+            }
+        } else if (field_0x00 == limit) {
+            field_0x08 = 3;
+            f32 fVar2 = 1.0f;
+            int uVar1 = field_0x10 * limit;
+            mCurveKey[0] = (uVar1 < field_0x04 - 1) ? uVar1 : field_0x04 - 1;
+            mCurveKey[1] = (uVar1 + 1 < field_0x04 - 1) ? uVar1 + 1 : field_0x04 - 1;
+            mCurveKey[2] = (uVar1 + 2 < field_0x04 - 1) ? uVar1 + 2 : field_0x04 - 1;
+            f32 fVar7 = 1.0f - fVar2;
+            mCurveWeight[0] = fVar7 * fVar7 * 0.5f;
+            mCurveWeight[1] = (fVar2 * (1.0f - fVar2)) + 0.5f;
+            mCurveWeight[2] = fVar2 * fVar2 * 0.5f;
+            field_0x00 = (f32)field_0x0c;
         } else {
             field_0x08 = 0;
         }

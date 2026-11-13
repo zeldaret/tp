@@ -2975,12 +2975,12 @@ BOOL dComIfGs_isVisitedRoom(int param_0) {
 
 void dComIfGs_staffroll_next_go() {
     dScnKy_env_light_c* envLight = dKy_getEnvlight();
-    envLight->staffroll_next_timer = true;
+    envLight->staffroll_next_timer = 1.0f;
 }
 
 u8 dComIfGs_staffroll_next_go_check() {
     dScnKy_env_light_c* envLight = dKy_getEnvlight();
-    return envLight->staffroll_next_timer;
+    return (u8)envLight->staffroll_next_timer;
 }
 
 GXColor g_whiteColor = {255, 255, 255, 255};

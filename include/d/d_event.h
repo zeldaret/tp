@@ -193,7 +193,7 @@ public:
     /* 0x0FC */ u8 unk_0xfc[4];
     /* 0x100 */ dEvt_SkipCb mSkipFunc;
     /* 0x104 */ fpc_ProcID mSkipActorId;
-    /* 0x108 */ int mSkipTimer;
+    /* 0x108 */ f32 mSkipTimer;
     /* 0x10C */ int mSkipParameter;
     /* 0x110 */ BOOL mIsSkipFade;
     /* 0x114 */ char mSkipEventName[20];

@@ -49,7 +49,7 @@ public:
         bSequence_ = 0;
         mStatus = STATUS_STILL;
         pSequence_next = arg1;
-        u32Wait_ = 0;
+        mWait = 0.0f;
     }
 #else
     void reset(void const*);
@@ -59,11 +59,11 @@ public:
 #else
     void reset();
 #endif
-    bool forward(u32);
+    bool forward(f32);
     virtual void do_begin();
     virtual void do_end();
     virtual void do_paragraph(u32, void const*, u32);
-    virtual void do_wait(u32);
+    virtual void do_wait(f32);
     virtual void do_data(void const*, u32, void const*, u32);
     void process_sequence_();
     void process_paragraph_reserved_(u32, void const*, u32);
@@ -73,7 +73,7 @@ public:
     void on_begin() { do_begin(); }
     void on_end() { do_end(); }
     void on_paragraph(u32 arg1, const void* arg2, u32 arg3) { do_paragraph(arg1, arg2, arg3); }
-    void on_wait(u32 arg1) { do_wait(arg1); }
+    void on_wait(f32 arg1) { do_wait(arg1); }
     void on_data(const void* arg1, u32 arg2, const void* arg3, u32 arg4) {
         do_data(arg1, arg2, arg3, arg4);
     }
@@ -92,8 +92,8 @@ public:
     }
     const void* getSequence_next() const { return pSequence_next; }
     void setSequence_next(const void* seq) { pSequence_next = seq; }
-    u32 getWait() const { return u32Wait_; }
-    void setWait(u32 wait) { u32Wait_ = wait; }
+    u32 getWait() const { return mWait; }
+    void setWait(u32 wait) { mWait = wait; }
     TEStatus getStatus() const { return mStatus; }
     void setStatus_(TEStatus status) { mStatus = status; }
     u32 toInt32FromUInt24_(u32 val) {
@@ -117,7 +117,7 @@ public: // private: // public for the fakematch in JStudio_JStage::TAdaptor_acto
     /* 0x20 */ u32 _20;  // "second per frame"?
     /* 0x24 */ const void* pSequence;
     /* 0x28 */ const void* pSequence_next;
-    /* 0x2C */ u32 u32Wait_;
+    /* 0x2C */ f32 mWait;
     /* 0x30 */ TEStatus mStatus;
 
     static const int NodeOffset;
@@ -151,7 +151,7 @@ public:
     void destroyObject_all();
     TObject* getObject(void const*, u32);
     void reset();
-    bool forward(u32);
+    bool forward(f32);
 
     void setStatus_(u32 status) { mStatus = status; }
     void resetStatus_() { setStatus_(0); }

@@ -197,12 +197,14 @@ dDemo_object_c* dDemo_c::m_object;
 const u8* dDemo_c::m_data;
 
 int dDemo_c::m_frame;
+f32 dDemo_c::m_frame_accum;
 
 cXyz* dDemo_c::m_translation;
 
 f32 dDemo_c::m_rotationY;
 
 u32 dDemo_c::m_frameNoMsg;
+f32 dDemo_c::m_frameNoMsg_accum;
 
 s32 dDemo_c::m_mode;
 
@@ -1101,11 +1103,19 @@ int dDemo_c::update() {
         }
     }
 
-    if (m_control->forward(1) != 0) {
-        m_frame++;
+    if (m_control->forward(DELTA_TIME) != 0) {
+        m_frame_accum += DELTA_TIME;
+        while (m_frame_accum >= 1.0f) {
+            m_frame++;
+            m_frame_accum -= 1.0f;
+        }
 
         if (m_control->getSuspend() <= 0) {
-            m_frameNoMsg++;
+            m_frameNoMsg_accum += DELTA_TIME;
+            while (m_frameNoMsg_accum >= 1.0f) {
+                m_frameNoMsg++;
+                m_frameNoMsg_accum -= 1.0f;
+            }
         }
     } else {
         m_mode = 2;
@@ -1119,13 +1129,13 @@ int dDemo_c::update() {
         dScnKy_env_light_c* env_light = dKy_getEnvlight();
 
         if (dComIfGs_staffroll_next_go_check() > 10) {
-            env_light->staffroll_next_timer = 0;
+            env_light->staffroll_next_timer = 0.0f;
             m_mode = 2;
         } else {
             if (dComIfGs_staffroll_next_go_check() == 1) {
                 mDoGph_gInf_c::fadeOut(0.1f, g_blackColor);
             }
-            env_light->staffroll_next_timer++;
+            env_light->staffroll_next_timer += DELTA_TIME;
         }
     }
 
@@ -1156,6 +1166,8 @@ void dDemo_c::setBranchId(u16 param_0, s16 branchId) {
 void dDemo_c::reset() {
     m_frame = 0;
     m_frameNoMsg = 0;
+    m_frame_accum = 0.0f;
+    m_frameNoMsg_accum = 0.0f;
     m_status = 0;
     m_branchData = NULL;
 }

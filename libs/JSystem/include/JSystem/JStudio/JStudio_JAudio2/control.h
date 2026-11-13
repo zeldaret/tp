@@ -56,7 +56,7 @@ struct TAdaptor_sound : public JStudio::TAdaptor_sound {
     virtual ~TAdaptor_sound();
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_SOUND(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_BEGIN(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_BEGIN_FADE_IN(JStudio::data::TEOperationData, void const*,

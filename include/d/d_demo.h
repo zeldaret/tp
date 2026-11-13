@@ -390,9 +390,11 @@ public:
     static dDemo_object_c* m_object;
     static const u8* m_data;
     static int m_frame;
+    static f32 m_frame_accum;
     static cXyz* m_translation;
     static f32 m_rotationY;
     static u32 m_frameNoMsg;
+    static f32 m_frameNoMsg_accum;
     static s32 m_mode;
     static u32 m_status;
     static u16 m_branchType;

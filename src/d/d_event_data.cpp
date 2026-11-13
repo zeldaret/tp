@@ -17,6 +17,13 @@
 #include "m_Do/m_Do_ext.h"
 #include <cstring>
 
+static inline int dEvDt_scaleTicks(int i_ticks) {
+    if (i_ticks > 0 && DELTA_TIME > 0.0f) {
+        return (int)(i_ticks / DELTA_TIME + 0.5f);
+    }
+    return i_ticks;
+}
+
 static u32 dEvDt_cutValue(const char* i_name) {
 #ifdef __MWERKS__
     return *(u32*)i_name;
@@ -1101,7 +1108,7 @@ void dEvDtStaff_c::specialProcDirector() {
             dStage_MapEvent_dt_c* mapEvent = dEvt_control_c::searchMapEventData(data->unk);
             if (mapEvent != NULL) {
                 if (mapEvent->type == dStage_MapEvent_dt_TYPE_MAPTOOLCAMERA) {
-                    data->unk2 = mapEvent->data.maptool.field_0x14;
+                    data->unk2 = dEvDt_scaleTicks(mapEvent->data.maptool.field_0x14);
                 } else {
                     data->unk2 = -1;
                 }
@@ -1217,7 +1224,9 @@ void dEvDtStaff_c::specialProcDirector() {
         break;
     case 'VIBR':
         if (data->unk2 > 0) {
-            data->unk2--;
+            if (DELTA_TIME > 0.0f) {
+                data->unk2--;
+            }
             if (data->unk2 == 0) {
                 dComIfGp_getVibration().StopQuake(0x1F);
             }
@@ -1237,7 +1246,9 @@ void dEvDtStaff_c::specialProcDirector() {
         }
         break;
     case 'MAPT':
-        data->unk2--;
+        if (DELTA_TIME > 0.0f) {
+            data->unk2--;
+        }
         if (data->unk2 <= 0) {
             dComIfGp_evmng_cutEnd(staffId);
         }
@@ -1362,7 +1373,7 @@ void dEvDtStaff_c::specialProcTimekeeper() {
             #endif
 
             JUT_ASSERT(1668, idata);
-            data->timer = *idata;
+            data->timer = dEvDt_scaleTicks(*idata);
 
             #if DEBUG
             if (event_debug_evdt()) {
@@ -1378,7 +1389,9 @@ void dEvDtStaff_c::specialProcTimekeeper() {
     switch (dEvDt_cutValue(nowCutName)) {
     case 'COUN':
         if (data->timer > 0) {
-            data->timer--;
+            if (DELTA_TIME > 0.0f) {
+                data->timer--;
+            }
         } else {
             dComIfGp_evmng_cutEnd(staffId);
         }
@@ -1410,7 +1423,7 @@ void dEvDtStaff_c::specialProcEffect() {
         switch (dEvDt_cutValue(nowCutName)) {
         case 'WAIT': {
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Timer");
-            data->unk = idata != NULL ? *idata : 0;
+            data->unk = dEvDt_scaleTicks(idata != NULL ? *idata : 0);
             break;
         }
         case 'SHOC': {
@@ -1436,7 +1449,7 @@ void dEvDtStaff_c::specialProcEffect() {
             u8* pattern;
 
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Timer");
-            data->unk = idata != NULL ? *idata : 30;
+            data->unk = dEvDt_scaleTicks(idata != NULL ? *idata : 30);
 
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Power");
             power = idata != NULL ? *idata : 5;
@@ -1469,7 +1482,8 @@ void dEvDtStaff_c::specialProcEffect() {
         }
         case 'BLUR': {
             idata = dComIfGp_evmng_getMyIntegerP(staffId, "Timer");
-            int timer = data->unk = idata != NULL ? *idata : 30;
+            int timer = idata != NULL ? *idata : 30;
+            data->unk = dEvDt_scaleTicks(timer);
 
             fdata = dComIfGp_evmng_getMyFloatP(staffId, "Alpha");
             f32 alpha = fdata != NULL ? *fdata : 0.8f;
@@ -1489,7 +1503,7 @@ void dEvDtStaff_c::specialProcEffect() {
         }
     }
 
-    if (data->unk != 0) {
+    if (data->unk > 0 && DELTA_TIME > 0.0f) {
         data->unk--;
     }
 

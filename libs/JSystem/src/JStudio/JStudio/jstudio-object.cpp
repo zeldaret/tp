@@ -114,7 +114,7 @@ void JStudio::TAdaptor::adaptor_do_end() {
     /* empty function */
 }
 
-void JStudio::TAdaptor::adaptor_do_update(u32 param_0) {
+void JStudio::TAdaptor::adaptor_do_update(f32 param_0) {
     /* empty function */
 }
 
@@ -227,7 +227,7 @@ void JStudio::TAdaptor::adaptor_getVariableValue_GXColor(GXColor* param_1,
     param_1->a = adaptor_getVariableValue(param_2[3])->getValue_uint8();
 }
 
-void JStudio::TAdaptor::adaptor_updateVariableValue(JStudio::TControl* pControl, u32 param_2) {
+void JStudio::TAdaptor::adaptor_updateVariableValue(JStudio::TControl* pControl, f32 param_2) {
     JUT_ASSERT(479, pControl!=NULL);
     f64 dVar3 = pControl->getSecondPerFrame();
     JGadget::TEnumerator<JStudio::TVariableValue*> enumerator(pValue_, pValue_ + uvv_);
@@ -277,7 +277,7 @@ JStudio::TObject::~TObject() {
     JKR_DELETE(mpAdaptor);
 }
 
-void JStudio::TObject::forward_value(u32 param_0) {
+void JStudio::TObject::forward_value(f32 param_0) {
     TAdaptor* adaptor = getAdaptor();
     if (adaptor != NULL) {
         adaptor->adaptor_updateVariableValue(getControl(), param_0);
@@ -299,7 +299,7 @@ void JStudio::TObject::do_end() {
     }
 }
 
-void JStudio::TObject::do_wait(u32 param_0) {
+void JStudio::TObject::do_wait(f32 param_0) {
     forward_value(param_0);
 }
 

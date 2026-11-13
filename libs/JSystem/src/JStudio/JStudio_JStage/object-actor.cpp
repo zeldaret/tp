@@ -66,7 +66,7 @@ void JStudio_JStage::TAdaptor_actor::adaptor_do_end() {
     adaptor_object_end_();
 }
 
-void JStudio_JStage::TAdaptor_actor::adaptor_do_update(u32 param_1) {
+void JStudio_JStage::TAdaptor_actor::adaptor_do_update(f32 param_1) {
     const JStudio::TObject* pObject = adaptor_getObject();
     JUT_ASSERT(104, pObject != NULL);
     const JStudio::TControl* pControl = pObject->getControl();

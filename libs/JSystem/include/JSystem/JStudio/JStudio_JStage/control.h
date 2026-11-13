@@ -101,7 +101,7 @@ struct TAdaptor_actor : public JStudio::TAdaptor_actor, public JStudio_JStage::T
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
     virtual void adaptor_do_PARENT(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_PARENT_NODE(JStudio::data::TEOperationData, void const*,
@@ -152,7 +152,7 @@ struct TAdaptor_ambientLight : public JStudio::TAdaptor_ambientLight, public TAd
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
 
     JStage::TAmbientLight* get_pJSG_() { return (JStage::TAmbientLight*)pJSGObject_; }
@@ -167,7 +167,7 @@ struct TAdaptor_camera : public JStudio::TAdaptor_camera, public TAdaptor_object
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
     virtual void adaptor_do_PARENT(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_PARENT_NODE(JStudio::data::TEOperationData, void const*, u32);
@@ -206,7 +206,7 @@ struct TAdaptor_fog : public JStudio::TAdaptor_fog, public TAdaptor_object_ {
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
 
     JStage::TFog* get_pJSG_() { return (JStage::TFog*)pJSGObject_; }
@@ -276,7 +276,7 @@ struct TAdaptor_light : public JStudio::TAdaptor_light, public TAdaptor_object_ 
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
     virtual void adaptor_do_ENABLE(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_FACULTY(JStudio::data::TEOperationData, void const*, u32);

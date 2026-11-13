@@ -38,11 +38,11 @@ struct TVariableValue {
     static void update_immediate_(JStudio::TVariableValue*, f64);
     static void update_time_(JStudio::TVariableValue*, f64);
     static void update_functionValue_(JStudio::TVariableValue*, f64);
-    TVariableValue() : field_0x4(0), field_0x8(NULL), pOutput_(&soOutput_none_) {}
+    TVariableValue() : field_0x4(0.0f), field_0x8(NULL), pOutput_(&soOutput_none_) {}
 
     void setValue_immediate(f32 value) {
         field_0x8 = &update_immediate_;
-        field_0x4 = 0;
+        field_0x4 = 0.0f;
         field_0xc.val = value;
     }
 
@@ -55,13 +55,13 @@ struct TVariableValue {
 
     void setValue_time(f32 value) {
         field_0x8 = &update_time_;
-        field_0x4 = 0;
+        field_0x4 = 0.0f;
         field_0xc.val = value;
     }
     
     void setValue_functionValue(TFunctionValue* value) {
         field_0x8 = &update_functionValue_;
-        field_0x4 = 0;
+        field_0x4 = 0.0f;
         field_0xc.fv = value;
     }
 
@@ -80,8 +80,8 @@ struct TVariableValue {
     }
     u8 getValue_uint8() const { return getValue_clamp<u8>(); }
 
-    void forward(u32 param_0) {
-        u32 max = std::numeric_limits<u32>::max();
+    void forward(f32 param_0) {
+        f32 max = std::numeric_limits<f32>::max();
         if (max - field_0x4 <= param_0) {
             field_0x4 = max;
         } else {
@@ -96,7 +96,7 @@ struct TVariableValue {
     static TOutput_none_ soOutput_none_;
 
     /* 0x00 */ f32 mValue;
-    /* 0x04 */ u32 field_0x4;
+    /* 0x04 */ f32 field_0x4;
     /* 0x08 */ void (*field_0x8)(TVariableValue*, double);
     /* 0x0C */ union {
         TFunctionValue* fv;
@@ -110,13 +110,13 @@ typedef void (TObject::*paragraphFunc)(u32, void const*, u32);
 class TObject : public stb::TObject {
 public:
     TObject(JStudio::stb::data::TParse_TBlock_object const&, JStudio::TAdaptor*);
-    void forward_value(u32);
+    void forward_value(f32);
 
     virtual ~TObject() = 0;
     virtual void do_begin();
     virtual void do_end();
     virtual void do_paragraph(u32, void const*, u32) = 0;
-    virtual void do_wait(u32);
+    virtual void do_wait(f32);
     virtual void do_data(void const*, u32, void const*, u32);
 
     TAdaptor* getAdaptor() const { return mpAdaptor; }
@@ -165,7 +165,7 @@ struct TAdaptor {
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_begin();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_data(void const*, u32, void const*, u32);
 
     void adaptor_setVariableValue(JStudio::TControl*, u32,
@@ -179,7 +179,7 @@ struct TAdaptor {
     void adaptor_getVariableValue_Vec(Vec*, u32 const*) const;
     void adaptor_setVariableValue_GXColor(u32 const*, GXColor const&);
     void adaptor_getVariableValue_GXColor(GXColor*, u32 const*) const;
-    void adaptor_updateVariableValue(JStudio::TControl*, u32);
+    void adaptor_updateVariableValue(JStudio::TControl*, f32);
     static void adaptor_setVariableValue_VOID_(JStudio::TAdaptor*, JStudio::TControl*, u32,
                                                        void const*, u32);
     static void adaptor_setVariableValue_IMMEDIATE_(JStudio::TAdaptor*, JStudio::TControl*,

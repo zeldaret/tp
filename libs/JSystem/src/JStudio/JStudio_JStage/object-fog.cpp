@@ -44,7 +44,7 @@ void JStudio_JStage::TAdaptor_fog::adaptor_do_end() {
     adaptor_object_end_();
 }
 
-void JStudio_JStage::TAdaptor_fog::adaptor_do_update(u32 param_1) {
+void JStudio_JStage::TAdaptor_fog::adaptor_do_update(f32 param_1) {
     JStage::TFog* pFog = get_pJSG_();
     GXColor color;
     adaptor_getVariableValue_GXColor(&color, sauVariableValue_4_COLOR_RGBA);
