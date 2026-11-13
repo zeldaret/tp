@@ -11,9 +11,7 @@
 #include <sol/sol.hpp>
 
 // MINIAUDIO used for ma_resampler
-#define MA_NO_DEVICE_IO
-#define MA_NO_THREADING
-#include "../../../external/miniaudio/miniaudio.h"
+#include "miniaudio_config.hpp"
 
 #include <array>
 #include <algorithm>
@@ -136,38 +134,60 @@ void speakerSource(void* user, s16* out, int numStereoFrames) {
     }
 }
 
+constexpr Uint64 kSpeakerRetryMs = 2000;
+
+struct FailedSpeaker {
+    Uint64 retryAtMs;
+    std::string modId;
+};
+
 std::mutex s_speakersMutex;
 std::unordered_map<int, std::unique_ptr<Speaker>> speakers;
+std::unordered_map<int, FailedSpeaker> failedSpeakers;
 
-Speaker* getSpeaker(int id) {
-    std::lock_guard<std::mutex> lock(s_speakersMutex);
-    auto it = speakers.find(id);
-    if (it != speakers.end()) return it->second.get();
-
+std::unique_ptr<Speaker> createSpeaker(int id) {
     auto sp = std::make_unique<Speaker>();
 
     int err = 0;
     sp->decoder = opus_decoder_create(kSampleRate, kChannels, &err);
     if (err != OPUS_OK || !sp->decoder) {
-        SDL_Log("microphone: opus_decoder_create failed: %s", opus_strerror(err));
+        SDL_Log("microphone: speaker %d: opus_decoder_create failed: %s", id, opus_strerror(err));
         return nullptr;
     }
 
     ma_resampler_config cfg = ma_resampler_config_init(
         ma_format_f32, kChannels, kSampleRate, kGameSampleRate, ma_resample_algorithm_linear);
     if (ma_resampler_init(&cfg, nullptr, &sp->resampler) != MA_SUCCESS) {
-        SDL_Log("microphone: ma_resampler_init failed");
+        SDL_Log("microphone: speaker %d: ma_resampler_init failed", id);
         return nullptr;
     }
     sp->resamplerReady = true;
 
     sp->sourceHandle = PC_AddPCMSource(speakerSource, sp.get());
     if (sp->sourceHandle < 0) {
-        SDL_Log("microphone: PC_AddPCMSource failed");
+        SDL_Log("microphone: speaker %d: PC_AddPCMSource failed", id);
         return nullptr;
     }
     sp->modId = std::string(activeModId());
+    return sp;
+}
 
+Speaker* getSpeaker(int id) {
+    std::lock_guard<std::mutex> lock(s_speakersMutex);
+    auto it = speakers.find(id);
+    if (it != speakers.end()) return it->second.get();
+
+    const Uint64 now = SDL_GetTicks();
+    auto failed = failedSpeakers.find(id);
+    if (failed != failedSpeakers.end() && now < failed->second.retryAtMs) return nullptr;
+
+    std::unique_ptr<Speaker> sp = createSpeaker(id);
+    if (!sp) {
+        failedSpeakers[id] = { now + kSpeakerRetryMs, std::string(activeModId()) };
+        return nullptr;
+    }
+
+    failedSpeakers.erase(id);
     Speaker* raw = sp.get();
     speakers[id] = std::move(sp);
     return raw;
@@ -483,6 +503,7 @@ void shutdown() {
     {
         std::lock_guard<std::mutex> lock(s_speakersMutex);
         speakers.clear();
+        failedSpeakers.clear();
     }
 
     g.initialized = false;
@@ -547,17 +568,19 @@ int playPacket(int speakerId, const uint8_t* data, int size, float volume) {
 void releaseSpeaker(int speakerId) {
     std::lock_guard<std::mutex> lock(s_speakersMutex);
     speakers.erase(speakerId);
+    failedSpeakers.erase(speakerId);
 }
 
 void releaseMod(std::string_view modId) {
     if (modId.empty()) return;
     std::lock_guard<std::mutex> lock(s_speakersMutex);
     for (auto it = speakers.begin(); it != speakers.end();) {
-        if (it->second && it->second->modId == modId) {
-            it = speakers.erase(it);
-        } else {
-            ++it;
-        }
+        if (it->second && it->second->modId == modId) it = speakers.erase(it);
+        else ++it;
+    }
+    for (auto it = failedSpeakers.begin(); it != failedSpeakers.end();) {
+        if (it->second.modId == modId) it = failedSpeakers.erase(it);
+        else ++it;
     }
 }
 

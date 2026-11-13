@@ -4,9 +4,7 @@
 #include "rainfall/audio/audio.h"
 
 #define MINIAUDIO_IMPLEMENTATION
-#define MA_NO_DEVICE_IO
-#define MA_NO_THREADING
-#include "../../../external/miniaudio/miniaudio.h"
+#include "miniaudio_config.hpp"
 
 #include <lua.h>
 #include <lualib.h>

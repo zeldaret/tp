@@ -6,7 +6,7 @@
 #include <vector>
 
 struct lua_State;
-struct SDL_Event;
+union SDL_Event;
 
 namespace cr::mod::api {
 
