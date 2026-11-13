@@ -8,6 +8,10 @@
 
 #include "cr/core/config/config.hpp"
 
+#if PC_MOD
+#include "cr/mod/api/microphone.hpp"
+#endif
+
 #if PLATFORM_ANDROID
 #include "cr/input/touch/touch_overlay_android.hpp"
 #endif
@@ -15,6 +19,9 @@
 void cr::input::ProcessEvent(void* event) {
     cr::input::gyro::processEvent(event);
     rfInputProcessEvent(event);
+#if PC_MOD
+    mod::api::MicrophoneManager::instance().handleEvent(static_cast<const SDL_Event*>(event));
+#endif
 }
 
 void cr::input::Initialize() {

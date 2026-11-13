@@ -215,6 +215,7 @@ target_include_directories(courage PRIVATE
     "${GAME_ROOT}/include"
     "${GAME_ROOT}/src"
     "${GAME_ROOT}/libs/JSystem/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/stb"
     "${GAME_ROOT}/assets/RZDP01"
