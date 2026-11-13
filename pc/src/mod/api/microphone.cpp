@@ -77,6 +77,9 @@ struct State {
 
     // raw SDL device name, empty = system default
     std::string preferredDevice;
+
+    // physical device stream was opened on, 0 = system default
+    SDL_AudioDeviceID deviceId = 0;
 };
 
 State g;
@@ -326,6 +329,7 @@ SDL_AudioDeviceID findDevice(const std::string& name) {
 
 // opens and starts a capture stream on the preferred device (system default if unset or missing)
 SDL_AudioStream* openCaptureStream() {
+    g.deviceId = 0;
     SDL_AudioDeviceID device = SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
     if (!g.preferredDevice.empty()) {
         device = findDevice(g.preferredDevice);
@@ -353,6 +357,7 @@ SDL_AudioStream* openCaptureStream() {
         SDL_DestroyAudioStream(stream);
         return nullptr;
     }
+    if (device != SDL_AUDIO_DEVICE_DEFAULT_RECORDING) g.deviceId = device;
     return stream;
 }
 
@@ -411,6 +416,17 @@ void setThreshold(float db) {
 }
 
 } // namespace
+
+void handleEvent(const SDL_Event* e) {
+    if (!e || e->type != SDL_EVENT_AUDIO_DEVICE_REMOVED) return;
+    if (!g.initialized || !g.stream || g.deviceId == 0) return;
+    if (!e->adevice.recording || e->adevice.which != g.deviceId) return;
+
+    SDL_Log("microphone: input device '%s' was removed, falling back to the system default",
+            g.preferredDevice.c_str());
+    setDevice("");
+}
+
 
 bool init() {
     if (g.initialized) return true;
@@ -587,6 +603,10 @@ void MicrophoneManager::releaseSpeaker(int speakerId) {
 
 void MicrophoneManager::releaseMod(std::string_view modId) {
     microphone::releaseMod(modId);
+}
+
+void MicrophoneManager::handleEvent(const SDL_Event* e) {
+    microphone::handleEvent(e);
 }
 
 int openCourageMicrophone(lua_State *L) {

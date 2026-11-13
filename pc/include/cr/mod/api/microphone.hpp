@@ -6,6 +6,7 @@
 #include <vector>
 
 struct lua_State;
+struct SDL_Event;
 
 namespace cr::mod::api {
 
@@ -16,6 +17,7 @@ public:
     bool init();
     void shutdown();
     std::vector<uint8_t> getNextPacket();
+    void handleEvent(const SDL_Event* e);
 
     int playPacket(int speakerId, const uint8_t* data, int size, float volume = 1.0f);
     void releaseSpeaker(int speakerId);
