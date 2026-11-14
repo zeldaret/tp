@@ -3,13 +3,15 @@
 #ifndef CR_CORE_CONFIG_QOL_PRESETS_HPP
 #define CR_CORE_CONFIG_QOL_PRESETS_HPP
 
-enum class QolPreset {
-    Original = 0,
-    WiiU = 1,
-    CourageReborn = 2,
-    Custom = 3,
-};
+namespace cr::config {
+    enum class QolPreset {
+        Original = 0,
+        WiiU = 1,
+        CourageReborn = 2,
+        Custom = 3,
+    };
 
-void ApplyQolPreset(QolPreset preset);
+    void applyQolPreset(QolPreset preset);
+}
 
 #endif

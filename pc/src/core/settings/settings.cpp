@@ -312,13 +312,13 @@ namespace cr::settings {
 
         int &preset = Config::enhancements.qol_preset.value;
         if (entry->target == &preset) {
-            ApplyQolPreset(static_cast<QolPreset>(preset));
+            config::applyQolPreset(static_cast<config::QolPreset>(preset));
             notifyCategory(entry->category);
             return;
         }
 
-        if (entry->category == "enhancements" && preset != static_cast<int>(QolPreset::Custom)) {
-            preset = static_cast<int>(QolPreset::Custom);
+        if (entry->category == "enhancements" && preset != static_cast<int>(config::QolPreset::Custom)) {
+            preset = static_cast<int>(config::QolPreset::Custom);
             if (const Entry *presetEntry = findByTarget(&preset)) {
                 notify(*presetEntry);
             }
