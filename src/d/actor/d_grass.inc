@@ -781,8 +781,8 @@ void dGrass_packet_c::calc() {
     cXyz* temp_r29 = dKyw_get_wind_vec();
     f32 var_f31 = dKyw_get_wind_pow() * dKyw_get_wind_pow();
 
-    static s16 exec_count_dammy = 0;
-    static s16 exec_count_dammy2 = 0;
+    static f32 exec_count_dammy = 0.0f;
+    static f32 exec_count_dammy2 = 0.0f;
 
     if (var_f31 < 0.09f) {
         var_f31 = 0.09f;
@@ -816,11 +816,11 @@ void dGrass_packet_c::calc() {
         f32 temp_f29 = cLib_maxLimit<f32>(temp2, 2000.0f);
         f32 temp_f27_2 = 1.6f + (0.69999999f * cM_ssin(exec_count_dammy2));
 
-        f32 temp3 = cM_ssin(exec_count_dammy + i * 3050);
+        f32 temp3 = cM_ssin((s16)exec_count_dammy + i * 3050);
         s16 sp8 = 0.69999999f * var_f31 * (temp_f29 + ((1.0f + (-0.2f * temp_f28)) * (10.0f * temp_f29 * (temp3 + temp_f27_2))));
 
-        exec_count_dammy += (int)(s16)(525.0f * var_f31);
-        exec_count_dammy2 += (int)(s16)(325.0f * var_f31);
+        exec_count_dammy = wrapAngle(exec_count_dammy + (s16)(525.0f * var_f31) * DELTA_TIME);
+        exec_count_dammy2 = wrapAngle(exec_count_dammy2 + (s16)(325.0f * var_f31) * DELTA_TIME);
 
         cLib_addCalcAngleS(&sp14->m_angX, (s16)sp8, sp18, 4000, 1);
         cLib_addCalcAngleS(&sp14->m_angY, (s16)cM_atan2s(temp_r29->x, temp_r29->z), 20, 4000, 1);
@@ -879,7 +879,7 @@ static f32 checkGroundY(cXyz& param_0) {
 }
 
 void dGrass_packet_c::update() {
-    static s16 mAngleZ[1500];
+    static f32 mAngleZ[1500];
 
     dGrass_anm_c* anm_p = getAnm();
     for (int i = 0; i < 112; i++) {
@@ -939,17 +939,17 @@ void dGrass_packet_c::update() {
                     mDoMtx_stack_c::copy(mtx);
 
                     if (data_p->field_0x05 >= 7 && data_p->field_0x05 <= 9) {
-                        mDoMtx_stack_c::ZrotM(mAngleZ[i]);
+                        mDoMtx_stack_c::ZrotM((s16)mAngleZ[i]);
                         mDoMtx_stack_c::scaleM(var_f31, var_f30 - 0.22f, var_f31);
-                        mDoMtx_stack_c::ZrotM(-mAngleZ[i]);
+                        mDoMtx_stack_c::ZrotM(-(s16)mAngleZ[i]);
 
                         s16 ang = ((i + 1) & 0xF) * 5.0f + 162.0f;
-                        mAngleZ[i] += ang;
+                        mAngleZ[i] = wrapAngle(mAngleZ[i] + ang * drawDelta());
                     } else {
                         if (data_p->field_0x05 >= 10 &&
                             memcmp(dComIfGp_getStartStageName(), "D_MN54", 6) != 0)
                         {
-                            mDoMtx_stack_c::ZrotM(mAngleZ[i]);
+                            mDoMtx_stack_c::ZrotM((s16)mAngleZ[i]);
                         }
 
                         mDoMtx_stack_c::scaleM(var_f31, var_f30, var_f31);
@@ -957,7 +957,7 @@ void dGrass_packet_c::update() {
                         if (data_p->field_0x05 >= 10 &&
                             memcmp(dComIfGp_getStartStageName(), "D_MN54", 6) != 0)
                         {
-                            mDoMtx_stack_c::ZrotM(-mAngleZ[i]);
+                            mDoMtx_stack_c::ZrotM(-(s16)mAngleZ[i]);
                         }
 
                         if (data_p->field_0x05 >= 10) {
@@ -967,7 +967,7 @@ void dGrass_packet_c::update() {
                         if (data_p->field_0x05 >= 10 &&
                             memcmp(dComIfGp_getStartStageName(), "D_MN54", 6) != 0)
                         {
-                            mAngleZ[i] += (int)((((i + 1) & 0xF) * 25.0f + 3200.0f) * (dKyw_get_wind_pow() * dKyw_get_wind_pow() * dKyw_get_wind_pow()));
+                            mAngleZ[i] = wrapAngle(mAngleZ[i] + (int)((((i + 1) & 0xF) * 25.0f + 3200.0f) * (dKyw_get_wind_pow() * dKyw_get_wind_pow() * dKyw_get_wind_pow())) * drawDelta());
                         }
                     }
 
