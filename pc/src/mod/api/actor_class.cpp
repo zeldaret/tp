@@ -559,7 +559,10 @@ int classFindAny(lua_State *L) {
 
 int classFindName(lua_State *L) {
     const auto id = luaL_checknumber(L, 1);
-    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByName(id) : nullptr; // see f_pc_name.h for list of all name IDs
+    fopAc_ac_c *actor = nullptr;
+
+    if (cr::mod::gameReady()) fopAcM_SearchByName(id, &actor); // see f_pc_name.h for list of all name IDs
+
     if (actor == nullptr)
         lua_pushnil(L);
     else
