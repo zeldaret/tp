@@ -17,6 +17,7 @@ CR_FILENAME_LOGGER();
 #include "m_Do/m_Do_MemCardRWmng.h"
 #include "m_Do/m_Do_Reset.h"
 #include "m_Do/m_Do_audio.h"
+#include "rainfall/mem/card.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -28,7 +29,6 @@ CR_FILENAME_LOGGER();
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
-#include <fstream>
 #include <future>
 #include <optional>
 #include <vector>
@@ -41,29 +41,13 @@ namespace cr::ui::saves {
 
         constexpr std::string_view kExtension = ".gci";
         constexpr std::string_view kDefaultCardId = "gczelda2";
-        constexpr size_t kGciHeaderSize = 0x40;
-        constexpr size_t kCardPayloadSize = 0x8000;
-        constexpr size_t kSlotsOffset = 8;
-        constexpr size_t kSlotSize = 0xA94;
-        constexpr size_t kSlotCount = 3;
-        constexpr std::array<size_t, 2> kSectorOffsets = {0x4000, 0x6000};
-
-        constexpr size_t kMaxLifeOffset = 0x000;
-        constexpr size_t kRupeeOffset = 0x004;
-        constexpr size_t kSelectEquipOffset = 0x013;
-        constexpr size_t kDateIplOffset = 0x028;
-        constexpr size_t kReturnStageOffset = 0x058;
-        constexpr size_t kGetItemOffset = 0x0CC;
-        constexpr size_t kFusedShadowOffset = 0x109;
-        constexpr size_t kMirrorShardOffset = 0x10A;
-        constexpr size_t kPoeSoulOffset = 0x10C;
-        constexpr size_t kTotalTimeOffset = 0x1A8;
-        constexpr size_t kPlayerNameOffset = 0x1B4;
-        constexpr size_t kHorseNameOffset = 0x1C5;
+        constexpr int kCardChannel = 0;
         constexpr size_t kNameLength = 16;
         constexpr size_t kStageNameLength = 8;
+        constexpr u8 kFusedShadowCount = 3;
+        constexpr u8 kMirrorShardCount = 4;
+        constexpr int kEquipSlots[] = {COLLECT_CLOTHING, COLLECT_SWORD, COLLECT_SHIELD};
 
-        constexpr int64_t kTicksPerSecond = 40500000;
         constexpr int64_t kUnix2000Seconds = 946684800;
         constexpr int64_t kGcEpochMinSeconds = 31536000;
 
@@ -166,7 +150,7 @@ namespace cr::ui::saves {
 
         struct CardInfo {
             std::string id;
-            std::array<SlotInfo, kSlotCount> slots;
+            std::array<SlotInfo, SAVEDATA_NUM> slots;
         };
 
         struct PendingLoad {
@@ -212,24 +196,18 @@ namespace cr::ui::saves {
             return saveFolder() / toUtf8Path(std::string(id) + std::string(kExtension));
         }
 
-        uint16_t readBE16(const uint8_t *p) {
-            return static_cast<uint16_t>((p[0] << 8) | p[1]);
-        }
-
-        uint32_t readBE32(const uint8_t *p) {
-            return (static_cast<uint32_t>(p[0]) << 24) | (static_cast<uint32_t>(p[1]) << 16) |
-                   (static_cast<uint32_t>(p[2]) << 8) | p[3];
-        }
-
-        int countBits(uint8_t value, int bits) {
+        int countFusedShadows(const dSv_player_collect_c &collect) {
             int count = 0;
-            for (int i = 0; i < bits; i++)
-                count += (value >> i) & 1;
+            for (u8 piece = 0; piece < kFusedShadowCount; piece++)
+                count += collect.isCollectCrystal(piece) ? 1 : 0;
             return count;
         }
 
-        bool itemFirstBit(const uint8_t *slot, u8 item) {
-            return (readBE32(slot + kGetItemOffset + (item / 32) * 4) >> (item % 32)) & 1;
+        int countMirrorShards(const dSv_player_collect_c &collect) {
+            int count = 0;
+            for (u8 piece = 0; piece < kMirrorShardCount; piece++)
+                count += collect.isCollectMirror(piece) ? 1 : 0;
+            return count;
         }
 
         std::optional<std::string_view> gearKey(u8 item) {
@@ -240,44 +218,24 @@ namespace cr::ui::saves {
             return std::nullopt;
         }
 
-        int64_t readBE64(const uint8_t *p) {
-            uint64_t v = 0;
-            for (int i = 0; i < 8; i++)
-                v = (v << 8) | p[i];
-            return static_cast<int64_t>(v);
-        }
-
-        bool slotChecksumValid(const uint8_t *slot) {
-            uint32_t high = 0;
-            uint32_t low = 0;
-            for (size_t i = 0; i < kSlotSize - 8; i++) {
-                high += slot[i];
-                low += ~static_cast<uint32_t>(slot[i]);
-            }
-            const uint64_t expected = (static_cast<uint64_t>(high) << 32) | low;
-            return static_cast<uint64_t>(readBE64(slot + kSlotSize - 8)) == expected;
-        }
-
-        std::string latin1ToUtf8(const uint8_t *p, size_t maxLength) {
+        std::string latin1ToUtf8(const char *text, size_t maxLength) {
             std::string out;
-            for (size_t i = 0; i < maxLength && p[i] != 0; i++) {
-                const uint8_t c = p[i];
-                if (c < 0x20)
+            for (size_t index = 0; index < maxLength && text[index] != 0; index++) {
+                const uint8_t character = static_cast<uint8_t>(text[index]);
+                if (character < 0x20)
                     continue;
-                if (c < 0x80) {
-                    out += static_cast<char>(c);
+                if (character < 0x80) {
+                    out += static_cast<char>(character);
                 } else {
-                    out += static_cast<char>(0xC0 | (c >> 6));
-                    out += static_cast<char>(0x80 | (c & 0x3F));
+                    out += static_cast<char>(0xC0 | (character >> 6));
+                    out += static_cast<char>(0x80 | (character & 0x3F));
                 }
             }
             return out;
         }
 
-        std::optional<std::string_view> stageLabel(const uint8_t *p) {
-            char raw[kStageNameLength + 1] = {};
-            std::memcpy(raw, p, kStageNameLength);
-            const std::string_view stage(raw);
+        std::optional<std::string_view> stageLabel(const char *name) {
+            const std::string_view stage(name, strnlen(name, kStageNameLength));
             if (stage.empty())
                 return std::nullopt;
             for (const StageLabel &entry: kStageLabels) {
@@ -298,8 +256,8 @@ namespace cr::ui::saves {
             return std::chrono::duration_cast<std::chrono::seconds>(systemTime.time_since_epoch()).count();
         }
 
-        int64_t slotUnixSeconds(int64_t dateIpl, int64_t fileSeconds) {
-            const int64_t seconds = dateIpl / kTicksPerSecond;
+        int64_t slotUnixSeconds(OSTime dateIpl, int64_t fileSeconds) {
+            const int64_t seconds = dateIpl / OS_TIMER_CLOCK;
             if (seconds > kUnix2000Seconds)
                 return seconds;
             if (seconds > kGcEpochMinSeconds)
@@ -307,66 +265,56 @@ namespace cr::ui::saves {
             return fileSeconds;
         }
 
-        SlotInfo readSlot(const std::vector<uint8_t> &payload, size_t index, int64_t fileSeconds) {
+        SlotInfo readSlot(u8 *data, int64_t fileSeconds) {
             SlotInfo info;
-            const uint8_t *slot = nullptr;
-            for (size_t sector: kSectorOffsets) {
-                const uint8_t *candidate = payload.data() + sector + kSlotsOffset + index * kSlotSize;
-                if (slotChecksumValid(candidate)) {
-                    slot = candidate;
-                    break;
-                }
-            }
-            if (!slot || slot[kPlayerNameOffset] == 0)
+            dSv_player_c &player = reinterpret_cast<dSv_save_c *>(data)->getPlayer();
+            const char *playerName = player.getPlayerInfo().getPlayerName();
+            if (!mDoMemCdRWm_TestCheckSumGameData(data) || playerName[0] == 0)
                 return info;
 
+            const dSv_player_status_a_c &status = player.getPlayerStatusA();
+            const dSv_player_collect_c &collect = player.getCollect();
             info.used = true;
-            info.name = latin1ToUtf8(slot + kPlayerNameOffset, kNameLength);
-            info.horseName = latin1ToUtf8(slot + kHorseNameOffset, kNameLength);
-            info.location = stageLabel(slot + kReturnStageOffset);
-            info.rupees = readBE16(slot + kRupeeOffset);
-            info.hearts = readBE16(slot + kMaxLifeOffset) / 5;
-            info.heartPieces = readBE16(slot + kMaxLifeOffset) % 5;
-            info.fusedShadows = countBits(slot[kFusedShadowOffset], 3);
-            info.mirrorShards = countBits(slot[kMirrorShardOffset], 4);
-            info.poeSouls = slot[kPoeSoulOffset];
+            info.name = latin1ToUtf8(playerName, kNameLength);
+            info.horseName = latin1ToUtf8(player.getPlayerInfo().getHorseName(), kNameLength);
+            info.location = stageLabel(player.getPlayerReturnPlace().getName());
+            info.rupees = status.getRupee();
+            info.hearts = status.getMaxLife() / 5;
+            info.heartPieces = status.getMaxLife() % 5;
+            info.fusedShadows = countFusedShadows(collect);
+            info.mirrorShards = countMirrorShards(collect);
+            info.poeSouls = collect.getPohNum();
             for (const GearItem &gear: kGearItems) {
-                if (itemFirstBit(slot, gear.item))
+                if (player.getGetItem().isFirstBit(gear.item))
                     info.gear.push_back(gear.key);
             }
-            info.model = collectModel::selectionForSlot(slot);
-            for (size_t i = 0; i < 3; i++) {
-                if (std::optional<std::string_view> key = gearKey(slot[kSelectEquipOffset + i]))
+            info.model = collectModel::selectionForSlot(data);
+            for (int equipSlot: kEquipSlots) {
+                if (std::optional<std::string_view> key = gearKey(status.getSelectEquip(equipSlot)))
                     info.equipped.push_back(*key);
             }
-            const int64_t totalTicks = std::max<int64_t>(0, readBE64(slot + kTotalTimeOffset));
-            info.hours = std::round(static_cast<double>(totalTicks) / kTicksPerSecond / 3600.0 * 100.0) / 100.0;
-            info.savedTicks = readBE64(slot + kDateIplOffset);
+            const OSTime totalTicks = std::max<OSTime>(0, player.getPlayerInfo().getTotalTime());
+            info.hours = std::round(OSTicksToSeconds(totalTicks) / 3600.0 * 100.0) / 100.0;
+            info.savedTicks = player.getPlayerStatusB().getDateIpl();
             info.lastPlayed = slotUnixSeconds(info.savedTicks, fileSeconds);
             return info;
         }
 
-        bool isRecognizedHeader(const uint8_t *header) {
-            return header[0] == 'G' && header[1] == 'Z' && header[2] == '2' && header[4] == '0' && header[5] == '1';
-        }
-
-        std::optional<CardInfo> readCard(const fs::path &path) {
-            std::ifstream in(path, std::ios::binary);
-            if (!in)
+        std::optional<CardInfo> readCard(const std::string &id) {
+            rainfall::card::File file;
+            const std::string fileName = id + std::string(kExtension);
+            if (rainfall::card::GetBackend().open(kCardChannel, fileName, file) != rainfall::card::Result::Ok ||
+                file.data.size() < CARD_FILE_SIZE)
                 return std::nullopt;
 
-            std::vector<uint8_t> bytes(kGciHeaderSize + kCardPayloadSize);
-            in.read(reinterpret_cast<char *>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-            if (static_cast<size_t>(in.gcount()) != bytes.size() || !isRecognizedHeader(bytes.data()))
-                return std::nullopt;
-
-            const std::vector<uint8_t> payload(bytes.begin() + kGciHeaderSize, bytes.end());
-            const int64_t fileSeconds = fileUnixSeconds(path);
+            std::array<u8, SAVEFILE_SIZE> saves = {};
+            mDoMemCdRWm_RestoreImage(file.data.data(), saves.data());
+            const int64_t fileSeconds = fileUnixSeconds(cardPath(id));
 
             CardInfo card;
-            card.id = fromUtf8Path(path.stem());
-            for (size_t i = 0; i < kSlotCount; i++)
-                card.slots[i] = readSlot(payload, i, fileSeconds);
+            card.id = id;
+            for (size_t index = 0; index < card.slots.size(); index++)
+                card.slots[index] = readSlot(saves.data() + index * SAVEDATA_SIZE, fileSeconds);
             return card;
         }
 
@@ -432,7 +380,7 @@ namespace cr::ui::saves {
                 }
             }
             if (newest) {
-                if (std::optional<CardInfo> card = readCard(newest->path()))
+                if (std::optional<CardInfo> card = readCard(fromUtf8Path(newest->path().stem())))
                     cards.push_back(std::move(*card));
             }
             return cards;
@@ -441,7 +389,7 @@ namespace cr::ui::saves {
         std::vector<CardInfo> readCards() {
             std::vector<CardInfo> cards;
             for (const fs::directory_entry &entry: cardEntries()) {
-                if (std::optional<CardInfo> card = readCard(entry.path()))
+                if (std::optional<CardInfo> card = readCard(fromUtf8Path(entry.path().stem())))
                     cards.push_back(std::move(*card));
             }
             std::sort(cards.begin(), cards.end(),
@@ -539,7 +487,9 @@ namespace cr::ui::saves {
             return reinterpret_cast<dSv_save_c *>(data)->getPlayer().getPlayerInfo().getPlayerName()[0] != 0;
         }
 
-        void startCardSlot(int slot) {
+        // d_file_select.cpp::dFile_select_c::_create
+        // keeps the msg heap + object
+        void nameSceneCreate() {
             JKRExpHeap *msgHeap = dComIfGp_getMsgExpHeap();
             dMsgObject_c *msgObject = dComIfGp_getMsgObjectClass();
             dComIfGs_init();
@@ -548,21 +498,38 @@ namespace cr::ui::saves {
             dComIfGp_setMsgObjectClass(msgObject);
             dComIfGs_setNewFile(0);
             dComIfGs_setNoFile(0);
+        }
 
+        // d_file_select.cpp::dFile_select_c::menuSelectStart
+        void menuSelectStart(int slot) {
             dComIfGs_setCardToMemory(sCardBuffer.data(), slot);
             dComIfGs_setDataNum(static_cast<u8>(slot));
+        }
 
+        // d_s_name.cpp::dScnName_c::brightCheck
+        void brightCheckEnd() {
             dComIfGs_setSaveTotalTime(dComIfGs_getTotalTime());
             dComIfGs_setSaveStartTime(OSGetTime());
             mDoAud_bgmStop(45);
             for (u8 rupee: kRupeeItems)
                 dComIfGs_offItemFirstBit(rupee);
+        }
 
+        // d_s_name.cpp::dScnName_c::changeGameScene
+        // scene change hypermechanics
+        void changeGameScene() {
             dComIfGs_gameStart();
             dComIfGp_offEnableNextStage();
             dKy_clear_game_init();
             dComIfGs_resetDan();
             dComIfGs_setRestartRoomParam(0);
+        }
+
+        void startCardSlot(int slot) {
+            nameSceneCreate();
+            menuSelectStart(slot);
+            brightCheckEnd();
+            changeGameScene();
         }
 
         bool isReady(const std::future<std::vector<CardInfo>> &scan) {
@@ -632,12 +599,12 @@ namespace cr::ui::saves {
     }
 
     bool requestLoad(std::string_view id, int slot) {
-        if (phase() != Phase::Boot || slot < 0 || slot >= static_cast<int>(kSlotCount))
+        if (phase() != Phase::Boot || slot < 0 || slot >= SAVEDATA_NUM)
             return false;
         const std::string stem = stripExtension(id);
         if (!isValidId(stem))
             return false;
-        const std::optional<CardInfo> card = readCard(cardPath(stem));
+        const std::optional<CardInfo> card = readCard(stem);
         if (!card || !card->slots[slot].used || !setActiveSave(stem))
             return false;
         sPendingLoad = {.active = true, .slot = slot};
