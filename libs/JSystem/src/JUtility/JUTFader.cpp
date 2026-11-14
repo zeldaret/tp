@@ -8,6 +8,7 @@
 #include "JSystem/JUtility/JUTFader.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "cr/core/render/ortho.hpp"
+#include "global.h"
 
 #include <algorithm>
 
@@ -41,8 +42,13 @@ void JUTFader::control() {
     const unsigned steps = 1;
 #endif
     for (unsigned step = 0; step < steps; step++) {
-    if (0 <= mEStatus && mEStatus-- == 0) {
-		mStatus = field_0x24;
+    if (0.0f <= mEStatus) {
+        const bool expired = mEStatus <= 0.0f;
+        mEStatus -= DELTA_TIME;
+        if (expired) {
+            mStatus = field_0x24;
+            mEStatus = UNKSTATUS_M1;
+        }
 	}
 
 	if (mStatus == 1) {
@@ -61,11 +67,13 @@ void JUTFader::control() {
             break;
         }
 #endif
-        mColor.a = 0xFF - ((++field_0xa * 0xFF) / field_0x8);
-
+        field_0xa += DELTA_TIME;
         if (field_0xa >= field_0x8) {
+            field_0xa = field_0x8;
             mStatus = 1;
         }
+
+        mColor.a = 0xFF - (u8)((field_0xa * 0xFF) / field_0x8);
 
         break;
     case 3:
@@ -76,11 +84,13 @@ void JUTFader::control() {
             break;
         }
 #endif
-        mColor.a = ((++field_0xa * 0xFF) / field_0x8);
-
+        field_0xa += DELTA_TIME;
         if (field_0xa >= field_0x8) {
+            field_0xa = field_0x8;
             mStatus = 0;
         }
+
+        mColor.a = (u8)((field_0xa * 0xFF) / field_0x8);
 
         break;
 	}

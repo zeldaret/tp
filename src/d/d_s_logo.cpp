@@ -261,7 +261,7 @@ int dScnLogo_c::draw() {
     // note(port): the logo scene should always be base aspect (avoids stretched logo)
     cr::render::overrideAspect(cr::render::BASE_GAME_RATIO);
 #endif
-    cLib_calcTimer<u16>(&mTimer);
+    mTimer = countDown(mTimer);
     (this->*l_execFunc[mExecCommand])();
     return 1;
 }
@@ -386,7 +386,7 @@ void dScnLogo_c::progSelDraw() {
             field_0x210 = field_0x20e;
             field_0x212 = 0;
         } else {
-            field_0x214--;
+            field_0x214 = countDown(field_0x214);
         }
     }
 
@@ -415,7 +415,7 @@ void dScnLogo_c::progSelDraw() {
         field_0x210 = field_0x20e;
         field_0x212 ^= 1;
     } else {
-        field_0x210--;
+        field_0x210 = countDown(field_0x210);
     }
 }
 
@@ -487,7 +487,7 @@ void dScnLogo_c::progChangeDraw() {
     OSReport("progChangeDraw");
     #endif
 
-    if (getProgressiveMode() != 0 && mTimer == 90 && field_0x209 == 0) {
+    if (getProgressiveMode() != 0 && mTimer <= 90.0f && mTimer + DELTA_TIME > 90.0f && field_0x209 == 0) {
         setRenderMode();
     }
 
@@ -540,7 +540,7 @@ void dScnLogo_c::warningDispDraw() {
         field_0x210 = field_0x20e;
         field_0x212 ^= 1;
     } else {
-        field_0x210--;
+        field_0x210 = countDown(field_0x210);
     }
 
     #if PLATFORM_WII && VERSION != VERSION_WII_PAL

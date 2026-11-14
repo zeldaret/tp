@@ -13,9 +13,11 @@
 
 class overlap1_class : public overlap_task_class {
 public:
-    /* 0xCC */ int field_0xcc;
-    /* 0xCC */ int field_0xd0;
+    /* 0xCC */ f32 field_0xcc;
+    /* 0xCC */ f32 field_0xd0;
     /* 0xCC */ int field_0xd4;
+    bool mFadeOutStarted;
+    bool mFadeInStarted;
 };
 
 static int dOvlpFd_Draw(overlap1_class* i_this) {
@@ -34,7 +36,8 @@ static void dOvlpFd_startFadeIn(int param_0) {
 static int dOvlpFd_FadeOut(overlap1_class* i_this) {
     int var_r31 = i_this->field_0xd4;
 
-    if (i_this->field_0xcc == 0) {
+    if (!i_this->mFadeOutStarted) {
+        i_this->mFadeOutStarted = true;
         mDoAud_setFadeInStart(0);
 
         if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e) {
@@ -48,15 +51,18 @@ static int dOvlpFd_FadeOut(overlap1_class* i_this) {
         }
     }
 
-    if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e && i_this->field_0xcc == 7) {
+    if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e && i_this->field_0xcc <= 7.0f &&
+        i_this->field_0xcc + DELTA_TIME > 7.0f)
+    {
         dOvlpFd_startFadeIn(7);
     }
 
     fopOvlpM_SceneIsStart();
 
-    if (--i_this->field_0xcc == 0) {
+    i_this->field_0xcc -= DELTA_TIME;
+    if (i_this->field_0xcc <= 0.0f) {
         fopOvlpM_Done(i_this);
-        i_this->field_0xcc++;
+        i_this->field_0xcc = 0.0f;
     }
 
     return 1;
@@ -75,7 +81,7 @@ static int dOvlpFd_Wait(overlap1_class* i_this) {
 static int dOvlpFd_FadeIn(overlap1_class* i_this) {
     int var_r30 = 30;
 
-    if (i_this->field_0xd0 == 0) {
+    if (!i_this->mFadeInStarted) {
         if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP0_e || fpcM_GetProfName(i_this) == fpcNm_OVERLAP7_e)
         {
             if (dComIfGp_isEnableNextStage() == 1) {
@@ -96,10 +102,12 @@ static int dOvlpFd_FadeIn(overlap1_class* i_this) {
         }
 
         i_this->field_0xd4 = var_r30;
+        i_this->mFadeInStarted = true;
         mDoAud_setFadeOutStart(0);
     }
 
-    if (--i_this->field_0xd0 == 0) {
+    i_this->field_0xd0 -= DELTA_TIME;
+    if (i_this->field_0xd0 <= 0.0f) {
         dOvlpFd_execute_f = dOvlpFd_Wait;
         mDoGph_gInf_c::startFadeOut(0);
         fopOvlpM_Done(i_this);

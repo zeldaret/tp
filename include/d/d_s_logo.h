@@ -159,11 +159,11 @@ public:
     /* 0x209 */ u8 field_0x209;
     /* 0x20A */ u8 field_0x20a;
     /* 0x20B */ u8 field_0x20b;
-    /* 0x20C */ u16 mTimer;
+    /* 0x20C */ f32 mTimer;
     /* 0x20E */ u16 field_0x20e;
-    /* 0x210 */ u16 field_0x210;
+    /* 0x210 */ f32 field_0x210;
     /* 0x212 */ u16 field_0x212;
-    /* 0x214 */ u16 field_0x214;
+    /* 0x214 */ f32 field_0x214;
     /* 0x218 */ u32 field_0x218;
     /* 0x21C */ void* dummyGameAlloc;
 #if PLATFORM_WII || VERSION == VERSION_SHIELD

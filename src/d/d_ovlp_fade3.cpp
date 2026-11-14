@@ -133,15 +133,15 @@ dOvlpFd3_c::dOvlpFd3_c() {
     }
 
     dCam_getBody()->Stop();
-    mDoGph_gInf_c::startFadeOut(XREG_S(3) + (field_0x11f >> 1) + 90);
+    mDoGph_gInf_c::startFadeOut(XREG_S(3) + ((int)field_0x11f >> 1) + 90);
 }
 
 void dOvlpFd3_c::execFirstSnap() {
-    if (cLib_calcTimer(&field_0x11f) == 0 && field_0x11c != 0) {
-        if (cLib_calcTimer(&mTimer) == 0) {
+    if ((field_0x11f = countDown(field_0x11f)) == 0.0f && field_0x11c != 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             setExecute(&dOvlpFd3_c::execFadeOut);
             fopOvlpM_Done(this);
-            mTimer = 0xFF;
+            mTimer = -1.0f;
         }
 
         dComIfGp_setWindowNum(0);
@@ -167,19 +167,20 @@ void dOvlpFd3_c::execFadeOut() {
         }
     }
 
-    if (mTimer < 0) {
-        if (++mTimer == 0) {
+    if (mTimer < 0.0f) {
+        mTimer += DELTA_TIME;
+        if (mTimer >= 0.0f) {
             mDoGph_gInf_c::startFadeOut(XREG_S(1) + 75);
             mTimer = XREG_S(2) + 90;
             mDoAud_setFadeOutStart(0);
         }
     } else {
-        cLib_calcTimer(&mTimer);
+        mTimer = countDown(mTimer);
     }
 }
 
 void dOvlpFd3_c::execNextSnap() {
-    if (cLib_calcTimer(&mTimer) == 0) {
+    if ((mTimer = countDown(mTimer)) == 0.0f) {
 #if PLATFORM_PC
         if ((field_0x11e & 0x80) != 0) {
             JUTFader* fader = JFWDisplay::getManager()->getFader();

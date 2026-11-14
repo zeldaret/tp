@@ -37,7 +37,7 @@ public:
     /* 0x114 */ s16 field_0x114;
     /* 0x118 */ f32 field_0x118;
     /* 0x11C */ u8 field_0x11c;
-    /* 0x11D */ s8 mTimer;
+    /* 0x11D */ f32 mTimer;
     /* 0x11E */ u8 field_0x11e;
 };
 

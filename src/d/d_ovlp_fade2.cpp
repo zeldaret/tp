@@ -111,10 +111,10 @@ dOvlpFd2_c::dOvlpFd2_c() {
 
 void dOvlpFd2_c::execFirstSnap() {
     if (field_0x11c != 0) {
-        if (cLib_calcTimer<s8>(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             setExecute(&dOvlpFd2_c::execFadeOut);
             fopOvlpM_Done(this);
-            mTimer = -12;
+            mTimer = -12.0f;
         }
 
         dComIfGp_setWindowNum(0);
@@ -141,13 +141,14 @@ void dOvlpFd2_c::execFadeOut() {
         }
     }
 
-    if (mTimer < 0) {
-        if (++mTimer == 0) {
+    if (mTimer < 0.0f) {
+        mTimer += DELTA_TIME;
+        if (mTimer >= 0.0f) {
             mDoGph_gInf_c::startFadeOut(16);
             mTimer = TREG_S(1) + 20;
         }
     } else {
-        cLib_calcTimer<s8>(&mTimer);
+        mTimer = countDown(mTimer);
     }
 
     ANGLE_ADD(field_0x114, TREG_S(0) + 0x800);
@@ -155,7 +156,7 @@ void dOvlpFd2_c::execFadeOut() {
 }
 
 void dOvlpFd2_c::execNextSnap() {
-    if (cLib_calcTimer<s8>(&mTimer) == 0) {
+    if ((mTimer = countDown(mTimer)) == 0.0f) {
         if (!JFWDisplay::getManager()->getFader()->startFadeIn(16)) {
             field_0x110 += field_0x112;
             field_0x11c = 0;
