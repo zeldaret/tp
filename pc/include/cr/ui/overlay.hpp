@@ -89,6 +89,8 @@ namespace cr::ui {
 
         void refreshFrameInterval();
 
+        void destroyHost();
+
         void syncCreactMode();
         void runDeferred();
 

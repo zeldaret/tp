@@ -12,6 +12,7 @@ CR_FILENAME_LOGGER();
 
 #include <creact/creact_sdl.h>
 
+#include <rainfall/heap_diag.h>
 #include <rainfall/input/hooks.h>
 
 #include <SDL3/SDL.h>
@@ -158,20 +159,23 @@ namespace cr::ui {
         frameInterval_ = refresh > 0.0f ? 1.0f / refresh : 1.0f / 60.0f;
     }
 
-    bool Overlay::reopen(const Config &config) {
-        if (router_)
-            router_->cancelCapture();
+    void Overlay::destroyHost() {
+        rfRenderThreadWaitIdle();
         host_.reset();
         router_.reset();
         assets_.reset();
+    }
+
+    bool Overlay::reopen(const Config &config) {
+        if (router_)
+            router_->cancelCapture();
+        destroyHost();
         collectTexture_ = 0;
         return open(config);
     }
 
     void Overlay::close() {
-        host_.reset();
-        router_.reset();
-        assets_.reset();
+        destroyHost();
         visible_ = false;
     }
 
