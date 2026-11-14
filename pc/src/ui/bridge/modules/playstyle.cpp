@@ -38,7 +38,7 @@ namespace cr::ui::bridge {
                 const bool vanilla = message.value("style", "cr") == "vanilla";
                 const bool menuEnabled = message.value("menuEnabled", true);
 
-                applySetting("enhancements.qol_preset", static_cast<int>(vanilla ? config::QolPreset::Original : config::QolPreset::CourageReborn));
+                applySetting("qol.qol_preset", static_cast<int>(vanilla ? config::QolPreset::Original : config::QolPreset::CourageReborn));
                 applySetting("display.frame_interpolation", !vanilla);
                 applySetting("display.fps_limit", vanilla ? 30 : 0);
                 applySetting("game.creact_mode", menuEnabled ? CREACT_FULL : CREACT_DISABLED);

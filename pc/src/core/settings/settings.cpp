@@ -223,7 +223,7 @@ namespace cr::settings {
             return;
         }
 
-        if (entry->category == "enhancements" && preset != static_cast<int>(config::QolPreset::Custom)) {
+        if (entry->category == Config::enhancements.header && preset != static_cast<int>(config::QolPreset::Custom)) {
             preset = static_cast<int>(config::QolPreset::Custom);
             if (const Entry *presetEntry = findByTarget(&preset)) {
                 notify(*presetEntry);
