@@ -68,18 +68,18 @@ bool CPaneMgrAlpha::isVisible() {
     return mPane->isVisible();
 }
 
-f32 CPaneMgrAlpha::rateCalc(s16 maxTimer, s16 curTimer, u8 calcType) {
+f32 CPaneMgrAlpha::rateCalc(s16 maxTimer, f32 curTimer, u8 calcType) {
     if (maxTimer <= curTimer) {
         return 1.0f;
     }
 
     switch (calcType) {
     case 1:
-        return (f32)(curTimer * curTimer) / (f32)(maxTimer * maxTimer);
+        return (curTimer * curTimer) / (f32)(maxTimer * maxTimer);
     case 2:
-        return (f32)((maxTimer - curTimer) * (maxTimer - curTimer)) / (f32)(maxTimer * maxTimer);
+        return ((maxTimer - curTimer) * (maxTimer - curTimer)) / (f32)(maxTimer * maxTimer);
     default:
-        return (f32)curTimer / (f32)maxTimer;
+        return curTimer / (f32)maxTimer;
     }
 }
 
@@ -106,8 +106,8 @@ f32 CPaneMgrAlpha::getAlphaRate() {
 }
 
 bool CPaneMgrAlpha::alphaAnime(s16 timer, u8 startAlpha, u8 endAlpha, u8 calcType) {
-    if (mAlphaTimer < timer - 1) {
-        mAlphaTimer++;
+    if (mAlphaTimer + DELTA_TIME < timer) {
+        mAlphaTimer += DELTA_TIME;
         f32 rate = rateCalc(timer, mAlphaTimer, calcType);
         setAlpha(startAlpha + rate * (f32)(endAlpha - startAlpha));
     } else {
@@ -123,14 +123,17 @@ bool CPaneMgrAlpha::alphaAnimeLoop(s16 param_0, u8 param_1, u8 param_2, u8 param
     bool ret = false;
     s16 temp_r4 = param_0 / 2;
 
-    mAlphaTimer++;
+    mAlphaTimer += DELTA_TIME;
 
     if (mAlphaTimer >= param_0) {
-        mAlphaTimer = 0;
+        mAlphaTimer -= param_0;
+        if (mAlphaTimer >= param_0) {
+            mAlphaTimer = 0.0f;
+        }
         ret = true;
     }
 
-    s16 tmp;
+    f32 tmp;
     if (mAlphaTimer < temp_r4) {
         tmp = mAlphaTimer;
     } else {

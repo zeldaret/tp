@@ -57,8 +57,8 @@ public:
     /* 0x08 */ f32 field_0x08;
     /* 0x0C */ u8 mDirectionTrig;
     /* 0x0D */ u8 field_0x0d;
-    /* 0x0E */ s16 field_0x0e;
-    /* 0x10 */ s16 field_0x10;
+    /* 0x0E */ f32 field_0x0e;
+    /* 0x10 */ f32 field_0x10;
     /* 0x12 */ s16 mRepeatDelayY;
     /* 0x14 */ s16 mRepeatDelayX;
     /* 0x16 */ s16 field_0x16;

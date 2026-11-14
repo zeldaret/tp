@@ -285,6 +285,7 @@ void dSelect_cursor_c::update() {
     if (field_0xb6 == 3) {
         fVar1 = 0.5f;
     }
+    fVar1 *= DELTA_TIME;
     mpPaneMgr->translate(mPositionX, mPositionY);
     if (mpCursorHIO->mDebugON) {
         mParam1 = mpCursorHIO->mXAxisExpansion;
@@ -450,17 +451,20 @@ void dSelect_cursor_c::setAlphaRate(f32 i_alphaRate) {
 }
 
 int dSelect_cursor_c::addAlpha() {
-    s16 alpha_timer = mpPaneMgr->getAlphaTimer();
+    f32 alpha_timer = mpPaneMgr->getAlphaTimerF();
 
     if (mpPaneMgr->isVisible() == 0) {
         mpPaneMgr->show();
     }
 
-    if (alpha_timer >= 5) {
+    if (alpha_timer >= 5.0f) {
         return 1;
     } else {
-        alpha_timer++;
-        mpPaneMgr->alphaAnimeStart(alpha_timer);
+        alpha_timer += DELTA_TIME;
+        if (alpha_timer > 5.0f) {
+            alpha_timer = 5.0f;
+        }
+        mpPaneMgr->alphaAnimeStartF(alpha_timer);
         mpPaneMgr->setAlphaRate(alpha_timer/5.0f);
     }
 
@@ -468,16 +472,19 @@ int dSelect_cursor_c::addAlpha() {
 }
 
 int dSelect_cursor_c::decAlpha() {
-    s16 alpha_timer = mpPaneMgr->getAlphaTimer();
+    f32 alpha_timer = mpPaneMgr->getAlphaTimerF();
 
-    if (alpha_timer <= 0) {
+    if (alpha_timer <= 0.0f) {
         if (mpPaneMgr->isVisible() == 1) {
             mpPaneMgr->hide();
         }
         return 1;
     } else {
-        alpha_timer--;
-        mpPaneMgr->alphaAnimeStart(alpha_timer);
+        alpha_timer -= DELTA_TIME;
+        if (alpha_timer < 0.0f) {
+            alpha_timer = 0.0f;
+        }
+        mpPaneMgr->alphaAnimeStartF(alpha_timer);
         mpPaneMgr->setAlphaRate(alpha_timer/5.0f);
     }
 
@@ -536,7 +543,7 @@ void dSelect_cursor_c::setCursorAnimation() {
         fVar1 = 0.5f;
     }
 
-    field_0x40 += fVar1;
+    field_0x40 += fVar1 * DELTA_TIME;
     if (field_0x40 >= 20.0f) {
         field_0x40 -= 20.0f;
     }
