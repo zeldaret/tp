@@ -8,16 +8,12 @@ CR_FILENAME_LOGGER();
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "cr/ui/game_textures.hpp"
-#include "m_Do/m_Do_ext.h"
 
 #include <algorithm>
 #include <cmath>
-#include <mutex>
 #include <optional>
-#include <set>
 #include <string>
 #include <unordered_map>
-#include <utility>
 
 namespace cr::ui::layoutImages {
     namespace {
@@ -70,27 +66,16 @@ namespace cr::ui::layoutImages {
 
         using TextureCache = std::unordered_map<const ResTIMG *, gameTextures::Image>;
 
-        std::mutex mutex;
-        std::unordered_map<std::string, std::vector<std::uint8_t>> images;
-        std::set<std::string> pending;
-        std::vector<std::string> finished;
-
-        std::optional<Request> parseRequest(std::string_view path) {
-            if (!path.starts_with(kPrefix) || !path.ends_with(".png"))
-                return std::nullopt;
-
-            path.remove_prefix(kPrefix.size());
-            path.remove_suffix(std::string_view(".png").size());
-
-            const size_t first = path.find('/');
-            const size_t last = path.rfind('/');
+        std::optional<Request> parseRequest(std::string_view name) {
+            const size_t first = name.find('/');
+            const size_t last = name.rfind('/');
             if (first == std::string_view::npos || first == last)
                 return std::nullopt;
 
             Request request{
-                std::string(path.substr(0, first)),
-                std::string(path.substr(first + 1, last - first - 1)),
-                std::string(path.substr(last + 1)),
+                std::string(name.substr(0, first)),
+                std::string(name.substr(first + 1, last - first - 1)),
+                std::string(name.substr(last + 1)),
             };
             if (request.pane.empty() || request.pane.size() > 8)
                 return std::nullopt;
@@ -294,58 +279,20 @@ namespace cr::ui::layoutImages {
             return png;
         }
 
-        std::vector<std::uint8_t> renderPath(JKRHeap *heap, const std::string &path) {
-            const std::optional<Request> request = parseRequest(path);
-            if (!request)
+        std::vector<std::uint8_t> renderName(JKRHeap *heap, const std::string &name) {
+            const std::optional<Request> request = parseRequest(name);
+            if (!request) {
+                LOG_WARN("Bad layout image name {}", name);
                 return {};
-
-            JKRHeap *previous = JKRHeap::getCurrentHeap();
-            heap->becomeCurrentHeap();
-            std::vector<std::uint8_t> png = render(heap, *request);
-            JKRHeap::setCurrentHeap(previous);
-            return png;
+            }
+            return render(heap, *request);
         }
     }
 
-    bool read(std::string_view path, std::vector<std::uint8_t> &png) {
-        std::lock_guard lock(mutex);
-        const auto cached = images.find(std::string(path));
-        if (cached == images.end()) {
-            pending.emplace(path);
-            return false;
-        }
-
-        if (cached->second.empty())
-            return false;
-
-        png = cached->second;
-        return true;
-    }
-
-    bool buildPending() {
-        JKRHeap *heap = mDoExt_getArchiveHeap();
-        if (!heap)
-            return false;
-
-        std::set<std::string> requests;
-        {
-            std::lock_guard lock(mutex);
-            requests.swap(pending);
-        }
-        if (requests.empty())
-            return false;
-
-        for (const std::string &path: requests) {
-            std::vector<std::uint8_t> png = renderPath(heap, path);
-            std::lock_guard lock(mutex);
-            images.emplace(path, std::move(png));
-            finished.push_back(path);
-        }
-        return true;
-    }
-
-    std::vector<std::string> takeFinished() {
-        std::lock_guard lock(mutex);
-        return std::exchange(finished, {});
+    std::vector<gameImages::BuiltImage> build(JKRHeap *heap, const std::vector<std::string> &names) {
+        std::vector<gameImages::BuiltImage> built;
+        for (const std::string &name: names)
+            built.push_back({name, renderName(heap, name)});
+        return built;
     }
 }

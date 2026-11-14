@@ -1,7 +1,6 @@
 #include "cr/ui/game_assets.hpp"
 
-#include "cr/ui/item_icons.hpp"
-#include "cr/ui/layout_images.hpp"
+#include "cr/ui/game_images.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/themes/registry.hpp"
 
@@ -16,20 +15,6 @@ namespace cr::ui {
 
         bool isEngineAsset(std::string_view relPath) {
             return relPath.starts_with(kEngineDir) && (relPath.size() == kEngineDir.size() || relPath[kEngineDir.size()] == '/');
-        }
-
-        bool isItemIcon(std::string_view relPath) {
-            return relPath.starts_with(itemIcons::kPrefix) && relPath.ends_with(".png");
-        }
-
-        bool isLayoutImage(std::string_view relPath) {
-            return relPath.starts_with(layoutImages::kPrefix) && relPath.ends_with(".png");
-        }
-
-        std::string_view itemIconName(std::string_view relPath) {
-            relPath.remove_prefix(itemIcons::kPrefix.size());
-            relPath.remove_suffix(std::string_view(".png").size());
-            return relPath;
         }
 
         constexpr std::string_view kPackPrefix = "texturepacks/";
@@ -65,10 +50,8 @@ namespace cr::ui {
 
     bool GameAssetSource::read(const std::string &relPath, std::vector<std::uint8_t> &out) const {
         out.clear();
-        if (isItemIcon(relPath))
-            return itemIcons::read(itemIconName(relPath), out);
-        if (isLayoutImage(relPath))
-            return layoutImages::read(relPath, out);
+        if (gameImages::handles(relPath))
+            return gameImages::read(relPath, out);
 
         std::ifstream file(pathOf(relPath), std::ios::binary | std::ios::ate);
         if (!file)
@@ -85,13 +68,9 @@ namespace cr::ui {
     }
 
     bool GameAssetSource::exists(const std::string &relPath) const {
-        if (isItemIcon(relPath)) {
+        if (gameImages::handles(relPath)) {
             std::vector<std::uint8_t> png;
-            return itemIcons::read(itemIconName(relPath), png);
-        }
-        if (isLayoutImage(relPath)) {
-            std::vector<std::uint8_t> png;
-            return layoutImages::read(relPath, png);
+            return gameImages::read(relPath, png);
         }
 
         std::error_code ec;

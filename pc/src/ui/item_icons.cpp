@@ -7,10 +7,6 @@ CR_FILENAME_LOGGER();
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "cr/ui/game_textures.hpp"
 #include "d/d_item_data.h"
-#include "m_Do/m_Do_ext.h"
-
-#include <string>
-#include <unordered_map>
 
 namespace cr::ui::itemIcons {
     namespace {
@@ -37,50 +33,46 @@ namespace cr::ui::itemIcons {
             {"heartPiece", dItemNo_KAKERA_HEART_e},
         };
 
-        std::unordered_map<std::string, std::vector<std::uint8_t>> icons;
-        bool loaded = false;
-
-        bool loadIcons() {
-            JKRHeap *heap = mDoExt_getArchiveHeap();
-            if (!heap)
-                return false;
-
-            JKRArchive *archive =
-                JKRArchive::mount(kArchivePath, JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_TAIL);
-            if (!archive) {
-                LOG_WARN("Could not mount {}", kArchivePath);
-                return false;
-            }
-
+        const IconItem *findIcon(std::string_view name) {
             for (const IconItem &icon: kIcons) {
-                const s16 index = dItem_data::getTexture(icon.item);
-                if (index < 0)
-                    continue;
+                if (icon.name == name)
+                    return &icon;
+            }
+            return nullptr;
+        }
 
-                const auto *timg = static_cast<const ResTIMG *>(archive->getIdxResource(index));
-                if (!timg)
-                    continue;
-
-                std::vector<std::uint8_t> png = gameTextures::encodePng(gameTextures::decode(timg));
-                if (!png.empty())
-                    icons.emplace(icon.name, std::move(png));
+        std::vector<std::uint8_t> encodeIcon(JKRArchive &archive, std::string_view name) {
+            const IconItem *icon = findIcon(name);
+            if (!icon) {
+                LOG_WARN("Unknown item icon {}", name);
+                return {};
             }
 
-            archive->unmount();
-            LOG_INFO("Loaded {} item icons from {}", icons.size(), kArchivePath);
-            return true;
+            const s16 index = dItem_data::getTexture(icon->item);
+            if (index < 0)
+                return {};
+
+            const auto *timg = static_cast<const ResTIMG *>(archive.getIdxResource(index));
+            if (!timg)
+                return {};
+
+            return gameTextures::encodePng(gameTextures::decode(timg));
         }
     }
 
-    bool read(std::string_view name, std::vector<std::uint8_t> &png) {
-        if (!loaded)
-            loaded = loadIcons();
+    std::vector<gameImages::BuiltImage> build(JKRHeap *heap, const std::vector<std::string> &names) {
+        std::vector<gameImages::BuiltImage> built;
+        JKRArchive *archive =
+            JKRArchive::mount(kArchivePath, JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_TAIL);
+        if (!archive) {
+            LOG_WARN("Could not mount {}", kArchivePath);
+            return built;
+        }
 
-        const auto icon = icons.find(std::string(name));
-        if (icon == icons.end())
-            return false;
+        for (const std::string &name: names)
+            built.push_back({name, encodeIcon(*archive, name)});
 
-        png = icon->second;
-        return true;
+        archive->unmount();
+        return built;
     }
 }
