@@ -1530,17 +1530,17 @@ void dScnKy_env_light_c::setDaytime() {
                     }
 
                     if (dComIfGp_roomControl_getTimePass() && !field_0x130a && temp_r29) {
-                        daytime += time_change_rate;
+                        daytime += time_change_rate * DELTA_TIME;
 
                         // Stage is Fishing Pond or Hena's Hut
                         if (!strcmp(dComIfGp_getStartStageName(), "F_SP127") ||
                             !strcmp(dComIfGp_getStartStageName(), "R_SP127"))
                         {
                             if (daytime >= 300.0f || daytime <= 60.0f) {
-                                daytime += time_change_rate;
-                                daytime += time_change_rate;
+                                daytime += time_change_rate * DELTA_TIME;
+                                daytime += time_change_rate * DELTA_TIME;
                             } else if (daytime >= 150.0f && daytime <= 195.0f) {
-                                daytime = daytime + time_change_rate;
+                                daytime = daytime + time_change_rate * DELTA_TIME;
                             }
                         }
 
@@ -1564,7 +1564,7 @@ void dScnKy_env_light_c::setDaytime() {
                     #endif
                 }
             } else {
-                dark_daytime += time_change_rate;
+                dark_daytime += time_change_rate * DELTA_TIME;
                 if ((u32)dark_daytime >= 360.0f) {
                     darktime_week++;
                     dark_daytime = 0.0f;
@@ -1593,7 +1593,7 @@ void dScnKy_env_light_c::setDaytime() {
         daytime = 345.0f;
         break;
     case 7:
-        daytime += time_change_rate;
+        daytime += time_change_rate * DELTA_TIME;
         if ((u32)daytime >= 360.0f) {
             daytime = 0.0f;
             mDate++;
@@ -2106,14 +2106,14 @@ void dScnKy_env_light_c::setLight_palno_get(u8* prev_envr_id_p, u8* next_envr_id
 
             if (g_env_light.mColPatMode == 0) {
                 if (pselect_p->change_rate > 0.0f) {
-                    *pattern_ratio_p += (1.0f / 30) / pselect_p->change_rate;
+                    *pattern_ratio_p += (DELTA_TIME / 30) / pselect_p->change_rate;
                 }
 
                 // pattern change rate is faster in hyrule field
                 if (strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0 &&
                     *prev_pat_p == *next_pat_p)
                 {
-                    *pattern_ratio_p += (1.0f / 15);
+                    *pattern_ratio_p += (DELTA_TIME / 15);
                 }
 
                 if (*pattern_ratio_p >= 1.0f) {
