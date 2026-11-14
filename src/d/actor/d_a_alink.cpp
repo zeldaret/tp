@@ -4205,7 +4205,12 @@ int daAlink_c::createHeap() {
         return 0;
     }
 
+#if PLATFORM_PC
+    // increased size for Link models with extra joints
+    int sp38 = 128;
+#else
     int sp38 = 40;
+#endif
     J3DTransformInfo* sp1C = JKR_NEW_ARRAY(J3DTransformInfo, sp38);
     if (sp1C == NULL) {
         return 0;
