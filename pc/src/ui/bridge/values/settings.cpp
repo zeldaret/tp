@@ -6,18 +6,6 @@
 
 namespace cr::ui::bridge {
     namespace {
-        const char *unitText(OptionUnit unit) {
-            switch (unit) {
-                case OptionUnit::Percent:
-                    return "%";
-                case OptionUnit::Times:
-                    return "x";
-                case OptionUnit::None:
-                    return "";
-            }
-            return "";
-        }
-
         std::optional<Json> optionJson(const MenuOption &option) {
             if (option.target == MenuTarget::Native)
                 return std::nullopt;
@@ -52,7 +40,7 @@ namespace cr::ui::bridge {
                     item["min"] = settingToJson(option.sliderMin);
                     item["max"] = settingToJson(option.sliderMax);
                     item["step"] = settingToJson(option.sliderStep);
-                    item["unit"] = unitText(option.unit);
+                    item["unit"] = option.unitSuffix();
                     return item;
                 default:
                     return std::nullopt;

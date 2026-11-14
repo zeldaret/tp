@@ -63,8 +63,6 @@ struct MenuOption {
     RebindSource rebindSource = RebindSource::Any;
 
     void (*onChange)(float newVal) = nullptr;
-    int  (*validate)(float rawVal) = nullptr;
-    bool (*visible)()              = nullptr;
 
     std::string actionText = "";
 
@@ -99,16 +97,12 @@ struct MenuOption {
         float cur = fvaluePtr ? *fvaluePtr : static_cast<float>(*valuePtr);
         float v = cur + static_cast<float>(dir) * sliderStep;
 
-        if (validate) {
-            v = static_cast<float>(validate(v));
-        } else {
-            if (sliderStep > 0.0f) {
-                const float steps = std::round((v - sliderMin) / sliderStep);
-                v = sliderMin + steps * sliderStep;
-            }
-            if (v < sliderMin) v = sliderMin;
-            if (v > sliderMax) v = sliderMax;
+        if (sliderStep > 0.0f) {
+            const float steps = std::round((v - sliderMin) / sliderStep);
+            v = sliderMin + steps * sliderStep;
         }
+        if (v < sliderMin) v = sliderMin;
+        if (v > sliderMax) v = sliderMax;
 
         if (fvaluePtr) *fvaluePtr = v;
         else           *valuePtr  = static_cast<int>(std::lround(v));
@@ -137,7 +131,7 @@ struct MenuOption {
     [[nodiscard]] const char* labelAt(int step) const {
         switch (type) {
             case OptionType::Toggle: {
-                const bool on = boolPtr && *boolPtr;
+                const bool on = boolPtr ? *boolPtr : valuePtr ? *valuePtr != 0 : false;
                 return (step % 2 == 0 ? on : !on) ? "On" : "Off";
             }
             case OptionType::Cycle: {
@@ -153,6 +147,18 @@ struct MenuOption {
 
     [[nodiscard]] const char* currentLabel() const {
         return labelAt(0);
+    }
+
+    [[nodiscard]] const char* unitSuffix() const {
+        switch (unit) {
+            case OptionUnit::Percent:
+                return "%";
+            case OptionUnit::Times:
+                return "x";
+            case OptionUnit::None:
+                return "";
+        }
+        return "";
     }
 
     [[nodiscard]] const void* valueAddress() const {
@@ -184,8 +190,6 @@ struct MenuOption {
         int    rebindAction    = -1;
         int    rebindSlot      = 0;
         void (*onChange)(float newVal) = nullptr;
-        int  (*validate)(float rawVal) = nullptr;
-        bool (*visible)()              = nullptr;
     };
 
     MenuOption(Init i)
@@ -195,7 +199,7 @@ struct MenuOption {
         , sliderMin(i.sliderMin), sliderMax(i.sliderMax), sliderStep(i.sliderStep)
         , valuePtr(i.valuePtr), fvaluePtr(i.fvaluePtr), boolPtr(i.boolPtr)
         , unit(i.unit), confirmOnChange(i.confirmOnChange), target(i.target)
-        , onChange(i.onChange), validate(i.validate), visible(i.visible), actionText(i.actionText)
+        , onChange(i.onChange), actionText(i.actionText)
     {}
 };
 
@@ -214,17 +218,6 @@ struct MenuCategory {
 
     MenuCategory(const char* label, const char* description, std::vector<MenuItem> contents, MenuTarget target = MenuTarget::Both)
         : label(label), description(description), contents(std::move(contents)), target(target) {}
-
-    template<typename T>
-    void forEach(auto&& fn) const {
-        for (const auto& item : contents) {
-            if (auto* v = std::get_if<T>(&item)) fn(*v);
-        }
-    }
-
-    const MenuOption& optionAt(int idx) const {
-        return std::get<MenuOption>(contents[idx]);
-    }
 };
 
 namespace cr::settings {

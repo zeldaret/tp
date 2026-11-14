@@ -1495,14 +1495,7 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
     char buf[48];
 
     switch (opt->type) {
-        case OptionType::Toggle: {
-            bool on = opt->boolPtr  ? *opt->boolPtr
-                    : opt->valuePtr ? (*opt->valuePtr != 0)
-                    : false;
-            for (int j = 0; j < 2; j++)
-                mpValueTb[slot][j]->setString(0x40, on ? "On" : "Off");
-            break;
-        }
+        case OptionType::Toggle:
         case OptionType::Cycle: {
             const char* lbl = opt->currentLabel();
             for (int j = 0; j < 2; j++)
@@ -1539,19 +1532,10 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
                         while (end > dot + 1 && *end == '0')
                             *end-- = '\0';
                     }
-                    if (opt->unit == OptionUnit::Times) {
-                        strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->unit == OptionUnit::Percent) {
-                        strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
-                    }
                 } else {
                     snprintf(buf, sizeof(buf), "%d", static_cast<int>(val));
-                    if (opt->unit == OptionUnit::Times) {
-                        strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->unit == OptionUnit::Percent) {
-                        strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
-                    }
                 }
+                strncat(buf, opt->unitSuffix(), sizeof(buf) - strlen(buf) - 1);
 
                 for (int j = 0; j < 2; j++)
                     mpValueTb[slot][j]->setString(0x40, buf);

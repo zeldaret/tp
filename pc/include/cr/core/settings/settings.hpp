@@ -3,7 +3,6 @@
 #ifndef CR_CORE_SETTINGS_SETTINGS_HPP
 #define CR_CORE_SETTINGS_SETTINGS_HPP
 
-#include <cstdint>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -11,23 +10,18 @@
 #include <vector>
 
 namespace cr::settings {
-    enum class Kind : uint8_t {
-        Bool,
-        Int,
-        Float,
-        String,
-    };
-
     using Value = std::variant<bool, int, float, std::string>;
+
+    using Target = std::variant<bool *, int *, float *, std::string *>;
 
     struct Entry {
         std::string id;
         std::string category;
-        Kind kind;
-        void *target;
-        bool bounded = false;
-        float minValue = 0.0f;
-        float maxValue = 0.0f;
+        Target target;
+
+        const void *address() const {
+            return std::visit([](auto *pointer) -> const void * { return pointer; }, target);
+        }
     };
 
     using Listener = std::function<void(const Entry &)>;
