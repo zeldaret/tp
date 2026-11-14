@@ -557,6 +557,16 @@ int classFindAny(lua_State *L) {
     return 1;
 }
 
+int classFindName(lua_State *L) {
+    const auto id = luaL_checknumber(L, 1);
+    fopAc_ac_c *actor = cr::mod::gameReady() ? fopAcM_SearchByName(id) : nullptr; // see f_pc_name.h for list of all name IDs
+    if (actor == nullptr)
+        lua_pushnil(L);
+    else
+        lua_pushlightuserdata(L, actor);
+    return 1;
+}
+
 int classIdOf(lua_State *L) {
     void *p = cr::mod::lua::checkPointer(L, 1, "ActorClass.id_of");
     const fpc_ProcID id = cr::mod::api::ActorClassManager::instance().getId(static_cast<fopAc_ac_c *>(p));
@@ -2584,6 +2594,7 @@ int openCourageApiActorClass(lua_State *L) {
     lua::setFunction(L, "find", classFind);
     lua::setFunction(L, "delete", classDelete);
     lua::setFunction(L, "find_any", classFindAny);
+    lua::setFunction(L, "find_any_name", classFindName);
     lua::setFunction(L, "id_of", classIdOf);
     lua::setFunction(L, "state", classState);
     lua::setFunction(L, "hit", classHit);
