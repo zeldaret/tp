@@ -332,6 +332,8 @@ int main(int argc, char *argv[]) {
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 
+    cr::rf::initCard();
+
 #if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
     if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
         cr::ui::setup::begin();
@@ -376,7 +378,6 @@ int main(int argc, char *argv[]) {
 
     cr::input::Initialize();
     cr::discord::init();
-    cr::rf::initCard();
     cr::mod::init();
 
     cr::texpack::init();
