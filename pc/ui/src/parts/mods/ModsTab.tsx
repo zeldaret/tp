@@ -6,7 +6,6 @@ import type { TModsPacksTabProps } from "@/types/modsPacks";
 import { useMenuKeys, useModList, useToast, useUiScale } from "@/hooks";
 import { useModCommands } from "@/hooks/mods/useModCommands";
 import { useModsFocus } from "@/hooks/mods/useModsFocus";
-import { ButtonRow } from "@/components/buttons/ButtonRow";
 import { Toast } from "@/components/panels/Toast";
 import { ModsPacksFrame } from "@/parts/modsPacks/ModsPacksFrame";
 import { modsPacksLayout } from "@/parts/modsPacks/modsPacksLayout";
@@ -19,17 +18,17 @@ import { confirmBackLegend } from "@/components/buttons/prompts";
 
 const listLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Toggle" },
-  { key: EMenuKey.Extra, label: "Move" },
+  { key: EMenuKey.Extra, label: "Load Order" },
   { key: EMenuKey.Back, label: "Back" },
 ];
 
 const pickedLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Place" },
-  { key: EMenuKey.Back, label: "Cancel" },
+  { key: EMenuKey.Back, label: "Reset" },
 ];
 
 function modsLegend(focus: TModsFocus): readonly TLegendEntry[] {
-  if (focus.picked) return pickedLegend;
+  if (focus.moving) return pickedLegend;
   if (focus.zone === EModsZone.List && focus.mod) return listLegend;
 
   return confirmBackLegend;
@@ -66,26 +65,29 @@ export function ModsTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTab
           mods={mods}
           focus={zone === EModsZone.List || picked ? index : -1}
           pickedId={picked?.id ?? null}
+          moving={focus.moving}
           onHover={focus.focusRow}
           onPress={focus.focusRow}
           onToggle={focus.toggle}
-          onMove={focus.nudge}
+          onShift={focus.shift}
+          onDragStart={focus.dragStart}
+          onDragTo={focus.dragTo}
+          onDragEnd={focus.dragEnd}
           onOpenFolder={commands.openFolder}
         />
       )}
       {source && !mod && <ModsAbout layout={layout} />}
-      {mod && <ModDetail layout={layout} mod={mod} order={index + 1} total={mods.length} picked={picked !== null} />}
       {mod && (
-        <ButtonRow
-          box={layout.actions}
-          buttons={[{ label: picked ? "Place Here" : "Change Load Order", disabled: !focus.canMove }]}
-          buttonWidth={layout.actions.width}
-          height={layout.actions.height}
-          gap={0}
-          font={layout.buttonFont}
-          focus={zone === EModsZone.Actions ? 0 : null}
-          onFocus={() => focus.focusZone(EModsZone.Actions)}
-          onPress={focus.pressAction}
+        <ModDetail
+          layout={layout}
+          mod={mod}
+          order={index + 1}
+          total={mods.length}
+          moving={focus.moving}
+          canMove={focus.canMove}
+          onToggle={() => focus.toggle(index)}
+          onToggleMove={focus.toggleMove}
+          onCancelMove={focus.cancelMove}
         />
       )}
       <Toast toast={toast} />

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
 import { EModsZone } from "@/types/mods";
@@ -7,12 +8,9 @@ import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
 
 function modsZones(modCount: number): TZone<EModsZone>[] {
-  const hasMods = modCount > 0;
-
   return [
     { id: EModsZone.Head, count: 1, down: EModsZone.List },
-    { id: EModsZone.List, count: Math.max(1, modCount), vertical: true, up: EModsZone.Head, right: hasMods ? EModsZone.Actions : undefined },
-    { id: EModsZone.Actions, count: 1, left: EModsZone.List, up: EModsZone.Head },
+    { id: EModsZone.List, count: Math.max(1, modCount), vertical: true, up: EModsZone.Head },
   ];
 }
 
@@ -21,6 +19,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   const move = useMoveMode(source);
   const mods = move.items;
   const picked = move.picked;
+  const [dragging, setDragging] = useState(false);
   const zones = useZoneFocus(modsZones(mods.length), EModsZone.List);
   const index = picked ? move.index : zones.indexOf(EModsZone.List);
   const mod = mods[index];
@@ -47,26 +46,12 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     move.shift(delta);
   };
 
-  const nudge = (from: number, delta: number): void => {
-    const entry = mods[from];
-    const to = from + delta;
-    if (picked) {
-      if (from === index) shift(delta);
-      return;
-    }
-    if (!entry || to < 0 || to >= mods.length) return;
-
-    move.reorder(from, to);
-    zones.focus(EModsZone.List, to);
-    commands.move(entry, to);
-  };
-
-  const pickUp = (): void => {
-    if (!mod || !canMove) return;
+  const pickUp = (row: number): void => {
+    if (!mods[row] || !canMove) return;
 
     sound.click();
-    move.start(index);
-    zones.focus(EModsZone.List, index);
+    move.start(row);
+    zones.focus(EModsZone.List, row);
   };
 
   const drop = (): void => {
@@ -76,22 +61,38 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     commands.placed(picked, move.index);
     zones.focus(EModsZone.List, move.index);
     move.place();
+    setDragging(false);
   };
 
-  const cancelPick = (): void => {
+  const cancelMove = (): void => {
     sound.click();
     zones.focus(EModsZone.List, move.startIndex);
     move.cancel();
   };
 
-  const pressAction = (): void => {
+  const toggleMove = (): void => {
     if (picked) drop();
-    else pickUp();
+    else pickUp(index);
+  };
+
+  const dragStart = (row: number): void => {
+    if (picked || !canMove) return;
+
+    setDragging(true);
+    move.start(row);
+    zones.focus(EModsZone.List, row);
+  };
+
+  const dragTo = (row: number): void => {
+    if (dragging) move.moveTo(row);
+  };
+
+  const dragEnd = (): void => {
+    if (dragging) drop();
   };
 
   const confirm = (): void => {
     if (zones.zone === EModsZone.Head) commands.openFolder();
-    else if (zones.zone === EModsZone.Actions) pressAction();
     else if (mod) toggle(index);
     else commands.openFolder();
   };
@@ -103,14 +104,34 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   };
 
   const handleKey = (key: EMenuKey): void => {
+    if (dragging) return;
+
     if (key === EMenuKey.Back) {
-      if (picked) cancelPick();
+      if (picked) cancelMove();
       else zones.focus(EModsZone.List);
     } else if (picked) pickedKey(key);
     else if (key === EMenuKey.Confirm) confirm();
-    else if (key === EMenuKey.Extra && zones.zone !== EModsZone.Head) pickUp();
+    else if (key === EMenuKey.Extra && zones.zone === EModsZone.List) pickUp(index);
     else zones.move(key);
   };
 
-  return { mods, zone: zones.zone, index, mod, picked, canMove, focusZone, focusRow, toggle, nudge, pressAction, handleKey };
+  return {
+    mods,
+    zone: zones.zone,
+    index,
+    mod,
+    picked,
+    moving: picked !== null && !dragging,
+    canMove,
+    focusZone,
+    focusRow,
+    toggle,
+    shift,
+    toggleMove,
+    cancelMove,
+    dragStart,
+    dragTo,
+    dragEnd,
+    handleKey,
+  };
 }

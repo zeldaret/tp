@@ -12,14 +12,32 @@ export interface IInstalledListProps {
   mods: readonly TMod[];
   focus: number;
   pickedId: string | null;
+  moving: boolean;
   onHover: (index: number) => void;
   onPress: (index: number) => void;
   onToggle: (index: number) => void;
-  onMove: (index: number, delta: number) => void;
+  onShift: (delta: number) => void;
+  onDragStart: (index: number) => void;
+  onDragTo: (index: number) => void;
+  onDragEnd: () => void;
   onOpenFolder: () => void;
 }
 
-export function InstalledList({ layout, mods, focus, pickedId, onHover, onPress, onToggle, onMove, onOpenFolder }: IInstalledListProps) {
+export function InstalledList({
+  layout,
+  mods,
+  focus,
+  pickedId,
+  moving,
+  onHover,
+  onPress,
+  onToggle,
+  onShift,
+  onDragStart,
+  onDragTo,
+  onDragEnd,
+  onOpenFolder,
+}: IInstalledListProps) {
   const { px } = useUiScale();
 
   if (mods.length === 0) {
@@ -50,20 +68,25 @@ export function InstalledList({ layout, mods, focus, pickedId, onHover, onPress,
             <ModRow
               key={mod.id}
               mod={mod}
-              order={index + 1}
+              index={index}
               width={rowWidth}
               height={layout.rowHeight}
+              pitch={layout.rowHeight + layout.rowGap}
               font={layout.rowFont}
               selected={focus === index}
               picked={pickedId === mod.id}
-              dim={pickedId !== null && pickedId !== mod.id}
+              moving={moving && pickedId === mod.id}
+              dim={moving && pickedId !== mod.id}
               canUp={index > 0}
               canDown={index < mods.length - 1}
               view={view}
               onHover={() => onHover(index)}
               onPress={() => onPress(index)}
               onToggle={() => onToggle(index)}
-              onMove={(delta) => onMove(index, delta)}
+              onShift={onShift}
+              onDragStart={() => onDragStart(index)}
+              onDragTo={onDragTo}
+              onDragEnd={onDragEnd}
             />
           ))
         }

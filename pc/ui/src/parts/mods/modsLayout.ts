@@ -1,7 +1,7 @@
 import type { TUiScale } from "@/types/engine";
 import type { TBox } from "@/types/layout";
 import type { TModsLayout } from "@/types/mods";
-import { snapBox, takeBottom, takeTop } from "@/engine/boxes";
+import { snapBox, takeTop } from "@/engine/boxes";
 import { panelBody } from "@/utils/panels/panelBody";
 
 export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
@@ -17,7 +17,6 @@ export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
   const listWidth = Math.round((rest.width - sideGap) * 0.6);
   const list = snapBox({ left: rest.left, top: rest.top, width: listWidth, height: rest.height });
   const side = snapBox({ left: rest.left + listWidth + sideGap, top: rest.top, width: rest.width - listWidth - sideGap, height: rest.height });
-  const [detail, actions] = takeBottom(side, buttonHeight, px(18));
   const body = panelBody(ui, list, false);
 
   return {
@@ -27,8 +26,7 @@ export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
     list,
     listBody: { left: 0, top: 0, width: body.width, height: body.height },
     side,
-    detail,
-    actions,
+    detail: side,
     rowHeight: px(88),
     rowGap: px(8),
     rowFont: px(22),

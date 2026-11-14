@@ -16,10 +16,14 @@ export interface IModDetailProps {
   mod: TMod;
   order: number;
   total: number;
-  picked: boolean;
+  moving: boolean;
+  canMove: boolean;
+  onToggle: () => void;
+  onToggleMove: () => void;
+  onCancelMove: () => void;
 }
 
-export function ModDetail({ layout, mod, order, total, picked }: IModDetailProps) {
+export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle, onToggleMove, onCancelMove }: IModDetailProps) {
   const { px } = useUiScale();
   const hints = layout.detail.height >= px(480);
   const showFolder = layout.detail.height >= px(520);
@@ -39,17 +43,17 @@ export function ModDetail({ layout, mod, order, total, picked }: IModDetailProps
       <Parchment.Text>{mod.description}</Parchment.Text>
       {mod.error && <Parchment.Text tone={EParchmentTone.Note}>{mod.error}</Parchment.Text>}
       {mod.needsRestart && <Parchment.Text tone={EParchmentTone.Note}>Takes effect after restarting the game</Parchment.Text>}
-      {picked && <Parchment.Text tone={EParchmentTone.Note}>Moving. Mods lower in the list load later and win over earlier ones.</Parchment.Text>}
+      {moving && <Parchment.Text tone={EParchmentTone.Note}>Moving. Mods lower in the list load later and win over earlier ones.</Parchment.Text>}
       <Parchment.Footer>
         {showFolder && (
           <Parchment.Row label="FOLDER" tone={EParchmentTone.Mono}>
             {mod.rootPath}
           </Parchment.Row>
         )}
-        {hints && !picked && <Parchment.Hint action={EMenuKey.Confirm} label={mod.enabled ? "DISABLE MOD" : "ENABLE MOD"} />}
-        {hints && !picked && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" />}
-        {hints && picked && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" />}
-        {hints && picked && <Parchment.Hint action={EMenuKey.Back} label="CANCEL MOVE" />}
+        {hints && !moving && <Parchment.Hint action={EMenuKey.Confirm} label={mod.enabled ? "DISABLE MOD" : "ENABLE MOD"} onPress={onToggle} />}
+        {hints && !moving && canMove && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" onPress={onToggleMove} />}
+        {hints && moving && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" onPress={onToggleMove} />}
+        {hints && moving && <Parchment.Hint action={EMenuKey.Back} label="RESET" onPress={onCancelMove} />}
       </Parchment.Footer>
     </Parchment>
   );

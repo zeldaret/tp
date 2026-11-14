@@ -33,13 +33,23 @@ export function useMoveMode<TItem extends { id: string }>(source: TItem[] | null
     setDraft({ ...draft, items: moveItem(items, index, index + delta) });
   };
 
+  const moveTo = (position: number): void => {
+    setDraft((current) => {
+      if (!current?.pickedId) return current;
+
+      const from = current.items.findIndex((item) => item.id === current.pickedId);
+      const to = Math.max(0, Math.min(position, current.items.length - 1));
+      if (from === to) return current;
+
+      return { ...current, items: moveItem(current.items, from, to) };
+    });
+  };
+
   const place = (): void => {
     if (draft) setDraft({ ...draft, pickedId: null });
   };
 
   const cancel = (): void => setDraft(null);
 
-  const reorder = (from: number, to: number): void => setDraft({ items: moveItem(items, from, to), pickedId: null, startIndex: to });
-
-  return { items, picked, index, startIndex: draft?.startIndex ?? -1, start, shift, place, cancel, reorder };
+  return { items, picked, index, startIndex: draft?.startIndex ?? -1, start, shift, moveTo, place, cancel };
 }

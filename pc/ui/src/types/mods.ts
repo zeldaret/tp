@@ -23,7 +23,6 @@ export type TMod = {
 export enum EModsZone {
   Head = "head",
   List = "list",
-  Actions = "actions",
 }
 
 export type TModsLayout = {
@@ -34,7 +33,6 @@ export type TModsLayout = {
   listBody: TBox;
   side: TBox;
   detail: TBox;
-  actions: TBox;
   rowHeight: number;
   rowGap: number;
   rowFont: number;
@@ -56,11 +54,16 @@ export type TModsFocus = {
   index: number;
   mod: TMod | undefined;
   picked: TMod | null;
+  moving: boolean;
   canMove: boolean;
   focusZone: (zone: EModsZone) => void;
   focusRow: (index: number) => void;
   toggle: (index: number) => void;
-  nudge: (from: number, delta: number) => void;
-  pressAction: () => void;
+  shift: (delta: number) => void;
+  toggleMove: () => void;
+  cancelMove: () => void;
+  dragStart: (index: number) => void;
+  dragTo: (index: number) => void;
+  dragEnd: () => void;
   handleKey: (key: EMenuKey) => void;
 };

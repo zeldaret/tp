@@ -6,15 +6,16 @@ import { useParchmentScale } from "./parchmentScale";
 export interface IParchmentHintProps {
   action: TPromptKey | readonly TPromptKey[];
   label: string;
+  onPress?: () => void;
 }
 
-export function ParchmentHint({ action, label }: IParchmentHintProps) {
+export function ParchmentHint({ action, label, onPress }: IParchmentHintProps) {
   const { px } = useUiScale();
   const { smallFont, glyph } = useParchmentScale();
   const actions: readonly TPromptKey[] = Array.isArray(action) ? action : [action];
 
   return (
-    <box className="parchmentHint">
+    <box className="parchmentHint" onClick={onPress}>
       {actions.map((key, position) => (
         <box key={key} className="parchmentHintGlyph" style={{ marginLeft: position > 0 ? px(6) : 0 }}>
           <PromptGlyph action={key} size={glyph} />

@@ -5,7 +5,7 @@ export type TMoveMode<TItem> = {
   startIndex: number;
   start: (index: number) => void;
   shift: (delta: number) => void;
+  moveTo: (index: number) => void;
   place: () => void;
   cancel: () => void;
-  reorder: (from: number, to: number) => void;
 };
