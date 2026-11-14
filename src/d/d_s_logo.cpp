@@ -37,7 +37,9 @@
 
 #if PLATFORM_PC
 #include "cr/utility/log.hpp"
+#if CR_UI_CREACT
 #include "cr/ui/saves.hpp"
+#endif
 #include "cr/core/render/render.hpp"
 #include "cr/core/game_version.hpp"
 CR_FILENAME_LOGGER();
@@ -788,7 +790,7 @@ void dScnLogo_c::dvdWaitDraw() {
 
 void dScnLogo_c::nextSceneChange() {
     if (!mDoRst::isReset()) {
-        #if PLATFORM_PC
+        #if PLATFORM_PC && CR_UI_CREACT
         if (cr::ui::saves::startPendingLoad(this))
             return;
         #endif
@@ -1237,9 +1239,14 @@ int dScnLogo_c::create() {
     #endif
 
 #if PLATFORM_PC
-    if (Config::enhancements.intro_skip.value || cr::ui::saves::hasPendingLoad()) {
+    if (Config::enhancements.intro_skip.value) {
         mExecCommand = EXEC_DVD_WAIT;
     }
+    #if CR_UI_CREACT
+    if (cr::ui::saves::hasPendingLoad()) {
+        mExecCommand = EXEC_DVD_WAIT;
+    }
+    #endif
 #endif
 
     mDoRst::offReset();

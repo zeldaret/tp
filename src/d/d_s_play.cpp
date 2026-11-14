@@ -57,7 +57,9 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/core/render/render.hpp"
+#if CR_UI_CREACT
 #include "cr/ui/saves.hpp"
+#endif
 
 #if RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
 #include "cr/debug/dev/save_states.hpp"
@@ -1103,7 +1105,7 @@ void dScnPly_c::offReset() {
 }
 
 static int phase_00(dScnPly_c* i_this) {
-    #if PLATFORM_PC
+    #if PLATFORM_PC && CR_UI_CREACT
     if (fpcM_GetName(i_this) == fpcNm_PLAY_SCENE_e) {
         cr::ui::saves::applyPendingLoad();
     }
