@@ -7,5 +7,5 @@ export function usePlayTime(): TPlayTime | null {
   const bridge = useAppBridge();
   const query = useBridgeQuery(bridge, EBridgeQuery.GamePlayTime);
 
-  return query.data as TPlayTime ?? null;
+  return query.data ?? null;
 }
