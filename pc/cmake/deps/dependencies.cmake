@@ -205,16 +205,18 @@ endif()
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/modding.cmake)
 
-if(NOT TARGET miniz)
-    CPMAddPackage(
-        NAME miniz
-        GITHUB_REPOSITORY richgel999/miniz
-        VERSION 3.0.2
-        OPTIONS
-            "BUILD_EXAMPLES OFF"
-            "BUILD_FUZZERS OFF"
-            "BUILD_TESTS OFF"
-            "INSTALL_PROJECT OFF"
-    )
+if(CR_UI_CREACT)
+    if(NOT TARGET miniz)
+        CPMAddPackage(
+            NAME miniz
+            GITHUB_REPOSITORY richgel999/miniz
+            VERSION 3.0.2
+            OPTIONS
+                "BUILD_EXAMPLES OFF"
+                "BUILD_FUZZERS OFF"
+                "BUILD_TESTS OFF"
+                "INSTALL_PROJECT OFF"
+        )
+    endif()
+    target_link_libraries(courage PRIVATE miniz)
 endif()
-target_link_libraries(courage PRIVATE miniz)
