@@ -93,15 +93,40 @@ static std::string resolveCustomStagePath(const char* path) {
     return customPath;
 }
 
+// Heaps are sized for the stock archives, a mod can use an archive that is bigger than the stock one
+// so we allow it to outgrow the base heap
+static void* allocModArchive(JKRHeap*& target, u32 size, const char* path) {
+    JKRHeap* candidates[] = {
+        target,
+        (JKRHeap*)mDoExt_getArchiveHeap(),
+        (JKRHeap*)mDoExt_getGameHeap(),
+        JKRGetSystemHeap(),
+    };
+    for (JKRHeap* candidate : candidates) {
+        if (!candidate)
+            continue;
+        void* buffer = JKRAllocFromHeap(candidate, size, 32);
+        if (!buffer)
+            continue;
+        if (candidate != target) {
+            LOG_WARN("modded archive {} ({} bytes) does not fit its heap ({} bytes free, largest block {}), using another heap",
+                     path, size, target->getTotalFreeSize(), target->getFreeSize());
+            target = candidate;
+        }
+        return buffer;
+    }
+    return nullptr;
+}
+
 static JKRArchive* mountOverrideArchive(const char* path, JKRHeap* heap) {
     const cr::mod::overrides::Bytes bytes = cr::mod::overrides::load(path ? path : "");
     if (!bytes || bytes->size() < 0x40)
         return nullptr;
 
     JKRHeap* target = heap ? heap : JKRGetCurrentHeap();
-    void* buffer = JKRAllocFromHeap(target, (u32)bytes->size(), 32);
+    void* buffer = allocModArchive(target, (u32)bytes->size(), path);
     if (!buffer) {
-        LOG_WARN("no room for the modded archive {}, mounting the original", path);
+        LOG_WARN("no room for the modded archive {} ({} bytes) in any heap, mounting the original", path, bytes->size());
         return nullptr;
     }
     memcpy(buffer, bytes->data(), bytes->size());
