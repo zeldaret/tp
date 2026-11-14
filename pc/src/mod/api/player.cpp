@@ -191,10 +191,24 @@ namespace cr::mod {
             setBoolean(L, "is_wolf", daPy_py_c::checkNowWolf() != 0);
             return 1;
         }
+        int eyeGaze(lua_State *L) {
+            fopAc_ac_c *player = linkActor();
+            daAlink_c *link = player ? static_cast<daAlink_c *>(player) : nullptr;
+            if (!link || !link->field_0x2180[0] || !link->field_0x2180[1] || daPy_py_c::checkNowWolf()) {
+                lua_pushnil(L);
+                return 1;
+            }
+            lua_createtable(L, 0, 4);
+            setBoolean(L, "active", daAlink_matAnm_c::getEyeMoveFlg());
+            setNumber(L, "x_left", *link->field_0x2180[0]->getNowOffsetXP());
+            setNumber(L, "x_right", *link->field_0x2180[1]->getNowOffsetXP());
+            setNumber(L, "y", *link->field_0x2180[0]->getNowOffsetYP());
+            return 1;
+        }
     }
 
     int openCouragePlayer(lua_State *L) {
-        lua_createtable(L, 0, 15);
+        lua_createtable(L, 0, 16);
         lua::setFunction(L, "get_hearts", getHearts);
         lua::setFunction(L, "set_hearts", setHearts);
         lua::setFunction(L, "get_max_hearts", getMaxHearts);
@@ -210,6 +224,7 @@ namespace cr::mod {
         lua::setFunction(L, "attention", attention);
         lua::setFunction(L, "combat_state", combatState);
         lua::setFunction(L, "facing", facing);
+        lua::setFunction(L, "eye_gaze", eyeGaze);
         lua_setreadonly(L, -1, true);
         return 1;
     }
