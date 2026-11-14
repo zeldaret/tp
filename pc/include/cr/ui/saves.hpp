@@ -27,6 +27,8 @@ namespace cr::ui::saves {
 
     bool startPendingLoad(scene_class *scene);
 
+    void applyPendingLoad();
+
     bool deleteFile(std::string_view id);
 } // namespace cr::ui::saves
 

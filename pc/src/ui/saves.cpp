@@ -699,8 +699,6 @@ namespace cr::ui::saves {
     }
 
     void tickPendingLoad() {
-        if (sPendingLoad.requested && fpcM_SearchByName(fpcNm_PLAY_SCENE_e))
-            sPendingLoad = {};
         if (!sPendingLoad.active || phase() != Phase::Game || mDoRst::isReset() || fopOvlpM_IsPeek())
             return;
         base_process_class *opening = fpcM_SearchByName(fpcNm_OPENING_SCENE_e);
@@ -724,9 +722,15 @@ namespace cr::ui::saves {
         }
         if (!fopScnM_ChangeReq(scene, fpcNm_PLAY_SCENE_e, 0, 5))
             return false;
-        sPendingLoad = {.requested = true};
-        startCardSlot(slot);
+        sPendingLoad = {.requested = true, .slot = slot};
         return true;
+    }
+
+    void applyPendingLoad() {
+        if (!sPendingLoad.requested)
+            return;
+        startCardSlot(sPendingLoad.slot);
+        sPendingLoad = {};
     }
 
     bool deleteFile(std::string_view id) {

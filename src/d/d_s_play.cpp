@@ -57,6 +57,7 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/ui/saves.hpp"
 
 #if RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
 #include "cr/debug/dev/save_states.hpp"
@@ -1102,6 +1103,12 @@ void dScnPly_c::offReset() {
 }
 
 static int phase_00(dScnPly_c* i_this) {
+    #if PLATFORM_PC
+    if (fpcM_GetName(i_this) == fpcNm_PLAY_SCENE_e) {
+        cr::ui::saves::applyPendingLoad();
+    }
+    #endif
+
     if (!i_this->resetGame()) {
         return cPhs_INIT_e;
     }
