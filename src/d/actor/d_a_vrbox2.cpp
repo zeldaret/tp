@@ -272,6 +272,7 @@ static int daVrbox2_color_set(vrbox2_class* i_this) {
         sp0C = dKyw_get_wind_vec();
         var_f29 = temp_f30 * 0.0005f * (wind_pow + 0.3f);
     }
+    var_f29 *= drawDelta();
 
     modelData = i_this->mpKumoModel->getModelData();
     material_0 = modelData->getMaterialNodePointer(0);
