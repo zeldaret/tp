@@ -11,6 +11,7 @@
 #include "cr/mod/api/j2d.hpp"
 #include "cr/mod/api/layout.hpp"
 #include "cr/mod/api/res_redirect.hpp"
+#include "cr/mod/api/game_events.hpp"
 #include "cr/mod/api/shaders.hpp"
 #include "cr/mod/api/stage.hpp"
 #include "cr/mod/context.hpp"
@@ -65,6 +66,7 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.ActorClass", openCourageApiActorClass);
         petrichor::luau_register_module("Courage.Model", openCourageApiModel);
         petrichor::luau_register_module("Courage.Microphone", api::openCourageMicrophone);
+        petrichor::luau_register_module("Courage.GameEvents", api::openCourageGameEvents);
 
         api::AttachmentManager::instance().install();
         api::AnimationManager::instance().install();
