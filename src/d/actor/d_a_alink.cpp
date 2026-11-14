@@ -2740,10 +2740,10 @@ void daAlink_c::setHatAngle() {
         }
 
         s16 sp8 = 1500.0f + (4060.0f * var_f30);
-        field_0x3064 += sp8;
+        field_0x3064 = wrapAngle(field_0x3064 + sp8 * DELTA_TIME);
 
         for (i = 0; i < 3; i++) {
-            field_0x3066[i] = var_f25 * cM_deg2s(((i + 1) * 4)) * cM_scos((field_0x3064 - ((i + 3) * sp8)));
+            field_0x3066[i] = var_f25 * cM_deg2s(((i + 1) * 4)) * cM_scos(((s16)field_0x3064 - ((i + 3) * sp8)));
         }
 
         field_0x34c8 = spA8;
