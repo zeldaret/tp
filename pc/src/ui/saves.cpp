@@ -18,8 +18,7 @@ CR_FILENAME_LOGGER();
 #include "m_Do/m_Do_Reset.h"
 #include "m_Do/m_Do_audio.h"
 
-#include <rapidjson/stringbuffer.h>
-#include <rapidjson/writer.h>
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <array>
@@ -38,7 +37,7 @@ namespace cr::ui::saves {
     namespace {
         namespace fs = std::filesystem;
 
-        using JsonWriter = rapidjson::Writer<rapidjson::StringBuffer>;
+        using Json = nlohmann::json;
 
         constexpr std::string_view kExtension = ".gci";
         constexpr std::string_view kDefaultCardId = "gczelda2";
@@ -471,90 +470,48 @@ namespace cr::ui::saves {
             return buffer;
         }
 
-        void writeString(JsonWriter &writer, std::string_view value) {
-            writer.String(value.data(), static_cast<rapidjson::SizeType>(value.size()));
+        Json optionalText(bool present, const std::string &value) {
+            return present ? Json(value) : Json(nullptr);
         }
 
-        void writeSlot(JsonWriter &writer, size_t index, const SlotInfo &slot) {
-            writer.StartObject();
-            writer.Key("index");
-            writer.Uint(static_cast<unsigned>(index));
-            writer.Key("empty");
-            writer.Bool(!slot.used);
-            writer.Key("name");
-            if (slot.used)
-                writeString(writer, slot.name);
-            else
-                writer.Null();
-            writer.Key("horseName");
-            if (slot.used)
-                writeString(writer, slot.horseName);
-            else
-                writer.Null();
-            writer.Key("location");
-            if (slot.used && slot.location)
-                writeString(writer, *slot.location);
-            else
-                writer.Null();
-            writer.Key("hours");
-            writer.Double(slot.used ? slot.hours : 0.0);
-            writer.Key("rupees");
-            writer.Int(slot.used ? slot.rupees : 0);
-            writer.Key("hearts");
-            writer.Int(slot.used ? slot.hearts : 0);
-            writer.Key("heartPieces");
-            writer.Int(slot.heartPieces);
-            writer.Key("fusedShadows");
-            writer.Int(slot.fusedShadows);
-            writer.Key("mirrorShards");
-            writer.Int(slot.mirrorShards);
-            writer.Key("poeSouls");
-            writer.Int(slot.poeSouls);
-            writer.Key("gear");
-            writer.StartArray();
-            for (std::string_view key: slot.gear)
-                writeString(writer, key);
-            writer.EndArray();
-            writer.Key("equipped");
-            writer.StartArray();
-            for (std::string_view key: slot.equipped)
-                writeString(writer, key);
-            writer.EndArray();
-            writer.Key("collectModel");
+        Json slotJson(size_t index, const SlotInfo &slot) {
+            Json model = nullptr;
             if (slot.used && slot.model) {
-                writer.StartObject();
-                writer.Key("model");
-                writer.String(slot.model->kind == collectModel::Kind::Mirror ? "mirror" : "fusedShadow");
-                writer.Key("pieces");
-                writer.Int(slot.model->pieces);
-                writer.EndObject();
-            } else {
-                writer.Null();
+                model = {
+                    {"model", slot.model->kind == collectModel::Kind::Mirror ? "mirror" : "fusedShadow"},
+                    {"pieces", slot.model->pieces},
+                };
             }
-            writer.Key("lastPlayedISO");
-            if (slot.used && slot.lastPlayed > 0)
-                writeString(writer, isoUtc(slot.lastPlayed));
-            else
-                writer.Null();
-            writer.EndObject();
+
+            return {
+                {"index", index},
+                {"empty", !slot.used},
+                {"name", optionalText(slot.used, slot.name)},
+                {"horseName", optionalText(slot.used, slot.horseName)},
+                {"location", slot.used && slot.location ? Json(*slot.location) : Json(nullptr)},
+                {"hours", slot.used ? slot.hours : 0.0},
+                {"rupees", slot.used ? slot.rupees : 0},
+                {"hearts", slot.used ? slot.hearts : 0},
+                {"heartPieces", slot.heartPieces},
+                {"fusedShadows", slot.fusedShadows},
+                {"mirrorShards", slot.mirrorShards},
+                {"poeSouls", slot.poeSouls},
+                {"gear", slot.gear},
+                {"equipped", slot.equipped},
+                {"collectModel", model},
+                {"lastPlayedISO", slot.used && slot.lastPlayed > 0 ? Json(isoUtc(slot.lastPlayed)) : Json(nullptr)},
+            };
         }
 
-        void writeFiles(JsonWriter &writer, const std::vector<CardInfo> &cards) {
-            writer.StartArray();
+        Json filesJson(const std::vector<CardInfo> &cards) {
+            Json files = Json::array();
             for (const CardInfo &card: cards) {
-                writer.StartObject();
-                writer.Key("id");
-                writeString(writer, card.id);
-                writer.Key("filename");
-                writeString(writer, card.id + std::string(kExtension));
-                writer.Key("slots");
-                writer.StartArray();
-                for (size_t i = 0; i < card.slots.size(); i++)
-                    writeSlot(writer, i, card.slots[i]);
-                writer.EndArray();
-                writer.EndObject();
+                Json slots = Json::array();
+                for (size_t index = 0; index < card.slots.size(); index++)
+                    slots.push_back(slotJson(index, card.slots[index]));
+                files.push_back({{"id", card.id}, {"filename", card.id + std::string(kExtension)}, {"slots", std::move(slots)}});
             }
-            writer.EndArray();
+            return files;
         }
 
         bool setActiveSave(const std::string &id) {
@@ -613,11 +570,8 @@ namespace cr::ui::saves {
         }
 
         void publish(std::vector<CardInfo> cards) {
-            rapidjson::StringBuffer buffer;
-            JsonWriter writer(buffer);
             sCards = std::move(cards);
-            writeFiles(writer, sCards);
-            sListJson = buffer.GetString();
+            sListJson = filesJson(sCards).dump(-1, ' ', false, Json::error_handler_t::replace);
         }
     } // namespace
 

@@ -16,8 +16,7 @@ CR_FILENAME_LOGGER();
 
 #include <SDL3/SDL.h>
 
-#include <rapidjson/stringbuffer.h>
-#include <rapidjson/writer.h>
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -35,15 +34,8 @@ namespace cr::ui {
         }
 
         std::string menuOpenEventJson(std::string_view screen) {
-            rapidjson::StringBuffer buffer;
-            rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
-            writer.StartObject();
-            writer.Key("type");
-            writer.String("menu/open");
-            writer.Key("screen");
-            writer.String(screen.data(), static_cast<rapidjson::SizeType>(screen.size()));
-            writer.EndObject();
-            return buffer.GetString();
+            const nlohmann::json event = {{"type", "menu/open"}, {"screen", screen}};
+            return event.dump();
         }
 
         bool isEscapeEvent(const SDL_Event *ev, std::uint32_t toggleKey) {

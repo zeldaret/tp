@@ -183,9 +183,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 if(CR_UI_CREACT)
     target_link_libraries(courage PRIVATE creact ZLIB::ZLIB)
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
-    target_include_directories(courage PRIVATE
-        ${rapidjson_SOURCE_DIR}/include
-        ${nlohmann_json_SOURCE_DIR}/include)
+    target_include_directories(courage PRIVATE ${nlohmann_json_SOURCE_DIR}/include)
 
     if(TARGET cr_creact_ui_dist)
         add_dependencies(courage cr_creact_ui_dist)
