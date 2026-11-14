@@ -94,13 +94,13 @@ void dMsgScrnArrow_c::arwAnimeMove() {
         mpDot_c->hide();
     }
 
-    mBckFrame += 1.0f;
+    mBckFrame += DELTA_TIME;
     if (mBckFrame >= (f32)mpBck->getFrameMax()) {
         mBckFrame -= (f32)mpBck->getFrameMax();
     }
     mpBck->setFrame(mBckFrame);
 
-    mBpkFrame += 1.0f;
+    mBpkFrame += DELTA_TIME;
     if (mBpkFrame >= (f32)mpBpk->getFrameMax()) {
         mBpkFrame -= (f32)mpBpk->getFrameMax();
     }
@@ -127,7 +127,7 @@ void dMsgScrnArrow_c::dotAnimeMove() {
         mpDot_c->show();
     }
 
-    mBpkFrame += 1.0f;
+    mBpkFrame += DELTA_TIME;
     if (mBpkFrame >= (f32)mpBpk->getFrameMax()) {
         mBpkFrame -= (f32)mpBpk->getFrameMax();
     }

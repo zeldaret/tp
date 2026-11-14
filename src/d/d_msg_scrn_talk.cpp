@@ -407,7 +407,7 @@ void dMsgScrnTalk_c::drawSelf() {
                     }
                 }
                 if (field_0x35c[i] > 0) {
-                    field_0x35c[i]--;
+                    field_0x35c[i] -= drawDelta();
                 } else {
                     mpLight_c->draw(
                         &mCharInfoPtr[i].field_0x14, mCharInfoPtr[i].field_0x00, mCharInfoPtr[i].field_0x04,

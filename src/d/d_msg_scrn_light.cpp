@@ -208,7 +208,7 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
 #if PLATFORM_PC
         if (!cr::interp::isReplayDraw()) {
 #endif
-        *i_anmFrame += 1.0f;
+        *i_anmFrame += drawDelta();
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
         }
@@ -231,7 +231,7 @@ void dMsgScrnLight_c::draw(f32* i_anmFrame, f32 i_posX, f32 i_posY, f32 i_scaleX
 #if PLATFORM_PC
         if (!cr::interp::isReplayDraw()) {
 #endif
-        *i_anmFrame += i_anmRate;
+        *i_anmFrame += i_anmRate * drawDelta();
 
         if (*i_anmFrame >= mpBck->getFrameMax()) {
             *i_anmFrame = 0.0f;
