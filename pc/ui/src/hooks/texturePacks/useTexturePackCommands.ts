@@ -5,7 +5,7 @@ import { EToastTone } from "@/types/toast";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useUiSound } from "@/hooks";
 
-export function useTexturePackCommands(enabled: boolean, showToast: TShowToast): TTexturePackCommands {
+export function useTexturePackCommands(showToast: TShowToast): TTexturePackCommands {
   const bridge = useAppBridge();
   const sound = useUiSound();
 
@@ -19,12 +19,6 @@ export function useTexturePackCommands(enabled: boolean, showToast: TShowToast):
     sound.click();
     bridge.dispatch({ type: EDispatchType.TexturePacksRescan });
     showToast("Texture packs reloaded", EToastTone.Success);
-  };
-
-  const togglePower = (): void => {
-    sound.click();
-    bridge.dispatch({ type: EDispatchType.TexturePacksEnable, enabled: !enabled });
-    showToast(enabled ? "All texture packs turned off" : "Texture packs turned back on", enabled ? EToastTone.Info : EToastTone.Success);
   };
 
   const togglePack = (pack: TTexturePack): void => {
@@ -42,5 +36,5 @@ export function useTexturePackCommands(enabled: boolean, showToast: TShowToast):
     showToast(`${pack.name} moved to position ${index + 1}`, EToastTone.Success);
   };
 
-  return { openFolder, reload, togglePower, togglePack, movePack, placed };
+  return { openFolder, reload, togglePack, movePack, placed };
 }

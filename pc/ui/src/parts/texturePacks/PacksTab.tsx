@@ -1,4 +1,5 @@
 import { EMenuKey } from "@/types/input";
+import type { TRowButton } from "@/types/buttons";
 import type { TLegendEntry } from "@/types/input";
 import type { TModsPacksTabProps } from "@/types/modsPacks";
 import { ETexturePacksZone } from "@/types/texturePacks";
@@ -6,12 +7,11 @@ import type { TTexturePacksFocus } from "@/types/texturePacks";
 import { useMenuKeys, useTexturePacks, useToast, useUiScale } from "@/hooks";
 import { useTexturePackCommands } from "@/hooks/texturePacks/useTexturePackCommands";
 import { useTexturePacksFocus } from "@/hooks/texturePacks/useTexturePacksFocus";
-import { FrameButton } from "@/components/buttons/FrameButton";
+import { ButtonRow } from "@/components/buttons/ButtonRow";
 import { Toast } from "@/components/panels/Toast";
 import { ModsPacksFrame } from "@/parts/modsPacks/ModsPacksFrame";
 import { modsPacksLayout } from "@/parts/modsPacks/modsPacksLayout";
 import { confirmBackLegend } from "@/components/buttons/prompts";
-import { PackActions } from "./PackActions";
 import { PackDetail } from "./PackDetail";
 import { PackPreview } from "./PackPreview";
 import { PacksAbout } from "./PacksAbout";
@@ -19,21 +19,22 @@ import { PacksEmpty } from "./PacksEmpty";
 import { PacksList } from "./PacksList";
 import { PacksSummary } from "./PacksSummary";
 import { texturePacksLayout } from "./texturePacksLayout";
-import "./packsTab.css";
 
 const listLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Toggle" },
-  { key: EMenuKey.Extra, label: "Move" },
+  { key: EMenuKey.Extra, label: "Load Order" },
   { key: EMenuKey.Back, label: "Back" },
 ];
 
 const pickedLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Place" },
-  { key: EMenuKey.Back, label: "Cancel" },
+  { key: EMenuKey.Back, label: "Reset" },
 ];
 
+const headButtons: readonly TRowButton[] = [{ label: "Reload Packs" }, { label: "Open Packs Folder" }];
+
 function packsLegend(focus: TTexturePacksFocus): readonly TLegendEntry[] {
-  if (focus.picked) return pickedLegend;
+  if (focus.moving) return pickedLegend;
   if (focus.zone === ETexturePacksZone.List && focus.pack) return listLegend;
 
   return confirmBackLegend;
@@ -45,7 +46,7 @@ export function PacksTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTa
   const state = useTexturePacks();
   const [toast, showToast] = useToast();
   const allEnabled = state?.enabled ?? true;
-  const commands = useTexturePackCommands(allEnabled, showToast);
+  const commands = useTexturePackCommands(showToast);
   const focus = useTexturePacksFocus(state?.packs ?? null, commands);
   const { packs, zone, index, button, pack, picked } = focus;
 
@@ -61,17 +62,17 @@ export function PacksTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTa
       {state && (
         <>
           <PacksSummary box={layout.head} packs={state} />
-          <box className="packsTabFolder" style={{ left: layout.folder.left, top: layout.folder.top }}>
-            <FrameButton
-              width={layout.folder.width}
-              height={layout.folder.height}
-              font={layout.buttonFont}
-              label="Open Packs Folder"
-              selected={zone === ETexturePacksZone.Head}
-              onHover={() => focus.focusZone(ETexturePacksZone.Head)}
-              onPress={commands.openFolder}
-            />
-          </box>
+          <ButtonRow
+            box={layout.headActions}
+            buttons={headButtons}
+            buttonWidth={layout.headButtonWidth}
+            height={layout.headActions.height}
+            gap={layout.buttonGap}
+            font={layout.buttonFont}
+            focus={zone === ETexturePacksZone.Head ? button : null}
+            onFocus={(next) => focus.focusZone(ETexturePacksZone.Head, next)}
+            onPress={focus.runHeadAction}
+          />
           {pack ? (
             <PacksList
               layout={layout}
@@ -79,29 +80,36 @@ export function PacksTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTa
               allEnabled={allEnabled}
               focus={zone === ETexturePacksZone.List || picked ? index : -1}
               pickedId={picked?.id ?? null}
+              moving={focus.moving}
               onFocus={focus.focusRow}
               onToggle={focus.togglePack}
+              onShift={focus.shift}
+              onDragStart={focus.dragStart}
+              onDragTo={focus.dragTo}
+              onDragEnd={focus.dragEnd}
             />
           ) : (
             <PacksEmpty
               layout={layout}
               focus={zone === ETexturePacksZone.List ? button : null}
               onFocus={(next) => focus.focusZone(ETexturePacksZone.List, next)}
-              onPress={focus.runAction}
+              onPress={focus.runEmptyAction}
             />
           )}
           {!pack && <PacksAbout box={layout.side} />}
-          {pack && <PackPreview box={layout.preview} pack={pack} enabled={pack.enabled && allEnabled} />}
-          {pack && <PackDetail box={layout.detail} pack={pack} rank={index + 1} total={packs.length} allEnabled={allEnabled} picked={picked !== null} />}
+          {pack?.preview && <PackPreview box={layout.preview} pack={pack} enabled={pack.enabled && allEnabled} />}
           {pack && (
-            <PackActions
-              layout={layout}
+            <PackDetail
+              box={pack.preview ? layout.detailBelowPreview : layout.side}
+              pack={pack}
+              rank={index + 1}
+              total={packs.length}
               allEnabled={allEnabled}
-              moving={picked !== null}
+              moving={focus.moving}
               canMove={focus.canMove}
-              focus={zone === ETexturePacksZone.Actions ? button : null}
-              onFocus={(next) => focus.focusZone(ETexturePacksZone.Actions, next)}
-              onPress={focus.runAction}
+              onToggle={() => focus.togglePack(index)}
+              onToggleMove={focus.toggleMove}
+              onCancelMove={focus.cancelMove}
             />
           )}
         </>

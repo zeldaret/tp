@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
 import { EModsZone } from "@/types/mods";
@@ -19,7 +18,6 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   const move = useMoveMode(source);
   const mods = move.items;
   const picked = move.picked;
-  const [dragging, setDragging] = useState(false);
   const zones = useZoneFocus(modsZones(mods.length), EModsZone.List);
   const index = picked ? move.index : zones.indexOf(EModsZone.List);
   const mod = mods[index];
@@ -61,7 +59,6 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     commands.placed(picked, move.index);
     zones.focus(EModsZone.List, move.index);
     move.place();
-    setDragging(false);
   };
 
   const cancelMove = (): void => {
@@ -78,17 +75,16 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   const dragStart = (row: number): void => {
     if (picked || !canMove) return;
 
-    setDragging(true);
-    move.start(row);
+    move.startDrag(row);
     zones.focus(EModsZone.List, row);
   };
 
   const dragTo = (row: number): void => {
-    if (dragging) move.moveTo(row);
+    if (move.dragging) move.moveTo(row);
   };
 
   const dragEnd = (): void => {
-    if (dragging) drop();
+    if (move.dragging) drop();
   };
 
   const confirm = (): void => {
@@ -104,7 +100,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   };
 
   const handleKey = (key: EMenuKey): void => {
-    if (dragging) return;
+    if (move.dragging) return;
 
     if (key === EMenuKey.Back) {
       if (picked) cancelMove();
@@ -121,7 +117,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     index,
     mod,
     picked,
-    moving: picked !== null && !dragging,
+    moving: picked !== null && !move.dragging,
     canMove,
     focusZone,
     focusRow,

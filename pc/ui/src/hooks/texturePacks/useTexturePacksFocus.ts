@@ -1,22 +1,20 @@
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
-import { EEmptyPacksAction, ETexturePackAction, ETexturePacksZone } from "@/types/texturePacks";
+import { EEmptyPacksAction, EPacksHeadAction, ETexturePacksZone } from "@/types/texturePacks";
 import type { TTexturePack, TTexturePackCommands, TTexturePacksFocus } from "@/types/texturePacks";
 import { useUiSound } from "@/hooks";
 import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
 
+const headButtonCount = 2;
 const emptyButtonCount = 2;
-const actionButtonCount = 3;
 
 function packsZones(packCount: number): TZone<ETexturePacksZone>[] {
-  const head: TZone<ETexturePacksZone> = { id: ETexturePacksZone.Head, count: 1, down: ETexturePacksZone.List };
-  if (packCount === 0) return [head, { id: ETexturePacksZone.List, count: emptyButtonCount, up: ETexturePacksZone.Head }];
-
   return [
-    head,
-    { id: ETexturePacksZone.List, count: packCount, vertical: true, up: ETexturePacksZone.Head, right: ETexturePacksZone.Actions },
-    { id: ETexturePacksZone.Actions, count: actionButtonCount, left: ETexturePacksZone.List, up: ETexturePacksZone.List },
+    { id: ETexturePacksZone.Head, count: headButtonCount, down: ETexturePacksZone.List },
+    packCount === 0
+      ? { id: ETexturePacksZone.List, count: emptyButtonCount, up: ETexturePacksZone.Head }
+      : { id: ETexturePacksZone.List, count: packCount, vertical: true, up: ETexturePacksZone.Head },
   ];
 }
 
@@ -52,12 +50,12 @@ export function useTexturePacksFocus(source: TTexturePack[] | null, commands: TT
     move.shift(delta);
   };
 
-  const pickUp = (): void => {
-    if (!pack || !canMove) return;
+  const pickUp = (row: number): void => {
+    if (!packs[row] || !canMove) return;
 
     sound.click();
-    move.start(index);
-    zones.focus(ETexturePacksZone.List, index);
+    move.start(row);
+    zones.focus(ETexturePacksZone.List, row);
   };
 
   const drop = (): void => {
@@ -69,29 +67,45 @@ export function useTexturePacksFocus(source: TTexturePack[] | null, commands: TT
     move.place();
   };
 
-  const cancelPick = (): void => {
+  const cancelMove = (): void => {
     sound.click();
     zones.focus(ETexturePacksZone.List, move.startIndex);
     move.cancel();
   };
 
-  const runAction = (action: number): void => {
-    if (!pack) {
-      if (action === EEmptyPacksAction.OpenFolder) commands.openFolder();
-      else commands.reload();
-    } else if (action === ETexturePackAction.Order) {
-      if (picked) drop();
-      else pickUp();
-    } else if (action === ETexturePackAction.Power) {
-      commands.togglePower();
-    } else {
-      commands.reload();
-    }
+  const toggleMove = (): void => {
+    if (picked) drop();
+    else pickUp(index);
+  };
+
+  const dragStart = (row: number): void => {
+    if (picked || !canMove) return;
+
+    move.startDrag(row);
+    zones.focus(ETexturePacksZone.List, row);
+  };
+
+  const dragTo = (row: number): void => {
+    if (move.dragging) move.moveTo(row);
+  };
+
+  const dragEnd = (): void => {
+    if (move.dragging) drop();
+  };
+
+  const runHeadAction = (action: number): void => {
+    if (action === EPacksHeadAction.Reload) commands.reload();
+    else commands.openFolder();
+  };
+
+  const runEmptyAction = (action: number): void => {
+    if (action === EEmptyPacksAction.OpenFolder) commands.openFolder();
+    else commands.reload();
   };
 
   const confirm = (): void => {
-    if (zones.zone === ETexturePacksZone.Head) commands.openFolder();
-    else if (zones.zone === ETexturePacksZone.Actions || !pack) runAction(button);
+    if (zones.zone === ETexturePacksZone.Head) runHeadAction(button);
+    else if (!pack) runEmptyAction(button);
     else togglePack(index);
   };
 
@@ -102,14 +116,37 @@ export function useTexturePacksFocus(source: TTexturePack[] | null, commands: TT
   };
 
   const handleKey = (key: EMenuKey): void => {
+    if (move.dragging) return;
+
     if (key === EMenuKey.Back) {
-      if (picked) cancelPick();
+      if (picked) cancelMove();
       else zones.focus(ETexturePacksZone.List);
     } else if (picked) pickedKey(key);
     else if (key === EMenuKey.Confirm) confirm();
-    else if (key === EMenuKey.Extra && pack && zones.zone !== ETexturePacksZone.Head) pickUp();
+    else if (key === EMenuKey.Extra && pack && zones.zone === ETexturePacksZone.List) pickUp(index);
     else zones.move(key);
   };
 
-  return { packs, zone: zones.zone, index, button, pack, picked, canMove, focusZone, focusRow, togglePack, runAction, handleKey };
+  return {
+    packs,
+    zone: zones.zone,
+    index,
+    button,
+    pack,
+    picked,
+    moving: picked !== null && !move.dragging,
+    canMove,
+    focusZone,
+    focusRow,
+    togglePack,
+    runHeadAction,
+    runEmptyAction,
+    shift,
+    toggleMove,
+    cancelMove,
+    dragStart,
+    dragTo,
+    dragEnd,
+    handleKey,
+  };
 }

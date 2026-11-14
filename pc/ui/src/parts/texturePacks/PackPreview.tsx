@@ -21,18 +21,7 @@ export function PackPreview({ box, pack, enabled }: IPackPreviewProps) {
   return (
     <box className="packPreview" style={{ left: box.left, top: box.top, width: box.width, height: box.height, borderWidth: border, borderRadius: px(10) }}>
       <box key={pack.id} className="packPreviewStage" style={{ ...stage, borderRadius: px(5) }}>
-        {pack.preview ? (
-          <image className="packPreviewImage" src={`texturepacks/${pack.id}/preview.png`} style={{ width: stage.width, height: stage.height }} />
-        ) : (
-          <box className="packPreviewCenter" style={{ width: stage.width, height: stage.height }}>
-            <text className="packPreviewTitle" style={{ fontSize: titleFont }}>
-              {pack.name}
-            </text>
-            <text className="packPreviewSub" style={{ fontSize: subFont, marginTop: px(6) }}>
-              Add a preview.png to this pack's folder to show it here
-            </text>
-          </box>
-        )}
+        <image className="packPreviewImage" src={`texturepacks/${pack.id}/preview.png`} style={{ width: stage.width, height: stage.height }} />
         {/* workaround. creact doesnt support grayscale yet :( */}
         {!enabled && (
           <box className="packPreviewCenter packPreviewOff" style={{ width: stage.width, height: stage.height }}>

@@ -1,21 +1,3 @@
-@keyframes modRowBobUp {
-  from {
-    transform: translateY(0px);
-  }
-  to {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes modRowBobDown {
-  from {
-    transform: translateY(0px);
-  }
-  to {
-    transform: translateY(5px);
-  }
-}
-
 .modRow {
   position: relative;
   display: flex;
@@ -25,29 +7,9 @@
   z-index: 1;
 }
 
-.modRowGrab {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
 .modRowToggle {
   position: absolute;
   display: flex;
-}
-
-.modRowArrow {
-  position: absolute;
-  display: flex;
-  pointer-events: auto;
-}
-
-.modRowArrowUp {
-  animation: modRowBobUp 700ms ease-in-out 0s infinite alternate both;
-}
-
-.modRowArrowDown {
-  animation: modRowBobDown 700ms ease-in-out 0s infinite alternate both;
 }
 
 .modRowBody {

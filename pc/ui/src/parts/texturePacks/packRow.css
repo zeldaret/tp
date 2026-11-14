@@ -1,8 +1,21 @@
 .packRow {
+  position: relative;
+  display: flex;
+}
+
+.packRowMoving {
+  z-index: 1;
+}
+
+.packRowToggle {
+  position: absolute;
   display: flex;
 }
 
 .packRowBody {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -60,4 +73,3 @@
   color: rgba(234, 225, 198, 0.62);
   white-space: nowrap;
 }
-

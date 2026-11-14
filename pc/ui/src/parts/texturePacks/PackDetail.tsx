@@ -19,10 +19,14 @@ export interface IPackDetailProps {
   rank: number;
   total: number;
   allEnabled: boolean;
-  picked: boolean;
+  moving: boolean;
+  canMove: boolean;
+  onToggle: () => void;
+  onToggleMove: () => void;
+  onCancelMove: () => void;
 }
 
-export function PackDetail({ box, pack, rank, total, allEnabled, picked }: IPackDetailProps) {
+export function PackDetail({ box, pack, rank, total, allEnabled, moving, canMove, onToggle, onToggleMove, onCancelMove }: IPackDetailProps) {
   const { px } = useUiScale();
   const roomy = box.height > px(400);
 
@@ -34,13 +38,13 @@ export function PackDetail({ box, pack, rank, total, allEnabled, picked }: IPack
       <Parchment.Row label="PRIORITY">{priorityText(rank, total)}</Parchment.Row>
       <Parchment.Row label="STATUS">{!pack.enabled ? "Turned off" : allEnabled ? "Active" : "On"}</Parchment.Row>
       <Parchment.Divider />
-      <Parchment.Text>{picked ? "Moving" : "When two packs replace the same texture, the one higher in the list wins."}</Parchment.Text>
+      <Parchment.Text>{moving ? "Moving" : "When two packs replace the same texture, the one higher in the list wins."}</Parchment.Text>
       {roomy && (
         <Parchment.Footer>
-          {!picked && <Parchment.Hint action={EMenuKey.Confirm} label={pack.enabled ? "TURN PACK OFF" : "TURN PACK ON"} />}
-          {!picked && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" />}
-          {picked && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" />}
-          {picked && <Parchment.Hint action={EMenuKey.Back} label="CANCEL MOVE" />}
+          {!moving && <Parchment.Hint action={EMenuKey.Confirm} label={pack.enabled ? "TURN PACK OFF" : "TURN PACK ON"} onPress={onToggle} />}
+          {!moving && canMove && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" onPress={onToggleMove} />}
+          {moving && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" onPress={onToggleMove} />}
+          {moving && <Parchment.Hint action={EMenuKey.Back} label="RESET" onPress={onCancelMove} />}
         </Parchment.Footer>
       )}
     </Parchment>

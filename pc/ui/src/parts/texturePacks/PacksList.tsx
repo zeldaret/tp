@@ -9,11 +9,29 @@ export interface IPacksListProps {
   allEnabled: boolean;
   focus: number;
   pickedId: string | null;
+  moving: boolean;
   onFocus: (index: number) => void;
   onToggle: (index: number) => void;
+  onShift: (delta: number) => void;
+  onDragStart: (index: number) => void;
+  onDragTo: (index: number) => void;
+  onDragEnd: () => void;
 }
 
-export function PacksList({ layout, packs, allEnabled, focus, pickedId, onFocus, onToggle }: IPacksListProps) {
+export function PacksList({
+  layout,
+  packs,
+  allEnabled,
+  focus,
+  pickedId,
+  moving,
+  onFocus,
+  onToggle,
+  onShift,
+  onDragStart,
+  onDragTo,
+  onDragEnd,
+}: IPacksListProps) {
   return (
     <Panel box={layout.list}>
       <List box={layout.listBody} gap={layout.rowGap}>
@@ -22,17 +40,26 @@ export function PacksList({ layout, packs, allEnabled, focus, pickedId, onFocus,
             <PackRow
               key={pack.id}
               pack={pack}
-              rank={index + 1}
+              index={index}
               width={rowWidth}
               height={layout.rowHeight}
+              pitch={layout.rowHeight + layout.rowGap}
               font={layout.rowFont}
               allEnabled={allEnabled}
               selected={focus === index}
               picked={pickedId === pack.id}
+              moving={moving && pickedId === pack.id}
+              dim={moving && pickedId !== pack.id}
+              canUp={index > 0}
+              canDown={index < packs.length - 1}
               view={view}
               onHover={() => onFocus(index)}
               onPress={() => onFocus(index)}
               onToggle={() => onToggle(index)}
+              onShift={onShift}
+              onDragStart={() => onDragStart(index)}
+              onDragTo={onDragTo}
+              onDragEnd={onDragEnd}
             />
           ))
         }

@@ -6,6 +6,7 @@ type TDraft<TItem> = {
   items: TItem[];
   pickedId: string | null;
   startIndex: number;
+  dragging: boolean;
 };
 
 const noItems: never[] = [];
@@ -24,7 +25,12 @@ export function useMoveMode<TItem extends { id: string }>(source: TItem[] | null
 
   const start = (position: number): void => {
     const item = items[position];
-    if (item) setDraft({ items, pickedId: item.id, startIndex: position });
+    if (item) setDraft({ items, pickedId: item.id, startIndex: position, dragging: false });
+  };
+
+  const startDrag = (position: number): void => {
+    const item = items[position];
+    if (item) setDraft({ items, pickedId: item.id, startIndex: position, dragging: true });
   };
 
   const shift = (delta: number): void => {
@@ -46,10 +52,22 @@ export function useMoveMode<TItem extends { id: string }>(source: TItem[] | null
   };
 
   const place = (): void => {
-    if (draft) setDraft({ ...draft, pickedId: null });
+    if (draft) setDraft({ ...draft, pickedId: null, dragging: false });
   };
 
   const cancel = (): void => setDraft(null);
 
-  return { items, picked, index, startIndex: draft?.startIndex ?? -1, start, shift, moveTo, place, cancel };
+  return {
+    items,
+    picked,
+    index,
+    startIndex: draft?.startIndex ?? -1,
+    dragging: picked !== null && (draft?.dragging ?? false),
+    start,
+    startDrag,
+    shift,
+    moveTo,
+    place,
+    cancel,
+  };
 }
