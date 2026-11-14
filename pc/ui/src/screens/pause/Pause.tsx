@@ -131,12 +131,7 @@ export function Pause() {
     else if (entry?.key === EPauseItem.Exit) bridge.dispatch({ type: EDispatchType.GameExit });
   };
 
-  const pressMain = (entry: TPauseEntry): void => {
-    if (moreOpen) closeMore();
-    else activate(entry);
-  };
-
-  const pressBottom = (entry: TPauseEntry): void => {
+  const press = (entry: TPauseEntry): void => {
     if (!moreOpen) activate(entry);
   };
 
@@ -188,7 +183,7 @@ export function Pause() {
                   selected={isFocused(EPauseZone.Main, index)}
                   delay={firstSlabDelayMS + index * staggerMS}
                   onHover={() => hover({ zone: EPauseZone.Main, index })}
-                  onPress={() => pressMain(entry)}
+                  onPress={() => press(entry)}
                 />
               );
             })}
@@ -206,7 +201,7 @@ export function Pause() {
                   delay={firstSlabDelayMS + (pauseMainItems.length + index) * staggerMS}
                   frameScale={bottomFrameScale}
                   onHover={() => hover({ zone: EPauseZone.Bottom, index })}
-                  onPress={() => pressBottom(entry)}
+                  onPress={() => press(entry)}
                 />
               );
             })}
