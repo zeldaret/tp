@@ -1304,7 +1304,7 @@ static void dmcalc(mg_fish_class* i_this) {
         z = trans[0].z - trans[-1].z + sp08.z * mult * DELTA_TIME;
         yaw = (s16)cM_atan2s(x, z);
         pitch = -cM_atan2s(y, JMAFastSqrt(x * x + z * z));
-        yawOffset = cM_ssin(i_this->jointYaws2[1] + i * -yawScalar2) * yawOffsetScalar2 * yawOffsetScalar1;
+        yawOffset = cM_ssin(i_this->jointYaws2[1] + i * -yawScalar2) * yawOffsetScalar2 * yawOffsetScalar1 * DELTA_TIME;
         yaw += yawOffset;
         yawOffsetScalar1 *= yawScalar1;
         cMtx_YrotS(*calc_mtx, yaw);
