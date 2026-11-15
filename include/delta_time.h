@@ -21,6 +21,14 @@ inline float drawDelta() {
 #endif
 }
 
+inline bool reachedThisTick(float timer, float mark) {
+    return timer <= mark && timer + DELTA_TIME > mark;
+}
+
+inline bool crossedEvery(float counter, float interval) {
+    return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
+}
+
 inline float wrapAngle(float angle) {
     if (angle >= 32768.0f) {
         angle -= 65536.0f;

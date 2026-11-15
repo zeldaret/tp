@@ -152,7 +152,7 @@ static void sm2_delete(e_sm2_class* i_this) {
     } else {
         i_this->action = ACTION_ROOF;
         i_this->mode = 0;
-        i_this->timers[0] = 30.0f + cM_rndF(60.0f);
+        i_this->timers[0] = (s16)(30.0f + cM_rndF(60.0f));
         actor->current.pos = actor->home.pos;
         i_this->color_alpha = 1.0f;
         i_this->field_0x6b0 = 1.0f;
@@ -245,9 +245,9 @@ static void normal_move(e_sm2_class* i_this) {
         if (i_this->timers[0] == 0) {
             if (i_this->field_0x6a8 == 0) {
                 i_this->mCurrentAngleYTarget = cM_rndF(65536.0f);
-                i_this->timers[0] = 23.0f + cM_rndF(3.0f);
+                i_this->timers[0] = (s16)(23.0f + cM_rndF(3.0f));
             } else {
-                i_this->timers[0] = 8.0f + cM_rndF(3.0f);
+                i_this->timers[0] = (s16)(8.0f + cM_rndF(3.0f));
             }
 
             i_this->mCurrentAngleYTargetStep = 0;
@@ -271,14 +271,14 @@ static void normal_move(e_sm2_class* i_this) {
             }
 
             if (i_this->field_0x6a8 == 0) {
-                i_this->timers[0] = 23.0f + cM_rndF(3.0f);
+                i_this->timers[0] = (s16)(23.0f + cM_rndF(3.0f));
             } else {
                 s16 sp8 = actor->current.angle.y - i_this->mCurrentAngleYTarget;
                 if (sp8 < 0x1000 && sp8 > -0x1000 && i_this->dist_to_pl < (400.0f + (100.0f * i_this->size))) {
                     i_this->action = ACTION_ATTACK;
                     i_this->mode = 0;
                 } else {
-                    i_this->timers[0] = 8.0f + cM_rndF(3.0f);
+                    i_this->timers[0] = (s16)(8.0f + cM_rndF(3.0f));
                 }
             }
         }
@@ -294,7 +294,7 @@ static void normal_move(e_sm2_class* i_this) {
     f32 target = 0.65f + TREG_F(7) + (actor->speedF * (0.03f + TREG_F(9)));
     cLib_addCalc2(&i_this->field_0x830, target, 0.1f, (0.02f * speed_step) + TREG_F(8));
 
-    if (!l_HIO.merge_OFF && (i_this->counter & 7) == 0 && i_this->sizetype < 4 && i_this->combine_off_timer == 0 && !fopAcM_CheckCondition(actor, 4)) {
+    if (!l_HIO.merge_OFF && crossedEvery(i_this->counter, 8.0f) && i_this->sizetype < 4 && i_this->combine_off_timer == 0 && !fopAcM_CheckCondition(actor, 4)) {
         e_sm2_class* pother = (e_sm2_class*)fpcM_Search(s_s_sub, i_this);
         if (pother != NULL) {
             i_this->action = ACTION_COMBINE;
@@ -350,14 +350,14 @@ static void attack(e_sm2_class* i_this) {
         }
         break;
     case 2:
-        if (i_this->timers[0] == 1) {
+        if (reachedThisTick(i_this->timers[0], 1.0f)) {
             i_this->field_0x82c = 8.0f + BREG_F(11);
         }
 
         if (actor->speedF < 1.0f) {
             i_this->action = ACTION_NORMAL_MOVE;
             i_this->mode = 0;
-            i_this->timers[0] = cM_rndF(20.0f);
+            i_this->timers[0] = (s16)(cM_rndF(20.0f));
         }
         break;
     case 10:
@@ -398,7 +398,7 @@ static s8 combine(e_sm2_class* i_this) {
     if (combine_actor == NULL || combine_actor->action != ACTION_COMBINE) {
         i_this->action = ACTION_NORMAL_MOVE;
         i_this->mode = 0;
-        i_this->timers[0] = 20.0f + cM_rndF(20.0f);
+        i_this->timers[0] = (s16)(20.0f + cM_rndF(20.0f));
         return cc_co_ON;
     }
 
@@ -418,7 +418,7 @@ static s8 combine(e_sm2_class* i_this) {
     switch (i_this->mode) {
     case 0:
         if (i_this->timers[0] == 0) {
-            i_this->timers[0] = 8.0f + cM_rndF(3.0f);
+            i_this->timers[0] = (s16)(8.0f + cM_rndF(3.0f));
             i_this->mode = 1;
         }
         break;
@@ -428,7 +428,7 @@ static s8 combine(e_sm2_class* i_this) {
 
         if (i_this->timers[0] == 0) {
             i_this->mode = 0;
-            i_this->timers[0] = 8.0f + cM_rndF(3.0f);
+            i_this->timers[0] = (s16)(8.0f + cM_rndF(3.0f));
         }
         break;
     case 5:
@@ -506,13 +506,13 @@ static s8 roof(e_sm2_class* i_this) {
         if (i_this->field_0x5b8 != 0) {
             if (dComIfGs_isSwitch(i_this->field_0x5b8, fopAcM_GetRoomNo(actor))) {
                 i_this->mode = 2;
-                i_this->timers[0] = 2.0f + cM_rndF(50.0f);
+                i_this->timers[0] = (s16)(2.0f + cM_rndF(50.0f));
                 i_this->timers[1] = i_this->timers[0] + 50;
             }
         } else if (fopAcM_searchPlayerDistanceXZ(actor) < (100.0f * i_this->field_0x5b6)) {
             i_this->mode = 2;
             if (strcmp(dComIfGp_getStartStageName(), "D_SB07") == 0) {
-                i_this->timers[0] = 2.0f + cM_rndF(50.0f);
+                i_this->timers[0] = (s16)(2.0f + cM_rndF(50.0f));
             } else {
                 i_this->timers[0] = 2;
             }
@@ -523,7 +523,7 @@ static s8 roof(e_sm2_class* i_this) {
         actor->speed.y = 0.0f;
         actor->current.pos.y = 10.0f + actor->home.pos.y + KREG_F(1) + ((-150.0f + KREG_F(0)) * i_this->field_0x830);
 
-        if (i_this->timers[0] == 1) {
+        if (reachedThisTick(i_this->timers[0], 1.0f)) {
             if (i_this->sizetype <= 2) {
                 i_this->sound.startCreatureSound(Z2SE_EN_SM_MOVE, 0, -1);
             } else {
@@ -551,7 +551,7 @@ static s8 roof(e_sm2_class* i_this) {
         if (i_this->acch.ChkGroundHit()) {
             i_this->action = ACTION_NORMAL_MOVE;
             i_this->mode = 0;
-            i_this->timers[0] = 40.0f + cM_rndF(30.0f);
+            i_this->timers[0] = (s16)(40.0f + cM_rndF(30.0f));
             i_this->field_0x6a8 = 0;
             i_this->field_0x830 = 1.0f;
             i_this->field_0x6aa = 20;
@@ -692,7 +692,7 @@ static void fail(e_sm2_class* i_this) {
         return;
     }
 
-    if (i_this->mode == 2 && i_this->timers[0] == 1) {
+    if (i_this->mode == 2 && reachedThisTick(i_this->timers[0], 1.0f)) {
         MTXCopy(daPy_getPlayerActorClass()->getLeftItemMatrix(), *calc_mtx);
         work.set(0.0f, 0.0f, 0.0f);
         MtxPosition(&work, &pos);
@@ -741,7 +741,7 @@ static void dmcalc(e_sm2_class* i_this) {
     if (i_this->action == ACTION_WATER) {
         var_f27 = 0.0f;
     } else if (i_this->field_0x6a9 != 0) {
-        i_this->field_0x6a9--;
+        i_this->field_0x6a9 = countDown(i_this->field_0x6a9);
         var_f27 = 5.0f + BREG_F(18);
     } else {
         var_f27 = -50.0f + BREG_F(19);
@@ -762,7 +762,7 @@ static void dmcalc(e_sm2_class* i_this) {
             4000,
         };
 
-        i_this->field_0x6aa--;
+        i_this->field_0x6aa = countDown(i_this->field_0x6aa);
         spA = swsp_d[i_this->sizetype];
     }
 
@@ -772,7 +772,7 @@ static void dmcalc(e_sm2_class* i_this) {
 
     for (i = 1; i < 8; i++, var_r28++, sp14++) {
         if (i_this->field_0x6aa != 0) {
-            sp8 = (6000.0f + ZREG_F(17)) * cM_ssin((i_this->counter * spA) + (i * (ZREG_S(8) - 9000)));
+            sp8 = (6000.0f + ZREG_F(17)) * cM_ssin((int)(i_this->counter * spA) + (i * (ZREG_S(8) - 9000)));
             cMtx_YrotS(*calc_mtx, actor->shape_angle.y);
             cMtx_XrotM(*calc_mtx, actor->shape_angle.x);
             cMtx_YrotM(*calc_mtx, sp8);
@@ -791,13 +791,13 @@ static void dmcalc(e_sm2_class* i_this) {
             sp38.y = ((60.0f + TREG_F(6)) * i_this->size) + i_this->acch.GetGroundH();
         }
 
-        temp_f30 = sp20.x + ((var_r28[0].x - var_r28[-1].x) + (sp44.x * var_f31));
-        var_f28 = sp20.y + (i_this->field_0x6ac + (var_r28->y + (sp44.y * var_f31)));
+        temp_f30 = sp20.x * DELTA_TIME + ((var_r28[0].x - var_r28[-1].x) + (sp44.x * var_f31 * DELTA_TIME));
+        var_f28 = sp20.y * DELTA_TIME + (i_this->field_0x6ac * DELTA_TIME + (var_r28->y + (sp44.y * var_f31 * DELTA_TIME)));
         if (var_f28 < sp38.y) {
             var_f28 = sp38.y;
         }
         temp_f26 = var_f28 - var_r28[-1].y;
-        temp_f29 = sp20.z + ((var_r28[0].z - var_r28[-1].z) + (sp44.z * var_f31));
+        temp_f29 = sp20.z * DELTA_TIME + ((var_r28[0].z - var_r28[-1].z) + (sp44.z * var_f31 * DELTA_TIME));
 
         var_f31 *= 1.0f + WREG_F(4);
 
@@ -1062,17 +1062,17 @@ static void action(e_sm2_class* i_this) {
     MtxPosition(&work, &offset);
     actor->speed.x = offset.x;
     actor->speed.z = offset.z;
-    actor->speed.y += actor->gravity;
+    actor->speed.y += actor->gravity * DELTA_TIME;
     if (actor->speed.y < -100.0f) {
         actor->speed.y = -100.0f;
     }
 
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
 
     cXyz* cc_move_p = i_this->ccStts.GetCCMoveP();
     if (cc_move_p != NULL) {
-        actor->current.pos.x += 0.2f * cc_move_p->x;
-        actor->current.pos.z += 0.2f * cc_move_p->z;
+        actor->current.pos.x += 0.2f * DELTA_TIME * cc_move_p->x;
+        actor->current.pos.z += 0.2f * DELTA_TIME * cc_move_p->z;
     }
 
     if (do_pos_crr) {
@@ -1128,7 +1128,7 @@ static void action(e_sm2_class* i_this) {
     s16 angle_scale = 4;
 
     if (i_this->field_0x6a9 == 0 && i_this->field_0x6aa < 10 && i_this->field_0x83f != 0) {
-        i_this->field_0x83f--;
+        i_this->field_0x83f = countDown(i_this->field_0x83f);
         if (i_this->field_0x83f <= 15) {
             static f32 pf_d[] = {
                 0.90f,
@@ -1168,8 +1168,8 @@ static void action(e_sm2_class* i_this) {
                 0x0003,
             };
 
-            pos_scale = pf_d[i_this->field_0x83f];
-            angle_scale = ps_d[i_this->field_0x83f];
+            pos_scale = pf_d[(int)i_this->field_0x83f];
+            angle_scale = ps_d[(int)i_this->field_0x83f];
         }
 
         cLib_addCalc2(&i_this->field_0x840.x, actor->current.pos.x, pos_scale, 500.0f + JREG_F(8));
@@ -1226,12 +1226,12 @@ static void action(e_sm2_class* i_this) {
         model = i_this->pieceModelMorf->getModel();
 
         mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y, actor->current.pos.z);
-        mDoMtx_stack_c::YrotM(actor->shape_angle.y + (i_this->counter * -400));
+        mDoMtx_stack_c::YrotM(actor->shape_angle.y + (int)(i_this->counter * -400));
 
-        f32 var_f25 = 1.0f + ((0.007f + NREG_F(16)) * (i_this->timers[1] * cM_ssin(i_this->counter * (ZREG_S(1) + 8000))));
+        f32 var_f25 = 1.0f + ((0.007f + NREG_F(16)) * (i_this->timers[1] * cM_ssin((int)(i_this->counter * (ZREG_S(1) + 8000)))));
         f32 var_f27 = (0.5f / i_this->field_0x6b0) * var_f25;
         mDoMtx_stack_c::scaleM((1.08f + KREG_F(7)) * var_f27, i_this->field_0x6b0, var_f27);
-        mDoMtx_stack_c::YrotM(i_this->counter * 400);
+        mDoMtx_stack_c::YrotM((int)(i_this->counter * 400));
         model->setBaseTRMtx(mDoMtx_stack_c::get());
 
         i_this->pieceModelMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
@@ -1288,7 +1288,7 @@ static void action(e_sm2_class* i_this) {
     static f32 asp2[] = {3500.0f, 3000.0f, 2500.0f, 2000.0f, 1500.0f};
 
     ANGLE_ADD(i_this->field_0x828,
-              asp2[i_this->sizetype] + (i_this->field_0x82c * asp[i_this->sizetype]));
+              (int)((asp2[i_this->sizetype] + (i_this->field_0x82c * asp[i_this->sizetype])) * DELTA_TIME));
 
     for (int i = 0; i < 8; i++) {
         if (i_this->action != ACTION_FAIL) {
@@ -1349,21 +1349,14 @@ static int daE_SM2_Execute(e_sm2_class* i_this) {
     cLib_addCalc2(&i_this->size, size_get(i_this->sizetype), 0.1f, size_step);
     col_set(i_this, FALSE);
 
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->invulernabilityTimer != 0) {
-        i_this->invulernabilityTimer--;
-    }
-
-    if (i_this->combine_off_timer != 0) {
-        i_this->combine_off_timer--;
-    }
+    i_this->invulernabilityTimer = countDown(i_this->invulernabilityTimer);
+    i_this->combine_off_timer = countDown(i_this->combine_off_timer);
 
     action(i_this);
 
@@ -1373,7 +1366,7 @@ static int daE_SM2_Execute(e_sm2_class* i_this) {
         cXyz start;
         cXyz end;
 
-        i_this->field_0x83e--;
+        i_this->field_0x83e = countDown(i_this->field_0x83e);
 
         start.x = camera->view.lookat.eye.x;
         start.y = camera->view.lookat.eye.y;
@@ -1554,7 +1547,7 @@ static int daE_SM2_Create(fopAc_ac_c* i_this) {
         a_this->sound.setEnemyName("E_sm2");
         a_this->atInfo.mpSound = &a_this->sound;
 
-        a_this->counter = cM_rndF(65536.0f);
+        a_this->counter = cM_rndF(65536.0f) - 32768.0f;
         a_this->field_0x840 = i_this->current.pos;
         a_this->field_0x84c = i_this->current.angle;
 
@@ -1625,8 +1618,8 @@ static int daE_SM2_Create(fopAc_ac_c* i_this) {
             a_this->is_roof = TRUE;
         } else {
             a_this->action = ACTION_NORMAL_MOVE;
-            a_this->timers[0] = cM_rndF(20.0f);
-            a_this->combine_off_timer = 100.0f + cM_rndF(100.0f);
+            a_this->timers[0] = (s16)(cM_rndF(20.0f));
+            a_this->combine_off_timer = (s16)(100.0f + cM_rndF(100.0f));
         }
 
         i_this->gravity = -5.0f;
