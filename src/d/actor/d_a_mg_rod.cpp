@@ -580,6 +580,8 @@ static void line_control1(dmg_rod_class* i_this) {
         MtxPosition(&work, &sp28);
     }
 
+    sp28 = sp28 * DELTA_TIME;
+
     cXyz* linePos = i_this->mg_line.pos;
     *linePos = i_this->rod_tip_pos;
 
@@ -622,7 +624,7 @@ static void line_control1(dmg_rod_class* i_this) {
                 var_f30 = i_this->water_surface_y;
             }
 
-            var_f27 = sp28.y + (linePos[0].y + var_f31);
+            var_f27 = sp28.y + (linePos[0].y + var_f31 * DELTA_TIME);
             if (var_f27 < var_f30) {
                 var_f27 = var_f30;
             }
@@ -640,7 +642,7 @@ static void line_control1(dmg_rod_class* i_this) {
                 var_f31 = JREG_F(11);
             }
 
-            var_f26 = sp28.y + (var_f31 + (linePos[0].y - linePos[-1].y));
+            var_f26 = sp28.y + (var_f31 * DELTA_TIME + (linePos[0].y - linePos[-1].y));
         }
 
         sp8 = (s16)cM_atan2s(var_f29, var_f28);
@@ -681,8 +683,8 @@ static void line_control2(dmg_rod_class* i_this) {
 
     for (i = 98; i >= 1; i--, var_r28--) {
         f32 var_f30, sp14, var_f29, var_f31, var_f28;
-        var_f30 = (var_r28[0].x - var_r28[1].x) + i_this->field_0xc20[i + TREG_S(9)];
-        var_f29 = (var_r28[0].z - var_r28[1].z) + i_this->field_0xdb0[i + TREG_S(9)];
+        var_f30 = (var_r28[0].x - var_r28[1].x) + i_this->field_0xc20[i + TREG_S(9)] * DELTA_TIME;
+        var_f29 = (var_r28[0].z - var_r28[1].z) + i_this->field_0xdb0[i + TREG_S(9)] * DELTA_TIME;
 
         sp1C.x = var_r28->x;
         sp1C.y = 50.0f + var_r28->y;
@@ -755,10 +757,10 @@ static void line_control2(dmg_rod_class* i_this) {
                 }
             } else {
                 if (fabsf(i_this->field_0xc20[i]) > 0.05f || fabsf(i_this->field_0xdb0[i]) > 0.05f) {
-                    i_this->field_0xc20[i] *= 0.95f;
-                    i_this->field_0xdb0[i] *= 0.95f;
-                    actor->current.pos.x += (0.02f + TREG_F(17)) * i_this->field_0xc20[i];
-                    actor->current.pos.z += (0.02f + TREG_F(17)) * i_this->field_0xdb0[i];
+                    i_this->field_0xc20[i] *= powf(0.95f, DELTA_TIME);
+                    i_this->field_0xdb0[i] *= powf(0.95f, DELTA_TIME);
+                    actor->current.pos.x += (0.02f + TREG_F(17)) * i_this->field_0xc20[i] * DELTA_TIME;
+                    actor->current.pos.z += (0.02f + TREG_F(17)) * i_this->field_0xdb0[i] * DELTA_TIME;
                     cLib_addCalcAngleS2(&i_this->lure_yaw_target, 0, 2, 20);
 
                     cMtx_YrotS(*calc_mtx, actor->current.angle.y);
@@ -766,7 +768,7 @@ static void line_control2(dmg_rod_class* i_this) {
                     sp34.y = 0.0f;
                     sp34.z = 0.1f + TREG_F(16);
                     MtxPosition(&sp34, &sp28);
-                    actor->current.pos += sp28;
+                    actor->current.pos += sp28 * DELTA_TIME;
                 } else {
                     i_this->field_0xc20[i] = i_this->field_0xdb0[i] = 0.0f;
                 }
@@ -792,6 +794,7 @@ static void line_control1_u(dmg_rod_class* i_this) {
     work.z = i_this->cast_momentum * (30.0f + BREG_F(9));
     MtxPosition(&work, &sp74);
     sp74.y += i_this->field_0x6e4;
+    sp74 = sp74 * DELTA_TIME;
 
     cLib_addCalc0(&i_this->field_0x6e4, 1.0f, 3.0f + ZREG_F(17));
 
@@ -844,11 +847,11 @@ static void line_control1_u(dmg_rod_class* i_this) {
         windMagX = windDir.x * windPower;
         windMagZ = windDir.z * windPower;
 
-        if ((i_this->counter & 15) == 0) {
+        if (crossedEvery(i_this->counter, 16.0f)) {
             i_this->field_0x109e = 2000.0f + (60.0f * windPower) + cM_rndF(60.0f * windPower);
         }
 
-        i_this->field_0x109c += i_this->field_0x109e;
+        ANGLE_ADD(i_this->field_0x109c, (int)(i_this->field_0x109e * DELTA_TIME));
     } else {
         windDir.x = windDir.y = windDir.z = 0.0f;
     }
@@ -874,8 +877,8 @@ static void line_control1_u(dmg_rod_class* i_this) {
             windDir.y = 0.0f;
         }
 
-        fVar1 = windDir.x + (sp74.x + (linePos[0].x - linePos[-1].x));
-        fVar3 = windDir.z + (sp74.z + (linePos[0].z - linePos[-1].z));
+        fVar1 = windDir.x * DELTA_TIME + (sp74.x + (linePos[0].x - linePos[-1].x));
+        fVar3 = windDir.z * DELTA_TIME + (sp74.z + (linePos[0].z - linePos[-1].z));
 
         gnd_chk_pos.x = linePos[0].x;
         gnd_chk_pos.y = 50.0f + linePos[0].y;
@@ -906,7 +909,7 @@ static void line_control1_u(dmg_rod_class* i_this) {
             fVar6 = fVar10 * (var_f31 * var_f31);
         }
 
-        fVar4 = windDir.y + (sp74.y + (linePos[0].y + fVar6));
+        fVar4 = windDir.y * DELTA_TIME + (sp74.y + (linePos[0].y + fVar6 * DELTA_TIME));
 
         if ((fVar4 <= fVar8 || fVar4 <= fVar5) && (i == (TREG_S(9) + BREG_S(6) + 72))) {
             cLib_addCalc0(&i_this->cast_momentum, 1.0f, 0.08f + BREG_F(19));
@@ -1171,7 +1174,7 @@ static int lure_standby(dmg_rod_class* i_this) {
     daAlink_getAlinkActorClass()->setFishingArnmAngle(i_this->field_0x14f8);
     work = actor->current.pos - actor->old.pos;
 
-    f32 var_f29 = (0.005f + NREG_F(9)) * work.abs();
+    f32 var_f29 = DELTA_TIME > 0.0f ? (0.005f + NREG_F(9)) * work.abs() / DELTA_TIME : 0.0f;
     if (var_f29 > (0.4f + NREG_F(8))) {
         i_this->cast_momentum = var_f29;
         if (i_this->cast_momentum > 1.0f) {
@@ -1182,7 +1185,7 @@ static int lure_standby(dmg_rod_class* i_this) {
     if (i_this->timers[0] != 0) {
         i_this->cast_momentum = 1.0f + XREG_F(11);
 
-        if (i_this->timers[0] == 3) {
+        if (reachedThisTick(i_this->timers[0], 3.0f)) {
             dComIfGp_getVibration().StartShock(3, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -1202,7 +1205,7 @@ static int lure_standby(dmg_rod_class* i_this) {
             sp14 = 1;
         }
 
-        if (i_this->timers[0] == 1) {
+        if (reachedThisTick(i_this->timers[0], 1.0f)) {
             daAlink_getAlinkActorClass()->setCanoeCast();
             i_this->action = ACTION_LURE_CAST;
             i_this->field_0x10a8 = 0;
@@ -1318,16 +1321,16 @@ static void lure_cast(dmg_rod_class* i_this) {
     sp4C = actor->current.pos - i_this->rod_tip_pos;
 
     if (i_this->reel_btn_flags != 0) {
-        actor->speedF *= 0.95f + VREG_F(11);
+        actor->speedF *= powf(0.95f + VREG_F(11), DELTA_TIME);
         sp40.x = 50.0f + VREG_F(12);
         sp40.y = (0.0105f + TREG_F(10)) * sp4C.abs();
-        ANGLE_ADD(i_this->field_0x75c, 0x1100);
-        ANGLE_ADD(i_this->field_0x75e, 0x880);
+        ANGLE_ADD(i_this->field_0x75c, (int)(0x1100 * DELTA_TIME));
+        ANGLE_ADD(i_this->field_0x75e, (int)(0x880 * DELTA_TIME));
     } else {
         sp40.x = 0.0f;
         sp40.y = (0.011f + TREG_F(11)) * sp4C.abs();
-        ANGLE_ADD(i_this->field_0x75c, 0x2200);
-        ANGLE_ADD(i_this->field_0x75e, 0x1100);
+        ANGLE_ADD(i_this->field_0x75c, (int)(0x2200 * DELTA_TIME));
+        ANGLE_ADD(i_this->field_0x75e, (int)(0x1100 * DELTA_TIME));
     }
 
     cLib_addCalc2(&i_this->field_0x6f8, sp40.x, 0.1f, 5.0f);
@@ -1340,8 +1343,8 @@ static void lure_cast(dmg_rod_class* i_this) {
     MtxPosition(&sp4C, &sp40);
     actor->speed.x = sp40.x;
     actor->speed.z = sp40.z;
-    actor->speed.y -= 1.5f + NREG_F(12);
-    actor->current.pos += actor->speed;
+    actor->speed.y -= (1.5f + NREG_F(12)) * DELTA_TIME;
+    actor->current.pos += actor->speed * DELTA_TIME;
 
     int sp10 = 0;
 
@@ -1380,8 +1383,8 @@ static void lure_cast(dmg_rod_class* i_this) {
 
         sp58.Set(&sp4C, &sp40, actor);
         if (dComIfG_Bgsp().LineCross(&sp58) || spC != 0) {
-            actor->old.pos.x -= actor->speed.x;
-            actor->old.pos.z -= actor->speed.z;
+            actor->old.pos.x -= actor->speed.x * DELTA_TIME;
+            actor->old.pos.z -= actor->speed.z * DELTA_TIME;
             actor->current.pos.x = actor->old.pos.x;
             actor->current.pos.z = actor->old.pos.z;
 
@@ -1454,8 +1457,8 @@ static void lure_cast(dmg_rod_class* i_this) {
     }
 
     cLib_addCalcAngleS2(&actor->current.angle.x, 0, 2, 0x1000);
-    i_this->field_0x114a += i_this->field_0x114e;
-    i_this->field_0x114c += i_this->field_0x1150;
+    ANGLE_ADD(i_this->field_0x114a, (int)(i_this->field_0x114e * DELTA_TIME));
+    ANGLE_ADD(i_this->field_0x114c, (int)(i_this->field_0x1150 * DELTA_TIME));
     i_this->sound.startCreatureSoundLevel(Z2SE_AL_ROD_CASTING_LOOP, 0, -1);
 }
 
@@ -1529,8 +1532,8 @@ static void fr_action(dmg_rod_class* i_this, f32 param_1) {
     if (i_this->reel_btn_flags != 0) {
         actor->speedF = i_this->reel_speed;
 
-        if (i_this->counter & 48) {
-            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin(i_this->counter * 5000);
+        if ((int)i_this->counter & 48) {
+            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 5000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -1567,8 +1570,8 @@ static void pe_action(dmg_rod_class* i_this, f32 param_1) {
     if (i_this->reel_btn_flags != 0) {
         actor->speedF = i_this->reel_speed;
 
-        if (i_this->counter & 48) {
-            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin(i_this->counter * 5000);
+        if ((int)i_this->counter & 48) {
+            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 5000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -1608,7 +1611,7 @@ static void pe_action(dmg_rod_class* i_this, f32 param_1) {
         var_r25 = 4;
         var_r27 = 15000;
     } else {
-        i_this->lure_pitch_target = (YREG_S(1) + (s16)((400.0f + ZREG_F(18)) * cM_ssin(i_this->counter * 1500))) - 2500;
+        i_this->lure_pitch_target = (YREG_S(1) + (s16)((400.0f + ZREG_F(18)) * cM_ssin((int)(i_this->counter * 1500)))) - 2500;
     }
 
     cLib_addCalc0(&actor->speedF, 0.1f, 0.3f + BREG_F(12));
@@ -1629,8 +1632,8 @@ static void po_action(dmg_rod_class* i_this, f32 param_1) {
     s16 var_r26 = 1500;
     if (i_this->reel_btn_flags != 0) {
         actor->speedF = i_this->reel_speed;
-        if (i_this->counter & 48) {
-            i_this->lure_yaw_target = (2000.0f + ZREG_F(8)) * cM_ssin(i_this->counter * 4000);
+        if ((int)i_this->counter & 48) {
+            i_this->lure_yaw_target = (2000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 4000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -1679,7 +1682,7 @@ static void po_action(dmg_rod_class* i_this, f32 param_1) {
         }
     }
 
-    if (i_this->timers[0] == 1) {
+    if (reachedThisTick(i_this->timers[0], 1.0f)) {
         ANGLE_ADD(i_this->lure_yaw_target, cM_rndFX(5000.0f));
     }
 
@@ -1703,8 +1706,8 @@ static void ws_action(dmg_rod_class* i_this, f32 param_1) {
     if (i_this->reel_btn_flags != 0) {
         actor->speedF = i_this->reel_speed;
 
-        if (i_this->counter & 48) {
-            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin(i_this->counter * 3000);
+        if ((int)i_this->counter & 48) {
+            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 3000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -1778,14 +1781,14 @@ static void sp_action(dmg_rod_class* i_this, f32 param_1) {
     if (i_this->reel_btn_flags != 0 || i_this->timers[0] != 0) {
         cLib_addCalc2(&actor->speedF, i_this->reel_speed, 1.0f, 3.0f + BREG_F(14));
         cLib_addCalc2(&i_this->field_0x594, var_f30, 0.1f, 0.2f * i_this->reel_speed);
-        actor->current.angle.z = 28000.0f * cM_ssin(i_this->counter * 3000);
-        i_this->field_0x1004 = 4000.0f * cM_ssin(i_this->counter * 4000);
+        actor->current.angle.z = 28000.0f * cM_ssin((int)(i_this->counter * 3000));
+        i_this->field_0x1004 = 4000.0f * cM_ssin((int)(i_this->counter * 4000));
         i_this->field_0x1009 = 5;
     } else {
         cLib_addCalc2(&i_this->field_0x594, playerLatDist, 0.1f, 1.5f);
         if (i_this->field_0x594 > 20.0f + playerLatDist) {
-            actor->current.angle.z = 28000.0f * cM_ssin(i_this->counter * 2000);
-            i_this->field_0x1004 = 1000.0f * cM_ssin(i_this->counter * 4000);
+            actor->current.angle.z = 28000.0f * cM_ssin((int)(i_this->counter * 2000));
+            i_this->field_0x1004 = 1000.0f * cM_ssin((int)(i_this->counter * 4000));
         }
     }
 
@@ -1810,7 +1813,7 @@ static void ground_action(dmg_rod_class* i_this) {
         cLib_addCalcAngleS2(&i_this->lure_yaw_offset, i_this->lure_yaw_target, 2, reelSpeed * (1000.0f + JREG_F(7)));
     }
 
-    if (actor->speedF >= 5.0f && (i_this->counter & 1) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (actor->speedF >= 5.0f && crossedEvery(i_this->counter, 2.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->lure_yaw_target = cM_rndFX(3000.0f + VREG_F(12));
         i_this->lure_pitch_offset = cM_rndFX(3000.0f + VREG_F(13));
 
@@ -1894,8 +1897,8 @@ static void ground_action(dmg_rod_class* i_this) {
             }
         }
     } else if (i_this->field_0x10a8 == 1) {
-        ANGLE_ADD(i_this->lure_yaw_offset, 3200);
-        ANGLE_ADD(i_this->lure_pitch_offset, 4000);
+        ANGLE_ADD(i_this->lure_yaw_offset, (int)(3200 * DELTA_TIME));
+        ANGLE_ADD(i_this->lure_pitch_offset, (int)(4000 * DELTA_TIME));
     }
 
     cLib_addCalc2(&actor->speedF, reelSpeed, 1.0f, 5.0f + BREG_F(12));
@@ -1935,7 +1938,7 @@ static void wd_action(dmg_rod_class* i_this, f32 param_1, wd_ss* i_wd_s) {
             }
         }
 
-        if (actor->speedF > 5.0f && (i_this->counter & 3) == 0 && cM_rndF(1.0f) < 0.75f) {
+        if (actor->speedF > 5.0f && crossedEvery(i_this->counter, 4.0f) && cM_rndF(1.0f) < 0.75f) {
             if (cM_rndF(1.0f) < 0.5f) {
                 i_this->field_0xff0 = 0x7000;
             } else {
@@ -1967,17 +1970,17 @@ static void wd_action(dmg_rod_class* i_this, f32 param_1, wd_ss* i_wd_s) {
         }
 
         if (fabsf(actor->speed.x) > 1.0f || fabsf(actor->speed.z) > 1.0f) {
-            i_wd_s->field_0x10.x += 0.65f * actor->speed.x;
-            i_wd_s->field_0x10.z += 0.65f * actor->speed.z;
+            i_wd_s->field_0x10.x += 0.65f * actor->speed.x * DELTA_TIME;
+            i_wd_s->field_0x10.z += 0.65f * actor->speed.z * DELTA_TIME;
             sp28 = actor->current.pos - i_wd_s->field_0x10;
 
             s16 sp8 = (s16)cM_atan2s(sp28.x, sp28.z);
             sp8 -= actor->shape_angle.y;
 
             if (sp8 < 0) {
-                ANGLE_ADD(i_wd_s->field_0x38, 200);
+                ANGLE_ADD(i_wd_s->field_0x38, (int)(200 * DELTA_TIME));
             } else {
-                ANGLE_SUB(i_wd_s->field_0x38, 200);
+                ANGLE_SUB(i_wd_s->field_0x38, (int)(200 * DELTA_TIME));
             }
         }
     }
@@ -1994,7 +1997,7 @@ static void heart_action(dmg_rod_class* i_this, f32 param_1) {
     if (i_this->reel_btn_flags != 0) {
         actor->speedF = i_this->reel_speed;
 
-        if ((i_this->counter & 7) == 0) {
+        if (crossedEvery(i_this->counter, 8.0f)) {
             dComIfGp_getVibration().StartShock(VIBMODE_S_POWER1, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -2074,7 +2077,7 @@ static void lure_action(dmg_rod_class* i_this) {
         dComIfGp_set3DStatusForce(114, 5, 0);
     }
 
-    if (i_this->timers[4] == 1) {
+    if (reachedThisTick(i_this->timers[4], 1.0f)) {
         daAlink_getAlinkActorClass()->onFishingRodCastingEnd();
     }
 
@@ -2110,11 +2113,11 @@ static void lure_action(dmg_rod_class* i_this) {
         if (i_this->reel_speed > 11.0f) {
             daAlink_getAlinkActorClass()->seStartOnlyReverbLevel(Z2SE_AL_REEL_FAST_LOOP);
             i_this->sound.startCreatureSoundLevel(Z2SE_AL_ROD_ROLLBACK_FAST, 0, -1);
-            i_this->field_0x100b += (u8)2;
+            i_this->field_0x100b += 2.0f * DELTA_TIME;
         } else {
             daAlink_getAlinkActorClass()->seStartOnlyReverbLevel(Z2SE_AL_REEL_SLOW_LOOP);
             i_this->sound.startCreatureSoundLevel(Z2SE_AL_ROD_ROLLBACK_SLOW, 0, -1);
-            i_this->field_0x100b++;
+            i_this->field_0x100b += DELTA_TIME;
         }
 
         if (i_this->lure_type != MG_LURE_SP && i_this->lure_type != MG_LURE_WS && i_this->field_0x100b > 60) {
@@ -2122,7 +2125,7 @@ static void lure_action(dmg_rod_class* i_this) {
             i_this->field_0x100a = 1;
         }
     } else if (i_this->field_0x100b != 0) {
-        i_this->field_0x100b--;
+        i_this->field_0x100b = countDown(i_this->field_0x100b);
     } else {
         i_this->field_0x100a = 0;
     }
@@ -2132,11 +2135,11 @@ static void lure_action(dmg_rod_class* i_this) {
     }
 
     if (i_this->field_0x10a4 != 0) {
-        i_this->field_0x10a4--;
+        i_this->field_0x10a4 = countDown(i_this->field_0x10a4);
     }
 
     if (i_this->field_0x100e != 0) {
-        i_this->field_0x100e--;
+        i_this->field_0x100e = countDown(i_this->field_0x100e);
     }
 
     if (i_this->is_hook_in_water != 0) {
@@ -2216,13 +2219,13 @@ static void lure_action(dmg_rod_class* i_this) {
     MtxPosition(&sp54, &sp48);
     actor->speed.x = sp48.x;
     actor->speed.z = sp48.z;
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
 
     if (i_this->is_hook_in_water != 0) {
         cLib_addCalc2(&actor->current.pos.y, i_this->water_surface_y + i_this->field_0x594, 0.5f, 2.0f + VREG_F(1));
         cLib_addCalc0(&actor->speed.y, 1.0f, 2.0f + VREG_F(2));
     } else {
-        actor->speed.y -= 5.0f;
+        actor->speed.y -= 5.0f * DELTA_TIME;
         i_this->field_0x594 = 0.0f;
     }
 
@@ -2298,7 +2301,7 @@ static void lure_action(dmg_rod_class* i_this) {
     }
 
     if (i_this->field_0x10a6 != 0) {
-        i_this->field_0x10a6--;
+        i_this->field_0x10a6 = countDown(i_this->field_0x10a6);
         if (i_this->field_0x10a6 == 0) {
             i_this->play_cam_mode = 20;
             i_this->play_cam_timer = 0;
@@ -2314,7 +2317,7 @@ static void lure_action(dmg_rod_class* i_this) {
     if (i_this->field_0x13a8 > 50) {
         i_this->is_hook_in_water = 0;
         actor->speed.y = 0.0f;
-        actor->current.pos.y += 3.0f + VREG_F(16);
+        actor->current.pos.y += (3.0f + VREG_F(16)) * DELTA_TIME;
     }
 }
 
@@ -2330,7 +2333,7 @@ static void lure_hit(dmg_rod_class* i_this, mg_fish_class* i_mg_fish) {
         henna->field_0x7cc |= 1;
     }
 
-    if (i_this->timers[7] == 1) {
+    if (reachedThisTick(i_this->timers[7], 1.0f)) {
         Z2GetAudioMgr()->seStart(Z2SE_AL_FISHING_HIT, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
         dMeter2Info_setMeterString(0x4C7);  // "FISH ON!"
         Z2GetAudioMgr()->changeFishingBgm(2);
@@ -2402,7 +2405,7 @@ static void lure_hit(dmg_rod_class* i_this, mg_fish_class* i_mg_fish) {
             cMtx_YrotS(*calc_mtx, spA);
             sp44.x = 0.0f;
             sp44.y = 0.0f;
-            sp44.z = var_f31;
+            sp44.z = var_f31 * DELTA_TIME;
             MtxPosition(&sp44, &sp38);
             i_mg_fish->actor.current.pos += sp38;
 
@@ -2446,7 +2449,7 @@ static void lure_hit(dmg_rod_class* i_this, mg_fish_class* i_mg_fish) {
             }
 
             if (sp10 != 0) {
-                OS_REPORT("///  HOOKSET TIM !!%d\n", i_mg_fish->mRemainingHookTime);
+                OS_REPORT("///  HOOKSET TIM !!%d\n", (int)i_mg_fish->mRemainingHookTime);
                 i_mg_fish->mRemainingHookTime = 0;
 
                 if (sp8 == 2) {
@@ -2546,9 +2549,9 @@ static void lure_catch(dmg_rod_class* i_this) {
     daAlink_getAlinkActorClass()->setFishingArm1Angle(angle);
 
     if (i_this->field_0x14c2 != 0) {
-        i_this->field_0x14c2++;
+        i_this->field_0x14c2 += DELTA_TIME;
         if (i_this->field_0x14c2 >= 2) {
-            if (i_this->field_0x14c2 == 2) {
+            if (i_this->field_0x14c2 - DELTA_TIME < 2.0f) {
                 i_this->msgflow.init(actor, 0x2D6, 0, NULL);
             }
 
@@ -2580,7 +2583,7 @@ static void lure_catch(dmg_rod_class* i_this) {
         fish_kind = l_HIO.force_fish_msg_output - 1;
     }
 
-    if (i_this->play_cam_timer == 1) {
+    if (i_this->play_cam_timer >= 1.0f && i_this->play_cam_timer - DELTA_TIME < 1.0f) {
         daAlink_getAlinkActorClass()->changeFishGetFace(1);
         if (data_804BBBD4 == 2) {
             f32 var_f31 = var_r26 / 2.54f;
@@ -2598,7 +2601,7 @@ static void lure_catch(dmg_rod_class* i_this) {
         }
     }
 
-    if (i_this->play_cam_timer == 40) {
+    if (i_this->play_cam_timer >= 40.0f && i_this->play_cam_timer - DELTA_TIME < 40.0f) {
         if (!dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[467])) {
             Z2GetAudioMgr()->subBgmStart(Z2BGM_FISHING_GET1);
         } else if (fish_kind == 3) {
@@ -2608,7 +2611,7 @@ static void lure_catch(dmg_rod_class* i_this) {
         } else {
             Z2GetAudioMgr()->subBgmStart(Z2BGM_FISHING_GET2);
         }
-    } else if (i_this->play_cam_timer == 80) {
+    } else if (i_this->play_cam_timer >= 80.0f && i_this->play_cam_timer - DELTA_TIME < 80.0f) {
         u8 sp8 = 1;
         if (i_this->field_0x14c0 != 0) {
             if (!dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[467])) {
@@ -2789,7 +2792,7 @@ static void lure_bare(dmg_rod_class* i_this) {
             return;
         }
 
-        if (i_this->play_cam_timer == 25) {
+        if (i_this->play_cam_timer >= 25.0f && i_this->play_cam_timer - DELTA_TIME < 25.0f) {
             Z2GetAudioMgr()->subBgmStart(Z2BGM_FISHING_BARE);
             if (i_this->field_0x10a7 == 1) {
                 daAlink_getAlinkActorClass()->changeFishGetFace(4);
@@ -2811,7 +2814,7 @@ static void lure_bare(dmg_rod_class* i_this) {
         cXyz sp18;
         cXyz spC;
         cMtx_YrotS(*calc_mtx, player->shape_angle.y);
-        sp18.x = 200.0f * cM_ssin(i_this->counter * 1800);
+        sp18.x = 200.0f * cM_ssin((int)(i_this->counter * 1800));
         sp18.y = -300.0f;
         sp18.z = 100.0f;
         MtxPosition(&sp18, &actor->current.pos);
@@ -2849,11 +2852,11 @@ static void lure_heart(dmg_rod_class* i_this) {
     }
 
     daAlink_getAlinkActorClass()->setFishingArm1Angle(sp8);
-    if (i_this->play_cam_timer == 1) {
+    if (i_this->play_cam_timer >= 1.0f && i_this->play_cam_timer - DELTA_TIME < 1.0f) {
         daAlink_getAlinkActorClass()->changeFishGetFace(2);
     }
 
-    if (i_this->play_cam_timer == 65) {
+    if (i_this->play_cam_timer >= 65.0f && i_this->play_cam_timer - DELTA_TIME < 65.0f) {
         if ((dComIfGs_getMaxLife() % 5) == 4) {
             mDoAud_subBgmStart(Z2BGM_HEART_GET);
         } else {
@@ -2868,7 +2871,7 @@ static void lure_heart(dmg_rod_class* i_this) {
     }
 
     if (i_this->play_cam_timer >= 60) {
-        if (i_this->play_cam_timer == 60) {
+        if (i_this->play_cam_timer >= 60.0f && i_this->play_cam_timer - DELTA_TIME < 60.0f) {
             if (henna != NULL) {
                 i_this->msgflow.init(actor, 0x2DB, 0, NULL);
             } else {
@@ -2876,7 +2879,7 @@ static void lure_heart(dmg_rod_class* i_this) {
             }
         }
 
-        if (i_this->play_cam_timer == 90 && henna != NULL) {
+        if (i_this->play_cam_timer >= 90.0f && i_this->play_cam_timer - DELTA_TIME < 90.0f && henna != NULL) {
             henna->field_0x688 = 0;
         }
 
@@ -2992,8 +2995,8 @@ static void hook_set(dmg_rod_class* i_this, cXyz* param_1, int param_2) {
             }
 
             s16 spE, spC;
-            spE = i_this->field_0xfec * cM_ssin(i_this->counter * 4000);
-            spC = i_this->field_0xfec * cM_ssin(i_this->counter * 3800);
+            spE = i_this->field_0xfec * cM_ssin((int)(i_this->counter * 4000));
+            spC = i_this->field_0xfec * cM_ssin((int)(i_this->counter * 3800));
 
             mDoMtx_stack_c::XrotM(spE);
             mDoMtx_stack_c::ZrotM(spC);
@@ -3030,9 +3033,9 @@ static void lure_disp(dmg_rod_class* i_this) {
         mDoMtx_stack_c::XrotM((s16)actor->shape_angle.x);
         mDoMtx_stack_c::YrotM((s16)actor->shape_angle.y);
         mDoMtx_stack_c::ZrotM(actor->current.angle.z);
-        actor->current.angle.z += i_this->field_0x114e;
+        ANGLE_ADD(actor->current.angle.z, (int)(i_this->field_0x114e * DELTA_TIME));
 
-        if (i_this->counter & 0x80) {
+        if ((int)i_this->counter & 0x80) {
             cLib_addCalcAngleS2(&i_this->field_0x114e, 700, 8, 13);
         } else {
             cLib_addCalcAngleS2(&i_this->field_0x114e, -700, 8, 13);
@@ -3101,9 +3104,9 @@ static void lure_disp(dmg_rod_class* i_this) {
     }
 
     if (i_this->action <= ACTION_LURE_STANDBY) {
-        i_this->field_0xff2 = 7000.0f + (i_this->field_0xff8 * cM_ssin(i_this->counter * 4000));
+        i_this->field_0xff2 = 7000.0f + (i_this->field_0xff8 * cM_ssin((int)(i_this->counter * 4000)));
 
-        f32 var_f29 = (300.0f + KREG_F(12)) * (actor->current.pos - actor->old.pos).abs();
+        f32 var_f29 = DELTA_TIME > 0.0f ? (300.0f + KREG_F(12)) * (actor->current.pos - actor->old.pos).abs() / DELTA_TIME : 0.0f;
         if (var_f29 > 6000.0f) {
             var_f29 = 6000.0f;
         }
@@ -3117,7 +3120,7 @@ static void lure_disp(dmg_rod_class* i_this) {
     }
 
     if (i_this->action == ACTION_LURE_CAST) {
-        i_this->field_0xff2 = 7000.0f * cM_ssin(i_this->counter * 6000);
+        i_this->field_0xff2 = 7000.0f * cM_ssin((int)(i_this->counter * 6000));
         return;
     }
 
@@ -3139,7 +3142,7 @@ static void lure_disp(dmg_rod_class* i_this) {
         i_this->field_0xff4 = -5000;
     }
 
-    cLib_addCalcAngleS2(&i_this->field_0xff2, i_this->field_0xff4 + (s16)(i_this->field_0xff8 * cM_ssin(i_this->counter * 2000)), spC, spA);
+    cLib_addCalcAngleS2(&i_this->field_0xff2, i_this->field_0xff4 + (s16)(i_this->field_0xff8 * cM_ssin((int)(i_this->counter * 2000))), spC, spA);
     cLib_addCalc2(&i_this->field_0xff8, 500.0f, 1.0f, 200.0f);
 }
 
@@ -3210,18 +3213,18 @@ static void lure_main(dmg_rod_class* i_this) {
     }
 
     if (i_this->lure_type == MG_LURE_WS) {
-        i_this->field_0x101c[0] += i_this->field_0x1020;
-        i_this->field_0x101e += i_this->field_0x1022;
+        ANGLE_ADD(i_this->field_0x101c[0], (int)(i_this->field_0x1020 * DELTA_TIME));
+        ANGLE_ADD(i_this->field_0x101e, (int)(i_this->field_0x1022 * DELTA_TIME));
 
         if (i_this->action == ACTION_LURE_CAST) {
             i_this->field_0x1020 = 8000;
             i_this->field_0x1022 = -8000;
         } else if (i_this->action == ACTION_LURE_HIT) {
-            if ((i_this->counter & 7) == 0 && cM_rndF(1.0f) < 0.35f) {
+            if (crossedEvery(i_this->counter, 8.0f) && cM_rndF(1.0f) < 0.35f) {
                 i_this->field_0x1020 = -(3000.0f + cM_rndF(3000.0f));
             }
 
-            if ((i_this->counter & 7) == 7 && cM_rndF(1.0f) < 0.35f) {
+            if (crossedEvery(i_this->counter + 1.0f, 8.0f) && cM_rndF(1.0f) < 0.35f) {
                 i_this->field_0x1022 = 3000.0f + cM_rndF(3000.0f);
             }
         }
@@ -3236,7 +3239,7 @@ static void lure_main(dmg_rod_class* i_this) {
 
     cXyz sp50;
     if (i_this->field_0x10a5 != 0) {
-        i_this->field_0x10a5--;
+        i_this->field_0x10a5 = countDown(i_this->field_0x10a5);
         if (i_this->field_0x10a5 == 0) {
             i_this->action = ACTION_LURE_ACTION;
             i_this->field_0x1006 = 0;
@@ -3253,7 +3256,7 @@ static void lure_main(dmg_rod_class* i_this) {
         actor->old.pos.y += var_f31;
 
         if (i_this->acch.ChkWallHit()) {
-            i_this->field_0x13a8++;
+            i_this->field_0x13a8 += DELTA_TIME;
 
             dBgS_LinChk sp78;
             sp78.SetRope();
@@ -3268,8 +3271,8 @@ static void lure_main(dmg_rod_class* i_this) {
                 sp78.Set(&actor->current.pos, &sp5C, actor);
 
                 if (dComIfG_Bgsp().LineCross(&sp78)) {
-                    actor->current.pos.x -= 0.05f * ax[i];
-                    actor->current.pos.z -= 0.05f * az[i];
+                    actor->current.pos.x -= 0.05f * ax[i] * DELTA_TIME;
+                    actor->current.pos.z -= 0.05f * az[i] * DELTA_TIME;
                     break;
                 }
             }
@@ -3350,7 +3353,7 @@ static void lure_main(dmg_rod_class* i_this) {
     cLib_addCalcAngleS2(&actor->shape_angle.x, actor->current.angle.x + i_this->lure_pitch_offset, 2, 0x2000);
     cLib_addCalcAngleS2(&actor->shape_angle.z, actor->current.angle.z, 2, 0x1000);
 
-    mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y + i_this->field_0x59c + (i_this->field_0x598 * cM_ssin(i_this->counter * 5000)), actor->current.pos.z);
+    mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y + i_this->field_0x59c + (i_this->field_0x598 * cM_ssin((int)(i_this->counter * 5000))), actor->current.pos.z);
     cLib_addCalc0(&i_this->field_0x598, 1.0f, 0.05f);
 
     lure_disp(i_this);
@@ -3405,7 +3408,7 @@ static int uki_calc(dmg_rod_class* i_this) {
         if (i_this->water_surface_y - i_this->mg_line.pos[85].y > 45.0f + BREG_F(11)) {
             cLib_addCalcAngleS2(&i_this->field_0x108a, 0, 8, WREG_S(0) + 50);
             if ((s16)i_this->field_0x108a > (s16)(WREG_S(0) + 10)) {
-                i_this->field_0x108e += i_this->field_0x108c;
+                ANGLE_ADD(i_this->field_0x108e, (int)(i_this->field_0x108c * DELTA_TIME));
             }
             cLib_addCalc2(&i_this->field_0x1090, 0.5f + AREG_F(10), 1.0f, 0.01f + AREG_F(11));
         } else {
@@ -3437,7 +3440,7 @@ static int uki_calc(dmg_rod_class* i_this) {
     cMtx_YrotS(*calc_mtx, player->shape_angle.y);
     sp68.x = 0.0f;
     sp68.y = 0.0f;
-    sp68.z = 0.2f + YREG_F(8);
+    sp68.z = (0.2f + YREG_F(8)) * DELTA_TIME;
     MtxPosition(&sp68, &sp38);
 
     f32 var_f30 = sp38.x + (i_this->hook_pos.x - sp44.x);
@@ -3458,7 +3461,7 @@ static int uki_calc(dmg_rod_class* i_this) {
         retval = 1;
     }
 
-    f32 var_f28 = i_this->hook_pos.y + i_this->field_0x1090;
+    f32 var_f28 = i_this->hook_pos.y + i_this->field_0x1090 * DELTA_TIME;
     if (var_f28 < var_f31) {
         var_f28 = var_f31;
     } else {
@@ -3511,7 +3514,7 @@ static void uki_ready(dmg_rod_class* i_this) {
 
     i_this->field_0x1508 = 1.0f;
     sp24 = i_this->field_0x6c8 - i_this->field_0x6d4;
-    sp18.x = 0.0666667f * (i_this->field_0x6a0 * sp24.abs());
+    sp18.x = DELTA_TIME > 0.0f ? 0.0666667f * (i_this->field_0x6a0 * sp24.abs()) / DELTA_TIME : 0.0f;
     if (sp18.x > (10.0f + ZREG_F(2))) {
         sp18.z = sp18.x * (5.0f + ZREG_F(3));
         if (sp18.z > 100.0f) {
@@ -3520,7 +3523,7 @@ static void uki_ready(dmg_rod_class* i_this) {
         sp18.y = sp18.z;
     } else {
         sp24.x = player->speedF * (2.0f + ZREG_F(4));
-        sp18.z = 30.0f + ZREG_F(5) + sp24.x + (sp24.x * cM_ssin(i_this->counter * (ZREG_S(2) + 4000)));
+        sp18.z = 30.0f + ZREG_F(5) + sp24.x + (sp24.x * cM_ssin((int)(i_this->counter * (ZREG_S(2) + 4000))));
         if (sp18.z > 100.0f) {
             sp18.z = 100.0f;
         }
@@ -3553,7 +3556,7 @@ static void uki_ready(dmg_rod_class* i_this) {
     }
 
     if (daAlink_getAlinkActorClass()->checkFishingRodUseAccept() && player->speedF < 1.0f && i_this->rod_substick_y < -0.9f) {
-        i_this->field_0x14e4++;
+        i_this->field_0x14e4 += DELTA_TIME;
         if (i_this->field_0x14e4 > 6) {
             i_this->play_cam_mode = 1;
         }
@@ -3644,8 +3647,8 @@ static void uki_pl_arm_calc(dmg_rod_class* i_this) {
     ANGLE_ADD(sp10.z, (3500.0f * i_this->field_0x1508) + ((-11000.0f + WREG_F(8)) * (i_this->field_0x150c * i_this->field_0x1508)));
 
     if (i_this->action == ACTION_UKI_HIT && i_this->field_0xf60 > 140.0f + JREG_F(14)) {
-        ANGLE_ADD(sp8.y, (50.0f + nREG_F(0)) * cM_ssin(i_this->counter * 0x6200));
-        ANGLE_ADD(sp8.z, (50.0f + nREG_F(0)) * cM_ssin(i_this->counter * 0x6500));
+        ANGLE_ADD(sp8.y, (50.0f + nREG_F(0)) * cM_ssin((int)(i_this->counter * 0x6200)));
+        ANGLE_ADD(sp8.z, (50.0f + nREG_F(0)) * cM_ssin((int)(i_this->counter * 0x6500)));
         daAlink_getAlinkActorClass()->seStartOnlyReverbLevel(Z2SE_AL_ROD_BEND);
     }
 
@@ -3671,7 +3674,7 @@ static void uki_standby(dmg_rod_class* i_this) {
     cLib_addCalc2(&i_this->field_0x150c, substickX, 0.5f, 0.2f);
 
     if (i_this->field_0x1508 > 0.3f && i_this->play_cam_mode < 5) {
-        ANGLE_ADD(i_this->field_0x1418, (-500.0f + VREG_F(3)) * mDoCPd_c::getStickX3D(PAD_1));
+        ANGLE_ADD(i_this->field_0x1418, (int)((-500.0f + VREG_F(3)) * mDoCPd_c::getStickX3D(PAD_1) * DELTA_TIME));
     }
 
     cMtx_YrotS(*calc_mtx, i_this->field_0x1418);
@@ -3685,7 +3688,7 @@ static void uki_standby(dmg_rod_class* i_this) {
     uki_pl_arm_calc(i_this);
 
     sp30 = i_this->field_0x6c8 - i_this->field_0x6d4;
-    sp24.x = 0.0666667f * (i_this->field_0x6a0 * sp30.abs());
+    sp24.x = DELTA_TIME > 0.0f ? 0.0666667f * (i_this->field_0x6a0 * sp30.abs()) / DELTA_TIME : 0.0f;
     if (sp24.x > 10.0f + ZREG_F(2)) {
         sp24.z = sp24.x * (5.0f + ZREG_F(3));
         if (sp24.z > 100.0f) {
@@ -3694,7 +3697,7 @@ static void uki_standby(dmg_rod_class* i_this) {
         sp24.y = sp24.z;
     } else {
         sp30.x = player->speedF * (2.0f + ZREG_F(4));
-        sp24.z = 30.0f + ZREG_F(5) + sp30.x + (sp30.x * cM_ssin(i_this->counter * (ZREG_S(2) + 4000)));
+        sp24.z = 30.0f + ZREG_F(5) + sp30.x + (sp30.x * cM_ssin((int)(i_this->counter * (ZREG_S(2) + 4000))));
         if (sp24.z > 100.0f) {
             sp24.z = 100.0f;
         }
@@ -3834,7 +3837,7 @@ static void uki_hit(dmg_rod_class* i_this) {
         cMtx_YrotS(*calc_mtx, sp8);
         sp54.x = 0.0f;
         sp54.y = 0.0f;
-        sp54.z = var_f31 * var_f30;
+        sp54.z = var_f31 * var_f30 * DELTA_TIME;
         MtxPosition(&sp54, &sp48);
         mgfish->actor.current.pos += sp48;
 
@@ -3870,7 +3873,7 @@ static void uki_hit(dmg_rod_class* i_this) {
         }
 
         mgfish->mCaughtType = MG_CATCH_FISH;
-        mgfish->field_0x62e = 300.0f + cM_rndF(200.0f);
+        mgfish->field_0x62e = (s16)(300.0f + cM_rndF(200.0f));
         Z2GetAudioMgr()->changeFishingBgm(1);
         return;
     }
@@ -3981,7 +3984,7 @@ static void uki_catch(dmg_rod_class* i_this) {
     }
 
     if (mgfish->mCaughtType == MG_CATCH_BT || mgfish->mCaughtType == MG_CATCH_KN || mgfish->mCaughtType == MG_CATCH_ED || mgfish->mCaughtType == MG_CATCH_SY) {
-        if (i_this->play_cam_timer == 80) {
+        if (i_this->play_cam_timer >= 80.0f && i_this->play_cam_timer - DELTA_TIME < 80.0f) {
             Z2GetAudioMgr()->subBgmStart(Z2BGM_FISHING_GET3);
             if (cM_rndF(1.0f) < 0.5f) {
                 daAlink_getAlinkActorClass()->changeFishGetFace(3);
@@ -3989,7 +3992,7 @@ static void uki_catch(dmg_rod_class* i_this) {
                 daAlink_getAlinkActorClass()->changeFishGetFace(4);
             }
         }
-    } else if (i_this->play_cam_timer == 40) {
+    } else if (i_this->play_cam_timer >= 40.0f && i_this->play_cam_timer - DELTA_TIME < 40.0f) {
         if (fish_kind == 4 || mgfish->mCaughtType == MG_CATCH_SP || mgfish->mCaughtType == MG_CATCH_BB || mgfish->mCaughtType == MG_CATCH_BIN || mgfish->mCaughtType == MG_CATCH_LH) {
             Z2GetAudioMgr()->subBgmStart(Z2BGM_FISHING_GET1);
             daAlink_getAlinkActorClass()->changeFishGetFace(2);
@@ -4188,7 +4191,7 @@ static void uki_main(dmg_rod_class* i_this) {
     int sp38 = 0;
 
     if (i_this->field_0x6a8 != 0) {
-        i_this->field_0x6a8--;
+        i_this->field_0x6a8 = countDown(i_this->field_0x6a8);
         cLib_addCalc2(&i_this->field_0x6a4, 1.0f, 1.0f, 0.077f + hREG_F(11));
     } else if (daAlink_getAlinkActorClass()->checkEquipAnime()) {
         cLib_addCalc0(&i_this->field_0x6a4, 1.0f, 0.2f + hREG_F(10));
@@ -4243,7 +4246,7 @@ static void uki_main(dmg_rod_class* i_this) {
     }
 
     if (i_this->field_0x10a5 != 0) {
-        i_this->field_0x10a5--;
+        i_this->field_0x10a5 = countDown(i_this->field_0x10a5);
 
         line_control2_u(i_this);
         if (i_this->action == ACTION_UKI_CATCH) {
@@ -4362,7 +4365,7 @@ static void uki_main(dmg_rod_class* i_this) {
     dKyw_get_AllWind_vec(&i_this->hook_pos, &windDir, &windPower);
 
     if (windPower >= 0.4f && i_this->hook_pos.y < (i_this->water_surface_y - 5.0f) + ZREG_F(11)) {
-        f32 var_f29 = 7000.0f + (900.0f * cM_ssin(i_this->counter * 2000));
+        f32 var_f29 = 7000.0f + (900.0f * cM_ssin((int)(i_this->counter * 2000)));
 
         cLib_addCalcAngleS2(&i_this->field_0x10a0, cM_atan2s(windDir.x, windDir.z), 4, 100);
         cLib_addCalcAngleS2(&i_this->field_0x10a2, (windPower - 0.4f) * var_f29, 4, 100);
@@ -4391,21 +4394,21 @@ static void uki_main(dmg_rod_class* i_this) {
     s16 rotX = -cM_atan2s(sp90.y, sp90.z);
     s16 rotY = (s16)cM_atan2s(sp90.x, JMAFastSqrt(SQUARE(sp90.y) + SQUARE(sp90.z)));
 
-    actor->current.angle.z += i_this->field_0x114e;
+    ANGLE_ADD(actor->current.angle.z, (int)(i_this->field_0x114e * DELTA_TIME));
 
     if (i_this->action == ACTION_UKI_CATCH && mgfish->mCaughtType == MG_CATCH_SP) {
-        if (g_Counter.mTimer & 0x80) {
+        if (timerPhase(1.0f) & 0x80) {
             cLib_addCalcAngleS2(&i_this->field_0x114e, 1000, 4, 40);
         } else {
             cLib_addCalcAngleS2(&i_this->field_0x114e, -1000, 4, 40);
         }
     } else if (i_this->action == ACTION_UKI_CATCH && mgfish->mCaughtType >= MG_CATCH_KN) {
-        if (g_Counter.mTimer & 0x100) {
+        if (timerPhase(1.0f) & 0x100) {
             cLib_addCalcAngleS2(&i_this->field_0x114e, 200, 4, 8);
         } else {
             cLib_addCalcAngleS2(&i_this->field_0x114e, -200, 4, 8);
         }
-    } else if (i_this->counter & 0x100) {
+    } else if ((int)i_this->counter & 0x100) {
         cLib_addCalcAngleS2(&i_this->field_0x114e, 500, 8, 10);
     } else {
         cLib_addCalcAngleS2(&i_this->field_0x114e, -500, 8, 10);
@@ -4449,13 +4452,13 @@ static void uki_main(dmg_rod_class* i_this) {
 
         if (i_this->esa_kind == 2) {
             for (int i = XREG_S(2) + 1; i < 9; i++) {
-                i_this->field_0x103c[i] = 4000.0f * cM_ssin((i_this->counter * 2000) - (i * 4000));
-                i_this->field_0x104e[i] = 2000.0f * cM_ssin((i_this->counter * 2000) - (i * 5000));
+                i_this->field_0x103c[i] = 4000.0f * cM_ssin((int)(i_this->counter * 2000) - (i * 4000));
+                i_this->field_0x104e[i] = 2000.0f * cM_ssin((int)(i_this->counter * 2000) - (i * 5000));
             }
         }
     }
 
-    i_this->ccSph.SetC(i_this->mg_line.pos[(i_this->counter * 4) & 0x3f]);
+    i_this->ccSph.SetC(i_this->mg_line.pos[((int)i_this->counter * 4) & 0x3f]);
     dComIfG_Ccsp()->Set(&i_this->ccSph);
 }
 
@@ -4619,7 +4622,7 @@ static void play_camera(dmg_rod_class* i_this) {
 
         sp174 = actor->current.pos - player->current.pos;
         f32 sp4C = sp174.abs();
-        i_this->field_0x140c += sp50;
+        i_this->field_0x140c += sp50 * DELTA_TIME;
 
         f32 sp48 = (15.0f - (0.015f * (sp4C - 500.0f)));
         if (sp48 < 0.0f) {
@@ -4634,7 +4637,7 @@ static void play_camera(dmg_rod_class* i_this) {
         }
 
         if (i_this->field_0x1407 != 0) {
-            i_this->field_0x1407--;
+            i_this->field_0x1407 = countDown(i_this->field_0x1407);
             cLib_addCalc2(&i_this->play_cam_fovy, i_this->field_0x140c, 0.3f, 10.0f + BREG_F(2));
         } else {
             cLib_addCalc2(&i_this->play_cam_fovy, i_this->field_0x140c, 0.1f, 3.0f + BREG_F(2));
@@ -4643,7 +4646,7 @@ static void play_camera(dmg_rod_class* i_this) {
         f32 sp40 = i_this->field_0x13ac;
         sp40 *= 1000.0f + BREG_F(3);
 
-        ANGLE_ADD(i_this->field_0x141a, sp40);
+        ANGLE_ADD(i_this->field_0x141a, (int)(sp40 * DELTA_TIME));
         if (i_this->field_0x141a > 0x1000) {
             i_this->field_0x141a = 0x1000;
         } else if (i_this->field_0x141a < -0x1000) {
@@ -4728,7 +4731,7 @@ static void play_camera(dmg_rod_class* i_this) {
         cLib_addCalc2(&i_this->field_0x1414, 1.0f, 1.0f, 0.02f + NREG_F(12));
 
         if (i_this->timers[2] == 0) {
-            i_this->timers[2] = 5.0f + cM_rndF(10.0f);
+            i_this->timers[2] = (s16)(5.0f + cM_rndF(10.0f));
 
             f32 sp34 = (55.0f - i_this->play_cam_fovy) * (0.4f + YREG_F(19));
             if (sp34 > 0.1f) {
@@ -4779,7 +4782,7 @@ static void play_camera(dmg_rod_class* i_this) {
 
         cLib_addCalc2(&i_this->play_cam_fovy, 40.0f + DREG_F(6), 0.05f, 1.0f);
 
-        f32 sp2C = -20.0f + (20.0f * cM_ssin(i_this->counter * 700));
+        f32 sp2C = -20.0f + (20.0f * cM_ssin((int)(i_this->counter * 700)));
         actor->eyePos.y = actor->current.pos.y + sp2C;
         if (TREG_S(7) != 0) {
             camera_process_class* sp28 = dComIfGp_getCamera(0);
@@ -4891,7 +4894,7 @@ static void play_camera(dmg_rod_class* i_this) {
 
         if (i_this->play_cam_timer >= BREG_S(7) + 24) {
             cLib_addCalc0(&i_this->camera_morf_rate, 1.0f, 20.0f);
-            if (i_this->play_cam_timer == 35) {
+            if (i_this->play_cam_timer >= 35.0f && i_this->play_cam_timer - DELTA_TIME < 35.0f) {
                 mDoAud_seStart(Z2SE_AL_FISH_CATCH, NULL, 0, 0);
             }
         }
@@ -4950,7 +4953,7 @@ static void play_camera(dmg_rod_class* i_this) {
         MtxPosition(&sp174, &i_this->play_cam_eye);
         i_this->play_cam_eye += i_this->play_cam_center_target;
         i_this->play_cam_center = i_this->play_cam_center_target;
-        i_this->play_cam_center.y += (2.0f + TREG_F(17)) * cM_ssin(i_this->play_cam_timer * 1200);
+        i_this->play_cam_center.y += (2.0f + TREG_F(17)) * cM_ssin((int)(i_this->play_cam_timer * 1200));
 
         fopAcM_OnStatus(actor, 0);
         cLib_onBit<u32>(actor->attention_info.flags, fopAc_AttnFlag_SPEAK_e | fopAc_AttnFlag_TALK_e);
@@ -5091,7 +5094,7 @@ static void play_camera(dmg_rod_class* i_this) {
             old_stick_x = mDoCPd_c::getStickX3D(PAD_1);
             old_stick_sx = mDoCPd_c::getSubStickX(PAD_1);
 
-            if (i_this->play_cam_timer == 1) {
+            if (i_this->play_cam_timer >= 1.0f && i_this->play_cam_timer - DELTA_TIME < 1.0f) {
                 if (i_this->field_0xf81 == 0) {
                     i_this->msgflow.init(actor, 0x2C3, 0, NULL);
                 } else if (i_this->field_0xf81 == 1) {
@@ -5149,7 +5152,7 @@ static void play_camera(dmg_rod_class* i_this) {
     case 1002: {
         if (i_this->play_cam_timer >= 1) {
             u8 sp8 = 0;
-            if (i_this->play_cam_timer == 1) {
+            if (i_this->play_cam_timer >= 1.0f && i_this->play_cam_timer - DELTA_TIME < 1.0f) {
                 if (dMsgObject_getSelectCursorPos() == 0) {
                     i_this->msgflow.init(actor, 0x2CB, 0, NULL);
                 } else if (dMsgObject_getSelectCursorPos() == 1) {
@@ -5205,7 +5208,7 @@ static void play_camera(dmg_rod_class* i_this) {
     }
     case 1052: {
         if (i_this->play_cam_timer >= 1) {
-            if (i_this->play_cam_timer == 1) {
+            if (i_this->play_cam_timer >= 1.0f && i_this->play_cam_timer - DELTA_TIME < 1.0f) {
                 if (dMsgObject_getSelectCursorPos() == 0) {
                     i_this->play_cam_mode = 1053;
                 } else if (dMsgObject_getSelectCursorPos() == 1) {
@@ -5252,7 +5255,7 @@ static void play_camera(dmg_rod_class* i_this) {
     }
     case 1058: {
         if (i_this->play_cam_timer >= 5) {
-            if (i_this->play_cam_timer == 5) {
+            if (i_this->play_cam_timer >= 5.0f && i_this->play_cam_timer - DELTA_TIME < 5.0f) {
                 i_this->msgflow.init(actor, 0x2C8, 0, NULL);
                 daAlink_getAlinkActorClass()->changeFishGetFace(3);
             }
@@ -5272,7 +5275,7 @@ static void play_camera(dmg_rod_class* i_this) {
     }
 
     if (i_this->play_cam_mode != 0) {
-        i_this->play_cam_timer++;
+        i_this->play_cam_timer += DELTA_TIME;
         if (i_this->play_cam_timer > 10000) {
             i_this->play_cam_timer = 10000;
         }
@@ -5588,12 +5591,12 @@ static void play_camera_u(dmg_rod_class* i_this) {
         actor->eyePos.y = actor->current.pos.y - 20.0f;
 
         mg_fish_class* mgfish = (mg_fish_class*)mgfish_a;
-        if (i_this->play_cam_mode == 21 && i_this->play_cam_timer == 3 && mgfish->mGedouKind == 10) {
+        if (i_this->play_cam_mode == 21 && i_this->play_cam_timer >= 3.0f && i_this->play_cam_timer - DELTA_TIME < 3.0f && mgfish->mGedouKind == 10) {
             spC0.set(3277.0f, player->current.pos.y, 13034.0f);
             daPy_getPlayerActorClass()->setPlayerPosAndAngle(&spC0, -0x5E4D, 0);
         }
 
-        if (i_this->play_cam_mode == 21 && i_this->play_cam_timer == 4) {
+        if (i_this->play_cam_mode == 21 && i_this->play_cam_timer >= 4.0f && i_this->play_cam_timer - DELTA_TIME < 4.0f) {
             cMtx_YrotS(*calc_mtx, player->shape_angle.y);
             if (mgfish->mGedouKind == 10) {
                 spCC.x = 300.0f;
@@ -5734,7 +5737,7 @@ static void play_camera_u(dmg_rod_class* i_this) {
     }
 
     if (i_this->play_cam_mode != 0) {
-        i_this->play_cam_timer++;
+        i_this->play_cam_timer += DELTA_TIME;
         if (i_this->play_cam_timer > 10000) {
             i_this->play_cam_timer = 10000;
         }
@@ -5799,7 +5802,7 @@ static int dmg_rod_Execute(dmg_rod_class* i_this) {
     #endif
 
     if (i_this->vib_timer != 0) {
-        i_this->vib_timer--;
+        i_this->vib_timer = countDown(i_this->vib_timer);
         dComIfGp_getVibration().StartShock(i_this->vibmode, 1, cXyz(0.0f, 1.0f, 0.0f));
     }
 
@@ -5851,28 +5854,28 @@ static int dmg_rod_Execute(dmg_rod_class* i_this) {
         i_this->water_surface_y = groundCross;
     }
 
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     for (int i = 0; i < 10; i++) {
         if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
+            i_this->timers[i] = countDown(i_this->timers[i]);
         }
     }
 
     if (i_this->field_0x1009 != 0) {
-        i_this->field_0x1009--;
+        i_this->field_0x1009 = countDown(i_this->field_0x1009);
     }
 
     if (i_this->cast_bob_timer != 0) {
-        i_this->cast_bob_timer--;
+        i_this->cast_bob_timer = countDown(i_this->cast_bob_timer);
     }
 
     if (i_this->input_cooldown != 0) {
-        i_this->input_cooldown--;
+        i_this->input_cooldown = countDown(i_this->input_cooldown);
     }
 
     if (i_this->field_0x1514 != 0) {
-        i_this->field_0x1514--;
+        i_this->field_0x1514 = countDown(i_this->field_0x1514);
     }
 
     rod_main(i_this);
@@ -6046,7 +6049,7 @@ static int dmg_rod_Execute(dmg_rod_class* i_this) {
                     obj_life->current.pos.y += i_this->camera_morf_rate;
 
                     actor->eyePos = obj_life->current.pos;
-                    f32 var_f27 = -20.0f + (20.0f * cM_ssin(i_this->counter * 700));
+                    f32 var_f27 = -20.0f + (20.0f * cM_ssin((int)(i_this->counter * 700)));
                     actor->eyePos.y += var_f27;
 
                     obj_life->shape_angle.z = obj_life->shape_angle.x = 0;
@@ -6056,9 +6059,9 @@ static int dmg_rod_Execute(dmg_rod_class* i_this) {
 
                     fopAc_ac_c* player = dComIfGp_getPlayer(0);
                     cLib_addCalcAngleS2(&obj_life->shape_angle.y, daAlink_getAlinkActorClass()->getFishingRodAngleY(), 8, 0x200);
-                    obj_life->shape_angle.z = 500.0f * cM_ssin(i_this->counter * 1300);
+                    obj_life->shape_angle.z = 500.0f * cM_ssin((int)(i_this->counter * 1300));
 
-                    s16 sp8 = 500.0f * cM_ssin(i_this->counter * 1100);
+                    s16 sp8 = 500.0f * cM_ssin((int)(i_this->counter * 1100));
                     if (i_this->reel_btn_flags != 0) {
                         ANGLE_ADD(sp8, 0x2000);
                     }

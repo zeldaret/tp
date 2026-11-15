@@ -1869,7 +1869,7 @@ static void mf_hit(mg_fish_class* i_this) {
     } else if (iVar1 != 0) {
         if (iVar1 == 2) {
             pvVar5->field_0x10a7 = 3;
-            pvVar5->timers[2] = cM_rndF(13.0f) + 30.0f;
+            pvVar5->timers[2] = (s16)(cM_rndF(13.0f) + 30.0f);
             pvVar5->field_0x10a6 = 1;
         } else {
             pvVar5->field_0x10a7 = 2;
@@ -2316,7 +2316,7 @@ static void mf_esa_search(mg_fish_class* i_this) {
                     i_this->mActionPhase = 3;
                     i_this->mMovementPitch = i_this->mMovementPitch + 0x2000;
                     ANGLE_ADD(i_this->mMovementYaw, cM_rndFX(32768.0f));
-                    rod->field_0x10a5 = fVar10 * (cM_rndF(20.0f) + 15.0f);
+                    rod->field_0x10a5 = (s8)(fVar10 * (cM_rndF(20.0f) + 15.0f));
                     i_this->field_0x659 = rod->field_0x10a5;
                 } else {
                     rod->field_0x10a5 = fVar10 * (cM_rndF(15.0f) + 15.0f);
