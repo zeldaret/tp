@@ -364,7 +364,7 @@ static void e_sf_normal(e_sf_class* i_this) {
                 i_this->mAngleYOffset = a_this->current.angle.y + y_offset;
                 anm_init(i_this, BCK_SF_WALK01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
                 i_this->mActionPhase = NORMAL_PHASE_WAIT;
-                i_this->mTimers[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             } else {
                 angle = 0x7000;
             }
@@ -376,7 +376,7 @@ static void e_sf_normal(e_sf_class* i_this) {
 
             if (i_this->mTimers[0] == 0 || (i_this->mTimers[1] == 0 && way_bg_check(i_this, 200.0f, 50.0f))) {
                 i_this->mActionPhase = NORMAL_PHASE_WALK;
-                i_this->mTimers[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 50.0f);
 
                 if (i_this->mType == 0) {
                     anm_init(i_this, BCK_SF_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
@@ -390,7 +390,7 @@ static void e_sf_normal(e_sf_class* i_this) {
     cLib_addCalc2(&a_this->speedF, target, 1.0f, 3.0f);
 
     BOOL isOto = fopAcM_otoCheck(a_this, 2000.0f);
-    if (((i_this->mFrameCounter & 0xF) == 0 || isOto) && (isOto || pl_check(i_this, i_this->mRecognizeDist, angle) != 0)) {
+    if ((crossedEvery(i_this->mFrameCounter, 16.0f) || isOto) && (isOto || pl_check(i_this, i_this->mRecognizeDist, angle) != 0)) {
         i_this->mAction = ACTION_FIGHT_RUN;
         i_this->mActionPhase = FIGHT_RUN_PHASE_NEG_10;
         i_this->mTimers[0] = 60;
@@ -438,7 +438,7 @@ static void e_sf_fight_run(e_sf_class* i_this) {
                 anm_init(i_this, BCK_SF_WAIT02, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
 
-            i_this->mTimers[1] = cM_rndF(10.0f) + 15.0f;
+            i_this->mTimers[1] = (s16)(cM_rndF(10.0f) + 15.0f);
             i_this->mSound.startCreatureVoice(Z2SE_EN_SF_V_NOTICE, -1);
             i_this->mActionPhase = FIGHT_RUN_PHASE_NEG_9;
             break;
@@ -499,7 +499,7 @@ static void e_sf_fight_run(e_sf_class* i_this) {
     if (pl_check(i_this, i_this->mRecognizeDist + 50.0f, 0x7FFF) == 0 && i_this->mTimers[0] == 0) {
         i_this->mAction = ACTION_NORMAL;
         i_this->mActionPhase = PHASE_INIT;
-        i_this->mTimers[0] = cM_rndF(50.0f) + 50.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
 
         if (i_this->mType == 0) {
             anm_init(i_this, BCK_SF_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
@@ -509,7 +509,7 @@ static void e_sf_fight_run(e_sf_class* i_this) {
     } else {
         if (i_this->mPlayerAngleX < 0x1000 && i_this->mPlayerAngleX > -0x1000 && player_way_check(i_this) &&
             i_this->mPlayerDistanceXZ < l_HIO.attack_start_range && i_this->mTimers[2] == 0) {
-            i_this->mTimers[2] = cM_rndF(20.0f) + 10.0f;
+            i_this->mTimers[2] = (s16)(cM_rndF(20.0f) + 10.0f);
 
             if (cM_rndF(1.0f) < 0.5f) {
                 if (i_this->mType == 0) {
@@ -562,7 +562,7 @@ static void e_sf_attack_0(e_sf_class* i_this) {
                 i_this->mHitCheckFlag = 1;
             }
 
-            if (frame == 15) {
+            if (i_this->mpModelMorf->checkFrame(15.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_SF_SWING_SWORD_S, 0, -1);
             }
 
@@ -582,7 +582,7 @@ static void e_sf_attack_0(e_sf_class* i_this) {
                 i_this->mpModelMorf->setPlaySpeed(0.0f);
                 i_this->mAction = ACTION_FIGHT_RUN;
                 i_this->mActionPhase = FIGHT_RUN_PHASE_0;
-                i_this->mTimers[2] = cM_rndF(20.0f) + 10.0f;
+                i_this->mTimers[2] = (s16)(cM_rndF(20.0f) + 10.0f);
             }
         }
     }
@@ -615,7 +615,7 @@ static void e_sf_attack(e_sf_class* i_this) {
                 i_this->mHitCheckFlag = 1;
             }
 
-            if (frame == 78) {
+            if (i_this->mpModelMorf->checkFrame(78.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_SF_SWING_SWORD_L, 0, -1);
             }
 
@@ -635,7 +635,7 @@ static void e_sf_attack(e_sf_class* i_this) {
                 i_this->mpModelMorf->setPlaySpeed(0.0f);
                 i_this->mAction = ACTION_FIGHT_RUN;
                 i_this->mActionPhase = FIGHT_RUN_PHASE_0;
-                i_this->mTimers[2] = cM_rndF(20.0f) + 10.0f;
+                i_this->mTimers[2] = (s16)(cM_rndF(20.0f) + 10.0f);
             }
         }
     }
@@ -765,13 +765,13 @@ static void e_sf_crash(e_sf_class* i_this) {
 
         case CRASH_PHASE_WAIT:
             if (i_this->mpModelMorf->isStop()) {
-                i_this->mTimers[0] = cM_rndF(50.0f) + 300.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(50.0f) + 300.0f);
                 i_this->mActionPhase = CRASH_PHASE_END;
             }
             break;
 
         case CRASH_PHASE_END:
-            if (i_this->mTimers[0] == 40 && i_this->field_0xffc == 0) {
+            if (reachedThisTick(i_this->mTimers[0], 40.0f) && i_this->field_0xffc == 0) {
                 if (strcmp(dComIfGp_getStartStageName(), "D_MN10") == 0 && fopAcM_GetRoomNo(a_this) == 7) {
                     i_this->mDemoMode = 10;
                     i_this->field_0xffc = 1;
@@ -1166,8 +1166,8 @@ static void action(e_sf_class* i_this) {
     MtxPosition(&spcc, &spd8);
     a_this->speed.x = spd8.x;
     a_this->speed.z = spd8.z;
-    a_this->current.pos += a_this->speed * l_HIO.basic_size;
-    a_this->speed.y += a_this->gravity;
+    a_this->current.pos += a_this->speed * l_HIO.basic_size * DELTA_TIME;
+    a_this->speed.y += a_this->gravity * DELTA_TIME;
     a_this->gravity = -5.0f;
 
     if (a_this->speed.y < -120.0f) {
@@ -1187,7 +1187,7 @@ static void action(e_sf_class* i_this) {
         spcc.z = -i_this->field_0x6c4;
         cMtx_YrotS(*calc_mtx, i_this->mHitDirectionY);
         MtxPosition(&spcc, &spd8);
-        a_this->current.pos += spd8;
+        a_this->current.pos += spd8 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x6c4, 1.0f, TREG_F(12) + 7.0f);
     }
 
@@ -1195,7 +1195,7 @@ static void action(e_sf_class* i_this) {
 
     if (i_this->field_0x6ae > 0) {
         if (i_this->field_0x6ae == 5) {
-            if ((i_this->mFrameCounter & 0xF) == 0 && cM_rndF(1.0f) < 0.3f) {
+            if (crossedEvery(i_this->mFrameCounter, 16.0f) && cM_rndF(1.0f) < 0.3f) {
                 i_this->mTargetHeadBobAngleY = cM_rndFX(2500.0f);
             }
         } else {
@@ -1236,7 +1236,7 @@ static void action(e_sf_class* i_this) {
     cLib_addCalcAngleS2(&i_this->mHeadBobAngleY, i_this->mTargetHeadBobAngleY, 4, 0x400);
 
     if (i_this->field_0x6ae >= 0) {
-        if ((i_this->mFrameCounter & 0x1F) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mFrameCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mTargetHeadAngleX = cM_rndFX(4000.0f);
         }
     } else {
@@ -1460,7 +1460,7 @@ static void demo_camera(e_sf_class* i_this) {
                 cLib_addCalc2(&i_this->mDemoCamFovy, 55.0f, 0.05f, 0.2f);
             }
 
-            if (i_this->field_0xfda == 220) {
+            if (i_this->field_0xfda >= 220.0f && i_this->field_0xfda - DELTA_TIME < 220.0f) {
                 i_this->mDemoMode = 100;
             }
             break;
@@ -1491,7 +1491,7 @@ static void demo_camera(e_sf_class* i_this) {
         cXyz center = i_this->mDemoCamCenter;
         cXyz eye = i_this->mDemoCamEye;
         camera->mCamera.Set(center, eye, i_this->mDemoCamFovy, 0);
-        i_this->field_0xfda++;
+        i_this->field_0xfda += DELTA_TIME;
     }
 }
 
@@ -1499,25 +1499,17 @@ static int daE_SF_Execute(e_sf_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;
     cXyz sp2c, sp38, sp44;
 
-    i_this->mFrameCounter++;
+    i_this->mFrameCounter = wrapAngle(i_this->mFrameCounter + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mInvulnerabilityTimer != 0) {
-        i_this->mInvulnerabilityTimer--;
-    }
+    i_this->mInvulnerabilityTimer = countDown(i_this->mInvulnerabilityTimer);
 
-    if (i_this->mUnkTimer1 != 0) {
-        i_this->mUnkTimer1--;
-    }
+    i_this->mUnkTimer1 = countDown(i_this->mUnkTimer1);
 
-    if (i_this->mUnkTimer2 != 0) {
-        i_this->mUnkTimer2--;
-    }
+    i_this->mUnkTimer2 = countDown(i_this->mUnkTimer2);
 
     i_this->mCoSetBitFlag = 1;
     action(i_this);
@@ -1852,7 +1844,7 @@ static cPhs_Step daE_SF_Create(fopAc_ac_c* a_this) {
         i_this->mTateSph.Set(tate_sph_src);
         i_this->mTateSph.SetStts(&i_this->mStts);
 
-        i_this->mFrameCounter = (int)cM_rndF(65535.0f) & 0xFF00;
+        i_this->mFrameCounter = wrapAngle((f32)((int)cM_rndF(65535.0f) & 0xFF00));
         i_this->mSound.init(&a_this->current.pos, &a_this->eyePos, 3, 1);
         i_this->mSound.setEnemyName("E_sf");
         i_this->mAtInfo.mpSound = &i_this->mSound;

@@ -36,13 +36,13 @@ public:
     /* 0x682 */ u8 field_0x682[0x684 - 0x682];
     /* 0x684 */ s16 target_angle;
     /* 0x688 */ f32 dis;
-    /* 0x68C */ s16 timer[3];
-    /* 0x692 */ s16 damage_time;
-    /* 0x694 */ s16 ignition_time;
+    /* 0x68C */ f32 timer[3];
+    /* 0x692 */ f32 damage_time;
+    /* 0x694 */ f32 ignition_time;
     /* 0x696 */ s16 field_0x696;
     /* 0x698 */ s16 field_0x698;
     /* 0x69A */ u8 field_0x69a[0x6a2 - 0x69a];
-    /* 0x6A2 */ s16 field_0x6a2;
+    /* 0x6A2 */ f32 field_0x6a2;
     /* 0x6A4 */ s16 field_0x6a4;
     /* 0x6A6 */ s16 field_0x6a6;
     /* 0x6A8 */ f32 field_0x6a8;

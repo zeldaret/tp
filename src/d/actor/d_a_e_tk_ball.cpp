@@ -133,7 +133,7 @@ static void e_tk_ball_move(e_tk_ball_class* i_this) {
         /* [[fallthrough]] */
 
     case MODE_TK_BALL_MOVE:
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
         break;
     }
 
@@ -205,7 +205,7 @@ static void e_tk_ball_return(e_tk_ball_class* i_this) {
 
     switch (i_this->mMode) {
     case MODE_TK_BALL_INIT:
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
         if (i_this->mActionTimer[1] == 0) {
             i_this->mTgSph.SetTgHitMark(CcG_Tg_UNK_MARK_0);
         }
@@ -231,8 +231,8 @@ static void e_tk_ball_drop(e_tk_ball_class* i_this) {
 
     switch (i_this->mMode) {
     case MODE_TK_BALL_INIT:
-        actor->current.pos += actor->speed;
-        actor->speed.y -= 2.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y -= 2.0f * DELTA_TIME;
         if (actor->speed.y < -50.0f) {
             actor->speed.y = -50.0f;
         }
@@ -323,20 +323,16 @@ static int daE_TK_BALL_Execute(e_tk_ball_class* i_this) {
     cXyz _unk1;
     cXyz _unk2;
 
-    i_this->mLifetime++;
+    i_this->mLifetime += DELTA_TIME;
     for (int i = 0; i < 2; i++) {
-        if (i_this->mActionTimer[i] != 0) {
-            i_this->mActionTimer[i]--;
-        }
+        i_this->mActionTimer[i] = countDown(i_this->mActionTimer[i]);
     }
-    if (i_this->mInvincibilityTimer != 0) {
-        i_this->mInvincibilityTimer--;
-    }
+    i_this->mInvincibilityTimer = countDown(i_this->mInvincibilityTimer);
 
     action(i_this);
 
-    ANGLE_ADD(actor->shape_angle.y, 0x1000);
-    ANGLE_ADD(actor->shape_angle.x, 0xE00);
+    ANGLE_ADD(actor->shape_angle.y, (int)(0x1000 * DELTA_TIME));
+    ANGLE_ADD(actor->shape_angle.x, (int)(0xE00 * DELTA_TIME));
 
     mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y + i_this->mArcHeight,
                            actor->current.pos.z);

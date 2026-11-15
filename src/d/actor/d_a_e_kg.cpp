@@ -154,7 +154,7 @@ static void e_kg_move(e_kg_class* i_this) {
     f32 tgt_val = 0.0f;
     cXyz my_vec_0;
     cXyz my_vec_1;
-    if ((i_this->field_0x674 & 0xF) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (crossedEvery(i_this->field_0x674, 16.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_KG_V_WAIT, -1);
     }
 
@@ -180,7 +180,7 @@ static void e_kg_move(e_kg_class* i_this) {
 
                 i_this->field_0x688 = i_this->current.angle.y + my_s_val;
                 anm_init(i_this, 0xF, 5.0f, 2, 1.0f);
-                i_this->field_0x694[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->field_0x694[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                 i_this->field_0x678 = 1;
             }
 
@@ -196,7 +196,7 @@ static void e_kg_move(e_kg_class* i_this) {
 
             if (i_this->field_0x694[0] == 0 || (i_this->field_0x694[1] == 0 && way_bg_check(i_this, 200.0f))) {
                 i_this->field_0x678 = 0;
-                i_this->field_0x694[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->field_0x694[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                 anm_init(i_this, 0xE, 5.0f, 2, 1.0f);
             }
 
@@ -240,7 +240,7 @@ static int e_kg_attack(e_kg_class* i_this) {
             } else if (i_this->mPlayerDist < 300.0f) {
                 anm_init(i_this, 0x5, 5.0f, 0, 1.0f);
                 i_this->field_0x678 = 2;
-                i_this->field_0x66c = cM_rndF(50.0f) + 100.0f;
+                i_this->field_0x66c = (s16)(cM_rndF(50.0f) + 100.0f);
             }
 
             break;
@@ -248,7 +248,7 @@ static int e_kg_attack(e_kg_class* i_this) {
 
         case 2: {
             i_this->speedF = 0.0f;
-            if (frame == 50) {
+            if (i_this->mpMorf->checkFrame(50.0f)) {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_KG_V_ATTACK, -1);
             }
 
@@ -284,7 +284,7 @@ static int e_kg_attack(e_kg_class* i_this) {
         case 4: {
             cLib_addCalc0(&i_this->speedF, 1.0f, 15.0f);
             if (i_this->mpMorf->isStop()) {
-                i_this->field_0x694[0] = cM_rndF(30.0f) + 30.0f;
+                i_this->field_0x694[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                 anm_init(i_this, 0xE, 5.0f, 2, 1.0f);
                 i_this->field_0x678 = 5;
             }
@@ -316,14 +316,14 @@ static void e_kg_back(e_kg_class* i_this) {
         }
 
         case 1: {
-            if ((i_this->field_0x674 & 0x3) == 0) {
+            if (crossedEvery(i_this->field_0x674, 4.0f)) {
                 fopAcM_effSmokeSet2(&i_this->mSmokeKey1, &i_this->mSmokeKey2, &i_this->current.pos, NULL,
                                     0.8f, &i_this->tevStr);
             }
 
             cLib_addCalc0(&i_this->speedF, 1.0f, 4.0f);
             if (i_this->mAcch.ChkWallHit()) {
-                i_this->speedF *= 0.5f;
+                i_this->speedF *= powf(0.5f, DELTA_TIME);
             }
 
             if (fabsf(i_this->speedF) < 0.1f) {
@@ -355,7 +355,7 @@ static void e_kg_s_damage(e_kg_class* i_this) {
         case 1: {
             cLib_addCalc0(&i_this->speedF, 1.0f, 4.0f);
             if (i_this->mAcch.ChkWallHit()) {
-                i_this->speedF *= 0.5f;
+                i_this->speedF *= powf(0.5f, DELTA_TIME);
             }
 
             if (fabsf(i_this->speedF) < 0.1f) {
@@ -422,16 +422,16 @@ static void e_kg_damage(e_kg_class* i_this) {
         }
     }
 
-    i_this->shape_angle.y += i_this->field_0x69e;
+    i_this->shape_angle.y += (s16)(i_this->field_0x69e * DELTA_TIME);
     cLib_addCalcAngleS2(&i_this->field_0x69e, 0, 1, 0x20);
     cLib_addCalcAngleS2(&i_this->shape_angle.x, 0x7FFF, 1, 0x800);
     if (i_this->mAcch.ChkWallHit()) {
-        i_this->speedF *= 0.7f;
+        i_this->speedF *= powf(0.7f, DELTA_TIME);
     }
 }
 
 static void e_kg_roof(e_kg_class* i_this) {
-    if ((i_this->field_0x674 & 0xF) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (crossedEvery(i_this->field_0x674, 16.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_KG_V_WAIT, -1);
     }
 
@@ -448,7 +448,7 @@ static void e_kg_roof(e_kg_class* i_this) {
                 i_this->field_0x678 = 2;
             }
 
-            i_this->field_0x694[0] = cM_rndFX(25.0f) + 50.0f;
+            i_this->field_0x694[0] = (s16)(cM_rndFX(25.0f) + 50.0f);
         }
         // fallthrough intentional
         case 2: {
@@ -541,8 +541,8 @@ static void action(e_kg_class* i_this) {
     MtxPosition(&my_vec_0, &my_vec_1);
     actor_this->speed.x = my_vec_1.x;
     actor_this->speed.z = my_vec_1.z;
-    actor_this->current.pos += actor_this->speed;
-    actor_this->speed.y -= 5.0f;
+    actor_this->current.pos += actor_this->speed * DELTA_TIME;
+    actor_this->speed.y -= 5.0f * DELTA_TIME;
     cXyz* cc_move_p = i_this->mStts.GetCCMoveP();
     if (cc_move_p != NULL) {
         actor_this->current.pos.x += cc_move_p->x;
@@ -563,9 +563,9 @@ static void action(e_kg_class* i_this) {
     if (new_0x670) {
         i_this->field_0x670 = new_0x670;
     } else if (i_this->field_0x66c == 0) {
-        i_this->field_0x66c = cM_rndF(100.0f) + 30.0f;
+        i_this->field_0x66c = (s16)(cM_rndF(100.0f) + 30.0f);
     } else {
-        --i_this->field_0x66c;
+        i_this->field_0x66c = countDown(i_this->field_0x66c);
         if (i_this->field_0x66c <= 11) {
             i_this->field_0x670 = 11 - i_this->field_0x66c;
         }
@@ -586,16 +586,12 @@ static void anm_se_set(e_kg_class* i_this) {
 static int daE_KG_Execute(e_kg_class* i_this) {
     cXyz my_vec_0;
     cXyz my_vec_1;
-    ++i_this->field_0x674;
+    i_this->field_0x674 += DELTA_TIME;
     for (int idx = 0; idx < 4; ++idx) {
-        if (i_this->field_0x694[idx] != 0) {
-            --i_this->field_0x694[idx];
-        }
+        i_this->field_0x694[idx] = countDown(i_this->field_0x694[idx]);
     }
 
-    if (i_this->field_0x69c != 0) {
-        --i_this->field_0x69c;
-    }
+    i_this->field_0x69c = countDown(i_this->field_0x69c);
 
     action(i_this);
     mDoMtx_stack_c::transS(i_this->current.pos.x, i_this->current.pos.y, i_this->current.pos.z);
@@ -624,7 +620,7 @@ static int daE_KG_Execute(e_kg_class* i_this) {
     i_this->mSph.SetR(l_HIO.mSize * 50.0f);
     dComIfG_Ccsp()->Set(&i_this->mSph);
     if (i_this->field_0xa54 != 0) {
-        --i_this->field_0xa54;
+        i_this->field_0xa54 = countDown(i_this->field_0xa54);
         MTXCopy(i_this->mpMorf->getModel()->getAnmMtx(0x10), *calc_mtx);
         cXyz my_vec_2;
         cXyz my_vec_3;
@@ -729,7 +725,7 @@ static int daE_KG_Create(fopAc_ac_c* i_this) {
             a_this->mAction = 5;
         }
 
-        a_this->field_0x674 = cM_rndF(65535.0f);
+        a_this->field_0x674 = (int)cM_rndF(65535.0f);
         daE_KG_Execute(a_this);
     }
     return phase;

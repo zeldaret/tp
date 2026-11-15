@@ -237,7 +237,7 @@ static void e_is_attack(e_is_class* a_this) {
         break;
     case 1:
         if (anm_frame >= 25 && anm_frame <= 33) {
-            if (anm_frame == 25) {
+            if (a_this->model_morf->checkFrame(25.0f)) {
                 a_this->sound.startCreatureSound(Z2SE_CM_KAZAKIRI_S, 0, -1);
                 a_this->field_0x688 = 1;
             } else {
@@ -475,8 +475,8 @@ static void action(e_is_class* a_this) {
     MtxPosition(&mae, &ato);
     actor->speed.x = ato.x;
     actor->speed.z = ato.z;
-    actor->current.pos += actor->speed;
-    actor->speed.y += actor->gravity;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y += actor->gravity * DELTA_TIME;
 
     a_this->acch.CrrPos(dComIfG_Bgsp());
 
@@ -504,18 +504,11 @@ static int daE_IS_Execute(e_is_class* a_this) {
     a_this->lifetime++;
 
     for (int i = 0; i < 4; i++) {
-        if (a_this->timers[i] != 0) {
-            a_this->timers[i]--;
-        }
+        a_this->timers[i] = countDown(a_this->timers[i]);
     }
 
-    if (a_this->body_hit_invulnerability_timer != 0) {
-        a_this->body_hit_invulnerability_timer--;
-    }
-
-    if (a_this->core_hit_invulnerability_timer != 0) {
-        a_this->core_hit_invulnerability_timer--;
-    }
+    a_this->body_hit_invulnerability_timer = countDown(a_this->body_hit_invulnerability_timer);
+    a_this->core_hit_invulnerability_timer = countDown(a_this->core_hit_invulnerability_timer);
 
     cLib_addCalc2(&a_this->poweron_color_strength, a_this->poweron_color_strength_target, 1.0f, 0.02f);
     cLib_addCalc2(&a_this->core_color_strength, a_this->core_color_strength_target, 1.0f, 0.02f);
@@ -544,7 +537,7 @@ static int daE_IS_Execute(e_is_class* a_this) {
             a_this->cc_cyl.OffTgSetBit();
         } else {
             a_this->cc_cyl.OnTgSetBit();
-            a_this->core_hit_invulnerability_timer = 1;
+            a_this->core_hit_invulnerability_timer = DELTA_TIME;
         }
     } else {
         a_this->cc_cyl.SetR(80.0f);

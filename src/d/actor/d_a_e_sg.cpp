@@ -248,7 +248,7 @@ static void e_sg_move(e_sg_class* i_this) {
                 local_54.y = 0.0f;
                 if (local_54.abs() > i_this->mIdleMoveBound * 0.5f) {
                     i_this->mMode = MODE_ACTIVE;
-                    i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+                    i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                     break;
                 }
             }
@@ -261,7 +261,7 @@ static void e_sg_move(e_sg_class* i_this) {
     case MODE_ACTIVE:
         if (i_this->mTimers[0] == 0) {
             i_this->mMode = MODE_IDLE;
-            i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
         i_this->mStepSpeed = 0.5f;
         max_angle_step = 0x400;
@@ -274,7 +274,7 @@ static void e_sg_move(e_sg_class* i_this) {
         i_this->mStepSpeed = 0.3f;
         max_angle_step = 0x200;
         max_step = 0.2f;
-        target_angle = cM_ssin(i_this->mRandomSeed * 700) * 12000.0f;
+        target_angle = cM_ssin((int)(i_this->mRandomSeed * 700)) * 12000.0f;
         if (i_this->mTimers[0] == 0) {
             i_this->mMode = MODE_IDLE;
         }
@@ -290,7 +290,7 @@ static void e_sg_move(e_sg_class* i_this) {
         i_this->mStepSpeed = 0.3f;
         max_angle_step = 0x200;
         max_step = 0.2f;
-        target_angle = cM_ssin(i_this->mRandomSeed * 700) * 12000.0f;
+        target_angle = cM_ssin((int)(i_this->mRandomSeed * 700)) * 12000.0f;
         if (i_this->mTimers[0] == 0) {
             i_this->mMode = MODE_IDLE;
         }
@@ -313,7 +313,7 @@ static void e_sg_move(e_sg_class* i_this) {
         max_angle_step);
 
     sVar1 -= actor->current.angle.y;
-    f32 fVar6 = 5.0f * sVar1;
+    f32 fVar6 = DELTA_TIME > 0.0f ? 5.0f * sVar1 / DELTA_TIME : 0.0f;
     if (fVar6 > 4000.0f) {
         fVar6 = 4000.0f;
     } else if (fVar6 < -4000.0f) {
@@ -324,15 +324,15 @@ static void e_sg_move(e_sg_class* i_this) {
     cLib_addCalc2(&actor->speedF, i_this->mTargetSpeed * l_HIO.mMovementSpeed, 1.0f, max_step);
 
     BOOL bg_check = fopAcM_otherBgCheck(actor, player);
-    if ((i_this->mRandomSeed & 0x7) == (fopAcM_GetID(actor) & 0x7)) {
+    if (crossedEvery(i_this->mRandomSeed, 1.0f) && ((int)floorf(i_this->mRandomSeed) & 0x7) == (fopAcM_GetID(actor) & 0x7)) {
         target = (fopAc_ac_c*)search_box(i_this);
 
         if (target != NULL) {
             i_this->mTargetActorID = fopAcM_GetID(target);
             i_this->mAction = ACT_B_SEARCH;
             i_this->mMode = MODE_IDLE;
-            i_this->mRandomSeed = cM_rndF(65536.0f);
-            i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mRandomSeed = (s16)(int)cM_rndF(65536.0f);
+            i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
 
         } else if (i_this->mTimers[1] == 0 && bg_check == 0 &&
                    player->current.pos.y - 5.0f < i_this->mGroundY &&
@@ -341,16 +341,16 @@ static void e_sg_move(e_sg_class* i_this) {
         {
             i_this->mAction = ACT_SEARCH;
             i_this->mMode = MODE_IDLE;
-            i_this->mRandomSeed = cM_rndF(65536.0f);
+            i_this->mRandomSeed = (s16)(int)cM_rndF(65536.0f);
             pl_joint_search(i_this);
 
-        } else if ((i_this->mRandomSeed & 0x1f) == (fopAcM_GetID(actor) & 0x1f) &&
+        } else if (crossedEvery(i_this->mRandomSeed, 1.0f) && ((int)floorf(i_this->mRandomSeed) & 0x1f) == (fopAcM_GetID(actor) & 0x1f) &&
                    cM_rndF(1.0f) < 0.3f && (rod = search_esa(i_this), rod != NULL))
         {
             i_this->mTargetActorID = fopAcM_GetID(rod);
             i_this->mAction = ACT_ESA_SEARCH;
             i_this->mMode = MODE_IDLE;
-            i_this->mRandomSeed = cM_rndF(65536.0f);
+            i_this->mRandomSeed = (s16)(int)cM_rndF(65536.0f);
         }
     }
 
@@ -388,8 +388,8 @@ static void e_sg_search(e_sg_class* i_this) {
         fVar9 = 7000.0f;
     }
 
-    f32 fVar7 = cM_ssin(i_this->mRandomSeed * 1200);
-    f32 fVar8 = cM_ssin(i_this->mRandomSeed * 900);
+    f32 fVar7 = cM_ssin((int)(i_this->mRandomSeed * 1200));
+    f32 fVar8 = cM_ssin((int)(i_this->mRandomSeed * 900));
     int iVar2 = fVar9 * fVar8 * 0.4f;
     cLib_addCalcAngleS2(&actor->current.angle.y,
                         (s16)(fVar9 * fVar7) + cM_atan2s(local_74.x, local_74.z), 4,
@@ -399,7 +399,7 @@ static void e_sg_search(e_sg_class* i_this) {
                         max_angle_step);
 
     sVar1 -= i_this->current.angle.y;
-    fVar9 = sVar1 * 5.0f;
+    fVar9 = DELTA_TIME > 0.0f ? sVar1 * 5.0f / DELTA_TIME : 0.0f;
     if (fVar9 > 4000.0f) {
         fVar9 = 4000.0f;
     } else if (fVar9 < -4000.0f) {
@@ -415,8 +415,8 @@ static void e_sg_search(e_sg_class* i_this) {
     {
         i_this->mAction = ACT_MOVE;
         i_this->mMode = MODE_FOLLOW;
-        i_this->mTimers[0] = cM_rndF(80.0f) + 80.0f;
-        i_this->mTimers[1] = cM_rndF(80.0f) + 80.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(80.0f) + 80.0f);
+        i_this->mTimers[1] = (s16)(cM_rndF(80.0f) + 80.0f);
         if (i_this->mStickIdx != 0) {
             stick_pt &= ~stick_bit[i_this->mStickIdx - 1];
             i_this->mStickIdx = 0;
@@ -443,12 +443,12 @@ static void e_sg_b_search(e_sg_class* i_this) {
         i_this->mAction = ACT_MOVE;
         i_this->mMode = MODE_IDLE;
         i_this->speedF = 0.0f;
-        i_this->mTimers[0] = cM_rndF(60.0f);
+        i_this->mTimers[0] = (s16)cM_rndF(60.0f);
 
     } else {
         cXyz local_78;
 
-        if (i_this->mTimers[0] == 0 && (i_this->mRandomSeed & 0x7) == (fopAcM_GetID(actor) & 0x7)) {
+        if (i_this->mTimers[0] == 0 && crossedEvery(i_this->mRandomSeed, 1.0f) && ((int)floorf(i_this->mRandomSeed) & 0x7) == (fopAcM_GetID(actor) & 0x7)) {
             cXyz cross_pos;
             if (otherBgCheck(actor, &kbox_ac->field_0x5b4, &cross_pos)) {
                 local_78 = cross_pos - kbox_ac->field_0x5b4;
@@ -485,7 +485,7 @@ static void e_sg_b_search(e_sg_class* i_this) {
         }
 
         cLib_addCalcAngleS2(&actor->current.angle.y,
-                            (s16)(fVar1 * cM_ssin(i_this->mRandomSeed * 1200)) +
+                            (s16)(fVar1 * cM_ssin((int)(i_this->mRandomSeed * 1200))) +
                                 cM_atan2s(local_78.x, local_78.z),
                             4, max_angle_step);
         cLib_addCalcAngleS2(
@@ -494,7 +494,7 @@ static void e_sg_b_search(e_sg_class* i_this) {
             4, max_angle_step);
 
         sVar1 -= actor->current.angle.y;
-        fVar1 = sVar1 * 5.0f;
+        fVar1 = DELTA_TIME > 0.0f ? sVar1 * 5.0f / DELTA_TIME : 0.0f;
         if (fVar1 > 4000.0f) {
             fVar1 = 4000.0f;
         } else if (fVar1 < -4000.0f) {
@@ -509,14 +509,14 @@ static void e_sg_b_search(e_sg_class* i_this) {
         local_78 = kbox_ac->field_0x5b4 - actor->current.pos;
 
         if (local_78.abs() < 200.0f) {
-            target_angle = cM_ssin(i_this->mRandomSeed * 0x3100) * 2000.0f + 3000.0f;
+            target_angle = cM_ssin((int)(i_this->mRandomSeed * 0x3100)) * 2000.0f + 3000.0f;
 
             if (i_this->mTimers[1] == 0 && i_this->mAcch.ChkWallHit()) {
-                i_this->mTimers[1] = cM_rndF(30.0f) + 10.0f;
+                i_this->mTimers[1] = (s16)(cM_rndF(30.0f) + 10.0f);
                 kbox_ac->field_0x598 = (s16)(cM_rndF(700.0f) + 300.0f);
             }
             cLib_addCalc2(&kbox_ac->field_0x5ac, -100.0f, 1.0f, 0.05f);
-            if ((i_this->mRandomSeed & 0xf) == 0) {
+            if (crossedEvery(i_this->mRandomSeed, 16.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_SG_BITE, 0, -1);
             }
         }
@@ -535,9 +535,9 @@ static void e_sg_esa_search(e_sg_class* i_this) {
         i_this->mAction = ACT_MOVE;
         i_this->mMode = MODE_IDLE;
         i_this->speedF = 0.0f;
-        i_this->mTimers[0] = cM_rndF(20.0f);
+        i_this->mTimers[0] = (s16)cM_rndF(20.0f);
     } else {
-        if (i_this->mTimers[0] == 0 && (i_this->mRandomSeed & 0x7) == (fopAcM_GetID(i_this) & 0x7))
+        if (i_this->mTimers[0] == 0 && crossedEvery(i_this->mRandomSeed, 1.0f) && ((int)floorf(i_this->mRandomSeed) & 0x7) == (fopAcM_GetID(i_this) & 0x7))
         {
             cStack_84 = target->current.pos;
             cStack_84.y = cStack_84.y - 40.0f;
@@ -545,7 +545,7 @@ static void e_sg_esa_search(e_sg_class* i_this) {
                 i_this->mAction = ACT_MOVE;
                 i_this->mMode = MODE_IDLE;
                 i_this->speedF = 0.0f;
-                i_this->mTimers[0] = cM_rndF(20.0f);
+                i_this->mTimers[0] = (s16)cM_rndF(20.0f);
                 return;
             }
         }
@@ -569,7 +569,7 @@ static void e_sg_esa_search(e_sg_class* i_this) {
             fVar6 = 3000.0f;
         }
         cLib_addCalcAngleS2(&i_this->current.angle.y,
-                            (s16)(fVar6 * cM_ssin(i_this->mRandomSeed * 0x4b0)) +
+                            (s16)(fVar6 * cM_ssin((int)(i_this->mRandomSeed * 0x4b0))) +
                                 cM_atan2s(local_78.x, local_78.z),
                             4, max_angle_step);
         cLib_addCalcAngleS2(
@@ -578,7 +578,7 @@ static void e_sg_esa_search(e_sg_class* i_this) {
             4, max_angle_step);
 
         sVar1 -= i_this->current.angle.y;
-        fVar6 = sVar1 * 5.0f;
+        fVar6 = DELTA_TIME > 0.0f ? sVar1 * 5.0f / DELTA_TIME : 0.0f;
 
         if (fVar6 > 4000.0f) {
             fVar6 = 4000.0f;
@@ -592,7 +592,7 @@ static void e_sg_esa_search(e_sg_class* i_this) {
 
         s16 target_angle = 5000;
         if (local_78.abs() < 200.0f) {
-            target_angle = cM_ssin(i_this->mRandomSeed * 0x3100) * 2000.0f + 3000.0f;
+            target_angle = cM_ssin((int)(i_this->mRandomSeed * 0x3100)) * 2000.0f + 3000.0f;
         }
 
         cLib_addCalcAngleS2(&i_this->mJointAngle, target_angle, 1, 0x4000);
@@ -605,7 +605,7 @@ static void e_sg_kamu(e_sg_class* i_this) {
     switch (i_this->mMode) {
     case MODE_IDLE:
         i_this->mAttackCollistion = true;
-        if ((i_this->mRandomSeed & 0xf) == 0) {
+        if (crossedEvery(i_this->mRandomSeed, 16.0f)) {
             if (i_this->mKamuTimer != 0) {
                 i_this->mKamuTimer--;
             }
@@ -618,7 +618,7 @@ static void e_sg_kamu(e_sg_class* i_this) {
 
         if (player->current.pos.y > i_this->mGroundY + 10.0f || player->speedF >= 10.0f) {
             i_this->mMode = MODE_ACTIVE;
-            i_this->mTimers[0] = (cM_rndF(30.0f) + 10.0f);
+            i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 10.0f);
         }
 
         if (i_this->mKamuTimer >= 10 || dComIfGp_checkPlayerStatus0(0, 8)) {
@@ -667,11 +667,11 @@ static void e_sg_kamu(e_sg_class* i_this) {
 
     cLib_addCalcAngleS2(&i_this->current.angle.y,
                         cM_atan2s(local_48.x, local_48.z) +
-                            (s16)(cM_ssin(i_this->mRandomSeed * 0xaf0) * 8000.0f),
+                            (s16)(cM_ssin((int)(i_this->mRandomSeed * 0xaf0)) * 8000.0f),
                         8, 0x800);
     cLib_addCalcAngleS2(&i_this->current.angle.x, 0, 8, 0x800);
     cLib_addCalcAngleS2(&i_this->mJointAngle,
-                        cM_ssin(i_this->mRandomSeed * 0x1500) * 2000.0f + 3000.0f, 1, 0x2000);
+                        cM_ssin((int)(i_this->mRandomSeed * 0x1500)) * 2000.0f + 3000.0f, 1, 0x2000);
 }
 
 static void e_sg_drop(e_sg_class* i_this) {
@@ -704,8 +704,8 @@ static void e_sg_drop(e_sg_class* i_this) {
             i_this->mSound.startCreatureSound(Z2SE_EN_SG_BOUND, 0, -1);
         }
 
-        i_this->current.pos += i_this->speed;
-        i_this->speed.y -= 3.0f;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
+        i_this->speed.y -= 3.0f * DELTA_TIME;
 
         f32 offset = l_HIO.mScaleFactor * 20.0f * i_this->scale.x;
 
@@ -720,8 +720,8 @@ static void e_sg_drop(e_sg_class* i_this) {
             i_this->speedF = 0.0f;
             i_this->mAction = ACT_MOVE;
             i_this->mMode = MODE_FOLLOW;
-            i_this->mTimers[0] = cM_rndF(60.0f) + 50.0f;
-            i_this->mTimers[1] = cM_rndF(80.0f) + 80.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 50.0f);
+            i_this->mTimers[1] = (s16)(cM_rndF(80.0f) + 80.0f);
             i_this->mWaterSplash = true;
 
             if (i_this->field_0x567) {
@@ -771,7 +771,7 @@ static void e_sg_damage(e_sg_class* i_this) {
         break;
 
     case MODE_ACTIVE:
-        i_this->speed.y -= 3.0f;
+        i_this->speed.y -= 3.0f * DELTA_TIME;
         if (i_this->mAcch.ChkWallHit()) {
             i_this->speedF = 0.0f;
         }
@@ -797,8 +797,8 @@ static void e_sg_damage(e_sg_class* i_this) {
     local_2c.y = 0.0f;
     local_2c.z = i_this->speedF * l_HIO.mScaleFactor * i_this->scale.x;
     MtxPosition(&local_2c, &cStack_38);
-    i_this->current.pos += cStack_38;
-    i_this->current.pos.y += i_this->speed.y;
+    i_this->current.pos += cStack_38 * DELTA_TIME;
+    i_this->current.pos.y += i_this->speed.y * DELTA_TIME;
 
     i_this->mAcch.CrrPos(dComIfG_Bgsp());
     if (i_this->speedF == 0.0f) {
@@ -896,8 +896,8 @@ static void action(e_sg_class* i_this) {
     cLib_addCalc2(&i_this->mJointSpeed, 2000.0f + i_this->mTargetSpeed * 2000.0f, 0.5f, 200.0f);
     i_this->mSwimAngleSpeed = i_this->mTargetSpeed * 13000.0f + 2000.0f;
 
-    s16 tmp = i_this->mSwimAngle;
-    i_this->mSwimAngle += i_this->mSwimAngleSpeed;
+    f32 tmp = i_this->mSwimAngle;
+    i_this->mSwimAngle = wrapAngle(i_this->mSwimAngle + i_this->mSwimAngleSpeed * DELTA_TIME);
 
     if (i_this->current.pos.y < i_this->mGroundY && tmp < 0 && i_this->mSwimAngle >= 0) {
         i_this->mSound.startCreatureSound(Z2SE_EN_SG_SWIM, 0, -1);
@@ -913,9 +913,9 @@ static void action(e_sg_class* i_this) {
 
     for (int i = 0; i < 3; i++) {
         i_this->mJoints[i + 1] =
-            i_this->mJointSpeed * cM_ssin(i_this->mSwimAngle + i * -15000) * local_34[i];
+            i_this->mJointSpeed * cM_ssin((int)i_this->mSwimAngle + i * -15000) * local_34[i];
     }
-    i_this->mJoints[0] = i_this->mJointSpeed * cM_ssin(i_this->mSwimAngle - 7000) * -0.3f;
+    i_this->mJoints[0] = i_this->mJointSpeed * cM_ssin((int)i_this->mSwimAngle - 7000) * -0.3f;
 
     cXyz* cc_move;
     if (i_this->mCollisionResponse && (cc_move = i_this->mStts.GetCCMoveP())) {
@@ -931,7 +931,7 @@ static void action(e_sg_class* i_this) {
         local_28.z = i_this->speedF * l_HIO.mScaleFactor * i_this->scale.x;
 
         MtxPosition(&local_28, &i_this->speed);
-        i_this->current.pos += i_this->speed;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
 
         if (i_this->mAction == ACT_B_SEARCH) {
             obj_kbox_class* kbox = (obj_kbox_class*)fopAcM_SearchByID(i_this->mTargetActorID);
@@ -969,9 +969,9 @@ static int daE_SG_Execute(e_sg_class* i_this) {
 
     fopAc_ac_c* player = (fopAc_ac_c*)dComIfGp_getPlayer(0);
 
-    i_this->mRandomSeed++;
+    i_this->mRandomSeed = wrapAngle(i_this->mRandomSeed + DELTA_TIME);
     if (i_this->mInitTimer != 0) {
-        i_this->mInitTimer--;
+        i_this->mInitTimer = countDown(i_this->mInitTimer);
         mDoMtx_stack_c::transS(i_this->current.pos.x, i_this->current.pos.y, i_this->current.pos.z);
         mDoMtx_stack_c::YrotM(i_this->shape_angle.y + i_this->mJoints[0]);
         i_this->mpModel->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -1003,13 +1003,9 @@ static int daE_SG_Execute(e_sg_class* i_this) {
     i_this->mTargetDist = (i_this->home.pos - player->current.pos).abs();
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
-    if (i_this->mInvincibilityTimer != 0) {
-        i_this->mInvincibilityTimer--;
-    }
+    i_this->mInvincibilityTimer = countDown(i_this->mInvincibilityTimer);
 
     damage_check(i_this);
     action(i_this);
@@ -1023,7 +1019,7 @@ static int daE_SG_Execute(e_sg_class* i_this) {
 
     s16 target_angle = 0x0;
     if (i_this->field_0x6C6 != 0) {
-        i_this->field_0x6C6--;
+        i_this->field_0x6C6 = countDown(i_this->field_0x6C6);
         target_angle = 0x4000;
     }
 
@@ -1192,7 +1188,7 @@ static int daE_SG_Create(fopAc_ac_c* i_this) {
         a_this->mSound.setEnemyName("E_sg");
 
         a_this->mAtInfo.mpSound = &a_this->mSound;
-        a_this->mRandomSeed = cM_rndF(65536.0f);
+        a_this->mRandomSeed = (s16)(int)cM_rndF(65536.0f);
 
         int child_count = fopAcM_GetParamBit(i_this, 0, 8);
         a_this->mIdleMoveBound = fopAcM_GetParamBit(i_this, 8, 8) * 100.0f;

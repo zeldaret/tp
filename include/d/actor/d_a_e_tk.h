@@ -34,7 +34,7 @@ public:
     /* 0x5C8 */ int mAnim;
     /* 0x5CC */ Z2CreatureEnemy mSound;
     /* 0x670 */ f32 mAnimSpeed;
-    /* 0x674 */ s16 mLifetime;
+    /* 0x674 */ f32 mLifetime;
     /* 0x676 */ s16 mAction;
     /* 0x678 */ s16 mMode;
     /* 0x67C */ cXyz mPos;
@@ -43,9 +43,9 @@ public:
     /* 0x68C */ s16 mPlayerAngleY;
     /* 0x690 */ f32 mPlayerDistanceLimit;
     /* 0x694 */ u8 field_0x694[2];
-    /* 0x696 */ s16 mActionTimer[3];
-    /* 0x69C */ s16 mExecuteState;
-    /* 0x69E */ s16 mInvincibilityTimer;
+    /* 0x696 */ f32 mActionTimer[3];
+    /* 0x69C */ f32 mExecuteState;
+    /* 0x69E */ f32 mInvincibilityTimer;
     /* 0x6A0 */ s8 mAttentionOFF;
     /* 0x6A1 */ s8 mTKBallSpawned;
     /* 0x6A4 */ u32 mHamonSet;

@@ -653,14 +653,14 @@ void daE_YM_c::executeWait() {
                 setNormalCc();
                 mMode = 1;
                 if (mDistToPlayer < 400.0f) {
-                    field_0x6f0 = cM_rndFX(10.0f) + 30.0f;
+                    field_0x6f0 = (s16)(cM_rndFX(10.0f) + 30.0f);
                 } else {
-                    field_0x6f0 = cM_rndFX(30.0f) + 100.0f;
+                    field_0x6f0 = (s16)(cM_rndFX(30.0f) + 100.0f);
                 }
             } else {
                 setNormalCc();
                 mMode = 1;
-                field_0x6f0 = cM_rndFX(30.0f) + 100.0f;
+                field_0x6f0 = (s16)(cM_rndFX(30.0f) + 100.0f);
             }
             break;
         }
@@ -802,7 +802,7 @@ void daE_YM_c::executeMove() {
                         setActionMode(ACT_WAIT);
                     } else {
                         bckSet(0xf, 2, 5.0f, 1.0f);
-                        field_0x6f0 = cM_rndF(10.0f) + 5.0f;
+                        field_0x6f0 = (s16)(cM_rndF(10.0f) + 5.0f);
                         mMode = 2;
                     }
                 }
@@ -817,7 +817,7 @@ void daE_YM_c::executeMove() {
                     if (field_0x6a5 == 0 && speedF > field_0x6e0) {
                         speedF = field_0x6e0;
                     }
-                    field_0x6f0 = cM_rndF(40.0f) + 10.0f;
+                    field_0x6f0 = (s16)(cM_rndF(40.0f) + 10.0f);
                 }
                 break;
             case 3: {
@@ -853,7 +853,7 @@ void daE_YM_c::executeEscape() {
     (void) player; // acquired, but not used.
     cXyz my_vec_0;
     if (field_0x6dc < 0.0f) {
-        field_0x6dc += 8.0f;
+        field_0x6dc += 8.0f * DELTA_TIME;
         if (field_0x6dc > 0.0f) {
             field_0x6dc = 0.0f;
         }
@@ -967,16 +967,16 @@ void daE_YM_c::executeEscape() {
             cLib_chaseF(&speedF, 20.0f, 1.0f);
             setMoveSound(0);
             if (mAcch.ChkWallHit()) {
-                ANGLE_ADD(field_0x6e4, 0x800);
+                ANGLE_ADD(field_0x6e4, (int)(0x800 * DELTA_TIME));
             }
 
             if (field_0x6e8 >= 0) {
-                ANGLE_SUB(field_0x6e6, 200);
+                ANGLE_SUB(field_0x6e6, (int)(200 * DELTA_TIME));
             } else {
-                ANGLE_ADD(field_0x6e6, 200);
+                ANGLE_ADD(field_0x6e6, (int)(200 * DELTA_TIME));
             }
 
-            field_0x6e8 += field_0x6e6;
+            field_0x6e8 += (s16)(field_0x6e6 * DELTA_TIME);
             cLib_addCalcAngleS(&shape_angle.y, field_0x6e4 + field_0x6e8, 8, 0x1000, 0x100);
             my_vec_0 = current.pos - mPrevPos;
             if (my_vec_0.absXZ() > 500.0f) {
@@ -992,7 +992,7 @@ void daE_YM_c::executeEscape() {
             break;
     }
 
-    if (field_0x6f0 == 1) {
+    if (reachedThisTick(field_0x6f0, 1)) {
         mSphCc.SetCoSPrm(0x75);
     }
 
@@ -1176,7 +1176,7 @@ void daE_YM_c::executeWind() {
         case 0:
             setAppear();
             setNormalCc();
-            field_0x6f0 = cM_rndFX(5.0f) + 20.0f;
+            field_0x6f0 = (s16)(cM_rndFX(5.0f) + 20.0f);
             field_0x6f2 = 0x28;
             mMode = 1;
             field_0x6dc = 0.0f;
@@ -1215,7 +1215,7 @@ void daE_YM_c::executeWind() {
             } else {
                 if (field_0x6f2 == 0) {
                     field_0x6f2 = (u8)(cM_rndF(5.0f) + 5.0f);
-                    field_0x6a5 = field_0x6a5 + 1 & 1;
+                    field_0x6a5 = (int)field_0x6a5 + 1 & 1;
                 }
                 if (field_0x6a5 == 0) {
                     shape_angle.z = cM_rndF(2048.0f) + 32768.0f;
@@ -1239,7 +1239,7 @@ void daE_YM_c::executeWind() {
         default:
             break;
     }
-    shape_angle.y += field_0x6e6;
+    shape_angle.y += (s16)(field_0x6e6 * DELTA_TIME);
 }
 
 int daE_YM_c::getSurpriseType() {
@@ -1440,7 +1440,7 @@ void daE_YM_c::executeSurprise() {
                 bckSet(0xb, 0, 5.0f, 1.0f);
                 mSound.startCreatureSound(Z2SE_EN_YM_JUMP, 0, -1);
                 mMode = 6;
-                switch (field_0x6a5 & 3) {
+                switch ((int)field_0x6a5 & 3) {
                     case 0:
                         speedF = (mDistToPlayer + 650.0f) / 12.0f;
                         speed.y = 90.0f;
@@ -1606,7 +1606,7 @@ void daE_YM_c::executeAttack() {
                 if (checkBck("E_YM", 0xf) == 0) {
                     bckSet(0xf, 2, 5.0f, 1.0f);
                 }
-                field_0x6a5 += (u8) 1;
+                field_0x6a5 += DELTA_TIME;
             } else {
                 if (checkBck("E_YM", 0xe) == 0) {
                     bckSet(0xe, 2, 10.0f, 1.5f);
@@ -1758,7 +1758,7 @@ void daE_YM_c::executeAttackWall() {
                     bckSet(0x10, 2, 5.0f, 1.0f);
                     mMode = 3;
                     speedF = 20.0f;
-                    field_0x6f0 = cM_rndF(20.0f) + 30.0f;
+                    field_0x6f0 = (s16)(cM_rndF(20.0f) + 30.0f);
                     mSound.startCreatureSound(Z2SE_EN_YM_FIND, 0, -1);
                 }
                 break;
@@ -2075,7 +2075,7 @@ void daE_YM_c::executeFly() {
                     bckSetFly(0xc, 2, 0.0f, 1.0f);
                 }
                 if (player_pos.y + 100.0f > current.pos.y) {
-                    speed.y -= 1.0f;
+                    speed.y -= 1.0f * DELTA_TIME;
                     if (speed.y < -15.0f) {
                         speed.y = -15.0f;
                     }
@@ -2107,8 +2107,8 @@ void daE_YM_c::executeFly() {
         }
     }
 
-    ANGLE_ADD(field_0x6e4, 0x800);
-    current.pos.y += cM_ssin(field_0x6e4) * 3.0f;
+    ANGLE_ADD(field_0x6e4, (int)(0x800 * DELTA_TIME));
+    current.pos.y += cM_ssin(field_0x6e4) * 3.0f * DELTA_TIME;
 }
 
 void daE_YM_c::setInclination() {
@@ -2183,8 +2183,8 @@ void daE_YM_c::executeFlyAttack() {
 
         case 4:
         case 5: {
-            ANGLE_ADD(field_0x6e4, 0x800);
-            current.pos.y += cM_ssin(field_0x6e4) * 3.0f;
+            ANGLE_ADD(field_0x6e4, (int)(0x800 * DELTA_TIME));
+            current.pos.y += cM_ssin(field_0x6e4) * 3.0f * DELTA_TIME;
             cLib_chaseF(&speed.y, 0.0f, 3.0f);
             cLib_chaseF(&speedF, 0.0f, 3.0f);
             int do_stuff = 0;
@@ -2199,7 +2199,7 @@ void daE_YM_c::executeFlyAttack() {
                 mMode = 3;
                 bckSetFly(0xe, 2, 5.0f, 1.0f);
                 speed.y = speedF = 0.0f;
-                field_0x6f0 = cM_rndF(10.0f) + 30.0f;
+                field_0x6f0 = (s16)(cM_rndF(10.0f) + 30.0f);
             }
             setInclination();
             break;
@@ -2345,7 +2345,7 @@ void daE_YM_c::executeBackRail() {
         case 1: {
             setDigEffect();
             mSound.startCreatureSoundLevel(Z2SE_EN_YM_DIG, 0, -1);
-            cLib_chaseF(&field_0x6dc, YM_DIG_POS_Y[field_0x6a5], 3.0f);
+            cLib_chaseF(&field_0x6dc, YM_DIG_POS_Y[(int)field_0x6a5], 3.0f);
             cLib_addCalcAngleS(&shape_angle.y, cLib_targetAngleY(&current.pos, &my_vec_0), 8, 0x2000, 0x100);
             current.angle.y = shape_angle.y;
             cLib_chaseF(&speedF, 5.0f, 1.0f);
@@ -2398,12 +2398,12 @@ void daE_YM_c::executeBackRail() {
             current.angle.y = shape_angle.y;
             cLib_chaseF(&speedF, 20.0f, 1.0f);
             if (mAcch.ChkWallHit()) {
-                field_0x6a5 += (u8) 2;
+                field_0x6a5 += 2.0f * DELTA_TIME;
                 if (field_0x6a5 >= 20 && checkBeforeGround()) {
                     field_0x6a5 = 0;
                 }
             } else if (field_0x6a5) {
-                --field_0x6a5;
+                field_0x6a5 = countDown(field_0x6a5);
             }
 
             if (current.pos.absXZ(my_vec_0) < 30.0f && field_0x6dc == -70.0f) {
@@ -2434,7 +2434,7 @@ void daE_YM_c::checkElectricStart() {
         if (mAction != ACT_WAIT && mAction != ACT_SURPRISE) {
             field_0x708 = field_0x6c9 = 0;
         } else if (field_0x708 != 0) {
-            field_0x708--;
+            field_0x708 = countDown(field_0x708);
 
             if (field_0x708 == 0) {
                 field_0x6c9 = 1;
@@ -2544,14 +2544,14 @@ void daE_YM_c::executeSwitch() {
             cLib_chaseF(&field_0x6dc, 0.0f, 15.0f);
             setMoveSound(0);
             if (mAcch.ChkWallHit()) {
-                ANGLE_ADD(field_0x6e4, 0x800);
+                ANGLE_ADD(field_0x6e4, (int)(0x800 * DELTA_TIME));
             }
             if (field_0x6e8 >= 0) {
-                ANGLE_SUB(field_0x6e6, 200);
+                ANGLE_SUB(field_0x6e6, (int)(200 * DELTA_TIME));
             } else {
-                ANGLE_ADD(field_0x6e6, 200);
+                ANGLE_ADD(field_0x6e6, (int)(200 * DELTA_TIME));
             }
-            field_0x6e8 += field_0x6e6;
+            field_0x6e8 += (s16)(field_0x6e6 * DELTA_TIME);
             cLib_addCalcAngleS(&shape_angle.y, field_0x6e4 + field_0x6e8, 4, 0x1000, 0x100);
             if (current.pos.absXZ(mPrevPos) > 500.0f) {
                 speedF = 0.0f;
@@ -2612,7 +2612,7 @@ void daE_YM_c::initFireFly(int param_0) {
         wall_ang = (wall_ang * 2) - (current.angle.y + 0x8000);
         current.angle.y = wall_ang + cM_rndFX(4096.0);
         speed.y += cM_rndFX(15.0f);
-        field_0x70e = cM_rndFX(5.0f) + 10.0f;
+        field_0x70e = (s16)(cM_rndFX(5.0f) + 10.0f);
     }
     field_0x6f0 = 10;
 }
@@ -2723,7 +2723,7 @@ void daE_YM_c::executeFire() {
                 mSphCc.OnAtSetBit();
             }
             if (current.pos.y > 400.0f) {
-                speed.y -= 1.0f;
+                speed.y -= 1.0f * DELTA_TIME;
                 if (speed.y < -15.0f) {
                     speed.y = -15.0f;
                 }
@@ -2732,13 +2732,13 @@ void daE_YM_c::executeFire() {
                     speed.y = 0.0f;
                 }
             } else {
-                speed.y += 1.0f;
+                speed.y += 1.0f * DELTA_TIME;
                 if (speed.y > 15.0f) {
                     speed.y = 15.0f;
                 }
             }
             speedF = 40.0f - std::abs(speed.y);
-            current.angle.y += field_0x6e6;
+            current.angle.y += (s16)(field_0x6e6 * DELTA_TIME);
             if (mAcch.ChkWallHit()) {
                 initFireFly(1);
             } else if (field_0x6f0 == 0) {
@@ -2749,8 +2749,8 @@ void daE_YM_c::executeFire() {
         default:
             break;
     }
-    ANGLE_ADD(field_0x6e4, 0x2000);
-    current.pos.y += cM_ssin(field_0x6e4) * 3.0f;
+    ANGLE_ADD(field_0x6e4, (int)(0x2000 * DELTA_TIME));
+    current.pos.y += cM_ssin(field_0x6e4) * 3.0f * DELTA_TIME;
     if (mMode) {
         mSound.startCreatureSoundLevel(Z2SE_EN_YM_FLY, 0, -1);
     }
@@ -2858,9 +2858,9 @@ void daE_YM_c::executeRiver() {
 
         case 2: {
             setRiverAttention();
-            ANGLE_ADD(field_0x6e8, 0x200);
-            current.pos.y += cM_ssin(field_0x6e8 << 1) * 15.0f;
-            f32 my_float_val = cM_scos(field_0x6e8) * 15.0f;
+            ANGLE_ADD(field_0x6e8, (int)(0x200 * DELTA_TIME));
+            current.pos.y += cM_ssin(field_0x6e8 << 1) * 15.0f * DELTA_TIME;
+            f32 my_float_val = cM_scos(field_0x6e8) * 15.0f * DELTA_TIME;
             current.pos.x += my_float_val * cM_ssin(shape_angle.y);
             current.pos.z += my_float_val * cM_scos(shape_angle.y);
             shape_angle.y = current.angle.y = cLib_targetAngleY(&current.pos, &pnt_pos);
@@ -3128,7 +3128,7 @@ void daE_YM_c::action() {
         my_vec_0.set(0.0f, 0.0f, speedF);
         mDoMtx_stack_c::multVec(&my_vec_0, &my_vec_1);
         speed = my_vec_1;
-        current.pos += speed;
+        current.pos += speed * DELTA_TIME;
     }
 
     if (!field_0x6d4) {
@@ -3233,57 +3233,19 @@ int daE_YM_c::execute() {
         return 1;
     }
 
-    if (field_0x6f0 != 0) {
-        field_0x6f0--;
-    }
-
-    if (field_0x6f2 != 0) {
-        field_0x6f2--;
-    }
-
-    if (field_0x6f4 != 0) {
-        field_0x6f4--;
-    }
-
-    if (field_0x6f6 != 0) {
-        field_0x6f6--;
-    }
-
-    if (field_0x6f8 != 0) {
-        field_0x6f8--;
-    }
-
-    if (field_0x6fc != 0) {
-        field_0x6fc--;
-    }
-
-    if (field_0x6fe != 0) {
-        field_0x6fe--;
-    }
-
-    if (field_0x700 != 0) {
-        field_0x700--;
-    }
-
-    if (field_0x6fa != 0) {
-        field_0x6fa--;
-    }
-
-    if (field_0x704 != 0) {
-        field_0x704--;
-    }
-
-    if (field_0x70a != 0) {
-        field_0x70a--;
-    }
-
-    if (field_0x70c != 0) {
-        field_0x70c--;
-    }
-
-    if (field_0x70e != 0) {
-        field_0x70e--;
-    }
+    field_0x6f0 = countDown(field_0x6f0);
+    field_0x6f2 = countDown(field_0x6f2);
+    field_0x6f4 = countDown(field_0x6f4);
+    field_0x6f6 = countDown(field_0x6f6);
+    field_0x6f8 = countDown(field_0x6f8);
+    field_0x6fc = countDown(field_0x6fc);
+    field_0x6fe = countDown(field_0x6fe);
+    field_0x700 = countDown(field_0x700);
+    field_0x6fa = countDown(field_0x6fa);
+    field_0x704 = countDown(field_0x704);
+    field_0x70a = countDown(field_0x70a);
+    field_0x70c = countDown(field_0x70c);
+    field_0x70e = countDown(field_0x70e);
 
     checkElectricStart();
     action();

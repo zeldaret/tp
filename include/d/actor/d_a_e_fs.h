@@ -35,8 +35,8 @@ public:
     /* 0x67E */ s16 mAction;
     /* 0x680 */ s16 mMode;
     /* 0x684 */ u32 mShadowKey;
-    /* 0x688 */ s16 mTimer[4];
-    /* 0x690 */ s16 mIFrameTimer;
+    /* 0x688 */ f32 mTimer[4];
+    /* 0x690 */ f32 mIFrameTimer;
     /* 0x692 */ s8 field_0x692;
     /* 0x694 */ dBgS_AcchCir mAcchCir;
     /* 0x6D4 */ dBgS_ObjAcch mAcch;

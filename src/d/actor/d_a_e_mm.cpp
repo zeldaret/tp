@@ -242,7 +242,7 @@ static void damage_check(e_mm_class* i_this) {
                     cLib_addCalc(&i_this->field_0xbf4.x, hit_vec_p->x, 0.1f, 100.0f, 0.0f);
                     cLib_addCalc(&i_this->field_0xbf4.y, hit_vec_p->y, 0.1f, 100.0f, 0.0f);
                     cLib_addCalc(&i_this->field_0xbf4.z, hit_vec_p->z, 0.1f, 100.0f, 0.0f);
-                    actor->current.pos += i_this->field_0xbf4;
+                    actor->current.pos += i_this->field_0xbf4 * DELTA_TIME;
                 }
             }
         }
@@ -400,7 +400,7 @@ static void e_mm_normal(e_mm_class* i_this) {
 
         cLib_addCalcAngleS2(&actor->current.angle.y, i_this->target_ya, 8, 0x100);
 
-        if ((int)i_this->modelMorf->getFrame() == 15 || (int)i_this->modelMorf->getFrame() == 28) {
+        if (i_this->modelMorf->checkFrame(15.0f) || i_this->modelMorf->checkFrame(28.0f)) {
             u32 sp1C = 1;
             if (i_this->field_0x672 == 0) {
                 sp1C = 2;
@@ -415,13 +415,13 @@ static void e_mm_normal(e_mm_class* i_this) {
 
         if (i_this->timers[0] == 0 || (i_this->timers[1] == 0 && fopAcM_wayBgCheck(actor, 200.0f, 50.0f))) {
             i_this->mode = 1;
-            i_this->timers[0] = 50.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(50.0f + cM_rndF(100.0f));
             anm_init(i_this, 8, 10.0f, 2, 1.0f);
             i_this->sound.startCreatureVoice(Z2SE_EN_MM_V_KYORO, -1);
         }
         break;
     case 1:
-        if (!i_this->modelMorf->getFrame()) {
+        if (i_this->modelMorf->checkFrame(0.0f)) {
             i_this->sound.startCreatureVoice(Z2SE_EN_MM_V_KYORO, -1);
         }
 
@@ -448,7 +448,7 @@ static void e_mm_normal(e_mm_class* i_this) {
             i_this->target_ya = actor->current.angle.y + var_r27;
             anm_init(i_this, 0xE, 10.0f, 2, 1.0f);
             i_this->mode = 0;
-            i_this->timers[0] = 100.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(100.0f + cM_rndF(100.0f));
         } else {
             sp8 = 0x6000;
         }
@@ -498,7 +498,7 @@ static void e_mm_dash(e_mm_class* i_this) {
         i_this->mode = 1;
         break;
     case 1:
-        if ((int)i_this->modelMorf->getFrame() == 3) {
+        if (i_this->modelMorf->checkFrame(3.0f)) {
             i_this->sound.startCreatureVoice(Z2SE_EN_MM_V_FIND, -1);
         }
 
@@ -512,7 +512,7 @@ static void e_mm_dash(e_mm_class* i_this) {
             var_r27 = 2;
         }
 
-        if ((int)i_this->modelMorf->getFrame() == 9 || (int)i_this->modelMorf->getFrame() == 19) {
+        if (i_this->modelMorf->checkFrame(9.0f) || i_this->modelMorf->checkFrame(19.0f)) {
             if (!i_this->acch.ChkWaterHit()) {
                 i_this->sound.startCreatureSound(Z2SE_EN_MM_WALK_LND, var_r27, -1);
             } else {
@@ -540,7 +540,7 @@ static void e_mm_dash(e_mm_class* i_this) {
 
         i_this->field_0xb98 = 1;
 
-        if ((i_this->timers[0] & 3) == 0) {
+        if (((int)i_this->timers[0] & 3) == 0) {
             fopAcM_effSmokeSet2(&i_this->field_0xc04, &i_this->field_0xc08, &actor->current.pos, &actor->shape_angle, 1.5f * actor->scale.x, &actor->tevStr);
         }
 
@@ -550,7 +550,7 @@ static void e_mm_dash(e_mm_class* i_this) {
 
         mWaterEffSet(i_this, 0);
 
-        if ((int)i_this->modelMorf->getFrame() == 5 || (int)i_this->modelMorf->getFrame() == 8) {
+        if (i_this->modelMorf->checkFrame(5.0f) || i_this->modelMorf->checkFrame(8.0f)) {
             if (!i_this->acch.ChkWaterHit()) {
                 i_this->sound.startCreatureSound(Z2SE_EN_MM_RUN_LND, var_r27, -1);
             } else {
@@ -604,7 +604,7 @@ static void e_mm_dash(e_mm_class* i_this) {
 
         mWaterEffSet(i_this, 1);
 
-        if ((i_this->timers[0] & 3) == 0) {
+        if (((int)i_this->timers[0] & 3) == 0) {
             fopAcM_effSmokeSet2(&i_this->field_0xc04, &i_this->field_0xc08, &actor->current.pos, &actor->shape_angle, 1.5f + XREG_F(3), &actor->tevStr);
         }
         break;
@@ -665,7 +665,7 @@ static void e_mm_magne_wait(e_mm_class* i_this) {
 
     switch (i_this->mode) {
     case 0:
-        if ((int)i_this->modelMorf->getFrame() == 16) {
+        if (i_this->modelMorf->checkFrame(16.0f)) {
             i_this->sound.startCreatureVoice(Z2SE_EN_MM_V_SURPRISE, -1);
         }
 
@@ -685,7 +685,7 @@ static void e_mm_turn(e_mm_class* i_this) {
 
     cLib_addCalcAngleS2(&actor->current.angle.y, i_this->target_ya, 8, 0x200);
 
-    if ((int)i_this->modelMorf->getFrame() == 9 || (int)i_this->modelMorf->getFrame() == 19) {
+    if (i_this->modelMorf->checkFrame(9.0f) || i_this->modelMorf->checkFrame(19.0f)) {
         u32 var_r27 = 1;
         if (i_this->field_0x672 == 0) {
             var_r27 = 2;
@@ -705,7 +705,7 @@ static void e_mm_turn(e_mm_class* i_this) {
     if (abs(actor->current.angle.y - i_this->target_ya) < 0x400) {
         if (!way_gake_check(i_this)) {
             i_this->mode = 1;
-            i_this->timers[0] = 50.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(50.0f + cM_rndF(100.0f));
             anm_init(i_this, 8, 10.0f, 2, 1.0f);
             i_this->action = ACTION_NORMAL;
             return;
@@ -726,7 +726,7 @@ static void e_mm_damage(e_mm_class* i_this) {
         i_this->mode = 1;
         break;
     case 1:
-        if ((int)i_this->modelMorf->getFrame() == 25) {
+        if (i_this->modelMorf->checkFrame(25.0f)) {
             if (!i_this->acch.ChkWaterHit()) {
                 i_this->sound.startCreatureSound(Z2SE_CM_BODYFALL_S, 0, -1);
             } else {
@@ -837,8 +837,8 @@ static void action(e_mm_class* i_this) {
     MtxPosition(&sp40, &sp34);
     actor->speed.x = sp34.x;
     actor->speed.z = sp34.z;
-    actor->speed.y -= 3.0f;
-    actor->current.pos += actor->speed;
+    actor->speed.y -= 3.0f * DELTA_TIME;
+    actor->current.pos += actor->speed * DELTA_TIME;
 
     if (i_this->field_0x6a8 > 0.1f) {
         sp40.x = 0.0f;
@@ -846,7 +846,7 @@ static void action(e_mm_class* i_this) {
         sp40.z = -i_this->field_0x6a8;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6ac);
         MtxPosition(&sp40, &sp34);
-        actor->current.pos += sp34;
+        actor->current.pos += sp34 * DELTA_TIME;
 
         cLib_addCalc0(&i_this->field_0x6a8, 1.0f, 3.0f + TREG_F(12));
     }
@@ -854,7 +854,7 @@ static void action(e_mm_class* i_this) {
     cLib_addCalcAngleS2(&actor->shape_angle.y, actor->current.angle.y, 4, 0x1000);
     actor->shape_angle.x = actor->current.angle.x;
     i_this->acchcir.SetWall(50.0f, 80.0f);
-    actor->current.pos += i_this->field_0x674;
+    actor->current.pos += i_this->field_0x674 * DELTA_TIME;
     i_this->acch.CrrPos(dComIfG_Bgsp());
 
     if (actor->health > 1) {
@@ -932,14 +932,10 @@ static int daE_MM_Execute(e_mm_class* i_this) {
     i_this->lifetime++;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->field_0x6a4 != 0) {
-        i_this->field_0x6a4--;
-    }
+    i_this->field_0x6a4 = countDown(i_this->field_0x6a4);
 
     action(i_this);
 

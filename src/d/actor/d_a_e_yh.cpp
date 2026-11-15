@@ -406,8 +406,8 @@ static void e_yh_appear_v(e_yh_class* i_this) {
         i_this->mpMorf->setFrame(15.0f);
         // fallthrough
     case 1:
-        local_34.x = dVar6 * cM_ssin(i_this->field_0x66c * 0x4b0);
-        local_34.z = dVar6 * cM_scos(i_this->field_0x66c * 0x5dc);
+        local_34.x = dVar6 * cM_ssin((int)(i_this->field_0x66c * 0x4b0));
+        local_34.z = dVar6 * cM_scos((int)(i_this->field_0x66c * 0x5dc));
 
         cLib_addCalc2(&a_this->current.pos.x, a_this->home.pos.x + local_34.x, 0.1f,
                       i_this->field_0x690 * 40.0f);
@@ -436,7 +436,7 @@ static void e_yh_wait(e_yh_class* i_this) {
     cXyz local_48;
     f32 dVar10 = 30.0f;
 
-    if ((i_this->field_0x66c & 0xf) == 0 && cM_rndF(1.0f) < 0.75f) {
+    if (crossedEvery(i_this->field_0x66c, 16.0f) && cM_rndF(1.0f) < 0.75f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_DB_V_WAIT, -1);
     }
 
@@ -463,15 +463,15 @@ static void e_yh_wait(e_yh_class* i_this) {
         i_this->field_0x670 = 1;
 
         if (i_this->field_0x5b6 == 1) {
-            i_this->field_0x698[1] = cM_rndF(20.0f) + 30.0f;
+            i_this->field_0x698[1] = (s16)(cM_rndF(20.0f) + 30.0f);
         } else {
-            i_this->field_0x698[1] = l_HIO.mAttackFreq + cM_rndF(l_HIO.mAttackFreq);
+            i_this->field_0x698[1] = (s16)(l_HIO.mAttackFreq + cM_rndF(l_HIO.mAttackFreq));
         }
         i_this->field_0x698[0] = 0;
         break;
     case 1:
         if (i_this->field_0x698[0] == 0) {
-            i_this->field_0x698[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->field_0x698[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->field_0x678.x = a_this->home.pos.x + cM_rndFX(100.0f);
             i_this->field_0x678.z = a_this->home.pos.z + cM_rndFX(100.0f);
             if (i_this->field_0x854 != 0) {
@@ -482,9 +482,9 @@ static void e_yh_wait(e_yh_class* i_this) {
             i_this->field_0x690 = 0.0f;
         }
 
-        local_48.x = dVar10 * cM_ssin(i_this->field_0x66c * 1900);
-        local_48.y = dVar10 * cM_ssin(i_this->field_0x66c * 2200);
-        local_48.z = dVar10 * cM_scos(i_this->field_0x66c * 2000);
+        local_48.x = dVar10 * cM_ssin((int)(i_this->field_0x66c * 1900));
+        local_48.y = dVar10 * cM_ssin((int)(i_this->field_0x66c * 2200));
+        local_48.z = dVar10 * cM_scos((int)(i_this->field_0x66c * 2000));
 
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x678.x + local_48.x, 0.1f,
                       i_this->field_0x690 * 20.0f);
@@ -530,7 +530,7 @@ static void e_yh_mk_roof(e_yh_class* i_this) {
     cXyz local_34;
     f32 dVar7 = 30.0f;
     
-    if ((i_this->field_0x66c & 0xf) == 0 && cM_rndF(1.0f) < 0.75f) {
+    if (crossedEvery(i_this->field_0x66c, 16.0f) && cM_rndF(1.0f) < 0.75f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_DB_V_WAIT, -1);
     }
     
@@ -540,7 +540,7 @@ static void e_yh_mk_roof(e_yh_class* i_this) {
             anm_init(i_this, 19, 10.0f, 2, 1.0f);
             leaf_anm_init(i_this, 21, 10.0f, 2, 1.0f);
             i_this->field_0x670 = 1;
-            i_this->field_0x698[1] = cM_rndF(50.0f) + 50.0f;
+            i_this->field_0x698[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             i_this->field_0x698[0] = 0;
             i_this->field_0x694 = l_HIO.mDisplaySize;
         } else {
@@ -549,15 +549,15 @@ static void e_yh_mk_roof(e_yh_class* i_this) {
         break;
     case 1:
         if (i_this->field_0x698[0] == 0) {
-            i_this->field_0x698[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->field_0x698[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->field_0x678.x = a_this->home.pos.x + cM_rndFX(70.0f);
             i_this->field_0x678.z = a_this->home.pos.z + cM_rndFX(70.0f);
             i_this->field_0x678.y = a_this->home.pos.y - 250.0f;
             i_this->field_0x690 = 0.0f;
         }
         
-        local_34.x = dVar7 * cM_ssin(i_this->field_0x66c * 1900);
-        local_34.z = dVar7 * cM_scos(i_this->field_0x66c * 2000);
+        local_34.x = dVar7 * cM_ssin((int)(i_this->field_0x66c * 1900));
+        local_34.z = dVar7 * cM_scos((int)(i_this->field_0x66c * 2000));
         
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x678.x + local_34.x, 0.1f,
                       i_this->field_0x690 * 20.0f);
@@ -715,11 +715,11 @@ static void e_yh_attack(e_yh_class* i_this) {
         local_e6 = 0;
         
         if (daPy_getPlayerActorClass()->getDkCaught()) {
-            if (i_this->field_0x698[0] == 30) {
+            if (reachedThisTick(i_this->field_0x698[0], 30.0f)) {
                 dComIfGp_setItemLifeCount(-1.0f, 0);
             }
             
-            if ((i_this->field_0x66c & 0xf) == 0) {
+            if (crossedEvery(i_this->field_0x66c, 16.0f)) {
                 dComIfGp_getVibration().StartShock(3, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
             }
             
@@ -747,7 +747,7 @@ static void e_yh_attack(e_yh_class* i_this) {
                 }
                 
                 cMtx_YrotS(*calc_mtx, sVar12_2);
-                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin(i_this->field_0x66c * 12000), 2, 0x2000);
+                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)(i_this->field_0x66c * 12000)), 2, 0x2000);
                 
                 local_68.x = 0.0f;
                 local_68.y = + 100.0f - 30.0f;
@@ -856,8 +856,8 @@ static void e_yh_chance(e_yh_class* i_this) {
         i_this->field_0x690 = 0.0f;
         // fallthrough
     case 1:
-        local_2c.x = dVar8 * cM_ssin(i_this->field_0x66c * 900);
-        local_2c.z = dVar8 * cM_scos(i_this->field_0x66c * 1000);
+        local_2c.x = dVar8 * cM_ssin((int)(i_this->field_0x66c * 900));
+        local_2c.z = dVar8 * cM_scos((int)(i_this->field_0x66c * 1000));
         
         cLib_addCalc2(&a_this->current.pos.x, a_this->home.pos.x + local_2c.x,
                       0.1f, i_this->field_0x690 * 20.0f);
@@ -928,7 +928,7 @@ static void e_yh_s_damage(e_yh_class* i_this) {
         break;
         
     case 1:
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
         local_20.x = a_this->current.pos.x - a_this->home.pos.x;
         local_20.z = a_this->current.pos.z - a_this->home.pos.z;
         f32 distance = JMAFastSqrt(local_20.x * local_20.x + local_20.z * local_20.z);
@@ -936,9 +936,9 @@ static void e_yh_s_damage(e_yh_class* i_this) {
         if (distance > 250.0f) {
             a_this->speed.set(0.0f, 0.0f, 0.0f);
         } else {
-            a_this->speed.x *= 0.92f;
-            a_this->speed.y *= 0.92f;
-            a_this->speed.z *= 0.92f;
+            a_this->speed.x *= powf(0.92f, DELTA_TIME);
+            a_this->speed.y *= powf(0.92f, DELTA_TIME);
+            a_this->speed.z *= powf(0.92f, DELTA_TIME);
         }
         
         if (i_this->field_0x698[0] == 0) {
@@ -1000,13 +1000,13 @@ static void e_yh_damage(e_yh_class* i_this) {
             angleOffset = -0x8000;
         }
         cLib_addCalcAngleS2(&a_this->shape_angle.y, i_this->field_0x684 + angleOffset, 2, 0x2000);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
         
         if (i_this->field_0x5b4 != 1) {
             if (i_this->field_0x5b4 == 2) {
-                a_this->speed.y -= 1.0f;
+                a_this->speed.y -= 1.0f * DELTA_TIME;
             } else {
-                a_this->speed.y -= 5.0f;
+                a_this->speed.y -= 5.0f * DELTA_TIME;
             }
         }
 
@@ -1093,11 +1093,11 @@ static void kuki_control1(e_yh_class* i_this) {
     for (i = 1; i < 12; i++, pPos++) {
 
         if (i_this->field_0x66e == 6 || i_this->field_0x66e == 10) {
-            dVar10 = dVar13 * cM_ssin(i_this->field_0x66c * (1000 + TREG_S(0)) + i * (12000 + TREG_S(1)));
-            dVar8 = dVar13 * cM_scos(i_this->field_0x66c * (1300 + TREG_S(2)) + i * (10000 + TREG_S(3)));
+            dVar10 = dVar13 * cM_ssin((int)(i_this->field_0x66c * (1000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
+            dVar8 = dVar13 * cM_scos((int)(i_this->field_0x66c * (1300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
         } else {
-            dVar10 = dVar13 * cM_ssin(i_this->field_0x66c * (2000 + TREG_S(0)) + i * (12000 + TREG_S(1)));
-            dVar8 = dVar13 * cM_scos(i_this->field_0x66c * (2300 + TREG_S(2)) + i * (10000 + TREG_S(3)));
+            dVar10 = dVar13 * cM_ssin((int)(i_this->field_0x66c * (2000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
+            dVar8 = dVar13 * cM_scos((int)(i_this->field_0x66c * (2300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
 
             if (i_this->field_0x854 != 0) {
                 cMtx_YrotS(*calc_mtx, (s16)a_this->shape_angle.y);
@@ -1239,11 +1239,11 @@ static void kuki_control1_e(e_yh_class* i_this) {
     cXyz local_ec;
     cXyz local_f8;
     
-    i_this->field_0x850 += i_this->field_0x852;
+    i_this->field_0x850 = wrapAngle(i_this->field_0x850 + i_this->field_0x852 * DELTA_TIME);
     
     for (i = 1; i < 12; i++, pPos++, pAngle++, pfVar8++) {
         cMtx_YrotS(*calc_mtx, a_this->shape_angle.y);
-        local_f8.x = 10.0f * cM_ssin(i_this->field_0x850 + i * 10000);
+        local_f8.x = 10.0f * cM_ssin((int)i_this->field_0x850 + i * 10000);
         local_f8.y = 0.0f;
         local_f8.z = -5.0f;
         MtxPosition(&local_f8, &local_ec);
@@ -1268,7 +1268,7 @@ static void kuki_control1_e(e_yh_class* i_this) {
         pAngle->x = angleX;
         pAngle->y = angleY;
         
-        if (((i_this->field_0x66c + i) & 3) == 0) {
+        if ((((int)i_this->field_0x66c + i) & 3) == 0) {
             groundPos = *pPos;
             groundPos.y += 100.0f;
             gndChk.SetPos(&groundPos);
@@ -1443,10 +1443,10 @@ static s8 e_yh_escape(e_yh_class* i_this) {
         
         if (!i_this->mAcch.ChkWallHit()) {
             if (daPy_getPlayerActorClass()->getDkCaught2()) {
-                if (i_this->field_0x698[0] == 30) {
+                if (reachedThisTick(i_this->field_0x698[0], 30.0f)) {
                     dComIfGp_setItemLifeCount(-1.0f, 0);
                 }
-                if ((i_this->field_0x66c & 0xf) == 0) {
+                if (crossedEvery(i_this->field_0x66c, 16.0f)) {
                     dComIfGp_getVibration().StartShock(3, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
                 }
                 s16 angle = player->shape_angle.y + i_this->field_0x862;
@@ -1461,7 +1461,7 @@ static s8 e_yh_escape(e_yh_class* i_this) {
                 cLib_addCalc2(&a_this->current.pos.z, i_this->field_0x678.z, 1.0f, i_this->field_0x690);
                 cLib_addCalc2(&a_this->current.pos.y, i_this->field_0x678.y, 1.0f, i_this->field_0x690);
                 cLib_addCalc2(&i_this->field_0x690, 200.0f, 1.0f, 10.0f);
-                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin(i_this->field_0x66c * 12000), 2, 0x2000);
+                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)(i_this->field_0x66c * 12000)), 2, 0x2000);
                 cLib_addCalcAngleS2(&a_this->shape_angle.x, 0, 2, 0x800);
                 break;
             }
@@ -1489,10 +1489,10 @@ static s8 e_yh_escape(e_yh_class* i_this) {
         local_115 = 0;
         cLib_addCalc2(&a_this->current.pos.y, groundY + 20.0f, 0.1f, 5.0f);
         cLib_addCalc0(&a_this->speed.y, 0.1f, 0.25f);
-        a_this->current.pos.y += a_this->speed.y;
+        a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
         cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864, 2, 0x800);
         cLib_addCalcAngleS2(&i_this->field_0x852, 0, 1, 0x96);
-        f32 swing = 600.0f * cM_ssin(i_this->field_0x66c * 1000);
+        f32 swing = 600.0f * cM_ssin((int)(i_this->field_0x66c * 1000));
         cLib_addCalcAngleS2(&a_this->shape_angle.x, (s16)swing, 2, 0x800);
         if (i_this->field_0x698[0] == 0) {
             yh_disappear(i_this);
@@ -1520,8 +1520,8 @@ static s8 e_yh_escape(e_yh_class* i_this) {
         MtxPosition(&local_bc, &local_c8);
         a_this->speed.x = local_c8.x;
         a_this->speed.z = local_c8.z;
-        a_this->current.pos += a_this->speed;
-        a_this->speed.y -= 3.0f;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
+        a_this->speed.y -= 3.0f * DELTA_TIME;
         
         if (i_this->field_0x85c > 0.1f) {
             local_bc.x = 0.0f;
@@ -1529,7 +1529,7 @@ static s8 e_yh_escape(e_yh_class* i_this) {
             local_bc.z = -i_this->field_0x85c;
             mDoMtx_YrotS(*calc_mtx, i_this->field_0x860);
             MtxPosition(&local_bc, &local_c8);
-            a_this->current.pos += local_c8;
+            a_this->current.pos += local_c8 * DELTA_TIME;
         }
         
         cXyz* ccMove = i_this->mStts.GetCCMoveP();
@@ -1648,8 +1648,8 @@ static void e_yh_e_dead(e_yh_class* i_this) {
     
     cLib_addCalcAngleS2(&a_this->shape_angle.y, i_this->field_0x684 + 0x8000, 2, 0x1000);
     cLib_addCalcAngleS2(&a_this->shape_angle.x, 0, 2, 0x800);
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= 3.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= 3.0f * DELTA_TIME;
 
     f32 fVar1 = cM_scos(a_this->shape_angle.z) * 15.0f;
     f32 groundOffset =
@@ -1867,7 +1867,7 @@ static void eff_set(e_yh_class* i_this) {
         J3DModel* model = i_this->mpMorf->getModel();
         
         if (i_this->field_0x123c != 0) {
-            i_this->field_0x123c--;
+            i_this->field_0x123c = countDown(i_this->field_0x123c);
             i_this->field_0x123d = 3;
         }
         
@@ -1978,14 +1978,17 @@ static int daE_YH_Execute(e_yh_class* i_this) {
         fopAcM_delete(a_this);
         return 1;
     }
-    i_this->field_0x66c++;
+    i_this->field_0x66c += DELTA_TIME;
+    if (i_this->field_0x66c >= 65536.0f) {
+        i_this->field_0x66c -= 65536.0f;
+    }
     for (int i = 0; i < 3; i++) {
         if (i_this->field_0x698[i] != 0) {
-            i_this->field_0x698[i]--;
+            i_this->field_0x698[i] = countDown(i_this->field_0x698[i]);
         }
     }
     if (i_this->field_0x69e != 0) {
-        i_this->field_0x69e--;
+        i_this->field_0x69e = countDown(i_this->field_0x69e);
     }
     
     action(i_this);
@@ -2223,7 +2226,7 @@ static int daE_YH_Create(fopAc_ac_c* a_this) {
         i_this->mAtInfo.mpSound = &i_this->mSound;
         i_this->mAtInfo.mPowerType = 1;
         i_this->mAtInfo.field_0x18 = 45;
-        i_this->field_0x66c = cM_rndF(65535.0f);
+        i_this->field_0x66c = (int)cM_rndF(65535.0f);
         i_this->field_0x694 = l_HIO.mFlowerSeasonSize;
         if (i_this->field_0x5b4 == 1) {
             i_this->field_0x66e = 10;

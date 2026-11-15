@@ -28,7 +28,7 @@ public:
     /* 0x5D0 */ int anm;
     /* 0x5D4 */ mDoExt_McaMorf* weponModelMorf;
     /* 0x5D8 */ Z2CreatureEnemy sound;
-    /* 0x67C */ s16 counter;
+    /* 0x67C */ f32 counter;
     /* 0x67E */ s16 action;
     /* 0x680 */ f32 player_dist;
     /* 0x684 */ s16 angleY_to_player;
@@ -38,8 +38,8 @@ public:
     /* 0x690 */ f32 field_0x690;
     /* 0x694 */ s8 is_draw_shadow;
     /* 0x698 */ u32 shadowId;
-    /* 0x69C */ s16 timers[4];
-    /* 0x6A4 */ s16 invulnerabilityTimer;
+    /* 0x69C */ f32 timers[4];
+    /* 0x6A4 */ f32 invulnerabilityTimer;
     /* 0x6A6 */ s8 is_wep_attack;
     /* 0x6A7 */ s8 field_0x6a7;
     /* 0x6A8 */ s8 field_0x6a8;

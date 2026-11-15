@@ -307,7 +307,7 @@ static void e_bi_move(e_bi_class* i_this) {
 
             if (i_this->anm_p->isStop()) {
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(20.0f);
+                i_this->timer[0] = (s16)cM_rndF(20.0f);
                 anm_init(i_this, BCK_BI_WAIT02, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -368,19 +368,19 @@ static void e_bi_ex(e_bi_class* i_this) {
     mae.y = 0.0f;
     mae.z = i_this->field_0x6a8;
     MtxPosition(&mae, &ato);
-    actor->current.pos += ato;
-    i_this->field_0x6a2 += i_this->field_0x6a4;
+    actor->current.pos += ato * DELTA_TIME;
+    i_this->field_0x6a2 = wrapAngle(i_this->field_0x6a2 + i_this->field_0x6a4 * DELTA_TIME);
 
     if (i_this->ignition_time != 0) {
-        i_this->ignition_time--;
+        i_this->ignition_time = countDown(i_this->ignition_time);
         i_this->sound.startCreatureSoundLevel(Z2SE_OBJ_BOMB_IGNITION, 0, -1);
-        ANGLE_ADD(i_this->field_0x696, 0x1100);
+        ANGLE_ADD(i_this->field_0x696, (int)(0x1100 * DELTA_TIME));
 
         if (i_this->ignition_time < 45) {
-            ANGLE_ADD(i_this->field_0x696, 0x1100);
+            ANGLE_ADD(i_this->field_0x696, (int)(0x1100 * DELTA_TIME));
 
             if (i_this->ignition_time < 30) {
-                ANGLE_ADD(i_this->field_0x696, 0x1100);
+                ANGLE_ADD(i_this->field_0x696, (int)(0x1100 * DELTA_TIME));
             }
         }
 
@@ -429,8 +429,8 @@ static void e_bi_water(e_bi_class* i_this) {
         case 1:
             if (i_this->timer[0] == 0) {
                 i_this->anm_p->setPlaySpeed(0.0f);
-                actor->current.pos.y += actor->speed.y;
-                actor->speed.y -= 0.1f;
+                actor->current.pos.y += actor->speed.y * DELTA_TIME;
+                actor->speed.y -= 0.1f * DELTA_TIME;
 
                 if (actor->speed.y < -2.0f) {
                     actor->speed.y = -2.0f;
@@ -446,12 +446,12 @@ static void e_bi_water(e_bi_class* i_this) {
             break;
     }
 
-    actor->current.pos.x += actor->speed.x;
-    actor->current.pos.z += actor->speed.z;
+    actor->current.pos.x += actor->speed.x * DELTA_TIME;
+    actor->current.pos.z += actor->speed.z * DELTA_TIME;
 
     i_this->ObjAcch.CrrPos(dComIfG_Bgsp());
-    actor->speed.x *= 0.9f;
-    actor->speed.z *= 0.9f;
+    actor->speed.x *= powf(0.9f, DELTA_TIME);
+    actor->speed.z *= powf(0.9f, DELTA_TIME);
 
     cXyz pos(actor->current.pos);
     pos.y = i_this->water_offset;
@@ -474,7 +474,7 @@ static void e_bi_disap(e_bi_class* i_this) {
 
         case 1:
             if (i_this->timer[0] == 0) {
-                i_this->disap_time -= 1.0f;
+                i_this->disap_time -= DELTA_TIME;
 
                 if (i_this->disap_time < 0.0f) {
                     fopAcM_delete(actor);
@@ -587,8 +587,8 @@ static void action(e_bi_class* i_this) {
         MtxPosition(&mae, &ato);
         actor->speed.x = ato.x;
         actor->speed.z = ato.z;
-        actor->current.pos += actor->speed;
-        actor->speed.y -= 5.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y -= 5.0f * DELTA_TIME;
         i_this->ObjAcch.CrrPos(dComIfG_Bgsp());
     }
 
@@ -709,14 +709,10 @@ static int daE_BI_Execute(e_bi_class* i_this) {
     i_this->counter++;
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
-    if (i_this->damage_time != 0) {
-        i_this->damage_time--;
-    }
+    i_this->damage_time = countDown(i_this->damage_time);
 
     action(i_this);
 
@@ -742,7 +738,7 @@ static int daE_BI_Execute(e_bi_class* i_this) {
         if (i_this->action == 5) {
             mDoMtx_stack_c::transM(0.0f, JREG_F(8) + 27.0f, 0.0f);
             mDoMtx_stack_c::YrotM(i_this->field_0x6a6);
-            mDoMtx_stack_c::XrotM(i_this->field_0x6a2);
+            mDoMtx_stack_c::XrotM((s16)i_this->field_0x6a2);
             mDoMtx_stack_c::YrotM(-i_this->field_0x6a6);
             mDoMtx_stack_c::transM(0.0f, -(JREG_F(8) + 27.0f), 0.0f);
         }

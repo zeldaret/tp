@@ -58,27 +58,25 @@ static void hahen_normal(e_nest_class* i_this, nest_hahen_s* i_debris) {
     dBgS_LinChk lin_chk;
     dBgS_ObjGndChk_Spl gnd_chk;
 
-    i_debris->mCounter++;
-    if (i_debris->mTimer != 0) {
-        i_debris->mTimer--;
-    }
+    i_debris->mCounter = wrapAngle(i_debris->mCounter + DELTA_TIME);
+    i_debris->mTimer = countDown(i_debris->mTimer);
 
     i_debris->mLastPos = i_debris->mPos;
-    i_debris->mPos += i_debris->mSpeed;
+    i_debris->mPos += i_debris->mSpeed * DELTA_TIME;
 
     cXyz vec1 = i_debris->mPos;
     vec1.y += 500.0f;
     gnd_chk.SetPos(&vec1);
     f32 ground_cross = dComIfG_Bgsp().GroundCross(&gnd_chk);
     if (i_debris->mPos.y < ground_cross) {
-        i_debris->mSpeed.y -= 0.5f;
+        i_debris->mSpeed.y -= 0.5f * DELTA_TIME;
         if (i_debris->mSpeed.y < -5.0f) {
             i_debris->mSpeed.y = -5.0f;
         }
-        i_debris->mSpeed.x *= 0.95f;
-        i_debris->mSpeed.z *= 0.95f;
+        i_debris->mSpeed.x *= powf(0.95f, DELTA_TIME);
+        i_debris->mSpeed.z *= powf(0.95f, DELTA_TIME);
     } else {
-        i_debris->mSpeed.y -= 4.0f;
+        i_debris->mSpeed.y -= 4.0f * DELTA_TIME;
         if (i_debris->mSpeed.y < -50.0f) {
             i_debris->mSpeed.y = -50.0f;
         }
@@ -124,11 +122,11 @@ static void hahen_normal(e_nest_class* i_this, nest_hahen_s* i_debris) {
                 }
             }
             i_debris->mAngleZ = i_debris->mMaxRotationZ * 400.0f
-                                * cM_ssin(i_debris->mCounter * 0x1700);
+                                * cM_ssin((int)(i_debris->mCounter * 0x1700));
             cLib_addCalcAngleS2(&i_debris->mMaxRotationZ, 0, 1, 1);
         } else {
             if (i_debris->mPos.y < ground_cross) {
-                i_debris->mAngleZ = cM_ssin(i_debris->mCounter * 0x500) * 5000.0f;
+                i_debris->mAngleZ = cM_ssin((int)(i_debris->mCounter * 0x500)) * 5000.0f;
             } else {
                 cLib_addCalcAngleS2(&i_debris->mAngleZ, 0, 4, 0x400);
             }
@@ -146,7 +144,7 @@ static void hahen_normal(e_nest_class* i_this, nest_hahen_s* i_debris) {
                 i_debris->mSpeed.x *= -1.0f;
                 i_debris->mSpeed.z *= -1.0f;
                 i_debris->mSpeed.y = 0.0f;
-                i_debris->mPos += i_debris->mSpeed;
+                i_debris->mPos += i_debris->mSpeed * DELTA_TIME;
                 i_debris->mTimer = 5;
             }
         }
@@ -232,9 +230,9 @@ static void mtx_cc_set(e_nest_class* i_this) {
 static void e_nest_normal(e_nest_class* i_this) {
     fopAc_ac_c* a_this = static_cast<fopAc_ac_c*>(i_this);
     if (i_this->mHitTimer != 0) {
-        i_this->mHitTimer--;
-        i_this->mRotation.x = i_this->mHitTimer * cM_ssin(i_this->mHitTimer * 12000) * 50.0f;
-        i_this->mRotation.z = i_this->mHitTimer * cM_ssin(i_this->mHitTimer * 14000) * 50.0f;
+        i_this->mHitTimer = countDown(i_this->mHitTimer);
+        i_this->mRotation.x = i_this->mHitTimer * cM_ssin((int)(i_this->mHitTimer * 12000)) * 50.0f;
+        i_this->mRotation.z = i_this->mHitTimer * cM_ssin((int)(i_this->mHitTimer * 14000)) * 50.0f;
         if (i_this->mHitTimer == 0) {
             if (i_this->mKnockDown != 0) {
                 i_this->mAction = e_nest_class::ACT_DROP;
@@ -406,8 +404,8 @@ static void e_nest_drop(e_nest_class* i_this) {
     MtxPosition(&vec1, &vec2);
     i_this->speed.x = vec2.x;
     i_this->speed.z = vec2.z;
-    i_this->speed.y += -5.0f;
-    i_this->current.pos += i_this->speed;
+    i_this->speed.y += -5.0f * DELTA_TIME;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
     if (i_this->speed.y < -80.0f) {
         i_this->speed.y = -80.0f;
     }
@@ -425,10 +423,10 @@ static void e_nest_drop(e_nest_class* i_this) {
     }
 
     i_this->mDropOffset = 135.0f;
-    i_this->mRotation.x = i_this->mWobble * cM_ssin(i_this->mFrame * 3000);
-    i_this->mRotation.z = i_this->mWobble * cM_ssin(i_this->mFrame * 4000);
+    i_this->mRotation.x = i_this->mWobble * cM_ssin((int)(i_this->mFrame * 3000));
+    i_this->mRotation.z = i_this->mWobble * cM_ssin((int)(i_this->mFrame * 4000));
     cLib_addCalc0(&i_this->mWobble, 0.1f, 50.0f);
-    i_this->mRotation.y += i_this->mSpin;
+    i_this->mRotation.y += (s16)(i_this->mSpin * DELTA_TIME);
     cLib_addCalcAngleS2(&i_this->mSpin, 0, 1, 100);
 }
 
@@ -529,9 +527,9 @@ static int simple_bg_check(e_nest_class* i_this) {
 
 static void e_nest_float(e_nest_class* i_this) {
     cLib_addCalc0(&i_this->speed.y, 1.0f, 0.25f);
-    i_this->current.pos += i_this->speed;
-    i_this->speed.x *= 0.95f;
-    i_this->speed.z *= 0.95f;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
+    i_this->speed.x *= powf(0.95f, DELTA_TIME);
+    i_this->speed.z *= powf(0.95f, DELTA_TIME);
 
     cXyz vec = i_this->current.pos;
     vec.y = i_this->mWaterHeight;
@@ -540,11 +538,11 @@ static void e_nest_float(e_nest_class* i_this) {
     }
 
     cLib_addCalc2(&i_this->current.pos.y, i_this->mWaterHeight - 40.0f +
-                  i_this->mBob * 0.004f * cM_ssin(i_this->mFrame * 900), 0.1f, 10.0f);
-    i_this->mRotation.x = i_this->mBob * cM_ssin(i_this->mFrame * 1000);
-    i_this->mRotation.z = i_this->mBob * cM_ssin(i_this->mFrame * 1100);
+                  i_this->mBob * 0.004f * cM_ssin((int)(i_this->mFrame * 900)), 0.1f, 10.0f);
+    i_this->mRotation.x = i_this->mBob * cM_ssin((int)(i_this->mFrame * 1000));
+    i_this->mRotation.z = i_this->mBob * cM_ssin((int)(i_this->mFrame * 1100));
     cLib_addCalc2(&i_this->mBob, 500.0f, 0.1f, 30.0f);
-    i_this->mRotation.y += i_this->mSpin;
+    i_this->mRotation.y += (s16)(i_this->mSpin * DELTA_TIME);
 
     if (i_this->mCcSph.ChkCoHit()) {
         cXyz* move_p = i_this->mCcStts.GetCCMoveP();
@@ -583,7 +581,7 @@ static void e_nest_hahen(e_nest_class* i_this) {
         // no break
 
     case 1:
-        if (i_this->mTimers[0] == 1 && i_this->mHawkHit) {
+        if (reachedThisTick(i_this->mTimers[0], 1.0f) && i_this->mHawkHit) {
             daNPC_TK_c* hawk = static_cast<daNPC_TK_c*>(fopAcM_SearchByID(i_this->mHitActorID));
             hawk->setHawkSideCamera(a_this->current.pos);
         }
@@ -620,11 +618,11 @@ static void e_nest_hahen(e_nest_class* i_this) {
         player->setLookPos(&a_this->current.pos);
     }
 
-    if (!strcmp(dComIfGp_getStartStageName(), "F_SP103") && i_this->mTimers[2] == 70) {
+    if (!strcmp(dComIfGp_getStartStageName(), "F_SP103") && reachedThisTick(i_this->mTimers[2], 70.0f)) {
         mDoAud_seStart(Z2SE_READ_RIDDLE_B, 0, 0, 0);
     }
 
-    if (i_this->mTimers[2] == 1 && i_this->mHawkHit) {
+    if (reachedThisTick(i_this->mTimers[2], 1.0f) && i_this->mHawkHit) {
         daNPC_TK_c* hawk = static_cast<daNPC_TK_c*>(fopAcM_SearchByID(i_this->mHitActorID));
         if (hawk != NULL) {
             hawk->endHawkCamera();
@@ -670,9 +668,7 @@ static void bee_nest_action(e_nest_class* i_this) {
     f32 carry_offset = 0.0f;
     s8 carry_check = false;
 
-    if (i_this->mIframes != 0) {
-        i_this->mIframes--;
-    }
+    i_this->mIframes = countDown(i_this->mIframes);
 
     i_this->mCcStts.Move();
 
@@ -818,7 +814,7 @@ static void demo_camera(e_nest_class* i_this) {
         if (i_this->mDemoTimer > 60) {
             cLib_addCalc2(&i_this->mDemoCameraFovY, 40.0f, 0.15f, 0.2f);
         }
-        if (i_this->mDemoTimer == 120) {
+        if (i_this->mDemoTimer >= 120 && i_this->mDemoTimer - DELTA_TIME < 120) {
             end_demo = true;
         }
         break;
@@ -836,18 +832,16 @@ static void demo_camera(e_nest_class* i_this) {
     if (i_this->mDemoStage != 0) {
         camera->mCamera.Set(i_this->mDemoCameraCenter, i_this->mDemoCameraEye,
                             i_this->mDemoCameraFovY, 0);
-        i_this->mDemoTimer++;
+        i_this->mDemoTimer += DELTA_TIME;
     }
 }
 
 static int daE_Nest_Execute(e_nest_class* i_this) {
     cXyz vec1, vec2;
 
-    i_this->mFrame++;
+    i_this->mFrame = wrapAngle(i_this->mFrame + DELTA_TIME);
     for (int i = 0; i < 3; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
     i_this->mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));
@@ -905,7 +899,7 @@ static int daE_Nest_Execute(e_nest_class* i_this) {
             vec1.z = i_this->scale.x * (cM_rndF(1.0f) + 2.0f);
             MtxPosition(&vec1, &debris->mSpeed);
             debris->mGroundHitStage = 0;
-            debris->mCounter = cM_rndF(0x10000);
+            debris->mCounter = (s16)(int)cM_rndF(0x10000);
         }
     }
 

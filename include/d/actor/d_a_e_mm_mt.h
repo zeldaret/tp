@@ -22,7 +22,7 @@ public:
     /* 0x65A */ u8 field_0x65A[3];              
     /* 0x65C */ J3DModel* mp_model;
     /* 0x660 */ u32 m_shadowKey;
-    /* 0x664 */ s16 m_lifetime;
+    /* 0x664 */ f32 m_lifetime;
     /* 0x666 */ s16 m_action;
     /* 0x668 */ s16 m_mode;
     /* 0x66A */ u8 field_0x66A[0x672 - 0x66A];
@@ -30,14 +30,14 @@ public:
     /* 0x673 */ u8 field_0x673;
     /* 0x674 */ cXyz field_0x674;
     /* 0x680 */ u8 field_0x680[0x684 - 0x680];
-    /* 0x684 */ s16 m_timer[2]; 
-    /* 0x688 */ s16 m_invulnerabilityTimer;
+    /* 0x684 */ f32 m_timer[2]; 
+    /* 0x688 */ f32 m_invulnerabilityTimer;
     /* 0x68A */ bool field_0x68A[2];
     /* 0x68C */ csXyz m_rotation;
     /* 0x692 */ s16 m_carryAngleSpeed;
     /* 0x694 */ s16 m_carryAngle;
     /* 0x696 */ u8 field_0x696[0x698 - 0x696];
-    /* 0x698 */ int field_0x698;
+    /* 0x698 */ f32 field_0x698;
     /* 0x69C */ f32 field_0x69C;
     /* 0x6A0 */ s16 field_0x6A0;
     /* 0x6A2 */ s16 field_0x6A2;

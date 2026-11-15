@@ -26,7 +26,7 @@ public:
     /* 0x0660 */ mDoExt_brkAnm* mBrk;
     /* 0x0664 */ int field_0x664;
     /* 0x0668 */ int mShadowKey;
-    /* 0x066C */ s16 field_0x66c;
+    /* 0x066C */ f32 field_0x66c;
     /* 0x066E */ s16 field_0x66e;
     /* 0x0670 */ s16 field_0x670;
     /* 0x0674 */ f32 field_0x674;
@@ -37,8 +37,8 @@ public:
     /* 0x068C */ f32 field_0x68c;
     /* 0x0690 */ f32 field_0x690;
     /* 0x0694 */ f32 field_0x694;
-    /* 0x0698 */ s16 field_0x698[3];
-    /* 0x069E */ s16 field_0x69e;
+    /* 0x0698 */ f32 field_0x698[3];
+    /* 0x069E */ f32 field_0x69e;
     /* 0x06A0 */ cXyz field_0x6a0[12];
     /* 0x0730 */ csXyz field_0x730[12];
     /* 0x0730 */ J3DModel* mModels[12];
@@ -48,7 +48,7 @@ public:
     /* 0x0844 */ f32 field_0x844;
     /* 0x0848 */ f32 field_0x848;
     /* 0x084C */ f32 field_0x84c;
-    /* 0x0850 */ s16 field_0x850;
+    /* 0x0850 */ f32 field_0x850;
     /* 0x0852 */ s16 field_0x852;
     /* 0x0854 */ s8 field_0x854;
     /* 0x0855 */ s8 field_0x855;
@@ -68,7 +68,7 @@ public:
     /* 0x1020 */ dBgS_AcchCir mAcchCir;
     /* 0x1060 */ dBgS_ObjAcch mAcch;
     /* 0x1238 */ fpc_ProcID mChildID;
-    /* 0x123C */ s8 field_0x123c;
+    /* 0x123C */ f32 field_0x123c;
     /* 0x123D */ s8 field_0x123d;
     /* 0x1240 */ u32 mParticleIds[3];
     /* 0x124C */ u32 mParticleIds2[3];

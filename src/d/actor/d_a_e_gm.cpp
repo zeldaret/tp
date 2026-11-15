@@ -143,7 +143,7 @@ namespace {
     static f32 l_coreSpeedF;
 } // namespace
 
-static u8 lbl_195_bss_AC;
+static f32 lbl_195_bss_AC;
 
 static u8 lbl_195_bss_AD;
 
@@ -241,8 +241,8 @@ void daE_GM_c::egg_wait() {
                 mMode++;
             }
         } else {
-            current.angle.x += 0x400;
-            current.angle.z += 0x400;
+            current.angle.x += (s16)(0x400 * DELTA_TIME);
+            current.angle.z += (s16)(0x400 * DELTA_TIME);
         }
     } else {
         fopAcM_posMoveF(this, mStts.GetCCMoveP());
@@ -262,11 +262,13 @@ void daE_GM_c::egg_wait() {
         }
 
         if (mType == TYPE_1) {
-            cLib_addCalcAngleS(&field_0xa5c, 0, 8, 0x100, 4);
-            current.angle.x += field_0xa5c;
+            s16 eggSpin = field_0xa5c;
+            cLib_addCalcAngleS(&eggSpin, 0, 8, 0x100, 4);
+            field_0xa5c = eggSpin;
+            current.angle.x += (s16)(field_0xa5c * DELTA_TIME);
 
             if (field_0xa71 || hREG_F(29) != 0.0f) {
-                field_0xa6a++;
+                field_0xa6a += DELTA_TIME;
                 if (field_0xa6a > field_0xa5e) {
                     field_0xa10.setall(1.0f);
                     current.angle.x = 0;
@@ -275,11 +277,13 @@ void daE_GM_c::egg_wait() {
                 }
             }
         } else if (!field_0xa76) {
-            field_0xa6a++;
+            field_0xa6a += DELTA_TIME;
 
             if (field_0xa6a < 8) {
-                cLib_addCalcAngleS(&field_0xa5c, 0, 8, 0x100, 4);
-                current.angle.x += field_0xa5c;
+                s16 eggSpin = field_0xa5c;
+                cLib_addCalcAngleS(&eggSpin, 0, 8, 0x100, 4);
+                field_0xa5c = eggSpin;
+                current.angle.x += (s16)(field_0xa5c * DELTA_TIME);
             } else if (field_0xa6a > 100) {
                 current.angle.set(0, cM_rndFX(32768.0f), 0);
                 field_0xa10.setall(1.0f);
@@ -354,8 +358,8 @@ void daE_GM_c::walk() {
             if (fopAcM_SearchByID(fopAcM_GetLinkId(this), (fopAc_ac_c**)&actor_p) != 0 && actor_p != NULL && actor_p->mDemoMode == 0x15) {
                 setAction(&daE_GM_c::wait);
             } else {
-                speedF = l_HIO.basic_speed + l_HIO.max_acceleration * 0.5f + l_HIO.max_acceleration * 0.5f * cM_ssin(field_0xa5e);
-                field_0xa5e += l_HIO.min_acceleration_cycle;
+                speedF = l_HIO.basic_speed + l_HIO.max_acceleration * 0.5f + l_HIO.max_acceleration * 0.5f * cM_ssin((s16)field_0xa5e);
+                field_0xa5e = wrapAngle(field_0xa5e + l_HIO.min_acceleration_cycle * DELTA_TIME);
                 mpModelMorf->setPlaySpeed(speedF / 6.5f);
                 fopAcM_posMoveF(this, mStts.GetCCMoveP());
                 mObjAcch.CrrPos(dComIfG_Bgsp());
@@ -375,14 +379,14 @@ void daE_GM_c::walk() {
                     }
 
                     if (mAcchCir.ChkWallHit()) {
-                        field_0xa6c = cM_rndF(30.0f) + 30.0f;
+                        field_0xa6c = (s16)(cM_rndF(30.0f) + 30.0f);
                         field_0xa1c.y = mAcchCir.GetWallAngleY();
                     }
 
                     cLib_addCalcAngleS(&current.angle.y, field_0xa1c.y, 0x20, 0x400, 0x100);
                     cLib_addCalcAngleS(&current.angle.x, 0, 4, 0x4000, 0x1000);
                     cLib_addCalcAngleS(&current.angle.z, 0, 4, 0x4000, 0x1000);
-                    field_0xa6e += (int)(speedF / 6.5f);
+                    field_0xa6e += (int)(speedF / 6.5f) * DELTA_TIME;
 
                     if (field_0xa6e >= 4) {
                         field_0xa6e = 0;
@@ -432,7 +436,7 @@ void daE_GM_c::pechanko_damage() {
         speedF = 0.0f;
         gravity = -5.0f;
         maxFallSpeed = -100.0f;
-        field_0xa5c = cM_rndF(10.0f) + 60.0f;
+        field_0xa5c = (s16)(cM_rndF(10.0f) + 60.0f);
         current.angle.z = 0;
         current.angle.x = 0;
         mSound.startCreatureSound(Z2SE_EN_GBA_V_DEATH, 0, -1);
@@ -446,7 +450,7 @@ void daE_GM_c::pechanko_damage() {
 
         if (mObjAcch.ChkGroundHit()) {
             if (field_0xa5c != 0) {
-                field_0xa5c--;
+                field_0xa5c = countDown(field_0xa5c);
             } else if (mColor <= 100.0f && lbl_195_bss_AE == 0) {
                 setDeathLightEffect();
                 fopAcM_seStart(this, JA_SE_CM_MONS_EXPLODE, 0);
@@ -498,7 +502,7 @@ void daE_GM_c::egg_damage() {
         attention_info.flags = 0;
         field_0xa50 = hREG_F(7) + 0.8f;
         field_0xa64 = 4000;
-        field_0xa5c = cM_rndF(10.0f);
+        field_0xa5c = (s16)cM_rndF(10.0f);
         mSound.startCreatureSound(Z2SE_EN_GBA_V_DEATH, 0, -1);
         field_0xa74--;
         mMode++;
@@ -516,7 +520,7 @@ void daE_GM_c::egg_damage() {
             cLib_chaseF(&field_0xa10.z, 1.1f, 0.05f);
 
             if (field_0xa5c != 0) {
-                field_0xa5c--;
+                field_0xa5c = countDown(field_0xa5c);
             } else if (mColor <= 100.0f && lbl_195_bss_AE == 0) {
                 setDeathLightEffect();
                 fopAcM_seStart(this, JA_SE_CM_MONS_EXPLODE, 0);
@@ -525,7 +529,7 @@ void daE_GM_c::egg_damage() {
                 lbl_195_bss_AE++;
             }
         } else {
-            current.angle.x += 0x400;
+            current.angle.x += (s16)(0x400 * DELTA_TIME);
             cLib_chaseF(&field_0xa10.y, 1.0f, 0.1f);
             cLib_chaseF(&field_0xa10.x, 1.0f, 0.05f);
             cLib_chaseF(&field_0xa10.z, 1.0f, 0.05f);
@@ -564,7 +568,7 @@ void daE_GM_c::damage() {
         gravity = -5.0f;
         maxFallSpeed = -100.0f;
         field_0xa5c = 0;
-        field_0xa5e = cM_rndF(10.0f);
+        field_0xa5e = (s16)cM_rndF(10.0f);
         field_0xa1c.x = 0x7300;
         field_0xa1c.z = 0;
         mSph.SetTgType(0);
@@ -581,7 +585,7 @@ void daE_GM_c::damage() {
         f32 fVar1 = speed.y;
         cLib_addCalc2(&mColor, 100.0f, 1.0f, 8.0f);
         speed.x = speedF * cM_ssin(field_0xa1c.y);
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
 
         if (speed.y < maxFallSpeed) {
             speed.y = maxFallSpeed;
@@ -608,7 +612,7 @@ void daE_GM_c::damage() {
                 speedF = 0.0f;
 
                 if (field_0xa5e != 0) {
-                    field_0xa5e--;
+                    field_0xa5e = countDown(field_0xa5e);
                 } else if (mColor <= 100.0f && lbl_195_bss_AE == 0) {
                     setDeathLightEffect();
                     fopAcM_seStart(this, JA_SE_CM_MONS_EXPLODE, 0);
@@ -673,7 +677,7 @@ void daE_GM_c::core_damage() {
         if (mMode == 1) {
             cLib_addCalcAngleS(&current.angle.x, field_0xa1c.x, 4, 0x2000, 0x400);
             cLib_addCalcAngleS(&current.angle.z, field_0xa1c.z, 4, 0x2000, 0x400);
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (maxFallSpeed > speed.y) {
                 speed.y = maxFallSpeed;
@@ -688,7 +692,7 @@ void daE_GM_c::core_damage() {
                 mMode++;
             }
         } else if (mMode == 2) {
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (maxFallSpeed > speed.y) {
                 speed.y = maxFallSpeed;
@@ -708,7 +712,7 @@ void daE_GM_c::core_damage() {
             cLib_addCalcAngleS(&current.angle.x, field_0xa1c.x, 4, 0x1000, 0x400);
             cLib_addCalcAngleS(&current.angle.y, field_0xa1c.y, 4, 0x1000, 0x400);
             cLib_addCalcAngleS(&current.angle.z, field_0xa1c.z, 4, 0x1000, 0x400);
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (maxFallSpeed > speed.y) {
                 speed.y = maxFallSpeed;
@@ -856,7 +860,7 @@ void daE_GM_c::rebound() {
     } else if (mMode != -1) {
         if (mMode == 1) {
             speed.x = speedF * cM_ssin(field_0xa1c.y);
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
 
             if (speed.y < maxFallSpeed) {
                 speed.y = maxFallSpeed;
@@ -866,7 +870,7 @@ void daE_GM_c::rebound() {
             fopAcM_posMove(this, mStts.GetCCMoveP());
             mObjAcch.CrrPos(dComIfG_Bgsp());
             cLib_addCalcAngleS(&current.angle.x, field_0xa1c.x, 8, 0x1000, 0x400);
-            current.angle.y += 0x1000;
+            current.angle.y += (s16)(0x1000 * DELTA_TIME);
             cLib_addCalcAngleS(&current.angle.z, field_0xa1c.z, 8, 0x1000, 0x400);
 
             if (mObjAcch.ChkGroundHit()) {
@@ -973,7 +977,7 @@ void daE_GM_c::walk2() {
         cLib_chaseAngleS(&current.angle.y, sVar1, 0x400);
         speedF = l_coreSpeedF + field_0xa40;
         mpModelMorf->setPlaySpeed(speedF / 9.0f);
-        field_0xa6e += (int)(speedF / 9.0f);
+        field_0xa6e += (int)(speedF / 9.0f) * DELTA_TIME;
 
         if (field_0xa6e >= 4) {
             field_0xa6e = 0;
@@ -1101,8 +1105,8 @@ void daE_GM_c::core_escape() {
             if (field_0xa6d != 0) {
                 field_0xa5c = 0x400;
             } else if (field_0xa6b == 0) {
-                field_0xa6b = cM_rndF(30.0f) + 30.0f;
-                field_0xa5c = cM_rndF(256.0f) + 256.0f;
+                field_0xa6b = (s16)(cM_rndF(30.0f) + 30.0f);
+                field_0xa5c = (s16)(cM_rndF(256.0f) + 256.0f);
             }
 
             if (fVar1 < 2000.0f) {
@@ -1116,14 +1120,14 @@ void daE_GM_c::core_escape() {
                         field_0xa1c.y = sVar3 - 0x4000;
                     }
                 } else if (field_0xa6c == 0) {
-                    field_0xa6c = cM_rndF(30.0f) + 30.0f;
+                    field_0xa6c = (s16)(cM_rndF(30.0f) + 30.0f);
                     field_0xa1c.y = cM_rndFX(32768.0f);
                 }
             } else if (fVar2 > 2000.0f) {
                 field_0xa1c.y = sVar2 - 0x8000;
                 field_0xa5c = 0x200;
             } else if (field_0xa6c == 0) {
-                field_0xa6c = cM_rndF(30.0f) + 30.0f;
+                field_0xa6c = (s16)(cM_rndF(30.0f) + 30.0f);
                 field_0xa1c.y = cM_rndFX(32768.0f);
             }
 
@@ -1139,9 +1143,9 @@ void daE_GM_c::core_escape() {
                 cLib_chaseF(&field_0xa40, fVar3, 1.0f);
             }
 
-            speedF = (field_0xa40 + 13.0f) + l_HIO.max_acceleration * 0.5f + (l_HIO.max_acceleration * 0.5f * cM_ssin(field_0xa5e));
-            field_0xa5e += l_HIO.min_acceleration_cycle;
-            field_0xa6e += (int)(speedF / 18.0f);
+            speedF = (field_0xa40 + 13.0f) + l_HIO.max_acceleration * 0.5f + (l_HIO.max_acceleration * 0.5f * cM_ssin((s16)field_0xa5e));
+            field_0xa5e = wrapAngle(field_0xa5e + l_HIO.min_acceleration_cycle * DELTA_TIME);
+            field_0xa6e += (int)(speedF / 18.0f) * DELTA_TIME;
 
             if (field_0xa6e >= 5) {
                 field_0xa6e = 0;
@@ -1204,7 +1208,7 @@ void daE_GM_c::normal_wait() {
                 field_0xa5c = 0x200;
 
                 if (field_0xa6b == 0) {
-                    field_0xa6b = cM_rndF(30.0f) + 30.0f;
+                    field_0xa6b = (s16)(cM_rndF(30.0f) + 30.0f);
                     s16 sVar1 = cLib_targetAngleY(&current.pos, &home.pos);
                     field_0xa1c.y = sVar1 + cM_rndFX(16384.0f);
                 }
@@ -1237,7 +1241,7 @@ void daE_GM_c::normal_wait() {
                 mMode = 1;
             }
 
-            field_0xa6e += (int)mpModelMorf->getPlaySpeed();
+            field_0xa6e += (int)mpModelMorf->getPlaySpeed() * DELTA_TIME;
 
             if (field_0xa6e >= 4) {
                 field_0xa6e = 0;
@@ -1291,7 +1295,7 @@ void daE_GM_c::normal_chase() {
             }
 
             if (mAcchCir.ChkWallHit()) {
-                field_0xa6c = cM_rndF(30.0f) + 30.0f;
+                field_0xa6c = (s16)(cM_rndF(30.0f) + 30.0f);
                 field_0xa1c.y = mAcchCir.GetWallAngleY();
             }
 
@@ -1300,7 +1304,7 @@ void daE_GM_c::normal_chase() {
             cLib_addCalcAngleS(&current.angle.x, 0, 4, 0x4000, 0x1000);
             cLib_addCalcAngleS(&current.angle.z, 0, 4, 0x4000, 0x1000);
             mpModelMorf->setPlaySpeed(speedF / 7.5f);
-            field_0xa6e += (int)(speedF / 7.5f);
+            field_0xa6e += (int)(speedF / 7.5f) * DELTA_TIME;
 
             if (field_0xa6e >= 4) {
                 field_0xa6e = 0;
@@ -1335,7 +1339,7 @@ void daE_GM_c::mtx_set() {
     } else {
         cLib_chaseS(&field_0xa64, field_0xa66, 0x80);
         cLib_chaseF(&field_0xa50, hREG_F(7) + 0.1f, 0.04f);
-        field_0xa62 += field_0xa64;
+        field_0xa62 += (s16)(field_0xa64 * DELTA_TIME);
         mDoMtx_stack_c::transM(0.0f, (scale.y + field_0xa50) * 50.0f, 0.0f);
         mDoMtx_stack_c::ZrotM(field_0xa62);
         mDoMtx_stack_c::XrotM(field_0xa62);
@@ -1554,24 +1558,13 @@ int daE_GM_c::execute() {
         return 1;
     }
 
-    if (field_0xa6b != 0) {
-        field_0xa6b--;
-    }
-
-    if (field_0xa6c != 0) {
-        field_0xa6c--;
-    }
-
-    if (field_0xa6d != 0) {
-        field_0xa6d--;
-    }
-
-    if (field_0xa72 != 0) {
-        field_0xa72--;
-    }
+    field_0xa6b = countDown(field_0xa6b);
+    field_0xa6c = countDown(field_0xa6c);
+    field_0xa6d = countDown(field_0xa6d);
+    field_0xa72 = countDown(field_0xa72);
 
     if (l_hitActorID == fopAcM_GetID(this) && lbl_195_bss_AC != 0) {
-        lbl_195_bss_AC--;
+        lbl_195_bss_AC = countDown(lbl_195_bss_AC);
         if (lbl_195_bss_AC == 0) {
             l_hitActorID = fpcM_ERROR_PROCESS_ID_e;
         }

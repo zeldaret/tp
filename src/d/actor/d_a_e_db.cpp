@@ -398,8 +398,8 @@ static void e_db_appear_v(e_db_class* i_this) {
         i_this->modelMorf->setFrame(15.0f);
         /* fallthrough */
     case 1:
-        spC.x = temp_f31 * cM_ssin(i_this->counter * (TREG_S(0) + 1200));
-        spC.z = temp_f31 * cM_scos(i_this->counter * (TREG_S(2) + 1500));
+        spC.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1200)));
+        spC.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 1500)));
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x + spC.x, 0.1f, 40.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z + spC.z, 0.1f, 40.0f * i_this->field_0x68c);
@@ -425,7 +425,7 @@ static void e_db_wait(e_db_class* i_this) {
     cXyz sp48;
     f32 temp_f31 = 30.0f + TREG_F(12);
 
-    if ((i_this->counter & 15) == 0 && cM_rndF(1.0f) < 0.75f) {
+    if (crossedEvery(i_this->counter, 16.0f) && cM_rndF(1.0f) < 0.75f) {
         i_this->sound.startCreatureVoice(Z2SE_EN_DB_V_WAIT, -1);
     }
 
@@ -451,16 +451,16 @@ static void e_db_wait(e_db_class* i_this) {
         i_this->mode = 1;
 
         if (i_this->arg2 == 1) {
-            i_this->timers[1] = 30.0f + cM_rndF(20.0f);
+            i_this->timers[1] = (s16)(30.0f + cM_rndF(20.0f));
         } else {
-            i_this->timers[1] = l_HIO.attack_freq + cM_rndF(l_HIO.attack_freq);
+            i_this->timers[1] = (s16)(l_HIO.attack_freq + cM_rndF(l_HIO.attack_freq));
         }
 
         i_this->timers[0] = 0;
         break;
     case 1:
         if (i_this->timers[0] == 0) {
-            i_this->timers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->timers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x674.x = actor->home.pos.x + cM_rndFX(100.0f);
             i_this->field_0x674.z = actor->home.pos.z + cM_rndFX(100.0f);
 
@@ -473,9 +473,9 @@ static void e_db_wait(e_db_class* i_this) {
             i_this->field_0x68c = 0.0f;
         }
 
-        sp48.x = temp_f31 * cM_ssin(i_this->counter * (TREG_S(0) + 1900));
-        sp48.y = temp_f31 * cM_ssin(i_this->counter * (TREG_S(1) + 2200));
-        sp48.z = temp_f31 * cM_scos(i_this->counter * (TREG_S(2) + 2000));
+        sp48.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1900)));
+        sp48.y = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(1) + 2200)));
+        sp48.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 2000)));
 
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x674.x + sp48.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, i_this->field_0x674.z + sp48.z, 0.1f, 20.0f * i_this->field_0x68c);
@@ -512,7 +512,7 @@ static void e_db_mk_roof(e_db_class* i_this) {
     cXyz spC;
     f32 temp_f31 = 30.0f + TREG_F(12);
 
-    if ((i_this->counter & 15) == 0 && cM_rndF(1.0f) < 0.75f) {
+    if (crossedEvery(i_this->counter, 16.0f) && cM_rndF(1.0f) < 0.75f) {
         i_this->sound.startCreatureVoice(Z2SE_EN_DB_V_WAIT, -1);
     }
 
@@ -522,7 +522,7 @@ static void e_db_mk_roof(e_db_class* i_this) {
             anm_init(i_this, 0x12, 10.0f, 2, 1.0f);
             leaf_anm_init(i_this, 0x14, 10.0f, 2, 1.0f);
             i_this->mode = 1;
-            i_this->timers[1] = 50.0f + cM_rndF(50.0f);
+            i_this->timers[1] = (s16)(50.0f + cM_rndF(50.0f));
             i_this->timers[0] = 0;
             i_this->size = l_HIO.appear_size;
         } else {
@@ -531,15 +531,15 @@ static void e_db_mk_roof(e_db_class* i_this) {
         break;
     case 1:
         if (i_this->timers[0] == 0) {
-            i_this->timers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->timers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x674.x = actor->home.pos.x + cM_rndFX(70.0f);
             i_this->field_0x674.z = actor->home.pos.z + cM_rndFX(70.0f);
             i_this->field_0x674.y = (actor->home.pos.y - 250.0f) + BREG_F(1);
             i_this->field_0x68c = 0.0f;
         }
 
-        spC.x = temp_f31 * cM_ssin(i_this->counter * (TREG_S(0) + 1900));
-        spC.z = temp_f31 * cM_scos(i_this->counter * (TREG_S(2) + 2000));
+        spC.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1900)));
+        spC.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 2000)));
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x674.x + spC.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, i_this->field_0x674.z + spC.z, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.y, i_this->field_0x674.y, 0.1f, 20.0f * i_this->field_0x68c);
@@ -676,11 +676,11 @@ static void e_db_attack(e_db_class* i_this) {
         spA = 0;
 
         if (daPy_getPlayerActorClass()->getDkCaught()) {
-            if (i_this->timers[0] == 30) {
+            if (reachedThisTick(i_this->timers[0], 30)) {
                 dComIfGp_setItemLifeCount(-1.0f, 0);
             }
 
-            if ((i_this->counter & 15) == 0) {
+            if (crossedEvery(i_this->counter, 16.0f)) {
                 dComIfGp_getVibration().StartShock(3, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             }
 
@@ -707,7 +707,7 @@ static void e_db_attack(e_db_class* i_this) {
                 }
 
                 cMtx_YrotS(*calc_mtx, sp8);
-                cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + ((2000.0f + KREG_F(17)) * cM_ssin((i_this->counter * (KREG_S(0) + 12000)))), 2, 0x2000);
+                cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + ((2000.0f + KREG_F(17)) * cM_ssin(((int)(i_this->counter * (KREG_S(0) + 12000))))), 2, 0x2000);
                 sp78.x = 0.0f;
                 sp78.y = (100.0f + XREG_F(2)) - 30.0f;
                 sp78.z = XREG_F(3) - 70.0f;
@@ -816,8 +816,8 @@ static void e_db_chance(e_db_class* i_this) {
         i_this->field_0x68c = 0.0f;
         /* fallthrough */
     case 1:
-        sp14.x = temp_f31 * cM_ssin(i_this->counter * (TREG_S(0) + 900));
-        sp14.z = temp_f31 * cM_scos(i_this->counter * (TREG_S(2) + 1000));
+        sp14.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 900)));
+        sp14.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 1000)));
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x + sp14.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z + sp14.z, 0.1f, 20.0f * i_this->field_0x68c);
@@ -884,16 +884,17 @@ static void e_db_s_damage(e_db_class* i_this) {
         i_this->sound.startCreatureVoice(Z2SE_EN_DB_V_DAMAGE_S, -1);
         break;
     case 1:
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
         sp10.x = actor->current.pos.x - actor->home.pos.x;
         sp10.z = actor->current.pos.z - actor->home.pos.z;
 
         if (JMAFastSqrt(SQUARE(sp10.x) + SQUARE(sp10.z)) > 250.0f + nREG_F(8)) {
             actor->speed.zero();
         } else {
-            actor->speed.x *= 0.92f;
-            actor->speed.y *= 0.92f;
-            actor->speed.z *= 0.92f;
+            f32 drag = powf(0.92f, DELTA_TIME);
+            actor->speed.x *= drag;
+            actor->speed.y *= drag;
+            actor->speed.z *= drag;
         }
 
         if (i_this->timers[0] == 0) {
@@ -954,13 +955,13 @@ static void e_db_damage(e_db_class* i_this) {
             var_r27 = -0x8000;
         }
         cLib_addCalcAngleS2(&actor->shape_angle.y, (i_this->field_0x680 + var_r27), 2, 0x2000);
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
 
         if (i_this->arg0 != 1) {
             if (i_this->arg0 == 2) {
-                actor->speed.y -= 1.0f + AREG_F(0);
+                actor->speed.y -= (1.0f + AREG_F(0)) * DELTA_TIME;
             } else {
-                actor->speed.y -= 5.0f;
+                actor->speed.y -= 5.0f * DELTA_TIME;
             }
         }
 
@@ -1027,11 +1028,11 @@ static void kuki_control1(e_db_class* i_this) {
 
     for (i = 1; i < 12; i++, var_r31++) {
         if (i_this->action == ACTION_CHANCE || i_this->action == ACTION_MK_ROOF) {
-            var_f27 = var_f31 * cM_ssin((i_this->counter * (TREG_S(0) + 1000)) + (i * (TREG_S(1) + 12000)));
-            var_f26 = var_f31 * cM_scos((i_this->counter * (TREG_S(2) + 1300)) + (i * (TREG_S(3) + 10000)));
+            var_f27 = var_f31 * cM_ssin(((int)(i_this->counter * (TREG_S(0) + 1000))) + (i * (TREG_S(1) + 12000)));
+            var_f26 = var_f31 * cM_scos(((int)(i_this->counter * (TREG_S(2) + 1300))) + (i * (TREG_S(3) + 10000)));
         } else {
-            var_f27 = var_f31 * cM_ssin((i_this->counter * (TREG_S(0) + 2000)) + (i * (TREG_S(1) + 12000)));
-            var_f26 = var_f31 * cM_scos((i_this->counter * (TREG_S(2) + 2300)) + (i * (TREG_S(3) + 10000)));
+            var_f27 = var_f31 * cM_ssin(((int)(i_this->counter * (TREG_S(0) + 2000))) + (i * (TREG_S(1) + 12000)));
+            var_f26 = var_f31 * cM_scos(((int)(i_this->counter * (TREG_S(2) + 2300))) + (i * (TREG_S(3) + 10000)));
 
             static s16 pow_xa[] = {
                 0x0000,
@@ -1162,16 +1163,16 @@ static void kuki_control1_e(e_db_class* i_this) {
 
     cXyz sp34;
     cXyz sp28;
-    i_this->field_0x84c += i_this->field_0x84e;
+    i_this->field_0x84c = wrapAngle(i_this->field_0x84c + i_this->field_0x84e * DELTA_TIME);
 
     for (i = 1; i < 12; i++, var_r30++, sp10++, var_r28++) {
         cMtx_YrotS(*calc_mtx, sp18->shape_angle.y);
-        sp28.x = (10.0f + KREG_F(13)) * cM_ssin(i_this->field_0x84c + (i * 10000));
+        sp28.x = (10.0f + KREG_F(13)) * cM_ssin((int)i_this->field_0x84c + (i * 10000)) * DELTA_TIME;
         sp28.y = 0.0f;
-        sp28.z = -5.0f + KREG_F(15);
+        sp28.z = (-5.0f + KREG_F(15)) * DELTA_TIME;
         MtxPosition(&sp28, &sp34);
         f32 temp_f31 = sp34.x + (var_r30[0].x - var_r30[-1].x);
-        f32 var_f29 = var_r30[0].y + temp_f27;
+        f32 var_f29 = var_r30[0].y + temp_f27 * DELTA_TIME;
 
         if (var_f29 <= *var_r28) {
             var_f29 = *var_r28;
@@ -1191,7 +1192,7 @@ static void kuki_control1_e(e_db_class* i_this) {
         sp10->x = spA;
         sp10->y = sp8;
 
-        if (((i_this->counter + i) & 3) == 0) {
+        if ((((int)floorf(i_this->counter) + i) & 3) == 0) {
             sp40 = *var_r30;
             sp40.y += 100.0f;
 
@@ -1235,7 +1236,7 @@ static s8 e_db_escape(e_db_class* i_this) {
             i_this->mode = 1;
             anm_init(i_this, 0xF, 10.0f, 2, 1.0f);
             i_this->atSph.StartCAt(actor->current.pos);
-            i_this->timers[0] = 200.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(200.0f + cM_rndF(100.0f));
             fopAcM_effSmokeSet1(&i_this->field_0x1258, &i_this->field_0x125c, &actor->current.pos, &actor->shape_angle, 1.0f + NREG_F(18), &actor->tevStr, 1);
         }
         break;
@@ -1351,11 +1352,11 @@ static s8 e_db_escape(e_db_class* i_this) {
         i_this->acch.CrrPos(dComIfG_Bgsp());
 
         if (!i_this->acch.ChkWallHit() && daPy_getPlayerActorClass()->getDkCaught2()) {
-            if (i_this->timers[0] == 30) {
+            if (reachedThisTick(i_this->timers[0], 30)) {
                 dComIfGp_setItemLifeCount(-1.0f, 0);
             }
 
-            if ((i_this->counter & 15) == 0) {
+            if (crossedEvery(i_this->counter, 16.0f)) {
                 dComIfGp_getVibration().StartShock(3, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             }
 
@@ -1373,7 +1374,7 @@ static s8 e_db_escape(e_db_class* i_this) {
             cLib_addCalc2(&actor->current.pos.y, i_this->field_0x674.y, 1.0f, i_this->field_0x68c);
             cLib_addCalc2(&i_this->field_0x68c, 200.0f, 1.0f, 10.0f);
 
-            cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + (2000.0f + KREG_F(17)) * cM_ssin(i_this->counter * (KREG_S(0) + 12000)), 2, 0x2000);
+            cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + (2000.0f + KREG_F(17)) * cM_ssin((int)(i_this->counter * (KREG_S(0) + 12000))), 2, 0x2000);
             cLib_addCalcAngleS2(&actor->shape_angle.x, 0, 2, 0x800);
         } else {
             i_this->mode = 21;
@@ -1406,11 +1407,11 @@ static s8 e_db_escape(e_db_class* i_this) {
         cLib_addCalc2(&actor->current.pos.y, 20.0f + (temp_f30 + TREG_F(7)), 0.1f, 5.0f);
         cLib_addCalc0(&actor->speed.y, 0.1f, 0.25f);
 
-        actor->current.pos.y += actor->speed.y;
+        actor->current.pos.y += actor->speed.y * DELTA_TIME;
 
         cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860, 2, 0x800);
         cLib_addCalcAngleS2(&i_this->field_0x84e, 0, 1, 150);
-        cLib_addCalcAngleS2(&actor->shape_angle.x, (600.0f + KREG_F(17)) * cM_ssin(i_this->counter * (KREG_S(0) + 1000)), 2, 0x800);
+        cLib_addCalcAngleS2(&actor->shape_angle.x, (600.0f + KREG_F(17)) * cM_ssin((int)(i_this->counter * (KREG_S(0) + 1000))), 2, 0x800);
 
         if (i_this->timers[0] == 0) {
             fopAcM_createDisappear(actor, &actor->current.pos, 9, 0, 8);
@@ -1447,8 +1448,8 @@ static s8 e_db_escape(e_db_class* i_this) {
         MtxPosition(&sp60, &sp54);
         actor->speed.x = sp54.x;
         actor->speed.z = sp54.z;
-        actor->current.pos += actor->speed;
-        actor->speed.y -= 3.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y -= 3.0f * DELTA_TIME;
 
         if (actor->speed.y < -80.0f) {
             actor->speed.y = -80.0f;
@@ -1460,7 +1461,7 @@ static s8 e_db_escape(e_db_class* i_this) {
             sp60.z = -i_this->field_0x858;
             cMtx_YrotS(*calc_mtx, i_this->field_0x85c);
             MtxPosition(&sp60, &sp54);
-            actor->current.pos += sp54;
+            actor->current.pos += sp54 * DELTA_TIME;
         }
 
         cXyz* cc_move_p = i_this->ccStts.GetCCMoveP();
@@ -1610,8 +1611,8 @@ static void e_db_e_dead(e_db_class* i_this) {
     cLib_addCalcAngleS2(&actor->shape_angle.y, (i_this->field_0x680 + 0x8000), 2, 0x1000);
     cLib_addCalcAngleS2(&actor->shape_angle.x, 0, 2, 0x800);
 
-    actor->current.pos += actor->speed;
-    actor->speed.y -= 3.0f;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y -= 3.0f * DELTA_TIME;
 
     f32 temp_f29 = 15.0f * cM_scos(actor->shape_angle.z);
     f32 temp_f31 = ((25.0f + temp_f29 + TREG_F(15)) * i_this->size) * l_HIO.base_size;
@@ -1835,7 +1836,7 @@ static void eff_set(e_db_class* i_this, int param_1) {
     J3DModel* model = i_this->modelMorf->getModel();
 
     if (i_this->field_0x1238 != 0) {
-        i_this->field_0x1238--;
+        i_this->field_0x1238 = countDown(i_this->field_0x1238);
         i_this->field_0x1239 = 3;
     }
 
@@ -1935,17 +1936,13 @@ static int daE_DB_Execute(e_db_class* i_this) {
         return 1;
     }
 
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->invulnerabilityTimer != 0) {
-        i_this->invulnerabilityTimer--;
-    }
+    i_this->invulnerabilityTimer = countDown(i_this->invulnerabilityTimer);
 
     action(i_this);
     anm_se_set(i_this);
@@ -2177,7 +2174,7 @@ static int daE_DB_Create(fopAc_ac_c* i_this) {
         a_this->atInfo.mpSound = &a_this->sound;
         a_this->atInfo.mPowerType = 1;
         a_this->atInfo.field_0x18 = 45;
-        a_this->counter = cM_rndF(65535.0f);
+        a_this->counter = (s16)(int)cM_rndF(65535.0f);
         a_this->size = l_HIO.flower_size;
 
         if (a_this->arg0 == 1) {

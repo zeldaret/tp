@@ -32,15 +32,15 @@ public:
     /* 0x5DC */ J3DModel* mSwordModel;
     /* 0x5E0 */ J3DModel* mShieldModel;
     /* 0x5E4 */ Z2CreatureEnemy mSound;
-    /* 0x688 */ s16 mFrameCounter;
+    /* 0x688 */ f32 mFrameCounter;
     /* 0x68A */ s16 mAction;
     /* 0x68C */ f32 mPlayerDistanceXZ;
     /* 0x690 */ s16 mPlayerAngleY;
     /* 0x692 */ s16 mPlayerAngleX;
     /* 0x694 */ f32 mRecognizeDist;
     /* 0x698 */ u32 mShadowKey;
-    /* 0x69C */ s16 mTimers[4];
-    /* 0x6A4 */ s16 mInvulnerabilityTimer;
+    /* 0x69C */ f32 mTimers[4];
+    /* 0x6A4 */ f32 mInvulnerabilityTimer;
     /* 0x6A6 */ s16 mColor;
     /* 0x6A8 */ u8 field_0x6a8;
     /* 0x6A9 */ s8 mHitCheckFlag;
@@ -71,8 +71,8 @@ public:
     /* 0x708 */ csXyz field_0x708;
     /* 0x70E */ csXyz field_0x70e;
     /* 0x714 */ u8 field_0x714[0x718 - 0x714];
-    /* 0x718 */ s16 mUnkTimer1;
-    /* 0x71A */ s16 mUnkTimer2;
+    /* 0x718 */ f32 mUnkTimer1;
+    /* 0x71A */ f32 mUnkTimer2;
     /* 0x71C */ dBgS_AcchCir mAcchCir;
     /* 0x75C */ dBgS_ObjAcch mBgc;
     /* 0x934 */ dCcD_Stts mStts;
@@ -87,7 +87,7 @@ public:
     /* 0xFC4 */ u32 field_0xfc4[2];
     /* 0xFCC */ u8 field_0xfcc[0xfd8 - 0xfcc];
     /* 0xFD8 */ s16 mDemoMode;
-    /* 0xFDA */ s16 field_0xfda;
+    /* 0xFDA */ f32 field_0xfda;
     /* 0xFDC */ cXyz mDemoCamEye;
     /* 0xFE8 */ cXyz mDemoCamCenter;
     /* 0xFF4 */ f32 mDemoCamFovy;

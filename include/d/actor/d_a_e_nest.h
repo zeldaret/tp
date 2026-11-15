@@ -23,12 +23,12 @@ struct nest_hahen_s {
     /* 0x3A */ s16 mGroundAngleX;
     /* 0x3C */ s16 mGroundAngleZ;
     /* 0x3E */ u8 unused_0x3e[6];
-    /* 0x44 */ s16 mCounter;
+    /* 0x44 */ f32 mCounter;
     /* 0x46 */ u8 unused_0x46[0xa];
     /* 0x50 */ s16 mMaxRotationZ;
     /* 0x52 */ s8 mGroundHitStage;
     /* 0x53 */ bool mActive;
-    /* 0x54 */ u8 mTimer;
+    /* 0x54 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(nest_hahen_s) == 0x58);
@@ -64,11 +64,11 @@ public:
     /* 0x573 */ u8 mBrokenSwitch;
     /* 0x574 */ u8 unused_0x574[4];
     /* 0x578 */ J3DModel* mpModel;
-    /* 0x57C */ s16 mFrame;
+    /* 0x57C */ f32 mFrame;
     /* 0x57E */ s16 mAction;
     /* 0x580 */ s16 mMode;
-    /* 0x582 */ s16 mTimers[3];
-    /* 0x588 */ s16 mHitTimer;
+    /* 0x582 */ f32 mTimers[3];
+    /* 0x588 */ f32 mHitTimer;
     /* 0x58A */ s8 mKnockDown;
     /* 0x58C */ f32 mCarryOffset;
     /* 0x590 */ f32 mDropOffset;
@@ -78,7 +78,7 @@ public:
     /* 0x59C */ u8 unused_0x59c[4];
     /* 0x5A0 */ u32 mShadowKey;
     /* 0x5A4 */ cXyz mCenterPos;
-    /* 0x5B0 */ s8 mIframes;
+    /* 0x5B0 */ f32 mIframes;
     /* 0x5B4 */ dBgS_AcchCir mAcchCir;
     /* 0x5F4 */ dBgS_ObjAcch mAcch;
     /* 0x7CC */ dCcD_Stts mCcStts;
@@ -101,7 +101,7 @@ public:
     /* 0xB18 */ s8 mBreakStage;
     /* 0xB1C */ nest_hahen_s mDebris[5];
     /* 0xCD4 */ s16 mDemoStage;
-    /* 0xCD6 */ s16 mDemoTimer;
+    /* 0xCD6 */ f32 mDemoTimer;
     /* 0xCD8 */ cXyz mDemoCameraEye;
     /* 0xCE4 */ cXyz mDemoCameraCenter;
     /* 0xCF0 */ f32 mDemoCameraFovY;

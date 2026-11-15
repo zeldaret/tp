@@ -28,12 +28,12 @@ public:
     /* 0x5D0 */ int mNextSound;
     /* 0x5D4 */ u32 mShadowKey;
     /* 0x5D8 */ Z2CreatureEnemy mSound;
-    /* 0x67C */ s16 mLifetime;
+    /* 0x67C */ f32 mLifetime;
     /* 0x67E */ s16 mAction;
     /* 0x680 */ f32 mPlayerDistance;
     /* 0x684 */ s16 mPlayerAngleY;
-    /* 0x686 */ s16 mActionTimer[4];
-    /* 0x68E */ s16 mCooldown1;
+    /* 0x686 */ f32 mActionTimer[4];
+    /* 0x68E */ f32 mCooldown1;
     /* 0x690 */ f32 field_0x690;
     /* 0x694 */ f32 field_0x694;
     /* 0x698 */ dBgS_AcchCir mAcchCir;
@@ -50,7 +50,7 @@ public:
     /* 0xBA0 */ u8 field_0xba0[0xba5 - 0xba0];
     /* 0xBA5 */ s8 field_0xba5;
     /* 0xBA6 */ s8 field_0xba6;
-    /* 0xBA7 */ s8 mCooldown2;
+    /* 0xBA7 */ f32 mCooldown2;
     /* 0xBA8 */ s8 field_0xba8;
     /* 0xBA9 */ u8 field_0xba9[0xbb4 - 0xba9];
     /* 0xBB4 */ int mSkullID;

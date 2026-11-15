@@ -462,7 +462,7 @@ static void fly_move(e_yk_class* i_this) {
     cMtx_XrotM((MtxP)calc_mtx,i_this->current.angle.x);
     MtxPosition(&pos,&i_this->speed);
 
-    i_this->current.pos += i_this->speed;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
 }
 
 /**
@@ -490,7 +490,7 @@ static void e_yk_roof(e_yk_class* i_this) {
         i_this->mActionPhase = 1;
         break;
     case 1:
-        if ((i_this->mFrameCounter & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mFrameCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreature.startCreatureVoice(Z2SE_EN_YK_V_NAKU,-1);
         }
     }
@@ -532,7 +532,7 @@ static void e_yk_fight_fly(e_yk_class* i_this) {
         i_this->mMoveInterpolation = 0.0f;
         break;
     case 1:
-        if ((i_this->mFrameCounter & 0xfU) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mFrameCounter, 16.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreature.startCreatureVoice(Z2SE_EN_YK_V_NAKU,-1);
         }
     }
@@ -592,7 +592,7 @@ static void e_yk_fight(e_yk_class* i_this) {
         anm_init(i_this,8,2.0f,2,cM_rndF(0.1f) + 1.0f);
         i_this->mActionPhase = 1;
         i_this->mActionTimers[0] = 0;
-        i_this->mActionTimers[1]  = cM_rndF(100.0f) + 30.0f;
+        i_this->mActionTimers[1]  = (s16)(cM_rndF(100.0f) + 30.0f);
         break;
     case 1:
         if (i_this->mActionTimers[0] == 0) {
@@ -616,12 +616,12 @@ static void e_yk_fight(e_yk_class* i_this) {
 
             MtxPosition(&pos,&i_this->speed);
 
-            i_this->mActionTimers[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->mActionTimers[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->mMoveInterpolation = 0.0f;
         }
 
         if (i_this->mActionTimers[1]  == 0) {
-            i_this->mActionTimers[1]  = cM_rndF(100.0f) + 30.0f;
+            i_this->mActionTimers[1]  = (s16)(cM_rndF(100.0f) + 30.0f);
             i_this->mAction = ACT_ATTACK;
             i_this->mActionPhase = 0;
         }
@@ -751,7 +751,7 @@ static void e_yk_fly(e_yk_class* i_this) {
         i_this->mActionPhase = 1;
         break;
     case 1:
-        if ((i_this->mFrameCounter & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mFrameCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreature.startCreatureVoice(Z2SE_EN_YK_V_NAKU,-1);
         }
 
@@ -770,7 +770,7 @@ static void e_yk_fly(e_yk_class* i_this) {
             pos.z = l_HIO.mCruiseSpeed;
 
             MtxPosition(&pos,&i_this->speed);
-            i_this->mActionTimers[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->mActionTimers[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->mMoveInterpolation = 0.0f;
         }
     }
@@ -859,7 +859,7 @@ static void e_yk_path_fly(e_yk_class* i_this) {
 
         // fallthrough
     case 1:
-        if ((i_this->mFrameCounter & 0x1fU) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mFrameCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreature.startCreatureVoice(Z2SE_EN_YK_V_NAKU,-1);
         }
 
@@ -935,7 +935,7 @@ static void e_yk_chance(e_yk_class* i_this) {
     case 0:
         anm_init(i_this,8,2.0f,2,1.5f);
         i_this->mActionPhase = 1;
-        i_this->mActionTimers[0] = cM_rndF(30.0f) + 100.0f;
+        i_this->mActionTimers[0] = (s16)(cM_rndF(30.0f) + 100.0f);
         i_this->speed.x = 0.0f;
         i_this->speed.y = 0.0f;
         i_this->speed.z = 0.0f;
@@ -969,8 +969,8 @@ static void e_yk_chance(e_yk_class* i_this) {
         }
     }
 
-    i_this->current.pos += i_this->speed;
-    i_this->speed.y -= 2.0f;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
+    i_this->speed.y -= 2.0f * DELTA_TIME;
     cLib_addCalcAngleS2(&i_this->current.angle.y,i_this->mStunRotation.y,2,0x1000);
     cLib_addCalcAngleS2(&i_this->current.angle.z,i_this->mStunRotation.z,2,0x1000);
 }
@@ -1052,8 +1052,8 @@ static void e_yk_wolfbite(e_yk_class* i_this) {
     i_this->speed.x = pos2.x;
     i_this->speed.z = pos2.z;
 
-    i_this->current.pos += i_this->speed;
-    i_this->speed.y -= 4.0f;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
+    i_this->speed.y -= 4.0f * DELTA_TIME;
 
     if (i_this->mActorCollisionHandler.ChkGroundHit()) {
         cLib_addCalc0(&i_this->speedF,1.0f,15.0f);
@@ -1115,7 +1115,7 @@ static void e_yk_wind(e_yk_class* i_this) {
         }
     }
 
-    i_this->current.angle.y += i_this->mBoomrangXRotOffset;
+    i_this->current.angle.y += (s16)(i_this->mBoomrangXRotOffset * DELTA_TIME);
     i_this->shape_angle.y = i_this->current.angle.y;
     i_this->current.angle.z = 0;
 }
@@ -1205,12 +1205,12 @@ static void action(e_yk_class* i_this) {
 
         mDoMtx_YrotS((MtxP)calc_mtx,i_this->mKnockbackAngle);
         MtxPosition(&pos,&pos2);
-        i_this->current.pos += pos2;
+        i_this->current.pos += pos2 * DELTA_TIME;
         cLib_addCalc0(&i_this->mKnockbackSpeed,1.0f,5.0f);
 
         if (i_this->mDeathFlag != 0) {
-            i_this->shape_angle.y += 0x1300;
-            i_this->shape_angle.z += 0x1700;
+            i_this->shape_angle.y += (s16)(0x1300 * DELTA_TIME);
+            i_this->shape_angle.z += (s16)(0x1700 * DELTA_TIME);
 
             if (i_this->mKnockbackSpeed <= 1.0f || i_this->mActorCollisionHandler.ChkWallHit()) {
                 yk_disappear(i_this);
@@ -1264,17 +1264,16 @@ static int daE_YK_Execute(e_yk_class* i_this) {
         return 1;
     } else {
         fopAc_ac_c* player = dComIfGp_getPlayer(0);
-        i_this->mFrameCounter++;
+        i_this->mFrameCounter += DELTA_TIME;
+        if (i_this->mFrameCounter >= 65536.0f) {
+            i_this->mFrameCounter -= 65536.0f;
+        }
 
         for (int i = 0; i < 4; i++) {
-            if (i_this->mActionTimers[i] != 0) {
-                i_this->mActionTimers[i]--;
-            }
+            i_this->mActionTimers[i] = countDown(i_this->mActionTimers[i]);
         }
 
-        if (i_this->mInvulnerabilityTimer != 0) {
-            i_this->mInvulnerabilityTimer--;
-        }
+        i_this->mInvulnerabilityTimer = countDown(i_this->mInvulnerabilityTimer);
 
         action(i_this);
 
@@ -1542,7 +1541,7 @@ static int daE_YK_Create(fopAc_ac_c* i_this) {
 
             yk->mAtColliderInfo.mpSound = &yk->mCreature;
             yk->mAtColliderInfo.mPowerType = 1;
-            yk->mFrameCounter = cM_rndF(65535.0f);
+            yk->mFrameCounter = (int)cM_rndF(65535.0f);
 
             daE_YK_Execute(yk);
         }

@@ -261,7 +261,7 @@ void daE_WS_c::executeWait() {
 
     switch (mMode) {
     case 0:
-        mWaitTimer = 50.0f + cM_rndF(50.0f);
+        mWaitTimer = (u8)(50.0f + cM_rndF(50.0f));
         setBck(9, 2, 3.0f, 1.0f);
         mMode = 1;
         /* fallthrough */
@@ -306,7 +306,7 @@ void daE_WS_c::executeWait() {
     case 5:
         mMode = 6;
         speedF = 3.0f;
-        mWaitTimer = 20.0f + cM_rndF(10.0f);
+        mWaitTimer = (u8)(20.0f + cM_rndF(10.0f));
         setBck(7, 2, 3.0f, 1.0f);
         /* fallthrough */
     case 6:
@@ -532,11 +532,11 @@ void daE_WS_c::executeWindDown() {
         mStepAngle = -0x800;
         break;
     case 1:
-        shape_angle.y += mStepAngle;
+        shape_angle.y += (s16)(mStepAngle * DELTA_TIME);
         cLib_chaseAngleS(&mWallAngle.y, 0, 0x400);
         cLib_chaseAngleS(&mWallAngle.x, 0, 0x400);
-        shape_angle.x += 0x800;
-        shape_angle.z += 0x800;
+        shape_angle.x += (s16)(0x800 * DELTA_TIME);
+        shape_angle.z += (s16)(0x800 * DELTA_TIME);
         speed.y = 30.0f;
 
         if (mWaitTimer == 0) {
@@ -545,7 +545,7 @@ void daE_WS_c::executeWindDown() {
         }
         break;
     case 2:
-        shape_angle.y += mStepAngle;
+        shape_angle.y += (s16)(mStepAngle * DELTA_TIME);
         cLib_chaseAngleS(&mWallAngle.y, 0, 0x400);
         cLib_chaseAngleS(&mWallAngle.x, 0, 0x400);
         cLib_chaseAngleS(&shape_angle.x, -0x8000, 0x400);
@@ -562,7 +562,7 @@ void daE_WS_c::executeWindDown() {
         }
         break;
     case 3:
-        shape_angle.y += mStepAngle;
+        shape_angle.y += (s16)(mStepAngle * DELTA_TIME);
         cLib_chaseAngleS(&mStepAngle, 0, 0x80);
         cLib_chaseAngleS(&shape_angle.x, -0x8000, 0x400);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x400);
@@ -577,9 +577,9 @@ void daE_WS_c::executeWindDown() {
         break;
     case 4:
         cLib_addCalc2(&mDownColor, -20.0f, 1.0f, 0.4f);
-        shape_angle.y += mStepAngle;
+        shape_angle.y += (s16)(mStepAngle * DELTA_TIME);
         cLib_chaseAngleS(&mStepAngle, 0, 0x80);
-        shape_angle.y += mStepAngle;
+        shape_angle.y += (s16)(mStepAngle * DELTA_TIME);
 
         if (mAnm_p->isStop()) {
             mWaitTimer = 15;
@@ -682,7 +682,7 @@ void daE_WS_c::action() {
         cXyz mae(0.0f, 0.0f, speedF);
         mDoMtx_stack_c::multVec(&mae, &ato);
         speed = ato;
-        current.pos += speed;
+        current.pos += speed * DELTA_TIME;
     } else {
         fopAcM_posMoveF(this, NULL);
     }
@@ -728,13 +728,9 @@ void daE_WS_c::cc_set() {
 }
 
 int daE_WS_c::execute() {
-    if (mWaitTimer != 0) {
-        mWaitTimer--;
-    }
+    mWaitTimer = countDown(mWaitTimer);
 
-    if (mInvulnerabilityTimer != 0) {
-        mInvulnerabilityTimer--;
-    }
+    mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
 
     action();
     mtx_set();

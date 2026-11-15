@@ -174,7 +174,7 @@ static void e_bs_appear(e_bs_class* i_this) {
     case 0:
         anm_init(i_this, 4, 0.0f, 0, 0.0f);
         i_this->mode = 1;
-        i_this->timers[0] = cM_rndF(20.0f);
+        i_this->timers[0] = (s16)cM_rndF(20.0f);
         /* fallthrough */
     case 1:
         if (i_this->timers[0] == 0 && i_this->player_dist < i_this->appear_range) {
@@ -238,7 +238,7 @@ static void e_bs_normal(e_bs_class* i_this) {
 
             anm_init(i_this, 9, 5.0f, 2, 1.0f);
             i_this->mode = 3;
-            i_this->timers[0] = 100.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(100.0f + cM_rndF(100.0f));
         } else {
             search_angle = 0x7000;
         }
@@ -249,7 +249,7 @@ static void e_bs_normal(e_bs_class* i_this) {
 
         if (i_this->timers[0] == 0 || (i_this->timers[1] == 0 && way_bg_check(i_this, 200.0f, 50.0f))) {
             i_this->mode = 2;
-            i_this->timers[0] = 50.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(50.0f + cM_rndF(100.0f));
             anm_init(i_this, 7, 10.0f, 2, 1.0f);
         }
         break;
@@ -258,7 +258,7 @@ static void e_bs_normal(e_bs_class* i_this) {
     cLib_addCalc2(&actor->speedF, move_speed, 1.0f, 3.0f);
 
     BOOL spC = fopAcM_otoCheck(actor, 2000.0f);
-    if (((i_this->counter & 15) == 0 || spC) && (spC || pl_check(i_this, i_this->pl_recognize_dist, search_angle))) {
+    if ((crossedEvery(i_this->counter, 16.0f) || spC) && (spC || pl_check(i_this, i_this->pl_recognize_dist, search_angle))) {
         i_this->action = ACTION_FIGHT_RUN;
         i_this->mode = -10;
         i_this->timers[0] = 60;
@@ -275,7 +275,7 @@ static void e_bs_fight_run(e_bs_class* i_this) {
     switch (i_this->mode) {
     case -10:
         anm_init(i_this, 7, 5.0f, 2, 1.0f);
-        i_this->timers[1] = 15.0f + cM_rndF(10.0f);
+        i_this->timers[1] = (s16)(15.0f + cM_rndF(10.0f));
         i_this->mode = -9;
         break;
     case -9:
@@ -304,7 +304,7 @@ static void e_bs_fight_run(e_bs_class* i_this) {
                 anm_init(i_this, 9, 5.0f, 2, -1.5f);
             } else {
                 i_this->mode = 5;
-                i_this->timers[0] = 20.0f + cM_rndF(20.0f);
+                i_this->timers[0] = (s16)(20.0f + cM_rndF(20.0f));
                 anm_init(i_this, 8, 5.0f, 2, 1.0f);
             }
         }
@@ -316,7 +316,7 @@ static void e_bs_fight_run(e_bs_class* i_this) {
                 i_this->mode = 2;
             } else {
                 i_this->mode = 5;
-                i_this->timers[0] = 20.0f + cM_rndF(20.0f);
+                i_this->timers[0] = (s16)(20.0f + cM_rndF(20.0f));
                 anm_init(i_this, 8, 5.0f, 2, 1.0f);
             }
         }
@@ -337,13 +337,13 @@ static void e_bs_fight_run(e_bs_class* i_this) {
     if (!pl_check(i_this, 50.0f + i_this->pl_recognize_dist, 0x7FFF) && i_this->timers[0] == 0) {
         i_this->action = ACTION_NORMAL;
         i_this->mode = 0;
-        i_this->timers[0] = 50.0f + cM_rndF(50.0f);
+        i_this->timers[0] = (s16)(50.0f + cM_rndF(50.0f));
         anm_init(i_this, 7, 10.0f, 2, 1.0f);
         return;
     }
 
     if (i_this->angleX_to_player < 0x1000 && i_this->angleX_to_player > -0x1000 && player_way_check(i_this) && i_this->player_dist < l_HIO.battle_start_range && i_this->timers[2] == 0) {
-        i_this->timers[2] = 10.0f + cM_rndF(20.0f);
+        i_this->timers[2] = (s16)(10.0f + cM_rndF(20.0f));
         
         f32 attack_chance = 0.5f;
         if (cM_rndF(1.0f) < attack_chance) {
@@ -389,7 +389,7 @@ static void e_bs_attack(e_bs_class* i_this) {
         
         if (anm_frame >= 13 && anm_frame <= 20) {
             i_this->is_wep_attack = TRUE;
-            if (anm_frame == 13) {
+            if (i_this->modelMorf->checkFrame(13.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_BS_ATTACK_SPEAR, 0, -1);
             }
         }
@@ -409,7 +409,7 @@ static void e_bs_attack(e_bs_class* i_this) {
             i_this->modelMorf->setPlaySpeed(0.0f);
             i_this->action = ACTION_FIGHT_RUN;
             i_this->mode = 0;
-            i_this->timers[2] = 10.0f + cM_rndF(20.0f);
+            i_this->timers[2] = (s16)(10.0f + cM_rndF(20.0f));
         }
     }
 }
@@ -563,8 +563,8 @@ static void action(e_bs_class* i_this) {
     actor->speed.x = sp48.x;
     actor->speed.z = sp48.z;
 
-    actor->current.pos += actor->speed * l_HIO.base_size;
-    actor->speed.y += actor->gravity;
+    actor->current.pos += actor->speed * l_HIO.base_size * DELTA_TIME;
+    actor->speed.y += actor->gravity * DELTA_TIME;
     actor->gravity = -5.0f;
 
     if (actor->speed.y < -60.0f) {
@@ -583,7 +583,7 @@ static void action(e_bs_class* i_this) {
         sp54.z = -i_this->field_0x6b8;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6bc);
         MtxPosition(&sp54, &sp48);
-        actor->current.pos += sp48;
+        actor->current.pos += sp48 * DELTA_TIME;
 
         cLib_addCalc0(&i_this->field_0x6b8, 1.0f, 7.0f + TREG_F(12));
     }
@@ -595,7 +595,7 @@ static void action(e_bs_class* i_this) {
 
     if (i_this->field_0x6a8 > 0) {
         if (i_this->field_0x6a8 == 5) {
-            if ((i_this->counter & 15) == 0 && cM_rndF(1.0f) < 0.3f) {
+            if (crossedEvery(i_this->counter, 16.0f) && cM_rndF(1.0f) < 0.3f) {
                 i_this->field_0x6b4 = cM_rndFX(2500.0f);
             }
         } else {
@@ -637,7 +637,7 @@ static void action(e_bs_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x6b2, i_this->field_0x6b4, 4, 0x400);
 
     if (i_this->field_0x6a8 >= 0) {
-        if ((i_this->counter & 31) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->counter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->field_0x6ae = cM_rndFX(4000.0f);
         }
     } else {
@@ -687,17 +687,16 @@ static int daE_BS_Execute(e_bs_class* i_this) {
     cXyz sp50;
     cXyz sp44;
 
-    i_this->counter++;
+    i_this->counter += DELTA_TIME;
+    if (i_this->counter >= 65536.0f) {
+        i_this->counter -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->invulnerabilityTimer != 0) {
-        i_this->invulnerabilityTimer--;
-    }
+    i_this->invulnerabilityTimer = countDown(i_this->invulnerabilityTimer);
 
     action(i_this);
 
@@ -900,7 +899,7 @@ static int daE_BS_Create(fopAc_ac_c* i_this) {
         a_this->atSph.Set(at_sph_src);
         a_this->atSph.SetStts(&a_this->ccStts);
 
-        a_this->counter = (u16)cM_rndF(65535.0f) & 0xFF00;
+        a_this->counter = (int)((u16)cM_rndF(65535.0f) & 0xFF00);
         if (a_this->prm0 == 0) {
             a_this->action = ACTION_NORMAL;
             a_this->is_draw_shadow = TRUE;

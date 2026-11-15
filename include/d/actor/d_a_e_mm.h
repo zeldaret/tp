@@ -37,8 +37,8 @@ public:
     /* 0x690 */ s16 angle_to_pl;
     /* 0x694 */ f32 dist_to_pl;
     /* 0x698 */ f32 field_0x698;
-    /* 0x69C */ s16 timers[4];
-    /* 0x6A4 */ s16 field_0x6a4;
+    /* 0x69C */ f32 timers[4];
+    /* 0x6A4 */ f32 field_0x6a4;
     /* 0x6A8 */ f32 field_0x6a8;
     /* 0x6AC */ s16 field_0x6ac;
     /* 0x6B0 */ dBgS_AcchCir acchcir;

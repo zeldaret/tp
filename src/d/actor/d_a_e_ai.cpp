@@ -396,7 +396,7 @@ void e_ai_class::e_ai_damage() {
             break;
         case 1:
             if (m_timers[0] == 0) {
-                m_timers[0] = 5.0f + cM_rndF(10.0f);
+                m_timers[0] = (s16)(5.0f + cM_rndF(10.0f));
 
                 if (cM_rndF(1.0f) < 0.5f) {
                     field_0x6a8 = 0x800;
@@ -408,8 +408,8 @@ void e_ai_class::e_ai_damage() {
             }
 
             speedF = 0.5f * l_HIO.movement_speed;
-            current.angle.y += field_0x6a8;
-            shape_angle.z = (2000.0f + TREG_F(16)) * cM_ssin(m_lifetime * (TREG_S(7) + 6000));
+            current.angle.y += (s16)(field_0x6a8 * DELTA_TIME);
+            shape_angle.z = (2000.0f + TREG_F(16)) * cM_ssin((int)(m_lifetime * (TREG_S(7) + 6000)));
 
             if (m_timers[1] == 0) {
                 m_sound.startCreatureSound(Z2SE_EN_AI_FLASH, 0, -1);
@@ -423,7 +423,7 @@ void e_ai_class::e_ai_damage() {
                 mpEmitter->setGlobalTranslation(current.pos);
             }
 
-            if (m_timers[2] == 1) {
+            if (reachedThisTick(m_timers[2], 1.0f)) {
                 cXyz pos(current.pos);
                 pos.y += 80.0f;
 
@@ -467,7 +467,7 @@ void e_ai_class::e_ai_attack() {
         break;
     case 1:
         field_0x67c = 1;
-        if ((int)m_modelMorf->getFrame() == 4) {
+        if (m_modelMorf->checkFrame(4.0f)) {
             m_sound.startCreatureSound(Z2SE_EN_AI_HAMMER_HIT, 0, -1);
             dComIfGp_getVibration().StartShock(YREG_S(2) + 5, 0xF, cXyz(0.0f, 1.0f, 0.0f));
             field_0x67c = 2;
@@ -508,9 +508,9 @@ void e_ai_class::e_ai_move() {
     }
 
     if (m_timers[2] != 0) {
-        shape_angle.z = (500.0f + TREG_F(18)) * cM_ssin(m_lifetime * (TREG_S(5) + 10000));
+        shape_angle.z = (500.0f + TREG_F(18)) * cM_ssin((int)(m_lifetime * (TREG_S(5) + 10000)));
 
-        if (m_timers[2] == 1) {
+        if (reachedThisTick(m_timers[2], 1.0f)) {
             m_sound.startCreatureVoice(Z2SE_EN_AI_V_AWAKE, -1);
         } else {
             m_sound.startCreatureSoundLevel(Z2SE_EN_AI_GURAGURA, 0, -1);
@@ -707,7 +707,7 @@ void e_ai_class::action() {
     m_brk->play();
 
     if (field_0x6bc != 0) {
-        shape_angle.z = (200.0f + TREG_F(18)) * cM_ssin(m_lifetime * (TREG_S(5) + 15000));
+        shape_angle.z = (200.0f + TREG_F(18)) * cM_ssin((int)(m_lifetime * (TREG_S(5) + 15000)));
         sp14.z = 0.0f;
     } else {
         sp14.z = speedF;
@@ -717,12 +717,12 @@ void e_ai_class::action() {
     MtxPosition(&sp14, &sp8);
     speed.x = sp8.x;
     speed.z = sp8.z;
-    current.pos += speed;
-    speed.y += gravity;
+    current.pos += speed * DELTA_TIME;
+    speed.y += gravity * DELTA_TIME;
 
     if (field_0x6ba != 0) {
-        field_0x6ba--;
-        field_0x6c0 = 0.5f + (0.5f * cM_ssin(field_0x6ba * (BREG_S(5) + 8000)));
+        field_0x6ba = countDown(field_0x6ba);
+        field_0x6c0 = 0.5f + (0.5f * cM_ssin((int)(field_0x6ba * (BREG_S(5) + 8000))));
     }
 
     if (m_action != ACTION_WAIT) {
@@ -768,23 +768,17 @@ int e_ai_class::Execute() {
     cXyz sp38;
     cXyz sp2C;
 
-    m_lifetime++;
+    m_lifetime = wrapAngle(m_lifetime + DELTA_TIME);
 
     setCcCylinder();
 
     for (int i = 0; i < 4; i++) {
-        if (m_timers[i] != 0) {
-            m_timers[i]--;
-        }
+        m_timers[i] = countDown(m_timers[i]);
     }
 
-    if (m_invulnerabilityTimer != 0) {
-        m_invulnerabilityTimer--;
-    }
+    m_invulnerabilityTimer = countDown(m_invulnerabilityTimer);
 
-    if (field_0x6bc != 0) {
-        field_0x6bc--;
-    }
+    field_0x6bc = countDown(field_0x6bc);
 
     action();
 

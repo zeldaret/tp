@@ -56,7 +56,7 @@ public:
     /* 0x5C0 */ mDoExt_McaMorfSO* mpMorfSO;             ///< @brief Model and animation handler.
     /* 0x5C4 */ Z2CreatureEnemy mCreature;              ///< @brief Sound effect and voice handler.
     /* 0x668 */ s32 mResIdx;                            ///< @brief Current animation resource index.
-    /* 0x66C */ s16 mFrameCounter;                      ///< @brief Increments each frame, used for periodic events.
+    /* 0x66C */ f32 mFrameCounter;                      ///< @brief Increments each frame, used for periodic events.
     /* 0x66E */ s16 mAction;                            ///< @brief Current action state. @see daE_YK_Action
     /* 0x670 */ s16 mActionPhase;                       ///< @brief Sub-phase within current action.
     /* 0x674 */ cXyz mPathPntPos;                       ///< @brief Target position (path point or player).
@@ -69,8 +69,8 @@ public:
     /* 0x698 */ s16 mKnockbackAngle;                    ///< @brief Direction angle when knocked back.
     /* 0x69A */ csXyz mStunRotation;                    ///< @brief Rotation angles during stun animation.
     /* 0x6A0 */ s8 mDeathFlag;                          ///< @brief Set to 1 when keese is dying.
-    /* 0x6A2 */ s16 mActionTimers[4];                   ///< @brief Timers for various action states (movement, attack, etc).
-    /* 0x6AA */ s16 mInvulnerabilityTimer;              ///< @brief Frames of damage invulnerability remaining.
+    /* 0x6A2 */ f32 mActionTimers[4];                   ///< @brief Timers for various action states (movement, attack, etc).
+    /* 0x6AA */ f32 mInvulnerabilityTimer;              ///< @brief Frames of damage invulnerability remaining.
     /* 0x6AC */ s16 field_0x6ac[6];                     ///< @brief Reserved/unused timer array.
     /* 0x6B8 */ cXyz mBoomrangPosOffset;                ///< @brief Position offset when caught in Gale Boomerang.
     /* 0x6C4 */ s16 mBoomrangXRotOffset;                ///< @brief Rotation offset when caught in Gale Boomerang.

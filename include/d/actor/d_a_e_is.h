@@ -41,9 +41,9 @@ public:
     /* 0x6A6 */ s16 angle_to_player;
     /* 0x6A8 */ f32 player_distance;
     /* 0x6AC */ f32 field_0x6ac;
-    /* 0x6B0 */ s16 timers[4];
-    /* 0x6B8 */ s16 body_hit_invulnerability_timer;
-    /* 0x6BA */ s16 core_hit_invulnerability_timer;
+    /* 0x6B0 */ f32 timers[4];
+    /* 0x6B8 */ f32 body_hit_invulnerability_timer;
+    /* 0x6BA */ f32 core_hit_invulnerability_timer;
     /* 0x6BC */ s8 field_0x6bc;
     /* 0x6BD */ s8 field_0x6bd;
     /* 0x6C0 */ int swbit4;
