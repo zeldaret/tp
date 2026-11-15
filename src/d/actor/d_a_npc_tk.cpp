@@ -342,14 +342,14 @@ void daNPC_TK_c::executeFly() {
     case 1:
         cLib_chaseF(&speed.y, 0.0f, 3.0f);
         if (checkBck(6) != 0) {
-            current.pos.y = current.pos.y - 1.0f;
+            current.pos.y = current.pos.y - DELTA_TIME;
             if (field_0x6b0 == 0 || home.pos.y - current.pos.y > 50.0f) {
                 setBck(8, 2, 10.0f, 1.0f);
                 field_0x6b0 = (u8)(cM_rndF(100.0f) + 100.0f);
             }
         } else {
             if (mpMorf->getFrame() >= 7.0f && mpMorf->getFrame() <= 27.0f) {
-                current.pos.y += 1.0f;
+                current.pos.y += DELTA_TIME;
             }
             if (field_0x6b0 == 0) {
                 setBck(6, 2, 3.0f, 1.0f);
@@ -358,7 +358,7 @@ void daNPC_TK_c::executeFly() {
         }
         if (field_0x6b4 == 0) {
             field_0x6b4 = (u8)(cM_rndF(200.0f) + 500.0f);
-            field_0x698 = (field_0x698 + 1) & 1;
+            field_0x698 = field_0x698 == 0.0f ? 1.0f : 0.0f;
         }
 
         if ((home.pos - current.pos).absXZ() > 2000.0f) {
@@ -376,7 +376,8 @@ void daNPC_TK_c::executeFly() {
         } else {
             cLib_chaseS(&field_0x69c, -l_HIO.field_0x30, 0x10);
         }
-        shape_angle.y = current.angle.y += field_0x69c;
+        ANGLE_ADD(current.angle.y, (int)(field_0x69c * DELTA_TIME));
+        shape_angle.y = current.angle.y;
         speedF = l_HIO.mFlySpeed;
 
         break;
@@ -522,7 +523,7 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
 
     s16 unused_angle = getMasterPointer()->shape_angle.y;
 
-    field_0x698 = field_0x698 + 1;
+    field_0x698 += DELTA_TIME;
 
     switch (param_0) {
     case 0:
@@ -530,20 +531,20 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
     case 1:
         field_0x6c0 = 1;
 
-        if (field_0x6b4 == 150) {
+        if (reachedThisTick(field_0x6b4, 150.0f)) {
             fopAcM_monsSeStart(this, Z2SE_TOBIKUSA_ECHO, 0);
         }
 
         if (mpPath1 == NULL) {
             targetPos = chaseTargetPos(field_0x604, field_0x678, 20.0f, 0x80);
 
-            if ((field_0x698 & 0x10) != 0) {
+            if (((int)field_0x698 & 0x10) != 0) {
                 cLib_chaseF(&field_0x67c, 5.0f, 1.0f);
             } else {
                 cLib_chaseF(&field_0x67c, -5.0f, 1.0f);
             }
 
-            current.pos.y = current.pos.y + field_0x67c;
+            current.pos.y = current.pos.y + field_0x67c * DELTA_TIME;
 
             if (abs(cLib_targetAngleY(&current.pos, &field_0x604) - shape_angle.y) <= 0x800) {
                 if (field_0x6c2 == 0) {
@@ -560,13 +561,13 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
                 return true;
             }
         } else if (field_0x694 == 0) {
-            if ((field_0x698 & 0x20) != 0) {
+            if (((int)field_0x698 & 0x20) != 0) {
                 cLib_chaseF(&field_0x67c, 3.0f, 0.3f);
             } else {
                 cLib_chaseF(&field_0x67c, -3.0f, 0.3f);
             }
 
-            current.pos.y = current.pos.y + field_0x67c;
+            current.pos.y = current.pos.y + field_0x67c * DELTA_TIME;
 
             dPnt* pnt = dPath_GetPnt(mpPath1, mPathStep2);
             pathPos = pnt->m_position;
@@ -665,7 +666,7 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
             field_0x6c1 = 1;
             field_0x6a4 = field_0x6a0 = field_0x6a2 = 0;
 
-            cLib_chaseF(&field_0x680, 5.0f, 1.0f);
+            field_0x680 = 1.0f;
 
             if (mpMaster != NULL) {
                 setActionMode(6);
@@ -734,7 +735,9 @@ void daNPC_TK_c::executeHandOn() {
         field_0x694 = 1;
     case 1:
         cLib_chaseAngleS(&field_0x6a0, field_0x6a4, 0x400);
-        cLib_chaseAngleS(&field_0x6a2, (shape_angle.y - field_0x69e) * 7, 0x200);
+        if (DELTA_TIME > 0.0f) {
+            cLib_chaseAngleS(&field_0x6a2, (int)((shape_angle.y - field_0x69e) * 7 / DELTA_TIME), 0x200);
+        }
         field_0x69e = shape_angle.y;
 
         if (field_0x6b0 == 0 && mpMorf->checkFrame(0.0f) != 0) {
@@ -761,7 +764,7 @@ void daNPC_TK_c::executeHandOn() {
         break;
     }
 
-    cLib_chaseF(&field_0x680, cM_ssin(field_0x6a4) * 10.0f + 5.0f, 1.0f);
+    field_0x680 = cLib_minMaxLimit(cM_ssin(field_0x6a4) * 10.0f + 5.0f, -1.0f, 1.0f);
     field_0x6c1 = 1;
 
     setMasterShoulder(&current.pos);
@@ -887,25 +890,25 @@ void daNPC_TK_c::executeAttack() {
 
         if (cLib_chaseF(&field_0x61c.x, 0.0f, 2.0f) == 0) {
             if (field_0x61c.x < 0.0f) {
-                current.pos.x -= 2.0f;
+                current.pos.x -= 2.0f * DELTA_TIME;
             } else {
-                current.pos.x += 2.0f;
+                current.pos.x += 2.0f * DELTA_TIME;
             }
         }
 
         if (cLib_chaseF(&field_0x61c.y, 0.0f, 2.0f) == 0) {
             if (field_0x61c.y < 0.0f) {
-                current.pos.y -= 2.0f;
+                current.pos.y -= 2.0f * DELTA_TIME;
             } else {
-                current.pos.y += 2.0f;
+                current.pos.y += 2.0f * DELTA_TIME;
             }
         }
 
         if (cLib_chaseF(&field_0x61c.z, 0.0f, 2.0f) == 0) {
             if (field_0x61c.z < 0.0f) {
-                current.pos.z -= 2.0f;
+                current.pos.z -= 2.0f * DELTA_TIME;
             } else {
-                current.pos.z += 2.0f;
+                current.pos.z += 2.0f * DELTA_TIME;
             }
         }
 
@@ -1129,7 +1132,7 @@ void daNPC_TK_c::executeAway() {
 }
 
 void daNPC_TK_c::setCarryActorMtx() {
-    ANGLE_ADD(field_0x6a8, 0x6bc);
+    ANGLE_ADD(field_0x6a8, (int)(0x6bc * DELTA_TIME));
     field_0x6a6 = cM_ssin(field_0x6a8) * (f32)0x800 + (f32)0x1000;
     if (field_0x634 == NULL) {
         return;
@@ -1229,8 +1232,8 @@ void daNPC_TK_c::executeBack() {
             field_0x698 = 0x14;
         }
         case 1: {
-            field_0x698--;
-            s16 unkInt1 = field_0x698 << 10;
+            field_0x698 -= DELTA_TIME;
+            s16 unkInt1 = (int)field_0x698 << 10;
             if (unkInt1 >= 0x4000) {
                 unkInt1 = 0x4000;
             }
@@ -1244,7 +1247,7 @@ void daNPC_TK_c::executeBack() {
 
                 field_0x698 = 2;
             } else {
-                s16 unkInt2 = field_0x698;
+                s16 unkInt2 = (int)field_0x698;
                 if (unkInt2 > 8) {
                     unkInt2 = 8;
                 }
@@ -1309,9 +1312,9 @@ void daNPC_TK_c::executeBack() {
         case 2: {
             field_0x6c6 = 1;
 
-            shape_angle.y += field_0x69e;
+            ANGLE_ADD(shape_angle.y, (int)(field_0x69e * DELTA_TIME));
             current.angle.y = shape_angle.y;
-            ANGLE_SUB(shape_angle.x, 0x300 + nREG_S(0));
+            ANGLE_SUB(shape_angle.x, (int)((0x300 + nREG_S(0)) * DELTA_TIME));
 
             if (shape_angle.x < -0x3000) {
                 shape_angle.x = -0x3000;
@@ -1891,7 +1894,7 @@ void daNPC_TK_c::executeBackHanjoDemo() {
         cLib_chaseF(&field_0x678, 20.0f, 1.0f);
     }
     case 0: {
-        if (field_0x6b4 == 1) {
+        if (reachedThisTick(field_0x6b4, 1.0f)) {
             mSound.startCreatureVoice(0x50025, -1);
         }
 
@@ -2170,7 +2173,7 @@ void daNPC_TK_c::executeWolfPerch() {
         }
 
         if (field_0x6b0 == 0) {
-            field_0x6b0 = cM_rndFX(3.0f) + 7.0f;
+            field_0x6b0 = (int)(cM_rndFX(3.0f) + 7.0f);
             field_0x678 = -field_0x678;
         }
 
@@ -2270,7 +2273,7 @@ void daNPC_TK_c::executeWolfPerch() {
 
         if (field_0x6c5 != 12) {
             if (current.pos.abs(pathPnt2) < 200.0f) {
-                field_0x6e0 = field_0x6e0 + field_0x6e4;
+                field_0x6e0 = field_0x6e0 + field_0x6e4 * DELTA_TIME;
             }
 
             cXyz pathPnt3 = dPath_GetPnt(mWolfPathData, mWolfPathData->m_num - 1)->m_position;
@@ -2385,7 +2388,7 @@ void daNPC_TK_c::executeWolfPerch() {
         }
 
         if (field_0x6b0 == 0) {
-            field_0x6b0 = cM_rndFX(3.0f) + 7.0f;
+            field_0x6b0 = (int)(cM_rndFX(3.0f) + 7.0f);
             field_0x678 = -field_0x678;
         }
 
@@ -2490,7 +2493,7 @@ void daNPC_TK_c::executeResistanceDemo() {
     case 1:s16 targetAngle; {
         if (field_0x6b0 == 0) {
             cLib_chaseAngleS(&field_0x69c, 0x400, 0x10);
-            shape_angle.y -= field_0x69c;
+            ANGLE_SUB(shape_angle.y, (int)(field_0x69c * DELTA_TIME));
             current.angle.y = shape_angle.y;
         }
 
@@ -2640,7 +2643,7 @@ void daNPC_TK_c::executeResistanceDemo() {
         return;
     }
 
-    s16 local_48 = (sVar1 - shape_angle.y) * 10;
+    s16 local_48 = DELTA_TIME > 0.0f ? (s16)(int)((sVar1 - shape_angle.y) * 10 / DELTA_TIME) : 0;
     if (local_48 < -0x2000) {
         local_48 = -0x2000;
     }
@@ -3013,7 +3016,7 @@ void daNPC_TK_c::action() {
                 speed = 20.0f;
             }
 
-            targetZ = (origAngleY - shape_angle.y) * 7;
+            targetZ = DELTA_TIME > 0.0f ? (s16)(int)((origAngleY - shape_angle.y) * 7 / DELTA_TIME) : 0;
             targetZ = targetZ * speed / 20.0f;
             if (targetZ < -0x2000) {
                 targetZ = -0x2000;
@@ -3076,19 +3079,19 @@ void daNPC_TK_c::cc_set() {
 
 int daNPC_TK_c::execute() {
     if (field_0x6b0 != 0) {
-        field_0x6b0--;
+        field_0x6b0 = countDown(field_0x6b0);
     }
 
     if (field_0x6b4 != 0) {
-        field_0x6b4--;
+        field_0x6b4 = countDown(field_0x6b4);
     }
 
     if (field_0x70c != 0) {
-        field_0x70c--;
+        field_0x70c = countDown(field_0x70c);
     }
 
     if (field_0x6b8 != 0) {
-        field_0x6b8--;
+        field_0x6b8 = countDown(field_0x6b8);
         if (field_0x6b8 == 0) {
             mDoAud_seStart(0xc, 0, 0, 0);
         }

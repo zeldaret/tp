@@ -344,17 +344,17 @@ int daAlink_c::procHawkSubjectInit() {
         field_0x280c.setData(hawk_p);
     }
 
-    mProcVar2.field_0x300c = 0;
+    field_0x3484 = 0.0f;
     mBodyAngle.y = 0;
     deleteEquipItem(FALSE, TRUE);
     return 1;
 }
 
 int daAlink_c::procHawkSubject() {
-    if (mProcVar2.field_0x300c != 0) {
-        if (mProcVar2.field_0x300c != 0) {
-            mProcVar2.field_0x300c--;
-            if (mProcVar2.field_0x300c == 0) {
+    if (field_0x3484 != 0.0f) {
+        if (field_0x3484 != 0.0f) {
+            field_0x3484 = countDown(field_0x3484);
+            if (field_0x3484 == 0.0f) {
                 checkWaitAction();
             }
         }
@@ -366,7 +366,7 @@ int daAlink_c::procHawkSubject() {
         setDoStatus(BUTTON_STATUS_SET_FREE);
 
         if (doTrigger()) {
-            mProcVar2.field_0x300c = 2;
+            field_0x3484 = 2.0f;
             if (temp_r29 != NULL) {
                 ((daNPC_TK_c*)temp_r29)->setAttack();
                 field_0x280c.clearData();

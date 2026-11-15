@@ -111,7 +111,7 @@ public:
     /* 0x68C */ s32 mActionType;
     /* 0x690 */ s32 field_0x690;
     /* 0x694 */ s32 field_0x694;
-    /* 0x698 */ s32 field_0x698;
+    /* 0x698 */ f32 field_0x698;
     /* 0x69C */ s16 field_0x69c;
     /* 0x69E */ s16 field_0x69e;
     /* 0x6A0 */ s16 field_0x6a0;
@@ -123,9 +123,9 @@ public:
     /* 0x6AC */ u8 mCarryType;
     /* 0x6AD */ u8 mIsHanjoHand;
     /* 0x6AE */ u8 field_0x6ae;
-    /* 0x6B0 */ s32 field_0x6b0;
-    /* 0x6B4 */ s32 field_0x6b4;
-    /* 0x6B8 */ s32 field_0x6b8;
+    /* 0x6B0 */ f32 field_0x6b0;
+    /* 0x6B4 */ f32 field_0x6b4;
+    /* 0x6B8 */ f32 field_0x6b8;
     /* 0x6BC */ bool mIsExecutingAction;
     /* 0x6BD */ u8 field_0x6bd;
     /* 0x6BE */ u16 mFlags;
@@ -151,7 +151,7 @@ public:
     /* 0x6F0 */ cXyz field_0x6f0;
     /* 0x6FC */ cXyz field_0x6fc;
     /* 0x708 */ f32 field_0x708;
-    /* 0x70C */ s32 field_0x70c;
+    /* 0x70C */ f32 field_0x70c;
     /* 0x710 */ s16 field_0x710;
     /* 0x714 */ f32 field_0x714;
     /* 0x718 */ u8 field_0x718;
