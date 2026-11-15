@@ -27,7 +27,7 @@ public:
     /* 0x660 */ int mAnm;
     /* 0x664 */ int mFlyAnmMode;
     /* 0x668 */ u32 mShadowKey;
-    /* 0x66C */ s16 mCounter;
+    /* 0x66C */ f32 mCounter;
     /* 0x66E */ s16 mAction;
     /* 0x670 */ s16 mMode;
     /* 0x674 */ cXyz mTargetPos;
@@ -40,8 +40,8 @@ public:
     /* 0x698 */ f32 field_0x698;
     /* 0x69C */ f32 field_0x69c;
     /* 0x6A0 */ s16 field_0x6a0;
-    /* 0x6A2 */ s16 mTimer[4];
-    /* 0x6AA */ s16 mCcDisableTimer;
+    /* 0x6A2 */ f32 mTimer[4];
+    /* 0x6AA */ f32 mCcDisableTimer;
     /* 0x6AC */ u32 mRiderID;
     /* 0x6B0 */ s8 field_0x6b0;
     /* 0x6B1 */ u8 field_0x6b1;

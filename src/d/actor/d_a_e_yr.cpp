@@ -439,7 +439,8 @@ static void e_yr_pos_move(e_yr_class* i_this) {
     s16 curAngleY = actor->current.angle.y;
 
     cLib_addCalcAngleS2(&actor->current.angle.y, yaw, 10 + TREG_S(3), i_this->field_0x69c * i_this->field_0x694);
-    s16 targetAngleY = (curAngleY - actor->current.angle.y) * 0x20;
+    s16 turnAngleY = curAngleY - actor->current.angle.y;
+    s16 targetAngleY = DELTA_TIME > 0.0f ? (s16)((int)(turnAngleY / DELTA_TIME) * 0x20) : 0;
     s16 limit = 5500 + TREG_S(1);
     if (targetAngleY > limit) {
         targetAngleY = limit;
@@ -461,13 +462,13 @@ static void e_yr_pos_move(e_yr_class* i_this) {
     cMtx_YrotS(*calc_mtx, actor->current.angle.y);
     cMtx_XrotM(*calc_mtx, actor->current.angle.x);
     MtxPosition(&unkXyz1, &actor->speed);
-    actor->current.pos.x += actor->speed.x;
-    actor->current.pos.y += actor->speed.y;
-    actor->current.pos.z += actor->speed.z;
+    actor->current.pos.x += actor->speed.x * DELTA_TIME;
+    actor->current.pos.y += actor->speed.y * DELTA_TIME;
+    actor->current.pos.z += actor->speed.z * DELTA_TIME;
 
     if (i_this->field_0x6b0 != 0) {
-        i_this->field_0x6b0--;
-        actor->current.pos.y += 5.0f;
+        i_this->field_0x6b0 = countDown(i_this->field_0x6b0);
+        actor->current.pos.y += 5.0f * DELTA_TIME;
     }
 }
 
@@ -490,10 +491,10 @@ static void e_yr_ground_pos_move(e_yr_class* i_this) {
     MtxPosition(&unkXyz1, &unkXyz2);
     actor->speed.x = unkXyz2.x;
     actor->speed.z = unkXyz2.z;
-    actor->current.pos.x += actor->speed.x;
-    actor->current.pos.y += actor->speed.y;
-    actor->current.pos.z += actor->speed.z;
-    actor->speed.y = actor->speed.y - 3.0f;
+    actor->current.pos.x += actor->speed.x * DELTA_TIME;
+    actor->current.pos.y += actor->speed.y * DELTA_TIME;
+    actor->current.pos.z += actor->speed.z * DELTA_TIME;
+    actor->speed.y = actor->speed.y - 3.0f * DELTA_TIME;
 
     if (i_this->mAcch.ChkGroundHit()) {
         actor->speed.y = -0.5f;
@@ -662,10 +663,10 @@ static void e_yr_path_move(e_yr_class* i_this) {
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x680.x, 0.1f, fabsf(actor->speed.x));
         cLib_addCalc2(&actor->current.pos.z, i_this->field_0x680.z, 0.1f, fabsf(actor->speed.z));
 
-        actor->current.pos.y += actor->speed.y;
+        actor->current.pos.y += actor->speed.y * DELTA_TIME;
 
         if (frame > 15 + TREG_S(2)) {
-            actor->speed.y -= 0.8f + TREG_F(7);
+            actor->speed.y -= (0.8f + TREG_F(7)) * DELTA_TIME;
         }
 
         cLib_addCalcAngleS2(&actor->current.angle.x, 0, 5, 0x800);
@@ -727,7 +728,7 @@ static void e_yr_path_move(e_yr_class* i_this) {
                 point = i_this->ppd->m_points;
                 point = &point[i_this->field_0x6ea];
                 if (point->mArg0 == 3) {
-                    i_this->field_0x6a4[2] = cM_rndF(50.0f) + 50.0f;
+                    i_this->field_0x6a4[2] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
         }
@@ -776,7 +777,7 @@ static void e_yr_auto_move(e_yr_class* i_this) {
         frame = i_this->mpMorfSO->getFrame();
         if (i_this->field_0x6a4[0] == 0 && frame == 9 + TREG_S(0)) {
             i_this->field_0x67c = 1;
-            i_this->field_0x6a4[0] = cM_rndF(200.0f) + 50.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(200.0f) + 50.0f);
 
             anm_init(i_this, 12, 12.0f + TREG_F(0), 2, 1.0f);
         }
@@ -785,7 +786,7 @@ static void e_yr_auto_move(e_yr_class* i_this) {
     case 1:
         if (i_this->field_0x6a4[0] == 0 && actor->current.pos.y < i_this->field_0x680.y) {
             i_this->field_0x67c = 0;
-            i_this->field_0x6a4[0] = cM_rndF(60.0f) + 20.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(60.0f) + 20.0f);
 
             anm_init(i_this, 8, 5.0f, 2, l_e_yrHIO.mFlyPlaybackSpeed);
         }
@@ -797,7 +798,7 @@ static void e_yr_auto_move(e_yr_class* i_this) {
         frame = i_this->mpMorfSO->getFrame();
         if (frame == 34) {
             i_this->field_0x67c = 0;
-            i_this->field_0x6a4[0] = cM_rndF(60.0f) + 20.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(60.0f) + 20.0f);
 
             anm_init(i_this, 8, 0.0f, 2, l_e_yrHIO.mFlyPlaybackSpeed);
         }
@@ -815,7 +816,7 @@ static void e_yr_auto_move(e_yr_class* i_this) {
             zDiff =
                 actor->home.pos.z + cM_rndFX(l_e_yrHIO.mTurningRadius) - actor->current.pos.z;
             if (JMAFastSqrt(xDiff * xDiff + zDiff * zDiff) > 200.0f) {
-                i_this->field_0x6a4[1] = cM_rndF(150.0f) + 50.0f;
+                i_this->field_0x6a4[1] = (s16)(cM_rndF(150.0f) + 50.0f);
 
                 i_this->field_0x680.x = xDiff + actor->current.pos.x;
                 i_this->field_0x680.y = actor->home.pos.y + cM_rndF(500.0f);
@@ -858,7 +859,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
 
     if ((s8)i_this->field_0xec8 != 0) {
         i_this->field_0xec8 = 0;
-        i_this->field_0x6a4[5] = l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f);
+        i_this->field_0x6a4[5] = (s16)(l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f));
 
         anm_init(i_this, 15, 10.0f, 2, l_e_yrHIO.mHoveringPlaybackSpeed);
 
@@ -916,9 +917,9 @@ static void e_yr_atack_move(e_yr_class* i_this) {
             i_this->field_0x6a4[0] = 0;
 
             if (i_this->field_0x664 == 4 || i_this->field_0x664 == 7) {
-                i_this->field_0x6a4[1] = l_e_yrHIO.mAttackBMinTime + cM_rndF(l_e_yrHIO.mAttackBMaxTime - l_e_yrHIO.mAttackBMinTime);
+                i_this->field_0x6a4[1] = (s16)(l_e_yrHIO.mAttackBMinTime + cM_rndF(l_e_yrHIO.mAttackBMaxTime - l_e_yrHIO.mAttackBMinTime));
             } else {
-                i_this->field_0x6a4[1] = l_e_yrHIO.mAttackAMinTime + cM_rndF(l_e_yrHIO.mAttackAMaxTime - l_e_yrHIO.mAttackAMinTime);
+                i_this->field_0x6a4[1] = (s16)(l_e_yrHIO.mAttackAMinTime + cM_rndF(l_e_yrHIO.mAttackAMaxTime - l_e_yrHIO.mAttackAMinTime));
             }
 
             i_this->field_0x694 = i_this->field_0x698 = 0.0f;
@@ -934,11 +935,11 @@ static void e_yr_atack_move(e_yr_class* i_this) {
         break;
     }
     case 4: {
-        i_this->field_0x6e0++;
+        i_this->field_0x6e0 = wrapAngle(i_this->field_0x6e0 + DELTA_TIME);
 
-        unkXyz1.x = cM_ssin(i_this->field_0x6e0 * (TREG_S(2) + 1000)) * 200.0f;
-        unkXyz1.y = cM_ssin(i_this->field_0x6e0 * (TREG_S(3) + 0x4b0)) * 100.0f;
-        unkXyz1.z = cM_scos(i_this->field_0x6e0 * (TREG_S(4) + 0x5dc)) * 200.0f;
+        unkXyz1.x = cM_ssin((s16)(int)(i_this->field_0x6e0 * (TREG_S(2) + 1000))) * 200.0f;
+        unkXyz1.y = cM_ssin((s16)(int)(i_this->field_0x6e0 * (TREG_S(3) + 0x4b0))) * 100.0f;
+        unkXyz1.z = cM_scos((s16)(int)(i_this->field_0x6e0 * (TREG_S(4) + 0x5dc))) * 200.0f;
 
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x680.x + unkXyz1.x, 0.1f,
                       i_this->field_0x694 * 30.0f);
@@ -958,7 +959,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
         if (i_this->field_0x6a4[1] == 0) {
             unkFlag1 = 1;
         } else {
-            if ((i_this->field_0x6a4[0] & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(-i_this->field_0x6a4[0], 32.0f) && cM_rndF(1.0f) < 0.5f) {
                 kuti_open(i_this, 25, Z2SE_EN_YR_V_NAKU);
             }
             if (i_this->field_0x6a4[0] == 0) {
@@ -970,7 +971,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
                 MtxPosition(&unkXyz1, &i_this->field_0x680);
 
                 i_this->field_0x680 += playerActor->current.pos;
-                i_this->field_0x6a4[0] = cM_rndF(100.0f) + 20.0f;
+                i_this->field_0x6a4[0] = (s16)(cM_rndF(100.0f) + 20.0f);
                 i_this->field_0x694 = i_this->field_0x698 = 0.0f;
             }
             if (i_this->field_0x6a4[5] == 0 &&
@@ -978,7 +979,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
                 i_this->mPlayerLatDist < 10.0f * TREG_F(6) + 400.0f && frame >= 14 + BREG_S(7))
             {
                 i_this->field_0x67d = 7;
-                i_this->field_0x6a4[5] = l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f);
+                i_this->field_0x6a4[5] = (s16)(l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f));
 
                 anm_init(i_this, 4, 2.0f, 0, l_e_yrHIO.mAttackPlaybackSpeed);
 
@@ -992,12 +993,12 @@ static void e_yr_atack_move(e_yr_class* i_this) {
         }
         if (playerDist > 600.0f) {
             i_this->field_0x67d = 5;
-            i_this->field_0x6a4[0] = cM_rndF(35.0f) + 35.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(35.0f) + 35.0f);
         }
         break;
     }
     case 5: {
-        if (((i_this->field_0x6de & 0x3f) == 0) && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->field_0x6de, 64.0f) && cM_rndF(1.0f) < 0.5f) {
             kuti_open(i_this, 25, Z2SE_EN_YR_V_NAKU);
         }
         i_this->field_0x68c = 25.0f;
@@ -1048,7 +1049,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
 
             anm_init(i_this, 15, 3.0f, 2, l_e_yrHIO.mHoveringPlaybackSpeed);
 
-            i_this->field_0x6a4[5] = l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f);
+            i_this->field_0x6a4[5] = (s16)(l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f));
 
             cMtx_YrotS(*calc_mtx, playerActor->shape_angle.y + (s16)cM_rndFX(3000.0f));
 
@@ -1059,7 +1060,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
             MtxPosition(&unkXyz1, &i_this->field_0x680);
 
             i_this->field_0x680 += playerActor->current.pos;
-            i_this->field_0x6a4[0] = cM_rndF(100.0f) + 20.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(100.0f) + 20.0f);
             i_this->field_0x694 = i_this->field_0x698 = 1.0f;
         } else {
             if (frame >= 15 && frame <= 27) {
@@ -1086,7 +1087,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
     case 11: {
         i_this->field_0xe94 = 0;
         e_yr_pos_move(i_this);
-        if ((s32)i_this->mpMorfSO->getFrame() == 24) {
+        if (i_this->mpMorfSO->checkFrame(24.0f)) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_YR_V_FURA, -1);
         }
 
@@ -1097,7 +1098,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
 
         if (i_this->field_0x6a4[0] == 0) {
             i_this->field_0x67d = 4;
-            i_this->field_0x6a4[5] = l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f);
+            i_this->field_0x6a4[5] = (s16)(l_e_yrHIO.mAttackFrequency * (cM_rndF(30.0f) + 20.0f));
 
             anm_init(i_this, 15, 10.0f, 2, l_e_yrHIO.mHoveringPlaybackSpeed);
 
@@ -1139,7 +1140,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
                 actor->speedF = 0.0f;
 
                 i_this->field_0x680.y = playerActor->current.pos.y + 500.0f;
-                i_this->field_0x6a4[3] = cM_rndF(200.0f) + 300.0f;
+                i_this->field_0x6a4[3] = (s16)(cM_rndF(200.0f) + 300.0f);
             }
             i_this->field_0x694 = 0.0f;
         }
@@ -1152,7 +1153,7 @@ static void e_yr_atack_move(e_yr_class* i_this) {
         i_this->mSph1.ClrAtHit();
     }
 
-    if ((i_this->field_0x6de & 0x3f) == 0 && pl_horse_check(i_this)) {
+    if (crossedEvery(i_this->field_0x6de, 64.0f) && pl_horse_check(i_this)) {
         i_this->field_0x669 = 9;
         i_this->field_0x67d = 0;
     }
@@ -1192,7 +1193,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
 
         anm_init(i_this, 8, 5.0f, 2, cM_rndF(0.2f) + 1.2f);
 
-        i_this->field_0x6a4[1] = cM_rndF(100.0f) + 60.0f;
+        i_this->field_0x6a4[1] = (s16)(cM_rndF(100.0f) + 60.0f);
         i_this->field_0x6c4 = playerActor->shape_angle.y;
         i_this->field_0x6a4[0] = 0;
         i_this->field_0x6a4[2] = 0;
@@ -1202,7 +1203,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
             anm_init(i_this, 8, 5.0f, 2, cM_rndF(0.2f) + 1.0f);
 
             i_this->field_0x67d = 2;
-            i_this->field_0x6a4[1] = cM_rndF(150.0f) + 70.0f;
+            i_this->field_0x6a4[1] = (s16)(cM_rndF(150.0f) + 70.0f);
         }
 
         goto lbl_case2;
@@ -1211,7 +1212,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
             anm_init(i_this, 12, 10.0f, 2, 1.0f);
 
             i_this->field_0x67d = 1;
-            i_this->field_0x6a4[1] = cM_rndF(150.0f) + 70.0f;
+            i_this->field_0x6a4[1] = (s16)(cM_rndF(150.0f) + 70.0f);
         }
 
     lbl_case2:
@@ -1219,10 +1220,10 @@ static void e_yr_horse_move(e_yr_class* i_this) {
         if (i_this->field_0x6a4[0] == 0) {
             i_this->field_0x6bc = cM_rndFX(400.0f);
             i_this->field_0x6c0 = cM_rndF(180.0f) + 100.0f;
-            i_this->field_0x6a4[0] = cM_rndF(70.0f) + 20.0f;
+            i_this->field_0x6a4[0] = (s16)(cM_rndF(70.0f) + 20.0f);
         }
 
-        unkFloat1 = cM_ssin(i_this->field_0x6de * (KREG_S(7) + 200)) * 20.0f;
+        unkFloat1 = cM_ssin((s16)(int)(i_this->field_0x6de * (KREG_S(7) + 200))) * 20.0f;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6c4);
         unkXyz1.x = i_this->field_0x6bc;
         unkXyz1.y = i_this->field_0x6c0;
@@ -1234,7 +1235,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
         unkFloat2 = unkXyz2.abs();
 
         if (i_this->field_0x6a4[2] == 0) {
-            i_this->field_0x6a4[2] = cM_rndF(30.0f) + 20.0f;
+            i_this->field_0x6a4[2] = (s16)(cM_rndF(30.0f) + 20.0f);
 
             if (unkFloat2 < 300.0f) {
                 horseSpeed *= 0.95f;
@@ -1253,14 +1254,14 @@ static void e_yr_horse_move(e_yr_class* i_this) {
 
                     anm_init(i_this, 8, 5.0f, 2, cM_rndF(0.2f) + 1.2f);
 
-                    i_this->field_0x6a4[1] = cM_rndF(100.0f) + 60.0f;
+                    i_this->field_0x6a4[1] = (s16)(cM_rndF(100.0f) + 60.0f);
                 } else {
                     i_this->mpMorfSO->setPlaySpeed(cM_rndF(0.2f) + 1.2f);
                 }
             }
         }
 
-        if ((i_this->field_0x6de & 0x3f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->field_0x6de, 64.0f) && cM_rndF(1.0f) < 0.5f) {
             kuti_open(i_this, 25, Z2SE_EN_YR_V_NAKU);
         }
 
@@ -1308,7 +1309,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
         if (i_this->mpMorfSO->isStop() && JREG_S(3) == 0) {
             i_this->field_0x67d = 2;
             i_this->field_0x6a4[1] = 0;
-            i_this->field_0x6a4[3] = cM_rndF(100.0f) + 60.0f;
+            i_this->field_0x6a4[3] = (s16)(cM_rndF(100.0f) + 60.0f);
         }
 
         break;
@@ -1332,7 +1333,7 @@ static void e_yr_horse_move(e_yr_class* i_this) {
 
     e_yr_pos_move(i_this);
 
-    if ((i_this->field_0x6de & 0x3f) == 0 && !pl_horse_check(i_this)) {
+    if (crossedEvery(i_this->field_0x6de, 64.0f) && !pl_horse_check(i_this)) {
         i_this->field_0x669 = 3;
         i_this->field_0x67d = 0;
     }
@@ -1501,15 +1502,15 @@ static void e_yr_wait_move(e_yr_class* i_this) {
         i_this->field_0xe94 = 0;
 
         old_0x6e0 = i_this->field_0x6e0;
-        i_this->field_0x6e0++;
+        i_this->field_0x6e0 = wrapAngle(i_this->field_0x6e0 + DELTA_TIME);
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x, 0.1f, absSpeedX);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z, 0.1f, absSpeedZ);
 
-        actor->current.pos.y += actor->speed.y;
+        actor->current.pos.y += actor->speed.y * DELTA_TIME;
 
         if (old_0x6e0 > l_e_yrHIO.field_0x40) {
-            actor->speed.y -= 0.8f + TREG_F(7);
+            actor->speed.y -= (0.8f + TREG_F(7)) * DELTA_TIME;
         }
 
         cLib_addCalcAngleS2(&actor->current.angle.x, 0, 5, 0x800);
@@ -1694,15 +1695,15 @@ static void e_yr_su_wait_move(e_yr_class* i_this) {
         i_this->field_0xe94 = 0;
 
         old_0x6e0 = i_this->field_0x6e0;
-        i_this->field_0x6e0++;
+        i_this->field_0x6e0 = wrapAngle(i_this->field_0x6e0 + DELTA_TIME);
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x, 0.1f, absSpeedX);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z, 0.1f, absSpeedZ);
 
-        actor->current.pos.y += actor->speed.y;
+        actor->current.pos.y += actor->speed.y * DELTA_TIME;
 
         if (old_0x6e0 > l_e_yrHIO.field_0x40) {
-            actor->speed.y -= 0.8f + TREG_F(7);
+            actor->speed.y -= (0.8f + TREG_F(7)) * DELTA_TIME;
         }
 
         cLib_addCalcAngleS2(&actor->current.angle.x, 0, 5, 0x800);
@@ -1778,21 +1779,21 @@ static s8 e_yr_damage(e_yr_class* i_this) {
         MtxPosition(&unkXyz1, &actor->speed);
 
         i_this->field_0xebe = 8000;
-        i_this->field_0x6a4[0] = cM_rndF(10.0f) + 30.0f;
+        i_this->field_0x6a4[0] = (s16)(cM_rndF(10.0f) + 30.0f);
         i_this->field_0x6a4[1] = 60;
     case 1:
-        actor->current.pos += actor->speed;
-        actor->speed.y += -3.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y += -3.0f * DELTA_TIME;
         if (actor->speed.y < 0.0f) {
-            actor->speed.x *= 0.96f;
-            actor->speed.z *= 0.96f;
+            actor->speed.x *= powf(0.96f, DELTA_TIME);
+            actor->speed.z *= powf(0.96f, DELTA_TIME);
 
             cLib_addCalcAngleS2(&i_this->field_0x6f2.x, -0x4000, 4, 0x180 + BREG_S(7));
         }
 
         i_this->field_0xeb0 = 3000.0f + KREG_F(14);
 
-        actor->current.angle.y = actor->current.angle.y + i_this->field_0x6dc;
+        actor->current.angle.y = actor->current.angle.y + (s16)(i_this->field_0x6dc * DELTA_TIME);
 
         if (actor->health > 0) {
             if (i_this->field_0x6a4[0] == 0 || i_this->mAcch.ChkGroundHit()) {
@@ -1819,9 +1820,9 @@ static s8 e_yr_damage(e_yr_class* i_this) {
     }
 
     if (i_this->field_0xec6 != 0) {
-        i_this->field_0xec6--;
+        i_this->field_0xec6 = countDown(i_this->field_0xec6);
         i_this->field_0xec4 = i_this->field_0xec6 *
-                              cM_ssin(i_this->field_0xec6 * (TREG_S(9) + 0x3800)) *
+                              cM_ssin((s16)(int)(i_this->field_0xec6 * (TREG_S(9) + 0x3800))) *
                                   (100.0f + TREG_F(5));
     }
 
@@ -2042,7 +2043,7 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
     i_this->mYawToPlayer = cM_atan2s(xDiff, zDiff);
     i_this->mPitchToPlayer = -cM_atan2s(yDiff, i_this->mPlayerLatDist);
 
-    i_this->field_0x6de++;
+    i_this->field_0x6de = wrapAngle(i_this->field_0x6de + DELTA_TIME);
 
     if (i_this->field_0x67e != 0) {
         if (dComIfGs_isSwitch(i_this->field_0x67e - 1, fopAcM_GetRoomNo(actor))) {
@@ -2061,18 +2062,12 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
     if (l_e_yrHIO.mStationary == 0) {
 
         for (s32 i = 0; i < 6; i++) {
-            if (i_this->field_0x6a4[i] != 0) {
-                i_this->field_0x6a4[i]--;
-            }
+            i_this->field_0x6a4[i] = countDown(i_this->field_0x6a4[i]);
         }
 
-        if (i_this->field_0x6b2 != 0) {
-            i_this->field_0x6b2--;
-        }
+        i_this->field_0x6b2 = countDown(i_this->field_0x6b2);
 
-        if (i_this->field_0x6d0 != 0) {
-            i_this->field_0x6d0--;
-        }
+        i_this->field_0x6d0 = countDown(i_this->field_0x6d0);
 
         i_this->mpMorfSO->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
 
@@ -2299,10 +2294,10 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
         } else if (i_this->field_0xe94 == 2) {
             unkShort1 = 0x200;
 
-            if ((i_this->field_0x6de & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(i_this->field_0x6de, 32.0f) && cM_rndF(1.0f) < 0.5f) {
                 i_this->field_0xe86 = cM_rndFX(10000.0f);
             }
-            if ((i_this->field_0x6de & 0x3f) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(i_this->field_0x6de, 64.0f) && cM_rndF(1.0f) < 0.5f) {
                 kuti_open(i_this, 25, Z2SE_EN_YR_V_NAKU);
             }
         }
@@ -2316,9 +2311,9 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
 
     s16 unkShort2 = 0;
     if (i_this->field_0xe8a != 0) {
-        i_this->field_0xe8a--;
+        i_this->field_0xe8a = countDown(i_this->field_0xe8a);
         unkShort2 = 10000;
-        if (i_this->field_0xe8a == i_this->field_0xe8c && i_this->field_0xe90 != Z2SE_SY_DUMMY) {
+        if (reachedThisTick(i_this->field_0xe8a, i_this->field_0xe8c) && i_this->field_0xe90 != Z2SE_SY_DUMMY) {
             i_this->mSound.startCreatureVoice(i_this->field_0xe90, -1);
         }
     }
@@ -2327,7 +2322,7 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
 
     for (s32 i = 0; i <= 8; i++) {
         i_this->field_0xe96[i] = i_this->field_0xeb0 *
-                     cM_ssin(i_this->field_0x6de * (7000 + KREG_S(2)) + i * (11000 + KREG_S(3)));
+                     cM_ssin((s16)((int)(i_this->field_0x6de * (7000 + KREG_S(2))) + i * (11000 + KREG_S(3))));
     }
 
     cLib_addCalc0(&i_this->field_0xeb0, 1.0f, 200.0f + TREG_F(18));
@@ -2361,7 +2356,7 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0xea8, unkShort3, 4, 0x800);
     cLib_addCalcAngleS2(&i_this->field_0xeaa, unkShort4, 4, 0x800);
 
-    i_this->field_0xeb4 = i_this->field_0xec0 * cM_ssin(i_this->field_0x6de * (7000 + NREG_S(2)));
+    i_this->field_0xeb4 = i_this->field_0xec0 * cM_ssin((s16)(int)(i_this->field_0x6de * (7000 + NREG_S(2))));
 
     cLib_addCalc0(&i_this->field_0xec0, 1.0f, 300.0f + NREG_F(18));
 
@@ -2540,7 +2535,7 @@ static int daE_Yr_Create(fopAc_ac_c* i_this) {
         yr->mSph3.SetStts(&yr->mStts);
         yr->mSph4.SetStts(&yr->mStts);
 
-        yr->field_0x6a4[3] = cM_rndF(200.0f) + 300.0f;
+        yr->field_0x6a4[3] = (s16)(cM_rndF(200.0f) + 300.0f);
         yr->field_0x6de = cM_rndF(10000.0f);
         i_this->attention_info.distances[fopAc_attn_BATTLE_e] = 22;
 

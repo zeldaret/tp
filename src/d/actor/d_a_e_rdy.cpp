@@ -200,7 +200,7 @@ static bool hio_set;
 
 static daE_RDY_HIO_c l_HIO;
 
-static s16 S_find;
+static f32 S_find;
 
 static cXyz S_find_pos;
 
@@ -789,7 +789,7 @@ static void e_rdy_normal(e_rdy_class* i_this) {
             } else if (way_check(i_this)) {
                 anm_init(i_this, ANM_WALK, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
                 i_this->mMode = 3;
-                i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             }
         } else {
             check_angle = 0x6000;
@@ -800,13 +800,13 @@ static void e_rdy_normal(e_rdy_class* i_this) {
         target_speed = l_HIO.mWalkSpeed;
         if (a_this->speedF >= 3.0f && move_gake_check(i_this, 100.0f)) {
             i_this->mMode = 4;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 50.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         } else if (i_this->mTimer[0] == 0
             || (a_this->speedF >= 3.0f && way_bg_check(i_this, 200.0f)))
         {
             i_this->mMode = 2;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 50.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         break;
@@ -817,7 +817,7 @@ static void e_rdy_normal(e_rdy_class* i_this) {
             i_this->mTargetAngleY = a_this->current.angle.y + 0x8000 + (int)cM_rndFX(4000.0f);
             anm_init(i_this, ANM_WALK, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 3;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
         }
         break;
     }
@@ -833,16 +833,16 @@ static void e_rdy_normal(e_rdy_class* i_this) {
 
     f32 check_dist = i_this->mPlayerCheckDist;
     BOOL bVar1 = FALSE;
-    if (i_this->field_0xa71 == 1 || S_find != 0) {
-        if (i_this->field_0xa71 == 1) {
+    if (reachedThisTick(i_this->field_0xa71, 1) || S_find != 0) {
+        if (reachedThisTick(i_this->field_0xa71, 1)) {
             bVar1 = TRUE;
         }
         check_dist = 10000.0f;
         check_angle = 0x7fff;
     }
 
-    if (((i_this->mCounter & 7) == 0 || bVar1) && i_this->mMode >= 2
-        && ((i_this->mCounter & 8) == 0 || bVar1))
+    if ((crossedEvery(i_this->mCounter, 8.0f) || bVar1) && i_this->mMode >= 2
+        && (((int)i_this->mCounter & 8) == 0 || bVar1))
     {
         if (pl_check(i_this, check_dist, check_angle)) {
             if (i_this->mWeaponType == WEAPON_CLUB) {
@@ -881,7 +881,7 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
             i_this->mAction = ACT_BOW_RUN;
         } else {
             i_this->mAction = ACT_NORMAL;
-            i_this->mTimer[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         i_this->mMode = 0;
@@ -900,7 +900,7 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
 
     case -10:
         anm_init(i_this, ANM_WAIT01, 7.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-        i_this->mTimer[1] = cM_rndF(10.0f) + 15.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(10.0f) + 15.0f);
         i_this->mMode = -9;
         break;
 
@@ -957,7 +957,7 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
 
     if (i_this->mMode < 5 && move_gake_check(i_this, 100.0f)) {
         i_this->mMode = 5;
-        i_this->mTimer[3] = cM_rndF(15.0f) + 30.0f;
+        i_this->mTimer[3] = (s16)(cM_rndF(15.0f) + 30.0f);
         anm_init(i_this, ANM_WAIT01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
     }
 
@@ -976,11 +976,11 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
             i_this->mTargetAngleY = a_this->current.angle.y + 0x8000 + (int)cM_rndFX(4000.0f);
             anm_init(i_this, ANM_WALK, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 3;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             i_this->mTimer[1] = 40;
         } else {
             i_this->mMode = 0;
-            i_this->mTimer[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
     } else {
@@ -993,7 +993,7 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
         } else if (!i_this->field_0x5bb && i_this->mPlayerDist < l_HIO.field_0x1c
             && i_this->mTimer[2] == 0)
         {
-            i_this->mTimer[2] = cM_rndF(20.0f) + 20.0f;
+            i_this->mTimer[2] = (s16)(cM_rndF(20.0f) + 20.0f);
             f32 chk_val = 0.5f;
             if (cM_rndF(1.0f) < chk_val) {
                 i_this->mAction = ACT_FIGHT;
@@ -1002,7 +1002,7 @@ static void e_rdy_fight_run(e_rdy_class* i_this) {
         }
     }
 
-    if ((i_this->mCounter & 0xf) == 0 && bomb_view_check(i_this)) {
+    if (crossedEvery(i_this->mCounter, 16.0f) && bomb_view_check(i_this)) {
         i_this->mAction = ACT_BOMB_ACTION;
         i_this->mMode = 0;
     }
@@ -1138,7 +1138,7 @@ static void e_rdy_bow_run(e_rdy_class* i_this) {
 
     case -10:
         anm_init(i_this, ANM_WAIT01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-        i_this->mTimer[0] = cM_rndF(10.0f) + 15.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 15.0f);
         i_this->mMode = -9;
         break;
 
@@ -1155,7 +1155,7 @@ static void e_rdy_bow_run(e_rdy_class* i_this) {
             i_this->mMode = -20;
         } else {
             anm_init(i_this, ANM_RUN, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(50.0f) + 20.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 20.0f);
             if (i_this->mPlayerDist < l_HIO.field_0x28 - 100.0f) {
                 i_this->mMode = 1;
             } else if (i_this->mPlayerDist > l_HIO.field_0x28 + 100.0f) {
@@ -1205,13 +1205,13 @@ static void e_rdy_bow_run(e_rdy_class* i_this) {
             i_this->mAction = ACT_BOW;
         }
         i_this->mMode = 0;
-        i_this->mTimer[1] = cM_rndF(150.0f);
+        i_this->mTimer[1] = (s16)(cM_rndF(150.0f));
     } else if (i_this->mTimer[2] == 0 && !pl_check(i_this, i_this->mPlayerCheckDist + 50.0f, 0x7fff)) {
         i_this->mAction = ACT_NORMAL;
         i_this->mMode = 0;
-        i_this->mTimer[0] = cM_rndF(50.0f) + 50.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-    } else if ((i_this->mCounter & 0xf) == 0 && bomb_view_check(i_this)) {
+    } else if (crossedEvery(i_this->mCounter, 16.0f) && bomb_view_check(i_this)) {
         i_this->mAction = ACT_BOMB_ACTION;
         i_this->mMode = 0;
     }
@@ -1241,12 +1241,12 @@ static void e_rdy_bow(e_rdy_class* i_this) {
         if (frame >= 10) {
             i_this->mHasArrow = true;
         }
-        if (frame == 20) {
+        if (i_this->mpMorf->checkFrame(20.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
         }
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_SHOOT_WAIT, 4.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             i_this->mMode = 2;
         }
         break;
@@ -1273,7 +1273,7 @@ static void e_rdy_bow(e_rdy_class* i_this) {
             i_this->mHasArrow = true;
             i_this->field_0xa98 = 4;
         }
-        if (frame == 2 + XREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(2 + XREG_S(7))) {
             i_this->mArrowFired = true;
         }
         if (i_this->mpMorf->isStop()) {
@@ -1337,14 +1337,14 @@ static s8 e_rdy_bow2(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 1;
-            i_this->mTimer[0] = cM_rndF(40.0f) + 60.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
         }
         break;
 
     case 1:
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             i_this->mMode = 0;
         }
         break;
@@ -1363,12 +1363,12 @@ static s8 e_rdy_bow2(e_rdy_class* i_this) {
         if (frame >= 10) {
             i_this->mHasArrow = true;
         }
-        if (frame == 20) {
+        if (i_this->mpMorf->checkFrame(20.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
         }
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_SHOOT_WAIT, 4.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(10.0f);
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f));
             i_this->mMode = 4;
         }
         break;
@@ -1399,7 +1399,7 @@ static s8 e_rdy_bow2(e_rdy_class* i_this) {
             i_this->mHasArrow = true;
             i_this->field_0xa98 = 4;
         }
-        if (frame == 2 + XREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(2 + XREG_S(7))) {
             i_this->mArrowFired = true;
         }
         if (i_this->mpMorf->isStop()) {
@@ -1465,7 +1465,7 @@ static void e_rdy_bow_ikki2(e_rdy_class* i_this) {
         if (frame >= 10) {
             i_this->mHasArrow = true;
         }
-        if (frame == 20) {
+        if (i_this->mpMorf->checkFrame(20.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
         }
         if (i_this->mpMorf->isStop()) {
@@ -1489,7 +1489,7 @@ static void e_rdy_bow_ikki2(e_rdy_class* i_this) {
         if (frame <= 3 + XREG_S(5)) {
             i_this->mHasArrow = true;
         }
-        if (frame == 2 + XREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(2 + XREG_S(7))) {
             i_this->mArrowFired = true;
         }
         if (i_this->mpMorf->isStop()) {
@@ -1596,7 +1596,7 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
     case 0:
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_WALK, 7.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(60.0f) + 60.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(60.0f) + 60.0f);
             i_this->mMode = 1;
             vec.x = a_this->home.pos.x + cM_rndFX(200.0f) - a_this->current.pos.x;
             vec.z = a_this->home.pos.z + cM_rndFX(200.0f) - a_this->current.pos.z;
@@ -1609,7 +1609,7 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_KYORO2, 7.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 0;
-            i_this->mTimer[0] = cM_rndF(30.0f) + 60.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 60.0f);
         }
         break;
 
@@ -1620,11 +1620,11 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
                 i_this->mTargetAngleY = cM_atan2s(vec.x, vec.z) + -1000 + NREG_S(7);
             } else if (i_this->mDemoTimer > 30) {
                 i_this->mTargetAngleY = i_this->mPlayerAngle;
-                if (i_this->mDemoTimer == 31) {
+                if (i_this->mDemoTimer >= 31 && i_this->mDemoTimer - DELTA_TIME < 31) {
                     i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_NOTICE, -1);
                 }
             }
-        } else if (i_this->mDemoTimer == 110) {
+        } else if (i_this->mDemoTimer >= 110 && i_this->mDemoTimer - DELTA_TIME < 110) {
             anm_init(i_this, ANM_RUN, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 3;
             i_this->mDemoMode++;
@@ -1651,13 +1651,13 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         break;
 
     case 5:
-        if (frame == 15 + TREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(15 + TREG_S(7))) {
             fopAcM_setCarryNow(grass, FALSE);
             i_this->mIsHoldingGrass = true;
             i_this->mSound.startCreatureSound(Z2SE_AL_PICKUP_GRASS, 0, -1);
             i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_CALLING, -1);
         }
-        if (frame == 30 + TREG_S(8)) {
+        if (i_this->mpMorf->checkFrame(30 + TREG_S(8))) {
             i_this->mDemoMode++;
         }
         if (i_this->mpMorf->isStop()) {
@@ -1668,19 +1668,19 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         break;
 
     case 6:
-        if (i_this->mTimer[0] == 215) {
+        if (reachedThisTick(i_this->mTimer[0], 215)) {
             mDoAud_seStart(Z2SE_PLAY_REED_TOBIKUSA, NULL, 0, 0);
             i_this->mTimer[2] = 100;
         }
-        if (i_this->mTimer[0] == 140) {
+        if (reachedThisTick(i_this->mTimer[0], 140)) {
             i_this->mDemoMode++;
             i_this->mDemoTimer = 0;
         }
-        if (i_this->mTimer[0] == 100) {
+        if (reachedThisTick(i_this->mTimer[0], 100)) {
             mDoAud_seStart(Z2SE_PLAY_REED_TOBIKUSA, NULL, 0, 0);
             i_this->mTimer[2] = 100;
         }
-        if (i_this->mTimer[0] == 50) {
+        if (reachedThisTick(i_this->mTimer[0], 50)) {
             i_this->mMode = 7;
             i_this->mTimer[0] = 3;
             kargarok->mMode = 2;
@@ -1692,13 +1692,13 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         break;
 
     case 7:
-        if (i_this->mTimer[0] == 1) {
+        if (reachedThisTick(i_this->mTimer[0], 1)) {
             i_this->mDemoMode = 16;
             i_this->mDemoTimer = 0;
             anm_init(i_this, ANM_WAIT01, 7.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             Z2GetAudioMgr()->setBattleBgmOff(false);
         }
-        if (i_this->mDemoTimer == 309 + XREG_S(2)) {
+        if (i_this->mDemoTimer >= (309 + XREG_S(2)) && i_this->mDemoTimer - DELTA_TIME < (309 + XREG_S(2))) {
             anm_init(i_this, ANM_LOOKBACK, 10.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->mIsHoldingGrass = false;
             kargarok->mMode = 4;
@@ -1720,7 +1720,7 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         break;
 
     case 8:
-        if (i_this->mDemoTimer == 95) {
+        if (i_this->mDemoTimer >= 95 && i_this->mDemoTimer - DELTA_TIME < 95) {
             anm_init(i_this, ANM_RUN, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             vec = a_karg->current.pos - a_this->current.pos;
             i_this->mTargetAngleY = cM_atan2s(vec.x, vec.z);
@@ -1732,7 +1732,7 @@ static void e_rdy_tkusa(e_rdy_class* i_this) {
         break;
 
     case 9:
-        if (i_this->mDemoTimer == 10) {
+        if (i_this->mDemoTimer >= 10 && i_this->mDemoTimer - DELTA_TIME < 10) {
             anm_init(i_this, ANM_JUMP_A, 2.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_JUMP_RIDING, -1);
             i_this->mMode = 10;
@@ -1798,7 +1798,6 @@ static void e_rdy_yc_ride(e_rdy_class* i_this) {
         return;
     }
     kargarok = kargarok2;
-    int kargarok_frame = (int)kargarok->mpMorf->getFrame();
     if (i_this->mAnm != ANM_RHANGED && i_this->mAnm != ANM_RHANGED_BRASH
         && i_this->mAnm != ANM_RHANGED_BRASH2 && i_this->mAnm != ANM_RHANGED_DAMAGE)
     {
@@ -1818,22 +1817,22 @@ static void e_rdy_yc_ride(e_rdy_class* i_this) {
         } else if (kargarok->mAnm == e_yc_class::ANM_FLY_GLIDE && i_this->mAnm != ANM_RFLY_GLIDE) {
             anm_init(i_this, ANM_RFLY_GLIDE, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mpMorf->setFrame(kargarok->mpMorf->getFrame());
-        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED && kargarok_frame == 1) {
+        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED && kargarok->mpMorf->checkFrame(1.0f)) {
             anm_init(i_this, ANM_RHANGED, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
         } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_WAIT
                                                             && i_this->mAnm != ANM_RHANGED_WAIT) {
             anm_init(i_this, ANM_RHANGED_WAIT, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mpMorf->setFrame(kargarok->mpMorf->getFrame());
-        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_DAMAGE && kargarok_frame == 1) {
+        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_DAMAGE && kargarok->mpMorf->checkFrame(1.0f)) {
             anm_init(i_this, ANM_RHANGED_DAMAGE, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
-        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_BRUSH && kargarok_frame == 1) {
+        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_BRUSH && kargarok->mpMorf->checkFrame(1.0f)) {
             anm_init(i_this, ANM_RHANGED_BRASH, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
-        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_BRUSH2 && kargarok_frame == 1) {
+        } else if (kargarok->mAnm == e_yc_class::ANM_HANGED_BRUSH2 && kargarok->mpMorf->checkFrame(1.0f)) {
             anm_init(i_this, ANM_RHANGED_BRASH2, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
         }
         if (i_this->mAnm == ANM_RHOVERING) {
             i_this->mMode = 1;
-            i_this->mTimer[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
         break;
 
@@ -1847,7 +1846,7 @@ static void e_rdy_yc_ride(e_rdy_class* i_this) {
         break;
 
     case 2:
-        if (frame == 14) {
+        if (i_this->mpMorf->checkFrame(14.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
         }
         if (i_this->mpMorf->isStop()) {
@@ -1871,7 +1870,7 @@ static void e_rdy_yc_ride(e_rdy_class* i_this) {
         if (frame <= 3 + XREG_S(5)) {
             i_this->mHasArrow = true;
         }
-        if (frame == 2 + XREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(2 + XREG_S(7))) {
             i_this->mArrowFired = true;
         }
         if (i_this->mpMorf->isStop()) {
@@ -1881,7 +1880,7 @@ static void e_rdy_yc_ride(e_rdy_class* i_this) {
                     (J3DAnmTransform*)dComIfG_getObjectRes(i_this->mpArcName, 9),
                     J3DFrameCtrl::EMode_NONE, 5.0f, 1.0f, 0.0f, -1.0f);
                 i_this->mMode = 2;
-                i_this->mTimer[1] = cM_rndF(30.0f) + 20.0f;
+                i_this->mTimer[1] = (s16)(cM_rndF(30.0f) + 20.0f);
             } else {
                 i_this->mMode = 0;
             }
@@ -1916,7 +1915,7 @@ static void e_rdy_bomb_action(e_rdy_class* i_this) {
     case 0:
         i_this->mMode = 1;
         anm_init(i_this, ANM_WAIT01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-        i_this->mTimer[1] = cM_rndF(10.0f) + 10.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(10.0f) + 10.0f);
         // fallthrough
 
     case 1:
@@ -1975,7 +1974,7 @@ static void e_rdy_bomb_action(e_rdy_class* i_this) {
             vec2 += a_this->current.pos;
             cLib_addCalc2(&bomb->current.pos.x, vec2.x, 1.0f, 15.0f);
             cLib_addCalc2(&bomb->current.pos.z, vec2.z, 1.0f, 15.0f);
-            if ((int)i_this->mpMorf->getFrame() == 10) {
+            if (i_this->mpMorf->checkFrame(10.0f)) {
                 bomb->speedF = 30.0f;
                 bomb->speed.y = 30.0f;
                 bomb->current.angle.y = a_this->shape_angle.y;
@@ -2182,7 +2181,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
             }
         } else {
             cLib_addCalcAngleS2(&i_this->field_0xadc.x, -0x4000, 1, BREG_S(4) + 0x300);
-            a_this->current.angle.y += i_this->field_0xac6;
+            a_this->current.angle.y += (s16)(i_this->field_0xac6 * DELTA_TIME);
             a_this->shape_angle.y = a_this->current.angle.y;
             if (i_this->field_0xadc.x <= -0x3000 && i_this->mAcch.ChkGroundHit()) {
                 i_this->field_0xaee = 10;
@@ -2223,7 +2222,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
         break;
 
     case 2:
-        a_this->current.angle.y += i_this->field_0xac6;
+        a_this->current.angle.y += (s16)(i_this->field_0xac6 * DELTA_TIME);
         a_this->shape_angle.y = a_this->current.angle.y;
         cLib_addCalcAngleS2(&i_this->field_0xadc.x, -0x4000, 1, BREG_S(4) + 0x300);
         if (i_this->mAcch.ChkGroundHit()) {
@@ -2242,7 +2241,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
             if (!i_this->mIsUpsideDown) {
                 angle_y = (s16)i_this->field_0xadc.y;
                 for (int i = 0; i < 4; i++) {
-                    i_this->field_0xba2[i] = cM_rndF(10.0f);
+                    i_this->field_0xba2[i] = (s16)cM_rndF(10.0f);
                 }
             } else {
                 angle_y = i_this->field_0xadc.y + 0x8000;
@@ -2252,7 +2251,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
                 i_this->mTimer[0] = 80;
                 i_this->mTimer[1] = 55;
             } else {
-                i_this->mTimer[0] = cM_rndF(10.0f) + 60.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 60.0f);
                 i_this->mTimer[1] = 35;
             }
             i_this->mMode = 3;
@@ -2264,7 +2263,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
     case 3:
         if (body_gake(i_this)) {
             i_this->field_0xabc = -20.0f + VREG_F(8);
-            ANGLE_SUB(i_this->field_0xadc.x, VREG_S(7) + 0x300);
+            ANGLE_SUB(i_this->field_0xadc.x, (int)((VREG_S(7) + 0x300) * DELTA_TIME));
         }
         if (a_this->health <= 0 && i_this->mTimer[1] == 0) {
             rd_disappear(i_this);
@@ -2333,7 +2332,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
 
     case 21:
         if (i_this->mTimer[0] == 0) {
-            i_this->mTimer[0] = cM_rndF(20.0f) + 20.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 20.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 22;
         }
@@ -2344,7 +2343,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             i_this->mAction = ACT_NORMAL;
             i_this->mMode = 0;
-            i_this->mTimer[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         break;
@@ -2361,7 +2360,7 @@ static void e_rdy_damage(e_rdy_class* i_this) {
                 anm_init(i_this, ANM_DIEB_UP, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             }
             i_this->mTimer[0] = 10;
-        } else if (i_this->mTimer[1] == 1) {
+        } else if (reachedThisTick(i_this->mTimer[1], 1)) {
             e_this->onWolfDownPullEndFlg();
             e_this->offCutDownHitFlg();
             a_this->health = 0;
@@ -2389,9 +2388,9 @@ static void e_rdy_damage(e_rdy_class* i_this) {
     }
 
     if (i_this->field_0xbac != 0) {
-        i_this->field_0xbac--;
+        i_this->field_0xbac = countDown(i_this->field_0xbac);
         i_this->field_0xbaa = i_this->field_0xbac *
-                              cM_ssin(i_this->field_0xbac * (0x3800 + TREG_S(9))) *
+                              cM_ssin((s16)(int)(i_this->field_0xbac * (0x3800 + TREG_S(9)))) *
                               (100.0f + TREG_F(5));
     }
 }
@@ -2431,7 +2430,7 @@ static void* s_bikkuri_sub(void* i_proc, void* i_this) {
             if (delta.abs() < 350.0f + KREG_F(11)) {
                 anm_init((e_rdy_class*)i_proc, ANM_KYORO2, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.3f);
                 ((e_rdy_class*)i_proc)->mMode = 3;
-                ((e_rdy_class*)i_proc)->mTimer[0] = cM_rndF(20.0f) + 40.0f;
+                ((e_rdy_class*)i_proc)->mTimer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             }
         }
     }
@@ -2539,14 +2538,14 @@ static void e_rdy_stand(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 1;
-            i_this->mTimer[0] = cM_rndF(40.0f) + 60.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
         }
         break;
 
     case 1:
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             i_this->mMode = 0;
         }
         break;
@@ -2555,14 +2554,14 @@ static void e_rdy_stand(e_rdy_class* i_this) {
     f32 dist = i_this->mPlayerCheckDist;
     s16 angle = 0x4000;
     BOOL bVar1 = FALSE;
-    if (i_this->field_0xa71 == 1 || S_find != 0) {
-        if (i_this->field_0xa71 == 1) {
+    if (reachedThisTick(i_this->field_0xa71, 1) || S_find != 0) {
+        if (reachedThisTick(i_this->field_0xa71, 1)) {
             bVar1 = TRUE;
         }
         dist = 10000.0f;
         angle = 0x7fff;
     }
-    if (((i_this->mCounter & 7) == 0 || bVar1) && pl_check(i_this, dist, angle)
+    if ((crossedEvery(i_this->mCounter, 8.0f) || bVar1) && pl_check(i_this, dist, angle)
         && i_this->mWeaponType == WEAPON_CLUB)
     {
         i_this->mAction = ACT_FIGHT_RUN;
@@ -2577,8 +2576,8 @@ static s8 e_rdy_bow3(e_rdy_class* i_this) {
         && fpcM_Search(s_command3_sub, i_this) == NULL)
     {
         i_this->mMode = 5;
-        i_this->mTimer[1] = cM_rndF(20.0f) + 40.0f;
-        i_this->mTimer[0] = cM_rndF(20.0f) + 80.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(20.0f) + 40.0f);
+        i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 80.0f);
     }
     cXyz unused1, unused2;
 
@@ -2604,10 +2603,10 @@ static s8 e_rdy_bow3(e_rdy_class* i_this) {
         break;
 
     case 5:
-        if (i_this->mTimer[1] == 1) {
+        if (reachedThisTick(i_this->mTimer[1], 1)) {
             anm_init(i_this, ANM_KYORO2, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.3f);
         }
-        if (i_this->mTimer[0] == 10) {
+        if (reachedThisTick(i_this->mTimer[0], 10)) {
             anm_init(i_this, ANM_WAIT01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         if (i_this->mTimer[0] == 0) {
@@ -2632,12 +2631,12 @@ static s8 e_rdy_bow3(e_rdy_class* i_this) {
         if (frame >= 10) {
             i_this->mHasArrow = true;
         }
-        if (frame == 20) {
+        if (i_this->mpMorf->checkFrame(20.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
         }
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_SHOOT_WAIT, 4.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             i_this->mMode = 12;
         }
         break;
@@ -2658,7 +2657,7 @@ static s8 e_rdy_bow3(e_rdy_class* i_this) {
             i_this->mHasArrow = true;
             i_this->field_0xa98 = 4;
         }
-        if (frame == 2 + XREG_S(7)) {
+        if (i_this->mpMorf->checkFrame(2 + XREG_S(7))) {
             i_this->mArrowFired = true;
         }
         if (i_this->mpMorf->isStop()) {
@@ -2684,7 +2683,7 @@ static void* s_command2_sub(void* i_proc, void* i_this) {
     UNUSED(i_this);
     if (fopAcM_IsActor(i_proc) && fopAcM_GetName(i_proc) == fpcNm_E_RDY_e) {
         if (((e_rdy_class*)i_proc)->mAction == ACT_BOW3 && ((e_rdy_class*)i_proc)->mMode < 10) {
-            ((e_rdy_class*)i_proc)->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            ((e_rdy_class*)i_proc)->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             ((e_rdy_class*)i_proc)->mMode = 10;
         }
     }
@@ -2722,7 +2721,7 @@ static void e_rdy_commander(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mMode = 2;
-            i_this->mTimer[0] = cM_rndF(40.0f) + 60.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
         }
         break;
 
@@ -2730,7 +2729,7 @@ static void e_rdy_commander(e_rdy_class* i_this) {
         bVar1 = true;
         if (i_this->mTimer[0] == 0) {
             anm_init(i_this, ANM_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             i_this->mMode = 1;
         }
         break;
@@ -2757,7 +2756,7 @@ static void e_rdy_commander(e_rdy_class* i_this) {
 
     case 7:
         turn_to_player = true;
-        if (i_this->mTimer[0] == 1) {
+        if (reachedThisTick(i_this->mTimer[0], 1)) {
             fpcM_Search(s_command2_sub, i_this);
         }
         if (i_this->mTimer[0] == 0 && i_this->mpMorf->isStop()) {
@@ -2787,7 +2786,7 @@ static void e_rdy_commander(e_rdy_class* i_this) {
         if (i_this->mpMorf->isStop()) {
             if (i_this->mTimer[1] == 0) {
                 anm_init(i_this, ANM_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-                i_this->mTimer[0] = cM_rndF(30.0f) + 30.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                 i_this->mMode = 1;
             } else {
                 i_this->mMode = 10;
@@ -2817,7 +2816,7 @@ static void e_rdy_excite(e_rdy_class* i_this) {
     case 0:
         anm_init(i_this, ANM_WAIT01, 4.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimer[0] = cM_rndF(20.0f) + 20.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 20.0f);
         i_this->mTargetAngleY = a_this->current.angle.y;
         i_this->field_0x5bc = S_find_pos;
         break;
@@ -2829,12 +2828,12 @@ static void e_rdy_excite(e_rdy_class* i_this) {
             if (i_this->field_0x1365) {
                 i_this->mMode = 3;
                 anm_init(i_this, ANM_KYORO2, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.3f);
-                i_this->mTimer[0] = cM_rndF(20.0f) + 40.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             } else {
                 i_this->mMode = 2;
                 anm_init(i_this, ANM_RUN, 2.0f, J3DFrameCtrl::EMode_LOOP,
                          cM_rndFX(0.05f) + 1.0f);
-                i_this->mTimer[0] = cM_rndF(15.0f) + 30.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(15.0f) + 30.0f);
             }
             vec = i_this->field_0x5bc - a_this->current.pos;
             i_this->mTargetAngleY = (s16)cM_atan2s(vec.x, vec.z);
@@ -2849,7 +2848,7 @@ static void e_rdy_excite(e_rdy_class* i_this) {
         if (i_this->mTimer[0] == 0 || move_gake_check(i_this, 100.0f) || vec.abs() < 100.0f) {
             i_this->mMode = 3;
             anm_init(i_this, ANM_KYORO2, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.3f);
-            i_this->mTimer[0] = cM_rndF(20.0f) + 40.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
         }
         break;
 
@@ -2942,7 +2941,7 @@ static void e_rdy_jyunkai(e_rdy_class* i_this) {
                 i_this->mPathIndex = 1;
             }
             i_this->mMode = 2;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         break;
@@ -2983,8 +2982,8 @@ static void e_rdy_jyunkai(e_rdy_class* i_this) {
 
     f32 check_dist = i_this->mPlayerCheckDist;
     BOOL bVar1 = FALSE;
-    if (i_this->field_0xa71 == 1 || S_find != 0) {
-        if (i_this->field_0xa71 == 1) {
+    if (reachedThisTick(i_this->field_0xa71, 1) || S_find != 0) {
+        if (reachedThisTick(i_this->field_0xa71, 1)) {
             bVar1 = TRUE;
         }
         check_dist = 10000.0f;
@@ -2994,9 +2993,9 @@ static void e_rdy_jyunkai(e_rdy_class* i_this) {
     if (i_this->mMode < 10) {
         if (bVar1) {
             i_this->mMode = 2;
-            i_this->mTimer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             anm_init(i_this, ANM_KYORO2, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-        } else if ((i_this->mCounter & 7) == 0 && pl_check(i_this, check_dist, check_angle)) {
+        } else if (crossedEvery(i_this->mCounter, 8.0f) && pl_check(i_this, check_dist, check_angle)) {
             if (S_find == 0) {
                 i_this->mMode = 10;
             } else {
@@ -3381,8 +3380,8 @@ static void action(e_rdy_class* i_this) {
         MtxPosition(&vec1, &vec2);
         a_this->speed.x = vec2.x;
         a_this->speed.z = vec2.z;
-        a_this->current.pos += a_this->speed;
-        a_this->speed.y += a_this->gravity;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
+        a_this->speed.y += a_this->gravity * DELTA_TIME;
         if (a_this->speed.y < -100.0f) {
             a_this->speed.y = -100.0f;
         }
@@ -3400,7 +3399,7 @@ static void action(e_rdy_class* i_this) {
             vec1.z = -i_this->mKnockback;
             cMtx_YrotS(*calc_mtx, i_this->mHitDirection);
             MtxPosition(&vec1, &vec2);
-            a_this->current.pos += vec2;
+            a_this->current.pos += vec2 * DELTA_TIME;
             cLib_addCalc0(&i_this->mKnockback, 1.0f, TREG_F(12) + 7.0f);
         }
 
@@ -3430,15 +3429,15 @@ static void action(e_rdy_class* i_this) {
             vec1.y = 0.0f;
             vec1.z = 20.0f + TREG_F(3);
             MtxPosition(&vec1, &vec2);
-            a_this->current.pos += vec2;
+            a_this->current.pos += vec2 * DELTA_TIME;
             vec1 = i_this->mKargarokPos - a_this->current.pos;
             if (vec1.abs() < 30.0f || i_this->mTimer[3] == 0) {
                 i_this->mRideState = 2;
             }
             cLib_addCalcAngleS2(&a_this->current.angle.y, a_karg->shape_angle.y, 4, 0x800);
         }
-        i_this->mJumpHeight += i_this->mJumpSpeed;
-        i_this->mJumpSpeed -= 4.5f + TREG_F(5);
+        i_this->mJumpHeight += i_this->mJumpSpeed * DELTA_TIME;
+        i_this->mJumpSpeed -= (4.5f + TREG_F(5)) * DELTA_TIME;
         if (i_this->mJumpHeight <= 0.0f) {
             i_this->mJumpHeight = 0.0f;
             i_this->mJumpSpeed = 0.0f;
@@ -3494,7 +3493,7 @@ static void action(e_rdy_class* i_this) {
             }
             cLib_addCalcAngleS2(&i_this->field_0xa9a, ang_diff_y, 2, sVar15);
         } else if (i_this->field_0xa98 == 5) {
-            if ((i_this->mCounter & 0xf) == 0 && cM_rndF2(1.0f) < 0.3f) {
+            if (crossedEvery(i_this->mCounter, 16.0f) && cM_rndF2(1.0f) < 0.3f) {
                 i_this->field_0xaa0 = cM_rndFX2(2000.0f);
             }
         } else {
@@ -3527,15 +3526,15 @@ static void action(e_rdy_class* i_this) {
 
     if (fabsf(i_this->field_0xafc) > 1.0f) {
         i_this->field_0xb44[1].x = i_this->field_0xafc * cM_scos(i_this->field_0xb00) * (70.0f + BREG_F(0));
-        i_this->field_0xb44[2].x += i_this->field_0xb44[1].x;
+        i_this->field_0xb44[2].x += (s16)(i_this->field_0xb44[1].x * DELTA_TIME);
         cLib_addCalc0(&i_this->field_0xafc, 1.0f, 3.0f + BREG_F(1));
-        ANGLE_ADD(i_this->field_0xb00, 4000 + BREG_S(0));
+        ANGLE_ADD(i_this->field_0xb00, (int)((4000 + BREG_S(0)) * DELTA_TIME));
     }
 
     if (fabsf(i_this->field_0xaf4) > 1.0f) {
         i_this->field_0xb44[0].x = i_this->field_0xaf4 * cM_scos(i_this->field_0xaf8) * (70.0f + BREG_F(2));
         cLib_addCalc0(&i_this->field_0xaf4, 1.0f, 3.0f + BREG_F(3));
-        ANGLE_ADD(i_this->field_0xaf8, 4000 + BREG_S(1));
+        ANGLE_ADD(i_this->field_0xaf8, (int)((4000 + BREG_S(1)) * DELTA_TIME));
     }
 
     if (a_this->speed.y < 0.0f && i_this->mAcch.ChkGroundHit()) {
@@ -3600,14 +3599,14 @@ static void action(e_rdy_class* i_this) {
                 }
                 cLib_addCalcAngleS2(&i_this->field_0xb44[i].y, 0, 1, spd);
             } else {
-                i_this->field_0xba2[i - 3]--;
+                i_this->field_0xba2[i - 3] = countDown(i_this->field_0xba2[i - 3]);
             }
         } else {
             i_this->field_0xb44[i].y = 0;
         }
         if (i >= 3) {
             i_this->field_0xb8c[i] =
-                i_this->field_0xb88 * cM_scos(i_this->mCounter * (BREG_S(0) + 4000) + i * (BREG_S(1) + 20000));
+                i_this->field_0xb88 * cM_scos((s16)((int)(i_this->mCounter * (BREG_S(0) + 4000)) + i * (BREG_S(1) + 20000)));
         }
     }
     cLib_addCalc0(&i_this->field_0xb88, 1.0f, 100.0f + BREG_F(11));
@@ -3619,7 +3618,7 @@ static void action(e_rdy_class* i_this) {
     s16 sVar11 = 0;
     s16 sVar12 = 0;
     if (i_this->field_0xaee != 0) {
-        i_this->field_0xaee--;
+        i_this->field_0xaee = countDown(i_this->field_0xaee);
         if (i_this->field_0xadc.x != 0) {
             Vec gnd_pos2;
             cXyz gnd_pos;
@@ -3683,7 +3682,7 @@ static void action(e_rdy_class* i_this) {
                 vec4.y = 0.0f;
                 vec4.z = 50.0f + TREG_F(11);
                 MtxPosition(&vec4, &vec2);
-                a_this->current.pos += vec2;
+                a_this->current.pos += vec2 * DELTA_TIME;
             }
 
             i_this->field_0xae8.x = sVar12;
@@ -3694,7 +3693,7 @@ static void action(e_rdy_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0xae2.z, i_this->field_0xae8.z, 1, 0x400);
 
     if (i_this->mParticleTimer != 0) {
-        i_this->mParticleTimer--;
+        i_this->mParticleTimer = countDown(i_this->mParticleTimer);
         if (i_this->mParticleTimer == 0) {
             dComIfGp_particle_set(0x15e, &a_this->eyePos, &a_this->shape_angle, NULL);
         }
@@ -3844,7 +3843,8 @@ static void demo_camera(e_rdy_class* i_this) {
             daPy_getPlayerActorClass()->setThrowDamage(a_this->shape_angle.y, 40.0f, KREG_F(14), 2, 1, 0);
             daPy_getPlayerActorClass()->changeDemoMode(1, 0, 0, 0);
         }
-        if (i_this->mDemoMode == 4 && i_this->mDemoTimer == 70 + JREG_S(7)) {
+        if (i_this->mDemoMode == 4 && i_this->mDemoTimer >= (70 + JREG_S(7))
+            && i_this->mDemoTimer - DELTA_TIME < (70 + JREG_S(7))) {
             cVar13 = 1;
         }
         break;
@@ -3887,7 +3887,7 @@ static void demo_camera(e_rdy_class* i_this) {
         cLib_addCalc2(&i_this->mCamEye.x, vec4.x, 0.1f, 50.0f);
         cLib_addCalc2(&i_this->mCamEye.y, vec4.y, 0.1f, 50.0f);
         cLib_addCalc2(&i_this->mCamEye.z, vec4.z, 0.1f, 50.0f);
-        if (i_this->mDemoTimer == 170) {
+        if (i_this->mDemoTimer >= 170 && i_this->mDemoTimer - DELTA_TIME < 170) {
             cVar13 = 1;
             player_camera->mCamera.Reset(i_this->mCamCenter, i_this->mCamEye);
             dComIfGs_offOneZoneSwitch(1, -1);
@@ -3922,7 +3922,7 @@ static void demo_camera(e_rdy_class* i_this) {
             i_this->mCamCenter.set(-102677.0f, -23375.0f, 38866.0f);
             i_this->mCamEye.set(-102392.0f, -23393.0f, 39031.0f);
         }
-        if (i_this->mDemoTimer != 85) {
+        if (i_this->mDemoTimer < 85) {
             break;
         }
         i_this->mDemoMode = 12;
@@ -3988,7 +3988,7 @@ static void demo_camera(e_rdy_class* i_this) {
         MtxPosition(&vec1, &i_this->mCamCenter);
         i_this->mCamCenter += a_karg->current.pos;
         i_this->mCamEye = a_karg->current.pos;
-        if (i_this->mDemoTimer == 80) {
+        if (i_this->mDemoTimer >= 80 && i_this->mDemoTimer - DELTA_TIME < 80) {
             kargarok->mMode = 3;
             i_this->mCamBankPhase = 80;
         }
@@ -4037,7 +4037,7 @@ static void demo_camera(e_rdy_class* i_this) {
             cLib_addCalc2(&i_this->mCamEye.z, vec4.z, 0.1f, i_this->mCamSpeed * 10.0f);
             cLib_addCalc2(&i_this->mCamSpeed, 1.0f, 1.0f, 0.02f);
         }
-        if (i_this->mDemoTimer == 150) {
+        if (i_this->mDemoTimer >= 150 && i_this->mDemoTimer - DELTA_TIME < 150) {
             i_this->mAction = ACT_YC_RIDE;
             i_this->mMode = 0;
             kargarok->mAction = e_yc_class::ACT_HOVERING;
@@ -4074,16 +4074,16 @@ static void demo_camera(e_rdy_class* i_this) {
         vec2.set(-93705.0f, -5951.0f, 42867.0f);
         player->setPlayerPosAndAngle(&vec2, 0, 0);
         if (i_this->mDemoTimer >= 30) {
-            if (i_this->mDemoTimer == 30) {
+            if (i_this->mDemoTimer >= 30 && i_this->mDemoTimer - DELTA_TIME < 30) {
                 i_this->mMsgFlow.init(a_this, 0x7d1, 0, NULL);
             }
-            if (i_this->mDemoTimer == 50) {
+            if (i_this->mDemoTimer >= 50 && i_this->mDemoTimer - DELTA_TIME < 50) {
                 dComIfGp_getEvent()->startCheckSkipEdge(a_this);
             }
-            if (i_this->mDemoTimer == 55) {
+            if (i_this->mDemoTimer >= 55 && i_this->mDemoTimer - DELTA_TIME < 55) {
                 daPy_getPlayerActorClass()->changeDemoMode(1, 4, 0, 0);
             }
-            if (i_this->mDemoTimer == 130) {
+            if (i_this->mDemoTimer >= 130 && i_this->mDemoTimer - DELTA_TIME < 130) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x35, 0, 0, 0);
             }
             if (i_this->mMsgFlow.doFlow(a_this, NULL, 0)) {
@@ -4098,11 +4098,11 @@ static void demo_camera(e_rdy_class* i_this) {
         break;
 
     case 22:
-        if (i_this->mDemoTimer == 50) {
+        if (i_this->mDemoTimer >= 50 && i_this->mDemoTimer - DELTA_TIME < 50) {
             daPy_getPlayerActorClass()->changeDemoMode(0x17, 0, 0, 0);
         }
         if (i_this->mDemoTimer >= 70) {
-            if (i_this->mDemoTimer == 70) {
+            if (i_this->mDemoTimer >= 70 && i_this->mDemoTimer - DELTA_TIME < 70) {
                 i_this->mCamCenter.set(-93860.0f, -5786.0f, 42701.0f);
                 i_this->mCamEye.set(-93644.0f, -5908.0f, 43016.0f);
             }
@@ -4110,7 +4110,7 @@ static void demo_camera(e_rdy_class* i_this) {
                 cLib_addCalc2(&i_this->mCamFovy, 40.0f, 0.5f, 5.0f);
             }
         }
-        if (i_this->mDemoTimer == 110) {
+        if (i_this->mDemoTimer >= 110 && i_this->mDemoTimer - DELTA_TIME < 110) {
             i_this->mCamCenter.set(-93614.0f, -5879.0f, 43003.0f);
             i_this->mCamEye.set(-93593.0f, -5871.0f, 42603.0f);
             i_this->mCamFovy = 55.0f;
@@ -4120,11 +4120,11 @@ static void demo_camera(e_rdy_class* i_this) {
         break;
 
     case 23:
-        if (i_this->mDemoTimer == 10) {
+        if (i_this->mDemoTimer >= 10 && i_this->mDemoTimer - DELTA_TIME < 10) {
             i_this->mMode = 3;
             a_this->speed.y = 35.0f + KREG_F(17);
         }
-        if (i_this->mDemoTimer == 40) {
+        if (i_this->mDemoTimer >= 40 && i_this->mDemoTimer - DELTA_TIME < 40) {
             i_this->mCamCenterTarget.set(-93660.0f, -5873.0f, 49831.0f);
             i_this->mCamEyeTarget.set(-93551.0f, -5926.0f, 49449.0f);
             i_this->mCamEyeSpeed.x = fabsf(i_this->mCamEyeTarget.x - i_this->mCamEye.x);
@@ -4142,10 +4142,10 @@ static void demo_camera(e_rdy_class* i_this) {
     case 24:
         i_this->mCamSpeed = 0.05f;
         cam_3d_morf(i_this, 0.5f);
-        if (i_this->mDemoTimer == 50) {
+        if (i_this->mDemoTimer >= 50 && i_this->mDemoTimer - DELTA_TIME < 50) {
             i_this->mMode = 4;
         }
-        if (i_this->mDemoTimer != 135) {
+        if (i_this->mDemoTimer < 135) {
             break;
         }
         i_this->mDemoMode = 25;
@@ -4155,7 +4155,7 @@ static void demo_camera(e_rdy_class* i_this) {
     case 25:
         i_this->mCamEye.set(-92666.0f, -5540.0f, 43878.0f);
         cVar12 = 1;
-        if (i_this->mDemoTimer != 100) {
+        if (i_this->mDemoTimer < 100) {
             break;
         }
         i_this->mDemoMode = 26;
@@ -4182,7 +4182,7 @@ static void demo_camera(e_rdy_class* i_this) {
         cLib_addCalc2(&i_this->mCamEyeSpeed.y, 50.0f, 1.0f, 0.5f);
         cLib_addCalc2(&i_this->mCamEye.x, -92006.0f, 0.05f, i_this->mCamEyeSpeed.x);
         cLib_addCalc2(&i_this->mCamEyeSpeed.x, 50.0f, 1.0f, 0.5f);
-        if (i_this->mDemoTimer != 115) {
+        if (i_this->mDemoTimer < 115) {
             break;
         }
         i_this->mDemoMode = 28;
@@ -4197,7 +4197,7 @@ static void demo_camera(e_rdy_class* i_this) {
     case 28:
         i_this->mCamCenter.set(-93660.0f, -5873.0f, 49831.0f);
         i_this->mCamEye.set(-93551.0f, -5926.0f, 49449.0f);
-        if (i_this->mDemoTimer == 80) {
+        if (i_this->mDemoTimer >= 80 && i_this->mDemoTimer - DELTA_TIME < 80) {
             i_this->mDemoMode = 29;
             i_this->mDemoTimer = 0;
         }
@@ -4206,7 +4206,7 @@ static void demo_camera(e_rdy_class* i_this) {
     case 29:
         i_this->mCamCenter.set(-92787.0f, -5256.0f, 46550.0f);
         i_this->mCamEye.set(-92609.0f, -5139.0f, 46210.0f);
-        if (i_this->mDemoTimer == 115) {
+        if (i_this->mDemoTimer >= 115 && i_this->mDemoTimer - DELTA_TIME < 115) {
             i_this->mDemoMode = 30;
             i_this->mDemoTimer = 0;
             i_this->field_0x13d4 = NREG_S(1) - 0x2000;
@@ -4214,7 +4214,7 @@ static void demo_camera(e_rdy_class* i_this) {
         break;
 
     case 30:
-        cMtx_YrotS(*calc_mtx, i_this->field_0x13d4);
+        cMtx_YrotS(*calc_mtx, (s16)i_this->field_0x13d4);
         vec1.x = 0.0f;
         vec1.y = 150.0f + NREG_F(8);
         vec1.z = 400.0f + NREG_F(9);
@@ -4222,9 +4222,9 @@ static void demo_camera(e_rdy_class* i_this) {
         i_this->mCamEye += player->current.pos;
         i_this->mCamCenter = player->current.pos;
         i_this->mCamCenter.y += 100.0f + NREG_F(10);
-        ANGLE_ADD(i_this->field_0x13d4, 230 + NREG_S(2));
+        i_this->field_0x13d4 = wrapAngle(i_this->field_0x13d4 + (230 + NREG_S(2)) * DELTA_TIME);
         if (i_this->mDemoTimer >= 30) {
-            if (i_this->mDemoTimer == 30) {
+            if (i_this->mDemoTimer >= 30 && i_this->mDemoTimer - DELTA_TIME < 30) {
                 i_this->mMsgFlow.init(a_this, 0x7d1, 0, NULL);
             }
             if (i_this->mMsgFlow.doFlow(a_this, NULL, 0)) {
@@ -4326,10 +4326,10 @@ static void demo_camera(e_rdy_class* i_this) {
     }
 
     if (i_this->mDemoMode > 0) {
-        s16 bank = -i_this->mCamBank * cM_scos(i_this->mCamBankPhase * (600 + AREG_S(5)));
+        s16 bank = -i_this->mCamBank * cM_scos((s16)(int)(i_this->mCamBankPhase * (600 + AREG_S(5))));
         player_camera->mCamera.Set(i_this->mCamCenter, i_this->mCamEye, bank, i_this->mCamFovy);
-        i_this->mDemoTimer++;
-        i_this->mCamBankPhase++;
+        i_this->mDemoTimer += DELTA_TIME;
+        i_this->mCamBankPhase = wrapAngle(i_this->mCamBankPhase + DELTA_TIME);
     }
 }
 
@@ -4354,7 +4354,7 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
     }
 
     if (i_this->mKargarokDeleteTimer != 0) {
-        i_this->mKargarokDeleteTimer--;
+        i_this->mKargarokDeleteTimer = countDown(i_this->mKargarokDeleteTimer);
         if (i_this->mKargarokDeleteTimer == 0) {
             daKago_c* kago = (daKago_c*)fopAcM_SearchByName(fpcNm_KAGO_e);
             kago->setEvent2();
@@ -4365,8 +4365,8 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
     }
 
     if (i_this->mFadeTimer != 0) {
-        --i_this->mFadeTimer;
-        if (i_this->mFadeTimer == 20) {
+        i_this->mFadeTimer = countDown(i_this->mFadeTimer);
+        if (reachedThisTick(i_this->mFadeTimer, 20)) {
             mDoGph_gInf_c::fadeIn(0.05f, g_blackColor);
         }
         if (i_this->mFadeTimer == 0) {
@@ -4376,35 +4376,24 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
 
     cXyz vec1, vec2, vec3;
 
-    if (S_find != 0) {
-        S_find--;
+    S_find = countDown(S_find);
+    i_this->mCounter += DELTA_TIME;
+    if (i_this->mCounter >= 65536.0f) {
+        i_this->mCounter -= 65536.0f;
     }
-    i_this->mCounter++;
     i_this->mDrawEyeModel = l_HIO.mDrawEyeModel;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
-    if (i_this->mIFrameTimer != 0) {
-        i_this->mIFrameTimer--;
-    }
-    if (i_this->field_0xbc0 != 0) {
-        i_this->field_0xbc0--;
-    }
-    if (i_this->field_0xa6c != 0) {
-        i_this->field_0xa6c--;
-    }
-    if (i_this->field_0xa6e != 0) {
-        i_this->field_0xa6e--;
-    }
+    i_this->mIFrameTimer = countDown(i_this->mIFrameTimer);
+    i_this->field_0xbc0 = countDown(i_this->field_0xbc0);
+    i_this->field_0xa6c = countDown(i_this->field_0xa6c);
+    i_this->field_0xa6e = countDown(i_this->field_0xa6e);
 
     if (fopAcM_otoCheck(a_this, 1000.0f) || daPy_getPlayerActorClass()->checkWolfBark()) {
-        i_this->field_0xa71 = cM_rndF(10.0f) + 10.0f;
+        i_this->field_0xa71 = (s16)(cM_rndF(10.0f) + 10.0f);
     }
-    if (i_this->field_0xa71 != 0) {
-        i_this->field_0xa71--;
-    }
+    i_this->field_0xa71 = countDown(i_this->field_0xa71);
 
     i_this->mHasArrow = false;
     i_this->mCollisionEnabled = true;
@@ -4458,17 +4447,20 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
     J3DModel* model = i_this->mpMorf->getModel();
     model->setBaseTRMtx(mDoMtx_stack_c::get());
 
+    int prevFrame = (int)i_this->mpMorf->getFrame();
     i_this->mpMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
     int frame = i_this->mpMorf->getFrame();
-    if (i_this->mAnm == ANM_RUN && (frame == 1 || frame == 10)) {
+    bool frameChanged = frame != prevFrame;
+    if (frameChanged && i_this->mAnm == ANM_RUN && (frame == 1 || frame == 10)) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_RUNNING_BREATH, -1);
     }
-    if (i_this->mAnm == ANM_KYORO2 && (frame == 5 || frame == 26)) {
+    if (frameChanged && i_this->mAnm == ANM_KYORO2 && (frame == 5 || frame == 26)) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_RUNNING_BREATH, -1);
     }
-    if ((i_this->mAnm == ANM_SHOOT_READY && frame == 10)
-        || (i_this->mAnm == ANM_RSHOOT_READY && frame == 5)
-        || (i_this->mAnm == ANM_ARMAMENT && frame == 10))
+    if (frameChanged
+        && ((i_this->mAnm == ANM_SHOOT_READY && frame == 10)
+            || (i_this->mAnm == ANM_RSHOOT_READY && frame == 5)
+            || (i_this->mAnm == ANM_ARMAMENT && frame == 10)))
     {
         i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_READY_WEAPON, -1);
     }
@@ -4630,11 +4622,9 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
 
     if (i_this->mWeaponType >= WEAPON_BOW) {
         J3DModel* model_ptr = i_this->mpMorf->getModel();
-        if (i_this->mBowRotationTimer != 0) {
-            i_this->mBowRotationTimer--;
-        }
+        i_this->mBowRotationTimer = countDown(i_this->mBowRotationTimer);
         i_this->mBowRotation = i_this->mBowRotationTimer
-                                * cM_ssin(i_this->mBowRotationTimer * (TREG_S(9) + 0x7800)) * (TREG_F(5) + 100.0f);
+                                * cM_ssin((s16)(int)(i_this->mBowRotationTimer * (TREG_S(9) + 0x7800))) * (TREG_F(5) + 100.0f);
 
         model_ptr = i_this->mpBowMorf->getModel();
         if (!i_this->field_0x5bb) {
@@ -4719,7 +4709,7 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
             if (tmp > 400) {
                 tmp = 400;
             }
-            ang_y = (i_this->mCounter & 1) * tmp * 2 - tmp;
+            ang_y = ((int)i_this->mCounter & 1) * tmp * 2 - tmp;
         }
         MTXCopy(i_this->mpMorf->getModel()->getAnmMtx(JNT_HAND_R), *calc_mtx);
         MtxTrans(20.0f + NREG_F(0), 5.0f + NREG_F(1), -10.0f + NREG_F(2), 1);
