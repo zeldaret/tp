@@ -25,6 +25,10 @@ inline bool reachedThisTick(float timer, float mark) {
     return timer <= mark && timer + DELTA_TIME > mark;
 }
 
+inline bool passedThisTick(float counter, float mark) {
+    return counter >= mark && counter - DELTA_TIME < mark;
+}
+
 inline bool crossedEvery(float counter, float interval) {
     return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
 }
