@@ -174,9 +174,12 @@ void daObjLndRope_c::setNormalRopePos() {
     cXyz* current = mRopeMat.getPos(0);
 
     for (i = 1; i < 14;) {
+        if (DELTA_TIME < 1.0f) {
+            *ropePos = *pos2 + (*ropePos - *pos2) * DELTA_TIME;
+        }
         f32 adjustedRopeY = current->y + mPos.y * getStartRate(ropePos);
 
-        *pos1 = (*ropePos - *pos2) * attr()->field_0x8;
+        *pos1 = *pos1 * (1.0f - DELTA_TIME) + (*ropePos - *pos2) * attr()->field_0x8;
         *pos2 = *ropePos;
         ropePos->y += attr()->field_0xc * (adjustedRopeY - ropePos->y);
 
