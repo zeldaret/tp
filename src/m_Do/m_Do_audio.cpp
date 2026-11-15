@@ -193,7 +193,16 @@ void mDoAud_Execute() {
         }
         dDbVw_Report(20, 30, "%s", l_outputModeName[g_mDoAud_zelAudio.getMode()]);
 #endif
+#if PLATFORM_PC
+        static f32 audioFrameBudget = 0.0f;
+        audioFrameBudget += DELTA_TIME;
+        while (audioFrameBudget >= 1.0f) {
+            audioFrameBudget -= 1.0f;
+            g_mDoAud_zelAudio.gframeProcess();
+        }
+#else
         g_mDoAud_zelAudio.gframeProcess();
+#endif
 #if DEBUG && !PLATFORM_PC
         Z2AudioCS::update();
 #endif
