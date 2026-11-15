@@ -263,12 +263,12 @@ int daBoomerang_sight_c::playAnime(int param_0, int param_1) {
     u8* alpha_p = m_alpha;
 
     for (i = 0; i < BOOMERANG_LOCK_MAX; i++, var_r30++, var_r29++, alpha_p++) {
-        *var_r30 += 1.1f;
+        *var_r30 += 1.1f * DELTA_TIME;
         if (*var_r30 >= 50.0f) {
             *var_r30 += -29.0f;
         }
 
-        *var_r29 += 1.1f;
+        *var_r29 += 1.1f * DELTA_TIME;
         if (*var_r29 >= (f32)m_cursorYellow2Brk->getFrameMax()) {
             *var_r29 -= (f32)m_cursorYellow2Brk->getFrameMax();
         }
@@ -287,12 +287,12 @@ int daBoomerang_sight_c::playAnime(int param_0, int param_1) {
         *var_r30 = 21.0f;
     }
 
-    *var_r30 += 0.9f;
+    *var_r30 += 0.9f * DELTA_TIME;
     if (*var_r30 >= 50.0f) {
         *var_r30 += -29.0f;
     }
 
-    *var_r29 += 0.9f;
+    *var_r29 += 0.9f * DELTA_TIME;
     if (*var_r29 >= m_cursorYellow2Brk->getFrameMax()) {
         *var_r29 -= (f32)m_cursorYellow2Brk->getFrameMax();
     }
@@ -527,7 +527,7 @@ void daBoomerang_c::moveLineCallback(fopAc_ac_c* i_actor) {
                 m_lockActors[i] = NULL;
 
                 if (i == field_0x951) {
-                    field_0x957 = 10;
+                    field_0x957 = 10.0f;
                     m_moveTargetPos = i_actor->eyePos;
                     m_movePos = current.pos;
                 }
@@ -672,7 +672,7 @@ void daBoomerang_c::setMoveMatrix() {
 
     daAlink_c::simpleAnmPlay(m_windBtk);
 
-    m_shippuFrame += 1.0f;
+    m_shippuFrame += DELTA_TIME;
     s32 maxFrame = m_shippuBck.getBckAnm()->getFrameMax();
     if (m_shippuFrame >= maxFrame) {
         m_shippuFrame -= maxFrame;
@@ -692,7 +692,7 @@ void daBoomerang_c::setMoveMatrix() {
 void daBoomerang_c::setRotAngle() {
     s16 prev_rot = m_modelRotY;
 
-    m_modelRotY -= 0x1F00;
+    m_modelRotY -= (s16)(0x1F00 * DELTA_TIME);
     if (prev_rot >= 0 && m_modelRotY < 0) {
         fopAcM_seStart(this, JA_SE_LK_BOOM_FLY, 0);
     }
@@ -948,8 +948,8 @@ int daBoomerang_c::procWait() {
         cXyz line_chk_start(player->current.pos.x, 60.0f + player->current.pos.y, player->current.pos.z);
         checkBgHit(&line_chk_start, &current.pos);
 
-        field_0x960 = 10;
-        field_0x954 = 30;
+        field_0x960 = 10.0f;
+        field_0x954 = 30.0f;
         field_0x955 = 0;
         field_0x962 = player->getBoomBgThroughTime();
 
@@ -1051,8 +1051,8 @@ int daBoomerang_c::procMove() {
 
     if (field_0x957 != 0) {
         speedF = 40.0f;
-        field_0x957--;
-        if (field_0x957 == 0) {
+        field_0x957 = countDown(field_0x957);
+        if (field_0x957 == 0.0f) {
             onStateFlg0(FLG0_2);
             offStateFlg0(FLG0_10);
         }
@@ -1117,14 +1117,14 @@ int daBoomerang_c::procMove() {
         var_r28 = var_r26 - current.angle.y;
     }
 
-    if (field_0x960 != 0) {
-        field_0x960--;
+    if (field_0x960 != 0.0f) {
+        field_0x960 = countDown(field_0x960);
     }
 
-    if (field_0x954 != 0) {
-        field_0x954--;
-        if (field_0x954 == 0) {
-            field_0x954 = 30;
+    if (field_0x954 != 0.0f) {
+        field_0x954 = countDown(field_0x954);
+        if (field_0x954 == 0.0f) {
+            field_0x954 = 30.0f;
 
             field_0x955++;
             if (field_0x955 > 48) {
@@ -1133,7 +1133,7 @@ int daBoomerang_c::procMove() {
         }
     }
 
-    bool sp9 = field_0x960 == 0 && (current.pos.abs2(player->getBoomerangCatchPos()) < 4.0f * speedF * speedF);
+    bool sp9 = field_0x960 == 0.0f && (current.pos.abs2(player->getBoomerangCatchPos()) < 4.0f * speedF * speedF);
 
     if ((checkStateFlg0(FLG0_1) || sp9) && (sp9 || temp_f30 < 2.0f * speedF)) {
         field_0x957 = 0;
@@ -1150,7 +1150,7 @@ int daBoomerang_c::procMove() {
     if (checkStateFlg0(FLG0_2)) {
         current.angle.y = var_r26;
         field_0x955 = 0;
-        field_0x954 = 30;
+        field_0x954 = 30.0f;
     } else if (field_0x957 != 0) {
         cLib_chaseAngleS(&current.angle.y, var_r26, 0x2000);
     } else {
@@ -1177,13 +1177,21 @@ int daBoomerang_c::procMove() {
             var_r28 = -var_r27;
         }
 
-        current.angle.y += var_r28;
+        s16 turnMax = var_r27 * DELTA_TIME;
+        s16 turnStep = var_r28;
+        if (turnStep > turnMax) {
+            turnStep = turnMax;
+        } else if (turnStep < -turnMax) {
+            turnStep = -turnMax;
+        }
+
+        current.angle.y += turnStep;
     }
 
     current.angle.x = sp2C.atan2sY_XZ();
-    current.pos.x += speedF * cM_scos(current.angle.x) * cM_ssin(current.angle.y);
-    current.pos.y -= speedF * cM_ssin(current.angle.x);
-    current.pos.z += speedF * cM_scos(current.angle.x) * cM_scos(current.angle.y);
+    current.pos.x += speedF * cM_scos(current.angle.x) * cM_ssin(current.angle.y) * DELTA_TIME;
+    current.pos.y -= speedF * cM_ssin(current.angle.x) * DELTA_TIME;
+    current.pos.z += speedF * cM_scos(current.angle.x) * cM_scos(current.angle.y) * DELTA_TIME;
 
     cXyz sp20 = m_aimPos - current.pos;
 
@@ -1193,7 +1201,7 @@ int daBoomerang_c::procMove() {
                 onStateFlg0(FLG0_2);
                 offStateFlg0(FLG0_10);
             } else {
-                field_0x957 = 10;
+                field_0x957 = 10.0f;
                 m_moveTargetPos = m_aimPos;
                 m_movePos = current.pos;
             }
@@ -1274,8 +1282,8 @@ int daBoomerang_c::execute() {
     field_0x6d4 = fpcM_ERROR_PROCESS_ID_e;
     field_0x6d8 = 0;
 
-    if (field_0x962 != 0) {
-        field_0x962--;
+    if (field_0x962 != 0.0f) {
+        field_0x962 = countDown(field_0x962);
     }
 
     camera_process_class* camera = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));

@@ -4313,6 +4313,7 @@ public:
     /* 0x030A2 */ s16 field_0x30a2;
     /* 0x030A4 */ f32 field_0x30a4;
     f32 mSpinnerReadyTimeF;
+    f32 mBoomChargeQuakeTimeF;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;
