@@ -96,35 +96,35 @@ void daObjSakuita_c::setPlatePos() {
     cXyz cStack_30;
     f32 local_88;
     dKyw_get_AllWind_vec(&current.pos, &cStack_30, &local_88);
-    if (cM_rnd() < 0.1f) {
+    if (cM_rnd() < 0.1f * DELTA_TIME) {
         cStack_30 *= (local_88 * attr().mOffset) * attr().mWindRate;
     } else {
         cStack_30 *= 0.0f;
     }
 
     cStack_24 = current.pos - field_0x71c;
-    cStack_24.y += gravity;
-    field_0x74a += attr().mYPeriod;
+    cStack_24.y += gravity * DELTA_TIME;
+    field_0x74a = wrapAngle(field_0x74a + attr().mYPeriod * DELTA_TIME);
     if (cLib_chaseF(&field_0x740, 0.0f, attr().mYConvergence) != 0) {
-        field_0x74a = 0;
+        field_0x74a = 0.0f;
     }
-    cStack_24 += field_0x734;
+    cStack_24 += field_0x734 * DELTA_TIME;
     if (cM_rnd() < 0.4f) {
         cStack_24 += cStack_30;
         if (field_0x740 < 8192.0f) {
-            field_0x740 += local_88 * attr().mWindShake;
+            field_0x740 += local_88 * attr().mWindShake * DELTA_TIME;
         }
     }
     cStack_24.normalizeZP();
     field_0x71c = current.pos + (cStack_24 * attr().mOffset);
-    field_0x734 = (field_0x734 + (field_0x728 - field_0x71c)) * attr().mSpeedRate;
+    field_0x734 = (field_0x734 + (field_0x728 - field_0x71c)) * attr().mSpeedRate + field_0x734 * ((1.0f - DELTA_TIME) * (1.0f - attr().mSpeedRate));
     field_0x728 = field_0x71c;
 }
 
 void daObjSakuita_c::calcAngle() {
     cXyz local_28 = current.pos - field_0x71c;
     field_0x744.x = cM_atan2s(local_28.z, local_28.y);
-    field_0x744.y = shape_angle.y + (field_0x740 * cM_scos(field_0x74a));
+    field_0x744.y = shape_angle.y + (field_0x740 * cM_scos((s16)field_0x74a));
     field_0x744.z = -cM_atan2s(local_28.x, local_28.y);
 }
 
@@ -152,7 +152,7 @@ inline int daObjSakuita_c::execute() {
     #if DEBUG
     gravity = attr().mGravity;
     #endif
-    current.pos.y += attr().mHangingPosition;
+    current.pos.y += attr().mHangingPosition * DELTA_TIME;
     setPlatePos();
     calcAngle();
     setBaseMtx();

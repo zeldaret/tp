@@ -73,6 +73,7 @@ void Sakuita_c::create(cXyz* param_1, s16 param_2, s8 param_3) {
     field_0x08.y -= 75.0f;
     field_0x14 = field_0x08;
     field_0x20.zero();
+    field_0x38 = 0.0f;
     calcAngle();
     initBaseMtx();
 }
@@ -103,34 +104,34 @@ void Sakuita_c::setBaseMtx() {
 void Sakuita_c::setPlatePos(cXyz* param_1) {
     cXyz acStack_34(*param_1);
     f32 dVar5 = param_1->abs();
-    if (cM_rnd() < 0.1f) {
+    if (cM_rnd() < 0.1f * DELTA_TIME) {
         acStack_34 *= -60.0f;
     } else {
         acStack_34.zero();
     }
     cXyz cStack_40 = *field_0x04 - field_0x08;
-    cStack_40.y += 15.0f;
-    field_0x38 += 0x1400;
+    cStack_40.y += 15.0f * DELTA_TIME;
+    field_0x38 = wrapAngle(field_0x38 + 0x1400 * DELTA_TIME);
     if (cLib_chaseF(&field_0x2c, 0.0f, 100.0f) != 0) {
-        field_0x38 = 0;
+        field_0x38 = 0.0f;
     }
-    cStack_40 += field_0x20;
+    cStack_40 += field_0x20 * DELTA_TIME;
     if (cM_rnd() < 0.4f) {
-        cStack_40 += acStack_34; 
+        cStack_40 += acStack_34;
         if (field_0x2c < 8192.0f) {
-            field_0x2c += dVar5 * 900.0f;
+            field_0x2c += dVar5 * 900.0f * DELTA_TIME;
         }
     }
     cStack_40.normalizeZP();
     field_0x08 = *field_0x04 + cStack_40 * -75.0f;
-    field_0x20 = (field_0x20 + (field_0x14 - field_0x08)) * 0.5f;
+    field_0x20 = (field_0x20 + (field_0x14 - field_0x08)) * 0.5f + field_0x20 * ((1.0f - DELTA_TIME) * 0.5f);
     field_0x14 = field_0x08;
 }
 
 void Sakuita_c::calcAngle() {
     cXyz local_28 = *field_0x04 - field_0x08;
     mRotation.x = cM_atan2s(local_28.z, local_28.y);
-    mRotation.y = field_0x36 + field_0x2c * cM_scos(field_0x38);
+    mRotation.y = field_0x36 + field_0x2c * cM_scos((s16)field_0x38);
     mRotation.z = -cM_atan2s(local_28.x, local_28.y);
 }
 
@@ -257,8 +258,11 @@ void daObjItaRope_c::setNormalRopePos() {
     pRope = mRopes;
     cXyz* startPos = mLineMat.getPos(0);
     for (i = 1; i < field_0x635 - 1; i++, pPos++, pRope++) {
+        if (DELTA_TIME < 1.0f) {
+            *pPos = pRope->field_0x0c + (*pPos - pRope->field_0x0c) * DELTA_TIME;
+        }
         f32 dVar10 = startPos->y + (field_0x620.y * getStartRate(pPos));
-        pRope->field_0x00 = (*pPos - pRope->field_0x0c) * attr().mSpeedRate;
+        pRope->field_0x00 = pRope->field_0x00 * (1.0f - DELTA_TIME) + (*pPos - pRope->field_0x0c) * attr().mSpeedRate;
         pRope->field_0x0c = *pPos;
         pPos->y += (dVar10 - pPos->y) * attr().mOffsetRate;
     }
