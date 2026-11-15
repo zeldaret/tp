@@ -178,7 +178,7 @@ static void pl_check(bd_class* i_this) {
         return;
     }
 
-    if ((i_this->field_0x618 & 0xF) == 0) {
+    if (crossedEvery(i_this->field_0x618, 16.0f)) {
         var_r28 = fpcM_Search(s_a_sub, i_this);
     }
 
@@ -198,12 +198,12 @@ static void pl_check(bd_class* i_this) {
             i_this->field_0x61C = 0;
             i_this->field_0x61E = 1;
             i_this->field_0x624 = 0.0f;
-            i_this->field_0x628 = 6.0f + cM_rndF(2.0f);
+            i_this->field_0x628 = (s16)(6.0f + cM_rndF(2.0f));
             anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
             i_this->mChirpDist = l_HIO.mChirpDist;
             return;
         }
-        i_this->field_0x64C[0] = ((f32)l_HIO.mFlightTime + cM_rndF(0.5f * (f32)l_HIO.mFlightTime));
+        i_this->field_0x64C[0] = (s16)((f32)l_HIO.mFlightTime + cM_rndF(0.5f * (f32)l_HIO.mFlightTime));
     }
     return;
 }
@@ -222,8 +222,7 @@ static int pointBgCheck(cXyz* param_0, cXyz* param_1) {
 static int land_check(bd_class* i_this) {
     s8 sp3C[108];
 
-    int sp20 = g_Counter.mCounter0 + fopAcM_GetID(i_this);
-    if ((sp20 & 7) != 0) {
+    if (!crossedEvery(g_Counter.mCounter0Dt + fopAcM_GetID(i_this), 8.0f)) {
         return -1;
     }
 
@@ -326,14 +325,14 @@ static void bd_ground(bd_class* i_this) {
         /* fallthrough */
 
     case 0:
-        i_this->field_0x618 = cM_rndF(65536.0f);
-        i_this->field_0x64C[3] = 200.0f + cM_rndF(200.0f);
+        i_this->field_0x618 = (int)cM_rndF(65536.0f);
+        i_this->field_0x64C[3] = (s16)(200.0f + cM_rndF(200.0f));
         i_this->field_0x61C = 1;
         /* fallthrough */
 
     case 1:
         if (i_this->mBgc.ChkGroundHit() || i_this->field_0x5C2 != 0) {
-            i_this->field_0x64C[0] = 20.0f + cM_rndF(60.0f);
+            i_this->field_0x64C[0] = (s16)(20.0f + cM_rndF(60.0f));
             i_this->field_0x61C = 2;
             i_this->field_0x64C[1] = 0;
         }
@@ -342,9 +341,9 @@ static void bd_ground(bd_class* i_this) {
     case 2:
         if (i_this->field_0x64C[1] == 0) {
             if (cM_rndF(1.0f) < 0.2f) {
-                i_this->field_0x64C[1] = 20.0f + cM_rndF(10.0f);
+                i_this->field_0x64C[1] = (s16)(20.0f + cM_rndF(10.0f));
             } else {
-                i_this->field_0x64C[1] = 2.0f + cM_rndF(2.0f);
+                i_this->field_0x64C[1] = (s16)(2.0f + cM_rndF(2.0f));
             }
             anm_init(i_this, wait_bck[(int)cM_rndF(2.99f)], 2.0f, 0, 1.0f);
         }
@@ -358,7 +357,7 @@ static void bd_ground(bd_class* i_this) {
                 i_this->mTargetAngleY = cM_atan2s(sp30.x, sp30.z);
             }
             i_this->field_0x61C = 3;
-            i_this->field_0x64C[0] = 10.0f + cM_rndF(30.0f);
+            i_this->field_0x64C[0] = (s16)(10.0f + cM_rndF(30.0f));
         }
         break;
 
@@ -379,14 +378,14 @@ static void bd_ground(bd_class* i_this) {
     }
 
     a_this->speedF = speed;
-    if ((i_this->field_0x618 & 0xF) == 0 && cM_rndF(1.0f) < 0.35f) {
+    if (crossedEvery(i_this->field_0x618, 16.0f) && cM_rndF(1.0f) < 0.35f) {
         i_this->mSound.startSound(Z2SE_BIRD_STAY, 0, -1);
     }
     drop_check(i_this);
     if (i_this->field_0x658 == 0) {
         if (fopAcM_CheckCondition(a_this, fopAcCnd_NODRAW_e)) {
             if (i_this->field_0x64C[3] > 50) {
-                i_this->field_0x64C[3] = 30.0f + cM_rndF(20.0f);
+                i_this->field_0x64C[3] = (s16)(30.0f + cM_rndF(20.0f));
             }
 
             dScnKy_env_light_c* env_light = dKy_getEnvlight();
@@ -401,12 +400,12 @@ static void bd_ground(bd_class* i_this) {
             i_this->field_0x61C = 0;
             i_this->field_0x61E = 1;
             i_this->field_0x624 = 0.0f;
-            i_this->field_0x628 = 6.0f + cM_rndF(2.0f);
+            i_this->field_0x628 = (s16)(6.0f + cM_rndF(2.0f));
             anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
             i_this->mChirpDist = l_HIO.mChirpDist;
         }
     } else {
-        i_this->field_0x658--;
+        i_this->field_0x658 = countDown(i_this->field_0x658);
     }
 }
 
@@ -441,7 +440,7 @@ static void bd_fly(bd_class* i_this) {
 
     switch (i_this->field_0x61C) {
     case 0:
-        i_this->field_0x64C[0] = 300.0f + cM_rndF(200.0f);
+        i_this->field_0x64C[0] = (s16)(300.0f + cM_rndF(200.0f));
         i_this->field_0x64C[1] = 0;
         a_this->current.angle.x = TREG_S(1) - 10000;
         anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
@@ -513,7 +512,7 @@ static void bd_fly(bd_class* i_this) {
                 i_this->field_0x5C4.y = a_this->home.pos.y + 800.0f + cM_rndF(300.0f);
                 i_this->field_0x5C4.z = a_this->home.pos.z + cM_rndFX(1000.0f);
             }
-            i_this->field_0x64C[1] = 10.0f + cM_rndF(30.0f);
+            i_this->field_0x64C[1] = (s16)(10.0f + cM_rndF(30.0f));
         }
         break;
     }
@@ -583,7 +582,7 @@ static void bd_landing(bd_class* i_this) {
             i_this->mActionID = ACT_LANDING2;
             i_this->field_0x61C = 0;
             anm_init(i_this, ANM_KAKKU, 1.0f, 0, 1.0f);
-            i_this->field_0x64C[0] = cM_rndF(45.0f + TREG_F(4));
+            i_this->field_0x64C[0] = (s16)cM_rndF(45.0f + TREG_F(4));
         }
     }
     cLib_addCalcAngleS2(&a_this->current.angle.y, cM_atan2s(sp24.x, sp24.z), 4, (TREG_S(3) + 1000));
@@ -597,7 +596,7 @@ static void bd_landing2(bd_class* i_this) {
 
     cXyz sp20;
     cXyz sp14;
-    if (i_this->field_0x64C[0] == 0x14) {
+    if (reachedThisTick(i_this->field_0x64C[0], 20.0f)) {
         anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
     }
     if (i_this->field_0x64C[0] == 0) {
@@ -613,9 +612,11 @@ static void bd_landing2(bd_class* i_this) {
     cLib_addCalcAngleS2(&a_this->current.angle.x,
                         -cM_atan2s(sp20.y, JMAFastSqrt((sp20.x * sp20.x) + (sp20.z * sp20.z))), 4,
                         TREG_S(4) + 2000);
-    cLib_addCalcAngleS2(&a_this->current.angle.z,
-                        (TREG_S(6) + 4) * (temp_r28 - a_this->current.angle.y), 4,
-                        TREG_S(7) + 1000);
+    if (DELTA_TIME > 0.0f) {
+        cLib_addCalcAngleS2(&a_this->current.angle.z,
+                            (int)((TREG_S(6) + 4) * (temp_r28 - a_this->current.angle.y) / DELTA_TIME), 4,
+                            TREG_S(7) + 1000);
+    }
 }
 
 static void bd_landing3(bd_class* i_this) {
@@ -651,10 +652,10 @@ static void bd_landing3(bd_class* i_this) {
     if (sp20.abs() < 10.0f) {
         if (i_this->field_0x5B6 >= 1) {
             i_this->mActionID = ACT_KKRI;
-            i_this->field_0x64C[3] = 400.0f + cM_rndF(100.0f);
+            i_this->field_0x64C[3] = (s16)(400.0f + cM_rndF(100.0f));
         } else {
             i_this->mActionID = ACT_ROPE;
-            i_this->field_0x64C[3] = 200.0f + cM_rndF(200.0f);
+            i_this->field_0x64C[3] = (s16)(200.0f + cM_rndF(200.0f));
         }
         i_this->field_0x61C = 0;
     }
@@ -668,9 +669,9 @@ static void bd_rope(bd_class* i_this) {
     a_this->speed.y = 0.0f;
     if (i_this->field_0x64C[1] == 0) {
         if (cM_rndF(1.0f) < 0.2f) {
-            i_this->field_0x64C[1] = (20.0f + cM_rndF(10.0f));
+            i_this->field_0x64C[1] = (s16)(20.0f + cM_rndF(10.0f));
         } else {
-            i_this->field_0x64C[1] = (2.0f + cM_rndF(2.0f));
+            i_this->field_0x64C[1] = (s16)(2.0f + cM_rndF(2.0f));
         }
         anm_init(i_this, wait_bck[(int)cM_rndF(1.99f)], 2.0f, 0, 1.0f);
     }
@@ -691,7 +692,7 @@ static void bd_rope(bd_class* i_this) {
         i_this->field_0x61C = 0;
         i_this->field_0x61E = 1;
         i_this->field_0x624 = 0.0f;
-        i_this->field_0x628 = (6.0f + cM_rndF(2.0f));
+        i_this->field_0x628 = (s16)(6.0f + cM_rndF(2.0f));
         anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
         i_this->mChirpDist = l_HIO.mChirpDist;
     }
@@ -705,9 +706,9 @@ static void bd_kkri(bd_class* i_this) {
     a_this->speed.y = 0.0f;
     if (i_this->field_0x64C[1] == 0) {
         if (cM_rndF(1.0f) < 0.2f) {
-            i_this->field_0x64C[1] = (20.0f + cM_rndF(10.0f));
+            i_this->field_0x64C[1] = (s16)(20.0f + cM_rndF(10.0f));
         } else {
-            i_this->field_0x64C[1] = (2.0f + cM_rndF(2.0f));
+            i_this->field_0x64C[1] = (s16)(2.0f + cM_rndF(2.0f));
         }
         anm_init(i_this, wait_bck[(int)cM_rndF(1.99f)], 2.0f, 0, 1.0f);
     }
@@ -723,7 +724,7 @@ static void bd_kkri(bd_class* i_this) {
         i_this->field_0x61C = 0;
         i_this->field_0x61E = 1;
         i_this->field_0x624 = 0.0f;
-        i_this->field_0x628 = (6.0f + cM_rndF(2.0f));
+        i_this->field_0x628 = (s16)(6.0f + cM_rndF(2.0f));
         anm_init(i_this, ANM_FLY, 1.0f, 2, 1.0f);
         i_this->mChirpDist = l_HIO.mChirpDist;
     }
@@ -822,8 +823,8 @@ static void action(bd_class* i_this) {
             MtxPosition(&sp24, &sp18);
             a_this->speed.x = sp18.x;
             a_this->speed.z = sp18.z;
-            a_this->current.pos += a_this->speed;
-            a_this->speed.y += a_this->gravity;
+            a_this->current.pos += a_this->speed * DELTA_TIME;
+            a_this->speed.y += a_this->gravity * DELTA_TIME;
             if (a_this->speed.y < -80.0f) {
                 a_this->speed.y = -80.0f;
             }
@@ -835,7 +836,7 @@ static void action(bd_class* i_this) {
         sp24.y = 0.0f;
         sp24.z = a_this->speedF;
         MtxPosition(&sp24, &a_this->speed);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
     }
     i_this->field_0x5C2 = 0;
     if (sp10) {
@@ -850,12 +851,12 @@ static void action(bd_class* i_this) {
             }
         }
     }
-    i_this->field_0x620 += i_this->field_0x624;
+    i_this->field_0x620 += i_this->field_0x624 * DELTA_TIME;
     if (i_this->field_0x628 != 0) {
-        i_this->field_0x628--;
-        i_this->field_0x624 += 1.5f + TREG_F(6);
+        i_this->field_0x628 = countDown(i_this->field_0x628);
+        i_this->field_0x624 += (1.5f + TREG_F(6)) * DELTA_TIME;
     } else {
-        i_this->field_0x624 -= 0.5f + TREG_F(7);
+        i_this->field_0x624 -= (0.5f + TREG_F(7)) * DELTA_TIME;
     }
     if (i_this->field_0x620 <= 0.0f) {
         i_this->field_0x620 = 0.0f;
@@ -870,9 +871,7 @@ static int daBd_Execute(bd_class* i_this) {
     daNpc_Kkri_c* kkri;
 
     if (i_this->field_0x5B6 >= 1) {
-        if (i_this->field_0x642 != 0) {
-            i_this->field_0x642--;
-        }
+        i_this->field_0x642 = countDown(i_this->field_0x642);
 
         fopAcM_SearchByName(fpcNm_NPC_KKRI_e, (fopAc_ac_c**)&kkri);
         if (kkri != NULL && i_this->field_0x642 == 0) {
@@ -889,15 +888,14 @@ static int daBd_Execute(bd_class* i_this) {
             i_this->field_0x640 = kkri->shape_angle.y;
         }
     }
-    i_this->field_0x618++;
+    i_this->field_0x618 += DELTA_TIME;
+    if (i_this->field_0x618 >= 65536.0f) {
+        i_this->field_0x618 -= 65536.0f;
+    }
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x64C[i] != 0) {
-            i_this->field_0x64C[i]--;
-        }
+        i_this->field_0x64C[i] = countDown(i_this->field_0x64C[i]);
     }
-    if (i_this->field_0x654 != 0) {
-        i_this->field_0x654--;
-    }
+    i_this->field_0x654 = countDown(i_this->field_0x654);
     action(i_this);
     mDoMtx_stack_c::transS(a_this->current.pos.x, a_this->current.pos.y + i_this->field_0x620,
                            a_this->current.pos.z);
@@ -909,7 +907,7 @@ static int daBd_Execute(bd_class* i_this) {
     model_p->setBaseTRMtx(mDoMtx_stack_c::get());
     i_this->mpMorf->play(&a_this->eyePos, 0, 0);
     if (i_this->mAnmID == ANM_FLY && i_this->mChirpDist != 0) {
-        i_this->mChirpDist--;
+        i_this->mChirpDist = countDown(i_this->mChirpDist);
         i_this->mSound.startLevelSound(Z2SE_BIRD_FLYING, 0, -1);
     }
     i_this->mpBtk->setFrame((f32)(int)i_this->field_0x5EC);
