@@ -565,20 +565,29 @@ void daPy_py_c::setMidnaFaceNum(int i_faceNum) {
     }
 }
 
+static int scaleShortStep(int i_step) {
+    f32 scaled = i_step * DELTA_TIME;
+    int result = (int)(scaled + (scaled > 0.0f ? 0.5f : -0.5f));
+    if (result == 0 && scaled != 0.0f) {
+        result = scaled > 0.0f ? 1 : -1;
+    }
+    return result;
+}
+
 int daPy_addCalcShort(s16* i_value, s16 i_target, s16 i_scale, s16 i_maxStep, s16 i_minStep) {
     int delta = i_target - *i_value;
 
-    if (*i_value != i_target) {
+    if (*i_value != i_target && DELTA_TIME > 0.0f) {
         int step = delta / i_scale;
         if (step > i_minStep || step < -i_minStep) {
-            *i_value += cLib_minMaxLimit<int>(step, -i_maxStep, i_maxStep);
+            *i_value += scaleShortStep(cLib_minMaxLimit<int>(step, -i_maxStep, i_maxStep));
         } else if (delta >= 0) {
-            *i_value += i_minStep;
+            *i_value += scaleShortStep(i_minStep);
             if (i_target - *i_value <= 0) {
                 *i_value = i_target;
             }
         } else {
-            *i_value -= i_minStep;
+            *i_value -= scaleShortStep(i_minStep);
             if (i_target - *i_value >= 0) {
                 *i_value = i_target;
             }
