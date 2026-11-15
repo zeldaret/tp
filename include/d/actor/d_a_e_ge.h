@@ -51,7 +51,7 @@ public:
     int CreateHeap();
     int create();
 
-    s16 getSurpriseTime() { return mSurpriseTime; }
+    f32 getSurpriseTime() { return mSurpriseTime; }
 
     s32 getActionMode() { return mActionMode; }
 
@@ -84,15 +84,15 @@ private:
     /* 0xB74 */ int mPrevActionMode;
     /* 0xB78 */ int mMode;
     /* 0xB7C */ int mSubMode;
-    /* 0xB80 */ int mBackAnimeTimer;
+    /* 0xB80 */ f32 mBackAnimeTimer;
     /* 0xB84 */ u32 mShadowKey;
     /* 0xB88 */ s16 mHitDirectionY; // not really used
-    /* 0xB8A */ s16 field_0xb8a;
+    /* 0xB8A */ f32 field_0xb8a;
     /* 0xB8C */ s16 field_0xb8c;
-    /* 0xB8E */ s16 field_0xb8e[2];
-    /* 0xB92 */ s16 mDamageCooldownTimer;
-    /* 0xB94 */ s16 mSurpriseTime;
-    /* 0xB96 */ s16 mAnmChangeTimer;
+    /* 0xB8E */ f32 field_0xb8e[2];
+    /* 0xB92 */ f32 mDamageCooldownTimer;
+    /* 0xB94 */ f32 mSurpriseTime;
+    /* 0xB96 */ f32 mAnmChangeTimer;
     /* 0xB98 */ s16 mCircleFlyScale;
     /* 0xB9A */ u8 mMoveType;
     /* 0xB9B */ u8 mGroupNo;
