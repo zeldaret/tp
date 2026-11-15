@@ -31,12 +31,12 @@ struct bee_s {
     /* 0x3C */ f32 mSpeedF;
     /* 0x40 */ f32 mScale;
     /* 0x44 */ f32 mStartDistance;
-    /* 0x48 */ s16 mCounter;
-    /* 0x4A */ s16 mHomeTimer;
+    /* 0x48 */ f32 mCounter;
+    /* 0x4A */ f32 mHomeTimer;
     /* 0x4C */ s8 mAction;
     /* 0x4D */ s8 mMode;
     /* 0x4E */ s8 mIsFlying;
-    /* 0x4F */ u8 mTimer;
+    /* 0x4F */ f32 mTimer;
     /* 0x50 */ bool mNoDraw;
     /* 0x54 */ Z2SoundObjSimple mSound;
 };
@@ -61,8 +61,8 @@ public:
     /* 0x0594 */ s16 mCounter;
     /* 0x0596 */ u8 unused_0x596[4];
     /* 0x059A */ s16 mTimers[2];
-    /* 0x059E */ u8 mCcSetTimer;
-    /* 0x059F */ u8 mHomeTimer;
+    /* 0x059E */ f32 mCcSetTimer;
+    /* 0x059F */ f32 mHomeTimer;
     /* 0x05A0 */ bee_s mBees[0x40];
     /* 0x22A0 */ int mNumBees;
     /* 0x22A4 */ u8 unused_0x22a4[0x30];

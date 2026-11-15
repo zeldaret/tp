@@ -39,7 +39,7 @@ static void ga_fly(e_ga_class* a_this, ga_s* ga_s) {
     f32 move_range = 100.0f * a_this->prm2;
 
     if (ga_s->move_timer == 0) {
-        ga_s->move_timer = cM_rndF(10.0f);
+        ga_s->move_timer = (s16)cM_rndF(10.0f);
         ga_s->pos_target.x = actor->home.pos.x + cM_rndFX(move_range);
         ga_s->pos_target.y = actor->home.pos.y + cM_rndF(200.0f);
         ga_s->pos_target.z = actor->home.pos.z + cM_rndFX(move_range);
@@ -58,15 +58,15 @@ static void ga_fly(e_ga_class* a_this, ga_s* ga_s) {
     cMtx_YrotS(*calc_mtx, ga_s->rotation.y);
     cMtx_XrotM(*calc_mtx, ga_s->rotation.x);
     MtxPosition(&sp20, &sp14);
-    ga_s->position += sp14;
+    ga_s->position += sp14 * DELTA_TIME;
 
     if (ga_s->position.y < actor->home.pos.y) {
         ga_s->position.y = actor->home.pos.y;
         ga_s->move_timer = 0;
     }
 
-    ga_s->field_0x3c = cM_ssin(ga_s->field_0x44);
-    ga_s->field_0x44 += 0x3E00;
+    ga_s->field_0x3c = cM_ssin((s16)ga_s->field_0x44);
+    ga_s->field_0x44 = wrapAngle(ga_s->field_0x44 + 0x3E00 * DELTA_TIME);
 }
 
 static void bt_fly(e_ga_class* a_this, ga_s* ga_s) {
@@ -77,7 +77,7 @@ static void bt_fly(e_ga_class* a_this, ga_s* ga_s) {
     f32 move_range = 100.0f * a_this->prm2;
 
     if (ga_s->move_timer == 0) {
-        ga_s->move_timer = cM_rndF(12.0f);
+        ga_s->move_timer = (s16)cM_rndF(12.0f);
         ga_s->pos_target.x = actor->home.pos.x + cM_rndFX(move_range);
         ga_s->pos_target.y = actor->home.pos.y + cM_rndF(200.0f);
         ga_s->pos_target.z = actor->home.pos.z + cM_rndFX(move_range);
@@ -96,17 +96,17 @@ static void bt_fly(e_ga_class* a_this, ga_s* ga_s) {
     cMtx_YrotS(*calc_mtx, ga_s->rotation.y);
     cMtx_XrotM(*calc_mtx, ga_s->rotation.x);
     MtxPosition(&sp20, &sp14);
-    ga_s->position.x += sp14.x;
-    ga_s->position.y += sp14.y;
-    ga_s->position.z += sp14.z;
+    ga_s->position.x += sp14.x * DELTA_TIME;
+    ga_s->position.y += sp14.y * DELTA_TIME;
+    ga_s->position.z += sp14.z * DELTA_TIME;
 
     if (ga_s->position.y < actor->home.pos.y) {
         ga_s->position.y = actor->home.pos.y;
         ga_s->move_timer = 0;
     }
 
-    ga_s->field_0x44 += 0x2E00;
-    ga_s->field_0x3c = cM_ssin(ga_s->field_0x44);
+    ga_s->field_0x44 = wrapAngle(ga_s->field_0x44 + 0x2E00 * DELTA_TIME);
+    ga_s->field_0x3c = cM_ssin((s16)ga_s->field_0x44);
 }
 
 static void ga_control(e_ga_class* a_this) {
@@ -122,9 +122,7 @@ static void ga_control(e_ga_class* a_this) {
 
     for (int i = 0; i < a_this->ga_num; i++, ga_s++) {
         if (ga_s->initialized) {
-            if (ga_s->move_timer != 0) {
-                ga_s->move_timer--;
-            }
+            ga_s->move_timer = countDown(ga_s->move_timer);
 
             if (a_this->prm1 == 0) {
                 ga_fly(a_this, ga_s);
@@ -231,7 +229,7 @@ static int daE_Ga_Create(fopAc_ac_c* i_this) {
         for (int i = 0; i < a_this->ga_num; i++) {
             a_this->ga_s[i].initialized = TRUE;
             a_this->ga_s[i].position = i_this->home.pos;
-            a_this->ga_s[i].field_0x44 = cM_rndF(0x10000);
+            a_this->ga_s[i].field_0x44 = wrapAngle(cM_rndF(0x10000));
 
             if (a_this->prm1 == 0) {
                 a_this->ga_s[i].size = 0.3f + cM_rndF(0.3f);
