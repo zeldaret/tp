@@ -2517,6 +2517,10 @@ void daNpcT_c::calcSpeedAndAngle(cXyz i_target, BOOL i_stop, s16 i_angleScale, s
         speedF = (mFootROffset - mOldFootROffset).absXZ();
     }
 
+    if (DELTA_TIME > 0.0f) {
+        speedF /= DELTA_TIME;
+    }
+
     speedF *= cM_scos(mGroundAngle);
     if (mGroundAngle < 0) {
         speedF *= 0.85f;
