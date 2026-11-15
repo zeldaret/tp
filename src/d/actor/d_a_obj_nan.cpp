@@ -116,7 +116,7 @@ void daObjNAN_c::nan_posMove() {
     mDoMtx_stack_c::ZXYrotS(field_0x7d4);
     mDoMtx_stack_c::YrotM(shape_angle.y);
     mDoMtx_stack_c::multVec(&zSpeed, &posOffset);
-    current.pos += posOffset;
+    current.pos += posOffset * DELTA_TIME;
 }
 
 void daObjNAN_c::turn() {
@@ -162,11 +162,12 @@ void daObjNAN_c::turn() {
 }
 
 u8 daObjNAN_c::nan_WalkAnm() {
-    if (mMorf->getFrame() == 39.0f ||
-        mMorf->getFrame() == 79.0f)
+    f32 frame = mMorf->getFrame();
+    if ((frame >= 39.0f && frame < 39.0f + DELTA_TIME) ||
+        (frame >= 79.0f && frame < 79.0f + DELTA_TIME))
     {
         if (field_0x7e2 != 0) {
-            field_0x7e2--;
+            field_0x7e2 = countDown(field_0x7e2);
             mMorf->setPlaySpeed(0.0f);
             return 1;
         }
@@ -549,12 +550,8 @@ int daObjNAN_c::execute() {
         nan_setParticle();
         return 1;
     }
-    if (field_0x7e0 != 0) {
-        field_0x7e0--;
-    }
-    if (field_0x7f8 != 0) {
-        field_0x7f8--;
-    }
+    field_0x7e0 = countDown(field_0x7e0);
+    field_0x7f8 = countDown(field_0x7f8);
 
     if (field_0x7fa == 0) {
         hit_check();

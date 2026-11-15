@@ -45,7 +45,7 @@ private:
     /* 0x5E4 */ u8 field_0x5e4[4];
     /* 0x5E8 */ u8 mAction;
     /* 0x5E9 */ u8 mMode;
-    /* 0x5EA */ s16 mTimer;
+    /* 0x5EA */ f32 mTimer;
     /* 0x5EC */ f32 field_0x5ec;
     /* 0x5F0 */ u8 field_0x5f0[4];
     /* 0x5F4 */ s16 mTargetAngleY;
