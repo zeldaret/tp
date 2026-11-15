@@ -45,7 +45,7 @@ static int daObj_Ndoor_Execute(obj_ndoor_class* i_this) {
     }
 
     i_this->shape_angle.x =
-        i_this->field_0x57c * cM_ssin(i_this->field_0x578 * (ZREG_S(2) + 0x1000));
+        i_this->field_0x57c * cM_ssin((s16)(int)(i_this->field_0x578 * (ZREG_S(2) + 0x1000)));
     mDoMtx_stack_c::transS(i_this->current.pos.x, i_this->current.pos.y, i_this->current.pos.z);
     mDoMtx_stack_c::YrotM(i_this->shape_angle.y);
     mDoMtx_stack_c::XrotM(i_this->shape_angle.x);
@@ -54,14 +54,14 @@ static int daObj_Ndoor_Execute(obj_ndoor_class* i_this) {
     cStack_28.y -= ZREG_F(7) + 25.0f;
 
     if (i_this->field_0x576 != 0) {
-        i_this->field_0x576--;
+        i_this->field_0x576 = countDown(i_this->field_0x576);
         cStack_28.y -= 27000.0f;
     }
 
     i_this->mSph.SetC(cStack_28);
     i_this->mSph.SetR(ZREG_F(8) + 30.0f);
     dComIfG_Ccsp()->Set(&i_this->mSph);
-    i_this->field_0x578++;
+    i_this->field_0x578 = wrapAngle(i_this->field_0x578 + DELTA_TIME);
     cLib_addCalc0(&i_this->field_0x57c, 0.05f, (ZREG_F(5) + 500.0f));
     return 1;
 }
