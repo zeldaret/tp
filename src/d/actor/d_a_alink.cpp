@@ -17987,7 +17987,7 @@ int daAlink_c::execute() {
     }
 
     if (field_0x30a4 != 0) {
-        field_0x30a4--;
+        field_0x30a4 = countDown(field_0x30a4);
     }
 
     if (field_0x30a6 != 0) {

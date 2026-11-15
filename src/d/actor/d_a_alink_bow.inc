@@ -442,7 +442,7 @@ void daAlink_c::checkUpperItemActionBowFly() {
 
 int daAlink_c::checkNextActionBow() {
     if (mFastShotTime != 0 && checkBowReadyAnime()) {
-        mFastShotTime--;
+        mFastShotTime = mFastShotTime > 0.0f ? countDown(mFastShotTime) : mFastShotTime - 1.0f;
     }
 
     BOOL is_hawk_arrow = false;

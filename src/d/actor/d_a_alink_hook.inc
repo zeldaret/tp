@@ -700,7 +700,7 @@ int daAlink_c::checkNextActionHookshot() {
     }
 
     if (mFastShotTime != 0 && checkHookshotWait()) {
-        mFastShotTime--;
+        mFastShotTime = mFastShotTime > 0.0f ? countDown(mFastShotTime) : mFastShotTime - 1.0f;
     }
 
     if (!checkHookshotAnime()) {
@@ -1851,7 +1851,7 @@ int daAlink_c::procHookshotRoofShoot() {
     dComIfGp_clearPlayerStatus0(0, 0x40000);
 
     if (mFastShotTime != 0 && checkHookshotWait()) {
-        mFastShotTime--;
+        mFastShotTime = mFastShotTime > 0.0f ? countDown(mFastShotTime) : mFastShotTime - 1.0f;
     }
 
     if (!checkUpperItemActionHookshot()) {
@@ -2114,7 +2114,7 @@ int daAlink_c::procHookshotWallShoot() {
     dComIfGp_clearPlayerStatus0(0, 0x40000);
 
     if (mFastShotTime != 0 && checkHookshotWait()) {
-        mFastShotTime--;
+        mFastShotTime = mFastShotTime > 0.0f ? countDown(mFastShotTime) : mFastShotTime - 1.0f;
     }
 
     BOOL var_r31 = false;

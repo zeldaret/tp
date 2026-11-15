@@ -297,7 +297,7 @@ int daAlink_c::checkNextActionBoomerang() {
     }
 
     if (mFastShotTime != 0) {
-        mFastShotTime--;
+        mFastShotTime = mFastShotTime > 0.0f ? countDown(mFastShotTime) : mFastShotTime - 1.0f;
     }
 
     if (!checkBoomerangAnime()) {
