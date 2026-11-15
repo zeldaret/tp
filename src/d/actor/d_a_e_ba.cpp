@@ -249,7 +249,7 @@ static void fly_move(e_ba_class* i_this) {
     mDoMtx_YrotS(*calc_mtx, a_this->current.angle.y);
     mDoMtx_XrotM(*calc_mtx, a_this->current.angle.x);
     MtxPosition(&vec, &a_this->speed);
-    a_this->current.pos += a_this->speed;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
 }
 
 static void e_ba_roof(e_ba_class* i_this) {
@@ -263,7 +263,7 @@ static void e_ba_roof(e_ba_class* i_this) {
         break;
 
     case 1:
-        if ((i_this->mCounter & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_BA_V_NAKU, -1);
         }
         break;
@@ -291,7 +291,7 @@ static void e_ba_fight_fly(e_ba_class* i_this) {
         break;
 
     case 1:
-        if ((i_this->mCounter & 0xf) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mCounter, 16.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_BA_V_NAKU, -1);
         }
         break;
@@ -335,7 +335,7 @@ static void e_ba_fight(e_ba_class* i_this) {
                  J3DFrameCtrl::EMode_LOOP, cM_rndF(0.1f) + 1.0f);
         i_this->mMode = 1;
         i_this->mTimer[0] = 0;
-        i_this->mTimer[1] = cM_rndF(100.0f) + 30.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(100.0f) + 30.0f);
         break;
 
     case 1:
@@ -355,12 +355,12 @@ static void e_ba_fight(e_ba_class* i_this) {
             vec.y = 0.0f;
             vec.z = l_HIO.mFightSpeed;
             MtxPosition(&vec, &a_this->speed);
-            i_this->mTimer[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->mSpeedRatio = 0.0f;
         }
 
         if (i_this->mTimer[1] == 0) {
-            i_this->mTimer[1] = cM_rndF(100.0f) + 30.0f;
+            i_this->mTimer[1] = (s16)(cM_rndF(100.0f) + 30.0f);
             if (i_this->mHomeType != e_ba_class::HOME_APPEAR || cM_rndF(1.0f) < 0.2f) {
                 i_this->mAction = e_ba_class::ACT_ATTACK;
                 i_this->mMode = 0;
@@ -457,7 +457,7 @@ static void e_ba_fly(e_ba_class* i_this) {
         break;
 
     case 1:
-        if ((i_this->mCounter & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_BA_V_NAKU, -1);
         }
         if (i_this->mTimer[0] == 0) {
@@ -471,7 +471,7 @@ static void e_ba_fly(e_ba_class* i_this) {
             vec.y = 0.0f;
             vec.z = l_HIO.mFightSpeed;
             MtxPosition(&vec, &a_this->speed);
-            i_this->mTimer[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->mSpeedRatio = 0.0f;
         }
         break;
@@ -525,7 +525,7 @@ static void e_ba_path_fly(e_ba_class* i_this) {
         // fallthrough
 
     case 1:
-        if ((i_this->mCounter & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mCounter, 32.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_BA_V_NAKU, -1);
         }
         i_this->mPathPoint += i_this->mPathStep;
@@ -577,7 +577,7 @@ static void e_ba_chance(e_ba_class* i_this) {
     case 0:
         anm_init(i_this, e_ba_class::ANM_HOVERING, 2.0f, J3DFrameCtrl::EMode_LOOP, 1.5f);
         i_this->mMode = 1;
-        i_this->mTimer[0] = cM_rndF(30.0f) + 100.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 100.0f);
         a_this->speed.x = 0.0f;
         a_this->speed.y = 0.0f;
         a_this->speed.z = 0.0f;
@@ -610,8 +610,8 @@ static void e_ba_chance(e_ba_class* i_this) {
         break;
     }
 
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= 2.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= 2.0f * DELTA_TIME;
     cLib_addCalcAngleS2(&a_this->current.angle.y, i_this->mChanceAngle.y, 2, 0x1000);
     cLib_addCalcAngleS2(&a_this->current.angle.z, i_this->mChanceAngle.z, 2, 0x1000);
 }
@@ -667,8 +667,8 @@ static void e_ba_wolfbite(e_ba_class* i_this) {
     MtxPosition(&vec1, &vec2);
     a_this->speed.x = vec2.x;
     a_this->speed.z = vec2.z;
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= 4.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= 4.0f * DELTA_TIME;
     if (i_this->mAcch.ChkGroundHit()) {
         cLib_addCalc0(&a_this->speedF, 1.0f, 15.0f);
     }
@@ -707,7 +707,7 @@ static void e_ba_wind(e_ba_class* i_this) {
         }
     }
 
-    a_this->current.angle.y += i_this->mWindSpinSpeed;
+    a_this->current.angle.y += (s16)(i_this->mWindSpinSpeed * DELTA_TIME);
     a_this->shape_angle.y = a_this->current.angle.y;
     a_this->current.angle.z = 0;
 }
@@ -721,7 +721,7 @@ static void e_ba_appear(e_ba_class* i_this) {
     case 0:
         anm_init(i_this, e_ba_class::ANM_APPEAR, 0.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimer[0] = cM_rndF(20.0f) + 40.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
         a_this->speedF = 30.0f;
         mDoMtx_YrotS(*calc_mtx, a_this->current.angle.y);
         vec.x = 0.0f;
@@ -810,11 +810,11 @@ static void action(e_ba_class* i_this) {
         vec1.z = -i_this->mKnockbackSpeed;
         mDoMtx_YrotS(*calc_mtx, i_this->mKnockbackAngle);
         MtxPosition(&vec1, &vec2);
-        a_this->current.pos += vec2;
+        a_this->current.pos += vec2 * DELTA_TIME;
         cLib_addCalc0(&i_this->mKnockbackSpeed, 1.0f, 5.0f);
         if (i_this->mIsDying) {
-            a_this->shape_angle.y += 0x1300;
-            a_this->shape_angle.z += 0x1700;
+            a_this->shape_angle.y += (s16)(0x1300 * DELTA_TIME);
+            a_this->shape_angle.z += (s16)(0x1700 * DELTA_TIME);
             if (i_this->mKnockbackSpeed <= 1.0f || i_this->mAcch.ChkWallHit()) {
                 fopAcM_delete(a_this);
                 if (i_this->mHomeType == e_ba_class::HOME_APPEAR) {
@@ -851,14 +851,17 @@ static int daE_BA_Execute(e_ba_class* i_this) {
     fopEn_enemy_c* a_this = &i_this->mEnemy;
     daPy_py_c* player = static_cast<daPy_py_c*>(dComIfGp_getPlayer(0));
 
-    i_this->mCounter++;
+    i_this->mCounter += DELTA_TIME;
+    if (i_this->mCounter >= 65536.0f) {
+        i_this->mCounter -= 65536.0f;
+    }
     for (int i = 0; i < 4; i++) {
         if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
+            i_this->mTimer[i] = countDown(i_this->mTimer[i]);
         }
     }
     if (i_this->mIFrames != 0) {
-        i_this->mIFrames--;
+        i_this->mIFrames = countDown(i_this->mIFrames);
     }
 
     action(i_this);
@@ -1089,7 +1092,7 @@ static cPhs_Step daE_BA_Create(fopAc_ac_c* i_this) {
         _this->mCreatureSound.setEnemyName("E_ba");
         _this->mAtInfo.mpSound = &_this->mCreatureSound;
         _this->mAtInfo.mPowerType = 1;
-        _this->mCounter = cM_rndF(0xFFFF);
+        _this->mCounter = (int)cM_rndF(0xFFFF);
 
         daE_BA_Execute(_this);
     }
