@@ -4289,10 +4289,10 @@ public:
     /* 0x03066 */ s16 field_0x3066[3];
     /* 0x0306C */ s16 field_0x306c;
     /* 0x0306E */ s16 field_0x306e;
-    /* 0x03070 */ s16 field_0x3070;
-    /* 0x03072 */ s16 field_0x3072;
-    /* 0x03074 */ s16 field_0x3074;
-    /* 0x03076 */ s16 field_0x3076;
+    /* 0x03070 */ f32 field_0x3070;
+    /* 0x03072 */ f32 field_0x3072;
+    /* 0x03074 */ f32 field_0x3074;
+    /* 0x03076 */ f32 field_0x3076;
     /* 0x03078 */ s16 field_0x3078;
     /* 0x0307A */ s16 mStickSpinTimer;
     /* 0x0307C */ s16 mPrevStickAngle;
