@@ -170,7 +170,7 @@ static void npc_du_normal(npc_du_class* i_this) {
 
     switch (i_this->mActionMode) {
         case MODE_INIT:
-            i_this->mTimers[0] = cM_rndF(70.0f) + 50.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(70.0f) + 50.0f);
             anm_init(i_this, BCK_DU_WAIT, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mActionMode++;
             break;
@@ -189,7 +189,7 @@ static void npc_du_normal(npc_du_class* i_this) {
                     i_this->mCurrentAngleYTarget = (s16)cM_atan2s(pos_delta.x, pos_delta.z);
                 }
 
-                i_this->mTimers[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 30.0f);
                 anm_init(i_this, BCK_DU_WALK, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -276,14 +276,14 @@ static void npc_du_swim(npc_du_class* i_this) {
                 // i_this->mTimers[0] = 128;
             } else if (i_this->mPlayerDist < 500.0f) {
                 i_this->mCurrentAngleYTarget = (s16)cM_rndFX(8000.0f) + (i_this->mPlayerAngleY + 0x8000);
-                i_this->mTimers[0] = cM_rndF(10.0f) + 20.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 20.0f);
                 i_this->mTimers[1] = i_this->mTimers[0];
             } else {
                 pos_delta = actor->home.pos - actor->current.pos;
                 pos_delta.x += cM_rndFX(500.0f);
                 pos_delta.z += cM_rndFX(500.0f);
                 i_this->mCurrentAngleYTarget = (s16)cM_atan2s(pos_delta.x, pos_delta.z);
-                i_this->mTimers[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 30.0f);
             }
 
             i_this->mActionMode++;
@@ -416,8 +416,8 @@ static void action(npc_du_class* i_this) {
     MtxPosition(&sp9c, &spa8);
     actor->speed.x = spa8.x;
     actor->speed.z = spa8.z;
-    actor->current.pos += actor->speed;
-    actor->speed.y += actor->gravity;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y += actor->gravity * DELTA_TIME;
 
     if (actor->speed.y < -80.0f) {
         actor->speed.y = -80.0f;
@@ -455,7 +455,7 @@ static void action(npc_du_class* i_this) {
         fopAcM_effHamonSet(&i_this->mHamonPrtcl, &spb4, KREG_F(2) + 1.0f, fVar1);
     }
 
-    if ((i_this->mFrameCounter & 7) == 0 && cM_rndF(1.0f) < 0.3f) {
+    if (crossedEvery(i_this->mFrameCounter, 8.0f) && cM_rndF(1.0f) < 0.3f) {
         i_this->mNeck2XRotTarget = cM_rndFX(TREG_F(13) + 5000.0f);
     }
 
@@ -518,21 +518,18 @@ static int daNpc_Du_Execute(npc_du_class* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*)&i_this->actor;
     cXyz sp2c, sp38;
 
-    i_this->mFrameCounter++;
+    i_this->mFrameCounter += DELTA_TIME;
+    if (i_this->mFrameCounter >= 65536.0f) {
+        i_this->mFrameCounter -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mUnkTimer != 0) {
-        i_this->mUnkTimer--;
-    }
+    i_this->mUnkTimer = countDown(i_this->mUnkTimer);
 
-    if (i_this->mActionTimer != 0) {
-        i_this->mActionTimer--;
-    }
+    i_this->mActionTimer = countDown(i_this->mActionTimer);
 
     action(i_this);
 
@@ -690,7 +687,7 @@ static cPhs_Step daNpc_Du_Create(fopAc_ac_c* i_this) {
 
         du->mSph.Set(cc_sph_src);
         du->mSph.SetStts(&du->mStts);
-        du->mFrameCounter = cM_rndF(65536.0f);
+        du->mFrameCounter = (int)cM_rndF(65536.0f);
         i_this->gravity = -5.0f;
         daNpc_Du_Execute(du);
     }

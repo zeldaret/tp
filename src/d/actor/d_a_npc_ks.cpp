@@ -298,7 +298,7 @@ static int daNpc_Ks_Draw(npc_ks_class* i_this) {
 static void* s_resq_sub(void* i_actor, void* i_data) {
     (void) i_data;
     if (fopAcM_IsActor(i_actor) && fopAcM_GetName(i_actor) == fpcNm_NPC_KS_e) {
-        ((npc_ks_class*)i_actor)->anm_time = cM_rndF(50.0f) + 220.0f;
+        ((npc_ks_class*)i_actor)->anm_time = (s16)(cM_rndF(50.0f) + 220.0f);
     }
     return NULL;
 };
@@ -616,7 +616,7 @@ static int npc_ks_ori(npc_ks_class* i_this) {
         case 0:
             anm_init(i_this, 21, 10.0f, 2, 1.0f);
             i_this->mode = 1;
-            i_this->timer[0] = cM_rndF(200.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(200.0f) + 100.0f);
             break;
 
         case 1:
@@ -628,7 +628,7 @@ static int npc_ks_ori(npc_ks_class* i_this) {
             if (i_this->timer[0] == 0 && i_this->model->checkFrame(99.0f)) {
                 i_this->mode = 2;
                 anm_init(i_this, 7, 5.0f, 0, 1.0f);
-                i_this->timer[0] = cM_rndF(60.0f) + 40.0f;
+                i_this->timer[0] = (s16)(cM_rndF(60.0f) + 40.0f);
             }
             break;
 
@@ -648,9 +648,9 @@ static int npc_ks_ori(npc_ks_class* i_this) {
             mae.y = 0.0f;
             mae.z = actor->speedF;
             MtxPosition(&mae, &ato);
-            actor->current.pos += ato;
+            actor->current.pos += ato * DELTA_TIME;
 
-            if (i_this->timer[1] == 1) {
+            if (reachedThisTick(i_this->timer[1], 1)) {
                 actor->speedF = 0.0f;
                 anm_init(i_this, 51, 5.0f, 2, 1.0f);
             }
@@ -674,7 +674,7 @@ static int npc_ks_ori(npc_ks_class* i_this) {
                 actor->speedF = 0.0f;
             }
 
-            if (i_this->timer[0] == 50) {
+            if (reachedThisTick(i_this->timer[0], 50)) {
                 anm_init(i_this, 11, 3.0f, 2, 1.0f);
             }
 
@@ -687,7 +687,7 @@ static int npc_ks_ori(npc_ks_class* i_this) {
 
         case 12:
             rv = 1;
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1)) {
                 anm_init(i_this, 32, 2.0f, 0, 1.0f);
                 if (fopAcM_GetRoomNo(actor) == 11) {
                     ANGLE_ADD_2(actor->current.angle.y, 0x1600);
@@ -834,7 +834,7 @@ static int npc_ks_ori2(npc_ks_class* i_this) {
 
             anm_init(i_this, 41, 5.0f, 2, 1.0f);
             i_this->mode = 2;
-            i_this->timer[0] = cM_rndF(20.0f) + 40.0f;
+            i_this->timer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             break;
 
         case 2:
@@ -852,13 +852,13 @@ static int npc_ks_ori2(npc_ks_class* i_this) {
                     if (daPy_getPlayerActorClass()->getCutAtFlg() == 0) break;
                 }
 
-                i_this->timer[0] = cM_rndF(20.0f) + 40.0f;
+                i_this->timer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             }
             break;
 
         case 3:
             fVar1 = -20.0f;
-            if (i_this->timer[0] == 50) {
+            if (reachedThisTick(i_this->timer[0], 50)) {
                 anm_init(i_this, 51, 3.0f, 2, 1.0f);
             }
 
@@ -1269,7 +1269,7 @@ static int npc_ks_demo_02(npc_ks_class* i_this) {
                     i_this->timer[0] = 25;
                 } else {
                     anm_init(i_this, 50, 5.0f, 2, 1.0f);
-                    i_this->timer[0] = cM_rndF(30.0f) + 30.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                 }
             }
 
@@ -1320,7 +1320,7 @@ static int npc_ks_demo_02(npc_ks_class* i_this) {
             mae.y = 0.0f;
             mae.z = actor->speedF;
             MtxPosition(&mae, &ato);
-            actor->current.pos += ato;
+            actor->current.pos += ato * DELTA_TIME;
             mae.x = hasira_actor->current.pos.x - actor->current.pos.x;
             mae.z = hasira_actor->current.pos.z - actor->current.pos.z;
             if (JMAFastSqrt(mae.x * mae.x + mae.z * mae.z) < 90.0f + NREG_F(7)) {
@@ -1461,7 +1461,7 @@ static int npc_ks_demo_022(npc_ks_class* i_this) {
         case 21:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 22;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             i_this->field_0xaec = 1;
             break;
 
@@ -1482,7 +1482,7 @@ static int npc_ks_demo_022(npc_ks_class* i_this) {
             }
 
             if (bokoblin_p == NULL) {
-                i_this->timer[0] = cM_rndF(10.0f) + 30.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 30.0f);
                 i_this->mode = 23;
                 int swBit = (fopAcM_GetParam(actor) & 0xFF000000) >> 24;
                 dComIfGs_onSwitch(swBit, fopAcM_GetRoomNo(actor));
@@ -1497,7 +1497,7 @@ static int npc_ks_demo_022(npc_ks_class* i_this) {
                 else {
                     anm_init(i_this, 11, 3.0f, 2, 1.0f);
                 }
-                i_this->timer[0] = cM_rndF(25.0f) + 70.0f;
+                i_this->timer[0] = (s16)(cM_rndF(25.0f) + 70.0f);
                 i_this->mode = 24;
             }
             break;
@@ -1572,7 +1572,7 @@ static void npc_ks_demo_04(npc_ks_class* i_this) {
         case 7:
             actor->gravity = 0.0f;
             actor->speed.y = 10.0f;
-            if ((i_this->count & 31) == 0) {
+            if (crossedEvery(i_this->count, 32.0f)) {
                 i_this->sound.startCreatureVoice(Z2SE_KOSARU_V_WAIT, -1);
             }
             break;
@@ -1896,11 +1896,11 @@ static void npc_ks_hang(npc_ks_class* i_this) {
 
             if (i_this->order == 0 && i_this->res_id != 16 && i_this->dis < 550.0f + YREG_F(9)) {
                 anm_init(i_this, 16, 5.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(50.0f) + 200.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 200.0f);
             }
 
             if (i_this->timer[0] == 0) {
-                i_this->timer[0] = cM_rndF(30.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(30.0f) + 50.0f);
                 if (cM_rndF(1.0f) < 0.3f) {
                     anm_init(i_this, 17, 5.0f, 2, 1.0f);
                 } else if (cM_rndF(1.0f) < 0.3f) {
@@ -1950,12 +1950,12 @@ static void npc_ks_hang(npc_ks_class* i_this) {
         case 3:
             i_this->field_0x5fa = 0x4000;
             i_this->field_0x60c = 8000.0f;
-            if (i_this->timer[0] == s16(8 + BREG_S(7))) {
+            if (reachedThisTick(i_this->timer[0], s16(8 + BREG_S(7)))) {
                 fpcM_Search(s_next_get_sub, i_this);
                 i_this->sound.startCreatureVoice(Z2SE_KOSARU_V_THROW, -1);
             }
 
-            if (i_this->timer[0] == s16(2 + ZREG_S(6))) {
+            if (reachedThisTick(i_this->timer[0], s16(2 + ZREG_S(6)))) {
                 i_this->timer[2] = 15 + ZREG_S(7);
             }
 
@@ -1972,7 +1972,7 @@ static void npc_ks_hang(npc_ks_class* i_this) {
                 i_this->field_0x60c = 8000.0f;
             }
 
-            if (i_this->timer[0] == s16(8 + BREG_S(5))) {
+            if (reachedThisTick(i_this->timer[0], s16(8 + BREG_S(5)))) {
                 anm_init(i_this, 48, 2.0f, 2, 1.0f);
                 i_this->sound.startCreatureVoice(Z2SE_KOSARU_V_CATCH, -1);
                 i_this->sound.startCreatureSound(Z2SE_FN_ROPE_CREAK, 0, -1);
@@ -2010,12 +2010,12 @@ static void npc_ks_hang(npc_ks_class* i_this) {
             anm_init(i_this, 24, 1.0f, 2, 1.0f);
             // fallthrough
         case 6:
-            if (i_this->timer[0] == 8) {
+            if (reachedThisTick(i_this->timer[0], 8)) {
                 leader->demo_mode = 3;
                 leader->demo_camera_no = 0;
             }
 
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1)) {
                 iVar1 = 1;
             }
             break;
@@ -2026,9 +2026,9 @@ static void npc_ks_hang(npc_ks_class* i_this) {
 
     actor->current.pos = sw_p->field_0x920[i_this->field_0x630];
     s16 sVar2 = i_this->field_0x602;
-    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin(i_this->field_0x5fa), 4, 0x1000);
+    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin((s16)i_this->field_0x5fa), 4, 0x1000);
     i_this->field_0x604 = i_this->field_0x602 - sVar2;
-    ANGLE_ADD(i_this->field_0x5fa, 0x800);
+    i_this->field_0x5fa = wrapAngle(i_this->field_0x5fa + 0x800 * DELTA_TIME);
     actor->current.angle.z = -(i_this->field_0x602 / 4);
 
     if (i_this->mode != 4) {
@@ -2082,11 +2082,11 @@ static void npc_ks_hang_s(npc_ks_class* i_this) {
         case 1:
             if (i_this->res_id != 16 && i_this->dis < 550.0f + YREG_F(9)) {
                 anm_init(i_this, 16, 5.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(50.0f) + 200.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 200.0f);
             }
 
             if (i_this->timer[0] == 0) {
-                i_this->timer[0] = cM_rndF(30.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(30.0f) + 50.0f);
                 if (cM_rndF(1.0f) < 0.3f) {
                     anm_init(i_this, 17, 5.0f, 2, 1.0f);
                 } else if (cM_rndF(1.0f) < 0.3f) {
@@ -2133,7 +2133,7 @@ static void npc_ks_hang_s(npc_ks_class* i_this) {
                 i_this->field_0x60c = 8000.0f;
             }
 
-            if (i_this->timer[0] == s16(8 + BREG_S(5))) {
+            if (reachedThisTick(i_this->timer[0], s16(8 + BREG_S(5)))) {
                 anm_init(i_this, 48, 2.0f, 2, 1.0f);
                 i_this->sound.startCreatureVoice(Z2SE_KOSARU_V_CATCH, -1);
                 i_this->sound.startCreatureSound(Z2SE_FN_ROPE_CREAK, 0, -1);
@@ -2162,7 +2162,7 @@ static void npc_ks_hang_s(npc_ks_class* i_this) {
             break;
 
         case 5:
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1)) {
                 leader->demo_mode = 100;
                 i_this->field_0x620 = 0;
                 i_this->mode = 0;
@@ -2171,9 +2171,9 @@ static void npc_ks_hang_s(npc_ks_class* i_this) {
 
     actor->current.pos = sw_p->field_0x920[i_this->field_0x630];
     s16 sVar2 = i_this->field_0x602;
-    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin(i_this->field_0x5fa), 4, 0x1000);
+    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin((s16)i_this->field_0x5fa), 4, 0x1000);
     i_this->field_0x604 = i_this->field_0x602 - sVar2;
-    ANGLE_ADD_2(i_this->field_0x5fa, 0x800);
+    i_this->field_0x5fa = wrapAngle(i_this->field_0x5fa + 0x800 * DELTA_TIME);
     actor->current.angle.z = -(i_this->field_0x602 / 4);
 
     if (i_this->field_0x620 != 2) {
@@ -2222,7 +2222,7 @@ static void npc_ks_e_hang(npc_ks_class* i_this) {
             break;
 
         case 3:
-            if (i_this->field_0x5fa == s16(YREG_S(7) + 0xC800)) {
+            if (i_this->field_0x5fa >= s16(YREG_S(7) + 0xC800) && i_this->field_0x5fa - 0x800 * DELTA_TIME < s16(YREG_S(7) + 0xC800)) {
                 actor->health = 10;
                 i_this->mode = 20;
                 i_this->timer[0] = 0;
@@ -2243,7 +2243,7 @@ static void npc_ks_e_hang(npc_ks_class* i_this) {
                 i_this->timer[1] = 35;
             }
 
-            if (i_this->timer[1] == 1) {
+            if (reachedThisTick(i_this->timer[1], 1)) {
                 anm_init(i_this, 24, 7.0f, 2, 1.0f);
             } else if (i_this->timer[1] == 0) {
                 i_this->field_0x5fa = 0x4000;
@@ -2252,8 +2252,8 @@ static void npc_ks_e_hang(npc_ks_class* i_this) {
     }
 
     actor->current.pos = sw_p->field_0x920[i_this->field_0x630];
-    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin(i_this->field_0x5fa), 4, 0x1000);
-    ANGLE_ADD_2(i_this->field_0x5fa, 0x800);
+    cLib_addCalcAngleS2(&i_this->field_0x602, i_this->field_0x60c * cM_ssin((s16)i_this->field_0x5fa), 4, 0x1000);
+    i_this->field_0x5fa = wrapAngle(i_this->field_0x5fa + 0x800 * DELTA_TIME);
     actor->current.angle.z = -(i_this->field_0x602 / 4);
     cLib_addCalc0(&i_this->field_0x60c, 0.5f, 100.0f + TREG_F(3));
 }
@@ -2606,7 +2606,7 @@ static void demo_camera(npc_ks_class* i_this) {
             }
 
             if (i_this->field_0x92c != 0) {
-                i_this->field_0xba8.z += AREG_F(3) - 10.0f;
+                i_this->field_0xba8.z += (AREG_F(3) - 10.0f) * DELTA_TIME;
             }
             break;
 
@@ -3741,7 +3741,7 @@ static int npc_ks_option(npc_ks_class* i_this) {
         case 0:
             i_this->mode = 1;
             anm_init(i_this, 51, 5.0f, 2, 1.0f);
-            i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             fopAcM_setStageLayer(actor);
             actor->health = 0;
             // fallthrough
@@ -3750,12 +3750,12 @@ static int npc_ks_option(npc_ks_class* i_this) {
                 if (cM_rndF(1.0f) < 0.5f) {
                     if (i_this->res_id != 51) {
                         anm_init(i_this, 51, 5.0f, 2, 1.0f);
-                        i_this->timer[0] = cM_rndF(100.0f) + 80.0f;
+                        i_this->timer[0] = (s16)(cM_rndF(100.0f) + 80.0f);
                         soundID = Z2SE_KOSARU_V_WAIT;
                     }
                 } else if (i_this->res_id != 53) {
                     anm_init(i_this, 53, 8.0f, 2, 1.0f);
-                    i_this->timer[0] = cM_rndF(30.0f) + 40.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(30.0f) + 40.0f);
                     soundID = Z2SE_KOSARU_V_WAIT;
                 }
 
@@ -3834,13 +3834,13 @@ static int npc_ks_option(npc_ks_class* i_this) {
             i_this->current_angle.y = i_this->target_angle;
 
             if (i_this->timer[0] == 0) {
-                i_this->timer[0] = cM_rndF(30.0f) + 20.0f;
+                i_this->timer[0] = (s16)(cM_rndF(30.0f) + 20.0f);
                 soundID = Z2SE_KOSARU_V_WAIT;
             }
             break;
 
         case 10:
-            i_this->timer[0] = cM_rndF(30.0f) + 20.0f;
+            i_this->timer[0] = (s16)(cM_rndF(30.0f) + 20.0f);
             i_this->mode = 11;
             i_this->current_angle.y = i_this->target_angle;
             // fallthrough
@@ -3908,7 +3908,7 @@ static int npc_ks_option(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             ANGLE_ADD_2(i_this->current_angle.y, 0x8000);
             break;
 
@@ -4032,16 +4032,16 @@ static int npc_ks_option(npc_ks_class* i_this) {
                 i_this->search_id = -1;
             }
 
-            i_this->timer[3] = cM_rndF(30.0f) + 30.0f;
+            i_this->timer[3] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
 
-        if ((i_this->count & 15) == 0 && bomb_view_check(i_this) != NULL) {
+        if (crossedEvery(i_this->count, 16.0f) && bomb_view_check(i_this) != NULL) {
             i_this->mode = 30;
             anm_init(i_this, 26, 3.0f, 2, 1.0f);
             return rt;
         }
 
-        if ((i_this->count + 2 & 15) == 0 && enemy_view_check(i_this, fVar1 + 600.0f) != NULL) {
+        if (crossedEvery(i_this->count + 2.0f, 16.0f) && enemy_view_check(i_this, fVar1 + 600.0f) != NULL) {
             i_this->mode = 40;
             return rt;
         }
@@ -4311,7 +4311,7 @@ static int npc_ks_guide_00(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -4525,7 +4525,7 @@ static int npc_ks_guide_00_3(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -4702,7 +4702,7 @@ static int npc_ks_guide_01(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -5031,7 +5031,7 @@ static int npc_ks_guide_22(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -5213,7 +5213,7 @@ static int npc_ks_guide_09(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -5554,7 +5554,7 @@ static int npc_ks_mori(npc_ks_class* i_this) {
         case 1:
             actor->current.pos.y = actor->home.pos.y + 10000.0f;
             actor->speed.y = 0.0f;
-            if (i_this->timer[0] != 1) break;
+            if (!reachedThisTick(i_this->timer[0], 1)) break;
 
             if (daPy_getPlayerActorClass()->checkKandelaarSwing(1) || (daPy_getPlayerActorClass()->getKandelaarFlamePos() != NULL && 
                 daPy_getPlayerActorClass()->checkUseKandelaar(0))) {
@@ -5596,7 +5596,7 @@ static int npc_ks_mori(npc_ks_class* i_this) {
             break;
 
         case 232:
-            if (i_this->timer[0] == 40) {
+            if (reachedThisTick(i_this->timer[0], 40)) {
                 anm_init(i_this, 51, 5.0f, 2, 1.0f);
             }
 
@@ -5702,7 +5702,7 @@ static int npc_ks_mori(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -5955,7 +5955,7 @@ static int npc_ks_fsdemo(npc_ks_class* i_this) {
         case 40:
             anm_init(i_this, 39, 5.0f, 2, 1.0f);
             i_this->mode = 41;
-            i_this->timer[0] = cM_rndF(80.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(80.0f) + 100.0f);
             break;
 
         case 41:
@@ -5977,7 +5977,7 @@ static int npc_ks_fsdemo(npc_ks_class* i_this) {
             break;
 
         case 42:
-            if (i_this->timer[1] == 1) {
+            if (reachedThisTick(i_this->timer[1], 1)) {
                 i_this->demo_mode = 360;
             }
     }
@@ -6473,8 +6473,8 @@ static void action(npc_ks_class* i_this) {
 
         actor->speed.x = ato.x;
         actor->speed.z = ato.z;
-        actor->current.pos += actor->speed;
-        actor->speed.y += actor->gravity;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y += actor->gravity * DELTA_TIME;
 
         if (actor->speed.y < -90.0f) {
             actor->speed.y = -90.0f;
@@ -6486,7 +6486,7 @@ static void action(npc_ks_class* i_this) {
         mae.y = 0.0f;
         mae.z = actor->speedF;
         MtxPosition(&mae, &actor->speed);
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
         iVar1 = 0;
     }
 
@@ -6519,10 +6519,10 @@ static void action(npc_ks_class* i_this) {
 
     if (i_this->field_0x5fc != 0) {
         if (i_this->search_time == 0) {
-            if ((i_this->count & 7U) == 0 && fopAcM_otoCheck(actor, 2000.0f)) {
+            if (crossedEvery(i_this->count, 8.0f) && fopAcM_otoCheck(actor, 2000.0f)) {
                 SND_INFLUENCE* sound = dKy_Sound_get();
                 i_this->find_pos = sound->position;
-                i_this->search_time = cM_rndF(20.0f) + 30.0f;
+                i_this->search_time = (int)(cM_rndF(20.0f) + 30.0f);
             }
 
             fopAc_ac_c* player = (fopAc_ac_c*) dComIfGp_getPlayer(0);
@@ -6538,7 +6538,7 @@ static void action(npc_ks_class* i_this) {
                 mae.y += TREG_F(1) - 70.0f;
             }
         } else {
-            i_this->search_time--;
+            i_this->search_time = countDown(i_this->search_time);
             if (i_this->search_time < 40) {
                 mae = i_this->find_pos - actor->current.pos;
                 mae.y += 100.0f;
@@ -6579,11 +6579,11 @@ static void action(npc_ks_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x600, sVar2, 4, 0x1000);
 
     if (i_this->field_0x5e0 == 0) {
-        i_this->field_0x5e0 = cM_rndF(60.0f) + 30.0f;
+        i_this->field_0x5e0 = (s16)(cM_rndF(60.0f) + 30.0f);
     } else {
-        i_this->field_0x5e0--;
+        i_this->field_0x5e0 = countDown(i_this->field_0x5e0);
         if (i_this->field_0x5e0 <= 7) {
-            i_this->field_0x5e2 = 7 - i_this->field_0x5e0;
+            i_this->field_0x5e2 = (s16)(7 - i_this->field_0x5e0);
         } else {
             i_this->field_0x5e2 = 0;
         }
@@ -6630,8 +6630,8 @@ static void kantera_sub(npc_ks_class* i_this) {
         } else {
             i_this->field_0xc04.x = -30715.0f + AREG_F(8);
             i_this->field_0xc04.z = -17200.0f + AREG_F(9);
-            i_this->field_0xc04.y += i_this->field_0xc10;
-            i_this->field_0xc10 -= 5.0f;
+            i_this->field_0xc04.y += i_this->field_0xc10 * DELTA_TIME;
+            i_this->field_0xc10 -= 5.0f * DELTA_TIME;
 
             if (i_this->field_0xc04.y <= 338.0f + AREG_F(10)) {
                 i_this->field_0xc04.y = 338.0f + AREG_F(10);
@@ -6645,10 +6645,8 @@ static void kantera_sub(npc_ks_class* i_this) {
             }
 
             mDoMtx_stack_c::transS(i_this->field_0xc04.x, i_this->field_0xc04.y, i_this->field_0xc04.z);
-            s16 res = cM_ssin(i_this->field_0xc14 * 13000) * i_this->field_0xc14 * 500.0f + 14500.0f;
-            if (i_this->field_0xc14 != 0) {
-                i_this->field_0xc14--;
-            }
+            s16 res = cM_ssin((int)(i_this->field_0xc14 * 13000)) * i_this->field_0xc14 * 500.0f + 14500.0f;
+            i_this->field_0xc14 = countDown(i_this->field_0xc14);
 
             mDoMtx_stack_c::ZrotM(res);
             mDoMtx_stack_c::YrotM(5000);
@@ -6689,25 +6687,17 @@ static int daNpc_Ks_Execute(npc_ks_class* i_this) {
         dComIfGs_onSwitch(0x50, fopAcM_GetRoomNo(actor));
     }
 
-    i_this->count++;
+    i_this->count = wrapAngle(i_this->count + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
-    if (i_this->field_0x5f8 != 0) {
-        i_this->field_0x5f8--;
-    }
+    i_this->field_0x5f8 = countDown(i_this->field_0x5f8);
 
-    if (i_this->anm_time != 0) {
-        i_this->anm_time--;
-    }
+    i_this->anm_time = countDown(i_this->anm_time);
 
-    if (i_this->hang_time != 0) {
-        i_this->hang_time--;
-    }
+    i_this->hang_time = countDown(i_this->hang_time);
 
     action(i_this);
 
@@ -6805,11 +6795,11 @@ static int daNpc_Ks_Execute(npc_ks_class* i_this) {
         } else if (i_this->field_0x620 == 2) {
             obj_pos = i_this->field_0x614;
         } else {
-            obj_pos += i_this->field_0x624;
+            obj_pos += i_this->field_0x624 * DELTA_TIME;
         }
 
-        i_this->field_0x638 += i_this->field_0x634;
-        i_this->field_0x634 += -3.0f + BREG_F(11);
+        i_this->field_0x638 += i_this->field_0x634 * DELTA_TIME;
+        i_this->field_0x634 += (-3.0f + BREG_F(11)) * DELTA_TIME;
 
         if (i_this->field_0x638 < 0.0f) {
             i_this->field_0x638 = 0.0f;
@@ -6840,9 +6830,7 @@ static int daNpc_Ks_Execute(npc_ks_class* i_this) {
         }
     }
 
-    if (i_this->field_0x621 != 0) {
-        i_this->field_0x621--;
-    }
+    i_this->field_0x621 = countDown(i_this->field_0x621);
 
     ato = actor->current.pos;
 
@@ -6971,7 +6959,7 @@ static BOOL start_check(npc_ks_class* i_this) {
         }
 
         if (cDmr_SkipInfo != 0) {
-            cDmr_SkipInfo--;
+            cDmr_SkipInfo = countDown(cDmr_SkipInfo);
             actor->current.angle.y = actor->home.angle.y + 0x4000;
             actor->shape_angle.y = actor->current.angle.y;
             actor->current.angle.x = -0x8000;
@@ -7291,9 +7279,9 @@ static BOOL start_check(npc_ks_class* i_this) {
                 actor->old = actor->current = actor->home;
             }
 
-            i_this->timer[1] = cM_rndF(20.0f) + 80.0f;
+            i_this->timer[1] = (s16)(cM_rndF(20.0f) + 80.0f);
         } else {
-            i_this->timer[1] = cM_rndF(20.0f) + 40.0f;
+            i_this->timer[1] = (s16)(cM_rndF(20.0f) + 40.0f);
         }
     }
 
@@ -7414,7 +7402,7 @@ static int daNpc_Ks_Create(fopAc_ac_c* actor) {
         i_this->ObjAcch.Set(fopAcM_GetPosition_p(actor), fopAcM_GetOldPosition_p(actor), actor, 1,
                                 &i_this->AcchCir, fopAcM_GetSpeed_p(actor), NULL, NULL);
         i_this->AcchCir.SetWall(50.0f, 50.0f);
-        i_this->count = cM_rndF(65536.0f);
+        i_this->count = (s16)(int)cM_rndF(65536.0f);
         saru_p[i_this->set_id] = i_this;
 
         if (arg0 != 0 && i_this->monkey_room_no < 8) {
