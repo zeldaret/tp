@@ -15,7 +15,7 @@ void daAlink_c::getArrowFlyData(f32* o_distance, f32* o_speed, BOOL i_forceCharg
     } else if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
         *o_distance = mpHIO->mItem.mBow.m.mScopeArrowDistance;
         *o_speed = mpHIO->mItem.mBow.m.mScopeArrowSpeed;
-    } else if (field_0x301c == 0 || i_forceCharge) {
+    } else if (field_0x3484 == 0.0f || i_forceCharge) {
         if (field_0x301e == 1) {
             *o_distance = mpHIO->mItem.mBow.m.mChargeBombArrowDistance;
             *o_speed = mpHIO->mItem.mBow.m.mChargeBombArrowSpeed;
@@ -96,7 +96,7 @@ cXyz* daAlink_c::checkBowCameraArrowPosP(s16* o_angleX, s16* o_angleY) {
 }
 
 bool daAlink_c::checkArrowChargeEnd() const {
-    return checkBowChargeWaitAnime() && field_0x301c == 0;
+    return checkBowChargeWaitAnime() && field_0x3484 == 0.0f;
 }
 
 BOOL daAlink_c::checkBowReadyAnime() const {
@@ -248,7 +248,7 @@ void daAlink_c::setBowReloadAnime() {
     }
 
     field_0x2f96 = 0;
-    field_0x301c = mpHIO->mItem.mBow.m.mChargeArrowTime;
+    field_0x3484 = mpHIO->mItem.mBow.m.mChargeArrowTime;
 }
 
 BOOL daAlink_c::checkUpperItemActionBow() {
@@ -263,10 +263,10 @@ BOOL daAlink_c::checkUpperItemActionBow() {
         daArrow_c* arrow_p = (daArrow_c*)mItemAcKeep.getActor();
 
         if (mEquipItem != dItemNo_PACHINKO_e) {
-            if (field_0x301c > 0) {
-                field_0x301c--;
+            if (field_0x3484 > 0.0f) {
+                field_0x3484 = countDown(field_0x3484);
 
-                if (field_0x301c <= frameCtrl_p->getEnd() && frameCtrl_p->getFrame() < 0.1f &&
+                if (field_0x3484 <= frameCtrl_p->getEnd() && frameCtrl_p->getFrame() < 0.1f &&
                     frameCtrl_p->getRate() < 0.1f)
                 {
                     frameCtrl_p->setRate(1.0f);
@@ -291,7 +291,7 @@ BOOL daAlink_c::checkUpperItemActionBow() {
                     {
                         dComIfGp_setItemPachinkoNumCount(-1);
                     }
-                } else if (field_0x301c != 0) {
+                } else if (field_0x3484 != 0.0f) {
                     bck_res_id = dRes_ID_ALANM_BCK_BASHOOT_e;
                 } else {
                     bck_res_id = dRes_ID_ALANM_BCK_BASHOOTTAME_e;
@@ -311,7 +311,7 @@ BOOL daAlink_c::checkUpperItemActionBow() {
                     u32 sound;
                     int vibmode;
 
-                    if (field_0x301c != 0) {
+                    if (field_0x3484 != 0.0f) {
                         arrow_p->setShoot();
                         vibmode = VIBMODE_S_POWER1;
 
@@ -422,7 +422,7 @@ BOOL daAlink_c::checkUpperItemActionBow() {
     }
 
     if (checkBowWaitAnime() || (mEquipItem == dItemNo_PACHINKO_e && checkBowChargeWaitAnime())) {
-        field_0x33dc += mpHIO->mItem.mBow.m.mShootAnm.mSpeed;
+        field_0x33dc += mpHIO->mItem.mBow.m.mShootAnm.mSpeed * DELTA_TIME;
     } else {
         field_0x33dc = mUpperFrameCtrl[2].getFrame();
     }
