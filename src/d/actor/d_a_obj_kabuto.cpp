@@ -123,15 +123,12 @@ void daObjKABUTO_c::ShopWaitAction() {
         J3DAnmTransform* anm = static_cast<J3DAnmTransform*>(dComIfG_getObjectRes("Kab_m", 7));
         mpMorf->setAnm(anm, 2, 5.0f, 0.0f, 0.0f, -1.0f);
         mMode++;
-        mTimers[0] = cM_rndF(50.0f) + 50.0f;
+        mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     }
 
     case 1:
-        mTimers[0]--;
-        if (mTimers[0] <= 0) {
-            mTimers[0] = 0;
-        }
+        mTimers[0] = countDown(mTimers[0]);
         if (mTimers[0] == 0) {
             s32 rnd = cM_rndF(100.0f);
             if (rnd < 40) {
@@ -141,7 +138,7 @@ void daObjKABUTO_c::ShopWaitAction() {
                 mAction = ACT_MOVE;
                 mMode = 0;
             } else {
-                mTimers[0] = cM_rndF(50.0f) + 50.0f;
+                mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
         }
         break;
@@ -155,17 +152,14 @@ void daObjKABUTO_c::WaitAction() {
         J3DAnmTransform* anm = static_cast<J3DAnmTransform*>(dComIfG_getObjectRes("Kab_m", 7));
         mpMorf->setAnm(anm, 2, 5.0f, 0.0f, 0.0f, -1.0f);
         mMode++;
-        mTimers[0] = cM_rndF(50.0f) + 50.0f;
+        mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     }
 
     case 1:
         if (fopAcM_searchActorDistance(this, daPy_getPlayerActorClass()) < 1500.0f) {
-            mTimers[0]--;
-            if (mTimers[0] <= 0) {
-                mTimers[0] = 0;
-            }
-            if (mTimers[0] == 0 && (s32)cM_rndF(100.0f) < 90) {
+            mTimers[0] = countDown(mTimers[0]);
+            if (mTimers[0] == 0 && cM_rndF(100.0f) < 90.0f * DELTA_TIME) {
                 mAction = ACT_WALK;
                 mMode = 0;
             }
@@ -194,15 +188,15 @@ BOOL daObjKABUTO_c::WallCheck() {
 }
 
 void daObjKABUTO_c::SpeedSet() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     cXyz speed_base(0.0f, speed.y, speedF);
     cXyz speed_real(0.0f, 0.0f, 0.0f);
     mDoMtx_stack_c::ZXYrotS(mWallAngle);
     mDoMtx_stack_c::YrotM(current.angle.y);
     mDoMtx_stack_c::multVec(&speed_base, &speed_real);
-    current.pos.x += speed_real.x;
-    current.pos.y += speed_real.y;
-    current.pos.z += speed_real.z;
+    current.pos.x += speed_real.x * DELTA_TIME;
+    current.pos.y += speed_real.y * DELTA_TIME;
+    current.pos.z += speed_real.z * DELTA_TIME;
     cLib_addCalc2(&speedF, mTargetSpeedXZ, 0.4f, 10.0f);
     cLib_addCalc2(&speed.y, mTargetSpeedY, 0.1f, 0.5f);
     cLib_addCalcAngleS2(&current.angle.y, mTargetAngleY, 0x10, 0x100);
@@ -210,7 +204,7 @@ void daObjKABUTO_c::SpeedSet() {
 }
 
 void daObjKABUTO_c::WallWalk() {
-    cXyz vec1(0.0f, -100.0f, speedF * 3.0f);
+    cXyz vec1(0.0f, -100.0f, speedF * 3.0f * DELTA_TIME);
     cXyz vec2(0.0f, 40.0f, 0.0f);
     cXyz vec3(0.0f, 20.0f, 100.0f);
     dBgS_LinChk lin_chk1, lin_chk2;
@@ -241,10 +235,10 @@ void daObjKABUTO_c::WallWalk() {
             mWallAngle.x = cM_atan2s(normal->z, normal->y);
             mDownAngleY = normal_ang_y;
         } else {
-            mTargetAngleY += 0x100;
+            mTargetAngleY += (s16)(0x100 * DELTA_TIME);
         }
     } else {
-        mTargetAngleY += 0x100;
+        mTargetAngleY += (s16)(0x100 * DELTA_TIME);
     }
     cLib_addCalcAngleS2(&current.angle.y, mTargetAngleY, 0x10, 0x50);
     shape_angle.y = current.angle.y;
@@ -252,10 +246,7 @@ void daObjKABUTO_c::WallWalk() {
 
 void daObjKABUTO_c::WalkAction() {
     for (int i = 0; i < 3; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     J3DAnmTransform* anm;
@@ -268,14 +259,14 @@ void daObjKABUTO_c::WalkAction() {
         speed.y = 0.0f;
         mTargetSpeedY = 0.0f;
         mMode++;
-        mTimers[1] = cM_rndF(50.0f) + 50.0f;
+        mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
 
     case 1:
         if (mTimers[0] == 0) {
             cXyz target_pos(cM_rndFX(100.0f), 0.0f, cM_rndFX(100.0f));
             mTargetAngleY = cM_atan2s(target_pos.x, target_pos.z);
-            mTimers[0] = cM_rndF(50.0f) + 50.0f;
+            mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         }
 
         if (mTimers[1] == 0) {
@@ -287,7 +278,7 @@ void daObjKABUTO_c::WalkAction() {
                 mAction = ACT_WAIT;
                 mMode = 0;
             } else {
-                mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
         }
         break;
@@ -298,10 +289,7 @@ void daObjKABUTO_c::WalkAction() {
 
 void daObjKABUTO_c::MoveAction() {
     for (int i = 0; i < 3; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     daPy_py_c* player = daPy_getPlayerActorClass();
@@ -319,7 +307,7 @@ void daObjKABUTO_c::MoveAction() {
         break;
     
     case 1:
-        if (mTimers[0] == 10) {
+        if (reachedThisTick(mTimers[0], 10.0f)) {
             mpMorf->setPlaySpeed(1.0f);
         }
 
@@ -327,11 +315,11 @@ void daObjKABUTO_c::MoveAction() {
             mMode++;
             mDoMtx_stack_c::ZXYrotS(mWallAngle);
             mDoMtx_stack_c::multVec(&vec, &vec);
-            mTimers[0] = cM_rndF(10.0f) + 30.0f;
+            mTimers[0] = (s16)(cM_rndF(10.0f) + 30.0f);
             if (mLocation == LOC_OUTSIDE) {
-                mTimers[1] = cM_rndF(80.0f) + 80.0f;
+                mTimers[1] = (s16)(cM_rndF(80.0f) + 80.0f);
             } else {
-                mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
             mTargetSpeedXZ = cM_rndF(5.0f) + 8.0f;
             mTargetAngleY = mDownAngleY;
@@ -388,13 +376,13 @@ void daObjKABUTO_c::MoveAction() {
                 vec2.z += cM_rndFX(1050.0f);
                 mTargetAngleY = cM_atan2s(vec2.x, vec2.z);
             }
-            mTimers[0] = cM_rndF(20.0f) + 20.0f;
+            mTimers[0] = (s16)(cM_rndF(20.0f) + 20.0f);
             mTargetSpeedXZ = cM_rndF(5.0f) + 8.0f;
         }
 
         if (mTimers[1] == 0) {
             mTargetSpeedY = -cM_rndF(3.0f);
-            mTimers[1] = cM_rndF(20.0f) + 20.0f;
+            mTimers[1] = (s16)(cM_rndF(20.0f) + 20.0f);
         }
 
         SpeedSet();
@@ -554,7 +542,7 @@ int daObjKABUTO_c::Execute() {
             vec.y += 100.0f;
             if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
                 mBoomerangMove.bgCheckAfterOffset(&current.pos);
-                current.pos.y += 0.5f;
+                current.pos.y += 0.5f * DELTA_TIME;
             } else {
                 dBgS_LinChk lin_chk;
                 lin_chk.SetObj();
@@ -585,7 +573,7 @@ int daObjKABUTO_c::Execute() {
                     speed.y = 5.0f;
                     mTimers[0] = 50;
                     current.pos.y += 50.0f;
-                    mTimers[1] = cM_rndF(5.0f) + 5.0f;
+                    mTimers[1] = (s16)(cM_rndF(5.0f) + 5.0f);
                     current.pos.y = old.pos.y = player->current.pos.y + 100.0f;
                 }
                 mBoomerangHit = 0;
@@ -634,7 +622,7 @@ void daObjKABUTO_c::ObjHit() {
             mpMorf->setAnm(anm, 2, 5.0f, 1.0f, 0.0f, -1.0f);
             speedF = 8.0f;
             mTargetSpeedXZ = cM_rndF(5.0f) + 8.0f;
-            mTimers[1] = cM_rndF(5.0f) + 5.0f;
+            mTimers[1] = (s16)(cM_rndF(5.0f) + 5.0f);
         }
         mCcSph.ClrTgHit();
     }

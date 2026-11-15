@@ -147,13 +147,10 @@ void daObjKUW_c::ShopWaitAction() {
         speedF = 0.0f;
         mpMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kuw", 7), 2, 5.0f, 0.0f, 0.0f, -1.0f);
         mSubAction++;
-        mTimers[0] = cM_rndF(50.0f) + 50.0f;
+        mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     case 1:
-        mTimers[0]--;
-        if (mTimers[0] <= 0) {
-            mTimers[0] = 0;
-        }
+        mTimers[0] = countDown(mTimers[0]);
 
         if (mTimers[0] == 0) {
             int randVal = cM_rndF(100.0f);
@@ -164,7 +161,7 @@ void daObjKUW_c::ShopWaitAction() {
                 mAction = ACTION_MOVE;
                 mSubAction = 0;
             } else {
-                mTimers[0] = cM_rndF(50.0f) + 50.0f;
+                mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
         }
         break;
@@ -176,14 +173,11 @@ void daObjKUW_c::WaitAction() {
         speedF = 0.0f;
         mpMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kuw", 7), 2, 5.0f, 0.0f, 0.0f, -1.0f);
         mSubAction++;
-        mTimers[0] = cM_rndF(50.0f) + 50.0f;
+        mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     case 1:
         if (fopAcM_searchPlayerDistance(this) < 1500.0f) {
-            mTimers[0]--;
-            if (mTimers[0] <= 0) {
-                mTimers[0] = 0;
-            }
+            mTimers[0] = countDown(mTimers[0]);
 
             if (mTimers[0] == 0) {
                 int randVal = cM_rndF(100.0f);
@@ -194,7 +188,7 @@ void daObjKUW_c::WaitAction() {
                     mAction = ACTION_MOVE;
                     mSubAction = 0;
                 } else {
-                    mTimers[0] = cM_rndF(50.0f) + 50.0f;
+                    mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
         }
@@ -227,7 +221,7 @@ BOOL daObjKUW_c::WallCheck() {
 }
 
 void daObjKUW_c::SpeedSet() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     cXyz cStack_1c(0.0f, speed.y, speedF);
     cXyz local_28(0.0f, 0.0f, 0.0f);
 
@@ -235,9 +229,9 @@ void daObjKUW_c::SpeedSet() {
     mDoMtx_stack_c::YrotM(current.angle.y);
     mDoMtx_stack_c::multVec(&cStack_1c, &local_28);
 
-    current.pos.x += local_28.x;
-    current.pos.y += local_28.y;
-    current.pos.z += local_28.z;
+    current.pos.x += local_28.x * DELTA_TIME;
+    current.pos.y += local_28.y * DELTA_TIME;
+    current.pos.z += local_28.z * DELTA_TIME;
 
     cLib_addCalc2(&speedF, mSpeedFTarget, 0.4f, 10.0f);
     cLib_addCalc2(&speed.y, mSpeedYTarget, 0.1f, 0.5f);
@@ -246,7 +240,7 @@ void daObjKUW_c::SpeedSet() {
 }
 
 void daObjKUW_c::WallWalk() {
-    cXyz cStack_13c(0.0f, -100.0f, 3.0f * speedF);
+    cXyz cStack_13c(0.0f, -100.0f, 3.0f * speedF * DELTA_TIME);
     cXyz cStack_148(0.0f, 40.0f, 0.0f);
     cXyz cStack_154(0.0f, 20.0f, 100.0f);
     cXyz cStack_160;
@@ -288,10 +282,10 @@ void daObjKUW_c::WallWalk() {
             field_0x99a.z = -cM_atan2s(normal->x, normalLen);
             field_0x99a.x = cM_atan2s(normal->z, normal->y);
         } else {
-            mAngleTarget += 0x100;
+            mAngleTarget += (s16)(0x100 * DELTA_TIME);
         }
     } else {
-        mAngleTarget += 0x100;
+        mAngleTarget += (s16)(0x100 * DELTA_TIME);
     }
 
     cLib_addCalcAngleS2(&current.angle.y, mAngleTarget, 0x10, 0x50);
@@ -300,10 +294,7 @@ void daObjKUW_c::WallWalk() {
 
 void daObjKUW_c::WalkAction() {
     for (int i = 0; i < 3; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     switch (mSubAction) {
@@ -313,13 +304,13 @@ void daObjKUW_c::WalkAction() {
         speed.y = 0.0f;
         mSpeedYTarget = 0.0f;
         mSubAction++;
-        mTimers[1] = cM_rndF(50.0f) + 50.0f;
+        mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     case 1:
         if (mTimers[0] == 0) {
             cXyz targetDir(cM_rndFX(100.0f), 0.0f, cM_rndFX(100.0f));
             mAngleTarget = cM_atan2s(targetDir.x, targetDir.z);
-            mTimers[0] = cM_rndF(50.0f) + 50.0f;
+            mTimers[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         }
 
         if (mTimers[1] == 0) {
@@ -332,7 +323,7 @@ void daObjKUW_c::WalkAction() {
                 mAction = ACTION_WAIT;
                 mSubAction = 0;
             } else {
-                mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
         }
     }
@@ -342,10 +333,7 @@ void daObjKUW_c::WalkAction() {
 
 void daObjKUW_c::MoveAction() {
     for (int i = 0; i < 3; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     cXyz cStack_ac;
@@ -363,19 +351,19 @@ void daObjKUW_c::MoveAction() {
         mTimers[0] = 20;
         break;
     case 1:
-        if (mTimers[0] == 10) {
+        if (reachedThisTick(mTimers[0], 10.0f)) {
             mpMorf->setPlaySpeed(1.0f);
         }
         if (mTimers[0] == 0) {
             mSubAction++;
             mDoMtx_stack_c::ZXYrotS(field_0x99a);
             mDoMtx_stack_c::multVec(&cStack_b8, &cStack_b8);
-            mTimers[0] = cM_rndF(30.0f) + 10.0f;
+            mTimers[0] = (s16)(cM_rndF(30.0f) + 10.0f);
 
             if (field_0x9c0 == 0) {
-                mTimers[1] = cM_rndF(80.0f) + 80.0f;
+                mTimers[1] = (s16)(cM_rndF(80.0f) + 80.0f);
             } else {
-                mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
 
             mSpeedFTarget = cM_rndF(5.0f) + 8.0f;
@@ -435,13 +423,13 @@ void daObjKUW_c::MoveAction() {
                 local_c4.z += cM_rndFX(1050.0f);
                 mAngleTarget = cM_atan2s(local_c4.x, local_c4.z);
             }
-            mTimers[0] = cM_rndF(20.0f) + 20.0f;
+            mTimers[0] = (s16)(cM_rndF(20.0f) + 20.0f);
             mSpeedFTarget = cM_rndF(5.0f) + 8.0f;
         }
 
         if (mTimers[1] == 0) {
             mSpeedYTarget = -cM_rndF(3.0f);
-            mTimers[1] = cM_rndF(20.0f) + 20.0f;
+            mTimers[1] = (s16)(cM_rndF(20.0f) + 20.0f);
         }
 
         mpMorf->getFrame();
@@ -585,7 +573,7 @@ void daObjKUW_c::BoomChk() {
 
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
             dBgS_LinChk linChk;
             linChk.SetObj();
@@ -616,7 +604,7 @@ void daObjKUW_c::BoomChk() {
                 speed.y = 5.0f;
                 mTimers[0] = 50;
                 current.pos.y += 50.0f;
-                mTimers[1] = cM_rndF(5.0f) + 5.0f;
+                mTimers[1] = (s16)(cM_rndF(5.0f) + 5.0f);
                 current.pos.y = old.pos.y = playerPos->y + 100.0f;
             }
 
@@ -644,7 +632,7 @@ void daObjKUW_c::ObjHit() {
             mpMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kuw", 6), 2, 5.0f, 1.0f, 0.0f, -1.0f);
             speedF = 8.0f;
             mSpeedFTarget = cM_rndF(5.0f) + 8.0f;
-            mTimers[1] = cM_rndF(5.0f) + 5.0f;
+            mTimers[1] = (s16)(cM_rndF(5.0f) + 5.0f);
         }
 
         mSph.ClrTgHit();

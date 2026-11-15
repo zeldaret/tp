@@ -114,15 +114,12 @@ void daObjTEN_c::WaitAction() {
         J3DAnmTransform* anmTransform = (J3DAnmTransform*)dComIfG_getObjectRes("I_Ten", 7);
         mMorf->setAnm(anmTransform, 2, 5.0f, 0.0f, 0.0f, -1.0f);
         field_0x5e9++;
-        field_0x5ea[0] = cM_rndF(50.0f) + 50.0f;
+        field_0x5ea[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     }
     case 1:
         if (fopAcM_searchPlayerDistance(this) < 1500.0f) {
-            field_0x5ea[0]--;
-            if (field_0x5ea[0] <= 0) {
-                field_0x5ea[0]= 0;
-            }
+            field_0x5ea[0] = countDown(field_0x5ea[0]);
             if (field_0x5ea[0] == 0) {
                 int rnd = cM_rndF(100.0f);
                 if (rnd < 40) {
@@ -132,7 +129,7 @@ void daObjTEN_c::WaitAction() {
                     mAction = ACTION_MOVE;
                     field_0x5e9 = 0;
                 } else {
-                    field_0x5ea[0] = cM_rndF(50.0f) + 50.0f;
+                    field_0x5ea[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
         }
@@ -160,15 +157,15 @@ BOOL daObjTEN_c::WallCheck() {
 }
 
 void daObjTEN_c::SpeedSet() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     cXyz speedAmp(0.0f, speed.y, speedF);
     cXyz speedRes(0.0f, 0.0f, 0.0f);
     mDoMtx_stack_c::ZXYrotS(field_0x602);
     mDoMtx_stack_c::YrotM(current.angle.y);
     mDoMtx_stack_c::multVec(&speedAmp, &speedRes);
-    current.pos.x += speedRes.x;
-    current.pos.y += speedRes.y;
-    current.pos.z += speedRes.z;
+    current.pos.x += speedRes.x * DELTA_TIME;
+    current.pos.y += speedRes.y * DELTA_TIME;
+    current.pos.z += speedRes.z * DELTA_TIME;
     cLib_addCalc2(&speedF, field_0x5f0, 0.4f, 10.0f);
     cLib_addCalc2(&speed.y, field_0x5f4, 0.1f, 0.5f);
     cLib_addCalcAngleS2(&current.angle.y, field_0x5f8, 0x10, 0x100);
@@ -176,7 +173,7 @@ void daObjTEN_c::SpeedSet() {
 }
 
 void daObjTEN_c::WallWalk() {
-    cXyz cStack_138(0.0f, -100.0f, 3.0f * speedF);
+    cXyz cStack_138(0.0f, -100.0f, 3.0f * speedF * DELTA_TIME);
     cXyz cStack_144(0.0f, 40.0f, 0.0f);
     cXyz cStack_150;
     dBgS_LinChk adStack_a8;
@@ -206,10 +203,10 @@ void daObjTEN_c::WallWalk() {
             field_0x602.x = cM_atan2s(pfVar5->z, pfVar5->y);
             field_0x60a = sVar7;
         } else {
-            field_0x5f8 += 0x100;
+            field_0x5f8 += (s16)(0x100 * DELTA_TIME);
         }
     } else {
-        field_0x5f8 += 0x100;
+        field_0x5f8 += (s16)(0x100 * DELTA_TIME);
     }
     cLib_addCalcAngleS2(&current.angle.y, field_0x5f8, 0x10, 0x50);
     shape_angle.y = current.angle.y;
@@ -217,10 +214,7 @@ void daObjTEN_c::WallWalk() {
 
 void daObjTEN_c::WalkAction() {
     for (int i = 0; i < 3; i++) {
-        field_0x5ea[i]--;
-        if (field_0x5ea[i] <= 0) {
-            field_0x5ea[i] = 0;
-        }
+        field_0x5ea[i] = countDown(field_0x5ea[i]);
     }
     J3DAnmTransform* anmTransform;
     switch (field_0x5e9) {
@@ -231,13 +225,13 @@ void daObjTEN_c::WalkAction() {
         speed.y = 0.0f;
         field_0x5f4 = 0;
         field_0x5e9++;
-        field_0x5ea[1] = cM_rndF(50.0f) + 50.0f;
+        field_0x5ea[1] = (s16)(cM_rndF(50.0f) + 50.0f);
         break;
     case 1:
         if (field_0x5ea[0] == 0) {
             cXyz local_48(cM_rndFX(100.0f), 0.0f, cM_rndFX(100.0f));
             field_0x5f8 = cM_atan2s(local_48.x, local_48.z);
-            field_0x5ea[0] = cM_rndF(50.0f) + 50.0f;
+            field_0x5ea[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         }
         if (field_0x5ea[1] == 0) {
             int rnd = cM_rndF(100.0f);
@@ -248,7 +242,7 @@ void daObjTEN_c::WalkAction() {
                 mAction = ACTION_WAIT;
                 field_0x5e9 = 0;
             } else {
-                field_0x5ea[1] = cM_rndF(50.0f) + 50.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(50.0f) + 50.0f);
             }
         }
         break;
@@ -258,10 +252,7 @@ void daObjTEN_c::WalkAction() {
 
 void daObjTEN_c::MoveAction() {
     for (int i = 0; i < 3; i++) {
-        field_0x5ea[i]--;
-        if (field_0x5ea[i] <= 0) {
-            field_0x5ea[i] = 0;
-        }
+        field_0x5ea[i] = countDown(field_0x5ea[i]);
     }
     cXyz cStack_b0;
     cXyz cStack_bc(0.0f, 1.0f, 0.0f);
@@ -281,18 +272,18 @@ void daObjTEN_c::MoveAction() {
         }
         break;
     case 1:
-        if (field_0x5ea[0] == 10) {
+        if (reachedThisTick(field_0x5ea[0], 10.0f)) {
             mMorf->setPlaySpeed(1.0f);
         }
         if (field_0x5ea[0] == 0) {
             field_0x5e9++;
             mDoMtx_stack_c::ZXYrotS(field_0x602);
             mDoMtx_stack_c::multVec(&cStack_bc, &cStack_bc);
-            field_0x5ea[0] = cM_rndF(10.0f) + 30.0f;
+            field_0x5ea[0] = (s16)(cM_rndF(10.0f) + 30.0f);
             if (field_0x624 == 0) {
-                field_0x5ea[1] = cM_rndF(80.0f) + 80.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(80.0f) + 80.0f);
             } else {
-                field_0x5ea[1] = cM_rndF(40.0f) + 40.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(40.0f) + 40.0f);
             }
             field_0x5f0 = cM_rndF(5.0f) + 8.0f;
             field_0x5f8 = field_0x60a;
@@ -359,12 +350,12 @@ void daObjTEN_c::MoveAction() {
                         field_0x5f8 = cM_rndF(64000.0f);
                     }
                 }
-                field_0x5ea[0] = cM_rndF(20.0f) + 20.0f;
+                field_0x5ea[0] = (s16)(cM_rndF(20.0f) + 20.0f);
                 field_0x5f0 = cM_rndF(5.0f) + 8.0f;
             }
             if (field_0x5ea[1] == 0) {
                 field_0x5f4 = -cM_rndF(3.0f);
-                field_0x5ea[1] = cM_rndF(20.0f) + 20.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(20.0f) + 20.0f);
             }
             mMorf->getFrame();
             SpeedSet();
@@ -469,7 +460,7 @@ void daObjTEN_c::BoomChk() {
         if (mBoomerang.posMove(&current.pos, &shape_angle.y, NULL,
                                               0x1c00) != 0) {
             mBoomerang.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
             dBgS_LinChk linChk;
             linChk.SetObj();
@@ -501,7 +492,7 @@ void daObjTEN_c::BoomChk() {
                 speed.y = 5.0f;
                 field_0x5ea[0] = 50;
                 current.pos.y += 50.0f;
-                field_0x5ea[1] = cM_rndF(5.0f) + 5.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(5.0f) + 5.0f);
                 current.pos.y = old.pos.y = playerPos->y + 100.0f;
             }
             field_0x7a8 = 0;
@@ -581,7 +572,7 @@ void daObjTEN_c::ObjHit() {
                 mMorf->setAnm(anmTransform, 2, 5.0f, 1.0f, 0.0f, -1.0f);
                 speedF = 8.0f;
                 field_0x5f0 = cM_rndF(5.0f) + 8.0f;
-                field_0x5ea[1] = cM_rndF(5.0f) + 5.0f;
+                field_0x5ea[1] = (s16)(cM_rndF(5.0f) + 5.0f);
             }
         }
         mSph.ClrTgHit();

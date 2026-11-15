@@ -53,7 +53,7 @@ private:
     /* 0x704 */ daPy_boomerangMove_c mBoomerangMove;
     /* 0x710 */ u8 mAction;
     /* 0x711 */ u8 mMode;
-    /* 0x712 */ s16 mTimers[3];
+    /* 0x712 */ f32 mTimers[3];
     /* 0x718 */ f32 mTargetSpeedXZ;
     /* 0x71C */ f32 mTargetSpeedY;
     /* 0x720 */ s16 mTargetAngleY;

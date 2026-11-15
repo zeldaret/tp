@@ -59,10 +59,10 @@ private:
     /* 0x9DC */ actionFunc mPrevActionFunc;
     /* 0x9E8 */ int field_0x9e8;
     /* 0x9EC */ s16 field_0x9ec;
-    /* 0x9EE */ u16 mActionTimer;
+    /* 0x9EE */ f32 mActionTimer;
     /* 0x9F0 */ u8 field_0x9f0;
     /* 0x9F1 */ u8 field_0x9f1;
-    /* 0x9F2 */ u8 field_0x9f2;
+    /* 0x9F2 */ f32 field_0x9f2;
     /* 0x9F3 */ u8 mSex;
     /* 0x9F4 */ u8 mIsHIOOwner;
 };

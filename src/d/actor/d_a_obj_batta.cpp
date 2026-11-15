@@ -143,7 +143,7 @@ void daObjBATTA_c::wait() {
         field_0x9f1 = 0;
         gravity = -5.0f;
         maxFallSpeed = -20.0f;
-        mActionTimer = cM_rndF(160.0f) + 90.0f;
+        mActionTimer = (s16)(cM_rndF(160.0f) + 90.0f);
         field_0x9e8++;
     } else if (field_0x9e8 != -1) {
         if (mDraw) {
@@ -156,7 +156,7 @@ void daObjBATTA_c::wait() {
                 field_0x9f1 = 1;
                 setAction(&daObjBATTA_c::jump);
             } else {
-                mActionTimer--;
+                mActionTimer = countDown(mActionTimer);
                 if (mActionTimer == 0) {
                     setAction(&daObjBATTA_c::turn);
                 }
@@ -191,7 +191,7 @@ void daObjBATTA_c::turn() {
         else {
             cLib_addCalcAngleS2(&current.angle.y, field_0x9ec, 4, 0x4000);
             if (abs(current.angle.y - field_0x9ec) < 0x1000) {
-                mActionTimer--;
+                mActionTimer = countDown(mActionTimer);
                 if (mActionTimer == 0) {
                     setAction(&daObjBATTA_c::jump);
                 }
@@ -252,7 +252,7 @@ void daObjBATTA_c::fly_up() {
         if ((field_0x9f0 & 2) != 0) {
             field_0x9f2 = 120;
         } else {
-            field_0x9f2 = cM_rndF(20.0f) + 40.0f;
+            field_0x9f2 = (s16)(cM_rndF(20.0f) + 40.0f);
         }
         field_0x9e8++;
     } else if (field_0x9e8 != -1) {
@@ -500,9 +500,7 @@ int daObjBATTA_c::execute() {
         return 1;
     }
 
-    if (field_0x9f2 != 0) {
-        field_0x9f2--;
-    }
+    field_0x9f2 = countDown(field_0x9f2);
 
     if (field_0x9f0 == 0) {
         hit_check();

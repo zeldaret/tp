@@ -137,14 +137,14 @@ void daObjTOMBO_c::WaitAction() {
     case 0:
         field_0x71c = field_0x71c * 0.2f;
         field_0x720 = 1.0f * field_0x720;
-        field_0x714[0] = cM_rndF(10.0f) + 20.0f;
+        field_0x714[0] = (s16)(cM_rndF(10.0f) + 20.0f);
         field_0x712++;
         break;
     case 1:
         if (field_0x714[0] == 0) {
             mAction = ACTION_MOVE;
             field_0x712 = 0;
-            field_0x714[0] = cM_rndF(10.0f) + 10.0f;
+            field_0x714[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             if (field_0x714[1] == 0) {
                 SearchLink();
             }
@@ -155,13 +155,13 @@ void daObjTOMBO_c::WaitAction() {
 }
 
 void daObjTOMBO_c::SpeedSet() {
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
     cXyz cStack_1c(0.0f, 0.0f, speedF);
     cXyz local_28(0.0f, 0.0f, 0.0f);
     mDoMtx_stack_c::YrotS(current.angle.y);
     mDoMtx_stack_c::multVec(&cStack_1c, &local_28);
-    current.pos.x += local_28.x;
-    current.pos.z += local_28.z;
+    current.pos.x += local_28.x * DELTA_TIME;
+    current.pos.z += local_28.z * DELTA_TIME;
     cLib_addCalc2(&speedF, field_0x71c, 0.1f, 10.0f);
     cLib_addCalc2(&speed.y, field_0x720, 0.1f, 10.0f);
     cLib_addCalcAngleS2(&current.angle.y, field_0x724, 0x10, 0x1000);
@@ -209,7 +209,7 @@ void daObjTOMBO_c::CheckWall() {
     linChk.Set(&current.pos, &cStack_98, this);
     if (dComIfG_Bgsp().LineCross(&linChk)) {
         field_0x724 += 0x1000;
-        field_0x714[0] = cM_rndF(10.0f) + 10.0f;
+        field_0x714[0] = (s16)(cM_rndF(10.0f) + 10.0f);
     }
 }
 
@@ -312,10 +312,7 @@ void daObjTOMBO_c::Action() {
         home.pos = current.pos;
     }
     for (int i = 0; i < 3; i++) {
-        field_0x714[i]--;
-        if (field_0x714[i] <= 0) {
-            field_0x714[i] = 0;
-        }
+        field_0x714[i] = countDown(field_0x714[i]);
     }
 
     switch (mAction) {
@@ -340,10 +337,7 @@ void daObjTOMBO_c::Action() {
 
 void daObjTOMBO_c::ShopAction() {
     for (int i = 0; i < 3; i++) {
-        field_0x714[i]--;
-        if (field_0x714[i] <= 0) {
-            field_0x714[i] = 0;
-        }
+        field_0x714[i] = countDown(field_0x714[i]);
     }
     switch (mAction) {
     case ACTION_WAIT:
@@ -398,7 +392,7 @@ void daObjTOMBO_c::BoomChk() {
         cStack_a8.y += 100.0f;
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
             dBgS_LinChk linChk;
             linChk.Set(&cStack_a8, &current.pos, NULL);
