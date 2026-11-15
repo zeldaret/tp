@@ -57,7 +57,7 @@ static void npc_sq_normal(npc_sq_class* i_this) {
 
     case 2:
         cLib_addCalcAngleS2(&i_this->current.angle.y, i_this->home.angle.y + 0x4000, 2, 0x3000);
-        if (i_this->mTimer[0] == 1) {
+        if (reachedThisTick(i_this->mTimer[0], 1.0f)) {
             anm_init(i_this, 7, 2.0f, 2, 1.0f);
             i_this->speedF = 15.0f;
         }
@@ -90,8 +90,8 @@ static void action(npc_sq_class* i_this) {
     MtxPosition(&vec1, &vec2);
     i_this->speed.x = vec2.x;
     i_this->speed.z = vec2.z;
-    i_this->speed.y += -5.0f;
-    i_this->current.pos += i_this->speed;
+    i_this->speed.y += -5.0f * DELTA_TIME;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
     if (i_this->speed.y < -80.0f) {
         i_this->speed.y = -80.0f;
     }
@@ -150,7 +150,7 @@ static void demo_camera(npc_sq_class* i_this) {
         // no break
 
     case 2:
-        if (i_this->mDemoTimer == 10) {
+        if (i_this->mDemoTimer >= 10.0f && i_this->mDemoTimer - DELTA_TIME < 10.0f) {
             daPy_getPlayerActorClass()->changeDemoMode(23, 0, 0, 0);
         }
         if (i_this->mMsgFlow.doFlow(_this, NULL, 0)) {
@@ -180,7 +180,7 @@ static void demo_camera(npc_sq_class* i_this) {
     case 3:
         cam_3d_morf(i_this, 0.2f);
         cLib_addCalc2(&i_this->mCameraSpeed, 0.1f, 1.0f, 0.01f);
-        if (i_this->mDemoTimer == 80) {
+        if (i_this->mDemoTimer >= 80.0f && i_this->mDemoTimer - DELTA_TIME < 80.0f) {
             i_this->mMsgFlow.init(_this, i_this->mFlowID, 0, NULL);
             i_this->mDemoMode = 4;
         }
@@ -244,7 +244,7 @@ static void demo_camera(npc_sq_class* i_this) {
     if (i_this->mDemoMode != 0) {
         player_camera->mCamera.Set(i_this->mCameraCenter, i_this->mCameraEye,
                                    i_this->mCameraFovY, 0);
-        i_this->mDemoTimer++;
+        i_this->mDemoTimer += DELTA_TIME;
     }
 }
 
@@ -252,9 +252,7 @@ static int daNpc_Sq_Execute(npc_sq_class* i_this) {
     cXyz vec(0.0f, 0.0f, 0.0f);
     i_this->mCounter++;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
 
     action(i_this);

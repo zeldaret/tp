@@ -38,7 +38,7 @@ public:
     /* 0x628 */ s16 mAction;
     /* 0x62A */ s16 mMode;
     /* 0x62C */ u32 mShadowKey;
-    /* 0x630 */ s16 mTimer[4];
+    /* 0x630 */ f32 mTimer[4];
     /* 0x638 */ u8 field_0x638[4];
     /* 0x63C */ dBgS_AcchCir mAcchCir;
     /* 0x67C */ dBgS_ObjAcch mAcch;
@@ -46,7 +46,7 @@ public:
     /* 0x890 */ dCcD_Sph mCcSph;
     /* 0x9C8 */ dCcU_AtInfo mAtInfo;
     /* 0x9EC */ s16 mDemoMode;
-    /* 0x9EE */ s16 mDemoTimer;
+    /* 0x9EE */ f32 mDemoTimer;
     /* 0x9F0 */ cXyz mCameraEye;
     /* 0x9FC */ cXyz mCameraCenter;
     /* 0xA08 */ cXyz mCameraTargetEye;
