@@ -146,7 +146,7 @@ int daAlink_c::procGrassWhistleWaitInit(int param_0, int param_1, int param_2, s
     mProcVar3.field_0x300e = param_1;
 
     dCam_getBody()->StartEventCamera(12, fopAcM_GetID(this), 0);
-    mProcVar0.field_0x3008 = 0;
+    field_0x3484 = 0.0f;
     mProcVar4.field_0x3010 = 0;
     mProcVar5.field_0x3012 = 0;
     mMsgClassID = fpcM_ERROR_PROCESS_ID_e;
@@ -180,16 +180,16 @@ int daAlink_c::procGrassWhistleWait() {
         return 1;
     }
 
-    if (mProcVar0.field_0x3008 < 0) {
-        mProcVar0.field_0x3008--;
+    if (field_0x3484 < 0.0f) {
+        field_0x3484 -= DELTA_TIME;
 
-        if (mProcVar0.field_0x3008 == -3) {
+        if (field_0x3484 <= -3.0f) {
             return procWaitInit();
         }
-    } else if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+    } else if (field_0x3484 != 0.0f) {
+        field_0x3484 = countDown(field_0x3484);
 
-        if (mProcVar0.field_0x3008 == 0) {
+        if (field_0x3484 == 0.0f) {
             daHorse_c* horse_p = (daHorse_c*)dComIfGp_getHorseActor();
             daNPC_TK_c* tk_p = (daNPC_TK_c*)fopAcIt_Judge((fopAcIt_JudgeFunc)daAlink_searchWhistle, NULL);
 
@@ -201,7 +201,7 @@ int daAlink_c::procGrassWhistleWait() {
                     tk_p->setHawkPath(mProcVar3.field_0x300e);
                 }
 
-                mProcVar0.field_0x3008--;
+                field_0x3484 = -1.0f;
                 resetSpecialEvent();
             } else {
                 int temp_r4;
@@ -236,7 +236,7 @@ int daAlink_c::procGrassWhistleWait() {
 
             if (mProcVar2.field_0x300c == 0) {
                 voiceStart(Z2SE_PLAY_REED_TOBIKUSA);
-                mProcVar0.field_0x3008 = 100;
+                field_0x3484 = 100.0f;
 
                 if (dComIfGs_isEventBit(dSv_event_flag_c::F_0700) &&
                     dComIfGs_isEventBit(dSv_event_flag_c::F_0037))
@@ -245,7 +245,7 @@ int daAlink_c::procGrassWhistleWait() {
                 }
             } else {
                 voiceStart(Z2SE_PLAY_REED_UMAKUSA);
-                mProcVar0.field_0x3008 = 140;
+                field_0x3484 = 140.0f;
 
                 if (mProcVar2.field_0x300c == 1) {
                     dComIfGs_onEventBit(dSv_event_flag_c::F_0580);
@@ -269,11 +269,11 @@ int daAlink_c::procCoHorseCallWaitInit(int param_0) {
     commonProcInit(PROC_HORSE_CALL_WAIT);
 
     if (param_0 == 4) {
-        mProcVar4.field_0x3010 = 2;
+        field_0x3484 = 2.0f;
     } else if (param_0 == 1) {
-        mProcVar4.field_0x3010 = 0x3D;
+        field_0x3484 = 61.0f;
     } else {
-        mProcVar4.field_0x3010 = 0x10;
+        field_0x3484 = 16.0f;
     }
 
     if (checkWolf()) {
@@ -290,17 +290,17 @@ int daAlink_c::procCoHorseCallWaitInit(int param_0) {
 int daAlink_c::procCoHorseCallWait() {
     setGrassCancelStatus(BUTTON_STATUS_NONE);
 
-    mProcVar4.field_0x3010--;
-    if (mProcVar4.field_0x3010 > 2 && dComIfGp_getHorseActor() != NULL) {
+    field_0x3484 = countDown(field_0x3484);
+    if (field_0x3484 > 2.0f && dComIfGp_getHorseActor() != NULL) {
         cLib_addCalcAngleS(&shape_angle.y, fopAcM_searchActorAngleY(this, dComIfGp_getHorseActor()), 2, 0x2000, 0x800);
         current.angle.y = shape_angle.y;
     }
 
-    if (mProcVar4.field_0x3010 == 60) {
+    if (reachedThisTick(field_0x3484, 60.0f)) {
         dCam_getBody()->EventFlag(2);
-    } else if (mProcVar4.field_0x3010 == 15) {
+    } else if (reachedThisTick(field_0x3484, 15.0f)) {
         dCam_getBody()->EventFlag(3);
-    } else if (mProcVar4.field_0x3010 == 0) {
+    } else if (field_0x3484 == 0.0f) {
         resetSpecialEvent();
 
         if (checkWolf()) {
