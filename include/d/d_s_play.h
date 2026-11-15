@@ -81,13 +81,13 @@ public:
     void offReset();
 
     #if VERSION == VERSION_SHIELD_DEBUG
-    static s8 isPause() { return pauseTimer | nextPauseTimer; }
+    static s8 isPause() { return pauseTimer > 0.0f || nextPauseTimer != 0; }
     #else
-    static s8 isPause() { return pauseTimer; }
+    static s8 isPause() { return pauseTimer > 0.0f; }
     #endif
     static void setPauseTimer(s8 time) { nextPauseTimer = time; }
 
-    static s8 pauseTimer;
+    static f32 pauseTimer;
     static s8 nextPauseTimer;
 
     #if DEBUG
