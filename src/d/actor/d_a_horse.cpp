@@ -543,6 +543,8 @@ int daHorse_c::modelCallBack(int i_jntNo) {
         cMtx_copy(J3DSys::mCurrentMtx, m);
 
         if (spC) {
+            JMAEulerToQuat(0, (s16)(sp8 * DELTA_TIME), 0, &sp10);
+            mDoMtx_QuatConcat(m_oldFrame->getOldFrameQuaternion(i_jntNo), &sp10, &sp20);
             *m_oldFrame->getOldFrameQuaternion(i_jntNo) = sp20;
         }
     } else if (i_jntNo == 34) {
@@ -1075,12 +1077,12 @@ void daHorse_c::animePlay() {
     }
 
     if (m_btpFrame != 0) {
-        m_btpFrame++;
-        if (m_btpFrame > m_btp.getBtpAnm()->getFrameMax()) {
+        m_btpFrame += DELTA_TIME;
+        if (m_btpFrame >= m_btp.getBtpAnm()->getFrameMax() + 1) {
             m_btpFrame = 0;
         }
-    } else if (cM_rnd() < 0.012f) {
-        m_btpFrame++;
+    } else if (cM_rnd() < 0.012f * DELTA_TIME) {
+        m_btpFrame += DELTA_TIME;
     }
 }
 
@@ -1252,9 +1254,7 @@ void daHorse_c::setStickCallMove() {
     setDemoMoveData(&mode, &daAlink_getAlinkActorClass()->current.pos);
     m_padStickAngleY = m_demoMoveAngle;
 
-    if (m_callMoveTimer != 0) {
-        m_callMoveTimer--;
-    }
+    m_callMoveTimer = countDown(m_callMoveTimer);
 }
 
 void daHorse_c::setDemoMoveData(u32* i_mode, cXyz const* i_pos) {
@@ -2067,7 +2067,7 @@ int daHorse_c::setSpeedAndAngle() {
     }
 
     if (field_0x1702 != 0) {
-        shape_angle.y += field_0x1702;
+        shape_angle.y += (s16)(field_0x1702 * DELTA_TIME);
         current.angle.y = shape_angle.y;
     }
 
@@ -2118,7 +2118,7 @@ int daHorse_c::setSpeedAndAngle() {
         if (m_anmIdx[2] != ANM_HS_WAIT_03 || m_frameCtrl[2].getFrame() >= 18.0f) {
             cLib_chaseF(&speedF, -m_hio->m.max_backward_speed, m_hio->m.max_backward_acceleration);
 
-            field_0x1704--;
+            field_0x1704 = countDown(field_0x1704);
             if (field_0x1704 == 0) {
                 offStateFlg0(FLG0_UNK_40000);
             } else if (checkHorseNoMove(FALSE) == 2) {
@@ -2535,7 +2535,7 @@ void daHorse_c::setTailAngle() {
         if (checkResetStateFlg0(RFLG0_UNK_1) || m_procID == PROC_TOOL_DEMO_e) {
             *var_r30 = 0;
             *var_r29 = 0;
-        } else {
+        } else if (DELTA_TIME > 0.0f) {
             *var_r30 -= var_r27;
             s16 sp8 = *var_r30;
 
@@ -3200,7 +3200,7 @@ bool daHorse_c::checkSpecialWallHitSubstance(const cXyz& param_0) const {
 }
 
 void daHorse_c::setServiceWaitTimer() {
-    m_serviceWaitTimer = cM_rndF(80.0f) + 150.0f;
+    m_serviceWaitTimer = (s16)(cM_rndF(80.0f) + 150.0f);
 }
 
 BOOL daHorse_c::checkServiceWaitAnime() {
@@ -3349,11 +3349,11 @@ void daHorse_c::setLashCnt() {
         }
     } else if (checkStateFlg0(FLG0_UNK_1)) {
         if (m_lashAccelerationTime > 0) {
-            m_lashAccelerationTime--;
+            m_lashAccelerationTime = countDown(m_lashAccelerationTime);
         }
 
         if (m_lashRecoverTime > 0) {
-            m_lashRecoverTime--;
+            m_lashRecoverTime = countDown(m_lashRecoverTime);
             if (m_lashRecoverTime == 0) {
                 if (m_lashCnt == 0) {
                     m_lashCnt = 6;
@@ -3599,10 +3599,10 @@ int daHorse_c::procWait() {
         if (!dComIfGp_event_runCheck() && !player->checkHorseRideReady() && m_anmIdx[0] != ANM_HS_EXCITEMENT && m_anmIdx[0] != ANM_HS_EXCITEMENT_2) {
             if (cM_rnd() < 0.7f) {
                 setSingleAnime(ANM_HS_EXCITEMENT_2, 1.0f, 0.0f, -1, 3.0f, 0);
-                field_0x170c = 80.0f + cM_rndF(30.0f);
+                field_0x170c = (s16)(80.0f + cM_rndF(30.0f));
             } else {
                 setSingleAnime(ANM_HS_EXCITEMENT, 1.0f, 0.0f, -1, 3.0f, 0);
-                field_0x170c = 30.0f + cM_rndF(30.0f);
+                field_0x170c = (s16)(30.0f + cM_rndF(30.0f));
             }
         }
     } else if ((m_anmIdx[0] == ANM_HS_EXCITEMENT || m_anmIdx[0] == ANM_HS_EXCITEMENT_2) && !m_frameCtrl[0].checkPass(0.0f)) {
@@ -3664,7 +3664,7 @@ int daHorse_c::procWait() {
                 setSingleAnime(anm_idx, 1.0f, 0.0f, -1, 6.0f, 0);
             }
         } else {
-            m_serviceWaitTimer--;
+            m_serviceWaitTimer = countDown(m_serviceWaitTimer);
             setMoveAnime(-1.0f);
         }
     } else {
@@ -3959,7 +3959,7 @@ int daHorse_c::procTurnInit(int param_0) {
     }
 
     field_0x1720 = 0;
-    field_0x170c = 30.0f + cM_rndF(30.0f);
+    field_0x170c = (s16)(30.0f + cM_rndF(30.0f));
     field_0x16b7 = 2;
 
     acceptPlayerRide();
@@ -4161,9 +4161,7 @@ int daHorse_c::procJumpInit(int param_0) {
 }
 
 int daHorse_c::procJump() {
-    if (field_0x1722 != 0) {
-        field_0x1722--;
-    }
+    field_0x1722 = countDown(field_0x1722);
 
     if ((field_0x171c != 0) && ((speed.y < 0.0f && field_0x17d0.abs2XZ(current.pos) > field_0x1778) || field_0x1722 == 0) && m_acch.ChkGroundHit()) {
         return procLandInit(field_0x1774, field_0x1720);
@@ -4412,12 +4410,10 @@ int daHorse_c::execute() {
         m_sound.startCreatureVoice(Z2SE_HS_V_RUSH, -1);
     }
 
-    if (m_cowHit != 0) {
-        m_cowHit--;
-    }
+    m_cowHit = countDown(m_cowHit);
 
     if (m_procID != PROC_TURN_e && field_0x170c != 0) {
-        field_0x170c--;
+        field_0x170c = countDown(field_0x170c);
     }
 
     if (checkStateFlg0(FLG0_UNK_1)) {
