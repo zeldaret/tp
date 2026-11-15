@@ -409,8 +409,8 @@ static void lure_set(fshop_class* i_this) {
             pLure->field_0x3c = cM_rndF(1000.0f) + 500.0f;
         }
 
-        ANGLE_ADD(pLure->field_0x34, 4000);
-        ANGLE_ADD(pLure->field_0x36, 4000);
+        ANGLE_ADD(pLure->field_0x34, (s16)(4000 * DELTA_TIME));
+        ANGLE_ADD(pLure->field_0x36, (s16)(4000 * DELTA_TIME));
         pLure->field_0x32 = pLure->field_0x3c * cM_ssin(pLure->field_0x36);
         pLure->field_0x30 = pLure->field_0x38 * cM_ssin(pLure->field_0x34);
 
@@ -558,8 +558,8 @@ static void tsubo_set(fshop_class* i_this) {
 
         xrot = cM_ssin(pTsubo->field_0x20) * pTsubo->field_0x1c;
         zrot = cM_ssin(pTsubo->field_0x22) * pTsubo->field_0x1c;
-        pTsubo->field_0x20 += pTsubo->field_0x24;
-        ANGLE_ADD_2(pTsubo->field_0x22, pTsubo->field_0x24 + 700);
+        pTsubo->field_0x20 += (s16)(pTsubo->field_0x24 * DELTA_TIME);
+        ANGLE_ADD_2(pTsubo->field_0x22, (s16)((pTsubo->field_0x24 + 700) * DELTA_TIME));
         cLib_addCalcAngleS2(&pTsubo->field_0x24, 9000 + TREG_S(8), 1, 200);
 
         mDoMtx_stack_c::transS(pTsubo->field_0x00.x, pTsubo->field_0x00.y, pTsubo->field_0x00.z);
@@ -589,7 +589,7 @@ static void weed_control(fshop_class* i_this, fs_weed_s* i_weed) {
     f32 reg_f26;
     f32 reg_f31;
     f32 reg_f30;
-    ANGLE_ADD(i_weed->field_0xbc, i_weed->field_0xb8 * 600.0f + 200.0f);
+    ANGLE_ADD(i_weed->field_0xbc, (s16)((i_weed->field_0xb8 * 600.0f + 200.0f) * DELTA_TIME));
     cLib_addCalc0(&i_weed->field_0xb8, 0.05f, 0.02f);
 
     for (i = 1; i < 15; i++, pfVar7++) {
@@ -885,13 +885,13 @@ static int daFshop_Execute(fshop_class* i_this) {
             cMtx_ZrotM(*calc_mtx, i_this->field_0x4020.z);
             MtxPosition(&actor->speed, &i_this->field_0x4064);
             i_this->field_0x4064 = actor->speed;
-            actor->current.pos += i_this->field_0x4064;
+            actor->current.pos += i_this->field_0x4064 * DELTA_TIME;
 
             if (actor->speed.x || actor->speed.z) {
                 actor->current.angle.y = cM_atan2s(actor->speed.x, actor->speed.z);
             }
 
-            actor->speed.y -= 3.5f;
+            actor->speed.y -= 3.5f * DELTA_TIME;
             if (actor->speed.y <= -15.0f) {
                 actor->speed.y = -15.0f;
             }
@@ -1075,10 +1075,8 @@ static int daFshop_Execute(fshop_class* i_this) {
             i_this->field_0x6b34 = 30 + JREG_S(3);
         }
 
-        s16 iVar6 = i_this->field_0x6b34 * cM_ssin(i_this->field_0x6b34 * 5000) * (30.0f + JREG_F(17));
-        if (i_this->field_0x6b34 != 0) {
-            i_this->field_0x6b34--;
-        }
+        s16 iVar6 = i_this->field_0x6b34 * cM_ssin((s16)(int)(i_this->field_0x6b34 * 5000.0f)) * (30.0f + JREG_F(17));
+        i_this->field_0x6b34 = countDown(i_this->field_0x6b34);
 
         mDoMtx_stack_c::transS(-450.0f + NREG_F(7), 25.0f + NREG_F(8), -250.0f + NREG_F(9));
         mDoMtx_stack_c::YrotM(0x4000);
@@ -1099,8 +1097,8 @@ static int daFshop_Execute(fshop_class* i_this) {
             i_this->field_0x4000 = cM_rndF(600.0f) + 1300.0f;
         }
 
-        ANGLE_ADD(i_this->field_0x3ff8, 4000);
-        ANGLE_ADD(i_this->field_0x3ffa, 4000);
+        ANGLE_ADD(i_this->field_0x3ff8, (s16)(4000 * DELTA_TIME));
+        ANGLE_ADD(i_this->field_0x3ffa, (s16)(4000 * DELTA_TIME));
         s16 iVar10 = i_this->field_0x4000 * cM_ssin(i_this->field_0x3ffa);
         s16 iVar11 = i_this->field_0x3ffc * cM_ssin(i_this->field_0x3ff8);
         cLib_addCalc0(&i_this->field_0x3ffc, 1.0f, 40.0f);

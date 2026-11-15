@@ -2502,7 +2502,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
             if (i_this->arg0 == 1) {
                 fshop_class* shop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
                 if (shop != NULL) {
-                    s16 sp_0xe = shop->field_0x6b34 * cM_ssin(shop->field_0x6b34 * 6500) *
+                    s16 sp_0xe = shop->field_0x6b34 * cM_ssin((s16)(int)(shop->field_0x6b34 * 6500.0f)) *
                                   (-50.0f + JREG_F(7));
                     mDoMtx_stack_c::transS(-460.0f + AREG_F(0), 51.0f + AREG_F(1),
                                            -240.0f + AREG_F(2));
