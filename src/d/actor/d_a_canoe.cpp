@@ -161,6 +161,7 @@ int daCanoe_c::create() {
         mAimAngle = shape_angle.y;
         attention_info.distances[fopAc_attn_ETC_e] = 32;
         mRodID = fpcM_ERROR_PROCESS_ID_e;
+        mSwayStep = 0.0f;
         setMatrix();
     }
 
@@ -220,10 +221,10 @@ void daCanoe_c::setMatrix() {
         var_f31 *= 0.5f;
     }
 
-    field_0x1470 -= var_f31 * cM_fsin(0.31415927f * var_f29);
+    field_0x1470 -= var_f31 * cM_fsin(0.31415927f * var_f29) * DELTA_TIME;
 
     if (fabsf(mShapeOffsetY) < 0.05f && fabsf(field_0x1470) < 0.5f) {
-        field_0x1470 *= 1.4f;
+        field_0x1470 *= powf(1.4f, DELTA_TIME);
 
         f32 var_f28;
         if (field_0x1470 >= 0.0f) {
@@ -243,7 +244,7 @@ void daCanoe_c::setMatrix() {
         }
     }
 
-    mShapeOffsetY += field_0x1470;
+    mShapeOffsetY += field_0x1470 * DELTA_TIME;
 
     f32 temp_f30 = 5.0f;
     if (mShapeOffsetY > temp_f30) {
@@ -254,7 +255,7 @@ void daCanoe_c::setMatrix() {
         field_0x1470 = 0.0f;
     } else if (fabsf(mShapeOffsetY) > 3.0f) {
         cLib_chaseF(&mShapeOffsetY, 0.0f, 0.015f);
-        field_0x1470 *= 0.97f;
+        field_0x1470 *= powf(0.97f, DELTA_TIME);
     }
 
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y + mShapeOffsetY, current.pos.z);
@@ -280,8 +281,8 @@ void daCanoe_c::setCollision() {
 
     if (daAlink_getAlinkActorClass()->checkCanoeRideOwn(this)) {
         field_0x1441 = 5;
-    } else if (field_0x1441 != 0) {
-        field_0x1441--;
+    } else {
+        field_0x1441 = countDown(field_0x1441);
     }
 
     for (int i = 0; i < 5; i++, cyl++, offset_z++) {
@@ -300,9 +301,9 @@ void daCanoe_c::setCollision() {
 
 void daCanoe_c::posMove() {
     f32 move_speed = speedF * cM_scos(field_0x1448);
-    current.pos.x += move_speed * cM_ssin(current.angle.y);
-    current.pos.y -= speedF * cM_ssin(field_0x1448);
-    current.pos.z += move_speed * cM_scos(current.angle.y);
+    current.pos.x += move_speed * cM_ssin(current.angle.y) * DELTA_TIME;
+    current.pos.y -= speedF * cM_ssin(field_0x1448) * DELTA_TIME;
+    current.pos.z += move_speed * cM_scos(current.angle.y) * DELTA_TIME;
 
     current.pos += *mCcStts.GetCCMoveP();
     mCcStts.ClrCcMove();
@@ -323,8 +324,8 @@ void daCanoe_c::posMove() {
     }
 
     cLib_addCalcPosXZ(&mWaterSpeed, stream_speed, 0.5f, speed_step, 0.5f);
-    current.pos.x += mWaterSpeed.x;
-    current.pos.z += mWaterSpeed.z;
+    current.pos.x += mWaterSpeed.x * DELTA_TIME;
+    current.pos.z += mWaterSpeed.z * DELTA_TIME;
 }
 
 void daCanoe_c::checkGomikabe(cBgS_PolyInfo& i_polyinfo) {
@@ -424,9 +425,7 @@ void daCanoe_c::frontBackBgCheck() {
         }
     }
 
-    if (mHitInvulnerabilityTimer > 0) {
-        mHitInvulnerabilityTimer--;
-    }
+    mHitInvulnerabilityTimer = countDown(mHitInvulnerabilityTimer);
 
     if (daAlink_getAlinkActorClass()->checkCanoeSlider()) {
         for (int i = 0; i < 3; i++) {
@@ -527,8 +526,8 @@ void daCanoe_c::frontBackBgCheck() {
         cLib_addCalcAngleS2(&shape_angle.y, var_r27, 4, 0x400);
         current.angle.y = shape_angle.y;
 
-        current.pos.x += mHitInvulnerabilityTimer * cM_ssin(field_0x1460);
-        current.pos.z += mHitInvulnerabilityTimer * cM_scos(field_0x1460);
+        current.pos.x += mHitInvulnerabilityTimer * cM_ssin(field_0x1460) * DELTA_TIME;
+        current.pos.z += mHitInvulnerabilityTimer * cM_scos(field_0x1460) * DELTA_TIME;
         setFrontBackPos();
     }
 }
@@ -683,18 +682,22 @@ int daCanoe_c::execute() {
         }
 
         cLib_addCalcAngleS(&field_0x144e, var_r27, 5, 15, 5);
-        shape_angle.y += field_0x144e;
+        f32 yawRate = field_0x144e;
+        if (DELTA_TIME > 0.0f) {
+            yawRate += (s16)(shape_angle.y - sp12) / DELTA_TIME;
+        }
+        shape_angle.y += (s16)(field_0x144e * DELTA_TIME);
         current.angle.y = shape_angle.y;
     
         if (field_0x1456 != 0) {
-            field_0x1456--;
-            shape_angle.z += field_0x1454 * cM_fsin(0.20943952f * field_0x1456);
+            field_0x1456 = countDown(field_0x1456);
+            shape_angle.z += (s16)(field_0x1454 * cM_fsin(0.20943952f * field_0x1456) * DELTA_TIME);
         }
 
         if (speedF >= 0.0f) {
-            var_r27 = 6.0f * (s16)(shape_angle.y - sp12);
+            var_r27 = (s16)(int)(6.0f * yawRate);
         } else {
-            var_r27 = 6.0f * (s16)(sp12 - shape_angle.y);
+            var_r27 = (s16)(int)(6.0f * -yawRate);
         }
     
         var_r27 -= shape_angle.z;
@@ -715,9 +718,14 @@ int daCanoe_c::execute() {
             spA = 65;
         }
 
-        field_0x1450 += spA * cM_ssin(var_r27);
+        mSwayStep += DELTA_TIME;
+        bool swayStep = mSwayStep >= 1.0f;
+        if (swayStep) {
+            mSwayStep -= 1.0f;
+            field_0x1450 += spA * cM_ssin(var_r27);
+        }
 
-        if (abs(var_r27) < 0x100 && abs(field_0x1450) < spC) {
+        if (swayStep && abs(var_r27) < 0x100 && abs(field_0x1450) < spC) {
             field_0x1450 = field_0x1450 * (1.4f + cM_rndF(1.0f));
 
             f32 var_f30;
@@ -753,23 +761,26 @@ int daCanoe_c::execute() {
             field_0x1450 = -sp8;
         }
 
-        shape_angle.z += field_0x1450;
-        field_0x1452 = field_0x1452 - (40.0f * cM_ssin(field_0x145a));
+        shape_angle.z += (s16)(field_0x1450 * DELTA_TIME);
 
-        if (abs(field_0x145a) < 0x164 && abs(field_0x1452) < 5) {
-            field_0x1452 = field_0x1452 * (1.4f + cM_rndF(1.0f));
-            if (field_0x1452 == 0) {
-                field_0x1452 = 5;
-            }
-        } else if (field_0x1452 == 0 && abs(field_0x145a) >= 0x164) {
-            if (field_0x145a > 0) {
-                field_0x1452 = -5;
-            } else {
-                field_0x1452 = 5;
+        if (swayStep) {
+            field_0x1452 = field_0x1452 - (40.0f * cM_ssin(field_0x145a));
+
+            if (fabsf(field_0x145a) < 0x164 && abs(field_0x1452) < 5) {
+                field_0x1452 = field_0x1452 * (1.4f + cM_rndF(1.0f));
+                if (field_0x1452 == 0) {
+                    field_0x1452 = 5;
+                }
+            } else if (field_0x1452 == 0 && fabsf(field_0x145a) >= 0x164) {
+                if (field_0x145a > 0) {
+                    field_0x1452 = -5;
+                } else {
+                    field_0x1452 = 5;
+                }
             }
         }
 
-        field_0x145a += field_0x1452;
+        field_0x145a += field_0x1452 * DELTA_TIME;
         if (!player->checkCanoeRideOwn(this) || player->checkCanoeWait()) {
             mAimSpeed = 0.0f;
         }

@@ -78,7 +78,7 @@ private:
     /* 0x141C */ Z2SoundObjSimple mSound;
     /* 0x143C */ const char* mArcName;
     /* 0x1440 */ u8 mPaddleWaterType;
-    /* 0x1441 */ u8 field_0x1441;
+    /* 0x1441 */ f32 field_0x1441;
     /* 0x1442 */ u8 mIsForceAimAngle;
     /* 0x1443 */ u8 mJumpRideFlg;
     /* 0x1444 */ u8 field_0x1444;
@@ -92,10 +92,10 @@ private:
     /* 0x1450 */ s16 field_0x1450;
     /* 0x1452 */ s16 field_0x1452;
     /* 0x1454 */ s16 field_0x1454;
-    /* 0x1456 */ s16 field_0x1456;
+    /* 0x1456 */ f32 field_0x1456;
     /* 0x1458 */ s16 field_0x1458;
-    /* 0x145A */ s16 field_0x145a;
-    /* 0x145C */ s16 mHitInvulnerabilityTimer;
+    /* 0x145A */ f32 field_0x145a;
+    /* 0x145C */ f32 mHitInvulnerabilityTimer;
     /* 0x145E */ u16 mHitCount;
     /* 0x1460 */ s16 field_0x1460;
     /* 0x1464 */ fpc_ProcID mRodID;
@@ -115,6 +115,7 @@ private:
     /* 0x14B8 */ cXyz mOldBackPos;
     /* 0x14C4 */ cXyz mWaterSpeed;
     /* 0x14D0 */ cXyz mForcePos;
+    f32 mSwayStep;
 };
 
 STATIC_ASSERT(sizeof(daCanoe_c) == 0x14dc);
