@@ -2319,7 +2319,7 @@ static void mf_esa_search(mg_fish_class* i_this) {
                     rod->field_0x10a5 = (s8)(fVar10 * (cM_rndF(20.0f) + 15.0f));
                     i_this->field_0x659 = rod->field_0x10a5;
                 } else {
-                    rod->field_0x10a5 = fVar10 * (cM_rndF(15.0f) + 15.0f);
+                    rod->field_0x10a5 = (s8)(fVar10 * (cM_rndF(15.0f) + 15.0f));
                     i_this->field_0x659 = rod->field_0x10a5;
                     i_this->field_0x650 = 0.0f;
                     if (rod->hook_kind == 0 && rod->esa_kind == 0) {

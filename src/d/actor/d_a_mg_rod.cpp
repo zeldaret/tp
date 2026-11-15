@@ -3440,7 +3440,7 @@ static int uki_calc(dmg_rod_class* i_this) {
     cMtx_YrotS(*calc_mtx, player->shape_angle.y);
     sp68.x = 0.0f;
     sp68.y = 0.0f;
-    sp68.z = (0.2f + YREG_F(8)) * DELTA_TIME;
+    sp68.z = 0.2f + YREG_F(8);
     MtxPosition(&sp68, &sp38);
 
     f32 var_f30 = sp38.x + (i_this->hook_pos.x - sp44.x);
@@ -3461,7 +3461,7 @@ static int uki_calc(dmg_rod_class* i_this) {
         retval = 1;
     }
 
-    f32 var_f28 = i_this->hook_pos.y + i_this->field_0x1090 * DELTA_TIME;
+    f32 var_f28 = i_this->hook_pos.y + i_this->field_0x1090;
     if (var_f28 < var_f31) {
         var_f28 = var_f31;
     } else {
