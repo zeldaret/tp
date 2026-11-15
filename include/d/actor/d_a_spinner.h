@@ -124,9 +124,9 @@ private:
     /* 0xA75 */ u8 mTrigJump;
     /* 0xA76 */ s8 field_0xa76;
     /* 0xA77 */ u8 mPathForceRemove;
-    /* 0xA78 */ u8 field_0xa78;
-    /* 0xA79 */ u8 field_0xa79;
-    /* 0xA7A */ s16 mRideMoveTime;
+    /* 0xA78 */ f32 field_0xa78;
+    /* 0xA79 */ f32 field_0xa79;
+    /* 0xA7A */ f32 mRideMoveTime;
     /* 0xA7C */ s16 field_0xa7c;
     /* 0xA7E */ s16 mRotY;
     /* 0xA80 */ s16 field_0xa80;

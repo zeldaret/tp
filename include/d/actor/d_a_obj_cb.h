@@ -18,11 +18,11 @@ public:
     /* 0x568 */ request_of_phase_process_class mPhase;
     /* 0x570 */ J3DModel* mModel;
     /* 0x574 */ Z2SoundObjSimple mSoundObj;
-    /* 0x594 */ s16 field_0x594;
+    /* 0x594 */ f32 field_0x594;
     /* 0x596 */ s16 field_0x596;
-    /* 0x598 */ s16 field_0x598[2];
+    /* 0x598 */ f32 field_0x598[2];
     /* 0x59C */ s16 field_0x59c;
-    /* 0x59E */ s16 field_0x59e;
+    /* 0x59E */ f32 field_0x59e;
     /* 0x5A0 */ csXyz field_0x5a0;
     /* 0x5A8 */ f32 field_0x5a8;
     /* 0x5AC */ dBgS_AcchCir mAcchCir;

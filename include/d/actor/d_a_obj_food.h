@@ -27,9 +27,9 @@ public:
     /* 0x572 */ u8 mParam2;
     /* 0x574 */ J3DModel* mpModel;
     /* 0x578 */ u32 mShadowKey;
-    /* 0x57C */ s16 mCounter;
+    /* 0x57C */ f32 mCounter;
     /* 0x57E */ s16 mBounces;
-    /* 0x580 */ s16 mTimer[4];
+    /* 0x580 */ f32 mTimer[4];
     /* 0x588 */ csXyz mRotSpeed;
     /* 0x58E */ s16 mGroundAngleX;
     /* 0x590 */ s16 mGroundAngleZ;

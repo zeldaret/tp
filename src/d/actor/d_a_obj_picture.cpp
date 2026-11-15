@@ -275,7 +275,7 @@ int daObjPicture_c::execute() {
     case 1: {
         cXyz sp14(field_0xc94.x, current.pos.y, field_0xc94.z);
         fopAcM_gc_c::gndCheck(&sp14);
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
 
         moveLineFall1();
 
@@ -286,7 +286,7 @@ int daObjPicture_c::execute() {
             speed.y = -0.1f;
         }
 
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
         cLib_chaseF(&current.pos.x, field_0xca0.x, 1.0f);
         cLib_chaseF(&current.pos.z, field_0xca0.z, 1.0f);
         break;
@@ -295,7 +295,7 @@ int daObjPicture_c::execute() {
         cXyz sp8(current.pos);
         fopAcM_gc_c::gndCheck(&sp8);
 
-        ANGLE_ADD_2(shape_angle.x, 0x400);
+        ANGLE_ADD_2(shape_angle.x, (int)(0x400 * DELTA_TIME));
         if (shape_angle.x > 0x4000) {
             shape_angle.x = 0x4000;
         }
@@ -410,9 +410,9 @@ void daObjPicture_c::moveLineFall1() {
 
         for (int j = 1; j < 10; j++) {
             cLib_addCalc0(&field_0xd28[j].x, 0.04f, 50.0f);
-            field_0xd28[j].y += 0.45f * gravity;
+            field_0xd28[j].y += 0.45f * gravity * DELTA_TIME;
 
-            sp14.set(var_f31 * field_0xd28[j].x, field_0xd28[j].y, 0.0f);
+            sp14.set(var_f31 * field_0xd28[j].x * DELTA_TIME, field_0xd28[j].y * DELTA_TIME, 0.0f);
             mDoMtx_stack_c::transS(*rope_pos_p);
             mDoMtx_stack_c::ZXYrotM(shape_angle);
             mDoMtx_stack_c::multVec(&sp14, rope_pos_p);
@@ -425,7 +425,7 @@ void daObjPicture_c::moveLineFall2() {
     field_0xd27 = 1;
 
     cXyz sp18[2];
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
 
     cXyz* rope_pos_p;
     for (int i = 0; i < 2; i++) {
@@ -438,7 +438,7 @@ void daObjPicture_c::moveLineFall2() {
             if (8.0f + fopAcM_gc_c::getGroundY() >= rope_pos_p->y) {
                 rope_pos_p->y = 8.0f + fopAcM_gc_c::getGroundY();
             } else {
-                rope_pos_p->y += 0.7f * speed.y;
+                rope_pos_p->y += 0.7f * speed.y * DELTA_TIME;
 
                 f32 var_f31 = rope_pos_p->absXZ(current.pos) * (cM_ssin(0x4000 - shape_angle.x) / cM_ssin(shape_angle.x));
                 var_f31 += 5.0f + fopAcM_gc_c::getGroundY();

@@ -75,10 +75,10 @@ static void so_hasira(obj_so_class* i_this) {
 
         mDoMtx_multVecZero(mDoMtx_stack_c::get(), &a_this->current.pos);
         a_this->shape_angle.y = -0x5000;
-        i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin(i_this->field_0xdac * 0xF00);
+        i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin((int)(i_this->field_0xdac * 0xF00));
         cLib_addCalc0(&i_this->field_0xdc8, 0.1f, 33.0f);
 
-        if (i_this->field_0xdb2[0] == 1 && !dComIfGp_event_runCheck() && i_this->field_0xdc0 == 0) {
+        if (reachedThisTick(i_this->field_0xdb2[0], 1.0f) && !dComIfGp_event_runCheck() && i_this->field_0xdc0 == 0) {
             i_this->field_0xdc0++;
         }
 
@@ -100,7 +100,7 @@ static void so_hasira(obj_so_class* i_this) {
             }
         }
 
-        i_this->field_0xdbe += 5000;
+        i_this->field_0xdbe += (s16)(5000 * DELTA_TIME);
         s16 target = pillar_p->shape_angle.x << 1;
         if (a_this->shape_angle.x < target) {
             a_this->shape_angle.x = target;
@@ -265,8 +265,8 @@ static void so_drop(obj_so_class* i_this) {
 
     a_this->speed.x = sp3c.x;
     a_this->speed.z = sp3c.z;
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= 5.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= 5.0f * DELTA_TIME;
 
     if (sVar1) {
         f32 fVar1 = 90.0f * cM_ssin(a_this->shape_angle.x);
@@ -304,7 +304,7 @@ static void so_break(obj_so_class* i_this) {
             a_this->eyePos = a_this->current.pos;
             a_this->eyePos.y += 90.0f;
             a_this->attention_info.position = a_this->eyePos;
-            i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin(i_this->field_0xdac * 0xF00);
+            i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin((int)(i_this->field_0xdac * 0xF00));
             cLib_addCalc0(&i_this->field_0xdc8, 0.1f, 33.0f);
     }
 }
@@ -327,14 +327,14 @@ static void so_hang(obj_so_class* i_this) {
                     i_this->field_0xdb0 = 2;
                 }
 
-                i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin(i_this->field_0xdac * 0xF00);
+                i_this->field_0xdc2 = -i_this->field_0xdc8 * cM_ssin((int)(i_this->field_0xdac * 0xF00));
                 cLib_addCalc0(&i_this->field_0xdc8, 0.1f, 33.0f);
             }
             break;
 
         case 2:
-            a_this->current.pos.y += a_this->speed.y;
-            a_this->speed.y -= 5.0f;
+            a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+            a_this->speed.y -= 5.0f * DELTA_TIME;
             i_this->mObjAcch.CrrPos(dComIfG_Bgsp());
             if (i_this->mObjAcch.ChkGroundHit()) {
                 dComIfGs_onSwitch(fopAcM_GetParam(a_this) >> 16 & 0xFF, fopAcM_GetRoomNo(a_this));
@@ -360,9 +360,7 @@ static void action(obj_so_class* i_this) {
     fopAc_ac_c* a_this = &i_this->actor;
     cXyz sp38;
 
-    if (i_this->field_0x1056 != 0) {
-        i_this->field_0x1056--;
-    }
+    i_this->field_0x1056 = countDown(i_this->field_0x1056);
 
     switch (i_this->field_0xdae) {
         case 0:
@@ -430,14 +428,14 @@ static void part_move(obj_so_class* i_this) {
                     if (i_this->field_0xc30[i] != 0) {
                         cLib_addCalcAngleS2(&i_this->field_0xa28[i].x, NREG_S(7), 2, NREG_S(5) + 300);
                         tempCos = cM_scos(i_this->field_0xa28[i].x) * 12000.0f;
-                        i_this->field_0xb94[i] += tempCos;
+                        i_this->field_0xb94[i] += (s16)(tempCos * DELTA_TIME);
                     }
 
                     fVar1 = fabsf((BREG_F(0) + 70.0f) * cM_ssin(i_this->field_0xa28[i].x)) + 5.0f;
                 } else if (i < 10) {
                     cLib_addCalcAngleS2(&i_this->field_0xa28[i].y, i_this->field_0xbc8[i], 1, 0x800);
                     if (i_this->field_0xc30[i] == 0) {
-                        i_this->field_0xa28[i].x += i_this->field_0xbfc[i];
+                        i_this->field_0xa28[i].x += (s16)(i_this->field_0xbfc[i] * DELTA_TIME);
                     } else {
                         cLib_addCalcAngleS2(&i_this->field_0xa28[i].x, -0x4000, 1, 0xC00);
                     }
@@ -447,7 +445,7 @@ static void part_move(obj_so_class* i_this) {
                     fVar1 = 5.0f;
                     cLib_addCalcAngleS2(&i_this->field_0xa28[i].y, i_this->field_0xbc8[i], 1, 0x800);
                     if (i_this->field_0xc30[i] == 0) {
-                        i_this->field_0xa28[i].x += i_this->field_0xbfc[i];
+                        i_this->field_0xa28[i].x += (s16)(i_this->field_0xbfc[i] * DELTA_TIME);
                     } else {
                         cLib_addCalcAngleS2(&i_this->field_0xa28[i].x, 0, 1, 0xC00);
                     }
@@ -456,8 +454,8 @@ static void part_move(obj_so_class* i_this) {
                     fVar1 = fabsf((BREG_F(3) + 40.0f) * cM_ssin(i_this->field_0xa28[i].x)) + 5.0f;
                 }
 
-                i_this->field_0x618[i] += i_this->field_0x8f0[i];
-                i_this->field_0x8f0[i].y -= 5.0f;
+                i_this->field_0x618[i] += i_this->field_0x8f0[i] * DELTA_TIME;
+                i_this->field_0x8f0[i].y -= 5.0f * DELTA_TIME;
                 if (i_this->field_0x8f0[i].y < -100.0f) {
                     i_this->field_0x8f0[i].y = -100.0f;
                 }
@@ -616,16 +614,16 @@ static void part_move(obj_so_class* i_this) {
 
                             if (i_this->field_0x1a98[i - 2] == 2) {
                                 for (int j = 0; j < 8; j++) {
-                                    i_this->field_0x1b40[j] = cM_rndF(2.0f) + 4.0f;
-                                    i_this->field_0x1b50[j] = cM_rndF(2.0f) + 4.0f;
+                                    i_this->field_0x1b40[j] = (s16)(cM_rndF(2.0f) + 4.0f);
+                                    i_this->field_0x1b50[j] = (s16)(cM_rndF(2.0f) + 4.0f);
                                 }
 
                                 i_this->field_0xa28[i].x = cM_rndFX(2500.0f);
                                 i_this->field_0xa28[i].z = cM_rndFX(2500.0f);
                                 i_this->field_0x1b20[i - 2] = cM_rndFX(2500.0f);
                                 i_this->field_0x1b30[i - 2] = cM_rndFX(2500.0f);
-                                i_this->field_0x1b40[i - 2] = cM_rndF(5.0f) + 10.0f;
-                                i_this->field_0x1b50[i - 2] = cM_rndF(5.0f) + 10.0f;
+                                i_this->field_0x1b40[i - 2] = (s16)(cM_rndF(5.0f) + 10.0f);
+                                i_this->field_0x1b50[i - 2] = (s16)(cM_rndF(5.0f) + 10.0f);
                             } else {
                                 i_this->field_0xa28[i].x = cM_rndFX(200.0f);
                                 i_this->field_0xa28[i].z = cM_rndFX(200.0f);
@@ -658,12 +656,10 @@ static void part_move(obj_so_class* i_this) {
                             cLib_addCalcAngleS2(&i_this->field_0xa28[i].z, -spf8.x, 2, 0x400);
                         }
 
-                        if (i_this->field_0x1b40[i - 2] != 0) {
-                            i_this->field_0x1b40[i - 2]--;
-                        }
+                        i_this->field_0x1b40[i - 2] = countDown(i_this->field_0x1b40[i - 2]);
 
-                        iVar16 = (i_this->field_0x1b40[i - 2] * 700) * cM_ssin(i_this->field_0xdac * 0x1300);
-                        iVar17 = (i_this->field_0x1b40[i - 2] * 700) * cM_ssin(i_this->field_0xdac * 0x1800);
+                        iVar16 = (i_this->field_0x1b40[i - 2] * 700) * cM_ssin((int)(i_this->field_0xdac * 0x1300));
+                        iVar17 = (i_this->field_0x1b40[i - 2] * 700) * cM_ssin((int)(i_this->field_0xdac * 0x1800));
                         mDoMtx_stack_c::YrotM(iVar17);
                         mDoMtx_stack_c::XrotM(iVar16);
                         mDoMtx_stack_c::scaleM(1.0f, AREG_F(6) + 0.45f, 1.0f);
@@ -710,12 +706,10 @@ static void part_move(obj_so_class* i_this) {
 
             mDoMtx_stack_c::transS(i_this->field_0x1ac0[i].x, i_this->field_0x1ac0[i].y, i_this->field_0x1ac0[i].z);
             
-            if (i_this->field_0x1b50[i] != 0) {
-                i_this->field_0x1b50[i]--;
-            }
+            i_this->field_0x1b50[i] = countDown(i_this->field_0x1b50[i]);
 
-            iVar16 = (i_this->field_0x1b50[i] * 700) * cM_ssin(i_this->field_0xdac * 0x1500);
-            iVar17 = (i_this->field_0x1b50[i] * 700) * cM_ssin(i_this->field_0xdac * 0x1200);
+            iVar16 = (i_this->field_0x1b50[i] * 700) * cM_ssin((int)(i_this->field_0xdac * 0x1500));
+            iVar17 = (i_this->field_0x1b50[i] * 700) * cM_ssin((int)(i_this->field_0xdac * 0x1200));
             mDoMtx_stack_c::XrotM(i_this->field_0x1b20[i] + iVar16);
             mDoMtx_stack_c::ZrotM(i_this->field_0x1b30[i] + iVar17 + 0x8000);
             mDoMtx_stack_c::scaleM(i_this->field_0x7b8[i + 2].x, i_this->field_0x7b8[i + 2].y, i_this->field_0x7b8[i + 2].z);
@@ -843,7 +837,7 @@ static void demo_camera(obj_so_class* i_this) {
 
             cLib_addCalc2(&i_this->mDemoCamFovy, 65.0f, 0.05f, 0.5f);
 
-            if (i_this->field_0x1ba2 == 120) {
+            if (i_this->field_0x1ba2 >= 120 && i_this->field_0x1ba2 - DELTA_TIME < 120) {
                 Z2GetAudioMgr()->setBattleBgmOff(false);
                 csXyz i_angle(0, 0x7FFF, 0);
                 cXyz sp48(-4264.0f, 302.0f, -2330.0f);
@@ -853,7 +847,7 @@ static void demo_camera(obj_so_class* i_this) {
                 sp54.set(16200.0f, 3481.0f, 8418.0f);
                 sp54 += sp48;
                 fopAcM_createChild(fpcNm_E_OC_e, i_parentID, 0xFFFF0104, &sp54, fopAcM_GetRoomNo(a_this), &i_angle, NULL, -1, NULL);
-            } else if (i_this->field_0x1ba2 == 125) {
+            } else if (i_this->field_0x1ba2 >= 125 && i_this->field_0x1ba2 - DELTA_TIME < 125) {
                 i_this->mDemoMode = 100;
             }
             break;
@@ -867,14 +861,14 @@ static void demo_camera(obj_so_class* i_this) {
     }
 
     if (i_this->mDemoMode != 0) {
-        s16 i_bank = i_this->field_0x1bc0 * cM_scos(i_this->field_0x1ba2 * 0x3500) * 10.0f;
+        s16 i_bank = i_this->field_0x1bc0 * cM_scos((int)(i_this->field_0x1ba2 * 0x3500)) * 10.0f;
         cXyz i_center(i_this->mDemoCamCenter);
         cXyz i_eye(i_this->mDemoCamEye);
-        i_center.y += i_this->field_0x1bc0 * cM_ssin(i_this->field_0x1ba2 * 0x3200) * 2.0f;
-        i_eye.y += i_this->field_0x1bc0 * cM_ssin(i_this->field_0x1ba2 * 0x3200) * 2.0f;
+        i_center.y += i_this->field_0x1bc0 * cM_ssin((int)(i_this->field_0x1ba2 * 0x3200)) * 2.0f;
+        i_eye.y += i_this->field_0x1bc0 * cM_ssin((int)(i_this->field_0x1ba2 * 0x3200)) * 2.0f;
         camera->mCamera.Set(i_center, i_eye, i_bank, i_this->mDemoCamFovy);
         cLib_addCalc0(&i_this->field_0x1bc0, 1.0f, 2.0f);
-        i_this->field_0x1ba2++;
+        i_this->field_0x1ba2 += DELTA_TIME;
     }
 }
 
@@ -885,13 +879,11 @@ static daObj_So_HIO_c l_HIO;
 static int daObj_So_Execute(obj_so_class* i_this) {
     fopAc_ac_c* a_this = &i_this->actor;
 
-    i_this->field_0xdac++;
+    i_this->field_0xdac = wrapAngle(i_this->field_0xdac + DELTA_TIME);
     a_this->scale.x = l_HIO.mScale;
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->field_0xdb2[i] != 0) {
-            i_this->field_0xdb2[i]--;
-        }
+        i_this->field_0xdb2[i] = countDown(i_this->field_0xdb2[i]);
     }
 
     action(i_this);
