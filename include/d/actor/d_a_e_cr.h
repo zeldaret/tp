@@ -23,7 +23,7 @@ public:
     /* 0x5B8 */ mDoExt_McaMorfSO* modelMorf;
     /* 0x5BC */ Z2CreatureEnemy sound;
     /* 0x660 */ int anm;
-    /* 0x664 */ s16 lifetime;
+    /* 0x664 */ f32 lifetime;
     /* 0x666 */ s16 action;
     /* 0x668 */ s16 mode;
     /* 0x66A */ u8 field_0x66A[0x678 - 0x66A];
@@ -31,11 +31,11 @@ public:
     /* 0x67A */ u8 field_0x67A[0x67C - 0x67A];
     /* 0x67C */ s16 angle_to_pl;
     /* 0x680 */ f32 dist_to_pl;
-    /* 0x684 */ s16 timers[4];
-    /* 0x68C */ s16 invulnerabilityTimer;
+    /* 0x684 */ f32 timers[4];
+    /* 0x68C */ f32 invulnerabilityTimer;
     /* 0x68E */ s16 field_0x68e;
     /* 0x690 */ s8 field_0x690;
-    /* 0x692 */ s16 field_0x692;
+    /* 0x692 */ f32 field_0x692;
     /* 0x694 */ s16 head_rot;
     /* 0x696 */ s16 head_rot_target;
     /* 0x698 */ dBgS_AcchCir acchcir;

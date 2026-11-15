@@ -176,34 +176,34 @@ static void e_cr_move(e_cr_class* a_this) {
     switch (a_this->mode) {
     case 0:
         anm_init(a_this, 9, 3.0f, 2, 1.0f);
-        a_this->timers[0] = 30.0f + cM_rndF(60.0f);
+        a_this->timers[0] = (s16)(30.0f + cM_rndF(60.0f));
         a_this->mode = 1;
         break;
     case 1:
         move_speed_target = l_HIO.move_speed;
 
         if (a_this->timers[0] == 0 && (anm_frame == 0 || anm_frame == 4)) {
-            a_this->timers[0] = 50.0f + cM_rndF(100.0f);
+            a_this->timers[0] = (s16)(50.0f + cM_rndF(100.0f));
             a_this->mode = 2;
             a_this->modelMorf->setPlaySpeed(0.0f);
         }
 
         if (a_this->timers[2] == 0 && way_bg_check(a_this, 200.0f)) {
             a_this->timers[2] = 20;
-            a_this->timers[1] = 20.0f + cM_rndF(10.0f);
+            a_this->timers[1] = (s16)(20.0f + cM_rndF(10.0f));
             a_this->angle_target = actor->current.angle.y + 0x8000;
         }
 
         if (a_this->timers[1] == 0) {
             a_this->angle_target = actor->current.angle.y + (s16)cM_rndFX(30000.0f);
-            a_this->timers[1] = 10.0f + cM_rndF(5.0f);
+            a_this->timers[1] = (s16)(10.0f + cM_rndF(5.0f));
         }
         break;
     case 2:
         a_this->field_0x690 = 1;
         if (a_this->timers[0] == 0) {
             a_this->modelMorf->setPlaySpeed(1.0f);
-            a_this->timers[0] = 30.0f + cM_rndF(60.0f);
+            a_this->timers[0] = (s16)(30.0f + cM_rndF(60.0f));
             a_this->mode = 1;
         }
         break;
@@ -211,7 +211,7 @@ static void e_cr_move(e_cr_class* a_this) {
         move_speed_target = l_HIO.move_speed;
 
         if (a_this->timers[0] == 0 && (anm_frame == 0 || anm_frame == 4)) {
-            a_this->timers[0] = 50.0f + cM_rndF(100.0f);
+            a_this->timers[0] = (s16)(50.0f + cM_rndF(100.0f));
             a_this->mode = 2;
             a_this->modelMorf->setPlaySpeed(0.0f);
         }
@@ -223,10 +223,10 @@ static void e_cr_move(e_cr_class* a_this) {
                 a_this->angle_target = (fopAcM_searchPlayerAngleY(actor) + 0x10000 + (s16)cM_rndFX(15000.0f)) - 0x8000;
             }
 
-            a_this->timers[1] = 10.0f + cM_rndF(5.0f);
+            a_this->timers[1] = (s16)(10.0f + cM_rndF(5.0f));
         }
 
-        if (a_this->timers[3] != 0 && ((a_this->lifetime & 3) == 0) && cM_rndF(1.0f) < 0.5f) {
+        if (a_this->timers[3] != 0 && crossedEvery(a_this->lifetime, 4.0f) && cM_rndF(1.0f) < 0.5f) {
             cXyz egg_pos(actor->current.pos);
             egg_pos.y += 35.0f * l_HIO.base_size;
 
@@ -243,7 +243,7 @@ static void e_cr_move(e_cr_class* a_this) {
     if (a_this->mode < 3 && pl_check(a_this, l_HIO.pl_search_range, 0x7FFF)) {
         a_this->mode = 3;
         anm_init(a_this, 9, 3.0f, 2, 1.0f);
-        a_this->timers[0] = 20.0f + cM_rndF(15.0f);
+        a_this->timers[0] = (s16)(20.0f + cM_rndF(15.0f));
         a_this->timers[3] = 15;
     }
 }
@@ -260,7 +260,7 @@ static void e_cr_s_damage(e_cr_class* a_this) {
     case 1:
         if (a_this->modelMorf->isStop()) {
             anm_init(a_this, 5, 1.0f, 2, 1.0f);
-            a_this->timers[0] = 50.0f + cM_rndF(30.0f);
+            a_this->timers[0] = (s16)(50.0f + cM_rndF(30.0f));
             a_this->mode = 2;
         }
         break;
@@ -318,7 +318,7 @@ static void e_cr_damage(e_cr_class* a_this) {
         break;
     }
 
-    actor->shape_angle.y += a_this->field_0x68e;
+    actor->shape_angle.y += (s16)(a_this->field_0x68e * DELTA_TIME);
 }
 
 static void action(e_cr_class* a_this) {
@@ -363,8 +363,8 @@ static void action(e_cr_class* a_this) {
     MtxPosition(&mae, &ato);
     actor->speed.x = ato.x;
     actor->speed.z = ato.z;
-    actor->current.pos += actor->speed;
-    actor->speed.y -= 5.0f;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y -= 5.0f * DELTA_TIME;
 
     a_this->acch.CrrPos(dComIfG_Bgsp());
 
@@ -375,9 +375,9 @@ static void action(e_cr_class* a_this) {
             } else {
                 a_this->head_rot_target = 5500;
             }
-            a_this->field_0x692 = 7.0f + cM_rndF(10.0f);
+            a_this->field_0x692 = (s16)(7.0f + cM_rndF(10.0f));
         } else {
-            a_this->field_0x692--;
+            a_this->field_0x692 = countDown(a_this->field_0x692);
         }
         a_this->field_0x690 = 0;
     } else {
@@ -395,17 +395,13 @@ static int daE_CR_Execute(e_cr_class* a_this) {
     cXyz sp18;
     cXyz spC;
 
-    a_this->lifetime++;
+    a_this->lifetime += DELTA_TIME;
 
     for (int i = 0; i < 4; i++) {
-        if (a_this->timers[i] != 0) {
-            a_this->timers[i]--;
-        }
+        a_this->timers[i] = countDown(a_this->timers[i]);
     }
 
-    if (a_this->invulnerabilityTimer != 0) {
-        a_this->invulnerabilityTimer--;
-    }
+    a_this->invulnerabilityTimer = countDown(a_this->invulnerabilityTimer);
 
     action(a_this);
 
