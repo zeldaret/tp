@@ -4220,7 +4220,7 @@ public:
     /* 0x02FE4 */ s16 field_0x2fe4;
     /* 0x02FE6 */ s16 mPrevAngleY;
     /* 0x02FE8 */ u16 mProcID;
-    /* 0x02FEA */ u16 field_0x2fea;
+    /* 0x02FEA */ f32 field_0x2fea;
     /* 0x02FEC */ s16 field_0x2fec;
     /* 0x02FEE */ s16 field_0x2fee;
     /* 0x02FF0 */ s16 field_0x2ff0;

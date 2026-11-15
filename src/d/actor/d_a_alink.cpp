@@ -5795,7 +5795,7 @@ int daAlink_c::simpleAnmPlay(J3DAnmBase* i_anm) {
     }
 
     BOOL ret = FALSE;
-    f32 frame = i_anm->getFrame() + 1.0f;
+    f32 frame = i_anm->getFrame() + DELTA_TIME;
 
     if (frame >= i_anm->getFrameMax()) {
         if (i_anm->getAttribute() == 2) {
@@ -8324,12 +8324,12 @@ void daAlink_c::playFaceTextureAnime() {
             int var_r24 = mpFaceBtp->getFrameMax() > mpFaceBtk->getFrameMax() ? mpFaceBtp->getFrameMax() : mpFaceBtk->getFrameMax();
 
             if (field_0x2fea != 0) {
-                field_0x2fea++;
-                if (field_0x2fea > var_r24) {
+                field_0x2fea += DELTA_TIME;
+                if (field_0x2fea >= var_r24 + 1) {
                     field_0x2fea = 0;
                 }
-            } else if (cM_rnd() < field_0x3440) {
-                field_0x2fea++;
+            } else if (cM_rnd() < field_0x3440 * DELTA_TIME) {
+                field_0x2fea += DELTA_TIME;
             }
 
             btp_frame = field_0x2fea;
@@ -8372,7 +8372,7 @@ void daAlink_c::playFaceTextureAnime() {
                             || resIdx == dRes_ID_ALANM_BCK_FD_e
                             || (checkModeFlg(0x400) && resIdx == dRes_ID_ALANM_BCK_FWAITD_e))
                 {
-                    frame = 1.0f + bck->getFrame();
+                    frame = DELTA_TIME + bck->getFrame();
                     if (frame >= bck->getFrameMax()) {
                         frame -= bck->getFrameMax();
                     }
