@@ -35,6 +35,10 @@ public:
     bool loadSceneWave(u32 wave, u32 bank);
 #endif
 
+#if PLATFORM_PC
+    void flushDynamicWaveWait();
+#endif
+
     bool isSceneExist() { return sceneExist; }
     int getCurrentSceneNum() { return sceneNum; }
     s8 getCurrentRoomNum() { return roomNum; }
