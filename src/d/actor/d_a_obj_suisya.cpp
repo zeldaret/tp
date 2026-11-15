@@ -30,7 +30,8 @@ static int daObj_Suisya_Draw(daObj_Suisya_c* i_this) {
 int daObj_Suisya_c::execute() {
     Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_WATERMILL_ROUND, &current.pos, 0, 0, 1.0f, 1.0f,
                                          -1.0f, -1.0f, 0);
-    shape_angle.x += 25;
+    mWheelAngle = wrapAngle(mWheelAngle + 25.0f * DELTA_TIME);
+    shape_angle.x = mWheelAngle;
 
     mDoMtx_stack_c::transS(current.pos);
     mDoMtx_stack_c::ZXYrotM(shape_angle);
@@ -87,6 +88,7 @@ int daObj_Suisya_c::create() {
         mAcchCir.SetWall(0.0f, 0.0f);
         health = 60;
         field_0x560 = 60;
+        mWheelAngle = shape_angle.x;
 
         daObj_Suisya_Execute(this);
     }
