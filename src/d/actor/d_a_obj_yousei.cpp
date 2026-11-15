@@ -72,15 +72,15 @@ static int daObjYOUSEI_Delete(daObjYOUSEI_c* i_this) {
 }
 
 void daObjYOUSEI_c::SpeedSet() {
-    speed.y += gravity;
-    current.pos.y += speed.y;
+    speed.y += gravity * DELTA_TIME;
+    current.pos.y += speed.y * DELTA_TIME;
 
     cXyz mae(0.0f, 0.0f, speedF);
     cXyz ato(0.0f, 0.0f, 0.0f);
     mDoMtx_stack_c::YrotS(current.angle.y);
     mDoMtx_stack_c::multVec(&mae, &ato);
-    current.pos.x += ato.x;
-    current.pos.z += ato.z;
+    current.pos.x += ato.x * DELTA_TIME;
+    current.pos.z += ato.z * DELTA_TIME;
 }
 
 static f32 s_dis;
@@ -97,7 +97,7 @@ void daObjYOUSEI_c::MoveAction() {
         mAngleTarget = yREG_F(17) + (f32)(cLib_targetAngleY(sLink_Pos, &current.pos) - 0x3000);
         break;
     case 1:
-        if (field_0x5d6 == 100 && mPrm != 0) {
+        if (reachedThisTick(field_0x5d6, 100.0f) && mPrm != 0) {
             execItemGet(dItemNo_RECOVERY_FAILY_e);
         }
 
@@ -123,7 +123,7 @@ void daObjYOUSEI_c::MoveAction() {
             cLib_addCalcPos2(&scale, sp18, 0.2f + nREG_F(16), 10.0f);
             mpModelMorf->setPlaySpeed(0.6f);
         } else {
-            mAngleTarget += field_0x5dc * var_f31;
+            mAngleTarget += (s16)(field_0x5dc * var_f31 * DELTA_TIME);
             sp30.set(0.0f, mSpeedVTarget, (10.0f / field_0x5e8) + (130.0f * temp_f30));
             mpModelMorf->setPlaySpeed((3.0f + yREG_F(9)) * field_0x5ec);
         }
@@ -134,7 +134,7 @@ void daObjYOUSEI_c::MoveAction() {
         mDoMtx_stack_c::transS(*sLink_Pos);
         mDoMtx_stack_c::YrotM(mAngleTarget);
         mDoMtx_stack_c::multVec(&sp30, &sp24);
-        mSpeedVTarget += (2.0f + yREG_F(19)) * field_0x5e8;
+        mSpeedVTarget += (2.0f + yREG_F(19)) * field_0x5e8 * DELTA_TIME;
 
         cLib_addCalc(&current.pos.x, sp24.x, field_0x5ec, 100.0f, 0.0f);
         cLib_addCalc(&current.pos.y, sp24.y, field_0x5ec * (0.3f + yREG_F(10)), 30.0f, 0.0f);
@@ -292,7 +292,7 @@ void daObjYOUSEI_c::WaitAction() {
             mpModelMorf->setFrame(0.0f);
 
             if (mTimers[0] == 0) {
-                mTimers[0] = 30.0f + cM_rndF(40.0f);
+                mTimers[0] = (s16)(30.0f + cM_rndF(40.0f));
                 mAnmSpeed = 0.3f + var_f30 + yREG_F(6) + cM_rndF((0.3f - var_f30) + yREG_F(5));
                 mpModelMorf->setPlaySpeed(mAnmSpeed);
             }
@@ -352,7 +352,7 @@ void daObjYOUSEI_c::WaitAction() {
     }
 
     if (mTimers[1] == 0) {
-        mTimers[1] = (30.0f + nREG_F(2) + cM_rndF(20.0f - var_f31)) - var_f31;
+        mTimers[1] = (s16)((30.0f + nREG_F(2) + cM_rndF(20.0f - var_f31)) - var_f31);
 
         sp40 = home.pos - current.pos;
         sp40.x += cM_rndFX(200.0f + nREG_F(10));
@@ -724,14 +724,10 @@ int daObjYOUSEI_c::Execute() {
     }
 
     for (int i = 0; i < 4; i++) {
-        if (mTimers[i] != 0) {
-            mTimers[i]--;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
-    if (field_0x5d6 != 0) {
-        field_0x5d6--;
-    }
+    field_0x5d6 = countDown(field_0x5d6);
 
     Action();
     mpModelMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
