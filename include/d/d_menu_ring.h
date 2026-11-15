@@ -152,21 +152,21 @@ private:
     /* 0x62C */ u32 mPlayerIsWolf;
     /* 0x630 */ u32 mNameStringID;
     /* 0x634 */ s32 field_0x634;
-    /* 0x638 */ s16 mOpenCloseFrames;
+    /* 0x638 */ f32 mOpenCloseFrames;
     /* 0x63A */ s16 field_0x63a;  // just gets set to zero in some functions. Unused
     /* 0x63C */ s16 field_0x63c;  // unused
     /* 0x63E */ s16 field_0x63e[MAX_ITEM_SLOTS];
     /* 0x66E */ s16 field_0x66e;
     /* 0x670 */ s16 field_0x670;
-    /* 0x672 */ s16 mWaitFrames;
-    /* 0x674 */ s16 field_0x674[4];
+    /* 0x672 */ f32 mWaitFrames;
+    /* 0x674 */ f32 field_0x674[4];
     /* 0x67C */ u16 field_0x67c;
     /* 0x67E */ s16 field_0x67e;
     /* 0x680 */ s16 mCursorSpeed;
     /* 0x682 */ s16 field_0x682;
-    /* 0x684 */ s16 field_0x684;
+    /* 0x684 */ f32 field_0x684;
     /* 0x686 */ s16 field_0x686[4];
-    /* 0x68E */ s16 field_0x68e;
+    /* 0x68E */ f32 field_0x68e;
     /* 0x690 */ u8 mItemSlots[MAX_ITEM_SLOTS];
     /* 0x6A8 */ u8 mCurrentSlot;
     /* 0x6A9 */ u8 field_0x6a9;  // unused

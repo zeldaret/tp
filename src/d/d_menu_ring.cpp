@@ -736,8 +736,8 @@ bool dMenu_Ring_c::isOpen() {
     if (mOpenCloseFrames == 0) {
         dMeter2Info_set2DVibrationM();
     }
-    mOpenCloseFrames++;
-    mAlphaRate = (f32)mOpenCloseFrames / (f32)g_ringHIO.mOpenFrames;
+    mOpenCloseFrames += DELTA_TIME;
+    mAlphaRate = mOpenCloseFrames / (f32)g_ringHIO.mOpenFrames;
     if (mRingOrigin == 0) {
         mCenterPosX = 0.0f;
         mCenterPosY = (1.0f - mAlphaRate) * FB_HEIGHT_BASE;
@@ -798,8 +798,8 @@ bool dMenu_Ring_c::isClose() {
     if (field_0x674[0] != 0 || field_0x674[1] != 0 || field_0x674[2] != 0 || field_0x674[3] != 0) {
         return 0;
     }
-    mOpenCloseFrames--;
-    mAlphaRate = (f32)mOpenCloseFrames / (f32)g_ringHIO.mCloseFrames;
+    mOpenCloseFrames -= DELTA_TIME;
+    mAlphaRate = mOpenCloseFrames / (f32)g_ringHIO.mCloseFrames;
     if (mOpenCloseFrames <= 0) {
         for (int i = 0; i < 4; i++) {
             setSelectItemForce(i);
@@ -1355,9 +1355,9 @@ void dMenu_Ring_c::setMixItem() {
 }
 
 void dMenu_Ring_c::drawItem() {
-    field_0x684++;
+    field_0x684 += drawDelta();
     if (field_0x684 >= g_ringHIO.mItemAlphaFlashDuration) {
-        field_0x684 = 0;
+        field_0x684 = fmodf(field_0x684, g_ringHIO.mItemAlphaFlashDuration);
     }
     s32 halfFlashDuration = g_ringHIO.mItemAlphaFlashDuration / 2;
     f32 fVar16;
@@ -1486,7 +1486,7 @@ void dMenu_Ring_c::stick_wait_proc() {
         Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     }
     if (mWaitFrames > 0) {
-        mWaitFrames--;
+        mWaitFrames = countDown(mWaitFrames);
     } else if (getStickInfo(mpStick) != 0) {
         setStatus(STATUS_MOVE);
         field_0x6b2 = 0;
@@ -1628,12 +1628,9 @@ void dMenu_Ring_c::setSelectItem(int i_idx, u8 i_itemNo) {
 void dMenu_Ring_c::drawSelectItem() {
     for (int i = 0; i < 4; i++) {
         if (field_0x674[i] != 0) {
-#if PLATFORM_PC
-            const int animFrame = cr::interp::isReplayDraw() ? field_0x674[i] - 1 : field_0x674[i];
-#else
-            const int animFrame = field_0x674[i];
-#endif
-            if (animFrame < 10) {
+            field_0x674[i] += drawDelta();
+            const f32 animFrame = field_0x674[i] - DELTA_TIME;
+            if (animFrame < 10.0f) {
                 CPaneMgr* mgr = dMeter2Info_getMeterItemPanePtr(i);
                 f32 initSizeX = mgr->getInitSizeX() * 1.7f;
                 f32 initSizeY = mgr->getInitSizeY() * 1.7f;
@@ -1673,12 +1670,6 @@ void dMenu_Ring_c::drawSelectItem() {
                                                     fVar6 + (initSizeY - f4) * 0.5f, f3, f4, 0, 0,
                                                     0);
                     }
-                }
-#if PLATFORM_PC
-                if (!cr::interp::isReplayDraw())
-#endif
-                {
-                    field_0x674[i]++;
                 }
             } else {
 #if PLATFORM_PC
@@ -1987,8 +1978,8 @@ u8 dMenu_Ring_c::getItem(int i_slot_no, u8 i_slot_no2) {
 void dMenu_Ring_c::setDoStatus(u8 i_doStatus) {
     if (i_doStatus == 0 && mDoStatus == 0x24) {
         if (field_0x68e > 0) {
-            field_0x68e--;
-            if (field_0x68e == 0) {
+            field_0x68e = countDown(field_0x68e);
+            if (field_0x68e <= 0) {
                 mDoStatus = 0;
             }
         } else {
