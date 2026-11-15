@@ -4124,7 +4124,7 @@ int daB_DR_c::create() {
 
             OS_REPORT("B_DR PARAM %x\n", fopAcM_GetParam(this));
             OS_REPORT("B_DR arg0 %x\n", arg0);
-            OS_REPORT("cDmr_SkipInfo %d\n", cDmr_SkipInfo);
+            OS_REPORT("cDmr_SkipInfo %d\n", (int)cDmr_SkipInfo);
             OS_REPORT("B_DR bitSw %d\n", bitSw);
             OS_REPORT("B_DR bitSw2 %d\n", bitSw2);
             OS_REPORT("B_DR bitSw3 %d\n\n", bitSw3);

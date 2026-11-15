@@ -12,7 +12,7 @@ public:
 
 BOOL cDmrNowMidnaTalk();
 
-extern u8 cDmr_SkipInfo;
+extern f32 cDmr_SkipInfo;
 extern u8 data_80450C99;
 extern u8 data_80450C9A;
 extern u8 data_80450C9B;
