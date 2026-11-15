@@ -108,7 +108,7 @@ struct jmessage_tReference : public JMessage::TReference {
     void resetNowLightCount() { mNowLightCount = 0; }
     void resetDrawLightCount() { mDrawLightCount = 0; }
     void setBatchColorFlag(u8 i_flag) { mBatchColorFlag = i_flag; }
-    void setSendTimer(s16 i_timer) { mSendTimer = i_timer; }
+    void setSendTimer(f32 i_timer) { mSendTimer = i_timer; }
     void setSendFlag(u8 i_flag) { mSendFlag = i_flag; }
     void setSelectNum(u8 i_num) { mSelectNum = i_num; }
     void setSelectType(u8 i_type) { mSelectType = i_type; }
@@ -153,7 +153,6 @@ struct jmessage_tReference : public JMessage::TReference {
     void setSelTBoxWidth(f32 width) { mSelTBoxWidth = width; }
     void setSelCharSpace(f32 space) { mSelCharSpace = space; }
     void setSelRubyCharSpace(f32 space) { mSelRubyCharSpace = space; }
-    void decSendTimer() { mSendTimer--; }
     void resetCharCnt() { mCharCnt = 0; }
     void setFukiPosType(u8 type) { mFukiPosType = type; }
     void setFukiKind(u8 kind) { mFukiKind = kind; }
@@ -173,8 +172,8 @@ struct jmessage_tReference : public JMessage::TReference {
     void addDrawLightCount() { mDrawLightCount++; }
     void setCharAlpha(f32 alpha) { mCharAlpha = alpha; }
 
-    void addCharAlpha() {
-        mCharAlpha += mAddCharAlpha;
+    void addCharAlpha(f32 i_rate) {
+        mCharAlpha += mAddCharAlpha * i_rate;
         if (mCharAlpha > 255.0f) {
             mCharAlpha = 255.0f;
         }
@@ -191,8 +190,8 @@ struct jmessage_tReference : public JMessage::TReference {
         }
     }
 
-    void addCharAllAlphaRate() {
-        mCharAllAlphaRate += mAddCharAllAlphaRate;
+    void addCharAllAlphaRate(f32 i_rate) {
+        mCharAllAlphaRate += mAddCharAllAlphaRate * i_rate;
         if (mCharAllAlphaRate > 1.0f) {
             mCharAllAlphaRate = 1.0f;
         }
@@ -213,7 +212,7 @@ struct jmessage_tReference : public JMessage::TReference {
     u8 getCharCountBuffer(int i_no) { return mCharCountBuffer[i_no]; }
     u8 getDrawLightCount() { return mDrawLightCount; }
     u8 getFukiKind() { return mFukiKind; }
-    s16 getSendTimer() { return mSendTimer; }
+    f32 getSendTimer() { return mSendTimer; }
     u8 getSelectNum() { return mSelectNum; }
     u8 getSelectType() { return mSelectType; }
     const char* getSelMsgPtr() { return mpSelMsgPtr; }
@@ -319,7 +318,7 @@ struct jmessage_tReference : public JMessage::TReference {
     /* 0x05D0 */ s16 mLineCount;
     /* 0x05D2 */ s16 field_0x5d2;
     /* 0x05D4 */ s16 mPageEndCount;
-    /* 0x05D6 */ s16 mSendTimer;
+    /* 0x05D6 */ f32 mSendTimer;
     /* 0x05D8 */ s16 mCharCnt;
     /* 0x05DA */ s16 mPageNum;
     /* 0x05DC */ u8 mNowLightCount;

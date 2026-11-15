@@ -514,7 +514,7 @@ int dMsgObject_c::_execute() {
     
     jmessage_tReference* procRef = (jmessage_tReference*)mpRenProc->getReference();
     if (field_0x17e < procRef->getDemoFrame()) {
-        field_0x17e++;
+        field_0x17e += DELTA_TIME;
     }
     field_0x168 = getStatusLocal();
     setShopWaitTimerLocal(0);
@@ -818,7 +818,7 @@ void dMsgObject_c::openProc() {
             }
         }
     }
-    field_0x16a++;
+    field_0x16a += DELTA_TIME;
     s16 sVar7;
     if (isKanbanMessage()) {
         sVar7 = g_MsgObject_HIO_c.mBoxAppearFrame;
@@ -886,7 +886,7 @@ void dMsgObject_c::openProc() {
 void dMsgObject_c::outnowProc() {
     mpRefer->shiftCharCountBuffer();
     if (isBookMessage() && field_0x16a > 0) {
-        field_0x16a--;
+        field_0x16a = countDown(field_0x16a);
         f32 alpha = (10 - field_0x16a) / 10.0f;
         mpScrnDraw->fontAlpha(alpha);
         mpOutFont->setAlphaRatio(alpha);
@@ -900,7 +900,7 @@ void dMsgObject_c::outnowProc() {
         if (mDoCPd_c::getTrigA(0)) {
             pRef->setCharAllAlphaRate(1.0f);
         } else {
-            pRef->addCharAllAlphaRate();
+            pRef->addCharAllAlphaRate(DELTA_TIME);
         }
         f32 alpha = pRef->getCharAllAlphaRate();
         mpScrnDraw->setCharAlphaRate(alpha);
@@ -955,7 +955,10 @@ void dMsgObject_c::outwaitProc() {
     mpScrnDraw->arwAnimeMove();
     if (isBookMessage()) {
         if (isSend() || field_0x16a > 0) {
-            field_0x16a++;
+            field_0x16a += DELTA_TIME;
+            if (field_0x16a > 10.0f) {
+                field_0x16a = 10.0f;
+            }
             if (field_0x16a <= 10) {
                 f32 alpha = (10 - field_0x16a) / 10.0f;
                 mpScrnDraw->fontAlpha(alpha);
@@ -1221,7 +1224,7 @@ void dMsgObject_c::finishProc() {
 }
 
 void dMsgObject_c::endProc() {
-    field_0x16a++;
+    field_0x16a += DELTA_TIME;
     s16 sVar4 = 5;
     if (isKanbanMessage() || isBookMessage()) {
         sVar4 = g_MsgObject_HIO_c.field_0x304;
@@ -1573,7 +1576,7 @@ u8 dMsgObject_c::isSend() {
             }
         }
         if (pRef->getSendTimer() > 0) {
-            pRef->decSendTimer();
+            pRef->setSendTimer(countDown(pRef->getSendTimer()));
         } else {
             if (pRef->getSendFlag() == 6) {
                 pRef->setSendFlag(0);

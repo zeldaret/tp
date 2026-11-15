@@ -350,7 +350,7 @@ void dMeter2Info_c::resetFloatingMessage() {
 
 void dMeter2Info_c::decMsgKeyWaitTimer() {
     if (mMsgKeyWaitTimer > 0) {
-        mMsgKeyWaitTimer--;
+        mMsgKeyWaitTimer = countDown(mMsgKeyWaitTimer);
     }
 }
 
