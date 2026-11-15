@@ -66,10 +66,10 @@ private:
     /* 0x9F8 */ csXyz field_0x9f8[3];
     /* 0xA0A */ u16 field_0xa0a;
     /* 0xA0C */ int mCutType;
-    /* 0xA10 */ int field_0xa10;
+    /* 0xA10 */ f32 field_0xa10;
     /* 0xA14 */ f32 mGroundH;
     /* 0xA18 */ f32 field_0xa18[3];
-    /* 0xA24 */ s16 field_0xa24[3];
+    /* 0xA24 */ f32 field_0xa24[3];
     /* 0xA2A */ s16 field_0xa2a;
     /* 0xA2C */ int mShadowId;
     /* 0xA30 */ s16 field_0xa30;

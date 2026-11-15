@@ -166,7 +166,7 @@ int daObj_BouMato_c::Execute() {
         }
     }
     if (field_0xa10 != 0) {
-        field_0xa10--;
+        field_0xa10 = countDown(field_0xa10);
     }
     if (field_0xa10 == 0 && mCyl.ChkTgHit()) {
         if (mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_ARROW)) {
@@ -190,20 +190,20 @@ int daObj_BouMato_c::Execute() {
     }
     for (int i = 0; i < 3; i++) {
         if (mIsCurTurnRight) {
-            mDoMtx_stack_c::YrotS(field_0xa24[i]);
+            mDoMtx_stack_c::YrotS((s16)field_0xa24[i]);
             cStack_34.set(0.0f, 0.0f, field_0xa18[i]);
             mDoMtx_stack_c::multVec(&cStack_34, &local_40);
             field_0x9f8[i].x = local_40.z;
             field_0x9f8[i].z = -local_40.x;
-            field_0xa24[i] -= cM_deg2s(45.0f);
+            field_0xa24[i] = wrapAngle(field_0xa24[i] - cM_deg2s(45.0f) * DELTA_TIME);
         } else {
             mDoMtx_stack_c::YrotS(field_0xa2a);
             cStack_34.set(0.0f, 0.0f,
-                        field_0xa18[i] * cM_ssin(field_0xa24[i]));
+                        field_0xa18[i] * cM_ssin((s16)field_0xa24[i]));
             mDoMtx_stack_c::multVec((Vec*)&cStack_34, (Vec*)&local_40);
             field_0x9f8[i].x = local_40.z;
             field_0x9f8[i].z = -local_40.x;
-            field_0xa24[i] += cM_deg2s(45.0f);
+            field_0xa24[i] = wrapAngle(field_0xa24[i] + cM_deg2s(45.0f) * DELTA_TIME);
         }
     }
     cLib_addCalc2(field_0xa18, 0, 0.075f, 50.0f);

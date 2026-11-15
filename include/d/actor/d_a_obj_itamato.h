@@ -59,10 +59,10 @@ private:
     /* 0x960 */ dBgS_LinChk mLinChk;
     /* 0x9D0 */ csXyz field_0x9d0[3];
     /* 0x9E4 */ int mCutType;
-    /* 0x9E8 */ int field_0x9e8;
+    /* 0x9E8 */ f32 field_0x9e8;
     /* 0x9EC */ f32 mGroundH;
     /* 0x9F0 */ f32 field_0x9f0[3];
-    /* 0x9FC */ s16 field_0x9fc[3];
+    /* 0x9FC */ f32 field_0x9fc[3];
     /* 0xA02 */ s16 field_0xa02;
     /* 0xA04 */ u32 mShadowKey;
     /* 0xA08 */ u32 mPrtcls[3];

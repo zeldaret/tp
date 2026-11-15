@@ -1841,7 +1841,8 @@ BOOL daNpc_Pachi_Taro_c::_cutTutrialBegin_Main(int const& i_cutId) {
             } else {
                 u32 nowMsgNo = mFlow.getNowMsgNo();
                 if (nowMsgNo == 0x1688 || nowMsgNo == 0x166B) {
-                    if (--field_0xfda == 0) {
+                    field_0xfda -= DELTA_TIME;
+                    if (reachedThisTick(field_0xfda, 0.0f)) {
                         fopAc_ac_c* actor_p = mActorMngrs[1].getActorP();
                         if (actor_p != NULL) {
                             ((daNpc_Pachi_Besu_c*)actor_p)->setFMotion_LookBros();
@@ -2262,7 +2263,7 @@ BOOL daNpc_Pachi_Taro_c::_cut1stHit_KakasiBody_Main(int const& i_cutId) {
             } else {
                 u32 nowMsgNo = mFlow.getNowMsgNo();
                 if (nowMsgNo == 0x168F) {
-                    if (--field_0xfda <= 0 && besu_p != NULL) {
+                    if ((field_0xfda -= DELTA_TIME) <= 0.0f && besu_p != NULL) {
                         besu_p->setFMotion_Mad();
                     }
                 } else if ((nowMsgNo == 0x1675 || nowMsgNo == 0x168C || nowMsgNo == 0x166F || nowMsgNo == 0x1672) && maro_p != NULL) {
@@ -2334,7 +2335,8 @@ BOOL daNpc_Pachi_Taro_c::_cutTutrialSelectGiveUp_Main(int const& i_cutId) {
             } else {
                 u32 nowMsgNo = mFlow.getNowMsgNo();
                 if (nowMsgNo == 0x1682) {
-                    if (--field_0xfda == 0 && actor_p != NULL) {
+                    field_0xfda -= DELTA_TIME;
+                    if (reachedThisTick(field_0xfda, 0.0f) && actor_p != NULL) {
                         ((daNpc_Pachi_Besu_c*)actor_p)->setFMotion_LookBros();
                     }
                 } else if (nowMsgNo == 0x1683) {
@@ -2409,7 +2411,7 @@ BOOL daNpc_Pachi_Taro_c::_cutTutrialGiveUp_Main(int const& i_cutId) {
                 if (nowMsgNo == 0x169A) {
                     if (field_0xfda < 0) {
                         field_0xfda = 4;
-                    } else if (field_0xfda > 0 && --field_0xfda == 0 && actor_p != NULL) {
+                    } else if (field_0xfda > 0 && (field_0xfda = countDown(field_0xfda)) == 0.0f && actor_p != NULL) {
                         ((daNpc_Pachi_Besu_c*)actor_p)->setFMotion_LookBros();
                     }
                 } else if (nowMsgNo == 0x169B) {

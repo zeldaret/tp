@@ -20,7 +20,7 @@ struct MatoData_s {
     /* 0x1B8 */ s16 rot_speed;
     /* 0x1BA */ u8 type;
     /* 0x1BB */ u8 is_hit;
-    /* 0x1BC */ u8 timer;
+    /* 0x1BC */ f32 timer;
 };
 
 /**
@@ -52,7 +52,7 @@ public:
     /* 0x0568 */ request_of_phase_process_class mPhase;
     /* 0x0570 */ dPath* mpPath;
     /* 0x0574 */ MatoData_s mData[30];
-    /* 0x39F4 */ u16 field_0x39f4;
+    /* 0x39F4 */ f32 field_0x39f4;
     /* 0x39F6 */ u8 field_0x39f6;
     /* 0x39F7 */ u8 mIsAddSimpleModel;
 };

@@ -537,7 +537,7 @@ void daNpc_Kakashi_c::setAttnPos() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x1392 != 0) {
-            mDoMtx_stack_c::YrotS(field_0x1384[i]);
+            mDoMtx_stack_c::YrotS((s16)field_0x1384[i]);
 
             sp14.set(0.0f, 0.0f, field_0x1378[i]);
             mDoMtx_stack_c::multVec(&sp14, &sp8);
@@ -546,18 +546,18 @@ void daNpc_Kakashi_c::setAttnPos() {
             field_0x1364[i].z = -sp8.x;
 
             if (i == 2) {
-                field_0x1384[i] += cM_deg2s(45.0f);
+                field_0x1384[i] = wrapAngle(field_0x1384[i] + cM_deg2s(45.0f) * DELTA_TIME);
             } else {
-                field_0x1384[i] -= cM_deg2s(45.0f);
+                field_0x1384[i] = wrapAngle(field_0x1384[i] - cM_deg2s(45.0f) * DELTA_TIME);
             }
         } else {
-            sp14.set(0.0f, 0.0f, field_0x1378[i] * cM_ssin(field_0x1384[i]));
+            sp14.set(0.0f, 0.0f, field_0x1378[i] * cM_ssin((s16)field_0x1384[i]));
             mDoMtx_stack_c::multVec(&sp14, &sp8);
 
             field_0x1364[i].x = -sp8.z;
             field_0x1364[i].z = -sp8.x;
 
-            field_0x1384[i] += cM_deg2s(45.0f);
+            field_0x1384[i] = wrapAngle(field_0x1384[i] + cM_deg2s(45.0f) * DELTA_TIME);
         }
     }
 
