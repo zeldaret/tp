@@ -399,7 +399,7 @@ void daItem_c::procMainNormal() {
             deleteItem();
         }
 
-        if (m_timer % getData().mFlashCycleTime == 0) {
+        if (crossedEvery(m_timer, getData().mFlashCycleTime)) {
             changeDraw();
         }
     }
@@ -454,8 +454,8 @@ void daItem_c::procMainSimpleGetDemo() {
     shape_angle.y = fopCamM_GetAngleY(camera);
     shape_angle.z = fopCamM_GetAngleZ(camera);
 
-    mSimpleExistTimer--;
-    if (mSimpleExistTimer < 0) {
+    mSimpleExistTimer -= DELTA_TIME;
+    if (mSimpleExistTimer <= -1.0f) {
         fopAcM_delete(this);
     }
 }
@@ -491,7 +491,7 @@ void daItem_c::procWaitGetDemoEvent() {
             return;
         }
 
-        if (cLib_calcTimer<u8>(&field_0x9c1) == 0 || checkItemGet(m_itemNo, 1)) {
+        if ((field_0x9c1 = countDown(field_0x9c1)) == 0 || checkItemGet(m_itemNo, 1)) {
             if (fopAcM_delete(m_item_id)) {
                 // "Item: Get Item deleted because Get Demo was canceled\n"
                 OS_REPORT("アイテム：ゲットデモ中止されたので、ゲットアイテム削除しました\n");
@@ -582,7 +582,7 @@ void daItem_c::procMainSwOnWait() {
             OS_REPORT("水面より下で発生wtr<%.2f>my<%.2f>\n", mAcch.m_wtr.GetHeight(), home.pos.y);
         }
 
-        if (cLib_calcTimer<u8>(&mSwOnWaitTimer) == 0) {
+        if ((mSwOnWaitTimer = countDown(mSwOnWaitTimer)) == 0) {
             show();
             procInitNormal();
         }
@@ -939,7 +939,7 @@ int daItem_c::itemActionForRupee() {
 
     if (mAcch.ChkGroundHit()) {
         RotateYBase();
-        speedF *= 0.95f;
+        speedF *= powf(0.95f, DELTA_TIME);
     }
 
     if (field_0x94b >= 2) {
@@ -947,7 +947,7 @@ int daItem_c::itemActionForRupee() {
     }
 
     if (field_0x94b == 0) {
-        shape_angle.x += getData().mRotateXSpeed;
+        shape_angle.x += (s16)(getData().mRotateXSpeed * DELTA_TIME);
     } else {
         shape_angle.x = 0;
     }
@@ -972,7 +972,7 @@ int daItem_c::itemActionForHeart() {
         fopAcM_SetSpeedF(this, 0.0f);
     } else if (var_f31 < 0.0f) {
         var_f31 = getData().mHeartAmplitude;
-        fopAcM_SetSpeedF(this, var_f31 * cM_ssin(m_timer * getData().mHeartFallCycleTime));
+        fopAcM_SetSpeedF(this, var_f31 * cM_ssin((s16)(int)(m_timer * getData().mHeartFallCycleTime)));
     }
 
     RotateYBase();
@@ -1057,21 +1057,21 @@ void daItem_c::set_bound_se() {
 s32 daItem_c::m_timer_max = 10000;
 
 int daItem_c::CountTimer() {
-    m_timer++;
+    m_timer += DELTA_TIME;
 
     if (m_get_timer < m_timer_max) {
-        m_get_timer++;
+        m_get_timer += DELTA_TIME;
     }
 
     if (checkCountTimer()) {
         if (mWaitTimer > 0) {
-            mWaitTimer--;
+            mWaitTimer = countDown(mWaitTimer);
         } else if (mDisappearTimer > 0) {
-            mDisappearTimer--;
+            mDisappearTimer = countDown(mDisappearTimer);
         }
     }
 
-    cLib_calcTimer<u8>(&mBoomWindTgTimer);
+    mBoomWindTgTimer = countDown(mBoomWindTgTimer);
     return 1;
 }
 

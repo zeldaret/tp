@@ -75,8 +75,8 @@ public:
     /* 0x7E0 */ dCcD_Cyl mCcCyl;
     /* 0x91C */ u32 mShadowKey;
     /* 0x920 */ u32 mItemBitNo;
-    /* 0x924 */ int m_timer;
-    /* 0x928 */ s16 m_get_timer;
+    /* 0x924 */ f32 m_timer;
+    /* 0x928 */ f32 m_get_timer;
     /* 0x92A */ u8 m_itemNo;
     /* 0x92B */ u8 field_0x92b;
 };
