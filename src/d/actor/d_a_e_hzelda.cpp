@@ -206,7 +206,7 @@ static void e_hzelda_wait(e_hzelda_class* i_this) {
     case 0:
         anm_init(i_this, ANM_FWAIT, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[TIMER_ATTACK_WAIT] = cM_rndF(150.0f) + 100.0f;
+        i_this->mTimers[TIMER_ATTACK_WAIT] = (s16)(cM_rndF(150.0f) + 100.0f);
         i_this->mMoveStep = 0.0f;
         i_this->field_0x5d0 = i_this->mAngleToPlayer + 0x8000;
         break;
@@ -218,9 +218,9 @@ static void e_hzelda_wait(e_hzelda_class* i_this) {
     cLib_addCalcAngleS2(&a_this->current.angle.y, i_this->mAngleToPlayer, 2, 0x300);
 
     cMtx_YrotS(*calc_mtx, i_this->field_0x5d0);
-    sp24.x = cM_ssin(i_this->mCounter * 300) * 300.0f;
-    sp24.y = cM_ssin(i_this->mCounter * 700) * 30.0f + 300.0f;
-    sp24.z = cM_ssin(i_this->mCounter * 400) * 150.0f + 600.0f;
+    sp24.x = cM_ssin((int)(i_this->mCounter * 300)) * 300.0f;
+    sp24.y = cM_ssin((int)(i_this->mCounter * 700)) * 30.0f + 300.0f;
+    sp24.z = cM_ssin((int)(i_this->mCounter * 400)) * 150.0f + 600.0f;
     MtxPosition(&sp24, &i_this->mTargetMovePos);
     i_this->mTargetMovePos += player->current.pos;
 
@@ -274,7 +274,7 @@ static void e_hzelda_wait(e_hzelda_class* i_this) {
     sp24.y = 0.0f;
     sp24.z = i_this->mDodgeMove;
     MtxPosition(&sp24, &sp30);
-    a_this->current.pos += sp30;
+    a_this->current.pos += sp30 * DELTA_TIME;
 
     cLib_addCalc0(&i_this->mDodgeMove, 1.0f, 2.0f);
 }
@@ -355,7 +355,7 @@ static int e_hzelda_attack_a(e_hzelda_class* i_this) {
     if (move_to_target) {
         cLib_addCalcAngleS2(&a_this->current.angle.y, i_this->mAngleToPlayer, 2, 0x300);
         cLib_addCalc2(&a_this->current.pos.x, i_this->mTargetMovePos.x, 0.05f, i_this->mMoveStep);
-        cLib_addCalc2(&a_this->current.pos.y, i_this->mTargetMovePos.y + (30.0f * cM_ssin((i_this->mCounter * 1000))), 0.1f, 30.0f);
+        cLib_addCalc2(&a_this->current.pos.y, i_this->mTargetMovePos.y + (30.0f * cM_ssin((int)(i_this->mCounter * 1000))), 0.1f, 30.0f);
         cLib_addCalc2(&a_this->current.pos.z, i_this->mTargetMovePos.z, 0.05f, i_this->mMoveStep);
     }
 
@@ -601,7 +601,7 @@ static void e_hzelda_attack_c(e_hzelda_class* i_this) {
 
     cLib_addCalcAngleS2(&a_this->current.angle.y, i_this->mAngleToPlayer, 2, 0x400);
     cLib_addCalc2(&a_this->current.pos.x, i_this->mTargetMovePos.x, 0.05f, i_this->mMoveStep);
-    cLib_addCalc2(&a_this->current.pos.y, i_this->mTargetMovePos.y + (30.0f * cM_ssin((i_this->mCounter * 1000))), 0.1f, 30.0f);
+    cLib_addCalc2(&a_this->current.pos.y, i_this->mTargetMovePos.y + (30.0f * cM_ssin((int)(i_this->mCounter * 1000))), 0.1f, 30.0f);
     cLib_addCalc2(&a_this->current.pos.z, i_this->mTargetMovePos.z, 0.05f, i_this->mMoveStep);
 }
 
@@ -641,7 +641,7 @@ static void e_hzelda_damage(e_hzelda_class* i_this) {
         anm_init(i_this, ANM_LAST_DAMAGE, 5.0f, 2, 1.0f);
         i_this->mMode = 11;
     case 11:
-        a_this->current.pos.y -= 1.0f;
+        a_this->current.pos.y -= 1.0f * DELTA_TIME;
         break;
     }
 }
@@ -703,7 +703,7 @@ static void action(e_hzelda_class* i_this) {
     sp50.y = 0.0f;
     sp50.z = a_this->speedF;
     MtxPosition(&sp50, &a_this->speed);
-    a_this->current.pos += a_this->speed;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
 
     s16 head_target_rotx = 0;
     s16 head_target_rotz = 0;
@@ -739,7 +739,7 @@ static void action(e_hzelda_class* i_this) {
     if (sp10 != 0) {
         if (sp10 == 1) {
             cMtx_YrotS(*calc_mtx, -a_this->shape_angle.y);
-            sp50 = a_this->current.pos - a_this->old.pos;
+            sp50 = DELTA_TIME > 0.0f ? (a_this->current.pos - a_this->old.pos) / DELTA_TIME : cXyz(0.0f, 0.0f, 0.0f);
             MtxPosition(&sp50, &sp44);
             sp44.x *= -400.0f;
             sp44.z *= 400.0f;
@@ -780,7 +780,8 @@ static void action(e_hzelda_class* i_this) {
             cLib_addCalcAngleS2(&a_this->shape_angle.z, -0.5f * var_f30, 8, 0x400);
             cLib_addCalcAngleS2(&a_this->shape_angle.x, 0.5f * sp44.z, 8, 0x400);
         } else {
-            f32 target_body_rot = a_this->current.angle.y - a_this->old.angle.y;
+            int turn_delta = a_this->current.angle.y - a_this->old.angle.y;
+            f32 target_body_rot = DELTA_TIME > 0.0f ? turn_delta / DELTA_TIME : 0.0f;
             target_body_rot *= -10.0f;
 
             if (target_body_rot > 9000.0f) {
@@ -810,7 +811,7 @@ static BOOL ball_bg_check(e_hzelda_class* i_this) {
     dBgS_LinChk linchk;
 
     start = i_this->mBallPos;
-    end = i_this->mBallPos + ((i_this->mBallPos - i_this->mOldBallPos) * 2.0f);
+    end = i_this->mBallPos + ((i_this->mBallPos - i_this->mOldBallPos) * (DELTA_TIME > 0.0f ? 2.0f / DELTA_TIME : 0.0f));
     linchk.Set(&start, &end, i_this);
 
     if (dComIfG_Bgsp().LineCross(&linchk)) {
@@ -863,7 +864,7 @@ static void demo_camera(e_hzelda_class* i_this) {
             
             i_this->mDemoCamEye = target_eye;
             i_this->mDemoCamCenter = target_center;
-        } else if (i_this->mDemoTimer == 60) {
+        } else if (i_this->mDemoTimer >= 60 && i_this->mDemoTimer - DELTA_TIME < 60) {
             offset.x = -100.0f;
             offset.y = -50.0f;
             offset.z = 300.0f;
@@ -871,7 +872,7 @@ static void demo_camera(e_hzelda_class* i_this) {
             
             target_eye += a_this->current.pos;
             i_this->mDemoCamEye = target_eye;
-        } else if (i_this->mDemoTimer == 160) {
+        } else if (i_this->mDemoTimer >= 160 && i_this->mDemoTimer - DELTA_TIME < 160) {
             offset.x = -100.0f;
             offset.y = 250.0f + -50.0f;
             offset.z = 300.0f - 200.0f;
@@ -882,18 +883,18 @@ static void demo_camera(e_hzelda_class* i_this) {
 
         cLib_addCalc2(&i_this->mDemoCamCenter.y, target_center.y, 0.1f, 5.0f);
 
-        if (i_this->mDemoTimer == 220) {
+        if (i_this->mDemoTimer >= 220 && i_this->mDemoTimer - DELTA_TIME < 220) {
             mDoGph_gInf_c::fadeOut(0.0166f, g_blackColor);
         }
 
-        if (i_this->mDemoTimer == 280) {
+        if (i_this->mDemoTimer >= 280 && i_this->mDemoTimer - DELTA_TIME < 280) {
             dStage_changeScene(1, 0.0f, 0, fopAcM_GetRoomNo(i_this), 0, -1);
         }
     }
 
     if (i_this->mDemoMode != 0) {
         camera->mCamera.Set(i_this->mDemoCamCenter, i_this->mDemoCamEye, i_this->mDemoCamFovy, 0);
-        i_this->mDemoTimer++;
+        i_this->mDemoTimer += DELTA_TIME;
     }
 }
 
@@ -930,23 +931,19 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
     }
 
     if (i_this->mMsgSetTimer != 0) {
-        i_this->mMsgSetTimer--;
+        i_this->mMsgSetTimer = countDown(i_this->mMsgSetTimer);
         if (i_this->mMsgSetTimer == 0) {
             fopMsgM_messageSetDemo(0x490);
         }
     }
 
-    i_this->mCounter++;
+    i_this->mCounter = wrapAngle(i_this->mCounter + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x6b4 != 0) {
-        i_this->field_0x6b4--;
-    }
+    i_this->field_0x6b4 = countDown(i_this->field_0x6b4);
 
     action(i_this);
     demo_camera(i_this);
@@ -1024,8 +1021,8 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
 
     if (daPy_py_c::checkMasterSwordEquip()) {
         if (daPy_getPlayerActorClass()->getCutType() != daPy_py_c::CUT_TYPE_NONE) {
-            i_this->mSwordAtTimer++;
-            if (i_this->mSwordAtTimer < 6) {
+            i_this->mSwordAtTimer += DELTA_TIME;
+            if (i_this->mSwordAtTimer <= 5) {
                 on_player_at_sph = TRUE;
             }
         } else {
@@ -1034,8 +1031,8 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
     }
 
     if (daPy_getPlayerActorClass()->checkEmptyBottleSwing()) {
-        i_this->mBottleSwingAtTimer++;
-        if (i_this->mBottleSwingAtTimer < 10) {
+        i_this->mBottleSwingAtTimer += DELTA_TIME;
+        if (i_this->mBottleSwingAtTimer <= 9) {
             on_player_at_sph = TRUE;
         }
     } else {
@@ -1067,7 +1064,7 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
             cLib_addCalc2(&i_this->field_0x6e8, 1.0f, 1.0f, 0.02f);
         } else {
             i_this->mOldBallPos = i_this->mBallPos;
-            i_this->mBallPos += i_this->mBallMove;
+            i_this->mBallPos += i_this->mBallMove * DELTA_TIME;
 
             cXyz spE4(i_this->mBallPos);
             BOOL sp64 = 0;
@@ -1202,12 +1199,12 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
 
         if (i_this->mTriangleAnmFrame < 210) {
             if (i_this->mTriangleAnmFrame < 100) {
-                i_this->mTriangleAnmFrame += 2;
-                if (i_this->mTriangleAnmFrame == 2) {
+                i_this->mTriangleAnmFrame += 2.0f * DELTA_TIME;
+                if (i_this->mTriangleAnmFrame >= 2 && i_this->mTriangleAnmFrame - 2.0f * DELTA_TIME < 2) {
                     Z2GetAudioMgr()->seStart(Z2SE_EN_HZE_ATK_B_LIGHT, &i_this->mTrianglePos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                 }
 
-                if (i_this->mTriangleAnmFrame == 100) {
+                if (i_this->mTriangleAnmFrame >= 100 && i_this->mTriangleAnmFrame - 2.0f * DELTA_TIME < 100) {
                     Z2GetAudioMgr()->seStart(Z2SE_EN_HZE_ATK_B_LIGHTWALL, &i_this->mTrianglePos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                     i_this->mSound.startCreatureVoice(Z2SE_EN_HZE_V_ATK_B_LIGHTWALL, -1);
 
@@ -1220,7 +1217,7 @@ static int daE_HZELDA_Execute(e_hzelda_class* i_this) {
                     }
                 }
             } else {
-                i_this->mTriangleAnmFrame++;
+                i_this->mTriangleAnmFrame += DELTA_TIME;
             }
         }
 

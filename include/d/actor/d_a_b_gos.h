@@ -36,8 +36,8 @@ public:
     /* 0x682 */ s16 mAngleToPlayer;
     /* 0x684 */ f32 mDistToPlayer;
     /* 0x688 */ u8 field_0x688[0x68C - 0x688];
-    /* 0x68C */ s16 mTimers[4];
-    /* 0x694 */ s16 field_0x694;
+    /* 0x68C */ f32 mTimers[4];
+    /* 0x694 */ f32 field_0x694;
     /* 0x698 */ f32 field_0x698;
     /* 0x69C */ f32 field_0x69c;
     /* 0x6A0 */ s16 mAngleOffset;

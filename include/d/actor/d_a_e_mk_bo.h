@@ -20,15 +20,15 @@ public:
     /* 0x5AC */ request_of_phase_process_class phase;
     /* 0x5B4 */ J3DModel* model;
     /* 0x5B8 */ Z2SoundObjSimple sound;
-    /* 0x5D8 */ s16 counter;
+    /* 0x5D8 */ f32 counter;
     /* 0x5DA */ s16 action;
     /* 0x5DC */ s16 mode;
     /* 0x5E0 */ cXyz field_0x5e0;
     /* 0x5EC */ s16 field_0x5ec;
     /* 0x5EE */ s16 field_0x5ee;
     /* 0x5F0 */ f32 field_0x5f0;
-    /* 0x5F4 */ s16 timers[2];
-    /* 0x5F8 */ s16 field_0x5f8;
+    /* 0x5F4 */ f32 timers[2];
+    /* 0x5F8 */ f32 field_0x5f8;
     /* 0x5FA */ s16 field_0x5fa;
     /* 0x5FC */ f32 field_0x5fc;
     /* 0x600 */ s8 field_0x600;

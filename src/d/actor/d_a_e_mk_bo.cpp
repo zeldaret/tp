@@ -161,7 +161,7 @@ static s8 e_mk_bo_shot(e_mk_bo_class* i_this) {
     sp3C.y = 0.0f;
     sp3C.z = actor->speedF;
     MtxPosition(&sp3C, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
     actor->shape_angle.z = -(TREG_S(2) + 0x1800);
 
     if (i_this->ccAtSph.ChkAtHit() && !i_this->ccAtSph.ChkAtShieldHit()) {
@@ -246,7 +246,7 @@ static s8 e_mk_bo_start(e_mk_bo_class* i_this) {
     sp38.y = 0.0f;
     sp38.z = actor->speedF;
     MtxPosition(&sp38, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
     actor->shape_angle.z = -(TREG_S(2) + 0x1800);
 
     cLib_addCalc2(&i_this->field_0x5f0, 50.0f + BREG_F(2), 1.0f, 5.0f);
@@ -279,7 +279,7 @@ static s8 e_mk_bo_r04(e_mk_bo_class* i_this) {
         break;
     case 1:
         if (i_this->timers[0] != 0) {
-            actor->current.angle.y += i_this->field_0x5ee;
+            actor->current.angle.y += (s16)(i_this->field_0x5ee * DELTA_TIME);
             i_this->field_0x5ee = JREG_S(9) + 350;
             actor->current.angle.x = JREG_S(2) + 1700;
         } else {
@@ -310,7 +310,7 @@ static s8 e_mk_bo_r04(e_mk_bo_class* i_this) {
     sp1C.y = 0.0f;
     sp1C.z = actor->speedF;
     MtxPosition(&sp1C, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
     actor->shape_angle.z = -(TREG_S(2) + 0x1800);
 
     cLib_addCalc2(&i_this->field_0x5f0, 50.0f + BREG_F(2), 1.0f, 5.0f);
@@ -351,8 +351,8 @@ static void e_mk_bo_hasira(e_mk_bo_class* i_this) {
 
             cLib_addCalc2(&actor->current.pos.x, spC.x + sp18.x, 1.0f, 50.0f);
             cLib_addCalc2(&actor->current.pos.z, spC.z + sp18.z, 1.0f, 50.0f);
-            actor->current.pos.y += actor->speed.y;
-            actor->speed.y -= 5.0f;
+            actor->current.pos.y += actor->speed.y * DELTA_TIME;
+            actor->speed.y -= 5.0f * DELTA_TIME;
 
             if (actor->current.pos.y <= 7.0f + spC.y) {
                 actor->current.pos.y = 7.0f + spC.y;
@@ -375,10 +375,10 @@ static void e_mk_bo_hasira(e_mk_bo_class* i_this) {
         }
 
         if (i_this->timers[0] != 0) {
-            i_this->field_0x5fc += 0.1f + AREG_F(19);
+            i_this->field_0x5fc += (0.1f + AREG_F(19)) * DELTA_TIME;
         }
 
-        actor->shape_angle.x = (200.0f + KREG_F(2)) * (i_this->timers[0] * cM_ssin(i_this->timers[0] * 12000));
+        actor->shape_angle.x = (200.0f + KREG_F(2)) * (i_this->timers[0] * cM_ssin((int)(i_this->timers[0] * 12000)));
         actor->shape_angle.z = 0;
         cLib_addCalc2(&i_this->field_0x5f0, 10.0f + BREG_F(3), 1.0f, 5.0f);
     }
@@ -418,7 +418,7 @@ static void e_mk_bo_demo_spin(e_mk_bo_class* i_this) {
         /* fallthrough */
     case 1:
         i_this->sound.startLevelSound(Z2SE_BOOM_GET_DEMO_LOOP1, 0, -1);
-        if (i_this->timers[0] == 1) {
+        if (reachedThisTick(i_this->timers[0], 1.0f)) {
             Z2GetAudioMgr()->seStart(Z2SE_OBJ_PEEL_OFF_LEAVES, &actor->current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)), 1.0f, 1.0f, -1.0f, -1.0f, 0);
         }
 
@@ -426,13 +426,13 @@ static void e_mk_bo_demo_spin(e_mk_bo_class* i_this) {
             actor->field_0x560 = 1;
         }
 
-        if (i_this->timers[0] <= 10 && (i_this->counter & 15) == 0) {
+        if (i_this->timers[0] <= 10 && crossedEvery(i_this->counter, 16.0f)) {
             f32 temp_f30 = 1.0f;
             static cXyz sc(temp_f30, temp_f30, temp_f30);
             dComIfGp_particle_set(dPa_RM(ID_ZI_S_OTIBA_A), &actor->home.pos, &actor->tevStr, &actor->shape_angle, &sc);
         }
 
-        actor->shape_angle.y += i_this->field_0x602;
+        actor->shape_angle.y += (s16)(i_this->field_0x602 * DELTA_TIME);
         cLib_addCalcAngleS2(&i_this->field_0x602, 0x2000, 2, (ZREG_S(0) + 0x200));
         cLib_addCalc2(&actor->current.pos.y, 200.0f + (actor->home.pos.y + ZREG_F(1)), 0.1f, actor->speed.y);
         cLib_addCalc2(&actor->speed.y, 20.0f + ZREG_F(2), 1.0f, 0.5f + ZREG_F(3));
@@ -450,10 +450,10 @@ static void e_mk_bo_demo_spin(e_mk_bo_class* i_this) {
         i_this->sound.startLevelSound(Z2SE_BOOM_GET_DEMO_LOOP2, 0, -1);
 
         var_f31 = 40.0f;
-        actor->shape_angle.y += i_this->field_0x602;
+        actor->shape_angle.y += (s16)(i_this->field_0x602 * DELTA_TIME);
 
         if (i_this->timers[0] == 0) {
-            actor->current.angle.y += i_this->field_0x5ec;
+            actor->current.angle.y += (s16)(i_this->field_0x5ec * DELTA_TIME);
             cLib_addCalcAngleS2(&i_this->field_0x5ec, 0x400, 1, 0x100);
             
             s16 sp8 = (actor->current.angle.y - fopAcM_searchPlayerAngleY(actor));
@@ -468,7 +468,7 @@ static void e_mk_bo_demo_spin(e_mk_bo_class* i_this) {
         i_this->sound.startLevelSound(Z2SE_BOOM_GET_DEMO_LOOP2, 0, -1);
 
         var_f31 = 40.0f;
-        actor->shape_angle.y += i_this->field_0x602;
+        actor->shape_angle.y += (s16)(i_this->field_0x602 * DELTA_TIME);
 
         cLib_addCalcAngleS2(&actor->current.angle.y, fopAcM_searchPlayerAngleY(actor), 1, 0x400);
         cLib_addCalc2(&actor->current.pos.y, 170.0f + (actor->home.pos.y + ZREG_F(1)), 0.1f,5.0f);
@@ -488,9 +488,9 @@ static void e_mk_bo_demo_spin(e_mk_bo_class* i_this) {
     sp34.y = 0.0f;
     sp34.z = actor->speedF;
     MtxPosition(&sp34, &sp28);
-    actor->current.pos += sp28;
+    actor->current.pos += sp28 * DELTA_TIME;
 
-    if (var_f31 > 0.0f && (i_this->counter & 7) == 0) {
+    if (var_f31 > 0.0f && crossedEvery(i_this->counter, 8.0f)) {
         i_this->sound.startSound(Z2SE_EN_MK_BOOM_FLY, 0, -1);
     }
 }
@@ -516,9 +516,9 @@ static void action(e_mk_bo_class* i_this) {
             sound = Z2SE_EN_MK_BOOM_FLY;
         }
 
-        ANGLE_ADD(actor->shape_angle.y, 0x2000);
+        ANGLE_ADD(actor->shape_angle.y, (int)(0x2000 * DELTA_TIME));
 
-        if ((i_this->counter & 7) == 0) {
+        if (crossedEvery(i_this->counter, 8.0f)) {
             i_this->sound.startSound(sound, 0, -1);
         }
 
@@ -574,16 +574,19 @@ static int daE_MK_BO_Execute(e_mk_bo_class* i_this) {
 #endif
     }
 
-    i_this->counter++;
+    i_this->counter += DELTA_TIME;
+    if (i_this->counter >= 65536.0f) {
+        i_this->counter -= 65536.0f;
+    }
 
     for (int i = 0; i < 2; i++) {
         if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
+            i_this->timers[i] = countDown(i_this->timers[i]);
         }
     }
 
     if (i_this->field_0x5f8 != 0) {
-        i_this->field_0x5f8--;
+        i_this->field_0x5f8 = countDown(i_this->field_0x5f8);
     }
 
     action(i_this);
@@ -788,7 +791,7 @@ static int daE_MK_BO_Create(fopAc_ac_c* i_this) {
 
         a_this->acch.Set(fopAcM_GetPosition_p(i_this), fopAcM_GetOldPosition_p(i_this), i_this, 1, &a_this->acchcir, fopAcM_GetSpeed_p(i_this), NULL, NULL);
         a_this->acchcir.SetWall(80.0f, 100.0f);
-        a_this->counter = cM_rndF(65535.0f);
+        a_this->counter = (int)cM_rndF(65535.0f);
 
         if ((fopAcM_GetParam(i_this) & 0xFF) == 2) {
             a_this->action = 1;

@@ -155,7 +155,7 @@ static void e_gb_wait(e_gb_class* i_this) {
     switch (i_this->mode) {
         case -2:
             head_anm_init(i_this, dRes_ID_E_GB_BCK_GB_REVIVE_e, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
-            i_this->timer[1] = l_HIO.attack_frequency + cM_rndF(l_HIO.attack_frequency);
+            i_this->timer[1] = (s16)(l_HIO.attack_frequency + cM_rndF(l_HIO.attack_frequency));
             i_this->mode = 1;
             i_this->currentPosTargetStep = 1.0f;
             break;
@@ -163,7 +163,7 @@ static void e_gb_wait(e_gb_class* i_this) {
         case 0:
             head_anm_init(i_this, dRes_ID_E_GB_BCK_GB_WAIT_e, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mode = 1;
-            i_this->timer[1] = l_HIO.attack_frequency + cM_rndF(l_HIO.attack_frequency);
+            i_this->timer[1] = (s16)(l_HIO.attack_frequency + cM_rndF(l_HIO.attack_frequency));
             // fallthrough
         case 1:
             if (i_this->headAnmNo != dRes_ID_E_GB_BCK_GB_WAIT_e && i_this->anmP->isStop()) {
@@ -176,7 +176,7 @@ static void e_gb_wait(e_gb_class* i_this) {
             }
 
             if (i_this->timer[0] == 0) {
-                i_this->timer[0] = cM_rndF(30.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(30.0f) + 10.0f);
                 cMtx_YrotS(*calc_mtx, actor->current.angle.y);
                 work.x = cM_rndFX(100.0f);
                 work.y = BREG_F(3) + (l_HIO.face_size * 450.0f + cM_rndFX(100.0f));
@@ -190,9 +190,9 @@ static void e_gb_wait(e_gb_class* i_this) {
                 }
             }
 
-            target_offset.x = cM_ssin(i_this->frameCounter * (TREG_S(0) + 0x76C)) * offset;
-            target_offset.y = cM_ssin(i_this->frameCounter * (TREG_S(1) + 0x898)) * offset;
-            target_offset.z = cM_scos(i_this->frameCounter * (TREG_S(2) + 2000)) * offset;
+            target_offset.x = cM_ssin((int)(i_this->frameCounter * (TREG_S(0) + 0x76C))) * offset;
+            target_offset.y = cM_ssin((int)(i_this->frameCounter * (TREG_S(1) + 0x898))) * offset;
+            target_offset.z = cM_scos((int)(i_this->frameCounter * (TREG_S(2) + 2000))) * offset;
             cLib_addCalc2(&actor->current.pos.x, i_this->currentPosTarget.x + target_offset.x, 0.1f, i_this->currentPosTargetStep * 30.0f);
             cLib_addCalc2(&actor->current.pos.z, i_this->currentPosTarget.z + target_offset.z, 0.1f, i_this->currentPosTargetStep * 30.0f);
             cLib_addCalc2(&actor->current.pos.y, i_this->currentPosTarget.y + target_offset.y, 0.1f, i_this->currentPosTargetStep * 30.0f);
@@ -274,7 +274,7 @@ static void e_gb_attack_1(e_gb_class* i_this) {
             if (i_this->timer[0] == 0) {
                 i_this->headAction = HEAD_ACTION_WAIT;
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->currentPosTargetStep = 0.0f;
                 return;
             }
@@ -285,7 +285,7 @@ static void e_gb_attack_1(e_gb_class* i_this) {
             if (i_this->timer[0] == 0 && fabsf(actor->speedF) < 0.1f) {
                 i_this->headAction = HEAD_ACTION_WAIT;
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->currentPosTargetStep = 0.0f;
             }
     }
@@ -321,7 +321,7 @@ static void e_gb_attack_2(e_gb_class* i_this) {
     switch (i_this->mode) {
         case 0:
             head_anm_init(i_this, dRes_ID_E_GB_BCK_GB_ATTACK_BEAT_SIGN_e, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->timer[0] = cM_rndF(10.0f) + 49.0f;
+            i_this->timer[0] = (s16)(cM_rndF(10.0f) + 49.0f);
             i_this->mode = 1;
             i_this->sound.startCreatureSound(Z2SE_EN_GB_V_DOSUN, 0, -1);
             break;
@@ -352,7 +352,7 @@ static void e_gb_attack_2(e_gb_class* i_this) {
                 attack_spd = 0.0f;
             } else if (frame >= 6.0f) {
                 attack_spd = JREG_F(17) + 50.0f;
-                if (frame == 6.0f) {
+                if (i_this->anmP->checkFrame(6.0f)) {
                     actor->speed.y = JREG_F(15) + 50.0f;
                 }
 
@@ -385,7 +385,7 @@ static void e_gb_attack_2(e_gb_class* i_this) {
                     } else {
                         i_this->headAction = HEAD_ACTION_WAIT;
                         i_this->mode = 0;
-                        i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                        i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                         i_this->currentPosTargetStep = 0.0f;
                     }
                 }
@@ -462,7 +462,7 @@ static void e_gb_end(e_gb_class* i_this) {
             break;
 
         case 2:
-            if ((i_this->frameCounter & 1) == 0) {
+            if (crossedEvery(i_this->frameCounter, 2.0f)) {
                 i_this->stemModelP[i_this->stemModelIdx] = NULL;
                 if (i_this->stemModelIdx == 17) {
                     i_this->mode = 10;
@@ -488,7 +488,7 @@ static void e_gb_end(e_gb_class* i_this) {
             break;
     }
 
-    actor->current.pos.y -= 5.0f;
+    actor->current.pos.y -= 5.0f * DELTA_TIME;
 }
 
 static void e_gb_start(e_gb_class* i_this) {
@@ -586,12 +586,12 @@ static void kuki_control1(e_gb_class* i_this) {
         if (i_this->headAction != HEAD_ACTION_END) {
             if (i_this->field_0x94c > 1.0f) {
                 fVar6 = i_this->field_0x94c * wav_d[i - 1] * 0.035f;
-                fVar3 = fVar6 * cM_ssin(i_this->frameCounter * (7000 + TREG_S(0)) + i * (7000 + TREG_S(1)));
-                fVar7 = fVar6 * cM_scos(i_this->frameCounter * (7700 + TREG_S(2)) + i * (5000 + TREG_S(3)));
+                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (7000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (7700 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             } else {
                 fVar6 = (60.0f + TREG_F(8)) * wav_d[i - 1];
-                fVar3 = fVar6 * cM_ssin(i_this->frameCounter * (2000 + TREG_S(0)) + i * (7000 + TREG_S(1)));
-                fVar7 = fVar6 * cM_scos(i_this->frameCounter * (2300 + TREG_S(2)) + i * (5000 + TREG_S(3)));
+                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (2000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (2300 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             }
 
             cMtx_YrotS(*calc_mtx, (s16)actor->current.angle.y);
@@ -608,8 +608,8 @@ static void kuki_control1(e_gb_class* i_this) {
             fVar2 = (pcVar1->z - (pcVar1 - 1)->z) + spc0.z + fVar7;
         } else {
             fVar6 = (20.0f + TREG_F(8)) * wav_d[i - 1];
-            fVar3 = fVar6 * cM_ssin(i_this->frameCounter * (1100 + TREG_S(0)) + i * (7000 + TREG_S(1)));
-            fVar7 = fVar6 * cM_scos(i_this->frameCounter * (1500 + TREG_S(2)) + i * (5000 + TREG_S(3)));
+            fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (1100 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+            fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (1500 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             fVar4 = fVar3 + (pcVar1->x - (pcVar1 - 1)->x);
             fVar8 = pcVar1->y - 5.0f;
             
@@ -824,7 +824,7 @@ static void action(e_gb_class* i_this) {
         work.y = 0.0f;
         work.z = actor->speedF;
         MtxPosition(&work, &actor->speed);
-        actor->current.pos += actor->speed;
+        actor->current.pos += actor->speed * DELTA_TIME;
     } else if (sVar1 == 2) {
         cMtx_YrotS(*calc_mtx, actor->current.angle.y);
         work.x = 0.0f;
@@ -834,8 +834,8 @@ static void action(e_gb_class* i_this) {
         MtxPosition(&work, &new_speed);
         actor->speed.x = new_speed.x;
         actor->speed.z = new_speed.z;
-        actor->current.pos += actor->speed;
-        actor->speed.y -= JREG_F(12) + 10.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y -= (JREG_F(12) + 10.0f) * DELTA_TIME;
     }
 
     if (bVar2 != 0) {
@@ -875,13 +875,13 @@ static void action(e_gb_class* i_this) {
 
     if (i_this->field_0x94c > 0.1f) {
         if (i_this->field_0x948 != 0) {
-            i_this->yRot += i_this->field_0x948;
+            i_this->yRot += (s16)(i_this->field_0x948 * DELTA_TIME);
             cLib_addCalcAngleS2(&i_this->xRot, 0, 1, VREG_S(3) + 0x96);
         } else {
             i_this->xRot = i_this->field_0x94c * cM_scos((s16)i_this->field_0x94a);
         }
 
-        ANGLE_ADD(i_this->field_0x94a, 10000 + VREG_S(2));
+        ANGLE_ADD(i_this->field_0x94a, (int)((10000 + VREG_S(2)) * DELTA_TIME));
         cLib_addCalc0(&i_this->field_0x94c, 1.0f, VREG_F(2) + 150.0f);
     } else {
         i_this->xRot = 0;
@@ -914,7 +914,7 @@ static void e_gf_chance(e_gb_class* i_this) {
 
     switch (i_this->flowerMode) {
         case 0:
-            if (i_this->timer[0] == 30) {
+            if (reachedThisTick(i_this->timer[0], 30.0f)) {
                 i_this->demoMode = 10;
             }
 
@@ -1007,7 +1007,7 @@ static void e_gf_end(e_gb_class* i_this) {
             break;
 
         case 3:
-            if (i_this->timer[0] == 20) {
+            if (reachedThisTick(i_this->timer[0], 20.0f)) {
                 int sw_bit = (fopAcM_GetParam(actor) & 0xFF0000) >> 16;
                 dComIfGs_onSwitch(sw_bit, fopAcM_GetRoomNo(actor));
             }
@@ -1162,7 +1162,7 @@ static void demo_camera(e_gb_class* i_this) {
             cLib_addCalc2(&i_this->demoCamStepScale, 0.02f, 1.0f, 0.0005f);
         }
 
-        if (i_this->demoCounter != 170) break;
+        if (!(i_this->demoCounter >= 170 && i_this->demoCounter - DELTA_TIME < 170)) break;
         i_this->demoCamCenter.set(-5690.0f, 4432.0f, 9610.0f);
         i_this->demoCamEye.set(-5709.0f, 4445.0f, 9961.0f);
 #if PLATFORM_PC
@@ -1187,23 +1187,23 @@ static void demo_camera(e_gb_class* i_this) {
             cLib_addCalc2(&i_this->demoCamStepScale, 0.02f, 1.0f, 0.0005f);
         }
 
-        if (i_this->demoCounter == 130) {
+        if (i_this->demoCounter >= 130 && i_this->demoCounter - DELTA_TIME < 130) {
             i_this->mode++;
         }
 
-        if (i_this->demoCounter == 135) {
+        if (i_this->demoCounter >= 135 && i_this->demoCounter - DELTA_TIME < 135) {
             i_this->sound.startCreatureSound(Z2SE_EN_GB_SWINGHEAD, 0, -1);
         }
 
-        if (i_this->demoCounter == 143) {
+        if (i_this->demoCounter >= 143 && i_this->demoCounter - DELTA_TIME < 143) {
             i_this->field_0x670 = 2;
         }
 
-        if (i_this->demoCounter == 162) {
+        if (i_this->demoCounter >= 162 && i_this->demoCounter - DELTA_TIME < 162) {
             daPy_getPlayerActorClass()->changeDemoMode(23, 1, 2, 0);
         }
 
-        if (i_this->demoCounter != 190) break;
+        if (!(i_this->demoCounter >= 190 && i_this->demoCounter - DELTA_TIME < 190)) break;
         i_this->mode++;
         i_this->demoMode = 4;
         i_this->demoCounter = 0;
@@ -1226,19 +1226,19 @@ static void demo_camera(e_gb_class* i_this) {
         i_this->demoCamCenter.y = 4584.0f;
         // fallthrough
     case 4:
-        if (i_this->demoCounter == (s16)(NREG_S(5) + 48)) {
+        if (i_this->demoCounter >= (s16)(NREG_S(5) + 48) && i_this->demoCounter - DELTA_TIME < (s16)(NREG_S(5) + 48)) {
             head_anm_init(i_this, dRes_ID_E_GB_BCK_GB_DEMO_DROPKEY_e, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->sound.startCreatureSound(Z2SE_EN_GB_DROPKEY, 0, -1);
         }
 
-        if (i_this->demoCounter == (s16)(NREG_S(6) + 54)) {
+        if (i_this->demoCounter >= (s16)(NREG_S(6) + 54) && i_this->demoCounter - DELTA_TIME < (s16)(NREG_S(6) + 54)) {
             head_anm_init(i_this, dRes_ID_E_GB_BCK_GB_DEMO_DROPKEY_e, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->keyPos = actor->home.pos;
             i_this->keyPos.y += NREG_F(9) + 400.0f;
             i_this->field_0x670 = 1;
         }
 
-        if (i_this->demoCounter == (s16)(NREG_S(7) + 68)) {
+        if (i_this->demoCounter >= (s16)(NREG_S(7) + 68) && i_this->demoCounter - DELTA_TIME < (s16)(NREG_S(7) + 68)) {
             body_anm_init(i_this, dRes_ID_E_GB_BCK_GF_CLOSE_e, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             mDoAud_seStart(Z2SE_EN_GF_CLOSE, &actor->home.pos, 0, 0);
             i_this->keyStatus = 0;
@@ -1255,7 +1255,7 @@ static void demo_camera(e_gb_class* i_this) {
             body_anm_init(i_this, dRes_ID_E_GB_BCK_GF_WAIT_CLOSE_e, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
 
-        if (i_this->demoCounter == 220) {
+        if (i_this->demoCounter >= 220 && i_this->demoCounter - DELTA_TIME < 220) {
             i_this->demoMode = 100;
             i_this->headAction = HEAD_ACTION_WAIT;
             i_this->mode = 0;
@@ -1291,7 +1291,7 @@ static void demo_camera(e_gb_class* i_this) {
         }
 #endif
 
-        if (i_this->demoCounter == 100) {
+        if (i_this->demoCounter >= 100 && i_this->demoCounter - DELTA_TIME < 100) {
             i_this->demoMode = 100;
         }
         break;
@@ -1314,7 +1314,7 @@ static void demo_camera(e_gb_class* i_this) {
 
     if (i_this->demoMode != 0) {
         camera->mCamera.Set(i_this->demoCamCenter, i_this->demoCamEye, i_this->demoCamFovy, 0);
-        i_this->demoCounter++;
+        i_this->demoCounter += DELTA_TIME;
 
         if (i_this->demoMode < 10) {
             dComIfGp_getEvent()->setSkipProc(actor, dEv_defaultSkipProc, 0);
@@ -1352,21 +1352,18 @@ static int daE_GB_Execute(e_gb_class* i_this) {
     cXyz work, pos;
     J3DModel* model;
 
-    i_this->frameCounter++;
+    i_this->frameCounter += DELTA_TIME;
+    if (i_this->frameCounter >= 65536.0f) {
+        i_this->frameCounter -= 65536.0f;
+    }
 
     for (int i = 0; i < 5; i = i + 1) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
-    if (i_this->invulnerabilityTimer != 0) {
-        i_this->invulnerabilityTimer--;
-    }
+    i_this->invulnerabilityTimer = countDown(i_this->invulnerabilityTimer);
 
-    if (i_this->flowerInvulnerabilityTimer != 0) {
-        i_this->flowerInvulnerabilityTimer--;
-    }
+    i_this->flowerInvulnerabilityTimer = countDown(i_this->flowerInvulnerabilityTimer);
 
     action(i_this);
 
@@ -1475,9 +1472,9 @@ static int daE_GB_Execute(e_gb_class* i_this) {
 
     if (i_this->keyModelP != NULL) {
         if (i_this->field_0x670 == 1) {
-            i_this->keyPos.y += i_this->field_0x680;
-            i_this->field_0x680 -= 3.0f;
-            ANGLE_ADD(i_this->keyXRot, -0xC00);
+            i_this->keyPos.y += i_this->field_0x680 * DELTA_TIME;
+            i_this->field_0x680 -= 3.0f * DELTA_TIME;
+            ANGLE_ADD(i_this->keyXRot, (int)(-0xC00 * DELTA_TIME));
 
             if (i_this->keyPos.y < actor->home.pos.y) {
                 i_this->keyXRot = 0;
@@ -1723,7 +1720,7 @@ static cPhs_Step daE_GB_Create(fopAc_ac_c* actor) {
         i_this->sound.init(&actor->current.pos, &actor->eyePos, 3, 1);
         i_this->sound.setEnemyName("E_gb");
         
-        i_this->frameCounter = cM_rndF(65535.0f);
+        i_this->frameCounter = (int)cM_rndF(65535.0f);
 
         u32 sw_bit_2 = (fopAcM_GetParam(actor) & 0xFF00) >> 8;
         if (fopAcM_GetRoomNo(actor) == 7 && !dComIfGs_isSwitch(sw_bit_2, fopAcM_GetRoomNo(actor))) {
