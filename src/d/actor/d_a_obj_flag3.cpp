@@ -374,15 +374,16 @@ void FlagCloth2_c::execute() {
     cXyz* pNormal2 = pNormal;
     cXyz* pVec = getVec();
     cXyz cStack_40;
+    f32 decayRate = powf(mDecayRate, DELTA_TIME);
     for (int i = 0; i < 36; pVec++, i++) {
         cXyz cStack_40 = calcFlagFactor(pPos, pNormal, &direction, i);
-        *pVec += cStack_40;
-        *pVec *= mDecayRate;
+        *pVec += cStack_40 * DELTA_TIME;
+        *pVec *= decayRate;
     }
 
     pNormal = getVec();
     for (int i = 0; i < 36; pPos++, pNormal++, i++) {
-        *pPos += *pNormal;
+        *pPos += *pNormal * DELTA_TIME;
     }
 
     for (int i = 0; i < 36; pNormal2++, i++) {

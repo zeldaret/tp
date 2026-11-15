@@ -66,9 +66,9 @@ void daObjFlag_c::calcJointAngle() {
         }
         if(i == 0) {
             joint->mJoint2 = joint->mJoint1;
-            joint->mJoint1.y = (field_0x5e0 + getSwingY(power) * cM_ssin(joint->mRv));
+            joint->mJoint1.y = (field_0x5e0 + getSwingY(power) * cM_ssin((s16)joint->mRv));
             s16 rv = power * attr().field_0x28;
-            joint->mRv = (s16)(joint->mRv + rv);
+            joint->mRv = wrapAngle(joint->mRv + rv * DELTA_TIME);
             joint->mJoint3 = joint->mJoint2 - joint->mJoint1;
         }
         else {
@@ -93,8 +93,8 @@ void daObjFlag_c::calcJointAngle() {
 
  void daObjFlag_c::calcAngleSwingZ(FlagJoint_c* param_0, f32 param_1) {
     f32 swing = param_1 * -(attr().field_0x0e / 0.7f) + attr().field_0x0e / 0.7f;
-    f32 tmp = attr().field_0x1a * cM_ssin(field_0x5e8);
-    field_0x5e8 = field_0x5e8 + attr().field_0x22;
+    f32 tmp = attr().field_0x1a * cM_ssin((s16)field_0x5e8);
+    field_0x5e8 = wrapAngle(field_0x5e8 + attr().field_0x22 * DELTA_TIME);
     swing += tmp;
     
     if(swing > attr().field_0x2c) {
@@ -102,11 +102,11 @@ void daObjFlag_c::calcJointAngle() {
     }
     
     if(attr().field_0x24 != 0) {
-        param_0->mJoint1.z = (swing * cM_ssin(param_0->mRv));
+        param_0->mJoint1.z = (swing * cM_ssin((s16)param_0->mRv));
     } else {
-        param_0->mJoint1.z = (attr().field_0x0e * cM_ssin(param_0->mRv));
+        param_0->mJoint1.z = (attr().field_0x0e * cM_ssin((s16)param_0->mRv));
     }
-    ANGLE_ADD(param_0->mRv, param_1 * attr().field_0x30);
+    param_0->mRv = wrapAngle(param_0->mRv + param_1 * attr().field_0x30 * DELTA_TIME);
 }
 
 void daObjFlag_c::calcAngleSwingX(FlagJoint_c* param_0, f32 param_1) {
@@ -132,9 +132,9 @@ f32 daObjFlag_c::getSwingY(f32 param_0) {
         return swing;
     }
 
-    float var3 = (float)attr().field_0x14 * cM_ssin(field_0x5e2);
-    float var4 = (float)attr().field_0x16 * cM_ssin(field_0x5e4);
-    float var5 = (float)attr().field_0x18 * cM_ssin(field_0x5e6);
+    float var3 = (float)attr().field_0x14 * cM_ssin((s16)field_0x5e2);
+    float var4 = (float)attr().field_0x16 * cM_ssin((s16)field_0x5e4);
+    float var5 = (float)attr().field_0x18 * cM_ssin((s16)field_0x5e6);
 
     if(attr().field_0x1c == 0) {
         var3 = 0.0;
@@ -146,9 +146,9 @@ f32 daObjFlag_c::getSwingY(f32 param_0) {
         var5 = 0.0;
     }
 
-    field_0x5e2 = field_0x5e2 + attr().field_0x1c;
-    field_0x5e4 += attr().field_0x1e;
-    field_0x5e6 += attr().field_0x20;
+    field_0x5e2 = wrapAngle(field_0x5e2 + attr().field_0x1c * DELTA_TIME);
+    field_0x5e4 = wrapAngle(field_0x5e4 + attr().field_0x1e * DELTA_TIME);
+    field_0x5e6 = wrapAngle(field_0x5e6 + attr().field_0x20 * DELTA_TIME);
     
     return (int)(short)((swing + var3) + var4 + var5);
 }
