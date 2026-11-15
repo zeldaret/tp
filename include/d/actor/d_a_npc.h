@@ -570,7 +570,7 @@ public:
     /* 0xDB0 */ int mCutType;
     /* 0xDB4 */ int field_0xdb4;
     /* 0xDB8 */ int mDamageTimerStart;
-    /* 0xDBC */ int mDamageTimer;
+    /* 0xDBC */ f32 mDamageTimer;
     /* 0xDC0 */ int mBtpPauseTimer;
     /* 0xDC4 */ int mEventTimer;
     /* 0xDC8 */ s16 mPlayerAngle;
@@ -729,9 +729,7 @@ public:
     virtual BOOL chkXYItems() { return FALSE; }
     virtual void evtOrder();
     virtual void decTmr() {
-        if (mDamageTimer != 0) {
-            mDamageTimer--;
-        }
+        mDamageTimer = countDown(mDamageTimer);
     }
     virtual void clrParam();
     virtual int drawDbgInfo() { return 0; }
