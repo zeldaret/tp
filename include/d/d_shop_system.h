@@ -113,14 +113,14 @@ public:
     /* 0xF5C */ int field_0xf5c;
     /* 0xF60 */ int field_0xf60;
     /* 0xF64 */ int field_0xf64;
-    /* 0xF68 */ s16 field_0xf68;
+    /* 0xF68 */ f32 field_0xf68;
     /* 0xF6A */ u16 mFlag;
     /* 0xF6C */ u16 field_0xf6c;
     /* 0xF6E */ u8 mCursorPos;
     /* 0xF6F */ u8 mLastCursorPos;
     /* 0xF70 */ u8 mSeq;
     /* 0xF71 */ u8 field_0xf71;
-    /* 0xF72 */ u8 mWaitTimer;
+    /* 0xF72 */ f32 mWaitTimer;
     /* 0xF73 */ u8 mSoldOutFlag;
     /* 0xF74 */ u8 mSoldOutItemFlags;
     /* 0xF75 */ u8 mSpMode;

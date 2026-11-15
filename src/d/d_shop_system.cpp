@@ -1107,7 +1107,7 @@ int dShopSystem_c::seq_select(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {
 }
 
 int dShopSystem_c::seq_moving(fopAc_ac_c*, dMsgFlow_c*) {
-    field_0xf68++;
+    field_0xf68 += DELTA_TIME;
 
     cXyz last_pos3d;
     cXyz pos3d;
@@ -1135,7 +1135,8 @@ int dShopSystem_c::seq_moving(fopAc_ac_c*, dMsgFlow_c*) {
             last_pos2d.y += g_cursorHIO.mShopCursorOffsetY;
         }
 
-        f32 tmp = (f32)(field_0xf68 * field_0xf68) / 9.0f;
+        f32 moved = field_0xf68 < 3.0f ? field_0xf68 : 3.0f;
+        f32 tmp = (moved * moved) / 9.0f;
         mpDrawCursor->setPos(last_pos2d.x + tmp * (pos2d.x - last_pos2d.x),
                              last_pos2d.y + tmp * (pos2d.y - last_pos2d.y));
 
@@ -1286,7 +1287,7 @@ int dShopSystem_c::shop_process(fopAc_ac_c* param_0, dMsgFlow_c* param_1) {
     iVar1 = (this->*process[mSeq])(param_0, param_1);
 
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
     if (field_0xf7a != 0) {
         dMeter2Info_set2DVibration();
