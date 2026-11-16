@@ -92,6 +92,7 @@ public:
     /* 0xB1F1 */ s8 field_0xb1f1;
     /* 0xB1F2 */ f32 field_0xb1f2[2];
     /* 0xB1F4 */ u8 field_0xb1f4[0xb1f8 - 0xB1F4];
+    bool mSettled;
 };
 
 STATIC_ASSERT(sizeof(obj_brg_class) == 0xb1f8);

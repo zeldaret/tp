@@ -684,6 +684,12 @@ static void obj_brg_move(obj_brg_class* i_this) {
         /* fallthrough */
     case 3: {
         ANGLE_ADD(i_this->field_0xaf1e, (s16)(3000 * DELTA_TIME));
+
+        cXyz prevPos[24];
+        for (i = 0; i < i_this->field_0xb1ea; i++) {
+            prevPos[i] = i_this->mBr[i].field_0x0b0;
+        }
+
         part->field_0x0b0 = a_this->home.pos;
 
         if ((i_this->mType & 1) == 1) {
@@ -703,6 +709,23 @@ static void obj_brg_move(obj_brg_class* i_this) {
         }
 
         control2(i_this, part);
+
+        if (i_this->mSettled && DELTA_TIME < 1.0f) {
+            for (i = 0; i < i_this->field_0xb1ea; i++) {
+                cXyz* solvedPos = &i_this->mBr[i].field_0x0b0;
+                *solvedPos = prevPos[i] + (*solvedPos - prevPos[i]) * DELTA_TIME;
+            }
+
+            for (i = 1; i < i_this->field_0xb1ea; i++) {
+                br_s* blendPart = &i_this->mBr[i];
+                f32 dx = blendPart[-1].field_0x0b0.x - blendPart->field_0x0b0.x;
+                f32 dy = blendPart[-1].field_0x0b0.y - blendPart->field_0x0b0.y;
+                f32 dz = blendPart[-1].field_0x0b0.z - blendPart->field_0x0b0.z;
+                blendPart->field_0x0d4.y = cM_atan2s(dx, dz);
+                blendPart->field_0x0d4.x = -cM_atan2s(dy, JMAFastSqrt(dx * dx + dz * dz));
+            }
+        }
+
         control3(i_this, part);
 
         spE8 = a_this->home.pos - part->field_0x0b0;
@@ -1802,6 +1825,7 @@ static int daObj_Brg_Create(fopAc_ac_c* i_this) {
             }
         }
 
+        a_this->mSettled = false;
         for (iter = 0; iter < sp60; iter++) {
             if (iter == 5 && sp78) {
                 if (a_this->field_0xb1ec != 0) {
@@ -1819,6 +1843,7 @@ static int daObj_Brg_Create(fopAc_ac_c* i_this) {
 
             daObj_Brg_Execute(a_this);
         }
+        a_this->mSettled = true;
     }
 
     return phase_state;
