@@ -2271,7 +2271,7 @@ void daNpc_zrA_c::setPrtcl() {
     u32 flags = 0x40002;
     cXyz ptcl_scale(1.5f, 1.5f, 1.5f);
     if (field_0x1550) {
-        if (cLib_calcTimer(&field_0x1554) != 0) {
+        if ((field_0x1554 = countDown(field_0x1554)) != 0.0f) {
             flags |= 0x20000;
         } else {
             field_0x1554 = 10;
