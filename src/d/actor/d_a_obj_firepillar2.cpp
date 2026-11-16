@@ -266,7 +266,7 @@ void daObjFPillar2_c::actionOff() {
                 mActionTimer = 0;
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
     switch(getKind()) {
@@ -310,7 +310,7 @@ void daObjFPillar2_c::actionOnWait() {
                 mActionTimer = 0;
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
     switch(getKind()) {
@@ -361,7 +361,7 @@ void daObjFPillar2_c::actionOn() {
                 target = 0.0f;
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
     if (target == 0.0f) {
@@ -384,7 +384,8 @@ void daObjFPillar2_c::actionOn() {
             cLib_chaseF(&mPipeFireLifeTime, 15.0f, 0.3f);
             cLib_chaseF(&mPipeFireDirectionalSpeed, 0.0f, 1.6f);
             cLib_chaseF(&mPipeFireScale, 0.8f, 0.0039999999f);
-            if (cLib_calcTimer(&mFirePipeTimer) == 0) {
+            mFirePipeTimer = countDown(mFirePipeTimer);
+            if (mFirePipeTimer == 0.0f) {
                 for (int i = 0; i < 3; i++) {
                     if (mPipeFireEmitters[i] != 0) {
                         mPipeFireEmitters[i]->becomeInvalidEmitter();
