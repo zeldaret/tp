@@ -212,13 +212,13 @@ dMsgScrnTree_c::~dMsgScrnTree_c() {
 }
 
 void dMsgScrnTree_c::exec() {
-    field_0xdc += 1.0f;
+    field_0xdc += DELTA_TIME;
     if (field_0xdc >= field_0xd0->getFrameMax()) {
         field_0xdc -= field_0xd0->getFrameMax();
     }
     field_0xd0->setFrame(field_0xdc);
 
-    field_0xe0 += 1.0f;
+    field_0xe0 += DELTA_TIME;
     if (field_0xe0 >= field_0xd4->getFrameMax()) {
         field_0xe0 -= field_0xd4->getFrameMax();
     }

@@ -201,7 +201,7 @@ dMsgScrnKanban_c::~dMsgScrnKanban_c() {
 }
 
 void dMsgScrnKanban_c::exec() {
-    field_0xd8 += 1.0f;
+    field_0xd8 += DELTA_TIME;
     if (field_0xd8 >= field_0xd0->getFrameMax()) {
         field_0xd8 -= field_0xd0->getFrameMax();
     }

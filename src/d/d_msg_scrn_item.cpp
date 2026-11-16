@@ -401,14 +401,14 @@ void dMsgScrnItem_c::exec() {
         field_0x19d = true;
     }
     for (int i = 0; i < 1; i++) {
-        field_0x140[i] += g_MsgObject_HIO_c.mBoxItemAnmSpeed;
+        field_0x140[i] += g_MsgObject_HIO_c.mBoxItemAnmSpeed * DELTA_TIME;
         if (field_0x140[i] >= field_0x118[i]->getFrameMax()) {
             field_0x140[i] -= field_0x118[i]->getFrameMax();
         }
         field_0x118[i]->setFrame(field_0x140[i]);
     }
     for (int i = 0; i < 2; i++) {
-        field_0x154[i] += g_MsgObject_HIO_c.mBoxItemAnmSpeed;
+        field_0x154[i] += g_MsgObject_HIO_c.mBoxItemAnmSpeed * DELTA_TIME;
         if (field_0x154[i] >= field_0x12c[i]->getFrameMax())
         {
             field_0x154[i] -= field_0x12c[i]->getFrameMax();
