@@ -17,9 +17,9 @@ static int nodeCallBack(J3DJoint* i_joint, int param_1) {
         daDbDoor00_c* area = (daDbDoor00_c*)model->getUserArea();
         MTXCopy(model->getAnmMtx(jointNo), mDoMtx_stack_c::get());
         if (jointNo == area->field_0x5c0 && area->field_0x585 == 1) {
-            mDoMtx_stack_c::YrotM(-area->field_0x58a);
+            mDoMtx_stack_c::YrotM(-(s16)area->field_0x58a);
         } else if (jointNo == area->field_0x5c1 && area->field_0x585 == 0) {
-            mDoMtx_stack_c::YrotM(area->field_0x58a);
+            mDoMtx_stack_c::YrotM((s16)area->field_0x58a);
         }
         model->setAnmMtx(jointNo, mDoMtx_stack_c::get());
         mDoMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
@@ -113,7 +113,7 @@ void daDbDoor00_c::calcMtx() {
 
     if (field_0x585 == 0) {
         mDoMtx_stack_c::push();
-        mDoMtx_stack_c::YrotS(-field_0x58a);
+        mDoMtx_stack_c::YrotS(-(s16)field_0x58a);
         mDoMtx_stack_c::transM(80.0f, 0.0f, 70.0f);
         mDoMtx_stack_c::multVecZero(&field_0x59c);
         mDoMtx_stack_c::pop();
@@ -122,7 +122,7 @@ void daDbDoor00_c::calcMtx() {
 
     if (field_0x585 == 1) {
         mDoMtx_stack_c::push();
-        mDoMtx_stack_c::YrotS(field_0x58a);
+        mDoMtx_stack_c::YrotS((s16)field_0x58a);
         mDoMtx_stack_c::transM(-80.0f, 0.0f, 70.0f);
         mDoMtx_stack_c::multVecZero(&field_0x59c);
         mDoMtx_stack_c::pop();
@@ -217,27 +217,30 @@ void daDbDoor00_c::demoProc() {
     switch (demoAction) {
     case 4:
         if (field_0x58c < 0xfa) {
-            field_0x58c += 0x32;
+            field_0x58c += 0x32 * DELTA_TIME;
+            if (field_0x58c > 0xfa) {
+                field_0x58c = 0xfa;
+            }
         }
-        if (field_0x58a - field_0x58c < -0x1c71) {
+        if (field_0x58a - field_0x58c * DELTA_TIME < -0x1c71) {
             field_0x58a = -0x1c71;
             dComIfGp_evmng_cutEnd(field_0x598);
         } else {
-            field_0x58a -= field_0x58c;
+            field_0x58a -= field_0x58c * DELTA_TIME;
         }
         calcMtx();
         if (field_0x585 != 0) {
-            doorAngle = current.angle.y + 0x7fff - field_0x58a;
+            doorAngle = current.angle.y + 0x7fff - (s16)field_0x58a;
 
         } else {
-            doorAngle = current.angle.y + 0x7fff + field_0x58a;
+            doorAngle = current.angle.y + 0x7fff + (s16)field_0x58a;
         }
         player->setPlayerPosAndAngle(&field_0x59c, doorAngle, 0);
-        if (field_0x5c2 == 0) {
+        if (reachedThisTick(field_0x5c2, 0.0f)) {
             daPy_getPlayerActorClass()->onSceneChangeArea(door_param2_c::getExitNo(this), 0xff,
                                                           NULL);
         }
-        field_0x5c2--;
+        field_0x5c2 -= DELTA_TIME;
     case 3:
     case 5:
         return;
@@ -246,11 +249,12 @@ void daDbDoor00_c::demoProc() {
         doorAngle = player->shape_angle.y;
         cLib_addCalcAngleS2(&doorAngle, current.angle.y + 0x7fff, 10, 0x800);
         xyz = player->current.pos;
-        xyz.x = xyz.x * 0.9f + field_0x59c.x * 0.1f;
-        xyz.z = xyz.z * 0.9f + field_0x59c.z * 0.1f;
+        f32 keep = powf(0.9f, DELTA_TIME);
+        xyz.x = xyz.x * keep + field_0x59c.x * (1.0f - keep);
+        xyz.z = xyz.z * keep + field_0x59c.z * (1.0f - keep);
         player->setPlayerPosAndAngle(&xyz, doorAngle, 0);
         if (field_0x590 > 0) {
-            field_0x590--;
+            field_0x590 = countDown(field_0x590);
             return;
         }
         dComIfGp_evmng_cutEnd(field_0x598);

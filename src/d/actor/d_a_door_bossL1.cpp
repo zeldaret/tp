@@ -433,7 +433,7 @@ void daBdoorL1_c::demoProc() {
     }
     switch (demoAction) {
     case 0:
-        if (cLib_calcTimer(&field_0x5a4) == 0) {
+        if ((field_0x5a4 = countDown(field_0x5a4)) == 0.0f) {
             dComIfGp_evmng_cutEnd(field_0x5a0);
         }
         break;
@@ -589,11 +589,12 @@ int daBdoorL1_c::openInit() {
 }
 
 int daBdoorL1_c::openProc() {
+    f32 prevFrame = field_0x588->getFrame();
     int rv = field_0x588->play();
     f32 frame = field_0x588->getFrame();
-    if (frame == 12.0f) {
+    if (prevFrame < 12.0f && frame >= 12.0f) {
         dComIfGp_getVibration().StartQuake(4, 15, cXyz(0.0f, 1.0f, 0.0f));
-    } else if (frame == 18.0f) {
+    } else if (prevFrame < 18.0f && frame >= 18.0f) {
 
         switch(getNowLevel()) {
         case 8:
@@ -659,11 +660,12 @@ int daBdoorL1_c::closeInit() {
 }
 
 int daBdoorL1_c::closeProc() {
+    f32 prevFrame = field_0x588->getFrame();
     int rv = field_0x588->play();
     f32 frame = field_0x588->getFrame();
-    if (frame == 11.0f) {
+    if (prevFrame < 11.0f && frame >= 11.0f) {
         dComIfGp_getVibration().StopQuake(31);
-    } else if (frame == 12.0f) {
+    } else if (prevFrame < 12.0f && frame >= 12.0f) {
         ;
         dComIfGp_getVibration().StartShock(8, 15, cXyz(0.0f, 1.0f, 0.0f));
         switch(getNowLevel()) {
@@ -677,7 +679,7 @@ int daBdoorL1_c::closeProc() {
             mDoAud_seStart(Z2SE_OBJ_WOOD_DOOR_CLOSE_STOP, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
             break;
         }
-    } else if (frame == 4.0f) {
+    } else if (prevFrame < 4.0f && frame >= 4.0f) {
         switch(getNowLevel()) {
         case 4:
         case 6:
@@ -758,9 +760,9 @@ int daBdoorL1_c::setAngle() {
     cXyz playerPos = player->current.pos;
     s16 playerAngle = player->shape_angle.y;
     cLib_addCalcAngleS2(&playerAngle, shape_angle.y + 0x7fff, 5, 3000);
-    if (field_0x59a != 0) {
+    if (field_0x59a != 0.0f) {
         player->setPlayerPosAndAngle(&playerPos, playerAngle, 0);
-        field_0x59a--;
+        field_0x59a = countDown(field_0x59a);
     } else {
         player->setPlayerPosAndAngle(&playerPos, shape_angle.y + 0x7fff, 0);
         return 1;

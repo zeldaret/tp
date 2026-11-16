@@ -90,7 +90,7 @@ private:
     /* 0x60C */ u16 field_0x60c;
     /* 0x60E */ u8 mAction;
     /* 0x60F */ u8 field_0x60f;
-    /* 0x610 */ s16 field_0x610;
+    /* 0x610 */ f32 field_0x610;
     /* 0x612 */ s16 field_0x612;
     /* 0x614 */ s16 field_0x614;
 };

@@ -529,7 +529,7 @@ BOOL daObjKshtr_c::demoProc2() {
 
     switch (demoAction) {
         case DEMO_ACT_WAIT:
-            if (cLib_calcTimer(&mTimer) == 0) {
+            if ((mTimer = countDown(mTimer)) == 0.0f) {
                 dComIfGp_evmng_cutEnd(mStaffId);
             }
             break;
@@ -570,7 +570,7 @@ BOOL daObjKshtr_c::adjustmentProc() {
 
     if (field_0x605 != 0) {
         player->setPlayerPosAndAngle(&sp24, angleY, 0);
-        field_0x605--;
+        field_0x605 = countDown(field_0x605);
     } else {
         player->setPlayerPosAndAngle(&sp24, shape_angle.y + 0x7FFF, 0);
         return TRUE;
@@ -649,12 +649,12 @@ BOOL daObjKshtr_c::openProc() {
 BOOL daObjKshtr_c::openProc_type1() {
     BOOL rv = mpBckAnm->play();
 
-    if (mpBckAnm->getFrame() == 1.0f) {
+    if (mpBckAnm->checkFrame(1.0f)) {
         dComIfGp_particle_set(0x8331, &current.pos, &shape_angle, NULL, 0xFF, NULL, fopAcM_GetRoomNo(this), NULL, NULL, NULL);
         dComIfGp_particle_set(0x8332, &current.pos, &shape_angle, NULL, 0xFF, NULL, fopAcM_GetRoomNo(this), NULL, NULL, NULL);
-    } else if (mpBckAnm->getFrame() == 17.0f) {
+    } else if (mpBckAnm->checkFrame(17.0f)) {
         dComIfGp_getVibration().StartShock(4, 15, cXyz(0.0f, 1.0f, 0.0f));
-    } else if (mpBckAnm->getFrame() == 18.0f) {
+    } else if (mpBckAnm->checkFrame(18.0f)) {
         mDoAud_seStart(Z2SE_OBJ_WOOD_DOOR_ROLLOPEN, &mSePos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
 
@@ -677,15 +677,15 @@ BOOL daObjKshtr_c::openProc_type2() {
 
     BOOL rv = mpBckAnm->play();
 
-    if (mpBckAnm->getFrame() == 1.0f) {
+    if (mpBckAnm->checkFrame(1.0f)) {
         for (u32 i = 0; i < 5; i++) {
             dComIfGp_particle_set(l_eff_id[i], &current.pos, &shape_angle, NULL, 0xFF, NULL, fopAcM_GetRoomNo(this), NULL, NULL, NULL);
         }
-    } else if (mpBckAnm->getFrame() == 17.0f) {
+    } else if (mpBckAnm->checkFrame(17.0f)) {
         dComIfGp_getVibration().StartShock(4, 15, cXyz(0.0f, 1.0f, 0.0f));
     }
 
-    if (mpBckAnm->getFrame() == 20.0f) {
+    if (mpBckAnm->checkFrame(20.0f)) {
         fopAcM_seStart(this, Z2SE_OBJ_LV3_SHTR_UP_STOP, 0);
     }
 

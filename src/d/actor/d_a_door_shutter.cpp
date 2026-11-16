@@ -321,7 +321,7 @@ int daDoor20_c::adjustmentAngle() {
                                      3000);
     if (field_0x6dc > 0) {
         player->setPlayerPosAndAngle(&playerPos, angle, 0);
-        field_0x6dc--;
+        field_0x6dc = countDown(field_0x6dc);
     } else {
         player->setPlayerPosAndAngle(&playerPos, shape_angle.y + 0x7fff, 0);
         return 1;
@@ -353,10 +353,11 @@ int daDoor20_c::adjustmentProc() {
     local_2c.x += cM_ssin(angle) * -70.0f;
     local_2c.z += cM_scos(angle) * -65.0f;
     if (field_0x6dc > 0) {
-        local_38.x = local_38.x * 0.8f + local_2c.x * 0.2f;
-        local_38.z = local_38.z * 0.8f + local_2c.z * 0.2f;
+        f32 blend = 1.0f - powf(0.8f, DELTA_TIME);
+        local_38.x += (local_2c.x - local_38.x) * blend;
+        local_38.z += (local_2c.z - local_38.z) * blend;
         player->setPlayerPosAndAngle(&local_38, player->current.angle.y, 0);
-        field_0x6dc--;
+        field_0x6dc = countDown(field_0x6dc);
     } else {
         player->setPlayerPosAndAngle(&local_2c, player->current.angle.y, 0);
         return 1;
@@ -476,10 +477,10 @@ int daDoor20_c::openProc(int param_1) {
     int rv = field_0x584.play();
     switch (door_param2_c::getKind(this)) {
     case 1:
-        if (field_0x584.getFrame() == 17.0f) {
+        if (frame < 17.0f && field_0x584.getFrame() >= 17.0f) {
             dComIfGp_getVibration().StartShock(4, 15, cXyz(0.0f, 1.0f, 0.0f));
         } else {
-            if (field_0x584.getFrame() == 18.0f) {
+            if (frame < 18.0f && field_0x584.getFrame() >= 18.0f) {
                 if (daPy_py_c::checkNowWolf()) {
                     u32 mdnfx;
                     if (field_0x672) {
@@ -504,12 +505,12 @@ int daDoor20_c::openProc(int param_1) {
     case 12:
     default:
         if ((door_param2_c::getKind(this) == 0 || door_param2_c::getKind(this) == 10) &&
-            field_0x584.getFrame() == 17.0f)
+            frame < 17.0f && field_0x584.getFrame() >= 17.0f)
         {
             dComIfGp_getVibration().StartShock(4, 15, cXyz(0.0f, 1.0f, 0.0f));
         }
         if (daPy_py_c::checkNowWolf()) {
-            if (field_0x584.getFrame() == 20.0f) {
+            if (frame < 20.0f && field_0x584.getFrame() >= 20.0f) {
                 if (door_param2_c::getKind(this) == 2) {
                     sfx = Z2SE_OBJ_L8_SHTR_OP;
                 } else {
@@ -939,7 +940,7 @@ int daDoor20_c::demoProc() {
     }
     switch (demoAction) {
     case 0:
-        if (cLib_calcTimer(&field_0x5dd) == 0) {
+        if ((field_0x5dd = countDown(field_0x5dd)) == 0.0f) {
             dComIfGp_evmng_cutEnd(field_0x6cc);
         }
         break;
@@ -1010,14 +1011,17 @@ int daDoor20_c::demoProc() {
     case 12:
         int local_48;
         f32 dVar19;
+        f32 prevFrame;
         if (field_0x5f1 == 0) {
+            prevFrame = field_0x584.getFrame();
             local_48 = field_0x584.play();
             dVar19 = field_0x584.getFrame();
         } else {
+            prevFrame = field_0x5a0.getFrame();
             local_48 = field_0x5a0.play();
             dVar19 = field_0x5a0.getFrame();
         }
-        if (dVar19 == 24.0f) {
+        if (prevFrame < 24.0f && dVar19 >= 24.0f) {
             if (strcmp(dComIfGp_getStartStageName(), "D_MN01") == 0) {
                 mDoAud_seStart(Z2SE_OBJ_LV3_KNOB_DR_OP, &field_0x5e0, 0, 0);
             } else if (strcmp(dComIfGp_getStartStageName(), "D_MN11") == 0 ||
@@ -1026,7 +1030,7 @@ int daDoor20_c::demoProc() {
             {
                 mDoAud_seStart(Z2SE_OBJ_KNOB_DOOR_LV5_OP, &field_0x5e0, 0, 0);
             }
-        } else if (dVar19 == 75.0f) {
+        } else if (prevFrame < 75.0f && dVar19 >= 75.0f) {
             if (strcmp(dComIfGp_getStartStageName(), "D_MN11") == 0 ||
                 strcmp(dComIfGp_getStartStageName(), "D_MN11B") == 0 ||
                 strcmp(dComIfGp_getStartStageName(), "D_MN09") == 0)
@@ -1056,13 +1060,15 @@ int daDoor20_c::demoProc() {
         break;
     case 13:
         if (field_0x5f1 == 0) {
+            prevFrame = field_0x5a0.getFrame();
             local_48 = field_0x5a0.play();
             dVar19 = field_0x5a0.getFrame();
         } else {
+            prevFrame = field_0x584.getFrame();
             local_48 = field_0x584.play();
             dVar19 = field_0x584.getFrame();
         }
-        if (dVar19 == 19.0f) {
+        if (prevFrame < 19.0f && dVar19 >= 19.0f) {
             if (strcmp(dComIfGp_getStartStageName(), "D_MN01") == 0) {
                 mDoAud_seStart(Z2SE_OBJ_LV3_KNOB_DR_OP, &field_0x5e0, 0, 0);
             } else {
@@ -1073,7 +1079,7 @@ int daDoor20_c::demoProc() {
                     mDoAud_seStart(Z2SE_OBJ_KNOB_DOOR_LV5_OP, &field_0x5e0, 0, 0);
                 }
             }
-        } else if (dVar19 == 76.0f) {
+        } else if (prevFrame < 76.0f && dVar19 >= 76.0f) {
             if (strcmp(dComIfGp_getStartStageName(), "D_MN11") == 0 ||
                 strcmp(dComIfGp_getStartStageName(), "D_MN11B") == 0 ||
                 strcmp(dComIfGp_getStartStageName(), "D_MN09") == 0) {
@@ -2021,7 +2027,7 @@ int daDoor20_c::chkStopOpen() {
                 fopAcM_myRoomSearchEnemy(roomNo) == NULL)
             {
                 if (field_0x68d != 0) {
-                    field_0x68d--;
+                    field_0x68d = countDown(field_0x68d);
                     return 0;
                 }
                 if (swBit != 0xff) {
