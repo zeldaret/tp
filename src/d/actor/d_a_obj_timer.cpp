@@ -49,13 +49,14 @@ void daObjTimer::Act_c::mode_count() {
     Z2SoundID soundID;
     
     if (!field_0x570) {
-        field_0x56c--;
-        if (prm_get_SeStop() && field_0x56c % 30 == 0) {
+        f32 prevTime = field_0x56c;
+        field_0x56c -= DELTA_TIME;
+        if (prm_get_SeStop() && ceilf(field_0x56c / 30.0f) != ceilf(prevTime / 30.0f)) {
                 if (dComIfGp_event_runCheck() && prm_get_demoStop()) {
                     field_0x56c += 30;
                 }
 
-                int iVar1 = field_0x56c / 30;
+                int iVar1 = (int)ceilf(field_0x56c / 30.0f);
                 if (iVar1 <= 20) {
                     if (iVar1 > 10) {
                         soundID = JA_SE_SYS_EV_TIMER_20;
