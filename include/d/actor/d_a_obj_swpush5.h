@@ -51,11 +51,11 @@ public:
 
     /* 0x5A0 */ request_of_phase_process_class mPhase;
     /* 0x5A8 */ J3DModel* mpModel;
-    /* 0x5AC */ u8 mUnkRideTimer;
-    /* 0x5AD */ u8 field_0x5ad;
+    /* 0x5AC */ f32 mUnkRideTimer;
+    /* 0x5AD */ f32 field_0x5ad;
     /* 0x5AE */ u8 field_0x5ae;
     /* 0x5AF */ u8 field_0x5af;
-    /* 0x5B0 */ u8 field_0x5b0;
+    /* 0x5B0 */ f32 field_0x5b0;
     /* 0x5B1 */ u8 field_0x5b1;
     /* 0x5B2 */ u8 mIsPlayerRideHvy;
     /* 0x5B3 */ u8 mIsPlayerRideHvyPrev;
@@ -65,7 +65,7 @@ public:
     /* 0x5EC */ u8 field_0x5EC[0x5EE - 0x5EC];
     /* 0x5EE */ u8 mMode;
     /* 0x5EF */ u8 mAction;
-    /* 0x5F0 */ u8 mPauseTimer;
+    /* 0x5F0 */ f32 mPauseTimer;
     /* 0x5F4 */ f32 mTopPos;
     /* 0x5F8 */ f32 field_0x5f8;
     /* 0x5FC */ f32 field_0x5fc;
