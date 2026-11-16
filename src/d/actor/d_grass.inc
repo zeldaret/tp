@@ -179,6 +179,10 @@ void dGrass_data_c::WorkAt_NoCutAnim(fopAc_ac_c* i_hitActor, u32 i_massFlg, int 
     }
 
     dGrass_anm_c* anm_p;
+    if (field_0x02 >= 16 && !crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+        return;
+    }
+
     if (field_0x02 < 16) {
         int var_r25 = daGrass_c::getGrass()->newAnm();
         if (var_r25 < 0) {
@@ -845,7 +849,7 @@ void dGrass_packet_c::calc() {
             if (!cLib_checkBit<u8>(var_r30->field_0x01, 2)) {
                 if (var_r30->field_0x02 >= 0) {
                     var_r30->hitCheck(sp10, spA);
-                } else if (var_r30->field_0x02 < -2) {
+                } else if (var_r30->field_0x02 < -2 && crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
                     var_r30->field_0x02++;
                 }
             } else if (var_r30->field_0x02 >= 16) {
