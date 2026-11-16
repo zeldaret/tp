@@ -226,11 +226,11 @@ void daObjKLift00_c::rideActor(fopAc_ac_c* riding_actor) {
             weightMagnitude = 0.03f;
 
         #if DEBUG
-        mChainPositions[mNumChains - 1].mDeltaPosVector.x -= vectorFromFoundationChainToRideActor.x * 0.0025f * (cM_rndFX(weightMagnitude) + l_HIO.mRideParameters);
-        mChainPositions[mNumChains - 1].mDeltaPosVector.z -= vectorFromFoundationChainToRideActor.z * 0.0025f * (cM_rndFX(weightMagnitude) + l_HIO.mRideParameters);
+        mChainPositions[mNumChains - 1].mDeltaPosVector.x -= vectorFromFoundationChainToRideActor.x * 0.0025f * (cM_rndFX(weightMagnitude) + l_HIO.mRideParameters) * DELTA_TIME;
+        mChainPositions[mNumChains - 1].mDeltaPosVector.z -= vectorFromFoundationChainToRideActor.z * 0.0025f * (cM_rndFX(weightMagnitude) + l_HIO.mRideParameters) * DELTA_TIME;
         #else
-        mChainPositions[mNumChains - 1].mDeltaPosVector.x -= vectorFromFoundationChainToRideActor.x * 0.0025f * (cM_rndFX(weightMagnitude) + 1.0f);
-        mChainPositions[mNumChains - 1].mDeltaPosVector.z -= vectorFromFoundationChainToRideActor.z * 0.0025f * (cM_rndFX(weightMagnitude) + 1.0f);
+        mChainPositions[mNumChains - 1].mDeltaPosVector.x -= vectorFromFoundationChainToRideActor.x * 0.0025f * (cM_rndFX(weightMagnitude) + 1.0f) * DELTA_TIME;
+        mChainPositions[mNumChains - 1].mDeltaPosVector.z -= vectorFromFoundationChainToRideActor.z * 0.0025f * (cM_rndFX(weightMagnitude) + 1.0f) * DELTA_TIME;
         #endif
     }
 }
@@ -303,7 +303,7 @@ int daObjKLift00_c::Create() {
 int daObjKLift00_c::Execute(Mtx** i_mtx) {
     // Apply wind sway
     #if DEBUG
-    if(cM_rndF(1.0f) < l_HIO.mWindSwayOccuranceFactor) {
+    if(cM_rndF(1.0f) < l_HIO.mWindSwayOccuranceFactor * DELTA_TIME) {
         for(int i = 1; i < mNumChains; i++) {
             cXyz windVector = dKyw_get_wind_vecpow();
             windVector *= cM_rndF(l_HIO.mWindMagnitudeChain);
@@ -316,7 +316,7 @@ int daObjKLift00_c::Execute(Mtx** i_mtx) {
         }
     }
     #else
-    if(cM_rndF(1.0f) < 0.05f) {
+    if(cM_rndF(1.0f) < 0.05f * DELTA_TIME) {
         for(int i = 1; i < mNumChains; i++) {
             cXyz windVector = dKyw_get_wind_vecpow();
             VECScale(&windVector, &windVector, cM_rndF(0.05f));
@@ -378,22 +378,24 @@ int daObjKLift00_c::Execute(Mtx** i_mtx) {
     mChainPositions[0].mCurrentPos = current.pos;
     for(int i = 1; i < mNumChains; i++) {
         mChainPositions[i].mPrevPos = mChainPositions[i].mCurrentPos;
-        mChainPositions[i].mDeltaPosVector.y += l_HIO.mChainGravity;
-        mChainPositions[i].mCurrentPos += mChainPositions[i].mDeltaPosVector;
+        mChainPositions[i].mDeltaPosVector.y += l_HIO.mChainGravity * DELTA_TIME;
+        mChainPositions[i].mCurrentPos += mChainPositions[i].mDeltaPosVector * DELTA_TIME;
     }
     #else
     mChainPositions[0].mDeltaPosVector = cXyz::Zero;
     mChainPositions[0].mCurrentPos = current.pos;
     for(int i = 1; i < mNumChains; i++) {
         mChainPositions[i].mPrevPos = mChainPositions[i].mCurrentPos;
-        mChainPositions[i].mDeltaPosVector.y += -4.0f;
-        VECAdd(&mChainPositions[i].mCurrentPos, &mChainPositions[i].mDeltaPosVector, &mChainPositions[i].mCurrentPos);
+        mChainPositions[i].mDeltaPosVector.y += -4.0f * DELTA_TIME;
+        mChainPositions[i].mCurrentPos += mChainPositions[i].mDeltaPosVector * DELTA_TIME;
     }
     #endif
 
+    f32 smoothRate = 1.0f - powf(0.33333334f, DELTA_TIME);
     for(int i = 1; i < mNumChains - 1; i++) {
         if(i != mNumChains - 1) {
-            mChainPositions[i].mCurrentPos = (mChainPositions[i - 1].mCurrentPos + mChainPositions[i].mCurrentPos + mChainPositions[i + 1].mCurrentPos) * 0.33333334f;
+            cXyz smoothTarget = (mChainPositions[i - 1].mCurrentPos + mChainPositions[i + 1].mCurrentPos) * 0.5f;
+            mChainPositions[i].mCurrentPos += (smoothTarget - mChainPositions[i].mCurrentPos) * smoothRate;
         }
     }
 
@@ -414,13 +416,12 @@ int daObjKLift00_c::Execute(Mtx** i_mtx) {
         VECScale(&vectorFromChainAboveToCurrentChain, &vectorFromChainAboveToCurrentChain, 35.0f);
         #endif
         mChainPositions[i].mCurrentPos = vectorFromChainAboveToCurrentChain + mChainPositions[i - 1].mCurrentPos;
-        mChainPositions[i].mDeltaPosVector = mChainPositions[i].mCurrentPos - mChainPositions[i].mPrevPos;
+        if(DELTA_TIME > 0.0f)
+            mChainPositions[i].mDeltaPosVector = (mChainPositions[i].mCurrentPos - mChainPositions[i].mPrevPos) / DELTA_TIME;
     }
 
     if(mStopSwingingFrames > 0) {
-        mStopSwingingFrames--;
-        if(mStopSwingingFrames < 0)
-            mStopSwingingFrames = 0;
+        mStopSwingingFrames = countDown(mStopSwingingFrames);
     }
 
     for(int i = 0; i < 8; i++) {

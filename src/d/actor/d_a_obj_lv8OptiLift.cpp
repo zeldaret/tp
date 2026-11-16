@@ -159,10 +159,10 @@ void daOptiLift_c::moveLift() {
             }
         }
 
-        if (mNoRideOffSwTimer != 0 && !mPlayerRide) {
-            mNoRideOffSwTimer++;
+        if (mNoRideOffSwTimer != 0.0f && !mPlayerRide) {
+            mNoRideOffSwTimer += DELTA_TIME;
 
-            if (mNoRideOffSwTimer == 3) {
+            if (mNoRideOffSwTimer >= 3.0f) {
                 fopAcM_offSwitch(this, mSwBit);
                 mNoRideOffSwTimer = 0;
             }
@@ -326,8 +326,8 @@ void daOptiLift_c::init_modeStop() {
 }
 
 void daOptiLift_c::modeStop() {
-    if (mStopDisappearTimer != 0) {
-        mStopDisappearTimer--;
+    if (mStopDisappearTimer != 0.0f) {
+        mStopDisappearTimer = countDown(mStopDisappearTimer);
     } else {
         BOOL btk_play = mBtk.play();
 

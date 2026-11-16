@@ -77,13 +77,13 @@ public:
     /* 0x5E4 */ f32 mMoveSpeed;
     /* 0x5E8 */ u8 mMode;
     /* 0x5E9 */ u8 mIsSwitch;
-    /* 0x5EA */ u8 mStopDisappearTimer;
+    /* 0x5EA */ f32 mStopDisappearTimer;
     /* 0x5EB */ u8 mPlayerRide;
     /* 0x5EC */ u8 mPrevPlayerRide;
     /* 0x5ED */ u8 field_0x5ED[0x5F4 - 0x5ED];
     /* 0x5F4 */ LIGHT_INFLUENCE mLight;
     /* 0x614 */ u8 mLightSet;
-    /* 0x615 */ u8 mNoRideOffSwTimer;
+    /* 0x615 */ f32 mNoRideOffSwTimer;
     /* 0x616 */ u8 field_0x616;
 };
 

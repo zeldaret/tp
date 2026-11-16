@@ -211,14 +211,15 @@ void daObjRotStair_c::init_modeRotate() {
 }
 
 void daObjRotStair_c::modeRotate() {
-    if (abs(mTargetAngle - shape_angle.y) < mAngleStep) {
+    s16 angleStep = (s16)(mAngleStep * DELTA_TIME);
+    if (abs(mTargetAngle - shape_angle.y) < angleStep) {
         dComIfGp_getVibration().StartShock(8, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
         fopAcM_seStart(this, Z2SE_OBJ_ROLLSTAIR_STOP, 0);
         shape_angle.y = mTargetAngle;
         mAngleStep = 0;
         init_modeWait();
     } else {
-        shape_angle.y += mAngleStep;
+        shape_angle.y += angleStep;
     }
     cLib_addCalcAngleS(&mAngleStep, mStepTarget, 0x14, 0x32, 10);
     fopAcM_seStartLevel(this, Z2SE_OBJ_ROLLSTAIR_ROLL, 0);

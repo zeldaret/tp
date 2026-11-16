@@ -180,6 +180,9 @@ u8 daUdFloor_c::colorAnm(BOOL param_0) {
     u8 rt = FALSE;
 
     f32 temp_f31 = field_0x5c4 / (field_0x5c5 - 1.0f);
+    if (temp_f31 > 1.0f) {
+        temp_f31 = 1.0f;
+    }
     if (param_0) {
         mColorR = l_HIO.down_color_R + (temp_f31 * ((f32)l_HIO.up_color_R - (f32)l_HIO.down_color_R));
         mColorG = l_HIO.down_color_G + (temp_f31 * ((f32)l_HIO.up_color_G - (f32)l_HIO.down_color_G));
@@ -190,7 +193,7 @@ u8 daUdFloor_c::colorAnm(BOOL param_0) {
         mColorB = l_HIO.up_color_B - (temp_f31 * ((f32)l_HIO.up_color_B - (f32)l_HIO.down_color_B));
     }
 
-    field_0x5c4++;
+    field_0x5c4 += DELTA_TIME;
     if (field_0x5c4 > field_0x5c5 - 1) {
         rt = TRUE;
     }
@@ -209,8 +212,8 @@ void daUdFloor_c::init_modeUpMove() {
 
 void daUdFloor_c::modeUpMove() {
     if (field_0x5ba != 0) {
-        field_0x5ba--;
-        if (field_0x5ba == 0) {
+        field_0x5ba = countDown(field_0x5ba);
+        if (field_0x5ba == 0.0f) {
             mDoAud_seStart(Z2SE_OBJ_L8_STAIR_MV_UP, &home.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
         }
     } else {

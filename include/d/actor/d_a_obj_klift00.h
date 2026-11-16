@@ -48,7 +48,7 @@ private:
     /* 0x0624 */ dCcD_Stts mStts;
     /* 0x0660 */ dCcD_Sph mChainSphereColliders[8];
     /* 0x1020 */ dCcD_Cyl mCylinderCollider;
-    /* 0x115C */ s32 mStopSwingingFrames;
+    /* 0x115C */ f32 mStopSwingingFrames;
 
     // Number of chain models
     u32 getArg0() {

@@ -90,10 +90,10 @@ private:
     /* 0x806 */ u8 field_0x806;
     /* 0x807 */ u8 field_0x807;
     /* 0x808 */ u8 field_0x808;
-    /* 0x809 */ u8 mStopDisappearTimer;
+    /* 0x809 */ f32 mStopDisappearTimer;
     /* 0x80A */ u8 mPlayerRide;
     /* 0x80B */ u8 mPrevPlayerRide;
-    /* 0x80C */ u8 mNoRideOffSwTimer;
+    /* 0x80C */ f32 mNoRideOffSwTimer;
     /* 0x80D */ u8 mLightSet;
     /* 0x80E */ u8 field_0x80e;
     /* 0x80F */ u8 field_0x80f;

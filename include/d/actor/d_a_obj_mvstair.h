@@ -81,7 +81,7 @@ public:
     /* 0x648 */ f32 mMoveStep;
     /* 0x64C */ u8 field_0x64C[0x650 - 0x64C];
     /* 0x650 */ cXyz mModelPos;
-    /* 0x65C */ u16 mMoveStartShakeTimer;
+    /* 0x65C */ f32 mMoveStartShakeTimer;
     /* 0x65E */ s16 mMoveEndShakeTimer;
     /* 0x660 */ f32 mMoveStartShakeAmount;
     /* 0x664 */ u8 field_0x664[0x668 - 0x664];
