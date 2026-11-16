@@ -791,11 +791,11 @@ void dMenu_StageMapCtrl_c::zoomCalcSet(f32 param_0) {
 }
 
 void dMenu_StageMapCtrl_c::zoomIn_proc() {
-    f32 temp_f1 = fopMsgM_valueIncrease(field_0xf2, field_0xf2 - field_0xf4, 4);
+    f32 temp_f1 = fopMsgM_valueIncrease(field_0xf2, (int)(field_0xf2 - field_0xf4), 4);
     field_0xd8 = temp_f1;
     zoomCalcSet(temp_f1);
 
-    field_0xf4--;
+    field_0xf4 -= DELTA_TIME;
     if (field_0xf4 < 0) {
         field_0xf5 = 2;
     }
@@ -874,11 +874,11 @@ void dMenu_StageMapCtrl_c::zoomOut_init_proc() {
 }
 
 void dMenu_StageMapCtrl_c::zoomOut_proc() {
-    f32 temp_f1 = fopMsgM_valueIncrease(field_0xf2, field_0xf2 - field_0xf4, 4);
+    f32 temp_f1 = fopMsgM_valueIncrease(field_0xf2, (int)(field_0xf2 - field_0xf4), 4);
     zoomCalcSet(1.0f - temp_f1);
     field_0xd8 = 1.0f - temp_f1;
 
-    field_0xf4--;
+    field_0xf4 -= DELTA_TIME;
     if (field_0xf4 < 0) {
         field_0xf5 = 0;
     }

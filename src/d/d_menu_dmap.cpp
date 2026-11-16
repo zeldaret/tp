@@ -244,7 +244,7 @@ void dMenu_DmapBg_c::mapScreenInit() {
 void dMenu_DmapBg_c::mapScreenAnime() {
     if (0.0f == field_0xd94 && 0.0f == field_0xd98) {
         for (int i = 0; i < 1; i++) {
-            field_0xdc8[i] += 0.4f;
+            field_0xdc8[i] += 0.4f * DELTA_TIME;
             if (field_0xdc8[i] >= field_0xd28[i]->getFrameMax()) {
                 field_0xdc8[i] -= field_0xd28[i]->getFrameMax();
             }
@@ -281,7 +281,7 @@ bool dMenu_DmapBg_c::iconScaleAnm() {
         return true;
     } 
 
-    f32 dVar7 = fopMsgM_valueIncrease(field_0xdd1, field_0xdd2, 4);
+    f32 dVar7 = fopMsgM_valueIncrease(field_0xdd1, (int)field_0xdd2, 4);
     f32 dVar8;
     f32 dVar1;
     if (field_0xdac > field_0xdb0) {
@@ -295,7 +295,7 @@ bool dMenu_DmapBg_c::iconScaleAnm() {
 
     iconScale(1, dVar7, dVar8, dVar1);
 
-    field_0xdd2++;
+    field_0xdd2 += DELTA_TIME;
     if (field_0xdd2 >= field_0xdd1) {
         rv = true;
     }
@@ -924,8 +924,9 @@ void dMenu_DmapBg_c::addGoldFrameAlphaRate() {
         rate = 1.0f;
         setGoldAnimation(true);
     } else {
-        field_0xdd7++;
-        if (field_0xdd7 == g_fmapHIO.mDisplayFrameNum) {
+        field_0xdd7 += DELTA_TIME;
+        if (field_0xdd7 >= g_fmapHIO.mDisplayFrameNum) {
+            field_0xdd7 = g_fmapHIO.mDisplayFrameNum;
             setGoldAnimation(true);
         }
         rate = (f32)(field_0xdd7 * field_0xdd7) / (f32)(g_fmapHIO.mDisplayFrameNum * g_fmapHIO.mDisplayFrameNum);
@@ -1108,7 +1109,7 @@ void dMenu_DmapBg_c::update() {
     }
 
     if (mpBackTexture != NULL && field_0xdbc < 255.0f) {
-        field_0xdbc += 25.5f;
+        field_0xdbc += 25.5f * DELTA_TIME;
         if (field_0xdbc > 255.0f) {
             field_0xdbc = 255.0f;
         }
@@ -1973,7 +1974,7 @@ void dMenu_Dmap_c::mapControl() {
             var_f29 = g_fmapHIO.mScrollSpeedDungeonMapFast;
         }
 
-        f32 temp_f28 = (var_f29 / 100.0f) * var_f31;
+        f32 temp_f28 = (var_f29 / 100.0f) * var_f31 * DELTA_TIME;
         f32 sp18 = temp_f28 * cM_ssin(stick_angle);
         f32 sp14 = temp_f28 * cM_scos(stick_angle);
         mMapCtrl->setPlusZoomCenterX(sp18);
@@ -2043,7 +2044,7 @@ bool dMenu_Dmap_c::isOpen() {
         var_r27 = true;
     }
 
-    field_0x164++;
+    field_0x164 += DELTA_TIME;
     f32 temp_f31 = (f32)field_0x164 / (f32)display_frame_num;
     
     if (mInOutDir == 1) {
@@ -2100,15 +2101,15 @@ bool dMenu_Dmap_c::isClose() {
         var_r29 = true;
     }
 
-    field_0x164--;
-
-    f32 temp_f31 = (f32)field_0x164 / (f32)undisplay_frame_num;
+    field_0x164 -= DELTA_TIME;
 
     if (field_0x164 <= 0) {
         field_0x164 = 0;
     } else {
         var_r30 = false;
     }
+
+    f32 temp_f31 = (f32)field_0x164 / (f32)undisplay_frame_num;
 
     if (mInOutDir == 1) {
         field_0x104 = (1.0f - temp_f31) * mDoGph_gInf_c::getWidthF();
