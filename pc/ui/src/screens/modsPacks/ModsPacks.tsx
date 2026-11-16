@@ -31,7 +31,7 @@ export function ModsPacks() {
     onSwitchTab: (delta) => selectTab((tab + delta + modsPacksTabs.length) % modsPacksTabs.length),
     onExit: () => {
       sound.click();
-      router.replace(ERoute.Menu);
+      router.replace(ERoute.MainMenu);
     },
   };
 

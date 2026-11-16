@@ -3,7 +3,7 @@ import type { TEvent } from "@/types/bridge";
 import { EMenuScreen, ERoute } from "@/types/router";
 
 const screenRoutes: Readonly<Record<string, ERoute>> = {
-  [EMenuScreen.Main]: ERoute.Menu,
+  [EMenuScreen.Main]: ERoute.MainMenu,
   [EMenuScreen.Pause]: ERoute.Pause,
 };
 

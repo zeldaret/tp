@@ -17,7 +17,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Setup, screen: Setup },
   { route: ERoute.Studio, screen: StudioSplash },
   { route: ERoute.FirstRun, screen: FirstRun },
-  { route: ERoute.Menu, screen: MainMenu },
+  { route: ERoute.MainMenu, screen: MainMenu },
   { route: ERoute.Saves, screen: Saves },
   { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Mods, screen: ModsPacks },

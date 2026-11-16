@@ -6,7 +6,7 @@ export enum ERoute {
   Studio = "studio",
   FirstRun = "firstRun",
   Title = "title",
-  Menu = "menu",
+  MainMenu = "menu",
   Saves = "saves",
   Pause = "pause",
   Settings = "settings",

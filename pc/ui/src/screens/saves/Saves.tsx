@@ -53,7 +53,7 @@ export function Saves() {
 
   const back = (): void => {
     sound.click();
-    router.replace(ERoute.Menu);
+    router.replace(ERoute.MainMenu);
   };
 
   useMenuKeys(files === null, (key) => {

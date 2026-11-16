@@ -36,7 +36,7 @@ export function Settings() {
     }
 
     sound.click();
-    router.replace(ERoute.Menu);
+    router.replace(ERoute.MainMenu);
   });
 
   return (

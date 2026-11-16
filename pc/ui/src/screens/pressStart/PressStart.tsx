@@ -37,7 +37,7 @@ export function PressStart() {
     if (leaving) sound.click();
   }, [leaving, sound]);
 
-  const start = (): void => router.go(ERoute.Menu);
+  const start = (): void => router.go(ERoute.MainMenu);
 
   useAnyKey(listening, start);
 
