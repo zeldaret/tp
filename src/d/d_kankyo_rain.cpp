@@ -4416,7 +4416,7 @@ void drawCloudShadow(Mtx drawMtx, u8** tex) {
             MTXConcat(camMtx, rotMtx, camMtx);
             GXLoadPosMtxImm(drawMtx, GX_PNMTX0);
 
-            rot -= 0.45f;
+            rot -= 0.45f * drawDelta();
             if (rot < 0.0f) {
                 rot = 719.0f;
             }
@@ -4446,7 +4446,7 @@ void drawCloudShadow(Mtx drawMtx, u8** tex) {
             #endif
             cMtx_concat(sp120, j3dSys.getViewMtx(), spF0);
 
-            rot += 2.0f;
+            rot += 2.0f * drawDelta();
             MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
             MTXConcat(camMtx, rotMtx, camMtx);
 
