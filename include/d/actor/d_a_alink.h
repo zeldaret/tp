@@ -4326,6 +4326,7 @@ public:
     f32 mIronBallChainNumRemF;
     f32 mWarpStartWaitF;
     f32 mOxygenDrainRem;
+    f32 mWolfTagJumpTimer;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

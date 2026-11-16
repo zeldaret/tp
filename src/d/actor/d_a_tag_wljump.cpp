@@ -60,9 +60,7 @@ static int daTagWljump_Delete(daTagWljump_c* i_this) {
 int daTagWljump_c::execute() {
     attention_info.flags = 0;
 
-    if (field_0x56d) {
-        field_0x56d--;
-    }
+    field_0x56d = countDown(field_0x56d);
 
     dPnt* point_p;
 
@@ -109,7 +107,7 @@ int daTagWljump_c::execute() {
         field_0x572 = 0;
     } else {
         if (!midna->checkWolfNoPos()) {
-            field_0x574++;
+            field_0x574 += DELTA_TIME;
             if (field_0x574 >= 5) {
                 field_0x572 = 0;
             }
