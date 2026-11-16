@@ -9,6 +9,8 @@ CR_FILENAME_LOGGER();
 
 
 #include <SDL3/SDL.h>
+#include <fmt/format.h>
+#include <fmt/args.h>
 
 #include <cctype>
 #include <cstdio>
@@ -66,6 +68,7 @@ namespace cr::ui::bridge {
         public:
             System() {
                 on("system/open", &System::open);
+                on("system/log", &System::log);
             }
 
         private:
@@ -85,6 +88,49 @@ namespace cr::ui::bridge {
                     openFolder(themes::userDir());
                 else
                     LOG_WARN("system/open: unknown target {}", target);
+            }
+
+            enum class TSLogLevel {
+                Debug = 0,
+                Info = 1,
+                Warn = 2,
+                Error = 3
+            };
+
+            static void log(const Json &message) {
+                const auto level = message.value("level", TSLogLevel::Info);
+                const auto &values = message.at("values");
+
+                if (values.empty())
+                    return;
+
+                fmt::dynamic_format_arg_store<fmt::format_context> args;
+
+                for (size_t i = 1; i < values.size(); ++i) {
+                    const auto &v = values[i];
+
+                    if (v.is_boolean())
+                        args.push_back(v.get<bool>());
+                    else if (v.is_number_integer())
+                        args.push_back(v.get<int64_t>());
+                    else if (v.is_number_float())
+                        args.push_back(v.get<double>());
+                    else if (v.is_string())
+                        args.push_back(v.get<std::string>());
+                    else
+                        args.push_back(v.dump());
+                }
+
+                const auto formatted = fmt::vformat(
+                    values[0].get<std::string>(), args
+                );
+
+                switch (level) {
+                    case TSLogLevel::Debug: LOG_DEBUG("{}", formatted); break;
+                    case TSLogLevel::Info:  LOG_INFO("{}", formatted);  break;
+                    case TSLogLevel::Warn:  LOG_WARN("{}", formatted);  break;
+                    case TSLogLevel::Error: LOG_ERROR("{}", formatted); break;
+                }
             }
 
             static void openWebUrl(const std::string &url) {

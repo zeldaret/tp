@@ -18,6 +18,7 @@ export enum EDispatchType {
   GameRespawn = "game/respawn",
   GameTitle = "game/title",
   SystemOpen = "system/open",
+  Log = "system/log",
   SaveDelete = "save/delete",
   ModEnable = "mod/enable",
   ModMove = "mod/move",
@@ -59,6 +60,13 @@ export enum EStartMode {
   New = "new",
   Continue = "continue",
   Load = "load",
+}
+
+export enum ELogLevel {
+  Debug = 0,
+  Info = 1,
+  Warn = 2,
+  Error = 3
 }
 
 export type TGameStart = {
@@ -128,7 +136,8 @@ export type TCommand =
   | { type: EDispatchType.TexturePacksRescan }
   | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
   | { type: EDispatchType.TexturePackMove; id: string; index: number }
-  | { type: EDispatchType.ThemeSelect; id: string };
+  | { type: EDispatchType.ThemeSelect; id: string }
+  | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
   | { type: EBridgeEvent.InputConfirm }
