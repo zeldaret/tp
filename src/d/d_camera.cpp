@@ -4865,6 +4865,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
     cSAngle ang4;
     f32 sp124 = chase->field_0x78;
+    bool holdEyeV = false;
 
     if (sp1B && !bVar7) {
         chase->field_0x50 = charge_latitude;
@@ -4917,7 +4918,9 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             } else if (bVar2) {
                 chase->field_0x50 = globe.V().Degree();
                 chase->field_0x78 = 0.95f;
+                holdEyeV = true;
             } else if (isPlayerFlying(player)) {
+                holdEyeV = true;
                 if (chase->field_0x30 < positionOf(mpPlayerActor).y) {
                     chase->field_0x78 = dCamMath::rationalBezierRatio(chase->field_0x20, val15);
                 } else {
@@ -4925,6 +4928,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                 }
                 chase->field_0x50 = globe.V().Degree();
             } else {
+                holdEyeV = true;
                 chase->field_0x50 = globe.V().Degree();
                 chase->field_0x78 = dCamMath::rationalBezierRatio(chase->field_0x20, val15);
                 if (chase->field_0x91) {
@@ -4949,8 +4953,10 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
     if (chase->field_0x1c != 0) {
         chase->field_0x78 = dVar52;
+        holdEyeV = false;
     }
-    mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * dCam_springK(chase->field_0x78));
+    f32 vFollow = holdEyeV ? chase->field_0x78 : dCam_springK(chase->field_0x78);
+    mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * vFollow);
 
     f32 fVar55 = globe.R();
 
