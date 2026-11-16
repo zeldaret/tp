@@ -579,7 +579,7 @@ public:
 
     struct GameOverData {
         /* 0x00 */ int field_0x0;
-        /* 0x04 */ int field_0x4;
+        /* 0x04 */ f32 field_0x4;
         /* 0x08 */ int field_0x8;
         /* 0x0C */ int mType;
         /* 0x10 */ cXyz field_0x10;
@@ -627,7 +627,7 @@ public:
         /* 0x0C */ cXyz field_0xc;
         /* 0x18 */ f32 field_0x18;
         /* 0x1C */ int field_0x1c;
-        /* 0x20 */ int field_0x20;
+        /* 0x20 */ f32 field_0x20;
         /* 0x24 */ cSGlobe field_0x24;
         /* 0x2C */ cXyz field_0x2c;
         /* 0x38 */ cXyz field_0x38;
@@ -658,7 +658,7 @@ public:
         /* 0x00 */ int field_0x0;
         /* 0x04 */ int mType;
         /* 0x08 */ int mTimer;
-        /* 0x0C */ int field_0xc;
+        /* 0x0C */ f32 field_0xc;
         /* 0x10 */ f32 mRadius;
         /* 0x14 */ cSAngle mLatitude;
         /* 0x16 */ cSAngle mLongitude;
@@ -721,7 +721,7 @@ public:
     };
 
     struct DigHoleData {
-        /* 0x00 */ int field_0x0;
+        /* 0x00 */ f32 field_0x0;
         /* 0x04 */ int mType;
         /* 0x08 */ int field_0x8;
         /* 0x0C */ f32 field_0xc;
