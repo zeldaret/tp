@@ -343,9 +343,16 @@ inline u8 twoValueLineInterpolation(u8 param_0, u8 param_1, f32 param_2) {
     return ((f32)param_0 + (param_2 * ((f32)param_1 - (f32)param_0)));
 }
 
+static f32 counterRate(int period) {
+    f32 count = fmodf(g_Counter.mCounter0Dt, (f32)period);
+    if (count < 0.0f) {
+        count += period;
+    }
+    return count / (f32)period;
+}
+
 void renderingAmap_c::draw() {
-    f32 tmp = ((f32)(g_Counter.mCounter0 % dMap_HIO_prm_res_dst_s::m_res->field_0x1aa) /
-               (f32)dMap_HIO_prm_res_dst_s::m_res->field_0x1aa);
+    f32 tmp = counterRate(dMap_HIO_prm_res_dst_s::m_res->field_0x1aa);
     tmp = tmp;
 
     tmp = 0.5f + ((0.5f * cM_ssin(65536.0f * tmp - 32768.0f)));
@@ -359,8 +366,7 @@ void renderingAmap_c::draw() {
                                             dMap_HIO_prm_res_dst_s::m_res->field_0x19f, tmp);
     setAmapPaletteColor(0x2D, temp_r31, temp_r30, temp_r29, temp_r28);
 
-    tmp = (f32)(g_Counter.mCounter0 % dMap_HIO_prm_res_dst_s::m_res->field_0x1ac) /
-               (f32)dMap_HIO_prm_res_dst_s::m_res->field_0x1ac;
+    tmp = counterRate(dMap_HIO_prm_res_dst_s::m_res->field_0x1ac);
     tmp = tmp;
 
     tmp = 0.5f + (0.5f * cM_ssin(65536.0f * tmp - 32768.0f));
@@ -1797,8 +1803,8 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
             }
             break;
         case 1:
-            field_0x90--;
-            if (field_0x90 == 0) {
+            field_0x90 = countDown(field_0x90);
+            if (field_0x90 <= 0.0f) {
                 field_0x8f = 0;
                 field_0x80 = field_0x84;
                 calcMapCenterXZ(field_0x80, &mCenterX, &mCenterZ);
@@ -1829,11 +1835,9 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
             }
             break;
         case 1:
-            if (field_0x90 != 0) {
-                field_0x90--;
-            }
+            field_0x90 = countDown(field_0x90);
 
-            if (field_0x90 == 0 && mStayRoomNo != field_0x88) {
+            if (field_0x90 <= 0.0f && mStayRoomNo != field_0x88) {
                 field_0x8f = 2;
 #if DEBUG
                 field_0x90 = dMap_HIO_prm_res_dst_s::m_other.field_0x1e;
@@ -1843,8 +1847,8 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
             }
             break;
         case 2:
-            field_0x90--;
-            if (field_0x90 == 0) {
+            field_0x90 = countDown(field_0x90);
+            if (field_0x90 <= 0.0f) {
                 field_0x8f = 3;
 #if DEBUG
                 field_0x90 = dMap_HIO_prm_res_dst_s::m_other.field_0x1f;
@@ -1854,8 +1858,8 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
             }
             break;
         case 3:
-            field_0x90--;
-            if (field_0x90 == 0) {
+            field_0x90 = countDown(field_0x90);
+            if (field_0x90 <= 0.0f) {
                 field_0x80 = field_0x84;
 
                 calcMapCenterXZ(field_0x80, &mCenterX, &mCenterZ);
@@ -1873,8 +1877,8 @@ void dMap_c::_move(f32 i_centerX, f32 i_centerZ, int i_roomNo, f32 param_3) {
             }
             break;
         case 4:
-            field_0x90--;
-            if (field_0x90 == 0) {
+            field_0x90 = countDown(field_0x90);
+            if (field_0x90 <= 0.0f) {
                 field_0x8f = 5;
             }
             break;
