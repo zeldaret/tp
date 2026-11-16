@@ -79,7 +79,7 @@ void daObjSM_DOOR_c::Action() {
     }
 
     case 2:
-        mAlpha -= 3.0f;
+        mAlpha -= 3.0f * DELTA_TIME;
         if (mAlpha < 4) {
             fopAcM_delete(this);
         }
@@ -254,7 +254,7 @@ inline int daObjSM_DOOR_c::Draw() {
             dComIfGd_setListDarkBG();
             J3DModelData* model_data = mpModel->getModelData();
             for (u16 i = 0; i < model_data->getMaterialNum(); i++) {
-                model_data->getMaterialNodePointer(i)->getTevKColor(3)->a = mAlpha;
+                model_data->getMaterialNodePointer(i)->getTevKColor(3)->a = (u8)mAlpha;
             }
             mDoExt_modelUpdateDL(mpModel);
             for (u16 i = 0; i < model_data->getMaterialNum(); i++) {
@@ -265,7 +265,7 @@ inline int daObjSM_DOOR_c::Draw() {
             dComIfGd_setListDarkBG();
             J3DModelData* model_data = mpAlphaModel->getModelData();
             for (u16 i = 0; i < model_data->getMaterialNum(); i++) {
-                model_data->getMaterialNodePointer(i)->getTevKColor(3)->a = mAlpha;
+                model_data->getMaterialNodePointer(i)->getTevKColor(3)->a = (u8)mAlpha;
             }
             mDoExt_modelUpdateDL(mpAlphaModel);
             for (u16 i = 0; i < model_data->getMaterialNum(); i++) {

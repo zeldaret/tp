@@ -119,19 +119,19 @@ int daObj_SekiDoor_c::Execute(Mtx** i_mtx) {
             }
         }
         else {
-            if (cM3d_IsZero(mDoorPosY) && mFrameCounter == 0) {
+            if (cM3d_IsZero(mDoorPosY) && mFrameCounter == 0.0f) {
                 mOpenSpeed = 0;
-                mFrameCounter++;
+                mFrameCounter += DELTA_TIME;
             }
             else {
                 if (mOpenSpeed != 0) {
-                    mRotation.z = mOpenSpeed * cM_ssin(mFrameCounter << 14);
+                    mRotation.z = mOpenSpeed * cM_ssin((s16)(int)(mFrameCounter * 16384.0f));
     
                     if (cLib_chaseS(&mOpenSpeed, 0, 0x10)) {
                         dComIfGp_getVibration().StopQuake(0xf);
                     }
                     
-                    mFrameCounter++;
+                    mFrameCounter += DELTA_TIME;
                 }
                 if (mOpenSpeed == 0) {
                     temp_y_position = current.pos;
@@ -161,7 +161,7 @@ int daObj_SekiDoor_c::Execute(Mtx** i_mtx) {
     }
     else {
         speed.setall(0.0f);
-        mFrameCounter = 0;
+        mFrameCounter = 0.0f;
         mOpenSpeed = 0;
         mDoorPosY = 0.0f;
         mDestroyed = 0;
@@ -184,7 +184,7 @@ int daObj_SekiDoor_c::Draw() {
 }
 
 void daObj_SekiDoor_c::evtSkip() {
-    if (mFrameCounter != 0){
+    if (mFrameCounter != 0.0f){
         dComIfGp_getVibration().StopQuake(0xf);
     }
     mRotation.setall(0);

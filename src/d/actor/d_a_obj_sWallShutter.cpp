@@ -117,11 +117,11 @@ void daSwShutter_c::moveMain() {
 
     (this->*mode_proc[mMode])();
 
-    mShakeRot.z = mShakeStrength * cM_scos(mCounter * (s16)cM_deg2s(mShakeAmpY));
-    mShakeRot.y = mShakeStrength * cM_ssin(mCounter * (s16)cM_deg2s(mShakeAmpZ));
+    mShakeRot.z = mShakeStrength * cM_scos((s16)(int)fmodf(mCounter * (s16)cM_deg2s(mShakeAmpY), 65536.0f));
+    mShakeRot.y = mShakeStrength * cM_ssin((s16)(int)fmodf(mCounter * (s16)cM_deg2s(mShakeAmpZ), 65536.0f));
 
     cLib_addCalc(&mShakeStrength, 0.0f, mShakeAtten, mMaxAtten, mMinAtten);
-    mCounter++;
+    mCounter += DELTA_TIME;
 }
 
 void daSwShutter_c::init_modeWait() {

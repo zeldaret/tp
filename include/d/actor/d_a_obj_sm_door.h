@@ -36,7 +36,7 @@ private:
     /* 0x5A1 */ u8 field_0x5a1[0x5AC - 0x5A1];
     /* 0x5AC */ s16 mMode;
     /* 0x5AE */ u8 field_0x5ae[0x5B8 - 0x5AE];
-    /* 0x5B8 */ u8 mAlpha;
+    /* 0x5B8 */ f32 mAlpha;
     /* 0x5B9 */ u8 mType;
     /* 0x5BA */ u8 mSwType;
     /* 0x5BB */ u8 mSwBit;

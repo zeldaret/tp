@@ -147,9 +147,9 @@ void daObjCatDoor_c::calcOpen() {
     for (int i = 0; i < 2; i++) {
         daObjCatDoor_Door_c* door = i == 0 ? &mDoor1 : &mDoor2;
         if (i == 0) {
-            door->angle -= mRotSpeed;
+            door->angle -= (s16)(mRotSpeed * DELTA_TIME);
         } else {
-            door->angle += mRotSpeed;
+            door->angle += (s16)(mRotSpeed * DELTA_TIME);
         }
     }
 
