@@ -240,8 +240,8 @@ int daObj_GrA_c::toStone(void* param_1) {
                         cXyz sp70(daPy_getPlayerActorClass()->current.pos);
                         var_f30 = (sp70 - current.pos).absXZ();
                         if (field_0xaa8 != 0) {
-                            field_0xaa8--;
-                            if (field_0xaa8 <= 0) {
+                            field_0xaa8 = countDown(field_0xaa8);
+                            if (field_0xaa8 <= 0.0f) {
                                 field_0x10a0 = 90;
                                 field_0xaac = 2;
                             }
@@ -267,7 +267,7 @@ int daObj_GrA_c::toStone(void* param_1) {
                         field_0xab8[4].field_0x10 = field_0x91a;
                         field_0xab8[4].field_0x0 = 1;
                         mSound.startCreatureSoundLevel(Z2SE_GORON_TREMBLE, 0, -1);
-                        field_0x10a0--;
+                        field_0x10a0 = countDown(field_0x10a0);
                     } else {
                         if (field_0x10c4 != 0 && daPy_py_c::checkNowWolf() == 0) {
                             sVar1 = cM_deg2s(mpHIO->m.field_0x4c);
@@ -619,8 +619,8 @@ int daObj_GrA_c::soldierDemo(void* param_1) {
 
                         mSound.startCreatureSoundLevel(Z2SE_GORON_TREMBLE, 0, -1);
 
-                        field_0x10a0--;
-                        if (field_0x10a0 == 0) {
+                        field_0x10a0 = countDown(field_0x10a0);
+                        if (field_0x10a0 <= 0.0f) {
                             setBaseMotion(6, 0.0f);
                             setFaceMotion(3, 0.0f);
                             mpModelMorf->setPlaySpeed(1.0f);

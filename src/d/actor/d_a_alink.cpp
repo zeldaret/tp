@@ -16973,7 +16973,7 @@ int daAlink_c::procRollJump() {
         procFallInit(3, mpHIO->mAutoJump.m.mSpinJumpFallInterpolation);
     } else {
         s16 old_angle = shape_angle.x;
-        shape_angle.x += mpHIO->mAutoJump.m.mSpinJumpRotateSpeed;
+        shape_angle.x += (s16)(mpHIO->mAutoJump.m.mSpinJumpRotateSpeed * DELTA_TIME);
 
         if (shape_angle.x * old_angle <= 0) {
             if (mProcVar2.field_0x300c != 0) {

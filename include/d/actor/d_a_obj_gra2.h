@@ -264,7 +264,7 @@ private:
     /* 0x0A9C */ int field_0xa9c;
     /* 0x0AA0 */ int field_0xaa0;
     /* 0x0AA4 */ int field_0xaa4;
-    /* 0x0AA8 */ int field_0xaa8;
+    /* 0x0AA8 */ f32 field_0xaa8;
     /* 0x0AAC */ int field_0xaac;
     /* 0x0AB0 */ daBaseNpc_acMngr_c field_0xab0;
     /* 0x0AB8 */ daObj_GrA_prtclMngr_c field_0xab8[6];
@@ -273,7 +273,7 @@ private:
     /* 0x108C */ cXyz field_0x108c;
     /* 0x1098 */ f32 field_0x1098;
     /* 0x109C */ int field_0x109c;
-    /* 0x10A0 */ int field_0x10a0;
+    /* 0x10A0 */ f32 field_0x10a0;
     /* 0x10A4 */ int field_0x10a4;
     /* 0x10A8 */ int field_0x10a8;
     /* 0x10AC */ u8 field_0x10ac;
