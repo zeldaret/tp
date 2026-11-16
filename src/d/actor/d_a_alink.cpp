@@ -13531,7 +13531,7 @@ void daAlink_c::setLastSceneMode(u32* o_mode) {
     }
 
     if (mSwordUpTimer != 0) {
-        *o_mode |= (mSwordUpTimer / 2) << 11;
+        *o_mode |= ((int)ceilf(mSwordUpTimer) / 2) << 11;
     }
 }
 
@@ -14811,7 +14811,10 @@ void daAlink_c::setLight() {
                 onNoResetFlg1(FLG1_UNK_80);
 
                 if (!checkEventRun() && !checkEndResetFlg1(ERFLG1_UNK_4)) {
-                    dComIfGp_setItemOilCount(-mpHIO->mItem.mLantern.m.mNormalOilLoss);
+                    mKandelaarOilLoss += mpHIO->mItem.mLantern.m.mNormalOilLoss * DELTA_TIME;
+                    s32 oilLoss = (s32)mKandelaarOilLoss;
+                    mKandelaarOilLoss -= oilLoss;
+                    dComIfGp_setItemOilCount(-oilLoss);
                 }
 
                 u16 effName;
@@ -17811,7 +17814,7 @@ int daAlink_c::execute() {
     }
 
     if (mSwordUpTimer != 0) {
-        mSwordUpTimer--;
+        mSwordUpTimer = countDown(mSwordUpTimer);
     }
 
     field_0x317c = dComIfGp_getPlayerCameraID(0);
