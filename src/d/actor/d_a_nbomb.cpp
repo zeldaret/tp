@@ -248,7 +248,7 @@ int daNbomb_c::create() {
     mExTime = player->getBombExplodeTime();
 
     if (is_octaeel_bomb) {
-        mExTime *= 0.75f;
+        mExTime = (s16)(mExTime * 0.75f);
     }
 
     cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);
@@ -431,12 +431,12 @@ BOOL daNbomb_c::checkExplode() {
 
     if (mExTime > 0) {
         if (!dComIfGp_event_runCheck() && !checkTimerStop()) {
-            mExTime--;
+            mExTime = countDown(mExTime);
 
             if (checkStateFlg0(FLG0_CARGO_CARRY)) {
                 daAlink_c* player = daAlink_getAlinkActorClass();
                 if (mExTime < player->getBombExplodeTime()) {
-                    mExTime = player->getBombExplodeTime() * 1.5f;
+                    mExTime = (s16)(player->getBombExplodeTime() * 1.5f);
                 }
             }
         }
@@ -535,7 +535,7 @@ void daNbomb_c::setHookshotOffset() {
 void daNbomb_c::setFreeze() {
     if (!checkStateFlg0(FLG0_FROZEN)) {
         onStateFlg0(FLG0_FROZEN);
-        mFreezeTimer = 90;
+        mFreezeTimer = 90.0f;
     }
 }
 
@@ -743,7 +743,7 @@ BOOL daNbomb_c::procExplode() {
     dKy_bg_addcol_amb_set(100, 60, 50, mExplosionStrength * dist_scale);
 
     if (mExplodeMode < 2) {
-        mExTime--;
+        mExTime -= DELTA_TIME;
 
         if (mExTime > -3) {
             mCcSph.SetC(current.pos);
@@ -947,7 +947,7 @@ BOOL daNbomb_c::procWait() {
     s16 var_r28 = 0;
     s16 var_r27 = 0;
 
-    current.pos += field_0xc20 + field_0xc2c;
+    current.pos += (field_0xc20 + field_0xc2c) * DELTA_TIME;
     mAcch.CrrPos(dComIfG_Bgsp());
     setRoomInfo();
 
@@ -974,7 +974,7 @@ BOOL daNbomb_c::procWait() {
 
         if (daAlink_c::checkSnowCodePolygon(mAcch.m_gnd)) {
             field_0xbb0 = -20.0f;
-            speedF *= 0.7f;
+            speedF *= powf(0.7f, DELTA_TIME);
             speed.y = 0.0f;
             prev_speedY = 0.0f;
         }
@@ -1009,7 +1009,7 @@ BOOL daNbomb_c::procWait() {
 
         f32 var_f31 = prev_speedY * -player->getBombBoundRate();
         if (var_f31 < player->getBombStopSpeedY()) {
-            cLib_chaseF(&speedF, 0.0f, 7.0f);
+            cLib_chaseF(&speedF, 0.0f, DELTA_TIME > 0.0f ? 7.0f / DELTA_TIME : 0.0f);
         } else {
             speedF *= 0.9f;
 
@@ -1031,7 +1031,7 @@ BOOL daNbomb_c::procWait() {
         dComIfG_Bgsp().GetTriPla(mAcch.m_gnd, &plane);
 
         if (field_0xb5a >= cM_deg2s(20.0f) && !daAlink_c::checkSnowCodePolygon(mAcch.m_gnd)) {
-            f32 var_f28 = 2.0f * cM_ssin(field_0xb5a);
+            f32 var_f28 = 2.0f * cM_ssin(field_0xb5a) * DELTA_TIME;
             f32 var_f30 = (plane.mNormal.x * var_f28) + (speedF * cM_ssin(current.angle.y));
             f32 var_f29 = (plane.mNormal.z * var_f28) + (speedF * cM_scos(current.angle.y));
 
@@ -1116,7 +1116,7 @@ BOOL daNbomb_c::procBoomerangMoveInit(dCcD_GObjInf* unused) {
     speedF = 0.0f;
 
     mBoomerangMove.initOffset(&current.pos);
-    mExTime = daAlink_getAlinkActorClass()->getBombExplodeTime() * 1.5f;
+    mExTime = (s16)(daAlink_getAlinkActorClass()->getBombExplodeTime() * 1.5f);
     return true;
 }
 
@@ -1152,7 +1152,7 @@ BOOL daNbomb_c::procBoomerangMove() {
         procWaitInit();
     } else {
         if (mExTime < player->getBombExplodeTime()) {
-            mExTime = player->getBombExplodeTime() * 1.5f;
+            mExTime = (s16)(player->getBombExplodeTime() * 1.5f);
         }
     }
 
@@ -1182,15 +1182,15 @@ BOOL daNbomb_c::procInsectMoveInit() {
 
     speedF = 20.0f;
     old.pos = current.pos;
-    mNoHitPlayerTimer = 5;
+    mNoHitPlayerTimer = 5.0f;
     return true;
 }
 
 BOOL daNbomb_c::procInsectMove() {
-    if (mNoHitPlayerTimer != 0) {
-        mNoHitPlayerTimer--;
+    if (mNoHitPlayerTimer != 0.0f) {
+        mNoHitPlayerTimer = countDown(mNoHitPlayerTimer);
 
-        if (mNoHitPlayerTimer == 0) {
+        if (mNoHitPlayerTimer == 0.0f) {
             offStateFlg0(FLG0_NO_HIT_PLAYER);
         }
     }
@@ -1234,14 +1234,14 @@ BOOL daNbomb_c::procInsectMove() {
                 sp60.normalizeZP();
 
                 f32 var_f29 = cM_atan2f(JMAFastSqrt(1.0f - (var_f30 * var_f30)), var_f30);
-                f32 var_f31 = var_f29 * 0.2f;
+                f32 var_f31 = var_f29 * (1.0f - powf(0.8f, DELTA_TIME));
                 // The number 0.08726647f should be DEG_TO_RAD(5.0f) but that rounds wrong
-                if (var_f31 > 0.08726647f) {
-                    var_f31 = 0.08726647f;
-                } else if (var_f31 < (0.08726647f * 0.1f)) {
-                    var_f31 = 0.08726647f * 0.1f;
+                if (var_f31 > 0.08726647f * DELTA_TIME) {
+                    var_f31 = 0.08726647f * DELTA_TIME;
+                } else if (var_f31 < (0.08726647f * 0.1f * DELTA_TIME)) {
+                    var_f31 = 0.08726647f * 0.1f * DELTA_TIME;
 
-                    if (0.08726647f * 0.1f > var_f29) {
+                    if (0.08726647f * 0.1f * DELTA_TIME > var_f29) {
                         var_f31 = var_f29;
                     }
                 }
@@ -1262,7 +1262,7 @@ BOOL daNbomb_c::procInsectMove() {
         }
 
         cXyz sp6C = old.pos + (field_0xbf0 * 25.0f);
-        cXyz sp78 = sp6C + (field_0xbfc * speedF);
+        cXyz sp78 = sp6C + (field_0xbfc * (speedF * DELTA_TIME));
         mLineChk.Set(&sp6C, &sp78, this);
 
         int var_r28 = insectLineCheck();
@@ -1277,7 +1277,7 @@ BOOL daNbomb_c::procInsectMove() {
             if (var_r28 == 1) {
                 setHitPolygon(0);
             } else if (var_r28 == 0) {
-                sp6C = sp78 - (field_0xbfc * speedF);
+                sp6C = sp78 - (field_0xbfc * (speedF * DELTA_TIME));
                 mLineChk.Set(&sp78, &sp6C, this);
 
                 var_r28 = insectLineCheck();
@@ -1296,7 +1296,7 @@ BOOL daNbomb_c::procInsectMove() {
             if (var_r28 == 2) {
                 current.pos = mLineChk.GetCross();
             } else {
-                current.pos += field_0xbfc * speedF;
+                current.pos += field_0xbfc * (speedF * DELTA_TIME);
             }
 
             return procExplodeInit();
@@ -1487,7 +1487,7 @@ int daNbomb_c::execute() {
                 }
             }
 
-            s16 var_r26 = (var_f27 / 180.0f) * (f32)0x10000;
+            s16 var_r26 = ((var_f27 * DELTA_TIME) / 180.0f) * (f32)0x10000;
             s16 var_r25 = temp_r3 - shape_angle.y;
             mDoMtx_stack_c::YrotS(var_r25);
 
@@ -1551,8 +1551,8 @@ int daNbomb_c::execute() {
 
         field_0xb5c = shape_angle.y;
 
-        if (checkStateFlg0(FLG0_FROZEN) && mFreezeTimer != 0) {
-            mFreezeTimer--;
+        if (checkStateFlg0(FLG0_FROZEN) && mFreezeTimer != 0.0f) {
+            mFreezeTimer = countDown(mFreezeTimer);
         }
     }
 
