@@ -24,7 +24,7 @@ static int nodeCallBack(J3DJoint* i_joint, int param_1) {
 
         if (jnt_no == swpr_p->mKaitenJntID) {
             cMtx_copy(model_p->getAnmMtx(jnt_no), mDoMtx_stack_c::get());
-            mDoMtx_stack_c::YrotM(swpr_p->field_0x82c);
+            mDoMtx_stack_c::YrotM((s16)swpr_p->field_0x82c);
             model_p->setAnmMtx(jnt_no, mDoMtx_stack_c::get());
             mDoMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
         }
@@ -165,7 +165,7 @@ void daObjSwPr_c::switchCtrl() {
 
     if (mRotateSpeed == 0) {
         fopAcM_offSwitch(this, sw);
-    } else if (cLib_calcTimer(&mSwDelayTimer) == 0) {
+    } else if ((mSwDelayTimer = countDown(mSwDelayTimer)) == 0.0f) {
         fopAcM_onSwitch(this, sw);
     }
 }
@@ -173,7 +173,7 @@ void daObjSwPr_c::switchCtrl() {
 void daObjSwPr_c::execute_type_boomerang() {
     bool tg_hit = mCyl1.ChkTgHit();
 
-    field_0x82c += mRotateSpeed;
+    field_0x82c = wrapAngle(field_0x82c + mRotateSpeed * DELTA_TIME);
 #ifdef PLATFORM_PC
     cLib_chaseAngleS(&mRotateSpeed, 0, PPC_DIV(mRotateInitSpeed, mRotateTime));
 #else
@@ -234,10 +234,10 @@ void daObjSwPr_c::execute_type_wind() {
                 mRotateInitSpeed = 7000;
                 var_r29 = 1;
 
-                field_0x834++;
-                if (field_0x834 == 20) {
+                field_0x834 += DELTA_TIME;
+                if (passedThisTick(field_0x834, 20.0f)) {
                     fopAcM_onSwitch(this, sw);
-                } else if (field_0x834 == 25) {
+                } else if (passedThisTick(field_0x834, 25.0f)) {
                     fopAcM_offSwitch(this, sw);
                 }
             }
@@ -263,12 +263,12 @@ void daObjSwPr_c::execute_type_wind() {
                 }
             }
         }
-    } else if (mSwOffDelayTimer != 0 && cLib_calcTimer(&mSwOffDelayTimer) == 0) {
+    } else if (mSwOffDelayTimer != 0.0f && (mSwOffDelayTimer = countDown(mSwOffDelayTimer)) == 0.0f) {
         fopAcM_offSwitch(this, sw);
     }
 
     cLib_addCalcAngleS(&mRotateSpeed, target_speed, 30, 100, 50);
-    field_0x82c += mRotateSpeed;
+    field_0x82c = wrapAngle(field_0x82c + mRotateSpeed * DELTA_TIME);
 
     setBaseMtx();
 
