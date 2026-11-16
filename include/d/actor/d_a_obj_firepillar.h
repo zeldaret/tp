@@ -59,7 +59,7 @@ private:
     /* 0x948 */ Vec field_0x948;
     /* 0x954 */ cM3dGCpsS field_0x954;
     /* 0x970 */ u8 mAction;
-    /* 0x972 */ u16 mActionTimer;
+    /* 0x972 */ f32 mActionTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjFPillar_c) == 0x974);
