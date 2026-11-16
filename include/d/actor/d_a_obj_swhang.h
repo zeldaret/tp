@@ -92,11 +92,11 @@ private:
     /* 0x770 */ cXyz mHangPos;
     /* 0x77C */ u8 mHangPlayer;
     /* 0x77D */ u8 field_0x77d;
-    /* 0x77E */ u8 field_0x77e;
+    /* 0x77E */ f32 field_0x77e;
     /* 0x780 */ u16 mFlags;
     /* 0x784 */ f32 field_0x784;
     /* 0x788 */ f32 field_0x788;
-    /* 0x78C */ s16 field_0x78c;
+    /* 0x78C */ f32 field_0x78c;
 };
 
 STATIC_ASSERT(sizeof(daObjSwHang_c) == 0x790);

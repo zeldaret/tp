@@ -3837,7 +3837,7 @@ public:
     const cXyz& getHsSubChainRootPos() const { return field_0x3810; }
     const csXyz& getHsAngle() const { return field_0x316c; }
 
-    s16 getHookshotStopTime() const { return field_0x3026; }
+    f32 getHookshotStopTime() const { return mHookStopTimer; }
     bool getHookshotLeft() const { return field_0x3020 == 0; }
 
     static u16 getBallModelIdx() { return 0x25; }
@@ -4318,6 +4318,9 @@ public:
     cXyz mKandelaarSwayDir;
     cXyz mKandelaarSwayFlamePos;
     f32 mKandelaarOilLoss;
+    f32 mHookStopTimer;
+    f32 mHookReadyTimer;
+    f32 mHookFlyTimer;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

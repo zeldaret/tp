@@ -324,7 +324,7 @@ void daObjSwHang_c::checkDownSw() {
 }
 
 void daObjSwHang_c::init_modeOffWait() {
-    field_0x77e = 10;
+    field_0x77e = 10.0f;
     mMode = MODE_OFF_WAIT;
 }
 
@@ -337,9 +337,10 @@ void daObjSwHang_c::modeOffWait() {
                           dComIfGp_checkPlayerStatus1(0, 0x10000)))
     {
         if (checkDown()) {
-            field_0x77e = 0;
+            field_0x77e = 0.0f;
         }
-        if (cLib_calcTimer(&field_0x77e) == 0) {
+        field_0x77e = countDown(field_0x77e);
+        if (field_0x77e == 0.0f) {
             if (mHangLength == 0.0f) {
                 if (mType == TYPE_2 || mType == TYPE_2 ||
                     mType == TYPE_2)
@@ -349,8 +350,8 @@ void daObjSwHang_c::modeOffWait() {
                     fopAcM_seStart(this, Z2SE_OBJ_BURASW_ON, 0);
                 }
             }
-            field_0x784 += gravity;
-            mHangLength += field_0x784;
+            field_0x784 += gravity * DELTA_TIME;
+            mHangLength += field_0x784 * DELTA_TIME;
             if (mHangLength > l_pull_length[mType]) {
                 field_0x784 *= -0.6f;
                 mHangLength = l_pull_length[mType];
@@ -366,17 +367,17 @@ void daObjSwHang_c::modeOffWait() {
     } else {
         if (checkFlag(2)) {
             if (flags == 0) {
-                field_0x78c = 0;
+                field_0x78c = 0.0f;
                 field_0x788 = 15.0f;
             }
-            mHangLength = (s16)(field_0x788 * cM_ssin(field_0x78c * 4500));
-            field_0x78c++;
+            mHangLength = (s16)(field_0x788 * cM_ssin((s16)field_0x78c));
+            field_0x78c = wrapAngle(field_0x78c + 4500.0f * DELTA_TIME);
             cLib_addCalc0(&field_0x788, 0.05f, 1.0f);
         } else {
             if (getKind() == 1) {
                 gravity = -7.0f;
-                field_0x784 += gravity;
-                mHangLength += field_0x784;
+                field_0x784 += gravity * DELTA_TIME;
+                mHangLength += field_0x784 * DELTA_TIME;
                 if (mHangLength < 0.0f) {
                     field_0x784 *= -0.3f;
                     mHangLength = 0.0f;
@@ -426,8 +427,8 @@ void daObjSwHang_c::modeOnWait() {
             }
         }
         gravity = -7.0f;
-        field_0x784 += gravity;
-        mHangLength += field_0x784;
+        field_0x784 += gravity * DELTA_TIME;
+        mHangLength += field_0x784 * DELTA_TIME;
         if (mHangLength < 0.0f) {
             field_0x784 *= -0.3f;
             mHangLength = 0.0f;
