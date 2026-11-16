@@ -68,9 +68,9 @@ private:
     /* 0x50 */ f32 field_0x50;
     /* 0x54 */ u32 mOpenMsgId;
     /* 0x58 */ bool field_0x58;
-    /* 0x5A */ s16 field_0x5a;
+    /* 0x5A */ f32 field_0x5a;
     /* 0x5C */ s16 field_0x5c;
-    /* 0x5E */ s16 mKeyWaitTimer;
+    /* 0x5E */ f32 mKeyWaitTimer;
     /* 0x60 */ u8 mStatus;
     /* 0x61 */ u8 mSelCursor;
     /* 0x62 */ u8 field_0x62;

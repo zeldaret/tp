@@ -563,13 +563,13 @@ bool dMsgScrn3Select_c::selAnimeMove(u8 i_selNum, u8 param_1, bool param_2) {
 
     (this->*process[mProcess])();
 
-    mBpkFrame++;
+    mBpkFrame += DELTA_TIME;
     if (mBpkFrame >= mpAnmBpk->getFrameMax()) {
         mBpkFrame -= mpAnmBpk->getFrameMax();
     }
     mpAnmBpk->setFrame(mBpkFrame);
 
-    mBtkFrame++;
+    mBtkFrame += DELTA_TIME;
     if (mBtkFrame >= mpAnmBtk->getFrameMax()) {
         mBtkFrame -= mpAnmBtk->getFrameMax();
     }
@@ -632,13 +632,13 @@ bool dMsgScrn3Select_c::selAnimeEnd() {
 
     (this->*process[mProcess])();
 
-    mBpkFrame++;
+    mBpkFrame += DELTA_TIME;
     if (mBpkFrame >= mpAnmBpk->getFrameMax()) {
         mBpkFrame -= mpAnmBpk->getFrameMax();
     }
     mpAnmBpk->setFrame(mBpkFrame);
 
-    mBtkFrame++;
+    mBtkFrame += DELTA_TIME;
     if (mBtkFrame >= mpAnmBtk->getFrameMax()) {
         mBtkFrame -= mpAnmBtk->getFrameMax();
     }
@@ -721,7 +721,7 @@ void dMsgScrn3Select_c::open1Proc() {
 void dMsgScrn3Select_c::open2Proc() {
     f32 sel_anm_frame[3] = {204.0f, 304.0f, 404.0f};
 
-    mBckFrame++;
+    cLib_chaseF(&mBckFrame, 199.0f, 1.0f);
     mpSelectCursor->setAlphaRate(1.0f);
 
     if (mBckFrame >= 199.0f) {
@@ -743,7 +743,7 @@ void dMsgScrn3Select_c::open2Proc() {
 }
 
 void dMsgScrn3Select_c::waitProc() {
-    mSelWaitTimer++;
+    mSelWaitTimer += DELTA_TIME;
 
     if (mSelWaitTimer > g_MsgObject_HIO_c.mSelWaitFrame) {
         mProcess = PROC_SELECT_e;
@@ -846,7 +846,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 303.0f;
                 } else {
-                    mBckFrame++;
+                    cLib_chaseF(&mBckFrame, 303.0f, 1.0f);
                 }
 
                 selectAnimeTransform(0);
@@ -858,7 +858,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 403.0f;
                 } else {
-                    mBckFrame++;
+                    cLib_chaseF(&mBckFrame, 403.0f, 1.0f);
                 }
 
                 selectAnimeTransform(0);
@@ -873,7 +873,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 300.0f;
                 } else {
-                    mBckFrame--;
+                    cLib_chaseF(&mBckFrame, 300.0f, 1.0f);
                 }
 
                 selectAnimeTransform(1);
@@ -885,7 +885,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 403.0f;
                 } else {
-                    mBckFrame++;
+                    cLib_chaseF(&mBckFrame, 403.0f, 1.0f);
                 }
 
                 selectAnimeTransform(1);
@@ -900,7 +900,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 400.0f;
                 } else {
-                    mBckFrame--;
+                    cLib_chaseF(&mBckFrame, 400.0f, 1.0f);
                 }
 
                 selectAnimeTransform(2);
@@ -912,7 +912,7 @@ void dMsgScrn3Select_c::changeProc() {
                 if (field_0x108 != 0) {
                     mBckFrame = 300.0f;
                 } else {
-                    mBckFrame--;
+                    cLib_chaseF(&mBckFrame, 300.0f, 1.0f);
                 }
 
                 selectAnimeTransform(2);
@@ -928,7 +928,7 @@ void dMsgScrn3Select_c::changeProc() {
 
 void dMsgScrn3Select_c::closeProc() {
     mpSelectCursor->setAlphaRate(0.0f);
-    mBckFrame--;
+    cLib_chaseF(&mBckFrame, 190.0f, 1.0f);
 
     for (int i = 0; i < 3; i++) {
         f32 scale_x = mpSel_c[i]->getPanePtr()->getScaleX();

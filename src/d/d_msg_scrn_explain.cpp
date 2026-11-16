@@ -458,7 +458,7 @@ void dMsgScrnExplain_c::open_init() {
 }
 
 void dMsgScrnExplain_c::open_proc() {
-    field_0x5a++;
+    field_0x5a += DELTA_TIME;
     if (field_0x5a >= 5) {
         field_0x5a = 5;
         if (field_0x64 == 1 || field_0x64 == 2) {
@@ -484,7 +484,7 @@ void dMsgScrnExplain_c::move_init() {
 
 void dMsgScrnExplain_c::move_proc() {
     if (mKeyWaitTimer > 0) {
-        mKeyWaitTimer--;
+        mKeyWaitTimer = countDown(mKeyWaitTimer);
         return;
     }
 
@@ -560,7 +560,7 @@ void dMsgScrnExplain_c::move_select_init() {
 
 void dMsgScrnExplain_c::move_select_proc() {
     if (mKeyWaitTimer > 0) {
-        mKeyWaitTimer--;
+        mKeyWaitTimer = countDown(mKeyWaitTimer);
     } else {
         mpStick->checkTrigger();
 
@@ -640,7 +640,7 @@ void dMsgScrnExplain_c::close_proc() {
         iVar1 = true;
     }
 
-    field_0x5a--;
+    field_0x5a -= DELTA_TIME;
     if (field_0x5a <= 0) {
         field_0x5a = 0;
         if (iVar1) {

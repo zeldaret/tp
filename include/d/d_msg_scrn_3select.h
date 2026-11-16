@@ -86,7 +86,7 @@ private:
     /* 0x100 */ f32 mBaseWidth;
     /* 0x104 */ f32 mWidth;
     /* 0x108 */ u8 field_0x108;
-    /* 0x10A */ s16 mSelWaitTimer;
+    /* 0x10A */ f32 mSelWaitTimer;
     /* 0x10C */ s16 field_0x10c;
     /* 0x10E */ u8 mSelNo;
     /* 0x10F */ u8 mLastSelNo;
