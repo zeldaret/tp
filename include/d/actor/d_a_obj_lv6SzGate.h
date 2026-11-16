@@ -52,7 +52,7 @@ private:
     /* 0x5B0 */ mDoExt_brkAnm field_0x5b0;
     /* 0x5C8 */ mDoExt_btkAnm field_0x5c8;
     /* 0x5E0 */ u8 mMode;
-    /* 0x5E1 */ u8 field_0x5e1;
+    /* 0x5E1 */ f32 field_0x5e1;
     /* 0x5E2 */ u8 field_0x5e2;
     /* 0x5E3 */ u8 field_0x5e3;
     /* 0x5E4 */ f32 field_0x5e4;

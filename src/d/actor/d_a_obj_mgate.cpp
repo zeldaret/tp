@@ -148,7 +148,10 @@ static u8 const lit_3752[4] = {
 
 int daObjMGate_c::Execute(Mtx** param_0) {
     daPy_py_c* player_p = dComIfGp_getLinkPlayer();
-    mCounter++;
+    mCounter += DELTA_TIME;
+    if (mCounter >= 4096.0f) {
+        mCounter -= 4096.0f;
+    }
 
     if (player_p->checkFrontRollCrash()) {
         cXyz check_area_posA;
@@ -189,8 +192,8 @@ int daObjMGate_c::Execute(Mtx** param_0) {
     *param_0 = &mBgMtx;
     setBaseMtx();
 
-    mGateAngle.y = mGateSwingMultiplier * cM_ssin(mCounter * 4000);
-    mGateKeyAngle = mGateKeySwingMultiplier * cM_ssin(mCounter * 6000);
+    mGateAngle.y = mGateSwingMultiplier * cM_ssin((int)(mCounter * 4000.0f));
+    mGateKeyAngle = mGateKeySwingMultiplier * cM_ssin((int)(mCounter * 6000.0f));
     cLib_addCalc0(&mGateSwingMultiplier, 0.1f, 20.0f);
     cLib_addCalc0(&mGateKeySwingMultiplier, 0.07f, 20.0f);
     return 1;

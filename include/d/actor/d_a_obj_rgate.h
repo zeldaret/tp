@@ -60,14 +60,14 @@ public:
     /* 0xB78 */ u8 field_0xB78[0xB90 - 0xB78];
     /* 0xB90 */ f32 field_0xb90;
     /* 0xB94 */ f32 field_0xb94;
-    /* 0xB98 */ int mCounter;
+    /* 0xB98 */ f32 mCounter;
     /* 0xB9C */ s16 mGateLMove;
     /* 0xB9E */ s16 mGateRMove;
     /* 0xBA0 */ u8 mAction;
     /* 0xBA1 */ u8 mMapToolID;
     /* 0xBA2 */ s16 mEventID;
     /* 0xBA4 */ int mStaffID;
-    /* 0xBA8 */ u8 mTimer;
+    /* 0xBA8 */ f32 mTimer;
     /* 0xBA9 */ bool mCreatedSmokeEff;
     /* 0xBAA */ s16 field_0xbaa;
     /* 0xBAC */ s16 field_0xbac;

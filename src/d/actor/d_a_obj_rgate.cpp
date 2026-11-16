@@ -161,7 +161,7 @@ void daObjRgate_c::setBaseMtx() {
         mDoMtx_stack_c::multVec(&sp60, &sp60);
         sp54 = field_0xbb4;
 
-        s16 var_r29 = field_0xbb0 * cM_scos(mCounter * 3000);
+        s16 var_r29 = field_0xbb0 * cM_scos((s16)(int)(mCounter * 3000.0f));
         cLib_addCalc(&field_0xbb0, 0.0f, 0.05f, 50.0f, 5.0f);
 
         mDoMtx_stack_c::transS(current.pos);
@@ -185,11 +185,11 @@ void daObjRgate_c::setBaseMtx() {
                 mDoMtx_stack_c::XrotM(-field_0xbaa);
                 mpKeyModel->setBaseTRMtx(mDoMtx_stack_c::get());
             } else {
-                field_0xbe4 += -2.5f;
+                field_0xbe4 += -2.5f * DELTA_TIME;
                 if (field_0xbe4 < -20.0f) {
                     field_0xbe4 = -20.0f;
                 }
-                mEffPos.y += field_0xbe4;
+                mEffPos.y += field_0xbe4 * DELTA_TIME;
 
                 cXyz sp6C(current.pos.x, current.pos.y + 50.0f, current.pos.z);
                 if (fopAcM_gc_c::gndCheck(&sp6C) && fopAcM_gc_c::getGroundY() > mEffPos.y) {
@@ -657,7 +657,7 @@ void daObjRgate_c::action_typeA() {
             mGateRMove = -1500;
         }
 
-        mGateLAngle += mGateLMove;
+        mGateLAngle += (s16)(mGateLMove * DELTA_TIME);
         if (mGateLAngle > 0x4000) {
             mGateLAngle = 0x4000;
             mGateLMove *= -0.7f;
@@ -668,7 +668,7 @@ void daObjRgate_c::action_typeA() {
             mGateLMove *= -0.7f;
         }
 
-        mGateRAngle += mGateRMove;
+        mGateRAngle += (s16)(mGateRMove * DELTA_TIME);
         if (mGateRAngle > 0x4000) {
             mGateRAngle = 0x4000;
             mGateRMove *= -0.7f;
@@ -711,13 +711,13 @@ void daObjRgate_c::action_typeA() {
             }
         }
 
-        mGateLAngle = field_0xb90 * cM_ssin(mCounter * 4000);
-        mGateRAngle = field_0xb94 * -cM_ssin(mCounter * 4000);
+        mGateLAngle = field_0xb90 * cM_ssin((s16)(int)(mCounter * 4000.0f));
+        mGateRAngle = field_0xb94 * -cM_ssin((s16)(int)(mCounter * 4000.0f));
         cLib_addCalc0(&field_0xb90, 0.1f, 20.0f);
         cLib_addCalc0(&field_0xb94, 0.1f, 20.0f);
 
-        field_0xbac -= 0x160;
-        field_0xbaa += field_0xbac;
+        field_0xbac -= (s16)(0x160 * DELTA_TIME);
+        field_0xbaa += (s16)(field_0xbac * DELTA_TIME);
         if (field_0xbaa >= 0) {
             return;
         }
@@ -770,7 +770,7 @@ void daObjRgate_c::demoProc() {
             if (timer_p == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *timer_p;
+                mTimer = (u8)*timer_p;
             }
             break;
         }
@@ -783,7 +783,7 @@ void daObjRgate_c::demoProc() {
 
     switch (demo_action) {
     case DEMO_ACT_WAIT:
-        if (cLib_calcTimer(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffID);
         }
         break;
@@ -811,7 +811,10 @@ int daObjRgate_c::getDemoAction() {
 int daObjRgate_c::Execute(Mtx** param_0) {
     event_proc_call();
     action();
-    mCounter++;
+    mCounter += DELTA_TIME;
+    if (mCounter >= 65536.0f) {
+        mCounter -= 65536.0f;
+    }
 
     *param_0 = &mBgMtx;
     setBaseMtx();

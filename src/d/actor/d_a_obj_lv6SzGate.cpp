@@ -146,7 +146,7 @@ void daLv6SzGate_c::init_modeOpenWait0() {
 
 void daLv6SzGate_c::modeOpenWait0() {
     if (field_0x5e1 != 0) {
-        --field_0x5e1;
+        field_0x5e1 = countDown(field_0x5e1);
     } else {
         init_modeOpenWait();
     }

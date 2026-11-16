@@ -49,7 +49,7 @@ private:
     /* 0x5BA */ csXyz mGateAngle;
     /* 0x5C0 */ f32 mGateKeySwingMultiplier;
     /* 0x5C4 */ f32 mGateSwingMultiplier;
-    /* 0x5C8 */ int mCounter;
+    /* 0x5C8 */ f32 mCounter;
     /* 0x5CC */ s16 mGateKeyAngle;
 };
 

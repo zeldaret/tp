@@ -35,7 +35,7 @@ public:
     /* 0x5A0 */ int field_0x5a0;
     /* 0x5A4 */ f32 mDistance;
     /* 0x5A8 */ f32 mLastFrame;
-    /* 0x5AC */ u16 field_0x5ac;
+    /* 0x5AC */ f32 field_0x5ac;
     /* 0x5AE */ s16 mEvtId;
     /* 0x5B0 */ bool field_0x5b0;
     /* 0x5B1 */ bool field_0x5b1;
