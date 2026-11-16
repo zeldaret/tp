@@ -842,13 +842,13 @@ void dMeter2_c::moveOxygen() {
 
     if (mMaxOxygen != dComIfGp_getMaxOxygen()) {
         if (mMaxOxygen < dComIfGp_getMaxOxygen()) {
-            mMaxOxygen += 50;
+            mMaxOxygen += (int)(50.0f * DELTA_TIME);
             if (mMaxOxygen > dComIfGp_getMaxOxygen()) {
                 mMaxOxygen = dComIfGp_getMaxOxygen();
             }
             draw_oxygen = true;
         } else if (mMaxOxygen > dComIfGp_getMaxOxygen()) {
-            mMaxOxygen -= 50;
+            mMaxOxygen -= (int)(50.0f * DELTA_TIME);
             if (mMaxOxygen < dComIfGp_getMaxOxygen()) {
                 mMaxOxygen = dComIfGp_getMaxOxygen();
             }
@@ -858,14 +858,14 @@ void dMeter2_c::moveOxygen() {
 
     if (mNowOxygen != dComIfGp_getOxygen()) {
         if (mNowOxygen < dComIfGp_getOxygen()) {
-            mNowOxygen += 50;
+            mNowOxygen += (int)(50.0f * DELTA_TIME);
             if (mNowOxygen > dComIfGp_getOxygen()) {
                 mNowOxygen = dComIfGp_getOxygen();
             }
 
             draw_oxygen = true;
         } else if (mNowOxygen > dComIfGp_getOxygen()) {
-            mNowOxygen -= 50;
+            mNowOxygen -= (int)(50.0f * DELTA_TIME);
             if (mNowOxygen < dComIfGp_getOxygen()) {
                 mNowOxygen = dComIfGp_getOxygen();
             }
