@@ -305,8 +305,8 @@ private:
     /* 0x208 */ int mRoomCursor;
     /* 0x20C */ int mStayStageNo;
     /* 0x210 */ s16 field_0x210;
-    /* 0x212 */ s16 mDisplayFrame;
-    /* 0x214 */ s16 mZoomLevel;
+    /* 0x212 */ f32 mDisplayFrame;
+    /* 0x214 */ f32 mZoomLevel;
     /* 0x216 */ u16 mAllTitleName;
     /* 0x218 */ u16 mTitleName[8];
     /* 0x228 */ u16 mAreaName[20];

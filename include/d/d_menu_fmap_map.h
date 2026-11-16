@@ -184,7 +184,11 @@ public:
     void setRendering(dMenu_Fmap_world_data_c*, int, f32, f32, f32, f32);
 
     f32 getRateWithFrameCount(int param_0) {
-        return (f32)(g_Counter.mCounter0 % param_0) / (f32)param_0;
+        f32 count = fmodf(g_Counter.mCounter0Dt, (f32)param_0);
+        if (count < 0.0f) {
+            count += param_0;
+        }
+        return count / (f32)param_0;
     }
 
     bool isDrawEnable() {
@@ -224,7 +228,7 @@ public:
     /* 0xDC */ int mStageCursor;
     /* 0xE0 */ int mLastStageCursor;
     /* 0xE4 */ u8 mRegionCursor;
-    /* 0xE5 */ u8 mFlashTimer;
+    /* 0xE5 */ f32 mFlashTimer;
     /* 0xE8 */ u8* mp_roomList;
     /* 0xEC */ int m_roomListNumber;
 
