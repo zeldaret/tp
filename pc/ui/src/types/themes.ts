@@ -15,12 +15,27 @@ export type TTheme = {
   packed: boolean;
 };
 
+export enum EThemesHeadAction {
+  Reload = 0,
+  OpenFolder = 1,
+}
+
+export enum EThemesZone {
+  Head = "head",
+  List = "list",
+}
+
 export type TThemes = {
   themes: TTheme[] | null;
   select: (id: string) => void;
+  reload: () => void;
+  openFolder: () => void;
 };
 
 export type TThemesLayout = {
+  head: TBox;
+  headActions: TBox;
+  summary: TBox;
   list: TBox;
   listBody: TBox;
   preview: TBox;
@@ -28,4 +43,8 @@ export type TThemesLayout = {
   rowHeight: number;
   rowFont: number;
   rowGap: number;
+  buttonHeight: number;
+  headButtonWidth: number;
+  buttonGap: number;
+  buttonFont: number;
 };

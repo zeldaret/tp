@@ -1,19 +1,22 @@
+import type { TRowButton } from "@/types/buttons";
 import type { TMod, TModsLayout } from "@/types/mods";
 import { useUiScale } from "@/hooks";
-import { FrameButton } from "@/components/buttons/FrameButton";
+import { ButtonRow } from "@/components/buttons/ButtonRow";
 import "./modsHead.css";
+
+const headButtons: readonly TRowButton[] = [{ label: "Reload Mods" }, { label: "Open Mods Folder" }];
 
 export interface IModsHeadProps {
   layout: TModsLayout;
   mods: readonly TMod[];
-  focused: boolean;
-  onHover: () => void;
-  onOpenFolder: () => void;
+  focus: number | null;
+  onFocus: (action: number) => void;
+  onPress: (action: number) => void;
 }
 
-export function ModsHead({ layout, mods, focused, onHover, onOpenFolder }: IModsHeadProps) {
+export function ModsHead({ layout, mods, focus, onFocus, onPress }: IModsHeadProps) {
   const { px } = useUiScale();
-  const { summary, folder } = layout;
+  const { summary, headActions } = layout;
   const font = px(18);
   const dot = Math.max(4, px(7));
   const enabled = mods.filter((mod) => mod.enabled).length;
@@ -29,17 +32,17 @@ export function ModsHead({ layout, mods, focused, onHover, onOpenFolder }: IMods
           {`${enabled} ENABLED`}
         </text>
       </box>
-      <box className="modsHeadFolder" style={{ left: folder.left, top: folder.top }}>
-        <FrameButton
-          width={folder.width}
-          height={folder.height}
-          font={layout.buttonFont}
-          label="Open Mods Folder"
-          selected={focused}
-          onHover={onHover}
-          onPress={onOpenFolder}
-        />
-      </box>
+      <ButtonRow
+        box={headActions}
+        buttons={headButtons}
+        buttonWidth={layout.headButtonWidth}
+        height={headActions.height}
+        gap={layout.buttonGap}
+        font={layout.buttonFont}
+        focus={focus}
+        onFocus={onFocus}
+        onPress={onPress}
+      />
     </>
   );
 }

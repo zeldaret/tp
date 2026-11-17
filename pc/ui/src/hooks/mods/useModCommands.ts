@@ -15,10 +15,15 @@ export function useModCommands(showToast: TShowToast): TModCommands {
     showToast("Opened the mods folder");
   };
 
+  const reload = (): void => {
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.ModsRescan });
+    showToast("Mods reloaded", EToastTone.Success);
+  };
+
   const toggle = (mod: TMod): void => {
     sound.click();
     bridge.dispatch({ type: EDispatchType.ModEnable, id: mod.id, enabled: !mod.enabled });
-    showToast(`${mod.name} ${mod.enabled ? "disabled" : "enabled"}`, mod.enabled ? EToastTone.Info : EToastTone.Success);
   };
 
   const move = (mod: TMod, index: number): void => {
@@ -30,5 +35,5 @@ export function useModCommands(showToast: TShowToast): TModCommands {
     showToast(`${mod.name} moved to position ${index + 1}`, EToastTone.Success);
   };
 
-  return { openFolder, toggle, move, placed };
+  return { openFolder, reload, toggle, move, placed };
 }

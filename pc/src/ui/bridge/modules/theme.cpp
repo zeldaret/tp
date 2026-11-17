@@ -47,11 +47,16 @@ namespace cr::ui::bridge {
             Themes() {
                 answer("themes/list", &Themes::list);
                 on("themes/select", &Themes::select);
+                on("themes/rescan", &Themes::rescan);
             }
 
         private:
             static Json list(const Json &) {
                 return describeAll();
+            }
+
+            void rescan(const Json &) {
+                emit({{"type", "themes/changed"}, {"themes", describeAll()}});
             }
 
             void select(const Json &message) {

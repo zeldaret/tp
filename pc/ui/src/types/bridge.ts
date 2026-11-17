@@ -22,6 +22,7 @@ export enum EDispatchType {
   SaveDelete = "save/delete",
   ModEnable = "mod/enable",
   ModMove = "mod/move",
+  ModsRescan = "mods/rescan",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
@@ -34,6 +35,7 @@ export enum EDispatchType {
   TexturePackEnable = "texturepacks/pack-enable",
   TexturePackMove = "texturepacks/move",
   ThemeSelect = "themes/select",
+  ThemesRescan = "themes/rescan",
 }
 
 export enum ETrack {
@@ -125,6 +127,7 @@ export type TCommand =
   | { type: EDispatchType.SaveDelete; file: string }
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
   | { type: EDispatchType.ModMove; id: string; index: number }
+  | { type: EDispatchType.ModsRescan }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
@@ -137,6 +140,7 @@ export type TCommand =
   | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
   | { type: EDispatchType.TexturePackMove; id: string; index: number }
   | { type: EDispatchType.ThemeSelect; id: string }
+  | { type: EDispatchType.ThemesRescan }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =

@@ -25,9 +25,15 @@ export enum EModsZone {
   List = "list",
 }
 
+export enum EModsHeadAction {
+  Reload = 0,
+  OpenFolder = 1,
+}
+
 export type TModsLayout = {
   content: TBox;
   summary: TBox;
+  headActions: TBox;
   folder: TBox;
   list: TBox;
   listBody: TBox;
@@ -37,12 +43,15 @@ export type TModsLayout = {
   rowGap: number;
   rowFont: number;
   buttonHeight: number;
+  headButtonWidth: number;
+  buttonGap: number;
   buttonFont: number;
   smallFont: number;
 };
 
 export type TModCommands = {
   openFolder: () => void;
+  reload: () => void;
   toggle: (mod: TMod) => void;
   move: (mod: TMod, index: number) => void;
   placed: (mod: TMod, index: number) => void;
@@ -52,13 +61,15 @@ export type TModsFocus = {
   mods: TMod[];
   zone: EModsZone;
   index: number;
+  button: number;
   mod: TMod | undefined;
   picked: TMod | null;
   moving: boolean;
   canMove: boolean;
-  focusZone: (zone: EModsZone) => void;
+  focusZone: (zone: EModsZone, action?: number) => void;
   focusRow: (index: number) => void;
   toggle: (index: number) => void;
+  runHeadAction: (action: number) => void;
   shift: (delta: number) => void;
   toggleMove: () => void;
   cancelMove: () => void;

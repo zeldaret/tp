@@ -1,14 +1,16 @@
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
-import { EModsZone } from "@/types/mods";
+import { EModsHeadAction, EModsZone } from "@/types/mods";
 import type { TMod, TModCommands, TModsFocus } from "@/types/mods";
 import { useUiSound } from "@/hooks";
 import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
 
+const headButtonCount = 2;
+
 function modsZones(modCount: number): TZone<EModsZone>[] {
   return [
-    { id: EModsZone.Head, count: 1, down: EModsZone.List },
+    { id: EModsZone.Head, count: headButtonCount, down: EModsZone.List },
     { id: EModsZone.List, count: Math.max(1, modCount), vertical: true, up: EModsZone.Head },
   ];
 }
@@ -21,10 +23,11 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   const zones = useZoneFocus(modsZones(mods.length), EModsZone.List);
   const index = picked ? move.index : zones.indexOf(EModsZone.List);
   const mod = mods[index];
+  const button = zones.index;
   const canMove = mods.length > 1;
 
-  const focusZone = (zone: EModsZone): void => {
-    if (!picked) zones.focus(zone);
+  const focusZone = (zone: EModsZone, next?: number): void => {
+    if (!picked) zones.focus(zone, next);
   };
 
   const focusRow = (row: number): void => {
@@ -87,8 +90,13 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     if (move.dragging) drop();
   };
 
+  const runHeadAction = (action: number): void => {
+    if (action === EModsHeadAction.Reload) commands.reload();
+    else commands.openFolder();
+  };
+
   const confirm = (): void => {
-    if (zones.zone === EModsZone.Head) commands.openFolder();
+    if (zones.zone === EModsZone.Head) runHeadAction(button);
     else if (mod) toggle(index);
     else commands.openFolder();
   };
@@ -115,6 +123,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     mods,
     zone: zones.zone,
     index,
+    button,
     mod,
     picked,
     moving: picked !== null && !move.dragging,
@@ -122,6 +131,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     focusZone,
     focusRow,
     toggle,
+    runHeadAction,
     shift,
     toggleMove,
     cancelMove,

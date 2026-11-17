@@ -41,7 +41,7 @@ export function ModsTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTab
   const [toast, showToast] = useToast();
   const commands = useModCommands(showToast);
   const focus = useModsFocus(source, commands);
-  const { mods, zone, index, mod, picked } = focus;
+  const { mods, zone, index, button, mod, picked } = focus;
 
   useMenuKeys(true, (key) => {
     if (!picked && key === EMenuKey.Prev) onSwitchTab(-1);
@@ -55,9 +55,9 @@ export function ModsTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTab
       <ModsHead
         layout={layout}
         mods={mods}
-        focused={zone === EModsZone.Head}
-        onHover={() => focus.focusZone(EModsZone.Head)}
-        onOpenFolder={commands.openFolder}
+        focus={zone === EModsZone.Head ? button : null}
+        onFocus={(next) => focus.focusZone(EModsZone.Head, next)}
+        onPress={focus.runHeadAction}
       />
       {source && (
         <InstalledList

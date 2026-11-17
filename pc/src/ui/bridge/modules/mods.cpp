@@ -53,6 +53,7 @@ namespace cr::ui::bridge {
                 answer("mods/list", &Mods::list);
                 on("mod/enable", &Mods::enable);
                 on("mod/move", &Mods::move);
+                on("mods/rescan", &Mods::rescan);
                 subscription_ = mod::subscribeChanged([this] { changed_ = true; });
             }
 
@@ -75,6 +76,10 @@ namespace cr::ui::bridge {
 
             static void enable(const Json &message) {
                 mod::requestSetEnabled(message.value("id", ""), message.value("enabled", true));
+            }
+
+            static void rescan(const Json &) {
+                mod::requestReload();
             }
 
             static void move(const Json &message) {
