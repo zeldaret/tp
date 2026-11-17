@@ -44,9 +44,9 @@ static int move_calc(ep_class* i_this, ep_hahen_s* hahen_s) {
     cXyz local_11c;
 
     hahen_s->field_0x10 = hahen_s->field_0x4;
-    hahen_s->field_0x4 += hahen_s->field_0x1c;
+    hahen_s->field_0x4 += hahen_s->field_0x1c * DELTA_TIME;
 
-    hahen_s->field_0x1c.y -= 5.0f;
+    hahen_s->field_0x1c.y -= 5.0f * DELTA_TIME;
     if (hahen_s->field_0x1c.y < -90.0f) {
         hahen_s->field_0x1c.y = -90.0f;
     }
@@ -93,9 +93,9 @@ static int move_calc(ep_class* i_this, ep_hahen_s* hahen_s) {
         }
 
         if (hahen_s->field_0x97 == 1) {
-            hahen_s->field_0x28.y += hahen_s->field_0x92;
+            hahen_s->field_0x28.y += (s16)(hahen_s->field_0x92 * DELTA_TIME);
             if (hahen_s->field_0x90 != 0) {
-                hahen_s->field_0x28.z += hahen_s->field_0x90;
+                hahen_s->field_0x28.z += (s16)(hahen_s->field_0x90 * DELTA_TIME);
             } else {
                 cLib_addCalcAngleS2(&hahen_s->field_0x28.z, 0, 1, sVar9);
             }
@@ -114,7 +114,7 @@ static int move_calc(ep_class* i_this, ep_hahen_s* hahen_s) {
                 hahen_s->field_0x1c.x *= -0.5f;
                 hahen_s->field_0x1c.z *= -0.5f;
                 hahen_s->field_0x1c.y = 0.0f;
-                hahen_s->field_0x4 += hahen_s->field_0x1c;
+                hahen_s->field_0x4 += hahen_s->field_0x1c * DELTA_TIME;
                 hahen_s->field_0x98 = 5;
                 rv = 2;
 
@@ -134,7 +134,7 @@ static int move_calc(ep_class* i_this, ep_hahen_s* hahen_s) {
         hahen_s->field_0x4.y = hahen_s->field_0x34;
         hahen_s->field_0x1c.x *= 0.5f;
         hahen_s->field_0x1c.z *= 0.5f;
-        hahen_s->field_0x94 = cM_rndF(65536.0f);
+        hahen_s->field_0x94 = (s16)(int)cM_rndF(65536.0f);
         rv = 3;
 
         f32 my_float = 0.7f;
@@ -160,9 +160,9 @@ static void hahen_water(ep_class* i_this, ep_hahen_s* hahen_s) {
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
     cXyz local_98, unused_xyz_1;
     dBgS_LinChk dStack_8c;
-    hahen_s->field_0x94++;
+    hahen_s->field_0x94 = wrapAngle(hahen_s->field_0x94 + DELTA_TIME);
     if (hahen_s->field_0x98) {
-        hahen_s->field_0x98--;
+        hahen_s->field_0x98 = countDown(hahen_s->field_0x98);
     }
 
     f32 x = hahen_s->field_0x4.x - player->current.pos.x;
@@ -179,15 +179,15 @@ static void hahen_water(ep_class* i_this, ep_hahen_s* hahen_s) {
         MtxPosition(&local_98, &hahen_s->field_0x1c);
     }
 
-    hahen_s->field_0x4 += hahen_s->field_0x1c;
+    hahen_s->field_0x4 += hahen_s->field_0x1c * DELTA_TIME;
     hahen_s->field_0x1c.y = 0.0f;
     hahen_s->field_0x4.y = hahen_s->field_0x34;
-    hahen_s->field_0x1c.x *= 0.95f;
-    hahen_s->field_0x1c.z *= 0.95f;
-    hahen_s->field_0x28.y += hahen_s->field_0x92;
+    hahen_s->field_0x1c.x *= powf(0.95f, DELTA_TIME);
+    hahen_s->field_0x1c.z *= powf(0.95f, DELTA_TIME);
+    hahen_s->field_0x28.y += (s16)(hahen_s->field_0x92 * DELTA_TIME);
     cLib_addCalcAngleS2(&hahen_s->field_0x92, 0, 1, 0x28);
 
-    cLib_addCalcAngleS2(&hahen_s->field_0x28.z, (200.0f * cM_ssin(hahen_s->field_0x94 * 0x708)), 1, 0x800);
+    cLib_addCalcAngleS2(&hahen_s->field_0x28.z, (200.0f * cM_ssin((int)(hahen_s->field_0x94 * 0x708))), 1, 0x800);
     cLib_addCalcAngleS2(&hahen_s->field_0x28.x, 0, 4, 0x1000);
 
     if (hahen_s->field_0x98 == 0) {
@@ -255,7 +255,7 @@ static void hahen_carry(ep_class* i_this, ep_hahen_s* hahen_s) {
 static void hahen_cast(ep_class* i_this, ep_hahen_s* hahen_s) {
     cXyz local_1c, local_28;
 
-    hahen_s->field_0x28.x += 0x1450;
+    hahen_s->field_0x28.x += (s16)(0x1450 * DELTA_TIME);
 
     cMtx_YrotS(*calc_mtx, hahen_s->field_0x28.y);
     local_1c.x = 0.0f;
@@ -316,7 +316,7 @@ static void hahen_move(ep_class* i_this) {
     for (int i = 0; i < 6; i++, epHahenS++) {
         if (epHahenS->field_0x97) {
             if (epHahenS->field_0x98) {
-                --epHahenS->field_0x98;
+                epHahenS->field_0x98 = countDown(epHahenS->field_0x98);
             }
 
             if (i_this->field_0xa79 == 3) {
@@ -514,7 +514,7 @@ static void ep_move(ep_class* i_this) {
                     0, 0.0f);
             }
 
-            if (i_this->field_0x5ce == 1 && i_this->field_0x60a != 0xff) {
+            if (reachedThisTick(i_this->field_0x5ce, 1.0f) && i_this->field_0x60a != 0xff) {
                 dComIfGs_offSwitch(i_this->field_0x60a, fopAcM_GetRoomNo(a_this));
             }
 
@@ -592,13 +592,13 @@ static void ep_move(ep_class* i_this) {
 
             i_this->mBaseEmitter->setDirection(cStack_40);
 
-            if (i_this->field_0xa50 == 1) {
+            if (reachedThisTick(i_this->field_0xa50, 1.0f)) {
                 i_this->mBaseEmitter->becomeInvalidEmitter();
                 i_this->mBaseEmitter = NULL;
             }
         }
 
-        i_this->field_0xa50--;
+        i_this->field_0xa50 = countDown(i_this->field_0xa50);
     }
 
     return;
@@ -652,7 +652,7 @@ static int daEp_Execute(ep_class* i_this) {
     i_this->field_0x601 = 0;
     i_this->field_0x602 = 0;
     if (i_this->field_0x640) {
-        i_this->field_0x640--;
+        i_this->field_0x640 = countDown(i_this->field_0x640);
     }
 
     if (i_this->mpModel) {
@@ -678,29 +678,29 @@ static int daEp_Execute(ep_class* i_this) {
 
     for (int i = 0; i < 3; i++) {
         if (i_this->field_0x5c8[i]) {
-            i_this->field_0x5c8[i]--;
+            i_this->field_0x5c8[i] = countDown(i_this->field_0x5c8[i]);
         }
     }
 
     if (i_this->field_0x5ce && i_this->field_0x5ce < 10000) {
-        i_this->field_0x5ce--;
+        i_this->field_0x5ce = countDown(i_this->field_0x5ce);
     }
 
     if (!dComIfGp_event_runCheck() && i_this->field_0xa5b != 0) {
-        i_this->field_0xa5b--;
+        i_this->field_0xa5b = countDown(i_this->field_0xa5b);
     }
 
     if (!i_this->field_0x5c8[0]) {
-        i_this->field_0x5c8[0] = cM_rndF(5.0f);
+        i_this->field_0x5c8[0] = (s16)cM_rndF(5.0f);
         i_this->field_0x5c4 = cM_rndF(4.0f) + 8.0f;
     }
 
     if (!i_this->field_0x5c8[1]) {
         if (i_this->field_0xa50) {
-            i_this->field_0x5c8[1] = cM_rndF(5.0f);
+            i_this->field_0x5c8[1] = (s16)cM_rndF(5.0f);
             i_this->field_0x5bc = cM_rndF(0.2f) + 0.55f;
         } else {
-            i_this->field_0x5c8[1] = cM_rndF(6.0f) + 3.0f;
+            i_this->field_0x5c8[1] = (s16)(cM_rndF(6.0f) + 3.0f);
             i_this->field_0x5bc = cM_rndF(0.075f) + 0.75f;
         }
     }

@@ -160,7 +160,7 @@ void daLv2Candle_c::lightInit() {
     mLightPos = mTorchPos;
     mLightPos.y += 10.0f;
     mAnmStage = 0;
-    mAnmTimer = l_HIO.mAnmTimers[mAnmStage];
+    mAnmTimer = l_HIO.mAnmTimers[mAnmStage] + 1;
     if (mLightType != 0) {
         mLight.mPosition = mLightPos;
         mLight.mColor.r = l_HIO.mColor1R;
@@ -191,14 +191,13 @@ void daLv2Candle_c::pointLightProc() {
                                     1.0f, l_HIO.mAnmMaxStep, 0.0001f);
             mLight.mPow = l_HIO.mPow * mIntensity;
             if (delta == 0.0f) {
-                if (mAnmTimer == 0) {
+                mAnmTimer = countDown(mAnmTimer);
+                if (mAnmTimer == 0.0f) {
                     mAnmStage++;
                     if (mAnmStage > 5) {
                         mAnmStage = 0;
                     }
-                    mAnmTimer = l_HIO.mAnmTimers[mAnmStage];
-                } else {
-                    mAnmTimer--;
+                    mAnmTimer = l_HIO.mAnmTimers[mAnmStage] + 1;
                 }
             }
         }
@@ -209,14 +208,13 @@ void daLv2Candle_c::pointLightProc() {
                 f32 delta = cLib_addCalc(&mIntensity, l_HIO.mAnmIntensity[mAnmStage],
                                          1.0f, l_HIO.mAnmMaxStep, 0.0001f);
                 if (delta == 0.0f) {
-                    if (mAnmTimer == 0) {
+                    mAnmTimer = countDown(mAnmTimer);
+                    if (mAnmTimer == 0.0f) {
                         mAnmStage++;
                         if (mAnmStage > 5) {
                             mAnmStage = 0;
                         }
-                        mAnmTimer = l_HIO.mAnmTimers[mAnmStage];
-                    } else {
-                        mAnmTimer--;
+                        mAnmTimer = l_HIO.mAnmTimers[mAnmStage] + 1;
                     }
                 }
             } else {
@@ -234,7 +232,7 @@ void daLv2Candle_c::pointLightProc() {
 int daLv2Candle_c::Execute() {
     if (mSw == 0xff) {
         if (mTimer != 0) {
-            mTimer--;
+            mTimer = countDown(mTimer);
             if (mTimer == 0) {
                 mIsLit = true;
                 mCyl.SetAtMtrl(dCcD_MTRL_FIRE);

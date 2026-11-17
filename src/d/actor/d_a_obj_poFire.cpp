@@ -228,7 +228,7 @@ void daPoFire_c::modeWait() {
         eventInfo.onCondition(dEvtCnd_40_e);
     }
     current.pos.y = unk5D4 + l_HIO.mWaitVertRange * cM_ssin(cM_deg2s(unk5D8 * l_HIO.mWaitPeriod));
-    unk5D8 += l_HIO.mWaitVertSpeed;
+    unk5D8 += l_HIO.mWaitVertSpeed * DELTA_TIME;
 }
 
 void daPoFire_c::init_modeWaitSetEffect() {
@@ -279,7 +279,7 @@ void daPoFire_c::modeMoveOut() {
     unk5E8 = 1.0f + cM_ssin(cM_deg2s(unk5EC * l_HIO.mMovePeriod1));
     f32 temp_f31 = cLib_addCalcPos(&current.pos, mpTagPoFire->current.pos, 1.0f,
                                    l_HIO.mMoveSpeed * unk5E8, 0.5f);
-    unk5EC += l_HIO.mMoveSwingSpeed1;
+    unk5EC += l_HIO.mMoveSwingSpeed1 * DELTA_TIME;
     if (temp_f31 < 100.0f) {
         cLib_addCalc(&unk608, 0.0f, 0.5f, 0.2f, 0.01f);
     } else {
@@ -287,7 +287,7 @@ void daPoFire_c::modeMoveOut() {
     }
     unk5F8.x = l_HIO.mMoveSwingRange * unk608 * cM_ssin(cM_deg2s(unk5F0 * l_HIO.mMovePeriod2));
     unk5F8.y = l_HIO.mMoveSwingRange * unk608 * cM_ssin(cM_deg2s(unk5F0 * l_HIO.mMovePeriod2));
-    unk5F0 += l_HIO.mMoveSwingSpeed2;
+    unk5F0 += l_HIO.mMoveSwingSpeed2 * DELTA_TIME;
     if (0.0f == temp_f31) {
         mpTagPoFire->setFireFlag(1);
         mMoveEnd = true;
@@ -306,7 +306,7 @@ void daPoFire_c::modeMove() {
     unk5E8 = 1.0f + cM_ssin(cM_deg2s(unk5EC * l_HIO.mMovePeriod1));
     f32 temp_f31 = cLib_addCalcPos(&current.pos, mpPoCandle->getFirePos(), 1.0f,
                                    l_HIO.mMoveSpeed * unk5E8, 0.5f);
-    unk5EC += l_HIO.mMoveSwingSpeed1;
+    unk5EC += l_HIO.mMoveSwingSpeed1 * DELTA_TIME;
     if (temp_f31 < 100.0f) {
         cLib_addCalc(&unk608, 0.0f, 0.5f, 0.2f, 0.01f);
     } else {
@@ -314,7 +314,7 @@ void daPoFire_c::modeMove() {
     }
     unk5F8.x = l_HIO.mMoveSwingRange * unk608 * cM_ssin(cM_deg2s(unk5F0 * l_HIO.mMovePeriod2));
     unk5F8.y = l_HIO.mMoveSwingRange * unk608 * cM_ssin(cM_deg2s(unk5F0 * l_HIO.mMovePeriod2));
-    unk5F0 += l_HIO.mMoveSwingSpeed2;
+    unk5F0 += l_HIO.mMoveSwingSpeed2 * DELTA_TIME;
     if (0.0f == temp_f31) {
         unk5F8.x = 0.0f;
         unk5F8.y = 0.0f;
@@ -331,7 +331,7 @@ void daPoFire_c::init_modeMoveWait() {
 
 void daPoFire_c::modeMoveWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         return;
     }
     unk5C4 = 0;

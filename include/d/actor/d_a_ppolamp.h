@@ -29,10 +29,10 @@ private:
     /* 0x574 */ J3DModel* mModel1;
     /* 0x578 */ J3DModel* mModel2;
     /* 0x57C */ mDoExt_bckAnm mBck;
-    /* 0x598 */ int field_0x598;
+    /* 0x598 */ f32 field_0x598;
     /* 0x59C */ s8 field_0x59c;
     /* 0x59E */ s16 field_0x59e;
-    /* 0x5A0 */ u8 mSwingTimer;
+    /* 0x5A0 */ f32 mSwingTimer;
     /* 0x5A4 */ f32 field_0x5a4;
     /* 0x5A8 */ f32 field_0x5a8;
 };

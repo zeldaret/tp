@@ -38,7 +38,7 @@ public:
     /* 0x5CF */ u8 field_0x5cf;
     /* 0x5D0 */ cXyz mParticleOffset;
     /* 0x5DC */ s16 field_0x5dc;
-    /* 0x5DE */ s16 field_0x5de;
+    /* 0x5DE */ f32 field_0x5de;
 };
 
 STATIC_ASSERT(sizeof(daZraFreeze_c) == 0x5E0);

@@ -46,13 +46,13 @@ private:
     /* 0x6F8 */ u8 mSw;
     /* 0x6F9 */ bool mIsLit;
     /* 0x6FA */ u8 mIsSwitch;
-    /* 0x6FB */ u8 mTimer;
+    /* 0x6FB */ f32 mTimer;
     /* 0x6FC */ u8 mSwType;
     /* 0x6FD */ u8 mModelType;
     /* 0x6FE */ u8 mLightAnm;
     /* 0x700 */ cXyz mLightPos;
     /* 0x70C */ u8 mLightType;
-    /* 0x70D */ u8 mAnmTimer;
+    /* 0x70D */ f32 mAnmTimer;
     /* 0x70E */ u8 mAnmStage;
     /* 0x710 */ f32 mIntensity;
     /* 0x714 */ LIGHT_INFLUENCE mLight;

@@ -153,7 +153,7 @@ int daItemKantera_c::actionWait() {
     bg_check();
     if (mAcch.ChkGroundHit()) {
         cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
         if (speedF < 1.0f) {
             speedF = 0.0f;
         }

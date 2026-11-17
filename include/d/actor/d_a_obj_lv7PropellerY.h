@@ -49,10 +49,11 @@ public:
     /* 0x5B2 */ s8 field_0x5b2;
     /* 0x5B4 */ s16 field_0x5b4;
     /* 0x5B6 */ s16 field_0x5b6;
-    /* 0x5B8 */ u8 mTimer;
+    /* 0x5B8 */ f32 mTimer;
     /* 0x5BC */ f32 field_0x5bc;
     /* 0x5C0 */ f32 field_0x5c0;
     /* 0x5C4 */ f32 field_0x5c4;
+    f32 mAngleY;
 };
 
 STATIC_ASSERT(sizeof(daPropY_c) == 0x5c8);
