@@ -4,9 +4,7 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
-#include <rapidjson/document.h>
-#include <rapidjson/prettywriter.h>
-#include <rapidjson/stringbuffer.h>
+#include <nlohmann/json.hpp>
 
 #include <petrichor/petrichor_version.hpp>
 #include <rainfall/render/texture/texture_pack.h>
@@ -292,11 +290,11 @@ namespace cr::mod::registry {
             return false;
         }
 
-        std::string jsonString(const rapidjson::Value &object, const char *key) {
-            const auto it = object.FindMember(key);
-            if (it == object.MemberEnd() || !it->value.IsString())
+        std::string jsonString(const nlohmann::json &object, const char *key) {
+            const auto it = object.find(key);
+            if (it == object.end() || !it->is_string())
                 return {};
-            return std::string(it->value.GetString(), it->value.GetStringLength());
+            return it->get<std::string>();
         }
 
         ManifestStatus readManifestFields(const fs::path &dir, ManifestFields &out) {
@@ -308,9 +306,8 @@ namespace cr::mod::registry {
                     return ManifestStatus::Missing;
             }
 
-            rapidjson::Document doc;
-            doc.Parse(content.data(), content.size());
-            if (doc.HasParseError() || !doc.IsObject())
+            const nlohmann::json doc = nlohmann::json::parse(content, nullptr, false);
+            if (!doc.is_object())
                 return ManifestStatus::Invalid;
 
             out.id = jsonString(doc, "id");
@@ -327,11 +324,11 @@ namespace cr::mod::registry {
             out.engineVersion = jsonString(doc, "engineVersion");
 
             const auto parseDeps = [&](const char *key) {
-                const auto it = doc.FindMember(key);
-                if (it != doc.MemberEnd() && it->value.IsArray()) {
-                    for (const auto &elem: it->value.GetArray()) {
-                        if (elem.IsString())
-                            out.dependencies.emplace_back(elem.GetString(), elem.GetStringLength());
+                const auto it = doc.find(key);
+                if (it != doc.end() && it->is_array()) {
+                    for (const auto &elem: *it) {
+                        if (elem.is_string())
+                            out.dependencies.push_back(elem.get<std::string>());
                     }
                 }
             };
@@ -484,9 +481,8 @@ namespace cr::mod::registry {
         if (!readFile(statePath(), content))
             return;
 
-        rapidjson::Document doc;
-        doc.Parse(content.data(), content.size());
-        if (doc.HasParseError() || !doc.IsObject()) {
+        const nlohmann::json doc = nlohmann::json::parse(content, nullptr, false);
+        if (!doc.is_object()) {
             fs::path badPath = statePath();
             badPath += ".bad";
             std::error_code ec;
@@ -500,45 +496,31 @@ namespace cr::mod::registry {
             return;
         }
 
-        const auto mods = doc.FindMember("mods");
-        if (mods == doc.MemberEnd() || !mods->value.IsObject())
+        const auto mods = doc.find("mods");
+        if (mods == doc.end() || !mods->is_object())
             return;
 
-        for (const auto &member: mods->value.GetObject()) {
-            if (!member.value.IsObject())
+        for (const auto &[id, value]: mods->items()) {
+            if (!value.is_object())
                 continue;
             StoredState state;
-            const auto enabled = member.value.FindMember("enabled");
-            if (enabled != member.value.MemberEnd() && enabled->value.IsBool())
-                state.enabled = enabled->value.GetBool();
-            const auto loadOrder = member.value.FindMember("loadOrder");
-            if (loadOrder != member.value.MemberEnd() && loadOrder->value.IsInt())
-                state.loadOrder = (std::max)(0, loadOrder->value.GetInt());
-            sStored[std::string(member.name.GetString(), member.name.GetStringLength())] = state;
+            const auto enabled = value.find("enabled");
+            if (enabled != value.end() && enabled->is_boolean())
+                state.enabled = enabled->get<bool>();
+            const auto loadOrder = value.find("loadOrder");
+            if (loadOrder != value.end() && loadOrder->is_number_integer())
+                state.loadOrder = (std::max)(0, loadOrder->get<int>());
+            sStored[id] = state;
         }
     }
 
     bool saveState() {
-        rapidjson::StringBuffer buffer;
-        rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
-        writer.StartObject();
-        writer.Key("version");
-        writer.Int(kStateVersion);
-        writer.Key("mods");
-        writer.StartObject();
-        for (const auto &[id, state]: sStored) {
-            writer.Key(id.data(), static_cast<rapidjson::SizeType>(id.size()));
-            writer.StartObject();
-            writer.Key("enabled");
-            writer.Bool(state.enabled);
-            writer.Key("loadOrder");
-            writer.Int(state.loadOrder);
-            writer.EndObject();
-        }
-        writer.EndObject();
-        writer.EndObject();
+        nlohmann::json mods = nlohmann::json::object();
+        for (const auto &[id, state]: sStored)
+            mods[id] = {{"enabled", state.enabled}, {"loadOrder", state.loadOrder}};
+        const nlohmann::json doc = {{"version", kStateVersion}, {"mods", std::move(mods)}};
 
-        std::string content(buffer.GetString(), buffer.GetSize());
+        std::string content = doc.dump(4, ' ', false, nlohmann::json::error_handler_t::replace);
         content += '\n';
         return writeAtomically(statePath(), content);
     }

@@ -40,10 +40,10 @@ set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
 if(CR_UI_CREACT OR CR_MODDING)
     CPMAddPackage(
-        NAME rapidjson
-        GITHUB_REPOSITORY Tencent/rapidjson
-        GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
-        DOWNLOAD_ONLY YES
+        NAME nlohmann_json
+        GITHUB_REPOSITORY nlohmann/json
+        VERSION 3.12.0
+        OPTIONS "JSON_BuildTests OFF" "JSON_Install OFF"
     )
 endif()
 
