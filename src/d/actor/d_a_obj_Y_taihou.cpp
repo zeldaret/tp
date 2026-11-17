@@ -163,9 +163,9 @@ void daObjYtaihou_c::setMtx() {
     }
     int iVar1 = abs(home.angle.z % 0x1999) - 0xccc;
     f32 my_val = 59.0f - l_wheelMinR / cM_scos(iVar1);
-    speedF += speed.y;
-    speed.y *= 0.6f;
-    speed.y -= speedF * 0.4f;
+    speedF += speed.y * DELTA_TIME;
+    speed.y *= powf(0.6f, DELTA_TIME);
+    speed.y -= speedF * 0.4f * DELTA_TIME;
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y - my_val, current.pos.z);
     mDoMtx_stack_c::YrotM(shape_angle.y);
     mDoMtx_stack_c::transM(0.0f, 0.0f, speedF);
@@ -176,7 +176,7 @@ void daObjYtaihou_c::rotateCheck() {
     if (shape_angle.y != current.angle.z) {
         cLib_chaseAngleS(&current.angle.x, 0xbe, 5);
         if (cLib_chaseAngleS(&shape_angle.y, current.angle.z, current.angle.x)) {
-            field_0x772 = 0;
+            field_0x772 = 0.0f;
             daPy_getLinkPlayerActorClass()->offPushPullKeep();
             field_0x774 = -1;
             fopAcM_seStartCurrent(this, Z2SE_OBJ_CANNON_STOP, 0);
@@ -195,8 +195,8 @@ void daObjYtaihou_c::rotateCheck() {
             }
         }
     } else if (mAddAngle == 0 || mAddAngle != mOldAddAngle) {
-        field_0x772 = 0;
-    } else if (mStartBomb == 0 && ++field_0x772 > 10) {
+        field_0x772 = 0.0f;
+    } else if (mStartBomb == 0.0f && (field_0x772 += DELTA_TIME) > 10.0f) {
         // FIXME: Order of registers in add statement:
         int temp = field_0x775;
         temp = mAddAngle + temp;
@@ -216,7 +216,7 @@ static const Vec l_shotOffset = {0.0f, 130.0f, -100.0f};
 static const Vec l_shotSmokeOffset = {0.0f, 0.0f, 0.0f};
 
 void daObjYtaihou_c::shotCheck() {
-    if (mStartBomb == 0) {
+    if (mStartBomb == 0.0f) {
         f32 player_dist = fopAcM_searchPlayerDistanceY(this);
         daPy_py_c *player_actor = daPy_getLinkPlayerActorClass();
         if (55.0f < player_dist && player_dist < 95.0f && fopAcM_searchPlayerDistanceXZ(this) < 150.0f) {
@@ -236,7 +236,7 @@ void daObjYtaihou_c::shotCheck() {
                 }
             }
         }
-    } else if (mStartBomb < 0) {
+    } else if (mStartBomb < 0.0f) {
         int event = getEvent(field_0x775);
         if (mIronBallId != 0xffffffff && event != 0xff) {
             orderEvent(event, 0xff, 1);
@@ -244,8 +244,8 @@ void daObjYtaihou_c::shotCheck() {
             eventStart();
         }
     } else {
-        if (cLib_calcTimer(&mStartBomb)) {
-            if (mStartBomb > 4) {
+        if ((mStartBomb = countDown(mStartBomb)) != 0.0f) {
+            if (mStartBomb > 4.0f) {
                 static cXyz l_effectScale(1.8f, 1.8f, 1.8f);
                 cXyz my_vec_0;
                 cMtx_multVec(mMtx, &l_hibanaOffset, &my_vec_0);
@@ -256,7 +256,7 @@ void daObjYtaihou_c::shotCheck() {
                                                      NULL, &l_effectScale, 0xff, NULL, -1,
                                                      NULL, NULL, NULL);
                 fopAcM_seStartCurrentLevel(this, Z2SE_OBJ_BOMB_IGNITION, 0);
-            } else if (mStartBomb == 4) {
+            } else if (reachedThisTick(mStartBomb, 4.0f)) {
                 daObjCarry_c* pCarry = (daObjCarry_c*) fopAcM_SearchByID(mIronBallId);
                 if (pCarry) {
                     cXyz my_vec_0;
@@ -286,7 +286,7 @@ void daObjYtaihou_c::shotCheck() {
 }
 
 bool daObjYtaihou_c::eventStart() {
-    mStartBomb = 0x5a;
+    mStartBomb = 90.0f;
     return true;
 }
 

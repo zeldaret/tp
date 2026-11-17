@@ -148,10 +148,10 @@ static void bg_fix(obj_gm_class* i_this) {
     cXyz sp28, sp34;
 
     if (i_this->field_0x630 > 0.1f) {
-        i_this->field_0x634 = i_this->field_0x630 * cM_ssin(i_this->field_0x640 * tim[i_this->mType]);
-        i_this->field_0x638 = i_this->field_0x630 * cM_ssin(i_this->field_0x640 * (tim[i_this->mType] + 100));
+        i_this->field_0x634 = i_this->field_0x630 * cM_ssin((s16)(int)(i_this->field_0x640 * tim[i_this->mType]));
+        i_this->field_0x638 = i_this->field_0x630 * cM_ssin((s16)(int)(i_this->field_0x640 * (tim[i_this->mType] + 100)));
         cLib_addCalc0(&i_this->field_0x630, 0.05f, 0.1f);
-        i_this->field_0x640++;
+        i_this->field_0x640 = wrapAngle(i_this->field_0x640 + DELTA_TIME);
     } else {
         i_this->field_0x640 = 0;
     }
@@ -307,16 +307,16 @@ static void swing(obj_gm_class* i_this) {
             // fallthrough
         case 1:
             i_this->field_0x648 = TREG_F(6) + 10000.0f;
-            a_this->current.angle.x = i_this->field_0x63c * cM_ssin(i_this->field_0x640);
-            a_this->current.angle.z = i_this->field_0x63e * cM_ssin(i_this->field_0x642);
+            a_this->current.angle.x = i_this->field_0x63c * cM_ssin((s16)i_this->field_0x640);
+            a_this->current.angle.z = i_this->field_0x63e * cM_ssin((s16)i_this->field_0x642);
             sp40.x = i_this->field_0x62c;
             if (sp40.x > 1500.0f) {
                 sp40.x = 1500.0f;
             }
 
             s16 sVar2 = 2000.0f - sp40.x;
-            i_this->field_0x640 += sVar2;
-            i_this->field_0x642 += sVar2;
+            i_this->field_0x640 = wrapAngle(i_this->field_0x640 + sVar2 * DELTA_TIME);
+            i_this->field_0x642 = wrapAngle(i_this->field_0x642 + sVar2 * DELTA_TIME);
             cLib_addCalcAngleS2(&i_this->field_0x63c, 0, 32, YREG_S(3) + 3);
             cLib_addCalcAngleS2(&i_this->field_0x63e, 0, 32, YREG_S(3) + 3);
             MtxTrans(i_this->field_0x614[0].x, i_this->field_0x614[0].y, i_this->field_0x614[0].z, 0);
@@ -336,7 +336,9 @@ static void swing(obj_gm_class* i_this) {
             sp40.set(0.0f, 0.0f, 0.0f);
             sp4c = a_this->current.pos;
             MtxPosition(&sp40, &a_this->current.pos);
-            a_this->speed = a_this->current.pos - sp4c;
+            if (DELTA_TIME > 0.0f) {
+                a_this->speed = (a_this->current.pos - sp4c) / DELTA_TIME;
+            }
 
             if (i_this->mType < 5) {
                 i_this->mSph.SetC(a_this->current.pos);
@@ -396,10 +398,10 @@ static void drop(obj_gm_class* i_this) {
     sp38.y = 0.0f;
     sp38.z = a_this->speedF * i_this->field_0x728;
     MtxPosition(&sp38, &sp44);
-    a_this->current.pos.x += sp44.x;
-    a_this->current.pos.z += sp44.z;
-    a_this->current.pos.y += a_this->speed.y;
-    a_this->speed.y -= 5.0f;
+    a_this->current.pos.x += sp44.x * DELTA_TIME;
+    a_this->current.pos.z += sp44.z * DELTA_TIME;
+    a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+    a_this->speed.y -= 5.0f * DELTA_TIME;
     a_this->current.pos.y -= obj_size[i_this->mType];
     a_this->old.pos.y -= obj_size[i_this->mType];
     f32 speedY = a_this->speed.y;
@@ -450,7 +452,7 @@ static void drop(obj_gm_class* i_this) {
     }
 
     if (i_this->field_0x726 != 0) {
-        i_this->field_0x722 += (int)(a_this->speedF * i_this->field_0x728 * spin_sp[i_this->mType]);
+        i_this->field_0x722 += (int)(a_this->speedF * i_this->field_0x728 * spin_sp[i_this->mType] * DELTA_TIME);
     }
 
     MtxTrans(a_this->current.pos.x, a_this->current.pos.y, a_this->current.pos.z, 0);
@@ -498,7 +500,7 @@ static void action(obj_gm_class* i_this) {
     }
 
     if (bVar1) {
-        s16 target = i_this->field_0x648 * cM_ssin(i_this->field_0x608 * neg[i_this->mType]);
+        s16 target = i_this->field_0x648 * cM_ssin((s16)(int)(i_this->field_0x608 * neg[i_this->mType]));
         cLib_addCalc2(&i_this->field_0x648, NREG_F(8) + 2000.0f, 0.05f, TREG_F(5) + 10.0f);
         cLib_addCalcAngleS2(&i_this->field_0x64c[0], target, 16, 200);
     }
@@ -551,15 +553,15 @@ static int daObj_Gm_Execute(obj_gm_class* i_this) {
         }
     }
 
-    i_this->field_0x608++;
+    i_this->field_0x608 = wrapAngle(i_this->field_0x608 + DELTA_TIME);
 
     if (i_this->field_0x948 != 0) {
-        i_this->field_0x948--;
+        i_this->field_0x948 = countDown(i_this->field_0x948);
     }
 
     for (int i = 0; i < 2; i++) {
         if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
+            i_this->mTimers[i] = countDown(i_this->mTimers[i]);
         }
     }
 
@@ -703,7 +705,7 @@ static cPhs_Step daObj_Gm_Create(fopAc_ac_c* a_this) {
         i_this->mBgc.Set(fopAcM_GetPosition_p(a_this), fopAcM_GetOldPosition_p(a_this), a_this, 1, &i_this->mAcchCir, fopAcM_GetSpeed_p(a_this), NULL, NULL);
         i_this->mAcchCir.SetWall(50.0f, obj_size[i_this->mType]);
         
-        i_this->field_0x608 = cM_rndF(65536.0f);
+        i_this->field_0x608 = (s16)(int)cM_rndF(65536.0f);
 
         daObj_Gm_Execute(i_this);
 

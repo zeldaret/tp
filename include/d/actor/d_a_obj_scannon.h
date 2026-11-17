@@ -96,9 +96,9 @@ private:
     /* 0x5F4 */ mDoExt_btkAnm* mpPtlBtk;
     /* 0x5F8 */ f32 mGroundY;
     /* 0x5FC */ u32 mShadowKey;
-    /* 0x600 */ int mTimer;
+    /* 0x600 */ f32 mTimer;
     /* 0x604 */ int mStaffId;
-    /* 0x608 */ int mDemoFinishTimer;
+    /* 0x608 */ f32 mDemoFinishTimer;
     /* 0x60C */ int mLayerNo;
     /* 0x610 */ s16 mEvtIdx;
     /* 0x612 */ u16 mHeadJointNo;
