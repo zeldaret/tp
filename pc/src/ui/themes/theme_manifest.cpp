@@ -10,6 +10,10 @@ CR_FILENAME_LOGGER();
 #include <fstream>
 #include <system_error>
 
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 namespace cr::ui::themes {
     namespace {
         namespace fs = std::filesystem;
@@ -153,9 +157,19 @@ namespace cr::ui::themes {
         theme.version = jsonString(manifest, "version");
         theme.description = jsonString(manifest, "description");
         theme.preview = readPreview(manifest, theme.id);
+        theme.root = root;
+
+        if (!theme.preview.empty()) {
+            const fs::path previewFile = root / pathFromUtf8(theme.preview);
+            int w = 0, h = 0, comp = 0;
+            if (stbi_info(previewFile.string().c_str(), &w, &h, &comp) && w > 0 && h > 0) {
+                theme.previewWidth = w;
+                theme.previewHeight = h;
+            }
+        }
+
         theme.tracks = readAudioTable(manifest, "tracks", theme.id);
         theme.sounds = readAudioTable(manifest, "sounds", theme.id);
-        theme.root = root;
         return theme;
     }
 }

@@ -141,11 +141,24 @@ export function ThemesTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksT
           }
         </List>
       </Panel>
-      {focused?.previewUrl && (
-        <box className="themesTabPreview" style={{ left: layout.preview.left, top: layout.preview.top, width: layout.preview.width, height: layout.preview.height }}>
-          <image key={focused.id} className="themesTabPreviewImage" src={focused.previewUrl} style={{ width: layout.preview.width, height: layout.preview.height }} />
-        </box>
-      )}
+      {focused?.previewUrl && (() => {
+        const pw = focused.previewWidth && focused.previewWidth > 0 ? focused.previewWidth : 1;
+        const ph = focused.previewHeight && focused.previewHeight > 0 ? focused.previewHeight : 1;
+        const pad = ui.px(24);
+        const maxW = Math.max(1, layout.preview.width - pad);
+        const maxH = Math.max(1, layout.preview.height - pad);
+        let imgW = maxW;
+        let imgH = imgW * (ph / pw);
+        if (imgH > maxH) {
+          imgH = maxH;
+          imgW = imgH * (pw / ph);
+        }
+        return (
+          <box className="themesTabPreview" style={{ left: layout.preview.left, top: layout.preview.top, width: layout.preview.width, height: layout.preview.height }}>
+            <image key={focused.id} className="themesTabPreviewImage" src={focused.previewUrl} style={{ width: imgW, height: imgH }} />
+          </box>
+        );
+      })()}
       {focused && <ThemeDetail box={layout.detail} theme={focused} />}
       <Toast toast={toast} />
     </ModsPacksFrame>

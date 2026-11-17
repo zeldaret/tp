@@ -28,6 +28,8 @@ namespace cr::ui::bridge {
                 {"description", theme.description},
                 {"preview", theme.preview},
                 {"previewUrl", previewUrl(theme)},
+                {"previewWidth", theme.previewWidth},
+                {"previewHeight", theme.previewHeight},
                 {"active", theme.id == themes::activeId()},
                 {"selected", theme.id == ::Config::game.ui_theme.value},
                 {"builtIn", theme.builtIn},

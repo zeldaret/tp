@@ -32,6 +32,8 @@ namespace cr::ui::themes {
         std::string version;
         std::string description;
         std::string preview;
+        int previewWidth = 0;
+        int previewHeight = 0;
         std::string bridge;
         AudioTable tracks;
         AudioTable sounds;

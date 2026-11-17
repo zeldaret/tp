@@ -9,6 +9,8 @@ export type TTheme = {
   description: string;
   preview: string;
   previewUrl: string;
+  previewWidth?: number;
+  previewHeight?: number;
   active: boolean;
   selected: boolean;
   builtIn: boolean;

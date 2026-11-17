@@ -27,6 +27,8 @@
 .themesTabPreview {
   position: absolute;
   display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border-width: 1px;
   border-style: solid;
@@ -37,7 +39,4 @@
 }
 
 .themesTabPreviewImage {
-  position: absolute;
-  top: 0;
-  left: 0;
 }
