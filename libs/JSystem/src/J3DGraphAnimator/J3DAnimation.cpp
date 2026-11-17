@@ -2,7 +2,9 @@
 
 #include "JSystem/J3DGraphAnimator/J3DAnimation.h"
 #include "JSystem/J3DGraphAnimator/J3DModelData.h"
+#if PLATFORM_PC
 #include "JSystem/J3DGraphAnimator/J3DJoint.h"
+#endif
 #include "JSystem/J3DGraphBase/J3DStruct.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -216,10 +218,12 @@ J3DAnmTransform::J3DAnmTransform(s16 frameMax, f32* pScaleData, s16* pRotData, f
 }
 
 void J3DAnmTransformFull::getTransform(u16 jointNo, J3DTransformInfo* pTransform) const {
+#if PLATFORM_PC
     if (jointNo >= field_0x1e) {
         *pTransform = J3DMtxCalc::getJoint()->getTransformInfo();
         return;
     }
+#endif
 
     J3D_ASSERT_RANGE(317, jointNo >= 0 && jointNo < field_0x1e);
     J3D_ASSERT_NULLPTR(318, pTransform != NULL);
@@ -311,10 +315,12 @@ void J3DAnmTransformFull::getTransform(u16 jointNo, J3DTransformInfo* pTransform
 }
 
 void J3DAnmTransformFullWithLerp::getTransform(u16 jointNo, J3DTransformInfo* pTransform) const {
+#if PLATFORM_PC
     if (jointNo >= field_0x1e) {
         *pTransform = J3DMtxCalc::getJoint()->getTransformInfo();
         return;
     }
+#endif
 
     J3D_ASSERT_RANGE(421, jointNo >= 0 && jointNo < field_0x1e);
     J3D_ASSERT_NULLPTR(422, pTransform != NULL);
@@ -620,10 +626,12 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
 }
 
 void J3DAnmTransformKey::calcTransform(f32 frame, u16 jointNo, J3DTransformInfo* pTransform) const {
+#if PLATFORM_PC
     if (jointNo >= field_0x1e) {
         *pTransform = J3DMtxCalc::getJoint()->getTransformInfo();
         return;
     }
+#endif
 
     J3D_ASSERT_RANGE(829, jointNo >= 0 && jointNo < field_0x1e);
     J3D_ASSERT_NULLPTR(830, pTransform != NULL);
