@@ -5,6 +5,7 @@ import { ERoute } from "@/types/router";
 import { useUiSound } from "@/hooks";
 import { useMenuMusic } from "@/hooks/mainMenu";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
+import { OverlayLayout } from "@/layouts/overlay/OverlayLayout";
 import { useRouter } from "@/router/routerContext";
 import { ModsTab } from "@/parts/mods/ModsTab";
 import { modsPacksTabs } from "@/parts/modsPacks/modsPacksTabs";
@@ -15,8 +16,9 @@ export function ModsPacks() {
   const router = useRouter();
   const sound = useUiSound();
   const [tab, setTab] = useState(EModsPacksTab.Mods);
+  const fromPause = router.from === ERoute.Pause;
 
-  useMenuMusic(false);
+  useMenuMusic(false, !fromPause);
 
   const selectTab = (next: EModsPacksTab): void => {
     if (next === tab) return;
@@ -31,15 +33,19 @@ export function ModsPacks() {
     onSwitchTab: (delta) => selectTab((tab + delta + modsPacksTabs.length) % modsPacksTabs.length),
     onExit: () => {
       sound.click();
-      router.replace(ERoute.MainMenu);
+      router.replace(fromPause ? ERoute.Pause : ERoute.MainMenu);
     },
   };
 
-  return (
-    <MenuLayout intro={false}>
+  const body = (
+    <>
       {tab === EModsPacksTab.Mods && <ModsTab {...tabProps} />}
       {tab === EModsPacksTab.TexturePacks && <PacksTab {...tabProps} />}
       {tab === EModsPacksTab.Themes && <ThemesTab {...tabProps} />}
-    </MenuLayout>
+    </>
   );
+
+  if (fromPause) return <OverlayLayout>{body}</OverlayLayout>;
+
+  return <MenuLayout intro={false}>{body}</MenuLayout>;
 }

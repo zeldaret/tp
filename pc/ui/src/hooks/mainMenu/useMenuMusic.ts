@@ -4,7 +4,7 @@ import { useMusic } from "@/hooks";
 const menuDelayMS = 5000;
 const menuFadeMS = 600;
 
-export function useMenuMusic(leaving: boolean): void {
-  useMusic(ETrack.Rain);
-  useMusic(ETrack.Menu, { delayMs: menuDelayMS, fadeMs: menuFadeMS, enabled: !leaving });
+export function useMenuMusic(leaving: boolean, enabled = true): void {
+  useMusic(ETrack.Rain, { enabled });
+  useMusic(ETrack.Menu, { delayMs: menuDelayMS, fadeMs: menuFadeMS, enabled: enabled && !leaving });
 }

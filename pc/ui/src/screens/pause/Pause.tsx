@@ -15,7 +15,7 @@ import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMoreIndex, pauseMoreItems, pauseSettingsIndex } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseModsIndex, pauseMoreIndex, pauseMoreItems, pauseSettingsIndex } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
@@ -43,7 +43,8 @@ export function Pause() {
   const playTime = usePlayTime();
   const layout = pauseLayout(useUiScale(), pauseMainItems.length, pauseMoreItems.length);
 
-  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: router.from === ERoute.PauseSettings ? pauseSettingsIndex : 0 });
+  const returnIndex = router.from === ERoute.PauseSettings ? pauseSettingsIndex : router.from === ERoute.Mods ? pauseModsIndex : 0;
+  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: returnIndex });
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirming, setConfirming] = useState<TPauseEntry | null>(null);
   const [toast, showToast] = useToast();
@@ -108,7 +109,8 @@ export function Pause() {
         openMore();
         return;
       case EPauseItem.Mods:
-        openFolder(ESystemTarget.Mods, "mods");
+        sound.click();
+        router.replace(ERoute.Mods);
         return;
       case EPauseItem.TexturePacks:
         openFolder(ESystemTarget.TexturePacks, "texture packs");
