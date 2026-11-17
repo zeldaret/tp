@@ -90,15 +90,15 @@ static cXyz c_pos(0.0f,0.0f,0.0f);
 
 static void msima_drop(obj_msima_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mActor;
-    a_this->shape_angle.x = -i_this->field_0x59c * cM_ssin(i_this->field_0x594);
-    a_this->shape_angle.z = -i_this->field_0x59c * cM_ssin(i_this->field_0x596);
+    a_this->shape_angle.x = -i_this->field_0x59c * cM_ssin((s16)i_this->field_0x594);
+    a_this->shape_angle.z = -i_this->field_0x59c * cM_ssin((s16)i_this->field_0x596);
     cLib_addCalc2(&i_this->field_0x59c, 300.0f, 0.1f, 30.0f);
 
     switch(i_this->field_0x584) {
     case 0:
          if (i_this->field_0x586[0] == 0) {
-            a_this->current.pos.y += a_this->speed.y;
-            a_this->speed.y -= 5.0f;
+            a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+            a_this->speed.y -= 5.0f * DELTA_TIME;
             if (a_this->speed.y <= -80.0f) {
                 a_this->speed.y = -80.0f;
             }
@@ -126,11 +126,11 @@ static void msima_float(obj_msima_class* i_this) {
     f32 dVar7 = i_this->field_0x59c * 0.004f;
     if (i_this->field_0x570 != 1) {
         cLib_addCalc2(&a_this->current.pos.y,
-                      (i_this->field_0x58c + l_HIO.mBasicPosition + dVar7 * cM_ssin(i_this->mFloatingOscillator * 400)), 0.1f,
+                      (i_this->field_0x58c + l_HIO.mBasicPosition + dVar7 * cM_ssin((int)(i_this->mFloatingOscillator * 400))), 0.1f,
                       30.0f);
     }
-    a_this->shape_angle.x = -i_this->field_0x59c * cM_ssin(i_this->field_0x594);
-    a_this->shape_angle.z = -i_this->field_0x59c * cM_ssin(i_this->field_0x596);
+    a_this->shape_angle.x = -i_this->field_0x59c * cM_ssin((s16)i_this->field_0x594);
+    a_this->shape_angle.z = -i_this->field_0x59c * cM_ssin((s16)i_this->field_0x596);
     cLib_addCalcAngleS2(&i_this->field_0x598, 350, 1, 10);
     cLib_addCalcAngleS2(&i_this->field_0x59a, 300, 1, 10);
     cLib_addCalc2(&i_this->field_0x59c, 300.0f, 0.1f, 30.0f);
@@ -151,8 +151,8 @@ static void action(obj_msima_class* i_this) {
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
     cXyz cStack_70;
     cXyz cStack_7c;
-    i_this->field_0x594 += i_this->field_0x598;
-    i_this->field_0x596 += i_this->field_0x59a;
+    i_this->field_0x594 = wrapAngle(i_this->field_0x594 + i_this->field_0x598 * DELTA_TIME);
+    i_this->field_0x596 = wrapAngle(i_this->field_0x596 + i_this->field_0x59a * DELTA_TIME);
 
     switch (i_this->mAction) {
     case obj_msima_class::ACTION_START:
@@ -197,7 +197,7 @@ static void action(obj_msima_class* i_this) {
     }
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x5c4[i] != 0) {
-            i_this->field_0x5c4[i]--;
+            i_this->field_0x5c4[i] = countDown(i_this->field_0x5c4[i]);
             fopAc_ac_c* iVar11 = fopAcM_SearchByID(i_this->field_0x5bc[i]);
             if (iVar11 != 0) {
                 if (i_this->field_0x5a0 == 0) {
@@ -287,7 +287,7 @@ static void chain_move2(obj_msima_class* i_this, ms_chain_s* param_2, int param_
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mActor;
     cXyz local_5c;
     s16 zRot = 0;
-    param_2->field_0x90++;
+    param_2->field_0x90 = wrapAngle(param_2->field_0x90 + DELTA_TIME);
     f32 scale = 2.95f;
     cXyz cStack_58(chain_p2[param_3]);
     mDoMtx_stack_c::YrotS(a_this->shape_angle.y);
@@ -302,8 +302,8 @@ static void chain_move2(obj_msima_class* i_this, ms_chain_s* param_2, int param_
         if (i > 5) {
             dVar10 = 0.8f * (i - 5) + 1.0f;
         }
-        s16 iVar1 = (dVar10 * (param_2->field_0x8c * cM_ssin(param_2->field_0x90 * 2000 + i * -1200))) * 0.3f;
-        s16 iVar2 = dVar10 * (param_2->field_0x8c * cM_ssin(param_2->field_0x90 * 2200 + i * -1200));
+        s16 iVar1 = (dVar10 * (param_2->field_0x8c * cM_ssin((int)(param_2->field_0x90 * 2000) + i * -1200))) * 0.3f;
+        s16 iVar2 = dVar10 * (param_2->field_0x8c * cM_ssin((int)(param_2->field_0x90 * 2200) + i * -1200));
         mDoMtx_stack_c::XrotM(iVar1);
         mDoMtx_stack_c::ZrotM(iVar2);
         mDoMtx_stack_c::push();
@@ -324,16 +324,16 @@ static int daObj_Msima_Execute(obj_msima_class* i_this) {
             return 1;
         }
     }
-    i_this->mFloatingOscillator++;
+    i_this->mFloatingOscillator = wrapAngle(i_this->mFloatingOscillator + DELTA_TIME);
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x586[i] != 0)
         {
-            i_this->field_0x586[i]--;
+            i_this->field_0x586[i] = countDown(i_this->field_0x586[i]);
         }
     }
 
     if (i_this->field_0x5a0 != 0) {
-        i_this->field_0x5a0--;
+        i_this->field_0x5a0 = countDown(i_this->field_0x5a0);
     }
 
     action(i_this);
@@ -421,7 +421,7 @@ static int useHeapInit(fopAc_ac_c* a_this) {
                     return 0;
                 }
             }
-            i_this->mChains[i].field_0x90 = cM_rndF(65536.0f);
+            i_this->mChains[i].field_0x90 = (s16)(int)cM_rndF(65536.0f);
         }
     }
     return 1;
@@ -460,7 +460,7 @@ static int daObj_Msima_Create(fopAc_ac_c* a_this) {
         }
 
         i_this->mSound.init(&a_this->current.pos, 2);
-        i_this->mFloatingOscillator = cM_rndF(65536.0f);
+        i_this->mFloatingOscillator = (s16)(int)cM_rndF(65536.0f);
         if (i_this->field_0x570 != 1) {
             if (dComIfGs_isStageMiddleBoss()) {
                 i_this->mAction = obj_msima_class::ACTION_FLOAT_2;

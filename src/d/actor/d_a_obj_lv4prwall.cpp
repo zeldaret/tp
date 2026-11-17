@@ -62,7 +62,7 @@ static const Vec l_cull_box[] = { // cull_box struct not used due to mult later
 
 void daObjLv4PRwall_c::setMtx() {
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y + field_0x620, current.pos.z);
-    mDoMtx_stack_c::YrotM(current.angle.y + field_0x60e);
+    mDoMtx_stack_c::YrotM(current.angle.y + (s16)field_0x60e);
     MTXCopy(mDoMtx_stack_c::get(), mBgMtx2);
 
     if (field_0x60c != 0) {
@@ -147,11 +147,14 @@ int daObjLv4PRwall_c::Execute(Mtx** param_0) {
     } else if (field_0x629 == 0) {
         if (fopAcM_isSwitch(this, getSwNo()) || (getSw3No() != 0xFF && fopAcM_isSwitch(this, getSw3No()))) {
             if (field_0x60e > -0x3FFF) {
-                field_0x60e += field_0x60c;
+                field_0x60e += field_0x60c * DELTA_TIME;
                 if (field_0x60c <= -64) {
                     field_0x60c = -64;
                 } else {
-                    field_0x60c -= 1;
+                    field_0x60c -= DELTA_TIME;
+                    if (field_0x60c < -64) {
+                        field_0x60c = -64;
+                    }
                 }
                 field_0x618 = 0;
             } else {
@@ -177,11 +180,14 @@ int daObjLv4PRwall_c::Execute(Mtx** param_0) {
                 field_0x60c = 0;
             }
         } else if (field_0x60e < 0) {
-            field_0x60e += field_0x60c;
+            field_0x60e += field_0x60c * DELTA_TIME;
             if (field_0x60c >= 64) {
                 field_0x60c = 64;
             } else {
-                field_0x60c += 1;
+                field_0x60c += DELTA_TIME;
+                if (field_0x60c > 64) {
+                    field_0x60c = 64;
+                }
             }
             field_0x618 = 0;
         } else {
@@ -206,8 +212,8 @@ int daObjLv4PRwall_c::Execute(Mtx** param_0) {
     }
 
     if (field_0x619 != 0) {
-        field_0x620 += field_0x61c;
-        field_0x61c += 0.5f;
+        field_0x620 += field_0x61c * DELTA_TIME;
+        field_0x61c += 0.5f * DELTA_TIME;
 
         if (field_0x620 >= 0.0f) {
             field_0x620 = 0.0f;
@@ -221,7 +227,7 @@ int daObjLv4PRwall_c::Execute(Mtx** param_0) {
     }
 
     if (field_0x60c != 0) {
-        int var_r28 = 20.0f * cM_ssin(field_0x60e * 2);
+        int var_r28 = 20.0f * cM_ssin((s16)((int)field_0x60e * 2));
         if (var_r28 < 0) {
             var_r28 *= -1;
         }
@@ -242,10 +248,10 @@ int daObjLv4PRwall_c::Execute(Mtx** param_0) {
 
         if (mType == 0) {
             if (field_0x60c < 0) {
-                int sp18 = field_0x60c * -1;
+                int sp18 = (int)(field_0x60c * -1);
                 Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_STN_WL_RL, NULL, sp18, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
             } else {
-                Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_STN_WL_RL_OP, NULL, field_0x60c, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
+                Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_STN_WL_RL_OP, NULL, (int)field_0x60c, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
             }
         }
     } else {
