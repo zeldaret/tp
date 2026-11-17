@@ -35,7 +35,7 @@ public:
     inline int create();
 
     /* 0x568 */ u8 mAction;
-    /* 0x56A */ s16 mTimer;
+    /* 0x56A */ f32 mTimer;
     /* 0x56C */ s16 mEventIdx;
     /* 0x56E */ s16 mNextEventIdx;
     /* 0x570 */ s16 mMapToolID;

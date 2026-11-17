@@ -115,6 +115,7 @@ int daTagCsw_c::createHeap() {
         }
     }
     field_0x8e8.x = field_0x8e8.y = field_0x8e8.z;
+    mShakeTime = 0.0f;
     setMtx();
     field_0x57c = JKR_NEW mDoExt_brkAnm();
     if (field_0x57c == NULL) {
@@ -376,17 +377,17 @@ int daTagCsw_c::execute() {
         }
         if (field_0x570 == 0 && getSw() == 6 && field_0x8e2 != 0) {
             s16 sp0A = current.angle.y - statue->current.angle.y;
-            sp0A /= field_0x8e2;
-            if (sp0A > 0x800) {
-                ANGLE_ADD(statue->current.angle.y, 0x800);
-            } else if (sp0A < -0x800) {
-                ANGLE_SUB(statue->current.angle.y, 0x800);
+            f32 turn = sp0A / field_0x8e2;
+            if (turn > 0x800) {
+                ANGLE_ADD(statue->current.angle.y, (int)(0x800 * DELTA_TIME));
+            } else if (turn < -0x800) {
+                ANGLE_SUB(statue->current.angle.y, (int)(0x800 * DELTA_TIME));
             } else {
-                statue->current.angle.y += sp0A;
+                statue->current.angle.y += (s16)(turn * DELTA_TIME);
             }
             statue->shape_angle.y = statue->current.angle.y;
             onLight();
-            field_0x8e2--;
+            field_0x8e2 = countDown(field_0x8e2);
         }
         if (!bVar3 && field_0x624 == 0.0f) {
             if (fopAcM_isSwitch(this, getSw())) {
@@ -416,7 +417,10 @@ int daTagCsw_c::execute() {
     if (field_0x628 != 0.0f) {
         if (field_0x628 > 0.0f) {
             if (field_0x624 < 500.0f) {
-                field_0x624 += field_0x628;
+                field_0x624 += field_0x628 * DELTA_TIME;
+                if (field_0x624 > 500.0f) {
+                    field_0x624 = 500.0f;
+                }
                 field_0x8e1 = true;
             } else {
                 field_0x624 = 500.0f;
@@ -432,7 +436,10 @@ int daTagCsw_c::execute() {
             }
         } else {
             if (field_0x624 > 0.0f) {
-                field_0x624 += field_0x628;
+                field_0x624 += field_0x628 * DELTA_TIME;
+                if (field_0x624 < 0.0f) {
+                    field_0x624 = 0.0f;
+                }
                 field_0x8e1 = 1;
             } else {
                 field_0x624 = 0;
@@ -471,6 +478,7 @@ int daTagCsw_c::execute() {
             if (!cM3d_IsZero(field_0x8e8.getSquareMag())) {
                 field_0x8e8.normalize();
                 field_0x8e8 *= 30.0f;
+                mShakeTime = 0.0f;
             } else {
                 field_0x8e8.x = 0.0f;
                 field_0x8e8.z = 0.0f;
@@ -481,8 +489,13 @@ int daTagCsw_c::execute() {
     }
     ;
     if (!cM3d_IsZero(field_0x8e8.getSquareMag())) {
-        field_0x8e8.x *= -0.9f;
-        field_0x8e8.z *= -0.9f;
+        mShakeTime += DELTA_TIME;
+        f32 shake = powf(0.9f, DELTA_TIME);
+        if (crossedEvery(mShakeTime, 1.0f)) {
+            shake = -shake;
+        }
+        field_0x8e8.x *= shake;
+        field_0x8e8.z *= shake;
     } else {
         field_0x8e8.x = 0.0f;
                 field_0x8e8.z = 0.0f;

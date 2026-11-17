@@ -222,7 +222,7 @@ static int daAndsw2_actionTimer(daAndsw2_c* i_this) {
     {
         i_this->setActio(daAndsw2_c::ACT_ON_ALL_e);
     } else if (i_this->mTimer > 0) {
-        i_this->mTimer--;
+        i_this->mTimer = countDown(i_this->mTimer);
     } else if (i_this->mEventIdx != -1) {
         i_this->setActio(daAndsw2_c::ACT_ORDER_e);
     } else {

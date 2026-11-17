@@ -35,7 +35,7 @@ int daAlldie_c::actionTimer() {
         mAction = ACT_CHECK;
     } else {
         if (mTimer > 0) {
-            mTimer--;
+            mTimer = countDown(mTimer);
         } else {
             if (mEventIdx == -1) {
                 mAction = ACT_WAIT;

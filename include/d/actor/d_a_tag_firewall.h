@@ -16,7 +16,7 @@ public:
 
     /* 0x568 */ u8 field_0x568;
     /* 0x569 */ u8 mSetGameoverEff;
-    /* 0x56C */ int mWallTimer[20];
+    /* 0x56C */ f32 mWallTimer[20];
     /* 0x5BC */ int mExplodeTime[20];
     /* 0x60C */ int mWallMode[20];
     /* 0x65C */ u8 field_0x65c[20];

@@ -36,7 +36,7 @@ public:
 
     /* 0x568 */ u8 mSwNo;
     /* 0x568 */ u8 mSwNo2;
-    /* 0x56A */ s16 mTimer;
+    /* 0x56A */ f32 mTimer;
 };
 
 class daAndsw_HIO_c : public mDoHIO_entry_c {

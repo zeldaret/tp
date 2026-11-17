@@ -52,7 +52,7 @@ int daAndsw_c::create() {
 int daAndsw_c::execute() {
     if (fopAcM_isSwitch(this,mSwNo2)) {
         if (0 < mTimer) {
-            mTimer--;
+            mTimer = countDown(mTimer);
         }
 
         if (mTimer == 0) {
