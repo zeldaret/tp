@@ -180,8 +180,8 @@ public:
     int create();
 
     ~daLuaActor_c() {
-        if (g_crCameraFollow == this)
-            g_crCameraFollow = nullptr;
+        if (cr::mod::hooks::cameraFollow == this)
+            cr::mod::hooks::cameraFollow = nullptr;
         if (ActorClassDef *def = classOf(parameters & kClassMask))
             callRef(*def, def->refDelete, this, mStateRef, false, "ActorClass on_delete");
         if (mStateRef != LUA_NOREF) {
@@ -194,7 +194,7 @@ public:
     int execute() {
         if (ActorClassDef *def = classOf(parameters & kClassMask)) {
             callRef(*def, def->refExecute, this, mStateRef, false, "ActorClass on_execute");
-            if (g_crCameraFollow == this) {
+            if (cr::mod::hooks::cameraFollow == this) {
                 attention_info.position.set(current.pos.x, current.pos.y + 110.0f, current.pos.z);
                 eyePos = attention_info.position;
             }

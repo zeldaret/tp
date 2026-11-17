@@ -1,4 +1,5 @@
 #include "cr/mod/game_api.hpp"
+#include "cr/mod/hooks.hpp"
 
 #include "cr/mod/lua_util.hpp"
 #include "cr/mod/runtime.hpp"
@@ -24,7 +25,7 @@ namespace cr::mod {
         }
 
         int cameraFollow(lua_State *L) {
-            g_crCameraFollow = lua_isnil(L, 1) ? nullptr : static_cast<fopAc_ac_c *>(lua::checkPointer(L, 1, "Camera.follow"));
+            hooks::cameraFollow = lua_isnil(L, 1) ? nullptr : static_cast<fopAc_ac_c *>(lua::checkPointer(L, 1, "Camera.follow"));
             return 0;
         }
 

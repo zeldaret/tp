@@ -82,6 +82,8 @@ namespace cr::mod::hooks {
     inline Hook<u32, u16, const cXyz*, const csXyz*, const cXyz*, u8> particleKey = nullptr;
 
     inline HookR<void*, const char*, int> resRedirect = nullptr;
+
+    inline fopAc_ac_c*                         cameraFollow  = nullptr;
 }
 
 #endif
