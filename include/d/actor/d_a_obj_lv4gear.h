@@ -36,9 +36,9 @@ private:
     /* 0x570 */ J3DModel* mpModel;
     /* 0x574 */ s16 mTarget;
     /* 0x576 */ s16 mSpeed;
-    /* 0x578 */ s16 mRotation;
+    /* 0x578 */ f32 mRotation;
     /* 0x57C */ fpc_ProcID mSwActorID;
-    /* 0x580 */ u16 mCount;
+    /* 0x580 */ f32 mCount;
     /* 0x582 */ u8 mType;
 };
 

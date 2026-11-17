@@ -59,8 +59,8 @@ private:
     /* 0x810 */ dCcD_Cyl field_0x810;
     /* 0x94C */ daObjSwSpinner_c* mpSwSpinner;
     /* 0x950 */ f32 mHeight;
-    /* 0x954 */ int mRotCounter;
-    /* 0x958 */ u16 mMoveCounter;
+    /* 0x954 */ f32 mRotCounter;
+    /* 0x958 */ f32 mMoveCounter;
     /* 0x95A */ u8 mMode;
 };
 

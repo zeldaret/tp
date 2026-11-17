@@ -50,7 +50,7 @@ static fopAc_ac_c* PPCallBack(fopAc_ac_c* i_this, fopAc_ac_c* param_2, s16 param
         }
         for (int i = 0; i < 2; i++) {
             if (i == bVar1) {
-                static_cast<daObjSwTurn_c*>(i_this)->field_0x5b0[i]++;
+                static_cast<daObjSwTurn_c*>(i_this)->field_0x5b0[i] += DELTA_TIME;
                 ;
             } else {
                 static_cast<daObjSwTurn_c*>(i_this)->field_0x5b0[i] = 0;
@@ -191,7 +191,7 @@ void daObjSwTurn_c::modeWait() {
             } else {
                 dVar1 = l_tame_time_cnt[mKind];
             }
-            if (field_0x5b0[i] == dVar1) {
+            if (field_0x5b0[i] >= dVar1) {
                 field_0x5c0 = i;
             }
             if (field_0x5b0[i] != 0) {
@@ -238,15 +238,18 @@ void daObjSwTurn_c::modeWait() {
                 cLib_addCalcAngleS2(&field_0x5bc, -500,
                                                  0x3c, 5);
             }
-            if (field_0x5c6 == 18) {
+            if (passedThisTick(field_0x5c6, 18.0f)) {
                 if (mKind == KIND_0) {
                     fopAcM_seStart(this, Z2SE_OBJ_RL_SW_WALL_ON, 0);
                 } else if (mKind == KIND_1) {
                     fopAcM_seStart(this, Z2SE_OBJ_RL_SW_ELVTR_ON, 0);
                 }
             }
-            field_0x5c6++;
-            f32 dVar11 = std::fabs(cM_ssin(0x3e0 * field_0x5c6));
+            field_0x5c6 += DELTA_TIME;
+            if (field_0x5c6 >= 256.0f) {
+                field_0x5c6 -= 256.0f;
+            }
+            f32 dVar11 = std::fabs(cM_ssin((int)(0x3e0 * field_0x5c6)));
             field_0x5ba = (field_0x5bc * dVar11) + 10.0f;
             if (field_0x5ba == field_0x5dc) {
                 field_0x5ba++;
@@ -335,14 +338,17 @@ void daObjSwTurn_c::modeRotate() {
 }
 
 void daObjSwTurn_c::rotate_sub_0() {
-    field_0x5b8++;
+    field_0x5b8 += DELTA_TIME;
+    if (field_0x5b8 > l_rot_time[mKind]) {
+        field_0x5b8 = l_rot_time[mKind];
+    }
     shape_angle.y = home.angle.y + (field_0x5c4 << 14);
     field_0x5ba = ((f32)field_0x5b8 / l_rot_time[mKind]) * 16384.0f;
     if (field_0x5c0 == 1) {
         field_0x5ba = -field_0x5ba;
     }
     shape_angle.y += + field_0x5ba;
-    if (field_0x5b8 == l_rot_time[mKind]) {
+    if (field_0x5b8 >= l_rot_time[mKind]) {
         if (field_0x5c0 == 0) {
             field_0x5c4++;
         } else {
@@ -362,14 +368,17 @@ void daObjSwTurn_c::rotate_sub_0() {
 
 void daObjSwTurn_c::rotate_sub_1() {
     daPy_getPlayerActorClass();
-    field_0x5b8++;
+    field_0x5b8 += DELTA_TIME;
+    if (field_0x5b8 > l_rot_time[mKind]) {
+        field_0x5b8 = l_rot_time[mKind];
+    }
     shape_angle.y = home.angle.y + (field_0x5c4 << 14) / 3;
     field_0x5ba = ((f32)field_0x5b8 / l_rot_time[mKind]) * 5461.0f;
     if (field_0x5c0 == 1) {
         field_0x5ba = -field_0x5ba;
     }
     shape_angle.y += + field_0x5ba;
-    if (field_0x5b8 == l_rot_time[mKind]) {
+    if (field_0x5b8 >= l_rot_time[mKind]) {
         if (field_0x5c0 == 0) {
             field_0x5c4++;
         } else {

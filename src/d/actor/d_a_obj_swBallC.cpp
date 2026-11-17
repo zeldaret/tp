@@ -192,7 +192,7 @@ int daObjSwBallC_c::demoProc() {
             if (puVar4 == NULL) {
                 field_0x580 = 1;
             } else {
-                field_0x580 = *puVar4;
+                field_0x580 = (u8)*puVar4;
             }
             break;
         }
@@ -246,7 +246,7 @@ int daObjSwBallC_c::demoProc() {
     }
     switch (uVar1) {
     case 0:
-        if (cLib_calcTimer(&field_0x580) == 0) {
+        if ((field_0x580 = countDown(field_0x580)) == 0.0f) {
             dComIfGp_evmng_cutEnd(field_0x578);
         }
         break;
@@ -283,7 +283,7 @@ int daObjSwBallC_c::demoProc() {
         break;
     case 11:
     case 12:
-        if (cLib_calcTimer(&field_0x580) == 0) {
+        if ((field_0x580 = countDown(field_0x580)) == 0.0f) {
             player->cancelOriginalDemo();
             dComIfGp_evmng_cutEnd(field_0x578);
         }
@@ -292,9 +292,9 @@ int daObjSwBallC_c::demoProc() {
         dComIfGp_evmng_cutEnd(field_0x578);
         break;
     }
-    if (field_0x585 >= 0) {
-        field_0x585--;
-        if (field_0x585 == 0) {
+    if (field_0x585 >= 0.0f) {
+        field_0x585 -= DELTA_TIME;
+        if (field_0x585 <= 0.0f && field_0x585 + DELTA_TIME > 0.0f) {
             Z2GetAudioMgr()->bgmStreamPlay();
         }
     }

@@ -125,11 +125,11 @@ int daObjSwSpinner_c::Execute(Mtx** param_0) {
         }
     }
 
-    mRotSpeedY = cLib_distanceAngleS(shape_angle.y, mPrevAngle);
+    mRotSpeedY = DELTA_TIME > 0.0f ? (s16)cLib_maxLimit(cLib_distanceAngleS(shape_angle.y, mPrevAngle) / DELTA_TIME, 32767.0f) : 0;
     if (mRotSpeedY == 0) {
         mCount = 0;
     } else {
-        mCount++;
+        mCount += DELTA_TIME;
     }
 
     if (fopAcM_isSwitch(this, getSwbit2())) {

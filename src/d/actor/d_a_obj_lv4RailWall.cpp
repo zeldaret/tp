@@ -114,7 +114,7 @@ void daObjLv4Wall_c::mode_init_wait() {
 
 void daObjLv4Wall_c::mode_wait() {
     if ((mpSwSpinner->GetRotSpeedY() / 4096.0f) > 0.7f) {
-        mRotCounter++;
+        mRotCounter += DELTA_TIME;
         if (mRotCounter > 100) {
             mode_init_move();
 
@@ -156,10 +156,10 @@ void daObjLv4Wall_c::mode_move() {
         3.0f
     };
 
-    mMoveCounter++;
+    mMoveCounter += DELTA_TIME;
     f32 prev_speed = speed.y;
 
-    u32 spd_chkpoint = mMoveCounter / 30;
+    u32 spd_chkpoint = (int)mMoveCounter / 30;
     if (spd_chkpoint > 15) {
         spd_chkpoint = 15;
     }
@@ -167,7 +167,7 @@ void daObjLv4Wall_c::mode_move() {
     cLib_chaseF(&speed.y, l_spd_tbl[spd_chkpoint + 1], (l_spd_tbl[spd_chkpoint + 1] - l_spd_tbl[spd_chkpoint]) / 30.0f);
     BOOL is_target_height = cLib_chaseF(&mHeight, 3375.0f, speed.y);
 
-    if (mMoveCounter == 5) {
+    if (passedThisTick(mMoveCounter, 5.0f)) {
         dComIfGp_getVibration().StartQuake(2, 0xF, cXyz(0.0f, 1.0f, 0.0f));
     } else if (mMoveCounter > 5) {
         if (prev_speed < 4.0f && speed.y >= 4.0f) {
