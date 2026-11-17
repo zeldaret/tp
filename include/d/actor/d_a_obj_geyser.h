@@ -71,7 +71,7 @@ private:
     /* 0x730 */ f32 field_0x730;
     /* 0x734 */ u8 field_0x734[0x744 - 0x734];
     /* 0x744 */ cM3dGCpsS mCpsSrc;
-    /* 0x760 */ u16 field_0x760;
+    /* 0x760 */ f32 field_0x760;
     /* 0x762 */ u8 mAction;
     /* 0x763 */ u8 field_0x763;
     /* 0x764 */ u8 mIsPrmInit;

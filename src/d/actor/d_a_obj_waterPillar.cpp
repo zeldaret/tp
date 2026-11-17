@@ -324,11 +324,11 @@ int daWtPillar_c::execute() {
     mCylinderCollider.SetC(current.pos);
     dComIfG_Ccsp()->Set(&mCylinderCollider);
 
-    mVOscVOffset.y = mVOscAmplitude * cM_ssin(mVOscAngleStep * cM_deg2s(mVOscAngleQuantum));
+    mVOscVOffset.y = mVOscAmplitude * cM_ssin((s16)(int)fmodf(mVOscAngleStep * cM_deg2s(mVOscAngleQuantum), 65536.0f));
 
     cLib_addCalc(&mVOscAmplitude, 0.0f, mVOscDampingScale, mVOscMaxDecay, mVOscMinDecay);
 
-    mVOscAngleStep++;
+    mVOscAngleStep += DELTA_TIME;
 
     setBaseMtx();
 
@@ -448,7 +448,7 @@ void daWtPillar_c::actionWaitInit() {
 
 void daWtPillar_c::actionWait() {
     if(mWaitFrames)
-        mWaitFrames--;
+        mWaitFrames = countDown(mWaitFrames);
     else
         actionUpFirstInit();
 }
@@ -499,7 +499,7 @@ void daWtPillar_c::actionUpFirstWaitInit() {
 
 void daWtPillar_c::actionUpFirstWait() {
     if(mWaitFrames)
-        mWaitFrames--;
+        mWaitFrames = countDown(mWaitFrames);
     else
         actionUpInit();
 }
@@ -557,7 +557,7 @@ void daWtPillar_c::actionUpWait() {
     mDoAud_seStartLevel(Z2SE_OBJ_WTR_CLMN_UP, &mTopPos, mMaxHeight + mTargetHeightStalactiteOffset, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
     if(mWaitFrames)
-        mWaitFrames--;
+        mWaitFrames = countDown(mWaitFrames);
     else
         actionDownInit();
 }

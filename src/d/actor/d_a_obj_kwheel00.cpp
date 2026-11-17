@@ -195,18 +195,23 @@ int daObjKWheel00_c::Execute(Mtx** i_mtx) {
         #if DEBUG
         if(mZAngularVelocity > 0) {
             if(mZAngularVelocity < l_HIO.mTargetZAngularSpeed)
-                mZAngularVelocity += l_HIO.mZAngularAcceleration;
+                mZAngularVelocity += l_HIO.mZAngularAcceleration * DELTA_TIME;
         }
         else if(mZAngularVelocity > -l_HIO.mTargetZAngularSpeed) {
-            mZAngularVelocity -= l_HIO.mZAngularAcceleration;
+            mZAngularVelocity -= l_HIO.mZAngularAcceleration * DELTA_TIME;
         }
         #else
         if(mZAngularVelocity > 0) {
-            if(mZAngularVelocity < 64)
-                mZAngularVelocity += 2;
+            if(mZAngularVelocity < 64) {
+                mZAngularVelocity += 2 * DELTA_TIME;
+                if(mZAngularVelocity > 64)
+                    mZAngularVelocity = 64;
+            }
         }
         else if(mZAngularVelocity > -64) {
-            mZAngularVelocity -= 2;
+            mZAngularVelocity -= 2 * DELTA_TIME;
+            if(mZAngularVelocity < -64)
+                mZAngularVelocity = -64;
         }
         #endif
 
@@ -224,7 +229,7 @@ int daObjKWheel00_c::Execute(Mtx** i_mtx) {
         Z2GetAudioMgr()->seStartLevel(wheelSfxID, &sfxPos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
 
         u16 currentIntermediateZAngle = current.angle.z;
-        s32 totalZAngleChange = mZAngularVelocity;
+        s32 totalZAngleChange = (s32)(mZAngularVelocity * DELTA_TIME);
 
         // Assume clockwise movement, change to counter-clockwise if angular velocity is negative
         s32 angleStep = 1;
@@ -286,7 +291,7 @@ int daObjKWheel00_c::Execute(Mtx** i_mtx) {
         }
     }
 
-    current.angle.z += mZAngularVelocity;
+    current.angle.z += (s16)(mZAngularVelocity * DELTA_TIME);
     setMtx();
     mpModel->setBaseTRMtx(mTransformMtx);
     *i_mtx = &mNewBgMtx;

@@ -31,11 +31,12 @@ private:
     /* 0x5B8 */ Mtx mNewBgMtx;
     /* 0x5E8 */ Mtx mTransformMtx;
     /* 0x618 */ J3DModel* mpModel;
-    /* 0x61C */ s16 mYAngularVelocity;
+    /* 0x61C */ f32 mYAngularVelocity;
     /* 0x620 */ fpc_ProcID m_klift_pid[4];  // JUT_ASSERT debug string shows this was called m_klift_pid
     /* 0x630 */ dBgW* mKLiftCollisions[4];
     /* 0x640 */ Mtx mKLiftBaseMatrices[4];
     /* 0x700 */ u8 mCreatedKLifts;
+    f32 mAngleRem;
 
     // Switch number to check if water is flowing and the gear should turn, and whether the gear should accelerate to the target speed or start off at it
     int getSwNo() {

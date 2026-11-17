@@ -153,8 +153,8 @@ static void hasu_action(obj_lp_class* i_this, wd_ss* WdSs) {
 
     WdSs->field_0x28.y = WdSs->field_0x28.z - WdSs->field_0x28.z * cM_scos(WdSs->field_0x40);
     WdSs->field_0x44 = WdSs->field_0x28.z * cM_ssin(WdSs->field_0x40) * -200.0f;
-    WdSs->field_0x40 += 0x9c4;
-    WdSs->field_0x28.z *= 0.985f;
+    WdSs->field_0x40 += (s16)(0x9c4 * DELTA_TIME);
+    WdSs->field_0x28.z *= powf(0.985f, DELTA_TIME);
 
     mDoMtx_stack_c::transS(WdSs->field_0x10.x, WdSs->field_0x10.y + WdSs->field_0x28.y, WdSs->field_0x10.z);
     mDoMtx_stack_c::YrotM(WdSs->field_0x42);
@@ -212,9 +212,9 @@ static int set_out_check(obj_lp_class* i_this, cXyz* param_2) {
 }
 
 static int daObj_Lp_Execute(obj_lp_class* i_this) {
-    i_this->field_0x574++;
+    i_this->field_0x574 = wrapAngle(i_this->field_0x574 + DELTA_TIME);
     if (i_this->field_0xadb0) {
-        i_this->field_0xadb0 += -1;
+        i_this->field_0xadb0 = countDown(i_this->field_0xadb0);
     }
 
     for (int i = 1; i < 10; i++) {
@@ -245,7 +245,7 @@ static int daObj_Lp_Execute(obj_lp_class* i_this) {
     camera_process_class* camera = dComIfGp_getCamera(0);
     wd_ss* WdSs = i_this->mWdSs;
     for (int i = 0; i < i_this->field_0xad98; i++, WdSs++) {
-        if ((i_this->field_0x574 + i & 0x1f) == 0) {
+        if (crossedEvery(i_this->field_0x574 + i, 32.0f)) {
             f32 fVar1 = WdSs->field_0x10.x - camera->view.lookat.eye.x;
             f32 fVar2 = WdSs->field_0x10.z - camera->view.lookat.eye.z;
             fVar1 = JMAFastSqrt(fVar1 * fVar1 + fVar2 * fVar2);
@@ -266,7 +266,7 @@ static int daObj_Lp_Execute(obj_lp_class* i_this) {
     }
 
     f32 fVar7 = 0.0f;
-    if ((i_this->field_0x574 & 15) == 0) {
+    if (crossedEvery(i_this->field_0x574, 16.0f)) {
         fopAc_ac_c* player = dComIfGp_getPlayer(0);
         if (!set_out_check(i_this, &player->current.pos)) {
             fVar7 = fabsf(player->speedF);
@@ -277,7 +277,7 @@ static int daObj_Lp_Execute(obj_lp_class* i_this) {
     }
 
     SND_INFLUENCE* sound = dKy_Sound_get();
-    if ((sound->actor_id != -1 && (i_this->field_0x574 +3 & 1) == 0) && !set_out_check(i_this, &sound->position)) {
+    if ((sound->actor_id != -1 && crossedEvery(i_this->field_0x574 + 3, 2.0f)) && !set_out_check(i_this, &sound->position)) {
         fVar7 = sound->field_0xc;
         i_this->field_0xad9c = sound->position;
         sound->timer = 1;
@@ -298,7 +298,7 @@ static int daObj_Lp_Execute(obj_lp_class* i_this) {
 
     if (i_this->field_0xada8 > 0.1f) {
         cLib_addCalc0(&i_this->field_0xada8, 0.1f, 1.0f);
-        i_this->field_0xadac += 10.0f;
+        i_this->field_0xadac += 10.0f * DELTA_TIME;
     }
 
     return 1;
@@ -467,7 +467,7 @@ static int daObj_Lp_Create(fopAc_ac_c* a_this) {
             }
         }
 
-        i_this->field_0x574 = fopAcM_GetID(i_this);
+        i_this->field_0x574 = (s16)fopAcM_GetID(i_this);
         i_this->field_0xadb0 = 10;
 
         daObj_Lp_Execute(i_this);

@@ -120,7 +120,7 @@ void daObjKWheel01_c::setMtx() {
     MTXCopy(mDoMtx_stack_c::get(), mTransformMtx);
     MTXCopy(mDoMtx_stack_c::get(), mNewBgMtx);
 
-    if (mYAngularVelocity) {
+    if (mYAngularVelocity && DELTA_TIME != 0.0f) {
         mDoMtx_stack_c::copy(mTransformMtx);
         mDoMtx_stack_c::transM(cM_rndFX(1.0f), cM_rndFX(1.0f), cM_rndFX(1.0f));
         MTXCopy(mDoMtx_stack_c::get(), mTransformMtx);
@@ -240,22 +240,25 @@ int daObjKWheel01_c::Execute(Mtx** i_mtx) {
             #if DEBUG
             if (mYAngularVelocity > 0) {
                 if (mYAngularVelocity < l_HIO.mTargetYAngularSpeed) {
-                    mYAngularVelocity += l_HIO.mYAngularAcceleration;
+                    cLib_chaseF(&mYAngularVelocity, l_HIO.mTargetYAngularSpeed, l_HIO.mYAngularAcceleration);
                 }
             } else if (mYAngularVelocity > -l_HIO.mTargetYAngularSpeed) {
-                mYAngularVelocity -= l_HIO.mYAngularAcceleration;
+                cLib_chaseF(&mYAngularVelocity, -l_HIO.mTargetYAngularSpeed, l_HIO.mYAngularAcceleration);
             }
             #else
             if (mYAngularVelocity > 0) {
                 if (mYAngularVelocity < 64)
-                    mYAngularVelocity += 2;
+                    cLib_chaseF(&mYAngularVelocity, 64.0f, 2.0f);
             } else if (mYAngularVelocity > -64) {
-                mYAngularVelocity -= 2;
+                cLib_chaseF(&mYAngularVelocity, -64.0f, 2.0f);
             }
             #endif
         }
 
-        current.angle.y += mYAngularVelocity;
+        mAngleRem += mYAngularVelocity * DELTA_TIME;
+        s16 angleStep = (s16)mAngleRem;
+        mAngleRem -= angleStep;
+        current.angle.y += angleStep;
         shape_angle.y = current.angle.y;
     }
 
