@@ -7,17 +7,21 @@ export function pauseLayout(ui: TUiScale, slabCount: number, moreCount: number):
   const content = pageContent(ui);
   const columnWidth = px(680);
   const left = content.left + px(8);
-  const top = content.top + px(6);
   const slabHeight = px(66);
   const gap = px(12);
-  const slabs = Array.from({ length: slabCount }, (_, index) =>
-    snapBox({ left, top: top + index * (slabHeight + gap), width: columnWidth, height: slabHeight }),
-  );
+  const stackHeight = slabCount * slabHeight + Math.max(0, slabCount - 1) * gap;
 
   const bottomHeight = px(50);
   const bottomGap = px(24);
   const bottomWidth = Math.round((columnWidth - bottomGap) / 2);
   const bottomTop = content.top + content.height - bottomHeight;
+
+  const titleBottom = px(79) + px(66);
+  const top = titleBottom + Math.round((bottomTop - titleBottom - stackHeight) / 2);
+
+  const slabs = Array.from({ length: slabCount }, (_, index) =>
+    snapBox({ left, top: top + index * (slabHeight + gap), width: columnWidth, height: slabHeight }),
+  );
 
   const moreSlab = px(100);
   const moreGap = px(18);
