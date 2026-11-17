@@ -270,7 +270,7 @@ int daObjDrop_c::modeParentWait() {
         mSound.startSound(Z2SE_OBJ_LIGHTDROP_APPEAR, 0, -1);
         break;
     case 1:
-        if (cLib_calcTimer<s8>(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0.0f) {
             mModeAction = 2;
         }
         break;
@@ -328,7 +328,7 @@ int daObjDrop_c::modeWait() {
     switch (mModeAction) {
     case 0:
         if (mModeTimer > 0) {
-            mModeTimer--;
+            mModeTimer = countDown(mModeTimer);
         } else {
             mTargetPos = home.pos;
             speedF = 0.0f;
@@ -343,8 +343,8 @@ int daObjDrop_c::modeWait() {
             cLib_chasePos(&current.pos, mTargetPos, speedF);
         }
 
-        speed.y = -cM_scos((KREG_S(3) + 1000) * mCounter) * 2.5f;
-        current.pos.y += speed.y;
+        speed.y = -cM_scos((int)((KREG_S(3) + 1000) * mCounter)) * 2.5f;
+        current.pos.y += speed.y * DELTA_TIME;
 
         if (mTargetPos.abs(current.pos) < 30.0f) {
             mModeAction = 2;
@@ -374,7 +374,7 @@ int daObjDrop_c::modeWait() {
         mSound.startSound(Z2SE_OBJ_LIGHTDROP_DRAW_IN, 0, -1);
         break;
     case 4:
-        mDrawInTimer--;
+        mDrawInTimer = countDown(mDrawInTimer);
         for (int i = 0; i < 3; i++) {
             speedF = 60.0f;
             if (daPy_getPlayerActorClass()->checkCargoCarry()) {
@@ -402,9 +402,9 @@ int daObjDrop_c::modeWait() {
             cLib_addCalcAngleS(&mTargetRelAngle[i], 0, 10, 900, 200);
 
             cXyz prev_line_pos(mLinePos[i]);
-            mLinePos[i].x += mLineMovePos[i].x;
-            mLinePos[i].y += mLineMovePos[i].y;
-            mLinePos[i].z += mLineMovePos[i].z;
+            mLinePos[i].x += mLineMovePos[i].x * DELTA_TIME;
+            mLinePos[i].y += mLineMovePos[i].y * DELTA_TIME;
+            mLinePos[i].z += mLineMovePos[i].z * DELTA_TIME;
 
             cM3dGLin line;
             cM3dGSph sph;
@@ -432,7 +432,7 @@ int daObjDrop_c::modeWait() {
         }
         break;
     case 5:
-        if (cLib_calcTimer<u8>(&mDeleteTimer) == 0) {
+        if ((mDeleteTimer = countDown(mDeleteTimer)) == 0.0f) {
             mModeAction = 6;
 
             if (chkDemoMode() == DEMOMODE_COMPLETE_WAIT_e) {
@@ -482,8 +482,8 @@ int daObjDrop_c::modeWait() {
                 speedF = 5.0f;
             }
 
-            current.pos.x += move_vec.x;
-            current.pos.z += move_vec.z;
+            current.pos.x += move_vec.x * DELTA_TIME;
+            current.pos.z += move_vec.z * DELTA_TIME;
             *cc_movep = cXyz::Zero;
         }
     }
@@ -517,20 +517,20 @@ int daObjDrop_c::actionCompleateDemo() {
     pcamera->mCamera.SetTrimTypeForce(1);
 
     if (eventInfo.checkCommandDemoAccrpt()) {
-        int timer = cLib_calcTimer<u8>(&mFadeoutTimer);
-        if (timer == 0) {
+        mFadeoutTimer = countDown(mFadeoutTimer);
+        if (mFadeoutTimer == 0.0f) {
             u8 need_num = dComIfGp_getNeedLightDropNum();
             u8 num = dComIfGs_getLightDropNum(dComIfGp_getStartStageDarkArea());
             if (need_num == num) {
                 fopAcM_OnStatus(this, fopAcStts_UNK_0x4000_e);
                 dComIfGs_onSaveSwitch(13);
             }
-        } else if (timer == 1) {
+        } else if (reachedThisTick(mFadeoutTimer, 1.0f)) {
             dComIfGs_onSaveSwitch(13);
         }
     }
 
-    if (mFadeoutTimer == KREG_S(9) + 30) {
+    if (reachedThisTick(mFadeoutTimer, KREG_S(9) + 30)) {
         mDoGph_gInf_c::fadeOut_f(1.0f / 30.0f, g_saftyWhiteColor);
     }
 
@@ -580,7 +580,7 @@ int daObjDrop_c::execute() {
     attention_info.position = current.pos;
     eyePos = current.pos;
 
-    mCounter++;
+    mCounter += DELTA_TIME;
 
     (this->*l_exeFunc[mMode])();
     (this->*l_completeDemoFunc[mDemoMode])();

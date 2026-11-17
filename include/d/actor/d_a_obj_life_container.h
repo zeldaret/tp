@@ -66,20 +66,20 @@ public:
 
 private:
     /* 0x92C */ fpc_ProcID mItemId;
-    /* 0x930 */ int mCounter;
+    /* 0x930 */ f32 mCounter;
     /* 0x934 */ u8 mStatus;
-    /* 0x935 */ u8 field_0x935;
+    /* 0x935 */ f32 field_0x935;
     /* 0x936 */ u8 mGndLandCount;
     /* 0x937 */ u8 mIsPrmsInit;
     /* 0x938 */ s16 field_0x938;
     /* 0x93A */ s16 field_0x93a;
     /* 0x93C */ cXyz mPrevSpeed;
-    /* 0x948 */ u16 mLv5Counter;
+    /* 0x948 */ f32 mLv5Counter;
     /* 0x94C */ f32 field_0x94c;
     /* 0x950 */ f32 field_0x950;
     /* 0x954 */ f32 field_0x954;
     /* 0x958 */ u8 field_0x958[0x95E - 0x958];
-    /* 0x95E */ s16 field_0x95e;
+    /* 0x95E */ f32 field_0x95e;
     /* 0x960 */ u8 field_0x960[0x962 - 0x960];
     /* 0x962 */ s16 mRotateSpeed;
     /* 0x964 */ u8 field_0x964[0x974 - 0x964];

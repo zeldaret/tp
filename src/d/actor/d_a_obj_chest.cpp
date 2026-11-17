@@ -37,15 +37,15 @@ const static dCcD_SrcCyl l_cyl_src = {
 };
 
 void daObjChest_c::setBaseMtx() {
-    mRandomRotX -= 0x8C;
-    mModifyRotX += mRandomRotX;
+    mRandomRotX -= 0x8C * DELTA_TIME;
+    mModifyRotX += mRandomRotX * DELTA_TIME;
     if (mModifyRotX < 0) {
         mModifyRotX = 0;
         mRandomRotX *= -field_0xa9c;
     }
     mDoMtx_stack_c::transS(current.pos);
     mDoMtx_stack_c::YrotM(shape_angle.y);
-    mDoMtx_stack_c::ZXYrotM(mFallingChestRot.x + mModifyRotX, mFallingChestRot.y,
+    mDoMtx_stack_c::ZXYrotM(mFallingChestRot.x + (s16)mModifyRotX, mFallingChestRot.y,
                             mFallingChestRot.z);
     mpModel->setBaseTRMtx(mDoMtx_stack_c::get());
     if ((s16)mFallingChestRot.x != 0) {
@@ -139,9 +139,9 @@ void daObjChest_c::action() {
 void daObjChest_c::actionWait() {
     daPy_py_c* player = daPy_getPlayerActorClass();
 
-    if (getArg0() == 0 && cLib_calcTimer<u16>(&mRandomMoveStartTimer) == 0) {
-        mRandomMoveStartTimer = cM_rndF(90.0f) + 70.0f;
-        mRandomRotX = cM_rndFX(100.0f) + 450.0f;
+    if (getArg0() == 0 && (mRandomMoveStartTimer = countDown(mRandomMoveStartTimer)) == 0.0f) {
+        mRandomMoveStartTimer = (u16)(cM_rndF(90.0f) + 70.0f);
+        mRandomRotX = (s16)(cM_rndFX(100.0f) + 450.0f);
         if (cM_rndF(1.0f) > 0.5f) {
             field_0xa9c = 0.0f;
         } else {
@@ -178,9 +178,9 @@ void daObjChest_c::actionWait() {
 }
 
 void daObjChest_c::actionMove() {
-    if (cLib_calcTimer<u8>(&mMoveStartTimer) == 0) {
-        mExtraRot.x += 0x80;
-        mFallingChestRot += mExtraRot;
+    if ((mMoveStartTimer = countDown(mMoveStartTimer)) == 0.0f) {
+        mExtraRot.x += (s16)(0x80 * DELTA_TIME);
+        mFallingChestRot.x += (s16)(mExtraRot.x * DELTA_TIME);
         mScaleY = mFallingChestRot.x / 16384.0f;
         if (mScaleY > 1.0f) {
             mScaleY = 1.0f;

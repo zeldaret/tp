@@ -202,7 +202,7 @@ void daObjWarpOBrg_c::event_proc_call() {
     attention_info.flags = 0;
 
     if (field_0x63a != 0) {
-        field_0x63a--;
+        field_0x63a = countDown(field_0x63a);
     }
 
     (this->*l_func[mAction])();
@@ -364,7 +364,7 @@ void daObjWarpOBrg_c::demoProc() {
             if (timer_p == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *timer_p;
+                mTimer = (u8)*timer_p;
             }
             break;
         }
@@ -448,7 +448,7 @@ void daObjWarpOBrg_c::demoProc() {
     switch (act_idx) {
     case 0:
     case 3:
-        if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -482,7 +482,7 @@ void daObjWarpOBrg_c::demoProc() {
         }
         break;
     case 2: {
-        if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             sp40 = mpBck->play();
             sp40 &= mpBtk->play();
         }

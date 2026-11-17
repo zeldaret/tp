@@ -50,11 +50,11 @@ private:
     /* 0xA84 */ csXyz mFallingChestRot;
     /* 0xA8A */ csXyz mExtraRot;
     /* 0xA90 */ u8 mAction;
-    /* 0xA91 */ u8 mMoveStartTimer;
-    /* 0xA92 */ u16 mRandomMoveStartTimer;
+    /* 0xA91 */ f32 mMoveStartTimer;
+    /* 0xA92 */ f32 mRandomMoveStartTimer;
     /* 0xA94 */ s32 mLifeCycleLength;  // this only gets incremented in the execute function
-    /* 0xA98 */ s16 mModifyRotX;
-    /* 0xA9A */ s16 mRandomRotX;
+    /* 0xA98 */ f32 mModifyRotX;
+    /* 0xA9A */ f32 mRandomRotX;
     /* 0xA9C */ f32 field_0xa9c;
     /* 0xAA0 */ f32 mScaleY;
 };

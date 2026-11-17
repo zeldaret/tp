@@ -264,7 +264,7 @@ void daTbox_c::setDzb() {
 void daTbox_c::surfaceProc() {
     if (mpBgCollision != NULL && flagCheck(0x20)) {
         if (field_0x750 < -1.0f) {
-            field_0x750 += 1.0f;
+            field_0x750 += DELTA_TIME;
         } else {
             flagOff(0x20);
             field_0x750 = 0.0f;
@@ -560,10 +560,10 @@ int daTbox_c::boxCheck() {
 
 void daTbox_c::demoProcOpen() {
     if (mDemoFrame < 1000) {
-        mDemoFrame++;
+        mDemoFrame += DELTA_TIME;
     }
 
-    if (mDemoFrame == 152) {
+    if (passedThisTick(mDemoFrame, 152.0f)) {
         dKy_efplight_cut(&mLight);
     } else if (mDemoFrame > 112) {
         lightDownProc();
@@ -572,7 +572,7 @@ void daTbox_c::demoProcOpen() {
     }
 
     if (mDemoFrame > 22) {
-        mLight.mPow = cM_ssin(mDemoFrame * 7500) * 21.0f + 70.0f;
+        mLight.mPow = cM_ssin((int)(mDemoFrame * 7500)) * 21.0f + 70.0f;
     }
 
     lightColorProc();
@@ -774,7 +774,7 @@ void daTbox_c::dropProcInit2() {
 void daTbox_c::dropProc() {
     if (field_0x9c8 != 0) {
         s16 temp = field_0x9c6;
-        field_0x9c4 = 3400;
+        field_0x9c4 = (s16)(3400 * DELTA_TIME);
         field_0x9c6 += field_0x9c4;
         if (temp < 0 && field_0x9c6 > 0) {
             field_0x9c8--;
@@ -837,7 +837,7 @@ void daTbox_c::demoInitAppear() {
 
 void daTbox_c::demoProcAppear() {
     if (field_0x75a != 0) {
-        field_0x75a--;
+        field_0x75a = countDown(field_0x75a);
     }
 
     if (mpEffectAnm->getFrame() == 110.0f) {
@@ -925,10 +925,10 @@ int daTbox_c::demoProc() {
         break;
     case 4:
         if (field_0x9ca > -2) {
-            field_0x9ca--;
+            field_0x9ca -= DELTA_TIME;
         }
 
-        if (field_0x9ca == 0) {
+        if (reachedThisTick(field_0x9ca, 0.0f)) {
             dropProcInitCall();
         } else if (field_0x9ca < 0) {
             dropProc();
@@ -1612,7 +1612,7 @@ int daTbox_c::actionGenocide() {
         demoProc();
     } else if (!fopAcM_myRoomSearchEnemy(fopAcM_GetRoomNo(this))) {
         if (mTimer != 0) {
-            mTimer--;
+            mTimer = countDown(mTimer);
         } else {
             if (getEvent() == 0xff) {
                 fopAcM_orderOtherEvent(this, "DEFAULT_TREASURE_APPEAR", 0xffff, 1, 0);

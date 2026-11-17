@@ -94,7 +94,7 @@ static void action(obj_ystone_class* i_this) {
     if (i_this->mLevel < 3) {
         switch (i_this->mShadowMode) {
         case 0:
-            i_this->shape_angle.y += 0x100;
+            i_this->shape_angle.y += (s16)(0x100 * DELTA_TIME);
             break;
         }
 
@@ -106,7 +106,7 @@ static void action(obj_ystone_class* i_this) {
         i_this->mpBrkAnm->play();
     } else {
         if (i_this->mTimer != 0) {
-            i_this->mTimer--;
+            i_this->mTimer = countDown(i_this->mTimer);
         }
 
         J3DAnmTransform* anm;
@@ -142,7 +142,7 @@ static void action(obj_ystone_class* i_this) {
                 dComIfGp_particle_set(i_this->mParticleKey, 0x89a3, &i_this->current.pos,
                                     &i_this->tevStr, &i_this->shape_angle, NULL, 0xff,
                                     NULL, -1, NULL, NULL, NULL);
-            i_this->shape_angle.y += 0x100;
+            i_this->shape_angle.y += (s16)(0x100 * DELTA_TIME);
             break;
 
         case 3:
@@ -157,7 +157,7 @@ static void action(obj_ystone_class* i_this) {
             // no break
 
         case 4: {
-            i_this->shape_angle.y += 0x100;
+            i_this->shape_angle.y += (s16)(0x100 * DELTA_TIME);
             mDoMtx_stack_c::copy(i_this->mpMorf->getModel()->getAnmMtx(0));
             cXyz particle_pos;
             mDoMtx_stack_c::multVecZero(&particle_pos);

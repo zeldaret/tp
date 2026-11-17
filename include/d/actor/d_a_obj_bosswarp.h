@@ -75,12 +75,12 @@ private:
     /* 0x598 */ u8 mBossWarpInMapToolId;
     /* 0x599 */ u8 field_0x599;
     /* 0x59C */ int mStaffId;
-    /* 0x5A0 */ int mTimer;
+    /* 0x5A0 */ f32 mTimer;
     /* 0x5A4 */ cXyz mYstonePos;
     /* 0x5B0 */ cXyz mYstoneTargetPos;
     /* 0x5BC */ cXyz mParticlePos;
     /* 0x5C8 */ s16 mWarpCheckEventId;
-    /* 0x5CA */ u16 mCounter;
+    /* 0x5CA */ f32 mCounter;
     /* 0x5CC */ f32 mScaleF;
     /* 0x5D0 */ dMsgFlow_c mMsgFlow;
     /* 0x61C */ u16 mWarpChoice;
