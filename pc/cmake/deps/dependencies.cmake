@@ -38,15 +38,6 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
-if(CR_UI_CREACT OR CR_MODDING)
-    CPMAddPackage(
-        NAME nlohmann_json
-        GITHUB_REPOSITORY nlohmann/json
-        VERSION 3.12.0
-        OPTIONS "JSON_BuildTests OFF" "JSON_Install OFF"
-    )
-endif()
-
 CPMAddPackage(
     NAME Reservoir
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir

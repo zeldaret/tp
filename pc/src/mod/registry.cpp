@@ -4,7 +4,7 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
-#include <nlohmann/json.hpp>
+#include <json.hpp>
 
 #include <petrichor/petrichor_version.hpp>
 #include <rainfall/render/texture/texture_pack.h>
