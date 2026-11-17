@@ -38,7 +38,7 @@ void daObjMirrorScrew_c::initWait() {
 void daObjMirrorScrew_c::executeWait() {
     if (mpSwSpinner != NULL) {
         if (mpSwSpinner->GetRotSpeedY() / (f32)0x1000 > M_attr.mRotSpeedThreshold) {
-            mSpinCount++;
+            mSpinCount += DELTA_TIME;
             dComIfGp_getVibration().StartQuake(4, 0xf, cXyz(0.0f, 1.0f, 0.0f));
 
             if (mSpinCount > M_attr.mSpinCount) {
@@ -82,7 +82,7 @@ void daObjMirrorScrew_c::executeDown() {
     }
 
     if (mSpinCount >= 0) {
-        mSpinCount--;
+        mSpinCount -= DELTA_TIME;
         if (mSpinCount <= 0) {
             if (mpChain != NULL) {
                 mpChain->setAnmSpeed(1.0f);
@@ -103,7 +103,7 @@ void daObjMirrorScrew_c::executeDown() {
     }
 
     cLib_chaseF(&speedF, M_attr.mDownSpeed, M_attr.mSpeedStep);
-    current.pos.y += speedF;
+    current.pos.y += speedF * DELTA_TIME;
     mpSwSpinner->current.pos = cXyz(current.pos.x, current.pos.y + 2636.121f, current.pos.z);
     Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_MR_SCRW_MV, &current.pos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                   0);

@@ -32,7 +32,7 @@ private:
     /* 0x5AC */ J3DModel* mpTopModel;
     /* 0x5B0 */ u8 mMode;
     /* 0x5B1 */ u8 field_0x5b1[0x5d0 - 0x5b1];
-    /* 0x5D0 */ s32 field_0x5d0;
+    /* 0x5D0 */ f32 field_0x5d0;
     /* 0x5D4 */ csXyz field_0x5d4;
     /* 0x5DA */ u8 field_0x5da[0x5dc - 0x5da];
     /* 0x5DC */ f32 field_0x5dc;
@@ -56,6 +56,7 @@ private:
     /* 0x61C */ cXyz field_0x61c;
     /* 0x628 */ dBgW* mpBgW;
     /* 0x62C */ Mtx field_0x62c;
+    f32 mSpinAngleY;
 };
 
 STATIC_ASSERT(sizeof(daTkraDai_c) == 0x65c);

@@ -23,7 +23,10 @@ static int daObj_Kage_Execute(obj_kage_class* i_this) {
     cXyz sp14;
     cXyz sp8;
 
-    i_this->counter++;
+    i_this->counter += DELTA_TIME;
+    if (i_this->counter >= 65536.0f) {
+        i_this->counter -= 65536.0f;
+    }
 
     for (int i = 0; i < 2; i++) {
         if (i_this->timers[i] != 0) {
@@ -39,8 +42,8 @@ static int daObj_Kage_Execute(obj_kage_class* i_this) {
     s16 angle_x;
     s16 angle_z;
     if (i_this->field_0x574 != 1) {
-        angle_x = i_this->field_0x5a4 * cM_ssin(i_this->counter * 1700);
-        angle_z = i_this->field_0x5a4 * cM_ssin(i_this->counter * 1500);
+        angle_x = i_this->field_0x5a4 * cM_ssin((int)(i_this->counter * 1700));
+        angle_z = i_this->field_0x5a4 * cM_ssin((int)(i_this->counter * 1500));
         cLib_addCalc2(&i_this->field_0x5a4, i_this->field_0x5a8, 0.5f, 40.0f);
         cLib_addCalc2(&i_this->field_0x5a8, 120.0f + KREG_F(11), 0.1f, 2.0f);
     } else {
@@ -49,8 +52,8 @@ static int daObj_Kage_Execute(obj_kage_class* i_this) {
             i_this->field_0x5a4 = 500.0f + XREG_F(17);
         }
 
-        angle_x = i_this->field_0x5a4 * cM_ssin(i_this->counter * 4700);
-        angle_z = i_this->field_0x5a4 * cM_ssin(i_this->counter * 4400);
+        angle_x = i_this->field_0x5a4 * cM_ssin((int)(i_this->counter * 4700));
+        angle_z = i_this->field_0x5a4 * cM_ssin((int)(i_this->counter * 4400));
         cLib_addCalc2(&i_this->field_0x5a4, 0.0f, 1.0f, 10.0f);
     }
 
@@ -107,7 +110,7 @@ static int daObj_Kage_Create(fopAc_ac_c* actor) {
         }
 
         OS_REPORT("//////////////OBJ_KAGE SET 2 !!\n");
-        i_this->counter = cM_rndF(65536.0f);
+        i_this->counter = (int)cM_rndF(65536.0f);
 
         fopAcM_SetMtx(actor, i_this->model->getBaseTRMtx());
         fopAcM_SetMin(actor, -200.0f, -200.0f, -200.0f);

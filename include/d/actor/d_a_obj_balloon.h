@@ -38,7 +38,7 @@ public:
     /* 0x574 */ u32 mShadowKey;
     /* 0x578 */ u8 mType;
     /* 0x579 */ u8 mRotateMode;
-    /* 0x57C */ int mRotateTimer;
+    /* 0x57C */ f32 mRotateTimer;
     /* 0x580 */ s16 mRotateZ;
     /* 0x582 */ s16 mRotateY;
     /* 0x584 */ s16 mRotZTarget;
@@ -49,6 +49,8 @@ public:
     /* 0x7D8 */ dCcD_Sph mSph;
     /* 0x914 */ u8 mHIOInit;
     /* 0x914 */ u8 mUnused[8];
+    f32 mRotZRem;
+    f32 mRotYRem;
 };
 
 class daObj_Balloon_HIO_c {

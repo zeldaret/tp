@@ -76,7 +76,7 @@ private:
     /* 0x5C0 */ daObjMirrorTable_c* mpTable;
     /* 0x5C4 */ daObjMirror6Pole_c* mp6Pole;
     /* 0x5C8 */ daObjMirrorSand_c* mpSand;
-    /* 0x5CC */ int mSpinCount;
+    /* 0x5CC */ f32 mSpinCount;
     /* 0x5D0 */ u8 field_0x5d0[8];
     /* 0x5D8 */ cBgS_PolyInfo field_0x5d8;
 

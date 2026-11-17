@@ -106,7 +106,7 @@ void daObj_Balloon_c::action() {
         cLib_addCalcAngleS2(&mRotateZ, mRotZTarget, 16, 32);
         cLib_addCalcAngleS2(&mRotateY, mRotYTarget, 16, 32);
         cLib_chaseF(&speed.y, 5.0f, 0.1f);
-        if (mRotateTimer == 0) {
+        if (mRotateTimer == 0.0f) {
             mRotateMode = 1;
             mRotZTarget = cM_rndF(128.0f);
             mRotYTarget = cM_rndF(128.0f);
@@ -114,10 +114,16 @@ void daObj_Balloon_c::action() {
         break;
     }
 
-    shape_angle.z += mRotateZ;
-    shape_angle.y += mRotateY;
-    if (mRotateTimer != 0) {
-        mRotateTimer--;
+    mRotZRem += mRotateZ * DELTA_TIME;
+    s16 rotZStep = (s16)mRotZRem;
+    mRotZRem -= rotZStep;
+    shape_angle.z += rotZStep;
+    mRotYRem += mRotateY * DELTA_TIME;
+    s16 rotYStep = (s16)mRotYRem;
+    mRotYRem -= rotYStep;
+    shape_angle.y += rotYStep;
+    if (mRotateTimer != 0.0f) {
+        mRotateTimer = countDown(mRotateTimer);
     }
 
     mStts.Move();

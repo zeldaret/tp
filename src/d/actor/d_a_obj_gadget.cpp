@@ -306,7 +306,7 @@ int daObj_Gadget_c::Execute() {
                     setHamonPrtcl();
                     gravity = 0.0f;
                     
-                    if (field_0x9f4 == 0 && mAcch.ChkWallHit()) {
+                    if (field_0x9f4 == 0.0f && mAcch.ChkWallHit()) {
                         if (getWallAngle(current.angle.y, &wallAngle)) {
                             field_0x9f4 = 10;
                             s16 angleDiff = current.angle.y - wallAngle;
@@ -365,17 +365,20 @@ int daObj_Gadget_c::Execute() {
         cLib_addCalc2(&field_0xa0c, 0.0f, 0.25f, 100.0f);
     }
     
-    shape_angle.x = field_0xa0c * cM_ssin(field_0xa10 * 1000);
-    shape_angle.z = field_0xa0c * cM_scos(field_0xa10 * 1000);
+    shape_angle.x = field_0xa0c * cM_ssin((s16)(int)(field_0xa10 * 1000.0f));
+    shape_angle.z = field_0xa0c * cM_scos((s16)(int)(field_0xa10 * 1000.0f));
     
     cLib_chaseAngleS(&field_0x9ec.y, 0, 10);
-    shape_angle.y += field_0x9ec.y;
-    field_0xa10++;
+    shape_angle.y += (s16)(field_0x9ec.y * DELTA_TIME);
+    field_0xa10 += DELTA_TIME;
+    if (field_0xa10 >= 65536.0f) {
+        field_0xa10 -= 65536.0f;
+    }
     
     cLib_chaseF(&field_0x9fc, 0.0f, 0.05f);
     
     if (field_0xa41 != 0) {
-        if (field_0x9f8 == 0) {
+        if (field_0x9f8 == 0.0f) {
             f32 moveSpeed = JMAFastSqrt(mStts.GetCCMoveP()->x * mStts.GetCCMoveP()->x + mStts.GetCCMoveP()->z * mStts.GetCCMoveP()->z);
             if (1.0f < moveSpeed) {
                 field_0xa18 = cM_atan2s(mStts.GetCCMoveP()->x, mStts.GetCCMoveP()->z);
@@ -433,8 +436,8 @@ int daObj_Gadget_c::Execute() {
 
     mCyl.ClrCoHit();
     field_0xa45 = carryNow ? 1 : 0;
-    cLib_calcTimer(&field_0x9f4);
-    cLib_calcTimer(&field_0x9f8);
+    field_0x9f4 = countDown(field_0x9f4);
+    field_0x9f8 = countDown(field_0x9f8);
     
     return 1;
 }
@@ -505,12 +508,13 @@ s16 daObj_Gadget_c::calcRollAngle(s16 param_1, int param_2) {
     if (param_1 != 0) {
         result = param_2 - (u16)param_1;
         if (abs(result) > 4) {
-            result /= 4;
-            if (result > 0x800) {
-                result = (u16)param_1 + 0x800;
+            result = (int)(result * (1.0f - powf(0.75f, DELTA_TIME)));
+            int maxStep = (int)(0x800 * DELTA_TIME);
+            if (result > maxStep) {
+                result = (u16)param_1 + maxStep;
             } else {
-                if (result < -0x800) {
-                    result = (u16)param_1 - 0x800;
+                if (result < -maxStep) {
+                    result = (u16)param_1 - maxStep;
                 } else {
                     result = (u16)param_1 + result;
                 }

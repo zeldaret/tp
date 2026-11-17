@@ -109,13 +109,13 @@ int daObjFuta_c::Execute(f32 (**mtx)[3][4]) {
     };
     if (field_0x5c8 != 0) {
         if (mRotationIndex < 43) {
-            mZXYRotationM.x = l_rot_data[mRotationIndex].x;
-            mZXYRotationM.z = l_rot_data[mRotationIndex].z;
+            mZXYRotationM.x = l_rot_data[(int)mRotationIndex].x;
+            mZXYRotationM.z = l_rot_data[(int)mRotationIndex].z;
         } else {
             mZXYRotationM.z = 0;
             mZXYRotationM.x = 0;
         }
-        mRotationIndex++;
+        mRotationIndex += DELTA_TIME;
     }
     *mtx = &mBgMtx;
     setBaseMtx();
