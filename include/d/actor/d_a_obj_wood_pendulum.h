@@ -32,8 +32,8 @@ private:
     /* 0x574 */ dCcD_Stts mStts;
     /* 0x5B0 */ dCcD_Sph mSph;
     /* 0x6E8 */ dCcD_Sph field_0x6e8[2];
-    /* 0x958 */ s16 field_0x958;
-    /* 0x95A */ s16 field_0x95a;
+    /* 0x958 */ f32 field_0x958;
+    /* 0x95A */ f32 field_0x95a;
     /* 0x95C */ s16 field_0x95c;
 };
 

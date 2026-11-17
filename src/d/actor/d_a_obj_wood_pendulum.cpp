@@ -18,7 +18,7 @@ void daObjWPndlm_c::initBaseMtx() {
 
 void daObjWPndlm_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
-    mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + field_0x958);
+    mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + (s16)field_0x958);
     mpModel->setBaseTRMtx(mDoMtx_stack_c::get());
 }
 
@@ -110,13 +110,13 @@ int daObjWPndlm_c::execute() {
     } else {
         field_0x95c = 0;
     }
-    field_0x95a += field_0x95c;
-    field_0x958 += field_0x95a;
+    field_0x95a += field_0x95c * DELTA_TIME;
+    field_0x958 += field_0x95a * DELTA_TIME;
     setBaseMtx();
 
     cXyz local_48(0, -1200, 0);
     mDoMtx_stack_c::transS(current.pos);
-    mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + field_0x958);
+    mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + (s16)field_0x958);
     mDoMtx_stack_c::multVec(&local_48, &local_48);
     mSph.SetC(local_48);
     dComIfG_Ccsp()->Set(&mSph);
@@ -125,7 +125,7 @@ int daObjWPndlm_c::execute() {
     for (int i = 0; i < 2; i++) {
         local_48 = lit_3826[i];
         mDoMtx_stack_c::transS(current.pos);
-        mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + field_0x958);
+        mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z + (s16)field_0x958);
         mDoMtx_stack_c::multVec(&local_48, &local_48);
         field_0x6e8[i].SetC(local_48);
         dComIfG_Ccsp()->Set(&field_0x6e8[i]);

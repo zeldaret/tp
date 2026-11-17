@@ -118,7 +118,7 @@ void daLv6TogeTrap_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos.x * (field_0x610 + oREG_F(19)), current.pos.y, current.pos.z * (field_0x610 + oREG_F(19)));
     mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z);
     mDoMtx_stack_c::transM(mRadius, 0.0f, 0.0f);
-    mDoMtx_stack_c::ZXYrotM(0, field_0x600, 0);
+    mDoMtx_stack_c::ZXYrotM(0, (s16)field_0x600, 0);
     mDoMtx_stack_c::scaleM(scale.x, scale.y, scale.z);
 
     cXyz scale(1.0f, 1.0f, 1.0f);
@@ -232,7 +232,7 @@ int daLv6TogeTrap_c::create() {
 
         fopAcM_SetMtx(this, mpModel->getBaseTRMtx());
         fopAcM_setCullSizeBox2(this, mpModel->getModelData());
-        field_0x600 = 0;
+        field_0x600 = 0.0f;
         field_0x60b = 0;
         setBaseMtx();
 
@@ -307,7 +307,7 @@ int daLv6TogeTrap_c::Execute(Mtx** param_0) {
 
     mCcStts.Move();
 
-    field_0x600 += cM_deg2s(l_HIO.rotate_speed);
+    field_0x600 = wrapAngle(field_0x600 + cM_deg2s(l_HIO.rotate_speed) * DELTA_TIME);
     *param_0 = &mpModel->getBaseTRMtx();
     mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     setBaseMtx();
@@ -396,8 +396,8 @@ void daLv6TogeTrap_c::init_modeBoundWait() {
 }
 
 void daLv6TogeTrap_c::modeBoundWait() {
-    if (field_0x60a != 0) {
-        field_0x60a--;
+    if (field_0x60a != 0.0f) {
+        field_0x60a = countDown(field_0x60a);
     } else {
         field_0x60b = 0;
         field_0x5b0 = field_0x5bc;
@@ -626,11 +626,11 @@ void daLv6TogeTrap_c::modeWaitAttackType2() {
     mDoAud_seStartLevel(Z2SE_OBJ_TOGE_SPIN, &current.pos, fopAcM_GetSpeedF(this), dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
     if (field_0x608 == 0 && field_0x609 == 0) {
-        field_0x60a = 0;
+        field_0x60a = 0.0f;
     }
 
-    if (field_0x60a != 0) {
-        field_0x60a--;
+    if (field_0x60a != 0.0f) {
+        field_0x60a = countDown(field_0x60a);
     } else {
         field_0x604 = mMoveSpeed * l_HIO.search_return_speed;
         init_modeMoveInitType2();
@@ -650,7 +650,7 @@ void daLv6TogeTrap_c::modeRotate() {
     }
 
     f32 var_f31 = 360.0f * (mMoveSpeed / (M_PI * (2.0f * mRadius)));
-    shape_angle.y += mRotateDirection * cM_deg2s(var_f31);
+    shape_angle.y += (s16)(mRotateDirection * cM_deg2s(var_f31) * DELTA_TIME);
 
     mDoMtx_stack_c::ZXYrotS(shape_angle.x, shape_angle.y, shape_angle.z);
     field_0x8c4.set(mRadius, 0.0f, 0.0f);

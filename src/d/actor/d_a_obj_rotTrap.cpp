@@ -238,7 +238,10 @@ void daRotTrap_c::init_modeAcc() {
 void daRotTrap_c::modeAcc() {
     mDoAud_seStartLevel(Z2SE_OBJ_RL_SWD_LV, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     BOOL temp_r30 = cLib_chaseAngleS(&field_0x5b2, field_0x5b0, field_0x5b0 / l_HIO.acc);
-    shape_angle.y += field_0x5b2;
+    mRotRem += field_0x5b2 * DELTA_TIME;
+    s16 rotStep = (s16)mRotRem;
+    mRotRem -= rotStep;
+    shape_angle.y += rotStep;
     seSet();
 
     if (temp_r30 == TRUE) {
@@ -256,7 +259,10 @@ void daRotTrap_c::modeMove() {
     field_0x5b0 = cM_deg2s(360.0f / (30.0f * l_HIO.rotate_time));
 
     if (0.0f != l_HIO.rotate_time) {
-        shape_angle.y += field_0x5b0;
+        mRotRem += field_0x5b0 * DELTA_TIME;
+        s16 rotStep = (s16)mRotRem;
+        mRotRem -= rotStep;
+        shape_angle.y += rotStep;
     }
 
     seSet();

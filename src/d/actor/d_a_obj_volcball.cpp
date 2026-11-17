@@ -184,8 +184,8 @@ void daObjVolcBall_c::actionPlayerWait() {
 
     if (fopAcM_searchPlayerDistanceXZ(this) < 2500.0f) {
         if (fabsf(current.pos.y - player_p->current.pos.y) < 300.0f) {
-            mTime = getData()->mNormalWarningTime * 30.0f +
-                    cM_rndFX(getData()->mRandWarningTime * 30.0f);
+            mTime = (int)(getData()->mNormalWarningTime * 30.0f +
+                    cM_rndFX(getData()->mRandWarningTime * 30.0f));
             initActionWarning();
         }
     }
@@ -194,7 +194,7 @@ void daObjVolcBall_c::actionPlayerWait() {
 void daObjVolcBall_c::actionSwWait() {
     if (fopAcM_isSwitch(this, getSwBit())) {
         setAction(MODE_STOP);
-        mTime = getData()->mNormalWaitTime * 30.0f + cM_rndFX(getData()->mRandWaitTime * 30.0f);
+        mTime = (int)(getData()->mNormalWaitTime * 30.0f + cM_rndFX(getData()->mRandWaitTime * 30.0f));
     }
 }
 
@@ -203,9 +203,9 @@ void daObjVolcBall_c::actionStop() {
         setAction(MODE_SWITCH_WAIT);
     }
 
-    if (cLib_calcTimer(&mTime) == 0) {
-        mTime = getData()->mNormalWarningTime * 30.0f +
-                cM_rndFX(getData()->mRandWarningTime * 30.0f);
+    if ((mTime = countDown(mTime)) == 0.0f) {
+        mTime = (int)(getData()->mNormalWarningTime * 30.0f +
+                cM_rndFX(getData()->mRandWarningTime * 30.0f));
         initActionWarning();
     }
 }
@@ -222,10 +222,10 @@ void daObjVolcBall_c::actionWarning() {
         }
     }
 
-    if (cLib_calcTimer(&mTime) == 0) {
+    if ((mTime = countDown(mTime)) == 0.0f) {
         setAction(MODE_ERUPT);
-        mTime = getData()->mNormalEruptTime * 30.0f +
-                cM_rndFX(getData()->mRandEruptTime * 30.0f);
+        mTime = (int)(getData()->mNormalEruptTime * 30.0f +
+                cM_rndFX(getData()->mRandEruptTime * 30.0f));
 
         mSearchBallCreateTimer = getData()->mSearchBallCreateTime * 30;
     }
@@ -240,24 +240,24 @@ void daObjVolcBall_c::actionEruption() {
     }
 
     daPy_py_c* player_p = (daPy_py_c*)daPy_getPlayerActorClass();
-    u32 timer = cLib_calcTimer(&mTime);
-    bool disable_ball_create = timer == 0 ||
+    mTime = countDown(mTime);
+    bool disable_ball_create = mTime == 0.0f ||
         (getSwBit() != 0xFF && !fopAcM_isSwitch(this, getSwBit()));
 
     vball_s* var_r29 = &mBall[8];
 
     if (!disable_ball_create) {
-        if (cLib_calcTimer(&mSearchBallCreateTimer) == 0) {
+        if ((mSearchBallCreateTimer = countDown(mSearchBallCreateTimer)) == 0.0f) {
             createSearchBall();
         }
 
-        if (cLib_calcTimer(&mNormalBallCreateTimer) == 0) {
+        if ((mNormalBallCreateTimer = countDown(mNormalBallCreateTimer)) == 0.0f) {
             createNormalBall();
         }
     }
 
     if (var_r29->field_0x376 != 0) {
-        field_0x603++;
+        field_0x603 += DELTA_TIME;
 
         u8 search_time = getData()->mPlayerSearchTime;
         f32 shadow_intensity = getData()->mSearchBallShadowIntensity;
@@ -283,7 +283,7 @@ void daObjVolcBall_c::actionEruption() {
     if (!executeResult && disable_ball_create) {
         if (mIsBigVolc == 0) {
             setAction(MODE_STOP);
-            mTime = getData()->mNormalWaitTime * 30.0f + cM_rndFX(getData()->mRandWaitTime * 30.0f);
+            mTime = (int)(getData()->mNormalWaitTime * 30.0f + cM_rndFX(getData()->mRandWaitTime * 30.0f));
         } else if (mIsBigVolc == 1) {
             initActionEnd();
         }
@@ -319,11 +319,11 @@ void daObjVolcBall_c::actionEnd() {
             bom_p->startSearch();
             field_0x2924 = 1;
         case 1:
-            if (field_0x2925 == 60) {
+            if (field_0x2925 >= 60.0f) {
                 field_0x2924 = 2;
             }
 
-            field_0x2925++;
+            field_0x2925 += DELTA_TIME;
             break;
         case 2:
             orderEvent(getEvNo(), 0xFF, 1);
@@ -468,7 +468,7 @@ bool daObjVolcBall_c::createNormalBall() {
         ball->field_0x376 = 1;
 
         setFallEffect(ball_no);
-        mNormalBallCreateTimer = getData()->mNormalInterval + cM_rndFX(getData()->mRandInterval);
+        mNormalBallCreateTimer = (u8)(getData()->mNormalInterval + cM_rndFX(getData()->mRandInterval));
         bvar = true;
     }
 
@@ -483,7 +483,7 @@ int daObjVolcBall_c::executeBall() {
         if (ball->field_0x376 != 0) {
             ball->field_0x10 = ball->field_0x4;
             ball->field_0x364.y = ball->field_0x4.y;
-            ball->field_0x3c.y += fopAcM_GetGravity(this);
+            ball->field_0x3c.y += fopAcM_GetGravity(this) * DELTA_TIME;
 
             if (ball->field_0x3c.y < fopAcM_GetMaxFallSpeed(this)) {
                 ball->field_0x3c.y = fopAcM_GetMaxFallSpeed(this);
@@ -492,8 +492,8 @@ int daObjVolcBall_c::executeBall() {
             ball->field_0x3c.x = ball->field_0x48 * cM_scos(ball->field_0x374);
             ball->field_0x3c.z = ball->field_0x48 * cM_ssin(ball->field_0x374);
 
-            ball->field_0x4 += ball->field_0x3c;
-            ball->field_0x34.x += 2000;
+            ball->field_0x4 += ball->field_0x3c * DELTA_TIME;
+            ball->field_0x34.x += (s16)(2000 * DELTA_TIME);
 
             if (i != 8) {
                 cLib_chaseF(&ball->field_0x28.x, ball->field_0x1c.x, 0.1f);
@@ -524,11 +524,13 @@ int daObjVolcBall_c::executeBall() {
                                           dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
                 }
 
-                ball->field_0x378.x = cM_atan2s(ball->field_0x4.y - ball->field_0x10.y,
-                                                ball->field_0x4.absXZ(ball->field_0x10));
-                ball->field_0x378.y = cM_atan2s(ball->field_0x4.z - ball->field_0x10.z,
-                                                ball->field_0x4.x - ball->field_0x10.x);
-                ball->field_0x378.z = 0;
+                if (DELTA_TIME > 0.0f) {
+                    ball->field_0x378.x = cM_atan2s(ball->field_0x4.y - ball->field_0x10.y,
+                                                    ball->field_0x4.absXZ(ball->field_0x10));
+                    ball->field_0x378.y = cM_atan2s(ball->field_0x4.z - ball->field_0x10.z,
+                                                    ball->field_0x4.x - ball->field_0x10.x);
+                    ball->field_0x378.z = 0;
+                }
             }
 
             ret++;

@@ -119,16 +119,16 @@ private:
     /* 0x05C4 */ dCcD_Stts mCcStts;
     /* 0x0600 */ u8 mIsBigVolc;
     /* 0x0601 */ u8 mMode;
-    /* 0x0602 */ u8 mNormalBallCreateTimer;
-    /* 0x0603 */ u8 field_0x603;
-    /* 0x0604 */ u32 mTime;
-    /* 0x0608 */ u32 mSearchBallCreateTimer;
+    /* 0x0602 */ f32 mNormalBallCreateTimer;
+    /* 0x0603 */ f32 field_0x603;
+    /* 0x0604 */ f32 mTime;
+    /* 0x0608 */ f32 mSearchBallCreateTimer;
     /* 0x060C */ vball_s mBall[9];
     /* 0x28EC */ Mtx field_0x28ec;
     /* 0x291C */ f32 field_0x291c;
     /* 0x2920 */ u32 mBigVolcActorID;
     /* 0x2924 */ u8 field_0x2924;
-    /* 0x2925 */ u8 field_0x2925;
+    /* 0x2925 */ f32 field_0x2925;
     /* 0x2926 */ u8 field_0x2926;
 };
 

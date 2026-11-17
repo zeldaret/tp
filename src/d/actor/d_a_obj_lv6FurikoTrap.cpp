@@ -131,10 +131,10 @@ void daLv6FurikoTrap_c::init_modeMove() {
 void daLv6FurikoTrap_c::modeMove() {
     int unused = shape_angle.z;
     mAngleIncrement = cM_deg2s((2.0f * l_HIO.mMaxAngle) / (30.0f * l_HIO.mIntervalSeconds));
-    s16 s = cM_deg2s(cM_scos(mAngle) * l_HIO.mMaxAngle);
+    s16 s = cM_deg2s(cM_scos((s16)mAngle) * l_HIO.mMaxAngle);
     shape_angle.z = s;
-    mAngle += mAngleIncrement;
-    if (std::fabs(cM_scos(mAngle)) > 0.999f && mTimer == 0) {
+    mAngle = wrapAngle(mAngle + mAngleIncrement * DELTA_TIME);
+    if (std::fabs(cM_scos((s16)mAngle)) > 0.999f && mTimer == 0) {
         mTimer = 3;
         cXyz c(0.0f, -940.0f, 0.0f);
         mDoMtx_stack_c::ZXYrotS(shape_angle.x, shape_angle.y, shape_angle.z);
@@ -144,7 +144,7 @@ void daLv6FurikoTrap_c::modeMove() {
                        dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
     }
 }
 

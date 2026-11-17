@@ -33,8 +33,8 @@ private:
     /* 0x5A8  */ J3DModel* mModel;
     /* 0x5AC  */ u8 mMode;
     /* 0x5AE  */ s16 mAngleIncrement;
-    /* 0x5B0  */ s16 mAngle;
-    /* 0x5B2  */ u8 mTimer;
+    /* 0x5B0  */ f32 mAngle;
+    /* 0x5B2  */ f32 mTimer;
     /* 0x5B4  */ dCcD_Stts mCcStts;
     /* 0x5F0  */ dCcD_Sph mCcSph1[13];
     /* 0x15C8 */ dCcD_Sph mCcSph2[6];

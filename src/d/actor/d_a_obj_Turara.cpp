@@ -197,10 +197,13 @@ void daTurara_c::move() {
                                    &daTurara_c::modeDrop, &daTurara_c::modeDropEnd,
                                    &daTurara_c::modeDropEnd2};
     (this->*mode_proc[mMode])();
-    field_0x750 = field_0x74c * cM_scos(field_0x748 * 0x3000);
-    field_0x754 = field_0x74c * cM_ssin(field_0x748 * 0x3000);
+    field_0x750 = field_0x74c * cM_scos((int)(field_0x748 * 0x3000));
+    field_0x754 = field_0x74c * cM_ssin((int)(field_0x748 * 0x3000));
     cLib_addCalc0(&field_0x74c, 0.1f, 10.0f);
-    field_0x748 += 1;
+    field_0x748 += DELTA_TIME;
+    if (field_0x748 >= 16.0f) {
+        field_0x748 -= 16.0f;
+    }
     if (field_0x984 == 0) {
         mCylCollider.SetR(170.0f);
     } else {
@@ -261,7 +264,7 @@ void daTurara_c::init_modeDropInit() {
 
 void daTurara_c::modeDropInit() {
     if (mWaitTime != 0) {
-        mWaitTime -= 1;
+        mWaitTime = countDown(mWaitTime);
     } else {
         field_0x74c = 0.0f;
         init_modeDrop();
