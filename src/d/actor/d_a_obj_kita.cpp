@@ -55,7 +55,7 @@ static void ita_control(obj_kita_class* i_this) {
     cXyz local_84;
     cXyz cStack_90;
     if (i_this->field_0x590 != 0) {
-        i_this->field_0x590--;
+        i_this->field_0x590 = countDown(i_this->field_0x590);
     }
     f32 dVar13 = -40.0f;
     i_this->mKitas[0].mPos = a_this->current.pos;
@@ -87,17 +87,17 @@ static void ita_control(obj_kita_class* i_this) {
         i_this->field_0x58c = 10000;
         i_this->field_0x58e = 9000;
     } else {
-        i_this->field_0x58c = (cM_ssin(i_this->field_0x572 << 10) * 3000.0f) + 9000.0f;
-        i_this->field_0x58e = (cM_ssin(i_this->field_0x572 * 0x430) * 3000.0f) + 9000.0f;
-        if ((i_this->field_0x572 & 7) == 0) {
+        i_this->field_0x58c = (cM_ssin((int)(i_this->field_0x572 * 1024.0f)) * 3000.0f) + 9000.0f;
+        i_this->field_0x58e = (cM_ssin((int)(i_this->field_0x572 * 0x430)) * 3000.0f) + 9000.0f;
+        if (crossedEvery(i_this->field_0x572, 8.0f)) {
             i_this->field_0x588 = cM_rndFX(1000.0f) + 7000.0f;
             i_this->field_0x58a = cM_rndFX(1000.0f) + 7000.0f;
         }
     }
-    i_this->field_0x584 += i_this->field_0x588;
-    i_this->field_0x586 += i_this->field_0x58a;
+    i_this->field_0x584 = wrapAngle(i_this->field_0x584 + i_this->field_0x588 * DELTA_TIME);
+    i_this->field_0x586 = wrapAngle(i_this->field_0x586 + i_this->field_0x58a * DELTA_TIME);
     for (int i = 1; i < i_this->mNumKitas; i++) {
-        local_9c.y = 0.075f * (dVar10 * cM_ssin(i_this->field_0x584 + i * -i_this->field_0x58c));
+        local_9c.y = 0.075f * (dVar10 * cM_ssin((s16)i_this->field_0x584 + i * -i_this->field_0x58c));
         if (i_this->field_0x590 == 0) {
             local_9c.y *= i * l_HIO.mSwingRange + 1.2f;
         }
@@ -110,7 +110,7 @@ static void ita_control(obj_kita_class* i_this) {
             -cM_atan2s(dVar11, JMAFastSqrt(dVar15 * dVar15 + dVar14 * dVar14));
         cLib_addCalcAngleS2(
             &i_this->mKitas[i - 1].mAngle.z,
-            3.0f * (dVar10 * cM_ssin(i_this->field_0x586 + i * -i_this->field_0x58e)), 2, 0x600);
+            3.0f * (dVar10 * cM_ssin((s16)i_this->field_0x586 + i * -i_this->field_0x58e)), 2, 0x600);
         cMtx_YrotS(*calc_mtx, i_this->mKitas[i - 1].mAngle.y);
         cMtx_XrotM(*calc_mtx, i_this->mKitas[i - 1].mAngle.x);
         MtxPosition(&local_84, &cStack_90);
@@ -151,10 +151,10 @@ static void action(obj_kita_class* i_this) {
 
 static int daObj_Kita_Execute(obj_kita_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mActor;
-    i_this->field_0x572++;
+    i_this->field_0x572 = wrapAngle(i_this->field_0x572 + DELTA_TIME);
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x578[i] != 0) {
-            i_this->field_0x578[i]--;
+            i_this->field_0x578[i] = countDown(i_this->field_0x578[i]);
         }
     }
     action(i_this);
@@ -248,7 +248,7 @@ static int daObj_Kita_Create(fopAc_ac_c* a_this) {
             l_HIO.mId = mDoHIO_CREATE_CHILD("風で動く連続板", &l_HIO);
         }
 
-        i_this->field_0x572 = cM_rndF(65535.0f);
+        i_this->field_0x572 = (s16)(int)cM_rndF(65535.0f);
         daObj_Kita_Execute(i_this);
     }
     return rv;

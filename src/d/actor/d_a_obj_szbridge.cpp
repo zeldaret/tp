@@ -19,9 +19,9 @@ static const cull_box l_cull_box = {
 void daObjSZbridge_c::rideActor(fopAc_ac_c* i_actor) {
     cXyz pos = i_actor->current.pos;
     pos.y = mWaterY;
-    if ((!cM3d_IsZero(i_actor->speed.getSquareMag()) && cM_rndF(1.0f) < 0.3f) || field_0x620 == 0) {
+    if ((!cM3d_IsZero(i_actor->speed.getSquareMag()) && cM_rndF(1.0f) < 0.3f * DELTA_TIME) || field_0x620 == 0) {
         fopAcM_effHamonSet(&field_0x618[0], &pos, 7.0f, 0.04f);
-        speed.y -= 0.25f;
+        speed.y -= 0.25f * DELTA_TIME;
     }
     field_0x620 = 10;
 }
@@ -77,9 +77,9 @@ void daObjSZbridge_c::chkBg() {
     }
 
     if (mWaterY > mGroundY) {
-        speed.y -= 0.05f * (current.pos.y - (mWaterY - 70.0f));
-        speed.y *= 0.985f;
-        current.pos.y += speed.y;
+        speed.y -= 0.05f * (current.pos.y - (mWaterY - 70.0f)) * DELTA_TIME;
+        speed.y *= powf(0.985f, DELTA_TIME);
+        current.pos.y += speed.y * DELTA_TIME;
 
         if (current.pos.y > 5.0f + (mWaterY - 70.0f)) {
             current.pos.y = 5.0f + (mWaterY - 70.0f);
@@ -89,7 +89,9 @@ void daObjSZbridge_c::chkBg() {
             current.pos.y = (mWaterY - 70.0f) - 5.0f;
         }
 
-        speed.y = current.pos.y - old.pos.y;
+        if (DELTA_TIME > 0.0f) {
+            speed.y = (current.pos.y - old.pos.y) / DELTA_TIME;
+        }
         field_0x614 = 1;
     } else {
         current.pos.y = mGroundY;
@@ -120,7 +122,7 @@ int daObjSZbridge_c::Execute(Mtx** param_0) {
     chkBg();
 
     if (field_0x620 != 0) {
-        field_0x620--;
+        field_0x620 = countDown(field_0x620);
     }
 
     setMtx();

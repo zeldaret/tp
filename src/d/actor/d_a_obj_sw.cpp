@@ -131,7 +131,7 @@ static void sc_build(obj_sw_class* i_this) {
         obj_sc_s* sc_p = &i_this->field_0x5a8[i];
 #endif
         if (sc_p->field_0x34 != 0) {
-            sc_p->field_0x34--;
+            sc_p->field_0x34 = countDown(sc_p->field_0x34);
         }
 
         s16 sVar1;
@@ -179,7 +179,7 @@ static void sc_build(obj_sw_class* i_this) {
             sp24.y = 0.0f;
             sp24.z = sc_p->field_0x30;
             MtxPosition(&sp24, &sp30);
-            sc_p->field_0x4 += sp30;
+            sc_p->field_0x4 += sp30 * DELTA_TIME;
             sp24 = sc_p->field_0x1c - sc_p->field_0x4;
 
             if ((sp24.x * sp24.x + sp24.z * sp24.z) <= 1700.0f) {
@@ -260,7 +260,7 @@ static void sc_move(obj_sw_class* i_this) {
                 anm_init(&i_this->field_0x5a8[7], 8, 5.0f, 2, 1.0f);
             }
 
-            i_this->field_0x57a[0] = cM_rndF(60.0f) + 40.0f;
+            i_this->field_0x57a[0] = (s16)(cM_rndF(60.0f) + 40.0f);
             i_this->field_0x5a8[7].mSound.startSound(Z2SE_KOSARU_V_WAIT, 0, -1);
         }
 
@@ -279,7 +279,7 @@ static void sc_move(obj_sw_class* i_this) {
         }
     }
 
-    if (i_this->field_0x57a[1] == 1) {
+    if (reachedThisTick(i_this->field_0x57a[1], 1.0f)) {
         i_this->field_0x588 = 0.0f;
         i_this->field_0x584 = 1400.0f;
         i_this->field_0x590 = 4.0f;
@@ -388,7 +388,7 @@ static void demo_camera(obj_sw_class* i_this) {
         cLib_addCalc2(&i_this->mDemoCamEye.y, sp30.y, 0.1f, 50.0f);
         cLib_addCalc2(&i_this->mDemoCamEye.z, sp30.z, 0.1f, 50.0f);
 
-        if (i_this->field_0x8ce == 15) {
+        if (passedThisTick(i_this->field_0x8ce, 15.0f)) {
             i_this->mDemoMode = 100;
             a_this->current.angle.y += -0x8000;
         }
@@ -405,7 +405,7 @@ static void demo_camera(obj_sw_class* i_this) {
 
     if (i_this->mDemoMode != 0) {
         camera->mCamera.Set(i_this->mDemoCamCenter, i_this->mDemoCamEye, i_this->mDemoCamFovy, 0);
-        i_this->field_0x8ce++;
+        i_this->field_0x8ce += DELTA_TIME;
         if (i_this->field_0x8ce > 10000) {
             i_this->field_0x8ce = 10000;
         }
@@ -470,8 +470,8 @@ static void sc_action(obj_sw_class* i_this) {
     f32 fVar1 = 1.0f;
     for (int i = 0; i < 8;) {
         s16 sVar1 = i_this->field_0x588 *
-                    (fVar1 * cM_ssin((i_this->field_0x580 * 800) - i * i_this->field_0x594));
-        s16 sVar2 = i_this->field_0x58c * cM_ssin((i_this->field_0x582 * 1000) - i * -10000);
+                    (fVar1 * cM_ssin((int)(i_this->field_0x580 * 800) - i * i_this->field_0x594));
+        s16 sVar2 = i_this->field_0x58c * cM_ssin((int)(i_this->field_0x582 * 1000) - i * -10000);
         sc_p->field_0x28.z = sVar2;
         if (i == 7) {
             i_this->field_0x596 = sVar1;
@@ -511,8 +511,8 @@ static void sc_action(obj_sw_class* i_this) {
         sc_p++;
     }
 
-    i_this->field_0x580--;
-    i_this->field_0x582++;
+    i_this->field_0x580 = wrapAngle(i_this->field_0x580 - DELTA_TIME);
+    i_this->field_0x582 = wrapAngle(i_this->field_0x582 + DELTA_TIME);
     sc_p = i_this->field_0x5a8;
     for (int i = 0; i < 8; i++) {
         if (sc_p->field_0x0 < 10) {
@@ -574,7 +574,7 @@ static void sw_action(obj_sw_class* i_this) {
 
         fVar2 = cM_ssin(((f32)i / (i_this->field_0xd8c - 1)) * 32768.0f);
         tmp = i_this->field_0x8fc *
-              cM_ssin(i_this->field_0x574 * (XREG_S(0) + 0x9C4) + i * (XREG_S(1) + 2000));
+              cM_ssin((int)(i_this->field_0x574 * (XREG_S(0) + 0x9C4)) + i * (XREG_S(1) + 2000));
 
         spc8.y += (fVar2 * fVar1) + (fVar2 * tmp);
 
@@ -590,7 +590,7 @@ static void sw_action(obj_sw_class* i_this) {
 
     for (int i = 0; i < i_this->field_0xd8c; i++) {
         if (i_this->field_0xd10[i] != 0) {
-            i_this->field_0xd10[i]--;
+            i_this->field_0xd10[i] = countDown(i_this->field_0xd10[i]);
             fVar3 = -(i_this->field_0x91c * 8.0f + 30.0f);
             fVar4 = 10.0f;
         } else {
@@ -624,11 +624,11 @@ static void sw_action(obj_sw_class* i_this) {
 static int daObj_Sw_Execute(obj_sw_class* i_this) {
     for (int i = 0; i < 3; i++) {
         if (i_this->field_0x57a[i] != 0) {
-            i_this->field_0x57a[i]--;
+            i_this->field_0x57a[i] = countDown(i_this->field_0x57a[i]);
         }
     }
 
-    i_this->field_0x574++;
+    i_this->field_0x574 = wrapAngle(i_this->field_0x574 + DELTA_TIME);
     if (i_this->field_0x570 == 8) {
         sc_action(i_this);
     } else {

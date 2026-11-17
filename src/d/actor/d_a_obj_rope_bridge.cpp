@@ -177,17 +177,17 @@ void daObjRBridge_c::setLinePos() {
 
                 for (int j = mRopeSegmentNum - 2; j >= 0; j--, linepos_p--, sp14--) {
                     if (j < field_0xb08[i]) {
-                        sp14->z *= 1.0f - KREG_F(1);
-                        sp14->y += -0.0099999979f - KREG_F(0);
+                        sp14->z *= powf(1.0f - KREG_F(1), DELTA_TIME);
+                        sp14->y += (-0.0099999979f - KREG_F(0)) * DELTA_TIME;
 
                         cXyz sp8C = linepos_p[1] - linepos_p[0];
                         if (sp8C.y > 0.0f) {
                             sp8C.normalizeZP();
-                            sp14->z += sp8C.z * (0.1f + KREG_F(14));
-                            sp14->x += sp8C.x * (0.1f + KREG_F(14));
+                            sp14->z += sp8C.z * (0.1f + KREG_F(14)) * DELTA_TIME;
+                            sp14->x += sp8C.x * (0.1f + KREG_F(14)) * DELTA_TIME;
                         }
 
-                        *linepos_p += *sp14;
+                        *linepos_p += *sp14 * DELTA_TIME;
                         
                         cXyz sp80 = linepos_p[0] - linepos_p[1];
                         sp80.normalizeZP();
@@ -475,8 +475,8 @@ void daObjRBridge_c::mode_wait() {
         shape_angle.x = 0x600;
     } else {
         field_0xb18 = 50;
-        field_0xb1a += field_0xb18;
-        shape_angle.x += field_0xb1a;
+        field_0xb1a += field_0xb18 * DELTA_TIME;
+        shape_angle.x += (s16)(field_0xb1a * DELTA_TIME);
     }
 
     bool rope_cut = false;
@@ -523,21 +523,21 @@ void daObjRBridge_c::init_cut() {
 
 void daObjRBridge_c::mode_cut() {
     if (mFallTimer >= 0) {
-        if (mFallTimer == 0 && !checkE3Special()) {
+        if (reachedThisTick(mFallTimer, 0.0f) && !checkE3Special()) {
             static u32 l_fall_start_se[] = {Z2SE_OBJ_ROPEBRDG_MOVE_S, Z2SE_OBJ_ROPEBRDG_MOVE_L};
             fopAcM_seStart(this, l_fall_start_se[mType], 0);
         }
-        mFallTimer--;
+        mFallTimer -= DELTA_TIME;
         return;
     }
 
     cLib_addCalcAngleS(&field_0xb18, 50, 60, 4, 1);
     cLib_addCalc0(&field_0xaf8, 0.05f, 0.15f);
 
-    field_0xb1a += field_0xb18;
-    field_0xb1a = field_0xb1a * (1.0f - field_0xaf8);
+    field_0xb1a += field_0xb18 * DELTA_TIME;
+    field_0xb1a = field_0xb1a * powf(1.0f - field_0xaf8, DELTA_TIME);
 
-    shape_angle.x += field_0xb1a;
+    shape_angle.x += (s16)(field_0xb1a * DELTA_TIME);
     if (shape_angle.x > 0x4000) {
         field_0xb1a = 0;
         shape_angle.x = 0x4000;

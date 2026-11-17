@@ -354,7 +354,7 @@ void daObjLv7Brg_c::mode_action() {
     }
 
     cLib_addCalc(&speedF, var_f31, 0.02f, 1.0f, 0.1f);
-    field_0xa78 += speedF;
+    field_0xa78 += speedF * DELTA_TIME;
 
     if (0.0f != speedF) {
 #if DEBUG
