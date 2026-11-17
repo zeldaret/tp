@@ -253,14 +253,14 @@ int daObjIce_s_c::Execute(f32 (**param_1)[3][4]) {
     dVar7 = l_HIO.mSinkingAmount;
     cLib_chaseF(&field_0x5a4, 0.0f, 0.04f);
     cLib_chaseS(&field_0x5d8, 0, 0x100);
-    field_0x5d4 += (TREG_S(1) + 848) + (HREG_F(1) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9);
-    field_0x5d6 += (TREG_S(2) + 848) + (HREG_F(2) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9);
+    field_0x5d4 = wrapAngle(field_0x5d4 + ((TREG_S(1) + 848) + (HREG_F(1) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    field_0x5d6 = wrapAngle(field_0x5d6 + ((TREG_S(2) + 848) + (HREG_F(2) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     cLib_addCalc(&current.pos.y,
                  field_0x5e0 + (field_0x5b0 + field_0x5a4 * ((yREG_F(1) + 6.0f) + dVar7) +
-                     ((HREG_F(4) + 5.0f) * cM_ssin(field_0x5d6 + oREG_S(3) + field_0x5e6))),
+                     ((HREG_F(4) + 5.0f) * cM_ssin((s16)field_0x5d6 + oREG_S(3) + field_0x5e6))),
                  0.1f, 1000.0f, 0.1f);
-    cLib_addCalcAngleS(&shape_angle.x, field_0x5da.x + (((nREG_F(0) + 0.5f) * field_0x5ac) * cM_ssin(0x2000 + field_0x5d4 + oREG_S(1) + field_0x5e6 + field_0x5d8)), 2, 0x100, 1);
-    cLib_addCalcAngleS(&shape_angle.z, field_0x5da.z + (((nREG_F(1) + 0.5f) * field_0x5ac) * cM_ssin(field_0x5d6 + oREG_S(2) + field_0x5e6 + field_0x5d8)), 2, 0x100, 1);
+    cLib_addCalcAngleS(&shape_angle.x, field_0x5da.x + (((nREG_F(0) + 0.5f) * field_0x5ac) * cM_ssin(0x2000 + (s16)field_0x5d4 + oREG_S(1) + field_0x5e6 + field_0x5d8)), 2, 0x100, 1);
+    cLib_addCalcAngleS(&shape_angle.z, field_0x5da.z + (((nREG_F(1) + 0.5f) * field_0x5ac) * cM_ssin((s16)field_0x5d6 + oREG_S(2) + field_0x5e6 + field_0x5d8)), 2, 0x100, 1);
     if (field_0x5e8 == 0) {
         cLib_addCalcAngleS(&field_0x5da.x, 0, 2, 0x100, 1);
         cLib_addCalcAngleS(&field_0x5da.z, 0, 2, 0x100, 1);

@@ -53,8 +53,8 @@ private:
     /* 0x5C9 */ u8 mAutoDropSwNo;
     /* 0x5CC */ dCcD_Stts mStts;
     /* 0x608 */ dCcD_Cyl mUnbrokenCollider; // Collider used to check for bomb/bomb arrow for breaking stalactite
-    /* 0x744 */ u8 mWaitFrames;
-    /* 0x748 */ u32 mShakeOscAngStep;
+    /* 0x744 */ f32 mWaitFrames;
+    /* 0x748 */ f32 mShakeOscAngStep;
     /* 0x74C */ csXyz mShakeAngOffset; // Y component is always 0
     /* 0x754 */ f32 mShakeAmplitude;
     /* 0x758 */ f32 mShakeXOscAngQuantum;

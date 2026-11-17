@@ -39,13 +39,13 @@ private:
     /* 0x576 */ s16 field_0x576;
     /* 0x578 */ s16 field_0x578;
     /* 0x57A */ s16 field_0x57a;
-    /* 0x57C */ s16 field_0x57c;
+    /* 0x57C */ f32 field_0x57c;
     /* 0x57E */ s16 field_0x57e;
     /* 0x580 */ s16 field_0x580;
     /* 0x582 */ s16 field_0x582;
     /* 0x584 */ s16 mJointYRot;
     /* 0x588 */ Z2SoundObjSimple mSound;
-    /* 0x5A8 */ s16 mInvulnerabilityTimer;
+    /* 0x5A8 */ f32 mInvulnerabilityTimer;
     /* 0x5AA */ u8 field_0x5aa[0x5b0 - 0x5aa];
     /* 0x5B0 */ J3DModel* mpModel;
     /* 0x5B4 */ request_of_phase_process_class mPhase;

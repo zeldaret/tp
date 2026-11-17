@@ -105,14 +105,14 @@ void daWdStick_c::setFire() {
     mDoMtx_stack_c::multVec(&local_24, &cStack_30);
     field_0xa70 = current.pos + cStack_30;
     if (field_0xab0 != 0) {
-        field_0xab0--;
+        field_0xab0 = countDown(field_0xab0);
     } else if (field_0xab0 == 0 && field_0xaad == 1) {
         field_0xaad = 0;
         mSph2.SetAtMtrl(dCcD_MTRL_NONE);
         mDoAud_seStart(Z2SE_OBJ_FIRE_OFF, &field_0xa70, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
     if (field_0xaae != 0) {
-        field_0xaae--;
+        field_0xaae = countDown(field_0xaae);
     } else if (field_0xaae == 0 && field_0xaac == 1) {
         field_0xaac = 0;
         mSph1.SetAtMtrl(dCcD_MTRL_NONE);
@@ -418,15 +418,15 @@ void daWdStick_c::mode_proc_roll() {
             }
             cXyz local_11c((speedF * cM_ssin(current.angle.y)), 0.0f,
                          speedF * cM_scos(current.angle.y));
-            cXyz cStack_128(dVar11 * cM_ssin(sVar8), 0.0f, dVar11 * cM_scos(sVar8));
+            cXyz cStack_128(dVar11 * cM_ssin(sVar8) * DELTA_TIME, 0.0f, dVar11 * cM_scos(sVar8) * DELTA_TIME);
             local_11c += cStack_128;
             speedF = std::sqrt(local_11c.x * local_11c.x + local_11c.z * local_11c.z);
             current.angle.y = cM_atan2s(local_11c.x, local_11c.z);
         }
     }
-    speedF *= dVar13;
+    speedF *= powf(dVar13, DELTA_TIME);
     if (mStts.GetCCMoveP()->abs2XZ() > 0.01000000070780516f) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
     if (mAcch.ChkGroundHit()) {
         if (speedF < 0.3f) {
@@ -456,7 +456,7 @@ void daWdStick_c::mode_proc_sink() {
     cLib_addCalc(&speedF, 0, 0.05f, 0.1f, 0.01f);
     speed.y = cLib_minMaxLimit(speed.y, -15.0f, 13.0f);
     if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
     if (chkWaterLineIn()) {
         gravity = -2.0f;

@@ -37,6 +37,8 @@ public:
     /* 0x5B0 */ f32 field_0x5b0[3];
     /* 0x5BC */ s8 field_0x5bc[3];
     /* 0x5BF */ s8 field_0x5bf[3];
+    f32 mJntAngleX[3];
+    f32 mJntAngleZ[3];
 };
 
 STATIC_ASSERT(sizeof(daObjHata_c) == 0x5C4);

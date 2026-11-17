@@ -314,7 +314,7 @@ int daObj_Pumpkin_c::Execute() {
         if (field_0xBAF) {
             field_0xB68 = (mpHIO->m.growth_time_2 - field_0xB4C) / f32(mpHIO->m.growth_time_2) * 0.5f
                         + (mpHIO->m.growth_time_1 - field_0xB48) / f32(mpHIO->m.growth_time_1) * 0.5f;
-            if (cLib_calcTimer(&field_0xB4C) == 0) {
+            if ((field_0xB4C = countDown(field_0xB4C)) == 0.0f) {
                 field_0xBAF = 0;
                 field_0xB68 = 1.0f;
             }
@@ -328,7 +328,7 @@ int daObj_Pumpkin_c::Execute() {
             }
         }
 
-        cLib_calcTimer(&field_0xB48);
+        field_0xB48 = countDown(field_0xB48);
         f_scale *= field_0xB68;
         scale.set(f_scale, f_scale, f_scale);
     } else {
@@ -371,7 +371,7 @@ int daObj_Pumpkin_c::Execute() {
                 if (getProcType() == 0) {
                     if (fopAcM_checkCarryNow(this) && field_0xBAA == 0) {
                         if (field_0xB44 < mpHIO->m.hold_on + mpHIO->m.pull_sound_delay) {
-                            ++field_0xB44;
+                            field_0xB44 += DELTA_TIME;
                             if (mpHIO->m.hold_on + mpHIO->m.pull_sound_delay <= field_0xB44) {
                                 fopAcM_seStart(this, Z2SE_OBJ_PUMPKIN_PULLOUT, 0);
                             }
@@ -566,11 +566,11 @@ int daObj_Pumpkin_c::Execute() {
                     cLib_addCalc2(&field_0xB70, 0.0f, 0.25f, 100.0f);
                 }
 
-                shape_angle.x = field_0xB70 * cM_ssin(field_0xB78 * 1000);
-                shape_angle.z = field_0xB70 * cM_scos(field_0xB78 * 1000);
+                shape_angle.x = field_0xB70 * cM_ssin((int)(field_0xB78 * 1000));
+                shape_angle.z = field_0xB70 * cM_scos((int)(field_0xB78 * 1000));
                 cLib_chaseAngleS(&field_0xB38.y, 0, 10);
-                shape_angle.y += field_0xB38.y;
-                ++field_0xB78;
+                shape_angle.y += (s16)(field_0xB38.y * DELTA_TIME);
+                field_0xB78 = wrapAngle(field_0xB78 + DELTA_TIME);
                 if (field_0xBAB) {
                     f32 sqrt = JMAFastSqrt(mStts.GetCCMoveP()->x * mStts.GetCCMoveP()->x
                                          + mStts.GetCCMoveP()->z * mStts.GetCCMoveP()->z);
@@ -664,9 +664,9 @@ int daObj_Pumpkin_c::Execute() {
     mCyl0.ClrCoHit();
 
     field_0xBB1 = sp_0x30 != 0;
-    cLib_calcTimer(&field_0xB50);
-    cLib_calcTimer(&field_0xB54);
-    cLib_calcTimer(&field_0xB58);
+    field_0xB50 = countDown(field_0xB50);
+    field_0xB54 = countDown(field_0xB54);
+    field_0xB58 = countDown(field_0xB58);
     field_0xbb3 = 0;
 
     return 1;
@@ -761,13 +761,13 @@ s16 daObj_Pumpkin_c::calcRollAngle(s16 arg0, int arg1) {
     int reg_r31;
     int reg_r30;
     int sp_0x8 = arg1;
-    int reg_r29 = 0x800;
+    int reg_r29 = (int)(0x800 * DELTA_TIME);
     int reg_27 = 4;
     if (arg0) {
         reg_r31 = (u16)arg0;
         reg_r30 = sp_0x8 - reg_r31;
         if (reg_27 < abs(reg_r30)) {
-            reg_r30 /= reg_27;
+            reg_r30 = (int)(reg_r30 * (1.0f - powf(1.0f - 1.0f / reg_27, DELTA_TIME)));
             if (reg_r30 > reg_r29) {
                 reg_r31 = reg_r31 + reg_r29;
             } else if (reg_r30 < -reg_r29) {
