@@ -2416,8 +2416,8 @@ int daAlink_c::procCoGetItem() {
                 (field_0x3484 * (mProcVar3.field_0x300e * (frameCtrl_p->getFrame() - field_0x347c)));
 
             if (mProcVar4.field_0x3010 != 0 && checkWolf()) {
-                current.pos.x -= cM_ssin(current.angle.y) * 3.8888888f;
-                current.pos.z -= cM_scos(current.angle.y) * 3.8888888f;
+                current.pos.x -= cM_ssin(current.angle.y) * 3.8888888f * DELTA_TIME;
+                current.pos.z -= cM_scos(current.angle.y) * 3.8888888f * DELTA_TIME;
             }
         } else {
             shape_angle.y = current.angle.y - mProcVar3.field_0x300e;
@@ -2444,7 +2444,7 @@ int daAlink_c::procCoGetItem() {
         }
     }
 
-    field_0x3478 += 1.0f;
+    field_0x3478 += DELTA_TIME;
     if (field_0x3478 > 100.0f) {
         field_0x3478 = 100.0f;
     }
