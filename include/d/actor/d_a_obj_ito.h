@@ -17,7 +17,7 @@ struct ito_s {
     /* 0x000 */ mDoExt_3DlineMat0_c mLineMat;
     /* 0x01C */ f32 field_0x1c[6][20];
     /* 0x1FC */ cXyz field_0x1fc[6];
-    /* 0x244 */ s16 field_0x244[6];
+    /* 0x244 */ f32 field_0x244[6];
     /* 0x250 */ f32 field_0x250;
     /* 0x254 */ f32 field_0x254;
     /* 0x258 */ f32 field_0x258;
@@ -41,7 +41,7 @@ public:
     /* 0x0634 */ f32 field_0x634;
     /* 0x0638 */ s8 field_0x638;
     /* 0x0639 */ s8 field_0x639;
-    /* 0x063A */ s16 field_0x63a;
+    /* 0x063A */ f32 field_0x63a;
     /* 0x063C */ dCcD_Stts mStts;
     /* 0x0678 */ dCcD_Sph field_0x678[8];
     /* 0x1038 */ s8 field_0x1038;
@@ -51,7 +51,7 @@ public:
     /* 0x14F8 */ cXyz field_0x14f8;
     /* 0x1504 */ f32 field_0x1504;
     /* 0x1508 */ s8 field_0x1508;
-    /* 0x1509 */ s8 field_0x1509;
+    /* 0x1509 */ f32 field_0x1509;
     /* 0x150A */ s8 field_0x150a;
     /* 0x150B */ u8 field_0x150b;
 };

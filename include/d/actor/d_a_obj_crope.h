@@ -59,7 +59,7 @@ private:
     /* 0x06E4 */ Mtx field_0x6e4;
     /* 0x0714 */ u8 field_0x714;
     /* 0x0715 */ u8 mOutFlg;
-    /* 0x0716 */ u8 mCoCancelTimer;
+    /* 0x0716 */ f32 mCoCancelTimer;
     /* 0x0718 */ int mFrontJoint;
     /* 0x071C */ int mBackJoint;
     /* 0x0720 */ f32 field_0x720;

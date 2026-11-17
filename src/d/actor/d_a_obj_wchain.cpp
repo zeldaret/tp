@@ -130,12 +130,16 @@ void daObjWchain_c::setChainPos() {
     cXyz* chain_speed;   // dbg sp_0x1C
     csXyz* chain_angle;  // dbg r28
     s16* chain_rotation; // dbg r26
+    f32 rideSpeedScale = DELTA_TIME > 0.0f ? 0.75f / DELTA_TIME : 0.0f;
+    f32 freeSpeedScale = DELTA_TIME > 0.0f ? powf(0.75f, DELTA_TIME) / DELTA_TIME : 0.0f;
     if (mRide) {
         shape_angle.y = daPy_getLinkPlayerActorClass()->shape_angle.y;
         shape_angle.z = 0;
         prev_pos = mTopPos;
         mTopPos = daPy_getLinkPlayerActorClass()->current.pos;
-        speed = (mTopPos - prev_pos) * 0.75f;
+        if (DELTA_TIME > 0.0f) {
+            speed = (mTopPos - prev_pos) * rideSpeedScale;
+        }
         vec1 = mTopPos - mRoofPos;
         mDoMtx_stack_c::YrotS(-shape_angle.y);
         mDoMtx_stack_c::multVec(&vec1, &vec1);
@@ -154,8 +158,10 @@ void daObjWchain_c::setChainPos() {
         prev_pos = current.pos;
         s16 svar7 = shape_angle.z;
         for (i = 0xf; i >= 0; i--, chain_pos--, chain_angle--, chain_speed--, chain_rotation--) {
-            chain_angle->z += getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - svar7)));
-            *chain_speed = (prev_pos - *chain_pos) * 0.75;
+            chain_angle->z += (s16)(getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - svar7))) * DELTA_TIME);
+            if (DELTA_TIME > 0.0f) {
+                *chain_speed = (prev_pos - *chain_pos) * rideSpeedScale;
+            }
             *chain_pos = prev_pos;
             chain_angle->x = shape_angle.x;
             *chain_rotation = mHandleRotation;
@@ -210,7 +216,7 @@ void daObjWchain_c::setChainPos() {
         mDoMtx_stack_c::YrotS(-shape_angle.y);
         cXyz local_90;
         f32 prob = 0.2f;
-        if (!mEnd && cM_rnd() < 0.2f) {
+        if (!mEnd && cM_rnd() < 0.2f * DELTA_TIME) {
             f32 ang = cM_rnd() * 6.2831855f;
             local_90.set(cM_fsin(ang), 0.0f, cM_fcos(ang));
         } else {
@@ -223,25 +229,27 @@ void daObjWchain_c::setChainPos() {
                 vec1 += local_90;
                 prob *= 0.5f;
             }
-            vec1.y += gravity;
-            vec1 += *chain_speed;
-            chain_angle->z += getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - chain_angle[-1].z)));
+            vec1 += (*chain_speed + cXyz(0.0f, gravity * DELTA_TIME, 0.0f)) * DELTA_TIME;
+            chain_angle->z += (s16)(getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - chain_angle[-1].z))) * DELTA_TIME);
             vec1.normalizeZP();
             *chain_pos = chain_pos[-1] + vec1 * 17.5f;
-            *chain_speed = (*chain_pos - prev_pos) * 0.75f;
+            if (DELTA_TIME > 0.0f) {
+                *chain_speed = (*chain_pos - prev_pos) * freeSpeedScale;
+            }
             mDoMtx_stack_c::multVec(&vec1, &vec1);
             chain_angle->x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
             *chain_rotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));
         }
         current.pos = mChainPos[0xf];
-        shape_angle.z += getChainAngleZ(&speed, abs((s16)(shape_angle.z - mChainAngle[0xf].z)));
+        shape_angle.z += (s16)(getChainAngleZ(&speed, abs((s16)(shape_angle.z - mChainAngle[0xf].z))) * DELTA_TIME);
         prev_pos = mTopPos;
         vec1 = mTopPos - current.pos;
-        vec1.y += gravity;
-        vec1 += speed;
+        vec1 += (speed + cXyz(0.0f, gravity * DELTA_TIME, 0.0f)) * DELTA_TIME;
         vec1.normalizeZP();
         mTopPos = current.pos + vec1 * 53.75f;
-        speed = (mTopPos - prev_pos) * 0.75f;
+        if (DELTA_TIME > 0.0f) {
+            speed = (mTopPos - prev_pos) * freeSpeedScale;
+        }
         mDoMtx_stack_c::multVec(&vec1, &vec1);
         shape_angle.x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
         mHandleRotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));

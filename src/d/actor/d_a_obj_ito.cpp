@@ -74,7 +74,10 @@ static void cut_line_calc(obj_ito_class* i_this, ito_s* param_2, int param_3) {
 
     cXyz sp134;
 
-    param_2->field_0x244[param_3]++;
+    param_2->field_0x244[param_3] += DELTA_TIME;
+    if (param_2->field_0x244[param_3] >= 65536.0f) {
+        param_2->field_0x244[param_3] -= 65536.0f;
+    }
     cLib_addCalc0(&param_2->field_0x258, 0.1f, XREG_F(1) + 0.5f);
 
     pos++;
@@ -95,8 +98,8 @@ static void cut_line_calc(obj_ito_class* i_this, ito_s* param_2, int param_3) {
     sp104.z = param_2->field_0x250 * (1.0f - param_3 * 0.03f);
 
     for (i = 1; i < 20; i++, pos++, pfVar1++) {
-        sp134.x = param_2->field_0x258 * cM_ssin((XREG_S(0) + 2500) * param_2->field_0x244[param_3] + i * (XREG_S(1) + 8000));
-        sp134.z = param_2->field_0x258 * cM_ssin((XREG_S(2) + 2000) * param_2->field_0x244[param_3] + i * (XREG_S(3) + 7000));
+        sp134.x = param_2->field_0x258 * cM_ssin((int)((XREG_S(0) + 2500) * param_2->field_0x244[param_3]) + i * (XREG_S(1) + 8000));
+        sp134.z = param_2->field_0x258 * cM_ssin((int)((XREG_S(2) + 2000) * param_2->field_0x244[param_3]) + i * (XREG_S(3) + 7000));
 
         if (bVar1) {
             fVar3 = sp140.x * cM_ssin(i * (hREG_S(1) + 3000));
@@ -105,9 +108,9 @@ static void cut_line_calc(obj_ito_class* i_this, ito_s* param_2, int param_3) {
 
         sp128 = sp11c * (21 - i);
         f32 var_f26;
-        f32 var_f31 = pos[0].x - pos[-1].x + sp134.x + sp128.x + fVar3;
-        f32 var_f30 = pos[0].z - pos[-1].z + sp134.z + sp128.z + fVar2;
-        f32 var_f29 = pos[0].y + fVar1 + sp128.y;
+        f32 var_f31 = pos[0].x - pos[-1].x + (sp134.x + sp128.x + fVar3) * DELTA_TIME;
+        f32 var_f30 = pos[0].z - pos[-1].z + (sp134.z + sp128.z + fVar2) * DELTA_TIME;
+        f32 var_f29 = pos[0].y + (fVar1 + sp128.y) * DELTA_TIME;
 
         if (var_f29 < *pfVar1) {
             var_f29 = *pfVar1;
@@ -170,7 +173,7 @@ static void cut_set(obj_ito_class* i_this, int param_2) {
         sp44 = i_this->field_0x678[param_2 - 1].GetC();
     }
 
-    if (i_this->field_0x1509 != 0) {
+    if (i_this->field_0x1509 != 0.0f) {
         i_this->field_0x1298.field_0x250 = 0.0f;
         i_this->field_0x103c.field_0x250 = 0.0f;
     } else {
@@ -214,7 +217,7 @@ static void ito_end(ito_s* i_this) {
         f32* pfVar1 = &i_this->field_0x1c[i][0];
 
         for (int j = 0; j < 20; j++, pcVar1++, pfVar1++) {
-            pcVar1->y -= 10.0f;
+            pcVar1->y -= 10.0f * DELTA_TIME;
 
             if (pcVar1->y < *pfVar1) {
                 pcVar1->y = *pfVar1;
@@ -288,19 +291,19 @@ static void action(obj_ito_class* i_this) {
         mDoMtx_stack_c::scaleM(i_this->field_0x634, i_this->field_0x630, i_this->field_0x634);
         i_this->field_0x574[1]->setBaseTRMtx(mDoMtx_stack_c::get());
 
-        if (i_this->field_0x1509 != 0) {
+        if (i_this->field_0x1509 != 0.0f) {
             cXyz sp17c = i_this->field_0x14f8;
             i_this->field_0x14f8 = a_this->current.pos + ((i_this->field_0x618 - a_this->current.pos) * i_this->field_0x1504);
 
             if (i_this->field_0x1508 == 0) {
-                i_this->field_0x1504 += KREG_F(8) + 0.11f;
+                i_this->field_0x1504 += (KREG_F(8) + 0.11f) * DELTA_TIME;
 
                 if (i_this->field_0x1504 >= 1.0f) {
                     i_this->field_0x1504 = 1.0f;
                     i_this->field_0x1508 = 1;
                 }
             } else {
-                i_this->field_0x1504 -= KREG_F(8) + 0.11f;
+                i_this->field_0x1504 -= (KREG_F(8) + 0.11f) * DELTA_TIME;
 
                 if (i_this->field_0x1504 <= 0.0f) {
                     i_this->field_0x1504 = 0.0f;
@@ -311,7 +314,10 @@ static void action(obj_ito_class* i_this) {
             i_this->field_0x14f4 = dComIfGp_particle_set(i_this->field_0x14f4, 0x840D, &i_this->field_0x14f8, NULL, NULL);
 
             mDoAud_seStartLevel(Z2SE_OBJ_WEB_BURN, &i_this->field_0x14f8, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
-            i_this->field_0x1509++;
+            i_this->field_0x1509 += DELTA_TIME;
+            if (i_this->field_0x1509 >= 256.0f) {
+                i_this->field_0x1509 = 0.0f;
+            }
         }
     }
 
@@ -323,7 +329,7 @@ static void action(obj_ito_class* i_this) {
         spf4 = a_this->current.pos - i_this->field_0x618;
         spf4 = (i_this->field_0x618 + (((spf4 * (i + 1))) * (TREG_F(8) + 0.11f)));
 
-        if (actor_p == NULL || i_this->field_0x63a != 0) {
+        if (actor_p == NULL || i_this->field_0x63a != 0.0f) {
             spf4.y -= 12300.0f;
         }
 
@@ -345,7 +351,7 @@ static void action(obj_ito_class* i_this) {
         cut_set(i_this, 100);
     }
 
-    if (i_this->field_0x63a == 0 && i_this->field_0x638 == 0) {
+    if (i_this->field_0x63a == 0.0f && i_this->field_0x638 == 0) {
         int iVar1 = 0;
         dCcU_AtInfo atInfo;
         for (int i = 0; i < 8; i++) {
@@ -372,14 +378,14 @@ static void action(obj_ito_class* i_this) {
             }
         }
 
-        if (i_this->field_0x1509 == 15) {
+        if (passedThisTick(i_this->field_0x1509, 15.0f)) {
             iVar1 = i_this->field_0x150a;
         }
 
         if (iVar1 != 0) {
             i_this->field_0x63a = 100;
 
-            if (i_this->field_0x1509 == 0) {
+            if (i_this->field_0x1509 == 0.0f) {
                 def_se_set(&i_this->mSound, i_this->field_0x678[iVar1 - 1].GetTgHitObj(), 33, NULL);
             }
 
@@ -509,8 +515,8 @@ static int daObj_Ito_Execute(obj_ito_class* i_this) {
 
     i_this->field_0x60c++;
 
-    if (i_this->field_0x63a != 0) {
-        i_this->field_0x63a--;
+    if (i_this->field_0x63a != 0.0f) {
+        i_this->field_0x63a = countDown(i_this->field_0x63a);
     }
 
     for (int i = 0; i < 2; i++) {
