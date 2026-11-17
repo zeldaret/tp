@@ -422,18 +422,19 @@ void daBalloon2D_c::setComboAlpha() {
 }
 
 void daBalloon2D_c::drawAddScore() {
+    f32 drawStep = drawDelta();
     for (s32 i = 19; i >= 0; i--) {
         if (field_0x5f8[i].field_0xe != 0) {
-            field_0x5f8[i].field_0xe--;
+            field_0x5f8[i].field_0xe = field_0x5f8[i].field_0xe > drawStep ? field_0x5f8[i].field_0xe - drawStep : 0.0f;
             s32 score3;
             s32 score2;
             s32 score = field_0x5f8[i].field_0xc;
-            s16 temp0 = (field_0x5f8[i].field_0xe % 60) * 1024;
+            s16 temp0 = (int)(fmodf(field_0x5f8[i].field_0xe, 60.0f) * 1024.0f);
             u8 local_88 = 0xff;
             f32 dVar11 = 30.0f;
             f32 dVar9 = 30.0f;
-            field_0x5f8[i].field_0x0.x += cM_ssin(temp0) * 0.3f;
-            field_0x5f8[i].field_0x0.y -= 1.0f;
+            field_0x5f8[i].field_0x0.x += cM_ssin(temp0) * 0.3f * drawStep;
+            field_0x5f8[i].field_0x0.y -= drawStep;
             if (field_0x5f8[i].field_0xe < 10) {
                 f32 fVar5 = field_0x5f8[i].field_0xe / 10.0f;
                 local_88 = fVar5 * 255.0f;

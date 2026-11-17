@@ -135,7 +135,7 @@ public:
     /* 0x6CC */ daPy_actorKeep_c mGndAcKeep;
     /* 0x6D4 */ HOZELDA_HIO_CLASS* mpHIO;
     /* 0x6D8 */ u8 mBowMode;
-    /* 0x6D9 */ u8 mAnmTimer;
+    /* 0x6D9 */ f32 mAnmTimer;
     /* 0x6DA */ u8 field_0x6da;
     /* 0x6DB */ u8 mDamageInit;
     /* 0x6DC */ u8 field_0x6dc;

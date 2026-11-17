@@ -49,7 +49,7 @@ private:
     /* 0x6FC */ Mtx* mpMtx;
     /* 0x700 */ cXyz mPos;
     /* 0x70C */ u32 mParticleKey;
-    /* 0x710 */ int noHitTimer;
+    /* 0x710 */ f32 noHitTimer;
 };
 
 STATIC_ASSERT(sizeof(daCoachFire_c) == 0x714);

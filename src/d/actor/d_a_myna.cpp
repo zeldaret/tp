@@ -398,9 +398,7 @@ int daMyna_c::execute() {
     setRoomNo();
     attention_info.position.set(current.pos.x, current.pos.y + 40.0f, current.pos.z);
     eyePos.set(attention_info.position);
-    if (mDamageTimer > 0) {
-        mDamageTimer--;
-    }
+    mDamageTimer = countDown(mDamageTimer);
 
     if (isTalkNow) {
         talkAnime(mMsgFlow.getMsg());
@@ -424,7 +422,7 @@ int daMyna_c::execute() {
 
     if (uVar2 != field_0x935) {
         if (field_0x935 == 1) {
-            field_0x924 = cM_rndF(100.0f) + 100.0f;
+            field_0x924 = (s16)(cM_rndF(100.0f) + 100.0f);
         }
 
         animeControl();
@@ -512,7 +510,7 @@ void daMyna_c::attack_wait_move() {
                 }
             }
         } else if (field_0x92A < l_HOSTIO.annihilation_return_wait) {
-            field_0x92A++;
+            field_0x92A += DELTA_TIME;
         } else {
             eventInfo.onCondition(1);
             fopAcM_orderSpeakEvent(this, 0, 0);
@@ -900,7 +898,7 @@ void daMyna_c::turn_on_start_move() {
 
     local_34.x = 0.0f;
     local_34.y = 0.0f;
-    local_34.z = l_HOSTIO.jump_speed * (fVar1 * fVar1);
+    local_34.z = DELTA_TIME > 0.0f ? l_HOSTIO.jump_speed * (fVar1 * fVar1) / DELTA_TIME : 0.0f;
 
     cLib_offsetPos(&stack_28, &current.pos, sVar2, &local_34);
     current.pos = stack_28;
@@ -954,7 +952,7 @@ void daMyna_c::turn_on_end2_move() {
 
     local_30.x = 0.0f;
     local_30.y = 0.0f;
-    local_30.z = l_HOSTIO.jump_speed * (fVar1 * fVar1);
+    local_30.z = DELTA_TIME > 0.0f ? l_HOSTIO.jump_speed * (fVar1 * fVar1) / DELTA_TIME : 0.0f;
 
     cLib_offsetPos(&stack_24, &current.pos, sVar2, &local_30);
     current.pos = stack_24;
@@ -1026,7 +1024,7 @@ void daMyna_c::attack_wait2_move() {
                         field_0x92C = 21;
                     }
                 } else if (field_0x92A < l_HOSTIO.annihilation_return_wait) {
-                    field_0x92A++;
+                    field_0x92A += DELTA_TIME;
                 } else {
                     field_0x92C = 7;
                 }
@@ -1203,8 +1201,8 @@ bool daMyna_c::fly_return_move() {
 
 void daMyna_c::fly_body_wave() {
     if (field_0x935 == 0) {
-        field_0x91A += l_HOSTIO.heaving_speed;
-        f32 fVar1 = cM_scos(field_0x91A) * l_HOSTIO.up_and_down_movement;
+        field_0x91A = wrapAngle(field_0x91A + l_HOSTIO.heaving_speed * DELTA_TIME);
+        f32 fVar1 = cM_scos((s16)field_0x91A) * l_HOSTIO.up_and_down_movement * DELTA_TIME;
         current.pos.y += fVar1;
         field_0x85C.y += fVar1;
     }
@@ -1339,7 +1337,7 @@ void daMyna_c::initiate() {
     field_0x934 = 1;
     field_0x90C = 0.0f;
     field_0x910 = 0.0f;
-    field_0x924 = cM_rndF(200.0f) + 200.0f;
+    field_0x924 = (s16)(cM_rndF(200.0f) + 200.0f);
     field_0x933 = 0;
     field_0x908 = -1;
     field_0x91E = 0;
@@ -1440,7 +1438,7 @@ void daMyna_c::animePlay() {
             field_0x918 = 0;
         }
 
-        if (cLib_calcTimer(&field_0x918) == 0) {
+        if ((field_0x918 = countDown(field_0x918)) == 0.0f) {
             mBtpAnm.setPlaySpeed(1.0f);
         }
     }
@@ -1713,7 +1711,7 @@ void daMyna_c::playDefaultWaitAnime() {
 
         local_64.x = 0.0f;
         local_64.y = 0.0f;
-        local_64.z = l_HOSTIO.side_walking_speed * (fVar3 * fVar3);
+        local_64.z = DELTA_TIME > 0.0f ? l_HOSTIO.side_walking_speed * (fVar3 * fVar3) / DELTA_TIME : 0.0f;
 
         cLib_offsetPos(&stack_70, &current.pos, sVar42, &local_64);
         current.pos = stack_70;
@@ -1734,7 +1732,7 @@ void daMyna_c::playDefaultWaitAnime() {
 
         local_94.x = 0.0f;
         local_94.y = 0.0f;
-        local_94.z = l_HOSTIO.side_walking_speed * (fVar2 * fVar2);
+        local_94.z = DELTA_TIME > 0.0f ? l_HOSTIO.side_walking_speed * (fVar2 * fVar2) / DELTA_TIME : 0.0f;
 
         cLib_offsetPos(&stack_a0, &current.pos, sVar4, &local_94);
         current.pos = stack_a0;
@@ -1764,7 +1762,7 @@ void daMyna_c::setDefaultWaitAnime(u8 param_0) {
         if (field_0x935 == param_0) {
             switch (field_0x935) {
             case 1:
-                field_0x924--;
+                field_0x924 -= DELTA_TIME;
                 if (field_0x924 <= 0) {
                     switch (int(cM_rndF(100.0f)) % 3) {
                     case 0:

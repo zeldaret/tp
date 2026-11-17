@@ -198,13 +198,14 @@ int daTitle_c::Execute() {
 void daTitle_c::KeyWaitAnm() {
     if (field_0x5f9 != 0) {
         if (field_0x604 == 0) {
+            bool alphaDone;
             if (field_0x5fa != 0) {
-                field_0x600->alphaAnime(g_daTitHIO.mArrow, 0, 255, 0);
+                alphaDone = field_0x600->alphaAnime(g_daTitHIO.mArrow, 0, 255, 0);
             } else {
-                field_0x600->alphaAnimeLoop(g_daTitHIO.mArrow, 255, 128, 0);
+                alphaDone = field_0x600->alphaAnimeLoop(g_daTitHIO.mArrow, 255, 128, 0);
             }
 
-            if (field_0x600->getAlpha() == 255) {
+            if (alphaDone || field_0x600->getAlpha() == 255) {
                 if (field_0x5fa != 0) {
                     field_0x5fa = 0;
                 }
@@ -213,7 +214,7 @@ void daTitle_c::KeyWaitAnm() {
         }
 
         if (field_0x604 != 0) {
-            field_0x604--;
+            field_0x604 = countDown(field_0x604);
         }
     }
 }
@@ -366,7 +367,7 @@ void daTitle_c::fastLogoDispInit() {
 
 void daTitle_c::fastLogoDisp() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         return;
     }
 

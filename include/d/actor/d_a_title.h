@@ -67,9 +67,9 @@ private:
     /* 0x5F9 */ u8 field_0x5f9;
     /* 0x5FA */ u8 field_0x5fa;
     /* 0x5FB */ u8 mProcID;
-    /* 0x5FC */ u8 mWaitTimer;
+    /* 0x5FC */ f32 mWaitTimer;
     /* 0x600 */ CPaneMgrAlpha* field_0x600;
-    /* 0x604 */ u8 field_0x604;
+    /* 0x604 */ f32 field_0x604;
 };  // Size: 0x608
 
 typedef void (daTitle_c::*procFunc)();
