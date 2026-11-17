@@ -33,10 +33,10 @@ if(CMAKE_SYSTEM_NAME MATCHES "^(Windows|Linux|Darwin)$")
 else()
     set(_cr_modding_default OFF)
 endif()
-option(CR_MODDING "Build the Augment and Petrichor modding runtime" ${_cr_modding_default})
+option(PC_MOD "Build the Augment and Petrichor modding runtime" ${_cr_modding_default})
 option(CR_AUGMENT_MANIFEST "Generate augment.bin next to the executable after every link (needs Python libclang and llvm-pdbutil)" OFF)
 if(BUILD_SWITCH OR PC_32BIT OR CMAKE_SIZEOF_VOID_P EQUAL 4 OR CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
-    set(CR_MODDING OFF CACHE BOOL "Build the Augment and Petrichor modding runtime" FORCE)
+    set(PC_MOD OFF CACHE BOOL "Build the Augment and Petrichor modding runtime" FORCE)
 endif()
 
 # =============================================================================

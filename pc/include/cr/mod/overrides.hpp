@@ -14,7 +14,7 @@ namespace cr::mod {
 namespace cr::mod::overrides {
     using Bytes = std::shared_ptr<const std::vector<std::uint8_t>>;
 
-#if CR_MODDING
+#if PC_MOD
 
     Bytes load(std::string_view gamePath);
 

@@ -61,7 +61,7 @@ namespace cr::mod {
 
     using UiEventSink = std::function<void(const UiEvent &event)>;
 
-#if CR_MODDING
+#if PC_MOD
 
     void init();
 

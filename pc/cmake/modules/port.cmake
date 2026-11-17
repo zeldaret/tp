@@ -22,7 +22,7 @@ if(NOT CR_UI_CREACT)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
 endif()
 
-if(NOT CR_MODDING)
+if(NOT PC_MOD)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/mod/")
 endif()
 
