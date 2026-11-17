@@ -22,7 +22,7 @@
   left: 0;
   border-style: solid;
   border-color: rgba(214, 202, 166, 0.6);
-  background: linear-gradient(180deg, #24211a 0%, #171510 100%);
+  background: linear-gradient(180deg, rgba(36, 33, 26, 0.8) 0%, rgba(23, 21, 16, 0.8) 100%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
   overflow: hidden;
 }

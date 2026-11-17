@@ -26,7 +26,6 @@ export function ContinueCard({ delay }: IContinueCardProps) {
       selected={selected}
       pressed={pressed === entry.key}
       delay={delay}
-      slate
       onHover={() => hover({ zone: EMenuZone.Main, index: 0 })}
       onPress={() => activate(entry)}
     >

@@ -17,7 +17,7 @@
   justify-content: center;
   border-style: solid;
   border-color: rgba(226, 214, 180, 0.72);
-  background: linear-gradient(180deg, #34301f 0%, #23201a 55%, #191710 100%);
+  background: linear-gradient(180deg, rgba(52, 48, 31, 0.8) 0%, rgba(35, 32, 26, 0.8) 55%, rgba(25, 23, 16, 0.8) 100%);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
   overflow: hidden;
 }

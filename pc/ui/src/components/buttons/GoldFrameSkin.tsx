@@ -70,8 +70,8 @@ export function GoldFrameSkin({ width: rawWidth, height: rawHeight, scale, lit, 
           <stop offset="1" stopColor={fill.rim} />
         </radialGradient>
       </defs>
-      <path d={body} fill={`url(#goldFrameShade${id})`} />
-      <path d={body} fill={`url(#goldFrameGlow${id})`} />
+      <path d={body} fill={`url(#goldFrameShade${id})`} opacity={0.8} />
+      <path d={body} fill={`url(#goldFrameGlow${id})`} opacity={0.8} />
       <path d={line} fill="none" stroke={strokeColor(lit, danger)} strokeWidth={stroke} />
     </svg>
   );
