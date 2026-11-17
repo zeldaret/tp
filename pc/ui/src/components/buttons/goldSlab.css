@@ -22,38 +22,38 @@
 }
 
 @keyframes goldFrameArcTopLeft {
-  from {
-    transform: translate(-2px, -2px);
+  0%, 100% {
+    transform: translate(0%, 0%);
   }
-  to {
-    transform: translate(-6px, -6px);
+  50% {
+    transform: translate(-20%, -20%);
   }
 }
 
 @keyframes goldFrameArcTopRight {
-  from {
-    transform: translate(2px, -2px);
+  0%, 100% {
+    transform: translate(0%, 0%);
   }
-  to {
-    transform: translate(6px, -6px);
+  50% {
+    transform: translate(20%, -20%);
   }
 }
 
 @keyframes goldFrameArcBottomLeft {
-  from {
-    transform: translate(-2px, 2px);
+  0%, 100% {
+    transform: translate(0%, 0%);
   }
-  to {
-    transform: translate(-6px, 6px);
+  50% {
+    transform: translate(-20%, 20%);
   }
 }
 
 @keyframes goldFrameArcBottomRight {
-  from {
-    transform: translate(2px, 2px);
+  0%, 100% {
+    transform: translate(0%, 0%);
   }
-  to {
-    transform: translate(6px, 6px);
+  50% {
+    transform: translate(20%, 20%);
   }
 }
 

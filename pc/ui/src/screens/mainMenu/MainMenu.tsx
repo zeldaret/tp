@@ -83,7 +83,7 @@ export function MainMenu() {
     <MenuContext.Provider value={menu}>
       <MenuLayout intro={!returnTo}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
-          <TitlePlate box={{ left: px(96), top: px(62), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
+          <TitlePlate box={{ left: px(96), top: px(79), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
           <MenuLegend />
           <MenuColumn />
           <MenuSecondary />

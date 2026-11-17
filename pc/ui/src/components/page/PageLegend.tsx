@@ -11,9 +11,13 @@ export interface IPageLegendProps {
 export function PageLegend({ entries, delay = 0 }: IPageLegendProps) {
   const { px } = useUiScale();
   const glyph = px(28);
+  const rowMargin = px(6);
+  const headerHeight = px(112);
+  const totalHeight = entries.length * glyph + Math.max(0, entries.length - 1) * rowMargin;
+  const top = Math.max(0, Math.round((headerHeight - totalHeight) / 2));
 
   return (
-    <box className="pageLegend" style={{ right: px(58), top: px(34), animationDelay: `${delay}ms` }}>
+    <box className="pageLegend" style={{ right: px(58), top, animationDelay: `${delay}ms` }}>
       {entries.map((entry) => (
         <box key={entry.label} className="pageLegendRow" style={{ marginBottom: px(6) }}>
           <text className="pageLegendText" style={{ fontSize: px(20), marginRight: px(10) }}>

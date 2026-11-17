@@ -19,7 +19,7 @@ export function PageFrame({ title, hint, legend, children }: IPageFrameProps) {
   return (
     <box className="pageFrame">
       <box key={title} className="pageFrameTitle">
-        <TitlePlate box={{ left: px(96), top: px(62), width: px(400), height: px(66) }} title={title} />
+        <TitlePlate box={{ left: px(96), top: px(79), width: px(400), height: px(66) }} title={title} />
       </box>
       <PageLegend entries={legend} />
       <box className="pageFrame pageFrameContent">{children}</box>
