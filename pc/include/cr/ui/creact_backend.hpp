@@ -10,12 +10,13 @@ namespace cr::ui {
         int logicalWidth = 0;
         int logicalHeight = 0;
         float scale = 1.0f;
+        float windowDensity = 1.0f;
 
         bool valid() const { return logicalWidth > 0 && logicalHeight > 0; }
 
         bool operator==(const SurfaceMetrics &other) const {
             return logicalWidth == other.logicalWidth && logicalHeight == other.logicalHeight &&
-                   scale == other.scale;
+                   scale == other.scale && windowDensity == other.windowDensity;
         }
 
         bool operator!=(const SurfaceMetrics &other) const { return !(*this == other); }

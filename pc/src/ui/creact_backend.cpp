@@ -56,7 +56,7 @@ namespace cr::ui {
         }
     } // namespace
 
-    SurfaceMetrics readSurfaceMetrics(float uiScale) {
+    SurfaceMetrics readSurfaceMetrics(float /*uiScale*/) {
         int logicalW = 0, logicalH = 0, pixelW = 0, pixelH = 0;
         RFWindow &window = rfRendererGetWindow();
         window.getSize(&logicalW, &logicalH);
@@ -69,15 +69,15 @@ namespace cr::ui {
             pixelH = logicalH;
         }
 
-        if (uiScale > 0.0f && logicalW > 0 && logicalH > 0) {
-            logicalW = std::max(1, static_cast<int>(std::lround(logicalW / uiScale)));
-            logicalH = std::max(1, static_cast<int>(std::lround(logicalH / uiScale)));
-        }
+        const float windowDensity = (logicalW > 0 && pixelW > 0)
+                                        ? static_cast<float>(pixelW) / static_cast<float>(logicalW)
+                                        : 1.0f;
 
         SurfaceMetrics metrics;
         metrics.logicalWidth = logicalW;
         metrics.logicalHeight = logicalH;
-        metrics.scale = (logicalW > 0 && pixelW > 0) ? static_cast<float>(pixelW) / static_cast<float>(logicalW) : 1.0f;
+        metrics.scale = windowDensity;
+        metrics.windowDensity = windowDensity;
         return metrics;
     }
 

@@ -354,7 +354,7 @@ namespace cr::ui {
             return;
 
         creact_event translated;
-        if (!creact_event_from_sdl(ev, metrics_.scale, &translated))
+        if (!creact_event_from_sdl(ev, metrics_.windowDensity, &translated))
             return;
 
         host_->handleEvent(translated);
