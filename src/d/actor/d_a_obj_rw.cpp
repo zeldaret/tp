@@ -168,7 +168,7 @@ static void action(obj_rw_class* i_this) {
     damage_check(i_this);
 
     cLib_addCalc0(&i_this->field_0x66c, 0.05f, 5.0f);
-    i_this->field_0x672 += 0xD00;
+    i_this->field_0x672 += (s16)(0xD00 * DELTA_TIME);
     i_this->field_0x670 = i_this->field_0x66c * (20.0f + TREG_F(16)) * cM_ssin(i_this->field_0x672);
 }
 
@@ -190,16 +190,16 @@ static int daOBJ_RW_Execute(obj_rw_class* i_this) {
     }
 
     if (i_this->invulnerability_timer != 0) {
-        i_this->invulnerability_timer--;
+        i_this->invulnerability_timer = countDown(i_this->invulnerability_timer);
     }
 
     if (i_this->field_0x674 != 0) {
-        i_this->field_0x674--;
+        i_this->field_0x674 = countDown(i_this->field_0x674);
     }
 
     action(i_this);
 
-    s16 sp8 = (30.0f + TREG_F(14)) * (i_this->field_0x674 * cM_ssin(i_this->field_0x674 * 0x1700));
+    s16 sp8 = (30.0f + TREG_F(14)) * (i_this->field_0x674 * cM_ssin((int)(i_this->field_0x674 * 0x1700)));
 
     mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y, actor->current.pos.z);
     mDoMtx_stack_c::YrotM(actor->shape_angle.y);

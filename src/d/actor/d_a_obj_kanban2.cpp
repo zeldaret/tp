@@ -855,7 +855,7 @@ void daObj_Kanban2_c::calcNormalSwing() {
                     field_0x624 = var_r29;
                 } else {
                     var_r29 = field_0x624;
-                    field_0x627 += 10;
+                    field_0x627 += 10 * DELTA_TIME;
                 }
             } else {
                 field_0x624 = var_r29;
@@ -876,7 +876,7 @@ void daObj_Kanban2_c::calcNormalSwing() {
                 var_r25 = 10;
             }
 
-            field_0x627 += var_r25;
+            field_0x627 += var_r25 * DELTA_TIME;
         }
 
         cLib_addCalcAngleS2(&shape_angle.x, var_r29, 8, 0x400);
@@ -898,7 +898,7 @@ void daObj_Kanban2_c::calcNormalSwing() {
 
         if (field_0x5fc) {
             cLib_chaseF(&field_0x5fc, 0.0f, 50.0f + nREG_F(2));
-            field_0x5e8.x += (nREG_S(0) + 0x2000);
+            field_0x5e8.x += (s16)((nREG_S(0) + 0x2000) * DELTA_TIME);
 
             f32 temp_f31 = field_0x5fc * cM_ssin(field_0x5e8.x);
             shape_angle.x = temp_f31 * cM_scos(field_0x5e8.y);
@@ -1100,7 +1100,7 @@ void daObj_Kanban2_c::executePart() {
         break;
     case 9:
         if (field_0x620 <= 1) {
-            shape_angle.z += 0x1000;
+            shape_angle.z += (s16)(0x1000 * DELTA_TIME);
         }
 
         if (mAcch.ChkGroundHit()) {
@@ -1269,7 +1269,7 @@ void daObj_Kanban2_c::executePart() {
         int var_r28 = 0;
         if (!(mPartFlags & PARTS_LEFT_SIDE)) {
             cLib_chaseAngleS(&field_0x5f4.y, 0x4000, 0x400);
-            shape_angle.z -= field_0x5e8.z;
+            shape_angle.z -= (s16)(field_0x5e8.z * DELTA_TIME);
 
             if (checkPataGround(shape_angle.z, (shape_angle.y - 0x4000)) != 0) {
                 field_0x5e8.z = (-field_0x5e8.z / 3);
@@ -1287,7 +1287,7 @@ void daObj_Kanban2_c::executePart() {
                 }
             }
         } else {
-            shape_angle.z += field_0x5e8.z;
+            shape_angle.z += (s16)(field_0x5e8.z * DELTA_TIME);
             cLib_chaseAngleS(&field_0x5f4.y, -0x4000, 0x400);
 
             if (checkPataGround(-shape_angle.z, (shape_angle.y + 0x4000)) != 0) {
@@ -1376,8 +1376,8 @@ void daObj_Kanban2_c::executeFloat() {
     }
 
     if (!float_damage_check()) {
-        field_0x5e8.x += 0x400;
-        ANGLE_ADD(field_0x5ee.x, 70.0f * cM_ssin(field_0x5e8.x));
+        field_0x5e8.x += (s16)(0x400 * DELTA_TIME);
+        ANGLE_ADD(field_0x5ee.x, (int)(70.0f * cM_ssin(field_0x5e8.x) * DELTA_TIME));
 
         if (current.pos.y >= field_0x604) {
             current.pos.y = field_0x604;
@@ -1450,7 +1450,7 @@ void daObj_Kanban2_c::executeFloat() {
             }
         }
 
-        shape_angle.y += field_0x5e8.y;
+        shape_angle.y += (s16)(field_0x5e8.y * DELTA_TIME);
         cLib_chaseAngleS(&field_0x5e8.y, 0, 10);
         checkCarryOn();
 
@@ -1506,8 +1506,8 @@ void daObj_Kanban2_c::action() {
         break;
     case ACTION_PART_e:
         executePart();
-        shape_angle.x -= field_0x5e8.x;
-        shape_angle.y += field_0x5e8.y;
+        shape_angle.x -= (s16)(field_0x5e8.x * DELTA_TIME);
+        shape_angle.y += (s16)(field_0x5e8.y * DELTA_TIME);
         cLib_chaseAngleS(&field_0x5e8.x, 0, 0x100);
         cLib_chaseAngleS(&field_0x5e8.y, 0, 0x100);
         break;
@@ -1615,17 +1615,9 @@ int daObj_Kanban2_c::execute() {
         return 1;
     }
 
-    if (field_0x629 != 0) {
-        field_0x629--;
-    }
-
-    if (field_0x62a != 0) {
-        field_0x62a--;
-    }
-
-    if (mInvulnerabilityTimer != 0) {
-        mInvulnerabilityTimer--;
-    }
+    field_0x629 = countDown(field_0x629);
+    field_0x62a = countDown(field_0x62a);
+    mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
 
     action();
     mtx_set();

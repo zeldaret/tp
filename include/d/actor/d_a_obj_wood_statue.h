@@ -59,10 +59,10 @@ private:
     /* 0x938 */ u8 mStatus;
     /* 0x939 */ u8 mShouldBoundSEPlay;
     /* 0x93A */ u8 field_0x93a;
-    /* 0x93B */ u8 mRespawnTimer;
+    /* 0x93B */ f32 mRespawnTimer;
     /* 0x93C */ cXyz field_0x93c;
     /* 0x948 */ s16 mEventIdx;
-    /* 0x94A */ s16 mBoundSETimer;
+    /* 0x94A */ f32 mBoundSETimer;
     /* 0x94C */ dPa_followEcallBack mCallbacks[2];
 };
 

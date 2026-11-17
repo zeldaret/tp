@@ -222,15 +222,15 @@ void daTaFence_c::fenceProc() {
 
     (this->*mode_proc[mMode])();
 
-    mShakeYZ.z = mShakeYZ_intensity * cM_scos(mCounter * (s16)cM_deg2s(mShakeYZ_ampY));
-    mShakeYZ.y = mShakeYZ_intensity * cM_ssin(mCounter * (s16)cM_deg2s(mShakeYZ_ampZ));
+    mShakeYZ.z = mShakeYZ_intensity * cM_scos((int)(mCounter * (s16)cM_deg2s(mShakeYZ_ampY)));
+    mShakeYZ.y = mShakeYZ_intensity * cM_ssin((int)(mCounter * (s16)cM_deg2s(mShakeYZ_ampZ)));
     cLib_addCalc(&mShakeYZ_intensity, 0.0f, mShakeYZ_damp, mShakeYZ_maxDamp, mShakeYZ_minDamp);
 
-    mShakeXZ.x = mShakeXZ_intensity * cM_scos(mCounter * (s16)cM_deg2s(mShakeXZ_ampX));
-    mShakeXZ.y = mShakeXZ_intensity * cM_ssin(mCounter * (s16)cM_deg2s(mShakeXZ_ampZ));
+    mShakeXZ.x = mShakeXZ_intensity * cM_scos((int)(mCounter * (s16)cM_deg2s(mShakeXZ_ampX)));
+    mShakeXZ.y = mShakeXZ_intensity * cM_ssin((int)(mCounter * (s16)cM_deg2s(mShakeXZ_ampZ)));
     cLib_addCalc(&mShakeXZ_intensity, 0.0f, mShakeXZ_damp, mShakeXZ_maxDamp, mShakeXZ_minDamp);
 
-    mCounter++;
+    mCounter = wrapAngle(mCounter + DELTA_TIME);
 }
 
 void daTaFence_c::init_modeWait() {
@@ -291,7 +291,7 @@ void daTaFence_c::modeWait() {
     }
 
     if (mShakeTimer != 0) {
-        mShakeTimer--;
+        mShakeTimer = countDown(mShakeTimer);
     }
 }
 
@@ -322,7 +322,7 @@ void daTaFence_c::modeMoveInit() {
     if (mCollapseTimer == 0) {
         init_modeMove();
     } else {
-        mCollapseTimer--;
+        mCollapseTimer = countDown(mCollapseTimer);
     }
 }
 

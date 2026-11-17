@@ -102,7 +102,7 @@ void daObjNameplate_c::setCcSphere() {
 
 void daObjNameplate_c::calcAngle() {
     if (field_0x77E > 0) {
-        field_0x77E += -1;
+        field_0x77E = countDown(field_0x77E);
     }
 
     if (field_0x77E <= 0 && (mCcDSph.ChkTgHit() != 0)) {
@@ -146,25 +146,25 @@ void daObjNameplate_c::calcAngle() {
 
     field_0x720 = 0;
     calcSpring();
-    field_0x724 = (field_0x718 * cM_scos(field_0x77C));
+    field_0x724 = (field_0x718 * cM_scos((s16)field_0x77C));
 
     if (cLib_chaseF(&field_0x718, 0.0f, attr().field_0x0C) != 0) {
         field_0x77C = 0;
     }
 
-    field_0x77C += attr().field_0x1A;
+    field_0x77C = wrapAngle(field_0x77C + attr().field_0x1A * DELTA_TIME);
 }
 
 void daObjNameplate_c::calcSpring() {
     field_0x778 += field_0x77A;
-    float fVar1 = static_cast<float>(field_0x778) * attr().field_0x10;
+    float fVar1 = field_0x778 * attr().field_0x10 * DELTA_TIME;
 
     if ((field_0x77A > 0 && fVar1 < 0.0f) || (field_0x77A < 0 && fVar1 > 0.0f)) {
         fVar1 = 0.0f;
     }
 
-    field_0x71C = (field_0x71C + fVar1) * attr().field_0x14;
-    field_0x778 = (float)field_0x778 + field_0x71C;
+    field_0x71C = (field_0x71C + fVar1) * powf(attr().field_0x14, DELTA_TIME);
+    field_0x778 = field_0x778 + field_0x71C * DELTA_TIME;
     f32 iVar2 = (float)abs((int)field_0x778);
 
     if (iVar2 > attr().field_0x04) {
@@ -176,7 +176,7 @@ void daObjNameplate_c::calcSpring() {
     }
 
     field_0x77A = 0;
-    field_0x722 = field_0x778;
+    field_0x722 = (s16)field_0x778;
 }
 
 int daObjNameplate_c::checkHitAngle() {

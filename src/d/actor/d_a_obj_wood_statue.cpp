@@ -223,7 +223,7 @@ int daObjWStatue_c::actionWaitInit() {
 }
 
 int daObjWStatue_c::actionWait() {
-    mBoundSETimer++;
+    mBoundSETimer += DELTA_TIME;
     if (dComIfGp_evmng_endCheck(mEventIdx)) {
         dComIfGp_event_reset();
     } else {
@@ -233,7 +233,7 @@ int daObjWStatue_c::actionWait() {
     mAcch.CrrPos(dComIfG_Bgsp());
     bg_check();
     if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
         if (speedF < 1.0f) {
             speedF = 0.0f;
         }
@@ -307,7 +307,7 @@ int daObjWStatue_c::actionSwOnWait() {
         if (iVar2 != NULL) {
             field_0x93a = 0;
         } else {
-            if (cLib_calcTimer(&mRespawnTimer) == 0) {
+            if ((mRespawnTimer = countDown(mRespawnTimer)) == 0.0f) {
                 field_0x93a = 2;
             }
         }
@@ -369,7 +369,7 @@ void daObjWStatue_c::demoProc() {
             if (pTimer == NULL) {
                 mRespawnTimer = 1;
             } else {
-                mRespawnTimer = *pTimer;
+                mRespawnTimer = (u8)*pTimer;
             }
             break;
         case 1:
@@ -391,12 +391,12 @@ void daObjWStatue_c::demoProc() {
 
     switch(actIdx) {
     case 0:
-        if (cLib_calcTimer(&mRespawnTimer) == 0) {
+        if ((mRespawnTimer = countDown(mRespawnTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffIdx);
         }
         break;
     case 1:
-        if (cLib_calcTimer(&mRespawnTimer) == 0) {
+        if ((mRespawnTimer = countDown(mRespawnTimer)) == 0.0f) {
             effectStop();
             dComIfGp_evmng_cutEnd(mStaffIdx);
         }
