@@ -988,7 +988,7 @@ void dKyr_housi_move() {
             }
 
             effect->field_0x3c = 0;
-            effect->field_0x4c = cM_rndFX(65536.0f);
+            effect->field_0x4c = (u16)(int)cM_rndFX(65536.0f);
             effect->mBasePos.x = sp84.x;
             effect->mBasePos.y = sp84.y;
             effect->mBasePos.z = sp84.z;
@@ -1030,38 +1030,38 @@ void dKyr_housi_move() {
                 }
 
                 if (effect->mStatus != 3) {
-                    effect->mPosition.y += var_f23 * (sp78.y * var_f24);
-                    effect->mPosition.x += var_f23 * (sp78.x * var_f24);
-                    effect->mPosition.y -= var_f23 * 0.6f;
+                    effect->mPosition.y += var_f23 * (sp78.y * var_f24) * DELTA_TIME;
+                    effect->mPosition.x += var_f23 * (sp78.x * var_f24) * DELTA_TIME;
+                    effect->mPosition.y -= var_f23 * 0.6f * DELTA_TIME;
 
                     if (g_env_light.field_0xea9 == 2) {
                         if (g_env_light.fishing_hole_season == 3) {
-                            effect->mPosition.y -= var_f23 * 3.0f;
+                            effect->mPosition.y -= var_f23 * 3.0f * DELTA_TIME;
                         } else {
-                            effect->mPosition.y -= var_f23 * 1.5f;
+                            effect->mPosition.y -= var_f23 * 1.5f * DELTA_TIME;
                         }
                     }
 
-                    effect->mPosition.z += var_f23 * (sp78.z * var_f24);
+                    effect->mPosition.z += var_f23 * (sp78.z * var_f24) * DELTA_TIME;
                 } else {
                     var_f23 *= 4.5f;
 
-                    effect->mPosition.x += var_f23 * (sp78.x * var_f24);
-                    effect->mPosition.y += (var_f23 * (sp78.y * var_f24)) * 0.75f;
-                    effect->mPosition.y += var_f23 * 0.3f;
-                    effect->mPosition.z += var_f23 * (sp78.z * var_f24);
+                    effect->mPosition.x += var_f23 * (sp78.x * var_f24) * DELTA_TIME;
+                    effect->mPosition.y += (var_f23 * (sp78.y * var_f24)) * 0.75f * DELTA_TIME;
+                    effect->mPosition.y += var_f23 * 0.3f * DELTA_TIME;
+                    effect->mPosition.z += var_f23 * (sp78.z * var_f24) * DELTA_TIME;
                 }
 
-                effect->mPosition.x += temp_f0_5 * var_f23;
-                effect->mPosition.y += var_f23 * 0.5f * cM_fsin(effect->mScale.y);
-                effect->mPosition.z += cM_fsin(effect->mScale.z) * var_f23;
+                effect->mPosition.x += temp_f0_5 * var_f23 * DELTA_TIME;
+                effect->mPosition.y += var_f23 * 0.5f * cM_fsin(effect->mScale.y) * DELTA_TIME;
+                effect->mPosition.z += cM_fsin(effect->mScale.z) * var_f23 * DELTA_TIME;
             } else if (d_krain_cut_turn_check()) {
                 effect->mStatus = 3;
             }
 
-            effect->mScale.x += 0.03f;
-            effect->mScale.y += 0.02f;
-            effect->mScale.z += 0.01f;
+            effect->mScale.x += 0.03f * DELTA_TIME;
+            effect->mScale.y += 0.02f * DELTA_TIME;
+            effect->mScale.z += 0.01f * DELTA_TIME;
 
             sp6C.x = effect->mBasePos.x + effect->mPosition.x;
             sp6C.y = effect->mBasePos.y + effect->mPosition.y;
@@ -1105,24 +1105,24 @@ void dKyr_housi_move() {
             sp60 = dKyw_pntwind_get_vecpow(&sp6C);
 
             if (effect->mSpeed.x < 30.0f) {
-                effect->mSpeed.x += sp60.x * 9.0f;
+                effect->mSpeed.x += sp60.x * 9.0f * DELTA_TIME;
             }
 
             if (effect->mSpeed.y < 30.0f) {
-                effect->mSpeed.y += sp60.y * 9.0f;
+                effect->mSpeed.y += sp60.y * 9.0f * DELTA_TIME;
             }
 
             if (effect->mSpeed.z < 30.0f) {
-                effect->mSpeed.z += sp60.z * 9.0f;
+                effect->mSpeed.z += sp60.z * 9.0f * DELTA_TIME;
             }
 
             cLib_addCalc(&effect->mSpeed.x, 0.0f, 0.2f, 0.1f, 0.00001f);
             cLib_addCalc(&effect->mSpeed.y, 0.0f, 0.2f, 0.1f, 0.00001f);
             cLib_addCalc(&effect->mSpeed.z, 0.0f, 0.2f, 0.1f, 0.00001f);
 
-            effect->mPosition.x += effect->mSpeed.x;
-            effect->mPosition.y += effect->mSpeed.y;
-            effect->mPosition.z += effect->mSpeed.z;
+            effect->mPosition.x += effect->mSpeed.x * DELTA_TIME;
+            effect->mPosition.y += effect->mSpeed.y * DELTA_TIME;
+            effect->mPosition.z += effect->mSpeed.z * DELTA_TIME;
 
             sp6C.x = effect->mBasePos.x + effect->mPosition.x;
             sp6C.y = effect->mBasePos.y + effect->mPosition.y;
@@ -1180,7 +1180,7 @@ void dKyr_housi_move() {
                     }
                 }
             } else {
-                effect->field_0x3c--;
+                effect->field_0x3c = countDown(effect->field_0x3c);
             }
             break;
         }
@@ -1190,8 +1190,11 @@ void dKyr_housi_move() {
         sp6C.z = effect->mBasePos.z + effect->mPosition.z;
 
         if (g_env_light.field_0xea9 != 2) {
-            effect->field_0x4c += 600;
-            if (effect->field_0x4c > 30000) {
+            effect->field_0x4c += 600.0f * DELTA_TIME;
+            if (effect->field_0x4c >= 65536.0f) {
+                effect->field_0x4c -= 65536.0f;
+            }
+            if (effect->field_0x4c > 30000.0f) {
                 var_f26 = 0.0f;
             }
         } else {
@@ -3533,7 +3536,7 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                 GXSetNumIndStages(0);
                 dKr_cullVtx_Set();
 
-                rot += 1.2f;
+                rot += 1.2f * drawDelta();
                 MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
                 MTXConcat(camMtx, rotMtx, camMtx);
 
@@ -3605,7 +3608,7 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                 cXyz spA0;
 
 #if PLATFORM_PC
-                                f32 temp_f26_2 = cM_ssin((s16)(int)((f32)j * 123.0f + (f32)(g_Counter.mCounter0 * 600)));
+                                f32 temp_f26_2 = cM_ssin((s16)(int)((f32)j * 123.0f + (f32)counterPhase(600.0f)));
 #else
                                 f32 temp_f26_2 = cM_ssin((f32)j * 123.0f + (f32)(g_Counter.mCounter0 * 600));
 #endif
@@ -3644,11 +3647,11 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                         0.2f +
                                         (housi_packet->mHousiEff[j].field_0x34 *
                                             (fabsf(cM_ssin((f32)j * 213.0f +
-                                                        (f32)(g_Counter.mCounter0 * 330))) *
+                                                        (f32)counterPhase(330.0f))) *
                                             0.8f));
                                 } else {
                                     var_f24 = cM_ssin((f32)j * 123.0f +
-                                                        (f32)(g_Counter.mCounter0 * 80));
+                                                        (f32)counterPhase(80.0f));
                                 }
 
                                 f32 var_f2;
@@ -3659,10 +3662,10 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                         var_f24 =
                                             housi_packet->mHousiEff[j].field_0x34 *
                                             fabsf(cM_ssin((f32)j * 250.0f +
-                                                            (f32)(g_Counter.mCounter0 * 88)));
+                                                            (f32)counterPhase(88.0f)));
                                     } else {
                                         var_f24 = cM_ssin((f32)j * 685.0f +
-                                                            (f32)(g_Counter.mCounter0 * 20));
+                                                            (f32)counterPhase(20.0f));
                                     }
                                 } else {
                                     var_f2 = 6.0f;
@@ -3678,7 +3681,7 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                     housi_packet->mHousiEff[j].mStatus == 3)
                                 {
                                     housi_packet->mHousiEff[j].field_0x38 +=
-                                        483.0f * (0.5f + (var_f24 * 0.5f));
+                                        483.0f * (0.5f + (var_f24 * 0.5f)) * drawDelta();
 
                                     housi_packet->mHousiEff[j].field_0x44 =
                                         (s16)housi_packet->mHousiEff[j].field_0x38;
@@ -3688,10 +3691,10 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                 } else {
                                     if (housi_packet->mHousiEff[j].mStatus == 2) {
                                         if (g_env_light.fishing_hole_season == 3) {
-                                            housi_packet->mHousiEff[j].field_0x38 += var_f24 * 30.0f;
+                                            housi_packet->mHousiEff[j].field_0x38 += var_f24 * 30.0f * drawDelta();
                                         } else {
                                             housi_packet->mHousiEff[j].field_0x38 +=
-                                                var_f24 * 100.0f;
+                                                var_f24 * 100.0f * drawDelta();
                                         }
                                     }
 
@@ -5939,7 +5942,7 @@ static void dKyr_evil_draw2(Mtx drawMtx, u8** tex) {
     Mtx camMtx;
     Mtx rotMtx;
     cXyz spA0;
-    f32 sp48 = fabsf(cM_ssin(g_Counter.mCounter0 * 40));
+    f32 sp48 = fabsf(cM_ssin(counterPhase(40.0f)));
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
 
     if (evil_packet != NULL) {
@@ -5967,7 +5970,7 @@ static void dKyr_evil_draw2(Mtx drawMtx, u8** tex) {
         GXTexObj texobj;
         dKyr_set_btitex(&texobj, (ResTIMG*)tex[1]);
 
-        rot += 0.7f;
+        rot += 0.7f * drawDelta();
         MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
         MTXConcat(camMtx, rotMtx, camMtx);
 
@@ -6165,8 +6168,8 @@ void dKyr_evil_draw(Mtx drawMtx, u8** tex) {
 
     GXColor color_reg0;
     GXColor color_reg1;
-    f32 sp64 = fabsf(cM_ssin(g_Counter.mCounter0 * 40));
-    f32 sp60 = fabsf(cM_ssin(g_Counter.mCounter0 * 215));
+    f32 sp64 = fabsf(cM_ssin(counterPhase(40.0f)));
+    f32 sp60 = fabsf(cM_ssin(counterPhase(215.0f)));
 
     if (evil_packet != NULL) {
         j3dSys.reinitGX();
@@ -6190,7 +6193,7 @@ void dKyr_evil_draw(Mtx drawMtx, u8** tex) {
         GXTexObj texobj;
         dKyr_set_btitex(&texobj, (ResTIMG*)tex[0]);
 
-        rot += 1.0f;
+        rot += 1.0f * drawDelta();
         MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
         MTXConcat(camMtx, rotMtx, camMtx);
 
@@ -6285,7 +6288,7 @@ void dKyr_evil_draw(Mtx drawMtx, u8** tex) {
                         f32 bosslight_dist = dKyr_near_bosslight_check(spA4);
                         if (bosslight_dist < 5000.0f) {
                             f32 sp34 = (1.0f - (bosslight_dist / 5000.0f));
-                            sp5C = 0.1f + (0.9f * sp34 * fabsf(cM_ssin(g_Counter.mCounter0 * ((i & 7) + 601))));
+                            sp5C = 0.1f + (0.9f * sp34 * fabsf(cM_ssin(counterPhase((f32)((i & 7) + 601)))));
                         } else {
                             sp5C = 0.0f;
                         }
