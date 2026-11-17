@@ -20,7 +20,7 @@
 #endif
 
 #if PC_MOD
-extern "C" void crBmg_onGetString(u32 stringId, char* out, size_t outCap);
+#include "cr/mod/bmg.hpp"
 #endif
 
 enum ITEMICON_RES_FILE_ID {
@@ -382,7 +382,7 @@ void dMeter2Info_c::getString(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_
             string_ptr = (char*)(string_data + bmg_inf->entries[i].string_offset);  // use entry "String Offset" to get string pointer
             strcpy(o_string, string_ptr);
 #if PC_MOD
-            crBmg_onGetString(i_stringID, o_string, 0x200u);
+            cr::mod::bmg::onGetString(i_stringID, o_string, 0x200u);
 #endif
 
             if (i_msgEntry != NULL) {

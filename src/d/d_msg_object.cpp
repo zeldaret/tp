@@ -27,7 +27,7 @@
 #include "m_Do/m_Do_controller_pad.h"
 
 #if PC_MOD
-extern "C" void crBmg_onSetMessageIndex(void* msgObj, u32 msgId, u32 revoArg, int setCtrl);
+#include "cr/mod/bmg.hpp"
 #endif
 #include "m_Do/m_Do_lib.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
@@ -631,7 +631,7 @@ void dMsgObject_c::setMessageIndex(u32 revoIndex, u32 param_2, bool param_3) {
     if (param_3) {
         mpCtrl->setMessageID(mMessageID, 0, NULL);
 #if PC_MOD
-        crBmg_onSetMessageIndex(this, mMessageID, field_0x158, 1);
+        cr::mod::bmg::onSetMessageIndex(this, mMessageID, field_0x158, 1);
 #endif
     }
 }
@@ -663,7 +663,7 @@ void dMsgObject_c::setMessageIndexDemo(u32 revoMsgIndex, bool param_2) {
     if (param_2) {
         mpCtrl->setMessageID(mMessageID, 0, NULL);
 #if PC_MOD
-        crBmg_onSetMessageIndex(this, mMessageID, field_0x158, 1);
+        cr::mod::bmg::onSetMessageIndex(this, mMessageID, field_0x158, 1);
 #endif
     }
 }

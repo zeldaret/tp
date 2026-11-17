@@ -8,10 +8,7 @@
 #include "JSystem/JMessage/control.h"
 
 #if PC_MOD
-extern "C" {
-void crBmg_onSetMessageCode(void* ctrl, u16 groupId, u16 messageIndex);
-void crBmg_onSetMessageID(void* ctrl, u32 msgId);
-}
+#include "cr/mod/bmg.hpp"
 #endif
 
 JMessage::TControl::TControl()
@@ -71,7 +68,7 @@ int JMessage::TControl::setMessageCode(u16 u16GroupID, u16 u16Index) {
     JUT_ASSERT(120, pProcessor!=NULL);
     const int rv = setMessageCode_inReset_(pProcessor, u16GroupID, u16Index);
 #if PC_MOD
-    crBmg_onSetMessageCode(this, u16GroupID, u16Index);
+    cr::mod::bmg::onSetMessageCode(this, u16GroupID, u16Index);
 #endif
     return rv;
 }
@@ -87,7 +84,7 @@ int JMessage::TControl::setMessageID(u32 uMsgID, u32 param_1, bool* pbValid) {
 
     const int rv = setMessageCode_inReset_(pProcessor, uCode >> 16, uCode & 0xFFFF);
 #if PC_MOD
-    crBmg_onSetMessageID(this, uMsgID);
+    cr::mod::bmg::onSetMessageID(this, uMsgID);
 #endif
     return rv;
 }

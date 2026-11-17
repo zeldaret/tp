@@ -1,4 +1,5 @@
 #include "cr/mod/api/j2d.hpp"
+#include "cr/mod/bmg.hpp"
 
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
@@ -576,47 +577,47 @@ int openCourageJ2d(lua_State *L) {
 
 } // namespace cr::mod::api
 
-extern "C" {
+namespace cr::mod::bmg {
 
-void crBmg_onSetMessageIndex(void* msgObj, u32 msgId, u32 revoArg, int setCtrl) {
+void onSetMessageIndex(void* msgObj, u32 msgId, u32 revoArg, int setCtrl) {
     cr::mod::api::J2DManager::instance().onSetMessageIndex(msgObj, msgId, revoArg, setCtrl);
 }
 
-void crBmg_onSetMessageID(void* ctrl, u32 msgId) {
+void onSetMessageID(void* ctrl, u32 msgId) {
     cr::mod::api::J2DManager::instance().onSetMessageID(ctrl, msgId);
 }
 
-void crBmg_onSetMessageCode(void* ctrl, u16 groupId, u16 messageIndex) {
+void onSetMessageCode(void* ctrl, u16 groupId, u16 messageIndex) {
     cr::mod::api::J2DManager::instance().onSetMessageCode(ctrl, groupId, messageIndex);
 }
 
-void crBmg_onGetString(u32 stringId, char* out, size_t outCap) {
+void onGetString(u32 stringId, char* out, size_t outCap) {
     cr::mod::api::J2DManager::instance().onGetString(stringId, out, outCap);
 }
 
-void crBmg_onFlowMessage(u32 flowId, u16 infIndex, u32 msgId) {
+void onFlowMessage(u32 flowId, u16 infIndex, u32 msgId) {
     cr::mod::api::J2DManager::instance().onFlowMessage(flowId, infIndex, msgId);
 }
 
-void crBmg_onShopSlotsReady(const u8* itemNos, const u16* msgIndices, u8 count) {
+void onShopSlotsReady(const u8* itemNos, const u16* msgIndices, u8 count) {
     cr::mod::api::J2DManager::instance().onShopSlotsReady(itemNos, msgIndices, count);
 }
 
-void crBmg_setActiveShopItem(u8 vanillaItem) {
+void setActiveShopItem(u8 vanillaItem) {
     cr::mod::api::J2DManager::instance().setActiveShopItem(vanillaItem);
 }
 
-void crBmg_clearActiveShopItem(void) {
+void clearActiveShopItem() {
     cr::mod::api::J2DManager::instance().clearActiveShopItem();
 }
 
-u8 crBmg_getActiveShopItem(void) {
+u8 getActiveShopItem() {
     return cr::mod::api::J2DManager::instance().getActiveShopItem();
 }
 
-bool crLuauShop_shouldSkipBottleCheck(u8 itemNo) {
+bool shouldSkipBottleCheck(u8 itemNo) {
     return cr::mod::api::J2DManager::instance().shouldSkipBottleCheck(itemNo);
 }
 
-}
+} // namespace cr::mod::bmg
 

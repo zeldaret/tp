@@ -24,11 +24,7 @@
 #endif
 
 #if PC_MOD
-extern "C" {
-void crBmg_setActiveShopItem(u8 vanillaItem);
-void crBmg_clearActiveShopItem(void);
-void crBmg_onShopSlotsReady(const u8* itemNos, const u16* msgIndices, u8 count);
-}
+#include "cr/mod/bmg.hpp"
 #endif
 
 
@@ -646,7 +642,7 @@ int dShopSystem_c::moveCursor1(int control_status, u8 param_1) {
 
 #if PC_MOD
     if (mCursorPos > 0) {
-        crBmg_setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
+        cr::mod::bmg::setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
     }
 #endif
 
@@ -1063,7 +1059,7 @@ int dShopSystem_c::seq_select(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {
                 dMeter2Info_set2DVibrationM();
 #if PC_MOD
                 if (mCursorPos > 0) {
-                    crBmg_setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
+                    cr::mod::bmg::setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
                 }
 #endif
                 setSeq(SEQ_DECIDE);
@@ -1314,7 +1310,7 @@ int dShopSystem_c::shop_process(fopAc_ac_c* param_0, dMsgFlow_c* param_1) {
     if (iVar1 != 0) {
         g_meter2_info.offShopTalkFlag();
 #if PC_MOD
-        crBmg_clearActiveShopItem();
+        cr::mod::bmg::clearActiveShopItem();
 #endif
         if (mSeq != 0) {
             setSeq(0);
@@ -1520,7 +1516,7 @@ bool dShopSystem_c::searchItemActor() {
             for (int i = 0; i < dShopSystem_sellItemMax; i++) {
                 msgIndices[i] = mItemCtrl.getMessageIndex(i);
             }
-            crBmg_onShopSlotsReady(dShopSystem_itemNo, msgIndices,
+            cr::mod::bmg::onShopSlotsReady(dShopSystem_itemNo, msgIndices,
                                    static_cast<u8>(dShopSystem_sellItemMax));
         }
 #endif
