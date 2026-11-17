@@ -886,7 +886,9 @@ void daKago_c::flySpeedCalcLockOn() {
     cLib_addCalcAngleS(&current.angle.y, angleY, 8, 0x100, 0x10);
     shape_angle.y = current.angle.y;
 
-    cLib_addCalcAngleS(&shape_angle.z, ((prevAngleY - current.angle.y) * 0x20), 8, 0x400, 0x10);
+    s16 turnAngle = prevAngleY - current.angle.y;
+    s16 bankTarget = DELTA_TIME > 0.0f ? (s16)((int)(turnAngle / DELTA_TIME) * 0x20) : 0;
+    cLib_addCalcAngleS(&shape_angle.z, bankTarget, 8, 0x400, 0x10);
     if (shape_angle.z > 0x3000) {
         shape_angle.z = 0x3000;
     }
@@ -915,7 +917,7 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
     }
 
     if (var_r28 != 0) {
-        field_0x710 += getValueY(40.0f);
+        field_0x710 += (s16)(getValueY(40.0f) * DELTA_TIME);
 
         var_r29 = 0x200;
         if (i_calcType == 2) {
@@ -930,14 +932,14 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
 
         if (mStickY > 0.0f) {
             if (current.angle.x < var_r28) {
-                current.angle.x += field_0x710;
+                current.angle.x += (s16)(field_0x710 * DELTA_TIME);
             } else {
                 cLib_addCalcAngleS(&field_0x710, 0, 8, 0x20, 0x10);
                 cLib_addCalcAngleS(&current.angle.x, var_r28, 8, 0x100, 0x40);
             }
         } else {
             if (current.angle.x > var_r28) {
-                current.angle.x += field_0x710;
+                current.angle.x += (s16)(field_0x710 * DELTA_TIME);
             } else {
                 cLib_addCalcAngleS(&field_0x710, 0, 8, 0x20, 0x10);
                 cLib_addCalcAngleS(&current.angle.x, var_r28, 8, 0x100, 0x40);
@@ -958,7 +960,7 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
         } else {
             cLib_addCalcAngleS(&current.angle.x, var_r28, 8, 0x100, 0x10);
         }
-        current.angle.x += field_0x710;
+        current.angle.x += (s16)(field_0x710 * DELTA_TIME);
     }
 
     if (current.angle.x > 0x2aaa) {
@@ -992,7 +994,7 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
     if (!always_zero) {
         if (abs((s16)(current.angle.y - param_0)) < var_r27) {
             if (mStickX) {
-                field_0x712 += getValueX(unkFloat1);
+                field_0x712 += (s16)(getValueX(unkFloat1) * DELTA_TIME);
                 if (field_0x712 > getValueAbsX(var_r29)) {
                     field_0x712 = getValueAbsX(var_r29);
                 }
@@ -1003,7 +1005,7 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
                 cLib_addCalcAngleS(&field_0x712, 0, 8, 0x20, 0x10);
             }
 
-            current.angle.y += field_0x712;
+            current.angle.y += (s16)(field_0x712 * DELTA_TIME);
         } else {
             int sp_14 = 0;
             if (mStickX < 0.0f) {
@@ -1017,14 +1019,14 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
             }
 
             if (sp_14 != 0) {
-                field_0x712 += getValueX(unkFloat1);
+                field_0x712 += (s16)(getValueX(unkFloat1) * DELTA_TIME);
                 if (field_0x712 > getValueAbsX(var_r29)) {
                     field_0x712 = getValueAbsX(var_r29);
                 }
                 if (field_0x712 < -getValueAbsX(var_r29)) {
                     field_0x712 = -getValueAbsX(var_r29);
                 }
-                current.angle.y += field_0x712;
+                current.angle.y += (s16)(field_0x712 * DELTA_TIME);
             } else {
                 cLib_addCalcAngleS(&field_0x712, 0, 8, 0x20, 0x10);
                 cLib_addCalcAngleS(&current.angle.y, var_r28, 8, 0x40, 0x10);
@@ -1054,9 +1056,9 @@ void daKago_c::flySpeedCalc(s16 param_0, int i_calcType) {
     if (field_0x6e6 == 1) {
         field_0x6e6 = 2;
         if (mAction == ACTION_ATTACK_e) {
-            mWaterSplashTimer = l_HIO.mSplashGenTimeDuringDash;
+            mWaterSplashTimer = (int)l_HIO.mSplashGenTimeDuringDash;
         } else {
-            mWaterSplashTimer = l_HIO.mWaterSplashTime;
+            mWaterSplashTimer = (int)l_HIO.mWaterSplashTime;
         }
     }
 }
@@ -1396,7 +1398,7 @@ void daKago_c::executeStagger() {
             linechk.Set(&line_start, &line_end, NULL);
 
             if (dComIfG_Bgsp().LineCross(&linechk)) {
-                current.pos.y += 5.0f;
+                current.pos.y += 5.0f * DELTA_TIME;
             }
 
             setDamageEffect();
@@ -1570,8 +1572,8 @@ void daKago_c::executeAttack() {
 
     switch (mMode) {
     case 0:
-        mDashCooldownTime = l_HIO.mDashCooldownTime;
-        mDashTime = l_HIO.mDashTime;
+        mDashCooldownTime = (int)l_HIO.mDashCooldownTime;
+        mDashTime = (int)l_HIO.mDashTime;
 
         mMode = 1;
 
@@ -1611,7 +1613,7 @@ void daKago_c::executeAttack() {
                 dComIfGp_getVibration().StartShock(2, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
                 dComIfGp_getVibration().StartQuake(1, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
 
-                mDashTime = l_HIO.mDashTime - 35.0f;
+                mDashTime = (int)(l_HIO.mDashTime - 35.0f);
 
                 field_0x6e6 = 0;
             }
@@ -1635,7 +1637,7 @@ void daKago_c::executeAttack() {
                 dComIfGp_getVibration().StopQuake(0x1f);
                 mpLockActor = NULL;
             } else {
-                mDashTime--;
+                mDashTime -= DELTA_TIME;
                 if (mDashTime < 1) {
                     mDashTime = 1;
                 }
@@ -1652,7 +1654,7 @@ void daKago_c::executeAttack() {
 
                 mpLockActor = NULL;
             } else {
-                mDashTime--;
+                mDashTime = countDown(mDashTime);
                 if (mDashTime == 0) {
                     mMode = 4;
                     dComIfGp_getVibration().StopQuake(0x1f);
@@ -1898,18 +1900,18 @@ bool daKago_c::executePerchDemo() {
         midnaYaw = midna->shape_angle.y;
     }
 
-    field_0x750++;
+    field_0x750 += DELTA_TIME;
 
     switch (mDemoMode) {
     case 0: {
         calcCircleCamera(1);
-        if (field_0x750 & 0x20) {
+        if ((int)field_0x750 & 0x20) {
             cLib_chaseF(&field_0x6fc, 3.0f, 0.3f);
         } else {
             cLib_chaseF(&field_0x6fc, -3.0f, 0.3f);
         }
 
-        current.pos.y = current.pos.y + field_0x6fc;
+        current.pos.y = current.pos.y + field_0x6fc * DELTA_TIME;
 
         if (field_0x72c != 0) {
             cXyz cStack_64 = dPath_GetPnt(mpPath2, field_0x771)->m_position;
@@ -1984,7 +1986,7 @@ bool daKago_c::executePerchDemo() {
 
             if (field_0x728 != 0) {
                 shape_angle.x = current.angle.x;
-                if (field_0x728 == 1) {
+                if (reachedThisTick(field_0x728, 1.0f)) {
                     if (mType == TYPE_NORMAL) {
                         mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
                     } else {
@@ -2130,8 +2132,8 @@ bool daKago_c::PerchDemoAwayForward() {
         f32 unusedFloat1 = 20.0f;
         f32 unusedFloat2 = 10.0f;
 
-        mDemoCamCenter += speed;
-        mDemoCamEye += speed;
+        mDemoCamCenter += speed * DELTA_TIME;
+        mDemoCamEye += speed * DELTA_TIME;
 
         mDoMtx_stack_c::transS(midnaPos);
         mDoMtx_stack_c::YrotM(playerYaw);
@@ -2174,7 +2176,7 @@ bool daKago_c::PerchDemoAwayForward() {
             cLib_addCalcAngleS(&shape_angle.x, 0, 8, 0x200, 0x40);
         }
 
-        if (field_0x728 == 20 && mMode == 0) {
+        if (reachedThisTick(field_0x728, 20.0f) && mMode == 0) {
             if (mType == TYPE_NORMAL) {
                 mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
             } else {
@@ -2203,8 +2205,8 @@ bool daKago_c::PerchDemoAwayForward() {
     }
     case 2: {
         if (field_0x728 > 10) {
-            mDemoCamCenter += speed;
-            mDemoCamEye += speed;
+            mDemoCamCenter += speed * DELTA_TIME;
+            mDemoCamEye += speed * DELTA_TIME;
 
             s16 targetYaw = cLib_targetAngleY(&mDemoCamEye, &mDemoCamCenter);
             if (abs((s16)(midnaYaw - targetYaw)) < 0x2000) {
@@ -2279,8 +2281,8 @@ bool daKago_c::PerchDemoAwayForward() {
     case 3: {
         cLib_chaseF(&field_0x6cc, 0.0f, 0.1f);
 
-        mDemoCamCenter += speed;
-        mDemoCamEye += speed * field_0x6cc;
+        mDemoCamCenter += speed * DELTA_TIME;
+        mDemoCamEye += speed * field_0x6cc * DELTA_TIME;
 
         unkXyz1.set(playerPos.x, playerPos.y + 100.0f, playerPos.z);
         cLib_addCalcPos(&mDemoCamCenter, unkXyz1, 0.5f, 10.0f, 3.0f);
@@ -2551,7 +2553,7 @@ bool daKago_c::executeFirstDemo() {
             camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
             setMidnaTagPos();
 
-            if (field_0x728 == 30) {
+            if (reachedThisTick(field_0x728, 30.0f)) {
                 setBck(dRes_ID_E_YC_BCK_YC_HANGED_WAIT_e, 2, 10.0f, 1.0f);
             }
 
@@ -2562,11 +2564,11 @@ bool daKago_c::executeFirstDemo() {
                 cLib_chaseF(&field_0x6cc, 350.0f, 6.0f);
                 cLib_addCalcAngleS(&mHeadRotZ, 0x400, 8, 0x200, 0x10);
 
-                if (field_0x728 == 30) {
+                if (reachedThisTick(field_0x728, 30.0f)) {
                     setMidnaRideOn();
                 }
 
-                if (field_0x728 == 20) {
+                if (reachedThisTick(field_0x728, 20.0f)) {
                     if (mType == TYPE_NORMAL) {
                         mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
                     } else {
@@ -2592,7 +2594,7 @@ bool daKago_c::executeFirstDemo() {
             mMsgFlow.doFlow(this, NULL, 0);
 
             if (field_0x728 != 0) {
-                if (field_0x728 == 1) {
+                if (reachedThisTick(field_0x728, 1.0f)) {
                     setBck(dRes_ID_E_YC_BCK_YC_FLY_WL_e, 2, 20.0f, 1.0f);
                 }
 
@@ -2652,8 +2654,8 @@ bool daKago_c::executeFirstDemo() {
 
             speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
             speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-            mDemoCamCenter += speed;
-            mDemoCamEye += speed;
+            mDemoCamCenter += speed * DELTA_TIME;
+            mDemoCamEye += speed * DELTA_TIME;
 
             offset.set(0.0f, 200.0f, -500.0f);
             cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
@@ -2686,8 +2688,8 @@ bool daKago_c::executeFirstDemo() {
             speedF = mFlySpeed * std::abs(cM_scos(current.angle.x));
 
             speed.y = -mFlySpeed * cM_ssin(current.angle.x);
-            mDemoCamCenter += speed;
-            mDemoCamEye += speed;
+            mDemoCamCenter += speed * DELTA_TIME;
+            mDemoCamEye += speed * DELTA_TIME;
 
             offset.set(400.0f, 50.0f, -300.0f);
             cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
@@ -2718,8 +2720,8 @@ bool daKago_c::executeFirstDemo() {
             speed.y = -mFlySpeed * cM_ssin(current.angle.x);
 
             if (field_0x728 > 120) {
-                mDemoCamCenter += speed;
-                mDemoCamEye += speed;
+                mDemoCamCenter += speed * DELTA_TIME;
+                mDemoCamEye += speed * DELTA_TIME;
 
                 offset.set(400.0f, 100.0f, -300.0f);
                 cLib_offsetPos(&unkXyz1, &midnaPos, shape_angle.y, &offset);
@@ -2731,8 +2733,8 @@ bool daKago_c::executeFirstDemo() {
             } else {
                 cLib_chaseF(&field_0x6cc, 0.0f, 0.1f);
 
-                mDemoCamCenter += speed;
-                mDemoCamEye += speed * field_0x6cc;
+                mDemoCamCenter += speed * DELTA_TIME;
+                mDemoCamEye += speed * field_0x6cc * DELTA_TIME;
 
                 offset.set(0.0f, 100.0f, 0.0f);
                 cLib_offsetPos(&unkXyz1, &playerPos, shape_angle.y, &offset);
@@ -2753,10 +2755,10 @@ bool daKago_c::executeFirstDemo() {
             unkFlag1 = 0;
 
             if (mDemoMode == 7 || field_0x6e8 == 0) {
-                if (field_0x728 == 110) {
+                if (reachedThisTick(field_0x728, 110.0f)) {
                     unkFlag1 = 1;
                 }
-            } else if (mDemoMode == 8 && field_0x728 == 140) {
+            } else if (mDemoMode == 8 && reachedThisTick(field_0x728, 140.0f)) {
                 unkFlag1 = 1;
             }
 
@@ -2849,7 +2851,7 @@ void daKago_c::executeLandingLakeHairia() {
         Z2GetAudioMgr()->setDemoName(mDemoName);
         mMode = 2;
     case 2:
-        if (field_0x728 == 140) {
+        if (reachedThisTick(field_0x728, 140.0f)) {
             if (mType == TYPE_NORMAL) {
                 mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
             } else {
@@ -2956,7 +2958,7 @@ void daKago_c::executeLandingLakeHairia() {
         cLib_chaseAngleS(&shape_angle.x, -0x2000, 0x100);
         current.angle.x = shape_angle.x;
 
-        if (field_0x728 == 90) {
+        if (reachedThisTick(field_0x728, 90.0f)) {
             if (mType == TYPE_NORMAL) {
                 mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
             } else {
@@ -3022,7 +3024,7 @@ void daKago_c::executeLandingBoartHouse() {
         mFlySpeed = 50.0f;
     }
     case 1: {
-        if (field_0x728 == 70) {
+        if (reachedThisTick(field_0x728, 70.0f)) {
             if (mType == TYPE_NORMAL) {
                 mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
             } else {
@@ -3085,7 +3087,7 @@ void daKago_c::executeLandingBoartHouse() {
         cLib_chaseAngleS(&shape_angle.x, -0x2000, 0x100);
         current.angle.x = shape_angle.x;
 
-        if (field_0x728 == 80) {
+        if (reachedThisTick(field_0x728, 80.0f)) {
             if (mType == TYPE_NORMAL) {
                 mSound.startCreatureVoice(Z2SE_EN_KC_V_NAKU, -1);
             } else {
@@ -3621,10 +3623,10 @@ void daKago_c::action() {
     field_0x674 = current.pos;
 
     if (cLib_chaseF(&field_0x6c4, 0.0f, 60.0f) == 0) {
-        ANGLE_ADD(field_0x6c8, 0x800);
+        field_0x6c8 = wrapAngle(field_0x6c8 + 0x800 * DELTA_TIME);
     }
 
-    field_0x6ca = field_0x6c4 * cM_ssin(field_0x6c8);
+    field_0x6ca = field_0x6c4 * cM_ssin((s16)field_0x6c8);
 }
 
 void daKago_c::mtx_set() {
@@ -3663,25 +3665,15 @@ int daKago_c::execute() {
         return 1;
     }
 
-    if (field_0x728 != 0) {
-        field_0x728--;
-    }
+    field_0x728 = countDown(field_0x728);
 
-    if (field_0x72c != 0) {
-        field_0x72c--;
-    }
+    field_0x72c = countDown(field_0x72c);
 
-    if (mWallHitInvulnTimer != 0) {
-        mWallHitInvulnTimer--;
-    }
+    mWallHitInvulnTimer = countDown(mWallHitInvulnTimer);
 
-    if (mDashCooldownTime != 0) {
-        mDashCooldownTime--;
-    }
+    mDashCooldownTime = countDown(mDashCooldownTime);
 
-    if (mWaterSplashTimer != 0) {
-        mWaterSplashTimer--;
-    }
+    mWaterSplashTimer = countDown(mWaterSplashTimer);
 
     if (unk_0x6ed != 0) {
         unk_0x6ed--;

@@ -32,7 +32,7 @@ public:
     /* 0x624 */ actionFn mAction;
     /* 0x630 */ actionFn field_0x630;
     /* 0x63C */ int field_0x63c;
-    /* 0x640 */ u16 field_0x640;
+    /* 0x640 */ f32 field_0x640;
 };
 
 STATIC_ASSERT(sizeof(daL7lowDr_c) == 0x644);

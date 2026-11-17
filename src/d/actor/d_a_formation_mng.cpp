@@ -125,13 +125,13 @@ void daFmtMng_c::executeWalk() {
 }
 
 void daFmtMng_c::setMovePath(FmtPos_c* i_pos, int param_2) {
-    if (i_pos->checkPoint(i_pos->field_0x10, speedF)) {
+    if (i_pos->checkPoint(i_pos->field_0x10, speedF * DELTA_TIME)) {
         if (param_2 == 0) {
             field_0x598 = i_pos->getArg1();
         } else {
             field_0x598 = -1;
         }
-        if (i_pos->checkPathEnd(i_pos->field_0x10, speedF)) {
+        if (i_pos->checkPathEnd(i_pos->field_0x10, speedF * DELTA_TIME)) {
             if (param_2 == 0) {
                 int time = getTime();
                 if (time > mStartTime && time < mEndTime) {
@@ -199,10 +199,11 @@ void daFmtMng_c::executeReverse() {
         fopAcM_SearchByID(member->mNpcId, &npcFgd);
         if (npcFgd != NULL) {
             csXyz* npcAngle = fopAcM_GetShapeAngle_p(npcFgd);
-            if (cLib_distanceAngleS(npcAngle->y, member->field_0x1c) <= 0x800) {
+            s16 turnStep = (s16)(0x800 * DELTA_TIME);
+            if (cLib_distanceAngleS(npcAngle->y, member->field_0x1c) <= turnStep) {
                 npcAngle->y = member->field_0x1c;
             } else {
-                npcAngle->y -= 0x800;
+                npcAngle->y -= turnStep;
                 bVar1 = false;
             }
         } else {

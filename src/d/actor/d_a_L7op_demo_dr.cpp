@@ -157,7 +157,7 @@ void daL7ODR_c::pl_walk() {
                 if (field_0x8b5 <= 10) {
                     cLib_chaseF(&field_0x898, 0.0f, 0.2f);
                 }
-                mDemoCamCenter.y += field_0x898;
+                mDemoCamCenter.y += field_0x898 * DELTA_TIME;
                 camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, 64.0f, 0);
             } else {
                 field_0x8b5 = 60;
@@ -170,7 +170,7 @@ void daL7ODR_c::pl_walk() {
                 camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, 64.0f, 0);
                 field_0x8b5 = 20;
                 field_0x888++;
-            } else if (field_0x8b5 == 1) {
+            } else if (reachedThisTick(field_0x8b5, 1.0f)) {
                 cXyz player_pos(100.0f, 0.0f, 3000.0f);
                 cXyz demo_pos(0.0f, 0.0f, 1400.0f);
                 s16 angle = cLib_targetAngleY(&player_pos, &demo_pos);
@@ -310,7 +310,7 @@ void daL7ODR_c::dr_fly() {
             setZoomOutCamPos(mDemoCamEye, mDemoCamCenter, field_0x898);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (8.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(8.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -339,7 +339,7 @@ void daL7ODR_c::dr_fly() {
             setZoomOutCamPos(mDemoCamEye, mDemoCamCenter, field_0x898);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (8.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(8.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -367,12 +367,12 @@ void daL7ODR_c::dr_fly() {
             mDemoCamEye.y += 400.0f;
 
             cLib_chaseF(&field_0x89c, 0.0f, 4.0f);
-            field_0x898 += field_0x89c;
+            field_0x898 += field_0x89c * DELTA_TIME;
             setZoomOutCamPos(mDemoCamEye, sp258, field_0x898);
             cLib_chasePos(&mDemoCamCenter, field_0x830, 100.0f);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (8.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(8.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -406,7 +406,7 @@ void daL7ODR_c::dr_fly() {
             cLib_chasePos(&mDemoCamEye, sp24C, field_0x898);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (8.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(8.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -435,7 +435,7 @@ void daL7ODR_c::dr_fly() {
             cLib_chasePos(&mDemoCamEye, sp240, field_0x898);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (8.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(8.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -470,7 +470,7 @@ void daL7ODR_c::dr_fly() {
                 if (mpModelMorf->isStop()) {
                     mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("B_dr", 0x31), 2, 3.0f, 1.0f, 0.0f, -1.0f);
                     field_0x890 = 0x31;
-                } else if (8.0f == mpModelMorf->getFrame()) {
+                } else if (mpModelMorf->checkFrame(8.0f)) {
                     mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
                 }
             } else if (field_0x890 == 0x31) {
@@ -488,7 +488,7 @@ void daL7ODR_c::dr_fly() {
                 if (mpModelMorf->isStop()) {
                     mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("B_dr", 0x31), 2, 3.0f, 1.0f, 0.0f, -1.0f);
                     field_0x890 = 0x31;
-                } else if (8.0f == mpModelMorf->getFrame()) {
+                } else if (mpModelMorf->checkFrame(8.0f)) {
                     mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
                 }
             } else if (field_0x890 == 0x31) {
@@ -550,7 +550,7 @@ void daL7ODR_c::dr_fly() {
             }
 
             cLib_chasePos(&mDemoCamEye, sp204, field_0x898);
-            mDemoCamCenter.z -= 85.0f;
+            mDemoCamCenter.z -= 85.0f * DELTA_TIME;
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
             mSound.startCreatureSoundLevel(Z2SE_EN_DR_GLIDE, 0, -1);
 
@@ -641,7 +641,7 @@ void daL7ODR_c::dr_fly() {
             mDemoCamEye.set(0.0f, 220.0f, 1200.0f);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (5.0f == mpModelMorf->getFrame() || 35.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(5.0f) || mpModelMorf->checkFrame(35.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -657,14 +657,13 @@ void daL7ODR_c::dr_fly() {
             mDemoCamEye.set(0.0f, 1700.0f, -680.0f);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            f32 temp_f1 = mpModelMorf->getFrame();
-            if (22.0f == temp_f1 || 59.0f == temp_f1 || 92.0f == temp_f1 || 125.0f == temp_f1) {
+            if (mpModelMorf->checkFrame(22.0f) || mpModelMorf->checkFrame(59.0f) || mpModelMorf->checkFrame(92.0f) || mpModelMorf->checkFrame(125.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
-            } else if (29.0f == temp_f1) {
+            } else if (mpModelMorf->checkFrame(29.0f)) {
                 mSound.startCreatureVoice(Z2SE_EN_DR_V_SCREAM, -1);
-            } else if (33.0f == temp_f1) {
+            } else if (mpModelMorf->checkFrame(33.0f)) {
                 dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER4, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
-            } else if (132.0f == temp_f1) {
+            } else if (mpModelMorf->getFrame() >= 132.0f) {
                 dComIfGp_getVibration().StopQuake(0x1F);
             }
 
@@ -683,7 +682,7 @@ void daL7ODR_c::dr_fly() {
             cLib_chasePos(&mDemoCamEye, sp1EC, 10.0f);
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
 
-            if (7.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(7.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
             }
 
@@ -695,9 +694,9 @@ void daL7ODR_c::dr_fly() {
                 }
             }
         } else {
-            if (7.0f == mpModelMorf->getFrame() || 37.0f == mpModelMorf->getFrame()) {
+            if (mpModelMorf->checkFrame(7.0f) || mpModelMorf->checkFrame(37.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
-            } else if (62.0f == mpModelMorf->getFrame()) {
+            } else if (mpModelMorf->getFrame() >= 62.0f) {
                 argument = 1;
             }
 
@@ -716,11 +715,11 @@ void daL7ODR_c::dr_fly() {
 
 int daL7ODR_c::execute() {
     if (field_0x8b5 != 0) {
-        field_0x8b5--;
+        field_0x8b5 = countDown(field_0x8b5);
     }
 
     if (field_0x8b6 != 0) {
-        field_0x8b6--;
+        field_0x8b6 = countDown(field_0x8b6);
     }
 
     action();

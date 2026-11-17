@@ -1263,7 +1263,7 @@ static void teduna_calc(cXyz* param_1, cXyz* param_2, cXyz* param_3, s16 param_4
         *param_3 = *param_1 - (sp70 * (i / 15.0f));
         f31 = cM_ssin((i / 15.0f) * 32768.0f);
         *param_3 += sp88 * f31;
-        f32 f29 = f30 * cM_ssin(g_Counter.mCounter0 * 2500 + i * 1600);
+        f32 f29 = f30 * cM_ssin(counterPhase(2500.0f) + i * 1600);
         param_3->y += f31 * f29;
     }
 }
@@ -1407,7 +1407,11 @@ static void ke_control(daDemo00_c* i_this, demo_s1_ke_s* param_2, int param_3, f
     sp10 = cM_rndF2(65536.0f);
     f26 = 3.0f;
     f25 = actor->current.pos.y;
-    f31 = 0.8f;
+    f32 step = drawDelta();
+    if (step == 0.0f) {
+        return;
+    }
+    f31 = powf(0.8f, step);
 
 
     if (i_this->field_0x6b3 != 0) {
@@ -1419,12 +1423,12 @@ static void ke_control(daDemo00_c* i_this, demo_s1_ke_s* param_2, int param_3, f
         sp1C = f26 * cM_ssin(sp10 + 10000 + i * 6000);
         f27 = (16 - i) * 0.1f;
 
-        sp34.x = param_2->field_0x180.x * f27 + sp20 + pcVar2->x;
-        sp34.y = pcVar2->y + param_2->field_0x180.y * f27;
-        sp34.z = param_2->field_0x180.z * f27 + sp1C + pcVar2->z;
+        sp34.x = (param_2->field_0x180.x * f27 + sp20) * step + pcVar2->x;
+        sp34.y = pcVar2->y + param_2->field_0x180.y * f27 * step;
+        sp34.z = (param_2->field_0x180.z * f27 + sp1C) * step + pcVar2->z;
         sp28 = sp34.x + (pcVar1->x - pcVar1[-1].x);
         f29 = sp34.z + (pcVar1->z - pcVar1[-1].z);
-        f28 = pcVar1->y + sp34.y + sp24;
+        f28 = pcVar1->y + sp34.y + sp24 * step;
 
         if (f28 < f25) {
             f28 = f25;
@@ -1623,7 +1627,7 @@ int daDemo00_c::draw() {
 
                 field_0x291c = current.pos;
                 if (field_0x6b3 != 0) {
-                    field_0x6b3--;
+                    field_0x6b3 = field_0x6b3 > drawDelta() ? field_0x6b3 - drawDelta() : 0.0f;
                 }
             }
         }
@@ -1697,7 +1701,7 @@ int daDemo00_c::draw() {
             dBgS_CamGndChk_Wtr cam_gndchk;
             cXyz sp110;
 
-            if ((g_Counter.mCounter0 & 0x1F) == 0) {
+            if (floorf(g_Counter.mCounter0Dt / 32.0f) != floorf((g_Counter.mCounter0Dt - drawDelta()) / 32.0f)) {
                 spf8 = eyePos;
                 if (field_0x6a8 == 10) {
                     sp110.x = 2.0f;
@@ -1782,13 +1786,19 @@ int daDemo00_c::draw() {
 
         case 1:
             if (g_env_light.mHousiCount < 200) {
-                g_env_light.mHousiCount += 3;
+                mHousiAccum += 3.0f * drawDelta();
+                int housiStep = (int)mHousiAccum;
+                mHousiAccum -= housiStep;
+                g_env_light.mHousiCount += housiStep;
             }
             break;
 
         case 2:
             if (g_env_light.mHousiCount > 3) {
-                g_env_light.mHousiCount -= 3;
+                mHousiAccum += 3.0f * drawDelta();
+                int housiStep = (int)mHousiAccum;
+                mHousiAccum -= housiStep;
+                g_env_light.mHousiCount -= housiStep;
             } else {
                 g_env_light.mHousiCount = 0;
             }
@@ -1796,28 +1806,36 @@ int daDemo00_c::draw() {
     }
 
     if (field_0x69c != -1) {
-        if (field_0x694 != field_0x69c) {
+        if (field_0x694 < field_0x69c) {
+            field_0x694 += drawDelta();
+            if (field_0x694 > field_0x69c) {
+                field_0x694 = field_0x69c;
+            }
+        } else if (field_0x694 > field_0x69c) {
+            field_0x694 -= drawDelta();
             if (field_0x694 < field_0x69c) {
-                field_0x694++;
-            } else {
-                field_0x694--;
+                field_0x694 = field_0x69c;
             }
         }
 
-        dKyw_rain_set(field_0x694);
+        dKyw_rain_set((int)field_0x694);
     }
 
     if (field_0x69e != -1) {
-        if (field_0x698 != field_0x69e) {
+        if (field_0x698 < field_0x69e) {
+            field_0x698 += drawDelta();
+            if (field_0x698 > field_0x69e) {
+                field_0x698 = field_0x69e;
+            }
+        } else if (field_0x698 > field_0x69e) {
+            field_0x698 -= drawDelta();
             if (field_0x698 < field_0x69e) {
-                field_0x698++;
-            } else {
-                field_0x698--;
+                field_0x698 = field_0x69e;
             }
         }
 
         g_env_light.mMoyaMode = 1;
-        g_env_light.mMoyaCount = field_0x698;
+        g_env_light.mMoyaCount = (int)field_0x698;
     }
 
     return 1;
@@ -1850,6 +1868,7 @@ static int daDemo00_Create(fopAc_ac_c* i_this) {
     a_this->field_0x69e = -1;
     a_this->field_0x694 = 0;
     a_this->field_0x698 = 0;
+    a_this->mHousiAccum = 0.0f;
     a_this->field_0x568.x = 10000000.0f;
     a_this->field_0x568.y = 10000000.0f;
     a_this->field_0x568.z = 10000000.0f;
