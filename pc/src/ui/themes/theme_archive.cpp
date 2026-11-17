@@ -25,7 +25,7 @@ namespace cr::ui::themes {
         std::string unpackKey(const fs::path &archive) {
             std::error_code ec;
             const auto size = fs::file_size(archive, ec);
-            const auto stamp = fs::last_write_time(archive, ec).time_since_epoch().count();
+            const auto stamp = static_cast<long long>(fs::last_write_time(archive, ec).time_since_epoch().count());
             return utf8FromPath(archive.stem()) + "-" + std::to_string(size) + "-" + std::to_string(stamp);
         }
 
