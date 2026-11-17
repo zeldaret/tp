@@ -62,7 +62,7 @@ static void daKytag12_light_swprd_proc(kytag12_class* i_this) {
                                               1.0f, 150.0f, 0.3f);
                 }
             } else if (i_this->field_0x576 != 0) {
-                i_this->field_0x576--;
+                i_this->field_0x576 = countDown(i_this->field_0x576);
             }
         } else {
             i_this->field_0x576 = 0;
@@ -204,10 +204,10 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
             /* fallthrough */
         case 1: {
             var_f30 = cM_ssin(effect_p->field_0x3c);
-            effect_p->field_0x3c += (((f32)(i & 31) * 6.8f) + 630.0f);
+            effect_p->field_0x3c += (int)((((f32)(i & 31) * 6.8f) + 630.0f) * DELTA_TIME);
 
             f32 temp_f7 = cM_ssin(effect_p->field_0x3e);
-            effect_p->field_0x3e += (((f32)(i & 51) * 4.8) + 562.0);
+            effect_p->field_0x3e += (int)((((f32)(i & 51) * 4.8) + 562.0) * DELTA_TIME);
 
             effect_p->mPosition.x = temp_f7 * 10.0f;
             effect_p->mPosition.y = (var_f30 + 1.0f) * 13.0f;
@@ -232,12 +232,12 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
             spC4.z = cM_rndFX(0.5f);
             spC4.y = 1.0f;
 
-            effect_p->mPosition.x += spC4.x * 25.0f;
-            effect_p->mPosition.y += spC4.y * 25.0f;
-            effect_p->mPosition.z += spC4.z * 25.0f;
+            effect_p->mPosition.x += spC4.x * 25.0f * DELTA_TIME;
+            effect_p->mPosition.y += spC4.y * 25.0f * DELTA_TIME;
+            effect_p->mPosition.z += spC4.z * 25.0f * DELTA_TIME;
 
             if (effect_p->field_0x38 > 4.0f) {
-                effect_p->field_0x38 -= 4.0f;
+                effect_p->field_0x38 -= 4.0f * DELTA_TIME;
             }
 
             if (effect_p->field_0x24 <= 0.0f) {
@@ -249,7 +249,7 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
         if (strcmp(dComIfGp_getStartStageName(), "D_MN08") == 0 && a_this->home.roomNo == 1 &&
             i < 1600)
         {
-            effect_p->mBasePos.y += -8.0f;
+            effect_p->mBasePos.y += -8.0f * DELTA_TIME;
 
             if (i >= 800) {
                 if (effect_p->mBasePos.y < -1200.0f) {
@@ -263,7 +263,7 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
                 effect_p->field_0x24 = 1.0f;
             }
         } else if (a_this->home.roomNo == 11) {
-            effect_p->mBasePos.y += cM_rndF(-5.0f) + -10.0f;
+            effect_p->mBasePos.y += (cM_rndF(-5.0f) + -10.0f) * DELTA_TIME;
 
             if (effect_p->mBasePos.y < -500.0f) {
                 effect_p->mBasePos.y = 6200.0f;
@@ -352,7 +352,7 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
             }
         }
 
-        if (!dComIfGp_event_runCheck() && effect_p->field_0x40 != 0) {
+        if (!dComIfGp_event_runCheck() && effect_p->field_0x40 != 0 && i_this->mFrameStep) {
             effect_p->field_0x40--;
         }
 
@@ -396,10 +396,10 @@ static int daKytag12_Execute_standard(kytag12_class* i_this) {
     }
 
     if (i_this->field_0x578 != 0) {
-        i_this->field_0x578--;
+        i_this->field_0x578 = countDown(i_this->field_0x578);
     }
 
-    if (temp_r25->mEffect[0].field_0x42 != 0) {
+    if (temp_r25->mEffect[0].field_0x42 != 0 && i_this->mFrameStep) {
         temp_r25->mEffect[0].field_0x42--;
     }
 
@@ -483,10 +483,10 @@ static int daKytag12_Execute_arrival(kytag12_class* i_this) {
         var_f27 = 1.0f;
 
         var_f22 = cM_ssin(effect_p->field_0x3c);
-        effect_p->field_0x3c += ((f32)(i & 240) * 4.8f);
+        effect_p->field_0x3c += (int)(((f32)(i & 240) * 4.8f) * DELTA_TIME);
 
         var_f21 = cM_ssin(effect_p->field_0x3e);
-        effect_p->field_0x3e += ((f32)(i & 240) * 3.8);
+        effect_p->field_0x3e += (int)(((f32)(i & 240) * 3.8) * DELTA_TIME);
 
         if (effect_p->field_0x38 < 9000.0f) {
             if (a_this->home.roomNo == 2) {
@@ -547,7 +547,7 @@ static int daKytag12_Execute_arrival(kytag12_class* i_this) {
             if (strcmp(dComIfGp_getStartStageName(), "D_MN08") == 0 && a_this->home.roomNo == 1 &&
                 i < 1600)
             {
-                effect_p->mBasePos.y += cM_rndF(-4.0f) + -4.0f;
+                effect_p->mBasePos.y += (cM_rndF(-4.0f) + -4.0f) * DELTA_TIME;
 
                 if (i >= 800) {
                     if (effect_p->mBasePos.y < -1100.0f) {
@@ -566,12 +566,12 @@ static int daKytag12_Execute_arrival(kytag12_class* i_this) {
             sp8C.z = cM_rndFX(0.5f);
             sp8C.y = 1.0f;
 
-            effect_p->mPosition.x += sp8C.x * 25.0f;
-            effect_p->mPosition.y += sp8C.y * 25.0f;
-            effect_p->mPosition.z += sp8C.z * 25.0f;
+            effect_p->mPosition.x += sp8C.x * 25.0f * DELTA_TIME;
+            effect_p->mPosition.y += sp8C.y * 25.0f * DELTA_TIME;
+            effect_p->mPosition.z += sp8C.z * 25.0f * DELTA_TIME;
 
             if (effect_p->field_0x38 > 4.0f) {
-                effect_p->field_0x38 -= 4.0f;
+                effect_p->field_0x38 -= 4.0f * DELTA_TIME;
             }
 
             if (effect_p->field_0x24 <= 0.0f) {
@@ -657,7 +657,7 @@ static int daKytag12_Execute_arrival(kytag12_class* i_this) {
             }
         }
 
-        if (!dComIfGp_event_runCheck() && effect_p->field_0x40 != 0) {
+        if (!dComIfGp_event_runCheck() && effect_p->field_0x40 != 0 && i_this->mFrameStep) {
             effect_p->field_0x40--;
         }
 
@@ -670,11 +670,11 @@ static int daKytag12_Execute_arrival(kytag12_class* i_this) {
         if (dComIfGp_roomControl_getStayNo() == 11) {
             i_this->field_0x578 = 60;
         } else if (i_this->field_0x578 < 40) {
-            i_this->field_0x578++;
+            i_this->field_0x578 += DELTA_TIME;
         }
     } else {
         if (i_this->field_0x578 != 0) {
-            i_this->field_0x578--;
+            i_this->field_0x578 = countDown(i_this->field_0x578);
         }
     }
 
@@ -767,10 +767,10 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             /* fallthrough */
         case 1: {
             var_f26 = cM_ssin(effect_p->field_0x3c);
-            effect_p->field_0x3c += ((f32)(i & 240) * 4.8f);
+            effect_p->field_0x3c += (int)(((f32)(i & 240) * 4.8f) * DELTA_TIME);
 
             f32 temp_f7 = cM_ssin(effect_p->field_0x3e);
-            effect_p->field_0x3e += ((f32)(i & 240) * 3.8);
+            effect_p->field_0x3e += (int)(((f32)(i & 240) * 3.8) * DELTA_TIME);
 
             effect_p->mPosition.x = temp_f7 * 20.0f;
             effect_p->mPosition.y = (var_f26 + 1.0f) * 20.0f;
@@ -789,12 +789,12 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             sp8C.z = cM_rndFX(0.5f);
             sp8C.y = 1.0f;
 
-            effect_p->mPosition.x += sp8C.x * 40.0f;
-            effect_p->mPosition.y += sp8C.y * 40.0f;
-            effect_p->mPosition.z += sp8C.z * 40.0f;
+            effect_p->mPosition.x += sp8C.x * 40.0f * DELTA_TIME;
+            effect_p->mPosition.y += sp8C.y * 40.0f * DELTA_TIME;
+            effect_p->mPosition.z += sp8C.z * 40.0f * DELTA_TIME;
 
             if (effect_p->field_0x38 > 4.0f) {
-                effect_p->field_0x38 -= 4.0f;
+                effect_p->field_0x38 -= 4.0f * DELTA_TIME;
             }
 
             if (effect_p->field_0x24 <= 0.0f && effect_p->field_0x40 == 0) {
@@ -803,7 +803,7 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             break;
         }
 
-        effect_p->mBasePos.y -= ((f32)i / (f32)g_env_light.field_0x1054) * 10.0f + 15.0f;
+        effect_p->mBasePos.y -= (((f32)i / (f32)g_env_light.field_0x1054) * 10.0f + 15.0f) * DELTA_TIME;
 
         if (i < 500) {
             if (effect_p->mBasePos.y < -3000.0f) {
@@ -833,7 +833,7 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             } else if (effect_p->mBasePos.y < 0.0f) {
                 f31 = (effect_p->mBasePos.y / 1000.0f);
                 effect_p->mBasePos.x = f31 * -1160.0f + -3000.0f;
-                effect_p->mBasePos.y += 10.0f;
+                effect_p->mBasePos.y += 10.0f * DELTA_TIME;
             }
         } else if (i >= 1500 && i < 2000) {
             if (effect_p->mBasePos.y < -3800.0f) {
@@ -851,7 +851,7 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             } else if (effect_p->mBasePos.y < 200.0f) {
                 f31 = (effect_p->mBasePos.y / -800.0f);
                 effect_p->mBasePos.x = f31 * -1060.0f + 3200.0f;
-                effect_p->mBasePos.y += 10.0f;
+                effect_p->mBasePos.y += 10.0f * DELTA_TIME;
             }
         }
 
@@ -928,7 +928,7 @@ static int daKytag12_Execute_R00(kytag12_class* i_this) {
             cLib_addCalc(&effect_p->field_0x24, var_f25, 0.25f, 0.1f, 0.0001f);
         }
 
-        if (effect_p->field_0x40 != 0) {
+        if (effect_p->field_0x40 != 0 && i_this->mFrameStep) {
             effect_p->field_0x40--;
 
             if (effect_p->field_0x40 == 0) {
@@ -984,6 +984,12 @@ static int daKytag12_Execute(kytag12_class* i_this) {
         break;
     }
 
+    i_this->mFrameAccum += DELTA_TIME;
+    i_this->mFrameStep = i_this->mFrameAccum >= 1.0f;
+    if (i_this->mFrameStep) {
+        i_this->mFrameAccum -= 1.0f;
+    }
+
     if (i_this->field_0x574 == 1) {
         daKytag12_Execute_arrival(i_this);
     } else if (i_this->field_0x574 == 2) {
@@ -1011,6 +1017,8 @@ static int daKytag12_Create(fopAc_ac_c* i_this) {
     a_this->field_0x574 = fopAcM_GetParam(i_this);
     a_this->field_0x576 = 0;
     a_this->field_0x578 = 0;
+    a_this->mFrameAccum = 0.0f;
+    a_this->mFrameStep = false;
     a_this->field_0x575 = 0;
 
     g_env_light.field_0x1054 = 0;

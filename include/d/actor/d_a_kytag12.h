@@ -17,9 +17,11 @@ public:
     /* 0x568 */ u8 field_0x568[0x574 - 0x568];
     /* 0x574 */ u8 field_0x574;
     /* 0x575 */ u8 field_0x575;
-    /* 0x576 */ u16 field_0x576;
-    /* 0x578 */ s16 field_0x578;
+    /* 0x576 */ f32 field_0x576;
+    /* 0x578 */ f32 field_0x578;
     /* 0x57C */ cXyz field_0x57c[5];
+    f32 mFrameAccum;
+    bool mFrameStep;
 };
 
 STATIC_ASSERT(sizeof(kytag12_class) == 0x5B8);

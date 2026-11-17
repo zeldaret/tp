@@ -45,10 +45,14 @@ static void dice_wether_execute(u8 i_weatherMode, f32 i_weatherTime, f32 i_curre
     }
 }
 
-static void dice_rain_minus() {
+static bool counterCrossed(f32 interval, f32 delta) {
+    return floorf(g_Counter.mCounter0Dt / interval) != floorf((g_Counter.mCounter0Dt - delta) / interval);
+}
+
+static void dice_rain_minus(f32 delta) {
     dScnKy_env_light_c* env_light = dKy_getEnvlight();
 
-    if ((g_Counter.mCounter0 & 3) == 0) {
+    if (counterCrossed(4.0f, delta)) {
         // run block every 4 frames
         if (env_light->raincnt > 40) {
             env_light->raincnt -= 3;
@@ -60,7 +64,7 @@ static void dice_rain_minus() {
     }
 }
 
-static void dKy_event_proc() {
+static void dKy_event_proc(f32 delta) {
     static f32 S_time_table[8] = {45.0f, 75.0f, 120.0f, 150.0f, 180.0f, 240.0f, 270.0f, 360.0f};
     static u8 S_wether_table[8] = {0, 1, 2, 3, 4, 0, 1, 2};
 
@@ -185,6 +189,7 @@ static void dKy_event_proc() {
 
             if (g_env_light.mColPatMode == 0 && g_env_light.mColPatModeGather == 0) {
                 u8 weather_colpat;
+                bool step = counterCrossed(1.0f, delta);
 
                 switch (env_light->dice_wether_mode) {
                 case DICE_MODE_SUNNY_e:
@@ -193,28 +198,30 @@ static void dKy_event_proc() {
                         g_env_light.mThunderEff.mMode = 0;
                     }
 
-                    dice_rain_minus();
+                    dice_rain_minus(delta);
                     break;
                 case DICE_MODE_CLOUDY_e:
                     g_env_light.mThunderEff.mMode = 0;
                     weather_colpat = 1;
-                    dice_rain_minus();
+                    dice_rain_minus(delta);
                     break;
                 case DICE_MODE_RAIN_LIGHT_e:
                     weather_colpat = 1;
-                    if (env_light->raincnt < 40) {
-                        env_light->raincnt++;
-                        dKyw_rain_set(env_light->raincnt);
-                    } else {
-                        env_light->raincnt--;
-                        dKyw_rain_set(env_light->raincnt);
+                    if (step) {
+                        if (env_light->raincnt < 40) {
+                            env_light->raincnt++;
+                            dKyw_rain_set(env_light->raincnt);
+                        } else {
+                            env_light->raincnt--;
+                            dKyw_rain_set(env_light->raincnt);
+                        }
                     }
                     break;
                 case DICE_MODE_THUNDER_HEAVY_e:
                     g_env_light.mThunderEff.mMode = 1;
                 case DICE_MODE_RAIN_HEAVY_e:
                     weather_colpat = 2;
-                    if (env_light->raincnt < 250) {
+                    if (step && env_light->raincnt < 250) {
                         env_light->raincnt++;
                         dKyw_rain_set(env_light->raincnt);
                     }
@@ -222,7 +229,7 @@ static void dKy_event_proc() {
                 case DICE_MODE_THUNDER_LIGHT_e:
                     weather_colpat = 1;
                     g_env_light.mThunderEff.mMode = 1;
-                    dice_rain_minus();
+                    dice_rain_minus(delta);
                     break;
                 case DICE_MODE_UNK6_e:
                     weather_colpat = 0;
@@ -230,10 +237,12 @@ static void dKy_event_proc() {
                         g_env_light.mThunderEff.mMode = 0;
                     }
 
-                    if (env_light->raincnt > 2) {
-                        env_light->raincnt -= 2;
-                    } else {
-                        env_light->raincnt = 0;
+                    if (step) {
+                        if (env_light->raincnt > 2) {
+                            env_light->raincnt -= 2;
+                        } else {
+                            env_light->raincnt = 0;
+                        }
                     }
 
                     dKyw_rain_set(env_light->raincnt);
@@ -256,7 +265,7 @@ static void dKy_event_proc() {
 }
 
 static void daKytag06_type_04_Execute(kytag06_class*) {
-    dKy_event_proc();
+    dKy_event_proc(drawDelta());
 }
 
 static dPath* set_path_info(fopAc_ac_c* i_this) {
@@ -300,23 +309,26 @@ static void daKytag06_lv7_boss_wether_proc(kytag06_class* i_this, u8 param_1) {
     g_env_light.mThunderEff.mMode = 0;
 
     u8 weather_colpat = g_env_light.mColpatWeather;
+    bool step = crossedEvery(g_Counter.mCounter0Dt, 1.0f);
     switch (param_1) {
     case 0:
         weather_colpat = 0;
-        if (env_light->raincnt > 20) {
-            env_light->raincnt -= 4;
-        } else if (env_light->raincnt != 0) {
-            env_light->raincnt--;
+        if (step) {
+            if (env_light->raincnt > 20) {
+                env_light->raincnt -= 4;
+            } else if (env_light->raincnt != 0) {
+                env_light->raincnt--;
+            }
         }
         dKyw_rain_set(env_light->raincnt);
         break;
     case 1:
         weather_colpat = 1;
-        dice_rain_minus();
+        dice_rain_minus(DELTA_TIME);
         break;
     case 2:
         weather_colpat = 2;
-        if (env_light->raincnt < 250) {
+        if (step && env_light->raincnt < 250) {
             env_light->raincnt++;
             dKyw_rain_set(env_light->raincnt);
         }
@@ -407,27 +419,28 @@ static void daKytag06_wether_proc(kytag06_class* i_this, u8 param_1) {
     g_env_light.mThunderEff.mMode = 0;
 
     u8 weather_colpat = env_light->mColpatWeather;
+    bool step = crossedEvery(g_Counter.mCounter0Dt, 1.0f);
     switch (param_1) {
     case 0:
         weather_colpat = 0;
-        dice_rain_minus();
+        dice_rain_minus(DELTA_TIME);
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
     case 1:
         weather_colpat = 1;
-        dice_rain_minus();
+        dice_rain_minus(DELTA_TIME);
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
     case 2:
         weather_colpat = 1;
 
-        if ((g_Counter.mCounter0 & 3) == 0) {
+        if (crossedEvery(g_Counter.mCounter0Dt, 4.0f)) {
             // run block every 4 frames
             if (env_light->raincnt < 40) {
                 env_light->raincnt++;
@@ -438,19 +451,19 @@ static void daKytag06_wether_proc(kytag06_class* i_this, u8 param_1) {
             }
         }
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
     case 3:
         weather_colpat = 1;
 
-        if (env_light->raincnt < 250) {
+        if (step && env_light->raincnt < 250) {
             env_light->raincnt++;
             dKyw_rain_set(env_light->raincnt);
         }
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
@@ -458,12 +471,12 @@ static void daKytag06_wether_proc(kytag06_class* i_this, u8 param_1) {
         g_env_light.mThunderEff.mMode = 1;
         weather_colpat = 1;
 
-        if (env_light->raincnt < 250) {
+        if (step && env_light->raincnt < 250) {
             env_light->raincnt++;
             dKyw_rain_set(env_light->raincnt);
         }
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
@@ -471,9 +484,9 @@ static void daKytag06_wether_proc(kytag06_class* i_this, u8 param_1) {
         weather_colpat = 1;
         g_env_light.mThunderEff.mMode = 1;
 
-        dice_rain_minus();
+        dice_rain_minus(DELTA_TIME);
 
-        if (env_light->mSnowCount != 0) {
+        if (step && env_light->mSnowCount != 0) {
             env_light->mSnowCount--;
         }
         break;
@@ -481,18 +494,18 @@ static void daKytag06_wether_proc(kytag06_class* i_this, u8 param_1) {
         weather_colpat = 1;
 
         if (env_light->mSnowCount < 125) {
-            if ((g_Counter.mCounter0 & 3) == 0) {
+            if (crossedEvery(g_Counter.mCounter0Dt, 4.0f)) {
                 // run block every 4 frames
                 env_light->mSnowCount++;
             }
-        } else {
+        } else if (step) {
             env_light->mSnowCount--;
         }
         break;
     case 7:
         weather_colpat = 2;
 
-        if (env_light->mSnowCount < 500) {
+        if (step && env_light->mSnowCount < 500) {
             env_light->mSnowCount++;
         }
         break;
@@ -815,8 +828,8 @@ static void daKytag06_type_03_Execute(kytag06_class* i_this) {
             }
             break;
         case 1: {
-            int old = i_this->field_0x578;
-            i_this->field_0x578--;
+            f32 old = i_this->field_0x578;
+            i_this->field_0x578 -= DELTA_TIME;
 
             if (old <= 0) {
                 i_this->mMode++;
@@ -824,7 +837,7 @@ static void daKytag06_type_03_Execute(kytag06_class* i_this) {
             break;
         }
         case 2:
-            if ((g_Counter.mCounter0 & 7) == 0) {
+            if (crossedEvery(g_Counter.mCounter0Dt, 8.0f)) {
                 // run block every 8 frames
                 if (g_env_light.raincnt < 250) {
                     g_env_light.raincnt++;
@@ -939,7 +952,8 @@ static int daKytag06_Execute(kytag06_class* i_this) {
     case 11:
         daKytag06_type_11_Execute(i_this);
         break;
-    default:
+    default: {
+        bool step = crossedEvery(g_Counter.mCounter0Dt, 1.0f);
         if (i_this->mMode == 0) {
             switch (i_this->field_0x591) {
             case 0:
@@ -953,7 +967,9 @@ static int daKytag06_Execute(kytag06_class* i_this) {
                     g_env_light.mMoyaMode = 0;
 
                     if (g_env_light.mMoyaCount < 50) {
-                        g_env_light.mMoyaCount++;
+                        if (step) {
+                            g_env_light.mMoyaCount++;
+                        }
                     } else {
                         i_this->field_0x591++;
                     }
@@ -962,7 +978,9 @@ static int daKytag06_Execute(kytag06_class* i_this) {
             case 2:
                 if (i_this->field_0x578 > 900) {
                     if (g_env_light.raincnt < 250) {
-                        g_env_light.raincnt++;
+                        if (step) {
+                            g_env_light.raincnt++;
+                        }
                     } else {
                         i_this->field_0x591++;
                     }
@@ -988,7 +1006,9 @@ static int daKytag06_Execute(kytag06_class* i_this) {
                     g_env_light.mThunderEff.mMode = 0;
 
                     if (g_env_light.raincnt > 0) {
-                        g_env_light.raincnt--;
+                        if (step) {
+                            g_env_light.raincnt--;
+                        }
                     } else {
                         i_this->field_0x591++;
                     }
@@ -999,7 +1019,9 @@ static int daKytag06_Execute(kytag06_class* i_this) {
                     g_env_light.mMoyaMode = 0;
 
                     if (g_env_light.mMoyaCount >= 0) {
-                        g_env_light.mMoyaCount--;
+                        if (step) {
+                            g_env_light.mMoyaCount--;
+                        }
                     } else {
                         i_this->field_0x591++;
                     }
@@ -1022,10 +1044,10 @@ static int daKytag06_Execute(kytag06_class* i_this) {
                     f32 time = dComIfGs_getTime();
 
                     if (time < 255.0f) {
-                        time += 0.03f;
+                        time += 0.03f * DELTA_TIME;
 
                         if (dComIfGp_event_runCheck()) {
-                            time += 0.1f;
+                            time += 0.1f * DELTA_TIME;
                         }
 
                         dComIfGs_setTime(time);
@@ -1036,13 +1058,14 @@ static int daKytag06_Execute(kytag06_class* i_this) {
         }
 
         if ((i_this->mMode != 0 || i_this->field_0x591 != 0) && i_this->field_0x578 < 101849) {
-            i_this->field_0x578++;
+            i_this->field_0x578 += DELTA_TIME;
         }
 
         if (i_this->field_0x578 < 99999) {
-            i_this->field_0x57c++;
+            i_this->field_0x57c += DELTA_TIME;
         }
         break;
+    }
     case 4:
         void(0);
         break;

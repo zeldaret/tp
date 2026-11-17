@@ -183,7 +183,7 @@ static void odour_move(kytag03_class* i_this) {
 
                 f32 temp_f26 = 55.0f / spA0.abs(spAC);
                 for (f32 var_f25 = 0.0f; var_f25 <= 1.0f - (temp_f26 * 1.5f); var_f25 += temp_f26) {
-                    if ((g_Counter.mCounter0 & 15) == ((int)(var_f25 * 16.0f) & 15)) {
+                    if (crossedEvery(g_Counter.mCounter0Dt, 1.0f) && ((int)floorf(g_Counter.mCounter0Dt) & 15) == ((int)(var_f25 * 16.0f) & 15)) {
                         sp94 = get_rail_ratio_pos(var_r27, i, var_f25, &spA, &sp8);
 
                         f32 var_f23 = sp7C.abs(sp94);
@@ -304,7 +304,7 @@ static int daKytag03_Execute(kytag03_class* i_this) {
         }
 
         if (i_this->mpEmitter != NULL) {
-            static s16 S_ang_y_work = 0;
+            static f32 S_ang_y_work = 0.0f;
 
             cXyz sp2C;
             i_this->mpEmitter->setGlobalTranslation(
@@ -315,8 +315,8 @@ static int daKytag03_Execute(kytag03_class* i_this) {
             sp2C.z = 3.0f;
             i_this->mpEmitter->setGlobalScale(sp2C);
 
-            JGeometry::TVec3<s16> rot(4000, S_ang_y_work, 1500);
-            S_ang_y_work += 100;
+            JGeometry::TVec3<s16> rot(4000, (s16)S_ang_y_work, 1500);
+            S_ang_y_work = wrapAngle(S_ang_y_work + 100.0f * DELTA_TIME);
 
             i_this->mpEmitter->setGlobalRotation(rot);
             i_this->mpEmitter->setRate(0.5f);
@@ -376,8 +376,8 @@ static int daKytag03_Execute(kytag03_class* i_this) {
                     i_this->field_0x58a = 30;
                 }
             } else if (i_this->field_0x587 == 1) {
-                if (i_this->field_0x58a != 0) {
-                    i_this->field_0x58a--;
+                if (i_this->field_0x58a != 0.0f) {
+                    i_this->field_0x58a = countDown(i_this->field_0x58a);
                 } else {
                     i_this->field_0x588 = 2;
                     i_this->field_0x587 = 2;
