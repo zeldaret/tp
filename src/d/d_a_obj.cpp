@@ -127,14 +127,14 @@ void posMoveF_grade(fopAc_ac_c* i_actor, cXyz const* param_1, cXyz const* stream
     f32 gravity = fopAcM_GetGravity(i_actor);
     cXyz* speed_p = fopAcM_GetSpeed_p(i_actor);
 
-    f32 speed_x = spB8.x + (spAC.x + (speedF * cM_ssin(i_actor->current.angle.y)));
-    f32 speed_y = spB8.y + (spAC.y + (speed_p->y + gravity));
-    f32 speed_z = spB8.z + (spAC.z + (speedF * cM_scos(i_actor->current.angle.y)));
+    f32 speed_x = (spB8.x + spAC.x) * DELTA_TIME + speedF * cM_ssin(i_actor->current.angle.y);
+    f32 speed_y = (spB8.y + spAC.y + gravity) * DELTA_TIME + speed_p->y;
+    f32 speed_z = (spB8.z + spAC.z) * DELTA_TIME + speedF * cM_scos(i_actor->current.angle.y);
 
     if (param_8 != NULL) {
-        speed_x += param_8->x;
-        speed_y += param_8->y;
-        speed_z += param_8->z;
+        speed_x += param_8->x * DELTA_TIME;
+        speed_y += param_8->y * DELTA_TIME;
+        speed_z += param_8->z * DELTA_TIME;
     }
 
     if (speed_y < fopAcM_GetMaxFallSpeed(i_actor)) {

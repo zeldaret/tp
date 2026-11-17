@@ -243,17 +243,17 @@ struct Act_c : public dBgS_MoveBgActor {
     /* 0x8E4 */ f32 field_0x8e4;
     /* 0x8E8 */ int field_0x8e8;
     /* 0x8EC */ dBgW::PushPullLabel mPPLabel;
-    /* 0x8F0 */ s16 field_0x8f0[4];
-    /* 0x8F8 */ s16 field_0x8f8;
-    /* 0x8FA */ s16 field_0x8fa;
-    /* 0x8FC */ s16 field_0x8fc;
+    /* 0x8F0 */ f32 field_0x8f0[4];
+    /* 0x8F8 */ f32 field_0x8f8;
+    /* 0x8FA */ f32 field_0x8fa;
+    /* 0x8FC */ f32 field_0x8fc;
     /* 0x8FE */ u8 field_0x8fe;
     /* 0x8FF */ s8 mReverb;
     /* 0x900 */ u8 field_0x900;
     /* 0x901 */ u8 field_0x901;
     /* 0x902 */ u8 field_0x902;
     /* 0x904 */ int field_0x904;
-    /* 0x908 */ s8 field_0x908;
+    /* 0x908 */ f32 field_0x908;
 #if DEBUG
     static daObjMovebox::Hio_c M_hio[];
 #endif

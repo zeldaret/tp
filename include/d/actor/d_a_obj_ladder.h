@@ -81,12 +81,12 @@ private:
     /* 0x5A8 */ J3DModel* mModel;
     /* 0x5AC */ Type_e mType;
     /* 0x5B0 */ Mode mMode;
-    /* 0x5B4 */ s16 mVibrationTimer;
+    /* 0x5B4 */ f32 mVibrationTimer;
     /* 0x5B6 */ s16 field_0x5b6;
     /* 0x5B8 */ f32 mHeight;
     /* 0x5BC */ dBgS_ObjGndChk mGndChk;
-    /* 0x610 */ s16 field_0x610;
-    /* 0x612 */ s16 field_0x612;
+    /* 0x610 */ f32 field_0x610;
+    /* 0x612 */ f32 field_0x612;
     /* 0x614 */ f32 field_0x614;
     /* 0x618 */ f32 field_0x618;
     /* 0x61C */ s16 mEventIdx;

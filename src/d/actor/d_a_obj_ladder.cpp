@@ -294,11 +294,12 @@ void Act_c::mode_vib_init() {
 }
 
 void Act_c::mode_vib() {
-    field_0x610 += attr().vibration_speed_x;
-    field_0x612 += attr().vibration_speed_y;
-    field_0x614 = cM_scos(field_0x610) * attr().vibration_amp_x;
-    field_0x618 = cM_scos(field_0x612) * attr().vibration_amp_y;
-    if (--mVibrationTimer <= 0) {
+    field_0x610 = wrapAngle(field_0x610 + attr().vibration_speed_x * DELTA_TIME);
+    field_0x612 = wrapAngle(field_0x612 + attr().vibration_speed_y * DELTA_TIME);
+    field_0x614 = cM_scos((s16)field_0x610) * attr().vibration_amp_x;
+    field_0x618 = cM_scos((s16)field_0x612) * attr().vibration_amp_y;
+    mVibrationTimer -= DELTA_TIME;
+    if (mVibrationTimer <= 0.0f) {
         mode_drop_init();
     }
 }

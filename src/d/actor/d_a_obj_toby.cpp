@@ -202,16 +202,16 @@ static void yuka_ground(obj_toby_class* i_this, yuka_s* pYuka) {
             var_f31 = 100.0f;
         }
     } else {
-        pYuka->field_0x3a--;
+        pYuka->field_0x3a = countDown(pYuka->field_0x3a);
         local_90 = daPy_getLinkPlayerActorClass()->getLeftHandPos();
         local_90 -= pYuka->mPos;
         f32 dVar12 = 50.0f;
         if (JMAFastSqrt(local_90.x * local_90.x + local_90.z * local_90.z) < dVar12) {
-            if ((pYuka->field_0x3a & 3) == 0) {
+            if (crossedEvery(-pYuka->field_0x3a, 4.0f)) {
                 pYuka->mAngle.y = cM_rndF(65536.0f);
             }
 
-            if (pYuka->field_0x3a == 19) {
+            if (reachedThisTick(pYuka->field_0x3a, 19.0f)) {
                 f32 scale = pYuka->mScale;
                 static cXyz sc(scale, scale, scale);
                 dComIfGp_particle_set(0x8272, &pYuka->mPos, &a_this->tevStr, &player->shape_angle, &sc);
@@ -243,7 +243,7 @@ static void yuka_ground(obj_toby_class* i_this, yuka_s* pYuka) {
             }
         } else {
             pYuka->field_0x34 = 2;
-            pYuka->field_0x38 = cM_rndF(30.0f) + 60.0f;
+            pYuka->field_0x38 = (u8)(cM_rndF(30.0f) + 60.0f);
             pYuka->mAngleSpeed.y = -(cM_rndF(500.0f) + 4000.0f);
             pYuka->mAngleSpeed.x = cM_rndFX(2000.0f);
             pYuka->mAngleSpeed.z = cM_rndFX(2000.0f);
@@ -264,9 +264,11 @@ static void yuka_ground(obj_toby_class* i_this, yuka_s* pYuka) {
 }
 
 static void yuka_fly(obj_toby_class* i_this, yuka_s* pYuka) {
-    pYuka->mAngle += pYuka->mAngleSpeed;
-    pYuka->mPos += pYuka->mSpeed;
-    pYuka->mSpeed.y += 5.0f;
+    pYuka->mAngle.x += (s16)(pYuka->mAngleSpeed.x * DELTA_TIME);
+    pYuka->mAngle.y += (s16)(pYuka->mAngleSpeed.y * DELTA_TIME);
+    pYuka->mAngle.z += (s16)(pYuka->mAngleSpeed.z * DELTA_TIME);
+    pYuka->mPos += pYuka->mSpeed * DELTA_TIME;
+    pYuka->mSpeed.y += 5.0f * DELTA_TIME;
     if (pYuka->mSpeed.y > 50.0f) {
         pYuka->mSpeed.y = 50.0f;
     }
@@ -298,7 +300,7 @@ static void yuka_control(obj_toby_class* i_this) {
     for (int i = 0; i < i_this->mYukaNum; i++, pYuka++) {
         if (pYuka->field_0x34 != 0) {
             if (pYuka->field_0x38 != 0) {
-                pYuka->field_0x38--;
+                pYuka->field_0x38 = countDown(pYuka->field_0x38);
             }
 
             if (pYuka->field_0x34 == 1) {
@@ -356,10 +358,10 @@ static void demo_camera(obj_toby_class* i_this) {
         i_this->field_0x6354.y += 200.0f;
         i_this->field_0x6354.z += 600.0f;
         cLib_addCalc2(&i_this->field_0x636c, 30.0f, 0.1f, 0.5f);
-        if (i_this->field_0x6352 == 40) {
+        if (passedThisTick(i_this->field_0x6352, 40.0f)) {
             mDoAud_seStart(Z2SE_READ_RIDDLE_A, 0, 0, 0);
         }
-        if (i_this->field_0x6352 == 110) {
+        if (passedThisTick(i_this->field_0x6352, 110.0f)) {
             camera->mCamera.Reset(i_this->field_0x6360, i_this->field_0x6354);
             camera->mCamera.Start();
             camera->mCamera.SetTrimSize(0);
@@ -373,7 +375,7 @@ static void demo_camera(obj_toby_class* i_this) {
         cXyz cStack_5c(i_this->field_0x6360);
         cXyz cStack_68(i_this->field_0x6354);
         camera->mCamera.Set(cStack_5c, cStack_68, i_this->field_0x636c, 0);
-        i_this->field_0x6352 = i_this->field_0x6352 + 1;
+        i_this->field_0x6352 = i_this->field_0x6352 + DELTA_TIME;
     }
 }
 

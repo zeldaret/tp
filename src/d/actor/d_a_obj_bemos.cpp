@@ -266,9 +266,9 @@ fopAc_ac_c* daObjBm_c::PPCallBack(fopAc_ac_c* i_bgActor, fopAc_ac_c* i_actorP, s
         if (l_moveType != 0 || (l_moveType == 0 && pp_label_2 == dBgW::PPLABEL_NONE)) {
             for (int i = 0; i < 4; i++) {
                 if (i == pp_label_2) {
-                    actor_p->mMomentCnt[i]++;
+                    actor_p->mMomentCnt[i] += DELTA_TIME;
                 } else {
-                    actor_p->mMomentCnt[i] = 0;
+                    actor_p->mMomentCnt[i] = 0.0f;
                 }
             }
 
@@ -287,7 +287,7 @@ static int nodeCallBack(J3DJoint* i_joint, int param_2) {
         daObjBm_c* i_this = (daObjBm_c*)model->getUserArea();
 
         cMtx_copy(model->getAnmMtx(jnt_no), mDoMtx_stack_c::get());
-        s16 sVar1 = i_this->field_0x1000 * cM_scos(i_this->field_0xff0 * (11500 + KREG_S(6)));
+        s16 sVar1 = i_this->field_0x1000 * cM_scos((s16)(int)(i_this->field_0xff0 * (11500 + KREG_S(6))));
 
         if (jnt_no == i_this->getHeadJoint()) {
             mDoMtx_stack_c::XrotM(i_this->field_0xf96 + sVar1);
@@ -543,7 +543,10 @@ int daObjBm_c::Execute(Mtx** i_mtx) {
 
     daPy_py_c* player = daPy_getPlayerActorClass();
 
-    field_0xff0++;
+    field_0xff0 += DELTA_TIME;
+    if (field_0xff0 >= 65536.0f) {
+        field_0xff0 -= 65536.0f;
+    }
 
     if (field_0xf96 != field_0xf98 && field_0xfaa == 0) {
         field_0xfaa = 0xFA;
@@ -888,7 +891,7 @@ void daObjBm_c::effect_proc() {
         if (mBrokenSmokeEmitter[i] != NULL) {
             mBrokenSmokeEmitter[i]->setGlobalRTMatrix(mpModel->getAnmMtx(getHeadJoint()));
 
-            if (cLib_calcTimer(&mEmitterTimer) == 0) {
+            if ((mEmitterTimer = countDown(mEmitterTimer)) == 0.0f) {
                 mBrokenSmokeEmitter[i]->becomeInvalidEmitter();
                 mBrokenSmokeEmitter[i]->quitImmortalEmitter();
                 mBrokenSmokeEmitter[i] = NULL;
@@ -1068,8 +1071,9 @@ void daObjBm_c::mode_walk() {
         cXyz(-1.0f, 0.0f, 0.0f),
     };
 
-    bool flag = --field_0x10cc <= 0;
-    f32 fVar6 = (cM_scos(field_0x10cc * field_0x10b8) + 1.0f) * 0.5f;
+    field_0x10cc -= DELTA_TIME;
+    bool flag = field_0x10cc <= 0.0f;
+    f32 fVar6 = (cM_scos((s16)(int)(field_0x10cc * field_0x10b8)) + 1.0f) * 0.5f;
 
     cXyz local_58;
     mDoMtx_stack_c::transS(home.pos);
@@ -1129,7 +1133,7 @@ void daObjBm_c::mode_dead() {}
 
 void daObjBm_c::clr_moment_cnt() {
     for (int i = 0; i < 4; i++) {
-        mMomentCnt[i] = 0;
+        mMomentCnt[i] = 0.0f;
     }
 }
 
@@ -1258,7 +1262,7 @@ void daObjBm_c::actionSwWait() {
         break;
 
     case 2:
-        if (cLib_calcTimer(&field_0xfe5) == 0) {
+        if ((field_0xfe5 = countDown(field_0xfe5)) == 0.0f) {
             mBeamBtk->init(mBeamModel->getModelData(),
                            (J3DAnmTextureSRTKey*)dComIfG_getObjectRes(l_arcName, dRes_ID_OBJ_BM_BTK_EF_BIMOBEAM_ON_e), 1,
                            J3DFrameCtrl::EMode_NONE, 0.0f, 0, -1);
@@ -1303,7 +1307,7 @@ void daObjBm_c::actionWarning() {
         break;
 
     case 1:
-        if (cLib_calcTimer(&mAfterSwitchActivateNoSearchTimer) == 0) {
+        if ((mAfterSwitchActivateNoSearchTimer = countDown(mAfterSwitchActivateNoSearchTimer)) == 0.0f) {
             mFindPlayerFlag = checkFindPlayer();
             if (mFindPlayerFlag != -1 && field_0xfe8 == 0) {
                 field_0xfe5 = 0;
@@ -1450,13 +1454,13 @@ void daObjBm_c::actionAttack() {
     s16 sVar2 = 0x1C2;
     bool flag = true;
     s8 searchPlayer = checkSearchPlayer();
-    if (searchPlayer == -1 && cLib_calcTimer(&field_0xfe5) == 0 || field_0xfe8 != 0) {
+    if (searchPlayer == -1 && (field_0xfe5 = countDown(field_0xfe5)) == 0.0f || field_0xfe8 != 0) {
         flag = false;
     }
 
     switch (mActionMode) {
     case 0:
-        if (cLib_calcTimer(&mSearchAttackTimer) == 0) {
+        if ((mSearchAttackTimer = countDown(mSearchAttackTimer)) == 0.0f) {
             mActionMode = 2;
         }
         break;
@@ -1470,7 +1474,7 @@ void daObjBm_c::actionAttack() {
             mActionMode = 3;
         }
 
-        if (cLib_calcTimer(&field_0xfec) == 0) {
+        if ((field_0xfec = countDown(field_0xfec)) == 0.0f) {
             mActionMode = 2;
         }
         break;
@@ -1682,7 +1686,7 @@ void daObjBm_c::initActionDead() {
 void daObjBm_c::actionDead() {
     switch (mActionMode) {
     case 0:
-        if (!cLib_calcTimer(&field_0xfe5)) {
+        if ((field_0xfe5 = countDown(field_0xfe5)) == 0.0f) {
             mActionMode = 1;
         }
         break;
@@ -1720,7 +1724,7 @@ void daObjBm_c::actionDead() {
         break;
 
     case 4:
-        if (!cLib_calcTimer(&field_0xfe5)) {
+        if ((field_0xfe5 = countDown(field_0xfe5)) == 0.0f) {
             mBeamosBck->setPlaySpeed(1.0f);
             dComIfGp_particle_set(dPa_RM(ID_ZF_S_BM_SMOKE), &current.pos, NULL, NULL, 0xFF, NULL,
                                   -1, NULL, NULL, NULL);
@@ -1740,7 +1744,7 @@ void daObjBm_c::actionDead() {
     case 6:
         if (getMoveType() == 1) {
             initActionObjBemos();
-        } else if (cLib_calcTimer(&field_0xfe5) == 0) {
+        } else if ((field_0xfe5 = countDown(field_0xfe5)) == 0.0f) {
             mBmfOffBck->setPlaySpeed(1.0f);
 
             if (mBmfOffBck->isStop()) {

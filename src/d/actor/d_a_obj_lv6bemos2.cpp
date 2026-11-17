@@ -62,7 +62,7 @@ static int nodeCallBack(J3DJoint* i_joint, int param_2) {
         daObjLv6Bm_c* i_this = (daObjLv6Bm_c*)model->getUserArea();
 
         MTXCopy(model->getAnmMtx(jntNo), mDoMtx_stack_c::get());
-        s16 sVar1 = i_this->field_0xa28 * cM_scos(i_this->field_0xa20 * 0x2CEC);
+        s16 sVar1 = i_this->field_0xa28 * cM_scos((int)(i_this->field_0xa20 * 0x2CEC));
 
         if (jntNo == i_this->getHeadJoint()) {
             mDoMtx_stack_c::XrotM(i_this->field_0x9c2 + sVar1);
@@ -331,7 +331,7 @@ cPhs_Step daObjLv6Bm_c::create1st() {
 }
 
 int daObjLv6Bm_c::Execute(f32 (**param_1)[3][4]) {
-    field_0xa20++;
+    field_0xa20 = wrapAngle(field_0xa20 + DELTA_TIME);
 
     if (field_0x9c2 != field_0x9c4 && field_0x9d6 == 0) {
         field_0x9d6 = 0xFA;
@@ -672,7 +672,7 @@ void daObjLv6Bm_c::actionSwWait() {
             break;
 
         case 2:
-            if (cLib_calcTimer(&field_0xa11) == 0) {
+            if ((field_0xa11 = countDown(field_0xa11)) == 0.0f) {
                 mpBtkAnm->init(mBeamEffectModel->getModelData(), (J3DAnmTextureSRTKey*)dComIfG_getObjectRes(l_arcName, BTK_EF_BIMOL6_ON),
                             1, 0, 0.0f, 0, -1);
                 mpBtkAnm2->setPlaySpeed(0.0f);
@@ -702,7 +702,7 @@ void daObjLv6Bm_c::actionWarning() {
             break;
 
         case 1:
-            if (cLib_calcTimer(&field_0xa30) == 0) {
+            if ((field_0xa30 = countDown(field_0xa30)) == 0.0f) {
                 field_0xa14 = checkFindPlayer();
                 if (field_0xa14 != -1 && field_0xa15 == 0) {
                     field_0xa11 = 0;
@@ -822,13 +822,13 @@ void daObjLv6Bm_c::actionAttack() {
     s16 sp_0x16 = 200;
     bool bVar1 = true;
     s8 is_srch_ply = checkSearchPlayer();
-    if ((is_srch_ply == -1 && cLib_calcTimer(&field_0xa11) == 0) || field_0xa15 != 0) {
+    if ((is_srch_ply == -1 && (field_0xa11 = countDown(field_0xa11)) == 0.0f) || field_0xa15 != 0) {
         bVar1 = false;
     }
 
     switch (mMode) {
         case 0:
-            if (cLib_calcTimer(&field_0xa12) == 0) {
+            if ((field_0xa12 = countDown(field_0xa12)) == 0.0f) {
                 mMode = 2;
             }
             break;
@@ -940,7 +940,8 @@ void daObjLv6Bm_c::actionAttack() {
                        1, 2, 1.0f, 0, -1);
     }
 
-    if (cLib_calcTimer(&field_0xa13) == 1) {
+    field_0xa13 = countDown(field_0xa13);
+    if (reachedThisTick(field_0xa13, 1.0f)) {
         mpBtkAnm->setPlaySpeed(1.0f);
     }
 
@@ -1006,7 +1007,7 @@ void daObjLv6Bm_c::initActionDead() {
 void daObjLv6Bm_c::actionDead() {
     switch (mMode) {
         case 0:
-            if (!cLib_calcTimer(&field_0xa11)) {
+            if ((field_0xa11 = countDown(field_0xa11)) == 0.0f) {
                 mMode = 1;
             }
             break;
@@ -1044,7 +1045,7 @@ void daObjLv6Bm_c::actionDead() {
             break;
 
         case 4:
-            if (!cLib_calcTimer(&field_0xa11)) {
+            if ((field_0xa11 = countDown(field_0xa11)) == 0.0f) {
                 mpBckAnm->setPlaySpeed(1.0f);
                 mMode = 5;
             }
