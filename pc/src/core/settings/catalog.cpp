@@ -73,7 +73,9 @@ void applyAspectRatio(float) {
 
 #if RAINFALL_DEV_MODE
 void applyFpsCounter(float) {
+#if !CR_UI_CREACT
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+#endif
 }
 #endif
 

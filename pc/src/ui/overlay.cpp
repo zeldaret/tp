@@ -146,7 +146,7 @@ namespace cr::ui {
 
         refreshFrameInterval();
         router_->attach(host_.get());
-        host_->setOpen(visible_);
+        host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
         LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
                  rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
@@ -200,7 +200,8 @@ namespace cr::ui {
             settings::save();
         }
         if (host_) {
-            host_->setOpen(visible_);
+            const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+            host_->setOpen(visible_ || fpsActive);
             host_->requestRedraw();
         }
     }
@@ -224,8 +225,14 @@ namespace cr::ui {
             host_->pushEvent(json);
     }
 
+    bool Overlay::shouldRender() const {
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive);
+    }
+
     bool Overlay::needsRedraw() const {
-        return host_ && visible_ && host_->needsRedraw();
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive) && host_->needsRedraw();
     }
 
     void Overlay::requestRedraw() {
@@ -234,7 +241,8 @@ namespace cr::ui {
     }
 
     float Overlay::nextDeadlineSeconds() const {
-        if (!host_ || !visible_)
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        if (!host_ || (!visible_ && !fpsActive))
             return std::numeric_limits<float>::infinity();
         return host_->nextDeadlineSeconds();
     }
@@ -264,6 +272,24 @@ namespace cr::ui {
         syncCreactMode();
         if (!host_)
             return;
+
+        if (dt > 0.0f) {
+            const float instant = 1.0f / dt;
+            fps_ = fps_ == 0.0f ? instant : fps_ + (instant - fps_) * 0.1f;
+        }
+
+        if (::Config::display.fps_counter.value && phase() == Phase::Game) {
+            fpsTimer_ += dt;
+            if (fpsTimer_ >= 0.25f) {
+                fpsTimer_ = 0.0f;
+                const int rounded = static_cast<int>(std::round(fps_));
+                if (rounded != lastPushedFps_) {
+                    lastPushedFps_ = rounded;
+                    pushEvent(R"({"type":"game/fps","fps":)" + std::to_string(rounded) + "}");
+                }
+            }
+        }
+
         syncSurfaceMetrics();
         router_->tick(dt);
         host_->tick(dt);
@@ -282,7 +308,7 @@ namespace cr::ui {
     }
 
     void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
-        if (!host_ || !visible_)
+        if (!shouldRender())
             return;
         if (framebufferWidth <= 0 || framebufferHeight <= 0)
             return;
@@ -292,7 +318,7 @@ namespace cr::ui {
 
     void Overlay::presentInto(void *commandBuffer, void *colorTarget, int targetWidth,
                               int targetHeight) {
-        if (!host_ || !visible_ || !colorTarget)
+        if (!shouldRender() || !colorTarget)
             return;
         if (targetWidth <= 0 || targetHeight <= 0)
             return;

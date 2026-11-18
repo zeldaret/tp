@@ -1,4 +1,5 @@
 #include "cr/ui/session.hpp"
+#include "cr/ui/overlay.hpp"
 
 #include "dolphin/ai.h"
 
@@ -14,7 +15,10 @@ namespace cr::ui {
     }
 
     void enterGame() {
-        sPhase = Phase::Game;
+        if (sPhase != Phase::Game) {
+            sPhase = Phase::Game;
+            overlay().pushEvent(R"({"type":"game/phase","phase":"game"})");
+        }
         if (sAudioHeld) {
             sAudioHeld = false;
             AIStartDMA();
@@ -22,7 +26,10 @@ namespace cr::ui {
     }
 
     void leaveGame() {
-        sPhase = Phase::Boot;
+        if (sPhase != Phase::Boot) {
+            sPhase = Phase::Boot;
+            overlay().pushEvent(R"({"type":"game/phase","phase":"menu"})");
+        }
         if (AIGetDMAEnableFlag()) {
             sAudioHeld = true;
             AIStopDMA();

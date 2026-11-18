@@ -98,6 +98,8 @@ export enum EBridgeEvent {
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
   TexturePacksChanged = "texturepacks/changed",
+  Fps = "game/fps",
+  Phase = "game/phase",
 }
 
 export enum EBridgeQuery {
@@ -156,7 +158,9 @@ export type TEvent =
   | { type: EBridgeEvent.MenuOpen; screen: string }
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
-  | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks);
+  | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
+  | { type: EBridgeEvent.Fps; fps: number }
+  | { type: EBridgeEvent.Phase; phase: string };
 
 export type TControllerInfo = {
   connected: boolean;

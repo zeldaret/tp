@@ -81,6 +81,8 @@ namespace cr::ui {
 
         void refreshNativeTextures();
 
+        bool shouldRender() const;
+
         void processEvent(void *sdlEvent);
 
         bool handleMenuKey(const void *sdlEvent);
@@ -116,6 +118,9 @@ namespace cr::ui {
         std::uintptr_t collectTexture_ = 0;
         bool visible_ = false;
         int creactMode_ = -1;
+        float fps_ = 0.0f;
+        float fpsTimer_ = 0.0f;
+        int lastPushedFps_ = -1;
 
         void (*chainedOnEvent_)(void *) = nullptr;
     };
