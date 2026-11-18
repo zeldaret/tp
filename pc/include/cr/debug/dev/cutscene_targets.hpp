@@ -11,10 +11,11 @@ struct Cutscene {
     const char* archive;
     int saveTable;
     int gateSwitch;
+    const char* label;
+    bool disabled;
 };
 
 const Cutscene* Cutscenes(int* countOut);
 const Cutscene* FindCutscene(const char* event, const char* stage);
-const char* CutsceneLabel(const char* event);
 
 }

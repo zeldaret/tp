@@ -33,7 +33,7 @@ namespace {
     bool matchesFilter(const Cutscene &cutscene, const char *filter) {
         if (!filter[0]) return true;
         return containsIgnoreCase(cutscene.event, filter)
-               || containsIgnoreCase(cr::dev::cutscenetargets::CutsceneLabel(cutscene.event), filter)
+               || containsIgnoreCase(cutscene.label, filter)
                || containsIgnoreCase(cutscene.stage, filter)
                || containsIgnoreCase(cr::dev::warptargets::StageName(cutscene.stage), filter)
                || containsIgnoreCase(cr::dev::warptargets::RoomName(cutscene.stage, cutscene.room), filter);
@@ -60,6 +60,10 @@ namespace {
         const Cutscene *cutscene = cr::dev::cutscenetargets::FindCutscene(argv[1], argc > 2 ? argv[2] : nullptr);
         if (!cutscene) {
             rfDevConsolePrint(RF_CON_ERROR, "Unknown cutscene: %s", argv[1]);
+            return;
+        }
+        if (cutscene->disabled) {
+            rfDevConsolePrint(RF_CON_ERROR, "%s is disabled", cutscene->event);
             return;
         }
         playCutscene(*cutscene);
@@ -98,6 +102,7 @@ namespace cr::dev::cutscenes {
 
                     ImGui::PushID(i);
                     ImGui::TableNextRow();
+                    ImGui::BeginDisabled(cutscene.disabled);
 
                     ImGui::TableNextColumn();
                     if (ImGui::SmallButton("Play")) {
@@ -105,9 +110,8 @@ namespace cr::dev::cutscenes {
                     }
 
                     ImGui::TableNextColumn();
-                    const char *label = cr::dev::cutscenetargets::CutsceneLabel(cutscene.event);
-                    if (label) {
-                        ImGui::Text("%s", label);
+                    if (cutscene.label[0]) {
+                        ImGui::Text("%s", cutscene.label);
                         ImGui::SameLine();
                         ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "(%s)", cutscene.event);
                     } else {
@@ -127,6 +131,7 @@ namespace cr::dev::cutscenes {
                     ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "%s R%d S%d L%d", cutscene.stage,
                                        cutscene.room, cutscene.spawn, cutscene.layer);
 
+                    ImGui::EndDisabled();
                     ImGui::PopID();
                 }
                 ImGui::EndTable();
