@@ -10,6 +10,7 @@
 #include <vector>
 
 struct lua_State;
+class fopAc_ac_c;
 
 namespace cr::mod::api {
 
