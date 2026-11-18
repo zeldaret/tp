@@ -1164,11 +1164,11 @@ public:
         return cLib_checkBit((u8) mStatus[i_roomNo].mFlag, flag);
     }
     static void setFileList2(int i_roomNo, dStage_FileList2_dt_c* list) {
-        JUT_ASSERT(2711, 0 <= i_roomNo && i_roomNo < 64);
+        if (i_roomNo < 0 || i_roomNo >= 64) return;
         mStatus[i_roomNo].mRoomDt.setFileList2Info(list);
     }
     static dStage_FileList2_dt_c* getFileList2(int i_roomNo) {
-        JUT_ASSERT(2715, 0 <= i_roomNo && i_roomNo < 64);
+        if (i_roomNo < 0 || i_roomNo >= 64) return nullptr;
         return mStatus[i_roomNo].mRoomDt.getFileList2Info();
     }
     static void onStatusDraw(int i_roomNo) {

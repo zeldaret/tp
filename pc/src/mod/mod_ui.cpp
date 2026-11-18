@@ -1,6 +1,7 @@
 #include "cr/mod/mod_ui.hpp"
 
 #include "cr/mod/context.hpp"
+#include "cr/mod/host.hpp"
 #include "cr/mod/registry.hpp"
 #include "cr/mod/runtime.hpp"
 #include "cr/utility/log.hpp"
@@ -72,9 +73,13 @@ namespace cr::mod {
                 if (!validModId(modId))
                     return std::nullopt;
                 const auto record = registry::find(modId);
-                if (!record || !record->loaded || !record->info.enabled || record->dir.empty())
-                    return std::nullopt;
-                fs::path bundle = record->dir / "creact" / (popup ? "popup.bundle.js" : "panel.bundle.js");
+                fs::path dir;
+                if (record && !record->dir.empty()) {
+                    dir = record->dir;
+                } else {
+                    dir = host().modsRoot() / modId;
+                }
+                fs::path bundle = dir / "creact" / (popup ? "popup.bundle.js" : "panel.bundle.js");
                 std::error_code ec;
                 if (!fs::is_regular_file(bundle, ec))
                     return std::nullopt;

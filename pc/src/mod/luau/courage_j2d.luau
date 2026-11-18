@@ -1,3 +1,5 @@
+return function(natives)
+natives = natives or {}
 local J2D = {}
 
 local COLOR_BY_NAME = {
@@ -71,16 +73,16 @@ local function applyOverride(key, text: string): boolean
 	local flowId, infIndex = parseFlowKey(key)
 	if flowId then
 		if infIndex then
-			__cr_bmg_setFlowNode(flowId, infIndex, text)
+			if natives.setFlowNode then natives.setFlowNode(flowId, infIndex, text) end
 		else
-			__cr_bmg_setFlow(flowId, text)
+			if natives.setFlow then natives.setFlow(flowId, text) end
 		end
 		return true
 	end
 
 	local archive, msgId = parseArchiveKey(key)
 	if archive and msgId then
-		__cr_bmg_setArchive(archive, msgId, text)
+		if natives.setArchive then natives.setArchive(archive, msgId, text) end
 		return true
 	end
 
@@ -88,7 +90,7 @@ local function applyOverride(key, text: string): boolean
 	if not id then
 		return false
 	end
-	__cr_bmg_set(id, text)
+	if natives.set then natives.set(id, text) end
 	return true
 end
 
@@ -107,12 +109,14 @@ function J2D.set(key, text: string)
 end
 
 function J2D.clear()
-	__cr_bmg_clear()
+	if natives.clear then
+		natives.clear()
+	end
 end
 
 function J2D.setDebug(enabled: boolean)
-	if __cr_bmg_setDebug then
-		__cr_bmg_setDebug(enabled == true)
+	if natives.setDebug then
+		natives.setDebug(enabled == true)
 	end
 end
 
@@ -131,10 +135,10 @@ function J2D.loadOverrides(overrides)
 end
 
 function J2D.onShop(handlers)
-	if type(handlers) ~= "table" or not __cr_bmg_bindShop then
+	if type(handlers) ~= "table" or not natives.bindShop then
 		return
 	end
-	__cr_bmg_bindShop(handlers)
+	natives.bindShop(handlers)
 end
 
 J2D.bmg = {
@@ -146,4 +150,67 @@ J2D.bmg = {
 	onShop = J2D.onShop,
 }
 
+J2D.BMG = J2D.bmg
+
+local Map = {}
+
+function Map.setVisible(visible: boolean)
+	if natives.mapSetMinimapVisible then
+		natives.mapSetMinimapVisible(visible == true)
+	end
+end
+
+function Map.isVisible(): boolean
+	if natives.mapIsMinimapVisible then
+		return natives.mapIsMinimapVisible()
+	end
+	return true
+end
+
+function Map.isShown(): boolean
+	if natives.mapIsShown then
+		return natives.mapIsShown()
+	end
+	return false
+end
+
+function Map.getPlayerPos()
+	if natives.mapGetPlayerPos then
+		return natives.mapGetPlayerPos()
+	end
+	return { x = 0, y = 0, z = 0, angle = 0 }
+end
+
+function Map.getBounds()
+	if natives.mapGetMinimapBounds then
+		return natives.mapGetMinimapBounds()
+	end
+	return nil
+end
+
+function Map.getStageInfo()
+	if natives.mapGetStageInfo then
+		return natives.mapGetStageInfo()
+	end
+	return { roomNo = -1, floorNo = 0, floorDecided = false }
+end
+
+function Map.isVisitedRoom(roomNo: number): boolean
+	if natives.mapIsVisitedRoom then
+		return natives.mapIsVisitedRoom(roomNo)
+	end
+	return false
+end
+
+function Map.getRoomData(roomNo: number)
+	if natives.mapGetRoomData then
+		return natives.mapGetRoomData(roomNo)
+	end
+	return nil
+end
+
+J2D.map = Map
+J2D.Map = Map
+
 return J2D
+end
