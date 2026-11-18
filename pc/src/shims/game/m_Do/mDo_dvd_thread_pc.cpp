@@ -15,7 +15,9 @@
 #include <unordered_map>
 
 #include "cr/core/paths.hpp"
+#if PC_MOD
 #include "cr/mod/api/stage.hpp"
+#endif
 #include "cr/mod/overrides.hpp"
 #include "cr/utility/log.hpp"
 
@@ -69,6 +71,7 @@ static FILE* openGameFileWithFallback(const std::string& pcPath) {
 }
 
 static std::string resolveCustomStagePath(const char* path) {
+#if PC_MOD
     if (!path)
         return {};
     std::string_view p(path);
@@ -91,6 +94,9 @@ static std::string resolveCustomStagePath(const char* path) {
         customPath += '/';
     customPath += std::string(rest.substr(slashPos + 1));
     return customPath;
+#else
+    return {};
+#endif
 }
 
 // Heaps are sized for the stock archives, a mod can use an archive that is bigger than the stock one

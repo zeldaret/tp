@@ -1,8 +1,9 @@
 #include "cr/debug/dev/warp_targets.hpp"
 #include "JSystem/JKernel/JKRArchive.h"
+#if PC_MOD
 #include "cr/mod/api/stage.hpp"
-#include "cr/mod/overrides.hpp"
 #include "cr/mod/registry.hpp"
+#endif
 #include "cr/core/paths.hpp"
 
 #include <stdio.h>
@@ -177,6 +178,7 @@ fs::path resolveStageDirectory(const char* stageId) {
         if (fs::exists(p)) return p;
     }
 
+#if PC_MOD
     const auto* def = cr::mod::api::StageManager::instance().findStage(stageId);
     if (def) {
         const fs::path arcPath(def->arcPath);
@@ -213,6 +215,7 @@ fs::path resolveStageDirectory(const char* stageId) {
             if (fs::exists(p)) return p;
         }
     }
+#endif
 
     return {};
 }
@@ -352,10 +355,12 @@ const Stage* Stages(int* countOut) {
     const int vanillaCount = (int)(sizeof(s_stages) / sizeof(s_stages[0]));
     s_stagesList.insert(s_stagesList.end(), s_stages, s_stages + vanillaCount);
 
+#if PC_MOD
     for (const auto& [name, def] : cr::mod::api::StageManager::instance().stages()) {
         s_modStages.emplace_back(name, def.title.empty() ? name : def.title);
     }
     std::sort(s_modStages.begin(), s_modStages.end());
+#endif
 
     for (const auto& [id, name] : s_modStages) {
         s_stagesList.push_back({id.c_str(), name.c_str()});
@@ -372,10 +377,12 @@ const char* StageName(const char* stageId) {
     for (int i = 0; i < (int)(sizeof(s_stages) / sizeof(s_stages[0])); i++) {
         if (strcmp(s_stages[i].id, stageId) == 0) return s_stages[i].name;
     }
+#if PC_MOD
     const auto* def = cr::mod::api::StageManager::instance().findStage(stageId);
     if (def && !def->title.empty()) {
         return def->title.c_str();
     }
+#endif
     return nullptr;
 }
 
