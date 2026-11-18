@@ -26,7 +26,7 @@ const legend: readonly TLegendEntry[] = [
   { key: EMenuKey.Back, label: "Back" },
 ];
 
-export function ThemesTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksTabProps) {
+export function ThemesTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TModsPacksTabProps) {
   const ui = useUiScale();
   const layout = themesLayout(ui, modsPacksLayout(ui).body);
   const sound = useUiSound();
@@ -72,7 +72,7 @@ export function ThemesTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksT
     select(theme.id);
   };
 
-  useMenuKeys(true, (key) => {
+  useMenuKeys(active, (key) => {
     if (key === EMenuKey.Prev) onSwitchTab(-1);
     else if (key === EMenuKey.Next) onSwitchTab(1);
     else if (key === EMenuKey.Back) {
@@ -99,68 +99,70 @@ export function ThemesTab({ tab, onSelectTab, onSwitchTab, onExit }: TModsPacksT
   const activeCount = list.filter((t) => t.active).length;
 
   return (
-    <ModsPacksFrame tab={tab} legend={legend} onSelectTab={onSelectTab}>
-      <box className="themesHeadSummary" style={{ left: layout.summary.left, top: layout.summary.top, width: layout.summary.width, height: layout.summary.height }}>
-        <box className="themesHeadDot" style={{ width: Math.max(4, ui.px(7)), height: Math.max(4, ui.px(7)), marginRight: ui.px(12) }} />
-        <text className="themesHeadText" style={{ fontSize: ui.px(18) }}>
-          {`${count} INSTALLED`}
-        </text>
-        <text className="themesHeadDim" style={{ fontSize: ui.px(18), marginLeft: ui.px(16) }}>
-          {`${activeCount} ACTIVE`}
-        </text>
-      </box>
-      <ButtonRow
-        box={layout.headActions}
-        buttons={headButtons}
-        buttonWidth={layout.headButtonWidth}
-        height={layout.headActions.height}
-        gap={layout.buttonGap}
-        font={layout.buttonFont}
-        focus={zone === EThemesZone.Head ? headButton : null}
-        onFocus={(next) => focusZone(EThemesZone.Head, next)}
-        onPress={runHeadAction}
-      />
-      <Panel box={layout.list}>
-        <List box={layout.listBody} gap={layout.rowGap}>
-          {(rowWidth, view) =>
-            list.map((theme, index) => (
-              <ListRow
-                key={theme.id}
-                width={rowWidth}
-                height={layout.rowHeight}
-                font={layout.rowFont}
-                label={theme.name}
-                sub={`${theme.author} · ${theme.version}`}
-                detail={theme.active ? "ACTIVE" : undefined}
-                selected={zone === EThemesZone.List && index === row}
-                view={view}
-                onHover={() => focusRow(index)}
-                onPress={() => use(index)}
-              />
-            ))
+    <box style={{ display: active ? undefined : "none" }}>
+      <ModsPacksFrame tab={tab} legend={legend} onSelectTab={onSelectTab}>
+        <box className="themesHeadSummary" style={{ left: layout.summary.left, top: layout.summary.top, width: layout.summary.width, height: layout.summary.height }}>
+          <box className="themesHeadDot" style={{ width: Math.max(4, ui.px(7)), height: Math.max(4, ui.px(7)), marginRight: ui.px(12) }} />
+          <text className="themesHeadText" style={{ fontSize: ui.px(18) }}>
+            {`${count} INSTALLED`}
+          </text>
+          <text className="themesHeadDim" style={{ fontSize: ui.px(18), marginLeft: ui.px(16) }}>
+            {`${activeCount} ACTIVE`}
+          </text>
+        </box>
+        <ButtonRow
+          box={layout.headActions}
+          buttons={headButtons}
+          buttonWidth={layout.headButtonWidth}
+          height={layout.headActions.height}
+          gap={layout.buttonGap}
+          font={layout.buttonFont}
+          focus={zone === EThemesZone.Head ? headButton : null}
+          onFocus={(next) => focusZone(EThemesZone.Head, next)}
+          onPress={runHeadAction}
+        />
+        <Panel box={layout.list}>
+          <List box={layout.listBody} gap={layout.rowGap}>
+            {(rowWidth, view) =>
+              list.map((theme, index) => (
+                <ListRow
+                  key={theme.id}
+                  width={rowWidth}
+                  height={layout.rowHeight}
+                  font={layout.rowFont}
+                  label={theme.name}
+                  sub={`${theme.author} · ${theme.version}`}
+                  detail={theme.active ? "ACTIVE" : undefined}
+                  selected={zone === EThemesZone.List && index === row}
+                  view={view}
+                  onHover={() => focusRow(index)}
+                  onPress={() => use(index)}
+                />
+              ))
+            }
+          </List>
+        </Panel>
+        {focused?.previewUrl && (() => {
+          const pw = focused.previewWidth && focused.previewWidth > 0 ? focused.previewWidth : 1;
+          const ph = focused.previewHeight && focused.previewHeight > 0 ? focused.previewHeight : 1;
+          const pad = ui.px(24);
+          const maxW = Math.max(1, layout.preview.width - pad);
+          const maxH = Math.max(1, layout.preview.height - pad);
+          let imgW = maxW;
+          let imgH = imgW * (ph / pw);
+          if (imgH > maxH) {
+            imgH = maxH;
+            imgW = imgH * (pw / ph);
           }
-        </List>
-      </Panel>
-      {focused?.previewUrl && (() => {
-        const pw = focused.previewWidth && focused.previewWidth > 0 ? focused.previewWidth : 1;
-        const ph = focused.previewHeight && focused.previewHeight > 0 ? focused.previewHeight : 1;
-        const pad = ui.px(24);
-        const maxW = Math.max(1, layout.preview.width - pad);
-        const maxH = Math.max(1, layout.preview.height - pad);
-        let imgW = maxW;
-        let imgH = imgW * (ph / pw);
-        if (imgH > maxH) {
-          imgH = maxH;
-          imgW = imgH * (pw / ph);
-        }
-        return (
-          <box className="themesTabPreview" style={{ left: layout.preview.left, top: layout.preview.top, width: layout.preview.width, height: layout.preview.height }}>
-            <image key={focused.id} className="themesTabPreviewImage" src={focused.previewUrl} style={{ width: imgW, height: imgH }} />
-          </box>
-        );
-      })()}
-      {focused && <ThemeDetail box={layout.detail} theme={focused} />}
-      <Toast toast={toast} />
-    </ModsPacksFrame>
+          return (
+            <box className="themesTabPreview" style={{ left: layout.preview.left, top: layout.preview.top, width: layout.preview.width, height: layout.preview.height }}>
+              <image key={focused.id} className="themesTabPreviewImage" src={focused.previewUrl} style={{ width: imgW, height: imgH }} />
+            </box>
+          );
+        })()}
+        {focused && <ThemeDetail box={layout.detail} theme={focused} />}
+        <Toast toast={toast} />
+      </ModsPacksFrame>
+    </box>
   );
 }

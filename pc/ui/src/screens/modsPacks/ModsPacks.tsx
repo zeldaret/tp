@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { EModsPacksTab } from "@/types/modsPacks";
-import type { TModsPacksTabProps } from "@/types/modsPacks";
 import { ERoute } from "@/types/router";
 import { useUiSound } from "@/hooks";
 import { useMenuMusic } from "@/hooks/mainMenu";
@@ -27,10 +26,10 @@ export function ModsPacks() {
     setTab(next);
   };
 
-  const tabProps: TModsPacksTabProps = {
+  const tabProps = {
     tab,
     onSelectTab: selectTab,
-    onSwitchTab: (delta) => selectTab((tab + delta + modsPacksTabs.length) % modsPacksTabs.length),
+    onSwitchTab: (delta: number) => selectTab((tab + delta + modsPacksTabs.length) % modsPacksTabs.length),
     onExit: () => {
       sound.click();
       router.replace(fromPause ? ERoute.Pause : ERoute.MainMenu);
@@ -39,9 +38,9 @@ export function ModsPacks() {
 
   const body = (
     <>
-      {tab === EModsPacksTab.Mods && <ModsTab {...tabProps} />}
-      {tab === EModsPacksTab.TexturePacks && <PacksTab {...tabProps} />}
-      {tab === EModsPacksTab.Themes && <ThemesTab {...tabProps} />}
+      <ModsTab {...tabProps} active={tab === EModsPacksTab.Mods} />
+      <PacksTab {...tabProps} active={tab === EModsPacksTab.TexturePacks} />
+      <ThemesTab {...tabProps} active={tab === EModsPacksTab.Themes} />
     </>
   );
 

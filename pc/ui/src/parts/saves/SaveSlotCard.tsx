@@ -27,7 +27,6 @@ export function SaveSlotCard({ width, height, slot, selected, delay = 0, onHover
       selected={selected}
       pressed={false}
       delay={delay}
-      slate
       onHover={() => onHover?.()}
       onPress={() => onPress?.()}
     >

@@ -14,6 +14,7 @@ export type TModsPacksLayout = {
 
 export type TModsPacksTabProps = {
   tab: EModsPacksTab;
+  active: boolean;
   onSelectTab: (tab: EModsPacksTab) => void;
   onSwitchTab: (delta: number) => void;
   onExit: () => void;
