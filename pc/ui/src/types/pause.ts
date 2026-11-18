@@ -50,6 +50,7 @@ export type TPauseLayout = {
   slabs: TBox[];
   bottom: TBox[];
   more: TBox;
+  mapLoader: TBox;
   moreSlab: number;
   moreGap: number;
   slabFont: number;

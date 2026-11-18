@@ -1,0 +1,483 @@
+@keyframes pauseMapLoaderPanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.mapLoaderPanel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: pauseMapLoaderPanelIn 240ms ease-out 0s 1 both;
+}
+
+.mapLoaderBody {
+  position: relative;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.mapLoaderHeader {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.mapLoaderHeaderRule {
+  position: absolute;
+  background: rgba(214, 202, 166, 0.15);
+}
+
+.mapLoaderCurrentInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.mapLoaderStageTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fffaea;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.mapLoaderLiveRoom {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 12px;
+  color: #a89f88;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mapLoaderTabBar {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 2px;
+}
+
+.mapLoaderTab {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgba(36, 33, 26, 0.7);
+  border: 1px solid rgba(214, 202, 166, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 150ms ease-out;
+  flex-shrink: 0;
+}
+
+.mapLoaderTab:hover {
+  background: rgba(56, 50, 36, 0.85);
+  border-color: rgba(232, 193, 90, 0.5);
+}
+
+.mapLoaderTabActive {
+  background: rgba(232, 193, 90, 0.18);
+  border-color: rgba(232, 193, 90, 0.85);
+}
+
+.mapLoaderTabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  color: #d6caa6;
+  letter-spacing: 0.3px;
+}
+
+.mapLoaderTabActive .mapLoaderTabLabel {
+  color: #fff2c4;
+}
+
+.mapLoaderSearch {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: rgba(25, 23, 19, 0.7);
+  border: 1px solid rgba(214, 202, 166, 0.25);
+  pointer-events: auto;
+  transition: border-color 120ms ease-out, background 120ms ease-out;
+}
+
+.mapLoaderSearchFocused {
+  background: rgba(36, 33, 26, 0.9);
+  border-color: rgba(232, 193, 90, 0.75);
+}
+
+.mapLoaderSearchInput {
+  width: 100%;
+  height: 100%;
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.mapLoaderColHeader {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 2px;
+  border-bottom: 1px solid rgba(214, 202, 166, 0.1);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mapLoaderColHeaderTitles {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.mapLoaderColTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 13px;
+  color: #e8c15a;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.mapLoaderColCount {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 11px;
+  color: #8c826e;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mapLoaderStageRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(25, 23, 19, 0.45);
+  border: 1px solid rgba(214, 202, 166, 0.1);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mapLoaderStageRow:hover {
+  background: rgba(56, 50, 36, 0.6);
+  border-color: rgba(232, 193, 90, 0.4);
+}
+
+.mapLoaderStageRowActive {
+  background: rgba(232, 193, 90, 0.16);
+  border-color: rgba(232, 193, 90, 0.75);
+}
+
+.mapLoaderStageRowLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.mapLoaderStageRowId {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fffaea;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mapLoaderStageRowName {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 11px;
+  color: #a89f88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mapLoaderStageRowActive .mapLoaderStageRowName {
+  color: #d6caa6;
+}
+
+.mapLoaderRoomCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(25, 23, 19, 0.55);
+  border: 1px solid rgba(214, 202, 166, 0.15);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+}
+
+.mapLoaderRoomCard:hover {
+  background: rgba(45, 40, 30, 0.7);
+  border-color: rgba(232, 193, 90, 0.4);
+}
+
+.mapLoaderRoomCardActive {
+  background: rgba(232, 193, 90, 0.12);
+  border-color: rgba(232, 193, 90, 0.65);
+}
+
+.mapLoaderRoomTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mapLoaderRoomInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mapLoaderRoomNum {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 12px;
+  color: #e8c15a;
+  white-space: nowrap;
+}
+
+.mapLoaderRoomNameText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 12px;
+  color: #fffaea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mapLoaderBugTag {
+  display: inline-block;
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 9px;
+  color: #ff6868;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 68, 68, 0.15);
+  border: 1px solid rgba(255, 68, 68, 0.35);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.mapLoaderRoomActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mapLoaderActionBtn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 3px;
+  background: rgba(232, 193, 90, 0.22);
+  border: 1px solid rgba(232, 193, 90, 0.6);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+  flex-shrink: 0;
+}
+
+.mapLoaderActionBtn:hover {
+  background: rgba(232, 193, 90, 0.38);
+  border-color: rgba(255, 230, 140, 0.95);
+}
+
+.mapLoaderActionBtnText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  color: #fff4cb;
+  letter-spacing: 0.3px;
+}
+
+.mapLoaderLayersList {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.mapLoaderLayerPill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(36, 33, 26, 0.7);
+  border: 1px solid rgba(214, 202, 166, 0.2);
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 10px;
+  color: #c4bca7;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+}
+
+.mapLoaderLayerPill:hover {
+  background: rgba(60, 52, 38, 0.85);
+  border-color: rgba(232, 193, 90, 0.5);
+  color: #fffaea;
+}
+
+.mapLoaderLayerPillOn {
+  background: rgba(232, 193, 90, 0.25);
+  border-color: rgba(232, 193, 90, 0.8);
+  color: #fff4cb;
+  font-weight: 600;
+}
+
+.mapLoaderFooterRule {
+  position: absolute;
+  background: rgba(214, 202, 166, 0.15);
+}
+
+.mapLoaderFooterRow {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.mapLoaderSteppersGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 100%;
+}
+
+.mapLoaderStepperItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.mapLoaderStepLabel {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  color: #a89f88;
+  margin-right: 2px;
+}
+
+.mapLoaderStepBtn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: rgba(36, 33, 26, 0.8);
+  border: 1px solid rgba(214, 202, 166, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mapLoaderStepBtn:hover {
+  background: rgba(60, 52, 38, 0.95);
+  border-color: rgba(232, 193, 90, 0.6);
+}
+
+.mapLoaderStepBtn:hover .mapLoaderStepBtnGlyph {
+  color: #fff4cb;
+}
+
+.mapLoaderStepBtnGlyph {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  color: #d6caa6;
+  text-align: center;
+}
+
+.mapLoaderStepVal {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  color: #fffaea;
+  min-width: 18px;
+  text-align: center;
+}
