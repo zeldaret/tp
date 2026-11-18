@@ -14,8 +14,7 @@ export const pauseMainItems: readonly TPauseEntry[] = [
     },
   },
   { key: EPauseItem.MapLoader, label: "Map Loader" },
-  { key: EPauseItem.Mods, label: "Mods" },
-  { key: EPauseItem.TexturePacks, label: "Texture Packs" },
+  { key: EPauseItem.Mods, label: "Mods & Packs" },
   { key: EPauseItem.Settings, label: "System Settings" },
   { key: EPauseItem.More, label: "More" },
 ];

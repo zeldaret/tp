@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EDispatchType, ESystemTarget } from "@/types/bridge";
+import { EDispatchType } from "@/types/bridge";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { EPauseItem, EPauseZone } from "@/types/pause";
@@ -41,7 +41,8 @@ export function Pause() {
   const router = useRouter();
   const sound = useUiSound();
   const playTime = usePlayTime();
-  const layout = pauseLayout(useUiScale(), pauseMainItems.length, pauseMoreItems.length);
+  const ui = useUiScale();
+  const layout = pauseLayout(ui, pauseMainItems.length, pauseMoreItems.length);
 
   const returnIndex = router.from === ERoute.PauseSettings ? pauseSettingsIndex : router.from === ERoute.Mods ? pauseModsIndex : 0;
   const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: returnIndex });
@@ -81,12 +82,6 @@ export function Pause() {
     setFocus({ zone: EPauseZone.Main, index: pauseMoreIndex });
   };
 
-  const openFolder = (target: ESystemTarget, name: string): void => {
-    sound.click();
-    bridge.dispatch({ type: EDispatchType.SystemOpen, target });
-    showToast(`Opened the ${name} folder`);
-  };
-
   const notReady = (entry: TPauseEntry): void => {
     sound.click();
     showToast(`${entry.label} is not available yet`);
@@ -111,9 +106,6 @@ export function Pause() {
       case EPauseItem.Mods:
         sound.click();
         router.replace(ERoute.Mods);
-        return;
-      case EPauseItem.TexturePacks:
-        openFolder(ESystemTarget.TexturePacks, "texture packs");
         return;
       case EPauseItem.Settings:
         sound.click();
@@ -165,7 +157,6 @@ export function Pause() {
 
     focusOn(movePauseFocus(focus, key));
   });
-
 
   return (
     <OverlayLayout>
