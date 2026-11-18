@@ -107,6 +107,10 @@ namespace cr::mod {
 
     void uiHidePopup(std::string_view modId);
 
+    bool uiHasActivePopups();
+
+    std::vector<std::string> uiActivePopups();
+
     void uiEmit(std::string_view modId, std::string_view action, std::string dataJson);
 
     void uiSelectItem(std::string_view id);
@@ -179,6 +183,13 @@ namespace cr::mod {
     inline void uiShowPopup(std::string_view) {
     }
     inline void uiHidePopup(std::string_view) {
+    }
+    inline bool uiHasActivePopups() {
+        return false;
+    }
+
+    inline std::vector<std::string> uiActivePopups() {
+        return {};
     }
     inline void uiEmit(std::string_view, std::string_view, std::string) {
     }

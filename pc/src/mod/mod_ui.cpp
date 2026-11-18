@@ -371,6 +371,14 @@ namespace cr::mod {
         modui::hidePopup(modId);
     }
 
+    bool uiHasActivePopups() {
+        return !modui::sPopups.empty();
+    }
+
+    std::vector<std::string> uiActivePopups() {
+        return modui::sPopups;
+    }
+
     void uiEmit(std::string_view modId, std::string_view action, std::string dataJson) {
         if (action.empty())
             return;

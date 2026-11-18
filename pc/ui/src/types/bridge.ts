@@ -36,6 +36,7 @@ export enum EDispatchType {
   TexturePackMove = "texturepacks/move",
   ThemeSelect = "themes/select",
   ThemesRescan = "themes/rescan",
+  ModUiEmit = "modui/emit",
 }
 
 export enum ETrack {
@@ -100,6 +101,9 @@ export enum EBridgeEvent {
   TexturePacksChanged = "texturepacks/changed",
   Fps = "game/fps",
   Phase = "game/phase",
+  ModUiPopupShow = "modui/popup/show",
+  ModUiPopupHide = "modui/popup/hide",
+  ModUiState = "modui/state",
 }
 
 export enum EBridgeQuery {
@@ -114,6 +118,9 @@ export enum EBridgeQuery {
   TexturePacksList = "texturepacks/list",
   TexturePacksState = "texturepacks/state",
   ThemesList = "themes/list",
+  ModUiPopupActive = "modui/popup/active",
+  ModUiPopupBundle = "modui/popup/bundle",
+  ModUiState = "modui/state",
 }
 
 export type TCommand =
@@ -143,6 +150,7 @@ export type TCommand =
   | { type: EDispatchType.TexturePackMove; id: string; index: number }
   | { type: EDispatchType.ThemeSelect; id: string }
   | { type: EDispatchType.ThemesRescan }
+  | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -160,7 +168,10 @@ export type TEvent =
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.Fps; fps: number }
-  | { type: EBridgeEvent.Phase; phase: string };
+  | { type: EBridgeEvent.Phase; phase: string }
+  | { type: EBridgeEvent.ModUiPopupShow; modId: string }
+  | { type: EBridgeEvent.ModUiPopupHide; modId: string }
+  | { type: EBridgeEvent.ModUiState; modId: string; state: string };
 
 export type TControllerInfo = {
   connected: boolean;
@@ -185,6 +196,9 @@ export interface IBridgeQueries {
   [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
   [EBridgeQuery.TexturePacksState]: { req: void; res: TTexturePackState };
   [EBridgeQuery.ThemesList]: { req: void; res: TTheme[] };
+  [EBridgeQuery.ModUiPopupActive]: { req: void; res: { popups: string[] } };
+  [EBridgeQuery.ModUiPopupBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
+  [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

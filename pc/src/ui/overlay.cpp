@@ -7,6 +7,7 @@
 #include "cr/ui/game_images.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
+#include "cr/mod/runtime.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -201,7 +202,8 @@ namespace cr::ui {
         }
         if (host_) {
             const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-            host_->setOpen(visible_ || fpsActive);
+            const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+            host_->setOpen(visible_ || fpsActive || popupsActive);
             host_->requestRedraw();
         }
     }
@@ -227,12 +229,14 @@ namespace cr::ui {
 
     bool Overlay::shouldRender() const {
         const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        return host_ && (visible_ || fpsActive);
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive || popupsActive);
     }
 
     bool Overlay::needsRedraw() const {
         const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        return host_ && (visible_ || fpsActive) && host_->needsRedraw();
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive || popupsActive) && host_->needsRedraw();
     }
 
     void Overlay::requestRedraw() {
@@ -242,7 +246,8 @@ namespace cr::ui {
 
     float Overlay::nextDeadlineSeconds() const {
         const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        if (!host_ || (!visible_ && !fpsActive))
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        if (!host_ || (!visible_ && !fpsActive && !popupsActive))
             return std::numeric_limits<float>::infinity();
         return host_->nextDeadlineSeconds();
     }
@@ -289,6 +294,10 @@ namespace cr::ui {
                 }
             }
         }
+
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        host_->setOpen(visible_ || fpsActive || popupsActive);
 
         syncSurfaceMetrics();
         router_->tick(dt);
