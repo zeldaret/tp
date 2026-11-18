@@ -29,7 +29,7 @@ const Stage s_stages[] = {
     {"D_MN08B", "Phantom Zant 1"},     {"D_MN08C", "Phantom Zant 2"},
     {"D_MN08D", "Zant Boss Fight"},
     {"D_MN09",  "Hyrule Castle"},      {"D_MN09A", "Ganondorf"},
-    {"D_MN09B", "Ganondorf Horse Fight"}, {"D_MN09C", "Hyrule Field Cutscene"},
+    {"D_MN09B", "Ganondorf Horse Fight"}, {"D_MN09C", "Ganondorf Final Fight"},
     {"D_MN10",  "Arbiter's Grounds"},  {"D_MN10A", "Stallord"},
     {"D_MN10B", "Death Sword"},
     {"D_MN11",  "Snowpeak Ruins"},     {"D_MN11A", "Blizzeta"},
@@ -58,7 +58,7 @@ const Stage s_stages[] = {
     {"R_SP127", "Fishing Hole Interiors"},             {"R_SP128", "Impaz's House"},
     {"R_SP160", "Hyrule Castle Town Shops"},
     {"R_SP161", "STAR Tent"},               {"R_SP209", "Kakariko Sanctuary Basement"},
-    {"R_SP300", "WW water"}, {"R_SP301", "Hyrule Castle: Throne Room"},
+    {"R_SP300", "Ending"}, {"R_SP301", "Hyrule Castle: Throne Room"},
     {"S_MV000", "Cutscene/Intro"},
 };
 
@@ -557,6 +557,14 @@ const char* LayerName(const char* stage, int room, int layer) {
         if (layer == 1) return "Beast Ganon";
     }
 
+    if (strcmp(stage, "D_MN09C") == 0) {
+        if (layer == 10) return "Final fight";
+    }
+
+    if (strcmp(stage, "R_SP300") == 0) {
+        if (layer == 8) return "Ending";
+    }
+
     if (layer == 0) return "Default";
     if (layer == 14) return "Events";
 
@@ -565,12 +573,16 @@ const char* LayerName(const char* stage, int room, int layer) {
 
 int DefaultSpawn(const char* stage, int room) {
     if (stage && strstr(stage, "D_MN08") && room == 10) return 1;
+    if (stage && strcmp(stage, "D_MN09C") == 0) return 22;
+    if (stage && strcmp(stage, "R_SP300") == 0) return 20;
     return 0;
 }
 
 int ForcedLayer(const char* stage, int room) {
     (void)room;
     if (stage && strstr(stage, "R_SP107")) return 14;
+    if (stage && strcmp(stage, "D_MN09C") == 0) return 10;
+    if (stage && strcmp(stage, "R_SP300") == 0) return 8;
     return -1;
 }
 
