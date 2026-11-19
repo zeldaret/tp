@@ -225,20 +225,6 @@ services:
         - ccache:/ccache
         - ./out/ios-arm64:/out
 
-  switch-libs:
-    build:
-      context: .
-      dockerfile: Dockerfile.switch
-    command:
-      - bash
-      - -c
-      - |
-        git config --global --add safe.directory '*' \
-        && bash /src/nx/libs/build_clang_switch_libs.sh
-    volumes:
-      - ..:/src
-      - cpm-cache:/cpm-cache
-
   android:
     build:
       context: .
@@ -311,7 +297,7 @@ services:
           -DBUILD_SWITCH=ON \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
-        && cmake --build /build/switch -j"$(nproc)" \
+        && cmake --build /build/switch --target courage_nro -j"$(nproc)" \
         && mkdir -p /out \
         && cp /build/switch/CourageReborn.nro /out/ \
         && cp /build/switch/CourageReborn.elf /out/
