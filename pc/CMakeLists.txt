@@ -5,6 +5,11 @@ set(CMAKE_C_STANDARD 11)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Enable compile_commands.json generation" FORCE)
 
+option(BUILD_SWITCH "Build the Nintendo Switch homebrew target (NRO, deko3d)" OFF)
+if(BUILD_SWITCH)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
+endif()
+
 project(CourageReborn VERSION 0.1.0 LANGUAGES C CXX)
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
@@ -225,7 +230,7 @@ endif()
 target_link_libraries(courage PRIVATE
     siphon
     rainfall
-    spdlog::spdlog
+    $<TARGET_NAME_IF_EXISTS:spdlog::spdlog>
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
     fmt::fmt
@@ -249,6 +254,10 @@ endif()
 
 if(WIN32)
     target_link_libraries(courage PRIVATE dbghelp)
+endif()
+
+if(BUILD_SWITCH)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/switch.cmake)
 endif()
 
 
