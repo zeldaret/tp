@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -110,6 +111,7 @@ namespace cr::ui {
         std::unique_ptr<GameAssetSource> assets_;
         std::unique_ptr<bridge::Router> router_;
         std::unique_ptr<creact::Host> host_;
+        std::mutex hostMutex_;
         std::vector<std::function<void()>> deferred_;
         std::string error_;
         Config config_{};

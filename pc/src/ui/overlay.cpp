@@ -278,6 +278,7 @@ namespace cr::ui {
         if (!host_)
             return;
 
+        const std::lock_guard<std::mutex> lock(hostMutex_);
         if (dt > 0.0f) {
             const float instant = 1.0f / dt;
             fps_ = fps_ == 0.0f ? instant : fps_ + (instant - fps_) * 0.1f;
@@ -321,6 +322,7 @@ namespace cr::ui {
             return;
         if (framebufferWidth <= 0 || framebufferHeight <= 0)
             return;
+        const std::lock_guard<std::mutex> lock(hostMutex_);
         refreshNativeTextures();
         host_->renderFrame(framebufferWidth, framebufferHeight);
     }
@@ -331,6 +333,7 @@ namespace cr::ui {
             return;
         if (targetWidth <= 0 || targetHeight <= 0)
             return;
+        const std::lock_guard<std::mutex> lock(hostMutex_);
         refreshNativeTextures();
         host_->renderInto(commandBuffer, colorTarget, targetWidth, targetHeight);
     }
@@ -392,6 +395,7 @@ namespace cr::ui {
         if (!creact_event_from_sdl(ev, metrics_.windowDensity, &translated))
             return;
 
+        const std::lock_guard<std::mutex> lock(hostMutex_);
         host_->handleEvent(translated);
     }
 
