@@ -5,8 +5,15 @@
 
 #include "dolphin/os.h"
 
+#ifdef __SWITCH__
+extern "C" {
+#include <switch/result.h>
+#include <switch/services/set.h>
+}
+#else
 #include <SDL3/SDL_locale.h>
 #include <SDL3/SDL_stdinc.h>
+#endif
 
 #include <cstdlib>
 #include <cstring>
@@ -96,6 +103,33 @@ namespace {
         return "en";
     }
 
+#ifdef __SWITCH__
+    int detectSystemLanguage() {
+        if (R_FAILED(setInitialize())) {
+            return OS_LANGUAGE_ENGLISH;
+        }
+
+        u64 packedCode = 0;
+        const Result result = setGetSystemLanguage(&packedCode);
+        setExit();
+        if (R_FAILED(result)) {
+            return OS_LANGUAGE_ENGLISH;
+        }
+
+        const char language[3] = {
+            static_cast<char>(packedCode & 0xFF),
+            static_cast<char>((packedCode >> 8) & 0xFF),
+            0
+        };
+
+        for (const auto &entry: kSystemLanguages) {
+            if (std::strcmp(entry.code, language) == 0) {
+                return entry.language;
+            }
+        }
+        return OS_LANGUAGE_ENGLISH;
+    }
+#else
     int detectSystemLanguage() {
         int count = 0;
         SDL_Locale **locales = SDL_GetPreferredLocales(&count);
@@ -127,6 +161,7 @@ namespace {
         SDL_free(locales);
         return result;
     }
+#endif
 } // namespace
 
 bool cr::game::ReadDiscIdentity(const std::filesystem::path &gameRoot, DiscIdentity &out) {
