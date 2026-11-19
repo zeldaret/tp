@@ -573,7 +573,7 @@ void dKyr_rain_move() {
         rain_packet->mCamEyePos.z = camera->view.lookat.eye.z;
 
         var_f28 = rain_packet->mCamEyePos.abs(camera->view.lookat.eye);
-        var_f28 = var_f28 / 20.0f;
+        var_f28 = DELTA_TIME > 0.0f ? var_f28 / DELTA_TIME / 20.0f : 0.0f;
         if (var_f28 > 1.0f) {
             var_f28 = 1.0f;
         }
@@ -689,18 +689,18 @@ void dKyr_rain_move() {
                 rain_packet->mRainEff[i].mPosition.x +=
                     20.0f *
                     ((spCC.x + (10.0f * (rain_packet->mCenterDelta.x * rain_packet->mCenterDeltaMul))) +
-                     (spA8.x + (0.08f * (f32)(i & 7))));
+                     (spA8.x + (0.08f * (f32)(i & 7)))) * DELTA_TIME;
 
                 rain_packet->mRainEff[i].mPosition.y +=
-                    ((f32)(i & 7) * -2.0f) +
+                    (((f32)(i & 7) * -2.0f) +
                     (20.0f *
                      (spA8.y +
-                      (spCC.y + ((rain_packet->mCenterDelta.y * rain_packet->mCenterDeltaMul) * 10.0f))));
+                      (spCC.y + ((rain_packet->mCenterDelta.y * rain_packet->mCenterDeltaMul) * 10.0f))))) * DELTA_TIME;
 
                 rain_packet->mRainEff[i].mPosition.z +=
                     20.0f *
                     ((spCC.z + (10.0f * (rain_packet->mCenterDelta.z * rain_packet->mCenterDeltaMul))) +
-                     (spA8.z + (0.08f * (f32)(i & 3))));
+                     (spA8.z + (0.08f * (f32)(i & 3)))) * DELTA_TIME;
 
                 spC0.x = rain_packet->mRainEff[i].mBasePos.x + rain_packet->mRainEff[i].mPosition.x;
                 spC0.y = spFC.y;
@@ -741,7 +741,7 @@ void dKyr_rain_move() {
                         rain_packet->mRainEff[i].mTimer = 10;
                     }
                 } else {
-                    rain_packet->mRainEff[i].mTimer--;
+                    rain_packet->mRainEff[i].mTimer = countDown(rain_packet->mRainEff[i].mTimer);
                 }
             }
 
@@ -1366,13 +1366,13 @@ void dKyr_snow_move() {
             sp4C.y = cM_ssin(wave_x);
             sp4C.z = cM_scos(wave_x) * cM_scos(wave_z);
 
-            snow_packet->mSnowEff[i].mPosition.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mPosition.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mPosition.y += snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed);
+            snow_packet->mSnowEff[i].mPosition.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.y += (snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-            snow_packet->mSnowEff[i].mPosition.x += sp4C.x * 5.3f;
-            snow_packet->mSnowEff[i].mPosition.y += sp4C.y * 5.3f;
-            snow_packet->mSnowEff[i].mPosition.z += sp4C.z * 5.3f;
+            snow_packet->mSnowEff[i].mPosition.x += sp4C.x * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.y += sp4C.y * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.z += sp4C.z * 5.3f * DELTA_TIME;
 
             sp88 = sp94;
             if (camera->view.lookat.eye.abs(snow_packet->mSnowEff[i].mPosition) < 500.0f &&
@@ -1386,13 +1386,13 @@ void dKyr_snow_move() {
                 sp88.y = var_f1_5 * 0.35f;
             }
 
-            snow_packet->mSnowEff[i].mBasePos.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mBasePos.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mBasePos.y += snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed);
+            snow_packet->mSnowEff[i].mBasePos.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.y += (snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-            snow_packet->mSnowEff[i].mBasePos.x += sp4C.x * 5.3f;
-            snow_packet->mSnowEff[i].mBasePos.y += sp4C.y * 5.3f;
-            snow_packet->mSnowEff[i].mBasePos.z += sp4C.z * 5.3f;
+            snow_packet->mSnowEff[i].mBasePos.x += sp4C.x * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.y += sp4C.y * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.z += sp4C.z * 5.3f * DELTA_TIME;
 
             cLib_addCalc(&snow_packet->mSnowEff[i].mPosWaveX, snow_packet->mSnowEff[i].mPosWaveX + cM_rndF(3000.0f), 0.25f,
                          1500.0f, 0.001f);
@@ -1422,7 +1422,7 @@ void dKyr_snow_move() {
                     }
                 }
             } else {
-                snow_packet->mSnowEff[i].mTimer--;
+                snow_packet->mSnowEff[i].mTimer = countDown(snow_packet->mSnowEff[i].mTimer);
             }
 
             sp7C = snow_packet->mSnowEff[i].mBasePos;
@@ -3278,7 +3278,7 @@ void dKyr_drawSibuki(Mtx drawMtx, u8** tex) {
 #if PLATFORM_PC
     static u32 splashSeed = 1;
     const bool replay = cr::interp::isReplayDraw();
-    if (!replay) {
+    if (!replay && crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
         splashSeed = (u32)(cM_rnd() * 16777216.0f) | 1;
     }
     u32 splashState = splashSeed;
