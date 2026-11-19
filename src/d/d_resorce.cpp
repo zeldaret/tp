@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #if PLATFORM_PC
+#include <new>
 #include "rainfall/heap_diag.h"
 #endif
 
@@ -784,6 +785,13 @@ void dRes_info_c::dump(char* param_1, dRes_info_c* info, int param_3) {
 }
 #endif
 
+#if PLATFORM_PC
+static void resetResInfo(dRes_info_c* i_resInfo) {
+    i_resInfo->~dRes_info_c();
+    ::new (static_cast<void*>(i_resInfo)) dRes_info_c();
+}
+#endif
+
 dRes_control_c::~dRes_control_c() {
     for (int i = 0; i < ARRAY_SIZE(mObjectInfo); i++) {
         mObjectInfo[i].~dRes_info_c();
@@ -810,7 +818,11 @@ int dRes_control_c::setRes(char const* i_arcName, dRes_info_c* i_resInfo, int i_
 
         if (resInfo->set(i_arcName, i_path, i_mountDirection, i_heap) == 0) {
             OSReport_Error("<%s.arc> dRes_control_c::setRes: res info set error !!\n", i_arcName);
+#if PLATFORM_PC
+            resetResInfo(resInfo);
+#else
             resInfo->~dRes_info_c();
+#endif
             return 0;
         }
     }
@@ -855,7 +867,11 @@ int dRes_control_c::deleteRes(char const* i_arcName, dRes_info_c* i_resInfo, int
     }
 
     if (resInfo->decCount() == 0) {
+#if PLATFORM_PC
+        resetResInfo(resInfo);
+#else
         resInfo->~dRes_info_c();
+#endif
     }
     return 1;
 }
