@@ -135,7 +135,7 @@ void daObjCrope_c::setNormalRopePos() {
     f32 dVar9;
     dKyw_get_AllWind_vec(&current.pos, &cStack_4c, &local_c8);
 
-    if (cM_rnd() < 0.1f * DELTA_TIME) {
+    if (cM_rnd() < 0.1f) {
         cStack_4c *= local_c8 * field_0x720 * 0.2f;
     } else {
         cStack_4c *= 0.0f;
@@ -168,9 +168,9 @@ void daObjCrope_c::setNormalRopePos() {
     iVar6 = mLineMat.getPos(0);
     for (i = 1; i < 99; i++, pVVar3++, pdVar4++, pVVar5++) {
         dVar9 = iVar6->y + (mRopeVec.y * getStartRate(pVVar3));
-        pVVar5[0] = (pVVar3[0] - pdVar4[0]) * powf(0.49f, DELTA_TIME);
+        pVVar5[0] = (pVVar3[0] - pdVar4[0]) * 0.49f;
         pdVar4[0] = pVVar3[0];
-        pVVar3[0].y += (dVar9 - pVVar3[0].y) * (1.0f - powf(0.2f, DELTA_TIME));
+        pVVar3[0].y += (dVar9 - pVVar3[0].y) * 0.8f;
     }
 }
 
@@ -300,7 +300,9 @@ void daObjCrope_c::setRideRopePos() {
         cStack_90 = *pcVar12;
         cStack_90.y =
             pcVar12[0].y + (dVar20a - pcVar12[0].y) * 5.0000005f;
-        *local_164 = (cStack_90 - *local_160) * 0.49f;
+        if (DELTA_TIME > 0.0f) {
+            *local_164 = (cStack_90 - *local_160) * (0.49f / DELTA_TIME);
+        }
         *local_160 = cStack_90;
     }
 }
@@ -311,7 +313,11 @@ int daObjCrope_c::execute() {
     cXyz* pcVar7;
     daPy_py_c* player = daPy_getLinkPlayerActorClass();
     if (mFrontJoint == -1 && mBackJoint == -1) {
-        setNormalRopePos();
+        mRopeStepTime += DELTA_TIME;
+        while (mRopeStepTime >= 1.0f) {
+            mRopeStepTime -= 1.0f;
+            setNormalRopePos();
+        }
         this_00 = mLineMat.getPos(0);
         pcVar7 = mLineMat.getPos(0) + 99;
         cM3dGLin acStack_7c(*this_00, *pcVar7);
