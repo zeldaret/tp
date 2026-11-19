@@ -122,7 +122,7 @@ s16 daObjWchain_c::getChainAngleZ(cXyz* param_0, int param_1) {
     }
 }
 
-void daObjWchain_c::setChainPos() {
+void daObjWchain_c::setChainPos(int simSteps) {
     cXyz prev_pos, vec1;
 
     int i;
@@ -131,7 +131,6 @@ void daObjWchain_c::setChainPos() {
     csXyz* chain_angle;  // dbg r28
     s16* chain_rotation; // dbg r26
     f32 rideSpeedScale = DELTA_TIME > 0.0f ? 0.75f / DELTA_TIME : 0.0f;
-    f32 freeSpeedScale = DELTA_TIME > 0.0f ? powf(0.75f, DELTA_TIME) / DELTA_TIME : 0.0f;
     if (mRide) {
         shape_angle.y = daPy_getLinkPlayerActorClass()->shape_angle.y;
         shape_angle.z = 0;
@@ -187,72 +186,72 @@ void daObjWchain_c::setChainPos() {
                 cLib_chaseF(&field_0x7a8, 600.0f, 30.0f);
             }
         }
-        f32 fvar2 = mInitOutLength + mPullLength - 53.75f;
-        int local_68 = fvar2 * (1.0f / 17.5f);
-        if (local_68 > 0xF) {
-            local_68 = 0x10;
-        } else {
-            ++local_68;
-        }
-
-        f32 reg_f28 = (17.5f - (local_68 * 17.5f - fvar2));
-        int chain_no = 0x10 - local_68;
-
-        chain_pos = &mChainPos[chain_no];
-        chain_angle = &mChainAngle[chain_no];
-        chain_speed = &mChainSpeed[chain_no];
-        chain_rotation = &mChainRotation[chain_no];
-        chain_pos->set(
-            mRoofPos.x,
-            field_0x7a8 + (mRoofPos.y - reg_f28),
-            mRoofPos.z
-        );
-        chain_angle->x = 0x4000;
-        *chain_rotation = 0;
-        ++chain_pos;
-        ++chain_angle;
-        ++chain_speed;
-        ++chain_rotation;
-        mDoMtx_stack_c::YrotS(-shape_angle.y);
-        cXyz local_90;
-        f32 prob = 0.2f;
-        if (!mEnd && cM_rnd() < 0.2f * DELTA_TIME) {
-            f32 ang = cM_rnd() * 6.2831855f;
-            local_90.set(cM_fsin(ang), 0.0f, cM_fcos(ang));
-        } else {
-            local_90 = cXyz::Zero;
-        }
-        for (i = chain_no + 1; i < 0x10; i++, chain_pos++, chain_angle++, chain_speed++, chain_rotation++) {
-            prev_pos = *chain_pos;
-            vec1 = *chain_pos - chain_pos[-1];
-            if (chain_speed->abs2XZ() < 0.04f && cM_rnd() < prob) {
-                vec1 += local_90;
-                prob *= 0.5f;
+        for (int step = 0; step < simSteps; step++) {
+            f32 fvar2 = mInitOutLength + mPullLength - 53.75f;
+            int local_68 = fvar2 * (1.0f / 17.5f);
+            if (local_68 > 0xF) {
+                local_68 = 0x10;
+            } else {
+                ++local_68;
             }
-            vec1 += (*chain_speed + cXyz(0.0f, gravity * DELTA_TIME, 0.0f)) * DELTA_TIME;
-            chain_angle->z += (s16)(getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - chain_angle[-1].z))) * DELTA_TIME);
+
+            f32 reg_f28 = (17.5f - (local_68 * 17.5f - fvar2));
+            int chain_no = 0x10 - local_68;
+
+            chain_pos = &mChainPos[chain_no];
+            chain_angle = &mChainAngle[chain_no];
+            chain_speed = &mChainSpeed[chain_no];
+            chain_rotation = &mChainRotation[chain_no];
+            chain_pos->set(
+                mRoofPos.x,
+                field_0x7a8 + (mRoofPos.y - reg_f28),
+                mRoofPos.z
+            );
+            chain_angle->x = 0x4000;
+            *chain_rotation = 0;
+            ++chain_pos;
+            ++chain_angle;
+            ++chain_speed;
+            ++chain_rotation;
+            mDoMtx_stack_c::YrotS(-shape_angle.y);
+            cXyz local_90;
+            f32 prob = 0.2f;
+            if (!mEnd && cM_rnd() < 0.2f) {
+                f32 ang = cM_rnd() * 6.2831855f;
+                local_90.set(cM_fsin(ang), 0.0f, cM_fcos(ang));
+            } else {
+                local_90 = cXyz::Zero;
+            }
+            for (i = chain_no + 1; i < 0x10; i++, chain_pos++, chain_angle++, chain_speed++, chain_rotation++) {
+                prev_pos = *chain_pos;
+                vec1 = *chain_pos - chain_pos[-1];
+                if (chain_speed->abs2XZ() < 0.04f && cM_rnd() < prob) {
+                    vec1 += local_90;
+                    prob *= 0.5f;
+                }
+                vec1.y += gravity;
+                vec1 += *chain_speed;
+                chain_angle->z += getChainAngleZ(chain_speed, abs((s16)(chain_angle->z - chain_angle[-1].z)));
+                vec1.normalizeZP();
+                *chain_pos = chain_pos[-1] + vec1 * 17.5f;
+                *chain_speed = (*chain_pos - prev_pos) * 0.75f;
+                mDoMtx_stack_c::multVec(&vec1, &vec1);
+                chain_angle->x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
+                *chain_rotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));
+            }
+            current.pos = mChainPos[0xf];
+            shape_angle.z += getChainAngleZ(&speed, abs((s16)(shape_angle.z - mChainAngle[0xf].z)));
+            prev_pos = mTopPos;
+            vec1 = mTopPos - current.pos;
+            vec1.y += gravity;
+            vec1 += speed;
             vec1.normalizeZP();
-            *chain_pos = chain_pos[-1] + vec1 * 17.5f;
-            if (DELTA_TIME > 0.0f) {
-                *chain_speed = (*chain_pos - prev_pos) * freeSpeedScale;
-            }
+            mTopPos = current.pos + vec1 * 53.75f;
+            speed = (mTopPos - prev_pos) * 0.75f;
             mDoMtx_stack_c::multVec(&vec1, &vec1);
-            chain_angle->x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
-            *chain_rotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));
+            shape_angle.x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
+            mHandleRotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));
         }
-        current.pos = mChainPos[0xf];
-        shape_angle.z += (s16)(getChainAngleZ(&speed, abs((s16)(shape_angle.z - mChainAngle[0xf].z))) * DELTA_TIME);
-        prev_pos = mTopPos;
-        vec1 = mTopPos - current.pos;
-        vec1 += (speed + cXyz(0.0f, gravity * DELTA_TIME, 0.0f)) * DELTA_TIME;
-        vec1.normalizeZP();
-        mTopPos = current.pos + vec1 * 53.75f;
-        if (DELTA_TIME > 0.0f) {
-            speed = (mTopPos - prev_pos) * freeSpeedScale;
-        }
-        mDoMtx_stack_c::multVec(&vec1, &vec1);
-        shape_angle.x = cM_atan2s(-vec1.z, -vec1.y) + 0x4000;
-        mHandleRotation = cM_atan2s(vec1.x, JMAFastSqrt(vec1.y * vec1.y + vec1.z * vec1.z));
     }
 }
 
@@ -276,7 +275,10 @@ int daObjWchain_c::execute() {
         mRealRoofY += 250.0f;
     }
 
-    setChainPos();
+    mChainStepTime += DELTA_TIME;
+    int simSteps = (int)mChainStepTime;
+    mChainStepTime -= simSteps;
+    setChainPos(simSteps);
     
     if (daPy_py_c::checkNowWolf() && !mRide && mPullLength < 0.1f) {
         attention_info.flags |= fopAc_AttnFlag_LOCK_e;

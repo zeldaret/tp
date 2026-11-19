@@ -25,7 +25,7 @@ public:
     ~daObjWchain_c();
     void setMatrix();
     s16 getChainAngleZ(cXyz*, int);
-    void setChainPos();
+    void setChainPos(int simSteps);
     int execute();
     int draw();
 
@@ -82,6 +82,7 @@ private:
     /* 0x7A8 */ f32 field_0x7a8;
     /* 0x7AC */ f32 mRealRoofY;
     /* 0x7B0 */ cXyz mRoofPos;
+    f32 mChainStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjWchain_c) == 0x7BC);

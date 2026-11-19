@@ -130,21 +130,49 @@ int daObjFchain_c::execute() {
     } else {
         field_0x588 = 0;
     }
+
+    mChainStepTime += DELTA_TIME;
+    if (mChainStepTime < 1.0f) {
+        checkWolfPull();
+    }
+    while (mChainStepTime >= 1.0f) {
+        mChainStepTime -= 1.0f;
+        stepChain();
+    }
+    return 1;
+}
+
+void daObjFchain_c::checkWolfPull() {
+    daPy_py_c* player = daPy_getLinkPlayerActorClass();
+    if (!daPy_py_c::checkNowWolf() || dComIfGs_isEventBit(0x510)) {
+        return;
+    }
+
+    cXyz chainEnd;
+    mDoMtx_multVec(player->getModelJointMtx(17), &wolfChainBaseOffset, &chainEnd);
+    cXyz pull = chainEnd - current.pos;
+    f32 distance = pull.abs();
+    if (distance > 198.0f) {
+        player->setOutPower(distance - 198.0f, cM_atan2s(-pull.x, -pull.z), 0);
+        player->onWolfFchainPull();
+    }
+}
+
+void daObjFchain_c::stepChain() {
     cXyz* sp_38 = &current.pos;
     cXyz sp_12c;
     cXyz sp_120;
-    field_0x586 = countDown(field_0x586);
-    f32 decay = powf(0.3f, DELTA_TIME);
-    f32 inertia = DELTA_TIME * decay / 0.3f;
-    f32 fall = -1.5f * DELTA_TIME * (1.0f - decay) / 0.7f;
+    if (field_0x586 != 0.0f) {
+        field_0x586 -= 1.0f;
+    }
     int i;
     cXyz* var_r28 = field_0x694;
     cXyz* sp_30 = field_0x79c;
     u32 isWolf = daPy_py_c::checkNowWolf();
     daPy_py_c* player = daPy_getLinkPlayerActorClass();
     for (i = 0; i < 22; i++, var_r28++, sp_30++) {
-        sp_12c = (*var_r28 - *sp_38) + *sp_30 * inertia;
-        sp_12c.y += fall;
+        sp_12c = (*var_r28 - *sp_38) + *sp_30;
+        sp_12c.y += -1.5f;
             /* dSv_event_flag_c::M_011 - Inside Hyrule Castle - Midna removes wolf's chains in prison */
         if (dComIfGs_isEventBit(0x510)) {
             if (isWolf) {
@@ -186,8 +214,8 @@ int daObjFchain_c::execute() {
             sp_30 = &field_0x79c[20];
             sp_38 = var_r28 + 1;
             for (i = 20; i >= 0; i--, var_r28--, sp_30--) {
-                sp_12c = (*var_r28 - *sp_38) + *sp_30 * inertia;
-                sp_12c.y += fall;
+                sp_12c = (*var_r28 - *sp_38) + *sp_30;
+                sp_12c.y += -1.5f;
                 sp_120 = sp_12c;
                 sp_12c.normalizeZP();
                 *var_r28 = *sp_38 + (sp_12c * 9.0f);
@@ -206,16 +234,14 @@ int daObjFchain_c::execute() {
     cXyz* sp_20 = field_0x58c;
     s16 sp_08 = 0;
     for (i = 0; i < 22; i++, var_r28++, sp_30++, sp_24++, sp_20++) {
-        if (DELTA_TIME > 0.0f) {
-            *sp_30 = (*var_r28 - *sp_20) * (0.3f / DELTA_TIME);
-        }
+        *sp_30 = (*var_r28 - *sp_20) * 0.3f;
         *sp_20 = *var_r28;
         sp_12c = *sp_38 - *var_r28;
         sp_24->x = sp_12c.atan2sY_XZ();
         if (!(sp_12c.absXZ() < 3.5f)) {
             sp_24->y = sp_12c.atan2sX_Z();
         }
-        if (sp_30->abs2() > 3.0f && field_0x586 == 0 && (DELTA_TIME >= 1.0f || cM_rndF(1.0f) < DELTA_TIME)) {
+        if (sp_30->abs2() > 3.0f && field_0x586 == 0) {
             f32 fVar1;
             if (cM_rnd() < 0.5f) {
                 fVar1 = 1.0f;
@@ -245,7 +271,6 @@ int daObjFchain_c::execute() {
         }
         field_0x586 = 5;
     }
-    return 1;
 }
 
 static int daObjFchain_Execute(daObjFchain_c* i_this) {
