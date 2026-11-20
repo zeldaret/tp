@@ -80,7 +80,6 @@ services:
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/CourageReborn.pdb \
           /build/windows-x64/augment.bin \
-          /build/windows-x64/libffi-8.dll \
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
