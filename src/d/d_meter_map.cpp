@@ -625,7 +625,7 @@ void dMeterMap_c::draw() {
             alpha = g_meter_mapHIO.mAlpha;
         }
 #endif
-#if PLATFORM_PC
+#if PC_MOD
         if (!cr::mod::api::shouldDrawMinimap()) {
             alpha = 0;
         }
