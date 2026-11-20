@@ -167,6 +167,8 @@ services:
           -DDirectXShaderCompiler_dxil_LIBRARY=/opt/mac/dxc-macos/lib/libdxil.dylib \
           -DFFI_INCLUDE_DIR=/opt/mac/MacOSX.sdk/usr/include/ffi \
           -DFFI_LIBRARY=/opt/mac/MacOSX.sdk/usr/lib/libffi.tbd \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
         && cmake --build /build/macos-cross --target courage -j$$(nproc) \
         && /src/pc/scripts/package_mac.sh /build/macos-cross \
         && mkdir -p /out \
