@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <cstdio>
 
+#ifndef __SWITCH__
 #include <SDL3/SDL_scancode.h>
+#endif
 
 #include "JSystem/JKernel/JKRMemArchive.h"
 #include "JSystem/JKernel/JKRHeap.h"
@@ -824,10 +826,12 @@ void dMenuCust_Settings_c::processRebindInput() {
 
     int key = 0;
     if (rfInputPollLastPressedKey(&key)) {
+#ifndef __SWITCH__
         if (key == SDL_SCANCODE_ESCAPE) {
             closeRebindDialog(false);
             return;
         }
+#endif
 
         const bool keyboardAllowed = mRebind.source == RebindSource::Keyboard || mRebind.source == RebindSource::Any;
         if (keyboardAllowed && InputConfig::isListenCandidate(key)) {

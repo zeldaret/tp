@@ -13,7 +13,11 @@
 
 #include "cr/utility/log.hpp"
 
+#ifdef __SWITCH__
+#include <cstdlib>
+#else
 #include <SDL3/SDL_events.h>
+#endif
 
 #include <algorithm>
 
@@ -204,11 +208,17 @@ namespace {
         sRevealing = true;
     }
 
+#ifdef __SWITCH__
+    void quit() {
+        std::exit(0);
+    }
+#else
     void quit() {
         SDL_Event event{};
         event.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&event);
     }
+#endif
 
 }  // namespace
 

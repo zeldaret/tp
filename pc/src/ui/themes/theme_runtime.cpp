@@ -12,7 +12,11 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
+#ifdef __SWITCH__
+#include <fmt/format.h>
+#else
 #include <spdlog/fmt/fmt.h>
+#endif
 
 #include <optional>
 #include <string>

@@ -3,7 +3,9 @@
 #include "rainfall/render/backend.h"
 #include "rainfall/render/rf/renderer.h"
 
+#ifndef __SWITCH__
 #include <SDL3/SDL.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -81,12 +83,18 @@ namespace cr::ui {
         return metrics;
     }
 
+#ifdef __SWITCH__
+    float readDisplayRefreshRate() {
+        return 60.0f;
+    }
+#else
     float readDisplayRefreshRate() {
         SDL_Window *window = static_cast<SDL_Window *>(rfRendererGetWindow().getNativeHandle());
         const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
         const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
         return mode && mode->refresh_rate > 0.0f ? mode->refresh_rate : 0.0f;
     }
+#endif
 
     bool describeRainfallBackend(creact::Host::CreateInfo &info, std::string &error) {
         const RFBackendKind kind = activeBackendKind();
@@ -106,6 +114,14 @@ namespace cr::ui {
             error =
                     std::string("rainfall backend '") + backendKindName(kind) + "' exposed no GPU device";
             return false;
+        }
+
+        if (kind == RF_BACKEND_KIND_DEKO3D) {
+            info.nativeQueue = rfRendererGetQueue();
+            if (!info.nativeQueue) {
+                error = "rainfall backend 'deko3d' exposed no GPU queue";
+                return false;
+            }
         }
         return true;
     }

@@ -8,7 +8,9 @@
 CR_FILENAME_LOGGER();
 
 
+#ifndef __SWITCH__
 #include <SDL3/SDL.h>
+#endif
 #include <fmt/format.h>
 #include <fmt/args.h>
 
@@ -53,8 +55,12 @@ namespace cr::ui::bridge {
         }
 
         void openUrl(const std::string &url) {
+#ifdef __SWITCH__
+            LOG_WARN("cannot open {} on Switch", url);
+#else
             if (!SDL_OpenURL(url.c_str()))
                 LOG_WARN("failed to open {}: {}", url, SDL_GetError());
+#endif
         }
 
         void openFolder(const std::filesystem::path &folder) {
