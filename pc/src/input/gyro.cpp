@@ -1,5 +1,22 @@
 #include "cr/input/gyro.hpp"
 #include "cr/core/config/config.hpp"
+
+#ifdef __SWITCH__
+namespace cr::input::gyro {
+void processEvent(void* event) {
+    (void)event;
+}
+
+void tick() {
+}
+
+bool getAimRate(float* outYaw, float* outPitch) {
+    (void)outYaw;
+    (void)outPitch;
+    return false;
+}
+}
+#else
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_sensor.h>
@@ -122,3 +139,4 @@ bool getAimRate(float* outYaw, float* outPitch) {
     return true;
 }
 }
+#endif

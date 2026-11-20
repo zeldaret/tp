@@ -20,6 +20,14 @@
 
 namespace cr::ui {
     inline constexpr std::uint32_t kDefaultToggleKey = 0x0000001bu;
+
+    struct MenuInput {
+        bool escape = false;
+        bool confirm = false;
+        bool capture = false;
+        const char *buttonEvent = nullptr;
+    };
+
     class Overlay {
     public:
         struct Config {
@@ -86,7 +94,9 @@ namespace cr::ui {
 
         void processEvent(void *sdlEvent);
 
-        bool handleMenuKey(const void *sdlEvent);
+        bool handleMenuInput(const MenuInput &input);
+
+        bool acceptInput(const MenuInput &input);
 
         void syncSurfaceMetrics();
 
