@@ -24,6 +24,7 @@ endif()
 
 if(NOT PC_MOD)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/mod/")
+    list(APPEND PORT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/mod/texture_pack.cpp")
 endif()
 
 set(CR_PLATFORM_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl")
