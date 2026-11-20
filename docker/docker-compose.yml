@@ -31,6 +31,8 @@ services:
           "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DSDL_X11_XFIXES=OFF \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
         && cmake --build /build/linux-x64 --target courage -j$(nproc) \
@@ -68,6 +70,8 @@ services:
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
           -DVCPKG_TARGET_TRIPLET=x64-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
@@ -75,6 +79,8 @@ services:
         mkdir -p /out &&
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/CourageReborn.pdb \
+          /build/windows-x64/augment.bin \
+          /build/windows-x64/libffi-8.dll \
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
