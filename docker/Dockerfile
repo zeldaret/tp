@@ -62,8 +62,11 @@ RUN --mount=type=cache,target=/var/cache/apt \
     patch \
     python3 \
     python3-yaml \
+    python3-pip \
     llvm \
     nodejs
+
+RUN pip install --break-system-packages --no-cache-dir libclang==18.1.1
 
 RUN git config --global --add safe.directory '*'
 

@@ -134,7 +134,7 @@ struct EnhancementConfig {
     ConfigEntry<bool> third_person_aim = CONFIG_ENTRY_BOOLEAN("third_person_aim");
     ConfigEntry<float> hd_cam_sensitivity_x = CONFIG_ENTRY("hd_cam_sensitivity_x",1.0f);
     ConfigEntry<float> hd_cam_sensitivity_y = CONFIG_ENTRY("hd_cam_sensitivity_y",0.5f);
-    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", true);
+    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", false);
 
     /* GAMEPLAY */
     ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");

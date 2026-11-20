@@ -137,6 +137,9 @@ struct mDoDvdThd {
     static s32 main(void*);
     static void create(s32);
     static void suspend();
+#if PLATFORM_PC
+    static void completePending();
+#endif
 
     static OSThread l_thread;
     static mDoDvdThdStack l_threadStack;
