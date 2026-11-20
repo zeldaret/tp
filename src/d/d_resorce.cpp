@@ -23,6 +23,10 @@
 #include "rainfall/heap_diag.h"
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
+#endif
+
 dRes_info_c::dRes_info_c() {
     mCount = 0;
     mDMCommand = NULL;
@@ -920,6 +924,14 @@ dRes_info_c* dRes_control_c::getResInfoLoaded(char const* i_arcName, dRes_info_c
 }
 
 void* dRes_control_c::getRes(char const* i_arcName, s32 i_index, dRes_info_c* i_resInfo, int i_infoNum) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::hooks::resRedirect != NULL) {
+        void* redirected = cr::mod::hooks::resRedirect(i_arcName, i_index);
+        if (redirected != NULL) {
+            return redirected;
+        }
+    }
+#endif
     dRes_info_c* resInfo = getResInfoLoaded(i_arcName, i_resInfo, i_infoNum);
     if (resInfo == NULL) {
         return resInfo;

@@ -19,6 +19,10 @@
 #include "cr/utility/endian.hpp"
 #endif
 
+#if PC_MOD
+#include "cr/mod/bmg.hpp"
+#endif
+
 enum ITEMICON_RES_FILE_ID {
     ITEMICON_BTI_ARI_MESU_00=0x3,
     ITEMICON_BTI_ARI_OSU_00=0x4,
@@ -377,6 +381,9 @@ void dMeter2Info_c::getString(u32 i_stringID, char* o_string, JMSMesgEntry_c* i_
         if (i_stringID == bmg_inf->entries[i].message_id) {
             string_ptr = (char*)(string_data + bmg_inf->entries[i].string_offset);  // use entry "String Offset" to get string pointer
             strcpy(o_string, string_ptr);
+#if PC_MOD
+            cr::mod::bmg::onGetString(i_stringID, o_string, 0x200u);
+#endif
 
             if (i_msgEntry != NULL) {
                 memcpy(i_msgEntry, &bmg_inf->entries[i], sizeof(JMSMesgEntry_c));

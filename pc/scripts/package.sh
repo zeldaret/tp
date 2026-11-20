@@ -46,6 +46,14 @@ echo "==> Copying executable..."
 cp "$EXECUTABLE" "$APPDIR/usr/bin/$EXECUTABLE_NAME"
 chmod +x "$APPDIR/usr/bin/$EXECUTABLE_NAME"
 
+AUGMENT_BIN="$BUILD_DIR/augment.bin"
+if [[ -f "$AUGMENT_BIN" ]]; then
+    echo "==> Copying augment.bin..."
+    cp "$AUGMENT_BIN" "$APPDIR/usr/bin/augment.bin"
+else
+    echo "Warning: no augment.bin in '$BUILD_DIR', mod hooks will be unavailable (configure with -DCR_AUGMENT_MANIFEST=ON)"
+fi
+
 DEPS_DIR="$BUILD_DIR/_deps"
 if [[ -d "$DEPS_DIR" ]]; then
     echo "==> Copying shared libraries from _deps..."

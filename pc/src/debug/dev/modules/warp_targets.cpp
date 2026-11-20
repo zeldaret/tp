@@ -1,5 +1,10 @@
 #include "cr/debug/dev/warp_targets.hpp"
 #include "JSystem/JKernel/JKRArchive.h"
+#if PC_MOD
+#include "cr/mod/api/stage.hpp"
+#include "cr/mod/registry.hpp"
+#endif
+#include "cr/core/paths.hpp"
 
 #include <stdio.h>
 #include <string.h>
@@ -111,6 +116,14 @@ void layerAddSpawn(LayerInfo* layer, int spawn) {
     layer->spawns[layer->spawnCount++] = spawn;
 }
 
+int layerFromTag(char tag) {
+    if (tag >= '0' && tag <= '9') return tag - '0';
+    if (tag >= 'a' && tag <= 'e') return tag - 'a' + 10;
+    return -1;
+}
+
+namespace fs = std::filesystem;
+
 void scanLayerSpawns(const char* arcPath, int roomNo, LayerInfo* layerInfo) {
     if (!arcPath || !layerInfo) {
         return;
@@ -121,7 +134,10 @@ void scanLayerSpawns(const char* arcPath, int roomNo, LayerInfo* layerInfo) {
         return;
     }
 
-    const u8* dzr = (const u8*)arc->getResource("room.dzr");
+    const u8* dzr = (const u8*)arc->getResource(0, "room.dzr");
+    if (!dzr) {
+        dzr = (const u8*)arc->getResource("room.dzr");
+    }
     if (!dzr) {
         JKRUnmountArchive(arc);
         return;
@@ -153,13 +169,56 @@ void scanLayerSpawns(const char* arcPath, int roomNo, LayerInfo* layerInfo) {
     JKRUnmountArchive(arc);
 }
 
-int layerFromTag(char tag) {
-    if (tag >= '0' && tag <= '9') return tag - '0';
-    if (tag >= 'a' && tag <= 'e') return tag - 'a' + 10;
-    return -1;
-}
+fs::path resolveStageDirectory(const char* stageId) {
+    if (!stageId || !stageId[0]) return {};
 
-namespace fs = std::filesystem;
+    const char* dvdRoot = DVDGetRoot();
+    if (dvdRoot && dvdRoot[0]) {
+        fs::path p = fs::path(dvdRoot) / "files" / "res" / "Stage" / stageId;
+        if (fs::exists(p)) return p;
+    }
+
+#if PC_MOD
+    const auto* def = cr::mod::api::StageManager::instance().findStage(stageId);
+    if (def) {
+        const fs::path arcPath(def->arcPath);
+        if (arcPath.is_absolute() && fs::exists(arcPath)) {
+            return arcPath;
+        }
+
+        auto tryModDir = [&](const fs::path& base) -> fs::path {
+            if (base.empty()) return {};
+            for (const auto& candidate : { base / arcPath, base / "assets" / arcPath, base / "assets" / "overrides" / arcPath }) {
+                if (fs::exists(candidate)) return candidate;
+            }
+            return {};
+        };
+
+        if (!def->modId.empty()) {
+            if (auto rec = cr::mod::registry::find(def->modId)) {
+                if (fs::path p = tryModDir(rec->dir); !p.empty()) return p;
+            }
+        }
+
+        for (const auto& mod : cr::mod::registry::snapshot()) {
+            if (fs::path p = tryModDir(mod.dir); !p.empty()) return p;
+        }
+
+        if (fs::exists(arcPath)) return arcPath;
+    }
+
+    for (const auto& mod : cr::mod::registry::snapshot()) {
+        for (const auto& sub : { fs::path("assets") / "overrides" / "res" / "Stage" / stageId,
+                                 fs::path("assets") / "res" / "Stage" / stageId,
+                                 fs::path("res") / "Stage" / stageId }) {
+            fs::path p = mod.dir / sub;
+            if (fs::exists(p)) return p;
+        }
+    }
+#endif
+
+    return {};
+}
 
 void scanStage(const char* stageId, ScanResult* out) {
     memset(out, 0, sizeof(*out));
@@ -169,12 +228,12 @@ void scanStage(const char* stageId, ScanResult* out) {
 
     strncpy(out->stageId, stageId, sizeof(out->stageId) - 1);
     out->stageId[sizeof(out->stageId) - 1] = '\0';
-    const char* dvdRoot = DVDGetRoot();
-    char stageRoot[512];
-    snprintf(stageRoot, sizeof(stageRoot), "%s/files/res/Stage", dvdRoot);
 
-    char stageDir[512];
-    snprintf(stageDir, sizeof(stageDir), "%s/%s", stageRoot, stageId);
+    fs::path stageDir = resolveStageDirectory(stageId);
+    if (stageDir.empty()) {
+        const char* dvdRoot = DVDGetRoot();
+        stageDir = fs::path(dvdRoot ? dvdRoot : "") / "files" / "res" / "Stage" / stageId;
+    }
 
     struct RoomTempInfo {
         int roomNo;
@@ -183,26 +242,28 @@ void scanStage(const char* stageId, ScanResult* out) {
     std::vector<RoomTempInfo> foundRooms;
 
     try {
-        for (const auto& entry : fs::directory_iterator(stageDir)) {
-            if (!entry.is_regular_file()) {
-                continue;
-            }
-
-            std::string filename = entry.path().filename().string();
-
-            int r, l;
-            if (sscanf(filename.c_str(), "R%02d_%02d.arc", &r, &l) == 2) {
-                bool found = false;
-                for (auto& ri : foundRooms) {
-                    if (ri.roomNo == r) {
-                        ri.fileLayers.push_back(l);
-                        found = true;
-                        break;
-                    }
+        if (fs::exists(stageDir)) {
+            for (const auto& entry : fs::directory_iterator(stageDir)) {
+                if (!entry.is_regular_file()) {
+                    continue;
                 }
 
-                if (!found) {
-                    foundRooms.push_back({r, {l}});
+                std::string filename = entry.path().filename().string();
+
+                int r, l;
+                if (sscanf(filename.c_str(), "R%02d_%02d.arc", &r, &l) == 2) {
+                    bool found = false;
+                    for (auto& ri : foundRooms) {
+                        if (ri.roomNo == r) {
+                            ri.fileLayers.push_back(l);
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found) {
+                        foundRooms.push_back({r, {l}});
+                    }
                 }
             }
         }
@@ -235,18 +296,21 @@ void scanStage(const char* stageId, ScanResult* out) {
         };
 
         for (int fileLayer : ri.fileLayers) {
-            char path[512];
-            snprintf(path, sizeof(path), "%s/R%02d_%02d.arc", stageDir, ri.roomNo, fileLayer);
+            fs::path filePath = stageDir / (std::string("R") + (ri.roomNo < 10 ? "0" : "") + std::to_string(ri.roomNo) + "_" + (fileLayer < 10 ? "0" : "") + std::to_string(fileLayer) + ".arc");
+            std::string pathStr = filePath.string();
 
-            JKRArchive* arc = JKRArchive::mount(path, JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
+            JKRArchive* arc = JKRArchive::mount(pathStr.c_str(), JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
             if (!arc) continue;
 
             LayerInfo* mainLayer = addLayerIfNew(fileLayer);
             if (mainLayer) {
-                scanLayerSpawns(path, ri.roomNo, mainLayer);
+                scanLayerSpawns(pathStr.c_str(), ri.roomNo, mainLayer);
             }
 
-            const u8* dzr = (const u8*)arc->getResource("room.dzr");
+            const u8* dzr = (const u8*)arc->getResource(0, "room.dzr");
+            if (!dzr) {
+                dzr = (const u8*)arc->getResource("room.dzr");
+            }
             if (dzr) {
                 const int chunkCount = (int)readBe32(dzr);
                 const u8* chunks = dzr + 4;
@@ -282,10 +346,30 @@ void scanStage(const char* stageId, ScanResult* out) {
 }
 
 const Stage* Stages(int* countOut) {
-    if (countOut) {
-        *countOut = (int)(sizeof(s_stages) / sizeof(s_stages[0]));
+    static std::vector<Stage> s_stagesList;
+    static std::vector<std::pair<std::string, std::string>> s_modStages;
+
+    s_stagesList.clear();
+    s_modStages.clear();
+
+    const int vanillaCount = (int)(sizeof(s_stages) / sizeof(s_stages[0]));
+    s_stagesList.insert(s_stagesList.end(), s_stages, s_stages + vanillaCount);
+
+#if PC_MOD
+    for (const auto& [name, def] : cr::mod::api::StageManager::instance().stages()) {
+        s_modStages.emplace_back(name, def.title.empty() ? name : def.title);
     }
-    return s_stages;
+    std::sort(s_modStages.begin(), s_modStages.end());
+#endif
+
+    for (const auto& [id, name] : s_modStages) {
+        s_stagesList.push_back({id.c_str(), name.c_str()});
+    }
+
+    if (countOut) {
+        *countOut = (int)s_stagesList.size();
+    }
+    return s_stagesList.data();
 }
 
 const char* StageName(const char* stageId) {
@@ -293,6 +377,12 @@ const char* StageName(const char* stageId) {
     for (int i = 0; i < (int)(sizeof(s_stages) / sizeof(s_stages[0])); i++) {
         if (strcmp(s_stages[i].id, stageId) == 0) return s_stages[i].name;
     }
+#if PC_MOD
+    const auto* def = cr::mod::api::StageManager::instance().findStage(stageId);
+    if (def && !def->title.empty()) {
+        return def->title.c_str();
+    }
+#endif
     return nullptr;
 }
 

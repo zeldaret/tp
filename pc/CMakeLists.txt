@@ -28,6 +28,17 @@ option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 option(CR_UI_CREACT "Build the creact React UI overlay" ON)
 
+if(CMAKE_SYSTEM_NAME MATCHES "^(Windows|Linux|Darwin)$")
+    set(_cr_modding_default ON)
+else()
+    set(_cr_modding_default OFF)
+endif()
+option(PC_MOD "Build the Augment and Petrichor modding runtime" ${_cr_modding_default})
+option(CR_AUGMENT_MANIFEST "Generate augment.bin next to the executable after every link (needs Python libclang and llvm-pdbutil)" OFF)
+if(BUILD_SWITCH OR PC_32BIT OR CMAKE_SIZEOF_VOID_P EQUAL 4 OR CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
+    set(PC_MOD OFF CACHE BOOL "Build the Augment and Petrichor modding runtime" FORCE)
+endif()
+
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
 # =============================================================================
@@ -204,6 +215,7 @@ target_include_directories(courage PRIVATE
     "${GAME_ROOT}/include"
     "${GAME_ROOT}/src"
     "${GAME_ROOT}/libs/JSystem/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/stb"
     "${GAME_ROOT}/assets/RZDP01"

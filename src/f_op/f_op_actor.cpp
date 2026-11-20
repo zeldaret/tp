@@ -19,6 +19,10 @@
 #include "c/c_dylink.h"
 #include "m_Do/m_Do_printf.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
+#endif
+
 #if DEBUG
 class print_error_check_c {
 public:
@@ -249,12 +253,33 @@ static int fopAc_Draw(void* i_this) {
         {
             fopAcM_OffCondition(actor, fopAcCnd_NODRAW_e);
 
+#if PC_MOD
+            if (cr::mod::hooks::animActorPreDraw != NULL) {
+                cr::mod::hooks::animActorPreDraw(actor);
+            }
+#endif
+
             #if DEBUG
             {
             print_error_check_c error_check(actor, print_error_check_c::sDRAW);
             #endif
 
+#if PC_MOD
+            if (cr::mod::hooks::actorPreDraw != NULL) {
+                cr::mod::hooks::actorPreDraw(actor);
+            }
+#endif
+
             ret = fpcLf_DrawMethod((leafdraw_method_class*)actor->sub_method, actor);
+
+#if PC_MOD
+            if (cr::mod::hooks::actorPostDraw != NULL) {
+                cr::mod::hooks::actorPostDraw(actor);
+            }
+            if (cr::mod::hooks::attachActorDraw != NULL) {
+                cr::mod::hooks::attachActorDraw(actor);
+            }
+#endif
 
             #if DEBUG
             }
@@ -335,7 +360,22 @@ static int fopAc_Execute(void* i_this) {
             print_error_check_c error_check(actor, print_error_check_c::sEXECUTE);
             #endif
 
+#if PC_MOD
+            if (cr::mod::hooks::actorPreExec != NULL) {
+                cr::mod::hooks::actorPreExec(actor);
+            }
+#endif
+
             ret = fpcMtd_Execute((process_method_class*)actor->sub_method, actor);
+
+#if PC_MOD
+            if (cr::mod::hooks::actorPostExec != NULL) {
+                cr::mod::hooks::actorPostExec(actor);
+            }
+            if (cr::mod::hooks::attnActorPostExec != NULL) {
+                cr::mod::hooks::attnActorPostExec(actor);
+            }
+#endif
 
             #if DEBUG
             }

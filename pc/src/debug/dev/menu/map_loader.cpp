@@ -18,35 +18,9 @@ extern "C" const char* DVDGetRoot(void);
 #include "cr/core/paths.hpp"
 
 namespace {
-int stageNameCount() {
-    int count = 0;
-    cr::dev::warptargets::Stages(&count);
-    return count;
-}
-
 struct StageName { const char* id; const char* name; };
 
 bool showSceneChanger = false;
-const StageName* stageNames = reinterpret_cast<const StageName*>(cr::dev::warptargets::Stages(nullptr));
-const int numStageNames = stageNameCount();
-
-int scanRoomCount(const char* stageId) {
-    const char* dvdRoot = DVDGetRoot();
-    char stageRoot[512];
-    snprintf(stageRoot, sizeof(stageRoot), "%s/files/res/Stage", dvdRoot);
-
-    char path[512];
-    int count = 0;
-    for (int r = 0; r < 64; r++) {
-        snprintf(path, sizeof(path), "%s/%s/R%02d_00.arc", stageRoot, stageId, r);
-        FILE* f = pc_fopen(path, "rb");
-        if (f) {
-            fclose(f);
-            count++;
-        }
-    }
-    return count;
-}
 
 } // namespace
 
@@ -103,11 +77,13 @@ void drawSceneChangerPanel(void) {
         }
         ImGui::Separator();
 
+        int numStageNames = 0;
+        const auto* stageNames = cr::dev::warptargets::Stages(&numStageNames);
+
         static char filterBuf[32] = "";
         static char selectedStage[16] = "";
         static int warpRoom = 0, warpSpawn = 0, warpLayer = -1;
         static int selectedQuickRoomNo = -1;
-        static int scannedRooms = -1;
 
         if (!selectedStage[0]) {
             bool picked = false;
@@ -126,7 +102,6 @@ void drawSceneChangerPanel(void) {
                 selectedStage[sizeof(selectedStage) - 1] = '\0';
             }
             if (selectedStage[0]) {
-                scannedRooms = scanRoomCount(selectedStage);
                 cr::dev::warptargets::Rescan(selectedStage);
             }
         }
@@ -137,7 +112,6 @@ void drawSceneChangerPanel(void) {
         ImGui::TextColored(ImVec4(0.5f,0.5f,0.5f,1), "(%d stages)", numStageNames);
         ImGui::SameLine();
         if (selectedStage[0] && ImGui::Button("Rescan")) {
-            scannedRooms = scanRoomCount(selectedStage);
             cr::dev::warptargets::Rescan(selectedStage);
         }
 
@@ -180,7 +154,6 @@ void drawSceneChangerPanel(void) {
                 selectedStage[sizeof(selectedStage) - 1] = '\0';
                 warpRoom = 0; warpSpawn = 0;
                 selectedQuickRoomNo = -1;
-                scannedRooms = scanRoomCount(id);
                 cr::dev::warptargets::Rescan(id);
             }
         }
