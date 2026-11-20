@@ -6,6 +6,7 @@
  * because JKRArchive/JKRFileLoader shared state is not thread-safe.
  */
 
+#include <algorithm>
 #include <mutex>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +14,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <vector>
 
 #include "cr/core/paths.hpp"
 #if PC_MOD
@@ -182,6 +184,13 @@ static void waitForBgThread(void* cmd) {
     }
 }
 
+static std::vector<mDoDvdThd_command_c*> s_pendingCommands;
+
+static void removePendingCommand(mDoDvdThd_command_c* cmd) {
+    s_pendingCommands.erase(std::remove(s_pendingCommands.begin(), s_pendingCommands.end(), cmd),
+                            s_pendingCommands.end());
+}
+
 // =============================================================================
 // mDoDvdThd_command_c
 // =============================================================================
@@ -280,6 +289,7 @@ mDoDvdThd_mountArchive_c::mDoDvdThd_mountArchive_c(u8 dir) : mDoDvdThd_command_c
 }
 
 mDoDvdThd_mountArchive_c::~mDoDvdThd_mountArchive_c() {
+    removePendingCommand(this);
     waitForBgThread(this);
 }
 
@@ -298,7 +308,7 @@ mDoDvdThd_mountArchive_c* mDoDvdThd_mountArchive_c::create(const char* path, uns
         printf("[mDoDvdThd] WARNING: Could not mount: %s\n", path);
     }
 
-    cmd->mIsDone = true;
+    s_pendingCommands.push_back(cmd);
     return cmd;
 }
 
@@ -404,3 +414,11 @@ void mDoDvdThd::create(s32 prio) {
 }
 
 void mDoDvdThd::suspend() {}
+
+void mDoDvdThd::completePending() {
+    std::vector<mDoDvdThd_command_c*> ready;
+    ready.swap(s_pendingCommands);
+    for (mDoDvdThd_command_c* cmd : ready) {
+        cmd->execute();
+    }
+}

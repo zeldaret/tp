@@ -900,6 +900,10 @@ void tp_frame(void) {
     }
     #endif
 
+#if PLATFORM_PC
+    mDoDvdThd::completePending();
+#endif
+
     { ZONE_NAMED("GameExecute"); fapGm_Execute(); }
 
     #if DEBUG

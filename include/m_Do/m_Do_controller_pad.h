@@ -3,6 +3,9 @@
 
 #include "JSystem/JUtility/JUTGamePad.h"
 #include "SSystem/SComponent/c_API_controller_pad.h"
+#if PLATFORM_PC
+#include "d/d_meter2_info.h"
+#endif
 
 #if PLATFORM_PC
 #include "cr/input/dpad.hpp"
@@ -25,7 +28,7 @@ public:
     static u32 getTrigLockL(u32 pad) { return getCpadInfo(pad).mTrigLockL; }
     static u32 getTrigLockR(u32 pad) { return getCpadInfo(pad).mTrigLockR; }
 #if PLATFORM_PC
-    #define DPAD_MDO(x) (cr::input::dpad::isEnabled() && cr::input::dpad::isHeld(x)) 
+    #define DPAD_MDO(x) (dMeter2Info_getPauseStatus() != 0 && cr::input::dpad::isEnabled() && cr::input::dpad::isHeld(x))
     static u32 getTrigUp(u32 pad) { return (getTrig(pad) & PAD_BUTTON_UP)       || DPAD_MDO(cr::input::dpad::DPAD_UP);    }
     static u32 getTrigDown(u32 pad) { return (getTrig(pad) & PAD_BUTTON_DOWN)   || DPAD_MDO(cr::input::dpad::DPAD_DOWN);  }
     static u32 getTrigLeft(u32 pad) { return (getTrig(pad) & PAD_BUTTON_LEFT)   || DPAD_MDO(cr::input::dpad::DPAD_LEFT);  }
