@@ -50,6 +50,9 @@ CPMAddPackage(
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
     GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
 )
+if(BUILD_SWITCH)
+    target_compile_definitions(Reservoir PRIVATE _GNU_SOURCE)
+endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
@@ -214,7 +217,7 @@ if(CR_UI_CREACT)
         CPMAddPackage(
             NAME miniz
             GITHUB_REPOSITORY richgel999/miniz
-            VERSION 3.0.2
+            GIT_TAG 3.0.2
             OPTIONS
                 "BUILD_EXAMPLES OFF"
                 "BUILD_FUZZERS OFF"
