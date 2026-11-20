@@ -24,6 +24,7 @@ CR_FILENAME_LOGGER();
 #include "cr/cr.hpp"
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
+#include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/debug/dev/save_states.hpp"
@@ -89,6 +90,13 @@ void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platf
     rfRendererShutdown();
 }
 
+void failStartup(cr::platform::IPlatform& platform, const std::string& message) {
+    LOG_ERROR("{}", message.c_str());
+    platform.ShowSimpleMessageBox(cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+                                  "Courage Reborn could not start", message.c_str(), nullptr);
+    exit(1);
+}
+
 #if PLATFORM_ANDROID
 extern "C" int SDL_main(int argc, char* argv[]);
 int SDL_main(int argc, char* argv[]) {
@@ -106,7 +114,7 @@ int main(int argc, char* argv[]) {
 
     LOG_INFO("Starting Courage Reborn...");
 
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(__SWITCH__)
     spdlog::set_level(spdlog::level::debug);
 #endif
 
@@ -132,6 +140,9 @@ int main(int argc, char* argv[]) {
 
     if (!cr::assets::setup(config.disc_location)) {
         LOG_ERROR("Asset setup failed.");
+        if (!cr::assets::failureReason().empty()) {
+            failStartup(*platform, cr::assets::failureReason());
+        }
         exit(1);
     }
 
@@ -139,15 +150,13 @@ int main(int argc, char* argv[]) {
     DVDSetRoot(gameData.c_str());
 
     if (!cr::game::Init(gameData)) {
-        LOG_ERROR("Could not determine which version of the game is installed.");
-        exit(1);
+        failStartup(*platform, "Could not determine which version of the game is installed in\n" + gameData);
     }
 
     cr::game::ApplyLanguage();
 
     if (!cr::dol::init(gameData.c_str())) {
-        LOG_INFO("DOL assets failed to initialize..?");
-        exit(1);
+        failStartup(*platform, "Loading main.dol from the game data failed.");
     }
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
@@ -156,7 +165,7 @@ int main(int argc, char* argv[]) {
 
 	rfRendererSetClipDepthRemapEnabled(1);
 	if (!rfRendererInit(&rfConfig)) {
-		exit(1);
+		failStartup(*platform, "The renderer failed to start.");
 	}
 
     cr::input::Initialize();
