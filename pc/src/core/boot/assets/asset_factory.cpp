@@ -1,6 +1,8 @@
 #include "cr/boot/assets/asset_factory.hpp"
 
-#if PLATFORM_ANDROID
+#if defined(__SWITCH__)
+#include "cr/boot/assets/impl/asset_source_switch.hpp"
+#elif PLATFORM_ANDROID
 #include "cr/boot/assets/impl/asset_source_android.hpp"
 #elif PLATFORM_IOS
 #include "cr/boot/assets/impl/asset_source_ios.hpp"
@@ -10,7 +12,9 @@
 
 namespace cr::boot::assets {
     std::unique_ptr<IAssetSource> CreateAssetSource(cr::platform::IPlatform& platform) {
-#if PLATFORM_ANDROID
+#if defined(__SWITCH__)
+        return std::make_unique<impl::AssetSourceSwitch>(platform);
+#elif PLATFORM_ANDROID
         return std::make_unique<impl::AssetSourceAndroid>(platform);
 #elif PLATFORM_IOS
         return std::make_unique<impl::AssetSourceIOS>(platform);
