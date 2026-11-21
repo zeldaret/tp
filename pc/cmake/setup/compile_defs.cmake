@@ -26,7 +26,7 @@ target_compile_definitions(courage PRIVATE
 
 if(WIN32)
     target_compile_definitions(courage PRIVATE CR_PLATFORM_WINDOWS=1)
-else()
+elseif(NOT BUILD_SWITCH)
     target_compile_definitions(courage PRIVATE CR_PLATFORM_POSIX=1)
     if(APPLE)
         target_compile_definitions(courage PRIVATE CR_PLATFORM_APPLE=1)

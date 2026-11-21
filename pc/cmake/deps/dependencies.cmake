@@ -83,7 +83,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/siphon")
 
-if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$" AND NOT BUILD_SWITCH)
     find_package(SDL3 CONFIG QUIET)
 endif()
 
@@ -94,7 +94,7 @@ if(APPLE)
     endif()
 endif()
 
-if(NOT SDL3_FOUND)
+if(NOT SDL3_FOUND AND NOT BUILD_SWITCH)
     message(STATUS "SDL3 not found via find_package; fetching it locally (via CPM).")
     if(CMAKE_SYSTEM_NAME STREQUAL "Android")
         CPMAddPackage(
@@ -149,6 +149,10 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$" AND NOT BUILD_SWITCH)
     set(RAINFALL_INCLUDE_EXTRAS ON CACHE BOOL "" FORCE)
     set(RAINFALL_EXTRAS_DISCORD_RPC ON CACHE BOOL "" FORCE)
     set(CR_DISCORD_RPC ON)
+endif()
+
+if(BUILD_SWITCH)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/uam-nx" "${CMAKE_BINARY_DIR}/uam-nx")
 endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")

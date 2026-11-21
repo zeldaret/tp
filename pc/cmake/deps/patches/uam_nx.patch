@@ -1,0 +1,221 @@
+diff --git a/source/compiler_iface.cpp b/source/compiler_iface.cpp
+index 7ce5809..d529bd7 100644
+--- a/source/compiler_iface.cpp
++++ b/source/compiler_iface.cpp
+@@ -1,7 +1,35 @@
+ #include "compiler_iface.h"
+ 
++#include <mutex>
++
+ namespace
+ {
++	std::mutex s_glslFrontendMutex;
++	bool s_glslFrontendInitialized = false;
++	int s_glslFrontendUsers = 0;
++
++	void acquireGlslFrontend()
++	{
++		std::lock_guard<std::mutex> lock(s_glslFrontendMutex);
++		if (!s_glslFrontendInitialized)
++		{
++			glsl_frontend_init();
++			s_glslFrontendInitialized = true;
++		}
++		++s_glslFrontendUsers;
++	}
++
++	void releaseGlslFrontend()
++	{
++		std::lock_guard<std::mutex> lock(s_glslFrontendMutex);
++		// Mesa's standalone frontend keeps a static gl_context and global GLSL
++		// type/builtin tables. glsl_frontend_exit() tears those down; calling it
++		// after every DekoCompiler instance leaves the next compile inside
++		// _mesa_glsl_compile_shader/create_builtins with null glsl_type pointers.
++		if (s_glslFrontendUsers > 0)
++			--s_glslFrontendUsers;
++	}
++
+ 	constexpr unsigned s_shaderStartOffset = 0x80 - sizeof(NvShaderHeader);
+ 
+ 	template <typename T>
+@@ -278,7 +306,7 @@ DekoCompiler::DekoCompiler(pipeline_stage stage, int optLevel) :
+ 
+ 	m_info.assignSlots = nvc0_program_assign_varying_slots;
+ 
+-	glsl_frontend_init();
++	acquireGlslFrontend();
+ }
+ 
+ DekoCompiler::~DekoCompiler()
+@@ -286,7 +314,7 @@ DekoCompiler::~DekoCompiler()
+ 	if (m_glsl)
+ 		glsl_program_free(m_glsl);
+ 
+-	glsl_frontend_exit();
++	releaseGlslFrontend();
+ }
+ 
+ bool DekoCompiler::CompileGlsl(const char* glsl)
+@@ -427,7 +455,9 @@ void DekoCompiler::GenerateHeaders()
+ 				m_nvsh.SetImapSysval(NvSysval_PositionY);
+ 			}
+ 
+-			// For simplicity and convenience's sake, let's assume gl_FragCoord.w will always be read.
++			// Always request PositionZ/W. Fog and Z-texture read gl_FragCoord.z; without
++			// PositionZ in the IMAP, Tegra leaves .z undefined (emulators often still fill it).
++			m_nvsh.SetImapSysval(NvSysval_PositionZ);
+ 			m_nvsh.SetImapSysval(NvSysval_PositionW);
+ 
+ 			// Generate output map (Omap)
+@@ -622,41 +652,89 @@ void DekoCompiler::GenerateHeaders()
+ 	}
+ }
+ 
+-void DekoCompiler::OutputDksh(const char* dkshFile)
++namespace
+ {
+-	DkshHeader hdr = {};
+-	hdr.magic        = DKSH_MAGIC;
+-	hdr.header_sz    = sizeof(DkshHeader);
+-	hdr.control_sz   = Align256(sizeof(DkshHeader) + sizeof(DkshProgramHeader));
+-	hdr.code_sz      = Align256((m_stage != pipeline_stage_compute ? 0x80 : 0x00) + m_codeSize) + Align256(m_dataSize);
+-	hdr.programs_off = sizeof(DkshHeader);
+-	hdr.num_programs = 1;
+-
+-	FILE* f = fopen(dkshFile, "wb");
+-	if (f)
++	size_t CalcDkshSize(pipeline_stage stage, uint32_t codeSize, uint32_t dataSize)
+ 	{
+-		fwrite(&hdr, 1, sizeof(hdr), f);
+-		fwrite(&m_dkph, 1, sizeof(m_dkph), f);
+-		FileAlign256(f);
++		size_t controlSize = Align256(sizeof(DkshHeader) + sizeof(DkshProgramHeader));
++		size_t codeSection = Align256((stage != pipeline_stage_compute ? 0x80 : 0x00) + codeSize) + Align256(dataSize);
++		return controlSize + codeSection;
++	}
+ 
+-		if (m_stage != pipeline_stage_compute)
++	uint8_t* WriteDkshToBuffer(uint8_t* dst, pipeline_stage stage, const DkshProgramHeader& dkph,
++		const NvShaderHeader& nvsh, const void* code, uint32_t codeSize, const void* data, uint32_t dataSize)
++	{
++		DkshHeader hdr = {};
++		hdr.magic        = DKSH_MAGIC;
++		hdr.header_sz    = sizeof(DkshHeader);
++		hdr.control_sz   = Align256(sizeof(DkshHeader) + sizeof(DkshProgramHeader));
++		hdr.code_sz      = Align256((stage != pipeline_stage_compute ? 0x80 : 0x00) + codeSize) + Align256(dataSize);
++		hdr.programs_off = sizeof(DkshHeader);
++		hdr.num_programs = 1;
++
++		memcpy(dst, &hdr, sizeof(hdr));
++		dst += sizeof(hdr);
++		memcpy(dst, &dkph, sizeof(dkph));
++		dst += sizeof(dkph);
++		dst += Align256(sizeof(hdr) + sizeof(dkph)) - (sizeof(hdr) + sizeof(dkph));
++
++		if (stage != pipeline_stage_compute)
+ 		{
+ 			static const char s_padding[s_shaderStartOffset] = "lol nvidia why did you make us waste space here";
+-			fwrite(s_padding, 1, sizeof(s_padding), f);
+-			fwrite(&m_nvsh, 1, sizeof(m_nvsh), f);
++			memcpy(dst, s_padding, sizeof(s_padding));
++			dst += sizeof(s_padding);
++			memcpy(dst, &nvsh, sizeof(nvsh));
++			dst += sizeof(nvsh);
+ 		}
+ 
+-		fwrite(m_code, 1, m_codeSize, f);
+-		FileAlign256(f);
++		memcpy(dst, code, codeSize);
++		dst += codeSize;
++		dst += Align256((stage != pipeline_stage_compute ? 0x80 : 0x00) + codeSize) - ((stage != pipeline_stage_compute ? 0x80 : 0x00) + codeSize);
+ 
+-		if (m_dataSize)
++		if (dataSize)
+ 		{
+-			fwrite(m_data, 1, m_dataSize, f);
+-			FileAlign256(f);
++			memcpy(dst, data, dataSize);
++			dst += dataSize;
++			dst += Align256(dataSize) - dataSize;
+ 		}
+ 
++		return dst;
++	}
++}
++
++void DekoCompiler::OutputDksh(const char* dkshFile)
++{
++	size_t totalSize = CalcDkshSize(m_stage, m_codeSize, m_dataSize);
++	uint8_t* buffer = (uint8_t*)malloc(totalSize);
++	if (!buffer)
++		return;
++
++	WriteDkshToBuffer(buffer, m_stage, m_dkph, m_nvsh, m_code, m_codeSize, m_data, m_dataSize);
++
++	FILE* f = fopen(dkshFile, "wb");
++	if (f)
++	{
++		fwrite(buffer, 1, totalSize, f);
+ 		fclose(f);
+ 	}
++
++	free(buffer);
++}
++
++bool DekoCompiler::OutputDkshToMemory(void** outData, size_t* outSize)
++{
++	if (!outData || !outSize)
++		return false;
++
++	size_t totalSize = CalcDkshSize(m_stage, m_codeSize, m_dataSize);
++	uint8_t* buffer = (uint8_t*)malloc(totalSize);
++	if (!buffer)
++		return false;
++
++	WriteDkshToBuffer(buffer, m_stage, m_dkph, m_nvsh, m_code, m_codeSize, m_data, m_dataSize);
++	*outData = buffer;
++	*outSize = totalSize;
++	return true;
+ }
+ 
+ void DekoCompiler::OutputRawCode(const char* rawFile)
+diff --git a/source/compiler_iface.h b/source/compiler_iface.h
+index 63e1042..2e7886d 100644
+--- a/source/compiler_iface.h
++++ b/source/compiler_iface.h
+@@ -39,6 +39,7 @@ public:
+ 
+ 	bool CompileGlsl(const char* glsl);
+ 	void OutputDksh(const char* dkshFile);
++	bool OutputDkshToMemory(void** outData, size_t* outSize);
+ 	void OutputRawCode(const char* rawFile);
+ 	void OutputTgsi(const char* tgsiFile);
+ };
+diff --git a/source/glsl_frontend.cpp b/source/glsl_frontend.cpp
+index 5e940ca..c41ef86 100644
+--- a/source/glsl_frontend.cpp
++++ b/source/glsl_frontend.cpp
+@@ -328,16 +328,23 @@ initialize_context(struct gl_context *ctx, gl_api api)
+ }
+ 
+ static struct gl_context gl_ctx;
++static bool gl_ctx_initialized = false;
+ 
+ void glsl_frontend_init()
+ {
++	if (gl_ctx_initialized)
++		return;
+ 	initialize_context(&gl_ctx, API_OPENGL_CORE);
++	gl_ctx_initialized = true;
+ }
+ 
+ void glsl_frontend_exit()
+ {
++	if (!gl_ctx_initialized)
++		return;
+ 	_mesa_glsl_release_types();
+ 	_mesa_glsl_release_builtin_functions();
++	gl_ctx_initialized = false;
+ }
+ 
+ // Prototypes for translation functions

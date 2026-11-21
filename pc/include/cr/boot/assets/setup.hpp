@@ -36,6 +36,8 @@ namespace cr::assets {
     InstallError install(const std::string& isoPath, const InstallReport& report);
 
     bool installWithDialogs(const std::string& disc_location);
+
+    const std::string& failureReason();
 }
 
 namespace cr::boot::assets {
