@@ -17,6 +17,9 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_desktop\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
 
 if(NOT CR_UI_CREACT)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
@@ -25,11 +28,19 @@ endif()
 set(CR_PLATFORM_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/impl")
 set(CR_ASSET_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl")
 
-list(APPEND PORT_SOURCES
-    "${CR_PLATFORM_IMPL_DIR}/platform_desktop.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+if(NOT BUILD_SWITCH)
+    list(APPEND PORT_SOURCES
+        "${CR_PLATFORM_IMPL_DIR}/platform_desktop.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Android")
+if(BUILD_SWITCH)
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/sdl\\.cpp$")
+    list(APPEND PORT_SOURCES
+        "${CR_PLATFORM_IMPL_DIR}/platform_switch.cpp"
+        "${CR_ASSET_IMPL_DIR}/asset_source_switch.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/core/input/platform/switch.cpp")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
         "${CR_PLATFORM_IMPL_DIR}/platform_android.cpp"

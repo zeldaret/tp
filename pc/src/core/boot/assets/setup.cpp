@@ -22,6 +22,9 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 CR_FILENAME_LOGGER();
 
@@ -201,7 +204,7 @@ bool restoreFromMaster(const std::filesystem::path& dir) {
 }
 
 void saveMaster(const std::filesystem::path& dir) {
-#if PLATFORM_IOS || PLATFORM_ANDROID
+#if PLATFORM_IOS || PLATFORM_ANDROID || defined(__SWITCH__)
     (void)dir;
 #else
     const auto master = masterDir();
@@ -214,19 +217,13 @@ void saveMaster(const std::filesystem::path& dir) {
 #endif
 }
 
-bool runGCESFA(const std::filesystem::path& dir) {
-    gcesfa::setLogger(gcesfaLog);
-    gcesfa::RegisterDefaultFormats(cr::assets::registry);
+std::string setupFailure;
 
-    cr::assets::RegisterDat(cr::assets::registry);
+std::string conversionFailedMessage(const std::filesystem::path& dir) {
+    return "Converting the game assets in\n" + dir.string() + "\nfailed. See the log for details.";
+}
 
-    gcesfa::search::SearchConfig searchConfig;
-    searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
-        return {false, ""};
-    };
-
-    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
-
+bool swapCatalog(const std::filesystem::path& dir, const std::vector<esfa::interface::AssetMeta>& catalog) {
     try {
         gcesfa::SwapAssets(cr::assets::registry, dir, catalog);
         return true;
@@ -242,6 +239,41 @@ bool runGCESFA(const std::filesystem::path& dir) {
             progress.failedOn.empty() ? "<unknown>" : progress.failedOn.string());
         return false;
     }
+}
+
+bool runGCESFA(const std::filesystem::path& dir, cr::boot::assets::IAssetSource& source) {
+    gcesfa::setLogger(gcesfaLog);
+    gcesfa::RegisterDefaultFormats(cr::assets::registry);
+
+    cr::assets::RegisterDat(cr::assets::registry);
+
+    if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::Complete) {
+        return true;
+    }
+
+    source.ShowConversionProgress(0, 0);
+
+    gcesfa::search::SearchConfig searchConfig;
+    searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
+        return {false, ""};
+    };
+
+    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
+
+    std::atomic<bool> swapping = true;
+    std::thread progressReporter([&source, &swapping, total = catalog.size()]() {
+        while (swapping) {
+            source.ShowConversionProgress(gcesfa::ProgressTracker::Instance().GetProgress().processed, total);
+            std::this_thread::sleep_for(std::chrono::milliseconds(250));
+        }
+    });
+
+    const bool swapped = swapCatalog(dir, catalog);
+
+    swapping = false;
+    progressReporter.join();
+    source.HideConversionProgress();
+    return swapped;
 }
 
 } // namespace
@@ -305,6 +337,10 @@ bool cr::boot::assets::IsValidDiscImage(const char* path) {
     return false;
 }
 
+const std::string& cr::assets::failureReason() {
+    return setupFailure;
+}
+
 bool cr::assets::setup(const std::string& disc_location) {
     cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
     if (!platform) {
@@ -329,7 +365,10 @@ bool cr::assets::setup(const std::string& disc_location) {
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {
             LOG_INFO("Game data found at: {}", extractRoot.string());
-            if (!runGCESFA(extractRoot)) return false;
+            if (!runGCESFA(extractRoot, *source)) {
+                setupFailure = conversionFailedMessage(extractRoot);
+                return false;
+            }
             writeSwapSchema(extractRoot);
             Config::WriteConfig();
             return true;
@@ -344,13 +383,19 @@ bool cr::assets::setup(const std::string& disc_location) {
         if (ec) {
             LOG_ERROR("Failed to remove stale game data at {}: {}",
                       extractRoot.string(), ec.message());
+            setupFailure = "The game data in\n" + extractRoot.string() +
+                "\nis damaged (an earlier asset conversion did not finish) and could not be removed.\n\n"
+                "Delete that folder, copy in a fresh unconverted game_data, then start again.";
             return false;
         }
     }
 
     if (restoreFromMaster(extractRoot)) {
         LOG_INFO("Game data found at: {}", extractRoot.string());
-        if (!runGCESFA(extractRoot)) return false;
+        if (!runGCESFA(extractRoot, *source)) {
+            setupFailure = conversionFailedMessage(extractRoot);
+            return false;
+        }
         writeSwapSchema(extractRoot);
         Config::WriteConfig();
         return true;
@@ -363,16 +408,19 @@ bool cr::assets::setup(const std::string& disc_location) {
         }
     } else if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
         LOG_INFO("Invalid disc location: {}", isoPath);
+        setupFailure = "'" + isoPath + "' is not a valid Twilight Princess disc image.";
         return false;
     }
 
     if (!siphonExtract(isoPath.c_str(), extractRoot.string(), *platform)) {
+        setupFailure = "Extracting the disc image failed:\n" + isoPath;
         return false;
     }
 
     saveMaster(extractRoot);
 
-    if (!runGCESFA(extractRoot)) {
+    if (!runGCESFA(extractRoot, *source)) {
+        setupFailure = conversionFailedMessage(extractRoot);
         return false;
     }
 

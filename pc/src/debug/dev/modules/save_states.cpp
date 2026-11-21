@@ -3,7 +3,9 @@
 #include <stdlib.h>
 
 #include "rainfall/dev/console.h"
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
 #include "imgui.h"
+#endif
 
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_alink.h"
@@ -172,6 +174,7 @@ void cmdSaveState(int argc, const char** argv) {
 }
 
 namespace cr::dev::savestates {
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
 void drawPanel(void) {
     if (!showSaveStates) return;
 
@@ -238,13 +241,17 @@ void drawPanel(void) {
     ImGui::End();
 }
 
+#endif
+
 PendingCameraRestore getPendingCamRestore() {
     return pendingCameraRestore;
 }
 
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
 void drawMenuItem(void) {
     ImGui::MenuItem("Save States", nullptr, &showSaveStates);
 }
+#endif
 
 void loadFromDisk(void) {
     const std::string& dir = Paths::GetUserDir().string();
