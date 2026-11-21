@@ -12,7 +12,7 @@ if(NOT NX_ELF2NRO_EXE OR NOT NX_NACPTOOL_EXE)
     message(FATAL_ERROR "elf2nro and nacptool were not found in ${DEVKITPRO}/tools/bin (devkitPro switch-tools).")
 endif()
 
-set(SWITCH_NRO_AUTHOR "Linifadomra" CACHE STRING "Author shown in the homebrew menu")
+set(SWITCH_NRO_AUTHOR "Linifadomra")
 set(SWITCH_NACP "${CMAKE_CURRENT_BINARY_DIR}/CourageReborn.nacp")
 set(SWITCH_NRO "${CMAKE_CURRENT_BINARY_DIR}/CourageReborn.nro")
 
