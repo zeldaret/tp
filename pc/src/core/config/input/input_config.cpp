@@ -4,7 +4,9 @@
 #include "rainfall/input/local_source.hpp"
 
 #include <rainfall/input/backend/input_backend.h>
+#ifndef __SWITCH__
 #include <SDL3/SDL_hints.h>
+#endif
 
 #include <cstdio>
 
@@ -108,7 +110,9 @@ void InputConfig::resetDefaults() {
 void InputConfig::registerWithRainfall() const {
     rfInputSetMouseModeEnabled(mouse_mode);
 
+#ifndef __SWITCH__
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background_input ? "1" : "0");
+#endif
 
     for (int ch = 0; ch < RF_INPUT_MAX_GAMEPADS; ch++) {
         rainfall::pad::LocalSource* src = rainfall::pad::GetLocalSource(ch);

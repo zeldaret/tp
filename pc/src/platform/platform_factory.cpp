@@ -1,6 +1,8 @@
 #include "cr/platform/platform_factory.hpp"
 
-#if PLATFORM_ANDROID
+#if defined(__SWITCH__)
+#include "cr/platform/impl/platform_switch.hpp"
+#elif PLATFORM_ANDROID
 #include "cr/platform/impl/platform_android.hpp"
 #elif PLATFORM_IOS
 #include "cr/platform/impl/platform_ios.hpp"
@@ -16,7 +18,9 @@
 
 namespace cr::platform {
     std::unique_ptr<cr::platform::IPlatform> CreatePlatform() {
-#if PLATFORM_ANDROID
+#if defined(__SWITCH__)
+        return std::make_unique<cr::platform::impl::PlatformSwitch>();
+#elif PLATFORM_ANDROID
         return std::make_unique<cr::platform::impl::PlatformAndroid>();
 #elif PLATFORM_IOS
         return std::make_unique<cr::platform::impl::PlatformIOS>();

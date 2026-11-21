@@ -70,7 +70,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/siphon")
 
-if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$" AND NOT BUILD_SWITCH)
     find_package(SDL3 CONFIG QUIET)
 endif()
 
@@ -81,7 +81,7 @@ if(APPLE)
     endif()
 endif()
 
-if(NOT SDL3_FOUND)
+if(NOT SDL3_FOUND AND NOT BUILD_SWITCH)
     message(STATUS "SDL3 not found via find_package; fetching it locally (via CPM).")
     if(CMAKE_SYSTEM_NAME STREQUAL "Android")
         CPMAddPackage(
@@ -130,6 +130,10 @@ option(COURAGE_DEV_MENU "Enable ImGui dev menu" ON)
 if(COURAGE_DEV_MENU)
     set(RAINFALL_DEV_MODE ON CACHE BOOL "" FORCE)
     set(RAINFALL_DEV_IMGUI ON CACHE BOOL "" FORCE)
+endif()
+
+if(BUILD_SWITCH)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/uam-nx" "${CMAKE_BINARY_DIR}/uam-nx")
 endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall")
