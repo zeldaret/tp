@@ -215,6 +215,7 @@ if(CR_UI_CREACT)
             NAME miniz
             GITHUB_REPOSITORY richgel999/miniz
             VERSION 3.0.2
+            GIT_TAG 3.0.2
             OPTIONS
                 "BUILD_EXAMPLES OFF"
                 "BUILD_FUZZERS OFF"
