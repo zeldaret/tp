@@ -304,10 +304,13 @@ services:
           -DBUILD_SWITCH=ON \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+          -DCR_BUILD_CREACT_UI=OFF \
         && cmake --build /build/switch --target courage_nro -j"$(nproc)" \
         && mkdir -p /out /symbols \
         && cp /build/switch/CourageReborn.nro /out/ \
-        && cp /build/switch/CourageReborn.elf /symbols/
+        && cp /build/switch/CourageReborn.elf /symbols/ \
+        && rm -rf /out/ui \
+        && cp -r /build/switch/ui /out/ui
     volumes:
       - ..:/src
       - cpm-cache:/cpm-cache
