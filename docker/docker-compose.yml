@@ -298,14 +298,15 @@ services:
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
         && cmake --build /build/switch --target courage_nro -j"$(nproc)" \
-        && mkdir -p /out \
+        && mkdir -p /out /symbols \
         && cp /build/switch/CourageReborn.nro /out/ \
-        && cp /build/switch/CourageReborn.elf /out/
+        && cp /build/switch/CourageReborn.elf /symbols/
     volumes:
       - ..:/src
       - cpm-cache:/cpm-cache
       - build-switch:/build/switch
       - ./out/switch:/out
+      - ./out/switch-symbols:/symbols
 
 volumes:
   cpm-cache:
