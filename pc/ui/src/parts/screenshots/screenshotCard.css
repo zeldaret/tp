@@ -1,0 +1,26 @@
+.screenshotCard {
+  position: absolute;
+  display: flex;
+}
+
+.screenshotCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.screenshotCardImage {
+  border-radius: 4px;
+}
+
+.screenshotCardCaption {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.screenshotCardCaptionOn {
+  color: #fbf3dc;
+}

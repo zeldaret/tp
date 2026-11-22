@@ -1,0 +1,36 @@
+import type { TScreenshot, TScreenshotsLayout } from "@/types/screenshots";
+import { useUiScale } from "@/hooks";
+import { strokeWidth } from "@/engine/boxes";
+import { screenshotCaption } from "@/utils/screenshots/screenshotCaption";
+import { screenshotSource } from "@/utils/screenshots/screenshotSource";
+import "./screenshotViewer.css";
+
+export interface IScreenshotViewerProps {
+  layout: TScreenshotsLayout;
+  screenshot: TScreenshot;
+  position: number;
+  total: number;
+  onClose: () => void;
+}
+
+export function ScreenshotViewer({ layout, screenshot, position, total, onClose }: IScreenshotViewerProps) {
+  const { scale } = useUiScale();
+  const { viewer, viewerCaption, captionFont } = layout;
+
+  return (
+    <>
+      <box
+        className="screenshotViewer"
+        style={{ left: viewer.left, top: viewer.top, width: viewer.width, height: viewer.height, borderWidth: strokeWidth(scale, 1.5) }}
+        onClick={onClose}
+      >
+        <image key={screenshot.file} className="screenshotViewerImage" src={screenshotSource(screenshot.file)} style={{ width: viewer.width, height: viewer.height }} />
+      </box>
+      <box className="screenshotViewerCaption" style={{ left: viewerCaption.left, top: viewerCaption.top, width: viewerCaption.width, height: viewerCaption.height }}>
+        <text className="screenshotViewerText" style={{ fontSize: captionFont }}>
+          {screenshotCaption(screenshot, position, total)}
+        </text>
+      </box>
+    </>
+  );
+}
