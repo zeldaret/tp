@@ -209,6 +209,7 @@ services:
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DPC_MOD=ON \
         && cmake --build /build/ios-cross --target courage -j$$(nproc) \
         && APP=/build/ios-cross/CourageReborn.app \
         && if [ -n "$${CR_RUN_NUMBER:-}" ]; then python3 -c "import plistlib,os;p=\"$$APP/Info.plist\";d=plistlib.load(open(p,\"rb\"));d[\"CFBundleShortVersionString\"]=d[\"CFBundleShortVersionString\"]+\".\"+os.environ[\"CR_RUN_NUMBER\"];d[\"CFBundleVersion\"]=os.environ[\"CR_RUN_NUMBER\"];plistlib.dump(d,open(p,\"wb\"))" ; fi \
