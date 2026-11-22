@@ -1,12 +1,14 @@
+import type { ReactNode } from "react";
 import { useGameVersion, useUiScale } from "@/hooks";
 import "./pageHint.css";
 
 export interface IPageHintProps {
   text: string;
   delay?: number;
+  aside?: ReactNode;
 }
 
-export function PageHint({ text, delay = 0 }: IPageHintProps) {
+export function PageHint({ text, delay = 0, aside }: IPageHintProps) {
   const { px } = useUiScale();
   const version = useGameVersion();
   const gutter = px(96);
@@ -20,9 +22,12 @@ export function PageHint({ text, delay = 0 }: IPageHintProps) {
           {text}
         </text>
       </box>
-      <text className="pageHintVersion" style={{ fontSize: px(17), marginRight: gutter }}>
-        {version}
-      </text>
+      <box className="pageHintRight" style={{ paddingRight: gutter }}>
+        {aside}
+        <text className="pageHintVersion" style={{ fontSize: px(17) }}>
+          {version}
+        </text>
+      </box>
     </box>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { EDispatchType, EStartMode } from "@/types/bridge";
 import { EMenuItem } from "@/types/mainMenu";
 import { ERoute } from "@/types/router";
-import type { TMenuActions, TMenuEntry } from "@/types/mainMenu";
+import type { TMenuActions, TMenuEntry, TMenuPreferences } from "@/types/mainMenu";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useUiSound } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
@@ -12,7 +12,7 @@ const pressMS = 300;
 
 //TODO could be better
 
-export function useMenuActions(openMore: () => void): TMenuActions {
+export function useMenuActions(openMore: () => void, preferences: TMenuPreferences): TMenuActions {
   const bridge = useAppBridge();
   const router = useRouter();
   const sound = useUiSound();
@@ -64,6 +64,14 @@ export function useMenuActions(openMore: () => void): TMenuActions {
         return;
       case EMenuItem.Updates:
         sound.click();
+        return;
+      case EMenuItem.Music:
+        sound.click();
+        preferences.toggleMusic();
+        return;
+      case EMenuItem.Backdrop:
+        sound.click();
+        preferences.toggleScreenshots();
         return;
     }
   };
