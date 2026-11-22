@@ -35,6 +35,10 @@ option(CR_UI_CREACT "Build the creact React UI overlay" ON)
 
 option(PC_MOD "Build the Augment and Petrichor modding runtime" ON)
 option(CR_AUGMENT_MANIFEST "Generate augment.bin next to the executable after every link (needs Python libclang and llvm-pdbutil)" OFF)
+if(BUILD_SWITCH)
+    set(CR_UI_CREACT OFF CACHE BOOL "Build the creact React UI overlay" FORCE)
+    set(PC_MOD OFF CACHE BOOL "Build the Augment and Petrichor modding runtime" FORCE)
+endif()
 
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
