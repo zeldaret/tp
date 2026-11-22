@@ -25,6 +25,7 @@ export enum EDispatchType {
   ModMove = "mod/move",
   ModsRescan = "mods/rescan",
   ScreenshotDelete = "screenshot/delete",
+  ScreenshotMenu = "screenshot/menu",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
@@ -143,6 +144,7 @@ export type TCommand =
   | { type: EDispatchType.ModMove; id: string; index: number }
   | { type: EDispatchType.ModsRescan }
   | { type: EDispatchType.ScreenshotDelete; file: string }
+  | { type: EDispatchType.ScreenshotMenu; file: string; inMenu: boolean }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }

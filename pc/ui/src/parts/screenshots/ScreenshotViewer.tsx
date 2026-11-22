@@ -1,6 +1,7 @@
 import type { TScreenshot, TScreenshotsLayout } from "@/types/screenshots";
 import { useUiScale } from "@/hooks";
 import { strokeWidth } from "@/engine/boxes";
+import { PictureIcon } from "@/components/icons/PictureIcon";
 import { screenshotCaption } from "@/utils/screenshots/screenshotCaption";
 import { screenshotSource } from "@/utils/screenshots/screenshotSource";
 import "./screenshotViewer.css";
@@ -11,11 +12,13 @@ export interface IScreenshotViewerProps {
   position: number;
   total: number;
   onClose: () => void;
+  onToggleInMenu: () => void;
 }
 
-export function ScreenshotViewer({ layout, screenshot, position, total, onClose }: IScreenshotViewerProps) {
+export function ScreenshotViewer({ layout, screenshot, position, total, onClose, onToggleInMenu }: IScreenshotViewerProps) {
   const { scale } = useUiScale();
-  const { viewer, viewerCaption, captionFont } = layout;
+  const { viewer, viewerCaption, captionFont, markerSize } = layout;
+  const toggleColor = screenshot.inMenu ? "#efe6cc" : "rgba(239, 230, 204, 0.55)";
 
   return (
     <>
@@ -30,6 +33,19 @@ export function ScreenshotViewer({ layout, screenshot, position, total, onClose 
         <text className="screenshotViewerText" style={{ fontSize: captionFont }}>
           {screenshotCaption(screenshot, position, total)}
         </text>
+        <box
+          className="screenshotViewerToggle"
+          style={{ right: viewerCaption.width - viewer.left - viewer.width + viewerCaption.left, height: viewerCaption.height }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleInMenu();
+          }}
+        >
+          <PictureIcon size={markerSize} color={toggleColor} off={!screenshot.inMenu} />
+          <text className="screenshotViewerText" style={{ fontSize: captionFont, color: toggleColor, marginLeft: Math.round(markerSize * 0.3) }}>
+            {screenshot.inMenu ? "In Menu Background" : "Not in Menu Background"}
+          </text>
+        </box>
       </box>
     </>
   );

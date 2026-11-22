@@ -14,6 +14,7 @@ namespace cr::ui::screenshots {
         std::string file;
         long long timestamp = 0;
         std::uintmax_t size = 0;
+        bool inMenu = true;
     };
 
     std::filesystem::path folder();
@@ -25,6 +26,8 @@ namespace cr::ui::screenshots {
     bool exists(std::string_view path);
 
     bool remove(std::string_view file);
+
+    void setInMenu(std::string_view file, bool inMenu);
 
     void store(int width, int height, std::vector<std::uint8_t> rgba);
 

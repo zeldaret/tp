@@ -4,6 +4,7 @@ export type TScreenshot = {
   file: string;
   timestamp: number;
   size: number;
+  inMenu: boolean;
 };
 
 export enum EScreenshotsZone {
@@ -24,4 +25,5 @@ export type TScreenshotsLayout = {
   buttonWidth: number;
   captionFont: number;
   buttonFont: number;
+  markerSize: number;
 };

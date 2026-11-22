@@ -46,5 +46,6 @@ export function screenshotsLayout(ui: TUiScale): TScreenshotsLayout {
     buttonWidth: px(300),
     captionFont: px(17),
     buttonFont: px(21),
+    markerSize: px(30),
   };
 }

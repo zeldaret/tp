@@ -21,6 +21,7 @@ namespace cr::ui::screenshots {
         constexpr std::string_view kThumbFolder = "thumbs";
         constexpr std::string_view kThumbPrefix = "thumbs/";
         constexpr int kThumbWidth = 480;
+        constexpr char kListSeparator = '/';
 
         std::atomic<std::uint32_t> changes{0};
 
@@ -37,6 +38,33 @@ namespace cr::ui::screenshots {
             if (file.empty() || file.front() == '.' || !file.ends_with(".png"))
                 return false;
             return file.find_first_of("/\\:") == std::string_view::npos;
+        }
+
+        std::vector<std::string> hiddenFiles() {
+            std::vector<std::string> files;
+            const std::string &text = Config::game.hidden_menu_screenshots.value;
+            size_t start = 0;
+            while (start < text.size()) {
+                const size_t end = std::min(text.find(kListSeparator, start), text.size());
+                if (end > start)
+                    files.emplace_back(text.substr(start, end - start));
+                start = end + 1;
+            }
+            return files;
+        }
+
+        void storeHiddenFiles(const std::vector<std::string> &files) {
+            std::string text;
+            for (const std::string &file: files) {
+                if (!text.empty())
+                    text += kListSeparator;
+                text += file;
+            }
+            if (text == Config::game.hidden_menu_screenshots.value)
+                return;
+
+            Config::game.hidden_menu_screenshots.value = text;
+            Config::WriteConfig();
         }
 
         std::filesystem::path thumbFolder() {
@@ -159,6 +187,7 @@ namespace cr::ui::screenshots {
     }
 
     std::vector<Entry> list() {
+        const std::vector<std::string> hidden = hiddenFiles();
         std::vector<Entry> entries;
         std::error_code ec;
         for (const auto &item: std::filesystem::directory_iterator(folder(), ec)) {
@@ -169,7 +198,8 @@ namespace cr::ui::screenshots {
             if (!isScreenshotFile(file))
                 continue;
 
-            entries.push_back({std::move(file), unixMillis(item.last_write_time(ec)), item.file_size(ec)});
+            const bool inMenu = std::find(hidden.begin(), hidden.end(), file) == hidden.end();
+            entries.push_back({std::move(file), unixMillis(item.last_write_time(ec)), item.file_size(ec), inMenu});
         }
 
         std::sort(entries.begin(), entries.end(), [](const Entry &left, const Entry &right) {
@@ -211,11 +241,28 @@ namespace cr::ui::screenshots {
         std::error_code ec;
         std::filesystem::remove(thumbFolder() / toPath(file), ec);
         const bool removed = std::filesystem::remove(folder() / toPath(file), ec);
-        if (removed)
-            changes.fetch_add(1);
-        else
+        if (!removed) {
             LOG_WARN("failed to delete screenshot {}", std::string(file));
-        return removed;
+            return false;
+        }
+
+        std::vector<std::string> hidden = hiddenFiles();
+        std::erase(hidden, std::string(file));
+        storeHiddenFiles(hidden);
+        changes.fetch_add(1);
+        return true;
+    }
+
+    void setInMenu(std::string_view file, bool inMenu) {
+        if (!isScreenshotFile(file))
+            return;
+
+        std::vector<std::string> hidden = hiddenFiles();
+        std::erase_if(hidden, [file](const std::string &name) { return name == file || !exists(name); });
+        if (!inMenu && exists(file))
+            hidden.emplace_back(file);
+        storeHiddenFiles(hidden);
+        changes.fetch_add(1);
     }
 
     void store(int width, int height, std::vector<std::uint8_t> rgba) {

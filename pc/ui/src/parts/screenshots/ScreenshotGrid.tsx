@@ -28,6 +28,7 @@ export function ScreenshotGrid({ layout, screenshots, firstIndex, focus, onHover
             inset={layout.frameInset}
             captionHeight={layout.captionHeight}
             font={layout.captionFont}
+            markerSize={layout.markerSize}
             selected={focus === index}
             delay={cell * staggerMS}
             onHover={() => onHover(index)}

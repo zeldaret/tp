@@ -17,6 +17,7 @@ import { clamp } from "@/utils/math/clamp";
 import { galleryHint } from "@/utils/screenshots/galleryHint";
 import { moveGridFocus } from "@/utils/screenshots/moveGridFocus";
 import { screenshotDate } from "@/utils/screenshots/screenshotDate";
+import { viewerLegend } from "@/utils/screenshots/viewerLegend";
 import { EmptyScreenshots } from "./EmptyScreenshots";
 import { ScreenshotGrid } from "./ScreenshotGrid";
 import { ScreenshotViewer } from "./ScreenshotViewer";
@@ -28,11 +29,6 @@ const gridLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "View" },
   { key: EMenuKey.Extra, label: "Delete" },
   { key: EMenuKey.Back, label: "Back" },
-];
-
-const viewerLegend: readonly TLegendEntry[] = [
-  { key: EMenuKey.Extra, label: "Delete" },
-  { key: EMenuKey.Back, label: "Close" },
 ];
 
 export interface IScreenshotGalleryProps {
@@ -109,6 +105,14 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
     setDeleting(focused);
   };
 
+  const toggleInMenu = (): void => {
+    if (!focused) return;
+
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.ScreenshotMenu, file: focused.file, inMenu: !focused.inMenu });
+    showToast(focused.inMenu ? "Hidden from the menu background" : "Shown in the menu background");
+  };
+
   const confirmDelete = (): void => {
     if (!deleting) return;
 
@@ -119,7 +123,8 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
   };
 
   const viewerKey = (key: EMenuKey): void => {
-    if (key === EMenuKey.Back || key === EMenuKey.Confirm) closeViewer();
+    if (key === EMenuKey.Back) closeViewer();
+    else if (key === EMenuKey.Confirm) toggleInMenu();
     else if (key === EMenuKey.Left || key === EMenuKey.Prev) focusIndex(clamp(index - 1, 0, list.length - 1));
     else if (key === EMenuKey.Right || key === EMenuKey.Next) focusIndex(clamp(index + 1, 0, list.length - 1));
     else if (key === EMenuKey.Extra) askDelete();
@@ -149,13 +154,22 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
     else gridKey(key);
   });
 
-  const legend = viewed ? viewerLegend : zone === EScreenshotsZone.Grid && focused ? gridLegend : confirmBackLegend;
+  const legend = viewed ? viewerLegend(viewed.inMenu) : zone === EScreenshotsZone.Grid && focused ? gridLegend : confirmBackLegend;
   const hint = list.length > 0 && !viewed ? galleryHint(list.length, page, pages) : undefined;
 
   return (
     <PageFrame title="Screenshots" hint={hint} legend={legend}>
       {empty && <EmptyScreenshots layout={layout} onOpenFolder={openFolder} onBack={back} />}
-      {viewed && <ScreenshotViewer layout={layout} screenshot={viewed} position={index + 1} total={list.length} onClose={closeViewer} />}
+      {viewed && (
+        <ScreenshotViewer
+          layout={layout}
+          screenshot={viewed}
+          position={index + 1}
+          total={list.length}
+          onClose={closeViewer}
+          onToggleInMenu={toggleInMenu}
+        />
+      )}
       {!viewed && list.length > 0 && (
         <>
           <ScreenshotGrid

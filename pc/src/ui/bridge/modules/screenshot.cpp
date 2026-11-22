@@ -8,11 +8,16 @@ namespace cr::ui::bridge {
         public:
             Screenshot() {
                 on("screenshot/delete", &Screenshot::remove);
+                on("screenshot/menu", &Screenshot::setInMenu);
             }
 
         private:
             static void remove(const Json &message) {
                 screenshots::remove(message.value("file", ""));
+            }
+
+            static void setInMenu(const Json &message) {
+                screenshots::setInMenu(message.value("file", ""), message.value("inMenu", true));
             }
         };
 

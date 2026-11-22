@@ -23,7 +23,7 @@ namespace cr::ui::bridge {
             static Json list(const Json &) {
                 Json files = Json::array();
                 for (const screenshots::Entry &entry: screenshots::list())
-                    files.push_back({{"file", entry.file}, {"timestamp", entry.timestamp}, {"size", entry.size}});
+                    files.push_back({{"file", entry.file}, {"timestamp", entry.timestamp}, {"size", entry.size}, {"inMenu", entry.inMenu}});
                 return files;
             }
 
