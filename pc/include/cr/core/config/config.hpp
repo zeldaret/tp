@@ -48,6 +48,7 @@ constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
 constexpr static const char* CRASH_FOLDERNAME = "crash_dumps";
 constexpr static const char* LOGS_FOLDERNAME = "logs";
+constexpr static const char* SCREENSHOTS_FOLDERNAME = "screenshots";
 constexpr static const char* CONFIG_FILENAME  = "config.ini";
 
 /* Configurations */

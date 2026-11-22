@@ -5,6 +5,7 @@
 #include "cr/core/settings/settings.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/game_images.hpp"
+#include "cr/ui/screenshots.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
 #include "cr/mod/runtime.hpp"
@@ -67,6 +68,10 @@ namespace cr::ui {
                 default:
                     return nullptr;
             }
+        }
+
+        bool isScreenshotEvent(const SDL_Event *ev) {
+            return ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat && ev->key.key == SDLK_F12;
         }
 
         bool isCaptureInput(const SDL_Event *ev) {
@@ -378,6 +383,11 @@ namespace cr::ui {
         const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
         if (!ev)
             return;
+
+        if (isScreenshotEvent(ev)) {
+            screenshots::capture();
+            return;
+        }
 
         if (router_ && router_->capturingInput() && isCaptureInput(ev)) {
             if (isEscapeEvent(ev, config_.toggleKey))
