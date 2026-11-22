@@ -1,0 +1,89 @@
+.modRow {
+  position: relative;
+  display: flex;
+}
+
+.modRowMoving {
+  z-index: 1;
+}
+
+.modRowToggle {
+  position: absolute;
+  display: flex;
+}
+
+.modRowBody {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.modRowOrder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.modRowOrderNum {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #d8bd72;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.modRowOrderNumOn {
+  color: #fff3c8;
+}
+
+.modRowDivider {
+  width: 1px;
+  background: linear-gradient(180deg, rgba(214, 180, 96, 0) 0%, rgba(214, 180, 96, 0.45) 50%, rgba(214, 180, 96, 0) 100%);
+}
+
+.modRowText {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.modRowName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.modRowNameOn {
+  color: #fbf3dc;
+}
+
+.modRowNameOff {
+  color: rgba(230, 220, 192, 0.62);
+}
+
+.modRowSub {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.modRowAuthor {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+}
+
+.modRowVersion {
+  font-family: GeistMono-Regular;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+}

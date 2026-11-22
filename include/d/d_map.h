@@ -211,6 +211,7 @@ public:
     f32 getRightEdgePlus() { return mRightEdgePlus; }
     f32 getPackX() const { return mPackX; }
     int getStayRoomNo() const { return mStayRoomNo; }
+    f32 getCenterX() const { return mCenterX; }
     f32 getCenterZ() const { return mCenterZ; }
 
     static dMap_c* m_mySelfPointer;

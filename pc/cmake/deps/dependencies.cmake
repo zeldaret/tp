@@ -38,11 +38,21 @@ endif()
 
 set(Confluence_FOUND TRUE CACHE BOOL "" FORCE)
 
+if(CR_UI_CREACT OR CR_MODDING)
+    CPMAddPackage(
+        NAME nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        DOWNLOAD_ONLY YES
+    )
+endif()
 CPMAddPackage(
     NAME Reservoir
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
     GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
 )
+if(BUILD_SWITCH)
+    target_compile_definitions(Reservoir PRIVATE _DEFAULT_SOURCE)
+endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
@@ -201,3 +211,20 @@ endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/modding.cmake)
+
+if(CR_UI_CREACT)
+    if(NOT TARGET miniz)
+        CPMAddPackage(
+            NAME miniz
+            GITHUB_REPOSITORY richgel999/miniz
+            VERSION 3.0.2
+            GIT_TAG 3.0.2
+            OPTIONS
+                "BUILD_EXAMPLES OFF"
+                "BUILD_FUZZERS OFF"
+                "BUILD_TESTS OFF"
+                "INSTALL_PROJECT OFF"
+        )
+    endif()
+    target_link_libraries(courage PRIVATE miniz)
+endif()

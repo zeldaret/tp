@@ -1,0 +1,53 @@
+.settingSlider {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.settingSliderHit {
+  position: relative;
+  display: flex;
+  pointer-events: auto;
+}
+
+.settingSliderTrack {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  display: flex;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(214, 200, 160, 0.5);
+  background: linear-gradient(180deg, #121009 0%, #29251a 100%);
+  overflow: hidden;
+}
+
+.settingSliderTrackOn {
+  border-color: #f2e6c0;
+}
+
+.settingSliderFill {
+  pointer-events: none;
+  background: linear-gradient(180deg, #f0d585 0%, #c9a84c 55%, #8f7430 100%);
+}
+
+.settingSliderMarker {
+  pointer-events: none;
+  position: absolute;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+.settingSliderMarkerIdle {
+  opacity: 0.8;
+}
+
+.settingSliderValue {
+  font-family: GeistMono-Regular;
+  color: #e6dcc0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.settingSliderValueOn {
+  color: #fffaea;
+}

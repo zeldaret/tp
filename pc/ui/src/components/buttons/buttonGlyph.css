@@ -1,0 +1,30 @@
+.buttonGlyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f6f1e2 0%, #cfc7ad 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.buttonGlyphKey {
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(60, 54, 36, 0.6);
+}
+
+.buttonGlyphLetter {
+  font-family: Inter-Bold;
+  font-weight: 700;
+  color: #26231a;
+  line-height: 1;
+}
+
+.buttonGlyphBar {
+  position: absolute;
+  background-color: #26231a;
+}
+
+.buttonGlyphRing {
+  border-style: solid;
+  border-color: #26231a;
+}

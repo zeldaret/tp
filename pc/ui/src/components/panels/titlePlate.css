@@ -1,0 +1,47 @@
+@keyframes titlePlateIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.titlePlate {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-color: rgba(226, 214, 180, 0.72);
+  background: linear-gradient(180deg, rgba(52, 48, 31, 0.8) 0%, rgba(35, 32, 26, 0.8) 55%, rgba(25, 23, 16, 0.8) 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.titlePlateSheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 246, 220, 0.12) 0%, rgba(255, 246, 220, 0) 100%);
+}
+
+.titlePlateCrest {
+  opacity: 0.9;
+}
+
+.titlePlateText {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f4ecd2;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.titlePlateIn {
+  animation: titlePlateIn 600ms ease-out 700ms 1 both;
+}

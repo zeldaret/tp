@@ -1,0 +1,19 @@
+.fpsCounter {
+  position: absolute;
+  pointer-events: none;
+  background-color: rgba(18, 16, 12, 0.45);
+  border: 1px solid rgba(217, 207, 178, 0.22);
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fpsCounterText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #eae1c6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.5px;
+}

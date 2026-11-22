@@ -13,7 +13,13 @@
 
 #include "cr/utility/log.hpp"
 
+#ifdef __SWITCH__
+#include <atomic>
+
+extern "C" std::atomic<bool> g_rfSwitchShouldClose;
+#else
 #include <SDL3/SDL_events.h>
+#endif
 
 #include <algorithm>
 
@@ -205,9 +211,13 @@ namespace {
     }
 
     void quit() {
+#ifdef __SWITCH__
+        g_rfSwitchShouldClose.store(true, std::memory_order_release);
+#else
         SDL_Event event{};
         event.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&event);
+#endif
     }
 
 }  // namespace

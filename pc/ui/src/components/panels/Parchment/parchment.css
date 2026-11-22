@@ -1,0 +1,150 @@
+.parchment {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(96, 70, 30, 0.7);
+  background: linear-gradient(172deg, #f0e3bf 0%, #e3d0a2 40%, #d6be8a 75%, #c4a56c 100%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+}
+
+.parchmentStain {
+  position: absolute;
+  background: radial-gradient(ellipse at center, rgba(164, 124, 60, 0.2) 0%, rgba(164, 124, 60, 0.08) 50%, rgba(164, 124, 60, 0) 72%);
+}
+
+.parchmentStainDark {
+  background: radial-gradient(ellipse at center, rgba(120, 88, 40, 0.18) 0%, rgba(120, 88, 40, 0.06) 55%, rgba(120, 88, 40, 0) 75%);
+}
+
+.parchmentBurn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: radial-gradient(ellipse at center, rgba(90, 60, 20, 0) 55%, rgba(110, 76, 30, 0.22) 80%, rgba(70, 46, 16, 0.55) 100%);
+}
+
+.parchmentRule {
+  position: absolute;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(112, 82, 36, 0.32);
+}
+
+.parchmentSwirl {
+  position: absolute;
+}
+
+.parchmentHead {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.parchmentTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #3e2e14;
+  white-space: nowrap;
+}
+
+.parchmentTitleRule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(92, 66, 26, 0.65) 0%, rgba(92, 66, 26, 0.3) 60%, rgba(92, 66, 26, 0) 100%);
+}
+
+.parchmentBody {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.parchmentText {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #3a2c16;
+}
+
+.parchmentNote {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #8a3a22;
+}
+
+.parchmentKey {
+  font-family: Inter-Bold;
+  color: rgba(74, 54, 22, 0.7);
+  white-space: nowrap;
+}
+
+.parchmentDivider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(92, 66, 26, 0.4) 0%, rgba(92, 66, 26, 0.15) 70%, rgba(92, 66, 26, 0) 100%);
+}
+
+@keyframes parchmentContentIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.parchmentContent {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.parchmentContentFade {
+  animation: parchmentContentIn 220ms ease-out 0s 1 both;
+}
+
+.parchmentRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.parchmentRowValue {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #3a2c16;
+  white-space: nowrap;
+}
+
+.parchmentRowNote {
+  font-weight: 600;
+  color: #8a3a22;
+}
+
+.parchmentRowGood {
+  font-weight: 600;
+  color: #3f6b2a;
+}
+
+.parchmentRowMono {
+  font-family: GeistMono-Regular;
+  color: rgba(58, 44, 22, 0.75);
+  white-space: nowrap;
+}
+
+.parchmentHint {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.parchmentHintGlyph {
+  display: flex;
+}
+
+.parchmentFooter {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}

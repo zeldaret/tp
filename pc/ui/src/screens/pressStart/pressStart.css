@@ -1,0 +1,61 @@
+@keyframes pressStartFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pressStartFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.pressStart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.pressStartLeaving {
+  pointer-events: none;
+}
+
+.pressStartLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.pressStartBase {
+  background: linear-gradient(180deg, #1d1b12 0%, #16140e 50%, #0e0d09 100%);
+}
+
+.pressStartFadeIn {
+  animation: pressStartFadeIn 700ms ease-out 0s 1 both;
+}
+
+.pressStartFadeOut {
+  animation: pressStartFadeOut 700ms ease-out 0s 1 both;
+}
+
+.pressStartParticlesIn {
+  animation: pressStartFadeIn 700ms ease-out 0s 1 both;
+}
+
+.pressStartParticlesOut {
+  animation: pressStartFadeOut 450ms ease-in 0s 1 both;
+}

@@ -1,0 +1,51 @@
+@keyframes questLogPanelFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.questLogPanelGrid {
+  position: absolute;
+  display: flex;
+}
+
+.questLogPanelShowcase {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: questLogPanelFadeIn 600ms ease-out 120ms 1 both;
+}
+
+.questLogPanelGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: radial-gradient(ellipse at 52% 48%, rgba(46, 104, 92, 0.9) 0%, rgba(18, 52, 46, 0.65) 40%, rgba(0, 0, 0, 0) 78%);
+}
+
+.questLogPanelFade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.questLogPanelTag {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.questLogPanelCount {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #f4f1e8;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}

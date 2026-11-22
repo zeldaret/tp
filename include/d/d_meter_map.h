@@ -90,7 +90,12 @@ public:
     virtual ~dMeterMap_c();
 
     bool isDispPosInsideFlg() { return mMapIsInside != 0; }
-    dMeterMap_c* getMapPointer() { return (dMeterMap_c*)mMap; }
+    dMap_c* getMapPointer() { return mMap; }
+    f32 getDrawPosX() const { return mDrawPosX; }
+    f32 getDrawPosY() const { return mDrawPosY; }
+    f32 getSizeW() const { return mSizeW; }
+    f32 getSizeH() const { return mSizeH; }
+    u8 getMapAlpha() const { return mMapAlpha; }
     void setSizeW(f32 w) { mSizeW = w; }
     void setSizeH(f32 h) { mSizeH = h; }
 

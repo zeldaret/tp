@@ -1,0 +1,67 @@
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dialogShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.62);
+  pointer-events: auto;
+  animation: dialogFadeIn 220ms ease-out 0s 1 both;
+}
+
+.dialogCard {
+  position: absolute;
+  display: flex;
+  animation: dialogCardIn 260ms ease-out 0s 1 both;
+}
+
+.dialogBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialogTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f4ecd2;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.dialogTitleDanger {
+  color: #f0b4a2;
+}
+
+.dialogRule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 168, 76, 0) 0%, rgba(201, 168, 76, 0.7) 50%, rgba(201, 168, 76, 0) 100%);
+}
+
+.dialogText {
+  flex-grow: 1;
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(239, 230, 204, 0.86);
+  text-align: center;
+}

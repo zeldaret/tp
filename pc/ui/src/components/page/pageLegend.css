@@ -1,0 +1,29 @@
+@keyframes pageLegendFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pageLegend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  animation: pageLegendFadeIn 600ms ease-out 0s 1 both;
+}
+
+.pageLegendRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.pageLegendText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #eae1c6;
+  white-space: nowrap;
+}

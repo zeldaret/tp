@@ -1,13 +1,27 @@
 #include "cr/input/stick_click.hpp"
+#ifdef __SWITCH__
+#include "rainfall/input/backend/input_backend.h"
+#else
 #include <SDL3/SDL_gamepad.h>
+#endif
 
 namespace {
 bool wasDown = false;
+
+#ifdef __SWITCH__
+constexpr int switchRightStickButton = 8;
+#endif
 }
 
 namespace cr::input {
 bool rightStickClicked() {
     bool down = false;
+#ifdef __SWITCH__
+    const int count = rfInputGetGamepadDeviceCount();
+    for (int i = 0; i < count && !down; i++) {
+        down = rfInputGamepadButtonHeld(i, switchRightStickButton);
+    }
+#else
     int count = 0;
     SDL_JoystickID* ids = SDL_GetGamepads(&count);
     if (ids) {
@@ -17,6 +31,7 @@ bool rightStickClicked() {
         }
         SDL_free(ids);
     }
+#endif
 
     bool clicked = down && !wasDown;
     wasDown = down;

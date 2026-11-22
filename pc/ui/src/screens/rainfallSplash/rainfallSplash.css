@@ -1,0 +1,66 @@
+@keyframes rainfallSplashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rainfallSplash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #0a0a0a;
+}
+
+.rainfallSplashVignette {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.7) 100%);
+  pointer-events: none;
+}
+
+.rainfallSplashLogo {
+  flex-direction: column;
+  animation: rainfallSplashFadeIn 1000ms linear both;
+}
+
+.rainfallSplashMadeWith {
+  font-family: GameCube;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rainfallSplashWordmark {
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.rainfallSplashName {
+  font-family: GameCube;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.rainfallSplashMark {
+  display: flex;
+}
+
+.rainfallSplashBlackout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: #000000;
+  pointer-events: none;
+  animation: rainfallSplashFadeIn 4000ms linear 4000ms both;
+}

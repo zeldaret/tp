@@ -1,0 +1,52 @@
+.fileBar {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.fileBarGlyph {
+  display: flex;
+}
+
+.fileBarMain {
+  display: flex;
+}
+
+.fileBarText {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.fileBarName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.fileBarNameOn {
+  color: #fbf3dc;
+}
+
+.fileBarDetail {
+  font-family: Inter-Bold;
+  color: #b6d97c;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.fileBarCount {
+  position: absolute;
+  display: flex;
+}
+
+.fileBarCountText {
+  font-family: Inter-Medium;
+  color: rgba(234, 225, 198, 0.62);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}

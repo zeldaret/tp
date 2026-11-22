@@ -44,11 +44,17 @@ public:
     void bindShopHandlers(lua_State *L);
     bool shouldSkipBottleCheck(u8 itemNo);
 
+    void setMinimapVisible(bool visible) { m_minimapVisible = visible; }
+    bool isMinimapVisible() const { return m_minimapVisible; }
+
 private:
     J2DManager() = default;
+    bool m_minimapVisible = true;
 };
 
 int openCourageJ2d(lua_State *L);
+
+bool shouldDrawMinimap();
 
 } // namespace cr::mod::api
 

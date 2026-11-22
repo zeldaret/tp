@@ -1,0 +1,53 @@
+import { EMenuKey } from "@/types/input";
+import type { TLegendEntry } from "@/types/input";
+import { ERoute } from "@/types/router";
+import { useMenuKeys, useSettings, useUiScale, useUiSound } from "@/hooks";
+import { useMenuMusic } from "@/hooks/mainMenu";
+import { useSettingsFocus } from "@/hooks/settings/useSettingsFocus";
+import { MenuLayout } from "@/layouts/menu/MenuLayout";
+import { useRouter } from "@/router/routerContext";
+import { pageContent } from "@/engine/boxes";
+import { PageFrame } from "@/components/page/PageFrame";
+import { EmptyState } from "@/components/panels/EmptyState";
+import { menuSettingsLayout } from "@/parts/settings/menuSettingsLayout";
+import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
+import { SettingsDetail } from "@/parts/settings/SettingsDetail";
+
+const legend: readonly TLegendEntry[] = [
+  { key: EMenuKey.Confirm, label: "Change" },
+  { key: EMenuKey.Back, label: "Back" },
+];
+
+export function Settings() {
+  const router = useRouter();
+  const sound = useUiSound();
+  const ui = useUiScale();
+  const layout = menuSettingsLayout(ui);
+  const settings = useSettings();
+  const focus = useSettingsFocus(settings);
+  const { category, focusedItem } = focus;
+
+  useMenuMusic(false);
+
+  useMenuKeys(true, (key) => {
+    if (key !== EMenuKey.Back) {
+      focus.handleKey(key);
+      return;
+    }
+
+    sound.click();
+    router.replace(ERoute.MainMenu);
+  });
+
+  return (
+    <MenuLayout intro={false}>
+      <PageFrame title="Settings" legend={legend}>
+        {settings.schema && !category && (
+          <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
+        )}
+        <SettingsBrowser layout={layout.browser} settings={settings} focus={focus} />
+        {category && <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? settings.values[focusedItem.id] : undefined} />}
+      </PageFrame>
+    </MenuLayout>
+  );
+}

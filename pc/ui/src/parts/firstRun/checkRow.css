@@ -1,0 +1,48 @@
+.checkRow {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkRowGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.17) 16%, rgba(232, 193, 90, 0.08) 82%, rgba(232, 193, 90, 0) 100%);
+}
+
+.checkRowLine {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.65) 20%, rgba(232, 193, 90, 0.2) 85%, rgba(232, 193, 90, 0) 100%);
+}
+
+.checkRowBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-color: rgba(214, 180, 96, 0.6);
+  background-color: rgba(12, 10, 7, 0.7);
+}
+
+.checkRowBoxFocused {
+  border-color: #e8c15a;
+  box-shadow: 0 0 8px rgba(232, 193, 90, 0.45);
+}
+
+.checkRowLabel {
+  position: relative;
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(230, 220, 192, 0.72);
+  white-space: nowrap;
+}
+
+.checkRowLabelOn {
+  color: #f4ecd2;
+}

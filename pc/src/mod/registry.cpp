@@ -1,5 +1,6 @@
 #include "cr/mod/registry.hpp"
 
+#include "cr/core/version.hpp"
 #include "cr/mod/host.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -10,9 +11,7 @@ CR_FILENAME_LOGGER();
 #include <rainfall/render/texture/texture_pack.h>
 
 #include <algorithm>
-#include <array>
 #include <cctype>
-#include <charconv>
 #include <fstream>
 #include <map>
 #include <queue>
@@ -197,7 +196,6 @@ namespace cr::mod::registry {
         }
 
 
-        using Version = std::array<int, 3>;
 
         enum class ManifestStatus {
             Missing,
@@ -219,23 +217,6 @@ namespace cr::mod::registry {
             std::string engineVersion;
             std::vector<std::string> dependencies;
         };
-
-        Version parseVersion(std::string_view text) {
-            Version version{};
-            const char *it = text.data();
-            const char *end = text.data() + text.size();
-            for (int &part: version) {
-                const auto [next, ec] = std::from_chars(it, end, part);
-                if (ec != std::errc() || next == end || *next != '.')
-                    break;
-                it = next + 1;
-            }
-            return version;
-        }
-
-        bool versionValid(const Version &version) {
-            return version != Version{};
-        }
 
         std::string lowerAscii(std::string text) {
             std::transform(text.begin(), text.end(), text.begin(),
@@ -371,13 +352,13 @@ namespace cr::mod::registry {
             if (manifest.id.empty())
                 return manifest.file + " has no id";
 
-            const Version engine = parseVersion(PETRICHOR_VERSION_STRING);
-            if (versionValid(engine) && !manifest.engineVersion.empty() && parseVersion(manifest.engineVersion) >
+            const version::Version engine = version::parse(PETRICHOR_VERSION_STRING);
+            if (version::isValid(engine) && !manifest.engineVersion.empty() && version::parse(manifest.engineVersion) >
                 engine)
                 return "Requires Petrichor " + manifest.engineVersion + ", this build has " + PETRICHOR_VERSION_STRING;
 
-            const Version app = parseVersion(host().version());
-            if (versionValid(app) && !manifest.hostVersion.empty() && parseVersion(manifest.hostVersion) > app)
+            const version::Version app = version::parse(host().version());
+            if (version::isValid(app) && !manifest.hostVersion.empty() && version::parse(manifest.hostVersion) > app)
                 return "Requires " + std::string(host().project_name()) + " " + manifest.hostVersion + ", this is " +
                        host().version();
 

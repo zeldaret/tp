@@ -5,7 +5,12 @@
 #include "cr/mod/lua_util.hpp"
 #include "cr/utility/log.hpp"
 #include "d/d_com_inf_game.h"
+#include "d/actor/d_a_player.h"
 #include "d/d_demo.h"
+#include "d/d_map.h"
+#include "d/d_map_path_dmap.h"
+#include "d/d_meter2_info.h"
+#include "d/d_meter_map.h"
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_stage.h"
@@ -513,66 +518,375 @@ bool J2DManager::shouldSkipBottleCheck(u8 itemNo) {
 }
 
 int openCourageJ2d(lua_State *L) {
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    if (!lua::loadSharedModule(L, "Courage.J2D", courage_j2d_luau, courage_j2d_luau_len) ||
+        !lua_isfunction(L, -1)) {
+        luaL_error(L, "Courage.J2D: failed to load module");
+    }
+
+    lua_createtable(L, 0, 14);
+
+    lua::setFunction(L, "clear", [](lua_State* s) -> int {
         J2DManager::instance().clear();
         return 0;
-    }, "__cr_bmg_clear");
-    lua_setglobal(L, "__cr_bmg_clear");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "set", [](lua_State* s) -> int {
         u32 id = static_cast<u32>(luaL_checkinteger(s, 1));
         size_t len = 0;
         const char* text = luaL_checklstring(s, 2, &len);
         J2DManager::instance().setOverride(id, text, len);
         return 0;
-    }, "__cr_bmg_set");
-    lua_setglobal(L, "__cr_bmg_set");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "setFlow", [](lua_State* s) -> int {
         u32 flowId = static_cast<u32>(luaL_checkinteger(s, 1));
         size_t len = 0;
         const char* text = luaL_checklstring(s, 2, &len);
         J2DManager::instance().setFlowOverride(flowId, text, len);
         return 0;
-    }, "__cr_bmg_setFlow");
-    lua_setglobal(L, "__cr_bmg_setFlow");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "setArchive", [](lua_State* s) -> int {
         u8 archive = static_cast<u8>(luaL_checkinteger(s, 1));
         u32 msgId = static_cast<u32>(luaL_checkinteger(s, 2));
         size_t len = 0;
         const char* text = luaL_checklstring(s, 3, &len);
         J2DManager::instance().setArchiveOverride(archive, msgId, text, len);
         return 0;
-    }, "__cr_bmg_setArchive");
-    lua_setglobal(L, "__cr_bmg_setArchive");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "setFlowNode", [](lua_State* s) -> int {
         u32 flowId = static_cast<u32>(luaL_checkinteger(s, 1));
         u16 infIndex = static_cast<u16>(luaL_checkinteger(s, 2));
         size_t len = 0;
         const char* text = luaL_checklstring(s, 3, &len);
         J2DManager::instance().setFlowNodeOverride(flowId, infIndex, text, len);
         return 0;
-    }, "__cr_bmg_setFlowNode");
-    lua_setglobal(L, "__cr_bmg_setFlowNode");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "setDebug", [](lua_State* s) -> int {
         J2DManager::instance().setDebug(lua_toboolean(s, 1) != 0);
         return 0;
-    }, "__cr_bmg_setDebug");
-    lua_setglobal(L, "__cr_bmg_setDebug");
+    });
 
-    lua_pushcfunction(L, [](lua_State* s) -> int {
+    lua::setFunction(L, "bindShop", [](lua_State* s) -> int {
         J2DManager::instance().bindShopHandlers(s);
         return 0;
-    }, "__cr_bmg_bindShop");
-    lua_setglobal(L, "__cr_bmg_bindShop");
+    });
 
-    if (!lua::loadSharedModule(L, "Courage.J2D", courage_j2d_luau, courage_j2d_luau_len)) {
-        luaL_error(L, "Courage.J2D: failed to load module");
-    }
+    lua::setFunction(L, "mapSetMinimapVisible", [](lua_State* s) -> int {
+        bool visible = lua_toboolean(s, 1) != 0;
+        LOG_INFO("J2D.map.setVisible: {}", visible);
+        J2DManager::instance().setMinimapVisible(visible);
+        return 0;
+    });
+
+    lua::setFunction(L, "mapIsMinimapVisible", [](lua_State* s) -> int {
+        lua_pushboolean(s, J2DManager::instance().isMinimapVisible());
+        return 1;
+    });
+
+    lua::setFunction(L, "mapIsShown", [](lua_State* s) -> int {
+        dMeterMap_c* meterMap = dMeter2Info_getMeterMapClass();
+        bool shown = false;
+        if (meterMap) {
+            shown = meterMap->isDispPosInsideFlg() && dComIfGp_checkMapShow();
+        } else {
+            shown = dComIfGp_checkMapShow();
+        }
+        lua_pushboolean(s, shown);
+        return 1;
+    });
+
+    lua::setFunction(L, "mapGetPlayerPos", [](lua_State* s) -> int {
+        fopAc_ac_c* player = dComIfGp_getLinkPlayer();
+        if (!player) {
+            player = daPy_getPlayerActorClass();
+        }
+
+        Vec pos = {0.0f, 0.0f, 0.0f};
+        s16 angle = 0;
+
+        if (player) {
+            pos = player->current.pos;
+            angle = player->shape_angle.y;
+        }
+
+        s32 stayNo = dComIfGp_roomControl_getStayNo();
+        if (stayNo >= 0 && stayNo < 64) {
+            dStage_FileList2_dt_c* fl = dStage_roomControl_c::getFileList2(stayNo);
+            if (fl && reinterpret_cast<uintptr_t>(fl) > 0x1000) {
+                pos = dMapInfo_n::getMapPlayerPos();
+                angle = dMapInfo_n::getMapPlayerAngleY();
+            }
+        }
+
+        lua_createtable(s, 0, 4);
+        lua_pushnumber(s, pos.x);
+        lua_setfield(s, -2, "x");
+        lua_pushnumber(s, pos.y);
+        lua_setfield(s, -2, "y");
+        lua_pushnumber(s, pos.z);
+        lua_setfield(s, -2, "z");
+        lua_pushnumber(s, static_cast<double>(angle) * (360.0 / 65536.0));
+        lua_setfield(s, -2, "angle");
+        return 1;
+    });
+
+    lua::setFunction(L, "mapGetMinimapBounds", [](lua_State* s) -> int {
+        dMeterMap_c* meterMap = dMeter2Info_getMeterMapClass();
+        if (!meterMap) {
+            lua_pushnil(s);
+            return 1;
+        }
+        lua_createtable(s, 0, 5);
+        lua_pushnumber(s, meterMap->getDrawPosX());
+        lua_setfield(s, -2, "x");
+        lua_pushnumber(s, meterMap->getDrawPosY());
+        lua_setfield(s, -2, "y");
+        lua_pushnumber(s, meterMap->getSizeW());
+        lua_setfield(s, -2, "w");
+        lua_pushnumber(s, meterMap->getSizeH());
+        lua_setfield(s, -2, "h");
+        lua_pushinteger(s, meterMap->getMapAlpha());
+        lua_setfield(s, -2, "alpha");
+        return 1;
+    });
+
+    lua::setFunction(L, "mapGetStageInfo", [](lua_State* s) -> int {
+        int roomNo = -1;
+        fopAc_ac_c* player = dComIfGp_getLinkPlayer();
+        if (!player) {
+            player = daPy_getPlayerActorClass();
+        }
+        if (player) {
+            roomNo = player->current.roomNo;
+        }
+        if (roomNo < 0) {
+            roomNo = dMapInfo_c::mNowStayRoomNo;
+        }
+        if (roomNo < 0) {
+            roomNo = dComIfGp_roomControl_getStayNo();
+        }
+        lua_createtable(s, 0, 4);
+        lua_pushinteger(s, roomNo);
+        lua_setfield(s, -2, "roomNo");
+        s8 floorNo = 0;
+        bool floorDecided = dMapInfo_c::getNowStayFloorNoDecisionFlg() != 0;
+        if (floorDecided) {
+            floorNo = dMapInfo_c::getNowStayFloorNo();
+        }
+        lua_pushinteger(s, floorNo);
+        lua_setfield(s, -2, "floorNo");
+        lua_pushboolean(s, floorDecided);
+        lua_setfield(s, -2, "floorDecided");
+        dMeterMap_c* meterMap = dMeter2Info_getMeterMapClass();
+        if (meterMap && meterMap->getMapPointer()) {
+            lua_pushnumber(s, meterMap->getMapPointer()->getCenterX());
+            lua_setfield(s, -2, "centerX");
+            lua_pushnumber(s, meterMap->getMapPointer()->getCenterZ());
+            lua_setfield(s, -2, "centerZ");
+        }
+        return 1;
+    });
+
+    lua::setFunction(L, "mapIsVisitedRoom", [](lua_State* s) -> int {
+        int roomNo = static_cast<int>(luaL_checkinteger(s, 1));
+        lua_pushboolean(s, dMapInfo_n::isVisitedRoom(roomNo));
+        return 1;
+    });
+
+    lua::setFunction(L, "mapGetRoomData", [](lua_State* s) -> int {
+        const int reqRoom = static_cast<int>(luaL_checkinteger(s, 1));
+        if (reqRoom < 0 || reqRoom >= 64) {
+            lua_pushnil(s);
+            return 1;
+        }
+
+        dDrawPath_c::room_class* room = nullptr;
+        if (dMpath_c::mLayerList != nullptr) {
+            room = dMpath_c::getRoomPointer(0, reqRoom);
+            if (room == nullptr) {
+                room = dMpath_c::getRoomPointer(1, reqRoom);
+            }
+        }
+
+        if (room == nullptr || !room->mpFloor || !room->mpFloatData) {
+            lua_pushnil(s);
+            return 1;
+        }
+
+        float minX = 1e9f, maxX = -1e9f;
+        float minZ = 1e9f, maxZ = -1e9f;
+
+        dStage_FileList2_dt_c* fileList = dStage_roomControl_c::getFileList2(reqRoom);
+        const float rotRad = (fileList != nullptr) ? (static_cast<float>(fileList->field_0x1c) * (3.14159265358979323846f / 32768.0f)) : 0.0f;
+        const float cosR = std::cos(rotRad);
+        const float sinR = std::sin(rotRad);
+        const float offX = (fileList != nullptr) ? fileList->field_0x14 : 0.0f;
+        const float offZ = (fileList != nullptr) ? fileList->field_0x18 : 0.0f;
+
+        auto transformPt = [&](float x, float z, float& outX, float& outZ) {
+            outX = x * cosR - z * sinR + offX;
+            outZ = x * sinR + z * cosR + offZ;
+            if (outX < minX) minX = outX;
+            if (outX > maxX) maxX = outX;
+            if (outZ < minZ) minZ = outZ;
+            if (outZ > maxZ) maxZ = outZ;
+        };
+
+        lua_createtable(s, 0, 5);
+
+        lua_newtable(s);
+        int polyIndex = 1;
+
+        lua_newtable(s);
+        int lineIndex = 1;
+
+        const f32* floatData = room->mpFloatData.get();
+        dDrawPath_c::floor_class* floor = room->mpFloor.get();
+
+        for (int f = 0; f < room->mFloorNum && floor != nullptr; ++f, ++floor) {
+            const s8 floorNo = floor->mFloorNo;
+            dDrawPath_c::group_class* group = floor->mpGroup.get();
+            for (int g = 0; g < floor->mGroupNum && group != nullptr; ++g, ++group) {
+                dDrawPath_c::poly_class* poly = group->mpPoly.get();
+                for (int p = 0; p < group->mPolyNum && poly != nullptr; ++p, ++poly) {
+                    if (poly->mDataNum < 3 || !poly->mpData) continue;
+                    const u16* idxData = poly->mpData.get();
+
+                    lua_createtable(s, 0, 3);
+                    lua_pushinteger(s, poly->field_0x0);
+                    lua_setfield(s, -2, "drawType");
+                    lua_pushinteger(s, floorNo);
+                    lua_setfield(s, -2, "floorNo");
+
+                    lua_createtable(s, poly->mDataNum, 0);
+                    for (int k = 0; k < poly->mDataNum; ++k) {
+                        const u16 vIdx = idxData[k];
+                        const float vx = floatData[vIdx * 2 + 0];
+                        const float vz = floatData[vIdx * 2 + 1];
+                        float tx = 0.0f, tz = 0.0f;
+                        transformPt(vx, vz, tx, tz);
+
+                        lua_createtable(s, 0, 2);
+                        lua_pushnumber(s, tx);
+                        lua_setfield(s, -2, "x");
+                        lua_pushnumber(s, tz);
+                        lua_setfield(s, -2, "z");
+                        lua_rawseti(s, -2, k + 1);
+                    }
+                    lua_setfield(s, -2, "pts");
+
+                    lua_rawseti(s, -3, polyIndex++);
+                }
+
+                dDrawPath_c::line_class* line = group->mpLine.get();
+                for (int l = 0; l < group->mLineNum && line != nullptr; ++l, ++line) {
+                    if (line->mDataNum < 2 || !line->mpData) continue;
+                    const u16* idxData = line->mpData.get();
+
+                    lua_createtable(s, 0, 4);
+                    lua_pushinteger(s, line->field_0x0);
+                    lua_setfield(s, -2, "drawType");
+                    lua_pushinteger(s, line->field_0x1);
+                    lua_setfield(s, -2, "width");
+                    lua_pushinteger(s, floorNo);
+                    lua_setfield(s, -2, "floorNo");
+
+                    lua_createtable(s, line->mDataNum, 0);
+                    for (int k = 0; k < line->mDataNum; ++k) {
+                        const u16 vIdx = idxData[k];
+                        const float vx = floatData[vIdx * 2 + 0];
+                        const float vz = floatData[vIdx * 2 + 1];
+                        float tx = 0.0f, tz = 0.0f;
+                        transformPt(vx, vz, tx, tz);
+
+                        lua_createtable(s, 0, 2);
+                        lua_pushnumber(s, tx);
+                        lua_setfield(s, -2, "x");
+                        lua_pushnumber(s, tz);
+                        lua_setfield(s, -2, "z");
+                        lua_rawseti(s, -2, k + 1);
+                    }
+                    lua_setfield(s, -2, "pts");
+
+                    lua_rawseti(s, -3, lineIndex++);
+                }
+            }
+        }
+
+        lua_setfield(s, -3, "lines");
+        lua_setfield(s, -2, "polys");
+
+        lua_newtable(s);
+        int doorIndex = 1;
+        dStage_roomDt_c* roomDt = dComIfGp_roomControl_getStatusRoomDt(reqRoom);
+        stage_tgsc_class* doorList = (roomDt != nullptr) ? roomDt->getDoor() : nullptr;
+        if (doorList == nullptr && dComIfGp_getStage() != nullptr) {
+            doorList = dComIfGp_getStage()->getDoor();
+        }
+        if (doorList != nullptr && doorList->m_entries) {
+            for (int i = 0; i < doorList->num; ++i) {
+                stage_tgsc_data_class* entry = &doorList->m_entries[i];
+                float dx = entry->base.position.x;
+                float dz = entry->base.position.z;
+                float tx = dx, tz = dz;
+                if (roomDt != nullptr && doorList == roomDt->getDoor()) {
+                    transformPt(dx, dz, tx, tz);
+                }
+                const float doorAngle = static_cast<float>(entry->base.angle.y) * (3.14159265358979323846f / 32768.0f) + rotRad;
+
+                lua_createtable(s, 0, 3);
+                lua_pushnumber(s, tx);
+                lua_setfield(s, -2, "x");
+                lua_pushnumber(s, tz);
+                lua_setfield(s, -2, "z");
+                lua_pushnumber(s, doorAngle);
+                lua_setfield(s, -2, "angle");
+                lua_rawseti(s, -2, doorIndex++);
+            }
+        }
+        lua_setfield(s, -2, "doors");
+
+        if (minX > maxX || minZ > maxZ) {
+            minX = -1000.0f; maxX = 1000.0f;
+            minZ = -1000.0f; maxZ = 1000.0f;
+        }
+        lua_createtable(s, 0, 8);
+        lua_pushnumber(s, minX);
+        lua_setfield(s, -2, "minX");
+        lua_pushnumber(s, maxX);
+        lua_setfield(s, -2, "maxX");
+        lua_pushnumber(s, minZ);
+        lua_setfield(s, -2, "minZ");
+        lua_pushnumber(s, maxZ);
+        lua_setfield(s, -2, "maxZ");
+        lua_pushnumber(s, maxX - minX);
+        lua_setfield(s, -2, "width");
+        lua_pushnumber(s, maxZ - minZ);
+        lua_setfield(s, -2, "height");
+        lua_pushnumber(s, (minX + maxX) * 0.5f);
+        lua_setfield(s, -2, "centerX");
+        lua_pushnumber(s, (minZ + maxZ) * 0.5f);
+        lua_setfield(s, -2, "centerZ");
+        lua_setfield(s, -2, "bounds");
+
+        return 1;
+    });
+
+    lua_call(L, 1, 1);
     return 1;
+}
+
+bool shouldDrawMinimap() {
+    const bool visible = J2DManager::instance().isMinimapVisible();
+    static bool sLastReported = true;
+    if (visible != sLastReported) {
+        LOG_INFO("cr::mod::api::shouldDrawMinimap changed to: {}", visible);
+        sLastReported = visible;
+    }
+    return visible;
 }
 
 } // namespace cr::mod::api
@@ -620,4 +934,6 @@ bool shouldSkipBottleCheck(u8 itemNo) {
 }
 
 } // namespace cr::mod::bmg
+
+
 
