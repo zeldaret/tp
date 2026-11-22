@@ -15,10 +15,11 @@ import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseModsIndex, pauseMoreIndex, pauseMoreItems, pauseSettingsIndex } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
+import { pauseReturnFocus } from "@/utils/pause/pauseReturnFocus";
 import { playTimeLabel } from "@/utils/pause/playTimeLabel";
 import "./pause.css";
 
@@ -44,9 +45,8 @@ export function Pause() {
   const ui = useUiScale();
   const layout = pauseLayout(ui, pauseMainItems.length, pauseMoreItems.length);
 
-  const returnIndex = router.from === ERoute.PauseSettings ? pauseSettingsIndex : router.from === ERoute.Mods ? pauseModsIndex : 0;
-  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: returnIndex });
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [focus, setFocus] = useState<TPauseFocus>(() => pauseReturnFocus(router.from));
+  const [moreOpen, setMoreOpen] = useState(focus.zone === EPauseZone.More);
   const [confirming, setConfirming] = useState<TPauseEntry | null>(null);
   const [toast, showToast] = useToast();
 
@@ -110,6 +110,10 @@ export function Pause() {
       case EPauseItem.Settings:
         sound.click();
         router.replace(ERoute.PauseSettings);
+        return;
+      case EPauseItem.Screenshots:
+        sound.click();
+        router.replace(ERoute.PauseScreenshots);
         return;
       default:
         notReady(entry);
