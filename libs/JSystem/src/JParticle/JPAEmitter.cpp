@@ -6,6 +6,7 @@
 #include "JSystem/JParticle/JPAResourceManager.h"
 #include "JSystem/JParticle/JPABaseShape.h"
 #include <dolphin/types.h>
+#include "global.h"
 
 JPAEmitterCallBack::~JPAEmitterCallBack() {
 }
@@ -47,6 +48,9 @@ void JPABaseEmitter::init(JPAEmitterManager* param_0, JPAResource* param_1) {
     mTick = 0;
     mWaitTime = 0;
     mRateStepTimer = 0;
+    mTickAccum = 0.0f;
+    mWaitAccum = 0.0f;
+    mRateStepAccum = 0.0f;
     mTexAnmIdx = 0;
 }
 
@@ -89,7 +93,8 @@ bool JPABaseEmitter::processTillStartFrame() {
         return true;
 
     if (!checkStatus(2)) {
-        mWaitTime++;
+        mWaitAccum += DELTA_TIME;
+        mWaitTime = (s16)mWaitAccum;
     }
 
     return false;

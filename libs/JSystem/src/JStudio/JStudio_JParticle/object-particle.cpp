@@ -113,12 +113,12 @@ void TAdaptor_particle::adaptor_do_end() {
 #endif
 }
 
-void TAdaptor_particle::adaptor_do_update(u32 param_1) {
+void TAdaptor_particle::adaptor_do_update(f32 param_1) {
     const JStudio::TObject* pObject = adaptor_getObject();
     JUT_ASSERT(179, pObject!=NULL);
     const JStudio::TControl* pControl = pObject->getControl();
     JUT_ASSERT(181, pControl!=NULL);
-    if (u32FadeTime_end_ != 0 && u32FadeTime_current_ < u32FadeTime_end_) {
+    if (u32FadeTime_end_ > 0.0f && u32FadeTime_current_ < u32FadeTime_end_) {
         JUT_ASSERT(187, state_isFade_());
         JUT_ASSERT(188, pJPAEmitter_!=NULL);
         u32FadeTime_current_ += param_1;
@@ -394,8 +394,8 @@ void TAdaptor_particle::TJPACallback_emitter_::execute(JPABaseEmitter* pJPAEmitt
     }
 
     f64 alpha = 1.0;
-    u32 u32FadeTime_end = pThis_->u32FadeTime_end_;
-    u32 u32FadeTime_current = pThis_->u32FadeTime_current_;
+    f32 u32FadeTime_end = pThis_->u32FadeTime_end_;
+    f32 u32FadeTime_current = pThis_->u32FadeTime_current_;
     f64 var_f30 = u32FadeTime_end;
     f64 var_f29 = u32FadeTime_current;
     switch (pThis_->field_0x1b8) {
@@ -487,13 +487,13 @@ void TAdaptor_particle::endParticle_fadeOut_(u32 param_1) {
     }
     u8 eState_old = field_0x1b8 & 0xff;
     field_0x1b8 = 3;
-    if (u32FadeTime_current_ == 0) {
+    if (u32FadeTime_current_ <= 0.0f) {
         JUT_ASSERT(731, !state_isFade_(eState_old));
         u32FadeTime_end_ = param_1;
         return;
     }
     JUT_ASSERT(735, state_isFade_(eState_old));
-    u32 u32Denominator = 0;
+    f32 u32Denominator = 0.0f;
 
     switch(eState_old) {
     case 1:
@@ -505,7 +505,7 @@ void TAdaptor_particle::endParticle_fadeOut_(u32 param_1) {
     default:
         JUT_ASSERT(791, false);
     }
-    JUT_ASSERT(793, u32Denominator!=0);
+    JUT_ASSERT(793, u32Denominator!=0.0f);
     u32FadeTime_end_ = ((f64)param_1 * (f64)u32FadeTime_end_) / u32Denominator;
     u32FadeTime_current_ = u32FadeTime_end_ - param_1;
 }

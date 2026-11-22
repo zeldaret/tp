@@ -33,7 +33,7 @@ struct TAdaptor_particle : public JStudio::TAdaptor_particle {
     virtual ~TAdaptor_particle();
     virtual void adaptor_do_prepare();
     virtual void adaptor_do_end();
-    virtual void adaptor_do_update(u32);
+    virtual void adaptor_do_update(f32);
     virtual void adaptor_do_PARTICLE(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_BEGIN(JStudio::data::TEOperationData, void const*, u32);
     virtual void adaptor_do_BEGIN_FADE_IN(JStudio::data::TEOperationData, void const*,
@@ -88,8 +88,8 @@ struct TAdaptor_particle : public JStudio::TAdaptor_particle {
     /* 0x1B7 */ u8 field_0x1b7;
     /* 0x1B8 */ u8 field_0x1b8;
     /* 0x1BC */ u32 field_0x1bc;
-    /* 0x1C0 */ u32 u32FadeTime_end_;
-    /* 0x1C4 */ u32 u32FadeTime_current_;
+    /* 0x1C0 */ f32 u32FadeTime_end_;
+    /* 0x1C4 */ f32 u32FadeTime_current_;
     /* 0x1C8 */ u32 field_0x1c8;
     /* 0x1CC */ u32 field_0x1cc;
     /* 0x1D0 */ JStage::TObject* field_0x1d0;

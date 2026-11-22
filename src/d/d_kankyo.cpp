@@ -1505,7 +1505,7 @@ void dKy_clear_game_init() {
     kankyo->fishing_hole_season = 0;
     kankyo->field_0x130a = 0;
     kankyo->wether = 0;
-    kankyo->staffroll_next_timer = 0;
+    kankyo->staffroll_next_timer = 0.0f;
 }
 
 dScnKy_env_light_c::dScnKy_env_light_c() {

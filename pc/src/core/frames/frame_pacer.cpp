@@ -44,6 +44,18 @@ void FramePacer::setSpeed(float speed) {
     mSpeed = speed;
 }
 
+void FramePacer::setFrameNs(uint64_t frameNs) {
+    const bool unlimited = frameNs == 0;
+    if (unlimited == mUnlimited && (unlimited || frameNs == mFrameNs)) {
+        return;
+    }
+
+    mLimit = -1;
+    mUnlimited = unlimited;
+    mFrameNs = frameNs;
+    mNextFrameNs = mPlatform.GetTickNS();
+}
+
 void FramePacer::endFrame(uint64_t frameStart) {
     const uint64_t now = mPlatform.GetTickNS();
     rfDevOverlayPushFrameSample(static_cast<float>(now - frameStart) / 1.0e6f);

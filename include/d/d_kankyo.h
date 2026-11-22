@@ -468,7 +468,7 @@ public:
     /* 0x1309 */ u8 light_size;
     /* 0x130A */ u8 field_0x130a;
     /* 0x130B */ u8 field_0x130b;
-    /* 0x130C */ u8 staffroll_next_timer;
+    /* 0x130C */ f32 staffroll_next_timer;
 };  // Size: 0x1310
 
 extern dScnKy_env_light_c g_env_light;

@@ -80,17 +80,25 @@ void dPaPo_c::setEffect(u32* param_0, int param_1, dKy_tevstr_c const* param_2, 
         param_9[0] = temp_r29 & 0xFF;
         param_9[1] = (temp_r29 >> 8) & 0xFF;
 
+        u8 keepAlive = 20;
+        #ifdef PLATFORM_PC
+        if (DELTA_TIME > 0.0f) {
+            f32 scaledKeepAlive = 20.0f / DELTA_TIME;
+            keepAlive = scaledKeepAlive > 255.0f ? 255 : (u8)scaledKeepAlive;
+        }
+        #endif
+
         if (param_9[0] != 0xFF) {
             if (param_4 & (1 << param_9[0])) {
                 *param_10 = 0;
             } else {
-                *param_10 = 20;
+                *param_10 = keepAlive;
             }
         } else if (param_9[1] != 0xFF) {
             if (param_4 & (1 << param_9[1])) {
                 *param_10 = 0;
             } else {
-                *param_10 = 20;
+                *param_10 = keepAlive;
             }
         }
     } else if (*param_10 != 0) {

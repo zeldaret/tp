@@ -717,7 +717,7 @@ void dEvt_control_c::clearSkipSystem() {
     mSkipFunc = NULL;
     mSkipActorId = fpcM_ERROR_PROCESS_ID_e;
     mSkipParameter = 0;
-    mSkipTimer = 0;
+    mSkipTimer = 0.0f;
 
     if (!chkFlag2(3)) {
         mIsSkipFade = FALSE;
@@ -879,38 +879,40 @@ bool dEvt_control_c::skipper() {
 
         bool is_trig_skipbtn = mDoCPd_c::getTrigStart(PAD_1);
         if (is_trig_skipbtn) {
-            if (mSkipTimer > 0) {
-                mSkipTimer = -1;
+            if (mSkipTimer > 0.0f) {
+                mSkipTimer = -1.0f;
 
                 if (canSkip && mIsSkipFade) {
                     mDoGph_gInf_c::fadeOut(0.1f);
                 }
-            } else if (mSkipTimer == 0) {
-                mSkipTimer = 1;
+            } else if (mSkipTimer == 0.0f) {
+                mSkipTimer = 1.0f;
             }
         }
 
-        if (mSkipTimer > 0) {
+        if (mSkipTimer > 0.0f) {
             if (canSkip) {
                 dComIfGp_setSButtonStatusForce(0x43, 1);
             } else {
                 dComIfGp_setSButtonStatusForce(0x4D, 1);
             }
 
-            if (mSkipTimer++ > 45) {
-                mSkipTimer = 0;
+            mSkipTimer += DELTA_TIME;
+            if (mSkipTimer > 45.0f) {
+                mSkipTimer = 0.0f;
             }
-        } else if (mSkipTimer != 0) {
+        } else if (mSkipTimer != 0.0f) {
             if (canSkip && mIsSkipFade) {
-                if (mSkipTimer-- < -20) {
+                mSkipTimer -= DELTA_TIME;
+                if (mSkipTimer < -20.0f) {
                     doSkip = true;
-                    mSkipTimer = 0;
+                    mSkipTimer = 0.0f;
                 }
             } else {
                 if (canSkip) {
                     doSkip = true;
                 }
-                mSkipTimer = 0;
+                mSkipTimer = 0.0f;
             }
         }
 

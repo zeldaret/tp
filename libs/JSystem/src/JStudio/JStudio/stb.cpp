@@ -38,12 +38,12 @@ const char* TObject::toString_status(int status) {
 
 TObject::TObject(u32 arg1, const void* id, u32 id_size)
     : TObject_ID(id, id_size), pControl(NULL), signature(arg1), mFlag(0), bSequence_(0), _20(0),
-      pSequence(NULL), pSequence_next(NULL), u32Wait_(0), mStatus(STATUS_STILL) {}
+      pSequence(NULL), pSequence_next(NULL), mWait(0.0f), mStatus(STATUS_STILL) {}
 
 TObject::TObject(const data::TParse_TBlock_object& object)
     : TObject_ID(object.get_ID(), object.get_IDSize()), pControl(NULL),
       signature(object.get_type()), mFlag(object.get_flag()), bSequence_(0), _20(0), pSequence(0),
-      pSequence_next(object.getContent()), u32Wait_(0), mStatus(STATUS_STILL) {}
+      pSequence_next(object.getContent()), mWait(0.0f), mStatus(STATUS_STILL) {}
 
 TObject::~TObject() {
     JGADGET_ASSERTWARN(0, getControl() == NULL);
@@ -72,7 +72,7 @@ void TObject::reset(const void* arg1) {
     bSequence_ = 0;
     mStatus = STATUS_STILL;
     pSequence_next = arg1;
-    u32Wait_ = 0;
+    mWait = 0.0f;
 }
 #endif
 
@@ -82,7 +82,7 @@ void TObject::reset() {
 }
 #endif
 
-bool TObject::forward(u32 arg1) {
+bool TObject::forward(f32 arg1) {
     bool temp = false;
 
     while (true) {
@@ -147,22 +147,22 @@ bool TObject::forward(u32 arg1) {
                 on_begin();
             }
             setStatus_(STATUS_WAIT);
-            if (u32Wait_ == 0) {
+            if (mWait <= 0.0f) {
                 process_sequence_();
-                if (u32Wait_ == 0) {
+                if (mWait <= 0.0f) {
                     break;
                 }
             }
-            ASSERT(u32Wait_ > 0);
+            ASSERT(mWait > 0);
 
             temp = true;
-            if (arg1 >= u32Wait_) {
-                u32 wait = u32Wait_;
-                arg1 -= u32Wait_;
-                u32Wait_ = 0;
+            if (arg1 >= mWait) {
+                f32 wait = mWait;
+                arg1 -= mWait;
+                mWait = 0.0f;
                 on_wait(wait);
             } else {
-                u32Wait_ -= arg1;
+                mWait -= arg1;
                 on_wait(arg1);
                 return true;
             }
@@ -182,7 +182,7 @@ void TObject::do_paragraph(u32 param_0, void const* param_1, u32 param_2) {
     /* empty function */
 }
 
-void TObject::do_wait(u32 param_0) {
+void TObject::do_wait(f32 param_0) {
     /* empty function */
 }
 
@@ -349,7 +349,7 @@ void TControl::reset() {
     }
 }
 
-bool TControl::forward(u32 param_0) {
+bool TControl::forward(f32 param_0) {
     _54 = mObject_control.getSuspend();
     bool rv = mObject_control.forward(param_0);
     int uVar7 = 0xf;

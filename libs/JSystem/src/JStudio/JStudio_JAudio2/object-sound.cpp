@@ -102,7 +102,7 @@ JStudio_JAudio2::TAdaptor_sound::TVVOSetValue_ JStudio_JAudio2::TAdaptor_sound::
 void JStudio_JAudio2::TAdaptor_sound::adaptor_do_end() {
 }
 
-void JStudio_JAudio2::TAdaptor_sound::adaptor_do_update(u32 param_1) {
+void JStudio_JAudio2::TAdaptor_sound::adaptor_do_update(f32 param_1) {
     const JStudio::TObject* pObject = adaptor_getObject();
     JUT_ASSERT(194, pObject!=NULL);
     const JStudio::TControl* pControl = pObject->getControl();

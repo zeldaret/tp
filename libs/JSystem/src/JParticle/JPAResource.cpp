@@ -5,6 +5,7 @@
 #include "JSystem/JParticle/JPABaseShape.h"
 #include "JSystem/JParticle/JPAChildShape.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "global.h"
 #include "JSystem/JParticle/JPAExTexShape.h"
 #include "JSystem/JParticle/JPAExtraShape.h"
 #include "JSystem/JParticle/JPAFieldBlock.h"
@@ -778,7 +779,8 @@ bool JPAResource::calc(JPAEmitterWorkData* work, JPABaseEmitter* emtr) {
             }
         }
 
-        emtr->mTick++;
+        emtr->mTickAccum += DELTA_TIME;
+        emtr->mTick = (u32)emtr->mTickAccum;
     }
 
     return false;

@@ -12,6 +12,12 @@
 #include "d/d_drawlist.h"
 #include "d/actor/d_a_alink.h"
 #include <cstring>
+
+#if PLATFORM_PC
+#define EVENT_TIMER_FRAMES (mCamStyleElapsed)
+#else
+#define EVENT_TIMER_FRAMES ((f32)mCurCamStyleTimer * DELTA_TIME)
+#endif
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
 #endif
@@ -76,6 +82,9 @@ int dCamera_c::StartEventCamera(int param_0, int param_1, ...) {
 
     setFlag(0x20000000);
     mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+    mCamStyleElapsed = 0.0f;
+#endif
     mEventData.field_0x0 = 0;
     return 1;
 }
@@ -512,7 +521,7 @@ bool dCamera_c::pauseEvCamera() {
         setFlag(1);
     }
 
-    if (event->field_0x0 && mCurCamStyleTimer < event->field_0x8) {
+    if (event->field_0x0 && EVENT_TIMER_FRAMES < event->field_0x8) {
         return false;
     }
 
@@ -650,7 +659,7 @@ bool dCamera_c::fixedFrameEvCamera() {
         setFlag(0x400);
     }
 
-    if (fframe_p->field_0x0 && mCurCamStyleTimer < fframe_p->mTimer) {
+    if (fframe_p->field_0x0 && EVENT_TIMER_FRAMES < fframe_p->mTimer) {
         return 0;
     }
 
@@ -719,7 +728,7 @@ bool dCamera_c::stokerEvCamera() {
         setFlag(0x400);
     }
 
-    if (stoker_p->field_0x0 && mCurCamStyleTimer < stoker_p->field_0x40) {
+    if (stoker_p->field_0x0 && EVENT_TIMER_FRAMES < stoker_p->field_0x40) {
         return 0;
     }
 
@@ -843,8 +852,8 @@ bool dCamera_c::rollingEvCamera() {
         mViewCache.mDirection.V(rolling_p->mLatitude);
     }
 
-    mViewCache.mDirection.U(mViewCache.mDirection.U() + (cSAngle)(mCurCamStyleTimer * rolling_p->mRoll));
-    mViewCache.mDirection.R(mCurCamStyleTimer * rolling_p->mRadiusAdd + mViewCache.mDirection.R());
+    mViewCache.mDirection.U(mViewCache.mDirection.U() + (cSAngle)(EVENT_TIMER_FRAMES * rolling_p->mRoll));
+    mViewCache.mDirection.R(EVENT_TIMER_FRAMES * rolling_p->mRadiusAdd + mViewCache.mDirection.R());
 
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     mViewCache.mFovy = rolling_p->mFovy;
@@ -855,7 +864,7 @@ bool dCamera_c::rollingEvCamera() {
         setFlag(0x400);
     }
 
-    if (rolling_p->field_0x0 && mCurCamStyleTimer < rolling_p->mTimer) {
+    if (rolling_p->field_0x0 && EVENT_TIMER_FRAMES < rolling_p->mTimer) {
         return 0;
     }
 
@@ -916,9 +925,9 @@ bool dCamera_c::fixedPositionEvCamera() {
     mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
 
     f32 fVar1 = fpos_p->field_0x38;
-    if (fpos_p->field_0x0 && mCurCamStyleTimer < fpos_p->field_0x4c) {
+    if (fpos_p->field_0x0 && EVENT_TIMER_FRAMES < fpos_p->field_0x4c) {
         fVar1 = fpos_p->field_0x34 + (fpos_p->field_0x38 - fpos_p->field_0x34)
-                                    * (mCurCamStyleTimer / f32(fpos_p->field_0x4c));
+                                    * (EVENT_TIMER_FRAMES / f32(fpos_p->field_0x4c));
         rv = false;
     }
 
@@ -993,9 +1002,14 @@ bool dCamera_c::transEvCamera(int param_1) {
 
         getEvIntData(&trans->mBSpCurve, "BSpCurve", param_1);
         if (trans->mBSpCurve != 0) {
-            mEventData.field_0xf0.Init(local_d0[trans->mBSpCurve], trans->mTimer + 1);
-            mEventData.field_0xf0.Step();
-        } else {
+            if (trans->mBSpCurve >= 1 && trans->mBSpCurve <= 3) {
+                mEventData.field_0xf0.Init(local_d0[trans->mBSpCurve], trans->mTimer + 1);
+                mEventData.field_0xf0.Step();
+            } else {
+                trans->mBSpCurve = 0;
+            }
+        }
+        if (trans->mBSpCurve == 0) {
             int float_list_data = getEvFloatListData(&trans->mBSpPoints, "BSpPoints");
             if (float_list_data != 0) {
                 mEventData.field_0xf0.Init(float_list_data, trans->mTimer + 1);
@@ -1250,17 +1264,24 @@ bool dCamera_c::transEvCamera(int param_1) {
         return 1;
 
     } else {
-        if (mCurCamStyleTimer >= trans->mTimer) {
+        if (EVENT_TIMER_FRAMES >= trans->mTimer) {
             rv = 1;
             my_main_f32 = 1.0f;
         } else if (trans->mBSpCurve == -1) {
             mEventData.field_0xf0.Step();
             my_main_f32 = mEventData.field_0xf0.Calc(trans->mBSpPoints);
         } else if (trans->mBSpCurve != 0) {
-            mEventData.field_0xf0.Step();
-            my_main_f32 = mEventData.field_0xf0.Calc(lit_5987[trans->mBSpCurve]);
+            f32* curve_p = (trans->mBSpCurve >= 1 && trans->mBSpCurve <= 3)
+                ? lit_5987[trans->mBSpCurve] : NULL;
+            if (curve_p != NULL) {
+                mEventData.field_0xf0.Step();
+                my_main_f32 = mEventData.field_0xf0.Calc(curve_p);
+            } else {
+                my_main_f32 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(trans->mTimer);
+            }
         } else {
-            my_main_f32 = (mCurCamStyleTimer + 1) / f32(trans->mTimer);
+            // Linear transition progress ratio.
+            my_main_f32 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(trans->mTimer);
         }
 
         if (trans->mRelActor) {
@@ -1560,8 +1581,8 @@ bool dCamera_c::watchActorEvCamera() {
                 OS_REPORT("camera: event: search %d time(s)\n", i);
             }
 
-            if (mCurCamStyleTimer < actor->mNearTimer) {
-                f32 fVar6 = mCurCamStyleTimer / f32(actor->mNearTimer);
+            if (EVENT_TIMER_FRAMES < actor->mNearTimer) {
+                f32 fVar6 = EVENT_TIMER_FRAMES / f32(actor->mNearTimer);
                 mViewCache.mCenter += (actor->field_0xc - mViewCache.mCenter) * fVar6;
 
                 cSGlobe* dir_p = &mViewCache.mDirection;
@@ -1643,8 +1664,8 @@ bool dCamera_c::watchActorEvCamera() {
                 OS_REPORT("camera: event: search %d time(s)\n", i);
             }
 
-            if (mCurCamStyleTimer < actor->mFarTimer) {
-                f32 fVar6 = mCurCamStyleTimer / f32(actor->mFarTimer);
+            if (EVENT_TIMER_FRAMES < actor->mFarTimer) {
+                f32 fVar6 = EVENT_TIMER_FRAMES / f32(actor->mFarTimer);
                 mViewCache.mCenter += (actor->field_0xc - mViewCache.mCenter) * fVar6;
 
                 cSGlobe* dir_p = &mViewCache.mDirection;
@@ -1808,8 +1829,8 @@ bool dCamera_c::restorePosEvCamera() {
                 restorePos->field_0x38.Val(restorePos->field_0x48.mEye - restorePos->field_0x48.mCenter);
             }
 
-            if (mCurCamStyleTimer < restorePos->field_0x24) {
-                f32 fVar1 = mCurCamStyleTimer / f32(restorePos->field_0x24);
+            if (EVENT_TIMER_FRAMES < restorePos->field_0x24) {
+                f32 fVar1 = EVENT_TIMER_FRAMES / f32(restorePos->field_0x24);
                 if (restorePos->field_0x68 == 1) {
                     mViewCache.mCenter += (restorePos->field_0x48.mCenter - mViewCache.mCenter) * fVar1;
                 } else {
@@ -1878,6 +1899,9 @@ bool dCamera_c::maptoolIdEvCamera() {
         mEventData.field_0x8 = 0;
         field_0x160 = 0;
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         mEventData.field_0xec = dEvt_control_c::searchMapEventData(id);
         OS_REPORT("%06d: %s: %d: map data ID %d  %x\n", mFrameCounter, __FILE__, 2792, id,
                  mEventData.field_0xec);
@@ -1925,7 +1949,7 @@ bool dCamera_c::maptoolIdEvCamera() {
 
         if (mEventData.field_0xec->type == dStage_MapEvent_dt_TYPE_MAPTOOLCAMERA) {
             if (mEventData.field_0xec->data.maptool.field_0x14 == 0xFF ||
-                mCurCamStyleTimer > mEventData.field_0xec->data.maptool.field_0x14)
+                EVENT_TIMER_FRAMES > mEventData.field_0xec->data.maptool.field_0x14)
             {
                 var_r31 = true;
             }
@@ -2690,7 +2714,7 @@ bool dCamera_c::loadEvCamera() {
         load->field_0x40 = mViewCache.mBank;
     }
 
-    if (mCurCamStyleTimer < load->mTimer) {
+    if (EVENT_TIMER_FRAMES < load->mTimer || (load->mType != 0 && mEventData.field_0xf0.IsRunning())) {
 #if PLATFORM_PC
         if (mCurCamStyleTimer == 0 && load->mTimer == 1) {
             cr::interp::requestSync();
@@ -2701,7 +2725,7 @@ bool dCamera_c::loadEvCamera() {
             mEventData.field_0xf0.Step();
             fVar5 = mEventData.field_0xf0.Calc(local_58);
         } else {
-            fVar5 = (mCurCamStyleTimer + 1) / f32(load->mTimer);
+            fVar5 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(load->mTimer);
         }
 
         mViewCache.mCenter = load->field_0x1c + ((load->field_0x28 - load->field_0x1c) * fVar5);
@@ -3277,7 +3301,7 @@ bool dCamera_c::getItemEvCamera() {
         return 1;
     }
 
-    if (mCurCamStyleTimer < gitem_p->mTimer) {
+    if (EVENT_TIMER_FRAMES < gitem_p->mTimer || mEventData.field_0xf0.IsRunning()) {
         mEventData.field_0xf0.Step();
         f32 fVar1 = mEventData.field_0xf0.Calc(gitem_p->mCurvePoints);
 
@@ -3506,7 +3530,7 @@ bool dCamera_c::fixedFramesEvCamera() {
         cr::interp::requestSync();
     }
 #endif
-    if (fframes_p->field_0x0 && mCurCamStyleTimer < fframes_p->mTimer) {
+    if (fframes_p->field_0x0 && EVENT_TIMER_FRAMES < fframes_p->mTimer) {
         return 0;
     }
 
@@ -3948,7 +3972,8 @@ bool dCamera_c::hintTalkEvCamera() {
     }
 
     if (!mStyleSettle.mFinished) {
-        f32 div_val = f32(mCurCamStyleTimer + 1) / hintTalk->mTimer;
+        // HintTalk settle progress ratio.
+        f32 div_val = (EVENT_TIMER_FRAMES + DELTA_TIME) / hintTalk->mTimer;
         f32 fVar22 = dCamMath::rationalBezierRatio(div_val, 0.4f);
         mViewCache.mCenter += (hintTalk->field_0x8 - mViewCache.mCenter) * fVar22;
         mViewCache.mDirection.R(mViewCache.mDirection.R() + ((hintTalk->mDirection.R() - mViewCache.mDirection.R()) * fVar22));
@@ -3957,7 +3982,8 @@ bool dCamera_c::hintTalkEvCamera() {
         mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
         mViewCache.mFovy += fVar22 * (hintTalk->mFovy - mViewCache.mFovy);
 
-        if (mCurCamStyleTimer == (hintTalk->mTimer - 1)) {
+        // HintTalk settle completion timer.
+        if (EVENT_TIMER_FRAMES >= (hintTalk->mTimer - DELTA_TIME)) {
             mStyleSettle.mFinished = true;
         }
 
@@ -4065,7 +4091,10 @@ bool dCamera_c::bspTransEvCamera() {
     }
 
     cXyz sp60, sp70;
-    if (mCurCamStyleTimer < bspTrans->mTimer) {
+    if (EVENT_TIMER_FRAMES < bspTrans->mTimer ||
+        mEventData.field_0xf0.IsRunning() ||
+        (bspTrans->mSet1 != 0 && bspTrans->mSplinePath1.IsRunning()) ||
+        (bspTrans->mSet2 != 0 && bspTrans->mSplinePath2.IsRunning())) {
         struct {
             cXyz sp48;
             cXyz sp3c;

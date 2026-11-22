@@ -8,6 +8,12 @@
 #include "JSystem/JMath/JMATrigonometric.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
+#include "global.h"
+
+static s32 getParticleAnimFrame(const JPABaseParticle* i_particle) {
+    f32 frame = i_particle->f_mAge;
+    return frame >= 0.0f ? (s32)(frame + 0.001f) : 0;
+}
 
 void JPASetPointSize(JPAEmitterWorkData* work) {
     GXSetPointSize((u8)(25.0f * work->mGlobalPtclScl.x), GX_TO_ONE);
@@ -135,7 +141,7 @@ void JPACalcClrIdxNormal(JPAEmitterWorkData* work) {
 
 void JPACalcClrIdxNormal(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
-    work->mClrKeyFrame = param_1->mAge < shape->getClrAnmMaxFrm() ? param_1->mAge : shape->getClrAnmMaxFrm();
+    work->mClrKeyFrame = getParticleAnimFrame(param_1) < shape->getClrAnmMaxFrm() ? getParticleAnimFrame(param_1) : shape->getClrAnmMaxFrm();
 }
 
 void JPACalcClrIdxRepeat(JPAEmitterWorkData* work) {
@@ -146,7 +152,7 @@ void JPACalcClrIdxRepeat(JPAEmitterWorkData* work) {
 void JPACalcClrIdxRepeat(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
     s32 r28 = shape->getClrAnmMaxFrm() + 1;
-    work->mClrKeyFrame = (param_1->mAge + shape->getClrLoopOfst(param_1->mAnmRandom)) % r28;
+    work->mClrKeyFrame = (getParticleAnimFrame(param_1) + shape->getClrLoopOfst(param_1->mAnmRandom)) % r28;
 }
 
 void JPACalcClrIdxReverse(JPAEmitterWorkData* work) {
@@ -159,7 +165,7 @@ void JPACalcClrIdxReverse(JPAEmitterWorkData* work) {
 
 void JPACalcClrIdxReverse(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
-    s32 r29 = param_1->mAge + shape->getClrLoopOfst(param_1->mAnmRandom);
+    s32 r29 = getParticleAnimFrame(param_1) + shape->getClrLoopOfst(param_1->mAnmRandom);
     s32 maxFrm = shape->getClrAnmMaxFrm();
     s32 div = (r29 / maxFrm) & 1;
     s32 rem = r29 % maxFrm;
@@ -173,7 +179,11 @@ void JPACalcClrIdxMerge(JPAEmitterWorkData* work) {
 void JPACalcClrIdxMerge(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
     s32 maxFrm = shape->getClrAnmMaxFrm() + 1;
-    work->mClrKeyFrame = (s32(param_1->mTime * maxFrm) + shape->getClrLoopOfst(param_1->mAnmRandom)) % maxFrm;
+    s32 frame = s32(param_1->mTime * maxFrm);
+    if (frame > maxFrm - 1) {
+        frame = maxFrm - 1;
+    }
+    work->mClrKeyFrame = (frame + shape->getClrLoopOfst(param_1->mAnmRandom)) % maxFrm;
 }
 
 void JPACalcClrIdxRandom(JPAEmitterWorkData* work) {
@@ -252,7 +262,7 @@ void JPAGenCalcTexCrdMtxAnm(JPAEmitterWorkData* work) {
 
 void JPALoadCalcTexCrdMtxAnm(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
-    f32 dVar16 = param_1->mAge;
+    f32 dVar16 = getParticleAnimFrame(param_1);
     f32 dVar15 = 0.5f * (1.0f + shape->getTilingS());
     f32 dVar14 = 0.5f * (1.0f + shape->getTilingT());
     f32 dVar11 = (dVar16 * shape->getIncTransX()) + shape->getInitTransX();
@@ -299,7 +309,7 @@ void JPACalcTexIdxNormal(JPAEmitterWorkData* work) {
 
 void JPACalcTexIdxNormal(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
-    param_1->mTexAnmIdx = shape->getTexIdx(shape->getTexAnmKeyNum() - 1 < param_1->mAge ? shape->getTexAnmKeyNum() - 1 : param_1->mAge);
+    param_1->mTexAnmIdx = shape->getTexIdx(shape->getTexAnmKeyNum() - 1 < getParticleAnimFrame(param_1) ? shape->getTexAnmKeyNum() - 1 : getParticleAnimFrame(param_1));
 }
 
 void JPACalcTexIdxRepeat(JPAEmitterWorkData* work) {
@@ -310,7 +320,7 @@ void JPACalcTexIdxRepeat(JPAEmitterWorkData* work) {
 void JPACalcTexIdxRepeat(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
     param_1->mTexAnmIdx = shape->getTexIdx(
-        ((int)shape->getTexLoopOfst(param_1->mAnmRandom) + param_1->mAge)
+        ((int)shape->getTexLoopOfst(param_1->mAnmRandom) + getParticleAnimFrame(param_1))
             % shape->getTexAnmKeyNum());
 }
 
@@ -325,7 +335,7 @@ void JPACalcTexIdxReverse(JPAEmitterWorkData* work) {
 
 void JPACalcTexIdxReverse(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
-    s32 tick = shape->getTexLoopOfst(param_1->mAnmRandom) + param_1->mAge;
+    s32 tick = shape->getTexLoopOfst(param_1->mAnmRandom) + getParticleAnimFrame(param_1);
     int keyNum = (int)shape->getTexAnmKeyNum() - 1;
     int div = tick / keyNum & 1;
     int rem = tick % keyNum;
@@ -339,7 +349,11 @@ void JPACalcTexIdxMerge(JPAEmitterWorkData* work) {
 void JPACalcTexIdxMerge(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     JPABaseShape* shape = work->mpRes->getBsp();
     s32 maxFrm = shape->getTexAnmKeyNum();
-    param_1->mTexAnmIdx = shape->getTexIdx((s32(maxFrm * param_1->mTime) + shape->getTexLoopOfst(param_1->mAnmRandom)) % maxFrm);
+    s32 frame = s32(maxFrm * param_1->mTime);
+    if (frame > maxFrm - 1) {
+        frame = maxFrm - 1;
+    }
+    param_1->mTexAnmIdx = shape->getTexIdx((frame + shape->getTexLoopOfst(param_1->mAnmRandom)) % maxFrm);
 }
 
 void JPACalcTexIdxRandom(JPAEmitterWorkData* work) {

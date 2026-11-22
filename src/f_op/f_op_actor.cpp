@@ -587,7 +587,7 @@ bool fopEn_enemy_c::checkBallModelDraw() {
 
 void fopEn_enemy_c::setBallModelEffect(dKy_tevstr_c* i_tevstr) {
     if (mBallModel) {
-        mAnmFrame += 1.0f;
+        mAnmFrame += DELTA_TIME;
 
         if (mAnmFrame >= mBtk->getFrameMax()) {
             mAnmFrame -= mBtk->getFrameMax();

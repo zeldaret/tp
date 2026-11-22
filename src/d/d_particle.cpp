@@ -434,7 +434,11 @@ static void dPa_setWindPower(JPABaseParticle* param_0) {
     param_0->getOffsetPosition(&sp3C);
     dKyw_get_AllWind_vec((cXyz*)&sp3C, &sp24, &sp08);
     sp24.y = 0.65f;
+#ifdef PLATFORM_PC
+    sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08 * DELTA_TIME));
+#else
     sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08));
+#endif
     param_0->setOffsetPosition(sp3C);
 }
 
@@ -1822,6 +1826,12 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
             }
             if (pJVar4->checkStatus(JPAEmtrStts_StopEmit)) {
                 pJVar4->playCreateParticle();
+                #ifdef PLATFORM_PC
+                if (DELTA_TIME != 1.0f) {
+                    pJVar4->mRateStepAccum = 0.0f;
+                    pJVar4->setStatus(JPAEmtrStts_RateStepEmit);
+                }
+                #endif
             }
             dPa_kankyocolor_set(param_13, pJVar4, param_4, uVar3, pos, param_10, param_11);
             return this_00->getId();
@@ -2368,6 +2378,9 @@ void dPa_hermiteEcallBack_c::executeAfter(JPABaseEmitter* param_1) {
     JGeometry::TVec3<f32> local_8c;
     JGeometry::TVec3<f32> local_98;
     param_1->setGlobalTranslation(local_80);
+    if (DELTA_TIME == 0.0f) {
+        return;
+    }
     if (param_1->checkStatus(2) == 0) {
         local_98.x = 0.5f * (local_80.x - local_74.x);
         local_98.y = 0.5f * (local_80.y - local_74.y);
@@ -2404,13 +2417,13 @@ void dPa_hermiteEcallBack_c::setup(JPABaseEmitter* i_emitter, cXyz const* param_
 }
 
 void dPa_particleTracePcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    if (param_1->getAge() > 0) {
+    if ((s32)param_1->f_mAge > 0) {
         Vec* vec = (Vec*)i_emitter->getUserWork();
         JGeometry::TVec3<f32> local_24;
         param_1->getOffsetPosition(&local_24);
-        local_24.x += vec->x;
-        local_24.y += vec->y;
-        local_24.z += vec->z;
+        local_24.x += vec->x * DELTA_TIME;
+        local_24.y += vec->y * DELTA_TIME;
+        local_24.z += vec->z * DELTA_TIME;
         param_1->setOffsetPosition(local_24);
     }
 }

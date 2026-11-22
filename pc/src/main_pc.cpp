@@ -1,3 +1,5 @@
+#include "cr/core/frames/vdt.hpp"
+#include <chrono>
 #ifdef _WIN32
 #define NOMINMAX
 #include "cr/core/platform/windows.hpp"
@@ -65,28 +67,37 @@ extern "C" bool s_turboInput;
 
 namespace {
 
-constexpr int MAX_TICKS_PER_FRAME = 4;
+constexpr int MAX_TICKS_PER_FRAME = 4 * cr::vdt::MAX_SIM_RATE / 30;
+
+uint64_t workNsSince(std::chrono::steady_clock::time_point start) {
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count());
+}
 
 void runFrames(cr::core::FramePacer& rPacer) {
-    using cr::core::SIM_FRAME_NS;
+    uint64_t stepNs = cr::vdt::getStepNs();
 
     uint64_t lastNs = rPacer.beginFrame();
-    uint64_t accumulator = SIM_FRAME_NS;
+    uint64_t accumulator = stepNs;
 
     while (rfRendererProcessEvents()) {
         const uint64_t frameStart = rPacer.beginFrame();
-        const bool interpolating = Config::display.frame_interpolation.value;
+        const bool interpolating = cr::interp::isEnabled();
         const bool turbo = s_turboInput;
+
+        cr::vdt::setAdaptive(interpolating);
+        stepNs = cr::vdt::getStepNs();
 
         const uint64_t delta = frameStart - lastNs;
         lastNs = frameStart;
+        const auto workStart = std::chrono::steady_clock::now();
 
-        rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
         if (interpolating) {
-            const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
+            rPacer.setLimit(Config::display.fps_limit.value);
+            const uint64_t step = delta > MAX_TICKS_PER_FRAME * stepNs ? stepNs : delta;
             accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
         } else {
-            accumulator = SIM_FRAME_NS;
+            rPacer.setFrameNs(stepNs);
+            accumulator = stepNs;
         }
 
         cr::render::tickViewport();
@@ -100,21 +111,24 @@ void runFrames(cr::core::FramePacer& rPacer) {
         rfRendererBeginFrame();
 
         bool ticked = false;
-        for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
-            accumulator -= SIM_FRAME_NS;
+        for (int steps = 0; accumulator >= stepNs && steps < MAX_TICKS_PER_FRAME; steps++) {
+            accumulator -= stepNs;
             cr::render::clearAspectOverride();
             cr::input::Tick();
             tp_tick();
+            cr::vdt::commit();
+            stepNs = cr::vdt::getStepNs();
             ticked = true;
         }
-        if (accumulator >= SIM_FRAME_NS) {
+        if (accumulator >= stepNs) {
             accumulator = 0;
         }
 
-        const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
+        const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(stepNs)) : 1.0f;
         tp_draw(alpha, ticked);
         rfRendererEndFrame();
 
+        cr::vdt::reportFrame(delta, workNsSince(workStart));
         rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
         rPacer.endFrame(frameStart);
     }
@@ -124,12 +138,14 @@ void runFrames(cr::core::FramePacer& rPacer) {
 
 void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
     tp_init(argc, argv);
+    const bool interpolate = Config::display.frame_interpolation.value;
+    cr::vdt::setSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
+    cr::vdt::setEnabled(interpolate);
+    cr::interp::setEnabled(interpolate);
 
     rfRendererSetVSync(Config::display.vsync.value);
 
-    const bool interpolate = Config::display.frame_interpolation.value;
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
-    cr::interp::setEnabled(interpolate);
     runFrames(pacer);
 
 #if CR_UI_CREACT

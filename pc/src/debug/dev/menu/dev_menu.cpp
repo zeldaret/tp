@@ -11,6 +11,7 @@
 #include "cr/debug/dev/map_loader.hpp"
 #include "cr/debug/dev/save_states.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/debug/dev/frame_control.hpp"
 
 namespace {
 static bool s_showCheatsPanel = false;
@@ -144,6 +145,7 @@ void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
     cr::dev::map::drawSceneChangerMenuItem();
     cr::dev::savestates::drawMenuItem();
+    cr::dev::framecontrol::drawMenuItem();
 
     ImGui::Separator();
 
@@ -154,6 +156,7 @@ static void drawHostOverlay(void) {
     drawCheatsPanel();
     cr::dev::map::drawSceneChangerPanel();
     cr::dev::savestates::drawPanel();
+    cr::dev::framecontrol::drawPanel();
     drawInputConfigPanel();
 }
 

@@ -24,6 +24,10 @@
 #include <cstring>
 
 #if PLATFORM_PC
+#define IS_PAUSED (cr::vdt::getStaleMode() != 0 || DELTA_TIME <= 0.0f)
+#endif
+
+#if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/input/stick_click.hpp"
 #include "cr/utility/endian.hpp"
@@ -49,6 +53,29 @@ static f32 limitf(f32 value, f32 min, f32 max) {
 
 static inline f32 rangef(f32 value1, f32 value2, f32 ratio) {
     return value1 + (value2 - value1) * ratio;
+}
+
+static inline f32 dCam_springK(f32 k) {
+    if (k >= 1.0f || k <= 0.0f) {
+        return k;
+    }
+    return 1.0f - powf(1.0f - k, DELTA_TIME);
+}
+
+static inline int dCam_settleFrames(int i_frames) {
+    int frames = DELTA_TIME > 0.0f ? (int)(i_frames / DELTA_TIME) : i_frames;
+    if (frames < 1) {
+        frames = 1;
+    }
+    return frames;
+}
+
+static inline f32 dCam_settleRate(int i_frames, u32 i_timer) {
+    f32 remaining = (f32)(i_frames - (s32)i_timer);
+    if (remaining < 1.0f) {
+        remaining = 1.0f;
+    }
+    return 1.0f / remaining;
 }
 
 inline static bool is_player(fopAc_ac_c* actor) {
@@ -353,6 +380,7 @@ inline static void setComZoomForcus(f32 param_0) {
 
 void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_cameraID,
                            u32 i_padID) {
+    memset(mWork, 0, sizeof(mWork));
     const char* fileName = dComIfGp_getCameraParamFileName(0);
     void* objRes = dComIfG_getObjectRes(fileName, "camtype.dat");
     char* typeData = (char*)objRes;
@@ -452,7 +480,11 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
     mHdCamDead = 0.0f;
 #endif
     mFrameCounter = 0;
+#if UB_FIXES || UB_FIXES_PC
+    mTicks = (u32)(s32)cM_rndFX(0x7FFF);
+#else
     mTicks = cM_rndFX(0x7FFF);
+#endif
     field_0x84 = 1.0f;
     mTrimHeight = field_0x91c = 0.0f;
     mTrimSize = 0;
@@ -603,7 +635,8 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
 
     mFakeAngleSys.field_0x0 = 0;
     field_0x670 = field_0x674 = 0xFF;
-    field_0x66c = field_0x668 = 0;
+    field_0x66c = 0;
+    field_0x668 = 0.0f;
     field_0x678 = 1;
     mZoomRatio = 0.0f;
     field_0x738 = 85.0f;
@@ -972,7 +1005,7 @@ void dCamera_c::updateMonitor() {
     }
 
     field_0x2c0 = var_f31 - mMonitor.field_0xc;
-    mMonitor.field_0x10 += (var_f31 - mMonitor.field_0x10) * 0.01f;
+    mMonitor.field_0x10 += (var_f31 - mMonitor.field_0x10) * dCam_springK(0.01f);
     mMonitor.field_0xc = var_f31;
     mMonitor.field_0x0 = sp24;
 
@@ -1087,7 +1120,11 @@ bool dCamera_c::Run() {
     if (link->checkGrabThrow() ||  link->checkIronBallThrowMode()) {
         mThrowTimer = mCamSetup.ThrowTimer();
     } else {
-        if (mThrowTimer != 0) {
+        if (mThrowTimer != 0
+#ifdef PLATFORM_PC
+            && !IS_PAUSED
+#endif
+        ) {
             mThrowTimer--;
         }
     }
@@ -1096,7 +1133,11 @@ bool dCamera_c::Run() {
     Att();
     clrComStat(0xf400);
 
-    if (!dComIfGp_evmng_cameraPlay() && !chkFlag(0x20000000)) {
+    if (!dComIfGp_evmng_cameraPlay() && !chkFlag(0x20000000)
+#ifdef PLATFORM_PC
+        && !IS_PAUSED
+#endif
+    ) {
         updatePad();
         mCamSetup.mCStick.Shift(mPadID);
     }
@@ -1142,6 +1183,9 @@ bool dCamera_c::Run() {
 
         mCurMode = mNextMode;
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
     }
     if (!ChangeModeOK(mCurMode)) {
         mCurMode = 0;
@@ -1159,6 +1203,9 @@ bool dCamera_c::Run() {
         mCamStyle = style;
         mCamParam.Change(mCamStyle);
         setFlag(0x200);
+#if UB_FIXES
+        memset(mWork, 0, sizeof(mWork));
+#endif
     }
 
     clrFlag(0);
@@ -1170,12 +1217,17 @@ bool dCamera_c::Run() {
         setComStat(0x80);
     }
 
-    if (mCamParam.CheckFlag(0x4000) && !check_owner_action(mPadID, 0x4000000)
-        && !link->checkMagneBootsOn() && !isPlayerFlying(link))
+#ifdef PLATFORM_PC
+    if (!IS_PAUSED)
+#endif
     {
-        mForwardTiltOffset += (forwardCheckAngle() - mForwardTiltOffset) * mCamSetup.mBGChk.FwdCushion();
-    } else {
-        mForwardTiltOffset = cSAngle::_0;
+        if (mCamParam.CheckFlag(0x4000) && !check_owner_action(mPadID, 0x4000000)
+            && !link->checkMagneBootsOn() && !isPlayerFlying(link))
+        {
+            mForwardTiltOffset += (forwardCheckAngle() - mForwardTiltOffset) * dCam_springK(mCamSetup.mBGChk.FwdCushion());
+        } else {
+            mForwardTiltOffset = cSAngle::_0;
+        }
     }
 
     mBumpCheckFlags = 0x4001;
@@ -1185,23 +1237,44 @@ bool dCamera_c::Run() {
             clrFlag(0x200000);
         }
     } else {
-        sp0F = (this->*engine_tbl[mCamParam.Algorythmn(mCamStyle)])(mCamStyle);
-        field_0x170++;
-        field_0x160++;
-        mCurCamStyleTimer++;
+#ifdef PLATFORM_PC
+        if (!IS_PAUSED)
+#endif
+        {
+            sp0F = (this->*engine_tbl[mCamParam.Algorythmn(mCamStyle)])(mCamStyle);
+            field_0x170++;
+            field_0x160++;
+            mCurCamStyleTimer++;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed += DELTA_TIME;
+#endif
+        }
     }
 
     mFrameCounter++;
     mTicks++;
-    if (!sp0F) {
+    if (!sp0F
+#ifdef PLATFORM_PC
+        && !IS_PAUSED
+#endif
+    ) {
         mEngineHoldState = 0;
     }
     defaultTriming();
-    if (!chkFlag(0x400)) {
-        mViewCache.mBank -= mViewCache.mBank * 0.05f;
+    if (!chkFlag(0x400)
+#ifdef PLATFORM_PC
+        && !IS_PAUSED
+#endif
+    ) {
+        mViewCache.mBank -= mViewCache.mBank * dCam_springK(0.05f);
     }
-    shakeCamera();
-    blureCamera();
+#ifdef PLATFORM_PC
+    if (!IS_PAUSED)
+#endif
+    {
+        shakeCamera();
+        blureCamera();
+    }
 
     if (mCamParam.Algorythmn() != 10) {
         clrFlag(0x80080);
@@ -1233,9 +1306,14 @@ bool dCamera_c::Run() {
 #endif
     }
 
-    mFovy = mViewCache.mFovy;
-    mBank = mViewCache.mBank;
-    bumpCheck(mBumpCheckFlags);
+#ifdef PLATFORM_PC
+    if (!IS_PAUSED)
+#endif
+    {
+        mFovy = mViewCache.mFovy;
+        mBank = mViewCache.mBank;
+        bumpCheck(mBumpCheckFlags);
+    }
 
     cSAngle angle = mPadInfo.mMainStick.mAngle - mFakeAngleSys.field_0x4;
     if (mPadInfo.mMainStick.mLastValue < mCamSetup.USOValue()
@@ -1400,18 +1478,34 @@ bool dCamera_c::NotRun() {
             field_0x170 = 0;
             field_0x160 = 0;
             mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed = 0.0f;
+#endif
         }
-        eventCamera(mCamTypeData[mCurType].field_0x18[mIsWolf][3]);
-        field_0x170++;
-        field_0x160++;
-        mCurCamStyleTimer++;
+#ifdef PLATFORM_PC
+        if (!IS_PAUSED)
+#endif
+        {
+            eventCamera(mCamTypeData[mCurType].field_0x18[mIsWolf][3]);
+            field_0x170++;
+            field_0x160++;
+            mCurCamStyleTimer++;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed += DELTA_TIME;
+#endif
+        }
     }
 
     setComStat(0x14);
     clrFlag(0x80080);
     mFocusLine.Off();
-    shakeCamera();
-    blureCamera();
+#ifdef PLATFORM_PC
+    if (!IS_PAUSED)
+#endif
+    {
+        shakeCamera();
+        blureCamera();
+    }
     field_0x21 = 0;
 
 #if DEBUG
@@ -1487,22 +1581,22 @@ void dCamera_c::CalcTrimSize() {
     if (mCurState != 2) {
         switch (mTrimSize) {
         case 0:
-            mTrimHeight += -mTrimHeight * 0.25f;
+            mTrimHeight += -mTrimHeight * 0.25f * DELTA_TIME;
             break;
         case 2:
 #if WIDESCREEN_SUPPORT
             if (mDoGph_gInf_c::isWide() && mDoGph_gInf_c::isWideZoom()) {
-                mTrimHeight += (16.0f - mTrimHeight) * 0.25f;
+                mTrimHeight += (16.0f - mTrimHeight) * 0.25f * DELTA_TIME;
                 break;
             }
 #endif
-            mTrimHeight += (mCamSetup.CinemaScopeTrimHeight() - mTrimHeight) * 0.25f;
+            mTrimHeight += (mCamSetup.CinemaScopeTrimHeight() - mTrimHeight) * 0.25f * DELTA_TIME;
             break;
         case 1:
-            mTrimHeight += (mCamSetup.VistaTrimHeight() - mTrimHeight) * 0.25f;
+            mTrimHeight += (mCamSetup.VistaTrimHeight() - mTrimHeight) * 0.25f * DELTA_TIME;
             break;
         case 3:
-            mTrimHeight += (mCamSetup.CinemaScopeTrimHeight() - mTrimHeight) * 0.25f;
+            mTrimHeight += (mCamSetup.CinemaScopeTrimHeight() - mTrimHeight) * 0.25f * DELTA_TIME;
             break;
         case 4:
             mTrimHeight = 0.0f;
@@ -2089,9 +2183,7 @@ bool dCamera_c::onTypeChange(s32 i_curType, s32 i_nextType) {
         }
 
         mRecovery.field_0x4 = 0;
-#if PLATFORM_GCN
         field_0x668 = 0;
-#endif
         clearInfo(&mSavedView, 0);
         clearInfo(&mSavedViewStack[0], 0);
         clearInfo(&mSavedViewStack[1], 0);
@@ -2125,9 +2217,7 @@ bool dCamera_c::onTypeChange(s32 i_curType, s32 i_nextType) {
         clrFlag(0x200000);
         pushInfo(&mSavedView, 1);
         mSightFitRadius = 0.0f;
-#if PLATFORM_GCN
         field_0x668 = 0;
-#endif
     }
 
     field_0x170 = 0;
@@ -2137,6 +2227,9 @@ bool dCamera_c::onTypeChange(s32 i_curType, s32 i_nextType) {
 
 bool dCamera_c::onStyleChange(s32 param_0, s32 param_1) {
     mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+    mCamStyleElapsed = 0.0f;
+#endif
     mStyleSettle.mFinished = false;
     bool var_r30 = false;
 
@@ -2864,7 +2957,7 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
         if (mpAuxTargetActor1 != NULL && mpAuxTargetActor2 != NULL) {
             f32 sight_radius = radiusActorInSight(mpPlayerActor, mpAuxTargetActor1, mpAuxTargetActor2);
             if (sight_radius > 0.0f) {
-                f32 spBC = chkFlag(2) ? 0.33f : 0.08f;
+                f32 spBC = dCam_springK(chkFlag(2) ? 0.33f : 0.08f);
                 mSightFitRadius += spBC * (sight_radius - mSightFitRadius);
                 var_r28 |= 0x40;
 
@@ -2875,8 +2968,8 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
 #endif
 
                 f32 spB8 = 1.0f;
-                if (field_0x160 < 10) {
-                    spB8 = (f32)field_0x160 / 10.0f;
+                if ((int)field_0x160 < dCam_settleFrames(10)) {
+                    spB8 = (f32)field_0x160 / (f32)dCam_settleFrames(10);
                 }
                 direction.R(mSightFitRadius * spB8 + direction.R());
                 eye = center + direction.Xyz();
@@ -2884,7 +2977,7 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
         } else if (mpAuxTargetActor1 != NULL) {
             f32 sight_radius = radiusActorInSight(mpPlayerActor, mpAuxTargetActor1);
             if (sight_radius > 0.0f) {
-                f32 spB0 = chkFlag(2) ? 0.33f : 0.08f;
+                f32 spB0 = dCam_springK(chkFlag(2) ? 0.33f : 0.08f);
                 mSightFitRadius += spB0 * (sight_radius - mSightFitRadius);
                 var_r28 |= 0x40;
 
@@ -2895,8 +2988,8 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
 #endif
 
                 f32 spAC = 1.0f;
-                if (field_0x160 < 10) {
-                    spAC = (f32)field_0x160 / 10.0f;
+                if ((int)field_0x160 < dCam_settleFrames(10)) {
+                    spAC = (f32)field_0x160 / (f32)dCam_settleFrames(10);
                 }
                 direction.R(mSightFitRadius * spAC + direction.R());
                 eye = center + direction.Xyz();
@@ -2911,7 +3004,7 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
         }
 #endif
 
-        mSightFitRadius -= mSightFitRadius * 0.08f;
+        mSightFitRadius -= mSightFitRadius * dCam_springK(0.08f);
         direction.R(mSightFitRadius + direction.R());
         eye = center + direction.Xyz();
     }
@@ -3079,7 +3172,7 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
                     if (sp0C) {
                         field_0x96c = 0.0f;
                     } else {
-                        field_0x96c += (1.0f - field_0x96c) * 0.1f;
+                        field_0x96c += (1.0f - field_0x96c) * dCam_springK(0.1f);
                     }
                     if (sp0C || !(mMonitor.field_0xc < 5.0f)
                               || !(std::fabs(mPadInfo.mCStick.mLastPosX) < 0.05f)) {
@@ -3280,7 +3373,7 @@ bool dCamera_c::bumpCheck(u32 i_flags) {
                 cXyz mass_cam_top_pos;
                 dComIfG_Ccsp()->GetMassCamTopPos(&mass_cam_top_pos);
                 if (eye.y < mass_cam_top_pos.y) {
-                    eye.y = mEye.y + (mass_cam_top_pos.y - mEye.y) * 0.2f;
+                    eye.y = mEye.y + (mass_cam_top_pos.y - mEye.y) * dCam_springK(0.2f);
                     var_r26 = true;
 
 #if DEBUG
@@ -3626,7 +3719,7 @@ bool dCamera_c::hdCamGearStep(f32 i_values[5]) {
         mHdCamDead = std::min(mHdCamDead, -stick);
         norm = (stick + mHdCamDead) / (1.0f - mHdCamDead);
     }
-    f32 delta = norm * -0.11f * Config::enhancements.hd_cam_sensitivity_y.value;
+    f32 delta = norm * -0.11f * Config::enhancements.hd_cam_sensitivity_y.value * DELTA_TIME;
 
     mHdCamMoved = false;
     if (std::fabs(norm) >= 0.05f) {
@@ -3931,7 +4024,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             if (mThrowTimer == 0) {
                 sp1D = true;
             }
-        } else if (chase->field_0x92 && chase->field_0x1a > 14) {
+        } else if (chase->field_0x92 && chase->field_0x1a * DELTA_TIME > 14.0f) {
             sp1E0 = 550.0f;
             if (val8 < sp1E0) {
                 val8 = sp1E0;
@@ -3954,7 +4047,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
         if (check_owner_action1(mPadID, 0x1000000)) {
             chase->field_0x73 = true;
-            chase->field_0x18 = 20;
+            chase->field_0x18 = DELTA_TIME > 0.0f ? (s16)(20.0f / DELTA_TIME) : 20;
         } else if (chase->field_0x18 != 0) {
             chase->field_0x73 = true;
             chase->field_0x18--;
@@ -4128,9 +4221,9 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             chase->field_0x71 = false;
         }
 
-        chase->field_0x38 += ((chase->field_0x71 ? -45.0f : 45.0f) - chase->field_0x38) * 0.04f;
+        chase->field_0x38 += ((chase->field_0x71 ? -45.0f : 45.0f) - chase->field_0x38) * dCam_springK(0.04f);
     } else {
-        chase->field_0x38 += (val0 - chase->field_0x38) * 0.06f;
+        chase->field_0x38 += (val0 - chase->field_0x38) * dCam_springK(0.06f);
     }
 
     f32 sp1C8;
@@ -4148,7 +4241,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         if (mCurCamStyleTimer == 0) {
             chase->field_0xa4 = tmp;
         } else {
-            chase->field_0xa4 += (tmp - chase->field_0xa4) * 0.75f;
+            chase->field_0xa4 += (tmp - chase->field_0xa4) * dCam_springK(0.75f);
         }
     }
 
@@ -4188,11 +4281,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     if (mCurCamStyleTimer == 0) {
         chase->field_0x3c = tmp;
     } else {
-#if PLATFORM_PC
-        chase->field_0x3c += (tmp - chase->field_0x3c) * heightEase;
-#else
-        chase->field_0x3c += (tmp - chase->field_0x3c) * 0.08f;
-#endif
+        chase->field_0x3c += (tmp - chase->field_0x3c) * dCam_springK(heightEase);
     }
 
     cXyz vec(chase->field_0x38, chase->field_0x3c, val1);
@@ -4205,7 +4294,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         } else {
             chase->field_0x20 = 1.0f;
         }
-        chase->field_0x10 = 30;
+        chase->field_0x10 = DELTA_TIME > 0.0f ? (int)(30.0f / DELTA_TIME) + 1 : 30;
         chase->field_0x28 = val8;
         chase->field_0x2c = val7;
         chase->field_0x14 = chase->field_0x1a = chase->field_0x18 = 0;
@@ -4321,6 +4410,12 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         if (chkFlag(0x200)) {
             chase->field_0x28 = chase->field_0x2c = mViewCache.mDirection.R();
         }
+        if (DELTA_TIME > 0.0f) {
+            chase->field_0x4 = (int)(chase->field_0x4 / DELTA_TIME);
+            if (chase->field_0x4 < 1) {
+                chase->field_0x4 = 1;
+            }
+        }
         chase->field_0x8 = chase->field_0x4 * (chase->field_0x4 + 1) >> 1;
         chase->field_0xc = 0.0f;
         chase->field_0x1c = 0;
@@ -4372,8 +4467,9 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         f32 rate = chase->field_0xc / chase->field_0x8;
         chase->field_0x58 = pos;
         if (chase->field_0x95) {
-            rate = 0.75f;
-            if (push_any_key() && mMonitor.field_0xc < 0.1f && mCurCamStyleTimer > 20) {
+            rate = dCam_springK(0.75f);
+            if (push_any_key() && mMonitor.field_0xc < 0.1f &&
+                mCurCamStyleTimer > (u32)dCam_settleFrames(20)) {
                 mStyleSettle.mFinished = true;
             }
         }
@@ -4421,12 +4517,16 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     }
 
     chase->field_0x95 = false;
+    static float s_zoomTransitionDuration = 20.0f;
     if (mCStickYHoldCount == 1 && chase->field_0xa0 != mGear) {
-        chase->field_0x1c = 20;
+        float duration = DELTA_TIME > 0.0f ? (20.0f / DELTA_TIME) : 20.0f;
+        if (duration < 1.0f) duration = 1.0f;
+        s_zoomTransitionDuration = duration;
+        chase->field_0x1c = (s16)duration;
         chase->field_0xa0 = mGear;
     }
     if (chase->field_0x1c != 0) {
-        f32 sp184 = 1.0f - (chase->field_0x1c - 1) / 20.0f;
+        f32 sp184 = 1.0f - (chase->field_0x1c - 1) / s_zoomTransitionDuration;
         dVar52 = dCamMath::rationalBezierRatio(sp184, 0.5f);
     }
 
@@ -4451,10 +4551,10 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     if (mBG.field_0xc0.field_0x44 != 0 && !check_owner_action(mPadID, 0x200)) {
         chase->field_0x20 = 0.0f;
         chase->field_0x10 = 0;
-    } else if (chase->field_0x10 < 30) {
+    } else if (chase->field_0x10 * DELTA_TIME < 30.0f) {
         sp17 = true;
         chase->field_0x10++;
-        chase->field_0x20 += (JumpCushion - chase->field_0x20) * dCamMath::rationalBezierRatio(chase->field_0x10 / 30.0f, 1.25f);
+        chase->field_0x20 += (JumpCushion - chase->field_0x20) * dCam_springK(dCamMath::rationalBezierRatio(chase->field_0x10 * DELTA_TIME / 30.0f, 1.25f));
     } else if (!bVar2) {
         sp16 = true;
         if (mBG.field_0x5c.field_0x0 && dComIfG_Bgsp().GetGroundCode(mBG.field_0x5c.field_0x4) == 4) {
@@ -4464,7 +4564,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             sp16 = false;
         }
         val10 = 0.01f;
-        chase->field_0x20 += (1.0f - chase->field_0x20) * 0.1f;
+        chase->field_0x20 += (1.0f - chase->field_0x20) * dCam_springK(0.1f);
     }
 
     if (check_owner_action(mPadID, 0x2800008)) {
@@ -4486,7 +4586,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     {
         chase->field_0x84 = 0.1f;
     } else {
-        chase->field_0x84 += (val6 - chase->field_0x84) * 0.4f;
+        chase->field_0x84 += (val6 - chase->field_0x84) * dCam_springK(0.4f);
     }
 
     if (chase->field_0x91) {
@@ -4508,12 +4608,12 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     } else if (bVar6 && mDoCPd_c::getTrigA(mPadID)) {
         chase->field_0x88 = 0.01f;
     } else if (bVar6) {
-        chase->field_0x88 += (val5 - chase->field_0x88) * 0.1f;
+        chase->field_0x88 += (val5 - chase->field_0x88) * dCam_springK(0.1f);
     } else {
-        chase->field_0x88 += (val5 - chase->field_0x88) * 0.4f;
+        chase->field_0x88 += (val5 - chase->field_0x88) * dCam_springK(0.4f);
     }
 
-    cXyz vec4(chase->field_0x84, chase->field_0x88, chase->field_0x84);
+    cXyz vec4(dCam_springK(chase->field_0x84), dCam_springK(chase->field_0x88), dCam_springK(chase->field_0x84));
 
     bool sp14 = false;
     bool sp13 = true;
@@ -4537,7 +4637,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         if (push_any_key()) {
             chase->field_0x8c = 0;
             chase->field_0x90 = false;
-        } else if (chase->field_0x8c < mCamSetup.WaitRollTimer()) {
+        } else if (chase->field_0x8c * DELTA_TIME < mCamSetup.WaitRollTimer()) {
             chase->field_0x8c++;
         } else {
             fopAc_ac_c* target = attention->LockonTarget(0);
@@ -4557,7 +4657,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             }
         }
 
-        chase->field_0x40 += (sp174 - chase->field_0x40) * 0.01f;
+        chase->field_0x40 += (sp174 - chase->field_0x40) * dCam_springK(0.01f);
         cSGlobe globe(chase->field_0x40, mViewCache.mDirection.V(), mViewCache.mDirection.U() + cSAngle::_270);
         pos += globe.Xyz();
     }
@@ -4566,8 +4666,8 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     cSGlobe globe = mViewCache.mEye - mViewCache.mCenter;
 
     f32 sp168;
-    if (chase->field_0x1a > 0 && chase->field_0x1a <= 14) {
-        sp168 = chase->field_0x1a / 14.0f;
+    if (chase->field_0x1a > 0 && chase->field_0x1a * DELTA_TIME <= 14.0f) {
+        sp168 = chase->field_0x1a * DELTA_TIME / 14.0f;
         if (sp168 > 1.0f) {
             sp168 = 1.0f;
         }
@@ -4582,19 +4682,19 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             target = 1.0f - ((1.0f - val24) + val24 * cSAngle(sp168 * 180.0f).Cos());
             target *= mPadInfo.mMainStick.mLastValue;
         }
-        chase->field_0x24 += (target - chase->field_0x24) * 0.4f;
+        chase->field_0x24 += (target - chase->field_0x24) * dCam_springK(0.4f);
         if (chase->field_0x70) {
             chase->field_0x48 = 0.05f;
         }
         chase->field_0x70 = false;
-        chase->field_0x48 += (val24 * chase->field_0x24 - chase->field_0x48) * sp160;
+        chase->field_0x48 += (val24 * chase->field_0x24 - chase->field_0x48) * dCam_springK(sp160);
     } else if (chkFlag(0x100000) || sp1C) {
         f32 sp158 = 0.2f;
         if (chase->field_0x70) {
             chase->field_0x48 = 0.05f;
         }
         chase->field_0x70 = false;
-        chase->field_0x48 += (1.0f - chase->field_0x48) * sp158;
+        chase->field_0x48 += (1.0f - chase->field_0x48) * dCam_springK(sp158);
     } else {
         chase->field_0x70 = true;
         if (mFakeAngleSys.field_0x0 != 0) {
@@ -4623,8 +4723,8 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                 f32 sp14C = 0.5f;
                 if (chase->field_0x14 < 0) {
                     chase->field_0x14--;
-                } else if (chase->field_0x14 < sp150) {
-                    chase->field_0x48 = chase->field_0x14 / (f32)sp150 * sp14C;
+                } else if (chase->field_0x14 * DELTA_TIME < (f32)sp150) {
+                    chase->field_0x48 = chase->field_0x14 * DELTA_TIME / (f32)sp150 * sp14C;
                     chase->field_0x14++;
                 } else {
                     chase->field_0x48 = sp14C;
@@ -4637,6 +4737,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
     cSAngle ang3;
     f32 sp148 = chase->field_0x48 * globe.V().Cos();
+    bool sp148Manual = false;
 
     if (chkFlag(0x80000)) {
         cXyz vec5 = mLastHitPos;
@@ -4670,7 +4771,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     f32 sp138 = std::fabs(last_pos_x);
     f32 sp134 = mPadInfo.mCStick.mLastPosY;
     f32 sp130 = std::fabs(sp134);
-    f32 sp12C = 8.0f;
+    f32 sp12C = 8.0f * DELTA_TIME;
     f32 sp128 = 12.0f;
     chase->field_0x93 = false;
 
@@ -4696,6 +4797,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         }
 #endif
         sp148 = std::fabs(last_pos_x) - 0.05f;
+        sp148Manual = true;
         if (mCamSetup.CheckFlag(0x1000) && mFakeAngleSys.field_0x0 == 0) {
             setUSOAngle();
         }
@@ -4726,6 +4828,10 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         sp148 *= 0.6f;
     }
 
+    if (mCurMode == 1) {
+        sp148 *= DELTA_TIME;
+    }
+
 #if PLATFORM_PC
     if (mHdCamHold && std::fabs(last_pos_x) <= sp140) {
         chase->field_0x93 = true;
@@ -4736,7 +4842,15 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     if (chase->field_0x93) {
         mViewCache.mDirection.U(chase->field_0x9a);
     } else {
-        mViewCache.mDirection.U(globe.U() + (ang3 - globe.U()) * sp148);
+        f32 sp148Follow = sp148;
+        if (!sp148Manual && mCurMode != 1) {
+            f32 sp148Base = 1.0f - sp148;
+            if (sp148Base < 0.0f) {
+                sp148Base = 0.0f;
+            }
+            sp148Follow = 1.0f - powf(sp148Base, DELTA_TIME);
+        }
+        mViewCache.mDirection.U(globe.U() + (ang3 - globe.U()) * sp148Follow);
     }
 
 #if PLATFORM_PC
@@ -4750,8 +4864,8 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
     if (sp1B && !bVar7) {
         chase->field_0x50 = charge_latitude;
-        if (chase->field_0x1a < 14) {
-            f32 sp120 = chase->field_0x1a / 14.0f;
+        if (chase->field_0x1a * DELTA_TIME < 14.0f) {
+            f32 sp120 = chase->field_0x1a * DELTA_TIME / 14.0f;
             chase->field_0x78 = dCamMath::rationalBezierRatio(sp120, charge_b_ratio);
             setFlag(0x4000000);
             chase->field_0x1a++;
@@ -4761,7 +4875,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             }
             chase->field_0x78 = 1.0f;
         }
-    } else if (chase->field_0x1a >= 14 && chase->field_0x1a < 34) {
+    } else if (chase->field_0x1a * DELTA_TIME >= 14.0f && chase->field_0x1a * DELTA_TIME < 34.0f) {
         chase->field_0x50 = charge_latitude;
         chase->field_0x1a++;
         chase->field_0x78 = 1.0f;
@@ -4773,7 +4887,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         if (mCurMode == 1) {
             f32 sp11C = val12 + (val13 - val12) * chase->field_0xa4;
             chase->field_0x78 = 0.5f;
-            chase->field_0x50 += (sp11C - chase->field_0x50) * chase->field_0x48;
+            chase->field_0x50 += (sp11C - chase->field_0x50) * chase->field_0x48 * DELTA_TIME;
         } else {
             if (check_owner_action1(mPadID, 0x800000) && false) {
                 chase->field_0x78 = 0.25f;
@@ -4782,7 +4896,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                 chase->field_0x78 = 0.75f;
                 chase->field_0x50 = val12;
             } else if (chkFlag(0x10000)) {
-                chase->field_0x50 += (val12 - chase->field_0x50) * chase->field_0x20;
+                chase->field_0x50 += (val12 - chase->field_0x50) * dCam_springK(chase->field_0x20);
                 chase->field_0x78 = val16;
             } else if (chkFlag(0x80000) || sp14 || sp1D) {
                 chase->field_0x78 = 0.0f;
@@ -4794,8 +4908,8 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                  )) || bVar12) {
                 f32 sp118 = val12 + (val13 - val12) * chase->field_0xa4;
                 sp118 += mForwardTiltOffset.Degree();
-                chase->field_0x50 += (sp118 - chase->field_0x50) * val16;
-                chase->field_0x78 += (JumpCushion - chase->field_0x78) * sp1CC;
+                chase->field_0x50 += (sp118 - chase->field_0x50) * dCam_springK(val16);
+                chase->field_0x78 += (JumpCushion - chase->field_0x78) * dCam_springK(sp1CC);
             } else if (bVar2) {
                 chase->field_0x50 = globe.V().Degree();
                 chase->field_0x78 = 0.95f;
@@ -4803,7 +4917,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                 if (chase->field_0x30 < positionOf(mpPlayerActor).y) {
                     chase->field_0x78 = dCamMath::rationalBezierRatio(chase->field_0x20, val15);
                 } else {
-                    chase->field_0x78 += (0.75f - chase->field_0x78) * 0.15f;
+                    chase->field_0x78 += (0.75f - chase->field_0x78) * dCam_springK(0.15f);
                 }
                 chase->field_0x50 = globe.V().Degree();
             } else {
@@ -4832,7 +4946,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     if (chase->field_0x1c != 0) {
         chase->field_0x78 = dVar52;
     }
-    mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * chase->field_0x78);
+    mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * dCam_springK(chase->field_0x78));
 
     f32 fVar55 = globe.R();
 
@@ -4840,13 +4954,13 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         val11 = 1.0f;
     }
     f32 sp110 = chase->field_0x2c;
-    chase->field_0x28 += (val8 - chase->field_0x28) * val11;
-    chase->field_0x2c += (val7 - chase->field_0x2c) * val11;
+    chase->field_0x28 += (val8 - chase->field_0x28) * dCam_springK(val11);
+    chase->field_0x2c += (val7 - chase->field_0x2c) * dCam_springK(val11);
 
     bool bVar6a = false;
     bool bVar2a = false;
     if (sp16 && !check_owner_action(mPadID, 0x100000)) {
-        fVar55 = mViewCache.mDirection.R() + (fVar55 - mViewCache.mDirection.R()) * 0.4f;
+        fVar55 = mViewCache.mDirection.R() + (fVar55 - mViewCache.mDirection.R()) * dCam_springK(0.4f);
         if (!sp15 && fVar55 > val7 * 1.5f) {
             fVar55 = val7 * 1.5f;
         }
@@ -4859,35 +4973,31 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     }
 
     if (sp17) {
-        chase->field_0x74 += (chase->field_0x20 - chase->field_0x74) * 0.01f;
+        chase->field_0x74 += (chase->field_0x20 - chase->field_0x74) * dCam_springK(0.01f);
     } else if (sp16) {
-        chase->field_0x74 += (chase->field_0x20 - chase->field_0x74) * 0.01f;
+        chase->field_0x74 += (chase->field_0x20 - chase->field_0x74) * dCam_springK(0.01f);
     } else if (chase->field_0x1c != 0) {
         chase->field_0x74 = dVar52;
     } else if (bVar6a) {
-        chase->field_0x74 += (val10 - chase->field_0x74) * 0.01f;
+        chase->field_0x74 += (val10 - chase->field_0x74) * dCam_springK(0.01f);
     } else if (bVar2a) {
-        chase->field_0x74 += (val10 - chase->field_0x74) * 0.01f;
+        chase->field_0x74 += (val10 - chase->field_0x74) * dCam_springK(0.01f);
     } else {
         chase->field_0x74 = 1.0f;
     }
 
     sp110 = mViewCache.mDirection.R();
-    mViewCache.mDirection.R(mViewCache.mDirection.R() + (fVar55 - mViewCache.mDirection.R()) * chase->field_0x74);
+    mViewCache.mDirection.R(mViewCache.mDirection.R() + (fVar55 - mViewCache.mDirection.R()) * dCam_springK(chase->field_0x74));
     chase->field_0x64 = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     mViewCache.mEye = chase->field_0x64;
 
     if (chase->field_0x1c != 0) {
         chase->field_0x80 = dVar52;
     } else {
-#if PLATFORM_PC
-        chase->field_0x80 += (val21 - chase->field_0x80) * fovEase;
-#else
-        chase->field_0x80 += (val21 - chase->field_0x80) * 0.01f;
-#endif
+        chase->field_0x80 += (val21 - chase->field_0x80) * dCam_springK(fovEase);
     }
     f32 sp10C = val17 + (val18 - val17) * chase->field_0xa4;
-    mViewCache.mFovy += (sp10C - mViewCache.mFovy) * chase->field_0x80;
+    mViewCache.mFovy += (sp10C - mViewCache.mFovy) * dCam_springK(chase->field_0x80);
 
     if (chase->field_0x1c != 0) {
         chase->field_0x1c--;
@@ -4899,7 +5009,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     f32 lockon_change_cushion = mCamSetup.LockonChangeCushion();
     cSAngle charge_latitude = cSAngle(mCamSetup.ChargeLatitude());
     f32 charge_b_ratio = mCamSetup.ChargeBRatio();
-    int lockon_change_timer = mCamSetup.LockonChangeTimer();
+    int lockon_change_timer = DELTA_TIME > 0.0f ? (int)(mCamSetup.LockonChangeTimer() / DELTA_TIME) : mCamSetup.LockonChangeTimer();
     f32 sp200 = 0.15f;
     f32 val1 = mCamParam.Val(param_0, 1);
     f32 val5 = mCamParam.Val(param_0, 5);
@@ -5008,11 +5118,11 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     bool bVar1 = false;
 
     if (check_owner_action(mPadID, 6)) {
-        lockon_change_timer = 5;
+        lockon_change_timer = DELTA_TIME > 0.0f ? (int)(5 / DELTA_TIME) : 5;
     } else if (mCurType == specialType[CAM_TYPE_LV9_GZELDA_TRI]) {
-        lockon_change_timer = 60;
+        lockon_change_timer = DELTA_TIME > 0.0f ? (int)(60 / DELTA_TIME) : 60;
     } else if (mCurType == specialType[CAM_TYPE_TEPPEI_HOOK]) {
-        lockon_change_timer = 40;
+        lockon_change_timer = DELTA_TIME > 0.0f ? (int)(40 / DELTA_TIME) : 40;
     }
 
     if (mBG.field_0xc0.field_0x1) {
@@ -5083,6 +5193,9 @@ bool dCamera_c::lockonCamera(s32 param_0) {
 
     if (dComIfGp_getAttention()->LockEdge()) {
         field_0x160 = mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         lockon->field_0x2a = false;
     }
 
@@ -5196,7 +5309,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
                 lockon->field_0x30 = lockon->field_0x2c == 1 ? 0 : 1;
             }
             sp0C = true;
-            lockon->field_0x14 = 30;
+            lockon->field_0x14 = DELTA_TIME > 0.0f ? (int)(30.0f / DELTA_TIME) : 30;
         }
     }
 
@@ -5222,7 +5335,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         fVar44 = sp194 * mCamSetup.Cushion4Base();
     }
 
-    lockon->field_0x5c += (fVar44 - lockon->field_0x5c) * mCamSetup.CusCus();
+    lockon->field_0x5c += (fVar44 - lockon->field_0x5c) * dCam_springK(mCamSetup.CusCus());
     lockon->field_0x1c.x = attention_pos.x;
     lockon->field_0x1c.z = attention_pos.z;
 
@@ -5233,7 +5346,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         dVar37 = rangef(val25, val26, sp1A0);
     }
     lockon->field_0x1c.y +=
-        ((attention_pos.y + dVar37) - lockon->field_0x1c.y) * lockon->field_0x5c;
+        ((attention_pos.y + dVar37) - lockon->field_0x1c.y) * dCam_springK(lockon->field_0x5c);
 
     if (mCurCamStyleTimer == 0) {
         cXyz vec = lockon->field_0x1c;
@@ -5261,20 +5374,20 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     }
 
     cSAngle ang4 = globe.U();
-    lockon->field_0x58 += (val6 - lockon->field_0x58) * mCamSetup.CusCus();
-    lockon->field_0x54 += (val5 - lockon->field_0x54) * mCamSetup.CusCus();
+    lockon->field_0x58 += (val6 - lockon->field_0x58) * dCam_springK(mCamSetup.CusCus());
+    lockon->field_0x54 += (val5 - lockon->field_0x54) * dCam_springK(mCamSetup.CusCus());
 
     cSAngle u, v;
     cSAngle ang5 = globe.V() - lockon->field_0x34.V();
     if (sp0C) {
-        r = lockon->field_0x34.R() * 0.75f * std::fabs(ang5.Cos());
-        u.Val(lockon->field_0x34.U() + (ang4 - lockon->field_0x34.U()) * lockon->field_0x58);
-        v.Val(lockon->field_0x34.V() + ang5 * 0.05f);
+        r = lockon->field_0x34.R() * (1.0f - dCam_springK(1.0f - 0.75f * std::fabsf(ang5.Cos())));
+        u.Val(lockon->field_0x34.U() + (ang4 - lockon->field_0x34.U()) * dCam_springK(lockon->field_0x58));
+        v.Val(lockon->field_0x34.V() + ang5 * dCam_springK(0.05f));
     } else {
         r = lockon->field_0x34.R() + (sp184 - lockon->field_0x34.R()) *
-            lockon->field_0x54 * std::fabs(ang5.Cos());
-        u.Val(lockon->field_0x34.U() + (ang4 - lockon->field_0x34.U()) * lockon->field_0x58);
-        v.Val(lockon->field_0x34.V() + ang5 * lockon->field_0x58);
+            dCam_springK(lockon->field_0x54 * std::fabsf(ang5.Cos()));
+        u.Val(lockon->field_0x34.U() + (ang4 - lockon->field_0x34.U()) * dCam_springK(lockon->field_0x58));
+        v.Val(lockon->field_0x34.V() + ang5 * dCam_springK(lockon->field_0x58));
     }
     lockon->field_0x34.Val(r, v, u);
     mViewCache.mCenter = lockon->field_0x1c + lockon->field_0x34.Xyz();
@@ -5325,9 +5438,9 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     }
 
     bool bVar3 = false;
-    if (std::fabs(sp158) > 0.05f) {
-        cSAngle ang = globe2.U() + cSAngle(dCamMath::rationalBezierRatio(sp158, 0.5f) * 7.5f);
-        sp15C = std::fabs(sp158) - 0.05f;
+    if (std::fabsf(sp158) > 0.05f) {
+        cSAngle ang = globe2.U() + cSAngle(dCamMath::rationalBezierRatio(sp158, 0.5f) * 7.5f * DELTA_TIME);
+        sp15C = std::fabsf(sp158) - 0.05f;
         lockon->field_0x42 = ang;
         lockon->field_0x4c = 0.0f;
         bVar3 = true;
@@ -5346,7 +5459,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         lockon->field_0x4c = 1.0f;
     } else {
         lockon->field_0x40 = false;
-        lockon->field_0x4c += (1.0f - lockon->field_0x4c) * 0.01f;
+        lockon->field_0x4c += (1.0f - lockon->field_0x4c) * dCam_springK(0.01f);
     }
 
     if (lockon->field_0x40 || bVar3) {
@@ -5358,7 +5471,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         } else {
             ang.Val(-15.0f);
         }
-        u2 += ((globe.U().Inv() + ang) - u2) * 0.05f;
+        u2 += ((globe.U().Inv() + ang) - u2) * dCam_springK(0.05f);
     } else if (check_owner_action1(mPadID, 0x1200000)) {
         u2 = globe2.U();
     } else {
@@ -5394,7 +5507,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         if (std::fabs(ang6.Degree()) < 2.0f && false) {
             lockon->field_0x2a = true;
         }
-        u2 += ang6 * sp15C * lockon->field_0x4c;
+        u2 += ang6 * dCam_springK(sp15C * lockon->field_0x4c);
     }
 
     if (sp0E) {
@@ -5408,9 +5521,11 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     }
 
     if (isPlayerCharging(mPadID)) {
-        if (lockon->field_0xc <= 20) {
-            f32 tmp = lockon->field_0xc / 20.0f;
-            v2 += (charge_latitude - v2) * dCamMath::rationalBezierRatio(tmp, charge_b_ratio);
+        int charge_frames = dCam_settleFrames(20);
+        if (lockon->field_0xc <= charge_frames) {
+            f32 tmp = lockon->field_0xc / (f32)charge_frames;
+            v2 += (charge_latitude - v2) * dCamMath::rationalBezierRatio(tmp, charge_b_ratio) *
+                  DELTA_TIME;
             setFlag(0x4000000);
             lockon->field_0xc++;
         } else {
@@ -5419,14 +5534,14 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     } else {
         lockon->field_0xc = 0;
         if (!mBG.field_0xc0.field_0x44 && !bVar1) {
-            v2 += (globe2.V() - v2) * fVar43 * std::fabs(mViewCache.mDirection.V().Cos());
+            v2 += (globe2.V() - v2) * dCam_springK(fVar43 * std::fabsf(mViewCache.mDirection.V().Cos()));
         } else {
             cSAngle ang7 = lockon->field_0x34.V();
             ang7 *= cSAngle(lockon->field_0x34.U() - mViewCache.mDirection.U()).Cos();
             ang7 *= val13;
             cSAngle ang8 = rangef(val15, val16, sp1A0);
             ang8 *= 1.0f - val13;
-            v2 += ((ang7 + ang8) - v2) * sp200 * sp194;
+            v2 += ((ang7 + ang8) - v2) * dCam_springK(sp200 * sp194);
         }
         s16 val = v2.Val();
         if (!mCamSetup.CheckLatitudeRange(&val)) {
@@ -5435,19 +5550,19 @@ bool dCamera_c::lockonCamera(s32 param_0) {
     }
 
     if (sp0C) {
-        r2 += (280.0f - r2) * 0.05f;
+        r2 += (280.0f - r2) * dCam_springK(0.05f);
     } else {
         sp160 = globe2.R();
         if (defaultRadius(val10, val11, &sp160)) {
-            r2 = sp160 + (rangef(val10, val11, sp1A0) - sp160) * 0.02f;
+            r2 = sp160 + (rangef(val10, val11, sp1A0) - sp160) * dCam_springK(0.02f);
         } else {
-            r2 += (sp160 - r2) * 0.4f * sp194;
+            r2 += (sp160 - r2) * dCam_springK(0.4f * sp194);
         }
     }
 
     mViewCache.mDirection.Val(r2, v2, u2);
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
-    mViewCache.mFovy += (rangef(val20, val21, sp1A0) - mViewCache.mFovy) * 0.15f * sp194;
+    mViewCache.mFovy += (rangef(val20, val21, sp1A0) - mViewCache.mFovy) * dCam_springK(0.15f * sp194);
 
     if (mpLockonTarget != NULL) {
         setFlag(0x2000);
@@ -5461,7 +5576,7 @@ bool dCamera_c::lockonCamera(s32 param_0) {
         daHorse_c* horse = dComIfGp_getHorseActor();
         if (horse != NULL && horse->getLashDashStart()) {
             onHorseDush();
-            lockon->field_0x44 = 16;
+            lockon->field_0x44 = DELTA_TIME > 0.0f ? (int)(16.0f / DELTA_TIME) : 16;
         } else if (lockon->field_0x44 != 0) {
             lockon->field_0x44--;
         }
@@ -5546,7 +5661,10 @@ bool dCamera_c::talktoCamera(s32 param_0) {
         talk->field_0x0 = 'TALK';
         talk->field_0x44 = 0;
         talk->field_0x38 = -1;
-        talk->field_0x48 = 20;
+        talk->field_0x48 = DELTA_TIME > 0.0f ? (int)(20 / DELTA_TIME) : 20;
+        if (talk->field_0x48 < 1) {
+            talk->field_0x48 = 1;
+        }
         talk->field_0x3c = zero;
         talk->field_0x40 = -1;
         talk->field_0x5c = 999.9f;
@@ -5620,6 +5738,9 @@ bool dCamera_c::talktoCamera(s32 param_0) {
 
     if (talk->field_0x78 != speaker) {
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         mStyleSettle.mFinished = false;
 #if DEBUG
         char name1[16];
@@ -5759,6 +5880,12 @@ bool dCamera_c::talktoCamera(s32 param_0) {
                 talk->field_0x48 = 22;
             }
             talk->field_0x48 += 8;
+            if (DELTA_TIME > 0.0f) {
+                talk->field_0x48 = (int)(talk->field_0x48 / DELTA_TIME);
+                if (talk->field_0x48 < 1) {
+                    talk->field_0x48 = 1;
+                }
+            }
         }
 
         cSAngle sp284;
@@ -5871,7 +5998,10 @@ bool dCamera_c::talktoCamera(s32 param_0) {
             talk->field_0x28.V(cSAngle(10.0f));
             talk->field_0x28.R(200.0f);
             talk->field_0x10 = talk->field_0x4 + talk->field_0x28.Xyz();
-            talk->field_0x48 = 16;
+            talk->field_0x48 = DELTA_TIME > 0.0f ? (int)(16 / DELTA_TIME) : 16;
+            if (talk->field_0x48 < 1) {
+                talk->field_0x48 = 1;
+            }
             talk->field_0x58 = 55.0f;
             talk->field_0x88 = true;
             sp5B = true;
@@ -5984,7 +6114,10 @@ bool dCamera_c::talktoCamera(s32 param_0) {
             }
 
             talk->field_0x10 = talk->field_0x4 + talk->field_0x28.Xyz();
-            talk->field_0x48 = 16;
+            talk->field_0x48 = DELTA_TIME > 0.0f ? (int)(16 / DELTA_TIME) : 16;
+            if (talk->field_0x48 < 1) {
+                talk->field_0x48 = 1;
+            }
             talk->field_0x58 = 55.0f;
         }
 
@@ -7066,7 +7199,7 @@ bool dCamera_c::talktoCamera(s32 param_0) {
             mViewCache.mFovy = talk->field_0x58;
         } else {
             talk->field_0x50 = (f32)(talk->field_0x44 + 1) / talk->field_0x48;
-            f32 sp358 = dCamMath::rationalBezierRatio(talk->field_0x50, 0.28f);
+            f32 sp358 = dCam_springK(dCamMath::rationalBezierRatio(talk->field_0x50, 0.28f));
             mViewCache.mCenter += (talk->field_0x4 - mViewCache.mCenter) * sp358;
             mViewCache.mDirection.R(mViewCache.mDirection.R()
                                 + (talk->field_0x28.R() - mViewCache.mDirection.R()) * sp358);
@@ -7140,11 +7273,12 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         subject->field_0x0 = 'SUBN';
         subject->field_0x2a.Val(mViewCache.mDirection.U().Inv());
         subject->field_0x28.Val(mViewCache.mDirection.V());
-        subject->field_0x14 = 7;
+        int base_duration = 7;
         if (check_owner_action1(mPadID, 0x2000000)) {
-            subject->field_0x14 = 2;
+            base_duration = 2;
         }
-        subject->field_0x10 = 0;
+        subject->field_0x14 = (f32)base_duration;
+        subject->field_0x10 = 0.0f;
         subject->mZoomRatio = mZoomRatio;
         mZoomRatio = 0.0f;
         subject->field_0x18 = param_0;
@@ -7356,7 +7490,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
             f32 twistRatio = std::fabs((f32)twist) / 32768.0f;
             horseZoomTarget = std::clamp((twistRatio - 0.2f) / 0.4f, 0.0f, 1.0f);
         }
-        mHdCamHorseZoom += (horseZoomTarget - mHdCamHorseZoom) * 0.08f;
+        mHdCamHorseZoom += (horseZoomTarget - mHdCamHorseZoom) * dCam_springK(0.08f);
         val7 *= 1.0f - 0.45f * mHdCamHorseZoom;
         val2 += 14.0f * mHdCamHorseZoom;
     }
@@ -7392,7 +7526,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
     f32 sp94 = 1.0f;
     f32 sp90 = 1.0f;
     if (player->checkIronBallThrowReturnMode()) {
-        sp94 = sp90 = 0.1f;
+        sp94 = sp90 = dCam_springK(0.1f);
     } else if (player->checkHorseRide() || player->checkCanoeRide()) {
         sp94 = sp90 = 1.0f;
     }
@@ -7451,7 +7585,13 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         mViewCache.mEye = sp270;
     } else {
         cSGlobe stack_43c = sp270 - sp288;
-        f32 tmp = 1.0f / (subject->field_0x14 - subject->field_0x10);
+        f32 remaining = subject->field_0x14 - subject->field_0x10;
+        f32 tmp;
+        if (remaining <= DELTA_TIME) {
+            tmp = 1.0f;
+        } else {
+            tmp = DELTA_TIME / remaining;
+        }
         mViewCache.mCenter += (sp288 - mViewCache.mCenter) * tmp;
         mViewCache.mDirection.R(mViewCache.mDirection.R() + (stack_43c.R() - mViewCache.mDirection.R()) * tmp);
         mViewCache.mDirection.V(mViewCache.mDirection.V() + (stack_43c.V() - mViewCache.mDirection.V()) * tmp);
@@ -7461,10 +7601,10 @@ bool dCamera_c::subjectCamera(s32 param_0) {
         subject->field_0x3c += (sp2B8 - subject->field_0x3c) * tmp;
         sp2B8 = subject->field_0x3c.norm();
 
-        if (subject->field_0x10 == subject->field_0x14 - 1) {
+        if (remaining <= DELTA_TIME) {
             mStyleSettle.mFinished = true;
         }
-        subject->field_0x10++;
+        subject->field_0x10 += DELTA_TIME;
 
         if (magne_boots_on) {
             mUpOverride.field_0x0 = mViewCache.mCenter;
@@ -7493,7 +7633,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
             sp84 = dCamMath::rationalBezierRatio(-mPadInfo.mCStick.mLastPosY, mCamSetup.CurveWeight());
             sp80 = 1;
         }
-        f32 sp7C = subject->mZoomRatio + val18 * (sp88 - sp84) * 0.1f;
+        f32 sp7C = subject->mZoomRatio + val18 * (sp88 - sp84) * 0.1f * DELTA_TIME;
 
         if (sp7C < 0.0f) {
             subject->mZoomRatio = 0.0f;
@@ -7514,7 +7654,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
 
         f32 tmp2 = subject->mZoomRatio * 8.0f + 1.0f;
         f32 zoom_fovy = dCamMath::zoomFovy(val17 * 0.5f, tmp2) * 2.0f;
-        mViewCache.mFovy += (zoom_fovy - mViewCache.mFovy) * val22;
+        mViewCache.mFovy += (zoom_fovy - mViewCache.mFovy) * dCam_springK(val22);
         setComZoomScale(tmp2);
         setComZoomForcus(1.0f - std::fabs(sp88 - sp84) * -511.0f);
         if (check_owner_action(mPadID, 0x200000)) {
@@ -7589,7 +7729,7 @@ bool dCamera_c::magneCamera(s32 param_0) {
     cXyz sp180 = attentionPos(mpPlayerActor) - player_pos;
     mDoMtx_multVecSR(inv_mtx, &sp180, &sp180);
     sp180 += player_pos;
-    magne->field_0x4 += ((sp180 + sp18C) - magne->field_0x4) * val5;
+    magne->field_0x4 += ((sp180 + sp18C) - magne->field_0x4) * dCam_springK(val5);
     cSGlobe stack_230 = magne->field_0x10 - magne->field_0x4;
 
     f32 fVar2 = stack_230.R();
@@ -7614,7 +7754,7 @@ bool dCamera_c::magneCamera(s32 param_0) {
         f32 sin = stack_23c.Sin();
         f32 tmp = std::fabs(sin * mPadInfo.mMainStick.mLastValue);
         f32 tmp2 = stack_23c.Cos() > 0.0f ? 8.0f : 4.0f;
-        stack_238 = stack_230.U() + cSAngle(sin * tmp2 * dCamMath::rationalBezierRatio(tmp, 1.0f));
+        stack_238 = stack_230.U() + cSAngle(sin * tmp2 * dCamMath::rationalBezierRatio(tmp, 1.0f) * DELTA_TIME);
     }
 
     cSAngle stack_240 = val13 + (val12 - val13) * var_f31;
@@ -7629,14 +7769,14 @@ bool dCamera_c::magneCamera(s32 param_0) {
     stack_230.Val(stack_150 - stack_144);
     mViewCache.mCenter = stack_144;
     mViewCache.mDirection.R(mViewCache.mDirection.R()
-                    + (stack_230.R() - mViewCache.mDirection.R()) * val11);
+                    + (stack_230.R() - mViewCache.mDirection.R()) * dCam_springK(val11));
     mViewCache.mDirection.V(mViewCache.mDirection.V()
-                    + (stack_230.V() - mViewCache.mDirection.V()) * val16);
+                    + (stack_230.V() - mViewCache.mDirection.V()) * dCam_springK(val16));
     mViewCache.mDirection.U(mViewCache.mDirection.U()
-                    + (stack_230.U() - mViewCache.mDirection.U()) * val24 * stack_230.V().Cos());
+                    + (stack_230.U() - mViewCache.mDirection.U()) * dCam_springK(val24 * stack_230.V().Cos()));
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     f32 sp5C = val18 + (val17 - val18) * var_f31;
-    mViewCache.mFovy += (sp5C - mViewCache.mFovy) * val21;
+    mViewCache.mFovy += (sp5C - mViewCache.mFovy) * dCam_springK(val21);
     return true;
 }
 
@@ -7671,7 +7811,7 @@ bool dCamera_c::colosseumCamera(s32 param_0) {
 
     if (mCurCamStyleTimer == 0) {
         colosseum->field_0x14 = 0.0f;
-        colosseum->field_0x18 = 40;
+        colosseum->field_0x18 = DELTA_TIME > 0.0f ? (int)(40.0f / DELTA_TIME) : 40;
         if (mRoomMapTool.mCameraIndex != 0xff && mCamParam.Flag(param_0, 0x200)) {
             colosseum->field_0x8.x = mRoomMapTool.mArrowData.posX;
             colosseum->field_0x8.y = mRoomMapTool.mArrowData.posY;
@@ -7736,13 +7876,13 @@ bool dCamera_c::colosseumCamera(s32 param_0) {
     cSAngle stack_1c4 = stack_1bc.U();
 
     if (!mStyleSettle.mFinished) {
-        mViewCache.mCenter += (stack_10c - mViewCache.mCenter) * colosseum->field_0x14;
+        mViewCache.mCenter += (stack_10c - mViewCache.mCenter) * dCam_springK(colosseum->field_0x14);
         mViewCache.mDirection.R(mViewCache.mDirection.R()
-                            + (fVar8 - mViewCache.mDirection.R()) * colosseum->field_0x14);
+                            + (fVar8 - mViewCache.mDirection.R()) * dCam_springK(colosseum->field_0x14));
         mViewCache.mDirection.V(mViewCache.mDirection.V()
-                            + (stack_1c0 - mViewCache.mDirection.V()) * colosseum->field_0x14);
+                            + (stack_1c0 - mViewCache.mDirection.V()) * dCam_springK(colosseum->field_0x14));
         mViewCache.mDirection.U(mViewCache.mDirection.U()
-                            + (stack_1c4 - mViewCache.mDirection.U()) * colosseum->field_0x14);
+                            + (stack_1c4 - mViewCache.mDirection.U()) * dCam_springK(colosseum->field_0x14));
     } else {
         mViewCache.mCenter = stack_10c;
         mViewCache.mDirection.Val(fVar8, stack_1c0, stack_1c4);
@@ -7750,7 +7890,7 @@ bool dCamera_c::colosseumCamera(s32 param_0) {
 
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     f32 fVar9 = val18 + (val17 - val18) * var_f31;
-    mViewCache.mFovy += (fVar9 - mViewCache.mFovy) * colosseum->field_0x14;
+    mViewCache.mFovy += (fVar9 - mViewCache.mFovy) * dCam_springK(colosseum->field_0x14);
     return true;
 }
 
@@ -7894,9 +8034,9 @@ bool dCamera_c::towerCamera(s32 param_0) {
         if (mPadInfo.mMainStick.mLastPosX > 0.2f) {
             tower->field_0x6c = false;
         }
-        tower->field_0x30 += ((tower->field_0x6c ? -45.0f : 45.0f) - tower->field_0x30) * 0.04f;
+        tower->field_0x30 += ((tower->field_0x6c ? -45.0f : 45.0f) - tower->field_0x30) * dCam_springK(0.04f);
     } else {
-        tower->field_0x30 += (val0 - tower->field_0x30) * 0.06f;
+        tower->field_0x30 += (val0 - tower->field_0x30) * dCam_springK(0.06f);
     }
 
     stack_210.x = tower->field_0x30;
@@ -7934,6 +8074,12 @@ bool dCamera_c::towerCamera(s32 param_0) {
             tower->field_0x4 = (int)(JMAFastSqrt(sp1A0) * sp220) + 1;
         }
 
+        if (DELTA_TIME > 0.0f) {
+            tower->field_0x4 = (int)(tower->field_0x4 / DELTA_TIME);
+            if (tower->field_0x4 < 1) {
+                tower->field_0x4 = 1;
+            }
+        }
         tower->field_0x8 = tower->field_0x4 * (tower->field_0x4 + 1) >> 1;
         tower->field_0xc = 0.0f;
     }
@@ -7968,7 +8114,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
         f32 sp19C;
         f32 ratio = tower->field_0xc / tower->field_0x8;
         tower->field_0x48 += (stack_228 - tower->field_0x48) * ratio;
-        mViewCache.mCenter += (tower->field_0x48 - mViewCache.mCenter) * val6;
+        mViewCache.mCenter += (tower->field_0x48 - mViewCache.mCenter) * dCam_springK(val6);
 
         sp40C = attentionPos(mpPlayerActor);
         sp40C.y -= 15.0f;
@@ -8017,14 +8163,14 @@ bool dCamera_c::towerCamera(s32 param_0) {
     if (mBG.field_0xc0.field_0x44) {
         tower->field_0x18 = 0.0f;
         tower->field_0x10 = 0;
-    } else if (tower->field_0x10 < 80) {
+    } else if (tower->field_0x10 * DELTA_TIME < 80.0f) {
         tower->field_0x10++;
         tower->field_0x18 += (unkFloatConst1 - tower->field_0x18)
-                            * dCamMath::rationalBezierRatio(tower->field_0x10 / 80.0f, 1.25f);
+                            * dCam_springK(dCamMath::rationalBezierRatio(tower->field_0x10 * DELTA_TIME / 80.0f, 1.25f));
     }
 
     cSAngle sp10C = sp11C - mViewCache.mDirection.U();
-    cXyz sp3F4(tower->field_0x80, tower->field_0x84, tower->field_0x80);
+    cXyz sp3F4(dCam_springK(tower->field_0x80), dCam_springK(tower->field_0x84), dCam_springK(tower->field_0x80));
     mViewCache.mCenter += (stack_228 - mViewCache.mCenter) * sp3F4;
     sp40C = attentionPos(mpPlayerActor);
     sp40C.y -= 15.0f;
@@ -8046,7 +8192,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
     f32 sp18C = mPadInfo.mCStick.mLastPosX;
     f32 sp188 = spinner_path_move ? 1.0f : mPadInfo.mMainStick.mLastValue;
     f32 sp184 = 0.05f;
-    f32 sp180 = 8.0f;
+    f32 sp180 = 8.0f * DELTA_TIME;
     cSAngle sp108;
     cSAngle sp104 = stack_454 + (stack_454 - stack_458) * sp188;
 
@@ -8055,7 +8201,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
         f32 sp17C = std::fabs(sp18C) - sp184;
         sp108.Val(mViewCache.mDirection.U() + (sp100 - mViewCache.mDirection.U()) * sp17C);
         tower->field_0x6a = true;
-        tower->field_0x78 += (0.8f - tower->field_0x78) * 0.05f;
+        tower->field_0x78 += (0.8f - tower->field_0x78) * dCam_springK(0.05f);
         tower->field_0x28 = sp108;
 
     } else {
@@ -8074,15 +8220,15 @@ bool dCamera_c::towerCamera(s32 param_0) {
 
             if (stack_47c > cSAngle::_0) {
                 if (tower->field_0x44 < 1.0f) {
-                    tower->field_0x44 += fVar19 * 0.025f;
+                    tower->field_0x44 += fVar19 * 0.025f * DELTA_TIME;
                 }
             } else {
                 if (tower->field_0x44 > -1.0f) {
-                    tower->field_0x44 -= fVar19 * 0.025f;
+                    tower->field_0x44 -= fVar19 * 0.025f * DELTA_TIME;
                 }
             }
 
-            tower->field_0x78 += (0.5f - tower->field_0x78) * 0.05f;
+            tower->field_0x78 += (0.5f - tower->field_0x78) * dCam_springK(0.05f);
 
             if (tower->field_0x64 == 0) {
                 cSAngle stack_480 = cSAngle::_180 - sp104;
@@ -8109,7 +8255,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
                 sp108.Val(sp238.U() + ((stack_41c.U() - sp104) - sp238.U()) * tmp);
             }
 
-            tower->field_0x28 += (sp108 - tower->field_0x28) * 0.33f;
+            tower->field_0x28 += (sp108 - tower->field_0x28) * dCam_springK(0.33f);
 
             f32 var_f15 = sp188;
             if (check_owner_action(mPadID, 0x2000108)) {
@@ -8126,23 +8272,23 @@ bool dCamera_c::towerCamera(s32 param_0) {
                 sp108.Val(sp238.U() + ((stack_41c.U() - sp104) - sp238.U()) * sp164);
             }
 
-            tower->field_0x28 += (sp108 - tower->field_0x28) * 0.33f;
+            tower->field_0x28 += (sp108 - tower->field_0x28) * dCam_springK(0.33f);
             f32 sp160 = sp188;
 
             if (check_owner_action(mPadID, 0x2000108) || tower->field_0x69 != uVar1) {
                 tower->field_0x78 = 0.0f;
             } else {
                 f32 sp15C = val27 + val22 * sp160;
-                tower->field_0x78 += (sp15C - tower->field_0x78) * 0.05f;
+                tower->field_0x78 += (sp15C - tower->field_0x78) * dCam_springK(0.05f);
             }
         }
     }
 
     tower->field_0x69 = uVar1;
     mViewCache.mDirection.U(mViewCache.mDirection.U()
-                + (tower->field_0x28 - mViewCache.mDirection.U()) * tower->field_0x78);
+                + (tower->field_0x28 - mViewCache.mDirection.U()) * dCam_springK(tower->field_0x78));
     f32 temp = (val13 + (val12 - val13) * fVar18);
-    tower->field_0x24 += (temp - tower->field_0x24) * val11;
+    tower->field_0x24 += (temp - tower->field_0x24) * dCam_springK(val11);
 
     if (!mCamParam.Flag(param_0, 0x4000)) {
         mForwardTiltOffset = cSAngle::_0;
@@ -8151,7 +8297,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
     cSAngle stack_490;
     if (tower->field_0x10 == 0) {
         stack_490.Val(tower->field_0x24 + mForwardTiltOffset.Degree());
-        tower->field_0x74 += (val16 - tower->field_0x74) * 0.01f;
+        tower->field_0x74 += (val16 - tower->field_0x74) * dCam_springK(0.01f);
     } else {
         stack_490 = sp238.V();
         tower->field_0x24 = stack_490.Degree();
@@ -8165,16 +8311,16 @@ bool dCamera_c::towerCamera(s32 param_0) {
     }
 
     mViewCache.mDirection.V(mViewCache.mDirection.V()
-                                + (stack_490 - mViewCache.mDirection.V()) * tower->field_0x74);
+                                + (stack_490 - mViewCache.mDirection.V()) * dCam_springK(tower->field_0x74));
     f32 dVar20 = sp238.R();
-    tower->field_0x1c += (val8 - tower->field_0x1c) * val11;
-    tower->field_0x20 += (val7 - tower->field_0x20) * val11;
+    tower->field_0x1c += (val8 - tower->field_0x1c) * dCam_springK(val11);
+    tower->field_0x20 += (val7 - tower->field_0x20) * dCam_springK(val11);
 
     if (dVar20 < tower->field_0x1c) {
-        tower->field_0x70 += (val10 - tower->field_0x70) * 0.01f;
+        tower->field_0x70 += (val10 - tower->field_0x70) * dCam_springK(0.01f);
         dVar20 = tower->field_0x1c;
     } else if (dVar20 > tower->field_0x20) {
-        tower->field_0x70 += (val10 - tower->field_0x70) * 0.01f;
+        tower->field_0x70 += (val10 - tower->field_0x70) * dCam_springK(0.01f);
         dVar20 = tower->field_0x20;
     } else {
         tower->field_0x70 = 1.0f;
@@ -8191,7 +8337,7 @@ bool dCamera_c::towerCamera(s32 param_0) {
     }
 
     mViewCache.mDirection.R(mViewCache.mDirection.R()
-                                + (dVar20 - mViewCache.mDirection.R()) * tower->field_0x70);
+                                + (dVar20 - mViewCache.mDirection.R()) * dCam_springK(tower->field_0x70));
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
 
     if (mBG.field_0x0.field_0x0 && mViewCache.mEye.y < mBG.field_0x0.field_0x58 + 5.0f) {
@@ -8199,9 +8345,9 @@ bool dCamera_c::towerCamera(s32 param_0) {
         mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
     }
 
-    tower->field_0x7c += (val21 - tower->field_0x7c) * 0.01f;
+    tower->field_0x7c += (val21 - tower->field_0x7c) * dCam_springK(0.01f);
     f32 tmp = val18 + (val17 - val18) * fVar18;
-    mViewCache.mFovy += (tmp - mViewCache.mFovy) * tower->field_0x7c;
+    mViewCache.mFovy += (tmp - mViewCache.mFovy) * dCam_springK(tower->field_0x7c);
     return true;
 }
 
@@ -8355,7 +8501,7 @@ bool dCamera_c::railCamera(s32 param_0) {
         rail->field_0x0d = 0xff;
     }
 
-    rail->field_0x10 += responseLerpRate * (responseGain - rail->field_0x10);
+    rail->field_0x10 += dCam_springK(responseLerpRate) * (responseGain - rail->field_0x10);
     if (mRoomMapTool.mCameraIndex == 0xff || mRoomMapTool.mPathId == 0xff) {
         OS_REPORT("camera: rail data not found!\n");
         return false;
@@ -8462,7 +8608,8 @@ bool dCamera_c::railCamera(s32 param_0) {
     }
 
     cXyz desiredCenter;
-    cXyz centerLerpGainVec(centerLerpGainXZ, centerLerpGainY, centerLerpGainXZ);
+    cXyz centerLerpGainVec(dCam_springK(centerLerpGainXZ), dCam_springK(centerLerpGainY),
+                           dCam_springK(centerLerpGainXZ));
     cXyz playerOffset(playerOffsetX, playerOffsetY, playerOffsetZ);
     focusFromPlayer.R(proximityRatio * focusFromPlayer.R() * 0.75f);
 
@@ -8487,7 +8634,7 @@ bool dCamera_c::railCamera(s32 param_0) {
             unkXyz5 = attentionPos(mpPlayerActor) + focusFromPlayer.Xyz();
         }
 
-        desiredCenter = mViewCache.mCenter + (unkXyz5 - mViewCache.mCenter) * 0.1f;
+        desiredCenter = mViewCache.mCenter + (unkXyz5 - mViewCache.mCenter) * dCam_springK(0.1f);
     } else {
         desiredCenter = relationalPos(mpPlayerActor, &playerOffset) + focusFromPlayer.Xyz();
     }
@@ -8589,16 +8736,17 @@ bool dCamera_c::railCamera(s32 param_0) {
         desiredRadius = targetRadiusFar - proximityRatio * (targetRadiusFar - targetRadiusNear);
     }
 
+    f32 dirLerpGain = dCam_springK(rail->field_0x10);
     mViewCache.mDirection.R(mViewCache.mDirection.R() +
-                            rail->field_0x10 * (desiredRadius - mViewCache.mDirection.R()));
+                            dirLerpGain * (desiredRadius - mViewCache.mDirection.R()));
     mViewCache.mDirection.U(mViewCache.mDirection.U() +
-                 (eyeFromCenter.U() - mViewCache.mDirection.U()) * rail->field_0x10);
+                 (eyeFromCenter.U() - mViewCache.mDirection.U()) * dirLerpGain);
     mViewCache.mDirection.V(mViewCache.mDirection.V() +
-                 (eyeFromCenter.V() - mViewCache.mDirection.V()) * rail->field_0x10);
+                 (eyeFromCenter.V() - mViewCache.mDirection.V()) * dirLerpGain);
 
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     f32 sp28 = fovFar - proximityRatio * (fovFar - fovNear);
-    mViewCache.mFovy += responseGain * (sp28 - mViewCache.mFovy);
+    mViewCache.mFovy += dCam_springK(responseGain) * (sp28 - mViewCache.mFovy);
 
     return true;
 }
@@ -8640,7 +8788,7 @@ bool dCamera_c::paraRailCamera(s32 param_0) {
         paraRail->field_0x0d = 0xff;
     }
 
-    paraRail->field_0x1c += val14 * (val21 - paraRail->field_0x1c);
+    paraRail->field_0x1c += dCam_springK(val14) * (val21 - paraRail->field_0x1c);
 
     s8 roomNo = fopAcM_GetRoomNo(mpPlayerActor);
     dPath* path = dPath_GetRoomPath(mTagCamTool.mPathId, roomNo);
@@ -8705,7 +8853,7 @@ bool dCamera_c::paraRailCamera(s32 param_0) {
     }
 
     cXyz sp224;
-    cXyz sp218(val6, val5, val6);
+    cXyz sp218(dCam_springK(val6), dCam_springK(val5), dCam_springK(val6));
     cXyz sp20C(val0, val2, val1);
     sp17C.R(var_f31 * sp17C.R() * 0.75f);
 
@@ -8803,7 +8951,7 @@ bool dCamera_c::paraRailCamera(s32 param_0) {
     if (unkFlag1) {
         paraRail->field_0x10 = cStack_120;
     } else {
-        paraRail->field_0x10 += (cStack_120 - paraRail->field_0x10) * 0.1f;
+        paraRail->field_0x10 += (cStack_120 - paraRail->field_0x10) * dCam_springK(0.1f);
     }
 
     cSGlobe cStack_260 = paraRail->field_0x10 - mViewCache.mCenter;
@@ -8821,14 +8969,15 @@ bool dCamera_c::paraRailCamera(s32 param_0) {
         local_2c4 = val7 - var_f31 * (val7 - val10);
     }
 
-    mViewCache.mDirection.R(mViewCache.mDirection.R() + paraRail->field_0x1c * (local_2c4 - mViewCache.mDirection.R()));
+    f32 dirLerpGain = dCam_springK(paraRail->field_0x1c);
+    mViewCache.mDirection.R(mViewCache.mDirection.R() + dirLerpGain * (local_2c4 - mViewCache.mDirection.R()));
     mViewCache.mDirection.U(mViewCache.mDirection.U() +
-                            (cStack_260.U() - mViewCache.mDirection.U()) * paraRail->field_0x1c);
+                            (cStack_260.U() - mViewCache.mDirection.U()) * dirLerpGain);
     mViewCache.mDirection.V(mViewCache.mDirection.V() +
-                            (cStack_260.V() - mViewCache.mDirection.V()) * paraRail->field_0x1c);
+                            (cStack_260.V() - mViewCache.mDirection.V()) * dirLerpGain);
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     f32 sp28 = val17 - var_f31 * (val17 - val20);
-    mViewCache.mFovy += paraRail->field_0x1c * (sp28 - mViewCache.mFovy);
+    mViewCache.mFovy += dirLerpGain * (sp28 - mViewCache.mFovy);
 
     return true;
 }
@@ -8867,8 +9016,8 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
     cSAngle sp148 = -15.0f;
     f32 sp1F8 = 0.1f;
-    int sp1F4 = 13;
-    int sp1F0 = 2;
+    int sp1F4 = DELTA_TIME > 0.0f ? (int)(13.0f / DELTA_TIME) : 13;
+    int sp1F0 = DELTA_TIME > 0.0f ? (int)(2.0f / DELTA_TIME) : 2;
     f32 sp1EC = 1.0500001f;
     f32 sp1E8 = 1.1500001f;
 
@@ -8882,7 +9031,7 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
     RideData* wk = (RideData*)mWork;
 
-    int sp1E4 = 20;
+    int sp1E4 = DELTA_TIME > 0.0f ? (int)(20.0f / DELTA_TIME) : 20;
     f32 var_f31 = 1.0f;
     daAlink_c* player = (daAlink_c*)daAlink_getAlinkActorClass();
     dAttention_c* attn = dComIfGp_getAttention();
@@ -9006,14 +9155,14 @@ bool dCamera_c::rideCamera(s32 param_0) {
             if (wk->field_0x10 != 0) {
                 wk->field_0x10--;
             } else {
-                wk->field_0x7c = wk->field_0x7c + (val27 - wk->field_0x7c) * 0.1f;
+                wk->field_0x7c = wk->field_0x7c + (val27 - wk->field_0x7c) * dCam_springK(0.1f);
                 wk->field_0x18 = -1;
             }
         }
     } else {
         wk->field_0x10 = 0;
         wk->field_0x18 = -1;
-        wk->field_0x7c = wk->field_0x7c + (val27 - wk->field_0x7c) * 0.1f;
+        wk->field_0x7c = wk->field_0x7c + (val27 - wk->field_0x7c) * dCam_springK(0.1f);
     }
 
     if (sp1D0 < -1.0f) {
@@ -9262,31 +9411,31 @@ bool dCamera_c::rideCamera(s32 param_0) {
                 if (!isPlayerFlying(player) || !player->checkSpinnerRide() && !player->checkBoardRide()) {
                     wk->field_0x78 = 0.0f;
                     wk->field_0x14 = 0;
-                } else if (wk->field_0x14 < 40) {
+                } else if (wk->field_0x14 * DELTA_TIME < 40.0f) {
                     wk->field_0x91 = 1;
-                    wk->field_0x78 += (0.5f - wk->field_0x78) * dCamMath::rationalBezierRatio(wk->field_0x14 / 40.0f, 1.25f);
+                    wk->field_0x78 += (0.5f - wk->field_0x78) * dCam_springK(dCamMath::rationalBezierRatio(wk->field_0x14 * DELTA_TIME / 40.0f, 1.25f));
                     wk->field_0x14++;
                 } else {
                     sp0E = true;
                     wk->field_0x91 = 1;
-                    wk->field_0x78 += (1.0f - wk->field_0x78) * 0.1f;
+                    wk->field_0x78 += (1.0f - wk->field_0x78) * dCam_springK(0.1f);
                 }
             }
         }
     }
 
-    wk->field_0x74 += (val5 - wk->field_0x74) * 0.05f;
-    wk->field_0x74 += (1.0f - wk->field_0x74) * wk->field_0x78;
+    wk->field_0x74 += (val5 - wk->field_0x74) * dCam_springK(0.05f);
+    wk->field_0x74 += (1.0f - wk->field_0x74) * dCam_springK(wk->field_0x78);
 
     if (mCamSetup.CheckFlag(0x8000)) {
         dComIfGp_evmng_cameraPlay();
     }
 
-    wk->field_0x5c.z += (sp1F8 - wk->field_0x5c.z) * 0.25f;
-    wk->field_0x4c += wk->field_0x5c.z * (val7 - wk->field_0x4c);
-    wk->field_0x50 += wk->field_0x5c.z * (val10 - wk->field_0x50);
-    wk->field_0x54 += wk->field_0x5c.z * (val12 - wk->field_0x54);
-    wk->field_0x58 += wk->field_0x5c.z * (val15 - wk->field_0x58);
+    wk->field_0x5c.z += (sp1F8 - wk->field_0x5c.z) * dCam_springK(0.25f);
+    wk->field_0x4c += dCam_springK(wk->field_0x5c.z) * (val7 - wk->field_0x4c);
+    wk->field_0x50 += dCam_springK(wk->field_0x5c.z) * (val10 - wk->field_0x50);
+    wk->field_0x54 += dCam_springK(wk->field_0x5c.z) * (val12 - wk->field_0x54);
+    wk->field_0x58 += dCam_springK(wk->field_0x5c.z) * (val15 - wk->field_0x58);
     f32 sp188 = 0.0f;
 
     if (check_owner_action1(mPadID, 0x2000000)) {
@@ -9309,8 +9458,8 @@ bool dCamera_c::rideCamera(s32 param_0) {
     cSGlobe sp260;
     cSAngle sp12C;
     wk->field_0x68.y = val2 + val25 * sp188;
-    wk->field_0x68.z += (sp1C8 + val1 * sp188 - wk->field_0x68.z) * 0.1f;
-    wk->field_0x68.x += (sp1CC - wk->field_0x68.x) * 0.05f;
+    wk->field_0x68.z += (sp1C8 + val1 * sp188 - wk->field_0x68.z) * dCam_springK(0.1f);
+    wk->field_0x68.x += (sp1CC - wk->field_0x68.x) * dCam_springK(0.05f);
     cXyz sp478(wk->field_0x68.x, wk->field_0x68.y, wk->field_0x68.z);
     sp260.Val(sp180, cAngle::d2s(sp17C), wk->field_0x48.Inv());
 
@@ -9322,7 +9471,7 @@ bool dCamera_c::rideCamera(s32 param_0) {
         wk->field_0x74 = val5;
         wk->field_0x80 = 1.0f;
     } else {
-        wk->field_0x80 += (1.0f - wk->field_0x80) * 0.025f;
+        wk->field_0x80 += (1.0f - wk->field_0x80) * dCam_springK(0.025f);
     }
 
     dBgS_CamLinChk sp510;
@@ -9335,28 +9484,28 @@ bool dCamera_c::rideCamera(s32 param_0) {
         sp460 += *sp4FC.GetNP();
     }
 
-    cXyz sp454(val6, wk->field_0x74, val6);
-    wk->field_0x5c.y += (1.0f - wk->field_0x5c.y) * 0.2f;
-    wk->field_0x3c += (sp460 - wk->field_0x3c) * wk->field_0x5c.y;
+    cXyz sp454(val6 * DELTA_TIME, dCam_springK(wk->field_0x74), val6 * DELTA_TIME);
+    wk->field_0x5c.y += (1.0f - wk->field_0x5c.y) * 0.2f * DELTA_TIME;
+    wk->field_0x3c += (sp460 - wk->field_0x3c) * dCam_springK(wk->field_0x5c.y);
     jutOutCheck(&wk->field_0x3c, 5.0f);
 
     cSAngle sp128;
     if (!mStyleSettle.mFinished) {
         switch (wk->field_0x20) {
         case 1:
-            sp1E4 = 40;
-            var_f31 = 1.0f / (f32)(s32)(sp1E4 - mCurCamStyleTimer);
+            sp1E4 = dCam_settleFrames(40);
+            var_f31 = dCam_settleRate(sp1E4, mCurCamStyleTimer);
             mViewCache.mCenter += (wk->field_0x3c - mViewCache.mCenter) * var_f31;
             mViewCache.mEye = wk->field_0x24;
             mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
 
             break;
         case 2:
-            sp1E4 = 1;
+            sp1E4 = dCam_settleFrames(1);
 
             break;
         case 3:
-            sp1E4 = 1;
+            sp1E4 = dCam_settleFrames(1);
             mViewCache.mCenter = wk->field_0x3c;
             var_f31 = 1.0f;
             mViewCache.mDirection.R(sp260.R());
@@ -9366,8 +9515,8 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
             break;
         case 4:
-            sp1E4 = 8;
-            var_f31 = 1.0f / (f32)(s32)(sp1E4 - mCurCamStyleTimer);
+            sp1E4 = dCam_settleFrames(8);
+            var_f31 = dCam_settleRate(sp1E4, mCurCamStyleTimer);
             mViewCache.mCenter += (wk->field_0x3c - mViewCache.mCenter) * sp454;
             mViewCache.mDirection.R(mViewCache.mDirection.R() +
                                     (sp260.R() - mViewCache.mDirection.R()) * var_f31);
@@ -9379,8 +9528,8 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
             break;
         case 5:
-            sp1E4 = 8;
-            var_f31 = 1.0f / (f32)(s32)(sp1E4 - mCurCamStyleTimer);
+            sp1E4 = dCam_settleFrames(8);
+            var_f31 = dCam_settleRate(sp1E4, mCurCamStyleTimer);
             mViewCache.mCenter += mMonitor.field_0x14.field_0x0;
             mViewCache.mCenter += (wk->field_0x3c - mViewCache.mCenter) * var_f31;
             sp128 = sp260.V();
@@ -9398,9 +9547,9 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
             break;
         default:
-            sp1E4 = mCurMode == 1 ? 8 : 20;
+            sp1E4 = dCam_settleFrames(mCurMode == 1 ? 8 : 20);
 
-            var_f31 = 1.0f / (f32)(s32)(sp1E4 - mCurCamStyleTimer);
+            var_f31 = dCam_settleRate(sp1E4, mCurCamStyleTimer);
             mViewCache.mCenter += (wk->field_0x3c - mViewCache.mCenter) * var_f31;
             sp128 = sp260.V();
             if (wk->field_0x9c != 0 && mCamParam.Flag(param_0, 0x100) != 0 && mGear != 1) {
@@ -9419,7 +9568,7 @@ bool dCamera_c::rideCamera(s32 param_0) {
 
         mViewCache.mFovy += var_f31 * (sp178 - mViewCache.mFovy);
 
-        if (mCurCamStyleTimer == sp1E4 - 1) {
+        if ((s32)mCurCamStyleTimer >= sp1E4 - 1) {
             OS_REPORT("ready ok (%d)\n", wk->field_0x20);
             mStyleSettle.mFinished = true;
         }
@@ -9439,7 +9588,7 @@ bool dCamera_c::rideCamera(s32 param_0) {
         f32 var_f1_0 = 1.0f / wk->field_0x10;
         sp170 = mViewCache.mDirection.R() + var_f1_0 * (sp1EC * sp260.R() - mViewCache.mDirection.R());
     } else {
-        sp170 = mViewCache.mDirection.R() + wk->field_0x7c * (sp260.R() - mViewCache.mDirection.R());
+        sp170 = mViewCache.mDirection.R() + dCam_springK(wk->field_0x7c) * (sp260.R() - mViewCache.mDirection.R());
     }
 
     if (sp0D) {
@@ -9478,21 +9627,21 @@ bool dCamera_c::rideCamera(s32 param_0) {
     } else {
         if (mCamParam.Flag(param_0, 0x1000)) {
             cSAngle sp110 = sp144 + directionOf(wk->field_0x9c).Inv();
-            sp11C.Val(mViewCache.mDirection.U() + (sp110 - mViewCache.mDirection.U()) * var_f31);
+            sp11C.Val(mViewCache.mDirection.U() + (sp110 - mViewCache.mDirection.U()) * dCam_springK(var_f31));
         } else if (wk->field_0x98 != 0) {
             if (wk->field_0x98->checkTurnStandCamera()) {
                 sp11C.Val(mViewCache.mDirection.U());
             } else {
                 sp11C.Val(mViewCache.mDirection.U() +
-                                (sp260.U() - mViewCache.mDirection.U()) * var_f31);
+                                (sp260.U() - mViewCache.mDirection.U()) * dCam_springK(var_f31));
             }
         } else {
-            sp11C.Val(mViewCache.mDirection.U() + (sp260.U() - mViewCache.mDirection.U()) * var_f31);
+            sp11C.Val(mViewCache.mDirection.U() + (sp260.U() - mViewCache.mDirection.U()) * dCam_springK(var_f31));
         }
     }
 
     if (!sp0B) {
-        wk->field_0x80 = wk->field_0x80 + (1.0f - wk->field_0x80) * 0.01f;
+        wk->field_0x80 = wk->field_0x80 + (1.0f - wk->field_0x80) * dCam_springK(0.01f);
     }
 
     cSGlobe sp258 = mViewCache.mEye - mViewCache.mCenter;
@@ -9522,9 +9671,9 @@ bool dCamera_c::rideCamera(s32 param_0) {
         }
     }
 
-    sp260.V(sp260.V() + (sp258.V() - sp260.V()) * sp15C);
+    sp260.V(sp260.V() + (sp258.V() - sp260.V()) * dCam_springK(sp15C));
 
-    cSAngle sp10C = mViewCache.mDirection.V() + (sp260.V() - mViewCache.mDirection.V()) * wk->field_0x7c;
+    cSAngle sp10C = mViewCache.mDirection.V() + (sp260.V() - mViewCache.mDirection.V()) * dCam_springK(wk->field_0x7c);
     if (sp10C < LatMin) {
         sp10C.Val(LatMin);
     } else {
@@ -9541,15 +9690,15 @@ bool dCamera_c::rideCamera(s32 param_0) {
         mViewCache.mFovy =
             mViewCache.mFovy + sp154 * (sp178 * sp1E8 - mViewCache.mFovy);
     } else {
-        mViewCache.mFovy = mViewCache.mFovy + wk->field_0x7c * (sp178 - mViewCache.mFovy);
+        mViewCache.mFovy = mViewCache.mFovy + dCam_springK(wk->field_0x7c) * (sp178 - mViewCache.mFovy);
     }
 
     if (sp0D) {
         mViewCache.mBank +=
-            (val23 * mPadInfo.mMainStick.mLastPosX - mViewCache.mBank) * (fabsf(sp1D0) * 0.01f);
+            (val23 * mPadInfo.mMainStick.mLastPosX - mViewCache.mBank) * dCam_springK(fabsf(sp1D0) * 0.01f);
         setFlag(0x400);
     } else {
-        mViewCache.mBank += (cSAngle::_0 - mViewCache.mBank) * 0.05f;
+        mViewCache.mBank += (cSAngle::_0 - mViewCache.mBank) * dCam_springK(0.05f);
         setFlag(0x400);
     }
 
@@ -9656,11 +9805,11 @@ bool dCamera_c::manualCamera(s32 param_0) {
     }
 
     f32 sp48 = manual->field_0x20;
-    if (!limited_range_addition(&sp48, -sp98[1] * val26, val3, val4))
+    if (!limited_range_addition(&sp48, -sp98[1] * val26 * DELTA_TIME, val3, val4))
     {
         sp188.fov = val22;
     }
-    manual->field_0x20 += sp188.fov * (sp48 - manual->field_0x20);
+    manual->field_0x20 += dCam_springK(sp188.fov) * (sp48 - manual->field_0x20);
 
     if (check_owner_action(mPadID, 0x100) != 0) {
         if (val1 > -10.0f) {
@@ -9685,7 +9834,7 @@ bool dCamera_c::manualCamera(s32 param_0) {
         } else {
             manual->field_0x04 = manual->field_0x10 - sp178;
             if (manual->field_0x1c < 1.0f) {
-                manual->field_0x1c += 0.05f;
+                manual->field_0x1c += 0.05f * DELTA_TIME;
                 manual->field_0x10 = sp178 + manual->field_0x04 * manual->field_0x1c;
             } else if (manual->field_0x1c > 1.0f) {
                 manual->field_0x1c = 1.0f;
@@ -9698,7 +9847,7 @@ bool dCamera_c::manualCamera(s32 param_0) {
     if (sp08) {
         manual->field_0x10 = relationalPos(mpPlayerActor, &sp94);
         if (manual->field_0x1c > 0.0f) {
-            manual->field_0x1c -= 0.05f;
+            manual->field_0x1c -= 0.05f * DELTA_TIME;
             manual->field_0x10 = manual->field_0x10 + manual->field_0x04 * manual->field_0x1c;
         } else if (manual->field_0x1c < 0.0f) {
             manual->field_0x1c = 0.0f;
@@ -9713,11 +9862,11 @@ bool dCamera_c::manualCamera(s32 param_0) {
         manual->field_0x38 = val6 * sp40;
         manual->field_0x3c = val5 * sp40;
     } else {
-        manual->field_0x38 += (val6 - manual->field_0x38) * 0.05f;
-        manual->field_0x3c += (val5 - manual->field_0x3c) * 0.05f;
+        manual->field_0x38 += (val6 - manual->field_0x38) * dCam_springK(0.05f);
+        manual->field_0x3c += (val5 - manual->field_0x3c) * dCam_springK(0.05f);
     }
 
-    cXyz sp160(manual->field_0x38, manual->field_0x3c, manual->field_0x38);
+    cXyz sp160(dCam_springK(manual->field_0x38), dCam_springK(manual->field_0x3c), dCam_springK(manual->field_0x38));
     mViewCache.mCenter += (manual->field_0x10 - mViewCache.mCenter) * sp160;
     if (mpLockonTarget == NULL) {
         cXyz sp154 = attentionPos(mpPlayerActor);
@@ -9737,19 +9886,19 @@ bool dCamera_c::manualCamera(s32 param_0) {
     }
 
     f32 sp3C = manual->field_0x30.R();
-    if (!limited_range_addition(&sp3C, (-sp98[1] * val11), val8, val9)) {
+    if (!limited_range_addition(&sp3C, (-sp98[1] * val11 * DELTA_TIME), val8, val9)) {
         sp188.r = val22;
     }
 
     f32 sp38 = manual->field_0x30.V().Degree();
-    if (!limited_range_addition(&sp38, -sp98[1] * val16, val13, val14)) {
+    if (!limited_range_addition(&sp38, -sp98[1] * val16 * DELTA_TIME, val13, val14)) {
         sp188.v = val22;
     }
 
     f32 sp34;
     if (!mCamParam.Flag(param_0, 0x100)) {
         sp34 = manual->field_0x30.U().Degree();
-        sp34 += sp98[0] * val24;
+        sp34 += sp98[0] * val24 * DELTA_TIME;
     }
     manual->field_0x30.Val(sp3C, cAngle::d2s(sp38), cAngle::d2s(sp34));
 
@@ -9759,18 +9908,18 @@ bool dCamera_c::manualCamera(s32 param_0) {
     }
 
     mViewCache.mDirection.R(mViewCache.mDirection.R() +
-                            (manual->field_0x30.R() - mViewCache.mDirection.R()) * sp188.r);
+                            (manual->field_0x30.R() - mViewCache.mDirection.R()) * dCam_springK(sp188.r));
     mViewCache.mDirection.V(mViewCache.mDirection.V() +
-                            (manual->field_0x30.V() - mViewCache.mDirection.V()) * sp188.v);
+                            (manual->field_0x30.V() - mViewCache.mDirection.V()) * dCam_springK(sp188.v));
     mViewCache.mDirection.U(mViewCache.mDirection.U() +
-                            (manual->field_0x30.U() - mViewCache.mDirection.U()) * sp188.u);
+                            (manual->field_0x30.U() - mViewCache.mDirection.U()) * dCam_springK(sp188.u));
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
     f32 sp30 = mViewCache.mFovy;
-    if (!limited_range_addition(&sp30, -sp98[1] * val21, val18, val19)) {
+    if (!limited_range_addition(&sp30, -sp98[1] * val21 * DELTA_TIME, val18, val19)) {
         sp188.fov = mCamParam.Val(param_0, 22);
     }
 
-    mViewCache.mFovy += sp188.fov * (sp30 - mViewCache.mFovy);
+    mViewCache.mFovy += dCam_springK(sp188.fov) * (sp30 - mViewCache.mFovy);
 
     int sp2C = manual->field_0x40;
     if (mPadInfo.mMainStick.mLastValue > 0.01f ||
@@ -9901,7 +10050,7 @@ bool dCamera_c::observeCamera(s32 param_0) {
     }
 
     cSAngle sp40;
-    cSAngle sp3C = mViewCache.mDirection.V() + (cSAngle)(val0 * sp50[1]);
+    cSAngle sp3C = mViewCache.mDirection.V() + (cSAngle)(val0 * sp50[1] * DELTA_TIME);
     sp40 = sp3C - observe->field_0x10.V();
     if (sp40 > val16) {
         sp3C = observe->field_0x10.V() + val16;
@@ -9910,7 +10059,7 @@ bool dCamera_c::observeCamera(s32 param_0) {
     }
 
     mViewCache.mDirection.V(sp3C);
-    cSAngle sp38 = mViewCache.mDirection.U() - (cSAngle)(val0 * sp50[0]);
+    cSAngle sp38 = mViewCache.mDirection.U() - (cSAngle)(val0 * sp50[0] * DELTA_TIME);
     sp40 = sp38 - observe->field_0x10.U();
     if (sp40 > val24) {
         sp38 = observe->field_0x10.U() + val24;
@@ -9942,6 +10091,9 @@ bool dCamera_c::fixedFrameCamera(s32 param_0) {
 
     if (fixedFrame->mArrowIndex != mRoomMapTool.mArrowIndex) {
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         fixedFrame->mArrowIndex = mRoomMapTool.mArrowIndex;
         mStyleSettle.mFinished = false;
     }
@@ -9987,6 +10139,12 @@ bool dCamera_c::fixedFrameCamera(s32 param_0) {
             fixedFrame->field_0x18 = (s32)(val24 * JMAFastSqrt(temp1)) + 1;
         } else {
             fixedFrame->field_0x18 = local_240;
+        }
+        if (DELTA_TIME > 0.0f) {
+            fixedFrame->field_0x18 = (s32)(fixedFrame->field_0x18 / DELTA_TIME);
+            if (fixedFrame->field_0x18 < 1) {
+                fixedFrame->field_0x18 = 1;
+            }
         }
         fixedFrame->field_0x1c = (fixedFrame->field_0x18 * (fixedFrame->field_0x18 + 1)) >> 1;
     }
@@ -10038,6 +10196,9 @@ bool dCamera_c::fixedPositionCamera(s32 param_0) {
     }
     if (mRoomMapTool.mArrowIndex != fixedPosition->field_0x2c) {
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         mStyleSettle.mFinished = false;
         fixedPosition->field_0x2c = mRoomMapTool.mArrowIndex;
     }
@@ -10106,10 +10267,21 @@ bool dCamera_c::fixedPositionCamera(s32 param_0) {
             fixedPosition->field_0x04 = sp5C;
             fixedPosition->field_0x08 = fixedPosition->field_0x04;
         }
+        if (DELTA_TIME > 0.0f && mFrameCounter != 0) {
+            fixedPosition->field_0x04 = (s32)(fixedPosition->field_0x04 / DELTA_TIME);
+            if (fixedPosition->field_0x04 < 1) {
+                fixedPosition->field_0x04 = 1;
+            }
+            if (fixedPosition->field_0x28 == 0) {
+                fixedPosition->field_0x08 = (fixedPosition->field_0x04 * (fixedPosition->field_0x04 + 1)) >> 1;
+            } else {
+                fixedPosition->field_0x08 = fixedPosition->field_0x04;
+            }
+        }
         fixedPosition->field_0x10 = mViewCache.mCenter;
     }
 
-    cXyz centerLerpGain(centerLerpGainXZ, centerLerpGainY, centerLerpGainXZ);
+    cXyz centerLerpGain(dCam_springK(centerLerpGainXZ), dCam_springK(centerLerpGainY), dCam_springK(centerLerpGainXZ));
     cXyz targetCenter = relationalPos(mpPlayerActor, &focusOffset);
     if (mCamParam.Flag(param_0, 0x4000)) {
         targetCenter.y = anchorPos.y;
@@ -10174,13 +10346,13 @@ bool dCamera_c::fixedPositionCamera(s32 param_0) {
     }
 
     mViewCache.mDirection.R(mViewCache.mDirection.R() +
-                            (cStack_1a8.R() - mViewCache.mDirection.R()) * val23);
+                            (cStack_1a8.R() - mViewCache.mDirection.R()) * dCam_springK(val23));
     mViewCache.mDirection.V(mViewCache.mDirection.V() +
-                            (cStack_1a8.V() - mViewCache.mDirection.V()) * val23);
+                            (cStack_1a8.V() - mViewCache.mDirection.V()) * dCam_springK(val23));
     mViewCache.mDirection.U(mViewCache.mDirection.U() +
-                            (cStack_1a8.U() - mViewCache.mDirection.U()) * val23);
+                            (cStack_1a8.U() - mViewCache.mDirection.U()) * dCam_springK(val23));
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
-    mViewCache.mFovy = mViewCache.mFovy + val23 * (desiredFovY - mViewCache.mFovy);
+    mViewCache.mFovy = mViewCache.mFovy + dCam_springK(val23) * (desiredFovY - mViewCache.mFovy);
 
     return true;
 }
@@ -10212,6 +10384,9 @@ bool dCamera_c::oneSideCamera(s32 param_1) {
 
     if (mRoomMapTool.mArrowIndex != oneSide->field_0x2c) {
         mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+        mCamStyleElapsed = 0.0f;
+#endif
         mStyleSettle.mFinished = false;
         oneSide->field_0x2c = mRoomMapTool.mArrowIndex;
     }
@@ -10286,7 +10461,7 @@ bool dCamera_c::oneSideCamera(s32 param_1) {
     if (mCurCamStyleTimer == 0) {
         oneSide->field_0x32 = unkAngle3;
     } else {
-        oneSide->field_0x32 += (unkAngle3 - oneSide->field_0x32) * val6 * unkRatio;
+        oneSide->field_0x32 += (unkAngle3 - oneSide->field_0x32) * dCam_springK(val6 * unkRatio);
     }
 
     focusGlobe.U(oneSide->field_0x32);
@@ -10407,6 +10582,9 @@ bool dCamera_c::eventCamera(s32 param_0) {
         if (mEventData.mStaffIdx != sp30) {
             clrFlag(0x200000);
             field_0x170 = field_0x160 = mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed = 0.0f;
+#endif
         }
 
         mEventData.mStaffIdx = sp30;
@@ -10425,12 +10603,18 @@ bool dCamera_c::eventCamera(s32 param_0) {
             OS_REPORT("camera: event: next cut \n");
             mStyleSettle.mFinished = false;
             mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed = 0.0f;
+#endif
         }
     } else {
         mEventData.mStaffIdx = -1;
         if (field_0x170 == 0) {
             mStyleSettle.mFinished = false;
             field_0x170 = field_0x160 = mCurCamStyleTimer = 0;
+#ifdef PLATFORM_PC
+            mCamStyleElapsed = 0.0f;
+#endif
         }
 
         var_r29 = mEventData.field_0x18;
@@ -10518,17 +10702,22 @@ bool dCamera_c::eventCamera(s32 param_0) {
             cr::utility::swapBytes32(sp90, 1);
 #endif
             sp90_i = (int*)sp90;
-            if (*sp90_i == 'STAN') {
+#ifdef PLATFORM_PC
+            int trim_tag = (int)BSWAP32(*(u32*)sp90_i);
+#else
+            int trim_tag = *sp90_i;
+#endif
+            if (trim_tag == 'STAN') {
                 mEventData.field_0x1c = 0;
-            } else if (*sp90_i == 'VIST') {
+            } else if (trim_tag == 'VIST') {
                 mEventData.field_0x1c = 1;
-            } else if (*sp90_i == 'CINE') {
+            } else if (trim_tag == 'CINE') {
                 mEventData.field_0x1c = 2;
-            } else if (*sp90_i == 'DEMO') {
+            } else if (trim_tag == 'DEMO') {
                 mEventData.field_0x1c = 3;
-            } else if (*sp90_i == 'NONE') {
+            } else if (trim_tag == 'NONE') {
                 mEventData.field_0x1c = 4;
-            } else if (*sp90_i == 'KEEP') {
+            } else if (trim_tag == 'KEEP') {
                 mEventData.field_0x1c = 999;
             }
         } else if (mEventData.field_0xec != NULL) {
@@ -10729,21 +10918,15 @@ void dCamera_c::setEventRecoveryTrans(s16 param_0) {
 
 s16 dCamera_c::runEventRecoveryTrans() {
     if (mRecovery.field_0x8.field_0x1e > 0) {
-#if PLATFORM_GCN
+#ifdef PLATFORM_PC
+        field_0x668 += DELTA_TIME;
+#else
         field_0x668++;
 #endif
-#if PLATFORM_GCN
         if (field_0x668 >= mRecovery.field_0x8.field_0x1e) {
-#else
-        if ((int)field_0x170 >= mRecovery.field_0x8.field_0x1e) {
-#endif
             mRecovery.field_0x8.field_0x1e = 0;
         } else {
-#if PLATFORM_GCN
             f32 var_f30 = (f32)field_0x668 / (f32)mRecovery.field_0x8.field_0x1e;
-#else
-            f32 var_f30 = (f32)field_0x170 / (f32)mRecovery.field_0x8.field_0x1e;
-#endif
             f32 ratio = dCamMath::rationalBezierRatio(1.0f - var_f30, 1.0f);
             mCenter = mViewCache.mCenter + (mRecovery.field_0x8.mCenter - mViewCache.mCenter) * ratio;
             cXyz attPos = attentionPos(mpPlayerActor);
@@ -10937,6 +11120,7 @@ int dCamera_c::StartShake(s32 i_length, u8* i_pattern, s32 i_flags, cXyz i_pos) 
 
     mShake.m_pos = i_pos.norm();
     mShake.field_0x10 = 0;
+    mShake.mStepAccum = 0.0f;
     field_0x6fc = i_flags;
     return 1;
 }
@@ -11132,7 +11316,11 @@ static void preparation(camera_process_class* i_this) {
     camera->SetWindow(viewport->width, viewport->height);
     fopCamM_SetAspect((camera_class*)i_this, aspect);
 
-    if (!daAlink_c::getE3Zhint()) {
+    if (!daAlink_c::getE3Zhint()
+#ifdef PLATFORM_PC
+        && !IS_PAUSED
+#endif
+    ) {
         dComIfGp_offCameraAttentionStatus(camera_id, 0x1002B);
     }
 }

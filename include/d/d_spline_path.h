@@ -16,7 +16,7 @@ struct dPathCurve {
 
 class d2DBSplinePath {
 public:
-    /* 0x00 */ s32 field_0x00;
+    /* 0x00 */ f32 field_0x00;
     /* 0x04 */ s32 field_0x04;
     /* 0x08 */ s32 field_0x08;
     /* 0x0C */ s32 field_0x0c;
@@ -34,6 +34,7 @@ public:
     virtual ~d2DBSplinePath() {}
 
     bool Last() { return field_0x08 == 3; }
+    bool IsRunning() { return field_0x08 == 1 || field_0x08 == 2; }
 };
 
 #endif /* D_D_SPLINE_PATH_H */

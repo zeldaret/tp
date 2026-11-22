@@ -1010,8 +1010,8 @@ static void action(e_rdb_class* i_this) {
     MtxPosition(&sp44, &sp50);
     a_this->speed.x = sp50.x;
     a_this->speed.z = sp50.z;
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y += a_this->gravity;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y += a_this->gravity * DELTA_TIME;
     if (a_this->speed.y < -80.0f) {
         a_this->speed.y = -80.0f;
     }
@@ -1022,7 +1022,7 @@ static void action(e_rdb_class* i_this) {
         sp44.z = -i_this->field_0x6e4;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6e8);
         MtxPosition(&sp44, &sp50);
-        a_this->current.pos += sp50;
+        a_this->current.pos += sp50 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x6e4, 1.0f, 3.0f);
     }
 

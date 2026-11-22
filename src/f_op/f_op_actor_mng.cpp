@@ -813,7 +813,7 @@ void fopAcM_calcSpeed(fopAc_ac_c* i_actor) {
     cXyz* speed = fopAcM_GetSpeed_p(i_actor);
 
     xSpeed = speedF * cM_ssin(i_actor->current.angle.y);
-    ySpeed = speed->y + gravity;
+    ySpeed = speed->y + gravity * DELTA_TIME;
     zSpeed = speedF * cM_scos(i_actor->current.angle.y);
 
     if (ySpeed < fopAcM_GetMaxFallSpeed(i_actor)) {
@@ -825,14 +825,14 @@ void fopAcM_calcSpeed(fopAc_ac_c* i_actor) {
 void fopAcM_posMove(fopAc_ac_c* i_actor, const cXyz* i_movePos) {
     cXyz* pos = fopAcM_GetPosition_p(i_actor);
     cXyz* speed = fopAcM_GetSpeed_p(i_actor);
-    pos->x += speed->x;
-    pos->y += speed->y;
-    pos->z += speed->z;
+    pos->x += speed->x * DELTA_TIME;
+    pos->y += speed->y * DELTA_TIME;
+    pos->z += speed->z * DELTA_TIME;
 
     if (i_movePos != NULL) {
-        pos->x += i_movePos->x;
-        pos->y += i_movePos->y;
-        pos->z += i_movePos->z;
+        pos->x += i_movePos->x * DELTA_TIME;
+        pos->y += i_movePos->y * DELTA_TIME;
+        pos->z += i_movePos->z * DELTA_TIME;
     }
 }
 

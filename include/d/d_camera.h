@@ -214,7 +214,7 @@ public:
         /* 0x08 */ u8 field_0x8[0xC - 0x8];
         /* 0x0C */ s32 m_length;
         /* 0x10 */ int field_0x10;
-        /* 0x14 */ u8 field_0x14[4];
+        /* 0x14 */ f32 mStepAccum;
         /* 0x18 */ cXyz m_pos;
         /* 0x24 */ cXyz field_0x24;
         /* 0x30 */ cXyz mEyeShake;
@@ -346,8 +346,8 @@ public:
     struct SubjectData {
         /* 0x00 */ int field_0x0;
         /* 0x04 */ cXyz field_0x4;
-        /* 0x10 */ int field_0x10;
-        /* 0x14 */ int field_0x14;
+        /* 0x10 */ f32 field_0x10;
+        /* 0x14 */ f32 field_0x14;
         /* 0x18 */ int field_0x18;
         /* 0x1C */ bool field_0x1c;
         /* 0x1D */ bool field_0x1d;
@@ -1296,7 +1296,7 @@ public:
     }
     /* 0x614 */ field_0x614[4];
     /* 0x664 */ u8 field_0x664[4];
-    /* 0x668 */ int field_0x668;
+    /* 0x668 */ f32 field_0x668;
     /* 0x66C */ int field_0x66c;
     /* 0x670 */ int field_0x670;
     /* 0x674 */ int field_0x674;
@@ -1384,6 +1384,7 @@ public:
     f32 mHdCamGain;
     f32 mHdCamDead;
     f32 mHdCamHorseZoom;
+    f32 mCamStyleElapsed;
     bool hdCamGearStep(f32 i_values[5]);
 #endif
 };  // Size: 0xB10

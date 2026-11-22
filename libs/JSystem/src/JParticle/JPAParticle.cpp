@@ -6,6 +6,42 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JParticle/JPAEmitterManager.h"
 #include "JSystem/JParticle/JPAExtraShape.h"
+#include "global.h"
+
+static bool particleAgeExpired(f32 i_age, f32 i_lifeTime) {
+    return i_age >= i_lifeTime;
+}
+
+static f32 clampParticleTime(f32 i_age, f32 i_lifeTime) {
+    if (i_lifeTime <= 0.0f) {
+        return 1.0f;
+    }
+    f32 time = i_age / i_lifeTime;
+    return time < 0.0f ? 0.0f : (time > 1.0f ? 1.0f : time);
+}
+
+static bool stepParticlePhysics(f32* i_accum) {
+    *i_accum += DELTA_TIME;
+    if (*i_accum < 0.999f) {
+        return false;
+    }
+    *i_accum -= 1.0f;
+    if (*i_accum < 0.0f) {
+        *i_accum = 0.0f;
+    }
+    return true;
+}
+
+static void advanceParticleRotation(u16* i_angle, f32* i_remainder, s16 i_speed) {
+    if (DELTA_TIME == 1.0f) {
+        *i_angle = (u16)(*i_angle + i_speed);
+        return;
+    }
+    *i_remainder += i_speed * DELTA_TIME;
+    s32 step = (s32)*i_remainder;
+    *i_remainder -= (f32)step;
+    *i_angle = (u16)(*i_angle + step);
+}
 
 JPAParticleCallBack::~JPAParticleCallBack() {
     /* empty function */
@@ -18,7 +54,10 @@ void JPABaseParticle::init_p(JPAEmitterWorkData* work) {
     JPADynamicsBlock* dyn = work->mpRes->getDyn();
 
     mAge = -1;
+    f_mAge = -DELTA_TIME;
+    f_mPhysAccum = 1.0f;
     mLifeTime = (1.0f - dyn->getLifetimeRndm() * emtr->get_r_f()) * emtr->mLifeTime;
+    f_mLifeTime = mLifeTime;
     mTime = 0.0f;
 
     initStatus(0);
@@ -104,6 +143,8 @@ void JPABaseParticle::init_p(JPAEmitterWorkData* work) {
         mAlphaWaveRandom = 1.0f;
     }
 
+    f_mRotateRemainder = 0.0f;
+
     if (esp != NULL) {
         if (esp->isEnableRotateAnm()) {
             mRotateAngle = esp->getRotateInitAngle() + esp->getRotateRndmAngle() * emtr->get_r_zh();
@@ -126,7 +167,10 @@ void JPABaseParticle::init_c(JPAEmitterWorkData* work, JPABaseParticle* parent) 
     JPAChildShape* csp = work->mpRes->getCsp();
 
     mAge = -1;
+    f_mAge = -DELTA_TIME;
+    f_mPhysAccum = 1.0f;
     mLifeTime = csp->getLife();
+    f_mLifeTime = mLifeTime;
     mTime = 0.0f;
     initStatus(4);
     mLocalPosition.set(parent->mLocalPosition);
@@ -195,6 +239,7 @@ void JPABaseParticle::init_c(JPAEmitterWorkData* work, JPABaseParticle* parent) 
     }
 
     mRotateAngle = parent->mRotateAngle;
+    f_mRotateRemainder = 0.0f;
     if (csp->isRotateOn()) {
         mRotateSpeed = csp->getRotInitSpeed();
     } else {
@@ -205,26 +250,33 @@ void JPABaseParticle::init_c(JPAEmitterWorkData* work, JPABaseParticle* parent) 
 }
 
 bool JPABaseParticle::calc_p(JPAEmitterWorkData* work) {
-    if (++mAge >= mLifeTime) {
+    if (DELTA_TIME <= 0.0f) {
+        return false;
+    }
+    f_mAge += DELTA_TIME;
+    mAge++;
+    if (particleAgeExpired(f_mAge, f_mLifeTime)) {
         return true;
     }
-    mTime = (f32)mAge / (f32)mLifeTime;
+    mTime = clampParticleTime(f_mAge, f_mLifeTime);
 
     if (checkStatus(0x20)) {
         mOffsetPosition.set(work->mGlobalPos);
     }
 
-    mVelType2.zero();
-    if (!checkStatus(0x40)) {
-        work->mpRes->calcField(work, this);
+    if (stepParticlePhysics(&f_mPhysAccum)) {
+        mVelType2.zero();
+        if (!checkStatus(0x40)) {
+            work->mpRes->calcField(work, this);
+        }
+        mVelType2.add(mVelType0);
+        mVelType1.scale(work->mpEmtr->mAirResist);
+        f32 ratio = mMoment * mDrag;
+        mVelocity.set(ratio * (mVelType1.x + mVelType2.x),
+                      ratio * (mVelType1.y + mVelType2.y),
+                      ratio * (mVelType1.z + mVelType2.z));
     }
-    mVelType2.add(mVelType0);
-    mVelType1.scale(work->mpEmtr->mAirResist);
-    f32 ratio = mMoment * mDrag;
-    mVelocity.set(ratio * (mVelType1.x + mVelType2.x),
-                  ratio * (mVelType1.y + mVelType2.y),
-                  ratio * (mVelType1.z + mVelType2.z));
-    
+
     if (work->mpEmtr->mpPtclCallBack != NULL) {
         work->mpEmtr->mpPtclCallBack->execute(work->mpEmtr, this);
     }
@@ -234,7 +286,7 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData* work) {
     }
 
     work->mpRes->calc_p(work, this);
-    mRotateAngle += mRotateSpeed;
+    advanceParticleRotation(&mRotateAngle, &f_mRotateRemainder, mRotateSpeed);
 
     if (work->mpRes->getCsp() != NULL && canCreateChild(work)) {
         for (int i = work->mpRes->getCsp()->getRate(); i > 0; i--) {
@@ -242,7 +294,9 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData* work) {
         }
     }
 
-    mLocalPosition.add(mVelocity);
+    mLocalPosition.x += mVelocity.x * DELTA_TIME;
+    mLocalPosition.y += mVelocity.y * DELTA_TIME;
+    mLocalPosition.z += mVelocity.z * DELTA_TIME;
     mPosition.set(mOffsetPosition.x + mLocalPosition.x * work->mPublicScale.x,
                   mOffsetPosition.y + mLocalPosition.y * work->mPublicScale.y,
                   mOffsetPosition.z + mLocalPosition.z * work->mPublicScale.z);
@@ -251,16 +305,23 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData* work) {
 }
 
 bool JPABaseParticle::calc_c(JPAEmitterWorkData* work) {
-    if (++mAge >= mLifeTime) {
+    if (DELTA_TIME <= 0.0f) {
+        return false;
+    }
+    f_mAge += DELTA_TIME;
+    mAge++;
+    if (particleAgeExpired(f_mAge, f_mLifeTime)) {
         return true;
     }
-    mTime = (f32)mAge / (f32)mLifeTime;
+    mTime = clampParticleTime(f_mAge, f_mLifeTime);
 
     if (mAge != 0) {
         if (checkStatus(0x20)) {
             mOffsetPosition.set(work->mGlobalPos);
         }
+    }
 
+    if (mAge != 0 && stepParticlePhysics(&f_mPhysAccum)) {
         mVelType1.y -= work->mpRes->getCsp()->getGravity();
         mVelType2.zero();
         if (!checkStatus(0x40)) {
@@ -283,8 +344,10 @@ bool JPABaseParticle::calc_c(JPAEmitterWorkData* work) {
     }
 
     work->mpRes->calc_c(work, this);
-    mRotateAngle += mRotateSpeed;
-    mLocalPosition.add(mVelocity);
+    advanceParticleRotation(&mRotateAngle, &f_mRotateRemainder, mRotateSpeed);
+    mLocalPosition.x += mVelocity.x * DELTA_TIME;
+    mLocalPosition.y += mVelocity.y * DELTA_TIME;
+    mLocalPosition.z += mVelocity.z * DELTA_TIME;
     mPosition.set(mOffsetPosition.x + mLocalPosition.x * work->mPublicScale.x,
                   mOffsetPosition.y + mLocalPosition.y * work->mPublicScale.y,
                   mOffsetPosition.z + mLocalPosition.z * work->mPublicScale.z);
@@ -295,7 +358,14 @@ bool JPABaseParticle::calc_c(JPAEmitterWorkData* work) {
 bool JPABaseParticle::canCreateChild(JPAEmitterWorkData* work) {
     JPAChildShape* csp = work->mpRes->getCsp();
     bool ret = false;
+#if PLATFORM_PC
+    if ((s32)(f_mAge + 0.001f) == (s32)(f_mAge - DELTA_TIME + 0.001f)) {
+        return false;
+    }
+    int time = (s32)(f_mAge + 0.001f) - (int)((f_mLifeTime - 1) * csp->getTiming());
+#else
     int time = mAge - (int)((mLifeTime - 1) * csp->getTiming());
+#endif
     if (time >= 0 && time % (csp->getStep() + 1) == 0) {
         ret = true;
     }

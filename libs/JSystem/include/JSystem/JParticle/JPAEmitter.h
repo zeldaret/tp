@@ -267,6 +267,9 @@ public:
     /* 0x100 */ u32 mTick;
     /* 0x104 */ s16 mWaitTime;
     /* 0x106 */ s16 mRateStepTimer;
+    f32 mTickAccum;
+    f32 mWaitAccum;
+    f32 mRateStepAccum;
     /* 0x108 */ GXColor mPrmClr;
     /* 0x10C */ GXColor mEnvClr;
     /* 0x110 */ u8 mDrawTimes;
