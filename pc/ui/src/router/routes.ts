@@ -4,10 +4,12 @@ import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
 import { ModsPacks } from "@/screens/modsPacks/ModsPacks";
 import { Pause } from "@/screens/pause/Pause";
+import { PauseScreenshots } from "@/screens/pauseScreenshots/PauseScreenshots";
 import { PauseSettings } from "@/screens/pauseSettings/PauseSettings";
 import { PressStart } from "@/screens/pressStart/PressStart";
 import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
 import { Saves } from "@/screens/saves/Saves";
+import { Screenshots } from "@/screens/screenshots/Screenshots";
 import { Settings } from "@/screens/settings/Settings";
 import { Setup } from "@/screens/setup/Setup";
 import { StudioSplash } from "@/screens/studioSplash/StudioSplash";
@@ -21,7 +23,9 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Saves, screen: Saves },
   { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Mods, screen: ModsPacks },
+  { route: ERoute.Screenshots, screen: Screenshots },
   { route: ERoute.Title, screen: PressStart },
   { route: ERoute.Pause, screen: Pause },
   { route: ERoute.PauseSettings, screen: PauseSettings },
+  { route: ERoute.PauseScreenshots, screen: PauseScreenshots },
 ];

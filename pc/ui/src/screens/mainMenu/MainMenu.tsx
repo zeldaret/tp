@@ -25,7 +25,7 @@ export function MainMenu() {
 
   const ready = useReadyAfter(returnTo ? returnInputDelayMS : inputDelayMS);
   const nav = useMenuFocus(items, returnTo);
-  const more = useMoreMenu(items, nav.setFocus);
+  const more = useMoreMenu(items, nav.setFocus, nav.focus.zone === EMenuZone.More);
   const actions = useMenuActions(more.open);
 
   useMenuMusic(leaving);
