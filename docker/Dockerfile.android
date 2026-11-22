@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates wget unzip curl git cmake ninja-build zip \
-      ccache \
+      ccache make \
     bison flex python3 python3-yaml \
       clang lld libc++-dev libc++abi-dev pkg-config \
       libgl-dev libglu1-mesa-dev libgles-dev \
