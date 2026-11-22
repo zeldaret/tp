@@ -50,6 +50,9 @@ CPMAddPackage(
     GIT_REPOSITORY https://github.com/Linifadomra/Reservoir
     GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
 )
+if(BUILD_SWITCH)
+    target_compile_definitions(Reservoir PRIVATE _DEFAULT_SOURCE)
+endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
