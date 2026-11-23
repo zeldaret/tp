@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: port-build-${{ github.event.pull_request.number || github.ref }}
+  group: port-build-${{ github.event.pull_request.number || github.ref }}${{ github.run_attempt > 1 && github.run_id || '' }}
   cancel-in-progress: true
 
 jobs:
