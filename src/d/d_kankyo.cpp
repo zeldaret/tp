@@ -11403,7 +11403,7 @@ void dKy_bg_MAxx_proc(void* bg_model_p) {
                             Mtx sp1D8;
                             if (mat_name[6] == '2') {
 #if PLATFORM_PC
-                                cr::j3d::waterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+                                cr::j3d::waterProjTexMtx(sp1D8, dComIfGd_getView()->projMtx, 1.0f, 1.0f, -0.01f, 0.0f);
 #else
                                 C_MTXLightPerspective(sp1D8, dComIfGd_getView()->fovy,
                                                       camera_p->view.aspect, 1.0f, 1.0f, -0.01f, 0.0f);

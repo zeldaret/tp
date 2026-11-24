@@ -321,7 +321,7 @@ int daObjMHole_c::draw() {
                     cXyz unused2;
                     Mtx effect_mtx;
 #if PLATFORM_PC
-                    cr::j3d::waterProjTexMtx(effect_mtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+                    cr::j3d::waterProjTexMtx(effect_mtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, -0.01f, 0.0f);
 #else
                     MTXLightPerspective(effect_mtx, dComIfGd_getView()->fovy,
                                           dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0.0f);
