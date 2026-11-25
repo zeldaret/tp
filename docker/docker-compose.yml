@@ -39,6 +39,7 @@ services:
         && /src/pc/scripts/package.sh /build/linux-x64/ \
         && mkdir -p /out \
         && cp /build/linux-x64/CourageReborn /out/ \
+        && rm -rf /out/ui && cp -R /build/linux-x64/ui /out/ \
         && cp /build/linux-x64/appimage-workspace/out/Courage-Reborn-x86_64.AppImage /out/
     volumes:
         - ..:/src
@@ -83,6 +84,7 @@ services:
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
+        rm -rf /out/ui && cp -R /build/windows-x64/ui /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
       - ..:/src
@@ -125,6 +127,7 @@ services:
           /opt/dxc/windows/bin/x86/dxcompiler.dll \
           /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
+        rm -rf /out/ui && cp -R /build/windows-x86/ui /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
       - ..:/src
