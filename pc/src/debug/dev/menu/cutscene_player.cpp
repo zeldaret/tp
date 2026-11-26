@@ -1,5 +1,6 @@
 #if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
 
+#include <algorithm>
 #include <ctype.h>
 
 #include "rainfall/dev/console.h"
@@ -79,12 +80,13 @@ namespace cr::dev::cutscenes {
         if (ImGui::Begin("Cutscene Player", &showCutscenePlayer)) {
             int count = 0;
             const Cutscene *cutscenes = cr::dev::cutscenetargets::Cutscenes(&count);
+            const int enabledCount = (int) std::count_if(cutscenes, cutscenes + count, [](const Cutscene &cutscene) { return !cutscene.disabled; });
 
             static char filterBuf[32] = "";
             ImGui::SetNextItemWidth(200);
             ImGui::InputTextWithHint("##filter", "Search cutscenes...", filterBuf, sizeof(filterBuf));
             ImGui::SameLine();
-            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "(%d cutscenes)", count);
+            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "(%d cutscenes)", enabledCount);
 
             ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                                     ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
@@ -98,11 +100,10 @@ namespace cr::dev::cutscenes {
 
                 for (int i = 0; i < count; i++) {
                     const Cutscene &cutscene = cutscenes[i];
-                    if (!matchesFilter(cutscene, filterBuf)) continue;
+                    if (cutscene.disabled || !matchesFilter(cutscene, filterBuf)) continue;
 
                     ImGui::PushID(i);
                     ImGui::TableNextRow();
-                    ImGui::BeginDisabled(cutscene.disabled);
 
                     ImGui::TableNextColumn();
                     if (ImGui::SmallButton("Play")) {
@@ -131,7 +132,6 @@ namespace cr::dev::cutscenes {
                     ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "%s R%d S%d L%d", cutscene.stage,
                                        cutscene.room, cutscene.spawn, cutscene.layer);
 
-                    ImGui::EndDisabled();
                     ImGui::PopID();
                 }
                 ImGui::EndTable();
