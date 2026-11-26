@@ -1,33 +1,15 @@
 .mapColumnHeader {
-  position: absolute;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
-  padding: 0 2px;
-  border-bottom: 1px solid rgba(214, 202, 166, 0.1);
+  flex-shrink: 0;
   overflow: hidden;
-  min-width: 0;
 }
 
-.mapColumnHeaderTitle {
-  font-family: Raleway-Variable;
-  font-weight: 700;
-  font-size: 13px;
-  color: #e8c15a;
-  letter-spacing: 0.6px;
+.mapColumnHeaderLabel {
+  font-family: Inter-Bold;
+  color: #d8bd72;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-.mapColumnHeaderCount {
-  font-family: Raleway-Variable;
-  font-weight: 500;
-  font-size: 11px;
-  color: #8c826e;
-  white-space: nowrap;
-  flex-shrink: 0;
 }

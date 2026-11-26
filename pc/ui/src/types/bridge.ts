@@ -7,7 +7,7 @@ import type { TSettingsCategory, TSettingValue, TSettingValues } from "./setting
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
 import type { TTheme } from "./themes";
-import type { TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
+import type { TMapCutscene, TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -39,6 +39,7 @@ export enum EDispatchType {
   ThemesRescan = "themes/rescan",
   ModUiEmit = "modui/emit",
   MapWarp = "map/warp",
+  MapCutscene = "map/cutscene",
 }
 
 export enum ETrack {
@@ -126,6 +127,7 @@ export enum EBridgeQuery {
   MapState = "map/state",
   MapStages = "map/stages",
   MapScan = "map/scan",
+  MapCutscenes = "map/cutscenes",
 }
 
 export type TCommand =
@@ -157,6 +159,7 @@ export type TCommand =
   | { type: EDispatchType.ThemesRescan }
   | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
   | ({ type: EDispatchType.MapWarp } & TMapWarp)
+  | { type: EDispatchType.MapCutscene; event: string; stage: string }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -208,6 +211,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.MapState]: { req: void; res: TMapState };
   [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
+  [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

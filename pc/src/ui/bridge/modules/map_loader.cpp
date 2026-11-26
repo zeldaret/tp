@@ -1,6 +1,8 @@
 #include "cr/ui/bridge/module.hpp"
 
+#include "cr/debug/dev/cutscene_targets.hpp"
 #include "cr/debug/dev/map_loader.hpp"
+#include "cr/debug/dev/warp_targets.hpp"
 #include "cr/ui/overlay.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -13,7 +15,9 @@ namespace cr::ui::bridge {
                 answer("map/state", &MapLoader::state);
                 answer("map/stages", &MapLoader::stages);
                 answer("map/scan", &MapLoader::scan);
+                answer("map/cutscenes", &MapLoader::cutscenes);
                 on("map/warp", &MapLoader::warp);
+                on("map/cutscene", &MapLoader::playCutscene);
             }
 
         private:
@@ -71,6 +75,40 @@ namespace cr::ui::bridge {
                     {"valid", result.valid},
                     {"rooms", std::move(rooms)},
                 };
+            }
+
+            static Json cutscenes(const Json &) {
+                int count = 0;
+                const auto *table = cr::dev::cutscenetargets::Cutscenes(&count);
+
+                Json list = Json::array();
+                for (int index = 0; index < count; index++) {
+                    const auto &cutscene = table[index];
+                    if (cutscene.disabled) continue;
+
+                    const char *stageName = cr::dev::warptargets::StageName(cutscene.stage);
+                    const char *roomName = cr::dev::warptargets::RoomName(cutscene.stage, cutscene.room);
+                    list.push_back({
+                        {"event", cutscene.event},
+                        {"label", cutscene.label[0] ? cutscene.label : cutscene.event},
+                        {"stage", cutscene.stage},
+                        {"stageName", stageName ? stageName : cutscene.stage},
+                        {"room", cutscene.room},
+                        {"roomName", roomName ? roomName : "Room " + std::to_string(cutscene.room)},
+                    });
+                }
+                return list;
+            }
+
+            static void playCutscene(const Json &message) {
+                const std::string event = message.value("event", "");
+                const std::string stage = message.value("stage", "");
+                const auto *cutscene = cr::dev::cutscenetargets::FindCutscene(event.c_str(), stage.c_str());
+                if (!cutscene || cutscene->disabled) return;
+
+                LOG_INFO("Playing cutscene via Creact Map Loader: {} {}", cutscene->event, cutscene->stage);
+                cr::dev::cutscenetargets::Play(*cutscene);
+                overlay().closeMenu();
             }
 
             static void warp(const Json &message) {

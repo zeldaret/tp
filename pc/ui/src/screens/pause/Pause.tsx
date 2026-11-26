@@ -74,7 +74,7 @@ export function Pause() {
   };
 
   const openMapLoader = (): void => {
-    sound.hover();
+    sound.click();
     setMoreOpen(false);
     setMapLoaderOpen(true);
   };
@@ -82,12 +82,12 @@ export function Pause() {
   const closeMapLoader = (): void => {
     sound.click();
     setMapLoaderOpen(false);
-    setFocus({ zone: EPauseZone.Main, index: pauseMapLoaderIndex });
+    setMoreOpen(true);
+    setFocus({ zone: EPauseZone.More, index: pauseMapLoaderIndex });
   };
 
   const openMore = (): void => {
     sound.hover();
-    setMapLoaderOpen(false);
     setMoreOpen(true);
     setFocus({ zone: EPauseZone.More, index: 0 });
   };
@@ -149,19 +149,14 @@ export function Pause() {
   };
 
   const clickAway = (): void => {
-    if (moreOpen) closeMore();
     if (mapLoaderOpen) closeMapLoader();
+    else if (moreOpen) closeMore();
   };
 
   useMenuKeys(true, (key) => {
     if (key === EMenuKey.Back) {
-      if (mapLoaderOpen) closeMapLoader();
-      else if (moreOpen) closeMore();
+      if (moreOpen) closeMore();
       else resume();
-      return;
-    }
-
-    if (mapLoaderOpen) {
       return;
     }
 
@@ -180,21 +175,12 @@ export function Pause() {
       return;
     }
 
-    if (!moreOpen && key === EMenuKey.Right && isFocused(EPauseZone.Main, pauseMapLoaderIndex)) {
-      openMapLoader();
-      return;
-    }
-
     focusOn(movePauseFocus(focus, key));
   });
 
   return (
     <OverlayLayout>
-      <PageFrame
-        title="Paused"
-        hint={playTime ? playTimeLabel(playTime) : undefined}
-        legend={moreOpen || mapLoaderOpen ? moreLegend : pauseLegend}
-      >
+      <PageFrame title="Paused" hint={playTime ? playTimeLabel(playTime) : undefined} legend={moreOpen || mapLoaderOpen ? moreLegend : pauseLegend}>
         <box className="pause" onClick={clickAway}>
           <box className={moreOpen || mapLoaderOpen ? "pauseColumn pauseColumnDim" : "pauseColumn"}>
             {pauseMainItems.map((entry, index) => {
@@ -242,7 +228,7 @@ export function Pause() {
             />
           )}
           {mapLoaderOpen && (
-            <PauseMapLoaderPanel box={layout.mapLoader} />
+            <PauseMapLoaderPanel box={layout.mapLoader} onClose={closeMapLoader} />
           )}
         </box>
         <Toast toast={toast} />

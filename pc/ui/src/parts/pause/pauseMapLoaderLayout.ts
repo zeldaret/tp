@@ -1,24 +1,23 @@
 import type { TUiScale } from "@/types/engine";
 import type { TBox } from "@/types/layout";
 import type { TMapLoaderLayout } from "@/types/mapLoader";
-import { splitRow, takeBottom, takeTop } from "@/engine/boxes";
+import { takeBottom, takeTop } from "@/engine/boxes";
 
 export function pauseMapLoaderLayout({ px }: TUiScale, body: TBox): TMapLoaderLayout {
-  const [header, afterHeader] = takeTop(body, px(28), px(16));
-  const [tabs, afterTabs] = takeTop(afterHeader, px(34), px(16));
-  const [columns, footer] = takeBottom(afterTabs, px(56), px(10));
-  const [stagesColumn, roomsColumn] = splitRow(columns, 0.38, px(14));
-  const [search, stagesRest] = takeTop(stagesColumn, px(36), px(8));
-  const [, roomsRest] = takeTop(roomsColumn, px(36), px(8));
-  const [stagesHeader, stagesList] = takeTop(stagesRest, px(32), px(6));
-  const [roomsHeader, roomsList] = takeTop(roomsRest, px(32), px(6));
+  const [tabs, afterTabs] = takeTop(body, px(50), px(22));
+  const [rest, footer] = takeBottom(afterTabs, px(68), 0);
+  const [content, notice] = takeBottom(rest, px(30), px(10));
 
   return {
-    header,
     tabs,
-    search,
-    stages: { header: stagesHeader, list: stagesList },
-    rooms: { header: roomsHeader, list: roomsList },
+    body: content,
+    notice,
     footer,
+    tabFont: px(19),
+    rowHeight: px(42),
+    headerHeight: px(36),
+    font: px(18),
+    buttonWidth: px(200),
+    buttonHeight: px(50),
   };
 }

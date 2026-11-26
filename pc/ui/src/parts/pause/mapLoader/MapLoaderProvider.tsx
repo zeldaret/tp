@@ -5,7 +5,7 @@ import { EBridgeQuery } from "@/types/bridge";
 import { MapLoaderContext } from "@/hooks/mapLoader/useMapLoader";
 import { useMapStages } from "@/hooks/mapLoader/useMapStages";
 import { useMapRooms } from "@/hooks/mapLoader/useMapRooms";
-import { useCustomWarp } from "@/hooks/mapLoader/useCustomWarp";
+import { useMapCutscenes } from "@/hooks/mapLoader/useMapCutscenes";
 
 export interface IMapLoaderProviderProps {
   children: ReactNode;
@@ -13,10 +13,10 @@ export interface IMapLoaderProviderProps {
 
 export function MapLoaderProvider({ children }: IMapLoaderProviderProps) {
   const bridge = useAppBridge();
-  const live = useBridgeQuery(bridge, EBridgeQuery.MapState).data ?? null;
-  const stages = useMapStages(live);
+  const current = useBridgeQuery(bridge, EBridgeQuery.MapState).data ?? null;
+  const stages = useMapStages(current);
   const rooms = useMapRooms(stages.selected);
-  const custom = useCustomWarp(stages.selected);
+  const cutscenes = useMapCutscenes();
 
-  return <MapLoaderContext.Provider value={{ live, stages, rooms, custom }}>{children}</MapLoaderContext.Provider>;
+  return <MapLoaderContext.Provider value={{ current, stages, rooms, cutscenes }}>{children}</MapLoaderContext.Provider>;
 }

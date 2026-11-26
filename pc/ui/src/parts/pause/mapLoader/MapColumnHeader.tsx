@@ -1,17 +1,21 @@
-import type { TBox } from "@/types/layout";
+import { useUiScale } from "@/hooks";
 import "./mapColumnHeader.css";
 
 export interface IMapColumnHeaderProps {
-  box: TBox;
-  title: string;
-  count: string;
+  width: number;
+  height: number;
+  font: number;
+  label: string;
 }
 
-export function MapColumnHeader({ box, title, count }: IMapColumnHeaderProps) {
+export function MapColumnHeader({ width, height, font, label }: IMapColumnHeaderProps) {
+  const { px } = useUiScale();
+
   return (
-    <box className="mapColumnHeader" style={box}>
-      <text className="mapColumnHeaderTitle">{title}</text>
-      <text className="mapColumnHeaderCount">({count})</text>
+    <box className="mapColumnHeader" style={{ width, height, paddingLeft: px(10) }}>
+      <text className="mapColumnHeaderLabel" style={{ fontSize: font, letterSpacing: px(2) }}>
+        {label.toUpperCase()}
+      </text>
     </box>
   );
 }

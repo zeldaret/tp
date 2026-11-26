@@ -1,5 +1,9 @@
-import type { Dispatch, SetStateAction } from "react";
 import type { TBox } from "./layout";
+
+export enum EMapLoaderTab {
+  Stages = 0,
+  Cutscenes = 1,
+}
 
 export type TMapState = {
   stage: string;
@@ -38,6 +42,15 @@ export type TMapScan = {
   rooms: TMapRoom[];
 };
 
+export type TMapCutscene = {
+  event: string;
+  label: string;
+  stage: string;
+  stageName: string;
+  room: number;
+  roomName: string;
+};
+
 export type TMapTarget = {
   room: number;
   spawn: number;
@@ -48,14 +61,8 @@ export type TMapWarp = TMapTarget & {
   stage: string;
 };
 
-export type TMapPickedRoom = {
+export type TMapPickedTarget = TMapTarget & {
   stageId: string;
-  roomNo: number;
-};
-
-export type TMapCategory = {
-  name: string;
-  active: boolean;
 };
 
 export type TMapCustomField = {
@@ -63,47 +70,66 @@ export type TMapCustomField = {
   label: string;
 };
 
+export type TMapStageGroup = {
+  category: string;
+  stages: TMapStage[];
+};
+
 export type TMapStages = {
-  categories: TMapCategory[];
   query: string;
-  list: TMapStage[];
+  groups: TMapStageGroup[];
+  count: number;
   selected: TMapStage | null;
-  selectCategory: (category: TMapCategory) => void;
-  setQuery: Dispatch<SetStateAction<string>>;
+  setQuery: (query: string) => void;
   select: (stage: TMapStage) => void;
 };
 
 export type TMapRooms = {
   list: TMapRoom[];
   selected: TMapRoom | null;
-  select: (room: TMapRoom) => void;
-  pickLayer: (room: TMapRoom, layer: TMapLayer) => void;
-  warp: (room: TMapRoom) => void;
-};
-
-export type TMapCustomWarp = {
   target: TMapTarget;
+  select: (room: TMapRoom) => void;
   step: (field: keyof TMapTarget, delta: number) => void;
   warp: () => void;
 };
 
-export type TMapLoader = {
-  live: TMapState | null;
-  stages: TMapStages;
-  rooms: TMapRooms;
-  custom: TMapCustomWarp;
+export type TMapCutscenes = {
+  query: string;
+  list: TMapCutscene[];
+  selected: TMapCutscene | null;
+  setQuery: (query: string) => void;
+  select: (cutscene: TMapCutscene) => void;
+  play: () => void;
 };
 
-export type TMapColumnLayout = {
-  header: TBox;
-  list: TBox;
+export type TMapLoader = {
+  current: TMapState | null;
+  stages: TMapStages;
+  rooms: TMapRooms;
+  cutscenes: TMapCutscenes;
 };
 
 export type TMapLoaderLayout = {
-  header: TBox;
   tabs: TBox;
-  search: TBox;
-  stages: TMapColumnLayout;
-  rooms: TMapColumnLayout;
+  body: TBox;
+  notice: TBox;
   footer: TBox;
+  tabFont: number;
+  rowHeight: number;
+  headerHeight: number;
+  font: number;
+  buttonWidth: number;
+  buttonHeight: number;
+};
+
+export type TMapStagesLayout = {
+  search: TBox;
+  stages: TBox;
+  roomsHeader: TBox;
+  rooms: TBox;
+};
+
+export type TMapCutscenesLayout = {
+  search: TBox;
+  list: TBox;
 };
