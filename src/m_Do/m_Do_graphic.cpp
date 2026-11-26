@@ -47,6 +47,7 @@
 #endif
 
 #ifdef PLATFORM_PC
+#include "cr/core/config/config.hpp"
 #include "rainfall/render/rf/render.hpp"
 bool g_inItem3DDrawMode = false;
 #endif
@@ -1334,7 +1335,15 @@ void mDoGph_gInf_c::bloom_c::draw() {
             GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE, GX_LO_OR);
             mDoGph_drawFilterQuad(2, 2);
             GXLoadTexObj(&auStack_c0, GX_TEXMAP0);
+            #if PLATFORM_PC
+            GXColor blendColor = mBlendColor;
+            blendColor.r = (u8)std::min(255, mBlendColor.r * Config::enhancements.bloom.value / 100);
+            blendColor.g = (u8)std::min(255, mBlendColor.g * Config::enhancements.bloom.value / 100);
+            blendColor.b = (u8)std::min(255, mBlendColor.b * Config::enhancements.bloom.value / 100);
+            GXSetTevColor(GX_TEVREG0, blendColor);
+            #else
             GXSetTevColor(GX_TEVREG0, mBlendColor);
+            #endif
             GXSetNumTevStages(1);
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
             GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
@@ -1350,6 +1359,33 @@ void mDoGph_gInf_c::bloom_c::draw() {
         }
     }
 }
+
+#if PLATFORM_PC
+static void copyWaterBackground(view_port_class* viewPort) {
+    alignas(32) static u8 backgroundTex[(FB_WIDTH / 2) * (FB_HEIGHT / 2) * 4];
+
+    s16 x_orig = (int)viewPort->x_orig & ~7;
+    s16 y_orig = (int)viewPort->y_orig & ~7;
+    s16 y_orig_pos = y_orig < 0 ? 0 : y_orig;
+    s16 width = (int)viewPort->width & ~7;
+    s16 height = (int)viewPort->height & ~7;
+    GXTexFmt format = (GXTexFmt)mDoGph_gInf_c::getFrameBufferTimg()->format;
+    void* dest = backgroundTex;
+
+    if (y_orig < 0) {
+        height += y_orig;
+        y_orig = -y_orig >> 1;
+        dest = backgroundTex + GXGetTexBufferSize(FB_WIDTH / 2, y_orig, format, GX_FALSE, 0);
+    }
+
+    GXRenderModeObj* renderMode = JUTGetVideoManager()->getRenderMode();
+    GXSetCopyFilter(GX_FALSE, NULL, GX_TRUE, renderMode->vfilter);
+    GXSetTexCopySrc(x_orig, y_orig_pos, width, height);
+    GXSetTexCopyDst(width >> 1, height >> 1, format, GX_TRUE);
+    GXCopyTex(dest, GX_FALSE);
+    rainfall::render::setEfbCopyFallback(mDoGph_gInf_c::getFrameBufferTex(), dest);
+}
+#endif
 
 static void retry_captue_frame(view_class* param_0, view_port_class* param_1, int param_2) {
     UNUSED(param_0);
@@ -1745,6 +1781,18 @@ int mDoGph_Painter() {
 
             fapGm_HIO_c::startCpuTimer();
             #endif
+
+#if PLATFORM_PC
+            if (!dComIfGp_isPauseFlag() && rainfall::render::supportsDepthAwareRefraction()) {
+                rainfall::render::saveEfbColor();
+                rainfall::render::setForceNoDepthWrite(true);
+                dComIfGd_drawXluListBG();
+                dComIfGd_drawXluListDarkBG();
+                rainfall::render::setForceNoDepthWrite(false);
+                copyWaterBackground(view_port);
+                rainfall::render::restoreEfbColor();
+            }
+#endif
 
             dComIfGd_drawOpaList();
 

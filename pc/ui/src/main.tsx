@@ -1,13 +1,4 @@
 import { createRoot } from "creact";
-import "./main.css";
+import { App } from "./App";
 
-function App() {
-  return (
-    <box className="overlay">
-      <text className="greeting">hello world</text>
-    </box>
-  );
-}
-
-const root = createRoot();
-root.render(<App />);
+createRoot().render(<App />);

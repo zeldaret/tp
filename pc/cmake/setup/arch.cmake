@@ -37,6 +37,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Android" OR (NOT APPLE AND CR_TARGET_ARCH MATCHES
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-fsigned-char>)
 endif()
 
+if(BUILD_SWITCH)
+    add_compile_definitions(__SWITCH__)
+endif()
+
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(ARCH_BITS 64)
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)

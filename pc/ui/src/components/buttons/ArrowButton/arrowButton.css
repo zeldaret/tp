@@ -1,0 +1,31 @@
+@keyframes arrowButtonNudgeLeft {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes arrowButtonNudgeRight {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+.arrowButton {
+  position: relative;
+  display: flex;
+  pointer-events: auto;
+}
+
+.arrowButtonNudgeLeft {
+  animation: arrowButtonNudgeLeft 900ms ease-in-out 0s infinite alternate both;
+}
+
+.arrowButtonNudgeRight {
+  animation: arrowButtonNudgeRight 900ms ease-in-out 0s infinite alternate both;
+}

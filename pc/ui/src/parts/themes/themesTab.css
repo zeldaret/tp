@@ -1,0 +1,42 @@
+.themesHeadSummary {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.themesHeadDot {
+  background-color: #c9a84c;
+  transform: rotate(45deg);
+}
+
+.themesHeadText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+}
+
+.themesHeadDim {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.55);
+  white-space: nowrap;
+}
+
+.themesTabPreview {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(214, 180, 96, 0.6);
+  border-radius: 8px;
+  background-color: #0f0d09;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+}
+
+.themesTabPreviewImage {
+}

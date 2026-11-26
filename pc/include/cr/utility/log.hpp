@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -71,7 +72,7 @@ inline void appendValue(std::string& out, const char* spec, T&& value) {
     using D = std::decay_t<T>;
     char buf[128];
 
-    if constexpr (std::is_same_v<D, std::string>) {
+    if constexpr (std::is_same_v<D, std::string> || std::is_same_v<D, std::string_view>) {
         out += value;
     } else if constexpr (std::is_convertible_v<T, const char*>) {
         appendString(out, value);
@@ -162,6 +163,7 @@ inline void crLogPrint(const char* prefix, const char* fmt, Args&&... args) {
 #define LOG_INFO(fmt, ...)  crLogPrint("[INFO] ",  fmt, ##__VA_ARGS__)
 #define LOG_WARN(fmt, ...)  crLogPrint("[WARN] ",  fmt, ##__VA_ARGS__)
 #define LOG_ERROR(fmt, ...) crLogPrint("[ERROR] ", fmt, ##__VA_ARGS__)
+#define LOG_DEBUG(fmt, ...) crLogPrint("[DEBUG] ", fmt, ##__VA_ARGS__)
 
 #define DEBUG_LOG_INFO(...)
 #define DEBUG_LOG_WARN(...)

@@ -6,6 +6,7 @@
  * because JKRArchive/JKRFileLoader shared state is not thread-safe.
  */
 
+#include <algorithm>
 #include <mutex>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,8 +14,14 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <vector>
 
 #include "cr/core/paths.hpp"
+#if PC_MOD
+#include "cr/mod/api/stage.hpp"
+#endif
+#include "cr/mod/overrides.hpp"
+#include "cr/utility/log.hpp"
 
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JKernel/JKRHeap.h"
@@ -24,6 +31,8 @@
 #include "m_Do/m_Do_ext.h"
 
 #include "rainfall/utility/helpers.hpp"
+
+CR_FILENAME_LOGGER();
 
 extern "C" const char* DVDGetRoot();
 
@@ -63,6 +72,100 @@ static FILE* openGameFileWithFallback(const std::string& pcPath) {
     return nullptr;
 }
 
+static std::string resolveCustomStagePath(const char* path) {
+#if PC_MOD
+    if (!path)
+        return {};
+    std::string_view p(path);
+    constexpr std::string_view kStagePrefix = "/res/Stage/";
+    if (!p.starts_with(kStagePrefix))
+        return {};
+
+    std::string_view rest = p.substr(kStagePrefix.size());
+    auto slashPos = rest.find('/');
+    if (slashPos == std::string_view::npos)
+        return {};
+
+    std::string_view stageName = rest.substr(0, slashPos);
+    const auto* def = cr::mod::api::StageManager::instance().findStage(stageName);
+    if (!def || def->arcPath.empty())
+        return {};
+
+    std::string customPath = def->arcPath;
+    if (customPath.back() != '/')
+        customPath += '/';
+    customPath += std::string(rest.substr(slashPos + 1));
+    return customPath;
+#else
+    return {};
+#endif
+}
+
+// Heaps are sized for the stock archives, a mod can use an archive that is bigger than the stock one
+// so we allow it to outgrow the base heap
+static void* allocModArchive(JKRHeap*& target, u32 size, const char* path) {
+    JKRHeap* candidates[] = {
+        target,
+        (JKRHeap*)mDoExt_getArchiveHeap(),
+        (JKRHeap*)mDoExt_getGameHeap(),
+        JKRGetSystemHeap(),
+    };
+    for (JKRHeap* candidate : candidates) {
+        if (!candidate)
+            continue;
+        void* buffer = JKRAllocFromHeap(candidate, size, 32);
+        if (!buffer)
+            continue;
+        if (candidate != target) {
+            LOG_WARN("modded archive {} ({} bytes) does not fit its heap ({} bytes free, largest block {}), using another heap",
+                     path, size, target->getTotalFreeSize(), target->getFreeSize());
+            target = candidate;
+        }
+        return buffer;
+    }
+    return nullptr;
+}
+
+static JKRArchive* mountOverrideArchive(const char* path, JKRHeap* heap) {
+    const cr::mod::overrides::Bytes bytes = cr::mod::overrides::load(path ? path : "");
+    if (!bytes || bytes->size() < 0x40)
+        return nullptr;
+
+    JKRHeap* target = heap ? heap : JKRGetCurrentHeap();
+    void* buffer = allocModArchive(target, (u32)bytes->size(), path);
+    if (!buffer) {
+        LOG_WARN("no room for the modded archive {} ({} bytes) in any heap, mounting the original", path, bytes->size());
+        return nullptr;
+    }
+    memcpy(buffer, bytes->data(), bytes->size());
+
+    JKRMemArchive* archive =
+        JKR_NEW_ARGS(target, 4) JKRMemArchive(buffer, (u32)bytes->size(), JKRMEMBREAK_FLAG_UNKNOWN1);
+    if (!archive) {
+        JKRFreeToHeap(target, buffer);
+        return nullptr;
+    }
+    if (!archive->isMounted()) {
+        JKR_DELETE(archive);
+        JKRFreeToHeap(target, buffer);
+        return nullptr;
+    }
+    return archive;
+}
+
+static JKRArchive* mountGameArchive(const char* path, JKRHeap* heap) {
+    const std::string customPath = resolveCustomStagePath(path);
+    if (!customPath.empty()) {
+        if (JKRArchive* archive = mountOverrideArchive(customPath.c_str(), heap))
+            return archive;
+        if (JKRArchive* archive = JKRArchive::mount(customPath.c_str(), JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_HEAD))
+            return archive;
+    }
+    if (JKRArchive* archive = mountOverrideArchive(path, heap))
+        return archive;
+    return JKRArchive::mount(path, JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_HEAD);
+}
+
 static std::mutex s_threadMapMutex;
 static std::unordered_map<void*, std::thread> s_bgThreads;
 
@@ -79,6 +182,13 @@ static void waitForBgThread(void* cmd) {
             it->second.join();
         s_bgThreads.erase(it);
     }
+}
+
+static std::vector<mDoDvdThd_command_c*> s_pendingCommands;
+
+static void removePendingCommand(mDoDvdThd_command_c* cmd) {
+    s_pendingCommands.erase(std::remove(s_pendingCommands.begin(), s_pendingCommands.end(), cmd),
+                            s_pendingCommands.end());
 }
 
 // =============================================================================
@@ -117,10 +227,29 @@ mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(const char* path, unsigned 
     char pcPath[512];
     convertGamePathForDvd(pcPath, sizeof(pcPath), path);
     std::string pathStr(pcPath);
+    cr::mod::overrides::Bytes modded = cr::mod::overrides::load(path ? path : "");
 
-    std::thread t([cmd, pathStr]() {
-        FILE* fp = openGameFileWithFallback(pathStr);
-        if (fp) {
+    if (!modded) {
+        const std::string customPath = resolveCustomStagePath(path);
+        if (!customPath.empty()) {
+            modded = cr::mod::overrides::load(customPath);
+            if (!modded) {
+                char customPcPath[512];
+                convertGamePathForDvd(customPcPath, sizeof(customPcPath), customPath.c_str());
+                pathStr = customPcPath;
+            }
+        }
+    }
+
+    std::thread t([cmd, pathStr, modded]() {
+        FILE* fp = modded ? nullptr : openGameFileWithFallback(pathStr);
+        if (modded) {
+            cmd->mDataSize = (s32)modded->size();
+            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
+            cmd->mData = JKRAllocFromHeap(heap, cmd->mDataSize, 32);
+            if (cmd->mData)
+                memcpy(cmd->mData, modded->data(), modded->size());
+        } else if (fp) {
             fseek(fp, 0, SEEK_END);
             cmd->mDataSize = ftell(fp);
             fseek(fp, 0, SEEK_SET);
@@ -160,6 +289,7 @@ mDoDvdThd_mountArchive_c::mDoDvdThd_mountArchive_c(u8 dir) : mDoDvdThd_command_c
 }
 
 mDoDvdThd_mountArchive_c::~mDoDvdThd_mountArchive_c() {
+    removePendingCommand(this);
     waitForBgThread(this);
 }
 
@@ -173,13 +303,12 @@ mDoDvdThd_mountArchive_c* mDoDvdThd_mountArchive_c::create(const char* path, uns
     mDoDvdThd_mountArchive_c* cmd = JKR_NEW mDoDvdThd_mountArchive_c(param);
     cmd->mHeap = heap;
 
-    cmd->mArchive = (JKRMemArchive*)JKRArchive::mount(path, JKRArchive::MOUNT_MEM, heap,
-                                                    JKRArchive::MOUNT_DIRECTION_HEAD);
+    cmd->mArchive = (JKRMemArchive*)mountGameArchive(path, heap);
     if (!cmd->mArchive) {
         printf("[mDoDvdThd] WARNING: Could not mount: %s\n", path);
     }
 
-    cmd->mIsDone = true;
+    s_pendingCommands.push_back(cmd);
     return cmd;
 }
 
@@ -211,8 +340,7 @@ mDoDvdThd_mountXArchive_c* mDoDvdThd_mountXArchive_c::create(const char* path, u
     mDoDvdThd_mountXArchive_c* cmd = JKR_NEW mDoDvdThd_mountXArchive_c(param, mode);
     cmd->mHeap = heap;
 
-    cmd->mArchive = JKRArchive::mount(path, JKRArchive::MOUNT_MEM, heap,
-                                    JKRArchive::MOUNT_DIRECTION_HEAD);
+    cmd->mArchive = mountGameArchive(path, heap);
     if (!cmd->mArchive) {
         printf("[mDoDvdThd] WARNING: Could not mount X: %s\n", path);
     }
@@ -286,3 +414,11 @@ void mDoDvdThd::create(s32 prio) {
 }
 
 void mDoDvdThd::suspend() {}
+
+void mDoDvdThd::completePending() {
+    std::vector<mDoDvdThd_command_c*> ready;
+    ready.swap(s_pendingCommands);
+    for (mDoDvdThd_command_c* cmd : ready) {
+        cmd->execute();
+    }
+}

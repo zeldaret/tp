@@ -22,6 +22,9 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 CR_FILENAME_LOGGER();
 
@@ -43,24 +46,62 @@ bool dataExists() {
            std::filesystem::directory_iterator();
 }
 
-bool siphonExtract(const char* path, const std::string& root, cr::platform::IPlatform& platform) {
+std::filesystem::path partialDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_partial");
+}
+
+void siphonLog(void* userdata, const char* msg) {
+    LOG_INFO("[siphon] {}", msg);
+
+    const auto& report = *static_cast<cr::assets::InstallReport*>(userdata);
+    int done = 0;
+    int total = 0;
+    if (report && std::sscanf(msg, "extract progress: %d/%d", &done, &total) == 2) {
+        report(cr::assets::InstallStage::Extracting, done, total);
+    }
+}
+
+cr::assets::InstallError installError(SiphonError err) {
+    switch (err) {
+        case SIPHON_OK:
+            return cr::assets::InstallError::None;
+        case SIPHON_ERR_ID_MISMATCH:
+            return cr::assets::InstallError::WrongDisc;
+        case SIPHON_ERR_FORMAT:
+            return cr::assets::InstallError::Format;
+        case SIPHON_ERR_CORRUPT:
+            return cr::assets::InstallError::Corrupt;
+        default:
+            return cr::assets::InstallError::Read;
+    }
+}
+
+cr::assets::InstallError siphonExtract(const char* path, const std::filesystem::path& root, const cr::assets::InstallReport& report) {
     LOG_INFO("Extracting GameCube disc image: {}", path);
-    SiphonError err = siphon_disc_extract(
-        path, root.c_str(), REGIONS, NUM_REGIONS,
-        [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
+
+    const auto partial = partialDir();
+    std::error_code ec;
+    std::filesystem::remove_all(partial, ec);
+
+    cr::assets::InstallReport progress = report;
+    const SiphonError err = siphon_disc_extract(
+        path, partial.string().c_str(), REGIONS, NUM_REGIONS, siphonLog, &progress);
 
     if (err != SIPHON_OK) {
         LOG_INFO("Disc extraction failed with code {}", (int)err);
-        platform.ShowSimpleMessageBox(
-            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
-            "Extraction Failed",
-            "Failed to extract the game disc image.",
-            nullptr);
-        return false;
+        std::filesystem::remove_all(partial, ec);
+        return installError(err);
+    }
+
+    std::filesystem::remove(root, ec);
+    std::filesystem::rename(partial, root, ec);
+    if (ec) {
+        LOG_ERROR("Failed to move extracted game data to {}: {}", root.string(), ec.message());
+        return cr::assets::InstallError::Read;
     }
 
     LOG_INFO("Asset extraction complete.");
-    return true;
+    return cr::assets::InstallError::None;
 }
 
 void gcesfaLog(gcesfa::LogLevel level, std::string_view msg) {
@@ -201,7 +242,7 @@ bool restoreFromMaster(const std::filesystem::path& dir) {
 }
 
 void saveMaster(const std::filesystem::path& dir) {
-#if PLATFORM_IOS || PLATFORM_ANDROID
+#if PLATFORM_IOS || PLATFORM_ANDROID || defined(__SWITCH__)
     (void)dir;
 #else
     const auto master = masterDir();
@@ -214,19 +255,13 @@ void saveMaster(const std::filesystem::path& dir) {
 #endif
 }
 
-bool runGCESFA(const std::filesystem::path& dir) {
-    gcesfa::setLogger(gcesfaLog);
-    gcesfa::RegisterDefaultFormats(cr::assets::registry);
+std::string setupFailure;
 
-    cr::assets::RegisterDat(cr::assets::registry);
+std::string conversionFailedMessage(const std::filesystem::path& dir) {
+    return "Converting the game assets in\n" + dir.string() + "\nfailed. See the log for details.";
+}
 
-    gcesfa::search::SearchConfig searchConfig;
-    searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
-        return {false, ""};
-    };
-
-    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
-
+bool swapCatalog(const std::filesystem::path& dir, const std::vector<esfa::interface::AssetMeta>& catalog) {
     try {
         gcesfa::SwapAssets(cr::assets::registry, dir, catalog);
         return true;
@@ -242,6 +277,41 @@ bool runGCESFA(const std::filesystem::path& dir) {
             progress.failedOn.empty() ? "<unknown>" : progress.failedOn.string());
         return false;
     }
+}
+
+bool runGCESFA(const std::filesystem::path& dir, cr::boot::assets::IAssetSource& source) {
+    gcesfa::setLogger(gcesfaLog);
+    gcesfa::RegisterDefaultFormats(cr::assets::registry);
+
+    cr::assets::RegisterDat(cr::assets::registry);
+
+    if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::Complete) {
+        return true;
+    }
+
+    source.ShowConversionProgress(0, 0);
+
+    gcesfa::search::SearchConfig searchConfig;
+    searchConfig.match = [](const std::filesystem::path&) -> gcesfa::search::matchResult {
+        return {false, ""};
+    };
+
+    auto catalog = gcesfa::BuildAssetCatalog(cr::assets::registry, dir, searchConfig);
+
+    std::atomic<bool> swapping = true;
+    std::thread progressReporter([&source, &swapping, total = catalog.size()]() {
+        while (swapping) {
+            source.ShowConversionProgress(gcesfa::ProgressTracker::Instance().GetProgress().processed, total);
+            std::this_thread::sleep_for(std::chrono::milliseconds(250));
+        }
+    });
+
+    const bool swapped = swapCatalog(dir, catalog);
+
+    swapping = false;
+    progressReporter.join();
+    source.HideConversionProgress();
+    return swapped;
 }
 
 } // namespace
@@ -305,16 +375,66 @@ bool cr::boot::assets::IsValidDiscImage(const char* path) {
     return false;
 }
 
-bool cr::assets::setup(const std::string& disc_location) {
+namespace {
+bool convertInstalled(const std::filesystem::path& dir, cr::boot::assets::IAssetSource& source) {
+    LOG_INFO("Game data found at: {}", dir.string());
+    if (!runGCESFA(dir, source)) {
+        setupFailure = conversionFailedMessage(dir);
+        return false;
+    }
+    writeSwapSchema(dir);
+    Config::WriteConfig();
+    return true;
+}
+
+cr::assets::InstallError installFrom(const std::string& isoPath, const cr::assets::InstallReport& report,
+                                     cr::boot::assets::IAssetSource& source) {
+    using cr::assets::InstallError;
+    using cr::assets::InstallStage;
+
+    if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
+        LOG_INFO("Invalid disc location: {}", isoPath);
+        setupFailure = "'" + isoPath + "' is not a valid Twilight Princess disc image.";
+        return InstallError::NotDisc;
+    }
+
+    const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+
+    const InstallError extracted = siphonExtract(isoPath.c_str(), extractRoot, report);
+    if (extracted != InstallError::None) {
+        setupFailure = "Extracting the disc image failed:\n" + isoPath;
+        return extracted;
+    }
+
+    saveMaster(extractRoot);
+
+    if (report) {
+        report(InstallStage::Converting, 0, 0);
+    }
+    if (!runGCESFA(extractRoot, source)) {
+        setupFailure = conversionFailedMessage(extractRoot);
+        return InstallError::Convert;
+    }
+
+    writeSwapSchema(extractRoot);
+    return InstallError::None;
+}
+}
+
+const std::string& cr::assets::failureReason() {
+    return setupFailure;
+}
+
+cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
     cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
     if (!platform) {
         LOG_ERROR("Asset setup requires a platform.");
-        return false;
+        return Readiness::Failed;
     }
 
     auto source = cr::boot::assets::CreateAssetSource(*platform);
     if (!source->EnsureDataDirectory()) {
-        return false;
+        return Readiness::Failed;
     }
 
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
@@ -322,17 +442,13 @@ bool cr::assets::setup(const std::string& disc_location) {
     if (dataExists() && !disc_location.empty() &&
         !installedDiscMatches(extractRoot, disc_location)) {
         if (!discardInstalledData(extractRoot)) {
-            return false;
+            return Readiness::Failed;
         }
     }
 
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {
-            LOG_INFO("Game data found at: {}", extractRoot.string());
-            if (!runGCESFA(extractRoot)) return false;
-            writeSwapSchema(extractRoot);
-            Config::WriteConfig();
-            return true;
+            return convertInstalled(extractRoot, *source) ? Readiness::Ready : Readiness::Failed;
         }
 
         LOG_INFO("Game data at {} was converted by an older gcesfa "
@@ -344,37 +460,47 @@ bool cr::assets::setup(const std::string& disc_location) {
         if (ec) {
             LOG_ERROR("Failed to remove stale game data at {}: {}",
                       extractRoot.string(), ec.message());
-            return false;
+            setupFailure = "The game data in\n" + extractRoot.string() +
+                "\nis damaged (an earlier asset conversion did not finish) and could not be removed.\n\n"
+                "Delete that folder, copy in a fresh unconverted game_data, then start again.";
+            return Readiness::Failed;
         }
     }
 
     if (restoreFromMaster(extractRoot)) {
-        LOG_INFO("Game data found at: {}", extractRoot.string());
-        if (!runGCESFA(extractRoot)) return false;
-        writeSwapSchema(extractRoot);
-        Config::WriteConfig();
-        return true;
+        return convertInstalled(extractRoot, *source) ? Readiness::Ready : Readiness::Failed;
     }
+
+    return Readiness::NeedsDisc;
+}
+
+cr::assets::InstallError cr::assets::install(const std::string& isoPath, const InstallReport& report) {
+    cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
+    if (!platform) {
+        LOG_ERROR("Asset setup requires a platform.");
+        return InstallError::Read;
+    }
+
+    auto source = cr::boot::assets::CreateAssetSource(*platform);
+    return installFrom(isoPath, report, *source);
+}
+
+bool cr::assets::installWithDialogs(const std::string& disc_location) {
+    cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
+    if (!platform) {
+        LOG_ERROR("Asset setup requires a platform.");
+        return false;
+    }
+
+    auto source = cr::boot::assets::CreateAssetSource(*platform);
 
     std::string isoPath = disc_location;
-    if (isoPath.empty()) {
-        if (!source->AcquireDiscImage(isoPath)) {
-            return false;
-        }
-    } else if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
-        LOG_INFO("Invalid disc location: {}", isoPath);
+    if (isoPath.empty() && !source->AcquireDiscImage(isoPath)) {
         return false;
     }
 
-    if (!siphonExtract(isoPath.c_str(), extractRoot.string(), *platform)) {
-        return false;
-    }
-
-    saveMaster(extractRoot);
-
-    if (!runGCESFA(extractRoot)) {
-        return false;
-    }
+    const bool installed = installFrom(isoPath, {}, *source) == InstallError::None;
+    source->HideConversionProgress();
 
 #if defined(__ANDROID__)
     if (isoPath.rfind("fd:", 0) == 0) {
@@ -383,7 +509,14 @@ bool cr::assets::setup(const std::string& disc_location) {
     }
 #endif
 
-    writeSwapSchema(extractRoot);
+    if (!installed) {
+        platform->ShowSimpleMessageBox(
+            cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+            "Extraction Failed",
+            setupFailure.empty() ? "Failed to extract the game disc image." : setupFailure.c_str(),
+            nullptr);
+        return false;
+    }
 
     Config::WriteConfig();
     return true;

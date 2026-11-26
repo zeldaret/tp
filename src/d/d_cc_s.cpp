@@ -9,6 +9,9 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_jnt_col.h"
 #include "f_op/f_op_actor_mng.h"
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
+#endif
 
 class dCcS_HIO : public JORReflexible {
 public:
@@ -525,6 +528,12 @@ void dCcS::SetAtTgGObjInf(bool i_setAt, bool i_setTg, cCcD_Obj* i_atObj, cCcD_Ob
                           cCcD_GObjInf* i_atObjInf, cCcD_GObjInf* i_tgObjInf, cCcD_Stts* i_atStts,
                           cCcD_Stts* i_tgStts, cCcD_GStts* i_atGStts, cCcD_GStts* i_tgGStts,
                           cXyz* i_hitPos) {
+#if PC_MOD
+    if (i_setTg && cr::mod::hooks::hit != NULL && i_atObj != NULL && i_atStts != NULL && i_tgStts != NULL) {
+        cr::mod::hooks::hit(i_tgStts->GetActor(), i_atStts->GetActor(), i_atObj->GetAtType(), i_atObj->GetAtAtp(), i_hitPos);
+    }
+#endif
+
     dCcD_GObjInf* atObjInf = (dCcD_GObjInf*)i_atObjInf;
     dCcD_GObjInf* tgObjInf = (dCcD_GObjInf*)i_tgObjInf;
     dCcD_GStts* at_gstts = (dCcD_GStts*)i_atGStts;

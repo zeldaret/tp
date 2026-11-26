@@ -1,0 +1,48 @@
+.modTag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.modTagText {
+  font-family: Inter-Bold;
+  white-space: nowrap;
+}
+
+.modTagCode {
+  border-color: rgba(232, 193, 90, 0.6);
+  background-color: rgba(232, 193, 90, 0.08);
+}
+
+.modTagAsset {
+  border-color: rgba(160, 200, 120, 0.6);
+  background-color: rgba(160, 200, 120, 0.08);
+}
+
+.modTagMixed {
+  border-color: rgba(220, 160, 110, 0.6);
+  background-color: rgba(220, 160, 110, 0.08);
+}
+
+.modTagParch {
+  border-color: rgba(92, 66, 26, 0.55);
+  background-color: rgba(92, 66, 26, 0.08);
+}
+
+.modTagTextCode {
+  color: #e8c15a;
+}
+
+.modTagTextAsset {
+  color: #b6d97c;
+}
+
+.modTagTextMixed {
+  color: #e3ad7c;
+}
+
+.modTagTextParch {
+  color: #5a4220;
+}

@@ -121,15 +121,6 @@ void swapGCNSaveData(u8* base) {
     swap32(base + 0x954);
 }
 
-u64 gciCalcCheckSumGameData(u8* data, u32 size) {
-    u32 high = 0, low = 0;
-    for (u32 i = 0; i < size; i++) {
-        high += data[i];
-        low += ~data[i];
-    }
-    return (u64)high << 32 | low;
-}
-
 u32 gciCalcCheckSum(u8* data, u32 size, bool bigEndian) {
     u16 high = 0, low = 0;
     for (u32 i = 0; i + 1 < size; i += 2) {
@@ -139,11 +130,6 @@ u32 gciCalcCheckSum(u8* data, u32 size, bool bigEndian) {
         low += (u16)~v;
     }
     return (u32)high << 16 | low;
-}
-
-void storeCheckSum64(u8* p, u64 v, bool bigEndian) {
-    for (int i = 0; i < 8; i++)
-        p[i] = (u8)(v >> (bigEndian ? 56 - i * 8 : i * 8));
 }
 
 void storeCheckSum32(u8* p, u32 v, bool bigEndian) {
@@ -163,10 +149,7 @@ void swapDataSectors(u8* cardData, bool toDisk) {
             u8* slotBase = dataStart + slot * kSavedataSize;
 
             swapGCNSaveData(slotBase);
-
-            u64 checksum = gciCalcCheckSumGameData(slotBase, kSavedataSize - 8);
-            u8* csPtr = slotBase + kSavedataSize - 8;
-            storeCheckSum64(csPtr, checksum, toDisk);
+            swap64(slotBase + kSavedataSize - 8);
         }
 
         u32 outerCS = gciCalcCheckSum(ds, kDataSSize - 4, toDisk);

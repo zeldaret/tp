@@ -1,0 +1,15 @@
+.buttonRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.buttonRowPlaced {
+  position: absolute;
+}
+
+.buttonRowItem {
+  display: flex;
+}

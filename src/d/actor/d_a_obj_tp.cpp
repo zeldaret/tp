@@ -41,7 +41,7 @@ static int daObj_Tp_Draw(obj_tp_class* i_this) {
                     if (texMtxInfo != NULL) {
                         Mtx lightProjMtx;
 #if PLATFORM_PC
-                        cr::j3d::waterProjTexMtx(lightProjMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+                        cr::j3d::waterProjTexMtx(lightProjMtx, dComIfGd_getView()->projMtx, 1.0f, 1.0f, -0.01f, 0.0f);
 #else
                         C_MTXLightPerspective(lightProjMtx, dComIfGd_getView()->fovy,
                                               dComIfGd_getView()->aspect, 1.0f, 1.0f, -0.01f, 0);

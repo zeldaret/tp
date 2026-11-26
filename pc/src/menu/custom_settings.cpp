@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <cstdio>
 
+#ifndef __SWITCH__
 #include <SDL3/SDL_scancode.h>
+#endif
 
 #include "JSystem/JKernel/JKRMemArchive.h"
 #include "JSystem/JKernel/JKRHeap.h"
@@ -25,7 +27,7 @@
 
 #include "Z2AudioLib/Z2SeMgr.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
-
+#include "cr/core/settings/settings.hpp"
 #include "rainfall/input/backend/input_backend.h"
 
 #include "cr/core/render/ortho.hpp"
@@ -52,6 +54,19 @@ void dMenu_Slider::draw(f32 alphaRate) {
         const bool wide = mDoGph_gInf_c::isWide();
         const f32 extend = wide ? 10.0f : 0.0f; // awesome 10 pixel left extention for the slider
         mpBlackLine->draw(mLineX - extend, mLineY, mLineWidth * (wide ? 1.23f : 1.0f) + extend, 2.0f, false, false, false); // line width
+    }
+}
+
+static bool sCommittingOption = false;
+
+static void commitOption(const MenuOption& opt, float newVal) {
+    const void* target = opt.valueAddress();
+    if (target != nullptr) {
+        sCommittingOption = true;
+        cr::settings::commit(target);
+        sCommittingOption = false;
+    } else if (opt.onChange) {
+        opt.onChange(newVal);
     }
 }
 
@@ -145,10 +160,18 @@ static bool setScreenPriorityWithFallback(J2DScreen* screen, const char* customR
 dMenuCust_Settings_c::dMenuCust_Settings_c(JKRArchive* i_archive, STControl* i_stick)
     : mpStick(i_stick)
 {
-    mNavStack.push_back({.categoryList = &cr::menu::rootItems(),
+    mNavStack.push_back({.categoryList = &cr::settings::nativeItems(),
                          .categoryIdx = -1,
                          .cursorSlot = 0,
                          .scrollOffset = 0});
+    mSettingsSubscription = cr::settings::subscribe([this](const cr::settings::Entry&) {
+        if (!sCommittingOption)
+            mSettingsChanged = true;
+    });
+}
+
+dMenuCust_Settings_c::~dMenuCust_Settings_c() {
+    cr::settings::unsubscribe(mSettingsSubscription);
 }
 
 static constexpr s16 STICK_NAV_REPEAT_DELAY_Y    = 4;
@@ -621,7 +644,7 @@ void dMenuCust_Settings_c::navPush(int idx) {
             startListTransition(1);
         } else {
             applyOptionChange(v, 1);
-            if (v.onChange) v.onChange(0);
+            commitOption(v, 0);
             seConfirm();
         }
     }, item);
@@ -803,10 +826,12 @@ void dMenuCust_Settings_c::processRebindInput() {
 
     int key = 0;
     if (rfInputPollLastPressedKey(&key)) {
+#ifndef __SWITCH__
         if (key == SDL_SCANCODE_ESCAPE) {
             closeRebindDialog(false);
             return;
         }
+#endif
 
         const bool keyboardAllowed = mRebind.source == RebindSource::Keyboard || mRebind.source == RebindSource::Any;
         if (keyboardAllowed && InputConfig::isListenCandidate(key)) {
@@ -941,6 +966,11 @@ void dMenuCust_Settings_c::_move() {
     if (mStatus == MenuStatus::Opening || mStatus == MenuStatus::Done)
         return;
 
+    if (mSettingsChanged) {
+        mSettingsChanged = false;
+        updateAllSlotText();
+    }
+
     updateValueSlide();
     updateListTransition();
 
@@ -1049,8 +1079,8 @@ void dMenuCust_Settings_c::processOptionListInput() {
             const std::string previousLabel = previous ? previous : "";
 
             int newVal = applyOptionChange(opt, dir);
-            if (newVal >= 0 && opt.onChange)
-                opt.onChange(newVal);
+            if (newVal >= 0)
+                commitOption(opt, newVal);
 
             seChange();
             updateAllSlotText();
@@ -1072,8 +1102,7 @@ void dMenuCust_Settings_c::processOptionListInput() {
 
             if (shouldTick) {
                 float newVal = opt.sliderAdvance(mSliderInput.dir);
-                if (opt.onChange)
-                    opt.onChange(newVal);
+                commitOption(opt, newVal);
                 seChange();
                 updateAllSlotText();
             }
@@ -1089,7 +1118,7 @@ void dMenuCust_Settings_c::processOptionListInput() {
         const MenuOption& opt = activeOption();
         if (opt.type == OptionType::Action) {
             seConfirm();
-            if (opt.onChange) opt.onChange(0);
+            commitOption(opt, 0);
         } else if (opt.type == OptionType::Rebind) {
             seConfirm();
             openRebindDialog(opt);
@@ -1119,8 +1148,7 @@ int dMenuCust_Settings_c::applyOptionChange(const MenuOption& opt, int dir) {
             if (opt.fvaluePtr || opt.valuePtr) {
                 const float newVal = opt.sliderAdvance(dir);
                 result = 0;
-                if (opt.onChange)
-                    opt.onChange(newVal);
+                commitOption(opt, newVal);
             }
             break;
         case OptionType::Action:
@@ -1144,8 +1172,7 @@ void dMenuCust_Settings_c::updateSliderHold(int dir) {
 
         const MenuOption& opt = activeOption();
         float newVal = opt.sliderAdvance(dir);
-        if (opt.onChange)
-            opt.onChange(newVal);
+        commitOption(opt, newVal);
         seChange();
         updateAllSlotText();
     }
@@ -1222,8 +1249,7 @@ void dMenuCust_Settings_c::revertConfirmChange() {
     if (opt.boolPtr)
         *opt.boolPtr  = mConfirm.snapshotBool;
 
-    if (opt.onChange)
-        opt.onChange(mConfirm.snapshotInt);
+    commitOption(opt, mConfirm.snapshotInt);
 
     mConfirm = {};
     mStatus  = MenuStatus::Active;
@@ -1473,14 +1499,7 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
     char buf[48];
 
     switch (opt->type) {
-        case OptionType::Toggle: {
-            bool on = opt->boolPtr  ? *opt->boolPtr
-                    : opt->valuePtr ? (*opt->valuePtr != 0)
-                    : false;
-            for (int j = 0; j < 2; j++)
-                mpValueTb[slot][j]->setString(0x40, on ? "On" : "Off");
-            break;
-        }
+        case OptionType::Toggle:
         case OptionType::Cycle: {
             const char* lbl = opt->currentLabel();
             for (int j = 0; j < 2; j++)
@@ -1517,19 +1536,10 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
                         while (end > dot + 1 && *end == '0')
                             *end-- = '\0';
                     }
-                    if (opt->isMultiplier) {
-                        strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->isPercentage) {
-                        strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
-                    }
                 } else {
                     snprintf(buf, sizeof(buf), "%d", static_cast<int>(val));
-                    if (opt->isMultiplier) {
-                        strncat(buf, "x", sizeof(buf) - strlen(buf) - 1);
-                    } else if (opt->isPercentage) {
-                        strncat(buf, "%", sizeof(buf) - strlen(buf) - 1);
-                    }
                 }
+                strncat(buf, opt->unitSuffix(), sizeof(buf) - strlen(buf) - 1);
 
                 for (int j = 0; j < 2; j++)
                     mpValueTb[slot][j]->setString(0x40, buf);

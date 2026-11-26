@@ -23,6 +23,10 @@
 #include <cmath>
 #include <cstring>
 
+#if PC_MOD
+#include "cr/mod/hooks.hpp"
+#endif
+
 #if PLATFORM_PC
 #define IS_PAUSED (cr::vdt::getStaleMode() != 0 || DELTA_TIME <= 0.0f)
 #endif
@@ -236,6 +240,14 @@ engine_fn dCamera_c::engine_tbl[] = {
     &dCamera_c::railCamera,       &dCamera_c::paraRailCamera, &dCamera_c::oneSideCamera,
     &dCamera_c::test1Camera,      &dCamera_c::test2Camera,
 };
+
+fopAc_ac_c* dCamera_c::followOf(fopAc_ac_c* i_this) {
+#if PC_MOD
+    if (i_this == mpPlayerActor && cr::mod::hooks::cameraFollow != NULL)
+        return cr::mod::hooks::cameraFollow;
+#endif
+    return i_this;
+}
 
 namespace {
 inline static int get_camera_id(camera_class* i_camera) {
@@ -2470,6 +2482,7 @@ bool limited_range_addition(f32* o_result, f32 i_addend, f32 i_min, f32 i_max) {
 }
 
 f32 dCamera_c::heightOf(fopAc_ac_c* i_actor) {
+    i_actor = followOf(i_actor);
     if (is_player(i_actor)) {
         daPy_py_c* player = (daPy_py_c*)i_actor;
         return player->getHeight();

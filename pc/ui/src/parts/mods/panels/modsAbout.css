@@ -1,0 +1,8 @@
+.modsAboutKind {
+  display: flex;
+  flex-direction: column;
+}
+
+.modsAboutTag {
+  display: flex;
+}

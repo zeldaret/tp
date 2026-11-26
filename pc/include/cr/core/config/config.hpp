@@ -32,10 +32,17 @@ enum BackendChoice {
     OPENGL   = 2
 };
 
+enum CreactMode {
+    CREACT_FULL      = 0,
+    CREACT_BOOT_SKIP = 1,
+    CREACT_DISABLED  = 2
+};
+
 /* Default Names */
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
 constexpr static const char* MODS_FOLDERNAME  = "mods";
+constexpr static const char* THEMES_FOLDERNAME = "themes";
 constexpr static const char* GAME_FOLDERNAME  = "game_data";
 constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
@@ -76,6 +83,7 @@ struct EnhancementConfig {
     ConfigEntry<int> water_tex         = CONFIG_ENTRY("water_tex", 0);
     ConfigEntry<bool> mirror_mode      = CONFIG_ENTRY_BOOLEAN("mirror_mode");
     ConfigEntry<bool> show_fps_counter = CONFIG_ENTRY_BOOLEAN("show_fps_counter");
+    ConfigEntry<float> fps_counter_scale = CONFIG_ENTRY("fps_counter_scale", 1.0f);
     ConfigEntry<bool> draw_map_outline = { "draw_map_outline", true };
 
     /* MOVEMENT */
@@ -126,7 +134,7 @@ struct EnhancementConfig {
     ConfigEntry<bool> third_person_aim = CONFIG_ENTRY_BOOLEAN("third_person_aim");
     ConfigEntry<float> hd_cam_sensitivity_x = CONFIG_ENTRY("hd_cam_sensitivity_x",1.0f);
     ConfigEntry<float> hd_cam_sensitivity_y = CONFIG_ENTRY("hd_cam_sensitivity_y",0.5f);
-    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", true);
+    ConfigEntry<bool> hd_cam_invert_x = CONFIG_ENTRY("hd_cam_invert_x", false);
 
     /* GAMEPLAY */
     ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
@@ -143,6 +151,7 @@ struct EnhancementConfig {
             water_tex,
             mirror_mode,
             show_fps_counter,
+            fps_counter_scale,
             draw_map_outline,
 
             /* MOVEMENT */
@@ -204,8 +213,8 @@ struct EnhancementConfig {
 /* Display */
 struct DisplayConfig {
     const char* header = "display";
-    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 608);
-    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 448);
+    ConfigEntry<int>   width              = CONFIG_ENTRY("width", 1280);
+    ConfigEntry<int>   height             = CONFIG_ENTRY("height", 720);
     ConfigEntry<int>   fps_limit          = CONFIG_ENTRY("fps_limit", 30);
     ConfigEntry<bool>  fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
     #if PLATFORM_ANDROID || PLATFORM_IOS
@@ -249,6 +258,7 @@ struct PathConfig {
     const char* header = "paths";
     ConfigEntry<std::string> data_path       = CONFIG_ENTRY("data_path",   std::string("")); // This is NOT the same as game_data. game_data lives inside of this.
     ConfigEntry<std::string> mods_folder     = CONFIG_ENTRY("mods_folder", std::string(MODS_FOLDERNAME));
+    ConfigEntry<std::string> themes_folder   = CONFIG_ENTRY("themes_folder", std::string(THEMES_FOLDERNAME));
     ConfigEntry<std::string> game_folder     = CONFIG_ENTRY("game_folder", std::string(GAME_FOLDERNAME));
     ConfigEntry<std::string> save_folder     = CONFIG_ENTRY("save_folder", std::string(SAVES_FOLDERNAME));
     ConfigEntry<std::string> shader_cache    = CONFIG_ENTRY("cache_folder", std::string(CACHE_FOLDERNAME));
@@ -261,6 +271,7 @@ struct PathConfig {
         return std::tie(
             data_path, 
             mods_folder, 
+            themes_folder,
             game_folder, 
             save_folder,
             shader_cache,
@@ -274,9 +285,17 @@ struct GameConfig {
     const char* header = "game";
     /** OS language id (0–6), or -1 to match system locale from available ROM packs. */
     ConfigEntry<int> language = CONFIG_ENTRY("language", -1);
+    ConfigEntry<bool> play_style_chosen = CONFIG_ENTRY_BOOLEAN("play_style_chosen");
+    ConfigEntry<int> creact_mode = CONFIG_ENTRY("creact_mode", 0);
+    ConfigEntry<float> creact_ui_scale = CONFIG_ENTRY("creact_ui_scale", 1.0f);
+    ConfigEntry<int> ui_form_factor = CONFIG_ENTRY("ui_form_factor", 0);
+    ConfigEntry<std::string> texture_pack_order = CONFIG_ENTRY("texture_pack_order", std::string(""));
+    ConfigEntry<std::string> disabled_texture_packs = CONFIG_ENTRY("disabled_texture_packs", std::string(""));
+    ConfigEntry<std::string> ui_theme = CONFIG_ENTRY("ui_theme", std::string("default"));
 
     auto entries() {
-        return std::tie(language);
+        return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor, texture_pack_order,
+                        disabled_texture_packs, ui_theme);
     }
 };
 
@@ -286,14 +305,14 @@ struct AudioConfig {
     ConfigEntry<int> music_vol      = CONFIG_ENTRY("music_vol", 100);
     ConfigEntry<int> sfx_vol        = CONFIG_ENTRY("sfx_vol", 100);
     ConfigEntry<int> audio_mode     = CONFIG_ENTRY("audio_mode", 1);
-    ConfigEntry<int> reverb         = CONFIG_ENTRY("reverb", 0);
+    ConfigEntry<bool> reverb_enabled = CONFIG_ENTRY("reverb_enabled", true);
 
     auto entries() {
         return std::tie(
             music_vol, 
             sfx_vol, 
             audio_mode, 
-            reverb
+            reverb_enabled
         );
     }
 };

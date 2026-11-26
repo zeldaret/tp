@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import creact from "vite-plugin-creact";
 
 const nativeEntry = fileURLToPath(new URL("./src/main.tsx", import.meta.url));
+const sourceRoot = fileURLToPath(new URL("./src", import.meta.url));
 
 export default defineConfig({
   plugins: [
@@ -11,6 +12,11 @@ export default defineConfig({
       assetsBase: "/ui",
     }),
   ],
+  resolve: {
+    alias: {
+      "@": sourceRoot,
+    },
+  },
   optimizeDeps: {
     include: ["creact/jsx-runtime", "creact/jsx-dev-runtime", "react", "react/jsx-dev-runtime"],
   },

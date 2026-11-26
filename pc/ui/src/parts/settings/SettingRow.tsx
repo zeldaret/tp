@@ -1,0 +1,88 @@
+import { EArrowDirection } from "@/types/buttons";
+import { ESettingKind } from "@/types/settings";
+import type { CrNodeHandle } from "creact";
+import type { TSettingValue, TValueItem } from "@/types/settings";
+import { useUiScale } from "@/hooks";
+import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
+import { ArrowButton } from "@/components/buttons/ArrowButton/ArrowButton";
+import { formatSetting } from "@/utils/settings/formatSetting";
+import { rowGeometry } from "@/utils/settings/rowGeometry";
+import { stepSetting } from "@/utils/settings/stepSetting";
+import { SettingPill } from "./SettingPill";
+import { SettingSlider } from "./SettingSlider";
+import "./settingRow.css";
+
+export interface ISettingRowProps {
+  item: TValueItem;
+  value: TSettingValue | undefined;
+  width: number;
+  height: number;
+  font: number;
+  selected: boolean;
+  followed: boolean;
+  view: CrNodeHandle | null;
+  onHover: () => void;
+  onChange: (value: TSettingValue) => void;
+}
+
+export function SettingRow({ item, value, width, height, font, selected, followed, view, onHover, onChange }: ISettingRowProps) {
+  const { px } = useUiScale();
+  const scrollRef = useScrollIntoView(followed, view);
+  const geometry = rowGeometry(width, height, px);
+  const lampSize = Math.max(4, Math.round(geometry.controlHeight * 0.26));
+
+  const step = (delta: number): void => {
+    const next = stepSetting(item, value, delta);
+    if (next !== undefined && next !== value) onChange(next);
+  };
+
+  const arrowButton = (direction: EArrowDirection, delta: number) => (
+    <box className="settingRowArrow" style={{ width: geometry.arrowSize, height: geometry.arrowSize }}>
+      {selected && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
+    </box>
+  );
+
+  return (
+    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} ref={scrollRef}>
+      {selected && <box className="settingRowGlow" style={{ width, height, borderRadius: px(6) }} />}
+      {selected && <box className="settingRowLine" style={{ top: height - 1, width }} />}
+      <box className="settingRowLabelBox" style={{ width: geometry.labelWidth, paddingLeft: geometry.padLeft }}>
+        <text className={selected ? "settingRowLabel settingRowLabelOn" : "settingRowLabel"} style={{ fontSize: font }}>
+          {item.label}
+        </text>
+      </box>
+      <box className="settingRowControl" style={{ marginRight: geometry.rightPad }}>
+        <box className="settingRowArrowSlot" style={{ marginRight: geometry.arrowGap }}>
+          {arrowButton(EArrowDirection.Left, -1)}
+        </box>
+        {item.kind === ESettingKind.Slider ? (
+          <SettingSlider
+            item={item}
+            value={typeof value === "number" ? value : item.min}
+            width={geometry.controlWidth}
+            height={geometry.controlHeight}
+            rowHeight={height}
+            font={font}
+            selected={selected}
+            onChange={onChange}
+          />
+        ) : (
+          <SettingPill width={geometry.controlWidth} height={geometry.controlHeight} lit={selected} onPress={() => step(1)}>
+            {item.kind === ESettingKind.Toggle && (
+              <box
+                className={value === true ? "settingPillLamp settingPillLampOn" : "settingPillLamp"}
+                style={{ width: lampSize, height: lampSize, borderRadius: lampSize, marginRight: px(10) }}
+              />
+            )}
+            <text className={selected ? "settingPillText settingPillTextOn" : "settingPillText"} style={{ fontSize: Math.round(font * 0.92) }}>
+              {formatSetting(item, value)}
+            </text>
+          </SettingPill>
+        )}
+        <box className="settingRowArrowSlot" style={{ marginLeft: geometry.arrowGap }}>
+          {arrowButton(EArrowDirection.Right, 1)}
+        </box>
+      </box>
+    </box>
+  );
+}

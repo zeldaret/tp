@@ -1,0 +1,25 @@
+.pauseSlab {
+  position: absolute;
+  display: flex;
+  pointer-events: none;
+}
+
+.pauseSlabBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pauseSlabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.pauseSlabHint {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.66);
+  white-space: nowrap;
+}

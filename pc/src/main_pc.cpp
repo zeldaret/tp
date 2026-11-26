@@ -14,12 +14,16 @@
 #include <SDL3/SDL_main.h>
 #endif
 #if PLATFORM_IOS
-static int ios_main(int argc, char* argv[]);
+static int ios_main(int argc, char *argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/render/rf/render.hpp"
 #include "rainfall/dev/overlay.h"
 
+#include <algorithm>
+
+#include "cr/audio/volume.hpp"
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -28,13 +32,16 @@ CR_FILENAME_LOGGER();
 #include "cr/core/discord/discord.hpp"
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
+#include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/mod/runtime.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
 #include "cr/core/frames/frame_pacer.hpp"
 #include "cr/interp/interp.hpp"
 #include "cr/debug/dev/save_states.hpp"
+#include "cr/core/settings/settings.hpp"
 
 #include "dolphin/dvd.h"
 #include "dolphin/vi/vifuncs.h"
@@ -45,7 +52,11 @@ CR_FILENAME_LOGGER();
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
 #if CR_UI_CREACT
+#include "cr/ui/collect_model.hpp"
 #include "cr/ui/overlay.hpp"
+#include "cr/ui/session.hpp"
+#include "cr/ui/setup.hpp"
+#include "cr/ui/themes/runtime.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -66,104 +77,224 @@ void runStaticInit() {
 extern "C" bool s_turboInput;
 
 namespace {
+    constexpr uint64_t kIdlePollNs = 8000000ULL;
+    constexpr int MAX_TICKS_PER_FRAME = 4 * cr::vdt::MAX_SIM_RATE / 30;
 
-constexpr int MAX_TICKS_PER_FRAME = 4 * cr::vdt::MAX_SIM_RATE / 30;
+    uint64_t workNsSince(std::chrono::steady_clock::time_point start) {
+        return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count());
+    }
 
-uint64_t workNsSince(std::chrono::steady_clock::time_point start) {
-    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count());
-}
+    bool gameRunning() {
+#if CR_UI_CREACT
+        return cr::ui::phase() == cr::ui::Phase::Game;
+#else
+        return true;
+#endif
+    }
 
-void runFrames(cr::core::FramePacer& rPacer) {
-    uint64_t stepNs = cr::vdt::getStepNs();
+    const char *backendName(int choice) {
+        switch (choice) {
+            case BackendChoice::SDL3_GPU:
+                return "sdl3gpu";
+            case BackendChoice::OPENGL:
+                return "opengl";
+            default:
+                return "auto";
+        }
+    }
 
-    uint64_t lastNs = rPacer.beginFrame();
-    uint64_t accumulator = stepNs;
+    bool exitRequested() {
+#if CR_UI_CREACT
+        return cr::ui::exitRequested();
+#else
+        return false;
+#endif
+    }
 
-    while (rfRendererProcessEvents()) {
-        const uint64_t frameStart = rPacer.beginFrame();
-        const bool interpolating = cr::interp::isEnabled();
-        const bool turbo = s_turboInput;
+    void presentOverlayOnly(cr::platform::IPlatform &platform, uint64_t frameStart, float dt, bool gameInitialized) {
+#if CR_UI_CREACT
+        cr::ui::Overlay &ui = cr::ui::overlay();
+        const bool drawCollectModel = gameInitialized && cr::ui::collectModel::shown();
+        if (drawCollectModel) {
+            ui.requestRedraw();
+        }
+        if (ui.needsRedraw()) {
+            rfRendererBeginFrame();
+            if (drawCollectModel) {
+                cr::ui::collectModel::render(dt);
+            }
+            rfRendererEndFrame();
+        }
+        const double intervalNs = ui.frameIntervalSeconds() * 1.0e9;
+        const double deadlineNs = static_cast<double>(ui.nextDeadlineSeconds()) * 1.0e9;
+        const double waitNs = std::clamp(deadlineNs, intervalNs,
+                                         (std::max)(intervalNs, static_cast<double>(kIdlePollNs)));
+        const uint64_t wakeNs = frameStart + static_cast<uint64_t>(waitNs);
+        const uint64_t now = platform.GetTickNS();
+        if (now < wakeNs) {
+            platform.DelayNS(wakeNs - now);
+        }
+#else
+        (void) platform;
+        (void) frameStart;
+        (void) dt;
+        (void) gameInitialized;
+#endif
+    }
 
-        cr::vdt::setAdaptive(interpolating);
-        stepNs = cr::vdt::getStepNs();
-
-        const uint64_t delta = frameStart - lastNs;
-        lastNs = frameStart;
-        const auto workStart = std::chrono::steady_clock::now();
-
-        if (interpolating) {
-            rPacer.setLimit(Config::display.fps_limit.value);
-            const uint64_t step = delta > MAX_TICKS_PER_FRAME * stepNs ? stepNs : delta;
-            accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
-        } else {
-            rPacer.setFrameNs(stepNs);
-            accumulator = stepNs;
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+    bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
+        if (!discLocation.empty()) {
+            cr::ui::setup::extract(discLocation);
         }
 
-        cr::render::tickViewport();
-        cr::discord::tick();
+        uint64_t lastNs = platform.GetTickNS();
+        while (!cr::ui::setup::finished()) {
+            if (!rfRendererProcessEvents() || exitRequested()) {
+                return false;
+            }
 
-#if CR_UI_CREACT
-        cr::ui::overlay().tick(std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f));
+            const uint64_t frameStart = platform.GetTickNS();
+            const float dt = std::min(static_cast<float>(static_cast<double>(frameStart - lastNs) / 1.0e9), 0.25f);
+            lastNs = frameStart;
+
+            cr::ui::overlay().tick(dt);
+            presentOverlayOnly(platform, frameStart, dt, false);
+        }
+        return true;
+    }
 #endif
 
-        VIWaitForRetrace();
-        rfRendererBeginFrame();
+    bool installGameData(cr::platform::IPlatform &platform, const std::string &discLocation) {
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+        if (cr::ui::overlay().opened() && cr::ui::phase() == cr::ui::Phase::Boot) {
+            return runSetupScreen(platform, discLocation);
+        }
+#else
+        (void) platform;
+#endif
+        return cr::assets::installWithDialogs(discLocation);
+    }
 
-        bool ticked = false;
-        for (int steps = 0; accumulator >= stepNs && steps < MAX_TICKS_PER_FRAME; steps++) {
-            accumulator -= stepNs;
-            cr::render::clearAspectOverride();
-            cr::input::Tick();
-            tp_tick();
-            cr::vdt::commit();
+    void runFrames(int argc, char* argv[], cr::platform::IPlatform& platform, cr::core::FramePacer& rPacer) {
+        bool gameInitialized = false;
+        uint64_t stepNs = cr::vdt::getStepNs();
+        uint64_t lastNs = rPacer.beginFrame();
+        uint64_t accumulator = stepNs;
+
+        while (rfRendererProcessEvents() && !exitRequested()) {
+            const uint64_t frameStart = rPacer.beginFrame();
+            const bool interpolating = cr::interp::isEnabled();
+            const bool turbo = s_turboInput;
+
+            const uint64_t delta = frameStart - lastNs;
+            lastNs = frameStart;
+            const auto workStart = std::chrono::steady_clock::now();
+            const float dtSeconds = std::min(static_cast<float>(static_cast<double>(delta) / 1.0e9), 0.25f);
+#if CR_UI_CREACT
+            cr::ui::overlay().tick(dtSeconds);
+#endif
+            cr::mod::tickIdle(dtSeconds);
+
+            const bool running = gameRunning();
+            if (!running) {
+                presentOverlayOnly(platform, frameStart, dtSeconds, gameInitialized);
+            }
+
+            if (!gameInitialized) {
+                tp_init(argc, argv);
+                rfRendererSetVSync(Config::display.vsync.value);
+                gameInitialized = true;
+            }
+
+            if (!running) {
+                continue;
+            }
+
+#if CR_UI_CREACT
+            cr::ui::collectModel::release();
+#endif
+
+            cr::vdt::setAdaptive(interpolating);
             stepNs = cr::vdt::getStepNs();
-            ticked = true;
-        }
-        if (accumulator >= stepNs) {
-            accumulator = 0;
-        }
 
-        const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(stepNs)) : 1.0f;
-        tp_draw(alpha, ticked);
-        rfRendererEndFrame();
+            if (interpolating) {
+                rPacer.setLimit(Config::display.fps_limit.value);
+                const uint64_t step = delta > MAX_TICKS_PER_FRAME * stepNs ? stepNs : delta;
+                accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
+            } else {
+                rPacer.setFrameNs(stepNs);
+                accumulator = stepNs;
+            }
 
-        cr::vdt::reportFrame(delta, workNsSince(workStart));
-        rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
-        rPacer.endFrame(frameStart);
+            cr::render::tickViewport();
+            cr::discord::tick();
+
+            VIWaitForRetrace();
+            rfRendererBeginFrame();
+            cr::mod::preFrame(dtSeconds);
+
+            bool ticked = false;
+            for (int steps = 0; accumulator >= stepNs && steps < MAX_TICKS_PER_FRAME; steps++) {
+                accumulator -= stepNs;
+                cr::render::clearAspectOverride();
+                cr::input::Tick();
+                tp_tick();
+                cr::vdt::commit();
+                stepNs = cr::vdt::getStepNs();
+                ticked = true;
+            }
+            if (accumulator >= stepNs) {
+                accumulator = 0;
+            }
+
+            const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(stepNs)) : 1.0f;
+            tp_draw(alpha, ticked);
+            cr::mod::postFrame();
+            rfRendererEndFrame();
+
+            cr::vdt::reportFrame(delta, workNsSince(workStart));
+            rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
+            rPacer.endFrame(frameStart);
+        }
     }
 }
 
-}  // namespace
-
-void run(int argc, char* argv[], std::unique_ptr<cr::platform::IPlatform>& platform) {
-    tp_init(argc, argv);
+void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platform) {
     const bool interpolate = Config::display.frame_interpolation.value;
     cr::vdt::setSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
     cr::vdt::setEnabled(interpolate);
     cr::interp::setEnabled(interpolate);
-
-    rfRendererSetVSync(Config::display.vsync.value);
-
     cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
-    runFrames(pacer);
+    runFrames(argc, argv, *platform, pacer);
 
+    cr::mod::shutdown();
+    cr::settings::save();
 #if CR_UI_CREACT
     cr::ui::overlay().close();
 #endif
     rfRendererShutdown();
 }
 
+void failStartup(cr::platform::IPlatform& platform, const std::string& message) {
+    LOG_ERROR("{}", message.c_str());
+    platform.ShowSimpleMessageBox(cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
+                                  "Courage Reborn could not start", message.c_str(), nullptr);
+    exit(1);
+}
+
 #if PLATFORM_ANDROID
-extern "C" int SDL_main(int argc, char* argv[]);
-int SDL_main(int argc, char* argv[]) {
+extern "C" int SDL_main(int argc, char *argv[]);
+int SDL_main(int argc, char *argv[]) {
+
 #elif PLATFORM_IOS
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
     return SDL_RunApp(argc, argv, ios_main, NULL);
 }
-static int ios_main(int argc, char* argv[]) {
+static int ios_main(int argc, char *argv[]) {
+
 #else
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
 #endif
 
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -171,7 +302,7 @@ int main(int argc, char* argv[]) {
 
     LOG_INFO("Starting Courage Reborn...");
 
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(__SWITCH__)
     spdlog::set_level(spdlog::level::debug);
 #endif
 
@@ -190,30 +321,34 @@ int main(int argc, char* argv[]) {
     cr::args::Config config = cr::args::parse(argc, argv);
 
     if (!Config::ConfigExists()) {
+        Config::input.resetDefaults();
         Config::WriteConfig();
     } else {
         Config::ParseConfig();
     }
 
-    if (!cr::assets::setup(config.disc_location)) {
+    if (config.backend.empty()) {
+        config.backend = backendName(Config::display.backend.value);
+    }
+
+    cr::assets::Readiness readiness = cr::assets::prepare(config.disc_location);
+    if (readiness == cr::assets::Readiness::Failed) {
         LOG_ERROR("Asset setup failed.");
+        if (!cr::assets::failureReason().empty()) {
+            failStartup(*platform, cr::assets::failureReason());
+        }
         exit(1);
     }
 
-    std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
-    DVDSetRoot(gameData.c_str());
-
-    if (!cr::game::Init(gameData)) {
-        LOG_ERROR("Could not determine which version of the game is installed.");
-        exit(1);
+#ifdef __SWITCH__
+    if (readiness == cr::assets::Readiness::NeedsDisc) {
+        if (!cr::assets::installWithDialogs(config.disc_location)) {
+            LOG_ERROR("Asset setup failed.");
+            exit(1);
+        }
+        readiness = cr::assets::Readiness::Ready;
     }
-
-    cr::game::ApplyLanguage();
-
-    if (!cr::dol::init(gameData.c_str())) {
-        LOG_INFO("DOL assets failed to initialize..?");
-        exit(1);
-    }
+#endif
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
     LOG_INFO("Shader cache: {}", shader_cache);
@@ -222,30 +357,64 @@ int main(int argc, char* argv[]) {
     cr::ui::overlay().installHooks(rfConfig);
 #endif
 
-	rfRendererSetClipDepthRemapEnabled(1);
-	if (!rfRendererInit(&rfConfig)) {
-		exit(1);
-	}
+    rfRendererSetClipDepthRemapEnabled(1);
+    if (!rfRendererInit(&rfConfig)) {
+        failStartup(*platform, "The renderer failed to start.");
+    }
 
     rfRendererSetVSync(Config::display.vsync.value);
     rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
     rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
-#if RAINFALL_DEV_MODE
+    rainfall::render::setDepthAwareRefraction(true);
+#if RAINFALL_DEV_MODE && !CR_UI_CREACT
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 
-#if CR_UI_CREACT
-    cr::ui::Overlay::Config uiConfig;
-    uiConfig.assetsRoot = std::filesystem::path(Paths::GetLaunchDir()) / "ui";
-    uiConfig.bundleCachePath = Paths::UserDirFolder(Config::paths.shader_cache) / "ui.bundle.qbc";
-    if (!cr::ui::overlay().open(uiConfig)) {
-        LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
+    cr::rf::initCard();
+
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+    if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
+        cr::ui::setup::begin();
     }
 #endif
 
+#if CR_UI_CREACT
+    const int creactMode = Config::game.creact_mode.value;
+    if (creactMode == CREACT_DISABLED) {
+        cr::ui::themes::configureOverlay();
+        cr::ui::enterGame();
+    } else if (!cr::ui::themes::openOverlay()) {
+        LOG_ERROR("creact overlay failed to open: {}", cr::ui::overlay().error());
+        cr::ui::enterGame();
+    } else if (creactMode == CREACT_BOOT_SKIP) {
+        cr::ui::enterGame();
+    } else {
+        cr::ui::overlay().setVisible(true);
+    }
+#endif
+
+    if (readiness == cr::assets::Readiness::NeedsDisc && !installGameData(*platform, config.disc_location)) {
+        LOG_ERROR("Asset setup failed.");
+        exit(1);
+    }
+
+    std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();
+    DVDSetRoot(gameData.c_str());
+
+    if (!cr::game::Init(gameData)) {
+        failStartup(*platform, "Could not determine which version of the game is installed in\n" + gameData);
+    }
+
+    cr::game::ApplyLanguage();
+    cr::audio::applyReverb();
+
+    if (!cr::dol::init(gameData.c_str())) {
+        failStartup(*platform, "Loading main.dol from the game data failed.");
+    }
+
     cr::input::Initialize();
     cr::discord::init();
-    cr::rf::initCard();
+    cr::mod::init();
 
     cr::texpack::init();
     cr::patching::initBloPatches();

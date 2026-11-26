@@ -1,0 +1,217 @@
+import type { CrBridge } from "creact";
+import type { EPlayStyle } from "./firstRun";
+import type { TPlayTime } from "./pause";
+import type { TMod } from "./mods";
+import type { TCollectModel, TSaveFile } from "./saves";
+import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
+import type { TSetupState } from "./setup";
+import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
+import type { TTheme } from "./themes";
+import type { TMapCutscene, TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
+
+export enum EDispatchType {
+  AudioPlay = "audio/play",
+  AudioStop = "audio/stop",
+  AudioSound = "audio/sound",
+  GameStart = "game/start",
+  GameExit = "game/exit",
+  GameResume = "game/resume",
+  GameRespawn = "game/respawn",
+  GameTitle = "game/title",
+  SystemOpen = "system/open",
+  Log = "system/log",
+  SaveDelete = "save/delete",
+  ModEnable = "mod/enable",
+  ModMove = "mod/move",
+  ModsRescan = "mods/rescan",
+  CollectShow = "collect/show",
+  CollectHide = "collect/hide",
+  SetupBrowse = "setup/browse",
+  SetupExtract = "setup/extract",
+  SetupFinish = "setup/finish",
+  PlayStyleChoose = "playstyle/choose",
+  SettingSet = "setting/set",
+  TexturePacksEnable = "texturepacks/enable",
+  TexturePacksRescan = "texturepacks/rescan",
+  TexturePackEnable = "texturepacks/pack-enable",
+  TexturePackMove = "texturepacks/move",
+  ThemeSelect = "themes/select",
+  ThemesRescan = "themes/rescan",
+  ModUiEmit = "modui/emit",
+  MapWarp = "map/warp",
+  MapCutscene = "map/cutscene",
+}
+
+export enum ETrack {
+  Splash = "splash",
+  Menu = "menu",
+  Rain = "rain",
+  Bells = "bells",
+}
+
+export enum ESound {
+  Hover = "hover",
+  Click = "click",
+  Start = "start",
+}
+
+export type TUiSound = {
+  play: (sound: ESound) => void;
+  hover: () => void;
+  click: () => void;
+  start: () => void;
+};
+
+export enum EStartMode {
+  New = "new",
+  Continue = "continue",
+  Load = "load",
+}
+
+export enum ELogLevel {
+  Debug = 0,
+  Info = 1,
+  Warn = 2,
+  Error = 3
+}
+
+export type TGameStart = {
+  mode: EStartMode;
+  file?: string;
+  slot?: number;
+};
+
+export enum ESystemTarget {
+  Mods = "mods",
+  TexturePacks = "texturepacks",
+  Saves = "saves",
+  Themes = "themes",
+}
+
+export enum EBridgeEvent {
+  InputConfirm = "input/confirm",
+  InputEscape = "input/escape",
+  InputPrev = "input/prev",
+  InputNext = "input/next",
+  InputExtra = "input/extra",
+  SavesChanged = "saves/changed",
+  ModsChanged = "mods/changed",
+  SetupChanged = "setup/changed",
+  ThemesChanged = "themes/changed",
+  MenuOpen = "menu/open",
+  MenuClose = "menu/close",
+  SettingChanged = "setting/changed",
+  TexturePacksChanged = "texturepacks/changed",
+  Fps = "game/fps",
+  Phase = "game/phase",
+  ModUiPopupShow = "modui/popup/show",
+  ModUiPopupHide = "modui/popup/hide",
+  ModUiState = "modui/state",
+}
+
+export enum EBridgeQuery {
+  SavesList = "saves/list",
+  ModsList = "mods/list",
+  InputController = "input/controller",
+  BootState = "boot/state",
+  SetupState = "setup/state",
+  GamePlayTime = "game/playtime",
+  SettingsSchema = "settings/schema",
+  SettingsValues = "settings/values",
+  TexturePacksList = "texturepacks/list",
+  TexturePacksState = "texturepacks/state",
+  ThemesList = "themes/list",
+  ModUiPopupActive = "modui/popup/active",
+  ModUiPopupBundle = "modui/popup/bundle",
+  ModUiState = "modui/state",
+  MapState = "map/state",
+  MapStages = "map/stages",
+  MapScan = "map/scan",
+  MapCutscenes = "map/cutscenes",
+}
+
+export type TCommand =
+  | { type: EDispatchType.AudioPlay; track: ETrack; startMs?: number }
+  | { type: EDispatchType.AudioStop; track?: ETrack; fadeMs?: number }
+  | { type: EDispatchType.AudioSound; sound: ESound }
+  | ({ type: EDispatchType.GameStart } & TGameStart)
+  | { type: EDispatchType.GameExit }
+  | { type: EDispatchType.GameResume }
+  | { type: EDispatchType.GameRespawn }
+  | { type: EDispatchType.GameTitle }
+  | { type: EDispatchType.SystemOpen; target: ESystemTarget }
+  | { type: EDispatchType.SaveDelete; file: string }
+  | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
+  | { type: EDispatchType.ModMove; id: string; index: number }
+  | { type: EDispatchType.ModsRescan }
+  | ({ type: EDispatchType.CollectShow } & TCollectModel)
+  | { type: EDispatchType.CollectHide }
+  | { type: EDispatchType.SetupBrowse }
+  | { type: EDispatchType.SetupExtract; path: string }
+  | { type: EDispatchType.SetupFinish }
+  | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean }
+  | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }
+  | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
+  | { type: EDispatchType.TexturePacksRescan }
+  | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
+  | { type: EDispatchType.TexturePackMove; id: string; index: number }
+  | { type: EDispatchType.ThemeSelect; id: string }
+  | { type: EDispatchType.ThemesRescan }
+  | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
+  | ({ type: EDispatchType.MapWarp } & TMapWarp)
+  | { type: EDispatchType.MapCutscene; event: string; stage: string }
+  | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
+
+export type TEvent =
+  | { type: EBridgeEvent.InputConfirm }
+  | { type: EBridgeEvent.InputEscape }
+  | { type: EBridgeEvent.InputPrev }
+  | { type: EBridgeEvent.InputNext }
+  | { type: EBridgeEvent.InputExtra }
+  | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
+  | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
+  | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
+  | { type: EBridgeEvent.ThemesChanged; themes: TTheme[] }
+  | { type: EBridgeEvent.MenuOpen; screen: string }
+  | { type: EBridgeEvent.MenuClose }
+  | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
+  | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
+  | { type: EBridgeEvent.Fps; fps: number }
+  | { type: EBridgeEvent.Phase; phase: string }
+  | { type: EBridgeEvent.ModUiPopupShow; modId: string }
+  | { type: EBridgeEvent.ModUiPopupHide; modId: string }
+  | { type: EBridgeEvent.ModUiState; modId: string; state: string };
+
+export type TControllerInfo = {
+  connected: boolean;
+  name: string;
+};
+
+export type TBootState = {
+  phase: string;
+  version: string;
+  playStyleChosen: boolean;
+};
+
+export interface IBridgeQueries {
+  [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
+  [EBridgeQuery.ModsList]: { req: void; res: TMod[] };
+  [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
+  [EBridgeQuery.BootState]: { req: void; res: TBootState };
+  [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
+  [EBridgeQuery.GamePlayTime]: { req: void; res: TPlayTime | null };
+  [EBridgeQuery.SettingsSchema]: { req: void; res: TSettingsCategory[] };
+  [EBridgeQuery.SettingsValues]: { req: void; res: TSettingValues };
+  [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
+  [EBridgeQuery.TexturePacksState]: { req: void; res: TTexturePackState };
+  [EBridgeQuery.ThemesList]: { req: void; res: TTheme[] };
+  [EBridgeQuery.ModUiPopupActive]: { req: void; res: { popups: string[] } };
+  [EBridgeQuery.ModUiPopupBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
+  [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
+  [EBridgeQuery.MapState]: { req: void; res: TMapState };
+  [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
+  [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
+  [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
+}
+
+export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

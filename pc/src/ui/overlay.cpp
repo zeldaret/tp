@@ -1,184 +1,425 @@
 #include "cr/ui/overlay.hpp"
 
+#include "cr/core/config/config.hpp"
+#include "cr/core/input/setup.hpp"
+#include "cr/core/settings/settings.hpp"
+#include "cr/ui/collect_model.hpp"
+#include "cr/ui/game_images.hpp"
+#include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
+#include "cr/mod/runtime.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
 #include <creact/creact_sdl.h>
 
+#include <rainfall/heap_diag.h>
+#include <rainfall/input/hooks.h>
+
 #include <SDL3/SDL.h>
 
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
+#include <cstdlib>
 #include <limits>
+#include <string>
+#include <utility>
 
 static_assert(cr::ui::kDefaultToggleKey == SDLK_ESCAPE,
               "kDefaultToggleKey must stay in sync with SDLK_ESCAPE");
 
 namespace cr::ui {
+    namespace {
+        float uiScale() {
+            return std::clamp(::Config::game.creact_ui_scale.value, 0.5f, 2.0f);
+        }
 
-Overlay& overlay() {
-    static Overlay instance;
-    return instance;
-}
+        std::string menuOpenEventJson(std::string_view screen) {
+            const nlohmann::json event = {{"type", "menu/open"}, {"screen", screen}};
+            return event.dump();
+        }
 
-Overlay::~Overlay() {
-    close();
-}
+        bool isEscapeEvent(const SDL_Event *ev, std::uint32_t toggleKey) {
+            if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
+                return toggleKey != 0 && ev->key.key == toggleKey;
+            return ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && ev->gbutton.button == SDL_GAMEPAD_BUTTON_BACK;
+        }
 
-void Overlay::installHooks(RFRendererConfig& config) {
-    chainedOnEvent_ = config.onEvent;
-    config.onEvent = &Overlay::onEvent;
-    config.onGLPresentOverlay = &Overlay::onGLPresent;
-    config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
-    config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
-}
+        bool isConfirmEvent(const SDL_Event *ev) {
+            if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
+                return ev->key.key == SDLK_RETURN || ev->key.key == SDLK_SPACE || ev->key.key == SDLK_KP_ENTER;
+            if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+                return ev->gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH || ev->gbutton.button == SDL_GAMEPAD_BUTTON_START;
+            return false;
+        }
 
-bool Overlay::open(const Config& config) {
-    if (host_)
+        const char *menuButtonEvent(const SDL_Event *ev) {
+            if (ev->type != SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+                return nullptr;
+            switch (ev->gbutton.button) {
+                case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+                    return R"({"type":"input/prev"})";
+                case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+                    return R"({"type":"input/next"})";
+                case SDL_GAMEPAD_BUTTON_NORTH:
+                    return R"({"type":"input/extra"})";
+                default:
+                    return nullptr;
+            }
+        }
+
+        bool isCaptureInput(const SDL_Event *ev) {
+            switch (ev->type) {
+                case SDL_EVENT_KEY_DOWN:
+                case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+                    return true;
+                case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+                    return std::abs(static_cast<int>(ev->gaxis.value)) > SDL_JOYSTICK_AXIS_MAX / 2;
+                default:
+                    return false;
+            }
+        }
+    } // namespace
+
+    Overlay &overlay() {
+        static Overlay instance;
+        return instance;
+    }
+
+    Overlay::~Overlay() {
+        close();
+    }
+
+    void Overlay::installHooks(RFRendererConfig &config) {
+        chainedOnEvent_ = config.onEvent;
+        config.onEvent = &Overlay::onEvent;
+        config.onGLPresentOverlay = &Overlay::onGLPresent;
+        config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
+        config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
+        rfInput_RegisterPauseQuery(&Overlay::isMenuOpen);
+    }
+
+    bool Overlay::open(const Config &config) {
+        if (host_)
+            return true;
+
+        if (!rfRendererIsInitialized()) {
+            error_ = "rainfall renderer is not initialized";
+            return false;
+        }
+
+        config_ = config;
+        installCreactLogBridge();
+
+        creact::Host::CreateInfo info;
+        if (!describeRainfallBackend(info, error_))
+            return false;
+
+        metrics_ = readSurfaceMetrics(uiScale());
+
+        info.logicalWidth = metrics_.valid() ? metrics_.logicalWidth : config_.fallbackWidth;
+        info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
+        info.deviceScale = metrics_.scale;
+        info.assetsRoot = config_.assetsRoot.string();
+        assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot, config_.engineRoot);
+        info.assetSource = assets_.get();
+        info.resolveGLTexture = [](const std::string &name) { return collectModel::resolve(name); };
+        info.resolveNativeTexture = [](const std::string &name) {
+            return reinterpret_cast<void *>(collectModel::resolve(name));
+        };
+        if (!config_.bundleCachePath.empty())
+            info.bundleCachePath = config_.bundleCachePath.string();
+
+        router_ = std::make_unique<bridge::Router>();
+        info.router = router_.get();
+
+        host_ = std::make_unique<creact::Host>(info);
+        if (!host_->ok()) {
+            error_ = host_->lastError();
+            if (error_.empty())
+                error_ = "creact host failed to initialize";
+            host_.reset();
+            router_.reset();
+            assets_.reset();
+            return false;
+        }
+
+        refreshFrameInterval();
+        router_->attach(host_.get());
+        host_->setOpen(visible_ || ::Config::display.fps_counter.value);
+
+        LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
+                 rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
+                 metrics_.logicalHeight, metrics_.scale);
         return true;
-
-    if (!rfRendererIsInitialized()) {
-        error_ = "rainfall renderer is not initialized";
-        return false;
     }
 
-    config_ = config;
-    installCreactLogBridge();
+    void Overlay::refreshFrameInterval() {
+        const float refresh = readDisplayRefreshRate();
+        frameInterval_ = refresh > 0.0f ? 1.0f / refresh : 1.0f / 60.0f;
+    }
 
-    creact::Host::CreateInfo info;
-    if (!describeRainfallBackend(info, error_))
-        return false;
-
-    metrics_ = readSurfaceMetrics();
-
-    info.logicalWidth = metrics_.valid() ? metrics_.logicalWidth : config_.fallbackWidth;
-    info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
-    info.deviceScale = metrics_.scale;
-    info.assetsRoot = config_.assetsRoot.string();
-    if (!config_.bundleCachePath.empty())
-        info.bundleCachePath = config_.bundleCachePath.string();
-
-    host_ = std::make_unique<creact::Host>(info);
-    if (!host_->ok()) {
-        error_ = host_->lastError();
-        if (error_.empty())
-            error_ = "creact host failed to initialize";
+    void Overlay::destroyHost() {
+        rfRenderThreadWaitIdle();
         host_.reset();
+        router_.reset();
+        assets_.reset();
+    }
+
+    bool Overlay::reopen(const Config &config) {
+        if (router_)
+            router_->cancelCapture();
+        destroyHost();
+        collectTexture_ = 0;
+        return open(config);
+    }
+
+    void Overlay::close() {
+        destroyHost();
+        visible_ = false;
+    }
+
+    void Overlay::defer(std::function<void()> task) {
+        deferred_.push_back(std::move(task));
+    }
+
+    void Overlay::runDeferred() {
+        std::vector<std::function<void()>> tasks = std::move(deferred_);
+        deferred_.clear();
+        for (const std::function<void()> &task: tasks)
+            task();
+    }
+
+    void Overlay::setVisible(bool visible) {
+        if (visible_ == visible)
+            return;
+        visible_ = visible;
+        if (!visible_) {
+            if (router_)
+                router_->cancelCapture();
+            settings::save();
+        }
+        if (host_) {
+            const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+            const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+            host_->setOpen(visible_ || fpsActive || popupsActive);
+            host_->requestRedraw();
+        }
+    }
+
+    void Overlay::openMenu(std::string_view screen) {
+        if (!host_)
+            return;
+        setVisible(true);
+        input::SetGameInputBlocked(true);
+        pushEvent(menuOpenEventJson(screen));
+    }
+
+    void Overlay::closeMenu() {
+        input::SetGameInputBlocked(false);
+        setVisible(false);
+        pushEvent(R"({"type":"menu/close"})");
+    }
+
+    void Overlay::pushEvent(std::string_view json) {
+        if (host_)
+            host_->pushEvent(json);
+    }
+
+    bool Overlay::shouldRender() const {
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive || popupsActive);
+    }
+
+    bool Overlay::needsRedraw() const {
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        return host_ && (visible_ || fpsActive || popupsActive) && host_->needsRedraw();
+    }
+
+    void Overlay::requestRedraw() {
+        if (host_)
+            host_->requestRedraw();
+    }
+
+    float Overlay::nextDeadlineSeconds() const {
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        if (!host_ || (!visible_ && !fpsActive && !popupsActive))
+            return std::numeric_limits<float>::infinity();
+        return host_->nextDeadlineSeconds();
+    }
+
+    void Overlay::syncCreactMode() {
+        const int mode = ::Config::game.creact_mode.value;
+        if (mode == creactMode_)
+            return;
+        creactMode_ = mode;
+
+        if (mode == CREACT_DISABLED) {
+            if (!host_)
+                return;
+            if (phase() == Phase::Boot)
+                enterGame();
+            closeMenu();
+            close();
+            return;
+        }
+
+        if (!host_ && !config_.assetsRoot.empty() && !open(config_))
+            LOG_ERROR("creact overlay failed to open: {}", error());
+    }
+
+    void Overlay::tick(float dt) {
+        runDeferred();
+        syncCreactMode();
+        if (!host_)
+            return;
+
+        const std::lock_guard<std::mutex> lock(hostMutex_);
+        if (dt > 0.0f) {
+            const float instant = 1.0f / dt;
+            fps_ = fps_ == 0.0f ? instant : fps_ + (instant - fps_) * 0.1f;
+        }
+
+        if (::Config::display.fps_counter.value && phase() == Phase::Game) {
+            fpsTimer_ += dt;
+            if (fpsTimer_ >= 0.25f) {
+                fpsTimer_ = 0.0f;
+                const int rounded = static_cast<int>(std::round(fps_));
+                if (rounded != lastPushedFps_) {
+                    lastPushedFps_ = rounded;
+                    pushEvent(R"({"type":"game/fps","fps":)" + std::to_string(rounded) + "}");
+                }
+            }
+        }
+
+        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
+        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
+        host_->setOpen(visible_ || fpsActive || popupsActive);
+
+        syncSurfaceMetrics();
+        router_->tick(dt);
+        host_->tick(dt);
+        if (gameImages::buildPending())
+            requestRedraw();
+    }
+
+    void Overlay::syncSurfaceMetrics() {
+        const SurfaceMetrics current = readSurfaceMetrics(uiScale());
+        if (!current.valid() || current == metrics_)
+            return;
+
+        metrics_ = current;
+        refreshFrameInterval();
+        host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
+    }
+
+    void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
+        if (!shouldRender())
+            return;
+        if (framebufferWidth <= 0 || framebufferHeight <= 0)
+            return;
+        const std::lock_guard<std::mutex> lock(hostMutex_);
+        refreshNativeTextures();
+        host_->renderFrame(framebufferWidth, framebufferHeight);
+    }
+
+    void Overlay::presentInto(void *commandBuffer, void *colorTarget, int targetWidth,
+                              int targetHeight) {
+        if (!shouldRender() || !colorTarget)
+            return;
+        if (targetWidth <= 0 || targetHeight <= 0)
+            return;
+        const std::lock_guard<std::mutex> lock(hostMutex_);
+        refreshNativeTextures();
+        host_->renderInto(commandBuffer, colorTarget, targetWidth, targetHeight);
+    }
+
+    void Overlay::refreshNativeTextures() {
+        for (const std::string &asset: gameImages::takeFinished())
+            host_->invalidateTexture(asset);
+
+        const std::uintptr_t texture = collectModel::texture();
+        if (texture == collectTexture_)
+            return;
+        collectTexture_ = texture;
+        host_->invalidateTexture(std::string(collectModel::kImageName));
+    }
+
+    bool Overlay::handleMenuKey(const void *sdlEvent) {
+        if (!host_)
+            return false;
+
+        const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
+        const bool booting = phase() == Phase::Boot;
+
+        if (isEscapeEvent(ev, config_.toggleKey)) {
+            if (booting || visible_)
+                pushEvent(R"({"type":"input/escape"})");
+            else
+                openMenu("/pause");
+            return true;
+        }
+
+        if (booting || visible_) {
+            if (const char *event = menuButtonEvent(ev))
+                pushEvent(event);
+        }
+
+        if ((booting || visible_) && isConfirmEvent(ev))
+            pushEvent(R"({"type":"input/confirm"})");
         return false;
     }
 
-    refreshFrameInterval();
-    host_->setOpen(visible_);
+    void Overlay::processEvent(void *sdlEvent) {
+        const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
+        if (!ev)
+            return;
 
-    LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
-             rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
-             metrics_.logicalHeight, metrics_.scale);
-    return true;
-}
+        if (router_ && router_->capturingInput() && isCaptureInput(ev)) {
+            if (isEscapeEvent(ev, config_.toggleKey))
+                router_->cancelCapture();
+            return;
+        }
 
-void Overlay::close() {
-    host_.reset();
-    visible_ = false;
-}
+        if (handleMenuKey(ev))
+            return;
 
-void Overlay::setVisible(bool visible) {
-    if (visible_ == visible)
-        return;
-    visible_ = visible;
-    if (host_) {
-        host_->setOpen(visible_);
-        host_->requestRedraw();
-    }
-}
+        if (!host_ || !visible_)
+            return;
 
-bool Overlay::needsRedraw() const {
-    return host_ && visible_ && host_->needsRedraw();
-}
+        creact_event translated;
+        if (!creact_event_from_sdl(ev, metrics_.windowDensity, &translated))
+            return;
 
-float Overlay::nextDeadlineSeconds() const {
-    if (!host_ || !visible_)
-        return std::numeric_limits<float>::infinity();
-    return host_->nextDeadlineSeconds();
-}
-
-void Overlay::tick(float dt) {
-    if (!host_)
-        return;
-    syncSurfaceMetrics();
-    host_->tick(dt);
-}
-
-void Overlay::syncSurfaceMetrics() {
-    const SurfaceMetrics current = readSurfaceMetrics();
-    if (!current.valid() || current == metrics_)
-        return;
-
-    metrics_ = current;
-    refreshFrameInterval();
-    host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
-}
-
-void Overlay::refreshFrameInterval() {
-    const float refresh = readDisplayRefreshRate();
-    frameInterval_ = refresh > 0.0f ? 1.0f / refresh : 1.0f / 60.0f;
-}
-
-void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
-    if (!host_ || !visible_)
-        return;
-    if (framebufferWidth <= 0 || framebufferHeight <= 0)
-        return;
-    host_->renderFrame(framebufferWidth, framebufferHeight);
-}
-
-void Overlay::presentInto(void* commandBuffer, void* colorTarget, int targetWidth,
-                          int targetHeight) {
-    if (!host_ || !visible_ || !colorTarget)
-        return;
-    if (targetWidth <= 0 || targetHeight <= 0)
-        return;
-    host_->renderInto(commandBuffer, colorTarget, targetWidth, targetHeight);
-}
-
-void Overlay::processEvent(void* sdlEvent) {
-    const SDL_Event* ev = static_cast<const SDL_Event*>(sdlEvent);
-    if (!ev)
-        return;
-
-    if (config_.toggleKey != 0 && ev->type == SDL_EVENT_KEY_DOWN &&
-        ev->key.key == config_.toggleKey && !ev->key.repeat)
-    {
-        toggle();
-        return;
+        const std::lock_guard<std::mutex> lock(hostMutex_);
+        host_->handleEvent(translated);
     }
 
-    if (!host_ || !visible_)
-        return;
+    void Overlay::onGLPresent(int framebufferWidth, int framebufferHeight) {
+        overlay().presentGL(framebufferWidth, framebufferHeight);
+    }
 
-    creact_event translated;
-    if (!creact_event_from_sdl(ev, metrics_.scale, &translated))
-        return;
+    void Overlay::onSwapchainPresent(void *commandBuffer, void *swapchainTexture, void *,
+                                     int swapchainWidth, int swapchainHeight) {
+        overlay().presentInto(commandBuffer, swapchainTexture, swapchainWidth, swapchainHeight);
+    }
 
-    host_->handleEvent(translated);
-}
+    void Overlay::onDeko3dPresent(void *colorTargetView, int framebufferWidth, int framebufferHeight) {
+        overlay().presentInto(nullptr, colorTargetView, framebufferWidth, framebufferHeight);
+    }
 
-void Overlay::onGLPresent(int framebufferWidth, int framebufferHeight) {
-    overlay().presentGL(framebufferWidth, framebufferHeight);
-}
+    bool Overlay::isMenuOpen() {
+        return overlay().visible();
+    }
 
-void Overlay::onSwapchainPresent(void* commandBuffer, void* swapchainTexture, void*,
-                                 int swapchainWidth, int swapchainHeight) {
-    overlay().presentInto(commandBuffer, swapchainTexture, swapchainWidth, swapchainHeight);
-}
-
-void Overlay::onDeko3dPresent(void* colorTargetView, int framebufferWidth, int framebufferHeight) {
-    overlay().presentInto(nullptr, colorTargetView, framebufferWidth, framebufferHeight);
-}
-
-void Overlay::onEvent(void* sdlEvent) {
-    Overlay& self = overlay();
-    if (self.chainedOnEvent_)
-        self.chainedOnEvent_(sdlEvent);
-    self.processEvent(sdlEvent);
-}
-
-}  // namespace cr::ui
+    void Overlay::onEvent(void *sdlEvent) {
+        Overlay &self = overlay();
+        if (self.chainedOnEvent_)
+            self.chainedOnEvent_(sdlEvent);
+        self.processEvent(sdlEvent);
+    }
+} // namespace cr::ui

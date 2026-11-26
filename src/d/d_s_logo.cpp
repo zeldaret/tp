@@ -37,7 +37,11 @@
 
 #if PLATFORM_PC
 #include "cr/utility/log.hpp"
+#if CR_UI_CREACT
+#include "cr/ui/saves.hpp"
+#endif
 #include "cr/core/render/render.hpp"
+#include "cr/core/game_version.hpp"
 CR_FILENAME_LOGGER();
 #endif
 
@@ -786,6 +790,10 @@ void dScnLogo_c::dvdWaitDraw() {
 
 void dScnLogo_c::nextSceneChange() {
     if (!mDoRst::isReset()) {
+        #if PLATFORM_PC && CR_UI_CREACT
+        if (cr::ui::saves::startPendingLoad(this))
+            return;
+        #endif
         if (!isOpeningCut())
         {
             dComIfG_changeOpeningScene(this, fpcNm_OPENING_SCENE_e);
@@ -998,6 +1006,9 @@ dScnLogo_c::~dScnLogo_c() {
 }
 
 static int phase_0(dScnLogo_c* i_this) {
+#if PLATFORM_PC
+    cr::game::ApplyLanguage();
+#endif
     mDoGph_gInf_c::setFadeColor(*(JUtility::TColor*)&g_blackColor);
     dComIfGp_particle_create();
 
@@ -1231,6 +1242,11 @@ int dScnLogo_c::create() {
     if (Config::enhancements.intro_skip.value) {
         mExecCommand = EXEC_DVD_WAIT;
     }
+    #if CR_UI_CREACT
+    if (cr::ui::saves::hasPendingLoad()) {
+        mExecCommand = EXEC_DVD_WAIT;
+    }
+    #endif
 #endif
 
     mDoRst::offReset();

@@ -7,6 +7,10 @@
 
 #include "JSystem/JMessage/control.h"
 
+#if PC_MOD
+#include "cr/mod/bmg.hpp"
+#endif
+
 JMessage::TControl::TControl()
     : pSequenceProcessor_(NULL),
       pRenderingProcessor_(NULL),
@@ -62,7 +66,11 @@ void JMessage::TControl::render() {
 int JMessage::TControl::setMessageCode(u16 u16GroupID, u16 u16Index) {
     TProcessor* pProcessor = getProcessor();
     JUT_ASSERT(120, pProcessor!=NULL);
-    return setMessageCode_inReset_(pProcessor, u16GroupID, u16Index);
+    const int rv = setMessageCode_inReset_(pProcessor, u16GroupID, u16Index);
+#if PC_MOD
+    cr::mod::bmg::onSetMessageCode(this, u16GroupID, u16Index);
+#endif
+    return rv;
 }
 
 int JMessage::TControl::setMessageID(u32 uMsgID, u32 param_1, bool* pbValid) {
@@ -74,7 +82,11 @@ int JMessage::TControl::setMessageID(u32 uMsgID, u32 param_1, bool* pbValid) {
         return 0;
     }
 
-    return setMessageCode_inReset_(pProcessor, uCode >> 16, uCode & 0xFFFF);
+    const int rv = setMessageCode_inReset_(pProcessor, uCode >> 16, uCode & 0xFFFF);
+#if PC_MOD
+    cr::mod::bmg::onSetMessageID(this, uMsgID);
+#endif
+    return rv;
 }
 
 bool JMessage::TControl::setMessageCode_inSequence_(JMessage::TProcessor const* pProcessor, u16 u16GroupID, u16 u16Index) {

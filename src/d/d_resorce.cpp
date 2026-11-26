@@ -19,7 +19,12 @@
 #include <cstdio>
 #include <cstring>
 #if PLATFORM_PC
+#include <new>
 #include "rainfall/heap_diag.h"
+#endif
+
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/hooks.hpp"
 #endif
 
 dRes_info_c::dRes_info_c() {
@@ -784,6 +789,13 @@ void dRes_info_c::dump(char* param_1, dRes_info_c* info, int param_3) {
 }
 #endif
 
+#if PLATFORM_PC
+static void resetResInfo(dRes_info_c* i_resInfo) {
+    i_resInfo->~dRes_info_c();
+    ::new (static_cast<void*>(i_resInfo)) dRes_info_c();
+}
+#endif
+
 dRes_control_c::~dRes_control_c() {
     for (int i = 0; i < ARRAY_SIZE(mObjectInfo); i++) {
         mObjectInfo[i].~dRes_info_c();
@@ -810,7 +822,11 @@ int dRes_control_c::setRes(char const* i_arcName, dRes_info_c* i_resInfo, int i_
 
         if (resInfo->set(i_arcName, i_path, i_mountDirection, i_heap) == 0) {
             OSReport_Error("<%s.arc> dRes_control_c::setRes: res info set error !!\n", i_arcName);
+#if PLATFORM_PC
+            resetResInfo(resInfo);
+#else
             resInfo->~dRes_info_c();
+#endif
             return 0;
         }
     }
@@ -855,7 +871,11 @@ int dRes_control_c::deleteRes(char const* i_arcName, dRes_info_c* i_resInfo, int
     }
 
     if (resInfo->decCount() == 0) {
+#if PLATFORM_PC
+        resetResInfo(resInfo);
+#else
         resInfo->~dRes_info_c();
+#endif
     }
     return 1;
 }
@@ -904,6 +924,14 @@ dRes_info_c* dRes_control_c::getResInfoLoaded(char const* i_arcName, dRes_info_c
 }
 
 void* dRes_control_c::getRes(char const* i_arcName, s32 i_index, dRes_info_c* i_resInfo, int i_infoNum) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::hooks::resRedirect != NULL) {
+        void* redirected = cr::mod::hooks::resRedirect(i_arcName, i_index);
+        if (redirected != NULL) {
+            return redirected;
+        }
+    }
+#endif
     dRes_info_c* resInfo = getResInfoLoaded(i_arcName, i_resInfo, i_infoNum);
     if (resInfo == NULL) {
         return resInfo;

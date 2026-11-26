@@ -1,0 +1,92 @@
+.list {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.listView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+}
+
+.listContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.listBar {
+  position: absolute;
+  display: flex;
+}
+
+.scrollBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scrollTrack {
+  position: relative;
+  display: flex;
+  background-color: rgba(214, 200, 160, 0.18);
+}
+
+.scrollThumb {
+  position: absolute;
+  left: 0;
+  background: linear-gradient(180deg, #f0d585 0%, #c9a84c 100%);
+  box-shadow: 0 0 6px rgba(232, 193, 90, 0.6);
+}
+
+.listRow {
+  display: flex;
+}
+
+.listRowBody {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.listRowText {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.listRowLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.listRowLabelOn {
+  color: #fbf3dc;
+}
+
+.listRowLabelDanger {
+  color: #d08a78;
+}
+
+.listRowSub {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+}
+
+.listRowDetail {
+  font-family: Inter-Medium;
+  color: rgba(234, 225, 198, 0.66);
+  white-space: nowrap;
+}

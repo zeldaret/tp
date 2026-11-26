@@ -1,0 +1,19 @@
+.menuSlabBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menuSlabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.menuSlabSub {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.66);
+  white-space: nowrap;
+}

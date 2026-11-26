@@ -124,6 +124,7 @@ public:
 class dMenuCust_Settings_c : public dDlst_base_c {
 public:
     dMenuCust_Settings_c(JKRArchive* i_archive, STControl* i_stick);
+    ~dMenuCust_Settings_c();
     
     void _prepare();
     bool _open();
@@ -287,6 +288,8 @@ private:
     ListTransitionState mListTransition;
     std::array<std::array<f32, 2>, 5> mParentBase = {};
     bool mClosed = false;
+    bool mSettingsChanged = false;
+    int mSettingsSubscription = 0;
 
     std::array<CPaneMgr*, MENU_VISIBLE_SLOTS> mpArrowL = {};
     std::array<CPaneMgr*, MENU_VISIBLE_SLOTS> mpArrowR = {};
