@@ -69,7 +69,7 @@ private:
     /* 0x418 */ dBrightCheck_c* mBrightCheck;
     /* 0x41C */ u8 mDrawProc;
     /* 0x41D */ u8 mProc;
-    /* 0x41E */ u8 mWaitTimer;
+    /* 0x41E */ f32 mWaitTimer;
     /* 0x41F */ u8 field_0x41f;
     /* 0x420 */ u8 field_0x420;
 };

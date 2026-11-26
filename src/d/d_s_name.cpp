@@ -274,7 +274,7 @@ dScnName_c::~dScnName_c() {
 
 void dScnName_c::FileSelectOpen() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else {
         mDoAud_bgmStreamPrepare(0x2000000);
         mDoAud_bgmStreamPlay();
@@ -303,7 +303,7 @@ void dScnName_c::FileSelectMainNormal() {
 }
 
 void dScnName_c::FileSelectClose() {
-    mWaitTimer--;
+    mWaitTimer = countDown(mWaitTimer);
 
     if (mWaitTimer == 0) {
         mProc = dScnName_PROC_BrightCheckOpen;
@@ -317,7 +317,7 @@ void dScnName_c::FileSelectClose() {
 
 void dScnName_c::brightCheckOpen() {
     if (!mDoRst::isReset()) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         if (mWaitTimer == 0) {
             mProc = dScnName_PROC_BrightCheck;
         }

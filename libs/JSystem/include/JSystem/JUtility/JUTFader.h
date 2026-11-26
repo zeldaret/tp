@@ -29,10 +29,10 @@ public:
 
     /* 0x04 */ s32 mStatus;
     /* 0x08 */ u16 field_0x8;
-    /* 0x0A */ u16 field_0xa;
+    /* 0x0A */ f32 field_0xa;
     /* 0x0C */ JUtility::TColor mColor;
     /* 0x10 */ JGeometry::TBox2<f32> mBox;
-    /* 0x20 */ int mEStatus;
+    /* 0x20 */ f32 mEStatus;
     /* 0x24 */ u32 field_0x24;
 };
 

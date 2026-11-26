@@ -107,10 +107,10 @@ private:
     /* 0x5C */ JUtility::TColor mInitBlack;
     /* 0x60 */ s16 field_0x60;
     /* 0x62 */ s16 field_0x62;
-    /* 0x64 */ s16 mScaleAnime;
+    /* 0x64 */ f32 mScaleAnime;
     /* 0x66 */ s16 field_0x66;
     /* 0x68 */ s16 field_0x68;
-    /* 0x6A */ s16 mColorAnime;
+    /* 0x6A */ f32 mColorAnime;
 };
 
 #endif /* D_PANE_D_PANE_CLASS_H */

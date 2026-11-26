@@ -7,13 +7,13 @@ dSi_HIO_c::dSi_HIO_c() {}
 
 void dSelect_icon_c::animation() {
     if (field_0x10->getAlpha() != 0) {
-        field_0x20 += field_0x2c;
+        field_0x20 += field_0x2c * DELTA_TIME;
         if (field_0x20 >= field_0x1c->getFrameMax()) {
             field_0x20 = 0.0f;
         }
         field_0x1c->setFrame(field_0x20);
 
-        field_0x28 += field_0x2c;
+        field_0x28 += field_0x2c * DELTA_TIME;
         if (field_0x28 >= field_0x24->getFrameMax()) {
             field_0x28 = 0.0f;
         }

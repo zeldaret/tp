@@ -473,83 +473,83 @@ void dFile_select_c::errorMsgCheck() {
 #endif
 
 void dFile_select_c::selFileWakuAnm() {
-    mSelFileBpkFrame += 2;
+    mSelFileBpkFrame += 2.0f * DELTA_TIME;
     if (mSelFileBpkFrame >= mFileSelBpk->getFrameMax())
         mSelFileBpkFrame -= mFileSelBpk->getFrameMax();
     mFileSelBpk->setFrame(mSelFileBpkFrame);
 
-    mSelFileBtk05Frame += 2;
+    mSelFileBtk05Frame += 2.0f * DELTA_TIME;
     if (mSelFileBtk05Frame >= mFileSel05Btk->getFrameMax())
         mSelFileBtk05Frame -= mFileSel05Btk->getFrameMax();
     mFileSel05Btk->setFrame(mSelFileBtk05Frame);
 
-    mYnSelBpkFrame += 2;
+    mYnSelBpkFrame += 2.0f * DELTA_TIME;
     if (mYnSelBpkFrame >= mYnSelBpk->getFrameMax())
         mYnSelBpkFrame -= mYnSelBpk->getFrameMax();
     mYnSelBpk->setFrame(mYnSelBpkFrame);
 
-    mYnSelBtkFrame += 2;
+    mYnSelBtkFrame += 2.0f * DELTA_TIME;
     if (mYnSelBtkFrame >= mYnSelBtk->getFrameMax())
         mYnSelBtkFrame -= mYnSelBtk->getFrameMax();
     mYnSelBtk->setFrame(mYnSelBtkFrame);
 
-    m3mBpkFrame += 2;
+    m3mBpkFrame += 2.0f * DELTA_TIME;
     if (m3mBpkFrame >= m3mBpk->getFrameMax())
         m3mBpkFrame -= m3mBpk->getFrameMax();
     m3mBpk->setFrame(m3mBpkFrame);
 
-    m3mBtkFrame += 2;
+    m3mBtkFrame += 2.0f * DELTA_TIME;
     if (m3mBtkFrame >= m3mBtk->getFrameMax())
         m3mBtkFrame -= m3mBtk->getFrameMax();
     m3mBtk->setFrame(m3mBtkFrame);
 
-    mSelDtBtkFrame += 2;
+    mSelDtBtkFrame += 2.0f * DELTA_TIME;
     if (mSelDtBtkFrame >= mSelDtBtk->getFrameMax())
         mSelDtBtkFrame -= mSelDtBtk->getFrameMax();
     mSelDtBtk->setFrame(mSelDtBtkFrame);
 }
 
 void dFile_select_c::bookIconAnm() {
-    mSelFileBookBpkFrame += 2;
+    mSelFileBookBpkFrame += 2.0f * DELTA_TIME;
     if (mSelFileBookBpkFrame >= mSelFileBookBpk->getFrameMax())
         mSelFileBookBpkFrame -= mSelFileBookBpk->getFrameMax();
     mSelFileBookBpk->setFrame(mSelFileBookBpkFrame);
 
-    mSelFileBookBtkFrame += 2;
+    mSelFileBookBtkFrame += 2.0f * DELTA_TIME;
     if (mSelFileBookBtkFrame >= mSelFileBookBtk->getFrameMax())
         mSelFileBookBtkFrame -= mSelFileBookBtk->getFrameMax();
     mSelFileBookBtk->setFrame(mSelFileBookBtkFrame);
 
-    mSelFileBookBrkFrame += 2;
+    mSelFileBookBrkFrame += 2.0f * DELTA_TIME;
     if (mSelFileBookBrkFrame >= mSelFileBookBrk->getFrameMax())
         mSelFileBookBrkFrame -= mSelFileBookBrk->getFrameMax();
     mSelFileBookBrk->setFrame(mSelFileBookBrkFrame);
 }
 
 void dFile_select_c::selCopyFileWakuAnm() {
-    mCpSelBpkFrame += 2;
+    mCpSelBpkFrame += 2.0f * DELTA_TIME;
     if (mCpSelBpkFrame >= mCpSelBpk->getFrameMax())
         mCpSelBpkFrame -= mCpSelBpk->getFrameMax();
     mCpSelBpk->setFrame(mCpSelBpkFrame);
 
-    mCpSel03BtkFrame += 2;
+    mCpSel03BtkFrame += 2.0f * DELTA_TIME;
     if (mCpSel03BtkFrame >= mCpSel03Btk->getFrameMax())
         mCpSel03BtkFrame -= mCpSel03Btk->getFrameMax();
     mCpSel03Btk->setFrame(mCpSel03BtkFrame);
 }
 
 void dFile_select_c::copyBookIconAnm() {
-    mCpSelBookBpkFrame += 2;
+    mCpSelBookBpkFrame += 2.0f * DELTA_TIME;
     if (mCpSelBookBpkFrame >= mCpSelBookBpk->getFrameMax())
         mCpSelBookBpkFrame -= mCpSelBookBpk->getFrameMax();
     mCpSelBookBpk->setFrame(mCpSelBookBpkFrame);
 
-    mCpSelBookBtkFrame += 2;
+    mCpSelBookBtkFrame += 2.0f * DELTA_TIME;
     if (mCpSelBookBtkFrame >= mCpSelBookBtk->getFrameMax())
         mCpSelBookBtkFrame -= mCpSelBookBtk->getFrameMax();
     mCpSelBookBtk->setFrame(mCpSelBookBtkFrame);
 
-    mCpSelBookBrkFrame += 2;
+    mCpSelBookBrkFrame += 2.0f * DELTA_TIME;
     if (mCpSelBookBrkFrame >= mCpSelBookBrk->getFrameMax())
         mCpSelBookBrkFrame -= mCpSelBookBrk->getFrameMax();
     mCpSelBookBrk->setFrame(mCpSelBookBrkFrame);
@@ -557,12 +557,12 @@ void dFile_select_c::copyBookIconAnm() {
 
 void dFile_select_c::dataDelEffAnm() {
     if (field_0x0208 != 0) {
-        mCpDtEffBrkFrame += 2;
+        mCpDtEffBrkFrame += 2.0f * DELTA_TIME;
         if (mCpDtEffBrkFrame >= mCpDtEffBrk->getFrameMax())
             mCpDtEffBrkFrame -= mCpDtEffBrk->getFrameMax();
         mCpDtEffBrk->setFrame(mCpDtEffBrkFrame);
 
-        mDtEffBtkFrame += 2;
+        mDtEffBtkFrame += 2.0f * DELTA_TIME;
         if (mDtEffBtkFrame >= mDtEffBtk->getFrameMax())
             mDtEffBtkFrame -= mDtEffBtk->getFrameMax();
         mDtEffBtk->setFrame(mDtEffBtkFrame);
@@ -571,12 +571,12 @@ void dFile_select_c::dataDelEffAnm() {
 
 void dFile_select_c::dataCopyEffAnm() {
     if (field_0x0209 != 0) {
-        mCpDtEffBrkFrame += 2;
+        mCpDtEffBrkFrame += 2.0f * DELTA_TIME;
         if (mCpDtEffBrkFrame >= mCpDtEffBrk->getFrameMax())
             mCpDtEffBrkFrame -= mCpDtEffBrk->getFrameMax();
         mCpDtEffBrk->setFrame(mCpDtEffBrkFrame);
 
-        mCpEffBtkFrame += 2;
+        mCpEffBtkFrame += 2.0f * DELTA_TIME;
         if (mCpEffBtkFrame >= mCpEffBtk->getFrameMax())
             mCpEffBtkFrame -= mCpEffBtk->getFrameMax();
         mCpEffBtk->setFrame(mCpEffBtkFrame);
@@ -599,11 +599,11 @@ bool dFile_select_c::selectDataBaseMoveAnm() {
     bool ret;
     if (mBaseMoveAnmFrame != mBaseMoveAnmFrameMax) {
         if (mBaseMoveAnmFrame < mBaseMoveAnmFrameMax) {
-            mBaseMoveAnmFrame += 2;
+            mBaseMoveAnmFrame += 2.0f * DELTA_TIME;
             if (mBaseMoveAnmFrame > mBaseMoveAnmFrameMax)
                 mBaseMoveAnmFrame = mBaseMoveAnmFrameMax;
         } else {
-            mBaseMoveAnmFrame -= 2;
+            mBaseMoveAnmFrame -= 2.0f * DELTA_TIME;
             if (mBaseMoveAnmFrame < mBaseMoveAnmFrameMax)
                 mBaseMoveAnmFrame = mBaseMoveAnmFrameMax;
         }
@@ -757,7 +757,7 @@ void dFile_select_c::dataSelectInit() {
         isKetteiTxtDisp = ketteiTxtDispAnm();
 
         if (field_0x00e0[mSelectNum] != SelEndFrameTbl[mSelectNum]) {
-            field_0x00e0[mSelectNum] += 2;
+            field_0x00e0[mSelectNum] += 2.0f * DELTA_TIME;
 
             if (field_0x00e0[mSelectNum] > SelEndFrameTbl[mSelectNum])
                 field_0x00e0[mSelectNum] = SelEndFrameTbl[mSelectNum];
@@ -933,13 +933,13 @@ bool dFile_select_c::selectDataMoveAnm() {
 
     if (field_0x00e0[mSelectNum] != field_0x00ec) {
         if (field_0x00e0[mSelectNum] < field_0x00ec) {
-            field_0x00e0[mSelectNum] += 2;
+            field_0x00e0[mSelectNum] += 2.0f * DELTA_TIME;
 
             if (field_0x00e0[mSelectNum] > field_0x00ec)
                 field_0x00e0[mSelectNum] = field_0x00ec;
 
         } else {
-            field_0x00e0[mSelectNum] -= 2;
+            field_0x00e0[mSelectNum] -= 2.0f * DELTA_TIME;
 
             if (field_0x00e0[mSelectNum] < field_0x00ec)
                 field_0x00e0[mSelectNum] = field_0x00ec;
@@ -996,7 +996,7 @@ void dFile_select_c::dataSelectMoveAnime() {
         iVar6 = selectWakuAlpahAnm(mLastSelectNum);
 
         if (field_0x00e0[mLastSelectNum] != SelStartFrameTbl[mLastSelectNum]) {
-            field_0x00e0[mLastSelectNum] -= 2;
+            field_0x00e0[mLastSelectNum] -= 2.0f * DELTA_TIME;
 
             if (field_0x00e0[mLastSelectNum] < SelStartFrameTbl[mLastSelectNum])
                 field_0x00e0[mLastSelectNum] = SelStartFrameTbl[mLastSelectNum];
@@ -1014,7 +1014,7 @@ void dFile_select_c::dataSelectMoveAnime() {
         iVar5 = mSelFilePane_Book_l[mSelectNum]->alphaAnime(g_fsHIO.base_effect_appear_frames, 0, 0xff, 1);
 
         if (field_0x00e0[mSelectNum] != SelEndFrameTbl[mSelectNum]) {
-            field_0x00e0[mSelectNum] += 2;
+            field_0x00e0[mSelectNum] += 2.0f * DELTA_TIME;
 
             if (field_0x00e0[mSelectNum] > SelEndFrameTbl[mSelectNum])
                 field_0x00e0[mSelectNum] = SelEndFrameTbl[mSelectNum];
@@ -1290,12 +1290,12 @@ bool dFile_select_c::menuMoveAnm() {
 
     if (field_0x0358 != field_0x035c) {
         if (field_0x0358 < field_0x035c) {
-            field_0x0358 += 2;
+            field_0x0358 += 2.0f * DELTA_TIME;
 
             if (field_0x0358 > field_0x035c)
                 field_0x0358 = field_0x035c;
         } else {
-            field_0x0358 -= 2;
+            field_0x0358 -= 2.0f * DELTA_TIME;
 
             if (field_0x0358 < field_0x035c)
                 field_0x0358 = field_0x035c;
@@ -1350,12 +1350,12 @@ void dFile_select_c::menuSelectMoveAnm() {
         field_0x034c[mSelectMenuNum] != MenuSelStartFrameTbl[mSelectMenuNum])
     {
         if (field_0x034c[mSelectMenuNum] > MenuSelStartFrameTbl[mSelectMenuNum]) {
-            field_0x034c[mSelectMenuNum] -= 2;
+            field_0x034c[mSelectMenuNum] -= 2.0f * DELTA_TIME;
 
             if (field_0x034c[mSelectMenuNum] < MenuSelStartFrameTbl[mSelectMenuNum])
                 field_0x034c[mSelectMenuNum] = MenuSelStartFrameTbl[mSelectMenuNum];
         } else {
-            field_0x034c[mSelectMenuNum] += 2;
+            field_0x034c[mSelectMenuNum] += 2.0f * DELTA_TIME;
 
             if (field_0x034c[mSelectMenuNum] > MenuSelStartFrameTbl[mSelectMenuNum])
                 field_0x034c[mSelectMenuNum] = MenuSelStartFrameTbl[mSelectMenuNum];
@@ -1372,13 +1372,13 @@ void dFile_select_c::menuSelectMoveAnm() {
     if (mLastSelectMenuNum != 0xFF) {
         if (field_0x034c[mLastSelectMenuNum] != MenuSelEndFrameTbl[mLastSelectMenuNum]) {
             if (field_0x034c[mLastSelectMenuNum] < MenuSelEndFrameTbl[mLastSelectMenuNum]) {
-                field_0x034c[mLastSelectMenuNum] += 2;
+                field_0x034c[mLastSelectMenuNum] += 2.0f * DELTA_TIME;
 
                 if (field_0x034c[mLastSelectMenuNum] > MenuSelEndFrameTbl[mLastSelectMenuNum])
                     field_0x034c[mLastSelectMenuNum] = MenuSelEndFrameTbl[mLastSelectMenuNum];
 
             } else {
-                field_0x034c[mLastSelectMenuNum] -= 2;
+                field_0x034c[mLastSelectMenuNum] -= 2.0f * DELTA_TIME;
 
                 if (field_0x034c[mLastSelectMenuNum] < MenuSelEndFrameTbl[mLastSelectMenuNum])
                     field_0x034c[mLastSelectMenuNum] = MenuSelEndFrameTbl[mLastSelectMenuNum];
@@ -1498,7 +1498,7 @@ void dFile_select_c::nameToDataSelectMove() {
 }
 
 void dFile_select_c::nameInputFade() {
-    mFadeTimer--;
+    mFadeTimer = countDown(mFadeTimer);
 
     #if PLATFORM_GCN
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
@@ -1526,7 +1526,7 @@ void dFile_select_c::nameInputFade() {
 
 void dFile_select_c::nameInput2Move() {
     if (!mDoRst::isReset()) {
-        mFadeTimer--;
+        mFadeTimer = countDown(mFadeTimer);
 
         #if PLATFORM_GCN
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
@@ -1570,7 +1570,7 @@ void dFile_select_c::nameInput2() {
 }
 
 void dFile_select_c::backNameInputMove0() {
-    mFadeTimer--;
+    mFadeTimer = countDown(mFadeTimer);
 
     #if PLATFORM_GCN
     u8 alpha = (1.0f - (mFadeTimer / 15.0f)) * 255.0f;
@@ -1596,7 +1596,7 @@ void dFile_select_c::backNameInputMove0() {
 
 void dFile_select_c::backNameInputMove() {
     if (!mDoRst::isReset()) {
-        mFadeTimer--;
+        mFadeTimer = countDown(mFadeTimer);
 
         #if PLATFORM_GCN
         u8 alpha = (mFadeTimer / 15.0f) * 255.0f;
@@ -1827,7 +1827,7 @@ void dFile_select_c::copyDataToSelectMoveAnm() {
         iVar7 = mCpSelPane_book[field_0x026c]->alphaAnime(g_fsHIO.base_effect_appear_frames, 0xff, 0, 1);
         iVar6 = copySelectWakuAlpahAnm(field_0x026c);
         if (field_0x02b4[field_0x026c] != 109) {
-            field_0x02b4[field_0x026c] += 2;
+            field_0x02b4[field_0x026c] += 2.0f * DELTA_TIME;
             if (field_0x02b4[field_0x026c] > 109) {
                 field_0x02b4[field_0x026c] = 109;
             }
@@ -1842,7 +1842,7 @@ void dFile_select_c::copyDataToSelectMoveAnm() {
     if (field_0x026b != 0xff) {
         iVar5 = mCpSelPane_book[field_0x026b]->alphaAnime(g_fsHIO.base_effect_appear_frames, 0, 0xff, 1);
         if (field_0x02b4[field_0x026b] != 99) {
-            field_0x02b4[field_0x026b] -= 2;
+            field_0x02b4[field_0x026b] -= 2.0f * DELTA_TIME;
             if (field_0x02b4[field_0x026b] < 99) {
                 field_0x02b4[field_0x026b] = 99;
             }
@@ -1995,12 +1995,12 @@ bool dFile_select_c::yesnoMenuMoveAnm() {
     bool rv;
     if (field_0x0100 != field_0x0104) {
         if (field_0x0100 < field_0x0104) {
-            field_0x0100 += 2;
+            field_0x0100 += 2.0f * DELTA_TIME;
             if (field_0x0100 > field_0x0104) {
                 field_0x0100 = field_0x0104;
             }
         } else {
-            field_0x0100 -= 2;
+            field_0x0100 -= 2.0f * DELTA_TIME;
             if (field_0x0100 < field_0x0104) {
                 field_0x0100 = field_0x0104;
             }
@@ -2073,12 +2073,12 @@ bool dFile_select_c::yesnoSelectMoveAnm() {
 
     if (field_0x0269 != 0xff && field_0x00f8[field_0x0269] != YnSelStartFrameTbl[field_0x0269]) {
         if (field_0x00f8[field_0x0269] < YnSelStartFrameTbl[field_0x0269]) {
-            field_0x00f8[field_0x0269] += 2;
+            field_0x00f8[field_0x0269] += 2.0f * DELTA_TIME;
             if (field_0x00f8[field_0x0269] > YnSelStartFrameTbl[field_0x0269]) {
                 field_0x00f8[field_0x0269] = YnSelStartFrameTbl[field_0x0269];
             }
         } else {
-            field_0x00f8[field_0x0269] -= 2;
+            field_0x00f8[field_0x0269] -= 2.0f * DELTA_TIME;
             if (field_0x00f8[field_0x0269] < YnSelStartFrameTbl[field_0x0269]) {
                 field_0x00f8[field_0x0269] = YnSelStartFrameTbl[field_0x0269];
             }
@@ -2092,12 +2092,12 @@ bool dFile_select_c::yesnoSelectMoveAnm() {
     bool bVar2 = true;
     if (field_0x0268 != 0xff && field_0x00f8[field_0x0268] != YnSelEndFrameTbl[field_0x0268]) {
         if (field_0x00f8[field_0x0268] < YnSelEndFrameTbl[field_0x0268]) {
-            field_0x00f8[field_0x0268] += 2;
+            field_0x00f8[field_0x0268] += 2.0f * DELTA_TIME;
             if (field_0x00f8[field_0x0268] > YnSelEndFrameTbl[field_0x0268]) {
                 field_0x00f8[field_0x0268] = YnSelEndFrameTbl[field_0x0268];
             }
         } else {
-            field_0x00f8[field_0x0268] -= 2;
+            field_0x00f8[field_0x0268] -= 2.0f * DELTA_TIME;
             if (field_0x00f8[field_0x0268] < YnSelEndFrameTbl[field_0x0268]) {
                 field_0x00f8[field_0x0268] = YnSelEndFrameTbl[field_0x0268];
             }
@@ -2400,7 +2400,7 @@ void dFile_select_c::CommandExec() {
 
 void dFile_select_c::DataEraseWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
     mDoAud_seStartLevel(Z2SE_SY_FILE_DELETE_LEVEL, NULL, 0, 0);
 
@@ -2418,7 +2418,7 @@ void dFile_select_c::DataEraseWait() {
 void dFile_select_c::DataEraseWait2() {
     if (mWaitTimer != 0) {
         mDoAud_seStartLevel(Z2SE_SY_FILE_DELETE_LEVEL, NULL, 0, 0);
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else if (field_0x03b4 == 2) {
         mDoAud_seStart(Z2SE_SY_FILE_ERROR, NULL, 0, 0);
         headerTxtSet(76, 0, 0);
@@ -2474,7 +2474,7 @@ void dFile_select_c::ErasePaneMoveOk2() {
 
 void dFile_select_c::eraseEndBackSelectWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else if (mWaitTimer == 0) {
         selectDataMoveAnmInitSet(SelOpenEndFrameTbl[mSelectNum], SelOpenStartFrameTbl[mSelectNum]);
         headerTxtSet(67, 1, 0);
@@ -2502,7 +2502,7 @@ void dFile_select_c::eraseEndBackSelect() {
 
 void dFile_select_c::DataCopyWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     mDoAud_seStartLevel(Z2SE_SY_FILE_COPY_LEVEL, NULL, 0, 0);
@@ -2521,7 +2521,7 @@ void dFile_select_c::DataCopyWait() {
 void dFile_select_c::DataCopyWait2() {
     if (mWaitTimer != 0) {
         mDoAud_seStartLevel(Z2SE_SY_FILE_COPY_LEVEL, NULL, 0, 0);
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else {
         if (field_0x03b4 == 2) {
             mDoAud_seStart(Z2SE_SY_FILE_ERROR, NULL, 0, 0);
@@ -2644,7 +2644,7 @@ void dFile_select_c::backDatSelPaneMove() {
 
 void dFile_select_c::backDatSelWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else if (mWaitTimer == 0) {
         headerTxtSet(msgTbl[mSelectNum], 1, 0);
         selectWakuAlpahAnmInit(mCpDataToNum, 0xff, 0, g_fsHIO.select_box_appear_frames);
@@ -2659,7 +2659,7 @@ void dFile_select_c::backDatSelWait() {
 
 void dFile_select_c::backDatSelWait2() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     if (cAPICPad_ANY_BUTTON(0) != 0 || mWaitTimer == 0) {
@@ -2733,7 +2733,7 @@ void dFile_select_c::cardToNandDataCopy() {
 
 void dFile_select_c::cardToNandDataCopyWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     mDoAud_seStartLevel(Z2SE_SY_FILE_COPY_LEVEL, NULL, 0, 0);
@@ -2747,7 +2747,7 @@ void dFile_select_c::cardToNandDataCopyWait() {
 void dFile_select_c::cardToNandDataCopyWait2() {
     if (mWaitTimer != 0) {
         mDoAud_seStartLevel(Z2SE_SY_FILE_COPY_LEVEL, NULL, 0, 0);
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         return;
     }
 
@@ -2857,7 +2857,7 @@ void dFile_select_c::cardToNandDataCopyOkDisp2() {
 
 void dFile_select_c::cardToNandDataCopyOkDisp3() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         return;
     }
 
@@ -2912,7 +2912,7 @@ void dFile_select_c::cardToNandDataCopyErrDisp() {
 
 void dFile_select_c::cardToNandDataCopyErrDisp2() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
         return;
     }
 
@@ -3958,12 +3958,12 @@ bool dFile_select_c::errorMoveAnm() {
     bool ret;
     if (field_0x0130 != field_0x0134) {
         if (field_0x0130 < field_0x0134) {
-            field_0x0130 += 2;
+            field_0x0130 += 2.0f * DELTA_TIME;
 
             if (field_0x0130 > field_0x0134)
                 field_0x0130 = field_0x0134;
         } else {
-            field_0x0130 -= 2;
+            field_0x0130 -= 2.0f * DELTA_TIME;
 
             if (field_0x0130 < field_0x0134)
                 field_0x0130 = field_0x0134;
@@ -4623,7 +4623,7 @@ void dFile_select_c::MemCardGotoIPLSelect() {
 
 void dFile_select_c::MemCardGotoIPL() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else {
         mHasDrawn = true;
         mDoGph_gInf_c::startFadeIn(0);
@@ -4802,7 +4802,7 @@ void dFile_select_c::MemCardFormatYesSel2Disp() {
 
 void dFile_select_c::MemCardFormat() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     field_0x03b4 = mDoMemCd_FormatSync();
@@ -4813,7 +4813,7 @@ void dFile_select_c::MemCardFormat() {
 
 void dFile_select_c::MemCardFormatWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else {
         if (field_0x03b4 == 2) {
             errorTxtSet(11);
@@ -4880,7 +4880,7 @@ void dFile_select_c::MemCardMakeGameFileSelDisp() {
 
 void dFile_select_c::MemCardMakeGameFile() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     #if PLATFORM_GCN || PLATFORM_PC
@@ -4896,7 +4896,7 @@ void dFile_select_c::MemCardMakeGameFile() {
 
 void dFile_select_c::MemCardMakeGameFileWait() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     } else {
         if (field_0x03b4 == 1) {
             #if PLATFORM_WII
@@ -4962,7 +4962,7 @@ void dFile_select_c::gameFileInitSelDisp() {
 
 void dFile_select_c::gameFileInit() {
     if (mWaitTimer != 0) {
-        mWaitTimer--;
+        mWaitTimer = countDown(mWaitTimer);
     }
 
     field_0x03b4 = mDoMemCd_SaveSyncNAND();
@@ -5200,12 +5200,12 @@ bool dFile_select_c::fileInfoScaleAnm() {
 
     if (field_0x0110 != field_0x0114) {
         if (field_0x0110 < field_0x0114) {
-            field_0x0110 += 2;
+            field_0x0110 += 2.0f * DELTA_TIME;
 
             if (field_0x0110 > field_0x0114)
                 field_0x0110 = field_0x0114;
         } else {
-            field_0x0110 -= 2;
+            field_0x0110 -= 2.0f * DELTA_TIME;
 
             if (field_0x0110 < field_0x0114)
                 field_0x0110 = field_0x0114;
@@ -5242,13 +5242,13 @@ bool dFile_select_c::nameMoveAnm() {
     bool ret;
     if (field_0x0120 != field_0x0124) {
         if (field_0x0120 < field_0x0124) {
-            field_0x0120 += 2;
+            field_0x0120 += 2.0f * DELTA_TIME;
 
             if (field_0x0120 > field_0x0124) {
                 field_0x0120 = field_0x0124;
             }
         } else {
-            field_0x0120 -= 2;
+            field_0x0120 -= 2.0f * DELTA_TIME;
 
             if (field_0x0120 < field_0x0124) {
                 field_0x0120 = field_0x0124;
@@ -5458,7 +5458,7 @@ void dFile_select3D_c::set_mtx() {
 
 void dFile_select3D_c::animePlay() {
     if (mBrkAnm) {
-        field_0x03c4 += oREG_S(0) + 1;
+        field_0x03c4 += (oREG_S(0) + 1) * DELTA_TIME;
         if (field_0x03c4 >= mBrkAnm->getEndFrame()) {
             field_0x03c4 -= mBrkAnm->getEndFrame();
         }
@@ -5466,7 +5466,7 @@ void dFile_select3D_c::animePlay() {
         mBrkAnm->play();
     }
     if (mBckAnm) {
-        field_0x03c8 += oREG_S(1) + 1;
+        field_0x03c8 += (oREG_S(1) + 1) * DELTA_TIME;
         if (field_0x03c8 >= mBckAnm->getEndFrame()) {
             field_0x03c8 -= mBckAnm->getEndFrame();
         }

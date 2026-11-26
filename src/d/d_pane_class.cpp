@@ -270,8 +270,8 @@ void CPaneMgr::paneScale(f32 x, f32 y) {
 }
 
 bool CPaneMgr::scaleAnime(s16 param_0, f32 param_1, f32 param_2, u8 param_3) {
-    if (mScaleAnime < param_0 - 1) {
-        mScaleAnime++;
+    if (mScaleAnime + DELTA_TIME < param_0) {
+        mScaleAnime += DELTA_TIME;
         f32 rate = rateCalc(param_0, mScaleAnime, param_3);
         f32 tmp = param_1 + rate * (param_2 - param_1);
         getPanePtr()->scale(mInitScale.x * tmp, mInitScale.y * tmp);
@@ -285,8 +285,8 @@ bool CPaneMgr::scaleAnime(s16 param_0, f32 param_1, f32 param_2, u8 param_3) {
 
 bool CPaneMgr::colorAnime(s16 anmTimer, JUtility::TColor startBlack, JUtility::TColor endBlack,
                               JUtility::TColor startWhite, JUtility::TColor endWhite, u8 calcType) {
-    if (mColorAnime < anmTimer - 1) {
-        mColorAnime++;
+    if (mColorAnime + DELTA_TIME < anmTimer) {
+        mColorAnime += DELTA_TIME;
         f32 rate = rateCalc(anmTimer, mColorAnime, calcType);
 
         JUtility::TColor black;

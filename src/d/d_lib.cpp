@@ -170,12 +170,18 @@ u8 STControl::checkTrigger() {
         Yinit();
     }
 
-    if ((field_0x0d & mDirectionTrig & 3) && field_0x0e > 0) {
-        field_0x0e--;
+    if ((field_0x0d & mDirectionTrig & 3) && field_0x0e > 0.0f) {
+        field_0x0e -= DELTA_TIME;
+        if (field_0x0e < 0.0f) {
+            field_0x0e = 0.0f;
+        }
     }
 
-    if ((field_0x0d & mDirectionTrig & 0xC) && field_0x10 > 0) {
-        field_0x10--;
+    if ((field_0x0d & mDirectionTrig & 0xC) && field_0x10 > 0.0f) {
+        field_0x10 -= DELTA_TIME;
+        if (field_0x10 < 0.0f) {
+            field_0x10 = 0.0f;
+        }
     }
 
     return mDirectionTrig;
@@ -185,7 +191,7 @@ bool STControl::checkLeftTrigger() {
 #if PLATFORM_PC
     if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_LEFT)) return true;
 #endif
-    if (field_0x0e == 0 && mDirectionTrig & TRIG_LEFT) {
+    if (field_0x0e <= 0.0f && mDirectionTrig & TRIG_LEFT) {
         field_0x0e = mXwaitTimer + field_0x2a;
         field_0x2a = 0;
         if ((int)field_0x1e == 0) {
@@ -205,7 +211,7 @@ bool STControl::checkRightTrigger() {
 #if PLATFORM_PC
     if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_RIGHT)) return true;
 #endif
-    if (field_0x0e == 0 && mDirectionTrig & TRIG_RIGHT) {
+    if (field_0x0e <= 0.0f && mDirectionTrig & TRIG_RIGHT) {
         field_0x0e = mXwaitTimer + field_0x2a;
         field_0x2a = 0;
         if ((int)field_0x1e == 0) {
@@ -225,7 +231,7 @@ bool STControl::checkUpTrigger() {
 #if PLATFORM_PC
     if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_UP)) return true;
 #endif
-    if (field_0x10 == 0 && mDirectionTrig & TRIG_UP) {
+    if (field_0x10 <= 0.0f && mDirectionTrig & TRIG_UP) {
         field_0x10 = mYwaitTimer + field_0x2c;
         field_0x2c = 0;
         if ((int)field_0x20 == 0) {
@@ -245,7 +251,7 @@ bool STControl::checkDownTrigger() {
 #if PLATFORM_PC
     if (mUseDPad && cr::input::dpad::isHeld(cr::input::dpad::DPAD_DOWN)) return true;
 #endif
-    if (field_0x10 == 0 && mDirectionTrig & TRIG_DOWN) {
+    if (field_0x10 <= 0.0f && mDirectionTrig & TRIG_DOWN) {
         field_0x10 = mYwaitTimer + field_0x2c;
         field_0x2c = 0;
         if ((int)field_0x20 == 0) {

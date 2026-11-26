@@ -78,7 +78,7 @@ public:
     /* 0x104 */ dDlst_Gameover_CAPTURE_c* dgo_capture_c;
     /* 0x108 */ request_of_phase_process_class mPhase;
     /* 0x110 */ JKRHeap* mpHeap;
-    /* 0x114 */ s16 mTimer;
+    /* 0x114 */ f32 mTimer;
     /* 0x116 */ s16 field_0x116;
     /* 0x118 */ u8 mProc;
     /* 0x119 */ bool mIsDemoSave;

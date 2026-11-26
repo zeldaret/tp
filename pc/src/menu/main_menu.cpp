@@ -92,7 +92,7 @@ namespace {
     bool sAvailable = false;
     bool sShown = false;
     SettingsStage sStage = SettingsStage::FadeToBlack;
-    int sFadeFrame = 0;
+    f32 sFadeFrame = 0.0f;
     f32 sOverlayAlpha = 0.0f;
     bool sRevealing = false;
     BlackOverlay* sOverlay = nullptr;
@@ -311,7 +311,7 @@ bool updateSettings(dFile_select_c& rFileSelect) {
     }
 
     if (sRevealing) {
-        sOverlayAlpha -= 1.0f / kFadeFrames;
+        sOverlayAlpha -= DELTA_TIME / kFadeFrames;
         if (sOverlayAlpha <= 0.0f) {
             sOverlayAlpha = 0.0f;
             sRevealing = false;
@@ -328,15 +328,15 @@ bool updateSettings(dFile_select_c& rFileSelect) {
     switch (sStage) {
     case SettingsStage::FadeToBlack:
         sSettings->_open();
-        sOverlayAlpha = std::min(sOverlayAlpha + 1.0f / kFadeFrames, 1.0f);
+        sOverlayAlpha = std::min(sOverlayAlpha + DELTA_TIME / kFadeFrames, 1.0f);
         if (sOverlayAlpha >= 1.0f && !sSettings->isOpening()) {
             sStage = SettingsStage::FadeIn;
             sFadeFrame = 0;
         }
         break;
     case SettingsStage::FadeIn:
-        sFadeFrame++;
-        sSettings->setFade(static_cast<f32>(sFadeFrame) / kFadeFrames);
+        sFadeFrame = std::min(sFadeFrame + DELTA_TIME, static_cast<f32>(kFadeFrames));
+        sSettings->setFade(sFadeFrame / kFadeFrames);
         if (sFadeFrame >= kFadeFrames) {
             sSettings->setFade(1.0f);
             sStage = SettingsStage::Active;
@@ -349,8 +349,8 @@ bool updateSettings(dFile_select_c& rFileSelect) {
         }
         break;
     case SettingsStage::FadeOut:
-        sFadeFrame--;
-        sSettings->setFade(static_cast<f32>(sFadeFrame) / kFadeFrames);
+        sFadeFrame = std::max(sFadeFrame - DELTA_TIME, 0.0f);
+        sSettings->setFade(sFadeFrame / kFadeFrames);
         if (sFadeFrame <= 0) {
             closeSettings(rFileSelect);
         }

@@ -229,7 +229,7 @@ void dGameover_c::dispFadeOut_init() {
 
 void dGameover_c::dispFadeOut_proc() {
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
     } else {
         mProc = PROC_DISP_WAIT;
     }
@@ -242,7 +242,7 @@ void dGameover_c::dispWait_init() {
 
 void dGameover_c::dispWait_proc() {
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
     } else {
         mProc = PROC_SAVE_OPEN;
     }
@@ -253,7 +253,7 @@ void dGameover_c::demoFadeIn_init() {
 }
 
 void dGameover_c::demoFadeIn_proc() {
-    mTimer++;
+    mTimer += DELTA_TIME;
     dgo_screen_c->setBackAlpha(1.0f);
 
     if (mTimer >= 30) {
@@ -266,7 +266,7 @@ void dGameover_c::demoFadeOut_init() {
 }
 
 void dGameover_c::demoFadeOut_proc() {
-    mTimer--;
+    mTimer -= DELTA_TIME;
     dgo_screen_c->setBackAlpha((mTimer * mTimer) / 900.0f);
 
     if (mTimer <= 0) {

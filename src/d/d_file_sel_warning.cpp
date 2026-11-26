@@ -113,13 +113,13 @@ bool dFile_warning_c::baseMoveAnm() {
 
     if (field_0x28 != field_0x2c) {
         if (field_0x28 < field_0x2c) {
-            field_0x28 += 2;
+            field_0x28 += 2.0f * DELTA_TIME;
 
             if (field_0x28 > field_0x2c) {
                 field_0x28 = field_0x2c;
             }
         } else {
-            field_0x28 -= 2;
+            field_0x28 -= 2.0f * DELTA_TIME;
 
             if (field_0x28 < field_0x2c) {
                 field_0x28 = field_0x2c;

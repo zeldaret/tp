@@ -47,7 +47,7 @@ public:
     /* 0x1C */ CPaneMgr* mpRootPane;
     /* 0x20 */ J2DTextBox* field_0x20;
     /* 0x24 */ J2DAnmTransform* field_0x24;
-    /* 0x28 */ int field_0x28;
+    /* 0x28 */ f32 field_0x28;
     /* 0x2C */ int field_0x2c;
     /* 0x30 */ u8 field_0x30[4];
     /* 0x34 */ f32 field_0x34;
