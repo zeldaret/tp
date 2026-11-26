@@ -26,6 +26,7 @@ static int ios_main(int argc, char *argv[]);
 CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
+#include "cr/audio/demo_sync.hpp"
 #include "cr/core/discord/discord.hpp"
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
@@ -208,10 +209,12 @@ namespace {
             cr::ui::collectModel::release();
 #endif
 
+            const float speed = turbo ? Config::display.turbo_speed.value : cr::audio::demoTickScale();
+
             rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
             if (interpolating) {
                 const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
-                accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
+                accumulator += static_cast<uint64_t>(static_cast<double>(step) * speed);
             } else {
                 accumulator = SIM_FRAME_NS;
             }
@@ -240,7 +243,7 @@ namespace {
             cr::mod::postFrame();
             rfRendererEndFrame();
 
-            rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
+            rPacer.setSpeed(interpolating ? 1.0f : speed);
             rPacer.endFrame(frameStart);
         }
     }
