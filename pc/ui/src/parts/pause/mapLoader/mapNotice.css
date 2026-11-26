@@ -1,0 +1,21 @@
+.mapNotice {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mapNoticeWarning {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #f0b4a2;
+  white-space: nowrap;
+}
+
+.mapNoticeCurrent {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #8c826e;
+  white-space: nowrap;
+}

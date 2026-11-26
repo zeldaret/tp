@@ -40,14 +40,7 @@ namespace {
     }
 
     void playCutscene(const Cutscene &cutscene) {
-        if (cutscene.gateSwitch < 0x80) {
-            if (dComIfGp_getStageStagInfo()) {
-                dComIfGs_offStageSwitch(cutscene.saveTable, cutscene.gateSwitch);
-            } else {
-                dComIfGs_offSaveSwitch(cutscene.saveTable, cutscene.gateSwitch);
-            }
-        }
-        dComIfGp_setNextStage(cutscene.stage, (s16) cutscene.spawn, (s8) cutscene.room, (s8) cutscene.layer);
+        cr::dev::cutscenetargets::Play(cutscene);
         rfDevConsolePrint(RF_CON_SUCCESS, "Playing %s: %s R%d S%d L%d", cutscene.event, cutscene.stage,
                           cutscene.room, cutscene.spawn, cutscene.layer);
     }
