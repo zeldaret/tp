@@ -57,27 +57,27 @@ public:
     /* 0x5E8 */ mDoExt_btkAnm* mpBtk;
     /* 0x5EC */ s8 field_0x5EC;
     /* 0x5F0 */ s32 mAnmID;
-    /* 0x5F4 */ s16 mChirpDist;
+    /* 0x5F4 */ f32 mChirpDist;
     /* 0x5F8 */ Z2SoundObjSimple mSound;
-    /* 0x618 */ s16 field_0x618;
+    /* 0x618 */ f32 field_0x618;
     /* 0x61A */ s16 mActionID;
     /* 0x61C */ s16 field_0x61C;
     /* 0x61E */ s16 field_0x61E;
     /* 0x620 */ f32 field_0x620;
     /* 0x624 */ f32 field_0x624;
-    /* 0x628 */ s16 field_0x628;
+    /* 0x628 */ f32 field_0x628;
     /* 0x62C */ cXyz* field_0x62C;
     /* 0x630 */ int field_0x630;
     /* 0x634 */ cXyz field_0x634;
     /* 0x640 */ s16 field_0x640;
-    /* 0x642 */ s16 field_0x642;
+    /* 0x642 */ f32 field_0x642;
     /* 0x644 */ char pad644[1];              // Padding
     /* 0x645 */ s8 field_0x645;
     /* 0x646 */ char pad646[0x64C - 0x646];  // Padding
-    /* 0x64C */ s16 field_0x64C[4];
-    /* 0x654 */ s16 field_0x654;
+    /* 0x64C */ f32 field_0x64C[4];
+    /* 0x654 */ f32 field_0x654;
     /* 0x656 */ s8 field_0x656;
-    /* 0x658 */ s16 field_0x658;
+    /* 0x658 */ f32 field_0x658;
     /* 0x65C */ dBgS_AcchCir mAcchCir;
     /* 0x69C */ dBgS_ObjAcch mBgc;
     /* 0x874 */ dCcD_Stts mStts;

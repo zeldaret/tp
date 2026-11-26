@@ -496,7 +496,7 @@ static int daDitem_Create(daDitem_c* i_this) {
 }
 
 int daDitem_c::execute() {
-    m_timer++;
+    m_timer += DELTA_TIME;
 
     action();
     set_pos();

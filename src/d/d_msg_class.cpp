@@ -3744,7 +3744,7 @@ void jmessage_tRenderingProcessor::do_strcat(char* i_str, bool param_2, bool par
                     }
 
                     if (pReference->getCharAlpha() < 255.0f) {
-                        pReference->addCharAlpha();
+                        pReference->addCharAlpha(drawDelta());
                         if (field_0x148 != 0) {
                             char* textPtr = pReference->getTextPtr();
                             textPtr[field_0x148] = 0;

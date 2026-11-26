@@ -26,6 +26,7 @@ private:
     /* 0x574 */ u32 mShadowKey;
     /* 0x578 */ dBgS_AcchCir mAcchCir;
     /* 0x5B8 */ dBgS_ObjAcch mAcch;
+    f32 mWheelAngle;
 };
 
 STATIC_ASSERT(sizeof(daObj_Suisya_c) == 0x790);

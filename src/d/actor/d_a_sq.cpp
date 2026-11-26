@@ -99,11 +99,11 @@ static void sq_normal(sq_class* i_this) {
     switch (i_this->mMode) {
     case -1:
     case 0:
-        i_this->mTimer[0] = cM_rndF(120.0f) + 60.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(120.0f) + 60.0f);
         // no break
 
     case 1:
-        i_this->mTimer[1] = cM_rndF(30.0f) + 15.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(30.0f) + 15.0f);
         rnd = cM_rndF(8.0f);
         if (rnd < 2.0f) {
             anm = 0;
@@ -138,7 +138,7 @@ static void sq_normal(sq_class* i_this) {
         break;
 
     case 10:
-        i_this->mTimer[0] = cM_rndF(40.0f) + 20.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(40.0f) + 20.0f);
         anm_init(i_this, 7, 4.0f, 2, l_HIO.mRunAnmSpeed, -1);
         i_this->mMode++;
         // no break
@@ -196,7 +196,7 @@ static void sq_away(sq_class* i_this) {
                 i_this->mAction = sq_class::ACT_NORMAL;
                 i_this->mMode = 0;
             } else {
-                i_this->mTimer[0] = cM_rndF(20.0f) + 5.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 5.0f);
                 if (way_bg_check(i_this)) {
                     turn_set(i_this);
                 } else {
@@ -228,7 +228,7 @@ static void sq_carry(sq_class* i_this) {
 
     case 1:
         if (i_this->mTimer[1] == 0) {
-            i_this->mTimer[1] = cM_rndF(30.0f) + 15.0f;
+            i_this->mTimer[1] = (s16)(cM_rndF(30.0f) + 15.0f);
             anm_init(i_this, carry_wait_bck[(int)cM_rndF(2.999f)], 4.0f, 2, 1.0f, -1);
         }
         break;
@@ -345,7 +345,7 @@ static void action(sq_class* i_this) {
         vec1.y = 0.0f;
         vec1.z = i_this->speedF;
         MtxPosition(&vec1, &i_this->speed);
-        i_this->current.pos += i_this->speed;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
     } else {
         cMtx_YrotS(*calc_mtx, i_this->current.angle.y);
         vec1.x = 0.0f;
@@ -354,8 +354,8 @@ static void action(sq_class* i_this) {
         MtxPosition(&vec1, &vec2);
         i_this->speed.x = vec2.x;
         i_this->speed.z = vec2.z;
-        i_this->speed.y += i_this->gravity;
-        i_this->current.pos += i_this->speed;
+        i_this->speed.y += i_this->gravity * DELTA_TIME;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
         if (i_this->speed.y < -120.0f) {
             i_this->speed.y = -120.0f;
         }
@@ -374,7 +374,7 @@ static void action(sq_class* i_this) {
         vec1.z = -i_this->field_0x60c;
         cMtx_YrotS(*calc_mtx, i_this->field_0x610);
         MtxPosition(&vec1, &vec2);
-        i_this->current.pos += vec2;
+        i_this->current.pos += vec2 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x60c, 1.0f, 6.0f);
         i_this->speedF = 0.0f;
     }
@@ -419,16 +419,10 @@ static int daSq_Execute(sq_class* i_this) {
 
     i_this->mCounter++;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
-    if (i_this->mMessageTimer != 0) {
-        i_this->mMessageTimer--;
-    }
-    if (i_this->mRunCheckTimer != 0) {
-        i_this->mRunCheckTimer--;
-    }
+    i_this->mMessageTimer = countDown(i_this->mMessageTimer);
+    i_this->mRunCheckTimer = countDown(i_this->mRunCheckTimer);
 
     action(i_this);
 

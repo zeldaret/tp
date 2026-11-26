@@ -287,7 +287,7 @@ public:
     u32 checkEnemySearch() { return checkResetStateFlg0(RFLG0_ENEMY_SEARCH); }
     BOOL checkOriginalDemo() const { return field_0x16b8 == 3; }
     BOOL checkHorseDemoMode() { return field_0x16b8 != 0; }
-    s16 checkCowHit() const { return m_cowHit; }
+    BOOL checkCowHit() const { return m_cowHit != 0.0f; }
     s16 getCowHitAngle() const { return m_cowHitAngle; }
     u8 getRodeoPointCnt() const { return m_rodeoPointCnt; }
 
@@ -405,33 +405,33 @@ public:
     /* 0x16E8 */ s16 field_0x16e8;
     /* 0x16EA */ s16 field_0x16ea;
     /* 0x16EC */ s16 m_padStickAngleY;
-    /* 0x16EE */ s16 m_serviceWaitTimer;
+    /* 0x16EE */ f32 m_serviceWaitTimer;
     /* 0x16F0 */ s16 field_0x16f0;
     /* 0x16F2 */ s16 m_aimNeckAngleY;
-    /* 0x16F4 */ s16 m_btpFrame;
+    /* 0x16F4 */ f32 m_btpFrame;
     /* 0x16F6 */ u16 field_0x16f6;
-    /* 0x16F8 */ s16 m_lashAccelerationTime;
+    /* 0x16F8 */ f32 m_lashAccelerationTime;
     /* 0x16FA */ s16 field_0x16fa;
     /* 0x16FC */ s16 m_demoMoveAngle;
-    /* 0x16FE */ s16 m_lashRecoverTime;
+    /* 0x16FE */ f32 m_lashRecoverTime;
     /* 0x1700 */ s16 m_lashCnt;
     /* 0x1702 */ s16 field_0x1702;
-    /* 0x1704 */ s16 field_0x1704;
+    /* 0x1704 */ f32 field_0x1704;
     /* 0x1706 */ s16 m_cowHitAngle;
-    /* 0x1708 */ s16 m_cowHit;
+    /* 0x1708 */ f32 m_cowHit;
     /* 0x170A */ s16 field_0x170a;
-    /* 0x170C */ s16 field_0x170c;
+    /* 0x170C */ f32 field_0x170c;
     /* 0x170E */ s16 field_0x170e;
     /* 0x1710 */ s16 field_0x1710;
     /* 0x1712 */ s16 field_0x1712;
     /* 0x1714 */ s16 field_0x1714;
-    /* 0x1716 */ s16 m_callMoveTimer;
+    /* 0x1716 */ f32 m_callMoveTimer;
     /* 0x1718 */ s16 field_0x1718;
     /* 0x171A */ s16 field_0x171a;
     /* 0x171C */ s16 field_0x171c;
     /* 0x171E */ s16 field_0x171e;
     /* 0x1720 */ s16 field_0x1720;
-    /* 0x1722 */ s16 field_0x1722;
+    /* 0x1722 */ f32 field_0x1722;
     /* 0x1724 */ u8 field_0x1724[0x1728 - 0x1724];
     /* 0x1728 */ int field_0x1728;
     /* 0x172C */ int m_demoStaffId;

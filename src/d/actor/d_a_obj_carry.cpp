@@ -1811,7 +1811,7 @@ int daObjCarry_c::execute() {
     }
 
     field_0xd1c = speed;
-    field_0xd04++;
+    field_0xd04 = wrapAngle(field_0xd04 + DELTA_TIME);
 
     cc_damage_proc_call();
     mode_proc_call();
@@ -2469,7 +2469,7 @@ int daObjCarry_c::mode_proc_walk() {
                 }
 
                 cXyz sp1C(speedF * cM_ssin(current.angle.y), 0.0f, speedF * cM_scos(current.angle.y));
-                cXyz sp10(var_f31 * cM_ssin(temp_r26), 0.0f, var_f31 * cM_scos(temp_r26));
+                cXyz sp10(var_f31 * DELTA_TIME * cM_ssin(temp_r26), 0.0f, var_f31 * DELTA_TIME * cM_scos(temp_r26));
                 sp1C += sp10;
                 speedF = std::sqrt((sp1C.x * sp1C.x) + (sp1C.z * sp1C.z));
 
@@ -2494,9 +2494,9 @@ int daObjCarry_c::mode_proc_walk() {
         }
     }
 
-    speedF *= speed_scale;
+    speedF *= powf(speed_scale, DELTA_TIME);
     if (mType != TYPE_IRON_BALL && mStts.GetCCMoveP()->abs2XZ() > 0.010000001f) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
 
     fopAcM_posMoveF(this, mStts.GetCCMoveP());
@@ -2733,7 +2733,7 @@ void daObjCarry_c::mode_init_float() {
 }
 
 int daObjCarry_c::mode_proc_float() {
-    field_0xdc4++;
+    field_0xdc4 = wrapAngle(field_0xdc4 + DELTA_TIME);
     gravity = 0.0f;
 
     cXyz sp34;
@@ -2766,7 +2766,7 @@ int daObjCarry_c::mode_proc_float() {
 
     cXyz sp1C(current.pos);
     int temp_r27 = fopAcM_getWaterY(&current.pos, &sp1C.y);
-    f32 temp_f28 = field_0xdc8 * cM_ssin(field_0xdc4 * 1000);
+    f32 temp_f28 = field_0xdc8 * cM_ssin((int)(field_0xdc4 * 1000));
 
     if (temp_r27 != 0) {
         current.pos.y = sp1C.y - data().field_0x24;
@@ -2785,8 +2785,8 @@ int daObjCarry_c::mode_proc_float() {
     cLib_addCalc2(&field_0xd5c, var_f30, 0.03f, 100.0f);
     cLib_addCalc2(&field_0xd60, var_f29, 0.03f, 100.0f);
 
-    field_0xd64 = field_0xd5c * cM_ssin(field_0xdc4 * 1200);
-    field_0xd66 = field_0xd60 * cM_ssin(field_0xdc4 * 800);
+    field_0xd64 = field_0xd5c * cM_ssin((int)(field_0xdc4 * 1200));
+    field_0xd66 = field_0xd60 * cM_ssin((int)(field_0xdc4 * 800));
     shape_angle.x = field_0xd64;
     shape_angle.z = field_0xd66;
     return 1;
@@ -2845,7 +2845,7 @@ int daObjCarry_c::mode_proc_sink() {
     speed.y = cLib_minMaxLimit<f32>(speed.y, -15.0f - KREG_F(3), 13.0f + KREG_F(4));
 
     if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
 
     if (chkWaterLineIn()) {
@@ -2891,7 +2891,7 @@ int daObjCarry_c::mode_proc_yogan() {
     bool temp_r30 = mAcch.m_wtr.GetHeight() > 200.0f + current.pos.y;
     bool gnd_landing = mAcch.ChkGroundLanding();
 
-    speedF *= 0.65f;
+    speedF *= powf(0.65f, DELTA_TIME);
     fopAcM_posMoveF(this, NULL);
 
     if (temp_r30 || gnd_landing) {
@@ -3868,9 +3868,9 @@ void daObjCarry_c::calc_rot_axis_base(u8 param_0) {
 
     if (mCtrl == 0) {
         if (mAcch.ChkGroundHit()) {
-            mRotation = data().field_0x7c * (std::fabs(speedF) + std::fabs(speed.y));
+            mRotation = data().field_0x7c * (std::fabs(speedF) + std::fabs(speed.y)) * DELTA_TIME;
         } else {
-            mRotation = data().m_urnRotateFactor * (std::fabs(speedF) + std::fabs(speed.y));
+            mRotation = data().m_urnRotateFactor * (std::fabs(speedF) + std::fabs(speed.y)) * DELTA_TIME;
         }
 
         field_0xd4c.x = mRotAxis.x * cM_ssin(mRotation);
@@ -3952,7 +3952,7 @@ void daObjCarry_c::calc_rot_axis_kibako() {
         cXyz sp8 = current.pos - old.pos;
 
         if (mMode == MODE_DROP) {
-            ANGLE_ADD(mRotation, speedF * ((field_0xd70 * 0.5f) + data().m_urnRotateFactor));
+            ANGLE_ADD(mRotation, (int)(speedF * ((field_0xd70 * 0.5f) + data().m_urnRotateFactor) * DELTA_TIME));
         } else {
             mRotation = 0;
         }
@@ -3985,8 +3985,8 @@ void daObjCarry_c::calc_rot_axis_bokkuri() {
                 mDoMtx_stack_c::multVec(&mRotAxis, &mRotAxis);
             }
 
-            ANGLE_ADD(mRotation, ((0.5f * field_0xd70) + data().m_urnRotateFactor) *
-                                     (std::fabs(speedF) + std::fabs(speed.y)));
+            ANGLE_ADD(mRotation, (int)(((0.5f * field_0xd70) + data().m_urnRotateFactor) *
+                                     (std::fabs(speedF) + std::fabs(speed.y)) * DELTA_TIME));
         }
     } else if (mMode == MODE_WALK || mMode == MODE_WAIT) {
         mRotAxis = cXyz::Zero;
@@ -4132,9 +4132,9 @@ void daObjCarry_c::exec_proc_bokkuri() {
         cLib_chaseS(&field_0xd68, 300.0f * speedF, 100);
     }
 
-    field_0xd64 = field_0xd5c * cM_ssin(field_0xd04 * 2000);
-    field_0xd66 = field_0xd60 * cM_ssin(field_0xd04 * 2000);
-    field_0xd6a += field_0xd68;
+    field_0xd64 = field_0xd5c * cM_ssin((int)(field_0xd04 * 2000));
+    field_0xd66 = field_0xd60 * cM_ssin((int)(field_0xd04 * 2000));
+    field_0xd6a += (int)(field_0xd68 * DELTA_TIME);
 
     if (mMode != MODE_GROWTH) {
         f32 scale_target = data().scale;

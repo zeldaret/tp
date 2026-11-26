@@ -111,16 +111,16 @@ void daObjOnCloth_c::setNormalClothPos() {
 
     for (int i = 0; i < 3; i++, clothJoints_p++) {
         sp58 = *pos - clothJoints_p->field_0x0;
-        sp58.y += gravity;
+        sp58.y += gravity * DELTA_TIME;
 
-        if (cM_rnd() < 0.6f && cM_rnd() < 0.1f) {
+        if (cM_rnd() < 0.6f && cM_rnd() < 0.1f * DELTA_TIME) {
             clothJoints_p->field_0x18 += clothJoints_p->field_0x24 * fVar1;
         }
 
-        sp58 += clothJoints_p->field_0x18;
+        sp58 += clothJoints_p->field_0x18 * DELTA_TIME;
         sp58.normalizeZP();
         clothJoints_p->field_0x0 = *pos + (sp58 * attr().offset);
-        clothJoints_p->field_0x18 = (clothJoints_p->field_0x18 + (clothJoints_p->field_0xc - clothJoints_p->field_0x0)) * attr().speedRate;
+        clothJoints_p->field_0x18 = (clothJoints_p->field_0x18 + (clothJoints_p->field_0xc - clothJoints_p->field_0x0)) * attr().speedRate + clothJoints_p->field_0x18 * ((1.0f - DELTA_TIME) * (1.0f - attr().speedRate));
         clothJoints_p->field_0xc = clothJoints_p->field_0x0;
         pos = &clothJoints_p->field_0x0;
     }
@@ -162,17 +162,21 @@ void daObjOnCloth_c::checkPlayerMove() {
     ClothJoint_c* clothJoints_p = mClothJoints + 1;
 
     for (int i = 2; i > 0; i--, clothJoints_p--) {
-        clothJoints_p->field_0x18 += clothJoints_p->field_0x24 * (-fVar1 * attr().playerReactionCoeff);
+        clothJoints_p->field_0x18 += clothJoints_p->field_0x24 * (-fVar1 * attr().playerReactionCoeff * DELTA_TIME);
         fVar1 = fVar1 * attr().reflectReducePowCoeff;
     }
 
     f32* pfVar1 = &field_0x650[0];
     f32* pfVar2 = &field_0x650[1];
 
-    for (int i = 0; i < attr().delayedVibrationFrame - 1; i++) {
-        *pfVar1 = *pfVar2;
-        pfVar1++;
-        pfVar2++;
+    mDelayFrameTimer += DELTA_TIME;
+    if (mDelayFrameTimer >= 1.0f) {
+        mDelayFrameTimer -= 1.0f;
+        for (int i = 0; i < attr().delayedVibrationFrame - 1; i++) {
+            *pfVar1 = *pfVar2;
+            pfVar1++;
+            pfVar2++;
+        }
     }
 
     fVar1 = 0.0f;

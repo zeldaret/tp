@@ -115,7 +115,7 @@ void daObjLdy_c::setNormalClothPos() {
         } else {
             if (!windVector.isZero()) {
                 for (int i = 0; i < 3; i++) {
-                    if (cM_rnd() < 0.6f && cM_rnd() < 0.1f) {
+                    if (cM_rnd() < 0.6f && cM_rnd() < 0.1f * DELTA_TIME) {
                         joint->mPos3 += joint->mPos4 * windPower;
                     }
                     joint++;
@@ -129,11 +129,11 @@ void daObjLdy_c::setNormalClothPos() {
     cXyz* currentPosition = &fopAcM_GetPosition(this);
     for (i = 0; i < 3; i++) {
         adjustedPosition = *currentPosition - mJoint->mPos1;
-        adjustedPosition.y += gravity;
-        adjustedPosition += mJoint->mPos3;
+        adjustedPosition.y += gravity * DELTA_TIME;
+        adjustedPosition += mJoint->mPos3 * DELTA_TIME;
         adjustedPosition.normalizeZP();
         mJoint->mPos1 = *currentPosition + (adjustedPosition * mAttr.field_0xc);
-        mJoint->mPos3 = (mJoint->mPos3 + (mJoint->mPos2 - mJoint->mPos1)) * mAttr.field_0x14;
+        mJoint->mPos3 = (mJoint->mPos3 + (mJoint->mPos2 - mJoint->mPos1)) * mAttr.field_0x14 + mJoint->mPos3 * ((1.0f - DELTA_TIME) * (1.0f - mAttr.field_0x14));
         mJoint->mPos2 = mJoint->mPos1;
         currentPosition = &mJoint->mPos1;
         mJoint++;

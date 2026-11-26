@@ -78,14 +78,14 @@ public:
     /* 0x5EC */ mDoExt_btkAnm* mpBtk;
     /* 0x5F0 */ s8 mColor;
     /* 0x5F4 */ int mAnmID;
-    /* 0x5F8 */ s16 mCounter;
+    /* 0x5F8 */ f32 mCounter;
     /* 0x5FA */ s16 mAction;
     /* 0x5FC */ s16 mMode;
     /* 0x5FE */ s16 field_0x5fe;
     /* 0x600 */ u32 mShadowKey;
-    /* 0x604 */ s16 mTimers[4];
-    /* 0x60C */ s16 field_0x60c;
-    /* 0x60E */ s16 field_0x60e;
+    /* 0x604 */ f32 mTimers[4];
+    /* 0x60C */ f32 field_0x60c;
+    /* 0x60E */ f32 field_0x60e;
     /* 0x610 */ f32 field_0x610;
     /* 0x614 */ s16 field_0x614;
     /* 0x616 */ s16 field_0x616;
@@ -106,7 +106,7 @@ public:
     /* 0x84C */ dCcD_Stts mCcStts;
     /* 0x888 */ dCcD_Sph mCcSph;
     /* 0x9C0 */ dCcU_AtInfo mAtInfo;
-    /* 0x9E4 */ s8 field_0x9e4;
+    /* 0x9E4 */ f32 field_0x9e4;
     /* 0x9E6 */ s16 field_0x9e6;
     /* 0x9E8 */ f32 field_0x9e8;
     /* 0x9EC */ s16 field_0x9ec;

@@ -39,7 +39,7 @@ void daObjKazeNeko_c::setBaseMtx() {
     cMtx_copy(mDoMtx_stack_c::get(), mMtx);
     if (field_0x738 == 0) {
         mDoMtx_stack_c::transM(0.0f, attr().field_0x1c, 0.0f);
-        mDoMtx_stack_c::YrotM(field_0x748);
+        mDoMtx_stack_c::YrotM((s16)field_0x748);
         for (int i = 0; i < 4; i++) {
             mDoMtx_stack_c::YrotM(0x4000);
             mArmModels[i]->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -99,7 +99,7 @@ static f32 dummyFloat2() {
 }
 
 void daObjKazeNeko_c::getFirstVec(cXyz* param_1, int param_2) {
-    s16 sVar4 = field_0x748 + (param_2 << 14);
+    s16 sVar4 = (int)field_0x748 + (param_2 << 14);
     param_1->set((attr().field_0x20 * cM_ssin(sVar4)), 30.0f, attr().field_0x20 * cM_scos(sVar4));
 }
 
@@ -155,7 +155,7 @@ static int daObjKazeNeko_Draw(daObjKazeNeko_c* i_this) {
 inline int daObjKazeNeko_c::execute() {
     if (field_0x738 == 0) {
         field_0x73c = attr().field_0x08 * dKyw_get_wind_pow();
-        field_0x748 = field_0x748 + field_0x73c + field_0x740;
+        field_0x748 = wrapAngle(field_0x748 + (field_0x73c + field_0x740) * DELTA_TIME);
         cLib_chaseF(&field_0x740, 0.0f, attr().field_0x10);
         Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_CAT_VANE_ROLL, &field_0x72c, 0, 0, 1.0f, 1.0f, -1.0f,
                                       -1.0f, 0);

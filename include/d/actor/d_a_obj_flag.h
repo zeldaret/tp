@@ -16,7 +16,7 @@ public:
     csXyz mJoint1;
     csXyz mJoint2;
     csXyz mJoint3;
-    s16 mRv;
+    f32 mRv;
 };
 
 /**
@@ -37,10 +37,10 @@ private:
     /* 0x5d0 */ cXyz mPos;
     /* 0x5dc */ f32 field_0x5dc;
     /* 0x5e0 */ s16 field_0x5e0;
-    /* 0x5e2 */ s16 field_0x5e2;
-    /* 0x5e4 */ s16 field_0x5e4;
-    /* 0x5e6 */ s16 field_0x5e6;
-    /* 0x5e8 */ s16 field_0x5e8;
+    /* 0x5e2 */ f32 field_0x5e2;
+    /* 0x5e4 */ f32 field_0x5e4;
+    /* 0x5e6 */ f32 field_0x5e6;
+    /* 0x5e8 */ f32 field_0x5e8;
     /* 0x5ea */ u8 field_0x568[0x5ec - 0x5ea];
 
 public:

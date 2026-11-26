@@ -470,8 +470,8 @@ void daObjStone_c::mode_proc_call() {
             fopAcM_seStart(this, Z2SE_OBJ_CMN_ROCK_PUT_WTR, 0);
         }
     }
-    if (field_0x094d != 0) {
-        field_0x094d--;
+    if (field_0x094d != 0.0f) {
+        field_0x094d = countDown(field_0x094d);
     } else {
         if (field_0x0907 != 2) {
             f32 dVar16 = fabs(current.pos.y - mLastPosY);
@@ -502,7 +502,7 @@ void daObjStone_c::init_modePutWait() {
 }
 
 void daObjStone_c::modePutWait() {
-    mMode++;
+    mMode += DELTA_TIME;
 }
 
 void daObjStone_c::init_modeWait() {
@@ -514,8 +514,8 @@ void daObjStone_c::init_modeWait() {
 }
 
 void daObjStone_c::modeWait() {
-    mMode++;
-    speedF *= 0.95f;
+    mMode += DELTA_TIME;
+    speedF *= powf(0.95f, DELTA_TIME);
 
     fopAcM_posMoveF(this, mStatus.GetCCMoveP());
     cLib_chaseF(&mInitialOffsetY, l_put_offsetY[mStoneType], 8.0f);
@@ -536,7 +536,7 @@ void daObjStone_c::init_modeDrop() {
 
 void daObjStone_c::modeDrop() {
     cXyz pos2, pos;
-    mMode++;
+    mMode += DELTA_TIME;
     mChkObj.OnLineCheck();
 
     if (mIsInWater != 0) {
@@ -549,9 +549,10 @@ void daObjStone_c::modeDrop() {
         pos2.z = speedF * cM_scos(current.angle.y);
 
         pos = pos2;
-        pos.x = -pos.x * l_water_resist[mStoneType];
-        pos.y = -pos.y * l_water_resist[mStoneType];
-        pos.z = -pos.z * l_water_resist[mStoneType];
+        f32 resist = 1.0f - powf(1.0f - l_water_resist[mStoneType], DELTA_TIME);
+        pos.x = -pos.x * resist;
+        pos.y = -pos.y * resist;
+        pos.z = -pos.z * resist;
 
         pos2 += pos;
         speedF = sqrtf(pos2.x * pos2.x + pos2.z * pos2.z);
@@ -584,25 +585,25 @@ void daObjStone_c::init_modeCarry() {
 }
 
 void daObjStone_c::modeCarry() {
-    mMode++;
+    mMode += DELTA_TIME;
 
-    if (mMode == 8 && mStoneType == OBJ_STONE_TYPE_SMALL) {
+    if (mMode >= 8 && mMode - DELTA_TIME < 8 && mStoneType == OBJ_STONE_TYPE_SMALL) {
         mInitialOffsetY = l_r[mStoneType];
         set_carry_eff();
     }
 
-    if (mMode == 17 && mStoneType == OBJ_STONE_TYPE_BIG) {
+    if (mMode >= 17 && mMode - DELTA_TIME < 17 && mStoneType == OBJ_STONE_TYPE_BIG) {
         mInitialOffsetY = l_r[mStoneType];
         set_carry_eff();
     }
 
     if (field_0x0908 == 0) {
         if (mStoneType == OBJ_STONE_TYPE_BIG) {
-            if (mMode == 21) {
+            if (mMode >= 21 && mMode - DELTA_TIME < 21) {
                 createItem();
                 field_0x0908 = 1;
             }
-        } else if (mMode == 14) {
+        } else if (mMode >= 14 && mMode - DELTA_TIME < 14) {
             createItem();
             field_0x0908 = 1;
         }
@@ -612,7 +613,7 @@ void daObjStone_c::modeCarry() {
         (mStoneType == OBJ_STONE_TYPE_BIG && mMode > 17))
     {
         f32 frame_rate = daPy_getLinkPlayerActorClass()->getBaseAnimeFrameRate() * 0.25f;
-        mDoMtx_quatSlerp(&field_0x0930, &ZeroQuat, &field_0x0930, frame_rate);
+        mDoMtx_quatSlerp(&field_0x0930, &ZeroQuat, &field_0x0930, 1.0f - powf(1.0f - frame_rate, DELTA_TIME));
     }
 
     if (!fopAcM_checkCarryNow(this)) {
@@ -656,14 +657,14 @@ void daObjStone_c::init_modeWalk() {
 }
 
 void daObjStone_c::modeWalk() {
-    mMode++;
+    mMode += DELTA_TIME;
     if (field_0x0908 == 0) {
         if (mStoneType == OBJ_STONE_TYPE_BIG) {
-            if (mMode == 4) {
+            if (mMode >= 4 && mMode - DELTA_TIME < 4) {
                 createItem();
                 field_0x0908 = 1;
             }
-        } else if (mMode == 7) {
+        } else if (mMode >= 7 && mMode - DELTA_TIME < 7) {
             createItem();
             field_0x0908 = 1;
         }
@@ -675,9 +676,10 @@ void daObjStone_c::modeWalk() {
         local_b0.y = speed.y;
         local_b0.z = speedF * cM_scos(current.angle.y);
         local_bc = local_b0;
-        local_bc.x = -local_bc.x * l_water_walk_resist[mStoneType];
-        local_bc.y = -local_bc.y * l_water_walk_resist[mStoneType];
-        local_bc.z = -local_bc.z * l_water_walk_resist[mStoneType];
+        f32 resist = 1.0f - powf(1.0f - l_water_walk_resist[mStoneType], DELTA_TIME);
+        local_bc.x = -local_bc.x * resist;
+        local_bc.y = -local_bc.y * resist;
+        local_bc.z = -local_bc.z * resist;
         local_b0 += local_bc;
         speedF = std::sqrt(local_b0.x * local_b0.x + local_b0.z * local_b0.z);
         speed.y = local_b0.y;
@@ -709,16 +711,16 @@ void daObjStone_c::modeWalk() {
             }
             cXyz local_ec((speedF * cM_ssin(current.angle.y)), 0.0f,
                          speedF * cM_scos(current.angle.y));
-            cXyz cStack_f8((dVar12 * cM_ssin(sVar9)), 0.0f, dVar12 * cM_scos(sVar9));
+            cXyz cStack_f8((dVar12 * DELTA_TIME * cM_ssin(sVar9)), 0.0f, dVar12 * DELTA_TIME * cM_scos(sVar9));
             local_ec += cStack_f8;
             speedF =
                 std::sqrt(local_ec.x * local_ec.x + local_ec.z * local_ec.z);
             current.angle.y = cM_atan2s(local_ec.x, local_ec.z);
         }
     }
-    speedF *= dVar14;
+    speedF *= powf(dVar14, DELTA_TIME);
     if (mStatus.GetCCMoveP()->abs2XZ() > 0.01000000070780516f) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
     if (speedF < 0.5f) {
         speedF = 0;
@@ -772,14 +774,14 @@ void daObjStone_c::modeYogan() {
     bool pos_check = height > pos_y;
     bool gnd_landing = mChkObj.ChkGroundLanding();
 
-    speedF *= 0.65f;
+    speedF *= powf(0.65f, DELTA_TIME);
     fopAcM_posMoveF(this, 0);
 
     if (pos_check || gnd_landing) {
         fopAcM_delete(this);
     }
 
-    mMode++;
+    mMode += DELTA_TIME;
 }
 
 const static u16 l_eff_id[3] = {
@@ -824,7 +826,7 @@ void daObjStone_c::init_modeBreak() {
 }
 
 void daObjStone_c::modeBreak() {
-    mMode++;
+    mMode += DELTA_TIME;
     fopAcM_delete(this);
 }
 
@@ -901,7 +903,7 @@ void daObjStone_c::calcRotBaseMtx(s16* param_1) {
         if (mChkObj.ChkWaterIn()) {
             sVar7 *= 0.5f;
         }
-        field_0x091c = sVar7 * (dVar9 + dVar10);
+        field_0x091c = sVar7 * (dVar9 + dVar10) * DELTA_TIME;
         field_0x0920.x = field_0x0910.x * cM_ssin(field_0x091c);
         field_0x0920.y = field_0x0910.y * cM_ssin(field_0x091c);
         field_0x0920.z = field_0x0910.z * cM_ssin(field_0x091c);

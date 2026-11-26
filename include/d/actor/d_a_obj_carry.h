@@ -329,7 +329,7 @@ public:
     /* 0xCF4 */ cXyz mRotAxis;
     /* 0xD00 */ s16 mRotation;
     /* 0xD02 */ u8 field_0xD02[0xD04 - 0xD02];
-    /* 0xD04 */ s16 field_0xd04;
+    /* 0xD04 */ f32 field_0xd04;
     /* 0xD08 */ cXyz field_0xd08;
     /* 0xD14 */ u8 field_0xd14;
     /* 0xD15 */ bool mInitParams;
@@ -383,7 +383,7 @@ public:
     /* 0xDBB */ u8 mCarryHookOK;
     /* 0xDBC */ u8 mRecover;
     /* 0xDBD */ u8 field_0xDBD[0xDC4 - 0xDBD];
-    /* 0xDC4 */ int field_0xdc4;
+    /* 0xDC4 */ f32 field_0xdc4;
     /* 0xDC8 */ f32 field_0xdc8;
     /* 0xDCC */ f32 field_0xdcc;
     /* 0xDD0 */ fopAc_ac_c* mpCannonActor;

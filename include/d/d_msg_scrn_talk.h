@@ -42,7 +42,7 @@ struct dMsgScrnTalk_c : public dMsgScrnBase_c {
     /* 0x0F4 */ f32 field_0xf4;
     /* 0x0F8 */ f32 field_0xf8[150];
     /* 0x350 */ f32 field_0x350[3];
-    /* 0x35C */ s16 field_0x35c[150];
+    /* 0x35C */ f32 field_0x35c[150];
     /* 0x488 */ u8 field_0x488;
 };
 

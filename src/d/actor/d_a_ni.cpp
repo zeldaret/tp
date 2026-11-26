@@ -307,7 +307,7 @@ static void ni_normal(ni_class* i_this) {
     f32 move_speed = 0.0f;
     switch (i_this->mMode) {
     case 0:
-        i_this->mTimers[0] = cM_rndF(70) + 50.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(70) + 50.0f);
         anm_init(i_this, BCK_WAIT1, 3.0f, J3DFrameCtrl::EMode_LOOP, move_speed);
         i_this->mMode++;
         break;
@@ -327,7 +327,7 @@ static void ni_normal(ni_class* i_this) {
                 i_this->mMoveAngle = cM_atan2s(sp50.x, sp50.z);
             }
 
-            i_this->mTimers[0] = cM_rndF(60) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(60) + 30.0f);
             anm_init(i_this, BCK_WALK_A, 5.0f, J3DFrameCtrl::EMode_LOOP, l_HIO.mMotionSpeed);
         }
         break;
@@ -366,7 +366,7 @@ static void ni_normal(ni_class* i_this) {
     s8 var_r29 = false;
     i_this->mTargetActorID = -1;
 
-    if (!(i_this->mCounter & 31)) {
+    if (crossedEvery(i_this->mCounter, 32.0f)) {
         fopAc_ac_c* target = search_test(i_this);
         if (target != NULL) {
             sp50 = target->current.pos - a_this->current.pos;
@@ -506,7 +506,7 @@ static void ni_swim(ni_class* i_this) {
             sp48.z += cM_rndFX(500);
 
             i_this->mMoveAngle = cM_atan2s(sp48.x, sp48.z);
-            i_this->mTimers[0] = cM_rndF(60) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(60) + 30.0f);
         }
 
         i_this->mMode++;
@@ -527,7 +527,7 @@ static void ni_swim(ni_class* i_this) {
 
             anm_init(i_this, BCK_MOGAKU, 1.0f, 2, 1.0f);
             i_this->field_0x60c = 10;
-            i_this->mTimers[2] = cM_rndF(10) + 5.0f;
+            i_this->mTimers[2] = (s16)(cM_rndF(10) + 5.0f);
 
             i_this->mSound.startSound(Z2SE_CHICKEN_CRY, 0, -1);
             hane_set(i_this, 5.0f, 25.0f);
@@ -536,7 +536,7 @@ static void ni_swim(ni_class* i_this) {
         break;
     case 3:
         move_speed = 2.0f;
-        i_this->current.angle.z = cM_ssin(i_this->mCounter * 9000) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
 
         if (i_this->mTimers[2] == 0) {
             i_this->mMode = 1;
@@ -589,7 +589,7 @@ static int ni_carry(ni_class* i_this) {
             var_f1 = 2500.0f;
         }
 
-        a_this->current.angle.z = var_f1 * cM_ssin(i_this->mCounter * 9000);
+        a_this->current.angle.z = var_f1 * cM_ssin((s16)(int)(i_this->mCounter * 9000.0f));
     }
 
     if (!fopAcM_checkCarryNow(a_this)) {
@@ -725,14 +725,14 @@ static void ni_damage(ni_class* i_this) {
         anm_init(i_this, BCK_WALK_B, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode++;
 
-        i_this->mTimers[0] = cM_rndF(20.0f) + 40.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(20.0f) + 40.0f);
         i_this->mTimers[1] = 10;
         i_this->current.angle.y = i_this->mAngleToPlayer + 0x8000;
         // fallthrough
     case 1:
         if (i_this->mTimers[1] == 0) {
             i_this->mMoveAngle = i_this->current.angle.y + (s16)cM_rndFX(10000.0f);
-            i_this->mTimers[1] = cM_rndF(15.0f) + 5.0f;
+            i_this->mTimers[1] = (s16)(cM_rndF(15.0f) + 5.0f);
 
             if (cM_rndF(1.0f) < 0.35f) {
                 i_this->speed.y = cM_rndF(15.0f) + 15.0f;
@@ -777,7 +777,7 @@ static void ni_windspin(ni_class* i_this) {
         i_this->mBoomerangMoveMaxStep = 0.0f;
         // fallthrough
     case 1:
-        i_this->current.angle.y -= 0x2200;
+        ANGLE_ADD(i_this->current.angle.y, (int)(-0x2200 * DELTA_TIME));
         i_this->shape_angle.y = i_this->current.angle.y;
         break;
     }
@@ -858,7 +858,7 @@ static int ni_demo0(ni_class* i_this) {
             cLib_addCalc2(&i_this->current.pos.y, i_this->field_0x5c0.y, 0.1f, 5.0f);
             cLib_addCalc2(&i_this->current.pos.z, i_this->field_0x5c0.z, 0.1f, 5.0f);
 
-            if (i_this->mTimers[1] == 1) {
+            if (reachedThisTick(i_this->mTimers[1], 1.0f)) {
                 anm_init(i_this, BCK_WAIT1, 3.0f, J3DFrameCtrl::EMode_LOOP, 0.0f);
             }
         } else {
@@ -1027,7 +1027,7 @@ static int ni_play(ni_class* i_this) {
         break;
     case 30:
         var_r30 = 1;
-        i_this->current.angle.z = cM_ssin(i_this->mCounter * 9000) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
 
         if (i_this->field_0x60c == 0) {
             i_this->mMode = 1;
@@ -1116,7 +1116,7 @@ static int ni_play(ni_class* i_this) {
         i_this->field_0x560 = 0;
 
         if (i_this->field_0x60c == 0) {
-            i_this->field_0x60c = cM_rndF(10.0f) + 5.0f;
+            i_this->field_0x60c = (s16)(cM_rndF(10.0f) + 5.0f);
             i_this->mMode = 30;
             anm_init(i_this, BCK_MOGAKU, 1.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mSound.startSound(Z2SE_CHICKEN_CRY, 0, -1);
@@ -1505,7 +1505,7 @@ static void action(ni_class* i_this) {
     a_this->shape_angle.z = a_this->current.angle.z;
 
     if (i_this->mAcch.ChkWallHit()) {
-        a_this->speedF *= 0.5f;
+        a_this->speedF *= powf(0.5f, DELTA_TIME);
         i_this->field_0x610 = 0.0f;
     }
 
@@ -1530,9 +1530,9 @@ static void action(ni_class* i_this) {
 
         i_this->speed.x = sp154.x;
         i_this->speed.z = sp154.z;
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
 
-        a_this->speed.y += a_this->gravity;
+        a_this->speed.y += a_this->gravity * DELTA_TIME;
         if (a_this->speed.y < -80.0f) {
             a_this->speed.y = -80.0f;
         }
@@ -1547,7 +1547,7 @@ static void action(ni_class* i_this) {
         sp148.z = a_this->speedF;
 
         MtxPosition(&sp148, &sp154);
-        a_this->current.pos += sp154;
+        a_this->current.pos += sp154 * DELTA_TIME;
 
         sp148 = i_this->field_0x5c0 - i_this->mDemoInitPos;
         f32 var_f31 = sp148.abs();
@@ -1598,7 +1598,7 @@ static void action(ni_class* i_this) {
         }
     }
 
-    if (!(i_this->mCounter & 3)) {
+    if (crossedEvery(i_this->mCounter, 4.0f)) {
         if (cM_rndF(1.0f) < 0.3f) {
             i_this->field_0x620 = cM_rndFX(5000.0f);
         }
@@ -1634,7 +1634,7 @@ static void action(ni_class* i_this) {
         if (var_r24 != 0) {
             i_this->field_0x9ee[i] =
                 j_a[i] + (j_w[i] * (0.5f * a_this->speedF *
-                                    cM_ssin(i_this->mCounter * 0x1000 + (s32)-(i * 0x4000))));
+                                    cM_ssin((s16)((int)(i_this->mCounter * 0x1000) + (s32)-(i * 0x4000)))));
         } else {
             i_this->field_0x9ee[i] = 0;
         }
@@ -1642,7 +1642,7 @@ static void action(ni_class* i_this) {
 
     if (var_r24 != 0) {
         i_this->field_0x9ec =
-            (a_this->speedF * (cM_ssin(i_this->mCounter * 0x1000) * 800.0f)) * 0.5f;
+            (a_this->speedF * (cM_ssin((s16)(int)(i_this->mCounter * 0x1000)) * 800.0f)) * 0.5f;
 
         cXyz hamon_pos(a_this->current.pos);
         hamon_pos.y = i_this->mSplGroundH;
@@ -1743,26 +1743,16 @@ static int daNi_Execute(ni_class* i_this) {
     cXyz sp30(0.0f, 0.0f, 0.0f);
     cXyz eno_pos;
 
-    i_this->mCounter++;
+    i_this->mCounter = wrapAngle(i_this->mCounter + DELTA_TIME);
     i_this->field_0xa50 = 0;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x60c != 0) {
-        i_this->field_0x60c--;
-    }
-
-    if (i_this->field_0x60e != 0) {
-        i_this->field_0x60e--;
-    }
-
-    if (i_this->field_0x9e4 != 0) {
-        i_this->field_0x9e4--;
-    }
+    i_this->field_0x60c = countDown(i_this->field_0x60c);
+    i_this->field_0x60e = countDown(i_this->field_0x60e);
+    i_this->field_0x9e4 = countDown(i_this->field_0x9e4);
 
     action(i_this);
 
@@ -1961,7 +1951,7 @@ static int daNi_Create(fopAc_ac_c* i_this) {
         }
 
         i_this->attention_info.distances[fopAc_attn_CARRY_e] = 7;
-        a_this->mCounter = cM_rndF(0x10000);
+        a_this->mCounter = wrapAngle((int)cM_rndF(0x10000));
 
         cXyz sp34(i_this->current.pos);
         sp34.y += 50.0f;

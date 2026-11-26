@@ -47,9 +47,9 @@ public:
     /* 0x5F8 */ s16 mAction;
     /* 0x5FA */ s16 mMode;
     /* 0x5FC */ u32 mShadowKey;
-    /* 0x600 */ s16 mTimer[4];
-    /* 0x608 */ s16 mMessageTimer;
-    /* 0x60A */ s16 mRunCheckTimer;
+    /* 0x600 */ f32 mTimer[4];
+    /* 0x608 */ f32 mMessageTimer;
+    /* 0x60A */ f32 mRunCheckTimer;
     /* 0x60C */ f32 field_0x60c;
     /* 0x610 */ s16 field_0x610;
     /* 0x612 */ csXyz field_0x612;

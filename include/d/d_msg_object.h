@@ -282,7 +282,7 @@ public:
     /* 0x164 */ u16 mNodeIdx;
     /* 0x166 */ u16 field_0x166;
     /* 0x168 */ u16 field_0x168;
-    /* 0x16A */ s16 field_0x16a;
+    /* 0x16A */ f32 field_0x16a;
     /* 0x16C */ s16 field_0x16c;
     /* 0x16E */ s16 field_0x16e;
     /* 0x170 */ s16 mNowTalkFlowNo;
@@ -292,7 +292,7 @@ public:
     /* 0x178 */ u16 field_0x178;
     /* 0x17A */ s16 mNowTotalPrice;
     /* 0x17C */ s16 mNowTotalPayment;
-    /* 0x17E */ s16 field_0x17e;
+    /* 0x17E */ f32 field_0x17e;
     /* 0x180 */ u16 mPortalMessageID;
     /* 0x182 */ u16 mBombMessageID[3];
     /* 0x188 */ u16 mLetterNameID;

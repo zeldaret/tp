@@ -67,7 +67,7 @@ private:
     /* 0x0906 */ u8 mStoneType;                 // 0: small rock, 1: big rock
     /* 0x0907 */ u8 field_0x0907;
     /* 0x0908 */ u8 field_0x0908;
-    /* 0x090C */ u32 mMode; // maybe a better name for this
+    /* 0x090C */ f32 mMode; // maybe a better name for this
     /* 0x0910 */ cXyz field_0x0910;
     /* 0x091C */ s16 field_0x091c;
     /* 0x091E */ u8 field_0x091E[0x0920 - 0x091E];
@@ -77,7 +77,7 @@ private:
     /* 0x0944 */ f32 mLastPosY; 
     /* 0x0948 */ f32 mLastSpeedY; // maybe a better name for this
     /* 0x094C */ u8 field_0x094c;
-    /* 0x094D */ u8 field_0x094d;
+    /* 0x094D */ f32 field_0x094d;
     /* 0x094E */ bool mIsInWater;
     /* 0x094F */ u8 field_0x094f;
     /* 0x0950 */ u8 field_0x0950;

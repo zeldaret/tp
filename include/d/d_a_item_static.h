@@ -123,18 +123,18 @@ public:
     /* 0x930 */ cXyz mItemScale;
     /* 0x93C */ int mSwitchNo;
     /* 0x940 */ u16 field_0x940;
-    /* 0x942 */ s16 mWaitTimer;
-    /* 0x944 */ s16 mDisappearTimer;
-    /* 0x946 */ s16 mSimpleExistTimer;
+    /* 0x942 */ f32 mWaitTimer;
+    /* 0x944 */ f32 mDisappearTimer;
+    /* 0x946 */ f32 mSimpleExistTimer;
     /* 0x948 */ u8 mFlag;
     /* 0x949 */ u8 mMode;
     /* 0x94A */ u8 mStatus;
     /* 0x94B */ u8 field_0x94b;
     /* 0x94C */ u32 m_item_id;
     /* 0x950 */ cXyz field_0x950;
-    /* 0x95C */ u8 mSwOnWaitTimer;
+    /* 0x95C */ f32 mSwOnWaitTimer;
     /* 0x95D */ bool field_0x95d;
-    /* 0x95E */ u8 mBoomWindTgTimer;
+    /* 0x95E */ f32 mBoomWindTgTimer;
     /* 0x95F */ u8 field_0x95f;
     /* 0x960 */ daPy_boomerangMove_c mBoomerangMove;
     /* 0x96C */ cXyz mLastPos;
@@ -144,7 +144,7 @@ public:
     /* 0x9B8 */ u32 field_0x9b8;
     /* 0x9BC */ u8 field_0x9bc[4];
     /* 0x9C0 */ u8 field_0x9c0;
-    /* 0x9C1 */ u8 field_0x9c1;
+    /* 0x9C1 */ f32 field_0x9c1;
 };  // Size: 0x9C4
 
 #endif /* D_A_D_A_ITEM_STATIC_H */

@@ -1435,7 +1435,7 @@ void dMeter2Draw_c::drawPikari(f32 i_posX, f32 i_posY, f32* i_framep, f32 i_scal
 #if PLATFORM_PC
         cr::interp::restoreDrawState(i_framep, sizeof(*i_framep));
 #endif
-        *i_framep += param_8;
+        *i_framep += param_8 * DELTA_TIME;
         if (*i_framep > var_f31) {
             if (param_9 == 1 || param_9 == 2 || param_9 == 3) {
                 *i_framep = 18.0f;

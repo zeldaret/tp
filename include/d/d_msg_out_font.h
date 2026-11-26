@@ -59,7 +59,7 @@ private:
     /* 0x1A8 */ f32 mAlphaRatio;
     /* 0x1AC */ f32 field_0x1ac;
     /* 0x1B0 */ f32 field_0x1b0;
-    /* 0x1B4 */ s16 field_0x1b4[70];
+    /* 0x1B4 */ f32 field_0x1b4[70];
     /* 0x240 */ bool field_0x240;
     /* 0x241 */ u8 mRupeeColor;
     /* 0x242 */ u8 field_0x242;

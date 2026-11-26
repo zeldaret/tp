@@ -33,7 +33,7 @@ public:
     /* 0x2C */ f32 field_0x2c;
     /* 0x30 */ csXyz mRotation;
     /* 0x36 */ s16 field_0x36;
-    /* 0x38 */ s16 field_0x38;
+    /* 0x38 */ f32 field_0x38;
     /* 0x3A */ s8 field_0x3a;
 };
 

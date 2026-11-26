@@ -165,7 +165,7 @@ public:
     void setGoldWolfMapType(u8 i_mapType) { mGoldWolfMapType = i_mapType; }
     dMeter2_c* getMeterClass() { return mMeterClass; }
     u8 getMiniGameItemSetFlag() { return mMiniGameItemSetFlag; }
-    s16 getMsgKeyWaitTimer() { return mMsgKeyWaitTimer; }
+    s16 getMsgKeyWaitTimer() { return (s16)mMsgKeyWaitTimer; }
     u8 getGameOverType() { return mGameOverType; }
     void setGameOverType(u8 i_gameoverType) { mGameOverType = i_gameoverType; }
     void setMsgKeyWaitTimer(s16 i_waitTimer) { mMsgKeyWaitTimer = i_waitTimer; }
@@ -245,7 +245,7 @@ public:
     /* 0x88 */ s32 mMsgTimeMs;
     /* 0x8C */ s32 mMeterString;
     /* 0x90 */ u32 mTempBits;
-    /* 0x94 */ s16 mMsgKeyWaitTimer;
+    /* 0x94 */ f32 mMsgKeyWaitTimer;
     /* 0x96 */ s16 mHorseLifeCount;
     /* 0x98 */ u16 unk_0x98;
     /* 0x9A */ u16 mHotSpringTimer[4];

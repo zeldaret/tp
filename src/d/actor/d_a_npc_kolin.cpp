@@ -1191,10 +1191,15 @@ void daNpc_Kolin_c::calcFollowSpeedAndAngle(fopAc_ac_c* actor, int param_2, int 
 
         if (mMotionSeqMngr.getNo() == MOT_RUN) {
             cLib_chaseF(&speedF, mpHIO->m.run_speed, 0.5f);
-        } else if (mFootLOffset.y < mFootROffset.y) {
-            speedF = (mFootLOffset - mOldFootLOffset).absXZ();
         } else {
-            speedF = (mFootROffset - mOldFootROffset).absXZ();
+            if (mFootLOffset.y < mFootROffset.y) {
+                speedF = (mFootLOffset - mOldFootLOffset).absXZ();
+            } else {
+                speedF = (mFootROffset - mOldFootROffset).absXZ();
+            }
+            if (DELTA_TIME > 0.0f) {
+                speedF /= DELTA_TIME;
+            }
         }
     } else if (mMotionSeqMngr.getNo() == MOT_RUN) {
         cLib_chaseF(&speedF, 0.0f, 1.0f);

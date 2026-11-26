@@ -135,7 +135,7 @@ int daItemBase_c::DrawBase() {
 }
 
 void daItemBase_c::RotateYBase() {
-    ANGLE_ADD(shape_angle.y, 0xFFFF / getData().mRotateYSpeed);
+    ANGLE_ADD(shape_angle.y, (int)((0xFFFF / getData().mRotateYSpeed) * DELTA_TIME));
 }
 
 void daItemBase_c::setListStart() {

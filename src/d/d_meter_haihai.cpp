@@ -288,7 +288,7 @@ void dMeterHaihai_c::updateHaihaiInterp(f32 i_alpha) {
     const f32 back = 1.0f - i_alpha;
 
     if (checkPlayAnime(1) && mpCursorBck != NULL) {
-        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBCKAnimSpeed : g_drawHIO.mScrollArrowBCKAnimSpeed;
+        const f32 speed = (mType == 4 ? g_drawHIO.mWiiLockArrowBCKAnimSpeed : g_drawHIO.mScrollArrowBCKAnimSpeed) * DELTA_TIME;
         mpCursorBck->setFrame(mBckFrame >= speed ? mBckFrame - speed * back : mBckFrame);
         mpHaihaiScreen->search(MULTI_CHAR('n_anim'))->setAnimation(mpCursorBck);
         mpHaihaiScreen->search(MULTI_CHAR('n_anim'))->animationTransform();
@@ -296,14 +296,14 @@ void dMeterHaihai_c::updateHaihaiInterp(f32 i_alpha) {
     }
 
     if (checkPlayAnime(2) && mpCursorBtk != NULL) {
-        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBTKAnimSpeed : g_drawHIO.mScrollArrowBTKAnimSpeed;
+        const f32 speed = (mType == 4 ? g_drawHIO.mWiiLockArrowBTKAnimSpeed : g_drawHIO.mScrollArrowBTKAnimSpeed) * DELTA_TIME;
         mpCursorBtk->setFrame(mBtkFrame >= speed ? mBtkFrame - speed * back : mBtkFrame);
         mpHaihaiScreen->search(MULTI_CHAR('yaji00'))->setAnimation(mpCursorBtk);
         mpHaihaiScreen->search(MULTI_CHAR('yaji01'))->setAnimation(mpCursorBtk);
     }
 
     if (checkPlayAnime(0) && mpCursorBpk != NULL) {
-        const f32 speed = mType == 4 ? g_drawHIO.mWiiLockArrowBPKAnimSpeed : g_drawHIO.mScrollArrowBPKAnimSpeed;
+        const f32 speed = (mType == 4 ? g_drawHIO.mWiiLockArrowBPKAnimSpeed : g_drawHIO.mScrollArrowBPKAnimSpeed) * DELTA_TIME;
         mpCursorBpk->setFrame(mBpkFrame >= speed ? mBpkFrame - speed * back : mBpkFrame);
         mpHaihaiScreen->search(MULTI_CHAR('npc_l1'))->setAnimation(mpCursorBpk);
         mpHaihaiScreen->search(MULTI_CHAR('yaji_l'))->setAnimation(mpCursorBpk);
@@ -318,9 +318,9 @@ void dMeterHaihai_c::playBckAnime(J2DAnmTransformKey* i_bck) {
     if (checkPlayAnime(1)) {
         if (i_bck != NULL) {
             if (mType == 4) {
-                mBckFrame += g_drawHIO.mWiiLockArrowBCKAnimSpeed;
+                mBckFrame += g_drawHIO.mWiiLockArrowBCKAnimSpeed * DELTA_TIME;
             } else {
-                mBckFrame += g_drawHIO.mScrollArrowBCKAnimSpeed;
+                mBckFrame += g_drawHIO.mScrollArrowBCKAnimSpeed * DELTA_TIME;
             }
 
             if (mBckFrame >= i_bck->getFrameMax()) {
@@ -341,9 +341,9 @@ void dMeterHaihai_c::playBtkAnime(J2DAnmTextureSRTKey* i_btk) {
     if (checkPlayAnime(2)) {
         if (i_btk != NULL) {
             if (mType == 4) {
-                mBtkFrame += g_drawHIO.mWiiLockArrowBTKAnimSpeed;
+                mBtkFrame += g_drawHIO.mWiiLockArrowBTKAnimSpeed * DELTA_TIME;
             } else {
-                mBtkFrame += g_drawHIO.mScrollArrowBTKAnimSpeed;
+                mBtkFrame += g_drawHIO.mScrollArrowBTKAnimSpeed * DELTA_TIME;
             }
 
             if (mBtkFrame >= i_btk->getFrameMax()) {
@@ -363,9 +363,9 @@ void dMeterHaihai_c::playBpkAnime(J2DAnmColor* i_bpk) {
     if (checkPlayAnime(0)) {
         if (i_bpk != NULL) {
             if (mType == 4) {
-                mBpkFrame += g_drawHIO.mWiiLockArrowBPKAnimSpeed;
+                mBpkFrame += g_drawHIO.mWiiLockArrowBPKAnimSpeed * DELTA_TIME;
             } else {
-                mBpkFrame += g_drawHIO.mScrollArrowBPKAnimSpeed;
+                mBpkFrame += g_drawHIO.mScrollArrowBPKAnimSpeed * DELTA_TIME;
             }
 
             if (mBpkFrame >= i_bpk->getFrameMax()) {

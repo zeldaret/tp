@@ -11,8 +11,8 @@
 #include "cr/interp/interp.hpp"
 #include <math.h>
 
-static void setBlendAnimeInterp(J2DPicture* i_pic, s16 i_frame, f32 i_lag) {
-    f32 f = fmodf((f32)i_frame - i_lag + 40.0f, 20.0f);
+static void setBlendAnimeInterp(J2DPicture* i_pic, f32 i_frame, f32 i_lag) {
+    f32 f = fmodf(i_frame - i_lag + 40.0f, 20.0f);
     f32 t = f < 10.0f ? f / 10.0f : (f - 10.0f) / 10.0f;
     f32 v = t * t;
     if (f < 10.0f) {
@@ -325,11 +325,11 @@ void COutFont_c::setAlphaRatio(f32 i_ratio) {
 }
 
 void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param_3) {
-    s16 sp256[70];
+    f32 sp256[70];
 
 #if PLATFORM_PC
     const bool advance = !cr::interp::isReplayDraw();
-    const f32 lag = 1.0f - cr::interp::drawAlpha();
+    const f32 lag = (1.0f - cr::interp::drawAlpha()) * DELTA_TIME;
 #else
     const bool advance = true;
 #endif
@@ -425,10 +425,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 }
                 case 9:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 80) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 80.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -448,10 +448,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 14:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 20) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 20.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -462,10 +462,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 15:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 20) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 20.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -476,10 +476,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 16:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 20) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 20.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -490,10 +490,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 17:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 20) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 20.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -504,10 +504,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 18:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 40) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 40.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -523,10 +523,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 19:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 40) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 40.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -562,9 +562,9 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 21:
                 case 22:
                     if (advance) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
                         if (field_0x1b4[type] >= 28) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 28.0f;
                         }
                     }
 
@@ -579,7 +579,7 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 25:  // some issues in here, 2020
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 18) {
                             field_0x1b4[type] -= 18;
@@ -670,10 +670,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 67:
                 case 68:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 40) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 40.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -693,10 +693,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                 case 59:
                 case 60:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 40) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 40.0f;
                         }
                         setBlendAnime(mpPane[type], field_0x1b4[type]);
                     }
@@ -707,10 +707,10 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
                     break;
                 case 62:
                     if (advance && sp256[type] == field_0x1b4[type]) {
-                        field_0x1b4[type]++;
+                        field_0x1b4[type] += drawDelta();
 
                         if (field_0x1b4[type] >= 10) {
-                            field_0x1b4[type] = 0;
+                            field_0x1b4[type] -= 10.0f;
                         }
 
                         if (field_0x1b4[type] < 5) {
