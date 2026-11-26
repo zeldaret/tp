@@ -582,6 +582,13 @@ const std::vector<MenuItem>& rootItems() {
                     .valuePtr = &Config::game.ui_form_factor.value,
                     .target = MenuTarget::Creact}},
             }},
+            MenuCategory{"Updates", {
+                MenuOption{{
+                    .label = "Check For Updates",
+                    .description = "Look for a new version when the game starts",
+                    .boolPtr = &Config::updater.auto_check.value,
+                    .target = MenuTarget::Creact}},
+            }},
         }},
         MenuOption{{
             .label = "Back To Title",
