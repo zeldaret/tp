@@ -12,6 +12,7 @@ export enum ERoute {
   Settings = "settings",
   PauseSettings = "pauseSettings",
   Mods = "mods",
+  Updates = "updates",
   Game = "game",
 }
 

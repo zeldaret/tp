@@ -37,6 +37,12 @@ const moreLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Back, label: "Close" },
 ];
 
+const returnIndexes: Readonly<Partial<Record<ERoute, number>>> = {
+  [ERoute.PauseSettings]: pauseSettingsIndex,
+  [ERoute.Mods]: pauseModsIndex,
+  [ERoute.Updates]: pauseMoreIndex,
+};
+
 export function Pause() {
   const bridge = useAppBridge();
   const router = useRouter();
@@ -45,7 +51,7 @@ export function Pause() {
   const ui = useUiScale();
   const layout = pauseLayout(ui, pauseMainItems.length, pauseMoreItems.length);
 
-  const returnIndex = router.from === ERoute.PauseSettings ? pauseSettingsIndex : router.from === ERoute.Mods ? pauseModsIndex : 0;
+  const returnIndex = (router.from && returnIndexes[router.from]) ?? 0;
   const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: returnIndex });
   const [moreOpen, setMoreOpen] = useState(false);
   const [mapLoaderOpen, setMapLoaderOpen] = useState(false);
@@ -129,6 +135,10 @@ export function Pause() {
       case EPauseItem.Settings:
         sound.click();
         router.replace(ERoute.PauseSettings);
+        return;
+      case EPauseItem.Updates:
+        sound.click();
+        router.replace(ERoute.Updates);
         return;
       default:
         notReady(entry);

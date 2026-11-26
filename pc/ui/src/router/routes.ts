@@ -11,6 +11,7 @@ import { Saves } from "@/screens/saves/Saves";
 import { Settings } from "@/screens/settings/Settings";
 import { Setup } from "@/screens/setup/Setup";
 import { StudioSplash } from "@/screens/studioSplash/StudioSplash";
+import { Updates } from "@/screens/updates/Updates";
 
 export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Rainfall, screen: RainfallSplash },
@@ -21,6 +22,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Saves, screen: Saves },
   { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Mods, screen: ModsPacks },
+  { route: ERoute.Updates, screen: Updates },
   { route: ERoute.Title, screen: PressStart },
   { route: ERoute.Pause, screen: Pause },
   { route: ERoute.PauseSettings, screen: PauseSettings },
