@@ -153,7 +153,9 @@ void dOvlpFd3_c::execFadeOut() {
 
 #if PLATFORM_PC
     if ((field_0x11e & 0x80) != 0) {
-        mDoAud_setFadeOutStart(0);
+        if (mTimer < 0.0f) {
+            mDoAud_setFadeOutStart(0);
+        }
         mTimer = 0;
     }
 #endif

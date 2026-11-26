@@ -456,7 +456,7 @@ static void npc_ne_wait(npc_ne_class* i_this) {
                     anm_init(i_this, npc_ne_class::ANM_SIT_B, 20.0f, 0, 1.0f);
                 }
             }
-            i_this->mTimers[0] = cM_rndF(200.0f) + 500.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(200.0f) + 500.0f);
             i_this->mMode = 2;
             break;
 
@@ -492,7 +492,7 @@ static void npc_ne_wait(npc_ne_class* i_this) {
                 i_this->mAnmSpeed = cM_rndF(0.1f) + 0.5f;
                 anm_init(i_this, npc_ne_class::ANM_WAIT, 3.0f, 2, i_this->mAnmSpeed);
                 i_this->mMode++;
-                i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
             }
             break;
 
@@ -501,14 +501,14 @@ static void npc_ne_wait(npc_ne_class* i_this) {
             if (angle_diff < 0x800 && angle_diff > -0x800) {
                 i_this->mMode = 0;
             }
-            if (i_this->mTimers[0] == 1) {
+            if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
                 i_this->mAnmSpeed = 1.0f;
                 anm_init(i_this, npc_ne_class::ANM_SIT_B, 20.0f, 0, i_this->mAnmSpeed);
             }
             break;
         }
 
-        if (!(i_this->mCounter & 0xf) && !other_bg_check(_this, player) &&
+        if (crossedEvery(i_this->mCounter, 16.0f) && !other_bg_check(_this, player) &&
             (!i_this->mNoFollow || i_this->mDistToTarget < 350.0f))
         {
             i_this->mAction = npc_ne_class::ACT_AWAY;
@@ -544,8 +544,8 @@ static void npc_ne_away(npc_ne_class* i_this) {
     case 1:
         max_angle_step = 0x200;
         if (i_this->mTimers[3] == 0) {
-            i_this->mTimers[3] = cM_rndF(40.0f) + 40.0f;
-            i_this->mLookNoMoveTimer = cM_rndF(20.0f) + 20.0f;
+            i_this->mTimers[3] = (s16)(cM_rndF(40.0f) + 40.0f);
+            i_this->mLookNoMoveTimer = (s16)(cM_rndF(20.0f) + 20.0f);
         }
         cLib_addCalc2(&i_this->mAnmSpeed, 2.0f, 1.0f, 0.05f);
         cLib_addCalc2(&i_this->speedF, i_this->mAnmSpeed * l_HIO.mWalkSpeed,
@@ -566,10 +566,10 @@ static void npc_ne_away(npc_ne_class* i_this) {
             i_this->mSound.startSound(Z2SE_CAT_CRY_ANNOY, 0, -1);
         } else {
             if (i_this->mTimers[1] == 0) {
-                if (i_this->mCounter & 1) {
+                if (crossedEvery(i_this->mCounter - 1.0f, 2.0f)) {
                     ivar4 = way_bg_check(i_this, 0);
                 }
-                if (ivar4 || i_this->mAcch.ChkWallHit() || !(i_this->mCounter & 0x1f)) {
+                if (ivar4 || i_this->mAcch.ChkWallHit() || crossedEvery(i_this->mCounter, 32.0f)) {
                     i_this->mTargetAngleY =
                         i_this->mAngleToPlayer + 0x8000 + (s16)cM_rndFX(3000.0f);
                     way_check(i_this, i_this->mTargetAngleY);
@@ -591,7 +591,7 @@ static void npc_ne_away(npc_ne_class* i_this) {
                       1.0f, l_HIO.mWalkSpeed * 0.2f);
         if (i_this->mTimers[1] == 0) {
             if (way_bg_check(i_this, 0) >= 2) {
-                i_this->mTimers[1] = cM_rndF(20.0f) + 30.0f;
+                i_this->mTimers[1] = (s16)(cM_rndF(20.0f) + 30.0f);
                 i_this->mTargetAngleY = i_this->shape_angle.y + 0x8000 + (s16)cM_rndFX(5000.0f);
             }
             max_angle_step = 0x200;
@@ -604,7 +604,7 @@ static void npc_ne_away(npc_ne_class* i_this) {
             i_this->mAnmSpeed = cM_rndF(0.1f) + 0.5f;
             anm_init(i_this, npc_ne_class::ANM_WAIT, 3.0f, 2, i_this->mAnmSpeed);
             i_this->mMode = 2;
-            i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
         }
         break;
 
@@ -616,22 +616,22 @@ static void npc_ne_away(npc_ne_class* i_this) {
 
     case 6:
         if (i_this->mTimers[3] == 0) {
-            i_this->mTimers[3] = cM_rndF(20.0f) + 20.0f;
-            i_this->mLookNoMoveTimer = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimers[3] = (s16)(cM_rndF(20.0f) + 20.0f);
+            i_this->mLookNoMoveTimer = (s16)(cM_rndF(10.0f) + 10.0f);
         }
         cLib_addCalc2(&i_this->mAnmSpeed, 1.5f, 1.0f, 0.1f);
         cLib_addCalc2(&i_this->speedF, i_this->mAnmSpeed * l_HIO.mRunSpeed,
                       1.0f, l_HIO.mRunSpeed * 0.5f);
-        if (i_this->mCounter & 1) {
+        if (crossedEvery(i_this->mCounter - 1.0f, 2.0f)) {
             ivar4 = way_bg_check(i_this, 0);
         }
-        if (ivar4 || i_this->mAcch.ChkWallHit() || !(i_this->mCounter & 0xf)) {
+        if (ivar4 || i_this->mAcch.ChkWallHit() || crossedEvery(i_this->mCounter, 16.0f)) {
             i_this->mTargetAngleY = i_this->mAngleToPlayer + 0x8000 + (s16)cM_rndFX(4000.0f);
             way_check(i_this, i_this->mTargetAngleY);
         }
         if (i_this->mTimers[0] == 0) {
             ANGLE_ADD(i_this->mTargetAngleY, cM_rndFX(4000.0f));
-            i_this->mTimers[0] = cM_rndF(25.0f) + 20.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(25.0f) + 20.0f);
         }
         if (i_this->mDistToTarget > 400.0f && i_this->mTimers[2] == 0) {
             i_this->mAction = npc_ne_class::ACT_WAIT;
@@ -642,7 +642,8 @@ static void npc_ne_away(npc_ne_class* i_this) {
 
     s16 prev_angle = i_this->current.angle.y;
     cLib_addCalcAngleS2(&i_this->current.angle.y, i_this->mTargetAngleY, 4, max_angle_step);
-    f32 ang_z = i_this->speedF * (i_this->current.angle.y - prev_angle) * -0.5f;
+    f32 turn = DELTA_TIME > 0.0f ? (i_this->current.angle.y - prev_angle) / DELTA_TIME : 0.0f;
+    f32 ang_z = i_this->speedF * turn * -0.5f;
     if (ang_z > 4000.0f) {
         ang_z = 4000.0f;
     } else if (ang_z < -4000.0f) {
@@ -651,7 +652,7 @@ static void npc_ne_away(npc_ne_class* i_this) {
     i_this->current.angle.z = ang_z;
 
     if (max_angle_step >= 0x400) {
-        f32 ang_y = i_this->speedF * (i_this->current.angle.y - prev_angle) * 0.1f;
+        f32 ang_y = i_this->speedF * turn * 0.1f;
         if (ang_y > 5000.0f) {
             ang_y = 5000.0f;
         } else if (ang_y < -5000.0f) {
@@ -758,7 +759,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
                     cLib_addCalc2(&i_this->mAnmSpeed, 1.0f, 1.0f, 0.05f);
                     cLib_addCalc0(&_this->speedF, 1.0f, 2.5f);
                     if (_this->speedF < 4.0f) {
-                        i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
+                        i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
                         i_this->mMode = 2;
                         i_this->mTimers[1] = 30;
                     }
@@ -808,7 +809,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
                     if (i_this->mTimers[2] == 0 && i_this->mTimers[1] == 0
                                     && angle_diff < 0x4000 && angle_diff > -0x4000
                                     && way_bg_check(i_this, 0x8000) == 0) {
-                        i_this->mTimers[2] = cM_rndF(7.0f) + 15.0f;
+                        i_this->mTimers[2] = (s16)(cM_rndF(7.0f) + 15.0f);
                         anm_init(i_this, npc_ne_class::ANM_WALK, 3.0f, 2, -3.0f);
                         i_this->mAnmSpeed = -3.0f;
                     }
@@ -817,7 +818,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
                 }
 
                 if (i_this->mTimers[2] != 0) {
-                    if (i_this->mTimers[2] == 1) {
+                    if (reachedThisTick(i_this->mTimers[2], 1.0f)) {
                         i_this->mAnmSpeed = cM_rndF(0.1f) + 0.5f;
                         anm_init(i_this, npc_ne_class::ANM_WAIT, 5.0f, 2, i_this->mAnmSpeed);
                     }
@@ -827,7 +828,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
                     cLib_addCalc0(&_this->speedF, 1.0f, 1.0f);
                 }
 
-                if (i_this->mTimers[0] == 1) {
+                if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
                     i_this->mAnmSpeed = 1.0f;
                     anm_init(i_this, npc_ne_class::ANM_SIT_A, 20.0f, 0, i_this->mAnmSpeed);
                 }
@@ -868,10 +869,10 @@ static void npc_ne_tame(npc_ne_class* i_this) {
                 cLib_addCalc2(&_this->speedF, i_this->mAnmSpeed * l_HIO.mRunSpeed,
                               1.0f, 0.5f * l_HIO.mRunSpeed);
 
-                if (i_this->mCounter & 1) {
+                if (crossedEvery(i_this->mCounter - 1.0f, 2.0f)) {
                     ivar7 = way_bg_check(i_this, 0);
                 }
-                if (ivar7 != 0 || i_this->mAcch.ChkWallHit() || !(i_this->mCounter & 0xf))
+                if (ivar7 != 0 || i_this->mAcch.ChkWallHit() || crossedEvery(i_this->mCounter, 16.0f))
                 {
                     i_this->mTargetAngleY =
                         i_this->mAngleToPlayer + 0x8000 + (s16)cM_rndFX(4000.0f);
@@ -937,7 +938,8 @@ static void npc_ne_tame(npc_ne_class* i_this) {
 
         s16 prev_angle_y = _this->current.angle.y;
         cLib_addCalcAngleS2(&_this->current.angle.y, i_this->mTargetAngleY, 4, angle_max_step);
-        f32 angle = _this->speedF * (_this->current.angle.y - prev_angle_y) * -0.5f;
+        f32 turn = DELTA_TIME > 0.0f ? (_this->current.angle.y - prev_angle_y) / DELTA_TIME : 0.0f;
+        f32 angle = _this->speedF * turn * -0.5f;
         if (angle > 4000.0f) {
             angle = 4000.0f;
         } else if (angle < -4000.0f) {
@@ -946,7 +948,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
         _this->current.angle.z = angle;
 
         if (angle_max_step > 0x600) {
-            angle = _this->speedF * (_this->current.angle.y - prev_angle_y) * 0.1f;
+            angle = _this->speedF * turn * 0.1f;
             if (angle > 5000.0f) {
                 angle = 5000.0f;
             } else if (angle < -5000.0f) {
@@ -965,7 +967,7 @@ static void npc_ne_tame(npc_ne_class* i_this) {
             }
         }
 
-        if ((i_this->mCounter & 0x1f) == 0xf && other_bg_check(_this, player)) {
+        if (crossedEvery(i_this->mCounter - 15.0f, 32.0f) && other_bg_check(_this, player)) {
             i_this->mAction = npc_ne_class::ACT_WAIT;
             i_this->mMode = 0;
         }
@@ -1028,8 +1030,8 @@ static void npc_ne_bird(npc_ne_class* i_this) {
             if (i_this->speedF < 1.0f) {
                 i_this->mAnmSpeed = cM_rndF(0.1f) + 0.5f;
                 anm_init(i_this, npc_ne_class::ANM_WAIT, 5.0f, 2, i_this->mAnmSpeed);
-                i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
-                i_this->mTimers[1] = cM_rndF(20.0f) + 3.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
+                i_this->mTimers[1] = (s16)(cM_rndF(20.0f) + 3.0f);
                 i_this->mMode = 2;
             }
         } else if (i_this->mDistToTarget > 500.0f) {
@@ -1057,11 +1059,11 @@ static void npc_ne_bird(npc_ne_class* i_this) {
         if (i_this->mDistToTarget > 250.0f) {
             i_this->mMode = 0;
         }
-        if (i_this->mTimers[1] == 1 && cM_rndF(1.0f) < 0.75f) {
+        if (reachedThisTick(i_this->mTimers[1], 1.0f) && cM_rndF(1.0f) < 0.75f) {
             i_this->mAction = npc_ne_class::ACT_JUMP;
             i_this->mMode = 0;
         }
-        if (i_this->mTimers[0] == 1) {
+        if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
             i_this->mAnmSpeed = 1.0f;
             anm_init(i_this, npc_ne_class::ANM_SIT_A, 20.0f, 0, i_this->mAnmSpeed);
         }
@@ -1138,8 +1140,8 @@ static void npc_ne_ball(npc_ne_class* i_this) {
                 } else {
                     i_this->mAnmSpeed = cM_rndF(0.1f) + 0.5f;
                     anm_init(i_this, npc_ne_class::ANM_WAIT, 5.0f, 2, i_this->mAnmSpeed);
-                    i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
-                    i_this->mTimers[1] = cM_rndF(20.0f) + 3.0f;
+                    i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
+                    i_this->mTimers[1] = (s16)(cM_rndF(20.0f) + 3.0f);
                     i_this->mMode = 2;
                 }
             }
@@ -1166,7 +1168,7 @@ static void npc_ne_ball(npc_ne_class* i_this) {
         if (i_this->mDistToTarget > 100.0f) {
             i_this->mMode = 0;
         }
-        if (i_this->mTimers[1] == 1) {
+        if (reachedThisTick(i_this->mTimers[1], 1.0f)) {
             i_this->mAction = npc_ne_class::ACT_S_JUMP;
             i_this->mMode = 0;
         }
@@ -1252,8 +1254,8 @@ static void npc_ne_pathwalk(npc_ne_class* i_this) {
         if (i_this->mDistToTarget < 300.0f) {
             target_speed = 3.0f;
             if (i_this->mTimers[3] == 0) {
-                i_this->mTimers[3] = cM_rndF(40.0f) + 40.0f;
-                i_this->mLookNoMoveTimer = cM_rndF(20.0f) + 20.0f;
+                i_this->mTimers[3] = (s16)(cM_rndF(40.0f) + 40.0f);
+                i_this->mLookNoMoveTimer = (s16)(cM_rndF(20.0f) + 20.0f);
             }
         } else {
             target_speed = 1.5f;
@@ -1387,11 +1389,11 @@ static void npc_ne_roof(npc_ne_class* i_this) {
     case 0:
         anm_init(i_this, npc_ne_class::ANM_WAIT, 5.0f, 2, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[0] = cM_rndF(100.0f) + 200.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
         break;
 
     case 1:
-        if (i_this->mTimers[0] == 1) {
+        if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
             anm_init(i_this, npc_ne_class::ANM_SIT_B, 20.0f, 0, 1.0f);
         }
         if (i_this->mDistToTarget < 500.0f) {
@@ -1503,7 +1505,7 @@ static BOOL npc_ne_home(npc_ne_class* i_this) {
             }
         }
         if (i_this->mAcch.ChkWallHit()) {
-            i_this->mTimers[0] += 2;
+            i_this->mTimers[0] += 2.0f * DELTA_TIME;
         }
         if (i_this->mTimers[0] > 30) {
             i_this->mAction = npc_ne_class::ACT_TAME;
@@ -1554,7 +1556,7 @@ static BOOL npc_ne_home(npc_ne_class* i_this) {
         // fallthrough
 
     case 11:
-        i_this->mNeckAngleY = cM_ssin(g_Counter.mTimer * 5000) * 500.0f;
+        i_this->mNeckAngleY = cM_ssin((s16)timerPhase(5000.0f)) * 500.0f;
         if (i_this->mTimers[0] == 0 && i_this->mpMorf->isStop()) {
             anm_init(i_this, npc_ne_class::ANM_JUMP_LOOP, 2.0f, 0, 1.0f);
             i_this->mSound.startSound(Z2SE_CAT_CRY_ATTACK_D, 0, -1);
@@ -1625,7 +1627,7 @@ static BOOL npc_ne_home(npc_ne_class* i_this) {
             }
         }
         if (i_this->mAcch.ChkWallHit()) {
-            i_this->mTimers[0] += 2;
+            i_this->mTimers[0] += 2.0f * DELTA_TIME;
         }
         if (i_this->mTimers[0] > 30) {
             i_this->mDemoMode = 99;
@@ -1649,8 +1651,9 @@ static BOOL npc_ne_home(npc_ne_class* i_this) {
     s16 prev_ang_y = i_this->current.angle.y;
     cLib_addCalcAngleS2(&i_this->current.angle.y, i_this->mTargetAngleY, 2, i_this->mAngleYStep);
     cLib_addCalc2(&i_this->mAngleYStep, 5000.0f, 1.0f, 200.0f);
+    f32 turn = DELTA_TIME > 0.0f ? (i_this->current.angle.y - prev_ang_y) / DELTA_TIME : 0.0f;
 
-    f32 ang_z = i_this->speedF * (i_this->current.angle.y - prev_ang_y) * -0.5f;
+    f32 ang_z = i_this->speedF * turn * -0.5f;
     if (ang_z > 4000.0f) {
         ang_z = 4000.0f;
     } else if (ang_z < -4000.0f) {
@@ -1659,7 +1662,7 @@ static BOOL npc_ne_home(npc_ne_class* i_this) {
     i_this->current.angle.z = ang_z;
 
     if (i_this->mAngleYStep > 1000.0f) {
-        f32 ang_y = i_this->speedF * (i_this->current.angle.y - prev_ang_y) * 0.1f;
+        f32 ang_y = i_this->speedF * turn * 0.1f;
         if (ang_y > 5000.0f) {
             ang_y = 5000.0f;
         } else if (ang_y < -5000.0f) {
@@ -1803,7 +1806,7 @@ static void npc_ne_swim(npc_ne_class* i_this) {
             i_this->mSound.startSound(Z2SE_CAT_SWIM, 0, -1);
         }
         max_angle_step = 0x100;
-        if ((i_this->mCounter & 0x3f) == 0) {
+        if (crossedEvery(i_this->mCounter, 64.0f)) {
             search_ground_1(i_this);
         }
         cXyz delta = i_this->mTargetPos - i_this->current.pos;
@@ -1854,7 +1857,7 @@ static void npc_ne_outswim(npc_ne_class* i_this) {
         cLib_addCalc2(&i_this->current.pos.y, i_this->mTargetPos.y, 1.0f, 5.0f);
         cLib_addCalc2(&i_this->current.pos.z, i_this->mTargetPos.z, 1.0f, 5.0f);
         delta = i_this->current.pos - i_this->mTargetPos;
-        if (i_this->mTimers[0] == 1) {
+        if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
             anm_init(i_this, npc_ne_class::ANM_JUMP_END, 3.0f, 0, 1.0f);
         }
         if (delta.abs() < 1.0f) {
@@ -2413,17 +2416,18 @@ static void action(npc_ne_class* i_this) {
     MtxPosition(&vec1, &vec2);
     _this->speed.x = vec2.x;
     _this->speed.z = vec2.z;
-    _this->speed.y += _this->gravity;
-    _this->current.pos += _this->speed;
+    _this->speed.y += _this->gravity * DELTA_TIME;
+    _this->current.pos += _this->speed * DELTA_TIME;
     if (_this->speed.y < -120.0f) {
         _this->speed.y = -120.0f;
     }
     if (!fopAcM_checkCarryNow(_this) && i_this->mAction != npc_ne_class::ACT_PATH_WALK) {
         cXyz* cc_move = i_this->mStts.GetCCMoveP();
         if (cc_move != NULL) {
-            _this->current.pos.x += cc_move->x * 0.1f;
-            _this->current.pos.y += cc_move->y * 0.1f;
-            _this->current.pos.z += cc_move->z * 0.1f;
+            f32 push = 1.0f - powf(0.9f, DELTA_TIME);
+            _this->current.pos.x += cc_move->x * push;
+            _this->current.pos.y += cc_move->y * push;
+            _this->current.pos.z += cc_move->z * push;
         }
     }
 
@@ -2433,7 +2437,7 @@ static void action(npc_ne_class* i_this) {
         vec1.z = -i_this->field_0x65c;
         mDoMtx_YrotS(*calc_mtx, i_this->field_0x660);
         MtxPosition(&vec1, &vec2);
-        _this->current.pos += vec2;
+        _this->current.pos += vec2 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x65c, 1.0f, 6.0f);
         _this->speedF = 0.0f;
     }
@@ -2499,20 +2503,20 @@ static void action(npc_ne_class* i_this) {
         if (water_check(i_this, 5.0f) != 1) {
             i_this->mAction = npc_ne_class::ACT_AWAY;
             i_this->mMode = 5;
-            i_this->mTimers[2] = cM_rndF(5.0f) + 10.0f;
+            i_this->mTimers[2] = (s16)(cM_rndF(5.0f) + 10.0f);
             i_this->mTimers[3] = 30;
             i_this->mTargetAngleY = _this->shape_angle.y;
-            i_this->mTimers[0] = cM_rndF(5.0f) + 10.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(5.0f) + 10.0f);
             i_this->mTimers[1] = 20;
         }
     }
 
     if (i_this->mLookNoMoveTimer != 0) {
-        i_this->mLookNoMoveTimer--;
+        i_this->mLookNoMoveTimer = countDown(i_this->mLookNoMoveTimer);
         i_this->mLookMode = npc_ne_class::LOOK_NONE;
     }
     if (i_this->mLookDownTimer != 0) {
-        i_this->mLookDownTimer--;
+        i_this->mLookDownTimer = countDown(i_this->mLookDownTimer);
         i_this->mLookMode = npc_ne_class::LOOK_TARGET;
         mDoMtx_YrotS(*calc_mtx, _this->current.angle.y);
         vec1.set(0.0f, -30.0f, 50.0f);
@@ -2520,7 +2524,7 @@ static void action(npc_ne_class* i_this) {
         i_this->mLookTarget += _this->current.pos;
     }
     if (i_this->mLookUpTimer != 0) {
-        i_this->mLookUpTimer--;
+        i_this->mLookUpTimer = countDown(i_this->mLookUpTimer);
         i_this->mLookMode = npc_ne_class::LOOK_TARGET;
         mDoMtx_YrotS(*calc_mtx, _this->current.angle.y);
         vec1.set(0.0f, 30.0f, 50.0f);
@@ -2530,7 +2534,7 @@ static void action(npc_ne_class* i_this) {
 
     if (i_this->mBackboneAngleY < 0x800 && i_this->mBackboneAngleY > -0x800
                                     && i_this->mLookMode != npc_ne_class::LOOK_FORWARD) {
-        if ((i_this->mCounter & 0xf) == 0 || i_this->mLookMode <= npc_ne_class::LOOK_TARGET) {
+        if (crossedEvery(i_this->mCounter, 16.0f) || i_this->mLookMode <= npc_ne_class::LOOK_TARGET) {
             if (i_this->mLookMode == npc_ne_class::LOOK_TARGET) {
                 vec1 = i_this->mLookTarget - i_this->current.pos;
             } else {
@@ -2567,9 +2571,9 @@ static void action(npc_ne_class* i_this) {
 
     if (fabsf(player->speedF) < 2.0f) {
         if (i_this->mHeadBobTimer != 0) {
-            i_this->mHeadBobTimer--;
+            i_this->mHeadBobTimer = countDown(i_this->mHeadBobTimer);
             if (i_this->mHeadBobTimer == 0) {
-                i_this->mHeadBobTimer = cM_rndF(20.0f) + 20.0f;
+                i_this->mHeadBobTimer = (s16)(cM_rndF(20.0f) + 20.0f);
                 if (cM_rndF(1.0f) < 0.5f) {
                     i_this->mHeadBobTargetAngleY = cM_rndFX(1500.0f);
                 }
@@ -2581,12 +2585,12 @@ static void action(npc_ne_class* i_this) {
     } else {
         i_this->mHeadBobTargetAngleX = 0;
         i_this->mHeadBobTargetAngleY = 0;
-        i_this->mHeadBobTimer = cM_rndF(40.0f) + 40.0f;
+        i_this->mHeadBobTimer = (s16)(cM_rndF(40.0f) + 40.0f);
     }
 
     for (int i = 0; i < 2; i++) {
         i_this->mTailSwayAngle[i] =
-            i_this->mTailSway * cM_ssin(i_this->mCounter * 2000 + i * -22000);
+            i_this->mTailSway * cM_ssin((s16)((int)(i_this->mCounter * 2000.0f) + i * -22000));
     }
     cLib_addCalc2(&i_this->mTailSway, i_this->mTailSwayTarget, 0.1f, 100.0f);
     i_this->mTailSwayTarget = 0.0f;
@@ -2613,11 +2617,11 @@ static void action(npc_ne_class* i_this) {
         i_this->mBtpTimer = 60;
     } else {
         if (i_this->mBtpTimer == 0) {
-            i_this->mBtpTimer = cM_rndF(100.0f) + 30.0f;
+            i_this->mBtpTimer = (s16)(cM_rndF(100.0f) + 30.0f);
         } else {
-            i_this->mBtpTimer--;
+            i_this->mBtpTimer = countDown(i_this->mBtpTimer);
             if (i_this->mBtpTimer <= 5) {
-                i_this->mBtpFrame = 5 - i_this->mBtpTimer;
+                i_this->mBtpFrame = (s16)(5.0f - i_this->mBtpTimer);
             } else {
                 i_this->mBtpFrame = 0;
             }
@@ -2631,7 +2635,7 @@ static void demo_camera(npc_ne_class* i_this) {
     camera_process_class* camera = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
 
     if (i_this->mDemoTimer != 0) {
-        i_this->mDemoTimer--;
+        i_this->mDemoTimer = countDown(i_this->mDemoTimer);
     }
 
     dBgS_LinChk lin_chk;
@@ -2640,6 +2644,7 @@ static void demo_camera(npc_ne_class* i_this) {
     cXyz vec, eye, center;
     BOOL bvar1 = false;
     BOOL bird_check = false;
+    bool demo_start = false;
 
     switch (i_this->mDemoMode) {
     case 0:
@@ -2694,7 +2699,7 @@ static void demo_camera(npc_ne_class* i_this) {
 #endif
         }
 
-        if (i_this->mDemoCounter == 12) {
+        if (i_this->mDemoCounter >= 12 && i_this->mDemoCounter - DELTA_TIME < 12) {
             fopAc_ac_c* door = fopAcM_SearchByName(fpcNm_OBJ_NDOOR_e);
             if (door != NULL) {
                 door->field_0x567 = 10;
@@ -2706,7 +2711,7 @@ static void demo_camera(npc_ne_class* i_this) {
 
         cLib_addCalc2(&i_this->mCameraFovY, 35.0f, 0.1f, 0.33f);
 
-        if (i_this->field_0xcc0 && i_this->mDemoCounter == 52) {
+        if (i_this->field_0xcc0 && i_this->mDemoCounter >= 52 && i_this->mDemoCounter - DELTA_TIME < 52) {
             Z2GetAudioMgr()->seStart(Z2SE_READ_RIDDLE_B, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
         }
 
@@ -2725,6 +2730,7 @@ static void demo_camera(npc_ne_class* i_this) {
         camera->mCamera.Stop();
         i_this->mDemoMode = 11;
         i_this->mDemoCounter = 0;
+        demo_start = true;
         i_this->mCameraFovY = 45.0f;
         camera->mCamera.SetTrimSize(3);
         daPy_getPlayerActorClass()->changeOriginalDemo();
@@ -2752,7 +2758,7 @@ static void demo_camera(npc_ne_class* i_this) {
 
         if (i_this->mDemoCounter <= 38) {
             mg_fish_class* fish = (mg_fish_class*)fopAcM_SearchByID(i_this->mFishID);
-            if (i_this->mDemoCounter == 0) {
+            if (demo_start) {
                 vec.x = 0.0f;
                 vec.y = 0.0f;
                 vec.z = 200.0f;
@@ -2765,14 +2771,14 @@ static void demo_camera(npc_ne_class* i_this) {
                 cLib_addCalc2(&fish->actor.current.pos.y, i_this->mAcch.GetGroundH() + 10.0f,
                               0.2f, 30.0f);
             }
-            if (i_this->mDemoCounter == 38) {
+            if (i_this->mDemoCounter >= 38 && i_this->mDemoCounter - DELTA_TIME < 38) {
                 fish->field_0xc3c = 1;
                 i_this->field_0xcc0 = true;
                 Z2GetAudioMgr()->changeBgmStatus(1);
             }
         }
 
-        if (i_this->mDemoCounter == 0) {
+        if (demo_start) {
             if (cM_rndF(1.0f) < 0.5f) {
                 vec.x = 50.0f;
             } else {
@@ -2789,8 +2795,8 @@ static void demo_camera(npc_ne_class* i_this) {
             cLib_addCalc2(&i_this->mCameraCenter1.z, center.z, 0.2f, 30.0f);
             if (i_this->mMode >= 13) {
                 cLib_addCalc2(&i_this->mCameraFovY, 45.0f, 0.03f, 0.2f);
-                i_this->mCameraEye1.x += 0.2f * _this->speed.x;
-                i_this->mCameraEye1.z += 0.2f * _this->speed.z;
+                i_this->mCameraEye1.x += 0.2f * _this->speed.x * DELTA_TIME;
+                i_this->mCameraEye1.z += 0.2f * _this->speed.z * DELTA_TIME;
             } else {
                 cLib_addCalc2(&i_this->mCameraFovY, 55.0f, 0.05f, 0.2f);
             }
@@ -2801,7 +2807,7 @@ static void demo_camera(npc_ne_class* i_this) {
 
             if (i_this->mDemoCounter >= 80 && i_this->mDemoCounter <= 120) {
                 bird_check = true;
-                if (i_this->mDemoCounter == 80) {
+                if (i_this->mDemoCounter >= 80 && i_this->mDemoCounter - DELTA_TIME < 80) {
                     i_this->mCameraCenter2 = player->eyePos;
                     i_this->mCameraCenter2.y += -10.0f;
                     mDoMtx_YrotS(*calc_mtx, player->shape_angle.y);
@@ -2814,7 +2820,7 @@ static void demo_camera(npc_ne_class* i_this) {
 #if PLATFORM_PC
                     cr::interp::requestSync();
 #endif
-                } else if (i_this->mDemoCounter == 120) {
+                } else if (i_this->mDemoCounter >= 120 && i_this->mDemoCounter - DELTA_TIME < 120) {
                     player->changeDemoParam2(0);
 #if PLATFORM_PC
                     cr::interp::requestSync();
@@ -2880,7 +2886,7 @@ static void demo_camera(npc_ne_class* i_this) {
                                 i_this->mCameraFovY, 0);
         }
 
-        i_this->mDemoCounter++;
+        i_this->mDemoCounter += DELTA_TIME;
 
         if (i_this->mDemoMode < 10 && i_this->mAction != npc_ne_class::ACT_HOME) {
             i_this->mDemoMode = 100;
@@ -2946,9 +2952,9 @@ static int daNpc_Ne_Execute(npc_ne_class* i_this) {
     }
 
     cXyz vec1(0.0f, 0.0f, 0.0f);
-    i_this->mCounter++;
+    i_this->mCounter = wrapAngle(i_this->mCounter + DELTA_TIME);
 
-    if (i_this->mWantsFish && (i_this->mCounter & 0xf) == 0) {
+    if (i_this->mWantsFish && crossedEvery(i_this->mCounter, 16.0f)) {
             /* dSv_event_flag_c::F_0470 - Fishing Pond - Reserved for fishing */
         if (dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[470])
                                     && i_this->mDistToTarget < 1500.0f) {
@@ -2963,19 +2969,11 @@ static int daNpc_Ne_Execute(npc_ne_class* i_this) {
     }
 
     for (int i = 0; i < 5; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
-    if (i_this->mCcDisableTimer != 0) {
-        i_this->mCcDisableTimer--;
-    }
-    if (i_this->mCarryTimer != 0) {
-        i_this->mCarryTimer--;
-    }
-    if (i_this->mSplashTimer != 0) {
-        i_this->mSplashTimer--;
-    }
+    i_this->mCcDisableTimer = countDown(i_this->mCcDisableTimer);
+    i_this->mCarryTimer = countDown(i_this->mCarryTimer);
+    i_this->mSplashTimer = countDown(i_this->mSplashTimer);
     i_this->mNeckAngleY = 0;
 
     action(i_this);
@@ -3059,7 +3057,7 @@ static int daNpc_Ne_Execute(npc_ne_class* i_this) {
         mDoMtx_stack_c::scaleM(0.5f, 0.5f, 0.5f);
         mDoMtx_stack_c::transM(5.0f, 35.0f, 15.0f);
         fish->mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
-        int ivar3 = cM_ssin(g_Counter.mTimer * 15000) * 1500.0f;
+        int ivar3 = cM_ssin((s16)timerPhase(15000.0f)) * 1500.0f;
         for (int i = 0; i <= fish->mNumJoints; i++) {
             fish->jointYaws1[i] = ivar3;
         }
@@ -3278,7 +3276,7 @@ static cPhs_Step daNpc_Ne_Create(fopAc_ac_c* i_this) {
                 _this->mBtkFrame = 3;
             }
         }
-        _this->mCounter = cM_rndF(0x10000);
+        _this->mCounter = wrapAngle((int)cM_rndF(0x10000));
         if (_this->mSize == 1) {
             _this->mBaseScale.set(0.75f, 0.75f, 0.75f);
             _this->mSearchBall = 1;

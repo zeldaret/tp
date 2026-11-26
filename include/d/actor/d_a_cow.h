@@ -206,7 +206,7 @@ public:
     void setCrazyReadyDrawOn() { mFlags |= (u16)Flag_CrazyReadyDrawOn; }
 
     u8 getCowIn() { return mCowIn; }
-    u8 getNoNearCheckTimer() { return mNoNearCheckTimer; }
+    f32 getNoNearCheckTimer() { return mNoNearCheckTimer; }
 
 private:
     /* 0x568 */ u16 mFlags;
@@ -229,8 +229,8 @@ private:
     /* 0xc3e */ csXyz mJoint8Offset;
     /* 0xc44 */ f32 mGroundHeight;
     /* 0xc48 */ void (daCow_c::*mProcess)();
-    /* 0xc54 */ int mTimer6;
-    /* 0xc58 */ int mIdleTimer;
+    /* 0xc54 */ f32 mTimer6;
+    /* 0xc58 */ f32 mIdleTimer;
     /* 0xc5c */ u16 mMode;
     /* 0xc5e */ s8 mRunType;
     /* 0xc5f */ u8 mPrm0;
@@ -239,7 +239,7 @@ private:
     /* 0xc62 */ u8 mJointIndex;
     /* 0xc63 */ bool mIsCrazy;
     /* 0xc64 */ u32 mShadowKey;
-    /* 0xc68 */ u8 mCounter1;
+    /* 0xc68 */ f32 mCounter1;
     /* 0xc69 */ u8 mISpeed;
     /* 0xc6c */ f32 mBoostSpeed;
     /* 0xc70 */ s16 mBoostAngle;
@@ -248,22 +248,22 @@ private:
     /* 0xc76 */ s16 mThrowIntensity;
     /* 0xc78 */ f32 mAttentionDistance;
     /* 0xc7c */ f32 mSpeed;
-    /* 0xc80 */ int mInvulnerabilityTimer;
-    /* 0xc84 */ int mDealDamageTimer;
-    /* 0xc88 */ int mWaitTimer;
-    /* 0xc8c */ int mTakenDamageCounter;
-    /* 0xc90 */ int mTimer1;
-    /* 0xc94 */ int mForgetCowPTimer;
-    /* 0xc98 */ int mTimer10;
-    /* 0xc9c */ u8 mAnimationInterval;
+    /* 0xc80 */ f32 mInvulnerabilityTimer;
+    /* 0xc84 */ f32 mDealDamageTimer;
+    /* 0xc88 */ f32 mWaitTimer;
+    /* 0xc8c */ f32 mTakenDamageCounter;
+    /* 0xc90 */ f32 mTimer1;
+    /* 0xc94 */ f32 mForgetCowPTimer;
+    /* 0xc98 */ f32 mTimer10;
+    /* 0xc9c */ f32 mAnimationInterval;
     /* 0xc9d */ u8 mOutOfGate;
     /* 0xc9e */ u8 mWillGetAngry;
     /* 0xc9f */ u8 mCrazy;
     /* 0xca0 */ bool mReadyToDash;
-    /* 0xca1 */ u8 mRunDuration;
+    /* 0xca1 */ f32 mRunDuration;
     /* 0xca2 */ u8 mIntersectedPlanes;
-    /* 0xca3 */ u8 mRunTimer;
-    /* 0xca4 */ u8 mNoNearCheckTimer;
+    /* 0xca3 */ f32 mRunTimer;
+    /* 0xca4 */ f32 mNoNearCheckTimer;
     /* 0xca5 */ u8 mCowIn;
     /* 0xca6 */ bool mDrawOff;
     /* 0xca7 */ u8 _unused;

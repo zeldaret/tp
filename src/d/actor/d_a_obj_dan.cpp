@@ -136,7 +136,7 @@ void daObjDAN_c::MoveAction() {
         delta.x += cM_rndFX(550.0f);
         delta.z += cM_rndFX(550.0f);
         mTargetAngleY = cM_atan2s(delta.x, delta.z);
-        mTimer[0] = cM_rndF(50.0f) + 50.0f;
+        mTimer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
     }
 
     SpeedSet();
@@ -212,7 +212,7 @@ void daObjDAN_c::DamageAction() {
         }
 
         if (speed.y != 0.0f) {
-            field_0x78a += 0x500;
+            field_0x78a += (s16)(0x500 * DELTA_TIME);
         }
         break;
 
@@ -232,10 +232,7 @@ void daObjDAN_c::DamageAction() {
 
 void daObjDAN_c::Action() {
     for (int i = 0; i < 3; i++) {
-        mTimer[i]--;
-        if (mTimer[i] <= 0) {
-            mTimer[i] = 0;
-        }
+        mTimer[i] = countDown(mTimer[i]);
     }
 
     switch (mAction) {
@@ -339,7 +336,7 @@ void daObjDAN_c::BoomChk() {
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
             speed.y = 0.0f;
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
             home.pos = current.pos;
             gravity = 0.0f;
         } else {
@@ -394,10 +391,7 @@ int daObjDAN_c::Execute() {
 
     case LOC_AGITHA:
         for (int i = 0; i < 3; i++) {
-            mTimer[i]--;
-            if (mTimer[i] <= 0) {
-                mTimer[i] = 0;
-            }
+            mTimer[i] = countDown(mTimer[i]);
         }
         
         switch (mAction) {

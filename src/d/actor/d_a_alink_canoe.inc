@@ -273,7 +273,10 @@ void daAlink_c::setSyncCanoePos() {
             var_f31 = 0.0f;
         } else {
             var_r29 = 0;
-            var_f31 = (s16)(shape_angle.y - mPrevAngleY) * 0.005f;
+            var_f31 = 0.0f;
+            if (DELTA_TIME > 0.0f) {
+                var_f31 = (s16)(shape_angle.y - mPrevAngleY) * 0.005f / DELTA_TIME;
+            }
         }
     }
 
@@ -383,14 +386,15 @@ int daAlink_c::procCanoeRide() {
     if (checkAnmEnd(frameCtrl)) {
         procCanoeWaitInit(1);
     } else if (frameCtrl->getFrame() < 9.0f) {
-        ANGLE_ADD(mProcVar3.field_0x300e, 0x180);
+        ANGLE_ADD(mProcVar3.field_0x300e, (s16)(0x180 * DELTA_TIME));
 
+        s16 rideTilt = mProcVar3.field_0x300e * DELTA_TIME;
         if (mProcVar0.field_0x3008 == 0) {
-            canoe->incShapeAngleZ(-mProcVar3.field_0x300e);
+            canoe->incShapeAngleZ(-rideTilt);
         } else {
-            canoe->incShapeAngleZ(mProcVar3.field_0x300e);
+            canoe->incShapeAngleZ(rideTilt);
         }
-        canoe->incShapeOffsetY(-4.0f);
+        canoe->incShapeOffsetY(-4.0f * DELTA_TIME);
     }
 
     return 1;
@@ -586,6 +590,7 @@ int daAlink_c::procCanoeWaitInit(int param_0) {
         } else {
             morf = 10.0f;
             mProcVar0.field_0x3008 = 10;
+            field_0x3484 = 10.0f;
             anm = ANM_WAIT_SIT;
         }
     } else {
@@ -621,7 +626,8 @@ int daAlink_c::procCanoeWait() {
     }
 
     if (mProcVar0.field_0x3008 > 0) {
-        mProcVar0.field_0x3008--;
+        field_0x3484 = countDown(field_0x3484);
+        mProcVar0.field_0x3008 = ceilf(field_0x3484);
     } else if (!checkNextActionCanoe()) {
         if (checkNoUpperAnime()) {
             if (mNormalSpeed < 3.0f && !checkFisingRodLure() && !checkCanoeSlider()) {

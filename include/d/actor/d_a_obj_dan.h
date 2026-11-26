@@ -47,7 +47,7 @@ private:
     /* 0x764 */ f32 mGroundH;
     /* 0x768 */ u8 mAction;
     /* 0x769 */ u8 mMode;
-    /* 0x76A */ s16 mTimer[3];
+    /* 0x76A */ f32 mTimer[3];
     /* 0x770 */ f32 mTargetSpeed;
     /* 0x774 */ u8 field_0x774[4];
     /* 0x778 */ s16 mTargetAngleY;

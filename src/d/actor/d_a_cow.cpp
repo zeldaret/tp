@@ -27,10 +27,7 @@
 
 #define GET_FLAG(mask) (mFlags & (mask))  // cLib_checkBit<u16>(mFlags, (mask))
 
-#define TICK_TIMER(name)                                                                           \
-    if ((name)) {                                                                                  \
-        (name)--;                                                                                  \
-    }
+#define TICK_TIMER(name) (name) = countDown((name))
 #define COW_INDEX (u8)((fopAcM_GetParam(this) & 0xff00) >> 8)
 #define CLAMP(val, min, max)                                                                       \
     if ((val) > (max)) {                                                                           \
@@ -140,7 +137,7 @@ void daCow_c::setEffect() {
     JPABaseEmitter* emitter;
     if (mShouldSetEffect) {
         if (mShouldSetEffect == 1) {
-            if (mCounter1 & 1) {
+            if ((int)mCounter1 & 1) {
                 cXyz offset(0.0f, 10.0f, -70.0f);
 
                 offset.x = 25.0f;
@@ -332,7 +329,7 @@ void daCow_c::damage_check() {
     }
 
     if (mInvulnerabilityTimer) {
-        mInvulnerabilityTimer--;
+        mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
         return;
     }
 
@@ -544,7 +541,7 @@ void daCow_c::action_wait() {
 
     switch (mMode) {
     case daCow_c::Mode_0:
-        mIdleTimer = cM_rndF(100.0f) + 300.0f;
+        mIdleTimer = (int)(cM_rndF(100.0f) + 300.0f);
         mMode = daCow_c::Mode_1;
         mTimer1 = 0;
         if (!mDoConnectAnim) {
@@ -607,7 +604,8 @@ void daCow_c::action_wait() {
                     return;
                 }
             }
-            if (!cLib_calcTimer(&mIdleTimer) && !mWaitTimer) {
+            mIdleTimer = countDown(mIdleTimer);
+            if (!mIdleTimer && !mWaitTimer) {
                 if (checkNearWolf()) {
                     setProcess(&daCow_c::action_moo, false);
                 } else {
@@ -635,7 +633,7 @@ void daCow_c::action_wait() {
 void daCow_c::action_eat() {
     switch (mMode) {
     case daCow_c::Mode_0:
-        mIdleTimer = cM_rndF(100.0f) + 300.0f;
+        mIdleTimer = (int)(cM_rndF(100.0f) + 300.0f);
         mTimer1 = 0;
         if (!mDoConnectAnim) {
             setBck(daCow_c::Animation_EatA, J3DFrameCtrl::EMode_LOOP, 12.0f, 1.0f);
@@ -672,7 +670,8 @@ void daCow_c::action_eat() {
                 return;
             }
         }
-        if (!cLib_calcTimer(&mIdleTimer) && mpMorf->isLoop()) {
+        mIdleTimer = countDown(mIdleTimer);
+        if (!mIdleTimer && mpMorf->isLoop()) {
             if (checkNearWolf()) {
                 setProcess(&daCow_c::action_moo, false);
             } else {
@@ -967,7 +966,8 @@ void daCow_c::checkBeforeBg() {
     if (planeTri[2]) {
         mIntersectedPlanes |= (u8)4;
     }
-    if (cLib_calcTimer(&mTimer6)) {
+    mTimer6 = countDown(mTimer6);
+    if (mTimer6) {
         return;
     }
 
@@ -1294,9 +1294,9 @@ void daCow_c::action_run() {
                 mShouldSetEffect = 1;
                 acceleration = 4.0f;
                 targetSpeed = (mBoostSpeed / 1000.0f) * 45.0f;
-                mRunDuration++;
+                mRunDuration += DELTA_TIME;
 
-                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f)) {
+                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f) && cM_rnd() < DELTA_TIME) {
                     if (daPy_getPlayerActorClass()->checkHorseRide() ||
                         daPy_getPlayerActorClass()->checkNowWolf())
                     {
@@ -1446,7 +1446,8 @@ void daCow_c::action_enter() {
                     mSph[iSphere].OnCoSetBit();
                 }
                 mSph[0].SetCoSPrm(0x19);
-                if (!cLib_calcTimer(&mTimer1)) {
+                mTimer1 = countDown(mTimer1);
+                if (!mTimer1) {
                     penDistanceNow.set(cM_rndFX(4.0f) * 40.0f, 0.0f,
                                        cM_rndFX(5.0f) * 40.0f + 2000.0f);
                     mDoMtx_stack_c::YrotS(pen_dir);
@@ -1687,10 +1688,10 @@ void daCow_c::action_angry() {
                 }
             }
         } else {
-            mDealDamageTimer--;
+            mDealDamageTimer = countDown(mDealDamageTimer);
         }
         if (mTimer10) {
-            mTimer10--;
+            mTimer10 = countDown(mTimer10);
         } else if (mCrazy != daCow_c::Crazy_Attack) {
             setProcess(&daCow_c::action_run, false);
             mWillGetAngry = true;
@@ -1909,7 +1910,7 @@ void daCow_c::executeCrazyDash() {
     setSeSnort();
     setRushVibration(VIBMODE_S_POWER2);
 
-    if (mTimer1 == 1) {
+    if (reachedThisTick(mTimer1, 1.0f)) {
         mSound.startCreatureVoice(Z2SE_GOAT_V_ANGRY, -1);
     }
     if (mPointIndex == 4 || mPointIndex == 5) {
@@ -2189,7 +2190,7 @@ void daCow_c::executeCrazyThrow() {
         }
         break;
     case daCow_c::Execute_3:
-        mSavedAngle.y += mThrowIntensity;
+        ANGLE_ADD(mSavedAngle.y, (int)(mThrowIntensity * DELTA_TIME));
         cLib_chaseAngleS(&mThrowIntensity, 0, 30);
         if (cLib_chaseF(&speedF, 0.0f, 0.5f) && !mTimer1) {
             mExecute = daCow_c::Execute_4;
@@ -2663,7 +2664,7 @@ bool daCow_c::checkWolfBusters() {
         return false;
     }
 
-    if (cM_rnd() < 0.9f) {
+    if (cM_rnd() < 1.0f - 0.1f * DELTA_TIME) {
         return false;
     }
 
@@ -2698,7 +2699,7 @@ void daCow_c::action_wolf() {
         calcRunAnime(true);
         attention_info.flags |= fopAc_AttnFlag_LOCK_e;
         mSound.startCreatureVoice(Z2SE_GOAT_V_ANGRY, -1);
-        mTimer10 = cM_rndF(90.0f) + 90.0f;
+        mTimer10 = (int)(cM_rndF(90.0f) + 90.0f);
 
         break;
     case daCow_c::Mode_1:
@@ -2766,7 +2767,7 @@ void daCow_c::action_wolf() {
                 }
             }
             if (!mTimer10) {
-                mTimer10 = cM_rndF(90.0f) + 150.0f;
+                mTimer10 = (int)(cM_rndF(90.0f) + 150.0f);
                 if (!checkOutOfGate(player->current.pos)) {
                     m_angry_cow = false;
                     if (!fpcM_Search(s_angry_cow2, this)) {
@@ -2855,7 +2856,11 @@ void daCow_c::action() {
         (this->*mProcess)();
     }
 
-    sVar2 = speedF * (sVar2 - mSavedAngle.y) * 0.2f;
+    f32 lean = 0.0f;
+    if (DELTA_TIME > 0.0f) {
+        lean = speedF * (sVar2 - mSavedAngle.y) * 0.2f / DELTA_TIME;
+    }
+    sVar2 = (s16)(int)lean;
 
     CLAMP(sVar2, -0x1000, 0x1000);
 
@@ -2932,7 +2937,10 @@ void daCow_c::setCollisions() {
 }
 
 int daCow_c::Execute() {
-    mCounter1++;
+    mCounter1 += DELTA_TIME;
+    if (mCounter1 >= 256.0f) {
+        mCounter1 -= 256.0f;
+    }
     mJointIndex = 0;
 
     attention_info.flags &= ~fopAc_AttnFlag_CARRY_e;
@@ -2948,12 +2956,12 @@ int daCow_c::Execute() {
 
         if (!mAnimationInterval) {
             mpBtp->setPlaySpeed(1.0f);
-            mAnimationInterval = cM_rndF(120.0f) + 60.0f;
+            mAnimationInterval = (int)(cM_rndF(120.0f) + 60.0f);
             if (mAnimationInterval < 80) {
                 mAnimationInterval = 10;
             }
         } else {
-            mAnimationInterval--;
+            mAnimationInterval = countDown(mAnimationInterval);
             if (mpBtp->isStop()) {
                 mpBtp->setPlaySpeed(0.0f);
                 mpBtp->setFrame(0.0f);

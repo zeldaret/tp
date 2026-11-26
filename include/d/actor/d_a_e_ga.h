@@ -15,8 +15,8 @@ struct ga_s {
     /* 0x3C */ f32 field_0x3c;
     /* 0x40 */ s8 initialized;
     /* 0x41 */ u8 field_0x41[0x44 - 0x41];
-    /* 0x44 */ s16 field_0x44;
-    /* 0x46 */ u8 move_timer;
+    /* 0x44 */ f32 field_0x44;
+    /* 0x46 */ f32 move_timer;
 };
 
 /**

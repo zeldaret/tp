@@ -56,7 +56,7 @@ private:
     /* 0x97C */ f32 mGroundPos;
     /* 0x980 */ u8 mAction;
     /* 0x981 */ u8 mMode;
-    /* 0x982 */ s16 mTimers[3];
+    /* 0x982 */ f32 mTimers[3];
     /* 0x988 */ f32 mTargetSpeedXZ;
     /* 0x98C */ f32 mTargetSpeedY;
     /* 0x990 */ s16 mTargetAngleY;

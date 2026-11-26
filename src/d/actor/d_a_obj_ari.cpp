@@ -201,7 +201,7 @@ void daObjARI_c::WallWalk() {
         mWallAngle.x = cM_atan2s(normal->z, normal->y);
         mDownAngleY = cM_atan2s(normal->x, normal->z);
     } else {
-        mTargetAngleY += 0x100;
+        mTargetAngleY += (s16)(0x100 * DELTA_TIME);
     }
 
     cLib_chasePos(&current.pos, mTargetPos, speedF);
@@ -218,7 +218,7 @@ void daObjARI_c::MoveAction() {
         delta.x += cM_rndFX(1050.0f);
         delta.z += cM_rndFX(1050.0f);
         mTargetAngleY = cM_atan2s(delta.x, delta.z);
-        mTimer = cM_rndF(400.0f) + 400.0f;
+        mTimer = (s16)(cM_rndF(400.0f) + 400.0f);
     }
 
     field_0x5ec = 0.6f;
@@ -230,10 +230,7 @@ void daObjARI_c::MoveAction() {
 }
 
 void daObjARI_c::Action() {
-    mTimer--;
-    if (mTimer <= 0) {
-        mTimer = 0;
-    }
+    mTimer = countDown(mTimer);
 
     if (fopAcM_searchPlayerDistance(this) < 1500.0f) {
         MoveAction();
@@ -271,8 +268,8 @@ void daObjARI_c::B_MoveAction() {
     switch (mMode) {
     case 0:
         if (!fopAcM_checkHookCarryNow(this)) {
-            speed.y += -2.0f;
-            current.pos.y += speed.y;
+            speed.y += -2.0f * DELTA_TIME;
+            current.pos.y += speed.y * DELTA_TIME;
             shape_angle.x = 0x4000;
             checkGround();
         }
@@ -324,7 +321,7 @@ void daObjARI_c::BoomChk() {
 
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
             dBgS_LinChk lin_chk;
             lin_chk.SetObj();
@@ -425,10 +422,7 @@ int daObjARI_c::Execute() {
         break;
 
     case LOC_AGITHA:
-        mTimer--;
-        if (mTimer <= 0) {
-            mTimer = 0;
-        }
+        mTimer = countDown(mTimer);
 
         MoveAction();
 

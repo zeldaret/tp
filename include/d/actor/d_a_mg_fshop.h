@@ -117,7 +117,7 @@ public:
 #endif
     /* 0x4290 */ fs_koro2_s mKoro2[100];
     /* 0x6B30 */ J3DModel* canoeModel;
-    /* 0x6B34 */ s16 field_0x6b34;
+    /* 0x6B34 */ f32 field_0x6b34;
     /* 0x6B38 */ Mtx field_0x6b38;
     /* 0x6B68 */ dBgW* tableBgw;
     /* 0x6B6C */ u32 field_0x6b6c[2];

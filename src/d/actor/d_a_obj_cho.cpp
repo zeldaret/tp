@@ -108,14 +108,14 @@ static int daObjCHO_Delete(daObjCHO_c* i_this) {
 }
 
 void daObjCHO_c::SpeedSet() {
-    speed.y += gravity;
-    current.pos.y += speed.y;
+    speed.y += gravity * DELTA_TIME;
+    current.pos.y += speed.y * DELTA_TIME;
     cXyz vec1(0.0f, 0.0f, speedF);
     cXyz vec2(0.0f, 0.0f, 0.0f);
     mDoMtx_stack_c::YrotS(current.angle.y);
     mDoMtx_stack_c::multVec(&vec1, &vec2);
-    current.pos.x += vec2.x;
-    current.pos.z += vec2.z;
+    current.pos.x += vec2.x * DELTA_TIME;
+    current.pos.z += vec2.z * DELTA_TIME;
     cLib_addCalc2(&speedF, mTargetSpeedXZ, 0.4f, 10.0f);
     cLib_addCalc2(&speed.y, mTargetSpeedY, 0.02f, 10.0f);
     cLib_addCalcAngleS2(&current.angle.y, mTargetAngleY, 9, 0x1000);
@@ -128,7 +128,7 @@ void daObjCHO_c::WallCheck() {
     lin_chk.Set(&old.pos, &current.pos, NULL);
     if (dComIfG_Bgsp().LineCross(&lin_chk)) {
         current.pos = lin_chk.GetCross();
-        mTargetAngleY += 0x100;
+        mTargetAngleY += (s16)(0x100 * DELTA_TIME);
     }
 }
 
@@ -200,9 +200,9 @@ void daObjCHO_c::MoveAction() {
     SpeedSet();
     
     if (mpMorf->getFrame() > 3.5f) {
-        current.pos.y += 2.0f;
+        current.pos.y += 2.0f * DELTA_TIME;
     } else {
-        current.pos.y -= 2.0f;
+        current.pos.y -= 2.0f * DELTA_TIME;
     }
 
     cXyz* flame_pos = player->getKandelaarFlamePos();
@@ -215,13 +215,13 @@ void daObjCHO_c::MoveAction() {
         vec.x += cM_rndFX(100.0f);
         vec.z += cM_rndFX(100.0f);
         mTargetAngleY = cM_atan2s(vec.x, vec.z);
-        mTimers[0] = cM_rndF(10.0f) + 10.0f;
+        mTimers[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         mTargetSpeedXZ = cM_rndF(3.0f) + 3.0f;
     }
 
     if (mTimers[1] == 0) {
         mTargetSpeedY = cM_rndFX(3.0f);
-        mTimers[1] = cM_rndF(10.0f) + 10.0f;
+        mTimers[1] = (s16)(cM_rndF(10.0f) + 10.0f);
     }
 
     if (current.pos.y < mGroundPos + 50.0f) {
@@ -333,7 +333,7 @@ void daObjCHO_c::BoomChk() {
         vec.y += 100.0f;
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00)) {
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
             dBgS_LinChk lin_chk;
             lin_chk.Set(&vec, &current.pos, NULL);
@@ -377,10 +377,7 @@ int daObjCHO_c::Execute() {
     }
 
     for (int i = 0; i < 3; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     checkGroundPos();

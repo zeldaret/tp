@@ -166,10 +166,10 @@ void daObjKAG_c::fly() {
     if (field_0x83c == 0) {
         mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kag", BCK_KAG_FLY), 2, 5.0f, 0.5f, 0.0f, -1.0f);
         field_0x852 = 0;
-        field_0x85a = cM_rndF(30.0f) + 18.0f;
+        field_0x85a = (s16)(cM_rndF(30.0f) + 18.0f);
         field_0x84e = cM_rndFX(32768.0f);
         field_0x854 = cM_rndF(512.0f) + 512.0f;
-        field_0x85b = cM_rndF(18.0f) + 18.0f;
+        field_0x85b = (s16)(cM_rndF(18.0f) + 18.0f);
         field_0x84c = cM_rndFX(12288.0f);
         field_0x856 = cM_rndF(512.0f) + 512.0f;
         field_0x83c++;
@@ -181,8 +181,8 @@ void daObjKAG_c::fly() {
         }
 
         fopAcM_posMoveF(this, NULL);
-        field_0x852 += 0x2000;
-        current.pos.y += cM_ssin(field_0x852) * 1.8f;
+        field_0x852 = wrapAngle(field_0x852 + 0x2000 * DELTA_TIME);
+        current.pos.y += cM_ssin((s16)field_0x852) * 1.8f * DELTA_TIME;
 
         f32 temp = 0.0f;
         if (field_0x848 != temp) {
@@ -191,11 +191,11 @@ void daObjKAG_c::fly() {
             f32 fVar3 = std::abs(field_0x808.z);
 
             if (fVar2 > fVar1 && fVar2 > fVar3) {
-                current.pos.y += field_0x848 * field_0x808.y;
+                current.pos.y += field_0x848 * field_0x808.y * DELTA_TIME;
             } else if (fVar1 > fVar2 && fVar1 > fVar3) {
-                current.pos.x += field_0x848 * field_0x808.x;
+                current.pos.x += field_0x848 * field_0x808.x * DELTA_TIME;
             } else {
-                current.pos.z += field_0x848 * field_0x808.z;
+                current.pos.z += field_0x848 * field_0x808.z * DELTA_TIME;
             }
         }
 
@@ -203,7 +203,7 @@ void daObjKAG_c::fly() {
             current.angle.z = 0;
             current.angle.x = 0;
 
-            if ((s16)cM_rndF(10.0f) == 0) {
+            if (cM_rndF(10.0f) < DELTA_TIME) {
                 setAction(&daObjKAG_c::wait);
                 return;
             }
@@ -223,14 +223,14 @@ void daObjKAG_c::fly() {
                 field_0x84e = cLib_targetAngleY(&current.pos, flamePos) + cM_rndFX(8192.0f);
 
                 if (current.pos.absXZ(*flamePos) < 200.0f) {
-                    field_0x85a = cM_rndF(4.0f) + 4.0f;
+                    field_0x85a = (s16)(cM_rndF(4.0f) + 4.0f);
                 } else {
-                    field_0x85a = cM_rndF(30.0f) + 18.0f;
+                    field_0x85a = (s16)(cM_rndF(30.0f) + 18.0f);
                 }
 
                 field_0x854 = cM_rndF(512.0f) + 512.0f;
             } else if (field_0x85e == 1 || current.pos.absXZ(home.pos) < 800.0f) {
-                field_0x85a = cM_rndF(30.0f) + 18.0f;
+                field_0x85a = (s16)(cM_rndF(30.0f) + 18.0f);
                 field_0x84e = cM_rndFX(32768.0f);
                 field_0x854 = cM_rndF(512.0f) + 512.0f;
             } else {
@@ -252,7 +252,7 @@ void daObjKAG_c::fly() {
         }
 
         if ((flamePos != NULL && current.pos.absXZ(*flamePos) < 200.0f && field_0x81c + 200.0f < current.pos.y) || field_0x81c + fVar1 < current.pos.y) {
-            field_0x85b = cM_rndF(10.0f) + 10.0f;
+            field_0x85b = (s16)(cM_rndF(10.0f) + 10.0f);
             field_0x84c = cM_rndF(12288.0f) + 4096.0f;
             field_0x856 = cM_rndF(512.0f) + 512.0f;
         } else if (field_0x81c + 80.0f > current.pos.y) {
@@ -260,11 +260,11 @@ void daObjKAG_c::fly() {
                 current.pos.y = field_0x81c;
             }
 
-            field_0x85b = cM_rndF(10.0f) + 10.0f;
+            field_0x85b = (s16)(cM_rndF(10.0f) + 10.0f);
             field_0x84c = -4096.0f - cM_rndF(12288.0f);
             field_0x856 = 0x400;
         } else if (field_0x85b == 0) {
-            field_0x85b = cM_rndF(18.0f) + 18.0f;
+            field_0x85b = (s16)(cM_rndF(18.0f) + 18.0f);
             field_0x84c = cM_rndFX(12288.0f);
             field_0x856 = cM_rndF(256.0f) + 256.0f;
         }
@@ -289,7 +289,7 @@ void daObjKAG_c::wait() {
         mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kag", BCK_KAG_WALK), 2, 5.0f, 0.0f, 0.0f, -1.0f);
         speed.y = 0.0f;
         speedF = 0.0f;
-        field_0x85a = cM_rndF(220.0f) + 30.0f;
+        field_0x85a = (s16)(cM_rndF(220.0f) + 30.0f);
         field_0x83c++;
     } else if (field_0x83c != -1) {
         if (mDraw) {
@@ -309,7 +309,7 @@ void daObjKAG_c::wait() {
 void daObjKAG_c::walk() {
     if (field_0x83c == 0) {
         mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("I_Kag", BCK_KAG_WALK), 2, 5.0f, 1.0f, 0.0f, -1.0f);
-        field_0x85a = cM_rndF(30.0f) + 30.0f;
+        field_0x85a = (s16)(cM_rndF(30.0f) + 30.0f);
         field_0x83c++;
     } else if (field_0x83c == -1) {
         speedF = 0.0f;
@@ -319,7 +319,7 @@ void daObjKAG_c::walk() {
         mDoMtx_stack_c::ZXYrotS(field_0x814);
         mDoMtx_stack_c::YrotM(current.angle.y);
         mDoMtx_stack_c::multVec(&sp12c, &sp138);
-        current.pos += sp138;
+        current.pos += sp138 * DELTA_TIME;
 
         dBgS_LinChk lin_chk, lin_chk2;
         cXyz sp144(0.0f, -20.0f, 0.0f);
@@ -349,13 +349,13 @@ void daObjKAG_c::walk() {
             field_0x814.x = cM_atan2s(pcVar1->z, pcVar1->y);
 
             if (dComIfG_Bgsp().LineCross(&lin_chk2)) {
-                field_0x84e += 0x100;
+                field_0x84e += (s16)(0x100 * DELTA_TIME);
             } else {
                 field_0x84e = current.angle.y;
                 speedF = 0.8f;
             }
         } else {
-            field_0x84e += 0x100;
+            field_0x84e += (s16)(0x100 * DELTA_TIME);
         }
 
         cLib_chaseAngleS(&current.angle.y, field_0x84e, 0x100);
@@ -546,13 +546,8 @@ int daObjKAG_c::execute() {
         return 1;
     }
 
-    if (field_0x85a != 0) {
-        field_0x85a--;
-    }
-
-    if (field_0x85b != 0) {
-        field_0x85b--;
-    }
+    field_0x85a = countDown(field_0x85a);
+    field_0x85b = countDown(field_0x85b);
 
     checkGroundPos();
 

@@ -57,7 +57,7 @@ private:
     /* 0x97C */ int field_0x97c;
     /* 0x980 */ u8 mAction;
     /* 0x981 */ u8 mSubAction;
-    /* 0x982 */ s16 mTimers[3];
+    /* 0x982 */ f32 mTimers[3];
     /* 0x988 */ f32 mSpeedFTarget;
     /* 0x98C */ f32 mSpeedYTarget;
     /* 0x990 */ s16 mAngleTarget;

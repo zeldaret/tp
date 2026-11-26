@@ -33,13 +33,13 @@ static int daE_Bee_Draw(e_bee_class* i_this) {
     for (int i = 0; i < i_this->mNumBees; i++, bee++) {
         if (bee->mAction != bee_s::ACT_DEAD && !bee->mNoDraw) {
             if (bee->mIsFlying == 0) {
-                if ((bee->mCounter & 4) != 0) {
+                if (((int)floorf(bee->mCounter) & 4) != 0) {
                     dComIfGp_entrySimpleModel(bee->mpModel3, room_no);
                 } else {
                     dComIfGp_entrySimpleModel(bee->mpModel4, room_no);
                 }
             } else {
-                if ((bee->mCounter & 1) != 0) {
+                if (((int)floorf(bee->mCounter) & 1) != 0) {
                     dComIfGp_entrySimpleModel(bee->mpModel1, room_no);
                 } else {
                     dComIfGp_entrySimpleModel(bee->mpModel2, room_no);
@@ -57,7 +57,7 @@ static void bee_mtxset(bee_s* i_bee) {
     mDoMtx_stack_c::ZrotM(i_bee->mAngle.z);
     f32 scale = l_HIO.mScale * i_bee->mScale;
     mDoMtx_stack_c::scaleM(scale, scale, scale);
-    if ((i_bee->mCounter & 1) != 0) {
+    if (((int)floorf(i_bee->mCounter) & 1) != 0) {
         i_bee->mpModel1->setBaseTRMtx(mDoMtx_stack_c::get());
     } else {
         i_bee->mpModel2->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -129,7 +129,7 @@ static int bee_fly_action(e_bee_class* i_this, bee_s* i_bee) {
     
     if (i_bee->mAction == bee_s::ACT_FLY) {
         if (i_bee->mTimer == 0) {
-            i_bee->mTimer = cM_rndF(15.0f) + 15.0f;
+            i_bee->mTimer = (s16)(cM_rndF(15.0f) + 15.0f);
             i_bee->mTarget.x = cM_rndFX(100.0f);
             i_bee->mTarget.y = cM_rndFX(50.0f);
             i_bee->mTarget.z = cM_rndFX(100.0f);
@@ -193,22 +193,22 @@ static int bee_fly_action(e_bee_class* i_this, bee_s* i_bee) {
             if (home_dist > 500.0f) {
                 home_dist = 500.0f;
             }
-            vec.x += home_dist * cM_ssin(i_bee->mCounter * 0x500);
-            vec.y += home_dist * cM_scos(i_bee->mCounter * 0x400) * 0.5f;
-            vec.z += home_dist * cM_scos(i_bee->mCounter * 0x600);
+            vec.x += home_dist * cM_ssin((s16)(int)(i_bee->mCounter * 0x500));
+            vec.y += home_dist * cM_scos((s16)(int)(i_bee->mCounter * 0x400)) * 0.5f;
+            vec.z += home_dist * cM_scos((s16)(int)(i_bee->mCounter * 0x600));
         }
     } else {
         vec = i_this->home.pos - i_bee->mPos;
         vec.y += 2000.0f;
-        vec.x += cM_ssin(i_bee->mCounter * 0x170) * 2000.0f;
-        vec.z += cM_scos(i_bee->mCounter * 0x130) * 2000.0f;
+        vec.x += cM_ssin((s16)(int)(i_bee->mCounter * 0x170)) * 2000.0f;
+        vec.z += cM_scos((s16)(int)(i_bee->mCounter * 0x130)) * 2000.0f;
         if (i_bee->mPos.y - i_this->home.pos.y > 1500.0f) {
             i_bee->mAction = bee_s::ACT_DEAD;
         }
     }
 
-    s16 angle_y = cM_ssin(i_bee->mCounter * 3500) * 1500.0f;
-    s16 angle_x = cM_ssin(i_bee->mCounter * 3000) * 1500.0f;
+    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 3500)) * 1500.0f;
+    s16 angle_x = cM_ssin((s16)(int)(i_bee->mCounter * 3000)) * 1500.0f;
     cLib_addCalcAngleS2(&i_bee->mAngle.y, angle_y + cM_atan2s(vec.x, vec.z), 1, 0x1000);
     f32 vec_xz = JMAFastSqrt(vec.x * vec.x + vec.z * vec.z);
     cLib_addCalcAngleS2(&i_bee->mAngle.x, angle_x - cM_atan2s(vec.y, vec_xz), 1, 0x1000);
@@ -218,7 +218,7 @@ static int bee_fly_action(e_bee_class* i_this, bee_s* i_bee) {
     vec.y = 0.0f;
     vec.z = i_bee->mSpeedF;
     MtxPosition(&vec, &i_bee->mSpeed);
-    i_bee->mPos += i_bee->mSpeed;
+    i_bee->mPos += i_bee->mSpeed * DELTA_TIME;
     i_bee->mAngle.z = 0;
     bee_mtxset(i_bee);
     
@@ -231,9 +231,7 @@ static int bee_fly_action(e_bee_class* i_this, bee_s* i_bee) {
         i_this->mCcCyl.SetR(500.0f);
     }
 
-    if (i_bee->mHomeTimer != 0) {
-        i_bee->mHomeTimer--;
-    }
+    i_bee->mHomeTimer = countDown(i_bee->mHomeTimer);
     return ret;
 }
 
@@ -244,10 +242,10 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
     if (i_bee->mMode == 0) {
         if (i_bee->mTimer == 0) {
             if (cM_rndF(1.0f) < 0.02f) {
-                i_bee->mTimer = cM_rndF(50.0f) + 30.0f;
+                i_bee->mTimer = (s16)(cM_rndF(50.0f) + 30.0f);
                 i_bee->mMode = 2;
             } else {
-                i_bee->mTimer = cM_rndF(30.0f) + 15.0f;
+                i_bee->mTimer = (s16)(cM_rndF(30.0f) + 15.0f);
                 i_bee->mTarget.x = i_this->home.pos.x + cM_rndFX(200.0f);
                 i_bee->mTarget.z = i_this->home.pos.z + cM_rndFX(200.0f);
                 i_bee->mMode = 1;
@@ -255,18 +253,18 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
         }
         i_bee->mSpeedF = 0.0f;
     } else if (i_bee->mMode == 1) {
-        i_bee->mCounter++;
+        i_bee->mCounter = wrapAngle(i_bee->mCounter + DELTA_TIME);
         cLib_addCalcAngleS2(&i_bee->mAngle.y, cM_atan2s(vec1.x, vec1.z), 2, 0x400);
         if (i_bee->mTimer == 0 || vec1.abs() < 10.0f) {
             i_bee->mMode = 0;
-            i_bee->mTimer = cM_rndF(15.0f) + 5.0f;
+            i_bee->mTimer = (s16)(cM_rndF(15.0f) + 5.0f);
         }
         i_bee->mSpeedF = 2.0f;
     } else if (i_bee->mMode == 2) {
         i_bee->mIsFlying = 1;
         cLib_addCalc2(&i_bee->mStartDistance, 50.0f, 0.1f, 5.0f);
         cLib_addCalcAngleS2(&i_bee->mAngle.y, cM_atan2s(vec1.x, vec1.z), 2, 0x800);
-        if ((i_bee->mTimer & 7) == 0) {
+        if (crossedEvery(-i_bee->mTimer, 8.0f)) {
             i_bee->mTarget.x = i_this->home.pos.x + cM_rndFX(200.0f);
             i_bee->mTarget.z = i_this->home.pos.z + cM_rndFX(200.0f);
         }
@@ -288,7 +286,7 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
     vec1.x = 0.0f;
     vec1.z = i_bee->mSpeedF;
     MtxPosition(&vec1, &i_bee->mSpeed);
-    i_bee->mPos += i_bee->mSpeed;
+    i_bee->mPos += i_bee->mSpeed * DELTA_TIME;
 
     s16 angle_z = -(i_bee->mPos.x - i_this->home.pos.x) * 0x8000 / 200.0f;
     s16 angle_x = (i_bee->mPos.z - i_this->home.pos.z) * 0x8000 / 200.0f;
@@ -306,7 +304,7 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
         cLib_addCalcAngleS2(&i_bee->mAngle.x, angle_z, 2, 0x800);
         cLib_addCalcAngleS2(&i_bee->mAngle.z, angle_x, 2, 0x800);
     } else {
-        i_bee->mCounter++;
+        i_bee->mCounter = wrapAngle(i_bee->mCounter + DELTA_TIME);
         cLib_addCalcAngleS2(&i_bee->mAngle.x, 0, 1, 0x1000);
         cLib_addCalcAngleS2(&i_bee->mAngle.z, 0x8000, 1, 0x1000);
     }
@@ -320,13 +318,13 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
     mDoMtx_stack_c::scaleM(scale, scale, scale);
 
     if (i_bee->mIsFlying != 0) {
-        if ((i_bee->mCounter & 1) != 0) {
+        if (((int)floorf(i_bee->mCounter) & 1) != 0) {
             i_bee->mpModel1->setBaseTRMtx(mDoMtx_stack_c::get());
         } else {
             i_bee->mpModel2->setBaseTRMtx(mDoMtx_stack_c::get());
         }
     } else {
-        if ((i_bee->mCounter & 4) != 0) {
+        if (((int)floorf(i_bee->mCounter) & 4) != 0) {
             i_bee->mpModel3->setBaseTRMtx(mDoMtx_stack_c::get());
         } else {
             i_bee->mpModel4->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -336,15 +334,15 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
     if (i_nestHealth == 1) {
         i_bee->mAction = bee_s::ACT_FLY;
         i_bee->mPos = pos;
-        i_bee->mTimer = cM_rndF(50.0f);
+        i_bee->mTimer = (s16)cM_rndF(50.0f);
         i_bee->mSpeedF = 0.0f;
         i_bee->mMode = 0;
         i_bee->mStartDistance = 0.0f;
-        i_bee->mHomeTimer = cM_rndF(100.0f) + 400.0f;
+        i_bee->mHomeTimer = (s16)(cM_rndF(100.0f) + 400.0f);
     } else if (i_nestHealth == 2) {
         i_bee->mAction = bee_s::ACT_START;
         i_bee->mPos = pos;
-        i_bee->mTimer = cM_rndF(30.0f) + 20.0f;
+        i_bee->mTimer = (s16)(cM_rndF(30.0f) + 20.0f);
     } else {
         fopAc_ac_c* nest = fopAcM_SearchByID(i_this->parentActorID);
         if (nest == NULL) {
@@ -368,10 +366,10 @@ static void bee_nest_action(e_bee_class* i_this, bee_s* i_bee, s8 i_nestHealth) 
 
 static void bee_fail(bee_s* i_bee) {
     if (i_bee->mMode <= 1) {
-        i_bee->mPos += i_bee->mSpeed;
-        i_bee->mSpeed.y -= 3.0f;
-        i_bee->mAngle.x += 0x2000;
-        i_bee->mAngle.z += 0x1300;
+        i_bee->mPos += i_bee->mSpeed * DELTA_TIME;
+        i_bee->mSpeed.y -= 3.0f * DELTA_TIME;
+        ANGLE_ADD(i_bee->mAngle.x, (int)(0x2000 * DELTA_TIME));
+        ANGLE_ADD(i_bee->mAngle.z, (int)(0x1300 * DELTA_TIME));
         dBgS_GndChk gnd_chk;
         cXyz vec = i_bee->mPos;
         vec.y += 100.0f;
@@ -390,7 +388,7 @@ static void bee_fail(bee_s* i_bee) {
                 bee_ground_ang_set(i_bee);
                 i_bee->mSpeed.y = 0.0f;
                 if (!l_HIO.mNoKill) {
-                    i_bee->mTimer = cM_rndF(15.0f) + 15.0f;
+                    i_bee->mTimer = (s16)(cM_rndF(15.0f) + 15.0f);
                 } else {
                     i_bee->mAction = bee_s::ACT_FLY;
                 }
@@ -409,12 +407,12 @@ static void bee_fail(bee_s* i_bee) {
 static void bee_start(e_bee_class* i_this, bee_s* i_bee) {
     cXyz vec = i_this->home.pos - i_bee->mPos;
     vec.y += 30;
-    s16 angle_y = cM_ssin(i_bee->mCounter * 4500) * 4000.0f;
-    s16 angle_x = cM_ssin(i_bee->mCounter * 5500) * 4000.0f;
+    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 4500)) * 4000.0f;
+    s16 angle_x = cM_ssin((s16)(int)(i_bee->mCounter * 5500)) * 4000.0f;
     cLib_addCalcAngleS2(&i_bee->mAngle.y, angle_y + cM_atan2s(vec.x, vec.z), 1, 0x1000);
     f32 vec_xz = JMAFastSqrt(vec.x * vec.x + vec.z * vec.z);
     cLib_addCalcAngleS2(&i_bee->mAngle.x, angle_x - cM_atan2s(vec.y, vec_xz), 1, 0x1000);
-    i_bee->mCounter++;
+    i_bee->mCounter = wrapAngle(i_bee->mCounter + DELTA_TIME);
     cLib_addCalcAngleS2(&i_bee->mAngle.z, 0x8000, 4, 0x400);
     i_bee->mSpeedF = 15.0f;
     mDoMtx_YrotS(*calc_mtx, i_bee->mAngle.y);
@@ -423,7 +421,7 @@ static void bee_start(e_bee_class* i_this, bee_s* i_bee) {
     vec.y = 0.0f;
     vec.z = i_bee->mSpeedF;
     MtxPosition(&vec, &i_bee->mSpeed);
-    i_bee->mPos += i_bee->mSpeed;
+    i_bee->mPos += i_bee->mSpeed * DELTA_TIME;
 
     if (i_bee->mTimer == 0) {
         e_nest_class* nest = static_cast<e_nest_class*>(fopAcM_SearchByID(i_this->parentActorID));
@@ -435,7 +433,7 @@ static void bee_start(e_bee_class* i_this, bee_s* i_bee) {
             i_bee->mSpeedF = 0.0f;
             i_bee->mMode = 0;
             i_bee->mStartDistance = 0.0f;
-            i_bee->mHomeTimer = cM_rndF(55.0f) + 200.0f;
+            i_bee->mHomeTimer = (s16)(cM_rndF(55.0f) + 200.0f);
         }
     }
 
@@ -497,7 +495,7 @@ static void bee_control(e_bee_class* i_this) {
         } else {
             daPy_py_c* player = daPy_getPlayerActorClass();
             if (cc_pl_cut_bit_get() == 0x80) {
-                ANGLE_ADD(i_this->mBoomerangAngle, 0x1400);
+                ANGLE_ADD(i_this->mBoomerangAngle, (int)(0x1400 * DELTA_TIME));
                 vec1.z = 150.0f + TREG_F(15);
             } else {
                 vec1.z = 100.0f + TREG_F(12);
@@ -530,9 +528,7 @@ static void bee_control(e_bee_class* i_this) {
                     || dComIfGp_checkPlayerStatus0(0, 0x100000)
                     || dComIfGp_checkPlayerStatus0(0, 0x8000000)
                     || daPy_getPlayerActorClass()->checkCanoeRide()) {
-        if (i_this->mHomeTimer != 0) {
-            i_this->mHomeTimer--;
-        }
+        i_this->mHomeTimer = countDown(i_this->mHomeTimer);
     } else {
         i_this->mHomeTimer = 10;
     }
@@ -550,15 +546,13 @@ static void bee_control(e_bee_class* i_this) {
                 }
             }
 
-            if (bee->mTimer != 0) {
-                bee->mTimer--;
-            }
+            bee->mTimer = countDown(bee->mTimer);
 
             if (bee->mAction == bee_s::ACT_HOME) {
                 bee_nest_action(i_this, bee, nest_health);
                 bees_in_nest++;
             } else if (bee->mAction <= bee_s::ACT_FLY_HOME_B) {
-                bee->mCounter++;
+                bee->mCounter = wrapAngle(bee->mCounter + DELTA_TIME);
                 if (bee_fly_action(i_this, bee)) {
                     a_this->current.pos = bee->mPos;
                     bees_flying++;
@@ -639,9 +633,7 @@ static int daE_Bee_Execute(e_bee_class* i_this) {
     if (dComIfGp_event_runCheck()) {
         i_this->mCcSetTimer = 60;
     }
-    if (i_this->mCcSetTimer != 0) {
-        i_this->mCcSetTimer--;
-    }
+    i_this->mCcSetTimer = countDown(i_this->mCcSetTimer);
 
     bee_control(i_this);
 
@@ -755,7 +747,7 @@ static cPhs_Step daE_Bee_Create(fopAc_ac_c* i_this) {
                 _this->mBees[i].mAction = bee_s::ACT_FLY;
             }
             _this->mBees[i].mPos = _this->home.pos;
-            _this->mBees[i].mCounter = cM_rndF(0x10000);
+            _this->mBees[i].mCounter = wrapAngle(cM_rndF(0x10000));
             _this->mBees[i].mScale = cM_rndFX(0.1f) + 1.0f;
         }
 

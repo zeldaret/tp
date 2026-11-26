@@ -31,7 +31,7 @@ class mg_fish_class {
 public:
     /* 0x0   */ fopEn_enemy_c actor;
     /* 0x5AC */ request_of_phase_process_class mPhaseReq;
-    /* 0x5B4 */ s16 mBobTimer;
+    /* 0x5B4 */ f32 mBobTimer;
     /* 0x5B6 */ s16 mCurAction;
     /* 0x5B8 */ s16 mActionPhase;
     /* 0x5BC */ f32 mJointScale;
@@ -57,10 +57,10 @@ public:
     /* 0x610 */ mDoExt_brkAnm* mpBrkAnm;
     /* 0x614 */ J3DModel* mpModel[3];
     /* 0x620 */ mDoExt_btpAnm* mpBtpAnm;
-    /* 0x624 */ s16 field_0x624[5];
-    /* 0x62E */ s16 field_0x62e;
-    /* 0x630 */ s16 mRemainingHookTime;
-    /* 0x632 */ s16 field_0x632;
+    /* 0x624 */ f32 field_0x624[5];
+    /* 0x62E */ f32 field_0x62e;
+    /* 0x630 */ f32 mRemainingHookTime;
+    /* 0x632 */ f32 field_0x632;
     /* 0x634 */ u8 mGedouKind;
     /* 0x635 */ u8 mKind2;
     /* 0x638 */ cXyz field_0x638;
@@ -70,11 +70,11 @@ public:
     /* 0x650 */ f32 field_0x650;
     /* 0x654 */ f32 field_0x654;
     /* 0x658 */ s8 mHookedState;
-    /* 0x659 */ s8 field_0x659;
+    /* 0x659 */ f32 field_0x659;
     /* 0x65A */ s8 field_0x65a;
-    /* 0x65B */ u8 field_0x65b;
-    /* 0x65C */ u8 field_0x65c;
-    /* 0x65D */ u8 field_0x65d;
+    /* 0x65B */ f32 field_0x65b;
+    /* 0x65C */ f32 field_0x65c;
+    /* 0x65D */ f32 field_0x65d;
     /* 0x660 */ f32 field_0x660;
     /* 0x664 */ cXyz mJointTranslations[10];
     /* 0x6DC */ csXyz mJointRotations[10];

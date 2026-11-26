@@ -259,7 +259,7 @@ void daObjKAT_c::WallWalk() {
             field_0x7c2.x = cM_atan2s(unkXyzP2->z, unkXyzP2->y);
             field_0x7f6 = cM_atan2s(unkXyzP2->x, unkXyzP2->z);
         } else {
-            ANGLE_ADD(field_0x7e0, 0x100);
+            ANGLE_ADD(field_0x7e0, (int)(0x100 * DELTA_TIME));
         }
     }
 
@@ -281,7 +281,7 @@ void daObjKAT_c::MoveAction() {
             unkXyz1.x += cM_rndFX(1050.0f);
             unkXyz1.z += cM_rndFX(1050.0f);
             field_0x7e0 = (s16)cM_atan2s(unkXyz1.x, unkXyz1.z);
-            field_0x7d4 = cM_rndF(400.0f) + 400.0f;
+            field_0x7d4 = (s16)(cM_rndF(400.0f) + 400.0f);
         }
 
         if (mpMorfSO->getFrame() > 50.0f + XREG_F(0)) {
@@ -301,10 +301,7 @@ void daObjKAT_c::MoveAction() {
 }
 
 void daObjKAT_c::Action() {
-    field_0x7d4--;
-    if (field_0x7d4 <= 0) {
-        field_0x7d4 = 0;
-    }
+    field_0x7d4 = countDown(field_0x7d4);
     MoveAction();
     Insect_GetDemoMain();
 }
@@ -345,8 +342,8 @@ void daObjKAT_c::F_MoveAction() {
     switch (field_0x7c1) {
     case 0:
         if (!fopAcM_checkHookCarryNow(this)) {
-            speed.y += -2.0f;
-            current.pos.y = current.pos.y + speed.y;
+            speed.y += -2.0f * DELTA_TIME;
+            current.pos.y = current.pos.y + speed.y * DELTA_TIME;
             shape_angle.x = 0x4000;
             checkGround();
         }
@@ -399,7 +396,7 @@ void daObjKAT_c::BoomChk() {
 
         if (mBoomerangMove.posMove(&current.pos, &shape_angle.y, NULL, 0x1c00) != 0) {
             mBoomerangMove.bgCheckAfterOffset(&current.pos);
-            current.pos.y += 0.5f + yREG_F(19);
+            current.pos.y += (0.5f + yREG_F(19)) * DELTA_TIME;
         } else {
             dBgS_LinChk unkLinChk1;
             unkLinChk1.SetObj();
@@ -525,10 +522,7 @@ int daObjKAT_c::Execute() {
 
         break;
     case 1: {
-        field_0x7d4--;
-        if (field_0x7d4 <= 0) {
-            field_0x7d4 = 0;
-        }
+        field_0x7d4 = countDown(field_0x7d4);
 
         MoveAction();
 

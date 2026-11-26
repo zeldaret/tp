@@ -70,7 +70,8 @@ void Z2SceneMgr::setSceneExist(bool isSceneExist) {
 
 #if PLATFORM_PC
 static bool s_pcBgmStopDone;
-static s16 s_pcWaveHoldTicks;
+static f32 s_pcWaveHoldFrames;
+static const f32 s_pcWaveHoldLimitFrames = 90.0f;
 #endif
 
 void Z2SceneMgr::setFadeOutStart(u8 fadeType) {
@@ -78,7 +79,7 @@ void Z2SceneMgr::setFadeOutStart(u8 fadeType) {
 
 #if PLATFORM_PC
     s_pcBgmStopDone = false;
-    s_pcWaveHoldTicks = 0;
+    s_pcWaveHoldFrames = 0.0f;
 #endif
     setSceneExist(false);
     Z2GetSeqMgr()->bgmAllMute(33,  3.0f / 10.0f);
@@ -1835,21 +1836,38 @@ bool Z2SceneMgr::check1stDynamicWave() {
 #if PLATFORM_PC
     bool busy = load1stWait != 0 || getSeLoadStatus(requestSeWave_1) == 1 ||
                 getBgmLoadStatus(requestBgmWave_1) == 1;
-    if (busy) {
-        if (s_pcWaveHoldTicks <= 90) {
-            s_pcWaveHoldTicks += 1;
-        }
-        if (s_pcWaveHoldTicks > 90) {
-            return false;
-        }
-    } else {
-        s_pcWaveHoldTicks = 0;
+    if (!busy) {
+        s_pcWaveHoldFrames = 0.0f;
+        return false;
     }
-    return busy;
+    s_pcWaveHoldFrames += DELTA_TIME;
+    if (s_pcWaveHoldFrames <= s_pcWaveHoldLimitFrames) {
+        return true;
+    }
+    if (load1stWait != 0) {
+        OS_REPORT("[Z2SceneMgr::check1stDynamicWave] wait limit hit, flushing load1stWait = %d\n", load1stWait);
+        flushDynamicWaveWait();
+        return true;
+    }
+    OS_REPORT("[Z2SceneMgr::check1stDynamicWave] wait limit hit, se:%d bgm:%d\n",
+              getSeLoadStatus(requestSeWave_1), getBgmLoadStatus(requestBgmWave_1));
+    return false;
 #else
     return load1stWait != 0 || getSeLoadStatus(requestSeWave_1) == 1 || getBgmLoadStatus(requestBgmWave_1) == 1;
 #endif
 }
+
+#if PLATFORM_PC
+void Z2SceneMgr::flushDynamicWaveWait() {
+    if (load1stWait > 0) {
+        load1stWait = 0;
+        _load1stWaveInner_1();
+    } else if (load1stWait < 0) {
+        load1stWait = 0;
+        _load1stWaveInner_2();
+    }
+}
+#endif
 
 void Z2SceneMgr::load2ndDynamicWave() {
     OS_REPORT("[Z2SceneMgr::load2ndDynamicWave] requestSe:%d, loadedSe:%d requestBgm:%d loadedBgm:%d requestDemo:%d loadedDemo:%d\n",

@@ -731,7 +731,7 @@ static void mf_swim(mg_fish_class* i_this) {
                     (cM_rndFX(0.2f) + 0.5f) *
                         (i_this->mSurfaceY - i_this->mGroundY);
             }
-            i_this->field_0x624[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         } else {
             i_this->mActionPhase = 0;
             break;
@@ -739,7 +739,7 @@ static void mf_swim(mg_fish_class* i_this) {
     }
     case 1:
         delta = i_this->mNextPos - i_this->actor.current.pos;
-        if ((i_this->mBobTimer & 3) == 0) {
+        if (crossedEvery(i_this->mBobTimer, 4.0f)) {
             i_this->mMovementYaw = cM_atan2s(delta.x, delta.z);
             f32 latMoveDist = JMAFastSqrt(delta.x * delta.x + delta.z * delta.z);
             i_this->mMovementPitch = -cM_atan2s(delta.y, latMoveDist);
@@ -750,7 +750,7 @@ static void mf_swim(mg_fish_class* i_this) {
         break;
     case 2:
         delta = i_this->mNextPos - i_this->actor.current.pos;
-        if ((i_this->mBobTimer & 3) == 0) {
+        if (crossedEvery(i_this->mBobTimer, 4.0f)) {
             i_this->mMovementYaw = cM_atan2s(delta.x, delta.z);
             f32 latMoveDist = JMAFastSqrt(delta.x * delta.x + delta.z * delta.z);
             i_this->mMovementPitch = -cM_atan2s(delta.y, latMoveDist);
@@ -761,7 +761,7 @@ static void mf_swim(mg_fish_class* i_this) {
             i_this->actor.current.angle.x = 0x2000;
             i_this->mMovementYaw = 0x2000;
             i_this->mActionPhase = 0;
-            i_this->field_0x624[2] = cM_rndF(1000.0f) + 1000.0f;
+            i_this->field_0x624[2] = (s16)(cM_rndF(1000.0f) + 1000.0f);
         }
         break;
     }
@@ -888,7 +888,7 @@ static void mf_swim_s(mg_fish_class* i_this) {
                 i_this->mNextPos.y = i_this->mGroundY + (i_this->mSurfaceY - i_this->mGroundY) *
                     (cM_rndFX(0.2f) + 0.5f);
             }
-            i_this->field_0x624[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             // intentional fall-through
         } else {
             i_this->mActionPhase = 0;
@@ -896,7 +896,7 @@ static void mf_swim_s(mg_fish_class* i_this) {
         }
     case 1:
         delta = i_this->mNextPos - i_this->actor.current.pos;
-        if ((i_this->mBobTimer & 3) == 0) {
+        if (crossedEvery(i_this->mBobTimer, 4.0f)) {
             i_this->mMovementYaw = cM_atan2s(delta.x, delta.z);
             f32 latMoveDist = JMAFastSqrt(delta.x * delta.x + delta.z * delta.z);
             i_this->mMovementPitch = -cM_atan2s(delta.y, latMoveDist);
@@ -907,7 +907,7 @@ static void mf_swim_s(mg_fish_class* i_this) {
         break;
     case 2:
         delta = i_this->mNextPos - i_this->actor.current.pos;
-        if ((i_this->mBobTimer & 3) == 0) {
+        if (crossedEvery(i_this->mBobTimer, 4.0f)) {
             i_this->mMovementYaw = cM_atan2s(delta.x, delta.z);
             f32 latMoveDist = JMAFastSqrt(delta.x * delta.x + delta.z * delta.z);
             i_this->mMovementPitch = -cM_atan2s(delta.y, latMoveDist);
@@ -918,7 +918,7 @@ static void mf_swim_s(mg_fish_class* i_this) {
             i_this->actor.current.angle.x = 0x2000;
             i_this->mMovementYaw = 0x2000;
             i_this->mActionPhase = 0;
-            i_this->field_0x624[2] = cM_rndF(1000.0f) + 1000.0f;
+            i_this->field_0x624[2] = (s16)(cM_rndF(1000.0f) + 1000.0f);
         }
         break;
     }
@@ -931,7 +931,7 @@ static void mf_swim_s(mg_fish_class* i_this) {
     if (i_this->field_0x632 == 0 &&
         i_this->mGedouKind == GEDOU_KIND_BG &&
         i_this->field_0x5ec > 10000.0f &&
-        (i_this->mBobTimer & 0xF) == 0) {
+        crossedEvery(i_this->mBobTimer, 16.0f)) {
         if (fpcEx_Search(s_sg_sub, i_this) != NULL ||
             fpcEx_Search(s_bb2_sub, i_this) != NULL) {
             if (fpcEx_Search(s_bb2_sub, i_this) != NULL &&
@@ -971,7 +971,7 @@ static void mf_stay(mg_fish_class* i_this) {
     }
     case 2:
         cLib_addCalcAngleS2(&i_this->mMovementPitch, 0, 16, 0xa0);
-        if (i_this->field_0x624[0] == 1 && i_this->field_0xc44 < 10) {
+        if (reachedThisTick(i_this->field_0x624[0], 1.0f) && i_this->field_0xc44 < 10) {
             i_this->mActionPhase = 0;
         }
         break;
@@ -1010,11 +1010,11 @@ static void mf_away(mg_fish_class* i_this) {
             i_this->mNextPos.y = i_this->mGroundY + (i_this->mSurfaceY - i_this->mGroundY) *
                 (cM_rndF(0.2f) + 0.1f);
             if (i_this->mGedouKind >= GEDOU_KIND_BG) {
-                i_this->field_0x624[0] = cM_rndF(50.0f) + 50.0f;
+                i_this->field_0x624[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 i_this->mActionPhase += 1;
             } else {
                 if (i_this->field_0x624[0] == 0) {
-                    i_this->field_0x624[0] = cM_rndF(200.0f) + 500.0f;
+                    i_this->field_0x624[0] = (s16)(cM_rndF(200.0f) + 500.0f);
                 }
                 i_this->mActionPhase = 5;
                 break;
@@ -1031,8 +1031,8 @@ static void mf_away(mg_fish_class* i_this) {
             if (pl_check(i_this, 500.0f) == 0) {
                 i_this->mCurAction = ACTION_MG_FISH_MF_SWIM_S;
                 i_this->mActionPhase = 0;
-                i_this->field_0x624[0] = cM_rndF(100.0f) + 100.0f;
-                i_this->field_0x62e = cM_rndF(100.0f) + 200.0f;
+                i_this->field_0x624[0] = (s16)(cM_rndF(100.0f) + 100.0f);
+                i_this->field_0x62e = (s16)(cM_rndF(100.0f) + 200.0f);
             } else {
                 i_this->mActionPhase = 0;
             }
@@ -1056,8 +1056,8 @@ static void mf_away(mg_fish_class* i_this) {
         if (i_this->field_0x624[0] == 0 || offsetToNext.abs() < 100.0f) {
             i_this->mCurAction = ACTION_MG_FISH_MF_STAY;
             i_this->mActionPhase = 2;
-            i_this->field_0x624[0] = cM_rndF(1000.0f) + 2000.0f;
-            i_this->field_0x62e = cM_rndF(100.0f) + 200.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(1000.0f) + 2000.0f);
+            i_this->field_0x62e = (s16)(cM_rndF(100.0f) + 200.0f);
         }
         break;
     }
@@ -1109,7 +1109,7 @@ static void ri_swim(mg_fish_class* i_this) {
         } else {
             break;
         }
-        i_this->field_0x624[0] = cM_rndF(200.0f) + 300.0f;
+        i_this->field_0x624[0] = (s16)(cM_rndF(200.0f) + 300.0f);
         break;
     case 2:
         cLib_addCalcAngleS2(&i_this->mMovementPitch, 0, 0x20, 0x50);
@@ -1140,7 +1140,7 @@ static void ri_swim(mg_fish_class* i_this) {
         if (i_this->actor.current.pos.y >= i_this->mSurfaceY + i_this->mJointScale * -30.0f) {
             if (offsetToNext.abs() < 100.0f) {
                 i_this->mActionPhase = 4;
-                i_this->field_0x624[0] = cM_rndF(50.0f) + 150.0f;
+                i_this->field_0x624[0] = (s16)(cM_rndF(50.0f) + 150.0f);
                 i_this->actor.speedF = 0.0f;
                 i_this->field_0x5e0 = i_this->actor.speed;
                 target = 0.0f;
@@ -1161,7 +1161,7 @@ static void ri_swim(mg_fish_class* i_this) {
         cLib_addCalcAngleS2(&i_this->mMovementPitch, -0xA00, 0x20, 0x50);
         if (i_this->field_0x624[0] == 0) {
             i_this->mActionPhase = 5;
-            i_this->field_0x624[0] = cM_rndF(20.0f) + 50.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(20.0f) + 50.0f);
         }
         break;
     case 5:
@@ -1180,7 +1180,7 @@ static void ri_swim(mg_fish_class* i_this) {
     cLib_addCalcAngleS2(&i_this->mMaxStep, 0x300, 1, 0x10);
     for (s32 i = 0; i < 3; i++) {
         i_this->mJointRotations[i + 3].z =
-            cM_ssin(i_this->mBobTimer * 1300 + i * 16000) * 1300.0f;
+            cM_ssin((int)(i_this->mBobTimer * 1300) + i * 16000) * 1300.0f;
     }
 }
 
@@ -1258,7 +1258,7 @@ static void dmcalc(mg_fish_class* i_this) {
         }
     }
     if (i_this->field_0x65d != 0) {
-        i_this->field_0x65d--;
+        i_this->field_0x65d = countDown(i_this->field_0x65d);
         zScalar1 = 30.0f;
     }
 
@@ -1299,12 +1299,12 @@ static void dmcalc(mg_fish_class* i_this) {
         } else {
             sp20.z = i_this->mJointScale * jointOffset[i - 2];
         }
-        x = trans[0].x - trans[-1].x + sp08.x * mult;
-        y = trans[0].y - trans[-1].y + sp08.y * mult;
-        z = trans[0].z - trans[-1].z + sp08.z * mult;
+        x = trans[0].x - trans[-1].x + sp08.x * mult * DELTA_TIME;
+        y = trans[0].y - trans[-1].y + sp08.y * mult * DELTA_TIME;
+        z = trans[0].z - trans[-1].z + sp08.z * mult * DELTA_TIME;
         yaw = (s16)cM_atan2s(x, z);
         pitch = -cM_atan2s(y, JMAFastSqrt(x * x + z * z));
-        yawOffset = cM_ssin(i_this->jointYaws2[1] + i * -yawScalar2) * yawOffsetScalar2 * yawOffsetScalar1;
+        yawOffset = cM_ssin(i_this->jointYaws2[1] + i * -yawScalar2) * yawOffsetScalar2 * yawOffsetScalar1 * DELTA_TIME;
         yaw += yawOffset;
         yawOffsetScalar1 *= yawScalar1;
         cMtx_YrotS(*calc_mtx, yaw);
@@ -1371,8 +1371,8 @@ static void mf_lure_search(mg_fish_class* i_this) {
         } else {
             if (rodDist > 100.0f) {
                 target = 1.5f;
-                i_this->field_0x624[0] = cM_rndF(100.0f);
-                i_this->field_0x624[1] = cM_rndF(200.0f) + 100.0f;
+                i_this->field_0x624[0] = (s16)(cM_rndF(100.0f));
+                i_this->field_0x624[1] = (s16)(cM_rndF(200.0f) + 100.0f);
                 if (i_this->mGedouKind == GEDOU_KIND_NP_1 || i_this->mGedouKind == GEDOU_KIND_LM_1) {
                     if (rod->reel_btn_flags != 0) {
                         target = 2.0f;
@@ -1386,7 +1386,7 @@ static void mf_lure_search(mg_fish_class* i_this) {
                     if (rodDist < 1.3f * i_this->field_0x5ec &&
                         (rod->lure_type == MG_LURE_SP || rod->lure_type == MG_LURE_WS) &&
                         rod->reel_btn_flags != 0 &&
-                        (i_this->mBobTimer & 0x1f) == 0 &&
+                        crossedEvery(i_this->mBobTimer, 32.0f) &&
                         cM_rndF(1.0f) < fVar11) {
                         sVar10 = 0x5a;
                     }
@@ -1394,14 +1394,14 @@ static void mf_lure_search(mg_fish_class* i_this) {
             } else {
                 if (rodDist < 50.0f) {
                     target = -0.1f;
-                    i_this->field_0x624[0] = cM_rndF(30.0f) + 10.0f;
+                    i_this->field_0x624[0] = (s16)(cM_rndF(30.0f) + 10.0f);
                 } else {
                     if (i_this->field_0x624[0] == 0) {
                         if (rod->field_0x1009 != 0) {
-                            i_this->field_0x624[0] = cM_rndF(30.0f) + 10.0f;
-                            i_this->field_0x624[1] = cM_rndF(200.0f) + 100.0f;
+                            i_this->field_0x624[0] = (s16)(cM_rndF(30.0f) + 10.0f);
+                            i_this->field_0x624[1] = (s16)(cM_rndF(200.0f) + 100.0f);
                         }
-                    } else if (i_this->field_0x624[0] == 1) {
+                    } else if (reachedThisTick(i_this->field_0x624[0], 1.0f)) {
                         f32 limit1 = 0.15f;
                         f32 limit2 = 0.3f;
 
@@ -1449,9 +1449,9 @@ static void mf_lure_search(mg_fish_class* i_this) {
         cLib_addCalc2(&i_this->actor.current.pos.y, rod->actor.current.pos.y - 20.0f,
             0.05f, 2.0f);
 
-        if (i_this->field_0x624[1] == 1) {
+        if (reachedThisTick(i_this->field_0x624[1], 1.0f)) {
             i_this->mActionPhase = 5;
-            i_this->field_0x624[0] = cM_rndF(20.0f) + 10.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(20.0f) + 10.0f);
             if (i_this->field_0x624[2] == 0) {
                 break;
             }
@@ -1483,9 +1483,9 @@ static void mf_lure_search(mg_fish_class* i_this) {
         if (rodDist < i_this->mJointScale * 40.0f) {
             if (i_this->mGedouKind == GEDOU_KIND_CF_1) {
                 if (rod->lure_type == MG_LURE_SP) {
-                    i_this->mRemainingHookTime = cM_rndF(10.0f) + 20.0f;
+                    i_this->mRemainingHookTime = (s16)(cM_rndF(10.0f) + 20.0f);
                 } else {
-                    i_this->mRemainingHookTime = cM_rndF(12.0f) + 30.0f;
+                    i_this->mRemainingHookTime = (s16)(cM_rndF(12.0f) + 30.0f);
                 }
             } else if (rod->lure_type == MG_LURE_SP) {
                 if (i_this->mJointScale >= 0.6f) {
@@ -1493,23 +1493,23 @@ static void mf_lure_search(mg_fish_class* i_this) {
                         i_this->mActionPhase = 3;
                         i_this->field_0x624[2] = sVar10;
                     }
-                    i_this->mRemainingHookTime = cM_rndF(5.0f) + 10.0f;
+                    i_this->mRemainingHookTime = (s16)(cM_rndF(5.0f) + 10.0f);
                 } else if (i_this->mJointScale >= 0.5f) {
-                    i_this->mRemainingHookTime = cM_rndF(7.0f) + 15.0f;
+                    i_this->mRemainingHookTime = (s16)(cM_rndF(7.0f) + 15.0f);
                 } else {
-                    i_this->mRemainingHookTime = cM_rndF(10.0f) + 20.0f;
+                    i_this->mRemainingHookTime = (s16)(cM_rndF(10.0f) + 20.0f);
                 }
             } else if (i_this->mJointScale >= 0.6f) {
-                i_this->mRemainingHookTime = cM_rndF(10.0f) + 15.0f;
+                i_this->mRemainingHookTime = (s16)(cM_rndF(10.0f) + 15.0f);
             } else {
-                i_this->mRemainingHookTime = cM_rndF(10.0f) + 25.0f;
+                i_this->mRemainingHookTime = (s16)(cM_rndF(10.0f) + 25.0f);
             }
         } else {
             break;
         }
 
         if (rod->lure_type == MG_LURE_FR) {
-            i_this->mRemainingHookTime = cM_rndF(10.0f) + 40.0f;
+            i_this->mRemainingHookTime = (s16)(cM_rndF(10.0f) + 40.0f);
         }
 
         rod->action = 5;
@@ -1579,7 +1579,7 @@ static void mf_lure_search(mg_fish_class* i_this) {
         i_this->mCurAction = ACTION_MG_FISH_MF_STAY;
         i_this->mActionPhase = 0;
         i_this->field_0x624[0] = 0;
-        i_this->field_0x62e = cM_rndF(1000.0f) + 2000.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(1000.0f) + 2000.0f);
         mouth_close(i_this);
     }
 }
@@ -1618,12 +1618,12 @@ static void mf_bait_search(mg_fish_class* i_this) {
         } else if (fVar5 > 100.0f) {
             targetSpeed = 0.7f;
             speedMaxStep = 0.05f;
-            i_this->field_0x624[0] = cM_rndF(100.0f);
+            i_this->field_0x624[0] = (s16)(cM_rndF(100.0f));
         } else if (fVar5 < 50.0f) {
             targetSpeed = -0.1f;
         } else if (i_this->field_0x624[0] == 0) {
-            i_this->field_0x624[0] = cM_rndF(30.0f) + 10.0f;
-        } else if (i_this->field_0x624[0] == 1 && cM_rndF(1.0f) < 0.5f) {
+            i_this->field_0x624[0] = (s16)(cM_rndF(30.0f) + 10.0f);
+        } else if (reachedThisTick(i_this->field_0x624[0], 1.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mActionPhase = 3;
             i_this->field_0x624[3] = 7;
             i_this->field_0x624[2] = 0x3c;
@@ -1659,7 +1659,7 @@ static void mf_bait_search(mg_fish_class* i_this) {
             i_this->mSound.startCreatureSound(Z2SE_CM_BODYFALL_WATER_S, 0, -1);
             dKy_Sound_set(i_this->actor.current.pos, 40.0f * i_this->mJointScale,
                 fopAcM_GetID(i_this), 5);
-            i_this->field_0x624[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         }
         break;
     }
@@ -1682,7 +1682,7 @@ static void mf_bait_search(mg_fish_class* i_this) {
         i_this->mActionPhase = 0;
         i_this->field_0x624[0] = 0;
         targetSpeed = cM_rndF(100.0f);
-        i_this->field_0x62e = targetSpeed + 300.0f;
+        i_this->field_0x62e = (s16)(targetSpeed + 300.0f);
         mouth_close(i_this);
     }
 }
@@ -1692,7 +1692,7 @@ static void mf_hit(mg_fish_class* i_this) {
     if (pvVar5 == NULL) {
         i_this->mCurAction = ACTION_MG_FISH_MF_STAY;
         i_this->mActionPhase = 0;
-        i_this->field_0x62e = cM_rndF(1000.0f) + 2000.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(1000.0f) + 2000.0f);
         return;
     }
 
@@ -1704,7 +1704,7 @@ static void mf_hit(mg_fish_class* i_this) {
     cXyz commonXyz;
     switch (i_this->mActionPhase) {
     case 0: {
-        i_this->field_0x624[1] = cM_rndF(100.0f) + 100.0f;
+        i_this->field_0x624[1] = (s16)(cM_rndF(100.0f) + 100.0f);
         i_this->mActionPhase = 1;
         i_this->field_0x65b = 0;
     }
@@ -1726,7 +1726,7 @@ static void mf_hit(mg_fish_class* i_this) {
                     (i_this->mSurfaceY - i_this->mGroundY) *
                         (cM_rndF(0.8f) + 0.1f);
             }
-            i_this->field_0x624[0] = cM_rndF(40.0f) + 10.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(40.0f) + 10.0f);
             dKy_Sound_set(i_this->actor.current.pos, 30.0f * i_this->mJointScale,
                 fopAcM_GetID(i_this), 5);
             i_this->mActionPhase = 2;
@@ -1764,7 +1764,7 @@ static void mf_hit(mg_fish_class* i_this) {
         if (i_this->field_0x624[0] == 0) {
             i_this->mActionPhase = 1;
         }
-        if (cM_ssin(i_this->jointYaws2[1]) > 0.8f) {
+        if (cM_ssin(i_this->jointYaws2[1]) > 0.8f && crossedEvery(i_this->mBobTimer, 1.0f)) {
             hit_vib_set(i_this);
         }
         break;
@@ -1785,39 +1785,42 @@ static void mf_hit(mg_fish_class* i_this) {
         }
         if (i_this->field_0x624[4] == 0) {
             if (i_this->mKind2 == 3) {
-                i_this->field_0x624[4] = cM_rndF(20.0f) + 50.0f;
-                i_this->field_0x624[2] = cM_rndF(15.0f) + 15.0f;
+                i_this->field_0x624[4] = (s16)(cM_rndF(20.0f) + 50.0f);
+                i_this->field_0x624[2] = (s16)(cM_rndF(15.0f) + 15.0f);
             } else {
                 f32 jointScale = i_this->mJointScale;
                 if (i_this->mKind2 == 2) {
                     jointScale -= 0.15f;
                 }
                 if (jointScale < 0.5f) {
-                    i_this->field_0x624[4] = cM_rndF(20.0f) + 50.0f;
-                    i_this->field_0x624[2] = cM_rndF(15.0f) + 15.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(20.0f) + 50.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(15.0f) + 15.0f);
                 } else if (jointScale < 0.55f) {
-                    i_this->field_0x624[4] = cM_rndF(30.0f) + 40.0f;
-                    i_this->field_0x624[2] = cM_rndF(15.0f) + 13.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(30.0f) + 40.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(15.0f) + 13.0f);
                 } else if (jointScale < 0.6f) {
-                    i_this->field_0x624[4] = cM_rndF(40.0f) + 30.0f;
-                    i_this->field_0x624[2] = cM_rndF(10.0f) + 12.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(40.0f) + 30.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(10.0f) + 12.0f);
                 } else if (jointScale < 0.65f) {
-                    i_this->field_0x624[4] = cM_rndF(45.0f) + 30.0f;
-                    i_this->field_0x624[2] = cM_rndF(9.0f) + 11.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(45.0f) + 30.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(9.0f) + 11.0f);
                 } else if (jointScale < 0.65f) {
-                    i_this->field_0x624[4] = cM_rndF(50.0f) + 30.0f;
-                    i_this->field_0x624[2] = cM_rndF(8.0f) + 10.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(50.0f) + 30.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(8.0f) + 10.0f);
                 } else if (jointScale < 0.7f) {
-                    i_this->field_0x624[4] = cM_rndF(50.0f) + 40.0f;
-                    i_this->field_0x624[2] = cM_rndF(7.0f) + 9.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(50.0f) + 40.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(7.0f) + 9.0f);
                 } else {
-                    i_this->field_0x624[4] = cM_rndF(50.0f) + 50.0f;
-                    i_this->field_0x624[2] = cM_rndF(6.0f) + 8.0f;
+                    i_this->field_0x624[4] = (s16)(cM_rndF(50.0f) + 50.0f);
+                    i_this->field_0x624[2] = (s16)(cM_rndF(6.0f) + 8.0f);
                 }
             }
         }
-        i_this->field_0x65b++;
-        if (i_this->field_0x65b == 200) {
+        i_this->field_0x65b += DELTA_TIME;
+        if (i_this->field_0x65b >= 256.0f) {
+            i_this->field_0x65b -= 256.0f;
+        }
+        if (i_this->field_0x65b >= 200.0f && i_this->field_0x65b - DELTA_TIME < 200.0f) {
             iVar1 = 2;
             pvVar5->field_0xf5c = 0.5f;
         } else if (i_this->field_0x624[2] != 0) {
@@ -1831,11 +1834,14 @@ static void mf_hit(mg_fish_class* i_this) {
             pvVar5->field_0x1515 == 0 ||
             pvVar5->field_0xf60 < 100.0f)
         {
-            i_this->field_0x65c++;
+            i_this->field_0x65c += DELTA_TIME;
+            if (i_this->field_0x65c >= 256.0f) {
+                i_this->field_0x65c -= 256.0f;
+            }
         } else {
             i_this->field_0x65c = 0;
         }
-        if (i_this->field_0x65c == 90) {
+        if (i_this->field_0x65c >= 90.0f && i_this->field_0x65c - DELTA_TIME < 90.0f) {
             iVar1 = 1;
         }
     }
@@ -1863,7 +1869,7 @@ static void mf_hit(mg_fish_class* i_this) {
     } else if (iVar1 != 0) {
         if (iVar1 == 2) {
             pvVar5->field_0x10a7 = 3;
-            pvVar5->timers[2] = cM_rndF(13.0f) + 30.0f;
+            pvVar5->timers[2] = (s16)(cM_rndF(13.0f) + 30.0f);
             pvVar5->field_0x10a6 = 1;
         } else {
             pvVar5->field_0x10a7 = 2;
@@ -1873,7 +1879,7 @@ static void mf_hit(mg_fish_class* i_this) {
         i_this->mCurAction = ACTION_MG_FISH_MF_AWAY;
         i_this->mActionPhase = -1;
         i_this->mHookedState = 0;
-        i_this->field_0x62e = cM_rndF(1500.0f) + 4000.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(1500.0f) + 4000.0f);
     }
 }
 
@@ -1891,7 +1897,7 @@ static void mf_jump(mg_fish_class* i_this) {
         if (i_this->field_0x65a == 0) {
             i_this->mHookedState = 2;
             rod->field_0x10a5 = 2;
-            i_this->field_0x62e = cM_rndF(1500.0f) + 4000.0f;
+            i_this->field_0x62e = (s16)(cM_rndF(1500.0f) + 4000.0f);
         }
     }
     i_this->mMaxStep = 0x800;
@@ -1903,7 +1909,7 @@ static void mf_jump(mg_fish_class* i_this) {
     }
     case 1: {
         i_this->actor.speedF = 1.5f;
-        if (cM_ssin(i_this->mBobTimer * 7000) > 0.8f) {
+        if (cM_ssin((int)(i_this->mBobTimer * 7000)) > 0.8f && crossedEvery(i_this->mBobTimer, 1.0f)) {
             hit_vib_set(i_this);
         }
         if (i_this->actor.current.pos.y > i_this->mSurfaceY) {
@@ -1913,7 +1919,7 @@ static void mf_jump(mg_fish_class* i_this) {
             i_this->jointYaws2[2] = cM_rndFX(1000.0f);
             i_this->jointYaws2[3] = cM_rndF(384.0f);
             i_this->mActionPhase = 2;
-            i_this->field_0x624[0] = cM_rndF(10.0f) + 23.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(10.0f) + 23.0f);
             sibuki_set(i_this, 2.0f, i_this->field_0x638);
             i_this->mSound.startCreatureSound(Z2SE_AL_FISH_JUMP_UP, 0, -1);
         } else {
@@ -1922,21 +1928,21 @@ static void mf_jump(mg_fish_class* i_this) {
     }
     case 2: {
         rod->field_0x100f = 2;
-        if (i_this->field_0x65a == 0 && (i_this->mBobTimer & 0xf) == 0) {
+        if (i_this->field_0x65a == 0 && crossedEvery(i_this->mBobTimer, 16.0f)) {
             hit_vib_set(i_this);
         }
-        i_this->actor.current.angle.z = i_this->actor.current.angle.z + i_this->jointYaws2[2];
+        i_this->actor.current.angle.z = i_this->actor.current.angle.z + (s16)(i_this->jointYaws2[2] * DELTA_TIME);
         i_this->actor.shape_angle.z = i_this->actor.current.angle.z;
-        i_this->mMovementPitch = i_this->mMovementPitch + i_this->jointYaws2[3];
-        if (i_this->field_0x624[0] == 1 && rod->rod_stick_y <= -0.5f && cM_rndF(1.0f) < 0.35f) {
+        i_this->mMovementPitch = i_this->mMovementPitch + (s16)(i_this->jointYaws2[3] * DELTA_TIME);
+        if (reachedThisTick(i_this->field_0x624[0], 1.0f) && rod->rod_stick_y <= -0.5f && cM_rndF(1.0f) < 0.35f) {
             i_this->field_0x65a = 1;
             i_this->mHookedState = 0;
         }
-        i_this->actor.current.pos += i_this->field_0x5e0;
+        i_this->actor.current.pos += i_this->field_0x5e0 * DELTA_TIME;
         for (s32 i = 0; i <= i_this->mNumJoints; i++) {
-            i_this->mJointTranslations[i] += i_this->field_0x5e0;
+            i_this->mJointTranslations[i] += i_this->field_0x5e0 * DELTA_TIME;
         }
-        i_this->field_0x5e0.y = i_this->field_0x5e0.y - 1.0f;
+        i_this->field_0x5e0.y = i_this->field_0x5e0.y - 1.0f * DELTA_TIME;
         if (i_this->field_0x65a != 0) {
             rod->field_0x10a6 = 0x19;
             rod->field_0x10a7 = 0;
@@ -1981,9 +1987,9 @@ static void mf_jump(mg_fish_class* i_this) {
             rod->field_0x10a5 = 0;
         }
         i_this->mMaxStep = 0x600;
-        i_this->actor.current.pos += i_this->field_0x5e0;
-        i_this->field_0x5e0.y = i_this->field_0x5e0.y - 2.0f;
-        if (i_this->mAcch.ChkGroundHit()) {
+        i_this->actor.current.pos += i_this->field_0x5e0 * DELTA_TIME;
+        i_this->field_0x5e0.y = i_this->field_0x5e0.y - 2.0f * DELTA_TIME;
+        if (i_this->mAcch.ChkGroundHit() && i_this->field_0x5e0.y <= 0.0f) {
             i_this->actor.current.pos.x = i_this->actor.old.pos.x;
             i_this->actor.current.pos.y = i_this->actor.old.pos.y;
             i_this->actor.current.pos.z = i_this->actor.old.pos.z;
@@ -2064,10 +2070,10 @@ static void mf_jump(mg_fish_class* i_this) {
         numJoints = i_this->mNumJoints;
         if (numJoints <= 4) {
             i_this->jointYaws1[i] =
-                cM_ssin(i_this->mBobTimer * sVar1 + -8500 * i) * 7000.0f;
+                cM_ssin((int)(i_this->mBobTimer * sVar1) + -8500 * i) * 7000.0f;
         } else {
             i_this->jointYaws1[i] =
-                cM_ssin(i_this->mBobTimer * (sVar1 - 500) + -7000 * i) * 4000.0f;
+                cM_ssin((int)(i_this->mBobTimer * (sVar1 - 500)) + -7000 * i) * 4000.0f;
         }
     }
 }
@@ -2149,12 +2155,12 @@ static void mf_catch(mg_fish_class* i_this) {
         i_this->actor.health = 0;
     }
     case 1: {
-        if (i_this->field_0x624[0] == 70) {
+        if (reachedThisTick(i_this->field_0x624[0], 70.0f)) {
             i_this->mSound.startCreatureSound(Z2SE_AL_FISH_CATCH, 0, -1);
             i_this->field_0x624[1] = 50;
             sibuki_set(i_this, 1.5f, i_this->field_0x638);
         }
-        if (i_this->field_0x624[0] == 80) {
+        if (reachedThisTick(i_this->field_0x624[0], 80.0f)) {
             i_this->field_0x740 = cM_rndF(2000.0f) + 4000.0f;
         }
         if (i_this->field_0x624[0] == 0 && i_this->actor.health == 1) {
@@ -2197,7 +2203,7 @@ static void mf_catch(mg_fish_class* i_this) {
             i_this->mSound.startCreatureSound(Z2SE_AL_FISH_RELEASE, 0, -1);
             i_this->field_0x624[1] = 0;
             i_this->field_0x65d = 5;
-            i_this->field_0x62e = cM_rndF(1500.0f) + 4000.0f;
+            i_this->field_0x62e = (s16)(cM_rndF(1500.0f) + 4000.0f);
         }
         break;
     }
@@ -2208,7 +2214,7 @@ static void mf_catch(mg_fish_class* i_this) {
     i_this->actor.current.angle.y = 26000 +
         (s16)(daPy_getLinkPlayerActorClass()->shape_angle.y +
             daPy_getLinkPlayerActorClass()->mBodyAngle.y);
-    int iVar1 = i_this->field_0x740 * cM_ssin(i_this->mBobTimer * 2000);
+    int iVar1 = i_this->field_0x740 * cM_ssin((int)(i_this->mBobTimer * 2000));
     cLib_addCalc2(&i_this->field_0x740,
         200.0f, 0.05f, 100.0f);
 
@@ -2242,7 +2248,7 @@ static void mf_esa_search(mg_fish_class* i_this) {
     if (flag1) {
         i_this->mCurAction = ACTION_MG_FISH_MF_SWIM_S;
         i_this->mActionPhase = 0;
-        i_this->field_0x62e = cM_rndF(100.0f) + 300.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(100.0f) + 300.0f);
         mouth_close(i_this);
         i_this->field_0x659 = 0;
         return;
@@ -2274,7 +2280,7 @@ static void mf_esa_search(mg_fish_class* i_this) {
                     fVar9 = -0.2f;
                 }
             } else if (i_this->field_0x5ec > 10000.0f ||
-                    ((i_this->mBobTimer & 0x3f) == 0 && cM_rndF(1.0f) > 0.5f)) {
+                    (crossedEvery(i_this->mBobTimer, 64.0f) && cM_rndF(1.0f) > 0.5f)) {
                 i_this->actor.speedF = 1.0f;
                 fVar9 = i_this->actor.speedF;
                 i_this->field_0x624[0] = 0;
@@ -2310,16 +2316,16 @@ static void mf_esa_search(mg_fish_class* i_this) {
                     i_this->mActionPhase = 3;
                     i_this->mMovementPitch = i_this->mMovementPitch + 0x2000;
                     ANGLE_ADD(i_this->mMovementYaw, cM_rndFX(32768.0f));
-                    rod->field_0x10a5 = fVar10 * (cM_rndF(20.0f) + 15.0f);
+                    rod->field_0x10a5 = (s8)(fVar10 * (cM_rndF(20.0f) + 15.0f));
                     i_this->field_0x659 = rod->field_0x10a5;
                 } else {
-                    rod->field_0x10a5 = fVar10 * (cM_rndF(15.0f) + 15.0f);
+                    rod->field_0x10a5 = (s8)(fVar10 * (cM_rndF(15.0f) + 15.0f));
                     i_this->field_0x659 = rod->field_0x10a5;
                     i_this->field_0x650 = 0.0f;
                     if (rod->hook_kind == 0 && rod->esa_kind == 0) {
-                        i_this->field_0x624[0] = cM_rndF(80.0f) + 50.0f;
+                        i_this->field_0x624[0] = (s16)(cM_rndF(80.0f) + 50.0f);
                     } else {
-                        i_this->field_0x624[0] = cM_rndF(20.0f) + 30.0f;
+                        i_this->field_0x624[0] = (s16)(cM_rndF(20.0f) + 30.0f);
                     }
                 }
             }
@@ -2352,7 +2358,7 @@ static void mf_esa_search(mg_fish_class* i_this) {
     if (flag2) {
         i_this->mCurAction = ACTION_MG_FISH_MF_SWIM_S;
         i_this->mActionPhase = 0;
-        i_this->field_0x62e = cM_rndF(30.0f) + 30.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(30.0f) + 30.0f);
         mouth_close(i_this);
     }
 }
@@ -2362,7 +2368,7 @@ static void mf_esa_hit(mg_fish_class* i_this) {
     if (rod == NULL || (rod != NULL && rod->action != 5)) {
         i_this->mCurAction = ACTION_MG_FISH_MF_SWIM_S;
         i_this->mActionPhase = 0;
-        i_this->field_0x62e = cM_rndF(100.0f) + 100.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(100.0f) + 100.0f);
         return;
     }
 
@@ -2391,7 +2397,7 @@ static void mf_esa_hit(mg_fish_class* i_this) {
             i_this->mSurfaceY - i_this->mGroundY < 2000.0f) {
             i_this->mNextPos.y = i_this->mGroundY + (i_this->mSurfaceY - i_this->mGroundY) *
                 (cM_rndF(0.2f) + 0.1f);
-            i_this->field_0x624[0] = cM_rndF(40.0f) + 10.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(40.0f) + 10.0f);
             dKy_Sound_set(i_this->actor.current.pos, (s32)(30.0f * i_this->mJointScale),
                 fopAcM_GetID(i_this), 5);
             i_this->mActionPhase = 2;
@@ -2407,7 +2413,7 @@ static void mf_esa_hit(mg_fish_class* i_this) {
         if (i_this->field_0x624[0] == 0) {
             i_this->mActionPhase = 1;
         }
-        if (cM_ssin(i_this->jointYaws2[1]) > 0.8f)
+        if (cM_ssin(i_this->jointYaws2[1]) > 0.8f && crossedEvery(i_this->mBobTimer, 1.0f))
         {
             hit_vib_set(i_this);
         }
@@ -2427,7 +2433,7 @@ static s32 mf_esa_catch(mg_fish_class* i_this) {
     if (rod == NULL) {
         i_this->mCurAction = ACTION_MG_FISH_MF_SWIM_S;
         i_this->mActionPhase = 0;
-        i_this->field_0x62e = cM_rndF(100.0f) + 100.0f;
+        i_this->field_0x62e = (s16)(cM_rndF(100.0f) + 100.0f);
         return 1;
     }
 
@@ -2474,12 +2480,12 @@ static s32 mf_esa_catch(mg_fish_class* i_this) {
         if (i_this->field_0x624[2] != 0) {
             flag = 0;
         }
-        mDoMtx_YrotS(*calc_mtx, player->shape_angle.y + (s16)(cM_ssin(i_this->mBobTimer * 800) * 1500.0f));
+        mDoMtx_YrotS(*calc_mtx, player->shape_angle.y + (s16)(cM_ssin((int)(i_this->mBobTimer * 800)) * 1500.0f));
         position.x = 0.0f;
         if (i_this->mCaughtType == 2) {
-            position.y = i_this->mBobAmp * cM_ssin(i_this->mBobTimer * 2000) + 180.0f;
+            position.y = i_this->mBobAmp * cM_ssin((int)(i_this->mBobTimer * 2000)) + 180.0f;
         } else {
-            position.y = i_this->mBobAmp * cM_ssin(i_this->mBobTimer * 2000) + 160.0f;
+            position.y = i_this->mBobAmp * cM_ssin((int)(i_this->mBobTimer * 2000)) + 160.0f;
         }
         position.z = 58.0f;
         cXyz local_3c;
@@ -2489,20 +2495,20 @@ static s32 mf_esa_catch(mg_fish_class* i_this) {
         cLib_addCalc2(&i_this->actor.current.pos.y, local_3c.y, 0.1f, 15.0f);
         cLib_addCalc2(&i_this->actor.current.pos.z, local_3c.z, 0.1f, 15.0f);
         i_this->actor.current.angle.y =
-            i_this->actor.current.angle.y + i_this->jointYaws2[2];
+            i_this->actor.current.angle.y + (s16)(i_this->jointYaws2[2] * DELTA_TIME);
         if (i_this->mCaughtType == 2) {
-            if (g_Counter.mTimer & 0x80) {
+            if (timerPhase(1.0f) & 0x80) {
                 cLib_addCalcAngleS2(&i_this->jointYaws2[2], 1000, 4, 0x28);
             } else {
                 cLib_addCalcAngleS2(&i_this->jointYaws2[2], -1000, 4, 0x28);
             }
         } else if (i_this->mCaughtType >= 7) {
-            if (g_Counter.mTimer & 0x100) {
+            if (timerPhase(1.0f) & 0x100) {
                 cLib_addCalcAngleS2(&i_this->jointYaws2[2], 200, 4, 8);
             } else {
                 cLib_addCalcAngleS2(&i_this->jointYaws2[2], -200, 4, 8);
             }
-        } else if (i_this->mBobTimer & 0x100) {
+        } else if ((int)i_this->mBobTimer & 0x100) {
             cLib_addCalcAngleS2(&i_this->jointYaws2[2], 200, 8, 4);
         } else {
             cLib_addCalcAngleS2(&i_this->jointYaws2[2], -200, 8, 4);
@@ -2512,7 +2518,7 @@ static s32 mf_esa_catch(mg_fish_class* i_this) {
     }
     if (i_this->mCaughtType != 0) {
         if (i_this->mCaughtType == 3) {
-            i_this->field_0x74c = i_this->field_0x748 * cM_ssin(i_this->mBobTimer * 2000);
+            i_this->field_0x74c = i_this->field_0x748 * cM_ssin((int)(i_this->mBobTimer * 2000));
             cLib_addCalc2(&i_this->field_0x748, 0.05f, 0.1f, 0.005f);
         } else if (i_this->mCaughtType == 4 || i_this->mCaughtType == 5) {
             cLib_addCalc2(&i_this->field_0x740, 500.0f, 0.05f, 100.0f);
@@ -2527,7 +2533,7 @@ static s32 mf_esa_catch(mg_fish_class* i_this) {
             target = 500.0f;
             jointYaw = 3000;
         }
-        jointYaw = i_this->field_0x740 * cM_ssin(i_this->mBobTimer * jointYaw);
+        jointYaw = i_this->field_0x740 * cM_ssin((int)(i_this->mBobTimer * jointYaw));
         cLib_addCalc2(&i_this->field_0x740, target, 0.05f, 100.0f);
         for (s32 i = 0; i <= i_this->mNumJoints; i++) {
             if (i == 0) {
@@ -2553,7 +2559,7 @@ static void mf_aqua(mg_fish_class* i_this) {
         i_this->mNextPos.x = cM_rndFX(30.0f) + -720.0f;
         i_this->mNextPos.y = cM_rndF(100.0f) + 70.0f;
         i_this->mActionPhase = 1;
-        i_this->field_0x624[0] = cM_rndF(100.0f) + 100.0f;
+        i_this->field_0x624[0] = (s16)(cM_rndF(100.0f) + 100.0f);
         i_this->mMaxStep = 0;
     case 1: {
         targetSpeed = 0.4f;
@@ -2569,7 +2575,7 @@ static void mf_aqua(mg_fish_class* i_this) {
         if (i_this->field_0x624[0] == 0 || sqrtf(VECSquareMag(&local_44)) < 50.0f) {
             if (cM_rndF(1.0f) < 0.2f && i_this->mGedouKind != GEDOU_KIND_BG) {
                 i_this->mActionPhase = 2;
-                i_this->field_0x624[0] = cM_rndF(100.0f) + 70.0f;
+                i_this->field_0x624[0] = (s16)(cM_rndF(100.0f) + 70.0f);
             } else {
                 i_this->mActionPhase = 0;
             }
@@ -2623,7 +2629,7 @@ static void ri_aqua(mg_fish_class* i_this) {
             commonXyz.y, JMAFastSqrt(commonXyz.x * commonXyz.x + commonXyz.z * commonXyz.z));
         if (i_this->actor.current.pos.y < i_this->mNextPos.y + (15.0f + hREG_F(8))) {
             i_this->mActionPhase = 2;
-            i_this->field_0x624[0] = cM_rndF(500.0f) + 1000.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(500.0f) + 1000.0f);
         }
 
         break;
@@ -2655,7 +2661,7 @@ static void ri_aqua(mg_fish_class* i_this) {
                 i_this->mSurfaceY + (KREG_F(15) + -30.0f) * i_this->mJointScale &&
             commonXyz.abs() < 100.0f) {
             i_this->mActionPhase = 4;
-            i_this->field_0x624[0] = cM_rndF(50.0f) + 150.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(50.0f) + 150.0f);
             i_this->actor.speedF = 0.0f;
             i_this->field_0x5e0 = i_this->actor.speed;
             targetSpeed = 0.0f;
@@ -2673,7 +2679,7 @@ static void ri_aqua(mg_fish_class* i_this) {
         cLib_addCalcAngleS2(&i_this->mMovementPitch, -0xa00, 0x20, 0x50);
         if (i_this->field_0x624[0] == 0) {
             i_this->mActionPhase = 5;
-            i_this->field_0x624[0] = cM_rndF(20.0f) + 50.0f;
+            i_this->field_0x624[0] = (s16)(cM_rndF(20.0f) + 50.0f);
         }
 
         break;
@@ -2697,7 +2703,7 @@ static void ri_aqua(mg_fish_class* i_this) {
     cLib_addCalcAngleS2(&i_this->mMaxStep, 0x300, 1, 0x10);
     for (s32 i = 0; i < 3; i++) {
         i_this->mJointRotations[i + 3].z =
-            cM_ssin(i_this->mBobTimer * (YREG_S(0) + 1300) + i * (YREG_S(1) + 16000)) *
+            cM_ssin((int)(i_this->mBobTimer * (YREG_S(0) + 1300)) + i * (YREG_S(1) + 16000)) *
                 (YREG_F(2) + 1300.0f);
     }
 }
@@ -2711,7 +2717,7 @@ static void mf_aqua_tilt(mg_fish_class* i_this) {
         i_this->mNextPos.x = cM_rndFX(30.0f) + -720.0f;
         i_this->mNextPos.y = cM_rndF(100.0f) + 70.0f;
         i_this->mActionPhase = 1;
-        i_this->field_0x624[0] = cM_rndF(20.0f) + 20.0f;
+        i_this->field_0x624[0] = (s16)(cM_rndF(20.0f) + 20.0f);
     }
     case 1: {
         targetSpeed = 1.2f;
@@ -2772,17 +2778,17 @@ static void action(mg_fish_class* i_this) {
             }
         }
     }
-    i_this->mBobTimer += 1;
+    i_this->mBobTimer = wrapAngle(i_this->mBobTimer + DELTA_TIME);
     for (s32 i = 0; i < 5; i++) {
         if (i_this->field_0x624[i] != 0) {
-            i_this->field_0x624[i] -= 1;
+            i_this->field_0x624[i] = countDown(i_this->field_0x624[i]);
         }
     }
     if (i_this->mRemainingHookTime != 0) {
-        i_this->mRemainingHookTime -= 1;
+        i_this->mRemainingHookTime = countDown(i_this->mRemainingHookTime);
     }
     if (i_this->field_0x632 != 0) {
-        i_this->field_0x632 -= 1;
+        i_this->field_0x632 = countDown(i_this->field_0x632);
     }
     i_this->field_0x5d4 = i_this->actor.speedF;
     if (i_this->field_0x5d4 > 2.7f) {
@@ -2958,7 +2964,7 @@ static void action(mg_fish_class* i_this) {
         i_this->mSurfaceY - i_this->mAcch.GetGroundH() < i_this->mJointScale * (TREG_F(5) + 35.0f)) {
         i_this->mCurAction = ACTION_MG_FISH_MF_AWAY;
         i_this->mActionPhase = 1;
-        i_this->field_0x624[0] = cM_rndF(30.0f) + 40.0f;
+        i_this->field_0x624[0] = (s16)(cM_rndF(30.0f) + 40.0f);
         i_this->mNextPos = i_this->actor.home.pos;
     }
 
@@ -2986,7 +2992,7 @@ static void action(mg_fish_class* i_this) {
                 }
             }
         } else {
-            i_this->field_0x62e -= 1;
+            i_this->field_0x62e = countDown(i_this->field_0x62e);
         }
     }
 
@@ -3000,17 +3006,17 @@ static void action(mg_fish_class* i_this) {
             unkSint2 = 6500;
         }
         if (i_this->mNumJoints <= 4) {
-            i_this->jointYaws2[0] = cM_ssin(i_this->mBobTimer * unkSint2) *
+            i_this->jointYaws2[0] = cM_ssin((int)(i_this->mBobTimer * unkSint2)) *
                 (ZREG_F(10) + -9000.0f);
         } else {
-            i_this->jointYaws2[0] = cM_ssin(i_this->mBobTimer * (unkSint2 + -500)) *
+            i_this->jointYaws2[0] = cM_ssin((int)(i_this->mBobTimer * (unkSint2 + -500))) *
                 (ZREG_F(10) + -9000.0f);
         }
     } else {
         f32 unkFloat0 = -1000.0f * i_this->field_0x5d4 * i_this->field_0x660;
-        ANGLE_ADD(i_this->jointYaws2[1], i_this->field_0x5d4 * 2500.0f / i_this->mJointScale);
+        ANGLE_ADD(i_this->jointYaws2[1], (int)(i_this->field_0x5d4 * 2500.0f / i_this->mJointScale * DELTA_TIME));
         if (i_this->mGedouKind >= GEDOU_KIND_BG) {
-            i_this->jointYaws2[1] += 2000;
+            ANGLE_ADD(i_this->jointYaws2[1], (int)(2000 * DELTA_TIME));
         }
         i_this->jointYaws2[0] = unkFloat0 * cM_ssin(i_this->jointYaws2[1]);
     }
@@ -3040,7 +3046,7 @@ static void action(mg_fish_class* i_this) {
     }
 
     MtxPosition(&commonXyz, &i_this->actor.speed);
-    i_this->actor.current.pos += i_this->actor.speed;
+    i_this->actor.current.pos += i_this->actor.speed * DELTA_TIME;
 
     i_this->actor.eyePos = i_this->actor.current.pos;
     commonXyz = i_this->actor.eyePos;
@@ -3071,7 +3077,7 @@ static void action(mg_fish_class* i_this) {
         cXyz* ccMoveP = i_this->mCcStatus.GetCCMoveP();
         if (ccMoveP != NULL) {
             if (isAqua) {
-                f32 scalar = XREG_F(15) + 0.04f;
+                f32 scalar = (XREG_F(15) + 0.04f) * DELTA_TIME;
                 i_this->actor.current.pos.x += ccMoveP->x * scalar;
                 i_this->actor.current.pos.z += ccMoveP->z * scalar;
                 for (s32 i = 0; i <= i_this->mNumJoints; i++) {
@@ -3080,11 +3086,11 @@ static void action(mg_fish_class* i_this) {
                 }
             } else if (i_this->mCurAction == ACTION_MG_FISH_MF_HIT ||
                 i_this->mCurAction >= ACTION_MG_FISH_MF_ESA_HIT) {
-                i_this->actor.current.pos.x += ccMoveP->x;
-                i_this->actor.current.pos.z += ccMoveP->z;
+                i_this->actor.current.pos.x += ccMoveP->x * DELTA_TIME;
+                i_this->actor.current.pos.z += ccMoveP->z * DELTA_TIME;
             } else {
-                i_this->actor.current.pos.x += ccMoveP->x * 0.5f;
-                i_this->actor.current.pos.z += ccMoveP->z * 0.5f;
+                i_this->actor.current.pos.x += ccMoveP->x * 0.5f * DELTA_TIME;
+                i_this->actor.current.pos.z += ccMoveP->z * 0.5f * DELTA_TIME;
             }
         }
     }
@@ -3118,7 +3124,7 @@ static void action(mg_fish_class* i_this) {
         if (daPy_getPlayerActorClass()->checkFrontRollCrash() && i_this->mDistToPlayer < 200.0f) {
             i_this->mCurAction = ACTION_MG_FISH_MF_AQUA_TILT;
             i_this->mActionPhase = 0;
-            i_this->field_0x624[1] = cM_rndF(30.0f) + 50.0f;
+            i_this->field_0x624[1] = (s16)(cM_rndF(30.0f) + 50.0f);
 
             fopAc_ac_c* henna = fopAcM_SearchByName(fpcNm_NPC_HENNA_e);
             if (henna != NULL) {
@@ -3152,9 +3158,9 @@ static void action(mg_fish_class* i_this) {
             unkFloat4 = target;
         }
         i_this->jointYaws2[4] = -(i_this->field_0x73c - unkFloat4) +
-            i_this->field_0x73c * cM_ssin(i_this->mBobTimer * (TREG_S(9) + 1900));
+            i_this->field_0x73c * cM_ssin((int)(i_this->mBobTimer * (TREG_S(9) + 1900)));
         i_this->jointYaws2[5] = i_this->field_0x73c - unkFloat4 +
-             i_this->field_0x73c * cM_ssin(i_this->mBobTimer * (TREG_S(9) + 1700));
+             i_this->field_0x73c * cM_ssin((int)(i_this->mBobTimer * (TREG_S(9) + 1700)));
         target = 0.3f - (NREG_F(14) + i_this->actor.speedF);
         if (target < NREG_F(14) + 0.0f) {
             target = NREG_F(14) + 0.0f;
@@ -3184,9 +3190,9 @@ static void ke_control(mg_fish_class* i_this, mf_ke_s* rope) {
     localOffset.z = 10.0f * i_this->mJointScale;
 
     for (i = 1; i < 5; i++, p1++) {
-        f32 newX = p1->x - p1[-1].x + rope->mMovementDir.x * influence + transformedOffset.x;
-        f32 newY = p1->y - p1[-1].y + rope->mMovementDir.y * influence + transformedOffset.y;
-        f32 newZ = p1->z - p1[-1].z + rope->mMovementDir.z * influence + transformedOffset.z;
+        f32 newX = p1->x - p1[-1].x + (rope->mMovementDir.x * influence + transformedOffset.x) * DELTA_TIME;
+        f32 newY = p1->y - p1[-1].y + (rope->mMovementDir.y * influence + transformedOffset.y) * DELTA_TIME;
+        f32 newZ = p1->z - p1[-1].z + (rope->mMovementDir.z * influence + transformedOffset.z) * DELTA_TIME;
 
         influence *= 0.4f;
 
@@ -3253,7 +3259,7 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
 #endif
 
     if (i_this->mSurfaceY != 0.0f) {
-        if ((g_Counter.mTimer + fopAcM_GetID(i_this) & 0xf) == 0) {
+        if (crossedEvery(g_Counter.mTimerDt + fopAcM_GetID(i_this), 16.0f)) {
             get_surface_y(i_this, &i_this->actor.current.pos);
         }
     }
@@ -3405,10 +3411,10 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
                 for (s32 i = 0; i < 3; i++) {
                     if (i_this->mCurAction == ACTION_MG_FISH_MF_ESA_CATCH) {
                         skullfish->mJoints[i + 1] = (s32)(i_this->field_0x740 *
-                            cM_ssin(i_this->mBobTimer * 4000 + -15000 * i) *
+                            cM_ssin((int)(i_this->mBobTimer * 4000) + -15000 * i) *
                             fAVar1[i]);
                     } else {
-                        skullfish->mJoints[i + 1] = (s32)(cM_ssin(i_this->mBobTimer * 8000 + -15000 * i) *
+                        skullfish->mJoints[i + 1] = (s32)(cM_ssin((int)(i_this->mBobTimer * 8000) + -15000 * i) *
                             4000.0f *
                             fAVar1[i]);
                     }
@@ -3424,10 +3430,10 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
                 for (s32 i = 0; i < 3; i++) {
                     if (i_this->mCurAction == ACTION_MG_FISH_MF_ESA_CATCH) {
                         fish->jointYaws1[i] = (s32)(i_this->field_0x740 *
-                            cM_ssin(i_this->mBobTimer * 4000 + -15000 * i) *
+                            cM_ssin((int)(i_this->mBobTimer * 4000) + -15000 * i) *
                             fAVar2[i]);
                     } else {
-                        fish->jointYaws1[i] = (s32)(cM_ssin(i_this->mBobTimer * 10000 + -15000 * i) *
+                        fish->jointYaws1[i] = (s32)(cM_ssin((int)(i_this->mBobTimer * 10000) + -15000 * i) *
                             3000.0f *
                             fAVar2[i]);
                     }
@@ -3461,7 +3467,7 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
                          i_this->actor.current.pos.z);
                 cMtx_YrotM(mDoMtx_stack_c::now, i_this->actor.shape_angle.y);
                 cMtx_XrotM(mDoMtx_stack_c::now,
-                           (s16)(cM_ssin(i_this->mBobTimer * 0x514) * 600.0f + 2600.0f) +
+                           (s16)(cM_ssin((int)(i_this->mBobTimer * 0x514)) * 600.0f + 2600.0f) +
                                -0x4000);
                 mDoMtx_stack_c::scaleM(1.0f, 1.0f, 1.0f);
                 mDoMtx_stack_c::transM(0.0f, -8.0f, -5.0f);
@@ -3480,7 +3486,7 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
                     mDoMtx_stack_c::transM(0.0f, 0.0f, -8.0f);
                 }
 
-                cMtx_YrotM(mDoMtx_stack_c::now, cM_ssin(i_this->mBobTimer * 800) * 1500.0f);
+                cMtx_YrotM(mDoMtx_stack_c::now, cM_ssin((int)(i_this->mBobTimer * 800)) * 1500.0f);
                 mDoMtx_stack_c::scaleM(0.5f, 0.5f, 0.5f);
                 fish->mpModel[0]->setBaseTRMtx(mDoMtx_stack_c::now);
             }
@@ -3607,7 +3613,7 @@ static int daMg_Fish_Execute(mg_fish_class* i_this) {
                               i_this->field_0x650);
                 cLib_addCalc2(&i_this->field_0x650, 100.0f, 1.0f, 2.0f);
             }
-            i_this->field_0x659--;
+            i_this->field_0x659 = countDown(i_this->field_0x659);
         } else {
             i_this->field_0x659 = 0;
         }
@@ -4017,7 +4023,7 @@ static int daMg_Fish_Create(fopAc_ac_c* i_this) {
             a_this->mJointScale = fish_max[a_this->mGedouKind];
         }
         a_this->mAcchCir.SetWall(3.0f * a_this->mJointScale, 30.0f * a_this->mJointScale);
-        a_this->mBobTimer = cM_rndF(65536.0f);
+        a_this->mBobTimer = cM_rndF(65536.0f) - 32768.0f;
         a_this->jointYaws2[1] = cM_rndF(65536.0f);
         a_this->mSound.init(&i_this->current.pos, &i_this->current.pos, 3, 1);
         a_this->field_0x660 = 1.0f;
@@ -4025,7 +4031,7 @@ static int daMg_Fish_Create(fopAc_ac_c* i_this) {
         if (a_this->mGedouKind == GEDOU_KIND_RI_1) {
             a_this->mCurAction = ACTION_MG_FISH_RI_SWIM;
             a_this->mActionPhase = 2;
-            a_this->field_0x624[0] = cM_rndF(200.0f) + 300.0f;
+            a_this->field_0x624[0] = (s16)(cM_rndF(200.0f) + 300.0f);
         } else if (a_this->mGedouKind == GEDOU_KIND_CF_1) {
             a_this->mCurAction = ACTION_MG_FISH_MF_SWIM_P;
             a_this->field_0x5ec = 500.0f;
@@ -4037,7 +4043,7 @@ static int daMg_Fish_Create(fopAc_ac_c* i_this) {
             } else {
                 a_this->field_0x5ec = 1000.0f;
             }
-            a_this->field_0x624[2] = cM_rndF(1000.0f) + 1000.0f;
+            a_this->field_0x624[2] = (s16)(cM_rndF(1000.0f) + 1000.0f);
         } else {
             a_this->mCurAction = ACTION_MG_FISH_MF_STAY;
             a_this->mActionPhase = 2;
