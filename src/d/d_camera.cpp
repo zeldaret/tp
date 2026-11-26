@@ -29,6 +29,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
+#include "cr/freecam/freecam.hpp"
 #include "cr/input/stick_click.hpp"
 #include "cr/utility/endian.hpp"
 
@@ -11120,6 +11121,11 @@ s16 dCam_getAngleX(camera_class* i_cam) {
 }
 
 s16 dCam_getControledAngleY(camera_class* i_cam) {
+#if PLATFORM_PC
+    if (cr::freecam::drivesPlayerControls()) {
+        return cr::freecam::viewAngleY();
+    }
+#endif
     return ((camera_process_class*)i_cam)->mCamera.U2();
 }
 
@@ -11334,6 +11340,9 @@ static int camera_execute(camera_process_class* i_this) {
 
     store(i_this);
     view_setup(i_this);
+#if PLATFORM_PC
+    cr::freecam::apply(i_this->view);
+#endif
     return 1;
 }
 
@@ -11387,6 +11396,10 @@ static int camera_draw(camera_process_class* i_this) {
             fopCamM_SetAngleX(a_this, body->V());
         }
     }
+#endif
+
+#if PLATFORM_PC
+    cr::freecam::apply(process->view);
 #endif
 
     int trim_height = body->TrimHeight();

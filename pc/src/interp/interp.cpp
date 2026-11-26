@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include "cr/freecam/freecam.hpp"
+
 namespace cr::interp::detail {
 
 State& state() {
@@ -130,7 +132,7 @@ void beginDraw(float alpha, bool ticked) {
     rState.pane.pendingKey = 0;
     std::memset(rState.pane.sequenceCalls, 0, sizeof(rState.pane.sequenceCalls));
 
-    if (!rState.enabled.load(std::memory_order_relaxed) || rState.drawAlpha >= 1.0f) {
+    if (!rState.enabled.load(std::memory_order_relaxed) || (rState.drawAlpha >= 1.0f && !cr::freecam::active())) {
         return;
     }
 

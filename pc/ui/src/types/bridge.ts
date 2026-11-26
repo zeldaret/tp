@@ -17,6 +17,8 @@ export enum EDispatchType {
   GameResume = "game/resume",
   GameRespawn = "game/respawn",
   GameTitle = "game/title",
+  FreecamSet = "freecam/set",
+  FreecamToggle = "freecam/toggle",
   SystemOpen = "system/open",
   Log = "system/log",
   SaveDelete = "save/delete",
@@ -100,6 +102,7 @@ export enum EBridgeEvent {
   SettingChanged = "setting/changed",
   TexturePacksChanged = "texturepacks/changed",
   Fps = "game/fps",
+  FreecamState = "freecam/state",
   Phase = "game/phase",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
@@ -132,6 +135,8 @@ export type TCommand =
   | { type: EDispatchType.GameResume }
   | { type: EDispatchType.GameRespawn }
   | { type: EDispatchType.GameTitle }
+  | { type: EDispatchType.FreecamSet; enabled: boolean }
+  | { type: EDispatchType.FreecamToggle }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
@@ -168,6 +173,7 @@ export type TEvent =
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.Fps; fps: number }
+  | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
