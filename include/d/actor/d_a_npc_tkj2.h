@@ -28,7 +28,7 @@ public:
     /* 0x5DC */ mDoExt_btpAnm* mpBtpAnm;
     /* 0x5E0 */ f32 field_0x5e0;
     /* 0x5E4 */ f32 field_0x5e4;
-    /* 0x5E8 */ s16 field_0x5e8;
+    /* 0x5E8 */ f32 field_0x5e8;
     /* 0x5EA */ u8 field_0x5ea;
     /* 0x5EB */ u8 field_0x5eb;
     /* 0x5EC */ csXyz field_0x5ec;
@@ -40,11 +40,11 @@ public:
     /* 0x608 */ s16 mAction;
     /* 0x60A */ s16 field_0x60a;
     /* 0x60C */ u32 mShadowKey;
-    /* 0x610 */ s16 field_0x610[4];
-    /* 0x618 */ s16 field_0x618;
-    /* 0x61A */ s16 field_0x61a;
+    /* 0x610 */ f32 field_0x610[4];
+    /* 0x618 */ f32 field_0x618;
+    /* 0x61A */ f32 field_0x61a;
     /* 0x61C */ u8 field_0x61c[0x620 - 0x61c];
-    /* 0x620 */ s16 field_0x620;
+    /* 0x620 */ f32 field_0x620;
     /* 0x624 */ daPy_boomerangMove_c mBoomerangMove;
     /* 0x630 */ u8 field_0x630;
     /* 0x634 */ dBgS_AcchCir mAcchCir;

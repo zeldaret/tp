@@ -1047,7 +1047,7 @@ static int daE_TH_Execute(e_th_class* i_this) {
     cXyz sp14;
 
     if (cDmr_SkipInfo != 0) {
-        cDmr_SkipInfo--;
+        cDmr_SkipInfo = countDown(cDmr_SkipInfo);
     }
 
     i_this->mCounter++;

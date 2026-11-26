@@ -64,7 +64,7 @@ private:
     /* 0x680 */ u32 m_shadowKey;
     /* 0x684 */ int m_anm;
     /* 0x688 */ u8 field_0x688[0x68C - 0x688];
-    /* 0x68C */ s16 m_lifetime;
+    /* 0x68C */ f32 m_lifetime;
     /* 0x68E */ s16 m_action;
     /* 0x690 */ s16 m_mode;
     /* 0x692 */ s16 field_0x692;
@@ -75,10 +75,10 @@ private:
     /* 0x6A8 */ s16 field_0x6a8;
     /* 0x6AA */ s16 m_angleToPlayer;
     /* 0x6AC */ f32 m_playerDist;
-    /* 0x6B0 */ s16 m_timers[4];
-    /* 0x6B8 */ s16 m_invulnerabilityTimer;
-    /* 0x6BA */ s16 field_0x6ba;
-    /* 0x6BC */ s16 field_0x6bc;
+    /* 0x6B0 */ f32 m_timers[4];
+    /* 0x6B8 */ f32 m_invulnerabilityTimer;
+    /* 0x6BA */ f32 field_0x6ba;
+    /* 0x6BC */ f32 field_0x6bc;
     /* 0x6C0 */ f32 field_0x6c0;
     /* 0x6C4 */ u8 field_0x6C4[0x6C8 - 0x6C4];
     /* 0x6C8 */ dBgS_AcchCir m_acchcir;

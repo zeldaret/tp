@@ -27,7 +27,7 @@ public:
     /* 0x660 */ mDoExt_brkAnm* mBrkAnm;
     /* 0x664 */ s32 field_0x664;
     /* 0x668 */ u32 mShadowKey;
-    /* 0x66C */ s16 field_0x66c;
+    /* 0x66C */ f32 field_0x66c;
     /* 0x66E */ s16 field_0x66e;
     /* 0x670 */ s16 field_0x670;
     /* 0x674 */ f32 field_0x674;
@@ -39,7 +39,7 @@ public:
     /* 0x690 */ s16 field_0x690;
     /* 0x694 */ f32 field_0x694;
     /* 0x698 */ f32 field_0x698;
-    /* 0x69C */ s16 field_0x69c[4];
+    /* 0x69C */ f32 field_0x69c[4];
     /* 0x6A4 */ cXyz mJointPositions[12];
     /* 0x734 */ csXyz mJointRotations[12];
     /* 0x77C */ J3DModel* field_0x77c[11];
@@ -65,7 +65,7 @@ public:
     /* 0x1018 */ dBgS_AcchCir field_0x1018;
     /* 0x1058 */ dBgS_ObjAcch field_0x1058;
     /* 0x1230 */ fpc_ProcID mLeafId;
-    /* 0x1234 */ s8 field_0x1234;
+    /* 0x1234 */ f32 field_0x1234;
     /* 0x1235 */ s8 field_0x1235;
     /* 0x1238 */ u32 field_0x1238[3];
     /* 0x1244 */ s32 field_0x1244;

@@ -176,7 +176,7 @@ static void e_mm_mt_hagare(e_mm_mt_class* i_this) {
                 cLib_addCalc2(&i_this->enemy.speedF, 100.0f, 1.0f, 5.0f);
                 break;
         }
-        i_this->enemy.current.pos += i_this->enemy.speed;
+        i_this->enemy.current.pos += i_this->enemy.speed * DELTA_TIME;
         i_this->enemy.eyePos = i_this->enemy.current.pos;
         i_this->enemy.attention_info.position = i_this->enemy.current.pos;
         s16 spA = i_this->enemy.speedF * 30.0f;
@@ -245,7 +245,7 @@ static void e_mm_mt_carry(e_mm_mt_class* i_this) {
             // fallthrough
     }
     if (i_this->m_acch.GetGroundH() == -G_CM3D_F_INF) {
-        i_this->field_0x698 += 1;
+        i_this->field_0x698 += DELTA_TIME;
         if (i_this->field_0x698 > 500) {
             fopAcM_delete(actor);
             return;
@@ -364,16 +364,16 @@ static void e_mm_mt_drop(e_mm_mt_class* i_this) {
         MtxPosition(&local_28, &local_34);
         i_this->enemy.speed.x = local_34.x;
         i_this->enemy.speed.z = local_34.z;
-        i_this->enemy.current.pos.x += i_this->enemy.speed.x;
-        i_this->enemy.current.pos.z += i_this->enemy.speed.z;
-        i_this->enemy.current.pos.y += i_this->enemy.speed.y;
-        i_this->enemy.speed.y += -5.0f;
+        i_this->enemy.current.pos.x += i_this->enemy.speed.x * DELTA_TIME;
+        i_this->enemy.current.pos.z += i_this->enemy.speed.z * DELTA_TIME;
+        i_this->enemy.current.pos.y += i_this->enemy.speed.y * DELTA_TIME;
+        i_this->enemy.speed.y += -5.0f * DELTA_TIME;
         i_this->enemy.eyePos = i_this->enemy.current.pos;
         i_this->enemy.attention_info.position = i_this->enemy.current.pos;
         cLib_addCalcAngleS2(&i_this->m_rotation.z, (s16)((TREG_S(6) + 0x10000) - 0x8000), 1, 0x1000);
         cLib_onBit<u32>(i_this->enemy.attention_info.flags, fopAc_AttnFlag_CARRY_e);
         i_this->enemy.attention_info.distances[fopAc_attn_CARRY_e] = 7;
-        i_this->m_rotation.y += i_this->m_spin;
+        i_this->m_rotation.y += (s16)(i_this->m_spin * DELTA_TIME);
         if (i_this->enemy.speedF >= 20.0f) {
             i_this->m_sphere.OnAtSetBit();
             i_this->m_sphere.OffAtVsBitSet(12);
@@ -624,8 +624,8 @@ static void action(e_mm_mt_class* i_this) {
     if (helmasaur != NULL && helmasaur->field_0x672 && helmasaur->field_0xb99 != 4) {
         i_this->mp_model->setBaseTRMtx(helmasaur->modelMorf->getModel()->getAnmMtx(11));
     } else {
-        i_this->field_0x6A0 = i_this->field_0x69C * cM_ssin(i_this->m_lifetime * (NREG_S(3) + 3000));
-        i_this->field_0x6A2 = i_this->field_0x69C * cM_ssin(i_this->m_lifetime * (NREG_S(4) + 4000));
+        i_this->field_0x6A0 = i_this->field_0x69C * cM_ssin((int)(i_this->m_lifetime * (NREG_S(3) + 3000)));
+        i_this->field_0x6A2 = i_this->field_0x69C * cM_ssin((int)(i_this->m_lifetime * (NREG_S(4) + 4000)));
 
         cLib_addCalc0(&i_this->field_0x69C, 0.1f, NREG_F(1) + 50.0f);
         cLib_addCalcAngleS2(&i_this->m_spin, 0, 1, TREG_S(5) + 50);
@@ -702,16 +702,12 @@ static void action(e_mm_mt_class* i_this) {
 
 static int daE_MM_MT_Execute(e_mm_mt_class* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*) i_this;
-    i_this->m_lifetime++;
+    i_this->m_lifetime = wrapAngle(i_this->m_lifetime + DELTA_TIME);
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->m_timer[i] != 0) {
-            i_this->m_timer[i]--;
-        }
+        i_this->m_timer[i] = countDown(i_this->m_timer[i]);
     }
-    if (i_this->m_invulnerabilityTimer != 0) {
-        i_this->m_invulnerabilityTimer--;
-    }
+    i_this->m_invulnerabilityTimer = countDown(i_this->m_invulnerabilityTimer);
     action(i_this);
     fopAcM_OffStatus(actor, fopAcStts_UNK_0x200_e);
     i_this->m_sound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
@@ -834,7 +830,7 @@ static int daE_MM_MT_Create(fopAc_ac_c* i_this) {
         helmasaurShell->m_atInfo.mpSound = &helmasaurShell->m_sound;
         helmasaurShell->m_atInfo.mPowerType = 9;
         i_this->attention_info.distances[fopAc_attn_CARRY_e] = 7;
-        helmasaurShell->m_lifetime = cM_rndF(65535.0f);
+        helmasaurShell->m_lifetime = (s16)(int)cM_rndF(65535.0f);
         daE_MM_MT_Execute(helmasaurShell);
     }
     return phase;

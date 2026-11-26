@@ -287,7 +287,7 @@ static void e_sh_move(e_sh_class* i_this) {
     i_this->field_0x6aa = 1;
     i_this->field_0x688 = i_this->field_0x68c;
 
-    if ((i_this->field_0x674 & 0xf) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (crossedEvery(i_this->field_0x674, 16.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_SH_V_BREATH, -1);
     }
 
@@ -548,11 +548,11 @@ static void e_sh_attack(e_sh_class* i_this) {
             i_this->field_0x678++;
         }
 
-        if ((i_this->field_0x674 & 0xf) == 0 && cM_rndF(1.0f) < 0.75f) {
+        if (crossedEvery(i_this->field_0x674, 16.0f) && cM_rndF(1.0f) < 0.75f) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_SH_V_BREATH, -1);
         }
 
-        if (i_this->field_0xcea == 0 && (i_this->field_0x674 & 0xf) == 0) {
+        if (i_this->field_0xcea == 0 && crossedEvery(i_this->field_0x674, 16.0f)) {
             i_this->field_0x676 = 2;
             i_this->field_0x678 = 0;
         }
@@ -766,8 +766,8 @@ static void action(e_sh_class* i_this) {
     MtxPosition(&baseVec, &finalVec);
     enemy->speed.x = finalVec.x;
     enemy->speed.z = finalVec.z;
-    enemy->current.pos += enemy->speed;
-    enemy->speed.y = enemy->speed.y - (JREG_F(5) + 5.0f);
+    enemy->current.pos += enemy->speed * DELTA_TIME;
+    enemy->speed.y = enemy->speed.y - (JREG_F(5) + 5.0f) * DELTA_TIME;
 
     cXyz* ccMoveP = i_this->mStts.GetCCMoveP();
     if (ccMoveP != NULL) {
@@ -782,7 +782,7 @@ static void action(e_sh_class* i_this) {
         baseVec.z = -i_this->field_0x6a4;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6a8);
         MtxPosition(&baseVec, &finalVec);
-        enemy->current.pos += finalVec;
+        enemy->current.pos += finalVec * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x6a4, 1.0f, 6.0f);
 
         enemy->speedF = 0.0f;
@@ -795,7 +795,7 @@ static void action(e_sh_class* i_this) {
     if (i_this->field_0x6aa != 0) {
         fopAc_ac_c* player = dComIfGp_getPlayer(0);
 
-        if ((i_this->field_0x674 & 0x7) == 0) {
+        if (crossedEvery(i_this->field_0x674, 8.0f)) {
             baseVec = player->eyePos - enemy->current.pos;
             baseVec.y += TREG_F(2) + -60.0f;
             i_this->field_0x6b0 = cM_atan2s(baseVec.x, baseVec.z) - enemy->shape_angle.y;
@@ -867,7 +867,7 @@ static void eff_set(e_sh_class* i_this) {
     J3DModel* model = i_this->mAnm_p->getModel();
 
     if (i_this->field_0xceb != 0) {
-        i_this->field_0xceb--;
+        i_this->field_0xceb = countDown(i_this->field_0xceb);
         i_this->field_0xcec = 2;
     }
 
@@ -976,17 +976,13 @@ static int daE_SH_Execute(e_sh_class* i_this) {
 
     cXyz unkXyz1;
     cXyz unkXyz2;
-    i_this->field_0x674++;
+    i_this->field_0x674 += DELTA_TIME;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x698[i] != 0) {
-            i_this->field_0x698[i]--;
-        }
+        i_this->field_0x698[i] = countDown(i_this->field_0x698[i]);
     }
 
-    if (i_this->field_0x6a0 != 0) {
-        i_this->field_0x6a0--;
-    }
+    i_this->field_0x6a0 = countDown(i_this->field_0x6a0);
 
     action(i_this);
 

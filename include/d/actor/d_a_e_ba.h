@@ -68,7 +68,7 @@ public:
     /* 0x5C4 */ mDoExt_McaMorfSO* mpMorf;
     /* 0x5C8 */ Z2CreatureEnemy mCreatureSound;
     /* 0x66C */ int mAnm;
-    /* 0x670 */ s16 mCounter;
+    /* 0x670 */ f32 mCounter;
     /* 0x672 */ s16 mAction;
     /* 0x674 */ s16 mMode;
     /* 0x678 */ cXyz mTargetPos;
@@ -81,8 +81,8 @@ public:
     /* 0x69C */ s16 mKnockbackAngle;
     /* 0x69E */ csXyz mChanceAngle;
     /* 0x6A4 */ s8 mIsDying;
-    /* 0x6A6 */ s16 mTimer[4];
-    /* 0x6AE */ s16 mIFrames;
+    /* 0x6A6 */ f32 mTimer[4];
+    /* 0x6AE */ f32 mIFrames;
     /* 0x6B0 */ cXyz field_0x6b0;
     /* 0x6BC */ cXyz mWindOffset;
     /* 0x6C8 */ s16 mWindSpinSpeed;

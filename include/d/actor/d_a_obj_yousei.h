@@ -46,8 +46,8 @@ public:
     /* 0x5C8 */ u8 mPrm;
     /* 0x5CA */ s16 mAction;
     /* 0x5CC */ s16 mMode;
-    /* 0x5CE */ s16 mTimers[4];
-    /* 0x5D6 */ s16 field_0x5d6;
+    /* 0x5CE */ f32 mTimers[4];
+    /* 0x5D6 */ f32 field_0x5d6;
     /* 0x5D8 */ u8 field_0x5D8[0x5DA - 0x5D8];
     /* 0x5DA */ s16 mAngleTarget;
     /* 0x5DC */ s16 field_0x5dc;

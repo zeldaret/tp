@@ -221,7 +221,7 @@ static void Wind_effect(npc_tkj2_class* i_this) {
         cLib_addCalc(&i_this->field_0x5fc.z, sp30.z, 0.1f, 100.0f, 0.0f);
     }
 
-    a_this->current.pos += i_this->field_0x5fc;
+    a_this->current.pos += i_this->field_0x5fc * DELTA_TIME;
 }
 
 static void CheckRoof(npc_tkj2_class* i_this) {
@@ -339,7 +339,7 @@ static void npc_tkj2_normal(npc_tkj2_class* i_this) {
 
     switch (i_this->field_0x60a) {
         case 0:
-            i_this->field_0x610[0] = cM_rndF(70.0f) + 50.0f;
+            i_this->field_0x610[0] = (s16)(cM_rndF(70.0f) + 50.0f);
             anm_init(i_this, BCK_TKJ_WAIT_A, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->field_0x60a++;
 
@@ -363,7 +363,7 @@ static void npc_tkj2_normal(npc_tkj2_class* i_this) {
                     i_this->field_0x5c4 = a_this->current.angle.y + 0x8000 + (s16)cM_rndFX(4000.0f);
                 }
 
-                i_this->field_0x610[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->field_0x610[0] = (s16)(cM_rndF(60.0f) + 30.0f);
                 anm_init(i_this, BCK_TKJ_WALK_A, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -384,7 +384,7 @@ static void npc_tkj2_normal(npc_tkj2_class* i_this) {
                     ANGLE_ADD_2(i_this->field_0x5c4, 0x8000);
                 }
 
-                i_this->field_0x610[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->field_0x610[0] = (s16)(cM_rndF(60.0f) + 30.0f);
                 anm_init(i_this, BCK_TKJ_WALK_A, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -560,7 +560,7 @@ static void npc_tkj2_fly(npc_tkj2_class* i_this) {
     if (i_this->field_0x5eb != 0) {
         i_this->field_0x5d0 = 0.0f;
         a_this->speed.y = 0.0f;
-        a_this->speedF *= 0.5f;
+        a_this->speedF *= powf(0.5f, DELTA_TIME);
     }
 
     if (a_this->speed.y < -20.0f) {
@@ -638,7 +638,7 @@ static void npc_tkj2_return(npc_tkj2_class* i_this) {
     if (i_this->field_0x5eb != 0) {
         a_this->speed.y = 0.0f;
         i_this->field_0x5d0 = 0.0f;
-        a_this->speedF *= 0.5f;
+        a_this->speedF *= powf(0.5f, DELTA_TIME);
 
         if (a_this->speedF < 10.0f) {
             a_this->speedF = 10.0f;
@@ -678,10 +678,7 @@ static void npc_tkj2_return(npc_tkj2_class* i_this) {
 }
 
 static void ObjHit(npc_tkj2_class* i_this) {
-    i_this->field_0x620--;
-    if (i_this->field_0x620 <= 0) {
-        i_this->field_0x620 = 0;
-    }
+    i_this->field_0x620 = countDown(i_this->field_0x620);
 
     fopAc_ac_c* a_this = &i_this->actor;
 
@@ -875,8 +872,8 @@ static void action(npc_tkj2_class* i_this) {
             mDoMtx_stack_c::multVec(&sp38, &sp44);
             a_this->speed.x = sp44.x;
             a_this->speed.z = sp44.z;
-            a_this->current.pos += a_this->speed;
-            a_this->speed.y += a_this->gravity;
+            a_this->current.pos += a_this->speed * DELTA_TIME;
+            a_this->speed.y += a_this->gravity * DELTA_TIME;
 
             if (a_this->speed.y < -80.0f) {
                 a_this->speed.y = -80.0f;
@@ -899,13 +896,13 @@ static void action(npc_tkj2_class* i_this) {
     }
 
     if (i_this->field_0x610[2] == 0) {
-        i_this->field_0x610[2] = cM_rndF(100.0f) + 10.0f;
+        i_this->field_0x610[2] = (s16)(cM_rndF(100.0f) + 10.0f);
         i_this->field_0x5e8 = 8;
     }
 
     if (i_this->field_0x5e8 != 0) {
-        i_this->field_0x5e8--;
-        i_this->field_0x5e4 = i_this->field_0x5e8;
+        i_this->field_0x5e8 = countDown(i_this->field_0x5e8);
+        i_this->field_0x5e4 = (int)i_this->field_0x5e8;
 
         if (i_this->field_0x5e4 > 5.0f) {
             i_this->field_0x5e4 = 0.0f;
@@ -942,7 +939,7 @@ static void action(npc_tkj2_class* i_this) {
         }
 
         if (i_this->field_0x610[3] == 0) {
-            i_this->field_0x610[3] = cM_rndF(20.0f) + 10.0f;
+            i_this->field_0x610[3] = (s16)(cM_rndF(20.0f) + 10.0f);
             i_this->field_0xa94 = cM_rndFX(2000.0f);
         }
     } else {
@@ -1009,18 +1006,12 @@ static int daNpc_Tkj2_Execute(npc_tkj2_class* i_this) {
     cXyz sp34;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x610[i] != 0) {
-            i_this->field_0x610[i]--;
-        }
+        i_this->field_0x610[i] = countDown(i_this->field_0x610[i]);
     }
 
-    if (i_this->field_0x618 != 0) {
-        i_this->field_0x618--;
-    }
+    i_this->field_0x618 = countDown(i_this->field_0x618);
 
-    if (i_this->field_0x61a != 0) {
-        i_this->field_0x61a--;
-    }
+    i_this->field_0x61a = countDown(i_this->field_0x61a);
 
     action(i_this);
 

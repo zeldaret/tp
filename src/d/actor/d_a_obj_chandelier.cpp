@@ -99,13 +99,13 @@ void daObjChandelier_c::exeModeStartSwg() {
         shape_angle.z = home.angle.z;
         current.pos = field_0x5a8;
     } else {
-        mTimer++;
+        mTimer += DELTA_TIME;
     }
 }
 
 void daObjChandelier_c::exeModeDown() {
-    current.pos.y += speed.y;
-    speed.y += gravity;
+    current.pos.y += speed.y * DELTA_TIME;
+    speed.y += gravity * DELTA_TIME;
     if (current.pos.y <= field_0x5f4) {
         fopAcM_seStartCurrent(this, Z2SE_OBJ_CHANDLV9_DOWN, 0);
         mMode = MODE_END_SWG;
@@ -121,7 +121,7 @@ void daObjChandelier_c::exeModeEndSwg() {
         mTimer = 0;
         hookSwingInitParm();
     } else {
-        mTimer++;
+        mTimer += DELTA_TIME;
     }
 }
 
@@ -182,8 +182,8 @@ void daObjChandelier_c::setModelMtx() {
 
 void daObjChandelier_c::moveSwing(f32 param_0, f32 param_1, f32 param_2, f32 param_3) {
     f32 f1 = -param_1 + param_0 * field_0x5fc;
-    ANGLE_ADD(shape_angle.z, field_0x608 * (f1 * field_0x5ec));
-    ANGLE_ADD(shape_angle.y, field_0x608 * field_0x604 * field_0x5ec);
+    ANGLE_ADD(shape_angle.z, (int)(field_0x608 * (f1 * field_0x5ec) * DELTA_TIME));
+    ANGLE_ADD(shape_angle.y, (int)(field_0x608 * field_0x604 * field_0x5ec * DELTA_TIME));
     if (f1 > param_1) {
         field_0x5fc = 0;
         field_0x608 *= -1;
@@ -192,24 +192,26 @@ void daObjChandelier_c::moveSwing(f32 param_0, f32 param_1, f32 param_2, f32 par
             field_0x5f0 = param_3 + cM_rndF(param_3);
         }
     }
-    field_0x606 += field_0x608 * 0x200;
-    current.pos.x = home.pos.x + cM_ssin(field_0x606) * 3.0f;
-    current.pos.z = home.pos.z + cM_scos(field_0x606) * 3.0f;
+    field_0x606 = wrapAngle(field_0x606 + field_0x608 * 0x200 * DELTA_TIME);
+    current.pos.x = home.pos.x + cM_ssin((s16)field_0x606) * 3.0f;
+    current.pos.z = home.pos.z + cM_scos((s16)field_0x606) * 3.0f;
     u32 u1 = field_0x5f8 * field_0x5ec * 127.0f * 0.1f;
     if (u1 > 0x7f) {
         u1 = 0x7f;
     }
     Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_CHANDLV9_SWING, &current.pos, u1,
                                   0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
-    field_0x5fc++;
+    field_0x5fc += DELTA_TIME;
 }
 
 void daObjChandelier_c::moveSwingFall() {
     static Vec TOP_POS_Y_OFFSET = { 0.0f, 3000.0f, 0.0f };
     cLib_chaseF(&field_0x5ec, 0.0f, 0.04f);
-    field_0x608 *= -1;
+    if (crossedEvery(mTimer + DELTA_TIME, 1.0f)) {
+        field_0x608 *= -1;
+        ANGLE_ADD(shape_angle.y, cM_rndFX(50.0f));
+    }
     shape_angle.z = field_0x608 * 50.0f * field_0x5ec;
-    ANGLE_ADD(shape_angle.y, cM_rndFX(50.0f));
     cXyz vec1 = field_0x5a8;
     mDoMtx_stack_c::transS(vec1);
     mDoMtx_stack_c::ZXYrotM(shape_angle);

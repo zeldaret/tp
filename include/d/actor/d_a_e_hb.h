@@ -26,7 +26,7 @@ public:
     /* 0x05BC */ Z2CreatureEnemy sound;
     /* 0x0660 */ int anm;
     /* 0x0664 */ u32 shadowId;
-    /* 0x0668 */ s16 counter;
+    /* 0x0668 */ f32 counter;
     /* 0x066A */ s16 action;
     /* 0x066C */ s16 mode;
     /* 0x0670 */ f32 pl_search_range;
@@ -38,8 +38,8 @@ public:
     /* 0x068C */ s16 field_0x68c;
     /* 0x0690 */ f32 field_0x690;
     /* 0x0694 */ f32 size;
-    /* 0x0698 */ s16 timers[3];
-    /* 0x069E */ s16 invulnerabilityTimer;
+    /* 0x0698 */ f32 timers[3];
+    /* 0x069E */ f32 invulnerabilityTimer;
     /* 0x06A0 */ cXyz field_0x6a0[12];
     /* 0x0730 */ csXyz field_0x730[12];
     /* 0x0778 */ J3DModel* thornModel[11];
@@ -49,7 +49,7 @@ public:
     /* 0x0844 */ f32 field_0x844;
     /* 0x0848 */ f32 field_0x848;
     /* 0x084C */ f32 field_0x84c;
-    /* 0x0850 */ s8 field_0x850;
+    /* 0x0850 */ f32 field_0x850;
     /* 0x0851 */ s8 field_0x851;
     /* 0x0852 */ s8 field_0x852;
     /* 0x0854 */ f32 field_0x854;
@@ -64,7 +64,7 @@ public:
     /* 0x1014 */ dBgS_AcchCir acchcir;
     /* 0x1054 */ dBgS_ObjAcch acch;
     /* 0x122C */ u32 leaf_actor_id;
-    /* 0x1230 */ s8 field_0x1230;
+    /* 0x1230 */ f32 field_0x1230;
     /* 0x1231 */ s8 field_0x1231;
     /* 0x1234 */ u32 field_0x1234[3];
     /* 0x1240 */ u32 field_0x1240;

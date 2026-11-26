@@ -42,6 +42,10 @@ public:
     /* 0x61C */ u32 field_0x61c;
     /* 0x620 */ u8 field_0x620[0x624 - 0x620];
     /* 0x624 */ u8 field_0x624;
+    f32 mFloatPhase;
+    f32 mRollPhase;
+    f32 mRideTimer;
+    f32 mWaitTimer[2];
 };
 
 STATIC_ASSERT(sizeof(obj_fw_class) == 0x628);

@@ -109,17 +109,17 @@ static void b_bh_wait(b_bh_class* i_this) {
     f32 temp_f31 = 30.0f + TREG_F(12);
     if (bq_p->field_0x6fb != 0) {
         if (i_this->mID == 0) {
-            i_this->mTimers[1] = 100.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(100.0f + cM_rndF(50.0f));
         } else {
-            i_this->mTimers[1] = 50.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(50.0f + cM_rndF(50.0f));
         }
     }
 
     if (dComIfGp_event_runCheck()) {
         if (i_this->mID == 0) {
-            i_this->mTimers[1] = 350.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(350.0f + cM_rndF(50.0f));
         } else {
-            i_this->mTimers[1] = 250.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(250.0f + cM_rndF(50.0f));
         }
     }
 
@@ -128,14 +128,14 @@ static void b_bh_wait(b_bh_class* i_this) {
         anm_init(i_this, BCK_BH_WAIT, 10.0f, 2, 1.0f);
         i_this->mMode = 1;
         if (a_this->health <= 1) {
-            i_this->mTimers[1] = ((f32)l_HIO.attack_freq_a / 2) + cM_rndF((f32)l_HIO.attack_freq_a / 2);
+            i_this->mTimers[1] = (s16)(((f32)l_HIO.attack_freq_a / 2) + cM_rndF((f32)l_HIO.attack_freq_a / 2));
         } else {
-            i_this->mTimers[1] = l_HIO.attack_freq_a + cM_rndF(l_HIO.attack_freq_a);
+            i_this->mTimers[1] = (s16)(l_HIO.attack_freq_a + cM_rndF(l_HIO.attack_freq_a));
         }
         break;
     case 1:
         if (i_this->mTimers[0] == 0) {
-            i_this->mTimers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->mTimers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x674.x = i_this->mBasePos.x + cM_rndFX(300.0f);
             i_this->field_0x674.z = i_this->mBasePos.z + cM_rndFX(300.0f);
             i_this->field_0x674.y = BREG_F(3) + (i_this->mBasePos.y + (550.0f * l_HIO.model_size) + cM_rndFX(200.0f));
@@ -166,9 +166,9 @@ static void b_bh_wait(b_bh_class* i_this) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_BH_V_WAIT, -1);
         }
 
-        sp34.x = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(0) + 1900));
-        sp34.y = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(1) + 2200));
-        sp34.z = temp_f31 * cM_scos(i_this->field_0x668 * (TREG_S(2) + 2000));
+        sp34.x = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 1900)));
+        sp34.y = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(1) + 2200)));
+        sp34.z = temp_f31 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 2000)));
 
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x674.x + sp34.x, 0.1f, 30.0f * i_this->field_0x690);
         cLib_addCalc2(&a_this->current.pos.z, i_this->field_0x674.z + sp34.z, 0.1f, 30.0f * i_this->field_0x690);
@@ -222,7 +222,7 @@ static void b_bh_attack_1(b_bh_class* i_this) {
         }
         break;
     case 2:
-        if (i_this->mTimers[0] == NREG_S(4) + 8) {
+        if (reachedThisTick(i_this->mTimers[0], NREG_S(4) + 8)) {
             anm_init(i_this, BCK_BH_ATTACK, 3.0f, 0, 1.0f);
         }
 
@@ -257,7 +257,7 @@ static void b_bh_attack_1(b_bh_class* i_this) {
         }
         break;
     case 3:
-        if (i_this->mTimers[0] == 22) {
+        if (reachedThisTick(i_this->mTimers[0], 22)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_BH_ATTACK, 0, -1);
         }
 
@@ -272,7 +272,7 @@ static void b_bh_attack_1(b_bh_class* i_this) {
         if (i_this->mTimers[0] == 0) {
             i_this->mAction = ACTION_WAIT;
             i_this->mMode = 0;
-            i_this->mTimers[0] = 60.0f + cM_rndF(50.0f);
+            i_this->mTimers[0] = (s16)(60.0f + cM_rndF(50.0f));
             i_this->field_0x674.x = i_this->mBasePos.x + cM_rndFX(300.0f);
             i_this->field_0x674.z = i_this->mBasePos.z + cM_rndFX(300.0f);
             i_this->field_0x674.y = BREG_F(3) + (i_this->mBasePos.y + (550.0f * l_HIO.model_size) + cM_rndFX(200.0f));
@@ -372,8 +372,8 @@ static s8 b_bh_down(b_bh_class* i_this) {
         }
 
         temp_f31 = 100.0f + JREG_F(0);
-        sp2C.x = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(0) + 900));
-        sp2C.z = temp_f31 * cM_scos(i_this->field_0x668 * (TREG_S(2) + 1000));
+        sp2C.x = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 900)));
+        sp2C.z = temp_f31 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 1000)));
 
         cLib_addCalc2(&a_this->current.pos.x, i_this->mBasePos.x + sp2C.x, 0.1f, 50.0f * i_this->field_0x690);
         cLib_addCalc2(&a_this->current.pos.z, i_this->mBasePos.z + sp2C.z, 0.1f, 50.0f * i_this->field_0x690);
@@ -451,23 +451,23 @@ static void b_bh_b_wait(b_bh_class* i_this) {
 
     if (bq_p->field_0x6fb != 0) {
         if (i_this->mID == 0) {
-            i_this->mTimers[1] = 100.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(100.0f + cM_rndF(50.0f));
         } else {
-            i_this->mTimers[1] = 50.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(50.0f + cM_rndF(50.0f));
         }
     }
 
     if (dComIfGp_event_runCheck()) {
         if (bq_p->field_0x6ec == 0) {
             if (i_this->mID == 0) {
-                i_this->mTimers[1] = 350.0f + cM_rndF(50.0f);
+                i_this->mTimers[1] = (s16)(350.0f + cM_rndF(50.0f));
             } else {
-                i_this->mTimers[1] = 250.0f + cM_rndF(50.0f);
+                i_this->mTimers[1] = (s16)(250.0f + cM_rndF(50.0f));
             }
         } else if (i_this->mID == 0) {
-            i_this->mTimers[1] = 150.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(150.0f + cM_rndF(50.0f));
         } else {
-            i_this->mTimers[1] = 70.0f + cM_rndF(50.0f);
+            i_this->mTimers[1] = (s16)(70.0f + cM_rndF(50.0f));
         }
     }
 
@@ -475,11 +475,11 @@ static void b_bh_b_wait(b_bh_class* i_this) {
     case 0:
         anm_init(i_this, BCK_BH_WAIT, 10.0f, 2, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[1] = l_HIO.attack_freq_b + cM_rndF(l_HIO.attack_freq_b);
+        i_this->mTimers[1] = (s16)(l_HIO.attack_freq_b + cM_rndF(l_HIO.attack_freq_b));
         break;
     case 1:
         if (i_this->mTimers[0] == 0) {
-            i_this->mTimers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->mTimers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x674.x = i_this->field_0x6b0.x + cM_rndFX(300.0f);
             i_this->field_0x674.z = i_this->field_0x6b0.z + cM_rndFX(300.0f);
             i_this->field_0x674.y = BREG_F(3) + (i_this->field_0x6b0.y + (550.0f * l_HIO.model_size) + cM_rndFX(200.0f));
@@ -498,9 +498,9 @@ static void b_bh_b_wait(b_bh_class* i_this) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_BH_V_WAIT, -1);
         }
 
-        sp28.x = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(0) + 1900));
-        sp28.y = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(1) + 2200));
-        sp28.z = temp_f31 * cM_scos(i_this->field_0x668 * (TREG_S(2) + 2000));
+        sp28.x = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 1900)));
+        sp28.y = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(1) + 2200)));
+        sp28.z = temp_f31 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 2000)));
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x674.x + sp28.x, 0.1f, 30.0f * i_this->field_0x690);
         cLib_addCalc2(&a_this->current.pos.z, i_this->field_0x674.z + sp28.z, 0.1f, 30.0f * i_this->field_0x690);
         cLib_addCalc2(&a_this->current.pos.y, i_this->field_0x674.y + sp28.y, 0.1f, 50.0f * i_this->field_0x690);
@@ -545,7 +545,7 @@ static void b_bh_b_attack_1(b_bh_class* i_this) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_BH_V_ATTACK, -1);
         break;
     case 2:
-        if (i_this->mTimers[0] == NREG_S(4) + 8) {
+        if (reachedThisTick(i_this->mTimers[0], NREG_S(4) + 8)) {
             anm_init(i_this, BCK_BH_ATTACK, 3.0f, 0, 1.0f);
         }
 
@@ -570,7 +570,7 @@ static void b_bh_b_attack_1(b_bh_class* i_this) {
         }
         break;
     case 3:
-        if (i_this->mTimers[0] == 22) {
+        if (reachedThisTick(i_this->mTimers[0], 22)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_BH_ATTACK, 0, -1);
         }
 
@@ -586,7 +586,7 @@ static void b_bh_b_attack_1(b_bh_class* i_this) {
         if (i_this->mTimers[0] == 0) {
             i_this->mAction = ACTION_B_WAIT;
             i_this->mMode = 0;
-            i_this->mTimers[0] = 60.0f + cM_rndF(50.0f);
+            i_this->mTimers[0] = (s16)(60.0f + cM_rndF(50.0f));
             i_this->field_0x674.x = i_this->field_0x6b0.x + cM_rndFX(300.0f);
             i_this->field_0x674.z = i_this->field_0x6b0.z + cM_rndFX(300.0f);
             i_this->field_0x674.y = BREG_F(3) + (i_this->field_0x6b0.y + (550.0f * l_HIO.model_size) + cM_rndFX(200.0f));
@@ -680,8 +680,8 @@ static s8 b_bh_b_down(b_bh_class* i_this) {
         }
 
         temp_f31 = 100.0f + JREG_F(0);
-        sp18.x = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(0) + 900));
-        sp18.z = temp_f31 * cM_scos(i_this->field_0x668 * (TREG_S(2) + 1000));
+        sp18.x = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 900)));
+        sp18.z = temp_f31 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 1000)));
 
         cLib_addCalc2(&i_this->current.pos.x, i_this->field_0x6b0.x + sp18.x, 0.1f, 50.0f * i_this->field_0x690);
         cLib_addCalc2(&i_this->current.pos.z, i_this->field_0x6b0.z + sp18.z, 0.1f, 50.0f * i_this->field_0x690);
@@ -771,8 +771,8 @@ static void b_bh_start(b_bh_class* i_this) {
         break;
     case 4:
     case 5:
-        sp18.x = temp_f31 * cM_ssin(i_this->field_0x668 * (TREG_S(0) + 1900));
-        sp18.z = temp_f31 * cM_scos(i_this->field_0x668 * (TREG_S(2) + 2000));
+        sp18.x = temp_f31 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 1900)));
+        sp18.z = temp_f31 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 2000)));
 
         cLib_addCalc2(&i_this->current.pos.x, i_this->field_0x674.x + sp18.x, 0.1f, 50.0f * i_this->field_0x690);
         cLib_addCalc2(&i_this->current.pos.z, i_this->field_0x674.z + sp18.z, 0.1f, 50.0f * i_this->field_0x690);
@@ -781,8 +781,8 @@ static void b_bh_start(b_bh_class* i_this) {
 
         if (i_this->field_0x674.y - a_this->current.pos.y > 150.0f) {
             i_this->field_0x686 = -0x4000;
-            sp8 = 12000.0f * cM_ssin(bq_p->mDemoModeTimer * (AREG_S(0) + 1000));
-        } else if (i_this->mID == 0 && !(i_this->field_0x668 & 7) && cM_rndF(1.0f) < 0.5f) {
+            sp8 = 12000.0f * cM_ssin((int)(bq_p->mDemoModeTimer * (AREG_S(0) + 1000)));
+        } else if (i_this->mID == 0 && crossedEvery(i_this->field_0x668, 8.0f) && cM_rndF(1.0f) < 0.5f) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_BH_V_WAIT, -1);
         }
 
@@ -841,8 +841,8 @@ static void kuki_control1(b_bh_class* i_this) {
     f32 temp_f29 = i_this->field_0x918;
 
     for (i = 1; i < 18; i++, temp_r31++) {
-        f32 temp_f26 = temp_f28 * cM_ssin((i_this->field_0x668 * (TREG_S(0) + 2000)) + (i * (TREG_S(1) + 7000)));
-        f32 temp_f25 = temp_f28 * cM_scos((i_this->field_0x668 * (TREG_S(2) + 2300)) + (i * (TREG_S(3) + 5000)));
+        f32 temp_f26 = temp_f28 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 2000)) + (i * (TREG_S(1) + 7000)));
+        f32 temp_f25 = temp_f28 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 2300)) + (i * (TREG_S(3) + 5000)));
 
         static s16 pow_xa[] = {
             0x0000, 0x0000, 0x1000, 0x1800, 0x2000, 0x2800,
@@ -949,7 +949,7 @@ static void damage_check(b_bh_class* i_this) {
         i_this->field_0x69e = 6;
         i_this->mAction = ACTION_WAIT;
         i_this->mMode = 1;
-        i_this->mTimers[1] = l_HIO.attack_freq_a + cM_rndF(l_HIO.attack_freq_a);
+        i_this->mTimers[1] = (s16)(l_HIO.attack_freq_a + cM_rndF(l_HIO.attack_freq_a));
         i_this->mTimers[0] = 0;
         anm_init(i_this, BCK_BH_NODAMAGE, 3.0f, 0, 1.0f);
         i_this->mSound.startCreatureVoice(Z2SE_EN_BH_V_NODAMAGE, -1);
@@ -1109,7 +1109,7 @@ static void action(b_bh_class* i_this) {
         spA0.y = 0.0f;
         spA0.z = a_this->speedF;
         MtxPosition(&spA0, &a_this->speed);
-        i_this->current.pos += a_this->speed;
+        i_this->current.pos += a_this->speed * DELTA_TIME;
 
         cXyz* cc_move_p = i_this->mColliderStts.GetCCMoveP();
         if (cc_move_p != NULL) {
@@ -1213,7 +1213,7 @@ static void anm_se_set(b_bh_class* i_this) {
     }
 
     if (i_this->mAnmSeTimer != 0) {
-        i_this->mAnmSeTimer--;
+        i_this->mAnmSeTimer = countDown(i_this->mAnmSeTimer);
         if (i_this->mAnmSeTimer == 0) {
             i_this->mSound.startCreatureSound(i_this->mAnmSe, 0, -1);
         }
@@ -1238,17 +1238,13 @@ static int daB_BH_Execute(b_bh_class* i_this) {
         }
     }
 
-    i_this->field_0x668++;
+    i_this->field_0x668 = wrapAngle(i_this->field_0x668 + DELTA_TIME);
 
     for (int i = 0; i < 5; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x69e != 0) {
-        i_this->field_0x69e--;
-    }
+    i_this->field_0x69e = countDown(i_this->field_0x69e);
 
     if (i_this->field_0xa25 != 0) {
         i_this->field_0xa26 = bq_p->shape_angle;
@@ -1366,16 +1362,14 @@ static int daB_BH_Execute(b_bh_class* i_this) {
                 }
             }
 
-            if (i_this->field_0x909[i] != 0) {
-                i_this->field_0x909[i]--;
-            }
+            i_this->field_0x909[i] = countDown(i_this->field_0x909[i]);
         }
     }
 
     for (int i = 0; i < 17; i++) {
         if (i_this->field_0x8d4[i] != 0) {
-            i_this->field_0x8d4[i] += i_this->field_0x8f8;
-            if (i_this->field_0x8d4[i] < 0) {
+            i_this->field_0x8d4[i] += i_this->field_0x8f8 * DELTA_TIME;
+            if (i_this->field_0x8d4[i] >= 32768.0f) {
                 i_this->field_0x8d4[i] = 0;
             }
 
@@ -1561,7 +1555,7 @@ static int daB_BH_Create(fopAc_ac_c* i_this) {
             i_this->current.pos.y = i_this->home.pos.y - 700.0f;
         }
 
-        a_this->field_0x668 = cM_rndF(0xFFFF);
+        a_this->field_0x668 = (s16)(int)cM_rndF(0xFFFF);
         daB_BH_Execute(a_this);
     }
 

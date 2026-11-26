@@ -2205,7 +2205,7 @@ static int daB_BQ_Execute(b_bq_class* i_this) {
     }
 
     if (cDmr_SkipInfo != 0) {
-        cDmr_SkipInfo--;
+        cDmr_SkipInfo = countDown(cDmr_SkipInfo);
     }
 
     i_this->field_0x6c8++;
@@ -2641,7 +2641,7 @@ static int daB_BQ_Create(fopAc_ac_c* i_this) {
 
         a_this->field_0x6ec = 2;
 
-        OS_REPORT("//////////////B_BQ SKIP INFO %d\n", cDmr_SkipInfo);
+        OS_REPORT("//////////////B_BQ SKIP INFO %d\n", (int)cDmr_SkipInfo);
         if (cDmr_SkipInfo == 0) {
             a_this->mDemoMode = 10;
             a_this->mAction = ACTION_STAY;

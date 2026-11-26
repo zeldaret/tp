@@ -23,12 +23,12 @@ public:
     /* 0x5C0 */ mDoExt_McaMorf* mpMorf;
     /* 0x5C4 */ mDoExt_btpAnm* mpBtpAnm;
     /* 0x5C8 */ int mAnm;
-    /* 0x5CC */ s16 mFrameCounter;
+    /* 0x5CC */ f32 mFrameCounter;
     /* 0x5CE */ s16 mAction;
     /* 0x5D0 */ s16 mActionMode;
     /* 0x5D4 */ u32 mShadowKey;
-    /* 0x5D8 */ s16 mTimers[4];
-    /* 0x5E0 */ s16 mUnkTimer;
+    /* 0x5D8 */ f32 mTimers[4];
+    /* 0x5E0 */ f32 mUnkTimer;
     /* 0x5E2 */ s16 mNeck2XRot;
     /* 0x5E4 */ s16 mNeck2XRotTarget;
     /* 0x5E8 */ dBgS_AcchCir mAcchCir;
@@ -36,7 +36,7 @@ public:
     /* 0x800 */ s8 mSwimFlag;
     /* 0x804 */ dCcD_Stts mStts;
     /* 0x840 */ dCcD_Sph mSph;
-    /* 0x978 */ s8 mActionTimer;
+    /* 0x978 */ f32 mActionTimer;
     /* 0x97A */ s16 mCurrentAngleYTarget;
     /* 0x97C */ f32 mGroundCross;
     /* 0x980 */ s8 field_0x980;

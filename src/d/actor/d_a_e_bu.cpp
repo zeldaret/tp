@@ -285,7 +285,7 @@ static void fly_move(e_bu_class* i_this) {
     cMtx_YrotS(*calc_mtx, actor->current.angle.y);
     cMtx_XrotM(*calc_mtx, actor->current.angle.x);
     MtxPosition(&sp8, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
 }
 
 static void e_bu_wait(e_bu_class* i_this) {
@@ -304,7 +304,7 @@ static void e_bu_wait(e_bu_class* i_this) {
         }
         break;
     case 2:
-        if (anm_frame == 36) {
+        if (i_this->modelMorf->checkFrame(36.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_BU_WING, 0, -1);
         }
 
@@ -372,7 +372,7 @@ static void e_bu_fight(e_bu_class* i_this) {
         i_this->modelMorf->setPlaySpeed(1.0f);
         i_this->mode = 1;
         i_this->timers[0] = 0;
-        i_this->timers[1] = 30.0f + cM_rndF(100.0f);
+        i_this->timers[1] = (s16)(30.0f + cM_rndF(100.0f));
         break;
     case 1:
         if (i_this->timers[0] == 0) {
@@ -390,12 +390,12 @@ static void e_bu_fight(e_bu_class* i_this) {
             sp24.y = 0.0f;
             sp24.z = l_HIO.attack_speed;
             MtxPosition(&sp24, &actor->speed);
-            i_this->timers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->timers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x690 = 0.0f;
         }
 
         if (i_this->timers[1] == 0) {
-            i_this->timers[1] = 30.0f + cM_rndF(100.0f);
+            i_this->timers[1] = (s16)(30.0f + cM_rndF(100.0f));
             i_this->action = ACTION_ATTACK;
             i_this->mode = 0;
         }
@@ -445,7 +445,7 @@ static void e_bu_attack(e_bu_class* i_this) {
             i_this->sound.startCreatureVoice(Z2SE_EN_BU_V_ATK, -1);
         }
 
-        cLib_addCalcAngleS2(&i_this->jaw_rot, -(3000.0f + (2000.0f * cM_ssin(i_this->lifetime * 0x3100))), 1, 0x1000);
+        cLib_addCalcAngleS2(&i_this->jaw_rot, -(3000.0f + (2000.0f * cM_ssin((int)(i_this->lifetime * 0x3100)))), 1, 0x1000);
         break;
     case 2:
         var_f31 = l_HIO.dash_speed;
@@ -494,7 +494,7 @@ static void e_bu_fly(e_bu_class* i_this) {
             sp14.y = 0.0f;
             sp14.z = l_HIO.attack_speed;
             MtxPosition(&sp14, &actor->speed);
-            i_this->timers[0] = 10.0f + cM_rndF(30.0f);
+            i_this->timers[0] = (s16)(10.0f + cM_rndF(30.0f));
             i_this->field_0x690 = 0.0f;
         }
         break;
@@ -576,7 +576,7 @@ static s8 e_bu_chance(e_bu_class* i_this) {
     case 0:
         anm_init(i_this, 7, 3.0f, 2, 1.5f);
         i_this->mode = 1;
-        i_this->timers[0] = 100.0f + cM_rndF(30.0f);
+        i_this->timers[0] = (s16)(100.0f + cM_rndF(30.0f));
         actor->speed.set(0.0f, 0.0f, 0.0f);
         break;
     case 1:
@@ -605,8 +605,8 @@ static s8 e_bu_chance(e_bu_class* i_this) {
         break;
     }
 
-    actor->current.pos += actor->speed;
-    actor->speed.y -= 5.0f + JREG_F(8);
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y -= (5.0f + JREG_F(8)) * DELTA_TIME;
     cLib_addCalcAngleS2(&actor->current.angle.y, i_this->field_0x69e.y, 2, 0x1000);
     cLib_addCalcAngleS2(&actor->current.angle.z, i_this->field_0x69e.z, 1, 0x1000);
     return is_smoke_eff;
@@ -624,7 +624,7 @@ static s8 e_bu_head(e_bu_class* i_this) {
         i_this->mode = 1;
         break;
     case 1:
-        i_this->head_rot_x += 6000;
+        i_this->head_rot_x += (s16)(6000 * DELTA_TIME);
 
         if (i_this->acch.ChkGroundHit()) {
             actor->speedF *= 0.5f;
@@ -643,7 +643,7 @@ static s8 e_bu_head(e_bu_class* i_this) {
         }
         break;
     case 2:
-        ANGLE_ADD(i_this->head_rot_x, actor->speedF * (400.0f + AREG_F(1)));
+        ANGLE_ADD(i_this->head_rot_x, (int)(actor->speedF * (400.0f + AREG_F(1)) * DELTA_TIME));
 
         if (!i_this->acch.ChkGroundHit()) {
             break;
@@ -652,19 +652,19 @@ static s8 e_bu_head(e_bu_class* i_this) {
         i_this->mode = 3;
         actor->speed.y = 20.0f;
     case 3:
-        ANGLE_ADD(i_this->head_rot_x, actor->speedF * (400.0f + AREG_F(1)));
-        i_this->head_rot_y += i_this->field_0x6b8;
+        ANGLE_ADD(i_this->head_rot_x, (int)(actor->speedF * (400.0f + AREG_F(1)) * DELTA_TIME));
+        i_this->head_rot_y += (s16)(i_this->field_0x6b8 * DELTA_TIME);
 
         cLib_addCalc2(&actor->speedF, 10.0f, 1.0f, 2.0f + TREG_F(16));
         if (actor->speedF <= 10.0f) {
             i_this->field_0x6b8 = 0;
             if (i_this->head_rot_x <= 2000 && i_this->head_rot_x > -2000) {
                 i_this->mode = 4;
-                i_this->timers[1] = 30.0f + cM_rndF(20.0f);
+                i_this->timers[1] = (s16)(30.0f + cM_rndF(20.0f));
                 actor->speedF = 0.0f;
             }
         } else if (i_this->timers[2] == 0) {
-            i_this->timers[2] = cM_rndF(10.0f);
+            i_this->timers[2] = (s16)cM_rndF(10.0f);
             i_this->field_0x6b8 = cM_rndFX(4000.0f);
 
             actor->speed.y = cM_rndF(actor->speedF);
@@ -686,14 +686,14 @@ static s8 e_bu_head(e_bu_class* i_this) {
         break;
     case 10:
         if (i_this->timers[1] == 0) {
-            i_this->timers[0] = 200.0f + cM_rndF(100.0f);
-            i_this->timers[1] = 5.0f + cM_rndF(10.0f);
+            i_this->timers[0] = (s16)(200.0f + cM_rndF(100.0f));
+            i_this->timers[1] = (s16)(5.0f + cM_rndF(10.0f));
             i_this->mode = 12;
         }
         break;
     case 11:
         if (i_this->acch.ChkGroundHit()) {
-            i_this->timers[1] = 5.0f + cM_rndF(10.0f);
+            i_this->timers[1] = (s16)(5.0f + cM_rndF(10.0f));
             i_this->mode = 12;
             actor->speedF = 0.0f;
             is_smoke_eff = TRUE;
@@ -734,10 +734,10 @@ static s8 e_bu_head(e_bu_class* i_this) {
     sp20.y = 0.0f;
     sp20.z = actor->speedF;
     MtxPosition(&sp20, &sp14);
-    actor->current.pos.x += sp14.x;
-    actor->current.pos.z += sp14.z;
-    actor->current.pos.y += actor->speed.y;
-    actor->speed.y -= 7.0f + JREG_F(8);
+    actor->current.pos.x += sp14.x * DELTA_TIME;
+    actor->current.pos.z += sp14.z * DELTA_TIME;
+    actor->current.pos.y += actor->speed.y * DELTA_TIME;
+    actor->speed.y -= (7.0f + JREG_F(8)) * DELTA_TIME;
     return is_smoke_eff;
 }
 
@@ -790,8 +790,8 @@ static s8 action(e_bu_class* i_this) {
         down_status = 1;
         break;
     case ACTION_DEAD:
-        actor->current.pos.y += actor->speed.y;
-        actor->speed.y -= 7.0f + JREG_F(8);
+        actor->current.pos.y += actor->speed.y * DELTA_TIME;
+        actor->speed.y -= (7.0f + JREG_F(8)) * DELTA_TIME;
         i_this->invulnerabilityTimer = 10;
 
         if (i_this->timers[3] == 0) {
@@ -836,14 +836,14 @@ static s8 action(e_bu_class* i_this) {
         sp30.z = -i_this->hit_speed;
         cMtx_YrotS(*calc_mtx, i_this->hit_rot);
         MtxPosition(&sp30, &sp24);
-        actor->current.pos += sp24;
+        actor->current.pos += sp24 * DELTA_TIME;
 
         cLib_addCalc0(&i_this->hit_speed, 1.0f, 5.0f);
 
         if (i_this->is_dead) {
             i_this->invulnerabilityTimer = 3;
-            actor->shape_angle.y += 0x1300;
-            actor->shape_angle.z += 0x1700;
+            actor->shape_angle.y += (s16)(0x1300 * DELTA_TIME);
+            actor->shape_angle.z += (s16)(0x1700 * DELTA_TIME);
 
             if (i_this->hit_speed <= 1.0f || i_this->acch.ChkWallHit()) {
                 bu_disappear(actor);
@@ -895,17 +895,16 @@ static int daE_BU_Execute(e_bu_class* i_this) {
     cXyz sp34;
     cXyz sp28;
 
-    i_this->lifetime++;
+    i_this->lifetime += DELTA_TIME;
+    if (i_this->lifetime >= 65536.0f) {
+        i_this->lifetime -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->invulnerabilityTimer != 0) {
-        i_this->invulnerabilityTimer--;
-    }
+    i_this->invulnerabilityTimer = countDown(i_this->invulnerabilityTimer);
 
     s8 do_mtrl_eff = action(i_this);
 

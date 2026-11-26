@@ -209,11 +209,11 @@ static void e_fs_wait(e_fs_class* i_this) {
     case 0:
         anm_init(i_this, ANM_WAIT01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimer[0] = cM_rndF(60.0f) + 2.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(60.0f) + 2.0f);
         break;
 
     case 1:
-        if (i_this->mTimer[1] == 1) {
+        if (reachedThisTick(i_this->mTimer[1], 1.0f)) {
             i_this->mCreatureSound.startCreatureSound(Z2SE_EN_FS_POSE, 0, -1);
         }
 
@@ -300,7 +300,7 @@ static void e_fs_attack(e_fs_class* i_this) {
         }
 
         if (frame >= 31 && frame < 36) {
-            if (frame == 31) {
+            if (i_this->mpMorf->checkFrame(31.0f)) {
                 i_this->field_0x692 = 1;
                 i_this->mCreatureSound.startCreatureSound(Z2SE_EN_FS_ATTACK, 0, -1);
             } else {
@@ -413,7 +413,7 @@ static void e_fs_end(e_fs_class* i_this) {
     }
 
     cLib_addCalc0(&a_this->speedF, 1.0f, 2.0f);
-    a_this->shape_angle.y += i_this->mTargetAngleY;
+    a_this->shape_angle.y += (s16)(i_this->mTargetAngleY * DELTA_TIME);
 }
 
 static void damage_check(e_fs_class* i_this) {
@@ -585,8 +585,8 @@ static void action(e_fs_class* i_this) {
     MtxPosition(&vec1, &vec2);
     a_this->speed.x = vec2.x;
     a_this->speed.z = vec2.z;
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y += a_this->gravity;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y += a_this->gravity * DELTA_TIME;
     a_this->gravity = -5.0f;
     if (a_this->speed.y < -80.0f) {
         a_this->speed.y = -80.0f;
@@ -624,13 +624,9 @@ static int daE_Fs_Execute(e_fs_class* i_this) {
     cXyz zero, center;
     i_this->mFrameCounter++;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
-    if (i_this->mIFrameTimer != 0) {
-        i_this->mIFrameTimer--;
-    }
+    i_this->mIFrameTimer = countDown(i_this->mIFrameTimer);
 
     action(i_this);
 

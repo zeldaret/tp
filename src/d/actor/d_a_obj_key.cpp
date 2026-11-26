@@ -130,8 +130,8 @@ static void chain_control_00(obj_key_class* i_this) {
             i_this->field_0x60c++;
         }
 
-        actor->shape_angle.y += 0x200;
-        actor->shape_angle.x += 0x900;
+        actor->shape_angle.y += (s16)(0x200 * DELTA_TIME);
+        actor->shape_angle.x += (s16)(0x900 * DELTA_TIME);
         break;
     case 1:
         if (i_this->acch.ChkGroundHit()) {
@@ -369,12 +369,12 @@ static void chain_control_01(obj_key_class* i_this) {
     }
 
     cXyz sp88;
-    ANGLE_ADD(i_this->field_0x612, 3000);
-    i_this->field_0x614 += i_this->field_0x616;
-    cMtx_YrotS(*calc_mtx, i_this->field_0x614);
+    i_this->field_0x612 = wrapAngle(i_this->field_0x612 + 3000.0f * DELTA_TIME);
+    i_this->field_0x614 = wrapAngle(i_this->field_0x614 + i_this->field_0x616 * DELTA_TIME);
+    cMtx_YrotS(*calc_mtx, (s16)i_this->field_0x614);
 
     spC4.x = spC4.y = 0.0f;
-    spC4.z = -i_this->field_0x618 * cM_ssin(i_this->field_0x612);
+    spC4.z = -i_this->field_0x618 * cM_ssin((s16)i_this->field_0x612);
     MtxPosition(&spC4, &sp88);
 
     cLib_addCalc0(&i_this->field_0x618, 0.1f, 0.2f + TREG_F(10));
@@ -504,8 +504,8 @@ static void action(obj_key_class* i_this) {
         break;
     case 2:
         chain_control_00(i_this);
-        actor->current.pos += actor->speed;
-        actor->speed.y -= 5.0f;
+        actor->current.pos += actor->speed * DELTA_TIME;
+        actor->speed.y -= 5.0f * DELTA_TIME;
 
         actor->current.pos.y += temp_f31;
         actor->old.pos.y += temp_f31;
@@ -535,9 +535,7 @@ static int daObj_Key_Execute(obj_key_class* i_this) {
     fopAc_ac_c* actor = &i_this->actor;
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
     action(i_this);

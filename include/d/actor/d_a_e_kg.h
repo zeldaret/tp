@@ -23,10 +23,10 @@ public:
     /* 0x660 */ mDoExt_btpAnm* mpBtp;
     /* 0x664 */ f32 field_0x664;
     /* 0x668 */ int mResIndex;
-    /* 0x66c */ s16 field_0x66c;
+    /* 0x66c */ f32 field_0x66c;
     /* 0x66e */ u8 field_0x66e[0x670 - 0x66e];
     /* 0x670 */ f32 field_0x670;
-    /* 0x674 */ s16 field_0x674;
+    /* 0x674 */ f32 field_0x674;
     /* 0x676 */ s16 mAction;
     /* 0x678 */ s16 field_0x678;
     /* 0x67a */ u8 field_0x67a[0x688 - 0x67a];
@@ -34,8 +34,8 @@ public:
     /* 0x68a */ u8 field_0x68a[0x68c - 0x68a];
     /* 0x68c */ s16 mPlayerAngle;
     /* 0x690 */ f32 mPlayerDist;
-    /* 0x694 */ s16 field_0x694[4];
-    /* 0x69c */ s16 field_0x69c;
+    /* 0x694 */ f32 field_0x694[4];
+    /* 0x69c */ f32 field_0x69c;
     /* 0x69e */ s16 field_0x69e;
     /* 0x6a0 */ int mShadowKey;
     /* 0x6a4 */ dBgS_AcchCir mAcchCir;
@@ -43,7 +43,7 @@ public:
     /* 0x8bc */ dCcD_Stts mStts;
     /* 0x8f8 */ dCcD_Sph mSph;
     /* 0xa30 */ dCcU_AtInfo mAtInfo;
-    /* 0xa54 */ s16 field_0xa54;
+    /* 0xa54 */ f32 field_0xa54;
     /* 0xa58 */ u32 field_0xa58;
     /* 0xa5c */ u32 mSmokeKey1;
     /* 0xa60 */ u32 mSmokeKey2;

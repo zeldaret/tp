@@ -224,14 +224,14 @@ static void e_tk_wait_0(e_tk_class* i_this) {
         if (i_this->mActionTimer[0] == 0) {
             src_pos = actor->home.pos - actor->current.pos;
             i_this->mSomeAngle = cM_atan2s(src_pos.x, src_pos.z) + (s16)cM_rndFX(8000.0f);
-            i_this->mActionTimer[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
 
         if (i_this->mActionTimer[2] == 0 && way_bg_check(i_this, 200.0f)) {
             i_this->mActionTimer[2] = 40;
             src_pos = actor->home.pos - actor->current.pos;
             i_this->mSomeAngle = cM_atan2s(src_pos.x, src_pos.z) + (s16)cM_rndFX(2000.0f);
-            i_this->mActionTimer[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
 
         if (i_this->mActionTimer[1] == 0 && pl_y_check(i_this) &&
@@ -256,7 +256,7 @@ static void e_tk_wait_0(e_tk_class* i_this) {
     src_pos.y = 0.0f;
     src_pos.z = actor->speedF;
     MtxPosition(&src_pos, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
 }
 
 static void e_tk_find(e_tk_class* i_this) {
@@ -276,7 +276,7 @@ static void e_tk_find(e_tk_class* i_this) {
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_TK_WAIT01, 3.0f, 0x2, 1.0f);
             i_this->mMode = MODE_TK_ATTACK;
-            i_this->mActionTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         }
         break;
 
@@ -306,7 +306,7 @@ static void e_tk_find(e_tk_class* i_this) {
                 i_this->mAction = ACT_TK_WAIT;
                 i_this->mMode = MODE_TK_NONE;
                 i_this->mActionTimer[0] = 0;
-                i_this->mActionTimer[1] = cM_rndF(30.0f) + 30.0f;
+                i_this->mActionTimer[1] = (s16)(cM_rndF(30.0f) + 30.0f);
             }
         }
         break;
@@ -338,7 +338,7 @@ static void e_tk_find(e_tk_class* i_this) {
             i_this->mMode = MODE_TK_NONE;
         } else {
             if (i_this->mActionTimer[1] == 0 && i_this->mAcch.ChkWallHit()) {
-                i_this->mActionTimer[1] = cM_rndF(10.0f) + 20.0f;
+                i_this->mActionTimer[1] = (s16)(cM_rndF(10.0f) + 20.0f);
                 i_this->mSomeAngle = i_this->mPlayerAngleY + (s16)cM_rndFX(8000.0f);
             }
         }
@@ -358,7 +358,7 @@ static void e_tk_find(e_tk_class* i_this) {
     local_58.y = 0.0f;
     local_58.z = actor->speedF;
     MtxPosition(&local_58, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
     cLib_addCalcAngleS2(&actor->shape_angle.x, 0, 4, 0x400);
 }
 
@@ -373,7 +373,7 @@ static void e_tk_attack(e_tk_class* i_this) {
 
     case MODE_TK_APPEAR:
         if (pl_y_check(i_this)) {
-            if ((int)i_this->mpMorf->getFrame() == 24) {
+            if (i_this->mpMorf->checkFrame(24.0f)) {
                 i_this->mBallID =
                     fopAcM_createChild(fpcNm_E_TK_BALL_e, fopAcM_GetID(actor), 0, &actor->eyePos,
                                        fopAcM_GetRoomNo(actor), &actor->shape_angle, 0, -1, 0);
@@ -384,7 +384,7 @@ static void e_tk_attack(e_tk_class* i_this) {
         }
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_TK_WAIT01, 1.0f, 0x2, 1.0f);
-            i_this->mActionTimer[0] = cM_rndF(30.0f) + 60.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(30.0f) + 60.0f);
             i_this->mMode = MODE_TK_ATTACK;
         }
         break;
@@ -446,7 +446,7 @@ static void e_tk_pathswim(e_tk_class* i_this) {
             dPnt* point = &i_this->mpPath->m_points[i_this->mPathID];
             if (point->mArg0 != 0x2) {
                 anm_init(i_this, ANM_TK_KYORO2, 5.0, 0x2, 1.0);
-                i_this->mActionTimer[0] = cM_rndF(60.0f) + 50.0f;
+                i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 50.0f);
                 i_this->mActionTimer[1] = 20;
                 i_this->mMode = MODE_TK_DAMAGE;
             } else {
@@ -466,7 +466,7 @@ static void e_tk_pathswim(e_tk_class* i_this) {
             i_this->mAction = ACT_TK_FIND;
             anm_init(i_this, ANM_TK_WAIT01, 5.0f, 0x2, 1.0f);
             i_this->mMode = MODE_TK_ATTACK;
-            i_this->mActionTimer[0] = cM_rndF(20.0f) + 20.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(20.0f) + 20.0f);
         }
         if (i_this->mActionTimer[0] == 0) {
             i_this->mMode = MODE_TK_NONE;
@@ -482,7 +482,7 @@ static void e_tk_pathswim(e_tk_class* i_this) {
     local_50.y = 0.0f;
     local_50.z = actor->speedF;
     MtxPosition(&local_50, &actor->speed);
-    actor->current.pos += actor->speed;
+    actor->current.pos += actor->speed * DELTA_TIME;
 }
 
 static void e_tk_s_damage(e_tk_class* i_this) {
@@ -585,19 +585,16 @@ static int daE_TK_Execute(e_tk_class* i_this) {
         f32 ground_cross = dComIfG_Bgsp().GroundCross(&ground_check);
         actor->current.pos.y = ground_cross + KREG_F(17);
     }
-    i_this->mLifetime++;
+    i_this->mLifetime += DELTA_TIME;
     i_this->mAttentionOFF = false;
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
         (void)i;  // Debug Fakematch: Force i into register.
-        if (i_this->mActionTimer[i] != 0) {
-            i_this->mActionTimer[i]--;
-        }
+        i_this->mActionTimer[i] = countDown(i_this->mActionTimer[i]);
     }
+    i_this->mExecuteState = countDown(i_this->mExecuteState);
 
-    if (i_this->mInvincibilityTimer != 0) {
-        i_this->mInvincibilityTimer--;
-    }
+    i_this->mInvincibilityTimer = countDown(i_this->mInvincibilityTimer);
     action(i_this);
     i_this->mAcch.CrrPos(dComIfG_Bgsp());
 

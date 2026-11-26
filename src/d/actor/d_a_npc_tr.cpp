@@ -117,7 +117,7 @@ static void npc_tr_move(npc_tr_class* npc_tr) {
     cLib_addCalcAngleS2(&npc_tr->current.angle.x, -cM_atan2s(distance.y, var_f2), 4, var_r29);
 
     angle -= npc_tr->current.angle.y;
-    f32 var_f1_2 = angle * 5.0f;
+    f32 var_f1_2 = DELTA_TIME > 0.0f ? angle / DELTA_TIME * 5.0f : 0.0f;
     if (var_f1_2 > 4000.0f) {
         var_f1_2 = 4000.0f;
     } else if (var_f1_2 < -4000.0f) {
@@ -147,21 +147,21 @@ static void action(npc_tr_class* i_this) {
     v.z = i_this->speedF * l_HIO.field_0x8;
     MtxPosition(&v, &i_this->speed);
 
-    i_this->current.pos += i_this->speed;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
 
     cLib_addCalc2(&i_this->field_0x5e4, i_this->field_0x5e8, 1.0f, 0.2f);
     cLib_addCalc2(&i_this->field_0x5fc, i_this->field_0x5e4 * 2000.0f + 2000.0f, 0.5f, 200.0f);
 
     i_this->field_0x5ee = i_this->field_0x5e4 * 13000.0f + 2000.0f;
-    i_this->field_0x5ec += i_this->field_0x5ee;
+    i_this->field_0x5ec = wrapAngle(i_this->field_0x5ec + i_this->field_0x5ee * DELTA_TIME);
 
     f32 local_28[3] = {0.5f, 1.0f, 2.5f};
     for (int i = 0; i < 3; ++i) {
         i_this->field_0x5f2[i] =
-            local_28[i] * (i_this->field_0x5fc * cM_ssin(i_this->field_0x5ec + (i * -15000)));
+            local_28[i] * (i_this->field_0x5fc * cM_ssin((s16)i_this->field_0x5ec + (i * -15000)));
     }
 
-    i_this->field_0x5f0 = cM_ssin(i_this->field_0x5ec + -7000) * i_this->field_0x5fc * -0.3f;
+    i_this->field_0x5f0 = cM_ssin((s16)i_this->field_0x5ec + -7000) * i_this->field_0x5fc * -0.3f;
 }
 
 static int daNPC_TR_Execute(npc_tr_class* npc_tr) {
@@ -169,9 +169,7 @@ static int daNPC_TR_Execute(npc_tr_class* npc_tr) {
     npc_tr->field_0x5d8 = fopAcM_searchActorDistance(npc_tr, (fopAc_ac_c*)dComIfGp_getPlayer(0));
 
     for (int i = 0; i < 4; i++) {
-        if (npc_tr->field_0x5dc[i] != 0) {
-            npc_tr->field_0x5dc[i]--;
-        }
+        npc_tr->field_0x5dc[i] = countDown(npc_tr->field_0x5dc[i]);
     }
     action(npc_tr);
 

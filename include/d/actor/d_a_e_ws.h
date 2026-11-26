@@ -62,8 +62,8 @@ public:
     /* 0x684 */ u32 mShadowId;
     /* 0x688 */ s16 mTargetAngle;
     /* 0x68A */ s16 mStepAngle;
-    /* 0x68C */ u8 mWaitTimer;
-    /* 0x68E */ s16 mInvulnerabilityTimer;
+    /* 0x68C */ f32 mWaitTimer;
+    /* 0x68E */ f32 mInvulnerabilityTimer;
     /* 0x690 */ u8 mIsReturnHome;
     /* 0x691 */ u8 arg0;
     /* 0x692 */ u8 bitSw;

@@ -25,7 +25,7 @@ public:
     /* 0x64C */ s16 lifetime;
     /* 0x64E */ s16 action;
     /* 0x650 */ s16 mode;
-    /* 0x652 */ s16 timers[2];
+    /* 0x652 */ f32 timers[2];
     /* 0x656 */ s16 field_0x656;
     /* 0x658 */ u8 field_0x658[0x65C - 0x658];
     /* 0x65C */ dBgS_AcchCir acchcir;

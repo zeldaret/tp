@@ -131,15 +131,13 @@ void daObjKznkarm_c::initBroken() {
 }
 
 void daObjKznkarm_c::executeBroken() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     if (speed.y < maxFallSpeed) {
         speed.y = maxFallSpeed;
     }
 
-    current.pos += speed;
-    if (field_0x7b0 != 0) {
-        field_0x7b0--;
-    }
+    current.pos += speed * DELTA_TIME;
+    field_0x7b0 = countDown(field_0x7b0);
 
     if (field_0x7b0 == 0) {
         f32 gndH = mAcch.GetGroundH();
@@ -161,9 +159,9 @@ void daObjKznkarm_c::executeBroken() {
         }
     }
 
-    shape_angle.x = shape_angle.x + field_0x7a8;
-    shape_angle.y = shape_angle.y + field_0x7aa;
-    shape_angle.z = shape_angle.z + field_0x7ac;
+    shape_angle.x = shape_angle.x + (s16)(field_0x7a8 * DELTA_TIME);
+    shape_angle.y = shape_angle.y + (s16)(field_0x7aa * DELTA_TIME);
+    shape_angle.z = shape_angle.z + (s16)(field_0x7ac * DELTA_TIME);
     setBaseMtx();
     mAcch.CrrPos(dComIfG_Bgsp());
 }
@@ -217,12 +215,12 @@ void daObjKznkarm_c::initThrow() {
 
 void daObjKznkarm_c::executeThrow() {
     if (field_0x7ae != 0) {
-        speed.y += gravity * 0.2f;
+        speed.y += gravity * 0.2f * DELTA_TIME;
         if (speed.y < maxFallSpeed * 0.2f) {
             speed.y = maxFallSpeed * 0.2f;
         }
     } else {
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
         if (speed.y < maxFallSpeed) {
             speed.y = maxFallSpeed;
         }
@@ -282,12 +280,13 @@ void daObjKznkarm_c::executeThrow() {
     }
 
     if (field_0x7ae != 0) {
-        speed.x *= attr()->water_drag;
-        speed.z *= attr()->water_drag;
+        f32 waterDrag = powf(attr()->water_drag, DELTA_TIME);
+        speed.x *= waterDrag;
+        speed.z *= waterDrag;
     }
 
     f32 fVar1 = (speed.absXZ() / attr()->initial_throwing_force);
-    int angleOffset = (f32)field_0x7ac * fVar1;
+    int angleOffset = (f32)field_0x7ac * fVar1 * DELTA_TIME;
     shape_angle.z += angleOffset;
     setBaseMtx();
 }

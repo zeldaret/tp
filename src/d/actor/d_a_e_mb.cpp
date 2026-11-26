@@ -121,31 +121,31 @@ static void e_mb_standby(e_mb_class* i_this) {
             break;
         case 1:
             if (bq_p->field_0x6ec == 0) {
-                i_this->mTimers[0] = 60;
+                i_this->mTimerF[0] = 60;
                 i_this->mMode++;
             }
             break;
         case 2:
-            if (i_this->mTimers[0] == 0) {
-                i_this->mTimers[0] = 60;
+            if (i_this->mTimerF[0] == 0) {
+                i_this->mTimerF[0] = 60;
                 i_this->mSound.startCreatureVoice(Z2SE_MK_V_DEMO_HELP_APPEAR, -1);
                 i_this->mMode++;
             }
             break;
         case 3:
-            if (i_this->mTimers[0] == 0) {
+            if (i_this->mTimerF[0] == 0) {
                 bq_p->mDemoMode = 30;
                 i_this->mMode = 5;
             }
             break;
         case 5:
             if (bq_p->field_0x6fb == 1) {
-                i_this->mTimers[0] = cM_rndF(100.0f) + 250.0f;
+                i_this->mTimerF[0] = (s16)(cM_rndF(100.0f) + 250.0f);
             } else if (bq_p->field_0x6fb == 2) {
-                i_this->mTimers[0] = cM_rndF(30.0f) + 125.0f + 50.0f;
+                i_this->mTimerF[0] = (s16)(cM_rndF(30.0f) + 125.0f + 50.0f);
             }
 
-            if (i_this->mTimers[0] == 0) {
+            if (i_this->mTimerF[0] == 0) {
                 i_this->mMode++;
             }
             break;
@@ -179,7 +179,7 @@ static void e_mb_walk1(e_mb_class* i_this) {
     case 0:
         anm_init(i_this, ANM_MB_WALK, 5.0f, 2, 1.0f);
         i_this->mMode++;
-        i_this->mTimers[0] = 100;
+        i_this->mTimerF[0] = 100;
         i_this->mSound.startCreatureVoice(Z2SE_MK_V_COME_BACK, -1);
         /* fallthrough */
     case 1:
@@ -196,7 +196,7 @@ static void e_mb_walk1(e_mb_class* i_this) {
 
             i_this->mAction = ACTION_MOVE;
             i_this->mMode = 0;
-            i_this->mTimers[2] = 90;
+            i_this->mTimerF[2] = 90;
         }
         break;
     }
@@ -254,7 +254,7 @@ static s8 e_mb_move(e_mb_class* i_this) {
             }
         }
 
-        if (sp24.abs() <= 1.1f * i_this->speedF) {
+        if (sp24.abs() <= 1.1f * i_this->speedF * DELTA_TIME) {
             i_this->current.pos = i_this->field_0x5b8;
 
             if (i_this->field_0x68c == 1) {
@@ -320,7 +320,7 @@ static void e_mb_walk2(e_mb_class* i_this) {
             if (sp14.abs() <= 30.0f + TREG_F(10)) {
                 i_this->mAction = ACTION_STANDBY;
                 i_this->mMode = 5;
-                i_this->mTimers[0] = l_HIO.reappear_time + cM_rndF(0.5f * l_HIO.reappear_time);
+                i_this->mTimerF[0] = (s16)(l_HIO.reappear_time + cM_rndF(0.5f * l_HIO.reappear_time));
             }
             break;
         }
@@ -340,11 +340,11 @@ static void e_mb_firstdemo(e_mb_class* i_this) {
             anm_init(i_this, ANM_MB_DEMO_SIGNAL, 5.0f, 2, 1.0f);
             i_this->current.angle.y += 0x8000;
             i_this->mMode++;
-            i_this->mTimers[0] = 30;
+            i_this->mTimerF[0] = 30;
             i_this->mSound.startCreatureVoice(Z2SE_MK_V_D_DELIGHT, -1);
             break;
         case 1:
-            if (i_this->mTimers[0] == 0) {
+            if (i_this->mTimerF[0] == 0) {
                 anm_init(i_this, ANM_MB_DEMO_TURN_CATCH, 5.0f, 0, 1.0f);
                 i_this->mMode++;
             }
@@ -355,7 +355,7 @@ static void e_mb_firstdemo(e_mb_class* i_this) {
                 i_this->mpBombModel2Morf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("E_mb", 0x14), 0, 5.0f, 1.0f, 0.0f, -1.0f, NULL);
                 i_this->field_0x68c = 2;
                 i_this->mMode++;
-                i_this->mTimers[0] = 120;
+                i_this->mTimerF[0] = 120;
                 i_this->mSound.startCreatureVoice(Z2SE_MK_V_D_BOMB_SHOW, -1);
             }
             break;
@@ -417,7 +417,7 @@ static s8 action(e_mb_class* i_this) {
     sp8.y = 0.0f;
     sp8.z = a_this->speedF;
     MtxPosition(&sp8, &a_this->speed);
-    a_this->current.pos += a_this->speed;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
 
     cLib_addCalcAngleS2(&a_this->shape_angle.y, a_this->current.angle.y, 4, 0x800);
     return var_r29;
@@ -437,9 +437,8 @@ static int daE_MB_Execute(e_mb_class* i_this) {
     i_this->mCounter++;
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimerF[i] = countDown(i_this->mTimerF[i]);
+        i_this->mTimers[i] = (s16)ceilf(i_this->mTimerF[i]);
     }
 
     if (i_this->field_0x6a2 != 0) {
@@ -448,7 +447,12 @@ static int daE_MB_Execute(e_mb_class* i_this) {
 
     f32 var_f31 = 0.0f;
 
-    if (action(i_this) == 1) {
+    s8 isSwinging = action(i_this);
+    for (int i = 0; i < 3; i++) {
+        i_this->mTimers[i] = (s16)ceilf(i_this->mTimerF[i]);
+    }
+
+    if (isSwinging == 1) {
         spE4 = i_this->field_0x5b8 - i_this->field_0x6a4;
         f32 temp_f30 = spE4.abs();
 
@@ -486,12 +490,12 @@ static int daE_MB_Execute(e_mb_class* i_this) {
 
     i_this->mpModelMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));
 
-    if (i_this->field_0x5d4 == 0) {
-        i_this->field_0x5d4 = 30.0f + cM_rndF(60.0f);
+    if (i_this->mBlinkTimerF == 0) {
+        i_this->mBlinkTimerF = (s16)(30.0f + cM_rndF(60.0f));
     } else {
-        i_this->field_0x5d4--;
-        if (i_this->field_0x5d4 <= 12) {
-            i_this->mBtpFrame = 12 - i_this->field_0x5d4;
+        i_this->mBlinkTimerF = countDown(i_this->mBlinkTimerF);
+        if (i_this->mBlinkTimerF <= 12) {
+            i_this->mBtpFrame = 12 - i_this->mBlinkTimerF;
         } else {
             i_this->mBtpFrame = 0.0f;
         }

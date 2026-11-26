@@ -24,10 +24,10 @@ public:
     /* 0x5B4 */ u8 mArg0;
     /* 0x5B8 */ J3DModel* mpModel;
     /* 0x5BC */ Z2CreatureEnemy mSound;
-    /* 0x660 */ s16 mTimers[3];
-    /* 0x666 */ s16 mInvincibilityTimer;
-    /* 0x668 */ u8 mInitTimer;
-    /* 0x66A */ s16 mRandomSeed;
+    /* 0x660 */ f32 mTimers[3];
+    /* 0x666 */ f32 mInvincibilityTimer;
+    /* 0x668 */ f32 mInitTimer;
+    /* 0x66A */ f32 mRandomSeed;
     /* 0x66C */ s16 mAction;
     /* 0x66E */ s16 mMode;
     /* 0x670 */ f32 mIdleMoveBound;
@@ -39,7 +39,7 @@ public:
     /* 0x690 */ f32 mTargetDist;
     /* 0x694 */ f32 mTargetSpeed;
     /* 0x698 */ f32 mStepSpeed;
-    /* 0x69C */ s16 mSwimAngle;
+    /* 0x69C */ f32 mSwimAngle;
     /* 0x69E */ s16 mSwimAngleSpeed;
     /* 0x6A0 */ s16 mJoints[4];
     /* 0x6A8 */ f32 mJointYRot;
@@ -52,7 +52,7 @@ public:
     /* 0x6C2 */ s16 mRotationTarget;
     /* 0x6C4 */ s8 mStickIdx;
     /* 0x6C5 */ u8 mKamuTimer;
-    /* 0x6C6 */ s16 field_0x6C6;
+    /* 0x6C6 */ f32 field_0x6C6;
     /* 0x6C8 */ int mShadowKey;
     /* 0x6CC */ fpc_ProcID mTargetActorID;
     /* 0x6D0 */ dJntCol_c mJoint;

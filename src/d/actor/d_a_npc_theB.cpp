@@ -921,7 +921,7 @@ BOOL daNpcTheB_c::doEvent() {
                     rv = TRUE;
                 } else {
                     wb_p = (e_wb_class*)fopAcM_SearchByName(fpcNm_E_WB_e);
-                    if (wb_p->demo_mode == 0x60 && wb_p->demo_timer == 1) {
+                    if (wb_p->demo_mode == 0x60 && passedThisTick(wb_p->demo_timer, 1.0f)) {
                         mPersonalCombatAfterFlag = 1;
                         EvCut_PersonalCombatAfter();
                         rv = TRUE;

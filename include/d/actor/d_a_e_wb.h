@@ -115,16 +115,16 @@ public:
     /* 0x05EC */ Z2CreatureRide sound;         ///< @brief Z2 sound creature for ride effects.
     /* 0x0688 */ int field_0x688;
     /* 0x068C */ s8 path_set;  ///< @brief Flag indicating if path has been initialized.
-    /* 0x068E */ s16 counter;
+    /* 0x068E */ f32 counter;
     /* 0x0690 */ s16 action;  ///< @brief High-level action ID.
     /* 0x0692 */ s16 old_action;
     /* 0x0694 */ int shadow_key;     ///< @brief Shadow drawing key.
-    /* 0x0698 */ s16 timer[4];
-    /* 0x06A0 */ s16 wait_timer;
+    /* 0x0698 */ f32 timer[4];
+    /* 0x06A0 */ f32 wait_timer;
     /* 0x06A2 */ u8 field_0x6a2[0x6ae - 0x6a2];
     /* 0x06AE */ csXyz rotation;
     /* 0x06B4 */ csXyz rotation_spd;
-    /* 0x06BA */ s16 damage_timer;
+    /* 0x06BA */ f32 damage_timer;
     /* 0x06BC */ u8 field_0x6bc;
     /* 0x06BD */ s8 pursuit_flg;   ///< @brief Flag indicating pursuit mode.
     /* 0x06BE */ u16 status_flag;  ///< @brief Bitfield for various status flags.
@@ -144,7 +144,7 @@ public:
     /* 0x06E5 */ u8 field_0x6e5[0x6ec - 0x6e5];
     /* 0x06EC */ csXyz field_0x6ec[29];
     /* 0x079A */ s16 body_angle;  ///< @brief Body tilt angle based on turning.
-    /* 0x079C */ u8 start_timer;
+    /* 0x079C */ f32 start_timer;
     /* 0x079D */ s8 leader;
     /* 0x079E */ s8 lap_num;  ///< @brief Lap or progress count affecting path generation.
     /* 0x079F */ s8 path_adjust_count;  ///< @brief Counter for periodic path adjustment.
@@ -179,7 +179,7 @@ public:
     /* 0x142E */ u8 landing_flag;     ///< @brief Flag for landing after jump.
     /* 0x142F */ s8 gake_flg;   
     /* 0x1430 */ s8 demo_stop;
-    /* 0x1432 */ s16 dash_timer;
+    /* 0x1432 */ f32 dash_timer;
     /* 0x1434 */ fpc_ProcID rd_id;  // Rider actor ID? ///< @brief Process ID of rider actor.
     /* 0x1438 */ cXyz rein_hand_pos[2];
     /* 0x1450 */ himo_s himo[2];
@@ -192,7 +192,7 @@ public:
     /* 0x1690 */ f32 acceleration;
     /* 0x1694 */ u8 field_0x1694[0x169e - 0x1694];
     /* 0x169E */ s16 demo_mode;
-    /* 0x16A0 */ s16 demo_timer;
+    /* 0x16A0 */ f32 demo_timer;
     /* 0x16A4 */ cXyz demo_cam_eye;
     /* 0x16B0 */ cXyz demo_cam_eye_mae;
     /* 0x16BC */ cXyz demo_cam_ctr;

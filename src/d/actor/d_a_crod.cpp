@@ -155,7 +155,7 @@ void daCrod_c::posMove() {
         speedF * cM_ssin(current.angle.x),
         speedF * cM_scos(current.angle.y) * cM_scos(current.angle.x)
     );
-    current.pos += speed;
+    current.pos += speed * DELTA_TIME;
 }
 
 void daCrod_c::setBckAnm(u16 i_anmResID) {
@@ -280,7 +280,7 @@ int daCrod_c::execute() {
         if (fopAcM_GetParam(this) == 5) {
             sp50 = player->getBoomerangCatchPos() - current.pos;
 
-            if (sp50.abs2() < speedF * speedF) {
+            if (sp50.abs2() < speedF * speedF * DELTA_TIME * DELTA_TIME) {
                 mCameraActorKeep.clearData();
 
                 if (player->returnCopyRod()) {

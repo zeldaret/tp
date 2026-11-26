@@ -85,7 +85,7 @@ static void e_yc_fly(e_yc_class* i_this) {
         if (i_this->mTimer[0] == 0 && frame == 14) {
             i_this->mFlyAnmMode = 1;
             anm_init(i_this, e_yc_class::ANM_FLY_GLIDE, 12.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(70.0f) + 70.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(70.0f) + 70.0f);
         }
         break;
 
@@ -93,7 +93,7 @@ static void e_yc_fly(e_yc_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             i_this->mFlyAnmMode = 0;
             anm_init(i_this, e_yc_class::ANM_FLY, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(70.0f) + 70.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(70.0f) + 70.0f);
         }
         break;
 
@@ -114,7 +114,7 @@ static void e_yc_fly(e_yc_class* i_this) {
             delta_x = i_this->home.pos.x + cM_rndFX(2000.0f) - i_this->current.pos.x;
             delta_z = i_this->home.pos.z + cM_rndFX(2000.0f) - i_this->current.pos.z;
             if (JMAFastSqrt(delta_x * delta_x + delta_z * delta_z) > 200.0f) {
-                i_this->mTimer[1] = cM_rndF(150.0f) + 100.0f;
+                i_this->mTimer[1] = (s16)(cM_rndF(150.0f) + 100.0f);
                 i_this->mTargetPos.x = delta_x + i_this->current.pos.x;
                 i_this->mTargetPos.y = i_this->home.pos.y;
                 i_this->mTargetPos.z = delta_z + i_this->current.pos.z;
@@ -145,17 +145,17 @@ static void e_yc_fly(e_yc_class* i_this) {
 
     case 4:
         accel = 0.3f;
-        if (rider->mDemoTimer == 30) {
+        if (rider->mDemoTimer >= 30 && rider->mDemoTimer - DELTA_TIME < 30) {
             anm_init(i_this, e_yc_class::ANM_FLY_BRAKE, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
-        if (rider->mDemoTimer == 60) {
+        if (rider->mDemoTimer >= 60 && rider->mDemoTimer - DELTA_TIME < 60) {
             anm_init(i_this, e_yc_class::ANM_HOVERING, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         i_this->mMaxAngleSpeed = 300.0f;
         break;
 
     case 5:
-        i_this->field_0x694 += i_this->field_0x698;
+        i_this->field_0x694 += i_this->field_0x698 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x698, 1.0f, 4.0f);
         break;
 
@@ -173,7 +173,8 @@ static void e_yc_fly(e_yc_class* i_this) {
     s16 prev_angle_y = i_this->current.angle.y;
     cLib_addCalcAngleS2(&i_this->current.angle.y, target_angle_y, 0x20,
                         i_this->mMaxAngleSpeed * i_this->mAngleSpeedRatio);
-    s16 target_angle_z = (prev_angle_y - i_this->current.angle.y) * 0x20;
+    s16 turnDelta = prev_angle_y - i_this->current.angle.y;
+    s16 target_angle_z = DELTA_TIME > 0.0f ? (s16)((int)(turnDelta / DELTA_TIME) * 0x20) : 0;
     if (target_angle_z > 5500) {
         target_angle_z = 5500;
     } else if (target_angle_z < -5500) {
@@ -198,7 +199,7 @@ static void e_yc_f_fly(e_yc_class* i_this) {
         if (i_this->mTimer[0] == 0 && frame == 14) {
             i_this->mFlyAnmMode = 1;
             anm_init(i_this, e_yc_class::ANM_FLY_GLIDE, 12.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(70.0f) + 70.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(70.0f) + 70.0f);
         }
         break;
 
@@ -206,7 +207,7 @@ static void e_yc_f_fly(e_yc_class* i_this) {
         if (i_this->mTimer[0] == 0) {
             i_this->mFlyAnmMode = 0;
             anm_init(i_this, e_yc_class::ANM_FLY, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimer[0] = cM_rndF(70.0f) + 70.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(70.0f) + 70.0f);
         }
         break;
     }
@@ -215,7 +216,7 @@ static void e_yc_f_fly(e_yc_class* i_this) {
 
     switch (i_this->mMode) {
     case 0:
-        i_this->mTimer[2] = cM_rndF(150.0f) + 150.0f;
+        i_this->mTimer[2] = (s16)(cM_rndF(150.0f) + 150.0f);
         i_this->mMode = 1;
         // fallthrough
 
@@ -224,7 +225,7 @@ static void e_yc_f_fly(e_yc_class* i_this) {
             delta_x = i_this->home.pos.x + cM_rndFX(2000.0f) - i_this->current.pos.x;
             delta_z = i_this->home.pos.z + cM_rndFX(2000.0f) - i_this->current.pos.z;
             if (JMAFastSqrt(delta_x * delta_x + delta_z * delta_z) > 200.0f) {
-                i_this->mTimer[1] = cM_rndF(150.0f) + 100.0f;
+                i_this->mTimer[1] = (s16)(cM_rndF(150.0f) + 100.0f);
                 i_this->mTargetPos.x = delta_x + i_this->current.pos.x;
                 i_this->mTargetPos.y = player->current.pos.y + 1000.0f + cM_rndF(1000.0f);
                 i_this->mTargetPos.z = delta_z + i_this->current.pos.z;
@@ -255,7 +256,8 @@ static void e_yc_f_fly(e_yc_class* i_this) {
     s16 prev_angle_y = i_this->current.angle.y;
     cLib_addCalcAngleS2(&i_this->current.angle.y, target_angle_y, 10,
                         i_this->mMaxAngleSpeed * i_this->mAngleSpeedRatio);
-    s16 target_angle_z = (prev_angle_y - i_this->current.angle.y) * 0x20;
+    s16 turnDelta = prev_angle_y - i_this->current.angle.y;
+    s16 target_angle_z = DELTA_TIME > 0.0f ? (s16)((int)(turnDelta / DELTA_TIME) * 0x20) : 0;
     if (target_angle_z > 5500) {
         target_angle_z = 5500;
     } else if (target_angle_z < -5500) {
@@ -277,7 +279,7 @@ static void e_yc_hovering(e_yc_class* i_this) {
     case 0:
         anm_init(i_this, e_yc_class::ANM_HOVERING, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimer[0] = cM_rndF(100.0f) + 200.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(100.0f) + 200.0f);
         break;
 
     case 1:
@@ -381,7 +383,7 @@ static void e_yc_attack(e_yc_class* i_this) {
             anm_init(i_this, e_yc_class::ANM_CATCH_END, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->mMode = 6;
         } else {
-            i_this->current.pos.y += 5.0f;
+            i_this->current.pos.y += 5.0f * DELTA_TIME;
         }
         break;
 
@@ -404,7 +406,8 @@ static void e_yc_attack(e_yc_class* i_this) {
                         i_this->mMaxAngleSpeed * i_this->mAngleSpeedRatio);
     s16 target_angle_z;
     if (i_this->mMode < 2) {
-        target_angle_z = (prev_ang_y - i_this->current.angle.y) * 0x20;
+        s16 turnDelta = prev_ang_y - i_this->current.angle.y;
+        target_angle_z = DELTA_TIME > 0.0f ? (s16)((int)(turnDelta / DELTA_TIME) * 0x20) : 0;
         if (target_angle_z > 5500) {
             target_angle_z = 5500;
         } else if (target_angle_z < -5500) {
@@ -493,7 +496,7 @@ static void e_yc_wolfbite(e_yc_class* i_this) {
         break;
 
     case 3:
-        _this->current.pos.y += 10.0f;
+        _this->current.pos.y += 10.0f * DELTA_TIME;
         if (i_this->mAnm == e_yc_class::ANM_HANGED_BRUSH2 && frame == 24) {
             rider->field_0xa8f = 1;
         }
@@ -589,7 +592,7 @@ static void action(e_yc_class* i_this) {
     cMtx_YrotS(*calc_mtx, _this->current.angle.y);
     cMtx_XrotM(*calc_mtx, _this->current.angle.x);
     MtxPosition(&vec1, &_this->speed);
-    _this->current.pos += _this->speed;
+    _this->current.pos += _this->speed * DELTA_TIME;
 
     if (i_this->field_0x69c > 0.1f) {
         vec1.x = 0.0f;
@@ -597,7 +600,7 @@ static void action(e_yc_class* i_this) {
         vec1.z = -i_this->field_0x69c;
         cMtx_YrotS(*calc_mtx, i_this->field_0x6a0);
         MtxPosition(&vec1, &vec2);
-        _this->current.pos += vec2;
+        _this->current.pos += vec2 * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x69c, 1.0f, 5.0f);
     }
 
@@ -624,15 +627,11 @@ static int daE_YC_Execute(e_yc_class* i_this) {
 
     i_this->onWolfNoLock();
     
-    i_this->mCounter++;
+    i_this->mCounter += DELTA_TIME;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
-    if (i_this->mCcDisableTimer != 0) {
-        i_this->mCcDisableTimer--;
-    }
+    i_this->mCcDisableTimer = countDown(i_this->mCcDisableTimer);
 
     action(i_this);
 
@@ -814,7 +813,7 @@ static cPhs_Step daE_YC_Create(fopAc_ac_c* i_this) {
         _this->mCreatureSound.setEnemyName("E_yc");
         _this->mAtInfo.mpSound = &_this->mCreatureSound;
 
-        _this->mCounter = cM_rndF(0xffff);
+        _this->mCounter = (s16)cM_rndF(0xffff);
         _this->mAction = e_yc_class::ACT_FLY;
         
         _this->attention_info.flags = fopAc_AttnFlag_BATTLE_e;

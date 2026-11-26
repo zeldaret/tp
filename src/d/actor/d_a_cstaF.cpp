@@ -253,11 +253,11 @@ void daCstaF_c::posMove() {
     BOOL pre_gnd_hit = m_acch.ChkGroundHit();
     m_acch.OffLineCheck();
 
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     if (speed.y < maxFallSpeed) {
         speed.y = maxFallSpeed;
     }
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
 
     daAlink_c* player = daAlink_getAlinkActorClass();
     if (player->getCopyRodControllActor() == this) {
@@ -266,8 +266,8 @@ void daCstaF_c::posMove() {
         }
 
         if (m_acch.ChkGroundHit() && m_action != ACTION_FALL) {
-            current.pos.x += speed.x;
-            current.pos.z += speed.z;
+            current.pos.x += speed.x * DELTA_TIME;
+            current.pos.z += speed.z * DELTA_TIME;
             speedF = JMAFastSqrt((speed.x * speed.x) + (speed.z * speed.z));
 
             if (m_action == ACTION_WALK) {
@@ -365,8 +365,9 @@ void daCstaF_c::setAnime() {
             speed.x = 0.0f;
             speed.z = 0.0f;
         } else {
-            speed.x = player->speed.x + player->transAnimeMoveX();
-            speed.z = player->speed.z + player->transAnimeMoveZ();
+            f32 invDelta = DELTA_TIME > 0.0f ? 1.0f / DELTA_TIME : 0.0f;
+            speed.x = player->speed.x + player->transAnimeMoveX() * invDelta;
+            speed.z = player->speed.z + player->transAnimeMoveZ() * invDelta;
         }
 
         if (player->checkCopyRodSwingMode()) {

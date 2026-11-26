@@ -130,8 +130,8 @@ private:
     /* 0xAE4 */ u8 mParam2;
     /* 0xAE5 */ u8 mBossAtGndHit;
     /* 0xAE6 */ u16 unused;
-    /* 0xAE8 */ s16 mDemoTimer;
-    /* 0xAEA */ s16 mTimer1;
+    /* 0xAE8 */ f32 mDemoTimer;
+    /* 0xAEA */ f32 mTimer1;
     /* 0xAEC */ u32 mStateFlg0;
     /* 0xAF0 */ u32 mShadowKey;
     /* 0xAF4 */ cXyz mSomePos;

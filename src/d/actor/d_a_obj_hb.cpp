@@ -280,15 +280,15 @@ static void obj_hb_drop(obj_hb_class* i_this) {
     MtxPosition(&sp3c, &sp48);
     a_this->speed.x = sp48.x;
     a_this->speed.z = sp48.z;
-    a_this->current.pos.x += a_this->speed.x;
-    a_this->current.pos.z += a_this->speed.z;
-    a_this->current.pos.y += a_this->speed.y;
-    a_this->speed.y += -5.0f;
+    a_this->current.pos.x += a_this->speed.x * DELTA_TIME;
+    a_this->current.pos.z += a_this->speed.z * DELTA_TIME;
+    a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+    a_this->speed.y += -5.0f * DELTA_TIME;
     a_this->eyePos = a_this->current.pos;
     a_this->attention_info.position = a_this->current.pos;
     cLib_onBit<u32>(a_this->attention_info.flags, fopAc_AttnFlag_CARRY_e);
     a_this->attention_info.distances[fopAc_attn_CARRY_e] = 7;
-    i_this->field_0x676.y += i_this->field_0x690;
+    i_this->field_0x676.y += (s16)(i_this->field_0x690 * DELTA_TIME);
 
     if (a_this->speedF >= 20.0f) {
         i_this->mSph.OnAtSetBit();
@@ -338,7 +338,7 @@ static void obj_hb_drop(obj_hb_class* i_this) {
         sp48.y = 0.0f;
 
         if (sp48.abs() >= 10.0f) {
-            a_this->current.pos += sp48;
+            a_this->current.pos += sp48 * DELTA_TIME;
             a_this->speed.y = -30.0f;
         }
     }
@@ -348,9 +348,9 @@ static void obj_hb_float(obj_hb_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;
 
     cLib_addCalc0(&a_this->speed.y, 1.0f, WREG_F(6) + 0.25f);
-    a_this->current.pos += a_this->speed;
-    a_this->speed.x *= WREG_F(13) + 0.95f;
-    a_this->speed.z *= WREG_F(13) + 0.95f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.x *= powf(WREG_F(13) + 0.95f, DELTA_TIME);
+    a_this->speed.z *= powf(WREG_F(13) + 0.95f, DELTA_TIME);
 
     cXyz pos(a_this->current.pos);
     pos.y = i_this->mGroundCross;
@@ -364,15 +364,15 @@ static void obj_hb_float(obj_hb_class* i_this) {
         fopAcM_effHamonSet(&i_this->mHamonPrtcl, &pos, KREG_F(2) + 1.0f, fVar1);
     }
 
-    f32 fVar2 = cM_ssin(i_this->field_0x650 * (WREG_S(2) + 900)) * (i_this->field_0x694 * 0.004f);
+    f32 fVar2 = cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(2) + 900))) * (i_this->field_0x694 * 0.004f);
     cLib_addCalc2(&a_this->current.pos.y, (i_this->mGroundCross - 40.0f) + WREG_F(8) + fVar2, 0.1f, WREG_F(4) + 10.0f);
-    i_this->field_0x676.x = i_this->field_0x694 * cM_ssin(i_this->field_0x650 * (WREG_S(3) + 1000));
-    i_this->field_0x676.z = i_this->field_0x694 * cM_ssin(i_this->field_0x650 * (WREG_S(4) + 1100));
+    i_this->field_0x676.x = i_this->field_0x694 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(3) + 1000)));
+    i_this->field_0x676.z = i_this->field_0x694 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(4) + 1100)));
     cLib_addCalc2(&i_this->field_0x694, 500.0f, 0.1f, 30.0f);
-    ANGLE_ADD(i_this->field_0x676.x, i_this->field_0x698 * cM_ssin(i_this->field_0x650 * (WREG_S(7) + 4000)));
-    ANGLE_ADD(a_this->shape_angle.z, i_this->field_0x698 * cM_ssin(i_this->field_0x650 * (WREG_S(8) + 4200)));
+    ANGLE_ADD(i_this->field_0x676.x, i_this->field_0x698 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(7) + 4000))));
+    ANGLE_ADD(a_this->shape_angle.z, (int)(i_this->field_0x698 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(8) + 4200))) * DELTA_TIME));
     cLib_addCalc2(&i_this->field_0x698, 0.0f, 0.1f, 30.0f);
-    i_this->field_0x676.y += i_this->field_0x690;
+    i_this->field_0x676.y += (s16)(i_this->field_0x690 * DELTA_TIME);
 
     if (fopAcM_searchPlayerDistance(a_this) < JREG_F(0) + 100.0f) {
         cXyz sp78, sp84;
@@ -477,8 +477,8 @@ static void action(obj_hb_class* i_this) {
         cLib_addCalcAngleS2(&i_this->field_0x68e, 0, 8, 0x100);
         cLib_addCalcAngleS2(&i_this->field_0x690, 0, 1, WREG_S(6) + 0x96);
     } else {
-        i_this->field_0x68c = i_this->field_0x688 * cM_ssin(i_this->field_0x650 * (NREG_S(3) + 3000));
-        i_this->field_0x68e = i_this->field_0x688 * cM_ssin(i_this->field_0x650 * (NREG_S(4) + 4000));
+        i_this->field_0x68c = i_this->field_0x688 * cM_ssin((s16)(int)(i_this->field_0x650 * (NREG_S(3) + 3000)));
+        i_this->field_0x68e = i_this->field_0x688 * cM_ssin((s16)(int)(i_this->field_0x650 * (NREG_S(4) + 4000)));
         cLib_addCalc0(&i_this->field_0x688, 0.1f, NREG_F(1) + 50.0f);
         cLib_addCalcAngleS2(&i_this->field_0x690, 0, 1, WREG_S(5) + 0x32);
     }
@@ -521,10 +521,10 @@ static void action(obj_hb_class* i_this) {
     }
 
     if (i_this->field_0x6a4 != 0) {
-        i_this->field_0x6a4--;
+        i_this->field_0x6a4 = countDown(i_this->field_0x6a4);
         if (i_this->field_0x6a4 != 0) {
             f32 reg_f30 = i_this->field_0x6a4 * (BREG_F(2) + 0.01f);
-            cLib_addCalc2(&a_this->scale.x, reg_f30 * cM_ssin(i_this->field_0x6a4 * (KREG_S(3) + 15000)) + 1.0f, 1.0f, 0.2f);
+            cLib_addCalc2(&a_this->scale.x, reg_f30 * cM_ssin((s16)(int)(i_this->field_0x6a4 * (KREG_S(3) + 15000))) + 1.0f, 1.0f, 0.2f);
         } else {
             a_this->scale.x = 1.0f;
         }
@@ -564,7 +564,7 @@ static void action(obj_hb_class* i_this) {
     if (i_this->mShapeAngleXOffset == 0) {
         cLib_addCalcAngleS2(&a_this->shape_angle.x, 0, 4, 0x800);
     } else {
-        a_this->shape_angle.x += i_this->mShapeAngleXOffset;
+        a_this->shape_angle.x += (s16)(i_this->mShapeAngleXOffset * DELTA_TIME);
         i_this->mShapeAngleXOffset = 0;
     }
 }
@@ -572,17 +572,13 @@ static void action(obj_hb_class* i_this) {
 static int daOBJ_HB_Execute(obj_hb_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;
 
-    i_this->field_0x650++;
+    i_this->field_0x650 = wrapAngle(i_this->field_0x650 + DELTA_TIME);
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mInvulnerabilityTimer != 0) {
-        i_this->mInvulnerabilityTimer--;
-    }
+    i_this->mInvulnerabilityTimer = countDown(i_this->mInvulnerabilityTimer);
 
     action(i_this);
 
@@ -683,7 +679,7 @@ static cPhs_Step daOBJ_HB_Create(fopAc_ac_c* a_this) {
         i_this->mAcchCir.SetWall(50.0f, 50.0f);
         i_this->mSound.init(&a_this->current.pos, &a_this->eyePos, 3, 1);
         a_this->attention_info.distances[fopAc_attn_CARRY_e] = 7;
-        i_this->field_0x650 = cM_rndF(65535.0f);
+        i_this->field_0x650 = wrapAngle(cM_rndF(65535.0f));
 
         if (i_this->arg0 == 1) {
             i_this->mAction = ACTION_DROP;

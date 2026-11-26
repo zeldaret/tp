@@ -25,7 +25,7 @@ public:
     /* 0x648 */ int mAnm;
     /* 0x64C */ J3DModel* mpArmorModel;
     /* 0x650 */ u32 field_0x650;
-    /* 0x654 */ s16 mCounter;
+    /* 0x654 */ f32 mCounter;
     /* 0x656 */ s16 mAction;
     /* 0x658 */ s16 mMode;
     /* 0x65C */ cXyz field_0x65c;
@@ -33,8 +33,8 @@ public:
     /* 0x66A */ s16 mPlayerAngleDist;
     /* 0x66C */ f32 mPlayerDist;
     /* 0x670 */ u8 field_0x670[0x674 - 0x670];
-    /* 0x674 */ s16 mTimers[5];
-    /* 0x67E */ s16 mDamageInvulnerabilityTimer;
+    /* 0x674 */ f32 mTimers[5];
+    /* 0x67E */ f32 mDamageInvulnerabilityTimer;
     /* 0x680 */ f32 field_0x680;
     /* 0x684 */ f32 field_0x684;
     /* 0x688 */ f32 field_0x688;
@@ -46,7 +46,7 @@ public:
     /* 0x6A4 */ s16 mBodyRotZ;
     /* 0x6A6 */ s16 mBodyRotY;
     /* 0x6A8 */ s16 field_0x6a8;
-    /* 0x6AA */ s8 field_0x6aa;
+    /* 0x6AA */ f32 field_0x6aa;
     /* 0x6AB */ s8 field_0x6ab;
     /* 0x6AC */ s8 field_0x6ac;
     /* 0x6AE */ s16 mHeadRotY;
@@ -55,12 +55,12 @@ public:
     /* 0x6B4 */ s16 field_0x6b4;
     /* 0x6B6 */ s16 field_0x6b6;
     /* 0x6B8 */ cXyz field_0x6b8;
-    /* 0x6C4 */ s16 field_0x6c4;
+    /* 0x6C4 */ f32 field_0x6c4;
     /* 0x6C6 */ s16 field_0x6c6[4];
     /* 0x6CE */ s16 field_0x6ce[4];
     /* 0x6D6 */ s16 field_0x6d6;
     /* 0x6D8 */ s8 field_0x6d8;
-    /* 0x6D9 */ s8 field_0x6d9;
+    /* 0x6D9 */ f32 field_0x6d9;
     /* 0x6DA */ s8 field_0x6da;
     /* 0x6DC */ cXyz field_0x6dc;
     /* 0x6E8 */ cXyz field_0x6e8;
@@ -82,7 +82,7 @@ public:
     /* 0xD30 */ u32 field_0xd30;
     /* 0xD34 */ u32 field_0xd34;
     /* 0xD38 */ s16 mDemoCamMode;
-    /* 0xD3A */ s16 mDemoCamTimer;
+    /* 0xD3A */ f32 mDemoCamTimer;
     /* 0xD3C */ cXyz mDemoCamEye;
     /* 0xD48 */ cXyz mDemoCamCenter;
     /* 0xD54 */ cXyz mDemoCamEyeTarget;

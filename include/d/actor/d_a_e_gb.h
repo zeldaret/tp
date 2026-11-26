@@ -39,7 +39,7 @@ public:
     /* 0x68C */ int bodyAnmNo;
     /* 0x690 */ u8 field_0x690[0x694 - 0x690];
     /* 0x694 */ u32 shadowKey;
-    /* 0x698 */ s16 frameCounter;
+    /* 0x698 */ f32 frameCounter;
     /* 0x69A */ s16 headAction;
     /* 0x69C */ s16 mode;
     /* 0x69E */ s16 flowerAction;
@@ -51,9 +51,9 @@ public:
     /* 0x6BA */ s16 angleXTarget;
     /* 0x6BC */ f32 distToPlayer;
     /* 0x6C0 */ f32 currentPosTargetStep;
-    /* 0x6C4 */ s16 timer[5];
-    /* 0x6CE */ s16 invulnerabilityTimer;
-    /* 0x6D0 */ s16 flowerInvulnerabilityTimer;
+    /* 0x6C4 */ f32 timer[5];
+    /* 0x6CE */ f32 invulnerabilityTimer;
+    /* 0x6D0 */ f32 flowerInvulnerabilityTimer;
     /* 0x6D4 */ cXyz field_0x6d4;
     /* 0x6E0 */ s8 field_0x6e0;
     /* 0x6E4 */ cXyz field_0x6e4[18];
@@ -98,7 +98,7 @@ public:
     /* 0xE78 */ u32 field_0xe78;
     /* 0xE7C */ u32 field_0xe7c[5];
     /* 0xE90 */ s16 demoMode;
-    /* 0xE92 */ s16 demoCounter;
+    /* 0xE92 */ f32 demoCounter;
     /* 0xE94 */ cXyz demoCamEye;
     /* 0xEA0 */ cXyz demoCamCenter;
     /* 0xEAC */ cXyz demoCamEyeTarget;

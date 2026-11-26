@@ -153,8 +153,8 @@ static void chain_control1_2(obj_keyhole_class* i_this, kh_chain_s* i_chain_s, i
     cXyz sp30;
 
     for (i = 1; i < i_this->chain_num; i++, var_r31++, var_r27++, var_r28++) {
-        sp30.x = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin((i_this->field_0x61a * (TREG_S(6) + 5500)) + (i * (TREG_S(5) - 5300))));
-        sp30.z = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin((i_this->field_0x61a * (TREG_S(6) + 5800)) + (i * (TREG_S(5) - 5500))));
+        sp30.x = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin(((int)(i_this->field_0x61a * (TREG_S(6) + 5500))) + (i * (TREG_S(5) - 5300))));
+        sp30.z = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin(((int)(i_this->field_0x61a * (TREG_S(6) + 5800))) + (i * (TREG_S(5) - 5500))));
 
         temp_f25 = sp30.x + (var_r28[0].x + (var_r31[0].x - var_r31[-1].x));
         f32 var_f29;
@@ -214,9 +214,9 @@ static void chain_control2(obj_keyhole_class* i_this, kh_chain_s* i_chain_s, int
     cXyz sp18;
 
     for (i = i_this->chain_num - 2; i >= 0; i--, var_r31--, var_r28--) {
-        sp18.x = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin(((i_this->field_0x61a * (TREG_S(6) + 5500)) + (i * (TREG_S(5) + 3300)))));
-        sp18.y = (0.5f + TREG_F(6)) * (i_chain_s->field_0x238 * cM_ssin(((i_this->field_0x61a * (TREG_S(7) + 6000)) + (i * (TREG_S(5) + 3800)))));
-        sp18.z = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin(((i_this->field_0x61a * (TREG_S(6) + 5800)) + (i * (TREG_S(5) + 3500)))));
+        sp18.x = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin((((int)(i_this->field_0x61a * (TREG_S(6) + 5500))) + (i * (TREG_S(5) + 3300)))));
+        sp18.y = (0.5f + TREG_F(6)) * (i_chain_s->field_0x238 * cM_ssin((((int)(i_this->field_0x61a * (TREG_S(7) + 6000))) + (i * (TREG_S(5) + 3800)))));
+        sp18.z = (0.2f + TREG_F(7)) * (i_chain_s->field_0x238 * cM_ssin((((int)(i_this->field_0x61a * (TREG_S(6) + 5800))) + (i * (TREG_S(5) + 3500)))));
 
         f32 temp_f31 = sp18.x + (var_r31[0].x - var_r31[1].x);
         f32 temp_f29 = sp18.y + (var_r31[0].y - var_r31[1].y);
@@ -464,20 +464,20 @@ static void drop(obj_keyhole_class* i_this) {
         break;
     case 1:
         cLib_addCalcAngleS2(&actor->shape_angle.x, 0, 1, (BREG_S(7) + 0x400));
-        i_this->field_0x2aec += (BREG_S(8) + 0x17B8);
-        if (i_this->timers[0] == 1) {
+        i_this->field_0x2aec += (s16)((BREG_S(8) + 0x17B8) * DELTA_TIME);
+        if (reachedThisTick(i_this->timers[0], 1.0f)) {
             i_this->setOpenEnd();
         }
         break;
     }
 
-    actor->current.pos += actor->speed;
-    actor->speed.y -= 5.0f;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y -= 5.0f * DELTA_TIME;
 
     if (actor->current.pos.y <= (i_this->field_0x2ae8 + var_f31)) {
         actor->current.pos.y = i_this->field_0x2ae8 + var_f31;
-        actor->speed.x *= 0.7f;
-        actor->speed.z *= 0.7f;
+        actor->speed.x *= powf(0.7f, DELTA_TIME);
+        actor->speed.z *= powf(0.7f, DELTA_TIME);
         actor->speed.y = 0.0f;
     }
 }
@@ -487,17 +487,16 @@ static int daObj_Keyhole_Execute(obj_keyhole_class* i_this) {
     cXyz sp34;
     cXyz sp28;
 
-    i_this->field_0x61a++;
+    i_this->field_0x61a += DELTA_TIME;
+    if (i_this->field_0x61a >= 65536.0f) {
+        i_this->field_0x61a -= 65536.0f;
+    }
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
-    if (i_this->hit_timer != 0) {
-        i_this->hit_timer--;
-    }
+    i_this->hit_timer = countDown(i_this->hit_timer);
 
     switch (i_this->action) {
     case 0:
@@ -520,14 +519,14 @@ static int daObj_Keyhole_Execute(obj_keyhole_class* i_this) {
     s16 sp8 = 0;
     if (i_this->action == 0) {
         cMtx_YrotS(*calc_mtx, actor->current.angle.y);
-        sp34.x = 0.2f * (i_this->field_0x2ae4 * cM_ssin(i_this->field_0x61a * (TREG_S(2) + 5800)));
-        sp34.y = i_this->field_0x2ae4 * cM_ssin(i_this->field_0x61a * (TREG_S(3) + 6400));
-        sp34.z = i_this->field_0x2ae4 * cM_ssin(i_this->field_0x61a * (TREG_S(4) + 6000));
+        sp34.x = 0.2f * (i_this->field_0x2ae4 * cM_ssin((int)(i_this->field_0x61a * (TREG_S(2) + 5800))));
+        sp34.y = i_this->field_0x2ae4 * cM_ssin((int)(i_this->field_0x61a * (TREG_S(3) + 6400)));
+        sp34.z = i_this->field_0x2ae4 * cM_ssin((int)(i_this->field_0x61a * (TREG_S(4) + 6000)));
         MtxPosition(&sp34, &sp28);
         actor->current.pos = actor->home.pos + sp28;
         i_this->field_0x2ca8 = actor->current.pos;
 
-        sp8 = 300.0f * (i_this->field_0x2ae4 * cM_ssin((i_this->field_0x61a * (TREG_S(2) + 5800))));
+        sp8 = 300.0f * (i_this->field_0x2ae4 * cM_ssin(((int)(i_this->field_0x61a * (TREG_S(2) + 5800)))));
         cLib_addCalc0(&i_this->field_0x2ae4, 0.2f, 0.5f + TREG_F(5));
     } else if (i_this->action == 2) {
         sp8 = i_this->field_0x2ae4;

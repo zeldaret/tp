@@ -542,7 +542,7 @@ static int move_bg_check(e_st_class* i_this) {
             spb8.y = 0.0f;
             spb8.z = TREG_F(11) + 5.0f;
             MtxPosition(&spb8, &spac);
-            i_this->mBgPos += spac;
+            i_this->mBgPos += spac * DELTA_TIME;
             rv |= 4;
         }
     }
@@ -646,7 +646,7 @@ static void move_calc(e_st_class* i_this) {
     sp1c.z = a_this->speedF;
     MtxPosition(&sp1c, &sp28);
     a_this->old.pos = i_this->mBgPos;
-    i_this->mBgPos += sp28;
+    i_this->mBgPos += sp28 * DELTA_TIME;
 
     if (!bg_pos_get(i_this)) {
         i_this->mBgPos = a_this->old.pos;
@@ -663,14 +663,14 @@ static void e_st_wait(e_st_class* i_this) {
         case PHASE_INIT:
             i_this->mActionPhase = WAIT_PHASE_WAIT;
             anm_init(i_this, BCK_ST_WAIT, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimers[0] = cM_rndF(100.0f) + 50.0f;
-            i_this->mTimers[1] = cM_rndF(30.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 50.0f);
+            i_this->mTimers[1] = (s16)(cM_rndF(30.0f) + 30.0f);
             fopAcM_SetParam(a_this, 0);
             i_this->field_0x6b0.y = a_this->current.pos.y;
             break;
         
         case WAIT_PHASE_WAIT:
-            if ((i_this->mFrameCounter & 0xF) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(i_this->mFrameCounter, 16.0f) && cM_rndF(1.0f) < 0.5f) {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_ST_V_WAIT, -1);
             }
 
@@ -726,7 +726,7 @@ static void e_st_move(e_st_class* i_this) {
         case PHASE_INIT:
             anm_init(i_this, BCK_ST_MOVE, 9.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             i_this->mActionPhase = MOVE_PHASE_MOVE;
-            i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
             i_this->field_0x6b0.y = a_this->current.pos.y;
             // fallthrough
         case MOVE_PHASE_MOVE:
@@ -761,7 +761,7 @@ static void e_st_move(e_st_class* i_this) {
         sp2c.z = i_this->field_0x7e0;
         cMtx_YrotS(*calc_mtx, i_this->mHitDirectionY);
         MtxPosition(&sp2c, &sp38);
-        a_this->current.pos += sp38;
+        a_this->current.pos += sp38 * DELTA_TIME;
         i_this->mBgPos.x = a_this->current.pos.x;
         i_this->mBgPos.z = a_this->current.pos.z;
         cLib_addCalc0(&i_this->field_0x7e0, 1.0f, TREG_F(12) + 7.0f);
@@ -793,7 +793,7 @@ static void e_st_pl_search(e_st_class* i_this) {
         
         case PL_SEARCH_MOVE_INIT:
             i_this->mActionPhase = PL_SEARCH_MOVE;
-            i_this->mTimers[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             i_this->mpModelMorf->setPlaySpeed(2.0f);
             // fallthrough
         case PL_SEARCH_MOVE:
@@ -824,7 +824,7 @@ static void e_st_pl_search(e_st_class* i_this) {
 
             if (i_this->mpModelMorf->isStop()) {
                 anm_init(i_this, BCK_ST_WAIT02, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-                i_this->mTimers[0] = cM_rndF(20.0f) + 20.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(20.0f) + 20.0f);
                 i_this->mActionPhase = PHASE_INIT;
             }
             break;
@@ -863,7 +863,7 @@ static void e_st_shoot(e_st_class* i_this) {
             i_this->mAngleFromPlayer = pl_angle_get(i_this);
             int frame = i_this->mpModelMorf->getFrame();
 
-            if (frame >= 0x1E && frame <= 0x2A) {
+            if (frame >= 0x1E && frame <= 0x2A && frame != (int)(i_this->mpModelMorf->getFrame() - DELTA_TIME)) {
                 for (int i = 0; i < TREG_S(2) + 5; i++) {
                     fopAcM_createChild(fpcNm_E_ST_LINE_e, fopAcM_GetID(a_this), i_this->mParameters,
                                        &i_this->field_0x704, fopAcM_GetRoomNo(a_this), NULL, NULL, -1, NULL);
@@ -892,7 +892,7 @@ static void e_st_shoot(e_st_class* i_this) {
                 } else {
                     i_this->mAction = ACTION_WAIT;
                     i_this->mActionPhase = PHASE_INIT;
-                    i_this->mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                    i_this->mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
             break;
@@ -939,7 +939,7 @@ static void e_st_jump_attack(e_st_class* i_this) {
             pos.y = 0.0f;
             pos.z = KREG_F(5) + 80.0f;
             MtxPosition(&pos, &a_this->speed);
-            a_this->current.pos += a_this->speed;
+            a_this->current.pos += a_this->speed * DELTA_TIME;
             pos = daPy_getPlayerActorClass()->getHeadTopPos() - a_this->current.pos;
 
             if (pos.abs() <= 85.0f) {
@@ -991,7 +991,7 @@ static void e_st_jump_attack(e_st_class* i_this) {
             pos.y = 0.0f;
             pos.z = KREG_F(5) + 80.0f;
             MtxPosition(&pos, &a_this->speed);
-            a_this->current.pos += a_this->speed;
+            a_this->current.pos += a_this->speed * DELTA_TIME;
             pos = i_this->field_0x5bc - a_this->current.pos;
 
             if (pos.abs() <= 85.0f) {
@@ -1093,8 +1093,8 @@ static void roof_line_calc2(e_st_class* i_this) {
         sp68.z = sp50.z;
         *pos_p = i_this->field_0x744 - (sp68 * i);
         f32 fVar1 = i * i_this->field_0x75c;
-        pos_p->x += fVar1 * cM_ssin(i_this->mFrameCounter * 1500 + i * 5700);
-        pos_p->z += fVar1 * cM_scos(i_this->mFrameCounter * 1800 + i * 5000);
+        pos_p->x += fVar1 * cM_ssin((int)(i_this->mFrameCounter * 1500) + i * 5700);
+        pos_p->z += fVar1 * cM_scos((int)(i_this->mFrameCounter * 1800) + i * 5000);
     }
 
     cLib_addCalc0(&i_this->field_0x75c, 1.0f, 0.02f);
@@ -1136,7 +1136,7 @@ static void tail_line_calc(e_st_class* i_this) {
         pos_p->y = (pos_p - 1)->y + spe0.y;
         pos_p->z = (pos_p - 1)->z + spe0.z;
 
-        if ((i_this->mFrameCounter + i & 0xF) == 0) {
+        if ((((int)i_this->mFrameCounter + i) & 0xF) == 0) {
             pos = *pos_p;
             pos.y += 200.0f;
             gnd_chk.SetPos(&pos);
@@ -1161,12 +1161,12 @@ static void e_st_hang(e_st_class* i_this) {
             fopAcM_SetParam(a_this, 0);
             // fallthrough
         case HANG_PHASE_HANG:
-            if ((i_this->mFrameCounter & 0xF) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(i_this->mFrameCounter, 16.0f) && cM_rndF(1.0f) < 0.5f) {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_ST_V_WAIT, -1);
             }
 
             if (i_this->mTimers[0] == 0) {
-                i_this->mTimers[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                 i_this->mBgPos.y = a_this->home.pos.y + cM_rndFX(i_this->field_0x7d8);
 
                 if (a_this->current.pos.y < i_this->mBgPos.y) {
@@ -1212,7 +1212,7 @@ static void e_st_hang_shoot(e_st_class* i_this) {
     if (a_this->current.pos.y - player->current.pos.y <= 0.0f) {
         i_this->mAction = ACTION_HANG;
         i_this->mActionPhase = PHASE_INIT;
-        i_this->mTimers[1] = cM_rndF(20.0f) + 20.0f;
+        i_this->mTimers[1] = (s16)(cM_rndF(20.0f) + 20.0f);
         return;
     }
 
@@ -1249,7 +1249,7 @@ static void e_st_hang_shoot(e_st_class* i_this) {
         case HANG_SHOOT_PHASE_HANGATTACK:
             int frame = i_this->mpModelMorf->getFrame();
 
-            if (frame >= 0x1E && frame <= 0x2A) {
+            if (frame >= 0x1E && frame <= 0x2A && frame != (int)(i_this->mpModelMorf->getFrame() - DELTA_TIME)) {
                 for (int i = 0; i < TREG_S(2) + 5; i++) {
                     fopAcM_createChild(fpcNm_E_ST_LINE_e, fopAcM_GetID(a_this), i_this->mParameters,
                                        &i_this->field_0x704, fopAcM_GetRoomNo(a_this), NULL, NULL, -1, NULL);
@@ -1275,7 +1275,7 @@ static void e_st_hang_shoot(e_st_class* i_this) {
                 } else {
                     i_this->mAction = ACTION_HANG;
                     i_this->mActionPhase = PHASE_INIT;
-                    i_this->mTimers[1] = cM_rndF(50.0f) + 50.0f;
+                    i_this->mTimers[1] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
             break;
@@ -1338,8 +1338,8 @@ static void e_st_hang_drop(e_st_class* i_this) {
             break;
     }
 
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= YREG_F(7) + 3.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= (YREG_F(7) + 3.0f) * DELTA_TIME;
     i_this->mBgc.CrrPos(dComIfG_Bgsp());
 }
 
@@ -1354,7 +1354,7 @@ static s8 e_st_hang_2(e_st_class* i_this) {
     switch (i_this->mActionPhase) {
         case PHASE_INIT:
             i_this->mActionPhase = HANG_2_PHASE_HANG;
-            i_this->mTimers[1] = cM_rndF(100.0f);
+            i_this->mTimers[1] = (s16)(cM_rndF(100.0f));
             // fallthrough
         case HANG_2_PHASE_HANG:
             if (fabsf(a_this->current.pos.y - a_this->home.pos.y) < 5.0f && i_this->mAnm != BCK_ST_HANG) {
@@ -1362,7 +1362,7 @@ static s8 e_st_hang_2(e_st_class* i_this) {
                 i_this->mpModelMorf->setFrame(cM_rndF(20.0f));
             }
 
-            if ((i_this->mFrameCounter & 0xF) == 0 && cM_rndF(1.0f) < 0.5f) {
+            if (crossedEvery(i_this->mFrameCounter, 16.0f) && cM_rndF(1.0f) < 0.5f) {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_ST_V_WAIT, -1);
             }
 
@@ -1402,7 +1402,7 @@ static s8 e_st_hang_2(e_st_class* i_this) {
                 }
             }
 
-            if (i_this->mTimers[0] == 58) {
+            if (reachedThisTick(i_this->mTimers[0], 58.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_ST_JUMPBACK, 0, -1);
             }
 
@@ -1490,7 +1490,7 @@ static void e_st_hang_2_shoot(e_st_class* i_this) {
         case HANG_2_SHOOT_PHASE_HANGATTACK:
             int frame = i_this->mpModelMorf->getFrame();
 
-            if (frame >= 0x1E && frame <= 0x2A) {
+            if (frame >= 0x1E && frame <= 0x2A && frame != (int)(i_this->mpModelMorf->getFrame() - DELTA_TIME)) {
                 for (int i = 0; i < TREG_S(2) + 5; i++) {
                     fopAcM_createChild(fpcNm_E_ST_LINE_e, fopAcM_GetID(a_this), i_this->mParameters,
                                        &i_this->field_0x704, fopAcM_GetRoomNo(a_this), NULL, NULL, -1, NULL);
@@ -1541,7 +1541,7 @@ static void e_st_s_damage(e_st_class* i_this) {
         sp1c.z = -i_this->field_0x7e0;
         cMtx_YrotS(*calc_mtx, i_this->mHitDirectionY);
         MtxPosition(&sp1c, &sp28);
-        a_this->current.pos += sp28;
+        a_this->current.pos += sp28 * DELTA_TIME;
         i_this->mBgPos.x = a_this->current.pos.x;
         i_this->mBgPos.z = a_this->current.pos.z;
         cLib_addCalc0(&i_this->field_0x7e0, 1.0f, TREG_F(12) + 7.0f);
@@ -1598,7 +1598,7 @@ static void e_st_damage(e_st_class* i_this) {
             }
             // fallthrough
         case DAMAGE_PHASE_DEADWAIT:
-            a_this->current.angle.y += i_this->field_0x7d4;
+            a_this->current.angle.y += (s16)(i_this->field_0x7d4 * DELTA_TIME);
             cLib_addCalcAngleS2(&a_this->current.angle.x, -0x8000, 4, 0x700);
 
             if (i_this->mBgc.ChkGroundHit()) {
@@ -1622,7 +1622,7 @@ static void e_st_damage(e_st_class* i_this) {
         case DAMAGE_PHASE_3:
         case DAMAGE_PHASE_4:
         case DAMAGE_PHASE_DEAD:
-            a_this->current.angle.y += i_this->field_0x7d4;
+            a_this->current.angle.y += (s16)(i_this->field_0x7d4 * DELTA_TIME);
             maxStep = 0x800;
 
             if (i_this->mBgc.ChkGroundHit()) {
@@ -1631,8 +1631,8 @@ static void e_st_damage(e_st_class* i_this) {
                     i_this->mActionPhase = DAMAGE_PHASE_4;
                 }
 
-                a_this->speed.x *= 0.5f;
-                a_this->speed.z *= 0.5f;
+                a_this->speed.x *= powf(0.5f, DELTA_TIME);
+                a_this->speed.z *= powf(0.5f, DELTA_TIME);
                 maxStep = 0x1000;
 
                 if (i_this->mAnm == BCK_ST_DEAD && i_this->mTimers[0] == 0) {
@@ -1653,8 +1653,8 @@ static void e_st_damage(e_st_class* i_this) {
             }
 
             f32 fVar2 = i_this->mTimers[1] * (TREG_F(14) + 150.0f);
-            cLib_addCalcAngleS2(&a_this->current.angle.x, fVar2 * cM_ssin(i_this->mTimers[1] * 4000) + 32768.0f, 4, maxStep);
-            cLib_addCalcAngleS2(&a_this->current.angle.z, fVar2 * cM_scos(i_this->mTimers[1] * 3000), 4, maxStep);
+            cLib_addCalcAngleS2(&a_this->current.angle.x, fVar2 * cM_ssin((int)(i_this->mTimers[1] * 4000)) + 32768.0f, 4, maxStep);
+            cLib_addCalcAngleS2(&a_this->current.angle.z, fVar2 * cM_scos((int)(i_this->mTimers[1] * 3000)), 4, maxStep);
 
             if (i_this->mActionPhase == DAMAGE_PHASE_4) {
                 cLib_addCalc0(&i_this->field_0x7f4, 1.0f, 0.1f);
@@ -1674,8 +1674,8 @@ static void e_st_damage(e_st_class* i_this) {
 
     cLib_addCalcAngleS2(&i_this->field_0x69c.y, 0, 4, maxStep);
     cLib_addCalcAngleS2(&i_this->field_0x69c.x, 0, 4, maxStep);
-    a_this->current.pos += a_this->speed;
-    a_this->speed.y -= YREG_F(8) + 5.0f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.y -= (YREG_F(8) + 5.0f) * DELTA_TIME;
     a_this->current.pos.y -= 30.0f;
     a_this->old.pos.y -= 30.0f;
     i_this->mBgc.CrrPos(dComIfG_Bgsp());
@@ -1701,8 +1701,8 @@ static void e_st_water(e_st_class* i_this) {
             i_this->mSound.startCreatureSound(Z2SE_EN_ST_V_WATERDEAD, 0, -1);
             // fallthrough
         case WATER_PHASE_DEAD:
-            a_this->current.pos.y += a_this->speed.y;
-            a_this->speed.y -= 0.1f;
+            a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+            a_this->speed.y -= 0.1f * DELTA_TIME;
 
             if (a_this->speed.y < -2.0f) {
                 a_this->speed.y = -2.0f;
@@ -1720,11 +1720,11 @@ static void e_st_water(e_st_class* i_this) {
             break;
     }
 
-    a_this->current.pos.x += a_this->speed.x;
-    a_this->current.pos.z += a_this->speed.z;
+    a_this->current.pos.x += a_this->speed.x * DELTA_TIME;
+    a_this->current.pos.z += a_this->speed.z * DELTA_TIME;
     i_this->mBgc.CrrPos(dComIfG_Bgsp());
-    a_this->speed.x *= 0.9f;
-    a_this->speed.z *= 0.9f;
+    a_this->speed.x *= powf(0.9f, DELTA_TIME);
+    a_this->speed.z *= powf(0.9f, DELTA_TIME);
 
     cXyz pos(a_this->current.pos);
     pos.y = i_this->mGroundCross;
@@ -1789,7 +1789,7 @@ static void e_st_g_normal(e_st_class* i_this) {
         case PHASE_INIT:
             i_this->mActionPhase = G_NORMAL_PHASE_WAIT;
             anm_init(i_this, BCK_ST_WAIT, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimers[0] = cM_rndF(100.0f) + 50.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 50.0f);
             i_this->mAngleFromPlayer = a_this->current.angle.y;
             break;
 
@@ -1809,7 +1809,7 @@ static void e_st_g_normal(e_st_class* i_this) {
             if (angle_delta < 0x800 && angle_delta > -0x800) {
                 anm_init(i_this, BCK_ST_MOVE, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
                 i_this->mActionPhase = G_NORMAL_PHASE_MOVE;
-                i_this->mTimers[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 50.0f);
             } else if (i_this->mAnm != BCK_ST_TURN) {
                 anm_init(i_this, BCK_ST_TURN, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
@@ -1861,7 +1861,7 @@ static s8 e_st_g_fight(e_st_class* i_this) {
             if (pl_check(i_this, combat_start_dist)) {
                 i_this->mActionPhase = G_FIGHT_PHASE_WAIT02;
                 anm_init(i_this, BCK_ST_WAIT02, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-                i_this->mTimers[0] = cM_rndF(20.0f) + 20.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(20.0f) + 20.0f);
             }
             break;
         
@@ -2567,8 +2567,8 @@ static void action(e_st_class* i_this) {
         MtxPosition(&sp9c, &spa8);
         a_this->speed.x = spa8.x;
         a_this->speed.z = spa8.z;
-        a_this->current.pos += a_this->speed * l_HIO.basic_size;
-        a_this->speed.y -= 5.0f;
+        a_this->current.pos += a_this->speed * l_HIO.basic_size * DELTA_TIME;
+        a_this->speed.y -= 5.0f * DELTA_TIME;
 
         if (a_this->speed.y < -80.0f) {
             a_this->speed.y = -80.0f;
@@ -2589,7 +2589,7 @@ static void action(e_st_class* i_this) {
             sp9c.y = 0.0f;
             sp9c.z = fabsf(a_this->speedF) + 30.0f + TREG_F(11);
             MtxPosition(&sp9c, &spa8);
-            a_this->current.pos += spa8;
+            a_this->current.pos += spa8 * DELTA_TIME;
         }
 
         i_this->mAcchCir.SetWall(JREG_F(12) + 60.0f, JREG_F(13) + 120.0f - 80.0f + 15.0f);
@@ -2617,7 +2617,7 @@ static void action(e_st_class* i_this) {
 
         a_this->shape_angle.y = a_this->current.angle.y;
 
-        if (unk_flag_6 && (i_this->mFrameCounter & 0x30) != 0) {
+        if (unk_flag_6 && ((int)i_this->mFrameCounter & 0x30) != 0) {
             if (daPy_getPlayerActorClass()->getCutType() != daPy_py_c::CUT_TYPE_GUARD_ATTACK) {
                 if (daPy_getPlayerActorClass()->getCutAtFlg() != 0 && !small) {
                     i_this->mAction = ACTION_G_DEF;
@@ -2693,21 +2693,14 @@ static int daE_ST_Execute(e_st_class* i_this) {
         scale = 1.0f;
     }
 
-    i_this->mFrameCounter++;
+    i_this->mFrameCounter += DELTA_TIME;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mInvulnerabilityTimer != 0) {
-        i_this->mInvulnerabilityTimer--;
-    }
-
-    if (i_this->mDefTimer != 0) {
-        i_this->mDefTimer--;
-    }
+    i_this->mInvulnerabilityTimer = countDown(i_this->mInvulnerabilityTimer);
+    i_this->mDefTimer = countDown(i_this->mDefTimer);
 
     i_this->field_0xa58 = 1;
     i_this->field_0xb94 = 0;
@@ -2731,9 +2724,9 @@ static int daE_ST_Execute(e_st_class* i_this) {
             cMtx_YrotS(*calc_mtx, i_this->field_0x7f2);
             pos.x = 0.0f;
             pos.y = 0.0f;
-            pos.z = i_this->field_0x7ec * -cM_ssin(i_this->field_0x7f0 * (TREG_S(4) + 900));
+            pos.z = i_this->field_0x7ec * -cM_ssin((int)(i_this->field_0x7f0 * (TREG_S(4) + 900)));
             MtxPosition(&pos, &offset);
-            i_this->field_0x7f0++;
+            i_this->field_0x7f0 += DELTA_TIME;
             cLib_addCalc0(&i_this->field_0x7ec, 1.0f, 0.1f);
             sVar1 = pos.z * (TREG_F(17) + -5.0f);
         }
@@ -3188,7 +3181,7 @@ static cPhs_Step daE_ST_Create(fopAc_ac_c* a_this) {
             a_this->field_0x560 = a_this->health = 80;
         }
 
-        i_this->mFrameCounter = cM_rndF(65535.0f);
+        i_this->mFrameCounter = (int)cM_rndF(65535.0f);
         i_this->field_0x724 = 1.0f;
         i_this->field_0x6b0 = a_this->current.pos;
         daE_ST_Execute(i_this);

@@ -309,8 +309,8 @@ static void e_yd_appear_v(e_yd_class* i_this) {
         i_this->field_0x694 = 0;
         i_this->mpMorf->setFrame(15.0f);
     case 1:
-        local_34.x = fVar2 * cM_ssin(i_this->field_0x66c * (TREG_S(0) + 1200));
-        local_34.z = fVar2 * cM_scos(i_this->field_0x66c * (TREG_S(2) + 1500));
+        local_34.x = fVar2 * cM_ssin((int)(i_this->field_0x66c * (TREG_S(0) + 1200)));
+        local_34.z = fVar2 * cM_scos((int)(i_this->field_0x66c * (TREG_S(2) + 1500)));
         cLib_addCalc2(&i_this->actor.current.pos.x, i_this->actor.home.pos.x + local_34.x,
             0.1f, i_this->field_0x694 * 40.0f);
         cLib_addCalc2(&i_this->actor.current.pos.z, i_this->actor.home.pos.z + local_34.z,
@@ -335,7 +335,7 @@ static void e_yd_appear_v(e_yd_class* i_this) {
 
 static void e_yd_wait(e_yd_class* i_this) {
     f32 fVar6 = TREG_F(12) + 30.0f;
-    if ((i_this->field_0x66c & 0xf) == 0 && cM_rndF(1.0f) < 0.75f) {
+    if (crossedEvery(i_this->field_0x66c, 16.0f) && cM_rndF(1.0f) < 0.75f) {
         i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_DB_V_WAIT, -1);
     }
     cXyz commonXyz;
@@ -359,15 +359,15 @@ static void e_yd_wait(e_yd_class* i_this) {
         leaf_anm_init(i_this, 21, 10.0f, 2, 1.0f);
         i_this->field_0x670 = 1;
         if (i_this->field_0x5b6 == 1) {
-            i_this->field_0x69c[1] = cM_rndF(20.0f) + 30.0f;
+            i_this->field_0x69c[1] = (s16)(cM_rndF(20.0f) + 30.0f);
         } else {
-            i_this->field_0x69c[1] = cM_rndF(l_HIO.field_0x16) + l_HIO.field_0x16;
+            i_this->field_0x69c[1] = (s16)(cM_rndF(l_HIO.field_0x16) + l_HIO.field_0x16);
         }
         i_this->field_0x69c[0] = 0;
         break;
     case 1:
         if (i_this->field_0x69c[0] == 0) {
-            i_this->field_0x69c[0] = cM_rndF(30.0f) + 10.0f;
+            i_this->field_0x69c[0] = (s16)(cM_rndF(30.0f) + 10.0f);
             i_this->field_0x678.x = i_this->actor.home.pos.x + cM_rndFX(100.0f);
             i_this->field_0x678.z = i_this->actor.home.pos.z + cM_rndFX(100.0f);
             if (i_this->mLeafRoomNo != 0) {
@@ -377,9 +377,9 @@ static void e_yd_wait(e_yd_class* i_this) {
             }
             i_this->field_0x694 = 0;
         }
-        commonXyz.x = cM_ssin(i_this->field_0x66c * (TREG_S(0) + 1900)) * fVar6;
-        commonXyz.y = cM_ssin(i_this->field_0x66c * (TREG_S(1) + 2200)) * fVar6;
-        commonXyz.z = cM_scos(i_this->field_0x66c * (TREG_S(2) + 2000)) * fVar6;
+        commonXyz.x = cM_ssin((int)(i_this->field_0x66c * (TREG_S(0) + 1900))) * fVar6;
+        commonXyz.y = cM_ssin((int)(i_this->field_0x66c * (TREG_S(1) + 2200))) * fVar6;
+        commonXyz.z = cM_scos((int)(i_this->field_0x66c * (TREG_S(2) + 2000))) * fVar6;
         cLib_addCalc2(&i_this->actor.current.pos.x, i_this->field_0x678.x + commonXyz.x,
             0.1f, i_this->field_0x694 * 20.0f);
         cLib_addCalc2(&i_this->actor.current.pos.z, i_this->field_0x678.z + commonXyz.z,
@@ -550,7 +550,7 @@ static void e_yd_attack(e_yd_class* i_this) {
         i_this->field_0x8a0.OffCoSetBit();
         pitch = 0;
         if (daPy_getPlayerActorClass()->getDkCaught()) {
-            if (i_this->field_0x69c[0] == 30) {
+            if (reachedThisTick(i_this->field_0x69c[0], 30.0f)) {
                 dComIfGp_setItemLifeCount(-1.0f, 0);
             }
             commonXyz1 = player->current.pos - enemy->home.pos;
@@ -568,7 +568,7 @@ static void e_yd_attack(e_yd_class* i_this) {
                 cMtx_YrotS(*calc_mtx, yaw);
                 cLib_addCalcAngleS2(&enemy->shape_angle.z,
                     (i_this->field_0x690 + (2000.0f + KREG_F(17)) *
-                        cM_ssin(i_this->field_0x66c * (12000 + KREG_S(0)))),
+                        cM_ssin((int)(i_this->field_0x66c * (12000 + KREG_S(0))))),
                     2, 0x2000);
                 commonXyz1.x = 0.0f;
                 commonXyz1.y = (100.0f + XREG_F(2)) - 30.0f;
@@ -628,8 +628,8 @@ static void e_yd_chance(e_yd_class* i_this) {
         i_this->field_0x694 = 0;
     case 1: {
         cXyz unkXyz1;
-        unkXyz1.x = cM_ssin(i_this->field_0x66c * (900 + TREG_S(0))) * (60.0f + TREG_F(17));
-        unkXyz1.z = cM_scos(i_this->field_0x66c * (1000 + TREG_S(2))) * (60.0f + TREG_F(17));
+        unkXyz1.x = cM_ssin((int)(i_this->field_0x66c * (900 + TREG_S(0)))) * (60.0f + TREG_F(17));
+        unkXyz1.z = cM_scos((int)(i_this->field_0x66c * (1000 + TREG_S(2)))) * (60.0f + TREG_F(17));
         cLib_addCalc2(&i_this->actor.current.pos.x,
             i_this->actor.home.pos.x + unkXyz1.x,
             0.1f, i_this->field_0x694 * 20.0f);
@@ -693,13 +693,13 @@ static void e_yd_s_damage(e_yd_class* i_this) {
             i_this->mCreatureSound.startCreatureVoice(Z2SE_EN_DB_V_DAMAGE_S, -1);
         break;
     case 1:
-        i_this->actor.current.pos += i_this->actor.speed;
+        i_this->actor.current.pos += i_this->actor.speed * DELTA_TIME;
         unkXyz1.x = i_this->actor.current.pos.x - i_this->actor.home.pos.x;
         unkXyz1.z = i_this->actor.current.pos.z - i_this->actor.home.pos.z;
         if (JMAFastSqrt(unkXyz1.x * unkXyz1.x + unkXyz1.z * unkXyz1.z) > 250.0f + nREG_F(8)) {
             i_this->actor.speed.zero();
         } else {
-            f32 mult = 0.92f;
+            f32 mult = powf(0.92f, DELTA_TIME);
             i_this->actor.speed.x = i_this->actor.speed.x * mult;
             i_this->actor.speed.y = i_this->actor.speed.y * mult;
             i_this->actor.speed.z = i_this->actor.speed.z * mult;
@@ -762,12 +762,12 @@ static void e_yd_damage(e_yd_class* i_this) {
             sVar4 = -0x8000;
         }
         cLib_addCalcAngleS2(&i_this->actor.shape_angle.y, (i_this->field_0x684 + sVar4), 2, 0x2000);
-        i_this->actor.current.pos += i_this->actor.speed;
+        i_this->actor.current.pos += i_this->actor.speed * DELTA_TIME;
         if (i_this->field_0x5b4 != 1) {
             if (i_this->field_0x5b4 == 2) {
-                i_this->actor.speed.y -= (1.0f + AREG_F(0));
+                i_this->actor.speed.y -= (1.0f + AREG_F(0)) * DELTA_TIME;
             } else {
-                i_this->actor.speed.y -= 5.0f;
+                i_this->actor.speed.y -= 5.0f * DELTA_TIME;
             }
         }
         f32 fVar6 = i_this->field_0x698 * (40.0f + TREG_F(15)) * l_HIO.field_0x8;
@@ -833,14 +833,14 @@ static void kuki_control1(e_yd_class* i_this) {
 
     for (i = 1; i < 12; i++, curXyz++) {
         if (i_this->field_0x66e == 6) {
-            fVar9 = fVar1 * cM_ssin(i_this->field_0x66c * (1000 + TREG_S(0)) +
+            fVar9 = fVar1 * cM_ssin((int)(i_this->field_0x66c * (1000 + TREG_S(0))) +
                 i * (12000 + TREG_S(1)));
-            fVar11 = fVar1 * cM_scos(i_this->field_0x66c * (1300 + TREG_S(2)) +
+            fVar11 = fVar1 * cM_scos((int)(i_this->field_0x66c * (1300 + TREG_S(2))) +
                 i * (10000 + TREG_S(3)));
         } else {
-            fVar9 = fVar1 * cM_ssin(i_this->field_0x66c * (2000 + TREG_S(0)) +
+            fVar9 = fVar1 * cM_ssin((int)(i_this->field_0x66c * (2000 + TREG_S(0))) +
                 i * (12000 + TREG_S(1)));
-            fVar11 = fVar1 * cM_scos(i_this->field_0x66c * (2300 + TREG_S(2)) +
+            fVar11 = fVar1 * cM_scos((int)(i_this->field_0x66c * (2300 + TREG_S(2))) +
                 i * (10000 + TREG_S(3)));
             if (i_this->mLeafRoomNo != 0) {
                 cMtx_YrotS(*calc_mtx, (s16)enemy->shape_angle.y);
@@ -1130,7 +1130,7 @@ static void eff_set(e_yd_class* i_this) {
     if (i_this->actor.field_0x567 == 0) {
         model = i_this->mpMorf->getModel();
         if (i_this->field_0x1234 != 0) {
-            i_this->field_0x1234 -= 1;
+            i_this->field_0x1234 = countDown(i_this->field_0x1234);
             i_this->field_0x1235 = 3;
         }
         if (i_this->field_0x1235 != 1) {
@@ -1208,17 +1208,13 @@ static void anm_se_set(e_yd_class* i_this) {
 }
 
 static int daE_YD_Execute(e_yd_class* i_this) {
-    i_this->field_0x66c++;
+    i_this->field_0x66c = wrapAngle(i_this->field_0x66c + DELTA_TIME);
 
     for (s32 i = 0; i < 3; i++) {
-        if (i_this->field_0x69c[i] != 0) {
-            i_this->field_0x69c[i]--;
-        }
+        i_this->field_0x69c[i] = countDown(i_this->field_0x69c[i]);
     }
 
-    if (i_this->field_0x69c[3] != 0) {
-        i_this->field_0x69c[3]--;
-    }
+    i_this->field_0x69c[3] = countDown(i_this->field_0x69c[3]);
 
     action(i_this);
 
@@ -1462,7 +1458,7 @@ static int daE_YD_Create(fopAc_ac_c* i_this) {
         a_this->field_0xff4.field_0x18 = 45;
 
         s8 leafRoomNo = 1;
-        a_this->field_0x66c = cM_rndF(65535.0f);
+        a_this->field_0x66c = wrapAngle(cM_rndF(65535.0f));
         a_this->field_0x698 = l_HIO.field_0xc;
         if (a_this->field_0x5b4 == 2) {
             i_this->current.angle.x = -0x8000;

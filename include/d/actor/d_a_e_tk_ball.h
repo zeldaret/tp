@@ -23,11 +23,11 @@ public:
     /* 0x5B5 */ u8 mArg1;
     /* 0x5B8 */ J3DModel* mpModel;
     /* 0x5BC */ Z2SoundObjSimple mSound;
-    /* 0x5DC */ s16 mLifetime;
+    /* 0x5DC */ f32 mLifetime;
     /* 0x5DE */ s16 mAction;
     /* 0x5E0 */ s16 mMode;
-    /* 0x5E2 */ s16 mActionTimer[2];
-    /* 0x5E6 */ s16 mInvincibilityTimer;
+    /* 0x5E2 */ f32 mActionTimer[2];
+    /* 0x5E6 */ f32 mInvincibilityTimer;
     /* 0x5E8 */ cXyz mInitalPosition;
     /* 0x5F4 */ f32 mInitalDistance;
     /* 0x5F8 */ f32 mArcHeight;

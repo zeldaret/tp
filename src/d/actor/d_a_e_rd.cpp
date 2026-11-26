@@ -662,7 +662,7 @@ static u8 hio_set;
 
 static daE_RD_HIO_c l_HIO;
 
-static s16 S_find;
+static f32 S_find;
 
 static bool lbl_70_bss_AE;
 
@@ -815,7 +815,7 @@ static void ride_off(e_rd_class* i_this) {
                 }
 
                 boar->action = 7;
-                boar->timer[1] = cM_rndF(30.0f) + 80.0f;
+                boar->timer[1] = (s16)(cM_rndF(30.0f) + 80.0f);
             }
         }
 
@@ -1188,7 +1188,7 @@ static void e_rd_normal(e_rd_class* i_this) {
                 if (way_check(i_this)) {
                     anm_init(i_this, BCK_RD_WALK, 10.0f, 2, 1.0f);
                     i_this->mode = 3;
-                    i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 }
             } else if (desert_substage != 0) {
                 angle = 0x7000;
@@ -1201,12 +1201,12 @@ static void e_rd_normal(e_rd_class* i_this) {
             speed = l_HIO.movement_speed;
             if (enemy->speedF >= 3.0f && move_gake_check(i_this, 100.0f)) {
                 i_this->mode = 4;
-                i_this->timer[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
             } else {
                 if (i_this->timer[0] == 0 || (enemy->speedF >= 3.0f && way_bg_check(i_this, 200.0f))) {
                     i_this->mode = 2;
-                    i_this->timer[0] = cM_rndF(100.0f) + 50.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                     anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                 }
             }
@@ -1218,7 +1218,7 @@ static void e_rd_normal(e_rd_class* i_this) {
                 i_this->target_ya = enemy->current.angle.y + 0x8000 + (s16)cM_rndFX(4000.0f);
                 anm_init(i_this, BCK_RD_WALK, 10.0f, 2, 1.0f);
                 i_this->mode = 3;
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             }
     }
 
@@ -1233,8 +1233,8 @@ static void e_rd_normal(e_rd_class* i_this) {
     cLib_addCalc2(&enemy->speedF, speed, 1.0f, 3.0f);
     f32 range = i_this->attack_range;
     BOOL search_check = FALSE;
-    if (i_this->look_timer == 1 || S_find != 0) {
-        if (i_this->look_timer == 1) {
+    if (reachedThisTick(i_this->look_timer, 1.0f) || S_find != 0) {
+        if (reachedThisTick(i_this->look_timer, 1.0f)) {
             search_check = TRUE;
         }
 
@@ -1242,8 +1242,8 @@ static void e_rd_normal(e_rd_class* i_this) {
         angle = 0x7FFF;
     }
 
-    if (((i_this->counter & 7) == 0 || search_check) && i_this->mode >= 2) {
-        if ((i_this->counter & 8) != 0 && !search_check) {
+    if ((crossedEvery(i_this->counter, 8.0f) || search_check) && i_this->mode >= 2) {
+        if (((int)i_this->counter & 8) != 0 && !search_check) {
             wb_check(i_this, angle);
         } else {
             if (pl_check(i_this, range, angle)) {
@@ -1292,7 +1292,7 @@ static void e_rd_fight_run(e_rd_class* i_this) {
             i_this->action = ACTION_BOW_RUN;
         } else {
             i_this->action = ACTION_NORMAL;
-            i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
         }
 
@@ -1313,7 +1313,7 @@ static void e_rd_fight_run(e_rd_class* i_this) {
 
             case -10:
                 anm_init(i_this, BCK_RD_WAIT01, 7.0f, 2, 1.0f);
-                i_this->timer[1] = cM_rndF(10.0f) + 15.0f;
+                i_this->timer[1] = (s16)(cM_rndF(10.0f) + 15.0f);
                 i_this->mode = -9;
                 break;
 
@@ -1372,7 +1372,7 @@ static void e_rd_fight_run(e_rd_class* i_this) {
 
         if (i_this->mode < 5 && move_gake_check(i_this, 100.0f)) {
             i_this->mode = 5;
-            i_this->timer[3] = cM_rndF(15.0f) + 30.0f;
+            i_this->timer[3] = (s16)(cM_rndF(15.0f) + 30.0f);
             anm_init(i_this, BCK_RD_WAIT01, 5.0f, 2, 1.0f);
         }
 
@@ -1392,11 +1392,11 @@ static void e_rd_fight_run(e_rd_class* i_this) {
                 i_this->target_ya = enemy->current.angle.y + 0x8000 + (s16)cM_rndFX(4000.0f);
                 anm_init(i_this, BCK_RD_WALK, 10.0f, 2, 1.0f);
                 i_this->mode = 3;
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 i_this->timer[1] = 40;
             } else {
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
             }
         } else {
@@ -1406,7 +1406,7 @@ static void e_rd_fight_run(e_rd_class* i_this) {
                 i_this->mode = 0;
                 i_this->damage_timer = 20;
             } else if (i_this->armament_flag == 0 && i_this->dis < l_HIO.attack_init_range && i_this->timer[2] == 0) {
-                i_this->timer[2] = cM_rndF(20.0f) + 20.0f;
+                i_this->timer[2] = (s16)(cM_rndF(20.0f) + 20.0f);
                 f32 rnd = 0.5f;
                 if (cM_rndF(1.0f) < rnd) {
                     i_this->action = ACTION_FIGHT;
@@ -1415,7 +1415,7 @@ static void e_rd_fight_run(e_rd_class* i_this) {
             }
         }
 
-        if ((i_this->counter & 15) == 0) {
+        if (crossedEvery(i_this->counter, 16.0f)) {
             wb_check(i_this, 0x3000);
             if (bomb_view_check(i_this) != NULL) {
                 i_this->action = ACTION_BOMB;
@@ -1575,7 +1575,7 @@ static void e_rd_bow_run(e_rd_class* i_this) {
 
         case -10:
             anm_init(i_this, BCK_RD_WAIT01, 5.0f, 2, 1.0f);
-            i_this->timer[0] = cM_rndF(10.0f) + 15.0f;
+            i_this->timer[0] = (s16)(cM_rndF(10.0f) + 15.0f);
             i_this->mode = -9;
             break;
 
@@ -1592,7 +1592,7 @@ static void e_rd_bow_run(e_rd_class* i_this) {
                 i_this->mode = -20;
             } else {
                 anm_init(i_this, BCK_RD_RUN, 5.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(50.0f) + 20.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 20.0f);
                 if (i_this->dis < l_HIO.attack_range - 100.0f) {
                     i_this->mode = 1;
                 } else if (i_this->dis > l_HIO.attack_range + 100.0f) {
@@ -1634,13 +1634,13 @@ static void e_rd_bow_run(e_rd_class* i_this) {
         }
 
         i_this->mode = 0;
-        i_this->timer[1] = cM_rndF(150.0f);
+        i_this->timer[1] = (s16)(cM_rndF(150.0f));
     } else if (i_this->timer[2] == 0 && !pl_check(i_this, i_this->attack_range + 50.0f, 0x7FFF)) {
         i_this->action = ACTION_NORMAL;
         i_this->mode = 0;
-        i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+        i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
         anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
-    } else if ((i_this->counter & 15) == 0) {
+    } else if (crossedEvery(i_this->counter, 16.0f)) {
         wb_check(i_this, 0x3000);
         if (bomb_view_check(i_this) != NULL) {
             i_this->action = ACTION_BOMB;
@@ -1673,13 +1673,13 @@ static void e_rd_bow(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 20) {
+            if (i_this->anm_p->checkFrame(20.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
             if (i_this->anm_p->isStop()) {
                 anm_init(i_this, BCK_RD_SHOOT_WAIT, 4.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->mode = 2;
             }
             break;
@@ -1706,7 +1706,7 @@ static void e_rd_bow(e_rd_class* i_this) {
                 i_this->aim_type = 4;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = 1;
             }
 
@@ -1755,14 +1755,14 @@ static s8 e_rd_bow2(e_rd_class* i_this) {
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                 i_this->mode = 1;
-                i_this->timer[0] = cM_rndF(40.0f) + 60.0f;
+                i_this->timer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
             }
             break;
 
         case 1:
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 i_this->mode = 0;
             }
             break;
@@ -1781,13 +1781,13 @@ static s8 e_rd_bow2(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 20) {
+            if (i_this->anm_p->checkFrame(20.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
             if (i_this->anm_p->isStop()) {
                 anm_init(i_this, BCK_RD_SHOOT_WAIT, 4.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(10.0f);
+                i_this->timer[0] = (s16)(cM_rndF(10.0f));
                 i_this->mode = 4;
             }
             break;
@@ -1816,7 +1816,7 @@ static s8 e_rd_bow2(e_rd_class* i_this) {
                 i_this->aim_type = 4;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = 1;
             }
 
@@ -1858,7 +1858,7 @@ static void e_rd_bow_ikki(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 20) {
+            if (i_this->anm_p->checkFrame(20.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
@@ -1883,7 +1883,7 @@ static void e_rd_bow_ikki(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = TRUE;
             }
 
@@ -1980,7 +1980,7 @@ static void e_rd_wb_search(e_rd_class* i_this) {
             case 0:
                 anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
                 i_this->mode = 1;
-                i_this->timer[0] = cM_rndF(15.0f) + 15.0f;
+                i_this->timer[0] = (s16)(cM_rndF(15.0f) + 15.0f);
                 // fallthrough
             case 1:
                 i_this->aim_type = 11;
@@ -1989,7 +1989,7 @@ static void e_rd_wb_search(e_rd_class* i_this) {
                     if (actor->speedF > 5.0f) {
                         anm_init(i_this, BCK_RD_SIGN, 3.0f, 2, 1.0f);
                         i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_CALLING, -1);
-                        i_this->timer[0] = cM_rndF(20.0f) + 30.0f;
+                        i_this->timer[0] = (s16)(cM_rndF(20.0f) + 30.0f);
                     } else {
                         i_this->timer[0] = 10;
                     }
@@ -2255,7 +2255,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                         anm_init(i_this, BCK_RD_RDAMAGE_BACK, 3.0f, 0, 1.0f);
                     }
 
-                    i_this->timer[1] = cM_rndF(50.0f) + 50.0f;
+                    i_this->timer[1] = (s16)(cM_rndF(50.0f) + 50.0f);
                 } else {
                     if ((boar->status_flag & 16) != 0) {
                         if (i_this->boar_stand == 1) {
@@ -2292,7 +2292,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                         }
 
                         if (daPy_getPlayerActorClass()->checkHorseRide() && dComIfGp_getHorseActor()->speedF >= 20.0f) {
-                            i_this->timer[2] = cM_rndF(20.0f) + 20.0f;
+                            i_this->timer[2] = (s16)(cM_rndF(20.0f) + 20.0f);
                         }
                     }
                 } else {
@@ -2364,7 +2364,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                     anm_init(i_this, BCK_RD_RRUN, 10.0f, 2, 1.0f);
                 } else {
                     anm_init(i_this, BCK_RD_RRUN_BACK, 10.0f, 2, 1.0f);
-                    i_this->timer[2] = cM_rndF(20.0f) + 20.0f;
+                    i_this->timer[2] = (s16)(cM_rndF(20.0f) + 20.0f);
                 }
 
                 i_this->mode = 0;
@@ -2373,7 +2373,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
 
         case 30:
             i_this->aim_type = 3;
-            if (frame == 14) {
+            if (i_this->anm_p->checkFrame(14.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
@@ -2403,7 +2403,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = TRUE;
             }
 
@@ -2416,9 +2416,9 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                 i_this->mode = 30;
 
                 if (i_this->ride_mode == RIDE_MODE_RIDE && i_this->field_0x5bb != 0) {
-                    i_this->timer[1] = cM_rndF(30.0f) + 20.0f;
+                    i_this->timer[1] = (s16)(cM_rndF(30.0f) + 20.0f);
                 } else {
-                    i_this->timer[1] = cM_rndF(50.0f) + 30.0f;
+                    i_this->timer[1] = (s16)(cM_rndF(50.0f) + 30.0f);
                 }
             }
             break;
@@ -2437,7 +2437,7 @@ static void e_rd_wb_run(e_rd_class* i_this) {
                     anm_init(i_this, BCK_RD_RRUN, 10.0f, 2, 1.0f);
                 } else {
                     anm_init(i_this, BCK_RD_RRUN_BACK, 10.0f, 2, 1.0f);
-                    i_this->timer[2] = cM_rndF(50.0f) + 50.0f;
+                    i_this->timer[2] = (s16)(cM_rndF(50.0f) + 50.0f);
                 }
             }
     }
@@ -2504,13 +2504,13 @@ static void e_rd_wb_run_B(e_rd_class* i_this) {
             }
         } else if (i_this->anm == e_rdb_class::BCK_RB_RPLAY_RUNR || i_this->anm == e_rdb_class::BCK_RB_RPLAY_RUNL 
                    || i_this->anm == e_rdb_class::BCK_RB_RPLAY_STOP) {
-            if ((int)i_this->anm_p->getFrame() == 21) {
+            if (i_this->anm_p->checkFrame(21.0f)) {
                 i_this->sound.startCreatureVoice(Z2SE_EN_RDB_HORN, -1);
             }
         } else if (i_this->anm == e_rdb_class::BCK_RB_RRUN) {
             if (i_this->timer[1] == 0) {
-                i_this->timer[1] = cM_rndF(100.0f) + 70.0f;
-                i_this->timer[2] = cM_rndF(30.0f) + 30.0f;
+                i_this->timer[1] = (s16)(cM_rndF(100.0f) + 70.0f);
+                i_this->timer[2] = (s16)(cM_rndF(30.0f) + 30.0f);
             }
 
             if (i_this->timer[2] != 0) {
@@ -2523,7 +2523,7 @@ static void e_rd_wb_run_B(e_rd_class* i_this) {
         } else {
             i_this->aim_type = 1;
             if (i_this->timer[3] < 200) {
-                i_this->timer[3] = cM_rndF(100.0f) + 200.0f;
+                i_this->timer[3] = (s16)(cM_rndF(100.0f) + 200.0f);
             }
 
             if (enemy->speedF > 10.0f) {
@@ -2534,7 +2534,7 @@ static void e_rd_wb_run_B(e_rd_class* i_this) {
         
         if (fpcM_Search(s_wbrun_sub, i_this) != NULL && i_this->timer[3] == 0) {
             i_this->run_flag = 1;
-            i_this->timer[3] = cM_rndF(100.0f) + 200.0f;
+            i_this->timer[3] = (s16)(cM_rndF(100.0f) + 200.0f);
         }
 
         // check if we need to jump a fence
@@ -2612,7 +2612,7 @@ static void e_rd_bomb_action(e_rd_class* i_this) {
         case 0:
             i_this->mode = 1;
             anm_init(i_this, BCK_RD_WAIT01, 5.0f, 2, 1.0f);
-            i_this->timer[1] = cM_rndF(10.0f) + 10.0f;
+            i_this->timer[1] = (s16)(cM_rndF(10.0f) + 10.0f);
             // fallthrough
         case 1:
             if (i_this->timer[1] == 0 && bomb->speedF < 0.1f) {
@@ -2662,7 +2662,7 @@ static void e_rd_bomb_action(e_rd_class* i_this) {
         case 6:
             i_this->field_0x9ad = 0;
             angle = i_this->angleY;
-            if ((int)i_this->anm_p->getFrame() <= 10) {
+            if (i_this->anm_p->getFrame() <= 10.0f) {
                 cMtx_YrotS(*calc_mtx, angle);
                 mae.x = TREG_F(15) + -30.0f;
                 mae.y = 0.0f;
@@ -2671,7 +2671,7 @@ static void e_rd_bomb_action(e_rd_class* i_this) {
                 ato += enemy->current.pos;
                 cLib_addCalc2(&bomb->current.pos.x, ato.x, 1.0f, 15.0f);
                 cLib_addCalc2(&bomb->current.pos.z, ato.z, 1.0f, 15.0f);
-                if ((int)i_this->anm_p->getFrame() == 10) {
+                if (i_this->anm_p->checkFrame(10.0f)) {
                     bomb->speedF = 30.0f;
                     bomb->speed.y = 30.0f;
                     bomb->current.angle.y = enemy->shape_angle.y;
@@ -2926,7 +2926,7 @@ static void e_rd_damage(e_rd_class* i_this) {
                 i_this->field_0x9f6 = 0;
             } else {
                 cLib_addCalcAngleS2(&i_this->jump_angle.x, -0x4000, 1, 0x300 + BREG_S(4));
-                actor->current.angle.y += i_this->field_0x9f6;
+                actor->current.angle.y += (s16)(i_this->field_0x9f6 * DELTA_TIME);
                 actor->shape_angle.y = actor->current.angle.y;
 
                 if (i_this->jump_angle.x <= -0x3000 && i_this->Bgc.ChkGroundHit()) {
@@ -2974,7 +2974,7 @@ static void e_rd_damage(e_rd_class* i_this) {
             break;
 
         case 2:
-            actor->current.angle.y += i_this->field_0x9f6;
+            actor->current.angle.y += (s16)(i_this->field_0x9f6 * DELTA_TIME);
             actor->shape_angle.y = actor->current.angle.y;
             cLib_addCalcAngleS2(&i_this->jump_angle.x, -0x4000, 1, 0x300 + BREG_S(4));
 
@@ -2998,7 +2998,7 @@ static void e_rd_damage(e_rd_class* i_this) {
                 if (i_this->field_0xa1f == 0) {
                     angle = s16(i_this->jump_angle.y);
                     for (int i = 0; i < 4; i++) {
-                        i_this->field_0xad2[i] = cM_rndF(10.0f);
+                        i_this->field_0xad2[i] = (s16)(cM_rndF(10.0f));
                     }
                 } else {
                     angle = i_this->jump_angle.y + 0x8000;
@@ -3009,7 +3009,7 @@ static void e_rd_damage(e_rd_class* i_this) {
                     i_this->timer[0] = 80;
                     i_this->timer[1] = 55;
                 } else {
-                    i_this->timer[0] = cM_rndF(10.0f) + 60.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(10.0f) + 60.0f);
                     i_this->timer[1] = 35;
                 }
 
@@ -3022,7 +3022,7 @@ static void e_rd_damage(e_rd_class* i_this) {
         case 3:
             if (body_gake(i_this)) {
                 i_this->jump_z = -20.0f + VREG_F(8);
-                i_this->jump_angle.x -= s16(0x300 + VREG_S(7));
+                i_this->jump_angle.x -= s16((0x300 + VREG_S(7)) * DELTA_TIME);
             } else {
                 i_this->jump_z = 0.0f;
             }
@@ -3100,7 +3100,7 @@ static void e_rd_damage(e_rd_class* i_this) {
                     i_this->action = ACTION_NORMAL;
                     i_this->mode = 0;
                 } else {
-                    i_this->timer[0] = cM_rndF(20.0f) + 20.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(20.0f) + 20.0f);
                     anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                     i_this->mode = 22;
                 }
@@ -3111,7 +3111,7 @@ static void e_rd_damage(e_rd_class* i_this) {
             if (i_this->timer[0] == 0) {
                 i_this->action = ACTION_NORMAL;
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
             }
             break;
@@ -3130,7 +3130,7 @@ static void e_rd_damage(e_rd_class* i_this) {
                 }
 
                 i_this->timer[0] = 10;
-            } else if (i_this->timer[1] == 1) {
+            } else if (reachedThisTick(i_this->timer[1], 1.0f)) {
                 enemy->onWolfDownPullEndFlg();
                 enemy->offCutDownHitFlg();
                 actor->health = 0;
@@ -3157,8 +3157,8 @@ static void e_rd_damage(e_rd_class* i_this) {
     }
 
     if (i_this->field_0xadc != 0) {
-        i_this->field_0xadc--;
-        i_this->field_0xada = i_this->field_0xadc * cM_ssin(i_this->field_0xadc * (0x3800 + TREG_S(9))) * (100.0f + TREG_F(5));
+        i_this->field_0xadc = countDown(i_this->field_0xadc);
+        i_this->field_0xada = i_this->field_0xadc * cM_ssin((int)(i_this->field_0xadc * (0x3800 + TREG_S(9)))) * (100.0f + TREG_F(5));
     }
 }
 
@@ -3200,7 +3200,7 @@ static void* s_bikkuri_sub(void* i_actor, void* i_data) {
             if (sp28.abs() < KREG_F(11) + 350.0f) {
                 anm_init((e_rd_class*)i_actor, 29, 5.0f, 2, 1.3f);
                 ((e_rd_class*)i_actor)->mode = 3;
-                ((e_rd_class*)i_actor)->timer[0] = cM_rndF(20.0f) + 40.0f;
+                ((e_rd_class*)i_actor)->timer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             }
         }
     }
@@ -3277,7 +3277,7 @@ static void e_rd_drop(e_rd_class* i_this) {
             break;
 
         case 3:
-            if (i_this->timer[0] == 19) {
+            if (reachedThisTick(i_this->timer[0], 19.0f)) {
                 daObjH_Saku_c* h_saku = (daObjH_Saku_c*)fpcM_Search(s_saku_sub, i_this);
                 if (h_saku != NULL) {
                     h_saku->BreakSet();
@@ -3361,14 +3361,14 @@ static void e_rd_stand(e_rd_class* i_this) {
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                 i_this->mode = 1;
-                i_this->timer[0] = cM_rndF(40.0f) + 60.0f;
+                i_this->timer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
             }
             break;
 
         case 1:
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 i_this->mode = 0;
             }
             break;
@@ -3378,15 +3378,15 @@ static void e_rd_stand(e_rd_class* i_this) {
     s16 angle = 0x4000;
     BOOL search_check = FALSE;
 
-    if (i_this->look_timer == 1 || S_find != 0) {
-        if (i_this->look_timer == 1) {
+    if (reachedThisTick(i_this->look_timer, 1.0f) || S_find != 0) {
+        if (reachedThisTick(i_this->look_timer, 1.0f)) {
             search_check = TRUE;
         }
         range = 10000.0f;
         angle = 0x7FFF;
     }
 
-    if ((i_this->counter & 7) == 0 && fopAcM_GetRoomNo(enemy) == 0) {
+    if (crossedEvery(i_this->counter, 8.0f) && fopAcM_GetRoomNo(enemy) == 0) {
         if (S_find != 0) {
             wb_check(i_this, angle);
             if (i_this->boar_stand != 0) {
@@ -3403,7 +3403,7 @@ static void e_rd_stand(e_rd_class* i_this) {
         return;
     }
 
-    if (((i_this->counter & 7) == 0 || search_check) && pl_check(i_this, range, angle) && i_this->weapon_type == WEAPON_TYPE_CLUB) {
+    if ((crossedEvery(i_this->counter, 8.0f) || search_check) && pl_check(i_this, range, angle) && i_this->weapon_type == WEAPON_TYPE_CLUB) {
         OS_REPORT(" <<<<<<<<<<<<<< RD RIDE 4\n");
         i_this->action = ACTION_FIGHT_RUN;
         i_this->mode = -10;
@@ -3416,8 +3416,8 @@ static s8 e_rd_bow3(e_rd_class* i_this) {
 
     if (i_this->damage_timer == 0 && i_this->mode != 5 && fpcM_Search(s_command3_sub, i_this) == NULL) {
         i_this->mode = 5;
-        i_this->timer[1] = cM_rndF(20.0f) + 40.0f;
-        i_this->timer[0] = cM_rndF(20.0f) + 80.0f;
+        i_this->timer[1] = (s16)(cM_rndF(20.0f) + 40.0f);
+        i_this->timer[0] = (s16)(cM_rndF(20.0f) + 80.0f);
     }
 
     cXyz unused_vec_0, unused_vec_1;
@@ -3443,11 +3443,11 @@ static s8 e_rd_bow3(e_rd_class* i_this) {
             break;
 
         case 5:
-            if (i_this->timer[1] == 1) {
+            if (reachedThisTick(i_this->timer[1], 1.0f)) {
                 anm_init(i_this, BCK_RD_KYORO2, 5.0f, 2, 1.3f);
             }
 
-            if (i_this->timer[0] == 10) {
+            if (reachedThisTick(i_this->timer[0], 10.0f)) {
                 anm_init(i_this, BCK_RD_WAIT01, 5.0f, 2, 1.0f);
             }
 
@@ -3473,13 +3473,13 @@ static s8 e_rd_bow3(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 20) {
+            if (i_this->anm_p->checkFrame(20.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
             if (i_this->anm_p->isStop()) {
                 anm_init(i_this, BCK_RD_SHOOT_WAIT, 4.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->mode = 12;
             }
             break;
@@ -3502,7 +3502,7 @@ static s8 e_rd_bow3(e_rd_class* i_this) {
                 i_this->aim_type = 4;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = TRUE;
             }
 
@@ -3528,7 +3528,7 @@ static void* s_command2_sub(void* i_actor, void* i_data) {
     UNUSED(i_data);
     if (fopAcM_IsActor(i_actor) && fopAcM_GetName(i_actor) == fpcNm_E_RD_e
         && ((e_rd_class*)i_actor)->action == ACTION_BOW3 && ((e_rd_class*)i_actor)->mode < 10) {
-        ((e_rd_class*)i_actor)->timer[0] = cM_rndF(10.0f) + 10.0f;
+        ((e_rd_class*)i_actor)->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         ((e_rd_class*)i_actor)->mode = 10;
     }
 
@@ -3563,7 +3563,7 @@ static void e_rd_commander(e_rd_class* i_this) {
                 if (i_this->timer[0] == 0) {
                     anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                     i_this->mode = 2;
-                    i_this->timer[0] = cM_rndF(40.0f) + 60.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
                 }
                 break;
 
@@ -3571,7 +3571,7 @@ static void e_rd_commander(e_rd_class* i_this) {
                 bVar1 = 1;
                 if (i_this->timer[0] == 0) {
                     anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
-                    i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                     i_this->mode = 1;
                 }
                 break;
@@ -3599,7 +3599,7 @@ static void e_rd_commander(e_rd_class* i_this) {
 
             case 7:
                 bVar2 = 1;
-                if (i_this->timer[0] == 1) {
+                if (reachedThisTick(i_this->timer[0], 1.0f)) {
                     fpcM_Search(s_command2_sub, i_this);
                 }
 
@@ -3631,7 +3631,7 @@ static void e_rd_commander(e_rd_class* i_this) {
                 if (i_this->anm_p->isStop()) {
                     if (i_this->timer[1] == 0) {
                         anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
-                        i_this->timer[0] = cM_rndF(30.0f) + 30.0f;
+                        i_this->timer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                         i_this->mode = 1;
                     } else {
                         i_this->mode = 10;
@@ -3661,7 +3661,7 @@ static void e_rd_excite(e_rd_class* i_this) {
         case 0:
             anm_init(i_this, BCK_RD_WAIT01, 4.0f, 2, 1.0f);
             i_this->mode = 1;
-            i_this->timer[0] = cM_rndF(20.0f) + 20.0f;
+            i_this->timer[0] = (s16)(cM_rndF(20.0f) + 20.0f);
             i_this->target_ya = enemy->current.angle.y;
             i_this->find_pos = S_find_pos;
             break;
@@ -3674,11 +3674,11 @@ static void e_rd_excite(e_rd_class* i_this) {
                 if (i_this->one_hit_kill != 0) {
                     i_this->mode = 3;
                     anm_init(i_this, BCK_RD_KYORO2, 5.0f, 2, 1.3f);
-                    i_this->timer[0] = cM_rndF(20.0f) + 40.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
                 } else {
                     i_this->mode = 2;
                     anm_init(i_this, BCK_RD_RUN, 2.0f, 2, cM_rndFX(0.05f) + 1.0f);
-                    i_this->timer[0] = cM_rndF(15.0f) + 30.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(15.0f) + 30.0f);
                 }
 
                 sp40 = i_this->find_pos - enemy->current.pos;
@@ -3694,7 +3694,7 @@ static void e_rd_excite(e_rd_class* i_this) {
             if (i_this->timer[0] == 0 || move_gake_check(i_this, 100.0f) || sp40.abs() < 100.0f) {
                 i_this->mode = 3;
                 anm_init(i_this, BCK_RD_KYORO2, 5.0f, 2, 1.3f);
-                i_this->timer[0] = cM_rndF(20.0f) + 40.0f;
+                i_this->timer[0] = (s16)(cM_rndF(20.0f) + 40.0f);
             }
             break;
 
@@ -3795,7 +3795,7 @@ static void e_rd_kiba_start(e_rd_class* i_this) {
             break;
 
         case 6:
-            if ((int)i_this->anm_p->getFrame() == 21) {
+            if (i_this->anm_p->checkFrame(21.0f)) {
                 i_this->sound.startCreatureVoice(Z2SE_EN_RDB_HORN, -1);
             }
 
@@ -3857,7 +3857,7 @@ static void e_rd_kiba_end(e_rd_class* i_this) {
             break;
 
         case 1:
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1.0f)) {
                 cXyz mae, ato;
                 cMtx_YrotS(*calc_mtx, enemy->shape_angle.y);
                 mae.x = BREG_F(8) + 40.0f;
@@ -3961,7 +3961,7 @@ static void e_rd_ikki_end(e_rd_class* i_this) {
 
             if (enemy->speed.y < 0.0f) {
                 cLib_addCalc2(&i_this->jump_z, KREG_F(9), 0.1f, 1.0f);
-                enemy->current.angle.y += i_this->field_0x9f6;
+                enemy->current.angle.y += (s16)(i_this->field_0x9f6 * DELTA_TIME);
             }
             break;
     }
@@ -4473,7 +4473,7 @@ static void damage_check(e_rd_class* i_this) {
                                 }
 
                                 if (i_this->field_0x680 == 0) {
-                                    i_this->timer[3] = cM_rndF(100.0f) + 200.0f;
+                                    i_this->timer[3] = (s16)(cM_rndF(100.0f) + 200.0f);
                                     int anmID = i_this->anm;
 
                                     s16 dmg_angle = enemy->shape_angle.y - i_this->angleY;
@@ -4498,7 +4498,7 @@ static void damage_check(e_rd_class* i_this) {
                                 if (i_this->action == ACTION_WB_RUN) {
                                     anm_init(i_this, BCK_RD_RRUN02_BACK, 5.0f, 2, 1.0f);
                                     i_this->mode = 50;
-                                    i_this->timer[3] = cM_rndF(20.0f) + 50.0f;
+                                    i_this->timer[3] = (s16)(cM_rndF(20.0f) + 50.0f);
                                 }
                             } else {
                                 big_damage(i_this);
@@ -4578,7 +4578,7 @@ static s8 e_rd_yagura(e_rd_class* i_this) {
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
                 i_this->mode = 1;
-                i_this->timer[0] = cM_rndF(40.0f) + 60.0f;
+                i_this->timer[0] = (s16)(cM_rndF(40.0f) + 60.0f);
             }
             break;
 
@@ -4588,7 +4588,7 @@ static s8 e_rd_yagura(e_rd_class* i_this) {
 
             if (i_this->timer[0] == 0) {
                 anm_init(i_this, BCK_RD_WAIT01, 10.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 i_this->mode = 0;
             }
             break;
@@ -4621,13 +4621,13 @@ static s8 e_rd_yagura(e_rd_class* i_this) {
                 i_this->arrow_draw = TRUE;
             }
 
-            if (frame == 20) {
+            if (i_this->anm_p->checkFrame(20.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_OBJ_ARROW_DRAW_NORMAL, 0, -1);
             }
 
             if (i_this->anm_p->isStop()) {
                 anm_init(i_this, BCK_RD_SHOOT_WAIT, 4.0f, 2, 1.0f);
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->mode = 12;
             }
             break;
@@ -4650,7 +4650,7 @@ static s8 e_rd_yagura(e_rd_class* i_this) {
                 i_this->aim_type = 4;
             }
 
-            if (frame == 2 + XREG_S(7)) {
+            if (i_this->anm_p->checkFrame(2 + XREG_S(7))) {
                 i_this->arrow_flag = 1;
             }
 
@@ -4737,7 +4737,7 @@ static void e_rd_jyunkai(e_rd_class* i_this) {
                 }
 
                 i_this->mode = 2;
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
             }
             break;
@@ -4780,8 +4780,8 @@ static void e_rd_jyunkai(e_rd_class* i_this) {
     f32 range = i_this->attack_range;
     BOOL search_check = FALSE;
 
-    if (i_this->look_timer == 1|| S_find != 0) {
-        if (i_this->look_timer == 1) {
+    if (reachedThisTick(i_this->look_timer, 1.0f)|| S_find != 0) {
+        if (reachedThisTick(i_this->look_timer, 1.0f)) {
             search_check = TRUE;
         }
 
@@ -4792,9 +4792,9 @@ static void e_rd_jyunkai(e_rd_class* i_this) {
     if (i_this->mode < 10) {
         if (search_check) {
             i_this->mode = 2;
-            i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             anm_init(i_this, BCK_RD_KYORO2, 10.0f, 2, 1.0f);
-        } else if ((i_this->counter & 7) == 0 && pl_check(i_this, range, angle)) {
+        } else if (crossedEvery(i_this->counter, 8.0f) && pl_check(i_this, range, angle)) {
             if (S_find == 0) {
                 i_this->mode = 10;
             } else {
@@ -4813,10 +4813,10 @@ static void e_rd_sleep(e_rd_class* i_this) {
     s16 angle = 0x4000;
     BOOL search_check = FALSE;
 
-    if (i_this->look_timer == 1 || S_find != 0) {
-        if (i_this->look_timer == 1) {
+    if (reachedThisTick(i_this->look_timer, 1.0f) || S_find != 0) {
+        if (reachedThisTick(i_this->look_timer, 1.0f)) {
             search_check = TRUE;
-        } else if ((i_this->counter & 15) == 0) {
+        } else if (crossedEvery(i_this->counter, 16.0f)) {
             search_check = TRUE;
         }
 
@@ -4828,7 +4828,7 @@ static void e_rd_sleep(e_rd_class* i_this) {
 
     switch (i_this->mode) {
         case 0:
-            i_this->timer[0] = cM_rndF(100.0f) + 200.0f;
+            i_this->timer[0] = (s16)(cM_rndF(100.0f) + 200.0f);
             anm_init(i_this, BCK_RD_SLEEP_WAIT, 10.0f, 2, 1.0f);
             i_this->mode = 1;
             break;
@@ -4855,7 +4855,7 @@ static void e_rd_sleep(e_rd_class* i_this) {
                 }
             }
 
-            if (frame > 60 && frame < 200 && (((i_this->counter & 7) == 0) || search_check) && pl_check(i_this, range, angle)) {
+            if (frame > 60 && frame < 200 && ((crossedEvery(i_this->counter, 8.0f)) || search_check) && pl_check(i_this, range, angle)) {
                 find = 1;
             }
             break;
@@ -4909,7 +4909,7 @@ static void e_rd_sleep(e_rd_class* i_this) {
         } else if (find == 2) {
             i_this->mode = 5;
             anm_init(i_this, BCK_RD_KYORO2, 7.0f, 2, 1.5f);
-            i_this->timer[0] = cM_rndF(10.0f) + 20.0f;
+            i_this->timer[0] = (s16)(cM_rndF(10.0f) + 20.0f);
             OS_REPORT("......RD FIND 2!!!\n");
         }
     }
@@ -4944,7 +4944,7 @@ static void e_rd_tag(e_rd_class* i_this) {
             break;
     }
 
-    if (S_find != 0 && (i_this->counter & 31) == 0 && !dComIfGp_event_runCheck() && i_this->dis < 3000.0f && i_this->dis > 500.0f && 
+    if (S_find != 0 && crossedEvery(i_this->counter, 32.0f) && !dComIfGp_event_runCheck() && i_this->dis < 3000.0f && i_this->dis > 500.0f && 
         i_this->field_0x5bb != 0 && !fopAcM_otherBgCheck(enemy, pla)) {
         rd_count = 0;
         fpcM_Search(s_tag_sub, i_this);
@@ -5028,7 +5028,7 @@ static void action(e_rd_class* i_this) {
                 i_this->attack_range = 10000.0f;
             }
         } else {
-            i_this->field_0x9a0--;
+            i_this->field_0x9a0 = countDown(i_this->field_0x9a0);
         }
     }
 
@@ -5283,8 +5283,8 @@ static void action(e_rd_class* i_this) {
 
         enemy->speed.x = ato.x;
         enemy->speed.z = ato.z;
-        enemy->current.pos += enemy->speed;
-        enemy->speed.y += enemy->gravity;
+        enemy->current.pos += enemy->speed * DELTA_TIME;
+        enemy->speed.y += enemy->gravity * DELTA_TIME;
         if (enemy->speed.y < -100.0f) {
             enemy->speed.y = -100.0f;
         }
@@ -5305,7 +5305,7 @@ static void action(e_rd_class* i_this) {
             mae.z = -i_this->field_0x9f0;
             cMtx_YrotS(*calc_mtx, i_this->field_0x9f4);
             MtxPosition(&mae, &ato);
-            enemy->current.pos += ato;
+            enemy->current.pos += ato * DELTA_TIME;
             cLib_addCalc0(&i_this->field_0x9f0, 1.0f, 7.0f + TREG_F(12));
         }
     } else {
@@ -5362,7 +5362,7 @@ static void action(e_rd_class* i_this) {
             mae.z = TREG_F(3) + 20.0f;
             MtxPosition(&mae, &ato);
 
-            enemy->current.pos += ato;
+            enemy->current.pos += ato * DELTA_TIME;
             mae = i_this->center_body - enemy->current.pos;
             if (mae.abs() < 30.0f || i_this->timer[3] == 0) {
                 i_this->ride_mode = 2;
@@ -5371,8 +5371,8 @@ static void action(e_rd_class* i_this) {
             cLib_addCalcAngleS2(&enemy->current.angle.y, actor->shape_angle.y, 4, 0x800);
         }
 
-        i_this->mount_jump_y += i_this->mount_jump_speed;
-        i_this->mount_jump_speed -= 4.5f + TREG_F(5);
+        i_this->mount_jump_y += i_this->mount_jump_speed * DELTA_TIME;
+        i_this->mount_jump_speed -= (4.5f + TREG_F(5)) * DELTA_TIME;
 
         if (i_this->mount_jump_y <= 0.0f) {
             i_this->mount_jump_y = 0.0f;
@@ -5428,7 +5428,7 @@ static void action(e_rd_class* i_this) {
 
             cLib_addCalcAngleS2(&i_this->aim_angle_y, sp_0x2a, 2, sp_0x24);
         } else if (i_this->aim_type == 5) {
-            if ((i_this->counter & 15) == 0 && cM_rndF2(1.0f) < 0.3f) {
+            if (crossedEvery(i_this->counter, 16.0f) && cM_rndF2(1.0f) < 0.3f) {
                 i_this->head_shake = cM_rndFX2(2000.0f);
             }
         } else {
@@ -5462,15 +5462,15 @@ static void action(e_rd_class* i_this) {
 
     if (fabsf(i_this->field_0xa2c) > 1.0f) {
         i_this->field_0xa74[1].x = i_this->field_0xa2c * cM_scos(i_this->field_0xa30) * (BREG_F(0) + 70.0f);
-        i_this->field_0xa74[2].x += i_this->field_0xa74[1].x;
+        i_this->field_0xa74[2].x += (s16)(i_this->field_0xa74[1].x * DELTA_TIME);
         cLib_addCalc0(&i_this->field_0xa2c, 1.0f, 3.0f + BREG_F(1));
-        i_this->field_0xa30 += s16(4000 + BREG_S(0));
+        i_this->field_0xa30 += s16((4000 + BREG_S(0)) * DELTA_TIME);
     }
 
     if (fabsf(i_this->field_0xa24) > 1.0f) {
         i_this->field_0xa74[0].x = i_this->field_0xa24 * cM_scos(i_this->field_0xa28) * (BREG_F(2) + 70.0f);
         cLib_addCalc0(&i_this->field_0xa24, 1.0f, 3.0f + BREG_F(3));
-        i_this->field_0xa28 += s16(4000 + BREG_S(1));
+        i_this->field_0xa28 += s16((4000 + BREG_S(1)) * DELTA_TIME);
     }
 
     if (enemy->speed.y < 0.0f && i_this->Bgc.ChkGroundHit()) {
@@ -5545,14 +5545,14 @@ static void action(e_rd_class* i_this) {
 
                 cLib_addCalcAngleS2(&i_this->field_0xa74[i].y, 0, 1, sp_0x20);
             } else {
-                i_this->field_0xad2[i - 3]--;
+                i_this->field_0xad2[i - 3] = countDown(i_this->field_0xad2[i - 3]);
             }
         } else {
             i_this->field_0xa74[i].y = 0;
         }
 
         if (i >= 3) {
-            i_this->field_0xabc[i] = i_this->field_0xab8 * cM_scos(i_this->counter * (BREG_S(0) + 4000) + i * (BREG_S(1) + 20000));
+            i_this->field_0xabc[i] = i_this->field_0xab8 * cM_scos((int)(i_this->counter * (BREG_S(0) + 4000)) + i * (BREG_S(1) + 20000));
         }
     }
 
@@ -5564,7 +5564,7 @@ static void action(e_rd_class* i_this) {
     s16 sVar5 = 0;
 
     if (i_this->jump_timer != 0) {
-        i_this->jump_timer--;
+        i_this->jump_timer = countDown(i_this->jump_timer);
         if (i_this->jump_angle.x != 0) {
             Vec sp280;
             cXyz sp28c, sp298;
@@ -5643,7 +5643,7 @@ static void action(e_rd_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0xa12.z, i_this->field_0xa18.z, 1, 0x400);
 
     if (i_this->horn_timer != 0) {
-        i_this->horn_timer--;
+        i_this->horn_timer = countDown(i_this->horn_timer);
         if (i_this->horn_timer == 0) {
             dComIfGp_particle_set(ID_ZI_J_TUBA00, &enemy->eyePos, &enemy->shape_angle, NULL);
         }
@@ -5906,7 +5906,7 @@ static void demo_camera(e_rd_class* i_this) {
                     i_this->demo_cam_ctr = target_info[0]->current.pos + ((target_info[1]->current.pos - target_info[0]->current.pos) * 0.5f);
                     i_this->demo_cam_ctr.y += 200.0f + BREG_F(7);
 
-                    if (i_this->demo_timer == 85) {
+                    if ((i_this->demo_timer >= 85 && i_this->demo_timer - DELTA_TIME < 85)) {
                         i_this->demo_cam_eye = i_this->demo_cam_ctr;
                         i_this->demo_cam_eye.y += 100.0f + VREG_F(8);
                         i_this->demo_cam_eye.z += 900.0f + VREG_F(9);
@@ -5917,10 +5917,10 @@ static void demo_camera(e_rd_class* i_this) {
                     }
                 }
 
-                if (i_this->demo_timer == 220) {
+                if ((i_this->demo_timer >= 220 && i_this->demo_timer - DELTA_TIME < 220)) {
                     demo_set = true;
                 }
-            } else if (i_this->demo_timer == 140) {
+            } else if ((i_this->demo_timer >= 140 && i_this->demo_timer - DELTA_TIME < 140)) {
                 demo_set = true;
             }
             break;
@@ -5969,7 +5969,7 @@ static void demo_camera(e_rd_class* i_this) {
             cLib_addCalc2(&i_this->demo_cam_ctr.z, enemy->eyePos.z, 0.1f, 10.0f);
             cLib_addCalc2(&i_this->demo_cam_ctr.y, enemy->eyePos.y - 80.0f + 60.0f + TREG_F(5), 0.1f, 100.0f);
 
-            if (i_this->demo_timer == s16(100 + KREG_S(8))) {
+            if ((i_this->demo_timer >= s16(100 + KREG_S(8)) && i_this->demo_timer - DELTA_TIME < s16(100 + KREG_S(8)))) {
                 demo_set = true;
             }
             break;
@@ -6013,7 +6013,7 @@ static void demo_camera(e_rd_class* i_this) {
             daPy_getPlayerActorClass()->setPlayerPosAndAngle(&i_this->field_0x12f0, pla->shape_angle.y, 0);
 
             if (i_this->demo_mode != 19) {
-                if (i_this->demo_timer == 1) {
+                if ((i_this->demo_timer >= 1 && i_this->demo_timer - DELTA_TIME < 1)) {
                     Z2GetAudioMgr()->bgmStreamPrepare(0x2000055);
                     Z2GetAudioMgr()->bgmStreamPlay();
                 }
@@ -6021,7 +6021,7 @@ static void demo_camera(e_rd_class* i_this) {
                 cam_3d_morf(i_this, BREG_F(17) + 0.2f);
                 cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.1f, 1.0f, BREG_F(17) + 0.002f);
 
-                if (i_this->demo_timer == 70) {
+                if ((i_this->demo_timer >= 70 && i_this->demo_timer - DELTA_TIME < 70)) {
                     dComIfGs_onSwitch(75, fopAcM_GetRoomNo(enemy));
                 }
 
@@ -6030,8 +6030,8 @@ static void demo_camera(e_rd_class* i_this) {
                     daPy_getPlayerActorClass()->setPlayerPosAndAngle(&ato,0xE051, 0);
                 }
 
-                if (i_this->demo_timer == 120 || i_this->demo_timer == 130
-                    || i_this->demo_timer == 140 || i_this->demo_timer == 150) {
+                if ((i_this->demo_timer >= 120 && i_this->demo_timer - DELTA_TIME < 120) || (i_this->demo_timer >= 130 && i_this->demo_timer - DELTA_TIME < 130)
+                    || (i_this->demo_timer >= 140 && i_this->demo_timer - DELTA_TIME < 140) || (i_this->demo_timer >= 150 && i_this->demo_timer - DELTA_TIME < 150)) {
                     fpcM_Search(s_lv9dn_sub, i_this);
                 }
 
@@ -6041,7 +6041,7 @@ static void demo_camera(e_rd_class* i_this) {
                     cLib_addCalc2(&i_this->demo_cam_zoom, 45.0f, 0.05f, 0.5f);
                 }
 
-                if (i_this->demo_timer == 180) {
+                if ((i_this->demo_timer >= 180 && i_this->demo_timer - DELTA_TIME < 180)) {
                     i_this->demo_cam_target.set(-7241.0f, 4310.0f, 7269.0f);
                     i_this->demo_cam_way.set(-6913.0f, 4139.0f, 6948.0f);
                     cam_spd_set(i_this);
@@ -6058,15 +6058,15 @@ static void demo_camera(e_rd_class* i_this) {
             cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.15f, 1.0f, BREG_F(17) + 0.005f);
             cLib_addCalc2(&i_this->demo_cam_zoom, 55.0f, 0.1f, 0.5f);
 
-            if (i_this->demo_timer == 13) {
+            if ((i_this->demo_timer >= 13 && i_this->demo_timer - DELTA_TIME < 13)) {
                 fpcM_Search(s_lv9dn_sub2,i_this);
             }
 
-            if (i_this->demo_timer == 17 || i_this->demo_timer == 27 || i_this->demo_timer == 37 || i_this->demo_timer == 47) {
+            if ((i_this->demo_timer >= 17 && i_this->demo_timer - DELTA_TIME < 17) || (i_this->demo_timer >= 27 && i_this->demo_timer - DELTA_TIME < 27) || (i_this->demo_timer >= 37 && i_this->demo_timer - DELTA_TIME < 37) || (i_this->demo_timer >= 47 && i_this->demo_timer - DELTA_TIME < 47)) {
                 fpcM_Search(s_lv9dn_sub, i_this);
             }
 
-            if (i_this->demo_timer == 55) {
+            if ((i_this->demo_timer >= 55 && i_this->demo_timer - DELTA_TIME < 55)) {
                 i_this->demo_cam_ctr.set(-8330.0f, 4359.0f, 8449.0f);
                 i_this->demo_cam_eye.set(-8183.0f, 4264.0f, 7991.0f);
                 i_this->demo_cam_zoom = 55.0f;
@@ -6078,15 +6078,15 @@ static void demo_camera(e_rd_class* i_this) {
         case 24:
             i_this->field_0x9a4 = 1;
 
-            if (i_this->demo_timer == 20) {
+            if ((i_this->demo_timer >= 20 && i_this->demo_timer - DELTA_TIME < 20)) {
                 i_this->attack_range = 50000.0f;
             }
 
             if (i_this->demo_timer < 40) {
-                i_this->demo_cam_eye.y += 2.0f;
+                i_this->demo_cam_eye.y += 2.0f * DELTA_TIME;
             }
 
-            if (i_this->demo_timer == 40) {
+            if ((i_this->demo_timer >= 40 && i_this->demo_timer - DELTA_TIME < 40)) {
                 i_this->demo_cam_ctr.set(-8033.0f, 4259.0f, 8143.0f);
                 i_this->demo_cam_eye.set(-8337.0f, 4488.0f, 8451.0f);
             }
@@ -6095,7 +6095,7 @@ static void demo_camera(e_rd_class* i_this) {
                 cLib_addCalc2(&i_this->demo_cam_zoom, 30.0f, 0.05f, 0.5f);
             }
 
-            if (i_this->demo_timer == 110) {
+            if ((i_this->demo_timer >= 110 && i_this->demo_timer - DELTA_TIME < 110)) {
                 i_this->field_0x9a4 = 0;
                 i_this->demo_mode = 24;
                 i_this->demo_timer = 0;
@@ -6111,28 +6111,28 @@ static void demo_camera(e_rd_class* i_this) {
 
             if (i_this->demo_timer >= 4) {
                 i_this->blurRate = 200 + VREG_S(7);
-                bank = cM_scos(i_this->demo_timer * 0x500) * 2500.0f;
+                bank = cM_scos((int)(i_this->demo_timer * 0x500)) * 2500.0f;
                 i_this->demo_cam_morf = 0.03f + BREG_F(16);
                 cam_3d_morf(i_this, 0.5f + BREG_F(17));
 
-                if (i_this->demo_timer == 4) {
+                if ((i_this->demo_timer >= 4 && i_this->demo_timer - DELTA_TIME < 4)) {
                     fpcM_Search(s_lv9arrow_sub, i_this);
                 }
 
-                if (i_this->demo_timer == 10) {
+                if ((i_this->demo_timer >= 10 && i_this->demo_timer - DELTA_TIME < 10)) {
                     fpcM_Search(s_lv9dn_sub2, i_this);
                 }
 
-                if (i_this->demo_timer == 20) {
+                if ((i_this->demo_timer >= 20 && i_this->demo_timer - DELTA_TIME < 20)) {
                     daPy_getPlayerActorClass()->changeDemoMode(20, 1, 0, 0);
                     taka->mSound.startCreatureVoice(Z2SE_HAWK_V_REGI_DEMO_1, -1);
                 }
 
-                if (i_this->demo_timer == 41) {
+                if ((i_this->demo_timer >= 41 && i_this->demo_timer - DELTA_TIME < 41)) {
                     mDoGph_gInf_c::fadeOut(0.5f, g_blackColor);
                 }
 
-                if (i_this->demo_timer == 43) {
+                if ((i_this->demo_timer >= 43 && i_this->demo_timer - DELTA_TIME < 43)) {
                     i_this->demo_mode = 25;
                     i_this->demo_timer = 0;
                     Z2GetAudioMgr()->seStart(Z2SE_AL_FISHING_HIT, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
@@ -6142,7 +6142,7 @@ static void demo_camera(e_rd_class* i_this) {
             break;
 
         case 26:
-            if (i_this->demo_timer == 40) {
+            if ((i_this->demo_timer >= 40 && i_this->demo_timer - DELTA_TIME < 40)) {
                 mDoGph_gInf_c::fadeIn(0.5f, g_blackColor);
                 i_this->demo_cam_zoom = 55.0f;
                 i_this->demo_cam_ctr.set(-5197.0f, 1712.0f, 5039.0f);
@@ -6153,7 +6153,7 @@ static void demo_camera(e_rd_class* i_this) {
                 fpcM_Search(s_lv9arrow_sub2, i_this);
             }
 
-            if (i_this->demo_timer == 80) {
+            if ((i_this->demo_timer >= 80 && i_this->demo_timer - DELTA_TIME < 80)) {
                 i_this->demo_mode = 26;
                 i_this->demo_timer = 0;
                 daPy_getPlayerActorClass()->changeDemoMode(72, 3, 0, 0);
@@ -6164,7 +6164,7 @@ static void demo_camera(e_rd_class* i_this) {
             cam_3d_morf(i_this, BREG_F(17) + 0.2f);
             cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.5f, 1.0f, BREG_F(17) + 0.01f);
 
-            if (i_this->demo_timer == 55) {
+            if ((i_this->demo_timer >= 55 && i_this->demo_timer - DELTA_TIME < 55)) {
                 i_this->demo_cam_ctr.set(-5529.0f, 2457.0f, 5589.0f);
                 i_this->demo_cam_eye.set(-5232.0f, 2201.0f, 5295.0f);
                 i_this->demo_cam_target.set(-5580.0f, 2188.0f, 5640.0f);
@@ -6178,15 +6178,15 @@ static void demo_camera(e_rd_class* i_this) {
         case 28:
             fpcM_Search(s_lv9rd_sub3, i_this);
 
-            if (i_this->demo_timer == 40) {
+            if ((i_this->demo_timer >= 40 && i_this->demo_timer - DELTA_TIME < 40)) {
                 data_80519338 = 14;
                 fpcM_Search(s_lv9rd_sub2, i_this);
-            } else if (i_this->demo_timer == 60) {
+            } else if ((i_this->demo_timer >= 60 && i_this->demo_timer - DELTA_TIME < 60)) {
                 data_80519338 = 13;
                 fpcM_Search(s_lv9rd_sub2, i_this);
             }
 
-            if (i_this->demo_timer == 10 || i_this->demo_timer == 20 || i_this->demo_timer == 30 || i_this->demo_timer == 40) {
+            if ((i_this->demo_timer >= 10 && i_this->demo_timer - DELTA_TIME < 10) || (i_this->demo_timer >= 20 && i_this->demo_timer - DELTA_TIME < 20) || (i_this->demo_timer >= 30 && i_this->demo_timer - DELTA_TIME < 30) || (i_this->demo_timer >= 40 && i_this->demo_timer - DELTA_TIME < 40)) {
                 fpcM_Search(s_lv9dn_sub, i_this);
             }
 
@@ -6197,19 +6197,19 @@ static void demo_camera(e_rd_class* i_this) {
                 cam_3d_morf(i_this, BREG_F(17) + 0.2f);
                 cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.1f, 1.0f, BREG_F(17) + 0.01f);
 
-                if (i_this->demo_timer == 177) {
+                if ((i_this->demo_timer >= 177 && i_this->demo_timer - DELTA_TIME < 177)) {
                     ato.set(-5821.0f, 2000.0f, 5850.0f);
                     dBomb_c::createNormalBombExplode(&ato);
                     dComIfGs_onTmpBit((u16) dSv_event_tmp_flag_c::tempBitLabels[0x76]);
                 }
 
-                if (i_this->demo_timer == 180) {
+                if ((i_this->demo_timer >= 180 && i_this->demo_timer - DELTA_TIME < 180)) {
                     dComIfGp_getVibration().StartShock(8, 79, cXyz(0.0f, 1.0f, 0.0f));
                     fpcM_Search(s_lv9dn_sub3, i_this);
                 }
             }
 
-            if (i_this->demo_timer != 230) {
+            if (!(i_this->demo_timer >= 230 && i_this->demo_timer - DELTA_TIME < 230)) {
                 break;
             }
 
@@ -6220,7 +6220,7 @@ static void demo_camera(e_rd_class* i_this) {
             cam_spd_set(i_this);
             // fallthrough
         case 29:
-            if (i_this->demo_timer == 1) {
+            if ((i_this->demo_timer >= 1 && i_this->demo_timer - DELTA_TIME < 1)) {
                 pla->changeDemoMode(20, 0, 0, 0);
             }
 
@@ -6228,11 +6228,11 @@ static void demo_camera(e_rd_class* i_this) {
                 cam_3d_morf(i_this, BREG_F(17) + 0.2f);
                 cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.2f, 1.0f, BREG_F(17) + 0.01f);
 
-                if (i_this->demo_timer == 23) {
+                if ((i_this->demo_timer >= 23 && i_this->demo_timer - DELTA_TIME < 23)) {
                     taka->setResistanceDemo();
                 }
             } else {
-                if (i_this->demo_timer == 25) {
+                if ((i_this->demo_timer >= 25 && i_this->demo_timer - DELTA_TIME < 25)) {
                     i_this->demo_cam_morf = 0.0f;
                 }
 
@@ -6244,7 +6244,7 @@ static void demo_camera(e_rd_class* i_this) {
                 cLib_addCalc2(&i_this->demo_cam_morf, 1.0f, 1.0f, 0.03f);
 
                 if (i_this->demo_timer >= 55) {
-                    if (i_this->demo_timer == 110) {
+                    if ((i_this->demo_timer >= 110 && i_this->demo_timer - DELTA_TIME < 110)) {
                         taka->mSound.startCreatureVoice(Z2SE_HAWK_V_REGI_DEMO_2, -1);
                     }
 
@@ -6255,7 +6255,7 @@ static void demo_camera(e_rd_class* i_this) {
                     }
                 }
 
-                if (i_this->demo_timer == 205) {
+                if ((i_this->demo_timer >= 205 && i_this->demo_timer - DELTA_TIME < 205)) {
                     i_this->demo_mode = 29;
                     i_this->demo_timer = 0;
                     daPy_getPlayerActorClass()->changeDemoMode(1, 0, 0, 0);
@@ -6268,14 +6268,14 @@ static void demo_camera(e_rd_class* i_this) {
             i_this->demo_cam_eye.set(-3963.0f, 147.0f, 8094.0f);
             target = actor->current.pos;
 
-            if (i_this->demo_timer == 0) {
+            if ((i_this->demo_timer >= 0 && i_this->demo_timer - DELTA_TIME < 0)) {
                 i_this->demo_cam_ctr = target;
             } else {
                 cLib_addCalc2(&i_this->demo_cam_ctr.x, target.x, 0.2f, 100.0f);
                 cLib_addCalc2(&i_this->demo_cam_ctr.y, target.y, 0.2f, 100.0f);
                 cLib_addCalc2(&i_this->demo_cam_ctr.z, target.z, 0.2f, 100.0f);
 
-                if (i_this->demo_timer == 140) {
+                if ((i_this->demo_timer >= 140 && i_this->demo_timer - DELTA_TIME < 140)) {
                     i_this->demo_cam_target.set(-4080.0f, 134.0f, 8190.0f);
                     i_this->demo_cam_way = i_this->demo_cam_eye;
                     cam_spd_set(i_this);
@@ -6289,7 +6289,7 @@ static void demo_camera(e_rd_class* i_this) {
             cam_3d_morf(i_this, BREG_F(17) + 0.1f);
             cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.1f, 1.0f, BREG_F(17) + 0.002f);
 
-            if (i_this->demo_timer == 70) {
+            if ((i_this->demo_timer >= 70 && i_this->demo_timer - DELTA_TIME < 70)) {
                 i_this->demo_cam_ctr.set(-4527.0f, 143.0f, 8305.0f);
                 i_this->demo_cam_eye.set(-4676.0f, 161.0f, 8282.0f);
                 i_this->demo_cam_target.set(-4552.0f, 143.0f, 8461.0f);
@@ -6306,7 +6306,7 @@ static void demo_camera(e_rd_class* i_this) {
             cam_3d_morf(i_this, BREG_F(17) + 0.05f);
             cLib_addCalc2(&i_this->demo_cam_morf, BREG_F(16) + 0.05f, 1.0f, BREG_F(17) + 0.001f);
 
-            if (i_this->demo_timer == 70) {
+            if ((i_this->demo_timer >= 70 && i_this->demo_timer - DELTA_TIME < 70)) {
                 i_this->demo_mode = 32;
                 i_this->demo_timer = 0;
                 i_this->demo_cam_ctr.set(-5275.0f, 2327.0f, 5812.0f);
@@ -6316,7 +6316,7 @@ static void demo_camera(e_rd_class* i_this) {
             break;
 
         case 33:
-            if (i_this->demo_timer == 60) {
+            if ((i_this->demo_timer >= 60 && i_this->demo_timer - DELTA_TIME < 60)) {
                 i_this->demo_cam_ctr.set(-3906.0f, 42.0f, 8198.0f);
                 i_this->demo_cam_eye.set(-4274.0f, 272.0f, 7969.0f);
                 i_this->demo_mode = 33;
@@ -6327,11 +6327,11 @@ static void demo_camera(e_rd_class* i_this) {
             break;
 
         case 34:
-            if (i_this->demo_timer == 65) {
+            if ((i_this->demo_timer >= 65 && i_this->demo_timer - DELTA_TIME < 65)) {
                 daPy_getPlayerActorClass()->changeDemoMode(60, 1, 0, 0);
             }
 
-            if (i_this->demo_timer == 70) {
+            if ((i_this->demo_timer >= 70 && i_this->demo_timer - DELTA_TIME < 70)) {
                 i_this->demo_cam_ctr.set(-5712.0f, 2308.0f, 5828.0f);
                 i_this->demo_cam_eye.set(-5286.0f, 2104.0f, 5957.0f);
                 i_this->demo_cam_zoom = 45.0f;
@@ -6342,7 +6342,7 @@ static void demo_camera(e_rd_class* i_this) {
 
         case 35:
             cLib_addCalc2(&i_this->demo_cam_zoom, 40.0f, 0.05f, 0.02f);
-            if (i_this->demo_timer == 80) {
+            if ((i_this->demo_timer >= 80 && i_this->demo_timer - DELTA_TIME < 80)) {
                 i_this->demo_cam_ctr.set(-4712.0f, 870.0f, 7432.0f);
                 i_this->demo_cam_eye.set(-4852.0f, 1171.0f, 7072.0f);
                 i_this->demo_cam_zoom = 55.0f;
@@ -6354,7 +6354,7 @@ static void demo_camera(e_rd_class* i_this) {
             break;
 
         case 36:
-            if (i_this->demo_timer == 120) {
+            if ((i_this->demo_timer >= 120 && i_this->demo_timer - DELTA_TIME < 120)) {
                 demo_set = true;
                 int bitsw = (fopAcM_GetParam(enemy) & 0xFF000000) >> 24;
                 if (bitsw != 0xFF) {
@@ -6377,7 +6377,7 @@ static void demo_camera(e_rd_class* i_this) {
         center = i_this->demo_cam_ctr;
         eye = i_this->demo_cam_eye;
         cam->mCamera.Set(center, eye, bank, i_this->demo_cam_zoom);
-        i_this->demo_timer++;
+        i_this->demo_timer += DELTA_TIME;
     }
 }
 
@@ -6402,11 +6402,9 @@ static int daE_RD_Execute(e_rd_class* i_this) {
         return 1;
     }
 
-    if (S_find != 0) {
-        S_find--;
-    }
+    S_find = countDown(S_find);
 
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     if (i_this->actor_set == ACTOR_SET_NONE) {
         i_this->field_0x1297 = i_this->field_0x1298;
@@ -6419,43 +6417,25 @@ static int daE_RD_Execute(e_rd_class* i_this) {
         }
 
         if (cDmr_SkipInfo != 0) {
-            cDmr_SkipInfo--;
+            cDmr_SkipInfo = countDown(cDmr_SkipInfo);
         }
     }
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
-    if (i_this->damage_timer != 0) {
-        i_this->damage_timer--;
-    }
-
-    if (i_this->field_0xaf0 != 0) {
-        i_this->field_0xaf0--;
-    }
-
-    if (i_this->field_0x99a != 0) {
-        i_this->field_0x99a--;
-    }
-
-    if (i_this->attack_timer != 0) {
-        i_this->attack_timer--;
-    }
-
-    if (i_this->yagura_timer != 0) {
-        i_this->yagura_timer--;
-    }
+    i_this->damage_timer = countDown(i_this->damage_timer);
+    i_this->field_0xaf0 = countDown(i_this->field_0xaf0);
+    i_this->field_0x99a = countDown(i_this->field_0x99a);
+    i_this->attack_timer = countDown(i_this->attack_timer);
+    i_this->yagura_timer = countDown(i_this->yagura_timer);
 
     if (otoCheck(enemy, 1000.0f) || daPy_getPlayerActorClass()->checkWolfBark()) {
-        i_this->look_timer = cM_rndF(10.0f) + 10.0f;
+        i_this->look_timer = (s16)(cM_rndF(10.0f) + 10.0f);
     }
 
-    if (i_this->look_timer != 0) {
-        i_this->look_timer--;
-    }
+    i_this->look_timer = countDown(i_this->look_timer);
 
     i_this->arrow_draw = FALSE;
     i_this->field_0x9ad = 1;
@@ -6490,8 +6470,8 @@ static int daE_RD_Execute(e_rd_class* i_this) {
 
         if (!i_this->Bgc.ChkGroundHit()) {
             if (enemy->speed.y < -10.0f) {
-                i_this->field_0xaf2++;
-                if (i_this->field_0xaf2 == 20 && i_this->actor_set == ACTOR_SET_NONE) {
+                i_this->field_0xaf2 += DELTA_TIME;
+                if (i_this->field_0xaf2 >= 20 && i_this->field_0xaf2 - DELTA_TIME < 20 && i_this->actor_set == ACTOR_SET_NONE) {
                     i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_DEATH, -1);
                 }
             }
@@ -6538,15 +6518,15 @@ static int daE_RD_Execute(e_rd_class* i_this) {
         i_this->anm_p->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(enemy)));
         int frame = i_this->anm_p->getFrame();
 
-        if (i_this->anm == BCK_RD_RUN && (frame == 1 || frame == 10)) {
+        if (i_this->anm == BCK_RD_RUN && (i_this->anm_p->checkFrame(1.0f) || i_this->anm_p->checkFrame(10.0f))) {
             i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_RUNNING_BREATH, -1);
         }
 
-        if (i_this->anm == BCK_RD_KYORO2 && (frame == 5 || frame == 26)) {
+        if (i_this->anm == BCK_RD_KYORO2 && (i_this->anm_p->checkFrame(5.0f) || i_this->anm_p->checkFrame(26.0f))) {
             i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_RUNNING_BREATH, -1);
         }
 
-        if ((i_this->anm == BCK_RD_SHOOT_READY && frame == 10) || (i_this->anm == BCK_RD_RSHOOT_READY && frame == 5) || (i_this->anm == BCK_RD_ARMAMENT && frame == 10)) {
+        if ((i_this->anm == BCK_RD_SHOOT_READY && i_this->anm_p->checkFrame(10.0f)) || (i_this->anm == BCK_RD_RSHOOT_READY && i_this->anm_p->checkFrame(5.0f)) || (i_this->anm == BCK_RD_ARMAMENT && i_this->anm_p->checkFrame(10.0f))) {
             i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_READY_WEAPON, -1);
         }
 
@@ -6800,11 +6780,9 @@ static int daE_RD_Execute(e_rd_class* i_this) {
     if (i_this->weapon_type >= WEAPON_TYPE_BOW) {
         J3DModel* model = i_this->anm_p->getModel();
 
-        if (i_this->bow_shake_timer != 0) {
-            i_this->bow_shake_timer--;
-        }
+        i_this->bow_shake_timer = countDown(i_this->bow_shake_timer);
 
-        i_this->field_0x9a8 = i_this->bow_shake_timer * cM_ssin(i_this->bow_shake_timer * (TREG_S(9) + 0x7800)) * (TREG_F(5) + 100.0f);
+        i_this->field_0x9a8 = i_this->bow_shake_timer * cM_ssin((int)(i_this->bow_shake_timer * (TREG_S(9) + 0x7800))) * (TREG_F(5) + 100.0f);
 
         model = i_this->bow_anm->getModel();
         if (i_this->armament_flag == 0) {
@@ -6938,10 +6916,10 @@ static int daE_RD_Execute(e_rd_class* i_this) {
                     mae.set(0.0f, 0.0f, 0.0f);
                     MtxPosition(&mae, &i_this->part_pos[i]);
                 } else {
-                    i_this->part_pos[i] += i_this->part_spd[i];
-                    i_this->part_spd[i].y -= 3.0f;
-                    ANGLE_ADD(i_this->part_angle[i].y, 0x900);
-                    ANGLE_ADD(i_this->part_angle[i].x, 0xB00);
+                    i_this->part_pos[i] += i_this->part_spd[i] * DELTA_TIME;
+                    i_this->part_spd[i].y -= 3.0f * DELTA_TIME;
+                    ANGLE_ADD(i_this->part_angle[i].y, (int)(0x900 * DELTA_TIME));
+                    ANGLE_ADD(i_this->part_angle[i].x, (int)(0xB00 * DELTA_TIME));
 
                     mDoMtx_stack_c::transS(i_this->part_pos[i].x, i_this->part_pos[i].y, i_this->part_pos[i].z);
                     mDoMtx_stack_c::YrotM(i_this->part_angle[i].y);
@@ -6969,8 +6947,8 @@ static int daE_RD_Execute(e_rd_class* i_this) {
                 mae.set(0.0f, 0.0f, 0.0f);
                 MtxPosition(&mae, &i_this->horn_pos);
             } else {
-                i_this->horn_pos += i_this->horn_spd;
-                i_this->horn_spd.y -= 5.0f;
+                i_this->horn_pos += i_this->horn_spd * DELTA_TIME;
+                i_this->horn_spd.y -= 5.0f * DELTA_TIME;
                 MtxTrans(i_this->horn_pos.x, i_this->horn_pos.y, i_this->horn_pos.z, 0);
                 f32 scale = l_HIO.leader_size_ratio * ( l_HIO.model_size * enemy->scale.x);
                 MtxScale(scale, scale, scale, 1);
@@ -6979,8 +6957,8 @@ static int daE_RD_Execute(e_rd_class* i_this) {
                 cMtx_XrotM(*calc_mtx, 0x7FFF);
                 cMtx_ZrotM(*calc_mtx, i_this->horn_rot.z);
                 MtxTrans(-(BREG_F(5) + 80.0f), -(BREG_F(6) + 50.0f), -(BREG_F(7) + 0.0f), 1);
-                ANGLE_ADD(i_this->horn_rot.y, 0x200);
-                ANGLE_ADD(i_this->horn_rot.z, 0xF00);
+                ANGLE_ADD(i_this->horn_rot.y, (int)(0x200 * DELTA_TIME));
+                ANGLE_ADD(i_this->horn_rot.z, (int)(0xF00 * DELTA_TIME));
             }
 
             i_this->horn_anm->getModel()->setBaseTRMtx(*calc_mtx);
@@ -7557,7 +7535,7 @@ static cPhs_Step daE_RD_Create(fopAc_ac_c* actor) {
         i_this->at_sph.Set(at_sph_src);
         i_this->at_sph.SetStts(&i_this->Stts);
 
-        i_this->counter = instanceCount | (u16(cM_rndF(65535.0f)) & 0xFF00);
+        i_this->counter = (s16)(instanceCount | (u16(cM_rndF(65535.0f)) & 0xFF00));
         instanceCount++;
 
         i_this->sound.init(&actor->current.pos, &actor->eyePos, 3, 1);

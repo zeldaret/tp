@@ -79,7 +79,7 @@ static void action(e_cr_egg_class* a_this) {
         break;
     }
 
-    actor->current.angle.x += (s16)(actor->speedF * (700.0f + TREG_F(9)));
+    actor->current.angle.x += (s16)(actor->speedF * (700.0f + TREG_F(9)) * DELTA_TIME);
 
     cMtx_YrotS(*calc_mtx, actor->current.angle.y);
     mae.x = 0.0f;
@@ -88,8 +88,8 @@ static void action(e_cr_egg_class* a_this) {
     MtxPosition(&mae, &ato);
     actor->speed.x = ato.x;
     actor->speed.z = ato.z;
-    actor->current.pos += actor->speed;
-    actor->speed.y -= 3.0f;
+    actor->current.pos += actor->speed * DELTA_TIME;
+    actor->speed.y -= 3.0f * DELTA_TIME;
 
     actor->current.pos.y -= 20.0f;
     actor->old.pos.y -= 20.0f;
@@ -106,9 +106,7 @@ static int daE_CR_EGG_Execute(e_cr_egg_class* a_this) {
     a_this->lifetime++;
 
     for (int i = 0; i < 2; i++) {
-        if (a_this->timers[i] != 0) {
-            a_this->timers[i]--;
-        }
+        a_this->timers[i] = countDown(a_this->timers[i]);
     }
 
     if (a_this->field_0x656 != 0) {

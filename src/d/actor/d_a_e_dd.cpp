@@ -427,7 +427,7 @@ static void e_dd_wall(e_dd_class* i_this) {
                     MtxPosition(&sp40, &sp4c);
                     i_this->field_0x69c = cM_atan2s(sp4c.x, sp4c.z);
                     anm_init(i_this, BCK_DD_WALK, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-                    i_this->field_0x6aa[0] = cM_rndF(50.0f) + 50.0f;
+                    i_this->field_0x6aa[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                     i_this->field_0x68c = 1;
                 }
             }
@@ -440,7 +440,7 @@ static void e_dd_wall(e_dd_class* i_this) {
 
             if (i_this->field_0x6aa[0] == 0 && (frame == 7 || frame == 33)) {
                 i_this->field_0x68c = 0;
-                i_this->field_0x6aa[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->field_0x6aa[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 anm_init(i_this, BCK_DD_WAIT, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -478,7 +478,7 @@ static void e_dd_wall(e_dd_class* i_this) {
                 }
 
                 i_this->field_0x68c = 102;
-                i_this->field_0x6aa[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->field_0x6aa[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 anm_init(i_this, BCK_DD_WAIT, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -551,7 +551,7 @@ static void e_dd_normal(e_dd_class* i_this) {
 
                     i_this->field_0x69c = a_this->current.angle.y + sVar1;
                     anm_init(i_this, BCK_DD_WALK, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-                    i_this->field_0x6aa[0] = cM_rndF(100.0f) + 100.0f;
+                    i_this->field_0x6aa[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                     i_this->field_0x68c = 1;
                 }
             }
@@ -564,7 +564,7 @@ static void e_dd_normal(e_dd_class* i_this) {
 
             if ((i_this->field_0x6aa[0] == 0 && (frame == 7 || frame == 33)) || (i_this->field_0x6aa[1] == 0 && (way_bg_check(i_this, 200.0f) || i_this->field_0x6d0 != 0))) {
                 i_this->field_0x68c = 0;
-                i_this->field_0x6aa[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->field_0x6aa[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 anm_init(i_this, BCK_DD_WAIT, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -602,7 +602,7 @@ static void e_dd_normal(e_dd_class* i_this) {
                 }
 
                 i_this->field_0x68c = 102;
-                i_this->field_0x6aa[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->field_0x6aa[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 anm_init(i_this, BCK_DD_WAIT, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -865,11 +865,11 @@ static void e_dd_bombdamage(e_dd_class* i_this) {
             break;
 
         case 1:
-            if (frame == 50) {
+            if (i_this->mpModelMorf->checkFrame(50.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_DD_DIE_BOMB, 0, -1);
             }
 
-            if (frame == 65) {
+            if (i_this->mpModelMorf->checkFrame(65.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_CM_BODYFALL_M, 0, -1);
             }
 
@@ -1010,8 +1010,8 @@ static void e_dd_fall(e_dd_class* i_this) {
             break;
     }
 
-    a_this->current.pos.x += i_this->field_0x6dc.x;
-    a_this->current.pos.z += i_this->field_0x6dc.z;
+    a_this->current.pos.x += i_this->field_0x6dc.x * DELTA_TIME;
+    a_this->current.pos.z += i_this->field_0x6dc.z * DELTA_TIME;
 }
 
 static void e_dd_dead(e_dd_class* i_this) {
@@ -1059,7 +1059,7 @@ static void e_dd_arrowdamage(e_dd_class* i_this) {
             break;
 
         case 1:
-            if (frame == 91) {
+            if (i_this->mpModelMorf->checkFrame(91.0f)) {
                 fopAcM_seStartCurrent(a_this, Z2SE_CM_BODYFALL_S, 0);
             }
 
@@ -1191,7 +1191,7 @@ static void action(e_dd_class* i_this) {
         spa4.y = 0.0f;
         spa4.z = a_this->speedF * l_HIO.basic_size;
         MtxPosition(&spa4, &a_this->speed);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
     } else {
         cMtx_YrotS(*calc_mtx, a_this->current.angle.y);
         spa4.x = 0.0f;
@@ -1205,8 +1205,8 @@ static void action(e_dd_class* i_this) {
         MtxPosition(&spa4, &spb0);
         a_this->speed.x = spb0.x;
         a_this->speed.z = spb0.z;
-        a_this->current.pos += a_this->speed;
-        a_this->speed.y -= 5.0f;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
+        a_this->speed.y -= 5.0f * DELTA_TIME;
 
         if (a_this->speed.y < -100.0f) {
             a_this->speed.y = -100.0f;
@@ -1389,18 +1389,11 @@ static int daE_DD_Execute(e_dd_class* i_this) {
     i_this->field_0x688++;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x6aa[i] != 0) {
-            i_this->field_0x6aa[i]--;
-        }
+        i_this->field_0x6aa[i] = countDown(i_this->field_0x6aa[i]);
     }
 
-    if (i_this->field_0x6b2 != 0) {
-        i_this->field_0x6b2--;
-    }
-
-    if (i_this->field_0x6d3 != 0){
-        i_this->field_0x6d3--;
-    }
+    i_this->field_0x6b2 = countDown(i_this->field_0x6b2);
+    i_this->field_0x6d3 = countDown(i_this->field_0x6d3);
 
     i_this->field_0xa74[0].OnCoSPrmBit(0x40);
 
@@ -1490,7 +1483,7 @@ static int daE_DD_Execute(e_dd_class* i_this) {
         i_this->mFireSph.SetR(KREG_F(5) + 10.0f);
         dComIfG_Ccsp()->Set(&i_this->mFireSph);
 
-        i_this->field_0xe5c += 40.0f;
+        i_this->field_0xe5c += 40.0f * DELTA_TIME;
 
         if (i_this->field_0xe5c >= 250.0f) {
             i_this->field_0xe5c = 0.0f;

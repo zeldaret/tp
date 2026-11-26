@@ -445,11 +445,11 @@ static void core_start(b_ob_class* i_this) {
         int var_r4;
         if (i_this->mTimers[0] == 0) {
             if (i_this->field_0x4790 > 0) {
-                i_this->field_0x4798 += l_HIO.mCoreMoveSpeed;
+                i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * DELTA_TIME;
                 var_r4 = i_this->field_0x478c + i_this->field_0x4790;
-                a_this->current.angle.y += 0x200;
+                a_this->current.angle.y += (s16)(0x200 * DELTA_TIME);
             } else {
-                i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * 2.0f;
+                i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * 2.0f * DELTA_TIME;
                 var_r4 = i_this->field_0x478c + i_this->field_0x4790 + i_this->field_0x4790;
 
                 if (var_r4 < tentacle->field_0xca8) {
@@ -494,7 +494,7 @@ static void core_start(b_ob_class* i_this) {
         break;
     }
 
-    a_this->shape_angle.z += 0xA00;
+    a_this->shape_angle.z += (s16)(0xA00 * DELTA_TIME);
 }
 
 static void core_hand_move(b_ob_class* i_this) {
@@ -542,9 +542,9 @@ static void core_hand_move(b_ob_class* i_this) {
                 i_this->field_0x4790 = -1;
             }
 
-            i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * 2.0f;
+            i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * 2.0f * DELTA_TIME;
         } else {
-            i_this->field_0x4798 += l_HIO.mCoreMoveSpeed;
+            i_this->field_0x4798 += l_HIO.mCoreMoveSpeed * DELTA_TIME;
         }
 
         int var_r4;
@@ -589,7 +589,7 @@ static void core_hand_move(b_ob_class* i_this) {
         break;
     }
 
-    a_this->shape_angle.z += 0xA00;
+    a_this->shape_angle.z += (s16)(0xA00 * DELTA_TIME);
 }
 
 static int bf_ct;
@@ -636,7 +636,7 @@ static void bombfishset(b_ob_class* i_this) {
         i_this->mTimers[0] = 150;
         break;
     case 1:
-        if (i_this->mTimers[0] < 100 && !(i_this->mTimers[0] & 15)) {
+        if (i_this->mTimers[0] < 100 && crossedEvery(-i_this->mTimers[0], 16.0f)) {
             bf_ct = 0;
             fpcM_Search(s_bf_sub, i_this);
 
@@ -685,7 +685,7 @@ static void core_hook(b_ob_class* i_this) {
         i_this->mMode = 0;
     }
 
-    a_this->shape_angle.z += 0xA00;
+    a_this->shape_angle.z += (s16)(0xA00 * DELTA_TIME);
 }
 
 static int core_chance(b_ob_class* i_this) {
@@ -746,8 +746,8 @@ static int core_chance(b_ob_class* i_this) {
             var_f29 = 10000.0f;
         }
 
-        s16 sp58 = var_f30 * cM_ssin(i_this->field_0x4750 * 1000);
-        s16 sp50 = var_f30 * cM_ssin(i_this->field_0x4750 * 800) - var_f29;
+        s16 sp58 = var_f30 * cM_ssin((s16)(int)(i_this->field_0x4750 * 1000));
+        s16 sp50 = var_f30 * cM_ssin((s16)(int)(i_this->field_0x4750 * 800)) - var_f29;
 
         a_this->current.angle.y = sp58 + cM_atan2s(sp68.x, sp68.z);
         a_this->current.angle.x = sp50 - cM_atan2s(sp68.y, var_f31);
@@ -779,7 +779,7 @@ static int core_chance(b_ob_class* i_this) {
         break;
     }
 
-    a_this->shape_angle.z += 0xA00;
+    a_this->shape_angle.z += (s16)(0xA00 * DELTA_TIME);
     return var_r30;
 }
 
@@ -802,7 +802,7 @@ static void core_end(b_ob_class* i_this) {
         mDoAud_seStart(Z2SE_EN_OI_DEMO_APPEAR2, NULL, 0, 0);
         break;
     case 1:
-        if (frame == 100) {
+        if (i_this->mBodyParts[0].mpMorf->checkFrame(100.0f)) {
             dComIfGp_getVibration().StartQuake(3, 31, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -818,7 +818,7 @@ static void core_end(b_ob_class* i_this) {
         }
         break;
     case 2:
-        if (i_this->mTimers[0] == 60) {
+        if (reachedThisTick(i_this->mTimers[0], 60.0f)) {
             for (int i = 0; i < 8; i++) {
                 fopAc_ac_c* tentacle = fopAcM_SearchByID(i_this->mTentacleActorIDs[i]);
                 fopAcM_delete(tentacle);
@@ -828,7 +828,7 @@ static void core_end(b_ob_class* i_this) {
         if (i_this->mTimers[0] <= 50) {
             i_this->field_0x5ce4 = WREG_F(11) + 6.0f;
 
-            if (i_this->mTimers[0] == 50) {
+            if (reachedThisTick(i_this->mTimers[0], 50.0f)) {
                 dComIfGp_getVibration().StartQuake(4, 31, cXyz(0.0f, 1.0f, 0.0f));
             }
         }
@@ -947,8 +947,8 @@ static void core_action(b_ob_class* i_this) {
         a_this->speed.x = sp3C.x;
         a_this->speed.z = sp3C.z;
 
-        a_this->current.pos += a_this->speed;
-        a_this->speed.y -= (VREG_F(0) + 3.0f);
+        a_this->current.pos += a_this->speed * DELTA_TIME;
+        a_this->speed.y -= (VREG_F(0) + 3.0f) * DELTA_TIME;
 
         f32 temp_y_offset = VREG_F(11) + 20.0f;
         a_this->current.pos.y -= temp_y_offset;
@@ -965,11 +965,11 @@ static void core_action(b_ob_class* i_this) {
         sp30.y = 0.0f;
         sp30.z = a_this->speedF;
         MtxPosition(&sp30, &a_this->speed);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
     }
 
     if (play_move_sound) {
-        f32 dist_to_oldpos = (a_this->current.pos - a_this->old.pos).abs();
+        f32 dist_to_oldpos = DELTA_TIME > 0.0f ? (a_this->current.pos - a_this->old.pos).abs() / DELTA_TIME : 0.0f;
         i_this->mSound.startCreatureSoundLevel(Z2SE_EN_OI_CORE_MOVE, dist_to_oldpos, -1);
     }
 }
@@ -1164,7 +1164,7 @@ static int fish_normal(b_ob_class* i_this) {
             i_this->mTargetMovePos.x = a_this->home.pos.x + cM_rndFX(2000.0f);
             i_this->mTargetMovePos.y = a_this->home.pos.y + 1000.0f + cM_rndF(2000.0f);
             i_this->mTargetMovePos.z = a_this->home.pos.z + cM_rndFX(2000.0f);
-            i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
 
         sp64 = i_this->mTargetMovePos - a_this->current.pos;
@@ -1210,7 +1210,7 @@ static int fish_normal(b_ob_class* i_this) {
 
         if (!player_hang_on && i_this->field_0x47b4 >= 3 && pl_check(i_this, 5000.0f, 0x2000)) {
             i_this->mMode = 2;
-            i_this->mTimers[0] = cM_rndF(50.0f) + 200.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(50.0f) + 200.0f);
             i_this->field_0x47b4 = 0;
             i_this->field_0x476a = 0;
             i_this->mTimers[4] = 30;
@@ -1250,16 +1250,16 @@ static int fish_normal(b_ob_class* i_this) {
 
             if (dist_to_ground < l_HIO.mBodySize * (ZREG_F(8) + 1200.0f)) {
                 i_this->mMoveAngle.x = -0x2000;
-                i_this->mTimers[0] = cM_rndF(30.0f) + 30.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(30.0f) + 30.0f);
             } else {
                 i_this->mMoveAngle.x = -0x1000;
-                i_this->mTimers[0] = cM_rndF(10.0f) + 20.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 20.0f);
             }
         }
         break;
     case 10:
         ret = 1;
-        i_this->mMoveAngle.y += 0x200;
+        i_this->mMoveAngle.y += (s16)(0x200 * DELTA_TIME);
         i_this->field_0x476a = 0x200;
         i_this->mMoveAngle.x = -0x1000;
 
@@ -1285,17 +1285,17 @@ static int fish_normal(b_ob_class* i_this) {
 
     if (player_hang_on) {
         ret = 3;
-        i_this->mHangTimer++;
+        i_this->mHangTimer += DELTA_TIME;
 
-        if (i_this->mHangTimer == (JREG_S(5) + 210)) {
+        if (i_this->mHangTimer >= (JREG_S(5) + 210) && i_this->mHangTimer - DELTA_TIME < (JREG_S(5) + 210)) {
             i_this->field_0x47b0 = (JREG_S(3) + 35);
         }
 
-        if (i_this->mHangTimer == (JREG_S(6) + 230)) {
+        if (i_this->mHangTimer >= (JREG_S(6) + 230) && i_this->mHangTimer - DELTA_TIME < (JREG_S(6) + 230)) {
             player->setOctaIealWildHang();
         }
 
-        if (i_this->mHangTimer == (JREG_S(7) + 284)) {
+        if (i_this->mHangTimer >= (JREG_S(7) + 284) && i_this->mHangTimer - DELTA_TIME < (JREG_S(7) + 284)) {
             throw_player = true;
 
             if (i_this->mTimers[2] != 0) {
@@ -1332,7 +1332,7 @@ static int fish_normal(b_ob_class* i_this) {
         i_this->field_0x5d24[1] =
             dComIfGp_particle_set(i_this->field_0x5d24[1], dPa_RM(ID_ZI_S_OI_FISH_APP_B), &sp64, NULL, NULL);
 
-        if (i_this->mTimers[3] == 1) {
+        if (reachedThisTick(i_this->mTimers[3], 1.0f)) {
             dComIfGp_getVibration().StopQuake(31);
         }
     }
@@ -1512,7 +1512,7 @@ static int fish_end(b_ob_class* i_this) {
         cLib_addCalc2(&a_this->current.pos.z, (VREG_F(8) + 9128.0f) - 500.0f, 0.1f, 10.0f);
         speed_f = 0.0f;
 
-        i_this->field_0x4750--;
+        i_this->field_0x4750 = wrapAngle(i_this->field_0x4750 - DELTA_TIME);
         cLib_addCalcAngleS2(&a_this->current.angle.z, 0x4000, 0x20, 0x80);
         break;
     }
@@ -1532,8 +1532,8 @@ static int fish_end(b_ob_class* i_this) {
             temp_f2 = 12000.0f;
         }
 
-        angleY_offset = temp_f2 * cM_ssin(i_this->field_0x4750 * 1300);
-        angleX_offset = (temp_f2 / 2) * cM_ssin(i_this->field_0x4750 * 1100);
+        angleY_offset = temp_f2 * cM_ssin((s16)(int)(i_this->field_0x4750 * 1300));
+        angleX_offset = (temp_f2 / 2) * cM_ssin((s16)(int)(i_this->field_0x4750 * 1100));
     } else {
         angleX_max_step = 0x20;
     }
@@ -1580,6 +1580,8 @@ static void dmcalc(b_ob_class* i_this) {
     }
 
     MtxPosition(&sp2C, &sp14);
+    sp14 *= DELTA_TIME;
+    var_f28 *= DELTA_TIME;
     sp2C.x = 0.0f;
     sp2C.y = 0.0f;
     f32 temp_f30 = 1.0f;
@@ -1592,9 +1594,7 @@ static void dmcalc(b_ob_class* i_this) {
     i_this->mBodyParts[0].mAngle.z = i_this->field_0x47c4;
     part++;
 
-    if (i_this->field_0x5d08 != 0) {
-        i_this->field_0x5d08--;
-    }
+    i_this->field_0x5d08 = countDown(i_this->field_0x5d08);
 
     f32 var_f27 = (f32)i_this->field_0x5d08 * 0.6f;
 
@@ -1609,12 +1609,12 @@ static void dmcalc(b_ob_class* i_this) {
         // this block is almost certainly fake, but cant figure out a better way to fix instruction
         // order
         int var_r27 = i * (JREG_S(6) + 5000);
-        int temp_r3 = (JREG_S(4) + i_this->field_0x5d08 * (JREG_S(5) + 1200));
+        int temp_r3 = (int)(JREG_S(4) + i_this->field_0x5d08 * (JREG_S(5) + 1200));
         int temp_r0 = (temp_r3 + var_r27);
         temp_r0 = temp_r0;
 
-        f32 temp_f2 = var_f27 * cM_ssin(temp_r0 + 3000);
-        f32 temp_f3 = var_f26 * cM_ssin(JREG_S(7) + var_r27 + 3000);
+        f32 temp_f2 = var_f27 * cM_ssin(temp_r0 + 3000) * DELTA_TIME;
+        f32 temp_f3 = var_f26 * cM_ssin(JREG_S(7) + var_r27 + 3000) * DELTA_TIME;
 
         f32 temp_f4;
         if (i == (KREG_S(7) + 18)) {
@@ -1678,9 +1678,7 @@ static void fish_move(b_ob_class* i_this) {
             break;
         }
 
-        if (i_this->mAttnOffTimer != 0) {
-            i_this->mAttnOffTimer--;
-        }
+        i_this->mAttnOffTimer = countDown(i_this->mAttnOffTimer);
 
         if (attn_ON && i_this->mAttnOffTimer == 0) {
             fopAcM_OnStatus(a_this, 0);
@@ -1721,9 +1719,9 @@ static void fish_move(b_ob_class* i_this) {
 
         cLib_addCalc2(&i_this->field_0x47c0, temp_f1, 0.5f, 1.0f);
         cLib_addCalcAngleS2(&i_this->field_0x47bc, var_r17_2, 1, 20);
-        i_this->field_0x47ba += i_this->field_0x47bc;
+        i_this->field_0x47ba = wrapAngle(i_this->field_0x47ba + i_this->field_0x47bc * DELTA_TIME);
 
-        s16 temp_r16 = i_this->field_0x47c0 * (a_this->speedF * cM_ssin(i_this->field_0x47ba));
+        s16 temp_r16 = i_this->field_0x47c0 * (a_this->speedF * cM_ssin((s16)i_this->field_0x47ba));
         cMtx_YrotS(*calc_mtx, a_this->current.angle.y);
         cMtx_XrotM(*calc_mtx, a_this->current.angle.x);
         cMtx_YrotM(*calc_mtx, temp_r16);
@@ -1732,18 +1730,19 @@ static void fish_move(b_ob_class* i_this) {
         sp84.y = 0.0f;
         sp84.z = i_this->field_0x5d04 * (a_this->speedF * 0.6f * l_HIO.mBodySize);
         MtxPosition(&sp84, &a_this->speed);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
 
         i_this->mOISound.startCreatureSoundLevel(
             Z2SE_EN_OI_MOVE, i_this->field_0x5d04 * (a_this->speedF * 0.6f * l_HIO.mBodySize),
             dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
-        i_this->field_0x3b24[i_this->field_0x2320].z = temp_r16;
+        i_this->field_0x3b24[(int)i_this->field_0x2320].z = temp_r16;
         i_this->field_0x47c4 = temp_r16;
     }
 
-    i_this->field_0x2324[i_this->field_0x2320] = a_this->current.pos;
-    i_this->field_0x3b24[i_this->field_0x2320].y = a_this->current.angle.y;
-    i_this->field_0x3b24[i_this->field_0x2320].x = a_this->current.angle.x;
+    int trailHead = (int)i_this->field_0x2320;
+    i_this->field_0x2324[trailHead] = a_this->current.pos;
+    i_this->field_0x3b24[trailHead].y = a_this->current.angle.y;
+    i_this->field_0x3b24[trailHead].x = a_this->current.angle.x;
 
     ob_part_s* part = i_this->mBodyParts;
     int var_r22 = 0;
@@ -1765,27 +1764,40 @@ static void fish_move(b_ob_class* i_this) {
                 var_r17_2 = 0;
             } else {
                 if (i_this->field_0x47b0 == 100) {
-                    var_r17_2 = cM_ssin(i_this->field_0x47b0 * 3000) * JREG_F(15);
+                    var_r17_2 = cM_ssin((s16)(int)(i_this->field_0x47b0 * 3000)) * JREG_F(15);
                 } else {
                     var_r17_2 =
-                        i_this->field_0x47b0 * cM_ssin(i_this->field_0x4750 * 3000) * (JREG_F(12) + 170.0f);
-                    if (i_this->field_0x47b0 != 0) {
-                        i_this->field_0x47b0--;
-                    }
+                        i_this->field_0x47b0 * cM_ssin((s16)(int)(i_this->field_0x4750 * 3000)) * (JREG_F(12) + 170.0f);
+                    i_this->field_0x47b0 = countDown(i_this->field_0x47b0);
                 }
             }
 
             int sp48 = var_f31 * buf_p[i];
-            int temp_r4 = ((i_this->field_0x2320 - (s16)var_r22) - sp48) & 0x1FF;
-            part->mPos = i_this->field_0x2324[temp_r4];
             part->field_0x26 = part->mAngle.y + part->mAngle.z;
-            part->mAngle = i_this->field_0x3b24[temp_r4];
+            if (i == 0) {
+                part->mPos = i_this->field_0x2324[trailHead];
+                part->mAngle = i_this->field_0x3b24[trailHead];
+            } else {
+                f32 trailPos = i_this->field_0x2320 - (s16)var_r22 - sp48 - 1.0f + DELTA_TIME;
+                int trailIdx = (int)floorf(trailPos);
+                f32 trailFrac = trailPos - trailIdx;
+                int temp_r4 = trailIdx & 0x1FF;
+                int trailNext = (trailIdx + 1) & 0x1FF;
+                csXyz& angleFrom = i_this->field_0x3b24[temp_r4];
+                csXyz& angleTo = i_this->field_0x3b24[trailNext];
+                part->mPos = i_this->field_0x2324[temp_r4] + (i_this->field_0x2324[trailNext] - i_this->field_0x2324[temp_r4]) * trailFrac;
+                part->mAngle.x = angleFrom.x + (s16)((s16)(angleTo.x - angleFrom.x) * trailFrac);
+                part->mAngle.y = angleFrom.y + (s16)((s16)(angleTo.y - angleFrom.y) * trailFrac);
+                part->mAngle.z = angleFrom.z + (s16)((s16)(angleTo.z - angleFrom.z) * trailFrac);
+            }
             part->mSize = l_HIO.mBodySize * size_p[i];
             var_r25 = (s16)(part->field_0x26 - (part->mAngle.y + part->mAngle.z));
         } else {
             var_r17_2 = 0;
             var_r25 = (s16) - (part->field_0x26 - part->mAngle.y);
         }
+
+        var_r25 = DELTA_TIME > 0.0f ? (s16)(var_r25 / DELTA_TIME) : 0;
 
         mDoMtx_stack_c::transS(part->mPos.x, part->mPos.y, part->mPos.z);
         mDoMtx_stack_c::scaleM(part->mSize, part->mSize, part->mSize);
@@ -1804,10 +1816,10 @@ static void fish_move(b_ob_class* i_this) {
 
             for (int j = 0; j < 3; j++) {
                 i_this->field_0x47a4[j] =
-                    temp_f28 * cM_ssin(i_this->field_0x4750 * (YREG_S(1) + 1000) + (j * (YREG_S(2) + -12000)));
+                    temp_f28 * cM_ssin((s16)((int)(i_this->field_0x4750 * (YREG_S(1) + 1000)) + (j * (YREG_S(2) + -12000))));
             }
 
-            i_this->field_0x47aa = temp_f27 * cM_ssin(i_this->field_0x4750 * (YREG_S(2) + 1200));
+            i_this->field_0x47aa = temp_f27 * cM_ssin((s16)(int)(i_this->field_0x4750 * (YREG_S(2) + 1200)));
             cLib_addCalcAngleS2(&i_this->field_0x47ac, var_r25 * (VREG_S(3) + 4), 4, 0x400);
         }
 
@@ -1927,8 +1939,10 @@ static void fish_move(b_ob_class* i_this) {
     }
 
     if (moveSW) {
-        i_this->field_0x2320++;
-        i_this->field_0x2320 &= 0x1FF;
+        i_this->field_0x2320 += DELTA_TIME;
+        if (i_this->field_0x2320 >= 512.0f) {
+            i_this->field_0x2320 -= 512.0f;
+        }
     }
 
     f32 var_f31_2 = l_HIO.mBodySize * ((VREG_F(17) + 600.0f) * 0.6f);
@@ -1958,7 +1972,7 @@ static void fish_move(b_ob_class* i_this) {
     mDoMtx_stack_c::XrotM(temp_r15_2);
     mDoMtx_stack_c::YrotM(temp_r16_2);
 
-    i_this->field_0x4740 = cM_ssin(i_this->field_0x4750 * 1000) * 9.5f + 9.5f;
+    i_this->field_0x4740 = cM_ssin((s16)(int)(i_this->field_0x4750 * 1000)) * 9.5f + 9.5f;
     i_this->mpCoreMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
     i_this->mpCoreMorf->setFrame(i_this->field_0x4740);
     i_this->mpCoreMorf->modelCalc();
@@ -2106,7 +2120,7 @@ static void demo_camera(b_ob_class* i_this) {
         cLib_addCalc2(&i_this->mDemoCamEye.z, sp64.z, 0.1f, i_this->field_0x5cd0 * 200.0f);
         cLib_addCalc2(&i_this->field_0x5cd0, 1.0f, 1.0f, TREG_F(7) + 0.1f);
 
-        if (!(i_this->field_0x4750 & 15)) {
+        if (crossedEvery(i_this->field_0x4750, 16.0f)) {
             dComIfGp_getVibration().StartShock(4, 31, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -2186,10 +2200,10 @@ static void demo_camera(b_ob_class* i_this) {
         }
 
         if (i_this->mDemoActionTimer < 75) {
-            if (!(i_this->field_0x4750 & 7)) {
+            if (crossedEvery(i_this->field_0x4750, 8.0f)) {
                 dComIfGp_getVibration().StartShock(1, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
             }
-        } else if (i_this->mDemoActionTimer < 146 && !(i_this->field_0x4750 & 15)) {
+        } else if (i_this->mDemoActionTimer < 146 && crossedEvery(i_this->field_0x4750, 16.0f)) {
             dComIfGp_getVibration().StartShock(4, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -2200,16 +2214,16 @@ static void demo_camera(b_ob_class* i_this) {
                 i_this->mDemoAction = 100;
             }
 
-            if (i_this->mDemoActionTimer == 138) {
+            if (i_this->mDemoActionTimer >= 138 && i_this->mDemoActionTimer - DELTA_TIME < 138) {
                 daPy_getPlayerActorClass()->setThrowDamage(a_this->current.angle.y, 0.0f, 0.0f, 4,
                                                            1, 2);
                 daPy_getPlayerActorClass()->changeDemoMode(1, 0, 0, 0);
             }
         } else {
-            i_this->field_0x5cf8 += 0x300;
+            i_this->field_0x5cf8 += (s16)(0x300 * DELTA_TIME);
 
             if (i_this->mDemoActionTimer >= 15) {
-                if (i_this->mDemoActionTimer == 30) {
+                if (i_this->mDemoActionTimer >= 30 && i_this->mDemoActionTimer - DELTA_TIME < 30) {
                     anm_init(i_this, BCK_OI_SWALLOW, 2.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
                     i_this->mOISound.startCreatureVoice(Z2SE_EN_OI_V_SWALLOW, -1);
                 }
@@ -2269,7 +2283,7 @@ static void demo_camera(b_ob_class* i_this) {
         dComIfGs_onOneZoneSwitch(8, -1);
         /* fallthrough */
     case 21:
-        if (i_this->mDemoActionTimer == 290) {
+        if (i_this->mDemoActionTimer >= 290 && i_this->mDemoActionTimer - DELTA_TIME < 290) {
             i_this->mBlureRateTarget = 150;
             i_this->field_0x5dd8 = 2;
         }
@@ -2296,8 +2310,8 @@ static void demo_camera(b_ob_class* i_this) {
         sp88 = a_this->eyePos;
         sp88.y += i_this->field_0x5cd8;
 
-        if (!(i_this->mDemoActionTimer & 7) && (i_this->mDemoActionTimer >> 3) <= 13) {
-            i_this->mBodyParts[4 + (i_this->mDemoActionTimer >> 3)].field_0x3e = 1;
+        if (crossedEvery(i_this->mDemoActionTimer, 8.0f) && ((int)i_this->mDemoActionTimer >> 3) <= 13) {
+            i_this->mBodyParts[4 + ((int)i_this->mDemoActionTimer >> 3)].field_0x3e = 1;
         }
 
         if (i_this->mDemoActionTimer == 0) {
@@ -2316,7 +2330,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamEye.y, -16500.0f, 0.1f, BREG_F(9) + 2.0f);
         }
 
-        if (i_this->mDemoActionTimer != 430) {
+        if (!(i_this->mDemoActionTimer >= 430 && i_this->mDemoActionTimer - DELTA_TIME < 430)) {
             break;
         }
 
@@ -2335,7 +2349,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.z, sp88.z, 0.2f, 200.0f);
         }
 
-        if (i_this->mDemoActionTimer == 120) {
+        if (i_this->mDemoActionTimer >= 120 && i_this->mDemoActionTimer - DELTA_TIME < 120) {
             i_this->mDemoAction = 101;
             Z2GetAudioMgr()->bgmStart(Z2BGM_BOSS_OCTAEEL_1, 0, 0);
         }
@@ -2368,7 +2382,7 @@ static void demo_camera(b_ob_class* i_this) {
             player->setPlayerPosAndAngle(&sp64, 0x2A02, 0);
         }
 
-        if (i_this->mDemoActionTimer == 30) {
+        if (i_this->mDemoActionTimer >= 30 && i_this->mDemoActionTimer - DELTA_TIME < 30) {
             dComIfGp_getEvent()->startCheckSkipEdge(a_this);
         }
 
@@ -2393,7 +2407,7 @@ static void demo_camera(b_ob_class* i_this) {
 
         cLib_addCalc2(&i_this->field_0x5cd0, 1.0f, 1.0f, 0.05f);
 
-        if (i_this->mDemoActionTimer == 390) {
+        if (i_this->mDemoActionTimer >= 390 && i_this->mDemoActionTimer - DELTA_TIME < 390) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[1]);
             tentacle->mActionPhase = 1;
             dComIfGp_getVibration().StartQuake(2, 31, cXyz(0.0f, 1.0f, 0.0f));
@@ -2403,37 +2417,37 @@ static void demo_camera(b_ob_class* i_this) {
             i_this->field_0x5ce4 = WREG_F(12) + 3.0f;
         }
 
-        if (i_this->mDemoActionTimer == 410) {
+        if (i_this->mDemoActionTimer >= 410 && i_this->mDemoActionTimer - DELTA_TIME < 410) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[5]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 430) {
+        if (i_this->mDemoActionTimer >= 430 && i_this->mDemoActionTimer - DELTA_TIME < 430) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[3]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 445) {
+        if (i_this->mDemoActionTimer >= 445 && i_this->mDemoActionTimer - DELTA_TIME < 445) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[2]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 460) {
+        if (i_this->mDemoActionTimer >= 460 && i_this->mDemoActionTimer - DELTA_TIME < 460) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[6]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 470) {
+        if (i_this->mDemoActionTimer >= 470 && i_this->mDemoActionTimer - DELTA_TIME < 470) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[4]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 475) {
+        if (i_this->mDemoActionTimer >= 475 && i_this->mDemoActionTimer - DELTA_TIME < 475) {
             tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[7]);
             tentacle->mActionPhase = 1;
         }
 
-        if (i_this->mDemoActionTimer == 570) {
+        if (i_this->mDemoActionTimer >= 570 && i_this->mDemoActionTimer - DELTA_TIME < 570) {
             i_this->mDemoAction = 32;
             i_this->mDemoActionTimer = 0;
             i_this->mBodyParts[0].mpMorf->setPlaySpeed(1.0f);
@@ -2458,7 +2472,7 @@ static void demo_camera(b_ob_class* i_this) {
         break;
     case 32:
         if (i_this->mDemoActionTimer >= 30) {
-            if (i_this->mDemoActionTimer == 30) {
+            if (i_this->mDemoActionTimer >= 30 && i_this->mDemoActionTimer - DELTA_TIME < 30) {
                 i_this->mDemoCamCenterTarget.set(80.0f, -24093.0f, 160.0f);
                 i_this->mDemoCamEyeTarget.set(-447.0f, -22850.0f, -718.0f);
 
@@ -2483,7 +2497,7 @@ static void demo_camera(b_ob_class* i_this) {
             i_this->field_0x5ce4 = WREG_F(10) + 6.0f;
         }
 
-        if (i_this->mDemoActionTimer == 70) {
+        if (i_this->mDemoActionTimer >= 70 && i_this->mDemoActionTimer - DELTA_TIME < 70) {
             dComIfGp_getVibration().StopQuake(31);
             i_this->mBlureRateTarget = 0;
         }
@@ -2492,11 +2506,11 @@ static void demo_camera(b_ob_class* i_this) {
             anm_init(i_this, BCK_OI_WAIT, 0.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
 
-        if (i_this->mDemoActionTimer == 120) {
+        if (i_this->mDemoActionTimer >= 120 && i_this->mDemoActionTimer - DELTA_TIME < 120) {
             fopMsgM_messageSetDemo(1153);  // Twilit Aquatic MORPHEEL
         }
 
-        if (i_this->mDemoActionTimer == 200) {
+        if (i_this->mDemoActionTimer >= 200 && i_this->mDemoActionTimer - DELTA_TIME < 200) {
             i_this->mDemoAction = 100;
             for (int i = 0; i < 8; i++) {
                 tentacle = (b_oh_class*)fopAcM_SearchByID(i_this->mTentacleActorIDs[i]);
@@ -2539,7 +2553,7 @@ static void demo_camera(b_ob_class* i_this) {
             var_r27 = 1;
         }
 
-        if (i_this->mDemoAction == 43 && i_this->mDemoActionTimer == 60) {
+        if (i_this->mDemoAction == 43 && (i_this->mDemoActionTimer >= 60 && i_this->mDemoActionTimer - DELTA_TIME < 60)) {
             i_this->mDemoCamEye.set(4716.0f, -22925.0f, 1873.0f);
             i_this->mDemoAction = 44;
             i_this->mDemoActionTimer = 0;
@@ -2568,7 +2582,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.z, sp88.z, var_f31, 400.0f);
         }
 
-        if (i_this->mDemoAction != 44 || i_this->mDemoActionTimer != 120) {
+        if (i_this->mDemoAction != 44 || !(i_this->mDemoActionTimer >= 120 && i_this->mDemoActionTimer - DELTA_TIME < 120)) {
             break;
         }
 
@@ -2581,7 +2595,7 @@ static void demo_camera(b_ob_class* i_this) {
         /* fallthrough */
     case 45: {
         var_r27 = 1;
-        if (i_this->mDemoActionTimer != 80) {
+        if (!(i_this->mDemoActionTimer >= 80 && i_this->mDemoActionTimer - DELTA_TIME < 80)) {
             break;
         }
 
@@ -2612,8 +2626,8 @@ static void demo_camera(b_ob_class* i_this) {
         sp58.set(VREG_F(0) + -1225.0f, -24000.0f, VREG_F(1) + 8678.0f);
         player->setPlayerPosAndAngle(&sp58, VREG_S(1) + 10000, 0);
 
-        if (!(i_this->mDemoActionTimer & 7) && (i_this->mDemoActionTimer >> 3) <= 13) {
-            i_this->mBodyParts[(i_this->mDemoActionTimer >> 3) + 4].field_0x3e = 0;
+        if (crossedEvery(i_this->mDemoActionTimer, 8.0f) && ((int)i_this->mDemoActionTimer >> 3) <= 13) {
+            i_this->mBodyParts[((int)i_this->mDemoActionTimer >> 3) + 4].field_0x3e = 0;
         }
 
         if (i_this->mDemoActionTimer > 0) {
@@ -2621,7 +2635,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5cd0, BREG_F(18) + 0.002f, 1.0f, BREG_F(19) + 0.0001f);
         }
 
-        if (i_this->mDemoActionTimer != 400) {
+        if (!(i_this->mDemoActionTimer >= 400 && i_this->mDemoActionTimer - DELTA_TIME < 400)) {
             break;
         }
 
@@ -2635,7 +2649,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5d14, TREG_F(11) + -20.0f, 1.0f, TREG_F(12) + 0.25f);
         }
 
-        if (i_this->mDemoActionTimer == 50) {
+        if (i_this->mDemoActionTimer >= 50 && i_this->mDemoActionTimer - DELTA_TIME < 50) {
             i_this->mHideCore = true;
             dComIfGp_particle_set(dPa_RM(ID_ZI_S_FM_ENDDEMO_CORECRASH_A), &a_this->eyePos, NULL, NULL);
             fopAcM_createDisappear(a_this, &a_this->eyePos, 15, 0, 0xFF);
@@ -2650,7 +2664,7 @@ static void demo_camera(b_ob_class* i_this) {
             dComIfGp_getVibration().StartShock(5, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
 
-        if (i_this->mDemoActionTimer == 100) {
+        if (i_this->mDemoActionTimer >= 100 && i_this->mDemoActionTimer - DELTA_TIME < 100) {
             i_this->mDemoCamCenter.set(-2785.0f, -22626.0f, 7614.0f);
             i_this->mDemoCamEye.set(-3295.0f, -22459.0f, 7307.0f);
             i_this->mDemoCamCenterTarget.set(-2933.0f, -22626.0f, 6829.0f);
@@ -2673,8 +2687,8 @@ static void demo_camera(b_ob_class* i_this) {
             i_this->field_0x5cd0 = 0.02f;
             cam_3d_morf(i_this, BREG_F(17) + 0.1f);
 
-            if (!(i_this->mDemoActionTimer & 3)) {
-                int idx = ((i_this->mDemoActionTimer - 60) >> 2);
+            if (crossedEvery(i_this->mDemoActionTimer, 4.0f)) {
+                int idx = (((int)i_this->mDemoActionTimer - 60) >> 2);
                 if (idx < 19) {
                     i_this->mBodyParts[idx].mHide = true;
 
@@ -2708,7 +2722,7 @@ static void demo_camera(b_ob_class* i_this) {
             }
         }
 
-        if (i_this->mDemoActionTimer == 180) {
+        if (i_this->mDemoActionTimer >= 180 && i_this->mDemoActionTimer - DELTA_TIME < 180) {
             i_this->mDemoAction = 49;
             i_this->mDemoActionTimer = 0;
 
@@ -2742,7 +2756,7 @@ static void demo_camera(b_ob_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5cd0, 1.0f, 1.0f, 0.05f);
         }
 
-        if (i_this->mDemoActionTimer == 100) {
+        if (i_this->mDemoActionTimer >= 100 && i_this->mDemoActionTimer - DELTA_TIME < 100) {
             cMtx_YrotS(*calc_mtx, player->shape_angle.y);
             sp58.set(0.0f, JREG_F(8) + 300.0f, JREG_F(9) + 100.0f);
             MtxPosition(&sp58, &sp64);
@@ -2752,7 +2766,7 @@ static void demo_camera(b_ob_class* i_this) {
             fopAcM_create(fpcNm_OBJ_YSTONE_e, 0, &sp64, fopAcM_GetRoomNo(a_this), NULL, NULL, -1);
         }
 
-        if (i_this->mDemoActionTimer == 120) {
+        if (i_this->mDemoActionTimer >= 120 && i_this->mDemoActionTimer - DELTA_TIME < 120) {
             obj_ystone_class* ystone = (obj_ystone_class*)fopAcM_SearchByName(fpcNm_OBJ_YSTONE_e);
             if (ystone != NULL) {
                 ystone->field_0x59b = 0;
@@ -2761,7 +2775,7 @@ static void demo_camera(b_ob_class* i_this) {
 
         if (i_this->mDemoActionTimer >= 180) {
             i_this->mDemoCamFovy = 45.0f;
-            if (i_this->mDemoActionTimer == 180) {
+            if (i_this->mDemoActionTimer >= 180 && i_this->mDemoActionTimer - DELTA_TIME < 180) {
                 i_this->field_0x5cd8 = JREG_F(8) + 300.0f;
             }
 
@@ -2787,13 +2801,13 @@ static void demo_camera(b_ob_class* i_this) {
                 ystone->setCurrentPos(sp64);
             }
 
-            if (i_this->mDemoActionTimer == 279) {
+            if (i_this->mDemoActionTimer >= 279 && i_this->mDemoActionTimer - DELTA_TIME < 279) {
                 cXyz spAC(-1520.0f, -23960.0f, 7100.0f);
                 csXyz sp184(0, 0, 0);
                 fopAcM_createWarpHole(&spAC, &sp184, fopAcM_GetRoomNo(a_this), 0, 1, 2);
             }
 
-            if (i_this->mDemoActionTimer == 290) {
+            if (i_this->mDemoActionTimer >= 290 && i_this->mDemoActionTimer - DELTA_TIME < 290) {
                 i_this->mDemoAction = 100;
                 dComIfGs_onStageBossEnemy();
                 dComIfGs_onSwitch(a_this->home.angle.z & 0xFF, fopAcM_GetRoomNo(a_this));
@@ -2837,7 +2851,7 @@ static void demo_camera(b_ob_class* i_this) {
         sp58.z = 0.0;
         mDoMtx_stack_c::multVec(&sp58, &i_this->field_0x5cec);
 
-        i_this->field_0x5cf8 += 0x1000;
+        i_this->field_0x5cf8 += (s16)(0x1000 * DELTA_TIME);
         cLib_addCalc0(&i_this->field_0x5d00, 1.0f, i_this->field_0x5cfc);
         cLib_addCalc2(&i_this->field_0x5cfc, 100.0f, 1.0f, 5.0f);
 
@@ -2948,8 +2962,8 @@ static void demo_camera(b_ob_class* i_this) {
 
         s16 cam_bank = 0;
         if (i_this->field_0x5ce4 > 0.0f) {
-            int sp38 = i_this->field_0x5ce4 * cM_ssin(i_this->mDemoActionTimer * 0x1B00) * 25.0f;
-            int sp40 = i_this->field_0x5ce4 * cM_ssin(i_this->mDemoActionTimer * 0x1900) * 25.0f;
+            int sp38 = i_this->field_0x5ce4 * cM_ssin((s16)(int)(i_this->mDemoActionTimer * 0x1B00)) * 25.0f;
+            int sp40 = i_this->field_0x5ce4 * cM_ssin((s16)(int)(i_this->mDemoActionTimer * 0x1900)) * 25.0f;
             sp58 = cam_center - cam_eye;
 
             s16 temp_r5 = sp38 + cM_atan2s(sp58.x, sp58.z);
@@ -2964,13 +2978,13 @@ static void demo_camera(b_ob_class* i_this) {
             cam_center += cam_eye;
 
             cam_bank = (BREG_F(4) + 30.0f) *
-                      (i_this->field_0x5ce4 * cM_scos(i_this->mDemoActionTimer * 0x1E00));
+                      (i_this->field_0x5ce4 * cM_scos((s16)(int)(i_this->mDemoActionTimer * 0x1E00)));
             cLib_addCalc0(&i_this->field_0x5ce4, 1.0f, BREG_F(5) + 0.5f);
         }
 
         camera->mCamera.Set(cam_center, cam_eye, cam_bank, i_this->mDemoCamFovy);
 
-        i_this->mDemoActionTimer++;
+        i_this->mDemoActionTimer += DELTA_TIME;
         i_this->field_0x4794 = 90;
         cLib_addCalcAngleS2(&i_this->mBlureRate, i_this->mBlureRateTarget, 1, 8);
 
@@ -3012,26 +3026,20 @@ static int daB_OB_Execute(b_ob_class* i_this) {
     cXyz sp7C;
 
     if (cDmr_SkipInfo != 0) {
-        cDmr_SkipInfo--;
+        cDmr_SkipInfo = countDown(cDmr_SkipInfo);
     }
 
-    i_this->field_0x4750++;
+    i_this->field_0x4750 = wrapAngle(i_this->field_0x4750 + DELTA_TIME);
     i_this->mYAngleToPlayer = fopAcM_searchPlayerAngleY(a_this);
     i_this->mXAngleToPlayer = -fopAcM_searchPlayerAngleX(a_this);
 
     for (int i = 0; i < 6; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mHitIFrameTimer != 0) {
-        i_this->mHitIFrameTimer--;
-    }
+    i_this->mHitIFrameTimer = countDown(i_this->mHitIFrameTimer);
 
-    if (i_this->field_0x4794 != 0) {
-        i_this->field_0x4794--;
-    }
+    i_this->field_0x4794 = countDown(i_this->field_0x4794);
 
     if (i_this->mFishBattleMode != 0) {
         i_this->attention_info.distances[fopAc_attn_BATTLE_e] = 60;
@@ -3058,9 +3066,9 @@ static int daB_OB_Execute(b_ob_class* i_this) {
         }
 
         if (!dComIfGs_isOneZoneSwitch(9, -1) && !dComIfGp_event_runCheck()) {
-            i_this->mZoneSwTimer++;
+            i_this->mZoneSwTimer += DELTA_TIME;
 
-            if (i_this->mZoneSwTimer == 600) {
+            if (i_this->mZoneSwTimer >= 600 && i_this->mZoneSwTimer - DELTA_TIME < 600) {
                 dComIfGs_onOneZoneSwitch(11, -1);
             }
         }
@@ -3070,10 +3078,10 @@ static int daB_OB_Execute(b_ob_class* i_this) {
         if (i_this->mAction == OB_ACTION_CORE_START) {
             if (player->current.pos.y > -11000.0f) {
                 if (!dComIfGp_event_runCheck()) {
-                    i_this->mZoneSwTimer++;
+                    i_this->mZoneSwTimer += DELTA_TIME;
                 }
 
-                if (i_this->mZoneSwTimer == 300) {
+                if (i_this->mZoneSwTimer >= 300 && i_this->mZoneSwTimer - DELTA_TIME < 300) {
                     dComIfGs_onOneZoneSwitch(4, -1);
                 }
             } else {
@@ -3085,9 +3093,9 @@ static int daB_OB_Execute(b_ob_class* i_this) {
                 i_this->mZoneSwTimer = 0;
             } else {
                 dComIfGs_offOneZoneSwitch(6, -1);
-                i_this->mZoneSwTimer++;
+                i_this->mZoneSwTimer += DELTA_TIME;
 
-                if (i_this->mZoneSwTimer == 600) {
+                if (i_this->mZoneSwTimer >= 600 && i_this->mZoneSwTimer - DELTA_TIME < 600) {
                     dComIfGs_onOneZoneSwitch(10, -1);
                 }
             }
@@ -3111,7 +3119,7 @@ static int daB_OB_Execute(b_ob_class* i_this) {
         mDoMtx_stack_c::scaleM(0.9f, 1.1f, 0.9f);
         mDoMtx_stack_c::ZrotM(-a_this->shape_angle.z);
 
-        i_this->field_0x4740 = cM_ssin(i_this->field_0x4750 * 1000) * 9.5f + 9.5f;
+        i_this->field_0x4740 = cM_ssin((s16)(int)(i_this->field_0x4750 * 1000)) * 9.5f + 9.5f;
         i_this->mpCoreMorf->setFrame(i_this->field_0x4740);
         i_this->mpCoreMorf->modelCalc();
 
@@ -3222,7 +3230,7 @@ static int daB_OB_Execute(b_ob_class* i_this) {
     cLib_addCalc2(&i_this->mColsetBlend, blend_target, 1.0f, 0.05f);
 
     if (i_this->field_0x5d18 != 0) {
-        i_this->field_0x5d18--;
+        i_this->field_0x5d18 = countDown(i_this->field_0x5d18);
         i_this->field_0x5d38 =
             dComIfGp_particle_set(i_this->field_0x5d38, dPa_RM(ID_ZI_S_OI_FISH_CORESASHI_A), &a_this->current.pos, NULL, NULL);
 
@@ -3257,7 +3265,7 @@ static int daB_OB_Execute(b_ob_class* i_this) {
                 sp70 = i_this->field_0x5be4[5 + i] - sp70;
 
                 i_this->mOISound.startTentacleSoundLevel(
-                    Z2SE_EN_OI_TENT_MOVE, i, sp70.abs(), 0,
+                    Z2SE_EN_OI_TENT_MOVE, i, DELTA_TIME > 0.0f ? sp70.abs() / DELTA_TIME : 0.0f, 0,
                     dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
             }
         }

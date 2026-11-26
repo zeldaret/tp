@@ -574,7 +574,7 @@ static void e_dn_stay(e_dn_class* i_this) {
                     i_this->mode = 2;
                 }
 
-                i_this->timer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
                 i_this->find_pos = sound->position;
             }
             break;
@@ -590,7 +590,7 @@ static void e_dn_stay(e_dn_class* i_this) {
         case 3:
             if (i_this->anm_p->isStop()) {
                 if (other_bg_check2(i_this, &i_this->find_pos)) {
-                    i_this->timer[0] = cM_rndF(10.0f) + 20.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(10.0f) + 20.0f);
                     i_this->mode = 4;
                 } else {
                     i_this->action = ACTION_OTOREAC;
@@ -602,7 +602,7 @@ static void e_dn_stay(e_dn_class* i_this) {
         case 4:
             if (i_this->timer[0] == 0) {
                 i_this->mode = 10;
-                i_this->timer[0] = cM_rndF(10.0f) + 30.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 30.0f);
                 anm_init(i_this, ANM_WAIT_03, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.5f);
             }
             break;
@@ -617,7 +617,7 @@ static void e_dn_stay(e_dn_class* i_this) {
 
         case 6:
             if (i_this->anm_p->isStop()) {
-                i_this->timer[0] = cM_rndF(10.0f) + 20.0f;
+                i_this->timer[0] = (s16)(cM_rndF(10.0f) + 20.0f);
                 i_this->mode = 7;
             }
             break;
@@ -625,7 +625,7 @@ static void e_dn_stay(e_dn_class* i_this) {
         case 7:
             if (i_this->timer[0] == 0) {
                 i_this->mode = 10;
-                i_this->timer[0] = cM_rndF(40.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(40.0f) + 50.0f);
                 anm_init(i_this, ANM_WAIT_04, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.3f);
                 i_this->anm_p->setFrame(cM_rndF(75.0f));
             }
@@ -643,7 +643,7 @@ static void e_dn_stay(e_dn_class* i_this) {
             }
     }
 
-    if ((i_this->frame_counter & 15) == 0) { // Every 16 frames
+    if (crossedEvery(i_this->frame_counter, 16.0f)) { // Every 16 frames
         if (pl_check(i_this, i_this->pl_range, 0x4000) != 0) { // 90°
             i_this->action = ACTION_FIGHT_RUN;
             i_this->mode = -10;
@@ -664,7 +664,7 @@ static void e_dn_otoreac(e_dn_class* i_this) {
     switch (i_this->mode) {
         case 0:
             anm_init(i_this, ANM_WAIT_01, 10.0f, J3DFrameCtrl::EMode_LOOP, cM_rndF(0.2f) + 1.5f);
-            i_this->timer[0] = cM_rndF(10.0f) + 20.0f;
+            i_this->timer[0] = (s16)(cM_rndF(10.0f) + 20.0f);
             i_this->mode = 1;
             // fallthrough
         case 1:
@@ -676,8 +676,8 @@ static void e_dn_otoreac(e_dn_class* i_this) {
 
         case 2:
             dash_speed = l_HIO.dash_speed;
-            if ((i_this->frame_counter & 3) == 0) { // Every 4 frames
-                if ((i_this->frame_counter & 4) != 0) { // Every 5 frames
+            if (crossedEvery(i_this->frame_counter, 4.0f)) { // Every 4 frames
+                if (((int)floorf(i_this->frame_counter) & 4) != 0) { // Every 5 frames
                     i_this->set_smoke_flag = 1;
                 } else {
                     i_this->set_smoke_flag = 2;
@@ -689,7 +689,7 @@ static void e_dn_otoreac(e_dn_class* i_this) {
             if (work.abs() < 250.0f || i_this->objacch.ChkWallHit() != 0) {
                 i_this->action = ACTION_NORMAL;
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 anm_init(i_this, ANM_WAIT_03, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -698,7 +698,7 @@ static void e_dn_otoreac(e_dn_class* i_this) {
     }
 
     cLib_addCalc2(&actor->speedF, dash_speed, 1.0f, 5.0f);
-    if ((i_this->frame_counter & 15) == 0) { // Every 16 frames
+    if (crossedEvery(i_this->frame_counter, 16.0f)) { // Every 16 frames
         if (pl_check(i_this, i_this->pl_range, 0x4000) != 0) { // 90°
             i_this->action = ACTION_FIGHT_RUN;
             i_this->mode = -10;
@@ -741,7 +741,7 @@ static void e_dn_bomb_action(e_dn_class* i_this) {
         case 2:
             i_this->mode = 3;
             anm_init(i_this, ANM_WAIT_01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->timer[1] = cM_rndF(10.0f) + 10.0f;
+            i_this->timer[1] = (s16)(cM_rndF(10.0f) + 10.0f);
             // fallthrough
         case 3:
             if (i_this->timer[1] == 0 && bomb->speedF < 0.1f) {
@@ -807,7 +807,7 @@ static void e_dn_bomb_action(e_dn_class* i_this) {
                 cLib_addCalc2(&bomb->current.pos.x, bomb_pos_target.x, 1.0f, 15.0f);
                 cLib_addCalc2(&bomb->current.pos.z, bomb_pos_target.z, 1.0f, 15.0f);
 
-                if (i_this->timer[0] == 10) {
+                if (reachedThisTick(i_this->timer[0], 10.0f)) {
                     bomb->speedF = 30.0f;
                     bomb->speed.y = 30.0f;
                     bomb->current.angle.y = actor->shape_angle.y;
@@ -858,7 +858,7 @@ static void e_dn_normal(e_dn_class* i_this) {
                 i_this->cur_angle_y_target = actor->current.angle.y + angle;
                 anm_init(i_this, ANM_WALK, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
                 i_this->mode = 3;
-                i_this->timer[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             } else {
                 search_angle = 0x7000; // 157.5°
             }
@@ -877,6 +877,7 @@ static void e_dn_normal(e_dn_class* i_this) {
 
             /* Calculate how much the actor turned */
             angle -= actor->current.angle.y;
+            angle = DELTA_TIME > 0.0f ? (s16)(angle / DELTA_TIME) : 0;
             /* Scale turn strength */
             ANGLE_MULT(angle, YREG_S(5) + 2);
 
@@ -893,7 +894,7 @@ static void e_dn_normal(e_dn_class* i_this) {
             if (i_this->timer[0] == 0 ||
                 (i_this->timer[1] == 0 && (fopAcM_wayBgCheck(actor, 200.0f, 50.0f) || move_gake_check(i_this, 200.0f, 0)))) {
                 i_this->mode = 2;
-                i_this->timer[0] = cM_rndF(100.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(100.0f) + 50.0f);
                 anm_init(i_this, ANM_WAIT_03, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -902,7 +903,7 @@ static void e_dn_normal(e_dn_class* i_this) {
     cLib_addCalc2(&actor->speedF, movement_speed, 1.0f, 3.0f);
     BOOL oto_check = fopAcM_otoCheck(actor, 2000.0f) | daPy_getPlayerActorClass()->checkWolfBark();
     /* Run the following checks every 16 frames or immediately if the above sound check is true */
-    if ((i_this->frame_counter & 15) == 0 || oto_check) {
+    if (crossedEvery(i_this->frame_counter, 16.0f) || oto_check) {
         if (oto_check || pl_check(i_this, i_this->pl_range, search_angle) != 0) {
             i_this->action = ACTION_FIGHT_RUN;
             i_this->mode = -10;
@@ -1071,7 +1072,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
     switch (i_this->mode) {
         case -10:
             anm_init(i_this, ANM_WAIT_01, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->timer[1] = cM_rndF(10.0f) + 15.0f;
+            i_this->timer[1] = (s16)(cM_rndF(10.0f) + 15.0f);
             i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_FIND, -1);
             i_this->mode = -9;
             break;
@@ -1090,8 +1091,8 @@ static void e_dn_fight_run(e_dn_class* i_this) {
             // fallthrough
         case 1:
             fVar1 = l_HIO.dash_speed;
-            if ((i_this->frame_counter & 3) == 0) { // Every 4 frames
-                if ((i_this->frame_counter & 4) != 0) { // Every 5 frames
+            if (crossedEvery(i_this->frame_counter, 4.0f)) { // Every 4 frames
+                if (((int)floorf(i_this->frame_counter) & 4) != 0) { // Every 5 frames
                     i_this->set_smoke_flag = 1;
                 } else {
                     i_this->set_smoke_flag = 2;
@@ -1099,11 +1100,11 @@ static void e_dn_fight_run(e_dn_class* i_this) {
             }
 
             if (i_this->objacch.ChkWallHit() != 0 && !fopAcM_wayBgCheck(actor, 200.0f, 120.0f)) {
-                i_this->unk_counter_1++;
+                i_this->unk_counter_1 += DELTA_TIME;
             } else if (i_this->pl_dir < l_HIO.battle_init_range) {
                 anm_init(i_this, ANM_WAIT_02, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
                 i_this->mode = 2;
-                i_this->timer[2] = JREG_F(1) + (cM_rndF(30.0f) + 30.0f);
+                i_this->timer[2] = (s16)(JREG_F(1) + (cM_rndF(30.0f) + 30.0f));
             }
 
             if (i_this->unk_counter_1 > 20) {
@@ -1123,7 +1124,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
 
         case 2:
             i_this->snap_angle_y_flag = 1;
-            if (frame == 7 || frame == 21) {
+            if (i_this->anm_p->checkFrame(7.0f) || i_this->anm_p->checkFrame(21.0f)) {
                 actor->speed.y = XREG_F(4) + 10.0f;
                 if (i_this->pl_dir > (l_HIO.battle_init_range + 250.0f)) {
                     i_this->mode = 0;
@@ -1143,7 +1144,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
                 i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_BREATH, -1);
             }
 
-            if (frame == 13 || frame == 27) {
+            if (i_this->anm_p->checkFrame(13.0f) || i_this->anm_p->checkFrame(27.0f)) {
                 actor->speedF = 0.0f;
                 i_this->set_smoke_flag = 3;
                 if (frame == 13) {
@@ -1175,6 +1176,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
             sVar1 -= actor->shape_angle.y;
         }
 
+        sVar1 = DELTA_TIME > 0.0f ? (s16)(sVar1 / DELTA_TIME) : 0;
         ANGLE_MULT(sVar1, YREG_S(5) + 2);
         s16 sVar4 = YREG_S(6) + 0x1000;
         if (sVar1 > sVar4) {
@@ -1196,7 +1198,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
         if (i_this->unk_timer_1 == 0) {
             i_this->action = ACTION_NORMAL;
             i_this->mode = 0;
-            i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+            i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
             anm_init(i_this, ANM_WAIT_03, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
 
             if (i_this->snap_angle_y_flag != 0) {
@@ -1227,7 +1229,7 @@ static void e_dn_fight_run(e_dn_class* i_this) {
             i_this->invulnerability_timer = 15;
         } else if (i_this->pl_dir < l_HIO.attack_init_range) {
             if (i_this->timer[2] == 0) {
-                i_this->timer[2] = JREG_F(1) + (cM_rndF(30.0f) + 30.0f);
+                i_this->timer[2] = (s16)(JREG_F(1) + (cM_rndF(30.0f) + 30.0f));
                 f32 fVar1 = 1.0f;
                 if (cM_rndF(1.0f) < fVar1) {
                     //TOOD: probably fakematch (debug)
@@ -1250,16 +1252,16 @@ static void e_dn_fight_run(e_dn_class* i_this) {
     }
 
     i_this->field_0x6f4 = 1;
-    if ((i_this->frame_counter & 15) == 0 && bomb_view_check(i_this) != NULL) { // Every 16 frames
+    if (crossedEvery(i_this->frame_counter, 16.0f) && bomb_view_check(i_this) != NULL) { // Every 16 frames
         i_this->action = ACTION_BOMB_ACTION;
         i_this->mode = 0;
     }
 
     if (
         i_this->arg1 == 1 && move_gake_check(i_this, KREG_F(8) + 150.0f, 1) &&
-        (i_this->frame_counter & 15) == 0 && cM_rndF(1.0f) < 0.5f // Every 16 frames
+        crossedEvery(i_this->frame_counter, 16.0f) && cM_rndF(1.0f) < 0.5f // Every 16 frames
     ) {
-        i_this->field_0x700 = cM_rndF(10.0f) + 10.0f;
+        i_this->field_0x700 = (s16)(cM_rndF(10.0f) + 10.0f);
         i_this->field_0x701 = cM_rndF(1.9f);
     }
 
@@ -1331,7 +1333,7 @@ static void e_dn_jump(e_dn_class* i_this) {
             break;
 
         case 4:
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_L, 0, -1);
             }
 
@@ -1361,7 +1363,7 @@ static void e_dn_gakejump(e_dn_class* i_this) {
 
             if (i_this->anm_no != ANM_WAIT_01) {
                 anm_init(i_this, ANM_WAIT_01, 5.0f, J3DFrameCtrl::EMode_LOOP, cM_rndF(0.1f) + 0.9f);
-                i_this->timer[0] = cM_rndF(15.0f) + 35.0f;
+                i_this->timer[0] = (s16)(cM_rndF(15.0f) + 35.0f);
                 i_this->mode = 1;
             }
 
@@ -1398,7 +1400,7 @@ static void e_dn_gakejump(e_dn_class* i_this) {
                 i_this->field_0x5c8 = actor->current.pos;
             } else {
                 anm_init(i_this, ANM_WAIT_01, 5.0f, J3DFrameCtrl::EMode_LOOP, cM_rndF(0.1f) + 0.9f);
-                i_this->timer[0] = cM_rndF(15.0f) + 35.0f;
+                i_this->timer[0] = (s16)(cM_rndF(15.0f) + 35.0f);
                 i_this->mode = 1;
                 break;
             }
@@ -1410,7 +1412,7 @@ static void e_dn_gakejump(e_dn_class* i_this) {
             i_this->field_0x5d6 = -cM_atan2s(sp24.y, JMAFastSqrt(sp24.x * sp24.x + sp24.z * sp24.z));
             actor->speedF = KREG_F(13) + 50.0f;
 
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1.0f)) {
                 anm_init(i_this, ANM_JUMP_B, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             }
 
@@ -1434,7 +1436,7 @@ static void e_dn_gakejump(e_dn_class* i_this) {
             break;
 
         case 4:
-            if (i_this->timer[0] == 1) {
+            if (reachedThisTick(i_this->timer[0], 1.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_L, 0, -1);
             }
 
@@ -1517,6 +1519,7 @@ static void e_dn_attack(e_dn_class* i_this) {
                 sVar1 = actor->current.angle.y;
                 cLib_addCalcAngleS2(&actor->current.angle.y, i_this->search_angle_y, 2, 0x800);
                 sVar1 -= actor->current.angle.y;
+                sVar1 = DELTA_TIME > 0.0f ? (s16)(sVar1 / DELTA_TIME) : 0;
                 ANGLE_MULT(sVar1, YREG_S(5) + 2);
                 s16 sVar3 = YREG_S(6) + 0x1000;
                 if (sVar1 > sVar3) {
@@ -1540,7 +1543,7 @@ static void e_dn_attack(e_dn_class* i_this) {
                 sp34.y = 0.0f;
                 sp34.z = BREG_F(17) + 25.0f;
                 MtxPosition(&sp34, &sp40);
-                actor->current.pos += sp40;
+                actor->current.pos += sp40 * DELTA_TIME;
             }
 
             if (i_this->anm_p->isStop()) {
@@ -1605,12 +1608,12 @@ static void e_dn_tail_attack(e_dn_class* i_this) {
                 sp30.y = 0.0f;
                 sp30.z = BREG_F(18) + 30.0f;
                 MtxPosition(&sp30, &sp3c);
-                actor->current.pos += sp3c;
+                actor->current.pos += sp3c * DELTA_TIME;
             }
 
-            if (frame == 40) {
+            if (i_this->anm_p->checkFrame(40.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_RUN_R, 0, -1);
-            } else if (frame == 43) {
+            } else if (i_this->anm_p->checkFrame(43.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_RUN_L, 0, -1);
             }
 
@@ -1620,8 +1623,8 @@ static void e_dn_tail_attack(e_dn_class* i_this) {
             }
     }
 
-    actor->current.angle.y += i_this->angle_y_offset;
-    actor->shape_angle.y += i_this->angle_y_offset;
+    actor->current.angle.y += (s16)(i_this->angle_y_offset * DELTA_TIME);
+    actor->shape_angle.y += (s16)(i_this->angle_y_offset * DELTA_TIME);
     cLib_addCalcAngleS2(&i_this->angle_y_offset, 0, 1, 300);
     cLib_addCalc0(&actor->speedF, 1.0f, 3.0f);
 }
@@ -1870,7 +1873,7 @@ static void e_dn_damage(e_dn_class* i_this) {
             }
 
             cLib_addCalcAngleS2(&i_this->field_0x724.x, -0x4000, 1, BREG_S(4) + 0x300);
-            actor->current.angle.y += i_this->field_0x70e;
+            actor->current.angle.y += (s16)(i_this->field_0x70e * DELTA_TIME);
             actor->shape_angle.y = actor->current.angle.y;
 
             if (i_this->field_0x724.x <= -0x3000 && i_this->objacch.ChkGroundHit()) {
@@ -1916,7 +1919,7 @@ static void e_dn_damage(e_dn_class* i_this) {
             break;
 
         case 2:
-            actor->current.angle.y += i_this->field_0x70e;
+            actor->current.angle.y += (s16)(i_this->field_0x70e * DELTA_TIME);
             actor->shape_angle.y = actor->current.angle.y;
             cLib_addCalcAngleS2(&i_this->field_0x724.x, -0x4000, 1, BREG_S(4) + 0x300);
 
@@ -1938,7 +1941,7 @@ static void e_dn_damage(e_dn_class* i_this) {
                 i_this->field_0x724.x = -0x4000;
 
                 for (int i = 0; i < 4; i++) {
-                    i_this->field_0x802[i] = cM_rndF(10.0f);
+                    i_this->field_0x802[i] = (s16)cM_rndF(10.0f);
                 }
 
                 actor->current.angle.y = i_this->field_0x724.y;
@@ -1946,7 +1949,7 @@ static void e_dn_damage(e_dn_class* i_this) {
                     i_this->timer[0] = 80;
                     i_this->timer[1] = 55;
                 } else {
-                    i_this->timer[0] = cM_rndF(10.0f) + 60.0f;
+                    i_this->timer[0] = (s16)(cM_rndF(10.0f) + 60.0f);
                     i_this->timer[1] = 35;
                 }
 
@@ -1965,7 +1968,7 @@ static void e_dn_damage(e_dn_class* i_this) {
         case 3:
             if (body_gake(i_this)) {
                 i_this->field_0x704 = VREG_F(8) + -20.0f;
-                ANGLE_SUB(i_this->field_0x724.x, VREG_S(7) + 0x300);
+                ANGLE_SUB(i_this->field_0x724.x, (int)((VREG_S(7) + 0x300) * DELTA_TIME));
             }
 
             if (actor->health <= 0 && i_this->timer[1] == 0) {
@@ -2044,7 +2047,7 @@ static void e_dn_damage(e_dn_class* i_this) {
             if (i_this->timer[0] == 0) {
                 i_this->action = ACTION_NORMAL;
                 i_this->mode = 0;
-                i_this->timer[0] = cM_rndF(50.0f) + 50.0f;
+                i_this->timer[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 anm_init(i_this, ANM_WAIT_03, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
             break;
@@ -2064,7 +2067,7 @@ static void e_dn_damage(e_dn_class* i_this) {
 
                 i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_UP, -1);
                 i_this->timer[0] = 10;
-            } else if (i_this->timer[1] == 1) {
+            } else if (reachedThisTick(i_this->timer[1], 1.0f)) {
                 enemy->onWolfDownPullEndFlg();
                 enemy->offCutDownHitFlg();
                 actor->health = 0;
@@ -2087,8 +2090,8 @@ static void e_dn_damage(e_dn_class* i_this) {
     }
 
     if (i_this->death_jnt_rot_counter != 0) {
-        i_this->death_jnt_rot_counter--;
-        i_this->death_jnt_rot = i_this->death_jnt_rot_counter * cM_ssin(i_this->death_jnt_rot_counter * (TREG_S(9) + 0x3800)) * (TREG_F(5) + 100.0f);
+        i_this->death_jnt_rot_counter = countDown(i_this->death_jnt_rot_counter);
+        i_this->death_jnt_rot = i_this->death_jnt_rot_counter * cM_ssin((int)(i_this->death_jnt_rot_counter * (TREG_S(9) + 0x3800))) * (TREG_F(5) + 100.0f);
     }
 }
 
@@ -2204,8 +2207,8 @@ static void e_dn_reg(e_dn_class* i_this) {
             // fallthrough
         case 1:
             dash_speed = l_HIO.dash_speed;
-            if ((i_this->frame_counter & 3) == 0) { // Every 4 frames
-                if ((i_this->frame_counter & 4) != 0) { // Every 5 frames
+            if (crossedEvery(i_this->frame_counter, 4.0f)) { // Every 4 frames
+                if (((int)floorf(i_this->frame_counter) & 4) != 0) { // Every 5 frames
                     i_this->set_smoke_flag = 1;
                 } else {
                     i_this->set_smoke_flag = 2;
@@ -2576,7 +2579,7 @@ static void action(e_dn_class* i_this) {
         work.y = 0.0f;
         work.z = actor->speedF;
         MtxPosition(&work, &sp24c);
-        actor->current.pos += sp24c;
+        actor->current.pos += sp24c * DELTA_TIME;
         work = i_this->field_0x5bc - i_this->field_0x5c8;
         f32 var_f28 = work.abs();
         work = i_this->field_0x5bc - actor->current.pos;
@@ -2611,8 +2614,8 @@ static void action(e_dn_class* i_this) {
 
         actor->speed.x = sp24c.x;
         actor->speed.z = sp24c.z;
-        actor->speed.y += actor->gravity;
-        actor->current.pos += actor->speed;
+        actor->speed.y += actor->gravity * DELTA_TIME;
+        actor->current.pos += actor->speed * DELTA_TIME;
         actor->gravity = -5.0f;
 
         if (actor->speed.y < -100.0f) {
@@ -2633,7 +2636,7 @@ static void action(e_dn_class* i_this) {
             work.z = -i_this->field_0x708;
             cMtx_YrotS(*calc_mtx, i_this->field_0x70c);
             MtxPosition(&work, &sp24c);
-            actor->current.pos += sp24c;
+            actor->current.pos += sp24c * DELTA_TIME;
             cLib_addCalc0(&i_this->field_0x708, 1.0f, TREG_F(12) + 7.0f);
         }
     }
@@ -2643,7 +2646,7 @@ static void action(e_dn_class* i_this) {
     sp12 = 0;
     max_step = 0x800;
     if (i_this->field_0x700 != 0) {
-        i_this->field_0x700--;
+        i_this->field_0x700 = countDown(i_this->field_0x700);
         i_this->field_0x6f4 = 2;
         cMtx_YrotS(*calc_mtx, actor->shape_angle.y);
 
@@ -2661,7 +2664,7 @@ static void action(e_dn_class* i_this) {
 
     if (i_this->field_0x6f4 != 0) {
         if (i_this->field_0x6f4 == 5) {
-            if ((i_this->frame_counter & 15) == 0 && cM_rndF(1.0f) < 0.3f) { // Every 16 frames
+            if (crossedEvery(i_this->frame_counter, 16.0f) && cM_rndF(1.0f) < 0.3f) { // Every 16 frames
                 i_this->field_0x6fc = cM_rndFX(2500.0f);
             }
         } else {
@@ -2727,13 +2730,13 @@ static void action(e_dn_class* i_this) {
         i_this->field_0x7a4[1].x = i_this->field_0x75c * cM_scos(i_this->field_0x760) * (BREG_F(0) + 70.0f);
         i_this->field_0x7a4[2].x += i_this->field_0x7a4[1].x;
         cLib_addCalc0(&i_this->field_0x75c, 1.0f, BREG_F(1) + 3.0f);
-        ANGLE_ADD_2(i_this->field_0x760, BREG_S(0) + 4000);
+        ANGLE_ADD_2(i_this->field_0x760, (int)((BREG_S(0) + 4000) * DELTA_TIME));
     }
 
     if (fabsf(i_this->field_0x754) > 1.0f) {
         i_this->field_0x7a4[0].x = i_this->field_0x754 * cM_scos(i_this->field_0x758) * (BREG_F(2) + 70.0f);
         cLib_addCalc0(&i_this->field_0x754, 1.0f, BREG_F(3) + 3.0f);
-        ANGLE_ADD_2(i_this->field_0x758, BREG_S(1) + 4000);
+        ANGLE_ADD_2(i_this->field_0x758, (int)((BREG_S(1) + 4000) * DELTA_TIME));
     }
 
     if (actor->speed.y < 0.0f && i_this->objacch.ChkGroundHit()) {
@@ -2810,14 +2813,14 @@ static void action(e_dn_class* i_this) {
 
                 cLib_addCalcAngleS2(&i_this->field_0x7a4[i].y, 0, 1, max_step);
             } else {
-                i_this->field_0x802[i - 3]--;
+                i_this->field_0x802[i - 3] = countDown(i_this->field_0x802[i - 3]);
             }
         } else {
             i_this->field_0x7a4[i].y = 0;
         }
 
         if (i >= 3) {
-            i_this->field_0x7ec[i] = i_this->field_0x7e8 * cM_scos(i_this->frame_counter * (BREG_S(0) + 4000) + i * (BREG_S(1) + 20000));
+            i_this->field_0x7ec[i] = i_this->field_0x7e8 * cM_scos((int)(i_this->frame_counter * (BREG_S(0) + 4000)) + i * (BREG_S(1) + 20000));
         }
     }
 
@@ -2825,9 +2828,7 @@ static void action(e_dn_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x830.y, i_this->field_0x836.y, 2, 0x800);
     cLib_addCalcAngleS2(&i_this->field_0x830.x, i_this->field_0x836.x, 2, 0x800);
     i_this->field_0x836.y = i_this->field_0x836.x = 0;
-    if (i_this->unk_timer_4 != 0) {
-        i_this->unk_timer_4--;
-    }
+    i_this->unk_timer_4 = countDown(i_this->unk_timer_4);
 
     f32 var_f31 = i_this->unk_timer_4 * (DREG_F(13) + 1.0f);
     if (var_f31 > 30.0f) {
@@ -2836,13 +2837,13 @@ static void action(e_dn_class* i_this) {
     var_f31 *= var_f31;
 
     for (int i = 0; i < 4; i++) {
-        i_this->field_0x80e[i].x = var_f31 * (cM_ssin(i_this->frame_counter * (DREG_S(5) + 5000) + i * (DREG_S(7) + -15000)) * (DREG_F(18) + 5.0f));
-        i_this->field_0x80e[i].y = var_f31 * (cM_ssin(i_this->frame_counter * (DREG_S(5) + 0x12C0) + i * (DREG_S(7) + -13000)) * (DREG_F(18) + 5.0f));
+        i_this->field_0x80e[i].x = var_f31 * (cM_ssin((int)(i_this->frame_counter * (DREG_S(5) + 5000)) + i * (DREG_S(7) + -15000)) * (DREG_F(18) + 5.0f));
+        i_this->field_0x80e[i].y = var_f31 * (cM_ssin((int)(i_this->frame_counter * (DREG_S(5) + 0x12C0)) + i * (DREG_S(7) + -13000)) * (DREG_F(18) + 5.0f));
     }
 
     cLib_addCalcAngleS2(&i_this->jnt_tail_y_rot_offset, 0, 4, 0x100);
     if (i_this->unk_timer_3 != 0) {
-        i_this->unk_timer_3--;
+        i_this->unk_timer_3 = countDown(i_this->unk_timer_3);
         if (i_this->field_0x724.x != 0) {
             Vec sp258;
             cXyz sp264, sp270;
@@ -2942,7 +2943,7 @@ static void action(e_dn_class* i_this) {
     }
 
     if (i_this->unk_timer_6 != 0) {
-        i_this->unk_timer_6--;
+        i_this->unk_timer_6 = countDown(i_this->unk_timer_6);
         if (i_this->unk_timer_6 == 0) {
             dComIfGp_particle_set(ID_ZI_J_TUBA00, &actor->eyePos, &actor->shape_angle, NULL);
         }
@@ -2956,41 +2957,41 @@ static void anm_se_set(e_dn_class* i_this) {
     int frame = i_this->anm_p->getFrame();
 
     if (i_this->anm_no == ANM_ATTACK_01) {
-        if (frame == 35) {
+        if (i_this->anm_p->checkFrame(35.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_TAIL, 0, -1);
-        } else if (frame == 28) {
+        } else if (i_this->anm_p->checkFrame(28.0f)) {
             i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_TAIL, -1);
         }
     } else if (i_this->anm_no == ANM_ATTACK_TAIL_01) {
-        if (frame == 18) {
+        if (i_this->anm_p->checkFrame(18.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_KNIFE, 0, -1);
         }
     } else if (i_this->anm_no == ANM_ATTACK_TAIL_02) {
-        if (frame == 10) {
+        if (i_this->anm_p->checkFrame(10.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_KNIFE2_A, 0, -1);
         }
 
-        if (frame == 24) {
+        if (i_this->anm_p->checkFrame(24.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_KNIFE2_B, 0, -1);
         }
     } else if (i_this->anm_no == ANM_WALK) {
-        if (frame == 3) {
+        if (i_this->anm_p->checkFrame(3.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_L, 0, -1);
-        } else if (frame == 18) {
+        } else if (i_this->anm_p->checkFrame(18.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_R, 0, -1);
         }
     } else if (i_this->anm_no == ANM_RUN) {
-        if (frame == 10) {
+        if (i_this->anm_p->checkFrame(10.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_RUN_L, 0, -1);
-        } else if (frame == 4) {
+        } else if (i_this->anm_p->checkFrame(4.0f)) {
             i_this->sound.startCreatureSound(Z2SE_EN_DN_FN_RUN_R, 0, -1);
             i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_BREATH, -1);
         }
     } else if (i_this->anm_no == ANM_WAIT_03) {
-        if (frame == 15) {
+        if (i_this->anm_p->checkFrame(15.0f)) {
             i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_SEARCH, -1);
         }
-    } else if (i_this->anm_no == ANM_WAIT_04 && frame == 15) {
+    } else if (i_this->anm_no == ANM_WAIT_04 && i_this->anm_p->checkFrame(15.0f)) {
         i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_SEARCH2, -1);
     }
 }
@@ -3011,28 +3012,18 @@ static int daE_DN_Execute(e_dn_class* i_this) {
     cXyz work;
     cXyz pos;
     cXyz downPos;
-    i_this->frame_counter++;
+    i_this->frame_counter = wrapAngle(i_this->frame_counter + DELTA_TIME);
     for (int i = 0; i < 4; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
-    if (i_this->invulnerability_timer != 0) {
-        i_this->invulnerability_timer--;
-    }
+    i_this->invulnerability_timer = countDown(i_this->invulnerability_timer);
 
-    if (i_this->unk_timer_2 != 0) {
-        i_this->unk_timer_2--;
-    }
+    i_this->unk_timer_2 = countDown(i_this->unk_timer_2);
 
-    if (i_this->unk_timer_5 != 0) {
-        i_this->unk_timer_5--;
-    }
+    i_this->unk_timer_5 = countDown(i_this->unk_timer_5);
 
-    if (i_this->unk_timer_1 != 0) {
-        i_this->unk_timer_1--;
-    }
+    i_this->unk_timer_1 = countDown(i_this->unk_timer_1);
 
     i_this->field_0x6f2 = 1;
     action(i_this);
@@ -3060,8 +3051,8 @@ static int daE_DN_Execute(e_dn_class* i_this) {
 
         if (!i_this->objacch.ChkGroundHit()) {
             if (actor->speed.y < -10.0f) {
-                i_this->unk_counter_2++;
-                if (i_this->unk_counter_2 == 13) {
+                i_this->unk_counter_2 += DELTA_TIME;
+                if (i_this->unk_counter_2 >= 13 && i_this->unk_counter_2 - DELTA_TIME < 13) {
                     i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_DEATH, -1);
                 }
             }
@@ -3178,12 +3169,12 @@ static int daE_DN_Execute(e_dn_class* i_this) {
             MTXCopy(i_this->anm_p->getModel()->getAnmMtx(JNT_HEAD), mDoMtx_stack_c::get());
             mDoMtx_stack_c::multVecZero(&i_this->skull_trans);
         } else {
-            i_this->skull_trans += i_this->field_0x6a4;
+            i_this->skull_trans += i_this->field_0x6a4 * DELTA_TIME;
             if (i_this->field_0x6a4.y <= i_this->objacch.GetGroundH()) {
                 i_this->skull_model = NULL;
             }
 
-            i_this->field_0x6a4.y -= 5.0f;
+            i_this->field_0x6a4.y -= 5.0f * DELTA_TIME;
             mDoMtx_stack_c::transS(i_this->skull_trans.x, i_this->skull_trans.y, i_this->skull_trans.z);
             mDoMtx_stack_c::YrotM(i_this->skull_y_rot);
             mDoMtx_stack_c::XrotM(i_this->skull_x_rot);
@@ -3479,7 +3470,7 @@ static cPhs_Step daE_DN_Create(fopAc_ac_c* actor) {
         i_this->tate_sph.Set(tate_sph_src);
         i_this->tate_sph.SetStts(&i_this->stts);
 
-        i_this->frame_counter = (int)cM_rndF(65535.0f) & 0xFF00;
+        i_this->frame_counter = (s16)((int)cM_rndF(65535.0f) & 0xFF00);
 
         if (i_this->arg0 == 0) {
             i_this->action = ACTION_STAY;

@@ -141,14 +141,14 @@ static void e_nz_normal(e_nz_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->enemy;
     f32 dVar9 = 0.0f;
     cXyz local_44;
-    if ((i_this->field_0x698 & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (crossedEvery(i_this->field_0x698, 32.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_NZ_V_NAKU, -1);
     }
 
     switch(i_this->mSubAction) {
     case 0:
         anm_init(i_this, 9, 3.0f, 2, 1.0f);
-        i_this->field_0x6a2[0] = cM_rndF(60.0f) + 30.0f;
+        i_this->field_0x6a2[0] = (s16)(cM_rndF(60.0f) + 30.0f);
         i_this->mSubAction = 1;
         i_this->field_0x698 = cM_rndF(65535.0f);
         break;
@@ -168,7 +168,7 @@ static void e_nz_normal(e_nz_class* i_this) {
         }
 
         if (i_this->field_0x6a2[0] == 0 && i_this->mpMorf->checkFrame(10.0f)) {
-            i_this->field_0x6a2[0] = cM_rndF(60.0f) + 30.0f;
+            i_this->field_0x6a2[0] = (s16)(cM_rndF(60.0f) + 30.0f);
             i_this->mSubAction = 2;
             if (cM_rndF(1.0f) < 0.5f) {
                 anm_init(i_this, 10, 3.0f, 2, 1.0f);
@@ -179,7 +179,7 @@ static void e_nz_normal(e_nz_class* i_this) {
 
         if (i_this->field_0x6a2[2] == 0 && fopAcM_wayBgCheck(a_this, 200.0f, 50.0f)) {
             i_this->field_0x6a2[2] = 20;
-            i_this->field_0x6a2[1] = cM_rndF(10.0f) + 20.0f;
+            i_this->field_0x6a2[1] = (s16)(cM_rndF(10.0f) + 20.0f);
             i_this->field_0x5d4 = a_this->current.angle.y + 0x8000;
         }
         break;
@@ -273,7 +273,7 @@ static s8 e_nz_attack(e_nz_class* i_this) {
         cLib_addCalcAngleS2(&a_this->current.angle.x, 0, 1, 0x1000);
         if (i_this->mAcch.ChkGroundHit() || i_this->field_0x8c8) {
             i_this->mAction = ACTION_NORMAL;
-            i_this->field_0x6a2[0] =  cM_rndF(30.0f) + 30.0f;
+            i_this->field_0x6a2[0] = (s16)(cM_rndF(30.0f) + 30.0f);
             i_this->mSubAction = 2;
             anm_init(i_this, 8, 3.0f, 2, 1.0f);
             a_this->current.angle.x = 0;
@@ -351,7 +351,7 @@ static void e_nz_damage(e_nz_class* i_this) {
         i_this->mSubAction = 1;
         a_this->speed.y = cM_rndF(10.0f) + 40.0f;
         a_this->speedF = -30.0f;
-        i_this->field_0x6a2[0] = cM_rndF(5.0f) + 15.0f;
+        i_this->field_0x6a2[0] = (s16)(cM_rndF(5.0f) + 15.0f);
         // fallthrough
     case 1:
         if (i_this->field_0x6a2[0] == 0) {
@@ -453,8 +453,8 @@ static s8 action(e_nz_class* i_this) {
         MtxPosition(&local_74, &local_80);
         a_this->speed.x = local_80.x;
         a_this->speed.z = local_80.z;
-        a_this->current.pos += a_this->speed * l_HIO.mBasicSize;
-        a_this->speed.y += a_this->gravity;
+        a_this->current.pos += a_this->speed * l_HIO.mBasicSize * DELTA_TIME;
+        a_this->speed.y += a_this->gravity * DELTA_TIME;
         a_this->gravity = -8.0f;
         if (a_this->speed.y < -120.0f) {
             a_this->speed.y = -120.0f;
@@ -466,7 +466,7 @@ static s8 action(e_nz_class* i_this) {
         local_74.y = 0.0f;
         local_74.z = a_this->speedF;
         MtxPosition(&local_74, &a_this->speed);
-        a_this->current.pos += a_this->speed * l_HIO.mBasicSize;
+        a_this->current.pos += a_this->speed * l_HIO.mBasicSize * DELTA_TIME;
     }
 
     i_this->mAcch.CrrPos(dComIfG_Bgsp());
@@ -553,17 +553,13 @@ static int daE_NZ_Execute(e_nz_class* i_this) {
         }
     }
     
-    i_this->field_0x698++;
+    i_this->field_0x698 += DELTA_TIME;
     
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x6a2[i] != 0) {
-            i_this->field_0x6a2[i]--;
-        }
+        i_this->field_0x6a2[i] = countDown(i_this->field_0x6a2[i]);
     }
     
-    if (i_this->field_0x6aa != 0) {
-        i_this->field_0x6aa--;
-    }
+    i_this->field_0x6aa = countDown(i_this->field_0x6aa);
     
     J3DModel* model = i_this->mpMorf->getModel();
     
@@ -585,8 +581,8 @@ static int daE_NZ_Execute(e_nz_class* i_this) {
     }
     
     if (action(i_this) != 3) {
-        i_this->field_0x5d8 += i_this->field_0x5dc;
-        i_this->field_0x5dc -= 8.0f;
+        i_this->field_0x5d8 += i_this->field_0x5dc * DELTA_TIME;
+        i_this->field_0x5dc -= 8.0f * DELTA_TIME;
         if (i_this->field_0x5d8 < 0.0f) {
             i_this->field_0x5dc = 0.0f;
             i_this->field_0x5d8 = 0.0f;
@@ -621,7 +617,7 @@ static int daE_NZ_Execute(e_nz_class* i_this) {
     } else {
         if (i_this->mAction == ACTION_STICK) {
             i_this->mSph.SetTgType(0x40000002);
-            if ((i_this->field_0x698 & 0x20) != 0) {
+            if (((int)i_this->field_0x698 & 0x20) != 0) {
                 dComIfGp_att_LookRequest(a_this, 400.0f,300.0f, -300.0f, 0x6000, 1);
             }
             fopAcM_OffStatus(a_this, 0);

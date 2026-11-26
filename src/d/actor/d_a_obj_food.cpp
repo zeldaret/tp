@@ -194,8 +194,8 @@ static void food_normal(obj_food_class* i_this) {
             }
         }
 
-        i_this->shape_angle.y += i_this->mRotSpeed.y;
-        i_this->shape_angle.z += i_this->mRotSpeed.z;
+        i_this->shape_angle.y += (s16)(i_this->mRotSpeed.y * DELTA_TIME);
+        i_this->shape_angle.z += (s16)(i_this->mRotSpeed.z * DELTA_TIME);
         
         cXyz pos = i_this->current.pos;
         if (i_this->mBounces != 0 || i_this->speedF < 20.0f) {
@@ -270,7 +270,7 @@ static void action(obj_food_class* i_this) {
     }
 
     if (i_this->mType == obj_food_class::TYPE_BALL) {
-        ANGLE_ADD(i_this->current.angle.x, i_this->speedF * 700.0f);
+        ANGLE_ADD(i_this->current.angle.x, (int)(i_this->speedF * 700.0f * DELTA_TIME));
         cMtx_YrotS(*calc_mtx, i_this->current.angle.y);
         vec1.x = 0.0f;
         vec1.y = 0.0f;
@@ -278,8 +278,8 @@ static void action(obj_food_class* i_this) {
         MtxPosition(&vec1, &vec2);
         i_this->speed.x = vec2.x;
         i_this->speed.z = vec2.z;
-        i_this->current.pos += i_this->speed;
-        i_this->speed.y -= 3.0f;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
+        i_this->speed.y -= 3.0f * DELTA_TIME;
 
         i_this->current.pos.y -= 12.0f;
         i_this->old.pos.y -= 12.0f;
@@ -306,8 +306,8 @@ static void action(obj_food_class* i_this) {
         MtxPosition(&vec1, &vec2);
         i_this->speed.x = vec2.x;
         i_this->speed.z = vec2.z;
-        i_this->speed.y += i_this->gravity;
-        i_this->current.pos += i_this->speed;
+        i_this->speed.y += i_this->gravity * DELTA_TIME;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
         if (i_this->speed.y < i_this->maxFallSpeed) {
             i_this->speed.y = i_this->maxFallSpeed;
         }
@@ -370,11 +370,9 @@ static void action(obj_food_class* i_this) {
 }
 
 static int daObj_Food_Execute(obj_food_class* i_this) {
-    i_this->mCounter++;
+    i_this->mCounter += DELTA_TIME;
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
     action(i_this);
     i_this->mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));

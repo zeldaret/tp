@@ -49,7 +49,7 @@ public:
     /* 0x5C8 */ mDoExt_McaMorfSO* anmP;
     /* 0x5CC */ int anmNo;
     /* 0x5D0 */ mDoExt_btpAnm* btpP;
-    /* 0x5D4 */ s16 field_0x5d4;
+    /* 0x5D4 */ f32 field_0x5d4;
     /* 0x5D8 */ f32 btpFrame;
     /* 0x5DC */ mDoExt_McaMorf* crownAnmP;
     /* 0x5E0 */ s8 unkFlag1;
@@ -64,7 +64,7 @@ public:
     /* 0x60D */ s8 boomerangStatus;
     /* 0x60E */ s8 btpFrameFlag;
     /* 0x610 */ Z2CreatureEnemy sound;
-    /* 0x6B4 */ s16 field_0x6b4;
+    /* 0x6B4 */ f32 field_0x6b4;
     /* 0x6B6 */ s16 action;
     /* 0x6B8 */ f32 distToPl;
     /* 0x6BC */ s16 angleToPl;
@@ -79,9 +79,9 @@ public:
     /* 0x6F4 */ u32 shadowKey2;
     /* 0x6F8 */ s8 unkFlag3;
     /* 0x6FA */ s16 unkCounter1;
-    /* 0x6FC */ s16 timer[4];
-    /* 0x704 */ s16 invulnerabilityTimer;
-    /* 0x706 */ s8 tubaTimer;
+    /* 0x6FC */ f32 timer[4];
+    /* 0x704 */ f32 invulnerabilityTimer;
+    /* 0x706 */ f32 tubaTimer;
     /* 0x707 */ s8 unkFlag4;
     /* 0x708 */ fpc_ProcID boomerangId;
     /* 0x70C */ e_db_class* db;
@@ -89,7 +89,7 @@ public:
     /* 0x714 */ fpc_ProcID dbId2;
     /* 0x718 */ s8 unkFlag5;
     /* 0x719 */ s8 unkCounter2;
-    /* 0x71A */ s8 unkTimer1;
+    /* 0x71A */ f32 unkTimer1;
     /* 0x71B */ s8 setSmokeFlag;
     /* 0x71C */ s8 unkCounter3;
     /* 0x71D */ s8 firstHasiraFlag;
@@ -108,7 +108,7 @@ public:
     /* 0xC20 */ u32 boEno0Prtcls[4];
     /* 0xC30 */ s16 demoMode;
     /* 0xC32 */ s16 demoSubMode;
-    /* 0xC34 */ s16 demoCamCounter;
+    /* 0xC34 */ f32 demoCamCounter;
     /* 0xC38 */ cXyz camEye;
     /* 0xC44 */ cXyz camCenter;
     /* 0xC50 */ cXyz camEyeTarget;

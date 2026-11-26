@@ -208,16 +208,16 @@ static s8 e_ms_normal(e_ms_class* i_this) {
     f32 fVar1 = 0.0f;
     s8 rv = 1;
 
-    if ((i_this->mLifetime & 0x1f) == 0 && cM_rndF(1.0f) < 0.5f) {
+    if (crossedEvery(i_this->mLifetime, 32.0f) && cM_rndF(1.0f) < 0.5f) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_NZ_V_NAKU, -1);
     }
 
     switch (i_this->mMode) {
     case 0:
         anm_init(i_this, 14, 3.0f, 2, 1.0f);
-        i_this->mActionTimer[0] = cM_rndF(60.0f) + 30;
+        i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 30);
         i_this->mMode = 1;
-        i_this->mLifetime = cM_rndF(65535.0f);
+        i_this->mLifetime = (int)cM_rndF(65535.0f);
         i_this->mActionTimer[2] = 20;
         break;
     case 1:
@@ -229,7 +229,7 @@ static s8 e_ms_normal(e_ms_class* i_this) {
         if (i_this->mActionTimer[0] == 0 ||
             i_this->mActionTimer[2] == 0 && fopAcM_wayBgCheck(actor, 200.0f, 50.0f))
         {
-            i_this->mActionTimer[0] = cM_rndF(60.0f) + 30;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 30);
             i_this->mMode = 2;
             if (cM_rndF(1.0f) < 0.5f) {
                 anm_init(i_this, 16, 3.0f, 2, 1.0f);
@@ -251,7 +251,7 @@ static s8 e_ms_normal(e_ms_class* i_this) {
         rv = 0;
         if (i_this->mActionTimer[0] == 0) {
             anm_init(i_this, 14, 3.0f, 2, 1.5f);
-            i_this->mActionTimer[0] = cM_rndF(60.0f) + 30;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 30);
             i_this->mMode = 6;
             i_this->field_0x5c8 = i_this->mPlayerAngleY + 0x8000;
         }
@@ -419,7 +419,7 @@ static void e_ms_swim(e_ms_class* i_this) {
         i_this->mActionTimer[1] = 50;
     case 1:
         sVar3 = 0x300;
-        if ((i_this->mLifetime & 0x3f) == 0 && cM_rndF(1.0f) < 0.5f) {
+        if (crossedEvery(i_this->mLifetime, 64.0f) && cM_rndF(1.0f) < 0.5f) {
             search_ground_1(i_this);
         }
 
@@ -472,7 +472,7 @@ static void e_ms_dokuro(e_ms_class* i_this) {
         case 2:
             if (fVar7 < 75.0f) {
                 anm_init(i_this, 9, 3.0f, 2, 1.0f);
-                i_this->mActionTimer[0] = cM_rndF(60.0f) + 90;
+                i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 90);
                 i_this->mMode = 3;
             } else {
                 fVar6 = l_HIO.mTargetSpeed1;
@@ -489,7 +489,7 @@ static void e_ms_dokuro(e_ms_class* i_this) {
 
             if (i_this->mActionTimer[0] == 0) {
                 anm_init(i_this, 13, 3.0f, 2, 1.0f);
-                i_this->mActionTimer[0] = cM_rndF(60.0f) + 60;
+                i_this->mActionTimer[0] = (s16)(cM_rndF(60.0f) + 60);
                 i_this->mMode = 4;
             }
             break;
@@ -539,7 +539,7 @@ static void e_ms_damage(e_ms_class* i_this) {
         break;
     case 2:
         if (i_this->speed.y <= 0.0f && (i_this->mAcch.ChkGroundHit() || i_this->mInWater)) {
-            i_this->speedF *= 0.5f;
+            i_this->speedF *= powf(0.5f, DELTA_TIME);
         }
 
         if (i_this->mActionTimer[0] == 0) {
@@ -701,7 +701,7 @@ static void action(e_ms_class* i_this) {
         i_this->mSound.setLinkSearch(false);
     }
 
-    if (sVar3 && (i_this->mSkullID = -1, (i_this->mLifetime & 15) == 0) &&
+    if (sVar3 && (i_this->mSkullID = -1, crossedEvery(i_this->mLifetime, 16.0f)) &&
         (mActor = search_dokuro(i_this), mActor))
     {
         spa8 = mActor->current.pos - i_this->current.pos;
@@ -716,7 +716,7 @@ static void action(e_ms_class* i_this) {
         i_this->mAction = 0;
         i_this->mMode = 5;
         anm_init(i_this, 8, 1.0f, 0, 1.0f);
-        i_this->mActionTimer[0] = cM_rndF(10.0f) + 5;
+        i_this->mActionTimer[0] = (s16)(cM_rndF(10.0f) + 5);
     }
 
     cLib_addCalcAngleS2(&i_this->shape_angle.y, i_this->current.angle.y, 2, 0x2000);
@@ -731,8 +731,8 @@ static void action(e_ms_class* i_this) {
     i_this->speed.x = spb4.x;
     i_this->speed.z = spb4.z;
 
-    i_this->current.pos += i_this->speed * l_HIO.mScale;
-    i_this->speed.y += i_this->gravity;
+    i_this->current.pos += i_this->speed * l_HIO.mScale * DELTA_TIME;
+    i_this->speed.y += i_this->gravity * DELTA_TIME;
     i_this->gravity = -7.0f;
     if (i_this->speed.y < -80.0f) {
         i_this->speed.y = -80.0f;
@@ -844,20 +844,23 @@ static int daE_MS_Execute(e_ms_class* i_this) {
     cXyz sp34;
     cXyz sp40;
 
-    i_this->mLifetime++;
+    i_this->mLifetime += DELTA_TIME;
+    if (i_this->mLifetime >= 65536.0f) {
+        i_this->mLifetime -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
         if (i_this->mActionTimer[i]) {
-            i_this->mActionTimer[i]--;
+            i_this->mActionTimer[i] = countDown(i_this->mActionTimer[i]);
         }
     }
 
     if (i_this->mCooldown1 != 0) {
-        i_this->mCooldown1--;
+        i_this->mCooldown1 = countDown(i_this->mCooldown1);
     }
 
     if (i_this->mCooldown2 != 0) {
-        i_this->mCooldown2--;
+        i_this->mCooldown2 = countDown(i_this->mCooldown2);
     }
 
     if (strcmp(dComIfGp_getStartStageName(), "D_MN10") == 0 && fopAcM_GetRoomNo(i_this) == 15) {
@@ -1042,7 +1045,7 @@ static int daE_MS_Create(fopAc_ac_c* actor) {
         i_this->mSound.setEnemyName("E_ms");
         i_this->mAtInfo.mpSound = &i_this->mSound;
 
-        i_this->mLifetime = cM_rndF(65535.0f);
+        i_this->mLifetime = (int)cM_rndF(65535.0f);
         if (i_this->field_0x5b8 != 0xff) {
             if (!dComIfGs_isSwitch(i_this->field_0x5b8, fopAcM_GetRoomNo(i_this))) {
                 i_this->field_0xba5 = 1;

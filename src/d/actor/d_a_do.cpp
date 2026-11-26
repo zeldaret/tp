@@ -341,7 +341,7 @@ static void area_check(do_class* i_this) {
         if (pos_delta.abs() > i_this->mParam2 * 100.0f * 2.0f) {
             i_this->mAction = ACT_WALK;
             i_this->mMode = -1;
-            i_this->mTimer[2] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimer[2] = (s16)(cM_rndF(100.0f) + 100.0f);
         }
     }
 }
@@ -363,7 +363,7 @@ static void do_stay(do_class* i_this) {
     case 1:
         if (i_this->mTimer[0] == 0 && i_this->mDistFromPlayer < l_HIO.mPlayerRecognitionDist) {
             i_this->mMode++;
-            i_this->mTimer[0] = cM_rndF(50.0f) + 20.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 20.0f);
         }
         break;
 
@@ -399,7 +399,7 @@ static void do_stay(do_class* i_this) {
 
         if (i_this->field_0x658 > 30.0f) {
             i_this->mMode++;
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         }
 
         if (i_this->mDistFromPlayer > 100.0f + l_HIO.mPlayerRecognitionDist) {
@@ -510,7 +510,7 @@ static void do_walk(do_class* i_this) {
                 i_this->mMode = 0;
             } else {
                 anm_init(i_this, ANM_WAIT, 5.0f, 2, 1.0f);
-                i_this->mTimer[0] = cM_rndF(50.0f) + 20.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(50.0f) + 20.0f);
                 i_this->mTargetAnmSpeed = 1.0f;
                 i_this->mMode++;
             }
@@ -544,7 +544,7 @@ static void do_walk(do_class* i_this) {
             i_this->mMode++;
             anm_init(i_this, ANM_WAIT, 5.0f, 2, 1.0f);
             i_this->mTargetAnmSpeed = 1.0f;
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         }
 
         break;
@@ -698,7 +698,7 @@ static void do_wait_1(do_class* i_this) {
     }
 
     s16 angle_check = 0x3000;
-    if ((i_this->mCounter & 0x7fU) == 0) {
+    if (crossedEvery(i_this->mCounter, 128.0f)) {
         angle_check = 0x1000;
     }
 
@@ -721,7 +721,7 @@ case1:
             i_this->mMode = 2;
         } else if (i_this->field_0x658 < 75.0f) {
             i_this->mMode = 3;
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         } else {
             if (i_this->mDistFromPlayer < i_this->mScale.z * 96.0f) {
                 cXyz local_68;
@@ -747,14 +747,14 @@ case1:
                         break;
 
                     i_this->mLookPos = i_this->mTargetPos;
-                    i_this->mLookTimer = 20.0f + cM_rndF(10.0f);
+                    i_this->mLookTimer = (s16)(20.0f + cM_rndF(10.0f));
                 }
 
                 i_this->mMode = 5;
                 i_this->mRandomTargetAngleY = cM_rndFX(10000.0f);
 
                 anm_init(i_this, ANM_WALK, 2.0f, 2, -3.0f);
-                i_this->mTimer[0] = cM_rndF(10.0f) + 15.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 15.0f);
             } else {
                 if (i_this->mMode != 6 && i_this->mDistFromPlayer < i_this->mScale.z * 120.0f)
                 {
@@ -868,7 +868,7 @@ static void do_wait_2(do_class* i_this) {
 
     case 1:
         if (i_this->mTimer[0] == 0) {
-            i_this->mTimer[0] = cM_rndF(20.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 10.0f);
             i_this->mRandomTargetAngleY = cM_rndFX(15000.0f);
 
             if (cM_rndF(1.0f) < 0.5f) {
@@ -921,11 +921,11 @@ static void do_sit(do_class* i_this) {
     case 1:
         if (i_this->field_0x658 > 75.0f) {
             i_this->mMode = 3;
-            i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         } else {
             if (i_this->field_0x658 < 30.0f) {
                 i_this->mMode = 2;
-                i_this->mTimer[0] = cM_rndF(10.0f) + 10.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
             }
         }
         break;
@@ -1020,7 +1020,7 @@ static void do_hang(do_class* i_this) {
         i_this->mMode++;
         i_this->speedF = 0.0f;
         i_this->mHangSpeed = 0.0f;
-        i_this->mTimer[0] = cM_rndF(30.0f) + 30.0f;
+        i_this->mTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
         // fallthrough
 
     case 1:
@@ -1067,8 +1067,8 @@ static void do_hang(do_class* i_this) {
         MtxPosition(&vec1, &vec2);
         cLib_addCalc2(&i_this->current.pos.x, i_this->mHangPos.x + vec2.x, 1.0f, 15.0f);
         cLib_addCalc2(&i_this->current.pos.z, i_this->mHangPos.z + vec2.z, 1.0f, 15.0f);
-        i_this->current.pos.y += i_this->speed.y;
-        i_this->speed.y += i_this->gravity;
+        i_this->current.pos.y += i_this->speed.y * DELTA_TIME;
+        i_this->speed.y += i_this->gravity * DELTA_TIME;
 
         if (i_this->mTimer[0] == 0) {
             i_this->mBgS_Acch.CrrPos(dComIfG_Bgsp());
@@ -1101,12 +1101,12 @@ static void do_food(do_class* i_this) {
     }
 
     if (i_this->mBgS_Acch.ChkWallHit()) {
-        i_this->mFoodEndTimer += 2;
+        i_this->mFoodEndTimer += 2.0f * DELTA_TIME;
         if (i_this->mFoodEndTimer >= 60) {
             end = true;
         }
     } else if (i_this->mFoodEndTimer != 0) {
-        i_this->mFoodEndTimer--;
+        i_this->mFoodEndTimer = countDown(i_this->mFoodEndTimer);
     }
 
     if (end) {
@@ -1120,7 +1120,7 @@ static void do_food(do_class* i_this) {
     switch (i_this->mMode) {
     case 0:
         i_this->mMode++;
-        i_this->mTimer[1] = cM_rndF(10.0f) + 10.0f;
+        i_this->mTimer[1] = (s16)(cM_rndF(10.0f) + 10.0f);
         i_this->mTimer[0] = 0;
         // fallthrough
 
@@ -1132,9 +1132,9 @@ static void do_food(do_class* i_this) {
                 if (cM_rndF(1.0f) < 0.5f) {
                     anm_init(i_this, ANM_JOYFUL, 3.0f, 2, 1.0f + cM_rndFX(0.1f));
                     i_this->mMode = 2;
-                    i_this->mTimer[0] = cM_rndF(20.0f) + 10.0f;
+                    i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 10.0f);
                 } else {
-                    i_this->mTimer[0] = cM_rndF(20.0f) + 10.0f;
+                    i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 10.0f);
                     i_this->mRandomTargetAngleY = cM_rndFX(15000.0f);
                     i_this->mAnmSpeed = cM_rndF(0.2f) + 2.0f;
                     anm_init(i_this, ANM_STEP, 3.0f, 2, i_this->mAnmSpeed);
@@ -1160,8 +1160,8 @@ case1and2:
 
         if (fopAcM_CheckFoodStatus(food, fopAcM_FOOD_1)) {
             i_this->mMode = 10;
-            i_this->mTimer[0] = cM_rndF(20.0f);
-            i_this->mTimer[2] = cM_rndF(50.0f) + 70.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(20.0f));
+            i_this->mTimer[2] = (s16)(cM_rndF(50.0f) + 70.0f);
         } else if (fopAcM_CheckFoodStatus(food, fopAcM_FOOD_0)) {
             i_this->mAction = ACT_WAIT_1;
             i_this->mMode = 0;
@@ -1213,7 +1213,7 @@ case1and2:
             || fopAcM_CheckFoodStatus(food, fopAcM_FOOD_4))
         {
             i_this->mMode = 25;
-            i_this->mTimer[0] = cM_rndF(20.0f) + 5.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(20.0f) + 5.0f);
         } else if (vec.abs() < 50.0f * i_this->mScale.z) {
             bool get_item = false;
             if (i_this->mDistFromPlayer > 400.0f
@@ -1250,7 +1250,7 @@ case1and2:
                 i_this->mItemActorID =
                     fopAcM_createItem(&i_this->eyePos, item_no, -1, -1, NULL, NULL, 0);
                 i_this->mMode = 25;
-                i_this->mTimer[0] = cM_rndF(10.0f) + 5.0f;
+                i_this->mTimer[0] = (s16)(cM_rndF(10.0f) + 5.0f);
             } else {
                 i_this->mMode = 20;
                 i_this->mFoodInMouth = 1;
@@ -1293,7 +1293,7 @@ case1and2:
 
     case 25:
         if (i_this->mTimer[0] != 0) {
-            if (i_this->mTimer[0] == 1) {
+            if (reachedThisTick(i_this->mTimer[0], 1)) {
                 i_this->mAnmSpeed = cM_rndFX(1.0f) + 3.0f;
                 anm_init(i_this, ANM_JOYFUL, 3.0f, 2, 0.3f);
             }
@@ -1445,7 +1445,7 @@ static s8 do_boat(do_class* i_this) {
     vec1.set(0.0f, 52.0f, 150.0f);
     MtxPosition(&vec1, &i_this->field_0x68c);
     f32 fvar4 = (i_this->field_0x68c - vec2).abs();
-    if (!daPy_getLinkPlayerActorClass()->checkCanoeRide() && (i_this->mCounter & 0x200) != 0) {
+    if (!daPy_getLinkPlayerActorClass()->checkCanoeRide() && ((int)i_this->mCounter & 0x200) != 0) {
         fvar4 = 5.0f;
     }
     s8 bvar2 = false;
@@ -1460,7 +1460,7 @@ static s8 do_boat(do_class* i_this) {
             break;
         }
 
-        if (i_this->mTimer[0] == 2) {
+        if (reachedThisTick(i_this->mTimer[0], 2)) {
             anm_init(i_this, ANM_RUN, 2.0f, 0, 2.0f);
         }
 
@@ -1535,7 +1535,7 @@ static s8 do_boat(do_class* i_this) {
         ret = 0;
 
         if (i_this->mTimer[0] == 0) {
-            i_this->mTimer[0] = cM_rndF(70.0f) + 50.0f;
+            i_this->mTimer[0] = (s16)(cM_rndF(70.0f) + 50.0f);
             cMtx_YrotS(*calc_mtx, _this->shape_angle.y);
             vec1.x = cM_rndFX(2000.0f);
             vec1.y = cM_rndF(50.0f) + 50.0f;
@@ -1581,7 +1581,7 @@ static s8 do_boat(do_class* i_this) {
         vec1 = i_this->mTargetPos - _this->current.pos;
         cLib_addCalcAngleS2(&_this->current.angle.y, cM_atan2s(vec1.x, vec1.z), 2, 0x800);
 
-        if (i_this->mTimer[0] == 2) {
+        if (reachedThisTick(i_this->mTimer[0], 2)) {
             anm_init(i_this, ANM_RUN, 2.0f, 0, 2.0f);
         }
 
@@ -1933,9 +1933,9 @@ static void action(do_class* i_this) {
 
         _this->speed.x = vec2.x;
         _this->speed.z = vec2.z;
-        _this->speed.y += _this->gravity;
+        _this->speed.y += _this->gravity * DELTA_TIME;
 
-        _this->current.pos += _this->speed;
+        _this->current.pos += _this->speed * DELTA_TIME;
 
         if (_this->speed.y < -80.0f) {
             _this->speed.y = -80.0f;
@@ -1957,7 +1957,7 @@ static void action(do_class* i_this) {
             cMtx_YrotS(*calc_mtx, i_this->field_0x60c);
             MtxPosition(&vec1, &vec2);
 
-            _this->current.pos += vec2;
+            _this->current.pos += vec2 * DELTA_TIME;
             cLib_addCalc0(&i_this->field_0x608, 1.0f, 6.0f);
 
             _this->speedF = 0.0f;
@@ -2015,7 +2015,7 @@ static void action(do_class* i_this) {
     if (swim_check) {
         if (i_this->mAction != ACT_CARRY) {
             if (i_this->mASwimTimer != 0) {
-                i_this->mASwimTimer--;
+                i_this->mASwimTimer = countDown(i_this->mASwimTimer);
                 if (i_this->mASwimTimer == 0) {
                     i_this->mAction = ACT_A_SWIM;
                     i_this->mMode = 0;
@@ -2047,7 +2047,7 @@ static void action(do_class* i_this) {
             }
         }
     } else {
-        i_this->mASwimTimer = cM_rndF(25.0f) + 30.0f;
+        i_this->mASwimTimer = (s16)(cM_rndF(25.0f) + 30.0f);
 
         if (i_this->mWaterY - _this->current.pos.y < 35.0f) {
             i_this->mAction = ACT_WAIT_1;
@@ -2064,14 +2064,14 @@ static void action(do_class* i_this) {
 
     if (i_this->field_0x616 != 0 || i_this->mLookTimer != 0) {
         if (i_this->field_0x616 == 2) {
-            if (i_this->mCounter & 8) {
+            if ((int)floorf(i_this->mCounter) & 8) {
                 head_angle_y = 10000;
             } else {
                 head_angle_y = -10000;
             }
         } else {
             if (i_this->mLookTimer != 0) {
-                i_this->mLookTimer--;
+                i_this->mLookTimer = countDown(i_this->mLookTimer);
                 vec1 = i_this->mLookPos - _this->eyePos;
             } else {
                 vec1 = player->eyePos - _this->eyePos;
@@ -2113,9 +2113,9 @@ static void action(do_class* i_this) {
 
     if (fabsf(player->speedF) < 2.0f && fabsf(_this->speedF) < 2.0f) {
         if (i_this->mHeadBobTimer != 0) {
-            i_this->mHeadBobTimer--;
+            i_this->mHeadBobTimer = countDown(i_this->mHeadBobTimer);
             if (i_this->mHeadBobTimer == 0) {
-                i_this->mHeadBobTimer = cM_rndF(100.0f) + 20.0f;
+                i_this->mHeadBobTimer = (s16)(cM_rndF(100.0f) + 20.0f);
 
                 if (cM_rndF(1.0f) < 0.5f) {
                     i_this->mHeadBobTarget.y = cM_rndFX(2000.0f);
@@ -2129,14 +2129,14 @@ static void action(do_class* i_this) {
     } else {
         i_this->mHeadBobTarget.z = 0;
         i_this->mHeadBobTarget.y = 0;
-        i_this->mHeadBobTimer = cM_rndF(60.0f) + 80.0f;
+        i_this->mHeadBobTimer = (s16)(cM_rndF(60.0f) + 80.0f);
     }
 
     if (i_this->mShakeSpeed >= 0.025f) {
         if (l_HIO.mWaterHuntAnimType != 0) {
             f32 fvar17 = i_this->mShakeSpeed * 3000.0f;
-            i_this->mHeadAngle.y = fvar17 * cM_ssin(i_this->mCounter * 22000) * 0.5f;
-            i_this->mHeadAngle.z = fvar17 * cM_ssin(i_this->mCounter * 25000);
+            i_this->mHeadAngle.y = fvar17 * cM_ssin((int)(i_this->mCounter * 22000)) * 0.5f;
+            i_this->mHeadAngle.z = fvar17 * cM_ssin((int)(i_this->mCounter * 25000));
         } else {
             i_this->mHeadAngle.z = 0;
             i_this->mHeadAngle.y = 0;
@@ -2146,15 +2146,15 @@ static void action(do_class* i_this) {
     cLib_addCalc2(&i_this->mShakeSpeed, i_this->mShakeTargetSpeed, 1.0f, 0.15f);
     cLib_addCalc0(&i_this->mShakeTargetSpeed, 1.0f, 0.04f);
 
-    i_this->mTailAngle.y = i_this->mTailWag * cM_ssin(i_this->mTailPhaseY);
-    i_this->mTailAngle.x = i_this->mTailWag * cM_ssin(i_this->mTailPhaseX) * 0.5f;
+    i_this->mTailAngle.y = i_this->mTailWag * cM_ssin((int)i_this->mTailPhaseY);
+    i_this->mTailAngle.x = i_this->mTailWag * cM_ssin((int)i_this->mTailPhaseX) * 0.5f;
 
-    i_this->mTailPhaseY += i_this->mTailWag * 2.0f;
+    i_this->mTailPhaseY += i_this->mTailWag * 2.0f * DELTA_TIME;
     if (i_this->mTailPhaseY > 65536.0f) {
         i_this->mTailPhaseY -= 65536.0f;
     }
 
-    i_this->mTailPhaseX += i_this->mTailWag * 1.5f;
+    i_this->mTailPhaseX += i_this->mTailWag * 1.5f * DELTA_TIME;
     if (i_this->mTailPhaseX > 65536.0f) {
         i_this->mTailPhaseX -= 65536.0f;
     }
@@ -2168,11 +2168,11 @@ static void action(do_class* i_this) {
         i_this->mBtpTimer = 60;
     } else {
         if (i_this->mBtpTimer == 0) {
-            i_this->mBtpTimer = cM_rndF(100.0f) + 30.0f;
+            i_this->mBtpTimer = (s16)(cM_rndF(100.0f) + 30.0f);
         } else {
-            i_this->mBtpTimer--;
+            i_this->mBtpTimer = countDown(i_this->mBtpTimer);
             if (i_this->mBtpTimer <= 5) {
-                i_this->mBtpFrame = 5 - i_this->mBtpTimer;
+                i_this->mBtpFrame = (s16)(5 - i_this->mBtpTimer);
             } else {
                 i_this->mBtpFrame = 0;
             }
@@ -2211,21 +2211,15 @@ static int daDo_Execute(do_class* i_this) {
         return 1;
     }
 
-    i_this->mCounter++;
+    i_this->mCounter = wrapAngle(i_this->mCounter + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimer[i] != 0) {
-            i_this->mTimer[i]--;
-        }
+        i_this->mTimer[i] = countDown(i_this->mTimer[i]);
     }
 
-    if (i_this->mCcDisableTimer != 0) {
-        i_this->mCcDisableTimer--;
-    }
+    i_this->mCcDisableTimer = countDown(i_this->mCcDisableTimer);
 
-    if (i_this->mSwimEffectTimer != 0) {
-        i_this->mSwimEffectTimer--;
-    }
+    i_this->mSwimEffectTimer = countDown(i_this->mSwimEffectTimer);
 
     action(i_this);
 
@@ -2252,7 +2246,7 @@ static int daDo_Execute(do_class* i_this) {
     }
 
     if ((i_this->mAnmID == ANM_JOYFUL || i_this->mAnmID == ANM_STEP) && i_this->mTimer[3] == 0) {
-        i_this->mTimer[3] = cM_rndF(4.0f) + 13.0f;
+        i_this->mTimer[3] = (s16)(cM_rndF(4.0f) + 13.0f);
         i_this->mSound.startSound(Z2SE_DOG_BREATH, 0, -1);
     }
 
@@ -2286,8 +2280,8 @@ static int daDo_Execute(do_class* i_this) {
         daItem_c* item = static_cast<daItem_c*>(fopAcM_SearchByID(i_this->mItemActorID));
         if (item != NULL) {
             if (i_this->mItemControlTimer < 10) {
-                i_this->mItemControlTimer++;
-                if (i_this->mItemControlTimer == 10) {
+                i_this->mItemControlTimer += DELTA_TIME;
+                if (i_this->mItemControlTimer >= 10) {
                     item->startControl();
                     i_this->mItemControlTimer = 20;
                 }
@@ -2469,7 +2463,7 @@ static cPhs_Step daDo_Create(fopAc_ac_c* i_this) {
 
         _this->mTailPhaseY = cM_rndF(0x10000);
         _this->mTailPhaseX = cM_rndF(0x10000);
-        _this->mCounter = cM_rndF(0x10000);
+        _this->mCounter = (s16)(int)cM_rndF(0x10000);
         _this->mScale.set(1.0f, 1.0f, 1.0f);
 
         if (_this->mParam0 == 2) {

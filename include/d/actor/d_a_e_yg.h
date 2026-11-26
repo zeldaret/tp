@@ -34,12 +34,12 @@ public:
     /* 0x05D0 */ int mAnm;
     /* 0x05D4 */ u32 mShadowKey;
     /* 0x05D8 */ Z2CreatureEnemy mSound;
-    /* 0x067C */ s16 mFrameCounter;
+    /* 0x067C */ f32 mFrameCounter;
     /* 0x067E */ s16 mAction;
     /* 0x0680 */ f32 mPlayerDist;
     /* 0x0684 */ s16 mPlayerAngleY;
-    /* 0x0686 */ s16 mTimers[4];
-    /* 0x068E */ s16 mInvulnerabilityTimer;
+    /* 0x0686 */ f32 mTimers[4];
+    /* 0x068E */ f32 mInvulnerabilityTimer;
     /* 0x0690 */ f32 mGroundCross;
     /* 0x0694 */ f32 mCurrentPosYOffset;
     /* 0x0698 */ dBgS_AcchCir mAcchCir;
@@ -56,7 +56,7 @@ public:
     /* 0x0BA0 */ u8 field_0xba0[0xba5 - 0xba0];
     /* 0x0BA5 */ s8 mDispFlag;
     /* 0x0BA6 */ s8 mUnkFlag2;
-    /* 0x0BA7 */ s8 mSplashTimer;
+    /* 0x0BA7 */ f32 mSplashTimer;
     /* 0x0BA8 */ s8 mDeathFlag;
     /* 0x0BAC */ f32 mDistance;
     /* 0x0BB0 */ fpc_ProcID mSkullActorID;

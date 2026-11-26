@@ -32,12 +32,12 @@ public:
     /* 0x5E8 */ mDoExt_invisibleModel mInvModel;
     /* 0x5F0 */ f32 mMaterialAlpha;
     /* 0x5F4 */ Z2CreatureEnemy mSound;
-    /* 0x698 */ s16 field_0x698;
+    /* 0x698 */ f32 field_0x698;
     /* 0x69A */ s16 mAction;
     /* 0x6A0 */ f32 mPlayerDistance;
     /* 0x6A0 */ s16 mPlayerAngleY;
-    /* 0x6A2 */ s16 field_0x6a2[4];
-    /* 0x6AA */ s16 field_0x6aa;
+    /* 0x6A2 */ f32 field_0x6a2[4];
+    /* 0x6AA */ f32 field_0x6aa;
     /* 0x6AC */ s8 field_0x6ac;
     /* 0x6B0 */ dBgS_AcchCir mAcchCir;
     /* 0x6F0 */ dBgS_ObjAcch mAcch;

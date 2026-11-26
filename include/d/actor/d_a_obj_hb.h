@@ -23,13 +23,13 @@ public:
     /* 0x5B8 */ J3DModel* mpModel;
     /* 0x5BC */ u32 mShadowKey;
     /* 0x5C0 */ Z2Creature mSound;
-    /* 0x650 */ s16 field_0x650;
+    /* 0x650 */ f32 field_0x650;
     /* 0x652 */ s16 mAction;
     /* 0x654 */ s16 mMode;
     /* 0x658 */ cXyz field_0x658;
     /* 0x664 */ u8 field_0x664[0x670 - 0x664];
-    /* 0x670 */ s16 mTimers[2];
-    /* 0x674 */ s16 mInvulnerabilityTimer;
+    /* 0x670 */ f32 mTimers[2];
+    /* 0x674 */ f32 mInvulnerabilityTimer;
     /* 0x676 */ csXyz field_0x676;
     /* 0x67C */ s16 field_0x67c;
     /* 0x67E */ s16 field_0x67e;
@@ -43,7 +43,7 @@ public:
     /* 0x698 */ f32 field_0x698;
     /* 0x69C */ fpc_ProcID field_0x69c;
     /* 0x6A0 */ f32 mCurrentPosStep;
-    /* 0x6A4 */ s16 field_0x6a4;
+    /* 0x6A4 */ f32 field_0x6a4;
     /* 0x6A8 */ fpc_ProcID mChildActorID;
     /* 0x6AC */ f32 mChildPlaySpeed;
     /* 0x6B0 */ s8 field_0x6b0;

@@ -207,18 +207,18 @@ int daSpinner_c::posMove() {
     }
 
     if (mpPathMove == NULL) {
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
         if (speed.y < maxFallSpeed) {
             speed.y = maxFallSpeed;
         }
     }
 
-    current.pos.x += move_speed * cM_ssin(current.angle.y);
-    current.pos.y += speed.y - (speedF * cM_ssin(current.angle.x));
-    current.pos.z += move_speed * cM_scos(current.angle.y);
+    current.pos.x += move_speed * cM_ssin(current.angle.y) * DELTA_TIME;
+    current.pos.y += (speed.y - (speedF * cM_ssin(current.angle.x))) * DELTA_TIME;
+    current.pos.z += move_speed * cM_scos(current.angle.y) * DELTA_TIME;
 
     if (mpPathMove != NULL) {
-        f32 var_f31 = speedF;
+        f32 var_f31 = speedF * DELTA_TIME;
         cM3dGLin sp60;
         cXyz sp54;
 #if PLATFORM_PC
@@ -661,7 +661,7 @@ int daSpinner_c::execute() {
 
     daAlink_c* player = daAlink_getAlinkActorClass();
     if (!player->checkGameOverWindow() && field_0xa78 != 0) {
-        field_0xa78--;
+        field_0xa78 = countDown(field_0xa78);
     }
 
     f32 pad_stick_value;
@@ -703,9 +703,9 @@ int daSpinner_c::execute() {
     }
 
     bool sp10 = player->checkSpinnerRideOwn(this);
-    mRotY += field_0xa82 * field_0xa76;
+    mRotY += (s16)(field_0xa82 * field_0xa76 * DELTA_TIME);
     if (reflectAccept()) {
-        mRotY += field_0xa76 * 2000;
+        mRotY += (s16)(field_0xa76 * 2000 * DELTA_TIME);
     }
 
     mBck.play();
@@ -713,7 +713,7 @@ int daSpinner_c::execute() {
     mSound.framework(0, mReverb);
 
     if (fopAcM_GetParam(this) == 0) {
-        field_0xa7c += (int)(2330.0f * (0.85f + cM_rndF(0.3f)));
+        field_0xa7c += (int)(2330.0f * (0.85f + cM_rndF(0.3f)) * DELTA_TIME);
         field_0xa84 = 5.0f * cM_ssin(field_0xa7c);
         field_0xa98 = current.pos;
 
@@ -741,7 +741,7 @@ int daSpinner_c::execute() {
                 current.pos.y = temp_f30;
             }
         } else if (mSpinnerTag == 2) {
-            speed.y += gravity;
+            speed.y += gravity * DELTA_TIME;
             if (speed.y < maxFallSpeed) {
                 speed.y = maxFallSpeed;
             }
@@ -758,13 +758,13 @@ int daSpinner_c::execute() {
 
             if (mSpinnerTag != TAG_END) {
                 if (!dComIfGp_event_runCheck() && mTrigJump) {
-                    field_0xa82 += 0x200;
+                    field_0xa82 += (s16)(0x200 * DELTA_TIME);
                     if (field_0xa82 > 5000) {
                         field_0xa82 = 5000;
                     }
                     mSpinnerTag = TAG_INTO_INC_ROT;
                 } else {
-                    field_0xa82 -= 0x40;
+                    field_0xa82 -= (s16)(0x40 * DELTA_TIME);
                     if (field_0xa82 < 0) {
                         field_0xa82 = 0;
                     }
@@ -787,7 +787,7 @@ int daSpinner_c::execute() {
 #else
         else if (!player->checkDemoSpinnerKeep() && mpPathMove == NULL) {
 #endif
-            mRideMoveTime--;
+            mRideMoveTime = countDown(mRideMoveTime);
         }
 
         cM3dGPla tri;
@@ -836,7 +836,8 @@ int daSpinner_c::execute() {
     if (mSpinnerTag != TAG_NONE || mpPathMove != NULL || sp24 != 0) {
         var_r27 = 0;
     } else {
-        var_r27 = ((shape_angle.y - current.angle.y) / player->getSpinnerRideRotAngleMax()) * 1500;
+        int turnAngle = shape_angle.y - current.angle.y;
+        var_r27 = DELTA_TIME > 0.0f ? ((int)(turnAngle / DELTA_TIME) / player->getSpinnerRideRotAngleMax()) * 1500 : 0;
     }
 
     cLib_addCalcAngleS(&shape_angle.z, var_r27, 3, 300, 50);
@@ -858,8 +859,8 @@ int daSpinner_c::execute() {
             return 1;
         }
 
-        if (!dComIfGp_event_runCheck() && speedF > 3.0f && field_0xa98.abs2XZ(current.pos) < 9.0f) {
-            field_0xa79++;
+        if (!dComIfGp_event_runCheck() && speedF > 3.0f && field_0xa98.abs2XZ(current.pos) < 9.0f * DELTA_TIME * DELTA_TIME) {
+            field_0xa79 += DELTA_TIME;
             if (field_0xa79 > 30) {
                 mDeleteFlg = true;
             }

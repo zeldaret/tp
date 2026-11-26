@@ -340,9 +340,9 @@ static s8 e_yg_normal(e_yg_class* i_this) {
     switch (i_this->mActionMode) {
         case MODE_INIT:
             anm_init(i_this, BCK_YG_RUN, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimers[0] = cM_rndF(60.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 30.0f);
             i_this->mActionMode = NORMAL_MODE_1;
-            i_this->mFrameCounter = cM_rndF(65535.0f);
+            i_this->mFrameCounter = (int)cM_rndF(65535.0f);
             i_this->mTimers[2] = 20;
             break;
 
@@ -354,7 +354,7 @@ static s8 e_yg_normal(e_yg_class* i_this) {
             }
 
             if (i_this->mTimers[0] == 0 || (i_this->mTimers[2] == 0 && fopAcM_wayBgCheck(actor, 200.0f, 50.0f))) {
-                i_this->mTimers[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 30.0f);
                 i_this->mActionMode = NORMAL_MODE_2;
                 anm_init(i_this, BCK_YG_WAIT, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
@@ -375,7 +375,7 @@ static s8 e_yg_normal(e_yg_class* i_this) {
 
             if (i_this->mTimers[0] == 0) {
                 anm_init(i_this, BCK_YG_RUN, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.5f);
-                i_this->mTimers[0] = cM_rndF(60.0f) + 30.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 30.0f);
                 i_this->mActionMode = NORMAL_MODE_6;
                 i_this->mCurrentAngleYTarget = i_this->mPlayerAngleY + 0x8000;
             }
@@ -609,7 +609,7 @@ static void e_yg_swim(e_yg_class* i_this) {
             } else {
                 maxStep = 0x300;
 
-                if ((i_this->mFrameCounter & 0x3F) == 0 && cM_rndF(1.0f) < 0.5f) {
+                if (crossedEvery(i_this->mFrameCounter, 64.0f) && cM_rndF(1.0f) < 0.5f) {
                     search_ground_1(i_this);
                 }
 
@@ -665,7 +665,7 @@ static void e_yg_dokuro(e_yg_class* i_this) {
     case DOKURO_MODE_2:
         if (abs_val < TREG_F(14) + 75.0f) {
             anm_init(i_this, BCK_YG_GNAW, 3.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-            i_this->mTimers[0] = cM_rndF(60.0f) + 90.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 90.0f);
             i_this->mActionMode = DOKURO_MODE_3;
         } else {
             target = l_HIO.movement_spd;
@@ -708,7 +708,7 @@ static void e_yg_damage(e_yg_class* i_this) {
                 if (actor->health <= 0) {
                     i_this->mDeathFlag = 1;
                     anm_init(i_this, BCK_YG_DIE, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
-                    i_this->mTimers[0] = cM_rndF(10.0f) + 5.0f;
+                    i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 5.0f);
                     i_this->mActionMode = DAMAGE_MODE_DISAPPEAR;
                     actor->speed.y = 10.0f;
                     actor->speedF *= 0.5f;
@@ -729,7 +729,7 @@ static void e_yg_damage(e_yg_class* i_this) {
 
         case DAMAGE_MODE_DISAPPEAR:
             if (actor->speed.y <= 0.0f && (i_this->mBgc.ChkGroundHit() || i_this->mWaterFlag)) {
-                actor->speedF *= 0.5f;
+                actor->speedF *= powf(0.5f, DELTA_TIME);
             }
 
             if (i_this->mTimers[0] == 0) {
@@ -1069,7 +1069,7 @@ static void action(e_yg_class* i_this) {
     if (skull_flag) {
         i_this->mSkullActorID = fpcM_ERROR_PROCESS_ID_e;
 
-        if ((i_this->mFrameCounter & 15) == 0) {
+        if (crossedEvery(i_this->mFrameCounter, 16.0f)) {
             fopAc_ac_c* skull_p = search_dokuro(i_this);
             if (skull_p != NULL) {
                 work = skull_p->current.pos - actor->current.pos;
@@ -1088,7 +1088,7 @@ static void action(e_yg_class* i_this) {
             i_this->mAction = ACTION_NORMAL;
             i_this->mActionMode = NORMAL_MODE_5;
             anm_init(i_this, BCK_YG_FIND, 1.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
-            i_this->mTimers[0] = cM_rndF(10.0f) + 5.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 5.0f);
         }
     }
 
@@ -1102,8 +1102,8 @@ static void action(e_yg_class* i_this) {
     MtxPosition(&work, &speed_xz);
     actor->speed.x = speed_xz.x;
     actor->speed.z = speed_xz.z;
-    actor->current.pos += actor->speed * l_HIO.basic_size;
-    actor->speed.y += actor->gravity;
+    actor->current.pos += actor->speed * l_HIO.basic_size * DELTA_TIME;
+    actor->speed.y += actor->gravity * DELTA_TIME;
     actor->gravity = TREG_F(3) + -7.0f;
 
     if (actor->speed.y < -80.0f) {
@@ -1209,21 +1209,14 @@ static int daE_YG_Execute(e_yg_class* i_this) {
     fopEn_enemy_c* actor = (fopEn_enemy_c*)&i_this->actor;
     cXyz work, center, unused;
 
-    i_this->mFrameCounter++;
+    i_this->mFrameCounter += DELTA_TIME;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mInvulnerabilityTimer != 0) {
-        i_this->mInvulnerabilityTimer--;
-    }
-
-    if (i_this->mSplashTimer != 0) {
-        i_this->mSplashTimer--;
-    }
+    i_this->mInvulnerabilityTimer = countDown(i_this->mInvulnerabilityTimer);
+    i_this->mSplashTimer = countDown(i_this->mSplashTimer);
 
     J3DModel* model = i_this->mpMorf->getModel();
 
@@ -1424,7 +1417,7 @@ static cPhs_Step daE_YG_Create(fopAc_ac_c* actor) {
 
         i_this->mAtInfo.mpSound = &i_this->mSound;
 
-        i_this->mFrameCounter = (s16)cM_rndF(65535.0f);
+        i_this->mFrameCounter = (int)cM_rndF(65535.0f);
 
         if (i_this->mSwBit != 0xFF) {
             if (!dComIfGs_isSwitch(i_this->mSwBit, fopAcM_GetRoomNo(actor))) {

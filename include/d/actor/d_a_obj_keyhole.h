@@ -41,11 +41,11 @@ public:
     /* 0x0580 */ int field_0x580;
     /* 0x0584 */ u8 arg0;
     /* 0x0588 */ Z2Creature sound;
-    /* 0x0618 */ s16 hit_timer;
-    /* 0x061A */ s16 field_0x61a;
+    /* 0x0618 */ f32 hit_timer;
+    /* 0x061A */ f32 field_0x61a;
     /* 0x061C */ s16 action;
     /* 0x061E */ s16 mode;
-    /* 0x0620 */ s16 timers[2];
+    /* 0x0620 */ f32 timers[2];
     /* 0x0624 */ kh_chain_s chain_s[6];
     /* 0x2AE4 */ f32 field_0x2ae4;
     /* 0x2AE8 */ f32 field_0x2ae8;

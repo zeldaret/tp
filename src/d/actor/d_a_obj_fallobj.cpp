@@ -179,7 +179,7 @@ int daObjFallObj_c::Execute(Mtx** i_mtx) {
         attention_info.flags &= ~fopAc_AttnFlag_BATTLE_e;
     }
 
-    field_0x5e0 += 1;
+    field_0x5e0 += DELTA_TIME;
     action();
     *i_mtx = &mBgMtx;
     setBaseMtx();
@@ -240,15 +240,15 @@ bool daObjFallObj_c::action_wait(bool param_1) {
 
 
 bool daObjFallObj_c::action_fallStart() {
-    cLib_calcTimer(&mTimer);
+    mTimer = countDown(mTimer);
     if (mTimer >= 8) {
         speed.y = -25.0f;
-        current.pos.y += speed.y;
-        if (mTimer == 9) {
+        current.pos.y += speed.y * DELTA_TIME;
+        if (reachedThisTick(mTimer, 9)) {
             mSoundObj.startSound(Z2SE_OBJ_POLE_FALL_START, 0, -1);
         }
     } else {
-        if (mTimer == 7) {
+        if (reachedThisTick(mTimer, 7)) {
             dComIfGp_getVibration().StartShock(8, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
             // Start vibration failed
             OS_REPORT("落下スタート振動！\n");
@@ -275,9 +275,10 @@ void daObjFallObj_c::action_countdown() {
     daPy_py_c* player = daPy_getPlayerActorClass();
     if (!noFall) {
         speed.y = -(getFallHeight() - 50.0f) / getFallTime();
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
         mSoundObj.startLevelSound(Z2SE_OBJ_POLE_FALLING, 0, -1);
-        if (cLib_calcTimer(&mFallTime) == 0) {
+        mFallTime = countDown(mFallTime);
+        if (mFallTime == 0) {
             mpBgW->OffPushPullOk();
             speed.y = 0;
             mAction = ACTION_FALL;
@@ -297,8 +298,8 @@ void daObjFallObj_c::action_countdown() {
     }
 
     cLib_chaseS(&field_0x5dc, field_0x5de, 0x32);
-    shape_angle.x = field_0x5dc * cM_scos(field_0x5e0 * (KREG_S(2) + 1500));
-    shape_angle.z = field_0x5dc * cM_ssin(field_0x5e0 * (KREG_S(4) + 2000));
+    shape_angle.x = field_0x5dc * cM_scos((s16)(int)(field_0x5e0 * (KREG_S(2) + 1500)));
+    shape_angle.z = field_0x5dc * cM_ssin((s16)(int)(field_0x5e0 * (KREG_S(4) + 2000)));
     if (parentActorID != fpcM_ERROR_PROCESS_ID_e) {
         daObjFallObj_c* parent = (daObjFallObj_c*) fopAcM_SearchByID(parentActorID);
         if (parent != NULL && parent->checkFallStart()) {
@@ -308,12 +309,12 @@ void daObjFallObj_c::action_countdown() {
 }
 
 void daObjFallObj_c::action_fall() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
     if (speed.y < fopAcM_GetMaxFallSpeed(this)) {
         speed.y = fopAcM_GetMaxFallSpeed(this);
     }
 
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
     if (std::fabs(home.pos.y - current.pos.y) > 10000.0f) {
         fopAcM_delete(this);
     }
@@ -325,7 +326,7 @@ void daObjFallObj_c::action_follow_fall() {
     if (parentActorID != fpcM_ERROR_PROCESS_ID_e) {
         fopAc_ac_c* parent = fopAcM_SearchByID(parentActorID);
         if (parent != NULL) {
-            current.pos.y += parent->speed.y;
+            current.pos.y += parent->speed.y * DELTA_TIME;
         }
 
         if (std::fabs(home.pos.y - current.pos.y) > 10000.0f) {

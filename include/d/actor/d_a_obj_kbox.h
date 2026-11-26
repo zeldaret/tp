@@ -20,10 +20,10 @@ public:
     /* 0x568 */ request_of_phase_process_class mPhase;
     /* 0x570 */ u8 field_0x570;
     /* 0x574 */ J3DModel* mModel;
-    /* 0x578 */ s16 field_0x578;
+    /* 0x578 */ f32 field_0x578;
     /* 0x57A */ s16 field_0x57a;
     /* 0x57C */ s16 field_0x57c;
-    /* 0x57E */ s16 field_0x57e[2];
+    /* 0x57E */ f32 field_0x57e[2];
     /* 0x584 */ u32 mShadowId;
     /* 0x588 */ f32 field_0x588;
     /* 0x58C */ f32 field_0x58c;
@@ -31,7 +31,7 @@ public:
     /* 0x594 */ f32 field_0x594;
     /* 0x598 */ f32 field_0x598;
     /* 0x59C */ f32 field_0x59c;
-    /* 0x5A0 */ s16 field_0x5a0;
+    /* 0x5A0 */ f32 field_0x5a0;
     /* 0x5A4 */ f32 field_0x5a4;
     /* 0x5A8 */ f32 field_0x5a8;
     /* 0x5AC */ f32 field_0x5ac;

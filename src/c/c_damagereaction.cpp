@@ -4,7 +4,7 @@
 #include "f_op/f_op_actor_mng.h"
 #include "d/d_s_play.h"
 
-u8 cDmr_SkipInfo;
+f32 cDmr_SkipInfo;
 u8 data_80450C99;
 u8 data_80450C9A;
 u8 data_80450C9B;

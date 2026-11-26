@@ -182,8 +182,8 @@ static int kbox_drop(obj_kbox_class* i_this) {
             }
         }
     }
-    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin(i_this->field_0x578 * 9000);
-    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin(i_this->field_0x578 * 8000);
+    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 9000));
+    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 8000));
     cLib_addCalc0(&i_this->field_0x594, 1.0f, 100.0f);
     if (i_this->field_0x57e[1] != 0) {
         rv = FALSE;
@@ -195,9 +195,9 @@ static int kbox_drop(obj_kbox_class* i_this) {
 static void kbox_float(obj_kbox_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mActor;
     cLib_addCalc0(&a_this->speed.y, 1.0f, 0.25f);
-    a_this->current.pos += a_this->speed;
-    a_this->speed.x *= 0.95f;
-    a_this->speed.z *= 0.95f;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
+    a_this->speed.x *= powf(0.95f, DELTA_TIME);
+    a_this->speed.z *= powf(0.95f, DELTA_TIME);
     cXyz cStack_70(a_this->current.pos);
     cStack_70.y = i_this->field_0x588;
     f32 dVar9 = 0.05f;
@@ -227,13 +227,13 @@ static void kbox_float(obj_kbox_class* i_this) {
 
     f32 dVar8 = i_this->field_0x594 * 0.004f;
     cLib_addCalc2(&a_this->current.pos.y,
-                  (i_this->field_0x588 - 25.0f) + dVar8 * cM_ssin(i_this->field_0x578 * 900), 0.1f,
+                  (i_this->field_0x588 - 25.0f) + dVar8 * cM_ssin((int)(i_this->field_0x578 * 900)), 0.1f,
                   10.0f);
-    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((i_this->field_0x578 * 1000));
-    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((i_this->field_0x578 * 1100));
+    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 1000));
+    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 1100));
     cLib_addCalc2(&i_this->field_0x594, 500.0f, 0.1f, 30.0f);
-    ANGLE_ADD(a_this->shape_angle.x, i_this->field_0x598 * cM_ssin(i_this->field_0x578 * 4000));
-    ANGLE_ADD(a_this->shape_angle.z, i_this->field_0x598 * cM_ssin(i_this->field_0x578 * 4200));
+    ANGLE_ADD(a_this->shape_angle.x, i_this->field_0x598 * cM_ssin((int)(i_this->field_0x578 * 4000)));
+    ANGLE_ADD(a_this->shape_angle.z, i_this->field_0x598 * cM_ssin((int)(i_this->field_0x578 * 4200)));
     cLib_addCalc2(&i_this->field_0x598, 0, 0.1f, 30.0f);
     i_this->field_0x58c = 30.0f;
     cLib_addCalc2(&i_this->field_0x5a4, i_this->field_0x5a8, 0.2f, 20.0f);
@@ -303,8 +303,8 @@ static void action(obj_kbox_class* i_this) {
         MtxPosition(&local_38, &local_44);
         a_this->speed.x = local_44.x;
         a_this->speed.z = local_44.z;
-        a_this->current.pos += a_this->speed;
-        a_this->speed.y -= 4.0f;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
+        a_this->speed.y -= 4.0f * DELTA_TIME;
         if (a_this->speed.y < -100.0f) {
             a_this->speed.y = -100.0f;
         }
@@ -398,14 +398,17 @@ static void action(obj_kbox_class* i_this) {
 
 static int daObj_Kbox_Execute(obj_kbox_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mActor;
-    i_this->field_0x578++;
+    i_this->field_0x578 += DELTA_TIME;
+    if (i_this->field_0x578 >= 65536.0f) {
+        i_this->field_0x578 -= 65536.0f;
+    }
     for (int i = 0; i < 2; i = i + 1) {
         if (i_this->field_0x57e[i] != 0) {
-            i_this->field_0x57e[i]--;
+            i_this->field_0x57e[i] = countDown(i_this->field_0x57e[i]);
         }
     }
     if (i_this->field_0x5a0 != 0) {
-        i_this->field_0x5a0--;
+        i_this->field_0x5a0 = countDown(i_this->field_0x5a0);
     }
     action(i_this);
     i_this->mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
@@ -514,7 +517,7 @@ static int daObj_Kbox_Create(fopAc_ac_c* a_this) {
         i_this->mAcchCir.SetWall(60.0f, 60.0f);
         a_this->attention_info.distances[fopAc_attn_CARRY_e] = 0x2c;
         i_this->mSound.init(&a_this->current.pos, 2);
-        i_this->field_0x578 = cM_rndF(65536.0f);
+        i_this->field_0x578 = (int)cM_rndF(65536.0f);
         daObj_Kbox_Execute(i_this);
     }
     return rv;

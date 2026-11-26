@@ -27,7 +27,7 @@ struct chain_s {
     /* 0x6180 */ cXyz field_0x6180;
     /* 0x618C */ cXyz field_0x618c;
     /* 0x6198 */ f32 field_0x6198;
-    /* 0x619C */ s8 field_0x619c;
+    /* 0x619C */ f32 field_0x619c;
     /* 0x619E */ s16 field_0x619e;
     /* 0x61A0 */ f32 field_0x61a0;
     /* 0x61A4 */ f32 field_0x61a4;
@@ -74,7 +74,7 @@ public:
     /* 0x00764 */ mDoExt_btkAnm* mpCoreBtk;
     /* 0x00768 */ mDoExt_brkAnm* mpCoreBrk;
     /* 0x0076C */ f32 mCoreBrkFrame;
-    /* 0x00770 */ s16 field_0x770;
+    /* 0x00770 */ f32 field_0x770;
     /* 0x00772 */ s8 mDoCreateBa;
     /* 0x00773 */ u8 field_0x773;
     /* 0x00774 */ f32 mChainColorR;
@@ -82,17 +82,17 @@ public:
     /* 0x0077C */ mDoExt_McaMorf* mpAttackEfModelMorf[2];
     /* 0x00784 */ mDoExt_btkAnm* mpAttackEfBtk[2];
     /* 0x0078C */ mDoExt_brkAnm* mpAttackEfBrk;
-    /* 0x00790 */ s16 field_0x790;
+    /* 0x00790 */ f32 field_0x790;
     /* 0x00792 */ s8 field_0x792;
     /* 0x00794 */ f32 field_0x794;
     /* 0x00798 */ f32 field_0x798;
     /* 0x0079C */ f32 field_0x79c;
-    /* 0x007A0 */ s16 mCounter;
+    /* 0x007A0 */ f32 mCounter;
     /* 0x007A2 */ s16 mAction;
     /* 0x007A4 */ s16 mMode;
     /* 0x007A8 */ u32 mShadowKey;
-    /* 0x007AC */ s16 mTimers[4];
-    /* 0x007B4 */ s16 mDamageInvulnerabilityTimer;
+    /* 0x007AC */ f32 mTimers[4];
+    /* 0x007B4 */ f32 mDamageInvulnerabilityTimer;
     /* 0x007B6 */ s8 field_0x7b6;
     /* 0x007B8 */ f32 field_0x7b8;
     /* 0x007BC */ u8 field_0x7BC[0x007C0 - 0x007BC];
@@ -142,7 +142,7 @@ public:
     /* 0x02354 */ u32 field_0x2354[8];
     /* 0x02374 */ u32 field_0x2374[6];
     /* 0x0238C */ u32 field_0x238c[3];
-    /* 0x02398 */ s8 field_0x2398;
+    /* 0x02398 */ f32 field_0x2398;
     /* 0x02399 */ s8 field_0x2399;
     /* 0x0239C */ LIGHT_INFLUENCE mPlight;
     /* 0x023BC */ chain_s mChain[4];
@@ -150,7 +150,7 @@ public:
     /* 0x1AB10 */ dCcD_Sph mChainAtSph[4];
     /* 0x1AFF0 */ u8 field_0x1aff0;
     /* 0x1AFF2 */ s16 mDemoCamMode;
-    /* 0x1AFF4 */ s16 mDemoCamTimer;
+    /* 0x1AFF4 */ f32 mDemoCamTimer;
     /* 0x1AFF6 */ s16 field_0x1aff6;
     /* 0x1AFF8 */ cXyz mDemoCamEye;
     /* 0x1B004 */ cXyz mDemoCamCenter;

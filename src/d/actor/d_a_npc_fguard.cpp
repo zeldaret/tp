@@ -123,13 +123,13 @@ daNpcFgd_c::~daNpcFgd_c() {
 }
 
 void daNpcFgd_c::checkGroundHeight() {
-    speed.y += gravity;
+    speed.y += gravity * DELTA_TIME;
 
     if (speed.y < maxFallSpeed) {
         speed.y = maxFallSpeed;
     }
 
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
     mAcch.CrrPos(dComIfG_Bgsp());
 
     s16 sVar1 = 0;

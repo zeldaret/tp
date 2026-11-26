@@ -716,7 +716,7 @@ static void b_gnd_h_run_a(b_gnd_class* i_this) {
         }
 
         i_this->field_0xc60 = sp28;
-        i_this->field_0xc44[2] = cM_rndF(100.0f) + 100.0f;
+        i_this->field_0xc44[2] = (s16)(cM_rndF(100.0f) + 100.0f);
     }
     case 2:
         if (i_this->field_0xc44[2] == 0 && sp9) {
@@ -755,7 +755,7 @@ static void b_gnd_h_run_a(b_gnd_class* i_this) {
         }
         break;
     case 6:
-        if (i_this->field_0xc44[0] == 1) {
+        if (reachedThisTick(i_this->field_0xc44[0], 1.0f)) {
             i_this->field_0x1e50.y = a_this->shape_angle.y + 0x4000;
             i_this->field_0x1e50.x = 0;
             i_this->field_0x1e0f = 2;
@@ -765,7 +765,7 @@ static void b_gnd_h_run_a(b_gnd_class* i_this) {
 
         if (i_this->mpModelMorf->isStop()) {
             i_this->mMoveMode = 2;
-            i_this->field_0xc44[2] = cM_rndF(100.0f) + 100.0f;
+            i_this->field_0xc44[2] = (s16)(cM_rndF(100.0f) + 100.0f);
         }
         break;
     case 7:
@@ -865,8 +865,8 @@ static void b_gnd_h_run_a(b_gnd_class* i_this) {
                 var_f30 = 0.0f;
             }
 
-            i_this->field_0xc90 = i_this->field_0xc90 + i_this->field_0xc92;
-            if ((i_this->mCounter & 0x3F) == 0) {
+            i_this->field_0xc90 = i_this->field_0xc90 + (s16)(i_this->field_0xc92 * DELTA_TIME);
+            if (crossedEvery(i_this->mCounter, 64.0f)) {
                 i_this->field_0xc92 = cM_rndF(600.0f) + 300.0f;
             }
 
@@ -927,7 +927,8 @@ static void b_gnd_h_run_a(b_gnd_class* i_this) {
 
     cLib_addCalc2(&a_this->speedF, speed_target, 1.0f, speed_step);
     if (speed_target > 10.0f) {
-        sp12 = (AREG_S(7) + -8) * (a_this->current.angle.y - sp12);
+        s16 turnDelta = a_this->current.angle.y - sp12;
+        sp12 = DELTA_TIME > 0.0f ? (s16)((int)(turnDelta / DELTA_TIME) * (AREG_S(7) + -8)) : 0;
         if (sp12 > 2000) {
             sp12 = 2000;
         } else if (sp12 < -2000) {
@@ -1108,7 +1109,8 @@ static void b_gnd_h_run_p(b_gnd_class* i_this) {
     cLib_addCalc2(&a_this->speedF, speed_target, 1.0f, speed_step);
 
     if (speed_target > 10.0f) {
-        spE = (a_this->current.angle.y - spE) * -8;
+        s16 turnDelta = a_this->current.angle.y - spE;
+        spE = DELTA_TIME > 0.0f ? (s16)((int)(turnDelta / DELTA_TIME) * -8) : 0;
         if (spE > 2000) {
             spE = 2000;
         } else if (spE < -2000) {
@@ -1206,7 +1208,7 @@ static void b_gnd_h_end(b_gnd_class* i_this) {
         break;
     case 2:
         if (i_this->mDemoCamMode < 34) {
-            if (h_anm_frame == 57) {
+            if (i_this->mpHorseMorf->checkFrame(57.0f)) {
                 cXyz eff_size(4.0f, 4.0f, 4.0f);
                 dComIfGp_particle_set(0x8C21, &a_this->current.pos, &a_this->shape_angle, &eff_size);   
             }
@@ -1259,15 +1261,15 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
     case 0:
         i_this->mMoveMode = 1;
         anm_init(i_this, B_GND_BCK_EGND_WALK, 15.0f, 2, 1.0f);
-        i_this->field_0xc44[0] = cM_rndF(100.0f) + 200.0f;
+        i_this->field_0xc44[0] = (s16)(cM_rndF(100.0f) + 200.0f);
     case 1:
         speed_target = 4.3f;
 
         if (i_this->mPlayerDistXZ < 500.0f) {
             i_this->mMoveMode = 2;
             anm_init(i_this, B_GND_BCK_EGND_WAIT02, 10.0f, 2, 1.0f);
-            i_this->field_0xc44[0] = cM_rndF(50.0f) + 30.0f;
-        } else if (i_this->field_0xc44[0] == 1) {
+            i_this->field_0xc44[0] = (s16)(cM_rndF(50.0f) + 30.0f);
+        } else if (reachedThisTick(i_this->field_0xc44[0], 1.0f)) {
             if (i_this->mPlayerDistXZ < 800.0f && cM_rndF(1.0f) < 0.3f) {
                 i_this->mActionMode = ACTION_ATTACK;
                 i_this->mMoveMode = 10;
@@ -1283,7 +1285,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
                 i_this->field_0xc44[8] = 0;
             }
 
-            if (i_this->field_0xc44[8] == 1) {
+            if (reachedThisTick(i_this->field_0xc44[8], 1.0f)) {
                 i_this->mActionMode = ACTION_ATTACK;
                 i_this->mMoveMode = 10;
             }
@@ -1322,7 +1324,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
         }
         break;
     case 5:
-        if (i_this->field_0xc44[0] == 1) {
+        if (reachedThisTick(i_this->field_0xc44[0], 1.0f)) {
             anm_init(i_this, B_GND_BCK_EGND_WAIT02, 10.0f, 2, 1.0f);
         }
 
@@ -1342,7 +1344,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
     }
 
     cLib_addCalc2(&a_this->speedF, speed_target, 1.0f, speed_step);
-    if ((i_this->mCounter & 12) == 0) {
+    if (((int)i_this->mCounter & 12) == 0) {
         angle_step /= 2;
     }
 
@@ -1350,7 +1352,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
 
     s16 angle_diff = a_this->current.angle.y - i_this->mPlayerAngleY;
     if (angle_diff > 0x100 || angle_diff < -0x100) {
-        i_this->field_0x26c2 = 2500.0f * cM_ssin(i_this->mCounter * 5000);
+        i_this->field_0x26c2 = 2500.0f * cM_ssin((int)(i_this->mCounter * 5000));
     }
 
     if (i_this->mActionMode != ACTION_WAIT && mant_p->field_0x3969 == 2) {
@@ -1386,7 +1388,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             mant_p->field_0x395c = 3.0f / 5.0f;
         }
 
-        if (anm_frame == 25) {
+        if (i_this->mpModelMorf->checkFrame(25.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1421,7 +1423,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             mant_p->field_0x395c = 0.6f;
         }
 
-        if (anm_frame == 20) {
+        if (i_this->mpModelMorf->checkFrame(20.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1445,7 +1447,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             spC = false;
         }
 
-        if (anm_frame == 6) {
+        if (i_this->mpModelMorf->checkFrame(6.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1479,7 +1481,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             i_this->field_0xc28 = -3000;
         }
 
-        if (anm_frame == 20 || anm_frame == 35) {
+        if (i_this->mpModelMorf->checkFrame(20.0f) || i_this->mpModelMorf->checkFrame(35.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1503,7 +1505,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             i_this->mSwordBlurAlpha = 80;
         }
 
-        if (anm_frame == 20 || anm_frame == 38) {
+        if (i_this->mpModelMorf->checkFrame(20.0f) || i_this->mpModelMorf->checkFrame(38.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1579,7 +1581,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
             i_this->mSwordBlurAlpha = 80;
         }
 
-        if (anm_frame == 25) {
+        if (i_this->mpModelMorf->checkFrame(25.0f)) {
             i_this->field_0x2698 = 1;
         }
 
@@ -1611,7 +1613,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
         if (anm_frame >= 5) {
             speed_target = 60.0f;
             speed_step = 30.0f;
-            if (anm_frame == 5) {
+            if (i_this->mpModelMorf->checkFrame(5.0f)) {
                 a_this->speed.y = 20.0f;
             }
         }
@@ -1726,7 +1728,7 @@ static void b_gnd_g_defence(b_gnd_class* i_this) {
         }
 
         if (cc_pl_cut_bit_get() && 5 < anm_frame && anm_frame < 10) {
-            i_this->mpModelMorf->setFrame(anm_frame - 1);
+            i_this->mpModelMorf->setFrame(i_this->mpModelMorf->getFrame() - DELTA_TIME);
         }
 
         if (anm_frame < 10) {
@@ -1740,7 +1742,7 @@ static void b_gnd_g_defence(b_gnd_class* i_this) {
         break;
     case 5:
         if (i_this->field_0xc44[0] != 0) {
-            a_this->current.angle.y += 0x1800;
+            a_this->current.angle.y += (s16)(0x1800 * DELTA_TIME);
             i_this->field_0xeb0 = 30.0f;
             mant_p->field_0x395c = 1.2f;
         } else {
@@ -2004,7 +2006,7 @@ static void b_gnd_g_down(b_gnd_class* i_this) {
         if (anm_frame >= 16) {
             cLib_addCalc0(&a_this->speedF, 1.0f, 3.0f);
 
-            if (anm_frame == 16) {
+            if (i_this->mpModelMorf->checkFrame(16.0f)) {
                 cXyz eff_pos;
                 MTXCopy(i_this->mpModelMorf->getModel()->getAnmMtx(1), mDoMtx_stack_c::get());
                 mDoMtx_stack_c::multVecZero(&eff_pos);
@@ -2025,7 +2027,7 @@ static void b_gnd_g_down(b_gnd_class* i_this) {
             mant_p->field_0x3964 = 1;
         }
 
-        if (i_this->mAnmID == B_GND_BCK_EGND_DOWNB && anm_frame == 48) {
+        if (i_this->mAnmID == B_GND_BCK_EGND_DOWNB && i_this->mpModelMorf->checkFrame(48.0f)) {
             mant_p->field_0x395c = 1.0f;
         }
 
@@ -2070,7 +2072,7 @@ static void b_gnd_g_down(b_gnd_class* i_this) {
     case 3:
         if (anm_frame <= 10) {
             mant_p->field_0x3965 = 1;
-            if (anm_frame == 10) {
+            if (i_this->mpModelMorf->checkFrame(10.0f)) {
                 mant_p->field_0x395c = 1.0f;
             }
         }
@@ -2098,9 +2100,7 @@ static void damage_check(b_gnd_class* i_this) {
 
     i_this->mGndCcStts.Move();
 
-    if (i_this->field_0x1e09 != 0) {
-        i_this->field_0x1e09--;
-    }
+    i_this->field_0x1e09 = countDown(i_this->field_0x1e09);
 
     if (i_this->mDamageInvulnerabilityTimer == 0) {
         mant_class* mant_p = (mant_class*)fopAcM_SearchByID(i_this->mMantChildID);
@@ -2323,9 +2323,9 @@ static void eff_set_h(b_gnd_class* i_this) {
 
 static void eff_set(b_gnd_class* i_this) {
     if (i_this->field_0x2698 == 2) {
-        if (i_this->mCounter & 1) {
+        if (crossedEvery(i_this->mCounter, 2.0f)) {
             fopAcM_effSmokeSet2(&i_this->field_0x25ac[0], &i_this->field_0x25ac[1],
-                &i_this->field_0x26a8[(i_this->mCounter & 2) >> 1], &i_this->shape_angle,
+                &i_this->field_0x26a8[((int)i_this->mCounter & 2) >> 1], &i_this->shape_angle,
                 2.0f, &i_this->tevStr);
         }
     } else if (i_this->field_0x2698 == 1) {
@@ -2460,9 +2460,7 @@ static void action(b_gnd_class* i_this) {
     i_this->mPlayerDistXZ = fopAcM_searchPlayerDistanceXZ(a_this);
     i_this->mPlayerAngleY = fopAcM_searchPlayerAngleY(a_this);
 
-    if (i_this->field_0x1e08 != 0) {
-        i_this->field_0x1e08--;
-    }
+    i_this->field_0x1e08 = countDown(i_this->field_0x1e08);
 
     BOOL attn_on = TRUE;
     BOOL snd_link_search = TRUE;
@@ -2693,14 +2691,14 @@ static void action(b_gnd_class* i_this) {
     }
 
     if (i_this->field_0xc70 != 0) {
-        i_this->field_0xc70--;
+        i_this->field_0xc70 = countDown(i_this->field_0xc70);
         i_this->field_0xc6c = i_this->field_0xc70;
         if (i_this->field_0xc6c > 7.0f) {
             i_this->field_0xc6c = 0.0f;
         }
     } else {
         i_this->field_0xc6c = 0.0f;
-        i_this->field_0xc70 = cM_rndF(200.0f) + 200.0f;
+        i_this->field_0xc70 = (s16)(cM_rndF(200.0f) + 200.0f);
     }
 
     cLib_addCalcAngleS2(&i_this->mGndLegRotX, i_this->field_0x26c2, 2, 0x600);
@@ -2969,14 +2967,14 @@ static void demo_camera(b_gnd_class* i_this) {
         i_this->mDemoCamEye += a_this->current.pos;
 
         if (i_this->mDemoCamMode == 33) {
-            if (i_this->mDemoCamTimer == 140) {
+            if ((i_this->mDemoCamTimer >= 140 && i_this->mDemoCamTimer - DELTA_TIME < 140)) {
                 sp108.set(0.0f, 1100.0f, -2000.0f);
                 horse->setHorsePosAndAngle(&sp108, 0);
                 horse->changeDemoMode(1, 0);
                 player->changeDemoMode(93, 0, 0, 0);
             }
 
-            if (i_this->mDemoCamTimer == 160) {
+            if ((i_this->mDemoCamTimer >= 160 && i_this->mDemoCamTimer - DELTA_TIME < 160)) {
                 i_this->mDemoCamMode = 35;
                 i_this->mDemoCamTimer = 0;
                 i_this->mMoveMode = 3;
@@ -2990,7 +2988,7 @@ static void demo_camera(b_gnd_class* i_this) {
             i_this->field_0x2710.z = -400.0f;
             horse->changeDemoMode(8, 0);
         } else {
-            if (i_this->mDemoCamTimer == 1) {
+            if ((i_this->mDemoCamTimer >= 1 && i_this->mDemoCamTimer - DELTA_TIME < 1)) {
                 i_this->mDemoCamCenter = player->current.pos;
                 i_this->mDemoCamEye.set(200.0f, 1318.0f, -1355.0f);
             }
@@ -3004,7 +3002,7 @@ static void demo_camera(b_gnd_class* i_this) {
         horse->setHorsePosAndAngle(&sp108, 0);
         cLib_addCalc0(&i_this->field_0x2710.z, 0.5f, 20.0f);
 
-        if (i_this->mDemoCamTimer == 55) {
+        if ((i_this->mDemoCamTimer >= 55 && i_this->mDemoCamTimer - DELTA_TIME < 55)) {
             i_this->mDemoCamMode = 33;
             i_this->mDemoCamTimer = 0;
             a_this->speedF = 50.0f;
@@ -3024,7 +3022,7 @@ static void demo_camera(b_gnd_class* i_this) {
             cLib_addCalc2(&i_this->field_0x2710.x, 20.0f, 0.03f, 0.1f);
         }
 
-        if (i_this->mDemoCamTimer == 70) {
+        if ((i_this->mDemoCamTimer >= 70 && i_this->mDemoCamTimer - DELTA_TIME < 70)) {
             i_this->mDrawHorse = FALSE;
             anm_init(i_this, B_GND_BCK_EGND_WAIT03, 0.0f, 2, 1.0f);
             a_this->current.angle.y = a_this->shape_angle.y = i_this->mPlayerAngleY;
@@ -3037,7 +3035,7 @@ static void demo_camera(b_gnd_class* i_this) {
             }
         }
 
-        if (i_this->mDemoCamTimer == 80) {
+        if ((i_this->mDemoCamTimer >= 80 && i_this->mDemoCamTimer - DELTA_TIME < 80)) {
             i_this->mDemoCamMode = 40;
             i_this->mDemoCamTimer = 0;
             i_this->mDemoCamCenter.set(79.0f, 1305.0f, -1029.0f);
@@ -3048,7 +3046,7 @@ static void demo_camera(b_gnd_class* i_this) {
         }
         break;
     case 40:
-        if (i_this->mDemoCamTimer != 110)
+        if (!(i_this->mDemoCamTimer >= 110 && i_this->mDemoCamTimer - DELTA_TIME < 110))
             break;
 
         i_this->mDemoCamMode = 41;
@@ -3085,7 +3083,7 @@ static void demo_camera(b_gnd_class* i_this) {
             i_this->mGndEyeBtkNo = 2;
         }
 
-        if (i_this->mDemoCamTimer != 250) {
+        if (!(i_this->mDemoCamTimer >= 250 && i_this->mDemoCamTimer - DELTA_TIME < 250)) {
             break;
         }
         
@@ -3130,7 +3128,7 @@ static void demo_camera(b_gnd_class* i_this) {
         }
         
         if (i_this->mDemoCamTimer >= 10) {
-            if (i_this->mDemoCamTimer == 10) {
+            if ((i_this->mDemoCamTimer >= 10 && i_this->mDemoCamTimer - DELTA_TIME < 10)) {
                 i_this->mMsgFlow.init(a_this, 3018, 0, NULL);
             }
             i_this->mMsgFlow.doFlow(a_this, NULL, 0);  
@@ -3152,22 +3150,22 @@ static void demo_camera(b_gnd_class* i_this) {
             i_this->mDemoCamCenter.y = a_this->eyePos.y - 50.0f;
         }
 
-        if (i_this->mDemoCamTimer == 211) {
+        if ((i_this->mDemoCamTimer >= 211 && i_this->mDemoCamTimer - DELTA_TIME < 211)) {
             i_this->field_0x770 = 0;
             mant_p->field_0x395c = 0.9f;
         }
 
-        if (i_this->mDemoCamTimer == 215) {
+        if ((i_this->mDemoCamTimer >= 215 && i_this->mDemoCamTimer - DELTA_TIME < 215)) {
             i_this->field_0x2739 = 1;
             i_this->mKankyoBlend = 0.0f;
             kankyo->mThunderEff.field_0x2 = 1;
         }
 
-        if (i_this->mDemoCamTimer == 278) {
+        if ((i_this->mDemoCamTimer >= 278 && i_this->mDemoCamTimer - DELTA_TIME < 278)) {
             i_this->field_0x772 = 1;
         }
 
-        if (i_this->mDemoCamTimer == 390) {
+        if ((i_this->mDemoCamTimer >= 390 && i_this->mDemoCamTimer - DELTA_TIME < 390)) {
             anm_init(i_this, B_GND_BCK_EGND_WALK, 0.0f, 2, 1.0f);
             i_this->mpModelMorf->setFrame(20.0f);
             i_this->mDemoCamMode = 44;
@@ -3182,16 +3180,16 @@ static void demo_camera(b_gnd_class* i_this) {
     case 44:
         i_this->mMsgFlow.doFlow(a_this, NULL, 0);
 
-        if (i_this->mDemoCamTimer == 125) {
+        if ((i_this->mDemoCamTimer >= 125 && i_this->mDemoCamTimer - DELTA_TIME < 125)) {
             kankyo->mThunderEff.field_0x2 = 1;
         }
 
         if (i_this->mDemoCamTimer >= 100) {
-            if (i_this->mDemoCamTimer == 100) {
+            if ((i_this->mDemoCamTimer >= 100 && i_this->mDemoCamTimer - DELTA_TIME < 100)) {
                 anm_init(i_this, B_GND_BCK_EGND_WAIT01, 12.0f, 2, 1.0f);
             }
 
-            if (i_this->mDemoCamTimer == 135) {
+            if ((i_this->mDemoCamTimer >= 135 && i_this->mDemoCamTimer - DELTA_TIME < 135)) {
                 i_this->mDemoCamMode = 45;
                 i_this->mDemoCamTimer = 0;
                 sp108.set(0.0f, 1100.0f, 0.0f);
@@ -3205,7 +3203,7 @@ static void demo_camera(b_gnd_class* i_this) {
         cLib_addCalc2(&a_this->speedF, 4.3f, 1.0f, 0.7f);
         break;
     case 45:
-        if (i_this->mDemoCamTimer == 1) {
+        if ((i_this->mDemoCamTimer >= 1 && i_this->mDemoCamTimer - DELTA_TIME < 1)) {
             horse->changeDemoMode(9, 0);
             i_this->mDemoCamCenter.set(-81.0f, 1391.0f, -2144.0f);
             i_this->mDemoCamEye.set(37.0f, 1366.0f, -1865.0f);
@@ -3214,7 +3212,7 @@ static void demo_camera(b_gnd_class* i_this) {
             cam_spd_set(i_this);
         }
 
-        if (i_this->mDemoCamTimer == 15) {
+        if ((i_this->mDemoCamTimer >= 15 && i_this->mDemoCamTimer - DELTA_TIME < 15)) {
             kankyo->mThunderEff.field_0x2 = 1;
         }
 
@@ -3223,7 +3221,7 @@ static void demo_camera(b_gnd_class* i_this) {
             cLib_addCalc2(&i_this->field_0x2710.y, 0.07f, 1.0f, 0.002f);
         }
 
-        if (i_this->mDemoCamTimer == 120) {
+        if ((i_this->mDemoCamTimer >= 120 && i_this->mDemoCamTimer - DELTA_TIME < 120)) {
             i_this->mDemoCamMode = 46;
             i_this->mDemoCamTimer = 200;
             i_this->mDemoCamCenter.set(101.0f, 1206.0f, -582.0f);
@@ -3237,18 +3235,18 @@ static void demo_camera(b_gnd_class* i_this) {
             mant_p->field_0x3969 = 2;
         }
 
-        if (i_this->mDemoCamTimer == 255) {
+        if ((i_this->mDemoCamTimer >= 255 && i_this->mDemoCamTimer - DELTA_TIME < 255)) {
             daPy_getPlayerActorClass()->changeDemoMode(23, 1, 2, 0);
         }
 
-        if (i_this->mDemoCamTimer == 290) {
+        if ((i_this->mDemoCamTimer >= 290 && i_this->mDemoCamTimer - DELTA_TIME < 290)) {
             anm_init(i_this, B_GND_BCK_EGND_KAMAE, 3.0f, 0, 1.0f);
             i_this->mGndEyeBtkNo = 5;
             Z2GetAudioMgr()->bgmStart(Z2BGM_VS_GANON_04, 0, 0);
             kankyo->wether = 3;
         }
 
-        if (i_this->mDemoCamTimer == 320) {
+        if ((i_this->mDemoCamTimer >= 320 && i_this->mDemoCamTimer - DELTA_TIME < 320)) {
             fopMsgM_messageSetDemo(1159);  // Dark Lord GANONDORF
         }
 
@@ -3257,10 +3255,10 @@ static void demo_camera(b_gnd_class* i_this) {
             kankyo->mThunderEff.field_0x2 = 1;
         }
 
-        if (i_this->mDemoCamTimer == 410) {
+        if ((i_this->mDemoCamTimer >= 410 && i_this->mDemoCamTimer - DELTA_TIME < 410)) {
             i_this->mActionMode = ACTION_WAIT;
             i_this->mMoveMode = 2;
-            i_this->field_0xc44[0] = cM_rndF(50.0f) + 30.0f;
+            i_this->field_0xc44[0] = (s16)(cM_rndF(50.0f) + 30.0f);
             i_this->field_0xc44[8] = 100;
 
             sp8 = true;
@@ -3361,7 +3359,7 @@ static void demo_camera(b_gnd_class* i_this) {
                 i_this->mTubazeriPushValue = 1.0f;
             }
         } else {
-            i_this->mTubazeriPushValue -= 0.02f;
+            i_this->mTubazeriPushValue -= 0.02f * DELTA_TIME;
             if (i_this->mTubazeriPushValue < -1.0f) {
                 i_this->mTubazeriPushValue = -1.0f;
             }
@@ -3419,7 +3417,7 @@ static void demo_camera(b_gnd_class* i_this) {
             i_this->mDemoCamTimer = 0;
         }
 
-        if (i_this->mDemoCamTimer == 20) {
+        if ((i_this->mDemoCamTimer >= 20 && i_this->mDemoCamTimer - DELTA_TIME < 20)) {
             cMtx_YrotS(*calc_mtx, a_this->shape_angle.y);
             sp114.x = -200.0f;
             sp114.y = 50.0f;
@@ -3441,7 +3439,7 @@ static void demo_camera(b_gnd_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.z, spF0.z, 0.15f, 200.0f);
         }
 
-        if (i_this->mDemoCamTimer == 18) {
+        if ((i_this->mDemoCamTimer >= 18 && i_this->mDemoCamTimer - DELTA_TIME < 18)) {
             daPy_getPlayerActorClass()->setThrowDamage(a_this->shape_angle.y, 50.0f, 30.0f, 8, 1, 0);
             daPy_getPlayerActorClass()->changeDemoMode(1, 0, 0, 0);
 
@@ -3450,13 +3448,13 @@ static void demo_camera(b_gnd_class* i_this) {
             dComIfGp_setHitMark(3, NULL, &spD8, &player->shape_angle, NULL, 0);
         }
 
-        if (i_this->mDemoCamTimer == 92) {
+        if ((i_this->mDemoCamTimer >= 92 && i_this->mDemoCamTimer - DELTA_TIME < 92)) {
             sp8 = TRUE;
         }
         break;
     case 55:
         i_this->field_0xc70 = 20;
-        if (i_this->mDemoCamTimer == 20) { 
+        if ((i_this->mDemoCamTimer >= 20 && i_this->mDemoCamTimer - DELTA_TIME < 20)) { 
             cMtx_YrotS(*calc_mtx, a_this->shape_angle.y);
             sp114.x = 200.0f;
             sp114.y = 50.0f;
@@ -3517,7 +3515,7 @@ static void demo_camera(b_gnd_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.z, player->eyePos.z, 0.3f, 50.0f);
         }
 
-        if (i_this->mDemoCamTimer == 31) {
+        if ((i_this->mDemoCamTimer >= 31 && i_this->mDemoCamTimer - DELTA_TIME < 31)) {
             i_this->mDemoCamMode = 62;
             i_this->mDemoCamTimer = 0;
             anm_init(i_this, B_GND_BCK_EGND_TODOME_02, 0.0f, 0, 1.0f);
@@ -3542,7 +3540,7 @@ static void demo_camera(b_gnd_class* i_this) {
             anm_init(i_this, B_GND_BCK_EGND_KURUSIMI, 10.0f, 2, 1.0f);
         }
 
-        if (i_this->mDemoCamTimer == 80) {
+        if ((i_this->mDemoCamTimer >= 80 && i_this->mDemoCamTimer - DELTA_TIME < 80)) {
             i_this->mDemoCamMode = 63;
             i_this->mDemoCamTimer = 0;
             Z2GetAudioMgr()->seMoveVolumeAll(1.0f, 37);
@@ -3559,7 +3557,7 @@ static void demo_camera(b_gnd_class* i_this) {
         sp114.set(-80.0f, 1188.0f, -106.0f);
         MtxPosition(&sp114, &i_this->mDemoCamEye);
 
-        if (i_this->mDemoCamTimer == 80) {
+        if ((i_this->mDemoCamTimer >= 80 && i_this->mDemoCamTimer - DELTA_TIME < 80)) {
             i_this->mDemoCamMode = 64;
             i_this->mDemoCamTimer = 0;
             i_this->mDrawZelda = FALSE;
@@ -3582,7 +3580,7 @@ static void demo_camera(b_gnd_class* i_this) {
         i_this->mDemoCamCenter.set(25.0f, 1603.0f, -2033.0f);
         i_this->mDemoCamEye.set(-70.0f, 1564.0f, -1884.0f);
 
-        if (i_this->mDemoCamTimer == 88) {
+        if ((i_this->mDemoCamTimer >= 88 && i_this->mDemoCamTimer - DELTA_TIME < 88)) {
             i_this->mDemoCamMode = 65;
             i_this->mDemoCamTimer = 0;
             i_this->field_0x271c = 3000;
@@ -3605,18 +3603,18 @@ static void demo_camera(b_gnd_class* i_this) {
 
         if (i_this->mDemoCamTimer > 80) {
             cLib_addCalc2(&i_this->field_0x2710.y, 1.0f, 1.0f, 0.05f);
-            i_this->field_0x271c += (int)(i_this->field_0x2710.y * 200.0f);
+            i_this->field_0x271c += (int)(i_this->field_0x2710.y * 200.0f * DELTA_TIME);
             cLib_addCalc2(&i_this->field_0x2710.z, 500.0f, 1.0f, i_this->field_0x2710.y * 0.5f);
 
-            if (i_this->mDemoCamTimer == 150) {
+            if ((i_this->mDemoCamTimer >= 150 && i_this->mDemoCamTimer - DELTA_TIME < 150)) {
                 daPy_getPlayerActorClass()->changeDemoMode(16, 0, 0, 0);
             }
 
-            if (i_this->mDemoCamTimer == 230) {
+            if ((i_this->mDemoCamTimer >= 230 && i_this->mDemoCamTimer - DELTA_TIME < 230)) {
                 mDoGph_gInf_c::fadeOut(0.01f, g_blackColor);
             }
 
-            if (i_this->mDemoCamTimer == 330) {
+            if ((i_this->mDemoCamTimer >= 330 && i_this->mDemoCamTimer - DELTA_TIME < 330)) {
                 dStage_changeScene(0, 0.0f, 0, fopAcM_GetRoomNo(a_this), 0, -1);
             }
         }
@@ -3644,22 +3642,22 @@ static void demo_camera(b_gnd_class* i_this) {
         sp108.set(0.0f, 1100.0f, -2000.0f);
         horse->setHorsePosAndAngle(&sp108, -0x2000);
 
-        if (i_this->mDemoCamTimer == 2) {
+        if ((i_this->mDemoCamTimer >= 2 && i_this->mDemoCamTimer - DELTA_TIME < 2)) {
             player->onForceHorseGetOff();
         }
 
-        if (i_this->mDemoCamTimer == 5) {
+        if ((i_this->mDemoCamTimer >= 5 && i_this->mDemoCamTimer - DELTA_TIME < 5)) {
             i_this->mDemoCamMode = 92;
             i_this->mDemoCamTimer = 0;
         }
         break;
     case 92:
-        if (i_this->mDemoCamTimer == 1) {
+        if ((i_this->mDemoCamTimer >= 1 && i_this->mDemoCamTimer - DELTA_TIME < 1)) {
             sp108.set(0.0f, 1100.0f, 0.0f);
             fopAcM_create(fpcNm_OBJ_GB_e, 0xF0069600, &sp108, fopAcM_GetRoomNo(a_this), NULL, NULL, -1);
         }
 
-        if (i_this->mDemoCamTimer == 5) {
+        if ((i_this->mDemoCamTimer >= 5 && i_this->mDemoCamTimer - DELTA_TIME < 5)) {
             sp108.set(600.0f, 1100.0f, 0.0f);
             player->setPlayerPosAndAngle(&sp108, -0x4802, 0);
             a_this->current.pos.set(-600.0f, 1100.0f, 0.0f);
@@ -3695,8 +3693,8 @@ static void demo_camera(b_gnd_class* i_this) {
         fopAcM_create(fpcNm_OBJ_GB_e, 0xF0069600, &sp108, fopAcM_GetRoomNo(a_this), NULL, NULL, -1);
         break;
     case 96:
-        i_this->mDemoCamTimer++;
-        if (i_this->mDemoCamTimer == 2) {
+        i_this->mDemoCamTimer += DELTA_TIME;
+        if ((i_this->mDemoCamTimer >= 2 && i_this->mDemoCamTimer - DELTA_TIME < 2)) {
             dComIfGp_event_reset();
             sp8 = TRUE;
             break;
@@ -3731,7 +3729,7 @@ static void demo_camera(b_gnd_class* i_this) {
         eye = i_this->mDemoCamEye;
         camera->mCamera.Set(center, eye, i_this->field_0x2710.x, 0);
 
-        i_this->mDemoCamTimer++;
+        i_this->mDemoCamTimer += DELTA_TIME;
         if (i_this->mDemoCamTimer > 10000) {
             i_this->mDemoCamTimer = 10000;
         }
@@ -3901,7 +3899,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
     } 
     
     if (i_this->mNoDrawTimer != 0) {
-        i_this->mNoDrawTimer--;
+        i_this->mNoDrawTimer = countDown(i_this->mNoDrawTimer);
         if (i_this->mNoDrawTimer == 0) {
             dScnKy_env_light_c* kankyo = dKy_getEnvlight();
             kankyo->wether = 1;
@@ -3935,25 +3933,20 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         }
     }
 
-    i_this->mCounter++;
+    i_this->mCounter += DELTA_TIME;
+    if (i_this->mCounter >= 32768.0f) {
+        i_this->mCounter -= 65536.0f;
+    }
 
     for (int i = 0; i < 10; i++) {
-        if (i_this->field_0xc44[i] != 0) {
-            i_this->field_0xc44[i]--;
-        }
+        i_this->field_0xc44[i] = countDown(i_this->field_0xc44[i]);
     }
 
-    if (i_this->mDamageInvulnerabilityTimer != 0) {
-        i_this->mDamageInvulnerabilityTimer--;
-    }
+    i_this->mDamageInvulnerabilityTimer = countDown(i_this->mDamageInvulnerabilityTimer);
 
-    if (i_this->field_0xc5a != 0) {
-        i_this->field_0xc5a--;
-    }
+    i_this->field_0xc5a = countDown(i_this->field_0xc5a);
 
-    if (i_this->field_0xc72 != 0) {
-        i_this->field_0xc72--;
-    }
+    i_this->field_0xc72 = countDown(i_this->field_0xc72);
 
     action(i_this);
     demo_camera(i_this);
@@ -4013,9 +4006,9 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
     a_this->speed.x = sp10C.x;
     a_this->speed.z = sp10C.z;
 
-    a_this->current.pos += a_this->speed;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
 
-    a_this->speed.y += a_this->gravity;
+    a_this->speed.y += a_this->gravity * DELTA_TIME;
     if (a_this->speed.y < -100.0f) {
         a_this->speed.y = -100.0f;
     }
@@ -4026,7 +4019,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         sp118.z = -i_this->field_0xeb0;
         cMtx_YrotS(*calc_mtx, i_this->field_0xeac);
         MtxPosition(&sp118, &sp10C);
-        a_this->current.pos += sp10C;
+        a_this->current.pos += sp10C * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0xeb0, 1.0f, 7.5f);
     }
 
@@ -4146,11 +4139,11 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
     i_this->mpModelMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
 
     if (i_this->mAnmID == B_GND_BCK_EGND_DEFENSE_C || i_this->mAnmID == B_GND_BCK_EGND_DEFENSE_D) {
-        cLib_addCalcAngleS2(&i_this->mGndShoulderLRotY, cM_ssin(i_this->mCounter * 4000) * 600.0f + -1200.0f, 1, 500);
+        cLib_addCalcAngleS2(&i_this->mGndShoulderLRotY, cM_ssin((int)(i_this->mCounter * 4000)) * 600.0f + -1200.0f, 1, 500);
 
         if (i_this->field_0x1fc8 != 0) {
-            i_this->field_0x1fc8--;
-            i_this->mGndArmRRotX = i_this->field_0x1fc8 * (cM_ssin(i_this->mCounter * 0x5500)) * 90.0f;
+            i_this->field_0x1fc8 = countDown(i_this->field_0x1fc8);
+            i_this->mGndArmRRotX = i_this->field_0x1fc8 * (cM_ssin((int)(i_this->mCounter * 0x5500))) * 90.0f;
         }
     } else {
         cLib_addCalcAngleS2(&i_this->mGndShoulderLRotY, 0, 1, 100);
@@ -4171,7 +4164,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
 
     if (!i_this->mHideSheath) {
         if (i_this->field_0x772 != 0) {
-            i_this->field_0x772++;
+            i_this->field_0x772 += DELTA_TIME;
             MTXCopy(i_this->mpSheathModel->getBaseTRMtx(), *calc_mtx);
             MtxTrans(10.0f, 0.0f, -5.0f, 1);
             cMtx_YrotM(*calc_mtx, 800);
@@ -4372,7 +4365,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
             MtxPosition(&sp118, &i_this->field_0x1e20);
             cLib_addCalc2(&i_this->field_0x1e10, 1.0f, 1.0f, 0.02f);
         } else {
-            i_this->field_0x1e0e++;
+            i_this->field_0x1e0e += DELTA_TIME;
             i_this->field_0x1e14 = i_this->field_0x1e20;
             sp118 = a_this->current.pos;
             sp118.y += 800.0f;
@@ -4391,10 +4384,10 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
             sp118.z = i_this->field_0x1e4c;
             MtxPosition(&sp118, &sp10C);
 
-            i_this->field_0x1e20 += sp10C;
-            i_this->field_0x1e20 += a_this->speed;
+            i_this->field_0x1e20 += sp10C * DELTA_TIME;
+            i_this->field_0x1e20 += a_this->speed * DELTA_TIME;
 
-            if (i_this->field_0x1e0e == 50) {
+            if (i_this->field_0x1e0e >= 50 && i_this->field_0x1e0e - DELTA_TIME < 50) {
                 i_this->field_0x1e0f = -1;
                 i_this->field_0x1e2c.startSound(Z2SE_EN_GND_LIGHTBALL_SPLIT, 0, -1);
 
@@ -4441,7 +4434,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         if (i_this->field_0x1e56[i] == 1) {
             i_this->mLightBallSound[i].startLevelSound(Z2SE_EN_GND_LIGHTBALL_SUB, 0, -1);
             i_this->field_0x1e98[i] = i_this->mLightBallPos[i];
-            i_this->mLightBallPos[i] += i_this->field_0x1ed4[i];
+            i_this->mLightBallPos[i] += i_this->field_0x1ed4[i] * DELTA_TIME;
 
             for (int j = 0; j < 6; j++) {
                 i_this->field_0x2608[i][j] = dComIfGp_particle_set(i_this->field_0x2608[i][j], b_id[j], &i_this->mLightBallPos[i], NULL, &ball_eff_size);
@@ -4504,7 +4497,7 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
     }
 
     if (i_this->mDrawHorse) {
-        i_this->field_0x1fd4 += i_this->field_0x1fd6;
+        i_this->field_0x1fd4 += (s16)(i_this->field_0x1fd6 * DELTA_TIME);
 
         cLib_addCalcAngleS2(&i_this->field_0x1fd6, (s16)(i_this->speedF * 50.0f + 1500.0f), 1, 60);
         cLib_addCalc2(&i_this->field_0x1fd0, i_this->speedF * 1.5f, 1.0f, 0.9f);

@@ -580,8 +580,8 @@ BOOL daNpc_zrZ_c::main() {
     speed.setall(0.0f);
     speedF = 0.0f;
 
-    mModulationOffset = 8.5f - cM_scos(mModulationParam * 0x10000 / 90) * 8.5f;
-    mModulationParam--;
+    mModulationOffset = 8.5f - cM_scos((int)(mModulationParam * 0x10000 / 90)) * 8.5f;
+    mModulationParam -= DELTA_TIME;
     if (mModulationParam <= 0) {
         mModulationParam = 90;
         mModulationOffset = 0.0f;
@@ -918,6 +918,7 @@ void daNpc_zrZ_c::reset() {
     field_0x1438 = 0;
     field_0x143c = 0;
     field_0x1440 = 0;
+    mCutTimer = 0.0f;
     mLookMode = -1;
     mMode = 0;
     mHide = false;
@@ -1259,11 +1260,11 @@ void daNpc_zrZ_c::setLightPos() {
 
 void daNpc_zrZ_c::lightPowerCalc(int param_0) {
     if (param_0 == 30) {
-        mLight.mPow = (50 - mEventTimer) * 70.0f / 50.0f;
+        mLight.mPow = (50 - mCutTimer) * 70.0f / 50.0f;
     } else if (mLightEffectFrame > 200) {
         cLib_addCalc0(&mLight.mPow, 0.05f, 5.0f);
     } else {
-        mLight.mPow = cM_ssin(mLightEffectFrame * 3500) * 14.0f + 70.0f;
+        mLight.mPow = cM_ssin((int)(mLightEffectFrame * 3500)) * 14.0f + 70.0f;
     }
 }
 
@@ -1345,11 +1346,11 @@ BOOL daNpc_zrZ_c::ECut_helpPrince(int i_staffID) {
             break;
 
         case 20:
-            mEventTimer = timer;
+            mCutTimer = timer;
             break;
 
         case 40:
-            mEventTimer = timer;
+            mCutTimer = timer;
             break;
 
         case 50: {
@@ -1414,7 +1415,7 @@ BOOL daNpc_zrZ_c::ECut_helpPrince(int i_staffID) {
             break;
 
         case 103:
-            mEventTimer = timer;
+            mCutTimer = timer;
             Z2GetAudioMgr()->subBgmStop();
             Z2GetAudioMgr()->unMuteSceneBgm(90);
             break;
@@ -1537,26 +1538,26 @@ BOOL daNpc_zrZ_c::ECut_helpPrince(int i_staffID) {
 
     case 20:
     case 70:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
 
     case 40:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
             tevStr.TevColor.a = 0xff;
         } else {
-            tevStr.TevColor.a = (u8)((60 - mEventTimer) / 60.0f * 255.0f);
+            tevStr.TevColor.a = (u8)((60 - mCutTimer) / 60.0f * 255.0f);
         }
         break;
 
     case 103:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
             tevStr.TevColor.a = 0;
-        } else if (mEventTimer > 30) {
-            tevStr.TevColor.a = (u8)((mEventTimer - 30) / 30.0f * 255.0f);
+        } else if (mCutTimer > 30) {
+            tevStr.TevColor.a = (u8)((mCutTimer - 30) / 30.0f * 255.0f);
         } else {
             tevStr.TevColor.a = 0;
         }
@@ -1703,7 +1704,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
             break;
 
         case 30:
-            mEventTimer = 50;
+            mCutTimer = 50;
             if (mpGravestoneActor != NULL) {
                 mpGravestoneActor->speedF = -2.0f;
                 mpGravestoneActor->mTimer = 50;
@@ -1713,14 +1714,14 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
             break;
 
         case 40:
-            mEventTimer = 0;
+            mCutTimer = 0;
             break;
 
         case 50:
             if (mpClothActor != NULL) {
                 dComIfGp_getEvent()->setPtT(mpClothActor);
             }
-            mEventTimer = 20;
+            mCutTimer = 20;
             break;
 
         case 60:
@@ -1735,7 +1736,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
             break;
 
         case 61:
-            mEventTimer = 30;
+            mCutTimer = 30;
             break;
 
         case 70:
@@ -1743,7 +1744,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
             break;
 
         case 71:
-            mEventTimer = 30;
+            mCutTimer = 30;
             setLookMode(LOOK_NONE);
             break;
 
@@ -1755,7 +1756,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
             break;
 
         case 90:
-            mEventTimer = 0x78;
+            mCutTimer = 0x78;
             Z2GetAudioMgr()->bgmStop(90, 0);
             break;
         }
@@ -1789,22 +1790,22 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
         break;
 
     case 30:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         } else {
-            mAllcolRatio = mEventTimer * 0.45f / 50.0f + 0.55f;
+            mAllcolRatio = mCutTimer * 0.45f / 50.0f + 0.55f;
             dKy_set_allcol_ratio(mAllcolRatio);
         }
         break;
 
     case 40:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
 
     case 50:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
@@ -1814,8 +1815,8 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
         break;
 
     case 61:
-        mAllcolRatio = (30 - mEventTimer) * 0.45f / 30.0f + 0.55f;
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        mAllcolRatio = (30 - mCutTimer) * 0.45f / 30.0f + 0.55f;
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             mUseLightEffect = false;
             dKy_efplight_cut(&mLight);
         }
@@ -1827,7 +1828,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
         break;
 
     case 71:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
@@ -1839,11 +1840,11 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
         break;
 
     case 90:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
             tevStr.TevColor.a = 0;
-        } else if (mEventTimer > 0) {
-            tevStr.TevColor.a = (u8)(mEventTimer / 120.0f * 255.0f);
+        } else if (mCutTimer > 0) {
+            tevStr.TevColor.a = (u8)(mCutTimer / 120.0f * 255.0f);
         } else {
             tevStr.TevColor.a = 0;
         }
@@ -1858,7 +1859,7 @@ BOOL daNpc_zrZ_c::ECut_clothesGet(int i_staffID) {
         dKy_efplight_set(&mLight);
         lightPowerCalc(prm);
         lightColorProc();
-        mLightEffectFrame++;
+        mLightEffectFrame += DELTA_TIME;
     }
 
     if (mAllcolRatio < 1.0f) {
@@ -1887,7 +1888,7 @@ BOOL daNpc_zrZ_c::ECut_getAfter(int i_staffID) {
             break;
 
         case 70:
-            mEventTimer = 30;
+            mCutTimer = 30;
             setLookMode(LOOK_NONE);
             break;
 
@@ -1900,7 +1901,7 @@ BOOL daNpc_zrZ_c::ECut_getAfter(int i_staffID) {
             break;
 
         case 90:
-            mEventTimer = 120;
+            mCutTimer = 120;
             break;
         }
     }
@@ -1912,7 +1913,7 @@ BOOL daNpc_zrZ_c::ECut_getAfter(int i_staffID) {
         break;
 
     case 70:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
@@ -1924,11 +1925,11 @@ BOOL daNpc_zrZ_c::ECut_getAfter(int i_staffID) {
         break;
 
     case 90:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
             tevStr.TevColor.a = 0;
-        } else if (mEventTimer > 0) {
-            tevStr.TevColor.a = (u8)(mEventTimer / 120.0f * 255.0f);
+        } else if (mCutTimer > 0) {
+            tevStr.TevColor.a = (u8)(mCutTimer / 120.0f * 255.0f);
         } else {
             tevStr.TevColor.a = 0;
         }
@@ -1954,7 +1955,7 @@ BOOL daNpc_zrZ_c::ECut_sealRelease(int i_staffID) {
     if (event_manager.getIsAddvance(i_staffID)) {
         switch (prm) {
         case 0:
-            mEventTimer = 20;
+            mCutTimer = 20;
             mSealReleased = true;
             dComIfGp_getEvent()->setSkipProc(this, dEv_defaultSkipProc, 0);
             mpRockActor->setDemoStart();
@@ -1975,7 +1976,7 @@ BOOL daNpc_zrZ_c::ECut_sealRelease(int i_staffID) {
 
     switch (prm) {
     case 0:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((mCutTimer = countDown(mCutTimer)) == 0) {
             ret = true;
         }
         break;
@@ -2019,7 +2020,7 @@ BOOL daNpc_zrZ_c::ECut_sealRelease(int i_staffID) {
     cXyz move_speed(0.0f, 0.0f, mSpeed);
     mDoMtx_stack_c::ZXYrotS(mMoveAngle);
     mDoMtx_stack_c::multVec(&move_speed, &move_speed);
-    current.pos += move_speed;
+    current.pos += move_speed * DELTA_TIME;
     cLib_addCalcAngleS2(&mCurAngle.y, -0x4000, 2, 0x800);
     setAngle(mCurAngle.y);
     return ret;
@@ -2209,7 +2210,7 @@ BOOL daNpc_zrZ_c::comeHere(void* param_0) {
             cXyz move_speed(0.0f, 0.0f, mSpeed);
             mDoMtx_stack_c::ZXYrotS(mMoveAngle);
             mDoMtx_stack_c::multVec(&move_speed, &move_speed);
-            current.pos += move_speed;
+            current.pos += move_speed * DELTA_TIME;
 
             if (!dComIfGs_isSwitch(mSwitch1, fopAcM_GetRoomNo(this))
                 && (current.pos - player_pos).absXZ() > mpHIO->m.mRestoreDst)
@@ -2310,7 +2311,7 @@ BOOL daNpc_zrZ_c::comeHere2(void* param_0) {
             cXyz move_speed(0.0f, 0.0f, mSpeed);
             mDoMtx_stack_c::ZXYrotS(mMoveAngle);
             mDoMtx_stack_c::multVec(&move_speed, &move_speed);
-            current.pos += move_speed;
+            current.pos += move_speed * DELTA_TIME;
 
             if ((current.pos - player_pos).absXZ() > mpHIO->m.mRestoreDst) {
                 mOrderEvtNo = EVT_RESTORE_LINK;

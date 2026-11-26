@@ -35,12 +35,12 @@ public:
     /* 0x05D0 */ Z2CreatureEnemy mSound;
     /* 0x0674 */ int mAnm;
     /* 0x0678 */ u32 mShadowKey;
-    /* 0x067C */ s16 mFrameCounter;
+    /* 0x067C */ f32 mFrameCounter;
     /* 0x067E */ s16 mAction;
     /* 0x0680 */ s16 mActionPhase;
-    /* 0x0682 */ s16 mTimers[4];
-    /* 0x068A */ s16 mInvulnerabilityTimer;
-    /* 0x068C */ s16 mDefTimer;
+    /* 0x0682 */ f32 mTimers[4];
+    /* 0x068A */ f32 mInvulnerabilityTimer;
+    /* 0x068C */ f32 mDefTimer;
     /* 0x0690 */ cXyz mBgPos;
     /* 0x069C */ csXyz field_0x69c;
     /* 0x06A2 */ s16 field_0x6a2;
@@ -77,7 +77,7 @@ public:
     /* 0x07E4 */ s8 mDeathFlag;
     /* 0x07E8 */ f32 mColor;
     /* 0x07EC */ f32 field_0x7ec;
-    /* 0x07F0 */ s16 field_0x7f0;
+    /* 0x07F0 */ f32 field_0x7f0;
     /* 0x07F2 */ s16 field_0x7f2;
     /* 0x07F4 */ f32 field_0x7f4;
     /* 0x07F8 */ f32 mPlayerDistance;

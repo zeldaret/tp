@@ -481,11 +481,11 @@ void daCstatue_c::posMove() {
     int groundHit = mStatueAcch.ChkGroundHit();
     mStatueAcch.OffLineCheck();
     if (!fopAcM_checkCarryNow(this)) {
-        speed.y += gravity;
+        speed.y += gravity * DELTA_TIME;
         if (speed.y < maxFallSpeed) {
             speed.y = maxFallSpeed;
         }
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
     }
     daAlink_c* link = daAlink_getAlinkActorClass();
     if (!checkStateFlg0(daCstatue_FLG0_Demo) && !mWarpMode &&
@@ -497,8 +497,8 @@ void daCstatue_c::posMove() {
         if (mCurrentAnim == CStatueAnimIndex_6) {
             speedF = 0.0f;
         } else if (mStatueAcch.ChkGroundHit() && mCurrentAnim != CStatueAnimIndex_3) {
-            current.pos.x = current.pos.x + speed.x;
-            current.pos.z = current.pos.z + speed.z;
+            current.pos.x = current.pos.x + speed.x * DELTA_TIME;
+            current.pos.z = current.pos.z + speed.z * DELTA_TIME;
             speedF = JMAFastSqrt(speed.x * speed.x + speed.z * speed.z);
             if (mCurrentAnim == CStatueAnimIndex_1) {
                 f32 playSpeed = mpMorf->getPlaySpeed();
@@ -546,8 +546,8 @@ void daCstatue_c::posMove() {
                     current.angle.y =
                         2 * mAcchCir[0].GetWallAngleY() - (current.angle.y - (s16)0x8000);
                 }
-                current.pos.x += speedF * cM_ssin(current.angle.y);
-                current.pos.z += speedF * cM_scos(current.angle.y);
+                current.pos.x += speedF * cM_ssin(current.angle.y) * DELTA_TIME;
+                current.pos.z += speedF * cM_scos(current.angle.y) * DELTA_TIME;
                 if (mMoveMode == daCstatue_MoveMode_1) {
                     mMoveMode = daCstatue_MoveMode_2;
                     mStatueAcch.OnLineCheck();
@@ -567,8 +567,8 @@ void daCstatue_c::posMove() {
             } else if (mpMorf->getFrame() > 7.0f) {
                 cLib_chaseF(&speedF, 0.0f, 0.4f);
             }
-            current.pos.x = current.pos.x + speedF * cM_ssin(current.angle.y);
-            current.pos.z = current.pos.z + speedF * cM_scos(current.angle.y);
+            current.pos.x = current.pos.x + speedF * cM_ssin(current.angle.y) * DELTA_TIME;
+            current.pos.z = current.pos.z + speedF * cM_scos(current.angle.y) * DELTA_TIME;
         }
     }
     mLinkPos = link->current.pos;
@@ -816,7 +816,7 @@ void daCstatue_c::setDemo() {
             mDemoTimer = 100;
         } else if (mDemoMode == daCstatue_DemoMode_1) {
             if (mDemoTimer != 0) {
-                mDemoTimer--;
+                mDemoTimer = countDown(mDemoTimer);
             } else {
                 mDoMtx_multVec(mModel->getBaseTRMtx(), &behindCenter, &centerPos);
                 mDoMtx_multVec(mModel->getBaseTRMtx(), &behindEye, &eyePos);
@@ -837,7 +837,7 @@ void daCstatue_c::setDemo() {
 
                 if (mAnim1.isStop() && mAnim2.isStop()) {
                     if (mDemoTimer) {
-                        mDemoTimer--;
+                        mDemoTimer = countDown(mDemoTimer);
                     } else {
                         mDoMtx_multVec(mModel->getBaseTRMtx(), &startAnimeCenter, &centerPos);
                         mDoMtx_multVec(mModel->getBaseTRMtx(), &startAnimeEye, &eyePos);
@@ -853,7 +853,7 @@ void daCstatue_c::setDemo() {
                 }
             } else if (mpMorf->isStop()) {
                 if (mDemoTimer) {
-                    mDemoTimer--;
+                    mDemoTimer = countDown(mDemoTimer);
                 } else {
                     camera->mCamera.Start();
                     dComIfGp_event_reset();
@@ -916,9 +916,12 @@ void daCstatue_c::setAnime() {
         if (dComIfGp_event_runCheck()) {
             speed.x = 0.0f;
             speed.z = 0.0f;
+        } else if (DELTA_TIME > 0.0f) {
+            speed.x = link->speed.x + (f32)link->transAnimeMoveX() / DELTA_TIME;
+            speed.z = link->speed.z + (f32)link->transAnimeMoveZ() / DELTA_TIME;
         } else {
-            speed.x = link->speed.x + (f32)link->transAnimeMoveX();
-            speed.z = link->speed.z + (f32)link->transAnimeMoveZ();
+            speed.x = link->speed.x;
+            speed.z = link->speed.z;
         }
         if (mCurrentAnim == CStatueAnimIndex_6 && !mpMorf->isStop()) {
             offStateFlg0(daCstatue_FLG0_800);
@@ -1129,7 +1132,7 @@ int daCstatue_c::execute() {
             mpMorf->setFrame(mpMorf->getEndFrame());
         }
     } else if (mTimer1) {
-        mTimer1--;
+        mTimer1 = countDown(mTimer1);
         mpMorf->setFrame(0.0f);
     }
     setRoomInfo();

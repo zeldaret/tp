@@ -32,7 +32,7 @@ public:
     /* 0x5C4 */ Z2CreatureEnemy sound;
     /* 0x668 */ int anm;
     /* 0x66C */ int anm_frame;
-    /* 0x670 */ s16 lifetime;
+    /* 0x670 */ f32 lifetime;
     /* 0x672 */ s16 action;
     /* 0x674 */ s16 mode;
     /* 0x678 */ cXyz move_pos;
@@ -46,8 +46,8 @@ public:
     /* 0x69E */ csXyz field_0x69e;
     /* 0x6A4 */ s8 is_dead;
     /* 0x6A8 */ f32 field_0x6a8;
-    /* 0x6AC */ s16 timers[4];
-    /* 0x6B4 */ s16 invulnerabilityTimer;
+    /* 0x6AC */ f32 timers[4];
+    /* 0x6B4 */ f32 invulnerabilityTimer;
     /* 0x6B6 */ s16 head_rot_y;
     /* 0x6B8 */ s16 field_0x6b8;
     /* 0x6BA */ s16 head_rot_x;

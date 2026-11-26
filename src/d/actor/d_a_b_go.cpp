@@ -49,7 +49,7 @@ static void h_wait(b_go_class* i_this) {
     case 0:
         anm_init(i_this, ANM_WAIT_03, 10.0f, 2, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[0] = cM_rndF(60.0f) + 100.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 100.0f);
         break;
     case 1:
         if (i_this->mTimers[0] == 0 || i_this->mDistToPlayer < l_HIO.mAttackInitRange) {
@@ -67,7 +67,7 @@ static void h_walk(b_go_class* i_this) {
     case 0:
         anm_init(i_this, ANM_WALK, 10.0f, 2, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[0] = cM_rndF(60.0f) + 150.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(60.0f) + 150.0f);
         break;
     case 1:
         speed = l_HIO.mNormalSpeed;
@@ -96,7 +96,7 @@ static void h_attack(b_go_class* i_this) {
         break;
     case 1:
         if (anm_frame >= 25 && anm_frame <= 33) {
-            if (anm_frame == 25) {
+            if (i_this->mpMorf->checkFrame(25.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_CM_KAZAKIRI_S, 0, -1);
                 i_this->unk_0x660 = 1;
             } else {
@@ -125,10 +125,10 @@ static void action(b_go_class* i_this) {
     if (i_this->mTimers[1] == 0) {
         if (i_this->field_0x692 != 2) {
             i_this->field_0x692 = 2;
-            i_this->mTimers[1] = cM_rndF(200.0f) + 1000.0f;
+            i_this->mTimers[1] = (s16)(cM_rndF(200.0f) + 1000.0f);
         } else {
             i_this->field_0x692 = 1;
-            i_this->mTimers[1] = cM_rndF(100.0f) + 300.0f;
+            i_this->mTimers[1] = (s16)(cM_rndF(100.0f) + 300.0f);
         }
     }
 
@@ -155,24 +155,20 @@ static void action(b_go_class* i_this) {
     i_this->speed.x = move_speed.x;
     i_this->speed.z = move_speed.z;
 
-    i_this->current.pos += i_this->speed;
-    i_this->speed.y += i_this->gravity;
+    i_this->current.pos += i_this->speed * DELTA_TIME;
+    i_this->speed.y += i_this->gravity * DELTA_TIME;
 
     i_this->mAcch.CrrPos(dComIfG_Bgsp());
 }
 
 static int daB_GO_Execute(b_go_class* i_this) {
-    i_this->unk_0x668++;
+    i_this->unk_0x668 += DELTA_TIME;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->unk_0x690 != 0) {
-        i_this->unk_0x690--;
-    }
+    i_this->unk_0x690 = countDown(i_this->unk_0x690);
 
     action(i_this);
     damage_check(i_this);

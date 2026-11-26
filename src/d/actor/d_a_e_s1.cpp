@@ -468,7 +468,7 @@ static void e_s1_wait(e_s1_class* i_this) {
                 }
 
                 i_this->mTargetAngle = a_this->current.angle.y + var_r27;
-                i_this->mTimers[0] = cM_rndF(100.0f) + 100.0f;
+                i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 100.0f);
                 i_this->mMode = 1;
                 anm_init(i_this, ANM_WALK, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
             }
@@ -478,7 +478,7 @@ static void e_s1_wait(e_s1_class* i_this) {
         angle_step = 0x100;
         if (i_this->mTimers[0] == 0 || var_f30 > i_this->field_0x3068) {
             i_this->mMode = 0;
-            i_this->mTimers[0] = cM_rndF(100.0f) + 100.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(100.0f) + 100.0f);
             anm_init(i_this, ANM_WAIT_02, 15.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
         break;
@@ -601,7 +601,7 @@ static void e_s1_fight(e_s1_class* i_this) {
     switch (i_this->mMode) {
     case 0:
         anm_init(i_this, ANM_WAIT_01, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
-        i_this->mTimers[0] = 30.0f + cM_rndF(30.0f);
+        i_this->mTimers[0] = (s16)(30.0f + cM_rndF(30.0f));
         i_this->mMode = 1;
         break;
     case 1:
@@ -659,13 +659,13 @@ static void e_s1_bibiri(e_s1_class* i_this) {
     case 0:
         anm_init(i_this, ANM_SHRINK, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f + cM_rndFX(0.1f));
         i_this->mpMorf->setFrame(cM_rndF(15.0f));
-        i_this->mTimers[0] = l_HIO.mReactionTime + cM_rndF(10.0f);
+        i_this->mTimers[0] = (s16)(l_HIO.mReactionTime + cM_rndF(10.0f));
         i_this->mMode = 1;
         /* fallthrough */
     case 1:
         if (pl_at_check(i_this, 10.0f + l_HIO.mReactionDist)) {
             if (daPy_getPlayerActorClass()->checkWolfThreat()) {
-                i_this->mTimers[0] = l_HIO.mReactionTime + cM_rndF(10.0f);
+                i_this->mTimers[0] = (s16)(l_HIO.mReactionTime + cM_rndF(10.0f));
             }
         }
 
@@ -755,7 +755,7 @@ static void e_s1_path(e_s1_class* i_this) {
 
         if (JMAFastSqrt((sp14.x * sp14.x) + (sp14.z * sp14.z)) < 4.0f * l_HIO.mMoveSpeed) {
             i_this->mMode = 3;
-            i_this->mTimers[0] = 50.0f + cM_rndF(100.0f);
+            i_this->mTimers[0] = (s16)(50.0f + cM_rndF(100.0f));
             anm_init(i_this, ANM_WAIT_02, 10.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         }
 
@@ -842,7 +842,7 @@ static void* s_allfail_sub(void* i_actor, void* i_data) {
         if (e_actor->mGroupID == e_data->mGroupID) {
             e_actor->mAction = ACT_FAIL;
             e_actor->mMode = 11;
-            e_actor->mTimers[0] = cM_rndF(10.0f) + 30.0f;
+            e_actor->mTimers[0] = (s16)(cM_rndF(10.0f) + 30.0f);
         }
     }
 
@@ -1012,7 +1012,7 @@ static void e_s1_fail(e_s1_class* i_this) {
         break;
     case 10:
         if (all_fail_check(i_this)) {
-            i_this->mTimers[0] = cM_rndF(10.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 30.0f);
             i_this->mMode = 11;
 
             all_fail(i_this);
@@ -1077,7 +1077,7 @@ static void e_s1_fail(e_s1_class* i_this) {
         }
         break;
     case 20:
-        if (i_this->mDemoTimer == TREG_S(0) + 80) {
+        if (i_this->mDemoTimer >= TREG_S(0) + 80 && i_this->mDemoTimer - DELTA_TIME < TREG_S(0) + 80) {
             cXyz sp50;
             cXyz sp5C;
 
@@ -1093,7 +1093,7 @@ static void e_s1_fail(e_s1_class* i_this) {
 
         if (i_this->mpMorf->isStop()) {
             i_this->mMode = 11;
-            i_this->mTimers[0] = cM_rndF(10.0f) + 30.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(10.0f) + 30.0f);
         }
         break;
     }
@@ -1137,7 +1137,7 @@ static void e_s1_shout(e_s1_class* i_this) {
             daPy_getPlayerActorClass()->onNsScreamAnm();
         }
 
-        if (i_this->mTimers[1] == 1) {
+        if (reachedThisTick(i_this->mTimers[1], 1.0f)) {
             fpcM_Search(s_allwakeup_sub, i_this);
         }
 
@@ -1235,16 +1235,17 @@ static void ke_control(e_s1_class* i_this, s1_ke_s* i_ke, int i_no, f32 i_posZ) 
         f32 sp20 = temp_f26 * cM_ssin((s16)(sp14 + 10000 + (i * 6000)));
         f32 temp_f28 = (16 - i) * 0.1f;
 
-        sp34.x = var_r30->x + (sp24 + (i_ke->field_0x180.x * temp_f28));
-        sp34.y = var_r30->y + (i_ke->field_0x180.y * temp_f28);
-        sp34.z = var_r30->z + (sp20 + (i_ke->field_0x180.z * temp_f28));
+        cXyz oldVel = *var_r30;
+        sp34.x = (var_r30->x + (sp24 + (i_ke->field_0x180.x * temp_f28))) * DELTA_TIME;
+        sp34.y = (var_r30->y + (i_ke->field_0x180.y * temp_f28)) * DELTA_TIME;
+        sp34.z = (var_r30->z + (sp20 + (i_ke->field_0x180.z * temp_f28))) * DELTA_TIME;
 
         sp2C = sp34.x + (var_r31->x - var_r31[-1].x);
         
         f32 temp_f31;
         f32 temp_f30 = sp34.z + (var_r31->z - var_r31[-1].z);
         
-        var_f29 = sp28 + (var_r31->y + sp34.y);
+        var_f29 = sp28 * DELTA_TIME + (var_r31->y + sp34.y);
         if (var_f29 < temp_f25) {
             var_f29 = temp_f25;
         }
@@ -1262,9 +1263,14 @@ static void ke_control(e_s1_class* i_this, s1_ke_s* i_ke, int i_no, f32 i_posZ) 
         var_r31->y = var_r31[-1].y + sp40.y;
         var_r31->z = var_r31[-1].z + sp40.z;
 
-        var_r30->x = temp_f27 * (var_r31->x - var_r30->x);
-        var_r30->y = temp_f27 * (var_r31->y - var_r30->y);
-        var_r30->z = temp_f27 * (var_r31->z - var_r30->z);
+        if (DELTA_TIME > 0.0f) {
+            f32 velScale = powf(temp_f27, DELTA_TIME) / DELTA_TIME;
+            var_r30->x = velScale * (var_r31->x - var_r30->x);
+            var_r30->y = velScale * (var_r31->y - var_r30->y);
+            var_r30->z = velScale * (var_r31->z - var_r30->z);
+        } else {
+            *var_r30 = oldVel;
+        }
     }
 }
 
@@ -1514,9 +1520,9 @@ static void action(e_s1_class* i_this) {
 
     a_this->speed.x = ato.x;
     a_this->speed.z = ato.z;
-    a_this->current.pos += a_this->speed;
+    a_this->current.pos += a_this->speed * DELTA_TIME;
 
-    a_this->speed.y += a_this->gravity;
+    a_this->speed.y += a_this->gravity * DELTA_TIME;
     if (a_this->speed.y < -120.0f) {
         a_this->speed.y = -120.0f;
     }
@@ -1528,7 +1534,7 @@ static void action(e_s1_class* i_this) {
         cMtx_YrotS(*calc_mtx, i_this->field_0x6b0);
         MtxPosition(&mae, &ato);
 
-        a_this->current.pos += ato;
+        a_this->current.pos += ato * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0x6ac, 1.0f, 7.0f + TREG_F(12));
     }
 
@@ -1640,7 +1646,7 @@ static void demo_camera(e_s1_class* i_this) {
         i_this->mDemoCamCenter = a_this->eyePos;
         i_this->mDemoCamCenter.y += 50.0f;        
 
-        if (i_this->mDemoTimer == 137) {
+        if (i_this->mDemoTimer >= 137 && i_this->mDemoTimer - DELTA_TIME < 137) {
             if (!dComIfGs_isSwitch(i_this->mSwBit, fopAcM_GetRoomNo(a_this))) {
                 dComIfGs_onSwitch(i_this->mSwBit, fopAcM_GetRoomNo(a_this));
                 OS_REPORT("S! BITSW %d\n", i_this->mSwBit);
@@ -1677,7 +1683,7 @@ static void demo_camera(e_s1_class* i_this) {
         spC4.set(-15400.0f, 0.0f, 400.0f);
         daPy_getPlayerActorClass()->setPlayerPosAndAngle(&spC4, 0, 0);
 
-        if (i_this->mDemoTimer != 60) {
+        if (!(i_this->mDemoTimer >= 60 && i_this->mDemoTimer - DELTA_TIME < 60)) {
             break;
         }
 
@@ -1694,7 +1700,7 @@ static void demo_camera(e_s1_class* i_this) {
         i_this->mDemoCamEye.set(218.0f, -3.0f, 78.0f);
         i_this->mDemoCamEye += player->attention_info.position;
 
-        if (i_this->mDemoTimer == 45) {
+        if (i_this->mDemoTimer >= 45 && i_this->mDemoTimer - DELTA_TIME < 45) {
             i_this->mDemoMode = 13;
             i_this->mDemoTimer = 0;
             i_this->mDemoCamBank = 42.0f;
@@ -1706,7 +1712,7 @@ static void demo_camera(e_s1_class* i_this) {
     case 13:
         sp8 = false;
 
-        if (i_this->mDemoTimer == 110) {
+        if (i_this->mDemoTimer >= 110 && i_this->mDemoTimer - DELTA_TIME < 110) {
             camera->mCamera.Start();
             camera->mCamera.SetTrimSize(0);
             dComIfGp_event_reset();
@@ -1739,7 +1745,7 @@ static void demo_camera(e_s1_class* i_this) {
         }
 
         camera->mCamera.Set(center, eye, i_this->mDemoCamBank, 0);
-        i_this->mDemoTimer++;
+        i_this->mDemoTimer += DELTA_TIME;
     }
 }
 
@@ -1806,18 +1812,12 @@ static int daE_S1_Execute(e_s1_class* i_this) {
     i_this->mCounter++;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->mHitInvincibilityTimer != 0) {
-        i_this->mHitInvincibilityTimer--;
-    }
+    i_this->mHitInvincibilityTimer = countDown(i_this->mHitInvincibilityTimer);
 
-    if (i_this->field_0x6aa != 0) {
-        i_this->field_0x6aa--;
-    }
+    i_this->field_0x6aa = countDown(i_this->field_0x6aa);
 
     action(i_this);
 

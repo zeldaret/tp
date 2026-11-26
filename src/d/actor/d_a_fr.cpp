@@ -151,7 +151,7 @@ static void fr_normal(fr_class* i_this) {
         case 0:
             S16_ADD(i_this->field_0x5d4, 1);
             anm_init(i_this, 11, 5.0f, 2, cM_rndF(0.3f) + 0.8f);
-            i_this->field_0x5dc[0] = cM_rndF(50.0f) + 20.0f;
+            i_this->field_0x5dc[0] = (s16)(cM_rndF(50.0f) + 20.0f);
             i_this->speedF = 0.0f;
         case 1:
             if (!i_this->field_0x5dc[0]) {
@@ -250,7 +250,7 @@ static void fr_s_normal(fr_class* i_this) {
             i_this->field_0x5d4++;
             anm_init(i_this, 10, 5.0f, 2, cM_rndF(0.3f) + 1.5f);
             i_this->field_0x5cc = 0;
-            i_this->field_0x5dc[0] = cM_rndF(100.0f) + 50.0f;
+            i_this->field_0x5dc[0] = (s16)(cM_rndF(100.0f) + 50.0f);
             if (i_this->speedF > l_HIO.field_0x24) {
                 i_this->speedF = l_HIO.field_0x24;
             }
@@ -301,7 +301,7 @@ static void fr_s_wait(fr_class* i_this) {
         case 0:
             i_this->field_0x5d4++;
             anm_init(i_this, 10, 30.0f, 2, 0.0f);
-            i_this->field_0x5dc[0] = cM_rndF(300.0f) + 100.0f;
+            i_this->field_0x5dc[0] = (s16)(cM_rndF(300.0f) + 100.0f);
         case 1:
             i_this->mMorf->setFrame(13.0f);
             cLib_addCalc0(&i_this->speedF, 1.0f, 0.15f);
@@ -397,11 +397,11 @@ static void swim_on(fr_class* i_this) {
         i_this->gravity = 0.0f;
         i_this->speed.y = 0.0f;
 
-        f32 fVar3 = (0.5f + BREG_F(6)) * cM_ssin(i_this->field_0x5d0 * (1500 + BREG_S(5))) - i_this->scale.x * 10.0f * 1.33f;
+        f32 fVar3 = (0.5f + BREG_F(6)) * cM_ssin((int)(i_this->field_0x5d0 * (1500 + BREG_S(5)))) - i_this->scale.x * 10.0f * 1.33f;
 
         s16 sVar2;
         if (i_this->field_0x5d2 == 0x1e) {
-            sVar2 = (cM_ssin(i_this->field_0x5d0 * (700 + BREG_S(3))) * (700 + BREG_S(4)) + -(5000 + BREG_S(7)));
+            sVar2 = (cM_ssin((int)(i_this->field_0x5d0 * (700 + BREG_S(3)))) * (700 + BREG_S(4)) + -(5000 + BREG_S(7)));
             fVar3 -= (3.0f + BREG_F(4)) * i_this->scale.x * 1.33f;
         } else {
             sVar2 = 0;
@@ -410,7 +410,7 @@ static void swim_on(fr_class* i_this) {
         cLib_addCalc2(&i_this->field_0x5f4, fVar3, 0.1f, 1.0f);
         cLib_addCalcAngleS2(&i_this->shape_angle.x, sVar2, 16, 0x100);
 
-        i_this->shape_angle.z = cM_ssin(i_this->field_0x5d0 * (600 + BREG_S(1))) * (500 + BREG_S(2));
+        i_this->shape_angle.z = cM_ssin((int)(i_this->field_0x5d0 * (600 + BREG_S(1)))) * (500 + BREG_S(2));
 
         if (((i_this->field_0x994 == -1 || !daPy_py_c::checkNowWolf()) &&
             i_this->field_0x5d2 != 0x28) && i_this->field_0x5d8 < l_HIO.field_0x18) {
@@ -526,9 +526,9 @@ static void action(fr_class* i_this) {
         MtxPosition(&sp30, &sp24);
         i_this->speed.x = sp24.x;
         i_this->speed.z = sp24.z;
-        i_this->speed.y += i_this->gravity;
+        i_this->speed.y += i_this->gravity * DELTA_TIME;
 
-        i_this->current.pos += (i_this->speed * i_this->scale.x) * 1.33f;
+        i_this->current.pos += (i_this->speed * i_this->scale.x) * 1.33f * DELTA_TIME;
 
         if (i_this->speed.y < -80.0f) {
             i_this->speed.y = -80.0f;
@@ -605,16 +605,12 @@ static int daFr_Execute(fr_class* i_this) {
 
     cXyz sp18(0.0f, 0.0f, 0.0f);
     i_this->field_0x5d8 = fopAcM_searchPlayerDistance(i_this);
-    i_this->field_0x5d0++;
+    i_this->field_0x5d0 = wrapAngle(i_this->field_0x5d0 + DELTA_TIME);
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x5dc[i]) {
-            i_this->field_0x5dc[i]--;
-        }
+        i_this->field_0x5dc[i] = countDown(i_this->field_0x5dc[i]);
     }
 
-    if (i_this->field_0x5e4) {
-        i_this->field_0x5e4--;
-    }
+    i_this->field_0x5e4 = countDown(i_this->field_0x5e4);
 
     action(i_this);
 
@@ -724,7 +720,7 @@ static int daFr_Create(fopAc_ac_c* a_this) {
             i_this->field_0x5cd = 0;
         }
         i_this->field_0x5e8 = 500.0f + TREG_F(3);
-        i_this->field_0x5d0 = cM_rndF(65536.0f);
+        i_this->field_0x5d0 = (s16)(int)cM_rndF(65536.0f);
 
         daFr_Execute(i_this);
     }

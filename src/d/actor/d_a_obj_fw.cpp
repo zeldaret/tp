@@ -37,11 +37,11 @@ static void ride_call_back(dBgW* i_bgw, fopAc_ac_c* a_this, fopAc_ac_c* param_3)
     if (fopAcM_GetName(param_3) == fpcNm_ALINK_e) {
         obj_fw_class* i_this = (obj_fw_class*)a_this;
         
-        if (i_this->field_0x592 == 0) {
+        if (i_this->mRideTimer == 0) {
             i_this->field_0x598 = AREG_F(0) + -50.0f;
         }
 
-        i_this->field_0x592 = 10;
+        i_this->mRideTimer = 10;
         f32 fVar1 = param_3->current.pos.x - a_this->current.pos.x;
         f32 fVar2 = param_3->current.pos.z - a_this->current.pos.z;
         
@@ -92,30 +92,30 @@ static void fw_float(obj_fw_class* i_this) {
     sp78.y = i_this->field_0x584;
     fopAcM_effHamonSet(&i_this->field_0x61c, &sp78, 3.5f, 0.05f);
     
-    f32 fVar1 = (i_this->field_0x58c * (JREG_F(3) + 0.03f)) * cM_ssin(i_this->field_0x578 * (JREG_S(2) + 500));
+    f32 fVar1 = (i_this->field_0x58c * (JREG_F(3) + 0.03f)) * cM_ssin((int)(i_this->mFloatPhase * (JREG_S(2) + 500)));
     f32 fVar2 = i_this->field_0x584 + JREG_F(8) + -(TREG_F(11) + 300.0f) * cM_ssin(i_this->field_0x5a4 / 2);
     cLib_addCalc2(&a_this->current.pos.y, fVar2 + fVar1, 0.1f, JREG_F(4) + 10.0f);
-    i_this->field_0x590++;
+    i_this->mRollPhase = wrapAngle(i_this->mRollPhase + DELTA_TIME);
 
     if (a_this->field_0x567 == 1) {
-        i_this->field_0x590 += 5;
+        i_this->mRollPhase = wrapAngle(i_this->mRollPhase + 5.0f * DELTA_TIME);
         cLib_addCalc2(&i_this->field_0x58c, 300.0f, 0.1f, JREG_F(18) + 2.0f);
-        a_this->current.pos += a_this->speed;
+        a_this->current.pos += a_this->speed * DELTA_TIME;
     } else if (a_this->field_0x567 == 2) {
         if (i_this->field_0x57e[0] == 0) {
             cLib_addCalcAngleS2(&i_this->field_0x5a4, 0x7F80, 0x20, 0x200);
-            a_this->current.pos += a_this->speed;
+            a_this->current.pos += a_this->speed * DELTA_TIME;
         }
     } else {
         cLib_addCalc2(&i_this->field_0x58c, 300.0f, 0.1f, 20.0f);
     }
 
-    a_this->shape_angle.x = i_this->field_0x58c * cM_ssin(i_this->field_0x590 * (TREG_S(3) + 500));
-    a_this->shape_angle.z = i_this->field_0x58c * cM_ssin(i_this->field_0x590 * (TREG_S(4) + 600));
+    a_this->shape_angle.x = i_this->field_0x58c * cM_ssin((int)(i_this->mRollPhase * (TREG_S(3) + 500)));
+    a_this->shape_angle.z = i_this->field_0x58c * cM_ssin((int)(i_this->mRollPhase * (TREG_S(4) + 600)));
     cLib_addCalc2(&i_this->field_0x594, i_this->field_0x598, 0.2f, 20.0f);
 
     f32 fVar3;
-    if (i_this->field_0x592 != 0) {
+    if (i_this->mRideTimer != 0) {
         fVar3 = -20.0f;
     } else {
         fVar3 = 0.0f;
@@ -155,7 +155,7 @@ static void action(obj_fw_class* i_this) {
     MTXCopy(mDoMtx_stack_c::get(), i_this->mMtx);
     i_this->mpBgW->Move();
 
-    if (i_this->field_0x592 == 0) {
+    if (i_this->mRideTimer == 0) {
         cLib_addCalcAngleS2(&i_this->field_0x5a2, 0, 4, 0x10);
     }
 }
@@ -163,17 +163,19 @@ static void action(obj_fw_class* i_this) {
 static int daObj_Fw_Execute(obj_fw_class* i_this) {
     fopAc_ac_c* a_this = &i_this->actor;
 
-    i_this->field_0x578++;
+    i_this->mFloatPhase = wrapAngle(i_this->mFloatPhase + DELTA_TIME);
 
     for (int i = 0; i < 2; i++) {
-        if (i_this->field_0x57e[i] != 0) {
-            i_this->field_0x57e[i]--;
+        if (i_this->field_0x57e[i] != 0 && i_this->mWaitTimer[i] == 0) {
+            i_this->mWaitTimer[i] = i_this->field_0x57e[i];
+        }
+        i_this->mWaitTimer[i] = countDown(i_this->mWaitTimer[i]);
+        if (i_this->mWaitTimer[i] == 0) {
+            i_this->field_0x57e[i] = 0;
         }
     }
 
-    if (i_this->field_0x592 != 0) {
-        i_this->field_0x592--;
-    }
+    i_this->mRideTimer = countDown(i_this->mRideTimer);
 
     action(i_this);
 
@@ -287,8 +289,8 @@ static cPhs_Step daObj_Fw_Create(fopAc_ac_c* a_this) {
         fopAcM_SetMin(a_this, -1000.0f, -600.0f, -1000.0f);
         fopAcM_SetMax(a_this, 1000.0f, 600.0f, 1000.0f);
         i_this->mSound.init(&a_this->current.pos, 2);
-        i_this->field_0x578 = cM_rndF(65536.0f);
-        i_this->field_0x590 = cM_rndF(65536.0f);
+        i_this->mFloatPhase = wrapAngle(cM_rndF(65536.0f));
+        i_this->mRollPhase = wrapAngle(cM_rndF(65536.0f));
 
         water_check(i_this);
         daObj_Fw_Execute(i_this);

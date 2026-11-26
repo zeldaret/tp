@@ -54,11 +54,11 @@ private:
     /* 0x5A0 */ request_of_phase_process_class mPhaseReq;
     /* 0x5A8 */ Mtx mMtx;
     /* 0x5D8 */ u8 field_0x5d8;
-    /* 0x5D9 */ u8 mTimer;
-    /* 0x5DA */ s16 mFallTime;
+    /* 0x5D9 */ f32 mTimer;
+    /* 0x5DA */ f32 mFallTime;
     /* 0x5DC */ s16 field_0x5dc;
     /* 0x5DE */ s16 field_0x5de;
-    /* 0x5E0 */ int field_0x5e0;
+    /* 0x5E0 */ f32 field_0x5e0;
     /* 0x5E4 */ bool field_0x5e4;
     /* 0x5E5 */ bool field_0x5e5;
     /* 0x5E8 */ J3DModel* mpModel;

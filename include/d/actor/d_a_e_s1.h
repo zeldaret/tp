@@ -47,9 +47,9 @@ public:
     /* 0x0698 */ s16 mMode;
     /* 0x069A */ s8 mDrawShadow;
     /* 0x069C */ u32 mShadowKey;
-    /* 0x06A0 */ s16 mTimers[4];
-    /* 0x06A8 */ s16 mHitInvincibilityTimer;
-    /* 0x06AA */ s16 field_0x6aa;
+    /* 0x06A0 */ f32 mTimers[4];
+    /* 0x06A8 */ f32 mHitInvincibilityTimer;
+    /* 0x06AA */ f32 field_0x6aa;
     /* 0x06AC */ f32 field_0x6ac;
     /* 0x06B0 */ s16 field_0x6b0;
     /* 0x06B2 */ s16 field_0x6b2;
@@ -68,7 +68,7 @@ public:
     /* 0x0E14 */ s1_ke_s mKe[22];
     /* 0x301C */ mDoExt_3DlineMat0_c mLineMat;
     /* 0x3038 */ s16 mDemoMode;
-    /* 0x303A */ s16 mDemoTimer;
+    /* 0x303A */ f32 mDemoTimer;
     /* 0x303C */ cXyz mDemoCamEye;
     /* 0x3048 */ cXyz mDemoCamCenter;
     /* 0x3054 */ f32 field_0x3054;

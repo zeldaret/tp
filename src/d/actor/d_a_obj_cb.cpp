@@ -34,9 +34,9 @@ static void action(obj_cb_class* i_this) {
     case 0:
         if (i_this->field_0x59c != 0) {
             i_this->field_0x59c--;
-            i_this->field_0x59e++;
+            i_this->field_0x59e += DELTA_TIME;
             f32 dist = (i_this->home.pos - i_this->current.pos).abs();
-            if ((i_this->field_0x59e & 4) != 0) {
+            if (((int)i_this->field_0x59e & 4) != 0) {
                 local_78 = 0x100;
             } else {
                 local_78 = -0x100;
@@ -46,7 +46,7 @@ static void action(obj_cb_class* i_this) {
             local_60.y = 0.0f;
             local_60.z = i_this->speedF;
             MtxPosition(&local_60, &i_this->speed);
-            i_this->current.pos += i_this->speed;
+            i_this->current.pos += i_this->speed * DELTA_TIME;
             if (dist > 30.0f) {
                 cLib_addCalcAngleS2(&i_this->shape_angle.x, 0x2000, 2, 0x200);
             }
@@ -83,10 +83,10 @@ static void action(obj_cb_class* i_this) {
         }
         break;
     case 10:
-        i_this->current.pos += i_this->speed;
-        i_this->speed.y += -5.0f;
-        i_this->shape_angle.x += i_this->field_0x5a0.x;
-        i_this->shape_angle.y += i_this->field_0x5a0.y;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
+        i_this->speed.y += -5.0f * DELTA_TIME;
+        i_this->shape_angle.x += (s16)(i_this->field_0x5a0.x * DELTA_TIME);
+        i_this->shape_angle.y += (s16)(i_this->field_0x5a0.y * DELTA_TIME);
         f32 speedY = i_this->speed.y;
         i_this->mAcch.CrrPos(dComIfG_Bgsp());
         if (i_this->field_0x598[0] == 0 && i_this->mAcch.ChkGroundHit()) {
@@ -107,7 +107,7 @@ static void action(obj_cb_class* i_this) {
                 cLib_addCalcAngleS2(&i_this->shape_angle.x, 0, 1, 0x1000);
                 i_this->speed.set(0.0f, -5.0f, 0.0f);
                 // !@bug field_0x594 is never initialized
-                i_this->field_0x594++;
+                i_this->field_0x594 += DELTA_TIME;
                 if (i_this->field_0x594 > 150) {
                     fopAcM_delete(a_this);
                 }
@@ -134,9 +134,7 @@ static void action(obj_cb_class* i_this) {
 
 static int daObj_Cb_Execute(obj_cb_class* i_this) {
     for (int i = 0; i < 2; i++) {
-        if (i_this->field_0x598[i] != 0) {
-            i_this->field_0x598[i]--;
-        }
+        i_this->field_0x598[i] = countDown(i_this->field_0x598[i]);
     }
     action(i_this);
     s8 reverb = dComIfGp_getReverb(fopAcM_GetRoomNo(i_this));

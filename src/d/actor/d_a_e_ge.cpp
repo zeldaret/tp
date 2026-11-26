@@ -280,7 +280,7 @@ bool daE_GE_c::searchNextAttacker() {
     }
 
     setActionMode(ACTION_ATTACK);
-    field_0xb8e[1] = cM_rndF(300.0f) + 700.0f;
+    field_0xb8e[1] = (s16)(cM_rndF(300.0f) + 700.0f);
     return true;
 }
 
@@ -418,14 +418,14 @@ void daE_GE_c::executeFly() {
 
     case 1:
         if (mSubMode == 0) {
-            field_0xb5c += 4.0f;
+            field_0xb5c += 4.0f * DELTA_TIME;
             if (mpMorfSO->checkFrame(0.0f) && field_0xb5c >= 0.0f) {
                 bckSet(10, 10.0f, 2, 1.0f);
                 mAnmChangeTimer = (s16)(cM_rndF(50.0f) + 50.0f);
                 mSubMode = 1;
             }
         } else {
-            field_0xb5c -= 3.0f;
+            field_0xb5c -= 3.0f * DELTA_TIME;
             if (mAnmChangeTimer == 0) {
                 bckSet(7, 10.0f, 2, 1.0f);
                 mSubMode = 0;
@@ -435,7 +435,7 @@ void daE_GE_c::executeFly() {
         position.set(0.0f, field_0xb5c, 1000.0f);
 
         if (checkCircleSpeedAdd(&home.pos, &position)) {
-            field_0xb8c += field_0xb8a;
+            field_0xb8c += (s16)(field_0xb8a * DELTA_TIME);
         }
 
         calcCircleFly(&home.pos, &position, field_0xb8c, turning_speed, 6, 1.0f);
@@ -454,7 +454,7 @@ void daE_GE_c::executeFly() {
         position.set(0.0f, 0.0f, 1000.0f);
 
         if (checkCircleSpeedAdd(&home.pos, &position)) {
-            field_0xb8c += field_0xb8a;
+            field_0xb8c += (s16)(field_0xb8a * DELTA_TIME);
         }
 
         calcCircleFly(&home.pos, &position, field_0xb8c, turning_speed, 6, 1.0f);
@@ -537,7 +537,7 @@ void daE_GE_c::executeAttack() {
         }
         switch (mSubMode) {
         case 0:
-            field_0xb5c += 4.0f;
+            field_0xb5c += 4.0f * DELTA_TIME;
             if (field_0xb5c >= 0.0f) {
                 bckSet(10, 10.0f, 2, 1.0f);
                 mAnmChangeTimer = (s16)(cM_rndF(50.0f) + 50.0f);
@@ -546,7 +546,7 @@ void daE_GE_c::executeAttack() {
 
             break;
         case 1:
-            field_0xb5c -= 3.0f;
+            field_0xb5c -= 3.0f * DELTA_TIME;
             if (mAnmChangeTimer == 0) {
                 bckSet(7, 10.0f, 2, 1.0f);
                 mSubMode = 0;
@@ -585,7 +585,7 @@ void daE_GE_c::executeAttack() {
         }
         flyVec.set(0.0f, l_HIO.attack_turn_altitude + field_0xb5c, l_HIO.attack_turn_radius);
         if (checkCircleSpeedAdd(&position, &flyVec)) {
-            field_0xb8c += field_0xb8a;
+            field_0xb8c += (s16)(field_0xb8a * DELTA_TIME);
         }
         calcCircleFly(&position, &flyVec, field_0xb8c, l_HIO.turning_speed, 6, 1.0f);
         break;
@@ -608,7 +608,7 @@ void daE_GE_c::executeAttack() {
             field_0xb4c = position;
             field_0xb8c = shape_angle.y;
             if (temp.y >= 200.0f) {
-                speed.y -= l_HIO.add_attack_descent_speed;
+                speed.y -= l_HIO.add_attack_descent_speed * DELTA_TIME;
             }
             if (distAngleS < (s16)(l_HIO.attack_start_angle - 4096.0f) && !bVar) {
                 field_0xb8e[0] = 0;
@@ -690,17 +690,17 @@ void daE_GE_c::executeBack() {
         setBackAnime(0);
 
         if (field_0xb8a > 8) {
-            field_0xb8a--;
+            field_0xb8a -= DELTA_TIME;
         }
 
         position2.set(0.0f, 200.0f, 1000.0f);
         position =
-            calcCircleFly(&home.pos, &position2, field_0xb8c, field_0xb58, field_0xb8a, 1.0f);
+            calcCircleFly(&home.pos, &position2, field_0xb8c, field_0xb58, (s16)field_0xb8a, 1.0f);
 
         distAngleS =
             cLib_distanceAngleS(cLib_targetAngleY(&current.pos, &home.pos), shape_angle.y);
         if (position.y > 100.0f || mObjAcch.ChkWallHit() || distAngleS >= 0x5000) {
-            field_0xb8c += 0x190;
+            field_0xb8c += (s16)(0x190 * DELTA_TIME);
         }
 
         if (position.abs() < 50.0f) {
@@ -834,7 +834,7 @@ void daE_GE_c::executeDown() {
                 shape_angle.z = 0x0;
                 mObjAcch.SetGroundUpY(20.0f);
             }
-            shape_angle.z += 0x800;
+            shape_angle.z += (s16)(0x800 * DELTA_TIME);
             cLib_addCalcAngleS(&shape_angle.x, 0x4000, 8, 0x1000, 0x10);
         }
         break;
@@ -911,7 +911,7 @@ void daE_GE_c::executeSurprise() {
 
         vec.set(0.0f, 0.0f, 700.0f);
         calcCircleFly(&field_0xb4c, &vec, field_0xb8c, l_HIO.turning_speed, 6, 1.0f);
-        field_0xb8c += 0x258;
+        field_0xb8c += (s16)(0x258 * DELTA_TIME);
 
         if (field_0xb8e[0] == 0) {
             if (searchNextAttacker()) {
@@ -944,7 +944,7 @@ void daE_GE_c::executeSurprise() {
 void daE_GE_c::setCaw() {
     if (getMoveType() == 0 && mActionMode == ACTION_WAIT) {
         setActionMode(ACTION_CAW);
-        field_0xb8e[1] = cM_rndFX(30.0f) + 40.0f;
+        field_0xb8e[1] = (s16)(cM_rndFX(30.0f) + 40.0f);
     }
 }
 
@@ -1015,7 +1015,7 @@ void daE_GE_c::executeWind() {
         }
 
         cXyz boomerangPos2(daPy_py_c::getThrowBoomerangActor()->current.pos);
-        ANGLE_ADD(field_0xb8c, 0x800);
+        ANGLE_ADD(field_0xb8c, (int)(0x800 * DELTA_TIME));
         current.pos.x = boomerangPos2.x + field_0xb58 * cM_ssin(field_0xb8c);
         current.pos.z = boomerangPos2.z + field_0xb58 * cM_scos(field_0xb8c);
         cLib_chaseF(&field_0xb58, field_0xb60, 2.0f);
@@ -1028,13 +1028,15 @@ void daE_GE_c::executeWind() {
         }
 
         field_0xb8a = 0x3000;
-        shape_angle.y += field_0xb8a;
+        shape_angle.y += (s16)(field_0xb8a * DELTA_TIME);
         break;
     }
 
     case 2:
-        cLib_addCalcAngleS2(&field_0xb8a, 0, 4, 0x180);
-        shape_angle.y += field_0xb8a;
+        s16 windSpin = field_0xb8a;
+        cLib_addCalcAngleS2(&windSpin, 0, 4, 0x180);
+        field_0xb8a = windSpin;
+        shape_angle.y += (s16)(field_0xb8a * DELTA_TIME);
         if (field_0xb8e[0] == 0) {
             if (getMoveType() != 0) {
                 setActionMode(ACTION_FLY);
@@ -1114,7 +1116,8 @@ void daE_GE_c::action() {
             actor_speed = 20.0f;
         }
 
-        s16 targetAngle = (angleY - shape_angle.y) * 7;
+        s16 turnAngle = angleY - shape_angle.y;
+        s16 targetAngle = DELTA_TIME > 0.0f ? (s16)((int)(turnAngle / DELTA_TIME) * 7) : 0;
         targetAngle = targetAngle * actor_speed / 20.0f;
 
         if (targetAngle < -0x2000) {
@@ -1136,7 +1139,7 @@ void daE_GE_c::action() {
     speed.x = mult_vec.x;
     speed.z = mult_vec.z;
 
-    current.pos += speed;
+    current.pos += speed * DELTA_TIME;
 
     cXyz* ccMoveP = mStts.GetCCMoveP();
     if (ccMoveP != NULL) {
@@ -1193,29 +1196,21 @@ void daE_GE_c::cc_set() {
 
 int daE_GE_c::execute() {
     for (int i = 0; i < 2; i++) {
-        if (field_0xb8e[i] != 0) {
-            field_0xb8e[i]--;
-        }
+        field_0xb8e[i] = countDown(field_0xb8e[i]);
     }
 
-    if (mDamageCooldownTimer != 0) {
-        mDamageCooldownTimer--;
-    }
+    mDamageCooldownTimer = countDown(mDamageCooldownTimer);
 
-    if (mAnmChangeTimer != 0) {
-        mAnmChangeTimer--;
-    }
+    mAnmChangeTimer = countDown(mAnmChangeTimer);
 
     if (mSurpriseTime != 0) {
-        mSurpriseTime--;
+        mSurpriseTime = countDown(mSurpriseTime);
         if (mSurpriseTime == 0) {
             setSurprise();
         }
     }
 
-    if (mBackAnimeTimer != 0) {
-        mBackAnimeTimer--;
-    }
+    mBackAnimeTimer = countDown(mBackAnimeTimer);
 
     action();
     mtx_set();

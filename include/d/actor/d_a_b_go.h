@@ -51,15 +51,15 @@ public:
     /* 0x65C */ int mAnmID;
     /* 0x660 */ u8 unk_0x660;
     /* 0x661 */ u8 field_0x661[0x668 - 0x661];
-    /* 0x668 */ s16 unk_0x668;
+    /* 0x668 */ f32 unk_0x668;
     /* 0x66A */ s16 mActionID;
     /* 0x66C */ s16 mMode;
     /* 0x66E */ u8 field_0x66e[0x67e - 0x66e];
     /* 0x67E */ s16 mAngleToPlayer;
     /* 0x680 */ f32 mDistToPlayer;
     /* 0x684 */ u8 field_0x684[4];
-    /* 0x688 */ s16 mTimers[4];
-    /* 0x690 */ s16 unk_0x690;
+    /* 0x688 */ f32 mTimers[4];
+    /* 0x690 */ f32 unk_0x690;
     /* 0x692 */ s16 field_0x692;
     /* 0x694 */ dBgS_AcchCir mAcchCir;
     /* 0x6D4 */ dBgS_ObjAcch mAcch;

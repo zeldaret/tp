@@ -144,11 +144,11 @@ private:
     /* 0x1455 */ u8 mSwitch2;
     /* 0x1456 */ u8 mSwitch3;
     /* 0x1458 */ csXyz mMoveAngle;
-    /* 0x1460 */ int mModulationParam;
+    /* 0x1460 */ f32 mModulationParam;
     /* 0x1464 */ f32 mModulationOffset;
     /* 0x1468 */ LIGHT_INFLUENCE mLight;
     /* 0x1488 */ f32 mAllcolRatio;
-    /* 0x148C */ int mLightEffectFrame;
+    /* 0x148C */ f32 mLightEffectFrame;
     /* 0x1490 */ bool mUseLightEffect;
     /* 0x1491 */ bool mClothesObtained;
     /* 0x1494 */ daGraveStone_c* mpGravestoneActor;
@@ -159,6 +159,7 @@ private:
     /* 0x14B8 */ csXyz mLimbAngle;
     /* 0x14C0 */ BOOL mMusicSet;
     /* 0x14C4 */ bool mSealReleased;
+    f32 mCutTimer;
 
     static char* mEvtCutNameList[8];
     static EventFn mEvtCutList[8];

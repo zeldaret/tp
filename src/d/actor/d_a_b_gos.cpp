@@ -74,7 +74,7 @@ static void wait(b_gos_class* i_this) {
     case 0:
         anm_init(i_this, BCK_GRA_WAIT_AGRA_WAIT_A, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[0] = cM_rndF(30) + 30.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(30) + 30.0f);
         break;
     case 1:
         if (i_this->mTimers[0] == 0) {
@@ -98,7 +98,7 @@ static void walk(b_gos_class* i_this) {
     case 0:
         anm_init(i_this, BCK_GRA_WAIT_AGRA_RUN_A, 5.0f, J3DFrameCtrl::EMode_LOOP, 1.0f);
         i_this->mMode = 1;
-        i_this->mTimers[0] = cM_rndF(60) + 60.0f;
+        i_this->mTimers[0] = (s16)(cM_rndF(60) + 60.0f);
         i_this->mWalkDirection = cM_rndF(0x10000);
         break;
     case 1:
@@ -117,14 +117,14 @@ static void walk(b_gos_class* i_this) {
 static void ball(b_gos_class* i_this) {
     switch (i_this->mMode) {
     case 0:
-        i_this->mTimers[0] = cM_rndF(20);
+        i_this->mTimers[0] = (s16)cM_rndF(20);
         i_this->mMode = 1;
         // fallthrough
     case 1:
         if (i_this->mTimers[0] == 0) {
             anm_init(i_this, BCK_GRA_WAIT_AGRA_TO_STONE_NORMAL, 5.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->mMode = 2;
-            i_this->mTimers[0] = cM_rndF(30) + 60.0f;
+            i_this->mTimers[0] = (s16)(cM_rndF(30) + 60.0f);
         }
         break;
     case 2:
@@ -243,8 +243,8 @@ static void action(b_gos_class* i_this) {
         i_this->speed.x = move_speed.x;
         i_this->speed.z = move_speed.z;
 
-        i_this->current.pos += i_this->speed;
-        i_this->speed.y += i_this->gravity;
+        i_this->current.pos += i_this->speed * DELTA_TIME;
+        i_this->speed.y += i_this->gravity * DELTA_TIME;
 
         i_this->mAcch.CrrPos(dComIfG_Bgsp());
     }
@@ -285,14 +285,10 @@ static int daB_GOS_Execute(b_gos_class* i_this) {
 #endif
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x694 != 0) {
-        i_this->field_0x694--;
-    }
+    i_this->field_0x694 = countDown(i_this->field_0x694);
 
     action(i_this);
     damage_check(i_this);
