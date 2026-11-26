@@ -263,8 +263,10 @@ namespace cr::mod {
                     LOG_WARN("mod-ui: dropping emit {}:{}, the mod is not loaded", emit.modId, emit.action);
                     continue;
                 }
-                const std::string event = emit.modId + ":" + emit.action;
-                petrichor::luau_fire_event(event.c_str(), emit.dataJson.empty() ? nullptr : emit.dataJson.c_str());
+                const char *payload = emit.dataJson.empty() ? nullptr : emit.dataJson.c_str();
+                const std::string prefixed = emit.modId + ":" + emit.action;
+                petrichor::luau_fire_event(prefixed.c_str(), payload);
+                petrichor::luau_fire_event(emit.action.c_str(), payload);
             }
         }
 

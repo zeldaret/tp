@@ -1,140 +1,83 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
 import React from "react";
 import { useBridgeEvent } from "creact";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { EBridgeEvent, EBridgeQuery, EDispatchType } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
+import { bindModReact } from "@/utils/modUi/bindModReact";
+import { evalModBundle } from "@/utils/modUi/evalModBundle";
+import { parseModState } from "@/utils/modUi/parseModState";
 
-type TPopupRegistration = {
-  Panel: React.ComponentType<any>;
-  title?: string;
-};
+bindModReact(React);
 
 type TPopupEntry = {
   modId: string;
-  component: React.ComponentType<any>;
+  component: ComponentType<any>;
 };
-
-if (typeof globalThis !== "undefined") {
-  (globalThis as any).__CREACT_REACT__ = React;
-  if (!(globalThis as any).React) {
-    (globalThis as any).React = React;
-  }
-}
 
 export function ModPopupHost() {
   const bridge = useAppBridge();
-  const [activePopups, setActivePopups] = useState<Map<string, TPopupEntry>>(new Map());
-  const [states, setStates] = useState<Record<string, any>>({});
+  const [active, setActive] = useState<Map<string, TPopupEntry>>(new Map());
+  const [states, setStates] = useState<Record<string, Record<string, unknown>>>({});
 
   const emit = useCallback(
-    (modId: string, action: string, data?: any) => {
-      bridge.dispatch({
-        type: EDispatchType.ModUiEmit,
-        modId,
-        action,
-        data,
-      });
+    (modId: string, action: string, data?: unknown) => {
+      bridge.dispatch({ type: EDispatchType.ModUiEmit, modId, action, data });
     },
-    [bridge]
+    [bridge],
   );
 
   const loadBundle = useCallback(
     async (modId: string) => {
       try {
-        let registered: TPopupRegistration | null = null;
-        (globalThis as any).__cr_mod_register_popup = (id: string, entry: TPopupRegistration) => {
-          if (id === modId) {
-            registered = entry;
-          }
-        };
-
         const res = await bridge.query(EBridgeQuery.ModUiPopupBundle, { modId });
-        if (!res?.ok || !res.bundle) {
-          return;
-        }
+        if (!res?.ok || !res.bundle) return;
 
-        const run = new Function(res.bundle);
-        run();
+        const entry = evalModBundle(res.bundle, modId, "popup");
+        if (!entry) return;
 
-        if (registered && (registered as TPopupRegistration).Panel) {
-          const comp = (registered as TPopupRegistration).Panel;
-          setActivePopups((prev) => {
-            const next = new Map(prev);
-            next.set(modId, { modId, component: comp });
-            return next;
-          });
-        }
-      } catch (err) {
-        console.error(`ModPopupHost: failed to load popup bundle for ${modId}:`, err);
+        setActive((prev) => {
+          const next = new Map(prev);
+          next.set(modId, { modId, component: entry.Panel });
+          return next;
+        });
+
+        const stateRes = await bridge.query(EBridgeQuery.ModUiState, { modId });
+        setStates((prev) => ({ ...prev, [modId]: parseModState(stateRes?.state) }));
+      } catch {
+        /* ignore */
       }
     },
-    [bridge]
+    [bridge],
   );
 
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await bridge.query(EBridgeQuery.ModUiPopupActive, undefined as any);
-        if (res?.popups && Array.isArray(res.popups)) {
-          for (const modId of res.popups) {
-            loadBundle(modId);
-            const stateRes = await bridge.query(EBridgeQuery.ModUiState, { modId });
-            if (stateRes?.state) {
-              try {
-                const parsed = JSON.parse(stateRes.state);
-                setStates((prev) => ({ ...prev, [modId]: parsed }));
-              } catch (e) {}
-            }
-          }
-        }
-      } catch (err) {
-        console.error("ModPopupHost: failed to query active popups:", err);
-      }
-    })();
+    void bridge.query(EBridgeQuery.ModUiPopupActive, undefined as any).then((res) => {
+      for (const modId of res?.popups ?? []) void loadBundle(modId);
+    });
   }, [bridge, loadBundle]);
 
   useBridgeEvent<TEvent>((event) => {
-    if (event.type === EBridgeEvent.ModUiPopupShow) {
-      loadBundle(event.modId);
-    } else if (event.type === EBridgeEvent.ModUiPopupHide) {
-      setActivePopups((prev) => {
+    if (event.type === EBridgeEvent.ModUiPopupShow) void loadBundle(event.modId);
+    else if (event.type === EBridgeEvent.ModUiPopupHide) {
+      setActive((prev) => {
         if (!prev.has(event.modId)) return prev;
         const next = new Map(prev);
         next.delete(event.modId);
         return next;
       });
     } else if (event.type === EBridgeEvent.ModUiState) {
-      try {
-        const parsed = JSON.parse(event.state);
-        setStates((prev) => ({
-          ...prev,
-          [event.modId]: parsed,
-        }));
-      } catch (err) {
-        console.error(`ModPopupHost: failed to parse state for ${event.modId}:`, err);
-      }
+      setStates((prev) => ({ ...prev, [event.modId]: parseModState(event.state) }));
     }
   });
 
-  if (activePopups.size === 0) {
-    return null;
-  }
+  if (active.size === 0) return null;
 
   return (
     <>
-      {Array.from(activePopups.values()).map(({ modId, component: PopupComp }) => {
-        const modState = states[modId] ?? {};
-        const modEmit = (action: string, data?: any) => emit(modId, action, data);
-        return (
-          <PopupComp
-            key={modId}
-            modId={modId}
-            state={modState}
-            emit={modEmit}
-          />
-        );
-      })}
+      {Array.from(active.values()).map(({ modId, component: Popup }) => (
+        <Popup key={modId} modId={modId} state={states[modId] ?? {}} emit={(action: string, data?: unknown) => emit(modId, action, data)} />
+      ))}
     </>
   );
 }

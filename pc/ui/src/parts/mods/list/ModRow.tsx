@@ -2,6 +2,7 @@ import type { CrNodeHandle } from "creact";
 import type { TMod } from "@/types/mods";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
+import { FrameButton } from "@/components/buttons/FrameButton";
 import { GoldSlab } from "@/components/buttons/GoldSlab";
 import { RowToggle } from "@/components/buttons/RowToggle";
 import { MoveArrows } from "@/components/lists/MoveArrows";
@@ -26,6 +27,7 @@ export interface IModRowProps {
   onHover: () => void;
   onPress: () => void;
   onToggle: () => void;
+  onOpenMenu: () => void;
   onShift: (delta: number) => void;
   onDragStart: () => void;
   onDragTo: (index: number) => void;
@@ -49,6 +51,7 @@ export function ModRow({
   onHover,
   onPress,
   onToggle,
+  onOpenMenu,
   onShift,
   onDragStart,
   onDragTo,
@@ -61,7 +64,11 @@ export function ModRow({
   const orderWidth = px(60);
   const small = Math.round(font * 0.64);
   const toggleWidth = px(116);
+  const menuWidth = px(128);
+  const gap = px(10);
   const toggleHeight = Math.round(Math.min(px(44), height * 0.46));
+  const showMenu = Boolean(mod.hasPanel) && !moving;
+  const actionsWidth = toggleWidth + (showMenu ? menuWidth + gap : 0);
 
   const nameClass = lit ? "modRowName modRowNameOn" : mod.enabled ? "modRowName" : "modRowName modRowNameOff";
 
@@ -89,9 +96,26 @@ export function ModRow({
               <ModTag kind={mod.kind} font={Math.round(font * 0.5)} />
             </box>
           </box>
-          <box style={{ width: toggleWidth, height: toggleHeight }} />
+          <box style={{ width: actionsWidth, height: toggleHeight }} />
         </box>
         <RowGrab width={width} height={height} index={index} pitch={pitch} onDragStart={onDragStart} onDragTo={onDragTo} onDragEnd={onDragEnd} />
+        {showMenu && (
+          <box
+            className="modRowMenu"
+            style={{ top: Math.round((height - toggleHeight) / 2), right: pad + toggleWidth + gap }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <FrameButton
+              width={menuWidth}
+              height={toggleHeight}
+              font={Math.round(font * 0.72)}
+              label="OPEN MENU"
+              selected={selected && !picked}
+              onHover={onHover}
+              onPress={onOpenMenu}
+            />
+          </box>
+        )}
         <box className="modRowToggle" style={{ top: Math.round((height - toggleHeight) / 2), right: pad }}>
           <RowToggle value={mod.enabled} width={toggleWidth} height={toggleHeight} font={Math.round(font * 0.84)} lit={selected && !picked} onToggle={onToggle} />
         </box>

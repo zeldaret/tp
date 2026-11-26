@@ -35,5 +35,11 @@ export function useModCommands(showToast: TShowToast): TModCommands {
     showToast(`${mod.name} moved to position ${index + 1}`, EToastTone.Success);
   };
 
-  return { openFolder, reload, toggle, move, placed };
+  const openMenu = (mod: TMod): void => {
+    if (!mod.hasPanel) return;
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.ModUiShow, modId: mod.id });
+  };
+
+  return { openFolder, reload, toggle, move, placed, openMenu };
 }

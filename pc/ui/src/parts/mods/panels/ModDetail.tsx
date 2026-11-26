@@ -21,12 +21,14 @@ export interface IModDetailProps {
   onToggle: () => void;
   onToggleMove: () => void;
   onCancelMove: () => void;
+  onOpenMenu: () => void;
 }
 
-export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle, onToggleMove, onCancelMove }: IModDetailProps) {
+export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle, onToggleMove, onCancelMove, onOpenMenu }: IModDetailProps) {
   const { px } = useUiScale();
   const hints = layout.detail.height >= px(480);
   const showFolder = layout.detail.height >= px(520);
+  const hasPanel = Boolean(mod.hasPanel);
 
   return (
     <Parchment box={layout.detail} title={mod.name} fadeKey={mod.id}>
@@ -51,7 +53,8 @@ export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle
           </Parchment.Row>
         )}
         {hints && !moving && <Parchment.Hint action={EMenuKey.Confirm} label={mod.enabled ? "DISABLE MOD" : "ENABLE MOD"} onPress={onToggle} />}
-        {hints && !moving && canMove && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" onPress={onToggleMove} />}
+        {hints && !moving && hasPanel && <Parchment.Hint action={EMenuKey.Extra} label="OPEN MENU" onPress={onOpenMenu} />}
+        {hints && !moving && canMove && !hasPanel && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" onPress={onToggleMove} />}
         {hints && moving && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" onPress={onToggleMove} />}
         {hints && moving && <Parchment.Hint action={EMenuKey.Back} label="RESET" onPress={onCancelMove} />}
       </Parchment.Footer>

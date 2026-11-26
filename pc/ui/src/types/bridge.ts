@@ -37,6 +37,8 @@ export enum EDispatchType {
   ThemeSelect = "themes/select",
   ThemesRescan = "themes/rescan",
   ModUiEmit = "modui/emit",
+  ModUiShow = "modui/show",
+  ModUiHide = "modui/hide",
 }
 
 export enum ETrack {
@@ -103,6 +105,8 @@ export enum EBridgeEvent {
   Phase = "game/phase",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
+  ModUiPanelShow = "modui/panel/show",
+  ModUiPanelHide = "modui/panel/hide",
   ModUiState = "modui/state",
 }
 
@@ -120,6 +124,8 @@ export enum EBridgeQuery {
   ThemesList = "themes/list",
   ModUiPopupActive = "modui/popup/active",
   ModUiPopupBundle = "modui/popup/bundle",
+  ModUiPanelActive = "modui/panel/active",
+  ModUiPanelBundle = "modui/panel/bundle",
   ModUiState = "modui/state",
 }
 
@@ -151,6 +157,8 @@ export type TCommand =
   | { type: EDispatchType.ThemeSelect; id: string }
   | { type: EDispatchType.ThemesRescan }
   | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
+  | { type: EDispatchType.ModUiShow; modId: string }
+  | { type: EDispatchType.ModUiHide }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -171,6 +179,8 @@ export type TEvent =
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
+  | { type: EBridgeEvent.ModUiPanelShow; modId: string }
+  | { type: EBridgeEvent.ModUiPanelHide }
   | { type: EBridgeEvent.ModUiState; modId: string; state: string };
 
 export type TControllerInfo = {
@@ -198,6 +208,8 @@ export interface IBridgeQueries {
   [EBridgeQuery.ThemesList]: { req: void; res: TTheme[] };
   [EBridgeQuery.ModUiPopupActive]: { req: void; res: { popups: string[] } };
   [EBridgeQuery.ModUiPopupBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
+  [EBridgeQuery.ModUiPanelActive]: { req: void; res: { modId: string } };
+  [EBridgeQuery.ModUiPanelBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
   [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
 }
 
