@@ -1360,7 +1360,7 @@ void mDoGph_gInf_c::bloom_c::draw() {
     }
 }
 
-#if PLATFORM_PC && EFB_FIXED
+#if PLATFORM_PC
 static void copyWaterBackground(view_port_class* viewPort) {
     alignas(32) static u8 backgroundTex[(FB_WIDTH / 2) * (FB_HEIGHT / 2) * 4];
 
@@ -1782,8 +1782,8 @@ int mDoGph_Painter() {
             fapGm_HIO_c::startCpuTimer();
             #endif
 
-#if PLATFORM_PC && EFB_FIXED
-            if (!dComIfGp_isPauseFlag() && rainfall::render::supportsEfbBackgroundLayer()) {
+#if PLATFORM_PC
+            if (!dComIfGp_isPauseFlag() && rainfall::render::supportsDepthAwareRefraction()) {
                 rainfall::render::saveEfbColor();
                 rainfall::render::setForceNoDepthWrite(true);
                 dComIfGd_drawXluListBG();
