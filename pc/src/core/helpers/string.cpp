@@ -1,5 +1,9 @@
 #include "cr/helpers/string.hpp"
+#ifdef __SWITCH__
+#include <fmt/format.h>
+#else
 #include <spdlog/fmt/fmt.h>
+#endif
 #include "dolphin/os.h"
 
 // Credits to Dusklight: https://github.com/TwilitRealm/dusklight/blob/58c31d304c70effe9454aa0200c578f7ac86144f/src/helpers/string.cpp

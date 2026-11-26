@@ -1,0 +1,112 @@
+@keyframes titleFooterFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes titleFooterFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes titleFooterPulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes titleFooterFlash {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.titleFooter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.titleFooterIn {
+  animation: titleFooterFadeIn 700ms ease-out 0s 1 both;
+}
+
+.titleFooterOut {
+  animation: titleFooterFadeOut 450ms ease-in 0s 1 both;
+}
+
+.titleFooterPromptWrap {
+  position: absolute;
+  animation: titleFooterFadeIn 400ms ease-out 0s 1 both;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.titleFooterPrompt {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.titleFooterPromptPulse {
+  animation: titleFooterPulse 2400ms ease-in-out 1200ms infinite alternate both;
+}
+
+.titleFooterPromptFlash {
+  animation: titleFooterFlash 500ms ease-out 0s 1 both;
+}
+
+.titleFooterPromptText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  line-height: 1;
+  color: #efe6cc;
+  white-space: nowrap;
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+}
+
+.titleFooterCorner {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.titleFooterSmall {
+  font-family: Inter-Medium;
+  font-weight: 500;
+  color: rgba(239, 230, 204, 0.62);
+  white-space: nowrap;
+}
+
+.titleFooterWordmark {
+  width: 100%;
+  height: 100%;
+  color: #f3e6c2;
+  opacity: 0.85;
+}

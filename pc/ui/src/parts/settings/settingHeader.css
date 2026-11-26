@@ -1,0 +1,11 @@
+.settingHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.settingHeaderLabel {
+  font-family: Inter-Bold;
+  color: #d8bd72;
+  white-space: nowrap;
+}

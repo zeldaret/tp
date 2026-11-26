@@ -23,6 +23,10 @@
 #include "cr/core/render/viewport.hpp"
 #endif
 
+#if PC_MOD
+#include "cr/mod/bmg.hpp"
+#endif
+
 
 static daTag_ShopItem_c* dShopSystem_itemActor[7] = {
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -636,6 +640,12 @@ int dShopSystem_c::moveCursor0(int control_status, u8 param_1) {
 int dShopSystem_c::moveCursor1(int control_status, u8 param_1) {
     offFlag(7);
 
+#if PC_MOD
+    if (mCursorPos > 0) {
+        cr::mod::bmg::setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
+    }
+#endif
+
     switch (control_status) {
     case 3:
     case 4:
@@ -1047,6 +1057,11 @@ int dShopSystem_c::seq_select(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {
                     onFlag(8);
                 }
                 dMeter2Info_set2DVibrationM();
+#if PC_MOD
+                if (mCursorPos > 0) {
+                    cr::mod::bmg::setActiveShopItem(dShopSystem_itemNo[mCursorPos - 1]);
+                }
+#endif
                 setSeq(SEQ_DECIDE);
             } else if (control_status == 2) {
                 setSeq(SEQ_FINISH);
@@ -1295,6 +1310,9 @@ int dShopSystem_c::shop_process(fopAc_ac_c* param_0, dMsgFlow_c* param_1) {
     }
     if (iVar1 != 0) {
         g_meter2_info.offShopTalkFlag();
+#if PC_MOD
+        cr::mod::bmg::clearActiveShopItem();
+#endif
         if (mSeq != 0) {
             setSeq(0);
         }
@@ -1492,6 +1510,17 @@ bool dShopSystem_c::searchItemActor() {
                 }
             }
         }
+
+#if PC_MOD
+        {
+            u16 msgIndices[7];
+            for (int i = 0; i < dShopSystem_sellItemMax; i++) {
+                msgIndices[i] = mItemCtrl.getMessageIndex(i);
+            }
+            cr::mod::bmg::onShopSlotsReady(dShopSystem_itemNo, msgIndices,
+                                   static_cast<u8>(dShopSystem_sellItemMax));
+        }
+#endif
 
         if (mMasterType == 8) {
             dShopSystem_cameraActor[0]->current.pos.set(-175.0f, 165.0f, 10.0f);

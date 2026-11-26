@@ -161,6 +161,20 @@ s32 mDoMemCdRWm_Restore(CARDFileInfo* file, void* data, u32 length) {
 }
 #endif
 
+#if PLATFORM_PC
+void mDoMemCdRWm_RestoreImage(const u8* cardImage, u8* data) {
+    data_s* saves = (data_s*)(cardImage + 0x4000);
+    data_s* backup_saves = (data_s*)(cardImage + 0x6000);
+
+    for (int i = 0; i < SAVEDATA_NUM; i++) {
+        u8* save = &saves->data[SAVEDATA_SIZE * i];
+        u8* backup = &backup_saves->data[SAVEDATA_SIZE * i];
+        BOOL useBackup = !mDoMemCdRWm_TestCheckSumGameData(save) && mDoMemCdRWm_TestCheckSumGameData(backup);
+        memcpy(&data[SAVEDATA_SIZE * i], useBackup ? backup : save, SAVEDATA_SIZE);
+    }
+}
+#endif
+
 #if PLATFORM_WII || PLATFORM_SHIELD
 s32 mDoMemCdRWm_StoreNAND(NANDFileInfo* file, void* data, u32 length) {
     s32 ret;

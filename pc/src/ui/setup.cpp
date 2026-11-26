@@ -1,0 +1,110 @@
+#include "cr/ui/setup.hpp"
+
+#include "cr/core/config/config.hpp"
+#include "cr/platform/common/sdl.hpp"
+
+#include <mutex>
+#include <thread>
+
+namespace cr::ui::setup {
+    namespace {
+        constexpr cr::platform::common::dialogs::FileFilter kDiscFilter{"GameCube Disc Image", "iso;gcm;ciso;gcz;wia;rvz;wbfs"};
+
+        std::mutex sMutex;
+        State sState;
+        bool sBrowsing = false;
+
+        bool canPick(Step step) {
+            return step == Step::Pick || step == Step::Error;
+        }
+
+        void update(Step step, int done, int total) {
+            std::lock_guard lock(sMutex);
+            sState.step = step;
+            sState.done = done;
+            sState.total = total;
+            sState.revision++;
+        }
+
+        void onPicked(void *, const char *const *files, int) {
+            std::lock_guard lock(sMutex);
+            sBrowsing = false;
+            if (!files || !files[0] || !canPick(sState.step))
+                return;
+
+            sState.path = files[0];
+            sState.step = Step::Pick;
+            sState.error = assets::InstallError::None;
+            sState.revision++;
+        }
+
+        void onReport(assets::InstallStage stage, int done, int total) {
+            update(stage == assets::InstallStage::Extracting ? Step::Extracting : Step::Converting, done, total);
+        }
+
+        void runInstall(const std::string &path) {
+            const assets::InstallError error = assets::install(path, onReport);
+
+            std::lock_guard lock(sMutex);
+            sState.step = error == assets::InstallError::None ? Step::Done : Step::Error;
+            sState.error = error;
+            sState.revision++;
+        }
+    } // namespace
+
+    void begin() {
+        std::lock_guard lock(sMutex);
+        sState.step = Step::Pick;
+        sState.revision++;
+    }
+
+    bool finished() {
+        std::lock_guard lock(sMutex);
+        return sState.step == Step::Finished;
+    }
+
+    State state() {
+        std::lock_guard lock(sMutex);
+        return sState;
+    }
+
+    void browse() {
+        {
+            std::lock_guard lock(sMutex);
+            if (sBrowsing || !canPick(sState.step))
+                return;
+            sBrowsing = true;
+        }
+
+        cr::platform::common::dialogs::ShowOpenFileDialog(onPicked, nullptr, nullptr, &kDiscFilter, 1, nullptr, false);
+    }
+
+    void extract(const std::string &path) {
+        {
+            std::lock_guard lock(sMutex);
+            if (path.empty() || !canPick(sState.step))
+                return;
+
+            sState.step = Step::Extracting;
+            sState.path = path;
+            sState.done = 0;
+            sState.total = 0;
+            sState.error = assets::InstallError::None;
+            sState.revision++;
+        }
+
+        std::thread(runInstall, path).detach();
+    }
+
+    void finish() {
+        {
+            std::lock_guard lock(sMutex);
+            if (sState.step != Step::Done)
+                return;
+            sState.step = Step::Finished;
+            sState.revision++;
+        }
+
+        Config::WriteConfig();
+    }
+} // namespace cr::ui::setup

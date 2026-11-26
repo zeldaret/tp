@@ -305,7 +305,7 @@ int daGrdWater_c::Draw() {
         if (mtxInfo != NULL) {
             Mtx afStack_50;
 #if PLATFORM_PC
-            cr::j3d::waterProjTexMtx(afStack_50, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+            cr::j3d::waterProjTexMtx(afStack_50, dComIfGd_getView()->projMtx, 1.0f, 1.0f, -0.01f, 0.0f);
 #else
             C_MTXLightPerspective(afStack_50, dComIfGd_getView()->fovy, dComIfGd_getView()->aspect,
                                   1.0f, 1.0f, -0.01f, 0.0f);

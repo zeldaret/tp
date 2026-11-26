@@ -32,7 +32,7 @@ static int daObj_Lv3waterB_Draw(obj_lv3WaterB_class* i_this) {
         if (tex_mtx_info != NULL) {
             Mtx m;
 #if PLATFORM_PC
-            cr::j3d::waterProjTexMtx(m, dComIfGd_getView()->projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+            cr::j3d::waterProjTexMtx(m, dComIfGd_getView()->projMtx, 1.0f, 1.0f, -0.015f, 0.0f);
 #else
             C_MTXLightPerspective(m, dComIfGd_getView()->fovy, dComIfGd_getView()->aspect, 1.0f,
                                   1.0f, -0.015f, 0.0f);

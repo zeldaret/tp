@@ -124,7 +124,16 @@ int mDoExt_baseAnm::initPlay(s16 i_frameMax, int i_attribute, f32 i_rate, s16 i_
     return 1;
 }
 
+#if PC_MOD && PLATFORM_PC
+#include "cr/mod/hooks.hpp"
+#endif
+
 int mDoExt_baseAnm::play() {
+#if PC_MOD
+    if (cr::mod::hooks::baseAnm != NULL) {
+        cr::mod::hooks::baseAnm(this);
+    }
+#endif
     mFrameCtrl.update();
     return isStop();
 }
@@ -239,6 +248,11 @@ void dummy4(J3DModel* i_model, void* i_bxa, bool i_modify) {
 }
 
 void mDoExt_bckAnm::entry(J3DModelData* i_modelData, f32 i_frame) {
+#if PC_MOD
+    if (cr::mod::hooks::bckEntry != NULL) {
+        cr::mod::hooks::bckEntry(this, &i_frame);
+    }
+#endif
     mAnmTransform->setFrame(i_frame);
     i_modelData->getJointNodePointer(0)->setMtxCalc(mAnm);
 }
@@ -329,6 +343,11 @@ void mDoExt_modelUpdate(J3DModel* i_model) {
         i_model->lock();
     }
 
+#if PC_MOD
+    if (cr::mod::hooks::modelCalc != NULL) {
+        cr::mod::hooks::modelCalc(i_model);
+    }
+#endif
     i_model->viewCalc();
 }
 
@@ -348,10 +367,20 @@ void mDoExt_modelUpdateDL(J3DModel* i_model) {
         i_model->lock();
     }
 
+#if PC_MOD
+    if (cr::mod::hooks::modelCalc != NULL) {
+        cr::mod::hooks::modelCalc(i_model);
+    }
+#endif
     i_model->viewCalc();
 }
 
 void mDoExt_modelEntryDL(J3DModel* i_model) {
+#if PC_MOD
+    if (cr::mod::hooks::modelEntry != NULL) {
+        cr::mod::hooks::modelEntry(i_model);
+    }
+#endif
     modelMtxErrorCheck(i_model);
 
     J3DModelData* model_data = i_model->getModelData();
@@ -1276,6 +1305,11 @@ void mDoExt_morf_c::setMorf(f32 i_morf) {
 }
 
 void mDoExt_morf_c::frameUpdate() {
+#if PC_MOD
+    if (cr::mod::hooks::morf != NULL) {
+        cr::mod::hooks::morf(this);
+    }
+#endif
     if (mCurMorf < 1.0f) {
         mPrevMorf = mCurMorf;
 

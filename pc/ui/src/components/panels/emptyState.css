@@ -1,0 +1,31 @@
+.emptyState {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.emptyStateCrest {
+  opacity: 0.22;
+}
+
+.emptyStateTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f1e8cc;
+  white-space: nowrap;
+}
+
+.emptyStateRule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 168, 76, 0) 0%, rgba(201, 168, 76, 0.7) 50%, rgba(201, 168, 76, 0) 100%);
+}
+
+.emptyStateBody {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.7);
+  text-align: center;
+}

@@ -64,3 +64,4 @@ add_custom_command(
 )
 
 add_custom_target(cr_creact_ui_dist ALL DEPENDS "${_ui_stamp}")
+set(CR_UI_STAMP "${_ui_stamp}")

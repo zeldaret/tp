@@ -1,0 +1,31 @@
+@keyframes moveArrowBobUp {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes moveArrowBobDown {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+.moveArrow {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+}
+
+.moveArrowUp {
+  animation: moveArrowBobUp 700ms ease-in-out 0s infinite alternate both;
+}
+
+.moveArrowDown {
+  animation: moveArrowBobDown 700ms ease-in-out 0s infinite alternate both;
+}

@@ -31,12 +31,15 @@ services:
           "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DSDL_X11_XFIXES=OFF \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
         && cmake --build /build/linux-x64 --target courage -j$(nproc) \
         && /src/pc/scripts/package.sh /build/linux-x64/ \
         && mkdir -p /out \
         && cp /build/linux-x64/CourageReborn /out/ \
+        && rm -rf /out/ui && cp -R /build/linux-x64/ui /out/ \
         && cp /build/linux-x64/appimage-workspace/out/Courage-Reborn-x86_64.AppImage /out/
     volumes:
         - ..:/src
@@ -68,6 +71,8 @@ services:
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
           -DVCPKG_TARGET_TRIPLET=x64-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
@@ -75,9 +80,11 @@ services:
         mkdir -p /out &&
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/CourageReborn.pdb \
+          /build/windows-x64/augment.bin \
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
+        rm -rf /out/ui && cp -R /build/windows-x64/ui /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
       - ..:/src
@@ -120,6 +127,7 @@ services:
           /opt/dxc/windows/bin/x86/dxcompiler.dll \
           /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
+        rm -rf /out/ui && cp -R /build/windows-x86/ui /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
     volumes:
       - ..:/src
@@ -161,6 +169,8 @@ services:
           -DDirectXShaderCompiler_dxil_LIBRARY=/opt/mac/dxc-macos/lib/libdxil.dylib \
           -DFFI_INCLUDE_DIR=/opt/mac/MacOSX.sdk/usr/include/ffi \
           -DFFI_LIBRARY=/opt/mac/MacOSX.sdk/usr/lib/libffi.tbd \
+          -DPC_MOD=ON \
+          -DCR_AUGMENT_MANIFEST=ON \
         && cmake --build /build/macos-cross --target courage -j$$(nproc) \
         && /src/pc/scripts/package_mac.sh /build/macos-cross \
         && mkdir -p /out \
@@ -202,6 +212,7 @@ services:
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DPC_MOD=ON \
         && cmake --build /build/ios-cross --target courage -j$$(nproc) \
         && APP=/build/ios-cross/CourageReborn.app \
         && if [ -n "$${CR_RUN_NUMBER:-}" ]; then python3 -c "import plistlib,os;p=\"$$APP/Info.plist\";d=plistlib.load(open(p,\"rb\"));d[\"CFBundleShortVersionString\"]=d[\"CFBundleShortVersionString\"]+\".\"+os.environ[\"CR_RUN_NUMBER\"];d[\"CFBundleVersion\"]=os.environ[\"CR_RUN_NUMBER\"];plistlib.dump(d,open(p,\"wb\"))" ; fi \
@@ -224,20 +235,6 @@ services:
         - ${CR_MACOS_SDK_DIR:-/opt/mac}:/opt/mac:ro
         - ccache:/ccache
         - ./out/ios-arm64:/out
-
-  switch-libs:
-    build:
-      context: .
-      dockerfile: Dockerfile.switch
-    command:
-      - bash
-      - -c
-      - |
-        git config --global --add safe.directory '*' \
-        && bash /src/nx/libs/build_clang_switch_libs.sh
-    volumes:
-      - ..:/src
-      - cpm-cache:/cpm-cache
 
   android:
     build:
@@ -311,15 +308,16 @@ services:
           -DBUILD_SWITCH=ON \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
-        && cmake --build /build/switch -j"$(nproc)" \
-        && mkdir -p /out \
+        && cmake --build /build/switch --target courage_nro -j"$(nproc)" \
+        && mkdir -p /out /symbols \
         && cp /build/switch/CourageReborn.nro /out/ \
-        && cp /build/switch/CourageReborn.elf /out/
+        && cp /build/switch/CourageReborn.elf /symbols/
     volumes:
       - ..:/src
       - cpm-cache:/cpm-cache
       - build-switch:/build/switch
       - ./out/switch:/out
+      - ./out/switch-symbols:/symbols
 
 volumes:
   cpm-cache:

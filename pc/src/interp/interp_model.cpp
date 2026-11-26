@@ -182,10 +182,8 @@ namespace {
             lerpXform(rEntry.prev[i], rEntry.cur[i], alpha, tmp);
             std::memcpy(pModel->mMtxBuffer->mpAnmMtx[i], tmp, sizeof(Mtx));
         }
-        for (uint16_t i = 0; i < rEntry.evlpNum; i++) {
-            const size_t index = static_cast<size_t>(rEntry.jointNum) + i;
-            lerpXform(rEntry.prev[index], rEntry.cur[index], alpha, tmp);
-            std::memcpy(pModel->mMtxBuffer->mpWeightEvlpMtx[i], tmp, sizeof(Mtx));
+        if (rEntry.evlpNum > 0) {
+            pModel->calcWeightEnvelopeMtx();
         }
 
         lerpXform(rEntry.prev.back(), rEntry.cur.back(), alpha, tmp);

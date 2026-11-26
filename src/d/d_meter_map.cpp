@@ -22,6 +22,7 @@
 #include "cr/core/render/viewport.hpp"
 #include "cr/core/render/render.hpp"
 #include "rainfall/render/rf/render.hpp"
+#include "cr/mod/api/j2d.hpp"
 #endif
 
 #if (PLATFORM_WII || PLATFORM_SHIELD) || (PLATFORM_PC && DEBUG)
@@ -619,11 +620,16 @@ void dMeterMap_c::draw() {
         f32 drawPosY = mDrawPosY;
 
         u8 alpha = mMapAlpha;
-        #if DEBUG
+#if DEBUG
         if (g_meter_mapHIO.mMapAlphaTest) {
             alpha = g_meter_mapHIO.mAlpha;
         }
-        #endif
+#endif
+#if PLATFORM_PC && PC_MOD
+        if (!cr::mod::api::shouldDrawMinimap()) {
+            alpha = 0;
+        }
+#endif
         mMapJ2DPicture->setAlpha(alpha);
 
 #if PLATFORM_PC

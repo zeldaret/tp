@@ -9,14 +9,15 @@
 #include "d/d_s_menu.h"
 #include "d/d_kankyo.h"
 #include "cr/debug/dev/map_loader.hpp"
+#include "cr/debug/dev/cutscene_player.hpp"
 #include "cr/debug/dev/save_states.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/debug/dev/frame_control.hpp"
 
 namespace {
-static bool s_showCheatsPanel = false;
-static bool s_showInputConfigPanel = false;
-static bool s_infiniteRupees = false;
+    static bool s_showCheatsPanel = false;
+    static bool s_showInputConfigPanel = false;
+    static bool s_infiniteRupees = false;
 }
 
 static s16 lifeMaxQuarters(void) {
@@ -45,7 +46,7 @@ static void drawCheatsPanel(void) {
         int life = dComIfGs_getLife();
         ImGui::Text("%d / %d (quarter hearts)", life, lifeMax);
         if (ImGui::SliderInt("##life", &life, 0, lifeMax)) {
-            dComIfGs_setLife((s16)life);
+            dComIfGs_setLife((s16) life);
         }
         if (ImGui::Button("Full heal")) {
             dComIfGs_setLife(lifeMax);
@@ -59,7 +60,7 @@ static void drawCheatsPanel(void) {
         int rupees = dComIfGs_getRupee();
         ImGui::Text("%d / %d", rupees, rupeeMax);
         if (ImGui::SliderInt("##rupees", &rupees, 0, rupeeMax)) {
-            dComIfGs_setRupee((u16)rupees);
+            dComIfGs_setRupee((u16) rupees);
         }
         if (ImGui::Button("Max rupees")) {
             dComIfGs_setRupee(rupeeMax);
@@ -84,8 +85,7 @@ static void drawCheatsPanel(void) {
 
                 if (bombType == dItemNo_NONE_e) {
                     continue;
-                }
-                else if (bombType == dItemNo_BOMB_BAG_LV1_e) {
+                } else if (bombType == dItemNo_BOMB_BAG_LV1_e) {
                     dComIfGs_setEmptyBombBagItemIn(dItemNo_NORMAL_BOMB_e, false);
                     bombType = dItemNo_NORMAL_BOMB_e;
                 }
@@ -104,7 +104,7 @@ static void drawCheatsPanel(void) {
 
         ImGui::Separator();
         ImGui::TextUnformatted("Position");
-        daPy_py_c* player = daPy_getPlayerActorClass();
+        daPy_py_c *player = daPy_getPlayerActorClass();
         if (player) {
             ImGui::Text("%.1f, %.1f, %.1f",
                         player->current.pos.x, player->current.pos.y, player->current.pos.z);
@@ -144,6 +144,7 @@ static void drawInputConfigPanel(void) {
 void drawMenuItems(void) {
     ImGui::MenuItem("Cheats", nullptr, &s_showCheatsPanel);
     cr::dev::map::drawSceneChangerMenuItem();
+    cr::dev::cutscenes::drawMenuItem();
     cr::dev::savestates::drawMenuItem();
     cr::dev::framecontrol::drawMenuItem();
 
@@ -155,18 +156,27 @@ void drawMenuItems(void) {
 static void drawHostOverlay(void) {
     drawCheatsPanel();
     cr::dev::map::drawSceneChangerPanel();
+    cr::dev::cutscenes::drawPanel();
     cr::dev::savestates::drawPanel();
     cr::dev::framecontrol::drawPanel();
     drawInputConfigPanel();
 }
 
+static void registerHostCommands(void) {
+    static bool registered = false;
+    if (registered) return;
+    registered = true;
+    cr::dev::cutscenes::registerCommands();
+}
+
 namespace {
-struct PcDevOverlayRegistrar {
-    PcDevOverlayRegistrar() {
-        rfDevOverlaySetHostCallbacks(drawHostOverlay, nullptr, drawMenuItems);
-    }
-};
-PcDevOverlayRegistrar g_pcDevOverlayRegistrar;
+    struct PcDevOverlayRegistrar {
+        PcDevOverlayRegistrar() {
+            rfDevOverlaySetHostCallbacks(drawHostOverlay, registerHostCommands, drawMenuItems);
+        }
+    };
+
+    PcDevOverlayRegistrar g_pcDevOverlayRegistrar;
 } // namespace
 
 #endif

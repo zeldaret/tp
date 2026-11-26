@@ -5,6 +5,11 @@ set(CMAKE_C_STANDARD 11)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Enable compile_commands.json generation" FORCE)
 
+option(BUILD_SWITCH "Build the Nintendo Switch homebrew target (NRO, deko3d)" OFF)
+if(BUILD_SWITCH)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
+endif()
+
 project(CourageReborn VERSION 0.1.0 LANGUAGES C CXX)
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
@@ -27,6 +32,13 @@ option(HEAP_ANALYSIS "Enable heap-analysis (debug memory issues)" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 option(CR_UI_CREACT "Build the creact React UI overlay" ON)
+
+option(PC_MOD "Build the Augment and Petrichor modding runtime" ON)
+option(CR_AUGMENT_MANIFEST "Generate augment.bin next to the executable after every link (needs Python libclang and llvm-pdbutil)" OFF)
+if(BUILD_SWITCH)
+    set(CR_UI_CREACT OFF CACHE BOOL "Build the creact React UI overlay" FORCE)
+    set(PC_MOD OFF CACHE BOOL "Build the Augment and Petrichor modding runtime" FORCE)
+endif()
 
 # =============================================================================
 # Sanitizers (Undefined Behavior & Addresses)
@@ -170,29 +182,32 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 
 if(CR_UI_CREACT)
-    target_link_libraries(courage PRIVATE creact)
+    target_link_libraries(courage PRIVATE creact ZLIB::ZLIB)
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
+    target_include_directories(courage PRIVATE ${nlohmann_json_SOURCE_DIR}/include)
 
     if(TARGET cr_creact_ui_dist)
         add_dependencies(courage cr_creact_ui_dist)
+        set_property(TARGET courage APPEND PROPERTY LINK_DEPENDS "${CR_UI_STAMP}")
     endif()
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         set(_cr_ui_target_dir "$<TARGET_BUNDLE_CONTENT_DIR:courage>/Resources/ui")
     elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         set(_cr_ui_target_dir "$<TARGET_BUNDLE_DIR:courage>/ui")
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
+        set(_cr_ui_target_dir "${CMAKE_CURRENT_SOURCE_DIR}/android/app/build/generated-assets/ui")
     else()
         set(_cr_ui_target_dir "$<TARGET_FILE_DIR:courage>/ui")
     endif()
 
-    add_custom_target(cr_stage_ui ALL
+    add_custom_command(TARGET courage POST_BUILD
         COMMAND ${CMAKE_COMMAND}
             -DUI_DIST_DIR=${CR_UI_DIST_DIR}
             -DUI_TARGET_DIR=${_cr_ui_target_dir}
             -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
         VERBATIM)
-    add_dependencies(cr_stage_ui courage)
 endif()
 
 # =============================================================================
@@ -204,6 +219,7 @@ target_include_directories(courage PRIVATE
     "${GAME_ROOT}/include"
     "${GAME_ROOT}/src"
     "${GAME_ROOT}/libs/JSystem/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/stb"
     "${GAME_ROOT}/assets/RZDP01"
@@ -275,7 +291,7 @@ endif()
 target_link_libraries(courage PRIVATE
     siphon
     rainfall
-    spdlog::spdlog
+    $<TARGET_NAME_IF_EXISTS:spdlog::spdlog>
     gcesfa
     $<$<TARGET_EXISTS:sanitizers>:sanitizers>
     fmt::fmt
@@ -300,6 +316,10 @@ endif()
 
 if(WIN32)
     target_link_libraries(courage PRIVATE dbghelp)
+endif()
+
+if(BUILD_SWITCH)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/switch.cmake)
 endif()
 
 

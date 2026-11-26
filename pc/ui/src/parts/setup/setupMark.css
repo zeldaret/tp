@@ -1,0 +1,34 @@
+@keyframes setupMarkIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.setupMark {
+  position: absolute;
+  display: flex;
+  pointer-events: none;
+  animation: setupMarkIn 600ms ease-out 0s 1 both;
+}
+
+.setupMarkLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.setupMarkWordmark {
+  width: 100%;
+  height: 100%;
+  color: #f3e6c2;
+}
+
+.setupMarkWordmarkGlow {
+  filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.55));
+}

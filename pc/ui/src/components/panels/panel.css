@@ -1,0 +1,28 @@
+.panel {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+}
+
+.panelFrame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-style: solid;
+  border-color: rgba(214, 202, 166, 0.55);
+  background: linear-gradient(180deg, rgba(36, 33, 26, 0.94) 0%, rgba(23, 21, 16, 0.96) 100%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.panelInner {
+  position: absolute;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(201, 168, 76, 0.28);
+}
+
+.panelBody {
+  position: absolute;
+  display: flex;
+}

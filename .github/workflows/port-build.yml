@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: port-build-${{ github.event.pull_request.number || github.ref }}
+  group: port-build-${{ github.event.pull_request.number || github.ref }}${{ github.run_attempt > 1 && github.run_id || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -32,5 +32,6 @@ jobs:
           {"target": "android", "service": "android", "runs-on": ["self-hosted", "vps"],
            "env": {"ANDROID_CPUS": "$(nproc)", "ANDROID_JOBS": "$(nproc)"}},
           {"target": "macos-arm64", "service": "macos-cross"},
-          {"target": "ios-arm64", "service": "ios-cross", "env": {"CR_RUN_NUMBER": "${{ github.run_number }}"}}
+          {"target": "ios-arm64", "service": "ios-cross", "env": {"CR_RUN_NUMBER": "${{ github.run_number }}"}},
+          {"target": "switch", "service": "switch"}
         ]

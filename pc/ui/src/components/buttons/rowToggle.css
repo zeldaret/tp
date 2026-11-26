@@ -1,0 +1,51 @@
+.rowToggle {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-color: rgba(214, 200, 160, 0.5);
+  background: linear-gradient(180deg, #3d3928 0%, #2b2819 55%, #201d13 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.rowToggleLit {
+  border-color: #f2e6c0;
+  background: linear-gradient(180deg, #8a8366 0%, #645e47 50%, #48432f 100%);
+  box-shadow: 0 0 14px rgba(232, 193, 90, 0.35), 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.rowToggleSheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 246, 220, 0.14) 0%, rgba(255, 246, 220, 0) 100%);
+}
+
+.rowToggleLamp {
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(20, 16, 8, 0.7);
+  background-color: rgba(120, 108, 80, 0.55);
+}
+
+.rowToggleLampOn {
+  background-color: #f0cf6a;
+  box-shadow: 0 0 8px rgba(240, 207, 106, 0.85);
+}
+
+.rowToggleText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.rowToggleTextOn {
+  color: #fffaea;
+}

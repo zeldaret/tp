@@ -799,6 +799,9 @@ enum {
     /* 0x315 */ fpcNm_TIMER_e,
     /* 0x316 */ fpcNm_METER2_e,
     /* 0x317 */ fpcNm_GAMEOVER_e,
+#if PLATFORM_PC
+    /* 0x318 */ fpcNm_LUA_ACTOR_e,
+#endif
 
     fpcNm_MAX_NUM,
 };

@@ -31,6 +31,10 @@ static u64 mDoMemCdRWm_CalcCheckSumGameData(void* data, u32 size);
 BOOL mDoMemCdRWm_TestCheckSumGameData(void* data);
 void mDoMemCdRWm_SetCheckSumGameData(u8* data, u8 dataNum);
 
+#if PLATFORM_PC
+void mDoMemCdRWm_RestoreImage(const u8* cardImage, u8* data);
+#endif
+
 #if PLATFORM_WII || PLATFORM_SHIELD
 s32 mDoMemCdRWm_RestoreNAND(NANDFileInfo* param_0, void* param_1, u32 param_2);
 s32 mDoMemCdRWm_StoreNAND(NANDFileInfo* param_0, void* param_1, u32 param_2);

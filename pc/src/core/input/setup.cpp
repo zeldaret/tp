@@ -8,13 +8,95 @@
 
 #include "cr/core/config/config.hpp"
 
+#if PC_MOD
+#include "cr/mod/api/microphone.hpp"
+#endif
+
 #if PLATFORM_ANDROID
 #include "cr/input/touch/touch_overlay_android.hpp"
 #endif
 
+#include <algorithm>
+#include <array>
+
+namespace {
+    bool isIdle(const rainfall::pad::Status &status) {
+        return status.button == 0 && status.triggerL == 0 && status.triggerR == 0 && status.analogA == 0 &&
+               status.analogB == 0;
+    }
+
+    class GatedSource final : public rainfall::pad::ISource {
+    public:
+        void attach(ISource *inner) { mInner = inner; }
+
+        void block() {
+            mState = State::Blocked;
+            if (mInner != nullptr) {
+                mInner->SetMotor(PAD_MOTOR_STOP_HARD);
+            }
+        }
+
+        void unblock() {
+            if (mState == State::Blocked) {
+                mState = State::AwaitRelease;
+            }
+        }
+
+        bool IsConnected() override { return mInner != nullptr && mInner->IsConnected(); }
+
+        void Read(rainfall::pad::Status *out) override {
+            if (mState == State::Blocked) {
+                *out = {};
+                return;
+            }
+            mInner->Read(out);
+            if (mState == State::AwaitRelease) {
+                if (!isIdle(*out)) {
+                    *out = {};
+                    return;
+                }
+                mState = State::Open;
+            }
+        }
+
+        void Reset() override { mInner->Reset(); }
+        void SetMotor(u32 command) override { mInner->SetMotor(mState == State::Blocked ? PAD_MOTOR_STOP : command); }
+        void Tick() override { mInner->Tick(); }
+
+    private:
+        enum class State {
+            Open,
+            Blocked,
+            AwaitRelease,
+        };
+
+        ISource *mInner = nullptr;
+        State mState = State::Open;
+    };
+
+    std::array<GatedSource, PAD_MAX_CONTROLLERS> sGates;
+    int sGateCount = 0;
+
+    void gateSources() {
+        const int channels = std::min<int>(rainfall::pad::GetMaxChannels(), PAD_MAX_CONTROLLERS);
+        for (int ch = 0; ch < channels; ch++) {
+            rainfall::pad::ISource *inner = rainfall::pad::internal::GetSource(ch);
+            if (inner == nullptr) {
+                continue;
+            }
+            sGates[ch].attach(inner);
+            rainfall::pad::RegisterSource(ch, &sGates[ch]);
+            sGateCount = ch + 1;
+        }
+    }
+}
+
 void cr::input::ProcessEvent(void* event) {
     cr::input::gyro::processEvent(event);
     rfInputProcessEvent(event);
+#if PC_MOD
+    mod::api::MicrophoneManager::instance().handleEvent(static_cast<const SDL_Event*>(event));
+#endif
 }
 
 void cr::input::Initialize() {
@@ -23,8 +105,9 @@ void cr::input::Initialize() {
 #endif
     rfGamepadInitAttached();
     rainfall::pad::InitLocalSources();
+    gateSources();
     rainfall::pad::UpdateGamepadAssignments();
-    
+
     Config::input.registerWithRainfall();
 }
 
@@ -33,4 +116,31 @@ void cr::input::Tick() {
     rainfall::pad::UpdateGamepadAssignments();
     cr::input::dpad::update();
     cr::input::gyro::tick();
+}
+
+void cr::input::SetGameInputBlocked(bool blocked) {
+    for (int ch = 0; ch < sGateCount; ch++) {
+        if (blocked) {
+            sGates[ch].block();
+        } else {
+            sGates[ch].unblock();
+        }
+    }
+}
+
+bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
+    if (keyboard) {
+        int key = 0;
+        if (rfInputPollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
+            captured = {RF_SRC_KEYBOARD, key};
+            return true;
+        }
+    }
+    if (gamepad) {
+        int device = -1;
+        if (rfInputPollLastGamepadInput(&device, &captured)) {
+            return true;
+        }
+    }
+    return false;
 }

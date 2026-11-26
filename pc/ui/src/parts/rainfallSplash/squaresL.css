@@ -1,0 +1,32 @@
+.squaresL {
+  position: relative;
+}
+
+.squaresLCell {
+  position: absolute;
+}
+
+.twilightMote {
+  position: absolute;
+  opacity: 0;
+  animation: twilightRise 1700ms ease-in-out infinite;
+}
+
+@keyframes twilightRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translateY(-8px) scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-13px) scale(0.9);
+  }
+}

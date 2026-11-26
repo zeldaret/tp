@@ -22,8 +22,8 @@ Run every command from the `docker/` directory.
 Note that the output directory name does not always match the service name: `macos-cross`
 writes to `out/macos-arm64` and `ios-cross` writes to `out/ios-arm64`.
 
-The `switch` and `switch-libs` services are owned by a different developer and are not part
-of this set. Do not rely on them.
+The `switch` service is owned by a different developer and is not part of this set. Do not
+rely on it.
 
 ## CR_MACOS_SDK_DIR
 

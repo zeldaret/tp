@@ -1,0 +1,25 @@
+.packsSummary {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.packsSummaryText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+}
+
+.packsSummaryDim {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.55);
+  white-space: nowrap;
+}
+
+.packsSummaryDot {
+  background-color: #c9a84c;
+  transform: rotate(45deg);
+}

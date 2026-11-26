@@ -6,6 +6,8 @@
 
 #include <algorithm>
 
+extern "C" void PC_SetReverbEnabled(bool enabled);
+
 namespace cr::audio {
 
 namespace {
@@ -22,6 +24,10 @@ float musicVolumeScale() {
 
 float sfxVolumeScale() {
     return percentToScale(Config::audio.sfx_vol.value);
+}
+
+void applyReverb() {
+    PC_SetReverbEnabled(Config::audio.reverb_enabled.value);
 }
 
 void applyConfig() {

@@ -1,0 +1,50 @@
+@keyframes setupPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes setupPanelLineIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.setupPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: setupPanelIn 420ms ease-out 0s 1 both;
+}
+
+.setupPanelSubtitle {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(239, 230, 204, 0.82);
+  text-align: center;
+  animation: setupPanelLineIn 260ms ease-out 0s 1 both;
+}
+
+.setupPanelSubtitleFailed {
+  color: #f0b4a2;
+}
+
+.setupPanelBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.setupPanelActions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}

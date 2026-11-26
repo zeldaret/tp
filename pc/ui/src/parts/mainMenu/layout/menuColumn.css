@@ -1,0 +1,26 @@
+.menuColumn {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.menuColumnAnchor {
+  position: relative;
+  display: flex;
+}
+
+.menuColumnStack {
+  display: flex;
+  flex-direction: column;
+  transition: transform 520ms ease-in-out, opacity 300ms ease-out;
+}
+
+.menuColumnSlabs {
+  display: flex;
+  flex-direction: column;
+}

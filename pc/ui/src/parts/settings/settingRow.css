@@ -1,0 +1,54 @@
+.settingRow {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.settingRowGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.17) 16%, rgba(232, 193, 90, 0.08) 82%, rgba(232, 193, 90, 0) 100%);
+}
+
+.settingRowLine {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.65) 20%, rgba(232, 193, 90, 0.2) 85%, rgba(232, 193, 90, 0) 100%);
+}
+
+.settingRowLabelBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  overflow: hidden;
+}
+
+.settingRowLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.settingRowLabelOn {
+  color: #fbf3dc;
+}
+
+.settingRowControl {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.settingRowArrowSlot {
+  display: flex;
+}
+
+.settingRowArrow {
+  display: flex;
+}

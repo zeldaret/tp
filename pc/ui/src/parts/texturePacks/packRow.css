@@ -1,0 +1,75 @@
+.packRow {
+  position: relative;
+  display: flex;
+}
+
+.packRowMoving {
+  z-index: 1;
+}
+
+.packRowToggle {
+  position: absolute;
+  display: flex;
+}
+
+.packRowBody {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.packRowRank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.packRowRankText {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #d8bd72;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.packRowRankTextOn {
+  color: #fff3c8;
+}
+
+.packRowDivider {
+  width: 1px;
+  background: linear-gradient(180deg, rgba(214, 180, 96, 0) 0%, rgba(214, 180, 96, 0.45) 50%, rgba(214, 180, 96, 0) 100%);
+}
+
+.packRowText {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.packRowName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.packRowNameOn {
+  color: #fbf3dc;
+}
+
+.packRowNameOff {
+  color: rgba(230, 220, 192, 0.62);
+}
+
+.packRowSub {
+  font-family: GeistMono-Regular;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+}

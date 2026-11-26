@@ -1,0 +1,37 @@
+@keyframes filePickerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes filePickerIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.filePickerShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.62);
+  pointer-events: auto;
+  animation: filePickerFadeIn 220ms ease-out 0s 1 both;
+}
+
+.filePicker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  animation: filePickerIn 260ms ease-out 0s 1 both;
+}
