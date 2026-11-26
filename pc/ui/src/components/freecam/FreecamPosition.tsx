@@ -1,5 +1,4 @@
-import { useFreecamState } from "@/hooks";
-import { useUiScale } from "@/hooks";
+import { useFreecamState, useUiScale } from "@/hooks";
 import "./freecam.css";
 
 export function FreecamPosition() {

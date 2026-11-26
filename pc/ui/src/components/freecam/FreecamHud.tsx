@@ -19,5 +19,5 @@ export function FreecamHud() {
   const hidden = Boolean(settings.values["freecam.hide_panel"]);
   if (!active || menuOpen || hidden) return null;
 
-  return <FreecamPanel settings={settings} focus={null} hint="Tab or D-Pad Left: edit settings" />;
+  return <FreecamPanel settings={settings} hint="Tab or D-Pad Left: edit settings" />;
 }
