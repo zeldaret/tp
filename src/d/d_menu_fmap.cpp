@@ -495,9 +495,9 @@ void dMenu_Fmap_c::_move() {
     
     mpDraw2DTop->_execute();
     mpDraw2DBack->setBaseBackAlpha(g_fmHIO.mBaseBackAlpha);
-    mpDraw2DBack->btkAnimeLoop(g_fmHIO.mBackAnimeStep);
+    mpDraw2DBack->btkAnimeLoop(g_fmHIO.mBackAnimeStep * DELTA_TIME);
     mpDraw2DTop->setMoyaAlpha(g_fmHIO.mMoyaAlpha);
-    mpDraw2DTop->btkAnimeLoop(g_fmHIO.mTopAnimeStep);
+    mpDraw2DTop->btkAnimeLoop(g_fmHIO.mTopAnimeStep * DELTA_TIME);
 
     if (mProcess != process) {
         (this->*init_process[mProcess])();
@@ -790,7 +790,10 @@ void dMenu_Fmap_c::zoom_all_to_region_init() {
 }
 
 void dMenu_Fmap_c::zoom_all_to_region_proc() {
-    mZoomLevel++;
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
     mpDraw2DBack->zoomMapCalc((f32)mZoomLevel / 10.0f);
 
     if (mIsWarpMap == true) {
@@ -815,7 +818,7 @@ void dMenu_Fmap_c::zoom_region_to_all_init() {
 }
 
 void dMenu_Fmap_c::zoom_region_to_all_proc() {
-    mZoomLevel--;
+    mZoomLevel = countDown(mZoomLevel);
     mpDraw2DBack->zoomMapCalc((f32)mZoomLevel / 10.0f);
 
     if (mIsWarpMap == true) {
@@ -954,7 +957,7 @@ void dMenu_Fmap_c::to_portal_warp_map_init() {
 }
 
 void dMenu_Fmap_c::to_portal_warp_map_proc() {
-    mZoomLevel--;
+    mZoomLevel -= DELTA_TIME;
     if (mZoomLevel <= 0) {
         setProcess(PROC_PORTAL_WARP_MAP);
     }
@@ -1112,7 +1115,10 @@ void dMenu_Fmap_c::zoom_region_to_spot_init() {
 }
 
 void dMenu_Fmap_c::zoom_region_to_spot_proc() {
-    mZoomLevel++;
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
     field_0x1ec = (f32)mZoomLevel / 10.0f;
     mpDraw2DBack->zoomMapCalc2(field_0x1ec);
     mpDraw2DTop->setArrowAlphaRatio(dMenu_Fmap2DTop_c::ARROW_UP, 0.0f);
@@ -1135,7 +1141,7 @@ void dMenu_Fmap_c::zoom_spot_to_region_init() {
 }
 
 void dMenu_Fmap_c::zoom_spot_to_region_proc() {
-    mZoomLevel--;
+    mZoomLevel = countDown(mZoomLevel);
     field_0x1ec = (f32)mZoomLevel / 10.0f;
     mpDraw2DBack->zoomMapCalc2(field_0x1ec);
     mpDraw2DTop->setArrowAlphaRatio(dMenu_Fmap2DTop_c::ARROW_UP, 0.0f);
@@ -1302,7 +1308,7 @@ void dMenu_Fmap_c::portal_demo1_move() {
         if (mZoomLevel == 10) {
             Z2GetAudioMgr()->seStart(Z2SE_SY_MAP_ZOOMOUT, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
         }
-        mZoomLevel--;
+        mZoomLevel = countDown(mZoomLevel);
         mpDraw2DBack->zoomMapCalc((f32)mZoomLevel / 10.0f);
         if (mZoomLevel <= 0) {
             if (mpDraw2DBack->getAllPathShowFlag()) {
@@ -1348,7 +1354,10 @@ void dMenu_Fmap_c::portal_demo3_move() {
             readWorldData(mpDraw2DBack->getRegionCursor() + 1);
             Z2GetAudioMgr()->seStart(Z2SE_SY_MAP_ZOOMIN, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
         }
-        mZoomLevel++;
+        mZoomLevel += DELTA_TIME;
+        if (mZoomLevel > 10.0f) {
+            mZoomLevel = 10.0f;
+        }
         mpDraw2DBack->zoomMapCalc((f32)mZoomLevel / 10.0f);
         if (mZoomLevel >= 10) {
             setProcess(PROC_PORTAL_DEMO4);
@@ -1457,7 +1466,7 @@ void dMenu_Fmap_c::yamiboss_demo2_init() {
 
 void dMenu_Fmap_c::yamiboss_demo2_move() {
     if (dMsgObject_getMsgObjectClass()->getStatus() == 0xe) {
-        mZoomLevel++;
+        mZoomLevel += DELTA_TIME;
             /* dSv_event_flag_c::M_086 - Twilight Hyrule Field - Show Boss Bug's Tear of Light on the map */
         if (dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[0x77])) {
             if (mZoomLevel > 90) {
@@ -1491,7 +1500,10 @@ void dMenu_Fmap_c::yamiboss_demo4_init() {
 }
 
 void dMenu_Fmap_c::yamiboss_demo4_move() {
-    mZoomLevel++;
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
     field_0x1ec = (f32)mZoomLevel / 10.0f;
     mpDraw2DBack->zoomMapCalc2(field_0x1ec);
     if (mZoomLevel >= 10) {
@@ -1543,7 +1555,7 @@ void dMenu_Fmap_c::light_demo1_init() {
 }
 
 void dMenu_Fmap_c::light_demo1_move() {
-    mZoomLevel++;
+    mZoomLevel += DELTA_TIME;
     if (mZoomLevel > 0) {
         setProcess(PROC_LIGHT_DEMO2);
     }
@@ -1589,8 +1601,11 @@ void dMenu_Fmap_c::table_demo1_init() {
 }
 
 void dMenu_Fmap_c::table_demo1_move() {
-    mZoomLevel++;
-    if (mZoomLevel == 1) {
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
+    if (passedThisTick(mZoomLevel, 1.0f)) {
         Z2GetAudioMgr()->seStart(Z2SE_SY_MAP_ZOOMIN, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     }
     if (mZoomLevel > 0) {
@@ -1608,8 +1623,11 @@ void dMenu_Fmap_c::table_demo2_init() {
 }
 
 void dMenu_Fmap_c::table_demo2_move() {
-    mZoomLevel++;
-    if (mZoomLevel == 1) {
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
+    if (passedThisTick(mZoomLevel, 1.0f)) {
         Z2GetAudioMgr()->seStart(Z2SE_SY_MAP_ZOOMIN, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     }
     if (mZoomLevel > 0) {
@@ -1641,8 +1659,11 @@ void dMenu_Fmap_c::howl_demo1_init() {
 }
 
 void dMenu_Fmap_c::howl_demo1_move() {
-    mZoomLevel++;
-    if (mZoomLevel == 1) {
+    mZoomLevel += DELTA_TIME;
+    if (mZoomLevel > 10.0f) {
+        mZoomLevel = 10.0f;
+    }
+    if (passedThisTick(mZoomLevel, 1.0f)) {
         Z2GetAudioMgr()->seStart(Z2SE_SY_MAP_ZOOMIN, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     }
     if (mZoomLevel > 0) {
@@ -1659,7 +1680,7 @@ void dMenu_Fmap_c::howl_demo2_init() {
 }
 
 void dMenu_Fmap_c::howl_demo2_move() {
-    mZoomLevel++;
+    mZoomLevel += DELTA_TIME;
     if (mZoomLevel > 0) {
         mpDraw2DBack->onArrowDrawFlag();
         setProcess(PROC_SPOT_MAP);
@@ -1699,7 +1720,7 @@ bool dMenu_Fmap_c::isOpen() {
     if (mDisplayFrame == 0) {
         init = true;
     }
-    mDisplayFrame++;
+    mDisplayFrame += DELTA_TIME;
     f32 ratio = (f32)mDisplayFrame / (f32)display_frame_num;
 
     if (mPanDirection == 1) {
@@ -1743,14 +1764,15 @@ bool dMenu_Fmap_c::isClose() {
     if (mDisplayFrame == undisplay_frame_num) {
         bVar2 = true;
     }
-    mDisplayFrame--;
-    f32 ratio = (f32)mDisplayFrame / (f32)undisplay_frame_num;
+    mDisplayFrame -= DELTA_TIME;
 
     if (mDisplayFrame <= 0) {
         mDisplayFrame = 0;
     } else {
         ret = false;
     }
+
+    f32 ratio = (f32)mDisplayFrame / (f32)undisplay_frame_num;
 
     if (mPanDirection == 1) {
         mTransX = (1.0f - ratio) * FB_WIDTH_BASE;

@@ -223,11 +223,14 @@ int daObjPDtile_c::Create() {
     field_0x7b4 = 0;
     field_0x7d0 = 0;
     field_0x7d8 = 0;
+    mJitterTick = 0.0f;
     mSoundObj.init(&current.pos, 1);
     return 1;
 }
 
 int daObjPDtile_c::Execute(Mtx** param_1) {
+    mJitterTick = wrapAngle(mJitterTick + DELTA_TIME);
+    bool jitterStep = crossedEvery(mJitterTick, 1.0f);
     if (mCyl.ChkTgHit()) {
         field_0x614 = 1;
         if (mType == TYPE_0) {
@@ -244,20 +247,22 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
     if (field_0x610 == 1 || field_0x614 != 0 ||
         field_0x7b0 != 0)
     {
-        field_0x620.x = cM_rndFX(field_0x61c);
-        field_0x620.z = cM_rndFX(field_0x61c);
-        field_0x7ac++;
-        current.angle.x = field_0x7b0 * cM_ssin(field_0x7ac * 10000);
+        if (jitterStep) {
+            field_0x620.x = cM_rndFX(field_0x61c);
+            field_0x620.z = cM_rndFX(field_0x61c);
+        }
+        field_0x7ac += DELTA_TIME;
+        current.angle.x = field_0x7b0 * cM_ssin((int)(field_0x7ac * 10000));
         current.angle.z = field_0x7b0 *
-                      cM_ssin(field_0x7b2 + field_0x7ac * 10000);
-        field_0x7b0 *= 0.95f;
-        field_0x61c *= 0.95f;
+                      cM_ssin(field_0x7b2 + (int)(field_0x7ac * 10000));
+        field_0x7b0 *= powf(0.95f, DELTA_TIME);
+        field_0x61c *= powf(0.95f, DELTA_TIME);
         if (field_0x7b0 < 32) {
             field_0x7b0 = 0;
             field_0x7ac = 0;
         }
         if (field_0x610 == 1) {
-            field_0x618++;
+            field_0x618 += DELTA_TIME;
             if (field_0x618 >= 4.5f)
             {
                 field_0x610 = 2;
@@ -270,7 +275,9 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
             mSoundObj.startLevelSound(Z2SE_OBJ_FLR_GURAGURA, 0, -1);
         }
     } else {
-        field_0x620 *= -0.8f;
+        if (jitterStep) {
+            field_0x620 *= -0.8f;
+        }
         field_0x7ac = 0;
     }
     bool bVar5 = false;
@@ -286,12 +293,12 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
     }
     if (field_0x610 == 2 || field_0x610 == 5) {
         if (mType == TYPE_3 && field_0x7b5 == 0 && !bVar5) {
-            field_0x7b8++;
+            field_0x7b8 += DELTA_TIME;
             if (75 <= field_0x7b8) {
                 field_0x610 = 3;
             }
         } else {
-            current.pos.y -= field_0x62c;
+            current.pos.y -= field_0x62c * DELTA_TIME;
             if ((field_0x610 == 5) &&
                 (current.pos.y <= home.pos.y - 30.0f))
             {
@@ -303,7 +310,7 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
             if (current.pos.y <= home.pos.y - field_0x7cc) {
                 current.pos.y = home.pos.y - field_0x7cc;
                 if (mType == TYPE_3 && field_0x7b5 == 0) {
-                    field_0x7b8++;
+                    field_0x7b8 += DELTA_TIME;
                     if (75 <= field_0x7b8) {
                         field_0x7b8 = 75;
                         if (!bVar5) {
@@ -325,27 +332,27 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
                 }
                 if (field_0x610 == 5) {
                     if (field_0x630 != 0) {
-                        field_0x62c += 5.0f;
+                        field_0x62c += 5.0f * DELTA_TIME;
                     } else {
-                        field_0x62c += 3.0f;
+                        field_0x62c += 3.0f * DELTA_TIME;
                     }
                 } else if (mType == 2 && field_0x630 != 0) {
-                    field_0x62c += 1.0f;
+                    field_0x62c += 1.0f * DELTA_TIME;
                     if (field_0x62c >= 15.0f) {
                         field_0x62c = 15.0f;
                     }
                 } else if (mType == 4) {
-                    field_0x62c += 2.0f;
+                    field_0x62c += 2.0f * DELTA_TIME;
                     if (field_0x630 != 0) {
-                        field_0x62c += 2.0f;
+                        field_0x62c += 2.0f * DELTA_TIME;
                     }
                     if (field_0x62c >= 30.0f) {
                         field_0x62c = 30.0f;
                     }
                 } else {
-                    field_0x62c += 0.03f;
+                    field_0x62c += 0.03f * DELTA_TIME;
                     if (field_0x630 != 0) {
-                        field_0x62c += 0.03f;
+                        field_0x62c += 0.03f * DELTA_TIME;
                     }
                     if (field_0x62c >= 10.0f) {
                         field_0x62c = 10.0f;
@@ -355,8 +362,8 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
         }
     }
     if (field_0x610 == 6) {
-        current.pos.y -= field_0x62c;
-        field_0x7d4++;
+        current.pos.y -= field_0x62c * DELTA_TIME;
+        field_0x7d4 += DELTA_TIME;
         if (field_0x62c > 0.0f &&
             current.pos.y <= home.pos.y - 30.0f)
         {
@@ -371,9 +378,9 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
             }
         } else {
             if (field_0x630 != 0) {
-                field_0x62c += 5.0f;
+                field_0x62c += 5.0f * DELTA_TIME;
             } else {
-                field_0x62c += 3.0f;
+                field_0x62c += 3.0f * DELTA_TIME;
             }
         }
     }
@@ -388,7 +395,7 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
                 field_0x62c = 0.3f;
             }
         }
-        current.pos.y += 1.5f;
+        current.pos.y += 1.5f * DELTA_TIME;
         Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_SINK_FLOOR_UP, &current.pos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                               0);
         if (current.pos.y >= home.pos.y) {
@@ -405,17 +412,17 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
         }
         field_0x7d0 = 0;
         if (mType == TYPE_2 && field_0x630 != 0) {
-            field_0x62c += 7.0f;
+            field_0x62c += 7.0f * DELTA_TIME;
         } else if (mType == 4) {
-            field_0x62c += 10.0f;
+            field_0x62c += 10.0f * DELTA_TIME;
         } else {
-            field_0x62c += 5.0f;
+            field_0x62c += 5.0f * DELTA_TIME;
         }
         fopAc_ac_c* player = dComIfGp_getPlayer(0);
         if (field_0x62c >= -player->maxFallSpeed + 10.0f) {
             field_0x62c = -player->maxFallSpeed + 10.0f;
         }
-        current.pos.y -= field_0x62c;
+        current.pos.y -= field_0x62c * DELTA_TIME;
         if (mType != TYPE_2 && mType != TYPE_4) {
             Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_SINK_FLOOR_DW, &current.pos, 0, 0, 1.0f, 1.0f, -1.0f,
                                   -1.0f, 0);
@@ -436,7 +443,7 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
         } else {
             current.pos.y = home.pos.y - 30.0f * (10.0f - field_0x7d8) / 5.0f;
         }
-        field_0x7d8++;
+        field_0x7d8 += DELTA_TIME;
         if (field_0x7d8 >= 10) {
             current.pos.y = home.pos.y;
             field_0x610 = 2;

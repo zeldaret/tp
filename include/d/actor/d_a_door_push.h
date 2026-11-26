@@ -57,7 +57,7 @@ public:
     /* 0x5E4 */ Mtx mActorMtx;
     /* 0x614 */ cXyz mXyz[2];
     /* 0x62C */ u8 field_0x62c[2];
-    /* 0x62E */ u8 field_0x62e[2];
+    /* 0x62E */ f32 field_0x62e[2];
     /* 0x630 */ s16 field_0x630[2];
     /* 0x634 */ s16 field_0x634[2];
     /* 0x638 */ u8 field_0x638;
@@ -67,10 +67,10 @@ public:
     /* 0x640 */ u8 mAction;
     /* 0x641 */ u8 field_0x641;
     /* 0x644 */ s32 field_0x644;
-    /* 0x648 */ u8 field_0x648;
-    /* 0x649 */ u8 field_0x649;
+    /* 0x648 */ f32 field_0x648;
+    /* 0x649 */ f32 field_0x649;
     /* 0x64A */ s16 field_0x64a;
-    /* 0x64C */ s16 field_0x64c;
+    /* 0x64C */ f32 field_0x64c;
     /* 0x64E */ s16 field_0x64e[2];
     /* 0x654 */ cXyz mPosition;
 };

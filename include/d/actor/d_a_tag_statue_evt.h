@@ -34,7 +34,7 @@ private:
     /* 0x584 */ JPABaseEmitter* mpLightRingEmitters[3];
     /* 0x590 */ s32 mStaffId;
     /* 0x594 */ u8 mCurrentAction;
-    /* 0x595 */ u8 mTimer;
+    /* 0x595 */ f32 mTimer;
     /* 0x596 */ u8 mMapToolId;
     /* 0x597 */ u8 mSkyCharacterEventBitIdIndex;
     /* 0x598 */ s16 mEventId;

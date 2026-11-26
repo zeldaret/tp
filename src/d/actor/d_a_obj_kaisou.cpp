@@ -137,8 +137,8 @@ void daObjKaisou_c::ObjHit() {
 
         if (mCyl.ChkCoHit()) {
             if (mCyl.GetCoHitObj()->GetStts()->GetWeightUc() != 1) {
-                field_0x576 += playerSpeedF * (yREG_F(1) + 4.0f);
-                field_0x580 += playerSpeedF * (yREG_F(2) + 1.2f);
+                field_0x576 += (s16)(playerSpeedF * (yREG_F(1) + 4.0f) * DELTA_TIME);
+                field_0x580 += (s16)(playerSpeedF * (yREG_F(2) + 1.2f) * DELTA_TIME);
 
                 if (field_0x580 > 0x135) {
                     field_0x580 = 0x135;
@@ -195,17 +195,14 @@ void daObjKaisou_c::ObjHit() {
 }
 
 int daObjKaisou_c::Execute() {
-    mInvulnerabilityTimer--;
-    if (mInvulnerabilityTimer <= 0) {
-        mInvulnerabilityTimer = 0;
-    }
+    mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
 
     ObjHit();
 
-    field_0x57c += field_0x57e;
-    mJoint1ZRot = field_0x574 * (HREG_F(0) + 1.0f) * cM_ssin(field_0x57c * 4.0f);
-    mJoint2ZRot = field_0x574 * (HREG_F(1) + 1.5) * cM_ssin(field_0x57c * 4.0f - 16384.0f);
-    mJoint3ZRot = field_0x574 * (HREG_F(2) + 1.8f) * cM_ssin(field_0x57c * 4.0f - 32768.0f);
+    field_0x57c = wrapAngle(field_0x57c + field_0x57e * DELTA_TIME);
+    mJoint1ZRot = field_0x574 * (HREG_F(0) + 1.0f) * cM_ssin((int)(field_0x57c * 4.0f));
+    mJoint2ZRot = field_0x574 * (HREG_F(1) + 1.5) * cM_ssin((int)(field_0x57c * 4.0f - 16384.0f));
+    mJoint3ZRot = field_0x574 * (HREG_F(2) + 1.8f) * cM_ssin((int)(field_0x57c * 4.0f - 32768.0f));
     
     cLib_addCalcAngleS(&field_0x57e, field_0x580, 0x15, 0x1000, 0);
     cLib_addCalcAngleS(&field_0x580, 0x80, 0x15, 0x1000, 0);

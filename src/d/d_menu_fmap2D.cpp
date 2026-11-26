@@ -437,7 +437,7 @@ void dMenu_Fmap2DBack_c::draw() {
         if (!cr::interp::isReplayDraw())
 #endif
         {
-            field_0x11e0 -= g_fmapHIO.mCursorSpeed;
+            field_0x11e0 -= g_fmapHIO.mCursorSpeed * DELTA_TIME;
 
             if (field_0x11e0 < 0.0f) {
                 field_0x11e0 += 360.0f;
@@ -1059,7 +1059,7 @@ void dMenu_Fmap2DBack_c::allmap_move2(STControl* param_0) {
                 sp24 = g_fmapHIO.mScrollSpeedWorldFast;
             }
 
-            f32 speed = (sp24 / 100.0f) * zoomRate;
+            f32 speed = (sp24 / 100.0f) * zoomRate * DELTA_TIME;
             f32 delta_y = speed * fmapStickSin(angle);
             f32 delta_x = speed * cM_scos(angle);
 
@@ -1849,12 +1849,12 @@ void dMenu_Fmap2DBack_c::calcBlink() {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        field_0x1218++;
+        field_0x1218 += DELTA_TIME;
         if (field_0x1218 >= selected_blink_speed) {
             field_0x1218 = 0;
         }
 
-        field_0x121a++;
+        field_0x121a += DELTA_TIME;
         if (field_0x121a >= unselected_blink_speed) {
             field_0x121a = 0;
         }
@@ -1863,7 +1863,7 @@ void dMenu_Fmap2DBack_c::calcBlink() {
     f32 selected_frame = field_0x1218;
     f32 unselected_frame = field_0x121a;
 #if PLATFORM_PC
-    const f32 lag = 1.0f - cr::interp::drawAlpha();
+    const f32 lag = (1.0f - cr::interp::drawAlpha()) * DELTA_TIME;
     selected_frame -= lag;
     if (selected_frame < 0.0f) {
         selected_frame += selected_blink_speed;
@@ -1963,7 +1963,7 @@ void dMenu_Fmap2DBack_c::regionMapMove(STControl* i_stick) {
             } else {
                 base_speed = g_fmapHIO.mScrollSpeedRegionFast;
             }
-            f32 speed = base_speed / 100.0f * local_78;
+            f32 speed = base_speed / 100.0f * local_78 * DELTA_TIME;
             f32 speed_y = speed * fmapStickSin(angle);
             f32 speed_x = speed * cM_scos(angle);
             control_xpos += speed_y;
@@ -2032,7 +2032,7 @@ void dMenu_Fmap2DBack_c::stageMapMove(STControl* i_stick, u8 param_1, bool param
         } else {
             base_speed = g_fmapHIO.mScrollSpeedRegionZoomFast;
         }
-        f32 speed = base_speed / 100.0f * local_78;
+        f32 speed = base_speed / 100.0f * local_78 * DELTA_TIME;
         f32 speed_x = speed * fmapStickSin(angle);
         f32 speed_z = speed * cM_scos(angle);
         mStageTransX += speed_x;
@@ -3055,38 +3055,31 @@ void dMenu_Fmap2DTop_c::setArrowAlphaRatio(u8 i_mask, f32 i_rate) {
 }
 
 void dMenu_Fmap2DTop_c::setAlphaAnimeMin(CPaneMgrAlpha* i_pane) {
-    s16 timer = i_pane->getAlphaTimer();
-    if (timer > 0 || i_pane->getAlphaRate() != 0.0f) {
-        timer--;
-        if (timer < 0) {
-            timer = 0;
-        }
-        i_pane->alphaAnimeStart(timer);
+    f32 timer = i_pane->getAlphaTimerF();
+    if (timer > 0.0f || i_pane->getAlphaRate() != 0.0f) {
+        timer = countDown(timer);
+        i_pane->alphaAnimeStartF(timer);
         i_pane->setAlphaRate(timer / 5.0f);
     }
 }
 
 void dMenu_Fmap2DTop_c::setAlphaAnimeMid(CPaneMgrAlpha* i_pane) {
-    s16 timer = i_pane->getAlphaTimer();
-    if (timer != 3 || i_pane->getAlphaRate() != 0.25f) {
-        if (timer > 3) {
-            timer--;
-        } else if (timer < 3) {
-            timer++;
-        }
-        i_pane->alphaAnimeStart(timer);
+    f32 timer = i_pane->getAlphaTimerF();
+    if (timer != 3.0f || i_pane->getAlphaRate() != 0.25f) {
+        cLib_chaseF(&timer, 3.0f, 1.0f);
+        i_pane->alphaAnimeStartF(timer);
         i_pane->setAlphaRate(timer / 6.0f * 0.5f);
     }
 }
 
 void dMenu_Fmap2DTop_c::setAlphaAnimeMax(CPaneMgrAlpha* i_pane) {
-    s16 timer = i_pane->getAlphaTimer();
-    if (timer < 5 || i_pane->getAlphaRate() != 1.0f) {
-        timer++;
-        if (timer > 5) {
-            timer = 5;
+    f32 timer = i_pane->getAlphaTimerF();
+    if (timer < 5.0f || i_pane->getAlphaRate() != 1.0f) {
+        timer += DELTA_TIME;
+        if (timer > 5.0f) {
+            timer = 5.0f;
         }
-        i_pane->alphaAnimeStart(timer);
+        i_pane->alphaAnimeStartF(timer);
         i_pane->setAlphaRate(timer / 5.0f);
     }
 }

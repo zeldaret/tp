@@ -36,7 +36,7 @@ public:
     /* 0x800 */ dCcD_Cyl mCallbackCylinders[4];
     /* 0xCF0 */ dCcD_Cyl mCylinder;
     /* 0xE2C */ s16 mOpenSpeed;
-    /* 0xE2E */ s16 mOpenAngle;
+    /* 0xE2E */ f32 mOpenAngle;
     /* 0xE30 */ u8 mDoorType;
 };
 

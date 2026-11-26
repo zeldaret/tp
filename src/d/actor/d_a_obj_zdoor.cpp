@@ -232,7 +232,7 @@ int daZdoor_c::Create() {
     home.angle.y = home.angle.z;
     current.angle.z = 0;
     home.angle.z = 0;
-    mOpenAngle = current.angle.y - home.angle.y;
+    mOpenAngle = (s16)(current.angle.y - home.angle.y);
 
     return 1;
 }
@@ -292,14 +292,14 @@ int daZdoor_c::create1st() {
 }
 
 int daZdoor_c::Execute(Mtx** i_mtx) {
-    s16 current_open_angle = mOpenAngle;
+    s16 current_open_angle = (s16)mOpenAngle;
     set_cyl();
 
     s16 open_limit_max = l_open_limit_max[mDoorType];
     s16 open_limit_min = l_open_limit_min[mDoorType];
     cLib_addCalcAngleS(&mOpenSpeed, 0, 0x14, 0x60, 0x10);
 
-    mOpenAngle += mOpenSpeed;
+    mOpenAngle += mOpenSpeed * DELTA_TIME;
 
     if (mOpenAngle > open_limit_max) {
         mOpenAngle = open_limit_max;
@@ -317,7 +317,7 @@ int daZdoor_c::Execute(Mtx** i_mtx) {
         }
     }
 
-    current.angle.y = home.angle.y + mOpenAngle;
+    current.angle.y = home.angle.y + (s16)mOpenAngle;
     if (old.angle.y != current.angle.y) {
         switch (mDoorType) {
             case 0:

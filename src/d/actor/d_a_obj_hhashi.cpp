@@ -186,12 +186,12 @@ void daObjHHASHI_c::Hahen_Motion(s16 param_1) {
 
         } else {
             if (field_0x5b0[param_1].y >= dVar6) {
-                field_0x808[param_1].y += gravity;
-                field_0x5b0[param_1].x += field_0x808[param_1].x;
-                field_0x5b0[param_1].y += field_0x808[param_1].y;
-                field_0x5b0[param_1].z += field_0x808[param_1].z;
-                field_0xcbc[param_1].x += field_0xde8[param_1].x;
-                field_0xcbc[param_1].y += field_0xde8[param_1].y;
+                field_0x808[param_1].y += gravity * DELTA_TIME;
+                field_0x5b0[param_1].x += field_0x808[param_1].x * DELTA_TIME;
+                field_0x5b0[param_1].y += field_0x808[param_1].y * DELTA_TIME;
+                field_0x5b0[param_1].z += field_0x808[param_1].z * DELTA_TIME;
+                field_0xcbc[param_1].x += (s16)(field_0xde8[param_1].x * DELTA_TIME);
+                field_0xcbc[param_1].y += (s16)(field_0xde8[param_1].y * DELTA_TIME);
             }
         }
     }
@@ -334,7 +334,7 @@ int daObjHHASHI_c::Execute(f32 (**param_1)[3][4]) {
         setCcCylinder();
     }
     if (field_0xf46 != 0) {
-        field_0xf46--;
+        field_0xf46 = countDown(field_0xf46);
     }
     return 1;
 }

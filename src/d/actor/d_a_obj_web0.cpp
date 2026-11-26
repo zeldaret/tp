@@ -75,34 +75,34 @@ static int daObj_Web0_Execute(obj_web0_class* i_this) {
 
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x584[i] != 0) {
-            i_this->field_0x584[i]--;
+            i_this->field_0x584[i] = countDown(i_this->field_0x584[i]);
         }
     }
 
     if (i_this->mHitTimer != 0) {
-        i_this->mHitTimer--;
+        i_this->mHitTimer = countDown(i_this->mHitTimer);
     }
 
     if (i_this->mDeleteTimer != 0) {
-        if (i_this->mDeleteTimer == 1) {
+        if (passedThisTick(i_this->mDeleteTimer, 1.0f)) {
             cXyz sp20(base_p->scale);
             sp20.z = 1.0f;
 
             dComIfGp_particle_set(0x840C, &base_p->current.pos, &base_p->shape_angle, &sp20);
             i_this->mpBrk->setPlaySpeed(1.0f);
-        } else if (i_this->mDeleteTimer == 41) {
+        } else if (passedThisTick(i_this->mDeleteTimer, 41.0f)) {
             i_this->mpBrk->setPlaySpeed(1.0f);
         }
 
         fopAcM_seStartLevel(base_p, Z2SE_OBJ_WEB_BURN, 0);
 
-        if (i_this->mDeleteTimer == 40 || i_this->mDeleteTimer == 80) {
+        if (passedThisTick(i_this->mDeleteTimer, 40.0f) || passedThisTick(i_this->mDeleteTimer, 80.0f)) {
             u32 sp0C = (fopAcM_GetParam(base_p) & 0xff000000) >> 24;
             dComIfGs_onSwitch(sp0C, fopAcM_GetRoomNo(base_p));
             fopAcM_delete(base_p);
         }
 
-        i_this->mDeleteTimer++;
+        i_this->mDeleteTimer += DELTA_TIME;
     } else {
         damage_check(i_this);
     }
@@ -116,11 +116,11 @@ static int daObj_Web0_Execute(obj_web0_class* i_this) {
     i_this->mpModel->setBaseTRMtx(mDoMtx_stack_c::get());
 
     if (i_this->mReboundTimer != 0) {
-        i_this->mReboundTimer--;
+        i_this->mReboundTimer = countDown(i_this->mReboundTimer);
     }
 
     base_p->scale.z =
-        i_this->mReboundTimer * cM_ssin(i_this->mReboundTimer * 0x1900) * (0.075f + TREG_F(0));
+        i_this->mReboundTimer * cM_ssin((int)(i_this->mReboundTimer * 0x1900)) * (0.075f + TREG_F(0));
 
     s16 var_r28 = fopAcM_searchPlayerAngleY(base_p);
     s16 sp08 = (var_r28 + 0x4000) - base_p->shape_angle.y;

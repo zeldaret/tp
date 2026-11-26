@@ -103,7 +103,7 @@ void daTagLv7Gate_c::setBaseMtx() {
         return;
     }
 
-    cXyz local_34(0.0f, 0.0f, speedF);
+    cXyz local_34(0.0f, 0.0f, speedF * DELTA_TIME);
 
     mDoMtx_stack_c::transS(mPos1);
     mDoMtx_stack_c::ZXYrotM(field_0x594);
@@ -116,7 +116,7 @@ void daTagLv7Gate_c::setBaseMtx() {
 void daTagLv7Gate_c::create_init() {
     attention_info.flags = 0;
     mLastFrame = 0;
-    field_0x5ac = 0;
+    field_0x5ac = 0.0f;
     mEvtId = -1;
 
     field_0x5b0 = false;
@@ -183,9 +183,9 @@ void daTagLv7Gate_c::flyAnime() {
     mpBck->play();
 
     if (bck_anm == bck_anm_3) {
-        if (field_0x5ac < 150) {
-            U16_ADD(field_0x5ac, 1);
-            if (field_0x5ac >= 150) {
+        if (field_0x5ac < 150.0f) {
+            field_0x5ac += DELTA_TIME;
+            if (field_0x5ac >= 150.0f) {
                 bck = bck_anm_4;
                 attribute = J3DFrameCtrl::EMode_NONE;
             }
@@ -309,7 +309,7 @@ bool daTagLv7Gate_c::setNextPoint() {
 }
 
 void daTagLv7Gate_c::calcFly() {
-    if (checkPoint(mPos1, speedF)) {
+    if (checkPoint(mPos1, speedF * DELTA_TIME)) {
         if (setNextPoint()) {
             field_0x5b1 = false;
             speedF = 0.0f;

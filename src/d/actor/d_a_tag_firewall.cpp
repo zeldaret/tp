@@ -71,7 +71,7 @@ int daTag_FWall_c::execute() {
             }
             break;
         case 1:
-            if (field_0x568 != 0xFF && mWallTimer[field_0x568] == mWallTimer[i]) {
+            if (field_0x568 != 0xFF && mWallTimer[field_0x568] >= mWallTimer[i]) {
                 mWallMode[i] = 3;
                 mCcSphs[i].OnAtSetBit();
             }
@@ -81,7 +81,7 @@ int daTag_FWall_c::execute() {
 
             if (i == field_0x568) {
                 if (!dComIfGp_event_runCheck()) {
-                    mWallTimer[field_0x568]++;
+                    mWallTimer[field_0x568] += DELTA_TIME;
                 }
 
                 pos.set(0.0f, 0.0f, 0.0f);
@@ -93,7 +93,7 @@ int daTag_FWall_c::execute() {
                 mUnkEmtrID1 = dComIfGp_particle_set(mUnkEmtrID1, 0x84BB, &pos, NULL, NULL);
 
                 Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_BOMB_HOUSE_BURN, NULL,
-                                              mWallTimer[field_0x568], 0, 1.0f, 1.0f, -1.0f, -1.0f,
+                                              (u32)mWallTimer[field_0x568], 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                               0);
 
                 if (mWallTimer[field_0x568] >= 900) {
@@ -143,7 +143,7 @@ int daTag_FWall_c::execute() {
             break;
         }
 
-        if (mExplodeTime[i] != 0 && mWallTimer[field_0x568] == mExplodeTime[i]) {
+        if (mExplodeTime[i] != 0 && passedThisTick(mWallTimer[field_0x568], (f32)mExplodeTime[i])) {
             mExplodeTime[i] = 0;
             dBomb_c::createNormalBombExplode(&mWallPos[i]);
         }

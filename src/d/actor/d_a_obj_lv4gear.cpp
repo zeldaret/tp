@@ -33,7 +33,7 @@ void daObjLv4Gear_c::initBaseMtx() {
 
 void daObjLv4Gear_c::setBaseMtx() {
     mDoMtx_stack_c::transS(current.pos);
-    mDoMtx_stack_c::YrotM(shape_angle.y + mRotation);
+    mDoMtx_stack_c::YrotM(shape_angle.y + (s16)mRotation);
     MTXCopy(mDoMtx_stack_c::get(), mpModel->mBaseTransformMtx);
 }
 
@@ -102,7 +102,7 @@ int daObjLv4Gear_c::execute() {
         if (mTarget == 0) {
             mCount = 0;
         } else {
-            mCount++;
+            mCount += DELTA_TIME;
         }
 
         if (mCount > l_rot_start_time[mType]) {
@@ -120,7 +120,7 @@ int daObjLv4Gear_c::execute() {
         }
     }
 
-    mRotation += mSpeed;
+    mRotation = wrapAngle(mRotation + mSpeed * DELTA_TIME);
     setBaseMtx();
     return 1;
 }

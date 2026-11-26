@@ -15,7 +15,7 @@ static fopAc_ac_c* PPCallBack(fopAc_ac_c* i_this, fopAc_ac_c* i_unused, s16 i_un
                        dBgW_Base::PushPullLabel param_3) {
     if (cLib_checkBit(param_3, dBgW_Base::PPLABEL_PUSH) != 0) {
         daDoorPush_c* l_this = (daDoorPush_c*)i_this;
-        l_this->field_0x62e[0]++;
+        l_this->field_0x62e[0] += DELTA_TIME;
         l_this->field_0x62e[1] = 0;
         l_this->field_0x62c[0] = 1;
     }
@@ -27,7 +27,7 @@ static fopAc_ac_c* PPCallBack2(fopAc_ac_c* i_this, fopAc_ac_c* i_unused, s16 i_u
                         dBgW_Base::PushPullLabel param_3) {
     if (cLib_checkBit(param_3, dBgW_Base::PPLABEL_PUSH) != 0) {
         daDoorPush_c* l_this = (daDoorPush_c*)i_this;
-        l_this->field_0x62e[1]++;
+        l_this->field_0x62e[1] += DELTA_TIME;
         l_this->field_0x62e[0] = 0;
         l_this->field_0x62c[1] = 1;
     }
@@ -178,8 +178,8 @@ void daDoorPush_c::modeWait() {
             mIndex = idx;
         } else if (field_0x62e[idx] != 0) {
             cLib_addCalcAngleS2(&field_0x64a, 500, 0x3c, 5);
-            field_0x64e[idx] = field_0x64a * fabsf(cM_ssin(field_0x64c * 0x3e0)) + 10.0f;
-            field_0x64c++;
+            field_0x64e[idx] = field_0x64a * fabsf(cM_ssin((s16)(int)(field_0x64c * 0x3e0))) + 10.0f;
+            field_0x64c += DELTA_TIME;
         }
         check = false;
     } else {
@@ -263,7 +263,7 @@ int daDoorPush_c::demoProc() {
     }
     switch (actIdx) {
     case WAIT_e:
-        if (cLib_calcTimer(&field_0x648) == 0) {
+        if ((field_0x648 = countDown(field_0x648)) == 0.0f) {
             dComIfGp_evmng_cutEnd(field_0x644);
         }
         break;
@@ -300,14 +300,17 @@ void daDoorPush_c::rotateInit() {
 }
 
 int daDoorPush_c::rotate() {
-    field_0x649++;
+    field_0x649 += DELTA_TIME;
+    if (field_0x649 > 60.0f) {
+        field_0x649 = 60.0f;
+    }
     field_0x630[mIndex] = field_0x634[mIndex];
     s16 rotation = field_0x649 / 60.0f * 5461.0f;
     if (mIndex == 1) {
         rotation = -rotation;
     }
     field_0x630[mIndex] += rotation;
-    if (field_0x649 == 60) {
+    if (field_0x649 >= 60.0f) {
         return 1;
     }
     return 0;

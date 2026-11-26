@@ -46,7 +46,7 @@ public:
     /* 0x0CBC */ csXyz field_0xcbc[50];
     /* 0x0DE8 */ csXyz field_0xde8[50];
     /* 0x0F14 */ u8 field_0xf14[50];
-    /* 0x0F46 */ s16 field_0xf46;
+    /* 0x0F46 */ f32 field_0xf46;
     /* 0x0F48 */ int field_0xf48;
     /* 0x0F4C */ J3DModel* mModel;
     /* 0x0F50 */ J3DModel* mShardModels[50];

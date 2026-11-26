@@ -376,7 +376,7 @@ void daObjGeyser_c::actionDisappear() {
             actionOnWait2Init();
         }
     } else {
-        if (field_0x760 == 5) {
+        if (reachedThisTick(field_0x760, 5.0f)) {
             field_0x784 = 0;
             stopEmitterSmk01();
             stopEmitterSmk02();
@@ -386,7 +386,7 @@ void daObjGeyser_c::actionDisappear() {
                 stopEmitterSrc01Smk();
             }
         }
-        field_0x760--;
+        field_0x760 = countDown(field_0x760);
     }
 
     cLib_chaseUC(&field_0x785, field_0x784, 51);
@@ -415,10 +415,10 @@ void daObjGeyser_c::actionOff() {
 
     if (getSwNo() != 0xFF) {
         if (fopAcM_isSwitch(this, getSwNo())) {
-            field_0x760--;
+            field_0x760 = countDown(field_0x760);
         }
     } else {
-        field_0x760--;
+        field_0x760 = countDown(field_0x760);
     }
 }
 
@@ -441,7 +441,7 @@ void daObjGeyser_c::actionOnWait() {
         actionOnInit();
     } else if (getSwNo() != 0xFF) {
         if (fopAcM_isSwitch(this,  getSwNo())) {
-            field_0x760--;
+            field_0x760 = countDown(field_0x760);
         } else {
             stopEmitterPre00();
             stopEmitterSrc00Sand();
@@ -449,7 +449,7 @@ void daObjGeyser_c::actionOnWait() {
             actionOffInit();
         }
     } else {
-        field_0x760--;
+        field_0x760 = countDown(field_0x760);
     }
 
     fopAcM_seStartLevel(this, Z2SE_OBJ_GEYSER_LOW, 0);
@@ -479,7 +479,7 @@ void daObjGeyser_c::actionOn() {
         stopEmitterClm00();
         actionOffInit();
     } else {
-        if (field_0x760 == 5) {
+        if (reachedThisTick(field_0x760, 5.0f)) {
             field_0x784 = 0;
             stopEmitterSmk01();
             stopEmitterSmk02();
@@ -489,12 +489,12 @@ void daObjGeyser_c::actionOn() {
 
         if (getSwNo() != 0xFF) {
             if (fopAcM_isSwitch(this, getSwNo())) {
-                field_0x760--;
+                field_0x760 = countDown(field_0x760);
             } else {
                 field_0x760 = 0;
             }
         } else {
-            field_0x760--;
+            field_0x760 = countDown(field_0x760);
         }
     }
 

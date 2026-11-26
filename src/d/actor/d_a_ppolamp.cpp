@@ -42,8 +42,8 @@ int daPPolamp_c::create() {
 }
 
 int daPPolamp_c::execute() {
-    if (mSwingTimer != 0) {
-        mSwingTimer--;
+    if (mSwingTimer != 0.0f) {
+        mSwingTimer = countDown(mSwingTimer);
     } else {
         moveSwing();
     }
@@ -126,9 +126,9 @@ int daPPolamp_c::createHeap() {
 }
 
 void daPPolamp_c::moveSwing() {
-    s16 sVar1 = field_0x598 * 65 - 500;
-    ANGLE_ADD(shape_angle.z, field_0x5a4 * (field_0x59c * sVar1));
-    ANGLE_ADD(shape_angle.y, field_0x59e * field_0x5a4);
+    s16 sVar1 = (s16)(field_0x598 * 65.0f - 500.0f);
+    ANGLE_ADD(shape_angle.z, field_0x5a4 * (field_0x59c * sVar1) * DELTA_TIME);
+    ANGLE_ADD(shape_angle.y, field_0x59e * field_0x5a4 * DELTA_TIME);
     if (sVar1 > 500) {
         field_0x598 = 0;
         field_0x59c *= -1;
@@ -136,11 +136,11 @@ void daPPolamp_c::moveSwing() {
         if (cLib_chaseF(&field_0x5a4, field_0x5a8, cM_rndF(0.1f)) != 0) {
             field_0x5a8 = cM_rndF(1.1f);
             if (field_0x5a4 < 0.12f) {
-                mSwingTimer = cM_rndF(80.0f);
+                mSwingTimer = (u8)cM_rndF(80.0f);
             }
         }
     }
-    field_0x598++;
+    field_0x598 += DELTA_TIME;
 }
 
 void daPPolamp_c::initParam() {

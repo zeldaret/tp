@@ -178,18 +178,18 @@ public:
     void _AppearDemoStart() { mEvtNo = 1; }
 
     BOOL decTimer() {
-        field_0xe6c--; 
-        return field_0xe6c <= 0;
+        field_0xe6c -= DELTA_TIME;
+        return field_0xe6c <= 0.0f;
     }
 
-    BOOL decCnt() {
-        field_0xe6a--; 
-        return field_0xe6a <= 0;
+    BOOL decCnt(f32 step = 1.0f) {
+        field_0xe6a -= step;
+        return field_0xe6a <= 0.0f;
     }
 
     void setTimer(int timer) { field_0xe6c = timer; }
     void setCnt(int cnt) { field_0xe6a = cnt; }
-    int getCnt() { return field_0xe6a; }
+    int getCnt() { return (int)field_0xe6a; }
 
     static const char* mCutNameList[3];
     static cutAppearFunc mCutList[3];
@@ -198,9 +198,9 @@ private:
     /* 0x0E40 */ daNpcT_ActorMngr_c mActors[3];
     /* 0x0E58 */ int field_0xe58;
     /* 0x0E5C */ actionFunc mActionFunc;
-    /* 0x0E68 */ s16 field_0xe68;
-    /* 0x0E6A */ s16 field_0xe6a;
-    /* 0x0E6C */ s16 field_0xe6c;
+    /* 0x0E68 */ f32 field_0xe68;
+    /* 0x0E6A */ f32 field_0xe6a;
+    /* 0x0E6C */ f32 field_0xe6c;
     /* 0x0E6E */ s16 field_0xe6e;
     /* 0x0E70 */ u8 field_0xe70[0xe7c - 0xe70];
     /* 0x0E7C */ s8 field_0xe7c;

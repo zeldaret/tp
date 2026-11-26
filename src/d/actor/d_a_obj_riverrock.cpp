@@ -59,7 +59,7 @@ static int daObjRIVERROCK_Delete(daObjRIVERROCK_c* i_this) {
 void daObjRIVERROCK_c::BreakWaitAction() {
     shape_angle.x = field_0x5b4 * cM_ssin(field_0x5aa);
     cLib_addCalcAngleS(&field_0x5b0, 0x10, 0x100, 0x50, 0);
-    field_0x5aa += field_0x5b0;
+    field_0x5aa += (s16)(field_0x5b0 * DELTA_TIME);
     if (cLib_chaseAngleS(&field_0x5b4, 0, 0x15) != 0) {
         mBreakSubAction = BREAK_MOVE;
         field_0x5aa = 0;
@@ -111,7 +111,7 @@ static daObjRIVERROCK_HIO_c l_HIO;
 
 void daObjRIVERROCK_c::BreakMoveAction() {
     cLib_addCalcAngleS(&field_0x5aa, 0x1500, l_HIO.field_0x8 + 3628.0f, 0x1500, 0);
-    field_0x5e8.x += field_0x5aa;
+    field_0x5e8.x += (s16)(field_0x5aa * DELTA_TIME);
     field_0x5b6 += 0x50;
     CheckBG();
 }
@@ -123,7 +123,7 @@ void daObjRIVERROCK_c::BrokenAction() {
     }
     field_0x5e8.x = field_0x5b8 + sVar1;
     cLib_addCalcAngleS(&field_0x5b0, 0x300, 0x800, 0x100, 0);
-    field_0x5aa += field_0x5b0;
+    field_0x5aa += (s16)(field_0x5b0 * DELTA_TIME);
     if (cLib_chaseAngleS(&field_0x5b4, 0, 0x20) != 0) {
         mBreakSubAction = BREAK_3;
     }

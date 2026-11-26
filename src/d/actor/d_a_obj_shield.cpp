@@ -59,15 +59,15 @@ void daItemShield_c::setBaseMtx() {
             field_0x954 = 0;
         }
     }
-    field_0x950 += field_0x952;
+    field_0x950 = wrapAngle(field_0x950 + field_0x952 * DELTA_TIME);
     csXyz rotation;
-    rotation.x = field_0x944.x * cM_scos(mRotAngleCoeff * 2000) - field_0x944.x;
-    rotation.z = field_0x944.z * cM_scos(2000 * (mRotAngleCoeff + 8)) - field_0x944.z;
+    rotation.x = field_0x944.x * cM_scos((int)(mRotAngleCoeff * 2000)) - field_0x944.x;
+    rotation.z = field_0x944.z * cM_scos((int)(2000 * (mRotAngleCoeff + 8))) - field_0x944.z;
     mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
     mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y, shape_angle.z);
     if (fopAcM_GetGravity(this) == 0.0f) {
         mDoMtx_stack_c::transM(-20.0f, 0.0f, -15.0f);
-        mDoMtx_stack_c::YrotM(field_0x950);
+        mDoMtx_stack_c::YrotM((s16)field_0x950);
         mDoMtx_stack_c::transM(20.0f, 0.0f, 15.0f);
     } else {
         mDoMtx_stack_c::ZXYrotM(rotation.x, 0, rotation.z);
@@ -200,7 +200,7 @@ int daItemShield_c::actionWait() {
     } else if (field_0x94a == 0) {
         fopAcM_SetGravity(this, 0.0f);
     }
-    if (field_0x94a == 2 && cLib_calcTimer(&field_0x94c) == 0) {
+    if (field_0x94a == 2 && (field_0x94c = countDown(field_0x94c)) == 0.0f) {
         fopAcM_SetGravity(this, -4.0f);
         fopAcM_SetMaxFallSpeed(this, -25.0f);
     }
@@ -212,13 +212,13 @@ int daItemShield_c::actionWait() {
         field_0x944.z = 4000;
         shape_angle.x = 0;
     } else if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
         if (speedF < 1.0f) {
             speedF = 0.0f;
         }
         shape_angle.x = 0;
     } else if (fopAcM_GetGravity(this) != 0.0f && field_0x936 == 0) {
-        shape_angle.x += 3000;
+        shape_angle.x += (s16)(3000 * DELTA_TIME);
     }
     if (mCcCyl.ChkCoHit()) {
         fopAc_ac_c* hitActor = mCcCyl.GetCoHitAc();
@@ -311,7 +311,10 @@ void daItemShield_c::actionCamDemoEnd() {
 
 int daItemShield_c::execute() {
     field_0x938 = speed;
-    mRotAngleCoeff++;
+    mRotAngleCoeff += DELTA_TIME;
+    if (mRotAngleCoeff >= 65536.0f) {
+        mRotAngleCoeff -= 65536.0f;
+    }
     action_proc_call();
     event_proc_call();
     eyePos = current.pos;

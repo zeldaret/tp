@@ -392,12 +392,12 @@ void daHoZelda_c::animePlay() {
     if (field_0x6da == 0 && field_0x6dd == 0) {
         f32 btp_frame = mEyeBtp.getFrame();
         if (btp_frame > 0.0f) {
-            btp_frame += 1.0f;
+            btp_frame += DELTA_TIME;
             if (btp_frame > mEyeBtp.getBtpAnm()->getFrameMax()) {
                 btp_frame = 0.0f;
             }
-        } else if (cM_rnd() < 0.012f) {
-            btp_frame += 1.0f;
+        } else if (cM_rnd() < 0.012f * DELTA_TIME) {
+            btp_frame += DELTA_TIME;
         }
 
         mEyeBtp.setFrame(btp_frame);
@@ -882,7 +882,7 @@ int daHoZelda_c::execute() {
     setRideOffset();
 
     if (mAnmTimer != 0) {
-        mAnmTimer--;
+        mAnmTimer = countDown(mAnmTimer);
     }
 
     animePlay();

@@ -55,7 +55,7 @@ public:
     /* 0x5BC */ mDoExt_bckAnm* mActiveBck;
     /* 0x5C0 */ int field_0x5c0;
     /* 0x5C4 */ int field_0x5c4;
-    /* 0x5C8 */ int field_0x5c8;
+    /* 0x5C8 */ f32 field_0x5c8;
     /* 0x5CC */ int mStaffId;
     /* 0x5D0 */ int mEventIdIdx;
     /* 0x5D4 */ s16 mEventIds[2];
@@ -63,14 +63,14 @@ public:
     /* 0x5DA */ u16 mBirlCannonJnt;
     /* 0x5DC */ u8 field_0x5dc;
     /* 0x5DD */ u8 mAction;
-    /* 0x5DE */ u8 field_0x5de;
+    /* 0x5DE */ f32 field_0x5de;
     /* 0x5E0 */ s16 field_0x5e0;
     /* 0x5E2 */ u8 field_0x5e2;
     /* 0x5E3 */ u8 field_0x5e3;
     /* 0x5E4 */ u8 field_0x5e4;
     /* 0x5E5 */ u8 mType;
     /* 0x5E8 */ f32 mHeightOffset;
-    /* 0x5EC */ u16 mDemoTimer;
+    /* 0x5EC */ f32 mDemoTimer;
     /* 0x5F0 */ JPABaseEmitter* field_0x5f0;
     /* 0x5F4 */ JPABaseEmitter* field_0x5f4;
     /* 0x5F8 */ JPABaseEmitter* field_0x5f8;

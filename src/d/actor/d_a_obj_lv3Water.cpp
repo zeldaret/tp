@@ -326,16 +326,16 @@ void daLv3Water_c::mode_proc_levelCtrl() {
     f32 ratioOfWaterLevelFramesAdvancedToTarget;
 
     if (mLvControlWaitFrames != 0) {
-        mLvControlWaitFrames--;
+        mLvControlWaitFrames = countDown(mLvControlWaitFrames);
     } else {
-        ratioOfWaterLevelFramesAdvancedToTarget = fopMsgM_valueIncrease(mWaterLvFrame, mCurrentWaterLvFrame, mSwInitialState);
+        ratioOfWaterLevelFramesAdvancedToTarget = fopMsgM_valueIncrease(mWaterLvFrame * 1024, (int)(mCurrentWaterLvFrame * 1024.0f), mSwInitialState);
 
         if (!mSwInitialState) {
             // Water level should lower, invert the ratio so that it goes (1.0f -> 0.0f)
             ratioOfWaterLevelFramesAdvancedToTarget = 1.0f - ratioOfWaterLevelFramesAdvancedToTarget;
         }
 
-        mCurrentWaterLvFrame++;
+        mCurrentWaterLvFrame += DELTA_TIME;
         if (mCurrentWaterLvFrame >= mWaterLvFrame) {
             ratioOfWaterLevelFramesAdvancedToTarget = mSwInitialState;
             mMode = WAIT;

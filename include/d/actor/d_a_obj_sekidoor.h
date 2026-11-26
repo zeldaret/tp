@@ -64,7 +64,7 @@ private:
     /* 0x5A4 */ request_of_phase_process_class mPhaseReq;
     /* 0x5AC */ J3DModel* mpModel;
     /* 0x5B0 */ csXyz mRotation;
-    /* 0x5B8 */ int mFrameCounter; 
+    /* 0x5B8 */ f32 mFrameCounter; 
     /* 0x5BC */ float mDoorPosY;
     /* 0x5C0 */ s16 mOpenSpeed;
     /* 0x5C4 */ u32 mpEmitters[4];

@@ -67,7 +67,7 @@ public:
     /* 0x77C */ dBgS_AcchCir mAcchCir;
     /* 0x7BC */ dCcD_Stts mCcStts;
     /* 0x7F8 */ dCcD_Cyl mCcCyl;
-    /* 0x934 */ s16 mTimer;
+    /* 0x934 */ f32 mTimer;
     /* 0x936 */ bool mStartTimer;
     /* 0x938 */ u32 mHamonEmtrID;
     /* 0x93C */ u8 field_0x93c;

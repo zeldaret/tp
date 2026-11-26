@@ -56,7 +56,7 @@ void daObjBhbridge_c::setBaseMtx() {
 static void rideCallBack(dBgW* param_1, fopAc_ac_c* i_this, fopAc_ac_c* param_3) {
     daPy_py_c* player = daPy_getPlayerActorClass();
     if (!((daObjBhbridge_c*)i_this)->field_0x5de &&
-        player->current.pos.y - player->old.pos.y < -1.0f)
+        player->current.pos.y - player->old.pos.y < -1.0f * DELTA_TIME)
     {
         ((daObjBhbridge_c*)i_this)->field_0x5a8 = -6.0f;
     }
@@ -141,8 +141,8 @@ inline int daObjBhbridge_c::Execute(f32 (**i_mtxP)[3][4]) {
     if (field_0x5a4) {
         daPy_py_c* player = daPy_getPlayerActorClass();
         cXyz& local_60 = fopAcM_GetPosition(player);
-        field_0x5ca += TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9);
-        field_0x5cc += TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9);
+        field_0x5ca = wrapAngle(field_0x5ca + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
+        field_0x5cc = wrapAngle(field_0x5cc + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
         if (field_0x5a0 > 512.0f && !field_0x5c6) {
             field_0x5c6 = true;
             if (field_0x5a4) {
@@ -155,11 +155,11 @@ inline int daObjBhbridge_c::Execute(f32 (**i_mtxP)[3][4]) {
             }
         }
         cLib_addCalc(&current.pos.y,
-                     (HREG_F(4) + 5.0f) * cM_ssin(field_0x5cc + oREG_S(3) + field_0x5dc) +
+                     (HREG_F(4) + 5.0f) * cM_ssin((s16)field_0x5cc + oREG_S(3) + field_0x5dc) +
                          (dVar10 + field_0x5a8 * 11.0f) + field_0x5d4,
                      0.1f, 15.0f, 0.1f);
-        cLib_addCalcAngleS(&shape_angle.x, field_0x5ce.x + ((nREG_F(0) + 0.5f) * field_0x5b0) * cM_ssin(field_0x5ca + oREG_S(1) + 0x2000 + field_0x5dc), 2, 0x100, 1);
-        cLib_addCalcAngleS(&shape_angle.z, field_0x5ce.z + ((nREG_F(1) + 1.0f) * field_0x5b0) * cM_ssin(field_0x5cc + oREG_S(2) + field_0x5dc), 2, 0x100, 1);
+        cLib_addCalcAngleS(&shape_angle.x, field_0x5ce.x + ((nREG_F(0) + 0.5f) * field_0x5b0) * cM_ssin((s16)field_0x5ca + oREG_S(1) + 0x2000 + field_0x5dc), 2, 0x100, 1);
+        cLib_addCalcAngleS(&shape_angle.z, field_0x5ce.z + ((nREG_F(1) + 1.0f) * field_0x5b0) * cM_ssin((s16)field_0x5cc + oREG_S(2) + field_0x5dc), 2, 0x100, 1);
         if (!field_0x5de) {
             cLib_addCalcAngleS(&field_0x5ce.x, 0, 2, 0x100, 1);
             cLib_addCalcAngleS(&field_0x5ce.z, 0, 2, 0x100, 1);

@@ -242,12 +242,12 @@ int daObjTobyHouse_c::create1st() {
 }
 
 int daObjTobyHouse_c::Execute(Mtx** i_mtx) {
-    field_0x5c8++;
+    field_0x5c8 = fmodf(field_0x5c8 + DELTA_TIME, 65536.0f / 0x320);
     action();
     *i_mtx = &mBgMtx;
     setBaseMtx();
     if (checkWater()) {
-        mHeightOffset = 20.0f * cM_scos(field_0x5c8 * 0x320);
+        mHeightOffset = 20.0f * cM_scos((s16)(int)(field_0x5c8 * 0x320));
     }
     shape_angle.y = home.angle.y + field_0x5e0;
     return 1;
@@ -392,23 +392,24 @@ void daObjTobyHouse_c::demoProc() {
             break;
         }
     }
-    mDemoTimer++;
+    mDemoTimer += DELTA_TIME;
 
     switch (actIdx) {
     case 0:
-        if (cLib_calcTimer(&field_0x5de) == 0) {
+        field_0x5de = countDown(field_0x5de);
+        if (field_0x5de == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
     case 1:
         mActiveBck->play();
-        if (mDemoTimer == 0x17) {
+        if (passedThisTick(mDemoTimer, 0x17)) {
             player->onPlayerNoDraw();
             player->onPlayerShadowNoDraw();
             dComIfGp_getVibration().StartShock(5, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
 
-        if (mDemoTimer == 0x50) {
+        if (passedThisTick(mDemoTimer, 0x50)) {
             mActiveBck->setFrame(mActiveBck->getEndFrame());
             dComIfGp_evmng_cutEnd(mStaffId);
         }
@@ -422,29 +423,29 @@ void daObjTobyHouse_c::demoProc() {
             cLib_addCalcAngleS(&field_0x5e0, 0x6000, 0xfa, 200, 0x46);
         }
 
-        if (mDemoTimer == 9) {
+        if (passedThisTick(mDemoTimer, 9)) {
             dComIfGp_getVibration().StartShock(5, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0x122) {
+        } else if (passedThisTick(mDemoTimer, 0x122)) {
             dComIfGp_getVibration().StartShock(3, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0x41) {
+        } else if (passedThisTick(mDemoTimer, 0x41)) {
             dComIfGp_getVibration().StartQuake(1, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0x96) {
+        } else if (passedThisTick(mDemoTimer, 0x96)) {
             dComIfGp_getVibration().StartQuake(2, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0xd0) {
+        } else if (passedThisTick(mDemoTimer, 0xd0)) {
             dComIfGp_getVibration().StartShock(5, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0xd7) {
+        } else if (passedThisTick(mDemoTimer, 0xd7)) {
             dComIfGp_getVibration().StartQuake(2, 1, cXyz(0.0f, 1.0f, 0.0f));
-        } else if (mDemoTimer == 0x113) {
+        } else if (passedThisTick(mDemoTimer, 0x113)) {
             dComIfGp_getVibration().StopQuake(0x1f);
         }
         break;
     case 3:
         mActiveBck->play();
-        if (mDemoTimer == 0xf) {
+        if (passedThisTick(mDemoTimer, 0xf)) {
             field_0x5fc = dComIfGp_particle_set(0x874e, pCamEye, &tevStr, &local_a0, 0);
             mDoAud_seStart(Z2SE_AL_V_CANON_JUMP, 0, 0, 0);
             OS_REPORT("集中線エフェクトセット！\n");
-        } else if (mDemoTimer == 8) {
+        } else if (passedThisTick(mDemoTimer, 8)) {
             dComIfGp_getVibration().StartShock(8, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
         } else if (mDemoTimer > 45) {
             sceneChange();

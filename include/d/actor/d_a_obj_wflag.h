@@ -7,7 +7,7 @@ struct wf_tail_s {
     ~wf_tail_s() {}
     wf_tail_s() {}
 
-    /* 0x000 */ s16 field_0x0;
+    /* 0x000 */ f32 field_0x0;
     /* 0x000 */ u16 unk_0x2;
     /* 0x004 */ cXyz pos[20];
     /* 0x0F4 */ csXyz rot[20];
@@ -37,7 +37,7 @@ public:
     /* 0x82E */ s16 field_0x82e;
     /* 0x830 */ s16 timers[2];
     /* 0x834 */ s16 unk_timer;
-    /* 0x836 */ s16 counter;
+    /* 0x836 */ f32 counter;
     /* 0x838 */ u32 field_0x838;
 };
 

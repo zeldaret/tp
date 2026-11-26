@@ -18,8 +18,8 @@ public:
     /* 0x56C */ f32 mWindPower;
     /* 0x570 */ f32 field_0x570;
     /* 0x574 */ int field_0x574;
-    /* 0x578 */ int field_0x578;
-    /* 0x57C */ int field_0x57c;
+    /* 0x578 */ f32 field_0x578;
+    /* 0x57C */ f32 field_0x57c;
     /* 0x580 */ u32 field_0x580[4];
     /* 0x590 */ u8 mMode;
     /* 0x591 */ u8 field_0x591;

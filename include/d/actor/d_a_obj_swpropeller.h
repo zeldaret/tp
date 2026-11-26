@@ -39,12 +39,12 @@ public:
     /* 0x6EC */ dCcD_Cyl mCyl2;
     /* 0x828 */ s16 mRotateSpeed;
     /* 0x82A */ s16 mRotateInitSpeed;
-    /* 0x82C */ s16 field_0x82c;  // rotate angle?
+    /* 0x82C */ f32 field_0x82c;  // rotate angle?
     /* 0x82E */ s16 mRotateTime;
     /* 0x830 */ u16 mKaitenJntID;
-    /* 0x832 */ s16 mSwDelayTimer;
-    /* 0x834 */ u16 field_0x834;
-    /* 0x836 */ u16 mSwOffDelayTimer;
+    /* 0x832 */ f32 mSwDelayTimer;
+    /* 0x834 */ f32 field_0x834;
+    /* 0x836 */ f32 mSwOffDelayTimer;
     /* 0x838 */ u8 field_0x838;
     /* 0x839 */ u8 field_0x839;
     /* 0x83A */ u8 field_0x83a;

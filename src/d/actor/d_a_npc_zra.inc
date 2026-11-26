@@ -459,8 +459,8 @@ BOOL daNpc_zrA_c::railSwim() {
             }
 
             calcBank(ang_step, 8, current.angle.y, current.angle.z);
-            mSwimSpeed.y -= 2.2f;
-            current.pos += mSwimSpeed;
+            mSwimSpeed.y -= 2.2f * DELTA_TIME;
+            current.pos += mSwimSpeed * DELTA_TIME;
 
             if (current.angle.x < 0x2800) {
                 current.angle.x = -cM_atan2s(mSwimSpeed.y, mSwimSpeed.absXZ());
@@ -469,7 +469,7 @@ BOOL daNpc_zrA_c::railSwim() {
             mCurAngle = current.angle;
             shape_angle = mCurAngle;
 
-            if (mIsAboveWater && vec1.y + mSwimSpeed.y <= water_height) {
+            if (mIsAboveWater && vec1.y + mSwimSpeed.y * DELTA_TIME <= water_height) {
                 cXyz water_pos = vec1;
                 water_pos.y = water_height;
                 fopKyM_createWpillar(&water_pos, 2.5f, 0);
@@ -564,7 +564,7 @@ BOOL daNpc_zrA_c::railSwim() {
         }
     }
 
-    if (cLib_calcTimer(&mSwimFastTurnTimer) != 0) {
+    if ((mSwimFastTurnTimer = countDown(mSwimFastTurnTimer)) != 0.0f) {
         ang_scale = 4;
         ang_step *= 2;
     }
@@ -624,15 +624,16 @@ BOOL daNpc_zrA_c::railSwim() {
         current.pos.y = water_height - mpHIO->m.mMinDepth;
     }
 
-    if (cLib_calcTimer(&mSpinTimer) == 0) {
+    if ((mSpinTimer = countDown(mSpinTimer)) == 0.0f) {
+        s16 spin_step = (s16)(ang_step * DELTA_TIME);
         if (mSpinAngle != 0) {
             cLib_addCalcAngleS2(&field_0x1518, ang_step, 8, 0x200);
             if (mSpinAngle > 0) {
-                angle.z += ang_step;
-                mSpinAngle += ang_step;
+                angle.z += spin_step;
+                mSpinAngle += spin_step;
             } else {
-                angle.z -= ang_step;
-                mSpinAngle -= ang_step;
+                angle.z -= spin_step;
+                mSpinAngle -= spin_step;
             }
             if (abs(mSpinAngle) > 0x10000) {
                 mSpinAngle = 0;
@@ -643,11 +644,11 @@ BOOL daNpc_zrA_c::railSwim() {
             field_0x1518 = abs(angle.z - current.angle.z);
             cLib_addCalcAngleS2(&field_0x1518, ang_step, 8, 0x200);
             if (angle.z > 0) {
-                angle.z += ang_step;
-                mSpinAngle += ang_step;
+                angle.z += spin_step;
+                mSpinAngle += spin_step;
             } else {
-                angle.z -= ang_step;
-                mSpinAngle -= ang_step;
+                angle.z -= spin_step;
+                mSpinAngle -= spin_step;
             }
             mSwimSpeedScale = 1.0f;
         } else {
@@ -751,7 +752,7 @@ BOOL daNpc_zrA_c::turnSwim() {
         if (mAnm_p->getFrame() < 40.0f) {
             cXyz zero(0.0f, 0.0f, 0.0f);
             cLib_chasePos(&mSwimSpeed, zero, 0.7f);
-            current.pos += mSwimSpeed;
+            current.pos += mSwimSpeed * DELTA_TIME;
             mAnm_p->setPlaySpeed(0.8f);
         } else {
             cXyz swim_speed;
@@ -770,7 +771,7 @@ BOOL daNpc_zrA_c::turnSwim() {
         if (mIsTurning) {
             mSwimTurnTimer = 10;
             mIsTurning = false;
-        } else if (cLib_calcTimer(&mSwimTurnTimer) == 0) {
+        } else if ((mSwimTurnTimer = countDown(mSwimTurnTimer)) == 0.0f) {
             mSwimMode = SWIM_RAIL;
             if (mActionType == ACT_TYPE_0) {
                 setMotion(MOT_SWIM_B, -1.0f, false);
@@ -846,7 +847,7 @@ BOOL daNpc_zrA_c::evasionCalc(cXyz& param_0, csXyz& param_1) {
             mSwimFastTurnTimer = 60;
             ret = true;
         } else {
-            if (cLib_calcTimer(&mEvasionTimer) != 0) {
+            if ((mEvasionTimer = countDown(mEvasionTimer)) != 0.0f) {
                 param_1.y += mEvasionAngle;
             }
             ret = true;
@@ -930,19 +931,19 @@ void daNpc_zrA_c::calcModulation() {
     if (mAcch.ChkWaterIn()) {
         if (mAcch.ChkWaterIn() && current.pos.y < mAcch.m_wtr.GetHeight() - 220.0f) {
             cLib_chaseF(&mModulationOffset.x,
-                        5.0f - cM_scos(mModulationParam * 0x10000 / 42) * 5.0f, 1.0f);
+                        5.0f - cM_scos((int)(mModulationParam * 0x10000 / 42.0)) * 5.0f, 1.0f);
             cLib_chaseF(&mModulationOffset.y,
-                        8.0f - cM_scos(mModulationParam * 0x10000 / 70) * 8.0f, 1.0f);
+                        8.0f - cM_scos((int)(mModulationParam * 0x10000 / 70.0)) * 8.0f, 1.0f);
             cLib_chaseF(&mModulationOffset.z,
-                        4.0f - cM_scos(mModulationParam * 0x10000 / 105) * 4.0f, 1.0f);
+                        4.0f - cM_scos((int)(mModulationParam * 0x10000 / 105.0)) * 4.0f, 1.0f);
         } else {
             cLib_chaseF(&mModulationOffset.y,
-                        5.0f - cM_scos(mModulationParam * 0x10000 / 35) * 5.0f, 1.0f);
+                        5.0f - cM_scos((int)(mModulationParam * 0x10000 / 35.0)) * 5.0f, 1.0f);
             cLib_chaseF(&mModulationOffset.x, 0.0f, 1.0f);
             cLib_chaseF(&mModulationOffset.z, 0.0f, 1.0f);
         }
-        mModulationParam--;
-        if (mModulationParam <= 0) {
+        mModulationParam -= DELTA_TIME;
+        if (mModulationParam <= 0.0f) {
             mModulationParam = 210;
         }
     }
@@ -967,7 +968,7 @@ void daNpc_zrA_c::calcSwimPos(cXyz& i_speed) {
     angle.z = 0;
     mDoMtx_stack_c::ZXYrotS(angle);
     mDoMtx_stack_c::multVec(&i_speed, &i_speed);
-    current.pos += i_speed;
+    current.pos += i_speed * DELTA_TIME;
 }
 
 void daNpc_zrA_c::calcWaitSwim(BOOL param_0) {
@@ -1038,7 +1039,7 @@ BOOL daNpc_zrA_c::ECut_talkSwim(int i_staffID) {
         cLib_chaseF(&mScaleFactor, 1.0f, (mpHIO->m.mMaxScaleFactor - 1.0f) / 30.0f);
         cXyz zero(0.0f, 0.0f, 0.0f);
         cLib_chasePos(&mSwimSpeed, zero, 0.5f);
-        current.pos += mSwimSpeed;
+        current.pos += mSwimSpeed * DELTA_TIME;
         f32 water_y;
         if (fopAcM_getWaterY(&current.pos, &water_y)
             && current.pos.y > water_y - mpHIO->m.mMinDepth - 50.0f)
@@ -1627,7 +1628,7 @@ BOOL daNpc_zrA_c::diveCalc(s16 i_angleStep, s16 i_angleScale, BOOL param_2) {
     }
     mDoMtx_stack_c::ZXYrotS(current.angle);
     mDoMtx_stack_c::multVec(&dive_speed, &dive_speed);
-    current.pos += dive_speed;
+    current.pos += dive_speed * DELTA_TIME;
 
     if (param_2 && mAcch.ChkWaterIn()
         && current.pos.y > mAcch.m_wtr.GetHeight() - mpHIO->m.mMinDepth)
@@ -1838,8 +1839,8 @@ BOOL daNpc_zrA_c::swimRiverDescend(void* param_0) {
                 mDoMtx_stack_c::YrotS(current.angle.y);
                 mDoMtx_stack_c::multVec(&mSwimSpeed, &mSwimSpeed);
                 calcBank((s16)angle_step_r28 / 2, angle_scale_r27 * 2, current.angle.y, current.angle.z);
-                mSwimSpeed.y -= 1.8f;
-                current.pos += mSwimSpeed;
+                mSwimSpeed.y -= 1.8f * DELTA_TIME;
+                current.pos += mSwimSpeed * DELTA_TIME;
 
                 if (current.angle.x < 0x3000) {
                     current.angle.x = -cM_atan2s(mSwimSpeed.y, mSwimSpeed.absXZ());
@@ -1848,7 +1849,7 @@ BOOL daNpc_zrA_c::swimRiverDescend(void* param_0) {
 
                 if (mAcch.ChkWaterHit()) {
                     if (mIsAboveWater
-                        && mSwimSpeed.y <= 0.0f && head_pos_sp7c.y + mSwimSpeed.y <= water_height)
+                        && mSwimSpeed.y <= 0.0f && head_pos_sp7c.y + mSwimSpeed.y * DELTA_TIME <= water_height)
                     {
                         cXyz wpillar_pos = head_pos_sp7c;
                         wpillar_pos.y = water_height;
@@ -1928,6 +1929,9 @@ BOOL daNpc_zrA_c::swimRiverDescend(void* param_0) {
         }
 
         cXyz vec_sp58 = field_0x1500 - player_r26->current.pos;
+        if (DELTA_TIME > 0.0f) {
+            vec_sp58 *= 1.0f / DELTA_TIME;
+        }
         f32 target_speed_f31 = vec_sp58.abs();
         if (target_speed_f31 < mpHIO->m.mSwimSpeed) {
             target_speed_f31 = mpHIO->m.mSwimSpeed;
@@ -2128,7 +2132,7 @@ BOOL daNpc_zrA_c::diveRiverDescend(void* param_0) {
         }
         mDoMtx_stack_c::ZXYrotS(current.angle);
         mDoMtx_stack_c::multVec(&dive_speed, &dive_speed);
-        current.pos += dive_speed;
+        current.pos += dive_speed * DELTA_TIME;
 
         if (mGameMode == GAME_MODE_1 && field_0x15c0 == 1
             && dComIfGs_isSwitch(mSwitch1, fopAcM_GetRoomNo(this)))
@@ -2208,6 +2212,9 @@ BOOL daNpc_zrA_c::swimGoalRiverDescend(void* param_0) {
             cXyz vec;
             if (mPath.getIdx() != mPath.getNextIdx()) {
                 vec = field_0x1500 - player->current.pos;
+                if (DELTA_TIME > 0.0f) {
+                    vec *= 1.0f / DELTA_TIME;
+                }
                 target_speed = vec.abs() * 1.2f;
                 if (target_speed < mpHIO->m.mSwimSpeed) {
                     target_speed = mpHIO->m.mSwimSpeed;
@@ -2431,8 +2438,9 @@ BOOL daNpc_zrA_c::ECut_beforeBlastzrR(int i_staffID) {
         calcWaitSwim(true);
         s16 target_angle = cLib_targetAngleY(&current.pos, &target_pos);
         if (mCurAngle.y != target_angle) {
-            if (abs((s16)(mCurAngle.y - target_angle)) > 0x400) {
-                mCurAngle.y -= 0x400;
+            s16 turn_step = (s16)(0x400 * DELTA_TIME);
+            if (abs((s16)(mCurAngle.y - target_angle)) > turn_step) {
+                mCurAngle.y -= turn_step;
             } else {
                 mCurAngle.y = target_angle;
             }
@@ -2655,12 +2663,15 @@ BOOL daNpc_zrA_c::ECut_thanksBlast(int i_staffID) {
             if (mPath.getIdx() != mPath.getNextIdx()) {
                 mPath.getDstPos(current.pos, pos);
                 cXyz vec = field_0x1500 - player->current.pos;
+                if (DELTA_TIME > 0.0f) {
+                    vec *= 1.0f / DELTA_TIME;
+                }
                 target_speed = vec.abs() * 1.2f;
                 if (target_speed < mpHIO->m.mSwimSpeed) {
                     target_speed = mpHIO->m.mSwimSpeed;
                 }
             } else {
-                if ((field_0x1500 - player->current.pos).absXZ() < 5.0f) {
+                if ((field_0x1500 - player->current.pos).absXZ() < 5.0f * DELTA_TIME) {
                     cXyz vec1(350.0f, 0.0f, 0.0f);
                     cXyz vec2, vec3;
                     mDoMtx_stack_c::YrotS(player->current.angle.y);
@@ -2710,7 +2721,7 @@ BOOL daNpc_zrA_c::ECut_thanksBlast(int i_staffID) {
                 current.pos.y = water_height - mpHIO->m.mMinDepth;
             }
 
-            if ((field_0x1500 - player->current.pos).absXZ() < 10.0f
+            if ((field_0x1500 - player->current.pos).absXZ() < 10.0f * DELTA_TIME
                 && (player_pos - current.pos).absXZ() < 400.0f)
             {
                 setMotion(MOT_FLOAT_B, -1.0f, false);
@@ -2802,7 +2813,7 @@ BOOL daNpc_zrA_c::ECut_thanksBlast(int i_staffID) {
         }
         mDoMtx_stack_c::ZXYrotS(current.angle);
         mDoMtx_stack_c::multVec(&dive_speed, &dive_speed);
-        current.pos += dive_speed;
+        current.pos += dive_speed * DELTA_TIME;
 
         if (mBaseMotionAnm == ANM_SWIM_A || mBaseMotionAnm == ANM_SWIM_B) {
             ret = true;
@@ -2970,12 +2981,15 @@ BOOL daNpc_zrA_c::ECut_resultAnnounce(int i_staffID) {
             if (mPath.getIdx() != mPath.getNextIdx()) {
                 mPath.getDstPos(current.pos, pos);
                 cXyz vec = field_0x1500 - player->current.pos;
+                if (DELTA_TIME > 0.0f) {
+                    vec *= 1.0f / DELTA_TIME;
+                }
                 target_speed = vec.abs() * 1.2f;
                 if (target_speed < mpHIO->m.mSwimSpeed) {
                     target_speed = mpHIO->m.mSwimSpeed;
                 }
             } else {
-                if ((field_0x1500 - player->current.pos).absXZ() < 5.0f) {
+                if ((field_0x1500 - player->current.pos).absXZ() < 5.0f * DELTA_TIME) {
                     cXyz vec1(350.0f, 0.0f, 0.0f);
                     cXyz vec2, vec3;
                     mDoMtx_stack_c::YrotS(player->current.angle.y);
@@ -3025,7 +3039,7 @@ BOOL daNpc_zrA_c::ECut_resultAnnounce(int i_staffID) {
                 current.pos.y = water_height - mpHIO->m.mMinDepth;
             }
 
-            if ((field_0x1500 - player->current.pos).absXZ() < 10.0f
+            if ((field_0x1500 - player->current.pos).absXZ() < 10.0f * DELTA_TIME
                 && (player_pos - current.pos).absXZ() < 400.0f)
             {
                 setMotion(MOT_FLOAT_B, -1.0f, false);
@@ -3113,7 +3127,7 @@ BOOL daNpc_zrA_c::ECut_resultAnnounce(int i_staffID) {
         }
         mDoMtx_stack_c::ZXYrotS(current.angle);
         mDoMtx_stack_c::multVec(&dive_speed, &dive_speed);
-        current.pos += dive_speed;
+        current.pos += dive_speed * DELTA_TIME;
 
         if (mBaseMotionAnm == ANM_SWIM_A || mBaseMotionAnm == ANM_SWIM_B) {
             ret = true;
@@ -3351,8 +3365,8 @@ BOOL daNpc_zrA_c::tobikomi2(void* param_0) {
                 break;
             }
         }
-        mSwimSpeed.y -= 3.0f;
-        current.pos += mSwimSpeed;
+        mSwimSpeed.y -= 3.0f * DELTA_TIME;
+        current.pos += mSwimSpeed * DELTA_TIME;
         break;
 
     case 3:
@@ -3375,7 +3389,7 @@ BOOL daNpc_zrA_c::tobikomi3(void* param_0) {
         mDoMtx_stack_c::YrotS(mCurAngle.y);
         mDoMtx_stack_c::multVec(&vec, &vec);
         cLib_chasePos(&mSwimSpeed, vec, 25.0f);
-        current.pos += mSwimSpeed;
+        current.pos += mSwimSpeed * DELTA_TIME;
         if (mBaseMotionAnm == ANM_SWIM_A) {
             if (mBlastFlag) {
                 setAction(&daNpc_zrA_c::tobiJump);
@@ -3421,15 +3435,15 @@ BOOL daNpc_zrA_c::tobiJump(void* param_0) {
             }
 
             calcBank(angle_step, angle_scale, current.angle.y, current.angle.z);
-            mSwimSpeed.y -= 2.0f;
-            current.pos += mSwimSpeed;
+            mSwimSpeed.y -= 2.0f * DELTA_TIME;
+            current.pos += mSwimSpeed * DELTA_TIME;
             if (current.angle.x < 0x3a00) {
                 current.angle.x = -cM_atan2s(mSwimSpeed.y, mSwimSpeed.absXZ());
             }
             shape_angle = mCurAngle = current.angle;
 
             if (fopAcM_getWaterY(&current.pos, &water_y)) {
-                if (mIsAboveWater && head_pos.y + mSwimSpeed.y <= water_y) {
+                if (mIsAboveWater && head_pos.y + mSwimSpeed.y * DELTA_TIME <= water_y) {
                     cXyz water_pos = head_pos;
                     water_pos.y = water_y;
                     fopKyM_createWpillar(&water_pos, 2.5f, 0);
@@ -3677,8 +3691,8 @@ BOOL daNpc_zrA_c::ECut_searchPrince1(int i_staffID) {
                 break;
             }
         }
-        mSwimSpeed.y -= 3.0f;
-        current.pos += mSwimSpeed;
+        mSwimSpeed.y -= 3.0f * DELTA_TIME;
+        current.pos += mSwimSpeed * DELTA_TIME;
         break;
 
     case 40: {
@@ -3689,7 +3703,7 @@ BOOL daNpc_zrA_c::ECut_searchPrince1(int i_staffID) {
         mDoMtx_stack_c::YrotS(mCurAngle.y);
         mDoMtx_stack_c::multVec(&swim_speed, &swim_speed);
         cLib_chasePos(&mSwimSpeed, swim_speed, 25.0f);
-        current.pos += mSwimSpeed;
+        current.pos += mSwimSpeed * DELTA_TIME;
         break;
     }
 
@@ -3809,8 +3823,8 @@ BOOL daNpc_zrA_c::ECut_searchPrince2(int i_staffID) {
                 break;
             }
         }
-        mSwimSpeed.y -= 3.0f;
-        current.pos += mSwimSpeed;
+        mSwimSpeed.y -= 3.0f * DELTA_TIME;
+        current.pos += mSwimSpeed * DELTA_TIME;
         break;
 
     case 40: {
@@ -3821,7 +3835,7 @@ BOOL daNpc_zrA_c::ECut_searchPrince2(int i_staffID) {
         mDoMtx_stack_c::YrotS(mCurAngle.y);
         mDoMtx_stack_c::multVec(&swim_speed, &swim_speed);
         cLib_chasePos(&mSwimSpeed, swim_speed, 25.0f);
-        current.pos += mSwimSpeed;
+        current.pos += mSwimSpeed * DELTA_TIME;
         break;
     }
 

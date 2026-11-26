@@ -61,7 +61,7 @@ int daObjProp_c::draw() {
 
 int daObjProp_c::execute() {
     static const s16 ADD_ANGLE[] = {0x1800, -0x1800};
-    shape_angle.y += ADD_ANGLE[mArg];
+    shape_angle.y += (s16)(ADD_ANGLE[mArg] * DELTA_TIME);
     setModelMtx();
     return 1;
 }

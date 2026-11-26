@@ -378,7 +378,8 @@ int daTagStatue_c::demoProc() {
 
     switch(act_id) {
         case DEMO_ACTION_WAIT:
-            if (!cLib_calcTimer<u8>(&mTimer)) {
+            mTimer = countDown(mTimer);
+            if (mTimer <= 0.0f) {
                 dComIfGp_evmng_cutEnd(mStaffId);
             }
             break;

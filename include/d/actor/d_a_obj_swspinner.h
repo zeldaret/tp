@@ -41,7 +41,7 @@ public:
     /* 0x5EB */ bool mPrevIsSwbit2;
     /* 0x5EC */ s16 mPrevAngle;
     /* 0x5EE */ s16 mRotSpeedY;
-    /* 0x5F0 */ s16 mCount;
+    /* 0x5F0 */ f32 mCount;
 };
 
 STATIC_ASSERT(sizeof(daObjSwSpinner_c) == 0x5F4);

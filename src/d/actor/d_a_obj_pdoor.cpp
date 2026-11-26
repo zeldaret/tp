@@ -28,7 +28,7 @@ static fopAc_ac_c* PPCallBack(fopAc_ac_c* i_this, fopAc_ac_c* param_2, s16 param
         }
         for (int i = 0; i < 2; i++) {
             if (i == bVar1) {
-                static_cast<daObjPDoor_c*>(i_this)->field_0x5b6[i]++;
+                static_cast<daObjPDoor_c*>(i_this)->field_0x5b6[i] += DELTA_TIME;
             } else {
                 static_cast<daObjPDoor_c*>(i_this)->field_0x5b6[i] = 0;
             }
@@ -130,7 +130,7 @@ void daObjPDoor_c::modeWait() {
     int iVar6 = -1;
     if (field_0x5b5 != 0) {
         for (int i = 0; i < 2; i++) {
-            if (field_0x5b6[i] == (u8)(cLib_checkBit<int>(mPushPullLabel, dBgW_Base::PPLABEL_4) ? 0x23 : 0x23)) {
+            if (passedThisTick(field_0x5b6[i], (u8)(cLib_checkBit<int>(mPushPullLabel, dBgW_Base::PPLABEL_4) ? 0x23 : 0x23))) {
                 field_0x5b0 = i;
             }
             if (field_0x5b6[i] != 0) {
@@ -156,8 +156,8 @@ void daObjPDoor_c::modeWait() {
             } else {
                 cLib_addCalcAngleS2(&field_0x5bc, -500, 0x3c, 5);
             }
-            field_0x5b4++;
-            f32 dVar8 = std::fabs(cM_ssin(0x3e0 * field_0x5b4));
+            field_0x5b4 = fmodf(field_0x5b4 + DELTA_TIME, 256.0f);
+            f32 dVar8 = std::fabs(cM_ssin((s16)(int)(0x3e0 * field_0x5b4)));
             field_0x5ba = ((field_0x5bc * dVar8) + 10.0f);
         }
         if (field_0x5b0 != -1) {
@@ -207,7 +207,10 @@ void daObjPDoor_c::init_modeRotate() {
 
 void daObjPDoor_c::modeRotate() {
     daPy_getPlayerActorClass();
-    field_0x5b8++;
+    field_0x5b8 += DELTA_TIME;
+    if (field_0x5b8 > 60.0f) {
+        field_0x5b8 = 60.0f;
+    }
     shape_angle.y = home.angle.y + (mDoorDirection << 14) / 3;
     field_0x5ba = ((f32)field_0x5b8 / 60.0f) * 5461.0f;
     if (field_0x5b0 == 1) {
@@ -215,7 +218,7 @@ void daObjPDoor_c::modeRotate() {
     }
     shape_angle.y += field_0x5ba;
     fopAcM_seStartLevel(this, Z2SE_OBJ_HYRULE_DR_MOVE, 0);
-    if (field_0x5b8 == 60) {
+    if (field_0x5b8 >= 60.0f) {
         if (field_0x5b0 == 0) {
             mDoorDirection++;
         } else {

@@ -191,11 +191,11 @@ struct HOUSI_EFF {
     /* 0x28 */ cXyz mScale;
     /* 0x34 */ f32 field_0x34;
     /* 0x38 */ f32 field_0x38;
-    /* 0x3C */ u16 field_0x3c;
+    /* 0x3C */ f32 field_0x3c;
     /* 0x40 */ f32 mAlpha;
     /* 0x44 */ f32 field_0x44;
     /* 0x48 */ f32 field_0x48;
-    /* 0x4C */ u16 field_0x4c;
+    /* 0x4C */ f32 field_0x4c;
 };  // Size: 0x50
 
 class dKankyo_housi_Packet : public J3DPacket {

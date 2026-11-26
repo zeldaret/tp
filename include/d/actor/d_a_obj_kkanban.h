@@ -35,7 +35,7 @@ public:
     /* 0x748 */ s16 mRotZ;
     /* 0x74A */ s16 field_0x74a;
     /* 0x74C */ f32 field_0x74c;
-    /* 0x750 */ s32 field_0x750;
+    /* 0x750 */ f32 field_0x750;
 };
 
 STATIC_ASSERT(sizeof(daObjKKanban_c) == 0x754);

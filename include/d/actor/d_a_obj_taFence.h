@@ -42,8 +42,8 @@ public:
     /* 0x05EC */ dCcD_Cyl mCyl[11];
     /* 0x1380 */ f32 mFallSpeed;
     /* 0x1384 */ s16 field_0x1384;
-    /* 0x1386 */ u8 mCollapseTimer;
-    /* 0x1388 */ int mCounter;
+    /* 0x1386 */ f32 mCollapseTimer;
+    /* 0x1388 */ f32 mCounter;
     /* 0x138C */ csXyz mShakeYZ;
     /* 0x1394 */ f32 mShakeYZ_intensity;
     /* 0x1398 */ f32 mShakeYZ_ampZ;
@@ -58,7 +58,7 @@ public:
     /* 0x13C4 */ f32 mShakeXZ_damp;
     /* 0x13C8 */ f32 mShakeXZ_maxDamp;
     /* 0x13CC */ f32 mShakeXZ_minDamp;
-    /* 0x13D0 */ u8 mShakeTimer;
+    /* 0x13D0 */ f32 mShakeTimer;
 };
 
 STATIC_ASSERT(sizeof(daTaFence_c) == 0x13d4);

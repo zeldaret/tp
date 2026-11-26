@@ -100,12 +100,12 @@ private:
     /* 0xA65 */ u8 mChainNum;
     /* 0xA66 */ u8 mHookShotLength;
     /* 0xA67 */ u8 field_0xa67;
-    /* 0xA68 */ u8 field_0xa68;
+    /* 0xA68 */ f32 field_0xa68;
     /* 0xA69 */ u8 field_0xa69;
     /* 0xA6A */ u8 field_0xa6a;
     /* 0xA6A */ u8 field_0xa6b;
     /* 0xA6C */ u8 field_0xa6c;
-    /* 0xA6D */ u8 field_0xa6d;
+    /* 0xA6D */ f32 field_0xa6d;
     /* 0xA6E */ s16 field_0xa6e;
     /* 0xA70 */ s16 field_0xa70;
     /* 0xA74 */ chain_s* mChains;

@@ -32,8 +32,8 @@ public:
     /* 0x5A8 */ Mtx mBgMtx2;
     /* 0x5D8 */ Mtx mModelMtx;
     /* 0x608 */ J3DModel* mpModel;
-    /* 0x60C */ s16 field_0x60c;
-    /* 0x60E */ s16 field_0x60e;
+    /* 0x60C */ f32 field_0x60c;
+    /* 0x60E */ f32 field_0x60e;
     /* 0x610 */ s16 field_0x610;
     /* 0x614 */ int mType;
     /* 0x618 */ u8 field_0x618;

@@ -2631,6 +2631,10 @@ void daMidna_c::initHairAngle() {
     onStateFlg0(FLG0_UNK_8);
 }
 
+static f32 hairForceScale(f32 rate) {
+    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
+}
+
 void daMidna_c::setHairAngle() {
     if (!checkStateFlg0(FLG0_UNK_8)) {
         initHairAngle();
@@ -2662,7 +2666,7 @@ void daMidna_c::setHairAngle() {
     s16 target_angle_z, iVar16;
     iVar16 = field_0x872;
     BOOL bVar4 = false;
-    field_0x872 += fVar2 * 0x1000 + 0x800;
+    field_0x872 += (s16)((fVar2 * 0x1000 + 0x800) * DELTA_TIME);
 
     cXyz* atn_pos = NULL;
     daAlink_c* link = daAlink_getAlinkActorClass();
@@ -2722,14 +2726,15 @@ void daMidna_c::setHairAngle() {
                 fVar1 = 1.0f;
             }
         } else {
-            vec = *pos - prev_pos + *dir;
-            vec += daAlink_getAlinkActorClass()->getWindSpeed();
+            f32 forceRate = hairForceScale(fVar4);
+            vec = *pos - prev_pos + *dir * DELTA_TIME;
+            vec += daAlink_getAlinkActorClass()->getWindSpeed() * forceRate;
             if (checkEndResetStateFlg0(ERFLG0_UNK_20)) {
                 vec = cXyz::Zero;
             }
 
-            vec.y -= 2.0f;
-            vec.y += fVar2 * (cM_rndFX(3.0f) + 3.0f) * cM_ssin(iVar16);
+            vec.y -= 2.0f * forceRate;
+            vec.y += fVar2 * (cM_rndFX(3.0f) + 3.0f) * cM_ssin(iVar16) * forceRate;
             mDoMtx_stack_c::YrotS(-head_angle);
             mDoMtx_stack_c::multVec(&vec, &vec);
             if (vec.abs() < 1.0f) {
@@ -2785,10 +2790,10 @@ void daMidna_c::setHairAngle() {
 
         if (checkEndResetStateFlg0(ERFLG0_UNK_20)) {
             *dir = cXyz::Zero;
-        } else {
-            *dir = (*pos - old_pos) * fVar4;
+        } else if (DELTA_TIME > 0.0f) {
+            *dir = (*pos - old_pos) * (powf(fVar4, DELTA_TIME) / DELTA_TIME);
             if (bVar5) {
-                *dir *= 0.5f;
+                *dir *= powf(0.5f, DELTA_TIME);
             }
         }
 

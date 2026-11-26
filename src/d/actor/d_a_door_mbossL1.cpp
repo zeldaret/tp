@@ -726,7 +726,8 @@ void daMBdoorL1_c::demoProc() {
     }
     switch (demoAction) {
     case 0:
-        if (cLib_calcTimer(&field_0x5ec) == 0) {
+        field_0x5ec = countDown(field_0x5ec);
+        if (field_0x5ec == 0.0f) {
             dComIfGp_evmng_cutEnd(field_0x5e8);
         }
         break;
@@ -809,7 +810,8 @@ void daMBdoorL1_c::demoProc() {
             cVar10 = door_param2_c::getSwbit2(this);
         }
         if ((u8)cVar10 != 0xff && !fopAcM_isSwitch(this, (u8)cVar10)) {
-            if (cLib_calcTimer(&field_0x5ec) == 0) {
+            field_0x5ec = countDown(field_0x5ec);
+            if (field_0x5ec == 0.0f) {
                 bVar2 = true;
             }
         } else {
@@ -821,11 +823,11 @@ void daMBdoorL1_c::demoProc() {
         }
         break;
     case 13:
-        if (field_0x5ce == 0) {
+        if (reachedThisTick(field_0x5ce, 0.0f)) {
             daPy_py_c* player = daPy_getPlayerActorClass();
             player->onSceneChangeArea(door_param2_c::getExitNo(this), 0xff, 0);
         }
-        field_0x5ce--;
+        field_0x5ce -= DELTA_TIME;
         break;
     case 18:
         if (adjustmentProc()) {
@@ -858,7 +860,8 @@ void daMBdoorL1_c::demoProc() {
                 }
                 break;
             case 1:
-                if (cLib_calcTimer(&field_0x5ec) == 0) {
+                field_0x5ec = countDown(field_0x5ec);
+                if (field_0x5ec == 0.0f) {
                     field_0x5e0 = 3;
                     mDoorStop.closeInit(this, 1);
                 }
@@ -873,7 +876,8 @@ void daMBdoorL1_c::demoProc() {
                 mDoorStop.calcMtx(this);
                 break;
             case 4:
-                if (cLib_calcTimer(&field_0x5ec) == 0) {
+                field_0x5ec = countDown(field_0x5ec);
+                if (field_0x5ec == 0.0f) {
                     dComIfGp_evmng_cutEnd(field_0x5e8);
                 }
                 break;
@@ -964,13 +968,15 @@ int daMBdoorL1_c::openInit() {
 }
 
 int daMBdoorL1_c::openProc() {
+    f32 prevFrame = mBckAnms[0]->getFrame();
     int rv = mBckAnms[0]->play();
+    f32 frame = mBckAnms[0]->getFrame();
     if (getDoorType() == DOOR_TYPE_0) {
-        if (mBckAnms[0]->getFrame() == 17.0f) {
+        if (prevFrame < 17.0f && frame >= 17.0f) {
             dComIfGp_getVibration().StartShock(4, 15, cXyz(0.0f, 1.0f, 0.0f));
         }
     } else {
-        if (getDoorType() == DOOR_TYPE_1 && mBckAnms[0]->getFrame() == 17.0f) {
+        if (getDoorType() == DOOR_TYPE_1 && prevFrame < 17.0f && frame >= 17.0f) {
             switch(getNowLevel(this)) {
             case 3:
             case 4:
@@ -981,13 +987,13 @@ int daMBdoorL1_c::openProc() {
         }
     }
     if (getDoorType() == DOOR_TYPE_0) {
-        if (mBckAnms[0]->getFrame() == 18.0f) {
+        if (prevFrame < 18.0f && frame >= 18.0f) {
             mDoAud_seStart(Z2SE_OBJ_WOOD_DOOR_ROLLOPEN, &current.pos, 0,
                            dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
         }
     } else {
 
-        if (getDoorType() == DOOR_TYPE_1 && mBckAnms[0]->getFrame() == 20.0f) {
+        if (getDoorType() == DOOR_TYPE_1 && prevFrame < 20.0f && frame >= 20.0f) {
             u32 sfxId;
             if (getNowLevel(this) == 8) {
                 sfxId = Z2SE_OBJ_L8_SHTR_OP;
@@ -1173,7 +1179,7 @@ int daMBdoorL1_c::setAngle() {
     cLib_addCalcAngleS2(&playerAngle, doorAngle + 0x7fff, 5, 3000);
     if (field_0x5cd != 0) {
         player->setPlayerPosAndAngle(&playerPos, playerAngle, 0);
-        field_0x5cd--;
+        field_0x5cd = countDown(field_0x5cd);
     } else {
         player->setPlayerPosAndAngle(&playerPos, doorAngle + 0x7fff, 0);
         return 1;
@@ -1229,10 +1235,11 @@ int daMBdoorL1_c::adjustmentProc() {
     mDoMtx_stack_c::multVec(&local_24, &local_24);
     local_24 += current.pos;
     if (field_0x5cd != 0) {
-        local_30.x = local_30.x * 0.8f + local_24.x * 0.2f;
-        local_30.z = local_30.z * 0.8f + local_24.z * 0.2f;
+        f32 step = 1.0f - powf(0.8f, DELTA_TIME);
+        local_30.x += (local_24.x - local_30.x) * step;
+        local_30.z += (local_24.z - local_30.z) * step;
         player->setPlayerPosAndAngle(&local_30, player->current.angle.y, 0);
-        field_0x5cd--;
+        field_0x5cd = countDown(field_0x5cd);
     } else {
         player->setPlayerPosAndAngle(&local_24, player->current.angle.y, 0);
         return 1;

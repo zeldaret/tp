@@ -93,7 +93,7 @@ void daObjMarm_c::setBaseMtx() {
     getBpartsOffset(&b_parts_offset);
     mDoMtx_stack_c::transS(b_parts_offset);
     mDoMtx_stack_c::YrotM(current.angle.y);
-    mDoMtx_stack_c::XrotM(mBPartsXRot);
+    mDoMtx_stack_c::XrotM((s16)mBPartsXRot);
     mpModel[1]->setBaseTRMtx(mDoMtx_stack_c::get());
 
     mDoMtx_stack_c::transS(current.pos);
@@ -107,7 +107,7 @@ void daObjMarm_c::setBaseMtx() {
     mDoMtx_stack_c::transS(d_parts_offset);
     mDoMtx_stack_c::YrotM(current.angle.y);
     mDoMtx_stack_c::YrotM(mCPartsYRot + mYRotOffset);
-    mDoMtx_stack_c::XrotM(mDPartsXRot);
+    mDoMtx_stack_c::XrotM((s16)mDPartsXRot);
     mpModel[3]->setBaseTRMtx(mDoMtx_stack_c::get());
 
     cXyz e_parts_offset;
@@ -216,7 +216,7 @@ int daObjMarm_c::Create() {
         init_typeA_modeWait();
         break;
     case 1:
-        mBPartsXRot -= 0x4000;
+        mBPartsXRot = wrapAngle(mBPartsXRot - 0x4000);
         init_typeB_modeWait();
         break;
     case 2:
@@ -385,11 +385,14 @@ int daObjMarm_c::create1st() {
 }
 
 int daObjMarm_c::Execute(Mtx** i_bgMtx) {
-    mRotOffsetSwing++;
+    mRotOffsetSwing += DELTA_TIME;
+    if (mRotOffsetSwing >= 65536.0f) {
+        mRotOffsetSwing -= 65536.0f;
+    }
     action();
 
-    mCPartsYRot = -mBPartsXRot;
-    mEPartsXRot = -mDPartsXRot;
+    mCPartsYRot = -(s16)mBPartsXRot;
+    mEPartsXRot = -(s16)mDPartsXRot;
     shape_angle.y = mCPartsYRot;
     calcHimo();
 
@@ -416,12 +419,15 @@ int daObjMarm_c::Execute(Mtx** i_bgMtx) {
         m_hole_actor->shape_angle.y = current.angle.y + mCPartsYRot + mYRotOffset;
         m_hole_actor->shape_angle.z = mFPartsZRot;
     }
-    mYRotOffset = mRotOffsetForce * cM_ssin(mRotOffsetSwing * 8000);
-    mZRotOffset = mRotOffsetForce * cM_ssin(mRotOffsetSwing * 4000);
+    mYRotOffset = mRotOffsetForce * cM_ssin((int)(mRotOffsetSwing * 8000));
+    mZRotOffset = mRotOffsetForce * cM_ssin((int)(mRotOffsetSwing * 4000));
     cLib_addCalc0(&mRotOffsetForce, 0.1f, 20.0f);
 
-    mZRotSwing++;
-    mFPartsZRot = mZRotForce * cM_ssin(mZRotSwing * 3000);
+    mZRotSwing += DELTA_TIME;
+    if (mZRotSwing >= 65536.0f) {
+        mZRotSwing -= 65536.0f;
+    }
+    mFPartsZRot = mZRotForce * cM_ssin((int)(mZRotSwing * 3000));
     cLib_addCalc0(&mZRotForce, 0.05f, 10.0f);
 
     mDoMtx_stack_c::copy((mpModel[1]->getBaseTRMtx()));
@@ -540,10 +546,10 @@ void daObjMarm_c::init_typeA_modeRotate() {
 }
 
 void daObjMarm_c::typeA_modeRotate() {
-    u32 stop_timer = (u8)mStopTimer;
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    f32 stop_timer = mStopTimer;
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         endMagneHoleEffect();
-        if (stop_timer != 0) {
+        if (stop_timer != 0.0f) {
             seStart_MOVESTART();
         }
 
@@ -553,8 +559,8 @@ void daObjMarm_c::typeA_modeRotate() {
         }
 
         cLib_addCalcAngleS(&mRotationAngle, rot_speedY, 20, 50, 10);
-        mBPartsXRot -= mRotationAngle;
-        mRotationTotal += abs(mRotationAngle);
+        mBPartsXRot = wrapAngle(mBPartsXRot - mRotationAngle * DELTA_TIME);
+        mRotationTotal += abs(mRotationAngle) * DELTA_TIME;
         if (mRotationTotal > 0x4000) {
             setMagneHoleEffect();
             mIsYRotForward += mYRotDirection;
@@ -613,10 +619,10 @@ void daObjMarm_c::init_typeB_modeLiftUp() {
 }
 
 void daObjMarm_c::typeB_modeLiftUp() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[1], 20, 50, 10);
-        mDPartsXRot += mLiftRotation;
-        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot + mLiftRotation * DELTA_TIME);
+        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal > 0.0f) {
             mLiftTotal = 0.0f;
             init_typeB_modeRotate();
@@ -626,10 +632,10 @@ void daObjMarm_c::typeB_modeLiftUp() {
 }
 
 void daObjMarm_c::typeB_modeLiftDown() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[1], 20, 50, 10);
-        mDPartsXRot -= mLiftRotation;
-        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot - mLiftRotation * DELTA_TIME);
+        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal < -l_trans[mMoveType]) {
             mLiftTotal = -l_trans[mMoveType];
             init_typeB_modeLiftUp();
@@ -650,9 +656,9 @@ void daObjMarm_c::init_typeB_modeRotate() {
 }
 
 void daObjMarm_c::typeB_modeRotate() {
-    u32 stop_timer = mStopTimer;
-    if (cLib_calcTimer(&mStopTimer) == 0) {
-        if (stop_timer != 0) {
+    f32 stop_timer = mStopTimer;
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
+        if (stop_timer != 0.0f) {
             seStart_MOVESTART();
         }
 
@@ -663,8 +669,8 @@ void daObjMarm_c::typeB_modeRotate() {
         }
 
         cLib_addCalcAngleS(&mRotationAngle, rot_speedY, 20, 50, 10);
-        mBPartsXRot -= mRotationAngle;
-        mRotationTotal += abs(mRotationAngle);
+        mBPartsXRot = wrapAngle(mBPartsXRot - mRotationAngle * DELTA_TIME);
+        mRotationTotal += abs(mRotationAngle) * DELTA_TIME;
         if (mRotationTotal > 0x4000) {
             setMagneHoleEffect();
             mRotOffsetForce = 150.0f;
@@ -725,10 +731,10 @@ void daObjMarm_c::init_typeC_modeLiftUp() {
 }
 
 void daObjMarm_c::typeC_modeLiftUp() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[2], 20, 50, 10);
-        mDPartsXRot += mLiftRotation;
-        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot + mLiftRotation * DELTA_TIME);
+        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal > 0.0f) {
             mLiftTotal = 0.0f;
             init_typeC_modeRotate();
@@ -744,10 +750,10 @@ void daObjMarm_c::init_typeC_modeLiftDown() {
 }
 
 void daObjMarm_c::typeC_modeLiftDown() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[2], 20, 50, 10);
-        mDPartsXRot -= mLiftRotation;
-        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot - mLiftRotation * DELTA_TIME);
+        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal < -l_trans[mMoveType]) {
             mLiftTotal = -l_trans[mMoveType];
             init_typeC_modeLiftUp();
@@ -768,10 +774,10 @@ void daObjMarm_c::init_typeC_modeRotate() {
 }
 
 void daObjMarm_c::typeC_modeRotate() {
-    u32 stop_timer = mStopTimer;
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    f32 stop_timer = mStopTimer;
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         endMagneHoleEffect();
-        if (stop_timer != 0) {
+        if (stop_timer != 0.0f) {
             seStart_MOVESTART();
         }
 
@@ -781,8 +787,8 @@ void daObjMarm_c::typeC_modeRotate() {
         }
 
         cLib_addCalcAngleS(&mRotationAngle, rot_speedY, 20, 50, 10);
-        mBPartsXRot -= mRotationAngle;
-        mRotationTotal += abs(mRotationAngle);
+        mBPartsXRot = wrapAngle(mBPartsXRot - mRotationAngle * DELTA_TIME);
+        mRotationTotal += abs(mRotationAngle) * DELTA_TIME;
         if (mRotationTotal > 0x4000) {
             setMagneHoleEffect();
             mRotOffsetForce = 150.0f;
@@ -843,10 +849,10 @@ void daObjMarm_c::init_typeD_modeLiftUp() {
 }
 
 void daObjMarm_c::typeD_modeLiftUp() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[3], 20, 50, 10);
-        mDPartsXRot += mLiftRotation;
-        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot + mLiftRotation * DELTA_TIME);
+        mLiftTotal += mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal > 0.0f) {
             mLiftTotal = 0.0f;
             init_typeD_modeRotate();
@@ -862,10 +868,10 @@ void daObjMarm_c::init_typeD_modeLiftDown() {
 }
 
 void daObjMarm_c::typeD_modeLiftDown() {
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         cLib_addCalcAngleS(&mLiftRotation, l_roll_speed[3], 20, 50, 10);
-        mDPartsXRot -= mLiftRotation;
-        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f;
+        mDPartsXRot = wrapAngle(mDPartsXRot - mLiftRotation * DELTA_TIME);
+        mLiftTotal -= mLiftRotation * 1884.9557f / 65536.0f * DELTA_TIME;
         if (mLiftTotal < -l_trans[mMoveType]) {
             mLiftTotal = -l_trans[mMoveType];
             init_typeD_modeLiftUp();
@@ -887,10 +893,10 @@ void daObjMarm_c::init_typeD_modeRotate() {
 }
 
 void daObjMarm_c::typeD_modeRotate() {
-    u32 stop_timer = mStopTimer;
-    if (cLib_calcTimer(&mStopTimer) == 0) {
+    f32 stop_timer = mStopTimer;
+    if ((mStopTimer = countDown(mStopTimer)) == 0.0f) {
         endMagneHoleEffect();
-        if (stop_timer != 0) {
+        if (stop_timer != 0.0f) {
             seStart_MOVESTART();
         }
 
@@ -900,8 +906,8 @@ void daObjMarm_c::typeD_modeRotate() {
         }
 
         cLib_addCalcAngleS(&mRotationAngle, rot_speedY, 20, 50, 10);
-        mBPartsXRot -= mRotationAngle;
-        mRotationTotal += abs(mRotationAngle);
+        mBPartsXRot = wrapAngle(mBPartsXRot - mRotationAngle * DELTA_TIME);
+        mRotationTotal += abs(mRotationAngle) * DELTA_TIME;
         if (mRotationTotal > 0x4000) {
             setMagneHoleEffect();
             mRotOffsetForce = 150.0f;

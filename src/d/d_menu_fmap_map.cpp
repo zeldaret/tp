@@ -514,11 +514,11 @@ void dMenu_FmapMap_c::draw() {
     f32 f30 = 0.0f;
     if (mFlashTimer < dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2) {
         f30 =
-            (int)(dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2 - mFlashTimer) /
+            (dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2 - mFlashTimer) /
             (f32)(int)(dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2);
     } else {
         f30 =
-            (int)(mFlashTimer - dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2) /
+            (mFlashTimer - dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2) /
             (f32)(int)(dMfm_HIO_prm_res_src_s::m_other.mFlashDuration / 2);
     }
     setPointColor(1.0f - f30);
@@ -722,10 +722,15 @@ void dMenu_FmapMap_c::setRendering(dMenu_Fmap_world_data_c* i_worldData, int i_s
         mLastFlash = mFlash;
         mLastStageCursor = mStageCursor;
     } else {
-        if (mFlashTimer != 0) {
-            mFlashTimer--;
-        } else {
-            mFlashTimer = dMfm_HIO_prm_res_src_s::m_other.mFlashDuration;
+#if PLATFORM_PC
+        if (!cr::interp::isReplayDraw())
+#endif
+        {
+            if (mFlashTimer != 0) {
+                mFlashTimer = countDown(mFlashTimer);
+            } else {
+                mFlashTimer = dMfm_HIO_prm_res_src_s::m_other.mFlashDuration;
+            }
         }
     }
     entry(i_worldData, i_startStageNo, i_posX, i_posY, i_scale);

@@ -130,7 +130,7 @@ int daObjTrnd_c::Create() {
 
     u32 timer = getTimer();
     if (timer == 0xFF || timer == 0) {
-        mTimer = 0xFFFF;
+        mTimer = -1.0f;
     } else {
         mTimer = timer * 15;
     }
@@ -159,14 +159,14 @@ int daObjTrnd_c::execute() {
             cutPntWind();
         }
         cLib_addCalc(&mWindPower, 0.3f, 0.2f, 0.1f, 0.001f);
-    } else if (mTimer > 0) {
-        mTimer--;
+    } else if (mTimer > 0.0f) {
+        mTimer = countDown(mTimer);
         if (mTargetLength == 0.0f) {
             cLib_addCalc(&mWindPower, 0.3f, 0.2f, 0.1f, 0.001f);
         } else {
             cLib_addCalc(&mWindPower, 0.9f, 0.5f, 0.1f, 0.001f);
         }
-    } else if (mTimer == 0) {
+    } else if (mTimer == 0.0f) {
         mTimer = 15 * getTimer();
         if (mTargetLength == 0.0f) {
             mTargetLength = scale.y * 3000.0f;

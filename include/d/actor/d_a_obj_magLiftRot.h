@@ -35,7 +35,7 @@ private:
     /* 0x5AC */ mDoExt_btkAnm mBtk;
     /* 0x5C4 */ mDoExt_brkAnm mBrk;
     /* 0x5DC */ u8 mType;
-    /* 0x5DE */ s16 mTimer;
+    /* 0x5DE */ f32 mTimer;
     /* 0x5E0 */ u8 mMode;
     /* 0x5E1 */ u8 field_0x5e1;
     /* 0x5E2 */ s16 field_0x5e2;

@@ -298,12 +298,15 @@ void daSyRock_c::move() {
     (this->*mode_proc[mMode])();
 
 
-    mShakeAngOffset.x = mShakeAmplitude * cM_ssin(mShakeOscAngStep * cM_deg2s(mShakeXOscAngQuantum));
-    mShakeAngOffset.z = mShakeAmplitude * cM_scos(mShakeOscAngStep * cM_deg2s(mShakeZOscAngQuantum));
+    mShakeAngOffset.x = mShakeAmplitude * cM_ssin((int)(mShakeOscAngStep * cM_deg2s(mShakeXOscAngQuantum)));
+    mShakeAngOffset.z = mShakeAmplitude * cM_scos((int)(mShakeOscAngStep * cM_deg2s(mShakeZOscAngQuantum)));
 
     cLib_addCalc(&mShakeAmplitude, 0.0f, mShakeDampingScale, mShakeMaxDecay, mShakeMinDecay);
 
-    mShakeOscAngStep++;
+    mShakeOscAngStep += DELTA_TIME;
+    if (mShakeOscAngStep >= 65536.0f) {
+        mShakeOscAngStep -= 65536.0f;
+    }
 
     mUnbrokenCollider.SetR(150.0f + oREG_F(0));
     mUnbrokenCollider.SetH(680.0f + oREG_F(1));
@@ -370,7 +373,7 @@ void daSyRock_c::init_modeDropInit() {
 
 void daSyRock_c::modeDropInit() {
     if (mWaitFrames) {
-        mWaitFrames--;
+        mWaitFrames = countDown(mWaitFrames);
     } else {
         init_modeDrop();
     }

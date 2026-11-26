@@ -364,10 +364,10 @@ void daPillar_c::actionSwOnWait() {
 }
 
 void daPillar_c::actionSwOn() {
-    OS_REPORT("swon:mTimer<%d>\n", mTimer);
+    OS_REPORT("swon:mTimer<%d>\n", (int)mTimer);
     if (mTimer > 0) {
-        mTimer--;
-    } else if (mTimer == 0) {
+        mTimer = countDown(mTimer);
+    } else {
         on_switch();
         setAction(ACTION_END);
     }
@@ -413,7 +413,7 @@ int daPillar_c::Execute(Mtx** param_0) {
             mShakeMode = SHAKE_MODE_QUAKE;
         }
     case SHAKE_MODE_QUAKE:
-        mQuakeTimer++;
+        mQuakeTimer += DELTA_TIME;
         if (mQuakeTimer > 110) {
             dComIfGp_getVibration().StopQuake(31);
             mShakeMode = SHAKE_MODE_END;
@@ -429,7 +429,7 @@ int daPillar_c::Execute(Mtx** param_0) {
     }
 
     if (shape_angle.x != 0) {
-        ANGLE_ADD(mRotY, mShakeData.mSpeedY + (0x300 / shape_angle.x));
+        ANGLE_ADD(mRotY, (s16)((mShakeData.mSpeedY + (0x300 / shape_angle.x)) * DELTA_TIME));
     }
 
     *param_0 = &mBgMtx;

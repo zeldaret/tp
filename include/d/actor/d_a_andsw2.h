@@ -40,7 +40,7 @@ public:
 
     void setActio(u8 i_action) { mAction = i_action; }
 
-    /* 0x568 */ s16 mTimer;
+    /* 0x568 */ f32 mTimer;
     /* 0x56A */ s16 mEventIdx;
     /* 0x56C */ u8 mAction;
 };

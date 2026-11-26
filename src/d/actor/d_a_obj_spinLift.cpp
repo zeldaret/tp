@@ -158,8 +158,8 @@ void daSpinLift_c::init_modeUpMove() {
 }
 
 void daSpinLift_c::modeUpMove() {
-    if (field_0x5ba != 0) {
-        field_0x5ba--;
+    if (field_0x5ba != 0.0f) {
+        field_0x5ba = countDown(field_0x5ba);
         return;
     }
 

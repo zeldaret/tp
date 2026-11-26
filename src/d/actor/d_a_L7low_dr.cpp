@@ -21,9 +21,7 @@ void daL7lowDr_c::setAction(daL7lowDr_c::actionFn i_action) {
 }
 
 void daL7lowDr_c::action() {
-    if (field_0x640 != 0) {
-        field_0x640--;
-    }
+    field_0x640 = countDown(field_0x640);
 
     (this->*mAction)();
 
@@ -69,7 +67,7 @@ void daL7lowDr_c::fly() {
 
         mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("L7lowDr", 4), 2, 20.0f, 1.0f, 0.0f, -1.0f);
         speedF = 30.0f;
-        field_0x640 = cM_rndFX(60.0f) + 210.0f;
+        field_0x640 = (s16)(cM_rndFX(60.0f) + 210.0f);
         field_0x63c++;
     } else if (field_0x63c != -1) {
         current.angle.y = cLib_targetAngleY(&current.pos, &home.pos) + 0x4000;
@@ -84,10 +82,10 @@ void daL7lowDr_c::fly() {
 
             if (field_0x640 == 0 && mpModelMorf->getFrame() >= 33.0f) {
                 if ((int)cM_rndF(2.0f) != 0) {
-                    field_0x640 = cM_rndFX(60.0f) + 210.0f;
+                    field_0x640 = (s16)(cM_rndFX(60.0f) + 210.0f);
                 } else {
                     mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("L7lowDr", 5), 0, 3.0f, 1.0f, 0.0f, -1.0f);
-                    field_0x640 = cM_rndFX(60.0f) + 180.0f;
+                    field_0x640 = (s16)(cM_rndFX(60.0f) + 180.0f);
                     field_0x63c++;
                 }
             }
@@ -100,7 +98,7 @@ void daL7lowDr_c::fly() {
 
             if (field_0x640 == 0 && mpModelMorf->getFrame() >= 67.0f) {
                 mpModelMorf->setAnm((J3DAnmTransform*)dComIfG_getObjectRes("L7lowDr", 7), 0, 3.0f, 1.0f, 0.0f, -1.0f);
-                field_0x640 = cM_rndFX(60.0f) + 210.0f;
+                field_0x640 = (s16)(cM_rndFX(60.0f) + 210.0f);
                 field_0x63c = 1;
             }
         }

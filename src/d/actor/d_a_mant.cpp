@@ -555,10 +555,10 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
                 cMtx_XrotM(*calc_mtx, param_2->field_0x0138);
 
                 spF0.x = ((2.0f + VREG_F(17)) * var_f26) *
-                    cM_ssin(i_this->field_0x25a0 * (0x1000 + JREG_S(0)) +
+                    cM_ssin((int)(i_this->field_0x25a0 * (0x1000 + JREG_S(0))) +
                         (sp34 * (-7500 + JREG_S(1))) + sp08);
                 spF0.y = ((5.0f + VREG_F(18)) * var_f26) *
-                    cM_ssin(i_this->field_0x25a0 * (0x1800 + JREG_S(2)) +
+                    cM_ssin((int)(i_this->field_0x25a0 * (0x1800 + JREG_S(2))) +
                         (sp34 * (-7000 + JREG_S(3))) + sp08);
                 spF0.z = -15.0f + VREG_F(19);
                 MtxPosition(&spF0, &sp84);
@@ -570,10 +570,10 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
                 cMtx_XrotM(*calc_mtx, -5000);
 
                 spF0.x = ((2.0f + VREG_F(17)) * var_f26) *
-                    cM_ssin(i_this->field_0x25a0 * (0x448 + JREG_S(0)) +
+                    cM_ssin((int)(i_this->field_0x25a0 * (0x448 + JREG_S(0))) +
                     (sp34 * (-7000 + JREG_S(1))) + sp08);
                 spF0.y = ((6.0f + VREG_F(18)) * var_f26) *
-                    cM_ssin(i_this->field_0x25a0 * (0xc48 + JREG_S(2)) +
+                    cM_ssin((int)(i_this->field_0x25a0 * (0xc48 + JREG_S(2))) +
                     (sp34 * (-7500 + JREG_S(3))) + sp08);
                 spF0.z = (-15.0f + VREG_F(19)) * param_5;
                 MtxPosition(&spF0, &spE4);
@@ -582,13 +582,17 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
 
             if (i_this->field_0x3960 > 0.1f) {
                 sp84.y = i_this->field_0x3960 *
-                    cM_ssin(i_this->field_0x25a0 * (0x1100 + JREG_S(2)) +
+                    cM_ssin((int)(i_this->field_0x25a0 * (0x1100 + JREG_S(2))) +
                         (sp34 * (-7000 + JREG_S(3))) + sp08);
             }
 
-            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x + spB4.x + sp84.x;
-            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z + spB4.z + sp84.z;
-            var_f31 = var_r30->y + sp24->y + sp18 + sp84.y;
+            f32 keep = sp14 > 0.0f ? powf(sp14, DELTA_TIME) : 0.0f;
+            f32 inertia = sp14 > 0.0f ? DELTA_TIME * keep / sp14 : 0.0f;
+            f32 push = sp14 < 1.0f ? DELTA_TIME * (1.0f - keep) / (1.0f - sp14) : DELTA_TIME;
+
+            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x * inertia + (spB4.x + sp84.x) * push;
+            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z * inertia + (spB4.z + sp84.z) * push;
+            var_f31 = var_r30->y + sp24->y * inertia + (sp18 + sp84.y) * push;
 
             if (sp20) {
                 var_f30 = var_f27;
@@ -630,15 +634,17 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
             cMtx_YrotM(*calc_mtx, sp0A);
             MtxPosition(&spFC, &spE4);
 
-            *sp24 = *var_r30;
+            cXyz prevPos = *var_r30;
 
             var_r30->x = var_r30[-1].x + spE4.x;
             var_r30->y = var_r30[-1].y + spE4.y;
             var_r30->z = var_r30[-1].z + spE4.z;
 
-            sp24->x = sp14 * (var_r30->x - sp24->x);
-            sp24->y = sp14 * (var_r30->y - sp24->y);
-            sp24->z = sp14 * (var_r30->z - sp24->z);
+            if (DELTA_TIME > 0.0f) {
+                sp24->x = sp14 * (var_r30->x - prevPos.x) / DELTA_TIME;
+                sp24->y = sp14 * (var_r30->y - prevPos.y) / DELTA_TIME;
+                sp24->z = sp14 * (var_r30->z - prevPos.z) / DELTA_TIME;
+            }
         }
     }
 }
@@ -662,7 +668,7 @@ static void mant_v_calc(mant_class* i_this) {
 
     local_108 = (i_this->current.pos - i_this->field_0x3940) * 0.9f;
 
-    if (local_108.abs() < 10.0f) {
+    if (DELTA_TIME == 0.0f || local_108.abs() < 10.0f * DELTA_TIME) {
         uVar15 = 0.0f;
     } else {
         local_134.y = cM_atan2s(local_108.x, local_108.z);
@@ -745,7 +751,10 @@ static int daMant_Execute(mant_class* i_this) {
     fopAc_ac_c* unusedPlayerActor = dComIfGp_getPlayer(0);
     daPy_py_c* unusedPlayer = (daPy_py_c*)unusedPlayerActor;
 
-    i_this->field_0x25a0++;
+    i_this->field_0x25a0 += DELTA_TIME;
+    if (i_this->field_0x25a0 >= 65536.0f) {
+        i_this->field_0x25a0 -= 65536.0f;
+    }
     lbl_277_bss_0++;
 #if PLATFORM_PC
     s_tickCount++;

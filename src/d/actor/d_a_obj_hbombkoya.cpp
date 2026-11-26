@@ -88,11 +88,11 @@ int daObjHBombkoya_c::Create() {
 
 bool daObjHBombkoya_c::setParticle(u16* i_particleIDs, int i_particleMax,
                                    daObjHBombkoya_c::PSetTbl* i_setTbl, int i_tableMax,
-                                   int i_timer) {
+                                   f32 i_timer) {
     bool particle_set = false;
 
     for (int i = 0; i < i_tableMax; i++) {
-        if (i_timer == i_setTbl[i].m_startTime) {
+        if (passedThisTick(i_timer, i_setTbl[i].m_startTime)) {
             cXyz position;
             cXyz base_pos;
 
@@ -122,7 +122,7 @@ int daObjHBombkoya_c::Execute(Mtx** param_0) {
             mActive = false;
             fopAcM_delete(this);
         } else {
-            if (mTimer == 180) {
+            if (passedThisTick(mTimer, 180)) {
                 mActive = false;
             }
 
@@ -162,7 +162,7 @@ int daObjHBombkoya_c::Execute(Mtx** param_0) {
             } else {
                 fopAcM_onSwitch(this, getSw2No());
 
-                if (mTimer == 170) {
+                if (passedThisTick(mTimer, 170)) {
                     Z2GetAudioMgr()->seStart(Z2SE_OBJ_BOMB_HOUSE_EXPLD, &current.pos, 0, 0,
                                                     1.0f, 1.0f, -1.0f, -1.0f, 0);
                 }
@@ -204,7 +204,7 @@ int daObjHBombkoya_c::Execute(Mtx** param_0) {
             };
 
             for (u32 i = 0; i < 16; i++) {
-                if (mTimer == ptable[i].set_info.m_startTime) {
+                if (passedThisTick(mTimer, ptable[i].set_info.m_startTime)) {
                     cXyz pos;
                     cXyz base_pos;
 
@@ -220,7 +220,7 @@ int daObjHBombkoya_c::Execute(Mtx** param_0) {
                 }
             }
 
-            mTimer++;
+            mTimer += DELTA_TIME;
         }
     }
 

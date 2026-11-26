@@ -43,10 +43,10 @@ public:
     /* 0x5AC */ s8 mDoorDirection;
     /* 0x5AD */ u8 mMode;
     /* 0x5B0 */ int field_0x5b0;
-    /* 0x5B4 */ u8 field_0x5b4;
+    /* 0x5B4 */ f32 field_0x5b4;
     /* 0x5B5 */ u8 field_0x5b5;
-    /* 0x5B6 */ u8 field_0x5b6[2];
-    /* 0x5B8 */ s16 field_0x5b8;
+    /* 0x5B6 */ f32 field_0x5b6[2];
+    /* 0x5B8 */ f32 field_0x5b8;
     /* 0x5BA */ s16 field_0x5ba;
     /* 0x5BC */ s16 field_0x5bc;
     /* 0x5C0 */ dBgW_Base::PushPullLabel mPushPullLabel;

@@ -25,7 +25,7 @@ public:
     /* 0x57c */ u8 field_0x57c;
     /* 0x57d */ u8 field_0x57d; // Undefined
     /* 0x57e */ s16 field_0x57e;
-    /* 0x580 */ s16 field_0x580[2];
+    /* 0x580 */ f32 field_0x580[2];
     /* 0x584*/  dCcD_Stts mStts;
     /* 0x5c0 */ dCcD_Sph mSph;
     /* 0x6f8 */ u32 field_0x6f8[5];

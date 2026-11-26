@@ -112,6 +112,8 @@ void daObjHata_c::init() {
         field_0x5bf[i] = -1;
         field_0x5a4[i] = cM_rndF(1.0f);
         field_0x5b0[i] = cM_rndF(1.0f);
+        mJntAngleX[i] = jnt_angle[i].x;
+        mJntAngleZ[i] = jnt_angle[i].z;
     }
 }
 
@@ -130,8 +132,8 @@ void daObjHata_c::moveSwing() {
     };
     
     for (int i = 0; i < 3; i++) {
-        f32 fVar1 = jnt_angle[i].x;
-        f32 fVar2 = jnt_angle[i].z;
+        f32 fVar1 = mJntAngleX[i];
+        f32 fVar2 = mJntAngleZ[i];
         if (cLib_chaseF(&fVar2, field_0x598[i] * (field_0x5bc[i] * SING[i]), field_0x5a4[i] * 50.0f) != 0) {
             field_0x598[i] = cM_rndF(1500.0f);
 
@@ -150,6 +152,8 @@ void daObjHata_c::moveSwing() {
             }
         }
 
+        mJntAngleX[i] = fVar1;
+        mJntAngleZ[i] = fVar2;
         jnt_angle[i].x = fVar1;
         jnt_angle[i].z = fVar2;
     }

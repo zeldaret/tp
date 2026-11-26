@@ -126,22 +126,22 @@ public:
     /* 0x83C */ dBgS_AcchCir mAcchCir;
     /* 0x87C */ dCcD_Stts unused_0x87C;         // Declaration needed to generate vtables
     /* 0x8B8 */ dCcD_Cyl unused_0x8B8;          // Declaration needed to generate vtables
-    /* 0x9F4 */ s32 mRotOffsetSwing;            // Stop animation swing rotation
+    /* 0x9F4 */ f32 mRotOffsetSwing;            // Stop animation swing rotation
     /* 0x9F8 */ u8 unused_0x9F8[0x4];
-    /* 0x9FC */ s16 mBPartsXRot;
+    /* 0x9FC */ f32 mBPartsXRot;
     /* 0x9FE */ s16 mCPartsYRot;
-    /* 0xA00 */ s16 mDPartsXRot;
+    /* 0xA00 */ f32 mDPartsXRot;
     /* 0xA02 */ s16 mEPartsXRot;
     /* 0xA04 */ f32 mLiftTotal;
     /* 0xA08 */ u8 mIsYRotForward;
     /* 0xA09 */ s8 mYRotDirection;
     /* 0xA0A */ s16 mRotationAngle;
     /* 0xA0C */ s16 mLiftRotation;
-    /* 0xA10 */ s32 mRotationTotal;
+    /* 0xA10 */ f32 mRotationTotal;
     /* 0xA14 */ u8 mMode;
     /* 0xA15 */ u8 mMoveType;
     /* 0xA16 */ u8 unused_0xA16;
-    /* 0xA17 */ u8 mStopTimer;
+    /* 0xA17 */ f32 mStopTimer;
     /* 0xA18 */ fpc_ProcID mID;
     /* 0xA1C */ u8 mPhaseIndex;
     /* 0xA1D */ u8 mPlayerRide;
@@ -155,7 +155,7 @@ public:
     /* 0xA34 */ u8 unused_0xA34[0x4];
     /* 0xA38 */ s16 mZRotOffset;
     /* 0xA3C */ f32 mZRotForce;                 // Swing Force applied during stop animation
-    /* 0xA40 */ s16 mZRotSwing;                 // Stop animation swing rotation
+    /* 0xA40 */ f32 mZRotSwing;                 // Stop animation swing rotation
     /* 0xA44 */ Vec mSeMarmPos;
     /* 0xA50 */ Vec mSeMarmLiftPos;
     /* 0xA5C */ Vec mSeMarmSwingPos;

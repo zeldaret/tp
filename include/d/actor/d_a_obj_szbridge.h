@@ -33,7 +33,7 @@ private:
     /* 0x610 */ f32 mGroundY;
     /* 0x614 */ u8 field_0x614;
     /* 0x618 */ u32 field_0x618[2];
-    /* 0x620 */ int field_0x620;
+    /* 0x620 */ f32 field_0x620;
 };
 
 STATIC_ASSERT(sizeof(daObjSZbridge_c) == 0x624);

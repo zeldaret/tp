@@ -40,8 +40,8 @@ public:
     /* 0x648 */ actionFn mPrevAction;
     /* 0x654 */ int field_0x654;
     /* 0x658 */ u8 mIsHide;
-    /* 0x659 */ u8 mTimer;
-    /* 0x65A */ u8 field_0x65a;
+    /* 0x659 */ f32 mTimer;
+    /* 0x65A */ f32 field_0x65a;
 };
 
 STATIC_ASSERT(sizeof(daDr_c) == 0x65c);

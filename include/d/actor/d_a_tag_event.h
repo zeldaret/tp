@@ -45,7 +45,7 @@ public:
     /* 0x56A */ s16 mMapEventIdx;
     /* 0x56C */ s16 mMapToolId;
     /* 0x56E */ s16 field_0x56e;
-    /* 0x570 */ s16 mHunt2Timer;
+    /* 0x570 */ f32 mHunt2Timer;
     /* 0x572 */ u8 mAction;
     /* 0x573 */ u8 field_0x573;
 };

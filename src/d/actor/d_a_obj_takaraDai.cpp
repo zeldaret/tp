@@ -113,6 +113,7 @@ int daTkraDai_c::create() {
         mDoMtx_stack_c::ZXYrotS(current.angle.x, current.angle.y, current.angle.z);
         field_0x61c.set(-1235.0f, 2050.0f, -1235.0f);
         mDoMtx_stack_c::multVec(&field_0x61c, &field_0x61c);
+        mSpinAngleY = shape_angle.y;
         setBaseMtx();
         init_modeWait();
     }
@@ -138,9 +139,12 @@ void daTkraDai_c::procMain() {
     };
     (this->*mode_proc[mMode])();
 
-    field_0x5d4.z = field_0x5dc * cM_scos(field_0x5d0 * cM_deg2s(field_0x5e4));
-    field_0x5d4.x = field_0x5dc * cM_ssin(field_0x5d0 * cM_deg2s(field_0x5e0));
-    field_0x5d0++;
+    field_0x5d4.z = field_0x5dc * cM_scos((int)(field_0x5d0 * cM_deg2s(field_0x5e4)));
+    field_0x5d4.x = field_0x5dc * cM_ssin((int)(field_0x5d0 * cM_deg2s(field_0x5e0)));
+    field_0x5d0 += DELTA_TIME;
+    if (field_0x5d0 >= 65536.0f) {
+        field_0x5d0 -= 65536.0f;
+    }
 }
 
 void daTkraDai_c::init_modeWait() {
@@ -156,7 +160,8 @@ void daTkraDai_c::modeWait() {
 
     u32 tmp = getSwBit();
     if (!fopAcM_isSwitch(this, tmp)) {
-        shape_angle.y += field_0x61a;
+        mSpinAngleY = wrapAngle(mSpinAngleY + field_0x61a * DELTA_TIME);
+        shape_angle.y = (s16)mSpinAngleY;
     }
 }
 

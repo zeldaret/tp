@@ -168,7 +168,7 @@ void daObjLv4Chan_c::rideActor(fopAc_ac_c* param_1) {
         if (cM_rndF(1.0f) > 0.01f) {
             return;
         }
-        dVar8 = cM_rndF(0.1f);
+        dVar8 = cM_rndF(0.1f) * DELTA_TIME;
     }
 
     field_0x23d8[field_0x23d4] = param_1;
@@ -186,7 +186,7 @@ void daObjLv4Chan_c::rideActor(fopAc_ac_c* param_1) {
                 return;
             }
         }
-        dVar8 = cM_rndF(0.1f);
+        dVar8 = cM_rndF(0.1f) * DELTA_TIME;
     }
 
     cXyz local_3c;
@@ -408,17 +408,20 @@ static Vec const l_pos2 = {
 
 void daObjLv4Chan_c::constraintBase() {
     cXyz acStack_20;
+    f32 baseRate = 1.0f - powf(0.5f, DELTA_TIME);
     MTXMultVec(field_0x5a8, &l_pos0, &acStack_20);
-    mChains[0][mChainLengths[0] - 1].field_0xc = (acStack_20 + mChains[0][mChainLengths[0] - 1].field_0xc) * 0.5f;
+    mChains[0][mChainLengths[0] - 1].field_0xc += (acStack_20 - mChains[0][mChainLengths[0] - 1].field_0xc) * baseRate;
     MTXMultVec(field_0x5a8, &l_pos1, &acStack_20);
-    mChains[1][mChainLengths[1] - 1].field_0xc = (acStack_20 + mChains[1][mChainLengths[1] - 1].field_0xc) * 0.5f;
+    mChains[1][mChainLengths[1] - 1].field_0xc += (acStack_20 - mChains[1][mChainLengths[1] - 1].field_0xc) * baseRate;
     MTXMultVec(field_0x5a8, &l_pos2, &acStack_20);
-    mChains[2][mChainLengths[2] - 1].field_0xc = (acStack_20 + mChains[2][mChainLengths[2] - 1].field_0xc) * 0.5f;
+    mChains[2][mChainLengths[2] - 1].field_0xc += (acStack_20 - mChains[2][mChainLengths[2] - 1].field_0xc) * baseRate;
 }
 
 void daObjLv4Chan_c::calcVec(daObjLv4Chan_c::ChainPos* i_chains, int param_2) {
     for (int i = 0; i < param_2; i++) {
-        i_chains[i].field_0x0 = i_chains[i].field_0xc - i_chains[i].field_0x18;
+        if (DELTA_TIME > 0.0f) {
+            i_chains[i].field_0x0 = (i_chains[i].field_0xc - i_chains[i].field_0x18) / DELTA_TIME;
+        }
     }
 }
 
@@ -458,7 +461,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
                             local_1f8 = 9;
                         }
 
-                        field_0x241c += l_curve[local_1f8];
+                        field_0x241c += l_curve[local_1f8] * DELTA_TIME;
                         if (field_0x241c >= 10) {
                             field_0x241c = field_0x241c - 10;
                             if (field_0x2418 == 1 && getSw() != 0xff) {
@@ -505,7 +508,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
                             Z2GetAudioMgr()->seStart(Z2SE_OBJ_CHANDELIER_DW_TRG, &field_0x23bc, 0,
                                                      0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                         }
-                        field_0x241c++;
+                        field_0x241c += DELTA_TIME;
                         if (field_0x241c < 120) {
                             field_0x2420 = 0;
                         } else {
@@ -520,7 +523,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
                                                           0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                         }
                     } else if (field_0x2418 > 1) {
-                        field_0x241c++;
+                        field_0x241c += DELTA_TIME;
                         if (field_0x241c >= 3) {
                             field_0x241c = 0;
                             field_0x2418--;
@@ -569,7 +572,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
         field_0x23d8[i] = NULL;
     }
     field_0x23d4 = 0;
-    if (cM_rndF(1.0f) < 0.05f) {
+    if (cM_rndF(1.0f) < 0.05f * DELTA_TIME) {
         cXyz cStack_8c = dKyw_get_wind_vecpow();
         cStack_8c *= cM_rndF(0.4f);
         for (int i = field_0x2418; i < mChainLengths[0]; i++) {
@@ -650,44 +653,46 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
 
     for (int i = field_0x2418; i < mChainLengths[0]; i++) {
         mChains[0][i].field_0x18 = mChains[0][i].field_0xc;
-        mChains[0][i].field_0x0.y += -4.0f;
-        mChains[0][i].field_0xc += mChains[0][i].field_0x0;
+        mChains[0][i].field_0x0.y += -4.0f * DELTA_TIME;
+        mChains[0][i].field_0xc += mChains[0][i].field_0x0 * DELTA_TIME;
     }
 
     for (int i = field_0x2418; i < mChainLengths[1]; i++) {
         mChains[1][i].field_0x18 = mChains[1][i].field_0xc;
-        mChains[1][i].field_0x0.y += -4.0f;
-        mChains[1][i].field_0xc += mChains[1][i].field_0x0;
+        mChains[1][i].field_0x0.y += -4.0f * DELTA_TIME;
+        mChains[1][i].field_0xc += mChains[1][i].field_0x0 * DELTA_TIME;
     }
 
     for (int i = field_0x2418; i < mChainLengths[2]; i++) {
         mChains[2][i].field_0x18 = mChains[2][i].field_0xc;
-        mChains[2][i].field_0x0.y += -4.0f;
-        mChains[2][i].field_0xc += mChains[2][i].field_0x0;
+        mChains[2][i].field_0x0.y += -4.0f * DELTA_TIME;
+        mChains[2][i].field_0xc += mChains[2][i].field_0x0 * DELTA_TIME;
     }
 
+    f32 smoothRate = 1.0f - powf(1.0f / 3.0f, DELTA_TIME);
+    f32 baseSmoothRate = 1.0f - powf(0.5f, DELTA_TIME);
     for (int i = 0; i < 2; i++) {
         for (int j = field_0x2418; j < mChainLengths[0] - 1; j++) {
             if (j != mChainLengths[0] - 1) {
-                mChains[0][j].field_0xc = (mChains[0][j - 1].field_0xc + mChains[0][j].field_0xc + mChains[0][j + 1].field_0xc) * (1.0f / 3.0f);
+                mChains[0][j].field_0xc += ((mChains[0][j - 1].field_0xc + mChains[0][j + 1].field_0xc) * 0.5f - mChains[0][j].field_0xc) * smoothRate;
             } else {
-                mChains[0][j].field_0xc = (mChains[0][j - 1].field_0xc + mChains[0][j].field_0xc) * 0.5f;
+                mChains[0][j].field_0xc += (mChains[0][j - 1].field_0xc - mChains[0][j].field_0xc) * baseSmoothRate;
             }
         }
 
         for (int j = field_0x2418; j < mChainLengths[1] - 1; j++) {
             if (j != mChainLengths[1] - 1) {
-                mChains[1][j].field_0xc = (mChains[1][j - 1].field_0xc + mChains[1][j].field_0xc + mChains[1][j + 1].field_0xc) * (1.0f / 3.0f);
+                mChains[1][j].field_0xc += ((mChains[1][j - 1].field_0xc + mChains[1][j + 1].field_0xc) * 0.5f - mChains[1][j].field_0xc) * smoothRate;
             } else {
-                mChains[1][j].field_0xc = (mChains[1][j - 1].field_0xc + mChains[1][j].field_0xc) * 0.5f;
+                mChains[1][j].field_0xc += (mChains[1][j - 1].field_0xc - mChains[1][j].field_0xc) * baseSmoothRate;
             }
         }
 
         for (int j = field_0x2418; j < mChainLengths[2] - 1; j++) {
             if (j != mChainLengths[2] - 1) {
-                mChains[2][j].field_0xc = (mChains[2][j - 1].field_0xc + mChains[2][j].field_0xc + mChains[2][j + 1].field_0xc) * (1.0f / 3.0f);
+                mChains[2][j].field_0xc += ((mChains[2][j - 1].field_0xc + mChains[2][j + 1].field_0xc) * 0.5f - mChains[2][j].field_0xc) * smoothRate;
             } else {
-                mChains[2][j].field_0xc = (mChains[2][j - 1].field_0xc + mChains[2][j].field_0xc) * 0.5f;
+                mChains[2][j].field_0xc += (mChains[2][j - 1].field_0xc - mChains[2][j].field_0xc) * baseSmoothRate;
             }
         }
 
@@ -750,7 +755,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
         f32 dVar19 = local_bc.x * field_0x249c + local_bc.z * field_0x24a0;
         if (field_0x248c == 0 && ((local_2a8 == 1 && field_0x248d == 0) ||
                                   ((local_2a8 == 1 &&
-                                    (dVar20 < -0.866f || cM_rndF(1.0f) < 0.003f || dVar19 <= 0.0f ||
+                                    (dVar20 < -0.866f || cM_rndF(1.0f) < 0.003f * DELTA_TIME || dVar19 <= 0.0f ||
                                      (field_0x2499 == 0 && field_0x2498 != 0)) &&
                                     cM_rndF(1.0f) < 0.5f))))
         {

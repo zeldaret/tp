@@ -85,11 +85,11 @@ public:
     /* 0x5F8 */ u8 mIsPathClosed;
     /* 0x5F9 */ u8 field_0x5f9;
     /* 0x5FC */ f32 mRadius;
-    /* 0x600 */ s16 field_0x600;
+    /* 0x600 */ f32 field_0x600;
     /* 0x604 */ f32 field_0x604;
     /* 0x608 */ u8 field_0x608;
     /* 0x609 */ u8 field_0x609;
-    /* 0x60A */ u8 field_0x60a;
+    /* 0x60A */ f32 field_0x60a;
     /* 0x60B */ u8 field_0x60b;
     /* 0x60C */ u8 mModelType;
     /* 0x610 */ f32 field_0x610;

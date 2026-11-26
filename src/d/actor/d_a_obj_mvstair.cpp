@@ -255,10 +255,12 @@ int daObjStair_c::modeUpperInit() {
 int daObjStair_c::modeUpper() {
     f32 move_speed = 50.0f;
     s16 shake_speed = 15000;
+    f32 shake_step = 1.0f;
 
     switch (mMoveMode) {
     case 0:
-        if (mMoveStartShakeTimer == 0) {
+        shake_step = DELTA_TIME;
+        if (mMoveStartShakeTimer <= 0.0f) {
             if (mSmokeEmitter == NULL) {
                 cXyz effpos(home.pos);
                 effpos.y += 600.0f;
@@ -266,11 +268,11 @@ int daObjStair_c::modeUpper() {
             }
             setParticle();
             mMoveMode = 1;
-        } else if (mMoveStartShakeTimer == 2 && getMdlType() != 1) {
+        } else if (reachedThisTick(mMoveStartShakeTimer, 2.0f) && getMdlType() != 1) {
             mDoAud_seStart(Z2SE_OBJ_STEP_MOVESTART, &mSoundPos, 0, 0);
         }
 
-        mMoveStartShakeTimer--;
+        mMoveStartShakeTimer -= DELTA_TIME;
         break;
     case 1: {
         cLib_chaseF(&mMoveAccel, 0.45f, 0.5f + KREG_F(0));
@@ -303,12 +305,13 @@ int daObjStair_c::modeUpper() {
         break;
     }
     case 2:
+        shake_step = DELTA_TIME;
         dComIfGp_getVibration().StartShock(4, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
         mMoveMode = 3;
         mMoveStartShakeTimer = 15;
         break;
     case 3:
-        mMoveStartShakeTimer--;
+        mMoveStartShakeTimer = countDown(mMoveStartShakeTimer);
         mModelPos = current.pos;
 
         if (mMoveStartShakeTimer == 0) {
@@ -317,7 +320,7 @@ int daObjStair_c::modeUpper() {
         break;
     }
 
-    mModelPos.y += mMoveStartShakeAmount * cM_scos(mMoveStartShakeTimer * shake_speed);
+    mModelPos.y += mMoveStartShakeAmount * cM_scos((int)(mMoveStartShakeTimer * shake_speed)) * shake_step;
     cLib_addCalc0(&mMoveStartShakeAmount, 0.5f + KREG_F(1), 0.5f + KREG_F(3));
     return 1;
 }
@@ -380,14 +383,14 @@ int daObjStair_c::modeLower() {
                 mDoAud_seStartLevel(Z2SE_OBJ_L6_UD_BLOCK_DW, &mSoundPos, 0, 0);
             }
         } else {
-            mMoveStartShakeTimer--;
+            mMoveStartShakeTimer = countDown(mMoveStartShakeTimer);
             if (mMoveStartShakeTimer == 0) {
                 if (mSmokeEmitter == NULL) {
                     cXyz effpos(home.pos);
                     effpos.y += 600.0f;
                     mSmokeEmitter = dComIfGp_particle_set(0x833E, &effpos, &home.angle, NULL, 0xFF, NULL, -1, NULL, NULL, NULL);
                 }
-            } else if (mMoveStartShakeTimer == 2 && getMdlType() != 1) {
+            } else if (reachedThisTick(mMoveStartShakeTimer, 2.0f) && getMdlType() != 1) {
                 mDoAud_seStart(Z2SE_OBJ_STEP_MOVESTART, &mSoundPos, 0, 0);
             }
         }
@@ -398,9 +401,9 @@ int daObjStair_c::modeLower() {
             dComIfGp_getVibration().StartShock(4, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
         }
 
-        mMoveStartShakeTimer--;
+        mMoveStartShakeTimer = countDown(mMoveStartShakeTimer);
         mModelPos = current.pos;
-        mModelPos.y += shake_amount * cM_scos(mMoveStartShakeTimer * shake_speed);
+        mModelPos.y += shake_amount * cM_scos((int)(mMoveStartShakeTimer * shake_speed));
 
         if (mMoveStartShakeTimer == 0) {
             modeWaitUpperInit();

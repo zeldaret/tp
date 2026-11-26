@@ -163,7 +163,8 @@ void daObjStopper_c::actionWait() {
 }
 
 void daObjStopper_c::actionWaitOrderEvent() {
-    if (cLib_calcTimer(&field_0x95f) == 0) {
+    field_0x95f = countDown(field_0x95f);
+    if (field_0x95f == 0.0f) {
         setAction(ACTION_ORDER_EVENT);
         field_0x94d = field_0x93d - 1;
         fopAcM_orderOtherEventId(this, mEventIDs[field_0x94d], mMapToolIDs[field_0x94d], 0xffff, 0,
@@ -196,72 +197,75 @@ void daObjStopper_c::actionEvent() {
     }
     switch (field_0x93d) {
     case 1:
-        if (cLib_calcTimer(&field_0x954) == 0) {
+        field_0x954 = countDown(field_0x954);
+        if (field_0x954 == 0.0f) {
             hint_action1();
         }
-        if (field_0x97e == 0) {
+        if (reachedThisTick(field_0x97e, 0.0f)) {
             dComIfGp_particle_set(0x835d, &current.pos, &home.angle, NULL, 0xff, &field_0x984[0],
                                   fopAcM_GetRoomNo(this), NULL, NULL, NULL);
             dComIfGp_particle_set(0x835e, &current.pos, &home.angle, NULL, 0xff, &field_0x984[1],
                                   fopAcM_GetRoomNo(this), NULL, NULL, NULL);
         }
-        if (field_0x9e8 == 0) {
+        if (reachedThisTick(field_0x9e8, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_DIRT, 0);
         }
         if (field_0x9e8 >= 0) {
-            field_0x9e8--;
+            field_0x9e8 -= DELTA_TIME;
         }
         if (field_0x97e >= 0) {
-            field_0x97e--;
+            field_0x97e -= DELTA_TIME;
         }
         break;
     case 2:
-        if (cLib_calcTimer(&field_0x954) == 0) {
+        field_0x954 = countDown(field_0x954);
+        if (field_0x954 == 0.0f) {
             hint_action2();
         }
-        if (field_0x980 == 0) {
+        if (reachedThisTick(field_0x980, 0.0f)) {
             dComIfGp_particle_set(0x835f, &current.pos, &home.angle, NULL, 0xff, &field_0x9ac[0],
                                   fopAcM_GetRoomNo(this), NULL, NULL, NULL);
         }
-        if (field_0x9ea == 0) {
+        if (reachedThisTick(field_0x9ea, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_DIRT, 0);
         }
         if (field_0x9ea >= 0) {
-            field_0x9ea--;
+            field_0x9ea -= DELTA_TIME;
         }
         if (field_0x980 >= 0) {
-            field_0x980--;
+            field_0x980 -= DELTA_TIME;
         }
         break;
     case 3:
-        if (cLib_calcTimer(&field_0x954) == 0) {
+        field_0x954 = countDown(field_0x954);
+        if (field_0x954 == 0.0f) {
             hint_action3();
         }
-        if (field_0x982 == 0) {
+        if (reachedThisTick(field_0x982, 0.0f)) {
             dComIfGp_particle_set(0x8360, &current.pos, &home.angle, NULL, 0xff, &field_0x9c0[0],
                                   fopAcM_GetRoomNo(this), NULL, NULL, NULL);
             dComIfGp_particle_set(0x8361, &current.pos, &home.angle, NULL, 0xff, &field_0x9c0[1],
                                   fopAcM_GetRoomNo(this), NULL, NULL, NULL);
         }
-        if (field_0x9ec == 0) {
+        if (reachedThisTick(field_0x9ec, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_DIRT_L, 0);
         }
-        if (field_0x9ee == 0) {
+        if (reachedThisTick(field_0x9ee, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_PARA, 0);
         }
         if (field_0x9ec >= 0) {
-            field_0x9ec--;
+            field_0x9ec -= DELTA_TIME;
         }
         if (field_0x9ee >= 0) {
-            field_0x9ee--;
+            field_0x9ee -= DELTA_TIME;
         }
         if (field_0x982 >= 0) {
-            field_0x982--;
+            field_0x982 -= DELTA_TIME;
         }
         break;
     }
-    field_0x960++;
-    field_0x97c++;
+    field_0x960 += DELTA_TIME;
+    field_0x97c += DELTA_TIME;
 }
 
 void daObjStopper_c::actionDead() {
@@ -287,18 +291,18 @@ void daObjStopper_c::actionClose() {
 void daObjStopper_c::hint_action1() {
     switch (field_0x95c) {
     case 0:
-        field_0x95d--;
+        field_0x95d = countDown(field_0x95d);
         if (field_0x95d <= 0xa) {
-            field_0x950 += field_0x958 * cM_ssin(0x4000 * field_0x95d);
+            field_0x950 += field_0x958 * cM_ssin((s16)(int)(0x4000 * field_0x95d)) * DELTA_TIME;
 
-            field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-            field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+            field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+            field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
-            if (field_0x95d == 0xa) {
+            if (reachedThisTick(field_0x95d, 0xa)) {
                 fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_GATA1, 0);
             }
         }
-        if (field_0x95d == 0x14) {
+        if (reachedThisTick(field_0x95d, 0x14)) {
             dComIfGp_getVibration().StartQuake(2, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
         if (field_0x95d == 0) {
@@ -309,12 +313,12 @@ void daObjStopper_c::hint_action1() {
         }
         break;
     case 1:
-        field_0x95d++;
-        speedF += field_0x964;
-        field_0x950 += speedF;
+        field_0x95d += DELTA_TIME;
+        speedF += field_0x964 * DELTA_TIME;
+        field_0x950 += speedF * DELTA_TIME;
 
-        field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-        field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+        field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+        field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
         if (field_0x950 > field_0x978) {
             dComIfGp_getVibration().StopQuake(0x1f);
@@ -324,30 +328,30 @@ void daObjStopper_c::hint_action1() {
         }
         break;
     case 2:
-        field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-        field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+        field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+        field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
         cLib_addCalcAngleS(&field_0x9f6, 0, 0x1e, 10, 5);
-        field_0x950 += speedF;
+        field_0x950 += speedF * DELTA_TIME;
         if (field_0x950 > field_0x978) {
             field_0x950 = field_0x978;
             speedF = -field_0x96c * 0.5f;
         } else {
             f32 absSpeedF = fabsf(speedF);
-            if (field_0x950 < field_0x978 - absSpeedF) {
+            if (field_0x950 < field_0x978 - absSpeedF * DELTA_TIME) {
                 speedF = absSpeedF;
             }
         }
 
-        field_0x95e--;
+        field_0x95e = countDown(field_0x95e);
         if (field_0x95e == 0) {
             speedF = field_0x970;
             field_0x95c = 3;
         }
         break;
     case 3:
-        speedF += field_0x968;
-        field_0x950 += speedF;
+        speedF += field_0x968 * DELTA_TIME;
+        field_0x950 += speedF * DELTA_TIME;
         if (field_0x950 < field_0x974) {
             field_0x950 = field_0x974;
             speedF = 0.0f;
@@ -361,18 +365,18 @@ void daObjStopper_c::hint_action1() {
 void daObjStopper_c::hint_action2() {
     switch (field_0x95c) {
     case 0:
-        field_0x95d--;
+        field_0x95d = countDown(field_0x95d);
         if (field_0x95d <= 0xa) {
-            field_0x950 += field_0x958 * cM_ssin(0x4000 * field_0x95d);
+            field_0x950 += field_0x958 * cM_ssin((s16)(int)(0x4000 * field_0x95d)) * DELTA_TIME;
 
-            field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-            field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+            field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+            field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
-            if (field_0x95d == 0xa) {
+            if (reachedThisTick(field_0x95d, 0xa)) {
                 fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_GATA2, 0);
             }
         }
-        if (field_0x95d == 0x14) {
+        if (reachedThisTick(field_0x95d, 0x14)) {
             dComIfGp_getVibration().StartQuake(2, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
         if (field_0x95d == 0) {
@@ -382,12 +386,12 @@ void daObjStopper_c::hint_action2() {
         }
         break;
     case 1:
-        field_0x95d++;
-        speedF += field_0x964;
-        field_0x950 += speedF;
+        field_0x95d += DELTA_TIME;
+        speedF += field_0x964 * DELTA_TIME;
+        field_0x950 += speedF * DELTA_TIME;
 
-        field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-        field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+        field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+        field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
         if (field_0x950 > field_0x978) {
             dComIfGp_getVibration().StopQuake(0x1f);
@@ -397,30 +401,30 @@ void daObjStopper_c::hint_action2() {
         }
         break;
     case 2:
-        field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-        field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+        field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+        field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
 
         cLib_addCalcAngleS(&field_0x9f6, 0, 0x14, 10, 5);
-        field_0x950 += speedF;
+        field_0x950 += speedF * DELTA_TIME;
         if (field_0x950 > field_0x978) {
             field_0x950 = field_0x978;
             speedF = -field_0x96c * 0.5f;
         } else {
             f32 fVar4 = fabsf(speedF);
-            if (field_0x950 < field_0x978 - fVar4) {
+            if (field_0x950 < field_0x978 - fVar4 * DELTA_TIME) {
                 speedF = fVar4;
             }
         }
 
-        field_0x95e--;
+        field_0x95e = countDown(field_0x95e);
         if (field_0x95e == 0) {
             speedF = field_0x970;
             field_0x95c = 3;
         }
         break;
     case 3:
-        speedF += field_0x968;
-        field_0x950 += speedF;
+        speedF += field_0x968 * DELTA_TIME;
+        field_0x950 += speedF * DELTA_TIME;
         if (field_0x950 < field_0x974) {
             field_0x950 = field_0x974;
             speedF = 0.0f;
@@ -432,7 +436,7 @@ void daObjStopper_c::hint_action2() {
 }
 
 void daObjStopper_c::hint_action3() {
-    cLib_calcTimer(&field_0x956);
+    field_0x956 = countDown(field_0x956);
     switch (field_0x95c) {
     case 0:
         field_0x95c = 1;
@@ -440,13 +444,13 @@ void daObjStopper_c::hint_action3() {
         fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_GATA3, 0);
     case 1:
         if (field_0x956 != 0) {
-            int iVar = 0x1e - field_0x956;
+            f32 iVar = 0x1e - field_0x956;
             if (iVar < 0) {
                 iVar = 0;
             }
-            field_0x950 = field_0x974 + field_0x958 * cM_ssin(0x4000 * iVar);
-            field_0x9f0.x = field_0x9f6 * cM_ssin(10000 * field_0x960);
-            field_0x9f0.z = field_0x9f6 * cM_ssin(10000 * field_0x960);
+            field_0x950 = field_0x974 + field_0x958 * cM_ssin((s16)(int)(0x4000 * iVar));
+            field_0x9f0.x = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
+            field_0x9f0.z = field_0x9f6 * cM_ssin((s16)(int)(10000 * field_0x960));
         } else {
             field_0x95c = 2;
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_OPEN, 0);
@@ -463,7 +467,8 @@ void daObjStopper_c::hint_action3() {
         field_0x95c = 4;
         break;
     case 3:
-        if (cLib_calcTimer(&field_0x956) == 0) {
+        field_0x956 = countDown(field_0x956);
+        if (field_0x956 == 0.0f) {
             field_0x95c = 4;
         }
         break;

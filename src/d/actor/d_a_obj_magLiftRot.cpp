@@ -196,14 +196,14 @@ void daMagLiftRot_c::moveLift() {
 
     (this->*mode_proc[mMode])();
 
-    field_0x5e6.z = mShakeStrength * cM_scos(field_0x5f8 * cM_deg2s(mShakeYAmp));
+    field_0x5e6.z = mShakeStrength * cM_scos((int)(field_0x5f8 * cM_deg2s(mShakeYAmp)));
     cLib_addCalc(&mShakeStrength, 0.0f, mShakeDecay, mMaxShakeDecay, mMinShakeDecay);
 
-    field_0x5ec.x = mMoveStrength * cM_scos(field_0x5f8 * cM_deg2s(mXMoveAmp));
-    field_0x5ec.y = mMoveStrength * cM_ssin(field_0x5f8 * cM_deg2s(mZMoveAmp));
+    field_0x5ec.x = mMoveStrength * cM_scos((int)(field_0x5f8 * cM_deg2s(mXMoveAmp)));
+    field_0x5ec.y = mMoveStrength * cM_ssin((int)(field_0x5f8 * cM_deg2s(mZMoveAmp)));
     cLib_addCalc(&mMoveStrength, 0.0f, mMoveDecay, mMaxMoveDecay, mMinMoveDecay);
 
-    field_0x5f8 += 1.0f;
+    field_0x5f8 += DELTA_TIME;
 }
 
 void daMagLiftRot_c::init_modeMove() {
@@ -297,7 +297,7 @@ void daMagLiftRot_c::modeWait() {
     if (mTimer == 0) {
         init_modeMove();
     } else {
-        mTimer--;
+        mTimer = countDown(mTimer);
     }
 }
 

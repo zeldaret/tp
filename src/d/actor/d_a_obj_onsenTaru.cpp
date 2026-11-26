@@ -209,7 +209,7 @@ int daOnsTaru_c::Execute() {
     if (mStartTimer) {
         if (mTimer < (s16)(l_HIO.mCoolTime * 30)) {
             if (dComIfGp_event_runCheck() == FALSE) {
-                mTimer++;
+                mTimer += DELTA_TIME;
             }
 
             cXyz sp2C(current.pos);
@@ -306,7 +306,7 @@ void daOnsTaru_c::mode_proc_sink() {
     speed.y = cLib_minMaxLimit<f32>(speed.y, -15.0f, 13.0f);
 
     if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
 
     if (chkWaterLineIn()) {

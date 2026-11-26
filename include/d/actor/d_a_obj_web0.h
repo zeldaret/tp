@@ -20,15 +20,15 @@ public:
     /* 0x578 */ mDoExt_brkAnm* mpBrk;
     /* 0x57C */ s16 field_0x57c;
     /* 0x57E */ u8 field_0x57e[0x582 - 0x57e];
-    /* 0x582 */ s16 mReboundTimer;
-    /* 0x584 */ s16 field_0x584[2];
-    /* 0x588 */ s16 mHitTimer;
+    /* 0x582 */ f32 mReboundTimer;
+    /* 0x584 */ f32 field_0x584[2];
+    /* 0x588 */ f32 mHitTimer;
     /* 0x58A */ u8 field_0x58a[0x590 - 0x58a];
     /* 0x590 */ Mtx mMtx;
     /* 0x5C0 */ dBgW* mpBgW;
     /* 0x5C4 */ dCcD_Stts mStts;
     /* 0x600 */ dCcD_Sph mSphCc;
-    /* 0x738 */ u8 mDeleteTimer;
+    /* 0x738 */ f32 mDeleteTimer;
     /* 0x739 */ u8 field_0x739;
 };
 

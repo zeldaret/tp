@@ -46,7 +46,7 @@ void daObjYchndlr_c::setMtx() {
         mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
         mDoMtx_stack_c::YrotM(current.angle.y);
         mDoMtx_stack_c::transM(l_shaft_vec[i].x, l_shaft_vec[i].y, l_shaft_vec[i].z);
-        mDoMtx_stack_c::ZrotM(mShaftRotZ);
+        mDoMtx_stack_c::ZrotM((s16)mShaftRotZ);
         mDoMtx_stack_c::YrotM(l_shaft_roty[i]);
         mpShaftModels[i]->setBaseTRMtx(mDoMtx_stack_c::get());
     }
@@ -55,7 +55,7 @@ void daObjYchndlr_c::setMtx() {
     mDoMtx_stack_c::YrotM(current.angle.y);
     MTXCopy(mDoMtx_stack_c::get(), field_0x5d8);
 
-    mDoMtx_stack_c::ZrotM(mShaftRotZ);
+    mDoMtx_stack_c::ZrotM((s16)mShaftRotZ);
     mDoMtx_stack_c::transM(0.0f, -840.0f, 0.0f);
     MTXMultVec(mDoMtx_stack_c::get(), &cXyz::Zero, &mChandelierCenter);
 
@@ -165,7 +165,7 @@ int daObjYchndlr_c::Create() {
 }
 
 int daObjYchndlr_c::Execute(Mtx** param_0) {
-    s16 var_r27 = mShaftRotZ;
+    s16 var_r27 = (s16)mShaftRotZ;
     if (var_r27 < 0) {
         var_r27 *= -1;
     }
@@ -181,12 +181,12 @@ int daObjYchndlr_c::Execute(Mtx** param_0) {
                 field_0x61e = 35;
             }
 
-            if (mShaftRotZ + field_0x61e > 0 && mShaftRotZ < 0) {
+            if (mShaftRotZ + field_0x61e * DELTA_TIME > 0 && mShaftRotZ < 0) {
                 Z2GetAudioMgr()->seStart(Z2SE_OBJ_CHANDLV5_SWING, &mChandelierCenter, field_0x61e,
                                          0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
             }
 
-            mShaftRotZ += field_0x61e;
+            mShaftRotZ += field_0x61e * DELTA_TIME;
 
             if (mShaftRotZ >= field_0xc90 * 4750.0f) {
                 field_0x620 = 0;
@@ -198,19 +198,19 @@ int daObjYchndlr_c::Execute(Mtx** param_0) {
                 field_0x61e = -35;
             }
 
-            if (mShaftRotZ + field_0x61e < 0 && mShaftRotZ > 0) {
+            if (mShaftRotZ + field_0x61e * DELTA_TIME < 0 && mShaftRotZ > 0) {
                 Z2GetAudioMgr()->seStart(Z2SE_OBJ_CHANDLV5_SWING, &mChandelierCenter, -field_0x61e,
                                          0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
             }
 
-            mShaftRotZ += field_0x61e;
+            mShaftRotZ += field_0x61e * DELTA_TIME;
 
             if (mShaftRotZ <= field_0xc90 * -4750.0f) {
                 field_0x620 = 1;
             }
         }
 
-        field_0xc90 *= 0.9985f;
+        field_0xc90 *= powf(0.9985f, DELTA_TIME);
     }
 
     setMtx();

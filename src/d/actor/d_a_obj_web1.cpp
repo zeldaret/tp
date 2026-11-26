@@ -53,12 +53,12 @@ static void ride_call_back(dBgW* i_bgw, fopAc_ac_c* i_this, fopAc_ac_c* i_actor)
 
 static void action(obj_web1_class* i_this) {
     if (i_this->mReboundTimer != 0) {
-        if (i_this->mReboundTimer == 60 || i_this->mReboundTimer == 40 ||
-            i_this->mReboundTimer == 20) {
+        if (reachedThisTick(i_this->mReboundTimer, 60) || reachedThisTick(i_this->mReboundTimer, 40) ||
+            reachedThisTick(i_this->mReboundTimer, 20)) {
             fopAcM_seStart(i_this, Z2SE_OBJ_WEB_BOUND_S, 0);
         }
 
-        i_this->mReboundTimer--;
+        i_this->mReboundTimer = countDown(i_this->mReboundTimer);
     }
 
     switch (i_this->mActionMode) {
@@ -87,7 +87,7 @@ static void action(obj_web1_class* i_this) {
     }
 
     i_this->scale.y = i_this->field_0x5b0 +
-                       i_this->mReboundTimer * cM_ssin(i_this->mReboundTimer * 0xF00) * 0.02f;
+                       i_this->mReboundTimer * cM_ssin((s16)(int)(i_this->mReboundTimer * 0xF00)) * 0.02f;
     if (i_this->scale.y < 0.1f) {
         i_this->scale.y = 0.1f;
     }
@@ -112,29 +112,29 @@ static void action(obj_web1_class* i_this) {
         }
         target *= 1.0f - fvar6;
 
-        i_this->field_0x5aa--;
+        i_this->field_0x5aa = countDown(i_this->field_0x5aa);
     }
 
     cLib_addCalc2(&i_this->field_0x5b0, target, 0.5f, 0.5f);
 }
 
 static int daObj_Web1_Execute(obj_web1_class* i_this) {
-    i_this->field_0x59c++;
+    i_this->field_0x59c += DELTA_TIME;
 
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x5a2[i] != 0) {
-            i_this->field_0x5a2[i]--;
+            i_this->field_0x5a2[i] = countDown(i_this->field_0x5a2[i]);
         }
     }
 
     if (i_this->mHitTimer != 0) {
-        i_this->mHitTimer--;
+        i_this->mHitTimer = countDown(i_this->mHitTimer);
     }
 
     i_this->mZ2SoundObj.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));
 
     if (i_this->mDeleteTimer != 0) {
-        if (i_this->mDeleteTimer == 1) {
+        if (passedThisTick(i_this->mDeleteTimer, 1)) {
             cXyz scale;
             scale.x = i_this->scale.x;
             scale.y = i_this->scale.x;
@@ -146,12 +146,12 @@ static int daObj_Web1_Execute(obj_web1_class* i_this) {
 
         fopAcM_seStartLevel(i_this, Z2SE_OBJ_WEB_BURN, 0);
 
-        if (i_this->mDeleteTimer == 35) {
+        if (i_this->mDeleteTimer >= 35) {
             dComIfGs_onSwitch(fopAcM_GetParam(i_this) >> 0x18, fopAcM_GetRoomNo(i_this));
             fopAcM_delete(i_this);
         }
 
-        i_this->mDeleteTimer++;
+        i_this->mDeleteTimer += DELTA_TIME;
     } else {
         action(i_this);
     }

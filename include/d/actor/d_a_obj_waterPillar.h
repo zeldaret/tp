@@ -92,7 +92,7 @@ private:
     /* 0xAE0 */ f32 mCurrentHeight;
     /* 0xAE4 */ cM3dGCpsS mCapsuleSource;
     /* 0xB00 */ u8 mAction;
-    /* 0xB02 */ u16 mWaitFrames;
+    /* 0xB02 */ f32 mWaitFrames;
     /* 0xB04 */ f32 mTargetSpeed;
     /* 0xB08 */ u8 mSwitchNo;
     /* 0xB09 */ u8 mType;
@@ -101,7 +101,7 @@ private:
     /* 0xB14 */ f32 mMaxHeight;
     /* 0xB18 */ f32 mTargetHeightStalactiteOffset;
     /* 0xB1C */ f32 mRelativeWaterHeight;
-    /* 0xB20 */ u32 mVOscAngleStep;
+    /* 0xB20 */ f32 mVOscAngleStep;
     /* 0xB24 */ cXyz mVOscVOffset;
     /* 0xB30 */ f32 mVOscAngleQuantum;
     /* 0xB34 */ f32 mVOscAmplitude;

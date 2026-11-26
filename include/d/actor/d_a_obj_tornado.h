@@ -36,7 +36,7 @@ private:
     /* 0x6E8 */ cM3dGCpsS mWindCps;
     /* 0x704 */ f32 mNowLength;
     /* 0x708 */ Mtx mMtx;
-    /* 0x738 */ s16 mTimer;
+    /* 0x738 */ f32 mTimer;
     /* 0x73C */ f32 mTargetLength;
     /* 0x740 */ WIND_INFLUENCE mWindInfluence;
     /* 0x76C */ f32 mWindPower;

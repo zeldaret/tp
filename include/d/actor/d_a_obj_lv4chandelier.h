@@ -62,7 +62,7 @@ private:
     /* 0x23D8 */ fopAc_ac_c* field_0x23d8[8];
     /* 0x23F8 */ fopAc_ac_c* field_0x23f8[8];
     /* 0x2418 */ int field_0x2418;
-    /* 0x241C */ int field_0x241c;
+    /* 0x241C */ f32 field_0x241c;
     /* 0x2420 */ f32 field_0x2420;
     /* 0x2424 */ int mShadowId;
     /* 0x2428 */ dBgS_ObjGndChk mGndChk;

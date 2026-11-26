@@ -275,8 +275,8 @@ public:
     /* 0x120C */ JUtility::TColor field_0x120c;
     /* 0x1210 */ float field_0x1210;
     /* 0x1214 */ float field_0x1214;
-    /* 0x1218 */ s16 field_0x1218;
-    /* 0x121A */ s16 field_0x121a;
+    /* 0x1218 */ f32 field_0x1218;
+    /* 0x121A */ f32 field_0x121a;
     /* 0x121C */ u8 mRegionTextureReadNum[8];
     /* 0x1224 */ u8 mSpotNum;
     /* 0x1225 */ u8 mStageDataNum;

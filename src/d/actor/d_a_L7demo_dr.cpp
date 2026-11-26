@@ -190,7 +190,7 @@ void daDr_c::bridge_destroy() {
             mDemoCamCenter.set(field_0x618.x, field_0x618.y, field_0x618.z);
             mDemoCamEye.set(-4600.0f + hREG_F(4), 80.0f + hREG_F(5), -12450.0f + hREG_F(6));
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
-        } else if (156.0f == mpModelMorf->getFrame()) {
+        } else if (mpModelMorf->checkFrame(156.0f)) {
             cXyz sp5C;
             daObjLv7Brg_c* brg = (daObjLv7Brg_c*)fopAcM_SearchByName(fpcNm_Obj_Lv7Bridge_e);
             if (brg != NULL) {
@@ -236,10 +236,10 @@ void daDr_c::bridge_destroy2() {
         field_0x65a = 0;
         field_0x654++;
     } else if (field_0x654 != -1) {
-        if (field_0x65a < 28) {
-            field_0x65a++;
-        } else if (field_0x65a == 28) {
-            field_0x65a++;
+        if (field_0x65a < 28.0f) {
+            field_0x65a += DELTA_TIME;
+        } else if (field_0x65a < 29.0f) {
+            field_0x65a = 29.0f;
             dComIfGp_getVibration().StopQuake(0x1F);
         }
 
@@ -260,7 +260,7 @@ void daDr_c::bridge_destroy2() {
 
 int daDr_c::execute() {
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
     }
 
     action();
@@ -269,7 +269,7 @@ int daDr_c::execute() {
         return 1;
     }
 
-    if (mpModelMorf->getFrame() == 115.0f || mpModelMorf->getFrame() == 147.0f) {
+    if (mpModelMorf->checkFrame(115.0f) || mpModelMorf->checkFrame(147.0f)) {
         mSound.startCreatureSound(Z2SE_EN_DR_WING, 0, -1);
     }
 

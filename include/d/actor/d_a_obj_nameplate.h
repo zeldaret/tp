@@ -66,10 +66,10 @@ private:
     /* 0x728 */ dMsgFlow_c mMsgFlow;
     /* 0x774 */ s16 mShowMessage;
     /* 0x776 */ s16 mMessageFlowId;
-    /* 0x778 */ s16 field_0x778;
+    /* 0x778 */ f32 field_0x778;
     /* 0x77A */ s16 field_0x77A;
-    /* 0x77C */ s16 field_0x77C;
-    /* 0x77E */ s16 field_0x77E;
+    /* 0x77C */ f32 field_0x77C;
+    /* 0x77E */ f32 field_0x77E;
 };
 
 STATIC_ASSERT(sizeof(daObjNameplate_c) == 0x780);

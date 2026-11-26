@@ -27,7 +27,7 @@ public:
     daObjHBombkoya_c() : dEvLib_callback_c(this) {}
 
     int create1st();
-    bool setParticle(u16*, int, PSetTbl*, int, int);
+    bool setParticle(u16*, int, PSetTbl*, int, f32);
     virtual ~daObjHBombkoya_c() {}
 
     virtual int CreateHeap();
@@ -44,7 +44,7 @@ private:
     /* 0x5B8 */ Mtx mBgMtx;
     /* 0x5E8 */ Mtx mMtx;
     /* 0x618 */ J3DModel* mpModel;
-    /* 0x61C */ int mTimer;
+    /* 0x61C */ f32 mTimer;
     /* 0x620 */ bool mActive;
     /* 0x624 */ u32 mEmitterKeys[9];
     /* 0x648 */ dCcD_Stts mStts;

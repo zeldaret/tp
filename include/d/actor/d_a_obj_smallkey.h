@@ -85,7 +85,7 @@ public:
     /* 0x92C */ fpc_ProcID mItemId;
     /* 0x930 */ int field_0x930;
     /* 0x934 */ u8 mStatus;
-    /* 0x935 */ u8 mSwOnTimer;
+    /* 0x935 */ f32 mSwOnTimer;
     /* 0x936 */ u8 field_0x936;
     /* 0x937 */ u8 mIsPrmInit;
     /* 0x938 */ s16 field_0x938;

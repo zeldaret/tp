@@ -78,7 +78,7 @@ public:
     /* 0x5A0 */ dComIfG_resLoader_c mResLoader;
     /* 0x5B0 */ J3DModel* mpModel;
     /* 0x5B4 */ action_c* mpAction;
-    /* 0x5B8 */ s16 mTiltTime;
+    /* 0x5B8 */ f32 mTiltTime;
     /* 0x5BA */ u8 mSw;
     /* 0x5BB */ u8 mType;
 };

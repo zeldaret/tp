@@ -74,7 +74,7 @@ cPhs_Step daZraFreeze_c::Create() {
         mParticleKey[0] = -1;
         mParticleKey[1] = -1;
         field_0x5cf = 0;
-        field_0x5de = cM_rndF(65536.0f);
+        field_0x5de = wrapAngle(cM_rndF(65536.0f));
     }
     return step;
 }
@@ -95,12 +95,12 @@ int daZraFreeze_c::CreateHeap() {
 
 void daZraFreeze_c::setHitodamaPrtcl() {
     cXyz pos = current.pos;
-    field_0x5dc = (u16)(field_0x5de << 1);
-    mParticleOffset.x = 8.0f * cM_ssin(field_0x5de);
+    field_0x5dc = (u16)((s16)field_0x5de << 1);
+    mParticleOffset.x = 8.0f * cM_ssin((s16)field_0x5de);
     mParticleOffset.y = 4.0f * cM_ssin(field_0x5dc);
     mParticleOffset.z = mParticleOffset.x * -cM_ssin(shape_angle.y);
     mParticleOffset.x *= cM_scos(shape_angle.y);
-    field_0x5de += 0x400;
+    field_0x5de = wrapAngle(field_0x5de + 0x400 * DELTA_TIME);
     pos.x = current.pos.x + mParticleOffset.x;
     pos.y = current.pos.y + mParticleOffset.y;
     pos.z = current.pos.z + mParticleOffset.z;

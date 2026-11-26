@@ -21,7 +21,10 @@ static int daObj_Udoor_Draw(obj_udoor_class* i_this) {
 static int daObj_Udoor_Execute(obj_udoor_class* i_this) {
     daPy_py_c* player = (daPy_py_c*)dComIfGp_getPlayer(0);
 
-    i_this->field_0x57c++;
+    i_this->field_0x57c += DELTA_TIME;
+    if (i_this->field_0x57c >= 65536.0f) {
+        i_this->field_0x57c -= 65536.0f;
+    }
     switch (i_this->field_0x567) {
         case 0:
             cLib_addCalcAngleS2(&i_this->shape_angle.y, 0, 2, 0x1000);
@@ -42,7 +45,7 @@ static int daObj_Udoor_Execute(obj_udoor_class* i_this) {
         i_this->field_0x57c = 0;
     }
     
-    i_this->current.angle.y = i_this->field_0x580 * cM_ssin(i_this->field_0x57c * 9000);
+    i_this->current.angle.y = i_this->field_0x580 * cM_ssin((s16)(int)(i_this->field_0x57c * 9000));
 
     cLib_addCalc0(&i_this->field_0x580, 0.05f, 50.0f);
 

@@ -48,14 +48,14 @@ public:
     /* 0x5B4 */ f32 field_0x5b4;
     /* 0x5B8 */ u8 field_0x5b8;
     /* 0x5B9 */ u8 mTimer;
-    /* 0x5BA */ u8 field_0x5ba;
+    /* 0x5BA */ f32 field_0x5ba;
     /* 0x5BB */ u8 mModelType;
     /* 0x5BC */ u8 mIsSwitch;
     /* 0x5BD */ u8 mColorR;
     /* 0x5BE */ u8 mColorG;
     /* 0x5BF */ u8 mColorB;
     /* 0x5C0 */ f32 field_0x5c0;
-    /* 0x5C4 */ u8 field_0x5c4;
+    /* 0x5C4 */ f32 field_0x5c4;
     /* 0x5C5 */ u8 field_0x5c5;
 };
 

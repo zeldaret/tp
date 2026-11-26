@@ -274,12 +274,12 @@ void daObjSwLight_c::modeSwOnWait() {
         u8 tmp2 = field_0xae6;
         if (cLib_checkBit<u8>(tmp2, 2)) {
             if (field_0xae1 <= 60) {
-                field_0xae1++;
+                field_0xae1 += DELTA_TIME;
             }
 
             if (field_0xae1 < 5) {
                 field_0xadc = 0.0f;
-            } else if (field_0xae1 == 5) {
+            } else if (passedThisTick(field_0xae1, 5.0f)) {
 #if DEBUG
                 field_0xadc = l_HIO.mLightMaxRadius * 0.25f;
 #else
@@ -293,17 +293,17 @@ void daObjSwLight_c::modeSwOnWait() {
                 field_0xadc = 500.0f * ((field_0xae1 - 5) * 0.25f / 45.0f + 0.25f);
 #endif
 
-            } else if (field_0xae1 == 50) {
+            } else if (field_0xae1 < 60) {
 #if DEBUG
                 field_0xadc = l_HIO.mLightMaxRadius;
 #else
                 field_0xadc = 500.0f;
 #endif
-            } else if (field_0xae1 == 60) {
+            } else {
                 init_modeSwOffWait();
             }
         } else {
-            cLib_calcTimer(&field_0xae1);
+            field_0xae1 = countDown(field_0xae1);
         }
     }
 }
@@ -362,7 +362,7 @@ void daObjSwLight_c::modeSwOffWait() {
 
     } else {
         if (!cLib_checkBit<u8>(field_0xae6, (u8)1) && !cLib_checkBit<u8>(field_0xae6, 2) &&
-            !cLib_calcTimer(&field_0xae4) &&
+            (field_0xae4 = countDown(field_0xae4)) == 0.0f &&
 #if DEBUG
             cLib_chaseF(&field_0xadc, 0.0f, l_HIO.mLightMaxRadius * 0.05f))
         {

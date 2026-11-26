@@ -38,7 +38,7 @@ public:
     u8 getNextSceneNo() { return fopAcM_GetParamBit(this, 0, 8); }
 
     /* 0x568 */ request_of_phase_process_class mPhase;
-    /* 0x570 */ u8 mTimer;
+    /* 0x570 */ f32 mTimer;
     /* 0x571 */ u8 mAction;
     /* 0x572 */ u8 mMapToolID;
     /* 0x574 */ s16 mEventID;

@@ -597,11 +597,11 @@ int daPeru_c::talk(int param_0) {
                         setAction(&daPeru_c::wait, 0);
                     }
                 } else {
-                    field_0xe68--;
-                    if (field_0xe68 <= 0) {
+                    field_0xe68 -= DELTA_TIME;
+                    if (field_0xe68 <= 0.0f) {
                         dComIfGp_event_reset();
                         setAction(&daPeru_c::wait, 0);
-                    } else if (field_0xe68 == 45) {
+                    } else if (reachedThisTick(field_0xe68, 45.0f)) {
                         mMotionSeqMngr.setNo(3, -1.0f, 0, 0);
                         mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
                     }
@@ -720,7 +720,7 @@ int daPeru_c::sniff(int param_0) {
             setAction(&daPeru_c::wait, 0);
             return 1;
         }
-        if (mpMorf[0]->getFrame() == 23.0f) {
+        if (mpMorf[0]->getFrame() >= 23.0f && mpMorf[0]->getFrame() < 23.0f + DELTA_TIME) {
             mSound.startCreatureVoice(Z2SE_GZ_NE_KNKN, -1);
         }
         break;
@@ -820,7 +820,7 @@ int daPeru_c::demo_walk_circle(int param_0) {
             setAction(&daPeru_c::wait, 0);
             return 1;
         }
-        field_0xe6e -= 0x155;
+        field_0xe6e -= (s16)(0x155 * DELTA_TIME);
         break;
     }
     case MODE_INVALID:
@@ -1051,7 +1051,7 @@ int daPeru_c::_cutAppear_Main(int const& param_1) {
     }
     case 40:
         if (getCnt() >= 0) {
-            if (!decCnt()) {
+            if (!decCnt(DELTA_TIME)) {
                 break;
             }
             initTalk(mFlowNodeNo, NULL);
@@ -1065,7 +1065,7 @@ int daPeru_c::_cutAppear_Main(int const& param_1) {
         }
         break;
     case 50:
-        if (decCnt()) {
+        if (decCnt(DELTA_TIME)) {
             mJntAnm.lookNone(0);
         }
         rv = (this->*(mActionFunc))(0);
@@ -1087,7 +1087,7 @@ int daPeru_c::_cutAppear_Main(int const& param_1) {
         }
         break;
     case 110: {
-        if (decCnt()) {
+        if (decCnt(DELTA_TIME)) {
             rv = 1;
         }
         break;
@@ -1103,7 +1103,7 @@ int daPeru_c::_cutAppear_Main(int const& param_1) {
         }
         break;
     case 140:
-        if (decCnt()) {
+        if (decCnt(DELTA_TIME)) {
             rv = 1;
             break;
         }

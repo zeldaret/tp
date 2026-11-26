@@ -64,7 +64,7 @@ private:
     /* 0x944 */ cXyz field_0x944;
     /* 0x950 */ cXyz field_0x950;
     /* 0x95C */ cM3dGCpsS field_0x95c;
-    /* 0x978 */ u16 mActionTimer;
+    /* 0x978 */ f32 mActionTimer;
     /* 0x97A */ u16 field_0x97a;
     /* 0x97C */ s16 field_0x97c;
     /* 0x97E */ bool mInitAngles;
@@ -81,7 +81,7 @@ private:
     /* 0x9BC */ Z2SoundObjSimple mSoundObj;
     /* 0x9DC */ cXyz mSoundPos;
     /* 0x9E8 */ s8 mSoundDir;
-    /* 0x9E9 */ u8 mFirePipeTimer;
+    /* 0x9E9 */ f32 mFirePipeTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjFPillar2_c) == 0x9ec);

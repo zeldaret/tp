@@ -612,15 +612,15 @@ void dMenuMapCommon_c::blinkMove(s16 param_1) {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        mBlinkTimer++;
+        mBlinkTimer += DELTA_TIME;
         if (mBlinkTimer >= param_1) {
-            S16_SUB(mBlinkTimer, param_1 + 15);
+            mBlinkTimer -= param_1 + 15;
         }
     }
 
     f32 timer = mBlinkTimer;
 #if PLATFORM_PC
-    timer -= 1.0f - cr::interp::drawAlpha();
+    timer -= (1.0f - cr::interp::drawAlpha()) * DELTA_TIME;
     if (timer < -15.0f) {
         timer += param_1 + 15;
     }
@@ -651,7 +651,7 @@ void dMenuMapCommon_c::moveLightDropAnime() {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        mLightDropFlashTimer++;
+        mLightDropFlashTimer += DELTA_TIME;
         if (mLightDropFlashTimer >= flash_frame_num) {
             mLightDropFlashTimer -= flash_frame_num;
         }
@@ -667,7 +667,7 @@ void dMenuMapCommon_c::moveLightDropAnime() {
     _c7c = flash_start_scale + fVar7 * (flash_end_scale - flash_start_scale);
 
 #if PLATFORM_PC
-    f32 timer = mLightDropFlashTimer - (1.0f - cr::interp::drawAlpha());
+    f32 timer = mLightDropFlashTimer - (1.0f - cr::interp::drawAlpha()) * DELTA_TIME;
     if (timer < 0.0f) {
         timer += flash_frame_num;
     }

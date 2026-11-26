@@ -314,9 +314,9 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             mBck.setPlayMode(J3DFrameCtrl::EMode_NONE);
 
             if (current.angle.x < 0x19EB) {
-                mRotAmount += 100;
+                mRotAmount += 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (f32)mRotAmount * -0.1f;
+                mRotAmount = (s16)(mRotAmount * -0.1f);
                 current.angle.x = 0x1A4F;
 
                 if (mMode != MODE_FRONT_WAIT && mMode != MODE_FRONT_RIDE && mMode == MODE_BACK_RIDE)
@@ -335,9 +335,9 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             mBck.setPlayMode(J3DFrameCtrl::EMode_RESET);
 
             if (current.angle.x > -0x19EB) {
-                mRotAmount -= 100;
+                mRotAmount -= 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (f32)mRotAmount * -0.1f;
+                mRotAmount = (s16)(mRotAmount * -0.1f);
                 current.angle.x = -0x1A4F;
 
                 if (mMode == MODE_FRONT_WAIT) {
@@ -348,16 +348,16 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             }
         }
 
-        current.angle.x += mRotAmount;
+        current.angle.x += (s16)(mRotAmount * DELTA_TIME);
     } else {
         if (fopAcM_isSwitch(this, getSwNo())) {
             mBck.setPlaySpeed(1.0f);
             mBck.setPlayMode(J3DFrameCtrl::EMode_NONE);
 
             if (current.angle.x < 0x19EB) {
-                mRotAmount += 100;
+                mRotAmount += 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (f32)mRotAmount * -0.1f;
+                mRotAmount = (s16)(mRotAmount * -0.1f);
                 current.angle.x = 0x1A4F;
 
                 if (mMode == MODE_BACK_RIDE) {
@@ -375,9 +375,9 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             mBck.setPlayMode(J3DFrameCtrl::EMode_RESET);
 
             if (current.angle.x > -0x19EB) {
-                mRotAmount -= 100;
+                mRotAmount -= 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (f32)mRotAmount * -0.1f;
+                mRotAmount = (s16)(mRotAmount * -0.1f);
                 current.angle.x = -0x1A4F;
 
                 if (mMode == MODE_FRONT_WAIT) {
@@ -388,7 +388,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             }
         }
 
-        current.angle.x += mRotAmount;
+        current.angle.x += (s16)(mRotAmount * DELTA_TIME);
     }
 
     if (mMode == MODE_FRONT_RIDE) {
@@ -406,7 +406,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
                 ball->current.pos = mInBallPos;
             } else if (!cM3d_IsZero(var_f31)) {
                 spAC /= var_f31;
-                spAC *= 10.0f;
+                spAC *= 10.0f * DELTA_TIME;
                 ball->current.pos += spAC;
                 ball->old.pos = ball->current.pos;
             }
@@ -417,7 +417,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
 
     if (mMode == MODE_INIT_ROT) {
         cM3d_IsZero(field_0x63c);
-        field_0x63c += 1.0f;
+        field_0x63c += DELTA_TIME;
         if (field_0x63c >= 10.0f) {
             field_0x63c = 10.0f;
         }
@@ -428,7 +428,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
         spB8 = mBasePos - ball->current.pos;
 
         f32 var_f30 = spB8.abs();
-        if (var_f30 <= field_0x63c) {
+        if (var_f30 <= field_0x63c * DELTA_TIME) {
             ball->current.pos = mBasePos;
 
             if (mTrayID != fpcM_ERROR_PROCESS_ID_e) {
@@ -444,14 +444,14 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             }
         } else if (!cM3d_IsZero(var_f30)) {
             spB8 /= var_f30;
-            spB8 *= field_0x63c;
+            spB8 *= field_0x63c * DELTA_TIME;
             ball->current.pos += spB8;
             ball->old.pos = ball->current.pos;
         }
     }
 
     if (mMode == MODE_SEND_BALL) {
-        field_0x63c += 1.0f;
+        field_0x63c += DELTA_TIME;
         if (field_0x63c >= 10.0f) {
             field_0x63c = 10.0f;
         }
@@ -462,7 +462,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
         spC4 = mInBallPos - ball->current.pos;
 
         f32 var_f29 = spC4.abs();
-        if (var_f29 <= field_0x63c) {
+        if (var_f29 <= field_0x63c * DELTA_TIME) {
             ball->current.pos = mInBallPos;
 
             Z2GetAudioMgr()->seStart(Z2SE_OBJ_IRONTRAY_BALL, &mBasePos, 0, 0, 1.0f, 1.0f, -1.0f,
@@ -471,7 +471,7 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             fopAcM_SearchByID(mBallID)->current.pos = mInBallPos;
         } else if (!cM3d_IsZero(var_f29)) {
             spC4 /= var_f29;
-            spC4 *= field_0x63c;
+            spC4 *= field_0x63c * DELTA_TIME;
             ball->current.pos += spC4;
             ball->old.pos = ball->current.pos;
         }

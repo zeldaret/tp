@@ -10,6 +10,7 @@
 #include "d/d_s_play.h"
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
+#include <cmath>
 
 enum Kbota_00_RES_File_ID {
     /* BMDR */
@@ -423,17 +424,50 @@ int daObjSwpush::Act_c::jnodeCB(J3DJoint* i_joint, int param_2) {
     return 1;
 }
 
+static void stepSpring(f32& pos, f32& speed, f32 target, f32 spring, f32 resist) {
+    if (DELTA_TIME == 1.0f) {
+        speed -= (pos - target) * spring;
+        speed -= speed * resist;
+        pos += speed;
+        return;
+    }
+
+    f32 offset = pos - target;
+    f32 keep = 1.0f - resist;
+    f32 posFromPos = 1.0f - keep * spring;
+    f32 speedFromPos = -keep * spring;
+    f32 half = (posFromPos + keep) * 0.5f;
+    f32 swing = keep - half * half;
+
+    if (swing <= 0.0f) {
+        speed -= offset * spring * DELTA_TIME;
+        speed -= speed * resist * DELTA_TIME;
+        pos += speed * DELTA_TIME;
+        return;
+    }
+
+    f32 rate = std::sqrt(swing);
+    f32 angle = std::atan2(rate, half) * DELTA_TIME;
+    f32 scale = std::pow(keep, DELTA_TIME * 0.5f);
+    f32 cosPart = scale * std::cos(angle);
+    f32 sinPart = scale * std::sin(angle) / rate;
+    f32 newOffset = cosPart * offset + sinPart * ((posFromPos - half) * offset + keep * speed);
+    speed = cosPart * speed + sinPart * (speedFromPos * offset + (keep - half) * speed);
+    pos = target + newOffset;
+}
+
 void daObjSwpush::Act_c::calc_top_pos() {
     f32 fVar1 = attr().draw_resist;
-    mSpeed -= (mCurHFrac - mTargetHFrac) * attr().draw_spring;
-    mSpeed -= mSpeed * fVar1;
-    mCurHFrac += mSpeed;
+    stepSpring(mCurHFrac, mSpeed, mTargetHFrac, attr().draw_spring, fVar1);
     field_0x5d8 = (1.0f - mCurHFrac) * -35.5f;
     field_0x5d8 = cLib_minMaxLimit(field_0x5d8, -36.5f, 1.0f);
 
-    if (field_0x5e0 > 0) {
-        if (--field_0x5e0 == 0) {
+    if (field_0x5e0 > 0.0f) {
+        if (field_0x5e0 <= 1.0f) {
+            field_0x5e0 = 0.0f;
             field_0x5dc = field_0x5e4;
+        } else {
+            field_0x5e0 -= DELTA_TIME;
         }
     }
 
@@ -456,8 +490,8 @@ void daObjSwpush::Act_c::top_bg_aim_req(f32 param_1, s16 param_2) {
 }
 
 void daObjSwpush::Act_c::set_push_flag() {
-    if (mVibTimer != 0) {
-        mVibTimer--;
+    if (mVibTimer != 0.0f) {
+        mVibTimer = countDown(mVibTimer);
     }
 
     if (mMiniPushFlg) {
@@ -467,11 +501,15 @@ void daObjSwpush::Act_c::set_push_flag() {
             } else {
                 mMiniPushTimer = attr().able_push_time_any;
             }
-        } else if (--mMiniPushTimer <= 0) {
-            mMiniPushFlg = false;
+        } else {
+            mMiniPushTimer = countDown(mMiniPushTimer);
+            if (mMiniPushTimer <= 0.0f) {
+                mMiniPushFlg = false;
+            }
         }
     } else if (mRidingMode != 0) {
-        if (++mMiniPushTimer >= attr().able_push_time_any) {
+        mMiniPushTimer += DELTA_TIME;
+        if (mMiniPushTimer >= attr().able_push_time_any) {
             mMiniPushFlg = true;
         }
     } else {
@@ -481,11 +519,15 @@ void daObjSwpush::Act_c::set_push_flag() {
     if (mPushFlg) {
         if (mHeavyRiding) {
             mPushTimer = attr().able_push_time_heavy;
-        } else if (--mPushTimer <= 0) {
-            mPushFlg = false;
+        } else {
+            mPushTimer = countDown(mPushTimer);
+            if (mPushTimer <= 0.0f) {
+                mPushFlg = false;
+            }
         }
     } else if (mHeavyRiding) {
-        if (++mPushTimer >= attr().able_push_time_heavy) {
+        mPushTimer += DELTA_TIME;
+        if (mPushTimer >= attr().able_push_time_heavy) {
             mPushFlg = true;
         }
     } else {
@@ -518,20 +560,20 @@ void daObjSwpush::Act_c::mode_upper() {
         }
     }
 
-    if (prm_get_couple() != 0 && nr_ride_people(field_0x5f2) == 1 && nr_ride_people(field_0x5f3) != 1 && mDebounceTimer <= 0) {
+    if (prm_get_couple() != 0 && nr_ride_people(field_0x5f2) == 1 && nr_ride_people(field_0x5f3) != 1 && mDebounceTimer <= 0.0f) {
         mSpeed = attr().draw_pypcon_acc * 2.0f;
-        mDebounceTimer = 30;
+        mDebounceTimer = 30.0f;
         bVar1 = true;
-    } else if (mDebounceTimer > 0) {
-        mDebounceTimer--;
+    } else if (mDebounceTimer > 0.0f) {
+        mDebounceTimer = countDown(mDebounceTimer);
     }
 
-    if (!cLib_checkBit(attr().flags, FLAG_REQ_HEAVY) && mDebounceTimer <= 0 && mRidingMode && !mPrevRiding) {
+    if (!cLib_checkBit(attr().flags, FLAG_REQ_HEAVY) && mDebounceTimer <= 0.0f && mRidingMode && !mPrevRiding) {
         mSpeed = attr().draw_pypcon_acc;
-        mDebounceTimer = 30;
+        mDebounceTimer = 30.0f;
         bVar1 = true;
-    } else if (mDebounceTimer > 0) {
-        mDebounceTimer--;
+    } else if (mDebounceTimer > 0.0f) {
+        mDebounceTimer = countDown(mDebounceTimer);
     }
 
     bool is_sw = is_switch();
@@ -696,9 +738,9 @@ void daObjSwpush::Act_c::demo_runPause_init() {
 
 void daObjSwpush::Act_c::demo_runPause() {
     daPy_getPlayerActorClass()->onWolfEyeKeep();
-    mPauseTimer--;
+    mPauseTimer = countDown(mPauseTimer);
 
-    if (mPauseTimer <= 0) {
+    if (mPauseTimer <= 0.0f) {
         dComIfGp_event_reset();
         demo_non_init();
     }

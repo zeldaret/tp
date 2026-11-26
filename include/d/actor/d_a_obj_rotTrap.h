@@ -48,6 +48,7 @@ private:
     /* 0x05B4 */ dCcD_Stts mCcStts;
     /* 0x05F0 */ dCcD_Cyl mCcCyl[14];
     /* 0x1738 */ dBgW* mpBgW2;
+    f32 mRotRem;
 };
 
 STATIC_ASSERT(sizeof(daRotTrap_c) == 0x173c);

@@ -63,8 +63,8 @@ private:
     /* 0x5c9 */ u8 field_0x5c9;
     /* 0x5cc */ dCcD_Stts mColliderStts;
     /* 0x608 */ dCcD_Cyl mCylCollider;
-    /* 0x744 */ u8 mWaitTime;
-    /* 0x748 */ u32 field_0x748;
+    /* 0x744 */ f32 mWaitTime;
+    /* 0x748 */ f32 field_0x748;
     /* 0x74c */ f32 field_0x74c;
     /* 0x750 */ s16 field_0x750;
     /* 0x752 */ s16 field_0x752;

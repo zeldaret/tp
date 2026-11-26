@@ -83,8 +83,8 @@ private:
     /* 0x5FC */ f32 field_0x5fc;
     /* 0x600 */ int mStaffId;
     /* 0x604 */ u8 field_0x604;
-    /* 0x605 */ u8 field_0x605;
-    /* 0x606 */ u8 mTimer;
+    /* 0x605 */ f32 field_0x605;
+    /* 0x606 */ f32 mTimer;
     /* 0x608 */ cXyz mSePos;
     /* 0x614 */ fpc_ProcID mKeyHoleId;
     /* 0x618 */ u8 mPhase;

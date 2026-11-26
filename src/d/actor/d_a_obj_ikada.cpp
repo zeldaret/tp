@@ -153,21 +153,21 @@ int daObjIkada_c::Execute(Mtx** mtx) {
     }
 
     #if DEBUG
-    field_0x5c4 = field_0x5c4 + (((TREG_S(1) + 0x350) + (HREG_F(1) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9));
+    field_0x5c4 = wrapAngle(field_0x5c4 + (((TREG_S(1) + 0x350) + (HREG_F(1) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #else
-    field_0x5c4 = field_0x5c4 + (((HREG_F(1) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9);
+    field_0x5c4 = wrapAngle(field_0x5c4 + ((((HREG_F(1) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #endif
 
     #if DEBUG
-    field_0x5c6 = field_0x5c6 + (((TREG_S(2) + 0x350) + (HREG_F(2) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9));
+    field_0x5c6 = wrapAngle(field_0x5c6 + (((TREG_S(2) + 0x350) + (HREG_F(2) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #else
-    field_0x5c6 = field_0x5c6 + (((HREG_F(2) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9);
+    field_0x5c6 = wrapAngle(field_0x5c6 + ((((HREG_F(2) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #endif
     
-    cLib_addCalc(&current.pos.y, field_0x5d0 + (posY + field_0x5a4 * 11.0f + ((HREG_F(4) + 5.0f) * cM_ssin(field_0x5c6 + oREG_S(3) + field_0x5d4))),
+    cLib_addCalc(&current.pos.y, field_0x5d0 + (posY + field_0x5a4 * 11.0f + ((HREG_F(4) + 5.0f) * cM_ssin((s16)field_0x5c6 + oREG_S(3) + field_0x5d4))),
                  0.1f, 15.0f, 0.1f);
-    cLib_addCalcAngleS(&shape_angle.x, field_0x5c8.x + (nREG_F(0) + 1.0f) * field_0x5ac * cM_ssin(oREG_S(1) + 0x2000 + field_0x5c4 + field_0x5d4), 2, 0x100, 1);
-    cLib_addCalcAngleS(&shape_angle.z, field_0x5c8.z + (nREG_F(1) + 1.0f) * field_0x5ac * cM_ssin(field_0x5c6 + oREG_S(2) + field_0x5d4), 2, 0x100, 1);
+    cLib_addCalcAngleS(&shape_angle.x, field_0x5c8.x + (nREG_F(0) + 1.0f) * field_0x5ac * cM_ssin(oREG_S(1) + 0x2000 + (s16)field_0x5c4 + field_0x5d4), 2, 0x100, 1);
+    cLib_addCalcAngleS(&shape_angle.z, field_0x5c8.z + (nREG_F(1) + 1.0f) * field_0x5ac * cM_ssin((s16)field_0x5c6 + oREG_S(2) + field_0x5d4), 2, 0x100, 1);
 
     if (field_0x5d6 == 0) {
         cLib_addCalcAngleS(&field_0x5c8.x, 0, 2, 0x100, 1);

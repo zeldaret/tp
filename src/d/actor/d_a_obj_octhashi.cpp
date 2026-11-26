@@ -135,9 +135,11 @@ void daObjOCTHASHI_c::HakaiMotion2() {
     cXyz cStack_20(7.0f, 7.0f, 7.0f);
     csXyz cStack_28(0, 0, 0);
     for (int idx = 0; idx < mPieceNum; ++idx) {
-        field_0x660[idx] += field_0x690[idx];
-        field_0x600[idx].y += gravity;
-        field_0x5a0[idx] += field_0x600[idx];
+        field_0x660[idx].x += (s16)(field_0x690[idx].x * DELTA_TIME);
+        field_0x660[idx].y += (s16)(field_0x690[idx].y * DELTA_TIME);
+        field_0x660[idx].z += (s16)(field_0x690[idx].z * DELTA_TIME);
+        field_0x600[idx].y += gravity * DELTA_TIME;
+        field_0x5a0[idx] += field_0x600[idx] * DELTA_TIME;
         if (field_0x5a0[idx].y < field_0x6d0) {
             if (field_0x6c0[idx] == 0) {
                 dComIfGp_particle_set(0x8c6e, &field_0x5a0[idx], &tevStr, &cStack_28, &cStack_20);
@@ -236,10 +238,7 @@ void daObjOCTHASHI_c::SphAction2() {
 void daObjOCTHASHI_c::Action() {
     switch (field_0x6cb) {
         case 0:
-            field_0x6e8 -= 1;
-            if (field_0x6e8 <= 0) {
-                field_0x6e8 = 0;
-            }
+            field_0x6e8 = countDown(field_0x6e8);
             if (field_0x6e8 == 0) {
                 mCyl.OnTgSetBit();
             } else {

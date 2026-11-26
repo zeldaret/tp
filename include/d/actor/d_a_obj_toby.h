@@ -15,9 +15,9 @@ public:
     /* 0x30 */ f32 mScale;
     /* 0x34 */ s8 field_0x34;
     /* 0x36 */ s16 field_0x36;
-    /* 0x38 */ u8 field_0x38;
+    /* 0x38 */ f32 field_0x38;
     /* 0x39 */ s8 field_0x39;
-    /* 0x3A */ s8 field_0x3a;
+    /* 0x3A */ f32 field_0x3a;
     /* 0x3C */ int field_0x3c;
     /* 0x40 */ Mtx mMtx;
     /* 0x70 */ dBgW* mBgW;
@@ -53,7 +53,7 @@ public:
     /* 0x058C */ yuka_s mYukas[200];
     /* 0x634C */ int mYukaNum;
     /* 0x6350 */ s16 field_0x6350;
-    /* 0x6352 */ s16 field_0x6352;
+    /* 0x6352 */ f32 field_0x6352;
     /* 0x6354 */ cXyz field_0x6354;
     /* 0x6360 */ cXyz field_0x6360;
     /* 0x636C */ f32 field_0x636c;

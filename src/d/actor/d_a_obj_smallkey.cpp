@@ -280,7 +280,7 @@ int daKey_c::actionWait() {
     if (mAcch.ChkGroundHit()) {
         cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);
 
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
         if (speedF < 1.0f) {
             speedF = 0.0f;
         }
@@ -300,7 +300,7 @@ int daKey_c::actionWait() {
     }
 
     if (field_0x936 == 0) {
-        shape_angle.x += 4000;
+        shape_angle.x += (s16)(4000 * DELTA_TIME);
     } else {
         shape_angle.x = 0;
     }
@@ -373,7 +373,7 @@ int daKey_c::actionInitSwOnWait() {
 }
 
 int daKey_c::actionSwOnWait() {
-    if (fopAcM_isSwitch(this, getSwNo()) && cLib_calcTimer<u8>(&mSwOnTimer) == 0) {
+    if (fopAcM_isSwitch(this, getSwNo()) && (mSwOnTimer = countDown(mSwOnTimer)) == 0.0f) {
         show();
         actionWaitInit();
     }

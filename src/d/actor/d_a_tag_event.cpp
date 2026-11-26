@@ -260,7 +260,7 @@ int daTag_Event_c::actionHunt2() {
         setActio(ACTION_WAIT);
     } else if (arrivalTerms() && daTag_getBk(field_0x573) == NULL) {
         if (mHunt2Timer > 0) {
-            mHunt2Timer--;
+            mHunt2Timer = countDown(mHunt2Timer);
         } else {
             setActio(ACTION_READY);
             fopAcM_orderOtherEventId(this, mEventIdx, getEventNo(), 0xFFFF, 0, 1);

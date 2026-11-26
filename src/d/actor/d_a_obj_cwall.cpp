@@ -388,7 +388,7 @@ void daObjCwall_c::chain_control() {
         }
         field_0xee8[i] = dVar10;
         f32 dVar9 = nextPos->y;
-        nextPos->y += field_0xee8[i];
+        nextPos->y += field_0xee8[i] * DELTA_TIME;
         cXyz acStack_80(*nextPos);
         acStack_80.y += 100.0f;
         field_0xf04[i] = 0;
@@ -551,21 +551,21 @@ void daObjCwall_c::initWait() {
 void daObjCwall_c::modeWait() {
     u8 bVar2;
     daPy_py_c* player = static_cast<daPy_py_c*>(daPy_getPlayerActorClass());
-    u8 dVar1 = field_0xf0e;
+    f32 dVar1 = field_0xf0e;
     if (field_0xe90 != 0) {
         bVar2 = true;
         if (player->checkBootsOrArmorHeavy() && field_0xf12 == 0) {
             bVar2 = false;
         }
         if (checkPullNow()) {
-            field_0xf0e++;
+            field_0xf0e += DELTA_TIME;
             if (field_0xf50 != 0.0f && !checkWall() && player->getBaseAnimeFrame() > 6.0f &&
                 player->getBaseAnimeFrame() < 8.0f && field_0xf0e > 8)
             {
                 initWalk();
             }
         } else {
-            if (bVar2 && cLib_calcTimer(&field_0xf10) == 0 && field_0xf0d != 0) {
+            if (bVar2 && (field_0xf10 = countDown(field_0xf10)) == 0.0f && field_0xf0d != 0) {
                 field_0xf59 = field_0xf0d;
                 initClose();
             }
@@ -577,7 +577,7 @@ void daObjCwall_c::modeWait() {
             initClose();
         }
     }
-    if (field_0xf0d == 9 || dVar1 == field_0xf0e) {
+    if (field_0xf0d == 9 || (DELTA_TIME > 0.0f && dVar1 == field_0xf0e)) {
         field_0xf0e = 0;
     }
 }
@@ -592,16 +592,16 @@ void daObjCwall_c::initWalk() {
 void daObjCwall_c::modeWalk() {
     s16 bVar1 = 13;
     f32 dVar7 = 75.0f;
-    cLib_calcTimer(&field_0xf14);
+    field_0xf14 = countDown(field_0xf14);
     f32 dVar6 = cM_scos(
-        field_0xf16 * (bVar1 - field_0xf14));
+        (int)(field_0xf16 * (bVar1 - field_0xf14)));
     dVar6 = (1.0f - dVar6) * 0.5f;
     cXyz local_78(0.0f, 0.0f, 1.0f);
     mDoMtx_stack_c::YrotS(home.angle.y);
     mDoMtx_stack_c::multVec(&local_78, &local_78);
     field_0xf38.x = home.pos.x + local_78.x * (dVar7 * (field_0xf0d + dVar6));
     field_0xf38.z = home.pos.z + local_78.z * (dVar7 * (field_0xf0d + dVar6));
-    speed.z = std::fabs(field_0xf38.absXZ(field_0xf44));
+    speed.z = DELTA_TIME > 0.0f ? std::fabs(field_0xf38.absXZ(field_0xf44)) / DELTA_TIME : 0.0f;
     daPy_py_c* player = daPy_getPlayerActorClass();
     s16 local_88 = player->current.angle.y + 0x7fff;
     cXyz local_84;
@@ -630,7 +630,7 @@ void daObjCwall_c::modeClose() {
     daPy_py_c* player = daPy_getPlayerActorClass();
     f32 dVar11 = field_0xf38.absXZ(home.pos);
     bool bVar6 = false;
-    u8 dVar1 = field_0xf0e;
+    f32 dVar1 = field_0xf0e;
     if (field_0xe90 != 0) {
         cXyz cStack_a4;
         cXyz cStack_b0;
@@ -651,7 +651,7 @@ void daObjCwall_c::modeClose() {
             field_0xe91 = 0;
         }
         if (field_0xe91 != 0 && checkPullNow()) {
-            field_0xf0e++;
+            field_0xf0e += DELTA_TIME;
         } else {
             field_0xf0e = 0;
         }
@@ -659,10 +659,10 @@ void daObjCwall_c::modeClose() {
             bVar6 = true;
         }
     }
-    if (dVar1 == field_0xf0e) {
+    if (DELTA_TIME > 0.0f && dVar1 == field_0xf0e) {
         field_0xf0e = 0;
     }
-    speed.z += 0.01f;
+    speed.z += 0.01f * DELTA_TIME;
     if (speed.z > 1.5f) {
         speed.z = 1.5f;
     }

@@ -380,7 +380,8 @@ void daTagTWGate_c::executeDemoFilone3() {
                                       l_zevParamTbl[mType].mRoomNo, l_zevParamTbl[mType].mLayer);
             }
 
-            if (field_0x5e1++ == 43) {
+            field_0x5e1 += DELTA_TIME;
+            if (passedThisTick(field_0x5e1, 43 + 1)) {
                 daPy_py_c* player = daPy_getPlayerActorClass();
                 cXyz pos;
                 csXyz sxyz(0, fopAcM_GetShapeAngle_p(player)->y + 0x8000, 0);
@@ -580,7 +581,8 @@ void daTagTWGate_c::executeDemoOrdin3() {
             dComIfGp_setNextStage(l_zevParamTbl[mType].mStage, l_zevParamTbl[mType].mPoint,
                                   l_zevParamTbl[mType].mRoomNo, l_zevParamTbl[mType].mLayer);
         }
-        if (field_0x5e1++ == (daPy_py_c::checkNowWolf() ? 0x2e : 0x4a)) {
+        field_0x5e1 += DELTA_TIME;
+        if (passedThisTick(field_0x5e1, (daPy_py_c::checkNowWolf() ? 0x2e : 0x4a) + 1)) {
             daPy_py_c* player = daPy_getPlayerActorClass();
             cXyz cStack_30;
             csXyz cStack_38(0, fopAcM_GetShapeAngle_p(player)->y + 0x8000, 0);
@@ -778,7 +780,8 @@ void daTagTWGate_c::executeDemoRanail3() {
             dComIfGp_setNextStage(l_zevParamTbl[mType].mStage, l_zevParamTbl[mType].mPoint,
                                   l_zevParamTbl[mType].mRoomNo, l_zevParamTbl[mType].mLayer);
         }
-        if (field_0x5e1++ == (daPy_py_c::checkNowWolf() ? 0x2e : 0x4a)) {
+        field_0x5e1 += DELTA_TIME;
+        if (passedThisTick(field_0x5e1, (daPy_py_c::checkNowWolf() ? 0x2e : 0x4a) + 1)) {
             daPy_py_c* player = daPy_getPlayerActorClass();
             cXyz cStack_30;
             csXyz cStack_38(0, fopAcM_GetShapeAngle_p(player)->y + 0x8000, 0);
@@ -968,7 +971,8 @@ void daTagTWGate_c::executeDemoHyral3() {
             dComIfGp_setNextStage(l_zevParamTbl[mType].mStage, l_zevParamTbl[mType].mPoint,
                                   l_zevParamTbl[mType].mRoomNo, l_zevParamTbl[mType].mLayer);
         }
-        if (field_0x5e1++ == 0x4a) {
+        field_0x5e1 += DELTA_TIME;
+        if (passedThisTick(field_0x5e1, 0x4a + 1)) {
             daPy_py_c* player = daPy_getPlayerActorClass();
             cXyz cStack_34;
             csXyz cStack_3c(0, fopAcM_GetShapeAngle_p(player)->y + 0x8000, 0);

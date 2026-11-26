@@ -21,7 +21,7 @@ public:
     /* 0x598 */ u8 field_0x598[0x59A - 0x598];
     /* 0x59A */ s16 timers[2];
     /* 0x59E */ s16 field_0x59e;
-    /* 0x5A0 */ s16 counter;
+    /* 0x5A0 */ f32 counter;
     /* 0x5A4 */ f32 field_0x5a4;
     /* 0x5A8 */ f32 field_0x5a8;
     /* 0x5AC */ fpc_ProcID inko_child_id;

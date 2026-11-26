@@ -47,7 +47,7 @@ private:
     /* 0x5C0 */ int field_0x5c0;
     /* 0x5C4 */ f32 field_0x5c4;
     /* 0x5C8 */ u8 field_0x5c8;
-    /* 0x5CA */ u16 mRotationIndex;
+    /* 0x5CA */ f32 mRotationIndex;
 };
 
 //STATIC_ASSERT(sizeof(daObjFuta_c) == 0x5cc);

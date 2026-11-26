@@ -31,7 +31,7 @@ private:
     /* 0x5D8 */ Mtx field_0x5d8;
     /* 0x608 */ J3DModel* mpChandlierModel;
     /* 0x60C */ J3DModel* mpShaftModels[4];
-    /* 0x61C */ s16 mShaftRotZ;
+    /* 0x61C */ f32 mShaftRotZ;
     /* 0x61E */ s16 field_0x61e;
     /* 0x620 */ u8 field_0x620;
     /* 0x624 */ dCcD_Stts mCcStts;

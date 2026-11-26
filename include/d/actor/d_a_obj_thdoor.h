@@ -54,7 +54,7 @@ public:
     /* 0x5AD */ u8 mMapToolId;
     /* 0x5AE */ s16 mEventIdx;
     /* 0x5B0 */ int mStaffId;
-    /* 0x5B4 */ u8 field_0x5b4;
+    /* 0x5B4 */ f32 field_0x5b4;
     /* 0x5B5 */ u8 field_0x5b5;
     /* 0x5B6 */ u8 field_0x5b6;
     /* 0x5B8 */ s16 field_0x5b8;

@@ -51,7 +51,7 @@ private:
     /* 0x6e0 */ int mPieceNum;
     /* 0x6e4 */ u32 field_0x6e4;
 public:
-    /* 0x6e8 */ s16 field_0x6e8;
+    /* 0x6e8 */ f32 field_0x6e8;
     /* 0x6ec */ Z2Creature mSound;
 private:
     /* 0x077c */ u8 field_0x77c[4];

@@ -57,7 +57,7 @@ private:
     /* 0xAF0 */ u8 mType;
     /* 0xAF1 */ u8 mRopeSegmentNum;
     /* 0xAF2 */ u8 mMode;
-    /* 0xAF3 */ s8 mFallTimer;
+    /* 0xAF3 */ f32 mFallTimer;
     /* 0xAF4 */ u8 field_0xaf4;
     /* 0xAF5 */ u8 mHideRope;
     /* 0xAF8 */ f32 field_0xaf8;
@@ -66,7 +66,7 @@ private:
     /* 0xB08 */ u8 field_0xb08[2];
     /* 0xB0C */ cXyz mStopPos;
     /* 0xB18 */ s16 field_0xb18;
-    /* 0xB1A */ s16 field_0xb1a;
+    /* 0xB1A */ f32 field_0xb1a;
     /* 0xB1C */ Mtx mMtx;
     /* 0xB4C */ Z2SoundObjSimple mSound;
 };

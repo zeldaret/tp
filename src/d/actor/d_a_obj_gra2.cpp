@@ -1075,9 +1075,9 @@ void daObj_GrA_c::setMtx(int param_1) {
         cXyz sp30(l_centerOfst.x, l_centerOfst.y, l_centerOfst.z);
         mDoMtx_stack_c::transS(0.0f, 0.0f, 0.0f);
         mDoMtx_stack_c::ZXYrotM(field_0x91a);
-        sp30.x += aTrembleTrans[field_0x10a0 % 15].x;
-        sp30.y += aTrembleTrans[field_0x10a0 % 15].y;
-        sp30.z += aTrembleTrans[field_0x10a0 % 15].z;
+        sp30.x += aTrembleTrans[(int)field_0x10a0 % 15].x;
+        sp30.y += aTrembleTrans[(int)field_0x10a0 % 15].y;
+        sp30.z += aTrembleTrans[(int)field_0x10a0 % 15].z;
         mDoMtx_stack_c::transM(sp30);
         mDoMtx_stack_c::multVecZero(&sp30);
         mDoMtx_stack_c::transS(current.pos.x + sp30.x, current.pos.y + sp30.y, current.pos.z + sp30.z);
@@ -1092,7 +1092,7 @@ void daObj_GrA_c::setMtx(int param_1) {
         cXyz sp48;
         mDoMtx_stack_c::transS(0.0f, 0.0f, 0.0f);
         mDoMtx_stack_c::ZXYrotM(field_0x91a);
-        mDoMtx_stack_c::transM(aTrembleTrans[field_0x10a0 % 15].x, aTrembleTrans[field_0x10a0 % 15].y, aTrembleTrans[field_0x10a0 % 15].z);
+        mDoMtx_stack_c::transM(aTrembleTrans[(int)field_0x10a0 % 15].x, aTrembleTrans[(int)field_0x10a0 % 15].y, aTrembleTrans[(int)field_0x10a0 % 15].z);
         mDoMtx_stack_c::multVecZero(&sp48);
         mDoMtx_stack_c::transS(current.pos.x + sp48.x, current.pos.y + sp48.y, current.pos.z + sp48.z);
     } else {

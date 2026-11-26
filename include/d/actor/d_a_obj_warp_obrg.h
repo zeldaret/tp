@@ -69,9 +69,9 @@ public:
     /* 0x636 */ u16 mMsgID;
     /* 0x638 */ u8 mPrmInit;
     /* 0x639 */ u8 field_0x639;
-    /* 0x63A */ u8 field_0x63a;
+    /* 0x63A */ f32 field_0x63a;
     /* 0x63B */ u8 mAction;
-    /* 0x63C */ u8 mTimer;
+    /* 0x63C */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjWarpOBrg_c) == 0x640);

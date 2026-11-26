@@ -47,10 +47,11 @@ struct daTagCsw_c : public fopAc_ac_c, public request_of_phase_process_class {
     /* 0x7A4 */ dCcD_Cyl field_0x7a4;
     /* 0x8E0 */ bool mLightOn;
     /* 0x8E1 */ bool field_0x8e1;
-    /* 0x8E2 */ s16 field_0x8e2;
+    /* 0x8E2 */ f32 field_0x8e2;
     /* 0x8E4 */ int mItemNo;
     /* 0x8E8 */ cXyz field_0x8e8;
     /* 0x8F4 */ u8 field_0x8f4;
+    f32 mShakeTime;
 };
 
 #endif /* D_A_TAG_CSW_H */

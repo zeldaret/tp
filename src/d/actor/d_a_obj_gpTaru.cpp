@@ -376,7 +376,7 @@ void daGpTaru_c::mode_proc_roll() {
     f32 gnd_height = dComIfG_Bgsp().GroundCross(&gnd_chk);
 
     cXyz sp2C;
-    f32 temp_f27 = 0.1f;
+    f32 temp_f27 = powf(0.1f, DELTA_TIME);
 
     cM3dGPla tripla;
     bool var_r26 = fopAcM_gc_c::gndCheck(&sp38);
@@ -398,6 +398,9 @@ void daGpTaru_c::mode_proc_roll() {
             }
 
             cXyz sp14(speedF * cM_ssin(current.angle.y), 0.0f, speedF * cM_scos(current.angle.y));
+            if (temp_f27 > 0.0f) {
+                var_f31 *= (1.0f - temp_f27) / (9.0f * temp_f27);
+            }
             cXyz sp8(var_f31 * cM_ssin(temp_r28), 0.0f, var_f31 * cM_scos(temp_r28));
             sp14 += sp8;
             speedF = std::sqrt(SQUARE(sp14.x) + SQUARE(sp14.z));
@@ -407,7 +410,7 @@ void daGpTaru_c::mode_proc_roll() {
 
     speedF *= temp_f27;
     if (mCcStts.GetCCMoveP()->abs2XZ() > SQUARE(0.1f)) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
 
     if (mAcch.ChkGroundHit()) {
@@ -441,7 +444,7 @@ void daGpTaru_c::mode_init_exploInit() {
 void daGpTaru_c::mode_proc_exploInit() {
     if (mExploTimer != 0) {
         mDoAud_seStartLevel(Z2SE_OBJ_BOMBBARREL_IGNITION, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
-        mExploTimer--;
+        mExploTimer = countDown(mExploTimer);
     } else {
         mDoAud_seStop(Z2SE_OBJ_BOMBBARREL_IGNITION, 0);
         mode_init_explosion();
@@ -453,9 +456,12 @@ void daGpTaru_c::mode_proc_exploInit() {
 
     mSmokeEmtID = dComIfGp_particle_set(mSmokeEmtID, ID_ZI_J_ARWB_SMOKE_A, &sp18, &tevStr, NULL, &l_HIO.pre_smoke_scale, 0xFF, NULL, -1, NULL, NULL, NULL);
 
-    field_0x93c.x = field_0x938 * cM_scos(field_0x944 * 0x3000);
-    field_0x93c.z = field_0x938 * cM_ssin(field_0x944 * 0x3000);
-    field_0x944++;
+    field_0x93c.x = field_0x938 * cM_scos((int)(field_0x944 * 0x3000));
+    field_0x93c.z = field_0x938 * cM_ssin((int)(field_0x944 * 0x3000));
+    field_0x944 += DELTA_TIME;
+    if (field_0x944 >= 65536.0f) {
+        field_0x944 -= 65536.0f;
+    }
 }
 
 void daGpTaru_c::mode_init_explosion() {
@@ -501,7 +507,7 @@ void daGpTaru_c::mode_proc_sink() {
     speed.y = cLib_minMaxLimit<f32>(speed.y, -15.0f, 13.0f);
 
     if (mAcch.ChkGroundHit()) {
-        speedF *= 0.9f;
+        speedF *= powf(0.9f, DELTA_TIME);
     }
 
     if (chkWaterLineIn()) {

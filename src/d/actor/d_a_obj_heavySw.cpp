@@ -124,12 +124,12 @@ void daHeavySw_c::moveSwitch() {
             field_0x5bc = 0.0f;
         }
     }
-    f32 cos = cM_scos(field_0x5c8 * 0x3000);
+    f32 cos = cM_scos((int)(field_0x5c8 * 0x3000));
     field_0x5cc.x = field_0x5b0 * cos;
-    f32 sin = cM_ssin(field_0x5c8 * 0x3000);
+    f32 sin = cM_ssin((int)(field_0x5c8 * 0x3000));
     field_0x5cc.y = field_0x5b0 * sin;
     cLib_addCalc0(&field_0x5b0, 0.1f, 10.0f);
-    field_0x5c8++;
+    field_0x5c8 = wrapAngle(field_0x5c8 + DELTA_TIME);
 }
 
 void daHeavySw_c::init_modeWait() {
@@ -151,7 +151,7 @@ void daHeavySw_c::init_modeRide() {
 
 void daHeavySw_c::modeRide() {
     if (field_0x5c4 != 0) {
-        field_0x5c4--;
+        field_0x5c4 = countDown(field_0x5c4);
         if (field_0x5c4 == 0) {
             field_0x5b0 = l_HIO.field_0x04;
         }
@@ -181,7 +181,7 @@ void daHeavySw_c::modeMoveInit() {
         init_modeRide();
     }
     if (field_0x5c4 != 0) {
-        field_0x5c4--;
+        field_0x5c4 = countDown(field_0x5c4);
         if (field_0x5c4 == 0) {
             field_0x5b0 = l_HIO.field_0x08;
             s8 reverb = dComIfGp_getReverb(fopAcM_GetRoomNo(this));
@@ -211,7 +211,7 @@ void daHeavySw_c::modeMove() {
         init_modeRide();
     }
     if (field_0x5c4 != 0) {
-        field_0x5c4--;
+        field_0x5c4 = countDown(field_0x5c4);
     } else {
         if (field_0x7fc == 0) {
             s8 reverb = dComIfGp_getReverb(fopAcM_GetRoomNo(this));
@@ -240,7 +240,7 @@ void daHeavySw_c::init_modeMoveEnd() {
 
 void daHeavySw_c::modeMoveEnd() {
     if (field_0x5c4 != 0) {
-        field_0x5c4--;
+        field_0x5c4 = countDown(field_0x5c4);
     } else {
         BOOL is_switch = fopAcM_isSwitch(this, fopAcM_GetParam(this) & 0xff);
         if (!is_switch) {

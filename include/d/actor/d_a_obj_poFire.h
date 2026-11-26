@@ -80,7 +80,7 @@ private:
     /* 0x5AC */ cXyz unk5AC;
     /* 0x5B4 */ cXyz unk5B4;
     /* 0x5C4 */ u8 unk5C4;
-    /* 0x5C5 */ u8 mWaitTimer;
+    /* 0x5C5 */ f32 mWaitTimer;
     /* 0x5C8 */ daPoCandle_c* mpPoCandle;
     /* 0x5CC */ daTagPoFire_c* mpTagPoFire;
     /* 0x5D0 */ f32 mGroundY;

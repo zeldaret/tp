@@ -131,7 +131,7 @@ private:
     /* 0x5DE */ u8 field_0x5de;
     /* 0x5DF */ bool mIsWolf;
     /* 0x5E0 */ u8 field_0x5e0;
-    /* 0x5E1 */ u8 field_0x5e1;
+    /* 0x5E1 */ f32 field_0x5e1;
     /* 0x5E2 */ u8 mType;
 };
 

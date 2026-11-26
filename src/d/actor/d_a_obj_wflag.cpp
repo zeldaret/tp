@@ -74,13 +74,13 @@ static void tail_control(fopAc_ac_c* i_this, wf_tail_s* i_tail) {
         sp1C.x = sp28.x * pd[i - 1];
         sp1C.z = sp28.z * pd[i - 1];
 
-        sp1C.x += (speed * cM_ssin(i_tail->field_0x0 * (XREG_S(6) + 5400) + i * (XREG_S(7) + -3700))) * 0.3f;
-        sp1C.z += (speed * cM_ssin(i_tail->field_0x0 * (XREG_S(6) + 5700) + i * (XREG_S(7) + -4200))) * 0.3f;
-        sp1C.y = speed * cM_ssin(i_tail->field_0x0 * (XREG_S(6) + 4200) + i * (XREG_S(7) + -2400));
+        sp1C.x += (speed * cM_ssin((int)(i_tail->field_0x0 * (XREG_S(6) + 5400)) + i * (XREG_S(7) + -3700))) * 0.3f;
+        sp1C.z += (speed * cM_ssin((int)(i_tail->field_0x0 * (XREG_S(6) + 5700)) + i * (XREG_S(7) + -4200))) * 0.3f;
+        sp1C.y = speed * cM_ssin((int)(i_tail->field_0x0 * (XREG_S(6) + 4200)) + i * (XREG_S(7) + -2400));
 
-        var_f28 = sp1C.x + (pPos->x - pPos[-1].x);
-        var_f31 = sp1C.y + (var_f27 + (pPos[0].y - pPos[-1].y));
-        var_f30 = sp1C.z + (pPos->z - pPos[-1].z);
+        var_f28 = sp1C.x * DELTA_TIME + (pPos->x - pPos[-1].x);
+        var_f31 = (sp1C.y + var_f27) * DELTA_TIME + (pPos[0].y - pPos[-1].y);
+        var_f30 = sp1C.z * DELTA_TIME + (pPos->z - pPos[-1].z);
 
         s16 xRot = -cM_atan2s(var_f31, var_f30);
         s16 yRot = (s16)cM_atan2s(var_f28, JMAFastSqrt(SQUARE(var_f31) + SQUARE(var_f30)));
@@ -109,7 +109,7 @@ static int daObj_Wflag_Execute(obj_wflag_class* i_this) {
     fopAc_ac_c* actor = &i_this->actor;
     cXyz sp14;
 
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     for (int i = 0; i < 2; i++) {
         if (i_this->timers[i] != 0) {
@@ -128,7 +128,7 @@ static int daObj_Wflag_Execute(obj_wflag_class* i_this) {
         
         J3DModel* model = ((e_wb_class*)parent)->anm_p->getModel();
         MTXCopy(model->getAnmMtx(YREG_S(3) + 16), *calc_mtx);
-        s16 rotX = (actor->speedF * cM_ssin(i_this->counter * 5400)) * 5.0f;
+        s16 rotX = (actor->speedF * cM_ssin((int)(i_this->counter * 5400))) * 5.0f;
         cMtx_XrotM(*calc_mtx, rotX);
         i_this->pillar_model->setBaseTRMtx(*calc_mtx);
     } else {
@@ -156,7 +156,7 @@ static int daObj_Wflag_Execute(obj_wflag_class* i_this) {
         wf_tail_s* tail = &i_this->tail_s[i];
         mDoMtx_stack_c::transM(VREG_F(3) + 143.0f, VREG_F(4) + 418.0f, VREG_F(5) + 0.0f);
         mDoMtx_stack_c::multVecZero(tail->pos);
-        tail->field_0x0++;
+        tail->field_0x0 = wrapAngle(tail->field_0x0 + DELTA_TIME);
         tail_control(actor, tail);
         tail_mtxset(tail);
     }
@@ -240,7 +240,7 @@ static int daObj_Wflag_Create(fopAc_ac_c* actor) {
         }
 
         OS_REPORT("//////////////OBJ_WFLAG SET 2 !!\n");
-        i_this->counter = cM_rndF(65536.0f);
+        i_this->counter = (s16)(int)cM_rndF(65536.0f);
         daObj_Wflag_Execute(i_this);
     }
 

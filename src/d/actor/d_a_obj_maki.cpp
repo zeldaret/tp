@@ -42,8 +42,8 @@ int daObj_Maki_Draw(obj_maki_class* i_this) {
 
 int daObj_Maki_Execute(obj_maki_class* i_this) {
     for (int i = 0; i < 2; i++) {
-        if (i_this->field_0x580[i] != 0) {
-            i_this->field_0x580[i]--;
+        if (i_this->field_0x580[i] != 0.0f) {
+            i_this->field_0x580[i] = countDown(i_this->field_0x580[i]);
         }
     }
     cXyz cxyz = i_this->current.pos;
@@ -71,7 +71,7 @@ int daObj_Maki_Execute(obj_maki_class* i_this) {
             }
         }
 
-        if (i_this->field_0x580[0] == 0 && i_this->mSph.ChkAtHit() != 0) {
+        if (i_this->field_0x580[0] == 0.0f && i_this->mSph.ChkAtHit() != 0) {
             i_this->field_0x580[0] = 10;
             fopAcM_seStart(i_this, 0x800a4, 0);
         }

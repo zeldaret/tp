@@ -2416,8 +2416,8 @@ int daAlink_c::procCoGetItem() {
                 (field_0x3484 * (mProcVar3.field_0x300e * (frameCtrl_p->getFrame() - field_0x347c)));
 
             if (mProcVar4.field_0x3010 != 0 && checkWolf()) {
-                current.pos.x -= cM_ssin(current.angle.y) * 3.8888888f;
-                current.pos.z -= cM_scos(current.angle.y) * 3.8888888f;
+                current.pos.x -= cM_ssin(current.angle.y) * 3.8888888f * DELTA_TIME;
+                current.pos.z -= cM_scos(current.angle.y) * 3.8888888f * DELTA_TIME;
             }
         } else {
             shape_angle.y = current.angle.y - mProcVar3.field_0x300e;
@@ -2444,7 +2444,7 @@ int daAlink_c::procCoGetItem() {
         }
     }
 
-    field_0x3478 += 1.0f;
+    field_0x3478 += DELTA_TIME;
     if (field_0x3478 > 100.0f) {
         field_0x3478 = 100.0f;
     }
@@ -4432,7 +4432,7 @@ void daAlink_c::checkWarpStart() {
 }
 
 int daAlink_c::warpModelTexScroll() {
-    field_0x3478 += 0.15f;
+    field_0x3478 += 0.15f * DELTA_TIME;
     if (field_0x3478 >= 1.0f) {
         field_0x3478 -= 1.0f;
     }
@@ -4485,7 +4485,7 @@ int daAlink_c::procCoWarpInit(int param_0, int param_1) {
 
     if (mProcVar2.field_0x300c == 0) {
         field_0x3480 = -0.5f;
-        mProcVar0.field_0x3008 = 0;
+        mWarpStartWaitF = 0.0f;
 
         if (checkWolf()) {
             field_0x347c = 3.5f;
@@ -4545,7 +4545,7 @@ int daAlink_c::procCoWarpInit(int param_0, int param_1) {
         field_0x3484 = 1.0f;
     } else {
         field_0x347c = -0.5f;
-        mProcVar0.field_0x3008 = 45;
+        mWarpStartWaitF = 45.0f;
 
         if (checkWolf()) {
             field_0x3480 = 3.5f;
@@ -4623,8 +4623,8 @@ int daAlink_c::procCoWarp() {
     }
 
     if (mProcVar5.field_0x3012 != 0) {
-        if (mProcVar0.field_0x3008 != 0) {
-            mProcVar0.field_0x3008--;
+        if (mWarpStartWaitF > 0.0f) {
+            mWarpStartWaitF = countDown(mWarpStartWaitF);
         } else if (warpModelTexScroll()) {
             if (mProcVar2.field_0x300c != 0) {
                 if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_45_e) {

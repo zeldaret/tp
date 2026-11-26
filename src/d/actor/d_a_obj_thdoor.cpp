@@ -169,7 +169,7 @@ void daObjThDoor_c::action() {
     s16 sVar1 = field_0x608;
     set_cyl();
     cLib_addCalcAngleS(&field_0x60a, 0, 0x1e, 0x60, 0x10);
-    field_0x608 = field_0x608 + field_0x60a;
+    field_0x608 = field_0x608 + (s16)(field_0x60a * DELTA_TIME);
     if (field_0x608 > 0x4000) {
         field_0x608 = 0x4000;
         if (sVar1 == 0x4000) {
@@ -275,7 +275,8 @@ int daObjThDoor_c::demoProc() {
 
     switch (actIdx) {
     case 0:
-        if (cLib_calcTimer(&field_0x5b4)) {
+        field_0x5b4 = countDown(field_0x5b4);
+        if (field_0x5b4 != 0.0f) {
             break;
         }
         dComIfGp_evmng_cutEnd(mStaffId);

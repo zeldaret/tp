@@ -61,7 +61,7 @@ public:
 
 private:
     /* 0x92C */ fpc_ProcID mItemId;
-    /* 0x930 */ int mRotAngleCoeff;
+    /* 0x930 */ f32 mRotAngleCoeff;
     /* 0x934 */ u8 mStatus;
     /* 0x935 */ u8 field_0x935;
     /* 0x936 */ u8 field_0x936;
@@ -70,10 +70,10 @@ private:
     /* 0x944 */ csXyz field_0x944;
     /* 0x94A */ u8 field_0x94a;
     /* 0x94B */ u8 mAction;
-    /* 0x94C */ u8 field_0x94c;
+    /* 0x94C */ f32 field_0x94c;
     /* 0x94D */ u8 mEvId;
     /* 0x94E */ s16 mEventIdx;
-    /* 0x950 */ s16 field_0x950;
+    /* 0x950 */ f32 field_0x950;
     /* 0x952 */ s16 field_0x952;
     /* 0x954 */ s16 field_0x954;
 };

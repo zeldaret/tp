@@ -230,7 +230,7 @@ void daObjFan_c::action() {
         cLib_addCalcAngleS(&field_0xace, unaff_r27, 50, l_max_rotspeed[field_0xad4] * 0.02f, 10);
         
     }
-    field_0xace += field_0xacc;
+    field_0xace += (s16)(field_0xacc * DELTA_TIME);
     if (field_0xacc != 0) {
         u32 uVar5 = (field_0xacc * 127.0f) / l_max_rotspeed[field_0xad4];
         if (fopAcM_GetRoomNo(this) == 4) {

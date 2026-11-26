@@ -57,7 +57,7 @@ public:
     /* 0x586 */ s16 mShadowMode;
     /* 0x588 */ u8 field_0x588[4];
     /* 0x58C */ int mMirrorMode;
-    /* 0x590 */ int mTimer;
+    /* 0x590 */ f32 mTimer;
     /* 0x594 */ u32 mParticleKey;
     /* 0x598 */ s8 field_0x598;
     /* 0x599 */ u8 mLevel;

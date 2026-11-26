@@ -166,6 +166,7 @@ void daPropY_c::modeMoveWait() {}
 void daPropY_c::init_modeMove() {
     fopAcM_SetSpeedF(this, 0.0f);
     field_0x5c4 = 0.0f;
+    mAngleY = shape_angle.y;
     mMode = 1;
 }
 
@@ -176,7 +177,8 @@ void daPropY_c::modeMove() {
     mDoAud_seStartLevel(Z2SE_OBJ_AMI_ROLL, &current.pos, field_0x5c4, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
     if (l_HIO.rot_time_sec != 0.0f) {
-        shape_angle.y += (field_0x5b4 * field_0x5b2);
+        mAngleY = wrapAngle(mAngleY + (field_0x5b4 * field_0x5b2) * DELTA_TIME);
+        shape_angle.y = (s16)mAngleY;
     }
 }
 
@@ -189,7 +191,7 @@ void daPropY_c::modeWait() {
     if (mTimer == 0) {
         init_modeMove2();
     } else {
-        mTimer--;
+        mTimer = countDown(mTimer);
     }
 }
 

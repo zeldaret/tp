@@ -51,7 +51,7 @@ public:
     /* 0x5C0 */ Mtx field_0x5c0;
     /* 0x5F0 */ Mtx mTrayMtx;
     /* 0x620 */ J3DModel* mpTrayModel;
-    /* 0x624 */ s16 mRotAmount;
+    /* 0x624 */ f32 mRotAmount;
     /* 0x628 */ cXyz mBasePos;
     /* 0x634 */ fpc_ProcID mBallID;
     /* 0x638 */ fpc_ProcID mTrayID;

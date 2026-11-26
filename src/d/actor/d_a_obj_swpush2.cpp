@@ -378,8 +378,8 @@ void daObjSwpush2::Act_c::calc_top_pos() {
 }
 
 void daObjSwpush2::Act_c::set_push_flag() {
-    if (mShockTimer != 0) {
-        mShockTimer--;
+    if (mShockTimer != 0.0f) {
+        mShockTimer = countDown(mShockTimer);
     }
 
     if (mPushFlag) {
@@ -390,12 +390,14 @@ void daObjSwpush2::Act_c::set_push_flag() {
                 mRideTimer = attr().ride_time;
             }
         } else {
-            if (--mRideTimer <= 0) {
+            mRideTimer = countDown(mRideTimer);
+            if (mRideTimer <= 0.0f) {
                 mPushFlag = false;
             }
         }
     } else if (mRideType != 0) {
-        if (++mRideTimer >= attr().ride_time) {
+        mRideTimer += DELTA_TIME;
+        if (mRideTimer >= attr().ride_time) {
             mPushFlag = true;
         }
     } else {
@@ -405,11 +407,15 @@ void daObjSwpush2::Act_c::set_push_flag() {
     if (mHeavyPushFlag) {
         if (mIsPlayerRideHeavy) {
             mHeavyRideTimer = attr().heavy_ride_time;
-        } else if (--mHeavyRideTimer <= 0) {
-            mHeavyPushFlag = false;
+        } else {
+            mHeavyRideTimer = countDown(mHeavyRideTimer);
+            if (mHeavyRideTimer <= 0.0f) {
+                mHeavyPushFlag = false;
+            }
         }
     } else if (mIsPlayerRideHeavy) {
-        if (++mHeavyRideTimer >= attr().heavy_ride_time) {
+        mHeavyRideTimer += DELTA_TIME;
+        if (mHeavyRideTimer >= attr().heavy_ride_time) {
             mHeavyPushFlag = true;
         }
     } else {
@@ -440,11 +446,11 @@ void daObjSwpush2::Act_c::mode_upper() {
         }
     }
 
-    if (mRideType != 0 && mPrevRideType == 0 && mPauseDemoTimer <= 0) {
-        mPauseDemoTimer = 30;
+    if (mRideType != 0 && mPrevRideType == 0 && mPauseDemoTimer <= 0.0f) {
+        mPauseDemoTimer = 30.0f;
         do_pause_demo = true;
-    } else if (mPauseDemoTimer > 0) {
-        mPauseDemoTimer--;
+    } else if (mPauseDemoTimer > 0.0f) {
+        mPauseDemoTimer = countDown(mPauseDemoTimer);
     }
 
     bool is_sw = is_switch();
@@ -470,9 +476,9 @@ void daObjSwpush2::Act_c::mode_u_l_init() {
 }
 
 void daObjSwpush2::Act_c::mode_u_l() {
-    if (field_0x5f0 != 0) {
-        field_0x5f0--;
-        if (field_0x5f0 == 0) {
+    if (field_0x5f0 != 0.0f) {
+        field_0x5f0 = countDown(field_0x5f0);
+        if (field_0x5f0 == 0.0f) {
             mpRunBpk->setPlaySpeed(1.0f);
             mpRunBtk->setPlaySpeed(1.0f);
             mpRunBrk->setPlaySpeed(1.0f);
@@ -490,7 +496,7 @@ void daObjSwpush2::Act_c::mode_u_l() {
                 on_switch();
             }
 
-            if (mShockTimer != 0) {
+            if (mShockTimer != 0.0f) {
                 dComIfGp_getVibration().StartShock(VIBMODE_S_POWER4, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             }
         }
@@ -551,8 +557,8 @@ void daObjSwpush2::Act_c::demo_runPause_init(BOOL i_setRunTime) {
 }
 
 void daObjSwpush2::Act_c::demo_runPause() {
-    mDemoRunTime--;
-    if (mDemoRunTime <= 0) {
+    mDemoRunTime = countDown(mDemoRunTime);
+    if (mDemoRunTime <= 0.0f) {
         dComIfGp_event_reset();
         demo_non_init();
     }

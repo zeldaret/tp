@@ -105,10 +105,10 @@ void daObjFPillar_c::actionOff() {
     } else {
         if (daObjFPillar_prm::getSwNo(this) != 0xff) {
             if (fopAcM_isSwitch(this, daObjFPillar_prm::getSwNo(this))) {
-                mActionTimer--;
+                mActionTimer = countDown(mActionTimer);
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
 }
@@ -130,12 +130,12 @@ void daObjFPillar_c::actionOnWait() {
     } else {
         if (daObjFPillar_prm::getSwNo(this) != 0xff) {
             if (fopAcM_isSwitch(this, daObjFPillar_prm::getSwNo(this))) {
-                mActionTimer--;
+                mActionTimer = countDown(mActionTimer);
             } else {
                 actionOffInit();
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
 }
@@ -157,12 +157,12 @@ void daObjFPillar_c::actionOn() {
     } else {
         if (daObjFPillar_prm::getSwNo(this) != 0xff) {
             if (fopAcM_isSwitch(this, daObjFPillar_prm::getSwNo(this))) {
-                mActionTimer--;
+                mActionTimer = countDown(mActionTimer);
             } else {
                 target = 0.0;
             }
         } else {
-            mActionTimer--;
+            mActionTimer = countDown(mActionTimer);
         }
     }
     int reachedTarget = cLib_chaseF(&mCylScale.y, target, scale.y * 0.1f);

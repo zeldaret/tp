@@ -162,11 +162,11 @@ private:
     /* 0x74C */ int mStaffId;
     /* 0x750 */ f32 field_0x750;
     /* 0x754 */ u16 mFlags;
-    /* 0x756 */ u16 mDemoFrame;
+    /* 0x756 */ f32 mDemoFrame;
     /* 0x758 */ bool field_0x758;
     /* 0x759 */ u8 field_0x759;
-    /* 0x75A */ u16 field_0x75a;
-    /* 0x75C */ u8 mTimer;
+    /* 0x75A */ f32 field_0x75a;
+    /* 0x75C */ f32 mTimer;
     /* 0x760 */ dBgS_ObjAcch mAcch;
     /* 0x938 */ dBgS_AcchCir mAcchCir;
     /* 0x978 */ u8 mTboxNo;
@@ -184,7 +184,7 @@ private:
     /* 0x9C6 */ s16 field_0x9c6;
     /* 0x9C8 */ u8 field_0x9c8;
     /* 0x9C9 */ u8 field_0x9c9;
-    /* 0x9CA */ s16 field_0x9ca;
+    /* 0x9CA */ f32 field_0x9ca;
     /* 0x9CC */ u8 field_0x9cc;
     /* 0x9CD */ u8 mMode;
     /* 0x9D0 */ LIGHT_INFLUENCE mLight;

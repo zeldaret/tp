@@ -4955,7 +4955,7 @@ int daAlink_c::procWolfRopeSubjectivity() {
 int daAlink_c::getWolfTagJumpTime() const {
     int time;
     if (mProcID == PROC_WOLF_TAG_JUMP) {
-        time = mProcVar0.field_0x3008 + (int)((mpHIO->mWolf.mWlPoint.m.mLandingAnm.mCancelFrame -
+        time = ((int)floorf(mWolfTagJumpTimer - DELTA_TIME) + 1) + (int)((mpHIO->mWolf.mWlPoint.m.mLandingAnm.mCancelFrame -
                                                mpHIO->mWolf.mWlPoint.m.mLandingAnm.mStartFrame) /
                                               mpHIO->mWolf.mWlPoint.m.mLandingAnm.mSpeed);
     } else {
@@ -5042,6 +5042,7 @@ int daAlink_c::procWolfTagJumpInit(fopAc_ac_c* i_tag) {
     if (mProcVar0.field_0x3008 < 1) {
         mProcVar0.field_0x3008 = 1;
     }
+    mWolfTagJumpTimer = mProcVar0.field_0x3008;
 
     if (fabsf(sp8.y) < 50.0f) {
         setSpecialGravity(-(120.0f + (2.0f * (60.0f - sp8.y)) + (4.0f * JMAFastSqrt(60.0f * (60.0f - sp8.y)))) / (mProcVar0.field_0x3008 * mProcVar0.field_0x3008), maxFallSpeed, 0);
@@ -5059,6 +5060,7 @@ int daAlink_c::procWolfTagJumpInit(fopAc_ac_c* i_tag) {
 
     mProcVar2.field_0x300c = cM_atan2s(-speed.y, mNormalSpeed) >> 1;
     field_0x3478 = speed.y;
+    speed.y += gravity * (1.0f - DELTA_TIME);
     mProcVar4.field_0x3010 = 0;
     offNoResetFlg0(FLG0_UNK_40000);
     voiceStart(Z2SE_WL_V_LOCK_JUMP);
@@ -5070,10 +5072,10 @@ int daAlink_c::procWolfTagJump() {
     daTagWljump_c* tag = (daTagWljump_c*)field_0x280c.getActor();
     daPy_frameCtrl_c* framectrl = &mUnderFrameCtrl[0];
 
-    mProcVar0.field_0x3008--;
+    mWolfTagJumpTimer -= DELTA_TIME;
 
-    if (mProcVar0.field_0x3008 < 0) {
-        if (tag == NULL || tag->getLockPos() == NULL || mProcVar0.field_0x3008 < -mpHIO->mWolf.mWlPoint.m.mLockJumpStopTime) {
+    if (mWolfTagJumpTimer < 0.0f) {
+        if (tag == NULL || tag->getLockPos() == NULL || mWolfTagJumpTimer - DELTA_TIME < -(mpHIO->mWolf.mWlPoint.m.mLockJumpStopTime + 1)) {
             procWolfWaitInit();
         } else {
             if (field_0x3198 == 0) {
@@ -5103,7 +5105,13 @@ int daAlink_c::procWolfTagJump() {
 
     field_0x2f99 = 4;
 
-    if (mProcVar3.field_0x300e != 0) {
+    BOOL trackSpeedY = mProcVar3.field_0x300e != 0;
+    f32 jumpElapsed = mProcVar0.field_0x3008 - mWolfTagJumpTimer;
+    f32 pieceStart = ceilf(jumpElapsed);
+    BOOL nextPiece = pieceStart < jumpElapsed + DELTA_TIME;
+    f32 prevPieceSpeed = trackSpeedY ? cLib_minLimit(field_0x3478 + gravity, maxFallSpeed) : speed.y;
+
+    if (trackSpeedY && nextPiece) {
         speed.y = field_0x3478 + gravity;
         field_0x3478 = speed.y;
     }
@@ -5115,9 +5123,9 @@ int daAlink_c::procWolfTagJump() {
         setSingleAnimeWolfBaseSpeed(WANM_JUMP_ATTACK, 0.0f, mpHIO->mWolf.mWlAutoJump.m.mClimbAnm.mInterpolation);
     }
 
-    if (mProcVar0.field_0x3008 == 0) {
+    if (mWolfTagJumpTimer < DELTA_TIME) {
         cXyz sp14 = field_0x37c8 - current.pos;
-        if (sp14.absXZ() < (31.0f + field_0x3480)) {
+        if (sp14.absXZ() - mNormalSpeed * mWolfTagJumpTimer < (31.0f + field_0x3480)) {
             if (field_0x3198 == 0) {
                 current.pos = field_0x37c8;
             }
@@ -5153,6 +5161,20 @@ int daAlink_c::procWolfTagJump() {
             }
         } else {
             procWolfFallInit(2, mpHIO->mWolf.mWlAutoJump.m.mNormalFallInterp);
+        }
+    }
+
+    if (mWolfTagJumpTimer >= DELTA_TIME || mProcID == PROC_WOLF_FALL) {
+        if (trackSpeedY) {
+            speed.y = field_0x3478 + gravity * (1.0f - DELTA_TIME);
+        } else if (nextPiece) {
+            speed.y += gravity * (1.0f - DELTA_TIME);
+        } else {
+            speed.y -= gravity * DELTA_TIME;
+        }
+
+        if (nextPiece && pieceStart > jumpElapsed) {
+            current.pos.y += (prevPieceSpeed - cLib_minLimit(speed.y + gravity * DELTA_TIME, maxFallSpeed)) * (pieceStart - jumpElapsed);
         }
     }
 

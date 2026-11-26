@@ -36,8 +36,8 @@ private:
     /* 0x570 */ J3DModelData* mModelData;
     /* 0x574 */ daObjFchain_shape_c mShape;
     /* 0x584 */ s16 field_0x584;
-    /* 0x586 */ u16 field_0x586;
-    /* 0x588 */ s16 field_0x588;
+    /* 0x586 */ f32 field_0x586;
+    /* 0x588 */ f32 field_0x588;
     /* 0x58C */ cXyz field_0x58c[22];
     /* 0x694 */ cXyz field_0x694[22];
     /* 0x79C */ cXyz field_0x79c[22];

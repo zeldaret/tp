@@ -243,7 +243,7 @@ struct daFmtMng_c : public fopAc_ac_c {
     }
 
     void setMoveSpeed() {
-        speedF += attr().field_0x08;
+        speedF += attr().field_0x08 * DELTA_TIME;
         if (speedF > attr().field_0x04) {
             speedF = attr().field_0x04;
         }
@@ -261,8 +261,8 @@ struct daFmtMng_c : public fopAc_ac_c {
     }
 
     void setMovePos(cXyz* param_1, s16* param_2) {
-        param_1->x += speedF * cM_ssin(*param_2);
-        param_1->z += speedF * cM_scos(*param_2);
+        param_1->x += speedF * cM_ssin(*param_2) * DELTA_TIME;
+        param_1->z += speedF * cM_scos(*param_2) * DELTA_TIME;
     }
 
     void correctFormation() {

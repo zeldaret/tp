@@ -361,26 +361,26 @@ int daObjSwChain_c::execute() {
             case 6:
                 if (mOutNum > field_0xa69) {
 #if DEBUG
-                    chains_p->field_0x34 += cStack_8c * l_HIO.mReturnSpeedHigh;
+                    chains_p->field_0x34 += cStack_8c * (l_HIO.mReturnSpeedHigh * DELTA_TIME);
 #else
-                    chains_p->field_0x34 += cStack_8c * 30.0f;
+                    chains_p->field_0x34 += cStack_8c * (30.0f * DELTA_TIME);
 #endif
                     // mistake?
                     field_0xa6b = 1;
                     field_0xa6b = 1;
                 } else {
 #if DEBUG
-                    chains_p->field_0x34 += cStack_8c * l_HIO.mReturnSpeedLow;
+                    chains_p->field_0x34 += cStack_8c * (l_HIO.mReturnSpeedLow * DELTA_TIME);
 #else
-                    chains_p->field_0x34 += cStack_8c * 15.0f;
+                    chains_p->field_0x34 += cStack_8c * (15.0f * DELTA_TIME);
 #endif
                 }
                 break;
             default:
 #if DEBUG
-                chains_p->field_0x34 += cStack_8c * l_HIO.mReturnSpeed;
+                chains_p->field_0x34 += cStack_8c * (l_HIO.mReturnSpeed * DELTA_TIME);
 #else
-                chains_p->field_0x34 += cStack_8c * 2.0f;
+                chains_p->field_0x34 += cStack_8c * (2.0f * DELTA_TIME);
 #endif
             }
         }
@@ -491,7 +491,7 @@ void daObjSwChain_c::chain_control() {
         pcVar2 = &chains_p1->field_0x34;
         chains_p1->field_0x48 = field_0xa94;
         fVar2 = chains_p1->field_0x34.y;
-        chains_p1->field_0x34.y += chains_p1->field_0x48;
+        chains_p1->field_0x34.y += chains_p1->field_0x48 * DELTA_TIME;
         cXyz pos(*pcVar2);
         pos.y += 100.0f;
         chains_p1->field_0x4c = 0;
@@ -572,7 +572,7 @@ void daObjSwChain_c::chain_control() {
         }
 
         chains_p1->field_0x34 = *pcVar2;
-        fVar1 = std::fabs(chains_p1->field_0x48);
+        fVar1 = std::fabs(chains_p1->field_0x48 * DELTA_TIME);
         fVar2 = std::fabs(fVar2 - pcVar2->y);
         if (fVar2 < fVar1) {
             chains_p1->field_0x48 = 0.0f;
@@ -891,20 +891,20 @@ void daObjSwChain_c::chain_count_control() {
             #endif
             )
         ) {
-            field_0xa68++;
+            field_0xa68 += DELTA_TIME;
             if (field_0xa68 > KREG_S(7) + 15 && player->getBaseAnimeFrame() > 6.0f && player->getBaseAnimeFrame() < 8.0f) {
                 if (field_0xa67 < mChainNum) {
                     field_0xa67 += KREG_S(8) + 1;
                 }
 
-                field_0xa68 = 0;
+                field_0xa68 = 0.0f;
             }
         } else {
             if (pow != 0.0f && std::fabs(player->getSpeedF()) < 10.0f) {
                 field_0xa9c = 1;
             }
 
-            field_0xa68 = 0;
+            field_0xa68 = 0.0f;
         }
     } else if (mOutNum == mChainNum) {
         chain_s* topChain_p = &mChains[getTopChainNo()];
@@ -924,7 +924,7 @@ void daObjSwChain_c::chain_count_control() {
             #endif
             )
         ) {
-            field_0xa68++;
+            field_0xa68 += DELTA_TIME;
             
             if (getSwbit() != 0xFF) {
                 if (!fopAcM_isSwitch(this, getSwbit()) && field_0xa68 > 
@@ -950,8 +950,8 @@ void daObjSwChain_c::chain_count_control() {
                     }
                 }
             }
-        } else if (field_0xa6d != 0 && !daPy_py_c::checkNowWolf()) {
-            if (cLib_calcTimer<u8>(&field_0xa6d) == 0) {
+        } else if (field_0xa6d != 0.0f && !daPy_py_c::checkNowWolf()) {
+            if ((field_0xa6d = countDown(field_0xa6d)) == 0.0f) {
                 fopAcM_onSwitch(this, getSwbit());
                 dComIfGp_getVibration().StartShock(4, 31, cXyz(0.0f, 1.0f, 0.0f));
                 
@@ -961,8 +961,8 @@ void daObjSwChain_c::chain_count_control() {
                 }
             }
         } else {
-            field_0xa68 = 0;
-            field_0xa6d = 0;
+            field_0xa68 = 0.0f;
+            field_0xa6d = 0.0f;
             if (fopAcM_GetRoomNo(this) == 4 || fopAcM_GetRoomNo(this) == 6) {
                 fopAcM_offSwitch(this, getSwbit());
             }

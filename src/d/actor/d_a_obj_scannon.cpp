@@ -641,16 +641,16 @@ void daSCannon_c::demoInitFinish() {
 
 void daSCannon_c::demoExeFinish() {
     exeEmtRt(mHeadJointNo, ARRAY_SIZE(mpEmtSmk), mpEmtSmk);
-    mDemoFinishTimer++;
+    mDemoFinishTimer += DELTA_TIME;
 
-    if (mDemoFinishTimer == 15) {
+    if (passedThisTick(mDemoFinishTimer, 15.0f)) {
         mDoAud_seStart(Z2SE_AL_V_CANON_JUMP, NULL, 0, 0);
         initEmtLine();
     } else if (mDemoFinishTimer > 15) {
         exeEmtLine();
     }
 
-    if (mBck.isStop() && cLib_calcTimer<int>(&mTimer) == 0) {
+    if (mBck.isStop() && (mTimer = countDown(mTimer)) == 0.0f) {
         dComIfGp_evmng_cutEnd(mStaffId);
         changeScene();
     }
@@ -674,14 +674,14 @@ void daSCannon_c::demoInitWarpEndWait() {
 }
 
 void daSCannon_c::demoExeWarpEndWait() {
-    if (mTimer == 35) {
+    if (reachedThisTick(mTimer, 35.0f)) {
         initEmtRt(mCrashJointNo, ARRAY_SIZE(mpEmtApp), APP_PARTICLE_NAME, mpEmtApp);
         fopAcM_seStartCurrent(this, Z2SE_OBJ_TCANNON_WARP_OUT, 0);
     } else if (mTimer < 35) {
         exeEmtRt(mCrashJointNo, ARRAY_SIZE(mpEmtApp), mpEmtApp);
     }
 
-    if (cLib_calcTimer<int>(&mTimer) == 0) {
+    if ((mTimer = countDown(mTimer)) == 0.0f) {
         dComIfGp_evmng_cutEnd(mStaffId);
     }
 

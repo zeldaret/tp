@@ -76,6 +76,9 @@ static void ride_call_back(dBgW* i_bgw, fopAc_ac_c* i_bgActor, fopAc_ac_c* i_rid
     br_p->field_0x706 = 2;
 
     sp74 = sp8C - sp98;
+    if (DELTA_TIME > 0.0f) {
+        sp74 /= DELTA_TIME;
+    }
 
     f32 var_f31 = var_f30 * (sp74.abs() * 0.3f);
     if (var_f31 > 20.0f) {
@@ -92,7 +95,7 @@ static void ride_call_back(dBgW* i_bgw, fopAc_ac_c* i_bgActor, fopAc_ac_c* i_rid
     }
 
     if (a_this->field_0xaee4 <= var_f31) {
-        a_this->field_0xaee4 += 0.5f;
+        a_this->field_0xaee4 += 0.5f * DELTA_TIME;
     }
 }
 
@@ -364,8 +367,8 @@ static void control1(obj_brg_class* i_this, br_s* i_part) {
     
     i_part++;
 
-    i_this->field_0xaf22 += i_this->field_0xaf26;
-    i_this->field_0xaf24 += i_this->field_0xaf28;
+    i_this->field_0xaf22 += (s16)(i_this->field_0xaf26 * DELTA_TIME);
+    i_this->field_0xaf24 += (s16)(i_this->field_0xaf28 * DELTA_TIME);
 
     s16 var_r27;
     if (i_this->field_0xb1ea > 10) {
@@ -492,10 +495,12 @@ static void cut_control1(obj_brg_class* i_this, br_s* i_part) {
     }
 
     sp7C.z = i_this->field_0xaedc * 50.0f;
+    sp94 *= DELTA_TIME;
+    spA0 *= DELTA_TIME;
 
     f32 var_f31, var_f30, var_f29, var_f28;
     for (int i = 1; i < i_this->field_0xaed0; i++, i_part++) {
-        var_f29 = i_part->field_0x0b0.y + i_part->field_0x0ec;
+        var_f29 = i_part->field_0x0b0.y + i_part->field_0x0ec * DELTA_TIME;
         if (var_f29 < i_part->field_0x0dc + 30.0f) {
             var_f29 = i_part->field_0x0dc + 30.0f;
             i_part->field_0x707++;
@@ -553,9 +558,11 @@ static void cut_control2(obj_brg_class* i_this, br_s* i_part) {
     }
 
     sp7C.z = i_this->field_0xaedc * 50.0f;
+    sp94 *= DELTA_TIME;
+    spA0 *= DELTA_TIME;
 
     for (int i = 0; i < (i_this->field_0xb1ea - 1) - i_this->field_0xaed0; i++, i_part--) {
-        f32 var_f29 = i_part->field_0x0b0.y + i_part->field_0x0ec;
+        f32 var_f29 = i_part->field_0x0b0.y + i_part->field_0x0ec * DELTA_TIME;
         if (var_f29 < i_part->field_0x0dc + 30.0f) {
             var_f29 = i_part->field_0x0dc + 30.0f;
             i_part->field_0x707++;
@@ -594,7 +601,7 @@ static void himo_cut_control1(obj_brg_class* i_this, cXyz* param_1, f32 param_2)
 
     sp74.x = 0.0f;
     sp74.y = 0.0f;
-    sp74.z = i_this->field_0xaf30 * (3.0f + NREG_F(7));
+    sp74.z = i_this->field_0xaf30 * (3.0f + NREG_F(7)) * DELTA_TIME;
     cMtx_YrotS(*calc_mtx, wy);
     MtxPosition(&sp74, &sp8C);
 
@@ -605,13 +612,13 @@ static void himo_cut_control1(obj_brg_class* i_this, cXyz* param_1, f32 param_2)
     int i, temp_r27 = (intptr_t) ++param_1;
     f32 var_f31, var_f30, var_f29, var_f28, var_f27;
     for (i = 1; i < 5; i++, param_1++) {
-        var_f28 = i_this->field_0xaf30 * cM_ssin( (i_this->field_0xaf20 * 6000) + (NREG_S(3) - 10000) * (temp_r27 + i) )
-                                       * (NREG_F(11) + 7.0f);
-        var_f27 = i_this->field_0xaf30 * cM_ssin( (i_this->field_0xaf20 * 6000) + (NREG_S(4) - 12000) * (temp_r27 + i) )
-                                       * (NREG_F(11) + 7.0f);
+        var_f28 = i_this->field_0xaf30 * cM_ssin( (int)(i_this->field_0xaf20 * 6000.0f) + (NREG_S(3) - 10000) * (temp_r27 + i) )
+                                       * (NREG_F(11) + 7.0f) * DELTA_TIME;
+        var_f27 = i_this->field_0xaf30 * cM_ssin( (int)(i_this->field_0xaf20 * 6000.0f) + (NREG_S(4) - 12000) * (temp_r27 + i) )
+                                       * (NREG_F(11) + 7.0f) * DELTA_TIME;
 
         var_f31 = var_f28 + (sp8C.x + (param_1->x - param_1[-1].x));
-        var_f29 = (param_1->y - param_1[-1].y) - 10.0f;
+        var_f29 = (param_1->y - param_1[-1].y) - 10.0f * DELTA_TIME;
         var_f30 = var_f27 + (sp8C.z + (param_1->z - param_1[-1].z));
 
         s16 sp92, sp94;
@@ -676,7 +683,13 @@ static void obj_brg_move(obj_brg_class* i_this) {
         i_this->field_0xaf1c = 3;
         /* fallthrough */
     case 3: {
-        ANGLE_ADD(i_this->field_0xaf1e, 3000);
+        ANGLE_ADD(i_this->field_0xaf1e, (s16)(3000 * DELTA_TIME));
+
+        cXyz prevPos[24];
+        for (i = 0; i < i_this->field_0xb1ea; i++) {
+            prevPos[i] = i_this->mBr[i].field_0x0b0;
+        }
+
         part->field_0x0b0 = a_this->home.pos;
 
         if ((i_this->mType & 1) == 1) {
@@ -696,6 +709,23 @@ static void obj_brg_move(obj_brg_class* i_this) {
         }
 
         control2(i_this, part);
+
+        if (i_this->mSettled && DELTA_TIME < 1.0f) {
+            for (i = 0; i < i_this->field_0xb1ea; i++) {
+                cXyz* solvedPos = &i_this->mBr[i].field_0x0b0;
+                *solvedPos = prevPos[i] + (*solvedPos - prevPos[i]) * DELTA_TIME;
+            }
+
+            for (i = 1; i < i_this->field_0xb1ea; i++) {
+                br_s* blendPart = &i_this->mBr[i];
+                f32 dx = blendPart[-1].field_0x0b0.x - blendPart->field_0x0b0.x;
+                f32 dy = blendPart[-1].field_0x0b0.y - blendPart->field_0x0b0.y;
+                f32 dz = blendPart[-1].field_0x0b0.z - blendPart->field_0x0b0.z;
+                blendPart->field_0x0d4.y = cM_atan2s(dx, dz);
+                blendPart->field_0x0d4.x = -cM_atan2s(dy, JMAFastSqrt(dx * dx + dz * dz));
+            }
+        }
+
         control3(i_this, part);
 
         spE8 = a_this->home.pos - part->field_0x0b0;
@@ -745,7 +775,7 @@ static void obj_brg_move(obj_brg_class* i_this) {
                         if (dComIfGp_event_runCheck()) {
                             i_this->field_0xaed4 = 0;
                         } else {
-                            i_this->field_0xaed4 += 2;
+                            i_this->field_0xaed4 += 2.0f * DELTA_TIME;
                         }
 
                         if (i_this->field_0xaed4 > 100) {
@@ -768,19 +798,17 @@ static void obj_brg_move(obj_brg_class* i_this) {
             }
 
             if ((part->field_0x708 & 4) != 0 && (part->field_0x0fe[0] != 0 || part->field_0x0fe[1] != 0)) {
-                var_f26 = (f32)(part->field_0x0fe[0] | part->field_0x0fe[1]) * 150.0f;
+                var_f26 = (f32)((s32)part->field_0x0fe[0] | (s32)part->field_0x0fe[1]) * 150.0f;
                 var_f31 = var_f26 * cM_ssin(i_this->field_0xaf1e * 4);
                 for (j = -5; j <= 5; j++) {
                     if (i + j >= 0 && i + j < i_this->field_0xb1ea) {
-                        my_tgt = var_f31 * ita_z_p[j + 5] * part[j].field_0x0e0;
+                        my_tgt = var_f31 * ita_z_p[j + 5] * part[j].field_0x0e0 * DELTA_TIME;
                         part[j].field_0x0f6 += my_tgt;
                     }
                 }
             }
 
-            if (part->field_0x706 != 0) {
-                part->field_0x706--;
-            }
+            part->field_0x706 = countDown(part->field_0x706);
 
             part->field_0x0f2 = 0;
             part->field_0x0d4.z = part->field_0x0f4 + part->field_0x0f6;
@@ -802,9 +830,7 @@ static void obj_brg_move(obj_brg_class* i_this) {
             cLib_addCalc0(&part->field_0x0e8, 1.0f, 5.0f);
         }
 
-        if (i_this->field_0xaed4 != 0) {
-            i_this->field_0xaed4--;
-        }
+        i_this->field_0xaed4 = countDown(i_this->field_0xaed4);
 
         i_this->field_0xaef0 = i_this->field_0xaee0;
         i_this->field_0xaee8 = i_this->field_0xaee0;
@@ -842,7 +868,7 @@ static void obj_brg_move(obj_brg_class* i_this) {
             i_this->field_0xaf2c--;
         }
 
-        i_this->field_0xaf1e += 4000;
+        i_this->field_0xaf1e += (s16)(4000 * DELTA_TIME);
         part->field_0x0b0 = a_this->home.pos;
 
         cut_control1(i_this, part);
@@ -873,7 +899,7 @@ static void obj_brg_move(obj_brg_class* i_this) {
         }
 
         cLib_addCalc0(&i_this->field_0xaef4, 0.05f, 80.0f);
-        ANGLE_ADD(i_this->field_0xaf2e, 4500);
+        ANGLE_ADD(i_this->field_0xaf2e, (s16)(4500 * DELTA_TIME));
 
         if (i_this->field_0xb1ec) {
             spDC = i_this->mEndPos;
@@ -888,9 +914,7 @@ static void obj_brg_move(obj_brg_class* i_this) {
                 i_this->mCyl[idx].SetR(60.0f);
                 dComIfG_Ccsp()->Set(&i_this->mCyl[idx]);
 
-                if (i_this->field_0xb1f2[idx] != 0) {
-                    i_this->field_0xb1f2[idx]--;
-                }
+                i_this->field_0xb1f2[idx] = countDown(i_this->field_0xb1f2[idx]);
 
                 if (i_this->field_0xb1f2[idx] == 0 && i_this->mCyl[idx].ChkTgHit()) {
                     i_this->field_0xb1f2[idx] = 10;
@@ -924,9 +948,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
     camera_class* camera = (camera_class*) dComIfGp_getCamera(0);
     spC4 = a_this->current.pos - camera->view.lookat.eye;
 
-    if (i_this->field_0xb1ef != 0) {
-        i_this->field_0xb1ef--;
-    }
+    i_this->field_0xb1ef = countDown(i_this->field_0xb1ef);
 
     f32 sp1BC;
     if (i_this->field_0xb1ed == 2) {
@@ -964,7 +986,10 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
 
     cLib_addCalc2(&i_this->field_0xaf30, sp1C0, 0.1f, 0.03f);
     wy = cM_atan2s(spF4.x, spF4.z);
-    i_this->field_0xaf20++;
+    i_this->field_0xaf20 += DELTA_TIME;
+    if (i_this->field_0xaf20 >= 65536.0f) {
+        i_this->field_0xaf20 -= 65536.0f;
+    }
 
     obj_brg_move(i_this);
 
@@ -1171,7 +1196,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
             part->mCyl[0].SetC(sp124);
 
             if (part->field_0x0fa != 0) {
-                part->field_0x0fa--;
+                part->field_0x0fa = countDown(part->field_0x0fa);
 
                 if (part->field_0xc != NULL) {
                     mDoMtx_stack_c::transS(part->field_0x074[1].x, part->field_0x074[1].y + 100.0f, part->field_0x074[1].z);
@@ -1209,7 +1234,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
             part->mCyl[1].SetC(sp124);
 
             if (part->field_0x0fc != 0) {
-                part->field_0x0fc--;
+                part->field_0x0fc = countDown(part->field_0x0fc);
 
                 if (part->field_0x10 != NULL) {
                     mDoMtx_stack_c::transS(part->field_0x050[1].x, part->field_0x050[1].y + 100.0f, part->field_0x050[1].z);
@@ -1244,9 +1269,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
         }
 
         for (int j = 0; j < 2; j++) {
-            if (part->field_0x0fe[j] != 0) {
-                part->field_0x0fe[j]--;
-            }
+            part->field_0x0fe[j] = countDown(part->field_0x0fe[j]);
         }
 
         cMtx_YrotM(*calc_mtx, part->field_0x0f0);
@@ -1271,7 +1294,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
             spC4.y = 0.0f;
             s16 dbg_0xa = (i_this->field_0xb1e9 * 1500);
             spC4.z = i_this->field_0xaf30;
-            spC4.z = spC4.z * (cM_ssin(dbg_0xa + (i_this->field_0xaf20 * 1400)) * 2.0f + 5.0f) * 0.15f;
+            spC4.z = spC4.z * (cM_ssin(dbg_0xa + (int)(i_this->field_0xaf20 * 1400.0f)) * 2.0f + 5.0f) * 0.15f;
 
             cMtx_YrotS(*calc_mtx, wy);
             MtxPosition(&spC4, &sp148);
@@ -1802,6 +1825,7 @@ static int daObj_Brg_Create(fopAc_ac_c* i_this) {
             }
         }
 
+        a_this->mSettled = false;
         for (iter = 0; iter < sp60; iter++) {
             if (iter == 5 && sp78) {
                 if (a_this->field_0xb1ec != 0) {
@@ -1819,6 +1843,7 @@ static int daObj_Brg_Create(fopAc_ac_c* i_this) {
 
             daObj_Brg_Execute(a_this);
         }
+        a_this->mSettled = true;
     }
 
     return phase_state;

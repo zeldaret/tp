@@ -101,7 +101,7 @@ void daCoachFire_c::setCcSphere() {
 int daCoachFire_c::execute() {
     daNpcCoach_c* coach = (daNpcCoach_c*)fpcM_SearchByID(parentActorID);
     if (noHitTimer > 0) {
-        noHitTimer = noHitTimer - 1;
+        noHitTimer = countDown(noHitTimer);
     }
     if (mSph.ChkTgHit() && noHitTimer == 0) {
         if (coach != NULL) {

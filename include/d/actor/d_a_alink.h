@@ -4185,7 +4185,7 @@ public:
     /* 0x02FBB */ u8 mGndPolyAtt0;
     /* 0x02FBC */ u8 field_0x2fbc;
     /* 0x02FBD */ u8 mGndPolyAtt1;
-    /* 0x02FBE */ u8 field_0x2fbe;
+    /* 0x02FBE */ f32 field_0x2fbe;
     /* 0x02FBF */ u8 mClothesChangeWaitTimer;
     /* 0x02FC0 */ u8 field_0x2fc0;
     /* 0x02FC1 */ u8 field_0x2fc1;
@@ -4324,6 +4324,9 @@ public:
     f32 mIronBallReturnWaitF;
     f32 mIronBallHitShockTimerF;
     f32 mIronBallChainNumRemF;
+    f32 mWarpStartWaitF;
+    f32 mOxygenDrainRem;
+    f32 mWolfTagJumpTimer;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

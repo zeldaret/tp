@@ -49,7 +49,7 @@ static fopAc_ac_c* PPCallBack(fopAc_ac_c* actor1, fopAc_ac_c* actor2, s16 param_
         }
         for (int i = 0; i < 2; i++) {
             if (i == ind) {
-                swTurnActor1->unk5AE[i]++;
+                swTurnActor1->unk5AE[i] += DELTA_TIME;
             } else {
                 swTurnActor1->unk5AE[i] = 0;
             }
@@ -172,7 +172,7 @@ void daObjLv6SwTurn_c::modeWait() {
                 timer = 0x23;
 #endif
             }
-            if (unk5AE[i] == (u8)timer) {
+            if (unk5AE[i] >= (u8)timer) {
                 unk5B8 = i;
             }
             if (unk5AE[i] != 0) {
@@ -194,12 +194,15 @@ void daObjLv6SwTurn_c::modeWait() {
             } else {
                 cLib_addCalcAngleS2(&unk5B4, -500 - KREG_S(1), 60, 5);
             }
-            if (unk5BD == 18) {
+            if (passedThisTick(unk5BD, 18.0f)) {
                 fopAcM_seStart(this, Z2SE_OBJ_L6_RL_SW_ON, 0);
                 OS_REPORT("Ｌｖ６回転スイッチ：Z2SE_OBJ_L6_RL_SW_ON\n");
             }
-            unk5BD++;
-            unk5B2 = unk5B4 * std::fabs(cM_ssin((KREG_S(0) + 992) * unk5BD)) + 10.0f;
+            unk5BD += DELTA_TIME;
+            if (unk5BD >= 256.0f) {
+                unk5BD -= 256.0f;
+            }
+            unk5B2 = unk5B4 * std::fabs(cM_ssin((int)((KREG_S(0) + 992) * unk5BD))) + 10.0f;
             if (unk5B2 == unk5C8) {
                 unk5B2++;
             }
@@ -253,7 +256,16 @@ void daObjLv6SwTurn_c::init_modeRotate() {
 }
 
 void daObjLv6SwTurn_c::modeRotate() {
-    unk5B0++;
+    unk5B0 += DELTA_TIME;
+#if DEBUG
+    if (unk5B0 > l_HIO.mRotationTime) {
+        unk5B0 = l_HIO.mRotationTime;
+    }
+#else
+    if (unk5B0 > 0x5a) {
+        unk5B0 = 0x5a;
+    }
+#endif
 #if DEBUG
     unk5B2 = (f32)unk5B0 / (f32)l_HIO.mRotationTime * (f32)0x4000;
 #else
@@ -267,9 +279,9 @@ void daObjLv6SwTurn_c::modeRotate() {
 
     fopAcM_seStartLevel(this, Z2SE_OBJ_L6_RL_SW_MV, 0);
 #if DEBUG
-    if (unk5B0 == l_HIO.mRotationTime)
+    if (unk5B0 >= l_HIO.mRotationTime)
 #else
-    if (unk5B0 == 0x5a)
+    if (unk5B0 >= 0x5a)
 #endif
     {
         if (unk5B8 == 0) {

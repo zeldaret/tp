@@ -154,7 +154,7 @@ void daObjKGate_c::setBaseMtx() {
         sp54 = field_0xbb8;
         mDoMtx_stack_c::multVec(&sp54, &sp54);
 
-        s16 var_r29 = field_0xbb4 * cM_scos(mCounter * 3000);
+        s16 var_r29 = field_0xbb4 * cM_scos((int)(mCounter * 3000));
         cLib_addCalc(&field_0xbb4, 0.0f, 0.05f, 50.0f, 5.0f);
 
         mDoMtx_stack_c::transS(current.pos);
@@ -163,7 +163,7 @@ void daObjKGate_c::setBaseMtx() {
         mDoMtx_stack_c::transM(sp48);
         mDoMtx_stack_c::YrotM(current.angle.y + mGateLAngle);
         mDoMtx_stack_c::XrotM(-0xE38);
-        mDoMtx_stack_c::XrotM(-field_0xbae);
+        mDoMtx_stack_c::XrotM(-(s16)field_0xbae);
         mDoMtx_stack_c::transM(14.0f, 0.0f, 0.0f);
         mDoMtx_stack_c::ZrotM(field_0xbb2);
         mDoMtx_stack_c::ZrotM(var_r29);
@@ -177,14 +177,14 @@ void daObjKGate_c::setBaseMtx() {
                 mDoMtx_stack_c::transM(sp48);
                 mDoMtx_stack_c::YrotM(current.angle.y + mGateLAngle);
                 mDoMtx_stack_c::XrotM(-0xE38);
-                mDoMtx_stack_c::XrotM(-field_0xbae);
+                mDoMtx_stack_c::XrotM(-(s16)field_0xbae);
                 mpKeyModel->setBaseTRMtx(mDoMtx_stack_c::get());
             } else {
-                field_0xbe8 += -2.5f;
+                field_0xbe8 += -2.5f * DELTA_TIME;
                 if (field_0xbe8 < -20.0f) {
                     field_0xbe8 = -20.0f;
                 }
-                mEffPos.y += field_0xbe8;
+                mEffPos.y += field_0xbe8 * DELTA_TIME;
 
                 cXyz sp6C(current.pos.x, current.pos.y + 50.0f, current.pos.z);
                 if (fopAcM_gc_c::gndCheck(&sp6C) && fopAcM_gc_c::getGroundY() > mEffPos.y) {
@@ -705,7 +705,7 @@ void daObjKGate_c::action_typeA() {
             mGateRMove = -1500;
         }
 
-        mGateLAngle += mGateLMove;
+        mGateLAngle += (s16)(mGateLMove * DELTA_TIME);
         if (mGateLAngle > 0x4000) {
             mGateLAngle = 0x4000;
             mGateLMove *= -0.7f;
@@ -716,7 +716,7 @@ void daObjKGate_c::action_typeA() {
             mGateLMove *= -0.7f;
         }
 
-        mGateRAngle += mGateRMove;
+        mGateRAngle += (s16)(mGateRMove * DELTA_TIME);
         if (mGateRAngle > 0x4000) {
             mGateRAngle = 0x4000;
             mGateRMove *= -0.7f;
@@ -759,19 +759,19 @@ void daObjKGate_c::action_typeA() {
             }
         }
 
-        mGateLAngle = field_0xb94 * cM_ssin(mCounter * 4000);
-        mGateRAngle = field_0xb98 * -cM_ssin(mCounter * 4000);
+        mGateLAngle = field_0xb94 * cM_ssin((int)(mCounter * 4000));
+        mGateRAngle = field_0xb98 * -cM_ssin((int)(mCounter * 4000));
         cLib_addCalc0(&field_0xb94, 0.1f, 20.0f);
         cLib_addCalc0(&field_0xb98, 0.1f, 20.0f);
 
-        field_0xbb0 -= 0x160;
-        field_0xbae += field_0xbb0;
+        field_0xbb0 -= 0x160 * DELTA_TIME;
+        field_0xbae += field_0xbb0 * DELTA_TIME;
         if (field_0xbae >= 0) {
             return;
         }
 
         field_0xbae = 0;
-        field_0xbb0 = -field_0xbb0 * 0.7f;
+        field_0xbb0 = (s16)(-field_0xbb0 * 0.7f);
     }
 }
 
@@ -804,8 +804,8 @@ void daObjKGate_c::action_typeB() {
             }
         }
 
-        mGateLAngle = field_0xb94 * cM_ssin(mCounter * 4000);
-        mGateRAngle = field_0xb98 * -cM_ssin(mCounter * 4000);
+        mGateLAngle = field_0xb94 * cM_ssin((int)(mCounter * 4000));
+        mGateRAngle = field_0xb98 * -cM_ssin((int)(mCounter * 4000));
         cLib_addCalc0(&field_0xb94, 0.1f, 20.0f);
         cLib_addCalc0(&field_0xb98, 0.1f, 20.0f);
 
@@ -890,7 +890,7 @@ void daObjKGate_c::demoProc() {
 
     switch (demo_action) {
     case DEMO_ACT_WAIT:
-        if (cLib_calcTimer(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffID);
         }
         break;
@@ -918,7 +918,10 @@ int daObjKGate_c::getDemoAction() {
 int daObjKGate_c::Execute(Mtx** param_0) {
     event_proc_call();
     action();
-    mCounter++;
+    mCounter += DELTA_TIME;
+    if (mCounter >= 8192.0f) {
+        mCounter -= 8192.0f;
+    }
 
     *param_0 = &mBgMtx;
     setBaseMtx();

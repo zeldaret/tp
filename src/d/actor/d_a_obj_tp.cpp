@@ -98,14 +98,14 @@ static int daObj_Tp_Execute(obj_tp_class* i_this) {
     J3DModel* model = i_this->mMorf->getModel();
     cXyz local_50;
     cXyz local_5c;
-    i_this->field_0x5cc++;
+    i_this->field_0x5cc = wrapAngle(i_this->field_0x5cc + DELTA_TIME);
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x5b8[i] != 0) {
-            i_this->field_0x5b8[i]--;
+            i_this->field_0x5b8[i] = countDown(i_this->field_0x5b8[i]);
         }
     }
     if (i_this->field_0x5bc != 0) {
-        i_this->field_0x5bc--;
+        i_this->field_0x5bc = countDown(i_this->field_0x5bc);
     }
     mDoMtx_stack_c::transS(i_this->current.pos.x, i_this->current.pos.y, i_this->current.pos.z);
     mDoMtx_stack_c::YrotM(i_this->shape_angle.y);
@@ -133,7 +133,7 @@ static int daObj_Tp_Execute(obj_tp_class* i_this) {
             }
         }
         if (dComIfGs_isSwitch(i_this->field_0x596, fopAcM_GetRoomNo(i_this))) {
-            i_this->field_0x5b8[0] = cM_rndF(10.0f);
+            i_this->field_0x5b8[0] = (s16)cM_rndF(10.0f);
             i_this->field_0x5b8[1] = 35;
             i_this->field_0x5a6 = 2;
         }
@@ -491,7 +491,7 @@ static int daObj_Tp_Create(fopAc_ac_c* i_this) {
                                         -300.0f);
         fopAcM_SetMax(tp, 300.0f, 20000.0f,
                                         300.0f);
-        tp->field_0x5cc = cM_rndF(65536.0f);
+        tp->field_0x5cc = wrapAngle((int)cM_rndF(65536.0f));
         tp->mStts.Init(0xff, 0, tp);
         tp->mCyl.Set(cc_cyl_src);
         tp->mCyl.SetStts(&tp->mStts);

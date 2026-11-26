@@ -35,14 +35,14 @@ public:
     /* 0x5A8 */ J3DModel* unk5A8;
     /* 0x5AC */ u8 mMode;
     /* 0x5AD */ u8 unk5AD;
-    /* 0x5AE */ u8 unk5AE[2];
-    /* 0x5B0 */ s16 unk5B0;
+    /* 0x5AE */ f32 unk5AE[2];
+    /* 0x5B0 */ f32 unk5B0;
     /* 0x5B2 */ s16 unk5B2;
     /* 0x5B4 */ s16 unk5B4;
     /* 0x5B6 */ s16 unk5B6;
     /* 0x5B8 */ int unk5B8;
     /* 0x5BC */ s8 unk5BC;
-    /* 0x5BD */ u8 unk5BD;
+    /* 0x5BD */ f32 unk5BD;
     /* 0x5C0 */ u32 unk5C0;
     /* 0x5C4 */ dBgW_Base::PushPullLabel unk5C4;
     /* 0x5C8 */ s16 unk5C8;

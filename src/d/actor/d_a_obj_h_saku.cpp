@@ -39,10 +39,10 @@ void daObjH_Saku_c::BreakSet() {
 }
 
 u8 daObjH_Saku_c::SpeedSet(cXyz* param_1, cXyz* param_2, f32 param_3) {
-    field_0x5c4 += 1.0f;
+    field_0x5c4 += DELTA_TIME;
     cXyz spa0(*param_1);
-    param_2->y += gravity;
-    *param_1 += *param_2;
+    param_2->y += gravity * DELTA_TIME;
+    *param_1 += *param_2 * DELTA_TIME;
 
     if (field_0x5c4 > 10.0f) {
         dBgS_LinChk lin_chk;
@@ -110,7 +110,7 @@ void daObjH_Saku_c::Action() {
             break;
 
         case 1:
-            field_0x5c8--;
+            field_0x5c8 = countDown(field_0x5c8);
             if (field_0x5c8 == 0) {
                 field_0x5a1++;
                 field_0x5a0++;
@@ -118,12 +118,12 @@ void daObjH_Saku_c::Action() {
                 field_0x5d0.y *= 0.5f;
             }
 
-            shape_angle.y += field_0x5d6.y;
-            shape_angle.x += field_0x5d6.x;
-            ANGLE_SUB(shape_angle.z, 0x100);
-            field_0x5bc.y += field_0x5d0.y * 1.5f;
-            field_0x5bc.x += field_0x5d0.x;
-            ANGLE_SUB(field_0x5bc.z, 0x100);
+            shape_angle.y += (s16)(field_0x5d6.y * DELTA_TIME);
+            shape_angle.x += (s16)(field_0x5d6.x * DELTA_TIME);
+            ANGLE_SUB(shape_angle.z, (int)(0x100 * DELTA_TIME));
+            field_0x5bc.y += (s16)(field_0x5d0.y * 1.5f * DELTA_TIME);
+            field_0x5bc.x += (s16)(field_0x5d0.x * DELTA_TIME);
+            ANGLE_SUB(field_0x5bc.z, (int)(0x100 * DELTA_TIME));
             break;
 
         case 2:
@@ -143,15 +143,17 @@ void daObjH_Saku_c::Action() {
 
             if (field_0x5dd != 0) {
                 if (speed.y > 0.0f) {
-                    ANGLE_ADD(shape_angle.z, 0x400);
+                    ANGLE_ADD(shape_angle.z, (int)(0x400 * DELTA_TIME));
                 } else {
-                    ANGLE_SUB(shape_angle.z, 0x400);
+                    ANGLE_SUB(shape_angle.z, (int)(0x400 * DELTA_TIME));
                 }
 
                 cLib_chaseAngleS(&shape_angle.x, 0x4000, field_0x5d6.x);
-                shape_angle.y += field_0x5d6.y;
+                shape_angle.y += (s16)(field_0x5d6.y * DELTA_TIME);
             } else {
-                shape_angle += field_0x5d6;
+                shape_angle.x += (s16)(field_0x5d6.x * DELTA_TIME);
+                shape_angle.y += (s16)(field_0x5d6.y * DELTA_TIME);
+                shape_angle.z += (s16)(field_0x5d6.z * DELTA_TIME);
             }
             break;
 
@@ -181,15 +183,17 @@ void daObjH_Saku_c::Action() {
 
             if (field_0x5dc != 0) {
                 if (field_0x5b0.y > 0.0f) {
-                    ANGLE_ADD(field_0x5bc.z, 0x400);
+                    ANGLE_ADD(field_0x5bc.z, (int)(0x400 * DELTA_TIME));
                 } else {
-                    ANGLE_SUB(field_0x5bc.z, 0x400);
+                    ANGLE_SUB(field_0x5bc.z, (int)(0x400 * DELTA_TIME));
                 }
 
                 cLib_chaseAngleS(&field_0x5bc.x, -0x4000, field_0x5d6.x);
-                field_0x5bc.y += field_0x5d0.y;
+                field_0x5bc.y += (s16)(field_0x5d0.y * DELTA_TIME);
             } else {
-                field_0x5bc += field_0x5d0;
+                field_0x5bc.x += (s16)(field_0x5d0.x * DELTA_TIME);
+                field_0x5bc.y += (s16)(field_0x5d0.y * DELTA_TIME);
+                field_0x5bc.z += (s16)(field_0x5d0.z * DELTA_TIME);
             }
 
             cLib_chaseAngleS(&field_0x5bc.z, 0, 0x200);

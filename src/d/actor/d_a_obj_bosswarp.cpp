@@ -562,7 +562,7 @@ int daObjBossWarp_c::demoProc() {
 
     switch (act_idx) {
     case 0:  // WAIT
-        if (cLib_calcTimer(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -578,7 +578,7 @@ int daObjBossWarp_c::demoProc() {
         if (ystone != NULL) {
             f32 dist = cLib_addCalc(&mYstonePos.y, mYstoneTargetPos.y, 0.05f, 2.0f, 0.1f);
             if (dist < 40.0f) {
-                mCounter++;
+                mCounter += DELTA_TIME;
                 if (ystone->getMirrorMode() == 2) {
                     ystone->setMirrorMode(3);
                 }
@@ -590,14 +590,14 @@ int daObjBossWarp_c::demoProc() {
         }
         break;
     case 5:  // STONE_MIDNA
-        mCounter++;
-        if (mCounter == 12) {
+        mCounter += DELTA_TIME;
+        if (passedThisTick(mCounter, 12.0f)) {
             field_0x599 = 1;
         }
         dComIfGp_evmng_cutEnd(mStaffId);
         break;
     case 9:  // STONE_PUTAWAY
-        mCounter++;
+        mCounter += DELTA_TIME;
         if (cLib_chaseF(&mScaleF, 0.0f, 0.033f)) {
             fopAcM_delete(fopAcM_GetID(ystone));
             dComIfGp_evmng_cutEnd(mStaffId);

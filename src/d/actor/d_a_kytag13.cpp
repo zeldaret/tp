@@ -190,23 +190,23 @@ static int daKytag13_Execute_standard(kytag13_class* i_this) {
                 sp1C.y = cM_ssin(temp_r4_2);
                 sp1C.z = cM_scos(temp_r4_2) * cM_scos(temp_r5_2);
 
-                snow_packet->mSnowEff[i].mPosition.x += (sp64.x * snow_packet->mSnowEff[i].mWindSpeed);
-                snow_packet->mSnowEff[i].mPosition.z += (sp64.z * snow_packet->mSnowEff[i].mWindSpeed);
-                snow_packet->mSnowEff[i].mPosition.y += (snow_packet->mSnowEff[i].mGravity + (sp64.y * snow_packet->mSnowEff[i].mWindSpeed));
+                snow_packet->mSnowEff[i].mPosition.x += (sp64.x * snow_packet->mSnowEff[i].mWindSpeed) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mPosition.z += (sp64.z * snow_packet->mSnowEff[i].mWindSpeed) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mPosition.y += (snow_packet->mSnowEff[i].mGravity + (sp64.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-                snow_packet->mSnowEff[i].mPosition.x += (3.7f * sp1C.x);
-                snow_packet->mSnowEff[i].mPosition.y += (3.7f * sp1C.y);
-                snow_packet->mSnowEff[i].mPosition.z += (3.7f * sp1C.z);
+                snow_packet->mSnowEff[i].mPosition.x += (3.7f * sp1C.x) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mPosition.y += (3.7f * sp1C.y) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mPosition.z += (3.7f * sp1C.z) * DELTA_TIME;
             }
 
             if (snow_packet->mSnowEff[i].mBasePos.y > var_f29) {
-                snow_packet->mSnowEff[i].mBasePos.x += (sp64.x * snow_packet->mSnowEff[i].mWindSpeed);
-                snow_packet->mSnowEff[i].mBasePos.z += (sp64.z * snow_packet->mSnowEff[i].mWindSpeed);
-                snow_packet->mSnowEff[i].mBasePos.y += (snow_packet->mSnowEff[i].mGravity + (sp64.y * snow_packet->mSnowEff[i].mWindSpeed));
+                snow_packet->mSnowEff[i].mBasePos.x += (sp64.x * snow_packet->mSnowEff[i].mWindSpeed) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mBasePos.z += (sp64.z * snow_packet->mSnowEff[i].mWindSpeed) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mBasePos.y += (snow_packet->mSnowEff[i].mGravity + (sp64.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-                snow_packet->mSnowEff[i].mBasePos.x += (3.0f * sp1C.x);
-                snow_packet->mSnowEff[i].mBasePos.y += (3.0f * sp1C.y);
-                snow_packet->mSnowEff[i].mBasePos.z += (3.0f * sp1C.z);
+                snow_packet->mSnowEff[i].mBasePos.x += (3.0f * sp1C.x) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mBasePos.y += (3.0f * sp1C.y) * DELTA_TIME;
+                snow_packet->mSnowEff[i].mBasePos.z += (3.0f * sp1C.z) * DELTA_TIME;
             }
 
             cLib_addCalc(&snow_packet->mSnowEff[i].mPosWaveX,

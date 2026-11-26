@@ -69,17 +69,22 @@ void daAlink_c::checkOxygenTimer() {
             offOxygenTimer();
         } else if (is_hide_timer) {
             dComIfGp_setOxygenCount(dComIfGp_getMaxOxygen());
-            if (field_0x2fbe < 90) {
-                field_0x2fbe++;
+            if (field_0x2fbe < 90.0f) {
+                field_0x2fbe += DELTA_TIME;
             } else {
                 offOxygenTimer();
             }
         } else if (!checkEventRun()) {
-            dComIfGp_setOxygenCount(-1);
+            mOxygenDrainRem += DELTA_TIME;
+            s32 drain = (s32)mOxygenDrainRem;
+            mOxygenDrainRem -= drain;
+            if (drain != 0) {
+                dComIfGp_setOxygenCount(-drain);
+            }
         }
     } else if (!is_hide_timer && !checkZoraWearAbility()) {
-        if (field_0x2fbe != 0) {
-            field_0x2fbe--;
+        if (field_0x2fbe > 0.0f) {
+            field_0x2fbe = countDown(field_0x2fbe);
         } else {
             dComIfGp_onOxygenShowFlag();
             dComIfGp_setOxygen(dComIfGp_getMaxOxygen());
@@ -91,7 +96,7 @@ void daAlink_c::offOxygenTimer() {
     dComIfGp_offOxygenShowFlag();
     dComIfGp_setOxygen(dComIfGp_getMaxOxygen());
 
-    field_0x2fbe = 90;
+    field_0x2fbe = 90.0f;
 }
 
 BOOL daAlink_c::checkPossibleWaterInMode() const {

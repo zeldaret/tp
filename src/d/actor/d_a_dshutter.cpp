@@ -48,7 +48,7 @@ int daDsh_c::Execute(Mtx** param_0) {
     callExecute();
     setMtx();
     *param_0 = &mBgMtx;
-    cLib_calcTimer(&mTiltTime);
+    mTiltTime = countDown(mTiltTime);
     return 1;
 }
 
@@ -127,7 +127,7 @@ int daDsh_c::executeOpen() {
         current.pos.y = home.pos.y + cM_rndFX(2.0f);
     } else {
         cLib_chaseF(&speed.y, getOpenSpeed(), gravity);
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
 
         f32 closed_y_pos = home.pos.y - OPEN_SIZE;
         if (current.pos.y < closed_y_pos) {
@@ -173,7 +173,7 @@ int daDsh_c::executeClose() {
         current.pos.y = (home.pos.y - OPEN_SIZE) + cM_rndFX(2.0f);
     } else {
         cLib_chaseF(&speed.y, getCloseSpeed(), gravity);
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
 
         if (current.pos.y > home.pos.y) {
             current.pos.y = home.pos.y;

@@ -59,10 +59,10 @@ private:
     /* 0x77C */ dBgS_AcchCir mAcchCir;
     /* 0x7BC */ dCcD_Stts mCcStts;
     /* 0x7F8 */ dCcD_Cyl mCcCyl;
-    /* 0x934 */ u8 mExploTimer;
+    /* 0x934 */ f32 mExploTimer;
     /* 0x938 */ f32 field_0x938;
     /* 0x93C */ csXyz field_0x93c;
-    /* 0x944 */ int field_0x944;
+    /* 0x944 */ f32 field_0x944;
     /* 0x948 */ f32 mExplosionRange;
     /* 0x94C */ u32 mSmokeEmtID;
     /* 0x950 */ u32 field_0x950;

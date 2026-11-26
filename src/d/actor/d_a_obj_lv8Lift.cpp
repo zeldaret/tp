@@ -164,9 +164,9 @@ void daL8Lift_c::moveLift() {
                 }
             }
 
-            if (mNoRideOffSwTimer && !mPlayerRide) {
-                mNoRideOffSwTimer++;
-                if (mNoRideOffSwTimer == 3) {
+            if (mNoRideOffSwTimer != 0.0f && !mPlayerRide) {
+                mNoRideOffSwTimer += DELTA_TIME;
+                if (mNoRideOffSwTimer >= 3.0f) {
                     init_modeStop();
                     mNoRideOffSwTimer = 0;
                 }
@@ -237,7 +237,7 @@ void daL8Lift_c::init_modeBrk() {
 void daL8Lift_c::modeBrk() {
     cXyz sp44 = current.pos;
     f32 fVar6 = cLib_addCalcPos(&current.pos, mTargetPos, 0.1f, speedF, 0.5f);
-    f32 fVar7 = (sp44 - current.pos).abs();
+    f32 fVar7 = DELTA_TIME > 0.0f ? (sp44 - current.pos).abs() / DELTA_TIME : 0.0f;
     mDoAud_seStartLevel(Z2SE_OBJ_L8_L_LIFT_MV, &current.pos, fVar7, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
     if (fVar6 == 0.0f) {
@@ -304,8 +304,8 @@ void daL8Lift_c::init_modeStop() {
 }
 
 void daL8Lift_c::modeStop() {
-    if (mStopDisappearTimer) {
-        mStopDisappearTimer--;
+    if (mStopDisappearTimer != 0.0f) {
+        mStopDisappearTimer = countDown(mStopDisappearTimer);
     } else {
         int iVar1 = mBtk.play();
         if ((mBtk.getFrame() <= mBtk.getStartFrame() - 1.0f + 20.0f) &&

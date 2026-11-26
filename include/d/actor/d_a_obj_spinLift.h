@@ -48,7 +48,7 @@ private:
     /* 0x5B4 */ f32 mMoveSpeed;
     /* 0x5B8 */ u8 field_0x5b8;
     /* 0x5B9 */ u8 mTimer;
-    /* 0x5BA */ u8 field_0x5ba;
+    /* 0x5BA */ f32 field_0x5ba;
     /* 0x5BB */ u8 mModelType;
     /* 0x5BC */ u8 field_0x5bc;
 };

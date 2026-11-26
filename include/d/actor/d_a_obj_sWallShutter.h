@@ -60,7 +60,7 @@ public:
     /* 0x5CC */ f32 mShakeAtten;
     /* 0x5D0 */ f32 mMaxAtten;
     /* 0x5D4 */ f32 mMinAtten;
-    /* 0x5D8 */ int mCounter;
+    /* 0x5D8 */ f32 mCounter;
     /* 0x5DC */ u32 mEmitterID0;
     /* 0x5E0 */ u32 mEmitterID1;
     /* 0x5E4 */ u8 field_0x5e4[0x5e8 - 0x5e4];

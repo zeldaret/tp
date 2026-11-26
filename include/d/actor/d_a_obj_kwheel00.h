@@ -47,7 +47,7 @@ private:
     /* 0x5B8 */ Mtx mNewBgMtx;
     /* 0x5E8 */ Mtx mTransformMtx;
     /* 0x618 */ J3DModel* mpModel;
-    /* 0x61C */ s16 mZAngularVelocity;
+    /* 0x61C */ f32 mZAngularVelocity;
     /* 0x620 */ Type_e m_type;    // JUT_ASSERT string shows this was called m_type
     /* 0x624 */ dCcD_Stts mStts;
     /* 0x660 */ dCcD_Sph mLargeGearTeethSphereColliders[4];

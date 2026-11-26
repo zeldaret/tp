@@ -102,9 +102,9 @@ int daObjKKanban_c::create1st() {
 }
 
 int daObjKKanban_c::Execute(Mtx** i_mtx) {
-    field_0x750++;
-    mRotX = (field_0x74c + 50.0f) * cM_scos((field_0x74a + 1000) * field_0x750);
-    mRotZ = (field_0x74c + 100.0f) * cM_ssin((field_0x74a + 1000) * field_0x750);
+    field_0x750 = wrapAngle(field_0x750 + DELTA_TIME);
+    mRotX = (field_0x74c + 50.0f) * cM_scos((int)((field_0x74a + 1000) * field_0x750));
+    mRotZ = (field_0x74c + 100.0f) * cM_ssin((int)((field_0x74a + 1000) * field_0x750));
     cLib_addCalc0(&field_0x74c, 0.05f, 10.0f);
     cLib_addCalcAngleS2(&field_0x74a, 0, 0x14, 100);
     if (mTri.ChkTgHit() != 0) {

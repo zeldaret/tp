@@ -61,9 +61,10 @@ static int daKytag04_Draw(kytag04_class* i_this) {
             }
 
             if (i_this->field_0x5cc != 0 && i_this->field_0x5cc < 20) {
-                i_this->field_0x5cc++;
+                f32 delta = drawDelta();
+                i_this->field_0x5cc += delta;
 
-                if (i_this->field_0x5cc == 15) {
+                if (i_this->field_0x5cc >= 15 && i_this->field_0x5cc - delta < 15) {
                     if (i_this->field_0x5a8 == NULL) {
                         i_this->field_0x5a8 = dComIfGp_particle_set(0x84A6, &sp68, NULL, &sp5C);
                     }
@@ -130,7 +131,7 @@ static int daKytag04_Execute(kytag04_class* i_this) {
         }
 
         if (i_this->field_0x5d0 != 0) {
-            if (i_this->field_0x5d0 == 10) {
+            if (passedThisTick(i_this->field_0x5d0, 10.0f)) {
                 sp20 = a_this->current.pos;
                 sp20.y = a_this->current.pos.y;
 
@@ -148,7 +149,7 @@ static int daKytag04_Execute(kytag04_class* i_this) {
             }
 
             if (i_this->field_0x5d0 < 80) {
-                i_this->field_0x5d0++;
+                i_this->field_0x5d0 += DELTA_TIME;
                 break;
             }
 
@@ -182,7 +183,7 @@ static int daKytag04_Execute(kytag04_class* i_this) {
                         dStage_changeScene(i_this->mExitID, 0.0f, 0, i_this->current.roomNo, 0, -1);
                         i_this->field_0x5b7 = 1;
                     } else {
-                        i_this->field_0x5c0--;
+                        i_this->field_0x5c0 = countDown(i_this->field_0x5c0);
                     }
                     break;
                 }

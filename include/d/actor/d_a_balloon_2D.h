@@ -69,7 +69,7 @@ public:
     struct ScoreCount {
         cXyz field_0x0;
         u16 field_0xc;
-        u8 field_0xe;
+        f32 field_0xe;
         u8 field_0xf;
     };
 

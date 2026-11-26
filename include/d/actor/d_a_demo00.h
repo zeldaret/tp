@@ -97,8 +97,8 @@ public:
     /* 0x05FC */ Z2Creature mSound;
     /* 0x068C */ u32 field_0x68c;
     /* 0x0690 */ u8 field_0x690[0x694 - 0x690];
-    /* 0x0694 */ s32 field_0x694;
-    /* 0x0698 */ int field_0x698;
+    /* 0x0694 */ f32 field_0x694;
+    /* 0x0698 */ f32 field_0x698;
     /* 0x069C */ s16 field_0x69c;
     /* 0x069E */ s16 field_0x69e;
     /* 0x06A0 */ s8 field_0x6a0;
@@ -120,7 +120,7 @@ public:
     /* 0x06B0 */ u8 field_0x6b0;
     /* 0x06B1 */ u8 field_0x6b1;
     /* 0x06B2 */ u8 field_0x6b2;
-    /* 0x06B3 */ s8 field_0x6b3;
+    /* 0x06B3 */ f32 field_0x6b3;
     /* 0x06B4 */ s8 field_0x6b4;
     /* 0x06B5 */ u8 field_0x6b5;
     /* 0x06B6 */ u8 field_0x6b6;
@@ -132,6 +132,7 @@ public:
     /* 0x2900 */ mDoExt_3DlineMat0_c field_0x2900;
     /* 0x291C */ cXyz field_0x291c;
     /* 0x2928 */ u8 field_0x2928[0x292c - 0x2928];
+    f32 mHousiAccum;
 };
 
 STATIC_ASSERT(sizeof(daDemo00_c) == 0x292c);

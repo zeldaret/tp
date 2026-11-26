@@ -214,7 +214,7 @@ int daObjLife_c::actionWaitInit() {
 
     if (strcmp(dComIfGp_getStartStageName(), "D_MN11A") == 0) {
         fopAcM_SetGravity(this, 0.0f);
-        mLv5Counter = 0;
+        mLv5Counter = 0.0f;
         speed.y = 4.0f;
     }
 
@@ -223,14 +223,14 @@ int daObjLife_c::actionWaitInit() {
 
 int daObjLife_c::actionWait() {
     if (strcmp(dComIfGp_getStartStageName(), "D_MN11A") == 0) {
-        if (mLv5Counter < 20000) {
-            mLv5Counter++;
+        if (mLv5Counter < 20000.0f) {
+            mLv5Counter += DELTA_TIME;
         }
 
-        if (mLv5Counter == 1) {
+        if (passedThisTick(mLv5Counter, 1.0f)) {
             speed.y = 5.0f;
             speedF = 3.0f;
-        } else if (mLv5Counter >= 50 && mLv5Counter < 2000) {
+        } else if (mLv5Counter >= 50.0f && mLv5Counter < 2000.0f) {
             cLib_addCalc(&speed.y, -3.2f, 0.05f, 0.5f, 0.1f);
         }
 
@@ -242,7 +242,7 @@ int daObjLife_c::actionWait() {
             fopAcM_SetSpeedF(this, 0.0f);
         } else if (speed.y < 0.0f) {
             f32 var_f31 = 3.5f;
-            s16 var_r28 = mCounter * 1100;
+            s16 var_r28 = (s16)(int)(mCounter * 1100.0f);
             fopAcM_SetSpeedF(this, cM_ssin(var_r28) * var_f31);
         }
 
@@ -256,7 +256,7 @@ int daObjLife_c::actionWait() {
         bg_check();
 
         if (mAcch.ChkGroundHit()) {
-            speedF *= 0.9f;
+            speedF *= powf(0.9f, DELTA_TIME);
             if (speedF < 1.0f) {
                 speedF = 0.0f;
             }
@@ -267,7 +267,7 @@ int daObjLife_c::actionWait() {
             cLib_addCalcAngleS2(&mRotateSpeed, target_speed, 5, 2000);
         }
 
-        shape_angle.y += mRotateSpeed;
+        shape_angle.y += (s16)(mRotateSpeed * DELTA_TIME);
     }
 
     if (!daPy_getPlayerActorClass()->checkCanoeRide() && mCcCyl.ChkCoHit()) {
@@ -349,7 +349,7 @@ int daObjLife_c::actionGetDemo() {
 }
 
 int daObjLife_c::actionSwOnWait() {
-    if (fopAcM_isSwitch(this, getSwNo()) && cLib_calcTimer<u8>(&field_0x935) == 0) {
+    if (fopAcM_isSwitch(this, getSwNo()) && (field_0x935 = countDown(field_0x935)) == 0.0f) {
         actionWaitInit();
     }
 
@@ -398,10 +398,10 @@ void daObjLife_c::calcScale() {
     cLib_chaseF(&field_0x954, 1.0f, 0.2f);
     if (field_0x954 == 1.0f) {
         cLib_chaseF(&field_0x94c, 0.0f, 0.05f);
-        field_0x950 = field_0x94c * cM_ssin(field_0x95e * 3000);
+        field_0x950 = field_0x94c * cM_ssin((s16)(int)(field_0x95e * 3000.0f));
 
-        if (field_0x95e < 1000) {
-            field_0x95e++;
+        if (field_0x95e < 1000.0f) {
+            field_0x95e += DELTA_TIME;
         }
     } else {
         field_0x950 = 0.0f;
@@ -421,7 +421,10 @@ int daObjLife_c::execute() {
     };
 
     mPrevSpeed = speed;
-    mCounter++;
+    mCounter += DELTA_TIME;
+    if (mCounter >= 65536.0f) {
+        mCounter -= 65536.0f;
+    }
 
     (this->*l_demoFunc[mStatus])();
 

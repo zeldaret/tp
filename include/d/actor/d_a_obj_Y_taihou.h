@@ -35,7 +35,7 @@ public:
 
     void setAddAngle(s8 add_angle) { mAddAngle = add_angle; }
     s32 getIronBallId() { return mIronBallId; }
-    void startBomb() { mStartBomb = 0xffff; }
+    void startBomb() { mStartBomb = -1.0f; }
 
 private:
     /* 0x5b8 */ Mtx mMtx;
@@ -44,8 +44,8 @@ private:
     /* 0x628 */ dCcD_Cyl mCyl;
     /* 0x764 */ s32 mIronBallId;
     /* 0x768 */ u32 mParticleKeys[2];
-    /* 0x770 */ s16 mStartBomb;
-    /* 0x772 */ s16 field_0x772;
+    /* 0x770 */ f32 mStartBomb;
+    /* 0x772 */ f32 field_0x772;
     /* 0x774 */ s8 field_0x774;
     /* 0x775 */ u8 field_0x775;
     /* 0x776 */ s8 mAddAngle;

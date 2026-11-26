@@ -132,8 +132,8 @@ private:
     /* 0x598 */ dBgW* field_0x598;
     /* 0x59C */ Mtx field_0x59c;
     /* 0x5CC */ u8 mAction;
-    /* 0x5CD */ u8 field_0x5cd;
-    /* 0x5CE */ s16 field_0x5ce;
+    /* 0x5CD */ f32 field_0x5cd;
+    /* 0x5CE */ f32 field_0x5ce;
     /* 0x5D0 */ s16 field_0x5d0;
     /* 0x5D2 */ s16 field_0x5d2;
     /* 0x5D4 */ s16 field_0x5d4[4];
@@ -145,7 +145,7 @@ private:
     /* 0x5E1 */ u8 field_0x5e1;
     /* 0x5E4 */ u32 field_0x5e4;
     /* 0x5E8 */ u32 field_0x5e8;
-    /* 0x5EC */ int field_0x5ec;
+    /* 0x5EC */ f32 field_0x5ec;
     /* 0x5F0 */ u32 mStopperId;
     /* 0x5F4 */ s32 mKeyHoleId;
     /* 0x5F8 */ dDoor_stop2_c mDoorStop;

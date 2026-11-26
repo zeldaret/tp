@@ -76,14 +76,14 @@ public:
     /* 0x732 */ u8 mIsRollAttack;
     /* 0x733 */ u8 mAction;
     /* 0x734 */ s16 field_0x734;
-    /* 0x736 */ s16 mTimer;
+    /* 0x736 */ f32 mTimer;
     /* 0x738 */ int mShake;
     /* 0x73C */ s16 field_0x73c;
     /* 0x73E */ u16 field_0x73e;
     /* 0x740 */ u8 mMdlType;
     /* 0x741 */ u8 mShakeMode;
     /* 0x742 */ sdata_t mShakeData;
-    /* 0x74E */ s16 mQuakeTimer;
+    /* 0x74E */ f32 mQuakeTimer;
 };
 
 STATIC_ASSERT(sizeof(daPillar_c) == 0x750);

@@ -388,7 +388,7 @@ public:
     /* 0x14CC */ u32 mItemID;
     /* 0x14D0 */ int field_0x14d0;
     /* 0x14D4 */ int field_0x14d4;
-    /* 0x14D8 */ int mSwimTurnTimer;
+    /* 0x14D8 */ f32 mSwimTurnTimer;
     /* 0x14DC */ int field_0x14dc;
     /* 0x14E0 */ int mFlowID;
     /* 0x14E4 */ s16 mLookMode;
@@ -408,7 +408,7 @@ public:
     /* 0x1510 */ int field_0x1510;
     /* 0x1514 */ int mSpinAngle;
     /* 0x1518 */ s16 field_0x1518;
-    /* 0x151C */ int mSpinTimer;
+    /* 0x151C */ f32 mSpinTimer;
     /* 0x1520 */ u8 mSwimMode;
     /* 0x1521 */ bool field_0x1521;
     /* 0x1524 */ f32 mSwimSpeedF;
@@ -419,15 +419,15 @@ public:
     /* 0x153C */ bool field_0x153c;
     /* 0x153D */ bool field_0x153d;
     /* 0x153E */ bool field_0x153e;
-    /* 0x1540 */ int mSwimFastTurnTimer;
+    /* 0x1540 */ f32 mSwimFastTurnTimer;
     /* 0x1544 */ cXyz mSwimSpeed;
     /* 0x1550 */ bool field_0x1550;
-    /* 0x1554 */ int field_0x1554;
+    /* 0x1554 */ f32 field_0x1554;
     /* 0x1558 */ int field_0x1558;
-    /* 0x155C */ int mModulationParam;
+    /* 0x155C */ f32 mModulationParam;
     /* 0x1560 */ cXyz mModulationOffset;
     /* 0x156C */ f32 mScaleFactor;
-    /* 0x1570 */ int mEvasionTimer;
+    /* 0x1570 */ f32 mEvasionTimer;
     /* 0x1574 */ s16 mEvasionAngle;
     /* 0x1576 */ u8 mActionType;
     /* 0x1577 */ bool mIsAboveWater;

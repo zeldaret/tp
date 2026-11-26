@@ -829,7 +829,7 @@ fopAc_ac_c* daObjMovebox::Act_c::PPCallBack(fopAc_ac_c* i_bgActor, fopAc_ac_c* i
 
         for (int i = 0; i < 4; i++) {
             if (i == move_dir) {
-                a_this->field_0x8f0[i]++;
+                a_this->field_0x8f0[i] += DELTA_TIME;
             } else {
                 a_this->field_0x8f0[i] = 0;
             }
@@ -946,13 +946,13 @@ void daObjMovebox::Act_c::afl_sway() {
     f32 var_f23_debug = field_0x8cc - field_0x8c4;
     var_f28 = attr().mTiltSpringFactor * -(var_f24_debug);
     var_f27 = attr().mTiltSpringFactor * -(var_f23_debug);
-    var_f26 = -field_0x8d0 * attr().mTiltViscoscityResistance;
-    var_f25 = -field_0x8d4 * attr().mTiltViscoscityResistance;
+    var_f26 = powf(1.0f - attr().mTiltViscoscityResistance, DELTA_TIME);
+    var_f25 = var_f26;
 
-    field_0x8d0 += var_f28 + var_f26;
-    field_0x8d4 += var_f27 + var_f25;
-    field_0x8c8 += field_0x8d0;
-    field_0x8cc += field_0x8d4;
+    field_0x8d0 = field_0x8d0 * var_f26 + var_f28 * DELTA_TIME;
+    field_0x8d4 = field_0x8d4 * var_f25 + var_f27 * DELTA_TIME;
+    field_0x8c8 += field_0x8d0 * DELTA_TIME;
+    field_0x8cc += field_0x8d4 * DELTA_TIME;
 
     if (var_r21) {
         field_0x8c8 = 0.0f;
@@ -1053,7 +1053,7 @@ void daObjMovebox::Act_c::mode_wait_init() {
 
 void daObjMovebox::Act_c::mode_wait() {
     if (field_0x8fa > 0) {
-        field_0x8fa--;
+        field_0x8fa = countDown(field_0x8fa);
     }
 
     int var_r30 = check_to_walk();
@@ -1108,8 +1108,9 @@ void daObjMovebox::Act_c::mode_walk() {
         cXyz(-1.0f, 0.0f, 0.0f),
     };
 
-    bool var_r28 = --field_0x8f8 <= 0;
-    f32 var_f31 = (cM_scos(field_0x8f8 * field_0x8e4) + 1.0f) * 0.5f;
+    field_0x8f8 -= DELTA_TIME;
+    bool var_r28 = field_0x8f8 <= 0.0f;
+    f32 var_f31 = (cM_scos((int)(field_0x8f8 * field_0x8e4)) + 1.0f) * 0.5f;
 
     cXyz sp78;
     mDoMtx_stack_c::transS(home.pos);
@@ -1177,7 +1178,7 @@ void daObjMovebox::Act_c::mode_afl() {
         var_f31 = -var_f30 * attr().mWaterBobScale;
     }
 
-    S16_ADD(field_0x8b8, attr().mWaterOscillationAngleSpeed * (cM_rnd() + 1.0f));
+    S16_ADD(field_0x8b8, (int)(attr().mWaterOscillationAngleSpeed * (cM_rnd() + 1.0f) * DELTA_TIME));
     newGravity = var_f31 * attr().mBuoyancy + attr().mGravity +
                  attr().mWaterOscillationAccel * cM_ssin(field_0x8b8) + field_0x8bc;
     fopAcM_SetGravity(this, newGravity);
@@ -1276,7 +1277,8 @@ AUDIO_INSTANCES;
 
 int daObjMovebox::Act_c::Execute(Mtx** param_0) {
     if (field_0x908 != 0) {
-        if (--field_0x908 == 0) {
+        field_0x908 = countDown(field_0x908);
+        if (field_0x908 == 0.0f) {
             fopAcM_delete(this);
         }
         return 1;
@@ -1363,7 +1365,7 @@ int daObjMovebox::Act_c::Execute(Mtx** param_0) {
         }
 
         if (field_0x8fc > 0) {
-            field_0x8fc--;
+            field_0x8fc = countDown(field_0x8fc);
         } else if (cLib_checkBit<daObjMovebox::Bgc_c::State_e>(mBgc.mState,
                                                                daObjMovebox::Bgc_c::STATE_4_e))
         {
