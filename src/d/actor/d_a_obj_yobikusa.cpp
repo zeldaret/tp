@@ -68,8 +68,8 @@ void daObjYobikusa_c::executeSwingWind() {
     mLeafAngles[1].y = fVar2 * wind_dir.z;
     mLeafAngles[1].z = fVar2 * wind_dir.x;
 
-    field_0x764 += (int)(attr()->field_0x18 + wind_pow * (attr()->field_0x14 - attr()->field_0x18));
-    field_0x766 += attr()->field_0x3a;
+    field_0x764 = wrapAngle(field_0x764 + (int)(attr()->field_0x18 + wind_pow * (attr()->field_0x14 - attr()->field_0x18)) * DELTA_TIME);
+    field_0x766 = wrapAngle(field_0x766 + attr()->field_0x3a * DELTA_TIME);
 
     setNewLeaf();
     if (mCcCyl.ChkCoHit()) {
@@ -111,7 +111,7 @@ void daObjYobikusa_c::executePickLeaf() {
 
     cLib_chaseF(&mPickLeafAmplitude, 0.0f, attr()->mPickLeafAmplitudeDecay);
 
-    mPickLeafTick += attr()->mPickLeafTickSpeed;
+    mPickLeafTick = wrapAngle(mPickLeafTick + attr()->mPickLeafTickSpeed * DELTA_TIME);
 
     if (mPickLeafAmplitude == 0.0f) {
         if (mCcCyl.ChkCoHit()) {
@@ -253,7 +253,7 @@ bool daObjYobikusa_c::setNewLeaf() {
     mNewLeafAmplitude = attr()->mNewLeafInitialAmplitude;
 
     mLeafAngles[2].x = (int)(mNewLeafAmplitude * cM_ssin(mNewLeafTick));
-    mNewLeafTick += attr()->mNewLeafTickSpeed;
+    mNewLeafTick = wrapAngle(mNewLeafTick + attr()->mNewLeafTickSpeed * DELTA_TIME);
 
     if (mJointScale == 1.0f && mNewLeafAmplitude == 0.0f) {
         cLib_onBit<u32>(attention_info.flags, fopAc_AttnFlag_CARRY_e);

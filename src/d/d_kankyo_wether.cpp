@@ -978,8 +978,8 @@ static void wether_move_vrkumo() {
         sp8.y = cM_ssin(temp_r4_2);
         sp8.z = cM_scos(temp_r4_2) * cM_scos(temp_f27_2);
 
-        g_env_light.mpVrkumoPacket->field_0x1150 += (sp8.x * var_f31) * 0.0014f;
-        g_env_light.mpVrkumoPacket->field_0x1154 += (sp8.z * var_f31) * 0.0014f;
+        g_env_light.mpVrkumoPacket->field_0x1150 += (sp8.x * var_f31) * 0.0014f * DELTA_TIME;
+        g_env_light.mpVrkumoPacket->field_0x1154 += (sp8.z * var_f31) * 0.0014f * DELTA_TIME;
 
         while (g_env_light.mpVrkumoPacket->field_0x1150 < 0.0f) {
             g_env_light.mpVrkumoPacket->field_0x1150 += 1.0f;
@@ -1378,11 +1378,11 @@ static void squal_proc() {
             break;
         case 1:
             influence->position.x +=
-                influence->mDirection.x * env_light->wind_inf_entity[i].mSpeed;
+                influence->mDirection.x * env_light->wind_inf_entity[i].mSpeed * DELTA_TIME;
             influence->position.y +=
-                influence->mDirection.y * env_light->wind_inf_entity[i].mSpeed;
+                influence->mDirection.y * env_light->wind_inf_entity[i].mSpeed * DELTA_TIME;
             influence->position.z +=
-                influence->mDirection.z * env_light->wind_inf_entity[i].mSpeed;
+                influence->mDirection.z * env_light->wind_inf_entity[i].mSpeed * DELTA_TIME;
 
             cLib_addCalc(&influence->mStrength, 0.0f, 0.2f,
                          env_light->wind_inf_entity[i].mStrengthMaxVel, 0.001f);

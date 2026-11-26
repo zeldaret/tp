@@ -220,7 +220,7 @@ struct CLOUD_EFF {
     /* 0x10 */ cXyz mBasePos;
     /* 0x1C */ cXyz mPntWindSpeed;
     /* 0x28 */ f32 field_0x28;
-    /* 0x2C */ u16 field_0x2c;
+    /* 0x2C */ f32 field_0x2c;
     /* 0x30 */ f32 mAlpha;
     /* 0x34 */ f32 mSize;
 };  // Size: 0x38

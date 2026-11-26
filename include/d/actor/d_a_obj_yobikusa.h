@@ -104,10 +104,10 @@ private:
     /* 0x748 */ f32 mPickLeafAmplitude;
     /* 0x74C */ csXyz mLeafAngles[3];
     /* 0x760 */ char* mResName;
-    /* 0x764 */ s16 field_0x764;
-    /* 0x766 */ s16 field_0x766;
-    /* 0x768 */ s16 mNewLeafTick;
-    /* 0x76A */ s16 mPickLeafTick;
+    /* 0x764 */ f32 field_0x764;
+    /* 0x766 */ f32 field_0x766;
+    /* 0x768 */ f32 mNewLeafTick;
+    /* 0x76A */ f32 mPickLeafTick;
     /* 0x76C */ s16 mPlayerDeltaAngle;
 };  // Size: 0x770
 

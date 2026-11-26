@@ -827,7 +827,7 @@ void dFlower_packet_c::calc() {
     dFlower_anm_c* anm_p = getAnm();
 
     for (int i = 0; i < 8; i++) {
-        anm_p->m_angX = 1000.0f + (100.0f * cM_scos(1000.0f * (g_Counter.mTimer + (i * 250))));
+        anm_p->m_angX = 1000.0f + (100.0f * cM_scos(timerPhase(1000.0f) + i * 250000));
         anm_p++;
     }
 

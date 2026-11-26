@@ -4285,7 +4285,7 @@ public:
     /* 0x0305A */ s16 field_0x305a[3];
     /* 0x03060 */ s16 field_0x3060;
     /* 0x03062 */ s16 field_0x3062;
-    /* 0x03064 */ s16 field_0x3064;
+    /* 0x03064 */ f32 field_0x3064;
     /* 0x03066 */ s16 field_0x3066[3];
     /* 0x0306C */ s16 field_0x306c;
     /* 0x0306E */ s16 field_0x306e;

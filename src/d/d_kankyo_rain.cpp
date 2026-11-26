@@ -1580,7 +1580,7 @@ void cloud_shadow_move() {
 
     if (packet->mCount != 0) {
         if (g_env_light.mMoyaMode == 8 || g_env_light.mMoyaMode == 10) {
-            if ((g_Counter.mCounter0 & 128) == 0) {
+            if ((counterPhase(1.0f) & 128) == 0) {
                 cLib_addCalc(&g_env_light.field_0xebc, 1.0f, 0.1f, 0.01f + cM_rndFX(0.005f), 0.000001f);
             } else {
                 cLib_addCalc(&g_env_light.field_0xebc, 0.3f, 0.1f, 0.01f, 0.000001f);
@@ -1627,7 +1627,7 @@ void cloud_shadow_move() {
 
                 packet->mCloudEff[i].field_0x28 = 0.5f + cM_rndF(0.5f);
                 packet->mCloudEff[i].mAlpha = 0.0f;
-                packet->mCloudEff[i].field_0x2c = cM_rndF(65535.0f);
+                packet->mCloudEff[i].field_0x2c = cM_rndF(65535.0f) - 32768.0f;
                 packet->mCloudEff[i].mPntWindSpeed.x = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.y = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.z = 0.0f;
@@ -1642,29 +1642,29 @@ void cloud_shadow_move() {
 
                 f32 sp34 = (0.5f * (1.0f + cM_ssin(packet->mCloudEff[i].field_0x2c)));
                 f32 sp30 = cM_scos(packet->mCloudEff[i].field_0x2c);
-                packet->mCloudEff[i].field_0x2c += 100;
-                f32 sp2C = (sp44 * packet->mCloudEff[i].field_0x28);
+                packet->mCloudEff[i].field_0x2c = wrapAngle(packet->mCloudEff[i].field_0x2c + 100.0f * DELTA_TIME);
+                f32 sp2C = (sp44 * packet->mCloudEff[i].field_0x28) * DELTA_TIME;
 
                 if (g_env_light.mMoyaMode != 5) {
                     packet->mCloudEff[i].mPosition.x += (0.6f + (0.4f * sp34)) * (sp2C * (wind_vecpow.x * (wind_vecpow.x * wind_vecpow.x)));
                     packet->mCloudEff[i].mPosition.y += (0.6f * (sp2C * (wind_vecpow.y * (wind_vecpow.y * wind_vecpow.y)))) + (0.08f * sp2C * (sp30 * dKyw_get_wind_pow()));
                     packet->mCloudEff[i].mPosition.z += (0.6f + (0.4f * sp34)) * (sp2C * (wind_vecpow.z * (wind_vecpow.z * wind_vecpow.z)));
                 } else {
-                    packet->mCloudEff[i].mPosition.x += sp30;
+                    packet->mCloudEff[i].mPosition.x += sp30 * DELTA_TIME;
                     packet->mCloudEff[i].mPosition.y += (0.6f * (0.027000003f * sp2C)) + (0.3f * sp30 * (0.08f * sp2C));
-                    packet->mCloudEff[i].mPosition.z += sp30;
+                    packet->mCloudEff[i].mPosition.z += sp30 * DELTA_TIME;
                 }
 
                 if (g_env_light.mMoyaMode == 6) {
-                    packet->mCloudEff[i].mPosition.y += 23.0f * packet->mCloudEff[i].field_0x28;
+                    packet->mCloudEff[i].mPosition.y += 23.0f * packet->mCloudEff[i].field_0x28 * DELTA_TIME;
                 } else if (g_env_light.mMoyaMode == 8) {
                     if ((i & 1) == 0) {
-                        packet->mCloudEff[i].mPosition.y += 20.0f * packet->mCloudEff[i].field_0x28;
+                        packet->mCloudEff[i].mPosition.y += 20.0f * packet->mCloudEff[i].field_0x28 * DELTA_TIME;
                     }
                 } else if (g_env_light.mMoyaMode == 10) {
-                    packet->mCloudEff[i].mPosition.y += 20.0f * packet->mCloudEff[i].field_0x28 * dKyw_get_wind_pow();
+                    packet->mCloudEff[i].mPosition.y += 20.0f * packet->mCloudEff[i].field_0x28 * dKyw_get_wind_pow() * DELTA_TIME;
                 } else if (g_env_light.mMoyaMode == 11) {
-                    packet->mCloudEff[i].mPosition.y += 120.0f * packet->mCloudEff[i].field_0x28 * dKyw_get_wind_pow();
+                    packet->mCloudEff[i].mPosition.y += 120.0f * packet->mCloudEff[i].field_0x28 * dKyw_get_wind_pow() * DELTA_TIME;
                 }
 
                 pos.x = packet->mCloudEff[i].mBasePos.x + packet->mCloudEff[i].mPosition.x;
@@ -1970,11 +1970,11 @@ void vrkumo_move() {
             }
 
             if (vrkumo_packet->mVrkumoEff[i].mAlpha <= 0.0f) {
-                vrkumo_packet->mVrkumoEff[i].mPosition.x += wind_vecpow.x * (sp70 + ((i / 100.0f) * sp70));
-                vrkumo_packet->mVrkumoEff[i].mPosition.z += wind_vecpow.z * (sp70 + ((i / 100.0f) * sp70));
+                vrkumo_packet->mVrkumoEff[i].mPosition.x += wind_vecpow.x * (sp70 + ((i / 100.0f) * sp70)) * DELTA_TIME;
+                vrkumo_packet->mVrkumoEff[i].mPosition.z += wind_vecpow.z * (sp70 + ((i / 100.0f) * sp70)) * DELTA_TIME;
             } else {
-                vrkumo_packet->mVrkumoEff[i].mPosition.x += wind_vecpow.x * (sp70 * vrkumo_packet->mVrkumoEff[i].mSpeed) * vrkumo_packet->mVrkumoEff[i].mDistFalloff;
-                vrkumo_packet->mVrkumoEff[i].mPosition.z += wind_vecpow.z * (sp70 * vrkumo_packet->mVrkumoEff[i].mSpeed) * vrkumo_packet->mVrkumoEff[i].mDistFalloff;
+                vrkumo_packet->mVrkumoEff[i].mPosition.x += wind_vecpow.x * (sp70 * vrkumo_packet->mVrkumoEff[i].mSpeed) * vrkumo_packet->mVrkumoEff[i].mDistFalloff * DELTA_TIME;
+                vrkumo_packet->mVrkumoEff[i].mPosition.z += wind_vecpow.z * (sp70 * vrkumo_packet->mVrkumoEff[i].mSpeed) * vrkumo_packet->mVrkumoEff[i].mDistFalloff * DELTA_TIME;
             }
             break;
         case 3:
@@ -2682,8 +2682,8 @@ void dKyr_drawLenzflare(Mtx drawMtx, cXyz* ppos, GXColor& param_2, u8** tex) {
     dKankyo_sun_Packet* sun_packet = g_env_light.mpSunPacket;
     camera_class* camera = (camera_class*)dComIfGp_getCamera(0);
 
-    static s16 S_rot_work1 = 0;
-    static s16 S_rot_work2 = 0;
+    static f32 S_rot_work1 = 0.0f;
+    static f32 S_rot_work2 = 0.0f;
 
 #if VERSION == VERSION_GCN_JPN
     if (g_env_light.hide_vrbox) {
@@ -2755,10 +2755,10 @@ void dKyr_drawLenzflare(Mtx drawMtx, cXyz* ppos, GXColor& param_2, u8** tex) {
         GXSetCurrentMtx(GX_PNMTX0);
 
         if (sun_packet->field_0x6c > 0.0f) {
-            spC = S_rot_work1 - 0x7F6;
-            spA = S_rot_work2 + 0x416B;
-            S_rot_work1 += 8;
-            S_rot_work2 -= 14;
+            spC = (s16)S_rot_work1 - 0x7F6;
+            spA = (s16)S_rot_work2 + 0x416B;
+            S_rot_work1 = wrapAngle(S_rot_work1 + 8.0f * drawDelta());
+            S_rot_work2 = wrapAngle(S_rot_work2 - 14.0f * drawDelta());
 
             if (dComIfGd_getView() != NULL) {
                 MTXInverse(dComIfGd_getView()->viewMtxNoTrans, camMtx);
@@ -4767,7 +4767,7 @@ void drawVrkumo(Mtx drawMtx, GXColor& color, u8** tex) {
 
                     sp50 = cM_fsin(j + (0.0001f * howa_loop_cnt));
                     sp50 *= vrkumo_packet->mVrkumoEff[k].mDistFalloff;
-                    howa_loop_cnt += 1.5f * sp58;
+                    howa_loop_cnt += 1.5f * sp58 * drawDelta();
 
                     sp68 += (0.05f * sp68 * sp50);
                     sp64 = sp68 + (sp68 * vrkumo_packet->mVrkumoEff[k].mHeight);
