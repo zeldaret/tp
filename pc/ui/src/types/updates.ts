@@ -16,6 +16,7 @@ export enum EUpdateAction {
   OpenPage = "openPage",
   Check = "check",
   Restart = "restart",
+  Skip = "skip",
 }
 
 export enum ENoteKind {
@@ -71,6 +72,20 @@ export type TUpdaterActions = {
 export type TUpdater = {
   state: TUpdateState | null;
   actions: TUpdaterActions;
+};
+
+export type TUpdatePromptLayout = {
+  panel: TBox;
+  head: TBox;
+  notes: TBox;
+  footer: TBox;
+  buttonWidth: number;
+  buttonHeight: number;
+  buttonGap: number;
+  buttonFont: number;
+  titleFont: number;
+  font: number;
+  barHeight: number;
 };
 
 export type TUpdatesLayout = {

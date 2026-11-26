@@ -11,12 +11,14 @@ import { Saves } from "@/screens/saves/Saves";
 import { Settings } from "@/screens/settings/Settings";
 import { Setup } from "@/screens/setup/Setup";
 import { StudioSplash } from "@/screens/studioSplash/StudioSplash";
+import { UpdatePrompt } from "@/screens/updatePrompt/UpdatePrompt";
 import { Updates } from "@/screens/updates/Updates";
 
 export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Rainfall, screen: RainfallSplash },
   { route: ERoute.Setup, screen: Setup },
   { route: ERoute.Studio, screen: StudioSplash },
+  { route: ERoute.UpdatePrompt, screen: UpdatePrompt },
   { route: ERoute.FirstRun, screen: FirstRun },
   { route: ERoute.MainMenu, screen: MainMenu },
   { route: ERoute.Saves, screen: Saves },

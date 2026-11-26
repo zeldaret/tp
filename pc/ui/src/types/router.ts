@@ -4,6 +4,7 @@ export enum ERoute {
   Rainfall = "rainfall",
   Setup = "setup",
   Studio = "studio",
+  UpdatePrompt = "updatePrompt",
   FirstRun = "firstRun",
   Title = "title",
   MainMenu = "menu",
