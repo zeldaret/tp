@@ -16,6 +16,7 @@ static int ios_main(int argc, char *argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/render/rf/render.hpp"
 #include "rainfall/dev/overlay.h"
 
 #include <algorithm>
@@ -349,6 +350,7 @@ int main(int argc, char *argv[]) {
     rfRendererSetVSync(Config::display.vsync.value);
     rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
     rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::render::setDepthAwareRefraction(true);
 #if RAINFALL_DEV_MODE && !CR_UI_CREACT
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
