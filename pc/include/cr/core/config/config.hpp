@@ -317,6 +317,15 @@ struct AudioConfig {
     }
 };
 
+struct UpdaterConfig {
+    const char* header = "updater";
+    ConfigEntry<bool> auto_check = CONFIG_ENTRY("auto_check", true);
+
+    auto entries() {
+        return std::tie(auto_check);
+    }
+};
+
 /* Cosmetics */
 struct CosmeticsConfig {
     const char* header = "cosmetics";
@@ -397,6 +406,7 @@ public:
     static GameConfig game;
     static AudioConfig audio;
     static CosmeticsConfig cosmetics;
+    static UpdaterConfig updater;
     
     /* Enum <-> String Helpers */
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode

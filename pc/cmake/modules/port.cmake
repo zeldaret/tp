@@ -21,16 +21,19 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/net/transport_(windows|posix)\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/updater/install_(windows|manual)\\.cpp$")
 
 if(NOT CR_UI_CREACT)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
-    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/net/")
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/(net|updater)/")
 elseif(WIN32)
     list(APPEND PORT_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_windows.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_windows.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_windows.cpp")
 else()
     list(APPEND PORT_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_posix.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_posix.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_manual.cpp")
 endif()
 
 if(NOT PC_MOD)
