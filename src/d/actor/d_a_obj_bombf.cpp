@@ -71,7 +71,7 @@ int daObjBombf_c::execute() {
 
     if (field_0x574 == -1) {
         if (field_0x578 != 0) {
-            field_0x578--;
+            field_0x578 = countDown(field_0x578);
         } else {
             mDoMtx_multVec(field_0x570->getBaseTRMtx(), &bombOffset, &vStack);
 
@@ -84,7 +84,7 @@ int daObjBombf_c::execute() {
 
         if (actor == NULL) {
             field_0x574 = -1;
-            field_0x578 = 150;
+            field_0x578 = 150.0f;
         } else if (dBomb_c::checkFlowerBombWait(actor)) {
             mDoMtx_multVec(field_0x570->getBaseTRMtx(), &bombOffset, &actor->current.pos);
         }

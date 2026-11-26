@@ -173,7 +173,7 @@ void daAlink_c::hsChainShape_c::draw() {
             f32 var_f28;
 
             var_f28 = 2.5f * alink->getHookshotStopTime();
-            if (alink->getHookshotStopTime() & 1) {
+            if ((int)alink->getHookshotStopTime() & 1) {
                 var_f28 *= -1.0f;
             }
             (void)0;
@@ -391,7 +391,7 @@ BOOL daAlink_c::checkHookshotWait() const {
 }
 
 void daAlink_c::setHookshotCatchNow() {
-    field_0x3026 = 5;
+    mHookStopTimer = 5.0f;
     dComIfGp_getVibration().StartShock(VIBMODE_S_POWER4, 1, cXyz(0.0f, 1.0f, 0.0f));
 }
 
@@ -582,6 +582,7 @@ void daAlink_c::initHookshotReady() {
     dComIfGp_getVibration().StartShock(VIBMODE_S_POWER1, 1, cXyz(0.0f, 1.0f, 0.0f));
 
     mItemVar0.field_0x3018 = 3;
+    mHookReadyTimer = 3.0f;
     field_0x3494 = -1.0f;
 }
 
@@ -606,9 +607,9 @@ int daAlink_c::checkUpperItemActionHookshot() {
     }
 
     if (mItemMode == HS_MODE_READY_e) {
-        if (!itemButton() && mItemVar0.field_0x3018 == 0 && checkReadyItem()) {
+        if (!itemButton() && mHookReadyTimer == 0.0f && checkReadyItem()) {
             mItemMode = 2;
-            field_0x3026 = 0;
+            mHookStopTimer = 0.0f;
             field_0x3494 = -1.0f;
             mHookTargetAcKeep.clearData();
             cancelLockAt();
@@ -678,8 +679,8 @@ int daAlink_c::checkUpperItemActionHookshot() {
         checkNextActionHookshot();
         return 1;
     } else if (mItemMode == 5 || mItemMode == HS_MODE_FLY_e) {
-        if (field_0x3026 != 0) {
-            field_0x3026--;
+        if (mHookStopTimer != 0.0f) {
+            mHookStopTimer = countDown(mHookStopTimer);
             setHookshotTopPosFly();
             return 1;
         }
@@ -687,8 +688,9 @@ int daAlink_c::checkUpperItemActionHookshot() {
         return procHookshotFlyInit();
     }
 
-    if (mItemVar0.field_0x3018 > 0) {
-        mItemVar0.field_0x3018--;
+    mHookReadyTimer = countDown(mHookReadyTimer);
+    if (mHookReadyTimer == 0.0f) {
+        mItemVar0.field_0x3018 = 0;
     }
 
     return cancelUpperItemReadyAnime(0);
@@ -861,7 +863,7 @@ void daAlink_c::setHookshotPos() {
     model->setBaseTRMtx(mDoMtx_stack_c::get());
 
     if (mItemMode == 2 || mItemMode == HS_MODE_SHOOT_e) {
-        field_0x33dc += 1.0f;
+        field_0x33dc += DELTA_TIME;
 
         if (field_0x33dc >= mItemBck.getBckAnm()->getFrameMax()) {
             field_0x33dc -= mItemBck.getBckAnm()->getFrameMax();
@@ -869,7 +871,7 @@ void daAlink_c::setHookshotPos() {
 
         field_0x33e0 = mHookTipBck.getBckAnm()->getFrameMax();
     } else if (mItemMode == HS_MODE_FLY_e || mItemMode == 5 || mItemMode == HS_MODE_RETURN_e) {
-        field_0x33dc -= 1.0f;
+        field_0x33dc -= DELTA_TIME;
         if (field_0x33dc < 0.0f) {
             field_0x33dc += mItemBck.getBckAnm()->getFrameMax();
         }
@@ -886,11 +888,11 @@ void daAlink_c::setHookshotPos() {
             resetHookshotMode();
             field_0x33e0 = 0.0f;
         } else {
-            if (field_0x33e0 < 0.1f) {
+            if (field_0x33e0 < 0.1f && DELTA_TIME > 0.0f) {
                 seStartOnlyReverb(Z2SE_AL_HS_OPEN);
             }
 
-            field_0x33e0 += 1.0f;
+            field_0x33e0 += DELTA_TIME;
             if (field_0x33e0 > mHookTipBck.getBckAnm()->getFrameMax()) {
                 field_0x33e0 = mHookTipBck.getBckAnm()->getFrameMax();
             }
@@ -932,12 +934,12 @@ void daAlink_c::setHookshotPos() {
             }
         }
 
-        if (checkModeFlg(0x400)) {
-            return_speed += current.pos.abs(field_0x3798);
+        if (checkModeFlg(0x400) && DELTA_TIME > 0.0f) {
+            return_speed += current.pos.abs(field_0x3798) / DELTA_TIME;
         }
 
-        if (field_0x3026 != 0) {
-            field_0x3026--;
+        if (mHookStopTimer != 0.0f) {
+            mHookStopTimer = countDown(mHookStopTimer);
         } else if (mProcID != PROC_ELEC_DAMAGE || !checkHookshotAnime()) {
             if (cLib_chasePos(&mHookshotTopPos, mHeldItemRootPos, return_speed)) {
                 setHookshotReturnEnd();
@@ -1064,7 +1066,7 @@ void daAlink_c::setHookshotPos() {
                     }
                 }
 
-                mHookshotTopPos += mIronBallCenterPos * shoot_speed;
+                mHookshotTopPos += mIronBallCenterPos * (shoot_speed * DELTA_TIME);
 
                 if (checkModeFlg(0x400)) {
                     mHookshotTopPos += current.pos - field_0x3798;
@@ -1262,7 +1264,7 @@ void daAlink_c::hookshotRoofTurn() {
 
         if (checkInputOnR()) {
             int stick_direction = getDirectionFromAngle(mStickAngle);
-            s16 angle = 1024.0f * mMoveValue * mMoveValue;
+            s16 angle = 1024.0f * mMoveValue * mMoveValue * DELTA_TIME;
 
             if (stick_direction == DIR_LEFT) {
                 shape_angle.y += angle;
@@ -1272,7 +1274,7 @@ void daAlink_c::hookshotRoofTurn() {
             current.angle.y = shape_angle.y;
 
             if (stick_direction == DIR_FORWARD) {
-                current.pos.y += mpHIO->mItem.mHookshot.m.mRoofHangRiseSpeed * mStickValue;
+                current.pos.y += mpHIO->mItem.mHookshot.m.mRoofHangRiseSpeed * mStickValue * DELTA_TIME;
                 if (current.pos.y > max_rise_y) {
                     current.pos.y = max_rise_y;
                 } else {
@@ -1284,7 +1286,7 @@ void daAlink_c::hookshotRoofTurn() {
                 if (checkBootsOrArmorHeavy()) {
                     descend_speed *= 1.5f;
                 }
-                current.pos.y -= descend_speed;
+                current.pos.y -= descend_speed * DELTA_TIME;
 
                 if (min_descend_y > current.pos.y) {
                     current.pos.y = min_descend_y;
@@ -1339,7 +1341,7 @@ void daAlink_c::initHookshotRoofWaitActor(fopAc_ac_c* i_actor) {
 }
 
 int daAlink_c::checkNextHookPoint() {
-    if (field_0x3026 != 0) {
+    if (mHookStopTimer != 0.0f) {
         fopAc_ac_c* targetAc_p = mHookTargetAcKeep.getActor();
 
         if ((mItemMode == 5 && targetAc_p != NULL && fopAcM_checkHookCarryNow(targetAc_p)) ||
@@ -1347,7 +1349,7 @@ int daAlink_c::checkNextHookPoint() {
              checkHookshotStickBG(mPolyInfo2) &&
              (targetAc_p == NULL || fopAcM_checkHookCarryNow(targetAc_p))))
         {
-            field_0x3026 = 0;
+            mHookStopTimer = 0.0f;
             return procHookshotFlyInit();
         }
     } else if (dComIfGp_checkPlayerStatus1(0, 0x10000) && checkHookshotRoofLv7Boss()) {
@@ -1542,7 +1544,7 @@ int daAlink_c::procHookshotFlyInit() {
     current.angle.y = shape_angle.y;
 
     mProcVar0.field_0x3008 = 1;
-    mProcVar1.field_0x300a = 4;
+    mHookFlyTimer = 4.0f;
     field_0x2f99 = 0x50;
     mProcVar2.field_0x300c = mItemMode;
     mProcVar5.field_0x3012 = 0;
@@ -1579,15 +1581,15 @@ int daAlink_c::procHookshotFly() {
     } else {
         mProcVar0.field_0x3008 = 0;
         f32 temp_f31 = field_0x37d4.abs();
-        f32 temp_f30 = mpHIO->mItem.mHookshot.m.mStickReturnSpeed + spAC.abs(mHookshotTopPos);
+        f32 temp_f30 = mpHIO->mItem.mHookshot.m.mStickReturnSpeed * DELTA_TIME + spAC.abs(mHookshotTopPos);
 
-        if (temp_f31 < temp_f30 || mProcVar1.field_0x300a == 0) {
+        if (temp_f31 < temp_f30 || mHookFlyTimer == 0.0f) {
             setHookshotReturnEnd();
         } else {
             field_0x37d4 *= temp_f30 / temp_f31;
             seStartOnlyReverbLevel(Z2SE_LK_HS_WIND_UP);
             if (temp_f31 < temp_f30 * 1.5f) {
-                mProcVar1.field_0x300a--;
+                mHookFlyTimer = countDown(mHookFlyTimer);
             }
         }
     }

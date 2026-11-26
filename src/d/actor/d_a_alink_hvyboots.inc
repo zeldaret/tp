@@ -160,9 +160,11 @@ void daAlink_c::setMagneBootsMtx(cBgS_PolyInfo* i_polyinfo, int param_1) {
                 var_f2 = 0.4f;
             } else if (var_f2 < 0.025f) {
                 var_f2 = 0.025f;
-                if (var_f2 > temp_f1_2) {
-                    var_f2 = temp_f1_2;
-                }
+            }
+
+            var_f2 *= DELTA_TIME;
+            if (var_f2 > temp_f1_2) {
+                var_f2 = temp_f1_2;
             }
 
             cXyz sp40;
@@ -348,7 +350,7 @@ int daAlink_c::procMagneBootsFlyInit() {
 }
 
 int daAlink_c::procMagneBootsFly() {
-    field_0x3478 += mpHIO->mItem.mIronBoots.m.mMagneFlyAccelRate;
+    field_0x3478 += mpHIO->mItem.mIronBoots.m.mMagneFlyAccelRate * DELTA_TIME;
     if (field_0x3478 > mMaxSpeed) {
         field_0x3478 = mMaxSpeed;
     }
@@ -387,7 +389,7 @@ int daAlink_c::procMagneBootsFly() {
 
         cLib_addCalcAngleS(&shape_angle.x, sp24.atan2sY_XZ() + -0x4000, 5, 0x1000, 0x100);
         cLib_addCalcAngleS(&shape_angle.y, sp24.atan2sX_Z(), 5, 0x1000, 0x100);
-        ANGLE_ADD(mProcVar2.field_0x300c, 0x1C00);
+        ANGLE_ADD(mProcVar2.field_0x300c, (int)(0x1C00 * DELTA_TIME));
     }
 
     return 1;

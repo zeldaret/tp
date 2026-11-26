@@ -102,8 +102,15 @@ int daAlink_c::kandelaarModelCallBack() {
     field_0x3630 = field_0x3624;
     field_0x3624 = mKandelaarFlamePos;
 
-    cXyz sp38 = (mKandelaarFlamePos - sp44) + field_0x3618;
-    sp38.y -= 3.0f;
+    mKandelaarSwayTime += DELTA_TIME;
+    bool swayStep = mKandelaarSwayTime >= 1.0f;
+    if (swayStep) {
+        mKandelaarSwayTime -= 1.0f;
+        mKandelaarSwayDir = (mKandelaarSwayFlamePos - sp44) + field_0x3618;
+        mKandelaarSwayDir.y -= 3.0f;
+    }
+
+    cXyz sp38 = mKandelaarSwayDir;
 
     cXyz sp2C;
     mDoMtx_multVec(J3DSys::mCurrentMtx, &cXyz::BaseZ, &sp2C);
@@ -123,7 +130,10 @@ int daAlink_c::kandelaarModelCallBack() {
     static Vec const kandelaarOffset = {0.0f, -17.0f, 0.0f};
     mDoMtx_stack_c::multVec(&kandelaarOffset, &mKandelaarFlamePos);
 
-    field_0x3618 = (mKandelaarFlamePos - field_0x3624) * 0.9f;
+    if (swayStep) {
+        field_0x3618 = (mKandelaarFlamePos - mKandelaarSwayFlamePos) * 0.9f;
+        mKandelaarSwayFlamePos = mKandelaarFlamePos;
+    }
 
     if (!checkEndResetFlg1(ERFLG1_UNK_8)) {
         f32 scale = JMAFastSqrt(SQUARE(J3DSys::mCurrentMtx[0][0]) + SQUARE(J3DSys::mCurrentMtx[1][0]) + SQUARE(J3DSys::mCurrentMtx[2][0]));
@@ -220,6 +230,8 @@ void daAlink_c::setKandelaarModel() {
         field_0x3630 = field_0x3624;
         field_0x3624 = mKandelaarFlamePos;
         field_0x3618 = cXyz::Zero;
+        mKandelaarSwayFlamePos = mKandelaarFlamePos;
+        mKandelaarSwayTime = 1.0f;
 
         field_0x32c8 = 0;
         field_0x3448 = 0.0f;

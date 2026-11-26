@@ -125,7 +125,7 @@ int daAlink_c::procSpinnerReadyInit() {
     field_0x3588 = l_waitBaseAnime;
     field_0x33b0 = field_0x3588.y;
     field_0x34d4 = l_waitBaseAnime;
-    mProcVar2.field_0x300c = 8;
+    mSpinnerReadyTimeF = 8.0f;
 
     return 1;
 }
@@ -140,11 +140,11 @@ int daAlink_c::procSpinnerReady() {
     current.pos.x = spinner->current.pos.x;
     current.pos.z = spinner->current.pos.z;
 
-    mProcVar2.field_0x300c--;
+    mSpinnerReadyTimeF -= DELTA_TIME;
     field_0x2f99 = 15;
 
-    if ((mProcVar2.field_0x300c < 0 && current.pos.y <= spinner->getModelMtx()[1][3]) ||
-        mProcVar2.field_0x300c < -30) {
+    if ((mSpinnerReadyTimeF < 0.0f && current.pos.y <= spinner->getModelMtx()[1][3]) ||
+        mSpinnerReadyTimeF < -30.0f) {
         current.pos.y = spinner->getModelMtx()[1][3];
         procSpinnerWaitInit();
     }
@@ -202,7 +202,7 @@ int daAlink_c::procSpinnerWait() {
             spinner->setMove(mNormalSpeed, getSpinnerRideMoveTime());
         } else if (checkInputOnR()) {
             int direction = getDirectionFromAngle(mStickAngle);
-            s16 angle = mMoveValue * 384.0f * mMoveValue;
+            s16 angle = mMoveValue * 384.0f * mMoveValue * DELTA_TIME;
 
             if (direction == DIR_LEFT) {
                 shape_angle.y += angle;

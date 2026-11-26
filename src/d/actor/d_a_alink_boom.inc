@@ -138,7 +138,7 @@ void daAlink_c::setBoomerangReadyQuake() {
     dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER1, 1, cXyz(0.0f, 1.0f, 0.0f));
 
     onNoResetFlg3(FLG3_UNK_4);
-    mItemVar0.field_0x3018 = mpHIO->mItem.mBoomerang.m.mChargeTime;
+    mBoomChargeQuakeTimeF = mpHIO->mItem.mBoomerang.m.mChargeTime;
 }
 
 void daAlink_c::setBoomerangReadyAnime() {
@@ -265,10 +265,10 @@ int daAlink_c::returnBoomerang(int param_0) {
 }
 
 int daAlink_c::checkUpperItemActionBoomerang() {
-    if (mItemVar0.field_0x3018 != 0) {
-        mItemVar0.field_0x3018--;
+    if (mBoomChargeQuakeTimeF != 0.0f) {
+        mBoomChargeQuakeTimeF = countDown(mBoomChargeQuakeTimeF);
 
-        if (mItemVar0.field_0x3018 == 0) {
+        if (mBoomChargeQuakeTimeF == 0.0f) {
             cancelItemUseQuake(0);
         }
     }

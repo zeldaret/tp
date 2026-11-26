@@ -89,7 +89,7 @@ public:
     u32 checkWaterBomb() const { return checkStateFlg0(FLG0_WATER_BOMB); }
     u32 checkPlayerMake() const { return checkStateFlg0(FLG0_PLAYER_MAKE); }
 
-    s16 getExTime() { return mExTime; }
+    f32 getExTime() { return mExTime; }
 
     static const char* m_arcNameList[6];
 
@@ -110,14 +110,14 @@ public:
     /* 0xB4C */ u32 mStateFlg0;
     /* 0xB50 */ u8 mExplodeMode;
     /* 0xB51 */ u8 field_0xb51;
-    /* 0xB52 */ u8 mNoHitPlayerTimer;
+    /* 0xB52 */ f32 mNoHitPlayerTimer;
     /* 0xB53 */ s8 mSoundReverb;
     /* 0xB54 */ u8 mType;
     /* 0xB55 */ u8 field_0xB55[0xB58 - 0xB55];
-    /* 0xB58 */ s16 mExTime;
+    /* 0xB58 */ f32 mExTime;
     /* 0xB5A */ s16 field_0xb5a;
     /* 0xB5C */ s16 field_0xb5c;
-    /* 0xB5E */ s16 mFreezeTimer;
+    /* 0xB5E */ f32 mFreezeTimer;
     /* 0xB60 */ LIGHT_INFLUENCE mLightInfluence;
     /* 0xB80 */ WIND_INFLUENCE mWindInfluence;
     /* 0xBAC */ f32 mExplosionStrength;

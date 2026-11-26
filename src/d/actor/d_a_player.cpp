@@ -73,8 +73,9 @@ s16 daPy_boomerangMove_c::m_eventKeepFlg;
 int daPy_boomerangMove_c::posMove(cXyz* o_pos, s16* o_rotY, fopAc_ac_c* i_objActor, s16 i_rotStep) {
     daBoomerang_c* boomerang_p = daPy_py_c::getThrowBoomerangActor();
 
-    field_0x2 -= i_rotStep;
-    *o_rotY -= i_rotStep;
+    s16 rotStep = i_rotStep * DELTA_TIME;
+    field_0x2 -= rotStep;
+    *o_rotY -= rotStep;
 
     if (m_offsetXZ > 300.0f) {
         m_offsetXZ = 300.0f;

@@ -299,7 +299,7 @@ public:
     /* 0x0569 */ u8 mComboCutCount;
     /* 0x056A */ u8 mMode;
     /* 0x056C */ s16 mDamageTimer;
-    /* 0x056E */ u16 mSwordUpTimer;
+    /* 0x056E */ f32 mSwordUpTimer;
     /* 0x0570 */ u32 mNoResetFlg0;
     /* 0x0574 */ u32 mNoResetFlg1;
     /* 0x0578 */ u32 mNoResetFlg2;
@@ -905,7 +905,7 @@ public:
     bool checkGoatStopGame() const { return mMode == 0x2A; }
     void onGoatStopGame() { mMode = 0x2A; }
     u8 getCutType() const { return mCutType; }
-    u16 getSwordAtUpTime() const { return mSwordUpTimer; }
+    u16 getSwordAtUpTime() const { return (u16)ceilf(mSwordUpTimer); }
     s16 getDamageWaitTimer() const { return mDamageTimer; }
     BOOL checkWaterInMove() const { return checkNoResetFlg0(FLG0_WATER_IN_MOVE); }
     BOOL checkSceneChangeAreaStart() const { return checkNoResetFlg2(FLG2_SCENE_CHANGE_START); }

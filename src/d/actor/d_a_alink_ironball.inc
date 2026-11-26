@@ -36,8 +36,8 @@ bool daAlink_c::checkIronBallReturn() const {
 }
 
 bool daAlink_c::checkIronBallGroundStop() const {
-    return mEquipItem == dItemNo_IRONBALL_e && mItemVar0.field_0x3018 != 0 && mItemVar0.field_0x3018 != 8 && field_0x301e == 0 &&
-           field_0x301e < 10;
+    return mEquipItem == dItemNo_IRONBALL_e && mItemVar0.field_0x3018 != 0 && mItemVar0.field_0x3018 != 8 && mIronBallReturnWaitF == 0.0f &&
+           mIronBallReturnWaitF < 10.0f;
 }
 
 void daAlink_c::setIronBallWaitUpperAnime(int param_0) {
@@ -68,11 +68,12 @@ void daAlink_c::checkIronBallDelete() {
 }
 
 void daAlink_c::setIronBallReturn(BOOL param_0) {
-    if (param_0 && field_0x301e != 0) {
-        field_0x301e--;
+    if (param_0 && mIronBallReturnWaitF != 0.0f) {
+        mIronBallReturnWaitF = countDown(mIronBallReturnWaitF);
     } else if (mItemVar0.field_0x3018 != 7) {
         mItemVar0.field_0x3018 = 7;
-        field_0x301e = 0;
+        mIronBallReturnWaitF = 0.0f;
+        mIronBallChainNumRemF = 0.0f;
         seStartOnlyReverb(Z2SE_AL_IB_PULLBACK);
     }
 }
@@ -157,7 +158,7 @@ void daAlink_c::setIronBallModel() {
 
     field_0x301c = 0;
     field_0x3024 = 0;
-    field_0x3026 = 0;
+    mIronBallHitShockTimerF = 0.0f;
 
     field_0x173c.Init(220, 0xFF, this);
     field_0x1778.Set(l_sphSrc);
@@ -195,7 +196,21 @@ int daAlink_c::setIronBallGroundVec(cXyz const* param_0, cXyz* param_1) {
     return 0;
 }
 
+static f32 ironBallForceScale(f32 rate) {
+    if (rate == 1.0f) {
+        return DELTA_TIME * DELTA_TIME;
+    }
+
+    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
+}
+
 void daAlink_c::setIronBallChainPos() {
+    f32 chainSpeedRate = mpHIO->mItem.mIronBall.m.mChainSpeedRate;
+    f32 forceRate = ironBallForceScale(chainSpeedRate);
+    if (DELTA_TIME > 0.0f) {
+        chainSpeedRate = powf(chainSpeedRate, DELTA_TIME) / DELTA_TIME;
+    }
+
     cXyz sp2A4;
     cXyz sp298;
     cXyz sp28C;
@@ -230,7 +245,9 @@ void daAlink_c::setIronBallChainPos() {
             sp28C = *var_r29;
             *var_r29 = *var_r27 + (sp2A4 * 10.0f);
 
-            *var_r26 = (*var_r29 - sp28C) * mpHIO->mItem.mIronBall.m.mChainSpeedRate;
+            if (DELTA_TIME > 0.0f) {
+                *var_r26 = (*var_r29 - sp28C) * chainSpeedRate;
+            }
             var_r27 = var_r29;
         }
     } else if (mItemVar0.field_0x3018 == 7) {
@@ -242,16 +259,16 @@ void daAlink_c::setIronBallChainPos() {
         sp34 = sp38;
 
         for (i = mItemMode; i >= 0; i--, var_r29--, var_r26--) {
-            sp2A4 = (*var_r29 - *var_r27) + *var_r26;
+            sp2A4 = (*var_r29 - *var_r27) + *var_r26 * DELTA_TIME;
 
             if (i == 0) {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnBallGravity;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnBallGravity * forceRate;
             } else {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity * forceRate;
             }
 
             if (sp38 >= 0) {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnChainAccelY;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnChainAccelY * forceRate;
                 sp38--;
             }
 
@@ -276,10 +293,10 @@ void daAlink_c::setIronBallChainPos() {
 
         for (i = 0; i < mItemMode; i++, var_r29++, var_r26++) {
             sp28C = *var_r29;
-            sp2A4 = (*var_r29 - *var_r27) + *var_r26;
-            sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity;
+            sp2A4 = (*var_r29 - *var_r27) + *var_r26 * DELTA_TIME;
+            sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity * forceRate;
             if (i >= mItemMode - sp34) {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnChainAccelY;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mReturnChainAccelY * forceRate;
             }
 
             sp280 = sp2A4;
@@ -292,7 +309,9 @@ void daAlink_c::setIronBallChainPos() {
             }
 
             var_r27 = var_r29;
-            *var_r26 = (*var_r29 - sp28C) * mpHIO->mItem.mIronBall.m.mChainSpeedRate;
+            if (DELTA_TIME > 0.0f) {
+                *var_r26 = (*var_r29 - sp28C) * chainSpeedRate;
+            }
         }
     } else if (mItemVar0.field_0x3018 == 1 || mItemVar0.field_0x3018 == 3 || mItemVar0.field_0x3018 == 4) {
         daPy_frameCtrl_c* framectrl = &mUnderFrameCtrl[0];
@@ -327,16 +346,16 @@ void daAlink_c::setIronBallChainPos() {
 
         for (i = mItemMode; i >= 0; i--, var_r29--, var_r26--) {
             sp28C = *var_r29;
-            sp2A4 = (*var_r29 - *var_r27) + *var_r26;
+            sp2A4 = (*var_r29 - *var_r27) + *var_r26 * DELTA_TIME;
 
             if (i == 0) {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mBallGravity;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mBallGravity * forceRate;
             } else {
-                sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity;
+                sp2A4.y += mpHIO->mItem.mIronBall.m.mChainGravity * forceRate;
             }
 
             if (sp38 >= 0) {
-                sp2A4 += sp298;
+                sp2A4 += sp298 * forceRate;
                 sp38--;
             }
 
@@ -349,7 +368,9 @@ void daAlink_c::setIronBallChainPos() {
                 *var_r29 = *var_r27 + (sp280 * 10.0f);
             }
 
-            *var_r26 = (*var_r29 - sp28C) * mpHIO->mItem.mIronBall.m.mChainSpeedRate;
+            if (DELTA_TIME > 0.0f) {
+                *var_r26 = (*var_r29 - sp28C) * chainSpeedRate;
+            }
             var_r27 = var_r29;
         }
 
@@ -373,8 +394,8 @@ void daAlink_c::setIronBallChainPos() {
         var_r26 = field_0x3848 + 1;
 
         for (i = 0; i < mItemMode; i++, var_r29++, var_r26++) {
-            sp2A4 = (*var_r29 - *var_r27) + *var_r26;
-            sp2A4.y += var_f30;
+            sp2A4 = (*var_r29 - *var_r27) + *var_r26 * DELTA_TIME;
+            sp2A4.y += var_f30 * forceRate;
             sp2A4.normalizeZP();
 
             *var_r29 = *var_r27 + (sp2A4 * 10.0f);
@@ -397,12 +418,12 @@ void daAlink_c::setIronBallChainPos() {
             if (i == mItemMode) {
                 *var_r29 = mHookshotTopPos;
             } else {
-                sp2A4 = (*var_r29 - *var_r27) + *var_r26;
+                sp2A4 = (*var_r29 - *var_r27) + *var_r26 * DELTA_TIME;
                 if (sp2C) {
-                    sp2A4.x += var_f31;
-                    sp2A4.z += var_f28;
+                    sp2A4.x += var_f31 * forceRate;
+                    sp2A4.z += var_f28 * forceRate;
                 }
-                sp2A4.y += var_f30;
+                sp2A4.y += var_f30 * forceRate;
 
                 sp280 = sp2A4;
                 sp2A4.normalizeZP();
@@ -414,7 +435,9 @@ void daAlink_c::setIronBallChainPos() {
             }
 
             var_r27 = var_r29;
-            *var_r26 = (*var_r29 - sp28C) * mpHIO->mItem.mIronBall.m.mChainSpeedRate;
+            if (DELTA_TIME > 0.0f) {
+                *var_r26 = (*var_r29 - sp28C) * chainSpeedRate;
+            }
         }
     }
 
@@ -492,8 +515,8 @@ void daAlink_c::setIronBallPos() {
     BOOL var_r25 = 0;
     BOOL var_r28 = 0;
 
-    if (field_0x3026 != 0) {
-        field_0x3026--;
+    if (mIronBallHitShockTimerF != 0.0f) {
+        mIronBallHitShockTimerF = countDown(mIronBallHitShockTimerF);
     }
 
     cXyz spC4;
@@ -532,7 +555,10 @@ void daAlink_c::setIronBallPos() {
             mDoMtx_MtxToRot(mDoMtx_stack_c::get(), mIronBallChainAngle);
         } else if (mItemVar0.field_0x3018 != 3) {
             if (mItemVar0.field_0x3018 == 4) {
-                mItemMode++;
+                mIronBallChainNumRemF += DELTA_TIME;
+                s16 chainStep = (s16)mIronBallChainNumRemF;
+                mIronBallChainNumRemF -= chainStep;
+                mItemMode += chainStep;
                 checkIronBallReturnChange();
             } else if (mItemVar0.field_0x3018 == 5 || mItemVar0.field_0x3018 == 6) {
                 *mIronBallChainPos += *field_0x173c.GetCCMoveP();
@@ -566,12 +592,12 @@ void daAlink_c::setIronBallPos() {
                         mItemMode = temp_r27;
                     }
 
-                    field_0x3848->y += var_f29;
+                    field_0x3848->y += var_f29 * DELTA_TIME;
                     if (field_0x3848->y < var_f28) {
                         field_0x3848->y = var_f28;
                     }
 
-                    *mIronBallChainPos += *field_0x3848;
+                    *mIronBallChainPos += *field_0x3848 * DELTA_TIME;
                     spF4 = *mIronBallChainPos - mHookshotTopPos;
                     f32 temp_f1 = spF4.abs();
 
@@ -624,9 +650,9 @@ void daAlink_c::setIronBallPos() {
                         var_f31 = field_0x3848->absXZ();
                         field_0x301c = dComIfG_Bgsp().ChkMoveBG(*field_0x0774) == 0;
 
-                        if (field_0x3026 == 0 && var_f31 > 3.0f) {
+                        if (mIronBallHitShockTimerF == 0.0f && var_f31 > 3.0f) {
                             dComIfGp_getVibration().StartShock(3, 1, cXyz(0.0f, 1.0f, 0.0f));
-                            field_0x3026 = 0xF;
+                            mIronBallHitShockTimerF = 15.0f;
                             var_r28 = 1;
 
                             spC4 = mIronBallBgChkPos;
@@ -641,9 +667,9 @@ void daAlink_c::setIronBallPos() {
                         var_f31 = fabsf(temp_f30);
                         field_0x301c = dComIfG_Bgsp().ChkMoveBG(field_0x0778->m_roof) == 0;
 
-                        if (field_0x3026 == 0 && var_f31 > 3.0f) {
+                        if (mIronBallHitShockTimerF == 0.0f && var_f31 > 3.0f) {
                             dComIfGp_getVibration().StartShock(3, 1, cXyz(0.0f, 1.0f, 0.0f));
-                            field_0x3026 = 0xF;
+                            mIronBallHitShockTimerF = 15.0f;
                             var_r28 = 1;
 
                             spC4 = mIronBallBgChkPos;
@@ -679,14 +705,15 @@ void daAlink_c::setIronBallPos() {
                             }
 
                             if (field_0x0778->ChkGroundHit()) {
-                                field_0x3848->x *= 0.5f;
-                                field_0x3848->z *= 0.5f;
+                                f32 groundRate = field_0x0778->ChkGroundLanding() ? 1.0f : DELTA_TIME;
+                                field_0x3848->x *= powf(0.5f, groundRate);
+                                field_0x3848->z *= powf(0.5f, groundRate);
 
                                 if (checkSnowCodePolygon(field_0x0778->m_gnd)) {
                                     mSearchBallScale = -20.0f;
                                 } else if (temp_f30 < 0.0f) {
                                     field_0x3848->y = -0.5f * temp_f30;
-                                    field_0x3494 -= 1.0f;
+                                    field_0x3494 -= groundRate;
                                     if (field_0x3848->y > 50.0f) {
                                         field_0x3848->y = 50.0f;
                                     }
@@ -724,7 +751,10 @@ void daAlink_c::setIronBallPos() {
                 }
 
                 if (mItemMode > 6) {
-                    ANGLE_SUB_2(mItemMode, var_r22);
+                    mIronBallChainNumRemF += var_r22 * DELTA_TIME;
+                    s16 chainStep = (s16)mIronBallChainNumRemF;
+                    mIronBallChainNumRemF -= chainStep;
+                    mItemMode -= chainStep;
                     if (mItemMode <= 6) {
                         mItemVar0.field_0x3018 = 8;
                     }
@@ -752,7 +782,10 @@ void daAlink_c::setIronBallPos() {
                 mDoMtx_stack_c::multVec(&ironBallPosVec, mIronBallChainPos);
                 
                 if (mItemMode > 6) {
-                    mItemMode -= (s16)10;
+                    mIronBallChainNumRemF += 10.0f * DELTA_TIME;
+                    s16 chainStep = (s16)mIronBallChainNumRemF;
+                    mIronBallChainNumRemF -= chainStep;
+                    mItemMode -= chainStep;
                     if (mItemMode < 6) {
                         mItemMode = 6;
                     }
@@ -825,7 +858,7 @@ void daAlink_c::setIronBallReadyAnime() {
     mAtSph.ResetAtHit();
     mAtSph.SetAtAtp(2);
 
-    field_0x301e = 10;
+    mIronBallReturnWaitF = 10.0f;
     field_0x3020 = 0;
     field_0x3494 = 5.0f;
     mSearchBallScale = 0.0f;
@@ -992,7 +1025,7 @@ int daAlink_c::procIronBallThrowInit() {
     mProcVar2.field_0x300c = 0;
     mItemVar0.field_0x3018 = 3;
     field_0x3024 = 0;
-    field_0x3026 = 0;
+    mIronBallHitShockTimerF = 0.0f;
 
     voiceStart(Z2SE_AL_V_THROW_IB);
     seStartOnlyReverb(Z2SE_AL_IB_THROW);
@@ -1028,6 +1061,7 @@ int daAlink_c::procIronBallThrow() {
             setSingleAnimeBaseSpeed(ANM_IRONBALL_THROW, mpHIO->mItem.mIronBall.m.mThrowAnmSpeed, mpHIO->mItem.mIronBall.m.mThrowInterpolation);
             field_0x2f99 = 0xC;
             mItemVar0.field_0x3018 = 4;
+            mIronBallChainNumRemF = 0.0f;
         } else if (mItemVar0.field_0x3018 == 7) {
             procIronBallReturnInit();
         }
