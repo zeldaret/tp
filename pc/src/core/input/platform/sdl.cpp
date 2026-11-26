@@ -101,8 +101,8 @@ bool isListenCandidate(int keyCode) {
 
 void applyRuntimeOptions(bool allowBackgroundInput, bool gyro_enabled, bool gyro_use_mouse, float gyro_sensitivity, bool gyro_invert_x, bool gyro_invert_y, bool gyro_roll_mode) {
     bool effectiveInvertX = gyro_invert_x ^ true;
-    rfInput_RegisterGyroConfig(gyro_enabled, gyro_sensitivity, effectiveInvertX, gyro_invert_y, gyro_roll_mode);
-    rfInput_SetGyroUseMouse(gyro_use_mouse);
+    rainfall::input::registerGyroConfig(gyro_enabled, gyro_sensitivity, effectiveInvertX, gyro_invert_y, gyro_roll_mode);
+    rainfall::input::setGyroUseMouse(gyro_use_mouse);
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, allowBackgroundInput ? "1" : "0");
 }
 

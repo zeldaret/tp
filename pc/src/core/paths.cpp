@@ -53,9 +53,9 @@ const std::string& Paths::GetLaunchDir() {
     return Paths::GetWriteDir();
 #else
     static std::string launchPath = [] {
-        const char* base = rfPlatformGetBasePath();
+        const char* base = rainfall::platform::getBasePath();
         std::string exeDir = base ? base : "./";
-        rfPlatformFree(base);
+        rainfall::platform::freePath(base);
         return WithTrailingSeparator(std::move(exeDir));
     }();
 
@@ -69,13 +69,13 @@ const std::string& Paths::GetWriteDir() {
         const char* home = getenv("HOME");
         if (home) return std::string(home) + "/Documents/";
 #endif
-        const char* pref = rfPlatformGetPrefPath("Linifadomra", "CourageReborn");
+        const char* pref = rainfall::platform::getPrefPath("Linifadomra", "CourageReborn");
 #if PLATFORM_ANDROID
         std::string result = pref ? pref : "./";
 #else
         std::string result = pref ? pref : Paths::GetLaunchDir();
 #endif
-        rfPlatformFree(pref);
+        rainfall::platform::freePath(pref);
         return WithTrailingSeparator(std::move(result));
     }();
 

@@ -108,7 +108,7 @@ void InputConfig::resetDefaults() {
 }
 
 void InputConfig::registerWithRainfall() const {
-    rfInputSetMouseModeEnabled(mouse_mode);
+    rainfall::input::setMouseModeEnabled(mouse_mode);
 
 #ifndef __SWITCH__
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background_input ? "1" : "0");

@@ -44,11 +44,11 @@ bool shouldToggleMenuScale(const dMw_c* menu) {
 
 namespace cr::render {
 void setAspectRatio(const float aspectRatio) {
-    rfRendererSetGameAspectRatio(aspectRatio);
+    rainfall::renderer::setGameAspectRatio(aspectRatio);
 }
 
 void setAspectRatio(const double aspectRatio) {
-    rfRendererSetGameAspectRatio(static_cast<f32>(aspectRatio));
+    rainfall::renderer::setGameAspectRatio(static_cast<f32>(aspectRatio));
 }
 
 void set3DScene(const bool truthy) {
@@ -80,8 +80,8 @@ void setAspectRatio(AspectRatio value) {
 
 
 double getAspectRatio() {
-    const double ww = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rfRendererGetWindowWidth()  : Config::display.width;
-    const double wh = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rfRendererGetWindowHeight() : Config::display.height;
+    const double ww = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rainfall::renderer::getWindowWidth()  : Config::display.width;
+    const double wh = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rainfall::renderer::getWindowHeight() : Config::display.height;
     const double ratio = ww / wh;
 
     return ratio > BASE_GAME_RATIO ? ratio : BASE_GAME_RATIO;

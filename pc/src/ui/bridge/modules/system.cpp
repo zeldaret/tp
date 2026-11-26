@@ -9,8 +9,8 @@ CR_FILENAME_LOGGER();
 
 
 #include <SDL3/SDL.h>
-#include <fmt/format.h>
-#include <fmt/args.h>
+#include <spdlog/fmt/fmt.h>
+#include <spdlog/fmt/bundled/args.h>
 
 #include <cctype>
 #include <cstdio>

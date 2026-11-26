@@ -808,8 +808,8 @@ static void discardPendingBindingInput() {
     int key = 0;
     int device = -1;
     RF_InputBinding binding;
-    rfInputPollLastPressedKey(&key);
-    rfInputPollLastGamepadInput(&device, &binding);
+    rainfall::input::pollLastPressedKey(&key);
+    rainfall::input::pollLastGamepadInput(&device, &binding);
 }
 
 void dMenuCust_Settings_c::processRebindInput() {
@@ -825,7 +825,7 @@ void dMenuCust_Settings_c::processRebindInput() {
     bool got = false;
 
     int key = 0;
-    if (rfInputPollLastPressedKey(&key)) {
+    if (rainfall::input::pollLastPressedKey(&key)) {
 #ifndef __SWITCH__
         if (key == SDL_SCANCODE_ESCAPE) {
             closeRebindDialog(false);
@@ -843,7 +843,7 @@ void dMenuCust_Settings_c::processRebindInput() {
     if (!got && (mRebind.source == RebindSource::Gamepad || mRebind.source == RebindSource::Any)) {
         RF_InputBinding b;
         int device = -1;
-        if (rfInputPollLastGamepadInput(&device, &b)) {
+        if (rainfall::input::pollLastGamepadInput(&device, &b)) {
             captured = b;
             got = true;
         }

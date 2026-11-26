@@ -55,7 +55,7 @@ void saveSaveStatesToDisk(void) {
 static bool doSaveToSlot(int slot) {
     DevSaveState& st = saveStates[slot];
     const char* stageName = dComIfGp_getStartStageName();
-    if (!stageName) { rfDevConsolePrint(RF_CON_ERROR, "savestate: no stage loaded"); return false; }
+    if (!stageName) { rainfall::dev::consolePrint(RF_CON_ERROR, "savestate: no stage loaded"); return false; }
     strncpy(st.stageName, stageName, 7);
     st.stageName[7] = '\0';
     st.layer = dComIfGp_getStartStageLayer();
@@ -93,7 +93,7 @@ static bool doSaveToSlot(int slot) {
         st.valid = true;
     }
     saveSaveStatesToDisk();
-    rfDevConsolePrint(RF_CON_SUCCESS, "Saved state %d: %s r%d (%.0f,%.0f,%.0f)",
+    rainfall::dev::consolePrint(RF_CON_SUCCESS, "Saved state %d: %s r%d (%.0f,%.0f,%.0f)",
                       slot, st.stageName, (int)st.roomNo,
                       st.playerPos.x, st.playerPos.y, st.playerPos.z);
     return true;
@@ -101,7 +101,7 @@ static bool doSaveToSlot(int slot) {
 
 static bool doLoadFromSlot(int slot) {
     DevSaveState& st = saveStates[slot];
-    if (!st.valid) { rfDevConsolePrint(RF_CON_ERROR, "savestate: slot %d is empty", slot); return false; }
+    if (!st.valid) { rainfall::dev::consolePrint(RF_CON_ERROR, "savestate: slot %d is empty", slot); return false; }
     dSv_info_c* info = dComIfGs_getSaveInfo();
     if (info) {
         *info = st.saveInfo;
@@ -112,7 +112,7 @@ static bool doLoadFromSlot(int slot) {
     if (info) {
         info->getRestart().setLastSceneInfo(0.0f, st.saveInfo.getRestart().getLastMode(), 0);
     }
-    rfDevConsolePrint(RF_CON_SUCCESS, "Loaded state %d: %s r%d", slot, st.stageName, (int)st.roomNo);
+    rainfall::dev::consolePrint(RF_CON_SUCCESS, "Loaded state %d: %s r%d", slot, st.stageName, (int)st.roomNo);
     return true;
 }
 
@@ -156,12 +156,12 @@ int devSaveStateSlotCount(void) {
 
 void cmdSaveState(int argc, const char** argv) {
     if (argc < 3) {
-        rfDevConsolePrint(RF_CON_INFO, "Usage: savestate <save|load> <slot 0-9>");
+        rainfall::dev::consolePrint(RF_CON_INFO, "Usage: savestate <save|load> <slot 0-9>");
         return;
     }
     int slot = atoi(argv[2]);
     if (slot < 0 || slot >= SAVESTATE_SLOTS) {
-        rfDevConsolePrint(RF_CON_ERROR, "savestate: slot must be 0-%d", SAVESTATE_SLOTS - 1);
+        rainfall::dev::consolePrint(RF_CON_ERROR, "savestate: slot must be 0-%d", SAVESTATE_SLOTS - 1);
         return;
     }
     if (strcmp(argv[1], "save") == 0) {
@@ -169,7 +169,7 @@ void cmdSaveState(int argc, const char** argv) {
     } else if (strcmp(argv[1], "load") == 0) {
         doLoadFromSlot(slot);
     } else {
-        rfDevConsolePrint(RF_CON_ERROR, "savestate: unknown command '%s'", argv[1]);
+        rainfall::dev::consolePrint(RF_CON_ERROR, "savestate: unknown command '%s'", argv[1]);
     }
 }
 

@@ -93,7 +93,7 @@ namespace {
 
 void cr::input::ProcessEvent(void* event) {
     cr::input::gyro::processEvent(event);
-    rfInputProcessEvent(event);
+    rainfall::input::processEvent(event);
 #if PC_MOD
     mod::api::MicrophoneManager::instance().handleEvent(static_cast<const SDL_Event*>(event));
 #endif
@@ -103,7 +103,7 @@ void cr::input::Initialize() {
 #if PLATFORM_ANDROID
     cr::input::touch::android::Install();
 #endif
-    rfGamepadInitAttached();
+    rainfall::input::gamepadInitAttached();
     rainfall::pad::InitLocalSources();
     gateSources();
     rainfall::pad::UpdateGamepadAssignments();
@@ -131,14 +131,14 @@ void cr::input::SetGameInputBlocked(bool blocked) {
 bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
     if (keyboard) {
         int key = 0;
-        if (rfInputPollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
+        if (rainfall::input::pollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
             captured = {RF_SRC_KEYBOARD, key};
             return true;
         }
     }
     if (gamepad) {
         int device = -1;
-        if (rfInputPollLastGamepadInput(&device, &captured)) {
+        if (rainfall::input::pollLastGamepadInput(&device, &captured)) {
             return true;
         }
     }

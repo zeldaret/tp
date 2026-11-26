@@ -209,19 +209,19 @@ namespace cr::platform::impl {
     }
 
     uint64_t PlatformSwitch::GetTickNS() {
-        return rfPlatformGetTicksNS();
+        return rainfall::platform::getTicksNS();
     }
 
     void PlatformSwitch::DelayNS(uint64_t ns) {
-        rfPlatformDelayNS(ns);
+        rainfall::platform::delayNS(ns);
     }
 
     uint64_t PlatformSwitch::GetTicks() {
-        return rfPlatformGetTicks();
+        return rainfall::platform::getTicks();
     }
 
     void PlatformSwitch::Delay(uint32_t ms) {
-        rfPlatformDelayNS(static_cast<uint64_t>(ms) * 1000000ull);
+        rainfall::platform::delayNS(static_cast<uint64_t>(ms) * 1000000ull);
     }
 
     void PlatformSwitch::PumpEvents() {

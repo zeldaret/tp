@@ -48,22 +48,22 @@ namespace {
             }
         }
         dComIfGp_setNextStage(cutscene.stage, (s16) cutscene.spawn, (s8) cutscene.room, (s8) cutscene.layer);
-        rfDevConsolePrint(RF_CON_SUCCESS, "Playing %s: %s R%d S%d L%d", cutscene.event, cutscene.stage,
+        rainfall::dev::consolePrint(RF_CON_SUCCESS, "Playing %s: %s R%d S%d L%d", cutscene.event, cutscene.stage,
                           cutscene.room, cutscene.spawn, cutscene.layer);
     }
 
     void cmdCutscene(int argc, const char **argv) {
         if (argc < 2) {
-            rfDevConsolePrint(RF_CON_INFO, "Usage: cutscene <event> [stage]");
+            rainfall::dev::consolePrint(RF_CON_INFO, "Usage: cutscene <event> [stage]");
             return;
         }
         const Cutscene *cutscene = cr::dev::cutscenetargets::FindCutscene(argv[1], argc > 2 ? argv[2] : nullptr);
         if (!cutscene) {
-            rfDevConsolePrint(RF_CON_ERROR, "Unknown cutscene: %s", argv[1]);
+            rainfall::dev::consolePrint(RF_CON_ERROR, "Unknown cutscene: %s", argv[1]);
             return;
         }
         if (cutscene->disabled) {
-            rfDevConsolePrint(RF_CON_ERROR, "%s is disabled", cutscene->event);
+            rainfall::dev::consolePrint(RF_CON_ERROR, "%s is disabled", cutscene->event);
             return;
         }
         playCutscene(*cutscene);
@@ -145,7 +145,7 @@ namespace cr::dev::cutscenes {
     }
 
     void registerCommands(void) {
-        rfDevConsoleRegisterCommand("cutscene", "Play a cutscene (cutscene <event> [stage])", cmdCutscene);
+        rainfall::dev::consoleRegisterCommand("cutscene", "Play a cutscene (cutscene <event> [stage])", cmdCutscene);
     }
 } // namespace cr::dev::cutscenes
 

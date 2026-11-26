@@ -112,11 +112,11 @@ namespace {
             ui.requestRedraw();
         }
         if (ui.needsRedraw()) {
-            rfRendererBeginFrame();
+            rainfall::renderer::beginFrame();
             if (drawCollectModel) {
                 cr::ui::collectModel::render(dt);
             }
-            rfRendererEndFrame();
+            rainfall::renderer::endFrame();
         }
         const double intervalNs = ui.frameIntervalSeconds() * 1.0e9;
         const double deadlineNs = static_cast<double>(ui.nextDeadlineSeconds()) * 1.0e9;
@@ -143,7 +143,7 @@ namespace {
 
         uint64_t lastNs = platform.GetTickNS();
         while (!cr::ui::setup::finished()) {
-            if (!rfRendererProcessEvents() || exitRequested()) {
+            if (!rainfall::renderer::processEvents() || exitRequested()) {
                 return false;
             }
 
@@ -176,7 +176,7 @@ namespace {
         uint64_t lastNs = rPacer.beginFrame();
         uint64_t accumulator = SIM_FRAME_NS;
 
-        while (rfRendererProcessEvents() && !exitRequested()) {
+        while (rainfall::renderer::processEvents() && !exitRequested()) {
             const uint64_t frameStart = rPacer.beginFrame();
             const bool interpolating = Config::display.frame_interpolation.value;
             const bool turbo = s_turboInput;
@@ -196,7 +196,7 @@ namespace {
 
             if (!gameInitialized) {
                 tp_init(argc, argv);
-                rfRendererSetVSync(Config::display.vsync.value);
+                rainfall::renderer::setVSync(Config::display.vsync.value);
                 gameInitialized = true;
             }
 
@@ -220,7 +220,7 @@ namespace {
             cr::discord::tick();
 
             VIWaitForRetrace();
-            rfRendererBeginFrame();
+            rainfall::renderer::beginFrame();
             cr::mod::preFrame(dtSeconds);
 
             bool ticked = false;
@@ -238,7 +238,7 @@ namespace {
             const float alpha = interpolating ? static_cast<float>(static_cast<double>(accumulator) / static_cast<double>(SIM_FRAME_NS)) : 1.0f;
             tp_draw(alpha, ticked);
             cr::mod::postFrame();
-            rfRendererEndFrame();
+            rainfall::renderer::endFrame();
 
             rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
             rPacer.endFrame(frameStart);
@@ -257,7 +257,7 @@ void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platf
 #if CR_UI_CREACT
     cr::ui::overlay().close();
 #endif
-    rfRendererShutdown();
+    rainfall::renderer::shutdown();
 }
 
 void failStartup(cr::platform::IPlatform& platform, const std::string& message) {
@@ -341,16 +341,16 @@ int main(int argc, char *argv[]) {
     cr::ui::overlay().installHooks(rfConfig);
 #endif
 
-    rfRendererSetClipDepthRemapEnabled(1);
-    if (!rfRendererInit(&rfConfig)) {
+    rainfall::renderer::setClipDepthRemapEnabled(1);
+    if (!rainfall::renderer::init(&rfConfig)) {
         failStartup(*platform, "The renderer failed to start.");
     }
 
-    rfRendererSetVSync(Config::display.vsync.value);
-    rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
-    rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::renderer::setVSync(Config::display.vsync.value);
+    rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);
+    rainfall::renderer::setMirrorMode(Config::enhancements.mirror_mode.value);
 #if RAINFALL_DEV_MODE && !CR_UI_CREACT
-    rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+    rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 
     cr::rf::initCard();

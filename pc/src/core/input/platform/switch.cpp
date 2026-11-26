@@ -137,7 +137,7 @@ void applyRuntimeOptions(bool allowBackgroundInput, bool gyro_enabled, bool gyro
     (void)gyro_use_mouse;
 
     bool effectiveInvertX = gyro_invert_x ^ true;
-    rfInput_RegisterGyroConfig(gyro_enabled, gyro_sensitivity, effectiveInvertX, gyro_invert_y, gyro_roll_mode);
+    rainfall::input::registerGyroConfig(gyro_enabled, gyro_sensitivity, effectiveInvertX, gyro_invert_y, gyro_roll_mode);
 }
 
 }

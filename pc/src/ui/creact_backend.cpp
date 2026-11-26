@@ -50,7 +50,7 @@ namespace cr::ui {
         }
 
         std::string unsupportedBackendError(RFBackendKind kind) {
-            const char *reported = rfRendererGetBackend();
+            const char *reported = rainfall::renderer::getBackend();
             return std::string("rainfall backend '") + backendKindName(kind) + "' (driver '" +
                    (reported ? reported : "") + "') has no creact equivalent";
         }
@@ -58,13 +58,13 @@ namespace cr::ui {
 
     SurfaceMetrics readSurfaceMetrics(float /*uiScale*/) {
         int logicalW = 0, logicalH = 0, pixelW = 0, pixelH = 0;
-        RFWindow &window = rfRendererGetWindow();
+        RFWindow &window = rainfall::renderer::getWindow();
         window.getSize(&logicalW, &logicalH);
         window.getSizeInPixels(&pixelW, &pixelH);
 
         if (logicalW <= 0 || logicalH <= 0) {
-            logicalW = rfRendererGetWindowWidth();
-            logicalH = rfRendererGetWindowHeight();
+            logicalW = rainfall::renderer::getWindowWidth();
+            logicalH = rainfall::renderer::getWindowHeight();
             pixelW = logicalW;
             pixelH = logicalH;
         }
@@ -82,7 +82,7 @@ namespace cr::ui {
     }
 
     float readDisplayRefreshRate() {
-        SDL_Window *window = static_cast<SDL_Window *>(rfRendererGetWindow().getNativeHandle());
+        SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
         const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
         const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
         return mode && mode->refresh_rate > 0.0f ? mode->refresh_rate : 0.0f;
@@ -96,12 +96,12 @@ namespace cr::ui {
             return false;
         }
 
-        info.nativeWindow = rfRendererGetWindow().getNativeHandle();
+        info.nativeWindow = rainfall::renderer::getWindow().getNativeHandle();
 
         if (!backendNeedsGpuDevice(kind))
             return true;
 
-        info.nativeDevice = rfRendererGetDevice();
+        info.nativeDevice = rainfall::renderer::getDevice();
         if (!info.nativeDevice) {
             error =
                     std::string("rainfall backend '") + backendKindName(kind) + "' exposed no GPU device";
