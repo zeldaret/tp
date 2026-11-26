@@ -4693,7 +4693,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         mHdCamHold = false;
     }
     f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
-    f32 yawScale = Config::enhancements.hd_cam_sensitivity_x.value * yawSign;
+    f32 yawScale = hdCam ? Config::enhancements.hd_cam_sensitivity_x.value * yawSign : 1.0f;
 #endif
 
     if (sp11 || (!mCamParam.Flag(param_0, 0x40) && std::fabs(last_pos_x) > sp140)) {
