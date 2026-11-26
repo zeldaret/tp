@@ -20,9 +20,17 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/net/transport_(windows|posix)\\.cpp$")
 
 if(NOT CR_UI_CREACT)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/net/")
+elseif(WIN32)
+    list(APPEND PORT_SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_windows.cpp")
+else()
+    list(APPEND PORT_SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_posix.cpp")
 endif()
 
 if(NOT PC_MOD)
