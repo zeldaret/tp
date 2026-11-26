@@ -209,7 +209,7 @@ private:
     /* 0x0FC8 */ actionFunc mAction;
     /* 0x0FD4 */ int field_0xfd4;
     /* 0x0FD8 */ u8 field_0xfd8[0xfda - 0xfd8];
-    /* 0x0FDA */ s16 field_0xfda;
+    /* 0x0FDA */ f32 field_0xfda;
     /* 0x0FDC */ u16 mPrevEvtNo;
     /* 0x0FDE */ u8 field_0xfde;
     /* 0x0FDF */ u8 field_0xfdf;

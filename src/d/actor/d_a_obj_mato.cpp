@@ -175,14 +175,14 @@ void daObjMATO_c::disappear(int i_no) {
         mData[i_no].mode++;
     } else if (mData[i_no].mode != -1) {
         if (mData[i_no].mode == 1) {
-            mData[i_no].rot.y += mData[i_no].rot_speed;
+            ANGLE_ADD(mData[i_no].rot.y, (int)(mData[i_no].rot_speed * DELTA_TIME));
 
-            mData[i_no].timer--;
+            mData[i_no].timer = countDown(mData[i_no].timer);
             if (mData[i_no].timer == 0) {
                 mData[i_no].mode++;
             }
         } else if (mData[i_no].mode == 2) {
-            mData[i_no].rot.y += mData[i_no].rot_speed;
+            ANGLE_ADD(mData[i_no].rot.y, (int)(mData[i_no].rot_speed * DELTA_TIME));
 
             cLib_chaseF(&mData[i_no].scale.x, 0.0f, 0.1f);
             cLib_chaseF(&mData[i_no].scale.y, 1.5f, 0.05f);
@@ -214,7 +214,7 @@ int daObjMATO_c::execute() {
     if (swbit != 0xFF) {
         if (field_0x39f6 != 0) {
             if (!dComIfGs_isSwitch(swbit, fopAcM_GetRoomNo(this)) && field_0x39f4 != 0) {
-                field_0x39f4--;
+                field_0x39f4 = countDown(field_0x39f4);
                 if (field_0x39f4 == 0) {
                     field_0x39f6 = 0;
                 }

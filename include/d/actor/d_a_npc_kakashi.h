@@ -126,7 +126,7 @@ private:
     /* 0x1358 */ ActionFunc mAction;
     /* 0x1364 */ csXyz field_0x1364[3];
     /* 0x1378 */ f32 field_0x1378[3];
-    /* 0x1384 */ s16 field_0x1384[3];
+    /* 0x1384 */ f32 field_0x1384[3];
     /* 0x138A */ u8 field_0x138A[0x138C - 0x138A];
     /* 0x138C */ s16 field_0x138c;
     /* 0x138E */ u8 field_0x138e;

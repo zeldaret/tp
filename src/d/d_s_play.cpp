@@ -98,7 +98,7 @@ static OSTime resPreLoadTime1;
 
 static dScnPly_preLoad_HIO_c g_preLoadHIO;
 
-s8 dScnPly_c::pauseTimer;
+f32 dScnPly_c::pauseTimer;
 
 s8 dScnPly_c::nextPauseTimer;
 
@@ -147,9 +147,10 @@ s8 dScnPly_c::calcPauseTimer() {
     if (nextPauseTimer != 0) {
         pauseTimer = nextPauseTimer;
         nextPauseTimer = 0;
-        return pauseTimer;
+        return pauseTimer > 0.0f;
     } else {
-        return cLib_calcTimer<s8>(&pauseTimer);
+        pauseTimer = countDown(pauseTimer);
+        return pauseTimer > 0.0f;
     }
 }
 

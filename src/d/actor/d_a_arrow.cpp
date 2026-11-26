@@ -118,7 +118,7 @@ void daArrow_c::decAlphaBlur() {
             u8 alpha = emitter->getGlobalAlpha();
             if (alpha > 0x33) {
                 setBlur();
-                emitter->setGlobalAlpha(alpha - 51);
+                emitter->setGlobalAlpha((u8)(alpha - 51.0f * DELTA_TIME));
             } else {
                 emitter->setGlobalAlpha(0);
             }
@@ -226,7 +226,7 @@ void daArrow_c::setArrowAt(f32 param_0) {
         }
     }
 
-    cXyz target = current.pos + speed * (mOutLengthRate + 1.0f);
+    cXyz target = current.pos + speed * (mOutLengthRate + DELTA_TIME);
 
     if (field_0x945 == 0) {
         setArrowWaterNextPos(&current.pos, &target);
@@ -237,7 +237,7 @@ void daArrow_c::setArrowAt(f32 param_0) {
             fVar7 = -300.0f - fVar7;
 
             if (fVar1 > fVar7) {
-                target = current.pos + speed * ((mOutLengthRate + 1.0f) * ((fVar1 - fVar7) / fVar1));
+                target = current.pos + speed * ((mOutLengthRate + DELTA_TIME) * ((fVar1 - fVar7) / fVar1));
             }
         }
     }
@@ -355,8 +355,9 @@ void daArrow_c::clearNearActorData() {
 
 s16 daArrow_c::getVibAngle() {
     s16 angle;
-    if (cLib_calcTimer(&field_0x952)) {
-        ANGLE_ADD(field_0x954, 21243.0f - cM_rndF(4096.0f));
+    field_0x952 = countDown(field_0x952);
+    if (field_0x952 != 0.0f) {
+        ANGLE_ADD(field_0x954, (21243.0f - cM_rndF(4096.0f)) * DELTA_TIME);
 
         f32 f = field_0x952 * 0.02f;
         angle = f * 1024.0f * f * cM_ssin(field_0x954);
@@ -547,7 +548,7 @@ int daArrow_c::procMove() {
         return TRUE;
     }
 
-    current.pos += speed;
+    current.pos += speed * DELTA_TIME;
     cXyz v = current.pos + speed * mOutLengthRate;
     BOOL bVar14 = FALSE;
     if (field_0x945 == 0) {
@@ -793,10 +794,10 @@ int daArrow_c::procMove() {
                 } else {
                     fopAcM_SetGravity(this, -2.0f);
                 }
-                speed.y += fopAcM_GetGravity(this);
+                speed.y += fopAcM_GetGravity(this) * DELTA_TIME;
 
-                if (field_0x956 != 0) {
-                    field_0x956--;
+                if (field_0x956 != 0.0f) {
+                    field_0x956 = countDown(field_0x956);
                 } else {
                     field_0x93f = 1;
                     return TRUE;
@@ -872,10 +873,10 @@ int daArrow_c::procReturnInit(int param_0) {
 int daArrow_c::procReturn() {
     setBombMoveEffect();
 
-    speed.y -= 2.0f;
-    current.pos += speed;
+    speed.y -= 2.0f * DELTA_TIME;
+    current.pos += speed * DELTA_TIME;
 
-    shape_angle.x += field_0x954;
+    shape_angle.x += (s16)(field_0x954 * DELTA_TIME);
 
     cXyz pos = current.pos + speed * mOutLengthRate;
     field_0x56c.Set(&old.pos, &pos, this);
@@ -921,7 +922,7 @@ int daArrow_c::procBGStop() {
     BOOL update_angle = FALSE;
     s16 angle = getVibAngle();
 
-    if(field_0x952) {
+    if (field_0x952 != 0.0f) {
         update_angle = TRUE;
     }
     decAlphaBlur();
@@ -995,8 +996,8 @@ int daArrow_c::procSlingHitInit(cXyz* param_0, dCcD_GObjInf* param_1) {
 int daArrow_c::procSlingHit() {
     decAlphaBlur();
 
-    if (field_0x956 != 0) {
-        field_0x956--;
+    if (field_0x956 != 0.0f) {
+        field_0x956 = countDown(field_0x956);
     } else {
         field_0x93f = 1;
     }
@@ -1021,15 +1022,15 @@ int daArrow_c::execute() {
             field_0x944 = 1;
         }
 
-        if (field_0x942 != 0) {
-            field_0x942--;
+        if (field_0x942 != 0.0f) {
+            field_0x942 = countDown(field_0x942);
         }
 
         (this->*mProcFunc)();
 
         if (mArrowType == ARROW_TYPE_BOMB && field_0x93f == 0) {
-            if (field_0x950 != 0) {
-                field_0x950--;
+            if (field_0x950 != 0.0f) {
+                field_0x950 = countDown(field_0x950);
             } else {
                 f32 amp = cM_scos(current.angle.x) * 95.0f;
                 cXyz pos(
@@ -1184,7 +1185,7 @@ cPhs_Step daArrow_c::create() {
 
     field_0x94e = -1; 
     field_0x956 = 300;
-    field_0x952 = 50.0f - cM_rndF(20.0f);
+    field_0x952 = (s16)(50.0f - cM_rndF(20.0f));
 
     field_0x950 = player->getBombExplodeTime();
     field_0x5dc.OffFullGrp();

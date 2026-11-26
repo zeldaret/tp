@@ -202,7 +202,7 @@ int daObj_ItaMato_c::Execute() {
     field_0xa15 = 0;
 
     if (field_0x9e8 != 0) {
-        field_0x9e8--;
+        field_0x9e8 = countDown(field_0x9e8);
     }
 
     if (field_0x9e8 == 0 && mSph.ChkTgHit()) {
@@ -260,19 +260,19 @@ int daObj_ItaMato_c::Execute() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0xa17 != 0) {
-            mDoMtx_stack_c::YrotS(field_0x9fc[i]);
+            mDoMtx_stack_c::YrotS((s16)field_0x9fc[i]);
             sp44.set(0.0f, 0.0f, field_0x9f0[i]);
             mDoMtx_stack_c::multVec(&sp44, &sp50);
             field_0x9d0[i].x = sp50.z;
             field_0x9d0[i].z = -sp50.x;
-            field_0x9fc[i] -= cM_deg2s(45.0f);
+            field_0x9fc[i] = wrapAngle(field_0x9fc[i] - cM_deg2s(45.0f) * DELTA_TIME);
         } else {
             mDoMtx_stack_c::YrotS(field_0xa02);
-            sp44.set(0.0f, 0.0f, field_0x9f0[i] * cM_ssin(field_0x9fc[i]));
+            sp44.set(0.0f, 0.0f, field_0x9f0[i] * cM_ssin((s16)field_0x9fc[i]));
             mDoMtx_stack_c::multVec(&sp44, &sp50);
             field_0x9d0[i].x = sp50.z;
             field_0x9d0[i].z = -sp50.x;
-            field_0x9fc[i] += cM_deg2s(45.0f);
+            field_0x9fc[i] = wrapAngle(field_0x9fc[i] + cM_deg2s(45.0f) * DELTA_TIME);
         }
     }
 

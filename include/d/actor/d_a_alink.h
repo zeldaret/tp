@@ -3287,7 +3287,7 @@ public:
         return checkHorseRide() && mProcID != PROC_HORSE_RIDE && mProcID != PROC_HORSE_GETOFF;
     }
     virtual f32 getSearchBallScale() const { return mSearchBallScale; }
-    virtual int checkFastShotTime() { return mFastShotTime; }
+    virtual int checkFastShotTime() { return (int)mFastShotTime; }
     virtual f32 getBaseAnimeFrame() const;
     virtual void setAnimeFrame(f32 i_frame);
     virtual BOOL checkWolfLock(fopAc_ac_c*) const;
@@ -4304,14 +4304,14 @@ public:
     /* 0x03088 */ s16 field_0x3088;
     /* 0x0308A */ s16 field_0x308a;
     /* 0x0308C */ s16 field_0x308c;
-    /* 0x0308E */ s16 mFastShotTime;
+    /* 0x0308E */ f32 mFastShotTime;
     /* 0x03090 */ s16 field_0x3090;
     /* 0x03092 */ s16 field_0x3092;
     /* 0x03094 */ s16 field_0x3094[3];
     /* 0x0309A */ s16 field_0x309a[3];
     /* 0x030A0 */ s16 mProcNeckX;
     /* 0x030A2 */ s16 field_0x30a2;
-    /* 0x030A4 */ s16 field_0x30a4;
+    /* 0x030A4 */ f32 field_0x30a4;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;
