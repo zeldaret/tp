@@ -1,0 +1,15 @@
+.mapColumnHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.mapColumnHeaderLabel {
+  font-family: Inter-Bold;
+  color: #d8bd72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

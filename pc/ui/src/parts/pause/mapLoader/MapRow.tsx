@@ -1,0 +1,39 @@
+import { useUiScale, useUiSound } from "@/hooks";
+import "./mapRow.css";
+
+export interface IMapRowProps {
+  width: number;
+  height: number;
+  font: number;
+  label: string;
+  detail: string;
+  selected: boolean;
+  danger?: boolean;
+  onPress: () => void;
+}
+
+export function MapRow({ width, height, font, label, detail, selected, danger = false, onPress }: IMapRowProps) {
+  const { px } = useUiScale();
+  const sound = useUiSound();
+  const labelClass = danger ? "mapRowLabel mapRowLabelDanger" : selected ? "mapRowLabel mapRowLabelOn" : "mapRowLabel";
+
+  return (
+    <box
+      className="mapRow"
+      style={{ width, height, paddingLeft: px(14), paddingRight: px(14) }}
+      onClick={() => {
+        sound.click();
+        onPress();
+      }}
+    >
+      {selected && <box className="mapRowGlow" style={{ width, height, borderRadius: px(6) }} />}
+      {selected && <box className="mapRowLine" style={{ top: height - 1, width }} />}
+      <text className={labelClass} style={{ fontSize: font }}>
+        {label}
+      </text>
+      <text className="mapRowDetail" style={{ fontSize: Math.round(font * 0.72), marginLeft: px(12) }}>
+        {detail}
+      </text>
+    </box>
+  );
+}

@@ -27,6 +27,13 @@ export function pauseLayout(ui: TUiScale, slabCount: number, moreCount: number):
   const moreGap = px(18);
   const moreHeight = px(70) + moreCount * moreSlab + (moreCount - 1) * moreGap;
 
+  const mapLoaderGap = px(24);
+  const mapLoaderLeft = left + columnWidth + mapLoaderGap;
+  const availableWidth = content.left + content.width - mapLoaderLeft;
+  const mapLoaderWidth = Math.max(px(520), availableWidth);
+  const mapLoaderTop = content.top;
+  const mapLoaderHeight = content.height;
+
   return {
     slabs,
     bottom: [
@@ -34,6 +41,12 @@ export function pauseLayout(ui: TUiScale, slabCount: number, moreCount: number):
       snapBox({ left: left + bottomWidth + bottomGap, top: bottomTop, width: columnWidth - bottomWidth - bottomGap, height: bottomHeight }),
     ],
     more: snapBox({ left: left + columnWidth + px(64), top: top + px(26), width: px(640), height: moreHeight }),
+    mapLoader: snapBox({
+      left: mapLoaderLeft,
+      top: mapLoaderTop,
+      width: mapLoaderWidth,
+      height: mapLoaderHeight,
+    }),
     moreSlab,
     moreGap,
     slabFont: px(26),
