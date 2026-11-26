@@ -242,10 +242,7 @@ export function Pause() {
             />
           )}
           {mapLoaderOpen && (
-            <PauseMapLoaderPanel
-              box={layout.mapLoader}
-              onClose={closeMapLoader}
-            />
+            <PauseMapLoaderPanel box={layout.mapLoader} />
           )}
         </box>
         <Toast toast={toast} />

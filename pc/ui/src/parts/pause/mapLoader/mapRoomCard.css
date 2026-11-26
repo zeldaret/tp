@@ -1,0 +1,78 @@
+.mapRoomCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(25, 23, 19, 0.55);
+  border: 1px solid rgba(214, 202, 166, 0.15);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+}
+
+.mapRoomCard:hover {
+  background: rgba(45, 40, 30, 0.7);
+  border-color: rgba(232, 193, 90, 0.4);
+}
+
+.mapRoomCardActive {
+  background: rgba(232, 193, 90, 0.12);
+  border-color: rgba(232, 193, 90, 0.65);
+}
+
+.mapRoomCardTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mapRoomCardInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mapRoomCardNumber {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 12px;
+  color: #e8c15a;
+  white-space: nowrap;
+}
+
+.mapRoomCardName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 12px;
+  color: #fffaea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mapRoomCardBuggy {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 9px;
+  color: #ff6868;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 68, 68, 0.15);
+  border: 1px solid rgba(255, 68, 68, 0.35);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.mapRoomCardLayers {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 2px;
+}

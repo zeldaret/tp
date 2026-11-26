@@ -1,0 +1,48 @@
+.mapCategoryTabs {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 2px;
+}
+
+.mapCategoryTab {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgba(36, 33, 26, 0.7);
+  border: 1px solid rgba(214, 202, 166, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 150ms ease-out;
+  flex-shrink: 0;
+}
+
+.mapCategoryTab:hover {
+  background: rgba(56, 50, 36, 0.85);
+  border-color: rgba(232, 193, 90, 0.5);
+}
+
+.mapCategoryTabActive {
+  background: rgba(232, 193, 90, 0.18);
+  border-color: rgba(232, 193, 90, 0.85);
+}
+
+.mapCategoryTabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  color: #d6caa6;
+  letter-spacing: 0.3px;
+}
+
+.mapCategoryTabActive .mapCategoryTabLabel {
+  color: #fff2c4;
+}

@@ -14,57 +14,54 @@ namespace cr::ui::bridge {
                 answer("map/stages", &MapLoader::stages);
                 answer("map/scan", &MapLoader::scan);
                 on("map/warp", &MapLoader::warp);
-                on("map/rescan", &MapLoader::rescan);
             }
 
         private:
             static Json state(const Json &) {
-                const auto cur = cr::dev::map::getCurrentState();
+                const auto current = cr::dev::map::getCurrentState();
                 return {
-                    {"stage", cur.stage},
-                    {"friendlyStage", cur.friendlyStage},
-                    {"startRoom", cur.startRoom},
-                    {"startSpawn", cur.startSpawn},
-                    {"startLayer", cur.startLayer},
-                    {"liveRoom", cur.liveRoom},
+                    {"stage", current.stage},
+                    {"friendlyStage", current.friendlyStage},
+                    {"startRoom", current.startRoom},
+                    {"startSpawn", current.startSpawn},
+                    {"startLayer", current.startLayer},
+                    {"liveRoom", current.liveRoom},
                 };
             }
 
             static Json stages(const Json &) {
-                const auto list = cr::dev::map::getStages();
-                Json arr = Json::array();
-                for (const auto &item : list) {
-                    arr.push_back({
-                        {"id", item.id},
-                        {"name", item.name},
-                        {"category", item.category},
+                Json list = Json::array();
+                for (const auto &stage : cr::dev::map::getStages()) {
+                    list.push_back({
+                        {"id", stage.id},
+                        {"name", stage.name},
+                        {"category", stage.category},
                     });
                 }
-                return arr;
+                return list;
             }
 
             static Json scan(const Json &message) {
                 const std::string stageId = message.value("stage", "");
-                const bool force = message.value("force", false);
-                const auto result = cr::dev::map::getStageScan(stageId.c_str(), force);
+                const auto result = cr::dev::map::getStageScan(stageId.c_str());
 
                 Json rooms = Json::array();
-                for (const auto &r : result.rooms) {
+                for (const auto &room : result.rooms) {
                     Json layers = Json::array();
-                    for (const auto &l : r.layers) {
+                    for (const auto &layer : room.layers) {
                         layers.push_back({
-                            {"layerNo", l.layerNo},
-                            {"name", l.name},
-                            {"isBuggy", l.isBuggy},
-                            {"spawns", l.spawns},
+                            {"layerNo", layer.layerNo},
+                            {"name", layer.name},
+                            {"isBuggy", layer.isBuggy},
+                            {"spawns", layer.spawns},
                         });
                     }
                     rooms.push_back({
-                        {"roomNo", r.roomNo},
-                        {"name", r.name},
-                        {"defaultSpawn", r.defaultSpawn},
-                        {"forcedLayer", r.forcedLayer},
-                        {"isBuggy", r.isBuggy},
+                        {"roomNo", room.roomNo},
+                        {"name", room.name},
+                        {"defaultSpawn", room.defaultSpawn},
+                        {"forcedLayer", room.forcedLayer},
+                        {"isBuggy", room.isBuggy},
                         {"layers", std::move(layers)},
                     });
                 }
@@ -87,13 +84,6 @@ namespace cr::ui::bridge {
                 LOG_INFO("Warping via Creact Map Loader: {} R{} S{} L{}", stage, room, spawn, layer);
                 cr::dev::map::executeWarp(stage.c_str(), room, spawn, layer);
                 overlay().closeMenu();
-            }
-
-            static void rescan(const Json &message) {
-                const std::string stage = message.value("stage", "");
-                if (!stage.empty()) {
-                    cr::dev::map::getStageScan(stage.c_str(), true);
-                }
             }
         };
 

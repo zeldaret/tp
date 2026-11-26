@@ -1,0 +1,59 @@
+.mapStepper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.mapStepperLabel {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  color: #a89f88;
+  margin-right: 2px;
+}
+
+.mapStepperButton {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: rgba(36, 33, 26, 0.8);
+  border: 1px solid rgba(214, 202, 166, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mapStepperButton:hover {
+  background: rgba(60, 52, 38, 0.95);
+  border-color: rgba(232, 193, 90, 0.6);
+}
+
+.mapStepperButton:hover .mapStepperGlyph {
+  color: #fff4cb;
+}
+
+.mapStepperGlyph {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  color: #d6caa6;
+  text-align: center;
+}
+
+.mapStepperValue {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  color: #fffaea;
+  min-width: 18px;
+  text-align: center;
+}

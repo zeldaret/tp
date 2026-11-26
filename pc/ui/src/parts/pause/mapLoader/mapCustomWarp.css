@@ -1,0 +1,19 @@
+.mapCustomWarp {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  gap: 12px;
+  overflow: hidden;
+  border-top: 1px solid rgba(214, 202, 166, 0.15);
+}
+
+.mapCustomWarpSteppers {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}

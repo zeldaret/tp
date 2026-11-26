@@ -1,0 +1,31 @@
+.mapHeader {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(214, 202, 166, 0.15);
+}
+
+.mapHeaderStage {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fffaea;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.mapHeaderLive {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  font-size: 12px;
+  color: #a89f88;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

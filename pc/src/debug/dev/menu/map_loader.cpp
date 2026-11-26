@@ -61,49 +61,41 @@ std::vector<StageItem> getStages() {
     return list;
 }
 
-StageScanData getStageScan(const char* stageId, bool forceRescan) {
+StageScanData getStageScan(const char* stageId) {
     StageScanData result;
     if (!stageId || !stageId[0]) return result;
 
     result.stageId = stageId;
-    const cr::dev::warptargets::ScanResult* mapScan =
-        forceRescan ? cr::dev::warptargets::Rescan(stageId) : cr::dev::warptargets::Scan(stageId);
+    const cr::dev::warptargets::ScanResult* mapScan = cr::dev::warptargets::Scan(stageId);
 
     if (!mapScan || !mapScan->valid) {
         return result;
     }
     result.valid = true;
 
-    for (int ri = 0; ri < mapScan->roomCount; ri++) {
-        const cr::dev::warptargets::RoomInfo& roomInfo = mapScan->rooms[ri];
+    for (int roomIndex = 0; roomIndex < mapScan->roomCount; roomIndex++) {
+        const cr::dev::warptargets::RoomInfo& roomInfo = mapScan->rooms[roomIndex];
         const char* roomName = cr::dev::warptargets::RoomName(stageId, roomInfo.roomNo);
-        bool isRoomBuggy = (roomName && strstr(roomName, "(BUG)"));
 
-        RoomItem r;
-        r.roomNo = roomInfo.roomNo;
-        r.name = roomName ? roomName : ("Room " + std::to_string(roomInfo.roomNo));
-        r.defaultSpawn = cr::dev::warptargets::DefaultSpawn(stageId, roomInfo.roomNo);
-        r.forcedLayer = cr::dev::warptargets::ForcedLayer(stageId, roomInfo.roomNo);
-        r.isBuggy = isRoomBuggy;
+        RoomItem room;
+        room.roomNo = roomInfo.roomNo;
+        room.name = roomName ? roomName : ("Room " + std::to_string(roomInfo.roomNo));
+        room.defaultSpawn = cr::dev::warptargets::DefaultSpawn(stageId, roomInfo.roomNo);
+        room.forcedLayer = cr::dev::warptargets::ForcedLayer(stageId, roomInfo.roomNo);
+        room.isBuggy = roomName && strstr(roomName, "(BUG)");
 
-        for (int li = 0; li < roomInfo.layerCount; li++) {
-            const auto& srcLayer = roomInfo.layers[li];
-            RoomLayerItem l;
-            l.layerNo = srcLayer.layerNo;
-            const char* lName = cr::dev::warptargets::LayerName(stageId, roomInfo.roomNo, srcLayer.layerNo);
-            if (lName) {
-                l.name = lName;
-                l.isBuggy = (strstr(lName, "BUG") != nullptr);
-            } else {
-                l.name = "Layer " + std::to_string(srcLayer.layerNo);
-                l.isBuggy = false;
-            }
-            for (int si = 0; si < srcLayer.spawnCount; si++) {
-                l.spawns.push_back(srcLayer.spawns[si]);
-            }
-            r.layers.push_back(std::move(l));
+        for (int layerIndex = 0; layerIndex < roomInfo.layerCount; layerIndex++) {
+            const auto& layerInfo = roomInfo.layers[layerIndex];
+            const char* layerName = cr::dev::warptargets::LayerName(stageId, roomInfo.roomNo, layerInfo.layerNo);
+
+            RoomLayerItem layer;
+            layer.layerNo = layerInfo.layerNo;
+            layer.name = layerName ? layerName : ("Layer " + std::to_string(layerInfo.layerNo));
+            layer.isBuggy = layerName && strstr(layerName, "BUG");
+            layer.spawns.assign(layerInfo.spawns, layerInfo.spawns + layerInfo.spawnCount);
+            room.layers.push_back(std::move(layer));
         }
-        result.rooms.push_back(std::move(r));
+        result.rooms.push_back(std::move(room));
     }
     return result;
 }

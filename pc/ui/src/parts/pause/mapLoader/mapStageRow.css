@@ -1,0 +1,50 @@
+.mapStageRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(25, 23, 19, 0.45);
+  border: 1px solid rgba(214, 202, 166, 0.1);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 120ms ease-out;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mapStageRow:hover {
+  background: rgba(56, 50, 36, 0.6);
+  border-color: rgba(232, 193, 90, 0.4);
+}
+
+.mapStageRowActive {
+  background: rgba(232, 193, 90, 0.16);
+  border-color: rgba(232, 193, 90, 0.75);
+}
+
+.mapStageRowId {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fffaea;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mapStageRowName {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  font-size: 11px;
+  color: #a89f88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mapStageRowActive .mapStageRowName {
+  color: #d6caa6;
+}

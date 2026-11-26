@@ -51,7 +51,7 @@ struct StageScanData {
 
 CurrentWarpState getCurrentState();
 std::vector<StageItem> getStages();
-StageScanData getStageScan(const char* stageId, bool forceRescan = false);
+StageScanData getStageScan(const char* stageId);
 bool resolveRoomWarp(const char* stageId, int roomNo, DevMapRoomWarp* out);
 void executeWarp(const char* stage, int room, int spawn, int layer);
 void executeWarp(const DevMapRoomWarp* warp);
