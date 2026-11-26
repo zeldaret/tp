@@ -112,9 +112,9 @@ void ShaderManager::apply() {
     }
 
     if (anyEnabled) {
-        rfGPUSetCustomHLSLSources(combinedVS.c_str(), combinedFS.c_str());
+        rainfall::gpu::setCustomHLSLSources(combinedVS.c_str(), combinedFS.c_str());
     } else {
-        rfGPUSetCustomHLSLSources(nullptr, nullptr);
+        rainfall::gpu::setCustomHLSLSources(nullptr, nullptr);
     }
 }
 
@@ -169,7 +169,7 @@ void ShaderManager::shutdown() {
         s_shaders.clear();
         s_shaderByName.clear();
     }
-    rfGPUSetCustomHLSLSources(nullptr, nullptr);
+    rainfall::gpu::setCustomHLSLSources(nullptr, nullptr);
 }
 
 int openCourageShaders(lua_State *L) {

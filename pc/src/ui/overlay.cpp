@@ -161,7 +161,7 @@ namespace cr::ui {
     }
 
     void Overlay::destroyHost() {
-        rfRenderThreadWaitIdle();
+        rainfall::renderthread::waitIdle();
         host_.reset();
         router_.reset();
         assets_.reset();
