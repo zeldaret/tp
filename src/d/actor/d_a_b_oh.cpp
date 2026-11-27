@@ -188,7 +188,7 @@ static void wait(b_oh_class* i_this) {
 
 static void attack(b_oh_class* i_this) {
     daPy_py_c* player_p = (daPy_py_c*)dComIfGp_getPlayer(0);
-    i_this->field_0xca0++;
+    i_this->field_0xca0 += DELTA_TIME;
 
     switch (i_this->mActionPhase) {
     case 0:
@@ -256,7 +256,7 @@ static void attack(b_oh_class* i_this) {
             cLib_addCalcAngleS2(&i_this->field_0xca4, var3, 1, 500);
 
             if (i_this->mTimers[1] == 0 || i_this->mTimers[1] > 10) {
-                ANGLE_ADD(i_this->current.angle.y, i_this->field_0xc88 * 300);
+                ANGLE_ADD(i_this->current.angle.y, i_this->field_0xc88 * 300 * DELTA_TIME);
             }
 
             if (i_this->mActionPhase == 2) {
@@ -294,7 +294,7 @@ static void attack(b_oh_class* i_this) {
 
         cLib_addCalcAngleS2(&i_this->field_0xc94, 22500, 1, 2000);
         cLib_addCalc2(&i_this->field_0xc8c, 4000.0f, 1.0f, 400.0f);
-        if (i_this->mTimers[1] == 1) {
+        if (reachedThisTick(i_this->mTimers[1], 1.0f)) {
             i_this->mAction = OH_ACTION_CAUGHT;
             i_this->mActionPhase = 0;
             i_this->field_0xc98 = 0;
@@ -316,13 +316,13 @@ static void caught(b_oh_class* i_this) {
         cLib_addCalcAngleS2(&i_this->field_0xca2, 6, 1, 1);
         cLib_addCalcAngleS2(&i_this->field_0xca4, i_this->field_0xc88 * 9000, 1, 500);
 
-        if (i_this->mTimers[0] == 1) {
+        if (reachedThisTick(i_this->mTimers[0], 1.0f)) {
             boss->mCoreAnm = BCK_OI_EAT;
             boss->mCoreAnmMode = J3DFrameCtrl::EMode_NONE;
             boss->mOISound.startCreatureVoice(Z2SE_EN_OI_V_EAT, -1);
         }
 
-        if (!(i_this->field_0x5cc & 0xF)) {
+        if (crossedEvery(i_this->field_0x5cc, 16.0f)) {
             dComIfGp_getVibration().StartShock(3, 31, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -475,7 +475,7 @@ static void action(b_oh_class* i_this) {
 
             if (i >= 18) {
                 a_this->field_0x838[i].x =
-                    a_this->field_0xc9c * cM_ssin(a_this->field_0x5cc * 1000 + i * -4000);
+                    a_this->field_0xc9c * cM_ssin((int)(a_this->field_0x5cc * 1000) + i * -4000);
             } else {
                 a_this->field_0x838[i].x = 0;
             }
@@ -508,13 +508,13 @@ static void action(b_oh_class* i_this) {
     }
 
     a_this->field_0x600 =
-        (-a_this->field_0x614 - a_this->field_0x60c) + cM_ssin(a_this->field_0x5cc * 200) * 100.0f;
+        (-a_this->field_0x614 - a_this->field_0x60c) + cM_ssin((int)(a_this->field_0x5cc * 200)) * 100.0f;
     a_this->field_0x604 = ((100.0f - a_this->field_0x614) - a_this->field_0x60c) +
-                          cM_ssin(a_this->field_0x5cc * 200) * 100.0f;
-    ANGLE_ADD(a_this->field_0x5f8, a_this->field_0x600);
-    ANGLE_ADD(a_this->field_0x5fa, a_this->field_0x604);
+                          cM_ssin((int)(a_this->field_0x5cc * 200)) * 100.0f;
+    ANGLE_ADD(a_this->field_0x5f8, a_this->field_0x600 * DELTA_TIME);
+    ANGLE_ADD(a_this->field_0x5fa, a_this->field_0x604 * DELTA_TIME);
     a_this->field_0x5fc = a_this->field_0x60c + 2000.0f;
-    ANGLE_ADD(a_this->field_0x5f6, a_this->field_0x5fc);
+    ANGLE_ADD(a_this->field_0x5f6, a_this->field_0x5fc * DELTA_TIME);
 
     cLib_addCalc0(&a_this->field_0x60c, 0.1f, 50.0f);
     cLib_addCalc2(&a_this->field_0x610, 0.2f, 0.1f, 0.01f);
@@ -634,17 +634,16 @@ static int daB_OH_Execute(b_oh_class* i_this) {
 
     cXyz collider_center;
 
-    i_this->field_0x5cc++;
+    i_this->field_0x5cc += DELTA_TIME;
+    if (i_this->field_0x5cc >= 65536.0f) {
+        i_this->field_0x5cc -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x5f4 != 0) {
-        i_this->field_0x5f4--;
-    }
+    i_this->field_0x5f4 = countDown(i_this->field_0x5f4);
 
     damage_check(i_this);
     action(i_this);
@@ -664,7 +663,7 @@ static int daB_OH_Execute(b_oh_class* i_this) {
 
     int tmp = 1;
     if (i_this->mDistToPlayer > 150.0f && i_this->mAction == OH_ACTION_WAIT) {
-        tmp = i_this->field_0x5cc & 1;
+        tmp = (int)i_this->field_0x5cc & 1;
     }
 
     for (int i = 0; i < 15; i++) {
@@ -772,7 +771,7 @@ static int daB_OH_Create(fopAc_ac_c* i_this) {
         this_->health = 1000;
         this_->field_0x560 = 1000;
 
-        this_->field_0x5cc = cM_rndF(65536.0f);
+        this_->field_0x5cc = (int)cM_rndF(65536.0f);
         this_->field_0x5f6 = cM_rndF(65536.0f);
         this_->field_0x5f8 = cM_rndF(65536.0f);
         this_->field_0x5fa = cM_rndF(65536.0f);
@@ -805,7 +804,7 @@ static int daB_OH_Create(fopAc_ac_c* i_this) {
         if (cDmr_SkipInfo) {
             this_->mAction = OH_ACTION_WAIT;
             this_->mActionPhase = 1;
-            this_->mTimers[0] = cM_rndF(100.0f) + 200.0f;
+            this_->mTimers[0] = (s16)(cM_rndF(100.0f) + 200.0f);
             this_->mTentacleLength = l_HIO.mLength;
             this_->field_0x608 = 1.0f;
             Cinit = 1;
