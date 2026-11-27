@@ -7100,6 +7100,8 @@ int daAlink_c::procWolfRollAttackMoveInit() {
 
     mProcVar0.field_0x3008 = mpHIO->mWolf.mWlAttack.m.mChargeTime;
     mProcVar1.field_0x300a = mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAutoActivationTime;
+    mWolfLockChargeTimer = mProcVar0.field_0x3008;
+    mWolfLockAutoTimer = mProcVar1.field_0x300a;
     mProcVar5.field_0x3012 = 30;
     field_0x3198 = 0;
     field_0x2fe4 = shape_angle.y;
@@ -7134,7 +7136,8 @@ int daAlink_c::procWolfRollAttackMove() {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        mWolfLockChargeTimer = countDown(mWolfLockChargeTimer);
+        mProcVar0.field_0x3008 = ceilf(mWolfLockChargeTimer);
 
         if (mProcVar0.field_0x3008 == 0 && checkWolfLockAttackChargeState()) {
             setWolfLockDomeModel();
@@ -7144,7 +7147,8 @@ int daAlink_c::procWolfRollAttackMove() {
 
         if (mEquipItem == 0x109) {
             seStartOnlyReverbLevel(Z2SE_MIDNA_BIND_AREA_SUS);
-            mProcVar1.field_0x300a--;
+            mWolfLockAutoTimer = countDown(mWolfLockAutoTimer);
+            mProcVar1.field_0x300a = ceilf(mWolfLockAutoTimer);
 
             if (mSearchBallScale < mpHIO->mWolf.mWlAttack.mWlAtLock.m.mMaxRadius &&
                 cLib_chaseF(&mSearchBallScale, mpHIO->mWolf.mWlAttack.mWlAtLock.m.mMaxRadius,
@@ -8016,6 +8020,8 @@ int daAlink_c::procWolfLockAttackInit(int param_0) {
     setSpecialGravity((l_eyePosDelta.y * -2.0f) / (var_f31 * var_f31), maxFallSpeed, 0);
     speed.y = -gravity * var_f31;
     mProcVar0.field_0x3008 = var_f31;
+    mWolfLockAttackTimer = mProcVar0.field_0x3008;
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
 
     setCylAtParam(AT_TYPE_MIDNA_LOCK, dCcG_At_Spl_UNK_0, 1, dCcD_SE_WOLF_BITE, 6, mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAttackRadius,
                   mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAttackHeight);
@@ -8051,10 +8057,13 @@ int daAlink_c::procWolfLockAttack() {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        mWolfLockAttackTimer -= DELTA_TIME;
 
-        if (mProcVar0.field_0x3008 == 0) {
+        if (mWolfLockAttackTimer <= 0.0f) {
+            mProcVar0.field_0x3008 = 0;
+            f32 flightGravity = gravity;
             setSpecialGravity(mpHIO->mWolf.mWlAttack.mWlAtLock.m.mGravity, maxFallSpeed, 0);
+            speed.y += (gravity - flightGravity) * (1.0f - DELTA_TIME) * 0.5f;
         }
     } else if (mNormalSpeed > 30.0f) {
         cLib_addCalc(&mNormalSpeed, 30.0f, 0.3f, 5.0f, 1.0f);

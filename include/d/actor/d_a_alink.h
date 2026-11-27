@@ -4329,6 +4329,9 @@ public:
     f32 mWolfTagJumpTimer;
     f32 mWolfChainJumpTimer;
     f32 mWolfChainPullTimer;
+    f32 mWolfLockChargeTimer;
+    f32 mWolfLockAutoTimer;
+    f32 mWolfLockAttackTimer;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;
