@@ -10,6 +10,7 @@
 #include "d/actor/d_a_horse.h"
 #include "d/actor/d_a_obj_ihasi.h"
 #include "f_op/f_op_camera_mng.h"
+#include "delta_time.h"
 #include <cstring>
 
 static int daE_Warpappear_Draw(e_warpappear_class* i_this) {
@@ -347,7 +348,7 @@ static void demo_camera(e_warpappear_class* i_this) {
     case 3:
         cLib_addCalc2(&i_this->field_0x5b0.y, i_this->current.pos.y, 0.1f, i_this->field_0x5f8);
         cLib_addCalc2(&i_this->field_0x5f8, 200.0f, 1.0f, 10.0f);
-        if (i_this->demo_timer == 40) {
+        if (passedThisTick(i_this->demo_timer, 40)) {
             i_this->action = 10;
             Z2GetAudioMgr()->seStart(Z2SE_DEMO_NS_WARPHOLE, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                      0);
@@ -374,15 +375,15 @@ static void demo_camera(e_warpappear_class* i_this) {
         i_this->field_0x5b0 = i_this->current.pos;
         i_this->field_0x5b0.y += -300.0f;
 
-        if (i_this->demo_timer == 50 || i_this->demo_timer == 70 || i_this->demo_timer == 90) {
+        if (passedThisTick(i_this->demo_timer, 50) || passedThisTick(i_this->demo_timer, 70) || passedThisTick(i_this->demo_timer, 90)) {
             fpcM_Search(s_s1drop_sub, i_this);
         }
 
-        if (i_this->demo_timer == 110) {
+        if (passedThisTick(i_this->demo_timer, 110)) {
             i_this->action = 20;
         }
 
-        if (i_this->demo_timer == 200) {
+        if (passedThisTick(i_this->demo_timer, 200)) {
             i_this->demo_mode = 5;
             i_this->demo_timer = 0;
             fpcM_Search(s_s1riv_sub, i_this);
@@ -408,7 +409,7 @@ static void demo_camera(e_warpappear_class* i_this) {
     case 6:
         sp54.set(-15600.0f, 0.0f, 200.0f);
         pla->setPlayerPosAndAngle(&sp54, 0x6e38, 0);
-        if (i_this->demo_timer == 38) {
+        if (passedThisTick(i_this->demo_timer, 38)) {
             dComIfGp_getVibration().StartShock(5, 1, cXyz(0.0f, 1.0f, 0.0f));
             i_this->field_0x5fc = 30.0f;
         }
@@ -436,7 +437,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5f8, 0.05f, 1.0f, 0.002f);
         }
 
-        if (i_this->demo_timer == 150) {
+        if (passedThisTick(i_this->demo_timer, 150)) {
             i_this->field_0x5b0.set(-16437.0f, 251.0f, -605.0f);
             i_this->field_0x5a4.set(-15451.0f, 45.0f, 526.0f);
             i_this->field_0x5c8.set(-16531.0f, 251.0f, -511.0f);
@@ -456,7 +457,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             master_ns[1]->gravity = -7.0f;
         }
 
-        if (i_this->demo_timer == 210) {
+        if (passedThisTick(i_this->demo_timer, 210)) {
             i_this->field_0x5b0.set(-14474.0f, 87.0f, -154.0f);
             i_this->field_0x5a4.set(-15888.0f, 40.0f, 390.0f);
             i_this->field_0x5c8.set(-14447.0f, -131.0f, 15.0f);
@@ -476,7 +477,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             master_ns[2]->gravity = -7.0f;
         }
 
-        if (i_this->demo_timer == 290) {
+        if (passedThisTick(i_this->demo_timer, 290)) {
             i_this->field_0x5b0.set(-15312.0f, 361.0f, 1425.0f);
             i_this->field_0x5a4.set(-15630.0f, 16.0f, -15.0f);
             i_this->field_0x5c8.set(-15312.0f, 361.0f, 1425.0f);
@@ -488,7 +489,7 @@ static void demo_camera(e_warpappear_class* i_this) {
 
         if (i_this->demo_mode == 5) {
             if (i_this->demo_timer >= 310) {
-                if (i_this->demo_timer == 310) {
+                if (passedThisTick(i_this->demo_timer, 310)) {
                     i_this->MsgFlow.init(i_this, 127, 0, NULL);
                 }
                 i_this->MsgFlow.doFlow(i_this, NULL, 0);
@@ -546,7 +547,7 @@ static void demo_camera(e_warpappear_class* i_this) {
     case 11:
         if (strcmp(dComIfGp_getStartStageName(), "F_SP104") == 0) {
             if (i_this->demo_timer >= 40) {
-                if (i_this->demo_timer == 40) {
+                if (passedThisTick(i_this->demo_timer, 40)) {
                     i_this->MsgFlow.init(i_this, 0xbba, 0, NULL);
                 }
 
@@ -555,7 +556,7 @@ static void demo_camera(e_warpappear_class* i_this) {
                     i_this->demo_timer = 0;
                 }
             }
-        } else if (i_this->demo_timer == 40) {
+        } else if (passedThisTick(i_this->demo_timer, 40)) {
             i_this->demo_mode = 12;
             i_this->demo_timer = 0;
         }
@@ -587,7 +588,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5b0.y, i_this->current.pos.y, 0.2f, i_this->field_0x5f8);
             cLib_addCalc2(&i_this->field_0x5f8, 200.0f, 1.0f, 10.0f);
 
-            if (i_this->demo_timer == 69) {
+            if (passedThisTick(i_this->demo_timer, 69)) {
                 i_this->action = 10;
                 Z2GetAudioMgr()->seStart(Z2SE_DEMO_NS_WARPHOLE, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
                                          -1.0f, 0);
@@ -611,7 +612,7 @@ static void demo_camera(e_warpappear_class* i_this) {
         i_this->field_0x5b0 = i_this->current.pos;
         i_this->field_0x5b0.y += -300.0f;
 
-        if (i_this->demo_timer == 50 && i_this->target_info_count != 0) {
+        if (passedThisTick(i_this->demo_timer, 50) && i_this->target_info_count != 0) {
             i_this->target_info_count--;
             fpcM_Search(s_s1drop2_sub, i_this);
             if (i_this->target_info_count != 0) {
@@ -619,11 +620,11 @@ static void demo_camera(e_warpappear_class* i_this) {
             }
         }
 
-        if (i_this->demo_timer == 70) {
+        if (passedThisTick(i_this->demo_timer, 70)) {
             i_this->action = 20;
         }
 
-        if (i_this->demo_timer == 140) {
+        if (passedThisTick(i_this->demo_timer, 140)) {
             fpcM_Search(s_s1start_sub, i_this);
             camera->mCamera.Reset(i_this->field_0x5b0, i_this->field_0x5a4, i_this->field_0x5f4, 0);
             camera->mCamera.Start();
@@ -659,7 +660,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             horse->old.pos.set(34785.0f, -300.0f, -28500.0f);
         }
 
-        if (i_this->demo_timer == 40) {
+        if (passedThisTick(i_this->demo_timer, 40)) {
             i_this->action = 10;
             Z2GetAudioMgr()->seStart(Z2SE_DEMO_NS_WARPHOLE, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                      0);
@@ -675,7 +676,7 @@ static void demo_camera(e_warpappear_class* i_this) {
                 cLib_addCalc2(&i_this->field_0x5ec, -1000.0f, 1.0f, 16.166668f);
             }
 
-            if (i_this->demo_timer == 180) {
+            if (passedThisTick(i_this->demo_timer, 180)) {
                 sp54 = i_this->field_0x5b0;
                 cXyz sc(i_this->scale.x, i_this->scale.x, i_this->scale.x);
                 dComIfGp_particle_set(dPa_RM(ID_ZI_S_BAJYOHASHI_WARPDEMO_A001), &sp54, NULL, &sc);
@@ -694,7 +695,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5b0.y, -300.0f, 0.5f, 800.0f);
         }
 
-        if (i_this->demo_timer == 190) {
+        if (passedThisTick(i_this->demo_timer, 190)) {
             dComIfGp_getVibration().StartQuake(3, 1, cXyz(0.0f, 1.0f, 0.0f));
         }
 
@@ -702,7 +703,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             i_this->field_0x5fc = 10.0f;
         }
 
-        if (i_this->demo_timer == 222) {
+        if (passedThisTick(i_this->demo_timer, 222)) {
             dComIfGp_getVibration().StopQuake(31);
             dComIfGp_getVibration().StartShock(8, 1, cXyz(0.0f, 1.0f, 0.0f));
             i_this->field_0x5fc = 25.0f;
@@ -728,7 +729,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             cLib_addCalc2(&i_this->field_0x5f8, 1.0f, 1.0f, 0.03f);
         }
 
-        if (i_this->demo_timer == 140 && i_this->target_info_count != 0) {
+        if (passedThisTick(i_this->demo_timer, 140) && i_this->target_info_count != 0) {
             i_this->target_info_count--;
             fpcM_Search(s_s1drop2_sub, i_this);
             fpcM_Search(s_s1Yangset_sub, i_this);
@@ -738,7 +739,7 @@ static void demo_camera(e_warpappear_class* i_this) {
             }
         }
 
-        if (i_this->demo_timer == 150) {
+        if (passedThisTick(i_this->demo_timer, 150)) {
             i_this->action = 20;
         }
 
@@ -780,14 +781,14 @@ static void demo_camera(e_warpappear_class* i_this) {
     }
 
     if (i_this->demo_mode != 0) {
-        s16 zoom = i_this->field_0x5fc * cM_scos(i_this->counter * 0x3500) * 10.0f;
+        s16 zoom = i_this->field_0x5fc * cM_scos((s16)(s32)(i_this->counter * 0x3500)) * 10.0f;
         cXyz center = i_this->field_0x5b0;
         cXyz eye = i_this->field_0x5a4;
-        center.y += i_this->field_0x5fc * cM_ssin(i_this->counter * 0x3200);
-        eye.y += i_this->field_0x5fc * cM_ssin(i_this->counter * 0x3200);
+        center.y += i_this->field_0x5fc * cM_ssin((s16)(s32)(i_this->counter * 0x3200));
+        eye.y += i_this->field_0x5fc * cM_ssin((s16)(s32)(i_this->counter * 0x3200));
         camera->mCamera.Set(center, eye, zoom, i_this->field_0x5f4);
         cLib_addCalc0(&i_this->field_0x5fc, 1.0f, 2.0f);
-        i_this->demo_timer++;
+        i_this->demo_timer += DELTA_TIME;
 
         if (i_this->demo_timer > 10000) {
             i_this->demo_timer = 10000;
@@ -802,12 +803,13 @@ static void mtx_set(e_warpappear_class* i_this) {
 }
 
 static int daE_Warpappear_Execute(e_warpappear_class* i_this) {
-    i_this->counter++;
+    i_this->counter += DELTA_TIME;
+    if (i_this->counter >= 256.0f) {
+        i_this->counter -= 256.0f;
+    }
     i_this->scale.x = 20.0f;
     for (int i = 0; i < 2; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
     action(i_this);
