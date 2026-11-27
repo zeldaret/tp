@@ -195,17 +195,17 @@ private:
     /* 0x01332 */ s16 field_0x1332;
     /* 0x01334 */ s16 field_0x1334;
     /* 0x01336 */ s16 field_0x1336;
-    /* 0x01338 */ s16 mAttackSphIFrameTimer;
-    /* 0x0133A */ s16 mNeckSphIFrameTimer;
-    /* 0x0133C */ s16 mBodyCylIFrameTimer;
-    /* 0x0133E */ s16 mOffTgTimer;
-    /* 0x01340 */ int mDemoModeTimer;
-    /* 0x01344 */ int mDownTimer;
-    /* 0x01348 */ int field_0x1348;
-    /* 0x0134C */ int mFadeAwayTimer;
-    /* 0x01350 */ int field_0x1350;
-    /* 0x01354 */ int field_0x1354;
-    /* 0x01358 */ int field_0x1358;
+    /* 0x01338 */ f32 mAttackSphIFrameTimer;
+    /* 0x0133A */ f32 mNeckSphIFrameTimer;
+    /* 0x0133C */ f32 mBodyCylIFrameTimer;
+    /* 0x0133E */ f32 mOffTgTimer;
+    /* 0x01340 */ f32 mDemoModeTimer;
+    /* 0x01344 */ f32 mDownTimer;
+    /* 0x01348 */ f32 field_0x1348;
+    /* 0x0134C */ f32 mFadeAwayTimer;
+    /* 0x01350 */ f32 field_0x1350;
+    /* 0x01354 */ f32 field_0x1354;
+    /* 0x01358 */ f32 field_0x1358;
     /* 0x0135C */ int field_0x135c;
     /* 0x01360 */ u8 field_0x1360[0x01364 - 0x01360];
     /* 0x01364 */ int field_0x1364;
@@ -279,6 +279,7 @@ private:
     /* 0x10F78 */ u32 mFootSmokeEmtrIDs[2];
     /* 0x10F80 */ u32 field_0x10f80[30];
     /* 0x10FF8 */ u8 mInitHIO;
+    f32 mVibRopeStepTime;
 };
 
 #endif /* D_A_E_VT_H */
