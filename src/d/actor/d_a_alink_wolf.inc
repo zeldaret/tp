@@ -8844,12 +8844,14 @@ int daAlink_c::procWolfChainReady() {
         mProcVar0.field_0x3008 = dist_xz / mNormalSpeed + 1.0f;
         speed.y = (vec1.y - gravity * 0.5f * mProcVar0.field_0x3008 * mProcVar0.field_0x3008) /
                   mProcVar0.field_0x3008;
+        speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
+        mWolfChainJumpTimer = mProcVar0.field_0x3008;
     } else {
-        mProcVar0.field_0x3008--;
+        mWolfChainJumpTimer -= DELTA_TIME;
 
         if (chain->getJumpAimPos().abs2(field_0x34e0) < 10000.0f) {
             procWolfChainWaitInit();
-        } else if (mProcVar0.field_0x3008 == 0) {
+        } else if (mWolfChainJumpTimer <= 0.0f) {
             procWolfFallInit(2, mpHIO->mWolf.mWlAutoJump.m.mNormalFallInterp);
         }
     }
@@ -8873,6 +8875,7 @@ int daAlink_c::procWolfChainWaitInit() {
 
     mProcVar4.field_0x3010 = 0;
     mProcVar0.field_0x3008 = mpHIO->mWolf.mWlChain.m.mTensionWaitTime + 20;
+    mWolfChainPullTimer = mProcVar0.field_0x3008;
     field_0x3478 = chain->getPullLength();
     current.angle.y = shape_angle.y;
 
@@ -8891,7 +8894,7 @@ int daAlink_c::procWolfChainWaitInit() {
 
 int daAlink_c::procWolfChainWait() {
     daObjWchain_c* chain = static_cast<daObjWchain_c*>(field_0x280c.getActor());
-    if (chain == NULL || mProcVar0.field_0x3008 <= -mpHIO->mWolf.mWlChain.m.mReleaseWaitTime) {
+    if (chain == NULL || mWolfChainPullTimer <= -mpHIO->mWolf.mWlChain.m.mReleaseWaitTime) {
         mNormalSpeed = field_0x37c8.absXZ();
         current.angle.y = field_0x37c8.atan2sX_Z();
         onNoResetFlg2(FLG2_UNK_200);
@@ -8899,10 +8902,10 @@ int daAlink_c::procWolfChainWait() {
     }
 
     if (mProcVar4.field_0x3010 == 0) {
-        if (mProcVar0.field_0x3008 > 20) {
-            mProcVar0.field_0x3008--;
+        if (mWolfChainPullTimer > 20.0f) {
+            mWolfChainPullTimer -= DELTA_TIME;
         } else {
-            field_0x3478 += mpHIO->mWolf.mWlChain.m.mFallSpeed;
+            field_0x3478 += mpHIO->mWolf.mWlChain.m.mFallSpeed * DELTA_TIME;
             if (field_0x3478 > chain->getSwitchOffset()) {
                 chain->onNowSwitchFlg();
                 mProcVar4.field_0x3010 = 1;
@@ -8910,30 +8913,32 @@ int daAlink_c::procWolfChainWait() {
             }
         }
     } else {
-        mProcVar0.field_0x3008--;
-        if (mProcVar0.field_0x3008 < 0) {
+        mWolfChainPullTimer -= DELTA_TIME;
+        if (mWolfChainPullTimer < 0.0f) {
             field_0x3478 = chain->getDownOffset();
         } else {
             field_0x3478 = (chain->getSwitchOffset() + chain->getLastOffset() * 0.5f) +
-                           (mProcVar0.field_0x3008 * 0.5f * 0.05f + 0.5f) * chain->getLastOffset() *
-                               cM_scos(mProcVar0.field_0x3008 * 0x3000);
-            if (mProcVar0.field_0x3008 == 0) {
-                chain->onEndFlg();
-            }
+                           (mWolfChainPullTimer * 0.5f * 0.05f + 0.5f) * chain->getLastOffset() *
+                               cM_scos((s16)(int)(mWolfChainPullTimer * 0x3000));
+        }
+        if (mWolfChainPullTimer <= 0.0f && mWolfChainPullTimer + DELTA_TIME > 0.0f) {
+            chain->onEndFlg();
         }
     }
 
     cXyz vec1 = current.pos - chain->getRoofPos();
     if (checkInputOnR()) {
-        vec1.x += mStickValue * cM_ssin(mMoveAngle);
-        vec1.z += mStickValue * cM_scos(mMoveAngle);
+        vec1.x += mStickValue * cM_ssin(mMoveAngle) * DELTA_TIME;
+        vec1.z += mStickValue * cM_scos(mMoveAngle) * DELTA_TIME;
     }
 
-    vec1.y -= 15.0f;
-    vec1 += field_0x37c8;
+    vec1.y -= 15.0f * DELTA_TIME;
+    vec1 += field_0x37c8 * DELTA_TIME;
     vec1.normalizeZP();
     current.pos = chain->getRoofPos() + vec1 * (field_0x3478 + chain->getInitOutLength());
-    field_0x37c8 = (current.pos - field_0x3798) * 0.95f;
+    if (DELTA_TIME > 0.0f) {
+        field_0x37c8 = (current.pos - field_0x3798) * (powf(0.95f, DELTA_TIME) / DELTA_TIME);
+    }
 
     mDoMtx_stack_c::YrotS(-shape_angle.y);
     mDoMtx_stack_c::multVec(&vec1, &vec1);
