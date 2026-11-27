@@ -128,7 +128,7 @@ int daNpc_Kn_c::teach02_shieldBashWait(void* param_0) {
             }
         }
 
-        if (!cLib_calcTimer(&field_0xdec) || checkCollisionSword()) {
+        if (!countDownTimer() || checkCollisionSword()) {
             BOOL is_lockon = FALSE;
             dAttention_c* attention_p = dComIfGp_getAttention();
             if (attention_p->LockonTruth()) {
@@ -204,7 +204,7 @@ int daNpc_Kn_c::teach02_finishWait(void* param_0) {
             }
         }
 
-        if (!cLib_calcTimer(&field_0xdec)) {
+        if (!countDownTimer()) {
             mEvtNo = 1;
             mFlowNodeNo = 0x2c1;
             mActionMode = 5;
@@ -364,7 +364,7 @@ int daNpc_Kn_c::ECut_secondSkillExplain(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
         }
         break;
@@ -483,7 +483,7 @@ int daNpc_Kn_c::ECut_reflectExplain(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             mTargetPos = current.pos;
             field_0x15bc = 0;
             speedF = 0.0f;
@@ -582,7 +582,7 @@ int daNpc_Kn_c::ECut_secondSkillGet(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             mTargetPos = current.pos;
             field_0x15bc = 0;
             speedF = 0.0f;

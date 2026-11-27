@@ -140,7 +140,7 @@ public:
     /* 0x0DE0 */ int mTimerStart;
     /* 0x0DE4 */ int mTimer;
     /* 0x0DE8 */ int mBtpPauseTimer;
-    /* 0x0DEC */ int field_0xdec;
+    /* 0x0DEC */ f32 field_0xdec;
     /* 0x0DF0 */ s16 mGroundAngle;
     /* 0x0DF2 */ s16 field_0xdf2;
     /* 0x0DF4 */ s16 mFootLPolyAngle;
@@ -191,6 +191,11 @@ public:
         mItemPartnerId = -1;
         field_0xe2d = 1;
         mPodAnmFlags = 0;
+    }
+
+    f32 countDownTimer() {
+        field_0xdec = countDown(field_0xdec);
+        return field_0xdec;
     }
 
     bool checkHide() {

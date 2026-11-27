@@ -2000,7 +2000,7 @@ int daNpc_Kn_c::teach03_attackWait(void* param_0) {
                 field_0x15cc = 1;
             }
 
-            if (!cLib_calcTimer(&field_0xdec) || checkCollisionSword()) {
+            if (!countDownTimer() || checkCollisionSword()) {
                 mTargetPos = current.pos;
                 field_0x15bc = 0;
 
@@ -2079,7 +2079,7 @@ int daNpc_Kn_c::teach04_attackWait(void* param_0) {
             }
         }
 
-        if (cLib_calcTimer(&field_0xdec) == 0 || checkCollisionSword()) {
+        if (countDownTimer() == 0 || checkCollisionSword()) {
             BOOL is_lockon = FALSE;
             dAttention_c* attention_p = dComIfGp_getAttention();
             if (attention_p->LockonTruth()) {
@@ -2158,7 +2158,7 @@ int daNpc_Kn_c::teach04_headBreakWait(void* param_0) {
             mActionMode = 11;
             break;
         } else {
-            if (cLib_calcTimer(&field_0xdec) == 0) {
+            if (countDownTimer() == 0) {
                 mEvtNo = 1;
                 mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
                 mMotionSeqMngr.setNo(0, -1.0f, 1, 0);
@@ -2222,7 +2222,7 @@ int daNpc_Kn_c::teach04_finishWait(void* param_0) {
             speed.y = mpHIO->m.attack_disappear_speed_v;
             break;
         } else {
-            if (cLib_calcTimer(&field_0xdec) == 0) {
+            if (countDownTimer() == 0) {
                 mEvtNo = 1;
                 mFlowNodeNo = 0x306;
                 mActionMode = 9;
@@ -2319,7 +2319,7 @@ int daNpc_Kn_c::teach05_surpriseAttackWait(void* param_0) {
 
             calcSwordAttackMove(1);
 
-            if (cLib_calcTimer(&field_0xdec) == 0 || checkCollisionSword()) {
+            if (countDownTimer() == 0 || checkCollisionSword()) {
                 mTargetPos = current.pos;
                 field_0x15bc = 0;
 
@@ -2471,7 +2471,7 @@ int daNpc_Kn_c::teach06_superJumpWait(void* param_0) {
                 fpcM_Search(s_subEnd6, this);
             } else {
                 calcSwordAttackMove(1);
-                if (field_0x15bd != 2 && (cLib_calcTimer(&field_0xdec) == 0 || checkCollisionSword() || field_0x15bd == 1)) {
+                if (field_0x15bd != 2 && (countDownTimer() == 0 || checkCollisionSword() || field_0x15bd == 1)) {
                     mTargetPos = current.pos;
                     field_0x15bc = 0;
 
@@ -2864,7 +2864,7 @@ int daNpc_Kn_c::teach07_superTurnAttackWait(void* param_0) {
 
         calcSwordAttackMove(1);
 
-        if (field_0x15bd != 2 && (cLib_calcTimer(&field_0xdec) == 0 || checkCollisionSword() || field_0x15bd == 1)) {
+        if (field_0x15bd != 2 && (countDownTimer() == 0 || checkCollisionSword() || field_0x15bd == 1)) {
             mTargetPos = current.pos;
             field_0x15bc = 0;
 
@@ -3243,7 +3243,7 @@ int daNpc_Kn_c::ECut_secondEncount(int i_idx) {
         }
         break;
     case 20:
-        if (cLib_calcTimer(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
             switch (mType) {
             case 1:
@@ -3347,7 +3347,7 @@ int daNpc_Kn_c::ECut_thirdSkillExplain(int i_idx) {
 
     switch (prm) {
     case 0:
-        if (cLib_calcTimer(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             if (mCurAngle.y == fopAcM_searchPlayerAngleY(this)) {
                 rt = 1;
                 mTargetPos = current.pos;
@@ -4449,7 +4449,7 @@ int daNpc_Kn_c::ECut_sixthSkillExplain(int i_idx) {
         }
         break;
     case 80:
-        if (cLib_calcTimer(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
             mActionMode = 13;
         }
@@ -4763,7 +4763,7 @@ int daNpc_Kn_c::ECut_seventhSkillExplain(int i_idx) {
         }
         break;
     case 55:
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
         }
         break;
@@ -4781,7 +4781,7 @@ int daNpc_Kn_c::ECut_seventhSkillExplain(int i_idx) {
         }
         break;
     case 80:
-        if (cLib_calcTimer(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
             mActionMode = 19;
         }
