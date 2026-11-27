@@ -203,7 +203,7 @@ static int daVrbox2_Draw(vrbox2_class* i_this) {
             mDoMtx_stack_c::ZrotM(-mangZ);
             sun2_model_p->setBaseTRMtx(mDoMtx_stack_c::get());
             mDoExt_modelUpdateDL(sun2_model_p);
-            ANGLE_ADD(mangZ, (int)((483.0f + cM_rndF(100.0f)) * drawDelta()));
+            ANGLE_ADD(mangZ, (int)((483.0f + cM_rndF(100.0f)) * DELTA_TIME));
         }
     }
 
@@ -272,7 +272,7 @@ static int daVrbox2_color_set(vrbox2_class* i_this) {
         sp0C = dKyw_get_wind_vec();
         var_f29 = temp_f30 * 0.0005f * (wind_pow + 0.3f);
     }
-    var_f29 *= drawDelta();
+    var_f29 *= DELTA_TIME;
 
     modelData = i_this->mpKumoModel->getModelData();
     material_0 = modelData->getMaterialNodePointer(0);

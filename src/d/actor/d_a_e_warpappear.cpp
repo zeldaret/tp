@@ -22,7 +22,7 @@ static int daE_Warpappear_Draw(e_warpappear_class* i_this) {
     }
 
     dComIfGd_setListDark();
-    i_this->btk->entry(i_this->model->getModelData());
+    i_this->btk->entry(i_this->model->getModelData(), floorf(i_this->btk->getFrame()));
     i_this->anm_p[i_this->field_0x584]->entry(i_this->model->getModelData());
     mDoExt_modelUpdateDL(i_this->model);
     dComIfGd_setList();

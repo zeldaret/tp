@@ -2488,7 +2488,7 @@ void dScnKy_env_light_c::setLight() {
                 static f32 S_fuwan_sin;
 
                 f32 sin = cM_ssin((s16)S_fuwan_sin);
-                S_fuwan_sin = wrapAngle(S_fuwan_sin + ((s16)cM_rndF(2000.0f) + 500) * drawDelta());
+                S_fuwan_sin = wrapAngle(S_fuwan_sin + ((s16)cM_rndF(2000.0f) + 500) * DELTA_TIME);
 
                 blure_size += (u8)(sin * (0.2f * blure_size));
             }

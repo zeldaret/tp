@@ -139,7 +139,7 @@ int daE_YM_c::draw() {
         fadeTarget = 0.0f;
     }
 
-    f32 fadeStep = 30.0f * drawDelta();
+    f32 fadeStep = 30.0f * DELTA_TIME;
     if (field_0x6d4 < fadeTarget) {
         field_0x6d4 = field_0x6d4 + fadeStep < fadeTarget ? field_0x6d4 + fadeStep : fadeTarget;
     } else if (field_0x6d4 > fadeTarget) {
