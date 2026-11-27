@@ -774,10 +774,10 @@ void daB_MGN_c::calcBloodMove() {
         }
         case 2:
             if (field_0x710[i].y > -60.0f) {
-                field_0x710[i].y -= 3.0f;
+                field_0x710[i].y -= 3.0f * DELTA_TIME;
             }
 
-            mBloodEffPos[i] += field_0x710[i];
+            mBloodEffPos[i] += field_0x710[i] * DELTA_TIME;
 
             if (mBloodEffPos[i].y <= 0.0f) {
                 mBloodEffPos[i].y = 0.0f;
@@ -788,11 +788,11 @@ void daB_MGN_c::calcBloodMove() {
 
         case 3:
             if (mBloodEffSize[i].y > field_0x8f0[i] * 0.2f) {
-                mBloodEffSize[i].y *= 0.6f;
+                mBloodEffSize[i].y *= dtDecay(0.6f);
             }
 
             if (mBloodEffSize[i].x < field_0x8f0[i] * 2.0f) {
-                mBloodEffSize[i].x *= 1.1f;
+                mBloodEffSize[i].x *= dtDecay(1.1f);
             }
 
             mBloodEffSize[i].z = mBloodEffSize[i].x;
@@ -805,8 +805,8 @@ void daB_MGN_c::calcBloodMove() {
             break;
             
         case 4:
-            mBloodEffSize[i].y *= 0.7f;
-            mBloodEffSize[i].x *= 1.01f;
+            mBloodEffSize[i].y *= dtDecay(0.7f);
+            mBloodEffSize[i].x *= dtDecay(1.01f);
             mBloodEffSize[i].z = mBloodEffSize[i].x;
 
             if (cLib_chaseF(&field_0x940[i], 0.0f, 20.0f)) {
@@ -1204,7 +1204,7 @@ void daB_MGN_c::executeCircle() {
 
         field_0xa90 += field_0xa92;
         mMoveMode += (u8)2;
-        field_0xa9c = cM_rndFX(50.0f) + 200.0f;
+        field_0xa9c = (int)(cM_rndFX(50.0f) + 200.0f);
 
         mAtSph.OnAtSetBit();
         mAtSph.SetAtAtp(2);
@@ -1223,7 +1223,7 @@ void daB_MGN_c::executeCircle() {
         }
 
         if (abs((s16)(field_0xa90 - var_r27)) < 0x800) {
-            field_0xa90 += field_0xa92;
+            field_0xa90 += (s16)(field_0xa92 * DELTA_TIME);
         }
 
         sp24.set(cM_ssin(field_0xa90) * 2000.0f, 0.0f, cM_scos(field_0xa90) * 2000.0f);
@@ -1277,7 +1277,7 @@ void daB_MGN_c::executeCircle() {
         setBloodEffect();
 
         if (abs((s16)(field_0xa90 - var_r27)) < 0x800) {
-            field_0xa90 += field_0xa92;
+            field_0xa90 += (s16)(field_0xa92 * DELTA_TIME);
         }
 
         sp24.set(cM_ssin(field_0xa90) * 2000.0f, 0.0f, cM_scos(field_0xa90) * 2000.0f);
@@ -1365,7 +1365,7 @@ void daB_MGN_c::executeDash() {
             } else {
                 mGdgateNum++;
                 mGdgateStatusIdx = setHideSmokeEffect(&mNextGdgatePos, 0);
-                field_0xa9c = cM_rndF(15.0f) + 30.0f;
+                field_0xa9c = (int)(cM_rndF(15.0f) + 30.0f);
                 mMoveMode = 20;
             }
         }
@@ -1549,9 +1549,9 @@ void daB_MGN_c::executeDash() {
                         }
     
                         if ((s16)(mAcchCir.GetWallAngleY() - shape_angle.y) < 0) {
-                            ANGLE_ADD(shape_angle.y, 0x100);
+                            ANGLE_ADD(shape_angle.y, (s16)(0x100 * DELTA_TIME));
                         } else {
-                            ANGLE_ADD(shape_angle.y, -0x100);
+                            ANGLE_ADD(shape_angle.y, (s16)(-0x100 * DELTA_TIME));
                         }
     
                         current.angle.y = shape_angle.y;
@@ -1779,10 +1779,10 @@ void daB_MGN_c::executeThrown() {
         } else {
             setBodySlideEffect();
             cLib_chaseAngleS(&field_0xa92, 0, 0x20);
-            shape_angle.y += field_0xa92;
+            shape_angle.y += (s16)(field_0xa92 * DELTA_TIME);
         }
 
-        shape_angle.y += field_0xa92;
+        shape_angle.y += (s16)(field_0xa92 * DELTA_TIME);
 
         if (mpMgnModelMorf->checkFrame(16.0f) || mpMgnModelMorf->checkFrame(26.0f)) {
             dComIfGp_getVibration().StartShock(VIBMODE_S_POWER8, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
@@ -1811,7 +1811,7 @@ void daB_MGN_c::executeThrown() {
 
         cLib_chaseF(&speedF, 0.0f, 4.0f);
         cLib_chaseAngleS(&field_0xa92, 0, 0x20);
-        shape_angle.y += field_0xa92;
+        shape_angle.y += (s16)(field_0xa92 * DELTA_TIME);
 
         if (!speedF && field_0xa92 == 0) {
             if (dCam_getBody()->GetForceLockOnActor() == this) {
@@ -2112,7 +2112,7 @@ void daB_MGN_c::executeDownDamage() {
             setBloodEffect();
         } else {
             cLib_chaseAngleS(&field_0xa92, 0, 0x20);
-            shape_angle.y += field_0xa92;
+            shape_angle.y += (s16)(field_0xa92 * DELTA_TIME);
         }
 
         if (mpMgnModelMorf->checkFrame(46.0f)) {
@@ -2332,7 +2332,7 @@ void daB_MGN_c::executeFall() {
             if (mGdgateStatusIdx != -1) {
                 mGdgateStatus[mGdgateStatusIdx] = 7;
             }
-        } else if (field_0xa9c == 30 && mGdgateStatusIdx != -1) {
+        } else if (reachedThisTick(field_0xa9c, 30.0f) && mGdgateStatusIdx != -1) {
             mGdgateStatus[mGdgateStatusIdx] = 5;
         }
         break;
@@ -3300,27 +3300,27 @@ void daB_MGN_c::cc_set() {
 
 int daB_MGN_c::execute() {
     if (field_0xa9c != 0) {
-        field_0xa9c--;
+        field_0xa9c = countDown(field_0xa9c);
     }
 
     if (mDamageInvulnerabilityTimer != 0) {
-        mDamageInvulnerabilityTimer--;
+        mDamageInvulnerabilityTimer = countDown(mDamageInvulnerabilityTimer);
     }
 
     if (field_0xaa0 != 0) {
-        field_0xaa0--;
+        field_0xaa0 = countDown(field_0xaa0);
     }
 
     if (mBloodEffTimer != 0) {
-        mBloodEffTimer--;
+        mBloodEffTimer = countDown(mBloodEffTimer);
     }
 
     if (field_0xaa8 != 0) {
-        field_0xaa8--;
+        field_0xaa8 = countDown(field_0xaa8);
     }
 
     if (field_0xaac != 0) {
-        field_0xaac--;
+        field_0xaac = countDown(field_0xaac);
     }
 
     action();
@@ -3334,8 +3334,8 @@ int daB_MGN_c::execute() {
         mHeadLightEffFlag = 0;
     }
 
-    if (mHeadHitEffTimer) {
-        mHeadHitEffTimer--;
+    if (mHeadHitEffTimer != 0) {
+        mHeadHitEffTimer = countDown(mHeadHitEffTimer);
         setHeadHitEffect();
     }
 
