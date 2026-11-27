@@ -109,12 +109,12 @@ public:
     /* 0x05C9 */ u8 mPrevSubAction;
     /* 0x05CA */ u8 mPrevMode;
     /* 0x05CB */ u8 mCamMode;
-    /* 0x05CC */ s16 field_0x5cc;
+    /* 0x05CC */ f32 field_0x5cc;
     /* 0x05CE */ u8 field_0x5ce;
     /* 0x05CF */ u8 field_0x5cf;
     /* 0x05D0 */ u8 field_0x5d0;
     /* 0x05D4 */ int mAnm;
-    /* 0x05D8 */ s16 mTimers[4];
+    /* 0x05D8 */ f32 mTimers[4];
     /* 0x05E0 */ s16 field_0x5e0;
     /* 0x05E4 */ cXyz field_0x5e4;
     /* 0x05F0 */ u8 field_0x5f0;
@@ -131,8 +131,8 @@ public:
     /* 0x064C */ f32 field_0x64c;
     /* 0x0650 */ f32 field_0x650;
     /* 0x0654 */ u8 field_0x654[0x0658 - 0x0654];
-    /* 0x0658 */ s16 field_0x658;
-    /* 0x065A */ s16 field_0x65a;
+    /* 0x0658 */ f32 field_0x658;
+    /* 0x065A */ f32 field_0x65a;
     /* 0x065C */ cXyz field_0x65c;
     /* 0x0668 */ f32 field_0x668;
     /* 0x066C */ u8 field_0x66c;
