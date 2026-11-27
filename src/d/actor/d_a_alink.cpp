@@ -12567,6 +12567,7 @@ void daAlink_c::setItemAction() {
         }
     } else if (checkCutDashAnime()) {
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
 
         if (checkAnmEnd(frame_ctrl)) {
             resetUpperAnime(UPPER_2, 3.0f);
@@ -19455,14 +19456,14 @@ int daAlink_c::draw() {
         tevStr.TevColor.b = mpHIO->mDamage.m.mFreezeB;
     } else if (mDamageTimer != 0) {
         if (!checkMagicArmorNoDamage()) {
-            int color_timer = mDamageTimer + mDamageColorTime;
+            f32 color_timer = mDamageTimerF + mDamageColorTimeF;
 
             int r, g, b;
-            if (color_timer > 32) {
+            if (color_timer > 32.0f) {
                 r = mpHIO->mDamage.m.mDamageR0;
                 g = mpHIO->mDamage.m.mDamageG0;
                 b = mpHIO->mDamage.m.mDamageB0;
-            } else if (color_timer > 16) {
+            } else if (color_timer > 16.0f) {
                 r = mpHIO->mDamage.m.mDamageR1;
                 g = mpHIO->mDamage.m.mDamageG1;
                 b = mpHIO->mDamage.m.mDamageB1;
@@ -19472,14 +19473,14 @@ int daAlink_c::draw() {
                 b = mpHIO->mDamage.m.mDamageB2;
             }
 
-            f32 var_f2 = fabsf(cM_ssin(color_timer * 0x800));
+            f32 var_f2 = fabsf(cM_ssin((s16)(int)(color_timer * 2048.0f)));
             tevStr.TevKColor.r = r * var_f2;
             tevStr.TevKColor.g = g * var_f2;
             tevStr.TevKColor.b = b * var_f2;
             var_r31 = 0;
         }
     } else if (mIceDamageWaitTimer != 0) {
-        f32 temp_f4 = 1.0f - (mIceDamageWaitTimer * (1.0f / mpHIO->mDamage.m.mFreezeTime));
+        f32 temp_f4 = 1.0f - (mIceDamageWaitTimerF * (1.0f / mpHIO->mDamage.m.mFreezeTime));
         f32 temp_f3 = 1.0f - temp_f4;
 
         tevStr.TevColor.r = (temp_f4 * mpHIO->mDamage.m.mFreezeInitR) + (temp_f3 * mpHIO->mDamage.m.mFreezeR);

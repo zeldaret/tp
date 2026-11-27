@@ -5682,6 +5682,8 @@ int daAlink_c::procWolfDamageInit(dCcD_GObjInf* i_hitObj) {
     }
 
     mProcVar1.field_0x300a = 0;
+    mIceFreezeTimerF = mProcVar0.field_0x3008;
+    mFreezeDamageCountF = 0.0f;
     return 1;
 }
 
@@ -6950,7 +6952,8 @@ void daAlink_c::checkWolfComboCnt() {
         }
 
         if (field_0x307e > 0) {
-            field_0x307e--;
+            mComboTimerF = countDown(mComboTimerF);
+            field_0x307e = ceilf(mComboTimerF);
         } else {
             resetCombo(TRUE);
         }
@@ -7348,6 +7351,7 @@ int daAlink_c::procWolfJumpAttackInit(int param_0) {
 
     if (param_0 != 1) {
         field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     return 1;
@@ -7387,6 +7391,7 @@ int daAlink_c::procWolfJumpAttack() {
 
     if (mProcVar1.field_0x300a != 1) {
         field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     if (mProcVar0.field_0x3008 != 0 && checkFrontWallTypeAction()) {
@@ -7496,6 +7501,7 @@ int daAlink_c::procWolfJumpAttackSlideLandInit(int param_0, int param_1, int par
 
     mProcVar5.field_0x3012 = 0;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     field_0x2f98 = 0;
     return 1;
 }
@@ -7555,6 +7561,7 @@ int daAlink_c::procWolfJumpAttackNormalLandInit(int param_0) {
     mProcVar2.field_0x300c = param_0;
     field_0x2f99 = 12;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
 
     if (param_0 != 0) {
         dComIfGp_setPlayerStatus1(0, 0x200000);
@@ -7665,6 +7672,7 @@ int daAlink_c::procWolfWaitAttackInit(int i_attackType) {
     field_0x3488 = atk_hio->mSpeed;
     field_0x3438 = atk_hio->mAttackRadiusOffset;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     field_0x3588 = l_wolfBaseAnime;
 
     if (mComboCutCount != 1) {

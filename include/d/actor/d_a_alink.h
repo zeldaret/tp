@@ -3799,7 +3799,10 @@ public:
 
     void clearComboReserb() { offNoResetFlg2(FLG2_COMBO_RESERB); }
 
-    void setDamageColorTime() { mDamageColorTime = 32 - (mDamageTimer % 16); }
+    void setDamageColorTime() {
+        mDamageColorTimeF = 32.0f - (mDamageTimerF - floorf(mDamageTimerF / 16.0f) * 16.0f);
+        mDamageColorTime = ceilf(mDamageColorTimeF);
+    }
 
     BOOL setEnemyBomb(fopAc_ac_c* i_actor) { return exchangeGrabActor(i_actor); }
 
@@ -4332,6 +4335,17 @@ public:
     f32 mWolfLockChargeTimer;
     f32 mWolfLockAutoTimer;
     f32 mWolfLockAttackTimer;
+    f32 mDamageTimerF;
+    f32 mDamageColorTimeF;
+    f32 mIceDamageWaitTimerF;
+    f32 mIceFreezeTimerF;
+    f32 mFreezeDamageCountF;
+    f32 mLargeDamageUpWaitF;
+    f32 mLandDamageStopF;
+    f32 mElecDamageTimerF;
+    f32 mDkCaughtTimerF;
+    f32 mComboTimerF;
+    f32 mCutTurnChargeHoldF;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

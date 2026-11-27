@@ -199,7 +199,8 @@ void daAlink_c::checkComboCnt() {
     }
 
     if (field_0x307e > 0) {
-        field_0x307e--;
+        mComboTimerF = countDown(mComboTimerF);
+        field_0x307e = ceilf(mComboTimerF);
     } else {
         resetCombo(TRUE);
     }
@@ -488,6 +489,7 @@ void daAlink_c::setCutDash(BOOL param_0, BOOL param_1) {
         setFacePriBck(dRes_ID_ALANM_BCK_FCUTD_e);
         field_0x2f96 = 2;
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
 
         setSwordVoiceSe(Z2SE_AL_V_ATTACK_RUN);
         setCylAtParam(getSwordAtType(), dCcG_At_Spl_UNK_0, 7, dCcD_SE_SWORD_RUN, 1, 50.0f, 130.0f);
@@ -503,8 +505,10 @@ BOOL daAlink_c::checkForceSwordSwing() {
 void daAlink_c::setComboReserb() {
     if (checkWolf()) {
         field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     } else {
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     if (mComboCutCount != 4 && field_0x2fce == 0 && swordSwingTrigger()) {
@@ -704,13 +708,15 @@ int daAlink_c::checkCutAction() {
 
 void daAlink_c::checkCutTurnCharge() {
     if (swordButton()) {
-        if (mProcVar5.mCutTurnChargeCheckTimer < 3) {
-            mProcVar5.mCutTurnChargeCheckTimer++;
+        if (mCutTurnChargeHoldF < 3.0f) {
+            mCutTurnChargeHoldF += DELTA_TIME;
+            mProcVar5.mCutTurnChargeCheckTimer = ceilf(mCutTurnChargeHoldF);
         } else {
             onResetFlg0(RFLG0_UNK_40);
         }
     } else {
         mProcVar5.mCutTurnChargeCheckTimer = 0;
+        mCutTurnChargeHoldF = 0.0f;
     }
 }
 
@@ -984,11 +990,13 @@ int daAlink_c::procCutNormalInit(int i_type) {
 
     field_0x3588 = l_halfAtnWaitBaseAnime;
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
 
     setSwordAtParam(dCcG_At_Spl_UNK_0, 1, cutParams->m_atSe, 2, mpHIO->mCut.m.mSwordLength,
                     mpHIO->mCut.m.mSwordRadius);
     setSwordComboVoice();
     mProcVar5.mCutTurnChargeCheckTimer = 0;
+    mCutTurnChargeHoldF = 0.0f;
 
     dComIfGp_setPlayerStatus0(0, 0x8000);
     setCutWaterDropEffect();
@@ -1203,6 +1211,7 @@ int daAlink_c::procCutFinishInit(int i_type) {
 
     current.angle.y = shape_angle.y;
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
 
     if (mComboCutCount == 3) {
         field_0x3484 = cutData->mComboCheckFrame;
@@ -1238,6 +1247,7 @@ int daAlink_c::procCutFinishInit(int i_type) {
     }
 
     mProcVar5.mCutTurnChargeCheckTimer = 0;
+    mCutTurnChargeHoldF = 0.0f;
     dComIfGp_setPlayerStatus0(0, 0x8000);
     setCutWaterDropEffect();
     initCutAtnActorSearch();
@@ -1367,6 +1377,7 @@ int daAlink_c::procCutFinishJumpUpInit() {
     }
 
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     f32 start_frame = mpHIO->mCut.mCutFinishJumpUppercut.m.mCutAnm.mStartFrame;
 
     setCylAtParam(getSwordAtType(), dCcG_At_Spl_UNK_1, 3, dCcD_SE_SWORD, 3,
@@ -1440,6 +1451,7 @@ int daAlink_c::procCutFinishJumpUpLandInit() {
     }
 
     mProcVar5.mCutTurnChargeCheckTimer = 0;
+    mCutTurnChargeHoldF = 0.0f;
     field_0x3588 = l_halfAtnWaitBaseAnime;
     initCutAtnActorSearch();
     return 1;
@@ -1516,7 +1528,9 @@ int daAlink_c::procCutReverseInit(daAlink_c::daAlink_ANM i_anmID) {
     mNormalSpeed = mpHIO->mCut.m.mRecoilSpeed;
     current.angle.y = shape_angle.y - -0x8000;
     field_0x307e = 0;
+    mComboTimerF = field_0x307e;
     mProcVar5.mCutTurnChargeCheckTimer = 0;
+    mCutTurnChargeHoldF = 0.0f;
 
     int vibmode;
     if (mCutType == CUT_TYPE_MORTAL_DRAW_A || mCutType == CUT_TYPE_MORTAL_DRAW_B || mCutType == CUT_TYPE_JUMP) {
@@ -1793,6 +1807,7 @@ int daAlink_c::procCutTurn() {
 
     if (mComboCutCount != 0) {
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     if (frameCtrl->getFrame() >= 44.0f) {
@@ -1851,6 +1866,7 @@ int daAlink_c::procCutTurnCharge() {
 
     setSwordChargeVoiceSe();
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
 
     if (!swordButton() && mDemo.getDemoMode() != daPy_demo_c::DEMO_UNK_91_e) {
         if (mProcVar2.field_0x300c != 0) {
@@ -1932,6 +1948,7 @@ int daAlink_c::procCutTurnMove() {
         }
     } else {
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_91_e || mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_92_e) {

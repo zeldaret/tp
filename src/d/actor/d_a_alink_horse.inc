@@ -2044,6 +2044,7 @@ int daAlink_c::procHorseCutInit() {
     voiceStart(Z2SE_AL_V_ATTACK_S);
 
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     mProcVar5.field_0x3012 = 0;
     field_0x3004 = 0;
 
