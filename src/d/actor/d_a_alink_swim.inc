@@ -711,6 +711,7 @@ void daAlink_c::setSwimMoveAnime() {
         } else if (mNormalSpeed < 3.0f || checkHookshotAnime()) {
             anm = ANM_SWIM_WAIT;
             field_0x30d0 = 0;
+            mDashDurationF = field_0x30d0;
         } else {
             anm = ANM_SWIM_A;
         }
@@ -761,6 +762,7 @@ void daAlink_c::setSwimMoveAnime() {
 
     if (field_0x2f98 != 0) {
         field_0x30d0 = 0;
+        mDashDurationF = field_0x30d0;
     }
 
     if (checkBootsOrArmorHeavy()) {
@@ -780,6 +782,7 @@ void daAlink_c::setSwimMoveAnime() {
 
         if (checkUnderMove0BckNoArc(ANM_SWIM_DASH)) {
             field_0x30d2 = mpHIO->mSwim.m.field_0x5e;
+            mDashCooldownF = field_0x30d2;
         }
 
         if (anm == ANM_SWIM_WAIT) {
@@ -979,6 +982,7 @@ int daAlink_c::procSwimWaitInit(int param_0) {
     }
 
     field_0x30d0 = 0;
+    mDashDurationF = field_0x30d0;
     field_0x3198 = 0x14;
     field_0x32cc = mEquipItem;
 
@@ -1123,6 +1127,7 @@ int daAlink_c::procSwimMove() {
     } else if (dComIfGp_getDoStatus() == BUTTON_STATUS_DASH && doTrigger()) {
         onNoResetFlg1(FLG1_DASH_MODE);
         field_0x30d0 = mpHIO->mSwim.m.field_0x5c;
+        mDashDurationF = field_0x30d0;
         setSingleAnimeParam(ANM_SWIM_DASH, &mpHIO->mSwim.m.mDashAnm);
         field_0x3198 = ANM_SWIM_DASH;
     } else if (!checkZoraSwimMove() && (!checkUpSwimButtonAccept() || !doButton()) &&
@@ -1236,6 +1241,7 @@ int daAlink_c::procSwimHookshotSubjectInit() {
     field_0x3480 = mpHIO->mSwim.m.mStartHeight;
     mProcVar4.field_0x3010 = 0;
     field_0x30d0 = 0;
+    mDashDurationF = field_0x30d0;
 
     #if PLATFORM_GCN || PLATFORM_PC
     setHookshotReadyMaterial();
@@ -1315,6 +1321,7 @@ int daAlink_c::procSwimHookshotMoveInit() {
     field_0x3480 = mpHIO->mSwim.m.mStartHeight;
     mProcVar4.field_0x3010 = 0;
     field_0x30d0 = 0;
+    mDashDurationF = field_0x30d0;
 
     dComIfGp_setPlayerStatus0(0, 0x104000);
     return 1;

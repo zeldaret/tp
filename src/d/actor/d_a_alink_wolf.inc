@@ -140,7 +140,9 @@ void daAlink_c::changeCommon() {
     }
 
     field_0x30d0 = 0;
+    mDashDurationF = field_0x30d0;
     field_0x30d2 = 0;
+    mDashCooldownF = field_0x30d2;
     field_0x2fc3 = 10;
 }
 
@@ -898,6 +900,7 @@ void daAlink_c::setBlendWolfMoveAnime(f32 param_0) {
             field_0x30d0 != 0)
         {
             field_0x30d0 = 0;
+            mDashDurationF = field_0x30d0;
             offNoResetFlg1(FLG1_DASH_MODE);
         }
 
@@ -2567,6 +2570,7 @@ int daAlink_c::procWolfDashInit() {
 
     if (checkWolfSlowDash()) {
         field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow;
+        mDashDurationF = field_0x30d0;
         mMaxSpeed = mpHIO->mWolf.mWlMove.m.mADashMaxSpeedSlow;
 
         if (mNormalSpeed < mpHIO->mWolf.mWlMove.m.mADashInitSpeedSlow) {
@@ -2581,6 +2585,7 @@ int daAlink_c::procWolfDashInit() {
         }
     } else {
         field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDuration;
+        mDashDurationF = field_0x30d0;
         mMaxSpeed = mpHIO->mWolf.mWlMove.m.mADashMaxSpeed;
 
         if (mNormalSpeed < mpHIO->mWolf.mWlMove.m.mADashInitSpeed) {
@@ -2630,10 +2635,13 @@ int daAlink_c::procWolfDash() {
 
         if (checkWolfSlowDash()) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
 
         return checkNextActionWolf(0);
@@ -2644,10 +2652,13 @@ int daAlink_c::procWolfDash() {
 
         if (checkWolfSlowDash()) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
 
         checkNextActionWolf(1);
@@ -6525,10 +6536,13 @@ int daAlink_c::decideDoStatusSwimWolf() {
 
             if (field_0x2fc7 == 1 || field_0x2fc7 == 3) {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow;
+                mDashDurationF = field_0x30d0;
             } else if (field_0x2fc7 == 2) {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow2;
+                mDashDurationF = field_0x30d0;
             } else {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDuration;
+                mDashDurationF = field_0x30d0;
             }
 
             setSingleAnimeWolfParam(WANM_SWIM_DASH, &mpHIO->mWolf.mWlSwim.m.mDashAnm);
@@ -6680,10 +6694,13 @@ int daAlink_c::procWolfSwimMove() {
 
         if (field_0x2fc7 == 1 || field_0x2fc7 == 3) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
     }
 

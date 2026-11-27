@@ -18020,11 +18020,13 @@ int daAlink_c::execute() {
     }
 
     if (field_0x30d2 != 0) {
-        field_0x30d2--;
+        mDashCooldownF = countDown(mDashCooldownF);
+        field_0x30d2 = ceilf(mDashCooldownF);
     }
 
     if (field_0x30d0 != 0) {
-        field_0x30d0--;
+        mDashDurationF = countDown(mDashDurationF);
+        field_0x30d0 = ceilf(mDashDurationF);
     } else {
         offNoResetFlg1(FLG1_DASH_MODE);
     }
