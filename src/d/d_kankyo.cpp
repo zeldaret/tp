@@ -3382,8 +3382,8 @@ void dScnKy_env_light_c::settingTevStruct_plightcol_plus(cXyz* pos_p, dKy_tevstr
                     light_dist = 90.0f;
                     light_pos.y += -120.0f;
 
-                    f32 sp24 = cM_ssin(g_Counter.mCounter0 * 325);
-                    f32 sp20 = cM_scos(g_Counter.mCounter0 * 285);
+                    f32 sp24 = cM_ssin(counterPhase(325.0f));
+                    f32 sp20 = cM_scos(counterPhase(285.0f));
                     cLib_addCalcU8(&light_info->mColor.a, fabsf(sp24 * 255.0f), 2, 255);
                     light_info->mColor.a *= sp34;
 
@@ -4209,7 +4209,7 @@ static void setLightTevColorType_MAJI_sub(J3DMaterial* material_p, dKy_tevstr_c*
                 amb_col.g = 12;
                 amb_col.b = 12;
             } else if (tevstr_p->Type == 6) {
-                f32 var_r30 = fabsf(cM_ssin(g_Counter.mCounter0 * 662));
+                f32 var_r30 = fabsf(cM_ssin(counterPhase(662.0f)));
                 amb_col.r = 255.0f - (185.0f * var_r30);
                 amb_col.g = 255.0f - (185.0f * var_r30);
                 amb_col.b = 255.0f - (185.0f * var_r30);

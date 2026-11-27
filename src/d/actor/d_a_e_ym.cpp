@@ -130,12 +130,20 @@ int daE_YM_c::draw() {
         return 1;
     }
 
+    f32 fadeTarget;
     if (daPy_getPlayerActorClass()->checkNowWolfEyeUp()) {
-        cLib_addCalc2(&field_0x6d4, 255.0f, 1.0f, 30.0f);
+        fadeTarget = 255.0f;
     } else if (mAction == ACT_DOWN) {
-        cLib_addCalc2(&field_0x6d4, 255.0f, 1.0f, 30.0f);
+        fadeTarget = 255.0f;
     } else {
-        cLib_addCalc2(&field_0x6d4, 0.0f, 1.0f, 30.0f);
+        fadeTarget = 0.0f;
+    }
+
+    f32 fadeStep = 30.0f * drawDelta();
+    if (field_0x6d4 < fadeTarget) {
+        field_0x6d4 = field_0x6d4 + fadeStep < fadeTarget ? field_0x6d4 + fadeStep : fadeTarget;
+    } else if (field_0x6d4 > fadeTarget) {
+        field_0x6d4 = field_0x6d4 - fadeStep > fadeTarget ? field_0x6d4 - fadeStep : fadeTarget;
     }
 
     bool bvar = true;
