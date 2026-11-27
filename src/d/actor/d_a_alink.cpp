@@ -9508,16 +9508,19 @@ void daAlink_c::setStickData() {
     s16 angle_diff = mStickAngle - mPrevStickAngle;
     int abs_v = abs(angle_diff);
 
-    if (abs_v < 0x4000 && abs_v > 0x6D4 && field_0x3180 * angle_diff >= 0) {
-        field_0x3180 += angle_diff;
-        mStickSpinTimer = 4;
-    } else if (field_0x3180 * angle_diff < 0) {
-        field_0x3180 = angle_diff;
-        mStickSpinTimer = 4;
-    } else if (mStickSpinTimer > 0) {
-        mStickSpinTimer--;
-    } else {
-        field_0x3180 = 0;
+    if (DELTA_TIME > 0.0f) {
+        if (abs_v < 0x4000 && abs_v > 0x6D4 * DELTA_TIME && field_0x3180 * angle_diff >= 0) {
+            field_0x3180 += angle_diff;
+            mStickSpinTimerF = 4.0f;
+        } else if (field_0x3180 * angle_diff < 0) {
+            field_0x3180 = angle_diff;
+            mStickSpinTimerF = 4.0f;
+        } else if (mStickSpinTimerF > 0.0f) {
+            mStickSpinTimerF = countDown(mStickSpinTimerF);
+        } else {
+            field_0x3180 = 0;
+        }
+        mStickSpinTimer = ceilf(mStickSpinTimerF);
     }
 
     if (!doButton()) {

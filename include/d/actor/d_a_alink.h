@@ -4348,6 +4348,7 @@ public:
     f32 mCutTurnChargeHoldF;
     f32 mDashDurationF;
     f32 mDashCooldownF;
+    f32 mStickSpinTimerF;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;
