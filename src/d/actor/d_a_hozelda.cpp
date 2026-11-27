@@ -396,7 +396,7 @@ void daHoZelda_c::animePlay() {
             if (btp_frame > mEyeBtp.getBtpAnm()->getFrameMax()) {
                 btp_frame = 0.0f;
             }
-        } else if (cM_rnd() < 0.012f * DELTA_TIME) {
+        } else if (cM_rnd() < tickChance(0.012f)) {
             btp_frame += DELTA_TIME;
         }
 

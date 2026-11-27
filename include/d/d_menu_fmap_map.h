@@ -184,11 +184,7 @@ public:
     void setRendering(dMenu_Fmap_world_data_c*, int, f32, f32, f32, f32);
 
     f32 getRateWithFrameCount(int param_0) {
-        f32 count = fmodf(g_Counter.mCounter0Dt, (f32)param_0);
-        if (count < 0.0f) {
-            count += param_0;
-        }
-        return count / (f32)param_0;
+        return counterCycle(param_0);
     }
 
     bool isDrawEnable() {

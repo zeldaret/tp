@@ -63,7 +63,7 @@ static inline f32 dCam_springK(f32 k) {
     if (k >= 1.0f || k <= 0.0f) {
         return k;
     }
-    return 1.0f - powf(1.0f - k, DELTA_TIME);
+    return dtEase(k);
 }
 
 static inline f32 followSpringK(f32 k) {

@@ -1104,18 +1104,10 @@ int dDemo_c::update() {
     }
 
     if (m_control->forward(DELTA_TIME) != 0) {
-        m_frame_accum += DELTA_TIME;
-        while (m_frame_accum >= 1.0f) {
-            m_frame++;
-            m_frame_accum -= 1.0f;
-        }
+        m_frame += retailSteps(m_frame_accum);
 
         if (m_control->getSuspend() <= 0) {
-            m_frameNoMsg_accum += DELTA_TIME;
-            while (m_frameNoMsg_accum >= 1.0f) {
-                m_frameNoMsg++;
-                m_frameNoMsg_accum -= 1.0f;
-            }
+            m_frameNoMsg += retailSteps(m_frameNoMsg_accum);
         }
     } else {
         m_mode = 2;

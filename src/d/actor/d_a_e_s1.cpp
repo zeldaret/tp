@@ -1557,12 +1557,7 @@ static void ke_set(e_s1_class* i_this) {
     cXyz spC;
     cXyz root;
 
-    int keSteps = 0;
-    i_this->mKeStepTime += DELTA_TIME;
-    while (i_this->mKeStepTime >= 1.0f) {
-        i_this->mKeStepTime -= 1.0f;
-        keSteps++;
-    }
+    int keSteps = retailSteps(i_this->mKeStepTime);
 
     cM_initRnd2(12, 123, (fopAcM_GetID(a_this) * 2) + 50);
 

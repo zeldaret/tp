@@ -104,7 +104,7 @@ void Sakuita_c::setBaseMtx() {
 void Sakuita_c::setPlatePos(cXyz* param_1) {
     cXyz acStack_34(*param_1);
     f32 dVar5 = param_1->abs();
-    if (cM_rnd() < 0.1f * DELTA_TIME) {
+    if (cM_rnd() < tickChance(0.1f)) {
         acStack_34 *= -60.0f;
     } else {
         acStack_34.zero();

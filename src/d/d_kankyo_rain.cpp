@@ -5098,13 +5098,13 @@ void dKyr_thunder_move() {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);
                 effect->mState++;
             }
-        } else if (cM_rndF(1.0f) < 0.007f * DELTA_TIME) {
+        } else if (cM_rndF(1.0f) < tickChance(0.007f)) {
             effect->field_0x1c = 0.6f + cM_rndF(0.4f);
             effect->mState = 11;
             if (cM_rndF(1.0f) < 0.2f) {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);
             }
-        } else if (cM_rndF(1.0f) < 0.005f * DELTA_TIME && g_env_light.mThunderEff.mMode < 10 && sp10 != 1) {
+        } else if (cM_rndF(1.0f) < tickChance(0.005f) && g_env_light.mThunderEff.mMode < 10 && sp10 != 1) {
             effect->mLightInfluence.mPosition = camera->view.lookat.eye;
             effect->mLightInfluence.mColor.r = 0;
             effect->mLightInfluence.mColor.g = 0;
@@ -5139,7 +5139,7 @@ void dKyr_thunder_move() {
             if (g_env_light.mThunderEff.mMode == 0) {
                 g_env_light.mThunderEff.mStatus = 0;
             }
-        } else if (effect->mFlashTimer <= 0.5f && effect->mFlashTimer > 0.4f && cM_rndF(1.0f) < 0.3f * DELTA_TIME) {
+        } else if (effect->mFlashTimer <= 0.5f && effect->mFlashTimer > 0.4f && cM_rndF(1.0f) < tickChance(0.3f)) {
             effect->field_0x1c = 0.6f + cM_rndF(0.4f);
             if (cM_rndF(1.0f) < 0.05f) {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);

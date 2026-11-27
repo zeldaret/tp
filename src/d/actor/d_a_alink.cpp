@@ -8333,7 +8333,7 @@ void daAlink_c::playFaceTextureAnime() {
                 if (field_0x2fea >= var_r24 + 1) {
                     field_0x2fea = 0;
                 }
-            } else if (cM_rnd() < field_0x3440 * DELTA_TIME) {
+            } else if (cM_rnd() < tickChance(field_0x3440)) {
                 field_0x2fea += DELTA_TIME;
             }
 

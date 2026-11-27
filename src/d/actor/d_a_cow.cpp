@@ -2664,7 +2664,7 @@ bool daCow_c::checkWolfBusters() {
         return false;
     }
 
-    if (cM_rnd() < 1.0f - 0.1f * DELTA_TIME) {
+    if (cM_rnd() < 1.0f - tickChance(0.1f)) {
         return false;
     }
 

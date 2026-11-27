@@ -96,7 +96,7 @@ void daObjSakuita_c::setPlatePos() {
     cXyz cStack_30;
     f32 local_88;
     dKyw_get_AllWind_vec(&current.pos, &cStack_30, &local_88);
-    if (cM_rnd() < 0.1f * DELTA_TIME) {
+    if (cM_rnd() < tickChance(0.1f)) {
         cStack_30 *= (local_88 * attr().mOffset) * attr().mWindRate;
     } else {
         cStack_30 *= 0.0f;

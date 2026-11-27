@@ -29,4 +29,12 @@ inline int timerPhase(f32 rate) {
     return (int)(g_Counter.mTimerDt * rate);
 }
 
+inline f32 counterCycle(f32 period) {
+    f32 count = fmodf(g_Counter.mCounter0Dt, period);
+    if (count < 0.0f) {
+        count += period;
+    }
+    return count / period;
+}
+
 #endif /* C_COUNTER_H */

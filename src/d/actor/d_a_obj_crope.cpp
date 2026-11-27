@@ -313,9 +313,7 @@ int daObjCrope_c::execute() {
     cXyz* pcVar7;
     daPy_py_c* player = daPy_getLinkPlayerActorClass();
     if (mFrontJoint == -1 && mBackJoint == -1) {
-        mRopeStepTime += DELTA_TIME;
-        while (mRopeStepTime >= 1.0f) {
-            mRopeStepTime -= 1.0f;
+        for (int steps = retailSteps(mRopeStepTime); steps > 0; steps--) {
             setNormalRopePos();
         }
         this_00 = mLineMat.getPos(0);

@@ -343,16 +343,8 @@ inline u8 twoValueLineInterpolation(u8 param_0, u8 param_1, f32 param_2) {
     return ((f32)param_0 + (param_2 * ((f32)param_1 - (f32)param_0)));
 }
 
-static f32 counterRate(int period) {
-    f32 count = fmodf(g_Counter.mCounter0Dt, (f32)period);
-    if (count < 0.0f) {
-        count += period;
-    }
-    return count / (f32)period;
-}
-
 void renderingAmap_c::draw() {
-    f32 tmp = counterRate(dMap_HIO_prm_res_dst_s::m_res->field_0x1aa);
+    f32 tmp = counterCycle(dMap_HIO_prm_res_dst_s::m_res->field_0x1aa);
     tmp = tmp;
 
     tmp = 0.5f + ((0.5f * cM_ssin(65536.0f * tmp - 32768.0f)));
@@ -366,7 +358,7 @@ void renderingAmap_c::draw() {
                                             dMap_HIO_prm_res_dst_s::m_res->field_0x19f, tmp);
     setAmapPaletteColor(0x2D, temp_r31, temp_r30, temp_r29, temp_r28);
 
-    tmp = counterRate(dMap_HIO_prm_res_dst_s::m_res->field_0x1ac);
+    tmp = counterCycle(dMap_HIO_prm_res_dst_s::m_res->field_0x1ac);
     tmp = tmp;
 
     tmp = 0.5f + (0.5f * cM_ssin(65536.0f * tmp - 32768.0f));

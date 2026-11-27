@@ -196,17 +196,9 @@ int daAlink_c::setIronBallGroundVec(cXyz const* param_0, cXyz* param_1) {
     return 0;
 }
 
-static f32 ironBallForceScale(f32 rate) {
-    if (rate == 1.0f) {
-        return DELTA_TIME * DELTA_TIME;
-    }
-
-    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
-}
-
 void daAlink_c::setIronBallChainPos() {
     f32 chainSpeedRate = mpHIO->mItem.mIronBall.m.mChainSpeedRate;
-    f32 forceRate = ironBallForceScale(chainSpeedRate);
+    f32 forceRate = dampedForceScale(chainSpeedRate);
     if (DELTA_TIME > 0.0f) {
         chainSpeedRate = powf(chainSpeedRate, DELTA_TIME) / DELTA_TIME;
     }

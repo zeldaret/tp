@@ -303,7 +303,7 @@ int daObjKLift00_c::Create() {
 int daObjKLift00_c::Execute(Mtx** i_mtx) {
     // Apply wind sway
     #if DEBUG
-    if(cM_rndF(1.0f) < l_HIO.mWindSwayOccuranceFactor * DELTA_TIME) {
+    if(cM_rndF(1.0f) < tickChance(l_HIO.mWindSwayOccuranceFactor)) {
         for(int i = 1; i < mNumChains; i++) {
             cXyz windVector = dKyw_get_wind_vecpow();
             windVector *= cM_rndF(l_HIO.mWindMagnitudeChain);
@@ -316,7 +316,7 @@ int daObjKLift00_c::Execute(Mtx** i_mtx) {
         }
     }
     #else
-    if(cM_rndF(1.0f) < 0.05f * DELTA_TIME) {
+    if(cM_rndF(1.0f) < tickChance(0.05f)) {
         for(int i = 1; i < mNumChains; i++) {
             cXyz windVector = dKyw_get_wind_vecpow();
             VECScale(&windVector, &windVector, cM_rndF(0.05f));

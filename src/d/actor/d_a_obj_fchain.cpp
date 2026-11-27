@@ -131,12 +131,11 @@ int daObjFchain_c::execute() {
         field_0x588 = 0;
     }
 
-    mChainStepTime += DELTA_TIME;
-    if (mChainStepTime < 1.0f) {
+    int steps = retailSteps(mChainStepTime);
+    if (steps == 0) {
         checkWolfPull();
     }
-    while (mChainStepTime >= 1.0f) {
-        mChainStepTime -= 1.0f;
+    for (; steps > 0; steps--) {
         stepChain();
     }
     return 1;

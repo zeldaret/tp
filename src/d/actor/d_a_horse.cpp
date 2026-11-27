@@ -1081,7 +1081,7 @@ void daHorse_c::animePlay() {
         if (m_btpFrame >= m_btp.getBtpAnm()->getFrameMax() + 1) {
             m_btpFrame = 0;
         }
-    } else if (cM_rnd() < 0.012f * DELTA_TIME) {
+    } else if (cM_rnd() < tickChance(0.012f)) {
         m_btpFrame += DELTA_TIME;
     }
 }

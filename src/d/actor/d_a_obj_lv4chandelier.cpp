@@ -572,7 +572,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
         field_0x23d8[i] = NULL;
     }
     field_0x23d4 = 0;
-    if (cM_rndF(1.0f) < 0.05f * DELTA_TIME) {
+    if (cM_rndF(1.0f) < tickChance(0.05f)) {
         cXyz cStack_8c = dKyw_get_wind_vecpow();
         cStack_8c *= cM_rndF(0.4f);
         for (int i = field_0x2418; i < mChainLengths[0]; i++) {
@@ -755,7 +755,7 @@ int daObjLv4Chan_c::Execute(Mtx** i_mtx) {
         f32 dVar19 = local_bc.x * field_0x249c + local_bc.z * field_0x24a0;
         if (field_0x248c == 0 && ((local_2a8 == 1 && field_0x248d == 0) ||
                                   ((local_2a8 == 1 &&
-                                    (dVar20 < -0.866f || cM_rndF(1.0f) < 0.003f * DELTA_TIME || dVar19 <= 0.0f ||
+                                    (dVar20 < -0.866f || cM_rndF(1.0f) < tickChance(0.003f) || dVar19 <= 0.0f ||
                                      (field_0x2499 == 0 && field_0x2498 != 0)) &&
                                     cM_rndF(1.0f) < 0.5f))))
         {

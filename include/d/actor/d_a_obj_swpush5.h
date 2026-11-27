@@ -69,6 +69,7 @@ public:
     /* 0x5F4 */ f32 mTopPos;
     /* 0x5F8 */ f32 field_0x5f8;
     /* 0x5FC */ f32 field_0x5fc;
+    f32 mSpringStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjSw5_c) == 0x600);

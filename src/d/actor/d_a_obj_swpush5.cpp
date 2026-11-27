@@ -9,41 +9,8 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_s_play.h"
 #include "Z2AudioLib/Z2Instances.h"
-#include <cmath>
 
 static const int l_dzbIdx[] = {7, 8};
-
-static void stepSpring(f32& pos, f32& speed, f32 target, f32 spring, f32 resist) {
-    if (DELTA_TIME == 1.0f) {
-        speed -= (pos - target) * spring;
-        speed -= speed * resist;
-        pos += speed;
-        return;
-    }
-
-    f32 offset = pos - target;
-    f32 keep = 1.0f - resist;
-    f32 posFromPos = 1.0f - keep * spring;
-    f32 speedFromPos = -keep * spring;
-    f32 half = (posFromPos + keep) * 0.5f;
-    f32 swing = keep - half * half;
-
-    if (swing <= 0.0f) {
-        speed -= offset * spring * DELTA_TIME;
-        speed -= speed * resist * DELTA_TIME;
-        pos += speed * DELTA_TIME;
-        return;
-    }
-
-    f32 rate = std::sqrt(swing);
-    f32 angle = std::atan2(rate, half) * DELTA_TIME;
-    f32 scale = std::pow(keep, DELTA_TIME * 0.5f);
-    f32 cosPart = scale * std::cos(angle);
-    f32 sinPart = scale * std::sin(angle) / rate;
-    f32 newOffset = cosPart * offset + sinPart * ((posFromPos - half) * offset + keep * speed);
-    speed = cosPart * speed + sinPart * (speedFromPos * offset + (keep - half) * speed);
-    pos = target + newOffset;
-}
 
 static void rideCallBack(dBgW* i_bgw, fopAc_ac_c* i_bgActor, fopAc_ac_c* i_rideActor) {
     daObjSw5_c* i_this = (daObjSw5_c*)i_bgActor;
@@ -301,7 +268,11 @@ void daObjSw5_c::actionOrder() {}
 void daObjSw5_c::actionEvent() {}
 
 void daObjSw5_c::calc_top_pos() {
-    stepSpring(field_0x5f8, speed.y, field_0x5fc, 0.9f + KREG_F(1), 0.5f + KREG_F(0));
+    for (int steps = retailSteps(mSpringStepTime); steps > 0; steps--) {
+        speed.y -= (field_0x5f8 - field_0x5fc) * (0.9f + KREG_F(1));
+        speed.y -= speed.y * (0.5f + KREG_F(0));
+        field_0x5f8 += speed.y;
+    }
 
     mTopPos = -25.0f * (1.0f - field_0x5f8);
     mTopPos = cLib_minMaxLimit<f32>(mTopPos, -25.0f, 0.0f);

@@ -42,18 +42,6 @@ namespace {
                ((u32)(u8)i_name[2] << 8) | (u32)(u8)i_name[3];
 #endif
     }
-    static f32 evEase(f32 k) {
-        if (DELTA_TIME == 1.0f) {
-            return k;
-        }
-        if (k >= 1.0f) {
-            return 1.0f;
-        }
-        if (k <= 0.0f) {
-            return 0.0f;
-        }
-        return 1.0f - powf(1.0f - k, DELTA_TIME);
-    }
 } // namespace
 
 #if PLATFORM_PC
@@ -715,7 +703,7 @@ bool dCamera_c::stokerEvCamera() {
         cStack_d0.U(cStack_d0.U() + stoker_p->field_0x30->shape_angle.y);
 
         cXyz cStack_38 = attentionPos(stoker_p->field_0x30) + cStack_d0.Xyz();
-        mViewCache.mCenter += (cStack_38 - mViewCache.mCenter) * evEase(stoker_p->field_0x1c);
+        mViewCache.mCenter += (cStack_38 - mViewCache.mCenter) * dtEase(stoker_p->field_0x1c);
     }
 
     if (stoker_p->field_0x2c) {
@@ -728,7 +716,7 @@ bool dCamera_c::stokerEvCamera() {
         cStack_d0.V(cStack_d0.V() + stoker_p->field_0x2c->shape_angle.x);
         cStack_d0.U(cStack_d0.U() + stoker_p->field_0x2c->shape_angle.y);
         cXyz tmp_vec = attentionPos(stoker_p->field_0x2c) + cStack_d0.Xyz();
-        mViewCache.mEye += (tmp_vec - mViewCache.mEye) * evEase(stoker_p->field_0x20);
+        mViewCache.mEye += (tmp_vec - mViewCache.mEye) * dtEase(stoker_p->field_0x20);
     }
 
     mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
@@ -857,7 +845,7 @@ bool dCamera_c::rollingEvCamera() {
         }
     }
 
-    mViewCache.mCenter += (rolling_p->field_0x10 - mViewCache.mCenter) * evEase(rolling_p->mCtrCus);
+    mViewCache.mCenter += (rolling_p->field_0x10 - mViewCache.mCenter) * dtEase(rolling_p->mCtrCus);
     mViewCache.mDirection.Val(rolling_p->field_0x4 - rolling_p->field_0x10);
 
     if (rolling_p->mTransType == 2) {
@@ -932,7 +920,7 @@ bool dCamera_c::fixedPositionEvCamera() {
     }
 
     fpos_p->field_0x1c = relationalPos(fpos_p->field_0x40, &fpos_p->field_0x10);
-    mViewCache.mCenter += (fpos_p->field_0x1c - mViewCache.mCenter) * evEase(fpos_p->field_0x30);
+    mViewCache.mCenter += (fpos_p->field_0x1c - mViewCache.mCenter) * dtEase(fpos_p->field_0x30);
     mViewCache.mEye = fpos_p->field_0x4;
     mViewCache.mDirection.Val(mViewCache.mEye - mViewCache.mCenter);
 
@@ -1369,7 +1357,7 @@ bool dCamera_c::transEvCamera(int param_1) {
             pos2.mXyz_0 = trans->mEye;
         }
 
-        f32 cushion = evEase(trans->mCushion);
+        f32 cushion = dtEase(trans->mCushion);
         cXyz sp15c;
         cXyz sp168;
         if (trans->mTransType == 1) {
@@ -1595,7 +1583,7 @@ bool dCamera_c::watchActorEvCamera() {
             }
 
             if (EVENT_TIMER_FRAMES < actor->mNearTimer) {
-                f32 fVar6 = evEase(EVENT_TIMER_FRAMES / f32(actor->mNearTimer));
+                f32 fVar6 = dtEase(EVENT_TIMER_FRAMES / f32(actor->mNearTimer));
                 mViewCache.mCenter += (actor->field_0xc - mViewCache.mCenter) * fVar6;
 
                 cSGlobe* dir_p = &mViewCache.mDirection;
@@ -1678,7 +1666,7 @@ bool dCamera_c::watchActorEvCamera() {
             }
 
             if (EVENT_TIMER_FRAMES < actor->mFarTimer) {
-                f32 fVar6 = evEase(EVENT_TIMER_FRAMES / f32(actor->mFarTimer));
+                f32 fVar6 = dtEase(EVENT_TIMER_FRAMES / f32(actor->mFarTimer));
                 mViewCache.mCenter += (actor->field_0xc - mViewCache.mCenter) * fVar6;
 
                 cSGlobe* dir_p = &mViewCache.mDirection;
@@ -1843,7 +1831,7 @@ bool dCamera_c::restorePosEvCamera() {
             }
 
             if (EVENT_TIMER_FRAMES < restorePos->field_0x24) {
-                f32 fVar1 = evEase(EVENT_TIMER_FRAMES / f32(restorePos->field_0x24));
+                f32 fVar1 = dtEase(EVENT_TIMER_FRAMES / f32(restorePos->field_0x24));
                 if (restorePos->field_0x68 == 1) {
                     mViewCache.mCenter += (restorePos->field_0x48.mCenter - mViewCache.mCenter) * fVar1;
                 } else {
@@ -2300,7 +2288,7 @@ bool dCamera_c::gameOverEvCamera() {
                 fVar1 = 40.0f;
             }
 
-            gover_p->field_0x10.y += (fVar1 + attentionPos(mpPlayerActor).y - gover_p->field_0x10.y) * evEase(0.005f);
+            gover_p->field_0x10.y += (fVar1 + attentionPos(mpPlayerActor).y - gover_p->field_0x10.y) * dtEase(0.005f);
             mViewCache.mCenter = gover_p->field_0x10;
 
             cSAngle acStack_43c(gover_p->field_0x1c.V());
@@ -2311,13 +2299,13 @@ bool dCamera_c::gameOverEvCamera() {
                 next_f_var = 55.0f;
             }
 
-            acStack_43c += (cSAngle(next_f_var) - acStack_43c) * evEase(0.02f);
+            acStack_43c += (cSAngle(next_f_var) - acStack_43c) * dtEase(0.02f);
             gover_p->field_0x1c.V(acStack_43c);
 
             f32 mRad = gover_p->field_0x1c.R();
-            mRad += (350.0f - mRad) * evEase(0.02f);
+            mRad += (350.0f - mRad) * dtEase(0.02f);
             gover_p->field_0x1c.R(mRad);
-            mViewCache.mFovy += (40.0f - mViewCache.mFovy) * evEase(0.005f);
+            mViewCache.mFovy += (40.0f - mViewCache.mFovy) * dtEase(0.005f);
             mViewCache.mEye = mViewCache.mCenter + gover_p->field_0x1c.Xyz();
 
             break;
@@ -2962,7 +2950,7 @@ bool dCamera_c::useItem0EvCamera() {
         }
 
         case 1: {
-            f32 fVar1 = evEase(item_p->field_0x20 / f32(item_p->field_0x4));
+            f32 fVar1 = dtEase(item_p->field_0x20 / f32(item_p->field_0x4));
             mViewCache.mFovy += fVar1 * (item_p->field_0x18 - mViewCache.mFovy);
             mViewCache.mCenter += (item_p->field_0xc - mViewCache.mCenter) * fVar1;
 
@@ -3036,7 +3024,7 @@ bool dCamera_c::useItem1EvCamera() {
     }
 
     if (item_p->mType == 0) {
-        f32 mult_val = evEase(0.05f);
+        f32 mult_val = dtEase(0.05f);
         item_p->field_0x2c.y += (20.0f - item_p->field_0x2c.y) * mult_val;
         item_p->field_0x2c.x += -item_p->field_0x2c.x * mult_val;
         item_p->field_0x2c.z += -item_p->field_0x2c.z * mult_val;
@@ -3169,7 +3157,7 @@ bool dCamera_c::useItem1EvCamera() {
         // fallthrough intentional.
         case 2: {
             if (item_p->field_0x4 > 1) {
-                f32 fVar1 = evEase(item_p->field_0x20 / f32(item_p->field_0x4));
+                f32 fVar1 = dtEase(item_p->field_0x20 / f32(item_p->field_0x4));
                 mViewCache.mFovy += fVar1 * (item_p->field_0x18 - mViewCache.mFovy);
                 mViewCache.mCenter += (item_p->field_0xc - mViewCache.mCenter) * fVar1;
 
@@ -3325,7 +3313,7 @@ bool dCamera_c::getItemEvCamera() {
         mViewCache.mDirection.V(gitem_p->field_0x3c.V() + ((gitem_p->field_0x64.V() - gitem_p->field_0x3c.V()) * fVar1));
         mViewCache.mDirection.U(gitem_p->field_0x3c.U() + ((gitem_p->field_0x64.U() - gitem_p->field_0x3c.U()) * fVar1));
         mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
-        mViewCache.mFovy += evEase(fVar1) * (data_list[gitem_p->field_0x8].field_0x08 - mViewCache.mFovy);
+        mViewCache.mFovy += dtEase(fVar1) * (data_list[gitem_p->field_0x8].field_0x08 - mViewCache.mFovy);
 
         return 0;
     }
@@ -3407,7 +3395,7 @@ bool dCamera_c::possessedEvCamera() {
             mViewCache.mDirection.V(mViewCache.mDirection.V() + ((possessed->field_0x28.V() - mViewCache.mDirection.V()) * fVar1));
             mViewCache.mDirection.U(mViewCache.mDirection.U() + ((possessed->field_0x28.U() - mViewCache.mDirection.U()) * fVar1));
             vec_d8 = mViewCache.mCenter + mViewCache.mDirection.Xyz();
-            mViewCache.mEye += (vec_d8 - mViewCache.mEye) * evEase(possessed->mCushion);
+            mViewCache.mEye += (vec_d8 - mViewCache.mEye) * dtEase(possessed->mCushion);
             mViewCache.mFovy += fVar1 * (possessed->mFovy - mViewCache.mFovy);
 
             switch (possessed->mBlure) {
@@ -3678,7 +3666,7 @@ bool dCamera_c::twoActor0EvCamera() {
                     attentionPos(twoact0_p->mActor2)) * twoact0_p->mCtrRatio;
     }
 
-    mViewCache.mCenter += (cStack_34 - mViewCache.mCenter) * evEase(twoact0_p->mCtrCus);
+    mViewCache.mCenter += (cStack_34 - mViewCache.mCenter) * dtEase(twoact0_p->mCtrCus);
 
     if (mCurCamStyleTimer == 0) {
         cSAngle acStack_e0;
@@ -3733,13 +3721,13 @@ bool dCamera_c::twoActor0EvCamera() {
         }
     }
 
-    f32 eyeCus = evEase(twoact0_p->mEyeCus);
+    f32 eyeCus = dtEase(twoact0_p->mEyeCus);
     twoact0_p->field_0x56 += (twoact0_p->field_0x5a - twoact0_p->field_0x56) * eyeCus;
     twoact0_p->field_0x54 += (twoact0_p->field_0x58 - twoact0_p->field_0x54) * eyeCus;
     twoact0_p->field_0x4c += eyeCus * (twoact0_p->field_0x50 - twoact0_p->field_0x4c);
     mViewCache.mDirection.Val(twoact0_p->field_0x4c, twoact0_p->field_0x54, twoact0_p->field_0x56);
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
-    mViewCache.mFovy += evEase(twoact0_p->mCtrCus) * (twoact0_p->mFovy - mViewCache.mFovy);
+    mViewCache.mFovy += dtEase(twoact0_p->mCtrCus) * (twoact0_p->mFovy - mViewCache.mFovy);
 
     return 1;
 }
@@ -3841,7 +3829,7 @@ bool dCamera_c::digHoleEvCamera() {
         default:
         case 1: {
             if (digHole->field_0x10) {
-                f32 digEase = evEase(digHole->field_0xc);
+                f32 digEase = dtEase(digHole->field_0xc);
                 f32 fVar2 = mViewCache.mDirection.R();
                 f32 fVar3 = mViewCache.mDirection.V().Degree();
                 mViewCache.mDirection.R(fVar2 + (350.0f - fVar2) * digEase);
@@ -3992,7 +3980,7 @@ bool dCamera_c::hintTalkEvCamera() {
     if (!mStyleSettle.mFinished) {
         // HintTalk settle progress ratio.
         f32 div_val = (EVENT_TIMER_FRAMES + DELTA_TIME) / hintTalk->mTimer;
-        f32 fVar22 = evEase(dCamMath::rationalBezierRatio(div_val, 0.4f));
+        f32 fVar22 = dtEase(dCamMath::rationalBezierRatio(div_val, 0.4f));
         mViewCache.mCenter += (hintTalk->field_0x8 - mViewCache.mCenter) * fVar22;
         mViewCache.mDirection.R(mViewCache.mDirection.R() + ((hintTalk->mDirection.R() - mViewCache.mDirection.R()) * fVar22));
         mViewCache.mDirection.V(mViewCache.mDirection.V() + ((hintTalk->mDirection.V() - mViewCache.mDirection.V()) * fVar22));
@@ -4152,7 +4140,7 @@ bool dCamera_c::bspTransEvCamera() {
         sp60.y = bspTrans->field_0x78.y + (pos.sp48.y - bspTrans->field_0x78.y) * vals_f4[bspTrans->field_0xc0[0]];
         sp60.z = bspTrans->field_0x78.z + (pos.sp48.z - bspTrans->field_0x78.z) * vals_f4[bspTrans->field_0xc0[1]];
 
-        f32 cushion = evEase(bspTrans->mCushion);
+        f32 cushion = dtEase(bspTrans->mCushion);
         mViewCache.mCenter += (sp60 - mViewCache.mCenter) * cushion;
 
         cSGlobe cStack_130(bspTrans->field_0x84 - bspTrans->field_0x78);

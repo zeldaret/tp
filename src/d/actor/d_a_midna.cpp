@@ -706,7 +706,7 @@ void daMidna_c::allAnimePlay() {
                 if (mBlinkFrame > mpFaceBtp->getFrameMax()) {
                     mBlinkFrame = 0.0f;
                 }
-            } else if (cM_rnd() < 0.012f * DELTA_TIME) {
+            } else if (cM_rnd() < tickChance(0.012f)) {
                 mBlinkFrame += DELTA_TIME;
             }
             uvar7 = uvar6 = mBlinkFrame;
@@ -2254,8 +2254,8 @@ void daMidna_c::setAnm() {
             }
         } else if (
             daPy_py_c::checkNowWolf() && !bVar1 &&
-            ((mNeckAngle.y == 0 && mNeckAngle.x == 0 && anm != ANM_LEADWAIT && cM_rnd() < 0.01f * DELTA_TIME) ||
-            (anm == ANM_LEADWAIT && !checkStateFlg0(FLG0_NO_HAIR_LEAD) && cM_rnd() < 0.0125f * DELTA_TIME))
+            ((mNeckAngle.y == 0 && mNeckAngle.x == 0 && anm != ANM_LEADWAIT && cM_rnd() < tickChance(0.01f)) ||
+            (anm == ANM_LEADWAIT && !checkStateFlg0(FLG0_NO_HAIR_LEAD) && cM_rnd() < tickChance(0.0125f)))
         ) {
             onStateFlg0(FLG0_UNK_1);
             if (anm == ANM_LEADWAIT) {
@@ -2631,10 +2631,6 @@ void daMidna_c::initHairAngle() {
     onStateFlg0(FLG0_UNK_8);
 }
 
-static f32 hairForceScale(f32 rate) {
-    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
-}
-
 void daMidna_c::setHairAngle() {
     if (!checkStateFlg0(FLG0_UNK_8)) {
         initHairAngle();
@@ -2726,7 +2722,7 @@ void daMidna_c::setHairAngle() {
                 fVar1 = 1.0f;
             }
         } else {
-            f32 forceRate = hairForceScale(fVar4);
+            f32 forceRate = dampedForceScale(fVar4);
             vec = *pos - prev_pos + *dir * DELTA_TIME;
             vec += daAlink_getAlinkActorClass()->getWindSpeed() * forceRate;
             if (checkEndResetStateFlg0(ERFLG0_UNK_20)) {

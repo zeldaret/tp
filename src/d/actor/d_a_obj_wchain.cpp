@@ -275,10 +275,7 @@ int daObjWchain_c::execute() {
         mRealRoofY += 250.0f;
     }
 
-    mChainStepTime += DELTA_TIME;
-    int simSteps = (int)mChainStepTime;
-    mChainStepTime -= simSteps;
-    setChainPos(simSteps);
+    setChainPos(retailSteps(mChainStepTime));
     
     if (daPy_py_c::checkNowWolf() && !mRide && mPullLength < 0.1f) {
         attention_info.flags |= fopAc_AttnFlag_LOCK_e;

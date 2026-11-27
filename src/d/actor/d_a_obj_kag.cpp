@@ -203,7 +203,7 @@ void daObjKAG_c::fly() {
             current.angle.z = 0;
             current.angle.x = 0;
 
-            if (cM_rndF(10.0f) < DELTA_TIME) {
+            if (cM_rndF(10.0f) < 10.0f * tickChance(0.1f)) {
                 setAction(&daObjKAG_c::wait);
                 return;
             }
