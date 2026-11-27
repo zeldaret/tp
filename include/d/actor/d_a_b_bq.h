@@ -38,8 +38,8 @@ public:
     /* 0x06CC */ s16 mMode;
     /* 0x06CE */ s16 mAngleToPlayer;
     /* 0x06D0 */ f32 mDistToPlayer;
-    /* 0x06D4 */ s16 mTimers[5];
-    /* 0x06DE */ s16 field_0x6de;
+    /* 0x06D4 */ f32 mTimers[5];
+    /* 0x06DE */ f32 field_0x6de;
     /* 0x06E0 */ fpc_ProcID mTentacleIDs[2];
     /* 0x06E8 */ fpc_ProcID mMonkeyBombID;
     /* 0x06EC */ s8 field_0x6ec;
@@ -51,7 +51,7 @@ public:
     /* 0x06F9 */ s8 field_0x6f9;
     /* 0x06FA */ s8 field_0x6fa;
     /* 0x06FB */ s8 field_0x6fb;
-    /* 0x06FC */ s8 field_0x6fc;
+    /* 0x06FC */ f32 field_0x6fc;
     /* 0x06FD */ s8 field_0x6fd;
     /* 0x06FE */ s16 field_0x6fe;
     /* 0x0700 */ dCcD_Stts mCcStts;
@@ -85,7 +85,7 @@ public:
     /* 0x1224 */ u32 field_0x1224;
     /* 0x1228 */ u32 field_0x1228[4];
     /* 0x1238 */ s16 mDemoMode;
-    /* 0x123A */ s16 mDemoModeTimer;
+    /* 0x123A */ f32 mDemoModeTimer;
     /* 0x123C */ u8 field_0x123c;
     /* 0x1240 */ cXyz mDemoCamEye;
     /* 0x124C */ cXyz mDemoCamCenter;
@@ -111,7 +111,7 @@ public:
     /* 0x1390 */ s16 field_0x1390;
     /* 0x1392 */ u8 field_0x1392;
     /* 0x1393 */ s8 field_0x1393;
-    /* 0x1394 */ s8 field_0x1394;
+    /* 0x1394 */ f32 field_0x1394;
     /* 0x1395 */ s8 mSetBossExplode;
     /* 0x1396 */ s8 field_0x1396;
     /* 0x1397 */ s8 mSetDeadColor;
