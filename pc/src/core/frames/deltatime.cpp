@@ -26,6 +26,7 @@ int requested = LADDER[0];
 int effective = LADDER[0];
 int pending = LADDER[0];
 int staleMode = 0;
+bool paused = false;
 bool dtEnabled = true;
 bool adaptive = true;
 float forcedDelta = 0.0f;
@@ -116,6 +117,18 @@ int getStaleMode() {
     return staleMode;
 }
 
+void setPaused(bool value) {
+    if (paused == value) {
+        return;
+    }
+    paused = value;
+    resetAdaptation();
+}
+
+bool isPaused() {
+    return paused;
+}
+
 void setForcedVDT(float dt) {
     forced = true;
     forcedDelta = dt <= 0.0f ? 0.0f : std::clamp(dt, MIN_FORCED_DT, MAX_FORCED_DT);
@@ -156,7 +169,7 @@ void reportFrame(uint64_t frameNs, uint64_t workNs) {
     avgFrameNs = avgFrameNs <= 0.0 ? static_cast<double>(frameNs) : avgFrameNs + (frameNs - avgFrameNs) * AVG_SMOOTHING;
     avgWorkNs = avgWorkNs <= 0.0 ? static_cast<double>(workNs) : avgWorkNs + (workNs - avgWorkNs) * AVG_SMOOTHING;
 
-    if (staleMode || !dtEnabled || !adaptive) {
+    if (staleMode || paused || !dtEnabled || !adaptive) {
         return;
     }
 
@@ -190,7 +203,7 @@ void reportFrame(uint64_t frameNs, uint64_t workNs) {
 }
 
 float get() {
-    if (staleMode) {
+    if (staleMode || paused) {
         return 0.0f;
     }
     if (forced) {

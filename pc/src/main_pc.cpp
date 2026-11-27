@@ -92,6 +92,14 @@ namespace {
 #endif
     }
 
+    bool pauseMenuOpen() {
+#if CR_UI_CREACT
+        return cr::ui::overlay().visible();
+#else
+        return false;
+#endif
+    }
+
     const char *backendName(int choice) {
         switch (choice) {
             case BackendChoice::SDL3_GPU:
@@ -197,6 +205,7 @@ namespace {
             cr::mod::tickIdle(dtSeconds);
 
             const bool running = gameRunning();
+            cr::vdt::setPaused(running && pauseMenuOpen());
             if (!running) {
                 presentOverlayOnly(platform, frameStart, dtSeconds, gameInitialized);
             }
