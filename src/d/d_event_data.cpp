@@ -429,13 +429,19 @@ void dEvDtStaff_c::specialProc_WaitStart(int i_staffId) {
     if (idata == NULL) {
         mWaitTimer = 0;
     } else {
-        mWaitTimer = *idata;
+        int ticks = dEvDt_scaleTicks(*idata);
+        if (ticks > 0x7FFF && *idata <= 0x7FFF) {
+            ticks = 0x7FFF;
+        }
+        mWaitTimer = ticks;
     }
 }
 
 void dEvDtStaff_c::specialProc_WaitProc(int i_staffId) {
     if (mWaitTimer > 0) {
-        mWaitTimer--;
+        if (DELTA_TIME > 0.0f) {
+            mWaitTimer--;
+        }
     } else {
         dComIfGp_evmng_cutEnd(i_staffId);
     }
