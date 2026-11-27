@@ -2597,7 +2597,7 @@ static void demo_camera(npc_ks_class* i_this) {
             ato.x = ato.x + player->current.pos.x;
             ato.y = ato.y + (base_sw_p->current.pos.y + AREG_F(5) - 250.0f);
             ato.z = ato.z + player->current.pos.z;
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 i_this->demo_way = ato;
             } else {
                 cLib_addCalc2(&i_this->demo_way.x, ato.x, 0.1f, 200.0f);
@@ -2621,15 +2621,15 @@ static void demo_camera(npc_ks_class* i_this) {
                 mae.y = 100.0f + BREG_F(11);
                 mae.z = 300.0f + BREG_F(12);
 
-                if (i_this->demo_camera_no == 10 + NREG_S(6)) {
+                if (passedThisTick(i_this->demo_camera_no, 10 + NREG_S(6))) {
                     player->changeDemoMode(40, 0, 0, 0);
                 }
 
-                if (i_this->demo_camera_no == 28 + NREG_S(7)) {
+                if (passedThisTick(i_this->demo_camera_no, 28 + NREG_S(7))) {
                     player->changeDemoMode(41, 0, 0, 0);
                 }
 
-                if (i_this->demo_camera_no == 40 + NREG_S(8)) {
+                if (passedThisTick(i_this->demo_camera_no, 40 + NREG_S(8))) {
                     i_this->demo_mode = 100;
                     i_this->field_0xbdb = 1;
                 }
@@ -2640,7 +2640,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 mae.y = 0.0f;
                 mae.z = -400.0f;
 
-                if (i_this->demo_camera_no == 8) {
+                if (passedThisTick(i_this->demo_camera_no, 8)) {
                     i_this->demo_mode = 100;
                 }
             }
@@ -2826,22 +2826,22 @@ static void demo_camera(npc_ks_class* i_this) {
             player->changeDemoMode(1, 1, 0, 0);
             // fallthrough
         case 71:
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 i_this->demo_eye = actor->current.pos;
                 i_this->demo_eye.y = actor->current.pos.y + 120.0f + VREG_F(6);
                 i_this->demo_way.set(-4786.0f, 3982.0f, -1843.0f);
-            } else if (i_this->demo_camera_no == 210 + WREG_S(0)) {
+            } else if (passedThisTick(i_this->demo_camera_no, 210 + WREG_S(0))) {
                 i_this->demo_way.set(-3232.0f, 4137.0f, -1425.0f);
-            } else if (i_this->demo_camera_no == 240 + WREG_S(1)) {
+            } else if (passedThisTick(i_this->demo_camera_no, 240 + WREG_S(1))) {
                 i_this->demo_way.set(-2459.0f, 4199.0f, -2752.0f);
-            } else if (i_this->demo_camera_no == 290 + WREG_S(2)) {
+            } else if (passedThisTick(i_this->demo_camera_no, 290 + WREG_S(2))) {
                 i_this->demo_way.set(103.0f, 4025.0f, -1930.0f);
             }
             cLib_addCalc2(&i_this->demo_eye.x, actor->current.pos.x, 0.2f, 60.0f);
             cLib_addCalc2(&i_this->demo_eye.y, actor->current.pos.y + 120.0f + VREG_F(6), 0.1f, 30.0f);
             cLib_addCalc2(&i_this->demo_eye.z, actor->current.pos.z, 0.2f, 60.0f);
             
-            if (i_this->demo_camera_no == 358) {
+            if (passedThisTick(i_this->demo_camera_no, 358)) {
                 i_this->demo_mode = 99;
             }
             break;
@@ -2862,7 +2862,7 @@ static void demo_camera(npc_ks_class* i_this) {
             player->changeDemoMode(1, 1, 0, 0);
             // fallthrough
         case 73:
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 i_this->demo_eye = actor->current.pos;
                 i_this->demo_eye.y = actor->current.pos.y + 120.0f + VREG_F(6);
                 i_this->demo_way.set(-112.0f, 2420.0f, 13414.0f);
@@ -2874,7 +2874,7 @@ static void demo_camera(npc_ks_class* i_this) {
             cLib_addCalc2(&i_this->demo_eye.y, actor->current.pos.y + 120.0f + VREG_F(6), 0.1f, 10.0f);
             cLib_addCalc2(&i_this->demo_eye.z, actor->current.pos.z, 0.12f, 20.0f);
             
-            if (i_this->demo_camera_no == 280) {
+            if (passedThisTick(i_this->demo_camera_no, 280)) {
                 i_this->demo_mode = 100;
             }
             break;
@@ -2896,7 +2896,7 @@ static void demo_camera(npc_ks_class* i_this) {
             // fallthrough
         case 76:
             setPlayerPosAndAngle(&player->current.pos, i_this->target_angle + 0x8000);
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 cMtx_YrotS(*calc_mtx,actor->shape_angle.y);
                 mae.x = 0.0f;
                 mae.y = 100.0f + JREG_F(1);
@@ -2909,7 +2909,7 @@ static void demo_camera(npc_ks_class* i_this) {
             cLib_addCalc2(&i_this->demo_eye.x, actor->current.pos.x, 0.2f, 60.0f);
             cLib_addCalc2(&i_this->demo_eye.y, actor->current.pos.y + 120.0f + VREG_F(6), 0.1f, 30.0f);
             cLib_addCalc2(&i_this->demo_eye.z, actor->current.pos.z, 0.2f, 60.0f);
-            if (i_this->demo_camera_no == 180) {
+            if (passedThisTick(i_this->demo_camera_no, 180)) {
                 i_this->demo_mode = 99;
             }
             break;
@@ -2934,16 +2934,16 @@ static void demo_camera(npc_ks_class* i_this) {
             // fallthrough
         case 78:
             cLib_addCalc2(&i_this->target_speed, 55.0f, 0.05f, 0.2f);
-            if (i_this->demo_camera_no != 80) break;
+            if (!passedThisTick(i_this->demo_camera_no, 80)) break;
             i_this->demo_mode = 79;
             i_this->demo_camera_no = 0;
             // fallthrough
         case 79:
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 i_this->demo_eye = actor->current.pos;
                 i_this->demo_eye.y = actor->current.pos.y + 120.0f + VREG_F(6);
                 i_this->demo_way.set(6899.0f, 3867.0f, -8870.0f);
-            } else if (i_this->demo_camera_no == 60) {
+            } else if (passedThisTick(i_this->demo_camera_no, 60)) {
                 i_this->demo_way.set(8222.0f, 3896.0f, -9579.0f);
             }
             cLib_addCalc2(&i_this->demo_eye.x, actor->current.pos.x, 0.2f, 60.0f);
@@ -2953,7 +2953,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 cLib_addCalc2(&i_this->target_speed, 40.0f, 0.05f, 0.3f);
             }
 
-            if (i_this->demo_camera_no == 200) {
+            if (passedThisTick(i_this->demo_camera_no, 200)) {
                 i_this->demo_mode = 100;
                 dComIfGs_onSwitch(83, fopAcM_GetRoomNo(actor));
             }
@@ -2975,25 +2975,25 @@ static void demo_camera(npc_ks_class* i_this) {
             player->changeDemoMode(1, 1, 0, 0);
             // fallthrough
         case 81:
-            if (i_this->demo_camera_no == 0) {
+            if (passedThisTick(i_this->demo_camera_no, 0)) {
                 saru_p[3]->actor.current.pos.x = -500.0f;
                 saru_p[3]->actor.current.pos.y = 3681.0f;
                 saru_p[3]->actor.current.pos.z = 7485.0f;
             }
 
-            if (i_this->demo_camera_no == 30) {
+            if (passedThisTick(i_this->demo_camera_no, 30)) {
                 saru_p[0]->actor.current.pos.x = player->current.pos.x;
                 saru_p[0]->actor.current.pos.y = player->current.pos.y + 500.0f;
                 saru_p[0]->actor.current.pos.z = player->current.pos.z - 100.0f;
             }
 
-            if (i_this->demo_camera_no == 60) {
+            if (passedThisTick(i_this->demo_camera_no, 60)) {
                 saru_p[1]->actor.current.pos.x = player->current.pos.x + 200.0f;
                 saru_p[1]->actor.current.pos.y = player->current.pos.y + 500.0f;
                 saru_p[1]->actor.current.pos.z = player->current.pos.z;
             }
 
-            if (i_this->demo_camera_no == 90) {
+            if (passedThisTick(i_this->demo_camera_no, 90)) {
                 saru_p[2]->actor.current.pos.x = i_this->demo_way.x - 250.0f;
                 saru_p[2]->actor.current.pos.y = i_this->demo_way.y + 200.0f;
                 saru_p[2]->actor.current.pos.z = i_this->demo_way.z - 100.0f;
@@ -3007,7 +3007,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 i_this->demo_way.set(263.0f,3374.0f,7168.0f);
             }
             
-            if (i_this->demo_camera_no == 170) {
+            if (passedThisTick(i_this->demo_camera_no, 170)) {
                 i_this->demo_mode = 100;
                 i_this->demo_eye.set(-333.0f,3316.0f,7149.0f);
                 i_this->demo_way.set(-531.0f,3295.0f,7381.0f);
@@ -3125,12 +3125,12 @@ static void demo_camera(npc_ks_class* i_this) {
             cam_3d_morf(i_this, 0.05f + BREG_F(17));
             cLib_addCalc2(&i_this->field_0xbc4, 0.02f + BREG_F(18), 1.0f, 0.0001f + BREG_F(19));
 
-            if (i_this->demo_camera_no == 110 + AREG_S(5)) {
+            if (passedThisTick(i_this->demo_camera_no, 110 + AREG_S(5))) {
                 i_this->mode = 2;
                 i_this->field_0xbb4 = 500.0f;
             }
 
-            if (i_this->demo_camera_no == 132 + AREG_S(6)) {
+            if (passedThisTick(i_this->demo_camera_no, 132 + AREG_S(6))) {
                 i_this->field_0xc17 = 2;
 
                 mDoAud_seStart(0x5001A, NULL, 0, 0);
@@ -3141,11 +3141,11 @@ static void demo_camera(npc_ks_class* i_this) {
                 dComIfGp_getVibration().StartShock(2, 31, cXyz(0.0f, 1.0f, 0.0f));
             }
 
-            if (i_this->demo_camera_no == 139 + AREG_S(6)) {
+            if (passedThisTick(i_this->demo_camera_no, 139 + AREG_S(6))) {
                 player->changeDemoMode(1, 1, 0, 0);
             }
 
-            if (i_this->demo_camera_no == 144) {
+            if (passedThisTick(i_this->demo_camera_no, 144)) {
                 cMtx_YrotS(*calc_mtx, player->shape_angle.y);
                 mae.x = 0.0f;
                 mae.y = AREG_F(1);
@@ -3159,7 +3159,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 i_this->timer[0] = 65 + JREG_S(7);
             }
 
-            if (i_this->demo_camera_no == 145) {
+            if (passedThisTick(i_this->demo_camera_no, 145)) {
                 i_this->demo_mode = 202;
                 i_this->demo_camera_no = 0;
                 i_this->demo_eye.set(-22613.0f, 350.0f, -15097.0f);
@@ -3168,7 +3168,7 @@ static void demo_camera(npc_ks_class* i_this) {
             break;
 
         case 202:
-            if (i_this->demo_camera_no == 30) {
+            if (passedThisTick(i_this->demo_camera_no, 30)) {
                 i_this->demo_eye.set(-23371.0f, 380.0f, -15901.0f);
                 i_this->demo_way.set(-23163.0f, 474.0f, -15653.0f);
                 player->changeDemoMode(1, 1, 0, 0);
@@ -3178,7 +3178,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 cLib_addCalc2(&i_this->target_speed, 80.0f, 0.05f, 0.2f + YREG_F(9));
             }
 
-            if (i_this->demo_camera_no == 270) {
+            if (passedThisTick(i_this->demo_camera_no, 270)) {
                 i_this->demo_mode = 203;
                 i_this->demo_camera_no = 0;
             }
@@ -3188,7 +3188,7 @@ static void demo_camera(npc_ks_class* i_this) {
             i_this->demo_eye.set(-22650.0f, 334.0f, -15147.0f);
             i_this->demo_way.set(-22277.0f, 355.0f, -15077.0f);
             i_this->target_speed = 55.0f;
-            if (i_this->demo_camera_no == 10) {
+            if (passedThisTick(i_this->demo_camera_no, 10)) {
                 midna_p = daPy_py_c::getMidnaActor();
                 midna_p->changeOriginalDemo();
                 midna_p->changeDemoMode(2);
@@ -3199,7 +3199,7 @@ static void demo_camera(npc_ks_class* i_this) {
             }
 
             if (i_this->demo_camera_no >= 70) {
-                if (i_this->demo_camera_no == 70) {
+                if (passedThisTick(i_this->demo_camera_no, 70)) {
                     i_this->msg_flow.init(actor, 2015, 0, NULL);
                 }
                 if (i_this->msg_flow.doFlow(actor, NULL, 0) != 0) {
@@ -3239,7 +3239,7 @@ static void demo_camera(npc_ks_class* i_this) {
         case 301:
             ato.set(-30496.0f, 300.0f, -17449.0f);
             setPlayerPosAndAngle(&ato, -0x18B4);
-            if (i_this->demo_camera_no == 60) {
+            if (passedThisTick(i_this->demo_camera_no, 60)) {
                 i_this->demo_mode = 302;
                 i_this->demo_camera_no = 0;
                 i_this->demo_eye.set(-30844.0f, 298.0f, -17007.0f);
@@ -3251,11 +3251,11 @@ static void demo_camera(npc_ks_class* i_this) {
             break;
 
         case 302:
-            if (i_this->demo_camera_no == 30) {
+            if (passedThisTick(i_this->demo_camera_no, 30)) {
                 dComIfGp_setItemOilCount(-int(dComIfGs_getMaxOil()));
             }
 
-            if (i_this->demo_camera_no == 80) {
+            if (passedThisTick(i_this->demo_camera_no, 80)) {
                 i_this->demo_mode = 303;
                 i_this->demo_camera_no = 0;
                 i_this->demo_eye.set(-30887.0f, 429.0f, -17181.0f);
@@ -3264,13 +3264,13 @@ static void demo_camera(npc_ks_class* i_this) {
             break;
 
         case 303:
-            if (i_this->demo_camera_no == 10) {
+            if (passedThisTick(i_this->demo_camera_no, 10)) {
                 anm_init(i_this, 26, 3.0f, 2, 1.0f);
                 i_this->mode = 301;
                 actor->speedF = l_HIO.demo_speed_2;
             }
 
-            if (i_this->demo_camera_no == 0x50) {
+            if (passedThisTick(i_this->demo_camera_no, 0x50)) {
                 i_this->demo_mode = 100;
                 i_this->mode = 302;
                 anm_init(i_this, 51, 5.0f, 2, 1.0f);
@@ -3304,15 +3304,15 @@ static void demo_camera(npc_ks_class* i_this) {
             cLib_addCalc2(&i_this->demo_eye.y, mae.y + 100.0f + nREG_F(0), 0.2f, 50.0f);
             cLib_addCalc2(&i_this->demo_eye.z, mae.z, 0.2f, 50.0f);
 
-            if (i_this->demo_camera_no == 105) {
+            if (passedThisTick(i_this->demo_camera_no, 105)) {
                 i_this->demo_way.set(-37817.0f, 800.0f, -21442.0f);
             }
 
-            if (i_this->demo_camera_no == 178) {
+            if (passedThisTick(i_this->demo_camera_no, 178)) {
                 fpcM_Search(s_fsdown_sub, i_this);
             }
 
-            if (i_this->demo_camera_no == 180) {
+            if (passedThisTick(i_this->demo_camera_no, 180)) {
                 i_this->demo_eye.set(-36666.0f, 600.0f, -22213.0f);
                 i_this->demo_way.set(-36489.0f, 399.0f, -20932.0f);
                 i_this->field_0xb6c.set(-36574.0f, 421.0f, -21554.0f);
@@ -3332,11 +3332,11 @@ static void demo_camera(npc_ks_class* i_this) {
             break;
 
         case 352:
-            if (i_this->demo_camera_no == 40) {
+            if (passedThisTick(i_this->demo_camera_no, 40)) {
                 i_this->mode = 40;
             }
 
-            if (i_this->demo_camera_no == 110) {
+            if (passedThisTick(i_this->demo_camera_no, 110)) {
                 fpcM_Search(s_fsdown_sub, i_this);
             }
 
@@ -3347,7 +3347,7 @@ static void demo_camera(npc_ks_class* i_this) {
                 cLib_addCalc2(&i_this->demo_eye.y, 600.0f, 0.5f, 100.0f + nREG_F(2));
             }
 
-            if (i_this->demo_camera_no == 230) {
+            if (passedThisTick(i_this->demo_camera_no, 230)) {
                 i_this->demo_mode = 100;
                 fpcM_Search(s_fsdown_sub, i_this);
                 /* dSv_event_flag_c::F_0544 - Faron Woods - Watched cutscene of monkey girl running away after being attacked by puppet */
@@ -3389,7 +3389,7 @@ static void demo_camera(npc_ks_class* i_this) {
             mae.set(-36540.0f, 335.0f, -20870.0f);
             daPy_getPlayerActorClass()->setPlayerPosAndAngle(&mae, -32768, 0);
             if (i_this->demo_camera_no >= 105) {
-                if (i_this->demo_camera_no == 105) {
+                if (passedThisTick(i_this->demo_camera_no, 105)) {
                     i_this->msg_flow.init(actor, 116, 0, NULL);
                 }
 
@@ -3402,7 +3402,7 @@ static void demo_camera(npc_ks_class* i_this) {
             break;
 
         case 362:
-            if (i_this->demo_camera_no == 15) {
+            if (passedThisTick(i_this->demo_camera_no, 15)) {
                 i_this->timer[2] = 30;
             }
             if (i_this->demo_camera_no >= 30) {
@@ -3465,7 +3465,7 @@ static void demo_camera(npc_ks_class* i_this) {
 
     if (i_this->demo_mode != 0) {
         camera->mCamera.Set(i_this->demo_eye, i_this->demo_way, i_this->target_speed, 0);
-        i_this->demo_camera_no++;
+        i_this->demo_camera_no += DELTA_TIME;
     }
 }
 
