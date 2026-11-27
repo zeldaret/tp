@@ -536,6 +536,9 @@ private:
     /* 0x9C4 */ cXyz mForceNeckAimPos;
     /* 0x9D0 */ daKago_c* mpKago;
     /* 0x9D4 */ daMidna_func mpFunc;
+    f32 mBlinkFrame;
+    f32 mFaceBckWait;
+    f32 mEyeMoveWait;
 };
 
 STATIC_ASSERT(sizeof(daMidna_c) == 0x9E0);
