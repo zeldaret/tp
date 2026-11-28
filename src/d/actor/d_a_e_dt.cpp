@@ -919,7 +919,7 @@ void daE_DT_c::executeShake() {
             mSound.startCreatureSound(Z2SE_EN_DT_SWING, 0, -1);
         }
         if (field_0x704 < 10) {
-            if (60 - mTimer == E_DT_n::eDt_ShakeFrame[field_0x704]) {
+            if (reachedThisTick(mTimer, 60 - E_DT_n::eDt_ShakeFrame[field_0x704])) {
                 setStayOtamaFall();
                 field_0x704++;
             }
@@ -1662,7 +1662,7 @@ void daE_DT_c::executeOpening() {
                 if (mpMorf->isStop() && getNumberOfOtama() <= 20) {
                     setBck(ANM_OP_DEMO_WAIT, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);
                     mMode = 1;
-                    mTimer = 300.0f + cM_rndFX(60.0f);
+                    mTimer = (int)(300.0f + cM_rndFX(60.0f));
                 }
             }
         } else {
@@ -1838,7 +1838,7 @@ void daE_DT_c::executeOpening() {
         vec1.set(-100.0f, 50.0f, 1550.0f);
         cLib_chasePos(&mCamEye, vec1, 100.0f);
         cLib_chaseF(&mCamFovy, 70.0f, 1.5f);
-        if (mTimer == 1) {
+        if (reachedThisTick(mTimer, 1)) {
             player->changeDemoMode(23, 1, 0, 0);
         }
 
@@ -2043,18 +2043,18 @@ void daE_DT_c::calcBoxAndTuba() {
         return;
     }
 
-    mChestSpeed.y += -5.0f;
+    mChestSpeed.y += -5.0f * DELTA_TIME;
     if (mChestSpeed.y < -80.0f) {
         mChestSpeed.y = -80.0f;
     }
-    mChestPos += mChestSpeed;
+    mChestPos += mChestSpeed * DELTA_TIME;
     if (mChestPos.y <= 0.0f) {
         mChestPos.y = 0.0f;
     }
 
     switch (mChestMode) {
     case 1:
-        mChestAngle.x += 0x400;
+        mChestAngle.x += (s16)(0x400 * DELTA_TIME);
         if (mChestPos.y <= 0.0f) {
             mChestAngle.x = -0x2000;
             mChestSpeed.x = 1.2f;
@@ -2069,11 +2069,11 @@ void daE_DT_c::calcBoxAndTuba() {
             cLib_addCalcAngleS(&mSpitAngle[1].x, mSpitAngle[0].x, 8, 0x1000, 0x100);
             cLib_addCalcAngleS(&mSpitAngle[2].x, mSpitAngle[1].x, 8, 0x1000, 0x100);
             mSpitAngle[0].y = mSpitAngle[1].y = mSpitAngle[2].y = 0;
-            field_0x6dc += 0x800;
+            field_0x6dc += (s16)(0x800 * DELTA_TIME);
             mSpitAngle[0].z = cM_ssin(field_0x6dc) * 0x800;
             mSpitAngle[1].z = cM_ssin(field_0x6dc + 0x4000) * 0x1000;
             mSpitAngle[2].z = cM_ssin(field_0x6dc + 0x8000) * 0x1800;
-            field_0x6de += 0x1000;
+            field_0x6de += (s16)(0x1000 * DELTA_TIME);
             mSpitScale[0] = cM_ssin(field_0x6de) * 0.2f + 1.0f;
             mSpitScale[1] = cM_ssin(field_0x6de + 0x4000) * 0.1f + 1.0f;
             mSpitScale[2] = cM_ssin(field_0x6de + 0x8000) * 0.05f + 1.0f;
@@ -2114,7 +2114,7 @@ void daE_DT_c::calcBoxAndTuba() {
         cLib_chaseF(&mSpitScale[2], 1.0f, 0.02f);
         cLib_chaseF(&mSpitOffset, -100.0f, 1.0f);
         if (mChestMode == 3) {
-            if (mSpitTimer == 30) {
+            if (reachedThisTick(mSpitTimer, 30)) {
                 mSpitFade[1] = mSpitFade[2] = mSpitFade[3] = 1.0f;
             }
             if (mSpitTimer == 0) {
@@ -2345,38 +2345,22 @@ void daE_DT_c::cc_set() {
 }
 
 int daE_DT_c::execute() {
-    if (mTimer != 0) {
-        mTimer--;
-    }
-    if (mWalkTimer != 0) {
-        mWalkTimer--;
-    }
-    if (mDamageTimer != 0) {
-        mDamageTimer--;
-    }
-    if (mDemoTimer != 0) {
-        mDemoTimer--;
-    }
+    mTimer = countDown(mTimer);
+    mWalkTimer = countDown(mWalkTimer);
+    mDamageTimer = countDown(mDamageTimer);
+    mDemoTimer = countDown(mDemoTimer);
     if (mQuakeTimer != 0) {
-        mQuakeTimer--;
+        mQuakeTimer = countDown(mQuakeTimer);
         if (mQuakeTimer == 0) {
             dComIfGp_getVibration().StopQuake(0x1f);
         }
     }
-    if (mBodyDamageTimer != 0) {
-        mBodyDamageTimer--;
-    }
-    if (mLegLDamageTimer != 0) {
-        mLegLDamageTimer--;
-    }
-    if (mLegRDamageTimer != 0) {
-        mLegRDamageTimer--;
-    }
-    if (mSpitTimer != 0) {
-        mSpitTimer--;
-    }
+    mBodyDamageTimer = countDown(mBodyDamageTimer);
+    mLegLDamageTimer = countDown(mLegLDamageTimer);
+    mLegRDamageTimer = countDown(mLegRDamageTimer);
+    mSpitTimer = countDown(mSpitTimer);
     if (field_0x714 != 0) {
-        field_0x714--;
+        field_0x714 = countDown(field_0x714);
     } else if (!dComIfGs_isOneZoneSwitch(2, fopAcM_GetRoomNo(this))) {
         dComIfGs_onOneZoneSwitch(2, fopAcM_GetRoomNo(this));
     }
