@@ -5,6 +5,7 @@
 
 #include "SSystem/SComponent/c_lib.h"
 #include <cstring>
+#include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 
 #if PLATFORM_PC
@@ -13,13 +14,21 @@
 #define DELTA_TIME 1.0f
 #endif
 
-static s16 cLib_scaleStepS(s16 step) {
-    f32 scaled = step * DELTA_TIME;
-    s16 result = (s16)(scaled + (scaled > 0.0f ? 0.5f : -0.5f));
-    if (result == 0 && scaled != 0.0f) {
-        result = scaled > 0.0f ? 1 : -1;
+static f32 easedAngleStep(s16 diff, s16 scale, s16 step, s16 maxStep) {
+    if (DELTA_TIME == 1.0f || DELTA_TIME <= 0.0f || scale < 0) {
+        return step;
     }
-    return result;
+    f32 eased = diff * dtEase(1.0f / scale) / DELTA_TIME;
+    if (eased > -1.0f && eased < 1.0f) {
+        return step;
+    }
+    if (eased > maxStep) {
+        eased = maxStep;
+    }
+    if (eased < -maxStep) {
+        eased = -maxStep;
+    }
+    return eased;
 }
 
 /**
@@ -55,7 +64,7 @@ void cLib_memSet(void* ptr, int value, u32 num) {
 f32 cLib_addCalc(f32* pvalue, f32 target, f32 scale, f32 maxStep, f32 minStep) {
     f32 step = 0.0f;
     if (*pvalue != target) {
-        step = (scale * DELTA_TIME) * (target - *pvalue);
+        step = dtEase(scale) * (target - *pvalue);
         f32 d_minStep = minStep * DELTA_TIME;
         f32 d_maxStep = maxStep * DELTA_TIME;
         if (step >= d_minStep || step <= -d_minStep) {
@@ -99,13 +108,14 @@ f32 cLib_addCalc(f32* pvalue, f32 target, f32 scale, f32 maxStep, f32 minStep) {
  */
 void cLib_addCalc2(f32* pvalue, f32 target, f32 scale, f32 maxStep) {
     if (*pvalue != target) {
-        f32 step = scale * (target - *pvalue);
-        if (step > maxStep) {
-            step = maxStep;
-        } else if (step < -maxStep) {
-            step = -maxStep;
+        f32 step = dtEase(scale) * (target - *pvalue);
+        f32 d_maxStep = maxStep * DELTA_TIME;
+        if (step > d_maxStep) {
+            step = d_maxStep;
+        } else if (step < -d_maxStep) {
+            step = -d_maxStep;
         }
-        *pvalue += step * DELTA_TIME;
+        *pvalue += step;
     }
 }
 
@@ -117,13 +127,14 @@ void cLib_addCalc2(f32* pvalue, f32 target, f32 scale, f32 maxStep) {
  * @param maxStep Maximum (+/-) step amount
  */
 void cLib_addCalc0(f32* pvalue, f32 scale, f32 maxStep) {
-    f32 step = *pvalue * scale;
-    if (step > maxStep) {
-        step = maxStep;
-    } else if (step < -maxStep) {
-        step = -maxStep;
+    f32 step = *pvalue * dtEase(scale);
+    f32 d_maxStep = maxStep * DELTA_TIME;
+    if (step > d_maxStep) {
+        step = d_maxStep;
+    } else if (step < -d_maxStep) {
+        step = -d_maxStep;
     }
-    *pvalue -= step * DELTA_TIME;
+    *pvalue -= step;
 }
 
 /**
@@ -147,8 +158,9 @@ f32 cLib_addCalcPos(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep, f32 
         if (step < minStep) {
             *ppos = target;
         } else {
-            step *= scale * DELTA_TIME;
-            diff *= scale * DELTA_TIME;
+            f32 ease = dtEase(scale);
+            step *= ease;
+            diff *= ease;
             maxStep *= DELTA_TIME;
             if (!cLib_IsZero(step)) {
                 if (step > maxStep) {
@@ -187,8 +199,9 @@ f32 cLib_addCalcPosXZ(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep, f3
             ppos->x = target.x;
             ppos->z = target.z;
         } else {
-            step *= scale * DELTA_TIME;
-            diff *= scale * DELTA_TIME;
+            f32 ease = dtEase(scale);
+            step *= ease;
+            diff *= ease;
             maxStep *= DELTA_TIME;
             if (!cLib_IsZero(step)) {
                 if (step > maxStep) {
@@ -217,7 +230,7 @@ f32 cLib_addCalcPosXZ(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep, f3
  */
 void cLib_addCalcPos2(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep) {
     if (*ppos != target) {
-        cXyz diff = (*ppos - target) * (scale * DELTA_TIME);
+        cXyz diff = (*ppos - target) * dtEase(scale);
         f32 d_maxStep = maxStep * DELTA_TIME;
         if (diff.abs() > d_maxStep) {
             diff = diff.normZP();
@@ -237,7 +250,7 @@ void cLib_addCalcPos2(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep) {
  */
 void cLib_addCalcPosXZ2(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep) {
     if (ppos->x != target.x || ppos->z != target.z) {
-        cXyz diff = (*ppos - target) * (scale * DELTA_TIME);
+        cXyz diff = (*ppos - target) * dtEase(scale);
         f32 step = diff.absXZ();
         if (!cLib_IsZero(step)) {
             f32 d_maxStep = maxStep * DELTA_TIME;
@@ -274,9 +287,9 @@ s16 cLib_addCalcAngleS(s16* pvalue, s16 target, const s16 scale, s16 maxStep, s1
             if (step < -maxStep) {
                 step = -maxStep;
             }
-            *pvalue += cLib_scaleStepS(step);
+            *pvalue += dtStepS(easedAngleStep(diff, scale, step, maxStep));
         } else {
-            s16 i_min = cLib_scaleStepS(minStep);
+            s16 i_min = dtStepS(minStep);
 
             if (0 <= diff) {
                 *pvalue += i_min;
@@ -321,7 +334,7 @@ void cLib_addCalcAngleS2(s16* pvalue, s16 target, s16 scale, s16 maxStep) {
     }
 
     if (step != 0) {
-        *pvalue += cLib_scaleStepS(step);
+        *pvalue += dtStepS(easedAngleStep(diff, scale, step, maxStep));
     }
 }
 
@@ -336,7 +349,7 @@ int cLib_chaseUC(u8* pvalue, u8 target, u8 step) {
     if (step) {
         s16 wideValue = *pvalue;
         s16 wideTarget = target;
-        s16 wideStep = cLib_scaleStepS(step);
+        s16 wideStep = dtStepS(step);
         if (wideStep == 0) {
             return *pvalue == target;
         }
@@ -365,7 +378,7 @@ int cLib_chaseUC(u8* pvalue, u8 target, u8 step) {
  */
 int cLib_chaseS(s16* pvalue, s16 target, s16 step) {
     if (step) {
-        step = cLib_scaleStepS(step);
+        step = dtStepS(step);
         if (step == 0) {
             return *pvalue == target;
         }
@@ -465,7 +478,7 @@ int cLib_chaseAngleS(s16* pvalue, s16 target, s16 step) {
         if ((s16)(*pvalue - target) > 0) {
             step = -step;
         }
-        *pvalue += cLib_scaleStepS(step);
+        *pvalue += dtStepS(step);
         if (step * (s16)(*pvalue - target) >= 0) {
             *pvalue = target;
             return 1;
