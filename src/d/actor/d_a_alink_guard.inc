@@ -44,7 +44,7 @@ void daAlink_c::stickArrowIncrement(int param_0) {
                     arrow_num++;
                     mShieldArrowIDs[i] = fpcM_ERROR_PROCESS_ID_e;
                     field_0x2f7c[i] = 0;
-                } else {
+                } else if (mFrameStep) {
                     field_0x2f7c[i]--;
                 }
             }
@@ -328,7 +328,7 @@ int daAlink_c::procGuardSlip() {
 
     setShapeAngleToAtnActor(0);
 
-    if (mProcVar1.field_0x300a != 0) {
+    if (mProcVar1.field_0x300a != 0 && mFrameStep) {
         S16_SUB(mProcVar1.field_0x300a, 1);
         mBodyAngle.y += mProcVar2.field_0x300c;
         mBodyAngle.x += mProcVar3.field_0x300e;

@@ -3269,7 +3269,10 @@ void daAlink_c::setEyeMove(cXyz* param_0, s16 param_1, s16 param_2) {
         var_f31 = 0.0f;
     } else if (!checkEventRun() && checkModeFlg(1) && checkNoResetFlg1(FLG1_UNK_2000) && (checkNoUpperAnime() || checkGrabAnime()) && (mProcID == PROC_WAIT || mProcID == PROC_GRAB_WAIT || mProcID == PROC_CROUCH || mProcID == PROC_HORSE_WAIT || mProcID == PROC_WOLF_WAIT)) {
         if (temp_r28 != 0) {
-            field_0x2fa7 = --temp_r28;
+            if (mFrameStep) {
+                temp_r28--;
+            }
+            field_0x2fa7 = temp_r28;
             field_0x3418 = sp18;
             field_0x341c = sp14;
         } else if (0.0f != sp18 || 0.0f != sp14) {
@@ -10852,7 +10855,7 @@ BOOL daAlink_c::checkAutoJumpAction() {
                 f32 sp20 = var_f31 * var_f29;
                 f32 sp1C = var_f30 * var_f29;
 
-                current.pos.y -= speed.y;
+                current.pos.y -= speed.y * DELTA_TIME;
 
                 cXyz sp38;
                 cXyz sp2C;
@@ -11270,7 +11273,7 @@ bool daAlink_c::checkSwordTwirlAction() {
             field_0x2f96 = 0xFF;
         }
     } else {
-        if (checkEnemyGroup(mTargetedActor) && mEquipItem == 0x103 && field_0x2f98 != 1 && checkNoUpperAnime() && cM_rnd() < 0.012f) {
+        if (checkEnemyGroup(mTargetedActor) && mEquipItem == 0x103 && field_0x2f98 != 1 && checkNoUpperAnime() && cM_rnd() < tickChance(0.012f)) {
             u16 anm;
             if (field_0x2f98 == 2) {
                 anm = 0x3F;
@@ -13212,7 +13215,7 @@ void daAlink_c::posMove() {
             current.pos.z += field_0x3430 * DELTA_TIME;
 
             if (checkEndResetFlg1(ERFLG1_WATERFALL_FRONT_HIT) && checkStageName("F_SP113")) {
-                current.pos.y -= 50.0f;
+                current.pos.y -= 50.0f * DELTA_TIME;
             }
         }
     }
