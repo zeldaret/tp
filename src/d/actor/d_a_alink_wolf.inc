@@ -1785,7 +1785,7 @@ void daAlink_c::wolfBgCheck() {
         }
 
         field_0x2fa6 = 3;
-    } else if (field_0x2fa6 != 0) {
+    } else if (field_0x2fa6 != 0 && mFrameStep) {
         field_0x2fa6--;
     }
 }
@@ -2402,21 +2402,25 @@ int daAlink_c::procWolfServiceWait() {
             procWolfServiceWaitInit(1);
         }
     } else if (checkUnderMove0BckNoArcWolf(WANM_WAIT_SIT)) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
 
-        if (mProcVar0.field_0x3008 == 0) {
-            setSingleAnimeWolfBaseSpeed(WANM_SIT, -1.0f, 2.0f);
-            field_0x3198 = 1;
-            mProcVar2.field_0x300c = 0;
+            if (mProcVar0.field_0x3008 == 0) {
+                setSingleAnimeWolfBaseSpeed(WANM_SIT, -1.0f, 2.0f);
+                field_0x3198 = 1;
+                mProcVar2.field_0x300c = 0;
+            }
         }
     } else if (checkUnderMove0BckNoArcWolf(WANM_SERVICE_WAIT_A) && framectrl->checkPass(25.0f)) {
         voiceStart(Z2SE_WL_V_YAWN);
     } else if (checkUnderMove0BckNoArcWolf(WANM_SERVICE_WAIT_D) && mProcVar5.field_0x3012 == 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
 
-        if (mProcVar0.field_0x3008 == 0 && mDemo.getDemoMode() != daPy_demo_c::DEMO_UNK_94_e) {
-            setSingleAnimeWolfBaseSpeed(WANM_WAIT_A_TO_S, -1.0f, 3.0f);
-            mProcVar4.field_0x3010 = 1;
+            if (mProcVar0.field_0x3008 == 0 && mDemo.getDemoMode() != daPy_demo_c::DEMO_UNK_94_e) {
+                setSingleAnimeWolfBaseSpeed(WANM_WAIT_A_TO_S, -1.0f, 3.0f);
+                mProcVar4.field_0x3010 = 1;
+            }
         }
     }
 
@@ -2519,10 +2523,12 @@ int daAlink_c::procWolfWait() {
         setBlendWolfMoveAnime(-1.0f);
 
         if (checkServiceWaitMode()) {
-            field_0x30ca--;
+            if (mFrameStep) {
+                field_0x30ca--;
 
-            if (field_0x30ca == 0) {
-                procWolfServiceWaitInit(0);
+                if (field_0x30ca == 0) {
+                    procWolfServiceWaitInit(0);
+                }
             }
         } else {
             initServiceWaitTime();
@@ -3318,7 +3324,9 @@ int daAlink_c::procWolfFall() {
 
     if (mProcVar0.field_0x3008 == 1) {
         if (mProcVar1.field_0x300a > 0) {
-            mProcVar1.field_0x300a--;
+            if (mFrameStep) {
+                mProcVar1.field_0x300a--;
+            }
         } else if (checkInputOnR() && getDirectionFromShapeAngle() == DIR_FORWARD &&
                    checkFrontWallTypeAction())
         {
@@ -4446,7 +4454,9 @@ int daAlink_c::procWolfRopeMove() {
     if (ropeStartRate > 0.0f && ropeStartRate < 1.0f && rope_start_distXZ > 85.0f && rope_end_distXZ > 85.0f) {
         if (!checkInputOnR() && var_r27 != 0 && checkServiceWaitMode()) {
             if (field_0x30ca != 0) {
-                field_0x30ca--;
+                if (mFrameStep) {
+                    field_0x30ca--;
+                }
             } else {
                 return procWolfRopeStaggerInit(4);
             }
@@ -4492,8 +4502,10 @@ int daAlink_c::procWolfRopeMove() {
         current.angle.y = shape_angle.y + 0x8000;
 
         if (checkInputOnR() && !checkAttentionLock()) {
-            mProcVar3.field_0x300e++;
-            if (mProcVar3.field_0x300e == 60) {
+            if (mFrameStep) {
+                mProcVar3.field_0x300e++;
+            }
+            if (mFrameStep && mProcVar3.field_0x300e == 60) {
                 return procWolfRopeTurnInit();
             }
         } else {
@@ -5878,7 +5890,9 @@ int daAlink_c::procWolfLargeDamageUp() {
     }
 
     if (mProcVar0.field_0x3008 > 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
 
         if (mProcVar0.field_0x3008 == 0) {
             mProcVar0.field_0x3008 = -1;
@@ -5974,7 +5988,9 @@ int daAlink_c::procWolfLandDamage() {
         }
     } else if (checkAnmEnd(frameCtrl)) {
         if (mProcVar0.field_0x3008 > 0) {
-            mProcVar0.field_0x3008--;
+            if (mFrameStep) {
+                mProcVar0.field_0x3008--;
+            }
         } else {
             setSingleAnimeWolfParam(WANM_FALL_LAND_START, &mpHIO->mWolf.mWlDamage.mFall.m.mRightRiseAnm);
             setFaceBasicTexture(FTANM_WL_LANDDAMAST);
@@ -6098,7 +6114,7 @@ int daAlink_c::checkNextActionWolfFromLie() {
 void daAlink_c::setWolfLieMoveVoice(int param_0) {
     daPy_frameCtrl_c* frameCtrl = mUnderFrameCtrl;
 
-    if (frameCtrl->getRate() == 0.0f && mProcVar5.field_0x3012 != 0) {
+    if (frameCtrl->getRate() == 0.0f && mProcVar5.field_0x3012 != 0 && mFrameStep) {
         mProcVar5.field_0x3012--;
     }
 
@@ -6416,7 +6432,7 @@ int daAlink_c::procWolfLieAutoMove() {
         }
     } else {
         int var_r28 = 1;
-        if (mProcVar1.field_0x300a > 0) {
+        if (mProcVar1.field_0x300a > 0 && mFrameStep) {
             mProcVar1.field_0x300a--;
         }
 
@@ -7725,7 +7741,7 @@ int daAlink_c::procWolfWaitAttack() {
         if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_43_e) {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
         } else if (mProcVar0.field_0x3008 > 0) {
-            if (!(frameCtrl_p->getFrame() > field_0x3478) || !checkNextActionWolf(1)) {
+            if ((!(frameCtrl_p->getFrame() > field_0x3478) || !checkNextActionWolf(1)) && mFrameStep) {
                 mProcVar0.field_0x3008--;
             }
         } else {
@@ -8334,7 +8350,7 @@ int daAlink_c::procWolfEnemyHangBite() {
     if (doTrigger()) {
         mProcVar3.field_0x300e = 1;
         mProcVar0.field_0x3008 = mpHIO->mWolf.mWlAttack.mWlAtBite.m.mBiteAttachTime;
-    } else if (mProcVar0.field_0x3008 != 0) {
+    } else if (mProcVar0.field_0x3008 != 0 && mFrameStep) {
         mProcVar0.field_0x3008--;
     }
 
@@ -8806,7 +8822,9 @@ int daAlink_c::procWolfGanonCatch() {
 
         if (cLib_chaseF(&mNormalSpeed, 0.0f, 1.0f)) {
             if (mProcVar5.field_0x3012 != 0) {
-                mProcVar5.field_0x3012--;
+                if (mFrameStep) {
+                    mProcVar5.field_0x3012--;
+                }
             } else {
                 if (mProcVar4.field_0x3010 == DIR_LEFT) {
                     setSingleAnimeWolfBase(WANM_PIG_GANON_THROW_LEFT_START);
@@ -9480,7 +9498,7 @@ int daAlink_c::procWolfGetSmell() {
             if (field_0x3198 == 0xBBC) {
                 setSmellSave();
             }
-        } else if (mProcVar0.field_0x3008 != 0) {
+        } else if (mProcVar0.field_0x3008 != 0 && mFrameStep) {
             mProcVar0.field_0x3008--;
         }
     } else if (checkAnmEnd(mUnderFrameCtrl)) {

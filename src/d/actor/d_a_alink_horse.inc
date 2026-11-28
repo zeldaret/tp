@@ -772,13 +772,15 @@ int daAlink_c::setSyncHorse(int param_0) {
             resetUpperAnime(UPPER_2, mpHIO->mHorse.m.mSwordUpInterpolation);
             field_0x3002 = 0;
         } else if (field_0x3002 > 0) {
-            field_0x3002--;
+            if (mFrameStep) {
+                field_0x3002--;
+            }
 
             if (field_0x3002 == 0 || horse_p->speedF < horse_p->getNormalMaxSpeedF()) {
                 resetUpperAnime(UPPER_2, mpHIO->mHorse.m.mSwordUpInterpolation);
                 field_0x3002 = 0;
             }
-        } else {
+        } else if (mFrameStep) {
             field_0x30ec = mpHIO->mHorse.m.mSwordUpInterpolation;
             field_0x3002++;
 
@@ -800,7 +802,7 @@ int daAlink_c::setSyncHorse(int param_0) {
         || field_0x2f8c == 10
         )
     {
-        if ((var_r28 || field_0x3004 != mpHIO->mHorse.m.mWalkOutProhibitionTime) && field_0x3004 != 0) {
+        if ((var_r28 || field_0x3004 != mpHIO->mHorse.m.mWalkOutProhibitionTime) && field_0x3004 != 0 && mFrameStep) {
             field_0x3004--;
         }
 
@@ -916,7 +918,9 @@ int daAlink_c::setSyncRide(int param_0) {
         checkModeFlg(1))
     {
         if (field_0x30ca != 0) {
-            field_0x30ca--;
+            if (mFrameStep) {
+                field_0x30ca--;
+            }
         } else {
             if (cM_rnd() < 0.5f) {
                 setSingleAnimeBaseMorf(ANM_HORSE_WAIT_A, 4.0f);
@@ -2138,7 +2142,7 @@ int daAlink_c::procHorseCutChargeReady() {
     if (checkAnmEnd(framectrl)) {
         if (!checkWoodSwordEquip()) {
             simpleAnmPlay(m_nSwordBtk);
-        } else {
+        } else if (mFrameStep) {
             mProcVar0.field_0x3008++;
 
             if (mProcVar0.field_0x3008 >= 14.0f) {
@@ -2723,7 +2727,7 @@ int daAlink_c::procHorseRun() {
     }
 
     if (horse->speedF > 0.0f) {
-        if (mProcVar3.field_0x300e != 0) {
+        if (mProcVar3.field_0x300e != 0 && mFrameStep) {
             mProcVar3.field_0x300e--;
         }
 

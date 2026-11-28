@@ -1190,7 +1190,9 @@ int daAlink_c::procCoLargeDamageInit(int i_type, BOOL i_isLargeDmg, s16 param_2,
 
 int daAlink_c::procCoLargeDamage() {
     if (field_0x32cc != 0) {
-        field_0x32cc--;
+        if (mFrameStep) {
+            field_0x32cc--;
+        }
     } else {
         offModeFlg(0x2000);
     }
@@ -1234,7 +1236,9 @@ int daAlink_c::procCoLargeDamage() {
     } else if (checkBoarSingleBattle()) {
         if (!checkUnderMove0BckNoArc(ANM_FALL) && m_oldFrameCalc->getOldFrameRate() < 0.1f) {
             if (mProcVar5.field_0x3012 != 0) {
-                mProcVar5.field_0x3012--;
+                if (mFrameStep) {
+                    mProcVar5.field_0x3012--;
+                }
             } else {
                 voiceStart(Z2SE_AL_V_FALL);
                 setSingleAnimeBaseMorf(ANM_FALL, mpHIO->mDamage.m.mInvertedFallInterpolation);
@@ -1752,7 +1756,9 @@ int daAlink_c::procCoElecDamage() {
 
     if (mProcVar3.field_0x300e != 0) {
         dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER5, 1, cXyz(0.0f, 1.0f, 0.0f));
-        mProcVar3.field_0x300e--;
+        if (mFrameStep) {
+            mProcVar3.field_0x300e--;
+        }
     }
 
     if (mProcVar0.field_0x3008 != 0) {
@@ -2110,7 +2116,7 @@ int daAlink_c::procCoSwimFreezeReturn() {
             seStartSystem(Z2SE_FORCE_BACK);
             dStage_changeScene(3, 0.0f, mode, fopAcM_GetRoomNo(this), shape_angle.y, -1);
         }
-    } else {
+    } else if (mFrameStep) {
         mProcVar2.field_0x300c--;
     }
 

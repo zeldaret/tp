@@ -193,7 +193,7 @@ int daAlink_c::returnCopyRod() {
 }
 
 BOOL daAlink_c::checkUpperItemActionCopyRod() {
-    if (mItemVar0.field_0x3018 != 0) {
+    if (mItemVar0.field_0x3018 != 0 && mFrameStep) {
         mItemVar0.field_0x3018--;
     }
 

@@ -87,7 +87,9 @@ int daAlink_c::boardCommon(BOOL i_canMove) {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
         onResetFlg1(RFLG1_BOARD_NO_FOOT_ANGLE);
     }
 
@@ -430,9 +432,12 @@ int daAlink_c::procBoardWait() {
                 setSingleAnimeBase(ANM_RIDE_CUT_TURN_CHARGE);
             }
 
-            mProcVar1.mBoardSwordChargeTime++;
+            bool chargeStep = mFrameStep || mProcVar1.mBoardSwordChargeTime == 0;
+            if (chargeStep) {
+                mProcVar1.mBoardSwordChargeTime++;
+            }
 
-            if (mProcVar1.mBoardSwordChargeTime == mpHIO->mCut.m.mNormalSwingDuration) {
+            if (chargeStep && mProcVar1.mBoardSwordChargeTime == mpHIO->mCut.m.mNormalSwingDuration) {
                 setSwordVoiceSe(Z2SE_AL_V_TAME);
             }
 
