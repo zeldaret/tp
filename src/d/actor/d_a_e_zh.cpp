@@ -388,7 +388,7 @@ void daE_ZH_c::mBallBGCheck() {
 
 void daE_ZH_c::mGateOpen() {
     f32 reg_f31 = 0.0f;
-    switch (field_0x794[2]) {
+    switch ((int)field_0x794[2]) {
         case 0:
             field_0x77c = 0.0f;
             mSound.startCreatureSound(Z2SE_EN_ZH_MV_WALL, 0, -1);
@@ -762,7 +762,7 @@ void daE_ZH_c::executeStartDemo() {
 
         case 1:
             if (field_0x794[0] != 0) {
-                if (field_0x794[0] == 30) {
+                if (reachedThisTick(field_0x794[0], 30)) {
                     mDemoCamCenter.set(-25.0f, 435.0f, -3355.0f);
                     mDemoCamEye.set(-30.0f, 505.0f, -3140.0f);
                 }
@@ -1060,7 +1060,7 @@ void daE_ZH_c::executeOpenStart() {
                 break;
             }
 
-            if ((int)mpModelMorf->getFrame() == 84) {
+            if (mpModelMorf->checkFrame(84.0f)) {
                 dCam_getBody()->StartBlure(50, this, 0.8f, 1.2f);
             }
 
@@ -1198,7 +1198,7 @@ void daE_ZH_c::executeBgHitSHMove() {
             mMoveMode++;
             // fallthrough
         case 1:
-            field_0x794[0] = cM_rndF(100.0f) + 100.0f;
+            field_0x794[0] = (int)(cM_rndF(100.0f) + 100.0f);
             spa8 = field_0x6bc - current.pos;
 
             if (spa8.abs() < l_HIO.wandering_area) {
@@ -1274,12 +1274,12 @@ void daE_ZH_c::executeCatchMove() {
                 if (field_0x794[0] != 0) {
                     mColorSet(false, 31.875f, 6.25f);
 
-                    if (field_0x794[0] == 1) {
+                    if (reachedThisTick(field_0x794[0], 1)) {
                         field_0x794[1] = field_0x7ad;
                     }
                 } else if (field_0x794[1] != 0) {
                     mColorSet(true, 31.875f, 6.25f);
-                    if (field_0x794[1] == 1) {
+                    if (reachedThisTick(field_0x794[1], 1)) {
                         field_0x7ad -= 2;
 
                         if (field_0x7ad < 2) {
@@ -1764,11 +1764,11 @@ void daE_ZH_c::executeDamage() {
                     return;
                 }
 
-                if (field_0x794[0] == l_HIO.piyori_time / 3.0f) {
+                if (reachedThisTick(field_0x794[0], l_HIO.piyori_time / 3.0f)) {
                     mSound.startCreatureSound(Z2SE_EN_ZH_BLINK, 0, -1);
                 }
 
-                if ((field_0x794[0] & 16) == 0) {
+                if (((int)field_0x794[0] & 16) == 0) {
                     mColorSet(true, 10.0f, 10.0f);
                     return;
                 }
@@ -2066,18 +2066,11 @@ int daE_ZH_c::execute() {
     }
 
     for (int i = 0; i < 2; i++) {
-        if (field_0x794[i]) {
-            field_0x794[i]--;
-        }
+        field_0x794[i] = countDown(field_0x794[i]);
     }
 
-    if (field_0x7a8 != 0) {
-        field_0x7a8--;
-    }
-
-    if (field_0x7a0 != 0) {
-        field_0x7a0--;
-    }
+    field_0x7a8 = countDown(field_0x7a8);
+    field_0x7a0 = countDown(field_0x7a0);
 
     if (arg0 == 2) {
         tagAction();
