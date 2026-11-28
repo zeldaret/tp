@@ -910,8 +910,14 @@ static void ke_control(e_yg_class* i_this, yg_ke_s* yg_p, int param_3, f32 i_pos
     }
 }
 
-static void ke_move(e_yg_class* i_this, mDoExt_3DlineMat0_c* i_lineMat, yg_ke_s* yg_p, int i_idx, f32 i_posZ) {
-    ke_control(i_this, yg_p, i_idx, i_posZ);
+static void ke_move(e_yg_class* i_this, mDoExt_3DlineMat0_c* i_lineMat, yg_ke_s* yg_p, int i_idx, f32 i_posZ, int i_steps) {
+    if (i_steps != 0) {
+        for (int step = 0; step < i_steps; step++) {
+            ke_control(i_this, yg_p, i_idx, i_posZ);
+        }
+    } else {
+        cM_rndF2(65536.0f);
+    }
     cXyz* pos_p = i_lineMat->getPos(i_idx);
     f32* size_p = i_lineMat->getSize(i_idx);
 
@@ -967,6 +973,7 @@ static void ke_set(e_yg_class* i_this) {
     cM_initRnd2(12, 123, fopAcM_GetID(actor) * 2 + 50);
     MTXCopy(i_this->mpMorf->getModel()->getAnmMtx(JNT_BODY), *calc_mtx);
     f32 pos_z = ZREG_F(10) + 10.0f;
+    int keSteps = retailSteps(i_this->mKeStepTime);
 
     for (int i = 0; i < 13; i++) {
         MtxPush();
@@ -975,8 +982,15 @@ static void ke_set(e_yg_class* i_this) {
         cMtx_XrotM(*calc_mtx, ke_a[i].x);
         cMtx_ZrotM(*calc_mtx, ke_a[i].z);
 
+        cXyz prevRoot = i_this->mYgKes[i].field_0x0[0];
         work.set(0.0f, 0.0f, 0.0f);
         MtxPosition(&work, &i_this->mYgKes[i].field_0x0[0]);
+        if (keSteps == 0) {
+            cXyz rootDelta = i_this->mYgKes[i].field_0x0[0] - prevRoot;
+            for (int j = 1; j < 10; j++) {
+                i_this->mYgKes[i].field_0x0[j] += rootDelta;
+            }
+        }
 
         if (i_this->mWaterFlag) {
             work.set(0.0f, ZREG_F(5) + 5.0f, 0.0f);
@@ -986,7 +1000,7 @@ static void ke_set(e_yg_class* i_this) {
         MtxPosition(&work, &i_this->mYgKes[i].field_0xf0);
 
         i_this->mYgKes[i].field_0xf0 -= i_this->mYgKes[i].field_0x0[0];
-        ke_move(i_this, &i_this->mLineMat, &i_this->mYgKes[i], i, pos_z);
+        ke_move(i_this, &i_this->mLineMat, &i_this->mYgKes[i], i, pos_z, keSteps);
         MtxPull();
     }
 }

@@ -9,6 +9,7 @@
 #include "d/actor/d_a_e_tk_ball.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_s_play.h"
+#include "delta_time.h"
 
 enum Action {
     /* 0x0 */ ACT_TK2_WAIT,
@@ -211,7 +212,7 @@ static void e_tk2_find(e_tk2_class* i_this) {
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_TK2_WAIT01, 3.0f, 0x2, 1.0f);
             i_this->mMode = MODE_TK2_ATTACK;
-            i_this->mActionTimer[0] = cM_rndF(10.0f) + 10.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(10.0f) + 10.0f);
         }
         break;
 
@@ -232,7 +233,7 @@ static void e_tk2_find(e_tk2_class* i_this) {
         if (i_this->mpMorf->isStop()) {
             i_this->mAction = ACT_TK2_WAIT;
             i_this->mMode = MODE_TK2_NONE;
-            i_this->mActionTimer[1] = cM_rndF(30.0f) + 30.0f;
+            i_this->mActionTimer[1] = (s16)(cM_rndF(30.0f) + 30.0f);
         }
         break;
 
@@ -263,7 +264,7 @@ static void e_tk2_find(e_tk2_class* i_this) {
             i_this->mMode = MODE_TK2_NONE;
         } else {
             if (i_this->mActionTimer[1] == 0 && i_this->mAcch.ChkWallHit()) {
-                i_this->mActionTimer[1] = cM_rndF(10.0f) + 20.0f;
+                i_this->mActionTimer[1] = (s16)(cM_rndF(10.0f) + 20.0f);
                 i_this->mSomeAngle = i_this->mPlayerAngleY + (s16)cM_rndFX(8000.0f);
             }
         }
@@ -287,17 +288,17 @@ static void e_tk2_attack(e_tk2_class* i_this) {
         break;
 
     case MODE_TK2_APPEAR:
-        if ((int)i_this->mpMorf->getFrame() == 0x18) {
+        if (i_this->mpMorf->checkFrame(24.0f)) {
             i_this->mBallID =
                 fopAcM_createChild(fpcNm_E_TK_BALL_e, fopAcM_GetID(actor), 1, &actor->eyePos,
                                    fopAcM_GetRoomNo(actor), &actor->shape_angle, 0, -1, 0);
         }
-        if ((int)i_this->mpMorf->getFrame() == 0x1c) {
+        if (i_this->mpMorf->checkFrame(28.0f)) {
             i_this->mTKBallSpawned = true;
         }
         if (i_this->mpMorf->isStop()) {
             anm_init(i_this, ANM_TK2_WAIT01, 1.0f, 0x02, 1.0f);
-            i_this->mActionTimer[0] = cM_rndF(30.0f) + 70.0f;
+            i_this->mActionTimer[0] = (s16)(cM_rndF(30.0f) + 70.0f);
             i_this->mMode = MODE_TK2_ATTACK;
         }
         break;
@@ -410,14 +411,10 @@ static int daE_TK2_Execute(e_tk2_class* i_this) {
     i_this->mAttentionOFF = false;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mActionTimer[i] != 0) {
-            i_this->mActionTimer[i]--;
-        }
+        i_this->mActionTimer[i] = countDown(i_this->mActionTimer[i]);
     }
 
-    if (i_this->mInvincibilityTimer != 0) {
-        i_this->mInvincibilityTimer--;
-    }
+    i_this->mInvincibilityTimer = countDown(i_this->mInvincibilityTimer);
 
     action(i_this);
     i_this->mAcch.CrrPos(dComIfG_Bgsp());

@@ -67,7 +67,7 @@ static void e_gs_wait(e_gs_class* a_this) {
         if (a_this->model_morf->isStop()) {
             anm_init(a_this, 5, 10.0f, 2, 1.0f);
             a_this->mode = 3;
-            a_this->timers[1] = 20.0f + cM_rndF(20.0f);
+            a_this->timers[1] = (s16)(20.0f + cM_rndF(20.0f));
         }
         break;
     case 3:
@@ -121,17 +121,13 @@ static int daE_GS_Execute(e_gs_class* a_this) {
     cXyz sp20;
     cXyz sp14;
     cXyz sp8;
-    a_this->lifetime++;
+    a_this->lifetime = wrapAngle(a_this->lifetime + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (a_this->timers[i] != 0) {
-            a_this->timers[i]--;
-        }
+        a_this->timers[i] = countDown(a_this->timers[i]);
     }
 
-    if (a_this->field_0x692 != 0) {
-        a_this->field_0x692--;
-    }
+    a_this->field_0x692 = countDown(a_this->field_0x692);
 
     action(a_this);
 

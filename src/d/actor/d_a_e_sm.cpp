@@ -245,7 +245,7 @@ void daE_SM_c::ArrowCheck() {
 }
 
 void daE_SM_c::E_SM_Damage() {
-    ANGLE_ADD(field_0x6bc, (field_0x980 + 1000.0f) / field_0x6f0);
+    ANGLE_ADD(field_0x6bc, (field_0x980 + 1000.0f) / field_0x6f0 * DELTA_TIME);
     mCoSm.OffAtSetBit();
 
     if (field_0x6c0[0] != 0) {
@@ -257,7 +257,7 @@ void daE_SM_c::E_SM_Damage() {
             fVar1 = field_0x978;
         }
 
-        ANGLE_ADD(field_0x6be, 3000.0f / field_0x6f0);
+        ANGLE_ADD(field_0x6be, 3000.0f / field_0x6f0 * DELTA_TIME);
         cLib_addCalc2(&field_0x6e4, field_0x974, 0.3f, 1.0f);
         cLib_addCalc2(&field_0x6e0, fVar1 + 1.0f, 0.3f, 1.0f);
         cLib_addCalc2(&field_0x6dc, field_0x97c + 0.005f, 0.05f, 0.5f);
@@ -472,7 +472,7 @@ namespace {
 void daE_SM_c::E_SM_Normal() {
     f32 fVar1 = 0.0f;
     f32 fVar2 = 0.0f;
-    field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0);
+    field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0 * DELTA_TIME);
     f32 fVar3 = cM_ssin(field_0x6bc);
 
     switch (mMode) {
@@ -487,7 +487,7 @@ void daE_SM_c::E_SM_Normal() {
         case 1:
             if (field_0x6c0[0] == 0 && fVar3 <= -0.9f) {
                 mMode++;
-                field_0x6c0[0] = cM_rndF(100.0f) + 100.0f;
+                field_0x6c0[0] = (s16)(cM_rndF(100.0f) + 100.0f);
 
                 if (mAnm != BCK_SC_MOVE02) {
                     SetAnm(BCK_SC_MOVE02, J3DFrameCtrl::EMode_LOOP, 1.0f, 5.0f);
@@ -522,12 +522,12 @@ void daE_SM_c::E_SM_Normal() {
 
             if (field_0x6c0[0] == 0 && fVar3 <= -0.9f) {
                 mMode = 1;
-                field_0x6c0[0] = cM_rndF(50.0f) + 50.0f;
+                field_0x6c0[0] = (s16)(cM_rndF(50.0f) + 50.0f);
                 SetAnm(BCK_SC_WAIT, J3DFrameCtrl::EMode_LOOP, 1.0f, 5.0f);
             }
 
             s32 tmp = (s32)field_0x6bc;
-            tmp += (int)((field_0x980 + 1000.0f) / field_0x6f0);
+            tmp += (int)((field_0x980 + 1000.0f) / field_0x6f0 * DELTA_TIME);
             fVar1 = cM_ssin(tmp);
             if (fVar3 < -0.0f && fVar1 > 0.0f) {
                 mSoundSimple.startSound(Z2SE_EN_SC_SL_MOVE, 0, -1);
@@ -571,7 +571,7 @@ void daE_SM_c::E_SM_Normal() {
 }
 
 void daE_SM_c::E_SM_Move() {
-    field_0x6bc += (int)((field_0x980 + 1500.0f) / field_0x6f0);
+    field_0x6bc += (int)((field_0x980 + 1500.0f) / field_0x6f0 * DELTA_TIME);
 
     switch (mMode) {
         case 0:
@@ -579,7 +579,7 @@ void daE_SM_c::E_SM_Move() {
                 mSoundSimple.startSound(Z2SE_EN_SC_SL_ATTACK, 0, -1);
                 mMode = 1;
                 field_0x9b0.y = s_TargetAngle + cM_rndFX(3000.0f);
-                field_0x9b8.y = 45.0f;
+                field_0x9b8.y = 45.0f + 5.0f * (1.0f - DELTA_TIME) * 0.5f;
                 field_0x9a8 = field_0x9c8.x * (cM_rndF(8.0f) + 20.0f);
             }
             break;
@@ -625,9 +625,9 @@ void daE_SM_c::E_SM_Move() {
 
 void daE_SM_c::E_SM_Attack() {
     if (field_0x6c0[0] == 0) {
-        field_0x6bc += (int)((field_0x980 + 2000.0f) / field_0x6f0);
+        field_0x6bc += (int)((field_0x980 + 2000.0f) / field_0x6f0 * DELTA_TIME);
     } else {
-        field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0);
+        field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0 * DELTA_TIME);
     }
 
     switch (mMode) {
@@ -715,7 +715,7 @@ void daE_SM_c::Action() {
 
         case ACTION_UNK:
             field_0x9a8 = 0.0f;
-            field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0);
+            field_0x6bc += (int)((field_0x980 + 1000.0f) / field_0x6f0 * DELTA_TIME);
             cLib_addCalc2(&field_0x6e4, 0.0f, 0.2f, 0.1);
             cLib_addCalc2(&field_0x6e0, 1.0f, 0.2f, 0.05f);
             cLib_addCalc2(&field_0x6dc, 0.02f, 0.5f, 0.01f);
@@ -741,8 +741,8 @@ void daE_SM_c::Action() {
     MtxPosition(&sp2c, &sp38);
     field_0x9b8.x = sp38.x;
     field_0x9b8.z = sp38.z;
-    field_0x990 += field_0x9b8;
-    field_0x9b8.y -= 5.0f;
+    field_0x990 += field_0x9b8 * DELTA_TIME;
+    field_0x9b8.y -= 5.0f * DELTA_TIME;
 
     cXyz* ccMoveP = field_0xe8c.GetCCMoveP();
     if (ccMoveP != NULL) {
@@ -1598,7 +1598,7 @@ void daE_SM_c::CoreAction() {
                     gravity = -9.0f;
                 } else {
                     gravity = 0.0f;
-                    current.pos.y += speed.y;
+                    current.pos.y += speed.y * DELTA_TIME;
                 }
             } else {
                 gravity = 0.0f;
@@ -1659,22 +1659,12 @@ int daE_SM_c::Execute() {
     cLib_addCalc2(&field_0x6f0, scale.x * l_HIO.basic_size, 0.1f, 0.1f);
 
     for (int i = 0; i < 5; i++) {
-        if (field_0x6c0[i] != 0) {
-            field_0x6c0[i]--;
-        }
-
-        if (field_0x6ca[i] != 0) {
-            field_0x6ca[i]--;
-        }
+        field_0x6c0[i] = countDown(field_0x6c0[i]);
+        field_0x6ca[i] = countDown(field_0x6ca[i]);
     }
 
-    if (field_0x6d4 != 0) {
-        field_0x6d4--;
-    }
-
-    if (field_0x6d6 != 0) {
-        field_0x6d6--;
-    }
+    field_0x6d4 = countDown(field_0x6d4);
+    field_0x6d6 = countDown(field_0x6d6);
 
     fopAcM_OnStatus(this, fopAcStts_CULL_e);
     Action();
