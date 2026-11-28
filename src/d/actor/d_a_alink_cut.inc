@@ -550,7 +550,7 @@ void daAlink_c::setSwordVoiceSe(u32 i_seID) {
 
 void daAlink_c::setSwordChargeVoiceSe() {
     if (mProcVar2.field_0x300c != 0) {
-        mProcVar2.field_0x300c--;
+        mProcVar2.field_0x300c = countDownSynced(mProcVar2.field_0x300c, &mSwordChargeVoiceF);
 
         if (mProcVar2.field_0x300c == 0) {
             setSwordVoiceSe(Z2SE_AL_V_TAME);
@@ -888,6 +888,8 @@ void daAlink_c::setCutJumpSpeed(BOOL i_isAirCut) {
         }
         mNormalSpeed = squareDist / speedDiv;
     }
+
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
 }
 
 int daAlink_c::procCutNormalInit(int i_type) {
@@ -1299,7 +1301,7 @@ int daAlink_c::procCutFinish() {
 
         if (mProcVar0.field_0x3008 > 0) {
             if (!(frameCtrl_p->getFrame() > field_0x3484) || !checkCutCancelNextMode(3)) {
-                mProcVar0.field_0x3008--;
+                mProcVar0.field_0x3008 = countDownSynced(mProcVar0.field_0x3008, &mCutStopTimeF);
             }
         } else if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_36_e || mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_84_e) {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
@@ -1365,6 +1367,7 @@ int daAlink_c::procCutFinishJumpUpInit() {
     } else if (checkHeavyStateOn(TRUE, TRUE)) {
         speed.y *= 1.5f;
     }
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
 
     if (is_proc_sideRoll) {
         if (field_0x2f98 == 2) {
@@ -1475,7 +1478,7 @@ int daAlink_c::procCutFinishJumpUpLand() {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
         } else if (mProcVar0.field_0x3008 > 0) {
             if (!(frameCtrl->getFrame() > field_0x3484) || !checkCutCancelNextMode(3)) {
-                mProcVar0.field_0x3008--;
+                mProcVar0.field_0x3008 = countDownSynced(mProcVar0.field_0x3008, &mCutStopTimeF);
             }
         } else {
             mNormalSpeed = 0.0f;
@@ -1817,7 +1820,7 @@ int daAlink_c::procCutTurn() {
     if (checkAnmEnd(frameCtrl)) {
         if (mProcVar0.field_0x3008 > 0) {
             if (!(frameCtrl->getFrame() > field_0x3480) || !checkCutCancelNextMode(3)) {
-                mProcVar0.field_0x3008--;
+                mProcVar0.field_0x3008 = countDownSynced(mProcVar0.field_0x3008, &mCutStopTimeF);
             }
         } else if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_36_e) {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
@@ -1923,9 +1926,14 @@ int daAlink_c::procCutTurnMove() {
     if (!checkWoodSwordEquip()) {
         simpleAnmPlay(m_nSwordBtk);
     } else {
-        mProcVar0.field_0x3008++;
+        if (floorf(mCutChargeCountF) != mProcVar0.field_0x3008) {
+            mCutChargeCountF = mProcVar0.field_0x3008;
+        }
+        mCutChargeCountF += DELTA_TIME;
+        mProcVar0.field_0x3008 = mCutChargeCountF;
         if (mProcVar0.field_0x3008 >= 14.0f) {
             mProcVar0.field_0x3008 = 100;
+            mCutChargeCountF = 100.0f;
         }
     }
 
@@ -2113,6 +2121,7 @@ int daAlink_c::procCutDownInit() {
         f32 var_f27 = JMAFastSqrt(var_f28 * 2.0f * var_f29) - (var_f30 * var_f29);
         mNormalSpeed = var_f31 / var_f27;
         mProcVar2.field_0x300c = 0;
+        speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
     }
 
     setSwordVoiceSe(Z2SE_AL_V_TODOME_JUMP);
@@ -2195,7 +2204,7 @@ int daAlink_c::procCutDownLand() {
     if (checkAnmEnd(frameCtrl_p)) {
         if (mProcVar2.field_0x300c == 0) {
             if (mProcVar0.field_0x3008 != 0) {
-                mProcVar0.field_0x3008--;
+                mProcVar0.field_0x3008 = countDownSynced(mProcVar0.field_0x3008, &mCutStopTimeF);
             } else if (mProcVar3.field_0x300e != 0) {
                 if (mDemo.getDemoMode() == daPy_demo_c::DEMO_CUT_DOWN_e) {
                     dComIfGp_evmng_cutEnd(mAlinkStaffId);
@@ -2262,6 +2271,7 @@ int daAlink_c::procCutHeadInit() {
 
     field_0x3478 = (fvar5 * 2.0f) / (fvar10 * 3.0f * fvar10);
     mNormalSpeed = field_0x3478 * fvar10 * 2.0f;
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
     mProcVar3.field_0x300e = 0;
 
     current.angle.y = sp2C.atan2sX_Z();
@@ -2290,12 +2300,13 @@ int daAlink_c::procCutHead() {
         }
     } else {
         daPy_frameCtrl_c* frameCtrl = mUnderFrameCtrl;
-        mNormalSpeed *= 0.99f;
+        mNormalSpeed *= powf(0.99f, DELTA_TIME);
 
         if (frameCtrl->checkPass(7.0f)) {
             speed.y = mpHIO->mCut.mCutHead.m.mAddSpeedV;
             mNormalSpeed = mpHIO->mCut.mCutHead.m.mAddSpeedH;
             initGravity();
+            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
         }
 
         if (frameCtrl->getFrame() >= mpHIO->mCut.mCutHead.m.mAttackStartFrame &&
@@ -2439,7 +2450,7 @@ int daAlink_c::procCutLargeJump() {
         }
     } else {
         if (mProcVar3.field_0x300e != 0) {
-            mProcVar3.field_0x300e--;
+            mProcVar3.field_0x300e = countDownSynced(mProcVar3.field_0x300e, &mCutLargeJumpAtF);
 
             if (mProcVar3.field_0x300e == 0) {
                 setSwordAtParam(dCcG_At_Spl_UNK_1, 3, dCcD_SE_SWORD, 4, mpHIO->mCut.m.mSwordLength,

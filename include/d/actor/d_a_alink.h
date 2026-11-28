@@ -3804,6 +3804,14 @@ public:
         mDamageColorTime = ceilf(mDamageColorTimeF);
     }
 
+    s16 countDownSynced(s16 value, f32* shadow) {
+        if (ceilf(*shadow) != value) {
+            *shadow = value;
+        }
+        *shadow = countDown(*shadow);
+        return ceilf(*shadow);
+    }
+
     BOOL setEnemyBomb(fopAc_ac_c* i_actor) { return exchangeGrabActor(i_actor); }
 
     void decrementBombCnt() {
@@ -4346,6 +4354,10 @@ public:
     f32 mDkCaughtTimerF;
     f32 mComboTimerF;
     f32 mCutTurnChargeHoldF;
+    f32 mCutStopTimeF;
+    f32 mSwordChargeVoiceF;
+    f32 mCutChargeCountF;
+    f32 mCutLargeJumpAtF;
     f32 mDashDurationF;
     f32 mDashCooldownF;
     f32 mStickSpinTimerF;
