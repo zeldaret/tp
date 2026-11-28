@@ -570,10 +570,7 @@ void daE_DF_c::Action() {
 }
 
 int daE_DF_c::Execute() {
-    mTimer--;
-    if (mTimer <= 0) {
-        mTimer = 0;
-    }
+    mTimer = countDown(mTimer);
     Yazirushi();
     Action();
 
@@ -584,9 +581,7 @@ int daE_DF_c::Execute() {
         mCreatureSound.startCreatureSound(Z2SE_EN_DF_WAIT, 0, -1);
     }
 
-    if (mInvincibilityTimer != 0) {
-        mInvincibilityTimer--;
-    }
+    mInvincibilityTimer = countDown(mInvincibilityTimer);
 
     mpMorfSO->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     setBaseMtx();
