@@ -807,14 +807,14 @@ void daB_YO_c::executeOpening() {
         break;
 
     case 2:
-        if (mActionTimer == 30) {
+        if (reachedThisTick(mActionTimer, 30.0f)) {
             player->changeOriginalDemo();
             player->changeDemoMoveAngle(0x8000);
             player_pos.set(-30.0f, 0.0f, -1550.0f);
             player->changeDemoPos0(&player_pos);
             player->changeDemoMode(2, 0, 0, 0);
         }
-        if (mActionTimer == 1) {
+        if (reachedThisTick(mActionTimer, 1.0f)) {
             player_pos.set(-30.0f, 2.0f, -700.0f);
             player->setPlayerPosAndAngle(&player_pos, 0x8000, 0);
         }
@@ -899,7 +899,7 @@ void daB_YO_c::executeOpening() {
         if (mActionTimer2 == 0) {
             player->changeDemoMode(1, 0, 0, 0);
         }
-        if (mActionTimer == 15) {
+        if (reachedThisTick(mActionTimer, 15.0f)) {
             setBck(ANM_TALK_A, J3DFrameCtrl::EMode_LOOP, 10.0f, 1.0f);
         }
         if (mActionTimer == 0) {
@@ -951,7 +951,7 @@ void daB_YO_c::executeOpening() {
             mMode = 12;
             setYoMessage(0x235F);
         }
-        if (mActionTimer2 == 1) {
+        if (reachedThisTick(mActionTimer2, 1.0f)) {
             player->changeDemoMode(1, 0, 0, 0);
         }
         break;
@@ -1025,10 +1025,10 @@ void daB_YO_c::executeOpening() {
         break;
 
     case 20:
-        if (mActionTimer == 50) {
+        if (reachedThisTick(mActionTimer, 50.0f)) {
             setWindowBreakEffect(0);
         }
-        if (mActionTimer == 30) {
+        if (reachedThisTick(mActionTimer, 30.0f)) {
             setWindowBreakEffect(1);
         }
         if (mActionTimer == 0) {
@@ -1042,13 +1042,13 @@ void daB_YO_c::executeOpening() {
         break;
 
     case 21:
-        if (mActionTimer == 55) {
+        if (reachedThisTick(mActionTimer, 55.0f)) {
             setWindowBreakEffect(4);
         }
-        if (mActionTimer == 45) {
+        if (reachedThisTick(mActionTimer, 45.0f)) {
             setWindowBreakEffect(2);
         }
-        if (mActionTimer == 30) {
+        if (reachedThisTick(mActionTimer, 30.0f)) {
             setWindowBreakEffect(3);
         }
         if (mActionTimer == 0) {
@@ -1080,22 +1080,22 @@ void daB_YO_c::executeOpening() {
                 ystone->setCurrentPos(mYstonePos);
                 ystone->setScale(1.0f);
                 ystone->setShapeAngle(csXyz(0, 0x8000, 0));
-            } else if (mActionTimer & 2) {
-                mYstonePos.y += 3.0f;
+            } else if ((int)mActionTimer & 2) {
+                mYstonePos.y += 3.0f * DELTA_TIME;
             } else {
-                mYstonePos.y -= 3.0f;
+                mYstonePos.y -= 3.0f * DELTA_TIME;
             }
         }
         if (mActionTimer < 180) {
             setHensinEffect();
         }
-        if (mActionTimer == 160) {
+        if (reachedThisTick(mActionTimer, 160.0f)) {
             player->changeDemoMode(23, 0, 0, 0);
         }
         cam_pos = current.pos;
         cam_pos.y += 300.0f;
         cLib_addCalcPos2(&mCamCenter, cam_pos, 0.1f, 10.0f);
-        if (mActionTimer == 15) {
+        if (reachedThisTick(mActionTimer, 15.0f)) {
             setWindowBreakEffect(0);
             setWindowBreakEffect(1);
             setWindowBreakEffect(2);
@@ -1118,9 +1118,9 @@ void daB_YO_c::executeOpening() {
             cLib_chaseF(&mCamEye.z, 1500.0f, 4.0f);
             setHensinEffect();
         } else if (mActionTimer < 60) {
-            field_0xf80 += 0x3000;
+            field_0xf80 += (s16)(0x3000 * DELTA_TIME);
             cLib_chaseF(&field_0xf64, 10.0f, 0.5f);
-            current.pos.y += 10.0f;
+            current.pos.y += 10.0f * DELTA_TIME;
             current.pos.x = field_0xf64 * cM_ssin(field_0xf80);
         }
         fopAcM_SearchByID(mYstoneID, (fopAc_ac_c**)&ystone);
@@ -1138,14 +1138,14 @@ void daB_YO_c::executeOpening() {
             cLib_chaseF(&speed.y, 0.0f, 0.2f);
         }
         if (mActionTimer <= 210) {
-            if (mActionTimer == 210) {
+            if (reachedThisTick(mActionTimer, 210.0f)) {
                 field_0xfd1 = true;
                 mpYetaWhiteBrkAnm->setPlaySpeed(1.0f);
             }
             cLib_chaseF(&mYstoneScale, 0.0f, 0.01f);
         }
         if (mActionTimer <= 130) {
-            if (mActionTimer == 130) {
+            if (reachedThisTick(mActionTimer, 130.0f)) {
                 field_0xfb5 = 0;
                 mScale = 0.8f;
                 field_0xfd1 = false;
@@ -1202,10 +1202,10 @@ void daB_YO_c::executeOpening() {
     case 25:
         cLib_chaseF(&mCamEye.y, 20.0f, 1.0f);
         if (mActionTimer2 != 0) {
-            if (mActionTimer2 == 11) {
+            if (reachedThisTick(mActionTimer2, 11.0f)) {
                 player->changeDemoMoveAngle(0x8000);
                 player->changeDemoMode(5, 0, 0, 0);
-            } else if (mActionTimer2 == 1) {
+            } else if (reachedThisTick(mActionTimer2, 1.0f)) {
                 player->changeDemoMode(34, 0, 0, 0);
             }
         }
@@ -1275,20 +1275,20 @@ void daB_YO_c::calcFreeMove(f32 param_0) {
             mAngleSpeed = 0x10;
             mFreeMoveMode = 0;
         } else {
-            shape_angle.y += mAngleSpeed;
+            shape_angle.y += (s16)(mAngleSpeed * DELTA_TIME);
         }
         break;
 
     case 2:
         cLib_chaseAngleS(&mAngleSpeed, 0x800, 0x40);
-        shape_angle.y += mAngleSpeed;
+        shape_angle.y += (s16)(mAngleSpeed * DELTA_TIME);
         break;
 
     case 3:
         if (cLib_chaseAngleS(&mAngleSpeed, 0x200, 0x40)) {
             mFreeMoveMode = 1;
         } else {
-            shape_angle.y += mAngleSpeed;
+            shape_angle.y += (s16)(mAngleSpeed * DELTA_TIME);
         }
         break;
     }
@@ -1467,12 +1467,12 @@ void daB_YO_c::executeChase() {
 
             case 1:
                 cLib_chaseAngleS(&mIceAngleSpeed, 0x100, 1);
-                mIceAngle += mIceAngleSpeed;
+                mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
                 if (speedF <= 30.0f) {
-                    if (field_0xfae != 0) {
-                        field_0xfae -= 1;
+                    if (field_0xfae > 0.0f) {
+                        field_0xfae -= DELTA_TIME;
                     } else {
-                        field_0xfae = 1;
+                        field_0xfae += 2.0f - DELTA_TIME;
                         setBreakFrizad();
                         mFreezardNo++;
                         if (mFreezardNo >= l_HIO.mFreezardNum) {
@@ -1487,7 +1487,7 @@ void daB_YO_c::executeChase() {
 
             case 2:
                 cLib_chaseAngleS(&mIceAngleSpeed, 0x400, 0x20);
-                mIceAngle += mIceAngleSpeed;
+                mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
                 if (mFreezardTimer == 0) {
                     mFreezardAttack = 3;
                     mFreezardTimer = 10;
@@ -1762,7 +1762,7 @@ void daB_YO_c::createIcecleRevival(u8 param_0) {
 }
 
 void daB_YO_c::executeJump() {
-    mIceAngle += mIceAngleSpeed;
+    mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
     mCreatureSound.startCreatureSoundLevel(Z2SE_EN_YO_MOVE_FLY, 0, -1);
 
     switch (mMode) {
@@ -1843,7 +1843,7 @@ void daB_YO_c::executeJump() {
                 }
             }
         }
-        if (mActionTimer == 150) {
+        if (reachedThisTick(mActionTimer, 150.0f)) {
             createIcecleRevival(field_0xfb4);
             field_0xfb4 = 0;
         }
@@ -1853,7 +1853,7 @@ void daB_YO_c::executeJump() {
 
 void daB_YO_c::executeAttackIce() {
     mCreatureSound.startCreatureSoundLevel(Z2SE_EN_YO_MOVE_FLY, 0, -1);
-    mIceAngle += mIceAngleSpeed;
+    mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
     cXyz player_pos = daPy_getPlayerActorClass()->current.pos;
     if (current.pos.y < 1200.0f) {
         cLib_chaseF(&speed.y, 5.0f, 0.5f);
@@ -2024,7 +2024,7 @@ void daB_YO_c::executeAttackBody() {
         cLib_chaseF(&mIceCenterSpeed, 50.0f, 1.0f);
         cLib_chasePosXZ(&current.pos, mIceCenterPos, mIceCenterSpeed);
         cLib_chaseAngleS(&mAngleSpeed, 0xc00, 0x100);
-        shape_angle.y += mAngleSpeed;
+        shape_angle.y += (s16)(mAngleSpeed * DELTA_TIME);
         cLib_chaseF(&speed.y, 30.0f, 0.5f);
         if (mActionTimer == 0) {
             speedF = 0.0f;
@@ -2036,7 +2036,7 @@ void daB_YO_c::executeAttackBody() {
     case 1:
         mCreatureSound.startCreatureSoundLevel(Z2SE_EN_YO_FALL, 0, -1);
         cLib_chaseAngleS(&mAngleSpeed, 0xc00, 0x100);
-        shape_angle.y += mAngleSpeed;
+        shape_angle.y += (s16)(mAngleSpeed * DELTA_TIME);
         checkDamageWithIceBreak();
         if (mAcch.ChkGroundHit()) {
             unk_F58 = 0.0f;
@@ -2072,7 +2072,7 @@ void daB_YO_c::executeAttackBody() {
             mAtCyl.OffAtSetBit();
             mAtCyl.OffAtNoTgHitInfSet();
             mMode = 4;
-            mActionTimer = l_HIO.mAttackTimer;
+            mActionTimer = (int)l_HIO.mAttackTimer;
             gravity = 0.0f;
             field_0xf64 = 0.0f;
         }
@@ -2081,9 +2081,9 @@ void daB_YO_c::executeAttackBody() {
     case 4:
         mCreatureSound.startCreatureSoundLevel(Z2SE_EN_YO_VIBRATE, 0, -1);
         mAttentionTimer = 10;
-        current.pos.y += 0.5f;
-        field_0xf68 += 0x2800;
-        field_0xf6a += 0x2000;
+        current.pos.y += 0.5f * DELTA_TIME;
+        field_0xf68 += (s16)(0x2800 * DELTA_TIME);
+        field_0xf6a += (s16)(0x2000 * DELTA_TIME);
         cLib_chaseF(&field_0xf64, 1000.0f, 3.0f);
         shape_angle.x = field_0xf64 * cM_ssin(field_0xf68);
         shape_angle.z = field_0xf64 * cM_ssin(field_0xf6a);
@@ -2178,7 +2178,7 @@ void daB_YO_c::executeDemoRevival() {
         cLib_chaseF(&speed.y, -5.0f, 0.5f);
         cLib_addCalcAngleS(&current.angle.y, fopAcM_searchPlayerAngleY(this), 0x20, 0x40, 4);
         if (mActionTimer == 0) {
-            mActionTimer = cM_rndF(60.0f) + 160.0f;
+            mActionTimer = (int)(cM_rndF(60.0f) + 160.0f);
             for (int i = 0; i < 10; i++) {
                 daB_YOI_c* icicle;
                 if (mIcicleID[i] != -1) {
@@ -2198,7 +2198,7 @@ void daB_YO_c::executeDemoRevival() {
         break;
     }
 
-    mIceAngle += mIceAngleSpeed;
+    mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
     mIceCenterPos = current.pos;
     mIceCenterPos.y += 100.0f;
     mIceCenterSpeed = 0.0f;
@@ -2206,7 +2206,7 @@ void daB_YO_c::executeDemoRevival() {
 }
 
 void daB_YO_c::executeDamage() {
-    mIceAngle += mIceAngleSpeed;
+    mIceAngle += (s16)(mIceAngleSpeed * DELTA_TIME);
     mIceCenterPos = current.pos;
     mCamLockOnTimer = 15;
 
@@ -2415,19 +2415,19 @@ void daB_YO_c::executeDeath() {
             pos1.set(0.0f, 830.0f, -1100.0f);
             cLib_addCalcPos2(&mCamEye, pos1, 0.1f, 60.0f);
         }
-        if (mActionTimer == 100 || mActionTimer == 70) {
-            if (mActionTimer == 100) {
+        if (reachedThisTick(mActionTimer, 100.0f) || reachedThisTick(mActionTimer, 70.0f)) {
+            if (reachedThisTick(mActionTimer, 100.0f)) {
                 field_0xfae = 12;
             } else {
                 field_0xfae = 18;
             }
         } else if (field_0xfae != 0) {
-            field_0xfae--;
+            field_0xfae = countDown(field_0xfae);
             cLib_chaseF(&speed.y, -5.0f, 3.0f);
-            if (field_0xfae == 17 || field_0xfae == 13 || field_0xfae == 9 || field_0xfae == 5) {
+            if (reachedThisTick(field_0xfae, 17.0f) || reachedThisTick(field_0xfae, 13.0f) || reachedThisTick(field_0xfae, 9.0f) || reachedThisTick(field_0xfae, 5.0f)) {
                 speed.y = 3.0f;
             }
-            if (field_0xfae == 16 || field_0xfae == 12 || field_0xfae == 8 || field_0xfae == 4) {
+            if (reachedThisTick(field_0xfae, 16.0f) || reachedThisTick(field_0xfae, 12.0f) || reachedThisTick(field_0xfae, 8.0f) || reachedThisTick(field_0xfae, 4.0f)) {
                 speed.y = 0.0f;
             }
             mIceCenterSpeed = 1.0f;
@@ -2518,7 +2518,7 @@ void daB_YO_c::executeDeath() {
     case 7:
         cLib_chaseF(&mCamCenter.y, 200.0f, 100.0f);
         cLib_chaseF(&mIceCenterSpeed, -100.0f, 5.0f);
-        current.pos.y += mIceCenterSpeed;
+        current.pos.y += mIceCenterSpeed * DELTA_TIME;
         if (current.pos.y < 0.0f) {
             dComIfGp_getVibration().StartShock(4, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
             mMode = 8;
@@ -2529,7 +2529,7 @@ void daB_YO_c::executeDeath() {
         break;
 
     case 8:
-        if (mActionTimer == 30) {
+        if (reachedThisTick(mActionTimer, 30.0f)) {
             mRoomType = 0;
             if (mpRoomNormalBgW != NULL) {
                 dComIfG_Bgsp().Regist(mpRoomNormalBgW, this);
@@ -2587,7 +2587,7 @@ void daB_YO_c::executeDeath() {
         if (mRoomAlpha[1] < 10.0f) {
             mRoomAlpha[1] = 0.0f;
         }
-        if (mActionTimer == 210) {
+        if (reachedThisTick(mActionTimer, 210.0f)) {
             if (ystone != NULL) {
                 dComIfGp_event_setTalkPartner(ystone);
             }
@@ -2997,44 +2997,25 @@ int daB_YO_c::execute() {
         return 1;
     }
 
-    if (mActionTimer != 0) {
-        mActionTimer--;
-    }
-
-    if (mActionTimer2 != 0) {
-        mActionTimer2--;
-    }
-
-    if (mDamageTimer != 0) {
-        mDamageTimer--;
-    }
-
-    if (mFreezardTimer != 0) {
-        mFreezardTimer--;
-    }
-
-    if (mIFrameTimer != 0) {
-        mIFrameTimer--;
-    }
-
-    if (mIFrameIronTimer != 0) {
-        mIFrameIronTimer--;
-    }
+    mActionTimer = countDown(mActionTimer);
+    mActionTimer2 = countDown(mActionTimer2);
+    mDamageTimer = countDown(mDamageTimer);
+    mFreezardTimer = countDown(mFreezardTimer);
+    mIFrameTimer = countDown(mIFrameTimer);
+    mIFrameIronTimer = countDown(mIFrameIronTimer);
 
     if (mQuakeTimer != 0) {
-        mQuakeTimer--;
+        mQuakeTimer = countDown(mQuakeTimer);
         if (mQuakeTimer == 0) {
             dComIfGp_getVibration().StopQuake(0x1f);
         }
     }
 
-    if (mAttentionTimer != 0) {
-        mAttentionTimer--;
-    }
+    mAttentionTimer = countDown(mAttentionTimer);
 
     if (mCamLockOnTimer != 0) {
         dCam_getBody()->ForceLockOn(this);
-        mCamLockOnTimer--;
+        mCamLockOnTimer = countDown(mCamLockOnTimer);
         if (mCamLockOnTimer == 0 && dCam_getBody()->GetForceLockOnActor() == this) {
             dCam_getBody()->ForceLockOff(this);
         }

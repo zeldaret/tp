@@ -68,12 +68,12 @@ private:
     /* 0x698 */ int mMode;
     /* 0x69C */ s16 mTargetAngleX;
     /* 0x69E */ s16 mAngleSpeedY;
-    /* 0x6A0 */ u16 mIFrameTimer;
-    /* 0x6A4 */ int mTimer1;
-    /* 0x6A8 */ int mTimer2;
+    /* 0x6A0 */ f32 mIFrameTimer;
+    /* 0x6A4 */ f32 mTimer1;
+    /* 0x6A8 */ f32 mTimer2;
     /* 0x6AC */ u8 mInitAction;
     /* 0x6AD */ bool field_0x6ad;
-    /* 0x6AE */ u8 mDeleteTimer;
+    /* 0x6AE */ f32 mDeleteTimer;
     /* 0x6B0 */ J3DModel* mpCrackModel;
     /* 0x6B4 */ cXyz mpCrackPos;
     /* 0x6C0 */ f32 mCrackAlpha;

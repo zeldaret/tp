@@ -261,7 +261,7 @@ void daB_YOI_c::executeFirst() {
         gravity = 0.0f;
         speed.y = 0.0f;
         mMode = 1;
-        mTimer1 = 150.0f + cM_rndFX(10.0f);
+        mTimer1 = (int)(150.0f + cM_rndFX(10.0f));
         mTimer2 = 200;
         // fallthrough
 
@@ -305,7 +305,7 @@ cXyz daB_YOI_c::getSingleFallPos() {
     Vec eye = dCam_getBody()->Eye();
     Vec center = dCam_getBody()->Center();
     s16 angle = (s16)cLib_targetAngleY(&eye, &center);
-    int iVar5 = mTimer1 - 5;
+    int iVar5 = (int)mTimer1 - 5;
     if (iVar5 < 0) {
         iVar5 = 0;
     }
@@ -339,9 +339,9 @@ void daB_YOI_c::executeRiseUp() {
         mWobbleAngle.z = cM_rndFX(0x40);
         
         if (mMode == 5) {
-            current.pos.y += 0.5f;
+            current.pos.y += 0.5f * DELTA_TIME;
         } else {
-            current.pos.y += 0.2f;
+            current.pos.y += 0.2f * DELTA_TIME;
         }
 
         if (mTimer1 == 0) {
@@ -370,7 +370,7 @@ void daB_YOI_c::executeRiseUp() {
 
     case 7:
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x40);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
         if (cLib_chaseF(&speed.y, 5.0f, 5.0f)) {
@@ -381,7 +381,7 @@ void daB_YOI_c::executeRiseUp() {
     case 8:
         mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_MOVE, 0, -1);
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x40);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_chaseF(&mScaleF, 1.0f, 0.1f);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
@@ -421,7 +421,7 @@ void daB_YOI_c::executeRiseUp() {
             cLib_chaseF(&speed.y, -15.0f, 0.5f);
         }
 
-        mTimer1 = yoi_fall_timer[mSubNumber] * 1.3f;
+        mTimer1 = (int)(yoi_fall_timer[mSubNumber] * 1.3f);
         step = daPy_getPlayerActorClass()->speedF + 30.0f;
         if (step > 50.0f) {
             step = 50.0f;
@@ -444,7 +444,7 @@ void daB_YOI_c::executeSingleFall() {
         // fallthrough
 
     case 10:
-        mTimer1 = yoi_fall_timer[mSubNumber] * 1.3f;
+        mTimer1 = (int)(yoi_fall_timer[mSubNumber] * 1.3f);
         cLib_chasePosXZ(&current.pos, getSingleFallPos(), 50.0f);
 
         if (mTimer2 + mTimer1 >= 20) {
@@ -454,13 +454,13 @@ void daB_YOI_c::executeSingleFall() {
         } else {
             cLib_chaseF(&speed.y, 15.0f, 5.0f);
             cLib_chaseAngleS(&mAngleSpeedY, 0xC00, 0x100);
-            shape_angle.y += mAngleSpeedY;
+            shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
             mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_ATTACK, 0, -1);
         }
 
         if (mTimer2 == 0) {
             if (mTimer1 != 0) {
-                mTimer1 += cM_rndFX(4.0f);
+                mTimer1 = (int)(mTimer1 + cM_rndFX(4.0f));
             }
             mMode = 1;
         }
@@ -477,7 +477,7 @@ void daB_YOI_c::executeSingleFall() {
         } else {
             cLib_chaseF(&speed.y, 15.0f, 5.0f);
             cLib_chaseAngleS(&mAngleSpeedY, 0xC00, 0x100);
-            shape_angle.y += mAngleSpeedY;
+            shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
             mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_ATTACK, 0, -1);
 
             if (mTimer1 == 0) {
@@ -520,7 +520,7 @@ void daB_YOI_c::executeSingleFall() {
     case 2:
         mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_ATTACK, 0, -1);
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x20);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
 
         if (current.pos.y <= 100.0f) {
             mMode = 4;
@@ -533,7 +533,7 @@ void daB_YOI_c::executeSingleFall() {
     case 4:
         field_0x6ad = true;
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x20);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
 
         if (current.pos.y < 0.0f) {
             dComIfGp_getVibration().StartShock(6, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
@@ -546,7 +546,7 @@ void daB_YOI_c::executeSingleFall() {
     case 5:
         field_0x6ad = true;
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x20);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_addCalcAngleS(&shape_angle.x, mTargetAngleX, 4, 0x400, 0x100);
 
         if (current.pos.y < -200.0f) {
@@ -593,7 +593,7 @@ void daB_YOI_c::executeYose() {
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
         mWobbleAngle.x = cM_rndFX(0x40);
         mWobbleAngle.z = cM_rndFX(0x40);
-        current.pos.y += 0.5f;
+        current.pos.y += 0.5f * DELTA_TIME;
 
         if (mTimer1 == 0) {
             mSoundObj.startSound(Z2SE_EN_YO_ICE_PULLOUT, 0, -1);
@@ -612,7 +612,7 @@ void daB_YOI_c::executeYose() {
     case 7:
         mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_MOVE, 0, -1);
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x40);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
         if (cLib_chaseF(&speed.y, 5.0f, 5.0f)) {
@@ -625,7 +625,7 @@ void daB_YOI_c::executeYose() {
     case 9:
         mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_MOVE, 0, -1);
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x40);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
         if (current.pos.y < 200.0f) {
@@ -669,7 +669,7 @@ void daB_YOI_c::executeYoseFall() {
     case 10:
         cLib_chaseF(&speed.y, 15.0f, 1.0f);
         cLib_chaseAngleS(&mAngleSpeedY, 0xC00, 0x100);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         target.set(center_pos.x + range * cM_ssin(angle + mIcicleNo * 0x1999), current.pos.y,
                    center_pos.z + range * cM_scos(angle + mIcicleNo * 0x1999));
         cLib_chaseF(&mYoseSpeed, 100.0f, 1.0f);
@@ -688,7 +688,7 @@ void daB_YOI_c::executeYoseFall() {
     case 2:
     case 3:
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x20);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         target.set(center_pos.x + range * cM_ssin(angle + mIcicleNo * 0x1999), current.pos.y,
                    center_pos.z + range * cM_scos(angle + mIcicleNo * 0x1999));
         cLib_chaseF(&mYoseSpeed, 100.0f, 1.0f);
@@ -780,7 +780,7 @@ void daB_YOI_c::executeDamage() {
 
     case 2:
         cLib_chaseAngleS(&mAngleSpeedY, 0, 0x40);
-        shape_angle.y += mAngleSpeedY;
+        shape_angle.y += (s16)(mAngleSpeedY * DELTA_TIME);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
         if (current.pos.y < center_pos.y - 100.0f) {
@@ -932,7 +932,7 @@ void daB_YOI_c::cc_set() {
 int daB_YOI_c::execute() {
     if (mDeleteTimer != 0) {
         dCam_getBody()->ForceLockOn(this);
-        mDeleteTimer--;
+        mDeleteTimer = countDown(mDeleteTimer);
         if (mDeleteTimer == 0) {
             if (dCam_getBody()->GetForceLockOnActor() == this) {
                 dCam_getBody()->ForceLockOff(this);
@@ -944,15 +944,9 @@ int daB_YOI_c::execute() {
         return 1;
 
     } else {
-        if (mTimer1 != 0) {
-            mTimer1--;
-        }
-        if (mTimer2 != 0) {
-            mTimer2--;
-        }
-        if (mIFrameTimer != 0) {
-            mIFrameTimer--;
-        }
+        mTimer1 = countDown(mTimer1);
+        mTimer2 = countDown(mTimer2);
+        mIFrameTimer = countDown(mIFrameTimer);
 
         action();
         mtx_set();
