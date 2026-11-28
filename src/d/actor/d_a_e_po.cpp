@@ -77,6 +77,7 @@ static daE_PO_HIO_c l_HIO;
 
 static s16 mRollCount;
 static s16 mRollPlus;
+static f32 mRollStepTime;
 
 static s16 mRollDemoFlag;
 static s16 mHollDemoFlag;
@@ -257,7 +258,7 @@ static void e_po_opening(e_po_class* i_this) {
 
     case 1:
         if (i_this->field_0x74A[0] != 0) {
-            if (i_this->field_0x74A[0] != 1) {
+            if (!reachedThisTick(i_this->field_0x74A[0], 1)) {
                 return;
             }
             dCam_getBody()->StartBlure(20, a_this, 0.5f, 1.5f);
@@ -275,7 +276,7 @@ static void e_po_opening(e_po_class* i_this) {
         break;
 
     case 2:
-        if ((int)i_this->mpMorf->getFrame() == 0x41) {
+        if (i_this->mpMorf->checkFrame(65.0f)) {
             dCam_getBody()->StartBlure(50, a_this, 0.5f, 1.5f);
         }
         if (i_this->mpMorf->isStop()) {
@@ -414,7 +415,7 @@ static void e_po_search(e_po_class* i_this) {
         temp_float2 = 7000.0f;
     }
     s16 angle_tan;
-    s16 sVar3 = temp_float2 * cM_ssin(i_this->field_0x740 * 500);
+    s16 sVar3 = temp_float2 * cM_ssin((s16)(int)(i_this->field_0x740 * 500));
 
     switch (i_this->mType) {
     case 0:
@@ -437,7 +438,7 @@ static void e_po_search(e_po_class* i_this) {
             anm_init(i_this, ANM_WAIT02, 10.0f, 2, 1.0f);
             i_this->field_0x74A[0] = (s16)(cM_rndF(30.0f) + 20.0f);
             if (mArg0Check(i_this, 0) != 0) {
-                i_this->field_0x74A[0] = i_this->field_0x74A[0] >> 1;
+                i_this->field_0x74A[0] = (int)i_this->field_0x74A[0] >> 1;
             }
         }
         break;
@@ -949,7 +950,7 @@ static void e_po_dead(e_po_class* i_this) {
             i_this->field_0x74A[0] = 200;
             i_this->field_0x74A[2] = 31;
         }
-        if (i_this->field_0x74A[2] == 1) {
+        if (reachedThisTick(i_this->field_0x74A[2], 1)) {
             i_this->mSound1.startCollisionSE(0x40003, 0x20);
             i_this->mSound1.startCreatureSound(Z2SE_EN_PO_SOUL_PULLOUT, 0, -1);
             anm_init(i_this, ANM_DOWN_DEAD, 10.0f, 0, 1.0f);
@@ -1050,7 +1051,7 @@ static void e_po_dead(e_po_class* i_this) {
     case 5:
         cLib_addCalc0(&i_this->field_0x800, 0.8f, 10.0f);
         if (i_this->field_0x74A[1] != 0) {
-            if (i_this->field_0x74A[1] == 1) {
+            if (reachedThisTick(i_this->field_0x74A[1], 1)) {
                 if (!i_this->field_0x788.x && !i_this->field_0x788.z) {
                     J3DModel* model = i_this->mpMorf3->getModel();
                     PSMTXCopy(model->getAnmMtx(0x15), *calc_mtx);
@@ -1400,7 +1401,7 @@ static void e_po_limbering(e_po_class* i_this) {
     case 12:
         if (i_this->field_0x74A[0] != 0) {
             cLib_addCalc2(&a_this->current.pos.y, player_p->current.pos.y, 0.7f, 5.0f);
-            if (i_this->field_0x74A[0] == 1) {
+            if (reachedThisTick(i_this->field_0x74A[0], 1)) {
                 anm_init(i_this, ANM_RUN_AFTER2, 10.0f, 2, 1.0f);
             }
         } else {
@@ -1448,6 +1449,9 @@ static void e_po_limbering(e_po_class* i_this) {
         }
 
     case 2:
+        if (retailSteps(mRollStepTime) == 0) {
+            break;
+        }
         mRollCount += 2;
         mRollCount = (u8)mRollCount;
         i_this->field_0x7DE += 2;
@@ -1505,7 +1509,7 @@ static void e_po_limbering(e_po_class* i_this) {
         break;
 
     case 15:
-        if ((int)i_this->mpMorf->getFrame() == 65) {
+        if (i_this->mpMorf->checkFrame(65.0f)) {
             dCam_getBody()->StartBlure(50, a_this, 0.5f, 1.5f);
         }
         if (i_this->mpMorf->isStop()) {
@@ -1586,7 +1590,7 @@ static void e_po_roll_move(e_po_class* i_this) {
 
     case 1:
         if (i_this->field_0x74A[1] != 0) {
-            if (i_this->field_0x74A[1] == 1 && i_this->mAnmID == ANM_RUN_AFTER2) {
+            if (reachedThisTick(i_this->field_0x74A[1], 1) && i_this->mAnmID == ANM_RUN_AFTER2) {
                 anm_init(i_this, ANM_WAIT02, 10.0f, 2, 1.0f);
             }
         } else {
@@ -1612,7 +1616,7 @@ static void e_po_roll_move(e_po_class* i_this) {
     case 2:
         f32 fVar1;
 
-        if (i_this->field_0x74A[2] == 1) {
+        if (reachedThisTick(i_this->field_0x74A[2], 1)) {
             if (mRollHp < a_this->health) {
                 a_this->health = mRollHp;
             }
@@ -1648,14 +1652,20 @@ static void e_po_roll_move(e_po_class* i_this) {
             fVar1 = 50.0f + WREG_F(12);
         }
         if (i_this->field_0x74A[2] == 0) {
-            i_this->field_0x7E0 += mRollPlus;
-            i_this->field_0x7E0 = (u8)i_this->field_0x7E0;
+            i_this->field_0x7E0 += mRollPlus * DELTA_TIME;
+            if (i_this->field_0x7E0 < 0.0f) {
+                i_this->field_0x7E0 += 256.0f;
+            } else if (i_this->field_0x7E0 >= 256.0f) {
+                i_this->field_0x7E0 -= 256.0f;
+            }
         }
+        int rollSteps = 0;
         if (mArg0Check(i_this, 3) != 0) {
-            if (!(mRollCount & 0x3F) && !(mRollPlus & 0x80)) {
+            rollSteps = retailSteps(mRollStepTime);
+            if (rollSteps != 0 && !(mRollCount & 0x3F) && !(mRollPlus & 0x80)) {
                 i_this->field_0x804 = 250.0f + 10.0f * cM_rndF(10.0f);
             }
-            if (i_this->field_0x74A[2] == 0 && mRollCount == 0) {
+            if (rollSteps != 0 && i_this->field_0x74A[2] == 0 && mRollCount == 0) {
                 if (!(mRollPlus & 0x80)) {
                     mRollPlus ^= 0xFFFF;
                 } else {
@@ -1665,14 +1675,14 @@ static void e_po_roll_move(e_po_class* i_this) {
                 }
             }
         }
-        s16 temp = i_this->field_0x7E0 << 8;
+        s16 temp = (s16)(int)(i_this->field_0x7E0 * 256.0f);
         s16 temp2 = temp;
         e_rollingMove(i_this, temp, mHaba, fVar1);
         if (mArg0Check(i_this, 3) != 0) {
             f32 var_f2 = 0.5f;
             f32 var_f3 = 5.0f;
             if (i_this->field_0x74A[2] == 0) {
-                mRollCount += mRollPlus;
+                mRollCount += mRollPlus * rollSteps;
                 mRollCount &= 0xff;
             } else {
                 var_f2 = 0.7f;
@@ -1710,6 +1720,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
     u32 param = 7;
     cXyz local_84;   // Distance to center
     cXyz cStack_90;  // Distance to Eye
+    int demoSteps = retailSteps(i_this->mDemoStepTime);
     static cXyz mKcenterInit_dt[] = {
         cXyz(-13.0f, 143.0f, 344.0f),    cXyz(48.0f, 631.0f, -2300.0f),
         cXyz(-697.0f, 515.0f, -1640.0f), cXyz(-645.0f, 640.0f, -1900.0f),
@@ -1862,24 +1873,26 @@ static void e_po_holl_demo(e_po_class* i_this) {
         }
         cLib_addCalc2(&a_this->speedF, 20.0f, 0.1f, 0.3f);
         i_this->field_0x808 = 0.2f + (a_this->speedF / 20.0f);
-        i_this->field_0x7DE += 1;
-        i_this->field_0x7E2 += 1;
-        if (mArg0Check(i_this, 7) != 0) {
-            ANGLE_ADD(a_this->current.angle.x, 400.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
-            ANGLE_ADD(a_this->current.angle.y, 500.0f * cM_scos(1000.0f * i_this->field_0x7E2));
-            ANGLE_ADD(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
-        } else if (mArg0Check(i_this, 8) != 0) {
-            ANGLE_ADD(a_this->current.angle.x, -400.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
-            ANGLE_ADD(a_this->current.angle.y, 500.0f * cM_scos(1000.0f * i_this->field_0x7E2));
-            ANGLE_ADD(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
-        } else if (mArg0Check(i_this, 9) != 0) {
-            ANGLE_SUB(a_this->current.angle.x, 200.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
-            ANGLE_SUB(a_this->current.angle.y, 1000.0f * cM_scos(1000.0f * i_this->field_0x7E2));
-            ANGLE_SUB(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
-        } else {
-            ANGLE_SUB(a_this->current.angle.x, 100.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
-            ANGLE_SUB(a_this->current.angle.y, 100.0f * cM_scos(1000.0f * i_this->field_0x7E2));
-            ANGLE_SUB(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
+        for (int step = 0; step < demoSteps; step++) {
+            i_this->field_0x7DE += 1;
+            i_this->field_0x7E2 += 1;
+            if (mArg0Check(i_this, 7) != 0) {
+                ANGLE_ADD(a_this->current.angle.x, 400.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
+                ANGLE_ADD(a_this->current.angle.y, 500.0f * cM_scos(1000.0f * i_this->field_0x7E2));
+                ANGLE_ADD(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
+            } else if (mArg0Check(i_this, 8) != 0) {
+                ANGLE_ADD(a_this->current.angle.x, -400.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
+                ANGLE_ADD(a_this->current.angle.y, 500.0f * cM_scos(1000.0f * i_this->field_0x7E2));
+                ANGLE_ADD(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
+            } else if (mArg0Check(i_this, 9) != 0) {
+                ANGLE_SUB(a_this->current.angle.x, 200.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
+                ANGLE_SUB(a_this->current.angle.y, 1000.0f * cM_scos(1000.0f * i_this->field_0x7E2));
+                ANGLE_SUB(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
+            } else {
+                ANGLE_SUB(a_this->current.angle.x, 100.0f * cM_ssin(1000.0f * i_this->field_0x7DE));
+                ANGLE_SUB(a_this->current.angle.y, 100.0f * cM_scos(1000.0f * i_this->field_0x7E2));
+                ANGLE_SUB(a_this->current.angle.z, 500.0f * -cM_scos(1000.0f * i_this->field_0x7E2));
+            }
         }
         if (i_this->field_0x74A[2] != 0) {
             break;
@@ -1939,18 +1952,18 @@ static void e_po_holl_demo(e_po_class* i_this) {
 
     case 15:
         if (!i_this->mpMorf->isStop()) {
-            if (mArg0Check(i_this, 8) != 0 && (int)i_this->mpMorf->getFrame() == 10) {
+            if (mArg0Check(i_this, 8) != 0 && i_this->mpMorf->checkFrame(10.0f)) {
                 mHollDemoFlag += 1;
             }
-            if (mArg0Check(i_this, 9) != 0 && (int)i_this->mpMorf->getFrame() == 1) {
+            if (mArg0Check(i_this, 9) != 0 && i_this->mpMorf->checkFrame(1.0f)) {
                 mHollDemoFlag += 1;
             }
-            if ((int)i_this->mpMorf->getFrame() == 40) {
+            if (i_this->mpMorf->checkFrame(40.0f)) {
                 fopAcM_offSwitch(a_this, i_this->mArg0 + 27);
                 Z2GetAudioMgr()->seStart(Z2SE_OBJ_FIRE_TAKEN, &i_this->field_0x794, 0, 0, 1.0f,
                                          1.0f, -1.0f, -1.0f, 0);
             }
-            if ((int)i_this->mpMorf->getFrame() == 43) {
+            if (i_this->mpMorf->checkFrame(43.0f)) {
                 i_this->field_0x800 = l_HIO.mKanteraColor1A;
                 i_this->field_0x756 = 1;
             }
@@ -1997,7 +2010,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
             if (mArg0Check(i_this, 7) != 0) {
                 Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_POU_GATE_QUAKE, NULL, 0, 0, 1.0f, 1.0f,
                                               -1.0f, -1.0f, 0);
-                if (i_this->field_0x74A[2] == 20) {
+                if (reachedThisTick(i_this->field_0x74A[2], 20)) {
                     dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER2, 0x1F,
                                                        cXyz(0.0f, 1.0f, 0.0f));
                 }
@@ -2065,7 +2078,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
 
     case 21:
         if (i_this->field_0x74A[2] != 0) {
-            if (i_this->field_0x74A[2] == 1) {
+            if (reachedThisTick(i_this->field_0x74A[2], 1)) {
                 anm_init(i_this, ANM_WAIT02, 10.0f, 2, 1.0f);
             }
             break;
@@ -2135,7 +2148,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
             a_this->current.angle.y = cStack_90.atan2sX_Z();
             cLib_addCalcPos(&a_this->current.pos, i_this->field_0x82C, 0.8f, 20.0f, 5.0f);
             a_this->shape_angle.y = fopAcM_searchPlayerAngleY(a_this);
-            if (cStack_90.abs() < 40.0f) {
+            if (demoSteps != 0 && cStack_90.abs() < 40.0f) {
                 i_this->field_0x7DE += 0x1000;
                 if (mArg0Check(i_this, 7) != 0 && i_this->field_0x7DE == -0x7000) {
                     i_this->field_0x7E2 += 1;
@@ -2252,7 +2265,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
                 if (i_this->field_0x838.x == -490.0f && i_this->field_0x838.y == 826.0f &&
                     i_this->field_0x838.z == -1590.0f)
                 {
-                    i_this->field_0x7DE += 1;
+                    i_this->field_0x7DE += demoSteps;
                     if (i_this->field_0x7DE > 70) {
                         camera_player->mCamera.Start();
                         camera_player->mCamera.SetTrimSize(0);
@@ -2309,7 +2322,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
                 Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_POU_GATE_QUAKE, NULL, 0, 0, 1.0f, 1.0f,
                                               -1.0f, -1.0f, 0);
             }
-            if (i_this->field_0x74A[2] == 0x14) {
+            if (reachedThisTick(i_this->field_0x74A[2], 0x14)) {
                 dComIfGp_getVibration().StopQuake(0x1F);
             }
         } else {
@@ -2425,7 +2438,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
     if ((i_this->mType == 12 && i_this->field_0x74A[2] == 0) || i_this->mType == 13 ||
         i_this->mType == 14 || (i_this->mType == 16 && mHollDemoFlag < 11))
     {
-        i_this->field_0x7E2 += 1;
+        i_this->field_0x7E2 += demoSteps;
         i_this->field_0x7E2 = i_this->field_0x7E2;
         i_this->field_0x7E2 = (u8)i_this->field_0x7E2;
         cStack_90.y = (s16)(100.0f * cM_ssin(i_this->field_0x7E2 * 2000));
@@ -2436,7 +2449,7 @@ static void e_po_holl_demo(e_po_class* i_this) {
     if ((i_this->mType == 30 && i_this->field_0x74A[1] == 0) || i_this->mType == 17 ||
         i_this->mType == 18 || (i_this->mType == 21 && i_this->field_0x74A[2] != 0))
     {
-        i_this->field_0x7E2 += 4;
+        i_this->field_0x7E2 += 4 * demoSteps;
         i_this->field_0x7E2 = (u8)i_this->field_0x7E2;
         a_this->current.angle.z = 500.0f * i_this->field_0x7E2;
         cMtx_ZrotS(*calc_mtx, a_this->current.angle.z);
@@ -2591,7 +2604,7 @@ static void action(e_po_class* i_this) {
         a_this->speed.x = local_48.x;
         a_this->speed.y = local_48.y;
         a_this->speed.z = local_48.z;
-        a_this->current.pos += a_this->speed * l_HIO.mBaseSize;
+        a_this->current.pos += a_this->speed * (l_HIO.mBaseSize * DELTA_TIME);
     }
     s16 var_r4 = 0;
     if (i_this->field_0x812 != 0) {
@@ -2632,15 +2645,11 @@ static int daE_PO_Execute(e_po_class* i_this) {
     if (i_this->mType == 1000) {
         return 1;
     }
-    i_this->field_0x740++;
+    i_this->field_0x740 = wrapAngle(i_this->field_0x740 + DELTA_TIME);
     for (int i = 0; i < 5; i++) {
-        if ((int)i_this->field_0x74A[i] != 0) {
-            i_this->field_0x74A[i]--;
-        }
+        i_this->field_0x74A[i] = countDown(i_this->field_0x74A[i]);
     }
-    if ((int)i_this->field_0x754 != 0) {
-        i_this->field_0x754--;
-    }
+    i_this->field_0x754 = countDown(i_this->field_0x754);
     action(i_this);
     mDoMtx_stack_c::transS(a_this->current.pos.x, a_this->current.pos.y, a_this->current.pos.z);
     mDoMtx_stack_c::YrotM((s16)a_this->shape_angle.y);
@@ -2729,9 +2738,9 @@ static int daE_PO_Execute(e_po_class* i_this) {
         } else {
             cLib_addCalcAngleS2(&i_this->field_0x764.y, a_this->shape_angle.y + 0x4000, 2, 0x1000);
             cLib_addCalcAngleS2(&i_this->field_0x764.x,
-                                i_this->field_0x76C * cM_ssin(i_this->field_0x740 * 2000), 2,
+                                i_this->field_0x76C * cM_ssin((s16)(int)(i_this->field_0x740 * 2000)), 2,
                                 0x800);
-            i_this->field_0x764.z = i_this->field_0x76C * cM_ssin(i_this->field_0x740 * 2500);
+            i_this->field_0x764.z = i_this->field_0x76C * cM_ssin((s16)(int)(i_this->field_0x740 * 2500));
             if (a_this->health > 1) {
                 i_this->mSound1.startCreatureSoundLevel(Z2SE_EN_PO_LAMP, 0, -1);
             }
