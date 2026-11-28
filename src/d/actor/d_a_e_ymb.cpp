@@ -782,8 +782,8 @@ void daE_YMB_c::executeWait() {
     switch (mMode) {
         case 0:
             setActionMode(1, 0);
-            field_0x70c = cM_rndF(150.0f) + 300.0f;
-            field_0x708 = cM_rndF(100.0f) + 150.0f;
+            field_0x70c = (int)(cM_rndF(150.0f) + 300.0f);
+            field_0x708 = (int)(cM_rndF(100.0f) + 150.0f);
             break;
 
         case 1:
@@ -1019,7 +1019,7 @@ void daE_YMB_c::executeFlyAttack() {
 
     switch (mMode) {
         case 0:
-            field_0x70c = cM_rndF(150.0f) + 300.0f;
+            field_0x70c = (int)(cM_rndF(150.0f) + 300.0f);
             field_0x6e4 = 0;
             mSound.startCreatureVoice(Z2SE_EN_YB_V_ATTACK, -1);
             setBck(BCK_YB_ATTACK_A, 0, 5.0f, 1.0f);
@@ -2093,7 +2093,7 @@ void daE_YMB_c::executeDeath() {
             field_0x760 = 0x6F00;
             field_0x75c = 1800.0f;
             sp24.set(0.0f, 100.0f, field_0x75c);
-            cLib_offsetPos(&mDemoCamEye, &current.pos, field_0x760, &sp24);
+            cLib_offsetPos(&mDemoCamEye, &current.pos, (s16)field_0x760, &sp24);
             mDemoCamFovy = 60.0f;
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
             field_0x6e6 = 0x6500;
@@ -2115,10 +2115,10 @@ void daE_YMB_c::executeDeath() {
                 cLib_chaseAngleS(&field_0x762, 0, 4);
             }
 
-            field_0x760 += field_0x762;
+            field_0x760 = wrapAngle(field_0x760 + field_0x762 * DELTA_TIME);
             cLib_chaseF(&field_0x75c, 1300.0f, 5.0f);
             sp24.set(0.0f, 100.0f, field_0x75c);
-            cLib_offsetPos(&mDemoCamEye, &current.pos, field_0x760, &sp24);
+            cLib_offsetPos(&mDemoCamEye, &current.pos, (s16)field_0x760, &sp24);
             mDemoCamFovy = 60.0f;
 
             if (mMode == 2) {
@@ -2141,7 +2141,7 @@ void daE_YMB_c::executeDeath() {
 
         case 3:
             setDownHamonEffect();
-            current.pos.y -= 2.0f;
+            current.pos.y -= 2.0f * DELTA_TIME;
             cLib_chaseF(&field_0x6e0, -100.0f, 2.0f);
 
             if ( ((field_0x6fc == 0) & mpModelMorf->isStop()) != 0) {
@@ -2155,7 +2155,7 @@ void daE_YMB_c::executeDeath() {
 
         case 4:
             cLib_chaseF(&field_0x75c, -5.0f, 1.0f);
-            mDemoCamCenter.y += field_0x75c;
+            mDemoCamCenter.y += field_0x75c * DELTA_TIME;
 
             camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
 
@@ -2293,7 +2293,7 @@ void daE_YMB_c::executeLakeDemo() {
             field_0x760 = 0x7000;
             field_0x762 = -0x30;
             sp24.set(0.0f, 0.0f, 1000.0f);
-            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, field_0x760, &sp24);
+            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, (s16)field_0x760, &sp24);
             mMode = 2;
             field_0x6e4 = 0x7FFF;
             field_0x710 = 0;
@@ -2304,10 +2304,10 @@ void daE_YMB_c::executeLakeDemo() {
 
         case 2:
             dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 0);
-            field_0x760 += field_0x762;
+            field_0x760 = wrapAngle(field_0x760 + field_0x762 * DELTA_TIME);
             mDemoCamCenter.set(-81000.0f, -17000.0f, 33000.0f);
             sp24.set(0.0f, 0.0f, 1000.0f);
-            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, field_0x760, &sp24);
+            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, (s16)field_0x760, &sp24);
             mDemoCamFovy = 50.0f;
 
             if (field_0x760 < 0x6800) {
@@ -2324,9 +2324,9 @@ void daE_YMB_c::executeLakeDemo() {
             dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 0);
             cLib_chaseF(&field_0x75c, 300.0f, 10.0f);
             cLib_chaseAngleS(&field_0x762, 0, 0x10);
-            field_0x760 += field_0x762;
+            field_0x760 = wrapAngle(field_0x760 + field_0x762 * DELTA_TIME);
             sp24.set(0.0f, 0.0f, 1000.0f);
-            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, field_0x760, &sp24);
+            cLib_offsetPos(&mDemoCamEye, &mDemoCamCenter, (s16)field_0x760, &sp24);
             cLib_chasePos(&mDemoCamCenter, current.pos, 40.0f);
             cLib_chasePos(&mDemoCamEye, current.pos, 40.0f);
             mDemoCamFovy = 50.0f;
@@ -2353,10 +2353,10 @@ void daE_YMB_c::executeLakeDemo() {
                 sp24.set(0.0f, -700.0f, 3500.0f);
                 cLib_offsetPos(&mDemoCamEye, &field_0x69c, 0x6000, &sp24);
                 mDemoCamFovy = 50.0f;
-                field_0x740 = mDemoCamCenter - sp30;
+                field_0x740 = (mDemoCamCenter - sp30) * (DELTA_TIME > 0.0f ? 1.0f / DELTA_TIME : 0.0f);
             } else {
                 field_0x6f0 = 1;
-                mDemoCamCenter += field_0x740;
+                mDemoCamCenter += field_0x740 * DELTA_TIME;
                 cLib_chasePos(&field_0x740, cXyz(0.0f, 0.0f, 0.0f), 5.0f);
                 cLib_chaseF(&field_0x75c, 0.0f, 5.0f);
             }
@@ -2383,7 +2383,7 @@ void daE_YMB_c::executeLakeDemo() {
         setElecEffect2();
         field_0x6a8 = current.pos;
         field_0x6e8 = -0x300;
-        field_0x6e4 += field_0x6e8;
+        field_0x6e4 += (s16)(field_0x6e8 * DELTA_TIME);
         calcLakeDemoPlayerPos();
         speed.y = 0.0f;
         speedF = 0.0f;
@@ -2477,7 +2477,7 @@ void daE_YMB_c::executeStartDemo() {
             if (field_0x6fc >= 95) {
                 setBoilEffect(1);
 
-                if (field_0x6fc == 95) {
+                if (reachedThisTick(field_0x6fc, 95)) {
                     dComIfGp_getVibration().StopQuake(31);
                 }
             }
@@ -2663,9 +2663,9 @@ void daE_YMB_c::executeBattleDemo() {
             sp28.set(0.0f, 0.0f, 600.0f);
 
             if (field_0x6f0 != 1) {
-                sVar1 = field_0x760 + 0x5800;
+                sVar1 = (s16)(int)(field_0x760 + 0x5800);
             } else {
-                sVar1 = field_0x760 - 0x5800;
+                sVar1 = (s16)(int)(field_0x760 - 0x5800);
             }
 
             cLib_offsetPos(&field_0x6a8, &current.pos, sVar1, &sp28);
@@ -3020,31 +3020,31 @@ int daE_YMB_c::execute() {
     }
 
     if (field_0x6fc != 0) {
-        field_0x6fc--;
+        field_0x6fc = countDown(field_0x6fc);
     }
 
     if (field_0x700 != 0) {
-        field_0x700--;
+        field_0x700 = countDown(field_0x700);
     }
 
     if (field_0x6f8 != 0) {
-        field_0x6f8--;
+        field_0x6f8 = countDown(field_0x6f8);
     }
 
     if (field_0x704 != 0) {
-        field_0x704--;
+        field_0x704 = countDown(field_0x704);
     }
 
     if (field_0x708 != 0) {
-        field_0x708--;
+        field_0x708 = countDown(field_0x708);
     }
 
     if (field_0x70c != 0) {
-        field_0x70c--;
+        field_0x70c = countDown(field_0x70c);
     }
 
     if (field_0x723 != 0) {
-        field_0x723--;
+        field_0x723 = countDown(field_0x723);
         if (field_0x723 == 0) {
             field_0x722 = 0;
         }
@@ -3052,7 +3052,7 @@ int daE_YMB_c::execute() {
 
     for (int i = 0; i < 6; i++) {
         if (field_0x680[i] != 0) {
-            field_0x680[i]--;
+            field_0x680[i] = countDown(field_0x680[i]);
             cLib_addCalc(&field_0x668[i], 1.0f, 0.5f, 0.3f, 0.01f);
         } else {
             cLib_addCalc(&field_0x668[i], 0.0f, 0.5f, 0.3f, 0.01f);
@@ -3060,11 +3060,11 @@ int daE_YMB_c::execute() {
     }
 
     if (field_0x698 != 0) {
-        field_0x698--;
+        field_0x698 = countDown(field_0x698);
     }
 
     if (field_0x724 != 0) {
-        field_0x724--;
+        field_0x724 = countDown(field_0x724);
     }
 
     if (field_0x764 == 0 || !field_0x6d8 || mAction == 9) {
