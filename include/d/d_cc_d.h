@@ -126,7 +126,7 @@ public:
     /* 0x08 */ dCcD_HitCallback mHitCallback;
     /* 0x0C */ u32 mApid;
     /* 0x10 */ fopAc_ac_c* mAc;
-    /* 0x14 */ s8 mEffCounter;
+    /* 0x14 */ f32 mEffCounter;
     /* 0x18 vtable */
 
 public:

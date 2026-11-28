@@ -68,6 +68,13 @@ u32 randombit(s32 rounds, s32 length) {
 };
 
 int dVibration_c::Run() {
+    for (int steps = retailSteps(mStepTime); steps > 0; steps--) {
+        runFrame();
+    }
+    return 1;
+}
+
+void dVibration_c::runFrame() {
     mMode = MODE_RUN;
 
     if (dComIfGs_checkOptVibration() != 1) {
@@ -359,7 +366,6 @@ int dVibration_c::Run() {
     }
 
     mFrame++;
-    return 1;
 }
 
 bool dVibration_c::StartShock(int i_vibmode, int i_flags, cXyz i_pos) {

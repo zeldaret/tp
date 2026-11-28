@@ -44,14 +44,11 @@ void dCcD_GAtTgCoCommonBase::Set(dCcD_SrcGAtTgCoCommonBase const& src) {
 }
 
 void dCcD_GAtTgCoCommonBase::SetEffCounterTimer() {
-    mEffCounter = 5;
+    mEffCounter = 5.0f;
 }
 
 void dCcD_GAtTgCoCommonBase::SubtractEffCounter() {
-    mEffCounter--;
-    if (mEffCounter < 0) {
-        mEffCounter = 0;
-    }
+    mEffCounter = countDown(mEffCounter);
 }
 
 bool dCcD_GAtTgCoCommonBase::ChkEffCounter() {

@@ -167,7 +167,7 @@ public:
     /* 0x16C */ f32 mCursorOffsetY;
     /* 0x170 */ u8 mDrawType;
     /* 0x171 */ u8 mAlphaAnmFrameMax;
-    /* 0x172 */ u8 mAlphaAnmFrame;
+    /* 0x172 */ f32 mAlphaAnmFrame;
     /* 0x173 */ u8 field_0x173;
     /* 0x174 */ u8 mAlphaAnmPlayDirection;
     /* 0x175 */ u8 field_0x175;
@@ -312,8 +312,8 @@ public:
     /* 0x32B */ u8 field_0x32b;
     /* 0x32C */ u8 field_0x32c;
     /* 0x32D */ u8 field_0x32d;
-    /* 0x32E */ u8 field_0x32e;
-    /* 0x32F */ u8 field_0x32f;
+    /* 0x32E */ f32 field_0x32e;
+    /* 0x32F */ f32 field_0x32f;
     /* 0x330 */ u8 field_0x330;
     /* 0x331 */ u8 field_0x331;
     /* 0x332 */ u8 field_0x332;
@@ -331,7 +331,7 @@ public:
     /* 0x490 */ dAttHint_c mZHintTarget;
     /* 0x49C */ dAttCatch_c mCatghTarget;
     /* 0x4B4 */ dAttLook_c mLookTarget;
-    /* 0x4C4 */ int mAttnBlockTimer;
+    /* 0x4C4 */ f32 mAttnBlockTimer;
 #if PLATFORM_WII || PLATFORM_SHIELD
     /* 0x4C8 */ u8 field_0x4c8[0x4D0 - 0x4C8];
 #endif

@@ -1296,7 +1296,9 @@ bool dCamera_c::Run() {
     if (!IS_PAUSED)
 #endif
     {
-        shakeCamera();
+        for (int steps = retailSteps(mShake.mStepAccum); steps > 0; steps--) {
+            shakeCamera();
+        }
         blureCamera();
     }
 
@@ -1527,7 +1529,9 @@ bool dCamera_c::NotRun() {
     if (!IS_PAUSED)
 #endif
     {
-        shakeCamera();
+        for (int steps = retailSteps(mShake.mStepAccum); steps > 0; steps--) {
+            shakeCamera();
+        }
         blureCamera();
     }
     field_0x21 = 0;
@@ -11149,7 +11153,7 @@ int dCamera_c::StartShake(s32 i_length, u8* i_pattern, s32 i_flags, cXyz i_pos) 
 
     mShake.m_pos = i_pos.norm();
     mShake.field_0x10 = 0;
-    mShake.mStepAccum = 0.0f;
+    mShake.mStepAccum = 1.0f - DELTA_TIME;
     field_0x6fc = i_flags;
     return 1;
 }

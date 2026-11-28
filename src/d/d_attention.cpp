@@ -1016,7 +1016,7 @@ void dAttention_c::runDebugDisp() {
             "????",
         };
 
-        dDbVw_Report(10, print_y, " **** attention **** %03d", field_0x32e);
+        dDbVw_Report(10, print_y, " **** attention **** %03d", (int)field_0x32e);
         dDbVw_Report(10, print_y += 15, " No TYPE WEIGHT PID NAME");
 
         if (mLockonCount != 0) {
@@ -1184,9 +1184,7 @@ void dAttention_c::judgementStatus4Hold() {
             var_r30 = 23;
         }
 
-        if (field_0x32e != 0) {
-            field_0x32e--;
-        }
+        field_0x32e = countDown(field_0x32e);
 
         break;
     case EState_RELEASE:
@@ -1221,9 +1219,7 @@ void dAttention_c::judgementStatus4Hold() {
             var_r30 = 33;
         }
 
-        if (field_0x32f != 0) {
-            field_0x32f--;
-        }
+        field_0x32f = countDown(field_0x32f);
 
         break;
     }
@@ -1303,14 +1299,12 @@ void dAttention_c::judgementStatus4Switch() {
             var_r30 = 23;
         }
 
-        if (!chkFlag(0x8) && field_0x32e != 0) {
-            field_0x32e--;
+        if (!chkFlag(0x8)) {
+            field_0x32e = countDown(field_0x32e);
         }
 
         if (field_0x32b == 1) {
-            if (field_0x32f != 0) {
-                field_0x32f--;
-            }
+            field_0x32f = countDown(field_0x32f);
         } else {
             field_0x32f = 15;
         }
@@ -1380,8 +1374,8 @@ int dAttention_c::Run() {
     }
 #endif
 
-    if (mAttnBlockTimer != 0) {
-        mAttnBlockTimer--;
+    if (mAttnBlockTimer != 0.0f) {
+        mAttnBlockTimer = countDown(mAttnBlockTimer);
         return 1;
     }
 
@@ -1588,7 +1582,10 @@ void dAttDraw_c::alphaAnm() {
     }
 
     if (mAlphaAnmFrame < mAlphaAnmFrameMax) {
-        mAlphaAnmFrame++;
+        mAlphaAnmFrame += DELTA_TIME;
+        if (mAlphaAnmFrame > mAlphaAnmFrameMax) {
+            mAlphaAnmFrame = mAlphaAnmFrameMax;
+        }
     }
 
     J3DModelData* modelData = mModel[mDrawType]->getModelData();
