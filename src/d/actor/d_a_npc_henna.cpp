@@ -324,9 +324,9 @@ static void henna_shop(npc_henna_class* i_this) {
         break;
     case 5:
         if (i_this->cam_mode != 0) {
-            i_this->timer[5] = cM_rndF(1000.0f) + 1000.0f;
+            i_this->timer[5] = (int)(cM_rndF(1000.0f) + 1000.0f);
         }
-        if (i_this->timer[5] == 1) {
+        if (reachedThisTick(i_this->timer[5], 1)) {
             i_this->move_mode = 10;
         }
         break;
@@ -356,7 +356,7 @@ static void henna_shop(npc_henna_class* i_this) {
                 anm_init(i_this, 23, 0.0f, 2, 1.0f);
             }
             i_this->move_mode = 0xc;
-            i_this->timer[0] = cM_rndF(60.0f) + 120.0f;
+            i_this->timer[0] = (int)(cM_rndF(60.0f) + 120.0f);
         }
         break;
     }
@@ -370,7 +370,7 @@ static void henna_shop(npc_henna_class* i_this) {
             i_this->field_0x688 = 0;
             i_this->field_0x654 = 0;
             i_this->anm_speed = 0;
-            i_this->timer[5] = cM_rndF(1000.0f) + 1000.0f;
+            i_this->timer[5] = (int)(cM_rndF(1000.0f) + 1000.0f);
         }
     }
     }
@@ -392,7 +392,7 @@ static void henna_shop(npc_henna_class* i_this) {
     cLib_addCalcAngleS2(&actor->current.angle.y, i_this->field_0x618, 2, unkInt1);
     /* dSv_event_flag_c::F_0461 - Fishing Pond - First time entered fishing house */
     if ((!dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[461]) || data_80450C9C != 0) &&
-        i_this->field_0x7d7 == 0 && i_this->field_0x6a0 == 56 + TREG_S(7))
+        i_this->field_0x7d7 == 0 && passedThisTick(i_this->field_0x6a0, 56 + TREG_S(7)))
     {
         dComIfGp_event_reset();
         if (data_80450C9C != 0) {
@@ -405,7 +405,7 @@ static void henna_shop(npc_henna_class* i_this) {
         }
         i_this->field_0x7d7 = 1;
     }
-    if (i_this->timer[3] != 0 && (i_this->timer[3] & 1) != 0) {
+    if (i_this->timer[3] != 0 && ((int)i_this->timer[3] & 1) != 0) {
         mDoAud_seStart(Z2SE_SY_ITEM_SET_X, 0, 0, 0);
     }
     if (i_this->timer[4] != 0) {
@@ -567,17 +567,17 @@ static void henna_ride(npc_henna_class* i_this) {
                         if (i_this->field_0x660 > 0x14 && i_this->mAnmResIndex != 7) {
                             anm_init(i_this, 7, 10.0f, 2, 1.0f);
                         }
-                        i_this->field_0x660++;
+                        i_this->field_0x660 += DELTA_TIME;
                     } else if (stickAngle > (s16)(0x6000 + AREG_S(6)) ||
                                (s16)stickAngle < (s16) - (0x6000 + AREG_S(6)))
                     {
                         if (i_this->field_0x660 > 0x14 && i_this->mAnmResIndex != 6) {
                             anm_init(i_this, 6, 10.0f, 2, 1.0f);
                         }
-                        i_this->field_0x660++;
+                        i_this->field_0x660 += DELTA_TIME;
                         if (i_this->field_0x660 > 0x14) {
                             cMtx_YrotS(*calc_mtx, actor->shape_angle.y);
-                            if ((i_this->field_0x6a0 & 0x80) != 0) {
+                            if (((int)i_this->field_0x6a0 & 0x80) != 0) {
                                 lookat_pos.x = 100.0f;
                             } else {
                                 lookat_pos.x = -100.0f;
@@ -692,21 +692,11 @@ static void action(npc_henna_class* i_this) {
     i_this->field_0x61c = fopAcM_searchPlayerDistance(actor);
     i_this->field_0x620 = fopAcM_searchPlayerAngleY(actor);
 
-    if (i_this->field_0x7b8 != 0) {
-        --i_this->field_0x7b8;
-    }
-    if (i_this->field_0x7d5 != 0) {
-        --i_this->field_0x7d5;
-    }
-    if (i_this->field_0x7b5 != 0) {
-        --i_this->field_0x7b5;
-    }
-    if (i_this->field_0x750 != 0) {
-        --i_this->field_0x750;
-    }
-    if (i_this->field_0x709 != 0) {
-        --i_this->field_0x709;
-    }
+    i_this->field_0x7b8 = countDown(i_this->field_0x7b8);
+    i_this->field_0x7d5 = countDown(i_this->field_0x7d5);
+    i_this->field_0x7b5 = countDown(i_this->field_0x7b5);
+    i_this->field_0x750 = countDown(i_this->field_0x750);
+    i_this->field_0x709 = countDown(i_this->field_0x709);
     fpcM_Search(s_du_sub, i_this);
 
     fopAc_ac_c* sub_actor;
@@ -878,7 +868,7 @@ static void demo_camera(npc_henna_class* i_this) {
         i_this->field_0x760.set(-2914.0f, 144.0f, 5036.0f);
         i_this->field_0x7bc = 55.0f;
     case 101:
-        if (i_this->field_0x754 == 2) {
+        if (passedThisTick(i_this->field_0x754, 2)) {
             daPy_getPlayerActorClass()->changeOriginalDemo();
             daPy_getPlayerActorClass()->changeDemoMode(4, 3, 0, 0);
             i_this->action = 20;
@@ -890,7 +880,7 @@ static void demo_camera(npc_henna_class* i_this) {
             }
         }
 
-        if (i_this->field_0x754 == 10) {
+        if (passedThisTick(i_this->field_0x754, 10)) {
             camera->mCamera.Reset(i_this->field_0x76c, i_this->field_0x760);
             camera->mCamera.Start();
             dComIfGp_event_reset();
@@ -911,7 +901,7 @@ static void demo_camera(npc_henna_class* i_this) {
     }
 
     if (i_this->cam_mode != 0) {
-        ++i_this->field_0x754;
+        i_this->field_0x754 += DELTA_TIME;
         if (i_this->field_0x754 > 10000) {
             i_this->field_0x754 = 10000;
         }
@@ -1002,7 +992,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             /* dSv_event_flag_c::F_0465 - Fishing Pond - Reserved for fishing */
         && !dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[0x1d1]))
     {
-        i_this->field_0x756++;
+        i_this->field_0x756 += DELTA_TIME;
         if (i_this->field_0x756 < 200) {
             unkXyz_78.x = 140.0f - player->current.pos.x;
             unkXyz_78.y = 0.0f;
@@ -1018,8 +1008,8 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 0: {
         if (!dComIfGp_event_runCheck()) {
             if (i_this->field_0x7b5 != 0) {
-                if (i_this->field_0x7b5 == 1 || i_this->field_0x7b5 == 21 ||
-                    i_this->field_0x7b5 == 41)
+                if (reachedThisTick(i_this->field_0x7b5, 1) || reachedThisTick(i_this->field_0x7b5, 21) ||
+                    reachedThisTick(i_this->field_0x7b5, 41))
                 {
                     i_this->field_0x7b7++;
                     if (i_this->field_0x7b7 >= 3) {
@@ -1032,7 +1022,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
                 }
             } else {
                 if (i_this->field_0x7ba != 0) {
-                    i_this->field_0x7ba--;
+                    i_this->field_0x7ba = countDown(i_this->field_0x7ba);
                     if (i_this->field_0x7ba == 0) {
                         i_this->cam_mode = 80;
                         i_this->field_0x754 = 0;
@@ -1049,9 +1039,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
                             }
                         }
                     }
-                    if (i_this->field_0x7b6 != 0) {
-                        i_this->field_0x7b6--;
-                    }
+                    i_this->field_0x7b6 = countDown(i_this->field_0x7b6);
                     if (dComIfGp_checkPlayerStatus0(0, 0x2000) != 0) {
                         for (s32 i = 0; i < 20; i++) {
                             if (i != 11 || dComIfGs_getEventReg(check_kind[1]) != 0) {
@@ -1065,7 +1053,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
                                     }
                                 }
                                 if (zoom_check(i_this, &zoom_check_pos[i], unkShort1) != FALSE) {
-                                    i_this->field_0x7b6 += (u8) 2;
+                                    i_this->field_0x7b6 += 2.0f * DELTA_TIME;
                                     if (i_this->field_0x7b6 >= 10) {
                                         i_this->cam_mode = 0x28;
                                         i_this->field_0x7a8 = zoom_check_pos[i];
@@ -1111,7 +1099,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         i_this->field_0x76c.z = player->current.pos.z;
 
         cLib_addCalc2(&i_this->field_0x7bc, TREG_F(0xc) + 55.0f, 0.05f, 0.2f);
-        if (i_this->field_0x754 == 0x41) {
+        if (passedThisTick(i_this->field_0x754, 0x41)) {
             i_this->field_0x7bc = 50.0f;
 
             i_this->field_0x76c.set(-36.0f, 155.0f, 407.0f);
@@ -1138,7 +1126,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             cLib_addCalc2(&i_this->field_0x7c0, BREG_F(7) + 0.01f, 1.0f, BREG_F(8) + 0.001f);
         }
         if (i_this->field_0x754 >= 160) {
-            if (i_this->field_0x754 == 160) {
+            if (passedThisTick(i_this->field_0x754, 160)) {
                 i_this->mMsgFlow.init(actor, 0x321, 0, NULL);
                 unkXyz_6c.set(-67.0f, 0.0f, 105.0f);
                 daPy_getPlayerActorClass()->setPlayerPosAndAngle(&unkXyz_6c, -7739, 0);
@@ -1178,7 +1166,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         i_this->field_0x76c.y = actor->current.pos.y + 150.0f + XREG_F(2);
         i_this->field_0x76c.z = actor->current.pos.z;
         cLib_addCalc2(&i_this->field_0x7bc, 55.0f, 0.5f, 5.0f);
-        if (i_this->field_0x754 == 0) {
+        if (passedThisTick(i_this->field_0x754, 0)) {
             if (i_this->field_0x5be == 1) {
                 i_this->field_0x5be = 2;
                 if (i_this->field_0x7b7 >= 4) {
@@ -1217,7 +1205,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
                 }
             }
             i_this->field_0x5bc++;
-        } else if (i_this->field_0x5be == 2 && i_this->field_0x754 == 5) {
+        } else if (i_this->field_0x5be == 2 && passedThisTick(i_this->field_0x754, 5)) {
             i_this->field_0x688 = 2;
         }
         if (i_this->field_0x754 >= 0 && i_this->mMsgFlow.doFlow(actor, NULL, 0) != 0) {
@@ -1247,7 +1235,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 12:
     case 13: {
         if (i_this->field_0x754 >= 1) {
-            if (i_this->field_0x754 == 1) {
+            if (passedThisTick(i_this->field_0x754, 1)) {
                 if (i_this->cam_mode == 12) {
                     if (dComIfGs_getRupee() >= 20) {
                         /* dSv_event_flag_c::F_0465 - Fishing Pond - Reserved for fishing */
@@ -1309,7 +1297,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     case 21:
         if (i_this->field_0x754 >= 1) {
-            if (i_this->field_0x754 == 1) {
+            if (passedThisTick(i_this->field_0x754, 1)) {
                 if (dComIfGs_getRupee() >= 100) {
                     i_this->mMsgFlow.init(actor, 0x330, 0, NULL);
                     dComIfGp_setItemRupeeCount(-100);
@@ -1352,7 +1340,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 31: {
         unkBool1 = true;
         if (i_this->field_0x754 >= 5) {
-            if (i_this->field_0x754 == 5) {
+            if (passedThisTick(i_this->field_0x754, 5)) {
                 if (i_this->field_0x7b5 > 25) {
                     i_this->mMsgFlow.init(actor, 0x352, 0, NULL);
                 } else {
@@ -1388,7 +1376,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 36: {
         unkBool1 = true;
         if (i_this->field_0x754 >= 5) {
-            if (i_this->field_0x754 == 5) {
+            if (passedThisTick(i_this->field_0x754, 5)) {
                 i_this->mMsgFlow.init(actor, 0x322, 0, NULL);
             }
             if (i_this->mMsgFlow.doFlow(actor, NULL, 0) != 0) {
@@ -1459,7 +1447,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             cLib_addCalc2(&i_this->field_0x7bc, reg_f30, 0.2f, 2.0f);
         }
         if (i_this->field_0x754 >= 15) {
-            if (i_this->field_0x754 == 15) {
+            if (passedThisTick(i_this->field_0x754, 15)) {
                 int unkInt1 = 0;
                 switch (i_this->field_0x7b4) {
                 case 0:
@@ -1606,7 +1594,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 42: {
-        if (i_this->field_0x754 == 1) {
+        if (passedThisTick(i_this->field_0x754, 1)) {
             i_this->mMsgFlow.init(actor, 0x349, 0, NULL);
         }
         if (i_this->mMsgFlow.doFlow(actor, NULL, 0) != 0) {
@@ -1616,7 +1604,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 43: {
-        if (i_this->field_0x754 == 1) {
+        if (passedThisTick(i_this->field_0x754, 1)) {
             i_this->mMsgFlow.init(actor, 0x34a, 0, NULL);
             i_this->cam_mode = 42;
         }
@@ -1657,7 +1645,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     }
     case 51: {
         if (i_this->field_0x754 >= 15) {
-            if (i_this->field_0x754 == 15) {
+            if (passedThisTick(i_this->field_0x754, 15)) {
                 if (data_80450C9A == 0) {
                     i_this->mMsgFlow.init(actor, 0x328, 0, NULL);
                 } else if (data_80450C9B == 2) {
@@ -1740,7 +1728,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
 
         cLib_addCalc2(&i_this->field_0x7bc, 55.0f, 0.5f, 5.0f);
 
-        if (i_this->field_0x754 == 0) {
+        if (passedThisTick(i_this->field_0x754, 0)) {
             i_this->mMsgFlow.init(actor, 0x355, 0, NULL);
             anm_init(i_this, 18, -10.0f, 2, 1.0f);
             i_this->field_0x688 = 2;
@@ -1754,11 +1742,11 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     }
     case 62: {
         if (i_this->field_0x754 >= 1) {
-            if (i_this->field_0x754 == 1) {
+            if (passedThisTick(i_this->field_0x754, 1)) {
                 i_this->mMsgFlow.init(actor, 0x356, 0, NULL);
             }
 
-            if (i_this->field_0x754 == 5) {
+            if (passedThisTick(i_this->field_0x754, 5)) {
                 i_this->field_0x688 = 2;
             }
 
@@ -1770,7 +1758,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 70: {
-        if (i_this->field_0x754 == 10) {
+        if (passedThisTick(i_this->field_0x754, 10)) {
             fshop_class* fshop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
             if (fshop != NULL) {
                 fshop->field_0x4010 = 1;
@@ -1783,7 +1771,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
 
             playerCamera->mCamera.SetTrimSize(1);
         }
-        if (i_this->field_0x754 == 0xb) {
+        if (passedThisTick(i_this->field_0x754, 0xb)) {
             fshop_class* fshop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
 
             i_this->field_0x76c = fshop->field_0x4014;
@@ -1796,13 +1784,13 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             i_this->field_0x760.y += 1300.0f + WREG_F(4);
             i_this->field_0x760.z += WREG_F(5);
         }
-        if (i_this->field_0x754 == 0x12) {
+        if (passedThisTick(i_this->field_0x754, 0x12)) {
             fshop_class* koro_shop = (fshop_class*)fpcM_Search(s_koro2ball_sub, i_this);
             if (koro_shop != NULL) {
                 koro_shop->field_0x0572 = 1;
             }
         }
-        if (i_this->field_0x754 == 0x14) {
+        if (passedThisTick(i_this->field_0x754, 0x14)) {
             mDoGph_gInf_c::fadeIn(0.1f, g_blackColor);
 
             i_this->mMsgFlow.init(actor, 0x34c, 0, NULL);
@@ -1816,7 +1804,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 71: {
         i_this->field_0x7b9 = 0;
         if (i_this->field_0x754 >= 2) {
-            if (i_this->field_0x754 == 2) {
+            if (passedThisTick(i_this->field_0x754, 2)) {
                 __memcpy(unkIntArr1, unkLimitsMs1, sizeof(unkLimitsMs1));
                 int sp_0x54 = lbl_82_bss_91 >> 3;
                 dTimer_createTimer(6, unkIntArr1[sp_0x54], 1, 0, 210.0f, 410.0f, 32.0f, 419.0f);
@@ -1880,7 +1868,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         }
 
         if (i_this->cam_mode == 0x49) {
-            if (i_this->field_0x754 == 2) {
+            if (passedThisTick(i_this->field_0x754, 2)) {
                 fshop_class* fshop2 = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
                 if (fshop2 != NULL) {
                     fshop2->field_0x4010 = 1;
@@ -1888,7 +1876,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
                 dComIfG_TimerDeleteRequest(6);
                 Z2GetAudioMgr()->subBgmStop();
             }
-            if (i_this->field_0x754 == 10) {
+            if (passedThisTick(i_this->field_0x754, 10)) {
                 if (actor->health == 0) {
                     i_this->mMsgFlow.init(actor, 0x34d, 0, NULL);
                 } else if (actor->health == 1) {
@@ -1951,7 +1939,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 76: {
-        if (i_this->field_0x754 == 2) {
+        if (passedThisTick(i_this->field_0x754, 2)) {
             dComIfG_TimerDeleteRequest(6);
             fshop_class* fshop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
             if (fshop != NULL) {
@@ -1959,7 +1947,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             }
             Z2GetAudioMgr()->subBgmStop();
         }
-        if (i_this->field_0x754 == 10) {
+        if (passedThisTick(i_this->field_0x754, 10)) {
              /* dSv_event_flag_c::KORO2_ALLCLEAR - Fishing - After all stages (8-8) of roll goal game cleared */
             if (dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[0x335])) {
                 i_this->mMsgFlow.init(actor, 0x36f, 0, NULL);
@@ -1995,7 +1983,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 77: {
-        if (i_this->field_0x754 == 10) {
+        if (passedThisTick(i_this->field_0x754, 10)) {
             fshop_class* fshop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
             if (fshop != NULL) {
                 fshop->field_0x4010 = 1;
@@ -2005,7 +1993,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             i_this->field_0x7bc = 20.0f;
             playerCamera->mCamera.SetTrimSize(1);
         }
-        if (i_this->field_0x754 == 11) {
+        if (passedThisTick(i_this->field_0x754, 11)) {
             fshop_class* fshop = (fshop_class*)fpcM_Search(s_shop_sub, i_this);
 
             i_this->field_0x76c = fshop->field_0x4014;
@@ -2019,14 +2007,14 @@ static void demo_camera_shop(npc_henna_class* i_this) {
             i_this->field_0x760.z += WREG_F(5);
         }
 
-        if (i_this->field_0x754 == 0x12) {
+        if (passedThisTick(i_this->field_0x754, 0x12)) {
             fshop_class* koro_shop = (fshop_class*)fpcM_Search(s_koro2ball_sub, i_this);
             if (koro_shop != NULL) {
                 koro_shop->field_0x0572 = 1;
             }
         }
 
-        if (i_this->field_0x754 == 0x14) {
+        if (passedThisTick(i_this->field_0x754, 0x14)) {
             i_this->cam_mode = 78;
             i_this->field_0x754 = 0;
             i_this->field_0x756 = 200;
@@ -2036,7 +2024,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         break;
     }
     case 78: {
-        if (i_this->field_0x754 == 1) {
+        if (passedThisTick(i_this->field_0x754, 1)) {
             mDoGph_gInf_c::fadeIn(0.1f, g_blackColor);
         }
 
@@ -2077,7 +2065,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         fshop->field_0x400c = unk_bss_5134;
 
         if (i_this->field_0x754 >= 2) {
-            if (i_this->field_0x754 == 2) {
+            if (passedThisTick(i_this->field_0x754, 2)) {
                 i_this->mMsgFlow.init(actor, unk_bss_5134 + 0x367, 0, NULL);
             }
             if (i_this->mMsgFlow.doFlow(actor, NULL, 0) != 0) {
@@ -2097,7 +2085,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 79: {
         i_this->field_0x7b9 = 0;
         if (i_this->field_0x754 >= 2) {
-            if (i_this->field_0x754 == 2) {
+            if (passedThisTick(i_this->field_0x754, 2)) {
                 i_this->mMsgFlow.init(actor, 0x34c, 0, NULL);
                 u32 unkIntArr2[1];
                 __memcpy(unkIntArr2, unkLimitsMs2, sizeof(unkLimitsMs2));
@@ -2141,10 +2129,10 @@ static void demo_camera_shop(npc_henna_class* i_this) {
     case 81: {
         cLib_addCalc2(&i_this->field_0x7bc, 25.0f + TREG_F(12), 0.1f, 0.2f);
         if (i_this->field_0x754 >= 1) {
-            if (i_this->field_0x754 == 1) {
+            if (passedThisTick(i_this->field_0x754, 1)) {
                 i_this->mMsgFlow.init(actor, 0x362, 0, NULL);
             }
-            if (i_this->field_0x754 == 15) {
+            if (passedThisTick(i_this->field_0x754, 15)) {
                 i_this->field_0x688 = 2;
                 anm_init(i_this, 0x12, -10.0f, 2, 1.0f);
             }
@@ -2178,7 +2166,7 @@ static void demo_camera_shop(npc_henna_class* i_this) {
         i_this->field_0x750 = 0x14;
     }
     if (i_this->cam_mode != 0) {
-        ++i_this->field_0x754;
+        i_this->field_0x754 += DELTA_TIME;
         if (i_this->field_0x754 > 10000) {
             i_this->field_0x754 = 10000;
         }
@@ -2347,7 +2335,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
 
     env_control(i_this);
     if (i_this->field_0x70a != 0) {
-        --i_this->field_0x70a;
+        i_this->field_0x70a = countDown(i_this->field_0x70a);
         if (i_this->field_0x70b == 0) {
             i_this->field_0x694 = 1;
             i_this->field_0x693 = 0;
@@ -2375,9 +2363,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
         i_this->demo_timer = 100;
     }
 
-    if (i_this->demo_timer != 0) {
-        i_this->demo_timer--;
-    }
+    i_this->demo_timer = countDown(i_this->demo_timer);
 
     i_this->field_0x692 = 0;
 
@@ -2388,12 +2374,10 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
 
     lrl = (dmg_rod_class*)fpcM_Search(s_rod_sub, i_this);
 
-    i_this->field_0x6a0++;
+    i_this->field_0x6a0 = wrapAngle(i_this->field_0x6a0 + DELTA_TIME);
 
     for (s32 i = 0; i < 10; i++) {
-        if (i_this->timer[i] != 0) {
-            i_this->timer[i]--;
-        }
+        i_this->timer[i] = countDown(i_this->timer[i]);
     }
 
     action(i_this);
@@ -2730,7 +2714,7 @@ static int daNpc_Henna_Create(fopAc_ac_c* i_this) {
         if (a_this->arg0 == 1) {
             a_this->field_0x70c = 1;
             a_this->action = 0x32;
-            a_this->timer[5] = cM_rndF(1000.0f) + 1000.0f;
+            a_this->timer[5] = (int)(cM_rndF(1000.0f) + 1000.0f);
             i_this->current.pos.set(-380.0f + TREG_F(10), 0.0f, 450.0f + TREG_F(11));
             i_this->old = i_this->current;
             s16 newAngle = 0x6000;

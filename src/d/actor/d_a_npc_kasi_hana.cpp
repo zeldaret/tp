@@ -1825,7 +1825,8 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Appear_CutMain(int const& i_cutIndex) {
                 setLookMode(LOOK_PLAYER);
             }
 
-            if (--field_0x1430 <= 0) {
+            field_0x1430 = countDown(field_0x1430);
+            if (field_0x1430 <= 0) {
                 rv = TRUE;
             }
             break;
@@ -1837,12 +1838,11 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Appear_CutMain(int const& i_cutIndex) {
             break;
 
         case 21:
-            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->getFrame() == 19.0f || mAnm_p->getFrame() == 1.0f)) {
+            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->checkFrame(19.0f) || mAnm_p->checkFrame(1.0f))) {
                 setMotion(MOT_W_WAIT_A, -1.0f, 0);
             }
 
-            field_0x1430--;
-            if (field_0x1430 == 0) {
+            if (tickDown(field_0x1430)) {
                 rv = TRUE;
             }
             break;
@@ -1927,7 +1927,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Talk_CutMain(int const& i_cutIndex, int param_2)
             break;
 
         case 20:
-            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->getFrame() == 19.0f || mAnm_p->getFrame() == 1.0f)) {
+            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->checkFrame(19.0f) || mAnm_p->checkFrame(1.0f))) {
                 setMotion(MOT_W_WAIT_A, -1.0f, 0);
             }
 
@@ -2024,12 +2024,11 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_CutMain(int const& i_cutIndex) {
             break;
 
         case 21:
-            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->getFrame() == 19.0f || mAnm_p->getFrame() == 1.0f)) {
+            if (mMotion == MOT_MICH_KYA_TALK && (mAnm_p->checkFrame(19.0f) || mAnm_p->checkFrame(1.0f))) {
                 setMotion(MOT_W_WAIT_A, -1.0f, 0);
             }
 
-            field_0x1430--;
-            if (field_0x1430 == 0) {
+            if (tickDown(field_0x1430)) {
                 rv = TRUE;
             }
             break;
@@ -2044,10 +2043,10 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_CutMain(int const& i_cutIndex) {
         }
 
         case 40:
-            field_0x1430--;
+            field_0x1430 = countDown(field_0x1430);
             if (field_0x1430 <= 0) {
                 rv = TRUE;
-            } else if (field_0x1430 == 66) {
+            } else if (reachedThisTick(field_0x1430, 66)) {
                 mKasiMng.createHearts();
             }
             break;
@@ -2124,8 +2123,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer_CutMain(int const& i_cutIndex, int param_2
     switch (i_cutIndex) {
         case 10:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
@@ -2139,8 +2137,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer_CutMain(int const& i_cutIndex, int param_2
 
         case 20:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
@@ -2154,8 +2151,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer_CutMain(int const& i_cutIndex, int param_2
 
         case 30:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
@@ -2231,8 +2227,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer2_CutMain(int const& i_cutIndex, int param_
     switch (i_cutIndex) {
         case 10:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
@@ -2246,8 +2241,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer2_CutMain(int const& i_cutIndex, int param_
 
         case 20:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
@@ -2261,8 +2255,7 @@ BOOL daNpcKasiHana_c::_Evt_Kasi_Cheer2_CutMain(int const& i_cutIndex, int param_
 
         case 30:
             if (field_0x1430 > 0) {
-                field_0x1430--;
-                if (field_0x1430 == 0) {
+                if (tickDown(field_0x1430)) {
                     setMotion(MOT_W_WAIT_A, -1.0f, 0);
                 }
             }
