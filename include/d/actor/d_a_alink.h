@@ -1608,6 +1608,7 @@ public:
     void setNormalSpeedF(f32 i_speed, f32 i_deceleration);
     f32 getStickAngleDistanceRate();
     s16 getFrameAgoStickAngle();
+    s16 perFrameAngle(s16 i_delta);
     void setSpeedAndAngleNormal();
     void setSpeedAndAngleAtn();
     int checkRequestTalkActor(dAttList_c* i_attList, fopAc_ac_c* i_actor);

@@ -927,7 +927,7 @@ void daAlink_c::setBlendWolfMoveAnime(f32 param_0) {
             if (checkModeFlg(1)) {
                 var_r29 = 2;
 
-                s16 temp_r0 = shape_angle.y - mPrevAngleY;
+                s16 temp_r0 = perFrameAngle(shape_angle.y - mPrevAngleY);
                 if (abs(temp_r0) > 0 && !checkAttentionState()) {
                     var_f31 = 0.64999998f + (0.001f * abs(temp_r0));
                     if (var_f31 > 1.0f) {
@@ -2519,7 +2519,7 @@ int daAlink_c::procWolfWait() {
     s16 old_shapeangle = shape_angle.y;
 
     if (!checkNextActionWolf(0) && !checkFrontWallTypeAction()) {
-        field_0x33f0 = (s16)(shape_angle.y - old_shapeangle) * 0.004999999888241291f;
+        field_0x33f0 = perFrameAngle(shape_angle.y - old_shapeangle) * 0.004999999888241291f;
         setBlendWolfMoveAnime(-1.0f);
 
         if (checkServiceWaitMode()) {
@@ -3696,7 +3696,7 @@ int daAlink_c::procWolfSlide() {
 
         mNormalSpeed += mpHIO->mWolf.mWlSlide.m.mAcceleration *
                         ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) *
-                        cM_scos(current.angle.y - var_r30);
+                        cM_scos(current.angle.y - var_r30) * DELTA_TIME;
         if (mNormalSpeed > mMaxSpeed) {
             mNormalSpeed = mMaxSpeed;
         }

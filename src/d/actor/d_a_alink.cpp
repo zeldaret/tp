@@ -3440,7 +3440,7 @@ void daAlink_c::setMoveSlantAngle() {
     s16 var_r28;
 
     if ((mProcID == PROC_MOVE && temp_f31 > mpHIO->mMove.m.mRunChangeRate) || (mProcID == PROC_WOLF_MOVE && temp_f31 > mpHIO->mWolf.mWlMove.m.mIdleToWalkRate)) {
-        var_r28 = cLib_minMaxLimit<s16>((s16)(mPrevAngleY - shape_angle.y) * 2, -0xC00, 0xC00);
+        var_r28 = cLib_minMaxLimit<s16>(perFrameAngle(mPrevAngleY - shape_angle.y) * 2, -0xC00, 0xC00);
         if (abs(var_r28) > 0x800) {
             int var_r27;
             if (var_r28 > 0) {
@@ -3459,7 +3459,7 @@ void daAlink_c::setMoveSlantAngle() {
         }
     } else if ((mProcID == PROC_WOLF_WAIT || mProcID == PROC_WOLF_SWIM_MOVE) && shape_angle.y != mPrevAngleY) {
         var_r28 = 0;
-        var_r29 = (s16)(shape_angle.y - mPrevAngleY);
+        var_r29 = perFrameAngle(shape_angle.y - mPrevAngleY);
 
         if (mProcID == PROC_WOLF_SWIM_MOVE) {
             if (var_r29 >= 0) {
@@ -3496,7 +3496,7 @@ void daAlink_c::setMoveSlantAngle() {
         mBodyAngle.z = (s16)shape_angle.z;
 
         if (mProcID == PROC_MOVE || mProcID == PROC_WAIT) {
-            var_r29 = (s16)(shape_angle.y - mPrevAngleY) * 2;
+            var_r29 = perFrameAngle(shape_angle.y - mPrevAngleY) * 2;
             if (mProcID == PROC_WAIT) {
                 var_r29 <<= 1;
             }
@@ -7638,7 +7638,7 @@ void daAlink_c::setBlendMoveAnime(f32 i_morf) {
             }
 
             sp10 = 2;
-            s16 sp8 = (shape_angle.y - mPrevAngleY);
+            s16 sp8 = perFrameAngle(shape_angle.y - mPrevAngleY);
 
             if (abs(sp8) > 100 && mStickValue < 0.3f && checkInputOnR() && mOldStickValue > 0.05f && mOldStickValue < 0.3f && !checkAttentionLock()) {
                 if (var_r29 == ANM_WAIT_TIRED) {
@@ -9942,6 +9942,24 @@ s16 daAlink_c::getFrameAgoStickAngle() {
         ticks = 8;
     }
     return mStickAngleHistory[(mStickAngleHistoryIdx - (ticks - 1)) & 7];
+}
+
+s16 daAlink_c::perFrameAngle(s16 i_delta) {
+    if (DELTA_TIME == 1.0f) {
+        return i_delta;
+    }
+    if (DELTA_TIME <= 0.0f) {
+        return 0;
+    }
+
+    f32 scaled = i_delta / DELTA_TIME;
+    if (scaled > 32767.0f) {
+        return 32767;
+    }
+    if (scaled < -32768.0f) {
+        return -32768;
+    }
+    return scaled;
 }
 
 f32 daAlink_c::getStickAngleDistanceRate() {
@@ -15618,7 +15636,7 @@ int daAlink_c::procWait() {
 
     if (!checkNextAction(0) && !checkFrontWallTypeAction()) {
         daPy_frameCtrl_c* frameCtrl_p = mUnderFrameCtrl;
-        field_0x33f0 = (s16)(shape_angle.y - mPrevAngleY) * 0.005f;
+        field_0x33f0 = perFrameAngle(shape_angle.y - mPrevAngleY) * 0.005f;
 
         if (checkAnmEnd(frameCtrl_p) || checkUpperGuardAnime() ||
             !checkUnderMove0BckNoArc(ANM_WAIT_B_TO_A))
@@ -16040,7 +16058,7 @@ int daAlink_c::procSlide() {
 
             if (checkInputOnR()) {
                 mProcVar2.field_0x300c =
-                    cLib_minMaxLimit<s16>((s16)(mProcVar2.field_0x300c + sin * 256.0f), -0x1000, 0x1000);
+                    cLib_minMaxLimit<s16>((s16)(mProcVar2.field_0x300c + sin * 256.0f * DELTA_TIME), -0x1000, 0x1000);
             } else {
                 cLib_chaseS(&mProcVar2.field_0x300c, 0, 64);
             }
@@ -16071,7 +16089,7 @@ int daAlink_c::procSlide() {
                 max_speed *= 0.3f;
             }
 
-            mNormalSpeed += accel * ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) * cM_scos(current.angle.y - angleY);
+            mNormalSpeed += accel * ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) * cM_scos(current.angle.y - angleY) * DELTA_TIME;
             if (mNormalSpeed > max_speed) {
                 mNormalSpeed = max_speed;
             }
