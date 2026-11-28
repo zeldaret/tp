@@ -549,7 +549,7 @@ void daE_PZ_c::executeOpeningDemo() {
         break;
     case 5:
         if (field_0x7d0 != 0) {
-            if (field_0x7d0 == 60) {
+            if (reachedThisTick(field_0x7d0, 60)) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x17, 1, 0, 0);
             }
             break;
@@ -564,7 +564,7 @@ void daE_PZ_c::executeOpeningDemo() {
             mDemoCameraCenter.set(mPzCenterInit_dt[2]);
             mDemoCameraEye.set(mPzEyeInit_dt[2]);
 
-            if (field_0x7d0 == 30) {
+            if (reachedThisTick(field_0x7d0, 30)) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x19, 0, 0, 0);
             }
             break;
@@ -592,7 +592,7 @@ void daE_PZ_c::executeOpeningDemo() {
         mPzScaleSet(0);
         current.angle.y = fopAcM_searchPlayerAngleY(this);
 
-        if (field_0x7d0 == 1) {
+        if (reachedThisTick(field_0x7d0, 1)) {
             if (!daPy_py_c::checkNowWolf()) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x17, 1, 2, 0);
             } else {
@@ -660,7 +660,7 @@ void daE_PZ_c::executeOpeningDemo() {
         break;
     case 15:
     case 123:
-        if ((mAnm == 0xC && (int)mpModelMorf->getFrame() == 34) || (mAnm == 9 && (int)mpModelMorf->getFrame() == 20)) {
+        if ((mAnm == 0xC && mpModelMorf->checkFrame(34.0f)) || (mAnm == 9 && mpModelMorf->checkFrame(20.0f))) {
             field_0x5dc.startCreatureVoice(Z2SE_EN_PZ_V_ATK_TRW_1ST, -1);
         }
 
@@ -670,7 +670,7 @@ void daE_PZ_c::executeOpeningDemo() {
                 break;
             }
 
-            if ((int)mpModelMorf->getFrame() == 36) {
+            if (mpModelMorf->checkFrame(36.0f)) {
                 ((daE_PZ_c*)parent)->mMoveMode = 20;
                 dComIfGp_particle_set(0x889D, &parent->current.pos, &shape_angle, NULL);
 
@@ -846,7 +846,7 @@ void daE_PZ_c::executeOpeningDemo() {
                 break;
             }
 
-            field_0x7d7++;
+            field_0x7d7 += retailSteps(mStepTime);
             if (field_0x7d7 == 80) {
                 field_0x7d7 = 0;
             }
@@ -920,7 +920,7 @@ void daE_PZ_c::executeOpeningDemo() {
         mDemoCameraEye.set(mPzEyeInit_dt[11]);
 
         if (field_0x7d0 != 0) {
-            if (field_0x7d0 != 40) {
+            if (!reachedThisTick(field_0x7d0, 40)) {
                 break;
             }
             daPy_getPlayerActorClass()->changeDemoMode(0x19, 0, 0, 0);
@@ -1052,7 +1052,7 @@ void daE_PZ_c::executeOpeningDemo() {
         break;
     case 111:
         if (field_0x7d0 != 0) {
-            if (field_0x7d0 == 1) {
+            if (reachedThisTick(field_0x7d0, 1)) {
                 if (!daPy_py_c::checkNowWolf()) {
                     daPy_getPlayerActorClass()->changeDemoMode(0xC, 1, 1, 0);
                 } else {
@@ -1066,7 +1066,7 @@ void daE_PZ_c::executeOpeningDemo() {
         }
 
         if (field_0x7d7 < 10 && !daPy_py_c::checkNowWolf()) {
-            field_0x7d7++;
+            field_0x7d7 += retailSteps(mStepTime);
             if (field_0x7d7 == 10) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x24, 0x16, 0, 0);
             }
@@ -1075,7 +1075,7 @@ void daE_PZ_c::executeOpeningDemo() {
             break;
         }
     
-        field_0x7d7++;
+        field_0x7d7 += retailSteps(mStepTime);
         if (field_0x7d7 < 20) {
             mSetFirePos();
             break;
@@ -1116,7 +1116,7 @@ void daE_PZ_c::executeOpeningDemo() {
         mPzScaleSet(0);
 
         if (field_0x7d0 != 0) {
-            if (field_0x7d0 == 20) {
+            if (reachedThisTick(field_0x7d0, 20)) {
                 daPy_getPlayerActorClass()->changeDemoMode(0x19, 0, 0, 0);
             }
             break;
@@ -1453,13 +1453,13 @@ void daE_PZ_c::executeAttack() {
         }
         break;
     case 2:
-        if ((mAnm == 0xC && (int)mpModelMorf->getFrame() == 34) || (mAnm == 9 && (int)mpModelMorf->getFrame() == 20)) {
+        if ((mAnm == 0xC && mpModelMorf->checkFrame(34.0f)) || (mAnm == 9 && mpModelMorf->checkFrame(20.0f))) {
             field_0x5dc.startCreatureVoice(Z2SE_EN_PZ_V_ATK_TRW, -1);
         }
 
         fopAc_ac_c* sp24;
         if (fopAcM_SearchByID(parentActorID, &sp24) && sp24 != NULL) {
-            if ((int)mpModelMorf->getFrame() == 36 || (field_0x7d8 == 5 && (int)mpModelMorf->getFrame() == 23)) {
+            if (mpModelMorf->checkFrame(36.0f) || (field_0x7d8 == 5 && mpModelMorf->checkFrame(23.0f))) {
                 ((daE_PZ_c*)sp24)->mMoveMode = 1;
 
                 if (field_0x7d8 != 5) {
@@ -1621,7 +1621,7 @@ void daE_PZ_c::executeDead() {
         mMoveMode++;
         break;
     case 1:
-        if ((int)mpModelMorf->getFrame() == 135) {
+        if (mpModelMorf->checkFrame(135.0f)) {
             dCam_getBody()->StartBlure(0x46, this, 0.8f, 1.2f);
         }
 
@@ -1705,7 +1705,7 @@ void daE_PZ_c::executeDead() {
         }
         break;
     case 11:
-        if ((int)mpModelMorf->getFrame() == 135) {
+        if (mpModelMorf->checkFrame(135.0f)) {
             dCam_getBody()->StartBlure(0x46, this, 0.8f, 1.2f);
         }
 
@@ -2033,7 +2033,8 @@ void daE_PZ_c::executeSummonsBullet() {
         spCC = current.pos - spC0;
 
         if (field_0x7d7 != 0 || mAcch.ChkGroundHit() || spCC.abs() < 2.0f) {
-            field_0x7d7++;
+            int steps = retailSteps(mStepTime);
+            field_0x7d7 += steps;
             if (fopAcM_SearchByID(parentActorID, &sp8C) && sp8C != NULL && fopAcM_SearchByID(sp8C->parentActorID, &sp88) && sp88 != NULL) {
                 if (((daE_PZ_c*)sp88)->field_0x841 != 0) {
                     field_0x7d7 = 1;
@@ -2050,7 +2051,7 @@ void daE_PZ_c::executeSummonsBullet() {
 
                     Z2GetAudioMgr()->seStart(Z2SE_EN_PZ_DKBB_SEED, &current.pos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                 } else if (field_0x7d7 < 0x1E) {
-                    if (field_0x7d7 != 1) {
+                    if (field_0x7d7 != 1 || steps == 0) {
                         break;
                     }
 
@@ -2084,7 +2085,7 @@ void daE_PZ_c::executeSummonsBullet() {
         spCC.y += 300.0f;
 
         if (field_0x7d7 < 8) {
-            field_0x7d7++;
+            field_0x7d7 += retailSteps(mStepTime);
             cLib_addCalcPos(&current.pos, spCC, 0.8f, 100.0f, 40.0f);
         }
 
@@ -2318,21 +2319,13 @@ int daE_PZ_c::execute() {
         return 1;
     }
 
-    if (field_0x7d0 != 0) {
-        field_0x7d0--;
-    }
+    field_0x7d0 = countDown(field_0x7d0);
 
-    if (field_0x7d1 != 0) {
-        field_0x7d1--;
-    }
+    field_0x7d1 = countDown(field_0x7d1);
 
-    if (field_0x7d2 != 0) {
-        field_0x7d2--;
-    }
+    field_0x7d2 = countDown(field_0x7d2);
 
-    if (field_0x7d3 != 0) {
-        field_0x7d3--;
-    }
+    field_0x7d3 = countDown(field_0x7d3);
 
     if (arg0 != 20 && arg0 != 21 && arg0 != 30 && arg0 != 40) {
         action();

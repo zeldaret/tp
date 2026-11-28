@@ -86,10 +86,10 @@ public:
     /* 0x7C4 */ f32 field_0x7c4;
     /* 0x7C8 */ f32 field_0x7c8;
     /* 0x7CC */ f32 field_0x7cc;
-    /* 0x7D0 */ u8 field_0x7d0;
-    /* 0x7D1 */ u8 field_0x7d1;
-    /* 0x7D2 */ u8 field_0x7d2;
-    /* 0x7D3 */ u8 field_0x7d3;
+    /* 0x7D0 */ f32 field_0x7d0;
+    /* 0x7D1 */ f32 field_0x7d1;
+    /* 0x7D2 */ f32 field_0x7d2;
+    /* 0x7D3 */ f32 field_0x7d3;
     /* 0x7D4 */ u8 arg0;
     /* 0x7D5 */ u8 arg1;
     /* 0x7D6 */ u8 bitSw;
@@ -121,6 +121,7 @@ public:
     /* 0xEC0 */ dCcU_AtInfo mAtInfo;
     /* 0xEE4 */ u8 mInitHIO;
     /* 0xEE5 */ u8 field_0xee5[0xEF8 - 0xEE5];
+    f32 mStepTime;
 };
 
 STATIC_ASSERT(sizeof(daE_PZ_c) == 0xEF8);
