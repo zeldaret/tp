@@ -132,6 +132,7 @@ private:
     /* 0xE1D */ u8 field_0xe1d;
     /* 0xE1E */ u8 swBit;
     /* 0xE1F */ u8 mSaveTable;
+    f32 mEventWaitTimer;
 };
 
 STATIC_ASSERT(sizeof(daNpc_GWolf_c) == 0xe20);

@@ -31,7 +31,7 @@ private:
     /* 0x598 */ dCcD_Stts mCcStts;
     /* 0x5D4 */ dCcD_Sph mCcSph;
     /* 0x70C */ u8 mActionMode;
-    /* 0x70E */ s16 mTimer;
+    /* 0x70E */ f32 mTimer;
     /* 0x710 */ u32 mEmtIds[3];
 };
 

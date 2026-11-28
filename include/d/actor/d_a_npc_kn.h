@@ -136,10 +136,10 @@ public:
     /* 0x0DD0 */ fpc_ProcID mMsgId;
     /* 0x0DD4 */ int mStaffId;
     /* 0x0DD8 */ int mCutType;
-    /* 0x0DDC */ int field_0xddc;
+    /* 0x0DDC */ f32 field_0xddc;
     /* 0x0DE0 */ int mTimerStart;
-    /* 0x0DE4 */ int mTimer;
-    /* 0x0DE8 */ int mBtpPauseTimer;
+    /* 0x0DE4 */ f32 mTimer;
+    /* 0x0DE8 */ f32 mBtpPauseTimer;
     /* 0x0DEC */ f32 field_0xdec;
     /* 0x0DF0 */ s16 mGroundAngle;
     /* 0x0DF2 */ s16 field_0xdf2;
@@ -449,13 +449,13 @@ private:
     /* 0x15CD */ u8 field_0x15cd;
     /* 0x15CE */ u8 field_0x15ce;
     /* 0x15CF */ u8 field_0x15cf;
-    /* 0x15D0 */ s16 field_0x15d0;
+    /* 0x15D0 */ f32 field_0x15d0;
     /* 0x15D4 */ int field_0x15d4[3];
     /* 0x15E0 */ daNpc_Kn_prtclMngr_c mParticleMngr[3];
     /* 0x16F4 */ cXyz field_0x16f4;
     /* 0x1700 */ cXyz field_0x1700;
     /* 0x170C */ u8 field_0x170c;
-    /* 0x170D */ u8 field_0x170d;
+    /* 0x170D */ f32 field_0x170d;
     /* 0x170E */ u8 field_0x170e;
     /* 0x170F */ u8 field_0x170f;
     /* 0x1710 */ s16 field_0x1710;
@@ -464,6 +464,7 @@ private:
     /* 0x1720 */ actionFunc mpActionFunc;
     /* 0x172C */ daNpcT_Path_c mPath;
     /* 0x1754 */ u8 field_0x1754;
+    f32 mSwordChargeAlpha;
 };
 
 STATIC_ASSERT(sizeof(daNpc_Kn_c) == 0x1758);

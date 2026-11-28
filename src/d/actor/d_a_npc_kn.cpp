@@ -863,6 +863,7 @@ void daNpc_Kn_c::reset() {
     field_0x16f4.set(1.0f, 1.0f, 1.0f);
     field_0x170d = 1;
     field_0x170e = 0;
+    mSwordChargeAlpha = 0.0f;
 
     field_0x15c0 = current.pos;
 
@@ -1983,6 +1984,7 @@ int daNpc_Kn_c::teach03_attackWait(void* param_0) {
 
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
             } else {
                 setAngle(fopAcM_searchPlayerAngleY(this));
@@ -2220,6 +2222,7 @@ int daNpc_Kn_c::teach04_finishWait(void* param_0) {
             mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
             mJntAnm.lookNone(0);
             speed.y = mpHIO->m.attack_disappear_speed_v;
+            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
             break;
         } else {
             if (countDownTimer() == 0) {
@@ -2300,6 +2303,7 @@ int daNpc_Kn_c::teach05_surpriseAttackWait(void* param_0) {
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
             } else {
                 setAngle(fopAcM_searchPlayerAngleY(this));
                 mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
@@ -2436,6 +2440,7 @@ int daNpc_Kn_c::teach06_superJumpWait(void* param_0) {
                 }
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
             } else if (cut_type == daPy_py_c::CUT_TYPE_LARGE_JUMP_INIT) {
                 fopAc_ac_c* aTgHitActor_p = mCylCc.GetTgHitAc();
@@ -2642,6 +2647,7 @@ int daNpc_Kn_c::teach06_superJumpWaitDivide(void* param_0) {
 
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1F);
             } else if (cut_type == daPy_py_c::CUT_TYPE_LARGE_JUMP_INIT) {
                 fopAc_ac_c* aTgHitActor_p = mCylCc.GetTgHitAc();
@@ -2721,7 +2727,7 @@ int daNpc_Kn_c::teach06_superJumpedDivide(void* param_0) {
     case 2:
         if (mMotionSeqMngr.getNo() == 19 || mMotionSeqMngr.getNo() == 15) {
             if (mMotionSeqMngr.getStepNo() <= 0) {
-                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                     setLandingPrtcl();
                 }
             }
@@ -2841,6 +2847,7 @@ int daNpc_Kn_c::teach07_superTurnAttackWait(void* param_0) {
 
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1F);
                 break;
             } else {
@@ -3021,6 +3028,7 @@ int daNpc_Kn_c::teach07_superTurnAttackWaitDivide(void* param_0) {
 
                 mJntAnm.lookNone(0);
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1F);
                 break;
             } else {
@@ -3069,7 +3077,7 @@ int daNpc_Kn_c::teach07_superTurnAttackedDivide(void* param_0) {
     case 2:
         if (mMotionSeqMngr.getNo() == 19 || mMotionSeqMngr.getNo() == 15) {
             if (mMotionSeqMngr.getStepNo() <= 0) {
-                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                     setLandingPrtcl();
                 }
             }
@@ -3434,9 +3442,10 @@ int daNpc_Kn_c::ECut_thirdSkillExplain(int i_idx) {
 
                 mDoMtx_stack_c::YrotS(home.angle.y);
                 mDoMtx_stack_c::multVec(&pos, &pos);
+                pos *= DELTA_TIME;
                 pos += current.pos;
                 setPos(pos);
-                setAngle(current.angle.y + local_98);
+                setAngle(current.angle.y + (s16)(local_98 * DELTA_TIME));
             }
         }
         break;
@@ -3542,7 +3551,7 @@ int daNpc_Kn_c::ECut_thirdSkillGet(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -3700,7 +3709,7 @@ int daNpc_Kn_c::ECut_fourthSkillExplain(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -3879,7 +3888,7 @@ int daNpc_Kn_c::ECut_fourthSkillGet(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4038,7 +4047,7 @@ int daNpc_Kn_c::ECut_fifthSkillExplain(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4102,7 +4111,7 @@ int daNpc_Kn_c::ECut_fifthSkillExplain(int i_idx) {
                 setAngle((s16) home.angle.y);
                 mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
                 mMotionSeqMngr.setNo(7, -1.0f, 1, 0);
-            } else if (mpModelMorf[0]->getFrame() >= 8.0f && mpModelMorf[0]->getFrame() < 9.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 8.0f && mpModelMorf[0]->getFrame() < 8.0f + DELTA_TIME) {
                 mpPodModel->getModelData()->getMaterialNodePointer(0)->getShape()->hide();
             }
         } else if (mMotionSeqMngr.getNo() == 7 && !mMotionSeqMngr.checkEntryNewMotion()) {
@@ -4213,7 +4222,7 @@ int daNpc_Kn_c::ECut_fifthSkillGet(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4366,7 +4375,7 @@ int daNpc_Kn_c::ECut_sixthSkillExplain(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4549,7 +4558,7 @@ int daNpc_Kn_c::ECut_sixthSkillGet(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 15) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4706,7 +4715,7 @@ int daNpc_Kn_c::ECut_seventhSkillExplain(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 0xF) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -4885,7 +4894,7 @@ int daNpc_Kn_c::ECut_seventhSkillGet(int i_idx) {
         if (mMotionSeqMngr.getNo() == 0x13 || mMotionSeqMngr.getNo() == 15) {
             if (mMotionSeqMngr.getStepNo() > 0) {
                 rt = 1;
-            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                 setLandingPrtcl();
             }
         }
@@ -5069,15 +5078,21 @@ void daNpc_Kn_c::setSwordChargePtcl() {
             emitter = dComIfGp_particle_getEmitter(field_0x15d4[0]);
             if (emitter != NULL) {
                 u8 temp_r3_3 = emitter->getGlobalAlpha();
-                if (temp_r3_3 > 17) {
+                if ((u8)ceilf(mSwordChargeAlpha) != temp_r3_3) {
+                    mSwordChargeAlpha = temp_r3_3;
+                }
+
+                if (mSwordChargeAlpha > 17.0f * DELTA_TIME) {
+                    mSwordChargeAlpha -= 17.0f * DELTA_TIME;
                     field_0x15d4[0] = dComIfGp_particle_set(field_0x15d4[0], ID_ZI_J_SWA_KIRARI_A, &current.pos, &tevStr);
 
                     emitter = dComIfGp_particle_getEmitter(field_0x15d4[0]);
                     if (emitter != NULL) {
                         emitter->setGlobalRTMatrix(mpModelMorf[0]->getModel()->getAnmMtx(0xd));
-                        emitter->setGlobalAlpha(temp_r3_3 - 17);
+                        emitter->setGlobalAlpha(ceilf(mSwordChargeAlpha));
                     }
                 } else {
+                    mSwordChargeAlpha = 0.0f;
                     emitter->setGlobalAlpha(0);
                 }
             }
@@ -5107,6 +5122,9 @@ void daNpc_Kn_c::calcSlip() {
 
             cLib_addCalcPos2(&pos, mTargetPos, 0.25f, 20.0f);
             pos -= current.pos;
+            if (DELTA_TIME > 0.0f) {
+                pos /= DELTA_TIME;
+            }
             speed.x = pos.x;
             speed.z = pos.z;
 
@@ -5124,7 +5142,9 @@ void daNpc_Kn_c::calcSlip() {
 
 void daNpc_Kn_c::calcSwordAttackMove(int param_0) {
     f32 temp_f31 = (daPy_getPlayerActorClass()->current.pos - current.pos).absXZ();
-    if (cLib_calcTimer<s16>(&field_0x15d0) == 1 && field_0x15bc == 0) {
+    f32 prevAttackStart = field_0x15d0;
+    field_0x15d0 = countDown(field_0x15d0);
+    if (prevAttackStart > 1.0f && field_0x15d0 <= 1.0f && field_0x15bc == 0) {
         if (temp_f31 < 250.0f) {
             mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
             mMotionSeqMngr.setNo(0x19, -1.0f, 1, 0);
@@ -5173,36 +5193,36 @@ void daNpc_Kn_c::setSe() {
             mSound.startCreatureVoiceLevel(Z2SE_KN_V_BREATH, -1);
             break;
         case 5:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_GUARD, -1);
             }
             break;
         case 7:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_DAMAGE_S, -1);
             }
             break;
         case 6:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_DAMAGE_M, -1);
             }
             break;
         case 16:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_DAMAGE_L, -1);
             }
             break;
         case 4:
-            if (mpModelMorf[0]->getFrame() >= 4.0f && mpModelMorf[0]->getFrame() < 5.0f) {
+            if (mpModelMorf[0]->getFrame() >= 4.0f && mpModelMorf[0]->getFrame() < 4.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_ATTACK, -1);
             }
             break;
         case 12:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 if (mActionMode == 7) {
                     mSound.startCreatureVoice(Z2SE_KN_V_BALL_READY, -1);
                 }
-            } else if (mpModelMorf[0]->getFrame() >= 27.0f && mpModelMorf[0]->getFrame() < 28.0f) {
+            } else if (mpModelMorf[0]->getFrame() >= 27.0f && mpModelMorf[0]->getFrame() < 27.0f + DELTA_TIME) {
                 if (mActionMode == 7) {
                     mSound.startCreatureVoice(Z2SE_KN_V_BALL_THROW, -1);
                 } else {
@@ -5211,22 +5231,22 @@ void daNpc_Kn_c::setSe() {
             }
             break;
         case 20:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_SOTOMOGIRI, -1);
             }
             break;
         case 28:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_KABUTOWARI, -1);
             }
             break;
         case 32:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_IAIGIRI, -1);
             }
             break;
         case 34:
-            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 2.0f) {
+            if (mpModelMorf[0]->getFrame() >= 1.0f && mpModelMorf[0]->getFrame() < 1.0f + DELTA_TIME) {
                 mSound.startCreatureVoice(Z2SE_KN_V_JUMP_ATTACK_L, -1);
             }
             break;

@@ -245,7 +245,7 @@ int daNpc_Kn_c::teach02_shieldReflectWait(void* param_0) {
         } else {
             if (parentActorID == fpcM_ERROR_PROCESS_ID_e || fpcM_SearchByID(parentActorID) == NULL) {
                 if (mMotionSeqMngr.getNo() == 0x19 && mMotionSeqMngr.getStepNo() == 0) {
-                    if (mpModelMorf[0]->getFrame() >= 2.0f && mpModelMorf[0]->getFrame() < 3.0f) {
+                    if (mpModelMorf[0]->getFrame() >= 2.0f && mpModelMorf[0]->getFrame() < 2.0f + DELTA_TIME) {
                         cXyz sp20(150.0f, 0.0f, 0.0f);
                         mDoMtx_stack_c::copy(mpModelMorf[0]->getModel()->getAnmMtx(0xD));
                         mDoMtx_stack_c::multVec(&sp20, &sp20);
@@ -258,7 +258,7 @@ int daNpc_Kn_c::teach02_shieldReflectWait(void* param_0) {
             } else {
                 fopAc_ac_c* parent_p;
                 if (fopAcM_SearchByID(parentActorID, &parent_p) && parent_p != NULL && fopAcM_GetName(parent_p) == fpcNm_KN_BULLET_e && ((daObjKnBullet_c*)parent_p)->getActionMode() == 0) {
-                    if (mpModelMorf[0]->getFrame() >= 34.0f && mpModelMorf[0]->getFrame() < 35.0f) {
+                    if (mpModelMorf[0]->getFrame() >= 34.0f && mpModelMorf[0]->getFrame() < 34.0f + DELTA_TIME) {
                         ((daObjKnBullet_c*)parent_p)->setActionMode(1);
                         parent_p->current.angle.y = mCurAngle.y;
                         parent_p->shape_angle.y = mCurAngle.y;

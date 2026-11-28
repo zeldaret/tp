@@ -164,6 +164,7 @@ int daNpc_Kn_c::teach01_swordAttackWait(void* param_0) {
                 setAngle(fopAcM_searchPlayerAngleY(this));
                 speedF = -mpHIO->m.attack_disappear_speed_h;
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
                 break;
             } else {
@@ -243,7 +244,7 @@ int daNpc_Kn_c::teach01_swordFinishWait(void* param_0) {
             }
         } else if (no == 0x13) {
             if (mMotionSeqMngr.getStepNo() == 0) {
-                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                     setLandingPrtcl();
                 }
             } else {
@@ -353,7 +354,7 @@ int daNpc_Kn_c::ctrlWarp() {
     }
     case 1:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
 
         if (field_0x170d < 15) {
             for (int i = 0; i < 7; i++) {
@@ -377,7 +378,7 @@ int daNpc_Kn_c::ctrlWarp() {
         break;
     case 2:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
         if (field_0x170d >= 5) {
             field_0x170d = 0;
             field_0x170c = 3;
@@ -387,7 +388,7 @@ int daNpc_Kn_c::ctrlWarp() {
         break;
     case 3:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
 
         if (field_0x170d < 6) {
             for (int i = 0; i < 3; i++) {
