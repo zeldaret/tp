@@ -567,7 +567,7 @@ void daE_PM_c::Ap_StartAction() {
             mTimer[0] = 40;
             mCreatureSound.startCreatureSound(Z2SE_EN_PM_FN_L, 0, -1);
             mCreatureSound.startCreatureSound(Z2SE_EN_PM_FN_R, 0, -1);
-        } else if (mTimer[0] == 1) {
+        } else if (reachedThisTick(mTimer[0], 1)) {
             mTargetHeadAngleX = 0;
             mMode++;
             mTimer[0] = 30;
@@ -631,7 +631,7 @@ void daE_PM_c::Ap_CreateAction() {
     case 1:
         mCreatureSound.startCreatureSoundLevel(Z2SE_EN_PM_TRUMPET, 0, -1);
 
-        if (mTimer[0] == 2 && mAnm == ANM_FOGBLOW_LP) {
+        if (reachedThisTick(mTimer[0], 2) && mAnm == ANM_FOGBLOW_LP) {
             vec2.set(500.0f, 150.0f, 0.0f);
             mCamCenter.set(-11239.0f, 1850.0f, 16932.0f);
             mCamCenterTarget = vec2;
@@ -644,7 +644,7 @@ void daE_PM_c::Ap_CreateAction() {
             mTimer[1] = 10;
             mPoint = dPath_GetPnt(mpPath, 0)->m_position;
             mDoorAction = 0;
-        } else if (mTimer[1] == 1) {
+        } else if (reachedThisTick(mTimer[1], 1)) {
             for (int i = 0; i < 2; i++) {
                 vec5.set(i * 100.0f + 500.0f, 150.0f, -(i * 100.0f));
                 cLib_offsetPos(&vec2, &current.pos, shape_angle.y, &vec5);
@@ -663,7 +663,7 @@ void daE_PM_c::Ap_CreateAction() {
     case 2:
         mCreatureSound.startCreatureSoundLevel(Z2SE_EN_PM_TRUMPET, 0, -1);
 
-        if (mTimer[0] == 1) {
+        if (reachedThisTick(mTimer[0], 1)) {
             vec3.set(-300.0f, 150.0f, 300.0f);
             vec2.set(-300.0f, 150.0f, 0.0f);
             vec4.set(200.0f, 0.0f, 0.0f);
@@ -674,7 +674,7 @@ void daE_PM_c::Ap_CreateAction() {
             SetStopCam(vec2, 300.0f, 50.0f, shape_angle.y);
             current.pos = vec4;
             mTimer[1] = 10;
-        } else if (mTimer[1] == 1) {
+        } else if (reachedThisTick(mTimer[1], 1)) {
             for (int i = 2; i < 4; i++) {
                 vec5.set(-500.0f - (i - 2) * 100.0f, 150.0f, -((i - 2) * 100.0f));
                 cLib_offsetPos(&vec2, &current.pos, shape_angle.y, &vec5);
@@ -1059,7 +1059,7 @@ void daE_PM_c::WaitAction() {
         mCreatureSound.startCreatureSoundLevel(0x7FFFF, 0, -1);
     }
 
-    if (mTimer[2] == 20) {
+    if (reachedThisTick(mTimer[2], 20)) {
         mAction = ACT_CREATE;
         mMode = 0;
     }
@@ -1118,7 +1118,7 @@ void daE_PM_c::EscapeAction() {
         mTargetSpeed = 13.0f;
         speedF = 10.0f;
         mMode++;
-        mTimer[0] = cM_rndF(50.0f) + 100.0f;
+        mTimer[0] = (s16)(cM_rndF(50.0f) + 100.0f);
         GroundCheck();
         break;
 
@@ -1130,7 +1130,7 @@ void daE_PM_c::EscapeAction() {
         }
 
         if (mTimer[0] == 0) {
-            mTimer[0] = cM_rndF(30.0f) + 30.0f;
+            mTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
             mMode++;
         }
 
@@ -1141,7 +1141,7 @@ void daE_PM_c::EscapeAction() {
         mTargetHeadAngleX = 0x4000;
 
         if (mTimer[0] == 0) {
-            mTimer[0] = cM_rndF(30.0f) + 30.0f;
+            mTimer[0] = (s16)(cM_rndF(30.0f) + 30.0f);
             mMode--;
         }
 
@@ -1183,7 +1183,7 @@ void daE_PM_c::EscapeAction() {
     cLib_addCalc2(&speedF, mTargetSpeed, 0.05f, 10.0f);
     field_0x6fa = 0x1000;
 
-    if (mTimer[2] == 20) {
+    if (reachedThisTick(mTimer[2], 20)) {
         mAction = ACT_CREATE;
         mMode = 0;
     }
@@ -1315,7 +1315,7 @@ void daE_PM_c::DemoBossStart2() {
         current.pos.y = 10000.0f;
         old.pos.y = current.pos.y;
         if (mTimer[0] < 150) {
-            mCamCenterTarget.y += 3.0f;
+            mCamCenterTarget.y += 3.0f * DELTA_TIME;
             if (mTimer[0] == 0) {
                 mDemoMode++;
                 current.pos.y = 2500.0f;
@@ -1460,7 +1460,7 @@ void daE_PM_c::DemoBossStart() {
         break;
 #endif
     case Mode0:
-        if (mTimer[0] == 100) {
+        if (reachedThisTick(mTimer[0], 100)) {
             vec1.set(0.0f, 50.0f, 300.0f);
             cLib_offsetPos(&mCamEyeTarget, &current.pos, shape_angle.y, &vec1);
         }
@@ -1888,7 +1888,7 @@ void daE_PM_c::BossWaitAction() {
     }
 
     mTargetAngleY = s_TargetAngle;
-    if (mTimer[2] == 20) {
+    if (reachedThisTick(mTimer[2], 20)) {
         mCcCyl.OffTgNoHitMark();
         mAction = ACT_CREATE;
         mMode = 0;
@@ -1912,12 +1912,12 @@ void daE_PM_c::BossDeathAction() {
             vec3.set(0.0f, 0.0f, mCamCenterTarget.absXZ(mCamEye) + 20.0f);
             vec2.set(mCamEye.x, current.pos.y, mCamEye.z);
             cLib_offsetPos(&mCamCenterTarget, &vec2, shape_angle.y + 0x8000, &vec3);
-            shape_angle.y += 0x40;
+            shape_angle.y += (s16)(0x40 * DELTA_TIME);
         }
 
         mTargetAngleY = shape_angle.y;
 
-        if (mpMorf->getFrame() == 195.0f && mAnm == ANM_END) {
+        if (mpMorf->checkFrame(195.0f) && mAnm == ANM_END) {
             current.pos.y += 30000.0f;
             old.pos = current.pos;
             gravity = 0.0f;
@@ -1941,7 +1941,7 @@ void daE_PM_c::BossDeathAction() {
         break;
 
     case 1:
-        shape_angle.y += 0x40;
+        shape_angle.y += (s16)(0x40 * DELTA_TIME);
         vec3.set(0.0f, 0.0f, mCamCenterTarget.absXZ(mCamEye) + 20.0f);
         vec2.set(mCamEye.x, mCamCenterTarget.y, mCamEye.z);
         cLib_offsetPos(&mCamCenterTarget, &vec2, shape_angle.y + 0x8000, &vec3);
@@ -1959,7 +1959,7 @@ void daE_PM_c::BossDeathAction() {
         break;
 
     case 2:
-        shape_angle.y += 0x40;
+        shape_angle.y += (s16)(0x40 * DELTA_TIME);
         vec3.set(0.0f, 0.0f, mCamCenterTarget.absXZ(mCamEye) + 20.0f);
         vec2.set(mCamEye.x, mCamCenterTarget.y, mCamEye.z);
         cLib_offsetPos(&mCamCenterTarget, &vec2, shape_angle.y + 0x8000, &vec3);
@@ -2067,10 +2067,7 @@ int daE_PM_c::Execute() {
     s_dis = current.pos.abs(*s_LinkPos);
 
     for (int i = 0; i < 4; i++) {
-        mTimer[i]--;
-        if (mTimer[i] < 0) {
-            mTimer[i] = 0;
-        }
+        mTimer[i] = countDown(mTimer[i]);
     }
 
     Yazirushi();
@@ -2400,7 +2397,7 @@ void daE_PM_c::CreateChk() {
 
         if (mPuppetID[i] == -1 && mTimer[2] == 0) {
             if (s_dis <= l_HIO.mEscapeRange) {
-                mTimer[2] = l_HIO.mCreateTimer * 0.5f;
+                mTimer[2] = (s16)(l_HIO.mCreateTimer * 0.5f);
             } else {
                 mTimer[2] = l_HIO.mCreateTimer;
             }
@@ -2500,10 +2497,7 @@ void daE_PM_c::At_Check() {
 }
 
 void daE_PM_c::ObjHit() {
-    mIFrameTimer--;
-    if (mIFrameTimer <= 0) {
-        mIFrameTimer = 0;
-    }
+    mIFrameTimer = countDown(mIFrameTimer);
 
     if (mIFrameTimer > 0) {
         mCcCyl.OffTgSetBit();
@@ -2563,9 +2557,9 @@ void daE_PM_c::ObjHit() {
 
 void daE_PM_c::EyeMove() {
     if (mEyeAnmTimer == 0) {
-        mEyeAnmTimer = cM_rndF(100.0f) + 30.0f;
+        mEyeAnmTimer = (u8)(cM_rndF(100.0f) + 30.0f);
     } else {
-        mEyeAnmTimer--;
+        mEyeAnmTimer = countDown(mEyeAnmTimer);
         if (mEyeAnmTimer <= 8) {
             mEyeAnmFrame = 8 - mEyeAnmTimer;
         } else {
