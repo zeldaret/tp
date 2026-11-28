@@ -9,6 +9,8 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_s_play.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 #include <cmath>
 
 #define ACTION_MODE_WAIT 0
@@ -614,9 +616,9 @@ void daE_DK_c::BodyDeathMove() {
     cLib_chaseF(&field_0x6ac, -2.0f, 0.2f);
     cLib_chaseF(&field_0x6b0, 0.0f, 0.2f);
 
-    field_0x670.x += field_0x6b0 * cM_ssin(field_0x68c);
-    field_0x670.y += field_0x6ac;
-    field_0x670.z += field_0x6b0 * cM_scos(field_0x68c);
+    field_0x670.x += field_0x6b0 * cM_ssin(field_0x68c) * DELTA_TIME;
+    field_0x670.y += field_0x6ac * DELTA_TIME;
+    field_0x670.z += field_0x6b0 * cM_scos(field_0x68c) * DELTA_TIME;
 
     dBgS_GndChk gndChk;
 
@@ -686,8 +688,8 @@ void daE_DK_c::executeDeath() {
     case 2: {
         setBodyDeadEffect();
 
-        shape_angle.y += field_0x68e;
-        shape_angle.x += field_0x68e;
+        shape_angle.y += dtStepS(field_0x68e);
+        shape_angle.x += dtStepS(field_0x68e);
 
         if (mObjAcch.ChkGroundHit()) {
             cLib_chaseAngleS(&field_0x68e, 0, 0x40);
@@ -718,8 +720,8 @@ void daE_DK_c::executeDeath() {
         setBodyDeadEffect();
 
         if (field_0x69c != 0) {
-            shape_angle.y += field_0x68e;
-            shape_angle.x += field_0x68e;
+            shape_angle.y += dtStepS(field_0x68e);
+            shape_angle.x += dtStepS(field_0x68e);
 
             if (mObjAcch.ChkGroundHit()) {
                 cLib_chaseAngleS(&field_0x68e, 0, 0x40);
@@ -730,7 +732,7 @@ void daE_DK_c::executeDeath() {
             cLib_chaseF(&speed.y, -2.0f + nREG_F(8), 0.2f);
             cLib_chaseF(&speedF, 0.0f, 0.2f);
 
-            if (field_0x69c == 1) {
+            if (reachedThisTick(field_0x69c, 1.0f)) {
                 itemPos.set(current.pos.x, current.pos.y + 90.0f, current.pos.z);
 
                 fopAcM_createItem(&itemPos, 0, -1, -1, 0, NULL, 0);
@@ -891,15 +893,9 @@ void daE_DK_c::cc_set() {
 }
 
 int daE_DK_c::execute() {
-    if (field_0x698 != 0) {
-        field_0x698--;
-    }
-    if (field_0x69c != 0) {
-        field_0x69c--;
-    }
-    if (field_0x694) {
-        field_0x694--;
-    }
+    field_0x698 = countDown(field_0x698);
+    field_0x69c = countDown(field_0x69c);
+    field_0x694 = countDown(field_0x694);
 
     action();
     mtx_set();

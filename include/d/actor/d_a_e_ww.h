@@ -87,14 +87,14 @@ private:
     /* 0x6D0 */ int field_0x6d0;
     /* 0x6D4 */ int field_0x6d4[10]; // Existing wolf ?
     /* 0x6FC */ int field_0x6fc[10];
-    /* 0x724 */ u16 field_0x724; // Linked with getting damage to link
-    /* 0x728 */ int field_0x728;
-    /* 0x72C */ int field_0x72c;
-    /* 0x730 */ int field_0x730;
-    /* 0x734 */ int field_0x734; // Attack interval ?
-    /* 0x738 */ int field_0x738;
-    /* 0x73C */ int field_0x73c;
-    /* 0x740 */ int field_0x740;
+    /* 0x724 */ f32 field_0x724; // Linked with getting damage to link
+    /* 0x728 */ f32 field_0x728;
+    /* 0x72C */ f32 field_0x72c;
+    /* 0x730 */ f32 field_0x730;
+    /* 0x734 */ f32 field_0x734; // Attack interval ?
+    /* 0x738 */ f32 field_0x738;
+    /* 0x73C */ f32 field_0x73c;
+    /* 0x740 */ f32 field_0x740;
     /* 0x744 */ int field_0x744[2];
     /* 0x74C */ int field_0x74c;
     /* 0x750 */ s16 field_0x750[3];

@@ -11,6 +11,7 @@
 #include "d/d_cc_uty.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "delta_time.h"
 #include <cstring>
 
 enum E_ww_RES_File_ID {
@@ -835,7 +836,7 @@ void daE_WW_c::executeWait() {
             return;
         }
 
-        field_0x734 = l_HIO.attack_interval + cM_rndFX(30.0f);
+        field_0x734 = (int)(l_HIO.attack_interval + cM_rndFX(30.0f));
         setBck(BCK_WW_WAIT, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);
         setActionMode(ACTION_CHASE, ACTION_MODE_10);
         break;
@@ -868,6 +869,7 @@ int daE_WW_c::calcJumpSpeed() {
     }
 
     gravity = -3.0f + nREG_F(9);
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
     return var_r29; // Jump speed ?
 }
 
@@ -1105,7 +1107,7 @@ void daE_WW_c::executeChase() {
         setBck(BCK_WW_RUN, J3DFrameCtrl::EMode_LOOP, 3.0f, l_HIO.run_anm);
         mActionMode = ACTION_MODE_1;
         speedF = l_HIO.run_speed;
-        field_0x734 = l_HIO.attack_interval + cM_rndFX(30.0f);
+        field_0x734 = (int)(l_HIO.attack_interval + cM_rndFX(30.0f));
         field_0x728 = 150;
         // fallthrough
     case ACTION_MODE_1: {
@@ -1464,7 +1466,7 @@ void daE_WW_c::executeMoveOut() {
     switch (mActionMode) {
         case ACTION_MODE_0:
             field_0x728 = 30;
-            field_0x734 = l_HIO.attack_interval + cM_rndFX(30.0f);
+            field_0x734 = (int)(l_HIO.attack_interval + cM_rndFX(30.0f));
             // fallthrough
         case ACTION_MODE_10: {
             f32 fVar1 = sp3c.absXZ(current.pos);
@@ -1945,37 +1947,21 @@ void daE_WW_c::cc_set() {
 }
 
 int daE_WW_c::execute() {
-    if (field_0x728 != 0) {
-        field_0x728--;
-    }
+    field_0x728 = countDown(field_0x728);
 
-    if (field_0x72c != 0) {
-        field_0x72c--;
-    }
+    field_0x72c = countDown(field_0x72c);
 
-    if (field_0x724 != 0) {
-        field_0x724--;
-    }
+    field_0x724 = countDown(field_0x724);
 
-    if (field_0x730 != 0) {
-        field_0x730--;
-    }
+    field_0x730 = countDown(field_0x730);
 
-    if (field_0x734 != 0) {
-        field_0x734--;
-    }
+    field_0x734 = countDown(field_0x734);
 
-    if (field_0x738 != 0) {
-        field_0x738--;
-    }
+    field_0x738 = countDown(field_0x738);
 
-    if (field_0x73c != 0) {
-        field_0x73c--;
-    }
+    field_0x73c = countDown(field_0x73c);
 
-    if (field_0x740 != 0) {
-        field_0x740--;
-    }
+    field_0x740 = countDown(field_0x740);
 
     for (int i = 0; i++ != 0;) {
         if (field_0x744[i] != 0) {
