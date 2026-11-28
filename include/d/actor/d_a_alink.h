@@ -1607,6 +1607,7 @@ public:
     bool checkZeroSpeedF() const;
     void setNormalSpeedF(f32 i_speed, f32 i_deceleration);
     f32 getStickAngleDistanceRate();
+    s16 getFrameAgoStickAngle();
     void setSpeedAndAngleNormal();
     void setSpeedAndAngleAtn();
     int checkRequestTalkActor(dAttList_c* i_attList, fopAc_ac_c* i_actor);
@@ -4361,6 +4362,13 @@ public:
     f32 mDashDurationF;
     f32 mDashCooldownF;
     f32 mStickSpinTimerF;
+    f32 mFrameAccum;
+    bool mFrameStep;
+    s16 mStickAngleHistory[8];
+    u8 mStickAngleHistoryIdx;
+    f32 mFrontWallHoldF;
+    f32 mCutDashHoldF;
+    f32 mDkCaught2TimerF;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

@@ -470,6 +470,7 @@ BOOL daAlink_c::checkDamageAction() {
             setUpperAnimeBase(getMainBckData(ANM_HORSE_WAIT_D_B)->m_underID);
             setFacePriAnime(ANM_HORSE_WAIT_D_B);
             field_0x30f6 = mpHIO->mDamage.mDamCaught.m.mGrabDuration;
+            mDkCaught2TimerF = field_0x30f6;
             field_0x2f96 = 1;
             field_0x2f97 = 6;
             onNoResetFlg1(FLG1_UNK_100000);
