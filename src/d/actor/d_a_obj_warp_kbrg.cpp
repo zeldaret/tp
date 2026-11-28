@@ -290,7 +290,7 @@ void daObjWarpKBrg_c::event_proc_call() {
     attention_info.flags = 0;
 
     if (field_0x69b != 0) {
-        field_0x69b--;
+        field_0x69b = countDown(field_0x69b);
     }
 
     (this->*l_func[mAction])();
@@ -460,7 +460,7 @@ void daObjWarpKBrg_c::demoProc() {
             if (timer_p == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *timer_p;
+                mTimer = (u8)*timer_p;
             }
             break;
         }
@@ -524,7 +524,8 @@ void daObjWarpKBrg_c::demoProc() {
     csXyz effrot;
     switch (act_idx) {
     case 0:
-        if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        mTimer = countDown(mTimer);
+        if (mTimer == 0) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -570,7 +571,8 @@ void daObjWarpKBrg_c::demoProc() {
         endDstEffect();
         break;
     case 5:
-        if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        mTimer = countDown(mTimer);
+        if (mTimer == 0) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         followDstEffect();
