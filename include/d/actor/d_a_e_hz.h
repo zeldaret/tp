@@ -93,14 +93,14 @@ private:
     /* 0x6C8 */ s32 mMode;  // That's just a guess. Might need a better name for it's usage
     /* 0x6CC */ s32 field_0x6cc;
     /* 0x6D0 */ u32 mShadowKey;
-    /* 0x6D4 */ s16 mDamageDeathTimer;
-    /* 0x6D6 */ s16 mWaitTimer;
-    /* 0x6D8 */ s16 mPiyoriTimer;
-    /* 0x6DA */ s16 mAttackStartTimer;
-    /* 0x6DC */ s16 mRetentionBeforeStretchTimer;
-    /* 0x6DE */ s16 mAttackCooldownTimer;
-    /* 0x6E0 */ s16 mCameraOffTimer;
-    /* 0x6E2 */ s16 mCameraOnTimer;
+    /* 0x6D4 */ f32 mDamageDeathTimer;
+    /* 0x6D6 */ f32 mWaitTimer;
+    /* 0x6D8 */ f32 mPiyoriTimer;
+    /* 0x6DA */ f32 mAttackStartTimer;
+    /* 0x6DC */ f32 mRetentionBeforeStretchTimer;
+    /* 0x6DE */ f32 mAttackCooldownTimer;
+    /* 0x6E0 */ f32 mCameraOffTimer;
+    /* 0x6E2 */ f32 mCameraOnTimer;
     /* 0x6E4 */ u8 field_0x6e4;
     /* 0x6E5 */ u8 mSetModelAnmMtx;
     /* 0x6E6 */ u8 field_0x6E6;

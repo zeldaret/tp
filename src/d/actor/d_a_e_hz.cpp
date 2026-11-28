@@ -268,7 +268,7 @@ bool daE_HZ_c::checkAttackStart() {
             if (mAttackStartTimer == 0) {
                 mMode = 2;
                 current.pos.y += 2.0f;
-                mAttackStartTimer = cM_rndF(10.0f) + 20.0f;
+                mAttackStartTimer = (int)(cM_rndF(10.0f) + 20.0f);
             }
             return false;
         }
@@ -567,7 +567,7 @@ void daE_HZ_c::executeHide() {
                 mMode = 4;
             } else {
                 mMode = 5;
-                mRetentionBeforeStretchTimer = l_HIO.retention_time_before_stretch;
+                mRetentionBeforeStretchTimer = (s16)l_HIO.retention_time_before_stretch;
             }
             shape_angle.y = (s16)(mPlayerAngleY + 0x2000) & 0xC000;
             break;
@@ -584,14 +584,14 @@ void daE_HZ_c::executeHide() {
         } else {
             mReadyNewAction = true;
             mMode = 5;
-            mRetentionBeforeStretchTimer = l_HIO.retention_time_before_stretch;
+            mRetentionBeforeStretchTimer = (s16)l_HIO.retention_time_before_stretch;
         }
         break;
 
     case 5:
         cLib_chaseF(&current.pos.y, home.pos.y + 50.0f, 10.0f);
 
-        if (mRetentionBeforeStretchTimer == 2) {
+        if (reachedThisTick(mRetentionBeforeStretchTimer, 2)) {
             if (mReadyNewAction) {
                 cXyz position(current.pos.x, daPy_getPlayerActorClass()->current.pos.y,
                               current.pos.z);
@@ -601,12 +601,12 @@ void daE_HZ_c::executeHide() {
                 dComIfGp_event_reset();
                 mReadyNewAction = false;
             }
-        } else if (mRetentionBeforeStretchTimer == 1) {
+        } else if (reachedThisTick(mRetentionBeforeStretchTimer, 1)) {
             mSetModelAnmMtx = false;
 
             if (field_0x6e9 & 1) {
                 daPy_getPlayerActorClass()->setThrowDamage(shape_angle.y, 35.0f, 73.0f, 1, 0, 0);
-                mCameraOnTimer = l_HIO.camera_on_timer + 1.0f;
+                mCameraOnTimer = (s16)(l_HIO.camera_on_timer + 1.0f);
             } else if (field_0x6e9 & 2) {
                 if (mpCarryActor != NULL) {
                     fopAcM_SetSpeedF(mpCarryActor, 35.0f);
@@ -687,7 +687,7 @@ void daE_HZ_c::executeAttack() {
     if (!daPy_getPlayerActorClass()->checkThrowDamage() &&
         dCam_getBody()->GetForceLockOnActor() == this && mCameraOffTimer == 0)
     {
-        mCameraOffTimer = l_HIO.camera_off_timer + 1.0f;
+        mCameraOffTimer = (s16)(l_HIO.camera_off_timer + 1.0f);
     }
 }
 
@@ -1014,7 +1014,7 @@ void daE_HZ_c::executeWind() {
             speed.y = 20.0f;
         } else if (mObjAcch.ChkGroundHit()) {
             setTgSetBit(1);
-            mPiyoriTimer = l_HIO.piyori_time;
+            mPiyoriTimer = (s16)l_HIO.piyori_time;
             setBck(0xE, 0, 0.0f, 1.0f);
             mSound.startCreatureVoice(Z2SE_EN_HZ_V_LANDING, -1);
             mSound.startCreatureSound(Z2SE_EN_HZ_LANDING, 0, -1);
@@ -1306,8 +1306,8 @@ void daE_HZ_c::executeWindChance() {
             speed.y = 20.0f;
         }
 
-        shape_angle.y -= field_0x6b2;
-        ANGLE_ADD(field_0x6b4, 0x1000);
+        shape_angle.y -= (s16)(field_0x6b2 * DELTA_TIME);
+        ANGLE_ADD(field_0x6b4, 0x1000 * DELTA_TIME);
         shape_angle.x = (s16)(cM_scos(field_0x6b4) * 6144.0f);
         break;
         
@@ -1317,13 +1317,13 @@ void daE_HZ_c::executeWindChance() {
     case 2:
         cLib_chaseAngleS(&field_0x6b2, 0, 0x100);
         cLib_chaseAngleS(&field_0x6b6, 0, 0x200);
-        shape_angle.y -= field_0x6b2;
-        ANGLE_ADD(field_0x6b4, 0x1000);
+        shape_angle.y -= (s16)(field_0x6b2 * DELTA_TIME);
+        ANGLE_ADD(field_0x6b4, 0x1000 * DELTA_TIME);
         shape_angle.x = (s16)(field_0x6b6 * cM_scos(field_0x6b4));
         
         if (mWaitTimer == 0) {
             if (mPiyoriTimer != 0) {
-                S16_ADD(mPiyoriTimer, 20);
+                mPiyoriTimer += 20;
             }
 
             setActionMode(ACTION_CHANCE);
@@ -1795,27 +1795,15 @@ int daE_HZ_c::execute() {
         return 1;
     }
 
-    if (mWaitTimer != 0) {
-        mWaitTimer--;
-    }
-    if (mDamageDeathTimer != 0) {
-        mDamageDeathTimer--;
-    }
-    if (mPiyoriTimer != 0) {
-        mPiyoriTimer--;
-    }
-    if (mAttackStartTimer != 0) {
-        mAttackStartTimer--;
-    }
-    if (mRetentionBeforeStretchTimer != 0) {
-        mRetentionBeforeStretchTimer--;
-    }
-    if (mAttackCooldownTimer != 0) {
-        mAttackCooldownTimer--;
-    }
+    mWaitTimer = countDown(mWaitTimer);
+    mDamageDeathTimer = countDown(mDamageDeathTimer);
+    mPiyoriTimer = countDown(mPiyoriTimer);
+    mAttackStartTimer = countDown(mAttackStartTimer);
+    mRetentionBeforeStretchTimer = countDown(mRetentionBeforeStretchTimer);
+    mAttackCooldownTimer = countDown(mAttackCooldownTimer);
 
     if (mCameraOffTimer != 0) {
-        mCameraOffTimer--;
+        mCameraOffTimer = countDown(mCameraOffTimer);
         if (mCameraOffTimer == 0) {
             if (dCam_getBody()->GetForceLockOnActor() == this) {
                 dCam_getBody()->ForceLockOff(this);
@@ -1830,7 +1818,7 @@ int daE_HZ_c::execute() {
     }
 
     if (mCameraOnTimer != 0) {
-        mCameraOnTimer--;
+        mCameraOnTimer = countDown(mCameraOnTimer);
         if (mCameraOnTimer == 0) {
             if (dCam_getBody()->GetForceLockOnActor() != this) {
                 dCam_getBody()->ForceLockOn(this);
