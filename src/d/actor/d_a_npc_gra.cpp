@@ -2153,7 +2153,7 @@ BOOL daNpc_grA_c::ECut_talkSpa(int i_staffID) {
             break;
         case 2:
             if (daNpcF_chkEvtBit(6) && daNpcF_chkEvtBit(0x3e) == FALSE) {
-                mEventTimer = 0x3c;
+                mEventTimer = DELTA_TIME > 0.0f ? (int)(0x3c / DELTA_TIME + 0.5f) : 0x3c;
                 setLookMode(2);
             } else {
                 mEventTimer = 0;
@@ -2171,7 +2171,7 @@ BOOL daNpc_grA_c::ECut_talkSpa(int i_staffID) {
         }
         break;
     case 2:
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r30 = TRUE;
             setLookMode(5);
         }
@@ -2231,7 +2231,7 @@ BOOL daNpc_grA_c::ECut_grDSRoll(int i_staffID) {
             break;
         case 0x50:
             setLookMode(2);
-            mEventTimer = mpHIO->m.mBowTimer;
+            mEventTimer = mpHIO->m.mBowTimer > 0 && DELTA_TIME > 0.0f ? (int)(mpHIO->m.mBowTimer / DELTA_TIME + 0.5f) : mpHIO->m.mBowTimer;
             break;
         case 0x2d:
             break;
@@ -2333,7 +2333,7 @@ BOOL daNpc_grA_c::ECut_grDSRoll(int i_staffID) {
                 setMotion(0, -1.0f, 0);
             }
         }
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (mMotion == 0x15) {
                 if (field_0x14D8 == 0x16 && fopAcM_searchPlayerAngleY(this) == mCurAngle.y) {
                     r28 = 1;
@@ -2609,7 +2609,7 @@ BOOL daNpc_grA_c::ECut_noneLook(int i_staffID) {
             field_0x1690 = 1;
             break;
         case 0xa:
-            mEventTimer = 0x41;
+            mEventTimer = DELTA_TIME > 0.0f ? (int)(0x41 / DELTA_TIME + 0.5f) : 0x41;
             setLookMode(7);
             break;
         case 0x14:
@@ -2623,13 +2623,13 @@ BOOL daNpc_grA_c::ECut_noneLook(int i_staffID) {
         r30 = 1;
         break;
     case 0xa:
-        if (cLib_calcTimer(&mEventTimer) != 0) {
-            if (mEventTimer == 0xf) {
+        if (DELTA_TIME > 0.0f && cLib_calcTimer(&mEventTimer) != 0) {
+            if (mEventTimer == (int)(0xf / DELTA_TIME + 0.5f)) {
                 setLookMode(0);
                 r30 = 1;
                 break;
             }
-            if (mEventTimer == 0x28) {
+            if (mEventTimer == (int)(0x28 / DELTA_TIME + 0.5f)) {
                 setLookMode(8);
             }
         }
@@ -2791,7 +2791,7 @@ BOOL daNpc_grA_c::ECut_carrySpaWater(int i_staffID) {
         case 0x3c: 
             field_0x14D4 = 0.0f;
             mAnm_p->setPlaySpeed(field_0x14D4);
-            mEventTimer = 0x12c;
+            mEventTimer = DELTA_TIME > 0.0f ? (int)(0x12c / DELTA_TIME + 0.5f) : 0x12c;
             break;
         case 0x41:
             mHide = 1;
@@ -2804,7 +2804,7 @@ BOOL daNpc_grA_c::ECut_carrySpaWater(int i_staffID) {
             mHide = 0;
             field_0xDD4.reverse();
             field_0xDD4.setNextIdx();
-            mEventTimer = 0x118;
+            mEventTimer = DELTA_TIME > 0.0f ? (int)(0x118 / DELTA_TIME + 0.5f) : 0x118;
             mCreature.startCreatureVoice(Z2SE_GRA_V_ROLLING_RETURN, -1);
             break;
         case 0x50: {
@@ -2904,7 +2904,7 @@ BOOL daNpc_grA_c::ECut_carrySpaWater(int i_staffID) {
             mAnm_p->setPlaySpeed(field_0x14D4);
             speedF = field_0x14D4 * 10.0f;
         }
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r28 = 1;
         }
         break;
@@ -3041,7 +3041,7 @@ BOOL daNpc_grA_c::ECut_rollRockCrash(int i_staffID) {
         case 0x3c: {
             dComIfGp_getVibration().StartShock(8, 0xf, cXyz(0.0f, 1.0f, 0.0f));
             speedF = 0.0f;
-            mEventTimer = 0x2d;
+            mEventTimer = DELTA_TIME > 0.0f ? (int)(0x2d / DELTA_TIME + 0.5f) : 0x2d;
         } break;
         case 0x32:
             break;
@@ -3113,7 +3113,7 @@ BOOL daNpc_grA_c::ECut_rollRockCrash(int i_staffID) {
     case 0x3c:
         cLib_addCalc2(&field_0x14D4, 5.0f, 0.1f, 0.1f);
         mAnm_p->setPlaySpeed(field_0x14D4);
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r28 = 1;
         }
         break;
@@ -3475,12 +3475,12 @@ BOOL daNpc_grA_c::waitKickOut(void*) {
                                         mpHIO->m.mWalkingRotationSpeed);
                     setAngle(current.angle.y);
                 }
-            } else if (cLib_calcTimer(&field_0x1694) == 0) {
+            } else if ((field_0x1694 = countDown(field_0x1694)) == 0) {
                 setExpression(0x17, -1.0f);
                 setMotion(1, -1.0f, 0);
-            } else if (field_0x1694 == 0x78) {
+            } else if (reachedThisTick(field_0x1694, 0x78)) {
                 setLookMode(8);
-            } else if (field_0x1694 == 0x3c) {
+            } else if (reachedThisTick(field_0x1694, 0x3c)) {
                 setLookMode(0);
             }
         }

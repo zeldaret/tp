@@ -2027,10 +2027,10 @@ int daNpc_Grz_c::doWaitCut(int i_staffId) {
     }
 
     if (dComIfGp_getEventManager().getIsAddvance(i_staffId)) {
-        mEventTimer = timer;
+        mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
     }
 
-    if (cLib_calcTimer(&mEventTimer) == 0) {
+    if ((DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
         rv = 1;
     }
 
@@ -2044,7 +2044,8 @@ int daNpc_Grz_c::doRebirthCut(int i_staffId) {
         mTimer = mpHIO->m.color_time;
     }
 
-    if (cLib_calcTimer(&mTimer) == 0) {
+    mTimer = countDown(mTimer);
+    if (mTimer == 0) {
         mColor.r = 0;
         mColor.g = 0;
         mColor.b = 0;
@@ -2169,7 +2170,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                 setMotion(MOT_WALK_A, -1.0f, 0);
                 setExpression(EXPR_NONE, -1.0f);
                 speedF = mpHIO->m.walk_speed;
-                mEventTimer = timer;
+                mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
                 break;
 
             case 21:
@@ -2180,7 +2181,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                 current.pos = sp30;
                 old.pos = current.pos;
                 mHide = true;
-                mEventTimer = timer;
+                mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
                 break;
         }
     }
@@ -2225,7 +2226,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                     mEventTimer = 0;
                 }
 
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     speedF = 0.0f;
                 }
             } else {
@@ -2235,7 +2236,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
             break;
 
         case 21:
-            if ((mEventTimer != 0 || eventManager->getIsAddvance(i_staffId)) && cLib_calcTimer(&mEventTimer) == 0) {
+            if ((mEventTimer != 0 || eventManager->getIsAddvance(i_staffId)) && (DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mDoAud_seStart(Z2SE_GRZ_DOOR_CL, NULL, 0, 0);
                 dComIfGp_getVibration().StartShock(7, 15, cXyz(0.0f, 1.0f, 0.0f));
             }
@@ -2320,7 +2321,7 @@ int daNpc_Grz_c::doStoneSmashCut(int i_staffId) {
 
     switch (prm) {
         case 0:
-            if (mAnm_p->getFrame() == mAnm_p->getStartFrame()) {
+            if (mAnm_p->getFrame() == mAnm_p->getStartFrame() || mAnm_p->isLoop()) {
                 field_0x1a9c++;
             }
 
@@ -2337,21 +2338,19 @@ int daNpc_Grz_c::doStoneSmashCut(int i_staffId) {
             }
 
             if (mAnm == ANM_PUNCHING) {
-                f32 frame = mAnm_p->getFrame();
-                if ((frame >= 10.0f && frame < 11.0f) || (frame >= 28.0f && frame < 29.0f)) {
+                if (mAnm_p->checkFrame(10.0f) || mAnm_p->checkFrame(28.0f)) {
                     mSound.startCreatureVoice(Z2SE_GRZ_V_BREAK, -1);
                 }
             }
             break;
         
         case 10:
-            if (mAnm_p->getFrame() == mAnm_p->getStartFrame()) {
+            if (mAnm_p->getFrame() == mAnm_p->getStartFrame() || mAnm_p->isLoop()) {
                 rv = 1;
             }
 
             if (mAnm == ANM_PUNCHING) {
-                f32 frame = mAnm_p->getFrame();
-                if ((frame >= 10.0f && frame < 11.0f) || (frame >= 28.0f && frame < 29.0f)) {
+                if (mAnm_p->checkFrame(10.0f) || mAnm_p->checkFrame(28.0f)) {
                     mSound.startCreatureVoice(Z2SE_GRZ_V_BREAK, -1);
                 }
             }
@@ -2367,7 +2366,7 @@ int daNpc_Grz_c::doStoneSmashCut(int i_staffId) {
         case 30:
             if (mMotionPhase > 0) {
                 rv = 1;
-            } else if (mAnm_p->getFrame() == 35.0f) {
+            } else if (mAnm_p->checkFrame(35.0f)) {
                 dComIfGp_getVibration().StartShock(8, 15, cXyz(0.0f, 1.0f, 0.0f));
                 daObjGrzRock_c* rock_p = (daObjGrzRock_c*)mActorMngrs[3].getActorP();
                 if (rock_p != NULL) {
