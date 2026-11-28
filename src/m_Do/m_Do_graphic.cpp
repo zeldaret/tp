@@ -484,7 +484,7 @@ void mDoGph_gInf_c::calcFade() {
         if (!cr::interp::isReplayDraw())
 #endif
         {
-            mFadeRate += mFadeSpeed;
+            mFadeRate += mFadeSpeed * drawDelta();
 
             if (mFadeRate < 0.0f) {
                 mFadeRate = 0.0f;
