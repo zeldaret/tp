@@ -259,6 +259,8 @@ protected:
     /* 0xA44 */ cBgS_GndChk mGndChk;
     /* 0xA80 */ dBgS_GndChk field_0xa80;
     /* 0xAD4 */ dBgS_LinChk field_0xad4;
+    f32 mRetailFrameTime;
+    bool mRetailFrame;
 
 public:
     struct daNpcF_anmPlayData {
@@ -387,6 +389,8 @@ public:
         return chkActorInTalkArea(daPy_getPlayerActorClass(), i_actor);
     }
     BOOL checkHide() { return mHide || (mTwilight && !dComIfGs_wolfeye_effect_check()); }
+    bool retailFrame() const { return mRetailFrame; }
+    void calcRetailFrame() { mRetailFrame = retailSteps(mRetailFrameTime) > 0; }
     void setIntDemander(fopAc_ac_c* i_actor) { field_0x824.entry(i_actor); }
     void setIntFlowNodeNo(s32 i_flowNodeNo) { mFlowNodeNo = i_flowNodeNo; }
     void setCutType(int i_cutType) { mCutType = i_cutType; }

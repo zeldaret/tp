@@ -320,7 +320,7 @@ void daNpcT_MatAnm_c::calc(J3DMaterial* i_material) const {
             }
 
             if (mMorfFrm != 0) {
-                f32 tmp8 = 1.0f / (mMorfFrm + 1);
+                f32 tmp8 = dtEase(1.0f / (mMorfFrm + 1));
 
                 curr_mtx_info->mTranslationX =
                     field_0xF4 * (1.0f - tmp8) + curr_mtx_info->mTranslationX * tmp8;
@@ -965,7 +965,7 @@ void daNpcT_JntAnm_c::setParam(fopAc_ac_c* i_actor, J3DModel* i_model, cXyz* i_e
         break;
     case LOOK_MODE_7:
     case LOOK_MODE_8: {
-        if (cLib_calcTimer(&mTimer) == 0) {
+        if ((static_cast<daNpcT_c*>(i_actor)->retailFrame() ? cLib_calcTimer(&mTimer) : mTimer) == 0) {
             field_0x13c ^= 1;
             mTimer = getTime();
         }
@@ -1390,6 +1390,7 @@ void daNpcT_c::deleteRes(s8 const* i_resNoList, char const** i_resNameList) {
 }
 
 int daNpcT_c::execute() {
+    calcRetailFrame();
     BOOL procResult = FALSE;
 
     setParam();
@@ -1620,7 +1621,7 @@ void daNpcT_c::playAllAnm() {
                 }
             }
 
-            if (cLib_calcTimer(&mBtpPauseTimer) != 0) {
+            if ((mRetailFrame ? cLib_calcTimer(&mBtpPauseTimer) : mBtpPauseTimer) != 0) {
                 mBtpAnm.setPlaySpeed(0.0f);
             }
 
@@ -1841,7 +1842,7 @@ int daNpcT_c::ctrlMsgAnm(int* o_faceAnmAttr_p, int* o_anmAttr_p, fopAc_ac_c* i_t
         }
     }
 
-    if (param_3 == 0) {
+    if (param_3 == 0 && mRetailFrame) {
         cLib_calcTimer(&field_0xdb4);
     }
 
@@ -2460,7 +2461,7 @@ BOOL daNpcT_c::turn(s16 i_angle, int i_count, int i_direction) {
     }
 
     s16 turn = angle_diff * cM_ssin((s16)mTurnAmount);
-    ANGLE_ADD(mTurnAmount, 0x4000 / mTurnCount);
+    ANGLE_ADD(mTurnAmount, dtStepS(0x4000 / mTurnCount));
 
     if ((u16)mTurnAmount < 0x4000) {
         mCurAngle.y = mStartAngle + turn;
@@ -2674,7 +2675,7 @@ void daNpcT_c::setHitodamaPrtcl() {
     field_0xe00.y = cM_ssin(field_0xe18) * 4.0f;
     field_0xe00.z = field_0xe00.x * -cM_ssin(shape_angle.y);
     field_0xe00.x = field_0xe00.x * cM_scos(shape_angle.y);
-    ANGLE_ADD(field_0xe1a, 0x400);
+    ANGLE_ADD(field_0xe1a, dtStepS(0x400));
 
     pos.x = eyePos.x + field_0xe00.x + field_0xe0c.x;
     pos.y = eyePos.y + field_0xe00.y + field_0xe0c.y;

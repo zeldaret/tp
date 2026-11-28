@@ -127,7 +127,7 @@ public:
     /* 0x7EC */ mDoExt_bckAnm mBck;
     /* 0x808 */ mDoExt_btpAnm mBtp;
     /* 0x820 */ mDoExt_btkAnm mBtk;
-    /* 0x838 */ s16 field_0x838;
+    /* 0x838 */ f32 field_0x838;
     /* 0x83C */ u16* field_0x83c;
     /* 0x840 */ u16 field_0x840;
     /* 0x842 */ u16 field_0x842;

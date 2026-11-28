@@ -2027,10 +2027,10 @@ int daNpc_Grz_c::doWaitCut(int i_staffId) {
     }
 
     if (dComIfGp_getEventManager().getIsAddvance(i_staffId)) {
-        mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
+        mEventTimer = timer;
     }
 
-    if ((DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
+    if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
         rv = 1;
     }
 
@@ -2170,7 +2170,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                 setMotion(MOT_WALK_A, -1.0f, 0);
                 setExpression(EXPR_NONE, -1.0f);
                 speedF = mpHIO->m.walk_speed;
-                mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
+                mEventTimer = timer;
                 break;
 
             case 21:
@@ -2181,7 +2181,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                 current.pos = sp30;
                 old.pos = current.pos;
                 mHide = true;
-                mEventTimer = timer > 0 && DELTA_TIME > 0.0f ? (int)(timer / DELTA_TIME + 0.5f) : timer;
+                mEventTimer = timer;
                 break;
         }
     }
@@ -2226,7 +2226,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
                     mEventTimer = 0;
                 }
 
-                if ((DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     speedF = 0.0f;
                 }
             } else {
@@ -2236,7 +2236,7 @@ int daNpc_Grz_c::doGoOutCut(int i_staffId) {
             break;
 
         case 21:
-            if ((mEventTimer != 0 || eventManager->getIsAddvance(i_staffId)) && (DELTA_TIME > 0.0f ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
+            if ((mEventTimer != 0 || eventManager->getIsAddvance(i_staffId)) && (retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mDoAud_seStart(Z2SE_GRZ_DOOR_CL, NULL, 0, 0);
                 dComIfGp_getVibration().StartShock(7, 15, cXyz(0.0f, 1.0f, 0.0f));
             }

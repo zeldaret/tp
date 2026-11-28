@@ -240,6 +240,7 @@ int daNpcBlueNS_c::Execute() {
 }
 
 void daNpcBlueNS_c::_Execute() {
+    calcRetailFrame();
     setParam();
 
     if (main()) {
@@ -280,12 +281,12 @@ void daNpcBlueNS_c::_Execute() {
         if (mAttnChangeTimer != 0 && mAttnIdx == i) {
             continue;
         }
-        if (mAttnActorTimer[i] != 0 && cLib_calcTimer<int>(&mAttnActorTimer[i]) == 0) {
+        if (mAttnActorTimer[i] != 0 && retailFrame() && cLib_calcTimer<int>(&mAttnActorTimer[i]) == 0) {
             mAttnActor[i].remove();
         }
     }
 
-    if (mDamageTimer != 0) {
+    if (mDamageTimer != 0 && retailFrame()) {
         cLib_calcTimer<int>(&mDamageTimer);
     }
 }

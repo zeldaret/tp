@@ -619,6 +619,8 @@ public:
     /* 0xE36 */ u8 field_0xe36;
     /* 0xE37 */ u8 field_0xe37;
     /* 0xE38 */ u8 field_0xe38;
+    f32 mRetailFrameTime;
+    bool mRetailFrame;
     /* 0xE3C vtable */
 
 public:
@@ -746,6 +748,8 @@ public:
     virtual bool setMotionAnm(int, f32, BOOL);
 
     bool checkHide() { return mHide || (!dComIfGs_wolfeye_effect_check() && mTwilight); }
+    bool retailFrame() const { return mRetailFrame; }
+    void calcRetailFrame() { mRetailFrame = retailSteps(mRetailFrameTime) > 0; }
     BOOL checkStep() { return mStepMode == 1; }
     void setCommander(fopAc_ac_c* param_0) { field_0xba0.entry(param_0); }
     void setCutType(int i_cutType) { mCutType = i_cutType; }
@@ -767,6 +771,8 @@ public:
         field_0xe1a = cM_rndF(65536.0f);
         field_0xde0 = 0.2f;
         field_0xde4 = 0.2f;
+        mRetailFrameTime = 0.0f;
+        mRetailFrame = false;
     }
 
     BOOL chkFindPlayer(BOOL param_0, s16 param_1) {

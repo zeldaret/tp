@@ -705,7 +705,7 @@ int daNpc_Seirei_c::cutConversation(int i_staffId) {
     switch (prm) {
         case 0:
             if (mEventTimer != 0) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if (retailFrame() && cLib_calcTimer(&mEventTimer) == 0) {
                     field_0xe80 = false;
                 }
             } else {

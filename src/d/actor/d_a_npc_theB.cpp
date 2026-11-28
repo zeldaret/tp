@@ -444,6 +444,7 @@ void daNpcTheB_c::setHintEvent(s32 i_msgNo, u16 param_2, int i_roomNo) {
 }
 
 BOOL daNpcTheB_c::main() {
+    calcRetailFrame();
     setParam();
 
     if (!doEvent()) {

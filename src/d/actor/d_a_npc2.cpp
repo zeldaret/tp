@@ -142,7 +142,7 @@ void daBaseNpc_matAnm_c::calc(J3DMaterial* i_material) const {
                 &i_material->getTexGenBlock()->getTexMtx(i)->getTexMtxInfo().mSRT;
 
             if (mMorfFrm != 0) {
-                f32 var_f31 = 1.0f / (mMorfFrm + 1);
+                f32 var_f31 = dtEase(1.0f / (mMorfFrm + 1));
                 curr_mtx_info->mTranslationX = field_0xF4 * (1.0f - var_f31) + curr_mtx_info->mTranslationX * var_f31;
                 curr_mtx_info->mTranslationY = field_0xF8 * (1.0f - var_f31) + curr_mtx_info->mTranslationY * var_f31;
             } else if (mEyeMoveFlg != 0) {
@@ -636,7 +636,8 @@ void daBaseNpc_c::allAnmPlay() {
                 field_0x838 = 0;
             }
 
-            if (cLib_calcTimer<s16>(&field_0x838) == 0) {
+            field_0x838 = countDown(field_0x838);
+            if (field_0x838 == 0.0f) {
                 mBtp.setPlaySpeed(1.0f);
             }
         }
