@@ -167,11 +167,11 @@ public:
     /* 0x06D8 */ int mLastAction;
     /* 0x06DC */ int mMode;
     /* 0x06E0 */ u32 mShadowKey;
-    /* 0x06E4 */ u16 field_0x6e4;
-    /* 0x06E8 */ int mModeTimer;
-    /* 0x06EC */ int field_0x6ec;
-    /* 0x06F0 */ int field_0x6f0;
-    /* 0x06F4 */ int field_0x6f4;
+    /* 0x06E4 */ f32 field_0x6e4;
+    /* 0x06E8 */ f32 mModeTimer;
+    /* 0x06EC */ f32 field_0x6ec;
+    /* 0x06F0 */ f32 field_0x6f0;
+    /* 0x06F4 */ f32 field_0x6f4;
     /* 0x06F8 */ s16 field_0x6f8;
     /* 0x06FA */ u8 mSwbit;
     /* 0x06FB */ u8 mFightPhase;
@@ -200,7 +200,7 @@ public:
     /* 0x0712 */ u8 field_0x712;
     /* 0x0713 */ u8 field_0x713;
     /* 0x0714 */ u8 field_0x714;
-    /* 0x0715 */ u8 field_0x715;
+    /* 0x0715 */ f32 field_0x715;
     /* 0x0716 */ u8 field_0x716;
     /* 0x0717 */ u8 field_0x717;
     /* 0x0718 */ u8 field_0x718;
