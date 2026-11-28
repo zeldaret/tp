@@ -382,7 +382,7 @@ static void b_gm_wait(b_gm_class* i_this) {
     switch (i_this->mMode) {
     case 0:
         anm_init(i_this, ANM_GOMA_WAIT, 20.0f, J3DFrameCtrl::EMode_LOOP, l_HIO.wait_anm_speed);
-        i_this->mTimers[0] = 100.0f + cM_rndF(100.0f);
+        i_this->mTimers[0] = (s16)(100.0f + cM_rndF(100.0f));
         i_this->mMode = 1;
         /* fallthrough */
     case 1:
@@ -613,7 +613,7 @@ static void b_gm_kogoma(b_gm_class* i_this) {
         break;
     case 2:
         move_speed = 0.0f;
-        if (i_this->mTimers[0] < 150 && i_this->mTimers[0] > 30 && (i_this->mTimers[0] & 3) == 0) {
+        if (i_this->mTimers[0] < 150 && i_this->mTimers[0] > 30 && crossedEvery(-i_this->mTimers[0], 4.0f)) {
             ko_ct = 0;
             fpcM_Search(s_ko_sub, a_this);
             if (ko_ct < 100) {
@@ -626,7 +626,7 @@ static void b_gm_kogoma(b_gm_class* i_this) {
             i_this->mAction = ACTION_MOVE;
             i_this->mTimers[0] = 0;
             i_this->mMode = 4;
-            i_this->mTimers[2] = 200.0f + cM_rndF(100.0f);
+            i_this->mTimers[2] = (s16)(200.0f + cM_rndF(100.0f));
         }
         break;
     }
@@ -644,13 +644,13 @@ static void b_gm_damage(b_gm_class* i_this) {
         anm_init(i_this, ANM_GOMA_ROOF_DAMAGE, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
         break;
     case 1:
-        if (anm_frame >= 50) {
-            if (anm_frame == 50) {
+        if (anm_frame >= 50 || i_this->mpModelMorf->checkFrame(50.0f)) {
+            if (i_this->mpModelMorf->checkFrame(50.0f)) {
                 a_this->speed.y = -100.0f;
             }
 
-            a_this->current.pos.y += a_this->speed.y;
-            a_this->speed.y -= 10.0f;
+            a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+            a_this->speed.y -= 10.0f * DELTA_TIME;
         }
 
         if (i_this->mpModelMorf->isStop()) {
@@ -676,8 +676,8 @@ static void b_gm_drop(b_gm_class* i_this) {
         a_this->speedF = 0.0f;
         /* fallthrough */
     case 1:
-        a_this->current.pos.y += a_this->speed.y;
-        a_this->speed.y -= 10.0f;
+        a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+        a_this->speed.y -= 10.0f * DELTA_TIME;
 
         if (a_this->current.pos.y <= 1200.0f) {
             a_this->current.pos.y = 0.0f;
@@ -1051,7 +1051,7 @@ static void demo_camera(b_gm_class* i_this) {
         Z2GetAudioMgr()->subBgmStart(Z2BGM_GOMA_D01);
     case 2:
         if (i_this->mDemoModeTimer >= 1) {
-            if (i_this->mDemoModeTimer == 1) {
+            if (passedThisTick(i_this->mDemoModeTimer, 1)) {
                 i_this->mDemoCamCenter.set(-400.0f, 130.0f, 1883.0f);
                 i_this->mDemoCamEye.set(0.0f, 197.0f, 2680.0f);
 #if PLATFORM_PC
@@ -1061,10 +1061,10 @@ static void demo_camera(b_gm_class* i_this) {
 
             cLib_addCalc2(&i_this->mDemoCamCenter.x, 400.0f, 0.05f, i_this->field_0x1cdc * 4.0f);
             cLib_addCalc2(&i_this->field_0x1cdc, 1.0f, 1.0f, 0.04f);
-            i_this->mDemoCamEye.z -= 1.0f;
+            i_this->mDemoCamEye.z -= 1.0f * DELTA_TIME;
         }
 
-        if (i_this->mDemoModeTimer == 140) {
+        if (passedThisTick(i_this->mDemoModeTimer, 140)) {
             i_this->mDemoMode = 3;
             i_this->mDemoModeTimer = 0;
 
@@ -1087,20 +1087,20 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.y, 317.0f, 0.05f, 0.8f);
         }
 
-        if (i_this->mDemoModeTimer == 170) {
+        if (passedThisTick(i_this->mDemoModeTimer, 170)) {
             daPy_getPlayerActorClass()->changeDemoMode(daPy_demo_c::DEMO_LOOK_AROUND_e, 0, 0, 0);
         }
 
-        if (i_this->mDemoModeTimer == 230) {
+        if (passedThisTick(i_this->mDemoModeTimer, 230)) {
             i_this->field_0x6f5 = 1;
             i_this->field_0x1cfc = 1;
         }
 
-        if (i_this->mDemoModeTimer == 250) {
+        if (passedThisTick(i_this->mDemoModeTimer, 250)) {
             player->changeDemoMode(daPy_demo_c::DEMO_TURN_BACK_e, 0, 0, 0);
         }
 
-        if (i_this->mDemoModeTimer == 277) {
+        if (passedThisTick(i_this->mDemoModeTimer, 277)) {
             i_this->mDemoMode = 4;
             i_this->mDemoModeTimer = 0;
             
@@ -1119,7 +1119,7 @@ static void demo_camera(b_gm_class* i_this) {
         cLib_addCalcAngleS2(&i_this->field_0x1ce4, i_this->mAngleToPlayer + 0x8000, 1, 0x1000);
         daPy_getPlayerActorClass()->setPlayerPosAndAngle(&player->current.pos, i_this->field_0x1ce4, 0);
 
-        if (i_this->mDemoModeTimer == 25) {
+        if (passedThisTick(i_this->mDemoModeTimer, 25)) {
             daPy_getPlayerActorClass()->changeDemoMode(daPy_demo_c::DEMO_UNK_23_e, 1, 2, 0);
         }
 
@@ -1127,23 +1127,23 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamCenter.y, 780.0f, 0.3f, 50.0f);
 
             if (i_this->mDemoModeTimer >= 260) {
-                if (i_this->mDemoModeTimer == 260) {
+                if (passedThisTick(i_this->mDemoModeTimer, 260)) {
                     i_this->field_0x1cdc = 0.0f;
                 }
 
                 cLib_addCalc2(&i_this->mDemoCamFovy, 40.0f, 0.2f, i_this->field_0x1cdc);
                 cLib_addCalc2(&i_this->field_0x1cdc, 1.0f, 1.0f, 0.05f);
 
-                if (i_this->mDemoModeTimer == 280) {
+                if (passedThisTick(i_this->mDemoModeTimer, 280)) {
                     fopMsgM_messageSetDemo(0x484);
                 }
 
-                if (i_this->mDemoModeTimer == 390) {
+                if (passedThisTick(i_this->mDemoModeTimer, 390)) {
                     i_this->mMode = 4;
-                    i_this->mTimers[2] = cM_rndF(100.0f) + 200.0f;
+                    i_this->mTimers[2] = (s16)(cM_rndF(100.0f) + 200.0f);
                 }
 
-                if (i_this->mDemoModeTimer == 420) {
+                if (passedThisTick(i_this->mDemoModeTimer, 420)) {
                     sp10 = 1;
                     Z2GetAudioMgr()->bgmStart(Z2BGM_GOMA_BTL01, 0, 0);
                     a_this->field_0x566 = 1;
@@ -1158,11 +1158,11 @@ static void demo_camera(b_gm_class* i_this) {
             if (i_this->mDemoModeTimer >= 125) {
                 i_this->field_0x1ad6 = 1;
 
-                if (i_this->mDemoModeTimer == 125) {
+                if (passedThisTick(i_this->mDemoModeTimer, 125)) {
                     i_this->field_0x1ade = 60;
                 }
 
-                if (i_this->mDemoModeTimer == 205) {
+                if (passedThisTick(i_this->mDemoModeTimer, 205)) {
                     i_this->field_0x1ae0 = 0.0f;
                 }
             }
@@ -1196,7 +1196,7 @@ static void demo_camera(b_gm_class* i_this) {
         cLib_addCalc2(&i_this->field_0x1ce0, -900.0f, 0.1f, i_this->field_0x1cdc * 12.0f);
         cLib_addCalc2(&i_this->field_0x1cdc, 1.0f, 1.0f, 0.05f);
 
-        if (i_this->mDemoModeTimer == 0) {
+        if (passedThisTick(i_this->mDemoModeTimer, 0)) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
 #if PLATFORM_PC
@@ -1238,7 +1238,7 @@ static void demo_camera(b_gm_class* i_this) {
         spA4 = a_this->eyePos;
         spA4.y += 350.0f;
 
-        if (i_this->mDemoModeTimer == 0) {
+        if (passedThisTick(i_this->mDemoModeTimer, 0)) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
 #if PLATFORM_PC
@@ -1251,7 +1251,7 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamEye.z, spB0.z, 0.1f, 30.0f);
         }
 
-        if (i_this->mDemoModeTimer == 40) {
+        if (passedThisTick(i_this->mDemoModeTimer, 40)) {
             sp10 = 1;
         }
         break;
@@ -1281,7 +1281,7 @@ static void demo_camera(b_gm_class* i_this) {
         Z2GetAudioMgr()->bgmStreamPlay();
     case 31:
 #if PLATFORM_PC
-    if (i_this->mDemoModeTimer == 0) {
+    if (passedThisTick(i_this->mDemoModeTimer, 0)) {
         cr::interp::requestSync();
     }
 #endif
@@ -1314,7 +1314,7 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->field_0x1cdc, 1.0f, 1.0f, 0.04f);
         }
 
-        if (i_this->mDemoModeTimer == 280) {
+        if (passedThisTick(i_this->mDemoModeTimer, 280)) {
             MTXCopy(i_this->mpModelMorf->getModel()->getAnmMtx(2), mDoMtx_stack_c::get());
             mDoMtx_stack_c::multVecZero(&spC8);
 
@@ -1324,11 +1324,11 @@ static void demo_camera(b_gm_class* i_this) {
             dComIfGs_onOneZoneSwitch(5, -1);
         }
 
-        if (i_this->mDemoModeTimer == 320) {
+        if (passedThisTick(i_this->mDemoModeTimer, 320)) {
             player->changeDemoMode(daPy_demo_c::DEMO_SWORD_UNEQUIP_SP_e, 1, 0, 0);
         }
 
-        if (i_this->mDemoModeTimer != 340) {
+        if (!passedThisTick(i_this->mDemoModeTimer, 340)) {
             break;
         }
         
@@ -1349,8 +1349,8 @@ static void demo_camera(b_gm_class* i_this) {
         i_this->mDemoCamCenter = player->current.pos;
         i_this->mDemoCamCenter.y += 140.0f;
 
-        if (i_this->mDemoModeTimer & 1) {
-            int sp1C = i_this->mDemoModeTimer >> 1;
+        if (passedThisTick(i_this->mDemoModeTimer, (int)i_this->mDemoModeTimer) && ((int)i_this->mDemoModeTimer & 1)) {
+            int sp1C = (int)i_this->mDemoModeTimer >> 1;
             int params;
             if (sp1C == 0) {
                 params = 3;
@@ -1375,7 +1375,7 @@ static void demo_camera(b_gm_class* i_this) {
             fopAcM_createChild(fpcNm_E_GM_e, fopAcM_GetID(a_this), params, &spBC, fopAcM_GetRoomNo(a_this), &angle, NULL, -1, NULL);
         }
 
-        if (i_this->mDemoModeTimer == 90) {
+        if (passedThisTick(i_this->mDemoModeTimer, 90)) {
             player->changeDemoParam1(1);
         }
 
@@ -1385,7 +1385,7 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamFovy, 45.0f, 0.1f, 0.5f);
         }
 
-        if (i_this->mDemoModeTimer == 130) {
+        if (passedThisTick(i_this->mDemoModeTimer, 130)) {
             i_this->mDemoCamCenterTarget.set(a_this->eyePos.x, 0.0f, a_this->eyePos.z);
             i_this->mDemoCamEyeTarget = i_this->mDemoCamEye;
             i_this->mDemoCamEyeTarget.y += 40.0f;
@@ -1404,15 +1404,15 @@ static void demo_camera(b_gm_class* i_this) {
         cLib_addCalc2(&i_this->mDemoCamEye.y, 400.0f, 0.05f, i_this->field_0x1cdc * 300.0f);
         cLib_addCalc2(&i_this->field_0x1cdc, 0.02f, 1.0f, 0.001f);
 
-        if (i_this->mDemoModeTimer == 60) {
+        if (passedThisTick(i_this->mDemoModeTimer, 60)) {
             fpcM_Search(s_ko2_move, i_this);
         }
 
-        if (i_this->mDemoModeTimer == 230) {
+        if (passedThisTick(i_this->mDemoModeTimer, 230)) {
             fpcM_Search(s_ko_move, i_this);
         }
 
-        if (i_this->mDemoModeTimer == 290) {
+        if (passedThisTick(i_this->mDemoModeTimer, 290)) {
             sp10 = 1;
             Z2GetAudioMgr()->bgmStart(Z2BGM_GOMA_BTL02, 0, 0);
         }
@@ -1451,7 +1451,7 @@ static void demo_camera(b_gm_class* i_this) {
             daPy_getPlayerActorClass()->changeDemoMode(daPy_demo_c::DEMO_UNK_23_e, 1, 2, 0);
         }
     case 41:
-        if (i_this->mDemoModeTimer == 55 && a_this->field_0x567 != 0) {
+        if (passedThisTick(i_this->mDemoModeTimer, 55) && a_this->field_0x567 != 0) {
             daPy_getPlayerActorClass()->changeDemoMode(daPy_demo_c::DEMO_UNK_23_e, 1, 2, 0);
         }
 
@@ -1477,12 +1477,12 @@ static void demo_camera(b_gm_class* i_this) {
         i_this->mDemoCamCenter = i_this->field_0x1cec;
         i_this->mDemoCamCenter.y += 30.0f;
 
-        if (i_this->mDemoModeTimer == 160) {
+        if (passedThisTick(i_this->mDemoModeTimer, 160)) {
             csXyz angle(0, player->shape_angle.y - 0x4000, 0);
             fopAcM_createItemForBoss(&i_this->field_0x1cec, dItemNo_UTAWA_HEART_e, fopAcM_GetRoomNo(a_this), &angle, NULL, 10.0f, 30.0f, -1);
         }
 
-        if (i_this->mDemoModeTimer == 190) {
+        if (passedThisTick(i_this->mDemoModeTimer, 190)) {
             i_this->field_0x1cec.y += 600.0f;
             fopAcM_create(fpcNm_OBJ_YSTONE_e, 0, &i_this->field_0x1cec, fopAcM_GetRoomNo(a_this), NULL, NULL, -1);
             i_this->mDemoMode = 42;
@@ -1490,7 +1490,7 @@ static void demo_camera(b_gm_class* i_this) {
         }
         break;
     case 42: {
-        if (i_this->mDemoModeTimer == 30) {
+        if (passedThisTick(i_this->mDemoModeTimer, 30)) {
             daPy_getPlayerActorClass()->changeDemoMode(daPy_demo_c::DEMO_UNEQUIP_e, 0, 0, 0);
         }
 
@@ -1520,14 +1520,14 @@ static void demo_camera(b_gm_class* i_this) {
             ystone->setCurrentPos(i_this->field_0x1cec);
         }
 
-        if (i_this->mDemoModeTimer == 335) {
+        if (passedThisTick(i_this->mDemoModeTimer, 335)) {
             cXyz pos(0.0f, 0.0f, 0.0f);
             csXyz angle(0, 0, 0);
             fopAcM_createWarpHole(&pos, &angle, fopAcM_GetRoomNo(a_this), 1, 1, 0xFF);
             dComIfGs_onStageBossEnemy();
         }
 
-        if (i_this->mDemoModeTimer == 341) {
+        if (passedThisTick(i_this->mDemoModeTimer, 341)) {
             sp10 = 2;
         }
         break;
@@ -1557,7 +1557,7 @@ static void demo_camera(b_gm_class* i_this) {
         spA4 = i_this->field_0x1cec;
         spA4.y += 350.0f;
 
-        if (i_this->mDemoModeTimer == 0) {
+        if (passedThisTick(i_this->mDemoModeTimer, 0)) {
             i_this->mDemoCamCenter = spA4;
             i_this->mDemoCamEye = spB0;
 #if PLATFORM_PC
@@ -1570,7 +1570,7 @@ static void demo_camera(b_gm_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamEye.z, spB0.z, 0.1f, 30.0f);
         }
 
-        if (i_this->mDemoModeTimer == 60) {
+        if (passedThisTick(i_this->mDemoModeTimer, 60)) {
             i_this->mDemoMode = 41;
             i_this->mDemoModeTimer = 40;
 #if PLATFORM_PC
@@ -1603,7 +1603,7 @@ static void demo_camera(b_gm_class* i_this) {
     if (i_this->mDemoMode != 0 && i_this->mDemoMode < 10) {
         if (dComIfGp_getEvent()->checkSkipEdge()) {
             i_this->mMode = 4;
-            i_this->mTimers[2] = cM_rndF(100.0f) + 200.0f;
+            i_this->mTimers[2] = (s16)(cM_rndF(100.0f) + 200.0f);
             sp10 = 1;
             i_this->field_0x1cfc = 2;
             i_this->field_0x6f5 = 0;
@@ -1645,7 +1645,7 @@ static void demo_camera(b_gm_class* i_this) {
         eye = i_this->mDemoCamEye;
 
         camera->mCamera.Set(center, eye, i_this->mDemoCamFovy, 0);
-        i_this->mDemoModeTimer++;
+        i_this->mDemoModeTimer += DELTA_TIME;
     }
 }
 
@@ -1732,12 +1732,12 @@ static int daB_GM_Execute(b_gm_class* i_this) {
 
     for (int i = 0; i < 4; i++) {
         if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
+            i_this->mTimers[i] = countDown(i_this->mTimers[i]);
         }
     }
 
     if (i_this->mInvincibilityTimer != 0) {
-        i_this->mInvincibilityTimer--;
+        i_this->mInvincibilityTimer = countDown(i_this->mInvincibilityTimer);
     }
 
     action(i_this);
@@ -1874,7 +1874,7 @@ static int daB_GM_Execute(b_gm_class* i_this) {
 
     s16 sp10, spE;
     if (i_this->field_0x1ade != 0) {
-        i_this->field_0x1ade--;
+        i_this->field_0x1ade = countDown(i_this->field_0x1ade);
 
         spE = 120.0f * (i_this->field_0x1ade * cM_ssin(i_this->mCounter * 1200));
         sp10 = 120.0f * (i_this->field_0x1ade * cM_ssin(i_this->mCounter * 2000));
