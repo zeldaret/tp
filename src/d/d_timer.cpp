@@ -185,7 +185,8 @@ int dTimer_c::_execute() {
             m_time = 0;
 
             if (m_mode == 1 || m_mode == 5) {
-                if (--field_0x168 <= 0) {
+                field_0x168 = countDown(field_0x168);
+                if (field_0x168 <= 0.0f) {
                     if (m_mode == 5) {
                         stock_start();
                     } else {
@@ -196,7 +197,8 @@ int dTimer_c::_execute() {
             break;
         case 2:
         case 3:
-            if (--field_0x168 <= 0) {
+            field_0x168 = countDown(field_0x168);
+            if (field_0x168 <= 0.0f) {
                 m_mode = 4;
             }
 
@@ -218,7 +220,7 @@ int dTimer_c::_execute() {
             if (m_timer_mode == 3 || m_timer_mode == 4 || m_timer_mode == 6 || m_timer_mode == 5) {
                 f32 pos_y = mp_tm_scrn->getTimerTransY();
                 if (pos_y < 145.0f) {
-                    pos_y += 25.0f;
+                    pos_y += 25.0f * DELTA_TIME;
                     if (pos_y > 145.0f) {
                         pos_y = 145.0f;
                     }
@@ -236,12 +238,12 @@ int dTimer_c::_execute() {
         }
 
         if (field_0x16B == 3) {
-            field_0x168--;
+            field_0x168 = countDown(field_0x168);
 
-            if (field_0x168 <= 0) {
-                field_0x168 = 0;
+            if (field_0x168 <= 0.0f) {
+                field_0x168 = 0.0f;
                 restart(3);
-            } else if (field_0x168 == g_drawHIO.mMiniGame.field_0x15a) {
+            } else if (reachedThisTick(field_0x168, g_drawHIO.mMiniGame.field_0x15a)) {
                 mp_tm_scrn->resetCowID();
 
                 if (m_timer_mode != 3) {
@@ -258,15 +260,15 @@ int dTimer_c::_execute() {
             fopMsgM_Delete(this);
             return 1;
         }
-    } else if (m_mode == 6 && field_0x158 > 0) {
-        field_0x158--;
+    } else if (m_mode == 6 && field_0x158 > 0.0f) {
+        field_0x158 = countDown(field_0x158);
     }
 
     if (m_mode != 0 && m_mode != 2) {
-        if (field_0x15c > 5) {
+        if (field_0x15c > 5.0f) {
             mp_tm_scrn->anime();
         } else {
-            field_0x15c++;
+            field_0x15c += DELTA_TIME;
         }
     }
 
@@ -486,6 +488,9 @@ dDlst_TimerScrnDraw_c::dDlst_TimerScrnDraw_c() {
     field_0x3CC = -1;
     field_0x3D0 = -1;
     field_0x3D4 = 0;
+    mCountStepAccum = 0.0f;
+    mAnimeStepAccum = 0.0f;
+    mCloseStepAccum = 0.0f;
 
     mParentAlpha = g_drawHIO.mMiniGame.field_0x2c[mHIOType];
     mTimerAlpha = g_drawHIO.mMiniGame.mTimerAlpha[mHIOType];
@@ -913,20 +918,21 @@ void dDlst_TimerScrnDraw_c::setTimer(int i_time) {
 
 void dDlst_TimerScrnDraw_c::setCounter(u8 i_count, u8 i_max) {
     bool var_r30 = false;
+    bool countStep = retailSteps(mCountStepAccum) > 0;
 
-    if (field_0x3D4 > 0) {
-        field_0x3D4--;
+    if (field_0x3D4 > 0.0f) {
+        field_0x3D4 = countDown(field_0x3D4);
         var_r30 = true;
     }
 
     if (i_count != field_0x3CC || var_r30) {
-        if (i_count < field_0x3CC) {
+        if (countStep && i_count < field_0x3CC) {
             field_0x3CC--;
 
             if (field_0x3C8 == 3 || field_0x3C8 == 4) {
                 field_0x3D4 = 60;
             }
-        } else if (i_count > field_0x3CC) {
+        } else if (countStep && i_count > field_0x3CC) {
             field_0x3CC++;
 
             if (field_0x3D4 > 0) {
@@ -984,7 +990,7 @@ void dDlst_TimerScrnDraw_c::setCounter(u8 i_count, u8 i_max) {
         }
     }
 
-    if (i_max != field_0x3D0) {
+    if (i_max != field_0x3D0 && countStep) {
         if (i_max < field_0x3D0) {
             field_0x3D0--;
         } else {
@@ -1122,8 +1128,11 @@ void dDlst_TimerScrnDraw_c::anime() {
     static const s16 animeFrame[] = {7, 15, 22};
 
     if (field_0x3DE == 0) {
+        bool animeStep = retailSteps(mAnimeStepAccum) > 0;
         if (field_0x3D8 <= animeFrame[2]) {
-            field_0x3D8++;
+            if (animeStep) {
+                field_0x3D8++;
+            }
         } else {
             field_0x3DE = 1;
         }
@@ -1195,7 +1204,9 @@ void dDlst_TimerScrnDraw_c::anime() {
 
 BOOL dDlst_TimerScrnDraw_c::closeAnime() {
     BOOL var_r31 = false;
-    field_0x3D8++;
+    if (retailSteps(mCloseStepAccum) > 0) {
+        field_0x3D8++;
+    }
 
     if (field_0x3D8 <= 7) {
         f32 temp_f31 = acc(7, field_0x3D8, 0);
@@ -1369,7 +1380,7 @@ void dDlst_TimerScrnDraw_c::draw() {
 
             if (m_getin_info[i].bck_frame < 60.0f) {
                 if (advance) {
-                    m_getin_info[i].bck_frame += g_drawHIO.mMiniGame.mGetInTextAnimSpeed;
+                    m_getin_info[i].bck_frame += g_drawHIO.mMiniGame.mGetInTextAnimSpeed * drawDelta();
                     if (m_getin_info[i].bck_frame > 60.0f) {
                         m_getin_info[i].bck_frame = 60.0f;
                     }
@@ -1379,12 +1390,12 @@ void dDlst_TimerScrnDraw_c::draw() {
             } else if (m_getin_info[i].bck_frame < g_drawHIO.mMiniGame.mGetInTextWaitFrames + 60.0f)
             {
                 if (advance) {
-                    m_getin_info[i].bck_frame++;
+                    m_getin_info[i].bck_frame += drawDelta();
                 }
                 playBckAnimation(60.0f);
             } else if (m_getin_info[i].bck_frame < temp) {
                 if (advance) {
-                    m_getin_info[i].bck_frame++;
+                    m_getin_info[i].bck_frame += drawDelta();
                 }
                 playBckAnimation(60.0f);
 

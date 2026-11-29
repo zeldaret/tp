@@ -112,16 +112,16 @@ void dMeterString_c::draw() {
             f32 var_f30 = 1.0f;
 
             if (mAnimFrame < 60.0f) {
-                mAnimFrame += g_drawHIO.mMiniGame.mReadyFightTextAnimSpeed;
+                mAnimFrame += g_drawHIO.mMiniGame.mReadyFightTextAnimSpeed * drawDelta();
                 if (mAnimFrame > 60.0f) {
                     mAnimFrame = 60.0f;
                 }
 
                 playBckAnimation(mAnimFrame);
             } else if (mAnimFrame < (f32)g_drawHIO.mMiniGame.mReadyFightTextWaitFrames + 60.0f) {
-                mAnimFrame += var_f30;
+                mAnimFrame += drawDelta();
             } else if (mAnimFrame < var_f31) {
-                mAnimFrame += var_f30;
+                mAnimFrame += drawDelta();
                 var_f30 = acc(g_drawHIO.mMiniGame.field_0x172, var_f31 - mAnimFrame, 0);
             }
 
