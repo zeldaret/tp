@@ -141,7 +141,7 @@ private:
     /* 0xB22 */ u8 field_0xb22;
     /* 0xB23 */ u8 field_0xb23;
     /* 0xB24 */ u8 mPathMode;
-    /* 0xB25 */ u8 field_0xb25;
+    /* 0xB25 */ f32 field_0xb25;
 };
 
 STATIC_ASSERT(sizeof(daNpcPasser_c) == 0xb28);

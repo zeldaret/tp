@@ -1,6 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_npc_cd2.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_path.h"
 #include "f_op/f_op_actor_mng.h"
@@ -709,8 +710,8 @@ void daNpcCd2_c::setRoomNo() {
 }
 
 void daNpcCd2_c::animation(int param_1) {
-    if (mpBtpAnm != NULL && cLib_calcTimer(&field_0xaa4) == 0) {
-        field_0xac4++;
+    if (mpBtpAnm != NULL && (field_0xaa4 = countDown(field_0xaa4)) == 0.0f) {
+        field_0xac4 += DELTA_TIME;
         if (field_0xac4 >= mpBtpAnm->getBtpAnm()->getFrameMax()) {
             field_0xaa4 = (param_1 >= 0) ? param_1 : cLib_getRndValue(30, 30);
             field_0xac4 = 0;
@@ -876,7 +877,7 @@ void daNpcCd2_c::setHitodamaParticle() {
     field_0xab4.y = 4.0f * cM_ssin(field_0xac0);
     field_0xab4.z = field_0xab4.x * -cM_ssin(shape_angle.y);
     field_0xab4.x = field_0xab4.x * cM_scos(shape_angle.y);
-    field_0xac2 += 0x400;
+    field_0xac2 += dtStepS(0x400);
     cXyz local_28(eyePos.x + field_0xab4.x, eyePos.y + field_0xab4.y, eyePos.z + field_0xab4.z);
     for (int i = 0; i < 2; i++) {
         mHitodamaEmitters[i] =

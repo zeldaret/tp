@@ -290,13 +290,13 @@ public:
     /* 0xA98 */ int m_type;
     /* 0xA9C */ int field_0xa9c;
     /* 0xAA4 */ int field_0xaa0;
-    /* 0xAA4 */ int field_0xaa4;
+    /* 0xAA4 */ f32 field_0xaa4;
     /* 0xAA8 */ int mHitodamaEmitters[2];
     /* 0xAB0 */ daTagEscape_c* mEscapeTag;
     /* 0xAB4 */ cXyz field_0xab4;
     /* 0xAC0 */ s16 field_0xac0;
     /* 0xAC2 */ s16 field_0xac2;
-    /* 0xAC4 */ s16 field_0xac4;
+    /* 0xAC4 */ f32 field_0xac4;
     /* 0xAC6 */ u8 mIsDarkWorld;
 };
 

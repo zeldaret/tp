@@ -74,7 +74,7 @@ private:
     /* 0xB10 */ Mode_e mPrevActionIdx;
     /* 0xB14 */ dCcD_Sph mSpheres[2];
     /* 0xD84 */ int mObjNum;
-    /* 0xD88 */ int field_0xd88;
+    /* 0xD88 */ f32 field_0xd88;
     /* 0xD8C */ f32 field_0xd8c;
     /* 0xD90 */ f32 field_0xd90;
     /* 0xD94 */ f32 field_0xd94;
@@ -83,7 +83,7 @@ private:
     /* 0xDA0 */ s16 field_0xda0;
     /* 0xDA2 */ u8 field_0xda2;
     /* 0xDA3 */ u8 field_0xda3[0xDA5 - 0xDA3];
-    /* 0xDA5 */ u8 field_0xda5;
+    /* 0xDA5 */ f32 field_0xda5;
 };
 
 STATIC_ASSERT(sizeof(daNpcGuard_c) == 0xda8);

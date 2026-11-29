@@ -234,8 +234,8 @@ void daNpcCdn3_c::executePath() {
                     field_0xb64 = current.pos.y;
                 }
             }
-            if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
-                field_0xb99++;
+            if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f * DELTA_TIME) {
+                field_0xb99 += DELTA_TIME;
                 if (field_0xb99 > 30) {
                     setAction(MODE_RELIEF);
                 }
@@ -480,8 +480,8 @@ void daNpcCdn3_c::executeEscape() {
         setAngle();
         pathMoveF();
         mAcch.CrrPos(dComIfG_Bgsp());
-        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
-            field_0xb99++;
+        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f * DELTA_TIME) {
+            field_0xb99 += DELTA_TIME;
             if (field_0xb99 > 30) {
                 setAction(MODE_FEAR2);
             }

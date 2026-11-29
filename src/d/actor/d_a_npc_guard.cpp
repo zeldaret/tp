@@ -162,9 +162,7 @@ void daNpcGuard_c::initFightWait() {
 void daNpcGuard_c::executeFightWait() {
     f32 playerDist = fopAcM_searchPlayerDistanceXZ(this);
     f32 dist = playerDist - field_0xd98;
-    f32 distCopy = dist;
-    cLib_addCalc2(&distCopy, 0.0f, 0.2f, 10.0f);
-    speedF = dist - distCopy;
+    speedF = cLib_minMaxLimit(dist * 0.2f, -10.0f, 10.0f);
     field_0xda0 = fopAcM_searchPlayerAngleY(this);
     cLib_addCalcAngleS2(&shape_angle.y, field_0xda0, 0x3, 0x600);
     setAngle();
@@ -189,7 +187,7 @@ void daNpcGuard_c::executeFightWait() {
 
     if (mCyl.ChkTgHit() || mSpheres[0].ChkTgHit() || mSpheres[1].ChkTgHit()) {
         setAction(MODE_FEAR_e);
-    } else if (cLib_calcTimer(&field_0xd88) == 0) {
+    } else if ((field_0xd88 = countDown(field_0xd88)) == 0.0f) {
         setAction(MODE_FIGHT_MENACE_e);
     } else if (playerDist > 500.0f) {
         setAction(MODE_RUN_e);
@@ -209,7 +207,7 @@ void daNpcGuard_c::executeFightStep() {
 void daNpcGuard_c::initFightMenace() {
     setAnm((J3DAnmTransformKey*)getAnmP(43, mObjNum), 1.0f, 12.0f, 0, 0, -1);
     mCitizen.playVoice(2);
-    field_0xd88 = cLib_getRndValue(0x5A, 0x3C);
+    field_0xd88 = cLib_getRndValue<int>(0x5A, 0x3C);
     field_0xd9c = 0;
 }
 
@@ -227,7 +225,7 @@ void daNpcGuard_c::executeFightMenace() {
 
 void daNpcGuard_c::initFear() {
     setAnm((J3DAnmTransformKey*)getAnmP(46, 0), 1.0f, 4.0f, 2, 0, -1);
-    field_0xd88 = cLib_getRndValue(0x96, 0x3C);
+    field_0xd88 = cLib_getRndValue<int>(0x96, 0x3C);
     speedF = 0.0f;
     field_0xd9c = 0;
 }
@@ -251,7 +249,7 @@ void daNpcGuard_c::executeFear() {
     {
         setAction(MODE_MAX_e);
     } else {
-        if (cLib_calcTimer(&field_0xd88) == 0) {
+        if ((field_0xd88 = countDown(field_0xd88)) == 0.0f) {
             setAction(MODE_FIGHT_WAIT_e);
         }
     }
@@ -291,7 +289,7 @@ void daNpcGuard_c::executeEscape() {
         mAcch.CrrPos(dComIfG_Bgsp());
 
         if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
-            field_0xda5++;
+            field_0xda5 += DELTA_TIME;
             if (field_0xda5 > 30) {
                 setAnm((J3DAnmTransformKey*)getAnmP(46, 0), 1.0f, 12.0f, 2, 0, -1);
                 speedF = 0.0f;
@@ -433,7 +431,7 @@ void daNpcGuard_c::create_init() {
     field_0xda2 = 0;
     mpAnmKey = (J3DAnmTransformKey*)getAnmP(0x2A, mObjNum);
     mpAnmKey2 = (J3DAnmTransformKey*)getAnmP(0x2C, mObjNum);
-    field_0xd88 = cLib_getRndValue(0x28, 0x28);
+    field_0xd88 = cLib_getRndValue<int>(0x28, 0x28);
     if (m_path.setPath(getPathID(), fopAcM_GetRoomNo(this), 1, &current.pos, false)) {
         setAction(MODE_PATH_e);
     } else {
