@@ -1324,8 +1324,10 @@ void daNpc_Besu_c::action() {
         }
     }
 
-    cLib_calcTimer(&field_0x1120);
-    cLib_calcTimer(&field_0x1124);
+    if (retailFrame()) {
+        cLib_calcTimer(&field_0x1120);
+        cLib_calcTimer(&field_0x1124);
+    }
 }
 
 void daNpc_Besu_c::beforeMove() {
@@ -1973,7 +1975,7 @@ int daNpc_Besu_c::cutConversationAboutWoodSwd(int arg0) {
                 }
             }
 
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 retval = 1;
             }
 
@@ -2156,7 +2158,7 @@ int daNpc_Besu_c::cutFindMonkey(int arg0) {
                 } else {
                     retval = 1;
                 }
-            } else if (cLib_calcTimer(&mEventTimer) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mMotionSeqMngr.setNo(MOT_RUN, -1.0f, 0, 0);
             }
 
@@ -2369,7 +2371,7 @@ int daNpc_Besu_c::cutConversationInHotel(int arg0) {
             break;
         case 2:
             if (mEventTimer != 0) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     mFaceMotionSeqMngr.setNo(FACE_AMAZED_A, 0.0f, 0, 0);
                     mMotionSeqMngr.setNo(MOT_AMAZED_A, 0.0f, 0, 0);
                     mSound.startCreatureVoice(Z2SE_BESU_V_SHIKARARE, -1);
@@ -2484,7 +2486,7 @@ int daNpc_Besu_c::cutConversationAboutGoron(int arg0) {
             retval = 1;
             break;
         case 3:
-            if (cLib_calcTimer(&field_0x1120) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&field_0x1120) : field_0x1120) == 0) {
                 retval = 1;
             }
             break;
@@ -2784,7 +2786,7 @@ int daNpc_Besu_c::wait(void* param_0) {
                                 if (field_0x1130) {
                                     mJntAnm.lookCamera(0);
                                 } else {
-                                    if (cLib_calcTimer(&field_0x1128) == 0) {
+                                    if ((retailFrame() ? cLib_calcTimer(&field_0x1128) : field_0x1128) == 0) {
                                         ++field_0x112c;
                                         field_0x1128 = cLib_getRndValue(30, 90);
                                     }
@@ -2925,16 +2927,20 @@ int daNpc_Besu_c::nurse(void* param_0) {
 
             if (mType == 8) {
                 if (field_0x1120) {
-                    cLib_calcTimer(&field_0x1120);
-                    cLib_calcTimer(&field_0x1124);
+                    if (retailFrame()) {
+                        cLib_calcTimer(&field_0x1120);
+                        cLib_calcTimer(&field_0x1124);
+                    }
                     if (field_0x1120 == 0) {
                         mFaceMotionSeqMngr.setNo(FACE_NURSE_A, -1.0f, 0, 0);
                         mMotionSeqMngr.setNo(MOT_NURSE_A, -1.0f, 0, 0);
                         field_0x1124 = 92;
                     }
                 } else if (field_0x1124) {
-                    cLib_calcTimer(&field_0x1120);
-                    cLib_calcTimer(&field_0x1124);
+                    if (retailFrame()) {
+                        cLib_calcTimer(&field_0x1120);
+                        cLib_calcTimer(&field_0x1124);
+                    }
                     if (field_0x1124 == 0) {
                         mFaceMotionSeqMngr.setNo(FACE_MOP_A_C, -1.0f, 0, 0);
                         mMotionSeqMngr.setNo(MOT_MOP_A_C, -1.0f, 0, 0);

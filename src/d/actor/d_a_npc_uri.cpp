@@ -1284,7 +1284,7 @@ int daNpc_Uri_c::cutFindWolf(int param_1) {
     switch (iVar11) {
     case 0:
         mJntAnm.lookPlayer(0);
-        if (mEventTimer != 0 && cLib_calcTimer(&mEventTimer) == 0) {
+        if (mEventTimer != 0 && retailFrame() && cLib_calcTimer(&mEventTimer) == 0) {
             iVar12 = 1;
         }
         if (iVar12 != 0) {
@@ -1415,7 +1415,7 @@ int daNpc_Uri_c::krun(void* param_0) {
                 if (anm_transform == mpMorf[0]->getAnm() && mpMorf[0]->checkFrame(14.0f)) {
                     mSound.startCreatureVoice(Z2SE_M036_URI_01, -1);
                 }
-                iVar7 = cLib_calcTimer(&field_0xfec);
+                iVar7 = retailFrame() ? cLib_calcTimer(&field_0xfec) : field_0xfec;
                 if (iVar7 == 0) {
                     field_0x100e = 1;
                 }
@@ -1683,21 +1683,23 @@ int daNpc_Uri_c::walk(void* param_0) {
                                 mMotionSeqMngr.setNo(28, -1.0f, 0, 0);
                             }
                         }
-                    } else {
+                    } else if (retailFrame()) {
                         field_0xfec -= 1;
                     }
-                } else {
+                } else if (retailFrame()) {
                     field_0xffc -= 1;
                 }
             }
             if (field_0xff4 == 0) {
                 if (field_0xff8 != 0) {
                     mPlayerActorMngr.entry(daPy_getPlayerActorClass());
-                    field_0xff8 -= 1;
+                    if (retailFrame()) {
+                        field_0xff8 -= 1;
+                    }
                 } else {
                     field_0xff4 = cLib_getRndValue((f32)uVar3 * 0.5f, (f32)uVar3 * 1.5f);
                 }
-            } else {
+            } else if (retailFrame()) {
                 field_0xff4 -= 1;
                 if (field_0xff4 == 0) {
                     field_0xff8 = cLib_getRndValue((f32)uVar4 * 0.5f, (f32)uVar4 * 1.5f);
@@ -1816,7 +1818,7 @@ int daNpc_Uri_c::sitWait(void* param_0) {
                             } else {
                                 mMotionSeqMngr.setNo(7, -1.0f, 0, 0);
                             }
-                        } else {
+                        } else if (retailFrame()) {
                             field_0xff0 -= 1;
                         }
                     }

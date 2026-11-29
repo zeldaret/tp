@@ -1003,7 +1003,7 @@ void daNpc_Maro_c::action() {
         field_0x1138 = 0;
         if (daNpcT_chkTmpBit(0x3C)) {
             if (dComIfGs_getArrowNum() == 0) {
-                if (field_0x1128 && (cLib_calcTimer(&field_0x1128) == 0 || getArrowP() == NULL)) {
+                if (field_0x1128 && ((retailFrame() ? cLib_calcTimer(&field_0x1128) : field_0x1128) == 0 || getArrowP() == NULL)) {
                     field_0x1128 = 0;
                     field_0x1137 = 1;
                 }
@@ -1461,7 +1461,7 @@ int daNpc_Maro_c::cutFindMonkey(int arg0) {
                 } else {
                     retval = 1;
                 }
-            } else if (cLib_calcTimer(&mEventTimer) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mMotionSeqMngr.setNo(8, -1.0f, 0, 0);
             }
 
@@ -1668,7 +1668,7 @@ int daNpc_Maro_c::cutGetWoodSwd(int arg0) {
                     speedF = 0.0f;
                     speed.setall(0.0f);
                 }
-            } else if (cLib_calcTimer(&mEventTimer) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mMotionSeqMngr.setNo(8, -1.0f, 0, 0);
             }
 
@@ -2130,7 +2130,7 @@ int daNpc_Maro_c::cutArrowTutorial(int arg0) {
             mJntAnm.lookPlayer(0);
             my_vals[0] = msgNo_val;
             my_vals[1] = msgNo2_val;
-            if (cLib_calcTimer(&mEventTimer) == 0 && talkProc(my_vals, false, local_4c, false)) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && talkProc(my_vals, false, local_4c, false)) {
                 if (msgNo_val == 0 && msgNo2_val == 0) {
                     if (mFlow.checkEndFlow()) {
                         retval = 1;
@@ -2227,7 +2227,7 @@ int daNpc_Maro_c::cutArrowTutorial(int arg0) {
         }
 
         case 22: {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 retval = 1;
             }
 
@@ -2238,7 +2238,7 @@ int daNpc_Maro_c::cutArrowTutorial(int arg0) {
             actor_p = mActorMngr[4].getActorP();
             JUT_ASSERT(3656, NULL != actor_p);
             mJntAnm.lookActor(actor_p, 0.0f, 0);
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 retval = 1;
             }
 
@@ -2281,7 +2281,7 @@ int daNpc_Maro_c::cutArrowTutorial(int arg0) {
             actor_p = mActorMngr[4].getActorP();
             JUT_ASSERT(3697, NULL != actor_p);
             mJntAnm.lookActor(actor_p, 0.0f, 0);
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 retval = 1;
             }
 
@@ -2345,7 +2345,7 @@ int daNpc_Maro_c::cutArrowTutorial(int arg0) {
         }
 
         case 50: {
-            if (cLib_calcTimer(&mEventTimer) == 0 && talkProc(NULL, false, local_4c, false) && mFlow.checkEndFlow()) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && talkProc(NULL, false, local_4c, false) && mFlow.checkEndFlow()) {
                 retval = 1;
             }
 
@@ -2667,7 +2667,7 @@ int daNpc_Maro_c::cutMarosWhisper(int arg0) {
 
         case 1:
         case 2: {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 retval = 1;
             }
 

@@ -1265,7 +1265,9 @@ int daNpc_Moi_c::injuryWalk() {
         }
 
         if ((int)mPath.getIdx() > 1 && (int)mPath.getIdx() < mPath.getNumPnts() - 2) {
-            cLib_calcTimer(&field_0x164c);
+            if (retailFrame()) {
+                cLib_calcTimer(&field_0x164c);
+            }
         }
     }
 
@@ -1318,7 +1320,7 @@ int daNpc_Moi_c::poise() {
                     {
                         if (field_0x1648 == 0) {
                             field_0x1648 = cLib_getRndValue(iVar13 * 0.5f, iVar13 * 1.5f);
-                        } else if (!cLib_calcTimer(&field_0x1648)) {
+                        } else if (retailFrame() && !cLib_calcTimer(&field_0x1648)) {
                             mMotionSeqMngr.setNo(MOT_UNK_43, 0.0f, 1, 0);
                             /* dSv_event_tmp_flag_c::GUARD_URI - Ordon Village - Rusl is guarding
                              * Uli, Ordon village night */
@@ -1410,7 +1412,7 @@ int daNpc_Moi_c::cutDeliveredSw(int param_1) {
     case 0:
     case 1: {
         mJntAnm.lookNone(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (iVar6 == 1) {
                 speedF = 0.0f;
                 speed.setall(0.0f);
@@ -1439,7 +1441,7 @@ int daNpc_Moi_c::cutDeliveredSw(int param_1) {
     }
     case 2:
         mJntAnm.lookPlayer(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = 1;
         }
         break;
@@ -1532,7 +1534,7 @@ int daNpc_Moi_c::cutAppearanceMoi(int param_1) {
         cStack_30 = daPy_getPlayerActorClass()->current.pos - cStack_30;
         calcSpeedAndAngle(cStack_30, current.pos.absXZ(cStack_30) < 50.0f, 4, 0x800);
         if (iVar8 == 2) {
-            if (mEventTimer != 0 && !cLib_calcTimer(&mEventTimer)) {
+            if (mEventTimer != 0 && retailFrame() && !cLib_calcTimer(&mEventTimer)) {
                 cStack_30 = daPy_getPlayerActorClass()->current.pos;
                 sVar5 = fopAcM_searchActorAngleY(daPy_getPlayerActorClass(), this);
                 daPy_getPlayerActorClass()->setPlayerPosAndAngle(&cStack_30, sVar5, 0);
@@ -1663,7 +1665,7 @@ int daNpc_Moi_c::cutFindWolf(int param_1) {
         break;
     case 1:
         mJntAnm.lookPlayer(0);
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             field_0x1660 = 1;
             poise();
             field_0x165c = 0;
@@ -1676,7 +1678,7 @@ int daNpc_Moi_c::cutFindWolf(int param_1) {
         field_0x1660 = 1;
         poise();
         field_0x165c = 0;
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             rv = 1;
         }
     }
@@ -1724,7 +1726,7 @@ int daNpc_Moi_c::wait(void* param_1) {
                 } else {
                     if (mType == 1) {
                         if (field_0x1648) {
-                            if (!cLib_calcTimer(&field_0x1648)) {
+                            if (retailFrame() && !cLib_calcTimer(&field_0x1648)) {
                                 mFaceMotionSeqMngr.setNo(MOT_UNK_21, -1.0f, 0, 0);
                                 mMotionSeqMngr.setNo(MOT_UNK_47, -1.0f, 0, 0);
                             }
