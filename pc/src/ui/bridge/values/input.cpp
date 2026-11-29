@@ -34,7 +34,7 @@ namespace cr::ui::bridge {
             }
 
             static Json controller(const Json &) {
-                for (int device = 0; device < RF_INPUT_MAX_GAMEPADS; ++device) {
+                for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
                     if (rainfall::input::gamepadIsConnected(device)) {
                         const char *name = rainfall::input::gamepadGetName(device);
                         return {{"connected", true}, {"name", name ? name : ""}};

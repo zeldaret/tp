@@ -114,7 +114,7 @@ void InputConfig::registerWithRainfall() const {
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background_input ? "1" : "0");
 #endif
 
-    for (int ch = 0; ch < RF_INPUT_MAX_GAMEPADS; ch++) {
+    for (int ch = 0; ch < rainfall::input::kMaxGamepads; ch++) {
         rainfall::pad::LocalSource* src = rainfall::pad::GetLocalSource(ch);
         if (!src) continue;
 
