@@ -222,7 +222,7 @@ int daObjStopper2_c::demoProc() {
             if (idata == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *idata;
+                mTimer = (u8)*idata;
             }
             break;
         case 1:
@@ -242,7 +242,8 @@ int daObjStopper2_c::demoProc() {
 
     switch (act_idx) {
     case 0:
-        if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        mTimer = countDown(mTimer);
+        if (mTimer == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;

@@ -56,7 +56,7 @@ public:
     /* 0x14D4 */ u8 mSwState;
     /* 0x14D5 */ u8 mSwbit;
     /* 0x14D6 */ u8 mIsSwitch;
-    /* 0x14D7 */ u8 mTimer;
+    /* 0x14D7 */ f32 mTimer;
     /* 0x14D8 */ f32 mMoveTransX;
 };
 

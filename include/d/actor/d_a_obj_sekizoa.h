@@ -292,7 +292,7 @@ public:
     /* 0x1118 */ actionFunc mExecuteFunc;
     /* 0x1124 */ daNpcT_Path_c mPath;
     /* 0x114C */ cXyz mCXyzJump;
-    /* 0x1158 */ int mLatencyTime;
+    /* 0x1158 */ f32 mLatencyTime;
     /* 0x115C */ f32 mJumpHeight;
     /* 0x1160 */ f32 mJumpSpeed;
     /* 0x1164 */ f32 mColsetBlend;

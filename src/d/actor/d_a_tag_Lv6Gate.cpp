@@ -246,8 +246,8 @@ inline int daTagLv6Gate_c::execute() {
                                      -1.0f, 0);
         }
 
-        field_0x760[0] -= 12.75f;
-        field_0x760[1] -= 5.75f;
+        field_0x760[0] -= 12.75f * DELTA_TIME;
+        field_0x760[1] -= 5.75f * DELTA_TIME;
 
         if (field_0x760[0] < 0.0f) {
             field_0x760[0] = 0.0f;
@@ -264,8 +264,8 @@ inline int daTagLv6Gate_c::execute() {
                                      -1.0f, 0);
         }
 
-        field_0x760[0] += 12.75f;
-        field_0x760[1] += 5.75f;
+        field_0x760[0] += 12.75f * DELTA_TIME;
+        field_0x760[1] += 5.75f * DELTA_TIME;
 
         if (field_0x760[0] > 255.0f) {
             field_0x760[0] = 255.0f;

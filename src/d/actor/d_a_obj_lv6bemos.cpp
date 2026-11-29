@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_lv6bemos.h"
 #include "SSystem/SComponent/c_lib.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_cc_d.h"
 
@@ -301,7 +302,7 @@ void daObjL6Bm_c::actionWait() {
         } else {
             sVar1 = 0x4B0;
         }
-        current.angle.y += sVar1;
+        current.angle.y += dtStepS(sVar1);
     }
 
     field_0x892 = current.angle.y;
@@ -336,7 +337,8 @@ void daObjL6Bm_c::actionFindPlayer() {
         }
     } else {
         cLib_addCalcAngleS2(&current.angle.y, fopAcM_searchPlayerAngleY(this), 10, 0x400);
-        if (cLib_calcTimer(&field_0x911) == 0) {
+        field_0x911 = countDown(field_0x911);
+        if (field_0x911 == 0) {
             if (field_0x891 == 0) {
                 mpBtkAnm->init(mBeamEffectModel->getModelData(), (J3DAnmTextureSRTKey*)dComIfG_getObjectRes(l_arcName, BTK_EF_BIMOBEAM_ON),
                                1, 0, 0.0f, 0, -1);

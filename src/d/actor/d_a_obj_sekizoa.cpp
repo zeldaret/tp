@@ -1579,7 +1579,7 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
         if (mType == TYPE_0) {
             daObj_SMTile_c* actor_4 = (daObj_SMTile_c*)mActorMngrs[4].getActorP();
             if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_staffIdx) != 0) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     dComIfGs_onSwitch(getBitSW(), fopAcM_GetRoomNo(this));
                     actor_4->slide();
                 }
@@ -1602,7 +1602,7 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
 
     case 4:
         if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_staffIdx) != 0) {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 switch (mType) {
                 case TYPE_0:
                     mMotionSeqMngr.setNo(3, -1.0f, 0, 0);
@@ -1631,7 +1631,7 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
 
     case 5:
         if (mEventTimer != 0) {
-            if (cLib_calcTimer(&mEventTimer) != 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) != 0) {
                 jump();
             } else {
                 mAcch.ClrGroundHit();
@@ -1653,7 +1653,9 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
 
     case 6:
         if (mEventTimer != 0) {
-            cLib_calcTimer(&mEventTimer);
+            if (retailFrame()) {
+                cLib_calcTimer(&mEventTimer);
+            }
             gravity = 0.0f;
         } else {
             if (mAcch.ChkGroundHit()) {
@@ -1683,7 +1685,7 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
 
     case 9:
         if ((mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_staffIdx) != 0) &&
-            cLib_calcTimer(&mEventTimer) == 0)
+            (retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0)
         {
             mDoAud_subBgmStart(Z2BGM_STATUE_GAME);
         }
@@ -1691,7 +1693,7 @@ int daObj_Sekizoa_c::cutStart(int i_staffIdx) {
         break;
 
     case 10:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = 1;
         }
         break;
@@ -1797,7 +1799,7 @@ int daObj_Sekizoa_c::cutJump(int i_staffIdx) {
     case 0:
         if (mType == TYPE_0) {
             if (mLatencyTime != 0) {
-                cLib_calcTimer(&mLatencyTime);
+                mLatencyTime = countDown(mLatencyTime);
             }
             ret = (mLatencyTime == 0);
         } else {
@@ -2002,7 +2004,7 @@ int daObj_Sekizoa_c::cutGoal(int i_staffIdx) {
     }
     switch (prm) {
     case 0:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = 1;
         }
         break;
@@ -2025,7 +2027,7 @@ int daObj_Sekizoa_c::cutGoal(int i_staffIdx) {
         break;
 
     case 3:
-        if (cLib_calcTimer(&mEventTimer) == 0 && mType == TYPE_0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && mType == TYPE_0) {
             daObj_SekiDoor_c* actor_7 = (daObj_SekiDoor_c*)mActorMngrs[7].getActorP();
             if (actor_7->chkDestroy()) {
                 if (getBitSW2() != 0xFF) {
@@ -2050,7 +2052,7 @@ int daObj_Sekizoa_c::cutGoal(int i_staffIdx) {
         break;
 
     case 5:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = 1;
         }
         break;
@@ -2181,7 +2183,7 @@ int daObj_Sekizoa_c::cutFree(int i_staffIdx) {
         var_r30 = 1;
         break;
     case 2:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             var_r30 = 1;
         }
         break;
@@ -2262,7 +2264,7 @@ int daObj_Sekizoa_c::cutExtinction(int i_staffIdx) {
         break;
 
     case 2:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = 1;
         }
         break;

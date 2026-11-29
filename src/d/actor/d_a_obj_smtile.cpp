@@ -141,35 +141,26 @@ int daObj_SMTile_c::Execute() {
             field_0xb2b = 0;
         }
         if (field_0xb29 != 0) {
-            switch (field_0xa7c) {
-            case 0:
+            if (passedThisTick(field_0xa7c, 0)) {
                 setPrtcls(3, 0);
                 mBrk.setPlaySpeed(1.0f);
                 mDoAud_seStart(Z2SE_OBJ_SEKI_TFORCE_ON, 0, 0, 0);
-                break;
-            case 50:
+            } else if (passedThisTick(field_0xa7c, 50)) {
                 setPrtcls(1, 0);
-                break;
-            case 75:
+            } else if (passedThisTick(field_0xa7c, 75)) {
                 setPrtcls(2, 1);
-                break;
-            case 96:
+            } else if (passedThisTick(field_0xa7c, 96)) {
                 setPrtcls(2, 2);
-                break;
-            case 117:
+            } else if (passedThisTick(field_0xa7c, 117)) {
                 setPrtcls(2, 3);
-                break;
-            case 138:
+            } else if (passedThisTick(field_0xa7c, 138)) {
                 setPrtcls(2, 4);
-                break;
-            case 159:
+            } else if (passedThisTick(field_0xa7c, 159)) {
                 setPrtcls(2, 5);
-                break;
-            case 200:
+            } else if (passedThisTick(field_0xa7c, 200)) {
                 for (int i = 0; i < 21; i++) {
                     mDoAud_seStart(Z2SE_OBJ_SEKI_TILE_ON_LAST, &field_0x788[i], 0, 0);
                 }
-                break;
             }
             
             if (field_0xa7c > 240) {
@@ -183,7 +174,7 @@ int daObj_SMTile_c::Execute() {
                     fVar1 = 1.0f;
                 }
                 touchPrtcls(fVar1);
-                field_0xa7c++;
+                field_0xa7c += DELTA_TIME;
             }
         }
         mBrk.play();
@@ -252,7 +243,7 @@ void daObj_SMTile_c::setPrtcls(int param_1, int param_2) {
                     mDoAud_seStart(Z2SE_OBJ_SEKI_TILE_EMERGE, &field_0x788[i], 0, 0);
                 }
                 field_0x788[i] = current.pos + field_0x68c[i];
-                mParticleTimers[i] = mpHIO->m.field_0x4;
+                mParticleTimers[i] = (int)mpHIO->m.field_0x4;
                 field_0xa28[i] = param_1;
             }
         }
@@ -301,7 +292,7 @@ void daObj_SMTile_c::touchPrtcls(f32 param_1) {
 
                 mDoMtx_stack_c::multVec(&local_3c, &local_3c);
                 field_0x788[i] = current.pos + field_0x68c[i] + local_3c;
-                if (mParticleTimers[i] > 0 && cLib_calcTimer(&mParticleTimers[i]) == 0) {
+                if (tickDown(mParticleTimers[i])) {
                     mDoAud_seStart(Z2SE_OBJ_SEKI_TILE_ON, &field_0x788[i], 0, 0);
                 }
                 emitter->setGlobalTranslation(field_0x788[i].x, field_0x788[i].y, field_0x788[i].z);
