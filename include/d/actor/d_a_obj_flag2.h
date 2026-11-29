@@ -57,6 +57,7 @@ public:
     /* 0x978 */ f32 mDecayRate;
     /* 0x97C */ f32 mGravity;
     /* 0x980 */ f32 mTornado;
+    /* 0x984 */ f32 mClothStepTime;
 };
 
 /**

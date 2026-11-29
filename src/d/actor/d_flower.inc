@@ -902,7 +902,7 @@ void dFlower_packet_c::update() {
 
     for (int i = 0; i < 1000; i++) {
         if (cLib_checkBit<u8>(data_p->m_state, 2)) {
-            cLib_calcTimer<u8>(&data_p->field_0x03);
+            data_p->field_0x03 = countDown(data_p->field_0x03);
 
             if (cLib_checkBit<u8>(data_p->m_state, 0x20) && sp14 < 8) {
                 data_p->m_pos.y = flowerCheckGroundY(data_p->m_pos);

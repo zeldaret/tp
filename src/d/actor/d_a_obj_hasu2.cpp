@@ -120,7 +120,7 @@ void nObjMHasu::daObjMHasu_c::upDownHasu() {
                 step = mStep / 2.0f;
             }
             if (mTimer) {
-                --mTimer;
+                mTimer = countDown(mTimer);
             }
         } else {
             target = mPos.y + unk62C;

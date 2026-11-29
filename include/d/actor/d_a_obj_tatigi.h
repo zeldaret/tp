@@ -10,7 +10,7 @@ public:
     /* 0x004 */ cXyz mPos;
     /* 0x010 */ cXyz mScale;
     /* 0x01C */ s16 mAngle;
-    /* 0x01E */ s16 field_0x1e;
+    /* 0x01E */ f32 field_0x1e;
     /* 0x020 */ dCcD_Cyl mCyl;
     /* 0x15C */ s8 mActive;
 };
@@ -30,7 +30,7 @@ public:
     /* 0x0570 */ u8 field_0x570;
     /* 0x0571 */ u8 field_0x571;
     /* 0x0572 */ u8 field_0x572;
-    /* 0x0574 */ s16 field_0x574;
+    /* 0x0574 */ f32 field_0x574;
     /* 0x0576 */ s16 field_0x576;
     /* 0x0578 */ int field_0x578;
     /* 0x057C */ tg_ss mTgs[16];

@@ -283,7 +283,7 @@ void daObjIceLeaf_c::modeDrop() {
         setMode(MODE_PLAYER_WAIT_e);
     }
 
-    if (mpBck != NULL && mpBck->getFrame() == 12) {
+    if (mpBck != NULL && passedThisTick(mpBck->getFrame(), 12.0f)) {
         cXyz sp24(KREG_F(10) + 1.0f, KREG_F(10) + 1.0f, KREG_F(10) + 1.0f);
 
         J3DAnmTransform* pbck = (J3DAnmTransform*)dComIfG_getObjectRes(l_arcName, 4);

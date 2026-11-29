@@ -38,7 +38,7 @@ private:
     /* 0x728 */ u8 mMode;
     /* 0x729 */ u8 mSw2;
     /* 0x72A */ u8 mDrawRock;
-    /* 0x72B */ u8 mBreakTimer;
+    /* 0x72B */ f32 mBreakTimer;
     /* 0x72C */ dBgW* mpRockBgW;
     /* 0x730 */ Mtx mRockBgMtx;
     /* 0x760 */ f32 mScaleF;

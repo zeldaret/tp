@@ -41,7 +41,7 @@ private:
     /* 0x61C */ cXyz mPos;
     /* 0x628 */ f32 mStep;
     /* 0x62C */ f32 unk62C;
-    /* 0x630 */ u8 mTimer;
+    /* 0x630 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjMHasu_c) == 0x634);

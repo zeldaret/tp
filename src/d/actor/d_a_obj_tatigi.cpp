@@ -25,7 +25,10 @@ static int daObj_Tatigi_Draw(obj_tatigi_class* i_this) {
 
 static int daObj_Tatigi_Execute(obj_tatigi_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)&i_this->mBase;
-    i_this->field_0x574++;
+    i_this->field_0x574 += DELTA_TIME;
+    if (i_this->field_0x574 >= 32768.0f) {
+        i_this->field_0x574 -= 65536.0f;
+    }
     if (i_this->field_0x576 == 0) {
         tg_ss* pTg = i_this->mTgs;
         for (s32 i = 0; i < i_this->mTgNum; i++, pTg++) {
@@ -54,9 +57,9 @@ static int daObj_Tatigi_Execute(obj_tatigi_class* i_this) {
                 }
             }
             if (pTg->field_0x1e != 0) {
-                pTg->field_0x1e--;
-                xRot = ((TREG_F(18) + 7.0f) * (pTg->field_0x1e * cM_ssin(i_this->field_0x574 * (WREG_S(3) + 5000))));
-                zRot = ((TREG_F(18) + 7.0f) * (pTg->field_0x1e * cM_ssin(i_this->field_0x574 * (WREG_S(4) + 6000))));
+                pTg->field_0x1e = countDown(pTg->field_0x1e);
+                xRot = ((TREG_F(18) + 7.0f) * (pTg->field_0x1e * cM_ssin((s16)(int)((f64)i_this->field_0x574 * (WREG_S(3) + 5000)))));
+                zRot = ((TREG_F(18) + 7.0f) * (pTg->field_0x1e * cM_ssin((s16)(int)((f64)i_this->field_0x574 * (WREG_S(4) + 6000)))));
                 mDoMtx_stack_c::transS(pTg->mPos.x, pTg->mPos.y, pTg->mPos.z);
                 mDoMtx_stack_c::YrotM(pTg->mAngle);
                 mDoMtx_stack_c::XrotM(xRot);
@@ -188,7 +191,7 @@ static int daObj_Tatigi_Create(fopAc_ac_c* a_this) {
             cStack_80.z = cStack_80.z * (i_this->field_0x571 * 100.0f);
         }
 
-        i_this->field_0x574 = cM_rndF(65535.0f);
+        i_this->field_0x574 = (s16)(int)cM_rndF(65535.0f);
         i_this->mStts.Init(0xff, 0, a_this);
         for (int i = 0; i < i_this->mTgNum; i++) {
             i_this->mTgs[i].mCyl.Set(cc_cyl_src);

@@ -231,7 +231,8 @@ int daObjTrnd2_c::execute() {
         case 1:
         case 2:
         case 3:
-            if (cLib_calcTimer(&mTimer) == 0 || (swBit != 0xFF && !fopAcM_isSwitch(this, swBit))) {
+            mTimer = countDown(mTimer);
+            if (mTimer == 0 || (swBit != 0xFF && !fopAcM_isSwitch(this, swBit))) {
                 set_column = true;
                 mTimer = getOffTime() * 30;
             }
@@ -260,7 +261,8 @@ int daObjTrnd2_c::execute() {
         case 1:
         case 2:
         case 3:
-            if (cLib_calcTimer(&mTimer) == 0 &&
+            mTimer = countDown(mTimer);
+            if (mTimer == 0 &&
                 ((swBit != 0xFF && fopAcM_isSwitch(this, swBit)) || swBit == 0xFF))
             {
                 set_column = true;

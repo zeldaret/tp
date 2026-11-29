@@ -54,7 +54,7 @@ static void action(obj_ki_class* i_this) {
 }
 
 static int daObj_Ki_Execute(obj_ki_class* i_this) {
-    i_this->mCounter++;
+    i_this->mCounter = wrapAngle(i_this->mCounter + DELTA_TIME);
     for (int i = 0; i < 4; i++) {
         if (i_this->mTimers[i] != 0) {
             i_this->mTimers[i]--;
@@ -85,9 +85,9 @@ static int daObj_Ki_Execute(obj_ki_class* i_this) {
             ang.z = i_this->field_0x59e[i]
                     * cM_ssin(14000 * i_this->field_0x59e[i] + 5000 * i) * 50.0f;
         }
-        i_this->field_0x58c[i].x = ang.x + cM_ssin(500 * i_this->mCounter + 7000 * i) * 700.0f;
-        i_this->field_0x58c[i].y = ang.y + cM_ssin(400 * i_this->mCounter + 8000 * i) * 700.0f;
-        i_this->field_0x58c[i].z = ang.z + cM_ssin(600 * i_this->mCounter + 5000 * i) * 700.0f;
+        i_this->field_0x58c[i].x = ang.x + cM_ssin((s16)(int)(500.0f * i_this->mCounter + 7000 * i)) * 700.0f;
+        i_this->field_0x58c[i].y = ang.y + cM_ssin((s16)(int)(400.0f * i_this->mCounter + 8000 * i)) * 700.0f;
+        i_this->field_0x58c[i].z = ang.z + cM_ssin((s16)(int)(600.0f * i_this->mCounter + 5000 * i)) * 700.0f;
     }
 
     return 1;

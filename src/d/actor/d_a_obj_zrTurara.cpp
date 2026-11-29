@@ -191,7 +191,7 @@ void daZrTurara_c::modeBreak() {
     cXyz scale(mScaleF, mScaleF, mScaleF);
     mParticleKey = dComIfGp_particle_set(mParticleKey, 0x8a98, &current.pos, NULL, &scale);
     if (mBreakTimer != 0) {
-        mBreakTimer--;
+        mBreakTimer = countDown(mBreakTimer);
     } else {
         cXyz pos = current.pos;
         pos.y -= 200.0f;
@@ -200,7 +200,7 @@ void daZrTurara_c::modeBreak() {
         fopAcM_create(fpcNm_Obj_zrTuraraRc_e, getScale(), &pos,
                       fopAcM_GetRoomNo(this), NULL, NULL, 0xff);
         mDebrisCount++;
-        mBreakTimer = cM_rndF(1.0f) * 20.0f;
+        mBreakTimer = (u8)(cM_rndF(1.0f) * 20.0f);
         if (mDebrisCount >= l_HIO.mDebrisNum) {
             JPABaseEmitter* emitter = dComIfGp_particle_getEmitter(mParticleKey);
             if (emitter != NULL) {
