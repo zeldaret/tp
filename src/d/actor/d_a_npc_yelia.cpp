@@ -648,9 +648,9 @@ BOOL daNpc_Yelia_c::checkChangeEvt() {
                         dStage_changeScene(10, 0.0f, 0, fopAcM_GetRoomNo(this), 0,
                                            dComIfG_play_c::getLayerNo(0));
                     } else {
-                        if (mPendantTimer == 0) {
+                        if (reachedThisTick(mPendantTimer, 0.0f)) {
                             mSound.startCreatureVoice(Z2SE_YELIA_V_LOOK_KIBORI, -1);
-                        } else if (mPendantTimer == 8) {
+                        } else if (reachedThisTick(mPendantTimer, 8.0f)) {
                             mFaceMotionSeqMngr.setNo(FACE_KIZUKU, -1.0f, FALSE, 0);
                             mMotionSeqMngr.setNo(MOTION_KIZUKU, -1.0f, FALSE, 0);
                         }
@@ -660,7 +660,7 @@ BOOL daNpc_Yelia_c::checkChangeEvt() {
                         shape_angle.y = current.angle.y;
                         mCurAngle.y = shape_angle.y;
                     }
-                    mPendantTimer++;
+                    mPendantTimer += DELTA_TIME;
                 }
                 else if (mType == TYPE_KAKARIKO && !daNpcT_chkEvtBit(0x11f)
                     && mPreItemNo == dItemNo_WOOD_STATUE_e)
@@ -1189,7 +1189,7 @@ BOOL daNpc_Yelia_c::cutTakeWoodStatue(int i_staffId) {
     case 7:
     case 9:
     case 13:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (prm == 13) {
                 if (mItemId == fpcM_ERROR_PROCESS_ID_e) {
                     mItemId = fopAcM_createItemForPresentDemo(&current.pos,

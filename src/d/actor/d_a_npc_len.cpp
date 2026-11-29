@@ -858,7 +858,7 @@ int daNpc_Len_c::cutConversationInHotel(int param_0) {
         if (actor_p != NULL) {
             mJntAnm.lookActor(actor_p, -40.0f, 0);
         }
-        if (cLib_calcTimer(&mEventTimer) == 0 && home.angle.y == mCurAngle.y &&
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && home.angle.y == mCurAngle.y &&
             talkProc(NULL, FALSE, NULL, FALSE) && mFlow.checkEndFlow())
         {
             rv = 1;
@@ -1185,13 +1185,15 @@ int daNpc_Len_c::patrol(void* param_0) {
             mJntAnm.getMode();
 
             if (field_0xfe4 == 0) {
-                if (cLib_calcTimer(&field_0xfe8) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&field_0xfe8) : field_0xfe8) == 0) {
                     mFaceMotionSeqMngr.setNo(FACE_MOT_UNK_17, -1.0f, 0, 0);
                     mMotionSeqMngr.setNo(MOT_UNK_9, -1.0f, 0, 0);
                     field_0xfe4 = cLib_getRndValue((int)(sVar1 / 2), (int)sVar1);
                 }
             } else {
-                cLib_calcTimer(&field_0xfe4);
+                if (retailFrame()) {
+                    cLib_calcTimer(&field_0xfe4);
+                }
                 field_0xfe8 = 0;
             }
         }
