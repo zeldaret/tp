@@ -167,7 +167,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                             s16 tgt_ang = cLib_targetAngleY(&player->current.pos, &current.pos) + 0x800;
                             cLib_addCalcAngleS2(&player_angle.y, tgt_ang, 2, field_0x1528.field_0xa14);
                             player->setPlayerPosAndAngle(&player->current.pos, &player_angle);
-                            field_0x2056++;
+                            field_0x2056 += DELTA_TIME;
                             break;
                         }
                     } else {
@@ -200,7 +200,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                         mDoMtx_stack_c::multVec(&sp48, &sp48);
                         sp48 += player->current.pos;
                         cLib_addCalcPos2(&mDemoCamCenter, sp48, 0.05f, (sp48 - field_0x2080).abs() / 25.0f);
-                        field_0x2056++;
+                        field_0x2056 += DELTA_TIME;
                         break;
                     }
                 }
@@ -229,7 +229,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                         sp60 += player->current.pos;
                         cLib_addCalcPos2(&mDemoCamCenter, sp60, 0.06f, (sp60 - field_0x2080).abs() / 70.0f);
 
-                        if (field_0x2056 == 150) {
+                        if (field_0x2056 >= 150 && field_0x2056 - 2.0f * DELTA_TIME < 150) {
                             setBaseMotion(16, 0.0f);
                             setFaceMotion(11, 0.0f);
                             setLookMode(0);
@@ -241,7 +241,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                             field_0x91a.y = shape_angle.y = current.angle.y;
                         }
 
-                        field_0x2056++;
+                        field_0x2056 += DELTA_TIME;
                         break;
                     }
                 }
@@ -261,7 +261,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                         player_pos.y += 280.0f;
                         cLib_addCalcPos2(&mDemoCamCenter, player_pos, 0.5f,
                                          (player_pos - field_0x2080).abs() / (200.0f - field_0x2056 * 3));
-                        field_0x2056++;
+                        field_0x2056 += DELTA_TIME;
                         break;
                     }
                 }
@@ -280,7 +280,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                         cXyz player_pos = current.pos;
                         player_pos.y += 280.0f;
                         cLib_addCalcPos2(&mDemoCamCenter, player_pos, 0.35f, (player_pos - field_0x2080).abs() / 20.0f);
-                        field_0x2056++;
+                        field_0x2056 += DELTA_TIME;
                         break;
                     }
                 }
@@ -369,7 +369,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                         mAcch.ClrWallNone();
                         gravity = mpHIO->m.mGravity;
                         speedF = 13.0f;
-                        speed.y = 70.0f;
+                        speed.y = 70.0f + gravity * (1.0f - DELTA_TIME) * 0.5f;
                         field_0x2056 = 0;
                     } else {
                         cLib_addCalcAngleS2(&current.angle.y, gra_p->home.angle.y + 0x8000, 16, mpHIO->m.field_0x88);
@@ -416,7 +416,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
                             speedF = 0.0f;
                         }
 
-                        field_0x2056++;
+                        field_0x2056 += DELTA_TIME;
                     }
 
                     if (speed.y > 0.0f) {
@@ -441,7 +441,7 @@ int daObj_GrA_c::startDemo(void* param_1) {
 
     if (mDemoCamMode != 0) {
         camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-        field_0x2056++;
+        field_0x2056 += DELTA_TIME;
     }
 
     return 1;
@@ -472,7 +472,7 @@ BOOL daObj_GrA_c::turn(s16 param_1, f32 param_2, int param_3) {
     }
 
     var_r30 *= cM_ssin(field_0x1fc8);
-    field_0x1fc8 = field_0x1fc8 + 16384.0f / field_0x1fd0;
+    field_0x1fc8 = field_0x1fc8 + 16384.0f / field_0x1fd0 * DELTA_TIME;
     if ((u16)field_0x1fc8 >= 0x4000) {
         current.angle.y = param_1;
         field_0x1fc8 = 0x4000;

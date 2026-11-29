@@ -262,8 +262,8 @@ private:
     /* 0x0A94 */ f32 field_0xa94;
     /* 0x0A98 */ f32 field_0xa98;
     /* 0x0A9C */ int field_0xa9c;
-    /* 0x0AA0 */ int field_0xaa0;
-    /* 0x0AA4 */ int field_0xaa4;
+    /* 0x0AA0 */ f32 field_0xaa0;
+    /* 0x0AA4 */ f32 field_0xaa4;
     /* 0x0AA8 */ f32 field_0xaa8;
     /* 0x0AAC */ int field_0xaac;
     /* 0x0AB0 */ daBaseNpc_acMngr_c field_0xab0;
@@ -303,23 +303,23 @@ private:
     /* 0x1528 */ daBaseNpc_path_c field_0x1528;
     /* 0x1F4C */ dBgS_LinkLinChk field_0x1f4c;
     /* 0x1FBC */ int field_0x1fbc;
-    /* 0x1FC0 */ int field_0x1fc0;
+    /* 0x1FC0 */ f32 field_0x1fc0;
     /* 0x1FC4 */ u8 field_0x1fc4;
     /* 0x1FC8 */ int field_0x1fc8;
     /* 0x1FCC */ int field_0x1fcc;
     /* 0x1FD0 */ f32 field_0x1fd0;
     /* 0x1FD4 */ s16 field_0x1fd4;
     /* 0x1FD6 */ s16 field_0x1fd6;
-    /* 0x1FD8 */ s16 field_0x1fd8;
-    /* 0x1FDC */ int field_0x1fdc;
+    /* 0x1FD8 */ f32 field_0x1fd8;
+    /* 0x1FDC */ f32 field_0x1fdc;
     /* 0x1FE0 */ u8 field_0x1fe0;
     /* 0x1FE4 */ int field_0x1fe4;
     /* 0x1FE8 */ s8 field_0x1fe8;
     /* 0x1FE9 */ u8 field_0x1fe9;
-    /* 0x1FEC */ int field_0x1fec;
+    /* 0x1FEC */ f32 field_0x1fec;
     /* 0x1FF0 */ int field_0x1ff0;
     /* 0x1FF4 */ u8 field_0x1ff4;
-    /* 0x1FF8 */ int field_0x1ff8;
+    /* 0x1FF8 */ f32 field_0x1ff8;
     /* 0x1FFC */ bool field_0x1ffc;
     /* 0x2000 */ int field_0x2000;
     /* 0x2004 */ u8 field_0x2004;
@@ -329,7 +329,7 @@ private:
     /* 0x2010 */ int field_0x2010;
     /* 0x2014 */ u8 field_0x2014;
     /* 0x2018 */ int field_0x2018;
-    /* 0x201C */ s8 field_0x201c;
+    /* 0x201C */ f32 field_0x201c;
     /* 0x201D */ u8 field_0x201d;
     /* 0x2020 */ u32 field_0x2020[3];
     /* 0x202C */ u32 field_0x202c;
@@ -342,7 +342,7 @@ private:
     /* 0x2048 */ s16 mGraMode;
     /* 0x204C */ daBaseNpc_acMngr_c field_0x204c;
     /* 0x2054 */ s16 mDemoCamMode;
-    /* 0x2056 */ s16 field_0x2056;
+    /* 0x2056 */ f32 field_0x2056;
     /* 0x2058 */ cXyz mDemoCamEye;
     /* 0x2064 */ cXyz mDemoCamCenter;
     /* 0x2070 */ f32 mDemoCamFovy;
@@ -352,6 +352,7 @@ private:
     /* 0x2090 */ cXyz field_0x2090;
     /* 0x209C */ int field_0x209c;
     /* 0x20A0 */ u8 field_0x20a0;
+    f32 mPathWaitTimer;
 };
 
 STATIC_ASSERT(sizeof(daObj_GrA_c) == 0x20a4);
