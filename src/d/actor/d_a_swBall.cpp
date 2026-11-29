@@ -174,7 +174,7 @@ void daSwBall_c::actionRun() {
     case 1:
         if (!in_area) {
             mMode = 0;
-        } else if (cLib_calcTimer<u8>(&mTimer) == 0) {
+        } else if ((mTimer = countDown(mTimer)) == 0) {
             mMode = 2;
         }
         break;

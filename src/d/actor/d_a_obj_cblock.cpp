@@ -244,7 +244,7 @@ void daObjCBlk_c::modeWait() {
     if (field_0xc1c != 0 && field_0xc1e != 0) {
         setPower(power);
         if (bVar1) {
-            field_0xca3++;
+            field_0xca3 += DELTA_TIME;
             if (!checkWall() && player->getBaseAnimeFrame() > 6.0f && player->getBaseAnimeFrame() < 8.0f)
             {
 #if DEBUG
@@ -272,8 +272,8 @@ void daObjCBlk_c::modeWalk() {
     u8 travelTime = TRAVEL_TIME;
     f32 travelDist = TRAVEL_DIST;
 
-    cLib_calcTimer(&walkTimer);
-    f32 dVar5 = (1.0f - cM_scos(field_0xca6 * (travelTime - walkTimer))) * 0.5f;
+    walkTimer = countDown(walkTimer);
+    f32 dVar5 = (1.0f - cM_scos((s16)(field_0xca6 * (travelTime - walkTimer)))) * 0.5f;
     cXyz local_58(0.0f, 0.0f, 1.0f);
     mDoMtx_stack_c::YrotS(home.angle.y);
     mDoMtx_stack_c::multVec(&local_58, &local_58);

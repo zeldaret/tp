@@ -253,8 +253,9 @@ int daBdoorL5_c::openInit() {
 }
 
 int daBdoorL5_c::openProc() {
+    f32 prevFrame = field_0x584->getFrame();
     int rv = field_0x584->play();
-    if (field_0x584->getFrame() == 18.0f) {
+    if (prevFrame < 18.0f && field_0x584->getFrame() >= 18.0f) {
         mDoAud_seStart(Z2SE_OBJ_LV3_SHTR_OP, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
     return rv;
@@ -415,7 +416,8 @@ int daBdoorL5_c::actionOpen() {
     field_0x59c = dComIfGp_evmng_getMyStaffId(l_staff_name, 0, 0);
     demoProc();
     dMeter2Info_onGameStatus(2);
-    if (cLib_calcTimer(&field_0x594) == 1) {
+    field_0x594 = countDown(field_0x594);
+    if (reachedThisTick(field_0x594, 1.0f)) {
         deleteKey();
     }
     return 1;

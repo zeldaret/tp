@@ -127,7 +127,7 @@ public:
     /* 0x5F5 */ s8 field_0x5f5;
     /* 0x5F6 */ u8 field_0x5f6;
     /* 0x5F7 */ u8 mAction;
-    /* 0x5F8 */ int field_0x5f8;
+    /* 0x5F8 */ f32 field_0x5f8;
     /* 0x5FC */ s16 mEventIds[8];
     /* 0x60C */ u8 mMapToolIds[8];
     /* 0x614 */ u8 mDemoMode;
@@ -137,7 +137,7 @@ public:
     /* 0x61E */ u8 mEndRoomNo;
     /* 0x620 */ cXyz field_0x620;
     /* 0x62C */ u8 field_0x62c;
-    /* 0x62D */ u8 mTimer;
+    /* 0x62D */ f32 mTimer;
     /* 0x630 */ cXyz field_0x630;
     /* 0x63C */ dSpiral_stop_c mStop;
     /* 0x6B0 */ u8 field_0x6B0[0x6B4 - 0x6B0];

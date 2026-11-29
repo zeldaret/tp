@@ -545,7 +545,7 @@ int daSpiral_c::demoProc() {
         }
         break;
     case daSpiral_DEMOACT_L_SET_e: 
-        if (cLib_calcTimer(&mTimer) == 0) {
+        if ((mTimer = countDown(mTimer)) == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -1020,7 +1020,7 @@ BOOL daSpiral_c::checkStopOpen() {
         if (!dComIfGp_event_runCheck() || field_0x5f8 == 0) {
             if (dComIfGp_roomControl_checkRoomDisp(fRoomNo) && !fopAcM_myRoomSearchEnemy(fRoomNo)) {
                 if (field_0x5f8 > 0) {
-                    field_0x5f8--;
+                    field_0x5f8 = countDown(field_0x5f8);
                     return 0;
                 }
 

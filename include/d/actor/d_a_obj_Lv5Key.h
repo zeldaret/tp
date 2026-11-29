@@ -4,6 +4,7 @@
 #include "d/d_bg_s_acch.h"
 #include "d/d_cc_d.h"
 #include "f_op/f_op_actor_mng.h"
+#include "SSystem/SComponent/c_counter.h"
 
 /**
  * @ingroup actors-objects
@@ -46,14 +47,25 @@ public:
     void setLocalOffset(f32 x, f32 y, f32 z) { mLocalOffset.set(x, y, z); }
     void setRotateSpd(s16 x, s16 y, s16 z) { mRotateSpd.set(x, y, z); }
     void setRotateAccel(s16 x, s16 y, s16 z) { mRotateAccel.set(x, y, z); }
-    void RotateAngle() { shape_angle += mRotateSpd; }
-    void calcRotateSpd() { mRotateSpd += mRotateAccel; }
+    void RotateAngle() {
+        shape_angle.x += dtStepS(mRotateSpd.x);
+        shape_angle.y += dtStepS(mRotateSpd.y);
+        shape_angle.z += dtStepS(mRotateSpd.z);
+    }
+    void calcRotateSpd() {
+        mRotateSpd.x += dtStepS(mRotateAccel.x);
+        mRotateSpd.y += dtStepS(mRotateAccel.y);
+        mRotateSpd.z += dtStepS(mRotateAccel.z);
+    }
 
-    void setTimer(s16 timer) { mTimer = timer; }
+    void setTimer(f32 timer) { mTimer = timer; }
     void setShakeNum(s8 num) { mShakeNum = num; }
     void decShakeNum() { mShakeNum--; }
 
-    bool countdown() { return --mTimer <= 0; }
+    bool countdown() {
+        mTimer -= DELTA_TIME;
+        return mTimer <= 0.0f;
+    }
 
     void setStatus(s8 status) { mStatus = status; }
     void keylock_open_start() { setStatus(STATUS_OPEN_START); }
@@ -80,7 +92,7 @@ private:
     /* 0x945 */ s8 mStatus;
     /* 0x948 */ actionFunc mAction;
     /* 0x954 */ s16 mMode;
-    /* 0x956 */ s16 mTimer;
+    /* 0x956 */ f32 mTimer;
     /* 0x958 */ cXyz mLocalOffset;
     /* 0x964 */ csXyz mRotateSpd;
     /* 0x96A */ csXyz mRotateAccel;

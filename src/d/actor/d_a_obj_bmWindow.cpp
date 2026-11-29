@@ -138,13 +138,13 @@ void daBmWindow_c::windowProc() {
     static modeFunc mode_proc[3] = {&daBmWindow_c::modeWait, &daBmWindow_c::modeBreak,
                              &daBmWindow_c::modeBreakEff};
     (this->*mode_proc[mMode])();
-    field_0xe98.z = (field_0xea0 * cM_scos(field_0xe94 * cM_deg2s(field_0xea8)));
-    field_0xe98.y = (field_0xea0 * cM_ssin((field_0xe94 * cM_deg2s(field_0xea4))));
+    field_0xe98.z = (field_0xea0 * cM_scos((s16)(int)fmod(field_0xe94 * (double)cM_deg2s(field_0xea8), 65536.0)));
+    field_0xe98.y = (field_0xea0 * cM_ssin((s16)(int)fmod(field_0xe94 * (double)cM_deg2s(field_0xea4), 65536.0)));
     cLib_addCalc(&field_0xea0, 0.0f, field_0xeac, field_0xeb0, field_0xeb4);
-    field_0xeb8.x = (field_0xecc * cM_scos((field_0xe94 * cM_deg2s(field_0xec4))));
-    field_0xeb8.y = (field_0xecc * cM_ssin((field_0xe94 * cM_deg2s(field_0xec8))));
+    field_0xeb8.x = (field_0xecc * cM_scos((s16)(int)fmod(field_0xe94 * (double)cM_deg2s(field_0xec4), 65536.0)));
+    field_0xeb8.y = (field_0xecc * cM_ssin((s16)(int)fmod(field_0xe94 * (double)cM_deg2s(field_0xec8), 65536.0)));
     cLib_addCalc(&field_0xecc, 0.0f, field_0xed0, field_0xed4, field_0xed8);
-    field_0xe94++;
+    field_0xe94 = fmodf(field_0xe94 + DELTA_TIME, 65536.0f);
 }
 
 void daBmWindow_c::init_modeWait() {
@@ -206,7 +206,7 @@ void daBmWindow_c::modeWait() {
         mDoAud_seStart(Z2SE_OBJ_MADO_YURE, &soundPos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
     if (field_0xedc != 0) {
-        field_0xedc--;
+        field_0xedc = countDown(field_0xedc);
     }
     for (int i = 0; i < 7; i++) {
         cXyz local_5c(0.0f, 0.0f, 0.0f);

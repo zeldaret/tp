@@ -161,7 +161,7 @@ void daSwLBall_c::actionRun() {
         if (isArea == 0) {
             field_0x572 = 0;
         } else {
-            if (cLib_calcTimer(&mRunTimer) == 0) {
+            if ((mRunTimer = countDown(mRunTimer)) == 0) {
                 field_0x572 = 2;
             }
         }

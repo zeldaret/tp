@@ -169,7 +169,7 @@ int daObjSmgDoor_c::demoProc() {
             if (intP == NULL) {
                 field_0x5e9 = 1;
             } else {
-                field_0x5e9 = *intP;
+                field_0x5e9 = (u8)*intP;
             }
             break;
         }
@@ -187,7 +187,8 @@ int daObjSmgDoor_c::demoProc() {
 
     switch (demo_action) {
     case 0:
-        if (cLib_calcTimer(&field_0x5e9) == 0) {
+        field_0x5e9 = countDown(field_0x5e9);
+        if (field_0x5e9 == 0) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -200,13 +201,13 @@ int daObjSmgDoor_c::demoProc() {
         sceneChange();
         break;
     case 5:
-        if (field_0x5f2 == KREG_S(0)) {
+        if (passedThisTick(field_0x5f2, KREG_S(0))) {
             fopAcM_seStart(this, Z2SE_OBJ_KAKO_DOOR_OP_LIGHT, 0);
             OS_REPORT("LIGHT SE!\n");
             dComIfGp_evmng_cutEnd(mStaffId);
         }
 
-        field_0x5f2++;
+        field_0x5f2 += DELTA_TIME;
         break;
     default:
         dComIfGp_evmng_cutEnd(mStaffId);
@@ -247,13 +248,13 @@ int daObjSmgDoor_c::openProc() {
     case 1:
         cLib_chaseS(&field_0x5b0, 0x5000, field_0x5f0);
         ret = cLib_chaseS(&field_0x5b2, -0x5000, field_0x5f0);
-        if (field_0x5f2 == 0x46) {
+        if (passedThisTick(field_0x5f2, 0x46)) {
             fopAcM_seStart(this, Z2SE_OBJ_KAKO_DOOR_OP_LIGHT, 0);
             dKy_change_colpat(3);
             OS_REPORT("COLPAT CHANGE!!!!\n");
         }
 
-        field_0x5f2++;
+        field_0x5f2 += DELTA_TIME;
     }
 
     return ret;

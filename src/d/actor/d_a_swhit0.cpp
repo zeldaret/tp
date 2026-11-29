@@ -156,7 +156,7 @@ bool daSwhit0_c::checkHit() {
         return false;
     }
 
-    if (cLib_calcTimer<u8>(&mHitWaitTimer) == 0 && mSph.ChkTgHit()) {
+    if ((mHitWaitTimer = countDown(mHitWaitTimer)) == 0 && mSph.ChkTgHit()) {
         mHitWaitTimer = 8;
         return true;
     }
@@ -176,7 +176,7 @@ void daSwhit0_c::setCombackTimer() {
 
 int daSwhit0_c::endCombackTimer() {
     if (mCombackTimer > 0) {
-        if (!fopAcM_isSwitch(this, getSwNo2()) && --mCombackTimer == 0) {
+        if (!fopAcM_isSwitch(this, getSwNo2()) && (mCombackTimer = countDown(mCombackTimer)) == 0) {
             return 1;
         }
     }
@@ -259,7 +259,7 @@ int daSwhit0_c::actionToOnReady() {
     }
 
     if (mReadyTimer != 0) {
-        mReadyTimer--;
+        mReadyTimer = countDown(mReadyTimer);
     } else {
         mAction++;
         setActio(mAction);
@@ -306,7 +306,7 @@ int daSwhit0_c::actionToOnDemo() {
 
 int daSwhit0_c::actionToOnDemo2() {
     if (mReadyTimer != 0) {
-        mReadyTimer--;
+        mReadyTimer = countDown(mReadyTimer);
         if (mReadyTimer == 0) {
             if (fopAcM_isSwitch(this, getSwNo())) {
                 offSwitch();
@@ -339,7 +339,7 @@ int daSwhit0_c::actionSwWait() {
         return 0;
     }
 
-    if (++mSwWaitTimer > 30) {
+    if ((mSwWaitTimer += DELTA_TIME) > 30) {
         if (!fopAcM_isSwitch(this, getSwNo())) {
             setActio(ACTION_ON_WAIT_e);
             onSwitch();

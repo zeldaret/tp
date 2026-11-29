@@ -32,7 +32,7 @@ public:
 
 private:
     /* 0x568 */ fpc_ProcID mBallIDs[8];
-    /* 0x588 */ u8 mTimer;
+    /* 0x588 */ f32 mTimer;
     /* 0x589 */ u8 mAction;
     /* 0x58A */ u8 mMode;
     /* 0x58B */ u8 mIsBallCarry[8];
