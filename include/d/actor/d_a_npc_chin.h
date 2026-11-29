@@ -193,8 +193,8 @@ public:
     /* 0xDB8 */ actionFunc mAction;
     /* 0xDC4 */ request_of_phase_process_class mPhases[6];
     /* 0xDF4 */ fpc_ProcID field_0xdf4;
-    /* 0xDF8 */ int field_0xdf8;
-    /* 0xDFC */ int field_0xdfc;
+    /* 0xDF8 */ f32 field_0xdf8;
+    /* 0xDFC */ f32 field_0xdfc;
     /* 0xE00 */ s16 field_0xe00;
     /* 0xE02 */ s16 mLookMode;
     /* 0xE04 */ s16 mActionMode;

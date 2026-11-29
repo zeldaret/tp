@@ -1127,9 +1127,7 @@ int daNpcKasiMich_c::kya(int param_1) {
 
         case 1:
             if (field_0x1440 > 0) {
-                field_0x1440--;
-
-                if (field_0x1440 == 0) {
+                if (tickDown(field_0x1440)) {
                     mAnm_p->setPlaySpeed(1.0f);
                 } else {
                     mAnm_p->setPlaySpeed(0.0f);
@@ -1175,7 +1173,7 @@ int daNpcKasiMich_c::kya_stop(int param_1) {
             break;
 
         case 1:
-            if (mAnm_p->getFrame() == 19.0f || mAnm_p->getFrame() == 1.0f) {
+            if (mAnm_p->getFrame() == 19.0f || mAnm_p->getFrame() == 1.0f || mAnm_p->checkFrame(19.0f) || mAnm_p->checkFrame(1.0f)) {
                 setAction(&daNpcKasiMich_c::wait_dummy);
             }
             break;
@@ -1216,7 +1214,8 @@ int daNpcKasiMich_c::escape(int param_1) {
             break;
 
         case 1:
-            if (--field_0x1430 <= 0) {
+            field_0x1430 = countDown(field_0x1430);
+            if (field_0x1430 <= 0) {
                 fopAcM_SetSpeedF(this, mpHIO->m.escape_spd);
                 mSound.startCreatureVoice(Z2SE_MICH_V_FEAR, -1);
                 mMode = 2;
@@ -1246,8 +1245,7 @@ int daNpcKasiMich_c::iyan_look(int param_1) {
             break;
 
         case 1:
-            field_0x1440--;
-            if (field_0x1440 == 0) {
+            if (tickDown(field_0x1440)) {
                 setAction(&daNpcKasiMich_c::wait_dummy);
             }
             break;
@@ -1318,9 +1316,7 @@ int daNpcKasiMich_c::cheer(int param_1) {
 
         case 1:
             if (field_0x1440 > 0) {
-                field_0x1440--;
-
-                if (field_0x1440 == 0) {
+                if (tickDown(field_0x1440)) {
                     mAnm_p->setPlaySpeed(1.0f);
                 } else {
                     mAnm_p->setPlaySpeed(0.0f);

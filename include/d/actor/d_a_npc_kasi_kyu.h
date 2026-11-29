@@ -137,7 +137,7 @@ private:
     /* 0x1408 */ actionFunc mAction;
     /* 0x1414 */ request_of_phase_process_class mPhases[3];
     /* 0x142C */ fpc_ProcID field_0x142c;
-    /* 0x1430 */ int field_0x1430;
+    /* 0x1430 */ f32 field_0x1430;
     /* 0x1434 */ int field_0x1434;
     /* 0x1438 */ int mMessageNo;
     /* 0x143C */ s16 mLookMode;
@@ -146,7 +146,7 @@ private:
     /* 0x1444 */ cXyz mChacePos;
     /* 0x1450 */ cXyz mCenterPos;
     /* 0x145C */ int mPlPoint;
-    /* 0x1460 */ int field_0x1460;
+    /* 0x1460 */ f32 field_0x1460;
     /* 0x1464 */ s8 mType;
     /* 0x1465 */ s8 field_0x1465;
     /* 0x1466 */ bool mTalked;

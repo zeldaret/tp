@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_npc_clerkb.h"
 #include "d/d_msg_object.h"
+#include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
 const daNpc_clerkB_HIOParam daNpc_clerkB_Param_c::m = {
@@ -295,7 +296,7 @@ int daNpc_clerkB_c::beforeStartSeqAction(dMsgFlow_c* param_0, int param_1) {
         case 3:
             f32 fVar6 = field_0x1108;
             cLib_chaseF(&field_0x1108, 0.0f, fVar1);
-            if (field_0x1104 != 0 && cLib_calcTimer(&field_0x1104) == 0) {
+            if (tickDown(field_0x1104)) {
                 bVar2 = TRUE;
             }
             if (cM3d_IsZero(field_0x1108) && cM3d_IsZero(fVar6) == 0) {
@@ -356,7 +357,7 @@ int daNpc_clerkB_c::beforeSelectSeqAction(dMsgFlow_c* param_0, int param_1) {
         case 1:
             f32 fVar6 = field_0x1108;
             cLib_chaseF(&field_0x1108, mpHIO->m.field_0x8c, fVar1);
-            if (field_0x1104 != 0 && cLib_calcTimer(&field_0x1104) == 0) {
+            if (tickDown(field_0x1104)) {
                 bVar2 = TRUE;
             }
             if (mpHIO->m.field_0x8c <= field_0x1108 && fVar6 < mpHIO->m.field_0x8c) {
@@ -589,7 +590,7 @@ void daNpc_clerkB_c::setAttnPos() {
     cXyz cStack_3c(-30.0f, 15.0f, 0.0f);
     cXyz cStack_48(0.0f, 15.0f, 0.0f);
 
-    field_0x10f8.y += cM_deg2s(6.0);
+    field_0x10f8.y += dtStepS(cM_deg2s(6.0));
     mStagger.calc(FALSE);
     mBpkAnm2.play();
     f32 rad = cM_s2rad((s16)(mCurAngle.y - field_0xd7e.y));
