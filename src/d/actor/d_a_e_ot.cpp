@@ -375,12 +375,12 @@ void daE_OT_c::executeAttack() {
     case 10:
         mMode = 1;
         mTimer1 = 0;
-        mTimer2 = 180.0f + cM_rndFX(30.0f);
+        mTimer2 = (u8)(180.0f + cM_rndFX(30.0f));
         // fallthrough
 
     case 1:
         if (mTimer2 == 0) {
-            mTimer2 = 180.0f + cM_rndFX(30.0f);
+            mTimer2 = (u8)(180.0f + cM_rndFX(30.0f));
         }
 
         if (mpMorf->checkFrame(0.0f)) {
@@ -465,7 +465,7 @@ void daE_OT_c::executePanic() {
         break;
 
     case 5:
-        mTimer1 = 11.0f + cM_rndFX(3.0f);
+        mTimer1 = (u8)(11.0f + cM_rndFX(3.0f));
         mMode = 6;
         setBck(ANM_BORN, J3DFrameCtrl::EMode_NONE, 3.0f, 1.0f);
         gravity = 0.0f;
@@ -473,7 +473,7 @@ void daE_OT_c::executePanic() {
         // fallthrough
 
     case 6:
-        speed.y += 1.5f;
+        speed.y += 1.5f * DELTA_TIME;
         speedF = cM_rndF(5.0f);
         current.angle.y = cM_rndFX(0x8000);
         if (mTimer1 == 0) {
@@ -664,12 +664,8 @@ void daE_OT_c::cc_set() {
 }
 
 int daE_OT_c::execute() {
-    if (mTimer1 != 0) {
-        mTimer1--;
-    }
-    if (mTimer2 != 0) {
-        mTimer2--;
-    }
+    mTimer1 = countDown(mTimer1);
+    mTimer2 = countDown(mTimer2);
 
     action();
     mtx_set();

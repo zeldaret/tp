@@ -10,6 +10,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_item.h"
 #include "f_op/f_op_actor_enemy.h"
+#include "delta_time.h"
 
 class daE_KK_HIO_c : public JORReflexible {
 public:
@@ -532,7 +533,7 @@ void daE_KK_c::executeWalk() {
     }
 
     if (field_0x764 == 0x1B) {
-        if ((s32)mpMorfSO->getFrame() == 0x19 || (s32)mpMorfSO->getFrame() == 0x31) {
+        if (mpMorfSO->checkFrame(25.0f) || mpMorfSO->checkFrame(49.0f)) {
             mCreatureSound.startCreatureSound(Z2SE_EN_KK_FOOTNOTE, 0, -1);
         }
     }
@@ -568,7 +569,7 @@ void daE_KK_c::executeSpearThrow() {
                 break;
             }
         }
-        if ((s32)mpMorfSO->getFrame() == 0x17) {
+        if (mpMorfSO->checkFrame(23.0f)) {
             fopAcM_createChild(fpcNm_E_KK_e, fopAcM_GetID(this), 0xFF0001, &field_0x698,
                                fopAcM_GetRoomNo(this), &shape_angle, NULL, -1, NULL);
             field_0x67d = 1;
@@ -576,8 +577,8 @@ void daE_KK_c::executeSpearThrow() {
             mCyl.OffTgShield();
             mCreatureSound.startCreatureSound(Z2SE_EN_KK_THROW, 0, -1);
         }
-        if ((s32)mpMorfSO->getFrame() == 9 || (s32)mpMorfSO->getFrame() == 0x17 ||
-            (s32)mpMorfSO->getFrame() == 0x22 || (s32)mpMorfSO->getFrame() == 0x3D)
+        if (mpMorfSO->checkFrame(9.0f) || mpMorfSO->checkFrame(23.0f) ||
+            mpMorfSO->checkFrame(34.0f) || mpMorfSO->checkFrame(61.0f))
         {
             mCreatureSound.startCreatureSound(Z2SE_EN_KK_FOOTNOTE, 0, -1);
         }
@@ -612,7 +613,7 @@ void daE_KK_c::executeSpearThrow() {
     }
 
     if (field_0x764 == 0x14 &&
-        ((s32)mpMorfSO->getFrame() == 9 || (s32)mpMorfSO->getFrame() == 0x12))
+        (mpMorfSO->checkFrame(9.0f) || mpMorfSO->checkFrame(18.0f)))
     {
         mCreatureSound.startCreatureSound(Z2SE_EN_KK_FOOTNOTE, 0, -1);
     }
@@ -688,7 +689,7 @@ void daE_KK_c::executeBackWalk() {
     }
 
     cLib_addCalcAngleS2(&shape_angle.y, fopAcM_searchPlayerAngleY(this), 2, 0x200);
-    if (field_0x764 == 7 && ((s32)mpMorfSO->getFrame() == 9 || (s32)mpMorfSO->getFrame() == 0x13)) {
+    if (field_0x764 == 7 && (mpMorfSO->checkFrame(9.0f) || mpMorfSO->checkFrame(19.0f))) {
         mCreatureSound.startCreatureSound(Z2SE_EN_KK_FOOTNOTE, 0, -1);
     }
 }
@@ -834,14 +835,14 @@ void daE_KK_c::executeAttack() {
         break;
 
     case 3:
-        if ((s32)mpMorfSO->getFrame() == 0x18) {
+        if (mpMorfSO->checkFrame(24.0f)) {
             speedF = 80.0f;
             field_0x67e = 0;
             if (field_0x764 == 6) {
                 mCreatureSound.startCreatureSound(Z2SE_EN_KK_ATTACK03, 0, -1);
             }
         }
-        if (field_0x764 == 5 && (s32)mpMorfSO->getFrame() == 0x1B) {
+        if (field_0x764 == 5 && mpMorfSO->checkFrame(27.0f)) {
             mCreatureSound.startCreatureSound(Z2SE_EN_KK_ATTACK01, 0, -1);
         }
         if (mpMorfSO->isStop()) {
@@ -863,7 +864,7 @@ void daE_KK_c::executeAttack() {
         field_0x67e = 1;
     }
 
-    if (field_0x764 == 0x1C && ((s32)mpMorfSO->getFrame() == 0 || (s32)mpMorfSO->getFrame() == 10))
+    if (field_0x764 == 0x1C && (mpMorfSO->checkFrame(0.0f) || mpMorfSO->checkFrame(10.0f)))
     {
         mCreatureSound.startCreatureSound(Z2SE_EN_KK_FOOTNOTE, 0, -1);
     }
@@ -908,7 +909,7 @@ void daE_KK_c::executeDead() {
         break;
 
     case 2:
-        if (mTimer == 1 || (mTimer == 0 && mObjAcch.ChkGroundHit())) {
+        if (reachedThisTick(mTimer, 1.0f) || (mTimer == 0 && mObjAcch.ChkGroundHit())) {
             mDeadEffSet(effect_position);
             fopAcM_delete(this);
         }
@@ -1276,15 +1277,9 @@ int daE_KK_c::execute() {
         }
     }
 
-    if (mTimer != 0) {
-        mTimer--;
-    }
-    if (field_0x672 != 0) {
-        field_0x672--;
-    }
-    if (mDamageTimer != 0) {
-        mDamageTimer--;
-    }
+    mTimer = countDown(mTimer);
+    field_0x672 = countDown(field_0x672);
+    mDamageTimer = countDown(mDamageTimer);
 
     action();
 

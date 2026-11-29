@@ -323,7 +323,7 @@ void daE_SB_c::AttackAngle() {
     s16 var_r29 = 0x300;
     s16 var_r30 = (field_0x5c0 == 2) ? cLib_targetAngleY(&current.pos, field_0x5ec)
                                      : cLib_targetAngleY(&current.pos, s_LinkPos);
-    field_0x610 += (0x13a0);
+    field_0x610 += (s16)(0x13a0 * DELTA_TIME);
     shape_angle.x = (1792.0f * cM_ssin(field_0x610));
     if (shape_angle.x < 0) {
         var_r29 = 0;
@@ -376,7 +376,7 @@ void daE_SB_c::Attack_Motion() {
         }
 
         case 3: {
-            if (64.0f == mpMorf->getFrame()) {
+            if (mpMorf->checkFrame(64.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_SB_ATTACK02, 0, -1);
             }
 
@@ -668,7 +668,7 @@ void daE_SB_c::Wait_Motion() {
             field_0x5b4 = 1;
             break;
         case 1:
-            if (mpMorf->getFrame() == 0.0f) {
+            if (mpMorf->checkFrame(0.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_SB_WAIT, 0, -1);
             }
 
@@ -743,7 +743,7 @@ void daE_SB_c::Anm_Motion() {
 
         case 6: {
             ActionCheck();
-            if (2.0f == mpMorf->getFrame()) {
+            if (mpMorf->checkFrame(2.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_SB_DEFENCE, 0, -1);
             }
 
@@ -950,8 +950,8 @@ void daE_SB_c::Obj_Damage() {
 
 void daE_SB_c::HashiraVib() {
     // "Hashira" means pillar.
-    field_0x5d4 += 6000.0f;
-    field_0x5d2 *= 0.9f;
+    field_0x5d4 += 6000.0f * DELTA_TIME;
+    field_0x5d2 *= dtDecay(0.9f);
     field_0x5d8.x = field_0x5d2 * cM_ssin(field_0x5d4);
     field_0x5d8.y = field_0x5d2 * cM_ssin(8192.0f + field_0x5d4);
     field_0x5de.x = field_0x5d2 * cM_ssin(field_0x5d4);
@@ -1001,10 +1001,7 @@ void daE_SB_c::setGroundAngle() {
 
 int daE_SB_c::Execute() {
     s_LinkPos = &fopAcM_GetPosition(daPy_getPlayerActorClass());
-    field_0x5c8 -= 1;
-    if (field_0x5c8 < 0) {
-        field_0x5c8 = 0;
-    }
+    field_0x5c8 = countDown(field_0x5c8);
 
     Yazirushi();
     if (field_0x5e4 == 1) {
@@ -1020,10 +1017,7 @@ int daE_SB_c::Execute() {
     }
 
     mpMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
-    field_0x60c -= 1;
-    if (field_0x60c < 0) {
-        field_0x60c = 0;
-    }
+    field_0x60c = countDown(field_0x60c);
 
     setCcCylinder();
     fopAcM_posMoveF(this, mStts.GetCCMoveP());

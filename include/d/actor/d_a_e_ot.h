@@ -72,8 +72,8 @@ private:
     /* 0x690 */ s16 mTargetAngleY;
     /* 0x692 */ u8 mDemoMode;
     /* 0x693 */ bool mHatched;
-    /* 0x694 */ u8 mTimer1;
-    /* 0x695 */ u8 mTimer2;
+    /* 0x694 */ f32 mTimer1;
+    /* 0x695 */ f32 mTimer2;
     /* 0x698 */ dBgS_AcchCir mAcchCir;
     /* 0x6D8 */ dBgS_ObjAcch mAcch;
     /* 0x8B0 */ dCcD_Stts mCcStts;

@@ -58,11 +58,11 @@ private:
     /* 0x0664 */ s32 mMoveMode;
     /* 0x0668 */ u32 mModelShadow;
     /* 0x066C */ u32 mWeaponShadow;
-    /* 0x0670 */ s16 mTimer;
-    /* 0x0672 */ s16 field_0x672;
+    /* 0x0670 */ f32 mTimer;
+    /* 0x0672 */ f32 field_0x672;
     /* 0x0674 */ s16 field_0x674;
     /* 0x0676 */ s16 mDistance;
-    /* 0x0678 */ u8 mDamageTimer;
+    /* 0x0678 */ f32 mDamageTimer;
     /* 0x0679 */ u8 field_0x679;
     /* 0x067A */ u8 field_0x67a;
     /* 0x067B */ u8 field_0x67b;

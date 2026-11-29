@@ -315,9 +315,7 @@ bool daE_FB_c::search_check() {
 }
 
 void daE_FB_c::executeWait() {
-    if (field_0x680) {
-        --field_0x680;
-    }
+    field_0x680 = countDown(field_0x680);
 
     switch (mMoveMode) {
     case 0:
@@ -418,7 +416,7 @@ void daE_FB_c::executeAttack() {
     case 1:
     case 3:
         if (field_0x670 == 5) {
-            if (int(mpMorf->getFrame()) == 160) {
+            if (mpMorf->checkFrame(160.0f)) {
                 mCreatureSound.startCreatureSound(Z2SE_EN_FL_BLIZZARD_END, 0, -1);
             }
         }
@@ -446,9 +444,9 @@ void daE_FB_c::executeAttack() {
             }
 
             mCreatureSound.startCreatureVoiceLevel(Z2SE_EN_FL_BREATH, -1);
-            ++field_0x68f;
-            field_0x68f &= (u8) 1;
-            if (field_0x68f == 0) {
+            field_0x68f += DELTA_TIME;
+            if (field_0x68f >= 2.0f) {
+                field_0x68f -= 2.0f;
                 csXyz sp_0x28;
                 u32 child_type = 10;
                 sp_0x28 = shape_angle;
@@ -637,7 +635,7 @@ void daE_FB_c::executeBullet() {
             fopAc_ac_c* actor_p = fopAcM_SearchByID(fopAcM_GetLinkId(this));
             if (actor_p != NULL) {
                 s16 ang_diff = actor_p->shape_angle.y - home.angle.y;
-                current.angle.y -= s16(ang_diff * (0.1f + JREG_F(3)));
+                current.angle.y -= s16(ang_diff * (0.1f + JREG_F(3)) * DELTA_TIME);
             }
         }
 
@@ -818,13 +816,8 @@ void daE_FB_c::dead_eff_set() {
 }
 
 int daE_FB_c::execute() {
-    if (field_0x69c != 0) {
-        --field_0x69c;
-    }
-
-    if (field_0x68c != 0) {
-        --field_0x68c;
-    }
+    field_0x69c = countDown(field_0x69c);
+    field_0x68c = countDown(field_0x68c);
 
     action();
     if (mType != 10 && mType != 11) {

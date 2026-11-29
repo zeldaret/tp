@@ -410,7 +410,7 @@ void daE_FZ_c::executeWait() {
         }
 
         mAngleFromPlayer = current.angle.y + angle;
-        field_0x710 = l_HIO.field_0x06 + cM_rndFX(l_HIO.field_0x30);
+        field_0x710 = (u8)(l_HIO.field_0x06 + cM_rndFX(l_HIO.field_0x30));
         mActionPhase = 1;
     case 1:
         if (way_gake_check()) {
@@ -462,7 +462,7 @@ void daE_FZ_c::executeWait() {
 void daE_FZ_c::executeMove() {
     switch (mActionPhase) {
     case 0:
-        field_0x710 = l_HIO.field_0x08 + cM_rndFX(l_HIO.field_0x34);
+        field_0x710 = (u8)(l_HIO.field_0x08 + cM_rndFX(l_HIO.field_0x34));
         mActionPhase = 1;
     case 1:
         cLib_addCalcAngleS2(&current.angle.y, mAngleFromPlayer, 8, 256);
@@ -545,10 +545,10 @@ void daE_FZ_c::executeDamage() {
 
         if (field_0x704 == 0) {
             s16 value = 4096.0f - (4096.0f / field_0x6fc) * (field_0x6fc - speedF);
-            shape_angle.y -= value;
+            shape_angle.y -= (s16)(value * DELTA_TIME);
         } else {
             s16 value = 4096.0f - (4096.0f / field_0x6fc) * (field_0x6fc - speedF);
-            shape_angle.y += value;
+            shape_angle.y += (s16)(value * DELTA_TIME);
         }
 
         if (mObjAcch.ChkWallHit()) {
@@ -577,10 +577,10 @@ void daE_FZ_c::executeDamage() {
     case 4:
         if (field_0x704 == 0) {
             s16 value = 4096.0f - (4096.0f / field_0x6fc) * (field_0x6fc - speedF);
-            shape_angle.y -= value;
+            shape_angle.y -= (s16)(value * DELTA_TIME);
         } else {
             s16 value = 4096.0f - (4096.0f / field_0x6fc) * (field_0x6fc - speedF);
-            shape_angle.y += value;
+            shape_angle.y += (s16)(value * DELTA_TIME);
         }
 
         cLib_addCalcAngleS2(&current.angle.y, mAngleFromPlayer, 1, 512);
@@ -599,7 +599,7 @@ void daE_FZ_c::executeDamage() {
         break;
     case 6:
         health = 0;
-        if (field_0x710 == 1 || mObjAcch.ChkGroundHit()) {
+        if (reachedThisTick(field_0x710, 1.0f) || mObjAcch.ChkGroundHit()) {
             mActionPhase = 0;
         }
     }
@@ -668,7 +668,7 @@ void daE_FZ_c::executeRollMove() {
         }
     }
 
-    shape_angle.y += field_0x704;
+    shape_angle.y += (s16)(field_0x704 * DELTA_TIME);
 }
 
 void daE_FZ_c::action() {
@@ -780,7 +780,7 @@ void daE_FZ_c::action() {
                 }
 
                 if (field_0x713 != 0) {
-                    field_0x713++;
+                    field_0x713 += DELTA_TIME;
 
                     if (10 < field_0x713) {
                         setActionMode(ACT_DAMAGE, 6);
@@ -847,14 +847,9 @@ s32 daE_FZ_c::execute() {
         }
     }
 
-    if (field_0x710 != 0)
-        field_0x710 -= 1;
-
-    if (field_0x711 != 0)
-        field_0x711 -= 1;
-
-    if (field_0x712 != 0)
-        field_0x712 -= 1;
+    field_0x710 = countDown(field_0x710);
+    field_0x711 = countDown(field_0x711);
+    field_0x712 = countDown(field_0x712);
 
     action();   // set current action
     mtx_set();  // update model matrix

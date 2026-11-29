@@ -82,10 +82,10 @@ private:
     /* 0x706 */ s16 mAngleFromPlayer;                       /**< Angle the mini freezard is from the player. */
     /* 0x708 */ s16 mLastWallHitAngle;                      /**< Angle of the last wall the mini freezard hit. */
     /* 0x70C */ s32 field_0x70c;                            /**< ??? */
-    /* 0x710 */ u8 field_0x710;                             /**< ??? */
-    /* 0x711 */ u8 field_0x711;                             /**< ??? */
-    /* 0x712 */ u8 field_0x712;                             /**< ??? */
-    /* 0x713 */ u8 field_0x713;                             /**< ??? */
+    /* 0x710 */ f32 field_0x710;                             /**< ??? */
+    /* 0x711 */ f32 field_0x711;                             /**< ??? */
+    /* 0x712 */ f32 field_0x712;                             /**< ??? */
+    /* 0x713 */ f32 field_0x713;                             /**< ??? */
     /* 0x714 */ u8 field_0x714;                             /**< ??? */
     /* 0x715 */ u8 field_0x715;                             /**< ??? */
     /* 0x716 */ u8 field_0x716;                             /**< ??? */
