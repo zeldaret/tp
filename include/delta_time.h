@@ -33,7 +33,7 @@ inline bool crossedEvery(float counter, float interval) {
     return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
 }
 
-inline int retailSteps(float& accum, float amount = DELTA_TIME) {
+inline int retailSteps(float &accum, float amount = DELTA_TIME) {
     accum += amount;
     int steps = 0;
     while (accum >= 1.0f) {
@@ -43,7 +43,7 @@ inline int retailSteps(float& accum, float amount = DELTA_TIME) {
     return steps;
 }
 
-inline bool tickDown(float& timer) {
+inline bool tickDown(float &timer) {
     if (timer <= 0.0f) {
         return false;
     }
