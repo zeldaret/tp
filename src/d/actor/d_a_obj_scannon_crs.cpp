@@ -142,7 +142,7 @@ int daSCannonCrs_c::execute() {
 
 void daSCannonCrs_c::middleExe(daMidna_c* i_midna_p) {
     if (mVoiceTimer != 0) {
-        mVoiceTimer--;
+        mVoiceTimer = countDown(mVoiceTimer);
     }
 
     if (s_exeProc[mMode] != NULL) {
@@ -339,8 +339,8 @@ void daSCannonCrs_c::demoExe() {
             }
             break;
         case 3:
-            mWarpQuakeTimer++;
-            if (mWarpQuakeTimer == 50) {
+            mWarpQuakeTimer += DELTA_TIME;
+            if (passedThisTick(mWarpQuakeTimer, 50)) {
                 dComIfGp_getVibration().StopQuake(0x1F);
             }
 

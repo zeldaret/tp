@@ -22,8 +22,8 @@ public:
 
     /* 0x568 */ f32 field_0x568;
     /* 0x56C */ f32 field_0x56c;
-    /* 0x570 */ int field_0x570;
-    /* 0x574 */ int field_0x574;
+    /* 0x570 */ f32 field_0x570;
+    /* 0x574 */ f32 field_0x574;
     /* 0x578 */ dCcD_Cyl mCyl;
     /* 0x6B4 */ dCcD_Stts mStts;
 };
