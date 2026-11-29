@@ -1,3 +1,4 @@
+import { FreecamHud } from "@/components/freecam/FreecamHud";
 import { FpsCounter } from "@/components/fps/FpsCounter";
 import { ModPopupHost } from "@/components/modPopup/ModPopupHost";
 import { MusicProvider } from "@/engine/MusicProvider";
@@ -11,6 +12,7 @@ export function App() {
         <Router />
         <ModPopupHost />
         <FpsCounter />
+        <FreecamHud />
       </MusicProvider>
     </UiScaleProvider>
   );

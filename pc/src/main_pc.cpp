@@ -33,6 +33,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/freecam/freecam.hpp"
 #include "cr/mod/runtime.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
@@ -223,6 +224,12 @@ namespace {
             VIWaitForRetrace();
             rfRendererBeginFrame();
             cr::mod::preFrame(dtSeconds);
+            cr::freecam::update(dtSeconds);
+#if CR_UI_CREACT
+            if (cr::freecam::consumeMenuRequest()) {
+                cr::ui::overlay().openMenu("/freecam");
+            }
+#endif
 
             bool ticked = false;
             for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {

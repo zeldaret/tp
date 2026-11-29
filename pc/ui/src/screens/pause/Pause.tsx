@@ -130,6 +130,11 @@ export function Pause() {
         sound.click();
         router.replace(ERoute.PauseSettings);
         return;
+      case EPauseItem.Freecam:
+        sound.click();
+        bridge.dispatch({ type: EDispatchType.FreecamToggle });
+        bridge.dispatch({ type: EDispatchType.GameResume });
+        return;
       default:
         notReady(entry);
     }
