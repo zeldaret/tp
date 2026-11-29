@@ -28,7 +28,7 @@ public:
 class daHorseFootData_c {
 public:
     /* 0x00 */ u8 field_0x0;
-    /* 0x00 */ u8 field_0x1;
+    /* 0x00 */ f32 field_0x1;
     /* 0x02 */ u8 field_0x2[0x4 - 0x2];
     /* 0x04 */ s16 field_0x4[4];
     /* 0x0C */ cXyz field_0xc;
@@ -476,6 +476,7 @@ public:
     /* 0x18E0 */ void (daHorse_c::*m_setHorsePosAngle)(const cXyz* i_pos, s16 i_angle);
     /* 0x18EC */ void (daHorse_c::*m_onRideFlg)();
     /* 0x18F8 */ void (daHorse_c::*m_offRideFlg)();
+    f32 m_reinStepTime;
 };
 
 class daHorse_hio_c1 {

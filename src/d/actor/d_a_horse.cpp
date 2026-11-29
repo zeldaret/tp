@@ -870,6 +870,7 @@ int daHorse_c::create() {
 
         field_0x170e = shape_angle.y;
         field_0x1710 = field_0x170e;
+        m_reinStepTime = 1.0f;
         setReinPosNormal();
 #if DEBUG
         l_debugMode = 0;
@@ -2827,9 +2828,9 @@ void daHorse_c::footBgCheck() {
 
         if (m_anmIdx[0] == ANM_HS_WAIT_02) {
             footdata_p->field_0xc = footdata_p->field_0x18;
-        } else if (sp88.abs2XZ() < 100.0f && sp20 != 0) {
+        } else if (sp88.abs2XZ() < 100.0f * DELTA_TIME * DELTA_TIME && sp20 != 0) {
             if (footdata_p->field_0x1 != 0) {
-                footdata_p->field_0x1--;
+                footdata_p->field_0x1 = countDown(footdata_p->field_0x1);
             } else {
                 footdata_p->field_0xc = footdata_p->field_0x18 + sp7C;
             }
@@ -3056,20 +3057,29 @@ void daHorse_c::setReinPosHandSubstance(int param_0) {
         player_p->getHorseReinHandPos(&m_rein[0].field_0x0[0][var_r25], &m_rein[1].field_0x0[0][var_r24]);
     }
 
-    m_rein[0].setReinPosPart(var_r25);
-    m_rein[1].setReinPosPart(var_r24);
+    int reinSteps = retailSteps(m_reinStepTime);
+    for (int step = 0; step < reinSteps; step++) {
+        m_rein[0].setReinPosPart(var_r25);
+        m_rein[1].setReinPosPart(var_r24);
+    }
 
     if (param_0 & 4) {
-        m_rein[2].setReinPosPart(0);
+        for (int step = 0; step < reinSteps; step++) {
+            m_rein[2].setReinPosPart(0);
+        }
     } else {
         temp_r26 = m_rein[2].field_0x0[0];
         player_p->getHorseReinCenterLeftPos(temp_r26);
 
         if (param_0 == 3) {
             player_p->getHorseReinCenterRightPos(temp_r26 + 4);
-            m_rein[2].setReinPosPart(4);
+            for (int step = 0; step < reinSteps; step++) {
+                m_rein[2].setReinPosPart(4);
+            }
         } else {
-            m_rein[2].setReinPosPart(0);
+            for (int step = 0; step < reinSteps; step++) {
+                m_rein[2].setReinPosPart(0);
+            }
         }
 
         if (checkResetStateFlg0(RFLG0_UNK_1)) {
@@ -3106,15 +3116,17 @@ void daHorse_c::setReinPosNormalSubstance() {
     }
 
     setReinPosMoveInit(0);
+    int reinSteps = retailSteps(m_reinStepTime);
 
     mDoMtx_multVec(m_model->getAnmMtx(0x15), &saddleLeft, m_rein[0].field_0x0[0] + sideCount);
-    m_rein[0].setReinPosPart(sideCount);
-
     mDoMtx_multVec(m_model->getAnmMtx(0x15), &saddleRight, m_rein[1].field_0x0[0] + sideCount);
-    m_rein[1].setReinPosPart(sideCount);
-
     *m_rein[2].field_0x0[0] = m_rein[0].field_0x0[0][sideCount];
-    m_rein[2].setReinPosPart(0);
+
+    for (int step = 0; step < reinSteps; step++) {
+        m_rein[0].setReinPosPart(sideCount);
+        m_rein[1].setReinPosPart(sideCount);
+        m_rein[2].setReinPosPart(0);
+    }
 
     if (checkResetStateFlg0(RFLG0_UNK_1)) {
         for (int i = 0; i < 5; i++) {
@@ -4150,6 +4162,7 @@ int daHorse_c::procJumpInit(int param_0) {
     field_0x177C = (-2.0f * temp_f31) / (f32)(field_0x171e * field_0x171e);
     gravity = (-2.0f * temp_f31) / (f32)(field_0x171a * field_0x171a);
     speed.y = -gravity * (f32)field_0x171a;
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
 
     offStateFlg0(daHorse_FLG0(FLG0_PLAYER_BACK_RIDE_LASH | FLG0_UNK_800 | FLG0_UNK_200 | FLG0_UNK_10));
     field_0x1702 = 0;
