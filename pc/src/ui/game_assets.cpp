@@ -4,7 +4,12 @@
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/themes/registry.hpp"
 
+#if PC_MOD
+#include "cr/mod/registry.hpp"
+#endif
+
 #include <fstream>
+#include <optional>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -32,6 +37,28 @@ namespace cr::ui {
             relPath.remove_prefix(kPackPrefix.size());
             relPath.remove_suffix(kPreviewSuffix.size());
             return relPath;
+        }
+
+        constexpr std::string_view kModAssetDir = "assets";
+
+        std::filesystem::path modAssetPath(std::string_view relPath) {
+#if PC_MOD
+            const size_t slash = relPath.find('/');
+            if (slash == std::string_view::npos || slash == 0)
+                return {};
+
+            const std::string_view file = relPath.substr(slash + 1);
+            if (file.empty() || file.front() == '/' || file.find("..") != std::string_view::npos || file.find('\\') != std::string_view::npos)
+                return {};
+
+            const std::optional<mod::registry::Record> record = mod::registry::find(relPath.substr(0, slash));
+            if (!record || record->dir.empty())
+                return {};
+            return record->dir / kModAssetDir / std::filesystem::path(std::u8string(file.begin(), file.end()));
+#else
+            (void) relPath;
+            return {};
+#endif
         }
 
         std::filesystem::path toPath(std::string_view text) {
@@ -101,6 +128,8 @@ namespace cr::ui {
             return engineRoot_ / toPath(relPath);
         if (isPackPreview(relPath))
             return texpack::previewPath(packName(relPath));
+        if (std::filesystem::path modAsset = modAssetPath(relPath); !modAsset.empty())
+            return modAsset;
         return relPath.empty() ? root_ : root_ / toPath(relPath);
     }
 }
