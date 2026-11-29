@@ -86,20 +86,20 @@ void daObjCRVHAHEN_c::Hahen_Hakai(int i_start, int i_end) {
             mPos[i].y = mGroundHeight;
             mRotation[i].x = 0x4000;
         } else {
-            mVelocity[i].y += +-9.0f;
+            mVelocity[i].y += +-9.0f * DELTA_TIME;
             Wall_Check(mPos[i], mVelocity[i]);
 
             // mPos[i].x = mPos[i].x + mVelocity[i].x;
             // mPos[i].y = mPos[i].y + mVelocity[i].y;
             // mPos[i].z = mPos[i].z + mVelocity[i].z;
 
-            mPos[i].x += mVelocity[i].x;
-            mPos[i].y += mVelocity[i].y;
-            mPos[i].z += mVelocity[i].z;
+            mPos[i].x += mVelocity[i].x * DELTA_TIME;
+            mPos[i].y += mVelocity[i].y * DELTA_TIME;
+            mPos[i].z += mVelocity[i].z * DELTA_TIME;
 
-            mRotation[i].x += mRotSpeed[i].x;
-            mRotation[i].y += mRotSpeed[i].y;
-            mRotation[i].z += mRotSpeed[i].z;
+            mRotation[i].x += (s16)(mRotSpeed[i].x * DELTA_TIME);
+            mRotation[i].y += (s16)(mRotSpeed[i].y * DELTA_TIME);
+            mRotation[i].z += (s16)(mRotSpeed[i].z * DELTA_TIME);
 
             if ((mGroundHeight + 13.0f) >= mPos[i].y) {
                 ++mStatus[i];

@@ -231,7 +231,7 @@ void daBkyRock_c::exeModeNoDamage() {
 
 void daBkyRock_c::exeModeDamage() {
     if (mVibrationTimer != 0) {
-        mVibrationTimer--;
+        mVibrationTimer = countDown(mVibrationTimer);
         if (mVibrationTimer <= 0) {
             if (dComIfGp_getVibration().CheckQuake()) {
                 dComIfGp_getVibration().StopQuake(0x1f);
@@ -265,7 +265,7 @@ void daBkyRock_c::exeModePiece() {
             dComIfGp_getVibration().StartQuake(VIBMODE_POWER[mMode], 0x1f,
                                                cXyz(0.0f, 1.0f, 0.0f));
         }
-        mVibrationTimer--;
+        mVibrationTimer = countDown(mVibrationTimer);
         if (mVibrationTimer <= 0) {
             fopAcM_delete(this);
         }
@@ -316,20 +316,20 @@ void daBkyRock_c::pieceMove() {
         for (int i = 0; i < 20; i++, piece++) {
             cLib_addCalc(&piece->position.x, piece->targetX, 0.1f, 15.0f, 2.0f);
             cLib_addCalc(&piece->position.z, piece->targetZ, 0.1f, 15.0f, 2.0f);
-            piece->speedY -= 8.0f;
-            piece->position.y += piece->speedY;
+            piece->speedY -= 8.0f * DELTA_TIME;
+            piece->position.y += piece->speedY * DELTA_TIME;
             if (piece->position.y > dVar5) {
                 field_0x57a = true;
             } else {
-                piece->scale *= 0.9f;
+                piece->scale *= dtDecay(0.9f);
                 if (piece->scale > 0.05f) {
                     field_0x57a = true;
                 }
             }
             // !@bug Passing an s16 pointer as a f32 pointer
             cLib_addCalc((f32*)&piece->rotationSpeed, 0.0f, 0.1f, 15.0f, 2.0f);
-            piece->rotationX += piece->rotationSpeed;
-            piece->rotationZ += piece->rotationSpeed;
+            piece->rotationX += (s16)(piece->rotationSpeed * DELTA_TIME);
+            piece->rotationZ += (s16)(piece->rotationSpeed * DELTA_TIME);
         }
     }
 }

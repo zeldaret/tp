@@ -35,12 +35,12 @@ void daObjCRVLH_UP_c::HakaiSet() {
 
 void daObjCRVLH_UP_c::UpMotion() {
     if (!(field_0x5dc < nREG_F(2) + -120.0f)) {
-        field_0x5dc += -5.0f;
+        field_0x5dc += -5.0f * DELTA_TIME;
     }
 }
 
 void daObjCRVLH_UP_c::Hakai() {
-    if (cLib_chaseAngleS(&shape_angle.x, 0x3800, field_0x5d8) != 0) {
+    if (cLib_chaseAngleS(&shape_angle.x, 0x3800, (s16)field_0x5d8) != 0) {
         fopAcM_seStartCurrent(this, Z2SE_OBJ_YAGURA_LAND, 0);
         field_0x5da = 1;
         csXyz cStack_30(shape_angle.x, field_0x5d6, shape_angle.z);
@@ -62,7 +62,7 @@ void daObjCRVLH_UP_c::Hakai() {
                               0);
     }
 
-    field_0x5d8 += nREG_F(1) + 148.0f;
+    field_0x5d8 += (nREG_F(1) + 148.0f) * DELTA_TIME;
 }
 
 void daObjCRVLH_UP_c::setBaseMtx() {

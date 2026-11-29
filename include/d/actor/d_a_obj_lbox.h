@@ -20,10 +20,10 @@ public:
     /* 0x568 */ request_of_phase_process_class mPhaseReq;
     /* 0x570 */ u8 mParam;
     /* 0x574 */ J3DModel* mpModel;
-    /* 0x578 */ s16 field_0x578;
+    /* 0x578 */ f32 field_0x578;
     /* 0x57A */ s16 field_0x57a;
     /* 0x57C */ s16 field_0x57c;
-    /* 0x57E */ s16 field_0x57e[2];
+    /* 0x57E */ f32 field_0x57e[2];
     /* 0x584 */ u32 field_0x584;
     /* 0x588 */ dBgS_AcchCir mAcchCir;
     /* 0x5C8 */ dBgS_ObjAcch mObjAcch;

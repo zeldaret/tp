@@ -113,7 +113,7 @@ public:
     /* 0xCF4 */ csXyz mRotation;
     /* 0xCFC */ u32 mAttnActorID;
     /* 0xD00 */ u8 field_0xd00;
-    /* 0xD01 */ u8 field_0xd01;
+    /* 0xD01 */ f32 field_0xd01;
     /* 0xD02 */ u8 field_0xd02;
 };
 

@@ -120,8 +120,8 @@ cPhs_Step daObjBurnBox_c::create1st() {
 }
 
 int daObjBurnBox_c::Execute(Mtx** mtx) {
-    field_0x724++;
-    if (field_0x724 % 3 == 0) {
+    field_0x724 += DELTA_TIME;
+    if (crossedEvery(field_0x724, 3.0f)) {
         field_0x728--;
         if (field_0x728 == -20) {
             fopAcM_delete(this);

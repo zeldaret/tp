@@ -9,6 +9,7 @@
 #include "d/actor/d_a_player.h"
 #include "d/actor/d_a_b_mgn.h"
 #include "d/d_s_play.h"
+#include "SSystem/SComponent/c_counter.h"
 
 void daObjBHASHI_c::initCcCylinder() {
     const static dCcD_SrcCyl ccCylSrc = {
@@ -233,14 +234,14 @@ void Hahen_c::HahenMotion() {
         Wall_Check();
 
         if (pos.y >= 10.0f + temp_f31) {
-            speed.y += -9.0f;
+            speed.y += -9.0f * DELTA_TIME;
 
-            pos.x += speed.x;
-            pos.y += speed.y;
-            pos.z += speed.z;
+            pos.x += speed.x * DELTA_TIME;
+            pos.y += speed.y * DELTA_TIME;
+            pos.z += speed.z * DELTA_TIME;
 
-            rotation.x += rot_speed.x;
-            rotation.y += rot_speed.y;
+            rotation.x += (s16)(rot_speed.x * DELTA_TIME);
+            rotation.y += (s16)(rot_speed.y * DELTA_TIME);
         }
 
         if (pos.y < 10.0f + temp_f31) {
@@ -316,8 +317,8 @@ void Hahen_c::Roll_Set(cXyz* i_pos, f32 param_1, s16 i_no) {
 
     rot_speed.x = cM_rndFX(5000.0f + nREG_F(6));
     rot_speed.y = cM_rndFX(5000.0f + nREG_F(6));
-    ANGLE_ADD(rotation.x, 0x1000);
-    ANGLE_ADD(rotation.y, 0x1000);
+    ANGLE_ADD(rotation.x, dtStepS(0x1000));
+    ANGLE_ADD(rotation.y, dtStepS(0x1000));
 }
 
 void daObjBHASHI_c::setBaseMtx() {
@@ -433,7 +434,7 @@ int daObjBHASHI_c::Execute(Mtx** param_0) {
     if (mMode == 2) {
         fopAcM_GetPosition(daPy_getPlayerActorClass());
 
-        field_0x11e0--;
+        field_0x11e0 -= DELTA_TIME;
         if (field_0x11e0 <= 0) {
             field_0x11e0 = 0;
         }
@@ -456,7 +457,7 @@ int daObjBHASHI_c::Execute(Mtx** param_0) {
     }
 
     if (mDamageTimer != 0) {
-        mDamageTimer--;
+        mDamageTimer = countDown(mDamageTimer);
     }
 
     return 1;

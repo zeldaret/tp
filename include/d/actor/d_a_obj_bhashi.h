@@ -56,9 +56,9 @@ private:
     /* 0x05A8 */ s16 field_0x5a8;
     /* 0x05AC */ Hahen_c mHahen[60];
     /* 0x11DC */ f32 field_0x11dc;
-    /* 0x11E0 */ s16 field_0x11e0;
+    /* 0x11E0 */ f32 field_0x11e0;
     /* 0x11E2 */ u8 mSwbit;
-    /* 0x11E4 */ s16 mDamageTimer;
+    /* 0x11E4 */ f32 mDamageTimer;
     /* 0x11E6 */ u8 field_0x11E6[0x11EC - 0x11E6];
     /* 0x11EC */ J3DModel* mpPillarMdl;
     /* 0x11F0 */ J3DModel* mpHahenMdls[60];

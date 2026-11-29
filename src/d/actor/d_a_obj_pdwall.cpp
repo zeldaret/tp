@@ -111,12 +111,12 @@ int daObjPDwall_c::Create() {
 
 int daObjPDwall_c::Execute(Mtx** param_0) {
     if (field_0xa10 == 0 && fopAcM_isSwitch(this, getSwNo())) {
-        field_0xa14++;
+        field_0xa14 += DELTA_TIME;
 
         for (int i = 0; i < 10; i++) {
             if (field_0xa14 >= (9 - i) * 15) {
-                field_0x7e0[i] -= 5.0f;
-                field_0x808[i] += field_0x7e0[i];
+                field_0x7e0[i] -= 5.0f * DELTA_TIME;
+                field_0x808[i] += field_0x7e0[i] * DELTA_TIME;
 
                 if (field_0x808[i] <= -30.0f * (i + 1)) {
                     field_0x808[i] = -30.0f * (i + 1);
