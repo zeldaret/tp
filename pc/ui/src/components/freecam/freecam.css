@@ -1,0 +1,15 @@
+.freecamPosition {
+  position: absolute;
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #cbbf9a;
+  letter-spacing: 0.5px;
+}
+
+.freecamHint {
+  position: absolute;
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.7);
+  letter-spacing: 0.5px;
+}

@@ -24,6 +24,10 @@
 #include "d/actor/d_a_horse.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/freecam/freecam.hpp"
+#endif
+
 int dMeter2_c::_create() {
     stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
     if (dStage_stagInfo_GetUpButton(stag_info) == 1) {
@@ -3049,6 +3053,11 @@ int dMeter2_c::isPachinkoEquip() {
 }
 
 static int dMeter2_Draw(dMeter2_c* i_this) {
+#if PLATFORM_PC
+    if (cr::freecam::hidesHud()) {
+        return 1;
+    }
+#endif
     return i_this->_draw();
 }
 

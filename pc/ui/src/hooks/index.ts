@@ -14,3 +14,4 @@ export * from "./saves/useSaveFiles";
 export * from "./settings/useSettings";
 export * from "./mods/useModList";
 export * from "./texturePacks/useTexturePacks";
+export * from "./freecam/useFreecamState";
