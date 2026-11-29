@@ -5,6 +5,7 @@
 
 namespace cr::net {
     struct Transfer {
+        bool post = false;
         std::function<void(std::uint64_t total)> started;
         Chunk received;
     };

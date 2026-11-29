@@ -1,6 +1,9 @@
 #include "cr/net/transport.hpp"
 
+#include <map>
 #include <memory>
+#include <mutex>
+#include <utility>
 #include <vector>
 
 #include <windows.h>
@@ -32,6 +35,29 @@ namespace cr::net {
         std::string failure(const char *step) {
             return std::string(step) + " failed (" + std::to_string(GetLastError()) + ")";
         }
+
+        std::mutex connectionsMutex;
+        HINTERNET sharedSession = nullptr;
+        std::map<std::pair<std::wstring, INTERNET_PORT>, HINTERNET> connections;
+
+        HINTERNET connectionFor(const std::wstring &host, INTERNET_PORT port) {
+            std::lock_guard lock(connectionsMutex);
+            if (!sharedSession) {
+                sharedSession = WinHttpOpen(userAgent, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+                if (!sharedSession)
+                    return nullptr;
+                WinHttpSetTimeouts(sharedSession, connectTimeoutMS, connectTimeoutMS, transferTimeoutMS, transferTimeoutMS);
+            }
+
+            const auto key = std::make_pair(host, port);
+            if (const auto found = connections.find(key); found != connections.end())
+                return found->second;
+
+            HINTERNET connection = WinHttpConnect(sharedSession, host.c_str(), port, 0);
+            if (connection)
+                connections.emplace(key, connection);
+            return connection;
+        }
     }
 
     bool available() {
@@ -57,18 +83,15 @@ namespace cr::net {
         if (parts.dwExtraInfoLength > 0)
             path.append(parts.lpszExtraInfo, parts.dwExtraInfoLength);
 
-        Handle session(WinHttpOpen(userAgent, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0));
-        if (!session) {
+        HINTERNET connection = connectionFor(host, parts.nPort);
+        if (!connection) {
             response.error = failure("opening a connection");
             return response;
         }
-        WinHttpSetTimeouts(session.get(), connectTimeoutMS, connectTimeoutMS, transferTimeoutMS, transferTimeoutMS);
 
-        Handle connection(WinHttpConnect(session.get(), host.c_str(), parts.nPort, 0));
         const DWORD flags = parts.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0;
-        Handle request(connection ? WinHttpOpenRequest(connection.get(), L"GET", path.c_str(), nullptr, WINHTTP_NO_REFERER,
-                                                       WINHTTP_DEFAULT_ACCEPT_TYPES, flags)
-                                  : nullptr);
+        Handle request(WinHttpOpenRequest(connection, transfer.post ? L"POST" : L"GET", path.c_str(), nullptr, WINHTTP_NO_REFERER,
+                                          WINHTTP_DEFAULT_ACCEPT_TYPES, flags));
         if (!request) {
             response.error = failure("connecting");
             return response;

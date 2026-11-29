@@ -20,6 +20,8 @@ namespace cr::net {
 
     Response get(const std::string &url);
 
+    Response post(const std::string &url);
+
     bool download(const std::string &url, const std::filesystem::path &file, const Progress &progress, std::string &error);
 }
 
