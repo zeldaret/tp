@@ -164,7 +164,7 @@ bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding 
     if (keyboard) {
         int key = 0;
         if (rainfall::input::pollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
-            captured = {RF_SRC_KEYBOARD, key};
+            captured = {rainfall::input::SourceType::Keyboard, key};
             return true;
         }
     }

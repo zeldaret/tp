@@ -293,7 +293,7 @@ static void* actorListJudge(void* actor, void* data) {
     fopAc_ac_c* ac = (fopAc_ac_c*)actor;
     ActorCountData* d = (ActorCountData*)data;
     if (d->count < d->maxReport) {
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  [%3d] id=%04X name=%04X type=%d pos=(%.0f,%.0f,%.0f) room=%d",
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  [%3d] id=%04X name=%04X type=%d pos=(%.0f,%.0f,%.0f) room=%d",
                           d->count, ac->base().base().id, ac->base().base().profname, ac->actor_type,
                           ac->current.pos.x, ac->current.pos.y, ac->current.pos.z, ac->current.roomNo);
     }
@@ -304,14 +304,14 @@ static void* actorListJudge(void* actor, void* data) {
 void cmdActors(int argc, const char** argv) {
     int maxReport = (argc > 1) ? atoi(argv[1]) : 30;
     ActorCountData data = { 0, maxReport };
-    rainfall::dev::consolePrint(RF_CON_INFO, "=== Active Actors ===");
+    rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "=== Active Actors ===");
     fopAcIt_Judge((fopAcIt_JudgeFunc)actorListJudge, &data);
-    rainfall::dev::consolePrint(RF_CON_INFO, "Total: %d actors", data.count);
+    rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "Total: %d actors", data.count);
 }
 
 void cmdScene(int argc, const char** argv) {
     (void)argc; (void)argv;
-    rainfall::dev::consolePrint(RF_CON_INFO, "Stage: %s  Room: %d  Point: %d  Layer: %d",
+    rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "Stage: %s  Room: %d  Point: %d  Layer: %d",
                       dComIfGp_getStartStageName(), dComIfGp_getStartStageRoomNo(),
                       dComIfGp_getStartStagePoint(), dComIfGp_getStartStageLayer());
 }

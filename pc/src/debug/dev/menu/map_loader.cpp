@@ -445,7 +445,7 @@ void drawSceneChangerPanel(void) {
                             selectedQuickRoomNo = roomInfo.roomNo;
                             warpRoom = roomInfo.roomNo;
                             int defSpawn = cr::dev::warptargets::DefaultSpawn(selectedStage, roomInfo.roomNo);
-                            rainfall::dev::consolePrint(RF_CON_INFO, "Warping: Stage=%s Room=%d DefaultSpawn=%d", selectedStage, roomInfo.roomNo, defSpawn);
+                            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "Warping: Stage=%s Room=%d DefaultSpawn=%d", selectedStage, roomInfo.roomNo, defSpawn);
                             
                             int li_warp = s_roomLayerIndices[ri];
                             if (forcedLayer != -1) {
@@ -461,7 +461,7 @@ void drawSceneChangerPanel(void) {
                             }
                             
                             executeWarp(selectedStage, warpRoom, warpSpawn, warpLayer);
-                            rainfall::dev::consolePrint(RF_CON_SUCCESS, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
+                            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Success, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
                         }
                     }
                     ImGui::PopStyleVar();
@@ -506,7 +506,7 @@ void drawSceneChangerPanel(void) {
         ImGui::SetCursorPosY(customBtnY);
         if (ImGui::Button("Warp##custom", ImVec2(96, customBtnHeight))) {
             executeWarp(selectedStage, warpRoom, warpSpawn, warpLayer);
-            rainfall::dev::consolePrint(RF_CON_SUCCESS, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
+            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Success, "Warping: %s R%d S%d L%d", selectedStage, warpRoom, warpSpawn, warpLayer);
         }
         if (!canWarp) ImGui::EndDisabled();
         ImGui::Spacing();
@@ -524,27 +524,27 @@ void drawSceneChangerPanel(void) {
 
 void cmdWarp(int argc, const char** argv) {
     if (argc < 2) {
-        rainfall::dev::consolePrint(RF_CON_INFO, "Usage: warp <stage> [room] [spawn] [layer]");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "");
-        rainfall::dev::consolePrint(RF_CON_INFO, "=== Overworld ===");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  F_SP102  King Bulbin       F_SP103  Ordon Village");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  F_SP104  Ordon Spring      F_SP108  Faron Woods");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  F_SP109  HF South          F_SP110  HF East");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  F_SP116  Castle Town       F_SP121  Lake Hylia");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  F_SP200  Kakariko          F_SP113  Zora's Domain");
-        rainfall::dev::consolePrint(RF_CON_INFO, "=== Dungeons ===");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  D_MN05   Forest Temple     D_MN06   Goron Mines");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  D_MN07   Lakebed Temple    D_MN08   Arbiter's Grounds");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  D_MN09   Snowpeak Ruins    D_MN10   Temple of Time");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  D_MN11   City in the Sky   D_MN11B  Palace of Twilight");
-        rainfall::dev::consolePrint(RF_CON_TEXT, "  R_SP301  Hyrule Castle");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "Usage: warp <stage> [room] [spawn] [layer]");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "=== Overworld ===");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  F_SP102  King Bulbin       F_SP103  Ordon Village");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  F_SP104  Ordon Spring      F_SP108  Faron Woods");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  F_SP109  HF South          F_SP110  HF East");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  F_SP116  Castle Town       F_SP121  Lake Hylia");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  F_SP200  Kakariko          F_SP113  Zora's Domain");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "=== Dungeons ===");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  D_MN05   Forest Temple     D_MN06   Goron Mines");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  D_MN07   Lakebed Temple    D_MN08   Arbiter's Grounds");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  D_MN09   Snowpeak Ruins    D_MN10   Temple of Time");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  D_MN11   City in the Sky   D_MN11B  Palace of Twilight");
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Text, "  R_SP301  Hyrule Castle");
         return;
     }
     const char* stage = argv[1];
     int room = (argc > 2) ? atoi(argv[2]) : 0;
     int spawn = (argc > 3) ? atoi(argv[3]) : 0;
     int layer = (argc > 4) ? atoi(argv[4]) : -1;
-    rainfall::dev::consolePrint(RF_CON_SUCCESS, "Warping to %s room=%d spawn=%d layer=%d", stage, room, spawn, layer);
+    rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Success, "Warping to %s room=%d spawn=%d layer=%d", stage, room, spawn, layer);
     executeWarp(stage, room, spawn, layer);
 }
 

@@ -344,7 +344,7 @@ int main(int argc, char *argv[]) {
 
     std::string shader_cache = Paths::UserDirFolder(Config::paths.shader_cache).string();
     LOG_INFO("Shader cache: {}", shader_cache);
-    RFRendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
+    rainfall::RendererConfig rfConfig = platform->CreateRainfallConfig(shader_cache, config.backend);
 #if CR_UI_CREACT
     cr::ui::overlay().installHooks(rfConfig);
 #endif

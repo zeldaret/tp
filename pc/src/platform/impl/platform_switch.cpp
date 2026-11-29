@@ -182,10 +182,10 @@ namespace cr::platform::impl {
         return "Nintendo Switch (deko3d)";
     }
 
-    RFRendererConfig PlatformSwitch::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
+    rainfall::RendererConfig PlatformSwitch::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
         (void)backend;
 
-        RFRendererConfig config;
+        rainfall::RendererConfig config;
         memset(&config, 0, sizeof(config));
         config.shaderCacheDir = cacheDir.c_str();
         config.gameWidth      = 608;
@@ -193,9 +193,9 @@ namespace cr::platform::impl {
         config.windowWidth    = kWindowWidth;
         config.windowHeight   = kWindowHeight;
         config.renderScale    = ClampRenderScale(static_cast<float>(Config::display.render_scale));
-        config.windowMode     = RF_WINDOW_MODE_FULLSCREEN;
+        config.windowMode     = rainfall::WindowMode::Fullscreen;
         config.windowTitle    = APP_NAME;
-        config.backendChoice  = RF_BACKEND_CHOICE_DEKO3D;
+        config.backendChoice  = rainfall::backend::Choice::Deko3d;
 
         config.getClearColor  = [](float* red, float* green, float* blue, float* alpha) {
             *red = 0.0f;

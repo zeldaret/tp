@@ -835,7 +835,7 @@ void dMenuCust_Settings_c::processRebindInput() {
 
         const bool keyboardAllowed = mRebind.source == RebindSource::Keyboard || mRebind.source == RebindSource::Any;
         if (keyboardAllowed && InputConfig::isListenCandidate(key)) {
-            captured = { RF_SRC_KEYBOARD, key };
+            captured = { rainfall::input::SourceType::Keyboard, key };
             got = true;
         }
     }

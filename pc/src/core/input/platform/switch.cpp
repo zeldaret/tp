@@ -77,27 +77,27 @@ void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
         bindings[action][0] = bindings[action][1] = RF_BindingNone();
     }
 
-    BIND(GC_A,            0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_A);
-    BIND(GC_B,            0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_B);
-    BIND(GC_X,            0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_X);
-    BIND(GC_Y,            0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_Y);
-    BIND(GC_L,            0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_ZL);
-    BIND(GC_L,            1, RF_SRC_GAMEPAD_BUTTON,   BUTTON_L);
-    BIND(GC_R,            0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_ZR);
-    BIND(GC_Z,            0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_R);
-    BIND(GC_START,        0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_PLUS);
-    BIND(GC_DPAD_UP,      0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_DPAD_UP);
-    BIND(GC_DPAD_DOWN,    0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_DPAD_DOWN);
-    BIND(GC_DPAD_LEFT,    0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_DPAD_LEFT);
-    BIND(GC_DPAD_RIGHT,   0, RF_SRC_GAMEPAD_BUTTON,   BUTTON_DPAD_RIGHT);
-    BIND(GC_STICK_UP,     0, RF_SRC_GAMEPAD_AXIS_NEG, AXIS_LEFT_Y);
-    BIND(GC_STICK_DOWN,   0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_LEFT_Y);
-    BIND(GC_STICK_LEFT,   0, RF_SRC_GAMEPAD_AXIS_NEG, AXIS_LEFT_X);
-    BIND(GC_STICK_RIGHT,  0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_LEFT_X);
-    BIND(GC_CSTICK_UP,    0, RF_SRC_GAMEPAD_AXIS_NEG, AXIS_RIGHT_Y);
-    BIND(GC_CSTICK_DOWN,  0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_RIGHT_Y);
-    BIND(GC_CSTICK_LEFT,  0, RF_SRC_GAMEPAD_AXIS_NEG, AXIS_RIGHT_X);
-    BIND(GC_CSTICK_RIGHT, 0, RF_SRC_GAMEPAD_AXIS_POS, AXIS_RIGHT_X);
+    BIND(GC_A,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_A);
+    BIND(GC_B,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_B);
+    BIND(GC_X,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_X);
+    BIND(GC_Y,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_Y);
+    BIND(GC_L,            0, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZL);
+    BIND(GC_L,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_L);
+    BIND(GC_R,            0, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZR);
+    BIND(GC_Z,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_R);
+    BIND(GC_START,        0, rainfall::input::SourceType::GamepadButton,   BUTTON_PLUS);
+    BIND(GC_DPAD_UP,      0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_UP);
+    BIND(GC_DPAD_DOWN,    0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_DOWN);
+    BIND(GC_DPAD_LEFT,    0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_LEFT);
+    BIND(GC_DPAD_RIGHT,   0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_RIGHT);
+    BIND(GC_STICK_UP,     0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_Y);
+    BIND(GC_STICK_DOWN,   0, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_Y);
+    BIND(GC_STICK_LEFT,   0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_X);
+    BIND(GC_STICK_RIGHT,  0, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_X);
+    BIND(GC_CSTICK_UP,    0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_Y);
+    BIND(GC_CSTICK_DOWN,  0, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_Y);
+    BIND(GC_CSTICK_LEFT,  0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_X);
+    BIND(GC_CSTICK_RIGHT, 0, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_X);
 
 #undef BIND
 }
@@ -105,22 +105,22 @@ void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
 const char* getDisplayName(RF_InputBinding binding) {
     static char buf[64];
     switch (binding.type) {
-        case RF_SRC_NONE:
+        case rainfall::input::SourceType::None:
             return "---";
-        case RF_SRC_KEYBOARD:
+        case rainfall::input::SourceType::Keyboard:
             snprintf(buf, sizeof(buf), "Key %d", binding.code);
             return buf;
-        case RF_SRC_GAMEPAD_BUTTON: {
+        case rainfall::input::SourceType::GamepadButton: {
             const char* name = buttonName(binding.code);
             if (name) return name;
             snprintf(buf, sizeof(buf), "Btn %d", binding.code);
             return buf;
         }
-        case RF_SRC_GAMEPAD_AXIS_POS:
-        case RF_SRC_GAMEPAD_AXIS_NEG:
+        case rainfall::input::SourceType::GamepadAxisPos:
+        case rainfall::input::SourceType::GamepadAxisNeg:
             snprintf(buf, sizeof(buf), "%s%s",
                 axisName(binding.code),
-                binding.type == RF_SRC_GAMEPAD_AXIS_POS ? "+" : "-");
+                binding.type == rainfall::input::SourceType::GamepadAxisPos ? "+" : "-");
             return buf;
         default:
             return "???";

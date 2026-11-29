@@ -96,7 +96,7 @@ namespace cr::ui {
         close();
     }
 
-    void Overlay::installHooks(RFRendererConfig &config) {
+    void Overlay::installHooks(rainfall::RendererConfig &config) {
         chainedOnEvent_ = config.onEvent;
         config.onEvent = &Overlay::onEvent;
         config.onGLPresentOverlay = &Overlay::onGLPresent;

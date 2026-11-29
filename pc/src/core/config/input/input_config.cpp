@@ -60,7 +60,7 @@ void InputConfig::ParseSection(inih::INIReader& r) {
             snprintf(key, sizeof(key), "%s_%d", sActionKeys[a], s);
             std::string val = r.Get<std::string>(header, key, std::string("none"));
             RF_InputBinding parsed;
-            if (RF_ParseBinding(val.c_str(), &parsed) && parsed.type != RF_SRC_NONE)
+            if (RF_ParseBinding(val.c_str(), &parsed) && parsed.type != rainfall::input::SourceType::None)
                 bindings[a][s] = parsed;
         }
     }
@@ -152,7 +152,7 @@ void InputConfig::clearBinding(int action, int slot) {
 }
 
 static bool bindingsEqual(RF_InputBinding a, RF_InputBinding b) {
-    return a.type == b.type && a.code == b.code && a.type != RF_SRC_NONE;
+    return a.type == b.type && a.code == b.code && a.type != rainfall::input::SourceType::None;
 }
 
 void InputConfig::applyRebind(int action, int slot, RF_InputBinding binding) {

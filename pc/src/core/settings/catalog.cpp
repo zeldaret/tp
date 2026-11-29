@@ -50,7 +50,7 @@ void applyVSync(float) {
 }
 
 void applyWindowMode(float) {
-    rainfall::renderer::setWindowMode(Config::display.window_mode.value);
+    rainfall::renderer::setWindowMode(static_cast<rainfall::WindowMode>(Config::display.window_mode.value));
 }
 
 void applyRenderScale(float) {
