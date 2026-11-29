@@ -442,7 +442,7 @@ void dMenu_ItemExplain_c::open_init() {
 }
 
 void dMenu_ItemExplain_c::open_proc() {
-    mAlphaRatio += 2.0f;
+    mAlphaRatio += 2.0f * DELTA_TIME;
     if (mAlphaRatio >= 201.0f) {
         mAlphaRatio = 201.0f;
         mStatus = 2;

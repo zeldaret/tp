@@ -545,7 +545,7 @@ void dMenu_Letter_c::read_open_init() {
 void dMenu_Letter_c::read_open_move() {
     s16 openLetterFrame =
         g_drawHIO.mLetterSelectScreen.mOpenFrame[dMeter_drawLetterHIO_c::LETTER_FRAME];
-    field_0x36a++;
+    field_0x36a += DELTA_TIME;
     if (field_0x36a >= openLetterFrame) {
         mProcess = 4;
         for (int i = 0; i < 2; i++) {
@@ -555,7 +555,7 @@ void dMenu_Letter_c::read_open_move() {
         }
         mpBlackTex->setAlpha(g_drawHIO.mLetterSelectScreen.mWindowBGAlpha);
     } else {
-        f32 div = (f32)field_0x36a / (f32)openLetterFrame;
+        f32 div = field_0x36a / (f32)openLetterFrame;
         for (int i = 0; i < 2; i++) {
             mpTextParent[i]->scale(g_drawHIO.mLetterSelectScreen.mLetterWindowScale * div,
                                    g_drawHIO.mLetterSelectScreen.mLetterWindowScale * div);
@@ -633,7 +633,7 @@ void dMenu_Letter_c::read_next_fadeout_init() {
 void dMenu_Letter_c::read_next_fadeout_move() {
     s16 closeWindowFrame =
         g_drawHIO.mLetterSelectScreen.mCloseFrame[dMeter_drawLetterHIO_c::WINDOW_FRAME];
-    field_0x36a--;
+    field_0x36a -= DELTA_TIME;
     if (field_0x36a <= 0) {
         mProcess = 6;
         for (int i = 0; i < 2; i++) {
@@ -649,7 +649,7 @@ void dMenu_Letter_c::read_next_fadeout_move() {
             field_0x3e3--;
         }
     } else {
-        f32 div = (f32)field_0x36a / (f32)closeWindowFrame;
+        f32 div = field_0x36a / (f32)closeWindowFrame;
         for (int i = 0; i < 2; i++) {
             field_0x2ec[i]->setAlphaRate(div);
             if (field_0x2f4[i]) {
@@ -682,7 +682,7 @@ void dMenu_Letter_c::read_next_fadein_init() {
 void dMenu_Letter_c::read_next_fadein_move() {
     s16 openLetterFrame =
         g_drawHIO.mLetterSelectScreen.mOpenFrame[dMeter_drawLetterHIO_c::LETTER_FRAME];
-    field_0x36a++;
+    field_0x36a += DELTA_TIME;
     if (field_0x36a >= openLetterFrame) {
         mProcess = 4;
         for (int i = 0; i < 2; i++) {
@@ -692,7 +692,7 @@ void dMenu_Letter_c::read_next_fadein_move() {
             }
         }
     } else {
-        f32 div = (f32)field_0x36a / (f32)openLetterFrame;
+        f32 div = field_0x36a / (f32)openLetterFrame;
         for (int i = 0; i < 2; i++) {
             field_0x2ec[i]->setAlphaRate(div);
             if (field_0x2f4[i] != NULL) {
@@ -711,7 +711,7 @@ void dMenu_Letter_c::read_close_init() {
 void dMenu_Letter_c::read_close_move() {
     s16 closeLetterFrame =
         g_drawHIO.mLetterSelectScreen.mCloseFrame[dMeter_drawLetterHIO_c::LETTER_FRAME];
-    field_0x36a--;
+    field_0x36a -= DELTA_TIME;
     if (field_0x36a <= 0) {
         mProcess = 0;
         for (int i = 0; i < 2; i++) {
@@ -720,7 +720,7 @@ void dMenu_Letter_c::read_close_move() {
         }
         mpBlackTex->setAlpha(g_drawHIO.mLetterSelectScreen.mWindowBGAlpha);
     } else {
-        f32 div = (f32)field_0x36a / (f32)closeLetterFrame;
+        f32 div = field_0x36a / (f32)closeLetterFrame;
         for (int i = 0; i < 2; i++) {
             mpTextParent[i]->scale(g_drawHIO.mLetterSelectScreen.mLetterWindowScale * div,
                                    g_drawHIO.mLetterSelectScreen.mLetterWindowScale * div);

@@ -131,9 +131,9 @@ private:
     /* 0x00C */ dDlst_NameIN_c nameIn;
     /* 0x020 */ dSelect_cursor_c* mSelIcon;
     /* 0x024 */ J2DAnmColorKey* mCursorColorKey;
-    /* 0x028 */ int mCurColAnmF;
+    /* 0x028 */ f32 mCurColAnmF;
     /* 0x02C */ J2DAnmTextureSRTKey* mCursorTexKey;
-    /* 0x030 */ int mCurTexAnmF;
+    /* 0x030 */ f32 mCurTexAnmF;
     /* 0x034 */ CPaneMgrAlpha* mNameCursor[8];
     /* 0x054 */ char* mNameText[8];
     /* 0x074 */ CPaneMgr* mMojiIcon[65];

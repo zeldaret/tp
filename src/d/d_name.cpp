@@ -430,13 +430,13 @@ void dName_c::playNameSet(int nameLength) {
 }
 
 void dName_c::cursorAnm() {
-    mCurColAnmF += 2;
+    mCurColAnmF += 2.0f * DELTA_TIME;
     if (mCurColAnmF >= mCursorColorKey->getFrameMax()) {
         mCurColAnmF -= mCursorColorKey->getFrameMax();
     }
     mCursorColorKey->setFrame(mCurColAnmF);
 
-    mCurTexAnmF += 2;
+    mCurTexAnmF += 2.0f * DELTA_TIME;
     if (mCurTexAnmF >= mCursorTexKey->getFrameMax()) {
         mCurTexAnmF -= mCursorTexKey->getFrameMax();
     }

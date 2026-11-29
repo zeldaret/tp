@@ -228,7 +228,7 @@ private:
     /* 0x145 */ u8 mButtonBits;
     /* 0x146 */ u8 mMenuProc;
     /* 0x147 */ u8 mShowFlag;
-    /* 0x148 */ s8 field_0x148;
+    /* 0x148 */ f32 field_0x148;
     /* 0x149 */ u8 field_0x149;
     /* 0x14A */ u8 field_0x14A;
     /* 0x14B */ u8 field_0x14B;
@@ -237,7 +237,7 @@ private:
     /* 0x14E */ u8 mFmapProcess;
     /* 0x14F */ u8 mFmapRegionCursor;
     /* 0x150 */ u8 mFmapStageCursor;
-    /* 0x151 */ u8 field_0x151;
+    /* 0x151 */ f32 field_0x151;
     /* 0x152 */ u8 field_0x152;
     /* 0x153 */ u8 field_0x153;
     /* 0x154 */ bool mPauseWindow;

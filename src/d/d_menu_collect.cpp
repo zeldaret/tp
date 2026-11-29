@@ -807,7 +807,7 @@ void dMenu_Collect2D_c::animationSet() {
 
 void dMenu_Collect2D_c::btkAnimeLoop0(J2DAnmTextureSRTKey* i_SRTKey) {
     if (i_SRTKey != NULL) {
-        mFrame++;
+        mFrame += DELTA_TIME;
         if (mFrame >= i_SRTKey->getFrameMax()) {
             mFrame -= i_SRTKey->getFrameMax();
         }
@@ -846,7 +846,7 @@ void dMenu_Collect2D_c::setBackAlpha() {
     case 17:
     case 18:
         if (alpha < 1.0f) {
-            alpha += 0.2f;
+            alpha += 0.2f * DELTA_TIME;
         }
         if (alpha > 1.0f) {
             alpha = 1.0f;
@@ -855,7 +855,7 @@ void dMenu_Collect2D_c::setBackAlpha() {
 
     default:
         if (alpha > 0.0f) {
-            alpha -= 0.2f;
+            alpha -= 0.2f * DELTA_TIME;
         }
         if (alpha < 0.0f) {
             alpha = 0.0f;
@@ -2566,7 +2566,7 @@ void dMenu_Collect3D_c::set_mtx() {
 
 void dMenu_Collect3D_c::animePlay() {
     if (mpBrkAnm != NULL) {
-        mMaskMirrorAnmFrameBrk += g_drawHIO.mCollectScreen.mMaskMirrorAnimSpeed;
+        mMaskMirrorAnmFrameBrk += g_drawHIO.mCollectScreen.mMaskMirrorAnimSpeed * DELTA_TIME;
         if (mMaskMirrorAnmFrameBrk >= mpBrkAnm->getEndFrame()) {
             mMaskMirrorAnmFrameBrk -= mpBrkAnm->getEndFrame();
         }
@@ -2574,7 +2574,7 @@ void dMenu_Collect3D_c::animePlay() {
         mpBrkAnm->play();
     }
     if (mpBckAnm != NULL) {
-        mMaskMirrorAnmFrameBck += g_drawHIO.mCollectScreen.mMaskMirrorAnimSpeed;
+        mMaskMirrorAnmFrameBck += g_drawHIO.mCollectScreen.mMaskMirrorAnimSpeed * DELTA_TIME;
         if (mMaskMirrorAnmFrameBck >= mpBckAnm->getEndFrame()) {
             mMaskMirrorAnmFrameBck -= mpBckAnm->getEndFrame();
         }

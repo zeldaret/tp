@@ -106,7 +106,7 @@ private:
     /* 0x360 */ f32 field_0x360;
     /* 0x364 */ f32 field_0x364;
     /* 0x368 */ s16 field_0x368;
-    /* 0x36A */ s16 field_0x36a;
+    /* 0x36A */ f32 field_0x36a;
     /* 0x36C */ u8 mStatus;
     /* 0x36D */ u8 mProcess;
     /* 0x36E */ u8 mIndex;

@@ -87,7 +87,7 @@ private:
     /* 0x1F4 */ f32 mBarScale[2];
     /* 0x1FC */ u32 mStringID;
     /* 0x200 */ s16 mFrame;
-    /* 0x202 */ s16 mProcFrame;
+    /* 0x202 */ f32 mProcFrame;
     /* 0x204 */ u8 mStatus;
     /* 0x205 */ u8 mProcess;
     /* 0x206 */ u8 mIndex;
