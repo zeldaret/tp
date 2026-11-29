@@ -50,6 +50,8 @@ namespace cr::mod::registry {
     void setLoadOrder(const std::vector<std::string> &orderedIds);
 
     void forget(std::string_view id);
+
+    void detach(std::string_view id);
 }
 
 #endif
