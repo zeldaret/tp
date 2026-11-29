@@ -397,7 +397,8 @@ void daObjVolcBom_c::init_modeWaitEndFallDemo() {
 }
 
 void daObjVolcBom_c::modeWaitEndFallDemo() {
-    if (cLib_calcTimer(&mSmokeTimer) == 0) {
+    mSmokeTimer = countDown(mSmokeTimer);
+    if (mSmokeTimer == 0) {
         setSmoke();
     }
 
@@ -564,7 +565,7 @@ void daObjVolcBom_c::event_proc_call() {
 
     attention_info.flags = 0;
     if (mNaviTimer != 0) {
-        mNaviTimer--;
+        mNaviTimer = countDown(mNaviTimer);
     }
 
     (this->*l_func[mAction])();
@@ -697,7 +698,7 @@ void daObjVolcBom_c::demoProc() {
             if (pTimer == NULL) {
                 mDemoTimer = 1;
             } else {
-                mDemoTimer = *pTimer;
+                mDemoTimer = (u8)*pTimer;
             }
             break;
         case 2:
@@ -727,7 +728,8 @@ void daObjVolcBom_c::demoProc() {
     csXyz local_60;
     switch (actIdx) {
     case 0:
-        if (cLib_calcTimer(&mDemoTimer) == 0) {
+        mDemoTimer = countDown(mDemoTimer);
+        if (mDemoTimer == 0) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;
@@ -737,7 +739,7 @@ void daObjVolcBom_c::demoProc() {
         }
         break;
     case 1:
-        if (mBck1->getFrame() == 222.0f) {
+        if (mBck1->checkFrame(222.0f)) {
             calcObjPos();
             mDoAud_seStart(Z2SE_OBJ_VOLC_WARP_IN, &mWarpSEPos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
             // Large volcanic bombs: warp SE

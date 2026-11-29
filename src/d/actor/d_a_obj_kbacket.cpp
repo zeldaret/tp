@@ -416,12 +416,12 @@ int daObj_KBacket_c::Execute() {
             cLib_addCalc2(&field_0xa10, 0.0f, 0.25f, 100.0f);
         }
 
-        shape_angle.x = field_0xa10 * cM_ssin(field_0xa14 * 1000);
-        ANGLE_ADD(shape_angle.z, field_0xa10 * cM_scos(field_0xa14 * 1000));
+        shape_angle.x = field_0xa10 * cM_ssin((s16)field_0xa14);
+        ANGLE_ADD(shape_angle.z, field_0xa10 * cM_scos((s16)field_0xa14));
         cLib_chaseAngleS(&field_0x9ec.y, 0, 10);
-        shape_angle.y += field_0x9ec.y;
+        shape_angle.y += (s16)(field_0x9ec.y * DELTA_TIME);
 
-        field_0xa14++;
+        field_0xa14 = wrapAngle(field_0xa14 + 1000.0f * DELTA_TIME);
 
         if (field_0xa45 != 0x0) {
             movePMag = JMAFastSqrt(mStts.GetCCMoveP()->x * mStts.GetCCMoveP()->x +
@@ -510,8 +510,8 @@ int daObj_KBacket_c::Execute() {
 
     field_0xa49 = isCarry != 0;
 
-    cLib_calcTimer((int*)&field_0x9f4);
-    cLib_calcTimer((int*)&field_0x9f8);
+    field_0x9f4 = countDown(field_0x9f4);
+    field_0x9f8 = countDown(field_0x9f8);
 
     field_0xa4b = 0;
 
@@ -588,12 +588,17 @@ s16 daObj_KBacket_c::calcRollAngle(s16 param_0, int param_1) {
         s32 rv;
         s32 diff = param_1 - (u16)param_0;
         if (abs(diff) > 4) {
-            if ((s32)diff / 4 > 0x800) {
-                rv = (u16)param_0 + 0x800;
-            } else if (diff / 4 < -0x800) {
-                rv = (u16)param_0 - 0x800;
+            s32 step = (s32)(diff * dtEase(0.25f));
+            s32 maxStep = (s32)(0x800 * DELTA_TIME);
+            if (step == 0 && DELTA_TIME > 0.0f) {
+                step = diff > 0 ? 1 : -1;
+            }
+            if (step > maxStep) {
+                rv = (u16)param_0 + maxStep;
+            } else if (step < -maxStep) {
+                rv = (u16)param_0 - maxStep;
             } else {
-                rv = (u16)param_0 + diff / 4;
+                rv = (u16)param_0 + step;
             }
         } else {
             rv = param_1;

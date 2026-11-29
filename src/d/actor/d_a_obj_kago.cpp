@@ -394,11 +394,11 @@ int daObj_Kago_c::Execute() {
             cLib_addCalc2(&field_0xb64, 0.0f, 0.25f, 100.0f);
         }
 
-        shape_angle.x = field_0xb64 * cM_ssin(field_0xb6c * 1000);
-        shape_angle.z = field_0xb64 * cM_scos(field_0xb6c * 1000);
+        shape_angle.x = field_0xb64 * cM_ssin((s16)field_0xb6c);
+        shape_angle.z = field_0xb64 * cM_scos((s16)field_0xb6c);
         cLib_chaseAngleS(&field_0xb2c.y, 0, 10);
-        shape_angle.y += field_0xb2c.y;
-        field_0xb6c++;
+        shape_angle.y += (s16)(field_0xb2c.y * DELTA_TIME);
+        field_0xb6c = wrapAngle(field_0xb6c + 1000.0f * DELTA_TIME);
 
         if (field_0xb9c != 0) {
             fVar1 = JMAFastSqrt(mStts.GetCCMoveP()->x * mStts.GetCCMoveP()->x + mStts.GetCCMoveP()->z * mStts.GetCCMoveP()->z);
@@ -493,8 +493,8 @@ int daObj_Kago_c::Execute() {
     field_0x808[0].ClrCoHit();
     field_0x808[1].ClrCoHit();
     field_0xba0 = iVar1 != 0;
-    cLib_calcTimer(&field_0xb48);
-    cLib_calcTimer(&field_0xb4c);
+    field_0xb48 = countDown(field_0xb48);
+    field_0xb4c = countDown(field_0xb4c);
     field_0xba2 = 0;
 
     return 1;

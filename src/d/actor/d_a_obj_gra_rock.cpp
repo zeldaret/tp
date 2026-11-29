@@ -59,9 +59,10 @@ void daObjGraRock_c::setAttnPos() {
     } else {
         field_0x9bc = 0;
     }
-    if (cLib_calcTimer(&field_0x9b6) != 0) {
-        current.angle.x = ((f32)field_0x9b2 * (f32)field_0x9b6 / 90.0f) * cM_ssin((field_0x9b8 * (field_0x9b6 * 0x10000)) / 90);
-        current.angle.z = ((f32)field_0x9b4 * (f32)field_0x9b6 / 90.0f) * cM_ssin((field_0x9ba * (field_0x9b6 * 0x10000)) / 90);
+    field_0x9b6 = countDown(field_0x9b6);
+    if (field_0x9b6 != 0) {
+        current.angle.x = ((f32)field_0x9b2 * field_0x9b6 / 90.0f) * cM_ssin((s16)((int)(field_0x9b8 * field_0x9b6 * 65536.0f) / 90));
+        current.angle.z = ((f32)field_0x9b4 * field_0x9b6 / 90.0f) * cM_ssin((s16)((int)(field_0x9ba * field_0x9b6 * 65536.0f) / 90));
         setPrtcl();
     }
     shape_angle = current.angle;
@@ -239,7 +240,8 @@ int daObjGraRock_c::Execute(Mtx** pMtx) {
             mBtp.setPlaySpeed(1.0f);
         }
     } else {
-        if (cLib_calcTimer(&field_0x9be) == 0) {
+        field_0x9be = countDown(field_0x9be);
+        if (field_0x9be == 0) {
             mBtp.setPlaySpeed(1.0);
             if (mBtp.isLoop()) {
                 field_0x9be = cLib_getRndValue(90, 90);

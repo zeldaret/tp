@@ -57,7 +57,7 @@ private:
     /* 0x5A6 */ u8 field_0x5a6[2];
     /* 0x5A8 */ s16 mDoorTargetAngle;
     /* 0x5AA */ bool mFlagDemoEventPlay;
-    /* 0x5AB */ u8 mDestructionCount;
+    /* 0x5AB */ f32 mDestructionCount;
     /* 0x5AC */ u8 mKeyParam;
     /* 0x5AD */ bool mEventFlag;
     /* 0x5AE */ bool mFlagDoorStuck;
