@@ -13,9 +13,9 @@ class overlap_request_class {
 public:
     /* 0x00 */ request_base_class base;
     /* 0x01 */ u8 field_0x1;
-    /* 0x02 */ s16 field_0x2;
+    /* 0x02 */ f32 field_0x2;
     /* 0x04 */ u16 field_0x4;
-    /* 0x06 */ u16 peektime;
+    /* 0x06 */ f32 peektime;
     /* 0x08 */ u32 field_0x8;
     /* 0x0C */ u32 field_0xc;
     /* 0x10 */ s16 procname;
