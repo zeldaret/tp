@@ -1,6 +1,7 @@
 import type { CrBridge } from "creact";
 import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
+import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
@@ -25,6 +26,14 @@ export enum EDispatchType {
   ModEnable = "mod/enable",
   ModMove = "mod/move",
   ModsRescan = "mods/rescan",
+  ModBrowserSearch = "modbrowser/search",
+  ModBrowserOpen = "modbrowser/open",
+  ModBrowserPrefetch = "modbrowser/prefetch",
+  ModBrowserEnter = "modbrowser/enter",
+  ModBrowserInstall = "modbrowser/install",
+  ModBrowserInstallLink = "modbrowser/install-link",
+  ModBrowserUninstall = "modbrowser/uninstall",
+  ModBrowserDismissLink = "modbrowser/dismiss-link",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
@@ -102,6 +111,8 @@ export enum EBridgeEvent {
   InputExtra = "input/extra",
   SavesChanged = "saves/changed",
   ModsChanged = "mods/changed",
+  ModBrowserChanged = "modbrowser/changed",
+  ModBrowserInstalled = "modbrowser/installed",
   SetupChanged = "setup/changed",
   ThemesChanged = "themes/changed",
   MenuOpen = "menu/open",
@@ -119,6 +130,7 @@ export enum EBridgeEvent {
 export enum EBridgeQuery {
   SavesList = "saves/list",
   ModsList = "mods/list",
+  ModBrowserState = "modbrowser/state",
   InputController = "input/controller",
   BootState = "boot/state",
   SetupState = "setup/state",
@@ -152,6 +164,14 @@ export type TCommand =
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
   | { type: EDispatchType.ModMove; id: string; index: number }
   | { type: EDispatchType.ModsRescan }
+  | ({ type: EDispatchType.ModBrowserSearch } & TCatalogQuery)
+  | { type: EDispatchType.ModBrowserOpen; slug: string }
+  | { type: EDispatchType.ModBrowserPrefetch; slug: string }
+  | { type: EDispatchType.ModBrowserEnter; text: string }
+  | { type: EDispatchType.ModBrowserInstall }
+  | { type: EDispatchType.ModBrowserInstallLink }
+  | { type: EDispatchType.ModBrowserUninstall; id: string }
+  | { type: EDispatchType.ModBrowserDismissLink }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
@@ -183,6 +203,8 @@ export type TEvent =
   | { type: EBridgeEvent.InputExtra }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
   | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
+  | ({ type: EBridgeEvent.ModBrowserChanged } & TModBrowserState)
+  | { type: EBridgeEvent.ModBrowserInstalled; name: string; version: string; error: string; manual: boolean }
   | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
   | { type: EBridgeEvent.ThemesChanged; themes: TTheme[] }
   | { type: EBridgeEvent.MenuOpen; screen: string }
@@ -210,6 +232,7 @@ export type TBootState = {
 export interface IBridgeQueries {
   [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
   [EBridgeQuery.ModsList]: { req: void; res: TMod[] };
+  [EBridgeQuery.ModBrowserState]: { req: void; res: TModBrowserState };
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
