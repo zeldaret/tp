@@ -169,6 +169,8 @@ int dMeter2_c::_create() {
         field_0x174[i] = 0.0f;
     }
     field_0x190 = 0;
+    mRetailStepAccum = 0.0f;
+    mRetailStep = false;
 
     mZStatus = dComIfGp_getZStatus();
     m3DStatus = dComIfGp_get3DStatus();
@@ -257,6 +259,8 @@ int dMeter2_c::_execute() {
         && dComIfGs_isEventBit(dSv_event_flag_c::F_0686)) {
         dComIfGs_onCollectCrystal(3);
     }
+
+    mRetailStep = retailSteps(mRetailStepAccum) > 0;
 
     checkStatus();
     mpMeterDraw->exec(mStatus);
@@ -593,7 +597,7 @@ void dMeter2_c::moveLife() {
     }
 
     u16 max_life = dComIfGs_getMaxLife();
-    if (mMaxLife != max_life) {
+    if (mMaxLife != max_life && mRetailStep) {
         if (mMaxLife < max_life) {
             mMaxLife++;
             dMeter2Info_onLifeGaugeSE();
@@ -606,7 +610,7 @@ void dMeter2_c::moveLife() {
 
     u16 current_life = dComIfGs_getLife();
     if (mNowLifeGauge != current_life) {
-        if (mNowLifeGauge < current_life) {
+        if (mRetailStep && mNowLifeGauge < current_life) {
             mNowLifeGauge++;
             if (dComIfGp_checkPlayerStatus1(0, 0x2000) ||
                 dComIfGp_checkPlayerStatus0(0, 0x20000000) || dMeter2Info_getLifeGaugeSE())
@@ -623,7 +627,7 @@ void dMeter2_c::moveLife() {
                 mLifeCountType = 0;
             }
             draw_life = true;
-        } else if (mNowLifeGauge > current_life) {
+        } else if (mRetailStep && mNowLifeGauge > current_life) {
             mNowLifeGauge--;
             if (mLifeCountType != 0) {
                 mLifeCountType = 0;
@@ -710,7 +714,7 @@ void dMeter2_c::moveKantera() {
         draw_kantera = true;
     }
 
-    if (mMaxOil != dComIfGs_getMaxOil()) {
+    if (mMaxOil != dComIfGs_getMaxOil() && mRetailStep) {
         if (mMaxOil < dComIfGs_getMaxOil()) {
             mMaxOil += 200;
             if (mMaxOil > dComIfGs_getMaxOil()) {
@@ -728,7 +732,9 @@ void dMeter2_c::moveKantera() {
 
     if (mNowOil != dComIfGs_getOil()) {
         if (mNowOil < dComIfGs_getOil()) {
-            mNowOil += 200;
+            if (mRetailStep) {
+                mNowOil += 200;
+            }
             if (mNowOil > dComIfGs_getOil()) {
                 mNowOil = dComIfGs_getOil();
             }
@@ -739,7 +745,9 @@ void dMeter2_c::moveKantera() {
             }
             draw_kantera = true;
         } else if (mNowOil > dComIfGs_getOil()) {
-            mNowOil -= 200;
+            if (mRetailStep) {
+                mNowOil -= 200;
+            }
             if (mNowOil < dComIfGs_getOil()) {
                 mNowOil = dComIfGs_getOil();
             }
@@ -1040,7 +1048,7 @@ void dMeter2_c::moveRupee() {
         }
     }
 
-    if (mRupeeNum != dComIfGs_getRupee()) {
+    if (mRupeeNum != dComIfGs_getRupee() && mRetailStep) {
         if (mRupeeNum < dComIfGs_getRupee()) {
             mRupeeNum++;
             draw_rupee = true;
@@ -1169,7 +1177,7 @@ void dMeter2_c::moveKey() {
         dComIfGp_clearItemKeyNumCount();
     }
 
-    if (mKeyNum != dComIfGs_getKeyNum()) {
+    if (mKeyNum != dComIfGs_getKeyNum() && mRetailStep) {
         if (mKeyNum < dComIfGs_getKeyNum()) {
             mKeyNum++;
             draw_key = true;
@@ -2127,7 +2135,10 @@ void dMeter2_c::moveButtonCross() {
 
         if (mpMap->isDispPosInsideFlg()) {
             if (field_0x1b4 < g_drawHIO.mButtonCrossMoveFrame) {
-                field_0x1b4++;
+                field_0x1b4 += DELTA_TIME;
+                if (field_0x1b4 > g_drawHIO.mButtonCrossMoveFrame) {
+                    field_0x1b4 = g_drawHIO.mButtonCrossMoveFrame;
+                }
                 draw_cross = true;
             } else {
                 field_0x1b4 = g_drawHIO.mButtonCrossMoveFrame;
@@ -2135,8 +2146,8 @@ void dMeter2_c::moveButtonCross() {
 
             var_f31 = mButtonCrossONPosY + temp_f1;
         } else {
-            if (field_0x1b4 > 0) {
-                field_0x1b4--;
+            if (field_0x1b4 > 0.0f) {
+                field_0x1b4 = countDown(field_0x1b4);
                 draw_cross = true;
             } else {
                 field_0x1b4 = 0;
@@ -2618,7 +2629,7 @@ void dMeter2_c::moveArrowNum() {
         dComIfGs_setArrowNum(var_r6);
         mItemMaxNum[2] = dComIfGs_getArrowMax();
 
-        if (mArrowNum < dComIfGs_getArrowNum()) {
+        if (mRetailStep && mArrowNum < dComIfGs_getArrowNum()) {
             mArrowNum++;
             onArrowSoundBit(2);
 
@@ -2638,7 +2649,7 @@ void dMeter2_c::moveArrowNum() {
                     offArrowSoundBit(0);
                 }
             }
-        } else if (mArrowNum > dComIfGs_getArrowNum()) {
+        } else if (mRetailStep && mArrowNum > dComIfGs_getArrowNum()) {
             mArrowNum--;
         }
 
@@ -2701,7 +2712,7 @@ void dMeter2_c::movePachinkoNum() {
     dComIfGs_setPachinkoNum(pachinko_num);
     mItemMaxNum[3] = dComIfGs_getPachinkoMax();
 
-    if (mPachinkoNum < dComIfGs_getPachinkoNum()) {
+    if (mRetailStep && mPachinkoNum < dComIfGs_getPachinkoNum()) {
         mPachinkoNum++;
         onArrowSoundBit(2);
 
@@ -2721,7 +2732,7 @@ void dMeter2_c::movePachinkoNum() {
                 offArrowSoundBit(0);
             }
         }
-    } else if (mPachinkoNum > dComIfGs_getPachinkoNum()) {
+    } else if (mRetailStep && mPachinkoNum > dComIfGs_getPachinkoNum()) {
         mPachinkoNum--;
     }
 
@@ -2944,21 +2955,27 @@ void dMeter2_c::alphaAnimeButtonCross() {
 
         if ((!dComIfGp_event_chkEventFlag(0x40) || dMeter2Info_isGameStatus(2) ||
              (mStatus & 0x100)) &&
-            field_0x190 > 0)
+            field_0x190 > 0.0f)
         {
-            field_0x190--;
+            field_0x190 = countDown(field_0x190);
         }
     } else if (dMeter2Info_isSub2DStatus(1) || dMeter2Info_isFloatingMessageVisible()) {
         mpMeterDraw->setAlphaButtonCrossAnimeMin();
 
-        if (field_0x190 < 5) {
-            field_0x190++;
+        if (field_0x190 < 5.0f) {
+            field_0x190 += DELTA_TIME;
+            if (field_0x190 > 5.0f) {
+                field_0x190 = 5.0f;
+            }
         }
     } else {
         mpMeterDraw->setAlphaButtonCrossAnimeMax();
 
-        if (field_0x190 < 5) {
-            field_0x190++;
+        if (field_0x190 < 5.0f) {
+            field_0x190 += DELTA_TIME;
+            if (field_0x190 > 5.0f) {
+                field_0x190 = 5.0f;
+            }
         }
     }
 

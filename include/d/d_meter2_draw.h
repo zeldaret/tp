@@ -132,7 +132,7 @@ public:
     bool getItemSubject();
     bool getPlayerSubject();
     bool isBButtonShow(bool);
-    s16 getButtonTimer();
+    f32 getButtonTimer();
 
     virtual ~dMeter2Draw_c();
 
@@ -369,6 +369,7 @@ private:
     /* 0x858 */ GXColor mButtonZTextColor;
     /* 0x85C */ GXColor mButtonXYTextColor;
     /* 0x860 */ u8 field_0x860[2];
+    f32 mLightDropStepAccum;
 };
 
 #endif /* D_METER_D_METER2_DRAW_H */

@@ -249,12 +249,12 @@ public:
     /* 0x460 */ Vec mVtxCenterBin;
     /* 0x46C */ Vec mVtxCenterText0;
     /* 0x478 */ Vec mVtxCenterText1;
-    /* 0x484 */ s16 mButtonTimers[BUTTON_NUM];
+    /* 0x484 */ f32 mButtonTimers[BUTTON_NUM];
     /* 0x4B0 */ u16 field_0x4b0;
     /* 0x4B2 */ u16 mMsgID;
-    /* 0x4B4 */ s16 field_0x4b4;
-    /* 0x4B6 */ s16 field_0x4b6;
-    /* 0x4B8 */ s16 field_0x4b8[2];
+    /* 0x4B4 */ f32 field_0x4b4;
+    /* 0x4B6 */ f32 field_0x4b6;
+    /* 0x4B8 */ f32 field_0x4b8[2];
     /* 0x4BC */ u8 field_0x4bc[2];
     /* 0x4BE */ u8 field_0x4be[2];
     /* 0x4C0 */ bool mPlayedButtonSound[BUTTON_NUM];
