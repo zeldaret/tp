@@ -123,6 +123,8 @@ void InputConfig::registerWithRainfall() const {
         src->SetMouseSensitivity(mouse_sensitivity);
         src->SetVirtualNotches(virtual_notches);
         src->SetVirtualNotchIntensity(virtual_notch_intensity);
+        src->SetMainStickInvert(invert_x, invert_y);
+        src->SetCStickInvert(invert_x_camera, invert_y_camera);
     }
 }
 
