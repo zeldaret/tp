@@ -1081,7 +1081,9 @@ int daNpc_Seira_c::sit(void*) {
                     mMotionSeqMngr.setNo(2, -1.0f, 0, 0);
                 }
             } else {
-                cLib_calcTimer(&mEventTimer);
+                if (retailFrame()) {
+                    cLib_calcTimer(&mEventTimer);
+                }
             }
 
             break;
@@ -1166,7 +1168,9 @@ int daNpc_Seira_c::worry(void*) {
                     }
                 }
             } else {
-                cLib_calcTimer(&mEventTimer);
+                if (retailFrame()) {
+                    cLib_calcTimer(&mEventTimer);
+                }
             }
 
             break;

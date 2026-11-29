@@ -1353,7 +1353,7 @@ void daNpc_Aru_c::adjustMoveDir() {
                 }
                 break;
         }
-    } else if (cLib_calcTimer(&mTimer) == 0) {
+    } else if ((retailFrame() ? cLib_calcTimer(&mTimer) : mTimer) == 0) {
         switch (mActorDirection) {
             case 7:
                 field_0xfca = 2;
@@ -1397,7 +1397,7 @@ int daNpc_Aru_c::duck(int param_1) {
     }
 
     if (field_0xfc4 != 0) {
-        if (cLib_calcTimer(&field_0xfc4) != 0) {
+        if ((retailFrame() ? cLib_calcTimer(&field_0xfc4) : field_0xfc4) != 0) {
             cow_p = mActorMngrs[2].getActorP();
             if (cow_p != NULL) {
                 mActorDirection = (s16) srchActorDirection(cow_p);
@@ -1429,10 +1429,10 @@ int daNpc_Aru_c::duck(int param_1) {
             shape_angle.y = current.angle.y;
             mCurAngle.y = shape_angle.y;
             cLib_chaseF(&speedF, mpHIO->m.run_speed, 1.5f);
-            speedF *= cM_scos(mGroundAngle);
+            speedF *= dtDecay(cM_scos(mGroundAngle));
 
             if (mGroundAngle < 0) {
-                speedF *= 0.85f;
+                speedF *= dtDecay(0.85f);
             }
 
             mCcStts.SetWeight(weight);
@@ -2043,12 +2043,12 @@ int daNpc_Aru_c::bullRunning(void*) {
                 mSpeakEvent = true;
                 field_0xe33 = true;
             } else if (dComIfG_getTimerPtr() != NULL && dComIfG_getTimerMode() == 2 && mEventTimer != 0) {
-                if (mEventTimer == 30) {
+                if (mEventTimer == 30 && retailFrame()) {
                     mDoAud_subBgmStart(Z2BGM_COWBOY_GAME);
                     dComIfG_TimerStart(2, -1);
                 }
 
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     dComIfG_TimerReStart(2);
                     field_0xfd3 = 1;
                 }

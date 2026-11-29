@@ -57,15 +57,21 @@ public:
         if (mTmr != 0) {
             cStack_48 = field_0x1c;
             f32 dVar9 = mSpeedF * cM_ssin(mAngle.y);
-            f32 dVar10 = cStack_48.y + field_0x16c;
+            f32 dVar10 = cStack_48.y + field_0x16c * DELTA_TIME;
+            f32 stepY = cStack_48.y + field_0x16c * (DELTA_TIME + 1.0f) * 0.5f;
             f32 dVar8 = mSpeedF * cM_scos(mAngle.y);
             if (dVar10 < fopAcM_GetMaxFallSpeed(param_1)) {
                 dVar10 = fopAcM_GetMaxFallSpeed(param_1);
             }
+            if (stepY < fopAcM_GetMaxFallSpeed(param_1)) {
+                stepY = fopAcM_GetMaxFallSpeed(param_1);
+            }
             field_0x1c.set(dVar9, dVar10, dVar8);
-            mPos += field_0x1c;
-            mTmr--;
-            if (mTmr == 0) {
+            mPos.x += dVar9 * DELTA_TIME;
+            mPos.y += stepY * DELTA_TIME;
+            mPos.z += dVar8 * DELTA_TIME;
+            mTmr = countDown(mTmr);
+            if (mTmr == 0.0f) {
                 initialize();
             }
         }
@@ -112,7 +118,7 @@ public:
         }
     }
 
-    void setTmr(int tmr) { mTmr = tmr; }
+    void setTmr(f32 tmr) { mTmr = tmr; }
     void setVSpeed(f32 speed) { field_0x1c.y = speed; }
     void setSpeedF(f32 speed) { mSpeedF = speed; }
 
@@ -124,7 +130,7 @@ public:
     /* 0x030 */ dCcD_Sph mSphere;
     /* 0x168 */ f32 mSpeedF;
     /* 0x16C */ f32 field_0x16c;
-    /* 0x170 */ int mTmr;
+    /* 0x170 */ f32 mTmr;
 };
 
 /**

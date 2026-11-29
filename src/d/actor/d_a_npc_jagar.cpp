@@ -1305,7 +1305,7 @@ int daNpc_Jagar_c::cutFindWolf(int i_cutIndex) {
             field_0xd7e.y = mCurAngle.y;
             cLib_chaseF(&speedF, mpHIO->m.running_speed, 0.5f);
             mAcch.SetWallNone();
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1322,7 +1322,7 @@ int daNpc_Jagar_c::cutFindWolf(int i_cutIndex) {
             break;
 
         case 11:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1644,7 +1644,7 @@ int daNpc_Jagar_c::talkwithBou(void* param_0) {
 
                 if (bo) {
                     if (mListen == 0) {
-                        if (cLib_calcTimer(&field_0xff8) == 0) {
+                        if ((retailFrame() ? cLib_calcTimer(&field_0xff8) : field_0xff8) == 0) {
                             if (chkCondition(0) && bo->chkCondition(0)) {
                                 field_0xff8 = cLib_getRndValue(45.0f, 135.0f);
                                 field_0x1000 ^= 1;
