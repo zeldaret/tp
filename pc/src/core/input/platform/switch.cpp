@@ -72,9 +72,9 @@ const char* axisName(int axis) {
 
 namespace cr::input::platform {
 
-void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
+void resetDefaults(rainfall::input::Binding bindings[GC_ACTION_COUNT][2]) {
     for (int action = 0; action < GC_ACTION_COUNT; action++) {
-        bindings[action][0] = bindings[action][1] = RF_BindingNone();
+        bindings[action][0] = bindings[action][1] = rainfall::input::bindingNone();
     }
 
     BIND(GC_A,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_A);
@@ -102,7 +102,7 @@ void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
 #undef BIND
 }
 
-const char* getDisplayName(RF_InputBinding binding) {
+const char* getDisplayName(rainfall::input::Binding binding) {
     static char buf[64];
     switch (binding.type) {
         case rainfall::input::SourceType::None:

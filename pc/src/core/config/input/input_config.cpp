@@ -59,8 +59,8 @@ void InputConfig::ParseSection(inih::INIReader& r) {
             char key[32];
             snprintf(key, sizeof(key), "%s_%d", sActionKeys[a], s);
             std::string val = r.Get<std::string>(header, key, std::string("none"));
-            RF_InputBinding parsed;
-            if (RF_ParseBinding(val.c_str(), &parsed) && parsed.type != rainfall::input::SourceType::None)
+            rainfall::input::Binding parsed;
+            if (rainfall::input::parseBinding(val.c_str(), &parsed) && parsed.type != rainfall::input::SourceType::None)
                 bindings[a][s] = parsed;
         }
     }
@@ -94,7 +94,7 @@ void InputConfig::WriteSection(inih::INIReader& r) {
         for (int s = 0; s < 2; s++) {
             char key[32], val[32];
             snprintf(key, sizeof(key), "%s_%d", sActionKeys[a], s);
-            RF_FormatBinding(bindings[a][s], val, sizeof(val));
+            rainfall::input::formatBinding(bindings[a][s], val, sizeof(val));
             r.InsertEntry(header, std::string(key), std::string(val));
         }
     }
@@ -118,7 +118,7 @@ void InputConfig::registerWithRainfall() const {
         rainfall::pad::LocalSource* src = rainfall::pad::GetLocalSource(ch);
         if (!src) continue;
 
-        src->SetBindings(const_cast<RF_InputBinding*>(&bindings[0][0]), GC_ACTION_COUNT);
+        src->SetBindings(const_cast<rainfall::input::Binding*>(&bindings[0][0]), GC_ACTION_COUNT);
         src->SetDeadzones(deadzone_left, deadzone_right);
         src->SetMouseSensitivity(mouse_sensitivity);
         src->SetVirtualNotches(virtual_notches);
@@ -133,7 +133,7 @@ const char* InputConfig::getActionName(int action) {
     return sActionNames[action] ? sActionNames[action] : "???";
 }
 
-const char* InputConfig::getBindingDisplayName(RF_InputBinding binding) {
+const char* InputConfig::getBindingDisplayName(rainfall::input::Binding binding) {
     return cr::input::platform::getDisplayName(binding);
 }
 
@@ -141,22 +141,22 @@ bool InputConfig::isListenCandidate(int scancode) {
     return cr::input::platform::isListenCandidate(scancode);
 }
 
-void InputConfig::setBinding(int action, int slot, RF_InputBinding binding) {
+void InputConfig::setBinding(int action, int slot, rainfall::input::Binding binding) {
     if (action < 0 || action >= GC_ACTION_COUNT || slot < 0 || slot > 1) return;
     bindings[action][slot] = binding;
 }
 
 void InputConfig::clearBinding(int action, int slot) {
     if (action < 0 || action >= GC_ACTION_COUNT || slot < 0 || slot > 1) return;
-    bindings[action][slot] = RF_BindingNone();
+    bindings[action][slot] = rainfall::input::bindingNone();
 }
 
-static bool bindingsEqual(RF_InputBinding a, RF_InputBinding b) {
+static bool bindingsEqual(rainfall::input::Binding a, rainfall::input::Binding b) {
     return a.type == b.type && a.code == b.code && a.type != rainfall::input::SourceType::None;
 }
 
-void InputConfig::applyRebind(int action, int slot, RF_InputBinding binding) {
-    RF_InputBinding displaced = bindings[action][slot];
+void InputConfig::applyRebind(int action, int slot, rainfall::input::Binding binding) {
+    rainfall::input::Binding displaced = bindings[action][slot];
     for (int a = 0; a < GC_ACTION_COUNT; a++) {
         for (int s = 0; s < 2; s++) {
             if (a == action && s == slot) continue;

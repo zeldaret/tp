@@ -807,7 +807,7 @@ void dMenuCust_Settings_c::closeRebindDialog(bool accepted) {
 static void discardPendingBindingInput() {
     int key = 0;
     int device = -1;
-    RF_InputBinding binding;
+    rainfall::input::Binding binding;
     rainfall::input::pollLastPressedKey(&key);
     rainfall::input::pollLastGamepadInput(&device, &binding);
 }
@@ -821,7 +821,7 @@ void dMenuCust_Settings_c::processRebindInput() {
         return;
     }
 
-    RF_InputBinding captured = RF_BindingNone();
+    rainfall::input::Binding captured = rainfall::input::bindingNone();
     bool got = false;
 
     int key = 0;
@@ -841,7 +841,7 @@ void dMenuCust_Settings_c::processRebindInput() {
     }
 
     if (!got && (mRebind.source == RebindSource::Gamepad || mRebind.source == RebindSource::Any)) {
-        RF_InputBinding b;
+        rainfall::input::Binding b;
         int device = -1;
         if (rainfall::input::pollLastGamepadInput(&device, &b)) {
             captured = b;
@@ -1552,7 +1552,7 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
             break;
         }
         case OptionType::Rebind: {
-            RF_InputBinding b = Config::input.bindings[opt->rebindAction][opt->rebindSlot];
+            rainfall::input::Binding b = Config::input.bindings[opt->rebindAction][opt->rebindSlot];
             const char* name  = InputConfig::getBindingDisplayName(b);
             for (int j = 0; j < 2; j++)
                 mpValueTb[slot][j]->setString(0x40, name);

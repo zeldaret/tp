@@ -13,9 +13,9 @@
 
 namespace cr::input::platform {
 
-void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
+void resetDefaults(rainfall::input::Binding bindings[GC_ACTION_COUNT][2]) {
     for (int i = 0; i < GC_ACTION_COUNT; i++) {
-        bindings[i][0] = bindings[i][1] = RF_BindingNone();
+        bindings[i][0] = bindings[i][1] = rainfall::input::bindingNone();
     }
 
     BIND(GC_A,           0, rainfall::input::SourceType::Keyboard,         SDL_SCANCODE_SPACE);
@@ -62,7 +62,7 @@ void resetDefaults(RF_InputBinding bindings[GC_ACTION_COUNT][2]) {
 #undef BIND
 }
 
-const char* getDisplayName(RF_InputBinding binding) {
+const char* getDisplayName(rainfall::input::Binding binding) {
     static char buf[64];
     switch (binding.type) {
         case rainfall::input::SourceType::None:

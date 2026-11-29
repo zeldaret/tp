@@ -56,7 +56,7 @@ namespace cr::ui::bridge {
                 if (!rebind_.active)
                     return;
 
-                RF_InputBinding captured = RF_BindingNone();
+                rainfall::input::Binding captured = rainfall::input::bindingNone();
                 if (rebind_.guardSeconds > 0.0f) {
                     rebind_.guardSeconds -= dt;
                     input::PollBindingCapture(true, true, captured);

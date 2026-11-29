@@ -160,7 +160,7 @@ bool cr::input::ReadRawPad(int channel, rainfall::pad::Status* out) {
     return true;
 }
 
-bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
+bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, rainfall::input::Binding &captured) {
     if (keyboard) {
         int key = 0;
         if (rainfall::input::pollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
