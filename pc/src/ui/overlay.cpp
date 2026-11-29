@@ -273,8 +273,14 @@ namespace cr::ui {
             return;
         }
 
-        if (!host_ && !config_.assetsRoot.empty() && !open(config_))
+        if (host_ || config_.assetsRoot.empty())
+            return;
+        if (!open(config_)) {
             LOG_ERROR("creact overlay failed to open: {}", error());
+            return;
+        }
+        if (phase() == Phase::Game)
+            defer([this] { openMenu("/pause"); });
     }
 
     void Overlay::tick(float dt) {
