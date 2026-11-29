@@ -1,0 +1,135 @@
+.modDetail {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.modDetailView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+}
+
+.modDetailContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.modDetailBar {
+  position: absolute;
+  display: flex;
+}
+
+.modDetailTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.modDetailTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f1e8cc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.modDetailBadge {
+  font-family: Inter-Bold;
+  white-space: nowrap;
+}
+
+.modDetailBadgeOfficial {
+  background-color: #c9a84c;
+  color: #0a0f0a;
+}
+
+.modDetailBadgeStatus {
+  color: #d8bd72;
+  border: 1px solid rgba(201, 168, 76, 0.5);
+}
+
+.modDetailSummary {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.85);
+}
+
+.modDetailMeta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.modDetailAuthor {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.85);
+  white-space: nowrap;
+}
+
+.modDetailCategory {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #c9a84c;
+  white-space: nowrap;
+}
+
+.modDetailDim {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.5);
+  white-space: nowrap;
+}
+
+.modDetailChips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.modDetailChip {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.8);
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.modDetailSection {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: rgba(201, 168, 76, 0.9);
+  white-space: nowrap;
+}
+
+.modDetailParagraph {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.78);
+}
+
+.modDetailVersion {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.modDetailVersionHead {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.modDetailVersionName {
+  font-family: GeistMono-Regular;
+  color: #e9d9a6;
+  white-space: nowrap;
+}
