@@ -1,0 +1,47 @@
+.categoryBar {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.categoryBarItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  border-bottom: 2px solid transparent;
+  pointer-events: auto;
+}
+
+.categoryBarItemActive {
+  border-bottom-color: #c9a84c;
+}
+
+.categoryBarItemFocused {
+  background-color: rgba(201, 168, 76, 0.12);
+}
+
+.categoryBarName {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+}
+
+.categoryBarNameActive {
+  color: #f1e8cc;
+}
+
+.categoryBarCount {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(224, 130, 61, 0.75);
+  white-space: nowrap;
+}
+
+.categoryBarCountActive {
+  color: #c9a84c;
+}

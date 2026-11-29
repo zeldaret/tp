@@ -1,0 +1,21 @@
+.browseHeader {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.browseHeaderTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f1e8cc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.browseHeaderCount {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+}
