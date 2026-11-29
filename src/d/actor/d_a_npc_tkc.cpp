@@ -782,7 +782,7 @@ void daNpcTkc_c::wait() {
 
 void daNpcTkc_c::calcFly() {
     mCurrentPosYOffset = mpHIO->m.amplitude * cM_ssin(field_0xd78);
-    field_0xd78 += (int)mpHIO->m.interval;
+    field_0xd78 += (s16)(mpHIO->m.interval * DELTA_TIME);
     mPrevSpeed = speed;
 
     if ((home.pos - current.pos).abs2() > std::pow(mpHIO->m.flight_range, 2.0f)) {
@@ -790,7 +790,7 @@ void daNpcTkc_c::calcFly() {
         mSpeedTarget.normalizeZP();
         mSpeedTarget *= 2.0f;
         mTimer = cLib_getRndValue(20, 20);
-    } else if (cLib_calcTimer(&mTimer) == 0) {
+    } else if ((retailFrame() ? cLib_calcTimer(&mTimer) : mTimer) == 0) {
         mSpeedTarget.set(cLib_getRndValue(-0.7f, 1.4f), cLib_getRndValue(-1.0f, 2.0f), cLib_getRndValue(-0.7f, 1.4f));
         mSpeedTarget.normalizeZP();
         mSpeedTarget *= cLib_getRndValue(0.0f, 2.0f);
@@ -863,7 +863,7 @@ void daNpcTkc_c::follow() {
         case 2: {
             searchPlayer();
             mCurrentPosYOffset = mpHIO->m.amplitude * cM_ssin(field_0xd78);
-            field_0xd78 += (int)mpHIO->m.interval;
+            field_0xd78 += (s16)(mpHIO->m.interval * DELTA_TIME);
             mPrevSpeed = speed;
 
             f32 absVal = (home.pos - current.pos).abs();
@@ -873,7 +873,7 @@ void daNpcTkc_c::follow() {
                 mSpeedTarget *= absVal * 0.1f;
                 speed = mSpeedTarget;
                 mTimer = 3;
-            } else if (cLib_calcTimer(&mTimer) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer(&mTimer) : mTimer) == 0) {
                 mSpeedTarget.set(cLib_getRndValue(-0.7f, 1.4f), cLib_getRndValue(-1.0f, 2.0f), cLib_getRndValue(-0.7f, 1.4f));
                 mSpeedTarget.normalizeZP();
                 mSpeedTarget *= cLib_getRndValue(0.0f, 2.0f);
@@ -1232,9 +1232,9 @@ int daNpcTkc_c::EvCut_TksWarpExit(int i_staffId) {
             cLib_chaseF(&field_0xd6c, mpHIO->m.down_move_spd, 0.1f);
             cLib_chaseS(&field_0xd70, mpHIO->m.rotation_interval, 350);
             current.pos.x = field_0xd44.x + mpHIO->m.ellipse_width * cM_ssin(field_0xd78);
-            current.pos.y -= field_0xd6c;
+            current.pos.y -= field_0xd6c * DELTA_TIME;
             current.pos.z = field_0xd44.z + mpHIO->m.ellipse_width * cM_scos(field_0xd78);
-            field_0xd78 += field_0xd70;
+            field_0xd78 += (s16)(field_0xd70 * DELTA_TIME);
             
             f32 fVar1 = field_0xd44.y - current.pos.y;
             if (fVar1 <= 40.0f) {
@@ -1250,9 +1250,9 @@ int daNpcTkc_c::EvCut_TksWarpExit(int i_staffId) {
         case 2:
             cLib_chaseF(&field_0xd68, 0.0f, 0.8f);
             current.pos.x = field_0xd44.x + field_0xd68 * cM_ssin(field_0xd78);
-            current.pos.y += mpHIO->m.up_move_spd;
+            current.pos.y += mpHIO->m.up_move_spd * DELTA_TIME;
             current.pos.z = field_0xd44.z + field_0xd68 * cM_scos(field_0xd78);
-            field_0xd78 += mpHIO->m.rotation_interval;
+            field_0xd78 += (s16)(mpHIO->m.rotation_interval * DELTA_TIME);
 
             if (field_0xd44.y - current.pos.y <= 40.0f) {
                 fopAcM_delete(this);
@@ -1332,9 +1332,9 @@ int daNpcTkc_c::EvCut_TksWarpBack(int i_staffId) {
             cLib_chaseF(&field_0xd6c, mpHIO->m.down_move_spd, 0.1f);
             cLib_chaseS(&field_0xd70, mpHIO->m.rotation_interval, 350);
             current.pos.x = field_0xd44.x + mpHIO->m.ellipse_width * cM_ssin(field_0xd78);
-            current.pos.y -= field_0xd6c;
+            current.pos.y -= field_0xd6c * DELTA_TIME;
             current.pos.z = field_0xd44.z + mpHIO->m.ellipse_width * cM_scos(field_0xd78);
-            field_0xd78 += field_0xd70;
+            field_0xd78 += (s16)(field_0xd70 * DELTA_TIME);
 
             f32 posDelta = field_0xd44.y - current.pos.y;
             if (posDelta <= 40.0f) {
@@ -1350,9 +1350,9 @@ int daNpcTkc_c::EvCut_TksWarpBack(int i_staffId) {
         case 3:
             cLib_chaseF(&field_0xd68, 0.0f, 0.8f);
             current.pos.x = field_0xd44.x + field_0xd68 * cM_ssin(field_0xd78);
-            current.pos.y += mpHIO->m.up_move_spd;
+            current.pos.y += mpHIO->m.up_move_spd * DELTA_TIME;
             current.pos.z = field_0xd44.z + field_0xd68 * cM_scos(field_0xd78);
-            field_0xd78 += mpHIO->m.rotation_interval;
+            field_0xd78 += (s16)(mpHIO->m.rotation_interval * DELTA_TIME);
 
             if (field_0xd44.y - current.pos.y <= 40.0f) {
                 fopAcM_delete(this);

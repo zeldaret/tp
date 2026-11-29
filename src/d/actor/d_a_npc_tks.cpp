@@ -1264,7 +1264,7 @@ void daNpcTks_c::hide() {
             break;
 
         case 2: {
-            int iVar1 = --field_0x1370;
+            int iVar1 = retailFrame() ? --field_0x1370 : field_0x1370;
             if (iVar1 <= 0) {
                 if (mPlayerArea == 1) {
                     setAction(&daNpcTks_c::shake);
@@ -1361,7 +1361,7 @@ void daNpcTks_c::showUpWait() {
             break;
 
         case 2: {
-            int iVar1 = --field_0x1370;
+            int iVar1 = retailFrame() ? --field_0x1370 : field_0x1370;
 
             if (iVar1 <= 0) {
                 if (mPlayerArea == 0) {
@@ -1867,7 +1867,7 @@ void daNpcTks_c::demo_Lv6Gate() {
                         case '0002':
                             mSound.startCreatureVoiceLevel(Z2SE_TKS_V_RUNNING_LOOP, -1);
 
-                            if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                 eventManager.cutEnd(staffId);
                                 fopAcM_delete(this);
                             }
@@ -1892,7 +1892,7 @@ void daNpcTks_c::demo_Lv6Gate() {
 void daNpcTks_c::demo_farewell() {
     switch (mMode) {
         case 0:
-            if (cLib_calcTimer<int>(&field_0x1370) > 0 || dComIfGp_event_runCheck()) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) > 0 || dComIfGp_event_runCheck()) {
                 return;
             }
 
@@ -2158,7 +2158,7 @@ void daNpcTks_c::demo_warpBack() {
                                 cLib_chaseF(&scale.x, 0.15f, 0.85f / (200.0f / speedF));
                                 scale.setall(scale.x);
 
-                                if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                                if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                     speedF = 0.0f;
                                     speed.y = 0.0f;
                                     eventManager.cutEnd(staffId);
@@ -2204,7 +2204,7 @@ void daNpcTks_c::demo_walkBack() {
                 old.pos = current.pos;
             }
 
-            if (cLib_calcTimer<int>(&field_0x1370) > 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) > 0) {
                 return;
             }
 
@@ -2286,7 +2286,7 @@ void daNpcTks_c::demo_walkBack() {
                                 cLib_chaseF(&scale.x, 0.15f, 0.85f / (200.0f / speedF));
                                 scale.setall(scale.x);
 
-                                if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                                if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                     speedF = 0.0f;
                                     speed.y = 0.0f;
                                     eventManager.cutEnd(staffId);
@@ -2431,7 +2431,7 @@ void daNpcTks_c::demo_Lv7Start() {
                             break;
 
                         case '0002':
-                            if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                 eventManager.cutEnd(staffId);
                             }
 
@@ -2446,10 +2446,10 @@ void daNpcTks_c::demo_Lv7Start() {
                                     }
 
                                     if (speed.y < 0.0f) {
-                                        speed.y *= 0.7;
+                                        speed.y *= dtDecay(0.7f);
                                     }
 
-                                    speed.y -= gravity - 1.0f;
+                                    speed.y -= (gravity - 1.0f) * DELTA_TIME;
                                     setMotion(MOT_SWIM, -1.0f, 0);
                                     fopAcM_effHamonSet(&field_0x137c[0], &i_pos, 0.7f, 0.08f);
                                     field_0x138b = true;
@@ -2464,7 +2464,7 @@ void daNpcTks_c::demo_Lv7Start() {
                             break;
                             
                         case '0003':
-                            if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                 eventManager.cutEnd(staffId);
                             }
 
@@ -2644,7 +2644,7 @@ void daNpcTks_c::demo_Lv3PickUp() {
 
             old.pos = current.pos;
 
-            if (cLib_calcTimer<int>(&field_0x1370) <= 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) <= 0) {
                 if (dComIfGp_event_runCheck() && !eventInfo.checkCommandTalk()) {
                     if (dComIfGp_getEventManager().getMyStaffId(l_myName, NULL, 0) != -1) {
                         mMode = 2;
@@ -2733,7 +2733,7 @@ void daNpcTks_c::demo_Lv3PickUp() {
                                 cLib_chaseF(&scale.x, 0.15f, 0.85f / field_0x136c);
                                 scale.setall(scale.x);
 
-                                if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                                if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                     speedF = 0.0f;
                                     speed.y = 0.0f;
                                     eventManager.cutEnd(staffId);
@@ -2863,7 +2863,7 @@ void daNpcTks_c::demo_Lv6PickUp() {
                                 cLib_chaseF(&scale.x, 0.15f, 0.85f / (300.0f / speedF));
                                 scale.setall(scale.x);
 
-                                if (cLib_calcTimer<int>(&field_0x1370) == 0) {
+                                if ((retailFrame() ? cLib_calcTimer<int>(&field_0x1370) : field_0x1370) == 0) {
                                     speedF = 0.0f;
                                     speed.y = 0.0f;
                                     eventManager.cutEnd(staffId);

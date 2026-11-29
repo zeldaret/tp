@@ -1276,7 +1276,7 @@ BOOL daNpc_ykW_c::cutShowDoor(int param_0) {
 
     switch (prm) {
     case 0:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = TRUE;
         }
 
@@ -1455,7 +1455,7 @@ int daNpc_ykW_c::cutGoIntoBossRoom(int param_0) {
     case 2:
     case 4:
         if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(param_0)) {
-            if (!cLib_calcTimer(&mEventTimer)) {
+            if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
                 if (prm == 1) {
                     pathPntPos1 = mPath.getPntPos(mPath.getNumPnts() - 2);
                     pathPntPos2 = mPath.getPntPos(mPath.getNumPnts() - 1);
@@ -1784,7 +1784,7 @@ BOOL daNpc_ykW_c::cutLv5DungeonClear(int param_0) {
     case 11:
     case 14:
         if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(param_0)) {
-            if (cLib_calcTimer(&mEventTimer) == 0 && prm == 11) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && prm == 11) {
                 mFindCount = 0;
                 fpcM_Search(srchItemHeart, this);
                 for (unkInt1 = 0; unkInt1 < mFindCount; unkInt1++) {
@@ -1803,7 +1803,7 @@ BOOL daNpc_ykW_c::cutLv5DungeonClear(int param_0) {
 
         break;
     case 13:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             cXyz unkXyz1(1.0f, 1.0f, 1.0f);
             csXyz unkSxyz;
 
@@ -1843,7 +1843,7 @@ BOOL daNpc_ykW_c::cutLv5DungeonClear(int param_0) {
 
         break;
     case 16:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1871,7 +1871,7 @@ BOOL daNpc_ykW_c::cutLv5DungeonClear(int param_0) {
             field_0x1054 = 0;
         }
 
-        if (cLib_calcTimer(&field_0x1030) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&field_0x1030) : field_0x1030) == 0) {
             cLib_chaseF(&field_0x1054, 1.0f, 0.02f);
             dKy_custom_colset(0, 6, field_0x1054);
         }
@@ -1882,7 +1882,7 @@ BOOL daNpc_ykW_c::cutLv5DungeonClear(int param_0) {
             field_0x1054 = 0;
         }
 
-        if (cLib_calcTimer(&field_0x1030) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&field_0x1030) : field_0x1030) == 0) {
             cLib_chaseF(&field_0x1054, 1.0f, 0.08f);
             dKy_custom_colset(6, 0, field_0x1054);
         }
@@ -1937,7 +1937,7 @@ int daNpc_ykW_c::cutFindWolf(int param_0) {
     switch (prm) {
     case 0:
         if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(param_0)) {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mPlayerAngle = fopAcM_searchPlayerAngleY(this);
             }
         } else {
@@ -2036,7 +2036,7 @@ int daNpc_ykW_c::cutStartSnowboardRace(int param_0) {
 
     switch (prm) {
     case 0:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -2186,7 +2186,7 @@ int daNpc_ykW_c::cutEndSnowboardRace(int param_0) {
     case 2:
         action();
 
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -2316,7 +2316,7 @@ int daNpc_ykW_c::cutHug(int param_0) {
         }
         break;
     case 1:
-        prm = cLib_calcTimer(&mEventTimer);
+        prm = retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer;
         if (prm == 0) {
             retval = 1;
         }
@@ -2340,13 +2340,13 @@ void daNpc_ykW_c::setDialogueMotion() {
         }
     }
 
-    if (field_0x1018 != 0 && cLib_calcTimer(&field_0x1018) == 0) {
+    if (field_0x1018 != 0 && retailFrame() && cLib_calcTimer(&field_0x1018) == 0) {
         unkInt1 &= 1;
         mMotionSeqMngr.setNo(motionTbl1[unkInt1], -1.0f, 0, 0);
         field_0x1020 = 1;
     }
 
-    if (field_0x101c != 0 && cLib_calcTimer(&field_0x101c) == 0) {
+    if (field_0x101c != 0 && retailFrame() && cLib_calcTimer(&field_0x101c) == 0) {
         unkInt1 &= 1;
         mMotionSeqMngr.setNo(motionTbl2[unkInt1], -1.0f, 0, 0);
         field_0x1020 = 1;
@@ -2468,7 +2468,9 @@ int daNpc_ykW_c::wait(void* param_0) {
                 if (field_0x1034 != 0) {
                     mPlayerActorMngr.entry(daPy_getPlayerActorClass());
                     mJntAnm.lookPlayer(0);
-                    field_0x1034 = field_0x1034 + -1;
+                    if (retailFrame()) {
+                        field_0x1034 = field_0x1034 + -1;
+                    }
                 } else {
                     if (daNpcT_chkTmpBit(0x54)) {
                         mPlayerActorMngr.remove();
@@ -2819,6 +2821,7 @@ int daNpc_ykW_c::race(void* param_0) {
                             speed.y = field_0x1008.y - field_0xffc.y +
                                       (f32)unkInt1 * fabsf(gravity) * (f32)unkInt1 * 0.5f;
                             speed.y /= (f32)unkInt1;
+                            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                         }
                     } else {
                         idx = mPath.getIdx();
