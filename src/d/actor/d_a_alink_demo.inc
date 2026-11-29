@@ -1784,7 +1784,9 @@ int daAlink_c::procCoTalk() {
             setTalkAnime();
             mNormalSpeed = 0.0f;
         } else if (mProcVar0.field_0x3008 != 0) {
-            mProcVar0.field_0x3008--;
+            if (mFrameStep) {
+                mProcVar0.field_0x3008--;
+            }
         } else {
             field_0x3198 = 0;
             setTalkAnime();
@@ -2490,7 +2492,7 @@ int daAlink_c::procCoGetItem() {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
         }
 
-        if (mProcVar1.field_0x300a < 0) {
+        if (mProcVar1.field_0x300a < 0 && mFrameStep) {
             mProcVar1.field_0x300a++;
 
             if (mProcVar1.field_0x300a == 0) {
@@ -4165,16 +4167,16 @@ int daAlink_c::procDungeonWarpInit() {
 }
 
 int daAlink_c::procDungeonWarp() {
-    ANGLE_ADD(mProcVar2.field_0x300c, 0x200);
+    ANGLE_ADD(mProcVar2.field_0x300c, dtStepS(0x200));
 
     if (mProcVar2.field_0x300c > 0x4000) {
         mProcVar2.field_0x300c = 0x4000;
     } else {
-        current.pos.y += 1.0f;
+        current.pos.y += 1.0f * DELTA_TIME;
     }
 
     f32 sin = cM_ssin(mProcVar2.field_0x300c);
-    ANGLE_ADD(shape_angle.y, 0x3800 * sin);
+    ANGLE_ADD(shape_angle.y, dtStepS(0x3800 * sin));
     mProcVar3.field_0x300e = 8.0f * sin + 24.0f * (1.0f - scale.x);
 
     if (mProcVar5.field_0x3012 != 0) {
@@ -4201,7 +4203,7 @@ int daAlink_c::procDungeonWarp() {
 
                 mProcVar5.field_0x3012 = 1;
             }
-            current.pos.y += 5.0f;
+            current.pos.y += 5.0f * DELTA_TIME;
             field_0x2b98 = (1.0f - scale.y) * 100.0f;
         } else if (mProcVar2.field_0x300c >= 0x2000) {
             cLib_chaseF(&scale.x, 0.8f, 0.01f);
@@ -4262,18 +4264,18 @@ int daAlink_c::procDungeonWarpSceneStart() {
     mpLinkModel->setBaseScale(scale);
 
     if (!var_r31) {
-        current.pos.y -= 5.0f;
+        current.pos.y -= 5.0f * DELTA_TIME;
     } else {
-        ANGLE_SUB_2(mProcVar2.field_0x300c, 0x200);
+        ANGLE_SUB_2(mProcVar2.field_0x300c, dtStepS(0x200));
         if (mProcVar2.field_0x300c < 0) {
             return checkNextAction(0);
         }
 
-        current.pos.y -= 1.0f;
+        current.pos.y -= 1.0f * DELTA_TIME;
     }
 
     f32 sin = cM_ssin(mProcVar2.field_0x300c);
-    ANGLE_ADD(shape_angle.y, sin * (f32)0x3800);
+    ANGLE_ADD(shape_angle.y, dtStepS(sin * (f32)0x3800));
     mProcVar3.field_0x300e = (sin * 8.0f) + ((1.0f - scale.x) * 24.0f);
     return 1;
 }
