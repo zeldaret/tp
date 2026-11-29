@@ -1084,7 +1084,7 @@ void daAlink_c::setHookshotPos() {
 
                 cXyz sp170;
                 if (field_0x3828.abs2(mHeldItemRootPos) > 400.0f ||
-                    current.pos.abs2(field_0x3798) > 1.0f || shape_angle.y != mPrevAngleY)
+                    current.pos.abs2(field_0x3798) > DELTA_TIME * DELTA_TIME || shape_angle.y != mPrevAngleY)
                 {
                     field_0x3028 = 1;
                 }

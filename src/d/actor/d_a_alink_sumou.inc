@@ -279,7 +279,7 @@ int daAlink_c::procSumouMove() {
             if (mSpeedModifier > 0.0f && checkInputOnR()) {
                 int direction = getDirectionFromAngle(mStickAngle);
                 if (direction == DIR_LEFT || direction == DIR_RIGHT) {
-                    var_r31 = mMoveValue * (mpHIO->mPushpull.m.mSumoRotationAngle * mMoveValue);
+                    var_r31 = dtStepS(mMoveValue * (mpHIO->mPushpull.m.mSumoRotationAngle * mMoveValue));
 
                     if (direction == DIR_RIGHT) {
                         var_r31 = -var_r31;

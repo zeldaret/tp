@@ -2215,6 +2215,8 @@ void daAlink_c::setWolfChainPos() {
         mDoMtx_multVecSR(mpLinkModel->getAnmMtx(17), &cXyz::BaseY, &sp6C);
 
         s16 spE = (cM_atan2s(sp6C.y, sp6C.absXZ()) + 0x4000);
+        cXyz chainPos[4];
+        cXyz* drawPos = field_0x363c;
 
         if (!checkNoResetFlg1(FLG1_UNK_200000)) {
             onNoResetFlg1(FLG1_UNK_200000);
@@ -2237,6 +2239,15 @@ void daAlink_c::setWolfChainPos() {
 
                 *var_r26 = cXyz::Zero;
             }
+        } else if (!mFrameStep && !checkEndResetFlg0(ERFLG0_UNK_800000)) {
+            for (i = 0; i < 4; i++, var_r30++) {
+                mDoMtx_stack_c::transS(sp78);
+                mDoMtx_stack_c::ZXYrotM(*var_r30);
+                mDoMtx_stack_c::multVec(&wolfChainVec, &chainPos[i]);
+                sp78 = chainPos[i];
+            }
+
+            drawPos = chainPos;
         } else {
             cXyz sp60;
             cXyz sp54;
@@ -2314,7 +2325,7 @@ void daAlink_c::setWolfChainPos() {
         }
 
         for (i = 0; i < 4; i++) {
-            mDoMtx_stack_c::transS(field_0x363c[i]);
+            mDoMtx_stack_c::transS(drawPos[i]);
             mDoMtx_stack_c::ZXYrotM(field_0x3142[i]);
             mpWlChainModels[i]->setBaseTRMtx(mDoMtx_stack_c::get());
             mpWlChainModels[i]->calc();

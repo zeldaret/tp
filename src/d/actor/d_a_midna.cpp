@@ -1386,6 +1386,9 @@ void daMidna_c::checkMidnaPosState() {
         } else {
             cXyz start(current.pos.x, current.pos.y + 100.0f, current.pos.z);
             cXyz end = current.pos * 2.0f - old.pos;
+            if (DELTA_TIME != 1.0f && DELTA_TIME > 0.0f) {
+                end = current.pos + (current.pos - old.pos) * (1.0f / DELTA_TIME);
+            }
             end.y += 100.0f;
             mLinChk.Set(&start, &end, this);
             if (dComIfG_Bgsp().LineCross(&mLinChk)) {
