@@ -1275,11 +1275,11 @@ bool daNpcBouS_c::instruction(void* param_1) {
                         mInstructionMode++;
                     }
 
-                    mTimer--;
+                    mTimer -= DELTA_TIME;
                     break;
 
                 case 1:
-                    if (mTimer-- <= 0) {
+                    if ((mTimer -= DELTA_TIME) <= -1.0f) {
                         mTimer = abs(20);
                         mDoGph_gInf_c::fadeOut(-0.05f);
                         initTalk(6, NULL);

@@ -770,7 +770,31 @@ int daNpcWrestler_c::Delete() {
 int daNpcWrestler_c::Execute() {
     checkArenaInfo();
     execute();
+    mPrevAnmFrame = mAnm_p->getFrame();
+    mPrevPlayerFrame = daPy_getPlayerActorClass()->getBaseAnimeFrame();
     return 1;
+}
+
+BOOL daNpcWrestler_c::checkAnmFrame(f32 frame) {
+    if (mAnm_p->getPlaySpeed() != 0.0f) {
+        return mAnm_p->checkFrame(frame);
+    }
+
+    f32 now = mAnm_p->getFrame();
+    if (now == frame) {
+        return mPrevAnmFrame != now;
+    }
+
+    return mPrevAnmFrame < frame && frame < now;
+}
+
+BOOL daNpcWrestler_c::checkPlayerFrame(f32 frame) {
+    f32 now = daPy_getPlayerActorClass()->getBaseAnimeFrame();
+    if (now == frame) {
+        return mPrevPlayerFrame != now;
+    }
+
+    return mPrevPlayerFrame < frame && frame < now;
 }
 
 int daNpcWrestler_c::Draw() {
@@ -1218,6 +1242,8 @@ void daNpcWrestler_c::reset() {
     field_0xe80 = 0;
     field_0xe84 = 0;
     field_0xdcc = 0;
+    mPrevAnmFrame = 0.0f;
+    mPrevPlayerFrame = 0.0f;
     mLookMode = -1;
     field_0xe96 = 0;
     field_0xe8c = -1.0f;
@@ -2018,7 +2044,7 @@ bool daNpcWrestler_c::gotoArena(void* param_1) {
                 field_0xe84 = 0;
             }
 
-            field_0xe80 = 1.0f / field_0xbd8->fade_speed;
+            field_0xe80 = (int)(1.0f / field_0xbd8->fade_speed);
             mDoGph_gInf_c::fadeOut(field_0xbd8->fade_speed);
             camBody->Stop();
             camBody->SetTrimSize(2);
@@ -2038,7 +2064,7 @@ bool daNpcWrestler_c::gotoArena(void* param_1) {
                     break;
 
                 case 1:
-                    if (field_0xe80-- != 0) {
+                    if ((field_0xe80 -= DELTA_TIME) != -DELTA_TIME) {
                         field_0xe9a = 1;
                         field_0xe80 = field_0xbd8->field_0x8c + 1;
                         field_0xe84++;
@@ -2046,7 +2072,7 @@ bool daNpcWrestler_c::gotoArena(void* param_1) {
                     break;
 
                 case 2: {
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         setNextSumouEvent(-1);
                     }
 
@@ -2097,14 +2123,14 @@ bool daNpcWrestler_c::gotoLiving(void* param_1) {
             switch (field_0xe84) {
                 case 0:
                     if (daPy_getPlayerActorClass()->getClothesChangeWaitTimer() == 0) {
-                        field_0xe80 = 1.0f / field_0xbd8->fade_speed;
+                        field_0xe80 = (int)(1.0f / field_0xbd8->fade_speed);
                         mDoGph_gInf_c::fadeOut(-field_0xbd8->fade_speed);
                         field_0xe84++;
                     }
                     break;
 
                 case 1: {
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                         camBody->Start();
                         dComIfGp_event_reset();
@@ -2177,7 +2203,7 @@ bool daNpcWrestler_c::sumouReady(void* param_1) {
             initDemoCamera_ArenaSide();
 
             if (field_0xe9a != 0) {
-                field_0xe80 = 1.0f / field_0xbd8->fade_speed;
+                field_0xe80 = (int)(1.0f / field_0xbd8->fade_speed);
                 mDoGph_gInf_c::fadeOut(-field_0xbd8->fade_speed);
                 camBody->SetTrimSize(2);
                 camBody->Set(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye, mDemoCamFovy, 0);
@@ -2218,8 +2244,8 @@ bool daNpcWrestler_c::sumouReady(void* param_1) {
                     field_0xe84++;
                     // fallthrough
                 case 2:
-                    field_0xe5e += field_0xbd8->field_0xac;
-                    field_0xe54 -= fabsf((f32)field_0xbd8->field_0xac);
+                    field_0xe5e = wrapAngle(field_0xe5e + field_0xbd8->field_0xac * DELTA_TIME);
+                    field_0xe54 -= fabsf((f32)field_0xbd8->field_0xac) * DELTA_TIME;
                     if (field_0xe54 < fabsf((f32)field_0xbd8->field_0xac)) {
                         field_0xe80 = 1;
                         field_0xe84++;
@@ -2227,14 +2253,14 @@ bool daNpcWrestler_c::sumouReady(void* param_1) {
 
                     mDemoCamFovy = 45.0f;
                     mDoMtx_stack_c::transS(mDemoCam.mDemoCamCenter);
-                    mDoMtx_stack_c::YrotM(field_0xe5e);
+                    mDoMtx_stack_c::YrotM((s16)field_0xe5e);
                     mDemoCam.mDemoCamEye.set(0.0f, 50.0f, -field_0xbd8->field_0xb0);
                     mDoMtx_stack_c::multVec(&mDemoCam.mDemoCamEye, &mDemoCam.mDemoCamEye);
                     camBody->Set(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye, mDemoCamFovy, 0);
                     break;
 
                 case 3:
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         camBody->Set(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye, mDemoCamFovy, 0);
                         camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                         camBody->SetTrimSize(0);
@@ -2252,7 +2278,7 @@ bool daNpcWrestler_c::sumouReady(void* param_1) {
                     break;
 
                 case 4:
-                    if (field_0xe80++ > field_0xbd8->ready_appearance_time) {
+                    if ((field_0xe80 += DELTA_TIME) >= field_0xbd8->ready_appearance_time + 2.0f) {
                         dMeter2Info_setMeterString(0x515);
                         Z2GetAudioMgr()->seStart(Z2SE_SY_SUMO_READY, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                         field_0xe80 = 0;
@@ -2261,7 +2287,7 @@ bool daNpcWrestler_c::sumouReady(void* param_1) {
                     break;
 
                 case 5:
-                    if (field_0xe80++ > field_0xbd8->fight_appearance_time) {
+                    if ((field_0xe80 += DELTA_TIME) >= field_0xbd8->fight_appearance_time + 2.0f) {
                         dMeter2Info_setMeterString(0x516);
                         Z2GetAudioMgr()->seStart(Z2SE_SY_SUMO_START, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
                         Z2GetAudioMgr()->changeSubBgmStatus(1);
@@ -2344,7 +2370,7 @@ void daNpcWrestler_c::correctGraspPosAngle(bool param_1) {
     daPy_py_c* player = daPy_getPlayerActorClass();
     cXyz sp24(0.0f, 0.0f, field_0xbdc->grapple_distance);
     mDoMtx_stack_c::transS(*player->getViewerCurrentPosP());
-    s16 my_ang = mStepAngle + cLib_targetAngleY(player->getViewerCurrentPosP(), &current.pos);
+    s16 my_ang = (s16)(mStepAngle * DELTA_TIME) + cLib_targetAngleY(player->getViewerCurrentPosP(), &current.pos);
     mDoMtx_stack_c::YrotM(my_ang);
     mDoMtx_stack_c::multVec(&sp24, &current.pos);
 
@@ -2388,7 +2414,7 @@ bool daNpcWrestler_c::sumouWait(void* param_1) {
             }
 
             if (!setNextAction()) {
-                if (field_0xe80-- < 0) {
+                if ((field_0xe80 -= DELTA_TIME) <= -2.0f) {
                     daPy_py_c* player = daPy_getPlayerActorClass();
                     if (mType == 1 && !player->checkEquipHeavyBoots()) {
                         setAction(&daNpcWrestler_c::sumouPunchHit);
@@ -2473,7 +2499,7 @@ bool daNpcWrestler_c::sumouPunchHit(void* param_1) {
             mDoMtx_stack_c::copy(mAnm_p->getModel()->getAnmMtx(jointNo));
             mDoMtx_stack_c::multVecZero(&sp2c);
             
-            if (mAnm_p->getFrame() == 13.0f) {
+            if (checkAnmFrame(13.0f)) {
                 if (mType == 1 && !player->checkEquipHeavyBoots()) {
                     setAction(&daNpcWrestler_c::demoSumouUnilateralWin);
                 } else {
@@ -2579,7 +2605,7 @@ bool daNpcWrestler_c::sumouPunchChaseHit(void* param_1) {
             mDoMtx_stack_c::copy(mAnm_p->getModel()->getAnmMtx(jointNo));
             mDoMtx_stack_c::multVecZero(&sp38);
 
-            if (mAnm_p->getFrame() == 13.0f) {
+            if (checkAnmFrame(13.0f)) {
                 if (mType == 1 && !daPy_getPlayerActorClass()->checkEquipHeavyBoots()) {
                     setAction(&daNpcWrestler_c::demoSumouUnilateralWin);
                 } else {
@@ -2699,7 +2725,7 @@ bool daNpcWrestler_c::sumouPunchMiss(void* param_1) {
                 dCam_getBody()->ModeFix(6);
             }
 
-            if (mAnm_p->getFrame() == 35.0f) {
+            if (checkAnmFrame(35.0f)) {
                 dComIfGp_getVibration().StartShock(field_0xbd8->slap_hit_impact, 15, cXyz(0.0f, 1.0f, 0.0f));
             }
 
@@ -2771,7 +2797,7 @@ bool daNpcWrestler_c::sumouPunchDraw(void* param_1) {
                 dCam_getBody()->ModeFix(5);
             }
 
-            if (mAnm_p->getFrame() == 13.0f) {
+            if (checkAnmFrame(13.0f)) {
                 if (mType == 1 && !daPy_getPlayerActorClass()->checkEquipHeavyBoots()) {
                     setAction(&daNpcWrestler_c::demoSumouUnilateralWin);
                 } else {
@@ -2895,7 +2921,7 @@ bool daNpcWrestler_c::sumouTackleHit(void* param_1) {
             mAnm_p->setFrameF(player->getBaseAnimeFrame());
             mAnm_p->modelCalc();
 
-            if ((mMotion == 13 && mAnm_p->getFrame() == 8.0f) || (mMotion == 0x1C && mAnm_p->getFrame() == 34.0f)) {
+            if ((mMotion == 13 && checkAnmFrame(8.0f)) || (mMotion == 0x1C && checkAnmFrame(34.0f))) {
                 field_0xde0 = dComIfGp_particle_set(0x8539, &sp2c, &mCurAngle, NULL);
                 field_0xde4 = dComIfGp_particle_set(0x853A, &sp2c, &mCurAngle, NULL);
 
@@ -2907,7 +2933,7 @@ bool daNpcWrestler_c::sumouTackleHit(void* param_1) {
                     field_0xde4->becomeImmortalEmitter();
                 }
             } else {
-                if (mAnm_p->getFrame() == 15.0f) {
+                if (checkAnmFrame(15.0f)) {
                     dComIfGp_getVibration().StartShock(field_0xbd8->slap_hit_impact, 15, cXyz(0.0f, 1.0f, 0.0f));
                 }
             }
@@ -3041,7 +3067,7 @@ bool daNpcWrestler_c::sumouTackleDraw(void* param_1) {
             mDoMtx_stack_c::transM(0.0f, 20.0f, 60.0f);
             mDoMtx_stack_c::multVecZero(&sp2c);
 
-            if (mAnm_p->getFrame() == 4.0f) {
+            if (checkAnmFrame(4.0f)) {
                 if (mType == 1 && !daPy_getPlayerActorClass()->checkEquipHeavyBoots()) {
                     setAction(&daNpcWrestler_c::demoSumouUnilateralWin);
                 } else {
@@ -3174,13 +3200,13 @@ bool daNpcWrestler_c::sumouSideStep(void* param_1) {
                 emitter->setRateStep(1);
             }
 
-            field_0xe80--;
+            field_0xe80 -= DELTA_TIME;
 
             if (checkOutOfArenaP()) {
                 setAction(&daNpcWrestler_c::demoSumouWin2);
             } else if (daPy_getPlayerActorClass()->checkSumouPunchSuccess()) {
                 setAction(&daNpcWrestler_c::sumouPunchChaseShock);
-            } else if (field_0xe80 < 0) {
+            } else if (field_0xe80 <= -1.0f) {
                 field_0xe8c = field_0xbd8->common.morf_frame;
                 if (daPy_getPlayerActorClass()->checkSumouTackleMiss()) {
                     setAction(&daNpcWrestler_c::sumouTackleHit);
@@ -3256,7 +3282,7 @@ bool daNpcWrestler_c::sumouPunchShock(void* param_1) {
         case 2:
             mAnm_p->setPlaySpeed(0.0f);
             mAnm_p->setFrameF(player->getBaseAnimeFrame());
-            if (mAnm_p->getFrame() == 13.0f) {
+            if (checkAnmFrame(13.0f)) {
                 dComIfGp_getVibration().StartShock(field_0xbd8->slap_hit_impact, 15, cXyz(0.0f, 1.0f, 0.0f));
             }
 
@@ -3300,7 +3326,7 @@ bool daNpcWrestler_c::sumouPunchChaseShock(void* param_1) {
             break;
 
         case 2:
-            if (player->getBaseAnimeFrame() == 13.0f) {
+            if (checkPlayerFrame(13.0f)) {
                 setExpressionAnm(7, true);
                 setMotion(0xF, -1.0f, 0);
                 mAnm_p->setFrameF(13.0f);
@@ -3350,7 +3376,7 @@ bool daNpcWrestler_c::sumouPunchStagger(void* param_1) {
 
         case 2:
             correctGraspPosAngle(false);
-            field_0xe80--;
+            field_0xe80 -= DELTA_TIME;
 
             if (checkOutOfArenaW()) {
                 setAction(&daNpcWrestler_c::demoSumouLose2);
@@ -3360,7 +3386,7 @@ bool daNpcWrestler_c::sumouPunchStagger(void* param_1) {
                 setAction(&daNpcWrestler_c::sumouTackleShock);
             } else if (player->checkSumouPunchSuccess()) {
                 setAction(&daNpcWrestler_c::sumouPunchShock);
-            } else if (field_0xe80 < 0) {
+            } else if (field_0xe80 <= -1.0f) {
                 setAction(&daNpcWrestler_c::sumouWait);
             }
             break;
@@ -3389,7 +3415,7 @@ bool daNpcWrestler_c::sumouTackleShock(void* param_1) {
         case 2:
             mAnm_p->setPlaySpeed(0.0f);
             mAnm_p->setFrameF(player->getBaseAnimeFrame());
-            if (mAnm_p->getFrame() == 5.0f) {
+            if (checkAnmFrame(5.0f)) {
                 dComIfGp_getVibration().StartShock(field_0xbd8->slap_hit_impact, 15, cXyz(0.0f, 1.0f, 0.0f));
             }
 
@@ -3450,11 +3476,11 @@ bool daNpcWrestler_c::sumouTackleStagger(void* param_1) {
             mAnm_p->setPlaySpeed(0.0f);
             mAnm_p->setFrameF(player->getBaseAnimeFrame());
 
-            field_0xe80--;
+            field_0xe80 -= DELTA_TIME;
 
             if (checkOutOfArenaW()) {
                 setAction(&daNpcWrestler_c::demoSumouLose);
-            } else if (field_0xe80 < 0) {
+            } else if (field_0xe80 <= -1.0f) {
                 setAction(&daNpcWrestler_c::sumouTackleStaggerRelease);
             }
             break;
@@ -3629,7 +3655,7 @@ void daNpcWrestler_c::initDemoCamera_ReadyLink() {
     field_0xe54 = 0.0f;
     field_0xe58 = 0.0f;
     mDoMtx_stack_c::transS(mArenaPos);
-    mDoMtx_stack_c::YrotM(field_0xe5e);
+    mDoMtx_stack_c::YrotM((s16)field_0xe5e);
     mDoMtx_stack_c::transM(-field_0xbd8->field_0xa0, field_0xbd8->field_0x9c, field_0xbd8->field_0x94);
     mDoMtx_stack_c::multVecZero(&mDemoCam.mDemoCamEye);
     mDoMtx_stack_c::XrotM(field_0xbd8->field_0xaa);
@@ -3638,13 +3664,13 @@ void daNpcWrestler_c::initDemoCamera_ReadyLink() {
 }
 
 void daNpcWrestler_c::initDemoCamera_ReadyWrestler() {
-    field_0xe5e = mArenaAngle + 0x8000;
+    field_0xe5e = (s16)(mArenaAngle + 0x8000);
     mDemoCamFovy = dCam_getBody()->Fovy();
     field_0xe54 = 0.0f;
     field_0xe58 = 0.0f;
 
     mDoMtx_stack_c::transS(mArenaPos);
-    mDoMtx_stack_c::YrotM(field_0xe5e);
+    mDoMtx_stack_c::YrotM((s16)field_0xe5e);
     mDoMtx_stack_c::transM(-field_0xbd8->field_0xa0, field_0xbd8->field_0x98, field_0xbd8->field_0x90);
     mDoMtx_stack_c::multVecZero(&mDemoCam.mDemoCamEye);
     mDoMtx_stack_c::XrotM(field_0xbd8->field_0xa8);
@@ -3675,7 +3701,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
             setMotionAnm(0x1B, field_0xbd8->common.morf_frame);
 
             if (field_0xe9a != 0) {
-                field_0xe80 = 1.0f / field_0xbd8->fade_speed;
+                field_0xe80 = (int)(1.0f / field_0xbd8->fade_speed);
                 mDoGph_gInf_c::fadeOut(-field_0xbd8->fade_speed);
                 camBody->SetTrimSize(2);
                 camBody->Set(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye, mDemoCamFovy, 0);
@@ -3720,10 +3746,10 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     field_0xe84++;
                     // fallthrough
                 case 2:
-                    field_0xe54 += field_0xe58;
+                    field_0xe54 += field_0xe58 * DELTA_TIME;
                     cLib_chaseF(&field_0xe58, field_0xbd8->field_0xa4, 0.01f);
                     mDoMtx_stack_c::transS(mArenaPos);
-                    mDoMtx_stack_c::YrotM(field_0xe5e);
+                    mDoMtx_stack_c::YrotM((s16)field_0xe5e);
                     mDoMtx_stack_c::transM(field_0xbd8->field_0xa0 - field_0xe54, field_0xbd8->field_0x98, field_0xbd8->field_0x90);
                     mDoMtx_stack_c::multVecZero(&mDemoCam.mDemoCamEye);
                     mDoMtx_stack_c::XrotM(field_0xbd8->field_0xa8);
@@ -3738,7 +3764,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     break;
 
                 case 3:
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         mDemoCam.field_0x18.set(0.0f, 0.0f, -100.0f);
                         mDoMtx_stack_c::transS(current.pos);
                         mDoMtx_stack_c::YrotM(mCurAngle.y);
@@ -3802,7 +3828,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     dbg_0x8 = cLib_addCalcPos(&mDemoCam.mDemoCamCenter, mDemoCam.field_0x18, 0.15f, 5.0f, 1.0f) == 0.0f;
                     dbg_0x9 = cLib_addCalcPos(&mDemoCam.mDemoCamEye, mDemoCam.field_0x24, 0.15f, 5.0f, 1.0f) == 0.0f;
                     if (dbg_0x9 &&  dbg_0x8) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             daPy_getPlayerActorClass()->offPlayerNoDraw();
                             onWrestlerNoDraw();
                             initDemoCamera_ReadyLink();
@@ -3812,7 +3838,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     break;
 
                 case 6:
-                    field_0xe54 += field_0xe58;
+                    field_0xe54 += field_0xe58 * DELTA_TIME;
                     cLib_chaseF(&field_0xe58, field_0xbd8->field_0xa4, 0.01f);
                     mDoMtx_stack_c::transS(mArenaPos);
                     mDoMtx_stack_c::YrotM(mArenaAngle);
@@ -3832,7 +3858,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     break;
 
                 case 7:
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         mDoMtx_stack_c::transS(fopAcM_GetPosition(daPy_getPlayerActorClass()));
                         mDoMtx_stack_c::YrotM(fopAcM_GetShapeAngle_p(daPy_getPlayerActorClass())->y);
                         mDoMtx_stack_c::transM(field_0xbd8->field_0xd0);
@@ -3846,7 +3872,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     break;
 
                 case 8:
-                    if (daPy_getPlayerActorClass()->getBaseAnimeFrame() == 126.0f) {
+                    if (checkPlayerFrame(126.0f)) {
                         dComIfGp_getVibration().StartShock(3, 15, cXyz(0.0f, 1.0f, 0.0f));
                     }
 
@@ -3862,7 +3888,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
 
                     dbg_0x8 = cLib_addCalcPos(&mDemoCam.mDemoCamCenter, mDemoCam.field_0x18, 0.15f, 5.0f, 1.0f) == 0.0f;
                     dbg_0x9 = cLib_addCalcPos(&mDemoCam.mDemoCamEye, mDemoCam.field_0x24, 0.15f, 5.0f, 1.0f) == 0.0f;
-                    if (field_0xe80-- <= 0 && dbg_0x9 && dbg_0x8) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f && dbg_0x9 && dbg_0x8) {
                         mDoMtx_stack_c::transS(fopAcM_GetPosition(daPy_getPlayerActorClass()));
                         mDoMtx_stack_c::YrotM(fopAcM_GetShapeAngle_p(daPy_getPlayerActorClass())->y);
                         mDoMtx_stack_c::transM(field_0xbd8->field_0xdc);
@@ -3889,7 +3915,7 @@ bool daNpcWrestler_c::demoSumouReady(void* param_1) {
                     dbg_0x8 = cLib_addCalcPos(&mDemoCam.mDemoCamCenter, mDemoCam.field_0x18, 0.15f, 5.0f, 1.0f) == 0.0f;
                     dbg_0x9 = cLib_addCalcPos(&mDemoCam.mDemoCamEye, mDemoCam.field_0x24, 0.15f, 5.0f, 1.0f) == 0.0f;
                     if (dbg_0x9 && dbg_0x8) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             field_0xe84++;
                         }
                     }
@@ -3966,7 +3992,7 @@ bool daNpcWrestler_c::demoSumouWin(void* param_1) {
                     break;
 
                 case 1:
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         camBody->Stop();
                         camBody->SetTrimSize(2);
                         field_0xe84++;
@@ -4015,7 +4041,7 @@ bool daNpcWrestler_c::demoSumouWin(void* param_1) {
                 case 3: {
                     f32 add_calc = cLib_addCalc(&mDemoCam.mDemoCamCenter.y, mDemoCam.field_0x18.y, 0.04f, 10.0f, 0.9f);
                     if (add_calc == 0.0f) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                             camBody->Start();
                             camBody->SetTrimSize(0);
@@ -4092,7 +4118,7 @@ bool daNpcWrestler_c::demoSumouLose(void* param_1) {
                     break;
 
                 case 1:
-                    if (mMotionPhase == 0 && mAnm_p->getFrame() == 40.0f) {
+                    if (mMotionPhase == 0 && checkAnmFrame(40.0f)) {
                         dComIfGp_getVibration().StartShock(8, 15, cXyz(0.0f, 1.0f, 0.0f));
 
                         int jointNo = mType == 0 ? 0x16 : 0x14;
@@ -4116,7 +4142,7 @@ bool daNpcWrestler_c::demoSumouLose(void* param_1) {
                         }
                     }
 
-                    if (field_0xe80-- <= 0) {
+                    if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                         int joint_no = mType == 0 ? 2 : 2;
                         fVar1 = cLib_addCalcPos(&mDemoCam.mDemoCamCenter, getJointPos(joint_no), 0.1f, 50.0f, 1.0f);
                         fVar2 = cLib_addCalc(&mDemoCam.mDemoCamEye.y, mDemoCam.field_0x24.y, 0.05f, 50.0f, 1.0f);
@@ -4145,7 +4171,7 @@ bool daNpcWrestler_c::demoSumouLose(void* param_1) {
                 case 3: {
                     f32 add_calc = cLib_addCalc(&mDemoCam.mDemoCamCenter.y, mDemoCam.field_0x18.y, 0.04f, 10.0f, 0.2f);
                     if (add_calc == 0.0f) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             player->changeDemoMode(1, 0, 0, 0);
                             camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                             camBody->Start();
@@ -4258,7 +4284,7 @@ bool daNpcWrestler_c::demoSumouWin2(void* param_1) {
                 case 2: {
                     f32 add_calc = cLib_addCalc(&mDemoCam.mDemoCamCenter.y, mDemoCam.field_0x18.y, 0.04f, 10.0f, 0.9f);
                     if (add_calc == 0.0f) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                             camBody->Start();
                             camBody->SetTrimSize(0);
@@ -4336,7 +4362,7 @@ bool daNpcWrestler_c::demoSumouLose2(void* param_1) {
                     break;
 
                 case 1: {
-                    if (mMotionPhase == 0 && mAnm_p->getFrame() == 20.0f) {
+                    if (mMotionPhase == 0 && checkAnmFrame(20.0f)) {
                         dComIfGp_getVibration().StartShock(8, 15, cXyz(0.0f, 1.0f, 0.0f));
 
                         int jointNo = mType == 0 ? 0x16 : 0x14;
@@ -4390,7 +4416,7 @@ bool daNpcWrestler_c::demoSumouLose2(void* param_1) {
                 case 3: {
                     f32 calc_ret = cLib_addCalc(&mDemoCam.mDemoCamCenter.y, mDemoCam.field_0x18.y, 0.04f, 10.0f, 0.2f);
                     if (calc_ret == 0.0f) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             player->changeDemoMode(1, 0, 0, 0);
                             camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                             camBody->Start();
@@ -4517,7 +4543,7 @@ bool daNpcWrestler_c::demoSumouUnilateralWin(void* param_1) {
                 case 2: {
                     f32 add_calc = cLib_addCalc(&mDemoCam.mDemoCamCenter.y, mDemoCam.field_0x18.y, 0.04f, 10.0f, 0.9f);
                     if (add_calc == 0.0f) {
-                        if (field_0xe80-- <= 0) {
+                        if ((field_0xe80 -= DELTA_TIME) <= -1.0f) {
                             camBody->Reset(mDemoCam.mDemoCamCenter, mDemoCam.mDemoCamEye);
                             camBody->Start();
                             camBody->SetTrimSize(0);
@@ -5032,138 +5058,138 @@ void daNpcWrestler_c::setWrestlerVoice() {
 
     if (mType == 0) {
         if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x27)) {
-            if (mAnm_p->getFrame() == 11.0f) {
+            if (checkAnmFrame(11.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HARITE_ATK, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x29)) {
-            if (mAnm_p->getFrame() == 11.0f) {
+            if (checkAnmFrame(11.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HARITE_ATK, -1);
-            } else if (mAnm_p->getFrame() == 35.0f) {
+            } else if (checkAnmFrame(35.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HOLDED, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x28)) {
-            if (mAnm_p->getFrame() == 15.0f) {
+            if (checkAnmFrame(15.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HARITE_DMG, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2A)) {
-            if (mAnm_p->getFrame() == 15.0f) {
+            if (checkAnmFrame(15.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HARITE_DMG, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x30)) {
-            if (mAnm_p->getFrame() == 2.0f) {
+            if (checkAnmFrame(2.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_TUCKLE_ATK, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x31)) {
-            if (mAnm_p->getFrame() == 32.0f) {
+            if (checkAnmFrame(32.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_TUCKLE_ATK, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x32)) {
-            if (mAnm_p->getFrame() == 2.0f) {
+            if (checkAnmFrame(2.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_TUCKLE_ATK, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x33)) {
-            if (mAnm_p->getFrame() == 7.0f) {
+            if (checkAnmFrame(7.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HOLDED, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x36)) {
-            if (mAnm_p->getFrame() == 7.0f) {
+            if (checkAnmFrame(7.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HOLDED, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2B)) {
-            if (mAnm_p->getFrame() == 5.0f) {
+            if (checkAnmFrame(5.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_HOLD_BACK, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x35)) {
-            if (mAnm_p->getFrame() == 5.0f) {
+            if (checkAnmFrame(5.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_PUSH, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x39)) {
-            if (mAnm_p->getFrame() == 10.0f) {
+            if (checkAnmFrame(10.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_PUSH_LAST, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x23)) {
-            if (mAnm_p->getFrame() == 23.0f) {
+            if (checkAnmFrame(23.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_FALL_LOSE, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x24)) {
-            if (mAnm_p->getFrame() == 3.0f) {
+            if (checkAnmFrame(3.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_FALL_LOSE, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2D)) {
-            if (mAnm_p->getFrame() == 37.0f) {
+            if (checkAnmFrame(37.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_SHIKO, -1);
             }
         } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x26)) {
-            if (mAnm_p->getFrame() == 13.0f) {
+            if (checkAnmFrame(13.0f)) {
                 mSound.startCreatureVoice(Z2SE_BOU_V_SUMO_PUSHED_BACK, -1);
             }
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x31)) {
-        if (mAnm_p->getFrame() == 42.0f) {
+        if (checkAnmFrame(42.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_SHIKO, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2C)) {
-        if (mAnm_p->getFrame() == 11.0f) {
+        if (checkAnmFrame(11.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HARITE_ATK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2E)) {
-        if (mAnm_p->getFrame() == 11.0f) {
+        if (checkAnmFrame(11.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HARITE_ATK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2D)) {
-        if (mAnm_p->getFrame() == 12.0f) {
+        if (checkAnmFrame(12.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HARITE_DMG, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2F)) {
-        if (mAnm_p->getFrame() == 15.0f) {
+        if (checkAnmFrame(15.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HARITE_DMG, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x35)) {
-        if (mAnm_p->getFrame() == 2.0f) {
+        if (checkAnmFrame(2.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_TUCKLE_ATK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x36)) {
-        if (mAnm_p->getFrame() == 32.0f) {
+        if (checkAnmFrame(32.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_TUCKLE_ATK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x37)) {
-        if (mAnm_p->getFrame() == 2.0f) {
+        if (checkAnmFrame(2.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_TUCKLE_ATK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2E)) {
-        if (mAnm_p->getFrame() == 35.0f) {
+        if (checkAnmFrame(35.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HOLDED, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x38)) {
-        if (mAnm_p->getFrame() == 7.0f) {
+        if (checkAnmFrame(7.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HOLDED, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x3B)) {
-        if (mAnm_p->getFrame() == 7.0f) {
+        if (checkAnmFrame(7.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HOLDED, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x30)) {
-        if (mAnm_p->getFrame() == 5.0f) {
+        if (checkAnmFrame(5.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_HOLD_BACK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x2B)) {
-        if (mAnm_p->getFrame() == 13.0f) {
+        if (checkAnmFrame(13.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_PUSHED_BACK, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x3A)) {
-        if (mAnm_p->getFrame() == 5.0f) {
+        if (checkAnmFrame(5.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_PUSH, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x43)) {
-        if (mAnm_p->getFrame() == 10.0f) {
+        if (checkAnmFrame(10.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_PUSH_LAST, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x28)) {
-        if (mAnm_p->getFrame() == 23.0f) {
+        if (checkAnmFrame(23.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_FALL_LOSE, -1);
         }
     } else if (anmTransform == (J3DAnmTransform*)getTrnsfrmKeyAnmP(l_resName[mType], 0x29)) {
-        if (mAnm_p->getFrame() == 3.0f) {
+        if (checkAnmFrame(3.0f)) {
             mSound.startCreatureVoice(Z2SE_GRN_V_SUMO_FALL_LOSE, -1);
         }
     }
