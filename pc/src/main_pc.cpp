@@ -57,6 +57,9 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/themes/runtime.hpp"
 #include "cr/updater/updater.hpp"
 #endif
+#if CR_UI_CREACT && PC_MOD
+#include "cr/modbrowser/browser.hpp"
+#endif
 
 #include "cr/boot/assets/setup.hpp"
 #include "cr/core/input/setup.hpp"
@@ -286,6 +289,11 @@ int main(int argc, char *argv[]) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 
+#if CR_UI_CREACT && PC_MOD
+    if (cr::modbrowser::forwardLaunchLink(argc, argv))
+        return 0;
+#endif
+
     LOG_INFO("Starting Courage Reborn...");
 
 #if defined(DEBUG) && !defined(__SWITCH__)
@@ -406,6 +414,9 @@ int main(int argc, char *argv[]) {
 #if CR_UI_CREACT
     cr::updater::start();
 #endif
+#if CR_UI_CREACT && PC_MOD
+    cr::modbrowser::start(config.link);
+#endif
     cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
     cr::render::init();
@@ -415,6 +426,9 @@ int main(int argc, char *argv[]) {
 
 #if CR_UI_CREACT
     cr::updater::shutdown();
+#endif
+#if CR_UI_CREACT && PC_MOD
+    cr::modbrowser::shutdown();
 #endif
     cr::discord::shutdown();
     cr::texpack::shutdown();
