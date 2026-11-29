@@ -19,6 +19,7 @@
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "JSystem/JHostIO/JORServer.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_item.h"
 #include "d/d_meter2_draw.h"
@@ -5226,7 +5227,7 @@ void daAlink_c::setStepsOffset() {
         f32 temp_f31 = (temp_f1 - current.pos.y) - (-speedF * temp_f30);
         if (temp_f31 > 1.0f) {
             field_0x2b9c = temp_f1 - current.pos.y;
-            field_0x2b98 -= 0.7f * temp_f31;
+            field_0x2b98 -= 0.7f * temp_f31 * DELTA_TIME;
         } else {
             sp14 = field_0x3798 - current.pos;
 
@@ -6203,10 +6204,11 @@ BOOL daAlink_c::checkNoCollisionCorret() {
 }
 
 void daAlink_c::decSwordBlur() {
-    if (m_swordBlur.field_0x14 < 10) {
+    int removeNum = retailSteps(m_swordBlur.mPointAccum, 10.0f * DELTA_TIME);
+    if (m_swordBlur.field_0x14 < removeNum) {
         m_swordBlur.field_0x14 = 0;
     } else {
-        m_swordBlur.field_0x14 -= 10;
+        m_swordBlur.field_0x14 -= removeNum;
         m_swordBlur.traceBlur(&current.pos, &old.pos, shape_angle.y - mPrevAngleY);
     }
 }
@@ -16954,7 +16956,7 @@ int daAlink_c::procAutoJump() {
     }
 
     if (checkGrabGlide() && mWindSpeed.y > 0.0f) {
-        speed.y = 0.0f;
+        speed.y = gravity - gravity * DELTA_TIME;
     }
 
     checkItemChangeFromButton();

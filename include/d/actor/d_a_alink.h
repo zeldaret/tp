@@ -69,7 +69,7 @@ public:
 
 class daAlink_blur_c : public J3DPacket {
 public:
-    daAlink_blur_c() {}
+    daAlink_blur_c() : mPointAccum(0.0f) {}
     void initBlur(f32, int, cXyz const*, cXyz const*, cXyz const*);
     void copyBlur(cXyz const*, cXyz const*, cXyz const*);
     void traceBlur(cXyz const*, cXyz const*, s16);
@@ -88,6 +88,7 @@ public:
     /* 0x02C */ cXyz field_0x2c;
     /* 0x038 */ cXyz field_0x38[60];
     /* 0x308 */ cXyz field_0x308[60];
+    f32 mPointAccum;
 };  // Size = 0x5D8
 
 class dAlink_bottleWaterPcallBack_c : public JPAParticleCallBack {
