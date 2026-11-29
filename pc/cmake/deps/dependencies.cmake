@@ -228,6 +228,16 @@ if(CR_UI_CREACT)
     endif()
     target_link_libraries(courage PRIVATE miniz)
 
+    CPMAddPackage(
+        NAME qrcodegen
+        GITHUB_REPOSITORY nayuki/QR-Code-generator
+        GIT_TAG v1.8.0
+        DOWNLOAD_ONLY YES
+    )
+    add_library(qrcodegen STATIC "${qrcodegen_SOURCE_DIR}/cpp/qrcodegen.cpp")
+    target_include_directories(qrcodegen PUBLIC "${qrcodegen_SOURCE_DIR}/cpp")
+    target_link_libraries(courage PRIVATE qrcodegen)
+
     if(WIN32)
         target_link_libraries(courage PRIVATE winhttp bcrypt)
     else()

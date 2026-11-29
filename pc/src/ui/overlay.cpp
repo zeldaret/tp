@@ -8,6 +8,9 @@
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
 #include "cr/mod/runtime.hpp"
+#if PC_MOD
+#include "cr/modbrowser/images.hpp"
+#endif
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -341,6 +344,10 @@ namespace cr::ui {
     void Overlay::refreshNativeTextures() {
         for (const std::string &asset: gameImages::takeFinished())
             host_->invalidateTexture(asset);
+#if PC_MOD
+        for (const std::string &asset: modbrowser::images::takeFinished())
+            host_->invalidateTexture(asset);
+#endif
 
         const std::uintptr_t texture = collectModel::texture();
         if (texture == collectTexture_)

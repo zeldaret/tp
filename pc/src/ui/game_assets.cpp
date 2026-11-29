@@ -1,6 +1,10 @@
 #include "cr/ui/game_assets.hpp"
 
 #include "cr/ui/game_images.hpp"
+#include "cr/ui/qr_codes.hpp"
+#if PC_MOD
+#include "cr/modbrowser/images.hpp"
+#endif
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/themes/registry.hpp"
 
@@ -52,6 +56,12 @@ namespace cr::ui {
         out.clear();
         if (gameImages::handles(relPath))
             return gameImages::read(relPath, out);
+        if (qrCodes::handles(relPath))
+            return qrCodes::read(relPath, out);
+#if PC_MOD
+        if (modbrowser::images::handles(relPath))
+            return modbrowser::images::read(relPath, out);
+#endif
 
         std::ifstream file(pathOf(relPath), std::ios::binary | std::ios::ate);
         if (!file)
@@ -72,6 +82,16 @@ namespace cr::ui {
             std::vector<std::uint8_t> png;
             return gameImages::read(relPath, png);
         }
+        if (qrCodes::handles(relPath)) {
+            std::vector<std::uint8_t> png;
+            return qrCodes::read(relPath, png);
+        }
+#if PC_MOD
+        if (modbrowser::images::handles(relPath)) {
+            std::vector<std::uint8_t> image;
+            return modbrowser::images::read(relPath, image);
+        }
+#endif
 
         std::error_code ec;
         return std::filesystem::is_regular_file(pathOf(relPath), ec);
