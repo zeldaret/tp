@@ -1784,7 +1784,7 @@ BOOL daNpcMoiR_c::EvCut_Appear2(int i_cutIndex) {
             return TRUE;
 
         case '0004':
-            if (cLib_calcTimer<int>((int*)&field_0xdfc) == 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>((int*)&field_0xdfc) : field_0xdfc) == 0) {
                 return TRUE;
             }
             break;

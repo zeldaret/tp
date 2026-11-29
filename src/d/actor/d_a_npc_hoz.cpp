@@ -551,7 +551,7 @@ void daNpc_Hoz_c::setParam() {
         if (var_r3 != NULL) {
             attn_flags = 0;
             field_0xfa8 = 10;
-        } else if (cLib_calcTimer<int>(&field_0xfa8)) {
+        } else if (retailFrame() ? cLib_calcTimer<int>(&field_0xfa8) : field_0xfa8) {
             attn_flags = 0;
         }
     }
@@ -1415,7 +1415,7 @@ int daNpc_Hoz_c::ECut_boatRace(int i_staffId) {
         }
         break;
     case 30:
-        if (cLib_calcTimer<int>(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0) {
             mGameStartFlag = 1;
             rt = 1;
         }
