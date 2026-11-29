@@ -1722,7 +1722,7 @@ void daB_ZANT_c::executeFly() {
         }
 
         if (field_0x6f8 != 0) {
-            shape_angle.y += field_0x6f8;
+            shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
             cLib_chaseAngleS(&field_0x6f8, 0, 0x40);
         } else {
             cLib_addCalcAngleS2(&shape_angle.y, current.angle.y, 4, 0x1000);
@@ -2605,7 +2605,7 @@ void daB_ZANT_c::executeIceJump() {
         mDoMtx_stack_c::transM(10.0f, 0.0f, 0.0f);
         mDoMtx_stack_c::multVecZero(&sp5C);
         sp68 = sp5C - sp44;
-        current.pos -= sp68 * (20.0f / sp68.abs());
+        current.pos -= sp68 * (20.0f * DELTA_TIME / sp68.abs());
 
         if (mMode == 5) {
             if (mpModelMorf->checkFrame(10)) {
@@ -3312,6 +3312,7 @@ void daB_ZANT_c::executeMonkey() {
             mSound.startCreatureVoice(Z2SE_EN_ZAN_MK_V_JUMP, -1);
             mModeTimer = 18;
             speed.y = 45.0f;
+            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
             mMode = 9;
             field_0x707 = 0;
 
@@ -4102,7 +4103,7 @@ void daB_ZANT_c::executeLastAttack() {
         }
 
         cLib_chaseAngleS(&field_0x6f8, 0x3000, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6ec == 0) {
             mMode = 12;
@@ -4115,7 +4116,7 @@ void daB_ZANT_c::executeLastAttack() {
 
         cLib_chaseF(&speedF, 0.0f, 1.0f);
         cLib_chaseAngleS(&field_0x6f8, 0, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6f8 < 0x1000) {
             mRollCc.OffAtSetBit();
@@ -4148,7 +4149,7 @@ void daB_ZANT_c::executeLastAttack() {
         cLib_chaseF(&mSwordSize, 1.0f, 0.1f);
         cLib_chaseF(&speedF, 0.0f, 1.0f);
         cLib_chaseAngleS(&field_0x6f8, 0, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6f8 == 0) {
             setActionMode(ACT_LAST_TIRED, 0);

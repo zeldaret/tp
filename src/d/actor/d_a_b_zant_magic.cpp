@@ -198,7 +198,7 @@ void daB_ZANTM_c::cc_set() {
 
 int daB_ZANTM_c::execute() {
     if (mAliveTimer != 0) {
-        mAliveTimer--;
+        mAliveTimer = countDown(mAliveTimer);
     }
 
     executeSmall();

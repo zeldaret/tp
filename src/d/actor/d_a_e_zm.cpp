@@ -7,6 +7,8 @@
 
 #include "d/actor/d_a_e_zm.h"
 #include "f_op/f_op_actor_enemy.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 
 enum E_zm_RES_File_ID {
     /* BCK */
@@ -461,7 +463,7 @@ void daE_ZM_c::executeAttack() {
                 break;
             
             case MODE_1:
-                if ((int)mpModelMorf->getFrame() == 2) {
+                if (mpModelMorf->checkFrame(2.0f)) {
                     mSound.startCreatureSound(Z2SE_EN_ZM_PRE_ATK, 0, -1);
                 }
 
@@ -527,9 +529,9 @@ void daE_ZM_c::executeDamage() {
             // fallthrough
         case MODE_11:
         case MODE_2:
-            field_0x72b += 2;
-            field_0x700.x = field_0x714 * cM_ssin(field_0x72b * field_0x718);
-            field_0x700.z = field_0x714 * cM_scos(field_0x72b * field_0x718);
+            field_0x72b = fmodf(field_0x72b + 2.0f * DELTA_TIME, 256.0f);
+            field_0x700.x = field_0x714 * cM_ssin((int)(field_0x72b * field_0x718));
+            field_0x700.z = field_0x714 * cM_scos((int)(field_0x72b * field_0x718));
             cLib_addCalc0(&field_0x714, 0.8f, 200.0f);
 
             if (field_0x714 < 2.0f) {
@@ -580,11 +582,11 @@ void daE_ZM_c::executeDead() {
             break;
 
         case MODE_1: {
-            ANGLE_ADD(shape_angle.y, field_0x722 * (JREG_S(1) + 100));
+            ANGLE_ADD(shape_angle.y, dtStepS(field_0x722 * (JREG_S(1) + 100)));
             cLib_addCalc0(&speedF, 0.8f, 2.0f);
-            field_0x72b += 10;
-            field_0x700.x = field_0x714 * cM_ssin(field_0x72b * field_0x718);
-            field_0x700.z = field_0x714 * cM_scos(field_0x72b * field_0x718);
+            field_0x72b = fmodf(field_0x72b + 10.0f * DELTA_TIME, 256.0f);
+            field_0x700.x = field_0x714 * cM_ssin((int)(field_0x72b * field_0x718));
+            field_0x700.z = field_0x714 * cM_scos((int)(field_0x72b * field_0x718));
             cLib_addCalc0(&field_0x714, 0.8f, 200.0f);
             cLib_addCalc2(&mColor[0], -20.0f, 0.3f, 2.0f);
             f32 fVar1 = mColor[0];
@@ -617,7 +619,7 @@ void daE_ZM_c::executeDead() {
         }
 
         case MODE_3:
-            if ((int)mpModelMorf->getFrame() == 3) {
+            if (mpModelMorf->checkFrame(3.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_ZM_DROP, 0, -1);
             }
 
@@ -659,7 +661,7 @@ void daE_ZM_c::executeBullet() {
             mMode++;
             // fallthrough
         case MODE_1:
-            if (field_0x722 == 90) {
+            if (reachedThisTick(field_0x722, 90.0f)) {
                 mSph.OnTgSetBit();
                 mSph.OnCoSetBit();
             }
@@ -768,8 +770,8 @@ void daE_ZM_c::action() {
 
     if (mAction == ACTION_DEAD || arg0 >= 10 || attention_info.distances[fopAc_attn_BATTLE_e] != 0) {
         if (mAction != ACTION_DEAD) {
-            field_0x720++;
-            field_0x71c = (BREG_F(5) + 60.0f) * l_HIO.model_size + (BREG_F(6) + 20.0f) * cM_ssin(field_0x720 * 1000.0f);
+            field_0x720 = wrapAngle(field_0x720 + DELTA_TIME);
+            field_0x71c = (BREG_F(5) + 60.0f) * l_HIO.model_size + (BREG_F(6) + 20.0f) * cM_ssin((int)(field_0x720 * 1000.0f));
             shape_angle.y = current.angle.y;
         }
 
@@ -828,21 +830,10 @@ int daE_ZM_c::execute() {
         return 1;
     }
 
-    if (field_0x722 != 0) {
-        field_0x722--;
-    }
-
-    if (field_0x723 != 0) {
-        field_0x723--;
-    }
-
-    if (field_0x724 != 0) {
-        field_0x724--;
-    }
-
-    if (mTimer != 0) {
-        mTimer--;
-    }
+    field_0x722 = countDown(field_0x722);
+    field_0x723 = countDown(field_0x723);
+    field_0x724 = countDown(field_0x724);
+    mTimer = countDown(mTimer);
 
     action();
 

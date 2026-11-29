@@ -2416,7 +2416,8 @@ void daE_PM_c::CreateChk() {
 void daE_PM_c::LampAction() {
     cXyz vec = mOldLampPosition - mLampPosition;
     f32 dist = vec.abs();
-    cLib_addCalcAngleS2(&field_0x6fa, dist * 1280.0f, 5, 0x1000);
+    f32 tickDist = DELTA_TIME > 0.0f ? dist / DELTA_TIME : 0.0f;
+    cLib_addCalcAngleS2(&field_0x6fa, tickDist * 1280.0f, 5, 0x1000);
     field_0x6fc += dist * 556.0f;
     cLib_addCalcAngleS2(&mLampAngle.x, field_0x6fa * cM_ssin(field_0x6fc), 5, 0x1000);
     cLib_addCalcAngleS2(&mLampAngle.z, field_0x6fa * cM_ssin(field_0x6fc), 5, 0x1000);

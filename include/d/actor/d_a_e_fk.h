@@ -56,10 +56,10 @@ private:
     /* 0x5AC */ u8 field_0x5AC[0x5B1 - 0x5AC];
     /* 0x5B1 */ u8 mUpDownMode;
     /* 0x5B2 */ u8 field_0x5B2[0x5B6 - 0x5B2];
-    /* 0x5B6 */ s16 mCcTimer[2];
+    /* 0x5B6 */ f32 mCcTimer[2];
     /* 0x5BA */ u8 field_0x5BA[0x5C0 - 0x5BA];
     /* 0x5C0 */ int mAnm;
-    /* 0x5C4 */ s16 mTimers[4];
+    /* 0x5C4 */ f32 mTimers[4];
     /* 0x5CC */ f32 mMaxSpeed;
     /* 0x5D0 */ s16 field_0x5d0;
     /* 0x5D2 */ s16 field_0x5d2;

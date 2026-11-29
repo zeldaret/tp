@@ -87,7 +87,7 @@ public:
     /* 0x790 */ int mAnm;
     /* 0x794 */ f32 field_0x794[3];
     /* 0x7A0 */ f32 field_0x7a0;
-    /* 0x7A4 */ int field_0x7a4;
+    /* 0x7A4 */ f32 field_0x7a4;
     /* 0x7A8 */ f32 field_0x7a8;
     /* 0x7A9 */ u8 bitSw;
     /* 0x7AA */ u8 bitSwEnd;

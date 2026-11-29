@@ -40,7 +40,7 @@ private:
     /* 0x5BC */ Z2CreatureEnemy mSound;
     /* 0x660 */ f32 field_0x660;
     /* 0x664 */ f32 field_0x664;
-    /* 0x668 */ int field_0x668;
+    /* 0x668 */ f32 field_0x668;
     /* 0x66C */ u8 mMouthMode;
     /* 0x66D */ u8 mAppearMode;
     /* 0x66E */ u8 field_0x66e;

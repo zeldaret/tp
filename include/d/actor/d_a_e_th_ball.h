@@ -40,8 +40,8 @@ public:
     /* 0x064C */ s16 mCounter;
     /* 0x064E */ s16 mAction;
     /* 0x0650 */ s16 mMode;
-    /* 0x0652 */ s16 mTimers[3];
-    /* 0x0658 */ s16 field_0x658;
+    /* 0x0652 */ f32 mTimers[3];
+    /* 0x0658 */ f32 field_0x658;
     /* 0x065C */ th_chain_s field_0x65c;
     /* 0x0DC8 */ f32 field_0xdc8;
     /* 0x0DCC */ f32 field_0xdcc;
@@ -64,6 +64,8 @@ public:
     /* 0x1A8C */ s8 field_0x1a8c;
     /* 0x1A8D */ s8 mDemoMode;
     /* 0x1A8E */ s8 mPlayerGet;
+    f32 mChainStepTime;
+    cXyz mChain21Offset;
 };
 
 STATIC_ASSERT(sizeof(e_th_ball_class) == 0x1a90);

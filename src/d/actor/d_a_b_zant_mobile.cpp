@@ -345,7 +345,7 @@ static daB_ZANTZ_HIO_c l_HIO;
 
 int daB_ZANTZ_c::execute() {
     if (field_0x668 != 0) {
-        field_0x668--;
+        field_0x668 = countDown(field_0x668);
     }
 
     action();

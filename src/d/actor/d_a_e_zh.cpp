@@ -399,9 +399,9 @@ void daE_ZH_c::mGateOpen() {
             break;
 
         case 2:
-            field_0x7a4 += NREG_F(6) + 5.0f;
+            field_0x7a4 += (s32)(NREG_F(6) + 5.0f) * DELTA_TIME;
             reg_f31 = NREG_F(7) + 80.0f;
-            reg_f31 += cM_ssin((s16)(field_0x7a4 << 8)) * 40.0f;
+            reg_f31 += cM_ssin((s16)(int)(field_0x7a4 * 256.0f)) * 40.0f;
             cLib_addCalc2(&field_0x77c, reg_f31, NREG_F(4) + 0.5f, NREG_F(5) + 10.0f);
             break;
 
