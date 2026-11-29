@@ -874,7 +874,7 @@ int daNpc_Saru_c::cutFindMonkey(int param_1) {
 
         case 1:
             JUT_ASSERT(1859, NULL != mPath.getPathInfo());
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             sp2c = mPath.getPntPos(1);
@@ -991,7 +991,7 @@ int daNpc_Saru_c::cutYmLook(int param_1) {
         case 0:
             mFindCount = 0;
             fopAcM_Search(srchYm, this);
-            if (mFindCount == 0 && cLib_calcTimer(&mEventTimer) == 0) {
+            if (mFindCount == 0 && (retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             action();
@@ -999,7 +999,7 @@ int daNpc_Saru_c::cutYmLook(int param_1) {
 
         case 1:
             action();
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1116,7 +1116,7 @@ int daNpc_Saru_c::wait(void* param_1) {
                                 if (mMotionSeqMngr.checkEndSequence() != 0) {
                                     mMode = 1;
                                 }
-                            } else if (field_0xfd4 != 0 && cLib_calcTimer(&field_0xfd4) == 0 && mType == 0 && field_0xfd9 == 0) {
+                            } else if (field_0xfd4 != 0 && retailFrame() && cLib_calcTimer(&field_0xfd4) == 0 && mType == 0 && field_0xfd9 == 0) {
                                 mFaceMotionSeqMngr.setNo(FACE_NONE, -1.0f, 0, 0);
                                 mMotionSeqMngr.setNo(MOT_SCARED_LOOK, -1.0f, 0, 0);
                             }

@@ -301,9 +301,8 @@ private:
     /* 0x0E44 */ dCcD_Cyl mCyl;
     /* 0x0F80 */ u8 mType;
     /* 0x0F84 */ actionFunc mAction;
-    /* 0x0F90 */ s16 mTimer;
-    /* 0x0F92 */ u8 field_0xf92[0xf94 - 0xf92];
-    /* 0x0F94 */ s16 mPrtclTimer;
+    /* 0x0F90 */ f32 mTimer;
+        /* 0x0F94 */ f32 mPrtclTimer;
     /* 0x0F98 */ dPaPo_c mPaPo;
     /* 0x0FD0 */ u32 mPrtcls[3];
     /* 0x0FDC */ int mSwitchBit;
