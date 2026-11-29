@@ -15,7 +15,7 @@ export function ModsPacks() {
   const router = useRouter();
   const sound = useUiSound();
   const [tab, setTab] = useState(EModsPacksTab.Mods);
-  const fromPause = router.from === ERoute.Pause;
+  const fromPause = router.inGame;
 
   useMenuMusic(false, !fromPause);
 

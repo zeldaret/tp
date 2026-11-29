@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { useBridgeEvent } from "creact";
+import { EBridgeEvent } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
-import { ERoute } from "@/types/router";
+import { EMenuScreen, ERoute } from "@/types/router";
+import { useModLinkRoute } from "@/hooks/modBrowser/useModLinkRoute";
 import type { TNavigation, TRouterState } from "@/types/router";
 import { menuRoute } from "@/utils/router/menuRoute";
 import { RouterContext } from "./routerContext";
@@ -9,6 +11,7 @@ import { ROUTES } from "./routes";
 
 export function Router() {
   const [state, setState] = useState<TRouterState>({ route: ERoute.Rainfall, leaving: null, from: null });
+  const [menu, setMenu] = useState(EMenuScreen.Main);
 
   const navigation = useMemo<TNavigation>(
     () => ({
@@ -22,7 +25,11 @@ export function Router() {
   useBridgeEvent<TEvent>((event) => {
     const next = menuRoute(event);
     if (next) navigation.replace(next);
+    if (event.type === EBridgeEvent.MenuOpen && event.screen === EMenuScreen.Pause) setMenu(EMenuScreen.Pause);
+    else if (event.type === EBridgeEvent.MenuOpen && event.screen === EMenuScreen.Main) setMenu(EMenuScreen.Main);
   });
+
+  useModLinkRoute(navigation, state.route);
 
   const shown = ROUTES.filter(({ route }) => route === state.route || route === state.leaving);
 
@@ -31,7 +38,14 @@ export function Router() {
       {shown.map(({ route, screen: Screen }) => (
         <RouterContext.Provider
           key={route}
-          value={{ ...navigation, route, from: state.from, leaving: route === state.leaving, entering: route === state.route && state.leaving !== null }}
+          value={{
+            ...navigation,
+            route,
+            from: state.from,
+            inGame: menu === EMenuScreen.Pause,
+            leaving: route === state.leaving,
+            entering: route === state.route && state.leaving !== null,
+          }}
         >
           <Screen />
         </RouterContext.Provider>

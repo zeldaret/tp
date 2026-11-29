@@ -6,7 +6,7 @@ import { useUiSound } from "@/hooks";
 import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
 
-const headButtonCount = 2;
+const headButtonCount = 3;
 
 function modsZones(modCount: number): TZone<EModsZone>[] {
   return [
@@ -91,7 +91,8 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   };
 
   const runHeadAction = (action: number): void => {
-    if (action === EModsHeadAction.Reload) commands.reload();
+    if (action === EModsHeadAction.Browse) commands.browse();
+    else if (action === EModsHeadAction.Reload) commands.reload();
     else commands.openFolder();
   };
 
