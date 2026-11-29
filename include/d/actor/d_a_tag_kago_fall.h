@@ -21,9 +21,9 @@ public:
     /* 0x568 */ dMsgFlow_c mMsgFlow;
     /* 0x5b4 */ Mtx mMtx;
     /* 0x5e4 */ cXyz mRestartPos;
-    /* 0x5f0 */ s16 mTimer;
-    /* 0x5f2 */ s16 mNoCarryTimer;
-    /* 0x5f4 */ u8 mRiverTimer;
+    /* 0x5f0 */ f32 mTimer;
+    /* 0x5f2 */ f32 mNoCarryTimer;
+    /* 0x5f4 */ f32 mRiverTimer;
     /* 0x5f5 */ u8 mActionMode;
     /* 0x5f6 */ u8 mActionState;
     /* 0x5f7 */ u8 mExitID;

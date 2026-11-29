@@ -56,10 +56,10 @@ static int daKytag16_Execute(kytag16_class* i_this) {
             var_f31 = cM_ssin(i_this->field_0x588);
             var_f30 = cM_scos(i_this->field_0x58a);
 
-            i_this->field_0x588 += 0x500;
-            i_this->field_0x58a += 800;
+            i_this->field_0x588 += dtStepS(0x500);
+            i_this->field_0x58a += dtStepS(800);
 
-            cLib_addCalc(&i_this->field_0x568, 0.9f + (0.1f * cM_ssin(g_Counter.mCounter0 * 0x500)),
+            cLib_addCalc(&i_this->field_0x568, 0.9f + (0.1f * cM_ssin(counterPhase(0x500))),
                          0.5f, 0.1f, 0.0001f);
             i_this->field_0x580 = 40.0f;
         }

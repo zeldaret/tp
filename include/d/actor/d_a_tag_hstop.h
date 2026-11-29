@@ -31,7 +31,7 @@ public:
     /* 0x571 */ u8 mActive;
     /* 0x572 */ u8 mPrm1;
     /* 0x573 */ u8 field_0x573;
-    /* 0x574 */ int field_0x574;
+    /* 0x574 */ f32 field_0x574;
 };
 
 #endif /* D_A_TAG_HSTOP_H */
