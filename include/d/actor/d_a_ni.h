@@ -136,7 +136,7 @@ public:
     /* 0xABC */ f32 field_0xabc;
     /* 0xAC0 */ f32 mPlayAnmSpeed;
     /* 0xAC4 */ s16 mPlayCamMode;
-    /* 0xAC6 */ s16 mPlayCamModeTimer;
+    /* 0xAC6 */ f32 mPlayCamModeTimer;
     /* 0xAC8 */ cXyz field_0xac8;
     /* 0xAD4 */ cXyz field_0xad4;
     /* 0xAE0 */ u8 field_0xAE0[0xAEC - 0xAE0];

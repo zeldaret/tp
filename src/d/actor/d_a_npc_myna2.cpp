@@ -1279,7 +1279,7 @@ void daNpc_myna2_c::calcHovering(int param_0, int param_1) {
                 field_0xe1c.x = -sp6C.x;
                 field_0xe1c.z = -sp6C.z;
                 field_0xe28 = cLib_getRndValue<int>(20, 20);
-            } else if (cLib_calcTimer<int>(&field_0xe28) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer<int>(&field_0xe28) : field_0xe28) == 0) {
                 field_0xe1c.x = cLib_getRndValue<f32>(-0.2f, 0.4f);
                 field_0xe1c.y = cLib_getRndValue<f32>(0.5f, 0.5f);
                 field_0xe1c.z = cLib_getRndValue<f32>(-0.2f, 0.4f);
@@ -1297,7 +1297,7 @@ void daNpc_myna2_c::calcHovering(int param_0, int param_1) {
 
                 field_0xe28 = cLib_getRndValue<int>(20, 20);
                 field_0xe2c = 0;
-            } else if (cLib_calcTimer<int>(&field_0xe28) == 0) {
+            } else if ((retailFrame() ? cLib_calcTimer<int>(&field_0xe28) : field_0xe28) == 0) {
                 field_0xe1c.x = cLib_getRndValue<f32>(-0.7f, 1.4f);
                 field_0xe1c.y = cLib_getRndValue<f32>(-1.0f, 2.0f);
                 field_0xe1c.z = cLib_getRndValue<f32>(-0.7f, 1.4f);
@@ -1313,7 +1313,9 @@ void daNpc_myna2_c::calcHovering(int param_0, int param_1) {
             }
         }
 
-        cLib_calcTimer<int>(&field_0xe2c);
+        if (retailFrame()) {
+            cLib_calcTimer<int>(&field_0xe2c);
+        }
 
         if (field_0xe10.abs() > 3.0f || field_0xe2c != 0) {
             cLib_addCalcPos2(&field_0xe10, field_0xe1c, 0.5f, 1.0f);
@@ -1324,7 +1326,7 @@ void daNpc_myna2_c::calcHovering(int param_0, int param_1) {
         mAnm_p->setPlaySpeed(0.5f + ((3.0f + field_0xe1c.y) / 6.0f));
     }
 
-    current.pos += field_0xe10;
+    current.pos += field_0xe10 * DELTA_TIME;
     cLib_addCalcAngleS2(&current.angle.y, fopAcM_searchPlayerAngleY(this), 0x10, 0x200);
     
     s16 sp14 = (current.angle.y + cM_atan2s(field_0xe10.x, field_0xe10.z));
