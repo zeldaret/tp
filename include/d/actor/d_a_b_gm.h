@@ -58,7 +58,7 @@ public:
     /* 0x06F8 */ J3DModel* mpSpotLightModel[4];
     /* 0x0708 */ mDoExt_btkAnm* mpSpotLightBtk;
     /* 0x070C */ f32 mSpotLightSize[4];
-    /* 0x071C */ s16 mCounter;
+    /* 0x071C */ f32 mCounter;
     /* 0x071E */ s16 mAction;
     /* 0x0720 */ s16 mMode;
     /* 0x0722 */ f32 mTimers[4];

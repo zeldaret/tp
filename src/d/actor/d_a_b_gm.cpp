@@ -16,6 +16,7 @@
 #include "d/d_com_inf_game.h"
 #include "c/c_damagereaction.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "f_op/f_op_camera_mng.h"
 #include "f_op/f_op_msg_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
@@ -425,9 +426,9 @@ static void b_gm_move(b_gm_class* i_this) {
                 s16 sp8 = a_this->current.angle.y - cM_atan2s(sp1C.x, sp1C.z);
                 if (sp8 < 0x1800 && sp8 > -0x1800) {
                     if (sp8 > 0) {
-                        a_this->current.angle.y += 0x200;
+                        a_this->current.angle.y += dtStepS(0x200);
                     } else {
-                        a_this->current.angle.y -= 0x200;
+                        a_this->current.angle.y -= dtStepS(0x200);
                     }
                     break;
                 }
@@ -791,7 +792,7 @@ static void action(b_gm_class* i_this) {
     local_move.y = 0.0f;
     local_move.z = a_this->speedF;
     MtxPosition(&local_move, &move_vec);
-    a_this->current.pos += move_vec;
+    a_this->current.pos += move_vec * DELTA_TIME;
 
     cLib_addCalcAngleS2(&a_this->shape_angle.y, a_this->current.angle.y, 2, 0x1000);
     cLib_addCalcAngleS2(&a_this->shape_angle.x, a_this->current.angle.x, 2, 0x1000);
@@ -812,7 +813,7 @@ static int foot_IK(b_gm_class* i_this, b_gm_foot* i_foot) {
         i_foot->field_0x1c = line_chk.GetCross();
         f32 temp_f31 = (i_foot->field_0x1c - i_foot->field_0x10).abs();
 
-        i_foot->field_0x0 += 10.0f + (10.0f + (temp_f31 * 4.0f));
+        i_foot->field_0x0 += (10.0f + (10.0f + (temp_f31 * 4.0f))) * DELTA_TIME;
         if (i_foot->field_0x0 > 20000.0f) {
             i_foot->field_0x0 = 20000.0f;
         } else {
@@ -1728,7 +1729,10 @@ static int daB_GM_Execute(b_gm_class* i_this) {
     }
 
     daPy_getPlayerActorClass()->onNeckSearchWide();
-    i_this->mCounter++;
+    i_this->mCounter += DELTA_TIME;
+    if (i_this->mCounter >= 65536.0f) {
+        i_this->mCounter -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
         if (i_this->mTimers[i] != 0) {
@@ -1876,8 +1880,8 @@ static int daB_GM_Execute(b_gm_class* i_this) {
     if (i_this->field_0x1ade != 0) {
         i_this->field_0x1ade = countDown(i_this->field_0x1ade);
 
-        spE = 120.0f * (i_this->field_0x1ade * cM_ssin(i_this->mCounter * 1200));
-        sp10 = 120.0f * (i_this->field_0x1ade * cM_ssin(i_this->mCounter * 2000));
+        spE = 120.0f * (i_this->field_0x1ade * cM_ssin((int)(i_this->mCounter * 1200)));
+        sp10 = 120.0f * (i_this->field_0x1ade * cM_ssin((int)(i_this->mCounter * 2000)));
     } else {
         spE = 0;
         sp10 = 0;
@@ -1915,7 +1919,7 @@ static int daB_GM_Execute(b_gm_class* i_this) {
                 var_f30 = 6000.0f;
             }
 
-            s16 spC = var_f30 * cM_ssin(i_this->mCounter * 1000);
+            s16 spC = var_f30 * cM_ssin((int)(i_this->mCounter * 1000));
             cLib_addCalcAngleS2(&i_this->field_0x6c8, spC + cM_atan2s(spD4.x, spD4.z), 8, AREG_S(7) + 0x400);
         }
 
@@ -1926,7 +1930,7 @@ static int daB_GM_Execute(b_gm_class* i_this) {
         spD4.y = 0.0f;
         spD4.z = i_this->field_0x6c4;
         MtxPosition(&spD4, &spB0);
-        i_this->field_0x6cc += spB0;
+        i_this->field_0x6cc += spB0 * DELTA_TIME;
 
         spD4 = i_this->field_0x6cc - spC8;
         spD4.y += 80.0f;
@@ -1967,7 +1971,7 @@ static int daB_GM_Execute(b_gm_class* i_this) {
                 i_this->mBeamEmitterIDs[i] = dComIfGp_particle_set(i_this->mBeamEmitterIDs[i], name[i], &spD4, &sp48, NULL);
             }
 
-            f32 sp1C = 0.013f * (i_this->mCounter & 3);
+            f32 sp1C = 0.013f * ((int)i_this->mCounter & 3);
             spD4 = spD4 + ((spC8 - spD4) * (sp1C));
 
             i_this->mBeamSph.SetC(spD4);
