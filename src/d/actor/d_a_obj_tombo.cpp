@@ -6,6 +6,7 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_obj_tombo.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_menu_insect.h"
 #include "d/d_cc_d.h"
@@ -208,7 +209,7 @@ void daObjTOMBO_c::CheckWall() {
     cStack_98 += current.pos;
     linChk.Set(&current.pos, &cStack_98, this);
     if (dComIfG_Bgsp().LineCross(&linChk)) {
-        field_0x724 += 0x1000;
+        field_0x724 += dtStepS(0x1000);
         field_0x714[0] = (s16)(cM_rndF(10.0f) + 10.0f);
     }
 }

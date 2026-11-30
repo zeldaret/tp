@@ -37,6 +37,8 @@ private:
     /* 0x640 */ Mtx mKLiftBaseMatrices[4];
     /* 0x700 */ u8 mCreatedKLifts;
     f32 mAngleRem;
+    cXyz mShakeOffset;
+    f32 mShakeStep;
 
     // Switch number to check if water is flowing and the gear should turn, and whether the gear should accelerate to the target speed or start off at it
     int getSwNo() {

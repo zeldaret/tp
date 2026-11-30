@@ -33,7 +33,7 @@ static void action(obj_cb_class* i_this) {
     switch(i_this->field_0x596) {
     case 0:
         if (i_this->field_0x59c != 0) {
-            i_this->field_0x59c--;
+            i_this->field_0x59c = countDown(i_this->field_0x59c);
             i_this->field_0x59e += DELTA_TIME;
             f32 dist = (i_this->home.pos - i_this->current.pos).abs();
             if (((int)i_this->field_0x59e & 4) != 0) {

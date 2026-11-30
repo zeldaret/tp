@@ -148,7 +148,7 @@ int daFireWood_c::Execute() {
     dComIfG_Ccsp()->Set(&mCcCyl);
     
     if (mSwWaitTime != 0) {
-        mSwWaitTime--;
+        mSwWaitTime = countDown(mSwWaitTime);
 
         if (mSwWaitTime == 0) {
             fopAcM_onSwitch(this, fopAcM_GetParam(this) & 0xFF);

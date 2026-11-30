@@ -99,9 +99,7 @@ int daBkLeaf_c::execute() {
         }
         break;
     case 1:
-        if (field_0x57E > 0) {
-            field_0x57E--;
-        }
+        field_0x57E = countDown(field_0x57E);
         if (field_0x57E == 0) {
             setBokkuri();
             if (field_0x57D == 0xFF) {

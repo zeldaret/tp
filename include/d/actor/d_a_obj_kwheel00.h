@@ -52,6 +52,8 @@ private:
     /* 0x624 */ dCcD_Stts mStts;
     /* 0x660 */ dCcD_Sph mLargeGearTeethSphereColliders[4];
     /* 0xB40 */ QuadrantalAngle_e mPrevQuadrantalZAngle;
+    cXyz mShakeOffset;
+    f32 mShakeStep;
 
     // Determines rotational direction of gear; 0 = counter-clockwise, 1 = clockwise
     u32 getArg0() {

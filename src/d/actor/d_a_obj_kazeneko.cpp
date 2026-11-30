@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_kazeneko.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_npc_tk.h"
 #include "d/d_cc_d.h"
 #include "d/d_com_inf_game.h"
@@ -85,7 +86,7 @@ void daObjKazeNeko_c::swingHead() {
         shape_angle.x = dVar5 * cM_ssin(field_0x74e);
         shape_angle.z = dVar5 * cM_scos(field_0x74e);
         cLib_chaseF(&field_0x744, 0.0f, attr().field_0x18);
-        field_0x74c += attr().field_0x26;
+        field_0x74c += dtStepS(attr().field_0x26);
     }
 }
 

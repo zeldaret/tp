@@ -31,7 +31,7 @@ private:
     /* 0x5A8 */ J3DModel* mpModel;
     /* 0x5AC */ csXyz mRotation;
     /* 0x5B4 */ f32 mSwingSpeed;
-    /* 0x5B8 */ s32 mFrameCounter;
+    /* 0x5B8 */ f32 mFrameCounter;
     /* 0x5BC */ u8 mOrientation;
     /* 0x5BD */ bool mOpenCheckDone;
     /* 0x5BE */ bool mOpening;

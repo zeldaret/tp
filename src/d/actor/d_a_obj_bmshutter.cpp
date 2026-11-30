@@ -120,7 +120,10 @@ int daObjBmSh_c::Execute(Mtx** param_0) {
     mode_proc_call();
     *param_0 = &mBgMtx;
     setBaseMtx();
-    mTickCounter++;
+    mTickCounter += DELTA_TIME;
+    if (mTickCounter >= 16.0f) {
+        mTickCounter -= 16.0f;
+    }
     mCurrentlyAnySw = checkAnySw();
     mCurrentlyMySw = checkMySw();
     return 1;
@@ -204,8 +207,8 @@ void daObjBmSh_c::mode_proc_call() {
 
     (this->*l_func[mMoveMode])();
 
-    mRotation.x = mShakeIntensity * cM_scos((mTickCounter * 0x3000) & 0xfff8U);
-    mRotation.z = mShakeIntensity * cM_ssin((mTickCounter * 0x3000) & 0xfff8U);
+    mRotation.x = mShakeIntensity * cM_scos((int)(mTickCounter * 0x3000) & 0xfff8U);
+    mRotation.z = mShakeIntensity * cM_ssin((int)(mTickCounter * 0x3000) & 0xfff8U);
     cLib_addCalc0(&mShakeIntensity, 1.0f / 20.0f, 10.0f);
 }
 
