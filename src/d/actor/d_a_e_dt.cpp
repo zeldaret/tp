@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_e_dt.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 #include "Z2AudioLib/Z2Instances.h"
 #include "c/c_damagereaction.h"
@@ -995,6 +996,7 @@ void daE_DT_c::executeWalk() {
             setBck(ANM_WAIT_01, J3DFrameCtrl::EMode_LOOP, 10.0f, 1.0f);
             mMode = 5;
             field_0x704 = 0;
+            mLookAwayCount = 0.0f;
         }
         break;
 
@@ -1002,10 +1004,10 @@ void daE_DT_c::executeWalk() {
         if (abs((s16)(shape_angle.y - fopAcM_searchPlayerAngleY(this))) < 0x3000) {
             field_0x73e = fopAcM_searchPlayerAngleX(this);
             field_0x740 = fopAcM_searchPlayerAngleY(this) - shape_angle.y;
-            field_0x704 = 0;
+            mLookAwayCount = 0.0f;
         } else {
-            field_0x704++;
-            if (field_0x704 >= 150) {
+            mLookAwayCount += DELTA_TIME;
+            if (mLookAwayCount >= 150.0f) {
                 mMode = 6;
                 setBck(ANM_KYORO_2, J3DFrameCtrl::EMode_NONE, 10.0f, 1.0f);
                 mSound.startCreatureVoice(Z2SE_EN_DT_V_KYORO, -1);
@@ -1021,6 +1023,7 @@ void daE_DT_c::executeWalk() {
             setBck(ANM_WAIT_01, J3DFrameCtrl::EMode_LOOP, 10.0f, 1.0f);
             mMode = 5;
             field_0x704 = 0;
+            mLookAwayCount = 0.0f;
         }
         break;
 
@@ -1029,6 +1032,7 @@ void daE_DT_c::executeWalk() {
             setBck(ANM_WAIT_01, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);
             mMode = 5;
             field_0x704 = 0;
+            mLookAwayCount = 0.0f;
         }
         break;
     }
@@ -2167,11 +2171,11 @@ void daE_DT_c::action() {
     damage_check();
 
     cLib_chaseF(&field_0x748, 0.0f, 0.02f);
-    field_0x74c += 0x2000;
+    field_0x74c += dtStepS(0x2000);
     cLib_chaseAngleS(&field_0x74e, 0, 0x40);
-    field_0x750 += 0x2000;
+    field_0x750 += dtStepS(0x2000);
     cLib_chaseAngleS(&field_0x752, 0, 0x40);
-    field_0x754 += 0x2000;
+    field_0x754 += dtStepS(0x2000);
 
     BOOL boss_room_wait = true;
     switch (mAction) {

@@ -810,7 +810,7 @@ static void e_yr_auto_move(e_yr_class* i_this) {
     f32 zDiff;
     switch (i_this->field_0x67d) {
     case 0:
-        if (i_this->field_0x6a4[1] == 0) {
+        if (i_this->field_0x6a4[1] == 0 && retailSteps(i_this->mWanderRerollAccum) != 0) {
             xDiff =
                 actor->home.pos.x + cM_rndFX(l_e_yrHIO.mTurningRadius) - actor->current.pos.x;
             zDiff =

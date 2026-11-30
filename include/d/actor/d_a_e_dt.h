@@ -170,6 +170,7 @@ private:
     /* 0x1168 */ u8 field_0x1168[0x116c - 0x1168];
     /* 0x116C */ u32 mSpitKey;
     /* 0x1170 */ bool mHIOInit;
+    f32 mLookAwayCount;
 };
 
 STATIC_ASSERT(sizeof(daE_DT_c) == 0x1174);

@@ -1089,7 +1089,7 @@ static void e_po_dead(e_po_class* i_this) {
             }
             Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_FIRE_FLY, &i_this->field_0x788, 0, 0, 1.0f, 1.0f,
                                           -1.0f, -1.0f, 0);
-            i_this->field_0x788.y += i_this->field_0x7C4;
+            i_this->field_0x788.y += i_this->field_0x7C4 * DELTA_TIME;
             i_this->field_0x814.x = i_this->field_0x788.x - i_this->field_0x788.x;
             i_this->field_0x814.y =
                 i_this->field_0x788.y - (i_this->field_0x788.y + i_this->field_0x7C4);
