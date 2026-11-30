@@ -159,6 +159,7 @@ extern "C" void __libnx_exception_handler(ThreadExceptionDump* dump) {
 namespace cr::platform::impl {
 
     bool PlatformSwitch::Initialize() {
+        rainfall::platform::setDataDir("/switch/tpnx/");
         std::string appDir = Paths::GetWriteDir();
         if (!appDir.empty() && appDir.back() == '/') {
             appDir.pop_back();
