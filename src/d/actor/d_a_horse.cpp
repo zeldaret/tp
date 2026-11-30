@@ -1623,7 +1623,7 @@ void daHorse_c::setMoveAnime(f32 i_morf) {
                         }
                     } else if (m_anmIdx[0] == ANM_HS_TURN_LEFT) {
                         anm_idx = ANM_HS_TURN_LEFT;
-                        anm_speed = 0.5f + ((0.5f / (f32)field_0x16c2) * (f32)abs((s16)(shape_angle.y - field_0x16e8)));
+                        anm_speed = 0.5f + ((0.5f / (f32)field_0x16c2) * (DELTA_TIME > 0.0f ? (f32)abs((s16)(shape_angle.y - field_0x16e8)) / DELTA_TIME : 0.0f));
                         if (anm_speed > 1.0f) {
                             anm_speed = 1.0f;
                         }
@@ -1642,7 +1642,7 @@ void daHorse_c::setMoveAnime(f32 i_morf) {
                 } else {
                     if (m_anmIdx[0] == ANM_HS_TURN_RIGHT) {
                         anm_idx = ANM_HS_TURN_RIGHT;
-                        anm_speed = 0.5f + ((0.5f / (f32)field_0x16c2) * (f32)abs((s16)(shape_angle.y - field_0x16e8)));
+                        anm_speed = 0.5f + ((0.5f / (f32)field_0x16c2) * (DELTA_TIME > 0.0f ? (f32)abs((s16)(shape_angle.y - field_0x16e8)) / DELTA_TIME : 0.0f));
                         if (anm_speed > 1.0f) {
                             anm_speed = 1.0f;
                         }
@@ -2273,7 +2273,7 @@ void daHorse_c::setMatrix() {
             var_f30 = 0.5f + ((0.5f * speedF) / m_lashMaxSpeedF);
         }
         
-        var_r29 = 4.0f * var_f30 * ((500.0f / (f32)field_0x16c2) * (s16)(field_0x16e8 - shape_angle.y));
+        var_r29 = 4.0f * var_f30 * ((500.0f / (f32)field_0x16c2) * (DELTA_TIME > 0.0f ? (s16)(field_0x16e8 - shape_angle.y) / DELTA_TIME : 0.0f));
         var_r27 = -var_r29;
     }
 
@@ -2549,7 +2549,7 @@ void daHorse_c::setTailAngle() {
             }
 
             var_r27 = *var_r30 - sp8;
-            *var_r29 = 0.5f * var_r27;
+            *var_r29 = dtDecay(0.5f) * var_r27;
 
             if (checkEndResetStateFlg0(ERFLG0_UNK_40)) {
                 *var_r29 = 0;
@@ -4479,7 +4479,7 @@ int daHorse_c::execute() {
 
                 for (int i = 0; i < 8; i++) {
                     if (checkHorseNoMove(TRUE) == 2) {
-                        current.pos -= *m_cc_stts.GetCCMoveP();
+                        current.pos -= *m_cc_stts.GetCCMoveP() * DELTA_TIME;
                         break;
                     }
                     ANGLE_ADD(shape_angle.y, 0x2000);
