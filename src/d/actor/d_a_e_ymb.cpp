@@ -10,6 +10,7 @@
 #include "d/actor/d_a_obj_drop.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "f_op/f_op_camera_mng.h"
 #include <cmath>
 #include "Z2AudioLib/Z2Instances.h"
@@ -1067,11 +1068,11 @@ void daE_YMB_c::executeFlyAttack() {
             cLib_chaseF(&speed.y, l_HIO.fly_attack_speed * cM_scos(sVar1), 5.0f);
 
             if (field_0x6fc != 0) {
-                speed.y += 5.0f;
+                speed.y += 5.0f * DELTA_TIME;
             }
 
             if (current.pos.y < field_0x6d0 + 650.0f - 200.0f) {
-                current.pos.y += 15.0f;
+                current.pos.y += 15.0f * DELTA_TIME;
                 if (speed.y < 0.0f) {
                     cLib_chaseF(&speed.y, 0.0f, 7.0f);
                 }
@@ -1106,7 +1107,7 @@ void daE_YMB_c::executeFlyAttack() {
             cLib_chaseF(&speedF, 10.0f, 3.0f);
 
             if (current.pos.y < field_0x6d0 + 650.0f - 150.0f) {
-                current.pos.y += 15.0f;
+                current.pos.y += 15.0f * DELTA_TIME;
                 if (speed.y < 0.0f) {
                     cLib_chaseF(&speed.y, 0.0f, 7.0f);
                 }
@@ -1125,12 +1126,12 @@ void daE_YMB_c::executeFlyAttack() {
             setElecEffect2();
             field_0x704 = 3;
             field_0x712 = 1;
-            field_0x6e4 += 0x800;
+            field_0x6e4 += dtStepS(0x800);
             cLib_chaseF(&speed.y, 0.0f, 3.0f);
             cLib_chaseF(&speedF, 0.0f, 3.0f);
 
             if (current.pos.y < field_0x6d0 + 650.0f) {
-                current.pos.y += 15.0f;
+                current.pos.y += 15.0f * DELTA_TIME;
                 if (speed.y < 0.0f) {
                     cLib_chaseF(&speed.y, 0.0f, 7.0f);
                 }
@@ -1173,7 +1174,7 @@ void daE_YMB_c::executeFlyAttack() {
                 }
 
                 if (current.pos.y < field_0x6d0 + 650.0f) {
-                    current.pos.y += 10.0f;
+                    current.pos.y += 10.0f * DELTA_TIME;
                     if (speed.y < 0.0f) {
                         cLib_chaseF(&speed.y, 0.0f, 5.0f);
                     }
@@ -1424,7 +1425,7 @@ void daE_YMB_c::executeSwim() {
             setWaterEffect2();
             setElecEffect2();
             if (abs( s16(field_0x6e4 - s16(fopAcM_searchPlayerAngleY(this) - 0x8000)) ) < 0x1000) {
-                field_0x6e4 -= 0x180;
+                field_0x6e4 -= dtStepS(0x180);
             }
 
             if (mMode == 5) {

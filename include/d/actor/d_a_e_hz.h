@@ -128,6 +128,8 @@ private:
     /* 0x1220 */ u32 mWaterEffects[4];
     /* 0x1230 */ u32 mEffect;
     /* 0x1234 */ u8 mHIOInit;
+    f32 mHideRiseCount;
+    f32 mWallHitCount;
 };
 
 STATIC_ASSERT(sizeof(daE_HZ_c) == 0x1238);

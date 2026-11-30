@@ -11,6 +11,7 @@
 #include "d/d_camera.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "d/d_debug_viewer.h"
+#include "SSystem/SComponent/c_counter.h"
 
 enum daE_HZ_Action {
     /*  0 */ ACTION_WAIT,
@@ -409,7 +410,7 @@ void daE_HZ_c::executeWait() {
         break;
 
     case 2:
-        shape_angle.y += field_0x6b6;
+        shape_angle.y += dtStepS(field_0x6b6);
         switch (field_0x6cc) {
         case 0:
             if ((s16)(field_0x6b2 - 0x1800) < shape_angle.y) {
@@ -469,8 +470,8 @@ void daE_HZ_c::executeWait() {
     case 4:
         target = home.pos.y + 30.0f;
         if (cLib_chaseF(&current.pos.y, target, 5.0f)) {
-            ANGLE_ADD(field_0x6b4, 0x800);
-            current.pos.y += cM_ssin(field_0x6b4) * 1.5f;
+            ANGLE_ADD(field_0x6b4, dtStepS(0x800));
+            current.pos.y += cM_ssin(field_0x6b4) * 1.5f * DELTA_TIME;
             cLib_chaseAngleS(&shape_angle.y, mPlayerAngleY, 0x400);
         }
     }
@@ -485,12 +486,12 @@ void daE_HZ_c::executeWait() {
 
 f32 daE_HZ_c::getHideSpeed() {
     f32 ret;
-    if (field_0x6cc < 3) {
+    if (mHideRiseCount < 3.0f) {
         if (home.pos.y != current.pos.y) {
             ret = 0.0f;
-            current.pos.y += 10.0f;
+            current.pos.y += 10.0f * DELTA_TIME;
         }
-        field_0x6cc++;
+        mHideRiseCount += DELTA_TIME;
     } else {
         ret = 15.0f;
         if (current.pos.y - home.pos.y > 50.0f) {
@@ -518,6 +519,7 @@ void daE_HZ_c::executeHide() {
         mSpheres[2].SetTgHitMark(CcG_Tg_UNK_MARK_0);
         mWaitTimer = 0;
         field_0x6cc = 0;
+        mHideRiseCount = 0.0f;
         if (home.pos.y == current.pos.y) {
             mMode = 3;
             setBck(0xD, 0, 3.0f, 0.0f);
@@ -741,6 +743,7 @@ void daE_HZ_c::executeAway() {
         field_0x6e4 = 1;
         mMode = 1;
         field_0x6cc = 0;
+        mWallHitCount = 0.0f;
         field_0x6ea = 0;
         break;
 
@@ -786,12 +789,12 @@ void daE_HZ_c::executeAway() {
                 mMode = 3;
             }
             if (mObjAcch.ChkWallHit()) {
-                field_0x6cc++;
-                if (field_0x6cc >= 30) {
+                mWallHitCount += DELTA_TIME;
+                if (mWallHitCount >= 30.0f) {
                     mMode = 3;
                 }
             } else {
-                field_0x6cc = 0;
+                mWallHitCount = 0.0f;
             }
         }
         break;
@@ -906,8 +909,8 @@ void daE_HZ_c::executeWind() {
             deltaY = 0.0f;
         }
 
-        current.pos.y += deltaY;
-        ANGLE_SUB(shape_angle.y, 0x7D0);
+        current.pos.y += deltaY * DELTA_TIME;
+        ANGLE_SUB(shape_angle.y, dtStepS(0x7D0));
 
         if (mpMorfSO->checkFrame(field_0x6cc) || mpBoomerangActor == NULL ||
             mpBoomerangActor->getReturnFlg())
@@ -923,7 +926,7 @@ void daE_HZ_c::executeWind() {
         break;
 
     case 2:
-        current.pos.y += field_0x6a8;
+        current.pos.y += field_0x6a8 * DELTA_TIME;
         if (current.pos.y - home.pos.y >= 300.0f) {
             if (frame < 23.0f) {
                 mpMorfSO->setFrame(23.0f);
@@ -973,7 +976,7 @@ void daE_HZ_c::executeWind() {
             return;
         }
 
-        ANGLE_ADD(field_0x6b2, 0x800);
+        ANGLE_ADD(field_0x6b2, dtStepS(0x800));
         linChk.Set(&current.pos, &position, NULL);
         if (!dComIfG_Bgsp().LineCross(&linChk)) {
             cLib_chaseF(&current.pos.x, position.x + field_0x678.x * cM_ssin(field_0x6b2), 50.0f);
@@ -1002,7 +1005,7 @@ void daE_HZ_c::executeWind() {
             cLib_chaseAngleS(&shape_angle.x, -0x8000, 0x400);
         }
 
-        ANGLE_SUB(shape_angle.y, l_HIO.reeling_rotation_speed);
+        ANGLE_SUB(shape_angle.y, dtStepS(l_HIO.reeling_rotation_speed));
         break;
 
     case 4:
@@ -1024,7 +1027,7 @@ void daE_HZ_c::executeWind() {
             mMode = 5;
         }
 
-        shape_angle.y -= field_0x6b2;
+        shape_angle.y -= dtStepS(field_0x6b2);
         break;
 
     case 5:
@@ -1046,7 +1049,7 @@ void daE_HZ_c::executeWind() {
             }
         }
 
-        shape_angle.y -= field_0x6b2;
+        shape_angle.y -= dtStepS(field_0x6b2);
         break;
     }
 
@@ -1125,7 +1128,7 @@ void daE_HZ_c::initRollDamage() {
 }
 
 bool daE_HZ_c::doRollDamage() {
-    shape_angle.y += field_0x6b6;
+    shape_angle.y += dtStepS(field_0x6b6);
 
     if (mObjAcch.ChkGroundHit()) {
         if (speedF >= 3.0f) {
@@ -1288,7 +1291,7 @@ void daE_HZ_c::executeWindChance() {
         }
 
         end = mpBoomerangActor->current.pos;
-        ANGLE_ADD(field_0x6b6, 0x800);
+        ANGLE_ADD(field_0x6b6, dtStepS(0x800));
         start = current.pos;
         start.y += 50.0f;
         linChk.Set(&start, &end, NULL);
@@ -1306,8 +1309,8 @@ void daE_HZ_c::executeWindChance() {
             speed.y = 20.0f;
         }
 
-        shape_angle.y -= (s16)(field_0x6b2 * DELTA_TIME);
-        ANGLE_ADD(field_0x6b4, 0x1000 * DELTA_TIME);
+        shape_angle.y -= dtStepS(field_0x6b2);
+        ANGLE_ADD(field_0x6b4, dtStepS(0x1000));
         shape_angle.x = (s16)(cM_scos(field_0x6b4) * 6144.0f);
         break;
         
@@ -1317,8 +1320,8 @@ void daE_HZ_c::executeWindChance() {
     case 2:
         cLib_chaseAngleS(&field_0x6b2, 0, 0x100);
         cLib_chaseAngleS(&field_0x6b6, 0, 0x200);
-        shape_angle.y -= (s16)(field_0x6b2 * DELTA_TIME);
-        ANGLE_ADD(field_0x6b4, 0x1000 * DELTA_TIME);
+        shape_angle.y -= dtStepS(field_0x6b2);
+        ANGLE_ADD(field_0x6b4, dtStepS(0x1000));
         shape_angle.x = (s16)(field_0x6b6 * cM_scos(field_0x6b4));
         
         if (mWaitTimer == 0) {
