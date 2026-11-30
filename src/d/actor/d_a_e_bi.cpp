@@ -692,7 +692,7 @@ static int daE_BI_Execute(e_bi_class* i_this) {
             if (i_this->field_0xbac == 0) {
                 ride_movebg_init(i_this);
             } else {
-                i_this->field_0xbac -= 1;
+                i_this->field_0xbac = countDown(i_this->field_0xbac);
             }
         } else {
             i_this->ObjAcch.CrrPos(dComIfG_Bgsp());

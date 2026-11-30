@@ -572,7 +572,7 @@ static int daE_ARROW_Execute(e_arrow_class* i_this) {
     cXyz sp6C;
     cXyz sp78;
 
-    i_this->field_0x5c0++;
+    i_this->field_0x5c0 = wrapAngle(i_this->field_0x5c0 + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
         i_this->mTimers[i] = countDown(i_this->mTimers[i]);
@@ -595,8 +595,10 @@ static int daE_ARROW_Execute(e_arrow_class* i_this) {
         i_this->field_0x5ce = countDown(i_this->field_0x5ce);
 
         f32 temp_f1 = i_this->field_0x5ce * 50.0f;
-        var_r29 = temp_f1 * cM_ssin(i_this->field_0x5c0 * 0x7000);
-        var_r28 = temp_f1 * cM_ssin(i_this->field_0x5c0 * 0x7A00);
+        int wobbleWhole = (int)i_this->field_0x5c0;
+        f32 wobbleFrac = i_this->field_0x5c0 - wobbleWhole;
+        var_r29 = temp_f1 * cM_ssin((s16)(wobbleWhole * 0x7000 + (int)(wobbleFrac * 0x7000)));
+        var_r28 = temp_f1 * cM_ssin((s16)(wobbleWhole * 0x7A00 + (int)(wobbleFrac * 0x7A00)));
     } else {
         var_r28 = 0;
         var_r29 = 0;
@@ -734,7 +736,7 @@ static int daE_ARROW_Create(fopAc_ac_c* i_this) {
         a_this->mCcTgSph.Set(tg_sph_src);
         a_this->mCcTgSph.SetStts(&a_this->mCcStts);
 
-        a_this->field_0x5c0 = cM_rndF(0xFFFF);
+        a_this->field_0x5c0 = (s16)(int)cM_rndF(0xFFFF);
         if (a_this->mFlags & 0x10) {
             a_this->mCcFireEffSph.Set(fire_eff_sph_src);
             a_this->mCcFireEffSph.SetStts(&a_this->mCcStts);

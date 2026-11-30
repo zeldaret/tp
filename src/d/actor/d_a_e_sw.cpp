@@ -2003,14 +2003,16 @@ void daE_SW_c::d_wait() {
             return;
 
         case 1:
-            if ((field_0x6bc & 2) != 0) {
-                if (field_0x6d0 > 1000.0f) {
-                    field_0x69e = cLib_targetAngleY(&current.pos, &home.pos);
+            if (retailSteps(mTurnRerollAccum) != 0) {
+                if ((field_0x6bc & 2) != 0) {
+                    if (field_0x6d0 > 1000.0f) {
+                        field_0x69e = cLib_targetAngleY(&current.pos, &home.pos);
+                    } else {
+                        field_0x69e = cM_rndFX(60000.0f);
+                    }
                 } else {
-                    field_0x69e = cM_rndFX(60000.0f);
+                    field_0x69e = cM_rndFX(30000.0f) + 32768.0f;
                 }
-            } else {
-                field_0x69e = cM_rndFX(30000.0f) + 32768.0f;
             }
             // fallthrough
         case 2:

@@ -430,7 +430,7 @@ void daE_HP_c::executeMove() {
         } else {
             if (mChkDistance(300.0f + NREG_F(7))) {
                 if (!daPy_py_c::checkNowWolfPowerUp()) {
-                    field_0x71f++;
+                    field_0x71f += DELTA_TIME;
                     if (field_0x71f < l_HIO.attackDelayOnApproach) {
                         speedF = 0.0f;
                         break;
@@ -466,7 +466,7 @@ void daE_HP_c::executeRetMove() {
 
         if (vecToHome.abs() < mDisHani * 0.5f && mChkDistance(300.0f + NREG_F(7)) != 0) {
             if (daPy_py_c::checkNowWolfPowerUp() == 0) {
-                field_0x71f++;
+                field_0x71f += DELTA_TIME;
                 if (field_0x71f < l_HIO.attackDelayOnApproach) {
                     speedF = 0.0f;
 

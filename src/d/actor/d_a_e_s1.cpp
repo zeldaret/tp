@@ -1474,7 +1474,7 @@ static void action(e_s1_class* i_this) {
             offset.y = 0.0f;
             offset.z = 50.0f;
             mDoMtx_stack_c::multVec(&offset, &ato);
-            a_this->current.pos += ato;
+            a_this->current.pos += ato * DELTA_TIME;
         }
     }
 
@@ -1917,7 +1917,7 @@ static int daE_S1_Execute(e_s1_class* i_this) {
             spA4.y = 0.0f;
             spA4.z = 50.0f + TREG_F(11);
             MtxPosition(&spA4, &spD4);
-            a_this->current.pos += spD4;
+            a_this->current.pos += spD4 * DELTA_TIME;
         }
     }
 

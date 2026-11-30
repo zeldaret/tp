@@ -570,7 +570,7 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
                 cMtx_YrotS(*calc_mtx, cM_atan2s(-sp68.x, -sp68.z));
                 sp68.x = 0.0f;
                 sp68.y = 0.0f;
-                sp68.z = 0.4f;
+                sp68.z = 0.4f * DELTA_TIME;
                 MtxPosition(&sp68, &sp74);
                 i_this->field_0x18.x += sp74.x;
                 i_this->field_0x18.z += sp74.z;

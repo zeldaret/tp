@@ -144,6 +144,7 @@ private:
     /* 0xAFC */ actionFunc field_0xafc;
     /* 0xB0C */ actionFunc field_0xb0c;
     /* 0xB14 */ bool field_0xb14;
+    f32 mTurnRerollAccum;
 };
 
 STATIC_ASSERT(sizeof(daE_SW_c) == 0xb18);
