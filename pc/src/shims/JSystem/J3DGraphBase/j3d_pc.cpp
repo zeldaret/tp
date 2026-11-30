@@ -15,7 +15,7 @@ void currentMtxLoad(u32 regA, u32 regB)
 {
 	GXSetCurrentMtx(regA & 0x3F);
 
-	rainfall::gx::State* submitState = rainfall::gx::GetDevice().SubmitState();
+	rainfall::gx::State* submitState = rainfall::gx::getDevice().SubmitState();
 
 	submitState->texCoordGens[0].mtx = (GXTexMtx)((regA >> 6) & 0x3F);
 	submitState->texCoordGens[1].mtx = (GXTexMtx)((regA >> 12) & 0x3F);

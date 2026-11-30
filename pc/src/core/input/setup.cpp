@@ -90,12 +90,12 @@ namespace {
     void gateSources() {
         const int channels = std::min<int>(rainfall::pad::GetMaxChannels(), PAD_MAX_CONTROLLERS);
         for (int ch = 0; ch < channels; ch++) {
-            rainfall::pad::ISource *inner = rainfall::pad::internal::GetSource(ch);
+            rainfall::pad::ISource *inner = rainfall::pad::internal::getSource(ch);
             if (inner == nullptr) {
                 continue;
             }
             sGates[ch].attach(inner);
-            rainfall::pad::RegisterSource(ch, &sGates[ch]);
+            rainfall::pad::registerSource(ch, &sGates[ch]);
             sGateCount = ch + 1;
         }
     }
@@ -114,16 +114,16 @@ void cr::input::Initialize() {
     cr::input::touch::android::Install();
 #endif
     rainfall::input::gamepadInitAttached();
-    rainfall::pad::InitLocalSources();
+    rainfall::pad::initLocalSources();
     gateSources();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::updateGamepadAssignments();
 
     Config::input.registerWithRainfall();
 }
 
 void cr::input::Tick() {
-    rainfall::pad::TickAll();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::tickAll();
+    rainfall::pad::updateGamepadAssignments();
     cr::input::dpad::update();
     cr::input::gyro::tick();
 }

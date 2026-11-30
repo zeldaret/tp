@@ -29,7 +29,7 @@ static const char* sActionKeys[] = {
 
 static const int sActionTableCount = (int)(sizeof(sActionNames) / sizeof(sActionNames[0]));
 
-void InputConfig::ParseSection(inih::INIReader& r) {
+void InputConfig::parseSection(inih::INIReader& r) {
     resetDefaults();
     deadzone_left      = r.Get<float>(header, "deadzone_left",     std::move(float(deadzone_left)));
     deadzone_right     = r.Get<float>(header, "deadzone_right",    std::move(float(deadzone_right)));
@@ -66,7 +66,7 @@ void InputConfig::ParseSection(inih::INIReader& r) {
     }
 }
 
-void InputConfig::WriteSection(inih::INIReader& r) {
+void InputConfig::writeSection(inih::INIReader& r) {
     r.InsertEntry(header, "background_input",  background_input);
     r.InsertEntry(header, "virtual_notches",   virtual_notches);
     r.InsertEntry(header, "virtual_notch_intensity", virtual_notch_intensity);
@@ -115,7 +115,7 @@ void InputConfig::registerWithRainfall() const {
 #endif
 
     for (int ch = 0; ch < rainfall::input::kMaxGamepads; ch++) {
-        rainfall::pad::LocalSource* src = rainfall::pad::GetLocalSource(ch);
+        rainfall::pad::LocalSource* src = rainfall::pad::getLocalSource(ch);
         if (!src) continue;
 
         src->SetBindings(const_cast<rainfall::input::Binding*>(&bindings[0][0]), GC_ACTION_COUNT);

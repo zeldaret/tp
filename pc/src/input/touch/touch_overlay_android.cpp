@@ -14,12 +14,12 @@ namespace cr::input::touch::android {
     }
 
     void Install() {
-        TouchOverlay_Install();
+        rainfall::touchOverlay::install();
         SetState(kDefaultState);
     }
 
     void Shutdown() {
-        TouchOverlay_Shutdown();
+        rainfall::touchOverlay::shutdown();
     }
 
     void SetVisible(bool visible) {
@@ -28,7 +28,7 @@ namespace cr::input::touch::android {
 
     void SetState(int state) {
         gState = state;
-        TouchOverlay_SetVisible(state == 2 || state == 3);
+        rainfall::touchOverlay::setVisible(state == 2 || state == 3);
     }
 
     int GetState() {

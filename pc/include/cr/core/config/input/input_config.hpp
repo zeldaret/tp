@@ -38,8 +38,8 @@ struct InputConfig {
     void clearBinding(int action, int slot);
     void applyRebind(int action, int slot, rainfall::input::Binding binding);
 
-    void ParseSection(inih::INIReader& r);
-    void WriteSection(inih::INIReader& r);
+    void parseSection(inih::INIReader& r);
+    void writeSection(inih::INIReader& r);
     static bool isListenCandidate(int scancode);
     static const char* getBindingDisplayName(rainfall::input::Binding binding);
     static const char* getActionName(int action);
