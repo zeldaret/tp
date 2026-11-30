@@ -113,7 +113,7 @@ static int daKytag08_Execute(kytag08_class* i_this) {
     }
 
     if (i_this->mSizeTimer != 0) {
-        i_this->mSizeTimer--;
+        i_this->mSizeTimer = countDown(i_this->mSizeTimer);
     }
 
     if (i_this->mpEmitter1 != NULL) {

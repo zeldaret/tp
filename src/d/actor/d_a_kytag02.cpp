@@ -54,9 +54,7 @@ static int daKytag02_Execute(kytag02_class* i_this) {
                 break;
             }
 
-            if (i_this->field_0x574 != 0) {
-                i_this->field_0x574--;
-            }
+            i_this->field_0x574 = countDown(i_this->field_0x574);
         } else {
             env_light->TeachWind_existence = 0xFF;
             env_light->custom_windpower = 0.3f;

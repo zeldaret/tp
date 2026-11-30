@@ -5256,8 +5256,8 @@ void dKyr_odour_move() {
         return;
     }
 
-    odour_packet->field_0x17724 -= ((int)cM_rndF(150.0f) + 430);
-    odour_packet->field_0x17726 -= ((int)cM_rndF(50.0f) + 200);
+    odour_packet->field_0x17724 -= dtStepS((int)cM_rndF(150.0f) + 430);
+    odour_packet->field_0x17726 -= dtStepS((int)cM_rndF(50.0f) + 200);
 
     for (int i = 0; i < 2000; i++) {
         EF_ODOUR_EFF* effect = &odour_packet->mOdourEff[i];
@@ -5266,7 +5266,7 @@ void dKyr_odour_move() {
             break;
         case 1:
         case 11:
-            if (cM_rndF(1.0f) < 0.1f) {
+            if (cM_rndF(1.0f) < tickChance(0.1f)) {
                 effect->field_0x24 = 0.0f;
                 effect->mStatus++;
             }
@@ -5309,9 +5309,9 @@ void dKyr_odour_move() {
             mDoMtx_stack_c::ZXYrotM(effect->mRotX, effect->mRotY, 0);
             mDoMtx_stack_c::multVec(&sp20, &sp14);
 
-            effect->mBasePos.x += sp14.x * effect->field_0x20;
-            effect->mBasePos.y += sp14.y * effect->field_0x20;
-            effect->mBasePos.z += sp14.z * effect->field_0x20;
+            effect->mBasePos.x += sp14.x * effect->field_0x20 * DELTA_TIME;
+            effect->mBasePos.y += sp14.y * effect->field_0x20 * DELTA_TIME;
+            effect->mBasePos.z += sp14.z * effect->field_0x20 * DELTA_TIME;
 
             if (effect->mStatus == 2 || effect->mStatus == 12) {
                 cLib_addCalc(&effect->field_0x24, 1.0f, 0.1f, 0.2f, 0.001f);
@@ -5425,7 +5425,7 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
     C_MTXLightPerspective(sp120, window_cam->view.fovy, window_cam->view.aspect, scale, -scale, 0.5f, 0.5f);
     cMtx_concat(sp120, j3dSys.getViewMtx(), spF0);
 
-    rot += 2.0f;
+    rot += 2.0f * drawDelta();
     MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
     MTXConcat(camMtx, rotMtx, camMtx);
 
@@ -5646,11 +5646,11 @@ void dKyr_mud_move() {
                 f32 sp24 = 4.0f;
                 f32 sp28 = cM_fsin(mud_packet->mEffect[i].field_0x28);
 
-                mud_packet->mEffect[i].mPosition.x += sp28 * mud_packet->mEffect[i].field_0x34;
-                mud_packet->mEffect[i].mPosition.z += mud_packet->mEffect[i].field_0x34 * cM_fsin(mud_packet->mEffect[i].field_0x30);
-                mud_packet->mEffect[i].field_0x28 += 0.03f;
-                mud_packet->mEffect[i].field_0x2c += 0.02f;
-                mud_packet->mEffect[i].field_0x30 += 0.01f;
+                mud_packet->mEffect[i].mPosition.x += sp28 * mud_packet->mEffect[i].field_0x34 * DELTA_TIME;
+                mud_packet->mEffect[i].mPosition.z += mud_packet->mEffect[i].field_0x34 * cM_fsin(mud_packet->mEffect[i].field_0x30) * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x28 += 0.03f * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x2c += 0.02f * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x30 += 0.01f * DELTA_TIME;
             }
 
             cXyz sp50;

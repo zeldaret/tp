@@ -1775,7 +1775,9 @@ void dScnKy_env_light_c::setLight_palno_get(u8* prev_envr_id_p, u8* next_envr_id
     int sp14 = 0;
 
     if (*init_timer_p != 0) {
-        (*init_timer_p)++;
+        if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+            (*init_timer_p)++;
+        }
 
         if (*init_timer_p > 20) {
             *init_timer_p = 0;
@@ -4529,7 +4531,7 @@ void dScnKy_env_light_c::CalcTevColor() {
 
 void dScnKy_env_light_c::Sndpos() {
     if (sound_influence.timer != 0) {
-        sound_influence.timer--;
+        sound_influence.timer = countDown(sound_influence.timer);
         if (sound_influence.timer == 0) {
             dKy_Sound_init();
         }
@@ -4616,7 +4618,7 @@ void dScnKy_env_light_c::Eflight_flush_proc() {
             eflight.mState++;
         }
 
-        eflight.mFrame++;
+        eflight.mFrame += DELTA_TIME;
         break;
     case 3:
         dKy_efplight_cut(&eflight.field_0x8);

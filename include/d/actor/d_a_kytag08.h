@@ -23,7 +23,7 @@ public:
     /* 0x5B8 */ cXyz mAvoidPos;
     /* 0x5C4 */ cXyz mTargetAvoidPos;
     /* 0x5D0 */ f32 mSizeScale;
-    /* 0x5D4 */ int mSizeTimer;
+    /* 0x5D4 */ f32 mSizeTimer;
     /* 0x5D8 */ u8 field_0x5d8;
 };
 
