@@ -1861,7 +1861,8 @@ int daObjCarry_c::execute() {
     }
 
     field_0xdaf = 0;
-    if (cLib_calcTimer<s8>(&field_0xe24) == 0) {
+    field_0xe24 = countDown(field_0xe24);
+    if (field_0xe24 == 0.0f) {
         mAcch.OffLineCheck();
     }
 
@@ -3338,7 +3339,7 @@ void daObjCarry_c::bg_check() {
 
     if (gnd_hit) {
         if (field_0xcf3 != 0) {
-            field_0xcf3--;
+            field_0xcf3 = countDown(field_0xcf3);
         } else if ((mMode == MODE_WALK || mMode == MODE_DROP || mMode == MODE_DB_DROP || mMode == MODE_WAIT || mMode == MODE_SINK) && field_0xdae == 0 && field_0xdb1 == 0 && field_0xcf3 == 0) {
             if (mType != TYPE_IRON_BALL) {
                 se_put(NULL);
@@ -3840,9 +3841,9 @@ void daObjCarry_c::calc_rot_axis_base(u8 param_0) {
 
     if (fopAcM_checkCarryNow(this)) {
         if (field_0xd7b < 0) {
-            mDoMtx_quatSlerp(&field_0xd3c, &ZeroQuat, &field_0xd3c, 0.25f * daPy_getLinkPlayerActorClass()->getBaseAnimeFrameRate());
+            mDoMtx_quatSlerp(&field_0xd3c, &ZeroQuat, &field_0xd3c, dtEase(0.25f * daPy_getLinkPlayerActorClass()->getBaseAnimeFrameRate()));
         } else {
-            field_0xd7b--;
+            field_0xd7b -= DELTA_TIME;
         }
         return;
     }
@@ -4080,9 +4081,7 @@ void daObjCarry_c::exec_proc_bokkuri() {
         }
         break;
     case 1:
-        if (field_0xd77 != 0) {
-            field_0xd77--;
-        }
+        field_0xd77 = countDown(field_0xd77);
 
         if (field_0xd77 == 0) {
             mSound.startSound(Z2SE_EN_DB_SHRINK, 0, -1);
@@ -4103,8 +4102,11 @@ void daObjCarry_c::exec_proc_bokkuri() {
     mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
     if (field_0xd7a != 0) {
-        if (field_0xd7a < 100) {
-            field_0xd7a++;
+        if (field_0xd7a < 100.0f) {
+            field_0xd7a += DELTA_TIME;
+            if (field_0xd7a > 100.0f) {
+                field_0xd7a = 100.0f;
+            }
         }
 
         field_0xd84 = (field_0xd7a - 16) / 5.0f;
