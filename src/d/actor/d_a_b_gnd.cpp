@@ -2712,7 +2712,8 @@ static BOOL ball_bg_check(b_gnd_class* i_this, int i_no) {
     dBgS_LinChk linChk;
 
     start = i_this->mLightBallPos[i_no];
-    end = i_this->mLightBallPos[i_no] + ((i_this->mLightBallPos[i_no] - i_this->field_0x1e98[i_no]) * 2.0f);
+    f32 lookahead = DELTA_TIME > 0.0f ? 2.0f / DELTA_TIME : 0.0f;
+    end = i_this->mLightBallPos[i_no] + ((i_this->mLightBallPos[i_no] - i_this->field_0x1e98[i_no]) * lookahead);
     linChk.Set(&start, &end, i_this);
 
     if (dComIfG_Bgsp().LineCross(&linChk)) {
@@ -4166,8 +4167,8 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         if (i_this->field_0x772 != 0) {
             i_this->field_0x772 += DELTA_TIME;
             MTXCopy(i_this->mpSheathModel->getBaseTRMtx(), *calc_mtx);
-            MtxTrans(10.0f, 0.0f, -5.0f, 1);
-            cMtx_YrotM(*calc_mtx, 800);
+            MtxTrans(10.0f * DELTA_TIME, 0.0f, -5.0f * DELTA_TIME, 1);
+            cMtx_YrotM(*calc_mtx, (s16)(800 * DELTA_TIME));
             cMtx_XrotM(*calc_mtx, 0);
             cMtx_ZrotM(*calc_mtx, 0);
 
