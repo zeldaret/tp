@@ -22,11 +22,11 @@ inline void cCt_execCounter() {
 }
 
 inline int counterPhase(f32 rate) {
-    return (int)(g_Counter.mCounter0Dt * rate);
+    return (int)((f64)g_Counter.mCounter0Dt * rate);
 }
 
 inline int timerPhase(f32 rate) {
-    return (int)(g_Counter.mTimerDt * rate);
+    return (int)((f64)g_Counter.mTimerDt * rate);
 }
 
 inline f32 counterCycle(f32 period) {

@@ -274,7 +274,7 @@ void cLib_addCalcPosXZ2(cXyz* ppos, const cXyz& target, f32 scale, f32 maxStep) 
  * @return The remaining distance to target
  */
 s16 cLib_addCalcAngleS(s16* pvalue, s16 target, const s16 scale, s16 maxStep, s16 minStep) {
-    if (scale == 0) {
+    if (scale == 0 && DELTA_TIME != 1.0f) {
         return target - *pvalue;
     }
     s16 diff = target - *pvalue;
@@ -323,7 +323,7 @@ void cLib_addCalcAngleS2(s16* pvalue, s16 target, s16 scale, s16 maxStep) {
     }
     s16 diff = target - *pvalue;
     s16 step = PPC_DIV(diff, scale);
-    if (step == 0 && diff != 0) {
+    if (step == 0 && diff != 0 && DELTA_TIME != 1.0f) {
         step = diff > 0 ? 1 : -1;
     }
 
