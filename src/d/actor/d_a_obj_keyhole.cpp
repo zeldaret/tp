@@ -275,6 +275,11 @@ static void chain_move(obj_keyhole_class* i_this) {
         var_f31 = 2.0f + ZREG_F(0);
     }
 
+    int chainSteps = 0;
+    if (i_this->field_0x2ca6 != 0) {
+        chainSteps = retailSteps(i_this->chainStep);
+    }
+
     for (int i = 0; i < 6; i++) {
         cMtx_YrotS(*calc_mtx, actor->current.angle.y);
         MtxScale(var_f31, var_f31, var_f31, 1);
@@ -288,7 +293,9 @@ static void chain_move(obj_keyhole_class* i_this) {
             chain_control3(i_this, &i_this->chain_s[i], i);
             cLib_addCalc0(&i_this->chain_s[i].field_0x238, 0.2f, 0.5f + TREG_F(5));
         } else {
-            chain_control1_2(i_this, &i_this->chain_s[i], i);
+            for (int step = 0; step < chainSteps; step++) {
+                chain_control1_2(i_this, &i_this->chain_s[i], i);
+            }
             f32 var_f28 = 0.5f + TREG_F(5);
             cLib_addCalc0(&i_this->chain_s[i].field_0x238, 0.2f, var_f28);
         }

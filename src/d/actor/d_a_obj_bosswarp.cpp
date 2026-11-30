@@ -175,11 +175,12 @@ void daObjBossWarp_c::appear(int param_0) {
         if (mpParticle[i] == NULL) {
             if (i == 3) {
                 mpParticle[i] = dComIfGp_particle_set(l_eff_id[i], &mParticlePos, NULL, &scale);
+            } else if (i == 0) {
+                if (retailSteps(mAppearStep) > 0) {
+                    dComIfGp_particle_set(l_eff_id[i], &mParticlePos, NULL, NULL);
+                }
             } else {
                 mpParticle[i] = dComIfGp_particle_set(l_eff_id[i], &mParticlePos, NULL, NULL);
-                if (i == 0) {
-                    mpParticle[0] = NULL;
-                }
             }
         }
     }

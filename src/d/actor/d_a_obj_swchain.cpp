@@ -799,6 +799,7 @@ void daObjSwChain_c::chain_count_control() {
     cXyz sp60(mChains->field_0x34);
     int roomNo = fopAcM_GetRoomNo(this);
     f32 fVar1 = sp60.abs(chains_p->field_0x34);
+    bool pullBackStep = retailSteps(mPullBackStep) > 0;
     f32 fVar2 = 
     #if DEBUG
         l_HIO.field_0xc
@@ -851,7 +852,7 @@ void daObjSwChain_c::chain_count_control() {
                 35.0f
             #endif
                 * (KREG_F(17) + 0.5f) &&
-        pow == 0.0f && mOutNum > getOutNum() && (roomNo == 4 || roomNo == 6)
+        pow == 0.0f && mOutNum > getOutNum() && (roomNo == 4 || roomNo == 6) && pullBackStep
     ) {
         mOutNum--;
 
