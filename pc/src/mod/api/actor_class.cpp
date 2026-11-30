@@ -1770,12 +1770,16 @@ void *resolveAnim(u32 hash, u16 idx) {
     return found;
 }
 
+f32 elapsedFrames(u32 now, u32 stamp) {
+    return static_cast<f32>(now - stamp) * DELTA_TIME;
+}
+
 bool identifyAnim(void *anm, u32 &hash, u16 &idx) {
     static std::unordered_map<void *, std::pair<u32, u32>> cache;
     auto it = cache.find(anm);
     if (it != cache.end()) {
         if (it->second.second == 0xFFFFFFFFu) {
-            if (g_Counter.mCounter0 - it->second.first < 300)
+            if (elapsedFrames(g_Counter.mCounter0, it->second.first) < 300.0f)
                 return false;
             cache.erase(it);
         } else {
@@ -1814,14 +1818,14 @@ void morfHook(mDoExt_morf_c *morf) {
     if (!am.hasFollow[slot])
         return;
     AnimFollow &f = am.follow[slot];
-    if (now - f.stamp > 45) {
+    if (elapsedFrames(now, f.stamp) > 45.0f) {
         am.hasFollow[slot] = false;
         return;
     }
     void *anm = resolveAnim(f.hash, f.idx);
     if (!anm)
         return;
-    const f32 elapsed = static_cast<f32>(now - f.stamp);
+    const f32 elapsed = elapsedFrames(now, f.stamp);
     f32 expected = f.frame + f.rate * elapsed;
     const f32 span = static_cast<f32>(f.end - f.start);
     if (span > 0.0f && f.attr != 0) {
@@ -1935,13 +1939,13 @@ void baseAnmHook(mDoExt_baseAnm *anm) {
     BaseFollow &f = ab.follow[slot];
     if (!f.active)
         return;
-    if (now - f.stamp > 45) {
+    if (elapsedFrames(now, f.stamp) > 45.0f) {
         f.active = false;
         return;
     }
     if (ctrl->getStart() != f.start || ctrl->getEnd() != f.end)
         return;
-    f32 expected = f.frame + f.rate * static_cast<f32>(now - f.stamp);
+    f32 expected = f.frame + f.rate * elapsedFrames(now, f.stamp);
     const f32 span = static_cast<f32>(f.end - f.start);
     if (span > 0.0f && f.attr != 0) {
         while (expected >= f.end)
@@ -2102,7 +2106,7 @@ void npcMotionHook(daNpcT_MotionSeqMngr_c *mgr) {
     if (!gExecActor || !isNpcT(gExecActor))
         return;
     auto it = npcFollows().find(gExecActor);
-    if (it == npcFollows().end() || g_Counter.mCounter0 - it->second.stamp > 45)
+    if (it == npcFollows().end() || elapsedFrames(g_Counter.mCounter0, it->second.stamp) > 45.0f)
         return;
     auto *npc = static_cast<daNpcT_c *>(gExecActor);
     int target;
@@ -2246,7 +2250,7 @@ void postDrawHook(fopAc_ac_c *) {
 void applyPose(J3DModel *model, PoseFollow &f, u32 now) {
     if (!f.active)
         return;
-    if (now - f.stamp > 45) {
+    if (elapsedFrames(now, f.stamp) > 45.0f) {
         f.active = false;
         return;
     }
@@ -2310,9 +2314,9 @@ void bckEntryHook(mDoExt_bckAnm *anm, f32 *frame) {
         return;
     BaseFollow &f = it->second.follow[slot];
     const u32 now = g_Counter.mCounter0;
-    if (!f.active || now - f.stamp > 45)
+    if (!f.active || elapsedFrames(now, f.stamp) > 45.0f)
         return;
-    f32 expected = f.frame + f.rate * static_cast<f32>(now - f.stamp);
+    f32 expected = f.frame + f.rate * elapsedFrames(now, f.stamp);
     const f32 span = static_cast<f32>(f.end - f.start);
     if (span > 0.0f && f.attr != 0) {
         while (expected >= f.end)
