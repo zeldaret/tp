@@ -174,7 +174,7 @@ void daNpcGuard_c::executeFightWait() {
     fopAcM_posMoveF(this, ccMoveP);
     mAcch.CrrPos(dComIfG_Bgsp());
 
-    f32 power = std::pow(2.0f, 2.0f);
+    f32 power = std::pow(2.0f * DELTA_TIME, 2.0f);
     if (current.pos.abs2XZ(old.pos) > power) {
         setAnm(mpAnmKey2, 1.0f, 12.0f, 2, 0, -1);
     } else {
@@ -288,7 +288,7 @@ void daNpcGuard_c::executeEscape() {
         fopAcM_posMoveF(this, ccMoveP);
         mAcch.CrrPos(dComIfG_Bgsp());
 
-        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
+        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f * DELTA_TIME) {
             field_0xda5 += DELTA_TIME;
             if (field_0xda5 > 30) {
                 setAnm((J3DAnmTransformKey*)getAnmP(46, 0), 1.0f, 12.0f, 2, 0, -1);

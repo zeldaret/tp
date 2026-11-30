@@ -702,7 +702,7 @@ int daNpc_Kolinb_c::cutConversationAboutDeathMt(int i_cutIndex) {
         case 0:
             action();
 
-            if (mEventTimer != 0 && cLib_calcTimer<int>(&mEventTimer) == 0) {
+            if (mEventTimer != 0 && retailFrame() && cLib_calcTimer<int>(&mEventTimer) == 0) {
                 if (mType == TYPE_ZRCB) {
                     mFaceMotionSeqMngr.setNo(FACE_ZRCB_SUFFER_A, -1.0f, FALSE, 0);
                     mMotionSeqMngr.setNo(MOT_ZRCB_SUFFER_A, -1.0f, FALSE, 0);
@@ -754,7 +754,7 @@ int daNpc_Kolinb_c::cutConversationAboutGoron(int i_cutIndex) {
         case 0:
             action();
 
-            if (mEventTimer != 0 && cLib_calcTimer<int>(&mEventTimer) == 0) {
+            if (mEventTimer != 0 && retailFrame() && cLib_calcTimer<int>(&mEventTimer) == 0) {
                 if (mType == TYPE_ZRCB) {
                     mFaceMotionSeqMngr.setNo(FACE_ZRCB_SUFFER_B, -1.0f, FALSE, 0);
                     mMotionSeqMngr.setNo(MOT_ZRCB_SUFFER_B, -1.0f, FALSE, 0);

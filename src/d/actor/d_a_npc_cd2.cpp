@@ -1002,11 +1002,12 @@ bool PathTrace_c::setPath(int param_1, int param_2, int param_3, cXyz* param_4, 
 bool PathTrace_c::checkPoint(cXyz param_1, f32 param_2) {
     dPnt* pnt = dPath_GetPnt(mPath, field_0x20);
     f32 dist = param_1.absXZ(pnt->m_position);
-    if (dist < param_2 || dist < 10.0f) {
+    f32 step = param_2 * DELTA_TIME;
+    if (dist < step || dist < 10.0f) {
         return true;
     }
 
-    mNextPoint -= param_2;
+    mNextPoint -= step;
     return mNextPoint < 0.0f;
 }
 
