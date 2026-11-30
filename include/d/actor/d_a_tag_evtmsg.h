@@ -9,7 +9,7 @@ typedef BOOL (daTag_EvtMsg_c::*EvtCutFunc)(int);
 
 class daTag_EvtMsg_c : public fopAc_ac_c {
 public:
-    /* 0x568 */ int mTimer;
+    /* 0x568 */ f32 mTimer;
     /* 0x56C */ int mFlowID;
     /* 0x570 */ s16 mEventID;
     /* 0x572 */ u8 field_0x572;

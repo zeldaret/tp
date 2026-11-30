@@ -84,8 +84,8 @@ void dalv4CandleTag_c::init_modeNG() {
 }
 
 void dalv4CandleTag_c::modeNG() {
-    if (mTimer != 0) {
-        mTimer--;
+    if (mTimer != 0.0f) {
+        mTimer = countDown(mTimer);
     } else {
         u8 swbit = mSwTop;
         for (int i = 0; i < mSwTotal; i++) {

@@ -16,7 +16,7 @@ public:
     /* 0x5AC */ u8 field_0x5ac[8];
     /* 0x5B4 */ s16 field_0x5b4;
     /* 0x5B6 */ u8 field_0x5b6;
-    /* 0x5B8 */ s16 field_0x5b8[3];
+    /* 0x5B8 */ f32 field_0x5b8[3];
 };
 
 #endif /* D_A_ECONT_H */

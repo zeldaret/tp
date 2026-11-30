@@ -44,7 +44,7 @@ s32 daTagMyna2_c::execute() {
     if (dComIfGp_event_runCheck()) {
         mTimer = 5;
     } else {
-        cLib_calcTimer(&mTimer);
+        mTimer = countDown(mTimer);
     }
 
     return 1;

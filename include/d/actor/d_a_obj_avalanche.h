@@ -55,7 +55,7 @@ private:
     /* 0x5E4 */ f32 field_0x5e4;
     /* 0x5E8 */ u8 mAction;
     /* 0x5E9 */ u8 mMapToolId;
-    /* 0x5EA */ u8 mTimer;
+    /* 0x5EA */ f32 mTimer;
     /* 0x5EC */ int mStaffId;
     /* 0x5F0 */ s16 mEventIdx;
 };

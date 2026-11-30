@@ -47,7 +47,7 @@ private:
     /* 0x800 */ dCcD_Cyl mColCyl;
     /* 0x93C */ cBgS_GndChk mGndChk;
     /* 0x978 */ daObj_GrvStn_prtclMngr_c mPrtclMngr[4];
-    /* 0xAE8 */ s16 mTimer;
+    /* 0xAE8 */ f32 mTimer;
 
     static dCcD_SrcGObjInf const mCcDObjInfo;
     static dCcD_SrcCyl const mCcDCyl;

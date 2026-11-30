@@ -125,12 +125,9 @@ void daLv1Cdl01_c::pointLightProc() {
 
 int daLv1Cdl01_c::Execute(Mtx** param_0) {
     *param_0 = &mpModel->getBaseTRMtx();
-    if (mTimer != 0) {
-        mTimer--;
-        if (mTimer == 0) {
-            mIsLit = true;
-            setLight();
-        }
+    if (tickDown(mTimer)) {
+        mIsLit = true;
+        setLight();
     }
 
     if (mIsLit) {

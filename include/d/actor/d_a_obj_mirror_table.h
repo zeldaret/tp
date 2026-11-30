@@ -46,7 +46,7 @@ public:
     /* 0x86C */ JPABaseEmitter* mpEmitter1;
     /* 0x870 */ JPABaseEmitter* mpEmitter2;
     /* 0x874 */ bool field_0x874;
-    /* 0x875 */ s8 field_0x875;
+    /* 0x875 */ f32 field_0x875;
 };
 
 STATIC_ASSERT(sizeof(daObjMirrorTable_c) == 0x878);

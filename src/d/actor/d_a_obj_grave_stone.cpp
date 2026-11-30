@@ -39,7 +39,8 @@ void daGraveStone_c::setBaseMtx() {
 }
 
 void daGraveStone_c::moveCalc() {
-    if (cLib_calcTimer(&mTimer) != 0) {
+    mTimer = countDown(mTimer);
+    if (mTimer != 0.0f) {
         fopAcM_posMoveF(this, mColStatus.GetCCMoveP());
         mAcch.CrrPos(dComIfG_Bgsp());
         mGndChk = mAcch.m_gnd;

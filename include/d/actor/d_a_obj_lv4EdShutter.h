@@ -49,7 +49,7 @@ private:
     /* 0x5B8 */ request_of_phase_process_class mPhase;
     /* 0x5C0 */ J3DModel* mpModel;
     /* 0x5C4 */ u8 mMode;
-    /* 0x5C6 */ u16 mWaitTimer;
+    /* 0x5C6 */ f32 mWaitTimer;
     /* 0x5C8 */ u8 mOpenSw;
     /* 0x5C9 */ u8 mCloseSw;
     /* 0x5CA */ u8 mStatus;

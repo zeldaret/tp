@@ -50,7 +50,7 @@ public:
     /* 0x578 */ s16 mEventID;
     /* 0x57A */ u8 mToolID;
     /* 0x57B */ u8 mAction;
-    /* 0x57C */ u8 mTimer;
+    /* 0x57C */ f32 mTimer;
 };
 
 #endif /* D_A_SCENE_EXIT2_H */

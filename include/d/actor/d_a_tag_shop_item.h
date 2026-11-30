@@ -24,7 +24,7 @@ public:
     }
 
     /* 0x56C */ u32 mProcessID;
-    /* 0x570 */ s16 mCreateTimer;
+    /* 0x570 */ f32 mCreateTimer;
     /* 0x572 */ u8 field_0x572;
 };  // Size: 0x574
 

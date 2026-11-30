@@ -15,7 +15,7 @@ public:
 private:
     /* 0x568 */ u32 mSwitchNo;
     /* 0x56C */ u32 mMode;
-    /* 0x570 */ s16 mTimer;
+    /* 0x570 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(daTagMyna2_c) == 0x574);

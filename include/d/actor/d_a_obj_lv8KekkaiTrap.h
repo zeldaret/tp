@@ -39,7 +39,7 @@ private:
     /* 0x5AD */ u8 mSwbit;
     /* 0x5AE */ u8 mType;
     /* 0x5AF */ u8 mMode;
-    /* 0x5B0 */ u8 mTimer;
+    /* 0x5B0 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(daKekaiTrap_c) == 0x5b4);

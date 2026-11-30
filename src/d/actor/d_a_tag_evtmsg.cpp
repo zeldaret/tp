@@ -209,7 +209,8 @@ BOOL daTag_EvtMsg_c::ECut_wait(int i_staffID) {
         mTimer = timer;
     }
 
-    if (cLib_calcTimer(&mTimer) == 0) {
+    mTimer = countDown(mTimer);
+    if (mTimer == 0.0f) {
         return 1;
     }
 

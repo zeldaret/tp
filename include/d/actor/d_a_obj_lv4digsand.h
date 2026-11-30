@@ -46,7 +46,7 @@ public:
     /* 0x93C */ f32 mGroundY;
     /* 0x940 */ u8 mMode;
     /* 0x941 */ u8 field_0x941;
-    /* 0x942 */ u8 mTimer;
+    /* 0x942 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjL4DigSand_c) == 0x944);

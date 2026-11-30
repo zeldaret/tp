@@ -45,7 +45,7 @@ public:
     /* 0x5D8 */ cXyz field_0x5d8;
     /* 0x5E4 */ u8 field_0x5e4;
     /* 0x5E5 */ u8 field_0x5e5;
-    /* 0x5E6 */ s16 field_0x5e6;
+    /* 0x5E6 */ f32 field_0x5e6;
     /* 0x5E8 */ dCcD_Stts mStts;
     /* 0x624 */ J3DModel* mpModel;
     /* 0x628 */ Z2Creature mSound;

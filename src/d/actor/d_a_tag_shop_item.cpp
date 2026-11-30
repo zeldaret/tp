@@ -78,13 +78,13 @@ int daTag_ShopItem_c::Delete() {
 
 int daTag_ShopItem_c::Execute() {
     if (mProcessID == fpcM_ERROR_PROCESS_ID_e) {
-        if (mCreateTimer == 0) {
+        if (mCreateTimer == 0.0f) {
             mProcessID =
                 fopAcM_create(fpcNm_ShopItem_e, getType() | (getGroupID() << 28),
                               &current.pos, fopAcM_GetRoomNo(this), &current.angle, NULL, -1);
 
         } else {
-            mCreateTimer--;
+            mCreateTimer = countDown(mCreateTimer);
 
             if (getGroupID() == 15) {
                 if (field_0x572) {

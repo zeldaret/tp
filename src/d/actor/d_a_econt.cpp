@@ -45,9 +45,7 @@ static void rider_game(econt_class* i_this) {
 
 static int daEcont_Execute(econt_class* i_this) {
     for (int i = 0; i < 3; i++) {
-        if (i_this->field_0x5b8[i] != 0) {
-            i_this->field_0x5b8[i] -= 1;
-        }
+        i_this->field_0x5b8[i] = countDown(i_this->field_0x5b8[i]);
     }
     rider_game(i_this);
     return 1;

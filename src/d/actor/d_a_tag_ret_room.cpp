@@ -103,10 +103,8 @@ int daTagRetRm_c::draw() {
 }
 
 int daTagRetRm_c::execute() {
-    if (field_0x578 != 0) {
-        field_0x578--;
-
-        if (field_0x578 == 0) {
+    if (field_0x578 != 0.0f) {
+        if (tickDown(field_0x578)) {
             daPy_py_c::forceRestartRoom(1, 5, 0xc9);
         }
     } else {

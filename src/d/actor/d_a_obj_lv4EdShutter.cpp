@@ -105,25 +105,25 @@ void daLv4EdShutter_c::init_modeWait() {
 void daLv4EdShutter_c::modeWait() {
     if (mStatus == 0) {
         if (fopAcM_isSwitch(this, mCloseSw)) {
-            if (mWaitTimer == 0) {
+            if (mWaitTimer == 0.0f) {
                 if (getEventID() != 0xFF) {
                     orderEvent(getEventID(), 0xFF, 1);
                 } else {
                     eventStart();
                 }
             } else {
-                mWaitTimer--;
+                mWaitTimer = countDown(mWaitTimer);
             }
         }
     } else if (fopAcM_isSwitch(this, mOpenSw)) {
-        if (mWaitTimer == 0) {
+        if (mWaitTimer == 0.0f) {
             if (getEventID() != 0xFF) {
                 orderEvent(getEventID(), 0xFF, 1);
             } else {
                 eventStart();
             }
         } else {
-            mWaitTimer--;
+            mWaitTimer = countDown(mWaitTimer);
         }
     }
 }
