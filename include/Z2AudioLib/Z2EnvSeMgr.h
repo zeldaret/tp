@@ -171,6 +171,7 @@ struct Z2EnvSeMgr : public JASGlobalInstance<Z2EnvSeMgr> {
     /* 0x2E8 */ Z2Calc::FNoise1f field_0x2e8;
     /* 0x2F8 */ Z2Calc::FNoise1f field_0x2f8;
     /* 0x308 */ f32 mFogDensity;
+    f32 mStaticFadeAccum;
 };  // Size: 0x30C
 
 STATIC_ASSERT(sizeof(Z2EnvSeMgr) == 0x30C);

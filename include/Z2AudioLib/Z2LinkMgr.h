@@ -94,6 +94,7 @@ private:
     /* 0xCC */ bool mFlag13 : 1;
     /* 0xCC */ bool mFlag14 : 1;
     /* 0xCC */ bool mFlag15 : 1;
+    f32 mFrameAccum;
 };  // Size: 0xD0
 
 inline Z2CreatureLink* Z2GetLink() {

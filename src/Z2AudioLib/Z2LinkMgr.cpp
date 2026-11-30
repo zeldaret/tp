@@ -58,6 +58,7 @@ Z2CreatureLink::Z2CreatureLink() {
     mInWater = false;
     mMarkState = 0;
     mResumeAttack = false;
+    mFrameAccum = 0.0f;
 
     setSoundStarter(this);
     mKantera.setSoundStarter(this);
@@ -137,7 +138,9 @@ void Z2CreatureLink::framework(u32 mapinfo, s8 reverb) {
         mKantera.framework(mapinfo, reverb);
     }
 
-    if (field_0xc1 != 0xFF) {
+    bool frameStep = retailSteps(mFrameAccum) > 0;
+
+    if (field_0xc1 != 0xFF && frameStep) {
         field_0xc1++;
     }
 
@@ -157,6 +160,10 @@ void Z2CreatureLink::framework(u32 mapinfo, s8 reverb) {
 
     if (mMagnetized) {
         startLinkSoundLevel(Z2SE_AL_MAGNETIZED, 0, -1);
+    }
+
+    if (!frameStep) {
+        return;
     }
 
     mMoveSpeed = 0;

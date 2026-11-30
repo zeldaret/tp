@@ -29,6 +29,13 @@ static f32 sStickHigh = 0.5f;
 
 static f32 sStickCenter = 1.0f / 5.0f;
 
+static f32 lagStep(f32 diff, u8 divisor) {
+    if (DELTA_TIME == 1.0f) {
+        return diff / divisor;
+    }
+    return diff * dtEase(1.0f / divisor);
+}
+
 static Z2WolfHowlLine sHowlTobikusa[4] = {
     {HOWL_LINE_HIGH, 30},
     {HOWL_LINE_LOW, 30},
@@ -154,6 +161,8 @@ Z2WolfHowlMgr::Z2WolfHowlMgr() : JASGlobalInstance(true) {
     field_0x34 = 0.0f;
     field_0x30 = 0.0f;
     mGuideData = (Z2WolfHowlData*)&sGuideData;
+    mFrameAccum = 0.0f;
+    mFrameStep = true;
 }
 
 void Z2WolfHowlMgr::resetState() {
@@ -235,16 +244,16 @@ void Z2WolfHowlMgr::calcPitchMod(f32 param_0, f32 param_1) {
             if (pitchDiff == 0.0f) {
                 pitch = mNowPitch;
             } else if (pitchDiff > 0.0f) {
-                pitch = mNowPitch + (pitchDiff / struct_8045088C);
+                pitch = mNowPitch + lagStep(pitchDiff, struct_8045088C);
             } else {
-                pitch = mNowPitch + (pitchDiff / struct_8045088D);
+                pitch = mNowPitch + lagStep(pitchDiff, struct_8045088D);
             }
         }
 
         mNowPitch = pitch;
 
         f32 dVar11 = Z2Calc::linearTransform(param_1, 0.0f, 1.0f, 1.0f, cR_FlatWidth, true);
-        f32 fVar5 = field_0x28 + (dVar11 - field_0x28) / struct_80450894;
+        f32 fVar5 = field_0x28 + lagStep(dVar11 - field_0x28, struct_80450894);
         field_0x28 = fVar5;
         pitch *= fVar5;
 
@@ -255,6 +264,8 @@ void Z2WolfHowlMgr::calcPitchMod(f32 param_0, f32 param_1) {
 }
 
 s8 Z2WolfHowlMgr::startWolfHowlSound(f32 param_0, f32 stickValue, bool isHowl, f32 param_3) {
+    mFrameStep = retailSteps(mFrameAccum) > 0;
+
     if (mCorrectCurveID > Z2WOLFHOWL_UMAKUSA) {
         Z2GetSeqMgr()->setWindStoneVol(0.0f, 0);
     }
@@ -281,7 +292,9 @@ s8 Z2WolfHowlMgr::startWolfHowlSound(f32 param_0, f32 stickValue, bool isHowl, f
             calcVolumeMod(param_3);
         }
 
-        mTimer++;
+        if (mFrameStep) {
+            mTimer++;
+        }
     } else {
          if (mTimer > cBeginHowlTime) {
             if (mReleaseTimer < 30) {
@@ -290,8 +303,10 @@ s8 Z2WolfHowlMgr::startWolfHowlSound(f32 param_0, f32 stickValue, bool isHowl, f
                     calcPitchMod(0.0f, 0.0f);
                     calcVolumeMod(param_3);
                 }
-                mReleaseTimer++;
-                mTimer++;
+                if (mFrameStep) {
+                    mReleaseTimer++;
+                    mTimer++;
+                }
             } else {
                 resetState();
             }
@@ -480,7 +495,7 @@ s8 Z2WolfHowlMgr::checkLine() {
             mNowLineIndex = 0;
             mNowLineScore = 0;
             OS_REPORT("↓↓↓CheckCurveStart!!! correctCount:%d, block:%d, length%d\n", mCorrectScore, mNowLineIndex, field_0x92[mNowLineIndex]);
-        } else if (mTimer >= cBeginHowlTime) {
+        } else if (mTimer >= cBeginHowlTime && mFrameStep) {
             u32 howlTime = mTimer - cBeginHowlTime;
 
             u32 length = 0;
