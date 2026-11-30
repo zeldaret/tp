@@ -16,6 +16,7 @@
 #include "c/c_damagereaction.h"
 #include "f_op/f_op_camera_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "SSystem/SComponent/c_counter.h"
 
 
 class daB_DR_HIO_c : public JORReflexible {
@@ -2514,6 +2515,10 @@ bool daB_DR_c::mGliderMoveSub(f32 param_0) {
         return false;
     }
 
+    if (!crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+        return false;
+    }
+
     if (field_0x7e9 == 0) {
         mCount[0]++;
     } else {
@@ -2582,7 +2587,7 @@ void daB_DR_c::executeGliderAttack() {
         }
 
         ato = field_0x7a8 - current.pos;
-        if (ato.abs() < 3000.0f + NREG_F(5)) {
+        if (ato.abs() < 3000.0f + NREG_F(5) && crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
             if (field_0x7e9 == 0) {
                 mCount[0]++;
             } else {
@@ -2686,7 +2691,9 @@ void daB_DR_c::executeGliderAttack() {
 
             if (-G_CM3D_F_INF != mAcch.GetGroundH()) {
                 if (mAnm == ANM_DR_WIND_ATTACKB) {
-                    mCount[1]++;
+                    if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+                        mCount[1]++;
+                    }
                     if (mCount[1] > WREG_S(9)) {
                         var_f31 = 350.0f;
                         mCount[1] = WREG_S(9) + 1;

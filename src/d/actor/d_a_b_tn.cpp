@@ -2161,7 +2161,7 @@ void daB_TN_c::executeChaseH() {
         current.angle.y = shape_angle.y + 0x8000;
 
         if (mPlayerDistance < 200.0f && mTimer3 == 0) {
-            mWalkDir++;
+            mWalkDir += DELTA_TIME;
             if (mWalkDir > 60) {
                 if (mType == 1) {
                     mTimer3 = (int)l_HIO.mTimer3NormalType0;

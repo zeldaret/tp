@@ -173,7 +173,7 @@ private:
     /* 0x0A80 */ f32 mTimer5;
     /* 0x0A84 */ f32 mTimer7;
     /* 0x0A88 */ f32 mVibrationTimer;
-    /* 0x0A8C */ int mWalkDir;
+    /* 0x0A8C */ f32 mWalkDir;
     /* 0x0A90 */ f32 mUpdateModelTimer;
     /* 0x0A91 */ bool field_0xa91;
     /* 0x0A92 */ u8 mNextActionMode2;
