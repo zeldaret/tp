@@ -8,6 +8,7 @@
 #include "d/actor/d_a_e_vt.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "c/c_damagereaction.h"
 #include <cmath>
 #include "d/actor/d_a_player.h"
@@ -1125,7 +1126,7 @@ void daE_VA_c::calcOpRopePos() {
         f32 var_f31 = 0.0f;
 
         if (field_0x1104[i]) {
-            field_0x112c[i] += nREG_S(0) + 0x800;
+            field_0x112c[i] += dtStepS(nREG_S(0) + 0x800);
             cLib_chaseF(&field_0x1104[i], 0.0f, nREG_F(19) + 0.01f);
 
             var_r30 = (s16)cLib_targetAngleY(&sp60, &sp6C);
@@ -1146,13 +1147,13 @@ void daE_VA_c::calcOpRopePos() {
                         field_0xe44[idx].x = -0x4000;
                         field_0xe44[idx].z = 0;
                     } else if (field_0xe44[idx].x < -0x4000) {
-                        field_0xe44[idx].z += 0x20;
+                        field_0xe44[idx].z += dtStepS(0x20);
                     } else {
-                        field_0xe44[idx].z -= 0x20;
+                        field_0xe44[idx].z -= dtStepS(0x20);
                     }
 
                     cLib_chaseAngleS(&field_0xe44[idx].z, 0, 8);
-                    field_0xe44[idx].x += field_0xe44[idx].z;
+                    field_0xe44[idx].x += dtStepS(field_0xe44[idx].z);
 
                     f32 rope_len = getRopeLength(i);
                     sp84.y = rope_len * cM_ssin(field_0xe44[idx].x);
@@ -1165,12 +1166,12 @@ void daE_VA_c::calcOpRopePos() {
                     cLib_chasePos(&field_0x994[idx], sp78, 10.0f);
                 }
             } else if (mRopeCutStatus[idx] & 4) {
-                field_0x994[idx].y += -5.0f;
+                field_0x994[idx].y += -5.0f * DELTA_TIME;
                 if (field_0x994[idx].y < 5.0f) {
                     field_0x994[idx].y = 5.0f;
                 }
             } else if (mRopeCutStatus[idx] & 8) {
-                field_0x994[idx].y += -3.0f;
+                field_0x994[idx].y += -3.0f * DELTA_TIME;
                 if (field_0x994[idx].y < 5.0f) {
                     field_0x994[idx].y = 5.0f;
                 }
@@ -1403,7 +1404,7 @@ void daE_VA_c::calcRopeFirePos() {
 
     cXyz sp48;
     for (int i = 0; i < 10; i++) {
-        field_0x11b8[i] += nREG_F(15) + 60.0f;
+        field_0x11b8[i] += (nREG_F(15) + 60.0f) * DELTA_TIME;
 
         var_r24 = field_0x11b8[i] / getRopeLength(i);
         var_f29 = field_0x11b8[i] - ((f32)var_r24 * getRopeLength(i));
@@ -1916,7 +1917,7 @@ void daE_VA_c::executeTransChase() {
         /* fallthrough */
     case 1:
         if (abs((s16)(shape_angle.y - angleY_to_player)) > 0x6000) {
-            shape_angle.y += 0x400;
+            shape_angle.y += dtStepS(0x400);
         } else {
             cLib_addCalcAngleS(&shape_angle.y, angleY_to_player, 8, 0x400, 0x40);
         }
@@ -2272,12 +2273,12 @@ void daE_VA_c::executeOpaciWait() {
         mMode = 13;
         /* fallthrough */
     case 13:
-        field_0x14a4++;
+        field_0x14a4 += DELTA_TIME;
         mDemoCamCenter = eyePos;
 
         sp30.set(0.0f, field_0x14a4 + 50.0f, 700.0f);
         cLib_offsetPos(&mDemoCamEye, &current.pos, field_0x14ac, &sp30);
-        field_0x14ac += 80;
+        field_0x14ac += dtStepS(80);
 
         camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamBank, 0);
         cLib_addCalcAngleS(&shape_angle.y, -0x1000, 8, 0x100, 0x100);
@@ -2599,11 +2600,12 @@ void daE_VA_c::executeOpaciChase() {
 
         if (abs((s16)(field_0x1330 - angle_to_home)) < 0x2000) {
             s16 var_r29 = field_0x1330;
-            field_0x1330 += field_0x1336;
+            s16 circleStep = dtStepS(field_0x1336);
+            field_0x1330 += circleStep;
 
             if (mMode == 10) {
-                if (abs((s16)(field_0x1332 - field_0x1330)) <= abs(field_0x1336)) {
-                    if (abs((s16)(field_0x1332 - var_r29)) <= abs(field_0x1336)) {
+                if (abs((s16)(field_0x1332 - field_0x1330)) <= abs(circleStep)) {
+                    if (abs((s16)(field_0x1332 - var_r29)) <= abs(circleStep)) {
                         if (field_0x1332 == field_0x1334) {
                             mMode = 12;
                         } else {
@@ -3136,7 +3138,7 @@ void daE_VA_c::calcMagicMove() {
             }
 
             mMagicOldPos[i] = mMagicPos[i];
-            mMagicPos[i] += mMagicSpeed[i];
+            mMagicPos[i] += mMagicSpeed[i] * DELTA_TIME;
             mMagicAcch[i].CrrPos(dComIfG_Bgsp());
             break;
         }
