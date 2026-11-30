@@ -2510,8 +2510,10 @@ static void chain_control3(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
     }
 
     if (param_2 >= 2 && i_this->mAction != ACTION_END) {
+        bool chainRelease = false;
         if (i_chain_s->field_0x617d != 0) {
-            i_chain_s->field_0x617d--;
+            i_chain_s->field_0x617d = countDown(i_chain_s->field_0x617d);
+            chainRelease = reachedThisTick(i_chain_s->field_0x617d, 1.0f);
         }
 
         fopAc_ac_c* var_r24 = NULL;
@@ -2545,10 +2547,11 @@ static void chain_control3(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
                     i_chain_s->field_0x617d = 10;
                 } else {
                     i_chain_s->field_0x617d = 1;
+                    chainRelease = true;
                 }
             }
             
-            if (i_chain_s->field_0x617d == 1) {
+            if (chainRelease) {
                 i_chain_s->field_0x617c = 0;
                 i_chain_s->field_0x6170 = 0;
 

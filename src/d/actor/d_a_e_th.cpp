@@ -12,6 +12,7 @@
 #include "c/c_damagereaction.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
+#include "SSystem/SComponent/c_counter.h"
 
 class daE_TH_HIO_c : public JORReflexible {
 public:
@@ -182,9 +183,12 @@ static void ke_move(e_th_class* i_this) {
         }
     }
 
+    bool retailStep = crossedEvery(g_Counter.mCounter0Dt, 1.0f);
     th_ke_s* ke_s = i_this->mKe_s;
     for (int i = 0; i < 3; i++, ke_s++) {
-        ke_control(i_this, ke_s, i);
+        if (retailStep) {
+            ke_control(i_this, ke_s, i);
+        }
         ke_pos_set(i_this, ke_s, i);
     }
 }
@@ -281,7 +285,7 @@ static void e_th_spin_B(e_th_class* i_this) {
     sp18.y = 0.0f;
     sp18.z = i_this->speedF * i_this->mSpinAnmSpeed;
     MtxPosition(&sp18, &spC);
-    i_this->current.pos += spC;
+    i_this->current.pos += spC * DELTA_TIME;
 
     f32 speed_target = 0.0f;
     f32 anm_frame = i_this->mpModelMorf->getFrame();

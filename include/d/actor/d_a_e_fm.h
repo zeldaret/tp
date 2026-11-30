@@ -22,7 +22,7 @@ struct chain_s {
     /* 0x6174 */ f32 field_0x6174;
     /* 0x6178 */ f32 field_0x6178;
     /* 0x617C */ s8 field_0x617c;
-    /* 0x617D */ s8 field_0x617d;
+    /* 0x617D */ f32 field_0x617d;
     /* 0x617E */ s8 field_0x617e;
     /* 0x6180 */ cXyz field_0x6180;
     /* 0x618C */ cXyz field_0x618c;
