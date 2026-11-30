@@ -16,7 +16,7 @@ public:
 
     u8 getSwbit() { return fopAcM_GetParamBit(this, 0, 8); }
 
-    /* 0x568 */ u8 mTimer;
+    /* 0x568 */ f32 mTimer;
 };  // Size: 0x56C
 
 #endif /* D_A_TAG_SPRING_H */
