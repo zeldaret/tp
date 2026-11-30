@@ -2502,7 +2502,7 @@ bool dCamera_c::tactEvCamera() {
                 cXyz sp208 = relationalPos(mHorseActor, &tact_p->field_0x1c[tact_p->field_0x14]);
                 cXyz sp214 = relationalPos(mHorseActor, &tact_p->field_0x20[tact_p->field_0x14]);
                 if (!lineBGCheck(&sp208, &sp214, 0x4007) &&!lineCollisionCheck(sp208, sp214, mHorseActor, NULL, NULL)) {
-                    f32 ratio = 1.0f - powf(1.0f - local_1d0[tact_p->field_0x14], DELTA_TIME);
+                    f32 ratio = dtEase(local_1d0[tact_p->field_0x14]);
                     mViewCache.mCenter += (sp208 - mViewCache.mCenter) * ratio;
                     mViewCache.mEye += (sp214 - mViewCache.mEye) * ratio;
                 } else {

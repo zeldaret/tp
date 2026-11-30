@@ -897,16 +897,18 @@ bool dEvt_control_c::skipper() {
                 dComIfGp_setSButtonStatusForce(0x4D, 1);
             }
 
-            mSkipTimer += DELTA_TIME;
             if (mSkipTimer > 45.0f) {
                 mSkipTimer = 0.0f;
+            } else {
+                mSkipTimer += DELTA_TIME;
             }
         } else if (mSkipTimer != 0.0f) {
             if (canSkip && mIsSkipFade) {
-                mSkipTimer -= DELTA_TIME;
                 if (mSkipTimer < -20.0f) {
                     doSkip = true;
                     mSkipTimer = 0.0f;
+                } else {
+                    mSkipTimer -= DELTA_TIME;
                 }
             } else {
                 if (canSkip) {
