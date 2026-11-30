@@ -1161,7 +1161,7 @@ static int lure_standby(dmg_rod_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x14f8, sp8, 2, (JREG_S(9) + 4000));
 
     if (i_this->prev_rod_substick_y < 0.0f) {
-        if ((i_this->rod_substick_y - i_this->prev_rod_substick_y) >= 0.5f) {
+        if (DELTA_TIME > 0.0f && (i_this->rod_substick_y - i_this->prev_rod_substick_y) >= 0.5f * DELTA_TIME) {
             sp10 = 1;
             i_this->cast_power = fabsf(i_this->prev_rod_substick_y);
             i_this->cast_power *= i_this->cast_power;
@@ -3720,7 +3720,7 @@ static void uki_standby(dmg_rod_class* i_this) {
 
     BOOL sp8 = 0;
     if (i_this->prev_rod_substick_y < 0.0f) {
-        if (i_this->rod_substick_y - i_this->prev_rod_substick_y >= 0.2f) {
+        if (DELTA_TIME > 0.0f && i_this->rod_substick_y - i_this->prev_rod_substick_y >= 0.2f * DELTA_TIME) {
             sp8 = 1;
             i_this->cast_power = fabsf(i_this->prev_rod_substick_y);
             i_this->cast_power *= i_this->cast_power;
@@ -4234,7 +4234,7 @@ static void uki_main(dmg_rod_class* i_this) {
     }
 
     if (i_this->rod_substick_y <= -0.5f &&
-        i_this->rod_substick_y - i_this->prev_rod_substick_y <= -0.5f &&
+        DELTA_TIME > 0.0f && i_this->rod_substick_y - i_this->prev_rod_substick_y <= -0.5f * DELTA_TIME &&
         i_this->action == ACTION_UKI_STANDBY) {
         if (i_this->is_hook_in_water != 0) {
             daAlink_getAlinkActorClass()->seStartOnlyReverb(Z2SE_AL_ROD_SWING_LURE);

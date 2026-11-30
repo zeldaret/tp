@@ -520,7 +520,7 @@ static void henna_ride(npc_henna_class* i_this) {
         fopAc_ac_c* fish;
         if (lrl->action == 0) {
             if (i_this->field_0x710 == 0) {
-                i_this->field_0x710 = cM_rndF(100.0f) + 90.0f;
+                i_this->field_0x710 = (s16)(cM_rndF(100.0f) + 90.0f);
                 cMtx_YrotS(*calc_mtx, actor->shape_angle.y);
                 lookat_pos.x = cM_rndFX(200.0f);
                 lookat_pos.y = 0.0f;
@@ -528,7 +528,7 @@ static void henna_ride(npc_henna_class* i_this) {
                 MtxPosition(&lookat_pos, &i_this->field_0x714);
                 i_this->field_0x714 += actor->current.pos;
             } else {
-                i_this->field_0x710--;
+                i_this->field_0x710 = countDown(i_this->field_0x710);
             }
             i_this->field_0x720 = i_this->field_0x714;
             fish = (fopAc_ac_c*)fpcM_Search(s_fish_sub, i_this);
@@ -2291,7 +2291,6 @@ static void env_control(npc_henna_class* i_this) {
 
     env->field_0x1300 = i_this->field_0x738;
 
-    u32 counter = (u16)g_Counter.mCounter0;
     u16 mask = 0x1fff;
 
     f32 unkFloat1 = 0.3f;
@@ -2300,7 +2299,7 @@ static void env_control(npc_henna_class* i_this) {
         unkFloat1 = 0.6f;
     }
 
-    if ((counter & mask) == 0 && cM_rndF(1.0f) < unkFloat1) {
+    if (crossedEvery(g_Counter.mCounter0Dt, mask + 1.0f) && cM_rndF(1.0f) < unkFloat1) {
         OS_REPORT(" FISHING WETHER %d\n", cDmr_FishingWether);
         if (cDmr_FishingWether == 0) {
             env->wether = 1;
@@ -2414,7 +2413,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
     }
 
     if (i_this->field_0x6ba != 0) {
-        i_this->field_0x6ba--;
+        i_this->field_0x6ba = countDown(i_this->field_0x6ba);
         i_this->field_0x688 = 1;
         if (i_this->field_0x6ba == 0) {
             i_this->field_0x688 = 0;
@@ -2422,7 +2421,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
     }
 
     if (i_this->field_0x654 != 0) {
-        i_this->anm_speed += 1.0f;
+        i_this->anm_speed += DELTA_TIME;
         if (i_this->anm_speed > i_this->mpBtkAnms[i_this->field_0x654]->getEndFrame() - 2.0f) {
             i_this->anm_speed = i_this->mpBtkAnms[i_this->field_0x654]->getEndFrame() - 2.0f;
         }
@@ -2448,7 +2447,7 @@ static int daNpc_Henna_Execute(npc_henna_class* i_this) {
 
     s32 anmIndexOffset = 0;
     if (i_this->field_0x6a6 != 0) {
-        i_this->field_0x6a6--;
+        i_this->field_0x6a6 = countDown(i_this->field_0x6a6);
         anmIndexOffset = 4;
     }
 

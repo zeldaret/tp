@@ -134,7 +134,7 @@ static void npc_lf_move(fopAc_ac_c* param_0, lf_s* pFish) {
     cLib_addCalcAngleS2(&pFish->mAngle.x, -cM_atan2s(pos.y,JMAFastSqrt((pos.x * pos.x) + (pos.z * pos.z))),4,maxStepAngle);
     
     old_pos_y -= pFish->mAngle.y;
-    f32 float1 = old_pos_y * 5.0f;
+    f32 float1 = DELTA_TIME > 0.0f ? old_pos_y * 5.0f / DELTA_TIME : 0.0f;
 
     if (float1 > 4000.0f) {
         float1 = 4000.0f;
