@@ -280,6 +280,7 @@ private:
     /* 0x10F80 */ u32 field_0x10f80[30];
     /* 0x10FF8 */ u8 mInitHIO;
     f32 mVibRopeStepTime;
+    f32 mSleeveStepTime;
 };
 
 #endif /* D_A_E_VT_H */

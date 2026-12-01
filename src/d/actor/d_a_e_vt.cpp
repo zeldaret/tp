@@ -3411,7 +3411,14 @@ void daE_VA_c::mtx_set() {
 
     field_0x138b = 0;
     mpMorf->modelCalc();
-    calcJointSleeve();
+    int sleeveSteps = retailSteps(mSleeveStepTime);
+    if (sleeveSteps == 0) {
+        mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(JNT_LEFT_COTH_01));
+        mDoMtx_stack_c::multVecZero(&field_0x140c[0]);
+    }
+    for (; sleeveSteps > 0; sleeveSteps--) {
+        calcJointSleeve();
+    }
 
     field_0x138b = 1;
     mpMorf->modelCalc();

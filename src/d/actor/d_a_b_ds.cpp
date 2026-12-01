@@ -2368,7 +2368,7 @@ void daB_DS_c::executeEtcDamage() {
         break;
     case 3:
     case 4:
-        if ((int)mpMorf->getFrame() == smokeSet_dt[mBackboneLevel]) {
+        if (passedThisTick(mpMorf->getFrame(), smokeSet_dt[mBackboneLevel])) {
             if (mMode == 4) {
                 hand_smokeSet(1);
             } else {
@@ -2527,7 +2527,9 @@ void daB_DS_c::executeBreathSearch() {
         if ((int)mpMorf->getFrame() >= 177 && (int)mpMorf->getFrame() <= 195) {
             mHandAtRCyl.OnAtSetBit();
             mHandAtLCyl.OnAtSetBit();
-            hand_smokeSet(0);
+            if (crossedEvery(mpMorf->getFrame(), 1.0f)) {
+                hand_smokeSet(0);
+            }
         } else {
             mHandAtLCyl.OffAtSetBit();
             mHandAtRCyl.OffAtSetBit();
