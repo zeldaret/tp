@@ -88,7 +88,7 @@ static int daKytag04_Draw(kytag04_class* i_this) {
 
             i_this->mpModel->setBaseScale(sp50);
             i_this->mpModel->setBaseTRMtx(sp40);
-            i_this->mBtk.entry(i_this->mpModel->getModelData(), floorf(i_this->mBtk.getFrame()));
+            i_this->mBtk.entry(i_this->mpModel->getModelData());
             i_this->mBrk.entry(i_this->mpModel->getModelData());
 
             if (i_this->field_0x5cc >= 15) {
