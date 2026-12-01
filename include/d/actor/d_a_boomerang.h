@@ -184,6 +184,8 @@ private:
     /* 0xDC0 */ int (daBoomerang_c::*m_procFn)();
     /* 0xDCC */ void (daBoomerang_c::*m_setAimActorFn)(fopAc_ac_c*);
     /* 0xDD8 */ void (daBoomerang_c::*m_cancelLockActorFn)(fopAc_ac_c*);
+    f32 m_stepPhase;
+    cXyz m_stepStartPos;
 };
 
 STATIC_ASSERT(sizeof(daBoomerang_c) == 0xDE4);

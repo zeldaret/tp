@@ -952,6 +952,8 @@ int daBoomerang_c::procWait() {
         field_0x954 = 30.0f;
         field_0x955 = 0;
         field_0x962 = player->getBoomBgThroughTime();
+        m_stepPhase = 0.0f;
+        m_stepStartPos = current.pos;
 
         procMove();
     } else if (dCam_getBody()->Mode() != 8) {
@@ -1096,6 +1098,10 @@ int daBoomerang_c::procMove() {
     f32 temp_f30 = sp38.abs();
     cXyz sp2C;
 
+    if (m_stepPhase < DELTA_TIME) {
+        m_stepStartPos = current.pos;
+    }
+
     if (temp_f30 > 0.1f) {
         sp2C = sp38 / temp_f30;
     } else {
@@ -1195,8 +1201,16 @@ int daBoomerang_c::procMove() {
 
     cXyz sp20 = m_aimPos - current.pos;
 
-    if (temp_f30 < speedF && field_0x957 == 0 && !checkStateFlg0(FLG0_1)) {
-        if (sp20.inprod(sp38) <= 0.0f) {
+    m_stepPhase += DELTA_TIME;
+    bool stepEnd = m_stepPhase >= 1.0f;
+    if (stepEnd) {
+        m_stepPhase -= 1.0f;
+    }
+
+    cXyz stepAim = m_aimPos - m_stepStartPos;
+
+    if (stepEnd && stepAim.abs() < speedF && field_0x957 == 0 && !checkStateFlg0(FLG0_1)) {
+        if (sp20.inprod(stepAim) <= 0.0f) {
             if (checkStateFlg0(FLG0_10)) {
                 onStateFlg0(FLG0_2);
                 offStateFlg0(FLG0_10);
