@@ -95,6 +95,7 @@ private:
     /* 0x634 */ u8 field_0x634;
     /* 0x635 */ u8 field_0x635;
     /* 0x636 */ u8 field_0x636;
+    f32 mRopeStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjItaRope_c) == 0x638);

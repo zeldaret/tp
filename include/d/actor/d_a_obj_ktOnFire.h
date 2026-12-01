@@ -29,7 +29,7 @@ public:
 private:
     /* 0x568 */ dCcD_Stts mCcStts;
     /* 0x5A4 */ dCcD_Cyl mCcCyl;
-    /* 0x6E0 */ u8 mWaitTime;
+    /* 0x6E0 */ f32 mWaitTime;
     /* 0x6E1 */ u8 mIsSwitch;
     /* 0x6E2 */ u8 field_0x6e2;
     /* 0x6E4 */ cXyz mTorchPos;

@@ -6,6 +6,7 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_obj_dust.h"
+#include "SSystem/SComponent/c_counter.h"
 
 static const char* l_arcName = "M_Dust";
 
@@ -109,8 +110,8 @@ static void rideCallBack(dBgW* i_bgw, fopAc_ac_c* i_bgActor, fopAc_ac_c* i_rideA
     fopAc_ac_c* ride_actor = (fopAc_ac_c*)i_rideActor;
     daObjDust_c* a_this = (daObjDust_c*)i_bgActor;
 
-    if (std::abs(ride_actor->current.pos.y - ride_actor->old.pos.y) > 30.0f) {
-        a_this->mRideBounce = ride_actor->current.pos.y - ride_actor->old.pos.y;
+    if (DELTA_TIME > 0.0f && std::abs(ride_actor->current.pos.y - ride_actor->old.pos.y) > 30.0f * DELTA_TIME) {
+        a_this->mRideBounce = (ride_actor->current.pos.y - ride_actor->old.pos.y) / DELTA_TIME;
     }
 }
 
@@ -199,8 +200,15 @@ int daObjDust_c::Execute(Mtx** i_mtx) {
         e_ymb_Pos = &fopAcM_GetPosition(e_ymb);
     }
    
-    mRideOscillationPhaseX += 768.0f + TREG_F(1) + ((2.0f + HREG_F(1)) * mRideIntensity) + ((2.0f + BREG_F(3)) * mRideOscillationSpeed);
-    mRideOscillationPhaseZ += 768.0f + TREG_F(2) + ((2.0f + HREG_F(2)) * mRideIntensity) + ((2.0f + BREG_F(3)) * mRideOscillationSpeed);
+    f32 phaseStepX = 768.0f + TREG_F(1) + ((2.0f + HREG_F(1)) * mRideIntensity) + ((2.0f + BREG_F(3)) * mRideOscillationSpeed);
+    f32 phaseStepZ = 768.0f + TREG_F(2) + ((2.0f + HREG_F(2)) * mRideIntensity) + ((2.0f + BREG_F(3)) * mRideOscillationSpeed);
+    if (DELTA_TIME == 1.0f) {
+        mRideOscillationPhaseX += phaseStepX;
+        mRideOscillationPhaseZ += phaseStepZ;
+    } else {
+        mRideOscillationPhaseX += dtStepS(phaseStepX);
+        mRideOscillationPhaseZ += dtStepS(phaseStepZ);
+    }
     Check_RideOn();
 
     if (e_ymb != NULL) {

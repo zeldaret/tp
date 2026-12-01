@@ -1052,7 +1052,7 @@ void daObjLv6Bm_c::actionDead() {
             break;
 
         case 5:
-            if (mpBckAnm->getFrame() == mpBckAnm->getEndFrame() - 6.0f) {
+            if (passedThisTick(mpBckAnm->getFrame(), mpBckAnm->getEndFrame() - 6.0f)) {
                 fopAcM_seStart(this, Z2SE_EN_BM_DOWN, 0);
             }
 

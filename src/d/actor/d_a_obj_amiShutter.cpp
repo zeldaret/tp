@@ -9,6 +9,7 @@
 #include "d/actor/d_a_player.h"
 #include "c/c_damagereaction.h"
 #include "d/d_bg_w.h"
+#include "delta_time.h"
 
 struct daAmiShutter_HIO_c : public mDoHIO_entry_c {
     /* 0x04 */ f32 mRange;
@@ -210,7 +211,7 @@ void daAmiShutter_c::init_modeCloseEvent() {
 
 void daAmiShutter_c::modeCloseEvent() {
     if (mWaitTime != 0) {
-        mWaitTime -= 1;
+        mWaitTime = countDown(mWaitTime);
         return;
     }
 

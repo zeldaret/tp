@@ -8,6 +8,7 @@
 #include "d/actor/d_a_obj_lv4PoGate.h"
 #include "d/d_com_inf_game.h"
 #include "f_pc/f_pc_name.h"
+#include "delta_time.h"
 
 daLv4PoGate_HIO_c::daLv4PoGate_HIO_c() {
     mOpenSpeed = 10.0f;
@@ -152,7 +153,7 @@ void daLv4PoGate_c::init_modeMoveCloseWait() {
 
 void daLv4PoGate_c::modeMoveCloseWait() {
     if (mCloseWaitTime != 0) {
-        mCloseWaitTime--;
+        mCloseWaitTime = countDown(mCloseWaitTime);
     } else {
         init_modeMoveClose2();
     }
@@ -177,7 +178,7 @@ void daLv4PoGate_c::init_modeMoveClose2Wait() {
 
 void daLv4PoGate_c::modeMoveClose2Wait() {
     if (mCloseWaitTime != 0) {
-        mCloseWaitTime--;
+        mCloseWaitTime = countDown(mCloseWaitTime);
     } else {
         init_modeMoveClose3();
     }

@@ -23,6 +23,7 @@ u8 daObjLndRope_c::getPathId() {
 
 void daObjLndRope_c::create_init() {
     gravity = attr()->mGravity;
+    mRopeStepTime = 0.0f;
     dPath* roomPath = dPath_GetRoomPath(getPathId(), fopAcM_GetRoomNo(this));
 
     dPnt* pathPoints = roomPath->m_points;
@@ -174,12 +175,9 @@ void daObjLndRope_c::setNormalRopePos() {
     cXyz* current = mRopeMat.getPos(0);
 
     for (i = 1; i < 14;) {
-        if (DELTA_TIME < 1.0f) {
-            *ropePos = *pos2 + (*ropePos - *pos2) * DELTA_TIME;
-        }
         f32 adjustedRopeY = current->y + mPos.y * getStartRate(ropePos);
 
-        *pos1 = *pos1 * (1.0f - DELTA_TIME) + (*ropePos - *pos2) * attr()->field_0x8;
+        *pos1 = (*ropePos - *pos2) * attr()->field_0x8;
         *pos2 = *ropePos;
         ropePos->y += attr()->field_0xc * (adjustedRopeY - ropePos->y);
 
@@ -246,7 +244,9 @@ static int daObjLndRope_Draw(daObjLndRope_c* i_this) {
 
 int daObjLndRope_c::execute() {
     gravity = attr()->mGravity;
-    setNormalRopePos();
+    for (int steps = retailSteps(mRopeStepTime); steps > 0; steps--) {
+        setNormalRopePos();
+    }
     return 1;
 }
 

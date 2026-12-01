@@ -71,7 +71,7 @@ private:
     /* 0x5c7 */ u8 mSwitch;
     /* 0x5c8 */ f32 mPosZ;
     /* 0x5cc */ cXyz mPos;
-    /* 0x5d8 */ u8 mWaitTime;
+    /* 0x5d8 */ f32 mWaitTime;
     /* 0x5d9 */ bool mOpen;
 };
 

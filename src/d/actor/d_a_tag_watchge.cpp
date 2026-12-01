@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_tag_watchge.h"
 #include "f_pc/f_pc_name.h"
+#include "delta_time.h"
 
 int daTagWatchGe_c::draw() {
     return 1;
@@ -31,7 +32,7 @@ static void* s_watchge(void* i_guayP, void* i_this) {
 
 int daTagWatchGe_c::execute() {
     if (field_0x56a != 0) {
-        field_0x56a--;
+        field_0x56a = countDown(field_0x56a);
     } else {
         m_group_count = 0;
         fopAcM_Search(s_watchge,this);

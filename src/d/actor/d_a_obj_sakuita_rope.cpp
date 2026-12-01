@@ -158,6 +158,7 @@ inline daObjItaRope_c::~daObjItaRope_c() {
 
 void daObjItaRope_c::create_init() {
     gravity = attr().mGravity;
+    mRopeStepTime = 0.0f;
     JUT_ASSERT(359, getPathID() != 0xff);
     dPath* path = dPath_GetRoomPath(getPathID(), fopAcM_GetRoomNo(this));
     JUT_ASSERT(361, path != NULL && (path->m_num == 2));
@@ -258,11 +259,8 @@ void daObjItaRope_c::setNormalRopePos() {
     pRope = mRopes;
     cXyz* startPos = mLineMat.getPos(0);
     for (i = 1; i < field_0x635 - 1; i++, pPos++, pRope++) {
-        if (DELTA_TIME < 1.0f) {
-            *pPos = pRope->field_0x0c + (*pPos - pRope->field_0x0c) * DELTA_TIME;
-        }
         f32 dVar10 = startPos->y + (field_0x620.y * getStartRate(pPos));
-        pRope->field_0x00 = pRope->field_0x00 * (1.0f - DELTA_TIME) + (*pPos - pRope->field_0x0c) * attr().mSpeedRate;
+        pRope->field_0x00 = (*pPos - pRope->field_0x0c) * attr().mSpeedRate;
         pRope->field_0x0c = *pPos;
         pPos->y += (dVar10 - pPos->y) * attr().mOffsetRate;
     }
@@ -332,7 +330,9 @@ static int daObjItaRope_Draw(daObjItaRope_c* i_this) {
 
 int daObjItaRope_c::execute() {
     gravity = attr().mGravity;
-    setNormalRopePos();
+    for (int steps = retailSteps(mRopeStepTime); steps > 0; steps--) {
+        setNormalRopePos();
+    }
     cXyz cStack_2c = dKyw_get_AllWind_vecpow(&current.pos);
     cXyz* pPos = mLineMat.getPos(0) +  1;
     Sakuita_c* pSakuita = mSakuitas;

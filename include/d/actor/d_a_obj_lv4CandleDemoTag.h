@@ -48,7 +48,7 @@ private:
     /* 0x585 */ u8 mPathID;
     /* 0x586 */ u8 mSwNG;
     /* 0x587 */ u8 mSwDest;
-    /* 0x588 */ u16 mEnemyWaitTime;
+    /* 0x588 */ f32 mEnemyWaitTime;
     /* 0x58C */ daLv4EdShutter_c* mpShutterActor;
 };
 
