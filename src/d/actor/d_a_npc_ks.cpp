@@ -970,13 +970,18 @@ static int npc_ks_ori2(npc_ks_class* i_this) {
             mae = i_this->guide_path - actor->current.pos;
             i_this->current_angle.y = cM_atan2s(mae.x, mae.z);
             i_this->current_angle.x = -cM_atan2s(mae.y, JMAFastSqrt(mae.x * mae.x + mae.z * mae.z));
-            if (mae.abs() < actor->speedF * 1.2f) {
+            if (mae.abs() < actor->speedF * 1.2f * DELTA_TIME) {
                 actor->current.pos = i_this->guide_path;
                 i_this->mode = 11;
                 i_this->field_0xbe0 = 1;
                 i_this->path_no++;
                 if (guide_path_04[i_this->path_no].field_0x0 < 0) {
-                    fopAcM_delete(actor);
+                    if (i_this->demo_mode != 0) {
+                        i_this->mode = 16;
+                        actor->speedF = 0.0f;
+                    } else {
+                        fopAcM_delete(actor);
+                    }
                 }
             }
             break;
@@ -985,9 +990,16 @@ static int npc_ks_ori2(npc_ks_class* i_this) {
             mae.x = i_this->guide_path.x - actor->current.pos.x;
             mae.z = i_this->guide_path.z - actor->current.pos.z;
             i_this->current_angle.y = cM_atan2s(mae.x, mae.z);
-            if (JMAFastSqrt(mae.x * mae.x + mae.z * mae.z) < (actor->speedF * 1.2f)) {
+            if (JMAFastSqrt(mae.x * mae.x + mae.z * mae.z) < (actor->speedF * 1.2f * DELTA_TIME)) {
                 i_this->path_no++;
                 i_this->mode = 11;
+            }
+            break;
+
+        case 16:
+            rv = 2;
+            if (i_this->demo_mode == 0) {
+                fopAcM_delete(actor);
             }
     }
 
