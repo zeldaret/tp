@@ -18,8 +18,14 @@
 #include <cstring>
 
 static inline int dEvDt_scaleTicks(int i_ticks) {
-    if (i_ticks > 0 && DELTA_TIME > 0.0f) {
-        return (int)(i_ticks / DELTA_TIME + 0.5f);
+    f32 step = DELTA_TIME;
+#if PLATFORM_PC
+    if (step <= 0.0f) {
+        step = 30.0f / cr::vdt::getSimRate();
+    }
+#endif
+    if (i_ticks > 0 && step > 0.0f) {
+        return (int)(i_ticks / step + 0.5f);
     }
     return i_ticks;
 }
