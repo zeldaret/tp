@@ -17,5 +17,6 @@ struct Cutscene {
 
 const Cutscene* Cutscenes(int* countOut);
 const Cutscene* FindCutscene(const char* event, const char* stage);
+void Play(const Cutscene& cutscene);
 
 }
