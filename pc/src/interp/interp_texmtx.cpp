@@ -524,8 +524,15 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<
     if (diff) {
         for (u16 i = 0; i < pData->getMaterialNum(); i++) {
             J3DMatPacket* pPacket = pModel->getMatPacket(i);
-            if (pPacket != nullptr && pPacket->getDisplayListObj() != nullptr) {
+            if (pPacket == nullptr) {
+                continue;
+            }
+            if (pPacket->getDisplayListObj() != nullptr) {
                 backupDisplayList(rState, pPacket->getDisplayListObj());
+            }
+            J3DShapePacket* pInitShapePacket = pPacket->mpInitShapePacket;
+            if (pInitShapePacket != nullptr && pInitShapePacket->getDisplayListObj() != nullptr) {
+                backupDisplayList(rState, pInitShapePacket->getDisplayListObj());
             }
         }
         rebuildDiff(pModel);
