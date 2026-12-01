@@ -588,7 +588,7 @@ void daAlink_c::setDemoData() {
             endDemoMode();
         }
 
-        if (mMidnaTalkDelayTimer != 0) {
+        if (mMidnaTalkDelayTimer != 0 && mFrameStep) {
             mMidnaTalkDelayTimer--;
         }
         (void)0;
@@ -3355,7 +3355,9 @@ int daAlink_c::procCoFogDead() {
 
     int roomNo;
     if (mProcVar0.field_0x3008 > 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
     } else if (mProcVar0.field_0x3008 == 0) {
         roomNo = fopAcM_GetRoomNo(this);
         if (dStage_changeScene(daTagMist_c::getPlayerNo(), 0.0f, 5, roomNo, shape_angle.y, -1))
@@ -3782,7 +3784,9 @@ int daAlink_c::procTradeItemOut() {
             mProcVar2.field_0x300c = setTradeItemAnime();
             mNormalSpeed = 0.0f;
         } else if (mProcVar0.field_0x3008 != 0) {
-            mProcVar0.field_0x3008--;
+            if (mFrameStep) {
+                mProcVar0.field_0x3008--;
+            }
         } else {
             field_0x3198 = 0;
             mProcVar2.field_0x300c = setTradeItemAnime();

@@ -115,6 +115,7 @@ int daAlink_c::procSpinnerReadyInit() {
     setHeavyBoots(0);
 
     speed.y = 26.0f;
+    correctLaunchSpeed();
     voiceStart(Z2SE_AL_V_JUMP_S);
     seStartOnlyReverb(Z2SE_AL_SPINNER_START);
 

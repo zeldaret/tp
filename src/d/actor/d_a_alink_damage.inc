@@ -1139,6 +1139,8 @@ int daAlink_c::procCoLargeDamageInit(int i_type, BOOL i_isLargeDmg, s16 param_2,
             }
         }
 
+        correctLaunchSpeed();
+
         if (param_5 != 2) {
             if (i_type != -6) {
                 if (checkWolf()) {

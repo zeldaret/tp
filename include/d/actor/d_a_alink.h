@@ -1681,6 +1681,7 @@ public:
     BOOL checkHeavyStateOn(BOOL, BOOL);
     void initGravity();
     void setSpecialGravity(f32 i_gravity, f32 i_speed, BOOL i_isOffFlag);
+    void correctLaunchSpeed();
     void transAnimeProc(cXyz*, f32, f32);
     void setFootSpeed();
     void posMove();

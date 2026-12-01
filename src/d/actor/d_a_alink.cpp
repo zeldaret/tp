@@ -12854,6 +12854,15 @@ void daAlink_c::setSpecialGravity(f32 i_gravity, f32 i_speed, BOOL i_isOffFlag) 
     maxFallSpeed = i_speed;
 }
 
+void daAlink_c::correctLaunchSpeed() {
+    f32 launchGravity = gravity;
+    if (checkHeavyStateOn(TRUE, TRUE) && mProcID != PROC_SPINNER_READY && !checkNoResetFlg0(FLG0_WATER_IN_MOVE)) {
+        launchGravity *= 2.25f;
+    }
+
+    speed.y += launchGravity * (1.0f - DELTA_TIME) * 0.5f;
+}
+
 void daAlink_c::transAnimeProc(cXyz* param_0, f32 param_1, f32 param_2) {
     mDoExt_MtxCalcAnmBlendTbl* temp_r26 = field_0x1f20;
     *param_0 = field_0x34d4;
@@ -15898,6 +15907,7 @@ int daAlink_c::procSideStepInit(int i_jumpDirection) {
         speed.y *= mpHIO->mItem.mIronBoots.m.mWaterVelocityY;
     }
 
+    correctLaunchSpeed();
     voiceStart(Z2SE_AL_V_JUMP_S);
     mProcVar2.field_0x300c = 0;
     mProcVar3.field_0x300e = 0;
@@ -16327,6 +16337,7 @@ int daAlink_c::procFrontRollCrashInit() {
         speed.y *= mpHIO->mItem.mIronBoots.m.mWaterVelocityY;
     }
 
+    correctLaunchSpeed();
     ANGLE_ADD_2(current.angle.y, 0x8000);
     setFrontRollCrashShock(mRollCrashFlg);
     voiceStart(Z2SE_AL_V_ZENTEN_FAIL);
@@ -16556,6 +16567,7 @@ int daAlink_c::procBackJumpInit(int param_0) {
         voiceStart(Z2SE_AL_V_BACKTEN);
     }
 
+    correctLaunchSpeed();
     field_0x3478 = mNormalSpeed;
 
     if (isHorseRide) {
@@ -16808,6 +16820,7 @@ int daAlink_c::procAutoJumpInit(int param_0) {
     mNormalSpeed = speedF * mpHIO->mAutoJump.m.mJumpSpeedRate;
     speed.y = mNormalSpeed * cM_ssin(angle);
     mNormalSpeed *= cM_scos(angle);
+    correctLaunchSpeed();
 
     if (isCuccoJump) {
         mNormalSpeed = mpHIO->mAutoJump.m.mCuccoStartSpeed;
@@ -16970,6 +16983,7 @@ int daAlink_c::procDiveJumpInit() {
     setHeavyBoots(0);
 
     speed.y = mpHIO->mAutoJump.m.mDiveSpeedV;
+    correctLaunchSpeed();
     mNormalSpeed = mpHIO->mAutoJump.m.mDiveSpeedH;
     gravity = mpHIO->mAutoJump.m.mDiveGravity;
 
@@ -17013,6 +17027,7 @@ int daAlink_c::procRollJumpInit() {
     field_0x3478 = mRollJumpSpeedH;
     mNormalSpeed = mRollJumpSpeedH;
     speed.y = mRollJumpSpeedV;
+    correctLaunchSpeed();
 
     mPrevAngleY = mRollJumpAngle;
     shape_angle.y = mRollJumpAngle;
@@ -17103,6 +17118,7 @@ int daAlink_c::procFallInit(int param_0, f32 i_morf) {
 
         mNormalSpeed = field_0x3408;
         speed.y = field_0x340c;
+        correctLaunchSpeed();
         mProcVar5.field_0x3012 = 1;
     }
 
@@ -17249,6 +17265,7 @@ int daAlink_c::procSmallJumpInit(int param_0) {
                        mpHIO->mWallHang.mSmallJump.m.mSmallJumpAnm.mInterpolation);
         setJumpMode();
         speed.y = 24.0f;
+        correctLaunchSpeed();
         voiceStart(Z2SE_AL_V_JUMP_S);
         field_0x2f99 = 15;
         field_0x33b0 = field_0x3588.y;
@@ -17310,6 +17327,7 @@ int daAlink_c::procSmallJump() {
                                                  (field_0x3478 - current.pos.y))));
         }
 
+        correctLaunchSpeed();
         voiceStart(Z2SE_AL_V_JUMP_S);
         field_0x2f99 = 7;
 
