@@ -691,7 +691,7 @@ int daCanoe_c::execute() {
     
         if (field_0x1456 != 0) {
             field_0x1456 = countDown(field_0x1456);
-            shape_angle.z += (s16)(field_0x1454 * cM_fsin(0.20943952f * field_0x1456) * DELTA_TIME);
+            shape_angle.z += field_0x1454 * cM_fsin(0.20943952f * field_0x1456) * DELTA_TIME;
         }
 
         if (speedF >= 0.0f) {

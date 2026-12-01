@@ -2837,7 +2837,7 @@ static void action(e_dn_class* i_this) {
     var_f31 *= var_f31;
 
     for (int i = 0; i < 4; i++) {
-        i_this->field_0x80e[i].x = var_f31 * (cM_ssin((int)(i_this->frame_counter * (DREG_S(5) + 5000)) + i * (DREG_S(7) + -15000)) * (DREG_F(18) + 5.0f));
+        i_this->field_0x80e[i].x = var_f31 * (cM_ssin((int)((f64)i_this->frame_counter * (DREG_S(5) + 5000)) + i * (DREG_S(7) + -15000)) * (DREG_F(18) + 5.0f));
         i_this->field_0x80e[i].y = var_f31 * (cM_ssin((int)(i_this->frame_counter * (DREG_S(5) + 0x12C0)) + i * (DREG_S(7) + -13000)) * (DREG_F(18) + 5.0f));
     }
 

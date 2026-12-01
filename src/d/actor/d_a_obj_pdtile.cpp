@@ -255,7 +255,11 @@ int daObjPDtile_c::Execute(Mtx** param_1) {
         current.angle.x = field_0x7b0 * cM_ssin((int)(field_0x7ac * 10000));
         current.angle.z = field_0x7b0 *
                       cM_ssin(field_0x7b2 + (int)(field_0x7ac * 10000));
-        field_0x7b0 *= powf(0.95f, DELTA_TIME);
+        if (DELTA_TIME == 1.0f) {
+            field_0x7b0 = (s16)(field_0x7b0 * 0.95f);
+        } else {
+            field_0x7b0 *= powf(0.95f, DELTA_TIME);
+        }
         field_0x61c *= powf(0.95f, DELTA_TIME);
         if (field_0x7b0 < 32) {
             field_0x7b0 = 0;

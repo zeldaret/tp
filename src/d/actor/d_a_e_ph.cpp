@@ -264,7 +264,8 @@ static u8 initialized;
 static daE_PH_HIO_c l_HIO;
 
 void daE_PH_c::SetShapeAngle() {
-    mHeadRotX += dtStepS(field_0x612 * mAnmSpeed);
+    f32 headStep = field_0x612 * mAnmSpeed;
+    mHeadRotX = DELTA_TIME == 1.0f ? (s16)(int)(mHeadRotX + headStep) : mHeadRotX + dtStepS(headStep);
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612 * mAnmSpeed, -1);
 
     cXyz target_pos(mCurrentPntPos.x, mCurrentPntPos.y, mCurrentPntPos.z);

@@ -253,8 +253,14 @@ int daObjIce_s_c::Execute(f32 (**param_1)[3][4]) {
     dVar7 = l_HIO.mSinkingAmount;
     cLib_chaseF(&field_0x5a4, 0.0f, 0.04f);
     cLib_chaseS(&field_0x5d8, 0, 0x100);
-    field_0x5d4 = wrapAngle(field_0x5d4 + ((TREG_S(1) + 848) + (HREG_F(1) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
-    field_0x5d6 = wrapAngle(field_0x5d6 + ((TREG_S(2) + 848) + (HREG_F(2) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    f32 wobbleX = field_0x5d4 + ((TREG_S(1) + 848) + (HREG_F(1) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME;
+    f32 wobbleZ = field_0x5d6 + ((TREG_S(2) + 848) + (HREG_F(2) + 1.8f) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME;
+    if (DELTA_TIME == 1.0f) {
+        wobbleX = (f32)(int)wobbleX;
+        wobbleZ = (f32)(int)wobbleZ;
+    }
+    field_0x5d4 = wrapAngle(wobbleX);
+    field_0x5d6 = wrapAngle(wobbleZ);
     cLib_addCalc(&current.pos.y,
                  field_0x5e0 + (field_0x5b0 + field_0x5a4 * ((yREG_F(1) + 6.0f) + dVar7) +
                      ((HREG_F(4) + 5.0f) * cM_ssin((s16)field_0x5d6 + oREG_S(3) + field_0x5e6))),

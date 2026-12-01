@@ -2787,10 +2787,10 @@ void daAlink_c::setHairAngle(cXyz* param_0, f32 param_1, f32 param_2) {
 
     var_f31 = 0.15f + (0.85f * var_f31);
 
-    field_0x3070 = wrapAngle(field_0x3070 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
-    field_0x3072 = wrapAngle(field_0x3072 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
-    field_0x3074 = wrapAngle(field_0x3074 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
-    field_0x3076 = wrapAngle(field_0x3076 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
+    field_0x3070 = wrapAngle(field_0x3070 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
+    field_0x3072 = wrapAngle(field_0x3072 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
+    field_0x3074 = wrapAngle(field_0x3074 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
+    field_0x3076 = wrapAngle(field_0x3076 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
 
     temp_f27 = 1.0f / temp_f27;
     param_0->x *= temp_f27;

@@ -2322,7 +2322,7 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
 
     for (s32 i = 0; i <= 8; i++) {
         i_this->field_0xe96[i] = i_this->field_0xeb0 *
-                     cM_ssin((s16)((int)(i_this->field_0x6de * (7000 + KREG_S(2))) + i * (11000 + KREG_S(3))));
+                     cM_ssin((s16)((int)((f64)i_this->field_0x6de * (7000 + KREG_S(2))) + i * (11000 + KREG_S(3))));
     }
 
     cLib_addCalc0(&i_this->field_0xeb0, 1.0f, 200.0f + TREG_F(18));
@@ -2356,7 +2356,7 @@ static int daE_Yr_Execute(e_yr_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0xea8, unkShort3, 4, 0x800);
     cLib_addCalcAngleS2(&i_this->field_0xeaa, unkShort4, 4, 0x800);
 
-    i_this->field_0xeb4 = i_this->field_0xec0 * cM_ssin((s16)(int)(i_this->field_0x6de * (7000 + NREG_S(2))));
+    i_this->field_0xeb4 = i_this->field_0xec0 * cM_ssin((s16)(int)((f64)i_this->field_0x6de * (7000 + NREG_S(2))));
 
     cLib_addCalc0(&i_this->field_0xec0, 1.0f, 300.0f + NREG_F(18));
 
@@ -2536,7 +2536,7 @@ static int daE_Yr_Create(fopAc_ac_c* i_this) {
         yr->mSph4.SetStts(&yr->mStts);
 
         yr->field_0x6a4[3] = (s16)(cM_rndF(200.0f) + 300.0f);
-        yr->field_0x6de = cM_rndF(10000.0f);
+        yr->field_0x6de = (int)cM_rndF(10000.0f);
         i_this->attention_info.distances[fopAc_attn_BATTLE_e] = 22;
 
 #if DEBUG

@@ -121,7 +121,7 @@ void daObjH_Saku_c::Action() {
             shape_angle.y += (s16)(field_0x5d6.y * DELTA_TIME);
             shape_angle.x += (s16)(field_0x5d6.x * DELTA_TIME);
             ANGLE_SUB(shape_angle.z, (int)(0x100 * DELTA_TIME));
-            field_0x5bc.y += (s16)(field_0x5d0.y * 1.5f * DELTA_TIME);
+            field_0x5bc.y += field_0x5d0.y * 1.5f * DELTA_TIME;
             field_0x5bc.x += (s16)(field_0x5d0.x * DELTA_TIME);
             ANGLE_SUB(field_0x5bc.z, (int)(0x100 * DELTA_TIME));
             break;

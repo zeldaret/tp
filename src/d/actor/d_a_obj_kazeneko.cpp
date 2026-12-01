@@ -156,7 +156,11 @@ static int daObjKazeNeko_Draw(daObjKazeNeko_c* i_this) {
 inline int daObjKazeNeko_c::execute() {
     if (field_0x738 == 0) {
         field_0x73c = attr().field_0x08 * dKyw_get_wind_pow();
-        field_0x748 = wrapAngle(field_0x748 + (field_0x73c + field_0x740) * DELTA_TIME);
+        if (DELTA_TIME == 1.0f) {
+            field_0x748 = (s16)(int)(field_0x748 + field_0x73c + field_0x740);
+        } else {
+            field_0x748 = wrapAngle(field_0x748 + (field_0x73c + field_0x740) * DELTA_TIME);
+        }
         cLib_chaseF(&field_0x740, 0.0f, attr().field_0x10);
         Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_CAT_VANE_ROLL, &field_0x72c, 0, 0, 1.0f, 1.0f, -1.0f,
                                       -1.0f, 0);

@@ -298,8 +298,8 @@ void daObjFallObj_c::action_countdown() {
     }
 
     cLib_chaseS(&field_0x5dc, field_0x5de, 0x32);
-    shape_angle.x = field_0x5dc * cM_scos((s16)(int)(field_0x5e0 * (KREG_S(2) + 1500)));
-    shape_angle.z = field_0x5dc * cM_ssin((s16)(int)(field_0x5e0 * (KREG_S(4) + 2000)));
+    shape_angle.x = field_0x5dc * cM_scos((s16)(int)((f64)field_0x5e0 * (KREG_S(2) + 1500)));
+    shape_angle.z = field_0x5dc * cM_ssin((s16)(int)((f64)field_0x5e0 * (KREG_S(4) + 2000)));
     if (parentActorID != fpcM_ERROR_PROCESS_ID_e) {
         daObjFallObj_c* parent = (daObjFallObj_c*) fopAcM_SearchByID(parentActorID);
         if (parent != NULL && parent->checkFallStart()) {

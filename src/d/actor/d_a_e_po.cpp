@@ -2740,7 +2740,7 @@ static int daE_PO_Execute(e_po_class* i_this) {
             cLib_addCalcAngleS2(&i_this->field_0x764.x,
                                 i_this->field_0x76C * cM_ssin((s16)(int)(i_this->field_0x740 * 2000)), 2,
                                 0x800);
-            i_this->field_0x764.z = i_this->field_0x76C * cM_ssin((s16)(int)(i_this->field_0x740 * 2500));
+            i_this->field_0x764.z = i_this->field_0x76C * cM_ssin((s16)(int)((f64)i_this->field_0x740 * 2500));
             if (a_this->health > 1) {
                 i_this->mSound1.startCreatureSoundLevel(Z2SE_EN_PO_LAMP, 0, -1);
             }

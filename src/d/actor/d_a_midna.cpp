@@ -2665,7 +2665,7 @@ void daMidna_c::setHairAngle() {
     s16 target_angle_z, iVar16;
     iVar16 = field_0x872;
     BOOL bVar4 = false;
-    field_0x872 += (s16)((fVar2 * 0x1000 + 0x800) * DELTA_TIME);
+    field_0x872 += (fVar2 * 0x1000 + 0x800) * DELTA_TIME;
 
     cXyz* atn_pos = NULL;
     daAlink_c* link = daAlink_getAlinkActorClass();

@@ -870,7 +870,7 @@ int daHorse_c::create() {
 
         field_0x170e = shape_angle.y;
         field_0x1710 = field_0x170e;
-        m_reinStepTime = 1.0f;
+        m_reinStepTime = 1.0f - DELTA_TIME;
         setReinPosNormal();
 #if DEBUG
         l_debugMode = 0;

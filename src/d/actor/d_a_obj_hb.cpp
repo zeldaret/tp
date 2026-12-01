@@ -370,7 +370,7 @@ static void obj_hb_float(obj_hb_class* i_this) {
     i_this->field_0x676.z = i_this->field_0x694 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(4) + 1100)));
     cLib_addCalc2(&i_this->field_0x694, 500.0f, 0.1f, 30.0f);
     ANGLE_ADD(i_this->field_0x676.x, i_this->field_0x698 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(7) + 4000))));
-    ANGLE_ADD(a_this->shape_angle.z, (int)(i_this->field_0x698 * cM_ssin((s16)(int)(i_this->field_0x650 * (WREG_S(8) + 4200))) * DELTA_TIME));
+    ANGLE_ADD(a_this->shape_angle.z, (int)(i_this->field_0x698 * cM_ssin((s16)(int)(i_this->field_0x650 * (f64)(WREG_S(8) + 4200))) * DELTA_TIME));
     cLib_addCalc2(&i_this->field_0x698, 0.0f, 0.1f, 30.0f);
     i_this->field_0x676.y += (s16)(i_this->field_0x690 * DELTA_TIME);
 
@@ -679,7 +679,7 @@ static cPhs_Step daOBJ_HB_Create(fopAc_ac_c* a_this) {
         i_this->mAcchCir.SetWall(50.0f, 50.0f);
         i_this->mSound.init(&a_this->current.pos, &a_this->eyePos, 3, 1);
         a_this->attention_info.distances[fopAc_attn_CARRY_e] = 7;
-        i_this->field_0x650 = wrapAngle(cM_rndF(65535.0f));
+        i_this->field_0x650 = wrapAngle((f32)(int)cM_rndF(65535.0f));
 
         if (i_this->arg0 == 1) {
             i_this->mAction = ACTION_DROP;

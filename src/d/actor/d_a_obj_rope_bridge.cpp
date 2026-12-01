@@ -536,6 +536,9 @@ void daObjRBridge_c::mode_cut() {
 
     field_0xb1a += field_0xb18 * DELTA_TIME;
     field_0xb1a = field_0xb1a * powf(1.0f - field_0xaf8, DELTA_TIME);
+    if (DELTA_TIME == 1.0f) {
+        field_0xb1a = (s16)field_0xb1a;
+    }
 
     shape_angle.x += (s16)(field_0xb1a * DELTA_TIME);
     if (shape_angle.x > 0x4000) {

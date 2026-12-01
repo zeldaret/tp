@@ -137,8 +137,8 @@ void daObjKaisou_c::ObjHit() {
 
         if (mCyl.ChkCoHit()) {
             if (mCyl.GetCoHitObj()->GetStts()->GetWeightUc() != 1) {
-                field_0x576 += (s16)(playerSpeedF * (yREG_F(1) + 4.0f) * DELTA_TIME);
-                field_0x580 += (s16)(playerSpeedF * (yREG_F(2) + 1.2f) * DELTA_TIME);
+                field_0x576 = (s16)(field_0x576 + playerSpeedF * (yREG_F(1) + 4.0f) * DELTA_TIME);
+                field_0x580 = (s16)(field_0x580 + playerSpeedF * (yREG_F(2) + 1.2f) * DELTA_TIME);
 
                 if (field_0x580 > 0x135) {
                     field_0x580 = 0x135;

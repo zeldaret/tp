@@ -203,8 +203,10 @@ int daObjIce_l_c::Execute(Mtx** param_0) {
     var_f31 = 10.0f;
 
     cLib_chaseF(&field_0x5a4, 0.0f, yREG_F(3) + 0.04f);
-    field_0x5d4 = wrapAngle(field_0x5d4 + ((TREG_S(1) + 848) + ((HREG_F(1) + 1.5f) * field_0x5a0) + (field_0x5a4 * HREG_F(9))) * DELTA_TIME);
-    field_0x5d6 = wrapAngle(field_0x5d6 + ((TREG_S(2) + 848) + ((HREG_F(2) + 1.5f) * field_0x5a0) + (field_0x5a4 * HREG_F(9))) * DELTA_TIME);
+    f32 bobSumX = field_0x5d4 + ((TREG_S(1) + 848) + ((HREG_F(1) + 1.5f) * field_0x5a0) + (field_0x5a4 * HREG_F(9))) * DELTA_TIME;
+    f32 bobSumZ = field_0x5d6 + ((TREG_S(2) + 848) + ((HREG_F(2) + 1.5f) * field_0x5a0) + (field_0x5a4 * HREG_F(9))) * DELTA_TIME;
+    field_0x5d4 = DELTA_TIME == 1.0f ? (s16)(int)bobSumX : wrapAngle(bobSumX);
+    field_0x5d6 = DELTA_TIME == 1.0f ? (s16)(int)bobSumZ : wrapAngle(bobSumZ);
 
     cLib_addCalc(&current.pos.y,
                  field_0x5e0 + (field_0x5c0 + (field_0x5a4 * (11.0f + var_f31)) +

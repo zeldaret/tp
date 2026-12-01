@@ -163,8 +163,9 @@ void daObjNameplate_c::calcSpring() {
         fVar1 = 0.0f;
     }
 
-    field_0x71C = (field_0x71C + fVar1) * powf(attr().field_0x14, DELTA_TIME);
-    field_0x778 = field_0x778 + field_0x71C * DELTA_TIME;
+    field_0x71C = (field_0x71C + fVar1) * dtDecay(attr().field_0x14);
+    f32 springPos = field_0x778 + field_0x71C * DELTA_TIME;
+    field_0x778 = DELTA_TIME == 1.0f ? (s16)(int)springPos : springPos;
     f32 iVar2 = (float)abs((int)field_0x778);
 
     if (iVar2 > attr().field_0x04) {
