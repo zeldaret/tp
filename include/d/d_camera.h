@@ -1240,7 +1240,7 @@ public:
     /* 0x194 */ bool mMidnaRidingAndVisible;
     /* 0x198 */ fpc_ProcID mLockOnActorID;
     /* 0x19C */ fopAc_ac_c* mpLockOnActor;
-    /* 0x1A0 */ int mForceLockTimer;
+    /* 0x1A0 */ f32 mForceLockTimer;
     /* 0x1A4 */ int mCurMode;
     /* 0x1A8 */ int mNextMode;
     /* 0x1AC */ int mForcedMode;
@@ -1317,7 +1317,7 @@ public:
     class {
     public:
         /* 0x00 */ u8 field_0x0[4];
-        /* 0x04 */ int field_0x4;
+        /* 0x04 */ f32 field_0x4;
         /* 0x08 */ csXyz field_0x8;
         /* 0x10 */ fopAc_ac_c* mpActor;
         /* 0x14 */ int field_0x14;
@@ -1363,7 +1363,7 @@ public:
     /* 0x93C */ int field_0x93c;
     /* 0x940 */ int mGear;
     /* 0x944 */ u8 field_0x944;
-    /* 0x948 */ int mThrowTimer;
+    /* 0x948 */ f32 mThrowTimer;
     /* 0x94C */ cSAngle mBankOverride;
     /* 0x950 */ int field_0x950;
     /* 0x954 */ u8 field_0x954[0x958 - 0x954];

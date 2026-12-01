@@ -1149,7 +1149,7 @@ bool dCamera_c::Run() {
             && !IS_PAUSED
 #endif
         ) {
-            mThrowTimer--;
+            mThrowTimer = countDown(mThrowTimer);
         }
     }
 
@@ -1178,7 +1178,7 @@ bool dCamera_c::Run() {
     if (!checkForceLockTarget()) {
         mLockOnActorID = -1;
     } else {
-        mForceLockTimer++;
+        mForceLockTimer += DELTA_TIME;
     }
 
     mNextType = nextType(mCurType);
@@ -11282,7 +11282,7 @@ int dCamera_c::blureCamera() {
             mBlure.mPosition.y = res.y / scissor->height;
             mBlure.mPosition.z = 0.0f;
         }
-        mBlure.field_0x4--;
+        mBlure.field_0x4 = countDown(mBlure.field_0x4);
 
         f32 mult = (f32)mBlure.field_0x4 / (f32)mBlure.field_0x14;
         cXyz xyz;
@@ -11306,7 +11306,7 @@ int dCamera_c::blureCamera() {
         mBlure.field_0x4 = 0;
     }
 
-    return mBlure.field_0x4;
+    return (int)mBlure.field_0x4;
 }
 
 void dCamera_c::onHorseDush() {
