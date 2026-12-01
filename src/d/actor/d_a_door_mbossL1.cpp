@@ -1235,9 +1235,8 @@ int daMBdoorL1_c::adjustmentProc() {
     mDoMtx_stack_c::multVec(&local_24, &local_24);
     local_24 += current.pos;
     if (field_0x5cd != 0) {
-        f32 step = 1.0f - powf(0.8f, DELTA_TIME);
-        local_30.x += (local_24.x - local_30.x) * step;
-        local_30.z += (local_24.z - local_30.z) * step;
+        local_30.x = local_30.x * dtDecay(0.8f) + local_24.x * dtEase(0.2f);
+        local_30.z = local_30.z * dtDecay(0.8f) + local_24.z * dtEase(0.2f);
         player->setPlayerPosAndAngle(&local_30, player->current.angle.y, 0);
         field_0x5cd = countDown(field_0x5cd);
     } else {

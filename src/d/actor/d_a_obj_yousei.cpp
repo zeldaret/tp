@@ -123,7 +123,7 @@ void daObjYOUSEI_c::MoveAction() {
             cLib_addCalcPos2(&scale, sp18, 0.2f + nREG_F(16), 10.0f);
             mpModelMorf->setPlaySpeed(0.6f);
         } else {
-            mAngleTarget += (s16)(field_0x5dc * var_f31 * DELTA_TIME);
+            mAngleTarget += field_0x5dc * var_f31 * DELTA_TIME;
             sp30.set(0.0f, mSpeedVTarget, (10.0f / field_0x5e8) + (130.0f * temp_f30));
             mpModelMorf->setPlaySpeed((3.0f + yREG_F(9)) * field_0x5ec);
         }

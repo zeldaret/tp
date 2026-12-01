@@ -549,7 +549,7 @@ void daObjStone_c::modeDrop() {
         pos2.z = speedF * cM_scos(current.angle.y);
 
         pos = pos2;
-        f32 resist = 1.0f - powf(1.0f - l_water_resist[mStoneType], DELTA_TIME);
+        f32 resist = dtEase(l_water_resist[mStoneType]);
         pos.x = -pos.x * resist;
         pos.y = -pos.y * resist;
         pos.z = -pos.z * resist;
@@ -613,7 +613,7 @@ void daObjStone_c::modeCarry() {
         (mStoneType == OBJ_STONE_TYPE_BIG && mMode > 17))
     {
         f32 frame_rate = daPy_getLinkPlayerActorClass()->getBaseAnimeFrameRate() * 0.25f;
-        mDoMtx_quatSlerp(&field_0x0930, &ZeroQuat, &field_0x0930, 1.0f - powf(1.0f - frame_rate, DELTA_TIME));
+        mDoMtx_quatSlerp(&field_0x0930, &ZeroQuat, &field_0x0930, dtEase(frame_rate));
     }
 
     if (!fopAcM_checkCarryNow(this)) {
@@ -676,7 +676,7 @@ void daObjStone_c::modeWalk() {
         local_b0.y = speed.y;
         local_b0.z = speedF * cM_scos(current.angle.y);
         local_bc = local_b0;
-        f32 resist = 1.0f - powf(1.0f - l_water_walk_resist[mStoneType], DELTA_TIME);
+        f32 resist = dtEase(l_water_walk_resist[mStoneType]);
         local_bc.x = -local_bc.x * resist;
         local_bc.y = -local_bc.y * resist;
         local_bc.z = -local_bc.z * resist;

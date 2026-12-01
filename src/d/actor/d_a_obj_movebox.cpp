@@ -946,11 +946,11 @@ void daObjMovebox::Act_c::afl_sway() {
     f32 var_f23_debug = field_0x8cc - field_0x8c4;
     var_f28 = attr().mTiltSpringFactor * -(var_f24_debug);
     var_f27 = attr().mTiltSpringFactor * -(var_f23_debug);
-    var_f26 = powf(1.0f - attr().mTiltViscoscityResistance, DELTA_TIME);
-    var_f25 = var_f26;
+    var_f26 = -field_0x8d0 * dtEase(attr().mTiltViscoscityResistance);
+    var_f25 = -field_0x8d4 * dtEase(attr().mTiltViscoscityResistance);
 
-    field_0x8d0 = field_0x8d0 * var_f26 + var_f28 * DELTA_TIME;
-    field_0x8d4 = field_0x8d4 * var_f25 + var_f27 * DELTA_TIME;
+    field_0x8d0 += var_f28 * DELTA_TIME + var_f26;
+    field_0x8d4 += var_f27 * DELTA_TIME + var_f25;
     field_0x8c8 += field_0x8d0 * DELTA_TIME;
     field_0x8cc += field_0x8d4 * DELTA_TIME;
 

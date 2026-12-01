@@ -249,9 +249,10 @@ void daDbDoor00_c::demoProc() {
         doorAngle = player->shape_angle.y;
         cLib_addCalcAngleS2(&doorAngle, current.angle.y + 0x7fff, 10, 0x800);
         xyz = player->current.pos;
-        f32 keep = powf(0.9f, DELTA_TIME);
-        xyz.x = xyz.x * keep + field_0x59c.x * (1.0f - keep);
-        xyz.z = xyz.z * keep + field_0x59c.z * (1.0f - keep);
+        f32 keep = dtDecay(0.9f);
+        f32 pull = dtEase(0.1f);
+        xyz.x = xyz.x * keep + field_0x59c.x * pull;
+        xyz.z = xyz.z * keep + field_0x59c.z * pull;
         player->setPlayerPosAndAngle(&xyz, doorAngle, 0);
         if (field_0x590 > 0) {
             field_0x590 = countDown(field_0x590);

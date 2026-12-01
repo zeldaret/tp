@@ -548,6 +548,7 @@ static void e_sf_attack_0(e_sf_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;
     cXyz sp34, sp40;
     int frame = i_this->mpModelMorf->getFrame();
+    bool initTick = i_this->mActionPhase == PHASE_INIT;
 
     i_this->field_0x6ae = 1;
 
@@ -562,7 +563,7 @@ static void e_sf_attack_0(e_sf_class* i_this) {
                 i_this->mHitCheckFlag = 1;
             }
 
-            if (i_this->mpModelMorf->checkFrame(15.0f)) {
+            if (initTick ? frame == 15 : i_this->mpModelMorf->checkFrame(15.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_SF_SWING_SWORD_S, 0, -1);
             }
 
@@ -592,6 +593,7 @@ static void e_sf_attack(e_sf_class* i_this) {
     fopEn_enemy_c* a_this = (fopEn_enemy_c*)&i_this->actor;
     cXyz sp34, sp40;
     int frame = i_this->mpModelMorf->getFrame();
+    bool initTick = i_this->mActionPhase == PHASE_INIT;
 
     i_this->field_0x6ae = 1;
 
@@ -615,7 +617,7 @@ static void e_sf_attack(e_sf_class* i_this) {
                 i_this->mHitCheckFlag = 1;
             }
 
-            if (i_this->mpModelMorf->checkFrame(78.0f)) {
+            if (initTick ? frame == 78 : i_this->mpModelMorf->checkFrame(78.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_SF_SWING_SWORD_L, 0, -1);
             }
 

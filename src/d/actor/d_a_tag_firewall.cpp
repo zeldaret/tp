@@ -71,7 +71,7 @@ int daTag_FWall_c::execute() {
             }
             break;
         case 1:
-            if (field_0x568 != 0xFF && mWallTimer[field_0x568] >= mWallTimer[i]) {
+            if (field_0x568 != 0xFF && passedThisTick(mWallTimer[field_0x568], mWallTimer[i])) {
                 mWallMode[i] = 3;
                 mCcSphs[i].OnAtSetBit();
             }

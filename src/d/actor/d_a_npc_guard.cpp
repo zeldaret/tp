@@ -162,7 +162,8 @@ void daNpcGuard_c::initFightWait() {
 void daNpcGuard_c::executeFightWait() {
     f32 playerDist = fopAcM_searchPlayerDistanceXZ(this);
     f32 dist = playerDist - field_0xd98;
-    speedF = cLib_minMaxLimit(dist * 0.2f, -10.0f, 10.0f);
+    f32 step = cLib_minMaxLimit(0.2f * (0.0f - dist), -10.0f, 10.0f);
+    speedF = dist - (dist + step);
     field_0xda0 = fopAcM_searchPlayerAngleY(this);
     cLib_addCalcAngleS2(&shape_angle.y, field_0xda0, 0x3, 0x600);
     setAngle();

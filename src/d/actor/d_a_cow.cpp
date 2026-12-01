@@ -1296,7 +1296,7 @@ void daCow_c::action_run() {
                 targetSpeed = (mBoostSpeed / 1000.0f) * 45.0f;
                 mRunDuration += DELTA_TIME;
 
-                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f) && cM_rnd() < DELTA_TIME) {
+                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f) && (DELTA_TIME >= 1.0f || cM_rnd() < DELTA_TIME)) {
                     if (daPy_getPlayerActorClass()->checkHorseRide() ||
                         daPy_getPlayerActorClass()->checkNowWolf())
                     {

@@ -1234,7 +1234,7 @@ BOOL daNbomb_c::procInsectMove() {
                 sp60.normalizeZP();
 
                 f32 var_f29 = cM_atan2f(JMAFastSqrt(1.0f - (var_f30 * var_f30)), var_f30);
-                f32 var_f31 = var_f29 * (1.0f - powf(0.8f, DELTA_TIME));
+                f32 var_f31 = var_f29 * dtEase(0.2f);
                 // The number 0.08726647f should be DEG_TO_RAD(5.0f) but that rounds wrong
                 if (var_f31 > 0.08726647f * DELTA_TIME) {
                     var_f31 = 0.08726647f * DELTA_TIME;

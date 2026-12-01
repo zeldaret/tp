@@ -2446,7 +2446,7 @@ void daNpcTks_c::demo_Lv7Start() {
                                     }
 
                                     if (speed.y < 0.0f) {
-                                        speed.y *= dtDecay(0.7f);
+                                        speed.y *= pow(0.7, DELTA_TIME);
                                     }
 
                                     speed.y -= (gravity - 1.0f) * DELTA_TIME;

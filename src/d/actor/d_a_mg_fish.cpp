@@ -1989,7 +1989,7 @@ static void mf_jump(mg_fish_class* i_this) {
         i_this->mMaxStep = 0x600;
         i_this->actor.current.pos += i_this->field_0x5e0 * DELTA_TIME;
         i_this->field_0x5e0.y = i_this->field_0x5e0.y - 2.0f * DELTA_TIME;
-        if (i_this->mAcch.ChkGroundHit() && i_this->field_0x5e0.y <= 0.0f) {
+        if (i_this->mAcch.ChkGroundHit() && (DELTA_TIME == 1.0f || i_this->field_0x5e0.y <= 0.0f)) {
             i_this->actor.current.pos.x = i_this->actor.old.pos.x;
             i_this->actor.current.pos.y = i_this->actor.old.pos.y;
             i_this->actor.current.pos.z = i_this->actor.old.pos.z;

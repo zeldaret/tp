@@ -391,11 +391,11 @@ int daObjKLift00_c::Execute(Mtx** i_mtx) {
     }
     #endif
 
-    f32 smoothRate = 1.0f - powf(0.33333334f, DELTA_TIME);
+    f32 smoothRate = dtEase(0.6666667f) / 0.6666667f;
     for(int i = 1; i < mNumChains - 1; i++) {
         if(i != mNumChains - 1) {
-            cXyz smoothTarget = (mChainPositions[i - 1].mCurrentPos + mChainPositions[i + 1].mCurrentPos) * 0.5f;
-            mChainPositions[i].mCurrentPos += (smoothTarget - mChainPositions[i].mCurrentPos) * smoothRate;
+            cXyz smoothTarget = (mChainPositions[i - 1].mCurrentPos + mChainPositions[i].mCurrentPos + mChainPositions[i + 1].mCurrentPos) * 0.33333334f;
+            mChainPositions[i].mCurrentPos = smoothTarget * smoothRate + mChainPositions[i].mCurrentPos * (1.0f - smoothRate);
         }
     }
 

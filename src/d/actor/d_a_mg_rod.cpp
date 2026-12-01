@@ -1533,7 +1533,7 @@ static void fr_action(dmg_rod_class* i_this, f32 param_1) {
         actor->speedF = i_this->reel_speed;
 
         if ((int)i_this->counter & 48) {
-            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 5000));
+            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)((f64)i_this->counter * 5000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -1571,7 +1571,7 @@ static void pe_action(dmg_rod_class* i_this, f32 param_1) {
         actor->speedF = i_this->reel_speed;
 
         if ((int)i_this->counter & 48) {
-            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)(i_this->counter * 5000));
+            i_this->lure_yaw_target = (1000.0f + ZREG_F(8)) * cM_ssin((int)((f64)i_this->counter * 5000));
         } else {
             i_this->lure_yaw_target = 0;
         }
@@ -2114,10 +2114,16 @@ static void lure_action(dmg_rod_class* i_this) {
             daAlink_getAlinkActorClass()->seStartOnlyReverbLevel(Z2SE_AL_REEL_FAST_LOOP);
             i_this->sound.startCreatureSoundLevel(Z2SE_AL_ROD_ROLLBACK_FAST, 0, -1);
             i_this->field_0x100b += 2.0f * DELTA_TIME;
+            if (i_this->field_0x100b >= 256.0f) {
+                i_this->field_0x100b -= 256.0f;
+            }
         } else {
             daAlink_getAlinkActorClass()->seStartOnlyReverbLevel(Z2SE_AL_REEL_SLOW_LOOP);
             i_this->sound.startCreatureSoundLevel(Z2SE_AL_ROD_ROLLBACK_SLOW, 0, -1);
             i_this->field_0x100b += DELTA_TIME;
+            if (i_this->field_0x100b >= 256.0f) {
+                i_this->field_0x100b -= 256.0f;
+            }
         }
 
         if (i_this->lure_type != MG_LURE_SP && i_this->lure_type != MG_LURE_WS && i_this->field_0x100b > 60) {
@@ -3257,6 +3263,9 @@ static void lure_main(dmg_rod_class* i_this) {
 
         if (i_this->acch.ChkWallHit()) {
             i_this->field_0x13a8 += DELTA_TIME;
+            if (i_this->field_0x13a8 >= 256.0f) {
+                i_this->field_0x13a8 -= 256.0f;
+            }
 
             dBgS_LinChk sp78;
             sp78.SetRope();
@@ -3353,7 +3362,7 @@ static void lure_main(dmg_rod_class* i_this) {
     cLib_addCalcAngleS2(&actor->shape_angle.x, actor->current.angle.x + i_this->lure_pitch_offset, 2, 0x2000);
     cLib_addCalcAngleS2(&actor->shape_angle.z, actor->current.angle.z, 2, 0x1000);
 
-    mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y + i_this->field_0x59c + (i_this->field_0x598 * cM_ssin((int)(i_this->counter * 5000))), actor->current.pos.z);
+    mDoMtx_stack_c::transS(actor->current.pos.x, actor->current.pos.y + i_this->field_0x59c + (i_this->field_0x598 * cM_ssin((int)((f64)i_this->counter * 5000))), actor->current.pos.z);
     cLib_addCalc0(&i_this->field_0x598, 1.0f, 0.05f);
 
     lure_disp(i_this);

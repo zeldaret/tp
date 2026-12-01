@@ -359,7 +359,7 @@ bool JPABaseParticle::canCreateChild(JPAEmitterWorkData* work) {
     JPAChildShape* csp = work->mpRes->getCsp();
     bool ret = false;
 #if PLATFORM_PC
-    if ((s32)(f_mAge + 0.001f) == (s32)(f_mAge - DELTA_TIME + 0.001f)) {
+    if (floorf(f_mAge + 0.001f) == floorf(f_mAge - DELTA_TIME + 0.001f)) {
         return false;
     }
     int time = (s32)(f_mAge + 0.001f) - (int)((f_mLifeTime - 1) * csp->getTiming());
