@@ -406,8 +406,8 @@ static void e_yh_appear_v(e_yh_class* i_this) {
         i_this->mpMorf->setFrame(15.0f);
         // fallthrough
     case 1:
-        local_34.x = dVar6 * cM_ssin((int)(i_this->field_0x66c * 0x4b0));
-        local_34.z = dVar6 * cM_scos((int)(i_this->field_0x66c * 0x5dc));
+        local_34.x = dVar6 * cM_ssin((int)((f64)i_this->field_0x66c * 0x4b0));
+        local_34.z = dVar6 * cM_scos((int)((f64)i_this->field_0x66c * 0x5dc));
 
         cLib_addCalc2(&a_this->current.pos.x, a_this->home.pos.x + local_34.x, 0.1f,
                       i_this->field_0x690 * 40.0f);
@@ -482,9 +482,9 @@ static void e_yh_wait(e_yh_class* i_this) {
             i_this->field_0x690 = 0.0f;
         }
 
-        local_48.x = dVar10 * cM_ssin((int)(i_this->field_0x66c * 1900));
-        local_48.y = dVar10 * cM_ssin((int)(i_this->field_0x66c * 2200));
-        local_48.z = dVar10 * cM_scos((int)(i_this->field_0x66c * 2000));
+        local_48.x = dVar10 * cM_ssin((int)((f64)i_this->field_0x66c * 1900));
+        local_48.y = dVar10 * cM_ssin((int)((f64)i_this->field_0x66c * 2200));
+        local_48.z = dVar10 * cM_scos((int)((f64)i_this->field_0x66c * 2000));
 
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x678.x + local_48.x, 0.1f,
                       i_this->field_0x690 * 20.0f);
@@ -556,8 +556,8 @@ static void e_yh_mk_roof(e_yh_class* i_this) {
             i_this->field_0x690 = 0.0f;
         }
         
-        local_34.x = dVar7 * cM_ssin((int)(i_this->field_0x66c * 1900));
-        local_34.z = dVar7 * cM_scos((int)(i_this->field_0x66c * 2000));
+        local_34.x = dVar7 * cM_ssin((int)((f64)i_this->field_0x66c * 1900));
+        local_34.z = dVar7 * cM_scos((int)((f64)i_this->field_0x66c * 2000));
         
         cLib_addCalc2(&a_this->current.pos.x, i_this->field_0x678.x + local_34.x, 0.1f,
                       i_this->field_0x690 * 20.0f);
@@ -747,7 +747,7 @@ static void e_yh_attack(e_yh_class* i_this) {
                 }
                 
                 cMtx_YrotS(*calc_mtx, sVar12_2);
-                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)(i_this->field_0x66c * 12000)), 2, 0x2000);
+                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)((f64)i_this->field_0x66c * 12000)), 2, 0x2000);
                 
                 local_68.x = 0.0f;
                 local_68.y = + 100.0f - 30.0f;
@@ -856,8 +856,8 @@ static void e_yh_chance(e_yh_class* i_this) {
         i_this->field_0x690 = 0.0f;
         // fallthrough
     case 1:
-        local_2c.x = dVar8 * cM_ssin((int)(i_this->field_0x66c * 900));
-        local_2c.z = dVar8 * cM_scos((int)(i_this->field_0x66c * 1000));
+        local_2c.x = dVar8 * cM_ssin((int)((f64)i_this->field_0x66c * 900));
+        local_2c.z = dVar8 * cM_scos((int)((f64)i_this->field_0x66c * 1000));
         
         cLib_addCalc2(&a_this->current.pos.x, a_this->home.pos.x + local_2c.x,
                       0.1f, i_this->field_0x690 * 20.0f);
@@ -1093,11 +1093,11 @@ static void kuki_control1(e_yh_class* i_this) {
     for (i = 1; i < 12; i++, pPos++) {
 
         if (i_this->field_0x66e == 6 || i_this->field_0x66e == 10) {
-            dVar10 = dVar13 * cM_ssin((int)(i_this->field_0x66c * (1000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
-            dVar8 = dVar13 * cM_scos((int)(i_this->field_0x66c * (1300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
+            dVar10 = dVar13 * cM_ssin((int)((f64)i_this->field_0x66c * (1000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
+            dVar8 = dVar13 * cM_scos((int)((f64)i_this->field_0x66c * (1300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
         } else {
-            dVar10 = dVar13 * cM_ssin((int)(i_this->field_0x66c * (2000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
-            dVar8 = dVar13 * cM_scos((int)(i_this->field_0x66c * (2300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
+            dVar10 = dVar13 * cM_ssin((int)((f64)i_this->field_0x66c * (2000 + TREG_S(0))) + i * (12000 + TREG_S(1)));
+            dVar8 = dVar13 * cM_scos((int)((f64)i_this->field_0x66c * (2300 + TREG_S(2))) + i * (10000 + TREG_S(3)));
 
             if (i_this->field_0x854 != 0) {
                 cMtx_YrotS(*calc_mtx, (s16)a_this->shape_angle.y);
@@ -1461,7 +1461,7 @@ static s8 e_yh_escape(e_yh_class* i_this) {
                 cLib_addCalc2(&a_this->current.pos.z, i_this->field_0x678.z, 1.0f, i_this->field_0x690);
                 cLib_addCalc2(&a_this->current.pos.y, i_this->field_0x678.y, 1.0f, i_this->field_0x690);
                 cLib_addCalc2(&i_this->field_0x690, 200.0f, 1.0f, 10.0f);
-                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)(i_this->field_0x66c * 12000)), 2, 0x2000);
+                cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864 + 2000.0f * cM_ssin((int)((f64)i_this->field_0x66c * 12000)), 2, 0x2000);
                 cLib_addCalcAngleS2(&a_this->shape_angle.x, 0, 2, 0x800);
                 break;
             }
@@ -1492,7 +1492,7 @@ static s8 e_yh_escape(e_yh_class* i_this) {
         a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
         cLib_addCalcAngleS2(&a_this->shape_angle.z, i_this->field_0x864, 2, 0x800);
         cLib_addCalcAngleS2(&i_this->field_0x852, 0, 1, 0x96);
-        f32 swing = 600.0f * cM_ssin((int)(i_this->field_0x66c * 1000));
+        f32 swing = 600.0f * cM_ssin((int)((f64)i_this->field_0x66c * 1000));
         cLib_addCalcAngleS2(&a_this->shape_angle.x, (s16)swing, 2, 0x800);
         if (i_this->field_0x698[0] == 0) {
             yh_disappear(i_this);

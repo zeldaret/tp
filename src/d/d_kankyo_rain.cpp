@@ -1630,7 +1630,7 @@ void cloud_shadow_move() {
 
                 packet->mCloudEff[i].field_0x28 = 0.5f + cM_rndF(0.5f);
                 packet->mCloudEff[i].mAlpha = 0.0f;
-                packet->mCloudEff[i].field_0x2c = cM_rndF(65535.0f) - 32768.0f;
+                packet->mCloudEff[i].field_0x2c = (s16)(int)cM_rndF(65535.0f);
                 packet->mCloudEff[i].mPntWindSpeed.x = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.y = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.z = 0.0f;

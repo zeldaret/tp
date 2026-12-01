@@ -1352,7 +1352,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
 
     s16 angle_diff = a_this->current.angle.y - i_this->mPlayerAngleY;
     if (angle_diff > 0x100 || angle_diff < -0x100) {
-        i_this->field_0x26c2 = 2500.0f * cM_ssin((int)(i_this->mCounter * 5000));
+        i_this->field_0x26c2 = 2500.0f * cM_ssin((int)(i_this->mCounter * 5000.0));
     }
 
     if (i_this->mActionMode != ACTION_WAIT && mant_p->field_0x3969 == 2) {
@@ -2323,7 +2323,7 @@ static void eff_set_h(b_gnd_class* i_this) {
 
 static void eff_set(b_gnd_class* i_this) {
     if (i_this->field_0x2698 == 2) {
-        if (crossedEvery(i_this->mCounter, 2.0f)) {
+        if (crossedEvery(i_this->mCounter + 1.0f, 2.0f)) {
             fopAcM_effSmokeSet2(&i_this->field_0x25ac[0], &i_this->field_0x25ac[1],
                 &i_this->field_0x26a8[((int)i_this->mCounter & 2) >> 1], &i_this->shape_angle,
                 2.0f, &i_this->tevStr);

@@ -182,8 +182,8 @@ static int kbox_drop(obj_kbox_class* i_this) {
             }
         }
     }
-    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 9000));
-    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 8000));
+    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)((f64)i_this->field_0x578 * 9000));
+    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)((f64)i_this->field_0x578 * 8000));
     cLib_addCalc0(&i_this->field_0x594, 1.0f, 100.0f);
     if (i_this->field_0x57e[1] != 0) {
         rv = FALSE;
@@ -227,13 +227,13 @@ static void kbox_float(obj_kbox_class* i_this) {
 
     f32 dVar8 = i_this->field_0x594 * 0.004f;
     cLib_addCalc2(&a_this->current.pos.y,
-                  (i_this->field_0x588 - 25.0f) + dVar8 * cM_ssin((int)(i_this->field_0x578 * 900)), 0.1f,
+                  (i_this->field_0x588 - 25.0f) + dVar8 * cM_ssin((int)((f64)i_this->field_0x578 * 900)), 0.1f,
                   10.0f);
-    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 1000));
-    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)(i_this->field_0x578 * 1100));
+    a_this->shape_angle.x = i_this->field_0x594 * cM_ssin((int)((f64)i_this->field_0x578 * 1000));
+    a_this->shape_angle.z = i_this->field_0x594 * cM_ssin((int)((f64)i_this->field_0x578 * 1100));
     cLib_addCalc2(&i_this->field_0x594, 500.0f, 0.1f, 30.0f);
-    ANGLE_ADD(a_this->shape_angle.x, i_this->field_0x598 * cM_ssin((int)(i_this->field_0x578 * 4000)));
-    ANGLE_ADD(a_this->shape_angle.z, i_this->field_0x598 * cM_ssin((int)(i_this->field_0x578 * 4200)));
+    ANGLE_ADD(a_this->shape_angle.x, i_this->field_0x598 * cM_ssin((int)((f64)i_this->field_0x578 * 4000)));
+    ANGLE_ADD(a_this->shape_angle.z, i_this->field_0x598 * cM_ssin((int)((f64)i_this->field_0x578 * 4200)));
     cLib_addCalc2(&i_this->field_0x598, 0, 0.1f, 30.0f);
     i_this->field_0x58c = 30.0f;
     cLib_addCalc2(&i_this->field_0x5a4, i_this->field_0x5a8, 0.2f, 20.0f);

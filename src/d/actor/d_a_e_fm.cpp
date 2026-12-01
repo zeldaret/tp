@@ -2277,15 +2277,15 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
     cXyz sp50(0.75f, 0.75f, 0.75f);
 
     for (i = 1; i < i_chain_s->field_0x61d0; i++, ppos++, prot++, var_r27++) {
-        temp_f28 = (sp5C.x + var_r27[0].x) * DELTA_TIME + (ppos[0].x - ppos[-1].x);
-        temp_f27 = (sp5C.z + var_r27[0].z) * DELTA_TIME + (ppos[0].z - ppos[-1].z);
+        temp_f28 = sp5C.x * DELTA_TIME + (var_r27[0].x * DELTA_TIME + (ppos[0].x - ppos[-1].x));
+        temp_f27 = sp5C.z * DELTA_TIME + (var_r27[0].z * DELTA_TIME + (ppos[0].z - ppos[-1].z));
 
         if (i_this->field_0x79c > 1.0f) {
             sp24 = (i_this->field_0x79c * (0.3f + KREG_F(15))) +
                    ((0.3f + KREG_F(15)) * (i_this->field_0x79c * cM_ssin((((int)(i_this->mCounter * 6000)) + (i * (KREG_S(4) - 3000))))));
         }
 
-        var_f26 = (sp24 + sp5C.y + sp20 + var_r27->y) * DELTA_TIME + ppos->y;
+        var_f26 = sp24 * DELTA_TIME + (sp5C.y * DELTA_TIME + (sp20 * DELTA_TIME + (ppos->y + var_r27->y * DELTA_TIME)));
         if (var_f26 <= sp1C) {
             var_f26 = sp1C;
             if (var_f29 >= (10.0f + DREG_F(0)) && i_this->mTimers[3] == 0) {
@@ -2314,7 +2314,7 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
         ppos[0].y = ppos[-1].y + sp74.y;
         ppos[0].z = ppos[-1].z + sp74.z;
         if (DELTA_TIME > 0.0f) {
-            f32 velScale = powf(var_f31, DELTA_TIME) / DELTA_TIME;
+            f32 velScale = dtDecay(var_f31) / DELTA_TIME;
             var_r27[0].x = velScale * (ppos[0].x - var_r27[0].x);
             var_r27[0].y = velScale * (ppos[0].y - var_r27[0].y);
             var_r27[0].z = velScale * (ppos[0].z - var_r27[0].z);
@@ -3833,7 +3833,7 @@ static int daE_FM_Create(fopAc_ac_c* i_this) {
             a_this->mChainAtSph[i].SetStts(&a_this->field_0xa24);
         }
 
-        a_this->mCounter = wrapAngle(cM_rndF(65535.0f));
+        a_this->mCounter = wrapAngle((int)cM_rndF(65535.0f));
         dKy_plight_set(&a_this->mPlight);
     
         i_this->attention_info.distances[fopAc_attn_BATTLE_e] = 75;

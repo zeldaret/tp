@@ -324,7 +324,7 @@ int daWtPillar_c::execute() {
     mCylinderCollider.SetC(current.pos);
     dComIfG_Ccsp()->Set(&mCylinderCollider);
 
-    mVOscVOffset.y = mVOscAmplitude * cM_ssin((s16)(int)fmodf(mVOscAngleStep * cM_deg2s(mVOscAngleQuantum), 65536.0f));
+    mVOscVOffset.y = mVOscAmplitude * cM_ssin((s16)(int)fmod((f64)mVOscAngleStep * cM_deg2s(mVOscAngleQuantum), 65536.0));
 
     cLib_addCalc(&mVOscAmplitude, 0.0f, mVOscDampingScale, mVOscMaxDecay, mVOscMinDecay);
 

@@ -190,9 +190,9 @@ static void e_gb_wait(e_gb_class* i_this) {
                 }
             }
 
-            target_offset.x = cM_ssin((int)(i_this->frameCounter * (TREG_S(0) + 0x76C))) * offset;
-            target_offset.y = cM_ssin((int)(i_this->frameCounter * (TREG_S(1) + 0x898))) * offset;
-            target_offset.z = cM_scos((int)(i_this->frameCounter * (TREG_S(2) + 2000))) * offset;
+            target_offset.x = cM_ssin((int)(i_this->frameCounter * (double)(TREG_S(0) + 0x76C))) * offset;
+            target_offset.y = cM_ssin((int)(i_this->frameCounter * (double)(TREG_S(1) + 0x898))) * offset;
+            target_offset.z = cM_scos((int)(i_this->frameCounter * (double)(TREG_S(2) + 2000))) * offset;
             cLib_addCalc2(&actor->current.pos.x, i_this->currentPosTarget.x + target_offset.x, 0.1f, i_this->currentPosTargetStep * 30.0f);
             cLib_addCalc2(&actor->current.pos.z, i_this->currentPosTarget.z + target_offset.z, 0.1f, i_this->currentPosTargetStep * 30.0f);
             cLib_addCalc2(&actor->current.pos.y, i_this->currentPosTarget.y + target_offset.y, 0.1f, i_this->currentPosTargetStep * 30.0f);
@@ -586,12 +586,12 @@ static void kuki_control1(e_gb_class* i_this) {
         if (i_this->headAction != HEAD_ACTION_END) {
             if (i_this->field_0x94c > 1.0f) {
                 fVar6 = i_this->field_0x94c * wav_d[i - 1] * 0.035f;
-                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (7000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
-                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (7700 + TREG_S(2))) + i * (5000 + TREG_S(3)));
+                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (double)(7000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (double)(7700 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             } else {
                 fVar6 = (60.0f + TREG_F(8)) * wav_d[i - 1];
-                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (2000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
-                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (2300 + TREG_S(2))) + i * (5000 + TREG_S(3)));
+                fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (double)(2000 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+                fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (double)(2300 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             }
 
             cMtx_YrotS(*calc_mtx, (s16)actor->current.angle.y);
@@ -608,8 +608,8 @@ static void kuki_control1(e_gb_class* i_this) {
             fVar2 = (pcVar1->z - (pcVar1 - 1)->z) + spc0.z + fVar7;
         } else {
             fVar6 = (20.0f + TREG_F(8)) * wav_d[i - 1];
-            fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (1100 + TREG_S(0))) + i * (7000 + TREG_S(1)));
-            fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (1500 + TREG_S(2))) + i * (5000 + TREG_S(3)));
+            fVar3 = fVar6 * cM_ssin((int)(i_this->frameCounter * (double)(1100 + TREG_S(0))) + i * (7000 + TREG_S(1)));
+            fVar7 = fVar6 * cM_scos((int)(i_this->frameCounter * (double)(1500 + TREG_S(2))) + i * (5000 + TREG_S(3)));
             fVar4 = fVar3 + (pcVar1->x - (pcVar1 - 1)->x);
             fVar8 = pcVar1->y - 5.0f;
             

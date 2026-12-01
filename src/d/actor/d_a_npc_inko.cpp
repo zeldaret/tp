@@ -474,7 +474,7 @@ static int daNpc_Inko_Create(fopAc_ac_c* actor) {
 
         OS_REPORT("//////////////NPC_INKO SET 2 !!\n");
 
-        i_this->field_0x596 = cM_rndF(65536.0f);
+        i_this->field_0x596 = (int)cM_rndF(65536.0f);
         fopAcM_SetMin(actor, -200.0f, -200.0f, -200.0f);
         fopAcM_SetMax(actor, 200.0f, 200.0f, 200.0f);
         daNpc_Inko_Execute(i_this);

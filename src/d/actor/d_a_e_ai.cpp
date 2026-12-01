@@ -409,7 +409,7 @@ void e_ai_class::e_ai_damage() {
 
             speedF = 0.5f * l_HIO.movement_speed;
             current.angle.y += (s16)(field_0x6a8 * DELTA_TIME);
-            shape_angle.z = (2000.0f + TREG_F(16)) * cM_ssin((int)(m_lifetime * (TREG_S(7) + 6000)));
+            shape_angle.z = (2000.0f + TREG_F(16)) * cM_ssin((int)((f64)m_lifetime * (TREG_S(7) + 6000)));
 
             if (m_timers[1] == 0) {
                 m_sound.startCreatureSound(Z2SE_EN_AI_FLASH, 0, -1);
@@ -508,7 +508,7 @@ void e_ai_class::e_ai_move() {
     }
 
     if (m_timers[2] != 0) {
-        shape_angle.z = (500.0f + TREG_F(18)) * cM_ssin((int)(m_lifetime * (TREG_S(5) + 10000)));
+        shape_angle.z = (500.0f + TREG_F(18)) * cM_ssin((int)((f64)m_lifetime * (TREG_S(5) + 10000)));
 
         if (reachedThisTick(m_timers[2], 1.0f)) {
             m_sound.startCreatureVoice(Z2SE_EN_AI_V_AWAKE, -1);
@@ -707,7 +707,7 @@ void e_ai_class::action() {
     m_brk->play();
 
     if (field_0x6bc != 0) {
-        shape_angle.z = (200.0f + TREG_F(18)) * cM_ssin((int)(m_lifetime * (TREG_S(5) + 15000)));
+        shape_angle.z = (200.0f + TREG_F(18)) * cM_ssin((int)((f64)m_lifetime * (TREG_S(5) + 15000)));
         sp14.z = 0.0f;
     } else {
         sp14.z = speedF;

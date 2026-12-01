@@ -581,6 +581,9 @@ int daObjDrop_c::execute() {
     eyePos = current.pos;
 
     mCounter += DELTA_TIME;
+    if (mCounter >= 65536.0f) {
+        mCounter -= 65536.0f;
+    }
 
     (this->*l_exeFunc[mMode])();
     (this->*l_completeDemoFunc[mDemoMode])();

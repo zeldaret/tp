@@ -972,7 +972,7 @@ int daItem_c::itemActionForHeart() {
         fopAcM_SetSpeedF(this, 0.0f);
     } else if (var_f31 < 0.0f) {
         var_f31 = getData().mHeartAmplitude;
-        fopAcM_SetSpeedF(this, var_f31 * cM_ssin((s16)(int)(m_timer * getData().mHeartFallCycleTime)));
+        fopAcM_SetSpeedF(this, var_f31 * cM_ssin((s16)(s64)((f64)m_timer * getData().mHeartFallCycleTime)));
     }
 
     RotateYBase();

@@ -536,7 +536,7 @@ static void ni_swim(ni_class* i_this) {
         break;
     case 3:
         move_speed = 2.0f;
-        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0)) * 3000.0f;
 
         if (i_this->mTimers[2] == 0) {
             i_this->mMode = 1;
@@ -589,7 +589,7 @@ static int ni_carry(ni_class* i_this) {
             var_f1 = 2500.0f;
         }
 
-        a_this->current.angle.z = var_f1 * cM_ssin((s16)(int)(i_this->mCounter * 9000.0f));
+        a_this->current.angle.z = var_f1 * cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0));
     }
 
     if (!fopAcM_checkCarryNow(a_this)) {
@@ -1027,7 +1027,7 @@ static int ni_play(ni_class* i_this) {
         break;
     case 30:
         var_r30 = 1;
-        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0)) * 3000.0f;
 
         if (i_this->field_0x60c == 0) {
             i_this->mMode = 1;

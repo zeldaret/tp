@@ -398,8 +398,8 @@ static void e_db_appear_v(e_db_class* i_this) {
         i_this->modelMorf->setFrame(15.0f);
         /* fallthrough */
     case 1:
-        spC.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1200)));
-        spC.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 1500)));
+        spC.x = temp_f31 * cM_ssin((int)((f64)i_this->counter * (TREG_S(0) + 1200)));
+        spC.z = temp_f31 * cM_scos((int)((f64)i_this->counter * (TREG_S(2) + 1500)));
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x + spC.x, 0.1f, 40.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z + spC.z, 0.1f, 40.0f * i_this->field_0x68c);
@@ -473,9 +473,9 @@ static void e_db_wait(e_db_class* i_this) {
             i_this->field_0x68c = 0.0f;
         }
 
-        sp48.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1900)));
-        sp48.y = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(1) + 2200)));
-        sp48.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 2000)));
+        sp48.x = temp_f31 * cM_ssin((int)((f64)i_this->counter * (TREG_S(0) + 1900)));
+        sp48.y = temp_f31 * cM_ssin((int)((f64)i_this->counter * (TREG_S(1) + 2200)));
+        sp48.z = temp_f31 * cM_scos((int)((f64)i_this->counter * (TREG_S(2) + 2000)));
 
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x674.x + sp48.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, i_this->field_0x674.z + sp48.z, 0.1f, 20.0f * i_this->field_0x68c);
@@ -538,8 +538,8 @@ static void e_db_mk_roof(e_db_class* i_this) {
             i_this->field_0x68c = 0.0f;
         }
 
-        spC.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 1900)));
-        spC.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 2000)));
+        spC.x = temp_f31 * cM_ssin((int)((f64)i_this->counter * (TREG_S(0) + 1900)));
+        spC.z = temp_f31 * cM_scos((int)((f64)i_this->counter * (TREG_S(2) + 2000)));
         cLib_addCalc2(&actor->current.pos.x, i_this->field_0x674.x + spC.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, i_this->field_0x674.z + spC.z, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.y, i_this->field_0x674.y, 0.1f, 20.0f * i_this->field_0x68c);
@@ -707,7 +707,7 @@ static void e_db_attack(e_db_class* i_this) {
                 }
 
                 cMtx_YrotS(*calc_mtx, sp8);
-                cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + ((2000.0f + KREG_F(17)) * cM_ssin(((int)(i_this->counter * (KREG_S(0) + 12000))))), 2, 0x2000);
+                cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + ((2000.0f + KREG_F(17)) * cM_ssin(((int)((f64)i_this->counter * (KREG_S(0) + 12000))))), 2, 0x2000);
                 sp78.x = 0.0f;
                 sp78.y = (100.0f + XREG_F(2)) - 30.0f;
                 sp78.z = XREG_F(3) - 70.0f;
@@ -816,8 +816,8 @@ static void e_db_chance(e_db_class* i_this) {
         i_this->field_0x68c = 0.0f;
         /* fallthrough */
     case 1:
-        sp14.x = temp_f31 * cM_ssin((int)(i_this->counter * (TREG_S(0) + 900)));
-        sp14.z = temp_f31 * cM_scos((int)(i_this->counter * (TREG_S(2) + 1000)));
+        sp14.x = temp_f31 * cM_ssin((int)((f64)i_this->counter * (TREG_S(0) + 900)));
+        sp14.z = temp_f31 * cM_scos((int)((f64)i_this->counter * (TREG_S(2) + 1000)));
 
         cLib_addCalc2(&actor->current.pos.x, actor->home.pos.x + sp14.x, 0.1f, 20.0f * i_this->field_0x68c);
         cLib_addCalc2(&actor->current.pos.z, actor->home.pos.z + sp14.z, 0.1f, 20.0f * i_this->field_0x68c);
@@ -1028,11 +1028,11 @@ static void kuki_control1(e_db_class* i_this) {
 
     for (i = 1; i < 12; i++, var_r31++) {
         if (i_this->action == ACTION_CHANCE || i_this->action == ACTION_MK_ROOF) {
-            var_f27 = var_f31 * cM_ssin(((int)(i_this->counter * (TREG_S(0) + 1000))) + (i * (TREG_S(1) + 12000)));
-            var_f26 = var_f31 * cM_scos(((int)(i_this->counter * (TREG_S(2) + 1300))) + (i * (TREG_S(3) + 10000)));
+            var_f27 = var_f31 * cM_ssin(((int)((f64)i_this->counter * (TREG_S(0) + 1000))) + (i * (TREG_S(1) + 12000)));
+            var_f26 = var_f31 * cM_scos(((int)((f64)i_this->counter * (TREG_S(2) + 1300))) + (i * (TREG_S(3) + 10000)));
         } else {
-            var_f27 = var_f31 * cM_ssin(((int)(i_this->counter * (TREG_S(0) + 2000))) + (i * (TREG_S(1) + 12000)));
-            var_f26 = var_f31 * cM_scos(((int)(i_this->counter * (TREG_S(2) + 2300))) + (i * (TREG_S(3) + 10000)));
+            var_f27 = var_f31 * cM_ssin(((int)((f64)i_this->counter * (TREG_S(0) + 2000))) + (i * (TREG_S(1) + 12000)));
+            var_f26 = var_f31 * cM_scos(((int)((f64)i_this->counter * (TREG_S(2) + 2300))) + (i * (TREG_S(3) + 10000)));
 
             static s16 pow_xa[] = {
                 0x0000,
@@ -1374,7 +1374,7 @@ static s8 e_db_escape(e_db_class* i_this) {
             cLib_addCalc2(&actor->current.pos.y, i_this->field_0x674.y, 1.0f, i_this->field_0x68c);
             cLib_addCalc2(&i_this->field_0x68c, 200.0f, 1.0f, 10.0f);
 
-            cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + (2000.0f + KREG_F(17)) * cM_ssin((int)(i_this->counter * (KREG_S(0) + 12000))), 2, 0x2000);
+            cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860 + (2000.0f + KREG_F(17)) * cM_ssin((int)((f64)i_this->counter * (KREG_S(0) + 12000))), 2, 0x2000);
             cLib_addCalcAngleS2(&actor->shape_angle.x, 0, 2, 0x800);
         } else {
             i_this->mode = 21;
@@ -1411,7 +1411,7 @@ static s8 e_db_escape(e_db_class* i_this) {
 
         cLib_addCalcAngleS2(&actor->shape_angle.z, i_this->field_0x860, 2, 0x800);
         cLib_addCalcAngleS2(&i_this->field_0x84e, 0, 1, 150);
-        cLib_addCalcAngleS2(&actor->shape_angle.x, (600.0f + KREG_F(17)) * cM_ssin((int)(i_this->counter * (KREG_S(0) + 1000))), 2, 0x800);
+        cLib_addCalcAngleS2(&actor->shape_angle.x, (600.0f + KREG_F(17)) * cM_ssin((int)((f64)i_this->counter * (KREG_S(0) + 1000))), 2, 0x800);
 
         if (i_this->timers[0] == 0) {
             fopAcM_createDisappear(actor, &actor->current.pos, 9, 0, 8);

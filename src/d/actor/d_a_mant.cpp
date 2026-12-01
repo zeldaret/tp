@@ -587,12 +587,12 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
             }
 
             f32 keep = sp14 > 0.0f ? powf(sp14, DELTA_TIME) : 0.0f;
-            f32 inertia = sp14 > 0.0f ? DELTA_TIME * keep / sp14 : 0.0f;
+            f32 inertia = sp14 > 0.0f ? DELTA_TIME * keep / sp14 : DELTA_TIME;
             f32 push = sp14 < 1.0f ? DELTA_TIME * (1.0f - keep) / (1.0f - sp14) : DELTA_TIME;
 
-            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x * inertia + (spB4.x + sp84.x) * push;
-            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z * inertia + (spB4.z + sp84.z) * push;
-            var_f31 = var_r30->y + sp24->y * inertia + (sp18 + sp84.y) * push;
+            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x * inertia + spB4.x * push + sp84.x * push;
+            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z * inertia + spB4.z * push + sp84.z * push;
+            var_f31 = var_r30->y + sp24->y * inertia + sp18 * push + sp84.y * push;
 
             if (sp20) {
                 var_f30 = var_f27;
@@ -751,10 +751,7 @@ static int daMant_Execute(mant_class* i_this) {
     fopAc_ac_c* unusedPlayerActor = dComIfGp_getPlayer(0);
     daPy_py_c* unusedPlayer = (daPy_py_c*)unusedPlayerActor;
 
-    i_this->field_0x25a0 += DELTA_TIME;
-    if (i_this->field_0x25a0 >= 65536.0f) {
-        i_this->field_0x25a0 -= 65536.0f;
-    }
+    i_this->field_0x25a0 = wrapAngle(i_this->field_0x25a0 + DELTA_TIME);
     lbl_277_bss_0++;
 #if PLATFORM_PC
     s_tickCount++;

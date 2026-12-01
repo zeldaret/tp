@@ -302,8 +302,8 @@ static void chain_move2(obj_msima_class* i_this, ms_chain_s* param_2, int param_
         if (i > 5) {
             dVar10 = 0.8f * (i - 5) + 1.0f;
         }
-        s16 iVar1 = (dVar10 * (param_2->field_0x8c * cM_ssin((int)(param_2->field_0x90 * 2000) + i * -1200))) * 0.3f;
-        s16 iVar2 = dVar10 * (param_2->field_0x8c * cM_ssin((int)(param_2->field_0x90 * 2200) + i * -1200));
+        s16 iVar1 = (dVar10 * (param_2->field_0x8c * cM_ssin((int)((f64)param_2->field_0x90 * 2000) + i * -1200))) * 0.3f;
+        s16 iVar2 = dVar10 * (param_2->field_0x8c * cM_ssin((int)((f64)param_2->field_0x90 * 2200) + i * -1200));
         mDoMtx_stack_c::XrotM(iVar1);
         mDoMtx_stack_c::ZrotM(iVar2);
         mDoMtx_stack_c::push();
