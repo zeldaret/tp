@@ -10,6 +10,7 @@ struct counter_class {
     u32 mTimer;
     f32 mCounter0Dt;
     f32 mTimerDt;
+    f64 mCounter0Total;
 };
 
 extern counter_class g_Counter;
@@ -30,7 +31,7 @@ inline int timerPhase(f32 rate) {
 }
 
 inline f32 counterCycle(f32 period) {
-    f32 count = fmodf(g_Counter.mCounter0Dt, period);
+    f32 count = (f32)fmod(g_Counter.mCounter0Total, (f64)period);
     if (count < 0.0f) {
         count += period;
     }
