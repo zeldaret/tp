@@ -29,13 +29,13 @@ static constexpr int LIST_SLIDE_FRAMES   = 6;
 static constexpr f32 LIST_SLIDE_DISTANCE = 56.0f; // again dont ask, this just looks the best
 
 struct ListTransitionState {
-    int frames = 0;
+    f32 frames = 0.0f;
     int dir    = 0;
 };
 
 struct ValueSlideState {
     int slot   = -1;
-    int frames = 0;
+    f32 frames = 0.0f;
     int dir    = 0;
     std::string label;
 };
@@ -306,7 +306,7 @@ private:
     J2DAnmTextureSRTKey* mpYesNoCurWakuTexAnm = nullptr;
     s16 mYesNoColorAnmFrame = 0;
     s16 mYesNoTexAnmFrame   = 0;
-    s16 mYesNoMoveAnmFrame  = 0;
+    f32 mYesNoMoveAnmFrame  = 0.0f;
     s16 mYesNoMoveAnmTarget = 0;
 
     dFile_warning_c* mpWarning = nullptr;

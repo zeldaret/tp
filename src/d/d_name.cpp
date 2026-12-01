@@ -13,6 +13,7 @@
 
 #if PLATFORM_PC
 #include "cr/input/dpad.hpp"
+#include "delta_time.h"
 #endif
 
 static const char* l_mojiHira[65] = {
@@ -303,8 +304,19 @@ void dName_c::_move() {
 #if PLATFORM_PC
     // note(port): switched to analog L / R to avoid collision with DPad input
     // todo(port): this likely needs adjustments for deltatime
-    static int sFrames[2];
-    auto fire = [](bool held, int& f) { return held ? (++f == 1 || (f >= 15 && f % 4 == 0)) : (f = 0, false); };
+    static f32 sFrames[2];
+    auto fire = [](bool held, f32& f) {
+        if (!held) {
+            f = 0.0f;
+            return false;
+        }
+        if (f == 0.0f) {
+            f = 1.0f;
+            return true;
+        }
+        f += DELTA_TIME;
+        return f >= 15.0f && crossedEvery(f, 4.0f);
+    };
     const bool rightFired = fire(mDoCPd_c::getAnalogR(PAD_1) != 0, sFrames[0]);
     const bool leftFired  = fire(mDoCPd_c::getAnalogL(PAD_1) != 0, sFrames[1]);
 

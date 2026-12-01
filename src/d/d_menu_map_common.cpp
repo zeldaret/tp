@@ -612,7 +612,7 @@ void dMenuMapCommon_c::blinkMove(s16 param_1) {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        mBlinkTimer += DELTA_TIME;
+        mBlinkTimer += drawDelta();
         if (mBlinkTimer >= param_1) {
             mBlinkTimer -= param_1 + 15;
         }
@@ -651,7 +651,7 @@ void dMenuMapCommon_c::moveLightDropAnime() {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        mLightDropFlashTimer += DELTA_TIME;
+        mLightDropFlashTimer += drawDelta();
         if (mLightDropFlashTimer >= flash_frame_num) {
             mLightDropFlashTimer -= flash_frame_num;
         }

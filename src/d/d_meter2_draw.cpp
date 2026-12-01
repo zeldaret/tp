@@ -1364,7 +1364,7 @@ void dMeter2Draw_c::playOxygenBpkAnimation(J2DAnmColor* i_bpk) {
     if (i_bpk == NULL || mpMagicMeter->getAlpha() == 0) {
         mpKanteraScreen->search(MULTI_CHAR('mm_00'))->setAnimation((J2DAnmColor*)NULL);
     } else {
-        field_0x558++;
+        field_0x558 += drawDelta();
         if (field_0x558 >= i_bpk->getFrameMax()) {
             field_0x558 -= i_bpk->getFrameMax();
         }
@@ -1869,10 +1869,7 @@ void dMeter2Draw_c::setAlphaKanteraAnimeMin() {
     if (field_0x742[1] <= 0) {
         mMeterAlphaRate[1] = 0.0f;
     } else {
-        field_0x742[1]--;
-        if (field_0x742[1] < 0) {
-            field_0x742[1] = 0;
-        }
+        field_0x742[1] = countDown(field_0x742[1]);
 
         mMeterAlphaRate[1] = (field_0x742[1] / 5.0f) * g_drawHIO.mParentAlpha;
     }
@@ -1882,7 +1879,7 @@ void dMeter2Draw_c::setAlphaKanteraAnimeMax() {
     if (field_0x742[1] >= 5) {
         mMeterAlphaRate[1] = g_drawHIO.mParentAlpha;
     } else {
-        field_0x742[1]++;
+        field_0x742[1] += DELTA_TIME;
         if (field_0x742[1] > 5) {
             field_0x742[1] = 5;
         }
@@ -1947,10 +1944,7 @@ void dMeter2Draw_c::setAlphaOxygenAnimeMin() {
     if (field_0x742[2] <= 0) {
         mMeterAlphaRate[2] = 0.0f;
     } else {
-        field_0x742[2]--;
-        if (field_0x742[2] < 0) {
-            field_0x742[2] = 0;
-        }
+        field_0x742[2] = countDown(field_0x742[2]);
 
         mMeterAlphaRate[2] = (field_0x742[2] / 5.0f) * g_drawHIO.mParentAlpha;
     }
@@ -1960,7 +1954,7 @@ void dMeter2Draw_c::setAlphaOxygenAnimeMax() {
     if (field_0x742[2] >= 5) {
         mMeterAlphaRate[2] = g_drawHIO.mParentAlpha;
     } else {
-        field_0x742[2]++;
+        field_0x742[2] += DELTA_TIME;
         if (field_0x742[2] > 5) {
             field_0x742[2] = 5;
         }

@@ -3861,7 +3861,7 @@ void dKyr_drawSnow(Mtx drawMtx, u8** tex) {
                     Mtx rotMtx;
                     MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
 
-                    rot += 5.0f + cM_rndFX(2.0f);
+                    rot += (5.0f + cM_rndFX(2.0f)) * drawDelta();
                     if (rot > 719.0f) {
                         rot = 0.0f;
                     }
@@ -4178,7 +4178,7 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
         GXLoadPosMtxImm(drawMtx, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
 
-        rot += 0.65f;
+        rot += 0.65f * drawDelta();
         if (rot > 719.0f) {
             rot = 0.0f;
         }
