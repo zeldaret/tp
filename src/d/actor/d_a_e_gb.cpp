@@ -353,7 +353,7 @@ static void e_gb_attack_2(e_gb_class* i_this) {
             } else if (frame >= 6.0f) {
                 attack_spd = JREG_F(17) + 50.0f;
                 if (i_this->anmP->checkFrame(6.0f)) {
-                    actor->speed.y = JREG_F(15) + 50.0f;
+                    actor->speed.y = JREG_F(15) + 50.0f + (JREG_F(12) + 10.0f) * (1.0f - DELTA_TIME) * 0.5f;
                 }
 
                 if (JMAFastSqrt(work.x * work.x + work.z * work.z) < TREG_F(12) + 100.0f) {
@@ -1533,18 +1533,16 @@ static int daE_GB_Execute(e_gb_class* i_this) {
                 }
             }
 
-            if (i_this->field_0x935[i] != 0) {
-                i_this->field_0x935[i]--;
-            }
+            i_this->field_0x935[i] = countDown(i_this->field_0x935[i]);
         }
     }
 
     for (int i = 0; i < 18; i = i + 1) {
         if (i_this->stemModelP[i] != NULL) {
             if (i_this->field_0x900[i] != 0) {
-                i_this->field_0x900[i] +=i_this->field_0x924;
+                i_this->field_0x900[i] += i_this->field_0x924 * DELTA_TIME;
 
-                if (i_this->field_0x900[i] < 0) {
+                if (i_this->field_0x900[i] >= 32768.0f) {
                     i_this->field_0x900[i] = 0;
                 }
 

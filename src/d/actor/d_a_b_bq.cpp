@@ -2224,9 +2224,7 @@ static int daB_BQ_Execute(b_bq_class* i_this) {
         i_this->field_0x6fc = countDown(i_this->field_0x6fc);
     }
 
-    if (i_this->field_0x6fe != 0) {
-        i_this->field_0x6fe--;
-    }
+    i_this->field_0x6fe = countDown(i_this->field_0x6fe);
 
     action(i_this);
 

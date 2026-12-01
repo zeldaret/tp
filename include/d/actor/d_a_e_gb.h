@@ -61,12 +61,12 @@ public:
     /* 0x828 */ J3DModel* stemModelP[18];
     /* 0x870 */ u8 field_0x870[0x8b8 - 0x870];
     /* 0x8B8 */ f32 stemModelSize[18];
-    /* 0x900 */ s16 field_0x900[18];
+    /* 0x900 */ f32 field_0x900[18];
     /* 0x924 */ s16 field_0x924;
     /* 0x928 */ f32 field_0x928;
     /* 0x92C */ s16 field_0x92c[3];
     /* 0x932 */ s8 field_0x932[3];
-    /* 0x935 */ s8 field_0x935[3];
+    /* 0x935 */ f32 field_0x935[3];
     /* 0x938 */ s8 field_0x938;
     /* 0x939 */ s8 stemModelIdx;
     /* 0x93C */ f32 field_0x93c;

@@ -155,7 +155,7 @@ static void b_bh_wait(b_bh_class* i_this) {
                         bh[1 - i_this->mID]->field_0x6a0 = 1;
                         bq_p->field_0x6fa = 2.0f + cM_rndF(2.99f);
                     } else {
-                        bq_p->field_0x6fe = 200.0f + cM_rndF(150.0f);
+                        bq_p->field_0x6fe = (s16)(200.0f + cM_rndF(150.0f));
                         if (bq_p->field_0x6fa != 0) {
                             bq_p->field_0x6fa--;
                         }
@@ -491,7 +491,7 @@ static void b_bh_b_wait(b_bh_class* i_this) {
                     a_this->speedF = 0.0f;
                     i_this->mAction = ACTION_B_ATTACK_1;
                     i_this->mMode = 0;
-                    bq_p->field_0x6fe = 100.0f + cM_rndF(100.0f);
+                    bq_p->field_0x6fe = (s16)(100.0f + cM_rndF(100.0f));
                 }
             }
 

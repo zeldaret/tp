@@ -53,7 +53,7 @@ public:
     /* 0x06FB */ s8 field_0x6fb;
     /* 0x06FC */ f32 field_0x6fc;
     /* 0x06FD */ s8 field_0x6fd;
-    /* 0x06FE */ s16 field_0x6fe;
+    /* 0x06FE */ f32 field_0x6fe;
     /* 0x0700 */ dCcD_Stts mCcStts;
     /* 0x073C */ dCcD_Sph mCcSph;
     /* 0x0874 */ dCcD_Stts mCcCoStts;
