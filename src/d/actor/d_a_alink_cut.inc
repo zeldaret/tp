@@ -163,7 +163,14 @@ BOOL daAlink_c::checkCutTypeNoBlur() const {
 }
 
 bool daAlink_c::checkCutTurnInput() const {
-    return 0xF800 < abs(field_0x3180);
+    int turn = field_0x3180;
+    if (!mFrameStep) {
+        s16 pending = mStickAngle - mSpinBaseStickAngle;
+        if (turn != 0 && abs(pending) < 0x4000 && (turn < 0) == (pending < 0)) {
+            turn += pending;
+        }
+    }
+    return 0xF800 < abs(turn);
 }
 
 int daAlink_c::getCutTurnDirection() const {
@@ -708,6 +715,9 @@ int daAlink_c::checkCutAction() {
 
 void daAlink_c::checkCutTurnCharge() {
     if (swordButton()) {
+        if (ceilf(mCutTurnChargeHoldF) != mProcVar5.mCutTurnChargeCheckTimer) {
+            mCutTurnChargeHoldF = mProcVar5.mCutTurnChargeCheckTimer;
+        }
         if (mCutTurnChargeHoldF < 3.0f) {
             mCutTurnChargeHoldF += DELTA_TIME;
             mProcVar5.mCutTurnChargeCheckTimer = ceilf(mCutTurnChargeHoldF);

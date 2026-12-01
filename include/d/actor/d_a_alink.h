@@ -4363,7 +4363,7 @@ public:
     f32 mCutLargeJumpAtF;
     f32 mDashDurationF;
     f32 mDashCooldownF;
-    f32 mStickSpinTimerF;
+    s16 mSpinBaseStickAngle;
     f32 mFrameAccum;
     bool mFrameStep;
     s16 mStickAngleHistory[8];
