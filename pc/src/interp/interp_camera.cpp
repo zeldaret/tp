@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include "cr/freecam/freecam.hpp"
+
 namespace cr::interp::detail {
 
 camera_process_class* findCamera() {
@@ -38,7 +40,7 @@ bool isCameraCut(const CameraPose& rPrev, const CameraPose& rCur) {
 
 namespace {
 
-    void applyCamera(State& rState, camera_process_class* pCamera, float alpha) {
+    void backupCamera(State& rState, camera_process_class* pCamera) {
         view_class& rView = pCamera->view;
         CameraBackup& rBackup = rState.camera.backup;
         std::memcpy(rBackup.viewMtx, rView.viewMtx, sizeof(Mtx));
@@ -50,15 +52,14 @@ namespace {
         rBackup.eye = rView.lookat.eye;
         rBackup.center = rView.lookat.center;
         rBackup.fovy = rView.fovy;
+    }
 
-        const CameraPose& rPrev = rState.camera.track.prev;
-        const CameraPose& rCur = rState.camera.track.cur;
-
-        Mtx world;
-        lerpXform(rPrev.world, rCur.world, alpha, &world[0][0]);
+    void installView(State& rState, camera_process_class* pCamera, const Mtx world, float fovy) {
+        view_class& rView = pCamera->view;
+        const CameraBackup& rBackup = rState.camera.backup;
 
         Mtx view;
-        cMtx_inverse(world, view);
+        cMtx_inverse(const_cast<MtxP>(world), view);
 
         std::memcpy(rView.invViewMtx, world, sizeof(Mtx));
         std::memcpy(rView.viewMtx, view, sizeof(Mtx));
@@ -77,7 +78,7 @@ namespace {
         rView.lookat.center.y = world[1][3] - world[1][2] * centerDist;
         rView.lookat.center.z = world[2][3] - world[2][2] * centerDist;
 
-        rView.fovy = rPrev.fovy + (rCur.fovy - rPrev.fovy) * alpha;
+        rView.fovy = fovy;
         if (rView.fovy != rBackup.fovy) {
             C_MTXPerspective(rView.projMtx, rView.fovy, rView.aspect, rView.near, rView.far);
 #if WIDESCREEN_SUPPORT
@@ -87,6 +88,29 @@ namespace {
         cMtx_concatProjView(rView.projMtx, rView.viewMtx, rView.projViewMtx);
 
         rState.camera.applied = true;
+    }
+
+    void applyCamera(State& rState, camera_process_class* pCamera, float alpha) {
+        const CameraPose& rPrev = rState.camera.track.prev;
+        const CameraPose& rCur = rState.camera.track.cur;
+
+        backupCamera(rState, pCamera);
+        Mtx world;
+        lerpXform(rPrev.world, rCur.world, alpha, &world[0][0]);
+        installView(rState, pCamera, world, rPrev.fovy + (rCur.fovy - rPrev.fovy) * alpha);
+    }
+
+    void applyFreecam(State& rState, camera_process_class* pCamera) {
+        view_class& rView = pCamera->view;
+        backupCamera(rState, pCamera);
+        cr::freecam::apply(rView);
+
+        Mtx view;
+        Mtx world;
+        mDoMtx_lookAt(view, &rView.lookat.eye, &rView.lookat.center, &rView.lookat.up, rView.bank);
+        cMtx_inverse(view, world);
+        installView(rState, pCamera, world, rView.fovy);
+        cr::freecam::apply(rView);
     }
 
     void restoreCamera(State& rState, camera_process_class* pCamera) {
@@ -109,6 +133,10 @@ namespace {
 bool beginCameraDraw(State& rState, float alpha) {
     camera_process_class* pCamera = findCamera();
     const CameraState& rCamera = rState.camera.track;
+    if (pCamera != nullptr && cr::freecam::active()) {
+        applyFreecam(rState, pCamera);
+        return true;
+    }
     const bool cameraInterp =
         pCamera != nullptr && rCamera.cam == pCamera && rCamera.curValid && rCamera.prevValid && !rCamera.cut && rCamera.curTick == rState.tick;
 

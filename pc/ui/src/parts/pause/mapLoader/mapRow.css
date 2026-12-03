@@ -1,0 +1,52 @@
+.mapRow {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mapRowGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.17) 16%, rgba(232, 193, 90, 0.08) 82%, rgba(232, 193, 90, 0) 100%);
+}
+
+.mapRowLine {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 193, 90, 0) 0%, rgba(232, 193, 90, 0.65) 20%, rgba(232, 193, 90, 0.2) 85%, rgba(232, 193, 90, 0) 100%);
+}
+
+.mapRowLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.mapRowLabelOn {
+  color: #fbf3dc;
+}
+
+.mapRowLabelDanger {
+  color: #f0b4a2;
+}
+
+.mapRowDetail {
+  flex-shrink: 0;
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #8c826e;
+  white-space: nowrap;
+}

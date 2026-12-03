@@ -1,6 +1,7 @@
 #include "cr/ui/bridge/settings_json.hpp"
 
 #include <charconv>
+#include <cstdlib>
 #include <type_traits>
 #include <variant>
 
@@ -9,10 +10,10 @@ namespace cr::ui::bridge {
         double shortest(float value) {
             char buffer[32];
             const auto [end, ec] = std::to_chars(buffer, buffer + sizeof(buffer), value);
-            double result = value;
-            if (ec == std::errc())
-                std::from_chars(buffer, end, result);
-            return result;
+            if (ec != std::errc())
+                return value;
+            *end = '\0';
+            return std::strtod(buffer, nullptr);
         }
     } // namespace
 

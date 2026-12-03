@@ -13,7 +13,6 @@ export const pauseMainItems: readonly TPauseEntry[] = [
       danger: true,
     },
   },
-  { key: EPauseItem.MapLoader, label: "Map Loader" },
   { key: EPauseItem.Mods, label: "Mods & Packs" },
   { key: EPauseItem.Settings, label: "System Settings" },
   { key: EPauseItem.More, label: "More" },
@@ -44,6 +43,7 @@ export const pauseBottomItems: readonly TPauseEntry[] = [
 ];
 
 export const pauseMoreItems: readonly TPauseEntry[] = [
+  { key: EPauseItem.MapLoader, label: "Map Loader", hint: "Load any stage or cutscene" },
   { key: EPauseItem.Freecam, label: "Freecam", hint: "Fly the camera around freely" },
   { key: EPauseItem.Screenshots, label: "Screenshots", hint: "View and manage your screenshots" },
   { key: EPauseItem.Updates, label: "Check for Updates", hint: "See what's new and update the game" },
@@ -51,6 +51,10 @@ export const pauseMoreItems: readonly TPauseEntry[] = [
 
 export const pauseMoreIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.More);
 
+export const pauseMapLoaderIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.MapLoader);
+
 export const pauseModsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Mods);
 
 export const pauseSettingsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Settings);
+
+export const pauseScreenshotsIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.Screenshots);

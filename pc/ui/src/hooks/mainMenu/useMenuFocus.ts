@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { EMenuKey } from "@/types/input";
-import { EMenuZone } from "@/types/mainMenu";
-import type { EMenuItem } from "@/types/mainMenu";
+import type { EMenuItem, EMenuZone } from "@/types/mainMenu";
 import type { TMenuEntry, TMenuFocus, TMenuNavigation } from "@/types/mainMenu";
 import { useUiSound } from "@/hooks";
 import { focusedEntry } from "@/utils/mainMenu/focusedEntry";
 import { moveFocus } from "@/utils/mainMenu/moveFocus";
+import { returnFocus } from "@/utils/mainMenu/returnFocus";
 
 export function useMenuFocus(items: readonly TMenuEntry[], initial?: EMenuItem): TMenuNavigation {
   const sound = useUiSound();
-  const [focus, setFocus] = useState<TMenuFocus>(() => ({ zone: EMenuZone.Main, index: Math.max(0, items.findIndex((item) => item.key === initial)) }));
+  const [focus, setFocus] = useState<TMenuFocus>(() => returnFocus(items, initial));
 
   const isFocused = (zone: EMenuZone, index: number): boolean => focus.zone === zone && focus.index === index;
 

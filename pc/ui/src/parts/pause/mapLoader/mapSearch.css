@@ -1,0 +1,21 @@
+.mapSearch {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background: rgba(20, 18, 14, 0.55);
+  border: 1px solid rgba(214, 202, 166, 0.2);
+  pointer-events: auto;
+  transition: border-color 120ms ease-out;
+}
+
+.mapSearchFocused {
+  border-color: rgba(232, 193, 90, 0.75);
+}
+
+.mapSearchInput {
+  width: 100%;
+  height: 100%;
+  font-family: Raleway-Variable;
+  font-weight: 500;
+}

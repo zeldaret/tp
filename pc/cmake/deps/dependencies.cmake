@@ -51,7 +51,7 @@ CPMAddPackage(
     GIT_TAG 5114aa570ba4f63ae671e5d13229bbedac0fcd55
 )
 if(BUILD_SWITCH)
-    target_compile_definitions(Reservoir PRIVATE _GNU_SOURCE)
+    target_compile_definitions(Reservoir PRIVATE _DEFAULT_SOURCE)
 endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -103,14 +103,14 @@ if(NOT SDL3_FOUND AND NOT BUILD_SWITCH)
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.16
+            GIT_TAG release-3.4.20
             PATCH_COMMAND ${CMAKE_COMMAND} -DSDL3_SOURCE_DIR=<SOURCE_DIR> -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/patches/sdl3_vulkan_maintenance1.cmake"
         )
     else()
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.16
+            GIT_TAG release-3.4.20
         )
     endif()
 endif()

@@ -14,7 +14,9 @@
 #include "cr/utility/log.hpp"
 
 #ifdef __SWITCH__
-#include <cstdlib>
+#include <atomic>
+
+extern "C" std::atomic<bool> g_rfSwitchShouldClose;
 #else
 #include <SDL3/SDL_events.h>
 #endif
@@ -208,17 +210,15 @@ namespace {
         sRevealing = true;
     }
 
+    void quit() {
 #ifdef __SWITCH__
-    void quit() {
-        std::exit(0);
-    }
+        g_rfSwitchShouldClose.store(true, std::memory_order_release);
 #else
-    void quit() {
         SDL_Event event{};
         event.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&event);
-    }
 #endif
+    }
 
 }  // namespace
 

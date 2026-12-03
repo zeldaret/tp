@@ -544,6 +544,49 @@ const std::vector<MenuItem>& rootItems() {
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value}},
             }},
         }},
+        MenuCategory{"Freecam", "Fly the camera around freely", {
+            MenuOption{{
+                .label = "Control Camera",
+                .description = "Off holds the camera still so you can walk Link around",
+                .boolPtr = &Config::freecam.control_camera.value}},
+            MenuOption{{
+                .label = "Freeze World",
+                .description = "Pause the game while the camera keeps moving",
+                .boolPtr = &Config::freecam.freeze_world.value}},
+            MenuOption{{
+                .label = "Move Speed",
+                .description = "Camera speed in game units per second",
+                .type = OptionType::Slider,
+                .sliderMin = 50.0f,
+                .sliderMax = 2000.0f,
+                .sliderStep = 50.0f,
+                .fvaluePtr = &Config::freecam.speed.value}},
+            MenuOption{{
+                .label = "Look Speed",
+                .description = "How fast the mouse and right stick turn the camera",
+                .type = OptionType::Slider,
+                .sliderMin = 0.25f,
+                .sliderMax = 3.0f,
+                .sliderStep = 0.25f,
+                .fvaluePtr = &Config::freecam.look_speed.value,
+                .unit = OptionUnit::Times}},
+            MenuOption{{
+                .label = "Invert Y",
+                .description = "Flip the vertical look direction",
+                .boolPtr = &Config::freecam.invert_y.value}},
+            MenuOption{{
+                .label = "Hide HUD",
+                .description = "Hide the HUD while the freecam is on",
+                .boolPtr = &Config::freecam.hide_hud.value}},
+            MenuOption{{
+                .label = "Hide Panel",
+                .description = "Hide this panel while flying. Tab brings it back",
+                .boolPtr = &Config::freecam.hide_panel.value}},
+            MenuOption{{
+                .label = "Exit on Damage",
+                .description = "Turn the freecam off when Link takes damage",
+                .boolPtr = &Config::freecam.exit_on_damage.value}},
+        }},
         MenuCategory{"Interface", "Language and menus", {
             MenuCategory{"Language", {
                 MenuOption{{

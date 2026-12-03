@@ -103,7 +103,7 @@ namespace {
 
         Mtx effect;
         if (name[6] == '2') {
-            cr::j3d::waterProjTexMtx(effect, pCamera->view.projMtx, 1.0f, 1.0f, 0.0f, 0.0f);
+            cr::j3d::waterProjTexMtx(effect, pCamera->view.projMtx, 1.0f, 1.0f, -0.01f, 0.0f);
         } else {
             cr::j3d::waterProjTexMtx(effect, pCamera->view.projMtx, 0.49f, -0.49f, 0.5f, 0.5f);
         }

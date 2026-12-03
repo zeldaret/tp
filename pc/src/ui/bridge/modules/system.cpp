@@ -3,6 +3,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/mod/texture_pack.hpp"
+#include "cr/ui/screenshots.hpp"
 #include "cr/ui/themes/paths.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
@@ -92,6 +93,8 @@ namespace cr::ui::bridge {
                     openFolder(texpack::getRootDir());
                 else if (target == "themes")
                     openFolder(themes::userDir());
+                else if (target == "screenshots")
+                    openFolder(screenshots::folder());
                 else
                     LOG_WARN("system/open: unknown target {}", target);
             }

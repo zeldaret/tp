@@ -4,9 +4,9 @@ import { EMenuItem, EMenuZone } from "@/types/mainMenu";
 import type { TMenuEntry, TMenuFocus, TMoreMenu } from "@/types/mainMenu";
 import { useUiSound } from "@/hooks";
 
-export function useMoreMenu(items: readonly TMenuEntry[], setFocus: (next: TMenuFocus) => void): TMoreMenu {
+export function useMoreMenu(items: readonly TMenuEntry[], setFocus: (next: TMenuFocus) => void, startOpen: boolean): TMoreMenu {
   const sound = useUiSound();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(startOpen);
 
   const open = (): void => {
     sound.hover();

@@ -9,15 +9,19 @@ namespace {
 bool wasDown = false;
 
 #ifdef __SWITCH__
-constexpr int kSwitchPad = 0;
-constexpr int kRightStickButton = 8;
-
-bool rightStickDown() {
-    return rfInputGamepadButtonHeld(kSwitchPad, kRightStickButton);
+constexpr int switchRightStickButton = 8;
+#endif
 }
-#else
-bool rightStickDown() {
+
+namespace cr::input {
+bool rightStickClicked() {
     bool down = false;
+#ifdef __SWITCH__
+    const int count = rfInputGetGamepadDeviceCount();
+    for (int i = 0; i < count && !down; i++) {
+        down = rfInputGamepadButtonHeld(i, switchRightStickButton);
+    }
+#else
     int count = 0;
     SDL_JoystickID* ids = SDL_GetGamepads(&count);
     if (ids) {
@@ -27,14 +31,8 @@ bool rightStickDown() {
         }
         SDL_free(ids);
     }
-    return down;
-}
 #endif
-}
 
-namespace cr::input {
-bool rightStickClicked() {
-    const bool down = rightStickDown();
     bool clicked = down && !wasDown;
     wasDown = down;
     return clicked;
