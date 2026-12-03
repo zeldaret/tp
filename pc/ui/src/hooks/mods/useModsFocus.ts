@@ -75,6 +75,10 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     else pickUp(index);
   };
 
+  const openMenu = (row: number): void => {
+    if (mods[row]?.hasPanel) commands.openMenu(mods[row]);
+  };
+
   const dragStart = (row: number): void => {
     if (picked || !canMove) return;
 
@@ -115,6 +119,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
       else zones.focus(EModsZone.List);
     } else if (picked) pickedKey(key);
     else if (key === EMenuKey.Confirm) confirm();
+    else if (key === EMenuKey.Extra && zones.zone === EModsZone.List && mod?.hasPanel) openMenu(index);
     else if (key === EMenuKey.Extra && zones.zone === EModsZone.List) pickUp(index);
     else zones.move(key);
   };
@@ -135,6 +140,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     shift,
     toggleMove,
     cancelMove,
+    openMenu,
     dragStart,
     dragTo,
     dragEnd,

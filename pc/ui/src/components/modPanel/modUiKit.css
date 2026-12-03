@@ -1,0 +1,147 @@
+.crPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #060906;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #8a7340;
+  border-radius: 8px;
+  font-family: Raleway-Variable;
+}
+
+.crScroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  overflow: scroll;
+}
+
+.crHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.crRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.crCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.crTitle {
+  font-family: CinzelDecorative-Black;
+  font-weight: 700;
+  color: #c9a84c;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.crHeading {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #3fa978;
+}
+
+.crBody {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #eee8d4;
+}
+
+.crMuted {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #adb3b8;
+}
+
+.crAccent {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #3fa978;
+}
+
+.crBtn,
+.crBtnActive,
+.crBtnSecondary {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 3px;
+  pointer-events: auto;
+}
+
+.crBtn {
+  height: 42px;
+  padding-left: 12px;
+  padding-right: 12px;
+  background-color: #0b140e;
+  border-color: #826c36;
+}
+
+.crBtn:hover {
+  background-color: #122018;
+  border-color: #c9a84c;
+}
+
+.crBtnActive {
+  height: 42px;
+  padding-left: 12px;
+  padding-right: 12px;
+  background-color: #3fa978;
+  border-color: #c9a84c;
+}
+
+.crBtnSecondary {
+  height: 34px;
+  padding-left: 10px;
+  padding-right: 10px;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.crBtnSecondary:hover {
+  border-color: #826c36;
+}
+
+.crBtnLabel,
+.crBtnActiveLabel,
+.crBtnSecondaryLabel {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.crBtnLabel {
+  color: #e7ddba;
+}
+
+.crBtnActiveLabel {
+  color: #060906;
+}
+
+.crBtnSecondaryLabel {
+  color: #adb3b8;
+}
+
+.crDivider {
+  width: 1px;
+  height: 24px;
+  background-color: #826c36;
+  flex-shrink: 0;
+}
