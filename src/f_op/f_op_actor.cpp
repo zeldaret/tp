@@ -23,6 +23,10 @@
 #include "cr/mod/hooks.hpp"
 #endif
 
+#if PLATFORM_PC
+#include "cr/freecam/freecam.hpp"
+#endif
+
 #if DEBUG
 class print_error_check_c {
 public:
@@ -307,6 +311,16 @@ static int fopAc_Draw(void* i_this) {
     return ret;
 }
 
+#if PLATFORM_PC
+static bool isFrozenByFreecam(const fopAc_ac_c* actor) {
+    return cr::freecam::freezesActor(actor);
+}
+#else
+static bool isFrozenByFreecam(const fopAc_ac_c*) {
+    return false;
+}
+#endif
+
 static int fopAc_Execute(void* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
     int ret = 1;
@@ -341,7 +355,7 @@ static int fopAc_Execute(void* i_this) {
     JUT_ASSERT(685, -1.0e32f < actor->current.pos.x && actor->current.pos.x < 1.0e32f && -1.0e32f < actor->current.pos.y && actor->current.pos.y < 1.0e32f && -1.0e32f < actor->current.pos.z && actor->current.pos.z < 1.0e32f);
     #endif
 
-    if (!dComIfGp_isPauseFlag() && !dScnPly_c::isPause() && !dComIfA_PauseCheck()) {
+    if (!dComIfGp_isPauseFlag() && !dScnPly_c::isPause() && !dComIfA_PauseCheck() && !isFrozenByFreecam(actor)) {
         daSus_c::check(actor);
         actor->eventInfo.beforeProc();
         s32 move = dComIfGp_event_moveApproval(actor);

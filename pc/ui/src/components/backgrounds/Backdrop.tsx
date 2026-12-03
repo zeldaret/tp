@@ -1,4 +1,5 @@
 import type { TViewport } from "@/types/engine";
+import { ScreenshotBackdrop } from "./ScreenshotBackdrop";
 import "./backdrop.css";
 
 // TODO: This is a very simple simple backdrop that currently acts as a background for TPHD style. having a proper artwork would be nicer
@@ -15,15 +16,17 @@ const RINGS = [0.36, 0.52, 0.7, 0.9];
 export interface IBackdropProps {
   screen: TViewport;
   bright?: boolean;
+  screenshots?: boolean;
 }
 
-export function Backdrop({ screen, bright = false }: IBackdropProps) {
+export function Backdrop({ screen, bright = false, screenshots = false }: IBackdropProps) {
   const base = Math.max(screen.width, screen.height);
   const haloWidth = screen.width * 1.1;
   const haloHeight = screen.height * 1.15;
 
   return (
     <box className="backdrop">
+      {screenshots && <ScreenshotBackdrop screen={screen} />}
       {MOTTLES.map((mottle, i) => (
         <box
           key={i}

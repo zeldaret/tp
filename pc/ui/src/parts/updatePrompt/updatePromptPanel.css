@@ -1,0 +1,34 @@
+.updatePromptHead {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.updatePromptTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #fbf3dc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.updatePromptDetail {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #a89f88;
+}
+
+.updatePromptFooter {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-top: 1px solid rgba(214, 202, 166, 0.15);
+}
+
+.updatePromptActions {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+}

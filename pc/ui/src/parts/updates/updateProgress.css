@@ -1,0 +1,24 @@
+.updateProgress {
+  display: flex;
+  flex-direction: column;
+}
+
+.updateProgressTrack {
+  position: relative;
+  overflow: hidden;
+  background: rgba(214, 200, 160, 0.18);
+}
+
+.updateProgressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, #b8913f 0%, #e8c15a 100%);
+  transition: width 200ms ease-out;
+}
+
+.updateProgressLabel {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #a89f88;
+}

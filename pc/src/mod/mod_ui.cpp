@@ -375,6 +375,10 @@ namespace cr::mod {
         return !modui::sPopups.empty();
     }
 
+    std::string uiActivePanel() {
+        return modui::sCurrentPanel;
+    }
+
     std::vector<std::string> uiActivePopups() {
         return modui::sPopups;
     }

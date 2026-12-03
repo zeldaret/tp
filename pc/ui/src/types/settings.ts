@@ -5,6 +5,11 @@ export type TSettingValue = boolean | number | string;
 
 export type TSettingValues = Readonly<Record<string, TSettingValue>>;
 
+export type TSettingValueStore = {
+  values: TSettingValues;
+  set: (id: string, value: TSettingValue) => void;
+};
+
 export type TSettings = {
   schema: readonly TSettingsCategory[] | null;
   values: TSettingValues;

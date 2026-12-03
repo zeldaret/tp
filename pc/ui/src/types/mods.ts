@@ -18,6 +18,7 @@ export type TMod = {
   rootPath: string;
   error: string;
   needsRestart: boolean;
+  hasPanel: boolean;
 };
 
 export enum EModsZone {
@@ -55,6 +56,7 @@ export type TModCommands = {
   toggle: (mod: TMod) => void;
   move: (mod: TMod, index: number) => void;
   placed: (mod: TMod, index: number) => void;
+  openMenu: (mod: TMod) => void;
 };
 
 export type TModsFocus = {
@@ -73,6 +75,7 @@ export type TModsFocus = {
   shift: (delta: number) => void;
   toggleMove: () => void;
   cancelMove: () => void;
+  openMenu: (index: number) => void;
   dragStart: (index: number) => void;
   dragTo: (index: number) => void;
   dragEnd: () => void;

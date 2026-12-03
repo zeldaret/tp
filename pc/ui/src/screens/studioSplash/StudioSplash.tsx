@@ -3,8 +3,10 @@ import { useBridgeEvent, useBridgeQuery } from "creact";
 import { EBridgeEvent, EBridgeQuery, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
+import { EUpdatePhase } from "@/types/updates";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
+import { useUpdater } from "@/hooks/updates/useUpdater";
 import { useRouter } from "@/router/routerContext";
 import { Wordmark } from "@/components/branding/Wordmark";
 import { WORDMARK_DURATION_MS } from "@/components/branding/wordmarkGeometry";
@@ -19,6 +21,7 @@ export function StudioSplash() {
   const router = useRouter();
   const bridge = useAppBridge();
   const boot = useBridgeQuery(bridge, EBridgeQuery.BootState);
+  const updater = useUpdater();
   const arrived = router.from === ERoute.Setup;
   const warm = useWarmFrame();
   const [written, setWritten] = useState(arrived);
@@ -26,7 +29,13 @@ export function StudioSplash() {
 
   const leave = (): void => setLeaving(true);
 
-  const finish = (): void => router.replace(boot.data?.playStyleChosen === false ? ERoute.FirstRun : ERoute.Title);
+  const nextRoute = (): ERoute => {
+    if (boot.data?.playStyleChosen === false) return ERoute.FirstRun;
+
+    return updater.state?.phase === EUpdatePhase.Available ? ERoute.UpdatePrompt : ERoute.Title;
+  };
+
+  const finish = (): void => router.replace(nextRoute());
 
   const markWritten = useCallback(() => setWritten(true), []);
 

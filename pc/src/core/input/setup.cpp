@@ -26,6 +26,8 @@ namespace {
                status.analogB == 0;
     }
 
+    unsigned sMaskedButtons = 0;
+
     class GatedSource final : public rainfall::pad::ISource {
     public:
         void attach(ISource *inner) { mInner = inner; }
@@ -58,6 +60,13 @@ namespace {
                 }
                 mState = State::Open;
             }
+            out->button &= ~sMaskedButtons;
+        }
+
+        void ReadUngated(rainfall::pad::Status *out) {
+            if (mInner != nullptr) {
+                mInner->Read(out);
+            }
         }
 
         void Reset() override { mInner->Reset(); }
@@ -77,6 +86,7 @@ namespace {
 
     std::array<GatedSource, PAD_MAX_CONTROLLERS> sGates;
     int sGateCount = 0;
+    unsigned sBlockers = 0;
 
     void gateSources() {
         const int channels = std::min<int>(rainfall::pad::GetMaxChannels(), PAD_MAX_CONTROLLERS);
@@ -132,14 +142,36 @@ void cr::input::Tick() {
     cr::input::gyro::tick();
 }
 
-void cr::input::SetGameInputBlocked(bool blocked) {
+void cr::input::SetGameInputBlocked(InputBlocker blocker, bool blocked) {
+    const unsigned bit = static_cast<unsigned>(blocker);
+    const bool wasBlocked = sBlockers != 0;
+    sBlockers = blocked ? (sBlockers | bit) : (sBlockers & ~bit);
+    if (wasBlocked == (sBlockers != 0)) {
+        return;
+    }
     for (int ch = 0; ch < sGateCount; ch++) {
-        if (blocked) {
+        if (sBlockers != 0) {
             sGates[ch].block();
         } else {
             sGates[ch].unblock();
         }
     }
+}
+
+void cr::input::SetMaskedButtons(unsigned buttons) {
+    sMaskedButtons = buttons;
+}
+
+bool cr::input::IsGameInputBlockedBy(InputBlocker blocker) {
+    return (sBlockers & static_cast<unsigned>(blocker)) != 0;
+}
+
+bool cr::input::ReadRawPad(int channel, rainfall::pad::Status* out) {
+    if (channel < 0 || channel >= sGateCount) {
+        return false;
+    }
+    sGates[channel].ReadUngated(out);
+    return true;
 }
 
 bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
