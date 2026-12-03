@@ -1,5 +1,7 @@
 #include "cr/debug/dev/cutscene_targets.hpp"
 
+#include "d/d_com_inf_game.h"
+
 #include <string.h>
 
 namespace cr::dev::cutscenetargets {
@@ -26,5 +28,16 @@ namespace cr::dev::cutscenetargets {
             return &s_cutscenes[i];
         }
         return nullptr;
+    }
+
+    void Play(const Cutscene &cutscene) {
+        if (cutscene.gateSwitch < 0x80) {
+            if (dComIfGp_getStageStagInfo()) {
+                dComIfGs_offStageSwitch(cutscene.saveTable, cutscene.gateSwitch);
+            } else {
+                dComIfGs_offSaveSwitch(cutscene.saveTable, cutscene.gateSwitch);
+            }
+        }
+        dComIfGp_setNextStage(cutscene.stage, (s16) cutscene.spawn, (s8) cutscene.room, (s8) cutscene.layer);
     }
 }

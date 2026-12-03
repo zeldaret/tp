@@ -103,14 +103,14 @@ if(NOT SDL3_FOUND AND NOT BUILD_SWITCH)
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.16
+            GIT_TAG release-3.4.20
             PATCH_COMMAND ${CMAKE_COMMAND} -DSDL3_SOURCE_DIR=<SOURCE_DIR> -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/patches/sdl3_vulkan_maintenance1.cmake"
         )
     else()
         CPMAddPackage(
             NAME SDL3
             GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.16
+            GIT_TAG release-3.4.20
         )
     endif()
 endif()
@@ -130,7 +130,6 @@ set(RAINFALL_INCLUDE_AUDIO ON CACHE BOOL "" FORCE)
 set(RAINFALL_INCLUDE_MOVIE ON CACHE BOOL "" FORCE)
 set(RAINFALL_HOST_USES_SSYSTEM ON CACHE BOOL "" FORCE)
 set(RAINFALL_HOST_USES_JSYSTEM ON CACHE BOOL "" FORCE)
-set(RAINFALL_EFB_FIXED ON CACHE BOOL "" FORCE)
 
 set(RAINFALL_USE_INICPP ON CACHE BOOL "" FORCE)
 

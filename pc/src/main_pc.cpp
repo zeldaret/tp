@@ -16,6 +16,7 @@ static int ios_main(int argc, char *argv[]);
 #endif
 
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/render/rf/render.hpp"
 #include "rainfall/dev/overlay.h"
 
 #include <algorithm>
@@ -33,6 +34,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/core/render/render.hpp"
+#include "cr/freecam/freecam.hpp"
 #include "cr/mod/runtime.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/patching/blo_patcher.hpp"
@@ -225,6 +227,12 @@ namespace {
             VIWaitForRetrace();
             rfRendererBeginFrame();
             cr::mod::preFrame(dtSeconds);
+            cr::freecam::update(dtSeconds);
+#if CR_UI_CREACT
+            if (cr::freecam::consumeMenuRequest()) {
+                cr::ui::overlay().openMenu("/freecam");
+            }
+#endif
 
             bool ticked = false;
             for (int steps = 0; accumulator >= SIM_FRAME_NS && steps < MAX_TICKS_PER_FRAME; steps++) {
@@ -352,6 +360,7 @@ int main(int argc, char *argv[]) {
     rfRendererSetVSync(Config::display.vsync.value);
     rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
     rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::render::setDepthAwareRefraction(true);
 #if RAINFALL_DEV_MODE && !CR_UI_CREACT
     rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif

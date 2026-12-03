@@ -30,13 +30,3 @@ bool pcMirrorModeIsActive(void)
 }
 
 }
-
-bool pcFreecamIsEnabled(void)
-{
-	return false;
-}
-
-bool pcFreecamIsMenuFocused(void)
-{
-	return false;
-}
