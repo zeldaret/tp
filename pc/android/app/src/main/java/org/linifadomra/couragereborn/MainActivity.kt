@@ -94,7 +94,9 @@ class MainActivity : SDLActivity() {
         }
 
         for (dir in ASSET_DIRS) {
-            copyAssetTree(dir, File(filesDir, dir))
+            val dest = File(filesDir, dir)
+            dest.deleteRecursively()
+            copyAssetTree(dir, dest)
         }
         stamp.writeText(version)
     }
@@ -121,7 +123,7 @@ class MainActivity : SDLActivity() {
     }
 
     companion object {
-        private val ASSET_DIRS = arrayOf("touch")
+        private val ASSET_DIRS = arrayOf("touch", "ui")
         private const val ISO_PICK_REQUEST = 0x150
     }
 }

@@ -39,6 +39,7 @@ namespace cr::settings {
             addSection(out, Config::game);
             addSection(out, Config::audio);
             addSection(out, Config::cosmetics);
+            addSection(out, Config::freecam);
 
             InputConfig &in = Config::input;
             addInput(out, "deadzone_left", in.deadzone_left);

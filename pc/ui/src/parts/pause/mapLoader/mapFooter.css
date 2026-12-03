@@ -1,0 +1,25 @@
+.mapFooter {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(214, 202, 166, 0.15);
+}
+
+.mapFooterInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mapFooterLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

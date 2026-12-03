@@ -11,6 +11,7 @@ export enum ERoute {
   Pause = "pause",
   Settings = "settings",
   PauseSettings = "pauseSettings",
+  Freecam = "freecam",
   Mods = "mods",
   Screenshots = "screenshots",
   PauseScreenshots = "pauseScreenshots",
@@ -20,6 +21,7 @@ export enum ERoute {
 export enum EMenuScreen {
   Main = "/main",
   Pause = "/pause",
+  Freecam = "/freecam",
 }
 
 export type TRouteScreen = {

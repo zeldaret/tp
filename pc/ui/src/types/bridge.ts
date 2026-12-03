@@ -8,6 +8,7 @@ import type { TSettingsCategory, TSettingValue, TSettingValues } from "./setting
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
 import type { TTheme } from "./themes";
+import type { TMapCutscene, TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -18,6 +19,8 @@ export enum EDispatchType {
   GameResume = "game/resume",
   GameRespawn = "game/respawn",
   GameTitle = "game/title",
+  FreecamSet = "freecam/set",
+  FreecamToggle = "freecam/toggle",
   SystemOpen = "system/open",
   Log = "system/log",
   SaveDelete = "save/delete",
@@ -40,6 +43,8 @@ export enum EDispatchType {
   ThemeSelect = "themes/select",
   ThemesRescan = "themes/rescan",
   ModUiEmit = "modui/emit",
+  MapWarp = "map/warp",
+  MapCutscene = "map/cutscene",
 }
 
 export enum ETrack {
@@ -105,6 +110,7 @@ export enum EBridgeEvent {
   SettingChanged = "setting/changed",
   TexturePacksChanged = "texturepacks/changed",
   Fps = "game/fps",
+  FreecamState = "freecam/state",
   Phase = "game/phase",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
@@ -127,6 +133,10 @@ export enum EBridgeQuery {
   ModUiPopupActive = "modui/popup/active",
   ModUiPopupBundle = "modui/popup/bundle",
   ModUiState = "modui/state",
+  MapState = "map/state",
+  MapStages = "map/stages",
+  MapScan = "map/scan",
+  MapCutscenes = "map/cutscenes",
 }
 
 export type TCommand =
@@ -138,6 +148,8 @@ export type TCommand =
   | { type: EDispatchType.GameResume }
   | { type: EDispatchType.GameRespawn }
   | { type: EDispatchType.GameTitle }
+  | { type: EDispatchType.FreecamSet; enabled: boolean }
+  | { type: EDispatchType.FreecamToggle }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
@@ -159,6 +171,8 @@ export type TCommand =
   | { type: EDispatchType.ThemeSelect; id: string }
   | { type: EDispatchType.ThemesRescan }
   | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
+  | ({ type: EDispatchType.MapWarp } & TMapWarp)
+  | { type: EDispatchType.MapCutscene; event: string; stage: string }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -177,6 +191,7 @@ export type TEvent =
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.Fps; fps: number }
+  | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
@@ -209,6 +224,10 @@ export interface IBridgeQueries {
   [EBridgeQuery.ModUiPopupActive]: { req: void; res: { popups: string[] } };
   [EBridgeQuery.ModUiPopupBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
   [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
+  [EBridgeQuery.MapState]: { req: void; res: TMapState };
+  [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
+  [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
+  [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

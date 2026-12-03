@@ -321,6 +321,32 @@ struct AudioConfig {
     }
 };
 
+/* Freecam */
+struct FreecamConfig {
+    const char* header = "freecam";
+    ConfigEntry<float> speed           = CONFIG_ENTRY("speed", 300.0f);
+    ConfigEntry<float> look_speed      = CONFIG_ENTRY("look_speed", 1.0f);
+    ConfigEntry<bool>  invert_y        = CONFIG_ENTRY_BOOLEAN("invert_y");
+    ConfigEntry<bool>  control_camera  = CONFIG_ENTRY("control_camera", true);
+    ConfigEntry<bool>  freeze_world    = CONFIG_ENTRY_BOOLEAN("freeze_world");
+    ConfigEntry<bool>  hide_hud        = CONFIG_ENTRY("hide_hud", true);
+    ConfigEntry<bool>  hide_panel      = CONFIG_ENTRY_BOOLEAN("hide_panel");
+    ConfigEntry<bool>  exit_on_damage  = CONFIG_ENTRY("exit_on_damage", true);
+
+    auto entries() {
+        return std::tie(
+            speed,
+            look_speed,
+            invert_y,
+            control_camera,
+            freeze_world,
+            hide_hud,
+            hide_panel,
+            exit_on_damage
+        );
+    }
+};
+
 /* Cosmetics */
 struct CosmeticsConfig {
     const char* header = "cosmetics";
@@ -401,6 +427,7 @@ public:
     static GameConfig game;
     static AudioConfig audio;
     static CosmeticsConfig cosmetics;
+    static FreecamConfig freecam;
     
     /* Enum <-> String Helpers */
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode

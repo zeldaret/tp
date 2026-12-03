@@ -55,13 +55,13 @@ namespace cr::texpack {
             for (const std::string &name: order) {
                 names.push_back(name.c_str());
             }
-            rfTexPackSetPackOrder(names.data(), static_cast<u32>(names.size()));
+            rainfall::texpack::setPackOrder(names.data(), static_cast<u32>(names.size()));
         }
 
         void applySavedState() {
             applyOrder(splitList(Config::game.texture_pack_order.value));
             for (const std::string &name: splitList(Config::game.disabled_texture_packs.value)) {
-                rfTexPackSetPackEnabled(name.c_str(), 0);
+                rainfall::texpack::setPackEnabled(name.c_str(), false);
             }
         }
     }
@@ -121,12 +121,12 @@ namespace cr::texpack {
     }
 
     bool isPackEnabled(unsigned int index) {
-        return rfTexPackIsPackEnabled(index) != 0;
+        return rainfall::texpack::isPackEnabled(index);
     }
 
     void setPackEnabled(std::string_view packName, bool enabled) {
         const std::string name(packName);
-        rfTexPackSetPackEnabled(name.c_str(), enabled ? 1 : 0);
+        rainfall::texpack::setPackEnabled(name.c_str(), enabled);
 
         std::vector<std::string> disabled = splitList(Config::game.disabled_texture_packs.value);
         std::erase(disabled, name);

@@ -5,6 +5,7 @@ import { MainMenu } from "@/screens/mainMenu/MainMenu";
 import { ModsPacks } from "@/screens/modsPacks/ModsPacks";
 import { Pause } from "@/screens/pause/Pause";
 import { PauseScreenshots } from "@/screens/pauseScreenshots/PauseScreenshots";
+import { FreecamMenu } from "@/screens/freecam/FreecamMenu";
 import { PauseSettings } from "@/screens/pauseSettings/PauseSettings";
 import { PressStart } from "@/screens/pressStart/PressStart";
 import { RainfallSplash } from "@/screens/rainfallSplash/RainfallSplash";
@@ -28,4 +29,5 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Pause, screen: Pause },
   { route: ERoute.PauseSettings, screen: PauseSettings },
   { route: ERoute.PauseScreenshots, screen: PauseScreenshots },
+  { route: ERoute.Freecam, screen: FreecamMenu },
 ];

@@ -68,6 +68,19 @@ RUN --mount=type=cache,target=/var/cache/apt \
 
 RUN pip install --break-system-packages --no-cache-dir libclang==18.1.1
 
+RUN ARCH=$(uname -m) \
+    && case "$ARCH" in \
+        x86_64)  PKG=bun-linux-x64 ;; \
+        aarch64) PKG=bun-linux-aarch64 ;; \
+        *) echo "Unsupported host arch: $ARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -L -o /tmp/bun.zip \
+        "https://github.com/oven-sh/bun/releases/download/bun-v1.3.14/${PKG}.zip" \
+    && unzip -q /tmp/bun.zip -d /tmp \
+    && mv "/tmp/${PKG}/bun" /usr/local/bin/bun \
+    && chmod +x /usr/local/bin/bun \
+    && rm -rf /tmp/bun.zip "/tmp/${PKG}"
+
 RUN git config --global --add safe.directory '*'
 
 # llvm-mingw (Clang-based MinGW cross-compiler for Windows builds)

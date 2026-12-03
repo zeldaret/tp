@@ -14,8 +14,9 @@ import { PageFrame } from "@/components/page/PageFrame";
 import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
+import { PauseMapLoaderPanel } from "@/parts/pause/PauseMapLoaderPanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
@@ -47,6 +48,7 @@ export function Pause() {
 
   const [focus, setFocus] = useState<TPauseFocus>(() => pauseReturnFocus(router.from));
   const [moreOpen, setMoreOpen] = useState(focus.zone === EPauseZone.More);
+  const [mapLoaderOpen, setMapLoaderOpen] = useState(false);
   const [confirming, setConfirming] = useState<TPauseEntry | null>(null);
   const [toast, showToast] = useToast();
 
@@ -60,6 +62,7 @@ export function Pause() {
   };
 
   const hover = (next: TPauseFocus): void => {
+    if (mapLoaderOpen) return;
     if (moreOpen && next.zone !== EPauseZone.More) return;
 
     focusOn(next);
@@ -68,6 +71,19 @@ export function Pause() {
   const resume = (): void => {
     sound.click();
     bridge.dispatch({ type: EDispatchType.GameResume });
+  };
+
+  const openMapLoader = (): void => {
+    sound.click();
+    setMoreOpen(false);
+    setMapLoaderOpen(true);
+  };
+
+  const closeMapLoader = (): void => {
+    sound.click();
+    setMapLoaderOpen(false);
+    setMoreOpen(true);
+    setFocus({ zone: EPauseZone.More, index: pauseMapLoaderIndex });
   };
 
   const openMore = (): void => {
@@ -100,6 +116,9 @@ export function Pause() {
       case EPauseItem.Resume:
         resume();
         return;
+      case EPauseItem.MapLoader:
+        openMapLoader();
+        return;
       case EPauseItem.More:
         openMore();
         return;
@@ -110,6 +129,11 @@ export function Pause() {
       case EPauseItem.Settings:
         sound.click();
         router.replace(ERoute.PauseSettings);
+        return;
+      case EPauseItem.Freecam:
+        sound.click();
+        bridge.dispatch({ type: EDispatchType.FreecamToggle });
+        bridge.dispatch({ type: EDispatchType.GameResume });
         return;
       case EPauseItem.Screenshots:
         sound.click();
@@ -130,11 +154,12 @@ export function Pause() {
   };
 
   const press = (entry: TPauseEntry): void => {
-    if (!moreOpen) activate(entry);
+    if (!moreOpen && !mapLoaderOpen) activate(entry);
   };
 
   const clickAway = (): void => {
-    if (moreOpen) closeMore();
+    if (mapLoaderOpen) closeMapLoader();
+    else if (moreOpen) closeMore();
   };
 
   useMenuKeys(true, (key) => {
@@ -164,9 +189,9 @@ export function Pause() {
 
   return (
     <OverlayLayout>
-      <PageFrame title="Paused" hint={playTime ? playTimeLabel(playTime) : undefined} legend={moreOpen ? moreLegend : pauseLegend}>
+      <PageFrame title="Paused" hint={playTime ? playTimeLabel(playTime) : undefined} legend={moreOpen || mapLoaderOpen ? moreLegend : pauseLegend}>
         <box className="pause" onClick={clickAway}>
-          <box className={moreOpen ? "pauseColumn pauseColumnDim" : "pauseColumn"}>
+          <box className={moreOpen || mapLoaderOpen ? "pauseColumn pauseColumnDim" : "pauseColumn"}>
             {pauseMainItems.map((entry, index) => {
               const box = layout.slabs[index];
               if (!box) return null;
@@ -210,6 +235,9 @@ export function Pause() {
               onHover={(index) => hover({ zone: EPauseZone.More, index })}
               onPress={(index) => activate(pauseMoreItems[index])}
             />
+          )}
+          {mapLoaderOpen && (
+            <PauseMapLoaderPanel box={layout.mapLoader} onClose={closeMapLoader} />
           )}
         </box>
         <Toast toast={toast} />
