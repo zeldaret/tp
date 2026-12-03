@@ -1088,7 +1088,7 @@ int daNpc_Toby_c::cutTobyHouseFire(int arg0) {
         break;
 
     case 4:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1178,7 +1178,7 @@ int daNpc_Toby_c::cutTalkToOneself(int arg0) {
         break;
 
     case 1:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1231,7 +1231,7 @@ int daNpc_Toby_c::cutTalkToOneself(int arg0) {
             }
 
             retval = 1;
-        } else {
+        } else if (retailFrame()) {
             cLib_calcTimer(&mEventTimer);
         }
 
@@ -1247,7 +1247,7 @@ int daNpc_Toby_c::cutTalkToOneself(int arg0) {
         case 15:
         case 16:
             if (dMsgObject_isMsgSendControl()) {
-                if (prm_val == 6 && cLib_calcTimer(&mEventTimer) == 0) {
+                if (prm_val == 6 && (retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     retval = 1;
                 }
 
@@ -1353,7 +1353,7 @@ int daNpc_Toby_c::cutRepairSCannon(int arg0) {
         break;
 
     case 1:
-        if (mEventTimer && cLib_calcTimer(&mEventTimer) == 0) {
+        if (mEventTimer && retailFrame() && cLib_calcTimer(&mEventTimer) == 0) {
             Z2GetAudioMgr()->bgmStreamStop(0x1E);
             dStage_changeScene(8, 0.0f, 0, fopAcM_GetRoomNo(this), 0, dComIfG_play_c::getLayerNo(0));
         }
@@ -1362,7 +1362,7 @@ int daNpc_Toby_c::cutRepairSCannon(int arg0) {
 
     case 2:
         action();
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1374,7 +1374,7 @@ int daNpc_Toby_c::cutRepairSCannon(int arg0) {
 
     case 11:
         if (mPath.getPathInfo() != NULL) {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if (retailFrame() && cLib_calcTimer(&mEventTimer) == 0) {
                 if (!dComIfGp_getEventManager().getIsAddvance(arg0)) {
                     mPath.setNextIdx();
                 }
@@ -1417,7 +1417,7 @@ int daNpc_Toby_c::cutRepairSCannon(int arg0) {
 
     if (prm_val == 1) {
         env_light->daytime = dComIfGs_getTime();
-        env_light->daytime += 4.0f;
+        env_light->daytime += 4.0f * DELTA_TIME;
         if (360.0f <= u32(env_light->daytime)) {
             env_light->daytime = 0.0f;
         }
@@ -1520,14 +1520,14 @@ int daNpc_Toby_c::cutSCannon(int arg0) {
             retval = 1;
         }
 
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
         break;
 
     case 5:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1673,7 +1673,7 @@ int daNpc_Toby_c::cutConversationAboutSCannon(int arg0) {
             mJntAnm.lookNone(0);
         }
 
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1730,7 +1730,7 @@ int daNpc_Toby_c::cutConversationAboutSCannon(int arg0) {
             retval = 1;
         }
 
-        if ((prm_val == 8 || prm_val == 10) && cLib_calcTimer(&mEventTimer) == 0) {
+        if ((prm_val == 8 || prm_val == 10) && (retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1775,7 +1775,7 @@ int daNpc_Toby_c::cutConversationAboutSCannon(int arg0) {
         break;
 
     case 20:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             retval = 1;
         }
 
@@ -1878,7 +1878,7 @@ int daNpc_Toby_c::wait(void*) {
             break;
         }
 
-        if (field_0x0FF4) {
+        if (field_0x0FF4 && retailFrame()) {
             if (cLib_calcTimer(&field_0x0FF4) == 0) {
                 mMode = 1;
             }

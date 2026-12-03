@@ -225,6 +225,9 @@ dMsgScrnHowl_c::dMsgScrnHowl_c() {
         mpTopBallTail[i]->setBlackWhite(g_MsgObject_HIO_c.mHowlHIO.mDotBlack, g_MsgObject_HIO_c.mHowlHIO.mDotWhite);
     }
     field_0x2134 = 0;
+    mRetailStepAccum = 0.0f;
+    mRetailStep = false;
+    mStepSerial = 0;
     field_0x1988 = mpScreen->search(MULTI_CHAR('line00'))->getWidth();
     field_0x198c = mpScreen->search(MULTI_CHAR('line00'))->getHeight();
     field_0x2194 = daAlink_getAlinkActorClass()->getCorrectCurveID();
@@ -288,10 +291,14 @@ dMsgScrnHowl_c::~dMsgScrnHowl_c() {
 }
 
 void dMsgScrnHowl_c::exec() {
+    mRetailStep = retailSteps(mRetailStepAccum) > 0;
+    if (mRetailStep) {
+        mStepSerial++;
+    }
     field_0x2799 = field_0x2798;
     (this->*process[field_0x2798])();
     for (int i = 0; i < 0x300; i++) {
-        if (field_0x1b14[i] > 0) {
+        if (field_0x1b14[i] > 0 && mRetailStep) {
             field_0x1b14[i]--;
         }
     }
@@ -408,7 +415,7 @@ void dMsgScrnHowl_c::guide_demo_play_proc() {
     }
     calcMain();
     bool startGuideMelody = false;
-    if (mPlotTime == 30) {
+    if (mPlotTime == 30 && mRetailStep) {
         startGuideMelody = true;
     }
     field_0x17c = daAlink_getAlinkActorClass()->getWolfHowlMgrP()->startGuideMelody(startGuideMelody);
@@ -515,15 +522,19 @@ void dMsgScrnHowl_c::drawWave() {
     bool bVar5 = true;
 #if PLATFORM_PC
     static bool sDrawnLastTick = true;
+    static u32 sLastStepSerial = 0;
     if (field_0x2798 == 0) {
-        if (cr::interp::isReplayDraw()) {
+        if (cr::interp::isReplayDraw() || mStepSerial == sLastStepSerial) {
             bVar5 = sDrawnLastTick;
-        } else if (mPlotTime != field_0x212c) {
-            field_0x212c = mPlotTime;
-            sDrawnLastTick = true;
         } else {
-            bVar5 = false;
-            sDrawnLastTick = false;
+            sLastStepSerial = mStepSerial;
+            if (mPlotTime != field_0x212c) {
+                field_0x212c = mPlotTime;
+                sDrawnLastTick = true;
+            } else {
+                bVar5 = false;
+                sDrawnLastTick = false;
+            }
         }
     }
 #else
@@ -601,9 +612,9 @@ void dMsgScrnHowl_c::drawWave() {
                 if (!cr::interp::isReplayDraw())
 #endif
                 {
-                    field_0x2134++;
-                    if (field_0x2134 > 30) {
-                        field_0x2134 = 0;
+                    field_0x2134 += drawDelta();
+                    if (field_0x2134 > 30.0f) {
+                        field_0x2134 -= 31.0f;
                     }
                 }
                 if (field_0x2134 < 15) {
@@ -883,6 +894,9 @@ void dMsgScrnHowl_c::drawEffect() {
 }
 
 void dMsgScrnHowl_c::calcMain() {
+    if (!mRetailStep) {
+        return;
+    }
     if (mPlotTime < field_0x2138 + 380) {
         mPlotTime++;
     } else {

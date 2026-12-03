@@ -46,6 +46,7 @@ CR_FILENAME_LOGGER();
 #include "dolphin/dvd.h"
 #include "dolphin/vi/vifuncs.h"
 
+#include "d/d_lib.h"
 #include "m_Do/m_Do_main.h"
 #include "JSystem/JUtility/JUTResFont.h"
 
@@ -90,6 +91,31 @@ namespace {
 #else
         return true;
 #endif
+    }
+
+    bool pauseMenuOpen() {
+#if CR_UI_CREACT
+        return cr::ui::overlay().visible();
+#else
+        return false;
+#endif
+    }
+
+    bool clockHeld = false;
+
+    void holdGameClock(bool hold) {
+        if (hold == clockHeld) {
+            return;
+        }
+        if (hold) {
+            if (dLib_time_c::m_timeStopped) {
+                return;
+            }
+            dLib_time_c::stopTime();
+        } else {
+            dLib_time_c::startTime();
+        }
+        clockHeld = hold;
     }
 
     const char *backendName(int choice) {
@@ -197,6 +223,7 @@ namespace {
             cr::mod::tickIdle(dtSeconds);
 
             const bool running = gameRunning();
+            cr::vdt::setPaused(running && pauseMenuOpen());
             if (!running) {
                 presentOverlayOnly(platform, frameStart, dtSeconds, gameInitialized);
             }
@@ -206,6 +233,7 @@ namespace {
                 rfRendererSetVSync(Config::display.vsync.value);
                 gameInitialized = true;
             }
+            holdGameClock(!running || pauseMenuOpen());
 
             if (!running) {
                 continue;

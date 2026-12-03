@@ -948,7 +948,7 @@ void dGrass_packet_c::update() {
                         mDoMtx_stack_c::ZrotM(-(s16)mAngleZ[i]);
 
                         s16 ang = ((i + 1) & 0xF) * 5.0f + 162.0f;
-                        mAngleZ[i] = wrapAngle(mAngleZ[i] + ang * drawDelta());
+                        mAngleZ[i] = wrapAngle(mAngleZ[i] + ang * DELTA_TIME);
                     } else {
                         if (data_p->field_0x05 >= 10 &&
                             memcmp(dComIfGp_getStartStageName(), "D_MN54", 6) != 0)
@@ -971,7 +971,7 @@ void dGrass_packet_c::update() {
                         if (data_p->field_0x05 >= 10 &&
                             memcmp(dComIfGp_getStartStageName(), "D_MN54", 6) != 0)
                         {
-                            mAngleZ[i] = wrapAngle(mAngleZ[i] + (int)((((i + 1) & 0xF) * 25.0f + 3200.0f) * (dKyw_get_wind_pow() * dKyw_get_wind_pow() * dKyw_get_wind_pow())) * drawDelta());
+                            mAngleZ[i] = wrapAngle(mAngleZ[i] + (int)((((i + 1) & 0xF) * 25.0f + 3200.0f) * (dKyw_get_wind_pow() * dKyw_get_wind_pow() * dKyw_get_wind_pow())) * DELTA_TIME);
                         }
                     }
 

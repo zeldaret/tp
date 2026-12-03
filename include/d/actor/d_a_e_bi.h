@@ -57,7 +57,7 @@ public:
     /* 0x9CC */ dBgS_ObjAcch ObjAcch;
     /* 0xBA4 */ fpc_ProcID child_no;
     /* 0xBA8 */ fpc_ProcID fw_id;
-    /* 0xBAC */ s8 field_0xbac;
+    /* 0xBAC */ f32 field_0xbac;
     /* 0xBAD */ s8 ride_time;
     /* 0xBB0 */ cXyz field_0xbb0;
     /* 0xBBC */ u8 field_0xbbc[0xbc4 - 0xbbc];

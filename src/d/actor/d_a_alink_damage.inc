@@ -38,24 +38,26 @@ void daAlink_c::setDkCaught(fopAc_ac_c* i_dkActor) {
 }
 
 void daAlink_c::freezeTimerDamage() {
-    mProcVar0.field_0x3008--;
-    mProcVar1.field_0x300a++;
+    mIceFreezeTimerF -= DELTA_TIME;
+    mFreezeDamageCountF += DELTA_TIME;
+    mProcVar1.field_0x300a = mFreezeDamageCountF;
 
-    if (mProcVar1.field_0x300a % 45 == 0) {
+    if (crossedEvery(mFreezeDamageCountF, 45.0f)) {
         setDamagePoint(1, TRUE, FALSE, 0);
     }
 
     if (escapeTrigger()) {
-        S16_SUB(mProcVar0.field_0x3008, 2);
+        mIceFreezeTimerF -= 2.0f;
     }
 
-    if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000) {
-        S16_SUB(mProcVar0.field_0x3008, 2);
+    if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000 * DELTA_TIME) {
+        mIceFreezeTimerF -= 2.0f * DELTA_TIME;
     }
 
-    if (mProcVar0.field_0x3008 < 0) {
-        mProcVar0.field_0x3008 = 0;
+    if (mIceFreezeTimerF < 0.0f) {
+        mIceFreezeTimerF = 0.0f;
     }
+    mProcVar0.field_0x3008 = ceilf(mIceFreezeTimerF);
 }
 
 void daAlink_c::onPressedDamage(const cXyz& param_0, s16 param_1) {
@@ -214,10 +216,12 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
 
     if (i_setDmgTimer) {
         mDamageTimer = mpHIO->mDamage.m.mInvincibleTime;
+        mDamageTimerF = mDamageTimer;
         setDamageColorTime();
     }
 
     mIceDamageWaitTimer = 0;
+    mIceDamageWaitTimerF = 0.0f;
     return 0;
 }
 
@@ -363,11 +367,20 @@ BOOL daAlink_c::checkElecReturnDamage(dCcD_GObjInf& i_obj, fopAc_ac_c** o_hitAct
 }
 
 void daAlink_c::damageTimerCount() {
+    if (ceilf(mDamageTimerF) != mDamageTimer) {
+        mDamageTimerF = mDamageTimer;
+    }
+    if (ceilf(mDamageColorTimeF) != mDamageColorTime) {
+        mDamageColorTimeF = mDamageColorTime;
+    }
+
     if (!checkModeFlg(8)) {
         if (mDamageColorTime != 0) {
-            mDamageColorTime--;
+            mDamageColorTimeF = countDown(mDamageColorTimeF);
+            mDamageColorTime = ceilf(mDamageColorTimeF);
         }
-        mDamageTimer--;
+        mDamageTimerF = countDown(mDamageTimerF);
+        mDamageTimer = ceilf(mDamageTimerF);
 
         if (mProcID != PROC_DK_CAUGHT && checkNoResetFlg1(FLG1_DK_CAUGHT)) {
             offNoResetFlg1(FLG1_DK_CAUGHT);
@@ -377,9 +390,11 @@ void daAlink_c::damageTimerCount() {
             offNoResetFlg0(FLG0_DK_CAUGHT2);
         }
     } else if (mDamageColorTime != 0) {
-        mDamageColorTime--;
+        f32 prevColorSum = mDamageColorTimeF + mDamageTimerF;
+        mDamageColorTimeF = countDown(mDamageColorTimeF);
+        mDamageColorTime = ceilf(mDamageColorTimeF);
 
-        if ((mDamageColorTime + mDamageTimer) % 16 == 0) {
+        if (ceilf((mDamageColorTimeF + mDamageTimerF) / 16.0f) != ceilf(prevColorSum / 16.0f)) {
             setDamageColorTime();
         }
     }
@@ -395,6 +410,7 @@ bool daAlink_c::checkLargeAttack(int i_atSpl) const {
 
 BOOL daAlink_c::checkDamageAction() {
     s16 prev_iceDmgTimer = mIceDamageWaitTimer;
+    f32 prevIceDamageWaitF = prev_iceDmgTimer != 0 ? mIceDamageWaitTimerF : 0.0f;
     mIceDamageWaitTimer = 0;
 
     u8 spA = field_0x2fca;
@@ -454,6 +470,7 @@ BOOL daAlink_c::checkDamageAction() {
             setUpperAnimeBase(getMainBckData(ANM_HORSE_WAIT_D_B)->m_underID);
             setFacePriAnime(ANM_HORSE_WAIT_D_B);
             field_0x30f6 = mpHIO->mDamage.mDamCaught.m.mGrabDuration;
+            mDkCaught2TimerF = field_0x30f6;
             field_0x2f96 = 1;
             field_0x2f97 = 6;
             onNoResetFlg1(FLG1_UNK_100000);
@@ -517,16 +534,20 @@ BOOL daAlink_c::checkDamageAction() {
     int poly_dmg_flags = checkPolyDamage();
     field_0x2fca = 0;
     mIceDamageWaitTimer = prev_iceDmgTimer;
+    mIceDamageWaitTimerF = prevIceDamageWaitF;
 
     if (poly_dmg_flags & 0x80) {
-        mIceDamageWaitTimer++;
-        if (mIceDamageWaitTimer < mpHIO->mDamage.m.mFreezeTime) {
+        mIceDamageWaitTimerF += DELTA_TIME;
+        mIceDamageWaitTimer = ceilf(mIceDamageWaitTimerF);
+        if (mIceDamageWaitTimerF < mpHIO->mDamage.m.mFreezeTime) {
             poly_dmg_flags = 0;
         }
-    } else if (mIceDamageWaitTimer > 3) {
-        S16_SUB(mIceDamageWaitTimer, 3);
+    } else if (mIceDamageWaitTimerF > 3.0f * DELTA_TIME) {
+        mIceDamageWaitTimerF -= 3.0f * DELTA_TIME;
+        mIceDamageWaitTimer = ceilf(mIceDamageWaitTimerF);
     } else {
         mIceDamageWaitTimer = 0;
+        mIceDamageWaitTimerF = 0.0f;
     }
 
     if (poly_dmg_flags != 0) {
@@ -535,6 +556,7 @@ BOOL daAlink_c::checkDamageAction() {
 
         if (checkWolf()) {
             mDamageTimer = mpHIO->mDamage.m.mWolfFloorInvincibleTime;
+            mDamageTimerF = mDamageTimer;
             setDamageColorTime();
         }
 
@@ -888,6 +910,8 @@ int daAlink_c::procDamageInit(dCcD_GObjInf* i_tgObj, BOOL param_1) {
     }
 
     mProcVar1.field_0x300a = 0;
+    mIceFreezeTimerF = mProcVar0.mIceFreezeTimer;
+    mFreezeDamageCountF = 0.0f;
     return 1;
 }
 
@@ -1115,6 +1139,8 @@ int daAlink_c::procCoLargeDamageInit(int i_type, BOOL i_isLargeDmg, s16 param_2,
             }
         }
 
+        correctLaunchSpeed();
+
         if (param_5 != 2) {
             if (i_type != -6) {
                 if (checkWolf()) {
@@ -1166,7 +1192,9 @@ int daAlink_c::procCoLargeDamageInit(int i_type, BOOL i_isLargeDmg, s16 param_2,
 
 int daAlink_c::procCoLargeDamage() {
     if (field_0x32cc != 0) {
-        field_0x32cc--;
+        if (mFrameStep) {
+            field_0x32cc--;
+        }
     } else {
         offModeFlg(0x2000);
     }
@@ -1210,7 +1238,9 @@ int daAlink_c::procCoLargeDamage() {
     } else if (checkBoarSingleBattle()) {
         if (!checkUnderMove0BckNoArc(ANM_FALL) && m_oldFrameCalc->getOldFrameRate() < 0.1f) {
             if (mProcVar5.field_0x3012 != 0) {
-                mProcVar5.field_0x3012--;
+                if (mFrameStep) {
+                    mProcVar5.field_0x3012--;
+                }
             } else {
                 voiceStart(Z2SE_AL_V_FALL);
                 setSingleAnimeBaseMorf(ANM_FALL, mpHIO->mDamage.m.mInvertedFallInterpolation);
@@ -1385,7 +1415,11 @@ int daAlink_c::procLargeDamageUp() {
     }
 
     if (mProcVar0.field_0x3008 > 0) {
-        mProcVar0.field_0x3008--;
+        if (ceilf(mLargeDamageUpWaitF) != mProcVar0.field_0x3008) {
+            mLargeDamageUpWaitF = mProcVar0.field_0x3008;
+        }
+        mLargeDamageUpWaitF = countDown(mLargeDamageUpWaitF);
+        mProcVar0.field_0x3008 = ceilf(mLargeDamageUpWaitF);
 
         if (mProcVar0.field_0x3008 == 0) {
             mProcVar0.field_0x3008 = -1;
@@ -1591,6 +1625,7 @@ int daAlink_c::procLandDamageInit(int param_0) {
 
     commonProcInit(PROC_LAND_DAMAGE);
     mNormalSpeed = 0.0f;
+    mLandDamageStopF = mProcVar0.field_0x3008;
 
     if (param_0 == 0) {
         offModeFlg(8);
@@ -1620,7 +1655,8 @@ int daAlink_c::procLandDamage() {
     } else {
         if (checkAnmEnd(frameCtrl)) {
             if (mProcVar0.field_0x3008 > 0) {
-                mProcVar0.field_0x3008--;
+                mLandDamageStopF = countDown(mLandDamageStopF);
+                mProcVar0.field_0x3008 = ceilf(mLandDamageStopF);
             } else {
                 setSingleAnimeParam(ANM_DMG_FALL_RECOVER, &mpHIO->mDamage.mDamFall.m.mStandAnm);
                 field_0x3198 = 1;
@@ -1696,6 +1732,7 @@ int daAlink_c::procCoElecDamageInit(fopAc_ac_c* i_tgHitActor, dCcD_GObjInf* i_tg
     }
 
     mProcVar0.field_0x3008 = 0x2D;
+    mElecDamageTimerF = mProcVar0.field_0x3008;
     mProcVar3.field_0x300e = 3;
 
     field_0x3198 = checkLargeAttack(i_atSpl) | checkHugeAttack(i_atSpl);
@@ -1721,11 +1758,14 @@ int daAlink_c::procCoElecDamage() {
 
     if (mProcVar3.field_0x300e != 0) {
         dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER5, 1, cXyz(0.0f, 1.0f, 0.0f));
-        mProcVar3.field_0x300e--;
+        if (mFrameStep) {
+            mProcVar3.field_0x300e--;
+        }
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        mElecDamageTimerF = countDown(mElecDamageTimerF);
+        mProcVar0.field_0x3008 = ceilf(mElecDamageTimerF);
     } else {
         if (mProcVar2.field_0x300c != 0) {
             dCam_getBody()->Start();
@@ -1791,6 +1831,7 @@ int daAlink_c::procDkCaughtInit(fpc_ProcID param_0) {
     field_0x28f8 = param_0;
     mNormalSpeed = 0.0f;
     mProcVar0.field_0x3008 = mpHIO->mDamage.mDamCaught.m.mGrabDuration;
+    mDkCaughtTimerF = mProcVar0.field_0x3008;
 
     fopAc_ac_c* temp_r3 = fopAcM_SearchByID(field_0x28f8);
     if (temp_r3 != NULL) {
@@ -1848,17 +1889,19 @@ int daAlink_c::procDkCaught() {
         offModeFlg(1);
     }
 
-    mProcVar0.field_0x3008--;
+    mDkCaughtTimerF -= DELTA_TIME;
 
     if (escapeTrigger()) {
-        mProcVar0.field_0x3008 -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
+        mDkCaughtTimerF -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
     }
 
-    if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000) {
-        mProcVar0.field_0x3008 -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
+    if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000 * DELTA_TIME) {
+        mDkCaughtTimerF -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime * DELTA_TIME;
     }
 
-    if (mProcVar0.field_0x3008 < 0) {
+    mProcVar0.field_0x3008 = mDkCaughtTimerF < 0.0f ? (s16)floorf(mDkCaughtTimerF) : (s16)ceilf(mDkCaughtTimerF);
+
+    if (mDkCaughtTimerF < 0.0f) {
         voiceStart(Z2SE_AL_V_ZENTEN_FAIL_2);
         procFrontRollSuccessInit();
     } else {
@@ -2075,7 +2118,7 @@ int daAlink_c::procCoSwimFreezeReturn() {
             seStartSystem(Z2SE_FORCE_BACK);
             dStage_changeScene(3, 0.0f, mode, fopAcM_GetRoomNo(this), shape_angle.y, -1);
         }
-    } else {
+    } else if (mFrameStep) {
         mProcVar2.field_0x300c--;
     }
 

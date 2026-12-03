@@ -69,7 +69,7 @@ public:
     }
 
     static u16 mSphSe;
-    static s16 mSeClrTmr;
+    static f32 mSeClrTmr;
 
     /* 0x0 */ int field_0x0;
     /* 0x4 */ _GlSph_LstInfo_c mListBuf[120];
@@ -153,12 +153,12 @@ public:
     /* 0x952 */ u8 mAction;
     /* 0x953 */ u8 mIsNoMoveHome;
     /* 0x954 */ u8 mColor;
-    /* 0x955 */ u8 mMoveTimer;
+    /* 0x955 */ f32 mMoveTimer;
     /* 0x958 */ f32 mMoveSpeed;
     /* 0x95C */ cXyz mMoveVec;
     /* 0x968 */ cXyz field_0x968;
     /* 0x974 */ cXyz field_0x974;
-    /* 0x980 */ s16 field_0x980;
+    /* 0x980 */ f32 field_0x980;
     /* 0x984 */ u32 mEmitterIDs[2];
 };
 

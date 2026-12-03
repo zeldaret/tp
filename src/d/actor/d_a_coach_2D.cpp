@@ -316,7 +316,7 @@ void daCoach2D_c::setBrkAnime(bool param_0) {
     }
 
     if (mBrkSpeed > 0.0f && !param_0) {
-        mBrkFrame += mBrkSpeed;
+        mBrkFrame += mBrkSpeed * DELTA_TIME;
         if (mBrkFrame >= mpFireIconBrk->getFrameMax()) {
             mBrkFrame -= mpFireIconBrk->getFrameMax();
         }

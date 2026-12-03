@@ -36,7 +36,7 @@ private:
     /* 0x83C */ dBgW* mpBgw[9];
     /* 0x860 */ Mtx mMtx[9];
     /* 0xA10 */ u8 field_0xa10;
-    /* 0xA14 */ int field_0xa14;
+    /* 0xA14 */ f32 field_0xa14;
 };
 
 STATIC_ASSERT(sizeof(daObjPDwall_c) == 0xa18);

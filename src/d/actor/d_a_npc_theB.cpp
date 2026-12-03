@@ -444,6 +444,7 @@ void daNpcTheB_c::setHintEvent(s32 i_msgNo, u16 param_2, int i_roomNo) {
 }
 
 BOOL daNpcTheB_c::main() {
+    calcRetailFrame();
     setParam();
 
     if (!doEvent()) {
@@ -1006,7 +1007,7 @@ inline void daNpcTheB_c::setWaitAnimation() {
         if (dComIfGs_isSaveDunSwitch(55)) {
             setMotion(MOT_BEND_TURN, mpHIO->m.common.morf_frame, 0);
         } else if (getCoachSpeed() > 0.0f) {
-            if (mTimer-- <= 0) {
+            if (retailFrame() && mTimer-- <= 0) {
                 setMotion(MOT_WHIP, 3.0f, 1);
                 mTimer = 200;
             }
@@ -1020,7 +1021,7 @@ inline void daNpcTheB_c::setWaitAnimation() {
         if (dComIfGs_isSaveDunSwitch(55)) {
             setMotion(MOT_BEND_TURN, mpHIO->m.common.morf_frame, 0);
         } else if (getCoachSpeed() > 0.0f) {
-            if (mTimer-- <= 0) {
+            if (retailFrame() && mTimer-- <= 0) {
                 setMotion(MOT_WHIP_B, 3.0f, 1);
                 mTimer = 150;
             }
@@ -1039,7 +1040,7 @@ inline void daNpcTheB_c::setWaitAnimation() {
             } else {
                 setMotion(MOT_WHIP_B, mpHIO->m.common.morf_frame, 0);
             }
-        } else if (getCoachSpeed() > 0.0f && mTimer-- <= 0) {
+        } else if (getCoachSpeed() > 0.0f && retailFrame() && mTimer-- <= 0) {
             setMotion(MOT_BEND_TURN, mpHIO->m.common.morf_frame, 1);
             mTimer = 100;
         }
@@ -1335,7 +1336,7 @@ void daNpcTheB_c::EvCut_PersonalCombatAfter() {
         case 1:
             coach_p->setAimSpeed(20.0f);
 
-            if (mPersonalCombatAfterTimer-- == 0) {
+            if (retailFrame() && mPersonalCombatAfterTimer-- == 0) {
                 mPersonalCombatAfterMode++;
             }
             break;
@@ -1371,7 +1372,7 @@ void daNpcTheB_c::EvCut_PersonalCombatAfter() {
             break;
 
         case 4:
-            if (mPersonalCombatAfterTimer-- == 0) {
+            if (retailFrame() && mPersonalCombatAfterTimer-- == 0) {
                 setMotion(MOT_WHIP, mpHIO->m.common.morf_frame, 1);
                 mPersonalCombatAfterTimer = 25;
                 mPersonalCombatAfterMode++;
@@ -1379,7 +1380,7 @@ void daNpcTheB_c::EvCut_PersonalCombatAfter() {
             break;
 
         case 5:
-            if (mPersonalCombatAfterTimer-- == 0) {
+            if (retailFrame() && mPersonalCombatAfterTimer-- == 0) {
                 mPersonalCombatAfterTimer = 250;
                 mPersonalCombatAfterMode++;
             }
@@ -1388,7 +1389,7 @@ void daNpcTheB_c::EvCut_PersonalCombatAfter() {
         case 6:
             coach_p->setAimSpeed(20.0f);
 
-            if (mPersonalCombatAfterTimer-- == 0) {
+            if (retailFrame() && mPersonalCombatAfterTimer-- == 0) {
                 mPersonalCombatAfterMode++;
             }
             break;

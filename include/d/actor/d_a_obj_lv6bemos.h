@@ -56,7 +56,7 @@ public:
     /* 0x8B8 */ dBgS_ObjGndChk mObjGndChk;
     /* 0x90C */ f32 field_0x90c;
     /* 0x910 */ u8 mAction;
-    /* 0x911 */ u8 field_0x911;
+    /* 0x911 */ f32 field_0x911;
     /* 0x914 */ f32 field_0x914;
 };
 

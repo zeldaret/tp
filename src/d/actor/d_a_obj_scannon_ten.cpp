@@ -344,7 +344,7 @@ void daObjSCannonTen_c::demoExeFinish() {
     exeEmtSmoke();
     exeEmtLine();
 
-    if (mBck.isStop() && cLib_calcTimer<int>(&mTimer) == 0) {
+    if (mBck.isStop() && (mTimer = countDown(mTimer)) == 0.0f) {
         dComIfGp_evmng_cutEnd(mStaffId);
         changeScene();
     }

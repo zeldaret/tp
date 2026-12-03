@@ -1088,7 +1088,7 @@ void daE_TT_c::action() {
         }
     }
     cLib_chaseF(&mTransOffsetVelocity, 3.0f, 0.2f);
-    mTransOffset += mTransOffsetVelocity;
+    mTransOffset += mTransOffsetVelocity * DELTA_TIME;
     if (mTransOffset > 0.0f) {
         mTransOffset = 0.0f;
         mTransOffsetVelocity = 0.0f;
@@ -1135,21 +1135,10 @@ void daE_TT_c::cc_set() {
 }
 
 int daE_TT_c::execute() {
-    if (mGenericTimer != 0) {
-        mGenericTimer--;
-    }
-
-    if (mAttackTimer != 0) {
-        mAttackTimer--;
-    }
-
-    if (mDamageCooldownTimer != 0) {
-        mDamageCooldownTimer--;
-    }
-
-    if (mPlayerCutTimer != 0) {
-        mPlayerCutTimer--;
-    }
+    mGenericTimer = countDown(mGenericTimer);
+    mAttackTimer = countDown(mAttackTimer);
+    mDamageCooldownTimer = countDown(mDamageCooldownTimer);
+    mPlayerCutTimer = countDown(mPlayerCutTimer);
 
     action();
     mtx_set(0);

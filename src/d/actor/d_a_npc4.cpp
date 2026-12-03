@@ -4,6 +4,7 @@
 #include "d/d_debug_viewer.h"
 #include "d/d_msg_object.h"
 #include "d/actor/d_a_tag_evtarea.h"
+#include "SSystem/SComponent/c_counter.h"
 
 static u16 daNpcF_putNurbs(dPnt* param_0, int param_1, int param_2, dPnt* param_3, int param_4);
 u8 daNpcF_getDistTableIdx(int param_0, int param_1);
@@ -109,7 +110,7 @@ void daNpcF_MatAnm_c::calc(J3DMaterial* i_material) const {
                 &i_material->getTexGenBlock()->getTexMtx(i)->getTexMtxInfo().mSRT;
 
             if (mMorfFrm != 0) {
-                f32 tmp8 = 1.0f / (mMorfFrm + 1);
+                f32 tmp8 = dtEase(1.0f / (mMorfFrm + 1));
 
                 curr_mtx_info->mTranslationX =
                     field_0xF4 * (1.0f - tmp8) + curr_mtx_info->mTranslationX * tmp8;
@@ -559,6 +560,7 @@ void daNpcF_Lookat_c::clrRotAngle() {
 }
 
 BOOL daNpcF_c::execute() {
+    calcRetailFrame();
     setParam();
 
     if (main()) {
@@ -601,13 +603,13 @@ BOOL daNpcF_c::execute() {
 
     for (int i = 0; i < 5; i++) {
         if ((mAttnChangeTimer == 0 || mAttnIdx != i) && mAttnActorTimer[i] != 0 &&
-            cLib_calcTimer(&mAttnActorTimer[i]) == 0)
+            mRetailFrame && cLib_calcTimer(&mAttnActorTimer[i]) == 0)
         {
             mAttnActor[i].remove();
         }
     }
 
-    if (mDamageTimer != 0) {
+    if (mDamageTimer != 0 && mRetailFrame) {
         cLib_calcTimer(&mDamageTimer);
     }
 
@@ -889,6 +891,8 @@ void daNpcF_c::initialize() {
     field_0x9f5 = 1;
     field_0x9f6 = 1;
     field_0x9d2 = cM_rndF(0x10000);
+    mRetailFrameTime = 0.0f;
+    mRetailFrame = false;
 }
 
 J3DAnmTransformKey* daNpcF_c::getTrnsfrmKeyAnmP(char* i_arcName, int i_resIdx) {
@@ -1023,7 +1027,7 @@ BOOL daNpcF_c::playAllAnm() {
                 mBtpTimer = 0;
             }
 
-            if (cLib_calcTimer(&mBtpTimer) == 0) {
+            if ((mRetailFrame ? cLib_calcTimer(&mBtpTimer) : mBtpTimer) == 0) {
                 mBtpAnm.setPlaySpeed(1.0f);
             }
         }
@@ -1273,7 +1277,7 @@ int daNpcF_c::ctrlMsgAnm(int& o_expression, int& o_motion, fopAc_ac_c* param_2, 
         }
     }
 
-    if (!param_3) {
+    if (!param_3 && mRetailFrame) {
         cLib_calcTimer(&mMsgTimer);
     }
 
@@ -1445,7 +1449,7 @@ BOOL daNpcF_c::turn(s16 i_targetAngle, f32 i_rate, int i_direction) {
     }
 
     turn_angle = (int)((int)turn_angle * cM_ssin(mTurnAmount));
-    mTurnAmount = (int)((f32)mTurnAmount + (f32)0x4000 / mTurnStepNum);
+    mTurnAmount = (int)((f32)mTurnAmount + (f32)dtStepS((f32)0x4000 / mTurnStepNum));
     if ((u16)mTurnAmount >= 0x4000) {
         current.angle.y = i_targetAngle;
         mTurnAmount = 0x4000;
@@ -1534,7 +1538,7 @@ fopAc_ac_c* daNpcF_c::getAttnActorP(BOOL i_playerAttn, fpcLyIt_JudgeFunc i_searc
 
     if (mAttnChangeTimer != 0) {
         fopAcM_SearchByID(daPy_getPlayerActorClass()->getGrabActorID(), &actor);
-        if (mAttnActor[mAttnIdx].getActorP() != actor) {
+        if (mAttnActor[mAttnIdx].getActorP() != actor && mRetailFrame) {
             cLib_calcTimer(&mAttnChangeTimer);
         }
 
@@ -1710,7 +1714,7 @@ void daNpcF_c::setHitodamaPrtcl() {
     field_0x9b8.z = field_0x9b8.x * -cM_ssin(shape_angle.y);
 
     field_0x9b8.x *= cM_scos(shape_angle.y);
-    ANGLE_ADD(field_0x9d2, 0x400);
+    ANGLE_ADD(field_0x9d2, dtStepS(0x400));
 
     pos.x = eyePos.x + field_0x9b8.x + field_0x9c4.x;
     pos.y = eyePos.y + field_0x9b8.y + field_0x9c4.y;

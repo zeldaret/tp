@@ -840,7 +840,7 @@ static void kuki_control1(e_yd_class* i_this) {
         } else {
             fVar9 = fVar1 * cM_ssin((int)(i_this->field_0x66c * (2000 + TREG_S(0))) +
                 i * (12000 + TREG_S(1)));
-            fVar11 = fVar1 * cM_scos((int)(i_this->field_0x66c * (2300 + TREG_S(2))) +
+            fVar11 = fVar1 * cM_scos((int)(i_this->field_0x66c * (f64)(2300 + TREG_S(2))) +
                 i * (10000 + TREG_S(3)));
             if (i_this->mLeafRoomNo != 0) {
                 cMtx_YrotS(*calc_mtx, (s16)enemy->shape_angle.y);
@@ -1458,7 +1458,7 @@ static int daE_YD_Create(fopAc_ac_c* i_this) {
         a_this->field_0xff4.field_0x18 = 45;
 
         s8 leafRoomNo = 1;
-        a_this->field_0x66c = wrapAngle(cM_rndF(65535.0f));
+        a_this->field_0x66c = (s16)(int)cM_rndF(65535.0f);
         a_this->field_0x698 = l_HIO.field_0xc;
         if (a_this->field_0x5b4 == 2) {
             i_this->current.angle.x = -0x8000;

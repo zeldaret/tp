@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_kytag00.h"
 #include "d/d_com_inf_game.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "f_op/f_op_camera_mng.h"
 
 static cXyz get_check_pos(kytag00_class* i_this) {
@@ -251,7 +252,7 @@ static void wether_tag_efect_move(kytag00_class* i_this) {
                 g_env_light.field_0xe92 = false;
 
                 if (g_env_light.mSnowCount < (int)(var_f9 * 500.0f)) {
-                    g_env_light.mSnowCount += (int)(var_f9 * 500.0f * 0.05f);
+                    g_env_light.mSnowCount += dtStepS((f32)(int)(var_f9 * 500.0f * 0.05f));
 
                     if (g_env_light.mSnowCount > (int)(var_f9 * 500.0f)) {
                         g_env_light.mSnowCount = (int)(var_f9 * 500.0f);
@@ -260,7 +261,7 @@ static void wether_tag_efect_move(kytag00_class* i_this) {
 
                 g_env_light.mMoyaMode = 0;
                 if (g_env_light.mMoyaCount < (int)(var_f9 * 50.0f)) {
-                    g_env_light.mMoyaCount += (int)(var_f9 * 50.0f * 0.05f);
+                    g_env_light.mMoyaCount += dtStepS((f32)(int)(var_f9 * 50.0f * 0.05f));
 
                     if (g_env_light.mMoyaCount > (int)(var_f9 * 50.0f)) {
                         g_env_light.mMoyaCount = (int)(var_f9 * 50.0f);
@@ -344,7 +345,7 @@ static void wether_tag_efect_move(kytag00_class* i_this) {
                 g_env_light.field_0xe92 = true;
 
                 if (g_env_light.mSnowCount < (int)(var_f9 * 500.0f)) {
-                    g_env_light.mSnowCount += (int)(var_f9 * 500.0f * 0.05f);
+                    g_env_light.mSnowCount += dtStepS((f32)(int)(var_f9 * 500.0f * 0.05f));
 
                     if (g_env_light.mSnowCount > (int)(var_f9 * 500.0f)) {
                         g_env_light.mSnowCount = (int)(var_f9 * 500.0f);
@@ -353,7 +354,7 @@ static void wether_tag_efect_move(kytag00_class* i_this) {
 
                 g_env_light.mMoyaMode = 0;
                 if (g_env_light.mMoyaCount < (int)(var_f9 * 50.0f)) {
-                    g_env_light.mMoyaCount += (int)(var_f9 * 50.0f * 0.05f);
+                    g_env_light.mMoyaCount += dtStepS((f32)(int)(var_f9 * 50.0f * 0.05f));
 
                     if (g_env_light.mMoyaCount > (int)(var_f9 * 50.0f)) {
                         g_env_light.mMoyaCount = (int)(var_f9 * 50.0f);

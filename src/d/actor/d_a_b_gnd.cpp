@@ -1352,7 +1352,7 @@ static void b_gnd_g_wait(b_gnd_class* i_this) {
 
     s16 angle_diff = a_this->current.angle.y - i_this->mPlayerAngleY;
     if (angle_diff > 0x100 || angle_diff < -0x100) {
-        i_this->field_0x26c2 = 2500.0f * cM_ssin((int)(i_this->mCounter * 5000));
+        i_this->field_0x26c2 = 2500.0f * cM_ssin((int)(i_this->mCounter * 5000.0));
     }
 
     if (i_this->mActionMode != ACTION_WAIT && mant_p->field_0x3969 == 2) {
@@ -2323,7 +2323,7 @@ static void eff_set_h(b_gnd_class* i_this) {
 
 static void eff_set(b_gnd_class* i_this) {
     if (i_this->field_0x2698 == 2) {
-        if (crossedEvery(i_this->mCounter, 2.0f)) {
+        if (crossedEvery(i_this->mCounter + 1.0f, 2.0f)) {
             fopAcM_effSmokeSet2(&i_this->field_0x25ac[0], &i_this->field_0x25ac[1],
                 &i_this->field_0x26a8[((int)i_this->mCounter & 2) >> 1], &i_this->shape_angle,
                 2.0f, &i_this->tevStr);
@@ -2712,7 +2712,8 @@ static BOOL ball_bg_check(b_gnd_class* i_this, int i_no) {
     dBgS_LinChk linChk;
 
     start = i_this->mLightBallPos[i_no];
-    end = i_this->mLightBallPos[i_no] + ((i_this->mLightBallPos[i_no] - i_this->field_0x1e98[i_no]) * 2.0f);
+    f32 lookahead = DELTA_TIME > 0.0f ? 2.0f / DELTA_TIME : 0.0f;
+    end = i_this->mLightBallPos[i_no] + ((i_this->mLightBallPos[i_no] - i_this->field_0x1e98[i_no]) * lookahead);
     linChk.Set(&start, &end, i_this);
 
     if (dComIfG_Bgsp().LineCross(&linChk)) {
@@ -4166,8 +4167,8 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         if (i_this->field_0x772 != 0) {
             i_this->field_0x772 += DELTA_TIME;
             MTXCopy(i_this->mpSheathModel->getBaseTRMtx(), *calc_mtx);
-            MtxTrans(10.0f, 0.0f, -5.0f, 1);
-            cMtx_YrotM(*calc_mtx, 800);
+            MtxTrans(10.0f * DELTA_TIME, 0.0f, -5.0f * DELTA_TIME, 1);
+            cMtx_YrotM(*calc_mtx, (s16)(800 * DELTA_TIME));
             cMtx_XrotM(*calc_mtx, 0);
             cMtx_ZrotM(*calc_mtx, 0);
 

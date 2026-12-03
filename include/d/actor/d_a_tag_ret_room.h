@@ -18,7 +18,7 @@ public:
     /* 0x56C */ f32 field_0x56c;
     /* 0x570 */ f32 field_0x570;
     /* 0x574 */ f32 field_0x574;
-    /* 0x578 */ s32 field_0x578;
+    /* 0x578 */ f32 field_0x578;
 };
 
 #endif /* D_A_TAG_RET_ROOM_H */

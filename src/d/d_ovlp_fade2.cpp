@@ -7,6 +7,7 @@
 
 #include "d/d_ovlp_fade2.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/d_s_play.h"
 #include "m_Do/m_Do_audio.h"
 #include "m_Do/m_Do_graphic.h"
@@ -128,7 +129,7 @@ void dOvlpFd2_c::execFadeOut() {
     // fake match?
     s16 temp_r5 = ((((field_0x110 + 0x4000) & 0x8000) | 0x4000) - field_0x112);
 
-    field_0x110 += field_0x112;
+    field_0x110 += dtStepS(field_0x112);
 
     if (field_0x112 * (s16)(temp_r5 - field_0x110) < 0) {
         if (mTimer == 0) {
@@ -151,7 +152,7 @@ void dOvlpFd2_c::execFadeOut() {
         mTimer = countDown(mTimer);
     }
 
-    ANGLE_ADD(field_0x114, TREG_S(0) + 0x800);
+    ANGLE_ADD(field_0x114, dtStepS(TREG_S(0) + 0x800));
     cLib_addCalc2(&field_0x118, TREG_F(1) + 1.0f, 1.0f, TREG_F(2) + 0.05f);
 }
 
@@ -169,7 +170,7 @@ void dOvlpFd2_c::execNextSnap() {
 }
 
 void dOvlpFd2_c::execFadeIn() {
-    field_0x114 -= TREG_S(0) + 0x800;
+    field_0x114 -= dtStepS(TREG_S(0) + 0x800);
 
     cLib_addCalc0(&field_0x118, 1.0f, TREG_F(3) + 0.03f);
     if (field_0x118 < 0.001f) {

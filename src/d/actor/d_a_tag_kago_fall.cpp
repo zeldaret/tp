@@ -67,19 +67,17 @@ void daTagKagoFall_c::actionWaitRiver() {
     dCamera_c* camera = dCam_getBody();
 
     if (mTimer) {
-        mTimer--;
+        mTimer = countDown(mTimer);
     }
     if (mRiverTimer) {
-        mRiverTimer--;
+        mRiverTimer = countDown(mRiverTimer);
     }
 
     switch (mActionState) {
     case 0:
         if (m_master_id == fopAcM_GetID(this)) {
             if (!daPy_getPlayerActorClass()->checkCargoCarry()) {
-                mNoCarryTimer--;
-
-                if (mNoCarryTimer == 0) {
+                if (tickDown(mNoCarryTimer)) {
                     mActionState = 1;
                     mActionMode = ACTION_MODE_FALL;
                     return;
@@ -107,7 +105,7 @@ void daTagKagoFall_c::actionWaitRiver() {
         break;
 
     case 1:
-        if (mTimer == 1) {
+        if (reachedThisTick(mTimer, 1.0f)) {
             player->voiceStart(Z2SE_WL_V_FALL_TO_RESTART);
         }
 
@@ -170,9 +168,7 @@ void daTagKagoFall_c::actionWaitFall() {
 
         if (m_master_id == fopAcM_GetID(this)) {
             if (!daPy_getPlayerActorClass()->checkCargoCarry()) {
-                mNoCarryTimer--;
-
-                if (mNoCarryTimer == 0) {
+                if (tickDown(mNoCarryTimer)) {
                     mActionState = 1;
                 }
             } else {
@@ -205,7 +201,7 @@ void daTagKagoFall_c::actionWaitFall() {
 
     case 2:
         if (mTimer) {
-            mTimer--;
+            mTimer = countDown(mTimer);
         }
 
         if (mTimer <= 45) {

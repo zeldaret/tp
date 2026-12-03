@@ -116,7 +116,7 @@ int daTagMhint_c::execute() {
     }
 
     if (field_0x57e != 0) {
-        field_0x57e--;
+        field_0x57e = countDown(field_0x57e);
     }
 
     if (checkNoAttention()) {
@@ -204,7 +204,7 @@ int daTagMhint_c::execute() {
                 (field_0x568 == 0xFF || fopAcM_isSwitch(this, field_0x568)))
             {
                 if (field_0x578 != 0x1FF && field_0x578 != 0 && !dComIfGp_event_runCheck()) {
-                    field_0x578--;
+                    field_0x578 = countDown(field_0x578);
                 }
 
                 if (field_0x578 == 0 || field_0x578 == 0x1FF) {

@@ -971,7 +971,7 @@ void daNpc_Hanjo_c::dive() {
             }
             if (field_0x171f != 0) {
                 s16 sVar1 = field_0x171c;
-                field_0x171c += 2100;
+                field_0x171c += dtStepS(2100);
                 f32 dVar7 = cM_ssin(field_0x171c & 0x7fff);
                 if ((sVar1 < 0 && 0 <= field_0x171c) ||
                     (sVar1 >= 0 && field_0x171c < 0))
@@ -1257,7 +1257,7 @@ int daNpc_Hanjo_c::cutPursuitBee(int param_1) {
         }
         break;
     case 2:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = 1;
         }
         break;
@@ -1390,7 +1390,7 @@ int daNpc_Hanjo_c::cutAppearHawker(int param_1) {
         }
         break;
     case 1:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = 1;
         }
         break;
@@ -1402,7 +1402,7 @@ int daNpc_Hanjo_c::cutAppearHawker(int param_1) {
         break;
     case 3:
         if (mEventTimer != 0) {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 mMotionSeqMngr.setNo(12, 8.0f, 0, 0);
                 actor_p = field_0x10c8[2].getActorP();
                 JUT_ASSERT(3068, NULL != actor_p);
@@ -1425,12 +1425,12 @@ int daNpc_Hanjo_c::cutAppearHawker(int param_1) {
         break;
     case 5:
         mJntAnm.lookCamera(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = 1;
         }
         break;
     case 6:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             daNpcT_onEvtBit(0xcf);
             rv = 1;
         }
@@ -1496,7 +1496,7 @@ int daNpc_Hanjo_c::cutDive(int param_1) {
     }
     switch(iVar5) {
     case 0:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             mJntAnm.lookPlayer(0);
             if (mPlayerAngle == mCurAngle.y) {
                 rv = 1;
@@ -1715,7 +1715,7 @@ int daNpc_Hanjo_c::throwStone(void* param_0) {
                     attention_info.flags = 0;
                 } else {
                     if (field_0x1704 != 0) {
-                        if (cLib_calcTimer(&field_0x1704) == 0) {
+                        if ((retailFrame() ? cLib_calcTimer(&field_0x1704) : field_0x1704) == 0) {
                             field_0x1708 = (g_Counter.mCounter0 & 1) + 1;
                             initShoot(0);
                             field_0x170c = 0xffffffff;
@@ -1851,7 +1851,7 @@ int daNpc_Hanjo_c::takayose(void* param_0) {
                                         } else {
                                             mJntAnm.lookActor(actor_p, 0.0, 0);
                                             if (((daNPC_TK_c*)actor_p)->isHanjoHand() &&
-                                                cLib_calcTimer(&field_0x1710) == 0)
+                                                (retailFrame() ? cLib_calcTimer(&field_0x1710) : field_0x1710) == 0)
                                             {
                                                 mMotionSeqMngr.setNo(9, -1.0, 0, 0);
                                                 field_0x1714 = field_0x1714 + 1;
@@ -1863,7 +1863,7 @@ int daNpc_Hanjo_c::takayose(void* param_0) {
                             }
                         } else {
                             if (!dComIfGp_event_runCheck() &&
-                                cLib_calcTimer(&field_0x1710) == 0)
+                                (retailFrame() ? cLib_calcTimer(&field_0x1710) : field_0x1710) == 0)
                             {
                                 field_0x1714++;
                                 field_0x1714 &= 1;

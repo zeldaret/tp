@@ -13,8 +13,8 @@ static int daHitobj_Draw(hitobj_class* i_this) {
 }
 
 static int daHitobj_Execute(hitobj_class* i_this) {
-    if (i_this->field_0x572 != 0) {
-        i_this->field_0x572--;
+    if (i_this->field_0x572 != 0.0f) {
+        i_this->field_0x572 = countDown(i_this->field_0x572);
         i_this->field_0x5b0.SetC(i_this->current.pos);
         dComIfG_Ccsp()->Set(&i_this->field_0x5b0);
     } else {

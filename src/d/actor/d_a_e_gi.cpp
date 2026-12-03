@@ -603,10 +603,10 @@ void daE_GI_c::executeAttack() {
         /* fallthrough */
     case 6:
         if (m_cry_gi == NULL) {
-            field_0x684 = cM_rndF(20.0f);
+            field_0x684 = (int)cM_rndF(20.0f);
             mMoveMode = 7;
         } else if (m_cry_gi->isAttackStart()) {
-            field_0x684 = 10.0f + cM_rndF(40.0f);
+            field_0x684 = (int)(10.0f + cM_rndF(40.0f));
             mMoveMode = 7;
         }
         break;
@@ -745,8 +745,8 @@ void daE_GI_c::executeBiteDamage() {
 
 void daE_GI_c::PushButtonCount() {
     if (mPlayerStunTimer != 0) {
-        if (abs((s16)(mPrevStickAngle - mDoCPd_c::getStickAngle3D(PAD_1))) > 0x1000) {
-            mPushButtonCount++;
+        if (abs((s16)(mPrevStickAngle - mDoCPd_c::getStickAngle3D(PAD_1))) > 0x1000 * DELTA_TIME) {
+            mPushButtonCount += DELTA_TIME;
         }
     
         if (mDoCPd_c::getTrigA(PAD_1)) {
@@ -765,13 +765,14 @@ void daE_GI_c::PushButtonCount() {
             mPushButtonCount += 2;
         }
 
-        mPlayerStunTimer -= mPushButtonCount / 2;
+        f32 pushSteps = floorf(mPushButtonCount / 2.0f);
+        mPlayerStunTimer -= pushSteps;
         if (mPlayerStunTimer < 0) {
             mPlayerStunTimer = 0;
         }
 
         mCryTimer = mPlayerStunTimer + l_HIO.scream_prevention_time;
-        mPushButtonCount &= 1;
+        mPushButtonCount -= pushSteps * 2.0f;
     }
 
     mPrevStickAngle = mDoCPd_c::getStickAngle3D(PAD_1);
@@ -909,20 +910,12 @@ void daE_GI_c::cc_set() {
 }
 
 int daE_GI_c::execute() {
-    if (field_0x684 != 0) {
-        field_0x684--;
-    }
-
-    if (field_0x688 != 0) {
-        field_0x688--;
-    }
-
-    if (mInvulnerabilityTimer != 0) {
-        mInvulnerabilityTimer--;
-    }
+    field_0x684 = countDown(field_0x684);
+    field_0x688 = countDown(field_0x688);
+    mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
 
     if (mPlayerStunTimer != 0) {
-        mPlayerStunTimer--;
+        mPlayerStunTimer = countDown(mPlayerStunTimer);
 
         if (daPy_getPlayerActorClass()->getDamageWaitTimer() < 30) {
             if (!daPy_getPlayerActorClass()->checkNowWolf()) {
@@ -935,13 +928,10 @@ int daE_GI_c::execute() {
         }
     }
 
-    if (mContinuousHitTimer != 0) {
-        mContinuousHitTimer--;
-    }
+    mContinuousHitTimer = countDown(mContinuousHitTimer);
 
     if (mCryTimer != 0) {
-        mCryTimer--;
-        if (mCryTimer == 0 && m_cry_gi == this) {
+        if (tickDown(mCryTimer) && m_cry_gi == this) {
             dCam_getBody()->ForceLockOff(this);
             m_cry_gi = NULL;
         }

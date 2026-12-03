@@ -196,7 +196,7 @@ int daTagWaterFall_c::execute() {
             const dScnKy_env_light_c* const envLight = dKy_getEnvlight();
             mFogNear = envLight->mFogNear;
             mFogFar = envLight->mFogFar;
-            mFrameCountdown--;
+            mFrameCountdown = countDown(mFrameCountdown);
             mColpat = g_env_light.mColpatWeather;
             mColorBlend = 1.0f;
         } else {

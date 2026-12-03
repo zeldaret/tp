@@ -155,7 +155,7 @@ static void b_bh_wait(b_bh_class* i_this) {
                         bh[1 - i_this->mID]->field_0x6a0 = 1;
                         bq_p->field_0x6fa = 2.0f + cM_rndF(2.99f);
                     } else {
-                        bq_p->field_0x6fe = 200.0f + cM_rndF(150.0f);
+                        bq_p->field_0x6fe = (s16)(200.0f + cM_rndF(150.0f));
                         if (bq_p->field_0x6fa != 0) {
                             bq_p->field_0x6fa--;
                         }
@@ -491,7 +491,7 @@ static void b_bh_b_wait(b_bh_class* i_this) {
                     a_this->speedF = 0.0f;
                     i_this->mAction = ACTION_B_ATTACK_1;
                     i_this->mMode = 0;
-                    bq_p->field_0x6fe = 100.0f + cM_rndF(100.0f);
+                    bq_p->field_0x6fe = (s16)(100.0f + cM_rndF(100.0f));
                 }
             }
 
@@ -842,7 +842,7 @@ static void kuki_control1(b_bh_class* i_this) {
 
     for (i = 1; i < 18; i++, temp_r31++) {
         f32 temp_f26 = temp_f28 * cM_ssin((int)(i_this->field_0x668 * (TREG_S(0) + 2000)) + (i * (TREG_S(1) + 7000)));
-        f32 temp_f25 = temp_f28 * cM_scos((int)(i_this->field_0x668 * (TREG_S(2) + 2300)) + (i * (TREG_S(3) + 5000)));
+        f32 temp_f25 = temp_f28 * cM_scos((int)((f64)i_this->field_0x668 * (TREG_S(2) + 2300)) + (i * (TREG_S(3) + 5000)));
 
         static s16 pow_xa[] = {
             0x0000, 0x0000, 0x1000, 0x1800, 0x2000, 0x2800,

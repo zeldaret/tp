@@ -14,6 +14,7 @@
 #include "d/d_cc_uty.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
+#include "delta_time.h"
 #include <cstring>
 
 
@@ -549,7 +550,7 @@ void daE_OC_c::checkDamageBg() {
             }
         }
 
-        shape_angle.y += field_0x6be;
+        shape_angle.y += (s16)(field_0x6be * DELTA_TIME);
     }
 }
 
@@ -931,17 +932,17 @@ void daE_OC_c::executeWait() {
             field_0x6bc = shape_angle.y;
             if (field_0x6b4 == 0) {
                 if (cM_rnd() < 0.1f) {
-                    field_0x6c0 = cM_rndF(20.0f) + 10.0f;
+                    field_0x6c0 = (s16)(cM_rndF(20.0f) + 10.0f);
                     mOcState = 1;
                 } else {
-                    field_0x6c0 = cM_rndF(30.0f) + 50.0f;
+                    field_0x6c0 = (s16)(cM_rndF(30.0f) + 50.0f);
                     mOcState = 3;
                 }
             } else if (home.pos.abs(current.pos) > 100.0f) {
-                field_0x6c0 = cM_rndF(30.0f) + 50.0f;
+                field_0x6c0 = (s16)(cM_rndF(30.0f) + 50.0f);
                 mOcState = 3;
             } else {
-                field_0x6c0 = cM_rndF(20.0f) + 10.0f;
+                field_0x6c0 = (s16)(cM_rndF(20.0f) + 10.0f);
                 mOcState = 1;
             }
             break;
@@ -961,13 +962,13 @@ void daE_OC_c::executeWait() {
                     setBck(0x1b, 2, 5.0f, 1.0f);
                     mSound.startCreatureVoice(Z2SE_EN_OC_V_WAIT, -1);
                     if (field_0x6b4 == 0) {
-                        field_0x6c0 = cM_rndF(10.0f) + 10.0f;
+                        field_0x6c0 = (s16)(cM_rndF(10.0f) + 10.0f);
                         mOcState = 3;
                     } else if (home.pos.abs(current.pos) > 100.0f) {
-                        field_0x6c0 = cM_rndF(10.0f) + 10.0f;
+                        field_0x6c0 = (s16)(cM_rndF(10.0f) + 10.0f);
                         mOcState = 3;
                     } else {
-                        field_0x6c0 = cM_rndFX(30.0f) + 300.0f;
+                        field_0x6c0 = (s16)(cM_rndFX(30.0f) + 300.0f);
                         mOcState = 1;
                         field_0x6bc = home.angle.y;
                     }
@@ -1005,7 +1006,7 @@ void daE_OC_c::executeWalk() {
     switch (mOcState) {
         case 0:
             setBck(0x1d, 2, 5.0f, 1.0f);
-            field_0x6c0 = cM_rndFX(50.0f) + 150.0f;
+            field_0x6c0 = (s16)(cM_rndFX(50.0f) + 150.0f);
             mOcState = 1;
             if (field_0x6b4 == 0) {
                 if (home.pos.abs(current.pos) >= 500.0f) {
@@ -1020,7 +1021,7 @@ void daE_OC_c::executeWalk() {
             field_0x6be = 0;
             break;
         case 1:
-            if ((field_0x6c0 & 0x7) == 0) {
+            if (ceilf(field_0x6c0 / 8.0f) != ceilf((field_0x6c0 + DELTA_TIME) / 8.0f)) {
                 int before_bg_val = checkBeforeBg();
                 switch (before_bg_val) {
                     case 1:
@@ -1077,8 +1078,8 @@ void daE_OC_c::executeTalk() {
     switch (mOcState) {
         case 0:
             speedF = 0.0f;
-            field_0x6c6 = cM_rndFX(10.0f) + 300.0f;
-            field_0x6c0 = cM_rndF(30.0f);
+            field_0x6c6 = (s16)(cM_rndFX(10.0f) + 300.0f);
+            field_0x6c0 = (s16)cM_rndF(30.0f);
             mOcState = 1;
             // fallthrough intentional.
         case 1: {
@@ -1095,12 +1096,12 @@ void daE_OC_c::executeTalk() {
                 setBck(0x19, 2, 5.0f, 1.0f);
                 mSound.startCreatureVoice(Z2SE_EN_OC_V_TALK, -1);
                 mOcState = 2;
-                field_0x6c0 = cM_rndF(30.0f) + 30.0f;
+                field_0x6c0 = (s16)(cM_rndF(30.0f) + 30.0f);
             } else {
                 setBck(0x18, 2, 5.0f, 1.0f);
                 mSound.startCreatureVoice(Z2SE_EN_OC_V_STAND_WAIT, -1);
                 mOcState = 2;
-                field_0x6c0 = cM_rndF(30.0f) + 30.0f;
+                field_0x6c0 = (s16)(cM_rndF(30.0f) + 30.0f);
             }
             break;
         }
@@ -1128,7 +1129,7 @@ void daE_OC_c::executeTalk() {
     if (mpTalk == NULL || field_0x6c6 == 0) {
         mPrevShapeAngle = field_0x6bc;
         mOcState = 4;
-        field_0x6c0 = cM_rndF(30.0f);
+        field_0x6c0 = (s16)cM_rndF(30.0f);
     } else {
         field_0x6bc = mPrevShapeAngle = fopAcM_searchActorAngleY(this, mpTalk);
         field_0x6df = 1;
@@ -1161,9 +1162,9 @@ void daE_OC_c::executeFind() {
                     field_0x6de = 1;
                 } else if (mOcState == 1) {
                     if (field_0x6e2) {
-                        field_0x6c0 = l_HIO.demo_waiting_time;
+                        field_0x6c0 = (s16)l_HIO.demo_waiting_time;
                     } else {
-                        field_0x6c0 = cM_rndF(10.0f) + 20.0f;
+                        field_0x6c0 = (s16)(cM_rndF(10.0f) + 20.0f);
                     }
 
                     field_0x6e2 = 0;
@@ -1171,7 +1172,7 @@ void daE_OC_c::executeFind() {
                     setBck(0xd, 0, 5.0f, 1.0f);
                     mSound.startCreatureVoice(Z2SE_EN_OC_V_FIND, -1);
                 } else {
-                    field_0x6c0 = cM_rndF(5.0f) + 5.0f;
+                    field_0x6c0 = (s16)(cM_rndF(5.0f) + 5.0f);
                     setBck(0xd, 0, 5.0f, 1.0f);
                     mSound.startCreatureVoice(Z2SE_EN_OC_V_FIND, -1);
                 }
@@ -1648,7 +1649,7 @@ void daE_OC_c::executeBigDamage() {
             }
             checkDamageBg();
             if (field_0x6bc) {
-                field_0x6d8 += field_0x6bc;
+                field_0x6d8 += (s16)(field_0x6bc * DELTA_TIME);
                 cLib_chaseAngleS(&field_0x6bc, 0, 0x100);
                 cLib_chaseAngleS(&shape_angle.x, -0x4000, 0x400);
             }
@@ -1688,7 +1689,7 @@ void daE_OC_c::executeBigDamage() {
                     mOcState = 5;
                     onDownFlg();
                     setStabPos();
-                    field_0x6c0 = cM_rndFX(10.0f) + 45.0f;
+                    field_0x6c0 = (s16)(cM_rndFX(10.0f) + 45.0f);
                 }
             }
             break;
@@ -1794,7 +1795,7 @@ void daE_OC_c::executeSoundWatch() {
             speedF = 0.0f;
             setBck(0xd, 0, 5.0f, 1.0f);
             mSound.startCreatureVoice(Z2SE_EN_OC_V_FIND, -1);
-            field_0x6c0 = cM_rndF(30.0f) + 60.0f;
+            field_0x6c0 = (s16)(cM_rndF(30.0f) + 60.0f);
             mOcState = 1;
         case 1:
             if (field_0x6c0 == 0) {
@@ -1825,7 +1826,7 @@ void daE_OC_c::executeSoundWatch() {
 }
 
 bool daE_OC_c::checkBeforeDeath() {
-    if (mActionMode == E_OC_ACTION_DEATH && mOcState >= 2 && field_0x6c0 < 2) {
+    if (mActionMode == E_OC_ACTION_DEATH && mOcState >= 2 && field_0x6c0 <= 1.0f) {
         return true;
     }
 
@@ -2196,7 +2197,7 @@ void daE_OC_c::executeFallDead() {
             return;
         case 1:
             if (field_0x6bc != 0) {
-                field_0x6d8 += field_0x6bc;
+                field_0x6d8 += (s16)(field_0x6bc * DELTA_TIME);
                 cLib_chaseAngleS(&field_0x6bc, 0, 100);
                 cLib_chaseAngleS(&shape_angle.x, -0x4000, 0x400);
             }
@@ -2584,34 +2585,17 @@ void daE_OC_c::cc_set() {
 }
 
 int daE_OC_c::execute() {
-    if (field_0x6c0) {
-        --field_0x6c0;
-    }
-    if (field_0x6c2) {
-        --field_0x6c2;
-    }
-    if (field_0x6c4) {
-        --field_0x6c4;
-    }
-    if (field_0x6c6) {
-        --field_0x6c6;
-    }
-    if (field_0x6cc) {
-        --field_0x6cc;
-    }
-    if (field_0x6ca) {
-        --field_0x6ca;
-    }
-    if (field_0x6d6) {
-        --field_0x6d6;
-    }
-    if (field_0x6ce) {
-        --field_0x6ce;
-    }
+    field_0x6c0 = countDown(field_0x6c0);
+    field_0x6c2 = countDown(field_0x6c2);
+    field_0x6c4 = countDown(field_0x6c4);
+    field_0x6c6 = countDown(field_0x6c6);
+    field_0x6cc = countDown(field_0x6cc);
+    field_0x6ca = countDown(field_0x6ca);
+    field_0x6d6 = countDown(field_0x6d6);
+    field_0x6ce = countDown(field_0x6ce);
 
     if (field_0x6c8) {
-        --field_0x6c8;
-        if (field_0x6c8 == 0) {
+        if (tickDown(field_0x6c8)) {
             camera_process_class* camera = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
             mPlayerPos = daPy_getPlayerActorClass()->current.pos;
             mPlayerPos.y += 500.0f;

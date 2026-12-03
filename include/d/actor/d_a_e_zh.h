@@ -85,10 +85,10 @@ public:
     /* 0x788 */ u32 mShadowKey;
     /* 0x78C */ int field_0x78c;
     /* 0x790 */ int mAnm;
-    /* 0x794 */ int field_0x794[3];
-    /* 0x7A0 */ int field_0x7a0;
-    /* 0x7A4 */ int field_0x7a4;
-    /* 0x7A8 */ u8 field_0x7a8;
+    /* 0x794 */ f32 field_0x794[3];
+    /* 0x7A0 */ f32 field_0x7a0;
+    /* 0x7A4 */ f32 field_0x7a4;
+    /* 0x7A8 */ f32 field_0x7a8;
     /* 0x7A9 */ u8 bitSw;
     /* 0x7AA */ u8 bitSwEnd;
     /* 0x7AB */ u8 arg0;

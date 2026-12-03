@@ -52,9 +52,7 @@ static void action(e_bi_leaf_class* i_this) {
 }
 
 static int daE_BI_LEAF_Execute(e_bi_leaf_class* i_this) {
-    if (i_this->timer != 0) {
-        i_this->timer--;
-    }
+    i_this->timer = countDown(i_this->timer);
 
     action(i_this);
 

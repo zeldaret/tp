@@ -1436,7 +1436,7 @@ void daB_ZANT_c::executeOpening() {
         cLib_addCalcPos2(&mDemoCamEye, sp40, 0.1f, 1.0f);
 
         if (mModeTimer <= 30) {
-            if (mModeTimer == 30) {
+            if (reachedThisTick(mModeTimer, 30)) {
                 current.angle.y = 0;
                 shape_angle.y = 0;
                 dComIfGp_particle_set(0x88FE, &current.pos, &shape_angle, NULL);
@@ -1471,8 +1471,8 @@ void daB_ZANT_c::executeOpening() {
         }
         break;
     case MODE_FLY_UP:
-        current.pos.y += 3.0f;
-        mDemoCamCenter.y += 2.0f;
+        current.pos.y += 3.0f * DELTA_TIME;
+        mDemoCamCenter.y += 2.0f * DELTA_TIME;
 
         if (mModeTimer == 0) {
             mMode = MODE_CLOSE_UP;
@@ -1523,7 +1523,7 @@ void daB_ZANT_c::executeOpening() {
         }
         break;
     case MODE_SET_BOSS_TITLE:
-        if (mModeTimer == 100) {
+        if (reachedThisTick(mModeTimer, 100)) {
             fopMsgM_messageSetDemo(0x486);
         }
 
@@ -1658,7 +1658,7 @@ void daB_ZANT_c::executeOpening() {
 
     if (field_0x715 != 0) {
         calcRoomChangeCamera(1);
-        field_0x715--;
+        field_0x715 = countDown(field_0x715);
     }
 
     camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamBank, 0);
@@ -1722,7 +1722,7 @@ void daB_ZANT_c::executeFly() {
         }
 
         if (field_0x6f8 != 0) {
-            shape_angle.y += field_0x6f8;
+            shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
             cLib_chaseAngleS(&field_0x6f8, 0, 0x40);
         } else {
             cLib_addCalcAngleS2(&shape_angle.y, current.angle.y, 4, 0x1000);
@@ -2089,14 +2089,14 @@ void daB_ZANT_c::executeWater() {
 
                 if (mFightCycle == 0) {
                     mMode = 30;
-                    mModeTimer = cM_rndF(30.0f) + 100.0f;
+                    mModeTimer = (int)(cM_rndF(30.0f) + 100.0f);
                 } else if (field_0x712 == 0) {
                     field_0x712++;
                     mMode = 28;
                     mModeTimer = 30;
                 } else {
                     mMode = 30;
-                    mModeTimer = cM_rndF(30.0f) + 100.0f;
+                    mModeTimer = (int)(cM_rndF(30.0f) + 100.0f);
                     mCorrectMobileNo = (int)((f32)mCorrectMobileNo + cM_rndF(2.9f) + 1.0f) & 3;
                 }
             }
@@ -2362,7 +2362,7 @@ void daB_ZANT_c::executeSimaJump() {
 
             field_0x70f++;
         } else {
-            mModeTimer = cM_rndF(50.0f) + 100.0f;
+            mModeTimer = (int)(cM_rndF(50.0f) + 100.0f);
 
             if (field_0x70b >= 4) {
                 mModeTimer = 0;
@@ -2605,7 +2605,7 @@ void daB_ZANT_c::executeIceJump() {
         mDoMtx_stack_c::transM(10.0f, 0.0f, 0.0f);
         mDoMtx_stack_c::multVecZero(&sp5C);
         sp68 = sp5C - sp44;
-        current.pos -= sp68 * (20.0f / sp68.abs());
+        current.pos -= sp68 * (20.0f * DELTA_TIME / sp68.abs());
 
         if (mMode == 5) {
             if (mpModelMorf->checkFrame(10)) {
@@ -2659,7 +2659,7 @@ void daB_ZANT_c::executeIceStep() {
 
     switch (mMode) {
     case 0:
-        mModeTimer = cM_rndFX(50.0f) + 600.0f;
+        mModeTimer = (int)(cM_rndFX(50.0f) + 600.0f);
         for (int i = 0; i < 6; i++) {
             mFootCc[iron_tg_cc[i]].OffTgShield();
         }
@@ -3312,6 +3312,7 @@ void daB_ZANT_c::executeMonkey() {
             mSound.startCreatureVoice(Z2SE_EN_ZAN_MK_V_JUMP, -1);
             mModeTimer = 18;
             speed.y = 45.0f;
+            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
             mMode = 9;
             field_0x707 = 0;
 
@@ -3327,7 +3328,7 @@ void daB_ZANT_c::executeMonkey() {
             cLib_chasePosXZ(&current.pos, sp2C, field_0x6ac.absXZ(current.pos) / mModeTimer);
         }
 
-        if (mModeTimer == 8) {
+        if (reachedThisTick(mModeTimer, 8)) {
             setBck(BCK_ZAN_LV1_JUMP_B, J3DFrameCtrl::EMode_NONE, 3.0f, 1.0f);
         }
 
@@ -3839,9 +3840,9 @@ void daB_ZANT_c::executeLastAttack() {
             setBck(BCK_ZAN_SW_ATTACKB, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);
 
             if (field_0x713 != 2) {
-                mModeTimer = cM_rndF(60.0f) + 60.0f;
+                mModeTimer = (int)(cM_rndF(60.0f) + 60.0f);
             } else {
-                mModeTimer = cM_rndF(15.0f) + 30.0f;
+                mModeTimer = (int)(cM_rndF(15.0f) + 30.0f);
             }
 
             speedF = 10.0f;
@@ -4102,7 +4103,7 @@ void daB_ZANT_c::executeLastAttack() {
         }
 
         cLib_chaseAngleS(&field_0x6f8, 0x3000, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6ec == 0) {
             mMode = 12;
@@ -4115,7 +4116,7 @@ void daB_ZANT_c::executeLastAttack() {
 
         cLib_chaseF(&speedF, 0.0f, 1.0f);
         cLib_chaseAngleS(&field_0x6f8, 0, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6f8 < 0x1000) {
             mRollCc.OffAtSetBit();
@@ -4148,7 +4149,7 @@ void daB_ZANT_c::executeLastAttack() {
         cLib_chaseF(&mSwordSize, 1.0f, 0.1f);
         cLib_chaseF(&speedF, 0.0f, 1.0f);
         cLib_chaseAngleS(&field_0x6f8, 0, 0x80);
-        shape_angle.y += field_0x6f8;
+        shape_angle.y += (s16)(field_0x6f8 * DELTA_TIME);
 
         if (field_0x6f8 == 0) {
             setActionMode(ACT_LAST_TIRED, 0);
@@ -4803,7 +4804,7 @@ void daB_ZANT_c::executeRoomChange() {
 
     if (field_0x715 != 0) {
         calcRoomChangeCamera(1);
-        field_0x715--;
+        field_0x715 = countDown(field_0x715);
     }
 
     camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamBank, 0);
@@ -5313,23 +5314,23 @@ void daB_ZANT_c::cc_ice_set() {
 
 int daB_ZANT_c::execute() {
     if (mModeTimer != 0) {
-        mModeTimer--;
+        mModeTimer = countDown(mModeTimer);
     }
 
     if (field_0x6ec != 0) {
-        field_0x6ec--;
+        field_0x6ec = countDown(field_0x6ec);
     }
 
     if (field_0x6e4 != 0) {
-        field_0x6e4--;
+        field_0x6e4 = countDown(field_0x6e4);
     }
 
     if (field_0x6f0 != 0) {
-        field_0x6f0--;
+        field_0x6f0 = countDown(field_0x6f0);
     }
 
     if (field_0x6f4 != 0) {
-        field_0x6f4--;
+        field_0x6f4 = countDown(field_0x6f4);
     }
 
     switch (field_0x714) {

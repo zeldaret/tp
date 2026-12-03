@@ -43,7 +43,7 @@ public:
     /* 0x7C */ f32 mHeight;
     /* 0x80 */ f32 mScale;
     /* 0x84 */ f32 mAlpha;
-    /* 0x88 */ s16 mOpenTimer;
+    /* 0x88 */ f32 mOpenTimer;
     /* 0x8A */ s16 field_0x8a;
     /* 0x8C */ u8 mProcess;
     /* 0x8D */ u8 field_0x8d;

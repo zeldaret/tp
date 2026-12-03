@@ -451,9 +451,9 @@ int daKnob20_c::adjustmentProc() {
     local_1c.x += cM_ssin(sVar1) * -70.0f;
     local_1c.z += cM_scos(sVar1) * -70.0f;
     if (field_0x610 > 0) {
-        f32 keep = powf(0.8f, DELTA_TIME);
-        local_28.x = local_28.x * keep + local_1c.x * (1.0f - keep);
-        local_28.z = local_28.z * keep + local_1c.z * (1.0f - keep);
+        f32 pull = dtEase(0.2f);
+        local_28.x = local_28.x * (1.0f - pull) + local_1c.x * pull;
+        local_28.z = local_28.z * (1.0f - pull) + local_1c.z * pull;
         player->setPlayerPosAndAngle(&local_28, player->current.angle.y, 0);
         field_0x610 = countDown(field_0x610);
     } else {

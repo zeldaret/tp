@@ -578,8 +578,23 @@ inline f32 J3DHermiteInterpolation(__REGISTER f32 pp1, __REGISTER s16 const* pp2
 }
 
 template<typename T>
+static bool isStepSegment(const T* pFirst, const T* pKey, u32 keyNum, u32 stride) {
+    if (DELTA_TIME == 1.0f || pKey[stride] - pKey[0] > 1.0f) {
+        return false;
+    }
+    if (pKey != pFirst && pKey[0] - pKey[-(s32)stride] <= 1.0f) {
+        return false;
+    }
+    if (pKey + stride != pFirst + (keyNum - 1) * stride && pKey[stride * 2] - pKey[stride] <= 1.0f) {
+        return false;
+    }
+    return true;
+}
+
+template<typename T>
 f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pData) {
     J3D_ASSERT_NULLPTR(740, pData != NULL);
+    T* pFirst = pData;
 
     if (frame < pData[0]) {
         return pData[1];
@@ -602,6 +617,10 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
             }
         }
 
+        if (isStepSegment(pFirst, pData, pKeyTable->mMaxFrame, 3)) {
+            return pData[1];
+        }
+
         f32 interpolated = J3DHermiteInterpolation(frame, &pData[0], &pData[1], &pData[2], &pData[3], &pData[4], &pData[5]);
         return interpolated;
     } else {
@@ -619,6 +638,10 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
             } else {
                 var_r27 = var_r25;
             }
+        }
+
+        if (isStepSegment(pFirst, pData, pKeyTable->mMaxFrame, 4)) {
+            return pData[1];
         }
 
         f32 interpolated = J3DHermiteInterpolation(frame, &pData[0], &pData[1], &pData[3], &pData[4], &pData[5], &pData[6]);

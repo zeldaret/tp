@@ -1174,7 +1174,7 @@ BOOL daNpc_Grd_c::ECut_nodToGrz(int i_staffId) {
     switch (prm) {
     case 0:
     case 20:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             actor_p = mActorMngr[2].getActorP();
             if (prm == 20) {
                 actor_p = daPy_getPlayerActorClass();

@@ -479,7 +479,7 @@ void dMenu_StageMapCtrl_c::moveFloor() {
         if (field_0xea > 0) {
             if (field_0xe7 < field_0xed) {
                 if ((field_0xe7 == std::floor(field_0xc4) && field_0xe8 == field_0xe7 + field_0xea) || field_0x90 > 0.5f) {
-                    field_0xf1 = field_0x90 * field_0xf0;
+                    field_0xf1 = (u8)(field_0x90 * field_0xf0);
                     field_0xf3 = field_0xf1;
                     field_0xc0 = field_0xc4;
                 }
@@ -491,7 +491,7 @@ void dMenu_StageMapCtrl_c::moveFloor() {
         } else if (field_0xea < 0) {
             if (field_0xe7 > field_0xee) {
                 if ((field_0xe7 == std::floor(field_0xc4) && field_0xe8 == field_0xe7 + field_0xea) || field_0x90 > 0.5f) {
-                    field_0xf1 = field_0x90 * field_0xf0;
+                    field_0xf1 = (u8)(field_0x90 * field_0xf0);
                     field_0xf3 = field_0xf1;
                     field_0xc0 = field_0xc4;
                 }
@@ -508,22 +508,22 @@ void dMenu_StageMapCtrl_c::moveFloor() {
     }
 
     if (field_0xf1 != 0) {
-        f32 temp_f31 = (f32)(field_0xf0 - field_0xf3) / (f32)field_0xf0;
+        f32 temp_f31 = (field_0xf0 - field_0xf3) / (f32)field_0xf0;
 
         field_0xeb = getFloorNo(field_0xc4);
         field_0xec = getFloorNo(field_0xc0);
         field_0x90 = getBlendPer(temp_f31 - std::floor(temp_f31));
 
-        field_0xf1--;
+        field_0xf1 = countDown(field_0xf1);
         if (field_0xf1 == 0) {
             field_0xe8 = field_0xe7;
         }
     }
 
     if (field_0xf3 != 0) {
-        field_0xf3--;
+        field_0xf3 = countDown(field_0xf3);
         if (field_0xf3 != 0 && field_0xf1 != 0) {
-            f32 temp_f30 = (f32)(field_0xf0 - field_0xf3) / (f32)field_0xf0;
+            f32 temp_f30 = (field_0xf0 - field_0xf3) / (f32)field_0xf0;
             field_0xeb = getFloorNo(field_0xc4);
             field_0xec = getFloorNo(field_0xc0);
             field_0x90 = temp_f30;

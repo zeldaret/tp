@@ -199,7 +199,7 @@ void daLv6ChangeGate_c::init_modeSlideRight() {
 
 void daLv6ChangeGate_c::modeSlideRight() {
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
         if (mTimer == 0) {
             mDoAud_seStart(Z2SE_OBJ_L6_SW_GATE_ON, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
         }
@@ -230,7 +230,7 @@ void daLv6ChangeGate_c::init_modeSlideLeft() {
 
 void daLv6ChangeGate_c::modeSlideLeft() {
     if (mTimer != 0) {
-        mTimer--;
+        mTimer = countDown(mTimer);
         if (mTimer == 0) {
             mDoAud_seStart(Z2SE_OBJ_L6_SW_GATE_ON, &current.pos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
         }

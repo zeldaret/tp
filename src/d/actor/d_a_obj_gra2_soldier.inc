@@ -26,19 +26,20 @@ int daObj_GrA_c::standWait(void* param_1) {
             break;
 
         case 1: {
-            cLib_calcTimer(&field_0x1fdc);
-            if (cLib_calcTimer(&field_0x1528.field_0xa18) != 0) {
+            field_0x1fdc = countDown(field_0x1fdc);
+            mPathWaitTimer = countDown(mPathWaitTimer);
+            if (mPathWaitTimer != 0.0f) {
                 if (field_0xa90 != 8) {
                     cXyz sp68(0.0f, 0.0f, 0.0f);
                     if (field_0xa90 == 11) {
                         if (mpModelMorf->getFrame() >= 4.0f) {
-                            sp68.z = -0.44806668f;
+                            sp68.z = -0.44806668f * DELTA_TIME;
                         }
                     } else if (field_0xa90 == 12) {
-                        sp68.z = -0.6734286f;
+                        sp68.z = -0.6734286f * DELTA_TIME;
                     } else if (field_0xa90 == 13) {
-                        sp68.z = 1.7936944f;
-                        sp68.x = -0.9048056f;
+                        sp68.z = 1.7936944f * DELTA_TIME;
+                        sp68.x = -0.9048056f * DELTA_TIME;
                     }
 
                     cLib_offsetPos(&current.pos, &current.pos, shape_angle.y, &sp68);
@@ -110,7 +111,7 @@ int daObj_GrA_c::walk(void* param_1) {
             (void) dbg_0xa;
             sVar1 -= shape_angle.y;
             cXyz sp6c(home.pos);
-            cLib_calcTimer(&field_0x1fdc);
+            field_0x1fdc = countDown(field_0x1fdc);
 
             if (
                 (field_0x1fdc == 0 && dComIfGp_checkPlayerStatus0(0, 0x100) == 0)
@@ -299,7 +300,7 @@ int daObj_GrA_c::toStone(void* param_1) {
                         field_0xf50.OffAtSetBit();
                         setProcess(&daObj_GrA_c::wait);
                         setLookMode(1);
-                        field_0x1528.field_0xa18 = 0;
+                        mPathWaitTimer = 0;
                         field_0xaac = 0;
                         health = mpHIO->m.field_0x10;
                         field_0x109c = 0;
@@ -335,12 +336,12 @@ int daObj_GrA_c::step(void* param_1) {
 
         case 1:
             if (field_0x842 != 0) {
-                field_0x1528.field_0xa18 = mpHIO->m.field_0x98;
+                mPathWaitTimer = mpHIO->m.field_0x98;
                 setProcess(&daObj_GrA_c::wait);
                 setBaseMotion(8, mpHIO->m.field_0x0c);
                 setFaceMotion(8, -1.0f);
             } else if (mpModelMorf->getFrame() >= 25.0f && field_0x1fe0 == 0) {
-                field_0x1528.field_0xa18 = mpHIO->m.field_0x98;
+                mPathWaitTimer = mpHIO->m.field_0x98;
                 setProcess(&daObj_GrA_c::wait);
                 setBaseMotion(13, mpHIO->m.field_0x0c);
                 setFaceMotion(8, -1.0f);
@@ -356,13 +357,13 @@ int daObj_GrA_c::step(void* param_1) {
                 shape_angle.y = current.angle.y;
                 field_0x91a.y = current.angle.y;
 
-                if (mpModelMorf->getFrame() == 9.0f) {
+                if (mpModelMorf->checkFrame(9.0f)) {
                     field_0xce0[1].OnAtSetBit();
                 } else {
-                    if (mpModelMorf->getFrame() == 15.0f) {
+                    if (mpModelMorf->checkFrame(15.0f)) {
                         field_0xce0[1].OffAtSetBit();
                     } else {
-                        if (mpModelMorf->getFrame() == 20.0f) {
+                        if (mpModelMorf->checkFrame(20.0f)) {
                             field_0xce0[0].OnAtSetBit();
                         } else {
                             if (mpModelMorf->getFrame() >= 24.0f) {
@@ -375,7 +376,7 @@ int daObj_GrA_c::step(void* param_1) {
                 if (field_0xce0[1].ChkAtShieldHit()) {
                     field_0xce0[1].ClrAtHit();
                     field_0xab0.entry(field_0xce0[1].GetAtHitAc());
-                    field_0x1528.field_0xa18 = mpHIO->m.field_0x98;
+                    mPathWaitTimer = mpHIO->m.field_0x98;
 
                     setProcess(&daObj_GrA_c::wait);
                     setBaseMotion(11, mpHIO->m.field_0x0c);
@@ -395,7 +396,7 @@ int daObj_GrA_c::step(void* param_1) {
 
                 if (field_0xce0[0].ChkAtShieldHit()) {
                     field_0xab0.entry(field_0xce0[0].GetAtHitAc());
-                    field_0x1528.field_0xa18 = mpHIO->m.field_0x98;
+                    mPathWaitTimer = mpHIO->m.field_0x98;
 
                     setProcess(&daObj_GrA_c::wait);
                     setBaseMotion(12, mpHIO->m.field_0x0c);
@@ -1012,7 +1013,9 @@ int daObj_GrA_c::rollAttack(void* param_1) {
                     if (field_0x201c < 10) {
                         cLib_addCalcAngleS2(&current.angle.y, cLib_targetAngleY(&current.pos, &sp78),
                                             8, field_0x1528.field_0xa14);
-                        field_0x1528.field_0xa14 = abs(current.angle.y - cur_ang);
+                        if (DELTA_TIME > 0.0f) {
+                            field_0x1528.field_0xa14 = (s16)(int)(abs(current.angle.y - cur_ang) / DELTA_TIME);
+                        }
 
                         cLib_addCalcAngleS2(&field_0x1528.field_0xa14, mpHIO->m.field_0x88, 8, 0x40);
                         shape_angle.y = current.angle.y;
@@ -1151,7 +1154,8 @@ int daObj_GrA_c::rollAttacked(void* param_1) {
                 break;
 
                 case 1:
-                    if (cLib_calcTimer(&field_0x1fec) == 0) {
+                    field_0x1fec = countDown(field_0x1fec);
+                    if (field_0x1fec == 0.0f) {
                         if (dComIfGs_getLife() == 0) {
                             setProcess(&daObj_GrA_c::wait);
                             speedF = 0.0f;
@@ -1205,7 +1209,8 @@ int daObj_GrA_c::rollAttacked(void* param_1) {
                     break;
 
                 case 5:
-                    if (cLib_calcTimer(&field_0x1fec) == 0) {
+                    field_0x1fec = countDown(field_0x1fec);
+                    if (field_0x1fec == 0.0f) {
                         current.angle.y += 0x8000;
                         shape_angle.y = current.angle.y;
                         field_0x91a.y = current.angle.y;
@@ -1232,7 +1237,9 @@ int daObj_GrA_c::rollAttacked(void* param_1) {
                         cLib_chaseF(&speedF, getSpeed(), mpHIO->m.field_0xa8);
                         cLib_addCalcAngleS2(&current.angle.y, cLib_targetAngleY(&current.pos, &sp3c),
                                             8, field_0x1528.field_0xa14);
-                        field_0x1528.field_0xa14 = abs(current.angle.y - sVar1);
+                        if (DELTA_TIME > 0.0f) {
+                            field_0x1528.field_0xa14 = (s16)(int)(abs(current.angle.y - sVar1) / DELTA_TIME);
+                        }
                         cLib_addCalcAngleS2(&field_0x1528.field_0xa14, mpHIO->m.field_0x88,
                                             8, 0x40);
                         shape_angle.y = current.angle.y + 0x8000;
@@ -1331,7 +1338,9 @@ int daObj_GrA_c::rollEscape(void* param_1) {
                 cLib_chaseF(&speedF, getSpeed(), mpHIO->m.field_0xa8);
                 cLib_addCalcAngleS2(&current.angle.y, cLib_targetAngleY(&current.pos, &vec_0x48),
                                     8, field_0x1528.field_0xa14);
-                field_0x1528.field_0xa14 = abs(current.angle.y - sVar1);
+                if (DELTA_TIME > 0.0f) {
+                    field_0x1528.field_0xa14 = (s16)(int)(abs(current.angle.y - sVar1) / DELTA_TIME);
+                }
                 cLib_addCalcAngleS2(&field_0x1528.field_0xa14, mpHIO->m.field_0x88, 8, 0x40);
                 cLib_addCalcAngleS2(&shape_angle.y, current.angle.y + 0x8000, 8, 0x1000);
                 field_0x91a.y = shape_angle.y;
@@ -1405,7 +1414,7 @@ int daObj_GrA_c::thrown(void* param_1) {
 
         case 1:
             if (field_0x1ff8 != 0) {
-                field_0x1ff8--;
+                field_0x1ff8 = countDown(field_0x1ff8);
             }
 
             switch (field_0x1ff0) {
@@ -1509,7 +1518,7 @@ void daObj_GrA_c::demo_camera() {
                 sp64.y += 150.0f;
                 cLib_addCalcPos2(&mDemoCamCenter, sp64, 0.1f, (field_0x2080 - sp64).abs() / 25.0f);
 
-                mDemoCamFovy += (55.0f - field_0x208c) / prm_short;
+                mDemoCamFovy += (55.0f - field_0x208c) / prm_short * DELTA_TIME;
                 break;
             }
         }
@@ -1563,7 +1572,7 @@ void daObj_GrA_c::demo_camera() {
                 mDoMtx_stack_c::multVec(&sp94, &sp94);
                 sp94 += player->current.pos;
                 cLib_chasePos(&mDemoCamEye, sp94, (field_0x2074 - sp94).abs() / prm_short);
-                mDemoCamFovy += 17.0f / prm_short;
+                mDemoCamFovy += 17.0f / prm_short * DELTA_TIME;
             }
         }
     }
@@ -1573,7 +1582,7 @@ void daObj_GrA_c::demo_camera() {
     }
 
     camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-    field_0x2056++;
+    field_0x2056 += DELTA_TIME;
 }
 
 void daObj_GrA_c::rollAttackedDemo() {
@@ -1617,7 +1626,7 @@ void daObj_GrA_c::rollAttackedDemo() {
                 camera->mCamera.SetTrimSize(2);
             } else {
                 mDemoCamCenter += player->current.pos - player->old.pos;
-                mDemoCamCenter.y -= 2.0f;
+                mDemoCamCenter.y -= 2.0f * DELTA_TIME;
                 mDemoCamEye += player->current.pos - player->old.pos;
                 break;
             }
@@ -1693,7 +1702,7 @@ void daObj_GrA_c::rollAttackedDemo() {
 
     if (mDemoCamMode != 0) {
         camera->mCamera.Set(mDemoCamCenter, mDemoCamEye, mDemoCamFovy, 0);
-        ++field_0x2056;
+        field_0x2056 += DELTA_TIME;
     }
     return;
 }
@@ -1927,8 +1936,8 @@ void daObj_GrA_c::executeCrazyCatch() {
     }
 
     f32 fVar1 = mpModelMorf->getPlaySpeed();
-    if (fVar1 > 0.2f) {
-        mpModelMorf->setPlaySpeed(fVar1 - 0.2f);
+    if (fVar1 > 0.2f * DELTA_TIME) {
+        mpModelMorf->setPlaySpeed(fVar1 - 0.2f * DELTA_TIME);
     } else {
         mpModelMorf->setPlaySpeed(0.0f);
     }
@@ -1977,8 +1986,8 @@ void daObj_GrA_c::executeCrazyThrow() {
         case 0:
             fVar1 = mpModelMorf->getPlaySpeed();
             // for whatever reason, the original devs forgot to add the f suffix here?!
-            if (fVar1 > 0.2) {
-                mpModelMorf->setPlaySpeed(fVar1 - 0.2f);
+            if (fVar1 > 0.2 * DELTA_TIME) {
+                mpModelMorf->setPlaySpeed(fVar1 - 0.2f * DELTA_TIME);
             } else {
                 mpModelMorf->setPlaySpeed(0.0f);
             }
@@ -1987,11 +1996,11 @@ void daObj_GrA_c::executeCrazyThrow() {
                 field_0x1ff0 = 4;
                 gravity = -0.7f;
                 speedF = 25.0f;
-                speed.y = 15.0f;
+                speed.y = 15.0f + gravity * (1.0f - DELTA_TIME) * 0.5f;
                 cLib_addCalcAngleS2(&shape_angle.y, current.angle.y + 0x8000, 4, 0x1000);
                 field_0x91a.y = shape_angle.y;
             } else if (field_0x1ff8 <= 10) {
-                if (field_0x1ff8 == 10) {
+                if (reachedThisTick(field_0x1ff8, 10)) {
                     if (isFirstGra()) {
                         mSound.startCreatureVoice(Z2SE_GORON_V_THROWN_FIRST, -1);
                     } else {
@@ -2038,7 +2047,7 @@ void daObj_GrA_c::initCrazyAttack() {
             daNpcF_onEvtBit(0x52);
             gravity = -0.7f;
             speedF = 25.0f;
-            speed.y = 15.0f;
+            speed.y = 15.0f + gravity * (1.0f - DELTA_TIME) * 0.5f;
             cLib_addCalcAngleS2(&shape_angle.y, current.angle.y + 0x8000, 4, 0x1000);
             field_0x91a.y = shape_angle.y;
         }
@@ -2089,7 +2098,7 @@ void daObj_GrA_c::executeCrazyJumping() {
             gravity = -4.0f;
         } else {
             dComIfGp_getVibration().StartShock(8, 15, cXyz(0.0f, 1.0f, 0.0f));
-            speed.y = 15.0f;
+            speed.y = 15.0f + gravity * (1.0f - DELTA_TIME) * 0.5f;
             field_0x2004 = 1;
             mpModelMorf->setLoopFrame(mpModelMorf->getEndFrame());
             mpModelMorf->setPlaySpeed(-0.1f);

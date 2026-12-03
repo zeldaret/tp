@@ -16,4 +16,5 @@ void cCt_Counter(int resetCounter1) {
 
     g_Counter.mCounter0++;
     g_Counter.mCounter0Dt = wrapAngle(g_Counter.mCounter0Dt + DELTA_TIME);
+    g_Counter.mCounter0Total += DELTA_TIME;
 }

@@ -51,10 +51,10 @@ public:
     /* 0x710 */ s32 mAction;
     /* 0x714 */ s32 movemode;
     /* 0x718 */ u32 field_0x718;
-    /* 0x71C */ u8 field_0x71c;
+    /* 0x71C */ f32 field_0x71c;
     /* 0x71D */ u8 field_0x71d;
-    /* 0x71E */ u8 field_0x71e;
-    /* 0x71F */ u8 field_0x71f;
+    /* 0x71E */ f32 field_0x71e;
+    /* 0x71F */ f32 field_0x71f;
     /* 0x720 */ cXyz field_0x720;
     /* 0x72C */ cXyz field_0x72c;
     /* 0x738 */ cXyz field_0x738;
@@ -82,7 +82,7 @@ public:
     /* 0x79C */ f32 mDisHani;
     /* 0x7A0 */ f32 field_0x7a0;
     /* 0x7A4 */ f32 field_0x7a4;
-    /* 0x7A8 */ s16 field_0x7a8;
+    /* 0x7A8 */ f32 field_0x7a8;
     /* 0x7AA */ s16 field_0x7aa;
     /* 0x7AC */ dBgS_AcchCir mAcchCir;
     /* 0x7EC */ dBgS_ObjAcch mObjAcch;

@@ -19,6 +19,7 @@
 #include "JSystem/J3DGraphBase/J3DDrawBuffer.h"
 #include "JSystem/JHostIO/JORServer.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/d_item.h"
 #include "d/d_meter2_draw.h"
@@ -2786,10 +2787,10 @@ void daAlink_c::setHairAngle(cXyz* param_0, f32 param_1, f32 param_2) {
 
     var_f31 = 0.15f + (0.85f * var_f31);
 
-    field_0x3070 = wrapAngle(field_0x3070 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
-    field_0x3072 = wrapAngle(field_0x3072 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
-    field_0x3074 = wrapAngle(field_0x3074 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
-    field_0x3076 = wrapAngle(field_0x3076 + (1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
+    field_0x3070 = wrapAngle(field_0x3070 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
+    field_0x3072 = wrapAngle(field_0x3072 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (3000.0f + cM_rndF(1000.0f)))) * DELTA_TIME);
+    field_0x3074 = wrapAngle(field_0x3074 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
+    field_0x3076 = wrapAngle(field_0x3076 + (s16)(1000.0f + cM_rndF(500.0f) + (var_f31 * (5000.0f + cM_rndF(1500.0f)))) * DELTA_TIME);
 
     temp_f27 = 1.0f / temp_f27;
     param_0->x *= temp_f27;
@@ -2929,7 +2930,9 @@ cXyz* daAlink_c::getNeckAimPos(cXyz* param_0, int* param_1, int param_2) {
 
             if (field_0x28fc != fpcM_ERROR_PROCESS_ID_e) {
                 fopAc_ac_c* sp10 = fopAcM_SearchByID(field_0x28fc);
-                field_0x30f8--;
+                if (mFrameStep) {
+                    field_0x30f8--;
+                }
 
                 if (field_0x30f8 != 0 && sp10 != NULL && sp10 == lock_actor) {
                     look_actor = sp10;
@@ -2939,12 +2942,12 @@ cXyz* daAlink_c::getNeckAimPos(cXyz* param_0, int* param_1, int param_2) {
                 }
             } else if (checkEnemyGroup(lock_actor)) {
                 if (field_0x30f8 == -30) {
-                    if (cM_rnd() < 0.02f) {
+                    if (mFrameStep && cM_rnd() < 0.02f) {
                         field_0x30f8 = 30.0f + cM_rndF(30.0f);
                         look_actor = lock_actor;
                         field_0x28fc = fopAcM_GetID(lock_actor);
                     }
-                } else {
+                } else if (mFrameStep) {
                     field_0x30f8--;
                 }
             }
@@ -3267,7 +3270,10 @@ void daAlink_c::setEyeMove(cXyz* param_0, s16 param_1, s16 param_2) {
         var_f31 = 0.0f;
     } else if (!checkEventRun() && checkModeFlg(1) && checkNoResetFlg1(FLG1_UNK_2000) && (checkNoUpperAnime() || checkGrabAnime()) && (mProcID == PROC_WAIT || mProcID == PROC_GRAB_WAIT || mProcID == PROC_CROUCH || mProcID == PROC_HORSE_WAIT || mProcID == PROC_WOLF_WAIT)) {
         if (temp_r28 != 0) {
-            field_0x2fa7 = --temp_r28;
+            if (mFrameStep) {
+                temp_r28--;
+            }
+            field_0x2fa7 = temp_r28;
             field_0x3418 = sp18;
             field_0x341c = sp14;
         } else if (0.0f != sp18 || 0.0f != sp14) {
@@ -3438,7 +3444,7 @@ void daAlink_c::setMoveSlantAngle() {
     s16 var_r28;
 
     if ((mProcID == PROC_MOVE && temp_f31 > mpHIO->mMove.m.mRunChangeRate) || (mProcID == PROC_WOLF_MOVE && temp_f31 > mpHIO->mWolf.mWlMove.m.mIdleToWalkRate)) {
-        var_r28 = cLib_minMaxLimit<s16>((s16)(mPrevAngleY - shape_angle.y) * 2, -0xC00, 0xC00);
+        var_r28 = cLib_minMaxLimit<s16>(perFrameAngle(mPrevAngleY - shape_angle.y) * 2, -0xC00, 0xC00);
         if (abs(var_r28) > 0x800) {
             int var_r27;
             if (var_r28 > 0) {
@@ -3457,7 +3463,7 @@ void daAlink_c::setMoveSlantAngle() {
         }
     } else if ((mProcID == PROC_WOLF_WAIT || mProcID == PROC_WOLF_SWIM_MOVE) && shape_angle.y != mPrevAngleY) {
         var_r28 = 0;
-        var_r29 = (s16)(shape_angle.y - mPrevAngleY);
+        var_r29 = perFrameAngle(shape_angle.y - mPrevAngleY);
 
         if (mProcID == PROC_WOLF_SWIM_MOVE) {
             if (var_r29 >= 0) {
@@ -3494,7 +3500,7 @@ void daAlink_c::setMoveSlantAngle() {
         mBodyAngle.z = (s16)shape_angle.z;
 
         if (mProcID == PROC_MOVE || mProcID == PROC_WAIT) {
-            var_r29 = (s16)(shape_angle.y - mPrevAngleY) * 2;
+            var_r29 = perFrameAngle(shape_angle.y - mPrevAngleY) * 2;
             if (mProcID == PROC_WAIT) {
                 var_r29 <<= 1;
             }
@@ -5221,7 +5227,7 @@ void daAlink_c::setStepsOffset() {
         f32 temp_f31 = (temp_f1 - current.pos.y) - (-speedF * temp_f30);
         if (temp_f31 > 1.0f) {
             field_0x2b9c = temp_f1 - current.pos.y;
-            field_0x2b98 -= 0.7f * temp_f31;
+            field_0x2b98 -= 0.7f * temp_f31 * DELTA_TIME;
         } else {
             sp14 = field_0x3798 - current.pos;
 
@@ -6198,10 +6204,11 @@ BOOL daAlink_c::checkNoCollisionCorret() {
 }
 
 void daAlink_c::decSwordBlur() {
-    if (m_swordBlur.field_0x14 < 10) {
+    int removeNum = retailSteps(m_swordBlur.mPointAccum, 10.0f * DELTA_TIME);
+    if (m_swordBlur.field_0x14 < removeNum) {
         m_swordBlur.field_0x14 = 0;
     } else {
-        m_swordBlur.field_0x14 -= 10;
+        m_swordBlur.field_0x14 -= removeNum;
         m_swordBlur.traceBlur(&current.pos, &old.pos, shape_angle.y - mPrevAngleY);
     }
 }
@@ -7521,7 +7528,7 @@ void daAlink_c::setBlendMoveAnime(f32 i_morf) {
         sp2C = mpHIO->mMove.m.mRunAnmSpeed;
     }
 
-    if (field_0x2fb3 != 0) {
+    if (field_0x2fb3 != 0 && mFrameStep) {
         field_0x2fb3--;
     }
 
@@ -7636,7 +7643,7 @@ void daAlink_c::setBlendMoveAnime(f32 i_morf) {
             }
 
             sp10 = 2;
-            s16 sp8 = (shape_angle.y - mPrevAngleY);
+            s16 sp8 = perFrameAngle(shape_angle.y - mPrevAngleY);
 
             if (abs(sp8) > 100 && mStickValue < 0.3f && checkInputOnR() && mOldStickValue > 0.05f && mOldStickValue < 0.3f && !checkAttentionLock()) {
                 if (var_r29 == ANM_WAIT_TIRED) {
@@ -8333,7 +8340,7 @@ void daAlink_c::playFaceTextureAnime() {
                 if (field_0x2fea >= var_r24 + 1) {
                     field_0x2fea = 0;
                 }
-            } else if (cM_rnd() < field_0x3440 * DELTA_TIME) {
+            } else if (cM_rnd() < tickChance(field_0x3440)) {
                 field_0x2fea += DELTA_TIME;
             }
 
@@ -9505,19 +9512,21 @@ void daAlink_c::setStickData() {
         }
     }
 
-    s16 angle_diff = mStickAngle - mPrevStickAngle;
-    int abs_v = abs(angle_diff);
+    if (mFrameStep) {
+        s16 angle_diff = mStickAngle - mSpinBaseStickAngle;
+        int abs_v = abs(angle_diff);
 
-    if (abs_v < 0x4000 && abs_v > 0x6D4 && field_0x3180 * angle_diff >= 0) {
-        field_0x3180 += angle_diff;
-        mStickSpinTimer = 4;
-    } else if (field_0x3180 * angle_diff < 0) {
-        field_0x3180 = angle_diff;
-        mStickSpinTimer = 4;
-    } else if (mStickSpinTimer > 0) {
-        mStickSpinTimer--;
-    } else {
-        field_0x3180 = 0;
+        if (abs_v < 0x4000 && abs_v > 0x6D4 && field_0x3180 * angle_diff >= 0) {
+            field_0x3180 += angle_diff;
+            mStickSpinTimer = 4;
+        } else if (field_0x3180 * angle_diff < 0) {
+            field_0x3180 = angle_diff;
+            mStickSpinTimer = 4;
+        } else if (mStickSpinTimer > 0) {
+            mStickSpinTimer--;
+        } else {
+            field_0x3180 = 0;
+        }
     }
 
     if (!doButton()) {
@@ -9927,10 +9936,40 @@ void daAlink_c::setNormalSpeedF(f32 i_speed, f32 i_deceleration) {
     }
 }
 
+s16 daAlink_c::getFrameAgoStickAngle() {
+    if (DELTA_TIME <= 0.0f || DELTA_TIME >= 1.0f) {
+        return mPrevStickAngle;
+    }
+
+    int ticks = (int)(1.0f / DELTA_TIME + 0.5f);
+    if (ticks > 8) {
+        ticks = 8;
+    }
+    return mStickAngleHistory[(mStickAngleHistoryIdx - (ticks - 1)) & 7];
+}
+
+s16 daAlink_c::perFrameAngle(s16 i_delta) {
+    if (DELTA_TIME == 1.0f) {
+        return i_delta;
+    }
+    if (DELTA_TIME <= 0.0f) {
+        return 0;
+    }
+
+    f32 scaled = i_delta / DELTA_TIME;
+    if (scaled > 32767.0f) {
+        return 32767;
+    }
+    if (scaled < -32768.0f) {
+        return -32768;
+    }
+    return scaled;
+}
+
 f32 daAlink_c::getStickAngleDistanceRate() {
     f32 rate;
 
-    if (abs((s16)(mPrevStickAngle - mStickAngle)) > 0x1000) {
+    if (abs((s16)(getFrameAgoStickAngle() - mStickAngle)) > 0x1000) {
         rate = cM_scos(mMoveAngle - current.angle.y);
 
         if (mNormalSpeed > 0.5f * mMaxSpeed) {
@@ -9986,7 +10025,7 @@ void daAlink_c::setSpeedAndAngleNormal() {
 
             if (mProcID == PROC_MOVE) {
                 if ((speedF / mMaxSpeed) > mpHIO->mMove.m.mSlideThresholdSpeed) {
-                    if (getDirectionFromAngle(mPrevStickAngle - mStickAngle) == DIR_BACKWARD) {
+                    if (getDirectionFromAngle(getFrameAgoStickAngle() - mStickAngle) == DIR_BACKWARD) {
                         return;
                     }
                 }
@@ -10669,7 +10708,7 @@ void daAlink_c::setLandPassiveData() {
         if (doTrigger()) {
             field_0x30f0 = 65;
         }
-    } else {
+    } else if (mFrameStep) {
         field_0x30f0--;
     }
 }
@@ -10742,7 +10781,9 @@ BOOL daAlink_c::checkSlideAction() {
         s16 angle = tripla.mNormal.atan2sX_Z();
         if (field_0x2f8c != 0) {
             cLib_chaseF(&mNormalSpeed, 0.0f, field_0x3424);
-            field_0x3090--;
+            if (mFrameStep) {
+                field_0x3090--;
+            }
 
             if (mNormalSpeed > 5.0f || field_0x3090 > 0) {
                 return false;
@@ -10815,7 +10856,7 @@ BOOL daAlink_c::checkAutoJumpAction() {
                 f32 sp20 = var_f31 * var_f29;
                 f32 sp1C = var_f30 * var_f29;
 
-                current.pos.y -= speed.y;
+                current.pos.y -= speed.y * DELTA_TIME;
 
                 cXyz sp38;
                 cXyz sp2C;
@@ -10983,8 +11024,9 @@ BOOL daAlink_c::checkCutJumpInFly() {
 BOOL daAlink_c::checkFrontWallTypeAction() {
     setFrontWallType();
 
-    s16 var_r27 = field_0x3078;
+    f32 prevHold = mFrontWallHoldF;
     field_0x3078 = 0;
+    mFrontWallHoldF = 0.0f;
 
     if (!checkInputOnR() && !checkModeFlg(2)) {
         return 0;
@@ -11064,10 +11106,11 @@ BOOL daAlink_c::checkFrontWallTypeAction() {
             return 0;
         }
 
-        field_0x3078 = var_r27 + 1;
+        mFrontWallHoldF = prevHold + DELTA_TIME;
+        field_0x3078 = ceilf(mFrontWallHoldF);
 
         if (field_0x2f91 == 6) {
-            if (field_0x3078 > mpHIO->mWallHang.m.small_jump_input_time) {
+            if (mFrontWallHoldF > mpHIO->mWallHang.m.small_jump_input_time) {
                 if (checkWolf()) {
                     return procWolfStepMoveInit();
                 } else {
@@ -11075,7 +11118,7 @@ BOOL daAlink_c::checkFrontWallTypeAction() {
                 }
             }
         } else if (field_0x2f91 == 7 || field_0x2f91 == 8 || field_0x2f91 == 9) {
-            if (field_0x3078 > mpHIO->mWallHang.m.grab_input_time) {
+            if (mFrontWallHoldF > mpHIO->mWallHang.m.grab_input_time) {
                 if (checkWolf()) {
                     if (field_0x2f91 == 7 || field_0x2f91 == 8) {
                         if (checkModeFlg(0x40000)) {
@@ -11094,6 +11137,7 @@ BOOL daAlink_c::checkFrontWallTypeAction() {
             }
         } else {
             field_0x3078 = 0;
+            mFrontWallHoldF = 0.0f;
         }
     }
 
@@ -11230,7 +11274,7 @@ bool daAlink_c::checkSwordTwirlAction() {
             field_0x2f96 = 0xFF;
         }
     } else {
-        if (checkEnemyGroup(mTargetedActor) && mEquipItem == 0x103 && field_0x2f98 != 1 && checkNoUpperAnime() && cM_rnd() < 0.012f) {
+        if (checkEnemyGroup(mTargetedActor) && mEquipItem == 0x103 && field_0x2f98 != 1 && checkNoUpperAnime() && cM_rnd() < tickChance(0.012f)) {
             u16 anm;
             if (field_0x2f98 == 2) {
                 anm = 0x3F;
@@ -11345,17 +11389,19 @@ BOOL daAlink_c::checkUpperItemAction() {
             return true;
         }
 
-        field_0x30f6--;
+        mDkCaught2TimerF -= DELTA_TIME;
 
         if (swordTrigger() || doTrigger()) {
-            field_0x30f6 -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
+            mDkCaught2TimerF -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
         }
 
-        if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000) {
-            field_0x30f6 -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime;
+        if (checkInputOnR() && abs((s16)(mStickAngle - mPrevStickAngle)) > 0x1000 * DELTA_TIME) {
+            mDkCaught2TimerF -= mpHIO->mDamage.mDamCaught.m.mInputFadeTime * DELTA_TIME;
         }
 
-        if (field_0x30f6 < 0 || !checkNoResetFlg0(FLG0_DK_CAUGHT2)) {
+        field_0x30f6 = mDkCaught2TimerF < 0.0f ? (s16)floorf(mDkCaught2TimerF) : (s16)ceilf(mDkCaught2TimerF);
+
+        if (mDkCaught2TimerF < 0.0f || !checkNoResetFlg0(FLG0_DK_CAUGHT2)) {
             voiceStart(Z2SE_AL_V_ZENTEN_FAIL_2);
 
             if (mLinkAcch.ChkGroundHit()) {
@@ -11875,7 +11921,7 @@ BOOL daAlink_c::checkRAction() {
 BOOL daAlink_c::checkMoveDoAction() {
     if (doTrigger()
 #if PLATFORM_PC
-    || (Config::enhancements.hold_roll.value && mDoCPd_c::getHoldA(PAD_1)
+    || (Config::enhancements.hold_roll.value && doButton() && !checkEventRun()
         && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
 #endif
     ) {
@@ -12401,7 +12447,7 @@ int daAlink_c::checkNextAction(int param_0) {
         } else if (checkInputOnR() && cLib_distanceAngleS(mMoveAngle, current.angle.y) > 0x7800) {
             if (speedF / mMaxSpeed > mpHIO->mMove.m.mSlideThresholdSpeed &&
                 mGndPolySpecialCode != dBgW_SPCODE_ICE && !checkGrabAnime() &&
-                getDirectionFromAngle(mPrevStickAngle - mStickAngle) == DIR_BACKWARD)
+                getDirectionFromAngle(getFrameAgoStickAngle() - mStickAngle) == DIR_BACKWARD)
             {
                 ret = procSlipInit();
             } else {
@@ -12567,6 +12613,7 @@ void daAlink_c::setItemAction() {
         }
     } else if (checkCutDashAnime()) {
         field_0x307e = mpHIO->mCut.m.mComboDuration;
+        mComboTimerF = field_0x307e;
 
         if (checkAnmEnd(frame_ctrl)) {
             resetUpperAnime(UPPER_2, 3.0f);
@@ -12599,13 +12646,19 @@ void daAlink_c::setItemAction() {
             offNoResetFlg2(FLG2_UNK_4);
 
             if (swordButton() && !checkNoResetFlg1(FLG1_UNK_4000000)) {
-                if (field_0x2fb7 < 3) {
-                    field_0x2fb7++;
+                if (field_0x2fb7 == 0) {
+                    mCutDashHoldF = 0.0f;
+                }
+
+                if (mCutDashHoldF < 3.0f) {
+                    mCutDashHoldF += DELTA_TIME;
+                    field_0x2fb7 = ceilf(mCutDashHoldF);
                 } else {
                     onNoResetFlg2(FLG2_UNK_4);
                 }
             } else {
                 field_0x2fb7 = 0;
+                mCutDashHoldF = 0.0f;
             }
         }
     } else if (checkCutDashChargeAnime() && !swordButton()) {
@@ -12799,6 +12852,15 @@ void daAlink_c::setSpecialGravity(f32 i_gravity, f32 i_speed, BOOL i_isOffFlag) 
 
     gravity = i_gravity;
     maxFallSpeed = i_speed;
+}
+
+void daAlink_c::correctLaunchSpeed() {
+    f32 launchGravity = gravity;
+    if (checkHeavyStateOn(TRUE, TRUE) && mProcID != PROC_SPINNER_READY && !checkNoResetFlg0(FLG0_WATER_IN_MOVE)) {
+        launchGravity *= 2.25f;
+    }
+
+    speed.y += launchGravity * (1.0f - DELTA_TIME) * 0.5f;
 }
 
 void daAlink_c::transAnimeProc(cXyz* param_0, f32 param_1, f32 param_2) {
@@ -13059,7 +13121,7 @@ void daAlink_c::posMove() {
     }
 
     if (checkModeFlg(MODE_SWIMMING)) {
-        cLib_chasePos(&field_0x3750, cXyz::Zero, mpHIO->mDamage.mDamSwim.m.mDeceleration * DELTA_TIME);
+        cLib_chasePos(&field_0x3750, cXyz::Zero, mpHIO->mDamage.mDamSwim.m.mDeceleration);
         current.pos += field_0x3750 * DELTA_TIME;
 
         if (checkNoResetFlg0(FLG0_SWIM_UP) && mProcID != PROC_SWIM_DIVE) {
@@ -13163,7 +13225,7 @@ void daAlink_c::posMove() {
             current.pos.z += field_0x3430 * DELTA_TIME;
 
             if (checkEndResetFlg1(ERFLG1_WATERFALL_FRONT_HIT) && checkStageName("F_SP113")) {
-                current.pos.y -= 50.0f;
+                current.pos.y -= 50.0f * DELTA_TIME;
             }
         }
     }
@@ -15265,6 +15327,7 @@ void daAlink_c::commonProcInit(daAlink_c::daAlink_PROC i_procID) {
     }
 
     field_0x3078 = 0;
+    mFrontWallHoldF = 0.0f;
 
     if (((!checkEquipAnime() || !checkModeFlg(4)) && (!checkModeFlg(0x40000) || !checkWolfEnemyThrowAnime()) && !checkModeFlg(0x1000))
         || (checkSwordTwirlAnime() && mProcID != PROC_ATN_ACTOR_WAIT && mProcID != PROC_ATN_ACTOR_MOVE)
@@ -15586,7 +15649,7 @@ int daAlink_c::procWait() {
 
     if (!checkNextAction(0) && !checkFrontWallTypeAction()) {
         daPy_frameCtrl_c* frameCtrl_p = mUnderFrameCtrl;
-        field_0x33f0 = (s16)(shape_angle.y - mPrevAngleY) * 0.005f;
+        field_0x33f0 = perFrameAngle(shape_angle.y - mPrevAngleY) * 0.005f;
 
         if (checkAnmEnd(frameCtrl_p) || checkUpperGuardAnime() ||
             !checkUnderMove0BckNoArc(ANM_WAIT_B_TO_A))
@@ -15605,7 +15668,7 @@ int daAlink_c::procWait() {
         }
 
         if (checkServiceWaitMode() && checkUnderMove0BckNoArc(ANM_WAIT)) {
-            if (field_0x30ca != 0) {
+            if (field_0x30ca != 0 && mFrameStep) {
                 field_0x30ca--;
             }
 
@@ -15844,6 +15907,7 @@ int daAlink_c::procSideStepInit(int i_jumpDirection) {
         speed.y *= mpHIO->mItem.mIronBoots.m.mWaterVelocityY;
     }
 
+    correctLaunchSpeed();
     voiceStart(Z2SE_AL_V_JUMP_S);
     mProcVar2.field_0x300c = 0;
     mProcVar3.field_0x300e = 0;
@@ -16008,7 +16072,7 @@ int daAlink_c::procSlide() {
 
             if (checkInputOnR()) {
                 mProcVar2.field_0x300c =
-                    cLib_minMaxLimit<s16>((s16)(mProcVar2.field_0x300c + sin * 256.0f), -0x1000, 0x1000);
+                    cLib_minMaxLimit<s16>((s16)(mProcVar2.field_0x300c + sin * 256.0f * DELTA_TIME), -0x1000, 0x1000);
             } else {
                 cLib_chaseS(&mProcVar2.field_0x300c, 0, 64);
             }
@@ -16039,7 +16103,7 @@ int daAlink_c::procSlide() {
                 max_speed *= 0.3f;
             }
 
-            mNormalSpeed += accel * ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) * cM_scos(current.angle.y - angleY);
+            mNormalSpeed += accel * ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) * cM_scos(current.angle.y - angleY) * DELTA_TIME;
             if (mNormalSpeed > max_speed) {
                 mNormalSpeed = max_speed;
             }
@@ -16273,6 +16337,7 @@ int daAlink_c::procFrontRollCrashInit() {
         speed.y *= mpHIO->mItem.mIronBoots.m.mWaterVelocityY;
     }
 
+    correctLaunchSpeed();
     ANGLE_ADD_2(current.angle.y, 0x8000);
     setFrontRollCrashShock(mRollCrashFlg);
     voiceStart(Z2SE_AL_V_ZENTEN_FAIL);
@@ -16502,6 +16567,7 @@ int daAlink_c::procBackJumpInit(int param_0) {
         voiceStart(Z2SE_AL_V_BACKTEN);
     }
 
+    correctLaunchSpeed();
     field_0x3478 = mNormalSpeed;
 
     if (isHorseRide) {
@@ -16532,7 +16598,9 @@ int daAlink_c::procBackJump() {
     daPy_frameCtrl_c* temp = mUnderFrameCtrl;
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
     } else {
         offModeFlg(0x2000);
     }
@@ -16628,7 +16696,9 @@ int daAlink_c::procSlip() {
     } else {
         cXyz sp14;
         cXyz sp8;
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
 
         if (mLinkAcch.ChkWallHit() || (mGroundCode == 8 && mProcVar0.field_0x3008 == 0)) {
             mNormalSpeed = 0.0f;
@@ -16750,6 +16820,7 @@ int daAlink_c::procAutoJumpInit(int param_0) {
     mNormalSpeed = speedF * mpHIO->mAutoJump.m.mJumpSpeedRate;
     speed.y = mNormalSpeed * cM_ssin(angle);
     mNormalSpeed *= cM_scos(angle);
+    correctLaunchSpeed();
 
     if (isCuccoJump) {
         mNormalSpeed = mpHIO->mAutoJump.m.mCuccoStartSpeed;
@@ -16788,7 +16859,9 @@ int daAlink_c::procAutoJump() {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
     } else {
         offModeFlg(0x2000);
     }
@@ -16895,7 +16968,7 @@ int daAlink_c::procAutoJump() {
     }
 
     if (checkGrabGlide() && mWindSpeed.y > 0.0f) {
-        speed.y = 0.0f;
+        speed.y = gravity - gravity * DELTA_TIME;
     }
 
     checkItemChangeFromButton();
@@ -16910,6 +16983,7 @@ int daAlink_c::procDiveJumpInit() {
     setHeavyBoots(0);
 
     speed.y = mpHIO->mAutoJump.m.mDiveSpeedV;
+    correctLaunchSpeed();
     mNormalSpeed = mpHIO->mAutoJump.m.mDiveSpeedH;
     gravity = mpHIO->mAutoJump.m.mDiveGravity;
 
@@ -16953,6 +17027,7 @@ int daAlink_c::procRollJumpInit() {
     field_0x3478 = mRollJumpSpeedH;
     mNormalSpeed = mRollJumpSpeedH;
     speed.y = mRollJumpSpeedV;
+    correctLaunchSpeed();
 
     mPrevAngleY = mRollJumpAngle;
     shape_angle.y = mRollJumpAngle;
@@ -17043,6 +17118,7 @@ int daAlink_c::procFallInit(int param_0, f32 i_morf) {
 
         mNormalSpeed = field_0x3408;
         speed.y = field_0x340c;
+        correctLaunchSpeed();
         mProcVar5.field_0x3012 = 1;
     }
 
@@ -17095,7 +17171,9 @@ int daAlink_c::procFall() {
     if (dComIfGs_getLife() != 0) {
         if (mProcVar0.field_0x3008 == 1) {
             if (mProcVar1.field_0x300a > 0) {
-                mProcVar1.field_0x300a--;
+                if (mFrameStep) {
+                    mProcVar1.field_0x300a--;
+                }
             } else {
                 setFrontWallType();
 
@@ -17187,6 +17265,7 @@ int daAlink_c::procSmallJumpInit(int param_0) {
                        mpHIO->mWallHang.mSmallJump.m.mSmallJumpAnm.mInterpolation);
         setJumpMode();
         speed.y = 24.0f;
+        correctLaunchSpeed();
         voiceStart(Z2SE_AL_V_JUMP_S);
         field_0x2f99 = 15;
         field_0x33b0 = field_0x3588.y;
@@ -17248,6 +17327,7 @@ int daAlink_c::procSmallJump() {
                                                  (field_0x3478 - current.pos.y))));
         }
 
+        correctLaunchSpeed();
         voiceStart(Z2SE_AL_V_JUMP_S);
         field_0x2f99 = 7;
 
@@ -17736,6 +17816,10 @@ int daAlink_c::procGoronRideWait() {
 }
 
 int daAlink_c::execute() {
+    if (mFrameStep) {
+        mSpinBaseStickAngle = mStickAngle;
+    }
+    mFrameStep = retailSteps(mFrameAccum) > 0;
     loadModelDVD();
 
     if (checkEndResetFlg0(ERFLG0_BOSS_ROOM_WAIT) && getMidnaActor() != NULL) {
@@ -17874,6 +17958,8 @@ int daAlink_c::execute() {
     field_0x3798 = old.pos;
     mPrevAngleY = shape_angle.y;
     mPrevStickAngle = mStickAngle;
+    mStickAngleHistoryIdx = (mStickAngleHistoryIdx + 1) & 7;
+    mStickAngleHistory[mStickAngleHistoryIdx] = mStickAngle;
     mOldStickValue = mMoveValue;
 
     if (checkResetFlg0(RFLG0_UNK_8000000) && !checkCutDashAnime()) {
@@ -17974,23 +18060,23 @@ int daAlink_c::execute() {
 
     checkOxygenTimer();
 
-    if (field_0x2fce != 0) {
+    if (field_0x2fce != 0 && mFrameStep) {
         field_0x2fce--;
     }
 
-    if (field_0x2fcd != 0) {
+    if (field_0x2fcd != 0 && mFrameStep) {
         field_0x2fcd--;
     }
 
-    if (field_0x3000 != 0) {
+    if (field_0x3000 != 0 && mFrameStep) {
         field_0x3000--;
     }
 
-    if (field_0x30fc != 0) {
+    if (field_0x30fc != 0 && mFrameStep) {
         field_0x30fc--;
     }
 
-    if (field_0x2fb4 != 0) {
+    if (field_0x2fb4 != 0 && mFrameStep) {
         field_0x2fb4--;
     }
 
@@ -17998,47 +18084,49 @@ int daAlink_c::execute() {
         field_0x30a4 = countDown(field_0x30a4);
     }
 
-    if (field_0x30a6 != 0) {
+    if (field_0x30a6 != 0 && mFrameStep) {
         field_0x30a6--;
     }
 
-    if (field_0x30ec != 0) {
+    if (field_0x30ec != 0 && mFrameStep) {
         field_0x30ec--;
     }
 
-    if (mSwordFlourishTimer != 0) {
+    if (mSwordFlourishTimer != 0 && mFrameStep) {
         mSwordFlourishTimer--;
     }
 
-    if (field_0x3100 != 0) {
+    if (field_0x3100 != 0 && mFrameStep) {
         field_0x3100--;
     }
 
-    if (field_0x2fc4 != 0) {
+    if (field_0x2fc4 != 0 && mFrameStep) {
         field_0x2fc4--;
     }
 
     if (field_0x30d2 != 0) {
-        field_0x30d2--;
+        mDashCooldownF = countDown(mDashCooldownF);
+        field_0x30d2 = ceilf(mDashCooldownF);
     }
 
     if (field_0x30d0 != 0) {
-        field_0x30d0--;
+        mDashDurationF = countDown(mDashDurationF);
+        field_0x30d0 = ceilf(mDashDurationF);
     } else {
         offNoResetFlg1(FLG1_DASH_MODE);
     }
 
-    if (field_0x2fd2 != 0) {
+    if (field_0x2fd2 != 0 && mFrameStep) {
         field_0x2fd2--;
     }
 
-    if (field_0x2fd3 != 0 && mProcID != PROC_BOTTLE_DRINK && mProcID != PROC_CANOE_BOTTLE_DRINK &&
+    if (field_0x2fd3 != 0 && mFrameStep && mProcID != PROC_BOTTLE_DRINK && mProcID != PROC_CANOE_BOTTLE_DRINK &&
         mProcID != PROC_HORSE_BOTTLE_DRINK)
     {
         field_0x2fd3--;
     }
 
-    if (field_0x2fd4 != 0 && mProcID != PROC_GUARD_SLIP) {
+    if (field_0x2fd4 != 0 && mFrameStep && mProcID != PROC_GUARD_SLIP) {
         field_0x2fd4--;
 
         if (field_0x2fd4 == 0) {
@@ -18444,7 +18532,9 @@ int daAlink_c::execute() {
 
             if (dComIfGp_evmng_startCheck(l_peepEventName)) {
                 if (field_0x2ff2 > 0) {
-                    field_0x2ff2--;
+                    if (mFrameStep) {
+                        field_0x2ff2--;
+                    }
                 } else if (dComIfGp_evmng_startCheck(l_peepEventName)) {
                     startPeepChange();
                 }
@@ -18485,14 +18575,14 @@ int daAlink_c::execute() {
             setMatrix();
             setNeckAngle();
 
-            if (field_0x2fcc != 0) {
+            if (field_0x2fcc != 0 && mFrameStep) {
                 field_0x2fcc--;
             }
 
             if (!checkWolf()) {
                 setHatAngle();
 
-                if (field_0x2fb0 != 0) {
+                if (field_0x2fb0 != 0 && mFrameStep) {
                     field_0x2fb0--;
                 }
 
@@ -18504,7 +18594,9 @@ int daAlink_c::execute() {
 
                 if (field_0x2fcb != 0) {
                     if (checkWoodShieldEquip() && mWaterY < mShieldModel->getBaseTRMtx()[1][3]) {
-                        field_0x2fcb--;
+                        if (mFrameStep) {
+                            field_0x2fcb--;
+                        }
 
                         if (field_0x2fcb == 0) {
                             dMeter2Info_setShield(dItemNo_NONE_e, true);
@@ -18615,7 +18707,9 @@ int daAlink_c::execute() {
                 getMoveBGActorName(mLinkAcch.m_wtr, TRUE) == fpcNm_Obj_Onsen_e)
             {
                 if (mHotspringRecoverTimer != 0) {
-                    mHotspringRecoverTimer--;
+                    if (mFrameStep) {
+                        mHotspringRecoverTimer--;
+                    }
                 } else {
                     mHotspringRecoverTimer = mpHIO->mBasic.m.mHotspringRecoverTime;
                     dComIfGp_setItemLifeCount(1.0f, 1);
@@ -18672,7 +18766,7 @@ int daAlink_c::execute() {
             field_0x2fb8 = 0;
 
             if (checkMagicArmorWearAbility() && mClothesChangeWaitTimer == 0) {
-                if (checkMagicArmorNoDamage() && !checkEventRun()) {
+                if (checkMagicArmorNoDamage() && !checkEventRun() && mFrameStep) {
                     if (field_0x2fc3 == 0) {
                         field_0x2fc3 = 10;
                         dComIfGp_setItemRupeeCount(-1);
@@ -19455,14 +19549,14 @@ int daAlink_c::draw() {
         tevStr.TevColor.b = mpHIO->mDamage.m.mFreezeB;
     } else if (mDamageTimer != 0) {
         if (!checkMagicArmorNoDamage()) {
-            int color_timer = mDamageTimer + mDamageColorTime;
+            f32 color_timer = mDamageTimerF + mDamageColorTimeF;
 
             int r, g, b;
-            if (color_timer > 32) {
+            if (color_timer > 32.0f) {
                 r = mpHIO->mDamage.m.mDamageR0;
                 g = mpHIO->mDamage.m.mDamageG0;
                 b = mpHIO->mDamage.m.mDamageB0;
-            } else if (color_timer > 16) {
+            } else if (color_timer > 16.0f) {
                 r = mpHIO->mDamage.m.mDamageR1;
                 g = mpHIO->mDamage.m.mDamageG1;
                 b = mpHIO->mDamage.m.mDamageB1;
@@ -19472,14 +19566,14 @@ int daAlink_c::draw() {
                 b = mpHIO->mDamage.m.mDamageB2;
             }
 
-            f32 var_f2 = fabsf(cM_ssin(color_timer * 0x800));
+            f32 var_f2 = fabsf(cM_ssin((s16)(int)(color_timer * 2048.0f)));
             tevStr.TevKColor.r = r * var_f2;
             tevStr.TevKColor.g = g * var_f2;
             tevStr.TevKColor.b = b * var_f2;
             var_r31 = 0;
         }
     } else if (mIceDamageWaitTimer != 0) {
-        f32 temp_f4 = 1.0f - (mIceDamageWaitTimer * (1.0f / mpHIO->mDamage.m.mFreezeTime));
+        f32 temp_f4 = 1.0f - (mIceDamageWaitTimerF * (1.0f / mpHIO->mDamage.m.mFreezeTime));
         f32 temp_f3 = 1.0f - temp_f4;
 
         tevStr.TevColor.r = (temp_f4 * mpHIO->mDamage.m.mFreezeInitR) + (temp_f3 * mpHIO->mDamage.m.mFreezeR);

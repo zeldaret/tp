@@ -1,6 +1,7 @@
 #include "JSystem/JSystem.h" // IWYU pragma: keep
 
 #include "JSystem/JUtility/JUTGamePad.h"
+#include "global.h"
 #include <cmath>
 
 u32 JUTGamePad::CRumble::sChannelMask[4] = {
@@ -422,6 +423,7 @@ void JUTGamePad::CRumble::clear() {
     mPattern = NULL;
     mFrameCount = 0;
     field_0x10 = 0;
+    mStepTime = 0.0f;
     mEnabled = (PAD_CHAN3_BIT | PAD_CHAN2_BIT | PAD_CHAN1_BIT | PAD_CHAN0_BIT);
 }
 
@@ -471,6 +473,13 @@ void JUTGamePad::CRumble::update(s16 port) {
         return;
     }
 
+    if (DELTA_TIME == 0.0f) {
+        if (mStatus[port]) {
+            stopMotor(port, true);
+        }
+        return;
+    }
+
     if (mFrame >= mLength) {
         stopMotorHard(port);
         mLength = 0;
@@ -499,13 +508,14 @@ void JUTGamePad::CRumble::update(s16 port) {
         }
     }
 
-    mFrame++;
+    mFrame += retailSteps(mStepTime);
 }
 
 void JUTGamePad::CRumble::triggerPatternedRumble(u32 length) {
     if (mPattern != NULL && mFrameCount != 0) {
         mLength = length;
         mFrame = 0;
+        mStepTime = 0.0f;
     }
 }
 

@@ -121,8 +121,8 @@ private:
     /* 0x079C */ cXyz mGlider_WindPos;
     /* 0x07A8 */ cXyz field_0x7a8;
     /* 0x07B4 */ cXyz field_0x7b4;
-    /* 0x07C0 */ int mTimer[4];
-    /* 0x07D0 */ u8 field_0x7d0;
+    /* 0x07C0 */ f32 mTimer[4];
+    /* 0x07D0 */ f32 field_0x7d0;
     /* 0x07D1 */ u8 field_0x7d1;
     /* 0x07D2 */ u8 mBreakPartsNo;
     /* 0x07D3 */ u8 field_0x7d3;

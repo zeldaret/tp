@@ -2159,8 +2159,8 @@ bool jmessage_tSequenceProcessor::do_isReady() {
                 break;
             }
 
-            if (field_0xa4 > 0) {
-                field_0xa4--;
+            if (field_0xa4 > 0.0f) {
+                field_0xa4 -= DELTA_TIME;
                 return false;
             }
 
@@ -2172,7 +2172,7 @@ bool jmessage_tSequenceProcessor::do_isReady() {
 #else
             if (field_0xa6 >= 2) {
 #endif
-                field_0xa4 = field_0xa8;
+                field_0xa4 += field_0xa8;
                 field_0xa6 = 0;
             }
 

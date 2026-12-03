@@ -113,7 +113,7 @@ private:
     /* 0xFB0 */ BOOL (daNpc_Yelia_c::*mpAction)(void*);
     /* 0xFBC */ daNpcT_Path_c mPath;
     /* 0xFE4 */ fpc_ProcID mItemId;
-    /* 0xFE8 */ int mPendantTimer;
+    /* 0xFE8 */ f32 mPendantTimer;
     /* 0xFEC */ u8 field_0xfec;
 };
 

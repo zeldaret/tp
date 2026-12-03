@@ -430,7 +430,7 @@ void daE_HP_c::executeMove() {
         } else {
             if (mChkDistance(300.0f + NREG_F(7))) {
                 if (!daPy_py_c::checkNowWolfPowerUp()) {
-                    field_0x71f++;
+                    field_0x71f += DELTA_TIME;
                     if (field_0x71f < l_HIO.attackDelayOnApproach) {
                         speedF = 0.0f;
                         break;
@@ -466,7 +466,7 @@ void daE_HP_c::executeRetMove() {
 
         if (vecToHome.abs() < mDisHani * 0.5f && mChkDistance(300.0f + NREG_F(7)) != 0) {
             if (daPy_py_c::checkNowWolfPowerUp() == 0) {
-                field_0x71f++;
+                field_0x71f += DELTA_TIME;
                 if (field_0x71f < l_HIO.attackDelayOnApproach) {
                     speedF = 0.0f;
 
@@ -654,14 +654,14 @@ void daE_HP_c::executeDown() {
         cLib_addCalcAngleS2(&field_0x772.x, 0, 4, 0x100);
         cLib_addCalcAngleS2(&field_0x772.z, 0, 4, 0x100);
         if ((s32)mpMorfSO->getFrame() >= 16 && (s32)mpMorfSO->getFrame() <= 23) {
-            field_0x7a4 += (170.0f + JREG_F(0)) / 7.0f * (2.0f + JREG_F(3));
+            field_0x7a4 += (170.0f + JREG_F(0)) / 7.0f * (2.0f + JREG_F(3)) * DELTA_TIME;
             if (field_0x7a4 > 170.0f + JREG_F(0)) {
                 field_0x7a4 = 170.0f + JREG_F(0);
             }
             cLib_addCalcAngleS2(&field_0x76c.z, -0x4000 + JREG_S(0), 1, 0x1000);
         } else {
             if ((s32)mpMorfSO->getFrame() >= 28) {
-                field_0x7a8++;
+                field_0x7a8 = wrapAngle(field_0x7a8 + DELTA_TIME);
                 cLib_addCalcAngleS2(&field_0x76c.z, 0, 4, 0x400);
             }
         }
@@ -709,7 +709,7 @@ void daE_HP_c::executeDown() {
 }
 
 void daE_HP_c::executeDead() {
-    if (field_0x78d == 0 && field_0x71c == 1) {
+    if (field_0x78d == 0 && reachedThisTick(field_0x71c, 1)) {
         mSound1.startCreatureSound(Z2SE_EN_PO_SOUL_PULLOUT, 0, -1);
         mSound1.startCollisionSE(0x40003, 0x20);
         field_0x78d = 1;
@@ -865,7 +865,7 @@ void daE_HP_c::action() {
         if (JREG_F(0)) {
             field_0x7a4 = 170.0f + JREG_F(0);
         }
-        field_0x7a8++;
+        field_0x7a8 = wrapAngle(field_0x7a8 + DELTA_TIME);
     }
 
     fopAcM_posMoveF(this, mStts.GetCCMoveP());
@@ -1092,13 +1092,8 @@ int daE_HP_c::execute() {
         attention_info.flags |= fopAc_AttnFlag_BATTLE_e;
     }
 
-    if (field_0x71c != 0) {
-        field_0x71c--;
-    }
-
-    if (field_0x71e != 0) {
-        field_0x71e--;
-    }
+    field_0x71c = countDown(field_0x71c);
+    field_0x71e = countDown(field_0x71e);
 
     action();
     mtx_set();

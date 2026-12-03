@@ -140,7 +140,9 @@ void daAlink_c::changeCommon() {
     }
 
     field_0x30d0 = 0;
+    mDashDurationF = field_0x30d0;
     field_0x30d2 = 0;
+    mDashCooldownF = field_0x30d2;
     field_0x2fc3 = 10;
 }
 
@@ -898,6 +900,7 @@ void daAlink_c::setBlendWolfMoveAnime(f32 param_0) {
             field_0x30d0 != 0)
         {
             field_0x30d0 = 0;
+            mDashDurationF = field_0x30d0;
             offNoResetFlg1(FLG1_DASH_MODE);
         }
 
@@ -924,7 +927,7 @@ void daAlink_c::setBlendWolfMoveAnime(f32 param_0) {
             if (checkModeFlg(1)) {
                 var_r29 = 2;
 
-                s16 temp_r0 = shape_angle.y - mPrevAngleY;
+                s16 temp_r0 = perFrameAngle(shape_angle.y - mPrevAngleY);
                 if (abs(temp_r0) > 0 && !checkAttentionState()) {
                     var_f31 = 0.64999998f + (0.001f * abs(temp_r0));
                     if (var_f31 > 1.0f) {
@@ -1782,7 +1785,7 @@ void daAlink_c::wolfBgCheck() {
         }
 
         field_0x2fa6 = 3;
-    } else if (field_0x2fa6 != 0) {
+    } else if (field_0x2fa6 != 0 && mFrameStep) {
         field_0x2fa6--;
     }
 }
@@ -2212,6 +2215,8 @@ void daAlink_c::setWolfChainPos() {
         mDoMtx_multVecSR(mpLinkModel->getAnmMtx(17), &cXyz::BaseY, &sp6C);
 
         s16 spE = (cM_atan2s(sp6C.y, sp6C.absXZ()) + 0x4000);
+        cXyz chainPos[4];
+        cXyz* drawPos = field_0x363c;
 
         if (!checkNoResetFlg1(FLG1_UNK_200000)) {
             onNoResetFlg1(FLG1_UNK_200000);
@@ -2234,6 +2239,15 @@ void daAlink_c::setWolfChainPos() {
 
                 *var_r26 = cXyz::Zero;
             }
+        } else if (!mFrameStep && !checkEndResetFlg0(ERFLG0_UNK_800000)) {
+            for (i = 0; i < 4; i++, var_r30++) {
+                mDoMtx_stack_c::transS(sp78);
+                mDoMtx_stack_c::ZXYrotM(*var_r30);
+                mDoMtx_stack_c::multVec(&wolfChainVec, &chainPos[i]);
+                sp78 = chainPos[i];
+            }
+
+            drawPos = chainPos;
         } else {
             cXyz sp60;
             cXyz sp54;
@@ -2311,7 +2325,7 @@ void daAlink_c::setWolfChainPos() {
         }
 
         for (i = 0; i < 4; i++) {
-            mDoMtx_stack_c::transS(field_0x363c[i]);
+            mDoMtx_stack_c::transS(drawPos[i]);
             mDoMtx_stack_c::ZXYrotM(field_0x3142[i]);
             mpWlChainModels[i]->setBaseTRMtx(mDoMtx_stack_c::get());
             mpWlChainModels[i]->calc();
@@ -2399,21 +2413,25 @@ int daAlink_c::procWolfServiceWait() {
             procWolfServiceWaitInit(1);
         }
     } else if (checkUnderMove0BckNoArcWolf(WANM_WAIT_SIT)) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
 
-        if (mProcVar0.field_0x3008 == 0) {
-            setSingleAnimeWolfBaseSpeed(WANM_SIT, -1.0f, 2.0f);
-            field_0x3198 = 1;
-            mProcVar2.field_0x300c = 0;
+            if (mProcVar0.field_0x3008 == 0) {
+                setSingleAnimeWolfBaseSpeed(WANM_SIT, -1.0f, 2.0f);
+                field_0x3198 = 1;
+                mProcVar2.field_0x300c = 0;
+            }
         }
     } else if (checkUnderMove0BckNoArcWolf(WANM_SERVICE_WAIT_A) && framectrl->checkPass(25.0f)) {
         voiceStart(Z2SE_WL_V_YAWN);
     } else if (checkUnderMove0BckNoArcWolf(WANM_SERVICE_WAIT_D) && mProcVar5.field_0x3012 == 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
 
-        if (mProcVar0.field_0x3008 == 0 && mDemo.getDemoMode() != daPy_demo_c::DEMO_UNK_94_e) {
-            setSingleAnimeWolfBaseSpeed(WANM_WAIT_A_TO_S, -1.0f, 3.0f);
-            mProcVar4.field_0x3010 = 1;
+            if (mProcVar0.field_0x3008 == 0 && mDemo.getDemoMode() != daPy_demo_c::DEMO_UNK_94_e) {
+                setSingleAnimeWolfBaseSpeed(WANM_WAIT_A_TO_S, -1.0f, 3.0f);
+                mProcVar4.field_0x3010 = 1;
+            }
         }
     }
 
@@ -2512,14 +2530,16 @@ int daAlink_c::procWolfWait() {
     s16 old_shapeangle = shape_angle.y;
 
     if (!checkNextActionWolf(0) && !checkFrontWallTypeAction()) {
-        field_0x33f0 = (s16)(shape_angle.y - old_shapeangle) * 0.004999999888241291f;
+        field_0x33f0 = perFrameAngle(shape_angle.y - old_shapeangle) * 0.004999999888241291f;
         setBlendWolfMoveAnime(-1.0f);
 
         if (checkServiceWaitMode()) {
-            field_0x30ca--;
+            if (mFrameStep) {
+                field_0x30ca--;
 
-            if (field_0x30ca == 0) {
-                procWolfServiceWaitInit(0);
+                if (field_0x30ca == 0) {
+                    procWolfServiceWaitInit(0);
+                }
             }
         } else {
             initServiceWaitTime();
@@ -2567,6 +2587,7 @@ int daAlink_c::procWolfDashInit() {
 
     if (checkWolfSlowDash()) {
         field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow;
+        mDashDurationF = field_0x30d0;
         mMaxSpeed = mpHIO->mWolf.mWlMove.m.mADashMaxSpeedSlow;
 
         if (mNormalSpeed < mpHIO->mWolf.mWlMove.m.mADashInitSpeedSlow) {
@@ -2581,6 +2602,7 @@ int daAlink_c::procWolfDashInit() {
         }
     } else {
         field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDuration;
+        mDashDurationF = field_0x30d0;
         mMaxSpeed = mpHIO->mWolf.mWlMove.m.mADashMaxSpeed;
 
         if (mNormalSpeed < mpHIO->mWolf.mWlMove.m.mADashInitSpeed) {
@@ -2630,10 +2652,13 @@ int daAlink_c::procWolfDash() {
 
         if (checkWolfSlowDash()) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
 
         return checkNextActionWolf(0);
@@ -2644,10 +2669,13 @@ int daAlink_c::procWolfDash() {
 
         if (checkWolfSlowDash()) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
 
         checkNextActionWolf(1);
@@ -3307,7 +3335,9 @@ int daAlink_c::procWolfFall() {
 
     if (mProcVar0.field_0x3008 == 1) {
         if (mProcVar1.field_0x300a > 0) {
-            mProcVar1.field_0x300a--;
+            if (mFrameStep) {
+                mProcVar1.field_0x300a--;
+            }
         } else if (checkInputOnR() && getDirectionFromShapeAngle() == DIR_FORWARD &&
                    checkFrontWallTypeAction())
         {
@@ -3677,7 +3707,7 @@ int daAlink_c::procWolfSlide() {
 
         mNormalSpeed += mpHIO->mWolf.mWlSlide.m.mAcceleration *
                         ((1.0f - slide_poly.mNormal.y) * 0.5f + 1.0f) *
-                        cM_scos(current.angle.y - var_r30);
+                        cM_scos(current.angle.y - var_r30) * DELTA_TIME;
         if (mNormalSpeed > mMaxSpeed) {
             mNormalSpeed = mMaxSpeed;
         }
@@ -4435,7 +4465,9 @@ int daAlink_c::procWolfRopeMove() {
     if (ropeStartRate > 0.0f && ropeStartRate < 1.0f && rope_start_distXZ > 85.0f && rope_end_distXZ > 85.0f) {
         if (!checkInputOnR() && var_r27 != 0 && checkServiceWaitMode()) {
             if (field_0x30ca != 0) {
-                field_0x30ca--;
+                if (mFrameStep) {
+                    field_0x30ca--;
+                }
             } else {
                 return procWolfRopeStaggerInit(4);
             }
@@ -4481,8 +4513,10 @@ int daAlink_c::procWolfRopeMove() {
         current.angle.y = shape_angle.y + 0x8000;
 
         if (checkInputOnR() && !checkAttentionLock()) {
-            mProcVar3.field_0x300e++;
-            if (mProcVar3.field_0x300e == 60) {
+            if (mFrameStep) {
+                mProcVar3.field_0x300e++;
+            }
+            if (mFrameStep && mProcVar3.field_0x300e == 60) {
                 return procWolfRopeTurnInit();
             }
         } else {
@@ -5682,6 +5716,8 @@ int daAlink_c::procWolfDamageInit(dCcD_GObjInf* i_hitObj) {
     }
 
     mProcVar1.field_0x300a = 0;
+    mIceFreezeTimerF = mProcVar0.field_0x3008;
+    mFreezeDamageCountF = 0.0f;
     return 1;
 }
 
@@ -5865,7 +5901,9 @@ int daAlink_c::procWolfLargeDamageUp() {
     }
 
     if (mProcVar0.field_0x3008 > 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
 
         if (mProcVar0.field_0x3008 == 0) {
             mProcVar0.field_0x3008 = -1;
@@ -5961,7 +5999,9 @@ int daAlink_c::procWolfLandDamage() {
         }
     } else if (checkAnmEnd(frameCtrl)) {
         if (mProcVar0.field_0x3008 > 0) {
-            mProcVar0.field_0x3008--;
+            if (mFrameStep) {
+                mProcVar0.field_0x3008--;
+            }
         } else {
             setSingleAnimeWolfParam(WANM_FALL_LAND_START, &mpHIO->mWolf.mWlDamage.mFall.m.mRightRiseAnm);
             setFaceBasicTexture(FTANM_WL_LANDDAMAST);
@@ -6085,7 +6125,7 @@ int daAlink_c::checkNextActionWolfFromLie() {
 void daAlink_c::setWolfLieMoveVoice(int param_0) {
     daPy_frameCtrl_c* frameCtrl = mUnderFrameCtrl;
 
-    if (frameCtrl->getRate() == 0.0f && mProcVar5.field_0x3012 != 0) {
+    if (frameCtrl->getRate() == 0.0f && mProcVar5.field_0x3012 != 0 && mFrameStep) {
         mProcVar5.field_0x3012--;
     }
 
@@ -6403,7 +6443,7 @@ int daAlink_c::procWolfLieAutoMove() {
         }
     } else {
         int var_r28 = 1;
-        if (mProcVar1.field_0x300a > 0) {
+        if (mProcVar1.field_0x300a > 0 && mFrameStep) {
             mProcVar1.field_0x300a--;
         }
 
@@ -6523,10 +6563,13 @@ int daAlink_c::decideDoStatusSwimWolf() {
 
             if (field_0x2fc7 == 1 || field_0x2fc7 == 3) {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow;
+                mDashDurationF = field_0x30d0;
             } else if (field_0x2fc7 == 2) {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDurationSlow2;
+                mDashDurationF = field_0x30d0;
             } else {
                 field_0x30d0 = mpHIO->mWolf.mWlMove.m.mADashDuration;
+                mDashDurationF = field_0x30d0;
             }
 
             setSingleAnimeWolfParam(WANM_SWIM_DASH, &mpHIO->mWolf.mWlSwim.m.mDashAnm);
@@ -6678,10 +6721,13 @@ int daAlink_c::procWolfSwimMove() {
 
         if (field_0x2fc7 == 1 || field_0x2fc7 == 3) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow;
+            mDashCooldownF = field_0x30d2;
         } else if (field_0x2fc7 == 2) {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTimeSlow2;
+            mDashCooldownF = field_0x30d2;
         } else {
             field_0x30d2 = mpHIO->mWolf.mWlMove.m.mADashCooldownTime;
+            mDashCooldownF = field_0x30d2;
         }
     }
 
@@ -6950,7 +6996,8 @@ void daAlink_c::checkWolfComboCnt() {
         }
 
         if (field_0x307e > 0) {
-            field_0x307e--;
+            mComboTimerF = countDown(mComboTimerF);
+            field_0x307e = ceilf(mComboTimerF);
         } else {
             resetCombo(TRUE);
         }
@@ -7100,6 +7147,8 @@ int daAlink_c::procWolfRollAttackMoveInit() {
 
     mProcVar0.field_0x3008 = mpHIO->mWolf.mWlAttack.m.mChargeTime;
     mProcVar1.field_0x300a = mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAutoActivationTime;
+    mWolfLockChargeTimer = mProcVar0.field_0x3008;
+    mWolfLockAutoTimer = mProcVar1.field_0x300a;
     mProcVar5.field_0x3012 = 30;
     field_0x3198 = 0;
     field_0x2fe4 = shape_angle.y;
@@ -7134,7 +7183,8 @@ int daAlink_c::procWolfRollAttackMove() {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        mWolfLockChargeTimer = countDown(mWolfLockChargeTimer);
+        mProcVar0.field_0x3008 = ceilf(mWolfLockChargeTimer);
 
         if (mProcVar0.field_0x3008 == 0 && checkWolfLockAttackChargeState()) {
             setWolfLockDomeModel();
@@ -7144,7 +7194,8 @@ int daAlink_c::procWolfRollAttackMove() {
 
         if (mEquipItem == 0x109) {
             seStartOnlyReverbLevel(Z2SE_MIDNA_BIND_AREA_SUS);
-            mProcVar1.field_0x300a--;
+            mWolfLockAutoTimer = countDown(mWolfLockAutoTimer);
+            mProcVar1.field_0x300a = ceilf(mWolfLockAutoTimer);
 
             if (mSearchBallScale < mpHIO->mWolf.mWlAttack.mWlAtLock.m.mMaxRadius &&
                 cLib_chaseF(&mSearchBallScale, mpHIO->mWolf.mWlAttack.mWlAtLock.m.mMaxRadius,
@@ -7344,6 +7395,7 @@ int daAlink_c::procWolfJumpAttackInit(int param_0) {
 
     if (param_0 != 1) {
         field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     return 1;
@@ -7383,6 +7435,7 @@ int daAlink_c::procWolfJumpAttack() {
 
     if (mProcVar1.field_0x300a != 1) {
         field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+        mComboTimerF = field_0x307e;
     }
 
     if (mProcVar0.field_0x3008 != 0 && checkFrontWallTypeAction()) {
@@ -7492,6 +7545,7 @@ int daAlink_c::procWolfJumpAttackSlideLandInit(int param_0, int param_1, int par
 
     mProcVar5.field_0x3012 = 0;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     field_0x2f98 = 0;
     return 1;
 }
@@ -7551,6 +7605,7 @@ int daAlink_c::procWolfJumpAttackNormalLandInit(int param_0) {
     mProcVar2.field_0x300c = param_0;
     field_0x2f99 = 12;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
 
     if (param_0 != 0) {
         dComIfGp_setPlayerStatus1(0, 0x200000);
@@ -7661,6 +7716,7 @@ int daAlink_c::procWolfWaitAttackInit(int i_attackType) {
     field_0x3488 = atk_hio->mSpeed;
     field_0x3438 = atk_hio->mAttackRadiusOffset;
     field_0x307e = mpHIO->mWolf.mWlAttack.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     field_0x3588 = l_wolfBaseAnime;
 
     if (mComboCutCount != 1) {
@@ -7696,7 +7752,7 @@ int daAlink_c::procWolfWaitAttack() {
         if (mDemo.getDemoMode() == daPy_demo_c::DEMO_UNK_43_e) {
             dComIfGp_evmng_cutEnd(mAlinkStaffId);
         } else if (mProcVar0.field_0x3008 > 0) {
-            if (!(frameCtrl_p->getFrame() > field_0x3478) || !checkNextActionWolf(1)) {
+            if ((!(frameCtrl_p->getFrame() > field_0x3478) || !checkNextActionWolf(1)) && mFrameStep) {
                 mProcVar0.field_0x3008--;
             }
         } else {
@@ -8016,6 +8072,8 @@ int daAlink_c::procWolfLockAttackInit(int param_0) {
     setSpecialGravity((l_eyePosDelta.y * -2.0f) / (var_f31 * var_f31), maxFallSpeed, 0);
     speed.y = -gravity * var_f31;
     mProcVar0.field_0x3008 = var_f31;
+    mWolfLockAttackTimer = mProcVar0.field_0x3008;
+    speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
 
     setCylAtParam(AT_TYPE_MIDNA_LOCK, dCcG_At_Spl_UNK_0, 1, dCcD_SE_WOLF_BITE, 6, mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAttackRadius,
                   mpHIO->mWolf.mWlAttack.mWlAtLock.m.mAttackHeight);
@@ -8051,10 +8109,13 @@ int daAlink_c::procWolfLockAttack() {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        mWolfLockAttackTimer -= DELTA_TIME;
 
-        if (mProcVar0.field_0x3008 == 0) {
+        if (mWolfLockAttackTimer <= 0.0f) {
+            mProcVar0.field_0x3008 = 0;
+            f32 flightGravity = gravity;
             setSpecialGravity(mpHIO->mWolf.mWlAttack.mWlAtLock.m.mGravity, maxFallSpeed, 0);
+            speed.y += (gravity - flightGravity) * (1.0f - DELTA_TIME) * 0.5f;
         }
     } else if (mNormalSpeed > 30.0f) {
         cLib_addCalc(&mNormalSpeed, 30.0f, 0.3f, 5.0f, 1.0f);
@@ -8300,7 +8361,7 @@ int daAlink_c::procWolfEnemyHangBite() {
     if (doTrigger()) {
         mProcVar3.field_0x300e = 1;
         mProcVar0.field_0x3008 = mpHIO->mWolf.mWlAttack.mWlAtBite.m.mBiteAttachTime;
-    } else if (mProcVar0.field_0x3008 != 0) {
+    } else if (mProcVar0.field_0x3008 != 0 && mFrameStep) {
         mProcVar0.field_0x3008--;
     }
 
@@ -8772,7 +8833,9 @@ int daAlink_c::procWolfGanonCatch() {
 
         if (cLib_chaseF(&mNormalSpeed, 0.0f, 1.0f)) {
             if (mProcVar5.field_0x3012 != 0) {
-                mProcVar5.field_0x3012--;
+                if (mFrameStep) {
+                    mProcVar5.field_0x3012--;
+                }
             } else {
                 if (mProcVar4.field_0x3010 == DIR_LEFT) {
                     setSingleAnimeWolfBase(WANM_PIG_GANON_THROW_LEFT_START);
@@ -8844,12 +8907,14 @@ int daAlink_c::procWolfChainReady() {
         mProcVar0.field_0x3008 = dist_xz / mNormalSpeed + 1.0f;
         speed.y = (vec1.y - gravity * 0.5f * mProcVar0.field_0x3008 * mProcVar0.field_0x3008) /
                   mProcVar0.field_0x3008;
+        speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
+        mWolfChainJumpTimer = mProcVar0.field_0x3008;
     } else {
-        mProcVar0.field_0x3008--;
+        mWolfChainJumpTimer -= DELTA_TIME;
 
         if (chain->getJumpAimPos().abs2(field_0x34e0) < 10000.0f) {
             procWolfChainWaitInit();
-        } else if (mProcVar0.field_0x3008 == 0) {
+        } else if (mWolfChainJumpTimer <= 0.0f) {
             procWolfFallInit(2, mpHIO->mWolf.mWlAutoJump.m.mNormalFallInterp);
         }
     }
@@ -8873,6 +8938,7 @@ int daAlink_c::procWolfChainWaitInit() {
 
     mProcVar4.field_0x3010 = 0;
     mProcVar0.field_0x3008 = mpHIO->mWolf.mWlChain.m.mTensionWaitTime + 20;
+    mWolfChainPullTimer = mProcVar0.field_0x3008;
     field_0x3478 = chain->getPullLength();
     current.angle.y = shape_angle.y;
 
@@ -8891,7 +8957,7 @@ int daAlink_c::procWolfChainWaitInit() {
 
 int daAlink_c::procWolfChainWait() {
     daObjWchain_c* chain = static_cast<daObjWchain_c*>(field_0x280c.getActor());
-    if (chain == NULL || mProcVar0.field_0x3008 <= -mpHIO->mWolf.mWlChain.m.mReleaseWaitTime) {
+    if (chain == NULL || mWolfChainPullTimer <= -mpHIO->mWolf.mWlChain.m.mReleaseWaitTime) {
         mNormalSpeed = field_0x37c8.absXZ();
         current.angle.y = field_0x37c8.atan2sX_Z();
         onNoResetFlg2(FLG2_UNK_200);
@@ -8899,10 +8965,10 @@ int daAlink_c::procWolfChainWait() {
     }
 
     if (mProcVar4.field_0x3010 == 0) {
-        if (mProcVar0.field_0x3008 > 20) {
-            mProcVar0.field_0x3008--;
+        if (mWolfChainPullTimer > 20.0f) {
+            mWolfChainPullTimer -= DELTA_TIME;
         } else {
-            field_0x3478 += mpHIO->mWolf.mWlChain.m.mFallSpeed;
+            field_0x3478 += mpHIO->mWolf.mWlChain.m.mFallSpeed * DELTA_TIME;
             if (field_0x3478 > chain->getSwitchOffset()) {
                 chain->onNowSwitchFlg();
                 mProcVar4.field_0x3010 = 1;
@@ -8910,30 +8976,32 @@ int daAlink_c::procWolfChainWait() {
             }
         }
     } else {
-        mProcVar0.field_0x3008--;
-        if (mProcVar0.field_0x3008 < 0) {
+        mWolfChainPullTimer -= DELTA_TIME;
+        if (mWolfChainPullTimer < 0.0f) {
             field_0x3478 = chain->getDownOffset();
         } else {
             field_0x3478 = (chain->getSwitchOffset() + chain->getLastOffset() * 0.5f) +
-                           (mProcVar0.field_0x3008 * 0.5f * 0.05f + 0.5f) * chain->getLastOffset() *
-                               cM_scos(mProcVar0.field_0x3008 * 0x3000);
-            if (mProcVar0.field_0x3008 == 0) {
-                chain->onEndFlg();
-            }
+                           (mWolfChainPullTimer * 0.5f * 0.05f + 0.5f) * chain->getLastOffset() *
+                               cM_scos((s16)(int)(mWolfChainPullTimer * 0x3000));
+        }
+        if (mWolfChainPullTimer <= 0.0f && mWolfChainPullTimer + DELTA_TIME > 0.0f) {
+            chain->onEndFlg();
         }
     }
 
     cXyz vec1 = current.pos - chain->getRoofPos();
     if (checkInputOnR()) {
-        vec1.x += mStickValue * cM_ssin(mMoveAngle);
-        vec1.z += mStickValue * cM_scos(mMoveAngle);
+        vec1.x += mStickValue * cM_ssin(mMoveAngle) * DELTA_TIME;
+        vec1.z += mStickValue * cM_scos(mMoveAngle) * DELTA_TIME;
     }
 
-    vec1.y -= 15.0f;
-    vec1 += field_0x37c8;
+    vec1.y -= 15.0f * DELTA_TIME;
+    vec1 += field_0x37c8 * DELTA_TIME;
     vec1.normalizeZP();
     current.pos = chain->getRoofPos() + vec1 * (field_0x3478 + chain->getInitOutLength());
-    field_0x37c8 = (current.pos - field_0x3798) * 0.95f;
+    if (DELTA_TIME > 0.0f) {
+        field_0x37c8 = (current.pos - field_0x3798) * (powf(0.95f, DELTA_TIME) / DELTA_TIME);
+    }
 
     mDoMtx_stack_c::YrotS(-shape_angle.y);
     mDoMtx_stack_c::multVec(&vec1, &vec1);
@@ -9441,7 +9509,7 @@ int daAlink_c::procWolfGetSmell() {
             if (field_0x3198 == 0xBBC) {
                 setSmellSave();
             }
-        } else if (mProcVar0.field_0x3008 != 0) {
+        } else if (mProcVar0.field_0x3008 != 0 && mFrameStep) {
             mProcVar0.field_0x3008--;
         }
     } else if (checkAnmEnd(mUnderFrameCtrl)) {

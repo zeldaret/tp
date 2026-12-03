@@ -60,7 +60,7 @@ private:
     /* 0x5AE */ u8 mInitMove;
     /* 0x5B0 */ f32 mMoveTarget;
     /* 0x5B4 */ f32 mMoveValue;
-    /* 0x5B8 */ u8 mCloseWaitTime;
+    /* 0x5B8 */ f32 mCloseWaitTime;
 };
 
 STATIC_ASSERT(sizeof(daLv4PoGate_c) == 0x5BC);

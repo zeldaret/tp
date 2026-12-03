@@ -71,6 +71,7 @@ private:
     /* 0x1768 */ f32 mScale;
     /* 0x176c */ f32 mSegmentLength;
     /* 0x1770 */ u8 mFlag;
+    f32 mRopeStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjLndRope_c) == 0x1774);

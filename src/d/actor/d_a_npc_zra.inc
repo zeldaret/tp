@@ -1504,7 +1504,7 @@ BOOL daNpc_zrA_c::ECut_carryWaterfall(int i_staffID) {
         break;
 
     case 30:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = true;
         }
         calcWaitSwim(false);
@@ -1575,7 +1575,7 @@ BOOL daNpc_zrA_c::ECut_carryWaterfallSkip(int i_staffID) {
         break;
 
     case 10:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = true;
         }
         calcWaitSwim(false);
@@ -2852,7 +2852,7 @@ BOOL daNpc_zrA_c::ECut_thanksBlast(int i_staffID) {
             current.pos.y = water_y - mpHIO->m.mMinDepth;
         }
         calcCanoeMove(true);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = true;
         }
         break;
@@ -3166,7 +3166,7 @@ BOOL daNpc_zrA_c::ECut_resultAnnounce(int i_staffID) {
             current.pos.y = water_y - mpHIO->m.mMinDepth;
         }
         calcCanoeMove(true);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             ret = true;
         }
         break;

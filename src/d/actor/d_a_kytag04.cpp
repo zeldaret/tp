@@ -61,10 +61,9 @@ static int daKytag04_Draw(kytag04_class* i_this) {
             }
 
             if (i_this->field_0x5cc != 0 && i_this->field_0x5cc < 20) {
-                f32 delta = drawDelta();
-                i_this->field_0x5cc += delta;
+                i_this->field_0x5cc += DELTA_TIME;
 
-                if (i_this->field_0x5cc >= 15 && i_this->field_0x5cc - delta < 15) {
+                if (passedThisTick(i_this->field_0x5cc, 15.0f)) {
                     if (i_this->field_0x5a8 == NULL) {
                         i_this->field_0x5a8 = dComIfGp_particle_set(0x84A6, &sp68, NULL, &sp5C);
                     }

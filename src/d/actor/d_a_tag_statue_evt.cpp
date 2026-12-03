@@ -335,7 +335,7 @@ int daTagStatue_c::demoProc() {
                 if (!timer_p) {
                     mTimer = 1;
                 } else {
-                    mTimer = *timer_p;
+                    mTimer = (u8)*timer_p;
                 }
 
                 break;

@@ -19,7 +19,7 @@ static const cull_box l_cull_box = {
 void daObjSZbridge_c::rideActor(fopAc_ac_c* i_actor) {
     cXyz pos = i_actor->current.pos;
     pos.y = mWaterY;
-    if ((!cM3d_IsZero(i_actor->speed.getSquareMag()) && cM_rndF(1.0f) < 0.3f * DELTA_TIME) || field_0x620 == 0) {
+    if ((!cM3d_IsZero(i_actor->speed.getSquareMag()) && cM_rndF(1.0f) < tickChance(0.3f)) || field_0x620 == 0) {
         fopAcM_effHamonSet(&field_0x618[0], &pos, 7.0f, 0.04f);
         speed.y -= 0.25f * DELTA_TIME;
     }

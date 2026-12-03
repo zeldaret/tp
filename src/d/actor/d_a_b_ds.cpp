@@ -710,7 +710,7 @@ void daB_DS_c::mClearTrap(bool i_delete) {
 void daB_DS_c::mCreateTrap(bool param_0) {
     daPy_py_c* pla = daPy_getPlayerActorClass();
     if (mBossPhase == 0) {
-        if (cLib_calcTimer(&mBirthTrapTimerF) != 0 || mPedestalFallTimer != 0 ||
+        if ((mBirthTrapTimerF = countDown(mBirthTrapTimerF)) != 0 || mPedestalFallTimer != 0 ||
             mSandFallTimer != 0 || mAction == ACT_DAMAGE || mAction == ACT_OPENING_DEMO)
         {
             mClearTrap(true);
@@ -893,7 +893,7 @@ void daB_DS_c::damage_check() {
         return;
     }
 
-    if (cLib_calcTimer(&mDamageTimer) != 0) {
+    if ((mDamageTimer = countDown(mDamageTimer)) != 0) {
         return;
     }
 
@@ -1268,7 +1268,7 @@ void daB_DS_c::executeOpeningDemo() {
     case 2: {
         f32 calc_center = cLib_addCalcPos(&mCameraCenter, mOpCenterDt[1], 0.3f, 2.0f, 1.0f);
         f32 calc_eye = cLib_addCalcPos(&mCameraEye, mOpEyeDt[1], 0.3f, 2.0f, 1.0f);
-        if (calc_center > 2.0f || calc_eye > 2.0f || cLib_calcTimer(&mModeTimer) != 0) {
+        if (calc_center > 2.0f || calc_eye > 2.0f || (mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1305,7 +1305,7 @@ void daB_DS_c::executeOpeningDemo() {
         mMode++;
         // fallthrough
     case 12:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             cLib_addCalcPos(&mCameraCenter, mOpCenterDt[2], 0.3f, 4.0f, 2.0f);
             cLib_addCalcPos(&mCameraEye, mOpEyeDt[2], 0.3f, 4.0f, 2.0f);
             break;
@@ -1317,7 +1317,7 @@ void daB_DS_c::executeOpeningDemo() {
     case 13:
         mCameraCenter.set(mOpCenterDt[3]);
         mCameraEye.set(mOpEyeDt[3]);
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1345,7 +1345,7 @@ void daB_DS_c::executeOpeningDemo() {
         cLib_addCalc2(&mZantScale.x, 1.0f, 0.7f, 0.1f);
         cLib_addCalc2(&mZantScale.y, 1.0f, 0.7f, 0.7f);
         cLib_addCalc2(&mZantScale.z, 1.0f, 0.7f, 0.1f);
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1355,13 +1355,13 @@ void daB_DS_c::executeOpeningDemo() {
         mMode++;
         // fallthrough
     case 15:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 86) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 86.0f)) {
                 Z2GetAudioMgr()->bgmStreamPrepare(0x2000047);
                 Z2GetAudioMgr()->bgmStreamPlay();
             }
 
-            if (mModeTimer == 1) {
+            if (reachedThisTick(mModeTimer, 1.0f)) {
                 setYoMessage(0x1F41);
             }
         } else if (doYoMessage()) {
@@ -1383,8 +1383,8 @@ void daB_DS_c::executeOpeningDemo() {
         mMode++;
         // fallthrough
     case 18:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 1) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 1.0f)) {
                 setYoMessage(0x1F43);
             }
         } else {
@@ -1451,7 +1451,7 @@ void daB_DS_c::executeOpeningDemo() {
     case 23:
         cLib_addCalcPos(&mCameraCenter, mOpCenterDt[7], 0.7f, 30.0f, 20.0f);
         cLib_addCalcPos(&mCameraEye, mOpEyeDt[7], 0.7f, 30.0f, 20.0f);
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1512,8 +1512,8 @@ void daB_DS_c::executeOpeningDemo() {
             mPlayPatternAnm = true;
         }
 
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 30) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 30.0f)) {
                 mPlayPatternAnm = false;
             }
             break;
@@ -1568,7 +1568,7 @@ void daB_DS_c::executeOpeningDemo() {
         mMode++;
         // fallthrough
     case 33:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1580,7 +1580,7 @@ void daB_DS_c::executeOpeningDemo() {
     case 40:
         mCameraCenter.set(mOpCenterBodyDt[0]);
         mCameraEye.set(mOpEyeBodyDt[0]);
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -1589,7 +1589,7 @@ void daB_DS_c::executeOpeningDemo() {
         mMode++;
         // fallthrough
     case 41:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
         mMode++;
@@ -1753,7 +1753,7 @@ bool daB_DS_c::mHandBreathChk() {
         }
     }
 
-    if (cLib_calcTimer(&mModeTimer) == 0 &&
+    if ((mModeTimer = countDown(mModeTimer)) == 0 &&
         fopAcM_searchPlayerDistance(this) > l_HIO.mBreathRange)
     {
         if ((s16)(shape_angle.y - fopAcM_searchPlayerAngleY(this)) < 0x2000) {
@@ -1780,9 +1780,9 @@ void daB_DS_c::executeWait() {
             mModeTimer = (int)cM_rndF(60.0f) + 120;
 
             if (mBackboneLevel == 1) {
-                mModeTimer = FAST_DIV(mModeTimer, 2);
+                mModeTimer = FAST_DIV((int)mModeTimer, 2);
             } else if (mBackboneLevel == 2) {
-                mModeTimer = FAST_DIV(mModeTimer, 4);
+                mModeTimer = FAST_DIV((int)mModeTimer, 4);
             }
         }
 
@@ -1995,7 +1995,7 @@ void daB_DS_c::executeDamage() {
         mMode++;
         break;
     case 1:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2014,7 +2014,7 @@ void daB_DS_c::executeDamage() {
         }
         break;
     case 2:
-        if (cLib_calcTimer(&mModeTimer) == 1 &&
+        if (reachedThisTick((mModeTimer = countDown(mModeTimer)), 1.0f) &&
             (mAnmID == ANM_DAMAGE_A_WAIT || mAnmID == ANM_DAMAGE_B_WAIT))
         {
             setBck(Ds_damage_id[mBrokenBone], 0, 3.0f, 1.0f);
@@ -2078,7 +2078,7 @@ void daB_DS_c::executeDamage() {
             }
         }
 
-        mBackboneCrackAlpha[mBrokenBone] -= 12.75f;
+        mBackboneCrackAlpha[mBrokenBone] -= 12.75f * DELTA_TIME;
         if (mBackboneCrackAlpha[mBrokenBone] < 0.0f) {
             mBackboneCrackAlpha[mBrokenBone] = 0.0f;
         }
@@ -2095,7 +2095,7 @@ void daB_DS_c::executeDamage() {
     case 3:
         damageDownCheck();
         mIsDemo = false;
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2144,13 +2144,13 @@ void daB_DS_c::executeDamage() {
         }
         break;
     case 10:
-        mBackboneCrackAlpha[mBackboneLevel] -= 12.75f;
+        mBackboneCrackAlpha[mBackboneLevel] -= 12.75f * DELTA_TIME;
         if (mBackboneCrackAlpha[mBackboneLevel] < 0.0f) {
             mBackboneCrackAlpha[mBackboneLevel] = 0.0f;
         }
         damageHitCamera();
 
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             if (!mBackboneCrackAlpha[mBackboneLevel]) {
                 if (bitSw != 0xff) {
                     fopAcM_offSwitch(this, bitSw);
@@ -2242,8 +2242,8 @@ void daB_DS_c::executeDamage() {
         mMode = 20;
         // fallthrough
     case 20:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 1) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 1.0f)) {
                 mSoundPos = current.pos;
                 mSound.startCreatureSound(Z2SE_EN_DS_EYE_OFF, 0, -1);
             }
@@ -2260,7 +2260,7 @@ void daB_DS_c::executeDamage() {
         mMode++;
         // fallthrough
     case 21:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2273,7 +2273,7 @@ void daB_DS_c::executeDamage() {
         mMode++;
         // fallthrough
     case 22:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2317,7 +2317,7 @@ void daB_DS_c::executeDamage() {
         mMode = 102;
         // fallthrough
     case 102:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2368,7 +2368,7 @@ void daB_DS_c::executeEtcDamage() {
         break;
     case 3:
     case 4:
-        if ((int)mpMorf->getFrame() == smokeSet_dt[mBackboneLevel]) {
+        if (passedThisTick(mpMorf->getFrame(), smokeSet_dt[mBackboneLevel])) {
             if (mMode == 4) {
                 hand_smokeSet(1);
             } else {
@@ -2402,9 +2402,9 @@ void daB_DS_c::breath_smokeSet() {
     Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_DS_FIRE_CLMN, &mHeadPos, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                   0);
 
-    mBreathTimeCount++;
-    mBreathTimeCount &= 3;
-    if (mBreathTimeCount == 0) {
+    mBreathTimeCount += DELTA_TIME;
+    if (mBreathTimeCount >= 4.0f) {
+        mBreathTimeCount -= 4.0f;
         cXyz vec = mMouthPos - mBulletPos;
         csXyz bullet_angle;
         bullet_angle.x = -vec.atan2sY_XZ();
@@ -2455,7 +2455,7 @@ void daB_DS_c::executeBreathAttack() {
             setBck(Ds_breath_id[mBackboneLevel * 3 + 2], 0, 3.0f, 1.0f);
             mColBlend = 0.0f;
             mMode = 3;
-        } else if (cLib_calcTimer(&mModeTimer) != 0) {
+        } else if ((mModeTimer = countDown(mModeTimer)) != 0) {
             cLib_addCalcAngleS2(&mBh2AttackAngleF, 5000, 10, 0x100);
             cLib_addCalc(&mColBlend, 1.0f, 0.02f, 0.02f, 0.04f);
             dKy_custom_colset(1, 5, mColBlend);
@@ -2527,7 +2527,9 @@ void daB_DS_c::executeBreathSearch() {
         if ((int)mpMorf->getFrame() >= 177 && (int)mpMorf->getFrame() <= 195) {
             mHandAtRCyl.OnAtSetBit();
             mHandAtLCyl.OnAtSetBit();
-            hand_smokeSet(0);
+            if (crossedEvery(mpMorf->getFrame(), 1.0f)) {
+                hand_smokeSet(0);
+            }
         } else {
             mHandAtLCyl.OffAtSetBit();
             mHandAtRCyl.OffAtSetBit();
@@ -2615,7 +2617,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         // fallthrough
     case 4:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2637,7 +2639,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         // fallthrough
     case 6:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2646,7 +2648,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         // fallthrough
     case 7:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2716,7 +2718,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         current.angle.x = vec.atan2sY_XZ();
         cLib_addCalcAngleS2(&shape_angle.x, current.angle.x, 20, 0x200);
 
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2737,7 +2739,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         current.angle.x = vec.atan2sY_XZ();
         cLib_addCalcAngleS2(&shape_angle.x, current.angle.x, 20, 0x200);
 
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2747,7 +2749,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         break;
     case 12:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2756,7 +2758,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         // fallthrough
     case 13:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2769,7 +2771,7 @@ void daB_DS_c::executeBattle2OpeningDemo() {
         mMode++;
         // fallthrough
     case 14:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -2800,8 +2802,8 @@ void daB_DS_c::executeBattle2OpeningDemo() {
     case 16:
         cLib_addCalc0(&speedF, 0.7f, 10.0f);
 
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 20) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 20.0f)) {
                 center.set(644.0f, -1495.0f, 2194.0f);
                 eye.set(968.0f, -1421.0f, 2169.0f);
                 camera->mCamera.Reset(center, eye);
@@ -2855,10 +2857,10 @@ void daB_DS_c::mFlyBMove(f32 param_0) {
 
 void daB_DS_c::mFuwafuwaSet(bool param_0) {
     if (fabsf(current.pos.y - mSandPos.y) < 20.0f) {
-        field_0x82c += 2.0f;
-        cLib_addCalc2(&field_0x790.y, cM_ssin(field_0x82c * 1000.0f) * 50.0f, 0.8f, 10.0f);
-        cLib_addCalc2(&field_0x790.x, cM_ssin(field_0x82c * 500.0f) * 50.0f, 0.5f, field_0x804);
-        cLib_addCalc2(&field_0x790.z, cM_scos(field_0x82c * 500.0f) * 50.0f, 0.5f, field_0x804);
+        field_0x82c += 2.0f * DELTA_TIME;
+        cLib_addCalc2(&field_0x790.y, cM_ssin((int)(field_0x82c * 1000.0f)) * 50.0f, 0.8f, 10.0f);
+        cLib_addCalc2(&field_0x790.x, cM_ssin((int)(field_0x82c * 500.0f)) * 50.0f, 0.5f, field_0x804);
+        cLib_addCalc2(&field_0x790.z, cM_scos((int)(field_0x82c * 500.0f)) * 50.0f, 0.5f, field_0x804);
         cLib_addCalc2(&field_0x804, 4.0f, 0.8f, 0.3f);
     }
 
@@ -2881,7 +2883,7 @@ void daB_DS_c::mFuwafuwaSet(bool param_0) {
                 (daPy_getPlayerActorClass()->getSpinnerActor() != NULL &&
                  !daPy_getPlayerActorClass()->getSpinnerActor()->checkGroundHit()))
             {
-                cLib_calcTimer(&mOutTimer);
+                mOutTimer = countDown(mOutTimer);
 
                 if (pla->current.pos.y < l_HIO.mP2AttackHeight && mOutTimer != 0) {
                     mBh2AttackAngleF = 0x4800;
@@ -3049,7 +3051,7 @@ bool daB_DS_c::mBattle2MoveFSet() {
             ret = true;
         }
 
-        if (cLib_calcTimer(&mBirthTrapTimerF) == 0) {
+        if ((mBirthTrapTimerF = countDown(mBirthTrapTimerF)) == 0) {
             if (mTrapID[6] != 0) {
                 mBirthTrapTimerF = l_HIO.mP2TrapCreateWaitTime2;
             } else {
@@ -3062,7 +3064,7 @@ bool daB_DS_c::mBattle2MoveFSet() {
 
     if (WREG_S(1)) {
         OS_REPORT("ato.abs() %f\n", ato.abs());
-        OS_REPORT("mBirthTrapTimerF %d\n", mBirthTrapTimerF);
+        OS_REPORT("mBirthTrapTimerF %d\n", (int)mBirthTrapTimerF);
         OS_REPORT("spdF %f\n", spdF);
         OS_REPORT("pla->speedF %f\n\n", pla->getSpeedF());
     }
@@ -3104,7 +3106,7 @@ void daB_DS_c::executeBattle2FMove() {
     case 2:
         vec = pla->current.pos - home.pos;
         vec.y = 0.0f;
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             if (mModeTimer > 5) {
                 if (vec.abs() < 2000.0f) {
                     mModeTimer = 5;
@@ -3187,7 +3189,7 @@ void daB_DS_c::executeBattle2FMove() {
         break;
     }
 
-    if (cLib_calcTimer(&field_0x6a8) == 1 && mParticleKey2 != 0) {
+    if (reachedThisTick((field_0x6a8 = countDown(field_0x6a8)), 1.0f) && mParticleKey2 != 0) {
         JPABaseEmitter* emitter = dComIfGp_particle_getEmitter(mParticleKey2);
         if (emitter != NULL) {
             emitter->stopDrawParticle();
@@ -3414,7 +3416,7 @@ void daB_DS_c::executeBattle2Damage() {
         mMode++;
         // fallthrough
     case 3:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -3437,7 +3439,7 @@ void daB_DS_c::executeBattle2Damage() {
         mWeakSph.SetR(140.0f);
         dComIfG_Ccsp()->Set(&mWeakSph);
 
-        if (cLib_calcTimer(&mP2FallTimer) != 0) {
+        if ((mP2FallTimer = countDown(mP2FallTimer)) != 0) {
             mParticleKey1 =
                 dComIfGp_particle_set(mParticleKey1, 0x8bf5, &current.pos, &shape_angle, NULL);
             emitter = dComIfGp_particle_getEmitter(mParticleKey1);
@@ -3523,7 +3525,7 @@ void daB_DS_c::executeBattle2Damage() {
             return;
         }
 
-        if ((mP2FallTimer & 32) == 0) {
+        if (((int)mP2FallTimer & 32) == 0) {
             cLib_addCalc0(&mEyeColorAlpha, 0.8f, 10.0f);
         } else {
             cLib_addCalc2(&mEyeColorAlpha, 255.0f, 0.8f, 10.0f);
@@ -3532,25 +3534,25 @@ void daB_DS_c::executeBattle2Damage() {
 }
 
 bool daB_DS_c::mDeadMove() {
-    mTimerCount++;
+    mTimerCount += DELTA_TIME;
     cXyz vec1;
     cXyz vec2 = home.pos - (current.pos + field_0x790);
     vec2.y = 0.0f;
 
     if (mTimerCount < 80) {
         if (mAttackingHand != 0) {
-            shape_angle.z -= 0x80;
+            shape_angle.z -= (s16)(0x80 * DELTA_TIME);
         } else {
-            shape_angle.z += 0x80;
+            shape_angle.z += (s16)(0x80 * DELTA_TIME);
         }
 
-        field_0x83c++;
-        cLib_addCalc2(&field_0x790.x, cM_ssin(field_0x83c * -300.0f) * 1000.0f, 0.8f, 50.0f);
-        cLib_addCalc2(&field_0x790.z, cM_scos(field_0x83c * -100.0f) * -200.0f, 0.8f, 50.0f);
+        field_0x83c += DELTA_TIME;
+        cLib_addCalc2(&field_0x790.x, cM_ssin((int)(field_0x83c * -300.0f)) * 1000.0f, 0.8f, 50.0f);
+        cLib_addCalc2(&field_0x790.z, cM_scos((int)(field_0x83c * -100.0f)) * -200.0f, 0.8f, 50.0f);
 
         vec2 = home.pos - (current.pos + field_0x790);
         vec2.y = (home.pos.y + 8000.0f) - current.pos.y;
-        if (mTimerCount == 1) {
+        if (passedThisTick(mTimerCount, 1.0f)) {
             current.angle.y = vec2.atan2sX_Z();
             speedF = 40.0f;
         }
@@ -3571,13 +3573,13 @@ bool daB_DS_c::mDeadMove() {
             setBck(ANM_HEAD_DAMAGE, 0, 3.0f, 1.0f);
         }
 
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             field_0x861 = true;
             if (mAttackingHand != 0) {
-                shape_angle.z -= 0x80;
+                shape_angle.z -= (s16)(0x80 * DELTA_TIME);
                 cLib_addCalc2(&speedF, 20.0f, 0.8f, 3.0f);
             } else {
-                shape_angle.z += 0x80;
+                shape_angle.z += (s16)(0x80 * DELTA_TIME);
                 cLib_addCalc2(&speedF, 17.0f, 0.8f, 3.0f);
             }
 
@@ -3686,7 +3688,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode = 1;
         // fallthrough
     case 1:
-        shape_angle.z += 0x100;
+        shape_angle.z += (s16)(0x100 * DELTA_TIME);
         if (current.pos.y < 1700.0f) {
             mCameraCenter = current.pos;
             ato = current.pos;
@@ -3823,7 +3825,7 @@ void daB_DS_c::executeBattle2Dead() {
 
         cLib_addCalcAngleS2(&shape_angle.y, current.angle.y, 20, 0x100);
         cLib_addCalcAngleS2(&shape_angle.x, current.angle.x, 20, 0x100);
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             mMode++;
         }
         break;
@@ -3876,7 +3878,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode++;
         break;
     case 16:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -3902,7 +3904,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode++;
         // fallthrough
     case 17:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -3949,7 +3951,7 @@ void daB_DS_c::executeBattle2Dead() {
     case 20:
         ato.set(0.0f, 1800.0f, -1140.0f);
         daPy_getPlayerActorClass()->changeDemoPos0(&ato);
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -3958,7 +3960,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode++;
         // fallthrough
     case 21:
-        shape_angle.z += 0x2000;
+        shape_angle.z += (s16)(0x2000 * DELTA_TIME);
         cLib_addCalcAngleS2(&current.angle.x, 0x4000, 100, 200);
 
         mDoMtx_YrotS(*calc_mtx, current.angle.y);
@@ -3982,7 +3984,12 @@ void daB_DS_c::executeBattle2Dead() {
         break;
     case 22:
         if ((s16)shape_angle.z != 0) {
-            shape_angle.z += 0x2000;
+            int spinStep = (int)(0x2000 * DELTA_TIME);
+            if ((u16)(-shape_angle.z) <= spinStep) {
+                shape_angle.z = 0;
+            } else {
+                shape_angle.z += spinStep;
+            }
         }
 
         cLib_addCalc2(&speedF, 9.0f, 0.1f, 0.3f);
@@ -4007,7 +4014,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode++;
         // fallthrough
     case 23:
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             mpSwordBrkAnm->init(mpSwordMorf->getModel()->getModelData(),
                                 static_cast<J3DAnmTevRegKey*>(dComIfG_getObjectRes("B_DS", 80)), 1,
                                 1, 1.0f, 0, -1);
@@ -4031,8 +4038,8 @@ void daB_DS_c::executeBattle2Dead() {
         }
         break;
     case 25:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
-            if (mModeTimer == 70) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
+            if (reachedThisTick(mModeTimer, 70.0f)) {
                 item_scale.set(1.0f, 1.0f, 1.0f);
                 ato = current.pos;
                 ato.x += 85.0f;
@@ -4053,7 +4060,7 @@ void daB_DS_c::executeBattle2Dead() {
         mMode++;
         // fallthrough
     case 26:
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -4066,7 +4073,7 @@ void daB_DS_c::executeBattle2Dead() {
         mCameraEye.set(-340.0f, 2075.0f, -4505.0f);
         mCameraFovy = 56.0f;
 
-        if (cLib_calcTimer(&mModeTimer) != 0) {
+        if ((mModeTimer = countDown(mModeTimer)) != 0) {
             break;
         }
 
@@ -4079,7 +4086,7 @@ void daB_DS_c::executeBattle2Dead() {
         mCameraEye.set(535.0f, 1725.0f, -3515.0f);
         mCameraFovy = 59.0f;
 
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             camera->mCamera.Start();
             camera->mCamera.SetTrimSize(0);
             dComIfGp_event_reset();
@@ -4161,10 +4168,10 @@ void daB_DS_c::executeBullet() {
                 sp38.z = mBulletDistance;
                 MtxPosition(&sp38, &sp44);
                 current.pos = sp44 + parent->mMouthPos;
-                mBulletDistance += 100.0f;
+                mBulletDistance += 100.0f * DELTA_TIME;
             }
 
-            mBulletRadius += 10.0f;
+            mBulletRadius += 10.0f * DELTA_TIME;
             if (mBulletRadius > 240.0f) {
                 mBulletRadius = 240.0f;
             }
@@ -4185,7 +4192,7 @@ void daB_DS_c::executeBullet() {
         sp38.z = speedF;
         MtxPosition(&sp38, &speed);
 
-        if (cLib_calcTimer(&mModeTimer) == 0) {
+        if ((mModeTimer = countDown(mModeTimer)) == 0) {
             fopAcM_delete(this);
         }
         break;
@@ -4460,7 +4467,7 @@ void daB_DS_c::action() {
                                       -1.0f, 0);
     }
 
-    if (cLib_calcTimer(&mHintTimer1) != 0 && mHintTimer1 == 1) {
+    if ((mHintTimer1 = countDown(mHintTimer1)) != 0 && reachedThisTick(mHintTimer1, 1.0f)) {
         dComIfGs_onOneZoneSwitch(5, fopAcM_GetRoomNo(this));
     }
 
@@ -4473,14 +4480,14 @@ void daB_DS_c::action() {
     mCreateTrap(false);
 
     if (mAction != ACT_OPENING_DEMO && !dComIfGs_isZoneSwitch(8, fopAcM_GetRoomNo(this)) &&
-        cLib_calcTimer(&mPedestalFallTimer) == 0)
+        (mPedestalFallTimer = countDown(mPedestalFallTimer)) == 0)
     {
         dComIfGs_onZoneSwitch(8, fopAcM_GetRoomNo(this));
         mSandFallTimer = l_HIO.mSandFallWaitTime;
     }
 
     if (arg0 == TYPE_BATTLE_1 && dComIfGs_isZoneSwitch(8, fopAcM_GetRoomNo(this))) {
-        cLib_calcTimer(&mSandFallTimer);
+        mSandFallTimer = countDown(mSandFallTimer);
         if (mSandFallTimer >= 1 && mSandFallTimer <= 3 && bitSw != 0xff) {
             fopAcM_onSwitch(this, bitSw);
             mSandFallTimer = 0;
@@ -4582,7 +4589,7 @@ void daB_DS_c::mtx_set() {
     mDoMtx_stack_c::multVec(&vec, &mBulletPos);
 
     mDoMtx_stack_c::copy(model->getAnmMtx(DS_JNT_HEAD));
-    if (mAction == ACT_OPENING_DEMO || cLib_calcTimer(&mSwordTimer) != 0) {
+    if (mAction == ACT_OPENING_DEMO || (mSwordTimer = countDown(mSwordTimer)) != 0) {
         vec.set(594.0f, -196.0f, 0.0f);
     } else {
         vec.set(584.0f, -136.0f, 0.0f);
@@ -4776,7 +4783,7 @@ void daB_DS_c::mBattle2Action() {
         break;
     }
 
-    if (cLib_calcTimer(&mHintTimer2) != 0 && mHintTimer2 == 1) {
+    if ((mHintTimer2 = countDown(mHintTimer2)) != 0 && reachedThisTick(mHintTimer2, 1.0f)) {
         dComIfGs_onOneZoneSwitch(7, fopAcM_GetRoomNo(this));
     }
 
@@ -4809,7 +4816,7 @@ void daB_DS_c::mBattle2Action() {
 }
 
 void daB_DS_c::mBattle2_spinner_damage_check() {
-    if (cLib_calcTimer(&mDamageTimer) != 0 || mAnmID == ANM_HEAD_RETURN ||
+    if ((mDamageTimer = countDown(mDamageTimer)) != 0 || mAnmID == ANM_HEAD_RETURN ||
         mAction == ACT_B2_DAMAGE || mAction == ACT_B2_DEAD || health < 1)
     {
         return;
@@ -4873,7 +4880,7 @@ bool daB_DS_c::mBattle2_damage_check() {
         return false;
     }
 
-    if (cLib_calcTimer(&mDamageTimer) != 0) {
+    if ((mDamageTimer = countDown(mDamageTimer)) != 0) {
         return false;
     }
 
@@ -5092,7 +5099,7 @@ void daB_DS_c::mBattle2_cc_set() {
     cXyz delta_pos;
     cXyz hit_pos;
 
-    cLib_calcTimer(&mHitTimer);
+    mHitTimer = countDown(mHitTimer);
 
     for (int i = 0; i < 5; i++) {
         center_base.set(head2_cc_dt[i]);

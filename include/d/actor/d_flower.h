@@ -21,7 +21,7 @@ public:
     /* 0x00 */ u8 m_state;
     /* 0x01 */ s8 field_0x01;
     /* 0x02 */ s8 m_tableNo;
-    /* 0x03 */ u8 field_0x03;
+    /* 0x03 */ f32 field_0x03;
     /* 0x04 */ s16 field_0x04;
     /* 0x08 */ cXyz m_pos;
     /* 0x14 */ Mtx m_modelMtx;

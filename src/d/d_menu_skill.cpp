@@ -326,13 +326,13 @@ void dMenu_Skill_c::read_open_init() {
 void dMenu_Skill_c::read_open_move() {
     s16 openSkillDescFrame =
         g_drawHIO.mSkillListScreen.mOpenFrame[dMeter_drawSkillHIO_c::SKILL_DESC];
-    mProcFrame++;
+    mProcFrame += DELTA_TIME;
     if (mProcFrame >= openSkillDescFrame) {
         mProcess = PROC_OPEN_MOVE;
         mpTextParent->setAlphaRate(1.0f);
         mpBlackTex->setAlpha(g_drawHIO.mSkillListScreen.mWindowBGalpha);
     } else {
-        f32 alphaRate = (f32)mProcFrame / (f32)openSkillDescFrame;
+        f32 alphaRate = mProcFrame / (f32)openSkillDescFrame;
         mpTextParent->setAlphaRate(alphaRate);
         mpBlackTex->setAlpha(g_drawHIO.mSkillListScreen.mWindowBGalpha * alphaRate);
     }
@@ -366,13 +366,13 @@ void dMenu_Skill_c::read_close_init() {
 void dMenu_Skill_c::read_close_move() {
     s16 closeSkillDescFrame =
         g_drawHIO.mSkillListScreen.mCloseFrame[dMeter_drawSkillHIO_c::SKILL_DESC];
-    mProcFrame--;
+    mProcFrame -= DELTA_TIME;
     if (mProcFrame <= 0) {
         mProcess = PROC_CLOSE_MOVE;
         mpTextParent->setAlphaRate(0.0f);
         mpBlackTex->setAlpha(g_drawHIO.mSkillListScreen.mWindowBGalpha);
     } else {
-        f32 alphaRate = (f32)mProcFrame / (f32)closeSkillDescFrame;
+        f32 alphaRate = mProcFrame / (f32)closeSkillDescFrame;
         mpTextParent->setAlphaRate(alphaRate);
         mpBlackTex->setAlpha(g_drawHIO.mSkillListScreen.mWindowBGalpha * alphaRate);
     }

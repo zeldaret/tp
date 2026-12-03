@@ -128,7 +128,7 @@ int daNpc_Kn_c::teach02_shieldBashWait(void* param_0) {
             }
         }
 
-        if (!cLib_calcTimer(&field_0xdec) || checkCollisionSword()) {
+        if (!countDownTimer() || checkCollisionSword()) {
             BOOL is_lockon = FALSE;
             dAttention_c* attention_p = dComIfGp_getAttention();
             if (attention_p->LockonTruth()) {
@@ -204,7 +204,7 @@ int daNpc_Kn_c::teach02_finishWait(void* param_0) {
             }
         }
 
-        if (!cLib_calcTimer(&field_0xdec)) {
+        if (!countDownTimer()) {
             mEvtNo = 1;
             mFlowNodeNo = 0x2c1;
             mActionMode = 5;
@@ -245,7 +245,7 @@ int daNpc_Kn_c::teach02_shieldReflectWait(void* param_0) {
         } else {
             if (parentActorID == fpcM_ERROR_PROCESS_ID_e || fpcM_SearchByID(parentActorID) == NULL) {
                 if (mMotionSeqMngr.getNo() == 0x19 && mMotionSeqMngr.getStepNo() == 0) {
-                    if (mpModelMorf[0]->getFrame() >= 2.0f && mpModelMorf[0]->getFrame() < 3.0f) {
+                    if (mpModelMorf[0]->getFrame() >= 2.0f && mpModelMorf[0]->getFrame() < 2.0f + DELTA_TIME) {
                         cXyz sp20(150.0f, 0.0f, 0.0f);
                         mDoMtx_stack_c::copy(mpModelMorf[0]->getModel()->getAnmMtx(0xD));
                         mDoMtx_stack_c::multVec(&sp20, &sp20);
@@ -258,7 +258,7 @@ int daNpc_Kn_c::teach02_shieldReflectWait(void* param_0) {
             } else {
                 fopAc_ac_c* parent_p;
                 if (fopAcM_SearchByID(parentActorID, &parent_p) && parent_p != NULL && fopAcM_GetName(parent_p) == fpcNm_KN_BULLET_e && ((daObjKnBullet_c*)parent_p)->getActionMode() == 0) {
-                    if (mpModelMorf[0]->getFrame() >= 34.0f && mpModelMorf[0]->getFrame() < 35.0f) {
+                    if (mpModelMorf[0]->getFrame() >= 34.0f && mpModelMorf[0]->getFrame() < 34.0f + DELTA_TIME) {
                         ((daObjKnBullet_c*)parent_p)->setActionMode(1);
                         parent_p->current.angle.y = mCurAngle.y;
                         parent_p->shape_angle.y = mCurAngle.y;
@@ -364,7 +364,7 @@ int daNpc_Kn_c::ECut_secondSkillExplain(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
         }
         break;
@@ -483,7 +483,7 @@ int daNpc_Kn_c::ECut_reflectExplain(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             mTargetPos = current.pos;
             field_0x15bc = 0;
             speedF = 0.0f;
@@ -582,7 +582,7 @@ int daNpc_Kn_c::ECut_secondSkillGet(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             mTargetPos = current.pos;
             field_0x15bc = 0;
             speedF = 0.0f;

@@ -2628,7 +2628,7 @@ static void action(e_mf_class* i_this) {
     fVar1 *= fVar1;
 
     for (int i = 0; i < 4; i++) {
-        i_this->field_0x7ee[i].x = fVar1 * (cM_ssin((int)(i_this->field_0x6ac * 5000) + i * -15000) * 5.0f);
+        i_this->field_0x7ee[i].x = fVar1 * (cM_ssin((int)((f64)i_this->field_0x6ac * 5000) + i * -15000) * 5.0f);
         i_this->field_0x7ee[i].y = fVar1 * (cM_ssin((int)(i_this->field_0x6ac * 0x12C0) + i * -13000) * 5.0f);
     }
 
@@ -2735,45 +2735,52 @@ static void action(e_mf_class* i_this) {
     }
 }
 
+static bool anmFrameHit(e_mf_class* i_this, int i_frame, int i_target) {
+    if (DELTA_TIME == 1.0f) {
+        return i_frame == i_target;
+    }
+    return i_this->mpModelMorf->checkFrame(i_target);
+}
+
 static void anm_se_set(e_mf_class* i_this) {
     int frame = i_this->mpModelMorf->getFrame();
 
     if (i_this->mAnmID == ANM_ATTACK_01) {
-        if (i_this->mpModelMorf->checkFrame(35.0f)) {
+        if (anmFrameHit(i_this, frame, 35)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_TAIL, 0, -1);
-        } else if (i_this->mpModelMorf->checkFrame(28.0f)) {
+        } else if (anmFrameHit(i_this, frame, 28)) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_MF_V_TAIL, -1);
         }
     } else if (i_this->mAnmID == ANM_ATTACK_TAIL_01) {
-        if (i_this->mpModelMorf->checkFrame(18.0f)) {
+        if (anmFrameHit(i_this, frame, 18)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_KNIFE, 0, -1);
         }
     } else if (i_this->mAnmID == ANM_ATTACK_TAIL_02) {
-        if (i_this->mpModelMorf->checkFrame(10.0f)) {
+        if (anmFrameHit(i_this, frame, 10)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_KNIFE2_A, 0, -1);
         }
 
-        if (i_this->mpModelMorf->checkFrame(24.0f)) {
+        if (anmFrameHit(i_this, frame, 24)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_KNIFE2_B, 0, -1);
         }
     } else if (i_this->mAnmID == ANM_WALK) {
-        if (i_this->mpModelMorf->checkFrame(3.0f)) {
+        if (anmFrameHit(i_this, frame, 3)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_FN_L, 0, -1);
-        } else if (i_this->mpModelMorf->checkFrame(18.0f)) {
+        } else if (anmFrameHit(i_this, frame, 18)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_FN_R, 0, -1);
         }
     } else if (i_this->mAnmID == ANM_RUN) {
-        if (i_this->mpModelMorf->checkFrame(10.0f)) {
+        if (anmFrameHit(i_this, frame, 10)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_FN_RUN_L, 0, -1);
-        } else if (i_this->mpModelMorf->checkFrame(4.0f)) {
+        } else if (anmFrameHit(i_this, frame, 4)) {
             i_this->mSound.startCreatureSound(Z2SE_EN_MF_FN_RUN_R, 0, -1);
             i_this->mSound.startCreatureVoice(Z2SE_EN_MF_V_BREATH, -1);
         }
     } else if (i_this->mAnmID == ANM_WAIT_03) {
-        if (i_this->mpModelMorf->checkFrame(15.0f)) {
+        if (anmFrameHit(i_this, frame, 15)) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_MF_V_SEARCH, -1);
         }
-    } else if (i_this->mAnmID == ANM_WAIT_04 && i_this->mpModelMorf->checkFrame(15.0f)) {
+    } else if (i_this->mAnmID == ANM_WAIT_04 && anmFrameHit(i_this, frame, 15)) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_MF_V_SEARCH2, -1);
     }
 }
@@ -2796,7 +2803,7 @@ static int daE_MF_Execute(e_mf_class* i_this) {
     cXyz sp2c;
     cXyz sp38;
     cXyz sp44;
-    i_this->field_0x6ac += DELTA_TIME;
+    i_this->field_0x6ac = wrapAngle(i_this->field_0x6ac + DELTA_TIME);
     for (int i = 0; i < 4; i++) {
         i_this->field_0x6c0[i] = countDown(i_this->field_0x6c0[i]);
     }
@@ -3229,7 +3236,7 @@ static cPhs_Step daE_MF_Create(fopAc_ac_c* a_this) {
         i_this->field_0xf5c.Set(tate_sph_src);
         i_this->field_0xf5c.SetStts(&i_this->mStts);
 
-        i_this->field_0x6ac = (int)cM_rndF(65535.0f) & 0xFF00;
+        i_this->field_0x6ac = (s16)((int)cM_rndF(65535.0f) & 0xFF00);
 
         if (i_this->field_0x5b6 == 0) {
             i_this->mAction = 9;

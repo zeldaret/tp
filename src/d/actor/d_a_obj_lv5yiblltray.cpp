@@ -308,6 +308,8 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
         }
     }
 
+    mBounceWait = countDown(mBounceWait);
+
     if (getType() == 0) {
         if (!fopAcM_isSwitch(this, getSwNo())) {
             mBck.setPlaySpeed(1.0f);
@@ -316,8 +318,11 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             if (current.angle.x < 0x19EB) {
                 mRotAmount += 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (s16)(mRotAmount * -0.1f);
-                current.angle.x = 0x1A4F;
+                if (mBounceWait == 0.0f) {
+                    mRotAmount = (s16)(mRotAmount * -0.1f);
+                    current.angle.x = 0x1A4F;
+                    mBounceWait = 1.0f;
+                }
 
                 if (mMode != MODE_FRONT_WAIT && mMode != MODE_FRONT_RIDE && mMode == MODE_BACK_RIDE)
                 {
@@ -337,8 +342,11 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             if (current.angle.x > -0x19EB) {
                 mRotAmount -= 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (s16)(mRotAmount * -0.1f);
-                current.angle.x = -0x1A4F;
+                if (mBounceWait == 0.0f) {
+                    mRotAmount = (s16)(mRotAmount * -0.1f);
+                    current.angle.x = -0x1A4F;
+                    mBounceWait = 1.0f;
+                }
 
                 if (mMode == MODE_FRONT_WAIT) {
                     mMode = MODE_BACK_RIDE;
@@ -357,8 +365,11 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             if (current.angle.x < 0x19EB) {
                 mRotAmount += 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (s16)(mRotAmount * -0.1f);
-                current.angle.x = 0x1A4F;
+                if (mBounceWait == 0.0f) {
+                    mRotAmount = (s16)(mRotAmount * -0.1f);
+                    current.angle.x = 0x1A4F;
+                    mBounceWait = 1.0f;
+                }
 
                 if (mMode == MODE_BACK_RIDE) {
                     fopAc_ac_c* ball =
@@ -377,8 +388,11 @@ int daObjYIblltray_c::Execute(Mtx** param_0) {
             if (current.angle.x > -0x19EB) {
                 mRotAmount -= 100.0f * DELTA_TIME;
             } else {
-                mRotAmount = (s16)(mRotAmount * -0.1f);
-                current.angle.x = -0x1A4F;
+                if (mBounceWait == 0.0f) {
+                    mRotAmount = (s16)(mRotAmount * -0.1f);
+                    current.angle.x = -0x1A4F;
+                    mBounceWait = 1.0f;
+                }
 
                 if (mMode == MODE_FRONT_WAIT) {
                     mMode = MODE_BACK_RIDE;

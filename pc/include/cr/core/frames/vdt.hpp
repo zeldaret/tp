@@ -19,6 +19,9 @@ void commit();
 void setStaleMode(int mode);
 int getStaleMode();
 
+void setPaused(bool paused);
+bool isPaused();
+
 void setForcedVDT(float dt);
 void clearForcedVDT();
 float getForcedVDT();

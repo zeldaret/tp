@@ -234,7 +234,8 @@ int daBullet_c::move(void*) {
         mMode = 1;
         break;
     case 1:
-        if (cLib_calcTimer<int>(&mLifetime) == 0) {
+        mLifetime = countDown(mLifetime);
+        if (mLifetime == 0.0f) {
             fopAcM_delete(this);
         } else if (mAcch.ChkGroundHit() || mAcch.ChkWallHit()) {
             fopAcM_delete(this);

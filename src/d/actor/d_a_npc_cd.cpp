@@ -521,7 +521,7 @@ void daNpcCd_c::setHitodamaParticle() {
     field_0x9d8.y = cM_ssin(field_0x9e4) * 4.0f;
     field_0x9d8.z = field_0x9d8.x * -cM_ssin(shape_angle.y);
     field_0x9d8.x = field_0x9d8.x * cM_scos(shape_angle.y);
-    field_0x9e6 += 0x400;
+    field_0x9e6 += (s16)(0x400 * DELTA_TIME);
 
     cXyz sp28(eyePos.x + field_0x9d8.x, eyePos.y + field_0x9d8.y, eyePos.z + field_0x9d8.z);
     for (int i = 0; i < 2; i++) {

@@ -936,6 +936,7 @@ void daNpc_GWolf_c::reset() {
     speed.setall(0.0f);
     field_0xe1c = 0;
     field_0xe1d = 0;
+    mEventWaitTimer = 0.0f;
 
     if (mType == 0 && ((l_warpAppearFlag[mParamMode] != -1 && !daNpcT_chkEvtBit(l_warpAppearFlag[mParamMode])) ||
         (l_appearTmpFlag[mParamMode] != -1 && daNpcT_chkTmpBit(l_appearTmpFlag[mParamMode])))) {
@@ -990,19 +991,19 @@ void daNpc_GWolf_c::playMotion() {
     if (mHide != true) {
         switch (mAnm) {
             case ANM_WAITSIT:
-                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 2.0f) {
+                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 1.0f + DELTA_TIME) {
                     mSound.startCreatureVoice(Z2SE_G_WLF_BREATH, -1);
                 }
                 break;
 
             case ANM_JUMPAST:
-                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 2.0f) {
+                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 1.0f + DELTA_TIME) {
                     mSound.startCreatureVoice(Z2SE_G_WLF_JUMP, -1);
                 }
                 break;
 
             case ANM_HOWLB:
-                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 2.0f) {
+                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 1.0f + DELTA_TIME) {
                     mSound.startCreatureVoice(Z2SE_G_WLF_TRANSFORM, -1);
                 }
                 break;
@@ -1270,7 +1271,7 @@ BOOL daNpc_GWolf_c::ECut_attackWarp(int i_staffId) {
                 break;
 
             case 15:
-                mEventTimer = 20;
+                mEventWaitTimer = 20;
                 dCam_getBody()->StartBlure(5000, this, mpHIO->m.blur_opacity, mpHIO->m.blur_scale);
                 break;
 
@@ -1286,6 +1287,7 @@ BOOL daNpc_GWolf_c::ECut_attackWarp(int i_staffId) {
                 speed.y = mpHIO->m.attack_spd_vertical;
                 cXyz sp5c(player->current.pos);
                 speed.y += (sp5c.y - current.pos.y) / ((sp5c - current.pos).absXZ() / speedF);
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 break;
             }
 
@@ -1319,7 +1321,8 @@ BOOL daNpc_GWolf_c::ECut_attackWarp(int i_staffId) {
             break;
 
         case 15:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            mEventWaitTimer = countDown(mEventWaitTimer);
+            if (mEventWaitTimer == 0.0f) {
                 rv = TRUE;
             }
             break;
@@ -1396,7 +1399,7 @@ BOOL daNpc_GWolf_c::ECut_attackWarpHorse(int i_staffId) {
                 break;
 
             case 15:
-                mEventTimer = 20;
+                mEventWaitTimer = 20;
                 dCam_getBody()->StartBlure(5000, this, 0.9f, 0.99f);
                 break;
 
@@ -1412,6 +1415,7 @@ BOOL daNpc_GWolf_c::ECut_attackWarpHorse(int i_staffId) {
                 speed.y = mpHIO->m.attack_spd_vertical_horse;
                 cXyz sp54(player->current.pos);
                 speed.y += (sp54.y - current.pos.y) / ((sp54 - current.pos).absXZ() / speedF);
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 break;
             }
 
@@ -1447,7 +1451,8 @@ BOOL daNpc_GWolf_c::ECut_attackWarpHorse(int i_staffId) {
 
 
         case 15:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            mEventWaitTimer = countDown(mEventWaitTimer);
+            if (mEventWaitTimer == 0.0f) {
                 rv = TRUE;
             }
             break;
@@ -1539,11 +1544,12 @@ BOOL daNpc_GWolf_c::ECut_howlingSessionA(int i_staffId) {
                 setMotion(MOT_JUMPAST, -1.0f, 0);
                 speed.y = 22.0f;
                 gravity = -2.0f;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 break;
 
             case 50:
                 setMotion(MOT_JUMPA, -1.0f, 0);
-                mEventTimer = 60;
+                mEventWaitTimer = 60;
                 speedF = 20.0f;
                 cXyz sp38(0.0f, 25.0f, 35.0f);
                 mDoMtx_stack_c::transS(current.pos);
@@ -1607,7 +1613,8 @@ BOOL daNpc_GWolf_c::ECut_howlingSessionA(int i_staffId) {
             break;
 
         case 50:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            mEventWaitTimer = countDown(mEventWaitTimer);
+            if (mEventWaitTimer == 0.0f) {
                 if (mParamMode != -1 && mParamMode != 0) {
                     daNpcT_onEvtBit(l_warpAppearFlag[mParamMode]);
                 }

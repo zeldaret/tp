@@ -198,7 +198,7 @@ void dScope_c::open_init() {
 }
 
 void dScope_c::open_proc() {
-    mOpenTimer++;
+    mOpenTimer += DELTA_TIME;
     mScale = 3.0f - (mOpenTimer / 5.0f) * 1.5f;
     mAlpha = 1.0f;
 
@@ -217,7 +217,7 @@ void dScope_c::close_init() {}
 
 void dScope_c::close_proc() {
     if (mOpenTimer > 0) {
-        mOpenTimer--;
+        mOpenTimer = countDown(mOpenTimer);
         mScale = 3.0f - (mOpenTimer / 5.0f) * 1.5f;
         mAlpha = 1.0f;
     } else {

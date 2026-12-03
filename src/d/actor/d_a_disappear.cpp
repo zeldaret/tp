@@ -25,7 +25,7 @@ static void* s_ks_sub(void* i_actor, void*) {
 
 static int daDisappear_Execute(disappear_class* i_this) {
     if (i_this->mDeleteTimer != 0) {
-        i_this->mDeleteTimer--;
+        i_this->mDeleteTimer = countDown(i_this->mDeleteTimer);
     } else {
         fopAcM_delete(i_this);
     }

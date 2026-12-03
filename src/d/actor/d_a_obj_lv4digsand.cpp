@@ -119,7 +119,8 @@ void daObjL4DigSand_c::mode_init_dig() {
 }
 
 void daObjL4DigSand_c::mode_dig() {
-    if (cLib_calcTimer<u8>(&mTimer) == 0) {
+    mTimer = countDown(mTimer);
+    if (mTimer == 0.0f) {
         f32 var_f31 = std::fabs(((current.pos.y - mGroundY) + 10.0f) / 15.0f);
         if (var_f31 < 1.0f) {
             var_f31 = 1.0f;

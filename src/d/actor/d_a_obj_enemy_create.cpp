@@ -45,7 +45,7 @@ void daObjE_CREATE_c::NormalAction() {
         }
         break;
     case MODE_WAIT:
-        mKillCheckDelayTimer--;
+        mKillCheckDelayTimer -= DELTA_TIME;
         if (mKillCheckDelayTimer <= 0) {
             mKillCheckDelayTimer = 0;
         }
@@ -98,7 +98,7 @@ void daObjE_CREATE_c::LoopAction() {
     NormalAction();
 
     if (mActionMode == MODE_END) {
-        mKillCheckDelayTimer--;
+        mKillCheckDelayTimer -= DELTA_TIME;
         if (mKillCheckDelayTimer <= 0) {
             mKillCheckDelayTimer = 0;
         }

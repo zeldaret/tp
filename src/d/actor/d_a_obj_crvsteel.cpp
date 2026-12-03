@@ -29,7 +29,7 @@ void daObjCRVSTEEL_c::CloseSet(f32 param_1) {
 }
 
 void daObjCRVSTEEL_c::CloseExecute() {
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
     if (current.pos.y < mMinHeight) {
         current.pos.y = mMinHeight;
         fopAcM_effSmokeSet1(&mSmokeParticle1, &mSmokeParticle2, &current.pos, 0, 5.0f, &tevStr, 1);
@@ -38,7 +38,7 @@ void daObjCRVSTEEL_c::CloseExecute() {
 }
 
 void daObjCRVSTEEL_c::OpenExecute() {
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
     if (current.pos.y > mMaxHeight) {
         current.pos.y = mMaxHeight;
     }

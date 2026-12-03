@@ -69,7 +69,7 @@ public:
 
 class daAlink_blur_c : public J3DPacket {
 public:
-    daAlink_blur_c() {}
+    daAlink_blur_c() : mPointAccum(0.0f) {}
     void initBlur(f32, int, cXyz const*, cXyz const*, cXyz const*);
     void copyBlur(cXyz const*, cXyz const*, cXyz const*);
     void traceBlur(cXyz const*, cXyz const*, s16);
@@ -88,6 +88,7 @@ public:
     /* 0x02C */ cXyz field_0x2c;
     /* 0x038 */ cXyz field_0x38[60];
     /* 0x308 */ cXyz field_0x308[60];
+    f32 mPointAccum;
 };  // Size = 0x5D8
 
 class dAlink_bottleWaterPcallBack_c : public JPAParticleCallBack {
@@ -1607,6 +1608,8 @@ public:
     bool checkZeroSpeedF() const;
     void setNormalSpeedF(f32 i_speed, f32 i_deceleration);
     f32 getStickAngleDistanceRate();
+    s16 getFrameAgoStickAngle();
+    s16 perFrameAngle(s16 i_delta);
     void setSpeedAndAngleNormal();
     void setSpeedAndAngleAtn();
     int checkRequestTalkActor(dAttList_c* i_attList, fopAc_ac_c* i_actor);
@@ -1678,6 +1681,7 @@ public:
     BOOL checkHeavyStateOn(BOOL, BOOL);
     void initGravity();
     void setSpecialGravity(f32 i_gravity, f32 i_speed, BOOL i_isOffFlag);
+    void correctLaunchSpeed();
     void transAnimeProc(cXyz*, f32, f32);
     void setFootSpeed();
     void posMove();
@@ -3799,7 +3803,18 @@ public:
 
     void clearComboReserb() { offNoResetFlg2(FLG2_COMBO_RESERB); }
 
-    void setDamageColorTime() { mDamageColorTime = 32 - (mDamageTimer % 16); }
+    void setDamageColorTime() {
+        mDamageColorTimeF = 32.0f - (mDamageTimerF - floorf(mDamageTimerF / 16.0f) * 16.0f);
+        mDamageColorTime = ceilf(mDamageColorTimeF);
+    }
+
+    s16 countDownSynced(s16 value, f32* shadow) {
+        if (ceilf(*shadow) != value) {
+            *shadow = value;
+        }
+        *shadow = countDown(*shadow);
+        return ceilf(*shadow);
+    }
 
     BOOL setEnemyBomb(fopAc_ac_c* i_actor) { return exchangeGrabActor(i_actor); }
 
@@ -4327,6 +4342,36 @@ public:
     f32 mWarpStartWaitF;
     f32 mOxygenDrainRem;
     f32 mWolfTagJumpTimer;
+    f32 mWolfChainJumpTimer;
+    f32 mWolfChainPullTimer;
+    f32 mWolfLockChargeTimer;
+    f32 mWolfLockAutoTimer;
+    f32 mWolfLockAttackTimer;
+    f32 mDamageTimerF;
+    f32 mDamageColorTimeF;
+    f32 mIceDamageWaitTimerF;
+    f32 mIceFreezeTimerF;
+    f32 mFreezeDamageCountF;
+    f32 mLargeDamageUpWaitF;
+    f32 mLandDamageStopF;
+    f32 mElecDamageTimerF;
+    f32 mDkCaughtTimerF;
+    f32 mComboTimerF;
+    f32 mCutTurnChargeHoldF;
+    f32 mCutStopTimeF;
+    f32 mSwordChargeVoiceF;
+    f32 mCutChargeCountF;
+    f32 mCutLargeJumpAtF;
+    f32 mDashDurationF;
+    f32 mDashCooldownF;
+    s16 mSpinBaseStickAngle;
+    f32 mFrameAccum;
+    bool mFrameStep;
+    s16 mStickAngleHistory[8];
+    u8 mStickAngleHistoryIdx;
+    f32 mFrontWallHoldF;
+    f32 mCutDashHoldF;
+    f32 mDkCaught2TimerF;
     /* 0x030A6 */ s16 field_0x30a6;
     /* 0x030A8 */ u16 field_0x30a8;
     /* 0x030AA */ u16 field_0x30aa;

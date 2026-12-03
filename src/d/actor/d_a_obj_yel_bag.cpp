@@ -298,11 +298,11 @@ int daObj_YBag_c::Execute() {
     } else {
         cLib_addCalc2(&field_0x9fc, 0.0f, 0.25f, 100.0f);
     }
-    shape_angle.x = field_0x9fc * cM_ssin(field_0xa00 * 1000);
-    shape_angle.z = field_0x9fc * cM_scos(field_0xa00 * 1000);
+    shape_angle.x = field_0x9fc * cM_ssin((s16)field_0xa00);
+    shape_angle.z = field_0x9fc * cM_scos((s16)field_0xa00);
     cLib_chaseAngleS(&field_0x9dc.y, 0, 10);
-    shape_angle.y += field_0x9dc.y;
-    field_0xa00++;
+    shape_angle.y += (s16)(field_0x9dc.y * DELTA_TIME);
+    field_0xa00 = wrapAngle(field_0xa00 + 1000.0f * DELTA_TIME);
     cLib_chaseF(&field_0x9ec, 0.0, 0.1f);
     if (field_0xa31 != 0) {
         if (field_0x9e8 == 0) {
@@ -351,8 +351,8 @@ int daObj_YBag_c::Execute() {
     mCyl.SetC(current.pos);
     dComIfG_Ccsp()->Set(&mCyl);
     field_0xa34 = local_8c != 0;
-    cLib_calcTimer(&field_0x9e4);
-    cLib_calcTimer(&field_0x9e8);
+    field_0x9e4 = countDown(field_0x9e4);
+    field_0x9e8 = countDown(field_0x9e8);
     return 1;
 }
 
@@ -450,13 +450,18 @@ s16 daObj_YBag_c::calcRollAngle(s16 param_1, int param_2) {
         int rv;
         int diff = param_2 - (u16)param_1;
         if (abs(diff) > 4) {
-            if ((int)diff / 4 > 0x800) {
-                rv = (u16)param_1 + 0x800;
+            int step = (int)(diff * dtEase(0.25f));
+            int maxStep = (int)(0x800 * DELTA_TIME);
+            if (step == 0 && DELTA_TIME > 0.0f) {
+                step = diff > 0 ? 1 : -1;
+            }
+            if (step > maxStep) {
+                rv = (u16)param_1 + maxStep;
             } else {
-                if (diff / 4 < -0x800) {
-                    rv = (u16)param_1 - 0x800;
+                if (step < -maxStep) {
+                    rv = (u16)param_1 - maxStep;
                 } else {
-                    rv = (u16)param_1 + (s32)diff / 4;
+                    rv = (u16)param_1 + step;
                 }
             }
         } else {

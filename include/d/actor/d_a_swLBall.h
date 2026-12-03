@@ -44,7 +44,7 @@ public:
 
 private:
     /* 0x568 */ fpc_ProcID mProcIds[2];
-    /* 0x570 */ u8 mRunTimer;
+    /* 0x570 */ f32 mRunTimer;
     /* 0x571 */ u8 mAction;
     /* 0x572 */ u8 field_0x572;
     /* 0x574 */ u8 mIsActorCarrying[2];

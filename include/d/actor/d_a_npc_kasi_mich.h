@@ -138,12 +138,12 @@ private:
     /* 0x1408 */ actionFunc mAction;
     /* 0x1414 */ request_of_phase_process_class mPhases[3];
     /* 0x142C */ fpc_ProcID field_0x142c;
-    /* 0x1430 */ int field_0x1430;
+    /* 0x1430 */ f32 field_0x1430;
     /* 0x1434 */ int field_0x1434;
     /* 0x1438 */ int mMessageNo;
     /* 0x143C */ s16 mLookMode;
     /* 0x143E */ s16 field_0x143e;
-    /* 0x1440 */ s16 field_0x1440;
+    /* 0x1440 */ f32 field_0x1440;
     /* 0x1444 */ int mSygnal;
     /* 0x1448 */ cXyz mChacePos;
     /* 0x1454 */ cXyz mCenterPos;

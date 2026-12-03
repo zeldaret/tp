@@ -466,6 +466,7 @@ void dMeter2Draw_c::init() {
 
     field_0x75f = 0;
     field_0x756 = -1;
+    mLightDropStepAccum = 0.0f;
     field_0x760 = 0;
 
     for (int j = 0; j < 3; j++) {
@@ -704,26 +705,27 @@ void dMeter2Draw_c::draw() {
         if (field_0x756 >= 0) {
             var_f29 = g_drawHIO.mLightDrop.mDropPikariAnimSpeed_Completed;
             int temp_r5_2 = g_drawHIO.mLightDrop.mPikariInterval * 15;
+            int temp_r5_3 = temp_r5_2 + 1;
 
-            if (field_0x756 <= temp_r5_2) {
-                int temp_r4 = (field_0x756 % g_drawHIO.mLightDrop.mPikariInterval);
-                int temp_r3_5 = field_0x756 / g_drawHIO.mLightDrop.mPikariInterval;
-
-                if (temp_r4 == 0 && field_0x62c[temp_r3_5] == 0.0f) {
-                    field_0x62c[temp_r3_5] = 18.0f;
-                }
-
+            if (field_0x756 <= temp_r5_3) {
                 var_f28 = g_drawHIO.mLightDrop.mPikariScaleComplete;
-                field_0x756++;
-            } else {
-                int temp_r5_3 = temp_r5_2 + 1;
+            }
 
-                if (field_0x756 == temp_r5_3) {
+            int steps = retailSteps(mLightDropStepAccum, drawDelta());
+            for (int step = 0; step < steps && field_0x756 >= 0; step++) {
+                if (field_0x756 <= temp_r5_2) {
+                    int temp_r4 = (field_0x756 % g_drawHIO.mLightDrop.mPikariInterval);
+                    int temp_r3_5 = field_0x756 / g_drawHIO.mLightDrop.mPikariInterval;
+
+                    if (temp_r4 == 0 && field_0x62c[temp_r3_5] == 0.0f) {
+                        field_0x62c[temp_r3_5] = 18.0f;
+                    }
+
+                    field_0x756++;
+                } else if (field_0x756 == temp_r5_3) {
                     if (field_0x62c[15] == 0.0f) {
                         field_0x756++;
                     }
-
-                    var_f28 = g_drawHIO.mLightDrop.mPikariScaleComplete;
                 } else if (field_0x756 >= g_drawHIO.mLightDrop.field_0x54 + temp_r5_3) {
                     for (int i = 0; i < 16; i++) {
                         field_0x62c[i] = 18.0f - var_f29;
@@ -1362,7 +1364,7 @@ void dMeter2Draw_c::playOxygenBpkAnimation(J2DAnmColor* i_bpk) {
     if (i_bpk == NULL || mpMagicMeter->getAlpha() == 0) {
         mpKanteraScreen->search(MULTI_CHAR('mm_00'))->setAnimation((J2DAnmColor*)NULL);
     } else {
-        field_0x558++;
+        field_0x558 += drawDelta();
         if (field_0x558 >= i_bpk->getFrameMax()) {
             field_0x558 -= i_bpk->getFrameMax();
         }
@@ -1867,10 +1869,7 @@ void dMeter2Draw_c::setAlphaKanteraAnimeMin() {
     if (field_0x742[1] <= 0) {
         mMeterAlphaRate[1] = 0.0f;
     } else {
-        field_0x742[1]--;
-        if (field_0x742[1] < 0) {
-            field_0x742[1] = 0;
-        }
+        field_0x742[1] = countDown(field_0x742[1]);
 
         mMeterAlphaRate[1] = (field_0x742[1] / 5.0f) * g_drawHIO.mParentAlpha;
     }
@@ -1880,7 +1879,7 @@ void dMeter2Draw_c::setAlphaKanteraAnimeMax() {
     if (field_0x742[1] >= 5) {
         mMeterAlphaRate[1] = g_drawHIO.mParentAlpha;
     } else {
-        field_0x742[1]++;
+        field_0x742[1] += DELTA_TIME;
         if (field_0x742[1] > 5) {
             field_0x742[1] = 5;
         }
@@ -1945,10 +1944,7 @@ void dMeter2Draw_c::setAlphaOxygenAnimeMin() {
     if (field_0x742[2] <= 0) {
         mMeterAlphaRate[2] = 0.0f;
     } else {
-        field_0x742[2]--;
-        if (field_0x742[2] < 0) {
-            field_0x742[2] = 0;
-        }
+        field_0x742[2] = countDown(field_0x742[2]);
 
         mMeterAlphaRate[2] = (field_0x742[2] / 5.0f) * g_drawHIO.mParentAlpha;
     }
@@ -1958,7 +1954,7 @@ void dMeter2Draw_c::setAlphaOxygenAnimeMax() {
     if (field_0x742[2] >= 5) {
         mMeterAlphaRate[2] = g_drawHIO.mParentAlpha;
     } else {
-        field_0x742[2]++;
+        field_0x742[2] += DELTA_TIME;
         if (field_0x742[2] > 5) {
             field_0x742[2] = 5;
         }
@@ -2007,6 +2003,7 @@ void dMeter2Draw_c::drawLightDrop(u8 i_num, u8 i_needNum, f32 i_posX, f32 i_posY
     if (param_6 == 2) {
         field_0x760 = param_6;
         field_0x756 = 0;
+        mLightDropStepAccum = 0.0f;
 
         if (field_0x62c[0] == 0.0f) {
             field_0x62c[0] = 18.0f;
@@ -2066,7 +2063,7 @@ void dMeter2Draw_c::setAlphaLightDropAnimeMax() {
     if (dMeter2Info_getLightDropGetFlag(dComIfGp_getStartStageDarkArea()) > 1 &&
         dMeter2Info_getLightDropGetFlag(dComIfGp_getStartStageDarkArea()) != 0xFF)
     {
-        if (mpLightDropParent->getAlphaTimer() == 0) {
+        if (mpLightDropParent->getAlphaTimerF() == 0.0f) {
             Z2GetAudioMgr()->seStart(Z2SE_SY_LIGHT_POT_EQUIP, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                      0);
         }
@@ -2084,7 +2081,7 @@ void dMeter2Draw_c::setAlphaLightDropAnimeMax() {
         if (g_drawHIO.mLightDrop.mDropGetScaleAnimFrameNum > 1) {
             field_0x6f8 = 1.0f + (((g_drawHIO.mLightDrop.mDropGetScale - 1.0f) *
                                    ((f32)g_drawHIO.mLightDrop.mDropGetScaleAnimFrameNum -
-                                    (f32)mpLightDropParent->getAlphaTimer())) /
+                                    mpLightDropParent->getAlphaTimerF())) /
                                   ((f32)g_drawHIO.mLightDrop.mDropGetScaleAnimFrameNum - 1.0f));
         } else {
             field_0x6f8 = 1.0f;
@@ -3535,41 +3532,38 @@ void dMeter2Draw_c::changeTextureItemXY(int i_no, u8 i_itemNo) {
 
 void dMeter2Draw_c::setAlphaAnimeMin(CPaneMgrAlpha* i_pane, s16 i_min) {
     f32 alpha_rate = i_pane->getAlphaRate();
-    s16 alpha_timer = i_pane->getAlphaTimer();
+    f32 alpha_timer = i_pane->getAlphaTimerF();
     if (alpha_timer > i_min) {
         alpha_timer = i_min;
     }
 
-    if (alpha_timer <= 0) {
+    if (alpha_timer <= 0.0f) {
         if (i_pane->getAlphaRate() != 0.0f) {
             i_pane->setAlphaRate(0.0f);
         }
     } else {
-        alpha_timer--;
-        if (alpha_timer < 0) {
-            alpha_timer = 0;
-        }
+        alpha_timer = countDown(alpha_timer);
 
-        i_pane->alphaAnimeStart(alpha_timer);
+        i_pane->alphaAnimeStartF(alpha_timer);
         i_pane->setAlphaRate(alpha_rate * ((f32)alpha_timer / (f32)i_min));
     }
 }
 
 void dMeter2Draw_c::setAlphaAnimeMax(CPaneMgrAlpha* i_pane, s16 i_max) {
     f32 alpha_rate = i_pane->getAlphaRate();
-    s16 alpha_timer = i_pane->getAlphaTimer();
+    f32 alpha_timer = i_pane->getAlphaTimerF();
 
     if (alpha_timer >= i_max) {
         if (i_pane->getAlphaRate() != alpha_rate) {
             i_pane->setAlphaRate(alpha_rate);
         }
     } else {
-        alpha_timer++;
+        alpha_timer += DELTA_TIME;
         if (alpha_timer > i_max) {
             alpha_timer = i_max;
         }
 
-        i_pane->alphaAnimeStart(alpha_timer);
+        i_pane->alphaAnimeStartF(alpha_timer);
         i_pane->setAlphaRate(alpha_rate * ((f32)alpha_timer / (f32)i_max));
     }
 }
@@ -4087,8 +4081,8 @@ bool dMeter2Draw_c::isBButtonShow(bool param_0) {
     return false;
 }
 
-s16 dMeter2Draw_c::getButtonTimer() {
-    return mpButtonParent->getAlphaTimer();
+f32 dMeter2Draw_c::getButtonTimer() {
+    return mpButtonParent->getAlphaTimerF();
 }
 
 // unused

@@ -48,8 +48,8 @@ private:
     /* 0x664 */ int mMode;
     /* 0x668 */ int mResIndex;
     /* 0x66c */ u32 mShadowKey;
-    /* 0x670 */ u8 field_0x670;
-    /* 0x671 */ u8 field_0x671;
+    /* 0x670 */ f32 field_0x670;
+    /* 0x671 */ f32 field_0x671;
     /* 0x672 */ u8 field_0x672;
     /* 0x673 */ u8 field_0x673;
     /* 0x674 */ dBgS_AcchCir mAcchCir;

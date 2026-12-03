@@ -772,13 +772,15 @@ int daAlink_c::setSyncHorse(int param_0) {
             resetUpperAnime(UPPER_2, mpHIO->mHorse.m.mSwordUpInterpolation);
             field_0x3002 = 0;
         } else if (field_0x3002 > 0) {
-            field_0x3002--;
+            if (mFrameStep) {
+                field_0x3002--;
+            }
 
             if (field_0x3002 == 0 || horse_p->speedF < horse_p->getNormalMaxSpeedF()) {
                 resetUpperAnime(UPPER_2, mpHIO->mHorse.m.mSwordUpInterpolation);
                 field_0x3002 = 0;
             }
-        } else {
+        } else if (mFrameStep) {
             field_0x30ec = mpHIO->mHorse.m.mSwordUpInterpolation;
             field_0x3002++;
 
@@ -800,7 +802,7 @@ int daAlink_c::setSyncHorse(int param_0) {
         || field_0x2f8c == 10
         )
     {
-        if ((var_r28 || field_0x3004 != mpHIO->mHorse.m.mWalkOutProhibitionTime) && field_0x3004 != 0) {
+        if ((var_r28 || field_0x3004 != mpHIO->mHorse.m.mWalkOutProhibitionTime) && field_0x3004 != 0 && mFrameStep) {
             field_0x3004--;
         }
 
@@ -916,7 +918,9 @@ int daAlink_c::setSyncRide(int param_0) {
         checkModeFlg(1))
     {
         if (field_0x30ca != 0) {
-            field_0x30ca--;
+            if (mFrameStep) {
+                field_0x30ca--;
+            }
         } else {
             if (cM_rnd() < 0.5f) {
                 setSingleAnimeBaseMorf(ANM_HORSE_WAIT_A, 4.0f);
@@ -1423,7 +1427,7 @@ int daAlink_c::procHorseRide() {
                 setSyncHorsePos();
             }
         } else if (framectrl->getFrame() >= 4.0f && framectrl->getFrame() < 8.0f) {
-            current.pos.y -= field_0x3478 * (0.25f * framectrl->getRate());
+            current.pos.y -= field_0x3478 * (0.25f * framectrl->getRate()) * DELTA_TIME;
         } else if (framectrl->getFrame() > 8.0f) {
             setSyncHorsePos();
             horse->onRideRunFlg();
@@ -1463,7 +1467,7 @@ int daAlink_c::procHorseRide() {
         }
 
         if (framectrl->getFrame() >= 11.0f && framectrl->getFrame() < 16.0f) {
-            current.pos.y -= field_0x3478 * (0.2f * framectrl->getRate());
+            current.pos.y -= field_0x3478 * (0.2f * framectrl->getRate()) * DELTA_TIME;
         }
 
         if (framectrl->getFrame() >= 17.0f && checkHorseRide() && mProcVar2.field_0x300c != 0) {
@@ -1667,7 +1671,7 @@ int daAlink_c::procHorseGetOff() {
             field_0x3588.x = (l_waitBaseAnime.x * (1.0f - temp_f31)) + (field_0x37c8.x * temp_f31);
             field_0x3588.z = (l_waitBaseAnime.z * (1.0f - temp_f31)) + (field_0x37c8.z * temp_f31);
         } else if (framectrl->getFrame() < 32.0f) {
-            current.pos.y += 0.2f * field_0x3478;
+            current.pos.y += 0.2f * field_0x3478 * DELTA_TIME;
             if (mProcVar4.field_0x3010 != 0) {
                 procFallInit(1, 4.0f);
             }
@@ -2044,6 +2048,7 @@ int daAlink_c::procHorseCutInit() {
     voiceStart(Z2SE_AL_V_ATTACK_S);
 
     field_0x307e = mpHIO->mCut.m.mComboDuration;
+    mComboTimerF = field_0x307e;
     mProcVar5.field_0x3012 = 0;
     field_0x3004 = 0;
 
@@ -2137,7 +2142,7 @@ int daAlink_c::procHorseCutChargeReady() {
     if (checkAnmEnd(framectrl)) {
         if (!checkWoodSwordEquip()) {
             simpleAnmPlay(m_nSwordBtk);
-        } else {
+        } else if (mFrameStep) {
             mProcVar0.field_0x3008++;
 
             if (mProcVar0.field_0x3008 >= 14.0f) {
@@ -2722,15 +2727,15 @@ int daAlink_c::procHorseRun() {
     }
 
     if (horse->speedF > 0.0f) {
-        if (mProcVar3.field_0x300e != 0) {
+        if (mProcVar3.field_0x300e != 0 && mFrameStep) {
             mProcVar3.field_0x300e--;
         }
 
         if (horse->checkRodeoLeft()) {
             if (mProcVar3.field_0x300e != 0) {
-                S16_SUB(mProcVar5.field_0x3012, 150);
+                S16_SUB(mProcVar5.field_0x3012, dtStepS(150));
             } else {
-                S16_SUB(mProcVar5.field_0x3012, 600);
+                S16_SUB(mProcVar5.field_0x3012, dtStepS(600));
             }
 
             if (mProcVar2.field_0x300c == 0) {
@@ -2738,9 +2743,9 @@ int daAlink_c::procHorseRun() {
             }
         } else {
             if (mProcVar3.field_0x300e != 0) {
-                S16_ADD(mProcVar5.field_0x3012, 150);
+                S16_ADD(mProcVar5.field_0x3012, dtStepS(150));
             } else {
-                S16_ADD(mProcVar5.field_0x3012, 600);
+                S16_ADD(mProcVar5.field_0x3012, dtStepS(600));
             }
 
             if (mProcVar2.field_0x300c == 0) {
@@ -2753,9 +2758,9 @@ int daAlink_c::procHorseRun() {
             s16 temp_r26 = mProcVar5.field_0x3012;
 
             if (direction == DIR_LEFT && !horse->checkRodeoLeft()) {
-                mProcVar5.field_0x3012 -= (600.0f + (256.0f * mStickValue));
+                mProcVar5.field_0x3012 -= (600.0f + (256.0f * mStickValue)) * DELTA_TIME;
             } else if (direction == DIR_RIGHT && horse->checkRodeoLeft()) {
-                mProcVar5.field_0x3012 += (600.0f + (256.0f * mStickValue));
+                mProcVar5.field_0x3012 += (600.0f + (256.0f * mStickValue)) * DELTA_TIME;
             }
 
             if (temp_r26 * mProcVar5.field_0x3012 <= 0) {

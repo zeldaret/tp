@@ -263,6 +263,7 @@ void dSelect_cursor_c::draw() {
     mpPaneMgr->getAlphaRate();
 #if PLATFORM_PC
     if (!cr::interp::isReplayDraw())
+    for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
 #endif
     {
         update();

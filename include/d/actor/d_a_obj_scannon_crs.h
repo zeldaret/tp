@@ -61,8 +61,8 @@ private:
     /* 0x608 */ Mtx mBgMtx;
     /* 0x638 */ f32 mTalkRangeSqDist;
     /* 0x63C */ int mStaffId;
-    /* 0x640 */ int mWarpQuakeTimer;
-    /* 0x644 */ int mVoiceTimer;
+    /* 0x640 */ f32 mWarpQuakeTimer;
+    /* 0x644 */ f32 mVoiceTimer;
     /* 0x648 */ u16 mEffectJointNo;
     /* 0x64A */ u16 mCenterJointNo;
     /* 0x64C */ s16 mEvtIdx;

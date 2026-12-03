@@ -44,7 +44,7 @@ private:
     /* 0x584 */ u8 field_0x584;
     /* 0x585 */ u8 mTool;
     /* 0x586 */ u8 mAction;
-    /* 0x587 */ u8 mTimer;
+    /* 0x587 */ f32 mTimer;
     /* 0x588 */ u8 field_0x588;
 };
 

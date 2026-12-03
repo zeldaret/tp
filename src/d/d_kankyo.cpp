@@ -1775,7 +1775,9 @@ void dScnKy_env_light_c::setLight_palno_get(u8* prev_envr_id_p, u8* next_envr_id
     int sp14 = 0;
 
     if (*init_timer_p != 0) {
-        (*init_timer_p)++;
+        if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+            (*init_timer_p)++;
+        }
 
         if (*init_timer_p > 20) {
             *init_timer_p = 0;
@@ -2488,7 +2490,7 @@ void dScnKy_env_light_c::setLight() {
                 static f32 S_fuwan_sin;
 
                 f32 sin = cM_ssin((s16)S_fuwan_sin);
-                S_fuwan_sin = wrapAngle(S_fuwan_sin + ((s16)cM_rndF(2000.0f) + 500) * drawDelta());
+                S_fuwan_sin = wrapAngle(S_fuwan_sin + ((s16)cM_rndF(2000.0f) + 500) * DELTA_TIME);
 
                 blure_size += (u8)(sin * (0.2f * blure_size));
             }
@@ -3382,8 +3384,8 @@ void dScnKy_env_light_c::settingTevStruct_plightcol_plus(cXyz* pos_p, dKy_tevstr
                     light_dist = 90.0f;
                     light_pos.y += -120.0f;
 
-                    f32 sp24 = cM_ssin(g_Counter.mCounter0 * 325);
-                    f32 sp20 = cM_scos(g_Counter.mCounter0 * 285);
+                    f32 sp24 = cM_ssin(counterPhase(325.0f));
+                    f32 sp20 = cM_scos(counterPhase(285.0f));
                     cLib_addCalcU8(&light_info->mColor.a, fabsf(sp24 * 255.0f), 2, 255);
                     light_info->mColor.a *= sp34;
 
@@ -4209,7 +4211,7 @@ static void setLightTevColorType_MAJI_sub(J3DMaterial* material_p, dKy_tevstr_c*
                 amb_col.g = 12;
                 amb_col.b = 12;
             } else if (tevstr_p->Type == 6) {
-                f32 var_r30 = fabsf(cM_ssin(g_Counter.mCounter0 * 662));
+                f32 var_r30 = fabsf(cM_ssin(counterPhase(662.0f)));
                 amb_col.r = 255.0f - (185.0f * var_r30);
                 amb_col.g = 255.0f - (185.0f * var_r30);
                 amb_col.b = 255.0f - (185.0f * var_r30);
@@ -4529,7 +4531,7 @@ void dScnKy_env_light_c::CalcTevColor() {
 
 void dScnKy_env_light_c::Sndpos() {
     if (sound_influence.timer != 0) {
-        sound_influence.timer--;
+        sound_influence.timer = countDown(sound_influence.timer);
         if (sound_influence.timer == 0) {
             dKy_Sound_init();
         }
@@ -4616,7 +4618,7 @@ void dScnKy_env_light_c::Eflight_flush_proc() {
             eflight.mState++;
         }
 
-        eflight.mFrame++;
+        eflight.mFrame += DELTA_TIME;
         break;
     case 3:
         dKy_efplight_cut(&eflight.field_0x8);

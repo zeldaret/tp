@@ -184,7 +184,7 @@ public:
     void onBlinkButton(int i_flag) { mBlinkButton |= (u16)i_flag; }
     bool isBlinkButton(int i_flag) { return (mBlinkButton & (u16)i_flag) != 0 ? true : false; }
     void resetBlinkButton() { mBlinkButton = 0; }
-    s16 getFloatingMessageTimer() { return mFloatingMessageTimer; }
+    s16 getFloatingMessageTimer() { return (s16)ceilf(mFloatingMessageTimer); }
     u16 getFloatingMessageID() { return mFloatingMessageID; }
     s16 getHorseLifeCount() { return mHorseLifeCount; }
     void setMeterItemPanePtr(int i_no, CPaneMgr* i_pane) { mMeterItemPanePtr[i_no] = i_pane; }
@@ -248,11 +248,11 @@ public:
     /* 0x94 */ f32 mMsgKeyWaitTimer;
     /* 0x96 */ s16 mHorseLifeCount;
     /* 0x98 */ u16 unk_0x98;
-    /* 0x9A */ u16 mHotSpringTimer[4];
+    /* 0x9A */ f32 mHotSpringTimer[4];
     /* 0xA2 */ u16 mSub2DStatus;
     /* 0xA4 */ u16 mFloatingFlowID;
     /* 0xA6 */ u16 mFloatingMessageID;
-    /* 0xA8 */ s16 mFloatingMessageTimer;
+    /* 0xA8 */ f32 mFloatingMessageTimer;
     /* 0xAA */ u16 mMapKeyDirection;
     /* 0xAC */ u16 mBlinkButton;
     /* 0xAE */ u16 mUseButton;

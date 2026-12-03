@@ -30,7 +30,7 @@ private:
     /* 0x578 */ f32 mFogFar;
     /* 0x57C */ f32 mColorBlend;
     /* 0x580 */ u8 mPrevCameraInWaterfall;
-    /* 0x581 */ u8 mFrameCountdown;
+    /* 0x581 */ f32 mFrameCountdown;
     /* 0x582 */ u8 mColpat;
     /* 0x583 */ u8 mIsMasterWaterfallTag;
 };

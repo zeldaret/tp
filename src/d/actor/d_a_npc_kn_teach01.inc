@@ -164,6 +164,7 @@ int daNpc_Kn_c::teach01_swordAttackWait(void* param_0) {
                 setAngle(fopAcM_searchPlayerAngleY(this));
                 speedF = -mpHIO->m.attack_disappear_speed_h;
                 speed.y = mpHIO->m.attack_disappear_speed_v;
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1f);
                 break;
             } else {
@@ -180,7 +181,7 @@ int daNpc_Kn_c::teach01_swordAttackWait(void* param_0) {
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x1e);
             }
         } else {
-            if (cLib_calcTimer(&field_0xdec) == 0 || checkCollisionSword()) {
+            if (countDownTimer() == 0 || checkCollisionSword()) {
                 mTargetPos = current.pos;
 
                 int is_lockon = FALSE;
@@ -243,7 +244,7 @@ int daNpc_Kn_c::teach01_swordFinishWait(void* param_0) {
             }
         } else if (no == 0x13) {
             if (mMotionSeqMngr.getStepNo() == 0) {
-                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 14.0f) {
+                if (mpModelMorf[0]->getFrame() >= 13.0f && mpModelMorf[0]->getFrame() < 13.0f + DELTA_TIME) {
                     setLandingPrtcl();
                 }
             } else {
@@ -271,7 +272,7 @@ int daNpc_Kn_c::teach01_swordFinishWait(void* param_0) {
             }
         }
 
-        if (cLib_calcTimer(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             if (daPy_getPlayerActorClass()->getCutType() != daPy_py_c::CUT_TYPE_DOWN) {
                 offDownFlg();
                 mTargetPos = current.pos;
@@ -353,7 +354,7 @@ int daNpc_Kn_c::ctrlWarp() {
     }
     case 1:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
 
         if (field_0x170d < 15) {
             for (int i = 0; i < 7; i++) {
@@ -377,7 +378,7 @@ int daNpc_Kn_c::ctrlWarp() {
         break;
     case 2:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
         if (field_0x170d >= 5) {
             field_0x170d = 0;
             field_0x170c = 3;
@@ -387,7 +388,7 @@ int daNpc_Kn_c::ctrlWarp() {
         break;
     case 3:
         sp28 = 1;
-        field_0x170d++;
+        field_0x170d += DELTA_TIME;
 
         if (field_0x170d < 6) {
             for (int i = 0; i < 3; i++) {
@@ -453,7 +454,7 @@ int daNpc_Kn_c::ECut_firstEncount(int i_idx) {
         rt = 1;
         break;
     case 10:
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             fopAc_ac_c* parent_p = (fopAc_ac_c*)fpcM_SearchByID(parentActorID);
             if (parent_p != NULL) {
                 fopAcM_delete(parent_p);
@@ -478,6 +479,7 @@ int daNpc_Kn_c::ECut_attackFailed(int i_idx) {
     int rt = 0;
     int* prm_p = NULL;
     int prm = -1;
+    f32 prevTimer;
 
     prm_p = dComIfGp_evmng_getMyIntegerP(i_idx, "prm");
     if (prm_p != NULL) {
@@ -548,10 +550,11 @@ int daNpc_Kn_c::ECut_attackFailed(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0 && daPy_getPlayerActorClass()->checkPlayerFly()) {
+        prevTimer = field_0xdec;
+        if (countDownTimer() == 0 && daPy_getPlayerActorClass()->checkPlayerFly()) {
             rt = 1;
             daPy_getPlayerActorClass()->onLargeDamageUpStop();
-        } else if (field_0xdec == 1) {
+        } else if (prevTimer > 1.0f && field_0xdec <= 1.0f) {
             daPy_getPlayerActorClass()->changeDemoMoveAngle(fopAcM_searchPlayerAngleY(this) + 0x8000);
             daPy_getPlayerActorClass()->setThrowDamage(fopAcM_searchPlayerAngleY(this), 20.0f, 30.0f, 0, 1, 0);
         }
@@ -685,7 +688,7 @@ int daNpc_Kn_c::ECut_firstSkillGet(int i_idx) {
 
     switch (prm) {
     case 0: 
-        if (cLib_calcTimer<int>(&field_0xdec) == 0) {
+        if (countDownTimer() == 0) {
             rt = 1;
         }
         break;

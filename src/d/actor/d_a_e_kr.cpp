@@ -2168,7 +2168,7 @@ static int daE_Kr_Execute(e_kr_class* i_this) {
 
     cLib_addCalcAngleS2(&i_this->field_0xe80, unkShort4, 2, 2000);
     for (s32 i = 0; i <= 8; i++) {
-        i_this->field_0xe8e[i] = (i_this->field_0xea8 * cM_ssin((s16)((int)(i_this->field_0x6d6 * (7000 + KREG_S(2))) + i * (11000 + KREG_S(3)))));
+        i_this->field_0xe8e[i] = (i_this->field_0xea8 * cM_ssin((s16)((int)((f64)i_this->field_0x6d6 * (7000 + KREG_S(2))) + i * (11000 + KREG_S(3)))));
     }
 
     cLib_addCalc0(&i_this->field_0xea8, 1.0f, TREG_F(0x12) + 200.0f);
@@ -2195,7 +2195,7 @@ static int daE_Kr_Execute(e_kr_class* i_this) {
 
     cLib_addCalcAngleS2(&i_this->field_0xe8e[9], unkShort2, 4, 0x800);
     cLib_addCalcAngleS2(&i_this->field_0xe8e[10], unkShort1, 4, 0x800);
-    i_this->field_0xeac = i_this->field_0xeb8 * cM_ssin((s16)(int)(i_this->field_0x6d6 * (NREG_S(2) + 7000)));
+    i_this->field_0xeac = i_this->field_0xeb8 * cM_ssin((s16)(int)((f64)i_this->field_0x6d6 * (NREG_S(2) + 7000)));
     cLib_addCalc0(&i_this->field_0xeb8, 1.0f, NREG_F(0x12) + 300.0f);
     if (i_this->field_0xefc != 0) {
         cLib_addCalc2(&i_this->field_0xef8, -20.0f, 1.0f, 0.4f);

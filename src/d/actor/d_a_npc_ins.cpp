@@ -1743,7 +1743,7 @@ bool daNpcIns_c::checkPoint(cXyz& param_1, f32 param_2) {
         return true;
     }
 
-    field_0xe0c -= param_2;
+    field_0xe0c -= param_2 * DELTA_TIME;
 
     if (field_0xe0c < 0.0f) {
         return true;

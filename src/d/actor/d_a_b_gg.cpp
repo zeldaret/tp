@@ -743,7 +743,7 @@ void daB_GG_c::St_CamAction() {
             player->changeDemoMode(1, 0, 0, 0);
             mCamMode++;
         } else {
-            field_0x5ba -= yREG_S(0) + 0x20;
+            field_0x5ba -= (s16)((yREG_S(0) + 0x20) * DELTA_TIME);
 
             f32 var_f31;
             f32 var_f30;
@@ -781,7 +781,7 @@ void daB_GG_c::St_CamAction() {
     case 3:
         if (mTimers[0] == 0) {
             mCamMode++;
-            mTimers[0] = 35.0f + HREG_F(0);
+            mTimers[0] = (s16)(35.0f + HREG_F(0));
 
             sp58.set(110.0f, XREG_F(2), 0.0f);
             cLib_offsetPos(&field_0x60c, &field_0x60c, cLib_targetAngleY(s_LinkPos, &sp4C), &sp58);
@@ -817,12 +817,12 @@ void daB_GG_c::St_CamAction() {
             mTimers[1] = 0;
         }
 
-        if ((f32)mTimers[0] == 30.0f + HREG_F(0)) {
+        if (reachedThisTick(mTimers[0], 30.0f + HREG_F(0))) {
             player->changeDemoMode(0x17, 1, 0, 0);
             player->changeDemoMoveAngle(0x3000);
         }
 
-        if ((f32)mTimers[0] == 25.0f + HREG_F(0)) {
+        if (reachedThisTick(mTimers[0], 25.0f + HREG_F(0))) {
             sp58.set(-60.0f + MREG_F(13), 0.0f, 0.0f);
             cLib_offsetPos(&field_0x60c, &field_0x60c, cLib_targetAngleY(s_LinkPos, &sp4C), &sp58);
         }
@@ -845,17 +845,17 @@ void daB_GG_c::St_CamAction() {
             eyePos = in_pos[2];
         }
 
-        if (mTimers[0] == 45) {
+        if (reachedThisTick(mTimers[0], 45.0f)) {
             player->changeDemoMode(0x19, 1, 0, 0);
             player->changeDemoMoveAngle(0x3000);
         }
 
-        if ((f32)mTimers[0] == (40.0f + MREG_F(12))) {
+        if (reachedThisTick(mTimers[0], 40.0f + MREG_F(12))) {
             sp58.set(80.0f + MREG_F(10), 0.0f, MREG_F(11));
             cLib_offsetPos(&field_0x60c, &field_0x60c, cLib_targetAngleY(s_LinkPos, &sp4C), &sp58);
         }
 
-        if ((f32)mTimers[0] == HREG_F(1)) {
+        if (reachedThisTick(mTimers[0], HREG_F(1))) {
             mCamMode = 20;
 
             if (!daPy_py_c::checkNowWolf()) {
@@ -928,11 +928,11 @@ void daB_GG_c::St_CamAction() {
 
         SetMoveCam1(0.1f, 3.0f + MREG_F(17));
 
-        if ((f32)mTimers[0] == (30.0f + HREG_F(2))) {
+        if (reachedThisTick(mTimers[0], 30.0f + HREG_F(2))) {
             player->changeDemoMode(0x17, 1, 0, 0);
         }
 
-        if (!((f32)mTimers[0] > (30.0f + HREG_F(2)))) {
+        if (!(mTimers[0] > (30.0f + HREG_F(2)))) {
             attention_info.position = in_pos[1];
             eyePos = in_pos[1];
         }
@@ -1027,7 +1027,7 @@ void daB_GG_c::St_DemoAction() {
         shape_angle.y = s_TargetAngle;
         break;
     case 4:
-        if (mTimers[0] == 110) {
+        if (reachedThisTick(mTimers[0], 110.0f)) {
             mCamMode = 7;
             sp58 = current.pos;
             sp58.y += 300.0f + BREG_F(16);
@@ -1127,11 +1127,11 @@ void daB_GG_c::Md_CamAction() {
 
         field_0x60c = current.pos;
         field_0x60c.y += 150.0f + BREG_F(18);
-        field_0x658 += 80;
-        field_0x648 += 3.0f;
+        field_0x658 = wrapAngle(field_0x658 + 80.0f * DELTA_TIME);
+        field_0x648 += 3.0f * DELTA_TIME;
 
         sp2C.set(0.0f, 0.0f, field_0x648);
-        cLib_offsetPos(&field_0x618, &sp20, field_0x658, &sp2C);
+        cLib_offsetPos(&field_0x618, &sp20, (s16)field_0x658, &sp2C);
 
         SetMoveCam1(0.4f, 50.0f);
 
@@ -1352,7 +1352,7 @@ void daB_GG_c::Gn_CamAction() {
         cLib_offsetPos(&field_0x618, s_LinkPos, fopAcM_GetShapeAngle_p(player)->y + 0x8000, &sp24);
         SetMoveCam1(0.5f + HREG_F(4), 1000.0f + HREG_F(5));
 
-        if (mTimers[0] == 1) {
+        if (reachedThisTick(mTimers[0], 1.0f)) {
             daPy_getPlayerActorClass()->changeDemoMode(0x17, 1, 2, 0);
         }
 
@@ -1513,7 +1513,7 @@ void daB_GG_c::F_WaitAction() {
         SetAnm(BCK_GGA_WAIT, 2, 5.0f, 1.0f);
         field_0x5bc = 0.0f;
         field_0x5c0 = 0.0f;
-        mTimers[0] = 50.0f + cM_rndF(50.0f);
+        mTimers[0] = (s16)(50.0f + cM_rndF(50.0f));
         mMode++;
 
         mCcShieldSph.OnTgShield();
@@ -1577,9 +1577,9 @@ void daB_GG_c::F_MoveAction() {
     switch (mMode) {
     case 0:
         if (mType == TYPE_L7_MBOSS) {
-            mTimers[0] = 200.0f + cM_rndF(100.0f);
+            mTimers[0] = (s16)(200.0f + cM_rndF(100.0f));
         } else {
-            mTimers[0] = 200.0f + cM_rndF(200.0f);
+            mTimers[0] = (s16)(200.0f + cM_rndF(200.0f));
 
             if (s_dis > 5000.0f) {
                 mSound.setLinkSearch(false);
@@ -1594,7 +1594,7 @@ void daB_GG_c::F_MoveAction() {
     case 1:
         if (mTimers[1] == 0) {
             field_0x5bc = 5.0f + cM_rndF(5.0f);
-            mTimers[1] = 40.0f + cM_rndF(40.0f);
+            mTimers[1] = (s16)(40.0f + cM_rndF(40.0f));
 
             sp34 = *s_LinkPos - current.pos;
 
@@ -1611,7 +1611,7 @@ void daB_GG_c::F_MoveAction() {
         }
 
         if (mTimers[2] == 0) {
-            mTimers[2] = 40.0f + cM_rndF(40.0f);
+            mTimers[2] = (s16)(40.0f + cM_rndF(40.0f));
 
             field_0x5c0 = cM_rndFX(5.0f);
             if (current.pos.y < 400.0f + BREG_F(10)) {
@@ -1725,7 +1725,7 @@ void daB_GG_c::F_LV7_W_MoveAction() {
 
     switch (mMode) {
     case 0:
-        mTimers[0] = 200.0f + cM_rndF(200.0f);
+        mTimers[0] = (s16)(200.0f + cM_rndF(200.0f));
         mMode++;
         field_0x644 = 1.0f;
         mCcHookCyl.OffTgSetBit();
@@ -1891,7 +1891,7 @@ void daB_GG_c::F_AttackAction() {
             fopAcM_OnStatus(this, fopAcStts_UNK_0x80000_e);
 
             if (field_0x6ba != 0) {
-                mTimers[0] = l_HIO.fly_attack_wait_time * 0.5f;
+                mTimers[0] = (s16)(l_HIO.fly_attack_wait_time * 0.5f);
             } else {
                 mTimers[0] = l_HIO.fly_attack_wait_time;
             }
@@ -1980,9 +1980,9 @@ void daB_GG_c::F_DamageAction() {
             field_0x5bc = 0.0f;
 
             if (field_0x5b6 != 0) {
-                mTimers[2] = 0.8f * l_HIO.takeoff2_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff2_time);
             } else {
-                mTimers[2] = 0.8f * l_HIO.takeoff_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff_time);
             }
 
             if (field_0x5ce != 0xFF && dComIfGs_isSwitch(142, fopAcM_GetRoomNo(this))) {
@@ -1999,7 +1999,7 @@ void daB_GG_c::F_DamageAction() {
             mTimers[0] = 1;
         }
 
-        if (mTimers[0] == 1 && mAnm == BCK_GGA_PULL) {
+        if (reachedThisTick(mTimers[0], 1.0f) && mAnm == BCK_GGA_PULL) {
             mMode++;
             fopAcM_cancelHookCarryNow(this);
             fopAcM_OffStatus(this, fopAcStts_UNK_0x80000_e);
@@ -2074,9 +2074,9 @@ void daB_GG_c::F_DamageAction() {
             field_0x5bc = 0.0f;
 
             if (field_0x5b6 != 0) {
-                mTimers[2] = 0.8f * l_HIO.takeoff2_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff2_time);
             } else {
-                mTimers[2] = 0.8f * l_HIO.takeoff_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff_time);
             }
 
             if (field_0x5ce != 0xFF && dComIfGs_isSwitch(142, fopAcM_GetRoomNo(this))) {
@@ -2461,7 +2461,7 @@ void daB_GG_c::G_MoveAction() {
     case 2:
         if (mAnm != BCK_GGB_WALK) {
             SetAnm(BCK_GGB_WALK, 2, 5.0f, 1.0f);
-            mTimers[0] = 50.0f + cM_rndF(50.0f);
+            mTimers[0] = (s16)(50.0f + cM_rndF(50.0f));
             int sp1C = cM_rndF(100.0f);
             field_0x5bc = 10.0f;
             current.angle.y = s_TargetAngle;
@@ -2484,7 +2484,7 @@ void daB_GG_c::G_MoveAction() {
     case 3:
         if (mAnm != BCK_GGB_WAIT_B) {
             SetAnm(BCK_GGB_WAIT_B, 2, 5.0f, 1.0f);
-            mTimers[0] = 10.0f + cM_rndF(10.0f);
+            mTimers[0] = (s16)(10.0f + cM_rndF(10.0f));
             speedF = 0.0f;
             field_0x5bc = 0.0f;
             current.angle.y = 0;
@@ -2493,7 +2493,7 @@ void daB_GG_c::G_MoveAction() {
         if (mTimers[0] == 0) {
             mMode = 1;
             if (s_dis < 500.0f) {
-                mTimers[0] = 100.0f + cM_rndF(100.0f);
+                mTimers[0] = (s16)(100.0f + cM_rndF(100.0f));
 
                 int rnd = cM_rndF(100.0f);
                 if (rnd > 50) {
@@ -3059,7 +3059,7 @@ void daB_GG_c::G_DeathAction() {
             }
         }
 
-        if (mTimers[1] == (90.0f + aREG_F(1)) && mType == TYPE_L7_MBOSS) {
+        if (reachedThisTick(mTimers[1], 90.0f + aREG_F(1)) && mType == TYPE_L7_MBOSS) {
             player->changeOriginalDemo();
             player->changeDemoMode(0x1E, 0, 0, 0);
         }
@@ -3095,8 +3095,8 @@ void daB_GG_c::G_DeathAction1() {
         field_0x684 = sp50;
     } else if (mpModelMorf->getFrame() > 2.0f && 0.0f != field_0x684.z) {
         sp2C = mSwordPos;
-        field_0x684.y += -9.0f + aREG_F(9);
-        mSwordPos += field_0x684;
+        field_0x684.y += (-9.0f + aREG_F(9)) * DELTA_TIME;
+        mSwordPos += field_0x684 * DELTA_TIME;
 
         cLib_chaseAngleS(&mSwordRot.z, -0x3500, 0x500);
         cLib_chaseAngleS(&mSwordRot.x, 0x4FA0, 0x500);
@@ -3151,8 +3151,8 @@ void daB_GG_c::DeathCam() {
         field_0x684 = sp48;
     } else if ((mpModelMorf->getFrame() > 176.0f || mpModelMorf->isStop()) && 0.0f != field_0x684.z) {
         sp24 = mSwordPos;
-        field_0x684.y += -7.0f + aREG_F(9);
-        mSwordPos += field_0x684;
+        field_0x684.y += (-7.0f + aREG_F(9)) * DELTA_TIME;
+        mSwordPos += field_0x684 * DELTA_TIME;
 
         cLib_chaseAngleS(&mSwordRot.z, -0x3500, 0x500);
         cLib_chaseAngleS(&mSwordRot.x, 0x4FA0, 0x500);
@@ -3197,14 +3197,14 @@ void daB_GG_c::DeathCam() {
         break;
     case 1:
         sp30.set(0.0f, 0.0f, -57.0f);
-        field_0x658 -= 0x10;
+        field_0x658 = wrapAngle(field_0x658 - 16.0f * DELTA_TIME);
         sp48.set(0.0f, 0.0f, 0.0f);
 
         mDoMtx_stack_c::copy(mpModelMorf->getModel()->getAnmMtx(6));
         mDoMtx_stack_c::multVec(&sp48, &sp48);
         field_0x60c = sp48;
         field_0x60c.y -= 80.0f + BREG_F(1);
-        field_0x650 += 0.5f + aREG_F(11);
+        field_0x650 += (0.5f + aREG_F(11)) * DELTA_TIME;
 
         if (field_0x60c.y > (150.0f + BREG_F(4))) {
             field_0x60c.y = 150.0f + BREG_F(4);
@@ -3213,7 +3213,7 @@ void daB_GG_c::DeathCam() {
         }
 
         sp48.set(0.0f, field_0x618.y, field_0x650);
-        cLib_offsetPos(&field_0x618, &sp30, (shape_angle.y + field_0x658), &sp48);
+        cLib_offsetPos(&field_0x618, &sp30, (s16)(shape_angle.y + (s16)field_0x658), &sp48);
         SetMoveCam1(0.1f + BREG_F(15), 50.0f + BREG_F(16));
 
         sp30 = current.pos;
@@ -3237,14 +3237,14 @@ void daB_GG_c::DeathCam() {
         break;
     case 2:
         sp30.set(0.0f, 0.0f, -57.0f);
-        field_0x658 -= 0x10;
+        field_0x658 = wrapAngle(field_0x658 - 16.0f * DELTA_TIME);
         sp48.set(0.0f, 0.0f, 0.0f);
 
         mDoMtx_stack_c::copy(mpModelMorf->getModel()->getAnmMtx(6));
         mDoMtx_stack_c::multVec(&sp48, &sp48);
         field_0x60c = sp48;
         field_0x60c.y -= 80.0f + BREG_F(1);
-        field_0x650 += 0.5f + aREG_F(11);
+        field_0x650 += (0.5f + aREG_F(11)) * DELTA_TIME;
 
         if (mpModelMorf->getFrame() < 200.0f) {
             if (field_0x60c.y > (150.0f + BREG_F(4))) {
@@ -3273,7 +3273,7 @@ void daB_GG_c::DeathCam() {
         }
 
         sp48.set(0.0f, field_0x618.y, field_0x650);
-        cLib_offsetPos(&field_0x618, &sp30, (shape_angle.y + field_0x658), &sp48);
+        cLib_offsetPos(&field_0x618, &sp30, (s16)(shape_angle.y + (s16)field_0x658), &sp48);
         SetMoveCam1(0.1f + BREG_F(15), 50.0f + BREG_F(16));
         break;
     case 3:
@@ -3302,7 +3302,7 @@ void daB_GG_c::DeathCam() {
 
             mTimers[2] = 110;
             mTimers[0] = 1000;
-        } else if (mTimers[2] == 1) {
+        } else if (reachedThisTick(mTimers[2], 1.0f)) {
             if (field_0x5cf != 0xFF && !dComIfGs_isSwitch(field_0x5cf, fopAcM_GetRoomNo(this))) {
                 dComIfGs_onSwitch(field_0x5cf, fopAcM_GetRoomNo(this));
                 dComIfGs_onStageMiddleBoss();
@@ -3507,9 +3507,11 @@ void daB_GG_c::HeadAction() {
         break;
     case 1:
         spC = mHeadPos;
-        field_0x6a8.y += -7.0f;
-        mHeadPos += field_0x6a8;
-        mHeadRot += field_0x6b4;
+        field_0x6a8.y += -7.0f * DELTA_TIME;
+        mHeadPos += field_0x6a8 * DELTA_TIME;
+        mHeadRot.x += (s16)(field_0x6b4.x * DELTA_TIME);
+        mHeadRot.y += (s16)(field_0x6b4.y * DELTA_TIME);
+        mHeadRot.z += (s16)(field_0x6b4.z * DELTA_TIME);
 
         sp28.Set(&spC, &mHeadPos, NULL);
         if (dComIfG_Bgsp().LineCross(&sp28)) {
@@ -3550,11 +3552,11 @@ void daB_GG_c::HeadAction() {
             field_0x6b4.z = 0x500;
         }
 
-        field_0x6a8.y += -5.0f;
-        mHeadPos += field_0x6a8;
-        mHeadRot.x += field_0x6b4.x;
-        mHeadRot.y += field_0x6b4.y;
-        mHeadRot.z += field_0x6b4.z;
+        field_0x6a8.y += -5.0f * DELTA_TIME;
+        mHeadPos += field_0x6a8 * DELTA_TIME;
+        mHeadRot.x += (s16)(field_0x6b4.x * DELTA_TIME);
+        mHeadRot.y += (s16)(field_0x6b4.y * DELTA_TIME);
+        mHeadRot.z += (s16)(field_0x6b4.z * DELTA_TIME);
 
         if (mHeadPos.y < 15.0f) {
             mHeadPos.y = 15.0f;
@@ -3708,16 +3710,10 @@ int daB_GG_c::Execute() {
     s_dis = current.pos.abs(*s_LinkPos);
 
     for (int i = 0; i < 4; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
-    field_0x5cc--;
-    if (field_0x5cc <= 0) {
-        field_0x5cc = 0;
-    }
+    field_0x5cc = countDown(field_0x5cc);
 
     Yazirushi();
     Action();
@@ -3842,10 +3838,7 @@ void daB_GG_c::MoveAt() {
 void daB_GG_c::F_AtHit() {
     daPy_py_c* player = daPy_getPlayerActorClass();
 
-    field_0x65a--;
-    if (field_0x65a <= 0) {
-        field_0x65a = 0;
-    }
+    field_0x65a = countDown(field_0x65a);
 
     if (field_0x65a > 0) {
         for (int i = 0; i < 3; i++) {
@@ -3877,9 +3870,9 @@ void daB_GG_c::ChanceTime() {
             }
 
             if (field_0x5b6 != 0) {
-                mTimers[2] = 0.8f * l_HIO.takeoff2_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff2_time);
             } else {
-                mTimers[2] = 0.8f * l_HIO.takeoff_time;
+                mTimers[2] = (s16)(0.8f * l_HIO.takeoff_time);
             }
         }
 

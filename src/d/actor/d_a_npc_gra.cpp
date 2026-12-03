@@ -2171,7 +2171,7 @@ BOOL daNpc_grA_c::ECut_talkSpa(int i_staffID) {
         }
         break;
     case 2:
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r30 = TRUE;
             setLookMode(5);
         }
@@ -2333,7 +2333,7 @@ BOOL daNpc_grA_c::ECut_grDSRoll(int i_staffID) {
                 setMotion(0, -1.0f, 0);
             }
         }
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (mMotion == 0x15) {
                 if (field_0x14D8 == 0x16 && fopAcM_searchPlayerAngleY(this) == mCurAngle.y) {
                     r28 = 1;
@@ -2623,7 +2623,7 @@ BOOL daNpc_grA_c::ECut_noneLook(int i_staffID) {
         r30 = 1;
         break;
     case 0xa:
-        if (cLib_calcTimer(&mEventTimer) != 0) {
+        if (retailFrame() && cLib_calcTimer(&mEventTimer) != 0) {
             if (mEventTimer == 0xf) {
                 setLookMode(0);
                 r30 = 1;
@@ -2904,7 +2904,7 @@ BOOL daNpc_grA_c::ECut_carrySpaWater(int i_staffID) {
             mAnm_p->setPlaySpeed(field_0x14D4);
             speedF = field_0x14D4 * 10.0f;
         }
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r28 = 1;
         }
         break;
@@ -3113,7 +3113,7 @@ BOOL daNpc_grA_c::ECut_rollRockCrash(int i_staffID) {
     case 0x3c:
         cLib_addCalc2(&field_0x14D4, 5.0f, 0.1f, 0.1f);
         mAnm_p->setPlaySpeed(field_0x14D4);
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             r28 = 1;
         }
         break;
@@ -3475,12 +3475,12 @@ BOOL daNpc_grA_c::waitKickOut(void*) {
                                         mpHIO->m.mWalkingRotationSpeed);
                     setAngle(current.angle.y);
                 }
-            } else if (cLib_calcTimer(&field_0x1694) == 0) {
+            } else if ((field_0x1694 = countDown(field_0x1694)) == 0) {
                 setExpression(0x17, -1.0f);
                 setMotion(1, -1.0f, 0);
-            } else if (field_0x1694 == 0x78) {
+            } else if (reachedThisTick(field_0x1694, 0x78)) {
                 setLookMode(8);
-            } else if (field_0x1694 == 0x3c) {
+            } else if (reachedThisTick(field_0x1694, 0x3c)) {
                 setLookMode(0);
             }
         }

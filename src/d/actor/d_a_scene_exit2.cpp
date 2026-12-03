@@ -103,7 +103,7 @@ int daScExit_c::demoProc() {
             if (timer_p == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *timer_p;
+                mTimer = (u8)*timer_p;
             }
             break;
         }
@@ -119,7 +119,8 @@ int daScExit_c::demoProc() {
 
     switch (act_id) {
     case WAIT_e:
-        if (cLib_calcTimer(&mTimer) == 0) {
+        mTimer = countDown(mTimer);
+        if (mTimer == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffID);
         }
         break;

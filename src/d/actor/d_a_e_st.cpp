@@ -2693,7 +2693,7 @@ static int daE_ST_Execute(e_st_class* i_this) {
         scale = 1.0f;
     }
 
-    i_this->mFrameCounter += DELTA_TIME;
+    i_this->mFrameCounter = wrapAngle(i_this->mFrameCounter + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
         i_this->mTimers[i] = countDown(i_this->mTimers[i]);
@@ -2726,7 +2726,7 @@ static int daE_ST_Execute(e_st_class* i_this) {
             pos.y = 0.0f;
             pos.z = i_this->field_0x7ec * -cM_ssin((int)(i_this->field_0x7f0 * (TREG_S(4) + 900)));
             MtxPosition(&pos, &offset);
-            i_this->field_0x7f0 += DELTA_TIME;
+            i_this->field_0x7f0 = wrapAngle(i_this->field_0x7f0 + DELTA_TIME);
             cLib_addCalc0(&i_this->field_0x7ec, 1.0f, 0.1f);
             sVar1 = pos.z * (TREG_F(17) + -5.0f);
         }
@@ -3181,7 +3181,7 @@ static cPhs_Step daE_ST_Create(fopAc_ac_c* a_this) {
             a_this->field_0x560 = a_this->health = 80;
         }
 
-        i_this->mFrameCounter = (int)cM_rndF(65535.0f);
+        i_this->mFrameCounter = (s16)(int)cM_rndF(65535.0f);
         i_this->field_0x724 = 1.0f;
         i_this->field_0x6b0 = a_this->current.pos;
         daE_ST_Execute(i_this);

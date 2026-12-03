@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_b_zant_sima.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_obj_msima.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_com_inf_game.h"
@@ -82,7 +83,7 @@ void daB_ZANTS_c::action() {
     }
 
     cLib_addCalcAngleS2(&mRotation.x, 0, 8, 0x40);
-    mRotation.x += mRotation.z;
+    mRotation.x += dtStepS(mRotation.z);
     if (0x1400 < mRotation.x) {
         mRotation.x = 0x1400;
         mRotation.z = 0;
@@ -97,7 +98,7 @@ void daB_ZANTS_c::action() {
     cLib_addCalc2(&mHeight, target_height, 0.2f, 20.0f);
     for (int i = 0; i < 2; i++) {
         if (mSinkTimers[i] != 0) {
-            mSinkTimers[i]--;
+            mSinkTimers[i] = countDown(mSinkTimers[i]);
         }
     }
 }

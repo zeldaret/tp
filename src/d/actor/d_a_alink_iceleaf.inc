@@ -87,7 +87,9 @@ int daAlink_c::boardCommon(BOOL i_canMove) {
     }
 
     if (mProcVar0.field_0x3008 != 0) {
-        mProcVar0.field_0x3008--;
+        if (mFrameStep) {
+            mProcVar0.field_0x3008--;
+        }
         onResetFlg1(RFLG1_BOARD_NO_FOOT_ANGLE);
     }
 
@@ -336,6 +338,7 @@ int daAlink_c::procBoardRideInit() {
     shape_angle.y = sp8.atan2sX_Z();
 
     mNormalSpeed = 0.020833334f * (-gravity * sp8.absXZ());
+    correctLaunchSpeed();
     current.angle.y = shape_angle.y;
 
     field_0x3588 = l_waitBaseAnime;
@@ -430,9 +433,12 @@ int daAlink_c::procBoardWait() {
                 setSingleAnimeBase(ANM_RIDE_CUT_TURN_CHARGE);
             }
 
-            mProcVar1.mBoardSwordChargeTime++;
+            bool chargeStep = mFrameStep || mProcVar1.mBoardSwordChargeTime == 0;
+            if (chargeStep) {
+                mProcVar1.mBoardSwordChargeTime++;
+            }
 
-            if (mProcVar1.mBoardSwordChargeTime == mpHIO->mCut.m.mNormalSwingDuration) {
+            if (chargeStep && mProcVar1.mBoardSwordChargeTime == mpHIO->mCut.m.mNormalSwingDuration) {
                 setSwordVoiceSe(Z2SE_AL_V_TAME);
             }
 
@@ -554,6 +560,7 @@ int daAlink_c::procBoardTurn() {
     } else if (mProcVar1.field_0x300a == 0) {
         if (mUnderFrameCtrl[0].checkPass(6.0f)) {
             speed.y = 20.0f;
+            correctLaunchSpeed();
             setJumpMode();
             mProcVar1.field_0x300a = 1;
         }
@@ -584,6 +591,7 @@ int daAlink_c::procBoardJumpInit(f32 i_jumpSpeed, BOOL i_isNoSpeed) {
 
     if (!i_isNoSpeed) {
         speed.y = cLib_minMaxLimit(i_jumpSpeed, mpHIO->mItem.mBoard.m.mMinJumpSpeedY, mpHIO->mItem.mBoard.m.mMaxJumpSpeedY);
+        correctLaunchSpeed();
     }
 
     mProcVar4.field_0x3010 = 0;
@@ -668,6 +676,7 @@ int daAlink_c::procBoardCutTurnInit() {
 
     if (mpHIO->mItem.mBoard.m.mSpinAnm.mStartFrame >= 3.0f) {
         speed.y = cLib_minMaxLimit<f32>(mNormalSpeed * -cM_ssin(shape_angle.x), mpHIO->mItem.mBoard.m.mSpinMinJumpSpeedY, mpHIO->mItem.mBoard.m.mSpinMaxJumpSpeedY);
+        correctLaunchSpeed();
         if (!checkModeFlg(2)) {
             seStartOnlyReverb(Z2SE_AL_SNOBO_JUMP);
         }
@@ -726,6 +735,7 @@ int daAlink_c::procBoardCutTurn() {
                     speed.y = mpHIO->mItem.mBoard.m.mSpinMaxJumpSpeedY;
                 }
 
+                correctLaunchSpeed();
                 setJumpMode();
                 seStartOnlyReverb(Z2SE_AL_SNOBO_JUMP);
                 field_0x3198 = 1;

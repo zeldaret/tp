@@ -219,7 +219,7 @@ int daObjAvalanche_c::demoProc() {
             if (puVar3 == NULL) {
                 mTimer = 1;
             } else {
-                mTimer = *puVar3;
+                mTimer = (u8)*puVar3;
             }
             break;
         }
@@ -234,7 +234,8 @@ int daObjAvalanche_c::demoProc() {
     }
     switch (actIdx) {
     case 0:
-        if (cLib_calcTimer(&mTimer) == 0) {
+        mTimer = countDown(mTimer);
+        if (mTimer == 0.0f) {
             dComIfGp_evmng_cutEnd(mStaffId);
         }
         break;

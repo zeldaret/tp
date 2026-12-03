@@ -96,12 +96,15 @@ void daObjKWheel00_c::setMtx() {
     MTXCopy(mDoMtx_stack_c::get(), mNewBgMtx);
 
     if(mZAngularVelocity) {
-        mDoMtx_stack_c::copy(mTransformMtx);
+        if(retailSteps(mShakeStep) > 0) {
+            if(m_type == TYPE_LARGE_GOLD)
+                mShakeOffset.set(cM_rndFX(1.0f), cM_rndFX(1.0f), cM_rndFX(1.0f));
+            else
+                mShakeOffset.set(cM_rndFX(0.1f), cM_rndFX(0.1f), cM_rndFX(0.1f));
+        }
 
-        if(m_type == TYPE_LARGE_GOLD)
-            mDoMtx_stack_c::transM(cM_rndFX(1.0f), cM_rndFX(1.0f), cM_rndFX(1.0f));
-        else
-            mDoMtx_stack_c::transM(cM_rndFX(0.1f), cM_rndFX(0.1f), cM_rndFX(0.1f));
+        mDoMtx_stack_c::copy(mTransformMtx);
+        mDoMtx_stack_c::transM(mShakeOffset.x, mShakeOffset.y, mShakeOffset.z);
 
         MTXCopy(mDoMtx_stack_c::get(), mTransformMtx);
     }

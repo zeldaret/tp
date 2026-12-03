@@ -8,6 +8,7 @@
 #include "d/actor/d_a_obj_lv6swturn.h"
 
 #include "d/actor/d_a_obj_lv6elevta.h"
+#include "SSystem/SComponent/c_counter.h"
 
 //
 // Declarations:
@@ -172,9 +173,9 @@ int daObjLv6ElevtA_c::Execute(Mtx** i_pMtx) {
 
     if (mMode == 2) {
 #if DEBUG
-        ANGLE_ADD(mAngle, (f32)0x3fff / l_HIO.mRightAngleTurnFrameCount);
+        ANGLE_ADD(mAngle, dtStepS((s16)((f32)0x3fff / l_HIO.mRightAngleTurnFrameCount)));
 #else
-        ANGLE_ADD(mAngle, (f32)0x3fff / 150);
+        ANGLE_ADD(mAngle, dtStepS((s16)((f32)0x3fff / 150)));
 #endif
         if (mAngle > 0x3fff) {
             mAngle = 0x3fff;
@@ -183,9 +184,9 @@ int daObjLv6ElevtA_c::Execute(Mtx** i_pMtx) {
         moveAngle(found);
     } else if (mMode == 3) {
 #if DEBUG
-        ANGLE_SUB(mAngle, (f32)0x3fff / l_HIO.mRightAngleTurnFrameCount);
+        ANGLE_SUB(mAngle, dtStepS((s16)((f32)0x3fff / l_HIO.mRightAngleTurnFrameCount)));
 #else
-        ANGLE_SUB(mAngle, (f32)0x3fff / 150);
+        ANGLE_SUB(mAngle, dtStepS((s16)((f32)0x3fff / 150)));
 #endif
         if (mAngle < -0x3fff) {
             mAngle = -0x3fff;
@@ -195,9 +196,9 @@ int daObjLv6ElevtA_c::Execute(Mtx** i_pMtx) {
     } else if (mMode == 1) {
         if (mAngle > 0) {
 #if DEBUG
-            ANGLE_SUB(mAngle, (f32)0x3fff / l_HIO.mRightAngleTurnFrameCount);
+            ANGLE_SUB(mAngle, dtStepS((s16)((f32)0x3fff / l_HIO.mRightAngleTurnFrameCount)));
 #else
-            ANGLE_SUB(mAngle, (f32)0x3fff / 150);
+            ANGLE_SUB(mAngle, dtStepS((s16)((f32)0x3fff / 150)));
 #endif
             if (mAngle < 0) {
                 mAngle = 0;
@@ -207,9 +208,9 @@ int daObjLv6ElevtA_c::Execute(Mtx** i_pMtx) {
 
         } else if (mAngle < 0) {
 #if DEBUG
-            ANGLE_ADD(mAngle, (f32)0x3fff / l_HIO.mRightAngleTurnFrameCount);
+            ANGLE_ADD(mAngle, dtStepS((s16)((f32)0x3fff / l_HIO.mRightAngleTurnFrameCount)));
 #else
-            ANGLE_ADD(mAngle, (f32)0x3fff / 150);
+            ANGLE_ADD(mAngle, dtStepS((s16)((f32)0x3fff / 150)));
 #endif
             if (mAngle > 0) {
                 mAngle = 0;

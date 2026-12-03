@@ -1026,8 +1026,7 @@ BOOL daBgObj_c::checkHitAt(cCcD_Obj* i_hitObj) {
             break;
         }
 
-        field_0xd01 = i_hitObj->ChkAtType(AT_TYPE_BOMB) != 0;
-        field_0xd01 |= var_r8 != 0;
+        field_0xd01 = (i_hitObj->ChkAtType(AT_TYPE_BOMB) != 0 || var_r8 != 0) ? 1.0f : 0.0f;
     }
 
     return hit_flags != 0;
@@ -1256,7 +1255,7 @@ int daBgObj_c::ExecuteType1() {
     (this->*l_func[mAction])();
 
     if (field_0xd01 != 0 && field_0xd01 < 100) {
-        field_0xd01++;
+        field_0xd01 += DELTA_TIME;
     }
 
     return 1;

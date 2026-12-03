@@ -287,7 +287,7 @@ static int nodeCallBack(J3DJoint* i_joint, int param_2) {
         daObjBm_c* i_this = (daObjBm_c*)model->getUserArea();
 
         cMtx_copy(model->getAnmMtx(jnt_no), mDoMtx_stack_c::get());
-        s16 sVar1 = i_this->field_0x1000 * cM_scos((s16)(int)(i_this->field_0xff0 * (11500 + KREG_S(6))));
+        s16 sVar1 = i_this->field_0x1000 * cM_scos((s16)(int)(i_this->field_0xff0 * (double)(11500 + KREG_S(6))));
 
         if (jnt_no == i_this->getHeadJoint()) {
             mDoMtx_stack_c::XrotM(i_this->field_0xf96 + sVar1);

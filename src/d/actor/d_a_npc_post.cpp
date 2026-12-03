@@ -1266,14 +1266,14 @@ int daNpc_Post_c::cutDeliver(int i_staffId) {
     switch (prm) {
         case 0:
             mJntAnm.lookPlayer(0);
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
 
         case 1:
         case 2:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
 
@@ -1283,7 +1283,7 @@ int daNpc_Post_c::cutDeliver(int i_staffId) {
             break;
 
         case 3:
-            if (cLib_calcTimer(&mEventTimer) != 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) != 0) {
                 speedF = mHIO->m.run_spd;
 
                 if (fopAcM_searchPlayerDistanceXZ(this) < 200.0f) {
@@ -1337,13 +1337,13 @@ int daNpc_Post_c::cutDeliver(int i_staffId) {
             mCurAngle.y = shape_angle.y;
             cLib_chaseF(&speedF, mHIO->m.run_spd, 1.5f);
 
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
 
         case 10:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1452,7 +1452,7 @@ int daNpc_Post_c::wait(void* param_1) {
                         attention_info.flags = 0;
                     } else if (mSitFlag) {
                         if (mNodTimer != 0) {
-                            if (cLib_calcTimer(&mNodTimer) == 0) {
+                            if (retailFrame() && cLib_calcTimer(&mNodTimer) == 0) {
                                 mMotionSeqMngr.setNo(MOT_SIT_NOD, -1.0f, FALSE, 0);
                             }
                         } else if (mMotionSeqMngr.checkEndSequence()) {

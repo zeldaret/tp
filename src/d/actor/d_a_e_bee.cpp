@@ -207,7 +207,7 @@ static int bee_fly_action(e_bee_class* i_this, bee_s* i_bee) {
         }
     }
 
-    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 3500)) * 1500.0f;
+    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 3500.0)) * 1500.0f;
     s16 angle_x = cM_ssin((s16)(int)(i_bee->mCounter * 3000)) * 1500.0f;
     cLib_addCalcAngleS2(&i_bee->mAngle.y, angle_y + cM_atan2s(vec.x, vec.z), 1, 0x1000);
     f32 vec_xz = JMAFastSqrt(vec.x * vec.x + vec.z * vec.z);
@@ -407,8 +407,8 @@ static void bee_fail(bee_s* i_bee) {
 static void bee_start(e_bee_class* i_this, bee_s* i_bee) {
     cXyz vec = i_this->home.pos - i_bee->mPos;
     vec.y += 30;
-    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 4500)) * 4000.0f;
-    s16 angle_x = cM_ssin((s16)(int)(i_bee->mCounter * 5500)) * 4000.0f;
+    s16 angle_y = cM_ssin((s16)(int)(i_bee->mCounter * 4500.0)) * 4000.0f;
+    s16 angle_x = cM_ssin((s16)(int)(i_bee->mCounter * 5500.0)) * 4000.0f;
     cLib_addCalcAngleS2(&i_bee->mAngle.y, angle_y + cM_atan2s(vec.x, vec.z), 1, 0x1000);
     f32 vec_xz = JMAFastSqrt(vec.x * vec.x + vec.z * vec.z);
     cLib_addCalcAngleS2(&i_bee->mAngle.x, angle_x - cM_atan2s(vec.y, vec_xz), 1, 0x1000);
@@ -747,7 +747,7 @@ static cPhs_Step daE_Bee_Create(fopAc_ac_c* i_this) {
                 _this->mBees[i].mAction = bee_s::ACT_FLY;
             }
             _this->mBees[i].mPos = _this->home.pos;
-            _this->mBees[i].mCounter = wrapAngle(cM_rndF(0x10000));
+            _this->mBees[i].mCounter = wrapAngle((f32)(int)cM_rndF(0x10000));
             _this->mBees[i].mScale = cM_rndFX(0.1f) + 1.0f;
         }
 

@@ -68,8 +68,8 @@ private:
     /* 0xCA0 */ u8 swNo;
     /* 0xCA1 */ u8 arg0;
     /* 0xCA2 */ u8 field_0xca2;
-    /* 0xCA3 */ u8 field_0xca3;
-    /* 0xCA4 */ s16 walkTimer;
+    /* 0xCA3 */ f32 field_0xca3;
+    /* 0xCA4 */ f32 walkTimer;
     /* 0xCA6 */ s16 field_0xca6;
 #if DEBUG
     /* 0xCB0 */ cXyz field_0xcb0_debug[2];

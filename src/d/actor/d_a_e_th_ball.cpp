@@ -10,6 +10,8 @@
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_s_play.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 
 enum daE_TH_ACTION {
     ACTION_STOP,
@@ -72,7 +74,7 @@ static void chain_draw(e_th_ball_class* i_this) {
 
         var_r28 = 0;
         for (int i = i_this->field_0x11d4; i < 19; i++) {
-            MtxTrans(i_this->field_0x11d8.m_pos[i].x, i_this->field_0x11d8.m_pos[i].y, i_this->field_0x11d8.m_pos[i].z, 0);
+            MtxTrans(i_this->field_0x11d8.m_pos[i].x + i_this->mChain21Offset.x, i_this->field_0x11d8.m_pos[i].y + i_this->mChain21Offset.y, i_this->field_0x11d8.m_pos[i].z + i_this->mChain21Offset.z, 0);
             cMtx_YrotM(*calc_mtx, i_this->field_0x11d8.m_rot[i].y);
             cMtx_XrotM(*calc_mtx, i_this->field_0x11d8.m_rot[i].x);
 
@@ -121,7 +123,7 @@ static void chain_control_01(e_th_ball_class* i_this) {
     cXyz* pos_p = &chain_s->m_pos[1];
     csXyz* rot_p = &chain_s->m_rot[1];
     f32* var_r28 = &chain_s->field_0x6a4[1];
-    f32 temp_f27 = i_this->field_0xde4 - (20.0f - (20.0f * i_this->field_0xdd4));
+    f32 temp_f27 = (i_this->field_0xde4 - (20.0f - (20.0f * i_this->field_0xdd4))) * DELTA_TIME;
 
     Vec sp3C;
     cXyz sp30;
@@ -130,7 +132,7 @@ static void chain_control_01(e_th_ball_class* i_this) {
     cMtx_XrotM(*calc_mtx, -cM_atan2s(mae.y, JMAFastSqrt((mae.x * mae.x) + (mae.z * mae.z))));
     mae.x = 0.0f;
     mae.y = 0.0f;
-    mae.z = 1000.0f * i_this->field_0xdd4;
+    mae.z = 1000.0f * i_this->field_0xdd4 * DELTA_TIME;
     MtxPosition(&mae, &sp30);
     mae.z = 0.0f;
 
@@ -272,13 +274,13 @@ static void chain_control_11(e_th_ball_class* i_this) {
     cXyz* pos_p = &chain_s->m_pos[1];
     csXyz* rot_p = &chain_s->m_rot[1];
     f32* var_r28 = &chain_s->field_0x398[1];
-    f32 temp_f27 = -20.0f;
+    f32 temp_f27 = -20.0f * DELTA_TIME;
 
     cXyz sp24;
     cMtx_YrotS(*calc_mtx, master->shape_angle.y);
     sp48.x = 0.0f;
     sp48.y = 0.0f;
-    sp48.z = 10.0f + TREG_F(10);
+    sp48.z = (10.0f + TREG_F(10)) * DELTA_TIME;
     MtxPosition(&sp48, &sp24);
 
     sp48.x = 0.0f;
@@ -378,7 +380,7 @@ static void chain_control_13(e_th_ball_class* i_this) {
     }
 }
 
-static void chain_control_21(e_th_ball_class* i_this) {
+static void chain_control_21(e_th_ball_class* i_this, int i_steps) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)i_this;
     int i;
     cXyz sp44;
@@ -387,64 +389,69 @@ static void chain_control_21(e_th_ball_class* i_this) {
     dBgS_GndChk gndchk;
 
     th_chain_2s* chain_s = &i_this->field_0x11d8;
-    chain_s->m_pos[0] = master->mHandL_Pos2;
 
-    cXyz* pos_p = &chain_s->m_pos[1];
-    cXyz* var_r29 = &chain_s->field_0x230[1];
-    csXyz* rot_p = &chain_s->m_rot[1];
-    f32* var_r28 = &chain_s->field_0x398[1];
-    f32 temp_f26 = -20.0f;
+    for (int step = 0; step < i_steps; step++) {
+        chain_s->m_pos[0] = master->mHandL_Pos2;
 
-    cXyz sp20;
-    sp44.x = 0.0f;
-    sp44.y = 0.0f;
-    sp44.z = 0.0f;
+        cXyz* pos_p = &chain_s->m_pos[1];
+        cXyz* var_r29 = &chain_s->field_0x230[1];
+        csXyz* rot_p = &chain_s->m_rot[1];
+        f32* var_r28 = &chain_s->field_0x398[1];
+        f32 temp_f26 = -20.0f;
 
-    f32 temp_f28 = 0.7f + XREG_F(5);
-    for (i = 1; i < 20; i++, pos_p++, rot_p++, var_r29++, var_r28++) {
-        f32 temp_f31 = var_r29[0].x + (pos_p[0].x - pos_p[-1].x);
-        f32 temp_f27;
-        f32 temp_f30 = var_r29[0].z + (pos_p[0].z - pos_p[-1].z);
-        f32 var_f29 = var_r29[0].y + (pos_p[0].y + temp_f26);
-        if (var_f29 <= *var_r28) {
-            var_f29 = *var_r28;
-        }
-        temp_f27 = var_f29 - pos_p[-1].y;
+        cXyz sp20;
+        sp44.x = 0.0f;
+        sp44.y = 0.0f;
+        sp44.z = 0.0f;
 
-        s16 spA, sp8;
-        sp8 = (s16)cM_atan2s(temp_f31, temp_f30);
-        spA = -cM_atan2s(temp_f27, JMAFastSqrt((temp_f31 * temp_f31) + (temp_f30 * temp_f30)));
-        cMtx_YrotS(*calc_mtx, sp8);
-        cMtx_XrotM(*calc_mtx, spA);
+        f32 temp_f28 = 0.7f + XREG_F(5);
+        for (i = 1; i < 20; i++, pos_p++, rot_p++, var_r29++, var_r28++) {
+            f32 temp_f31 = var_r29[0].x + (pos_p[0].x - pos_p[-1].x);
+            f32 temp_f27;
+            f32 temp_f30 = var_r29[0].z + (pos_p[0].z - pos_p[-1].z);
+            f32 var_f29 = var_r29[0].y + (pos_p[0].y + temp_f26);
+            if (var_f29 <= *var_r28) {
+                var_f29 = *var_r28;
+            }
+            temp_f27 = var_f29 - pos_p[-1].y;
 
-        if (i_this->field_0x11d4 == i - 1) {
-            sp44.z = 25.0f + XREG_F(2);
-        }
-        MtxPosition(&sp44, &sp38);
-        *var_r29 = *pos_p;
+            s16 spA, sp8;
+            sp8 = (s16)cM_atan2s(temp_f31, temp_f30);
+            spA = -cM_atan2s(temp_f27, JMAFastSqrt((temp_f31 * temp_f31) + (temp_f30 * temp_f30)));
+            cMtx_YrotS(*calc_mtx, sp8);
+            cMtx_XrotM(*calc_mtx, spA);
 
-        pos_p[0].x = pos_p[-1].x + sp38.x;
-        pos_p[0].y = pos_p[-1].y + sp38.y;
-        pos_p[0].z = pos_p[-1].z + sp38.z;
+            if (i_this->field_0x11d4 == i - 1) {
+                sp44.z = 25.0f + XREG_F(2);
+            }
+            MtxPosition(&sp44, &sp38);
+            *var_r29 = *pos_p;
 
-        var_r29[0].x = temp_f28 * (pos_p[0].x - var_r29[0].x);
-        var_r29[0].y = temp_f28 * (pos_p[0].y - var_r29[0].y);
-        var_r29[0].z = temp_f28 * (pos_p[0].z - var_r29[0].z);
+            pos_p[0].x = pos_p[-1].x + sp38.x;
+            pos_p[0].y = pos_p[-1].y + sp38.y;
+            pos_p[0].z = pos_p[-1].z + sp38.z;
 
-        rot_p[-1].x = spA;
-        rot_p[-1].y = sp8;
+            var_r29[0].x = temp_f28 * (pos_p[0].x - var_r29[0].x);
+            var_r29[0].y = temp_f28 * (pos_p[0].y - var_r29[0].y);
+            var_r29[0].z = temp_f28 * (pos_p[0].z - var_r29[0].z);
 
-        if (((i_this->mCounter + i) & 15) == 0) {
-            sp2C = *pos_p;
-            sp2C.y += 200.0f;
-            gndchk.SetPos(&sp2C);
+            rot_p[-1].x = spA;
+            rot_p[-1].y = sp8;
 
-            *var_r28 = 7.0f + dComIfG_Bgsp().GroundCross(&gndchk);
-            if (*var_r28 - pos_p->y > 200.0f) {
-                *var_r28 = pos_p->y;
+            if (((i_this->mCounter + i) & 15) == 0) {
+                sp2C = *pos_p;
+                sp2C.y += 200.0f;
+                gndchk.SetPos(&sp2C);
+
+                *var_r28 = 7.0f + dComIfG_Bgsp().GroundCross(&gndchk);
+                if (*var_r28 - pos_p->y > 200.0f) {
+                    *var_r28 = pos_p->y;
+                }
             }
         }
     }
+
+    i_this->mChain21Offset = master->mHandL_Pos2 - chain_s->m_pos[0];
 }
 
 static void normal_move(e_th_ball_class* i_this, s8 param_1) {
@@ -458,11 +465,11 @@ static void normal_move(e_th_ball_class* i_this, s8 param_1) {
     sp30.z = a_this->speedF;
     MtxPosition(&sp30, &sp24);
     sp24.y = a_this->speed.y;
-    a_this->current.pos += sp24;
+    a_this->current.pos += sp24 * DELTA_TIME;
 
-    a_this->speed.y -= 5.0f;
+    a_this->speed.y -= 5.0f * DELTA_TIME;
     if (param_1 != 0) {
-        ANGLE_ADD(a_this->current.angle.x, 200.0f * a_this->speedF);
+        ANGLE_ADD(a_this->current.angle.x, dtStepS(200.0f * a_this->speedF));
     }
 
     f32 y_speed = a_this->speed.y;
@@ -477,7 +484,7 @@ static void normal_move(e_th_ball_class* i_this, s8 param_1) {
 
     if (i_this->mAcch.ChkGroundHit()) {
         if (y_speed < -30.0f + TREG_F(19)) {
-            a_this->speed.y = 20.0f + TREG_F(18);
+            a_this->speed.y = 20.0f + TREG_F(18) + 2.5f * (1.0f - DELTA_TIME);
             i_this->mSound.startCollisionSE(Z2SE_HIT_HAMMER, dKy_pol_sound_get(&i_this->mAcch.m_gnd));
             
             cXyz sp18(a_this->current.pos);
@@ -529,7 +536,7 @@ static void e_th_ball_spin(e_th_ball_class* i_this) {
             cLib_addCalcAngleS2(&i_this->shape_angle.y, cM_atan2s(sp34.x, sp34.z), 1, 0xC00);
             cLib_addCalcAngleS2(&i_this->shape_angle.x, -cM_atan2s(sp34.y, JMAFastSqrt((sp34.x * sp34.x) + (sp34.z * sp34.z))), 1, 0xC00);
 
-            if (i_this->mTimers[0] == JREG_S(6) + 15) {
+            if (reachedThisTick(i_this->mTimers[0], JREG_S(6) + 15)) {
                 i_this->field_0x15c4 = JREG_S(7) + 2500;
             }
         } else {
@@ -538,7 +545,7 @@ static void e_th_ball_spin(e_th_ball_class* i_this) {
             i_this->field_0x1a8c = 1;
         }
 
-        i_this->shape_angle.z += i_this->field_0x15c4;
+        i_this->shape_angle.z += dtStepS(i_this->field_0x15c4);
 
         cLib_addCalcAngleS2(&i_this->field_0x15c4, 0, 1, JREG_S(8) + 25);
         cLib_addCalcAngleS2(&i_this->current.angle.y, 0, 1, 0x800);
@@ -552,7 +559,7 @@ static void e_th_ball_spin(e_th_ball_class* i_this) {
         if (i_this->mMode == 2) {
             i_this->field_0x15c0 = master->mpModelMorf->getFrame();
         } else {
-            i_this->field_0x15c0 += master->mSpinAnmSpeed;
+            i_this->field_0x15c0 += master->mSpinAnmSpeed * DELTA_TIME;
             if (i_this->field_0x15c0 >= 29.0f) {
                 i_this->field_0x15c0 -= 29.0f;
             }
@@ -586,9 +593,9 @@ static void e_th_ball_spin(e_th_ball_class* i_this) {
             }
 
             if (player->current.pos.y - master->current.pos.y > 50.0f) {
-                i_this->speed.y = 40.0f + TREG_F(12);
+                i_this->speed.y = 40.0f + TREG_F(12) + 2.5f * (1.0f - DELTA_TIME);
             } else {
-                i_this->speed.y = 10.0f + TREG_F(16);
+                i_this->speed.y = 10.0f + TREG_F(16) + 2.5f * (1.0f - DELTA_TIME);
             }
 
             i_this->mAction = ACTION_SHOT;
@@ -656,7 +663,7 @@ static void e_th_ball_shot(e_th_ball_class* i_this) {
             cLib_addCalcAngleS2(&i_this->shape_angle.x, 0, 1, 0x4000);
         } else if (temp_f31 > 0.0f) {
             ANGLE_ADD(i_this->current.angle.y, cM_rndFX(4000.0f));
-            i_this->speed.y = 20.0f + AREG_F(5);
+            i_this->speed.y = 20.0f + AREG_F(5) + 2.5f * (1.0f - DELTA_TIME);
         }
     
         if (i_this->speedF < -20.0f + AREG_F(6)) {
@@ -724,7 +731,7 @@ static void e_th_ball_return(e_th_ball_class* i_this) {
 
         if (i_this->speedF <= -40.0f) {
             i_this->speedF = -40.0f + BREG_F(15);
-            i_this->speed.y = 30.0f + BREG_F(16);
+            i_this->speed.y = 30.0f + BREG_F(16) + 2.5f * (1.0f - DELTA_TIME);
             i_this->shape_angle.y = cM_rndFX(3000.0f);
             i_this->shape_angle.x = cM_rndFX(3000.0f);
             i_this->field_0xde4 = 100.0f + JREG_F(2);
@@ -966,14 +973,10 @@ static int daE_TH_BALL_Execute(e_th_ball_class* i_this) {
     i_this->mCounter++;
 
     for (int i = 0; i < 3; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
-    if (i_this->field_0x658 != 0) {
-        i_this->field_0x658--;
-    }
+    i_this->field_0x658 = countDown(i_this->field_0x658);
 
     action(i_this);
 
@@ -995,7 +998,7 @@ static int daE_TH_BALL_Execute(e_th_ball_class* i_this) {
     chain_control_11(i_this);
     chain_control_12(i_this);
     chain_control_13(i_this);
-    chain_control_21(i_this);
+    chain_control_21(i_this, retailSteps(i_this->mChainStepTime));
     get_demo(i_this);
 
     i_this->mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));

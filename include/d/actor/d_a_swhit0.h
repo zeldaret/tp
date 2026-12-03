@@ -67,11 +67,11 @@ public:
     /* 0x5A8 */ Mtx field_0x5a8;
     /* 0x5D8 */ dCcD_Stts mColliderStts;
     /* 0x614 */ dCcD_Sph mSph;
-    /* 0x74C */ u8 mHitWaitTimer;
+    /* 0x74C */ f32 mHitWaitTimer;
     /* 0x74D */ u8 mAction;
-    /* 0x74E */ u8 mReadyTimer;
-    /* 0x750 */ s16 mCombackTimer;
-    /* 0x752 */ s16 mSwWaitTimer;
+    /* 0x74E */ f32 mReadyTimer;
+    /* 0x750 */ f32 mCombackTimer;
+    /* 0x752 */ f32 mSwWaitTimer;
     /* 0x754 */ u16 mFlags;
     /* 0x756 */ s16 mEventId;
     /* 0x758 */ int mStaffId;

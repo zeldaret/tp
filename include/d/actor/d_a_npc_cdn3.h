@@ -411,7 +411,7 @@ public:
     /* 0xB96 */ u8 field_0xb96;
     /* 0xB97 */ u8 m_seqStep;
     /* 0xB98 */ u8 field_0xb98;
-    /* 0xB99 */ u8 field_0xb99;
+    /* 0xB99 */ f32 field_0xb99;
 };
 
 STATIC_ASSERT(sizeof(daNpcCdn3_c) == 0xb9c);

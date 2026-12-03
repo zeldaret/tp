@@ -685,13 +685,11 @@ void daMidna_c::allAnimePlay() {
 
     if (checkStateFlg0(FLG0_UNK_800000)) {
         if (dMsgObject_isMouthCheck()) {
-            mFaceBckTimer = 20;
+            mFaceBckWait = 20.0f;
         } else {
-            if (mFaceBckTimer != 0) {
-                mFaceBckTimer--;
-            }
+            mFaceBckWait = countDown(mFaceBckWait);
         }
-        if (mFaceBckTimer == 0 && mFaceBck.checkFrame(0.0f)) {
+        if (mFaceBckWait == 0.0f && mFaceBck.checkFrame(0.0f)) {
             mFaceBck.setFrame(0.0f);
             mFaceBck.getBckAnm()->setFrame(0.0f);
         } else {
@@ -703,15 +701,15 @@ void daMidna_c::allAnimePlay() {
     if (mpModel != NULL && mpFaceBtp != NULL && mpFaceBtk != NULL) {
         s16 uvar6, uvar7;
         if (checkStateFlg0(FLG0_UNK_40)) {
-            if (mFrameCounter != 0) {
-                mFrameCounter++;
-                if (mFrameCounter > mpFaceBtp->getFrameMax()) {
-                    mFrameCounter = 0;
+            if (mBlinkFrame != 0.0f) {
+                mBlinkFrame += DELTA_TIME;
+                if (mBlinkFrame > mpFaceBtp->getFrameMax()) {
+                    mBlinkFrame = 0.0f;
                 }
-            } else if (cM_rnd() < 0.012f) {
-                mFrameCounter++;
+            } else if (cM_rnd() < tickChance(0.012f)) {
+                mBlinkFrame += DELTA_TIME;
             }
-            uvar7 = uvar6 = mFrameCounter;
+            uvar7 = uvar6 = mBlinkFrame;
         } else if (checkStateFlg0(FLG0_UNK_800000)) {
             uvar7 = uvar6 = mFaceBck.getFrame();
         } else {
@@ -754,7 +752,7 @@ void daMidna_c::allAnimePlay() {
         if (checkSetAnime(0, ANM_S_RETURN)) {
             mpGokouAppearBrk->setFrame(mpMorf->getEndFrame() - mpMorf->getFrame());
         } else if (checkSetAnime(0, ANM_RETURN)) {
-            f32 fvar8 = mpGokouAppearBrk->getFrame() - 2.0f;
+            f32 fvar8 = mpGokouAppearBrk->getFrame() - 2.0f * DELTA_TIME;
             if (fvar8 < 0.0f) {
                 fvar8 = 0.0f;
             }
@@ -1388,6 +1386,9 @@ void daMidna_c::checkMidnaPosState() {
         } else {
             cXyz start(current.pos.x, current.pos.y + 100.0f, current.pos.z);
             cXyz end = current.pos * 2.0f - old.pos;
+            if (DELTA_TIME != 1.0f && DELTA_TIME > 0.0f) {
+                end = current.pos + (current.pos - old.pos) * (1.0f / DELTA_TIME);
+            }
             end.y += 100.0f;
             mLinChk.Set(&start, &end, this);
             if (dComIfG_Bgsp().LineCross(&mLinChk)) {
@@ -1462,7 +1463,7 @@ BOOL daMidna_c::setFaceAnime(u16 i_resID, u16 param_1) {
     }
 
     mFaceBck.init(bck, TRUE, -1, 1.0f, 0, -1, true);
-    mFaceBckTimer = 20;
+    mFaceBckWait = 20.0f;
     return TRUE;
 }
 
@@ -1757,6 +1758,7 @@ void daMidna_c::setFaceBtp(u16 i_index, BOOL i_isDemo) {
         mpFaceBtp->searchUpdateMaterialID(mpModel->getModelData());
         mpModel->getModelData()->entryTexNoAnimator(mpFaceBtp);
         mFrameCounter = 0;
+        mBlinkFrame = 0.0f;
         mpFaceBtp->setFrame(mFrameCounter);
         offStateFlg0(FLG0_UNK_40);
     }
@@ -1788,6 +1790,7 @@ void daMidna_c::setFaceBtk(u16 i_index, BOOL i_isDemo) {
         mpFaceBtk->searchUpdateMaterialID(mpModel->getModelData());
         mpModel->getModelData()->entryTexMtxAnimator(mpFaceBtk);
         mFrameCounter = 0;
+        mBlinkFrame = 0.0f;
         mpFaceBtk->setFrame(mFrameCounter);
         offStateFlg0(FLG0_UNK_40);
     }
@@ -2254,8 +2257,8 @@ void daMidna_c::setAnm() {
             }
         } else if (
             daPy_py_c::checkNowWolf() && !bVar1 &&
-            ((mNeckAngle.y == 0 && mNeckAngle.x == 0 && anm != ANM_LEADWAIT && cM_rnd() < 0.01f) ||
-            (anm == ANM_LEADWAIT && !checkStateFlg0(FLG0_NO_HAIR_LEAD) && cM_rnd() < 0.0125f))
+            ((mNeckAngle.y == 0 && mNeckAngle.x == 0 && anm != ANM_LEADWAIT && cM_rnd() < tickChance(0.01f)) ||
+            (anm == ANM_LEADWAIT && !checkStateFlg0(FLG0_NO_HAIR_LEAD) && cM_rnd() < tickChance(0.0125f)))
         ) {
             onStateFlg0(FLG0_UNK_1);
             if (anm == ANM_LEADWAIT) {
@@ -2364,7 +2367,7 @@ void daMidna_c::setAnm() {
             setFaceAnime(m_anmDataTable[face_anm].mResID, 0xffff);
             if (checkHairOnlyAnime(face_anm)) {
                 mJntNo = JNT_CHIN;
-                mFaceBckTimer = 20;
+                mFaceBckWait = 20.0f;
             } else {
                 mJntNo = JNT_HEAD;
             }
@@ -2469,10 +2472,10 @@ void daMidna_c::clearEyeMove() {
 
 void daMidna_c::setEyeMove(cXyz const* i_atnPos, s16 i_angleX, s16 i_angleY) {
     daAlink_c* link = daAlink_getAlinkActorClass();
-    u8 timer = mEyeMoveTimer;
+    f32 timer = mEyeMoveWait;
     f32 move_x = mEyeMoveX;
     f32 move_y = mEyeMoveY;
-    mEyeMoveTimer = cM_rndF(30.0f) + 75.0f;
+    mEyeMoveWait = (u8)(cM_rndF(30.0f) + 75.0f);
     mEyeMoveX = 0.0f;
     mEyeMoveY = 0.0f;
 
@@ -2487,8 +2490,8 @@ void daMidna_c::setEyeMove(cXyz const* i_atnPos, s16 i_angleX, s16 i_angleY) {
         !dComIfGp_event_runCheck() && checkStateFlg0(FLG0_UNK_40) &&
         !dComIfGp_checkPlayerStatus1(0, 0x800000) && fabsf(speedF) < 0.01f
     ) {
-        if (timer != 0) {
-            mEyeMoveTimer = timer - 1;
+        if (timer != 0.0f) {
+            mEyeMoveWait = countDown(timer);
             mEyeMoveX = move_x;
             mEyeMoveY = move_y;
         } else if (move_x != 0 || move_y != 0) {
@@ -2631,10 +2634,6 @@ void daMidna_c::initHairAngle() {
     onStateFlg0(FLG0_UNK_8);
 }
 
-static f32 hairForceScale(f32 rate) {
-    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
-}
-
 void daMidna_c::setHairAngle() {
     if (!checkStateFlg0(FLG0_UNK_8)) {
         initHairAngle();
@@ -2666,7 +2665,7 @@ void daMidna_c::setHairAngle() {
     s16 target_angle_z, iVar16;
     iVar16 = field_0x872;
     BOOL bVar4 = false;
-    field_0x872 += (s16)((fVar2 * 0x1000 + 0x800) * DELTA_TIME);
+    field_0x872 += (fVar2 * 0x1000 + 0x800) * DELTA_TIME;
 
     cXyz* atn_pos = NULL;
     daAlink_c* link = daAlink_getAlinkActorClass();
@@ -2726,7 +2725,7 @@ void daMidna_c::setHairAngle() {
                 fVar1 = 1.0f;
             }
         } else {
-            f32 forceRate = hairForceScale(fVar4);
+            f32 forceRate = dampedForceScale(fVar4);
             vec = *pos - prev_pos + *dir * DELTA_TIME;
             vec += daAlink_getAlinkActorClass()->getWindSpeed() * forceRate;
             if (checkEndResetStateFlg0(ERFLG0_UNK_20)) {

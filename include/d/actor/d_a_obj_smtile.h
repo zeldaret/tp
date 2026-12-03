@@ -49,10 +49,10 @@ private:
     /* 0x590 */ cXyz field_0x590[21];
     /* 0x68C */ cXyz field_0x68c[21];
     /* 0x788 */ cXyz field_0x788[42];
-    /* 0x980 */ int mParticleTimers[21];
+    /* 0x980 */ f32 mParticleTimers[21];
     /* 0x9D4 */ int field_0x9d4[21];
     /* 0xA28 */ int field_0xa28[21];
-    /* 0xA7C */ int field_0xa7c;
+    /* 0xA7C */ f32 field_0xa7c;
     /* 0xA80 */ JPABaseEmitter* mEmitters[21];
     /* 0xAD4 */ u32 mParticleIds[21];
     /* 0xB28 */ u8 mType;

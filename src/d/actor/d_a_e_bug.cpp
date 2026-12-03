@@ -10,6 +10,8 @@
 #include "d/d_path.h"
 #include "d/actor/d_a_nbomb.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 #include <cstring>
 
 enum E_bug_RES_File_ID {
@@ -43,7 +45,7 @@ static int daE_Bug_Draw(e_bug_class* i_this) {
                 dComIfGp_entrySimpleModel(bugs->field_0x4, l_roomNo);
             }
         } else if (bugs->field_0x50 >= 1) {
-            if ((bugs->field_0x52 & 2) != 0) {
+            if (((int)bugs->field_0x52 & 2) != 0) {
                 dComIfGp_entrySimpleModel(bugs->field_0x0, l_roomNo);
             } else {
                 dComIfGp_entrySimpleModel(bugs->field_0x4, l_roomNo);
@@ -92,7 +94,7 @@ static void bug_mtxset(bug_s* i_this) {
     mDoMtx_stack_c::XrotM(i_this->field_0x3c.x);
     mDoMtx_stack_c::scaleM(l_HIO.field_0x8 * i_this->field_0x28, l_HIO.field_0x8 * i_this->field_0x28, l_HIO.field_0x8 * i_this->field_0x28);
 
-    if ((i_this->field_0x52 & 2) != 0) {
+    if (((int)i_this->field_0x52 & 2) != 0) {
         i_this->field_0x0->setBaseTRMtx(mDoMtx_stack_c::get());
     } else {
         i_this->field_0x4->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -116,7 +118,7 @@ static void bug_mtxset_stick(bug_s* i_this) {
     mDoMtx_stack_c::scaleM(l_HIO.field_0xc * i_this->field_0x28, l_HIO.field_0xc * i_this->field_0x28, l_HIO.field_0xc * i_this->field_0x28);
     mDoMtx_stack_c::transM(0.0f, 2.0f, 0.0f);
 
-    if ((i_this->field_0x52 & 2) != 0) {
+    if (((int)i_this->field_0x52 & 2) != 0) {
         i_this->field_0x0->setBaseTRMtx(mDoMtx_stack_c::get());
     } else {
         i_this->field_0x4->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -148,7 +150,7 @@ static void bug_mtxset_stickW(bug_s* i_this) {
     mDoMtx_stack_c::scaleM(l_HIO.field_0xc * i_this->field_0x28, l_HIO.field_0xc * i_this->field_0x28, l_HIO.field_0xc * i_this->field_0x28);
     mDoMtx_stack_c::transM(0.0f, 2.0f, 0.0f);
 
-    if ((i_this->field_0x52 & 2) != 0) {
+    if (((int)i_this->field_0x52 & 2) != 0) {
         i_this->field_0x0->setBaseTRMtx(mDoMtx_stack_c::get());
     } else {
         i_this->field_0x4->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -227,11 +229,11 @@ static void bug_ground_ang_set(bug_s* i_this) {
 
 static int bug_action(e_bug_class* a_this, bug_s* i_this) {
     int rv = 0;
-    i_this->field_0x18.x += i_this->field_0x30.x;
-    i_this->field_0x18.y += i_this->field_0x30.y;
-    i_this->field_0x18.z += i_this->field_0x30.z;
+    i_this->field_0x18.x += i_this->field_0x30.x * DELTA_TIME;
+    i_this->field_0x18.y += i_this->field_0x30.y * DELTA_TIME;
+    i_this->field_0x18.z += i_this->field_0x30.z * DELTA_TIME;
     
-    i_this->field_0x30.y -= 3.0f;
+    i_this->field_0x30.y -= 3.0f * DELTA_TIME;
     if (i_this->field_0x30.y < -60.0f) {
         i_this->field_0x30.y = -60.0f;
     }
@@ -243,7 +245,7 @@ static int bug_action(e_bug_class* a_this, bug_s* i_this) {
             i_this->field_0x18.y = fopAcM_gc_c::getGroundY();
             i_this->field_0x30.y = -i_this->field_0x24 - 0.5f;
 
-            if ((i_this->field_0x52 & 7) == 0) {
+            if (crossedEvery(i_this->field_0x52, 8.0f)) {
                 bug_ground_ang_set(i_this);
             }
 
@@ -268,7 +270,7 @@ static void bug_stick(bug_s* i_this) {
     sp30.set(0.0f, 0.0f, 0.0f);
     MtxPosition(&sp30, &sp48);
 
-    if ((i_this->field_0x52 & 15) == 0) {
+    if (crossedEvery(i_this->field_0x52, 16.0f)) {
         if (cM_rndF(1.0f) < 0.5f) {
             i_this->field_0x4a = cM_rndF(1000.0f) + 1000.0f;
         } else {
@@ -280,8 +282,8 @@ static void bug_stick(bug_s* i_this) {
         }
     }
 
-    i_this->field_0x48 += i_this->field_0x4a;
-    i_this->field_0x4c += i_this->field_0x4e;
+    i_this->field_0x48 += dtStepS(i_this->field_0x4a);
+    i_this->field_0x4c += dtStepS(i_this->field_0x4e);
     f32 fVar1 = cM_ssin(i_this->field_0x4c);
     cMtx_YrotS(*calc_mtx, i_this->field_0x48);
     sp30.x = 0.0f;
@@ -296,7 +298,7 @@ static void bug_stick(bug_s* i_this) {
     i_this->field_0x18 = sp48 + sp3c;
     i_this->field_0x3c.y = i_this->field_0x48 + 0x8000;
 
-    if ((i_this->field_0x52 & 15) == 0 && (daPy_getLinkPlayerActorClass()->checkFrontRoll() || daPy_getLinkPlayerActorClass()->checkMetamorphose() || 
+    if (crossedEvery(i_this->field_0x52, 16.0f) && (daPy_getLinkPlayerActorClass()->checkFrontRoll() || daPy_getLinkPlayerActorClass()->checkMetamorphose() || 
         daPy_getPlayerActorClass()->eventInfo.checkCommandDoor() || data_80697EAC != 0)) {
         i_this->field_0x50 = 1;
         i_this->field_0x3c.y = i_this->field_0x48;
@@ -304,7 +306,7 @@ static void bug_stick(bug_s* i_this) {
         i_this->field_0x24 = cM_rndF(3.0f) + 9.0f;
 
         i_this->mSound.startSound(Z2SE_EN_BUG_JUMP, 0, -1);
-        i_this->field_0x54[2] = cM_rndF(20.0f) + 20.0f;
+        i_this->field_0x54[2] = (int)(cM_rndF(20.0f) + 20.0f);
     }
 }
 
@@ -315,7 +317,7 @@ static void bug_stickW(bug_s* i_this) {
     sp34.set(0.0f, 0.0f, 0.0f);
     MtxPosition(&sp34, &sp4c);
 
-    if ((i_this->field_0x52 & 15) == 0) {
+    if (crossedEvery(i_this->field_0x52, 16.0f)) {
         if (cM_rndF(1.0f) < 0.5f) {
             i_this->field_0x4a = cM_rndF(1000.0f) + 1000.0f;
         } else {
@@ -327,8 +329,8 @@ static void bug_stickW(bug_s* i_this) {
         }
     }
 
-    i_this->field_0x48 += i_this->field_0x4a;
-    i_this->field_0x4c += i_this->field_0x4e;
+    i_this->field_0x48 += dtStepS(i_this->field_0x4a);
+    i_this->field_0x4c += dtStepS(i_this->field_0x4e);
     f32 fVar1 = cM_ssin(i_this->field_0x4c);
     cMtx_YrotS(*calc_mtx, i_this->field_0x48);
     sp34.x = 0.0f;
@@ -340,13 +342,13 @@ static void bug_stickW(bug_s* i_this) {
 }
 
 static void wind_move(bug_s* i_this) {
-    s16 sVar1 = i_this->field_0x52 * -0x1700;
-    i_this->field_0x3c.x -= 0xD00;
-    i_this->field_0x3c.y += 0x700;
+    s16 sVar1 = (int)(i_this->field_0x52 * -0x1700);
+    i_this->field_0x3c.x -= dtStepS(0xD00);
+    i_this->field_0x3c.y += dtStepS(0x700);
     i_this->field_0x30.x = cM_ssin(sVar1) * 25.0f;
     i_this->field_0x30.z = cM_scos(sVar1) * 25.0f;
     i_this->field_0x30.y = 20.0f;
-    i_this->field_0x18 += i_this->field_0x30;
+    i_this->field_0x18 += i_this->field_0x30 * DELTA_TIME;
 
     if (i_this->field_0x54[0] == 0 || simple_bg_check(i_this, 1) != 0) {
         i_this->field_0x50 = 1;
@@ -366,8 +368,8 @@ static void bug_fail(e_bug_class* a_this, bug_s* i_this) {
     }
 
     if (i_this->field_0x53 == 0) {
-        i_this->field_0x3c.x += 0x2000;
-        i_this->field_0x3c.y += 0x1300;
+        i_this->field_0x3c.x += dtStepS(0x2000);
+        i_this->field_0x3c.y += dtStepS(0x1300);
     } else {
         i_this->field_0x30.set(0.0f, 0.0f, 0.0f);
         i_this->field_0x3c.x = -0x8000;
@@ -434,7 +436,7 @@ static void damage_check(e_bug_class* a_this, bug_s* i_this) {
         if (sVar1 == 1) {
             i_this->field_0x50 = 4;
             i_this->field_0x51 = 0;
-            i_this->field_0x54[0] = cM_rndF(15.0f) + 15.0f + 25.0f;
+            i_this->field_0x54[0] = (int)(cM_rndF(15.0f) + 15.0f + 25.0f);
             i_this->mSound.startSound(Z2SE_EN_BUG_DIE, 0, -1);
             cMtx_YrotS(*calc_mtx, cM_atan2s(sp4c.x, sp4c.z));
             sp4c.x = 0.0f;
@@ -455,7 +457,7 @@ static void damage_check(e_bug_class* a_this, bug_s* i_this) {
             dComIfGp_setHitMark(1, actor, &i_this->field_0x18, NULL, &sp64, 0);
         } else {
             i_this->field_0x50 = 3;
-            i_this->field_0x54[0] = cM_rndF(10.0f) + 15.0f;
+            i_this->field_0x54[0] = (int)(cM_rndF(10.0f) + 15.0f);
             i_this->field_0x3c.y = cM_rndF(65536.0f);
         }
     }
@@ -489,7 +491,7 @@ static void set_wait(e_bug_class* a_this, bug_s* i_this) {
     }
 
     if (sVar1) {
-        i_this->field_0x54[0] = i_this->field_0x8 * 3.0f + cM_rndF(2.0f);
+        i_this->field_0x54[0] = (u8)(int)(i_this->field_0x8 * 3.0f + cM_rndF(2.0f));
         i_this->field_0x51 = 1;
         sp40 = i_this->field_0x18 - player->current.pos;
         i_this->field_0x3c.y = cM_rndFX(65536.0f);
@@ -501,13 +503,13 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
     cXyz sp68, sp74;
 
     if (i_this->field_0x53 != 0) {
-        if ((i_this->field_0x52 & 15) == 0) {
+        if (crossedEvery(i_this->field_0x52, 16.0f)) {
             i_this->field_0x4a = cM_rndF(1000.0f) + 700.0f;
             i_this->field_0x24 = cM_rndFX(0.5f) + 5.0f;
         }
 
         s16 sVar1 = cM_ssin(i_this->field_0x48) * 3000.0f;
-        i_this->field_0x48 += i_this->field_0x4a;
+        i_this->field_0x48 += dtStepS(i_this->field_0x4a);
         sp74.x = player->current.pos.x - i_this->field_0x18.x;
         sp74.z = player->current.pos.z - i_this->field_0x18.z;
 
@@ -518,14 +520,14 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
         cLib_addCalcAngleS2(&i_this->field_0x3c.y, i_this->field_0x42 + (sVar1 + cM_atan2s(sp74.x, sp74.z)), 2, 0x800);
         i_this->field_0x3c.x = 0;
     } else {
-        ANGLE_ADD(i_this->field_0x3c.x, (i_this->field_0x8 << 1) + 0xE00);
+        ANGLE_ADD(i_this->field_0x3c.x, dtStepS((i_this->field_0x8 << 1) + 0xE00));
     }
 
     i_this->field_0x30.x = i_this->field_0x24 * cM_ssin(i_this->field_0x3c.y);
     i_this->field_0x30.z = i_this->field_0x24 * cM_scos(i_this->field_0x3c.y);
     i_this->field_0x53 = bug_action(a_this, i_this);
 
-    if (i_this->field_0x54[1] == 1) {
+    if (reachedThisTick(i_this->field_0x54[1], 1.0f)) {
         i_this->field_0x42 = 0;
     }
 
@@ -533,7 +535,7 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
     f32 fVar1 = JMAFastSqrt(sp74.x * sp74.x + sp74.z * sp74.z);
     f32 fVar2 = sp74.y;
 
-    if ((i_this->field_0x52 & 1) != 0) {
+    if (crossedEvery(i_this->field_0x52 + 1.0f, 2.0f)) {
         f32 fVar3 = sp74.abs();
 
         if (i_this->field_0x53 != 0 && data_80697EAC == 0 && i_this->field_0x54[2] == 0 && fVar3 < 140.0f) {
@@ -568,7 +570,7 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
                 cMtx_YrotS(*calc_mtx, cM_atan2s(-sp68.x, -sp68.z));
                 sp68.x = 0.0f;
                 sp68.y = 0.0f;
-                sp68.z = 0.4f;
+                sp68.z = 0.4f * DELTA_TIME;
                 MtxPosition(&sp68, &sp74);
                 i_this->field_0x18.x += sp74.x;
                 i_this->field_0x18.z += sp74.z;
@@ -598,7 +600,7 @@ static void normal_move(e_bug_class* a_this, bug_s* i_this) {
             i_this->field_0x42 = -0x1000;
         }
 
-        i_this->field_0x54[1] = cM_rndF(30.0f) + 30.0f;
+        i_this->field_0x54[1] = (int)(cM_rndF(30.0f) + 30.0f);
     }
 }
 
@@ -622,12 +624,10 @@ static void bug_control(e_bug_class* a_this) {
             actor->current.pos = i_this->field_0x18;
 
             for (int j = 0; j < 3; j++) {
-                if (i_this->field_0x54[j] != 0) {
-                    i_this->field_0x54[j]--;
-                }
+                i_this->field_0x54[j] = countDown(i_this->field_0x54[j]);
             }
 
-            i_this->field_0x52++;
+            i_this->field_0x52 = fmodf(i_this->field_0x52 + DELTA_TIME, 256.0f);
 
             if (i_this->field_0x50 == -1) {
                 set_wait(a_this, i_this);

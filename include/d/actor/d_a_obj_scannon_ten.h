@@ -68,7 +68,7 @@ private:
     /* 0x5A8 */ Mtx mBgMtx;
     /* 0x5D8 */ f32 mGroundY;
     /* 0x5DC */ u32 mShadowKey;
-    /* 0x5E0 */ int mTimer;
+    /* 0x5E0 */ f32 mTimer;
     /* 0x5E4 */ int mStaffId;
     /* 0x5E8 */ u8 field_0x5E8[0x5EC - 0x5E8];
     /* 0x5EC */ s16 mEvtIdx;

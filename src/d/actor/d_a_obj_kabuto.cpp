@@ -159,7 +159,7 @@ void daObjKABUTO_c::WaitAction() {
     case 1:
         if (fopAcM_searchActorDistance(this, daPy_getPlayerActorClass()) < 1500.0f) {
             mTimers[0] = countDown(mTimers[0]);
-            if (mTimers[0] == 0 && cM_rndF(100.0f) < 90.0f * DELTA_TIME) {
+            if (mTimers[0] == 0 && cM_rndF(100.0f) < 100.0f * tickChance(0.9f)) {
                 mAction = ACT_WALK;
                 mMode = 0;
             }

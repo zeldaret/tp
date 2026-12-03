@@ -2424,7 +2424,7 @@ static void action(npc_ne_class* i_this) {
     if (!fopAcM_checkCarryNow(_this) && i_this->mAction != npc_ne_class::ACT_PATH_WALK) {
         cXyz* cc_move = i_this->mStts.GetCCMoveP();
         if (cc_move != NULL) {
-            f32 push = 1.0f - powf(0.9f, DELTA_TIME);
+            f32 push = dtEase(0.1f);
             _this->current.pos.x += cc_move->x * push;
             _this->current.pos.y += cc_move->y * push;
             _this->current.pos.z += cc_move->z * push;

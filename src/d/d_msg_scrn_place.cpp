@@ -12,10 +12,6 @@
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
 
-#if PLATFORM_PC
-#include "cr/core/render/viewport.hpp"
-#endif
-
 dMsgScrnPlace_c::dMsgScrnPlace_c() {
     static u64 t_tag[7] = {
         MULTI_CHAR('sfontb0'), MULTI_CHAR('sfontb1'), MULTI_CHAR('sfontb2'), MULTI_CHAR('sfontl0'), MULTI_CHAR('sfontl1'), MULTI_CHAR('sfontl2'), MULTI_CHAR('sfont00'),
@@ -113,20 +109,14 @@ dMsgScrnPlace_c::~dMsgScrnPlace_c() {
 void dMsgScrnPlace_c::exec() {
     mpPmP_c->scale(g_MsgObject_HIO_c.mStageTitleScaleX, g_MsgObject_HIO_c.mStageTitleScaleY);
 
-#if PLATFORM_PC
-    const f32 xShift = -cr::render::viewport::GetHUDPadX();
-#else
-    const f32 xShift = 0.0f;
-#endif
-
     mpFontParent->scale(g_MsgObject_HIO_c.mStageTitleCharSizeX,
                         g_MsgObject_HIO_c.mStageTitleCharSizeY);
-    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX + xShift,
+    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX,
                             g_MsgObject_HIO_c.mStageTitleCharPosY - mScaleX);
 
     mpBaseParent->scale(g_MsgObject_HIO_c.mStageTitleBaseSizeX,
                         g_MsgObject_HIO_c.mStageTitleBaseSizeY);
-    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX + xShift,
+    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX,
                             g_MsgObject_HIO_c.mStageTitleBasePosY - mScaleY);
 
     if (isTalkNow()) {

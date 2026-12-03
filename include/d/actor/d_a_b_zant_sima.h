@@ -27,7 +27,7 @@ public:
     /* 0x578 */ mDoExt_btkAnm* mpBtkAnm;
     /* 0x57C */ u32 mPlayerID;
     /* 0x580 */ u32 mBossID;
-    /* 0x584 */ u8 mSinkTimers[2];
+    /* 0x584 */ f32 mSinkTimers[2];
     /* 0x586 */ bool mSinkPlayer;
     /* 0x587 */ bool mSinkZant;
     /* 0x588 */ f32 mHeight;

@@ -45,13 +45,13 @@ static void action(obj_lbox_class* i_this) {
         break;
     case 1:
         if (i_this->field_0x57e[0] == 0) {
-            i_this->speed.y -= 5.0f;
+            i_this->speed.y -= 5.0f * DELTA_TIME;
             i_this->shape_angle.z = 0.0f;
         } else if (i_this->field_0x57e[0] < 0xf) {
-            i_this->shape_angle.z = cM_ssin(i_this->field_0x578 * 13000) * 200.0f;
-            i_this->speed.y -= 0.1f;
+            i_this->shape_angle.z = cM_ssin((s16)(int)((f64)i_this->field_0x578 * 13000)) * 200.0f;
+            i_this->speed.y -= 0.1f * DELTA_TIME;
         }
-        i_this->current.pos.y += i_this->speed.y;
+        i_this->current.pos.y += i_this->speed.y * DELTA_TIME;
         if (i_this->mObjAcch.ChkGroundHit()) {
             dComIfGp_getVibration().StartShock(5, 15, cXyz(0.0f, 1.0f, 0.0f));
             fopAcM_seStart(i_this, Z2SE_EN_FM_FOOTNOTE, 0);
@@ -86,10 +86,13 @@ static void action(obj_lbox_class* i_this) {
 }
 
 static int daObj_Lbox_Execute(obj_lbox_class* i_this) {
-    i_this->field_0x578++;
+    i_this->field_0x578 += DELTA_TIME;
+    if (i_this->field_0x578 >= 32768.0f) {
+        i_this->field_0x578 -= 65536.0f;
+    }
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x57e[i] != 0) {
-            i_this->field_0x57e[i]--;
+            i_this->field_0x57e[i] = countDown(i_this->field_0x57e[i]);
         }
     }
     action(i_this);

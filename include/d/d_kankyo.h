@@ -43,7 +43,7 @@ struct WIND_INF_ENTITY {
 
 struct EFLIGHT_PROC {
     /* 0x00 */ u8 mState;
-    /* 0x01 */ u8 mFrame;
+    /* 0x01 */ f32 mFrame;
     /* 0x04 */ int mLightType;
     /* 0x08 */ LIGHT_INFLUENCE field_0x8;
 };
@@ -51,7 +51,7 @@ struct EFLIGHT_PROC {
 struct SND_INFLUENCE {
     /* 0x00 */ cXyz position;
     /* 0x0C */ int field_0xc;
-    /* 0x10 */ int timer;
+    /* 0x10 */ f32 timer;
     /* 0x14 */ fpc_ProcID actor_id;
 };
 

@@ -821,7 +821,7 @@ int daNpc_Seira2_c::sit(void*) {
                     mFaceMotionSeqMngr.setNo(2, -1.0f, 0, 0);
                     mMotionSeqMngr.setNo(2, -1.0f, 0, 0);
                 }
-            } else {
+            } else if (retailFrame()) {
                 cLib_calcTimer(&mEventTimer);
             }
 
@@ -906,7 +906,7 @@ int daNpc_Seira2_c::worry(void*) {
                         mJntAnm.lookNone(0);
                     }
                 }
-            } else {
+            } else if (retailFrame()) {
                 cLib_calcTimer(&mEventTimer);
             }
 

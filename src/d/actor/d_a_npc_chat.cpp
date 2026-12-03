@@ -3972,7 +3972,7 @@ bool daNpcChat_c::fear(void* param_1) {
                     setAngle(shape_angle.y);
                 }
 
-                if (mAnm_p->getFrame() >= 1.0f && mAnm_p->getFrame() < 2.0f) {
+                if (mAnm_p->checkFrame(1.0f)) {
                     mSound.playVoice(2);
                 }
             }

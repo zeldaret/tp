@@ -74,7 +74,7 @@ cPhs_Step daZraFreeze_c::Create() {
         mParticleKey[0] = -1;
         mParticleKey[1] = -1;
         field_0x5cf = 0;
-        field_0x5de = wrapAngle(cM_rndF(65536.0f));
+        field_0x5de = (s16)(int)cM_rndF(65536.0f);
     }
     return step;
 }

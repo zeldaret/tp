@@ -8,6 +8,8 @@
 #include "d/actor/d_a_e_rb.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_enemy.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 
 class daE_RB_HIO_c : public JORReflexible {
 public:
@@ -175,14 +177,14 @@ static s8 e_rb_appear(e_rb_class* i_this) {
         if (i_this->field_0xa4c >= hREG_S(2) + 4000) {
             i_this->action = ACTION_MOVE;
             i_this->mode = 0;
-            i_this->timers[1] = 800.0f + cM_rndF(300.0f);
+            i_this->timers[1] = (s16)(800.0f + cM_rndF(300.0f));
         }
         break;
     }
 
     int anm_frame = i_this->modelMorf->getFrame();
     cLib_addCalcAngleS2(&i_this->field_0xa4c, hREG_S(2) + 4000, 1, hREG_S(3) + 200);
-    enemy->shape_angle.y += i_this->field_0xa4c;
+    enemy->shape_angle.y += dtStepS(i_this->field_0xa4c);
 
     f32 height_step;
     if (anm_frame < KREG_S(5) + 26) {
@@ -208,7 +210,7 @@ static void e_rb_move(e_rb_class* i_this) {
     switch (i_this->mode) {
     case 0:
         i_this->mode = 1;
-        i_this->timers[0] = 200.0f + cM_rndF(400.0f);
+        i_this->timers[0] = (s16)(200.0f + cM_rndF(400.0f));
         break;
     case 1:
         speed_target = 33.0f + hREG_F(10);
@@ -243,7 +245,7 @@ static void e_rb_move(e_rb_class* i_this) {
 
     cLib_addCalc2(&enemy->speedF, speed_target, 1.0f, speed_step);
     cLib_addCalcAngleS2(&i_this->field_0xa4c, KREG_S(2) + 4000, 1, 100);
-    enemy->shape_angle.y += i_this->field_0xa4c;
+    enemy->shape_angle.y += dtStepS(i_this->field_0xa4c);
 
     cLib_addCalc2(&i_this->height, l_HIO.ground_depth, 1.0f, 1.0f);
     i_this->sound.startCreatureSoundLevel(Z2SE_EN_RB_MOVE, enemy->speedF, -1);
@@ -307,7 +309,7 @@ static void e_rb_attack(e_rb_class* i_this) {
     }
 
     cLib_addCalc2(&enemy->speedF, speed_target, 1.0f, speed_step);
-    enemy->shape_angle.y += i_this->field_0xa4c;
+    enemy->shape_angle.y += dtStepS(i_this->field_0xa4c);
     i_this->sound.startCreatureSoundLevel(Z2SE_EN_RB_MOVE, enemy->speedF, -1);
 }
 
@@ -332,14 +334,14 @@ static s8 e_rb_disappear(e_rb_class* i_this) {
         if (i_this->height <= -70.0f) {
             i_this->action = ACTION_STAY;
             i_this->mode = 0;
-            i_this->timers[0] = 100.0f + cM_rndF(100.0f);
+            i_this->timers[0] = (s16)(100.0f + cM_rndF(100.0f));
         }
         break;
     }
 
     cLib_addCalc0(&enemy->speedF, 1.0f, 2.5f);
     i_this->field_0xa24 = 1.0f - (i_this->height / -70.0f);
-    enemy->shape_angle.y += i_this->field_0xa4c;
+    enemy->shape_angle.y += dtStepS(i_this->field_0xa4c);
     return ret;
 }
 
@@ -351,17 +353,17 @@ static void e_rb_damage(e_rb_class* i_this) {
     case 0:
         anm_init(i_this, 7, 3.0f, 0, 1.0f);
         i_this->mode = 1;
-        i_this->timers[0] = cM_rndF(10.0f);
+        i_this->timers[0] = (s16)cM_rndF(10.0f);
         break;
     case 1:
         if (i_this->timers[0] == 0) {
             enemy->shape_angle.y = -1.0f * i_this->rot_y;
-            i_this->rot_y += i_this->rot_step;
+            i_this->rot_y += dtStepS(i_this->rot_step);
 
             cLib_addCalcAngleS2(&i_this->rot_step, 0, 1, KREG_S(6) + 105);
             if (i_this->rot_step == 0) {
                 i_this->mode = 2;
-                i_this->timers[0] = 35.0f + cM_rndF(10.0f);
+                i_this->timers[0] = (s16)(35.0f + cM_rndF(10.0f));
             }
         }
         break;
@@ -443,10 +445,10 @@ static void action(e_rb_class* i_this) {
     }
 
     MtxPosition(&sp18, &spC);
-    enemy->current.pos.x += spC.x;
-    enemy->current.pos.z += spC.z;
-    enemy->current.pos.y += enemy->speed.y;
-    enemy->speed.y -= 3.0f;
+    enemy->current.pos.x += spC.x * DELTA_TIME;
+    enemy->current.pos.z += spC.z * DELTA_TIME;
+    enemy->current.pos.y += enemy->speed.y * DELTA_TIME;
+    enemy->speed.y -= 3.0f * DELTA_TIME;
 
     if (i_this->field_0xa30 > 0.1f) {
         sp18.x = 0.0f;
@@ -454,7 +456,7 @@ static void action(e_rb_class* i_this) {
         sp18.z = -i_this->field_0xa30;
         cMtx_YrotS(*calc_mtx, i_this->field_0xa50);
         MtxPosition(&sp18, &spC);
-        enemy->current.pos += spC;
+        enemy->current.pos += spC * DELTA_TIME;
         cLib_addCalc0(&i_this->field_0xa30, 1.0f, 3.0f + TREG_F(12));
     }
 
@@ -476,15 +478,15 @@ static void action(e_rb_class* i_this) {
     }
 
     if (var_r28 == 2) {
-        if (!(i_this->counter & 7)) {
+        if (crossedEvery(i_this->counter, 8.0f)) {
             fopAcM_effSmokeSet1(&i_this->smokeEmtrID, &i_this->field_0xa60, &enemy->current.pos, NULL, l_HIO.base_size * (0.6f + TREG_F(14)), &enemy->tevStr, 1);
         }
-    } else if (var_r28 != 0 && enemy->speedF > 1.0f && !(i_this->counter & 1)) {
+    } else if (var_r28 != 0 && enemy->speedF > 1.0f && crossedEvery(i_this->counter, 2.0f)) {
         fopAcM_effSmokeSet2(&i_this->smokeEmtrID, &i_this->field_0xa60, &enemy->current.pos, NULL, l_HIO.base_size * (1.0f + TREG_F(12)), &enemy->tevStr);
     }
 
     if (sp8 != 0) {
-        i_this->rot_y += i_this->rot_step;
+        i_this->rot_y += dtStepS(i_this->rot_step);
         cLib_addCalcAngleS2(&i_this->rot_step, 0, 1, 50);
         cLib_addCalcAngleS2(&i_this->rot_x, 0, 8, 50);
     }
@@ -613,7 +615,7 @@ static void e_rb_base_1(e_rb_class* i_this) {
             } else if (child[i]->action >= ACTION_MOVE) {
                 child_move_count++;
                 if ((i_this->distToPlayer >= 100.0f * i_this->field_0xa69) && child[i]->timers[1] >= 40) {
-                    child[i]->timers[1] = 10.0f + cM_rndF(30.0f);
+                    child[i]->timers[1] = (s16)(10.0f + cM_rndF(30.0f));
                 }
             }
         }
@@ -626,7 +628,7 @@ static void e_rb_base_1(e_rb_class* i_this) {
         }
 
         if (i_this->field_0xa64 != 0) {
-            ANGLE_ADD(i_this->field_0xa4e, AREG_S(6) + 300);
+            ANGLE_ADD(i_this->field_0xa4e, dtStepS(AREG_S(6) + 300));
         }
         return;
     }
@@ -637,7 +639,7 @@ static void e_rb_base_1(e_rb_class* i_this) {
         return;
     }
 
-    i_this->field_0xa65++;
+    i_this->field_0xa65 += DELTA_TIME;
     if (i_this->field_0xa65 > 150) {
         i_this->field_0xa65 = 0;
         i_this->action = ACTION_STAY;
@@ -667,12 +669,10 @@ static int daE_RB_Execute(e_rb_class* i_this) {
 
     i_this->angleToPlayer = fopAcM_searchPlayerAngleY(enemy);
     i_this->distToPlayer = fopAcM_searchPlayerDistanceXZ(enemy);
-    i_this->counter++;
+    i_this->counter = wrapAngle(i_this->counter + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->timers[i] != 0) {
-            i_this->timers[i]--;
-        }
+        i_this->timers[i] = countDown(i_this->timers[i]);
     }
 
     if (!i_this->isChild) {
@@ -684,9 +684,7 @@ static int daE_RB_Execute(e_rb_class* i_this) {
         return 1;
     }
 
-    if (i_this->invincibilityTimer != 0) {
-        i_this->invincibilityTimer--;
-    }
+    i_this->invincibilityTimer = countDown(i_this->invincibilityTimer);
 
     action(i_this);
 
@@ -700,7 +698,7 @@ static int daE_RB_Execute(e_rb_class* i_this) {
 
     f32 var_f31 = 0.0f;
     if (i_this->field_0xa2c > 0.01f) {
-        var_f31 = i_this->field_0xa2c * ((0.2f + JREG_F(2)) * cM_ssin(i_this->counter * 8000));
+        var_f31 = i_this->field_0xa2c * ((0.2f + JREG_F(2)) * cM_ssin((int)(i_this->counter * 8000)));
         cLib_addCalc0(&i_this->field_0xa2c, 1.0f, 0.05f + JREG_F(3));
     }
 
@@ -853,7 +851,7 @@ static int daE_RB_Create(fopAc_ac_c* i_this) {
         a_this->sound.init(&i_this->current.pos, &i_this->eyePos, 3, 1);
         a_this->sound.setEnemyName("E_rb");
         a_this->atInfo.mpSound = &a_this->sound;
-        a_this->counter = cM_rndF(65536.0f);
+        a_this->counter = (s16)(int)cM_rndF(65536.0f);
         i_this->field_0x564 = 40;
         daE_RB_Execute(a_this);
     }

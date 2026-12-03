@@ -73,6 +73,7 @@ static void dmcalc(b_oh2_class* i_this) {
     }
 
     MtxPosition(&sp20, &sp8);
+    sp8 *= DELTA_TIME;
     sp20.x = 0.0f;
     sp20.y = 0.0f;
     sp20.z = i_this->field_0x5e4;
@@ -83,7 +84,7 @@ static void dmcalc(b_oh2_class* i_this) {
 
     if (boss->speedF < var_f31) {
         var_f29 = boss->field_0x47a0 + 100.0f;
-        var_f30 = -20.0f;
+        var_f30 = -20.0f * DELTA_TIME;
     }
 
     for (int i = 1; i < 31; i++) {
@@ -116,7 +117,7 @@ static void dmcalc(b_oh2_class* i_this) {
     }
 
     i_this->field_0x5e0 = 0.2f;
-    i_this->field_0x5dc += 2000;
+    i_this->field_0x5dc += (s16)(2000.0f * DELTA_TIME);
 
     int temp_r6 = 0;
     for (int i = 0; i < 30; i++, temp_r6 += -10000) {
@@ -187,9 +188,7 @@ static int daB_OH2_Execute(b_oh2_class* i_this) {
     i_this->field_0x5cc++;
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->field_0x5d2[i] != 0) {
-            i_this->field_0x5d2[i]--;
-        }
+        i_this->field_0x5d2[i] = countDown(i_this->field_0x5d2[i]);
     }
 
     if (i_this->field_0x5da != 0) {

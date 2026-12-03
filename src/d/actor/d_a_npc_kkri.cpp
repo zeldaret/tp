@@ -861,7 +861,7 @@ int daNpc_Kkri_c::cutConversationAboutSoup(int i_staffId) {
     switch (prm) {
     case 0:
         mJntAnm.lookPlayer(0);
-        if (cLib_calcTimer<int>(&mEventTimer) == 0 && talkProc(NULL, 0, NULL, 0) && mFlow.checkEndFlow()) {
+        if ((retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0 && talkProc(NULL, 0, NULL, 0) && mFlow.checkEndFlow()) {
             rt = 1;
         }
     }
@@ -895,7 +895,7 @@ int daNpc_Kkri_c::cutYmLook(int i_staffId) {
     case 0:
         mFindCount = 0;
         fopAcM_Search(srchYm, this);
-        if (mFindCount == 0 && cLib_calcTimer<int>(&mEventTimer) == 0) {
+        if (mFindCount == 0 && (retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0) {
             field_0xfd7 = 1;
             rt = 1;
         }
@@ -915,7 +915,7 @@ int daNpc_Kkri_c::sleep() {
                 mMotionSeqMngr.setNo(0, -1.0f, 0, 0);
                 field_0xfcc = 0;
                 field_0xfd6 = 0;
-            } else if (cLib_calcTimer<int>(&field_0xfcc) == 0) {
+            } else if ((field_0xfcc = countDown(field_0xfcc)) == 0.0f) {
                 mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
                 mMotionSeqMngr.setNo(0x12, -1.0f, 0, 0);
             }
@@ -924,7 +924,7 @@ int daNpc_Kkri_c::sleep() {
             mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
             mMotionSeqMngr.setNo(2, -1.0f, 0, 0);
         }
-    } else if (cLib_calcTimer<int>(&field_0xfcc) == 0 && (time_hour >= 21 || time_hour < 6)) {
+    } else if ((field_0xfcc = countDown(field_0xfcc)) == 0.0f && (time_hour >= 21 || time_hour < 6)) {
         field_0xfcc = rnd_value;
         mFaceMotionSeqMngr.setNo(1, -1.0f, 0, 0);
         mMotionSeqMngr.setNo(2, -1.0f, 0, 0);

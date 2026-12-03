@@ -540,6 +540,7 @@ int daAlink_c::procCanoeGetOff() {
             setSpecialGravity(mpHIO->mAutoJump.m.mGravity, maxFallSpeed, 0);
             mNormalSpeed = 15.0f;
             speed.y = 20.0f;
+            correctLaunchSpeed();
         }
     }
 

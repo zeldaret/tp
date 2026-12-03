@@ -66,6 +66,7 @@ static Vec l_pennant_flag_pos[21] = {
 
 void FlagCloth_c::initFlagPos(cXyz* pFlagPos, fopAc_ac_c* i_actor) {
     mpFlagPosition = pFlagPos;
+    mClothStepTime = 0.0f;
     cXyz direction;
     f32 power;
     dKyw_get_AllWind_vec(mpFlagPosition, &direction, &power);
@@ -234,21 +235,21 @@ void FlagCloth_c::execute() {
     dKyw_get_AllWind_vec(mpFlagPosition, &direction, &power);
     direction.normalizeZP();
     direction *= power * mWindRate;
-    cXyz* pPos = getPos();
-    cXyz* pNormal = getNormal();
-    cXyz* pNormal2 = pNormal;
-    cXyz* pVec = getVec();
-    cXyz cStack_40;
-    f32 decayRate = powf(mDecayRate, DELTA_TIME);
-    for (int i = 0; i < 21; pVec++, i++) {
-        cXyz cStack_40 = calcFlagFactor(pPos, pNormal, &direction, i);
-        *pVec += cStack_40 * DELTA_TIME;
-        *pVec *= decayRate;
-    }
+    cXyz* pNormal2 = getNormal();
+    for (int steps = retailSteps(mClothStepTime); steps > 0; steps--) {
+        cXyz* pPos = getPos();
+        cXyz* pNormal = getNormal();
+        cXyz* pVec = getVec();
+        for (int i = 0; i < 21; pVec++, i++) {
+            cXyz cStack_40 = calcFlagFactor(pPos, pNormal, &direction, i);
+            *pVec += cStack_40;
+            *pVec *= mDecayRate;
+        }
 
-    pNormal = getVec();
-    for (int i = 0; i < 21; pPos++, pNormal++, i++) {
-        *pPos += *pNormal * DELTA_TIME;
+        pNormal = getVec();
+        for (int i = 0; i < 21; pPos++, pNormal++, i++) {
+            *pPos += *pNormal;
+        }
     }
 
     for (int i = 0; i < 21; pNormal2++, i++) {

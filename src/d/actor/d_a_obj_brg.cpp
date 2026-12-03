@@ -986,10 +986,7 @@ static int daObj_Brg_Execute(obj_brg_class* i_this) {
 
     cLib_addCalc2(&i_this->field_0xaf30, sp1C0, 0.1f, 0.03f);
     wy = cM_atan2s(spF4.x, spF4.z);
-    i_this->field_0xaf20 += DELTA_TIME;
-    if (i_this->field_0xaf20 >= 65536.0f) {
-        i_this->field_0xaf20 -= 65536.0f;
-    }
+    i_this->field_0xaf20 = wrapAngle(i_this->field_0xaf20 + DELTA_TIME);
 
     obj_brg_move(i_this);
 

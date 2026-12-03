@@ -574,9 +574,9 @@ void daB_TN_c::calcShieldMove() {
         cLib_chaseAngleS(&field_0x99c[12].x, ground_angle_part[12].x, 0x400);
         cLib_chaseAngleS(&field_0x99c[12].z, ground_angle_part[12].z, 0x400);
         cLib_chaseAngleS(&field_0xa5c, 0, 0x60);
-        field_0xa3c[12] += 0x1800;
-        field_0x99c[12].x += (int)(field_0xa5c * cM_ssin(field_0xa3c[12]));
-        field_0x99c[12].z += (int)(field_0xa5c * cM_scos(field_0xa3c[12]));
+        field_0xa3c[12] += (s16)(0x1800 * DELTA_TIME);
+        field_0x99c[12].x += (int)(field_0xa5c * cM_ssin(field_0xa3c[12]) * DELTA_TIME);
+        field_0x99c[12].z += (int)(field_0xa5c * cM_scos(field_0xa3c[12]) * DELTA_TIME);
         cLib_chaseF(&field_0x8dc[12].y, -70.0f, 5.0f);
 
         if (mStates[12] == 4 && mAcchArr[12].ChkGroundHit()) {
@@ -638,7 +638,7 @@ void daB_TN_c::calcSwordMoveA() {
 
         cLib_chaseF(&field_0x8dc[idx].y, -70.0f, 0.3f);
         cLib_chaseAngleS(&field_0x99c[idx].x, ground_angle_part[idx].x, 0x800);
-        field_0x99c[idx].y -= 0x1800;
+        field_0x99c[idx].y -= (s16)(0x1800 * DELTA_TIME);
         cLib_chaseAngleS(&field_0x99c[idx].z, ground_angle_part[idx].z, 0x800);
 
         if (mAcchArr[idx].ChkGroundHit() || mAcchArr[idx].ChkWallHit()) {
@@ -662,7 +662,7 @@ void daB_TN_c::calcSwordMoveA() {
     case 4: {
         cLib_chaseF(&field_0x8dc[idx].y, -70.0f, 5.0f);
         cLib_chaseAngleS(&field_0x99c[idx].x, ground_angle_part[idx].x, 0x800);
-        field_0x99c[idx].y -= 0x1000;
+        field_0x99c[idx].y -= (s16)(0x1000 * DELTA_TIME);
         cLib_chaseAngleS(&field_0x99c[idx].z, ground_angle_part[idx].z, 0x800);
 
         if (mAcchArr[idx].ChkGroundHit() || mAcchArr[idx].ChkWallHit()) {
@@ -782,15 +782,15 @@ void daB_TN_c::calcOtherPartMove(int i_idx) {
 
         if (i_idx == 14) {
             if (field_0x8dc[i_idx].y > 0.0f) {
-                field_0x99c[i_idx].y += 0x800;
-                field_0x99c[i_idx].z += 0x800;
+                field_0x99c[i_idx].y += (s16)(0x800 * DELTA_TIME);
+                field_0x99c[i_idx].z += (s16)(0x800 * DELTA_TIME);
             } else {
                 cLib_chaseAngleS(&field_0x99c[i_idx].x, ground_angle_part[i_idx].x, 0x800);
                 cLib_chaseAngleS(&field_0x99c[i_idx].z, ground_angle_part[i_idx].z, 0x800);
             }
         } else if (field_0x8dc[i_idx].y > 0.0f) {
-            field_0x99c[i_idx].y += 0x1000;
-            field_0x99c[i_idx].z += 0x1000;
+            field_0x99c[i_idx].y += (s16)(0x1000 * DELTA_TIME);
+            field_0x99c[i_idx].z += (s16)(0x1000 * DELTA_TIME);
         } else {
             cLib_chaseAngleS(&field_0x99c[i_idx].x, ground_angle_part[i_idx].x, 0x400);
             cLib_chaseAngleS(&field_0x99c[i_idx].z, ground_angle_part[i_idx].z, 0x400);
@@ -816,7 +816,7 @@ void daB_TN_c::calcOtherPartMove(int i_idx) {
     case 4:
         cLib_chaseF(&field_0x8dc[i_idx].y, -70.0f, 5.0f);
         cLib_chaseAngleS(&field_0x99c[i_idx].x, ground_angle_part[i_idx].x, 0x800);
-        field_0x99c[i_idx].y += 0x400;
+        field_0x99c[i_idx].y += (s16)(0x400 * DELTA_TIME);
         cLib_chaseAngleS(&field_0x99c[i_idx].z, ground_angle_part[i_idx].z, 0x800);
 
         if (mAcchArr[i_idx].ChkGroundHit()) {
@@ -846,7 +846,7 @@ void daB_TN_c::calcOtherPartMove(int i_idx) {
         cLib_chaseF(&field_0x8dc[i_idx].x, 0.0f, 2.0f);
         cLib_chaseF(&field_0x8dc[i_idx].z, 0.0f, 2.0f);
         cLib_chaseAngleS(&field_0xa3c[i_idx], 0, 0x40);
-        field_0x99c[i_idx].y += field_0xa3c[i_idx];
+        field_0x99c[i_idx].y += (s16)(field_0xa3c[i_idx] * DELTA_TIME);
         break;
 
     case 6:
@@ -866,7 +866,7 @@ void daB_TN_c::calcOtherPartMove(int i_idx) {
 void daB_TN_c::calcPartMove() {
     for (int i = 0; i < 16; i++) {
         if (field_0xa1c[i] != 0) {
-            field_0xa1c[i]--;
+            field_0xa1c[i] = countDown(field_0xa1c[i]);
         }
 
         mPositionsCopy[i] = mPositions[i];
@@ -884,7 +884,7 @@ void daB_TN_c::calcPartMove() {
         mPositions[i] += *mSttsArr[i].GetCCMoveP();
 
         if (mStates[i] == 3 || mStates[i] == 4 || mStates[i] == 5) {
-            mPositions[i] += field_0x8dc[i];
+            mPositions[i] += field_0x8dc[i] * DELTA_TIME;
             mAcchArr[i].CrrPos(dComIfG_Bgsp());
 
             if (mChkCoHitOK && mSphArr[i].ChkCoHit()) {
@@ -1060,22 +1060,22 @@ void daB_TN_c::setBodyShield() {
 
 static daB_TN_c* m_attack_tn;
 
-static int m_attack_timer;
+static f32 m_attack_timer;
 
 bool daB_TN_c::checkNormalAttackAble() {
     if (mType == 1) {
         if (daPy_getPlayerActorClass()->getCutCount() != 0) {
-            mTimer3 = cM_rndF(60.0f) + 30.0f;
+            mTimer3 = (int)(cM_rndF(60.0f) + 30.0f);
             return 0;
         }
 
         if (m_attack_tn && m_attack_tn != this) {
-            mTimer3 = cM_rndF(60.0f) + 30.0f;
+            mTimer3 = (int)(cM_rndF(60.0f) + 30.0f);
             return 0;
         }
 
         if (m_attack_timer != 0) {
-            mTimer3 = cM_rndF(60.0f) + 30.0f;
+            mTimer3 = (int)(cM_rndF(60.0f) + 30.0f);
             return 0;
         }
 
@@ -2161,12 +2161,12 @@ void daB_TN_c::executeChaseH() {
         current.angle.y = shape_angle.y + 0x8000;
 
         if (mPlayerDistance < 200.0f && mTimer3 == 0) {
-            mWalkDir++;
+            mWalkDir += DELTA_TIME;
             if (mWalkDir > 60) {
                 if (mType == 1) {
-                    mTimer3 = l_HIO.mTimer3NormalType0;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType0;
                 } else {
-                    mTimer3 = l_HIO.mTimer3NormalType1;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType1;
                 }
 
                 setActionMode(ACT_ATTACKH, ACTION2_0_e);
@@ -2192,7 +2192,7 @@ void daB_TN_c::executeChaseH() {
             current.angle.y = shape_angle.y + -0x4000;
         }
 
-        mTimer1 = cM_rndFX(20.0f) + 60.0f;
+        mTimer1 = (int)(cM_rndFX(20.0f) + 60.0f);
         speedF = 2.3f;
         break;
 
@@ -2208,7 +2208,7 @@ void daB_TN_c::executeChaseH() {
                 mActionMode2 = ACTION2_7_e;
             }
 
-            mTimer1 = cM_rndFX(20.0f) + 60.0f;
+            mTimer1 = (int)(cM_rndFX(20.0f) + 60.0f);
         }
 
         if (mPlayerDistance < 200.0f) {
@@ -2231,7 +2231,7 @@ void daB_TN_c::executeChaseH() {
                 current.angle.y = shape_angle.y + 0x4000;
                 mActionMode2 = ACTION2_6_e;
             }
-            mTimer1 = cM_rndFX(20.0f) + 90.0f;
+            mTimer1 = (int)(cM_rndFX(20.0f) + 90.0f);
         }
 
         if (mPlayerDistance < 200.0f) {
@@ -2288,7 +2288,7 @@ void daB_TN_c::executeChaseH() {
             setBck(BCK_TNA_WAIT_B_2, 2, mPlayerDistance, -1.0f);
         }
 
-        mTimer1 = cM_rndFX(20.0f) + 60.0f;
+        mTimer1 = (int)(cM_rndFX(20.0f) + 60.0f);
         // [[fallthrough]]
 
     case ACTION2_106_e:
@@ -2315,7 +2315,7 @@ void daB_TN_c::executeChaseH() {
 
         if (mTimer1 == 0 && mpModelMorf2->checkFrame(0.0f)) {
             if (abs(sVar5) > 0x7800) {
-                mTimer1 = cM_rndFX(20.0f) + 90.0f;
+                mTimer1 = (int)(cM_rndFX(20.0f) + 90.0f);
                 if (cM_rnd() < 0.5f) {
                     if (mActionMode2 == ACTION2_106_e) {
                         setBck(BCK_TNA_WAIT_B_2, 2, 3.0f, -1.0f);
@@ -2369,7 +2369,7 @@ void daB_TN_c::checkStartAttackH() {
         if (mNextBreakPart >= 11) {
             if (mType == 1) {
                 if (mTimer3 > 40) {
-                    mTimer3 = cM_rndF(20.0f) + 15.0f;
+                    mTimer3 = (int)(cM_rndF(20.0f) + 15.0f);
                 }
             } else if (mTimer3 > 10) {
                 mTimer3 = 10;
@@ -2377,9 +2377,9 @@ void daB_TN_c::checkStartAttackH() {
 
             if (mTimer3 == 0 && checkNormalAttackAble()) {
                 if (mType == 1) {
-                    mTimer3 = l_HIO.mTimer3NormalType0;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType0;
                 } else {
-                    mTimer3 = l_HIO.mTimer3NormalType1;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType1;
                 }
 
                 setActionMode(ACT_ATTACKH, ACTION2_0_e);
@@ -2390,7 +2390,7 @@ void daB_TN_c::checkStartAttackH() {
             if (mPlayerDistance < 250.0f) {
                 if (mType == 1) {
                     if (mTimer3 > 60) {
-                        mTimer3 = cM_rndF(20.0f) + 40.0f;
+                        mTimer3 = (int)(cM_rndF(20.0f) + 40.0f);
                     }
                 } else if (mTimer3 > 30) {
                     mTimer3 = 30;
@@ -2399,9 +2399,9 @@ void daB_TN_c::checkStartAttackH() {
 
             if (mTimer3 == 0 && checkNormalAttackAble()) {
                 if (mType == 1) {
-                    mTimer3 = l_HIO.mTimer3NormalType0;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType0;
                 } else {
-                    mTimer3 = l_HIO.mTimer3NormalType1;
+                    mTimer3 = (int)l_HIO.mTimer3NormalType1;
                 }
 
                 setActionMode(ACT_ATTACKH, ACTION2_0_e);
@@ -2846,11 +2846,11 @@ void daB_TN_c::executeChangeDemo() {
         sp28.y += 150.0f;
         cLib_addCalcPos2(&mCamCenter, sp28, 0.5f, 30.0f);
 
-        if (mTimer1 == 45) {
+        if (reachedThisTick(mTimer1, 45.0f)) {
             player->changeDemoMode(25, 0, 0, 0);
         }
 
-        if (mTimer1 == 15) {
+        if (reachedThisTick(mTimer1, 15.0f)) {
             mTimer1 = 30;
             mActionMode2 = ACTION2_12_e;
         }
@@ -3128,7 +3128,7 @@ void daB_TN_c::initChaseL(int param_1) {
         }
 
         current.angle.y = shape_angle.y + 0x4000;
-        mTimer1 = cM_rndFX(20.0f) + 90.0f;
+        mTimer1 = (int)(cM_rndFX(20.0f) + 90.0f);
         speedF = 4.8f;
         mWalkDir = 1;
         break;
@@ -3139,7 +3139,7 @@ void daB_TN_c::initChaseL(int param_1) {
         }
 
         current.angle.y = shape_angle.y + -0x4000;
-        mTimer1 = cM_rndFX(20.0f) + 90.0f;
+        mTimer1 = (int)(cM_rndFX(20.0f) + 90.0f);
         speedF = 4.8f;
         mWalkDir = 1;
         break;
@@ -3307,7 +3307,7 @@ bool daB_TN_c::checkNextMove() {
         }
 
         if (mType == 1) {
-            mTimer3 = cM_rndF(30.0f) + 10.0f;
+            mTimer3 = (int)(cM_rndF(30.0f) + 10.0f);
         } else {
             mTimer3 = 10;
         }
@@ -3335,7 +3335,7 @@ bool daB_TN_c::checkNextMove() {
         if (mPlayerDistance < 250.0f) {
             if (mType == 1) {
                 if (mTimer3 > 90) {
-                    mTimer3 = cM_rndF(30.0f) + 60.0f;
+                    mTimer3 = (int)(cM_rndF(30.0f) + 60.0f);
                 }
             } else if (mTimer3 > 30) {
                 mTimer3 = 30;
@@ -3669,11 +3669,11 @@ void daB_TN_c::executeAttackL() {
         mActionMode2Copy = mActionMode2;
 
         if (daPy_getPlayerActorClass()->checkNowWolf()) {
-            mTimer3 = l_HIO.mTimer3Wolf;
+            mTimer3 = (int)l_HIO.mTimer3Wolf;
         } else if (mType == 0) {
-            mTimer3 = l_HIO.mTimer3HumanType0;
+            mTimer3 = (int)l_HIO.mTimer3HumanType0;
         } else {
-            mTimer3 = l_HIO.mTimer3HumanType1;
+            mTimer3 = (int)l_HIO.mTimer3HumanType1;
         }
 
         if (mPlayerDistance < 350.0f) {
@@ -3706,11 +3706,11 @@ void daB_TN_c::executeAttackL() {
     case ACTION2_11_e:
         mActionMode2Copy = mActionMode2;
         if (daPy_getPlayerActorClass()->checkNowWolf()) {
-            mTimer3 = l_HIO.mTimer3Wolf;
+            mTimer3 = (int)l_HIO.mTimer3Wolf;
         } else if (mType == 0) {
-            mTimer3 = l_HIO.mTimer3HumanType0;
+            mTimer3 = (int)l_HIO.mTimer3HumanType0;
         } else {
-            mTimer3 = l_HIO.mTimer3HumanType1;
+            mTimer3 = (int)l_HIO.mTimer3HumanType1;
         }
 
         if (cM_rnd() < 0.5f) {
@@ -3739,7 +3739,7 @@ void daB_TN_c::executeAttackL() {
 
         if (mpModelMorf2->checkFrame(15.0f)) {
             mActionMode2 = ACTION2_101_e;
-            mTimer1 = l_HIO.mTimer1Action1;
+            mTimer1 = (int)l_HIO.mTimer1Action1;
             mpModelMorf2->setPlaySpeed(0.0f);
         }
 
@@ -3776,7 +3776,7 @@ void daB_TN_c::executeAttackL() {
         if (mActionMode2Copy != 0) {
             if (mpModelMorf2->checkFrame(40.0f)) {
                 mActionMode2 = ACTION2_102_e;
-                mTimer1 = l_HIO.mTimer1Action2;
+                mTimer1 = (int)l_HIO.mTimer1Action2;
                 mpModelMorf2->setPlaySpeed(0.0f);
             }
         } else {
@@ -3883,11 +3883,11 @@ void daB_TN_c::executeAttackShieldL() {
     case ACTION2_0_e:
         mActionMode2Copy = mActionMode2;
         if (daPy_getPlayerActorClass()->checkNowWolf()) {
-            mTimer3 = l_HIO.mTimer3Wolf;
+            mTimer3 = (int)l_HIO.mTimer3Wolf;
         } else if (mType == 0) {
-            mTimer3 = l_HIO.mTimer3HumanType0;
+            mTimer3 = (int)l_HIO.mTimer3HumanType0;
         } else {
-            mTimer3 = l_HIO.mTimer3HumanType1;
+            mTimer3 = (int)l_HIO.mTimer3HumanType1;
         }
 
         speedF = 0.0f;
@@ -4434,7 +4434,7 @@ void daB_TN_c::action() {
     daPy_py_c* player = daPy_getPlayerActorClass();
 
     if (m_attack_timer != 0) {
-        m_attack_timer--;
+        m_attack_timer = countDown(m_attack_timer);
     }
 
     if (mType == 0 || !player->checkGuardBreakMode()) {
@@ -4603,7 +4603,7 @@ void daB_TN_c::mtx_set() {
 
             if (mTimer9 != 0 && i <= 11 && i != 5 && i != 4) {
                 int iVar2 = (s16)(mTimer9 * 96);
-                field_0xa64 += 1280;
+                field_0xa64 += (s16)(1280 * DELTA_TIME);
                 mDoMtx_stack_c::ZXYrotM(iVar2 * cM_ssin(field_0xa64 + (i << 13)),
                                         iVar2 * cM_ssin(field_0xa64 + (i * 0x6000)),
                                         iVar2 * cM_ssin(field_0xa64 - (i << 13)));
@@ -4830,58 +4830,58 @@ void daB_TN_c::cc_set() {
 
 int daB_TN_c::execute() {
     if (mTimer1 != 0) {
-        mTimer1--;
+        mTimer1 = countDown(mTimer1);
     }
 
     if (mInvincibilityTimer != 0) {
-        mInvincibilityTimer--;
+        mInvincibilityTimer = countDown(mInvincibilityTimer);
     }
 
     if (mTimer3 != 0) {
-        mTimer3--;
+        mTimer3 = countDown(mTimer3);
     }
 
     if (mTimer4 != 0) {
-        mTimer4--;
+        mTimer4 = countDown(mTimer4);
     }
 
     if (mTimer5 != 0) {
-        mTimer5--;
+        mTimer5 = countDown(mTimer5);
     }
 
     if (mTimer6 != 0) {
-        mTimer6--;
+        mTimer6 = countDown(mTimer6);
     }
 
     if (mTimer7 != 0) {
-        mTimer7--;
+        mTimer7 = countDown(mTimer7);
     }
 
     if (mVibrationTimer != 0) {
-        mVibrationTimer--;
+        mVibrationTimer = countDown(mVibrationTimer);
         if (mVibrationTimer == 0) {
             dComIfGp_getVibration().StopQuake(31);
         }
     }
 
     if (mTimer9 != 0) {
-        mTimer9--;
+        mTimer9 = countDown(mTimer9);
     }
 
     if (mTimer10 != 0) {
-        mTimer10--;
+        mTimer10 = countDown(mTimer10);
     }
 
     if (mUpdateModelTimer != 0) {
-        mUpdateModelTimer--;
+        mUpdateModelTimer = countDown(mUpdateModelTimer);
     }
 
     if (mTimer12 != 0) {
-        mTimer12--;
+        mTimer12 = countDown(mTimer12);
     }
 
     if (mTimer13 != 0) {
-        mTimer13--;
+        mTimer13 = countDown(mTimer13);
     }
 
     action();

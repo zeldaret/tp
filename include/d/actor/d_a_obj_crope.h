@@ -69,6 +69,7 @@ private:
     /* 0x0740 */ cXyz field_0x740[98];
     /* 0x0BD8 */ cXyz field_0xbd8[98];
     /* 0x1070 */ mDoExt_3DlineMat1_c mLineMat;
+    f32 mRopeStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjCrope_c) == 0x10ac);

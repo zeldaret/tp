@@ -265,7 +265,7 @@ static void dKy_event_proc(f32 delta) {
 }
 
 static void daKytag06_type_04_Execute(kytag06_class*) {
-    dKy_event_proc(drawDelta());
+    dKy_event_proc(DELTA_TIME);
 }
 
 static dPath* set_path_info(fopAc_ac_c* i_this) {

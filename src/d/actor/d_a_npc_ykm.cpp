@@ -1313,7 +1313,9 @@ void daNpc_ykM_c::action() {
     }
 
     if (field_0x1540 > 0) {
-        field_0x1540--;
+        if (retailFrame()) {
+            field_0x1540--;
+        }
     } else if (field_0x1540 < 0) {
         field_0x1540 = 0;
     }
@@ -1909,7 +1911,7 @@ int daNpc_ykM_c::cutSlideDown(int i_cutIndex) {
     int unusedIntArr1[2] = {-1, -1};
     switch (prm) {
         case 0:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1921,7 +1923,7 @@ int daNpc_ykM_c::cutSlideDown(int i_cutIndex) {
         case 2:
             mJntAnm.lookPlayer(0);
 
-            if (cLib_calcTimer(&mEventTimer) == 0 && talkProc(NULL, FALSE, NULL, FALSE) && mFlow.checkEndFlow()) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0 && talkProc(NULL, FALSE, NULL, FALSE) && mFlow.checkEndFlow()) {
                 rv = 1;
             }
             break;
@@ -2051,7 +2053,7 @@ int daNpc_ykM_c::cutMeetingAgain(int i_cutIndex) {
             break;
 
         case 1:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -2162,7 +2164,7 @@ int daNpc_ykM_c::cutGetTomatoPuree(int i_cutIndex) {
             break;
 
         case 1:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -2200,7 +2202,7 @@ int daNpc_ykM_c::cutGetTomatoPuree(int i_cutIndex) {
             if (mMotionSeqMngr.getNo() != MOTION_PUSH) break;
 
             if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_cutIndex)) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     actor_p = (fopAc_ac_c*)mActorMngr[3].getActorP();
                     if (actor_p != NULL) {
                         ((daObj_Gadget_c*)actor_p)->setCoNone();
@@ -2251,7 +2253,7 @@ int daNpc_ykM_c::cutGetTomatoPuree(int i_cutIndex) {
 
                         field_0x1577 = 0;
                     }
-                } else if (cLib_calcTimer(&mEventTimer) == 0) {
+                } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     rv = 1;
                 }
             }
@@ -2408,7 +2410,7 @@ int daNpc_ykM_c::cutGetTaste(int i_cutIndex) {
             if (mMotionSeqMngr.getNo() != MOTION_PUSH) break;
 
             if (mEventTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_cutIndex)) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     actor_p = (daObj_Gadget_c*)mActorMngr[4].getActorP();
                     if (actor_p != NULL) {
                         ((daObj_Gadget_c*)actor_p)->setCoNone();
@@ -2457,7 +2459,7 @@ int daNpc_ykM_c::cutGetTaste(int i_cutIndex) {
 
                         field_0x1578 = 0;
                     }
-                } else if (cLib_calcTimer(&mEventTimer) == 0) {
+                } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     rv = 1;
                 }
             }
@@ -2649,7 +2651,7 @@ int daNpc_ykM_c::cutLv5DungeonClear(int i_cutIndex) {
 
                 JUT_ASSERT(4455, NULL != actor_p);
 
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     speedF = 0.0f;
                 } else {
                     current.angle.y = cLib_targetAngleY(&current.pos, &actor_p->current.pos);
@@ -2715,7 +2717,7 @@ int daNpc_ykM_c::cutLv5DungeonClear(int i_cutIndex) {
         case 12:
         case 10:
             if (mEventTimer != 0) {
-                if (cLib_calcTimer(&mEventTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                     rv = 1;
                 }
             } else {
@@ -2876,7 +2878,7 @@ int daNpc_ykM_c::cutStartSnowboardRace(int i_cutIndex) {
 
     switch (prm) {
         case 0:
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -3017,7 +3019,7 @@ int daNpc_ykM_c::cutEndSnowboardRace(int i_cutIndex) {
         case 0:
             action();
 
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -3117,7 +3119,7 @@ int daNpc_ykM_c::dialogue() {
 
     switch (field_0x1548) {
         case 0:
-            if (field_0x1544 != 0 && cLib_calcTimer(&field_0x1544) == 0) {
+            if (field_0x1544 != 0 && retailFrame() && cLib_calcTimer(&field_0x1544) == 0) {
                 field_0x1548++;
 
                 if ((field_0x154c & 1) != 0) {
@@ -3229,7 +3231,7 @@ BOOL daNpc_ykM_c::wait(void* param_1) {
                     }
                 } else if (mType == TYPE_2) {
                     if (mPlayerActorMngr.getActorP() != NULL) {
-                        if (cLib_calcTimer(&field_0x1538) == 0) {
+                        if ((retailFrame() ? cLib_calcTimer(&field_0x1538) : field_0x1538) == 0) {
                             field_0x1538 = cLib_getRndValue(90, 90);
                             field_0x153c ^= 1;
                         }
@@ -3385,7 +3387,7 @@ BOOL daNpc_ykM_c::cook(void* param_1) {
                         mJntAnm.lookPos(&field_0x1508, 0);
                     }
 
-                    if (cLib_calcTimer(&field_0x1538) == 0) {
+                    if ((retailFrame() ? cLib_calcTimer(&field_0x1538) : field_0x1538) == 0) {
                         if (field_0x153c != 0) {
                             mFaceMotionSeqMngr.setNo(FACE_NONE, -1.0f, FALSE, 0);
                             mMotionSeqMngr.setNo(MOTION_WAIT_A, -1.0f, FALSE, 0);
@@ -3545,6 +3547,7 @@ BOOL daNpc_ykM_c::race(void* param_1) {
                                 int iVar3 = (int)((field_0x1520 - field_0x1514).absXZ() / speedF) + 1;
                                 speed.y = (field_0x1520.y - field_0x1514.y) + fabsf(gravity) * iVar3 * iVar3 * 0.5f;
                                 speed.y /= iVar3;
+                                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                             }
                         } else {
                             work = mPath.getPntPos(mPath.getIdx());

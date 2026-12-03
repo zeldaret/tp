@@ -81,6 +81,7 @@ public:
     /* 0x306D */ u8 field_0x306D[0x307C - 0x306D];
     /* 0x307C */ u32 mBodyEffEmtrID;
     /* 0x3080 */ u8 mInitHIO;
+    f32 mKeStepTime;
 };
 
 STATIC_ASSERT(sizeof(e_s1_class) == 0x3084);

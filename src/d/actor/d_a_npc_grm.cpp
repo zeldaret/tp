@@ -672,7 +672,7 @@ int daNpc_grM_c::cutTalkSpa(int param_1) {
         uVar4 = 1;
         break;
     case 1:
-        if (!cLib_calcTimer(&mEventTimer)) {
+        if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
             uVar4 = 1;
             mJntAnm.lookNone(0);
         }

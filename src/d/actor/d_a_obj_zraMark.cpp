@@ -472,7 +472,7 @@ void _ZraMark_Hahen_c::init(cXyz const& i_pos, s8 i_roomNo, s8 param_2, s8 i_no)
 void _ZraMark_Hahen_c::calcSpeed() {
     cXyz speed;
     speed.x = field_0x3c0 * cM_ssin(field_0x3bc);
-    speed.y = mSpeed.y - 9.0f;
+    speed.y = mSpeed.y - 9.0f * DELTA_TIME;
     speed.z = field_0x3c0 * cM_scos(field_0x3bc);
 
     setSpeed(speed);

@@ -33,7 +33,7 @@ public:
     /* 0x578 */ s32 field_0x578;
     /* 0x57C */ u8 field_0x57C;
     /* 0x57D */ u8 field_0x57D;
-    /* 0x57E */ s16 field_0x57E;
+    /* 0x57E */ f32 field_0x57E;
 };
 
 STATIC_ASSERT(sizeof(daBkLeaf_c) == 0x580);

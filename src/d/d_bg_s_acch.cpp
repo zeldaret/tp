@@ -246,7 +246,7 @@ void dBgS_Acch::LineCheck(dBgS& bgs) {
             if (m_my_ac != NULL && fopAcM_GetName(m_my_ac) == fpcNm_ALINK_e &&
                 !static_cast<daPy_py_c*>(m_my_ac)->checkPlayerFly() && ChkLink())
             {
-                pos.y -= GetSpeedY();
+                pos.y -= GetSpeedY() * DELTA_TIME;
             }
         }
 

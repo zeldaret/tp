@@ -323,6 +323,8 @@ private:
     /* 0x255C */ cXyz field_0x255c;
     /* 0x2568 */ int mPathID;
     /* 0x256C */ u8 field_0x256c[0x2570 - 0x256c];
+    f32 mRetailFrameTime;
+    bool mRetailFrame;
 };
 
 STATIC_ASSERT(sizeof(daNpcCoach_c) == 0x2570);

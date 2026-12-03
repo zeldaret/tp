@@ -742,7 +742,7 @@ int daAlink_c::procCrawlAutoMove() {
         }
     } else {
         int var_r28 = 1;
-        if (mProcVar1.field_0x300a > 0) {
+        if (mProcVar1.field_0x300a > 0 && mFrameStep) {
             mProcVar1.field_0x300a--;
         }
 

@@ -231,6 +231,7 @@ public:
         /* 0x08 */ u8* mPattern;
         /* 0x0C */ u32 mFrameCount;
         /* 0x10 */ u8* field_0x10;
+        f32 mStepTime;
     };  // Size: 0x14
 
     void startMotorWave(u8* data, CRumble::ERumble rumble, u32 length) {

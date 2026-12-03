@@ -35,13 +35,13 @@ public:
     /* 0xA2C */ f32 field_0xa2c;
     /* 0xA30 */ f32 field_0xa30;
     /* 0xA34 */ int anm;
-    /* 0xA38 */ s16 timers[4];
-    /* 0xA40 */ s16 counter;
+    /* 0xA38 */ f32 timers[4];
+    /* 0xA40 */ f32 counter;
     /* 0xA42 */ s16 action;
     /* 0xA44 */ s16 mode;
     /* 0xA46 */ u8 field_0xA46[0xA48 - 0xA46];
     /* 0xA48 */ s16 angleToPlayer;
-    /* 0xA4A */ s16 invincibilityTimer;
+    /* 0xA4A */ f32 invincibilityTimer;
     /* 0xA4C */ s16 field_0xa4c;
     /* 0xA4E */ s16 field_0xa4e;
     /* 0xA50 */ s16 field_0xa50;
@@ -52,7 +52,7 @@ public:
     /* 0xA5C */ u32 smokeEmtrID;
     /* 0xA60 */ u32 field_0xa60;
     /* 0xA64 */ s8 field_0xa64;
-    /* 0xA65 */ u8 field_0xa65;
+    /* 0xA65 */ f32 field_0xa65;
     /* 0xA66 */ u8 isChild;
     /* 0xA67 */ u8 childNum;
     /* 0xA68 */ u8 appearRange;

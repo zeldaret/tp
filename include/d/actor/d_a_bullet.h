@@ -60,7 +60,7 @@ public:
     /* 0x93C */ BULLET_HIO_CLASS* mpHIO;
     /* 0x940 */ f32 mGroundY;
     /* 0x944 */ processFn mProcess;
-    /* 0x950 */ int mLifetime;
+    /* 0x950 */ f32 mLifetime;
     /* 0x954 */ u16 mMode;
     /* 0x956 */ u8 mType;
     /* 0x957 */ u8 field_0x957;

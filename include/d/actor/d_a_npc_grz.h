@@ -143,7 +143,7 @@ private:
     /* 0x1A80 */ int mAnm;
     /* 0x1A84 */ int field_0x1a84;
     /* 0x1A88 */ int field_0x1a88;
-    /* 0x1A8C */ int mTimer;
+    /* 0x1A8C */ f32 mTimer;
     /* 0x1A90 */ J3DGXColorS10 mColor;
     /* 0x1A98 */ u8 mSwNo;
     /* 0x1A9C */ int field_0x1a9c;

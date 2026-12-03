@@ -57,7 +57,7 @@ private:
     /* 0x5b4 */ f32 mHeight;
     /* 0x5b8 */ f32 mShakeIntensity;
     /* 0x5bc */ csXyz mRotation;
-    /* 0x5c4 */ int mTickCounter;
+    /* 0x5c4 */ f32 mTickCounter;
     /* 0x5c8 */ u16 mHomeX;
     /* 0x5ca */ u16 mHomeZ;
     /* 0x5cc */ bool mIsInitialized;

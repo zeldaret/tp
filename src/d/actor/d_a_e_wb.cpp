@@ -2622,7 +2622,7 @@ static int e_wb_lr_damage(e_wb_class* i_this) {
     } break;
 
     case 1: {
-        if ((int)i_this->anm_p->getFrame() == 10) {
+        if (i_this->anm_p->checkFrame(10.0f)) {
             i_this->anm_time = 40.0f;
             i_this->field_0x168a = 4000;
 
@@ -4871,7 +4871,7 @@ static void demo_camera(e_wb_class* i_this) {
                 mae.y = 0.0f;
                 mae.z = 30.0f + VREG_F(11);
                 MtxPosition(&mae, &ato);
-                i_this->eye += ato;
+                i_this->eye += ato * DELTA_TIME;
             }
 
             if (passedThisTick(i_this->demo_timer, 100)) {
@@ -4908,7 +4908,7 @@ static void demo_camera(e_wb_class* i_this) {
             mae.y = 0.0f;
             mae.z = 30.0f + VREG_F(11);
             MtxPosition(&mae, &ato);
-            i_this->eye += ato;
+            i_this->eye += ato * DELTA_TIME;
         }
     }
         // fallthrough
@@ -4961,7 +4961,7 @@ static void demo_camera(e_wb_class* i_this) {
         eye = i_this->demo_cam_eye;
         s16 bank = 0;
         if (i_this->field_0x171c > 0.0f) {
-            i_this->demo_cam_ctr.y += i_this->field_0x171c * cM_ssin((int)(i_this->demo_timer * 0x2400));
+            i_this->demo_cam_ctr.y += i_this->field_0x171c * cM_ssin((int)(i_this->demo_timer * 0x2400)) * DELTA_TIME;
             bank = (10.0f + BREG_F(4)) *
                         (i_this->field_0x171c * cM_scos((int)(i_this->demo_timer * 0x2100)));
             cLib_addCalc0(&i_this->field_0x171c, 1.0f, 1.5f + BREG_F(5));
@@ -5259,7 +5259,7 @@ static int daE_WB_Execute(e_wb_class* i_this) {
                 mae.y = 0.0f;
                 mae.z = KREG_F(11) + -20.0f;
                 MtxPosition(&mae, &ato);
-                actor->current.pos += ato;
+                actor->current.pos += ato * DELTA_TIME;
 
                 if (i_this->action != ACT_PL_RIDE2) {
                     actor->speedF = 0.0f;

@@ -64,11 +64,11 @@ private:
     /* 0x6D8 */ s16 mFootJoints[4];
     /* 0x6E0 */ s16 field_0x6e0;
     /* 0x6E4 */ char* mpResName;
-    /* 0x6E8 */ u16 mDamageCooldownTimer;
-    /* 0x6EA */ u8 mGenericTimer;
-    /* 0x6EC */ int mAttackTimer;
+    /* 0x6E8 */ f32 mDamageCooldownTimer;
+    /* 0x6EA */ f32 mGenericTimer;
+    /* 0x6EC */ f32 mAttackTimer;
     /* 0x6F0 */ int field_0x6f0;
-    /* 0x6F4 */ u8 mPlayerCutTimer;
+    /* 0x6F4 */ f32 mPlayerCutTimer;
     /* 0x6F5 */ u8 mPlayerCutType;
     /* 0x6F6 */ u8 mTektiteType;
     /* 0x6F7 */ u8 field_0x6f7;

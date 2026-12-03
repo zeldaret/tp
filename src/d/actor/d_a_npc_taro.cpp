@@ -1347,7 +1347,7 @@ int daNpc_Taro_c::cutSwdTutorial(int param_1) {
     switch (local_70) {
     case 0:
         mJntAnm.lookPlayer(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             uVar12 = 1;
         }
         break;
@@ -1362,7 +1362,7 @@ int daNpc_Taro_c::cutSwdTutorial(int param_1) {
     case 10:
         mDamageTimer = 1;
         action();
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             uVar12 = 1;
         }
         break;
@@ -1576,7 +1576,7 @@ int daNpc_Taro_c::cutFindMonkey(int param_1) {
         }
         break;
     case 1: {
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             fopAc_ac_c* p_actor = mActors[20].getActorP();
             JUT_ASSERT(3870, NULL != p_actor);
             mJntAnm.lookActor(p_actor, -40.0f, 0);
@@ -1608,7 +1608,7 @@ int daNpc_Taro_c::cutFindMonkey(int param_1) {
         mJntAnm.lookActor(p_actor, -40.0f, 0);
         p_actor = dComIfGp_getHorseActor();
         JUT_ASSERT(3902, NULL != p_actor);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         horsePos = p_actor->current.pos;
@@ -1623,7 +1623,7 @@ int daNpc_Taro_c::cutFindMonkey(int param_1) {
         break;
     }
     case 5:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -1673,13 +1673,13 @@ int daNpc_Taro_c::cutHelpMe(int param_1) {
     switch (prm) {
     case 0:
         mJntAnm.lookNone(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
     case 1:
         mJntAnm.lookNone(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -1791,7 +1791,7 @@ int daNpc_Taro_c::cutAppearanceMoi(int param_1) {
         break;
     case 1:
         mJntAnm.lookNone(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -1813,7 +1813,7 @@ int daNpc_Taro_c::cutAppearanceMoi(int param_1) {
         mDoMtx_stack_c::multVec(&work, &work);
         work += home.pos;
         calcSpeedAndAngle(work, current.pos.absXZ(work) < 50.0f, 4, 0x800);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -1826,7 +1826,7 @@ int daNpc_Taro_c::cutAppearanceMoi(int param_1) {
                 mFaceMotionSeqMngr.setNo(0x1f, -1.0f, 0, 0);
                 mMotionSeqMngr.setNo(0x16, -1.0f, 0, 0);
             }
-        } else if (cLib_calcTimer(&mEventTimer) == 0) {
+        } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -1903,7 +1903,7 @@ int daNpc_Taro_c::cutGiveMeWoodSwd(int param_1) {
     case 0:
     case 1:
         mJntAnm.lookPlayer(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -2055,7 +2055,7 @@ int daNpc_Taro_c::cutGetWoodSwd(int param_1) {
     case 0:
     case 1:
         mJntAnm.lookPlayer(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -2110,7 +2110,7 @@ int daNpc_Taro_c::cutGetWoodSwd(int param_1) {
         mDoMtx_stack_c::multVec(&acStack_30, &acStack_30);
         acStack_30 += home.pos;
         calcSpeedAndAngle(acStack_30, current.pos.absXZ(acStack_30) < 50.0f, 4, 0x800);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -2281,7 +2281,7 @@ int daNpc_Taro_c::cutCacaricoConversation(int param_1) {
                 mFaceMotionSeqMngr.setNo(0x1f, -1.0f, 0, 0);
                 mMotionSeqMngr.setNo(0, -1.0f, 0, 0);
             }
-        } else if (cLib_calcTimer(&mEventTimer) == 0) {
+        } else if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -2414,7 +2414,7 @@ int daNpc_Taro_c::cutArrowTutorial(int param_1) {
         if (daNpcT_chkEvtBit(0x4c)) {
             mJntAnm.lookPlayer(0);
         }
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (mPlayerAngle != mCurAngle.y) {
                 step(mPlayerAngle, 0x1f, 0x24, 0xf, 0);
             } else {
@@ -2426,12 +2426,12 @@ int daNpc_Taro_c::cutArrowTutorial(int param_1) {
         rv = TRUE;
         break;
     case 10:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
     case 7:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             if (!daNpcT_chkEvtBit(0x4c)) {
                 camera_process_class* pCamera = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
                 mJntAnm.lookCamera(0);
@@ -2502,7 +2502,7 @@ int daNpc_Taro_c::cutCaution(int param_1) {
         rv = TRUE;
         break;
     case 2:
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = TRUE;
         }
         break;
@@ -3008,7 +3008,7 @@ int daNpc_Taro_c::wait(void* param_0) {
                                     mMotionSeqMngr.setNo(0x19, -1.0f, 0, 0);
                                     field_0x119c = cLib_getRndValue(iVar10 / 2, iVar10);
                                 }
-                            } else {
+                            } else if (retailFrame()) {
                                 field_0x119c--;
                                 if (field_0x119c > 0) {
                                     mFaceMotionSeqMngr.setNo(0x1f, -1.0f, 0, 0);
@@ -3026,7 +3026,7 @@ int daNpc_Taro_c::wait(void* param_0) {
                             break;
                         case TYPE_8:
                             if (field_0x119c != 0) {
-                                if (cLib_calcTimer(&field_0x119c) == 0 && !daNpcT_chkTmpBit(0x3c)) {
+                                if ((retailFrame() ? cLib_calcTimer(&field_0x119c) : field_0x119c) == 0 && !daNpcT_chkTmpBit(0x3c)) {
                                     mFaceMotionSeqMngr.setNo(0x17, -1.0f, 0, 0);
                                     mMotionSeqMngr.setNo(0x22, -1.0f, 0, 0);
                                 }
@@ -3163,7 +3163,7 @@ int daNpc_Taro_c::talk_withMaro(void* param_0) {
                         }
                         mJntAnm.lookActor(pMaro, -40.0f, 0);
                     } else {
-                        if (cLib_calcTimer(&mChoccaiTimer) == 0) {
+                        if ((retailFrame() ? cLib_calcTimer(&mChoccaiTimer) : mChoccaiTimer) == 0) {
                             pMaro->startChoccai();
                         }
                         mJntAnm.lookNone(0);
@@ -3231,7 +3231,7 @@ int daNpc_Taro_c::practice(void* param_0) {
                                 mMotionSeqMngr.setNo(0x19, -1.0f, 0, 0);
                                 field_0x119c = cLib_getRndValue(iVar4 / 2, iVar4);
                             }
-                        } else {
+                        } else if (retailFrame()) {
                             field_0x119c--;
                             if (field_0x119c > 0) {
                                 mFaceMotionSeqMngr.setNo(0x1f, -1.0f, 0, 0);

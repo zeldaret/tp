@@ -210,23 +210,23 @@ void daB_DRE_c::CamAction2() {
 
             spAC = s_BodyPos;
             spAC.y += 1000.0f;
-            SetStopCam(spAC, 600.0f, 200.0f, field_0x5fc);
+            SetStopCam(spAC, 600.0f, 200.0f, (s16)field_0x5fc);
         }
         break;
     case 1:
         if (mTimers[0] < 140) {
             SetCMoveCam(s_BodyPos, 9.0f);
-            SetEyeMoveCam(s_BodyPos, 300.0f, 200.0f, field_0x5fc, 0.1f, 30.0f);
+            SetEyeMoveCam(s_BodyPos, 300.0f, 200.0f, (s16)field_0x5fc, 0.1f, 30.0f);
         }
 
         if (mTimers[0] == 0) {
             mCameraMode++;
             current.pos.set(0.0f, 120.0f, -700.0f);
             old.pos = current.pos;
-            field_0x5fc = shape_angle.y + 0x500;
+            field_0x5fc = (s16)(shape_angle.y + 0x500);
             pos.y = 0.0f;
 
-            SetStopCam(current.pos, 1000.0f, -40.0f, field_0x5fc);
+            SetStopCam(current.pos, 1000.0f, -40.0f, (s16)field_0x5fc);
             mTimers[0] = 100;
             dComIfGp_event_setTalkPartner(this);
             player->changeDemoMode(0x17, 3, 0, 0);
@@ -236,7 +236,7 @@ void daB_DRE_c::CamAction2() {
         }
         break;
     case 2:
-        field_0x5fc -= 5;
+        field_0x5fc = wrapAngle(field_0x5fc - 5.0f * DELTA_TIME);
         if (mTimers[0] == 0) {
             SetAnm(mpModelMorf, 0x38, 0, 5.0f, 1.0f);
             dScnKy_env_light_c* kankyo = dKy_getEnvlight();
@@ -247,7 +247,7 @@ void daB_DRE_c::CamAction2() {
 
         pos.y = 0.0f;
 
-        SetEyeMoveCam(pos, 1000.0f, 80.0f, field_0x5fc, 5.0f);
+        SetEyeMoveCam(pos, 1000.0f, 80.0f, (s16)field_0x5fc, 5.0f);
         break;
     case 3:
         if (mTimers[0] == 0) {
@@ -273,20 +273,20 @@ void daB_DRE_c::CamAction2() {
         pos.y = 0.0f;
 
         if (mpModelMorf->getFrame() > 130.0f && mAnm == 0x38) {
-            SetEyeMoveCam(pos, 1650.0f + TREG_F(5), 1.0f + TREG_F(13), field_0x5fc, 0.2f,
+            SetEyeMoveCam(pos, 1650.0f + TREG_F(5), 1.0f + TREG_F(13), (s16)field_0x5fc, 0.2f,
                           100.0f + TREG_F(9));
         } else if (mAnm == 0x17) {
-            SetEyeMoveCam(pos, 1650.0f + TREG_F(5), 1.0f + TREG_F(13), field_0x5fc, 0.2f,
+            SetEyeMoveCam(pos, 1650.0f + TREG_F(5), 1.0f + TREG_F(13), (s16)field_0x5fc, 0.2f,
                           100.0f + TREG_F(9));
         } else {
-            SetEyeMoveCam(pos, 1000.0f, 80.0f, field_0x5fc, 5.0f + TREG_F(10));
-            field_0x5fc -= 2.0f + TREG_F(11);
+            SetEyeMoveCam(pos, 1000.0f, 80.0f, (s16)field_0x5fc, 5.0f + TREG_F(10));
+            field_0x5fc = wrapAngle(field_0x5fc - (2.0f + TREG_F(11)) * DELTA_TIME);
         }
         break;
     case 4:
         if (mDrMode != 4) {
             pos.y = 0.0f;
-            SetEyeMoveCam(pos, 2500.0f, 200.0f, field_0x5fc, 5.0f + XREG_F(2));
+            SetEyeMoveCam(pos, 2500.0f, 200.0f, (s16)field_0x5fc, 5.0f + XREG_F(2));
             SetCMoveCam(s_BodyPos, 0.1f, 100.0f);
             SetStopingCam();
         }
@@ -381,8 +381,8 @@ void daB_DRE_c::CamAction() {
 
             dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER5, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             mCameraMode++;
-            field_0x5fc = shape_angle.y + 0x7000;
-            SetStopCam(pos, 1000.0f + yREG_F(1), 100.0f + yREG_F(2), field_0x5fc);
+            field_0x5fc = (s16)(shape_angle.y + 0x7000);
+            SetStopCam(pos, 1000.0f + yREG_F(1), 100.0f + yREG_F(2), (s16)field_0x5fc);
             mTimers[0] = 0;
             mDrMode++;
 
@@ -392,14 +392,14 @@ void daB_DRE_c::CamAction() {
         }
         break;
     case 1:
-        field_0x5fc -= 16;
+        field_0x5fc = wrapAngle(field_0x5fc - 16.0f * DELTA_TIME);
         SetCMoveCam(pos, 0.1f, 100.0f);
-        SetEyeMoveCam(pos, field_0x608, 500.0f, field_0x5fc, 50.0f);
+        SetEyeMoveCam(pos, field_0x608, 500.0f, (s16)field_0x5fc, 50.0f);
         break;
     case 2:
-        field_0x5fc -= 32;
+        field_0x5fc = wrapAngle(field_0x5fc - 32.0f * DELTA_TIME);
         SetCMoveCam(s_HeadPos, 0.2f + aREG_F(11), 200.0f + aREG_F(12));
-        SetEyeMoveCam(pos, 1000.0f + yREG_F(3), -500.0f + yREG_F(4), field_0x5fc, 10.0f);
+        SetEyeMoveCam(pos, 1000.0f + yREG_F(3), -500.0f + yREG_F(4), (s16)field_0x5fc, 10.0f);
 
         pos.set(100.0f + HREG_F(0), 0.0f, 800.0f + HREG_F(1));
         player->setPlayerPosAndAngle(&pos, shape_angle.y + 0x5000, 0);
@@ -407,7 +407,7 @@ void daB_DRE_c::CamAction() {
     case 3:
         pos.y += 600.0f;
         SetCMoveCam(pos, 0.2f, 20.0f);
-        SetEyeMoveCam(pos, 1000.0f + yREG_F(5), yREG_F(6), field_0x5fc, 2.0f);
+        SetEyeMoveCam(pos, 1000.0f + yREG_F(5), yREG_F(6), (s16)field_0x5fc, 2.0f);
         break;
     case 4:
         pos = current.pos;
@@ -476,7 +476,7 @@ void daB_DRE_c::DrAction() {
         if (mTimers[0] == 0) {
             mCameraMode++;
             SetStopCam(s_HeadPos, 800.0f, -800.0f, shape_angle.y + 0x1500);
-            field_0x5fc = shape_angle.y + 0x1000;
+            field_0x5fc = (s16)(shape_angle.y + 0x1000);
             mDrMode++;
         }
         BreathSet();
@@ -501,7 +501,7 @@ void daB_DRE_c::DrAction() {
     case 3:
         if (mTimers[0] == 0) {
             mTargetSpeedY = 30.0f;
-            mTimers[0] = 50.0f + cM_rndF(50.0f);
+            mTimers[0] = (s16)(50.0f + cM_rndF(50.0f));
         }
 
         if (mTimers[3] == 0 && mpModelMorf->checkFrame(1.0f)) {
@@ -518,17 +518,17 @@ void daB_DRE_c::DrAction() {
             BreathSet();
         }
 
-        if (mTimers[1] == 1) {
-            mTimers[2] = 30.0f + cM_rndF(30.0f);
+        if (reachedThisTick(mTimers[1], 1.0f)) {
+            mTimers[2] = (s16)(30.0f + cM_rndF(30.0f));
         }
 
-        if (mTimers[2] == 1) {
-            mTimers[1] = 30.0f + cM_rndF(30.0f);
+        if (reachedThisTick(mTimers[2], 1.0f)) {
+            mTimers[1] = (s16)(30.0f + cM_rndF(30.0f));
         }
         break;
     case 4:
         if (mpModelMorf->getFrame() > 40.0f) {
-            mTargetSpeedY -= 1.2f;
+            mTargetSpeedY -= 1.2f * DELTA_TIME;
         }
 
         if (mpModelMorf->isStop()) {
@@ -612,7 +612,7 @@ void daB_DRE_c::DrAction() {
         cLib_addCalc2(&mCamCenterTarget.y, 350.0f, 0.1f + hREG_F(5), 10.0f + hREG_F(6));
         break;
     case 9:
-        if (mTimers[0] == 145) {
+        if (reachedThisTick(mTimers[0], 145.0f)) {
             Z2GetAudioMgr()->seStart(Z2SE_OBJ_KAGERI_MIRROR_GET, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
                                      -1.0f, 0);
         }
@@ -735,19 +735,16 @@ int daB_DRE_c::Execute() {
     s_TalePos = pos;
 
     for (int i = 0; i < 5; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     Action();
     SoundChk();
     SpeedSet();
 
-    current.pos.x += speed.x;
-    current.pos.y += speed.y;
-    current.pos.z += speed.z;
+    current.pos.x += speed.x * DELTA_TIME;
+    current.pos.y += speed.y * DELTA_TIME;
+    current.pos.z += speed.z * DELTA_TIME;
 
     if (mAction == 1) {
         mpCoreBrk->play();
@@ -916,7 +913,7 @@ int daB_DRE_c::create() {
             mCamEye = camera->Eye();
             mCamEyeTarget = mCamEye;
 
-            field_0x5fc = shape_angle.y - 0x4000;
+            field_0x5fc = (s16)(shape_angle.y - 0x4000);
             current.pos.x += 1800.0f;
             current.pos.y -= 1000.0f;
 

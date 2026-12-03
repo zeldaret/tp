@@ -1440,7 +1440,9 @@ void daAlink_c::setWaterDropEffect() {
     } else if (!checkNoResetFlg0(FLG0_UNK_80) || field_0x2fbc == 6) {
         for (i = 0; i < 2; i++) {
             if (field_0x32c0[i] > 0) {
-                field_0x32c0[i]--;
+                if (mFrameStep) {
+                    field_0x32c0[i]--;
+                }
             } else if (field_0x32c0[i] == -1) {
                 field_0x32c0[i] = 150;
             }
@@ -1454,7 +1456,9 @@ void daAlink_c::setWaterDropEffect() {
             } else if (spC.y > mWaterY && field_0x32c0[i] == -1) {
                 field_0x32c0[i] = 150;
             } else if (field_0x32c0[i] > 0) {
-                field_0x32c0[i]--;
+                if (mFrameStep) {
+                    field_0x32c0[i]--;
+                }
             }
         }
     }
@@ -1482,16 +1486,18 @@ void daAlink_c::setWaterDropEffect() {
             }
         }
     
-        if (field_0x32c0[i] != 0) {
-            if (field_0x32a0[i].a > -20) {
-                field_0x32a0[i].a -= (s16)2;
+        if (mFrameStep) {
+            if (field_0x32c0[i] != 0) {
+                if (field_0x32a0[i].a > -20) {
+                    field_0x32a0[i].a -= (s16)2;
 
-                if (field_0x32a0[i].a < -20) {
-                    field_0x32a0[i].a = -20;
+                    if (field_0x32a0[i].a < -20) {
+                        field_0x32a0[i].a = -20;
+                    }
                 }
+            } else if (field_0x32a0[i].a < 0) {
+                field_0x32a0[i].a++;
             }
-        } else if (field_0x32a0[i].a < 0) {
-            field_0x32a0[i].a++;
         }
 
         if (!checkNoResetFlg2(daPy_FLG2(FLG2_UNK_100000 | FLG2_UNK_80000))) {
@@ -1974,7 +1980,10 @@ static void setBezierPos(cXyz const* start, cXyz const* control_1, cXyz const* c
 }
 
 void daAlink_blur_c::copyBlur(cXyz const* param_0, cXyz const* param_1, cXyz const* param_2) {
-    s32 var_r29 = 10;
+    s32 var_r29 = retailSteps(mPointAccum, 10.0f * DELTA_TIME);
+    if (var_r29 == 0) {
+        return;
+    }
 
     int i;
     for (i = 59 - var_r29; i >= 0; i--) {
@@ -1990,10 +1999,10 @@ void daAlink_blur_c::copyBlur(cXyz const* param_0, cXyz const* param_1, cXyz con
     cXyz sp64;
     cXyz sp70;
 
-    sp58 = field_0x308[var_r29] + (field_0x2c * 30.0f);
-    sp4C = *param_1 + (*param_2 * -30.0f);
-    sp70 = field_0x38[var_r29] + (field_0x2c * 60.0f);
-    sp64 = *param_0 + (*param_2 * -60.0f);
+    sp58 = field_0x308[var_r29] + (field_0x2c * (30.0f * DELTA_TIME));
+    sp4C = *param_1 + (*param_2 * (-30.0f * DELTA_TIME));
+    sp70 = field_0x38[var_r29] + (field_0x2c * (60.0f * DELTA_TIME));
+    sp64 = *param_0 + (*param_2 * (-60.0f * DELTA_TIME));
 
     for (i = 0; i < var_r29; i++) {
         setBezierPos(param_1, &field_0x308[var_r29], &sp4C, &sp58, var_f31, &field_0x308[i]);

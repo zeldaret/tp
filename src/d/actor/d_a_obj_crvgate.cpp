@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_crvgate.h"
 #include "d/d_s_play.h"
+#include "SSystem/SComponent/c_counter.h"
 
 const static dCcD_SrcSph ccSphSrc = {
     {
@@ -160,8 +161,8 @@ void daObjCRVGATE_c::SetOpen() {
 
 void daObjCRVGATE_c::actionDemoEvent() {
     if (!mFlagDemoEventPlay) {
-        mPosAccel.y += -5.0f;
-        mPos.y += mPosAccel.y;
+        mPosAccel.y += -5.0f * DELTA_TIME;
+        mPos.y += mPosAccel.y * DELTA_TIME;
         if (mPos.y <= mMinHeight + 55.0f) {
             mFlagDemoEventPlay = true;
             mPos.y = mMinHeight + 55.0f;
@@ -170,7 +171,7 @@ void daObjCRVGATE_c::actionDemoEvent() {
         }
     } else {
         cLib_chaseAngleS(&mDoorOpenAngle.x, 0x4000, mMoveAngle.z);
-        ANGLE_ADD(mMoveAngle.z, 0x300);
+        ANGLE_ADD(mMoveAngle.z, dtStepS(0x300));
         if (mDoorOpenAngle.x == 0x4000) {
             mEventID = 3;
             camera_process_class* camera = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
@@ -223,8 +224,8 @@ int daObjCRVGATE_c::CheckVec() {
 }
 
 void daObjCRVGATE_c::KeyVib() {
-    ANGLE_SUB(mMoveAngle.x, 0x21);
-    mMoveAngle.z += mMoveAngle.x;
+    ANGLE_SUB(mMoveAngle.x, dtStepS(0x21));
+    mMoveAngle.z += (s16)(mMoveAngle.x * DELTA_TIME);
     cLib_chaseAngleS(&mMoveAngle.y, 0, 0x150);
 
     if (mMoveAngle.y != 0x0) {
@@ -248,8 +249,8 @@ void daObjCRVGATE_c::KeyVib() {
 }
 
 void daObjCRVGATE_c::DoorVib() {
-    ANGLE_SUB(mDoorVib.y, KREG_S(1) + 0x100);
-    mDoorVib.z += mDoorVib.y;
+    ANGLE_SUB(mDoorVib.y, dtStepS(KREG_S(1) + 0x100));
+    mDoorVib.z += (s16)(mDoorVib.y * DELTA_TIME);
     cLib_chaseAngleS(&mDoorVib.x, 0, 0x40);
 
     if (mDoorVib.x != 0) {
@@ -550,7 +551,7 @@ void daObjCRVGATE_c::HakaiMotion() {
     cLib_addCalcAngleS(&mpDoorPair->mDoorAngle, (int)-mDoorSwingTargetAngle, 6, 0x2000, 0x50);
 
     if (mPos.y <= mMinHeight) {
-        mDestructionCount++;
+        mDestructionCount += DELTA_TIME;
         mPos.y = mMinHeight;
         mDoorOpenAngle.x = 0x4000;
         if (mDestructionCount > 3) {

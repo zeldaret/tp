@@ -63,8 +63,8 @@ public:
     inline int CreateHeap();
     inline int Draw();
 
-    /* 0x5AC */ s16 mStopTimer;
-    /* 0x5AE */ s16 field_0x5ae;
+    /* 0x5AC */ f32 mStopTimer;
+    /* 0x5AE */ f32 field_0x5ae;
     /* 0x5B0 */ u8 mCAction;
     /* 0x5B1 */ u8 mCamAction;
     /* 0x5B2 */ u8 field_0x5b2;
@@ -74,7 +74,7 @@ public:
     /* 0x5C8 */ cXyz mCamEyeTarget;
     /* 0x5D4 */ cXyz mCamCenter;
     /* 0x5E0 */ cXyz mCamCenterTarget;
-    /* 0x5EC */ s16 mTimers[3];
+    /* 0x5EC */ f32 mTimers[3];
     /* 0x5F4 */ f32 mCamFovY;
     /* 0x5F8 */ u32 mFlyRockEMKey;
     /* 0x5FC */ u32 mFlyTsubuEMKey;

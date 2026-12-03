@@ -214,7 +214,7 @@ void daE_MD_c::HalfBreakAction() {
 
     switch (mHalfBreakMode) {
     case 0:
-        mBreakTimer--;
+        mBreakTimer -= DELTA_TIME;
         VibAction();
 
         if (mBreakTimer < 0) {
@@ -232,7 +232,7 @@ void daE_MD_c::HalfBreakAction() {
 u8 daE_MD_c::VibAction() {
     shape_angle.x = field_0x5ca * cM_ssin(field_0x5ce);
     cLib_addCalcAngleS(&field_0x5cc, 0x10, 3.0f + nREG_F(3), 0x100, 0);
-    field_0x5ce += field_0x5cc;
+    field_0x5ce += (s16)(field_0x5cc * DELTA_TIME);
 
     if (cLib_chaseAngleS(&field_0x5ca, 0, 0x10)) {
         return 1;
@@ -252,7 +252,7 @@ void daE_MD_c::DummyAction() {
         setCcCylinder(100.0f);
         break;
     case ACTION_BREAK:
-        mBreakTimer--;
+        mBreakTimer -= DELTA_TIME;
         if (mBreakTimer < 0) {
             if (mType == TYPE_LV9) {
                 fopAcM_delete(this);
@@ -309,10 +309,7 @@ void daE_MD_c::Action() {
 }
 
 int daE_MD_c::Execute() {
-    mInvulnerabilityTimer--;
-    if (mInvulnerabilityTimer <= 0) {
-        mInvulnerabilityTimer = 0;
-    }
+    mInvulnerabilityTimer = countDown(mInvulnerabilityTimer);
 
     Action();
     setBaseMtx();

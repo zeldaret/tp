@@ -34,7 +34,7 @@ private:
     /* 0x5E8 */ dCcD_Cyl mCyl;
     /* 0x724 */ cXyz mTorchPos;
     /* 0x730 */ bool mIsLit;
-    /* 0x731 */ u8 mTimer;
+    /* 0x731 */ f32 mTimer;
     /* 0x734 */ cXyz mLightPos;
     /* 0x740 */ u8 mLightType;
     /* 0x744 */ f32 mIntensity;

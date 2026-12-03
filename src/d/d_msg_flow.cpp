@@ -723,7 +723,7 @@ int dMsgFlow_c::eventNodeProc(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartne
     case 21:
     case 32:
     case 33:
-        if (mTimer != 0) {
+        if (mTimer != 0.0f) {
             return 0;
         }
     default:
@@ -2169,11 +2169,11 @@ int dMsgFlow_c::event020(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 }
 
 int dMsgFlow_c::event021(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speaker_p) {
-    cLib_calcTimer(&mTimer);
+    mTimer = countDown(mTimer);
 
     // "WAIT"
     OS_REPORT("\x1B[44;32mＷＡＩＴ　　　　　　　　　　　　　　\x1B[m|:");
-    OS_REPORT("flow:%d, prm0:%d\n", mFlow, mTimer);
+    OS_REPORT("flow:%d, prm0:%d\n", mFlow, (int)mTimer);
 
     return 1;
 }
@@ -2457,7 +2457,7 @@ int dMsgFlow_c::event032(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
     getParam(&prm0, &prm1, i_flowNode_p->params);
 
-    if (prm1 + 1 == mTimer) {
+    if (prm1 + 1.0f == mTimer) {
         if (prm0 == 0) {
             color.r = 0;
             color.g = 0;
@@ -2470,11 +2470,11 @@ int dMsgFlow_c::event032(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
         mDoGph_gInf_c::fadeIn(1.0f / prm1, color);
     }
 
-    cLib_calcTimer(&mTimer);
+    mTimer = countDown(mTimer);
 
     // "Fade-In"
     OS_REPORT("\x1B[44;32mフェ−ドイン　　　　　　　　　　　　　　\x1B[m|:");
-    OS_REPORT("flow:%d, prm0:%d\n", mFlow, mTimer);
+    OS_REPORT("flow:%d, prm0:%d\n", mFlow, (int)mTimer);
 
     return 1;
 }
@@ -2486,7 +2486,7 @@ int dMsgFlow_c::event033(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
 
     getParam(&prm0, &prm1, i_flowNode_p->params);
 
-    if (prm1 + 1 == mTimer) {
+    if (prm1 + 1.0f == mTimer) {
         if (prm0 == 0) {
             color.r = 0;
             color.g = 0;
@@ -2499,11 +2499,11 @@ int dMsgFlow_c::event033(mesg_flow_node_event* i_flowNode_p, fopAc_ac_c* i_speak
         mDoGph_gInf_c::fadeOut(1.0f / prm1, color);
     }
 
-    cLib_calcTimer(&mTimer);
+    mTimer = countDown(mTimer);
 
     // "Fade-Out"
     OS_REPORT("\x1B[44;32mフェ−ドアウト　　　　　　　　　　　　　\x1B[m|:");
-    OS_REPORT("flow:%d, prm0:%d\n", mFlow, mTimer);
+    OS_REPORT("flow:%d, prm0:%d\n", mFlow, (int)mTimer);
 
     return 1;
 }

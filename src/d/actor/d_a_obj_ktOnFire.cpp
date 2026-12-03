@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_ktOnFire.h"
 #include "d/d_s_play.h"
+#include "delta_time.h"
 
 class daKtOnFire_HIO_c : public mDoHIO_entry_c {
 public:
@@ -157,14 +158,11 @@ int daKtOnFire_c::Execute() {
         mDoAud_seStartLevel(Z2SE_OBJ_FIRE_BURNING, &mTorchPos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     }
 
-    if (mWaitTime != 0) {
-        mWaitTime--;
-        if (mWaitTime == 0) {
-            if (field_0x6e2 == 1) {
-                fopAcM_onSwitch(this, fopAcM_GetParam(this) & 0xFF);
-            } else {
-                fopAcM_offSwitch(this, fopAcM_GetParam(this) & 0xFF);
-            }
+    if (tickDown(mWaitTime)) {
+        if (field_0x6e2 == 1) {
+            fopAcM_onSwitch(this, fopAcM_GetParam(this) & 0xFF);
+        } else {
+            fopAcM_offSwitch(this, fopAcM_GetParam(this) & 0xFF);
         }
     }
 

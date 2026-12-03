@@ -194,7 +194,7 @@ int daAlink_c::procSumouMove() {
     }
 
     if (mMode == 9 || mMode == 10) {
-        if (mProcVar1.field_0x300a != 0) {
+        if (mProcVar1.field_0x300a != 0 && mFrameStep) {
             mProcVar1.field_0x300a--;
         }
 
@@ -279,7 +279,7 @@ int daAlink_c::procSumouMove() {
             if (mSpeedModifier > 0.0f && checkInputOnR()) {
                 int direction = getDirectionFromAngle(mStickAngle);
                 if (direction == DIR_LEFT || direction == DIR_RIGHT) {
-                    var_r31 = mMoveValue * (mpHIO->mPushpull.m.mSumoRotationAngle * mMoveValue);
+                    var_r31 = dtStepS(mMoveValue * (mpHIO->mPushpull.m.mSumoRotationAngle * mMoveValue));
 
                     if (direction == DIR_RIGHT) {
                         var_r31 = -var_r31;
@@ -345,7 +345,7 @@ int daAlink_c::procSumouSideMove() {
         return 1;
     }
 
-    if (mProcVar0.field_0x3008 != 0) {
+    if (mProcVar0.field_0x3008 != 0 && mFrameStep) {
         mProcVar0.field_0x3008--;
     }
 
@@ -649,7 +649,9 @@ int daAlink_c::procSumouAction() {
         dComIfGp_setAdvanceDirection(4);
     }
 
-    mProcVar2.field_0x300c++;
+    if (mFrameStep) {
+        mProcVar2.field_0x300c++;
+    }
 
     if (mMode == 0x1C || mMode == 0x1B) {
         return procSumouActionInit(FALSE, FALSE, 0);
@@ -749,7 +751,9 @@ int daAlink_c::procSumouStagger() {
         return 1;
     }
 
-    mProcVar0.field_0x3008--;
+    if (mFrameStep) {
+        mProcVar0.field_0x3008--;
+    }
     if (mMode == 0x1C || mMode == 0x21 || mMode == 0x1B) {
         procSumouActionInit(FALSE, FALSE, 0);
     } else if (mProcVar0.field_0x3008 == 0) {

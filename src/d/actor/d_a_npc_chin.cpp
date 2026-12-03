@@ -1145,7 +1145,7 @@ bool daNpcChin_c::wait(void* param_0) {
 
         break;
     case 1:
-        field_0xdfc--;
+        field_0xdfc -= DELTA_TIME;
         if (field_0xdfc > 0) {
             break;
         }
@@ -2080,7 +2080,8 @@ int daNpcChin_c::_Evt_SpotLight_Off_CutMain(const int& param_0) {
 
     switch (param_0) {
     case 10:
-        if (--field_0xdf8 <= 0) {
+        field_0xdf8 -= DELTA_TIME;
+        if (field_0xdf8 <= 0) {
             result = 1;
         }
 

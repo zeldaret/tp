@@ -52,7 +52,8 @@ int daObjKnBullet_c::Execute() {
     fopAcM_posMove(this, NULL);
     setBaseMtx();
 
-    if (cLib_calcTimer<s16>(&mTimer) == 0) {
+    mTimer = countDown(mTimer);
+    if (mTimer == 0.0f) {
         fopAcM_delete(this);
         return 1;
     }

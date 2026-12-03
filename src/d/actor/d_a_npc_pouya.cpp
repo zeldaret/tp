@@ -982,7 +982,7 @@ int daNpc_Pouya_c::cutHaveFavorToAsk(int param_0) {
     case 3:
     case 6:
         mJntAnm.lookNone(0);
-        if (cLib_calcTimer(&mEventTimer) == 0) {
+        if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
             rv = 1;
         }
         break;
@@ -995,7 +995,7 @@ int daNpc_Pouya_c::cutHaveFavorToAsk(int param_0) {
     case 10:
     case 12:
         if (mEventTimer != 0) {
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if (retailFrame() && cLib_calcTimer(&mEventTimer) == 0) {
                 mDoAud_seStart(Z2SE_POUYA_RECOVER_FADE, NULL, 0, 0);
                 mDoGph_gInf_c::fadeOut_f(fVar1, g_saftyWhiteColor);
             }

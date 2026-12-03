@@ -586,7 +586,7 @@ bool daNpcPray_c::fear(void*) {
         break;
     case 2:
         OS_REPORT("-------------prayer frame=%f\n", mAnm_p->getFrame());
-        if (1.0f == mAnm_p->getFrame()) {
+        if (DELTA_TIME == 1.0f ? 1.0f == mAnm_p->getFrame() : mAnm_p->checkFrame(1.0f)) {
             OS_REPORT("-------------prayer fear se start!!\n");
             mSound.playVoice(2);
         }

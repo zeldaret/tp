@@ -78,7 +78,7 @@ void daObjCRVFENCE_c::PosSet(cXyz* pos) {
 void daObjCRVFENCE_c::FenceMove(u8& param_1, cXyz* param_2, csXyz* param_3, cXyz* param_4, s16& param_5) {
     if (param_1 <= 3) {
         f32 fVar1 = 20.0f;
-        param_2->y += -9.0f;
+        param_2->y += -9.0f * DELTA_TIME;
 
         if (Wall_Check(*param_4, *param_2)) {
             param_2->x = -0.5f * param_2->x;
@@ -91,7 +91,7 @@ void daObjCRVFENCE_c::FenceMove(u8& param_1, cXyz* param_2, csXyz* param_3, cXyz
             cLib_chaseAngleS(&param_3->x, param_5, 0x700);
         }
 
-        *param_4 += *param_2;
+        *param_4 += *param_2 * DELTA_TIME;
 
         if (param_2->y < 0.0f && field_0x640 + fVar1 >= param_4->y) {
             param_1++;

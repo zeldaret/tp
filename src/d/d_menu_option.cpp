@@ -629,14 +629,14 @@ bool dMenu_Option_c::checkRightTrigger() {
 void dMenu_Option_c::setAnimation() {
     s16 frameMax;
 
-    field_0x3c0 += 2;
+    field_0x3c0 += 2.0f * DELTA_TIME;
     frameMax = field_0x2c->getFrameMax();
     if (field_0x3c0 >= frameMax) {
         field_0x3c0 = field_0x3c0 - frameMax;
     }
     field_0x2c->setFrame(field_0x3c0);
 
-    field_0x3c4 += 2;
+    field_0x3c4 += 2.0f * DELTA_TIME;
     frameMax = field_0x30->getFrameMax();
     if (field_0x3c4 >= frameMax) {
         field_0x3c4 = field_0x3c4 - frameMax;
@@ -953,10 +953,10 @@ void dMenu_Option_c::change_init() {
 void dMenu_Option_c::change_move() {
     f32 x = 0.0f;
 
-    if (field_0x3da > 0) {
-        field_0x3da--;
-    } else if (field_0x3da < 0) {
-        field_0x3da++;
+    if (field_0x3da > 0.0f) {
+        field_0x3da = countDown(field_0x3da);
+    } else if (field_0x3da < 0.0f) {
+        field_0x3da = -countDown(-field_0x3da);
     }
     u8 index;
     switch (field_0x3f5) {
@@ -2206,12 +2206,12 @@ bool dMenu_Option_c::yesnoMenuMoveAnm() {
     bool ret;
     if (field_0x3c8[2] != field_0x3c8[3]) {
         if (field_0x3c8[2] < field_0x3c8[3]) {
-            field_0x3c8[2] += 2;
+            field_0x3c8[2] += 2.0f * DELTA_TIME;
             if (field_0x3c8[2] > field_0x3c8[3]) {
                 field_0x3c8[2] = field_0x3c8[3];
             }
         } else {
-            field_0x3c8[2] -= 2;
+            field_0x3c8[2] -= 2.0f * DELTA_TIME;
             if (field_0x3c8[2] < field_0x3c8[3]) {
                 field_0x3c8[2] = field_0x3c8[3];
             }
@@ -2251,12 +2251,12 @@ u8 dMenu_Option_c::yesnoSelectMoveAnm() {
     if (field_0x3fa != 0xff) {
         if (field_0x3c8[field_0x3fa] != OptYnSelStartFrameTbl[field_0x3fa]) {
             if (field_0x3c8[field_0x3fa] < OptYnSelStartFrameTbl[field_0x3fa]) {
-                field_0x3c8[field_0x3fa] += 2;
+                field_0x3c8[field_0x3fa] += 2.0f * DELTA_TIME;
                 if (field_0x3c8[field_0x3fa] > OptYnSelStartFrameTbl[field_0x3fa]) {
                     field_0x3c8[field_0x3fa] = OptYnSelStartFrameTbl[field_0x3fa];
                 }
             } else {
-                field_0x3c8[field_0x3fa] -= 2;
+                field_0x3c8[field_0x3fa] -= 2.0f * DELTA_TIME;
                 if (field_0x3c8[field_0x3fa] < OptYnSelStartFrameTbl[field_0x3fa]) {
                     field_0x3c8[field_0x3fa] = OptYnSelStartFrameTbl[field_0x3fa];
                 }
@@ -2275,12 +2275,12 @@ u8 dMenu_Option_c::yesnoSelectMoveAnm() {
     if (field_0x3f9 != 0xff) {
         if (field_0x3c8[field_0x3f9] != OptYnSelEndFrameTbl[field_0x3f9]) {
             if (field_0x3c8[field_0x3f9] < OptYnSelEndFrameTbl[field_0x3f9]) {
-                field_0x3c8[field_0x3f9] += 2;
+                field_0x3c8[field_0x3f9] += 2.0f * DELTA_TIME;
                 if (field_0x3c8[field_0x3f9] > OptYnSelEndFrameTbl[field_0x3f9]) {
                     field_0x3c8[field_0x3f9] = OptYnSelEndFrameTbl[field_0x3f9];
                 }
             } else {
-                field_0x3c8[field_0x3f9] -= 2;
+                field_0x3c8[field_0x3f9] -= 2.0f * DELTA_TIME;
                 if (field_0x3c8[field_0x3f9] < OptYnSelEndFrameTbl[field_0x3f9]) {
                     field_0x3c8[field_0x3f9] = OptYnSelEndFrameTbl[field_0x3f9];
                 }

@@ -21,18 +21,22 @@ void debug_actor_create() {
 #endif
 
 void JPTraceParticleCallBack4::execute(JPABaseEmitter* param_0, JPABaseParticle* param_1) {
-    u32 age = param_1->getAge();
-    if (age != 0) {
+    f32 age = param_1->f_mAge;
+    if ((s32)age > 0) {
         Vec* user_work = (Vec*)param_0->getUserWork();
         JGeometry::TVec3<f32> vec1, vec2, vec3;
         f32 fVar1 = ((25.0f + nREG_F(18)) - age) / (25.0f + nREG_F(18));
         if (fVar1 < 0.0f) {
             fVar1 = 0.0f;
         }
-        vec1 = user_work[age];
-        vec1.scale((0.3f + nREG_F(16)) * fVar1);
+        s32 historyIdx = (s32)age;
+        if (historyIdx > 44) {
+            historyIdx = 44;
+        }
+        vec1 = user_work[historyIdx];
+        vec1.scale((0.3f + nREG_F(16)) * fVar1 * DELTA_TIME);
         vec2 = user_work[0];
-        vec2.scale((0.5f + nREG_F(17)) * fVar1);
+        vec2.scale((0.5f + nREG_F(17)) * fVar1 * DELTA_TIME);
 
         param_1->getOffsetPosition(&vec3);
         vec3.add(vec1 + vec2);

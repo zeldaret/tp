@@ -98,10 +98,13 @@ int daTag_Evt_c::execute() {
                 field_0x5DC = 1;
             }
         }
-        if (!isDelete() && cLib_calcTimer(&field_0x5D0) == 0) {
-            sp14 = daPy_getPlayerActorClass()->current.pos - current.pos;
-            if (sp14.absXZ() < scale.x && -scale.y < sp14.y && sp14.y < scale.y) {
-                field_0x570 = 1;
+        if (!isDelete()) {
+            mTriggerDelay = countDown(mTriggerDelay);
+            if (mTriggerDelay == 0.0f) {
+                sp14 = daPy_getPlayerActorClass()->current.pos - current.pos;
+                if (sp14.absXZ() < scale.x && -scale.y < sp14.y && sp14.y < scale.y) {
+                    field_0x570 = 1;
+                }
             }
         }
         if (bVar != 0 && field_0x570 != 0) {
@@ -136,6 +139,7 @@ int daTag_Evt_c::getParam() {
     } else {
         field_0x5D0 = 0;
     }
+    mTriggerDelay = field_0x5D0;
     field_0x574 = -1;
     scale.x *= 100.0f;
     scale.y *= 100.0f;
@@ -187,8 +191,12 @@ int daTag_Evt_c::doEvtCutWait(int param_0) {
     if (dComIfGp_getEventManager().getIsAddvance(param_0)) {
         pTimer = dComIfGp_evmng_getMyIntegerP(param_0, "timer");
         mTimer = pTimer == NULL ? 0 : *pTimer;
+        mCutWaitTimer = mTimer;
     }
-    return cLib_calcTimer(&mTimer) == 0;
+    if (mCutWaitTimer > 0.0f) {
+        mCutWaitTimer = countDown(mCutWaitTimer);
+    }
+    return mCutWaitTimer == 0.0f;
 }
 
 int daTag_Evt_c::doEvtCutTalk(int param_0) {

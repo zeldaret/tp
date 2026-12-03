@@ -242,7 +242,7 @@ int daObjTobyHouse_c::create1st() {
 }
 
 int daObjTobyHouse_c::Execute(Mtx** i_mtx) {
-    field_0x5c8 = fmodf(field_0x5c8 + DELTA_TIME, 65536.0f / 0x320);
+    field_0x5c8 = fmodf(field_0x5c8 + DELTA_TIME, 2048.0f);
     action();
     *i_mtx = &mBgMtx;
     setBaseMtx();

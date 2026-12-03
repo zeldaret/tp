@@ -61,7 +61,7 @@ static int daKytag11_Execute(kytag11_class* i_this) {
         return 1;
     }
 
-    f32 new_env_time = ((i_this->mEnvTime / 255.0f) * 0.5f);
+    f32 new_env_time = ((i_this->mEnvTime / 255.0f) * 0.5f) * DELTA_TIME;
     f32 current_time = dComIfGs_getTime();
 
     env_light->daytime = current_time;

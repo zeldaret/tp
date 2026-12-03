@@ -113,6 +113,7 @@ public:
     /* 0xEF4 */ s32 mEmitterIds[7];
     /* 0xF08 */ u8 field_0xf10[0xf1c - 0xf10];
     /* 0xF1C */ s8 field_0xf1c;
+    f32 mWanderRerollAccum;
 };
 
 STATIC_ASSERT(sizeof(e_yr_class) == 0xf20);

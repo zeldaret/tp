@@ -423,7 +423,7 @@ struct jmessage_tSequenceProcessor : public JMessage::TSequenceProcessor {
     /* 0x4C */ jmessage_tMeasureProcessor mMeasureProcessor;
     /* 0x9C */ const void* mpEntry;
     /* 0xA0 */ const char* mpText;
-    /* 0xA4 */ s16 field_0xa4;
+    /* 0xA4 */ f32 field_0xa4;
     /* 0xA6 */ s16 field_0xa6;
     /* 0xA8 */ s16 field_0xa8;
     /* 0xAA */ s16 field_0xaa;

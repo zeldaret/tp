@@ -103,7 +103,7 @@ private:
     /* 0x3C8 */ s32 field_0x3C8;
     /* 0x3CC */ int field_0x3CC;
     /* 0x3D0 */ int field_0x3D0;
-    /* 0x3D4 */ int field_0x3D4;
+    /* 0x3D4 */ f32 field_0x3D4;
     /* 0x3D8 */ int field_0x3D8;
     /* 0x3DC */ u8 mCowID;
     /* 0x3DD */ u8 mHIOType;
@@ -112,6 +112,9 @@ private:
     /* 0x3E0 */ u8 field_0x3E0;
     /* 0x3E1 */ u8 mTimerVisible;
     /* 0x3E2 */ u8 field_0x3e2;
+    f32 mCountStepAccum;
+    f32 mAnimeStepAccum;
+    f32 mCloseStepAccum;
 };
 
 class dTimer_c : public msg_class {
@@ -160,11 +163,11 @@ private:
     /* 0x148 */ u8 field_0x148[0x150 - 0x148];
     /* 0x150 */ int field_0x150;
     /* 0x154 */ int m_timer_mode;
-    /* 0x158 */ int field_0x158;
-    /* 0x15C */ int field_0x15c;
+    /* 0x158 */ f32 field_0x158;
+    /* 0x15C */ f32 field_0x15c;
     /* 0x160 */ int field_0x160;
     /* 0x164 */ int m_se_idx;
-    /* 0x168 */ s16 field_0x168;
+    /* 0x168 */ f32 field_0x168;
     /* 0x16A */ u8 field_0x16A;
     /* 0x16B */ u8 field_0x16B;
     /* 0x16C */ u8 m_mode;

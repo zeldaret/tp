@@ -35,7 +35,7 @@ public:
     /* 0x05D0 */ int mAnm;
     /* 0x05D4 */ u8 field_0x5D4[0x05D8 - 0x05D4];
     /* 0x05D8 */ f32 mSpinAnmSpeed;
-    /* 0x05DC */ s16 field_0x5dc;
+    /* 0x05DC */ f32 field_0x5dc;
     /* 0x05E0 */ Z2CreatureEnemy mSound;
     /* 0x0684 */ s16 mCounter;
     /* 0x0686 */ s16 mAction;
@@ -45,9 +45,9 @@ public:
     /* 0x0690 */ s16 mPlayerAngleY;
     /* 0x0692 */ u8 field_0x692[0x0698 - 0x0692];
     /* 0x0698 */ u32 mShadowKey;
-    /* 0x069C */ s16 mTimers[4];
-    /* 0x06A4 */ s16 field_0x6a4;
-    /* 0x06A6 */ s16 field_0x6a6;
+    /* 0x069C */ f32 mTimers[4];
+    /* 0x06A4 */ f32 field_0x6a4;
+    /* 0x06A6 */ f32 field_0x6a6;
     /* 0x06A8 */ cXyz mHandL_Pos1;
     /* 0x06B4 */ cXyz mHandL_Pos2;
     /* 0x06C0 */ cXyz mHandR_Pos1;
@@ -67,7 +67,7 @@ public:
     /* 0x0D14 */ cXyz mHeadPos;
     /* 0x0D20 */ cXyz mTailPos;
     /* 0x0D2C */ s16 mDemoCamMode;
-    /* 0x0D2E */ s16 mDemoCamTimer;
+    /* 0x0D2E */ f32 mDemoCamTimer;
     /* 0x0D30 */ cXyz mDemoCamEye;
     /* 0x0D3C */ cXyz mDemoCamCenter;
     /* 0x0D48 */ cXyz mDemoCamEyeTarget;

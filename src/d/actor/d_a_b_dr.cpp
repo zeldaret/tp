@@ -16,6 +16,7 @@
 #include "c/c_damagereaction.h"
 #include "f_op/f_op_camera_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "SSystem/SComponent/c_counter.h"
 
 
 class daB_DR_HIO_c : public JORReflexible {
@@ -513,9 +514,9 @@ void daB_DR_c::mBoot_c_tranceSet(bool param_0) {
             mae.z = 500.0f;
             MtxPosition(&mae, &ato);
 
-            mBoot_c_trance.x += ato.x / 45.0f;
-            mBoot_c_trance.y += ato.y / 45.0f;
-            mBoot_c_trance.z += ato.z / 45.0f;
+            mBoot_c_trance.x += ato.x / 45.0f * DELTA_TIME;
+            mBoot_c_trance.y += ato.y / 45.0f * DELTA_TIME;
+            mBoot_c_trance.z += ato.z / 45.0f * DELTA_TIME;
         }
     } else {
         ato.zero();
@@ -915,7 +916,7 @@ void daB_DR_c::mGlider_AniSet(bool param_0) {
         mTimer[0] = 0;
     }
 
-    if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+    if ((mTimer[0] = countDown(mTimer[0])) == 0) {
         switch (mAnm) {
         case ANM_DR_WIND_ATTACKB:
             if ((int)mpModelMorf->getFrame() >= (int)(mpModelMorf->getEndFrame() - 1.0f)) {
@@ -940,7 +941,7 @@ void daB_DR_c::mGlider_AniSet(bool param_0) {
         case ANM_DR_FLY_TO_GLIDE:
             if (mpModelMorf->isStop()) {
                 setBck(ANM_DR_GLIDE, 2, 3.0f, 1.0f);
-                mTimer[0] = cM_rndF(50.0f) + 50.0f;
+                mTimer[0] = (int)(cM_rndF(50.0f) + 50.0f);
             }
             break;
         case ANM_DR_GLIDE:
@@ -954,7 +955,7 @@ void daB_DR_c::mGlider_AniSet(bool param_0) {
         case ANM_DR_GLIDE_TO_FLY:
             if (mpModelMorf->isStop()) {
                 setBck(ANM_DR_FLY, 2, 3.0f, 1.0f);
-                mTimer[0] = cM_rndF(34.0f) + 34.0f;
+                mTimer[0] = (int)(cM_rndF(34.0f) + 34.0f);
             }
             break;
         }
@@ -990,7 +991,7 @@ void daB_DR_c::tail_hit_check() {
     if (health > 0) {
         daPy_getPlayerActorClass()->onBossRoomWait();
 
-        if (fopAcM_CheckStatus(this, fopAcStts_UNK_0x200000_e) && cLib_calcTimer<u8>(&field_0x7d0) == 0 && mActionMode != ACTION_TAIL_HIT && field_0x7d1 != 2) {
+        if (fopAcM_CheckStatus(this, fopAcStts_UNK_0x200000_e) && (field_0x7d0 = countDown(field_0x7d0)) == 0 && mActionMode != ACTION_TAIL_HIT && field_0x7d1 != 2) {
             if (mTailCc.ChkTgHit()) {
                 speedF = 0.0f;
                 dComIfGs_onZoneSwitch(21, fopAcM_GetRoomNo(this));
@@ -1006,7 +1007,7 @@ void daB_DR_c::week_hit_check() {
     if (mWeekCc.ChkTgSet()) {
         daPy_getPlayerActorClass()->onBossRoomWait();
 
-        if (health > 0 && fopAcM_CheckStatus(this, fopAcStts_UNK_0x200000_e) && cLib_calcTimer<u8>(&field_0x7d0) == 0 && mActionMode != ACTION_WEEK_HIT && field_0x7d1 == 2) {
+        if (health > 0 && fopAcM_CheckStatus(this, fopAcStts_UNK_0x200000_e) && (field_0x7d0 = countDown(field_0x7d0)) == 0 && mActionMode != ACTION_WEEK_HIT && field_0x7d1 == 2) {
             if (mWeekCc.ChkTgHit() && mWeekCc.GetTgHitObj()->ChkAtType(AT_TYPE_HOOKSHOT)) {
                 speedF = 0.0f;
                 Z2GetAudioMgr()->changeBgmStatus(2);
@@ -1255,7 +1256,7 @@ void daB_DR_c::executeWait() {
     cXyz sp14;
 
 #if DEBUG
-    dDbVw_Report(30, 100, "wait tyuu No Attack Timer:%d ", mTimer[2]);
+    dDbVw_Report(30, 100, "wait tyuu No Attack Timer:%d ", (int)mTimer[2]);
 #endif
 
     bool temp_r27 = flapMove(0);
@@ -1303,7 +1304,7 @@ void daB_DR_c::executeWait() {
     cLib_addCalc0(&speedF, 0.8f, 10.0f);
     cLib_addCalc0(&speed.y, 0.8f, 10.0f);
 
-    if (mMoveMode == 2 && (cLib_calcTimer<int>(&mTimer[2]) == 0 || dComIfGp_checkPlayerStatus0(0, 0x100))) {
+    if (mMoveMode == 2 && ((mTimer[2] = countDown(mTimer[2])) == 0 || dComIfGp_checkPlayerStatus0(0, 0x100))) {
         if (mPlayerHighCheck()) {
             setActionMode(ACTION_BREATH_ATTACK, 0);
         } else if (field_0x7d1 != 0) {
@@ -1321,7 +1322,7 @@ void daB_DR_c::executeFlyWait() {
 #if DEBUG
     if (mMoveMode > 1) {
         if (mTimer[2] != 0) {
-            dDbVw_Report(30, 100, "wait tyuu No Attack Timer:%d ", mTimer[2]);
+            dDbVw_Report(30, 100, "wait tyuu No Attack Timer:%d ", (int)mTimer[2]);
         }
     } else {
         dDbVw_Report(30, 100, "JYOU SYOU TYU ");
@@ -1369,7 +1370,7 @@ void daB_DR_c::executeFlyWait() {
             setActionMode(ACTION_BREATH_ATTACK, 0);
             return;
         }
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0) {
             setActionMode(ACTION_GLIDER_ATTACK, 0);
             return;
         }
@@ -1393,9 +1394,9 @@ void daB_DR_c::executeTailHit() {
 #if DEBUG
     if (mTimer[0] != 0) {
         if (mMoveMode < 13) {
-            dDbVw_Report(30, 100, "Tail Hit chance Timer:%d ", mTimer[0]);
+            dDbVw_Report(30, 100, "Tail Hit chance Timer:%d ", (int)mTimer[0]);
         } else {
-            dDbVw_Report(30, 100, "wait tyuu:%d ", mTimer[0]);
+            dDbVw_Report(30, 100, "wait tyuu:%d ", (int)mTimer[0]);
         }
     }
 #endif
@@ -1433,7 +1434,7 @@ void daB_DR_c::executeTailHit() {
         }
         break;
     case 1:
-        if (cLib_calcTimer<int>(&mTimer[0]) != 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) != 0) {
             if (dComIfGp_checkPlayerStatus1(0, 0x10000)) {
                 if (player->checkBootsOrArmorHeavy()) {
                     field_0x7d6 = 1;
@@ -1531,7 +1532,7 @@ void daB_DR_c::executeTailHit() {
             dCam_getBody()->SetTrimTypeForce(2);
         }
 
-        field_0x728 += l_HIO.fall_accel;
+        field_0x728 += l_HIO.fall_accel * DELTA_TIME;
         if (field_0x728 >= l_HIO.fall_accel_max) {
             field_0x728 = l_HIO.fall_accel_max;
         }
@@ -1619,7 +1620,7 @@ void daB_DR_c::executeTailHit() {
             mTimer[0] = 35;
         }
     
-        if (cLib_calcTimer<int>(&mTimer[0]) != 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) != 0) {
             break;
         }
 
@@ -1635,7 +1636,7 @@ void daB_DR_c::executeTailHit() {
         mMoveMode = 1000;
         break;
     case 20:
-        if (mAnm == ANM_DR_DOWN_WAIT && cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if (mAnm == ANM_DR_DOWN_WAIT && (mTimer[0] = countDown(mTimer[0])) == 0) {
             dMw_onPauseWindow();
             mTargetHeight = 6000.0f + home.pos.y;
             setBck(ANM_DR_TAKE_OFF, 0, 10.0f, 1.0f);
@@ -1682,7 +1683,7 @@ void daB_DR_c::executeTailHit() {
         mMoveMode = 10000;
         /* fallthrough */
     case 10000:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             arg0 = 0xFE;
         }
         break;
@@ -1743,10 +1744,10 @@ void daB_DR_c::executeWeekHit() {
 
 #if DEBUG
     if (mTimer[2] != 0) {
-        dDbVw_Report(30, 100, "week HIT chance Timer:%d ", mTimer[2]);
+        dDbVw_Report(30, 100, "week HIT chance Timer:%d ", (int)mTimer[2]);
     }
     if (mTimer[0] != 0) {
-        dDbVw_Report(30, 100, "wait tyuu:%d ", mTimer[0]);
+        dDbVw_Report(30, 100, "wait tyuu:%d ", (int)mTimer[0]);
     }
 #endif
 
@@ -1768,7 +1769,7 @@ void daB_DR_c::executeWeekHit() {
         mMoveMode++;
         /* fallthrough */
     case 1:
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0) {
             setBck(ANM_DR_SHAKEB, 0, 10.0f, 1.0f);
             Z2GetAudioMgr()->changeBgmStatus(1);
             mMoveMode = 100;
@@ -1785,7 +1786,7 @@ void daB_DR_c::executeWeekHit() {
                 setBck(ANM_DR_HOVERING_B, 2, 3.0f, 1.0f);
             }
 
-            if (!checkCutDownHitFlg() || cLib_calcTimer<u8>(&field_0x7d0) != 0) {
+            if (!checkCutDownHitFlg() || (field_0x7d0 = countDown(field_0x7d0)) != 0) {
                 break;
             }
 
@@ -1906,7 +1907,7 @@ void daB_DR_c::executeWeekHit() {
             mTimer[0] = 35;
         }
 
-        if (mAnm == ANM_DR_DOWN_WAIT && cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if (mAnm == ANM_DR_DOWN_WAIT && (mTimer[0] = countDown(mTimer[0])) == 0) {
             setBck(ANM_DR_TAKE_OFF, 0, 10.0f, 1.0f);
             field_0x724 = 50.0f;
             mMoveMode++;
@@ -1952,7 +1953,7 @@ void daB_DR_c::executeWeekHit() {
         }
         break;
     case 1000:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             /* City in the Sky - City in the Sky clear */
             dComIfGs_onEventBit(dSv_event_flag_c::F_0268);
             dComIfGs_onStageBossEnemy(0x16);
@@ -2001,7 +2002,7 @@ void daB_DR_c::mBreathSet() {
         }
     }
 
-    if (cLib_calcTimer<int>(&mTimer[1]) == 0) {
+    if ((mTimer[1] = countDown(mTimer[1])) == 0) {
         if (mActionMode == ACTION_BREATH_ATTACK2) {
             fopAc_ac_c* player = dComIfGp_getPlayer(0);
             ato = field_0x778 - field_0x760;
@@ -2071,7 +2072,7 @@ bool daB_DR_c::mFeintBreath() {
         field_0x718++;
         /* fallthrough */
     case 1:
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0) {
             setBck(ANM_DR_FEINT_A, 0, 3.0f, 1.0f);
             mTimer[2] = l_HIO.breath_feint2_time;
             field_0x718++;
@@ -2089,7 +2090,7 @@ bool daB_DR_c::mFeintBreath() {
             setBck(ANM_DR_FEINT_B, 2, 3.0f, 1.0f);
         }
 
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0) {
             field_0x718++;
         } else {
             if (field_0x756 > 0) {
@@ -2143,14 +2144,14 @@ void daB_DR_c::executeBreathAttack() {
 #if DEBUG
     if (mTimer[3] != 0) {
         if (mMoveMode < 100) {
-            dDbVw_Report(30, 100, "Breath tyuu No Attack Timer:%d ", mTimer[3]);
+            dDbVw_Report(30, 100, "Breath tyuu No Attack Timer:%d ", (int)mTimer[3]);
         } else {
-            dDbVw_Report(30, 100, "Breath after chance timer:%d ", mTimer[3]);
+            dDbVw_Report(30, 100, "Breath after chance timer:%d ", (int)mTimer[3]);
         }
     }
 
     if (mTimer[2] != 0) {
-        dDbVw_Report(30, 130, "Breath Timer:%d ", mTimer[2]);
+        dDbVw_Report(30, 130, "Breath Timer:%d ", (int)mTimer[2]);
     }
 #endif
 
@@ -2177,7 +2178,7 @@ void daB_DR_c::executeBreathAttack() {
         /* fallthrough */
     case 1:
         mBreathHighSet(0);
-        if (cLib_calcTimer<int>(&mTimer[3]) != 0) {
+        if ((mTimer[3] = countDown(mTimer[3])) != 0) {
             if (mAnm == ANM_DR_HOVERING && field_0x7d1 != 2) {
                 mStatusONOFF(1);
             }   
@@ -2264,7 +2265,7 @@ void daB_DR_c::executeBreathAttack() {
             mBreathSet();
         }
     case 9:
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0 && (int)mpModelMorf->getFrame() >= 48) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0 && (int)mpModelMorf->getFrame() >= 48) {
             setBck(ANM_DR_FIREC, 0, 3.0f, 1.0f);
             mMoveMode = 10;
         }
@@ -2331,7 +2332,7 @@ void daB_DR_c::executeBreathAttack() {
 
         attention_info.flags |= fopAc_AttnFlag_BATTLE_e;
 
-        if (cLib_calcTimer<int>(&mTimer[3]) != 0 && mTargetHeight - 300.0f < player->current.pos.y) {
+        if ((mTimer[3] = countDown(mTimer[3])) != 0 && mTargetHeight - 300.0f < player->current.pos.y) {
             if (abs((s16)(fopAcM_searchPlayerAngleY(this) - shape_angle.y)) < ZREG_S(0) + 0x5000) {
                 mWeekCc.OffTgSetBit();
                 attention_info.flags &= ~fopAc_AttnFlag_BATTLE_e;
@@ -2374,7 +2375,7 @@ void daB_DR_c::executeWindAttack() {
     bool sp8 = 0;
 
 #if DEBUG
-    dDbVw_Report(30, 100, "normal Timer:%d center Timer:%d ", mTimer[1], mTimer[2]);
+    dDbVw_Report(30, 100, "normal Timer:%d center Timer:%d ", (int)mTimer[1], (int)mTimer[2]);
 #endif
 
     if (mAnm != ANM_DR_FLAP) {
@@ -2460,11 +2461,11 @@ void daB_DR_c::executeWindAttack() {
         if (NREG_S(0) != 0) {
             OS_REPORT("mCount[1] %d\n", mCount[1]);
             OS_REPORT("mCount[2] %d\n", mCount[2]);
-            OS_REPORT("mTimer[1] %d\n", mTimer[1]);
-            OS_REPORT("mTimer[2] %d\n\n", mTimer[2]);
+            OS_REPORT("mTimer[1] %d\n", (int)mTimer[1]);
+            OS_REPORT("mTimer[2] %d\n\n", (int)mTimer[2]);
         }
 
-        if (WREG_S(1) == 0 && ((mCount[2] != 0 && cLib_calcTimer<int>(&mTimer[2]) == 0) || (mCount[1] != 0 && cLib_calcTimer<int>(&mTimer[1]) == 0))) {
+        if (WREG_S(1) == 0 && ((mCount[2] != 0 && (mTimer[2] = countDown(mTimer[2])) == 0) || (mCount[1] != 0 && (mTimer[1] = countDown(mTimer[1])) == 0))) {
             mCount[1] = 0;
             mTimer[1] = 0;
             mCount[2] = 0;
@@ -2511,6 +2512,10 @@ bool daB_DR_c::mGliderMoveSub(f32 param_0) {
 
     sp18 = field_0x7a8 - current.pos;
     if (sp18.abs() > 1300.0f + NREG_F(6)) {
+        return false;
+    }
+
+    if (!crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
         return false;
     }
 
@@ -2582,7 +2587,7 @@ void daB_DR_c::executeGliderAttack() {
         }
 
         ato = field_0x7a8 - current.pos;
-        if (ato.abs() < 3000.0f + NREG_F(5)) {
+        if (ato.abs() < 3000.0f + NREG_F(5) && crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
             if (field_0x7e9 == 0) {
                 mCount[0]++;
             } else {
@@ -2686,7 +2691,9 @@ void daB_DR_c::executeGliderAttack() {
 
             if (-G_CM3D_F_INF != mAcch.GetGroundH()) {
                 if (mAnm == ANM_DR_WIND_ATTACKB) {
-                    mCount[1]++;
+                    if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+                        mCount[1]++;
+                    }
                     if (mCount[1] > WREG_S(9)) {
                         var_f31 = 350.0f;
                         mCount[1] = WREG_S(9) + 1;
@@ -2766,9 +2773,9 @@ void daB_DR_c::executeGliderAttack() {
         mGliderMoveSub(4000.0f);
         mGlider_AniSet(0);
 
-        if (cLib_calcTimer<int>(&mTimer[1]) != 0) {
+        if ((mTimer[1] = countDown(mTimer[1])) != 0) {
             mGlider_WindPosSet();
-            if (mTimer[1] == 1) {
+            if (reachedThisTick(mTimer[1], 1.0f)) {
                 mGlider_WindPos.zero();
             }
             break;
@@ -2908,9 +2915,9 @@ void daB_DR_c::executePillarSearch() {
 
 void daB_DR_c::executePillarWait() {
 #if DEBUG
-    dDbVw_Report(30, 100, "Pole wait tyuu Timer:%d ", mTimer[0]);
+    dDbVw_Report(30, 100, "Pole wait tyuu Timer:%d ", (int)mTimer[0]);
     if (mTimer[1] != 0) {
-        dDbVw_Report(30, 100, "sukosi zensin :%d ", mTimer[1]);
+        dDbVw_Report(30, 100, "sukosi zensin :%d ", (int)mTimer[1]);
     }
 #endif
 
@@ -2946,7 +2953,7 @@ void daB_DR_c::executePillarWait() {
             setBck(ANM_DR_POLE_STAYB, 2, 20.0f, 1.0f);
         }
 
-        if (cLib_calcTimer<int>(&mTimer[2]) == 0 && mCount[0] == 0) {
+        if ((mTimer[2] = countDown(mTimer[2])) == 0 && mCount[0] == 0) {
             setBck(ANM_DR_POLE_STAYD, 0, 10.0f, 1.0f);
             mCount[0] = 1;
         }
@@ -2970,7 +2977,7 @@ void daB_DR_c::executePillarWait() {
             mTimer[0] = l_HIO.unk_0x62;
         }
 
-        if ((fopAcM_searchPlayerDistanceXZ(this) < 350.0f && player->current.pos.y > 4500.0f) || mTargetHeight < player->current.pos.y || cLib_calcTimer<int>(&mTimer[0]) == 0 || (player->current.pos.y >= 5000.0f && fopAcM_searchPlayerDistanceXZ(this) > 3100.0f) || mPillarCc.ChkTgHit()) {
+        if ((fopAcM_searchPlayerDistanceXZ(this) < 350.0f && player->current.pos.y > 4500.0f) || mTargetHeight < player->current.pos.y || (mTimer[0] = countDown(mTimer[0])) == 0 || (player->current.pos.y >= 5000.0f && fopAcM_searchPlayerDistanceXZ(this) > 3100.0f) || mPillarCc.ChkTgHit()) {
             mStatusONOFF(0);
             mPillarCc.ClrTgHit();
             mPillarCc.OffCoSetBit();
@@ -3173,14 +3180,14 @@ void daB_DR_c::executeDamageDemo() {
             mTimer[0] = 35;
         }
 
-        if (cLib_calcTimer<int>(&mTimer[0]) != 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) != 0) {
             break;
         }
 
         mTimer[0] = 70;
         mMoveMode++;
     case 13:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             camera->mCamera.Start();
             camera->mCamera.SetTrimSize(0);
             dComIfGp_event_reset();
@@ -3321,7 +3328,7 @@ void daB_DR_c::executeBullet() {
         mMoveMode++;
         return;
     case 1:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             fopAcM_delete(this);
             return;
         }
@@ -3330,7 +3337,7 @@ void daB_DR_c::executeBullet() {
             daB_DR_c* dr_p = (daB_DR_c*)fopAcM_SearchByID(fopAcM_GetLinkId(this));
             if (dr_p != NULL) {
                 ANGLE_SUB(current.angle.y,
-                          (s16)(dr_p->mHeadAngle.y - home.angle.y) * (0.002f + JREG_F(13)));
+                          (s16)(dr_p->mHeadAngle.y - home.angle.y) * (0.002f + JREG_F(13)) * DELTA_TIME);
             }
         }
 
@@ -3341,7 +3348,7 @@ void daB_DR_c::executeBullet() {
         mae.z = speedF;
         MtxPosition(&mae, &speed);
 
-        field_0x730 += 10.0f;
+        field_0x730 += 10.0f * DELTA_TIME;
         if (field_0x730 > 100.0f) {
             field_0x730 = 100.0f;
         }
@@ -3370,9 +3377,9 @@ void daB_DR_c::executeParts() {
         mMoveMode++;
         break;
     case 1:
-        shape_angle.x += field_0x752;
+        shape_angle.x += (s16)(field_0x752 * DELTA_TIME);
         if (!mAcch.ChkGroundHit()) {
-            if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+            if ((mTimer[0] = countDown(mTimer[0])) == 0) {
                 fopAcM_delete(this);
             }
             break;
@@ -3381,7 +3388,7 @@ void daB_DR_c::executeParts() {
         field_0x752 *= 2;
         mMoveMode++;
     case 2:
-        shape_angle.x += field_0x752;
+        shape_angle.x += (s16)(field_0x752 * DELTA_TIME);
         cLib_addCalc0(&speedF, 0.7f, 1.0f + ZREG_F(15));
         cLib_addCalcAngleS2(&field_0x752, 0, 8, speedF);
         if (speedF > 0.2f) {
@@ -3391,7 +3398,7 @@ void daB_DR_c::executeParts() {
         mTimer[0] = 10;
         mMoveMode++;
     case 3:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             setDeathLightEffect();
             fopAcM_delete(this);
         }
@@ -3416,7 +3423,7 @@ void daB_DR_c::executeParts() {
         mMoveMode++;
         break;
     case 11:
-        if (cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if ((mTimer[0] = countDown(mTimer[0])) == 0) {
             fopAcM_delete(this);
         }
         break;
@@ -3864,13 +3871,13 @@ int daB_DR_c::execute() {
     }
 
     if (arg0 == 0xFF) {
-        if (parentActorID != 0 && health > 1 && cLib_calcTimer<int>(&mTimer[0]) == 0) {
+        if (parentActorID != 0 && health > 1 && (mTimer[0] = countDown(mTimer[0])) == 0) {
             fopAc_ac_c* parent;
             if (fopAcM_SearchByID(parentActorID, &parent) != 0 && parent != NULL && parent->argument != 1) {
                 if (dComIfGs_isZoneSwitch(20, fopAcM_GetRoomNo(this))) {
                     dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 0);
                 }
-            } else if (!dComIfGs_isZoneSwitch(0, fopAcM_GetRoomNo(this)) && cLib_calcTimer<int>(&mTimer[0]) == 0) {
+            } else if (!dComIfGs_isZoneSwitch(0, fopAcM_GetRoomNo(this)) && (mTimer[0] = countDown(mTimer[0])) == 0) {
                 dComIfGs_onZoneSwitch(0, fopAcM_GetRoomNo(this));
                 dComIfGs_onZoneSwitch(20, fopAcM_GetRoomNo(this));
                 Z2GetAudioMgr()->bgmStart(Z2BGM_DRAGON_BTL01, 0, 0);
@@ -3883,7 +3890,7 @@ int daB_DR_c::execute() {
         }
     }
 
-    if (arg0 == 0xFE && cLib_calcTimer<int>(&mTimer[0]) == 0) {
+    if (arg0 == 0xFE && (mTimer[0] = countDown(mTimer[0])) == 0) {
         if (parentActorID != 0) {
             fopAc_ac_c* parent = NULL;
             if (!fopAcM_SearchByID(parentActorID, &parent)) {

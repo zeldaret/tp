@@ -112,7 +112,7 @@ private:
     /* 0x0708 */ int mAction;
     /* 0x070C */ int mMode;
     /* 0x0710 */ u32 mShadowKey;
-    /* 0x0714 */ int field_0x714;
+    /* 0x0714 */ f32 field_0x714;
     /* 0x0718 */ f32 mSpitFade[4];
     /* 0x0728 */ f32 mWaterSurface;
     /* 0x072C */ f32 field_0x72c;
@@ -132,15 +132,15 @@ private:
     /* 0x0750 */ s16 field_0x750;
     /* 0x0752 */ s16 field_0x752;
     /* 0x0754 */ s16 field_0x754;
-    /* 0x0758 */ int mTimer;
-    /* 0x075C */ int mWalkTimer;
-    /* 0x0760 */ int mDamageTimer;
-    /* 0x0764 */ int mDemoTimer;
-    /* 0x0768 */ int mSpitTimer;
-    /* 0x076C */ u8 mBodyDamageTimer;
-    /* 0x076D */ u8 mLegLDamageTimer;
-    /* 0x076E */ u8 mLegRDamageTimer;
-    /* 0x076F */ u8 mQuakeTimer;
+    /* 0x0758 */ f32 mTimer;
+    /* 0x075C */ f32 mWalkTimer;
+    /* 0x0760 */ f32 mDamageTimer;
+    /* 0x0764 */ f32 mDemoTimer;
+    /* 0x0768 */ f32 mSpitTimer;
+    /* 0x076C */ f32 mBodyDamageTimer;
+    /* 0x076D */ f32 mLegLDamageTimer;
+    /* 0x076E */ f32 mLegRDamageTimer;
+    /* 0x076F */ f32 mQuakeTimer;
     /* 0x0770 */ u8 mEyePosMode;
     /* 0x0771 */ bool mLinkPressed;
     /* 0x0772 */ u8 mDemoMode;
@@ -170,6 +170,7 @@ private:
     /* 0x1168 */ u8 field_0x1168[0x116c - 0x1168];
     /* 0x116C */ u32 mSpitKey;
     /* 0x1170 */ bool mHIOInit;
+    f32 mLookAwayCount;
 };
 
 STATIC_ASSERT(sizeof(daE_DT_c) == 0x1174);

@@ -150,7 +150,7 @@ static void e_nz_normal(e_nz_class* i_this) {
         anm_init(i_this, 9, 3.0f, 2, 1.0f);
         i_this->field_0x6a2[0] = (s16)(cM_rndF(60.0f) + 30.0f);
         i_this->mSubAction = 1;
-        i_this->field_0x698 = cM_rndF(65535.0f);
+        i_this->field_0x698 = (int)cM_rndF(65535.0f);
         break;
     case 1:
         if (i_this->mpMorf->getFrame() >= 1.0f && i_this->mpMorf->getFrame() <= 7.0f) {
@@ -724,7 +724,7 @@ static int daE_NZ_Create(fopAc_ac_c* a_this) {
         i_this->mSound.setEnemyName("E_nz");
         i_this->mAtInfo.mpSound = &i_this->mSound;
         i_this->mAtInfo.mPowerType = 1;
-        i_this->field_0x698 = cM_rndF(65535.0f);
+        i_this->field_0x698 = (int)cM_rndF(65535.0f);
         daE_NZ_Execute(i_this);
         g_env_light.settingTevStruct(0, &(a_this->current).pos, &a_this->tevStr);
     }

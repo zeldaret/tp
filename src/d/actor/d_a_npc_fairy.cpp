@@ -960,8 +960,8 @@ void daNpc_Fairy_c::ptcl_water() {
     u32 uVar1 = 0x40002;
     cXyz scale(1.1f, 1.1f, 1.1f);
 
-    mPrtclTimer--;
-    if (mPrtclTimer <= 0) {
+    mPrtclTimer -= DELTA_TIME;
+    if (mPrtclTimer <= 0.0f) {
         mPrtclTimer = 10;
     } else {
         uVar1 |= 0x20000;
@@ -1407,7 +1407,7 @@ int daNpc_Fairy_c::_cutAppear_10F_01_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 mFairyFeather.setAnm(ANM_FEATHER_NON);
                 dKy_change_colpat(11);
                 rv = 1;
@@ -1415,7 +1415,7 @@ int daNpc_Fairy_c::_cutAppear_10F_01_Main(int const& i_cutId) {
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1508,14 +1508,14 @@ int daNpc_Fairy_c::_cutAppear_10F_02_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1589,14 +1589,14 @@ int daNpc_Fairy_c::_cutAppear_20F_01_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1677,14 +1677,14 @@ int daNpc_Fairy_c::_cutAppear_20F_02_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1761,14 +1761,14 @@ int daNpc_Fairy_c::_cutAppear_30F_01_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1838,14 +1838,14 @@ int daNpc_Fairy_c::_cutAppear_30F_02_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1915,14 +1915,14 @@ int daNpc_Fairy_c::_cutAppear_40F_01_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -1992,14 +1992,14 @@ int daNpc_Fairy_c::_cutAppear_40F_02_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2110,14 +2110,14 @@ int daNpc_Fairy_c::_cutAppear_50F_01_Main(int const& i_cutId, int const& i_msgNo
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2126,7 +2126,7 @@ int daNpc_Fairy_c::_cutAppear_50F_01_Main(int const& i_cutId, int const& i_msgNo
             msgNos[0] = i_msgNo;
             talkProc(msgNos, FALSE, NULL, FALSE);
 
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2153,11 +2153,11 @@ int daNpc_Fairy_c::_cutAppear_50F_01_Main(int const& i_cutId, int const& i_msgNo
         case 0x2A:
             mMotionSeqMngr.setNo(MOT_WAIT, -1.0f, FALSE, 0);
 
-            mTimer--;
+            mTimer -= DELTA_TIME;
             if (mTimer <= 0) {
                 fopAcM_SetSpeedF(this, 0.0f);
                 rv = 1;
-            } else if (mTimer == 10) {
+            } else if (reachedThisTick(mTimer, 10.0f)) {
                 fopAcM_SetSpeedF(this, -4.0f);
             }
             break;
@@ -2276,14 +2276,14 @@ int daNpc_Fairy_c::_cutAppear_50F_02_Main(int const& i_cutId, int const& i_msgNo
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2292,7 +2292,7 @@ int daNpc_Fairy_c::_cutAppear_50F_02_Main(int const& i_cutId, int const& i_msgNo
             msgNos[0] = i_msgNo;
             talkProc(msgNos, FALSE, NULL, FALSE);
 
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2413,14 +2413,14 @@ int daNpc_Fairy_c::_cutAppear_50F_03_Main(int const& i_cutId, int const& i_msgNo
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2439,7 +2439,7 @@ int daNpc_Fairy_c::_cutAppear_50F_03_Main(int const& i_cutId, int const& i_msgNo
         case 0x20:
             mMotionSeqMngr.setNo(MOT_WAIT, -1.0f, FALSE, 0);
 
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2543,14 +2543,14 @@ int daNpc_Fairy_c::_cutAppear_50F_04_Main(int const& i_cutId, int const& i_msgNo
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2559,7 +2559,7 @@ int daNpc_Fairy_c::_cutAppear_50F_04_Main(int const& i_cutId, int const& i_msgNo
             msgNos[0] = i_msgNo;
             talkProc(msgNos, FALSE, NULL, FALSE);
 
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2703,14 +2703,14 @@ int daNpc_Fairy_c::_cutAppear_50F_05_Main(int const& i_cutId, int const& i_msgNo
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
 
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2719,7 +2719,7 @@ int daNpc_Fairy_c::_cutAppear_50F_05_Main(int const& i_cutId, int const& i_msgNo
             msgNos[0] = i_msgNo;
             talkProc(msgNos, FALSE, NULL, FALSE);
 
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2745,12 +2745,12 @@ int daNpc_Fairy_c::_cutAppear_50F_05_Main(int const& i_cutId, int const& i_msgNo
 
         case 0x2A:
             mMotionSeqMngr.setNo(MOT_WAIT, -1.0f, FALSE, 0);
-            mTimer--;
+            mTimer -= DELTA_TIME;
 
             if (mTimer <= 0) {
                 fopAcM_SetSpeedF(this, 0.0f);
                 rv = 1;
-            } else if (mTimer == 10) {
+            } else if (reachedThisTick(mTimer, 10.0f)) {
                 fopAcM_SetSpeedF(this, -4.0f);
             }
             break;
@@ -2832,14 +2832,14 @@ int daNpc_Fairy_c::_cutSelect_Return1_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
         
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;
@@ -2965,14 +2965,14 @@ int daNpc_Fairy_c::_cutSelect_Return3_Main(int const& i_cutId) {
 
     switch (i_cutId) {
         case 0xA:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 dKy_change_colpat(11);
                 rv = 1;
             }
             break;
         
         case 0x14:
-            if (--mTimer <= 0) {
+            if ((mTimer -= DELTA_TIME) <= 0.0f) {
                 rv = 1;
             }
             break;

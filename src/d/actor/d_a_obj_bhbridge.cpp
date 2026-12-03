@@ -141,8 +141,8 @@ inline int daObjBhbridge_c::Execute(f32 (**i_mtxP)[3][4]) {
     if (field_0x5a4) {
         daPy_py_c* player = daPy_getPlayerActorClass();
         cXyz& local_60 = fopAcM_GetPosition(player);
-        field_0x5ca = wrapAngle(field_0x5ca + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
-        field_0x5cc = wrapAngle(field_0x5cc + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
+        field_0x5ca = (s16)(int)(field_0x5ca + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
+        field_0x5cc = (s16)(int)(field_0x5cc + (TREG_S(1) + 0x350 + field_0x5a0 * 2.0f + field_0x5a8 * HREG_F(9)) * DELTA_TIME);
         if (field_0x5a0 > 512.0f && !field_0x5c6) {
             field_0x5c6 = true;
             if (field_0x5a4) {

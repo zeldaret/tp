@@ -1296,7 +1296,7 @@ void daCow_c::action_run() {
                 targetSpeed = (mBoostSpeed / 1000.0f) * 45.0f;
                 mRunDuration += DELTA_TIME;
 
-                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f) && cM_rnd() < DELTA_TIME) {
+                if (mRunDuration >= (u8)(cM_rndF(50.0f) + 100.0f) && (DELTA_TIME >= 1.0f || cM_rnd() < DELTA_TIME)) {
                     if (daPy_getPlayerActorClass()->checkHorseRide() ||
                         daPy_getPlayerActorClass()->checkNowWolf())
                     {
@@ -2664,7 +2664,7 @@ bool daCow_c::checkWolfBusters() {
         return false;
     }
 
-    if (cM_rnd() < 1.0f - 0.1f * DELTA_TIME) {
+    if (cM_rnd() < 1.0f - tickChance(0.1f)) {
         return false;
     }
 

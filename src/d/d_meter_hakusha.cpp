@@ -233,9 +233,9 @@ void dMeterHakusha_c::updateHakusha() {
     for (int i = 0; i < getHakushaNum(); i++) {
         if (mHakushaAnimFrame[i] > 0.0f) {
             if (mHakushaStatus[i] == 0) {
-                mHakushaAnimFrame[i] += g_drawHIO.mSpurIconPikariAnimSpeed;
+                mHakushaAnimFrame[i] += g_drawHIO.mSpurIconPikariAnimSpeed * DELTA_TIME;
             } else {
-                mHakushaAnimFrame[i] += g_drawHIO.mSpurIconRevivePikariAnimSpeed;
+                mHakushaAnimFrame[i] += g_drawHIO.mSpurIconRevivePikariAnimSpeed * DELTA_TIME;
             }
 
             if (mHakushaAnimFrame[i] > 28.0f) {

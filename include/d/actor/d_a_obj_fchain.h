@@ -25,6 +25,8 @@ public:
     void checkPlayerFoot(cXyz const*, cXyz const*, cXyz*);
     void setGroundVec(cXyz*, f32);
     int execute();
+    void checkWolfPull();
+    void stepChain();
     int draw();
 
     cXyz* getPos() { return field_0x694; }
@@ -42,6 +44,7 @@ private:
     /* 0x694 */ cXyz field_0x694[22];
     /* 0x79C */ cXyz field_0x79c[22];
     /* 0x8A4 */ csXyz field_0x8a4[22];
+    f32 mChainStepTime;
 };
 
 STATIC_ASSERT(sizeof(daObjFchain_c) == 0x928);

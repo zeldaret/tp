@@ -7,6 +7,7 @@
 #include "rainfall/input/local_source.hpp"
 
 #include "cr/core/config/config.hpp"
+#include "cr/core/frames/vdt.hpp"
 
 #if PC_MOD
 #include "cr/mod/api/microphone.hpp"
@@ -89,6 +90,18 @@ namespace {
             sGateCount = ch + 1;
         }
     }
+
+    void scaleMouseToTickRate() {
+        const float delta = cr::vdt::get();
+        if (delta <= 0.0f) {
+            return;
+        }
+        for (int ch = 0; ch < RF_INPUT_MAX_GAMEPADS; ch++) {
+            if (rainfall::pad::LocalSource *src = rainfall::pad::GetLocalSource(ch)) {
+                src->SetMouseSensitivity(Config::input.mouse_sensitivity / delta);
+            }
+        }
+    }
 }
 
 void cr::input::ProcessEvent(void* event) {
@@ -112,6 +125,7 @@ void cr::input::Initialize() {
 }
 
 void cr::input::Tick() {
+    scaleMouseToTickRate();
     rainfall::pad::TickAll();
     rainfall::pad::UpdateGamepadAssignments();
     cr::input::dpad::update();

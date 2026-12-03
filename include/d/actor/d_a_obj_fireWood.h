@@ -38,7 +38,7 @@ private:
     /* 0x70C */ u8 mFlameType;
     /* 0x710 */ cXyz mLightPos;
     /* 0x71C */ LIGHT_INFLUENCE mLightInfluence;
-    /* 0x73C */ u8 mSwWaitTime;
+    /* 0x73C */ f32 mSwWaitTime;
 };
 
 STATIC_ASSERT(sizeof(daFireWood_c) == 0x740);

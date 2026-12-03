@@ -160,7 +160,7 @@ public:
     /* 0xB40 */ u8 field_0xb40;
     /* 0xB41 */ u8 field_0xb41;
     /* 0xB42 */ s16 demo_mode;
-    /* 0xB44 */ s16 demo_camera_no;
+    /* 0xB44 */ f32 demo_camera_no;
     /* 0xB48 */ cXyz demo_way;
     /* 0xB54 */ cXyz field_0xb54;
     /* 0xB60 */ cXyz demo_eye;

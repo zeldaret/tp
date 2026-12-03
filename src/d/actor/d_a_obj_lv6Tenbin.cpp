@@ -238,10 +238,10 @@ void daTenbin_c::procMain() {
     static const func_call mode_proc[] = {&daTenbin_c::modeWait};
     (this->*mode_proc[mMode])();
     // casts here are necessary to match debug
-    field_0x5D4.z = mShakeStrength * cM_scos((int)(field_0x5D0 * (s16)cM_deg2s(mZAmplitude)));
-    field_0x5D4.x = mShakeStrength * cM_ssin((int)(field_0x5D0 * (s16)cM_deg2s(mXAmplitude)));
+    field_0x5D4.z = mShakeStrength * cM_scos((int)((f64)field_0x5D0 * (s16)cM_deg2s(mZAmplitude)));
+    field_0x5D4.x = mShakeStrength * cM_ssin((int)((f64)field_0x5D0 * (s16)cM_deg2s(mXAmplitude)));
     cLib_addCalc(&mShakeStrength, 0.0f, mShakeDamping, mXZMaximumChange, mXZMinimumChange);
-    field_0x5F4.y = mMovementStrength * cM_ssin((int)(field_0x5D0 * (s16)cM_deg2s(mYAmplitude)));
+    field_0x5F4.y = mMovementStrength * cM_ssin((int)((f64)field_0x5D0 * (s16)cM_deg2s(mYAmplitude)));
     cLib_addCalc(&mMovementStrength, 0.0f, mRotationDamping, mYMaximumChange, mYMinimumChange);
     field_0x5D0 = wrapAngle(field_0x5D0 + DELTA_TIME);
 }

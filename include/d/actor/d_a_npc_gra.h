@@ -198,7 +198,7 @@ private:
     /* 0x1691 */ u8 field_0x1691;
     /* 0x1692 */ u8 field_0x1692;
     /* 0x1692 */ u8 field_0x1693;
-    /* 0x1692 */ s16 field_0x1694;
+    /* 0x1692 */ f32 field_0x1694;
 
 };
 

@@ -163,8 +163,8 @@ void daObjGOMIKABE_c::SpeedSet() {
                 getWaterStream(mBreakPositions[i], mBreakSpeeds[i], mStreamScales[i]);
                 field_0x6d0[i] = 1;
             } else if (field_0x6d0[i] == 0) {
-                mBreakSpeeds[i].y += gravity;
-                mBreakPositions[i].y += mBreakSpeeds[i].y;
+                mBreakSpeeds[i].y += gravity * DELTA_TIME;
+                mBreakPositions[i].y += mBreakSpeeds[i].y * DELTA_TIME;
             } else {
                 mBreakPositions[i].y = fopAcM_wt_c::getWaterY() - 100.0f;
                 gravity = 0.0f;
@@ -172,12 +172,14 @@ void daObjGOMIKABE_c::SpeedSet() {
                 field_0x6d0[i] = 1;
             }
         } else {
-            mBreakSpeeds[i].y += gravity;
-            mBreakPositions[i].y += mBreakSpeeds[i].y;
+            mBreakSpeeds[i].y += gravity * DELTA_TIME;
+            mBreakPositions[i].y += mBreakSpeeds[i].y * DELTA_TIME;
         }
-        mBreakPositions[i].x += mBreakSpeeds[i].x;
-        mBreakPositions[i].z += mBreakSpeeds[i].z;
-        mBreakAngles[i] += mBreakRotationSpeeds[i];
+        mBreakPositions[i].x += mBreakSpeeds[i].x * DELTA_TIME;
+        mBreakPositions[i].z += mBreakSpeeds[i].z * DELTA_TIME;
+        mBreakAngles[i].x += (s16)(mBreakRotationSpeeds[i].x * DELTA_TIME);
+        mBreakAngles[i].y += (s16)(mBreakRotationSpeeds[i].y * DELTA_TIME);
+        mBreakAngles[i].z += (s16)(mBreakRotationSpeeds[i].z * DELTA_TIME);
     }
 }
 

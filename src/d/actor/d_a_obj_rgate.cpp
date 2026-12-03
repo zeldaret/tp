@@ -161,7 +161,7 @@ void daObjRgate_c::setBaseMtx() {
         mDoMtx_stack_c::multVec(&sp60, &sp60);
         sp54 = field_0xbb4;
 
-        s16 var_r29 = field_0xbb0 * cM_scos((s16)(int)(mCounter * 3000.0f));
+        s16 var_r29 = field_0xbb0 * cM_scos((s16)(int)((f64)mCounter * 3000));
         cLib_addCalc(&field_0xbb0, 0.0f, 0.05f, 50.0f, 5.0f);
 
         mDoMtx_stack_c::transS(current.pos);
@@ -711,8 +711,8 @@ void daObjRgate_c::action_typeA() {
             }
         }
 
-        mGateLAngle = field_0xb90 * cM_ssin((s16)(int)(mCounter * 4000.0f));
-        mGateRAngle = field_0xb94 * -cM_ssin((s16)(int)(mCounter * 4000.0f));
+        mGateLAngle = field_0xb90 * cM_ssin((s16)(int)((f64)mCounter * 4000));
+        mGateRAngle = field_0xb94 * -cM_ssin((s16)(int)((f64)mCounter * 4000));
         cLib_addCalc0(&field_0xb90, 0.1f, 20.0f);
         cLib_addCalc0(&field_0xb94, 0.1f, 20.0f);
 

@@ -112,12 +112,12 @@ private:
     /* 0x0A90 */ s16 field_0xa90;
     /* 0x0A92 */ s16 field_0xa92;
     /* 0x0A94 */ u32 mShadowKey;
-    /* 0x0A98 */ u16 mDamageInvulnerabilityTimer;
-    /* 0x0A9C */ int field_0xa9c;
-    /* 0x0AA0 */ int field_0xaa0;
-    /* 0x0AA4 */ int mBloodEffTimer;
-    /* 0x0AA8 */ int field_0xaa8;
-    /* 0x0AAC */ int field_0xaac;
+    /* 0x0A98 */ f32 mDamageInvulnerabilityTimer;
+    /* 0x0A9C */ f32 field_0xa9c;
+    /* 0x0AA0 */ f32 field_0xaa0;
+    /* 0x0AA4 */ f32 mBloodEffTimer;
+    /* 0x0AA8 */ f32 field_0xaa8;
+    /* 0x0AAC */ f32 field_0xaac;
     /* 0x0AB0 */ cXyz mNextGdgatePos;
     /* 0x0ABC */ cXyz mDemoCamEye;
     /* 0x0AC8 */ cXyz mDemoCamCenter;
@@ -149,7 +149,7 @@ private:
     /* 0x0B07 */ u8 field_0xb07;
     /* 0x0B06 */ u8 field_0xb08;
     /* 0x0B09 */ u8 mHeadLightEffFlag;
-    /* 0x0B0A */ u8 mHeadHitEffTimer;
+    /* 0x0B0A */ f32 mHeadHitEffTimer;
     /* 0x0B0B */ u8 field_0xb0b;
     /* 0x0B0C */ u8 field_0xb0c;
     /* 0x0B10 */ int mGdgateStatusIdx;

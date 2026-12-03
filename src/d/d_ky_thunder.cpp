@@ -94,16 +94,18 @@ int dThunder_c::execute(dThunder_c* i_thunder) {
 
     fvar7 *= mBrkSpeed;
 
-    if (env_light->mThunderEff.mState < 10) {
-        field_0x138.x += fvar7 * field_0x138.x * 0.01f * cM_ssin(field_0x16a);
-        field_0x138.y += fvar7 * field_0x138.y * 0.01f * cM_scos(field_0x16c);
-        field_0x16a += -25000;
-        field_0x16c += 28900;
-    } else {
-        field_0x138.x += fvar7 * field_0x138.x * 0.02f * cM_ssin(field_0x16a);
-        field_0x138.y += fvar7 * field_0x138.y * 0.02f * cM_scos(field_0x16c);
-        field_0x16a += -35000;
-        field_0x16c += 38900;
+    if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+        if (env_light->mThunderEff.mState < 10) {
+            field_0x138.x += fvar7 * field_0x138.x * 0.01f * cM_ssin(field_0x16a);
+            field_0x138.y += fvar7 * field_0x138.y * 0.01f * cM_scos(field_0x16c);
+            field_0x16a += -25000;
+            field_0x16c += 28900;
+        } else {
+            field_0x138.x += fvar7 * field_0x138.x * 0.02f * cM_ssin(field_0x16a);
+            field_0x138.y += fvar7 * field_0x138.y * 0.02f * cM_scos(field_0x16c);
+            field_0x16a += -35000;
+            field_0x16c += 38900;
+        }
     }
 
     return 1;

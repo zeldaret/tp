@@ -523,7 +523,7 @@ void daE_FK_c::UpDown() {
         break;
     }
 
-    field_0x5e8 += speed.y;
+    field_0x5e8 += speed.y * DELTA_TIME;
     current.pos.y += field_0x5e8;
 }
 
@@ -553,17 +553,11 @@ int daE_FK_c::Execute() {
 
     int i;
     for (i = 0; i < 4; i++) {
-        mTimers[i]--;
-        if (mTimers[i] <= 0) {
-            mTimers[i] = 0;
-        }
+        mTimers[i] = countDown(mTimers[i]);
     }
 
     for (i = 0; i < 2; i++) {
-        mCcTimer[i]--;
-        if (mCcTimer[i] <= 0) {
-            mCcTimer[i] = 0;
-        }
+        mCcTimer[i] = countDown(mCcTimer[i]);
     }
 
     Yazirushi();
@@ -591,9 +585,9 @@ int daE_FK_c::Execute() {
 
     cXyz* pos_p = fopAcM_GetPosition_p(this);
     cXyz* speed_p = fopAcM_GetSpeed_p(this);
-    current.pos.x += speed_p->x;
-    current.pos.y += speed_p->y;
-    current.pos.z += speed_p->z;
+    current.pos.x += speed_p->x * DELTA_TIME;
+    current.pos.y += speed_p->y * DELTA_TIME;
+    current.pos.z += speed_p->z * DELTA_TIME;
 
     cXyz sp14(current.pos.x, 100.0f + current.pos.y, current.pos.z);
     if (fopAcM_gc_c::gndCheck(&sp14)) {

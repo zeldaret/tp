@@ -79,8 +79,8 @@ int dMeterButton_c::_execute(u32 i_flags, bool i_drawA, bool i_drawB, bool i_dra
     pikariCheck();
 
     for (int i = 0; i < BUTTON_NUM; i++) {
-        if (mButtonTimers[i] > 0) {
-            mButtonTimers[i]--;
+        if (mButtonTimers[i] > 0.0f) {
+            mButtonTimers[i] = countDown(mButtonTimers[i]);
         }
     }
 
@@ -291,7 +291,7 @@ void dMeterButton_c::draw() {
 
             s16 temp_r6 = g_drawHIO.mEmpButton.mRepeatHitFrameNum;
             s16 temp_r6_2 = g_drawHIO.mEmpButton.mRepeatHitFrameNum / 2;
-            field_0x4b8[i]++;
+            field_0x4b8[i] += drawDelta();
 
             if (field_0x4b8[i] >= temp_r6) {
                 field_0x4b8[i] = 0;
@@ -305,9 +305,9 @@ void dMeterButton_c::draw() {
 
             f32 var_f2;
             if (temp_r6_2 < field_0x4b8[i]) {
-                var_f2 = (f32)field_0x4b8[i] / (f32)temp_r6_2;
+                var_f2 = field_0x4b8[i] / (f32)temp_r6_2;
             } else {
-                var_f2 = (f32)(temp_r6 - field_0x4b8[i]) / (f32)temp_r6_2;
+                var_f2 = (temp_r6 - field_0x4b8[i]) / (f32)temp_r6_2;
             }
 
             f32 temp_f0 = (g_drawHIO.mEmpButton.mRepeatHitScale - 1.0f) * var_f2 + 1.0f;
@@ -1993,16 +1993,19 @@ void dMeterButton_c::updateText(u32 i_flags) {
         if (i_flags & 0x4000 || i_flags & 0x40 || i_flags & 0x100 || i_flags & 8 ||
             i_flags & 0x10 || i_flags & 0x20 || timer < 10)
         {
-            if (field_0x4b6 > 0) {
-                field_0x4b6--;
+            if (field_0x4b6 > 0.0f) {
+                field_0x4b6 = countDown(field_0x4b6);
                 var_f31 = field_0x4b6 / 10.0f;
             }
 
-            if (field_0x4b6 == 0) {
+            if (field_0x4b6 == 0.0f) {
                 dMeter2Info_resetFloatingMessage();
             }
-        } else if (field_0x4b6 < 10) {
-            field_0x4b6++;
+        } else if (field_0x4b6 < 10.0f) {
+            field_0x4b6 += DELTA_TIME;
+            if (field_0x4b6 > 10.0f) {
+                field_0x4b6 = 10.0f;
+            }
             var_f31 = field_0x4b6 / 10.0f;
         }
 
@@ -2295,15 +2298,15 @@ void dMeterButton_c::setAlphaButtonCAnimeMax() {
 
     f32 var_f31;
     if (field_0x4da[0] != 0 || field_0x4da[1] != 0 || field_0x4da[2] != 0 || field_0x4da[3] != 0) {
-        field_0x4b4++;
+        field_0x4b4 += DELTA_TIME;
         if (field_0x4b4 >= temp_r4 + temp_r5) {
-            field_0x4b4 = 0;
+            field_0x4b4 -= temp_r4 + temp_r5;
         }
 
         if (field_0x4b4 < temp_r4) {
-            var_f31 = (f32)field_0x4b4 / (f32)temp_r4;
+            var_f31 = field_0x4b4 / (f32)temp_r4;
         } else {
-            var_f31 = (f32)((temp_r4 + temp_r5) - field_0x4b4) / (f32)temp_r5;
+            var_f31 = ((temp_r4 + temp_r5) - field_0x4b4) / (f32)temp_r5;
         }
     } else {
         field_0x4b4 = 0;

@@ -15,6 +15,8 @@
 #include "d/d_drawlist.h"
 #include "d/d_s_play.h"
 #include "f_op/f_op_camera_mng.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 
 class daE_BG_HIO_c : public JORReflexible {
 public:
@@ -330,7 +332,7 @@ void daE_BG_c::executeBorn() {
 
 void daE_BG_c::executeSwim() {
     field_0x6a2 = nREG_S(0) + 0xc00;
-    field_0x69c += field_0x6a0;
+    field_0x69c += dtStepS(field_0x6a0);
 
     if (current.pos.abs(home.pos) < l_HIO.mAttackRange) {
         if (daPy_getPlayerActorClass()->current.pos.abs(home.pos) < l_HIO.mAttackRange &&
@@ -377,7 +379,7 @@ void daE_BG_c::executeSwim() {
         field_0x660.x = cM_ssin(field_0x69a) * 500.0f;
         field_0x660.z = cM_scos(field_0x69a) * 500.0f;
 
-        field_0x68f = cM_rndFX(20.0f) + 90.0f;
+        field_0x68f = (int)(cM_rndFX(20.0f) + 90.0f);
 
         mMoveMode = 1;
     }
@@ -457,7 +459,7 @@ void daE_BG_c::executeAttack() {
     dBgS_LinChk linChk;
 
     field_0x6a2 = nREG_S(0) + 0xc00;
-    field_0x69c += field_0x6a0;
+    field_0x69c += dtStepS(field_0x6a0);
 
     if (mMoveMode <= 2) {
         if (daPy_getPlayerActorClass()->checkEquipHeavyBoots()) {
@@ -553,7 +555,7 @@ void daE_BG_c::executeAttack() {
         }
 
         if (current.pos.abs(unkXyz1) < 200.0f) {
-            field_0x6ae++;
+            field_0x6ae += DELTA_TIME;
             if (field_0x6ae > 30) {
                 field_0x6ae = 0;
                 field_0x69a = cM_rndFX(8192.0f);
@@ -721,8 +723,8 @@ void daE_BG_c::executeDamage() {
     case 1:
         cLib_chaseF(&field_0x688, 0.0f, 5.0f);
 
-        shape_angle.y += field_0x69a;
-        shape_angle.x += field_0x69a;
+        shape_angle.y += dtStepS(field_0x69a);
+        shape_angle.x += dtStepS(field_0x69a);
 
         if (mObjAcch.ChkGroundHit()) {
             cLib_chaseAngleS(&field_0x69a, 0, 0x80);
@@ -791,8 +793,8 @@ void daE_BG_c::executeBomb() {
     case 1:
         field_0x694 = 0xa0;
 
-        shape_angle.y += field_0x69a;
-        shape_angle.x += field_0x69a;
+        shape_angle.y += dtStepS(field_0x69a);
+        shape_angle.x += dtStepS(field_0x69a);
 
         if (mObjAcch.ChkGroundHit()) {
             mMoveMode = 2;
@@ -810,7 +812,7 @@ void daE_BG_c::executeBomb() {
 
         break;
     case 2:
-        shape_angle.y += field_0x69a;
+        shape_angle.y += dtStepS(field_0x69a);
 
         if (mObjAcch.ChkGroundHit()) {
             if (field_0x68f != 0) {
@@ -842,7 +844,7 @@ void daE_BG_c::executeBomb() {
 void daE_BG_c::executeBirth() {
     field_0x6ac = 0;
     field_0x6a2 = 0xc00;
-    field_0x69c += field_0x6a0;
+    field_0x69c += dtStepS(field_0x6a0);
 
     switch (mMoveMode) {
     case 0:
@@ -900,8 +902,8 @@ void daE_BG_c::executeBirth() {
         cLib_chaseF(&speed.y, 0.0f, 0.2f);
         cLib_addCalcAngleS(&field_0x6a0, 0x1000, 0x10, 0x200, 0x100);
 
-        shape_angle.y += field_0x69a;
-        shape_angle.x += field_0x69a;
+        shape_angle.y += dtStepS(field_0x69a);
+        shape_angle.x += dtStepS(field_0x69a);
 
         if (cLib_chaseAngleS(&field_0x69a, 0, 0x100) != 0) {
             cLib_chaseAngleS(&shape_angle.y, fopAcM_searchPlayerAngleY(this), 0x100);
@@ -938,7 +940,7 @@ void daE_BG_c::executeBirth() {
 void daE_BG_c::executeHook() {
     field_0x6ac = 0;
     field_0x6a2 = 0xc00;
-    field_0x69c += field_0x6a0;
+    field_0x69c += dtStepS(field_0x6a0);
 
     setBombCarry(1);
 }
@@ -953,7 +955,7 @@ void daE_BG_c::executeEat() {
     cXyz rodPos = rod->current.pos;
     s32 targetAngleY = cLib_targetAngleY(&current.pos, &rodPos);
     field_0x6a2 = nREG_S(0) + 0xc00;
-    field_0x69c += field_0x6a0;
+    field_0x69c += dtStepS(field_0x6a0);
 
     f32 targetSpeedX;
     f32 targetSpeedY;
@@ -973,7 +975,7 @@ void daE_BG_c::executeEat() {
         field_0x660.x = (cM_rndF(100.0f) + 200.0f) * cM_ssin(field_0x69a);
         field_0x660.z = (cM_rndF(100.0f) + 200.0f) * cM_scos(field_0x69a);
 
-        field_0x68f = cM_rndFX(10.0f) + 30.0f;
+        field_0x68f = (int)(cM_rndFX(10.0f) + 30.0f);
         mMoveMode = 1;
     case 1:
         field_0x6ac = field_0x69a - shape_angle.y;
@@ -1048,7 +1050,7 @@ void daE_BG_c::executeEat() {
 
         if (rodPos.abs(current.pos) < 30.0f) {
             mMoveMode = 7;
-            field_0x68f = cM_rndF(30.0f) + 60.0f;
+            field_0x68f = (int)(cM_rndF(30.0f) + 60.0f);
         }
 
         break;
@@ -1070,7 +1072,7 @@ void daE_BG_c::executeEat() {
         if (rodPos.abs(current.pos) > 70.0f && !speed.abs()) {
             mMoveMode = 5;
 
-            field_0x68f = cM_rndF(30.0f) + 30.0f;
+            field_0x68f = (int)(cM_rndF(30.0f) + 30.0f);
 
             if (cM_rnd() < 0.3f) {
                 mMoveMode = 0;
@@ -1227,31 +1229,23 @@ void daE_BG_c::cc_set() {
 }
 
 int daE_BG_c::execute() {
-    if (field_0x68f != 0) {
-        field_0x68f--;
-    }
-
-    if (field_0x690 != 0) {
-        field_0x690--;
-    }
-
-    if (field_0x68e != 0) {
-        field_0x68e--;
-    }
+    field_0x68f = countDown(field_0x68f);
+    field_0x690 = countDown(field_0x690);
+    field_0x68e = countDown(field_0x68e);
 
     if (field_0x694 != 0) {
         setSparkEffect();
 
-        field_0x694--;
+        field_0x694 = countDown(field_0x694);
 
         mIsBomb = true;
 
         if (field_0x694 < 30) {
-            ANGLE_ADD(field_0x698, 0x1000);
+            ANGLE_ADD(field_0x698, dtStepS(0x1000));
         } else if (field_0x694 < 45) {
-            ANGLE_ADD(field_0x698, 0x800);
+            ANGLE_ADD(field_0x698, dtStepS(0x800));
         } else {
-            ANGLE_ADD(field_0x698, 0x300);
+            ANGLE_ADD(field_0x698, dtStepS(0x300));
         }
 
         if (field_0x694 == 0) {

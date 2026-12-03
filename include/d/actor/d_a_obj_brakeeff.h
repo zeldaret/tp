@@ -26,7 +26,7 @@ public:
     /* 0x57C */ s16 mMiscTimer1;
     /* 0x57E */ s16 mMiscTimer2;
     /* 0x580 */ s16 mMiscTimer3;
-    /* 0x582 */ s16 mMiscTimers[2];
+    /* 0x582 */ f32 mMiscTimers[2];
     /* 0x588 */ dCcD_Stts mDCcD_Stts;
     /* 0x5C4 */ dCcD_Sph mDCcD_Sph;
     /* 0x6FC */ u32 mRuntimeParticleIds[2];

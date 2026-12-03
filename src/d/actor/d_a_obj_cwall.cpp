@@ -559,6 +559,9 @@ void daObjCwall_c::modeWait() {
         }
         if (checkPullNow()) {
             field_0xf0e += DELTA_TIME;
+            if (field_0xf0e >= 256.0f) {
+                field_0xf0e -= 256.0f;
+            }
             if (field_0xf50 != 0.0f && !checkWall() && player->getBaseAnimeFrame() > 6.0f &&
                 player->getBaseAnimeFrame() < 8.0f && field_0xf0e > 8)
             {
@@ -652,6 +655,9 @@ void daObjCwall_c::modeClose() {
         }
         if (field_0xe91 != 0 && checkPullNow()) {
             field_0xf0e += DELTA_TIME;
+            if (field_0xf0e >= 256.0f) {
+                field_0xf0e -= 256.0f;
+            }
         } else {
             field_0xf0e = 0;
         }

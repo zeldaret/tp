@@ -141,7 +141,7 @@ private:
     /* 0xDCC */ u8 field_0xdcc[0xdd4 - 0xdcc];
     /* 0xDD4 */ request_of_phase_process_class mPhases[2];
     /* 0xDE4 */ fpc_ProcID mItemPartnerId;
-    /* 0xDE8 */ int mTimer;
+    /* 0xDE8 */ f32 mTimer;
     /* 0xDEC */ int mInstructionMode;
     /* 0xDF0 */ int mMsgNo;
     /* 0xDF4 */ u8 field_0xdf4[0xdf8 - 0xdf4];

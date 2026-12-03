@@ -94,7 +94,7 @@ void daObjIta_c::Search_Ymb() {
 
             cLib_addCalc(&field_0x5d4, BREG_F(8) + -100.0f, 0.5f, 100.0f, 0.0f);
         }
-    } else if (field_0x5e6 == 1) {
+    } else if (reachedThisTick(field_0x5e6, 1.0f)) {
         dComIfGp_getVibration().StopQuake(31);
         field_0x5e5 = 0;
     }
@@ -225,10 +225,7 @@ int daObjIta_c::Create() {
 int daObjIta_c::Execute(Mtx** mtx) {
     fopAcM_seStartLevel(this, Z2SE_OBJ_FLOATBOARD, 0);
 
-    field_0x5e6--;
-    if (field_0x5e6 < 0) {
-        field_0x5e6 = 0;
-    }
+    field_0x5e6 = countDown(field_0x5e6);
 
     daPy_py_c* player = daPy_getPlayerActorClass();
     cXyz& unused_pos = fopAcM_GetPosition(player);
@@ -242,8 +239,8 @@ int daObjIta_c::Execute(Mtx** mtx) {
         field_0x5ac = playerSpeed.y;
     }
 
-    field_0x5ca += (TREG_F(1) + 768.0f) + (HREG_F(1) + 2.0f) * field_0x5a4 + (BREG_F(3) + 2.0f) * field_0x5a0;
-    field_0x5cc += (TREG_F(2) + 768.0f) + (HREG_F(2) + 2.0f) * field_0x5a4 + (BREG_F(3) + 2.0f) * field_0x5a0;
+    field_0x5ca += ((TREG_F(1) + 768.0f) + (HREG_F(1) + 2.0f) * field_0x5a4 + (BREG_F(3) + 2.0f) * field_0x5a0) * DELTA_TIME;
+    field_0x5cc += ((TREG_F(2) + 768.0f) + (HREG_F(2) + 2.0f) * field_0x5a4 + (BREG_F(3) + 2.0f) * field_0x5a0) * DELTA_TIME;
 
     if (e_ymb != NULL) {
         Search_Ymb();

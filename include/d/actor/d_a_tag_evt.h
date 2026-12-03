@@ -35,6 +35,8 @@ public:
     /* 0x5E0 */ u16 field_0x5E0;
     /* 0x5E2 */ u16 field_0x5E2;
     /* 0x5E4 */ s8 field_0x5E4;
+    f32 mTriggerDelay;
+    f32 mCutWaitTimer;
 
     virtual ~daTag_Evt_c();
 };

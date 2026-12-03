@@ -1182,7 +1182,7 @@ void daNpc_Kolin_c::calcFollowSpeedAndAngle(fopAc_ac_c* actor, int param_2, int 
                 fVar1 = 0.0f;
             }
 
-            sp4c.set(0.0f, 0.0f, fVar1 * 0.1f);
+            sp4c.set(0.0f, 0.0f, fVar1 * dtEase(0.1f));
             mDoMtx_stack_c::YrotS(fopAcM_searchActorAngleY(this, actor));
             mDoMtx_stack_c::multVec(&sp4c, &sp58);
             current.pos += sp58;
@@ -1553,7 +1553,7 @@ int daNpc_Kolin_c::cutGetWoodSwd(int i_cutIndex) {
             break;
 
         case 2:
-            if (cLib_calcTimer<int>(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1592,7 +1592,7 @@ int daNpc_Kolin_c::cutGetWoodSwd(int i_cutIndex) {
                 cLib_chaseF(&speedF, 10.0f, 0.5f);
             }
 
-            if (cLib_calcTimer<int>(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1686,7 +1686,7 @@ int daNpc_Kolin_c::cutConversationAboutLoopHole(int i_cutIndex) {
             break;
 
         case 4:
-            if (cLib_calcTimer<int>(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer<int>(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -2061,7 +2061,7 @@ int daNpc_Kolin_c::timidWalk(void* param_1) {
                             field_0x1004 = cLib_getRndValue<int>(shy_walk_time / 2, shy_walk_time);
                             field_0x1016 = 0;
                         } else {
-                            field_0x1008--;
+                            field_0x1008 = countDown(field_0x1008);
                         }
                     } else {
                         mPath.getDstPosH(current.pos, &work, mPath.getNumPnts(), 4);
@@ -2083,7 +2083,7 @@ int daNpc_Kolin_c::timidWalk(void* param_1) {
                                 field_0x1016 = 1;
                             }
                         } else {
-                            field_0x1004--;
+                            field_0x1004 = countDown(field_0x1004);
                         }
                     }
 
@@ -2164,7 +2164,7 @@ int daNpc_Kolin_c::clothWait(void* param_1) {
 
                     attention_info.flags = 0;
                 } else if (field_0x1008 != 0) {
-                    if (cLib_calcTimer<int>(&field_0x1008) == 0) {
+                    if ((field_0x1008 = countDown(field_0x1008)) == 0.0f) {
                         mFaceMotionSeqMngr.setNo(FACE_CLOTH_TRY, -1.0f, FALSE, 0);
                         mMotionSeqMngr.setNo(MOT_CLOTH_TRY, -1.0f, FALSE, 0);
                     }

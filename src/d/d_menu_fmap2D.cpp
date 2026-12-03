@@ -437,7 +437,7 @@ void dMenu_Fmap2DBack_c::draw() {
         if (!cr::interp::isReplayDraw())
 #endif
         {
-            field_0x11e0 -= g_fmapHIO.mCursorSpeed * DELTA_TIME;
+            field_0x11e0 -= g_fmapHIO.mCursorSpeed * drawDelta();
 
             if (field_0x11e0 < 0.0f) {
                 field_0x11e0 += 360.0f;
@@ -1849,12 +1849,12 @@ void dMenu_Fmap2DBack_c::calcBlink() {
     if (!cr::interp::isReplayDraw())
 #endif
     {
-        field_0x1218 += DELTA_TIME;
+        field_0x1218 += drawDelta();
         if (field_0x1218 >= selected_blink_speed) {
             field_0x1218 = 0;
         }
 
-        field_0x121a += DELTA_TIME;
+        field_0x121a += drawDelta();
         if (field_0x121a >= unselected_blink_speed) {
             field_0x121a = 0;
         }

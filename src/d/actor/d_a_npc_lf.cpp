@@ -92,7 +92,7 @@ static void npc_lf_move(fopAc_ac_c* param_0, lf_s* pFish) {
 
                 if (pos.abs() > 250.0f) {
                     pFish->field_0x1c = 1;
-                    pFish->field_0x38[0] = cM_rndF(30.0f) + 30.0f;
+                    pFish->field_0x38[0] = (s16)(cM_rndF(30.0f) + 30.0f);
                     break;
                 }
             }
@@ -104,7 +104,7 @@ static void npc_lf_move(fopAc_ac_c* param_0, lf_s* pFish) {
     case 1:
         if (pFish->field_0x38[0] == 0) {
             pFish->field_0x1c = 0;
-            pFish->field_0x38[0] = 10.0f + cM_rndF(10.0f);
+            pFish->field_0x38[0] = (s16)(10.0f + cM_rndF(10.0f));
         }
 
         pFish->field_0x40 = l_HIO.field_0x0c;
@@ -120,7 +120,7 @@ static void npc_lf_move(fopAc_ac_c* param_0, lf_s* pFish) {
         
     } else {
         if (pFish->mDistFromPlayer < l_HIO.field_0x18) {
-            pFish->field_0x38[1] = cM_rndF(20.0f) + 20.0f;
+            pFish->field_0x38[1] = (s16)(cM_rndF(20.0f) + 20.0f);
 
             if (pFish->field_0x1c == 1)
                 pFish->field_0x1c = 0;
@@ -134,7 +134,7 @@ static void npc_lf_move(fopAc_ac_c* param_0, lf_s* pFish) {
     cLib_addCalcAngleS2(&pFish->mAngle.x, -cM_atan2s(pos.y,JMAFastSqrt((pos.x * pos.x) + (pos.z * pos.z))),4,maxStepAngle);
     
     old_pos_y -= pFish->mAngle.y;
-    f32 float1 = old_pos_y * 5.0f;
+    f32 float1 = DELTA_TIME > 0.0f ? old_pos_y * 5.0f / DELTA_TIME : 0.0f;
 
     if (float1 > 4000.0f) {
         float1 = 4000.0f;
@@ -160,7 +160,7 @@ static void action(fopAc_ac_c* param_0, lf_s* pFish) {
 
     for (int i  = 0; i < 2; i++) {
         if (pFish->field_0x38[i] != 0) {
-            pFish->field_0x38[i]--;
+            pFish->field_0x38[i] = countDown(pFish->field_0x38[i]);
         }
     }
 
@@ -178,13 +178,13 @@ static void action(fopAc_ac_c* param_0, lf_s* pFish) {
 
     MtxPosition(&pos,&pos);
 
-    pFish->mPos += pos;
+    pFish->mPos += pos * DELTA_TIME;
 
     cLib_addCalc2(&pFish->field_0x3c,pFish->field_0x40,1.0f,0.2f);
     cLib_addCalc2(&pFish->field_0x5c,(pFish->field_0x3c * 2000.0f + 2000.0f),0.5f,200.0f);
 
     pFish->field_0x4c[1] = pFish->field_0x3c * 13000.0f + 2000.0f;
-    pFish->field_0x4c[0] += pFish->field_0x4c[1];
+    pFish->field_0x4c[0] += (s16)(pFish->field_0x4c[1] * DELTA_TIME);
 
     for (int i = 0; i < 3; i++) {
         pFish->field_0x50[i + 1] = cM_ssin(-15000 * i + pFish->field_0x4c[0]) * pFish->field_0x5c * wp[i];

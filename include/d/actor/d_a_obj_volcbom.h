@@ -94,7 +94,7 @@ private:
     /* 0x5BC */ mDoExt_btkAnm* mBtk2;
     /* 0x5C0 */ mDoExt_brkAnm* mBrk2;
     /* 0x5C4 */ JPABaseEmitter* mSmokeEmitter;
-    /* 0x5C8 */ u8 mSmokeTimer;
+    /* 0x5C8 */ f32 mSmokeTimer;
     /* 0x5C9 */ bool field_0x5c9;
     /* 0x5CA */ u8 mAction;
     /* 0x5CB */ bool field_0x5cb;
@@ -102,7 +102,7 @@ private:
     /* 0x7A4 */ dBgS_AcchCir mAcchCir;
     /* 0x7E4 */ dCcD_Stts mStts;
     /* 0x820 */ dCcD_Cyl mCyl;
-    /* 0x95C */ u8 mDemoTimer;
+    /* 0x95C */ f32 mDemoTimer;
     /* 0x95D */ u8 mWaitAppearState;
     /* 0x95E */ bool field_0x95e;
     /* 0x95F */ u8 field_0x95f;
@@ -126,7 +126,7 @@ private:
     /* 0xA08 */ JPABaseEmitter* mBindEmitters[4];
     /* 0xA18 */ u16 mEffectJntNo;
     /* 0xA1A */ bool field_0xa1a;
-    /* 0xA1B */ u8 mNaviTimer;
+    /* 0xA1B */ f32 mNaviTimer;
 };
 
 STATIC_ASSERT(sizeof(daObjVolcBom_c) == 0xa1c);

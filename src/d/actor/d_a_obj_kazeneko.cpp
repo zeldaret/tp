@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_kazeneko.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_npc_tk.h"
 #include "d/d_cc_d.h"
 #include "d/d_com_inf_game.h"
@@ -85,7 +86,7 @@ void daObjKazeNeko_c::swingHead() {
         shape_angle.x = dVar5 * cM_ssin(field_0x74e);
         shape_angle.z = dVar5 * cM_scos(field_0x74e);
         cLib_chaseF(&field_0x744, 0.0f, attr().field_0x18);
-        field_0x74c += attr().field_0x26;
+        field_0x74c += dtStepS(attr().field_0x26);
     }
 }
 
@@ -155,7 +156,11 @@ static int daObjKazeNeko_Draw(daObjKazeNeko_c* i_this) {
 inline int daObjKazeNeko_c::execute() {
     if (field_0x738 == 0) {
         field_0x73c = attr().field_0x08 * dKyw_get_wind_pow();
-        field_0x748 = wrapAngle(field_0x748 + (field_0x73c + field_0x740) * DELTA_TIME);
+        if (DELTA_TIME == 1.0f) {
+            field_0x748 = (s16)(int)(field_0x748 + field_0x73c + field_0x740);
+        } else {
+            field_0x748 = wrapAngle(field_0x748 + (field_0x73c + field_0x740) * DELTA_TIME);
+        }
         cLib_chaseF(&field_0x740, 0.0f, attr().field_0x10);
         Z2GetAudioMgr()->seStartLevel(Z2SE_OBJ_CAT_VANE_ROLL, &field_0x72c, 0, 0, 1.0f, 1.0f, -1.0f,
                                       -1.0f, 0);

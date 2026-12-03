@@ -63,6 +63,7 @@ public:
     /* 0x0BB4 */ yg_ke_s mYgKes[13];
     /* 0x1880 */ mDoExt_3DlineMat0_c mLineMat;
     /* 0x189C */ u8 mIsFirstSpawn;
+    /* 0x18A0 */ f32 mKeStepTime;
 };
 
 STATIC_ASSERT(sizeof(e_yg_class) == 0x18a0);

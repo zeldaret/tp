@@ -235,7 +235,7 @@ static int hikiyose(cXyz* param_1, cXyz* param_2, cXyz* param_3, f32 param_4) {
     f32 dist;
     if (fabsf(posDiffLat.getSquareMag()) < 4.0f) {
         param_2->x = param_1->x + cM_rndFX(1.0f);
-        param_2->y -= TAG_QS_CENTRAL_SINK_SPEED;
+        param_2->y -= TAG_QS_CENTRAL_SINK_SPEED * DELTA_TIME;
         param_2->z = param_1->z + cM_rndFX(1.0f);
         param_3->y = param_2->y;
         if (param_2->y < param_1->y - 100.0f) {
@@ -244,13 +244,14 @@ static int hikiyose(cXyz* param_1, cXyz* param_2, cXyz* param_3, f32 param_4) {
         return 1;
     } else {
         dist = posDiff.abs();
-        if (dist < param_4) {
+        f32 step = param_4 * DELTA_TIME;
+        if (dist < step) {
             param_2->x = param_1->x;
             param_2->y = param_1->y;
             param_2->z = param_1->z;
         } else {
             posDiff.normalize();
-            posDiff *= param_4;
+            posDiff *= step;
             *param_2 += posDiff;
         }
     }
@@ -336,7 +337,7 @@ int daTagQs_c::execute() {
     if (getSwNo() != 0xff) {
         int bossLife = 0;
         if (fopAcM_isSwitch(this, getSwNo())) {
-            field_0x570++;
+            field_0x570 += DELTA_TIME;
             if (field_0x570 > TAG_QS_START_MORF_FRAME) {
                 field_0x570 = TAG_QS_START_MORF_FRAME;
             }
@@ -348,7 +349,7 @@ int daTagQs_c::execute() {
                                               1.0f, -1.0f, -1.0f, 0);
             }
         } else {
-            field_0x574++;
+            field_0x574 += DELTA_TIME;
             if (field_0x574 > TAG_QS_STOP_MORF_FRAME) {
                 field_0x574 = TAG_QS_STOP_MORF_FRAME;
             }

@@ -271,7 +271,7 @@ int daObjDmElevator_c::Execute(Mtx** param_1) {
     field_0x632 = 0;
     field_0x635 = field_0x634;
     field_0x634 = 0;
-    field_0x5e4 = field_0x5e4 + (s16)((speedF * 65535.0f) / 502.65485f);
+    field_0x5e4 = field_0x5e4 + (s16)((speedF * 65535.0f) / 502.65485f * DELTA_TIME);
     mSoundObj.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     return 1;
 }
@@ -281,13 +281,13 @@ void daObjDmElevator_c::setting_ride_flag() {
         if (field_0x631 != 0) {
             field_0x62e = 8;
         } else {
-            field_0x62e += 1;
+            field_0x62e += DELTA_TIME;
             if (field_0x62e > 8) {
                 field_0x631 = 1;
             }
         }
     } else if (field_0x631 != 0) {
-        field_0x62e -= 1;
+        field_0x62e = countDown(field_0x62e);
         if (field_0x62e == 0) {
             field_0x631 = 0;
         }
@@ -299,7 +299,7 @@ void daObjDmElevator_c::setting_ride_flag() {
             field_0x637 = 0xe;
             return;
         }
-        field_0x637 = field_0x637 + 1;
+        field_0x637 = field_0x637 + DELTA_TIME;
         if (field_0x637 <= 8) {
             return;
         }
@@ -307,7 +307,7 @@ void daObjDmElevator_c::setting_ride_flag() {
         return;
     }
     if (field_0x636 != 0) {
-        field_0x637 = field_0x637 - 1;
+        field_0x637 = countDown(field_0x637);
         if (field_0x637 != 0) {
             return;
         }
@@ -359,7 +359,7 @@ void daObjDmElevator_c::actionSwPauseInit() {
 
 void daObjDmElevator_c::actionSwPause() {
     daPy_getPlayerActorClass()->mEndResetFlg1 = daPy_getPlayerActorClass()->mEndResetFlg1 | 0x200;
-    field_0x62a += -1;
+    field_0x62a = countDown(field_0x62a);
     if (field_0x62a == 0) {
         dComIfGp_event_reset();
         actionSwPauseNoneInit();
@@ -367,10 +367,12 @@ void daObjDmElevator_c::actionSwPause() {
 }
 
 void daObjDmElevator_c::calc_top_pos() {
-    speed.y = speed.y - (field_0x63c - field_0x640) * (0.9f);
-    speed.y = speed.y - speed.y * 0.5f;
+    for (int step = retailSteps(mTopStepAccum); step > 0; step--) {
+        speed.y = speed.y - (field_0x63c - field_0x640) * (0.9f);
+        speed.y = speed.y - speed.y * 0.5f;
 
-    field_0x63c = field_0x63c + speed.y;
+        field_0x63c = field_0x63c + speed.y;
+    }
     field_0x638 = (1.0f - field_0x63c) * -24.0f;
     field_0x638 = cLib_minMaxLimit(field_0x638, -24.0f, 0.0f);
 }
@@ -546,7 +548,7 @@ int daObjDmElevator_c::demoProc() {
             if (psubstance == NULL) {
                 field_0x5e3 = 1;
             } else {
-                field_0x5e3 = (char)*psubstance;
+                field_0x5e3 = (u8)(char)*psubstance;
             }
             break;
         }
@@ -558,7 +560,8 @@ int daObjDmElevator_c::demoProc() {
     }
     switch (actIdx) {
     case 0: {
-        if ((cLib_calcTimer(&field_0x5e3) & 0xff) == 0) {
+        field_0x5e3 = countDown(field_0x5e3);
+        if (field_0x5e3 == 0.0f) {
             dComIfGp_getEventManager().cutEnd(field_0x5dc);
         }
         break;

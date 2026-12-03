@@ -139,8 +139,8 @@ void daTkraDai_c::procMain() {
     };
     (this->*mode_proc[mMode])();
 
-    field_0x5d4.z = field_0x5dc * cM_scos((int)(field_0x5d0 * cM_deg2s(field_0x5e4)));
-    field_0x5d4.x = field_0x5dc * cM_ssin((int)(field_0x5d0 * cM_deg2s(field_0x5e0)));
+    field_0x5d4.z = field_0x5dc * cM_scos((int)((f64)field_0x5d0 * cM_deg2s(field_0x5e4)));
+    field_0x5d4.x = field_0x5dc * cM_ssin((int)((f64)field_0x5d0 * cM_deg2s(field_0x5e0)));
     field_0x5d0 += DELTA_TIME;
     if (field_0x5d0 >= 65536.0f) {
         field_0x5d0 -= 65536.0f;

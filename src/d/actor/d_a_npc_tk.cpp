@@ -666,7 +666,7 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
             field_0x6c1 = 1;
             field_0x6a4 = field_0x6a0 = field_0x6a2 = 0;
 
-            field_0x680 = 1.0f;
+            cLib_chaseF(&field_0x680, 5.0f, 1.0f);
 
             if (mpMaster != NULL) {
                 setActionMode(6);
@@ -764,7 +764,7 @@ void daNPC_TK_c::executeHandOn() {
         break;
     }
 
-    field_0x680 = cLib_minMaxLimit(cM_ssin(field_0x6a4) * 10.0f + 5.0f, -1.0f, 1.0f);
+    cLib_chaseF(&field_0x680, cM_ssin(field_0x6a4) * 10.0f + 5.0f, 1.0f);
     field_0x6c1 = 1;
 
     setMasterShoulder(&current.pos);

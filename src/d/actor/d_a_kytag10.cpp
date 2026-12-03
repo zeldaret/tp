@@ -121,7 +121,7 @@ static void sparks_move(kytag10_class* i_this) {
         }
 
         if (i_this->field_0x594 <= 1.0f - temp_f * 1.5f) {
-            i_this->field_0x594 += temp_f;
+            i_this->field_0x594 += temp_f * DELTA_TIME;
             return;
         } else if (i_this->mPathPoint >= end_point_idx - 1) {
             i_this->mPathPoint = start_point_idx;

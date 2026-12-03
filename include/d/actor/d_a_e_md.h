@@ -37,7 +37,7 @@ public:
 
     /* 0x5AC */ int mAction;
     /* 0x5B0 */ int mType;
-    /* 0x5B4 */ int mInvulnerabilityTimer;
+    /* 0x5B4 */ f32 mInvulnerabilityTimer;
     /* 0x5B8 */ int mAnm;
     /* 0x5BC */ f32 field_0x5bc;
     /* 0x5C0 */ u8 field_0x5C0[0x5C8 - 0x5C0];
@@ -46,7 +46,7 @@ public:
     /* 0x5CC */ s16 field_0x5cc;
     /* 0x5CE */ s16 field_0x5ce;
     /* 0x5D0 */ u8 mSwbit;
-    /* 0x5D4 */ int mBreakTimer;
+    /* 0x5D4 */ f32 mBreakTimer;
     /* 0x5D8 */ u8 mHalfBreakMode;
     /* 0x5D9 */ u8 mCanCreateBu;
     /* 0x5DC */ request_of_phase_process_class mPhase;

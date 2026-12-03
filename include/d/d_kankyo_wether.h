@@ -96,7 +96,7 @@ struct RAIN_EFF {
     /* 0x28 */ f32 mAlpha;
     /* 0x2C */ f32 field_0x2c;
     /* 0x30 */ f32 field_0x30;
-    /* 0x34 */ s16 mTimer;
+    /* 0x34 */ f32 mTimer;
 };  // Size: 0x38
 
 class dKankyo_rain_Packet : public J3DPacket {
@@ -136,7 +136,7 @@ struct SNOW_EFF {
     /* 0x28 */ f32 mWindSpeed;
     /* 0x2C */ f32 mScale;
     /* 0x30 */ f32 field_0x30;
-    /* 0x34 */ s16 mTimer;
+    /* 0x34 */ f32 mTimer;
 };  // Size: 0x38
 
 class dKankyo_snow_Packet : public J3DPacket {

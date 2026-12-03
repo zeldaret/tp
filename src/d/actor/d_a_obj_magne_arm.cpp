@@ -423,10 +423,7 @@ int daObjMarm_c::Execute(Mtx** i_bgMtx) {
     mZRotOffset = mRotOffsetForce * cM_ssin((int)(mRotOffsetSwing * 4000));
     cLib_addCalc0(&mRotOffsetForce, 0.1f, 20.0f);
 
-    mZRotSwing += DELTA_TIME;
-    if (mZRotSwing >= 65536.0f) {
-        mZRotSwing -= 65536.0f;
-    }
+    mZRotSwing = wrapAngle(mZRotSwing + DELTA_TIME);
     mFPartsZRot = mZRotForce * cM_ssin((int)(mZRotSwing * 3000));
     cLib_addCalc0(&mZRotForce, 0.05f, 10.0f);
 

@@ -97,7 +97,7 @@ int daObj_Brakeeff_Execute(obj_brakeeff_class* i_this) {
 
     for (int i = 0; i < 2; i++) {
         if (i_this->mMiscTimers[i] != 0) {
-            i_this->mMiscTimers[i]--;
+            i_this->mMiscTimers[i] = countDown(i_this->mMiscTimers[i]);
         }
     }
 

@@ -16,6 +16,8 @@
 #include "d/d_s_play.h"
 #include "Z2AudioLib/Z2Instances.h"
 #include "JSystem/JAudio2/JAUSectionHeap.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 
 static int daE_ARROW_Draw(e_arrow_class* i_this) {
     if (i_this->field_0xa14) {
@@ -267,13 +269,13 @@ static void e_arrow_shot(e_arrow_class* i_this) {
 
                     cLib_addCalcAngleS2(&i_this->current.angle.x, -cM_atan2s(sp30.y, sq), 2, 25);
                 } else {
-                    i_this->current.angle.x += 65;
+                    i_this->current.angle.x += dtStepS(65);
                 }
             } else {
-                i_this->current.angle.x += 65;
+                i_this->current.angle.x += dtStepS(65);
             }
         } else {
-            i_this->current.angle.x += 65;
+            i_this->current.angle.x += dtStepS(65);
         }
 
         i_this->shape_angle.y = i_this->current.angle.y;
@@ -317,11 +319,11 @@ static void e_arrow_spin(e_arrow_class* i_this) {
             i_this->mMode = 2;
         }
     case 1:
-        i_this->shape_angle.y -= 0x400;
+        i_this->shape_angle.y -= dtStepS(0x400);
     case 2:
-        i_this->shape_angle.y += 0x200;
-        i_this->shape_angle.x -= 0x1200;
-        i_this->current.angle.x += 700;
+        i_this->shape_angle.y += dtStepS(0x200);
+        i_this->shape_angle.x -= dtStepS(0x1200);
+        i_this->current.angle.x += dtStepS(700);
 
         if (i_this->mTimers[0] == 0) {
             fopAcM_delete(i_this);
@@ -470,7 +472,7 @@ static void e_arrow_demo_bound(e_arrow_class* i_this) {
     }
 
     if (i_this->field_0xa0c > 0) {
-        ANGLE_ADD(a_this->shape_angle.x, i_this->field_0xa10);
+        ANGLE_ADD(a_this->shape_angle.x, i_this->field_0xa10 * DELTA_TIME);
 
         if (a_this->shape_angle.x > i_this->field_0xa0c ||
             a_this->shape_angle.x < (s16)-i_this->field_0xa0c)
@@ -552,9 +554,9 @@ static void action(e_arrow_class* i_this) {
     sp20.z = i_this->speedF;
     MtxPosition(&sp20, &i_this->speed);
 
-    i_this->current.pos.x += i_this->speed.x + i_this->field_0x5d0;
-    i_this->current.pos.y += i_this->speed.y;
-    i_this->current.pos.z += i_this->speed.z + i_this->field_0x5d4;
+    i_this->current.pos.x += (i_this->speed.x + i_this->field_0x5d0) * DELTA_TIME;
+    i_this->current.pos.y += i_this->speed.y * DELTA_TIME;
+    i_this->current.pos.z += (i_this->speed.z + i_this->field_0x5d4) * DELTA_TIME;
 
     i_this->eyePos = i_this->current.pos;
 }
@@ -570,12 +572,10 @@ static int daE_ARROW_Execute(e_arrow_class* i_this) {
     cXyz sp6C;
     cXyz sp78;
 
-    i_this->field_0x5c0++;
+    i_this->field_0x5c0 = wrapAngle(i_this->field_0x5c0 + DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
-        if (i_this->mTimers[i] != 0) {
-            i_this->mTimers[i]--;
-        }
+        i_this->mTimers[i] = countDown(i_this->mTimers[i]);
     }
 
     action(i_this);
@@ -592,11 +592,13 @@ static int daE_ARROW_Execute(e_arrow_class* i_this) {
     s16 var_r28;
 
     if (i_this->field_0x5ce != 0) {
-        i_this->field_0x5ce--;
+        i_this->field_0x5ce = countDown(i_this->field_0x5ce);
 
         f32 temp_f1 = i_this->field_0x5ce * 50.0f;
-        var_r29 = temp_f1 * cM_ssin(i_this->field_0x5c0 * 0x7000);
-        var_r28 = temp_f1 * cM_ssin(i_this->field_0x5c0 * 0x7A00);
+        int wobbleWhole = (int)i_this->field_0x5c0;
+        f32 wobbleFrac = i_this->field_0x5c0 - wobbleWhole;
+        var_r29 = temp_f1 * cM_ssin((s16)(wobbleWhole * 0x7000 + (int)(wobbleFrac * 0x7000)));
+        var_r28 = temp_f1 * cM_ssin((s16)(wobbleWhole * 0x7A00 + (int)(wobbleFrac * 0x7A00)));
     } else {
         var_r28 = 0;
         var_r29 = 0;
@@ -734,7 +736,7 @@ static int daE_ARROW_Create(fopAc_ac_c* i_this) {
         a_this->mCcTgSph.Set(tg_sph_src);
         a_this->mCcTgSph.SetStts(&a_this->mCcStts);
 
-        a_this->field_0x5c0 = cM_rndF(0xFFFF);
+        a_this->field_0x5c0 = (s16)(int)cM_rndF(0xFFFF);
         if (a_this->mFlags & 0x10) {
             a_this->mCcFireEffSph.Set(fire_eff_sph_src);
             a_this->mCcFireEffSph.SetStts(&a_this->mCcStts);

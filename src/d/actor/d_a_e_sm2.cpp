@@ -772,7 +772,7 @@ static void dmcalc(e_sm2_class* i_this) {
 
     for (i = 1; i < 8; i++, var_r28++, sp14++) {
         if (i_this->field_0x6aa != 0) {
-            sp8 = (6000.0f + ZREG_F(17)) * cM_ssin((int)(i_this->counter * spA) + (i * (ZREG_S(8) - 9000)));
+            sp8 = (6000.0f + ZREG_F(17)) * cM_ssin((int)(i_this->counter * (f64)spA) + (i * (ZREG_S(8) - 9000)));
             cMtx_YrotS(*calc_mtx, actor->shape_angle.y);
             cMtx_XrotM(*calc_mtx, actor->shape_angle.x);
             cMtx_YrotM(*calc_mtx, sp8);
@@ -1547,7 +1547,7 @@ static int daE_SM2_Create(fopAc_ac_c* i_this) {
         a_this->sound.setEnemyName("E_sm2");
         a_this->atInfo.mpSound = &a_this->sound;
 
-        a_this->counter = cM_rndF(65536.0f) - 32768.0f;
+        a_this->counter = (s16)(int)cM_rndF(65536.0f);
         a_this->field_0x840 = i_this->current.pos;
         a_this->field_0x84c = i_this->current.angle;
 

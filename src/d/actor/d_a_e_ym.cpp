@@ -130,12 +130,20 @@ int daE_YM_c::draw() {
         return 1;
     }
 
+    f32 fadeTarget;
     if (daPy_getPlayerActorClass()->checkNowWolfEyeUp()) {
-        cLib_addCalc2(&field_0x6d4, 255.0f, 1.0f, 30.0f);
+        fadeTarget = 255.0f;
     } else if (mAction == ACT_DOWN) {
-        cLib_addCalc2(&field_0x6d4, 255.0f, 1.0f, 30.0f);
+        fadeTarget = 255.0f;
     } else {
-        cLib_addCalc2(&field_0x6d4, 0.0f, 1.0f, 30.0f);
+        fadeTarget = 0.0f;
+    }
+
+    f32 fadeStep = 30.0f * DELTA_TIME;
+    if (field_0x6d4 < fadeTarget) {
+        field_0x6d4 = field_0x6d4 + fadeStep < fadeTarget ? field_0x6d4 + fadeStep : fadeTarget;
+    } else if (field_0x6d4 > fadeTarget) {
+        field_0x6d4 = field_0x6d4 - fadeStep > fadeTarget ? field_0x6d4 - fadeStep : fadeTarget;
     }
 
     bool bvar = true;
@@ -292,8 +300,10 @@ void daE_YM_c::setFireEffect() {
     mParticleKeys[2] = dComIfGp_particle_set(mParticleKeys[2], ID_ZF_J_FIRE01_SPARK, &current.pos, NULL, &my_vec_0);
     JPABaseEmitter* emitter;
     if (field_0x6d0 != NULL) {
-        for (int idx = 44; idx >= 0; --idx) {
-            field_0x6d0[idx+1] = field_0x6d0[idx];
+        for (int step = retailSteps(mFireTraceAccum); step > 0; step--) {
+            for (int idx = 44; idx >= 0; --idx) {
+                field_0x6d0[idx+1] = field_0x6d0[idx];
+            }
         }
 
         field_0x6d0[0] = speed;
@@ -1208,16 +1218,19 @@ void daE_YM_c::executeWind() {
                 }
             }
             break;
-        case 3:
+        case 3: {
+            bool jitterStep = retailSteps(mJitterStepAccum) != 0;
             if (field_0x6f0 < 0xf) {
-                shape_angle.z = cM_rndF(4096.0f) + 32768.0f;
-                shape_angle.y = field_0x6e8 + cM_rndF(2048.0f);
+                if (jitterStep) {
+                    shape_angle.z = cM_rndF(4096.0f) + 32768.0f;
+                    shape_angle.y = field_0x6e8 + cM_rndF(2048.0f);
+                }
             } else {
                 if (field_0x6f2 == 0) {
                     field_0x6f2 = (u8)(cM_rndF(5.0f) + 5.0f);
                     field_0x6a5 = (int)field_0x6a5 + 1 & 1;
                 }
-                if (field_0x6a5 == 0) {
+                if (field_0x6a5 == 0 && jitterStep) {
                     shape_angle.z = cM_rndF(2048.0f) + 32768.0f;
                     shape_angle.y = field_0x6e8 + cM_rndF(2048.0f);
                 }
@@ -1230,6 +1243,7 @@ void daE_YM_c::executeWind() {
                 current.angle.y = shape_angle.y - 0x4000;
             }
             break;
+        }
         case 4:
             if (cLib_chaseAngleS(&shape_angle.z, 0, 0x1000) && mAcch.ChkGroundHit()) {
                 speedF = speed.y = 0.0f;

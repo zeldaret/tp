@@ -8,6 +8,7 @@
 #include "d/actor/d_a_e_vt.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "SSystem/SComponent/c_math.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "c/c_damagereaction.h"
 #include <cmath>
 #include "d/actor/d_a_player.h"
@@ -1125,7 +1126,7 @@ void daE_VA_c::calcOpRopePos() {
         f32 var_f31 = 0.0f;
 
         if (field_0x1104[i]) {
-            field_0x112c[i] += nREG_S(0) + 0x800;
+            field_0x112c[i] += dtStepS(nREG_S(0) + 0x800);
             cLib_chaseF(&field_0x1104[i], 0.0f, nREG_F(19) + 0.01f);
 
             var_r30 = (s16)cLib_targetAngleY(&sp60, &sp6C);
@@ -1146,13 +1147,13 @@ void daE_VA_c::calcOpRopePos() {
                         field_0xe44[idx].x = -0x4000;
                         field_0xe44[idx].z = 0;
                     } else if (field_0xe44[idx].x < -0x4000) {
-                        field_0xe44[idx].z += 0x20;
+                        field_0xe44[idx].z += dtStepS(0x20);
                     } else {
-                        field_0xe44[idx].z -= 0x20;
+                        field_0xe44[idx].z -= dtStepS(0x20);
                     }
 
                     cLib_chaseAngleS(&field_0xe44[idx].z, 0, 8);
-                    field_0xe44[idx].x += field_0xe44[idx].z;
+                    field_0xe44[idx].x += dtStepS(field_0xe44[idx].z);
 
                     f32 rope_len = getRopeLength(i);
                     sp84.y = rope_len * cM_ssin(field_0xe44[idx].x);
@@ -1165,12 +1166,12 @@ void daE_VA_c::calcOpRopePos() {
                     cLib_chasePos(&field_0x994[idx], sp78, 10.0f);
                 }
             } else if (mRopeCutStatus[idx] & 4) {
-                field_0x994[idx].y += -5.0f;
+                field_0x994[idx].y += -5.0f * DELTA_TIME;
                 if (field_0x994[idx].y < 5.0f) {
                     field_0x994[idx].y = 5.0f;
                 }
             } else if (mRopeCutStatus[idx] & 8) {
-                field_0x994[idx].y += -3.0f;
+                field_0x994[idx].y += -3.0f * DELTA_TIME;
                 if (field_0x994[idx].y < 5.0f) {
                     field_0x994[idx].y = 5.0f;
                 }
@@ -1296,9 +1297,11 @@ void daE_VA_c::onRopeCutStatus(int param_0, int param_1, int param_2) {
 }
 
 void daE_VA_c::setVibRope(f32 param_0, f32 param_1) {
-    ANGLE_ADD(field_0x1336, param_1 * 7168.0f);
-    ANGLE_ADD(field_0x122c.y, param_0 * cM_ssin(field_0x1336));
-    ANGLE_ADD(field_0x123e, param_0 * 50.0f * cM_ssin(field_0x1336));
+    for (int steps = retailSteps(mVibRopeStepTime); steps > 0; steps--) {
+        ANGLE_ADD(field_0x1336, param_1 * 7168.0f);
+        ANGLE_ADD(field_0x122c.y, param_0 * cM_ssin(field_0x1336));
+        ANGLE_ADD(field_0x123e, param_0 * 50.0f * cM_ssin(field_0x1336));
+    }
 }
 
 static s16 TAG_VIB_ANGLE[] = {
@@ -1326,14 +1329,14 @@ void daE_VA_c::setVibTag(int param_0, int param_1) {
                     field_0x840[i].z = TAG_VIB_WIDTH[(int)(cM_rndF(3.9f) + 4.0f)];
                     break;
                 case 1:
-                    field_0x750[i].x += TAG_VIB_ANGLE[i & 3];
-                    field_0x750[i].z += TAG_VIB_ANGLE[(i >> 1) & 3];
+                    field_0x750[i].x += (s16)(TAG_VIB_ANGLE[i & 3] * DELTA_TIME);
+                    field_0x750[i].z += (s16)(TAG_VIB_ANGLE[(i >> 1) & 3] * DELTA_TIME);
                     field_0x840[i].x = TAG_VIB_WIDTH[i & 3];
                     field_0x840[i].z = TAG_VIB_WIDTH[(i >> 2) & 3];
                     break;
                 case 2:
-                    field_0x750[i].x += TAG_VIB_ANGLE[(i & 1) + 2];
-                    field_0x750[i].z += TAG_VIB_ANGLE[((i >> 1) & 1) + 2];
+                    field_0x750[i].x += (s16)(TAG_VIB_ANGLE[(i & 1) + 2] * DELTA_TIME);
+                    field_0x750[i].z += (s16)(TAG_VIB_ANGLE[((i >> 1) & 1) + 2] * DELTA_TIME);
                     field_0x840[i].x = TAG_VIB_WIDTH[(i & 3) + 4];
                     field_0x840[i].z = TAG_VIB_WIDTH[((i >> 2) & 3) + 4];
                     break;
@@ -1379,8 +1382,8 @@ void daE_VA_c::calcTagAngle() {
         }
 
         if (!(mCardFlags[i] & 4)) {
-            field_0x750[i].x += TAG_VIB_ANGLE[i & 1];
-            field_0x750[i].z += TAG_VIB_ANGLE[(i >> 1) & 1];
+            field_0x750[i].x += (s16)(TAG_VIB_ANGLE[i & 1] * DELTA_TIME);
+            field_0x750[i].z += (s16)(TAG_VIB_ANGLE[(i >> 1) & 1] * DELTA_TIME);
 
             cLib_chaseAngleS(&field_0x840[i].x, 0, 4);
             cLib_chaseAngleS(&field_0x840[i].z, 0, 4);
@@ -1401,7 +1404,7 @@ void daE_VA_c::calcRopeFirePos() {
 
     cXyz sp48;
     for (int i = 0; i < 10; i++) {
-        field_0x11b8[i] += nREG_F(15) + 60.0f;
+        field_0x11b8[i] += (nREG_F(15) + 60.0f) * DELTA_TIME;
 
         var_r24 = field_0x11b8[i] / getRopeLength(i);
         var_f29 = field_0x11b8[i] - ((f32)var_r24 * getRopeLength(i));
@@ -1590,7 +1593,7 @@ void daE_VA_c::executeDemoOp() {
         cLib_chasePos(&mDemoCamCenter, sp38, field_0x14a8);
         cLib_chaseF(&field_0x14a8, 0.0f, 1.0f);
 
-        if (mDemoModeTimer == 20) {
+        if (reachedThisTick(mDemoModeTimer, 20)) {
             dComIfGp_getVibration().StopQuake(31);
         }
 
@@ -1628,16 +1631,16 @@ void daE_VA_c::executeDemoOp() {
         field_0x122c.y = -100.0f;
     case 7:
         if (mDemoModeTimer > 115 || (mDemoModeTimer < 90 && mDemoModeTimer > 60)) {
-            field_0x122c.y += 1.0f;
+            field_0x122c.y += 1.0f * DELTA_TIME;
             setVibRope(2.0f, 1.0f);
         } else if (mDemoModeTimer < 10) {
-            field_0x122c.y += 1.0f;
+            field_0x122c.y += 1.0f * DELTA_TIME;
             setVibRope(2.0f, 1.3f);
         } else if (mDemoModeTimer < 30) {
-            field_0x122c.y += nREG_F(1) + 5.0f;
+            field_0x122c.y += (nREG_F(1) + 5.0f) * DELTA_TIME;
             setVibRope(2.0f, 1.0f);
         } else {
-            field_0x122c.y += 0.2f;
+            field_0x122c.y += 0.2f * DELTA_TIME;
             setVibRope(1.0f, 1.0f);
         }
 
@@ -1666,12 +1669,12 @@ void daE_VA_c::executeDemoOp() {
         sp38.set(950.0f, 50.0f, 550.0f);
         cLib_chasePos(&mDemoCamEye, sp38, 15.0f);
 
-        field_0x1310--;
+        field_0x1310 -= DELTA_TIME;
         if (field_0x1310 < -10.0f) {
             field_0x1310 = -10.0f;
         }
 
-        field_0x122c.y += field_0x1310;
+        field_0x122c.y += field_0x1310 * DELTA_TIME;
 
         if (mDemoModeTimer < 267) {
             cLib_chaseAngleS(&field_0x1336, 0, 0x100);
@@ -1681,8 +1684,8 @@ void daE_VA_c::executeDemoOp() {
             cLib_chaseAngleS(&field_0x1334, 0, 0x100);
         }
 
-        field_0x1238.z += field_0x1336;
-        field_0x1238.x += field_0x1334;
+        field_0x1238.z += (s16)(field_0x1336 * DELTA_TIME);
+        field_0x1238.x += (s16)(field_0x1334 * DELTA_TIME);
 
         if (mDemoModeTimer < 270) {
             cLib_addCalcAngleS(&field_0x1238.x, -0x0C03, 4, 0x200, 0x100);
@@ -1914,7 +1917,7 @@ void daE_VA_c::executeTransChase() {
         /* fallthrough */
     case 1:
         if (abs((s16)(shape_angle.y - angleY_to_player)) > 0x6000) {
-            shape_angle.y += 0x400;
+            shape_angle.y += dtStepS(0x400);
         } else {
             cLib_addCalcAngleS(&shape_angle.y, angleY_to_player, 8, 0x400, 0x40);
         }
@@ -2270,12 +2273,12 @@ void daE_VA_c::executeOpaciWait() {
         mMode = 13;
         /* fallthrough */
     case 13:
-        field_0x14a4++;
+        field_0x14a4 += DELTA_TIME;
         mDemoCamCenter = eyePos;
 
         sp30.set(0.0f, field_0x14a4 + 50.0f, 700.0f);
         cLib_offsetPos(&mDemoCamEye, &current.pos, field_0x14ac, &sp30);
-        field_0x14ac += 80;
+        field_0x14ac += dtStepS(80);
 
         camera->Set(mDemoCamCenter, mDemoCamEye, mDemoCamBank, 0);
         cLib_addCalcAngleS(&shape_angle.y, -0x1000, 8, 0x100, 0x100);
@@ -2392,8 +2395,8 @@ void daE_VA_c::executeOpaciFly() {
         mMode = 3;
         mDemoModeTimer = 30;
         field_0x1324 = 0;
-        mDownTimer = cM_rndF(60.0f) + 150.0f;
-        field_0x1348 = cM_rndF(30.0f) + 90.0f;
+        mDownTimer = (int)(cM_rndF(60.0f) + 150.0f);
+        field_0x1348 = (int)(cM_rndF(30.0f) + 90.0f);
         /* fallthrough */
     case 3:
         cLib_addCalcAngleS(&shape_angle.y, fopAcM_searchPlayerAngleY(this), 8, 0x800, 0x80);
@@ -2471,7 +2474,7 @@ void daE_VA_c::executeOpaciFly() {
         if (mpMorf->isStop()) {
             setBck(ANM_FLOAT_WAIT_e, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);
             mMode = 2;
-            field_0x1348 = cM_rndF(30.0f) + 90.0f;
+            field_0x1348 = (int)(cM_rndF(30.0f) + 90.0f);
         }
     }
 }
@@ -2597,11 +2600,12 @@ void daE_VA_c::executeOpaciChase() {
 
         if (abs((s16)(field_0x1330 - angle_to_home)) < 0x2000) {
             s16 var_r29 = field_0x1330;
-            field_0x1330 += field_0x1336;
+            s16 circleStep = dtStepS(field_0x1336);
+            field_0x1330 += circleStep;
 
             if (mMode == 10) {
-                if (abs((s16)(field_0x1332 - field_0x1330)) <= abs(field_0x1336)) {
-                    if (abs((s16)(field_0x1332 - var_r29)) <= abs(field_0x1336)) {
+                if (abs((s16)(field_0x1332 - field_0x1330)) <= abs(circleStep)) {
+                    if (abs((s16)(field_0x1332 - var_r29)) <= abs(circleStep)) {
                         if (field_0x1332 == field_0x1334) {
                             mMode = 12;
                         } else {
@@ -2995,7 +2999,7 @@ void daE_VA_c::executeOpaciDeath() {
     case 1:
         mDemoCamCenter = eyePos;
         mDemoCamCenter.y -= 50.0f;
-        field_0x14ac += 0x40;
+        field_0x14ac += (s16)(0x40 * DELTA_TIME);
 
         sp24.set(0.0f, 0.0f, field_0x14a4);
         cLib_offsetPos(&mDemoCamEye, &current.pos, shape_angle.y + field_0x14ac, &sp24);
@@ -3047,7 +3051,7 @@ void daE_VA_c::executeOpaciDeath() {
             field_0x1388 = 1;
         }
 
-        if (mDownTimer == 80) {
+        if (reachedThisTick(mDownTimer, 80)) {
             field_0x1240 = 2;
             mWeponEfMode = 0;
         }
@@ -3064,7 +3068,7 @@ void daE_VA_c::executeOpaciDeath() {
         }
 
         mDemoCamCenter = field_0x122c;
-        field_0x122c.y += 10.0f;
+        field_0x122c.y += 10.0f * DELTA_TIME;
 
         if (mDemoModeTimer == 0) {
             camera->mCamera.Reset(mDemoCamCenter, mDemoCamEye, mDemoCamBank, 0);
@@ -3134,7 +3138,7 @@ void daE_VA_c::calcMagicMove() {
             }
 
             mMagicOldPos[i] = mMagicPos[i];
-            mMagicPos[i] += mMagicSpeed[i];
+            mMagicPos[i] += mMagicSpeed[i] * DELTA_TIME;
             mMagicAcch[i].CrrPos(dComIfG_Bgsp());
             break;
         }
@@ -3407,7 +3411,14 @@ void daE_VA_c::mtx_set() {
 
     field_0x138b = 0;
     mpMorf->modelCalc();
-    calcJointSleeve();
+    int sleeveSteps = retailSteps(mSleeveStepTime);
+    if (sleeveSteps == 0) {
+        mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(JNT_LEFT_COTH_01));
+        mDoMtx_stack_c::multVecZero(&field_0x140c[0]);
+    }
+    for (; sleeveSteps > 0; sleeveSteps--) {
+        calcJointSleeve();
+    }
 
     field_0x138b = 1;
     mpMorf->modelCalc();
@@ -3568,49 +3579,27 @@ void daE_VA_c::cc_set() {
 }
 
 int daE_VA_c::execute() {
-    if (mDemoModeTimer != 0) {
-        mDemoModeTimer--;
-    }
+    mDemoModeTimer = countDown(mDemoModeTimer);
 
-    if (mDownTimer != 0) {
-        mDownTimer--;
-    }
+    mDownTimer = countDown(mDownTimer);
 
-    if (mFadeAwayTimer != 0) {
-        mFadeAwayTimer--;
-    }
+    mFadeAwayTimer = countDown(mFadeAwayTimer);
 
-    if (field_0x1350 != 0) {
-        field_0x1350--;
-    }
+    field_0x1350 = countDown(field_0x1350);
 
-    if (mAttackSphIFrameTimer != 0) {
-        mAttackSphIFrameTimer--;
-    }
+    mAttackSphIFrameTimer = countDown(mAttackSphIFrameTimer);
 
-    if (mNeckSphIFrameTimer != 0) {
-        mNeckSphIFrameTimer--;
-    }
+    mNeckSphIFrameTimer = countDown(mNeckSphIFrameTimer);
 
-    if (mBodyCylIFrameTimer != 0) {
-        mBodyCylIFrameTimer--;
-    }
+    mBodyCylIFrameTimer = countDown(mBodyCylIFrameTimer);
 
-    if (mOffTgTimer != 0) {
-        mOffTgTimer--;
-    }
+    mOffTgTimer = countDown(mOffTgTimer);
 
-    if (field_0x1348 != 0) {
-        field_0x1348--;
-    }
+    field_0x1348 = countDown(field_0x1348);
 
-    if (field_0x1354 != 0) {
-        field_0x1354--;
-    }
+    field_0x1354 = countDown(field_0x1354);
 
-    if (field_0x1358 != 0) {
-        field_0x1358--;
-    }
+    field_0x1358 = countDown(field_0x1358);
 
     action();
     calcJointNeck();

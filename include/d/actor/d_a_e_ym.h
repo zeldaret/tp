@@ -210,6 +210,8 @@ private:
     /* 0xAE4 */ u32 field_0xae4;
     /* 0xAE8 */ u32 mParticleKeys[3];
     /* 0xAF4 */ u8 field_0xaf4;
+    f32 mFireTraceAccum;
+    f32 mJitterStepAccum;
 };
 
 STATIC_ASSERT(sizeof(daE_YM_c) == 0xAF8);

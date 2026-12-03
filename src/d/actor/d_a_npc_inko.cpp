@@ -77,11 +77,14 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
     cXyz sp78;
     cXyz sp6C;
 
-    i_this->field_0x596++;
+    i_this->field_0x596 += DELTA_TIME;
+    if (i_this->field_0x596 >= 65536.0f) {
+        i_this->field_0x596 -= 65536.0f;
+    }
 
     for (int i = 0; i < 4; i++) {
         if (i_this->field_0x59c[i] != 0) {
-            i_this->field_0x59c[i]--;
+            i_this->field_0x59c[i] = countDown(i_this->field_0x59c[i]);
         }
     }
 
@@ -112,7 +115,7 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
     f32 var_f31;
     if (i_this->field_0x598 == 0) {
         if (i_this->field_0x59c[1] == 0) {
-            i_this->field_0x59c[1] = 30.0f + cM_rndF(70.0f);
+            i_this->field_0x59c[1] = (s16)(30.0f + cM_rndF(70.0f));
             i_this->field_0x5ac = cM_rndFX(30.0f);
 
             for (int i = 0; i < 10; i++) {
@@ -127,7 +130,7 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
         i_this->field_0x5e0 = 0;
 
         if (fabsf(i_this->field_0x5a8 - i_this->field_0x5ac) > 1.0f) {
-            s16 sp16 = i_this->field_0x596 * (TREG_S(1) + 8000);
+            s16 sp16 = (s16)(s32)(i_this->field_0x596 * (TREG_S(1) + 8000));
             var_f31 = (2.0f + TREG_F(4)) * cM_ssin(sp16);
             if (var_f31 < 0.0f) {
                 var_f31 *= -1.0f;
@@ -161,7 +164,7 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
                 anm_init(i_this, 4, 1.0f, 2, 1.2f + cM_rndF(3.0f));
                 i_this->sound.startSound(Z2SE_LINKBIRD_WING, 0, -1);
 
-                i_this->field_0x59c[0] = 40.0f + cM_rndF(100.0f);
+                i_this->field_0x59c[0] = (s16)(40.0f + cM_rndF(100.0f));
                 i_this->field_0x59a = (sp14 - i_this->field_0x5c0.y) + (s16)cM_rndFX(7000.0f);
 
                 u16 sp10 = i_this->field_0x59a;
@@ -199,8 +202,8 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
 
         if (fabsf(i_this->field_0x5a8 - i_this->field_0x5ac) <= 0.01f) {
             i_this->field_0x598 = 0;
-            i_this->field_0x59c[2] = 30.0f + cM_rndF(100.0f);
-            i_this->field_0x59c[1] = 20.0f + cM_rndF(20.0f);
+            i_this->field_0x59c[2] = (s16)(30.0f + cM_rndF(100.0f));
+            i_this->field_0x59c[1] = (s16)(20.0f + cM_rndF(20.0f));
             anm_init(i_this, 5, 3.0f, 2, 1.0f);
             kage->field_0x5a8 = 200.0f + KREG_F(11);
         }
@@ -247,8 +250,8 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
         bool sp8 = (actor->current.pos - i_this->field_0x5b4).abs() < 0.1f;
         if (sp8) {
             i_this->field_0x598 = 0;
-            i_this->field_0x59c[2] = 30.0f + cM_rndF(100.0f);
-            i_this->field_0x59c[1] = 20.0f + cM_rndF(20.0f);
+            i_this->field_0x59c[2] = (s16)(30.0f + cM_rndF(100.0f));
+            i_this->field_0x59c[1] = (s16)(20.0f + cM_rndF(20.0f));
             anm_init(i_this, 5, 3.0f, 2, 1.0f);
             i_this->field_0x5ce.z = 0;
             kage->field_0x5a8 = 200.0f + KREG_F(11);
@@ -256,7 +259,7 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
     }
 
     if (i_this->field_0x5c6 != 0) {
-        i_this->field_0x5c6--;
+        i_this->field_0x5c6 = countDown(i_this->field_0x5c6);
     }
 
     cLib_addCalcAngleS2(&i_this->field_0x5c8.x, i_this->field_0x5ce.x, 2, 3000);
@@ -264,18 +267,18 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x5c8.z, i_this->field_0x5ce.z, 2, 3000);
 
     if (i_this->field_0x5c6 == 0) {
-        i_this->field_0x5c6 = 10.0f + cM_rndF(30.0f);
+        i_this->field_0x5c6 = (s8)(10.0f + cM_rndF(30.0f));
         i_this->field_0x5ce.x = cM_rndFX(3000.0f + BREG_F(1));
         i_this->field_0x5ce.y = cM_rndFX(3000.0f + BREG_F(1));
         i_this->field_0x5ce.z = cM_rndFX(3000.0f + BREG_F(1));
     }
 
     if (i_this->field_0x5e2 != 0) {
-        i_this->field_0x5e2--;
+        i_this->field_0x5e2 = countDown(i_this->field_0x5e2);
     }
 
-    if (i_this->field_0x5e2 == 5) {
-        i_this->field_0x5e4 = 10.0f + cM_rndF(10.0f);
+    if (reachedThisTick(i_this->field_0x5e2, 5.0f)) {
+        i_this->field_0x5e4 = (s8)(10.0f + cM_rndF(10.0f));
     }
 
     if (i_this->field_0x5e2 == 0) {
@@ -285,7 +288,7 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
 
     s16 spE = 0;
     if (i_this->field_0x5e4 != 0) {
-        i_this->field_0x5e4--;
+        i_this->field_0x5e4 = countDown(i_this->field_0x5e4);
         spE = 10000;
     }
 
@@ -293,12 +296,12 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
 
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x5dc[i] != 0) {
-            i_this->field_0x5dc[i]--;
+            i_this->field_0x5dc[i] = countDown(i_this->field_0x5dc[i]);
         }
 
         if (i_this->field_0x5dc[i] == 0) {
             i_this->field_0x5d8[i] = cM_rndFX(500.0f + BREG_F(0));
-            i_this->field_0x5dc[i] = 5.0f + cM_rndF(10.0f);
+            i_this->field_0x5dc[i] = (s8)(5.0f + cM_rndF(10.0f));
         }
 
         cLib_addCalcAngleS2(&i_this->field_0x5d4[i], i_this->field_0x5d8[i], 2, 0x1F4);
@@ -394,11 +397,11 @@ static int daNpc_Inko_Execute(npc_inko_class* i_this) {
     }
 
     if (i_this->field_0x59c[3] == 0 || mDoCPd_c::getTrigA(PAD_1)) {
-        i_this->field_0x59c[3] = 150.0f + cM_rndF(200.0f);
+        i_this->field_0x59c[3] = (s16)(150.0f + cM_rndF(200.0f));
     }
 
     if (i_this->field_0x5f5 != 0) {
-        i_this->field_0x5f5--;
+        i_this->field_0x5f5 = countDown(i_this->field_0x5f5);
 
         actor->eyePos = actor->current.pos;
         actor->eyePos.y += 20.0f;
@@ -471,7 +474,7 @@ static int daNpc_Inko_Create(fopAc_ac_c* actor) {
 
         OS_REPORT("//////////////NPC_INKO SET 2 !!\n");
 
-        i_this->field_0x596 = cM_rndF(65536.0f);
+        i_this->field_0x596 = (int)cM_rndF(65536.0f);
         fopAcM_SetMin(actor, -200.0f, -200.0f, -200.0f);
         fopAcM_SetMax(actor, 200.0f, 200.0f, 200.0f);
         daNpc_Inko_Execute(i_this);

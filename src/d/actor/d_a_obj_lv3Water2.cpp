@@ -163,19 +163,19 @@ void daLv3Water2_c::mode_init_levelCtrl() {
 }
 
 void daLv3Water2_c::mode_proc_levelCtrl() {
-    if(mLvControlWaitFrames) {
-        mLvControlWaitFrames--;
+    if(mLvControlWaitFrames != 0) {
+        mLvControlWaitFrames = countDown(mLvControlWaitFrames);
         return;
     }
 
-    f32 ratioOfWaterLevelFramesAdvancedToTarget = fopMsgM_valueIncrease(mWaterLvFrame, mCurrentWaterLvFrame, mEvActivatorSwState);
+    f32 ratioOfWaterLevelFramesAdvancedToTarget = fopMsgM_valueIncrease(mWaterLvFrame * 1024, (int)(mCurrentWaterLvFrame * 1024.0f), mEvActivatorSwState);
 
     if(!mEastSwInitialState) {
         // Water level should lower, invert the ratio so that it goes (1.0f -> 0.0f)
         ratioOfWaterLevelFramesAdvancedToTarget = 1.0f - ratioOfWaterLevelFramesAdvancedToTarget;
     }
 
-    mCurrentWaterLvFrame++;
+    mCurrentWaterLvFrame += DELTA_TIME;
 
     if(mCurrentWaterLvFrame >= mWaterLvFrame) {
         ratioOfWaterLevelFramesAdvancedToTarget = mEvActivatorSwState;

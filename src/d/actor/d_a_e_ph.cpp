@@ -11,6 +11,8 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_s_play.h"
 #include "f_op/f_op_camera_mng.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "delta_time.h"
 #include <cstring>
 
 #define PH_BMD 20
@@ -262,7 +264,8 @@ static u8 initialized;
 static daE_PH_HIO_c l_HIO;
 
 void daE_PH_c::SetShapeAngle() {
-    mHeadRotX += field_0x612 * mAnmSpeed;
+    f32 headStep = field_0x612 * mAnmSpeed;
+    mHeadRotX = DELTA_TIME == 1.0f ? (s16)(int)(mHeadRotX + headStep) : mHeadRotX + dtStepS(headStep);
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612 * mAnmSpeed, -1);
 
     cXyz target_pos(mCurrentPntPos.x, mCurrentPntPos.y, mCurrentPntPos.z);
@@ -323,7 +326,7 @@ void daE_PH_c::SetCheckAngle() {
     }
 
     field_0x5b8 = field_0x620;
-    mStopTimer = l_HIO.mStopTime + (f32)mStopTimePrm;
+    mStopTimer = (s16)(l_HIO.mStopTime + (f32)mStopTimePrm);
 
     if (sp34.x == sp40.x && sp34.z == sp40.z) {
         mAction = 0;
@@ -343,14 +346,14 @@ bool daE_PH_c::C_CheckPoint() {
 
 void daE_PH_c::DownBoots() {
     s16 temp_r0 = (f32)(field_0x612 * mAnmSpeed);
-    mHeadRotX += temp_r0;
+    mHeadRotX += dtStepS(temp_r0);
 
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, (f32)field_0x612 * mAnmSpeed, -1);
     speed.y = 0.0f;
 
     daPy_py_c* player_p = daPy_getPlayerActorClass();
     speedF = 0.0f;
-    current.pos.y += -10.0f;
+    current.pos.y += -10.0f * DELTA_TIME;
 
     if (!player_p->checkEquipHeavyBoots() || mAnmID != ANM_HANG_WAIT) {
         mCAction++;
@@ -363,12 +366,12 @@ void daE_PH_c::DownBoots() {
 
 void daE_PH_c::UpBoots() {
     daPy_py_c* player_p = daPy_getPlayerActorClass();
-    mHeadRotX += 0x1000;
+    mHeadRotX += dtStepS(0x1000);
 
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612 * mAnmSpeed, -1);
 
     mTargetSpeedY = 0.0f;
-    current.pos.y += 10.0f;
+    current.pos.y += 10.0f * DELTA_TIME;
 
     if (player_p->checkEquipHeavyBoots() && mAnmID == ANM_HANG_WAIT) {
         mCAction--;
@@ -472,7 +475,7 @@ void daE_PH_c::SearchBackPos() {
 }
 
 void daE_PH_c::S_SetPlaySpeed() {
-    mHeadRotX += field_0x612;
+    mHeadRotX += dtStepS(field_0x612);
 
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612, -1);
 
@@ -553,7 +556,7 @@ void daE_PH_c::S_SetAngle() {
     }
 
     field_0x63c = sp30.abs(sp3C);
-    mStopTimer = l_HIO.mStopTime + (f32)mStopTimePrm;
+    mStopTimer = (s16)(l_HIO.mStopTime + (f32)mStopTimePrm);
 }
 
 void daE_PH_c::FlyAnm2() {
@@ -618,9 +621,9 @@ void daE_PH_c::StopAction() {
     switch (mCAction) {
     case 0:
         if (mAnmID == ANM_HANG_WAIT || mAnmID == ANM_HANG_START) {
-            ANGLE_ADD(mHeadRotX, field_0x612 + 0x1000);
+            ANGLE_ADD(mHeadRotX, dtStepS(field_0x612 + 0x1000));
         } else {
-            ANGLE_ADD(mHeadRotX, field_0x612 + 0x500);
+            ANGLE_ADD(mHeadRotX, dtStepS(field_0x612 + 0x500));
         }
 
         mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612 + 0x500, -1);
@@ -718,7 +721,7 @@ void daE_PH_c::Action() {
             current.pos.z += cc_move_p->z;
         }
 
-        current.pos.y += speed.y;
+        current.pos.y += speed.y * DELTA_TIME;
         AttentionSet();
         break;
     }
@@ -732,7 +735,7 @@ void daE_PH_c::Action() {
 
 void daE_PH_c::SetHeadAngle(s16 i_targetAngle) {
     cLib_addCalcAngleS2(&field_0x612, i_targetAngle, 0x10, 0x1000);
-    mHeadRotX += field_0x612;
+    mHeadRotX += dtStepS(field_0x612);
 
     mSound.startCreatureSoundLevel(Z2SE_EN_PH_PROPELLER, field_0x612, -1);
 }
@@ -793,7 +796,7 @@ void daE_PH_c::DemoAction() {
             mTimers[0] = 50;
 
             if (mAction == 4) {
-                mTimers[0] = cM_rndF(100.0f) + 150.0f;
+                mTimers[0] = (s16)(cM_rndF(100.0f) + 150.0f);
             }
         }
 
@@ -806,7 +809,7 @@ void daE_PH_c::DemoAction() {
         }
 
         if (mpMorf->checkFrame(154) && mAnmID == ANM_APPEAR) {
-            speed.y = yREG_F(0) + 70.0f;
+            speed.y = yREG_F(0) + 70.0f - (yREG_F(1) + -1.8f) * (1.0f - DELTA_TIME) * 0.5f;
             mSound.startCreatureSound(Z2SE_EN_PH_APPEAR, 0, -1);
             mCAction++;
         }
@@ -816,7 +819,7 @@ void daE_PH_c::DemoAction() {
         }
         break;
     case 2:
-        speed.y += yREG_F(1) + -1.8f;
+        speed.y += (yREG_F(1) + -1.8f) * DELTA_TIME;
 
         if (mpMorf->isStop()) {
             mCAction++;
@@ -886,7 +889,7 @@ void daE_PH_c::DemoAction() {
         current.pos.y += cc_move_p->y;
         current.pos.z += cc_move_p->z;
     }
-    current.pos.y += speed.y;
+    current.pos.y += speed.y * DELTA_TIME;
 
     if (mAnmID == ANM_APPEAR) {
         mDemoRockEMKey =
@@ -925,7 +928,7 @@ void daE_PH_c::ToumeiAction() {
         mSound.startCreatureSound(Z2SE_EN_PH_HIT, 0, -1);
     }
 
-    field_0x5ae--;
+    field_0x5ae = countDown(field_0x5ae);
     if (field_0x5ae <= 0) {
         field_0x5ae = 0;
     } else {
@@ -933,10 +936,7 @@ void daE_PH_c::ToumeiAction() {
         daPy_getPlayerActorClass()->setHookshotCarryOffset(fopAcM_GetID(this), &hs_offset);
     }
 
-    mStopTimer--;
-    if (mStopTimer <= 0) {
-        mStopTimer = 0;
-    }
+    mStopTimer = countDown(mStopTimer);
 
     mCcSph.SetC(current.pos);
     mCcSph.SetR(AREG_F(1) + 80.0f);
@@ -956,10 +956,7 @@ int daE_PH_c::Execute() {
     case 4:
     case 5:
         for (int i = 0; i < 3; i++) {
-            mTimers[i]--;
-            if (mTimers[i] <= 0) {
-                mTimers[i] = 0;
-            }
+            mTimers[i] = countDown(mTimers[i]);
         }
 
         De_Timer();
@@ -1035,7 +1032,7 @@ void daE_PH_c::ObjHit() {
         cLib_chaseF(&field_0x630, BREG_F(0) + 0.0f, 1.0f);
         cLib_chaseF(&mAnmSpeed, yREG_F(10) + 2.0f, yREG_F(11) + 0.5f);
 
-        current.pos.y += field_0x630;
+        current.pos.y += field_0x630 * DELTA_TIME;
         mCcSph.ClrTgHit();
     } else {
         mCcSph.OnTgSetBit();
@@ -1066,22 +1063,15 @@ void daE_PH_c::ObjHit() {
 
 void daE_PH_c::BaseSet() {
     cLib_chaseAngleS(&field_0x616, 0, 0x40);
-    field_0x61a += field_0x618;
+    field_0x61a += dtStepS(field_0x618);
 
     shape_angle.x = field_0x616 * cM_ssin(field_0x61a);
     mHeadRotY = field_0x616 * cM_ssin(field_0x61a);
 }
 
 void daE_PH_c::De_Timer() {
-    field_0x5ae--;
-    if (field_0x5ae <= 0) {
-        field_0x5ae = 0;
-    }
-
-    mStopTimer--;
-    if (mStopTimer < 0) {
-        mStopTimer = 0;
-    }
+    field_0x5ae = countDown(field_0x5ae);
+    mStopTimer = countDown(mStopTimer);
 }
 
 void daE_PH_c::EyeSet() {

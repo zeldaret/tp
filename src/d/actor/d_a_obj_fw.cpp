@@ -289,8 +289,8 @@ static cPhs_Step daObj_Fw_Create(fopAc_ac_c* a_this) {
         fopAcM_SetMin(a_this, -1000.0f, -600.0f, -1000.0f);
         fopAcM_SetMax(a_this, 1000.0f, 600.0f, 1000.0f);
         i_this->mSound.init(&a_this->current.pos, 2);
-        i_this->mFloatPhase = wrapAngle(cM_rndF(65536.0f));
-        i_this->mRollPhase = wrapAngle(cM_rndF(65536.0f));
+        i_this->mFloatPhase = wrapAngle((int)cM_rndF(65536.0f));
+        i_this->mRollPhase = wrapAngle((int)cM_rndF(65536.0f));
 
         water_check(i_this);
         daObj_Fw_Execute(i_this);

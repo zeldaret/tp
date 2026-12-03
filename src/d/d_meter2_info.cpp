@@ -336,13 +336,9 @@ bool dMeter2Info_c::isFloatingMessageVisible() {
 }
 
 s16 dMeter2Info_c::decFloatingMessageTimer() {
-    if (mFloatingMessageTimer > 0) {
-        mFloatingMessageTimer--;
-    } else {
-        mFloatingMessageTimer = 0;
-    }
+    mFloatingMessageTimer = countDown(mFloatingMessageTimer);
 
-    return mFloatingMessageTimer;
+    return (s16)ceilf(mFloatingMessageTimer);
 }
 
 void dMeter2Info_c::resetFloatingMessage() {
@@ -1486,9 +1482,9 @@ void dMeter2Info_c::setHotSpringTimer(u8 i_slotNo) {
 
 void dMeter2Info_c::decHotSpringTimer() {
     for (int i = 0; i < 4; i++) {
-        if (mHotSpringTimer[i] != 0) {
-            mHotSpringTimer[i]--;
-            if (mHotSpringTimer[i] == 0) {
+        if (mHotSpringTimer[i] != 0.0f) {
+            mHotSpringTimer[i] = countDown(mHotSpringTimer[i]);
+            if (mHotSpringTimer[i] == 0.0f) {
                 changeWater(i + SLOT_11);
             }
         }

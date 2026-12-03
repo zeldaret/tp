@@ -33,7 +33,7 @@ private:
     /* 0x578 */ u32 mEnemyParams;
     /* 0x57C */ u32* mActorList;
     /* 0x580 */ u8 mActionMode;
-    /* 0x582 */ s16 mKillCheckDelayTimer;
+    /* 0x582 */ f32 mKillCheckDelayTimer;
     /* 0x584 */ u8 mAction;
     /* 0x588 */ u8 unused[12];
 };

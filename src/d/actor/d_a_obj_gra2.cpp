@@ -1167,7 +1167,8 @@ void daObj_GrA_c::setCollisions() {
                 field_0xf50.SetR(mpHIO->m.mWallH + 40.0f);
             }
 
-            if (cLib_calcTimer(&field_0x1fd8) == 0) {
+            field_0x1fd8 = countDown(field_0x1fd8);
+            if (field_0x1fd8 == 0.0f) {
                 field_0xf50.OnCoSetBit();
             } else {
                 field_0xf50.OffCoSetBit();
@@ -1370,18 +1371,18 @@ int daObj_GrA_c::lookat() {
 
 int daObj_GrA_c::hitChk() {
     if (field_0xaa4 != 0) {
-        cLib_calcTimer(&field_0xaa4);
+        field_0xaa4 = countDown(field_0xaa4);
     } else {
         mCcStts.Move();
         if (mMode == 0 && field_0xf50.ChkTgHit() != 0) {
             field_0xab0.entry(field_0xf50.GetTgHitAc());
 
-            if (field_0x1528.field_0xa18 != 0) {
+            if (mPathWaitTimer != 0) {
                 field_0xaa4 = mpHIO->m.field_0x54;
                 def_se_set(&mSound, field_0xf50.GetTgHitObj(), 0x2C, NULL);
                 setProcess(&daObj_GrA_c::rollReturn);
                 health = 0;
-                field_0x1528.field_0xa18 = 0;
+                mPathWaitTimer = 0;
             } else {
                 def_se_set(&mSound, field_0xf50.GetTgHitObj(), 0x2C, NULL);
                 if (health != 0) {
@@ -1484,7 +1485,7 @@ int daObj_GrA_c::talk(void* param_1) {
                 rv = 1;
             }
 
-            iVar3 = field_0xaa0;
+            iVar3 = field_0xaa0 != 0.0f;
             if (ctrlMsgAnm(iVar1, iVar2, this) != 0) {
                 if (iVar2 != -1) {
                     setBaseMotion(l_eventMotionChangeTable[iVar2], mpHIO->m.field_0x0c);
@@ -1538,9 +1539,9 @@ int daObj_GrA_c::ctrlMsgAnm(int& param_1, int& param_2, fopAc_ac_c* param_3) {
         field_0xa9c = -1;
     }
 
-    cLib_calcTimer(&field_0xaa0);
+    field_0xaa0 = countDown(field_0xaa0);
 
-    return field_0xaa0;
+    return field_0xaa0 != 0.0f;
 }
 
 static void* s_sub(void* i_actor, void* i_data) {
@@ -1562,8 +1563,8 @@ bool daObj_GrA_c::checkTagGraSub(fopAc_ac_c* a_this) {
 
 bool daObj_GrA_c::fallAbyssCheck() {
     if (mGroundY == -G_CM3D_F_INF && field_0x1528.isPath()) {
-        field_0x1fc0++;
-        if (field_0x1fc0 == 30) {
+        field_0x1fc0 += DELTA_TIME;
+        if (passedThisTick(field_0x1fc0, 30)) {
             current.pos = field_0x1528.getPntPos(0);
             old.pos = current.pos;
             field_0x1528.setIdx(0);
@@ -1710,7 +1711,7 @@ int daObj_GrA_c::base005(int param_1) {
         setBaseAnm(6, field_0xa94);
     }
 
-    if (mpModelMorf->getFrame() >= 4.5f && mpModelMorf->getFrame() <= 5.5f) {
+    if (mpModelMorf->checkFrame(5.0f)) {
         mSound.startCreatureVoice(Z2SE_GORON_V_TO_STONE, -1);
     }
 
@@ -1763,7 +1764,7 @@ int daObj_GrA_c::base010(int param_1) {
         setBaseAnm(3, field_0xa94);
     }
 
-    if (mpModelMorf->getFrame() == 4.0f || ( mpModelMorf->getFrame() >= 18.5f && mpModelMorf->getFrame() <= 19.5f)) {
+    if (mpModelMorf->checkFrame(4.0f) || mpModelMorf->checkFrame(19.0f)) {
         mSound.startCreatureVoice(Z2SE_GORON_V_PUNCH, -1);
     }
 
@@ -1784,7 +1785,7 @@ int daObj_GrA_c::base013(int param_1) {
 
         field_0x201c = 0;
     } else if (field_0x201c < 10) {
-        field_0x201c++;
+        field_0x201c += DELTA_TIME;
     }
 
     if (field_0x2010 != field_0x842 && field_0x201c < 10) {
@@ -2027,7 +2028,7 @@ int daObj_GrA_c::evtcutTalk(int param_1, int param_2) {
     }
 
     int iVar1, iVar2;
-    int iVar3 = field_0xaa0;
+    int iVar3 = field_0xaa0 != 0.0f;
     if (ctrlMsgAnm(iVar1, iVar2, this) != 0) {
         if (iVar2 != -1) {
             setBaseMotion(l_eventMotionChangeTable[iVar2], mpHIO->m.field_0x0c);

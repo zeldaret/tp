@@ -1337,20 +1337,20 @@ int daNpc_Bans_c::cutAnger(int i_staffId) {
 
         case 3:
             if (mDropWaterTimer != 0 || dComIfGp_getEventManager().getIsAddvance(i_staffId) != 0) {
-                if (cLib_calcTimer(&mDropWaterTimer) == 0) {
+                if ((retailFrame() ? cLib_calcTimer(&mDropWaterTimer) : mDropWaterTimer) == 0) {
                     daPy_getPlayerActorClass()->onWaterDrop();
                     daPy_getPlayerActorClass()->forceKandelaarLightOff();
                 }
             }
 
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
 
         case 4:
             action();
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;
@@ -1700,7 +1700,7 @@ int daNpc_Bans_c::tend(void*) {
                         if (daPy_py_c::checkNowWolf()) {
                             if (field_0x126a) {
                                 mJntAnm.lookNone(0);
-                            } else if (cLib_calcTimer(&mTimer) == 0) {
+                            } else if ((retailFrame() ? cLib_calcTimer(&mTimer) : mTimer) == 0) {
                                 mMotionSeqMngr.setNo(MOT_MASKDOWN, -1.0f, FALSE, 0);
                                 field_0x126a = 1;
                             }

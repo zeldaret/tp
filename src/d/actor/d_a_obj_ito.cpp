@@ -98,7 +98,7 @@ static void cut_line_calc(obj_ito_class* i_this, ito_s* param_2, int param_3) {
     sp104.z = param_2->field_0x250 * (1.0f - param_3 * 0.03f);
 
     for (i = 1; i < 20; i++, pos++, pfVar1++) {
-        sp134.x = param_2->field_0x258 * cM_ssin((int)((XREG_S(0) + 2500) * param_2->field_0x244[param_3]) + i * (XREG_S(1) + 8000));
+        sp134.x = param_2->field_0x258 * cM_ssin((int)((XREG_S(0) + 2500) * (f64)param_2->field_0x244[param_3]) + i * (XREG_S(1) + 8000));
         sp134.z = param_2->field_0x258 * cM_ssin((int)((XREG_S(2) + 2000) * param_2->field_0x244[param_3]) + i * (XREG_S(3) + 7000));
 
         if (bVar1) {
@@ -108,9 +108,9 @@ static void cut_line_calc(obj_ito_class* i_this, ito_s* param_2, int param_3) {
 
         sp128 = sp11c * (21 - i);
         f32 var_f26;
-        f32 var_f31 = pos[0].x - pos[-1].x + (sp134.x + sp128.x + fVar3) * DELTA_TIME;
-        f32 var_f30 = pos[0].z - pos[-1].z + (sp134.z + sp128.z + fVar2) * DELTA_TIME;
-        f32 var_f29 = pos[0].y + (fVar1 + sp128.y) * DELTA_TIME;
+        f32 var_f31 = pos[0].x - pos[-1].x + sp134.x * DELTA_TIME + sp128.x * DELTA_TIME + fVar3 * DELTA_TIME;
+        f32 var_f30 = pos[0].z - pos[-1].z + sp134.z * DELTA_TIME + sp128.z * DELTA_TIME + fVar2 * DELTA_TIME;
+        f32 var_f29 = pos[0].y + fVar1 * DELTA_TIME + sp128.y * DELTA_TIME;
 
         if (var_f29 < *pfVar1) {
             var_f29 = *pfVar1;

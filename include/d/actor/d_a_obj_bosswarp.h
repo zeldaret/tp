@@ -87,6 +87,7 @@ private:
     /* 0x61E */ s16 mWarpCancelEventId;
     /* 0x620 */ cXyz field_0x620;
     /* 0x62C */ bool mScalingUp;
+    f32 mAppearStep;
 };
 
 STATIC_ASSERT(sizeof(daObjBossWarp_c) == 0x630);

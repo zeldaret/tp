@@ -162,7 +162,7 @@ static void e_rdb_wait(e_rdb_class* i_this) {
     case 0:
         anm_init(i_this, e_rdb_class::BCK_RB_WAIT01, 10.0f, 2, 1.0f);
         i_this->mMode = 1;
-        i_this->field_0x6b8[0] = cM_rndF(10.0f) + 20.0f;
+        i_this->field_0x6b8[0] = (s16)(cM_rndF(10.0f) + 20.0f);
         // [[fallthrough]]
     case 1:
         if (i_this->mAnm == e_rdb_class::BCK_RB_STEP) {
@@ -300,7 +300,7 @@ static void e_rdb_attack(e_rdb_class* i_this) {
             i_this->field_0x6c4 = 1;
         }
 
-        if (frame == 68) {
+        if (i_this->mpModelMorf->checkFrame(68.0f)) {
             u8 i_alpha;
             f32 i_ratio;
             _GXColor i_effPrim, i_effEnv;
@@ -538,7 +538,7 @@ static void e_rdb_end(e_rdb_class* i_this) {
         break;
 
     case 1:
-        if (frame == 3) {
+        if (i_this->mpModelMorf->checkFrame(3.0f)) {
             PSMTXCopy(i_this->mpModelMorf->getModel()->getAnmMtx(15), *calc_mtx);
             mtx_to_posAngle(*calc_mtx, &i_this->field_0x684, &i_this->field_0x69c);
             i_this->field_0x680 = 2;
@@ -551,7 +551,7 @@ static void e_rdb_end(e_rdb_class* i_this) {
             i_this->field_0x6a2 = 700;
         }
 
-        if (frame == 141) {
+        if (i_this->mpModelMorf->checkFrame(141.0f)) {
             fopAcM_effSmokeSet1(&i_this->field_0xfd0[0], &i_this->field_0xfd0[1],
                                 &i_this->enemy.eyePos, &i_this->enemy.shape_angle, 2.5f,
                                 &i_this->enemy.tevStr, 1);
@@ -607,7 +607,7 @@ static void e_rdb_end(e_rdb_class* i_this) {
         break;
 
     case 21:
-        if (frame == 12) {
+        if (i_this->mpModelMorf->checkFrame(12.0f)) {
             i_this->field_0x680 = 0;
         }
 
@@ -619,7 +619,7 @@ static void e_rdb_end(e_rdb_class* i_this) {
         break;
 
     case 22:
-        if (frame == 50) {
+        if (i_this->mpModelMorf->checkFrame(50.0f)) {
             i_this->field_0x1104 = 1;
         }
     }
@@ -1052,10 +1052,10 @@ static void action(e_rdb_class* i_this) {
     cLib_addCalcAngleS2(&i_this->field_0x6ca, sVar5, 2, 0x1000);
     cLib_addCalcAngleS2(&i_this->field_0x6cc, sVar6, 2, 0x1000);
     if (i_this->field_0x6ce != 0) {
-        i_this->field_0x6ce--;
-        i_this->field_0x6d0 = i_this->field_0x6ce * cM_ssin(i_this->field_0x6ce * 12000) * 50.0f;
+        i_this->field_0x6ce = countDown(i_this->field_0x6ce);
+        i_this->field_0x6d0 = i_this->field_0x6ce * cM_ssin((s16)(int)(i_this->field_0x6ce * 12000)) * 50.0f;
         i_this->field_0x6d2 = i_this->field_0x6d4 *
-                              (i_this->field_0x6ce * cM_ssin(i_this->field_0x6ce * 5000)) * 600.0f;
+                              (i_this->field_0x6ce * cM_ssin((s16)(int)(i_this->field_0x6ce * 5000))) * 600.0f;
     }
 
     cXyz sp68(1.5f, 1.5f, 1.5f);
@@ -1123,7 +1123,7 @@ static void demo_camera(e_rdb_class* i_this) {
         sp4c.x = a_this->current.pos.x;
         sp4c.z = a_this->current.pos.z;
         sp4c.y = a_this->eyePos.y - 20.0f;
-        if (i_this->field_0x10aa == 0) {
+        if (passedThisTick(i_this->field_0x10aa, 0)) {
             i_this->mDemoCamCenter = sp4c;
             i_this->mDemoCamEye = sp40;
         } else {
@@ -1143,7 +1143,7 @@ static void demo_camera(e_rdb_class* i_this) {
         sp34.y = 50.0f;
         player->setPlayerPosAndAngle(&sp34, i_this->mAngleToPlayer + (u16)-0x8000, 0);
         if (i_this->field_0x10aa >= 170) {
-            if (i_this->field_0x10aa == 170) {
+            if (passedThisTick(i_this->field_0x10aa, 170)) {
                 i_this->mMsgFlow.init(a_this, 0x389, 0, NULL);
             }
 
@@ -1161,11 +1161,11 @@ static void demo_camera(e_rdb_class* i_this) {
         if (i_this->field_0x10aa >= 20) {
             cam_3d_morf(i_this, 0.2f);
             cLib_addCalc2(&i_this->field_0x10f8, 0.03f, 1.0f, 0.003f);
-            if (i_this->field_0x10aa == 60) {
+            if (passedThisTick(i_this->field_0x10aa, 60)) {
                 player->changeDemoMode(23, 1, 2, 0);
             }
 
-            if (i_this->field_0x10aa == 130) {
+            if (passedThisTick(i_this->field_0x10aa, 130)) {
                 sVar1 = 1;
                 i_this->mAction = ACTION_WAIT;
                 i_this->mMode = 10;
@@ -1216,7 +1216,7 @@ static void demo_camera(e_rdb_class* i_this) {
             }
         }
 
-        if (i_this->field_0x10aa == 0) {
+        if (passedThisTick(i_this->field_0x10aa, 0)) {
             i_this->mDemoCamCenter = sp4c;
             i_this->mDemoCamEye = sp40;
         } else {
@@ -1237,7 +1237,7 @@ static void demo_camera(e_rdb_class* i_this) {
         player->setPlayerPosAndAngle(&sp34, i_this->mAngleToPlayer + (u16)-0x8000, 0);
 
         if (i_this->field_0x10aa >= 360) {
-            if (i_this->field_0x10aa == 360) {
+            if (passedThisTick(i_this->field_0x10aa, 360)) {
                 i_this->mMsgFlow.init(a_this, 0x388, 0, NULL);
             }
 
@@ -1280,7 +1280,7 @@ static void demo_camera(e_rdb_class* i_this) {
         break;
 
     case 13:
-        if (i_this->field_0x10aa == 40) {
+        if (passedThisTick(i_this->field_0x10aa, 40)) {
             cXyz sp58(-7080.0f, 50.0f, -6634.0f);
             sp28.x = -10008.0f - sp58.x;
             sp28.z = -2729.0f - sp58.z;
@@ -1304,12 +1304,12 @@ static void demo_camera(e_rdb_class* i_this) {
             }
         }
 
-        if (i_this->field_0x10aa == 50) {
+        if (passedThisTick(i_this->field_0x10aa, 50)) {
             mDoGph_gInf_c::fadeOut(-0.05f, g_blackColor);
         }
 
         if (i_this->field_0x10aa >= 220) {
-            if (i_this->field_0x10aa == 220) {
+            if (passedThisTick(i_this->field_0x10aa, 220)) {
                 i_this->mMsgFlow.init(a_this, 0x388, 0, NULL);
             }
 
@@ -1337,11 +1337,11 @@ static void demo_camera(e_rdb_class* i_this) {
             cLib_addCalc2(&i_this->mDemoCamFovy, 25.0f, 0.05f, 0.5f);
         }
 
-        if (i_this->field_0x10aa == 179) {
+        if (passedThisTick(i_this->field_0x10aa, 179)) {
             player->setPlayerPosAndAngle(&player->current.pos, -0x26AE, 0);
         }
 
-        if (i_this->field_0x10aa == 180) {
+        if (passedThisTick(i_this->field_0x10aa, 180)) {
             sVar1 = 1;
             fopAcM_delete(a_this);
             fopAcM_delete(fopAcM_SearchByName(fpcNm_E_RD_e));
@@ -1377,7 +1377,7 @@ static void demo_camera(e_rdb_class* i_this) {
         cXyz i_center = i_this->mDemoCamCenter;
         cXyz i_eye = i_this->mDemoCamEye;
         camera->mCamera.Set(i_center, i_eye, i_this->mDemoCamFovy, 0);
-        i_this->field_0x10aa++;
+        i_this->field_0x10aa += DELTA_TIME;
         if (i_this->field_0x10aa > 10000) {
             i_this->field_0x10aa = 10000;
         }
@@ -1479,16 +1479,16 @@ static int daE_RDB_Execute(e_rdb_class* i_this) {
 
         for (int i = 0; i < 4; i++) {
             if (i_this->field_0x6b8[i] != 0) {
-                i_this->field_0x6b8[i]--;
+                i_this->field_0x6b8[i] = countDown(i_this->field_0x6b8[i]);
             }
         }
 
         if (i_this->field_0x6c0 != 0) {
-            i_this->field_0x6c0--;
+            i_this->field_0x6c0 = countDown(i_this->field_0x6c0);
         }
 
         if (i_this->field_0x6c2 != 0) {
-            i_this->field_0x6c2--;
+            i_this->field_0x6c2 = countDown(i_this->field_0x6c2);
         }
 
         i_this->enemy.offHeadLockFlg();
@@ -1552,8 +1552,8 @@ static int daE_RDB_Execute(e_rdb_class* i_this) {
             MTXCopy(model->getAnmMtx(15), *calc_mtx);
             i_this->mpAxeModel->setBaseTRMtx(*calc_mtx);
         } else if (i_this->field_0x680 >= 2) {
-            i_this->field_0x684 += i_this->field_0x690;
-            i_this->field_0x690.y -= 5.0f;
+            i_this->field_0x684 += i_this->field_0x690 * DELTA_TIME;
+            i_this->field_0x690.y -= 5.0f * DELTA_TIME;
             if (i_this->field_0x684.y <= 5.0f + KREG_F(11)) {
                 i_this->field_0x684.y = 5.0f + KREG_F(11);
                 if (i_this->field_0x680 == 2) {
@@ -1569,7 +1569,7 @@ static int daE_RDB_Execute(e_rdb_class* i_this) {
                     i_this->field_0x690.z = 0.0f;
                 }
 
-                i_this->field_0x69c.x += i_this->field_0x6a2;
+                i_this->field_0x69c.x += (s16)(i_this->field_0x6a2 * DELTA_TIME);
                 if (i_this->field_0x69c.x >= 0x4000) {
                     if (i_this->field_0x680 == 3) {
                         i_this->field_0x680 = 4;
@@ -1593,8 +1593,8 @@ static int daE_RDB_Execute(e_rdb_class* i_this) {
 
                 cLib_addCalcAngleS2(&i_this->field_0x6a2, 0x800, 1, 0x100);
             } else {
-                i_this->field_0x69c.y += i_this->field_0x6a4;
-                i_this->field_0x69c.x += i_this->field_0x6a2;
+                i_this->field_0x69c.y += (s16)(i_this->field_0x6a4 * DELTA_TIME);
+                i_this->field_0x69c.x += (s16)(i_this->field_0x6a2 * DELTA_TIME);
             }
 
             mDoMtx_stack_c::transS(i_this->field_0x684.x, i_this->field_0x684.y,
@@ -1606,9 +1606,9 @@ static int daE_RDB_Execute(e_rdb_class* i_this) {
 
             s16 sVar1 = 0;
             if (i_this->field_0x6a8 != 0) {
-                sVar1 = i_this->field_0x6a8 * cM_ssin(i_this->field_0x6a8 * (TREG_S(9) + 7000)) *
+                sVar1 = i_this->field_0x6a8 * cM_ssin((s16)(int)(i_this->field_0x6a8 * (TREG_S(9) + 7000))) *
                         (200.0f + TREG_F(5));
-                i_this->field_0x6a8--;
+                i_this->field_0x6a8 = countDown(i_this->field_0x6a8);
             }
 
             mDoMtx_stack_c::YrotM(sVar1);

@@ -186,7 +186,7 @@ void daGlwSph_c::actionMain() {
     }
 
     if (mMoveTimer != 0) {
-        mMoveTimer--;
+        mMoveTimer = countDown(mMoveTimer);
         if (mMoveTimer == 0) {
             mIsNoMoveHome = false;
         }
@@ -254,7 +254,7 @@ void daGlwSph_c::actionGetInit() {
 
 void daGlwSph_c::actionGet() {
     if (field_0x980 > 0) {
-        field_0x980--;
+        field_0x980 = countDown(field_0x980);
         if (field_0x980 == 0) {
             for (int i = 0; i < 2; i++) {
                 JPABaseEmitter* emitterp = dComIfGp_particle_getEmitter(mEmitterIDs[i]);
@@ -278,7 +278,7 @@ void daGlwSph_c::actionMoveInit() {
 
 void daGlwSph_c::actionMove() {
     f32 dist_to_target = cLib_addCalc(&mMoveSpeed, 0.0f, 0.5f, 10.0f, 1.0f);
-    current.pos += mMoveVec * mMoveSpeed;
+    current.pos += mMoveVec * (mMoveSpeed * DELTA_TIME);
 
     if (dist_to_target == 0.0f) {
         mMoveTimer = 10;
@@ -417,12 +417,12 @@ BOOL _GlSph_Mng_c::_chkAllGet_main() {
 
 u16 _GlSph_Mng_c::mSphSe;
 
-s16 _GlSph_Mng_c::mSeClrTmr;
+f32 _GlSph_Mng_c::mSeClrTmr;
 
 void _GlSph_Mng_c::SphSeProc() {
     if (mSeClrTmr > 0) {
-        mSeClrTmr--;
-        OS_REPORT("-------- se timer = %d\n", mSeClrTmr);
+        mSeClrTmr = countDown(mSeClrTmr);
+        OS_REPORT("-------- se timer = %d\n", (int)mSeClrTmr);
 
         if (mSeClrTmr == 0) {
             OS_REPORT("------------ se clr ----------------\n");

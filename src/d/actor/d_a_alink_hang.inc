@@ -2433,7 +2433,9 @@ int daAlink_c::procClimbWait() {
 
             if (mProcID == PROC_CLIMB_WAIT) {
                 if (mProcVar0.field_0x3008 != 0) {
-                    mProcVar0.field_0x3008--;
+                    if (mFrameStep) {
+                        mProcVar0.field_0x3008--;
+                    }
                 } else {
                     daPy_addCalcShort(&mProcNeckX, 0, 3, 0x800, 0x100);
                     daPy_addCalcShort(&field_0x30a2, 0, 3, 0x800, 0x100);

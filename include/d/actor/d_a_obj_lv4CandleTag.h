@@ -55,7 +55,7 @@ public:
     /* 0x586 */ u8 mSwOK;
     /* 0x587 */ u8 mSwNG;
     /* 0x588 */ u8 mSwTotal;
-    /* 0x589 */ u8 mTimer;
+    /* 0x589 */ f32 mTimer;
 };
 
 STATIC_ASSERT(sizeof(dalv4CandleTag_c) == 0x58C);

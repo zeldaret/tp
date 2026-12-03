@@ -193,6 +193,7 @@ Z2EnvSeMgr::Z2EnvSeMgr()
     field_0x58 = 0.0f;
     field_0x5c = 0.0f;
     field_0x39 = 0;
+    mStaticFadeAccum = 0.0f;
     field_0x2e8.setParam(0.1f, 0.007823764f, 0.06f);
     field_0x2f8.setParam(0.2f, 0.007823764f, 0.06f);
     field_0x90.setParam(0.1f, 0.026302524f, 0.005f);
@@ -560,7 +561,7 @@ bool Z2EnvSeMgr::startStaticEnvSe(s8 reverb) {
     field_0x1b8 = 100;
 
     f32 local_90 = reverb / 127.0f;
-    if (field_0x39 != 0) {
+    if (field_0x39 != 0 && retailSteps(mStaticFadeAccum) > 0) {
         field_0x48 += field_0x54;
         field_0x4c += field_0x58;
         field_0x50 += field_0x5c;

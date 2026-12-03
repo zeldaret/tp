@@ -9,6 +9,7 @@
 #include "f_op/f_op_actor.h"
 #include "f_op/f_op_actor_mng.h"
 #include "f_op/f_op_camera_mng.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "JSystem/JKernel/JKRHeap.h"
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
@@ -197,15 +198,16 @@ inline int daYkgr_c::_execute() {
     f32 fVar4 = field_0x5a4 * 0.5f + field_0x5a8 * 0.5f;
     f32 tmp = fVar4 * l_HIO.field_0x18 + (1.0f - fVar4) * l_HIO.field_0x14;
     YkgrCB.setParam(tmp);
+    s32 alphaStep = dtStepS((f32)l_HIO.field_0xc);
     if (m_alpha_flag == 0) {
         if (m_alpha > 0) {
-            if (m_alpha > l_HIO.field_0xc) {
+            if (m_alpha > alphaStep) {
                 // this doesn't feel right but it looks an awful lot
                 // like the cast only exists in Shield+ShieldD
 #if PLATFORM_SHIELD
-                m_alpha -= (u8)l_HIO.field_0xc;
+                m_alpha -= (u8)alphaStep;
 #else
-                m_alpha -= l_HIO.field_0xc;
+                m_alpha -= alphaStep;
 #endif
             } else {
                 m_alpha = 0;
@@ -213,11 +215,11 @@ inline int daYkgr_c::_execute() {
         }
     } else {
         if (m_alpha < 0xff) {
-            if (m_alpha < 0xff - l_HIO.field_0xc) {
+            if (m_alpha < 0xff - alphaStep) {
 #if PLATFORM_SHIELD
-                m_alpha += (u8)l_HIO.field_0xc;
+                m_alpha += (u8)alphaStep;
 #else
-                m_alpha += l_HIO.field_0xc;
+                m_alpha += alphaStep;
 #endif
             } else {
                 m_alpha = 0xff;

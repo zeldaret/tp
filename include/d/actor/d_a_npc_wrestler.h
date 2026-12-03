@@ -145,6 +145,8 @@ public:
     void checkArenaInfo();
     bool checkArenaSub(fopAc_ac_c*);
     void setOnToArena(f32);
+    BOOL checkAnmFrame(f32);
+    BOOL checkPlayerFrame(f32);
     inline bool wait(void*);
     inline bool talk(void*);
     inline bool demo(void*);
@@ -260,14 +262,14 @@ private:
     /* 0xE54 */ f32 field_0xe54;
     /* 0xE58 */ f32 field_0xe58;
     /* 0xE5C */ s16 field_0xe5c;
-    /* 0xE5E */ s16 field_0xe5e;
+    /* 0xE5E */ f32 field_0xe5e;
     /* 0xE60 */ u8 field_0xe60[0xe64 - 0xe60];
     /* 0XE64 */ request_of_phase_process_class mPhase;
     /* 0xE6C */ request_of_phase_process_class mPhase2;
     /* 0xE74 */ int mWrestlerAction;
     /* 0xE78 */ fpc_ProcID field_0xe78;
     /* 0xE7C */ int mItemNo;
-    /* 0xE80 */ int field_0xe80;
+    /* 0xE80 */ f32 field_0xe80;
     /* 0xE84 */ int field_0xe84;
     /* 0xE88 */ int mMsgNo;
     /* 0xE8C */ f32 field_0xe8c;
@@ -280,6 +282,8 @@ private:
     /* 0xE9A */ u8 field_0xe9a;
     /* 0xE9B */ u8 mType;
     /* 0xE9C */ u8 mWrestlerNoDraw;
+    f32 mPrevAnmFrame;
+    f32 mPrevPlayerFrame;
 };
 //STATIC_ASSERT(sizeof(daNpcWrestler_c) == 0xea0);
 

@@ -61,13 +61,13 @@ private:
     /* 0x5B4 */ int mStaffId;
     /* 0x5B8 */ Mtx field_0x5b8;
     /* 0x5E8 */ u8 mType;
-    /* 0x5E9 */ u8 field_0x5e9;
+    /* 0x5E9 */ f32 field_0x5e9;
     /* 0x5EA */ u8 mAction;
     /* 0x5EB */ u8 mToolId;
     /* 0x5EC */ s16 mEvId;
     /* 0x5EE */ s16 field_0x5ee;
     /* 0x5F0 */ s16 field_0x5f0;
-    /* 0x5F2 */ u16 field_0x5f2;
+    /* 0x5F2 */ f32 field_0x5f2;
 };
 
 STATIC_ASSERT(sizeof(daObjSmgDoor_c) == 0x5f4);

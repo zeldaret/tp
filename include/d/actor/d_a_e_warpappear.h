@@ -24,12 +24,12 @@ public:
     /* 0x588 */ u8 field_0x588[0x58c - 0x588];
     /* 0x58C */ u32 portal_app_b;
     /* 0x590 */ u32 portal_app_c;
-    /* 0x594 */ s16 counter;
+    /* 0x594 */ f32 counter;
     /* 0x596 */ s16 action;
     /* 0x598 */ s16 field_0x598;
-    /* 0x59A */ s16 timer[2];
+    /* 0x59A */ f32 timer[2];
     /* 0x59E */ s16 demo_mode;
-    /* 0x5A0 */ s16 demo_timer;
+    /* 0x5A0 */ f32 demo_timer;
     /* 0x5A4 */ cXyz field_0x5a4;
     /* 0x5B0 */ cXyz field_0x5b0;
     /* 0x5BC */ cXyz field_0x5bc;

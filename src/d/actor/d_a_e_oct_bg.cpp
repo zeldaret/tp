@@ -90,18 +90,18 @@ void daE_OctBg_c::setSparkEffect() {
 bool daE_OctBg_c::checkExplode() {
     if (field_0xb90 != 0) {
         setSparkEffect();
-        field_0xb90--;
+        field_0xb90 = countDown(field_0xb90);
         if (field_0xb90 == 0) {
             dBomb_c::createWaterBombExplode(&current.pos);
             fopAcM_delete(this);
             return true;
         }
         if (field_0xb90 < 30) {
-            field_0xb94 += 0x1000;
+            field_0xb94 += (s16)(0x1000 * DELTA_TIME);
         } else if (field_0xb90 < 45) {
-            field_0xb94 += 0x800;
+            field_0xb94 += (s16)(0x800 * DELTA_TIME);
         } else {
-            field_0xb94 += 0x300;
+            field_0xb94 += (s16)(0x300 * DELTA_TIME);
         }
         field_0x5bc.startCreatureSoundLevel(Z2SE_OBJ_BOMB_IGNITION, 0, dComIfGp_getReverb( fopAcM_GetRoomNo(this)));
     }
@@ -109,18 +109,10 @@ bool daE_OctBg_c::checkExplode() {
 }
 
 void daE_OctBg_c::action() {
-    if (field_0xbae != 0) {
-        field_0xbae--;
-    }
-    if (field_0xbb0 != 0) {
-        field_0xbb0--;
-    }
-    if (field_0xbaf != 0) {
-        field_0xbaf--;
-    }
-    if (field_0xbad != 0) {
-        field_0xbad--;
-    }
+    field_0xbae = countDown(field_0xbae);
+    field_0xbb0 = countDown(field_0xbb0);
+    field_0xbaf = countDown(field_0xbaf);
+    field_0xbad = countDown(field_0xbad);
     if (!checkExplode()) {
         damage_check();
         (this->*field_0xb58)();
@@ -261,7 +253,7 @@ void daE_OctBg_c::born_swim() {
         attention_info.flags = 0;
         speedF = 3.0f;
         speed.y = 10.0f;
-        field_0xbae = cM_rndF(18.0f);
+        field_0xbae = (u8)(cM_rndF(18.0f));
         field_0xb70++;
     } else if (field_0xb70 == -1) {
         field_0x8c0.SetTgType(0xd8fbfdff);
@@ -279,7 +271,7 @@ void daE_OctBg_c::born_swim() {
                 setAction(&daE_OctBg_c::swim);
             }
         }
-        field_0xb7c += field_0xb80;
+        field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
     }
 }
 
@@ -295,7 +287,7 @@ void daE_OctBg_c::swim() {
         field_0x660.y = current.pos.y + cM_rndFX(2000.0f);
         field_0x660.x = cM_ssin(field_0xb96) * 500.0f;
         field_0x660.z = cM_scos(field_0xb96) * 500.0f;
-        field_0xbae = cM_rndFX(30.0f) + 100.0f;
+        field_0xbae = (u8)(cM_rndFX(30.0f) + 100.0f);
         attention_info.distances[fopAc_attn_BATTLE_e] = 3;
         field_0xb70++;
     } else if (field_0xb70 == -1) {
@@ -321,7 +313,7 @@ void daE_OctBg_c::swim() {
             cLib_chaseF(&speed.y, cM_ssin(current.angle.x) * -4.0f, 0.2f);
             field_0xb8c = field_0xb96 - current.angle.y;
             cLib_addCalcAngleS(&field_0xb80, 0x1000, 0x20, 0x400, 0x80);
-            field_0xb7c += field_0xb80;
+            field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
             if (unk_bss_7B != 0 &&
                 unk_bss_79 < unk_bss_78 >> 1)
             {
@@ -361,7 +353,7 @@ bool daE_OctBg_c::checkCoreFishAttack() {
 void daE_OctBg_c::chase_core() {
     if (field_0xb70 == 0) {
         setChasePos(field_0x660, cM_rndF(l_HIO.field_0x10));
-        field_0xbaf = cM_rndFX(20.0f) + 100.0f;
+        field_0xbaf = (u8)(cM_rndFX(20.0f) + 100.0f);
         field_0xb70++;
     } else if (field_0xb70 != -1) {
         cXyz acStack_2c;
@@ -396,14 +388,14 @@ void daE_OctBg_c::chase_core() {
                     cLib_addCalcAngleS(&field_0xb80, 0x2400, 0x20, 0x400, 0x80);
                 }
             }
-            field_0xb7c += field_0xb80;
+            field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
             if (checkCoreFishAttack()) {
                 setAction(&daE_OctBg_c::core_fish_attack);
             } else if (dComIfGp_event_runCheck()) {
                 setAction(&daE_OctBg_c::swim);
             } else if (field_0xbaf == 0) {
                 setChasePos(field_0x660, cM_rndF(l_HIO.field_0x10));
-                field_0xbaf = cM_rndFX(20.0f) + 100.0f;
+                field_0xbaf = (u8)(cM_rndFX(20.0f) + 100.0f);
             }
         }
     }
@@ -414,7 +406,7 @@ void daE_OctBg_c::normal_attack() {
     if (field_0xb70 == 0) {
         field_0xb74 = true;
         unk_bss_7A++;
-        field_0xbae = cM_rndFX(20.0f) + 60.0f;
+        field_0xbae = (u8)(cM_rndFX(20.0f) + 60.0f);
         field_0xb70++;
     } else if (field_0xb70 == -1) {
         field_0xb74 = false;
@@ -435,7 +427,7 @@ void daE_OctBg_c::normal_attack() {
         cLib_chaseF(&speed.y, cM_ssin(current.angle.x) * -0.1f, 0.2f);
         field_0xb8c = fopAcM_searchPlayerAngleY(this) - current.angle.y;
         cLib_addCalcAngleS(&field_0xb80, 0x400, 0x20, 0x400, 0x80);
-        field_0xb7c += field_0xb80;
+        field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
         if (field_0xbae == 0) {
             field_0xbae = 120;
             field_0xb70++;
@@ -458,7 +450,7 @@ void daE_OctBg_c::normal_attack() {
                                  0.2f);
         field_0xb8c = fopAcM_searchPlayerAngleY(this) - current.angle.y;
         cLib_addCalcAngleS(&field_0xb80, 0x2400, 0x20, 0x400, 0x80);
-        field_0xb7c = field_0xb7c + field_0xb80;
+        field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
         if (home.pos.absXZ(player->current.pos) >= l_HIO.field_0x08 && player->current.pos.y >= l_HIO.field_0x0c) {
             setAction(&daE_OctBg_c::swim);
         } else {
@@ -473,9 +465,9 @@ void daE_OctBg_c::core_fish_attack() {
     daPy_py_c* player = daPy_getPlayerActorClass();
     if (field_0xb70 == 0) {
         field_0xb74 = true;
-        field_0xbb0 = cM_rndF(50.0f) + 230.0f;
+        field_0xbb0 = (u16)(cM_rndF(50.0f) + 230.0f);
         setChasePos(field_0x660, cM_rndF(800.0f));
-        field_0xbaf = cM_rndFX(20.0f) + 40.0f;
+        field_0xbaf = (u8)(cM_rndFX(20.0f) + 40.0f);
         field_0xb70++;
     } else if (field_0xb70 == -1) {
         field_0xb74 = false;
@@ -496,7 +488,7 @@ void daE_OctBg_c::core_fish_attack() {
         cLib_chaseF(&speedF, 14.0f * cM_scos(current.angle.x), 0.4f);
         cLib_chaseF(&speed.y, -14.0f * cM_ssin(current.angle.x), 0.4f);
         cLib_addCalcAngleS(&field_0xb80, 0x3000, 0x20, 0x400, 0x80);
-        field_0xb7c += field_0xb80;
+        field_0xb7c += (s16)(field_0xb80 * DELTA_TIME);
         if (field_0xbb0 == 0) {
             setAction(&daE_OctBg_c::chase_core);
         } else if (field_0xbaf == 0) {
@@ -508,21 +500,21 @@ void daE_OctBg_c::core_fish_attack() {
                 if (current.pos.y < groundY + 200.0f) {
                     if (cStack_5c.y < groundY + 200.0f) {
                         in_f31 = cM_rndF(50.0f) + 20.0f;
-                        field_0xbaf = cM_rndFX(20.0f) + 40.0f;
+                        field_0xbaf = (u8)(cM_rndFX(20.0f) + 40.0f);
                     } else if (current.pos.abs(cStack_5c) < 400.0f) {
                         in_f31 = cM_rndF(50.0f) + 20.0f;
-                        field_0xbaf = cM_rndFX(20.0f) + 40.0f;
+                        field_0xbaf = (u8)(cM_rndFX(20.0f) + 40.0f);
                     } else {
                         in_f31 = cM_rndF(400.0f) + 80.0f;
-                        field_0xbaf = cM_rndFX(80.0f) + 100.0f;
+                        field_0xbaf = (u8)(cM_rndFX(80.0f) + 100.0f);
                     }
                 }
             } else if (current.pos.abs(cStack_5c) < 400.0f) {
                 in_f31 = cM_rndF(50.0f) + 20.0f;
-                field_0xbaf = cM_rndFX(20.0f) + 40.0f;
+                field_0xbaf = (u8)(cM_rndFX(20.0f) + 40.0f);
             } else {
                 in_f31 = cM_rndF(400.0f) + 80.0f;
-                field_0xbaf = cM_rndFX(80.0f) + 100.0f;
+                field_0xbaf = (u8)(cM_rndFX(80.0f) + 100.0f);
             }
             setChasePos(field_0x660, in_f31);
         }
@@ -606,8 +598,8 @@ void daE_OctBg_c::damage() {
         speed.y = 0.0f;
         field_0xb70++;
     } else if (field_0xb70 != -1) {
-        current.angle.y += field_0xb96;
-        current.angle.x += field_0xb96;
+        current.angle.y += (s16)(field_0xb96 * DELTA_TIME);
+        current.angle.x += (s16)(field_0xb96 * DELTA_TIME);
         if (field_0x6ac.ChkGroundHit()) {
             cLib_chaseAngleS(&field_0xb96, 0, 0x80);
         } else {
@@ -637,8 +629,8 @@ void daE_OctBg_c::bomb_wait() {
     } else if (field_0xb70 != -1) {
         if (field_0xb70 == 1) {
             field_0xb90 = 120;
-            current.angle.y += field_0xb96;
-            current.angle.x += field_0xb96;
+            current.angle.y += (s16)(field_0xb96 * DELTA_TIME);
+            current.angle.x += (s16)(field_0xb96 * DELTA_TIME);
             if (field_0x6ac.ChkGroundHit()) {
                 field_0xb70++;
                 speed.y = 1.0f;
@@ -651,7 +643,7 @@ void daE_OctBg_c::bomb_wait() {
             }
             cLib_chaseF(&speedF, 0.0f, 0.2f);
         } else if (field_0xb70 == 2) {
-            current.angle.y += field_0xb96;
+            current.angle.y += (s16)(field_0xb96 * DELTA_TIME);
             if (field_0x6ac.ChkGroundHit()) {
                 if (field_0xbae != 0) {
                     cLib_chaseAngleS(&current.angle.x, -0x8000, 0x80);

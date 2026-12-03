@@ -854,6 +854,7 @@ void daNpcCoach_c::calcYeliaMotion() {
 }
 
 int daNpcCoach_c::execute() {
+    mRetailFrame = retailSteps(mRetailFrameTime) > 0;
     calcHorseMotion();
     calcHarnessMotion();
     calcCoachMotion();
@@ -895,7 +896,7 @@ int daNpcCoach_c::execute() {
                               fVar2 * fVar1, 2, attr().field_0x89);
 
         if (field_0x24c8 < 1.0f) {
-            field_0x24c8 += 0.0022222223f;
+            field_0x24c8 += 0.0022222223f * DELTA_TIME;
         } else {
             field_0x24c8 = 1.0f;
         }
@@ -908,7 +909,7 @@ int daNpcCoach_c::execute() {
 
 void daNpcCoach_c::checkCoachDamage() {
     if (field_0x24c0 > 0) {
-        if (!dComIfGp_event_runCheck() && getRailID() != 8) {
+        if (mRetailFrame && !dComIfGp_event_runCheck() && getRailID() != 8) {
             mTotalDmgRecv += attr().damage_reduction;
 
             if (mTotalDmgRecv > attr().damage_durability) {
@@ -1012,49 +1013,54 @@ void daNpcCoach_c::reinsExecute() {
                 sp30 = telmaB_p->getHandPos2(i);
             }
 
-            cXyz* sp_0x34 = reins->field_0x0.getPos(i);
-            cXyz* sp_0x30 = &reins->field_0x78[i][0];
-            cXyz* sp_0x2c = &reins->field_0xf0[i][0];
-            cXyz sp54;
-            *sp_0x34 = sp24;
-            ++sp_0x34;
+            if (mRetailFrame) {
+                cXyz* sp_0x34 = reins->field_0x0.getPos(i);
+                cXyz* sp_0x30 = &reins->field_0x78[i][0];
+                cXyz* sp_0x2c = &reins->field_0xf0[i][0];
+                cXyz sp54;
+                *sp_0x34 = sp24;
+                ++sp_0x34;
 
-            for (int j = 1; j < 6; j++, sp_0x34++, sp_0x30++, sp_0x2c++) {
-                sp3c = *sp_0x34 - sp48;
-                sp3c.normalizeZP();
-                sp3c *= attr().field_0x5c;
-                sp3c.y = 0.0f;
-                sp54 = *sp_0x34 - *(sp_0x34 - 1);
-                sp54.y += gravity;
-                sp54 += *sp_0x2c + sp3c;
-                sp54.normalizeZP();
-                *sp_0x34 = *(sp_0x34 - 1) + (sp54 * reins->field_0x168);
+                for (int j = 1; j < 6; j++, sp_0x34++, sp_0x30++, sp_0x2c++) {
+                    sp3c = *sp_0x34 - sp48;
+                    sp3c.normalizeZP();
+                    sp3c *= attr().field_0x5c;
+                    sp3c.y = 0.0f;
+                    sp54 = *sp_0x34 - *(sp_0x34 - 1);
+                    sp54.y += gravity;
+                    sp54 += *sp_0x2c + sp3c;
+                    sp54.normalizeZP();
+                    *sp_0x34 = *(sp_0x34 - 1) + (sp54 * reins->field_0x168);
+                }
+
+                *sp_0x34 = sp30;
+                sp_0x34 = reins->field_0x0.getPos(i) + 5;
+                sp_0x2c = &reins->field_0xf0[i][4];
+
+                for (int j = 5; j > 0; j--, sp_0x34--, sp_0x2c--) {
+                    sp3c = *sp_0x34 - sp48;
+                    sp3c.normalizeZP();
+                    sp3c *= attr().field_0x5c;
+                    sp3c.y = 0.0f;
+                    sp54 = *sp_0x34 - *(sp_0x34 + 1);
+                    sp54.y += gravity;
+                    sp54 += *sp_0x2c + sp3c;
+                    sp54.normalizeZP();
+                    *sp_0x34 = *(sp_0x34 + 1) + (sp54 * reins->field_0x168);
+                }
+
+                sp_0x34 = reins->field_0x0.getPos(i);
+                sp_0x30 = &reins->field_0x78[i][0];
+                sp_0x2c = &reins->field_0xf0[i][0];
+
+                for (int j = 1; j < 6; j++, sp_0x34++, sp_0x30++, sp_0x2c++) {
+                    *sp_0x2c = (*sp_0x34 - *sp_0x30) * attr().field_0x58;
+                    *sp_0x30 = *sp_0x34;
+                }
             }
 
-            *sp_0x34 = sp30;
-            sp_0x34 = reins->field_0x0.getPos(i) + 5;
-            sp_0x2c = &reins->field_0xf0[i][4];
-
-            for (int j = 5; j > 0; j--, sp_0x34--, sp_0x2c--) {
-                sp3c = *sp_0x34 - sp48;
-                sp3c.normalizeZP();
-                sp3c *= attr().field_0x5c;
-                sp3c.y = 0.0f;
-                sp54 = *sp_0x34 - *(sp_0x34 + 1);
-                sp54.y += gravity;
-                sp54 += *sp_0x2c + sp3c;
-                sp54.normalizeZP();
-                *sp_0x34 = *(sp_0x34 + 1) + (sp54 * reins->field_0x168);
-            }
-
-            sp_0x34 = reins->field_0x0.getPos(i);
-            sp_0x30 = &reins->field_0x78[i][0];
-            sp_0x2c = &reins->field_0xf0[i][0];
-
-            for (int j = 1; j < 6; j++, sp_0x34++, sp_0x30++, sp_0x2c++) {
-                *sp_0x2c = (*sp_0x34 - *sp_0x30) * attr().field_0x58;
-                *sp_0x30 = *sp_0x34;
-            }
+            *reins->field_0x0.getPos(i) = sp24;
+            reins->field_0x0.getPos(i)[6] = sp30;
         }
 
         cXyz* sp_0x18 = reins->field_0x3c.getPos(0);
@@ -1287,13 +1293,13 @@ void daNpcCoach_c::calcCoachMotion() {
     cXyz sp44 = mChCoach.field_0x5e0 - mChCoach.field_0x5ec;
     mChCoach.field_0x5ec = mChCoach.field_0x5e0;
     mChCoach.field_0x7a0 = mChCoach.field_0x79a;
-    mChCoach.field_0x5c8.y += gravity;
+    mChCoach.field_0x5c8.y += gravity * DELTA_TIME;
 
     if (mChCoach.field_0x5c8.y < mChCoach.field_0x784) {
         mChCoach.field_0x5c8.y = mChCoach.field_0x784;
     }
 
-    mChCoach.field_0x5e0.y += mChCoach.field_0x5c8.y;
+    mChCoach.field_0x5e0.y += mChCoach.field_0x5c8.y * DELTA_TIME;
     mChCoach.field_0x5c8.x = sp44.x;
     mChCoach.field_0x5c8.z = sp44.z;
 
@@ -1360,14 +1366,16 @@ void daNpcCoach_c::calcCoachMotion() {
         mChCoach.field_0x788 = attr().shake_dist + cM_rndF(attr().shake_dist);
     }
 
-    calcSpringF(&mChCoach.mCoachTrans, 0.0f, &mChCoach.field_0x790);
-    calcSpringS(&mChCoach.mCoachRot, 0, &mChCoach.field_0x794);
+    if (mRetailFrame) {
+        calcSpringF(&mChCoach.mCoachTrans, 0.0f, &mChCoach.field_0x790);
+        calcSpringS(&mChCoach.mCoachRot, 0, &mChCoach.field_0x794);
+    }
     setCoachMtx();
     mChCoach.mSound.framework(0, 0);
     calcRearWheelRotate();
 
     if (attention_info.flags != 0) {
-        if (mChCoach.field_0x77c > 0) {
+        if (mChCoach.field_0x77c > 0 && mRetailFrame) {
             mChCoach.field_0x77c--;
         }
 
@@ -1420,13 +1428,13 @@ void daNpcCoach_c::calcHarnessMotion() {
     cXyz sp1c = mChHarness.field_0x6e0 - mChHarness.field_0x6ec;
     mChHarness.field_0x6ec = mChHarness.field_0x6e0;
     mChHarness.field_0x706 = mChHarness.field_0x700;
-    mChHarness.field_0x6d4.y += gravity;
+    mChHarness.field_0x6d4.y += gravity * DELTA_TIME;
 
     if (mChHarness.field_0x6d4.y < mChHarness.field_0x6fc) {
         mChHarness.field_0x6d4.y = mChHarness.field_0x6fc;
     }
 
-    mChHarness.field_0x6e0.y += mChHarness.field_0x6d4.y;
+    mChHarness.field_0x6e0.y += mChHarness.field_0x6d4.y * DELTA_TIME;
     mChHarness.field_0x6d4.x = sp1c.x;
     mChHarness.field_0x6d4.z = sp1c.z;
 
@@ -1526,7 +1534,7 @@ f32 daNpcCoach_c::calcMaxSpeed() {
     }
 
     if (field_0x2550 > 0) {
-        if (--field_0x2550 >= 0) {
+        if (!mRetailFrame || --field_0x2550 >= 0) {
             return attr().deceleration_speed;
         }
     }
@@ -1618,12 +1626,14 @@ void daNpcCoach_c::setHorseAnm(int i_index) {
         f32 frame = mChHorse.mpModelMorf->getFrame();
         f32 playSpeed = mChHorse.mpModelMorf->getPlaySpeed();
         mChHorse.mpModelMorf->setAnm(anm, anm_2, 0.0f, 2, 8.0f, 1.0f, 0.0f, -1.0f);
-        mChHorse.mpModelMorf->setFrame(frame + playSpeed);
+        mChHorse.mpModelMorf->setFrame(frame + playSpeed * DELTA_TIME);
     }
 }
 
 void daNpcCoach_c::eyeWink() {
-    mChHorse.field_0x790--;
+    if (mRetailFrame) {
+        mChHorse.field_0x790--;
+    }
 
     if (mChHorse.field_0x790 < 0) {
         mChHorse.mpBtpAnm->init(mChHorse.mpModelMorf->getModel()->getModelData(), (J3DAnmTexPattern*)dComIfG_getObjectRes(l_arcName, BTP_HU_EYE),
@@ -1802,7 +1812,7 @@ bool daNpcChPath_c::checkPoint(cXyz* param_1, f32 param_2) {
     f32 fVar1 = param_1->absXZ(dPath_GetPnt(mpPath, mPntIndex)->m_position);
 
     if (field_0x4 != NULL) {
-        field_0x8 -= param_2;
+        field_0x8 -= param_2 * DELTA_TIME;
     }
 
     if ((fVar1 < param_2 || fVar1 < 10.0f) || field_0x8 <= 0.0f) {
@@ -2030,6 +2040,8 @@ void daNpcCoach_c::create_init() {
 
     fopAcM_setStageLayer(this);
     fopAcM_setCullSizeBox(this, -180.0f, 0.0f, -750.0f, 180.0f, 450.0f, 200.0f);
+    mRetailFrameTime = 0.0f;
+    mRetailFrame = false;
     attention_info.flags = 0;
     attention_info.distances[fopAc_attn_LOCK_e] = 72;
     attention_info.distances[fopAc_attn_CHECK_e] = 34;

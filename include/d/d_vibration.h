@@ -74,6 +74,7 @@ public:
     };
 
     int Run();
+    void runFrame();
     bool StartShock(int i_vibmode, int i_flags, cXyz i_pos);
     bool StartQuake(const u8* i_pattern, int i_rounds, int i_flags, cXyz i_pos);
     bool StartQuake(int i_vibmode, int i_flags, cXyz i_pos);
@@ -128,6 +129,7 @@ private:
     } /* 0x50 */ mMotor;
     /* 0x88 */ s32 mFrame;
     /* 0x8C */ s32 mMode;
+    f32 mStepTime;
 };  // Size: 0x90
 
 extern const char* shock_names[VIBMODE_S_MAX];

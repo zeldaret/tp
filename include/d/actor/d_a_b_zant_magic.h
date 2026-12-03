@@ -28,7 +28,7 @@ private:
     /* 0x5AC */ Mtx field_0x5ac;
     /* 0x5DC */ cXyz field_0x5dc;
     /* 0x5E8 */ f32 field_0x5e8;
-    /* 0x5EC */ int mAliveTimer;
+    /* 0x5EC */ f32 mAliveTimer;
     /* 0x5F0 */ u8 mPrm;
     /* 0x5F1 */ u8 mMode;
     /* 0x5F4 */ dBgS_AcchCir mAcchCir;

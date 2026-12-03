@@ -313,7 +313,8 @@ void daNpc_Kn_c::playAllAnm() {
                 }
             }
 
-            if (cLib_calcTimer(&mBtpPauseTimer)) {
+            mBtpPauseTimer = countDown(mBtpPauseTimer);
+            if (mBtpPauseTimer != 0.0f) {
                 mBtpAnm.setPlaySpeed(0.0f);
             }
 
@@ -532,10 +533,10 @@ int daNpc_Kn_c::ctrlMsgAnm(int* o_faceAnmAttr_p, int* o_anmAttr_p, fopAc_ac_c* i
     }
 
     if (param_3 == 0) {
-        cLib_calcTimer(&field_0xddc);
+        field_0xddc = countDown(field_0xddc);
     }
 
-    return field_0xddc;
+    return ceilf(field_0xddc);
 }
 
 int daNpc_Kn_c::ctrlJoint(J3DJoint* i_joint, J3DModel* i_model) {
@@ -624,7 +625,7 @@ int daNpc_Kn_c::evtProc() {
             ret = evtCutProc();
         }
 
-        int temp_r28 = field_0xddc;
+        int temp_r28 = ceilf(field_0xddc);
         int face_motion, motion;
         if (ctrlMsgAnm(&face_motion, &motion, this, field_0xe34)) {
             if (field_0xe2d != 0) {
@@ -1034,7 +1035,7 @@ BOOL daNpc_Kn_c::turn(s16 i_angle, int i_count, int i_direction) {
     }
 
     int offset = angle_diff * cM_ssin((s16)mTurnAmount);
-    ANGLE_ADD(mTurnAmount, 16384.0f / mTurnCount);
+    ANGLE_ADD(mTurnAmount, 16384.0f / mTurnCount * DELTA_TIME);
 
     if ((u16)mTurnAmount < 0x4000) {
         mCurAngle.y = mStartAngle + offset;
@@ -1174,9 +1175,7 @@ void daNpc_Kn_c::setHitodamaPrtcl() {
 }
 
 void daNpc_Kn_c::decTmr() {
-    if (mTimer != 0) {
-        mTimer--;
-    }
+    mTimer = countDown(mTimer);
 }
 
 #if DEBUG

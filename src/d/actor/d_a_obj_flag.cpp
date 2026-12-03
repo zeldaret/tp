@@ -106,7 +106,7 @@ void daObjFlag_c::calcJointAngle() {
     } else {
         param_0->mJoint1.z = (attr().field_0x0e * cM_ssin((s16)param_0->mRv));
     }
-    param_0->mRv = wrapAngle(param_0->mRv + param_1 * attr().field_0x30 * DELTA_TIME);
+    param_0->mRv = wrapAngle(param_0->mRv + (s16)(param_1 * attr().field_0x30) * DELTA_TIME);
 }
 
 void daObjFlag_c::calcAngleSwingX(FlagJoint_c* param_0, f32 param_1) {

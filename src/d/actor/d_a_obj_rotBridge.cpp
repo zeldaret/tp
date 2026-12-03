@@ -6,6 +6,7 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 
 #include "d/actor/d_a_obj_rotBridge.h"
+#include "delta_time.h"
 
 static char* l_resNameIdx[3] = {
     "P_Mbridge",
@@ -198,7 +199,7 @@ void daRotBridge_c::moveBridge() {
             setBaseMtx();
             mBridgeAngle ^= 1;
         } else {
-            if (mBck.getFrame() == mBck.getEndFrame() - 10.0f) {
+            if (passedThisTick(mBck.getFrame(), mBck.getEndFrame() - 10.0f)) {
                 fopAcM_seStart(this, Z2SE_OBJ_ROLLBRG_MOVEEND, 0);
             }
 

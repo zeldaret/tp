@@ -43,7 +43,7 @@ static void df_fly(npc_df_class* i_this, df_s* df_p) {
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
     cXyz sp40, sp4c;
 
-    if ((df_p->field_0x6c + df_p->field_0x77 & 15) == 0) {
+    if (crossedEvery(df_p->field_0x6c + df_p->field_0x77, 16.0f)) {
         sp40.set(df_p->field_0x8.x, df_p->field_0x8.y + 100.0f, df_p->field_0x8.z);
         gc_work.SetPos(&sp40);
         sp4c.y = dComIfG_Bgsp().GroundCross(&gc_work);
@@ -119,7 +119,7 @@ static void df_fly(npc_df_class* i_this, df_s* df_p) {
     cMtx_YrotS(*calc_mtx, df_p->field_0x44.y);
     cMtx_XrotM(*calc_mtx, df_p->field_0x44.x);
     MtxPosition(&sp40, &sp4c);
-    df_p->field_0x8 += sp4c;
+    df_p->field_0x8 += sp4c * DELTA_TIME;
 
     if (df_p->field_0x8.y < df_p->field_0x68 + 20.0f) {
         df_p->field_0x8.y = df_p->field_0x68 + 20.0f;
@@ -145,7 +145,7 @@ static void df_fly(npc_df_class* i_this, df_s* df_p) {
         }
     }
 
-    df_p->field_0x5c = YREG_F(6) + 0.2f + ((df_p->field_0x6c & 1) - 0.5f) * (YREG_F(7) + 0.2f);
+    df_p->field_0x5c = YREG_F(6) + 0.2f + (((int)df_p->field_0x6c & 1) - 0.5f) * (YREG_F(7) + 0.2f);
 }
 
 static void df_rod(npc_df_class* i_this, df_s* df_p) {
@@ -255,7 +255,7 @@ static void df_rod(npc_df_class* i_this, df_s* df_p) {
                     henna_p->field_0x7b8 = 10;
                 }
             } else {
-                df_p->field_0x5c = YREG_F(6) + 0.2f + ((df_p->field_0x6c & 1) - 0.5f) * (YREG_F(7) + 0.2f);
+                df_p->field_0x5c = YREG_F(6) + 0.2f + (((int)df_p->field_0x6c & 1) - 0.5f) * (YREG_F(7) + 0.2f);
             }
         }
     }
@@ -269,9 +269,7 @@ static void df_control(npc_df_class* i_this) {
     for (int i = 0; i < i_this->mDragonflyCount; i++, df_p++) {
         if (df_p->field_0x74 != 0) {
             for (int j = 0; j < 3; j++) {
-                if (df_p->field_0x78[j] != 0) {
-                    df_p->field_0x78[j]--;
-                }
+                df_p->field_0x78[j] = countDown(df_p->field_0x78[j]);
             }
 
             if (df_p->field_0x74 == 1) {
@@ -281,15 +279,18 @@ static void df_control(npc_df_class* i_this) {
                 df_rod(i_this, df_p);
             }
 
-            df_p->field_0x6c++;
+            df_p->field_0x6c += DELTA_TIME;
+            if (df_p->field_0x6c >= 32768.0f) {
+                df_p->field_0x6c -= 65536.0f;
+            }
             mDoMtx_stack_c::transS(df_p->field_0x8.x + df_p->field_0x2c.x, df_p->field_0x8.y + df_p->field_0x2c.y, df_p->field_0x8.z + df_p->field_0x2c.z);
             mDoMtx_stack_c::YrotM(df_p->field_0x44.y);
             mDoMtx_stack_c::XrotM(df_p->field_0x70);
             mDoMtx_stack_c::scaleM(df_p->field_0x58, df_p->field_0x58, df_p->field_0x58);
 
             if (df_p->field_0x72 != 0) {
-                mDoMtx_stack_c::ZrotM((nREG_F(1) + 400.0f) * (df_p->field_0x72 * cM_ssin(df_p->field_0x72 * 0x2300)));
-                df_p->field_0x72--;
+                mDoMtx_stack_c::ZrotM((nREG_F(1) + 400.0f) * (df_p->field_0x72 * cM_ssin((s16)(int)(df_p->field_0x72 * 0x2300))));
+                df_p->field_0x72 = countDown(df_p->field_0x72);
             }
 
             df_p->mpModels[0]->setBaseTRMtx(mDoMtx_stack_c::get());

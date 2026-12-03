@@ -2,6 +2,7 @@
 
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/frames/vdt.hpp"
 #include "cr/core/render/render.hpp"
 #include "cr/core/service_locator.hpp"
 #include "cr/interp/interp.hpp"
@@ -59,8 +60,15 @@ void applyRenderScale(float) {
     rfRendererSetRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
 }
 
-void applyFrameInterpolation(float) {
+void applySimRate(float) {
+    const bool interpolate = Config::display.frame_interpolation.value;
+    cr::vdt::requestSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
+    cr::vdt::setEnabled(interpolate);
+}
+
+void applyFrameInterpolation(float value) {
     cr::interp::setEnabled(Config::display.frame_interpolation.value);
+    applySimRate(value);
 }
 
 void applyShadowQuality(float) {
@@ -176,7 +184,8 @@ const std::vector<MenuItem>& rootItems() {
                     .type = OptionType::Cycle,
                     .choices = {"30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS", "Unlimited"},
                     .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
-                    .valuePtr = &Config::display.fps_limit.value}},
+                    .valuePtr = &Config::display.fps_limit.value,
+                    .onChange = applySimRate}},
                 MenuOption{{
                     .label = "VSync",
                     .description = "Sync frames to the display refresh rate",

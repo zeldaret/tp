@@ -242,7 +242,7 @@ int daObjLife_c::actionWait() {
             fopAcM_SetSpeedF(this, 0.0f);
         } else if (speed.y < 0.0f) {
             f32 var_f31 = 3.5f;
-            s16 var_r28 = (s16)(int)(mCounter * 1100.0f);
+            s16 var_r28 = (s16)(int)((f64)mCounter * 1100);
             fopAcM_SetSpeedF(this, cM_ssin(var_r28) * var_f31);
         }
 

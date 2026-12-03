@@ -134,8 +134,8 @@ void daKekaiTrap_c::init_modeMoveUp() {
 }
 
 void daKekaiTrap_c::modeMoveUp() {
-    if (mTimer != 0) {
-        mTimer--;
+    if (mTimer != 0.0f) {
+        mTimer = countDown(mTimer);
         return;
     }
 
@@ -156,8 +156,8 @@ void daKekaiTrap_c::init_modeMoveDown() {
 }
 
 void daKekaiTrap_c::modeMoveDown() {
-    if (mTimer != 0) {
-        mTimer--;
+    if (mTimer != 0.0f) {
+        mTimer = countDown(mTimer);
         return;
     }
 

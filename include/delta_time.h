@@ -33,6 +33,55 @@ inline bool crossedEvery(float counter, float interval) {
     return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
 }
 
+inline int retailSteps(float &accum, float amount = DELTA_TIME) {
+    accum += amount;
+    int steps = 0;
+    while (accum >= 1.0f) {
+        accum -= 1.0f;
+        steps++;
+    }
+    return steps;
+}
+
+inline bool tickDown(float &timer) {
+    if (timer <= 0.0f) {
+        return false;
+    }
+    timer = countDown(timer);
+    return timer == 0.0f;
+}
+
+inline float dtEase(float k) {
+    if (DELTA_TIME == 1.0f) {
+        return k;
+    }
+    if (k >= 1.0f) {
+        return 1.0f;
+    }
+    if (k <= 0.0f) {
+        return 0.0f;
+    }
+    return 1.0f - powf(1.0f - k, DELTA_TIME);
+}
+
+inline float tickChance(float chance) {
+    return dtEase(chance);
+}
+
+inline float dtDecay(float k) {
+    if (DELTA_TIME == 1.0f) {
+        return k;
+    }
+    return powf(k, DELTA_TIME);
+}
+
+inline float dampedForceScale(float rate) {
+    if (rate == 1.0f) {
+        return DELTA_TIME * DELTA_TIME;
+    }
+    return DELTA_TIME * (1.0f - powf(rate, DELTA_TIME)) / (1.0f - rate);
+}
+
 inline float wrapAngle(float angle) {
     if (angle >= 32768.0f) {
         angle -= 65536.0f;

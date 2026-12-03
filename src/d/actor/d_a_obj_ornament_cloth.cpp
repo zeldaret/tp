@@ -113,7 +113,7 @@ void daObjOnCloth_c::setNormalClothPos() {
         sp58 = *pos - clothJoints_p->field_0x0;
         sp58.y += gravity * DELTA_TIME;
 
-        if (cM_rnd() < 0.6f && cM_rnd() < 0.1f * DELTA_TIME) {
+        if (cM_rnd() < 0.6f && cM_rnd() < tickChance(0.1f)) {
             clothJoints_p->field_0x18 += clothJoints_p->field_0x24 * fVar1;
         }
 

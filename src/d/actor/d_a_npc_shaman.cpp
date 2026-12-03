@@ -985,7 +985,7 @@ int daNpc_Sha_c::cutPerformAugury(int i_staffId) {
         case 7:
             mJntAnm.lookNone(0);
 
-            if (cLib_calcTimer(&mEventTimer) == 0) {
+            if ((retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer) == 0) {
                 rv = 1;
             }
             break;

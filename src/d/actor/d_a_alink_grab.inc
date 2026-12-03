@@ -843,7 +843,9 @@ int daAlink_c::procGrabMiss() {
         checkNextAction(0);
     } else if (checkAnmEnd(&mUnderFrameCtrl[0])) {
         if (mProcVar0.field_0x3008 > 0) {
-            mProcVar0.field_0x3008--;
+            if (mFrameStep) {
+                mProcVar0.field_0x3008--;
+            }
         } else {
             procGrabStandInit();
         }
@@ -2321,7 +2323,7 @@ int daAlink_c::procGoatCatch() {
 
                 return procWaitInit();
             }
-        } else {
+        } else if (mFrameStep) {
             mProcVar1.field_0x300a--;
             if (mProcVar1.field_0x300a == 0) {
                 onEndResetFlg0(ERFLG0_UNK_8000000);

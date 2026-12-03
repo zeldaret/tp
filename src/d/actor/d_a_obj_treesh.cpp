@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_obj_treesh.h"
 #include "d/d_com_inf_game.h"
+#include "SSystem/SComponent/c_counter.h"
 
 static char* l_arcName = "M_TreeSh";
 
@@ -103,14 +104,14 @@ int daTreeSh_c::create1st() {
 int daTreeSh_c::Execute(Mtx** param_0) {
     for (int i = 0; i < 2; i++) {
         if (mShakeTimer[i] == 0) {
-            mShakeTimer[i] = cM_rndF(30.0f) + 15.0f;
+            mShakeTimer[i] = (s16)(cM_rndF(30.0f) + 15.0f);
             field_0x5b8[i] = cM_rndFX(0.3f) + 1.0f;
             field_0x5c4[i] = field_0x5b8[i] * (l_HIO.shake_speed * (dKyw_get_wind_pow() + 0.2f));
         } else {
-            mShakeTimer[i]--;
+            mShakeTimer[i] = countDown(mShakeTimer[i]);
         }
 
-        field_0x5c0[i] += field_0x5c4[i];
+        field_0x5c0[i] += dtStepS(field_0x5c4[i]);
     }
 
     mRot[0].y = l_HIO.shake_strength * cM_ssin(field_0x5c0[0]);

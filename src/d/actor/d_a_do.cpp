@@ -2135,8 +2135,8 @@ static void action(do_class* i_this) {
     if (i_this->mShakeSpeed >= 0.025f) {
         if (l_HIO.mWaterHuntAnimType != 0) {
             f32 fvar17 = i_this->mShakeSpeed * 3000.0f;
-            i_this->mHeadAngle.y = fvar17 * cM_ssin((int)(i_this->mCounter * 22000)) * 0.5f;
-            i_this->mHeadAngle.z = fvar17 * cM_ssin((int)(i_this->mCounter * 25000));
+            i_this->mHeadAngle.y = fvar17 * cM_ssin((int)(i_this->mCounter * 22000.0)) * 0.5f;
+            i_this->mHeadAngle.z = fvar17 * cM_ssin((int)(i_this->mCounter * 25000.0));
         } else {
             i_this->mHeadAngle.z = 0;
             i_this->mHeadAngle.y = 0;

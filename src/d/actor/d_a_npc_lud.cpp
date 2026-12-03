@@ -679,8 +679,10 @@ void daNpc_Lud_c::action() {
         }
     }
 
-    cLib_calcTimer(&field_0xfc8);
-    cLib_calcTimer(&field_0xfcc);
+    if (retailFrame()) {
+        cLib_calcTimer(&field_0xfc8);
+        cLib_calcTimer(&field_0xfcc);
+    }
 }
 
 void daNpc_Lud_c::beforeMove() {
@@ -1026,7 +1028,7 @@ int daNpc_Lud_c::cutConversationInHotel(int param_0) {
         break;
     case 2:
         if (mEventTimer) {
-            if (!cLib_calcTimer(&mEventTimer)) {
+            if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
                 mFaceMotionSeqMngr.setNo(FACE_MOT_UNK_12, 0.0f, 0, 0);
                 mMotionSeqMngr.setNo(MOT_UNK_13, 0.0f, 0, 0);
                 mSound.startCreatureVoice(JAISoundID(Z2SE_LUD_V_SHIKARARE), -1);
@@ -1092,7 +1094,7 @@ int daNpc_Lud_c::cutConversationAboutDeathMt(int param_0) {
         rv = 1;
         break;
     case 3:
-        if (!cLib_calcTimer(&field_0xfc8)) {
+        if (!(retailFrame() ? cLib_calcTimer(&field_0xfc8) : field_0xfc8)) {
             rv = 1;
         }
         break;
@@ -1409,16 +1411,20 @@ int daNpc_Lud_c::nurse(void* param_0) {
         }
         if (mType == TYPE_6) {
             if (field_0xfc8 != 0) {
-                cLib_calcTimer(&field_0xfc8);
-                cLib_calcTimer(&field_0xfcc);
+                if (retailFrame()) {
+                    cLib_calcTimer(&field_0xfc8);
+                    cLib_calcTimer(&field_0xfcc);
+                }
                 if (field_0xfc8 == 0) {
                     mFaceMotionSeqMngr.setNo(FACE_MOT_UNK_3, -1.0f, 0, 0);
                     mMotionSeqMngr.setNo(MOT_UNK_2, -1.0f, 0, 0);
                     field_0xfcc = 92;
                 }
             } else if (field_0xfcc != 0) {
-                cLib_calcTimer(&field_0xfc8);
-                cLib_calcTimer(&field_0xfcc);
+                if (retailFrame()) {
+                    cLib_calcTimer(&field_0xfc8);
+                    cLib_calcTimer(&field_0xfcc);
+                }
                 if (field_0xfcc == 0) {
                     mFaceMotionSeqMngr.setNo(FACE_MOT_UNK_4, -1.0f, 0, 0);
                     mMotionSeqMngr.setNo(MOT_UNK_6, -1.0f, 0, 0);

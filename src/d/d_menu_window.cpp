@@ -1572,8 +1572,8 @@ int dMw_c::_create() {
 }
 
 int dMw_c::_execute() {
-    if (field_0x151 != 0) {
-        field_0x151--;
+    if (field_0x151 != 0.0f) {
+        field_0x151 = countDown(field_0x151);
     }
 
     JKRHeap* prev_heap = mDoExt_setCurrentHeap(mpHeap);
@@ -1587,8 +1587,8 @@ int dMw_c::_execute() {
 
     if (dComIfGp_event_runCheck()) {
         field_0x148 = 5;
-    } else if (field_0x148 > 0) {
-        field_0x148--;
+    } else if (field_0x148 > 0.0f) {
+        field_0x148 = countDown(field_0x148);
     } else {
         field_0x148 = 0;
     }

@@ -119,7 +119,7 @@ int dkWmark_c::execute() {
     }
 
     if (field_0x488 != 0) {
-        mAlphaFactor -= 0.02f;
+        mAlphaFactor -= 0.02f * DELTA_TIME;
     }
 
     if (mAlphaFactor <= 0.0f || (field_0x48c == 1 && !setMatrix())) {

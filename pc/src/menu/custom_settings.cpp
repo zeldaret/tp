@@ -35,6 +35,7 @@
 #include "cr/core/config/config.hpp"
 
 #include "cr/utility/log.hpp"
+#include "delta_time.h"
 
 CR_FILENAME_LOGGER();
 
@@ -816,7 +817,7 @@ void dMenuCust_Settings_c::processRebindInput() {
     mpWarning->_move();
 
     if (mRebind.guardFrames > 0.0f) {
-        mRebind.guardFrames -= 1.0f;
+        mRebind.guardFrames -= DELTA_TIME;
         discardPendingBindingInput();
         return;
     }
@@ -855,7 +856,7 @@ void dMenuCust_Settings_c::processRebindInput() {
         return;
     }
 
-    mRebind.timeoutFrames -= 1.0f;
+    mRebind.timeoutFrames -= DELTA_TIME;
     if (mRebind.timeoutFrames <= 0.0f)
         closeRebindDialog(false);
 }
@@ -876,14 +877,14 @@ void dMenuCust_Settings_c::updateListTransition() {
     if (mListTransition.dir == 0)
         return;
 
-    if (mListTransition.frames == 0) {
+    if (mListTransition.frames <= 0.0f) {
         mListTransition = {};
         updateCursorPos();
         return;
     }
 
-    mListTransition.frames--;
-    const f32 progress = 1.0f - static_cast<f32>(mListTransition.frames) / LIST_SLIDE_FRAMES;
+    mListTransition.frames = countDown(mListTransition.frames);
+    const f32 progress = 1.0f - mListTransition.frames / LIST_SLIDE_FRAMES;
     const f32 offset = mListTransition.dir * LIST_SLIDE_DISTANCE * (1.0f - progress);
     mListAlpha = progress;
 
@@ -943,7 +944,8 @@ void dMenuCust_Settings_c::updateValueSlide() {
     if (slot < 0)
         return;
 
-    if (--mValueSlide.frames <= 0) {
+    mValueSlide.frames = countDown(mValueSlide.frames);
+    if (mValueSlide.frames <= 0.0f) {
         finishValueSlide();
         return;
     }
@@ -1093,7 +1095,7 @@ void dMenuCust_Settings_c::processOptionListInput() {
     if (mSliderInput.dir != 0) {
         const MenuOption& opt = activeOption();
         if (opt.type == OptionType::Slider) {
-            mSliderInput.holdTimer += 1.0f;
+            mSliderInput.holdTimer += DELTA_TIME;
             bool shouldTick = false;
             if (mSliderInput.holdTimer >= INPUT_HOLD_DELAY) {
                 shouldTick = true;
@@ -1211,7 +1213,7 @@ void dMenuCust_Settings_c::openConfirmDialog(int optionIdx, int oldIntVal, bool 
 }
 
 void dMenuCust_Settings_c::tickConfirmCountdown() {
-    mConfirm.revertFrames -= 1.0f;
+    mConfirm.revertFrames -= DELTA_TIME;
     if (mConfirm.revertFrames <= 0.0f)
         revertConfirmChange();
 }
@@ -1331,10 +1333,11 @@ void dMenuCust_Settings_c::_draw() {
 
     if (mStatus == MenuStatus::Confirm) {
         if (mYesNoMoveAnmFrame != mYesNoMoveAnmTarget) {
-            mYesNoMoveAnmFrame += (mYesNoMoveAnmFrame < mYesNoMoveAnmTarget) ? 2 : -2;
-            if ((mYesNoMoveAnmFrame > mYesNoMoveAnmTarget && mYesNoMoveAnmFrame < mYesNoMoveAnmTarget + 2) ||
-                (mYesNoMoveAnmFrame < mYesNoMoveAnmTarget && mYesNoMoveAnmFrame > mYesNoMoveAnmTarget - 2))
-                mYesNoMoveAnmFrame = mYesNoMoveAnmTarget;
+            const f32 step = 2.0f * drawDelta();
+            if (mYesNoMoveAnmFrame < mYesNoMoveAnmTarget)
+                mYesNoMoveAnmFrame = std::min(mYesNoMoveAnmFrame + step, static_cast<f32>(mYesNoMoveAnmTarget));
+            else
+                mYesNoMoveAnmFrame = std::max(mYesNoMoveAnmFrame - step, static_cast<f32>(mYesNoMoveAnmTarget));
             mpYesNoMoveAnm->setFrame(mYesNoMoveAnmFrame);
             mpYesNoBase[(int)ConfirmSel::No]->getPanePtr()->animationTransform();
             mpYesNoBase[(int)ConfirmSel::Yes]->getPanePtr()->animationTransform();

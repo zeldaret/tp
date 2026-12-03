@@ -90,8 +90,8 @@ int daTagSpring_c::execute() {
              fopAcM_wt_c::getWaterY() > player_p->current.pos.y ||
          dComIfGp_checkPlayerStatus0(0, 0x100000)))
     {
-        if (mTimer != 0) {
-            mTimer--;
+        if (mTimer != 0.0f) {
+            mTimer = countDown(mTimer);
         } else {
 #if DEBUG
             mTimer = l_HIO.recovery_time;

@@ -622,7 +622,7 @@ int daNpc_clerkA_c::tend(void* param_0) {
         }
         if (!mStagger.checkStagger()) {
             mJntAnm.lookNone(0);
-            if (cLib_calcTimer(&field_0x10e4) == 0) {
+            if ((field_0x10e4 = countDown(field_0x10e4)) == 0.0f) {
                 if (field_0x10ec != 0) {
                     if (mMotionSeqMngr.checkEndSequence()) {
                         field_0x10ec--;

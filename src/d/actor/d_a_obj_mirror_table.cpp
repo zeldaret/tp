@@ -348,7 +348,7 @@ int daObjMirrorTable_c::execute() {
             mpLightBtkAnm->play();
         }
 
-        cLib_calcTimer(&field_0x875);
+        field_0x875 = countDown(field_0x875);
     }
 
     setBaseMtx();

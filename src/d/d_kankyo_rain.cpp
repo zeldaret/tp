@@ -573,7 +573,7 @@ void dKyr_rain_move() {
         rain_packet->mCamEyePos.z = camera->view.lookat.eye.z;
 
         var_f28 = rain_packet->mCamEyePos.abs(camera->view.lookat.eye);
-        var_f28 = var_f28 / 20.0f;
+        var_f28 = DELTA_TIME > 0.0f ? var_f28 / DELTA_TIME / 20.0f : 0.0f;
         if (var_f28 > 1.0f) {
             var_f28 = 1.0f;
         }
@@ -689,18 +689,18 @@ void dKyr_rain_move() {
                 rain_packet->mRainEff[i].mPosition.x +=
                     20.0f *
                     ((spCC.x + (10.0f * (rain_packet->mCenterDelta.x * rain_packet->mCenterDeltaMul))) +
-                     (spA8.x + (0.08f * (f32)(i & 7))));
+                     (spA8.x + (0.08f * (f32)(i & 7)))) * DELTA_TIME;
 
                 rain_packet->mRainEff[i].mPosition.y +=
-                    ((f32)(i & 7) * -2.0f) +
+                    (((f32)(i & 7) * -2.0f) +
                     (20.0f *
                      (spA8.y +
-                      (spCC.y + ((rain_packet->mCenterDelta.y * rain_packet->mCenterDeltaMul) * 10.0f))));
+                      (spCC.y + ((rain_packet->mCenterDelta.y * rain_packet->mCenterDeltaMul) * 10.0f))))) * DELTA_TIME;
 
                 rain_packet->mRainEff[i].mPosition.z +=
                     20.0f *
                     ((spCC.z + (10.0f * (rain_packet->mCenterDelta.z * rain_packet->mCenterDeltaMul))) +
-                     (spA8.z + (0.08f * (f32)(i & 3))));
+                     (spA8.z + (0.08f * (f32)(i & 3)))) * DELTA_TIME;
 
                 spC0.x = rain_packet->mRainEff[i].mBasePos.x + rain_packet->mRainEff[i].mPosition.x;
                 spC0.y = spFC.y;
@@ -741,7 +741,7 @@ void dKyr_rain_move() {
                         rain_packet->mRainEff[i].mTimer = 10;
                     }
                 } else {
-                    rain_packet->mRainEff[i].mTimer--;
+                    rain_packet->mRainEff[i].mTimer = countDown(rain_packet->mRainEff[i].mTimer);
                 }
             }
 
@@ -1366,13 +1366,13 @@ void dKyr_snow_move() {
             sp4C.y = cM_ssin(wave_x);
             sp4C.z = cM_scos(wave_x) * cM_scos(wave_z);
 
-            snow_packet->mSnowEff[i].mPosition.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mPosition.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mPosition.y += snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed);
+            snow_packet->mSnowEff[i].mPosition.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.y += (snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-            snow_packet->mSnowEff[i].mPosition.x += sp4C.x * 5.3f;
-            snow_packet->mSnowEff[i].mPosition.y += sp4C.y * 5.3f;
-            snow_packet->mSnowEff[i].mPosition.z += sp4C.z * 5.3f;
+            snow_packet->mSnowEff[i].mPosition.x += sp4C.x * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.y += sp4C.y * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mPosition.z += sp4C.z * 5.3f * DELTA_TIME;
 
             sp88 = sp94;
             if (camera->view.lookat.eye.abs(snow_packet->mSnowEff[i].mPosition) < 500.0f &&
@@ -1386,13 +1386,13 @@ void dKyr_snow_move() {
                 sp88.y = var_f1_5 * 0.35f;
             }
 
-            snow_packet->mSnowEff[i].mBasePos.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mBasePos.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed;
-            snow_packet->mSnowEff[i].mBasePos.y += snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed);
+            snow_packet->mSnowEff[i].mBasePos.x += sp88.x * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.z += sp88.z * snow_packet->mSnowEff[i].mWindSpeed * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.y += (snow_packet->mSnowEff[i].mGravity + (sp88.y * snow_packet->mSnowEff[i].mWindSpeed)) * DELTA_TIME;
 
-            snow_packet->mSnowEff[i].mBasePos.x += sp4C.x * 5.3f;
-            snow_packet->mSnowEff[i].mBasePos.y += sp4C.y * 5.3f;
-            snow_packet->mSnowEff[i].mBasePos.z += sp4C.z * 5.3f;
+            snow_packet->mSnowEff[i].mBasePos.x += sp4C.x * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.y += sp4C.y * 5.3f * DELTA_TIME;
+            snow_packet->mSnowEff[i].mBasePos.z += sp4C.z * 5.3f * DELTA_TIME;
 
             cLib_addCalc(&snow_packet->mSnowEff[i].mPosWaveX, snow_packet->mSnowEff[i].mPosWaveX + cM_rndF(3000.0f), 0.25f,
                          1500.0f, 0.001f);
@@ -1422,7 +1422,7 @@ void dKyr_snow_move() {
                     }
                 }
             } else {
-                snow_packet->mSnowEff[i].mTimer--;
+                snow_packet->mSnowEff[i].mTimer = countDown(snow_packet->mSnowEff[i].mTimer);
             }
 
             sp7C = snow_packet->mSnowEff[i].mBasePos;
@@ -1630,7 +1630,7 @@ void cloud_shadow_move() {
 
                 packet->mCloudEff[i].field_0x28 = 0.5f + cM_rndF(0.5f);
                 packet->mCloudEff[i].mAlpha = 0.0f;
-                packet->mCloudEff[i].field_0x2c = cM_rndF(65535.0f) - 32768.0f;
+                packet->mCloudEff[i].field_0x2c = (s16)(int)cM_rndF(65535.0f);
                 packet->mCloudEff[i].mPntWindSpeed.x = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.y = 0.0f;
                 packet->mCloudEff[i].mPntWindSpeed.z = 0.0f;
@@ -3278,7 +3278,7 @@ void dKyr_drawSibuki(Mtx drawMtx, u8** tex) {
 #if PLATFORM_PC
     static u32 splashSeed = 1;
     const bool replay = cr::interp::isReplayDraw();
-    if (!replay) {
+    if (!replay && crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
         splashSeed = (u32)(cM_rnd() * 16777216.0f) | 1;
     }
     u32 splashState = splashSeed;
@@ -3861,7 +3861,7 @@ void dKyr_drawSnow(Mtx drawMtx, u8** tex) {
                     Mtx rotMtx;
                     MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
 
-                    rot += 5.0f + cM_rndFX(2.0f);
+                    rot += (5.0f + cM_rndFX(2.0f)) * drawDelta();
                     if (rot > 719.0f) {
                         rot = 0.0f;
                     }
@@ -4178,7 +4178,7 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
         GXLoadPosMtxImm(drawMtx, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
 
-        rot += 0.65f;
+        rot += 0.65f * drawDelta();
         if (rot > 719.0f) {
             rot = 0.0f;
         }
@@ -5098,13 +5098,13 @@ void dKyr_thunder_move() {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);
                 effect->mState++;
             }
-        } else if (cM_rndF(1.0f) < 0.007f) {
+        } else if (cM_rndF(1.0f) < tickChance(0.007f)) {
             effect->field_0x1c = 0.6f + cM_rndF(0.4f);
             effect->mState = 11;
             if (cM_rndF(1.0f) < 0.2f) {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);
             }
-        } else if (cM_rndF(1.0f) < 0.005f && g_env_light.mThunderEff.mMode < 10 && sp10 != 1) {
+        } else if (cM_rndF(1.0f) < tickChance(0.005f) && g_env_light.mThunderEff.mMode < 10 && sp10 != 1) {
             effect->mLightInfluence.mPosition = camera->view.lookat.eye;
             effect->mLightInfluence.mColor.r = 0;
             effect->mLightInfluence.mColor.g = 0;
@@ -5139,7 +5139,7 @@ void dKyr_thunder_move() {
             if (g_env_light.mThunderEff.mMode == 0) {
                 g_env_light.mThunderEff.mStatus = 0;
             }
-        } else if (effect->mFlashTimer <= 0.5f && effect->mFlashTimer > 0.4f && cM_rndF(1.0f) < 0.3f) {
+        } else if (effect->mFlashTimer <= 0.5f && effect->mFlashTimer > 0.4f && cM_rndF(1.0f) < tickChance(0.3f)) {
             effect->field_0x1c = 0.6f + cM_rndF(0.4f);
             if (cM_rndF(1.0f) < 0.05f) {
                 fopKyM_create(fpcNm_KY_THUNDER_e, -1, NULL, NULL, NULL);
@@ -5256,8 +5256,8 @@ void dKyr_odour_move() {
         return;
     }
 
-    odour_packet->field_0x17724 -= ((int)cM_rndF(150.0f) + 430);
-    odour_packet->field_0x17726 -= ((int)cM_rndF(50.0f) + 200);
+    odour_packet->field_0x17724 -= dtStepS((int)cM_rndF(150.0f) + 430);
+    odour_packet->field_0x17726 -= dtStepS((int)cM_rndF(50.0f) + 200);
 
     for (int i = 0; i < 2000; i++) {
         EF_ODOUR_EFF* effect = &odour_packet->mOdourEff[i];
@@ -5266,7 +5266,7 @@ void dKyr_odour_move() {
             break;
         case 1:
         case 11:
-            if (cM_rndF(1.0f) < 0.1f) {
+            if (cM_rndF(1.0f) < tickChance(0.1f)) {
                 effect->field_0x24 = 0.0f;
                 effect->mStatus++;
             }
@@ -5309,9 +5309,9 @@ void dKyr_odour_move() {
             mDoMtx_stack_c::ZXYrotM(effect->mRotX, effect->mRotY, 0);
             mDoMtx_stack_c::multVec(&sp20, &sp14);
 
-            effect->mBasePos.x += sp14.x * effect->field_0x20;
-            effect->mBasePos.y += sp14.y * effect->field_0x20;
-            effect->mBasePos.z += sp14.z * effect->field_0x20;
+            effect->mBasePos.x += sp14.x * effect->field_0x20 * DELTA_TIME;
+            effect->mBasePos.y += sp14.y * effect->field_0x20 * DELTA_TIME;
+            effect->mBasePos.z += sp14.z * effect->field_0x20 * DELTA_TIME;
 
             if (effect->mStatus == 2 || effect->mStatus == 12) {
                 cLib_addCalc(&effect->field_0x24, 1.0f, 0.1f, 0.2f, 0.001f);
@@ -5425,7 +5425,7 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
     C_MTXLightPerspective(sp120, window_cam->view.fovy, window_cam->view.aspect, scale, -scale, 0.5f, 0.5f);
     cMtx_concat(sp120, j3dSys.getViewMtx(), spF0);
 
-    rot += 2.0f;
+    rot += 2.0f * drawDelta();
     MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
     MTXConcat(camMtx, rotMtx, camMtx);
 
@@ -5646,11 +5646,11 @@ void dKyr_mud_move() {
                 f32 sp24 = 4.0f;
                 f32 sp28 = cM_fsin(mud_packet->mEffect[i].field_0x28);
 
-                mud_packet->mEffect[i].mPosition.x += sp28 * mud_packet->mEffect[i].field_0x34;
-                mud_packet->mEffect[i].mPosition.z += mud_packet->mEffect[i].field_0x34 * cM_fsin(mud_packet->mEffect[i].field_0x30);
-                mud_packet->mEffect[i].field_0x28 += 0.03f;
-                mud_packet->mEffect[i].field_0x2c += 0.02f;
-                mud_packet->mEffect[i].field_0x30 += 0.01f;
+                mud_packet->mEffect[i].mPosition.x += sp28 * mud_packet->mEffect[i].field_0x34 * DELTA_TIME;
+                mud_packet->mEffect[i].mPosition.z += mud_packet->mEffect[i].field_0x34 * cM_fsin(mud_packet->mEffect[i].field_0x30) * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x28 += 0.03f * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x2c += 0.02f * DELTA_TIME;
+                mud_packet->mEffect[i].field_0x30 += 0.01f * DELTA_TIME;
             }
 
             cXyz sp50;

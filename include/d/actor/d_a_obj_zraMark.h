@@ -31,11 +31,13 @@ public:
     void setSpeed(const cXyz& i_speed) { mSpeed = i_speed; }
 
     void calcAngle() {
-        mAngle += field_0x3aa;
+        mAngle.x += (s16)(field_0x3aa.x * DELTA_TIME);
+        mAngle.y += (s16)(field_0x3aa.y * DELTA_TIME);
+        mAngle.z += (s16)(field_0x3aa.z * DELTA_TIME);
     }
 
     void posMove() {
-        mPos += mSpeed;
+        mPos += mSpeed * DELTA_TIME;
     }
 
     void fall() {
@@ -66,16 +68,16 @@ public:
     void calc();
     void draw();
 
-    s16 getTimer() { return mTimer; }
+    f32 getTimer() { return mTimer; }
     void setTimer(s16 i_timer) { mTimer = i_timer; }
 
     void decTimer() {
         if (mTimer > 0) {
-            mTimer--;
+            mTimer = countDown(mTimer);
         }
     }
 
-    /* 0x0 */ s16 mTimer;
+    /* 0x0 */ f32 mTimer;
     /* 0x2 */ u8 field_0x2;
     /* 0x4 */ _ZraMark_Hahen_c mHahen[14];
 };

@@ -9,6 +9,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_path.h"
 #include "m_Do/m_Do_hostIO.h"
+#include "delta_time.h"
 
 class dalv4CandleDemoTag_HIO_c : public mDoHIO_entry_c {
 public:
@@ -97,7 +98,7 @@ void dalv4CandleDemoTag_c::modeWatch() {
                 eventStart();
             }
         } else {
-            mEnemyWaitTime--;
+            mEnemyWaitTime = countDown(mEnemyWaitTime);
         }
     }
 

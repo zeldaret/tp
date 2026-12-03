@@ -1249,7 +1249,7 @@ int daNpc_Bou_c::cutFindWolf(int arg) {
             field_0xd7e.y = mCurAngle.y;
             cLib_chaseF(&speedF, mpHIO->m.field_0x8c, 0.5f);
             mAcch.SetWallNone();
-            if (!cLib_calcTimer(&mEventTimer)) {
+            if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
                 ret_val = 1;
             }
 
@@ -1400,7 +1400,7 @@ int daNpc_Bou_c::cutMeetingAgain(int arg) {
 
         case 2: {
             mJntAnm.lookPlayer(0);
-            if (!cLib_calcTimer(&mEventTimer)) {
+            if (!(retailFrame() ? cLib_calcTimer(&mEventTimer) : mEventTimer)) {
                 ret_val = 1;
             }
 

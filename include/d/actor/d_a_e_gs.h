@@ -26,12 +26,12 @@ public:
     /* 0x5D0 */ mDoExt_invisibleModel invisible_model;
     /* 0x5D8 */ f32 opacity;
     /* 0x5DC */ Z2CreatureEnemy sound;
-    /* 0x680 */ s16 lifetime;
+    /* 0x680 */ f32 lifetime;
     /* 0x682 */ s16 action;
     /* 0x684 */ f32 player_dist;
     /* 0x688 */ s16 angle_to_player;
-    /* 0x68A */ s16 timers[4];
-    /* 0x692 */ s16 field_0x692;
+    /* 0x68A */ f32 timers[4];
+    /* 0x692 */ f32 field_0x692;
     /* 0x694 */ dCcU_AtInfo atInfo;
     /* 0x6B8 */ u8 hio_init;
 };

@@ -58,7 +58,7 @@ public:
     /* 0x5E0 */ cXyz mCamEye;
     /* 0x5EC */ cXyz mCamEyeTarget;
     /* 0x5F8 */ f32 mBlurRate;
-    /* 0x5FC */ s16 field_0x5fc;
+    /* 0x5FC */ f32 field_0x5fc;
     /* 0x600 */ f32 mCamFovy;
     /* 0x604 */ mDoExt_brkAnm* mpCoreBrk;
     /* 0x608 */ f32 field_0x608;
@@ -67,7 +67,7 @@ public:
     /* 0x614 */ f32 mTargetSpeedY;
     /* 0x618 */ f32 field_0x618;
     /* 0x61C */ u32 mBreathEmtrIDs[4];
-    /* 0x62C */ s16 mTimers[5];
+    /* 0x62C */ f32 mTimers[5];
     /* 0x636 */ u8 mHideModel;
     /* 0x637 */ u8 mHideParts;
     /* 0x638 */ u8 field_0x638;

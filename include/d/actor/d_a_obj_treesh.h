@@ -31,7 +31,7 @@ public:
     /* 0x5B8 */ f32 field_0x5b8[2];
     /* 0x5C0 */ s16 field_0x5c0[2];
     /* 0x5C4 */ s16 field_0x5c4[2];
-    /* 0x5C8 */ s16 mShakeTimer[2];
+    /* 0x5C8 */ f32 mShakeTimer[2];
 };
 
 STATIC_ASSERT(sizeof(daTreeSh_c) == 0x5cc);

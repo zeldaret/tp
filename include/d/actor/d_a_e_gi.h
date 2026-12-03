@@ -61,12 +61,12 @@ private:
     /* 0x0678 */ u32 mShadowKey;
     /* 0x067C */ u8 field_0x67C[0x067E - 0x067C];
     /* 0x067E */ s16 field_0x67e;
-    /* 0x0680 */ int mInvulnerabilityTimer;
-    /* 0x0684 */ int field_0x684;
-    /* 0x0688 */ int field_0x688;
-    /* 0x068C */ int mPlayerStunTimer;
-    /* 0x0690 */ int mCryTimer;
-    /* 0x0694 */ int mContinuousHitTimer;
+    /* 0x0680 */ f32 mInvulnerabilityTimer;
+    /* 0x0684 */ f32 field_0x684;
+    /* 0x0688 */ f32 field_0x688;
+    /* 0x068C */ f32 mPlayerStunTimer;
+    /* 0x0690 */ f32 mCryTimer;
+    /* 0x0694 */ f32 mContinuousHitTimer;
     /* 0x0698 */ u8 field_0x698;
     /* 0x0699 */ u8 mIsBattleOn;
     /* 0x069A */ u8 mIsCreateAwake;
@@ -80,7 +80,7 @@ private:
     /* 0x06A4 */ u8 mWolfBiteCount;
     /* 0x06A5 */ u8 mIsOnHeadLock;
     /* 0x06A6 */ s16 mPrevStickAngle;
-    /* 0x06A8 */ int mPushButtonCount;
+    /* 0x06A8 */ f32 mPushButtonCount;
     /* 0x06AC */ dBgS_AcchCir mAcchCir;
     /* 0x06EC */ dBgS_ObjAcch mAcch;
     /* 0x08C4 */ dCcD_Stts mCcStts;

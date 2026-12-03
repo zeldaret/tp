@@ -64,7 +64,7 @@ public:
     static exeProc s_exeProc[3];
     
 private:
-    /* 0x568 */ int mVibrationTimer;
+    /* 0x568 */ f32 mVibrationTimer;
     /* 0x578 */ u8 mMode;
     /* 0x579 */ bool field_0x579;
     /* 0x57A */ bool field_0x57a;

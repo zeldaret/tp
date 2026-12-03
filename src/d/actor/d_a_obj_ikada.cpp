@@ -9,6 +9,10 @@
 #include "d/actor/d_a_player.h"
 #include "d/d_s_play.h"
 
+static f32 nextPhase(f32 phase) {
+    return DELTA_TIME == 1.0f ? (s16)(int)phase : wrapAngle(phase);
+}
+
 static f32 dummy() {
     return 0.0f;
 }
@@ -153,15 +157,15 @@ int daObjIkada_c::Execute(Mtx** mtx) {
     }
 
     #if DEBUG
-    field_0x5c4 = wrapAngle(field_0x5c4 + (((TREG_S(1) + 0x350) + (HREG_F(1) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    field_0x5c4 = nextPhase(field_0x5c4 + (((TREG_S(1) + 0x350) + (HREG_F(1) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #else
-    field_0x5c4 = wrapAngle(field_0x5c4 + ((((HREG_F(1) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    field_0x5c4 = nextPhase(field_0x5c4 + (((HREG_F(1) + 2.0f) * field_0x5a0) + 848.0f) * DELTA_TIME + field_0x5a4 * HREG_F(9) * DELTA_TIME);
     #endif
 
     #if DEBUG
-    field_0x5c6 = wrapAngle(field_0x5c6 + (((TREG_S(2) + 0x350) + (HREG_F(2) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    field_0x5c6 = nextPhase(field_0x5c6 + (((TREG_S(2) + 0x350) + (HREG_F(2) + 2.0f)) * field_0x5a0 + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
     #else
-    field_0x5c6 = wrapAngle(field_0x5c6 + ((((HREG_F(2) + 2.0f) * field_0x5a0) + 848.0f) + field_0x5a4 * HREG_F(9)) * DELTA_TIME);
+    field_0x5c6 = nextPhase(field_0x5c6 + (((HREG_F(2) + 2.0f) * field_0x5a0) + 848.0f) * DELTA_TIME + field_0x5a4 * HREG_F(9) * DELTA_TIME);
     #endif
     
     cLib_addCalc(&current.pos.y, field_0x5d0 + (posY + field_0x5a4 * 11.0f + ((HREG_F(4) + 5.0f) * cM_ssin((s16)field_0x5c6 + oREG_S(3) + field_0x5d4))),

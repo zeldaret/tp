@@ -11,6 +11,7 @@
 #include "d/d_bomb.h"
 #include <cmath>
 #include "Z2AudioLib/Z2Instances.h"
+#include "SSystem/SComponent/c_counter.h"
 
 class daE_SW_HIO_c {
 public:
@@ -422,8 +423,8 @@ void daE_SW_c::executeChaseSlow() {
                 }
 
                 field_0x6a4 = field_0x6cc + 0x8000;
-                field_0x6ea = cM_rndFX(50.0f) + 100.0f;
-                field_0x6ec = cM_rndFX(50.0f) + 150.0f;
+                field_0x6ea = (s16)(cM_rndFX(50.0f) + 100.0f);
+                field_0x6ec = (s16)(cM_rndFX(50.0f) + 150.0f);
                 field_0x6ee = 30;
                 mMoveMode = 1;
                 // fallthrough
@@ -431,7 +432,7 @@ void daE_SW_c::executeChaseSlow() {
                 sp54.set(0.0f, 0.0f, field_0x6b8 - 200.0f);
                 cLib_offsetPos(&sp48, &sp3c, field_0x6a4, &sp54);
                 if (abs((s16)(field_0x6cc + 0x8000 - (s16)cLib_targetAngleY(&sp3c, &sp48))) < 0x2000) {
-                    field_0x6a4 += field_0x6a2;
+                    field_0x6a4 += dtStepS(field_0x6a2);
                 }
 
                 cLib_chaseF(&speedF, fVar1, 0.3f);
@@ -460,7 +461,7 @@ void daE_SW_c::executeChaseSlow() {
                         return;
                     }
 
-                    field_0x6ea = cM_rndF(30.0f) + 10.0f;
+                    field_0x6ea = (s16)(cM_rndF(30.0f) + 10.0f);
                 }
 
                 if (field_0x6ec == 0) {
@@ -475,7 +476,7 @@ void daE_SW_c::executeChaseSlow() {
                 cLib_offsetPos(&sp48, &player->current.pos, field_0x6a4, &sp54);
 
                 if (abs((s16)(field_0x6cc + 0x8000 - (s16)cLib_targetAngleY(&sp3c, &sp48))) < 0x2000) {
-                    field_0x6a4 += field_0x6a2;
+                    field_0x6a4 += dtStepS(field_0x6a2);
                 }
 
                 cLib_chaseF(&speedF, fVar1 - 5.0f, 0.3f);
@@ -483,8 +484,8 @@ void daE_SW_c::executeChaseSlow() {
 
                 if (field_0x6ea == 0) {
                     field_0x6b8 = cM_rndF(100.0f) + 800.0f;
-                    field_0x6ea = cM_rndFX(50.0f) + 130.0f;
-                    field_0x6ec = cM_rndFX(50.0f) + 150.0f;
+                    field_0x6ea = (s16)(cM_rndFX(50.0f) + 130.0f);
+                    field_0x6ec = (s16)(cM_rndFX(50.0f) + 150.0f);
                     mMoveMode = 1;
                 }
                 break;
@@ -495,7 +496,7 @@ void daE_SW_c::executeChaseSlow() {
                 cLib_offsetPos(&sp48, &player->current.pos, field_0x6a4, &sp54);
 
                 if (abs((s16)(field_0x6cc + 0x8000 - (s16)cLib_targetAngleY(&sp3c, &sp48))) < 0x2000) {
-                    field_0x6a4 -= field_0x6a2;
+                    field_0x6a4 -= dtStepS(field_0x6a2);
                 }
 
                 cLib_chaseF(&speedF, fVar1 + 15.0f + nREG_F(12), 0.3f);
@@ -558,7 +559,7 @@ void daE_SW_c::executeChaseFast() {
                 mMoveMode = 1;
                 field_0x6a0 = cM_rndFX(1.0f) * 12288.0f;
                 field_0x6a4 = 0;
-                field_0x6ea = cM_rndF(30.0f) + 30.0f;
+                field_0x6ea = (s16)(cM_rndF(30.0f) + 30.0f);
                 field_0x6ee = 30;
                 // fallthrough
             case 1:
@@ -571,7 +572,7 @@ void daE_SW_c::executeChaseFast() {
                             field_0x6e6 = 1;
                         }
                     } else {
-                        field_0x6ea = cM_rndF(30.0f) + 30.0f;
+                        field_0x6ea = (s16)(cM_rndF(30.0f) + 30.0f);
                     }
                 }
                 // fallthrough
@@ -618,11 +619,11 @@ void daE_SW_c::executeChaseFast() {
                 }
 
                 cLib_addCalcAngleS2(&current.angle.y, cLib_targetAngleY(&current.pos, &field_0x668), 0x10, 0x400);
-                field_0x6a4 += 0x200;
+                field_0x6a4 += dtStepS(0x200);
                 sp68.x = std::abs(cM_ssin(field_0x6a4)) * 20.0f;
                 sp68.z = cM_ssin(field_0x6a4) * 3.0f;
-                current.pos.x += sp68.x * cM_scos(shape_angle.y) + (sp68.z * cM_ssin(shape_angle.y));
-                current.pos.z += sp68.z * cM_scos(shape_angle.y) - (sp68.x * cM_ssin(shape_angle.y));
+                current.pos.x += (sp68.x * cM_scos(shape_angle.y) + (sp68.z * cM_ssin(shape_angle.y))) * DELTA_TIME;
+                current.pos.z += (sp68.z * cM_scos(shape_angle.y) - (sp68.x * cM_ssin(shape_angle.y))) * DELTA_TIME;
                 break;
         }
 
@@ -662,7 +663,7 @@ void daE_SW_c::executeBomb() {
         case 1:
             if (bomb->speedF < 0.1f && fopAcM_searchActorDistance(this, bomb) < l_HIO.bomb_attack_start_range) {
                 mMoveMode = 2;
-                field_0x6ea = cM_rndF(30.0f);
+                field_0x6ea = (s16)cM_rndF(30.0f);
             }
             break;
 
@@ -753,6 +754,7 @@ void daE_SW_c::executeAttack() {
                     break;
             }
 
+            speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
             field_0x668 = current.pos;
             mMoveMode = 1;
             break;
@@ -1052,7 +1054,7 @@ void daE_SW_c::executeDamage() {
     if (mBgc.ChkWallHit()) {
         speedF = 0.0f;
         if (speed.y > 0.0f) {
-            speed.y *= 0.5f;
+            speed.y *= dtDecay(0.5f);
         }
     }
 
@@ -1082,7 +1084,7 @@ void daE_SW_c::executeDamage() {
                 mMoveMode = 2;
             }
 
-            shape_angle.x = shape_angle.x - 1500.0f;
+            shape_angle.x = shape_angle.x - dtStepS(1500.0f);
             break;
 
         case 2:
@@ -1125,7 +1127,7 @@ void daE_SW_c::executeDie() {
                 gravity = -1.0f;
                 field_0x6ea = 30;
             } else {
-                field_0x6d4 -= 0.1f;
+                field_0x6d4 -= 0.1f * DELTA_TIME;
                 mpModelMorf->setPlaySpeed(field_0x6d4);
             }
             break;
@@ -1547,29 +1549,12 @@ int daE_SW_c::execute() {
     field_0x6cc = fopAcM_searchPlayerAngleY(this);
     field_0x6d0 = current.pos.abs(home.pos);
 
-    if (field_0x6ea != 0) {
-        field_0x6ea--;
-    }
-
-    if (field_0x6ec != 0) {
-        field_0x6ec--;
-    }
-
-    if (field_0x6ee != 0) {
-        field_0x6ee--;
-    }
-
-    if (field_0x6f0 != 0) {
-        field_0x6f0--;
-    }
-
-    if (field_0x6f2 != 0) {
-        field_0x6f2--;
-    }
-
-    if (field_0x6f6 != 0) {
-        field_0x6f6--;
-    }
+    field_0x6ea = countDown(field_0x6ea);
+    field_0x6ec = countDown(field_0x6ec);
+    field_0x6ee = countDown(field_0x6ee);
+    field_0x6f0 = countDown(field_0x6f0);
+    field_0x6f2 = countDown(field_0x6f2);
+    field_0x6f6 = countDown(field_0x6f6);
 
     checkGroundSand();
     action();
@@ -1966,7 +1951,7 @@ void daE_SW_c::d_bm_chase() {
 
                 case 1:
                     if (bomb->speedF < 0.1f && current.pos.absXZ(bomb->current.pos) < l_HIO.bomb_attack_start_range) {
-                        field_0x6ea = cM_rndF(30.0f);
+                        field_0x6ea = (s16)cM_rndF(30.0f);
                         mMoveMode++;
                     }
                     break;
@@ -2013,19 +1998,21 @@ void daE_SW_c::d_wait() {
             field_0x6e5 = 1;
             bckSet(BCK_SW_RUN, 10.0f, 2, 1.0f);
             field_0x6ea = 50;
-            field_0x6ec = cM_rndF(30.0f) + 30.0f;
+            field_0x6ec = (s16)(cM_rndF(30.0f) + 30.0f);
             mMoveMode++;
             return;
 
         case 1:
-            if ((field_0x6bc & 2) != 0) {
-                if (field_0x6d0 > 1000.0f) {
-                    field_0x69e = cLib_targetAngleY(&current.pos, &home.pos);
+            if (retailSteps(mTurnRerollAccum) != 0) {
+                if ((field_0x6bc & 2) != 0) {
+                    if (field_0x6d0 > 1000.0f) {
+                        field_0x69e = cLib_targetAngleY(&current.pos, &home.pos);
+                    } else {
+                        field_0x69e = cM_rndFX(60000.0f);
+                    }
                 } else {
-                    field_0x69e = cM_rndFX(60000.0f);
+                    field_0x69e = cM_rndFX(30000.0f) + 32768.0f;
                 }
-            } else {
-                field_0x69e = cM_rndFX(30000.0f) + 32768.0f;
             }
             // fallthrough
         case 2:
@@ -2208,7 +2195,7 @@ void daE_SW_c::d_attk() {
                 speedF = field_0x6c8 / 25.0f;
             }
 
-            speed.y = 65.0f;
+            speed.y = 65.0f + gravity * (1.0f - DELTA_TIME) * 0.5f;
             mMoveMode++;
             return;
 
@@ -2464,7 +2451,7 @@ void daE_SW_c::d_damage() {
                 mMoveMode++;
             }
 
-            shape_angle.x = (int)shape_angle.x - 1500.0f;
+            shape_angle.x = (int)shape_angle.x - dtStepS(1500.0f);
             break;
 
         case 2:
@@ -2500,7 +2487,7 @@ void daE_SW_c::d_damage() {
         speedF = 0.0f;
 
         if (speed.y > 0.0f) {
-            speed.y *= 0.5f;
+            speed.y *= dtDecay(0.5f);
         }
     }
 }
@@ -2527,7 +2514,7 @@ void daE_SW_c::d_die() {
                 field_0x6ea = 30;
                 mMoveMode++;
             } else {
-                field_0x6d4 -= 0.1f;
+                field_0x6d4 -= 0.1f * DELTA_TIME;
                 mpModelMorf->setPlaySpeed(field_0x6d4);
             }
             break;
@@ -2655,29 +2642,12 @@ void daE_SW_c::d_fall() {
 }
 
 int daE_SW_c::d_execute() {
-    if (field_0x6ea != 0) {
-        field_0x6ea--;
-    }
-
-    if (field_0x6ec != 0) {
-        field_0x6ec--;
-    }
-
-    if (field_0x6ee != 0) {
-        field_0x6ee--;
-    }
-
-    if (field_0x6f0 != 0) {
-        field_0x6f0--;
-    }
-
-    if (field_0x6f2 != 0) {
-        field_0x6f2--;
-    }
-
-    if (field_0x6f6 != 0) {
-        field_0x6f6--;
-    }
+    field_0x6ea = countDown(field_0x6ea);
+    field_0x6ec = countDown(field_0x6ec);
+    field_0x6ee = countDown(field_0x6ee);
+    field_0x6f0 = countDown(field_0x6f0);
+    field_0x6f2 = countDown(field_0x6f2);
+    field_0x6f6 = countDown(field_0x6f6);
 
     field_0x6cc = fopAcM_searchPlayerAngleY(this);
     field_0x6d0 = current.pos.abs(home.pos);

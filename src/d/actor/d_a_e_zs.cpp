@@ -271,7 +271,7 @@ void daE_ZS_c::executeWait() {
 
             mMode = 1;
         case 1: {
-            if ((int)mpMorf->getFrame() == 0) {
+            if (mpMorf->checkFrame(0.0f)) {
                 mSound.startCreatureVoice(Z2SE_EN_ZS_V_WAIT, -1);
             }
             daB_DS_c* stallord_boss = (daB_DS_c*) fpcM_Search(s_BossSearch, this);
@@ -445,13 +445,8 @@ void daE_ZS_c::cc_set() {
 }
 
 int daE_ZS_c::execute() {
-    if (field_0x670 != 0) {
-        --field_0x670;
-    }
-
-    if (field_0x671 != 0) {
-        --field_0x671;
-    }
+    field_0x670 = countDown(field_0x670);
+    field_0x671 = countDown(field_0x671);
 
     action();
     mtx_set();

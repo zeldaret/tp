@@ -840,7 +840,7 @@ void daTbox_c::demoProcAppear() {
         field_0x75a = countDown(field_0x75a);
     }
 
-    if (mpEffectAnm->getFrame() == 110.0f) {
+    if (mpEffectAnm->checkFrame(110.0f)) {
         flagOff(1);
     }
 

@@ -9,6 +9,7 @@
 #include "d/d_cc_uty.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "Z2AudioLib/Z2Instances.h"
+#include "delta_time.h"
 
 class daE_HM_HIO_c : public JORReflexible {
 public:
@@ -303,9 +304,9 @@ void daE_HM_c::W_DeathAction() {
     cLib_chaseAngleS(&field_0x5cc.z, 0, 0x300);
 
     if (mAnm_p->getFrame() > 30.0f) {
-        field_0x5e8.x *= 0.8f;
-        field_0x5e8.y *= 0.8f;
-        field_0x5e8.z *= 0.8f;
+        field_0x5e8.x *= dtDecay(0.8f);
+        field_0x5e8.y *= dtDecay(0.8f);
+        field_0x5e8.z *= dtDecay(0.8f);
         field_0x60c = 1;
         cLib_chaseF(&field_0x5f8, 0.0f, 0.04f);
     }
@@ -317,7 +318,7 @@ void daE_HM_c::W_DeathAction() {
             fopAcM_delete(this);
         }
     } else {
-        field_0x5dc.y += -(kREG_F(5) + 6.0f);
+        field_0x5dc.y += -(kREG_F(5) + 6.0f) * DELTA_TIME;
         if (mAcch.ChkGroundHit()) {
             if (field_0x5dc.y < 0.0f) {
                 field_0x5da++;
@@ -325,7 +326,7 @@ void daE_HM_c::W_DeathAction() {
             field_0x5dc.y *= -0.2f;
         } else if (mAcch.ChkWallHit() && field_0x5dc.y < 0.0f) {
         }
-        current.pos += field_0x5dc;
+        current.pos += field_0x5dc * DELTA_TIME;
     }
 
     if (field_0x5da == 1) {
@@ -375,7 +376,7 @@ int daE_HM_c::W_MoveCheckWall() {
     s16 unkFloat1;
     s16 unkFloat2;
 
-    cXyz unkXyz1(0.0f, -100.0f, speedF * 3.0f);
+    cXyz unkXyz1(0.0f, -100.0f, speedF * 3.0f * DELTA_TIME);
     cXyz unkXyz2(0.0f, 100.0f, 0.0f);
 
     dBgS_LinChk linChk;
@@ -395,7 +396,7 @@ int daE_HM_c::W_MoveCheckWall() {
         dComIfG_Bgsp().GetTriPla(linChk, &plane1);
 
         if (!dComIfG_Bgsp().GetMagnetCode(linChk)) {
-            ANGLE_ADD(field_0x5b4, 0x200);
+            ANGLE_ADD(field_0x5b4, (s16)(0x200 * DELTA_TIME));
             return 1;
         }
 
@@ -438,7 +439,7 @@ int daE_HM_c::W_WallCheck() {
         cM3dGPla plane;
         dComIfG_Bgsp().GetTriPla(linChk, &plane);
         if (!dComIfG_Bgsp().GetMagnetCode(linChk)) {
-            ANGLE_ADD(field_0x5b4, 0x200);
+            ANGLE_ADD(field_0x5b4, (s16)(0x200 * DELTA_TIME));
             return 1;
         }
     }
@@ -645,7 +646,7 @@ void daE_HM_c::UpWaitAction() {
         field_0x5d6++;
         break;
     case 1:
-        if (mAnm_p->getFrame() == 0.0f) {
+        if (mAnm_p->checkFrame(0.0f)) {
             mSound.startCreatureSound(Z2SE_EN_HM_WAIT, 0, -1);
         }
 
@@ -697,7 +698,7 @@ int daE_HM_c::WallCheck() {
 
 int daE_HM_c::MoveCheck() {
     cXyz unkXyz1(0.0f, 300.0f, 0.0f);
-    cXyz unkXyz2(0.0f, -300.0f, (HREG_F(1) + 0.5f) * speedF);
+    cXyz unkXyz2(0.0f, -300.0f, (HREG_F(1) + 0.5f) * speedF * DELTA_TIME);
     dBgS_LinChk linChk;
     mDoMtx_stack_c::transS(current.pos);
     mDoMtx_stack_c::ZXYrotM(field_0x5cc);
@@ -757,9 +758,9 @@ void daE_HM_c::ShippuAction() {
         if (mAnm_p->getFrame() < 70.0f) {
             cLib_chaseF(&field_0x5f8, yREG_F(18) + 0.2f, 0.04f);
             field_0x5b8 = (s32)l_HIO.galeStunTime;
-        } else if (mAnm_p->getFrame() == 70.0f) {
+        } else if (mAnm_p->getFrame() < 70.0f + DELTA_TIME) {
             if (field_0x5b8 > 0) {
-                mAnm_p->setFrame(69.0f);
+                mAnm_p->setFrame(70.0f - DELTA_TIME);
             }
         } else {
             cLib_chaseF(&field_0x5f8, 1.0f, 0.15f);
@@ -856,7 +857,7 @@ void daE_HM_c::DeathMotion() {
         speed.y = 0.0f;
 
         if (mAnm_p->getFrame() > 30.0f) {
-            field_0x5e8 *= 0.8f;
+            field_0x5e8 *= dtDecay(0.8f);
             field_0x60c = 1;
             cLib_chaseF(&field_0x5f8, 0.0f, 0.04f);
         }
@@ -871,7 +872,7 @@ void daE_HM_c::DeathMotion() {
 void daE_HM_c::DeathCutDown() {
     speedF = 0.0f;
     speed.y = 0.0f;
-    field_0x5e8 *= 0.8f;
+    field_0x5e8 *= dtDecay(0.8f);
     field_0x60c = 1;
     cLib_chaseF(&field_0x5f8, 0.0f, 0.04f);
     if (mAnm_p->isStop()) {
@@ -925,7 +926,7 @@ void daE_HM_c::DeathAction() {
 
 void daE_HM_c::AttackAfter() {
     field_0x5b0 = 50.0f;
-    field_0x5bc--;
+    field_0x5bc = countDown(field_0x5bc);
     if (field_0x5bc == 0) {
         MemberClear();
         field_0x5d4 = 4;
@@ -941,7 +942,7 @@ void daE_HM_c::AttackMotion() {
         if (mAnm_p->isStop() && field_0x61c == 6) {
             SetAnm(14, 2, nREG_F(9) + 5.0f, nREG_F(12) + 1.0f);
         } else {
-            if (frame == 31.0f) {
+            if (mAnm_p->checkFrame(31.0f)) {
                 mSound.startCreatureVoice(Z2SE_EN_HM_V_ATTACK, -1);
                 mSound.startCreatureSound(Z2SE_EN_HM_ATTACK, 0, -1);
 
@@ -1009,10 +1010,7 @@ void daE_HM_c::FreeMove() {
 }
 
 void daE_HM_c::LinkSearch() {
-    field_0x5bc--;
-    if (field_0x5bc < 0) {
-        field_0x5bc = 0;
-    }
+    field_0x5bc = countDown(field_0x5bc);
 
     if (s_dis < 500.0f) {
         if (field_0x5bc == 0) {
@@ -1291,10 +1289,7 @@ int daE_HM_c::Execute() {
     s_dis = current.pos.abs(*sLink_Pos);
     s_TargetAngle = W_TargetAngle(current.pos, *sLink_Pos);
 
-    field_0x5b8--;
-    if (field_0x5b8 < 0) {
-        field_0x5b8 = 0;
-    }
+    field_0x5b8 = countDown(field_0x5b8);
 
     ActionMode();
 
@@ -1313,9 +1308,7 @@ int daE_HM_c::Execute() {
 
     mAnm_p->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
 
-    if (field_0x5c2 != 0) {
-        field_0x5c2--;
-    }
+    field_0x5c2 = countDown(field_0x5c2);
 
     mpBrkAnm->play();
     mpBtkAnm->play();

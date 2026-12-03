@@ -151,7 +151,7 @@ private:
     /* 0x10EC */ actionFunc mAction;
     /* 0x10F8 */ csXyz field_0x10f8;
     /* 0x1100 */ int mShopProcess;
-    /* 0x1104 */ int field_0x1104;
+    /* 0x1104 */ f32 field_0x1104;
     /* 0x1108 */ f32 field_0x1108;
     /* 0x110C */ u8 field_0x110c;
     /* 0x110D */ u8 field_0x110d;

@@ -14,6 +14,7 @@
 #include "d/d_s_play.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
+#include "delta_time.h"
 #include <cstring>
 
 class daE_S1_HIO_c {
@@ -623,17 +624,17 @@ static void e_s1_fight(e_s1_class* i_this) {
         if (i_this->mIsSlowAttack == 0 && anm_frame >= 21 && anm_frame <= 30) {
             i_this->field_0x6b9 = 1;
 
-            if (anm_frame == 21) {
+            if (i_this->mpMorf->checkFrame(21.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_NS_UDEHURI, 0, -1);
             }
 
-            if (anm_frame == 25) {
+            if (i_this->mpMorf->checkFrame(25.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_NS_HAND_L, 0, -1);
             }
         } else if (i_this->mIsSlowAttack == 1 && anm_frame >= 25 && anm_frame <= 33) {
             i_this->field_0x6b9 = 1;
 
-            if (anm_frame == 25) {
+            if (i_this->mpMorf->checkFrame(25.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_NS_UDEHURI, 0, -1);
             }
         }
@@ -1208,13 +1209,10 @@ static void e_s1_warpappear(e_s1_class* i_this) {
     }
 }
 
-static void ke_control(e_s1_class* i_this, s1_ke_s* i_ke, int i_no, f32 i_posZ) {
+static void ke_control(e_s1_class* i_this, s1_ke_s* i_ke, int i_no, f32 i_posZ, int i_steps) {
     cXyz sp4C;
     cXyz sp40;
     int i;
-
-    cXyz* var_r31 = &i_ke->field_0x0[1];
-    cXyz* var_r30 = &i_ke->field_0xc0[1];
 
     sp4C.x = 0.0f;
     sp4C.y = 0.0f;
@@ -1230,59 +1228,64 @@ static void ke_control(e_s1_class* i_this, s1_ke_s* i_ke, int i_no, f32 i_posZ) 
     f32 temp_f25 = JREG_F(5) + (3.0f + i_this->mAcch.GetGroundH());
     f32 temp_f27 = 0.8f + JREG_F(17);
 
-    for (i = 1; i < 16; i++, var_r31++, var_r30++) {
-        f32 sp24 = temp_f26 * cM_ssin((s16)(sp14 + (i * 7000)));
-        f32 sp20 = temp_f26 * cM_ssin((s16)(sp14 + 10000 + (i * 6000)));
-        f32 temp_f28 = (16 - i) * 0.1f;
+    for (int step = 0; step < i_steps; step++) {
+        cXyz* var_r31 = &i_ke->field_0x0[1];
+        cXyz* var_r30 = &i_ke->field_0xc0[1];
 
-        cXyz oldVel = *var_r30;
-        sp34.x = (var_r30->x + (sp24 + (i_ke->field_0x180.x * temp_f28))) * DELTA_TIME;
-        sp34.y = (var_r30->y + (i_ke->field_0x180.y * temp_f28)) * DELTA_TIME;
-        sp34.z = (var_r30->z + (sp20 + (i_ke->field_0x180.z * temp_f28))) * DELTA_TIME;
+        for (i = 1; i < 16; i++, var_r31++, var_r30++) {
+            f32 sp24 = temp_f26 * cM_ssin((s16)(sp14 + (i * 7000)));
+            f32 sp20 = temp_f26 * cM_ssin((s16)(sp14 + 10000 + (i * 6000)));
+            f32 temp_f28 = (16 - i) * 0.1f;
 
-        sp2C = sp34.x + (var_r31->x - var_r31[-1].x);
-        
-        f32 temp_f31;
-        f32 temp_f30 = sp34.z + (var_r31->z - var_r31[-1].z);
-        
-        var_f29 = sp28 * DELTA_TIME + (var_r31->y + sp34.y);
-        if (var_f29 < temp_f25) {
-            var_f29 = temp_f25;
-        }
+            sp34.x = var_r30->x + (sp24 + (i_ke->field_0x180.x * temp_f28));
+            sp34.y = var_r30->y + (i_ke->field_0x180.y * temp_f28);
+            sp34.z = var_r30->z + (sp20 + (i_ke->field_0x180.z * temp_f28));
 
-        temp_f31 = var_f29 - var_r31[-1].y;
-        s16 sp18 = (s16)-cM_atan2s(temp_f31, temp_f30);
-        s16 sp16 = (s16)cM_atan2s(sp2C, JMAFastSqrt((temp_f31 * temp_f31) + (temp_f30 * temp_f30)));
+            sp2C = sp34.x + (var_r31->x - var_r31[-1].x);
+            
+            f32 temp_f31;
+            f32 temp_f30 = sp34.z + (var_r31->z - var_r31[-1].z);
+            
+            var_f29 = sp28 + (var_r31->y + sp34.y);
+            if (var_f29 < temp_f25) {
+                var_f29 = temp_f25;
+            }
 
-        cMtx_XrotS(*calc_mtx, sp18);
-        cMtx_YrotM(*calc_mtx, sp16);
-        MtxPosition(&sp4C, &sp40);
-        *var_r30 = *var_r31;
+            temp_f31 = var_f29 - var_r31[-1].y;
+            s16 sp18 = (s16)-cM_atan2s(temp_f31, temp_f30);
+            s16 sp16 = (s16)cM_atan2s(sp2C, JMAFastSqrt((temp_f31 * temp_f31) + (temp_f30 * temp_f30)));
 
-        var_r31->x = var_r31[-1].x + sp40.x;
-        var_r31->y = var_r31[-1].y + sp40.y;
-        var_r31->z = var_r31[-1].z + sp40.z;
+            cMtx_XrotS(*calc_mtx, sp18);
+            cMtx_YrotM(*calc_mtx, sp16);
+            MtxPosition(&sp4C, &sp40);
+            *var_r30 = *var_r31;
 
-        if (DELTA_TIME > 0.0f) {
-            f32 velScale = powf(temp_f27, DELTA_TIME) / DELTA_TIME;
-            var_r30->x = velScale * (var_r31->x - var_r30->x);
-            var_r30->y = velScale * (var_r31->y - var_r30->y);
-            var_r30->z = velScale * (var_r31->z - var_r30->z);
-        } else {
-            *var_r30 = oldVel;
+            var_r31->x = var_r31[-1].x + sp40.x;
+            var_r31->y = var_r31[-1].y + sp40.y;
+            var_r31->z = var_r31[-1].z + sp40.z;
+
+            var_r30->x = temp_f27 * (var_r31->x - var_r30->x);
+            var_r30->y = temp_f27 * (var_r31->y - var_r30->y);
+            var_r30->z = temp_f27 * (var_r31->z - var_r30->z);
         }
     }
 }
 
 static void ke_move(e_s1_class* i_this, mDoExt_3DlineMat0_c* i_line, s1_ke_s* i_ke, int i_no,
-                    f32 i_posZ) {
-    ke_control(i_this, i_ke, i_no, i_posZ);
+                    f32 i_posZ, const cXyz& i_root, int i_steps) {
+    if (i_steps > 0) {
+        i_ke->field_0x0[0] = i_root;
+    }
+
+    ke_control(i_this, i_ke, i_no, i_posZ, i_steps);
+
+    cXyz rootOffset = i_root - i_ke->field_0x0[0];
 
     cXyz* ppos = i_line->getPos(i_no);
     f32* psize = i_line->getSize(i_no);
 
     for (int i = 0; i < 16; i++, ppos++, psize++) {
-        *ppos = i_ke->field_0x0[i];
+        *ppos = i_ke->field_0x0[i] + rootOffset;
 
         if (i == JREG_S(7) + 14) {
             *psize = (JREG_S(8) + 6) * 0.1f;
@@ -1471,7 +1474,7 @@ static void action(e_s1_class* i_this) {
             offset.y = 0.0f;
             offset.z = 50.0f;
             mDoMtx_stack_c::multVec(&offset, &ato);
-            a_this->current.pos += ato;
+            a_this->current.pos += ato * DELTA_TIME;
         }
     }
 
@@ -1552,6 +1555,9 @@ static void ke_set(e_s1_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)i_this;
     cXyz mae;
     cXyz spC;
+    cXyz root;
+
+    int keSteps = retailSteps(i_this->mKeStepTime);
 
     cM_initRnd2(12, 123, (fopAcM_GetID(a_this) * 2) + 50);
 
@@ -1587,13 +1593,13 @@ static void ke_set(e_s1_class* i_this) {
         }
 
         mae.set(x_offset, 15.0f + ZREG_F(1), z_offset + ZREG_F(2));
-        MtxPosition(&mae, &i_this->mKe[i].field_0x0[0]);
+        MtxPosition(&mae, &root);
 
         mae.set(x_offset, 20.0f + (15.0f + ZREG_F(1)) + ZREG_F(4), z_offset + ZREG_F(2));
         MtxPosition(&mae, &i_this->mKe[i].field_0x180);
 
-        i_this->mKe[i].field_0x180 -= i_this->mKe[i].field_0x0[0];
-        ke_move(i_this, &i_this->mLineMat, &i_this->mKe[i], i, z_pos);
+        i_this->mKe[i].field_0x180 -= root;
+        ke_move(i_this, &i_this->mLineMat, &i_this->mKe[i], i, z_pos, root, keSteps);
 
         MtxPull();
     }
@@ -1911,7 +1917,7 @@ static int daE_S1_Execute(e_s1_class* i_this) {
             spA4.y = 0.0f;
             spA4.z = 50.0f + TREG_F(11);
             MtxPosition(&spA4, &spD4);
-            a_this->current.pos += spD4;
+            a_this->current.pos += spD4 * DELTA_TIME;
         }
     }
 
@@ -2227,6 +2233,7 @@ static int daE_S1_Create(fopAc_ac_c* i_this) {
         a_this->mAtInfo.mpSound = &a_this->mSound;
 
         a_this->field_0x6aa = 30;
+        a_this->mKeStepTime = 1.0f - DELTA_TIME;
 
              /* dSv_event_flag_c::M_050 - Main Event - Eldin Bridge disappears */
         if (!dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[83])

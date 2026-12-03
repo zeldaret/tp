@@ -484,7 +484,7 @@ void mDoGph_gInf_c::calcFade() {
         if (!cr::interp::isReplayDraw())
 #endif
         {
-            mFadeRate += mFadeSpeed;
+            mFadeRate += mFadeSpeed * drawDelta();
 
             if (mFadeRate < 0.0f) {
                 mFadeRate = 0.0f;
@@ -1629,6 +1629,7 @@ int mDoGph_Painter() {
 
 #if PLATFORM_PC
     if (!cr::interp::isReplayDraw())
+    for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
 #endif
     {
         dComIfGp_particle_calcMenu();

@@ -124,7 +124,7 @@ int daTagHstop_c::execute() {
                 fopAcM_onSwitch(this, 0x8F);
                 field_0x574 = 0;
             } else {
-                field_0x574--;
+                field_0x574 = countDown(field_0x574);
             }
         }
 

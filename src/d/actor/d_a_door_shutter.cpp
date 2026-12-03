@@ -353,9 +353,8 @@ int daDoor20_c::adjustmentProc() {
     local_2c.x += cM_ssin(angle) * -70.0f;
     local_2c.z += cM_scos(angle) * -65.0f;
     if (field_0x6dc > 0) {
-        f32 blend = 1.0f - powf(0.8f, DELTA_TIME);
-        local_38.x += (local_2c.x - local_38.x) * blend;
-        local_38.z += (local_2c.z - local_38.z) * blend;
+        local_38.x = local_38.x * dtDecay(0.8f) + local_2c.x * dtEase(0.2f);
+        local_38.z = local_38.z * dtDecay(0.8f) + local_2c.z * dtEase(0.2f);
         player->setPlayerPosAndAngle(&local_38, player->current.angle.y, 0);
         field_0x6dc = countDown(field_0x6dc);
     } else {

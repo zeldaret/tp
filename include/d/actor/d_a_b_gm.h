@@ -58,11 +58,11 @@ public:
     /* 0x06F8 */ J3DModel* mpSpotLightModel[4];
     /* 0x0708 */ mDoExt_btkAnm* mpSpotLightBtk;
     /* 0x070C */ f32 mSpotLightSize[4];
-    /* 0x071C */ s16 mCounter;
+    /* 0x071C */ f32 mCounter;
     /* 0x071E */ s16 mAction;
     /* 0x0720 */ s16 mMode;
-    /* 0x0722 */ s16 mTimers[4];
-    /* 0x072A */ s16 mInvincibilityTimer;
+    /* 0x0722 */ f32 mTimers[4];
+    /* 0x072A */ f32 mInvincibilityTimer;
     /* 0x072C */ u8 field_0x72C[0x0730 - 0x072C];
     /* 0x0730 */ cXyz field_0x730;
     /* 0x073C */ cXyz field_0x73c;
@@ -82,7 +82,7 @@ public:
     /* 0x1AD8 */ s16 field_0x1ad8;
     /* 0x1ADA */ s16 field_0x1ada;
     /* 0x1ADC */ s16 field_0x1adc;
-    /* 0x1ADE */ s16 field_0x1ade;
+    /* 0x1ADE */ f32 field_0x1ade;
     /* 0x1AE0 */ f32 field_0x1ae0;
     /* 0x1AE4 */ f32 mBodyColorIntensity;
     /* 0x1AE8 */ b_gm_foot mFoot[10];
@@ -90,7 +90,7 @@ public:
     /* 0x1C84 */ u32 field_0x1c84;
     /* 0x1C88 */ u32 field_0x1c88;
     /* 0x1C8C */ s16 mDemoMode;
-    /* 0x1C8E */ s16 mDemoModeTimer;
+    /* 0x1C8E */ f32 mDemoModeTimer;
     /* 0x1C90 */ cXyz mDemoCamEye;
     /* 0x1C9C */ cXyz mDemoCamCenter;
     /* 0x1CA8 */ cXyz mDemoCamEyeTarget;

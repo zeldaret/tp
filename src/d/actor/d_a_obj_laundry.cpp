@@ -115,7 +115,7 @@ void daObjLdy_c::setNormalClothPos() {
         } else {
             if (!windVector.isZero()) {
                 for (int i = 0; i < 3; i++) {
-                    if (cM_rnd() < 0.6f && cM_rnd() < 0.1f * DELTA_TIME) {
+                    if (cM_rnd() < 0.6f && cM_rnd() < tickChance(0.1f)) {
                         joint->mPos3 += joint->mPos4 * windPower;
                     }
                     joint++;

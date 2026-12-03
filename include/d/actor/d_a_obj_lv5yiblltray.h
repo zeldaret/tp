@@ -64,6 +64,7 @@ public:
     /* 0xA54 */ Mtx mHandleMtx;
     /* 0xA84 */ u8 mIsHang;
     /* 0xA88 */ cXyz mHandlePos;
+    f32 mBounceWait;
 };
 
 STATIC_ASSERT(sizeof(daObjYIblltray_c) == 0xa94);

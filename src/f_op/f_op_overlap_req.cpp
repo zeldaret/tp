@@ -24,9 +24,10 @@ static int fopOvlpReq_phase_Done(overlap_request_class* i_overlapReq) {
 
 static s32 fopOvlpReq_phase_IsDone(overlap_request_class* i_overlapReq) {
     cReq_Done(&i_overlapReq->base);
-    if (i_overlapReq->field_0x2-- <= 0) {
+    if (i_overlapReq->field_0x2 <= 0.0f) {
         return cPhs_NEXT_e;
     }
+    i_overlapReq->field_0x2 = countDown(i_overlapReq->field_0x2);
 
     return cPhs_INIT_e;
 }
@@ -41,11 +42,11 @@ static int fopOvlpReq_phase_IsWaitOfFadeout(overlap_request_class* i_overlapReq)
 }
 
 static int fopOvlpReq_phase_WaitOfFadeout(overlap_request_class* i_overlapReq) {
-    if (i_overlapReq->peektime) {
-        i_overlapReq->peektime--;
+    if (i_overlapReq->peektime != 0.0f) {
+        i_overlapReq->peektime = countDown(i_overlapReq->peektime);
     }
 
-    if (i_overlapReq->base.flag2 == 2 && !i_overlapReq->peektime) {
+    if (i_overlapReq->base.flag2 == 2 && i_overlapReq->peektime == 0.0f) {
         cReq_Command(&i_overlapReq->overlap_task->request, 2);
         return cPhs_NEXT_e;
     }
@@ -140,7 +141,7 @@ int fopOvlpReq_Cancel(overlap_request_class* i_overlapReq) {
 }
 
 int fopOvlpReq_Is_PeektimeLimit(overlap_request_class* i_overlapReq) {
-    if (i_overlapReq->peektime == 0) {
+    if (i_overlapReq->peektime == 0.0f) {
         return TRUE;
     }
     return FALSE;

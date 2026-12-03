@@ -56,7 +56,7 @@ static void npc_worm_ground(npc_worm_class* i_this) {
         if (player->checkWolfDig()) {
             cXyz diff = player->getLeftHandPos() - i_this->current.pos;
             if (diff.abs() < 35.0f) {
-                i_this->field_0x5e8[0] = cM_rndF(5.0f) + 10.0f;
+                i_this->field_0x5e8[0] = (s16)(cM_rndF(5.0f) + 10.0f);
                 i_this->field_0x5a8 = 2;
                 i_this->current.pos.x = player->getLeftHandPos().x + cM_rndFX(20.0f);
                 i_this->current.pos.z = player->getLeftHandPos().z + cM_rndFX(20.0f);
@@ -86,7 +86,7 @@ static void npc_worm_normal(npc_worm_class* i_this) {
         a_this->speedF = 0.0f;
         a_this->shape_angle.x = -cM_rndF(16000.0f);
         i_this->field_0x5d0 = 10.0f;
-        i_this->field_0x5e8[1] = cM_rndF(60.0f) + 130.0f;
+        i_this->field_0x5e8[1] = (s16)(cM_rndF(60.0f) + 130.0f);
         i_this->field_0x5a8 = 1;
         i_this->field_0x5e6 = 1;
         break;
@@ -97,7 +97,7 @@ static void npc_worm_normal(npc_worm_class* i_this) {
         a_this->speedF = cM_rndF(2.0f) + 4.0f;
         a_this->shape_angle.x = -cM_rndF(16000.0f);
         i_this->field_0x5d0 = 10.0f;
-        i_this->field_0x5e8[1] = cM_rndF(60.0f) + 130.0f;
+        i_this->field_0x5e8[1] = (s16)(cM_rndF(60.0f) + 130.0f);
         i_this->field_0x5a8 = 1;
         i_this->field_0x5e6 = 1;
     case 1:
@@ -105,7 +105,7 @@ static void npc_worm_normal(npc_worm_class* i_this) {
             i_this->field_0x5e8[0] == 0)
         {
             i_this->field_0x5ca = a_this->current.angle.y + (s16)cM_rndFX(20000.0f);
-            i_this->field_0x5e8[0] = cM_rndF(10.0f) + 3.0f;
+            i_this->field_0x5e8[0] = (s16)(cM_rndF(10.0f) + 3.0f);
             a_this->speedF = cM_rndF(0.75f) + 0.5f;
         }
 
@@ -146,7 +146,7 @@ static void npc_worm_dive(npc_worm_class* i_this) {
         break;
     }
 
-    i_this->shape_angle.y += 1000;
+    i_this->shape_angle.y += (s16)(1000.0f * DELTA_TIME);
     cLib_addCalcAngleS2(&i_this->shape_angle.x, 0x3ff0, 8, 0x400);
     cXyz local_1c;
     cXyz cStack_28;
@@ -156,8 +156,8 @@ static void npc_worm_dive(npc_worm_class* i_this) {
     local_1c.y = -1.0f;
     local_1c.z = 0.0f;
     mDoMtx_stack_c::multVec(&local_1c, &cStack_28);
-    i_this->current.pos += cStack_28;
-    i_this->field_0x5e4 += 0xa00;
+    i_this->current.pos += cStack_28 * DELTA_TIME;
+    i_this->field_0x5e4 += (s16)(0xa00 * DELTA_TIME);
     cLib_addCalc2(&i_this->field_0x5d4, 1.0f, 0.1f, 0.02f);
 }
 
@@ -209,9 +209,9 @@ static void action(npc_worm_class* i_this) {
 
     if (local_140 == 1) {
         i_this->field_0x5ac = 2000;
-        i_this->field_0x5aa += i_this->field_0x5ac;
+        i_this->field_0x5aa += (s16)(i_this->field_0x5ac * DELTA_TIME);
         i_this->field_0x5b0 = 8000.0f;
-        i_this->field_0x5ae = cM_ssin(i_this->field_0x5a4 * 600) * 2000.0f + 4000.0f;
+        i_this->field_0x5ae = cM_ssin((s16)(s32)(i_this->field_0x5a4 * 600)) * 2000.0f + 4000.0f;
 
         for (int i = 0; i < 9; i++) {
             i_this->field_0x5b4[i] = i_this->field_0x5b0 * cM_ssin(i_this->field_0x5aa - i * i_this->field_0x5ae);
@@ -219,7 +219,7 @@ static void action(npc_worm_class* i_this) {
         i_this->shape_angle.y = (int)(-(i_this->field_0x5b4[3]  * 2)) + a_this->current.angle.y;
         cLib_addCalc2(&i_this->field_0x5d0, 10.0f, 1.0f, 1.0f);
     } else if (local_140 == 2) {
-        i_this->field_0x5aa += i_this->field_0x5ac;
+        i_this->field_0x5aa += (s16)(i_this->field_0x5ac * DELTA_TIME);
         i_this->field_0x5b0 = 8000.0f;
         i_this->field_0x5ae = 3000;
         int local_154 = 0.17f * (i_this->field_0x5cc - a_this->current.pos.y);
@@ -242,10 +242,10 @@ static void action(npc_worm_class* i_this) {
         local_124.y = 0.0f;
         local_124.z = a_this->speedF;
         MtxPosition(&local_124, &local_130);
-        a_this->current.pos.x += local_130.x;
-        a_this->current.pos.y += a_this->speed.y;
-        a_this->current.pos.z += local_130.z;
-        a_this->speed.y -= 5.0f;
+        a_this->current.pos.x += local_130.x * DELTA_TIME;
+        a_this->current.pos.y += a_this->speed.y * DELTA_TIME;
+        a_this->current.pos.z += local_130.z * DELTA_TIME;
+        a_this->speed.y -= 5.0f * DELTA_TIME;
         if (a_this->speed.y < -50.0f) {
             a_this->speed.y = -50.0f;
         }
@@ -293,10 +293,13 @@ static void action(npc_worm_class* i_this) {
 }
 
 static int daNPC_WORM_Execute(npc_worm_class* i_this) {
-    i_this->field_0x5a4++;
+    i_this->field_0x5a4 += DELTA_TIME;
+    if (i_this->field_0x5a4 >= 65536.0f) {
+        i_this->field_0x5a4 -= 65536.0f;
+    }
     for (int i = 0; i < 2; i++) {
         if (i_this->field_0x5e8[i] != 0) {
-            i_this->field_0x5e8[i]--;
+            i_this->field_0x5e8[i] = countDown(i_this->field_0x5e8[i]);
         }
     }
     action(i_this);

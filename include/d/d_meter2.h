@@ -128,12 +128,12 @@ private:
     /* 0x184 */ u8 field_0x184[4];
     /* 0x188 */ f32 field_0x188;
     /* 0x18C */ f32 field_0x18c;
-    /* 0x190 */ s16 field_0x190;
+    /* 0x190 */ f32 field_0x190;
     /* 0x192 */ s16 mNowLifeGauge;
     /* 0x194 */ s16 mMaxLife;
     /* 0x196 */ s16 mNowMagic;
     /* 0x198 */ s16 mMaxMagic;
-    /* 0x19A */ s16 field_0x19a;
+    /* 0x19A */ f32 field_0x19a;
     /* 0x19C */ int mNowOil;
     /* 0x1A0 */ int mMaxOil;
     /* 0x1A4 */ int mNowOxygen;
@@ -141,7 +141,7 @@ private:
     /* 0x1AC */ int field_0x1ac;
     /* 0x1B0 */ s16 mRupeeNum;
     /* 0x1B2 */ s16 mKeyNum;
-    /* 0x1B4 */ s16 field_0x1b4;
+    /* 0x1B4 */ f32 field_0x1b4;
     /* 0x1B6 */ u16 mSubContentsStringType;
     /* 0x1B8 */ u16 field_0x1b8[5];
     /* 0x1C2 */ u8 mLightDropNum;
@@ -300,6 +300,8 @@ private:
     /* 0x460 */ u8 field_0x460[0x4bc - 0x460];
     /* 0x4BC */ u8 field_0x4bc;
     /* 0x4BC */ u8 field_0x4bd;
+    f32 mRetailStepAccum;
+    bool mRetailStep;
 };
 
 #endif /* D_METER_D_METER2_H */

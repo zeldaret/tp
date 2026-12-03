@@ -229,7 +229,7 @@ static int daE_Ga_Create(fopAc_ac_c* i_this) {
         for (int i = 0; i < a_this->ga_num; i++) {
             a_this->ga_s[i].initialized = TRUE;
             a_this->ga_s[i].position = i_this->home.pos;
-            a_this->ga_s[i].field_0x44 = wrapAngle(cM_rndF(0x10000));
+            a_this->ga_s[i].field_0x44 = wrapAngle((int)cM_rndF(0x10000));
 
             if (a_this->prm1 == 0) {
                 a_this->ga_s[i].size = 0.3f + cM_rndF(0.3f);

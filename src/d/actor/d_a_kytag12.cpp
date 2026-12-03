@@ -984,11 +984,7 @@ static int daKytag12_Execute(kytag12_class* i_this) {
         break;
     }
 
-    i_this->mFrameAccum += DELTA_TIME;
-    i_this->mFrameStep = i_this->mFrameAccum >= 1.0f;
-    if (i_this->mFrameStep) {
-        i_this->mFrameAccum -= 1.0f;
-    }
+    i_this->mFrameStep = retailSteps(i_this->mFrameAccum) > 0;
 
     if (i_this->field_0x574 == 1) {
         daKytag12_Execute_arrival(i_this);

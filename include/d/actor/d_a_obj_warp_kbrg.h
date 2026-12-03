@@ -81,7 +81,7 @@ public:
     /* 0x5C0 */ mDoExt_btkAnm* mpPortalBtk;
     /* 0x5C4 */ mDoExt_brkAnm* mpPortalBrk;
     /* 0x5C8 */ u8 field_0x5c8;
-    /* 0x5C9 */ u8 mTimer;
+    /* 0x5C9 */ f32 mTimer;
     /* 0x5CA */ u8 mAction;
     /* 0x5CB */ u8 mPrmInit;
     /* 0x5CC */ u16 mMsgID;
@@ -100,7 +100,7 @@ public:
     /* 0x688 */ JPABaseEmitter* mBindEfEmitterID[4];
     /* 0x698 */ u16 mEffJointNo;
     /* 0x69A */ u8 field_0x69a;
-    /* 0x69B */ u8 field_0x69b;
+    /* 0x69B */ f32 field_0x69b;
 };
 
 STATIC_ASSERT(sizeof(daObjWarpKBrg_c) == 0x69c);

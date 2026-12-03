@@ -129,7 +129,7 @@ private:
     /* 0xF8C */ ActionFunc mSelectAction;
     /* 0xF98 */ ActionFunc mAction;
     /* 0xFA4 */ daNpcT_Path_c mPath;
-    /* 0xFCC */ int field_0xfcc;
+    /* 0xFCC */ f32 field_0xfcc;
     /* 0xFD0 */ int field_0xfd0;
     /* 0xFD4 */ u8 field_0xfd4;
     /* 0xFD5 */ u8 field_0xfd5;

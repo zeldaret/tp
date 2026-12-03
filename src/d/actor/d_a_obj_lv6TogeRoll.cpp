@@ -265,7 +265,7 @@ void daTogeRoll_c::init_modeBoundWait() {
 
 void daTogeRoll_c::modeBoundWait() {
     if (field_0x5db != 0) {
-        field_0x5db -= 1;
+        field_0x5db = countDown(field_0x5db);
     } else {
         field_0x5dc = 0;
         field_0x5b0 = field_0x5bc;

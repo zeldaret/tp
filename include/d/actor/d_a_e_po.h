@@ -75,12 +75,12 @@ public:
     /* 0x5F4 */ f32 field_0x5F4;
     /* 0x5F8 */ Z2CreatureEnemy mSound1;
     /* 0x69C */ Z2CreatureEnemy mSound2;
-    /* 0x740 */ s16 field_0x740;
+    /* 0x740 */ f32 field_0x740;
     /* 0x742 */ s16 mActionID;
     /* 0x744 */ f32 field_0x744;
     /* 0x748 */ u8 field_0x748[0x74A - 0x748];  // Padding
-    /* 0x74A */ s16 field_0x74A[5];
-    /* 0x754 */ s16 field_0x754;
+    /* 0x74A */ f32 field_0x74A[5];
+    /* 0x754 */ f32 field_0x754;
     /* 0x756 */ u8 field_0x756;
     /* 0x757 */ s8 field_0x757;
     /* 0x758 */ u8 field_0x758;
@@ -107,7 +107,7 @@ public:
     /* 0x7DC */ bool field_0x7DC;
     /* 0x7DD */ bool field_0x7DD;
     /* 0x7DE */ s16 field_0x7DE;  // Amount of times bitten by wolf
-    /* 0x7E0 */ s16 field_0x7E0;
+    /* 0x7E0 */ f32 field_0x7E0;
     /* 0x7E2 */ s16 field_0x7E2;
     /* 0x7E4 */ s16 field_0x7E4;
     /* 0x7E6 */ csXyz field_0x7E6[4];
@@ -137,6 +137,7 @@ public:
     /* 0xEB4 */ dPa_hermiteEcallBack_c field_0xEB4;
     /* 0xECC */ u8 field_0xECC;
     /* 0xECD */ u8 field_0xECD[0xee0 - 0xECD];  // Padding
+    f32 mDemoStepTime;
 };
 
 STATIC_ASSERT(sizeof(e_po_class) == 0xee0);

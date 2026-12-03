@@ -136,7 +136,7 @@ private:
     /* 0x10C8 */ actionFunc mNextAction;
     /* 0x10D4 */ actionFunc mAction;
     /* 0x10E0 */ int mShopProcess;
-    /* 0x10E4 */ int field_0x10e4;
+    /* 0x10E4 */ f32 field_0x10e4;
     /* 0x10E8 */ int field_0x10e8;
     /* 0x10EC */ u8 field_0x10ec;
     /* 0x10ED */ u8 field_0x10ed;

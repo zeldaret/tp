@@ -260,8 +260,8 @@ void daNpcPasser_c::executePath() {
             }
         }
 
-        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
-            field_0xb25++;
+        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f * DELTA_TIME) {
+            field_0xb25 += DELTA_TIME;
             if (field_0xb25 > 30) {
                 setAction(MODE_4);
             }
@@ -355,8 +355,8 @@ void daNpcPasser_c::executeEscape() {
         pathMoveF();
         mAcch.CrrPos(dComIfG_Bgsp());
 
-        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f) {
-            field_0xb25++;
+        if (mAcch.ChkWallHit() && current.pos.abs(old.pos) < 2.0f * DELTA_TIME) {
+            field_0xb25 += DELTA_TIME;
             if (field_0xb25 > 30) {
                 setAction(MODE_2);
             }

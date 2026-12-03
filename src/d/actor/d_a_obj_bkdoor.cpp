@@ -114,7 +114,10 @@ int daObjBkDoor_c::Execute(Mtx** i_mtxP) {
                                   /* dSv_event_flag_c::F_0011 - Ordon Ranch - Fence jumping complete */
     BOOL fence_jumping_complete = dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[15]);
 
-    mFrameCounter++;
+    mFrameCounter += DELTA_TIME;
+    if (mFrameCounter >= 2048.0f) {
+        mFrameCounter -= 2048.0f;
+    }
     openCheck();
 
     if (player->checkFrontRollCrash() && !fence_jumping_complete) {
@@ -159,7 +162,7 @@ int daObjBkDoor_c::Execute(Mtx** i_mtxP) {
     *i_mtxP = &mBgMtx;
     setBaseMtx();
 
-    mRotation.y = mSwingSpeed * cM_ssin(mFrameCounter * 4000);
+    mRotation.y = mSwingSpeed * cM_ssin((int)(mFrameCounter * 4000.0f));
     cLib_addCalc0(&this->mSwingSpeed, 0.1f, 20.0f);
 
     return TRUE;

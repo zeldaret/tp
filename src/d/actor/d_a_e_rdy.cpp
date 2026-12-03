@@ -4450,7 +4450,7 @@ static int daE_RDY_Execute(e_rdy_class* i_this) {
     int prevFrame = (int)i_this->mpMorf->getFrame();
     i_this->mpMorf->play(0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
     int frame = i_this->mpMorf->getFrame();
-    bool frameChanged = frame != prevFrame;
+    bool frameChanged = frame != prevFrame || DELTA_TIME == 1.0f;
     if (frameChanged && i_this->mAnm == ANM_RUN && (frame == 1 || frame == 10)) {
         i_this->mSound.startCreatureVoice(Z2SE_EN_RD_V_RUNNING_BREATH, -1);
     }

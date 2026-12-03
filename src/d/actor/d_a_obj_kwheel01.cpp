@@ -120,9 +120,12 @@ void daObjKWheel01_c::setMtx() {
     MTXCopy(mDoMtx_stack_c::get(), mTransformMtx);
     MTXCopy(mDoMtx_stack_c::get(), mNewBgMtx);
 
-    if (mYAngularVelocity && DELTA_TIME != 0.0f) {
+    if (mYAngularVelocity) {
+        if (retailSteps(mShakeStep) > 0) {
+            mShakeOffset.set(cM_rndFX(1.0f), cM_rndFX(1.0f), cM_rndFX(1.0f));
+        }
         mDoMtx_stack_c::copy(mTransformMtx);
-        mDoMtx_stack_c::transM(cM_rndFX(1.0f), cM_rndFX(1.0f), cM_rndFX(1.0f));
+        mDoMtx_stack_c::transM(mShakeOffset.x, mShakeOffset.y, mShakeOffset.z);
         MTXCopy(mDoMtx_stack_c::get(), mTransformMtx);
     }
 

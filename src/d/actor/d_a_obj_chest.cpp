@@ -41,7 +41,7 @@ void daObjChest_c::setBaseMtx() {
     mModifyRotX += mRandomRotX * DELTA_TIME;
     if (mModifyRotX < 0) {
         mModifyRotX = 0;
-        mRandomRotX *= -field_0xa9c;
+        mRandomRotX = (s16)(mRandomRotX * -field_0xa9c);
     }
     mDoMtx_stack_c::transS(current.pos);
     mDoMtx_stack_c::YrotM(shape_angle.y);

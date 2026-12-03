@@ -536,7 +536,7 @@ static void ni_swim(ni_class* i_this) {
         break;
     case 3:
         move_speed = 2.0f;
-        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0)) * 3000.0f;
 
         if (i_this->mTimers[2] == 0) {
             i_this->mMode = 1;
@@ -589,7 +589,7 @@ static int ni_carry(ni_class* i_this) {
             var_f1 = 2500.0f;
         }
 
-        a_this->current.angle.z = var_f1 * cM_ssin((s16)(int)(i_this->mCounter * 9000.0f));
+        a_this->current.angle.z = var_f1 * cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0));
     }
 
     if (!fopAcM_checkCarryNow(a_this)) {
@@ -1027,7 +1027,7 @@ static int ni_play(ni_class* i_this) {
         break;
     case 30:
         var_r30 = 1;
-        i_this->current.angle.z = cM_ssin((s16)(int)(i_this->mCounter * 9000.0f)) * 3000.0f;
+        i_this->current.angle.z = cM_ssin((s16)(int)((f64)i_this->mCounter * 9000.0)) * 3000.0f;
 
         if (i_this->field_0x60c == 0) {
             i_this->mMode = 1;
@@ -1210,7 +1210,7 @@ static void play_camera(ni_class* i_this) {
         mDoGph_gInf_c::fadeOut(0.1f, g_blackColor);
         // fallthrough
     case 2:
-        if (i_this->mPlayCamModeTimer != 30) {
+        if (!passedThisTick(i_this->mPlayCamModeTimer, 30)) {
             break;
         }
 
@@ -1243,9 +1243,9 @@ static void play_camera(ni_class* i_this) {
         } else {
             temp = i_this->mPadSubStickX;
 
-            temp *= TREG_F(3) + 5000.0f;
+            temp *= (TREG_F(3) + 5000.0f) * DELTA_TIME;
             S16_ADD(i_this->field_0xaf4, temp);
-            i_this->field_0xafc += i_this->mPadSubStickY * (TREG_F(7) + -25.0f);
+            i_this->field_0xafc += i_this->mPadSubStickY * (TREG_F(7) + -25.0f) * DELTA_TIME;
 
             if (i_this->field_0xafc > (TREG_F(8) + 800.0f)) {
                 i_this->field_0xafc = (TREG_F(8) + 800.0f);
@@ -1294,7 +1294,7 @@ static void play_camera(ni_class* i_this) {
             i_this->field_0xad4 = sp1FC;
         }
 
-        if (i_this->mPlayCamModeTimer == 350 || (a_this->home.pos.y - a_this->current.pos.y) > 2000.0f) {
+        if (passedThisTick(i_this->mPlayCamModeTimer, 350) || (a_this->home.pos.y - a_this->current.pos.y) > 2000.0f) {
             i_this->mPlayCamMode = 4;
             i_this->mPlayCamModeTimer = 0;
             mDoGph_gInf_c::fadeOut(0.05f, g_blackColor);
@@ -1303,7 +1303,7 @@ static void play_camera(ni_class* i_this) {
     }
     case 4:
         var_r25 = 1;
-        if (i_this->mPlayCamModeTimer == 30) {
+        if (passedThisTick(i_this->mPlayCamModeTimer, 30)) {
             daPy_py_c* upc_pl = (daPy_py_c*)dComIfGp_getPlayer(0);
             mDoGph_gInf_c::fadeOut(-0.05f, g_blackColor);
 
@@ -1333,7 +1333,7 @@ static void play_camera(ni_class* i_this) {
     }
 
     if (i_this->mPlayCamMode != 0) {
-        i_this->mPlayCamModeTimer++;
+        i_this->mPlayCamModeTimer += DELTA_TIME;
 
         cXyz sp214(i_this->field_0xac8);
         cXyz sp220(i_this->field_0xad4);

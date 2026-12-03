@@ -95,6 +95,8 @@ private:
     /* 0xBC */ u8 mNowLineScore;
     /* 0xBD */ s8 field_0xbd;
     /* 0xBE */ u16 mFullScore;
+    f32 mFrameAccum;
+    bool mFrameStep;
 };
 
 #endif /* Z2WOLFHOWLMGR_H */

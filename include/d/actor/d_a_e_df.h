@@ -71,10 +71,10 @@ public:
     /* 0x5B0 */ csXyz mChaseAngle;
     /* 0x5B8 */ s32 mCarryType;
     /* 0x5BC */ u8 mMoguCount;
-    /* 0x5BE */ s16 mTimer;
+    /* 0x5BE */ f32 mTimer;
     /* 0x5C0 */ s32 mAnim;
     /* 0x5C4 */ s16 mTargetAngle;
-    /* 0x5C6 */ s16 mInvincibilityTimer;
+    /* 0x5C6 */ f32 mInvincibilityTimer;
     /* 0x5C8 */ mDoExt_McaMorfSO* mpMorfSO;
     /* 0x5CC */ request_of_phase_process_class mPhaseReq;
     /* 0x5D4 */ u8 field_0x5d4[0x5D8 - 0x5D4];

@@ -1407,7 +1407,7 @@ static void ke_control(daDemo00_c* i_this, demo_s1_ke_s* param_2, int param_3, f
     sp10 = cM_rndF2(65536.0f);
     f26 = 3.0f;
     f25 = actor->current.pos.y;
-    f32 step = drawDelta();
+    f32 step = DELTA_TIME;
     if (step == 0.0f) {
         return;
     }
@@ -1627,7 +1627,7 @@ int daDemo00_c::draw() {
 
                 field_0x291c = current.pos;
                 if (field_0x6b3 != 0) {
-                    field_0x6b3 = field_0x6b3 > drawDelta() ? field_0x6b3 - drawDelta() : 0.0f;
+                    field_0x6b3 = field_0x6b3 > DELTA_TIME ? field_0x6b3 - DELTA_TIME : 0.0f;
                 }
             }
         }
@@ -1701,7 +1701,7 @@ int daDemo00_c::draw() {
             dBgS_CamGndChk_Wtr cam_gndchk;
             cXyz sp110;
 
-            if (floorf(g_Counter.mCounter0Dt / 32.0f) != floorf((g_Counter.mCounter0Dt - drawDelta()) / 32.0f)) {
+            if (floorf(g_Counter.mCounter0Dt / 32.0f) != floorf((g_Counter.mCounter0Dt - DELTA_TIME) / 32.0f)) {
                 spf8 = eyePos;
                 if (field_0x6a8 == 10) {
                     sp110.x = 2.0f;
@@ -1786,7 +1786,7 @@ int daDemo00_c::draw() {
 
         case 1:
             if (g_env_light.mHousiCount < 200) {
-                mHousiAccum += 3.0f * drawDelta();
+                mHousiAccum += 3.0f * DELTA_TIME;
                 int housiStep = (int)mHousiAccum;
                 mHousiAccum -= housiStep;
                 g_env_light.mHousiCount += housiStep;
@@ -1795,7 +1795,7 @@ int daDemo00_c::draw() {
 
         case 2:
             if (g_env_light.mHousiCount > 3) {
-                mHousiAccum += 3.0f * drawDelta();
+                mHousiAccum += 3.0f * DELTA_TIME;
                 int housiStep = (int)mHousiAccum;
                 mHousiAccum -= housiStep;
                 g_env_light.mHousiCount -= housiStep;
@@ -1807,12 +1807,12 @@ int daDemo00_c::draw() {
 
     if (field_0x69c != -1) {
         if (field_0x694 < field_0x69c) {
-            field_0x694 += drawDelta();
+            field_0x694 += DELTA_TIME;
             if (field_0x694 > field_0x69c) {
                 field_0x694 = field_0x69c;
             }
         } else if (field_0x694 > field_0x69c) {
-            field_0x694 -= drawDelta();
+            field_0x694 -= DELTA_TIME;
             if (field_0x694 < field_0x69c) {
                 field_0x694 = field_0x69c;
             }
@@ -1823,12 +1823,12 @@ int daDemo00_c::draw() {
 
     if (field_0x69e != -1) {
         if (field_0x698 < field_0x69e) {
-            field_0x698 += drawDelta();
+            field_0x698 += DELTA_TIME;
             if (field_0x698 > field_0x69e) {
                 field_0x698 = field_0x69e;
             }
         } else if (field_0x698 > field_0x69e) {
-            field_0x698 -= drawDelta();
+            field_0x698 -= DELTA_TIME;
             if (field_0x698 < field_0x69e) {
                 field_0x698 = field_0x69e;
             }
