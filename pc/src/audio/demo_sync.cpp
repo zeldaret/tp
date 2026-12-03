@@ -1,6 +1,7 @@
 #include "cr/audio/demo_sync.hpp"
 
 #include "cr/core/frames/frame_pacer.hpp"
+#include "cr/core/game_version.hpp"
 
 #include "d/d_demo.h"
 #include "rainfall/audio/audio.h"
@@ -145,6 +146,10 @@ namespace cr::audio {
         }
 
         bool readPlayback(Playback &rPlayback) {
+            if (cr::game::IsWii()) {
+                return false;
+            }
+
             RFInputSnapshot input;
             rfInputHooks_GetSnapshot(&input);
             if (input.turbo || dDemo_c::getMode() != 1) {
