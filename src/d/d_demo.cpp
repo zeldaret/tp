@@ -10,6 +10,9 @@
 #include "JSystem/JGadget/pointer.h"
 #include "JSystem/JGadget/define.h"
 #include <cstring>
+#if PLATFORM_PC
+#include "cr/audio/demo_sync.hpp"
+#endif
 
 s16 dDemo_c::m_branchId = -1;
 
@@ -1101,6 +1104,9 @@ int dDemo_c::update() {
         }
     }
 
+#if PLATFORM_PC
+    if (!cr::audio::shouldHoldDemoFrame()) {
+#endif
     if (m_control->forward(1) != 0) {
         m_frame++;
 
@@ -1110,6 +1116,9 @@ int dDemo_c::update() {
     } else {
         m_mode = 2;
     }
+#if PLATFORM_PC
+    }
+#endif
 
     if (m_branchData != NULL) {
         branch();

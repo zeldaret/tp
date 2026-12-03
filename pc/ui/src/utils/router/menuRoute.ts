@@ -5,6 +5,7 @@ import { EMenuScreen, ERoute } from "@/types/router";
 const screenRoutes: Readonly<Record<string, ERoute>> = {
   [EMenuScreen.Main]: ERoute.MainMenu,
   [EMenuScreen.Pause]: ERoute.Pause,
+  [EMenuScreen.Freecam]: ERoute.Freecam,
 };
 
 export function menuRoute(event: TEvent): ERoute | null {

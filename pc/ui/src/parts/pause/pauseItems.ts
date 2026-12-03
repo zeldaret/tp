@@ -56,3 +56,5 @@ export const pauseMapLoaderIndex = pauseMoreItems.findIndex((entry) => entry.key
 export const pauseModsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Mods);
 
 export const pauseSettingsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Settings);
+
+export const pauseScreenshotsIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.Screenshots);

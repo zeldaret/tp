@@ -39,6 +39,7 @@ export type TGlyph = {
 export type TKeyListener = {
   id: number;
   layer: EKeyLayer;
+  press: (key: EMenuKey) => void;
 };
 
 export type TLegendEntry = {

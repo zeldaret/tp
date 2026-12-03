@@ -3,6 +3,7 @@ import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TMod } from "./mods";
 import type { TCollectModel, TSaveFile } from "./saves";
+import type { TScreenshot } from "./screenshots";
 import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
@@ -19,12 +20,16 @@ export enum EDispatchType {
   GameResume = "game/resume",
   GameRespawn = "game/respawn",
   GameTitle = "game/title",
+  FreecamSet = "freecam/set",
+  FreecamToggle = "freecam/toggle",
   SystemOpen = "system/open",
   Log = "system/log",
   SaveDelete = "save/delete",
   ModEnable = "mod/enable",
   ModMove = "mod/move",
   ModsRescan = "mods/rescan",
+  ScreenshotDelete = "screenshot/delete",
+  ScreenshotMenu = "screenshot/menu",
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
@@ -92,6 +97,7 @@ export enum ESystemTarget {
   TexturePacks = "texturepacks",
   Saves = "saves",
   Themes = "themes",
+  Screenshots = "screenshots",
 }
 
 export enum EBridgeEvent {
@@ -102,6 +108,7 @@ export enum EBridgeEvent {
   InputExtra = "input/extra",
   SavesChanged = "saves/changed",
   ModsChanged = "mods/changed",
+  ScreenshotsChanged = "screenshots/changed",
   SetupChanged = "setup/changed",
   ThemesChanged = "themes/changed",
   MenuOpen = "menu/open",
@@ -110,6 +117,7 @@ export enum EBridgeEvent {
   TexturePacksChanged = "texturepacks/changed",
   UpdaterChanged = "updater/changed",
   Fps = "game/fps",
+  FreecamState = "freecam/state",
   Phase = "game/phase",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
@@ -119,6 +127,7 @@ export enum EBridgeEvent {
 export enum EBridgeQuery {
   SavesList = "saves/list",
   ModsList = "mods/list",
+  ScreenshotsList = "screenshots/list",
   InputController = "input/controller",
   BootState = "boot/state",
   SetupState = "setup/state",
@@ -147,11 +156,15 @@ export type TCommand =
   | { type: EDispatchType.GameResume }
   | { type: EDispatchType.GameRespawn }
   | { type: EDispatchType.GameTitle }
+  | { type: EDispatchType.FreecamSet; enabled: boolean }
+  | { type: EDispatchType.FreecamToggle }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }
   | { type: EDispatchType.ModMove; id: string; index: number }
   | { type: EDispatchType.ModsRescan }
+  | { type: EDispatchType.ScreenshotDelete; file: string }
+  | { type: EDispatchType.ScreenshotMenu; file: string; inMenu: boolean }
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
@@ -183,6 +196,7 @@ export type TEvent =
   | { type: EBridgeEvent.InputExtra }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
   | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
+  | { type: EBridgeEvent.ScreenshotsChanged; files: TScreenshot[] }
   | ({ type: EBridgeEvent.SetupChanged } & TSetupState)
   | { type: EBridgeEvent.ThemesChanged; themes: TTheme[] }
   | { type: EBridgeEvent.MenuOpen; screen: string }
@@ -191,6 +205,7 @@ export type TEvent =
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.UpdaterChanged; state: TUpdateState }
   | { type: EBridgeEvent.Fps; fps: number }
+  | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
@@ -210,6 +225,7 @@ export type TBootState = {
 export interface IBridgeQueries {
   [EBridgeQuery.SavesList]: { req: void; res: TSaveFile[] | null };
   [EBridgeQuery.ModsList]: { req: void; res: TMod[] };
+  [EBridgeQuery.ScreenshotsList]: { req: void; res: TScreenshot[] };
   [EBridgeQuery.InputController]: { req: void; res: TControllerInfo };
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };

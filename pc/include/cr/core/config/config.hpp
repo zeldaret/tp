@@ -48,6 +48,7 @@ constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
 constexpr static const char* CRASH_FOLDERNAME = "crash_dumps";
 constexpr static const char* LOGS_FOLDERNAME = "logs";
+constexpr static const char* SCREENSHOTS_FOLDERNAME = "screenshots";
 constexpr static const char* CONFIG_FILENAME  = "config.ini";
 
 /* Configurations */
@@ -292,10 +293,13 @@ struct GameConfig {
     ConfigEntry<std::string> texture_pack_order = CONFIG_ENTRY("texture_pack_order", std::string(""));
     ConfigEntry<std::string> disabled_texture_packs = CONFIG_ENTRY("disabled_texture_packs", std::string(""));
     ConfigEntry<std::string> ui_theme = CONFIG_ENTRY("ui_theme", std::string("default"));
+    ConfigEntry<bool> menu_music_muted = CONFIG_ENTRY_BOOLEAN("menu_music_muted");
+    ConfigEntry<bool> menu_screenshots = CONFIG_ENTRY_BOOLEAN("menu_screenshots");
+    ConfigEntry<std::string> hidden_menu_screenshots = CONFIG_ENTRY("hidden_menu_screenshots", std::string(""));
 
     auto entries() {
         return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor, texture_pack_order,
-                        disabled_texture_packs, ui_theme);
+                        disabled_texture_packs, ui_theme, menu_music_muted, menu_screenshots, hidden_menu_screenshots);
     }
 };
 
@@ -323,6 +327,32 @@ struct UpdaterConfig {
 
     auto entries() {
         return std::tie(auto_check);
+    }
+};
+
+/* Freecam */
+struct FreecamConfig {
+    const char* header = "freecam";
+    ConfigEntry<float> speed           = CONFIG_ENTRY("speed", 300.0f);
+    ConfigEntry<float> look_speed      = CONFIG_ENTRY("look_speed", 1.0f);
+    ConfigEntry<bool>  invert_y        = CONFIG_ENTRY_BOOLEAN("invert_y");
+    ConfigEntry<bool>  control_camera  = CONFIG_ENTRY("control_camera", true);
+    ConfigEntry<bool>  freeze_world    = CONFIG_ENTRY_BOOLEAN("freeze_world");
+    ConfigEntry<bool>  hide_hud        = CONFIG_ENTRY("hide_hud", true);
+    ConfigEntry<bool>  hide_panel      = CONFIG_ENTRY_BOOLEAN("hide_panel");
+    ConfigEntry<bool>  exit_on_damage  = CONFIG_ENTRY("exit_on_damage", true);
+
+    auto entries() {
+        return std::tie(
+            speed,
+            look_speed,
+            invert_y,
+            control_camera,
+            freeze_world,
+            hide_hud,
+            hide_panel,
+            exit_on_damage
+        );
     }
 };
 
@@ -407,6 +437,7 @@ public:
     static AudioConfig audio;
     static CosmeticsConfig cosmetics;
     static UpdaterConfig updater;
+    static FreecamConfig freecam;
     
     /* Enum <-> String Helpers */
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode

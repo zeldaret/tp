@@ -1,0 +1,21 @@
+.menuToggles {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.menuToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(239, 230, 204, 0);
+  background-color: rgba(0, 0, 0, 0);
+  pointer-events: auto;
+}
+
+.menuToggleFocused {
+  border-color: rgba(232, 193, 90, 0.45);
+  background-color: rgba(0, 0, 0, 0.3);
+}
