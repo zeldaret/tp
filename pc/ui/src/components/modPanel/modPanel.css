@@ -20,19 +20,13 @@
 .modPanelCard {
   position: absolute;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
   background-color: #0d120d;
   border-width: 1px;
   border-style: solid;
   border-color: #8a7340;
   border-radius: 12px;
-}
-
-.modPanelBody {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
 }
 
 .modPanelHeader {

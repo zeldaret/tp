@@ -163,7 +163,7 @@ export type TCommand =
   | { type: EDispatchType.TexturePackMove; id: string; index: number }
   | { type: EDispatchType.ThemeSelect; id: string }
   | { type: EDispatchType.ThemesRescan }
-  | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
+  | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: unknown }
   | { type: EDispatchType.ModUiShow; modId: string }
   | { type: EDispatchType.ModUiHide }
   | ({ type: EDispatchType.MapWarp } & TMapWarp)

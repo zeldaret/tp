@@ -28,7 +28,7 @@ export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle
   const { px } = useUiScale();
   const hints = layout.detail.height >= px(480);
   const showFolder = layout.detail.height >= px(520);
-  const hasPanel = Boolean(mod.hasPanel);
+  const hasPanel = mod.hasPanel;
 
   return (
     <Parchment box={layout.detail} title={mod.name} fadeKey={mod.id}>

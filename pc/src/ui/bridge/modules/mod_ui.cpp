@@ -24,10 +24,7 @@ namespace cr::ui::bridge {
                     onUiEvent(event);
                 });
 
-                for (const std::string &modId: mod::uiTakePendingShows()) {
-                    activePanel_ = modId;
-                    queueShow(modId);
-                }
+                mod::uiTakePendingShows();
             }
 
             ~ModUi() override {
@@ -48,24 +45,13 @@ namespace cr::ui::bridge {
             }
 
         private:
-            void queueShow(const std::string &modId) {
-                pendingEvents_.push_back({{"type", "modui/panel/show"}, {"modId", modId}});
-                pendingEvents_.push_back({
-                    {"type", "modui/state"},
-                    {"modId", modId},
-                    {"state", mod::uiStateJson(modId)},
-                });
-            }
-
             void onUiEvent(const mod::UiEvent &event) {
                 std::lock_guard lock(mutex_);
                 switch (event.type) {
                     case mod::UiEventType::Show:
-                        activePanel_ = event.modId;
                         pendingEvents_.push_back({{"type", "modui/panel/show"}, {"modId", event.modId}});
                         break;
                     case mod::UiEventType::Hide:
-                        activePanel_.clear();
                         pendingEvents_.push_back({{"type", "modui/panel/hide"}});
                         break;
                     case mod::UiEventType::PopupShow:
@@ -84,8 +70,8 @@ namespace cr::ui::bridge {
                 }
             }
 
-            Json activePanel(const Json &) {
-                return {{"modId", activePanel_}};
+            static Json activePanel(const Json &) {
+                return {{"modId", mod::uiActivePanel()}};
             }
 
             static Json activePopups(const Json &) {
@@ -131,7 +117,6 @@ namespace cr::ui::bridge {
             }
 
             int token_ = 0;
-            std::string activePanel_;
             std::mutex mutex_;
             std::vector<Json> pendingEvents_;
         };

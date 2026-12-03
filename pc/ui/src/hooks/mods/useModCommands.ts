@@ -36,7 +36,6 @@ export function useModCommands(showToast: TShowToast): TModCommands {
   };
 
   const openMenu = (mod: TMod): void => {
-    if (!mod.hasPanel) return;
     sound.click();
     bridge.dispatch({ type: EDispatchType.ModUiShow, modId: mod.id });
   };

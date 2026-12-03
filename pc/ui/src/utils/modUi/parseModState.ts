@@ -1,7 +1,10 @@
-export function parseModState(raw: string | undefined): Record<string, unknown> {
-  if (!raw) return {};
+import type { TModState } from "@/types/modUi";
+
+export function parseModState(json: string | undefined): TModState {
+  if (!json) return {};
+
   try {
-    return JSON.parse(raw);
+    return JSON.parse(json);
   } catch {
     return {};
   }

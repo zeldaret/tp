@@ -67,7 +67,7 @@ export function ModRow({
   const menuWidth = px(128);
   const gap = px(10);
   const toggleHeight = Math.round(Math.min(px(44), height * 0.46));
-  const showMenu = Boolean(mod.hasPanel) && !moving;
+  const showMenu = mod.hasPanel && !moving;
   const actionsWidth = toggleWidth + (showMenu ? menuWidth + gap : 0);
 
   const nameClass = lit ? "modRowName modRowNameOn" : mod.enabled ? "modRowName" : "modRowName modRowNameOff";

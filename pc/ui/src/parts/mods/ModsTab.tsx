@@ -97,7 +97,7 @@ export function ModsTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMods
             onToggle={() => focus.toggle(index)}
             onToggleMove={focus.toggleMove}
             onCancelMove={focus.cancelMove}
-            onOpenMenu={focus.openMenu}
+            onOpenMenu={() => focus.openMenu(index)}
           />
         )}
         <Toast toast={toast} />
