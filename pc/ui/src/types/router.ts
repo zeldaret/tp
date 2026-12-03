@@ -13,6 +13,8 @@ export enum ERoute {
   PauseSettings = "pauseSettings",
   Freecam = "freecam",
   Mods = "mods",
+  Screenshots = "screenshots",
+  PauseScreenshots = "pauseScreenshots",
   Game = "game",
 }
 

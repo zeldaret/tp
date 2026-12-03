@@ -48,6 +48,7 @@ constexpr static const char* SAVES_FOLDERNAME = "saves";
 constexpr static const char* CACHE_FOLDERNAME = "shader_cache";
 constexpr static const char* CRASH_FOLDERNAME = "crash_dumps";
 constexpr static const char* LOGS_FOLDERNAME = "logs";
+constexpr static const char* SCREENSHOTS_FOLDERNAME = "screenshots";
 constexpr static const char* CONFIG_FILENAME  = "config.ini";
 
 /* Configurations */
@@ -292,10 +293,13 @@ struct GameConfig {
     ConfigEntry<std::string> texture_pack_order = CONFIG_ENTRY("texture_pack_order", std::string(""));
     ConfigEntry<std::string> disabled_texture_packs = CONFIG_ENTRY("disabled_texture_packs", std::string(""));
     ConfigEntry<std::string> ui_theme = CONFIG_ENTRY("ui_theme", std::string("default"));
+    ConfigEntry<bool> menu_music_muted = CONFIG_ENTRY_BOOLEAN("menu_music_muted");
+    ConfigEntry<bool> menu_screenshots = CONFIG_ENTRY_BOOLEAN("menu_screenshots");
+    ConfigEntry<std::string> hidden_menu_screenshots = CONFIG_ENTRY("hidden_menu_screenshots", std::string(""));
 
     auto entries() {
         return std::tie(language, play_style_chosen, creact_mode, creact_ui_scale, ui_form_factor, texture_pack_order,
-                        disabled_texture_packs, ui_theme);
+                        disabled_texture_packs, ui_theme, menu_music_muted, menu_screenshots, hidden_menu_screenshots);
     }
 };
 

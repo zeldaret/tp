@@ -1,0 +1,50 @@
+@keyframes screenshotBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes screenshotBackdropZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.screenshotBackdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.screenshotBackdropSlide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  animation: screenshotBackdropFadeIn 2400ms ease-in-out 0s 1 both;
+}
+
+.screenshotBackdropImage {
+  animation: screenshotBackdropZoom 26000ms linear 0s 1 both;
+}
+
+.screenshotBackdropShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(10, 9, 6, 0.64);
+}

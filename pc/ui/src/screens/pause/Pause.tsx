@@ -16,10 +16,11 @@ import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseMapLoaderPanel } from "@/parts/pause/PauseMapLoaderPanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseModsIndex, pauseMoreIndex, pauseMoreItems, pauseSettingsIndex } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
+import { pauseReturnFocus } from "@/utils/pause/pauseReturnFocus";
 import { playTimeLabel } from "@/utils/pause/playTimeLabel";
 import "./pause.css";
 
@@ -45,9 +46,8 @@ export function Pause() {
   const ui = useUiScale();
   const layout = pauseLayout(ui, pauseMainItems.length, pauseMoreItems.length);
 
-  const returnIndex = router.from === ERoute.PauseSettings ? pauseSettingsIndex : router.from === ERoute.Mods ? pauseModsIndex : 0;
-  const [focus, setFocus] = useState<TPauseFocus>({ zone: EPauseZone.Main, index: returnIndex });
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [focus, setFocus] = useState<TPauseFocus>(() => pauseReturnFocus(router.from));
+  const [moreOpen, setMoreOpen] = useState(focus.zone === EPauseZone.More);
   const [mapLoaderOpen, setMapLoaderOpen] = useState(false);
   const [confirming, setConfirming] = useState<TPauseEntry | null>(null);
   const [toast, showToast] = useToast();
@@ -134,6 +134,10 @@ export function Pause() {
         sound.click();
         bridge.dispatch({ type: EDispatchType.FreecamToggle });
         bridge.dispatch({ type: EDispatchType.GameResume });
+        return;
+      case EPauseItem.Screenshots:
+        sound.click();
+        router.replace(ERoute.PauseScreenshots);
         return;
       default:
         notReady(entry);

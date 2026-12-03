@@ -5,6 +5,11 @@ export interface IIconProps {
   className?: string;
 }
 
+export interface IToggleIconProps extends IIconProps {
+  color: string;
+  off: boolean;
+}
+
 export enum ERelicItem {
   PoeSoul = "poeSoul",
 }
