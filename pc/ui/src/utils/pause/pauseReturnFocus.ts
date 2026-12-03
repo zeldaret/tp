@@ -1,12 +1,13 @@
 import { EPauseZone } from "@/types/pause";
 import type { TPauseFocus } from "@/types/pause";
 import { ERoute } from "@/types/router";
-import { pauseModsIndex, pauseScreenshotsIndex, pauseSettingsIndex } from "@/parts/pause/pauseItems";
+import { pauseModsIndex, pauseMoreIndex, pauseScreenshotsIndex, pauseSettingsIndex } from "@/parts/pause/pauseItems";
 
 const returnFocus: Readonly<Partial<Record<ERoute, TPauseFocus>>> = {
   [ERoute.PauseSettings]: { zone: EPauseZone.Main, index: pauseSettingsIndex },
   [ERoute.Mods]: { zone: EPauseZone.Main, index: pauseModsIndex },
   [ERoute.PauseScreenshots]: { zone: EPauseZone.More, index: pauseScreenshotsIndex },
+  [ERoute.Updates]: { zone: EPauseZone.Main, index: pauseMoreIndex },
 };
 
 export function pauseReturnFocus(from: ERoute | null): TPauseFocus {

@@ -227,4 +227,23 @@ if(CR_UI_CREACT)
         )
     endif()
     target_link_libraries(courage PRIVATE miniz)
+
+    if(WIN32)
+        target_link_libraries(courage PRIVATE winhttp bcrypt)
+    else()
+        find_package(OpenSSL)
+        if(OpenSSL_FOUND)
+            CPMAddPackage(
+                NAME httplib
+                GITHUB_REPOSITORY yhirose/cpp-httplib
+                VERSION 0.18.3
+                DOWNLOAD_ONLY YES
+            )
+            target_include_directories(courage PRIVATE ${httplib_SOURCE_DIR})
+            target_compile_definitions(courage PRIVATE CR_HTTPS=1 CPPHTTPLIB_OPENSSL_SUPPORT)
+            target_link_libraries(courage PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+        else()
+            message(STATUS "OpenSSL not found, update checks are disabled in this build")
+        endif()
+    endif()
 endif()

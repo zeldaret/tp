@@ -8,6 +8,7 @@ import type { TSettingsCategory, TSettingValue, TSettingValues } from "./setting
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
 import type { TTheme } from "./themes";
+import type { TUpdateState } from "./updates";
 import type { TMapCutscene, TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
 
 export enum EDispatchType {
@@ -45,6 +46,11 @@ export enum EDispatchType {
   ModUiEmit = "modui/emit",
   MapWarp = "map/warp",
   MapCutscene = "map/cutscene",
+  UpdaterCheck = "updater/check",
+  UpdaterInstall = "updater/install",
+  UpdaterRestart = "updater/restart",
+  UpdaterAcknowledge = "updater/acknowledge",
+  UpdaterOpen = "updater/open",
 }
 
 export enum ETrack {
@@ -109,6 +115,7 @@ export enum EBridgeEvent {
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
   TexturePacksChanged = "texturepacks/changed",
+  UpdaterChanged = "updater/changed",
   Fps = "game/fps",
   FreecamState = "freecam/state",
   Phase = "game/phase",
@@ -137,6 +144,7 @@ export enum EBridgeQuery {
   MapStages = "map/stages",
   MapScan = "map/scan",
   MapCutscenes = "map/cutscenes",
+  UpdaterState = "updater/state",
 }
 
 export type TCommand =
@@ -173,6 +181,11 @@ export type TCommand =
   | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: any }
   | ({ type: EDispatchType.MapWarp } & TMapWarp)
   | { type: EDispatchType.MapCutscene; event: string; stage: string }
+  | { type: EDispatchType.UpdaterCheck }
+  | { type: EDispatchType.UpdaterInstall }
+  | { type: EDispatchType.UpdaterRestart }
+  | { type: EDispatchType.UpdaterAcknowledge }
+  | { type: EDispatchType.UpdaterOpen; url: string }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -190,6 +203,7 @@ export type TEvent =
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
+  | { type: EBridgeEvent.UpdaterChanged; state: TUpdateState }
   | { type: EBridgeEvent.Fps; fps: number }
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
@@ -228,6 +242,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
   [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
+  [EBridgeQuery.UpdaterState]: { req: void; res: TUpdateState };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

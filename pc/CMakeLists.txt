@@ -10,7 +10,7 @@ if(BUILD_SWITCH)
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
 endif()
 
-project(CourageReborn VERSION 0.1.0 LANGUAGES C CXX)
+project(CourageReborn VERSION 0.3.0 LANGUAGES C CXX)
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
     set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
@@ -98,7 +98,7 @@ endforeach()
 # =============================================================================
 
 set(APP_NAME "Courage Reborn" CACHE STRING "Application display name")
-set(APP_VERSION "${PROJECT_VERSION}" CACHE STRING "Application version string")
+set(APP_VERSION "${PROJECT_VERSION}")
 set(MAC_BUNDLE_ID "org.linifadomra.courage_reborn" CACHE STRING
     "macOS bundle identifier for the app bundle (must match SDL_SetAppMetadata)")
 

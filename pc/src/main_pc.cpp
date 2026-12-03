@@ -57,6 +57,7 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/session.hpp"
 #include "cr/ui/setup.hpp"
 #include "cr/ui/themes/runtime.hpp"
+#include "cr/updater/updater.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -412,6 +413,9 @@ int main(int argc, char *argv[]) {
     cr::mod::init();
 
     cr::texpack::init();
+#if CR_UI_CREACT
+    cr::updater::start();
+#endif
     cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
     cr::render::init();
@@ -419,6 +423,9 @@ int main(int argc, char *argv[]) {
     runStaticInit();
     run(argc, argv, platform);
 
+#if CR_UI_CREACT
+    cr::updater::shutdown();
+#endif
     cr::discord::shutdown();
     cr::texpack::shutdown();
 

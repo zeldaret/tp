@@ -321,6 +321,15 @@ struct AudioConfig {
     }
 };
 
+struct UpdaterConfig {
+    const char* header = "updater";
+    ConfigEntry<bool> auto_check = CONFIG_ENTRY("auto_check", true);
+
+    auto entries() {
+        return std::tie(auto_check);
+    }
+};
+
 /* Freecam */
 struct FreecamConfig {
     const char* header = "freecam";
@@ -427,6 +436,7 @@ public:
     static GameConfig game;
     static AudioConfig audio;
     static CosmeticsConfig cosmetics;
+    static UpdaterConfig updater;
     static FreecamConfig freecam;
     
     /* Enum <-> String Helpers */
