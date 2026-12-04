@@ -1,0 +1,29 @@
+.updateStatus {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.updateStatusTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #fbf3dc;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.updateStatusDetail {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #a89f88;
+}
+
+.updateStatusProgress {
+  display: flex;
+}
+
+.updateStatusActions {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+}

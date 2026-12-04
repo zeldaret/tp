@@ -4,6 +4,7 @@ export enum ERoute {
   Rainfall = "rainfall",
   Setup = "setup",
   Studio = "studio",
+  UpdatePrompt = "updatePrompt",
   FirstRun = "firstRun",
   Title = "title",
   MainMenu = "menu",
@@ -13,6 +14,9 @@ export enum ERoute {
   PauseSettings = "pauseSettings",
   Freecam = "freecam",
   Mods = "mods",
+  Updates = "updates",
+  Screenshots = "screenshots",
+  PauseScreenshots = "pauseScreenshots",
   Game = "game",
 }
 

@@ -27,6 +27,7 @@ static int ios_main(int argc, char *argv[]);
 CR_FILENAME_LOGGER();
 
 #include "cr/cr.hpp"
+#include "cr/audio/demo_sync.hpp"
 #include "cr/core/discord/discord.hpp"
 #include "cr/core/dol/assets.hpp"
 #include "cr/core/game_version.hpp"
@@ -56,6 +57,7 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/session.hpp"
 #include "cr/ui/setup.hpp"
 #include "cr/ui/themes/runtime.hpp"
+#include "cr/updater/updater.hpp"
 #endif
 
 #include "cr/boot/assets/setup.hpp"
@@ -210,10 +212,12 @@ namespace {
             cr::ui::collectModel::release();
 #endif
 
+            const float speed = turbo ? Config::display.turbo_speed.value : cr::audio::demoTickScale();
+
             rPacer.setLimit(interpolating ? Config::display.fps_limit.value : 30);
             if (interpolating) {
                 const uint64_t step = delta > MAX_TICKS_PER_FRAME * SIM_FRAME_NS ? SIM_FRAME_NS : delta;
-                accumulator += turbo ? static_cast<uint64_t>(static_cast<double>(step) * Config::display.turbo_speed.value) : step;
+                accumulator += static_cast<uint64_t>(static_cast<double>(step) * speed);
             } else {
                 accumulator = SIM_FRAME_NS;
             }
@@ -248,7 +252,7 @@ namespace {
             cr::mod::postFrame();
             rainfall::renderer::endFrame();
 
-            rPacer.setSpeed(!interpolating && turbo ? Config::display.turbo_speed.value : 1.0f);
+            rPacer.setSpeed(interpolating ? 1.0f : speed);
             rPacer.endFrame(frameStart);
         }
     }
@@ -408,6 +412,9 @@ int main(int argc, char *argv[]) {
     cr::mod::init();
 
     cr::texpack::init();
+#if CR_UI_CREACT
+    cr::updater::start();
+#endif
     cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
     cr::render::init();
@@ -415,6 +422,9 @@ int main(int argc, char *argv[]) {
     runStaticInit();
     run(argc, argv, platform);
 
+#if CR_UI_CREACT
+    cr::updater::shutdown();
+#endif
     cr::discord::shutdown();
     cr::texpack::shutdown();
 

@@ -38,6 +38,10 @@ const eventKeys: Readonly<Partial<Record<EBridgeEvent, EMenuKey>>> = {
 const listeners: TKeyListener[] = [];
 let nextListenerId = 0;
 
+export function pressMenuKey(key: EMenuKey): void {
+  listeners.find((listener) => isTopListener(listeners, listener))?.press(key);
+}
+
 export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, layer = EKeyLayer.Page): void {
   const handlerRef = useRef(onKey);
   handlerRef.current = onKey;
@@ -56,7 +60,7 @@ export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, la
   useEffect(() => {
     if (!enabled) return;
 
-    const listener: TKeyListener = { id: ++nextListenerId, layer };
+    const listener: TKeyListener = { id: ++nextListenerId, layer, press: (key) => handlerRef.current(key) };
     listeners.push(listener);
     listenerRef.current = listener;
 

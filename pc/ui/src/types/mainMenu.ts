@@ -13,12 +13,15 @@ export enum EMenuItem {
   Quit = "quit",
   Screenshots = "screenshots",
   Updates = "updates",
+  Music = "music",
+  Backdrop = "backdrop",
 }
 
 export enum EMenuZone {
   Main = "main",
   Bottom = "bottom",
   More = "more",
+  Corner = "corner",
 }
 
 export type TMenuEntry = {
@@ -48,6 +51,19 @@ export type TMoreMenu = {
   close: (sound: ESound) => void;
 };
 
+export type TMenuPreferences = {
+  musicMuted: boolean;
+  screenshotsShown: boolean;
+  toggleMusic: () => void;
+  toggleScreenshots: () => void;
+};
+
+export type TMenuTogglesLayout = {
+  button: number;
+  icon: number;
+  gap: number;
+};
+
 export type TMenuActions = {
   pressed: EMenuItem | null;
   activate: (entry: TMenuEntry) => void;
@@ -60,6 +76,7 @@ export type TMenuContext = {
   items: TMenuEntry[];
   entry: TMenuEntry | undefined;
   moreOpen: boolean;
+  preferences: TMenuPreferences;
   pressed: EMenuItem | null;
   isFocused: (zone: EMenuZone, index: number) => boolean;
   hover: (next: TMenuFocus) => void;

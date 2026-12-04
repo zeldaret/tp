@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace cr::ui::bridge {
@@ -28,7 +29,17 @@ namespace cr::ui::bridge {
             return mods;
         }
 
+        std::unordered_set<std::string> panelModIds() {
+            std::unordered_set<std::string> ids;
+            for (const mod::ModUiPanel &panel: mod::uiPanels()) {
+                if (!panel.popup)
+                    ids.insert(panel.modId);
+            }
+            return ids;
+        }
+
         Json modList() {
+            const auto panels = panelModIds();
             Json list = Json::array();
             for (const mod::ModInfo &info: modsInOrder()) {
                 list.push_back({
@@ -42,6 +53,7 @@ namespace cr::ui::bridge {
                     {"rootPath", info.rootPath},
                     {"error", info.error},
                     {"needsRestart", info.needsRestart},
+                    {"hasPanel", panels.contains(info.id)},
                 });
             }
             return list;

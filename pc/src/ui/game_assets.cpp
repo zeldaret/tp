@@ -1,6 +1,7 @@
 #include "cr/ui/game_assets.hpp"
 
 #include "cr/ui/game_images.hpp"
+#include "cr/ui/screenshots.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/themes/registry.hpp"
 
@@ -31,6 +32,15 @@ namespace cr::ui {
 
             const std::string_view name = relPath.substr(kPackPrefix.size(), relPath.size() - kPackPrefix.size() - kPreviewSuffix.size());
             return !name.empty() && !name.starts_with('.') && name.find_first_of("/\\:") == std::string_view::npos;
+        }
+
+        bool isScreenshot(std::string_view relPath) {
+            return relPath.starts_with(screenshots::kPrefix);
+        }
+
+        std::string_view screenshotPath(std::string_view relPath) {
+            relPath.remove_prefix(screenshots::kPrefix.size());
+            return relPath;
         }
 
         std::string_view packName(std::string_view relPath) {
@@ -79,6 +89,8 @@ namespace cr::ui {
         out.clear();
         if (gameImages::handles(relPath))
             return gameImages::read(relPath, out);
+        if (isScreenshot(relPath))
+            return screenshots::read(screenshotPath(relPath), out);
 
         std::ifstream file(pathOf(relPath), std::ios::binary | std::ios::ate);
         if (!file)
@@ -99,6 +111,8 @@ namespace cr::ui {
             std::vector<std::uint8_t> png;
             return gameImages::read(relPath, png);
         }
+        if (isScreenshot(relPath))
+            return screenshots::exists(screenshotPath(relPath));
 
         std::error_code ec;
         return std::filesystem::is_regular_file(pathOf(relPath), ec);
