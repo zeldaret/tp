@@ -233,7 +233,7 @@ int daAlink_c::procSumouMove() {
             sp8 = frameCtrl_p->getRate();
 
             if (doTrigger()) {
-                cLib_chaseF(&sp8, 1.5f, 0.1f);
+                cLib_chaseF(&sp8, 1.5f, DELTA_TIME > 0.0f ? 0.1f / DELTA_TIME : 0.0f);
             } else {
                 cLib_addCalc(&sp8, 1.0f, 0.5f, 0.05f, 0.02f);
             }
