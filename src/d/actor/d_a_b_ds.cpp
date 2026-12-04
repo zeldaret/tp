@@ -2936,7 +2936,9 @@ bool daB_DS_c::mNeckAngleSet() {
     cLib_addCalcAngleS2(&current.angle.y, svar5 + vec.atan2sX_Z(), 2, 0x1000);
     cLib_addCalcAngleS2(&current.angle.x, (s16)vec.atan2sY_XZ(), 8, 0x200);
     shape_angle = current.angle;
-    return abs((s16)(shape_angle.y - (svar5 + vec.atan2sX_Z()))) <= 0x200;
+    f32 trackEase = dtEase(0.5f);
+    f32 trackLagScale = DELTA_TIME > 0.0f ? DELTA_TIME * (1.0f - trackEase) / trackEase : 1.0f;
+    return abs((s16)(shape_angle.y - (svar5 + vec.atan2sX_Z()))) <= 0x200 * trackLagScale;
 }
 
 void daB_DS_c::mSetFirstPos() {
