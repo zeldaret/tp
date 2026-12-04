@@ -578,8 +578,8 @@ inline f32 J3DHermiteInterpolation(__REGISTER f32 pp1, __REGISTER s16 const* pp2
 }
 
 template<typename T>
-static bool isStepSegment(const T* pFirst, const T* pKey, u32 keyNum, u32 stride) {
-    if (DELTA_TIME == 1.0f || pKey[stride] - pKey[0] > 1.0f) {
+static bool isStepSegment(f32 frame, const T* pFirst, const T* pKey, u32 keyNum, u32 stride) {
+    if (DELTA_TIME == 1.0f || pKey[stride] - pKey[0] > 1.0f || frame >= pKey[stride] - 0.001f) {
         return false;
     }
     if (pKey != pFirst && pKey[0] - pKey[-(s32)stride] <= 1.0f) {
@@ -617,7 +617,7 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
             }
         }
 
-        if (isStepSegment(pFirst, pData, pKeyTable->mMaxFrame, 3)) {
+        if (isStepSegment(frame, pFirst, pData, pKeyTable->mMaxFrame, 3)) {
             return pData[1];
         }
 
@@ -640,7 +640,7 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
             }
         }
 
-        if (isStepSegment(pFirst, pData, pKeyTable->mMaxFrame, 4)) {
+        if (isStepSegment(frame, pFirst, pData, pKeyTable->mMaxFrame, 4)) {
             return pData[1];
         }
 
