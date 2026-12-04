@@ -323,7 +323,7 @@ struct AudioConfig {
 
 struct UpdaterConfig {
     const char* header = "updater";
-    ConfigEntry<bool> auto_check = CONFIG_ENTRY("auto_check", true);
+    ConfigEntry<bool> auto_check = configEntry("auto_check", true);
 
     auto entries() {
         return std::tie(auto_check);
