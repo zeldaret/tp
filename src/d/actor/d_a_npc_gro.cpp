@@ -1,6 +1,6 @@
 /**
  * @file d_a_npc_gro.cpp
- * 
+ *
 */
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
@@ -271,9 +271,8 @@ static int* l_loadRes_list[4] = {
     l_loadRes_GRO0,
 };
 
-static int l_loadObj_list[2][2] = {
-    {1, 2},
-    {-1, 1},
+static int l_loadObj_list[1][4] = {
+    {1, 2, -1, 1},
 };
 
 static char* l_resNames[3] = {
@@ -682,7 +681,7 @@ BOOL daNpc_grO_c::ctrlBtk() {
             mpMatAnm->setNowOffsetX(cM_ssin(mEyeAngle.y) * 0.02f * -1.0f);
             mpMatAnm->setNowOffsetY(cM_ssin(mEyeAngle.x) * 0.02f);
             mpMatAnm->onEyeMoveFlag();
-            
+
             return TRUE;
         }
 
@@ -844,7 +843,7 @@ bool daNpc_grO_c::setExpressionAnm(int i_idx, bool i_modify) {
             res = setExpressionBtp(EXPR_BTP_GRO_A);
             attr = J3DFrameCtrl::EMode_LOOP;
             break;
-        
+
         default:
             anm = NULL;
             break;
@@ -887,7 +886,7 @@ bool daNpc_grO_c::setExpressionBtp(int i_idx) {
         case EXPR_BTP_TALK_B:
         case EXPR_BTP_CALL:
             break;
-        
+
         case EXPR_BTP_H_CALL_WAIT:
             attr = J3DFrameCtrl::EMode_LOOP;
             break;
@@ -1034,7 +1033,7 @@ int daNpc_grO_c::drawDbgInfo() {
         dDbVw_drawCircleOpa(attention_info.position, distMax, (GXColor){0xC8, 0xC8, 0xC8, 0xFF}, 1, 12);
     }
     #endif
-    
+
     return 0;
 }
 
@@ -1057,7 +1056,7 @@ u8 daNpc_grO_c::getTypeFromParam() {
     switch (param) {
         case 0:
             return TYPE_MINES;
-        
+
         case 1:
             // dSv_event_flag_c::M_076 - Misc. - First conversation with Castle Town Malo Mart shop clerk
             if (daNpcF_chkEvtBit(109)) {
@@ -1072,7 +1071,7 @@ u8 daNpc_grO_c::getTypeFromParam() {
 }
 
 BOOL daNpc_grO_c::isDelete() {
-    /* 
+    /*
         Delete actor if:
         Stage is Goron Mines and the dungeon has been completed
     */
@@ -1256,7 +1255,7 @@ BOOL daNpc_grO_c::selectAction() {
             case TYPE_BOKIN:
                 mNextAction = &daNpc_grO_c::bokinWait;
                 break;
-            
+
             case TYPE_MARO:
                 mNextAction = &daNpc_grO_c::waitMaro;
                 break;
@@ -1265,7 +1264,7 @@ BOOL daNpc_grO_c::selectAction() {
                 mNextAction = &daNpc_grO_c::wait;
                 break;
         }
-        
+
     }
 
     return TRUE;
@@ -1444,8 +1443,8 @@ void daNpc_grO_c::lookat() {
     } else {
         mLookat.setAttnPos(NULL);
     }
-    
-    mLookat.setParam(body_angleX_min, body_angleX_max, body_angleY_min, body_angleY_max, 0.0f, 0.0f, 0.0f, 0.0f, 
+
+    mLookat.setParam(body_angleX_min, body_angleX_max, body_angleY_min, body_angleY_max, 0.0f, 0.0f, 0.0f, 0.0f,
                      head_angleX_min, head_angleX_max, head_angleY_min, head_angleY_max, mCurAngle.y, lookatPos);
     mLookat.calc(this, model->getBaseTRMtx(), lookatAngle, i_snap, angle_delta, FALSE);
 }
@@ -1456,7 +1455,7 @@ void daNpc_grO_c::setExpressionTalkAfter() {
         case EXPR_TALK_B:
             setExpression(EXPR_WAIT_A, -1.0f);
             break;
-        
+
         case EXPR_CALL:
         case EXPR_CALL_B:
             setExpression(EXPR_H_CALL_WAIT, -1.0f);
@@ -1464,14 +1463,14 @@ void daNpc_grO_c::setExpressionTalkAfter() {
 
         case EXPR_BOW:
             break;
-        
+
         case EXPR_BOKIN:
             setExpression(EXPR_H_BOKIN, -1.0f);
             break;
 
         default:
             setExpression(EXPR_NONE, -1.0f);
-            
+
         case EXPR_SWING:
             break;
     }
@@ -1754,11 +1753,11 @@ int daNpc_grO_c::ECut_bokinFinish(int i_staffId) {
                 daNpcF_offTmpBit(12);
                 setLookMode(LOOK_PLAYER);
                 break;
-            
+
             case 0xA:
                 initTalk(mMsgNo, actors);
                 break;
-            
+
             case 0x14:
                 initTalk(mMsgNo, actors);
                 break;
@@ -1783,13 +1782,13 @@ int daNpc_grO_c::ECut_bokinFinish(int i_staffId) {
             }
             break;
         }
-        
+
         case 0xA:
             if (talkProc(NULL, FALSE, actors)) {
                 rv = 1;
             }
             break;
-        
+
         case 0x14: {
             if (talkProc(NULL, FALSE, actors)) {
                 rv = 1;
@@ -1834,7 +1833,7 @@ int daNpc_grO_c::cutPushOut(int i_staffId) {
                 actor_p->pushBackPlayer(0);
                 break;
             }
-            
+
             case 1:
                 setExpression(EXPR_NONE, 0.0f);
                 setMotion(MOT_WAIT_A, 0.0f, 1);
@@ -1849,7 +1848,7 @@ int daNpc_grO_c::cutPushOut(int i_staffId) {
         case 0:
             rv = 1;
             break;
-        
+
         case 1:
             if (talkProc(NULL, TRUE, NULL)) {
                 rv = 1;
