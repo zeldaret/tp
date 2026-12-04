@@ -10,7 +10,7 @@
 struct InputConfig {
     const char* header = "input";
 
-    RF_InputBinding bindings[GC_ACTION_COUNT][2];
+    rainfall::input::Binding bindings[GC_ACTION_COUNT][2];
     float deadzone_left      = 0.1f;
     float deadzone_right     = 0.1f;
     float mouse_sensitivity  = 0.1f;
@@ -34,14 +34,14 @@ struct InputConfig {
     void resetDefaults();
     void registerWithRainfall() const;
     
-    void setBinding(int action, int slot, RF_InputBinding binding);
+    void setBinding(int action, int slot, rainfall::input::Binding binding);
     void clearBinding(int action, int slot);
-    void applyRebind(int action, int slot, RF_InputBinding binding);
+    void applyRebind(int action, int slot, rainfall::input::Binding binding);
 
-    void ParseSection(inih::INIReader& r);
-    void WriteSection(inih::INIReader& r);
+    void parseSection(inih::INIReader& r);
+    void writeSection(inih::INIReader& r);
     static bool isListenCandidate(int scancode);
-    static const char* getBindingDisplayName(RF_InputBinding binding);
+    static const char* getBindingDisplayName(rainfall::input::Binding binding);
     static const char* getActionName(int action);
 };
 

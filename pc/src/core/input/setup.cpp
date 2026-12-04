@@ -90,12 +90,12 @@ namespace {
     void gateSources() {
         const int channels = std::min<int>(rainfall::pad::GetMaxChannels(), PAD_MAX_CONTROLLERS);
         for (int ch = 0; ch < channels; ch++) {
-            rainfall::pad::ISource *inner = rainfall::pad::internal::GetSource(ch);
+            rainfall::pad::ISource *inner = rainfall::pad::internal::getSource(ch);
             if (inner == nullptr) {
                 continue;
             }
             sGates[ch].attach(inner);
-            rainfall::pad::RegisterSource(ch, &sGates[ch]);
+            rainfall::pad::registerSource(ch, &sGates[ch]);
             sGateCount = ch + 1;
         }
     }
@@ -103,7 +103,7 @@ namespace {
 
 void cr::input::ProcessEvent(void* event) {
     cr::input::gyro::processEvent(event);
-    rfInputProcessEvent(event);
+    rainfall::input::processEvent(event);
 #if PC_MOD
     mod::api::MicrophoneManager::instance().handleEvent(static_cast<const SDL_Event*>(event));
 #endif
@@ -113,17 +113,17 @@ void cr::input::Initialize() {
 #if PLATFORM_ANDROID
     cr::input::touch::android::Install();
 #endif
-    rfGamepadInitAttached();
-    rainfall::pad::InitLocalSources();
+    rainfall::input::gamepadInitAttached();
+    rainfall::pad::initLocalSources();
     gateSources();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::updateGamepadAssignments();
 
     Config::input.registerWithRainfall();
 }
 
 void cr::input::Tick() {
-    rainfall::pad::TickAll();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::tickAll();
+    rainfall::pad::updateGamepadAssignments();
     cr::input::dpad::update();
     cr::input::gyro::tick();
 }
@@ -160,17 +160,17 @@ bool cr::input::ReadRawPad(int channel, rainfall::pad::Status* out) {
     return true;
 }
 
-bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
+bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, rainfall::input::Binding &captured) {
     if (keyboard) {
         int key = 0;
-        if (rfInputPollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
-            captured = {RF_SRC_KEYBOARD, key};
+        if (rainfall::input::pollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
+            captured = {rainfall::input::SourceType::Keyboard, key};
             return true;
         }
     }
     if (gamepad) {
         int device = -1;
-        if (rfInputPollLastGamepadInput(&device, &captured)) {
+        if (rainfall::input::pollLastGamepadInput(&device, &captured)) {
             return true;
         }
     }

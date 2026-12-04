@@ -193,7 +193,7 @@ public:
     int height() const { return mPlayer.height(); }
     u8* tile()         { return mFirstFrame ? mDisp[mActiveDisp].data() : nullptr; }
 
-    RFThpPlayer mPlayer;
+    rainfall::ThpPlayer mPlayer;
 
 private:
     void workerLoop() {

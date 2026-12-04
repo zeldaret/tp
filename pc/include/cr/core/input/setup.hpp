@@ -16,5 +16,5 @@ namespace cr::input {
     bool IsGameInputBlockedBy(InputBlocker blocker);
     void SetMaskedButtons(unsigned buttons);
     bool ReadRawPad(int channel, rainfall::pad::Status* out);
-    bool PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding& captured);
+    bool PollBindingCapture(bool keyboard, bool gamepad, rainfall::input::Binding& captured);
 }

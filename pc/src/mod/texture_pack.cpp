@@ -41,9 +41,9 @@ namespace cr::texpack {
 
         std::vector<std::string> currentOrder() {
             std::vector<std::string> order;
-            const unsigned int count = rfTexPackGetPackCount();
+            const unsigned int count = rainfall::texpack::getPackCount();
             for (unsigned int index = 0; index < count; ++index) {
-                if (const char *name = rfTexPackGetPackName(index)) {
+                if (const char *name = rainfall::texpack::getPackName(index)) {
                     order.emplace_back(name);
                 }
             }
@@ -78,7 +78,7 @@ namespace cr::texpack {
         Paths::EnsureDirectory(packDir);
         Paths::EnsureDirectory(dumpDir);
 
-        rfTexPackInitCustom(packDir.string().c_str(), dumpDir.string().c_str());
+        rainfall::texpack::initCustom(packDir.string().c_str(), dumpDir.string().c_str());
         applySavedState();
         s_initialized = true;
     }
@@ -88,7 +88,7 @@ namespace cr::texpack {
             return;
         }
 
-        rfTexPackShutdown();
+        rainfall::texpack::shutdown();
         s_initialized = false;
     }
 
@@ -97,27 +97,27 @@ namespace cr::texpack {
             return;
         }
 
-        rfTexPackRescan();
+        rainfall::texpack::rescan();
     }
 
     bool isEnabled() {
-        return rfTexPackIsEnabled() != 0;
+        return rainfall::texpack::isEnabled() != 0;
     }
 
     void setEnabled(bool enabled) {
-        rfTexPackSetEnabled(enabled ? 1 : 0);
+        rainfall::texpack::setEnabled(enabled ? 1 : 0);
     }
 
     unsigned int getPackCount() {
-        return rfTexPackGetPackCount();
+        return rainfall::texpack::getPackCount();
     }
 
     unsigned int getTextureCount() {
-        return rfTexPackGetTextureCount();
+        return rainfall::texpack::getTextureCount();
     }
 
     const char *getPackName(unsigned int index) {
-        return rfTexPackGetPackName(index);
+        return rainfall::texpack::getPackName(index);
     }
 
     bool isPackEnabled(unsigned int index) {
@@ -153,7 +153,7 @@ namespace cr::texpack {
     }
 
     const char *getRootDir() {
-        return rfTexPackGetRootDir();
+        return rainfall::texpack::getRootDir();
     }
 
     fs::path previewPath(std::string_view packName) {

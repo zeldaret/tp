@@ -46,17 +46,17 @@ float scaleForHeight(int height) {
 }
 
 void applyVSync(float) {
-    rfRendererSetVSync(Config::display.vsync.value);
+    rainfall::renderer::setVSync(Config::display.vsync.value);
 }
 
 void applyWindowMode(float) {
-    rfRendererSetWindowMode(Config::display.window_mode.value);
+    rainfall::renderer::setWindowMode(static_cast<rainfall::WindowMode>(Config::display.window_mode.value));
 }
 
 void applyRenderScale(float) {
     const float scale = Config::display.render_scale.value;
     cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
-    rfRendererSetRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
+    rainfall::renderer::setRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
 }
 
 void applyFrameInterpolation(float) {
@@ -74,17 +74,17 @@ void applyAspectRatio(float) {
 #if RAINFALL_DEV_MODE
 void applyFpsCounter(float) {
 #if !CR_UI_CREACT
-    rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+    rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 }
 #endif
 
 void applyEnhancedBloom(float) {
-    rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
+    rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);
 }
 
 void applyMirrorMode(float) {
-    rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::renderer::setMirrorMode(Config::enhancements.mirror_mode.value);
 }
 
 void applyVolume(float) {
@@ -107,7 +107,7 @@ void applyInput(float) {
 }
 
 void applyMouseMode(float) {
-    rfInputSetMouseModeEnabled(Config::input.mouse_mode);
+    rainfall::input::setMouseModeEnabled(Config::input.mouse_mode);
     Config::input.registerWithRainfall();
 }
 

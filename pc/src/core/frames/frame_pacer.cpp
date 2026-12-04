@@ -46,7 +46,7 @@ void FramePacer::setSpeed(float speed) {
 
 void FramePacer::endFrame(uint64_t frameStart) {
     const uint64_t now = mPlatform.GetTickNS();
-    rfDevOverlayPushFrameSample(static_cast<float>(now - frameStart) / 1.0e6f);
+    rainfall::dev::overlayPushFrameSample(static_cast<float>(now - frameStart) / 1.0e6f);
 
     if (mUnlimited) {
         return;

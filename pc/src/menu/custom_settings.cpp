@@ -807,9 +807,9 @@ void dMenuCust_Settings_c::closeRebindDialog(bool accepted) {
 static void discardPendingBindingInput() {
     int key = 0;
     int device = -1;
-    RF_InputBinding binding;
-    rfInputPollLastPressedKey(&key);
-    rfInputPollLastGamepadInput(&device, &binding);
+    rainfall::input::Binding binding;
+    rainfall::input::pollLastPressedKey(&key);
+    rainfall::input::pollLastGamepadInput(&device, &binding);
 }
 
 void dMenuCust_Settings_c::processRebindInput() {
@@ -821,11 +821,11 @@ void dMenuCust_Settings_c::processRebindInput() {
         return;
     }
 
-    RF_InputBinding captured = RF_BindingNone();
+    rainfall::input::Binding captured = rainfall::input::bindingNone();
     bool got = false;
 
     int key = 0;
-    if (rfInputPollLastPressedKey(&key)) {
+    if (rainfall::input::pollLastPressedKey(&key)) {
 #ifndef __SWITCH__
         if (key == SDL_SCANCODE_ESCAPE) {
             closeRebindDialog(false);
@@ -835,15 +835,15 @@ void dMenuCust_Settings_c::processRebindInput() {
 
         const bool keyboardAllowed = mRebind.source == RebindSource::Keyboard || mRebind.source == RebindSource::Any;
         if (keyboardAllowed && InputConfig::isListenCandidate(key)) {
-            captured = { RF_SRC_KEYBOARD, key };
+            captured = { rainfall::input::SourceType::Keyboard, key };
             got = true;
         }
     }
 
     if (!got && (mRebind.source == RebindSource::Gamepad || mRebind.source == RebindSource::Any)) {
-        RF_InputBinding b;
+        rainfall::input::Binding b;
         int device = -1;
-        if (rfInputPollLastGamepadInput(&device, &b)) {
+        if (rainfall::input::pollLastGamepadInput(&device, &b)) {
             captured = b;
             got = true;
         }
@@ -1552,7 +1552,7 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
             break;
         }
         case OptionType::Rebind: {
-            RF_InputBinding b = Config::input.bindings[opt->rebindAction][opt->rebindSlot];
+            rainfall::input::Binding b = Config::input.bindings[opt->rebindAction][opt->rebindSlot];
             const char* name  = InputConfig::getBindingDisplayName(b);
             for (int j = 0; j < 2; j++)
                 mpValueTb[slot][j]->setString(0x40, name);

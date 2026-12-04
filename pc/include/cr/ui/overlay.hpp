@@ -40,7 +40,7 @@ namespace cr::ui {
 
         Overlay &operator=(const Overlay &) = delete;
 
-        void installHooks(RFRendererConfig &config);
+        void installHooks(rainfall::RendererConfig &config);
 
         bool open(const Config &config);
 
