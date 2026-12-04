@@ -758,7 +758,7 @@ int daSpinner_c::execute() {
 
             if (mSpinnerTag != TAG_END) {
                 if (!dComIfGp_event_runCheck() && mTrigJump) {
-                    field_0xa82 += (s16)(0x200 * DELTA_TIME);
+                    field_0xa82 += 0x200;
                     if (field_0xa82 > 5000) {
                         field_0xa82 = 5000;
                     }
