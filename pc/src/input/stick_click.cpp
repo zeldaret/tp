@@ -17,9 +17,9 @@ namespace cr::input {
 bool rightStickClicked() {
     bool down = false;
 #ifdef __SWITCH__
-    const int count = rfInputGetGamepadDeviceCount();
+    const int count = rainfall::input::getGamepadDeviceCount();
     for (int i = 0; i < count && !down; i++) {
-        down = rfInputGamepadButtonHeld(i, switchRightStickButton);
+        down = rainfall::input::gamepadButtonHeld(i, switchRightStickButton);
     }
 #else
     int count = 0;

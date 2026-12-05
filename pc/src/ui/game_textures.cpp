@@ -23,13 +23,13 @@ namespace cr::ui::gameTextures {
             palette.resize(static_cast<size_t>(timg->numColors) * 4);
             switch (timg->colorFormat) {
                 case GX_TL_IA8:
-                    Rainfall::decodePalette_IA8(source, palette.data(), timg->numColors);
+                    Rainfall::decodePaletteIA8(source, palette.data(), timg->numColors);
                     break;
                 case GX_TL_RGB565:
-                    Rainfall::decodePalette_RGB565(source, palette.data(), timg->numColors);
+                    Rainfall::decodePaletteRGB565(source, palette.data(), timg->numColors);
                     break;
                 default:
-                    Rainfall::decodePalette_RGB5A3(source, palette.data(), timg->numColors);
+                    Rainfall::decodePaletteRGB5A3(source, palette.data(), timg->numColors);
                     break;
             }
             return palette;

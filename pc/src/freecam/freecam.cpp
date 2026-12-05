@@ -109,7 +109,7 @@ namespace cr::freecam {
             float mouseX = 0.0f;
             float mouseY = 0.0f;
             rainfall::input::getMouseDelta(&mouseX, &mouseY);
-            if (!(rainfall::input::isMouseModeEnabled() || rainfall::input::isMouseButtonDown(RF_MOUSE_BUTTON_RIGHT))) {
+            if (!(rainfall::input::isMouseModeEnabled() || rainfall::input::isMouseButtonDown(rainfall::input::kMouseButtonRight))) {
                 mouseX = 0.0f;
                 mouseY = 0.0f;
             }

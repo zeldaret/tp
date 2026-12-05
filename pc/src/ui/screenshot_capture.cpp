@@ -16,7 +16,7 @@ namespace cr::ui::screenshots {
     }
 
     void capture() {
-        if (!rfRendererRequestScreenshot(&onCaptured, nullptr))
+        if (!rainfall::renderer::requestScreenshot(&onCaptured, nullptr))
             LOG_WARN("screenshot not taken: the renderer is busy or cannot capture");
     }
 }

@@ -150,8 +150,8 @@ namespace cr::audio {
                 return false;
             }
 
-            RFInputSnapshot input;
-            rfInputHooks_GetSnapshot(&input);
+            rainfall::InputSnapshot input;
+            rainfall::input::hooksGetSnapshot(&input);
             if (input.turbo || dDemo_c::getMode() != 1) {
                 return false;
             }

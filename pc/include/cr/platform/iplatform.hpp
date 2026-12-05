@@ -25,7 +25,7 @@ namespace cr::platform {
 
         virtual std::string GetName() const = 0;
 
-        virtual RFRendererConfig CreateRainfallConfig(std::string& cacheDir, std::string& backend) = 0;
+        virtual rainfall::RendererConfig CreateRainfallConfig(std::string& cacheDir, std::string& backend) = 0;
 
         virtual uint64_t GetTickNS() = 0;
         virtual void DelayNS(uint64_t ns) = 0;

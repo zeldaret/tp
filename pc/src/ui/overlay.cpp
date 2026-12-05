@@ -101,20 +101,20 @@ namespace cr::ui {
         close();
     }
 
-    void Overlay::installHooks(RFRendererConfig &config) {
+    void Overlay::installHooks(rainfall::RendererConfig &config) {
         chainedOnEvent_ = config.onEvent;
         config.onEvent = &Overlay::onEvent;
         config.onGLPresentOverlay = &Overlay::onGLPresent;
         config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
         config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
-        rfInput_RegisterPauseQuery(&Overlay::isMenuOpen);
+        rainfall::input::registerPauseQuery(&Overlay::isMenuOpen);
     }
 
     bool Overlay::open(const Config &config) {
         if (host_)
             return true;
 
-        if (!rfRendererIsInitialized()) {
+        if (!rainfall::renderer::isInitialized()) {
             error_ = "rainfall renderer is not initialized";
             return false;
         }
@@ -160,7 +160,7 @@ namespace cr::ui {
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
         LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
-                 rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
+                 rainfall::renderer::getBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
                  metrics_.logicalHeight, metrics_.scale);
         return true;
     }
@@ -171,7 +171,7 @@ namespace cr::ui {
     }
 
     void Overlay::destroyHost() {
-        rfRenderThreadWaitIdle();
+        rainfall::renderthread::waitIdle();
         host_.reset();
         router_.reset();
         assets_.reset();

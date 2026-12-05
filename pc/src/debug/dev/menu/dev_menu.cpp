@@ -172,7 +172,7 @@ static void registerHostCommands(void) {
 namespace {
     struct PcDevOverlayRegistrar {
         PcDevOverlayRegistrar() {
-            rfDevOverlaySetHostCallbacks(drawHostOverlay, registerHostCommands, drawMenuItems);
+            rainfall::dev::overlaySetHostCallbacks(drawHostOverlay, registerHostCommands, drawMenuItems);
         }
     };
 

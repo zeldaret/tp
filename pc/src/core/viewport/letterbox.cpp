@@ -62,7 +62,7 @@ void drawInternal(J2DGrafContext* grafPort, J2DPicture* picture = nullptr, bool 
         u8 oldAlpha = picture->getAlpha();
         if (useAlpha) picture->setAlpha(alpha);
 
-        f32 screenWidth = ceilf(rfRendererGetWindowWidth() * (448.0f / rfRendererGetWindowHeight())) + 50.0f;
+        f32 screenWidth = ceilf(rainfall::renderer::getWindowWidth() * (448.0f / rainfall::renderer::getWindowHeight())) + 50.0f;
         if (screenWidth < 608.0f) screenWidth = 608.0f;
 
         picture->draw(-ceilf((screenWidth - 608.0f) / 2.0f), 0.0f, screenWidth, 448.0f,
