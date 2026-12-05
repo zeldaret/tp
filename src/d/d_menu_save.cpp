@@ -939,6 +939,10 @@ void dMenu_save_c::saveQuestion21() {
 }
 
 void dMenu_save_c::saveQuestion3() {
+    if (mDoGph_gInf_c::getFader()->getStatus() == 3) {
+        return;
+    }
+
     mDisplayMenu = true;
     mWaitTimer = g_msHIO.mFadeOutTimer;
     mDoGph_gInf_c::startFadeIn(mWaitTimer);
@@ -1066,6 +1070,10 @@ void dMenu_save_c::backSaveQuestion() {
 void dMenu_save_c::backSaveQuestion2() {
     if (mWaitTimer > 0.0f) {
         mWaitTimer -= DELTA_TIME;
+        return;
+    }
+
+    if (mDoGph_gInf_c::getFader()->getStatus() == 3) {
         return;
     }
 

@@ -392,6 +392,7 @@ static void open(obj_keyhole_class* i_this) {
         if (i_this->field_0x2b00 >= 0x1900) {
             i_this->action = 2;
             i_this->mode = 0;
+            i_this->actor.speed.y += 5.0f * (1.0f - DELTA_TIME) * 0.5f;
             i_this->field_0x2ca6 = 1;
         }
         break;
@@ -406,6 +407,7 @@ static void open(obj_keyhole_class* i_this) {
             dComIfGp_getVibration().StartShock(VIBMODE_S_POWER3, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             i_this->action = 2;
             i_this->mode = 0;
+            i_this->actor.speed.y += 5.0f * (1.0f - DELTA_TIME) * 0.5f;
         }
         break;
     }
@@ -458,6 +460,7 @@ static void drop(obj_keyhole_class* i_this) {
             sp18.y = 12.0f;
             sp18.z = 3.0f;
             MtxPosition(&sp18, &actor->speed);
+            actor->speed.y += 5.0f * (1.0f - DELTA_TIME) * 0.5f;
 
             i_this->timers[0] = 10;
             i_this->field_0x2ae4 = 10000.0f + ZREG_F(1);
