@@ -106,7 +106,7 @@ namespace {
         if (delta <= 0.0f) {
             return;
         }
-        for (int ch = 0; ch < RF_INPUT_MAX_GAMEPADS; ch++) {
+        for (int ch = 0; ch < rainfall::input::kMaxGamepads; ch++) {
             if (rainfall::pad::LocalSource *src = rainfall::pad::getLocalSource(ch)) {
                 src->SetMouseSensitivity(Config::input.mouse_sensitivity / delta);
             }
