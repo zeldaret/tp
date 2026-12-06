@@ -441,6 +441,12 @@ public:
     void setXluListZxlu() { setXluDrawList(mDrawBuffers[DB_LIST_Z_XLU]); }
     void setOpaListFilter() { setOpaDrawList(mDrawBuffers[DB_LIST_FILTER]); }
     void setXluListFilter() { setXluDrawList(mDrawBuffers[DB_LIST_FILTER]); }
+#if PLATFORM_PC
+    void setOpaListFirstPerson() { setOpaDrawList(mOpaListFirstPerson); }
+    void setXluListFirstPerson() { setXluDrawList(mXluListFirstPerson); }
+    void setFirstPersonSide(f32 side) { mFirstPersonSide = side; }
+    f32 getFirstPersonShift(f32 aspect) const;
+#endif
     #if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
     void setOpaListCursor() { setOpaDrawList(mDrawBuffers[DB_LIST_CURSOR]); }
     void setXluListCursor() { setXluDrawList(mDrawBuffers[DB_LIST_CURSOR]); }
@@ -504,6 +510,10 @@ public:
     void drawOpaList3Dlast() { drawOpaDrawList(mDrawBuffers[DB_LIST_3D_LAST]); }
     void drawOpaListFilter() { drawOpaDrawList(mDrawBuffers[DB_LIST_FILTER]); }
     void drawOpaListP0() { drawOpaDrawList(mDrawBuffers[DB_LIST_P0]); }
+#if PLATFORM_PC
+    void drawOpaListFirstPerson() { drawOpaDrawList(mOpaListFirstPerson); }
+    void drawXluListFirstPerson() { drawXluDrawList(mXluListFirstPerson); }
+#endif
 #if VERSION > VERSION_GCN_JPN
     void drawOpaListCursor() { drawOpaDrawList(mDrawBuffers[DB_LIST_CURSOR]); }
     void drawXluListCursor() { drawXluDrawList(mDrawBuffers[DB_LIST_CURSOR]); }
@@ -546,6 +556,11 @@ private:
     /* 0x0025C */ dDlst_shadowControl_c mShadowControl;
     /* 0x16154 */ mDoExt_3DlineMatSortPacket m3DLineMatSortPacket[3];
     /* 0x16190 */ dDlst_peekZ_c mPeekZ;
+#if PLATFORM_PC
+    J3DDrawBuffer* mOpaListFirstPerson;
+    J3DDrawBuffer* mXluListFirstPerson;
+    f32 mFirstPersonSide;
+#endif
 };  // Size: 0x16394
 
 STATIC_ASSERT(sizeof(dDlst_list_c) == 0x16394);

@@ -4684,6 +4684,29 @@ inline void dComIfGd_setList3Dlast() {
     g_dComIfG_gameInfo.drawlist.setXluList3Dlast();
 }
 
+#if PLATFORM_PC
+inline void dComIfGd_setFirstPersonSide(f32 side) {
+    g_dComIfG_gameInfo.drawlist.setFirstPersonSide(side);
+}
+
+inline void dComIfGd_setListFirstPerson() {
+    g_dComIfG_gameInfo.drawlist.setOpaListFirstPerson();
+    g_dComIfG_gameInfo.drawlist.setXluListFirstPerson();
+}
+
+inline f32 dComIfGd_getFirstPersonShift(f32 aspect) {
+    return g_dComIfG_gameInfo.drawlist.getFirstPersonShift(aspect);
+}
+
+inline void dComIfGd_drawOpaListFirstPerson() {
+    g_dComIfG_gameInfo.drawlist.drawOpaListFirstPerson();
+}
+
+inline void dComIfGd_drawXluListFirstPerson() {
+    g_dComIfG_gameInfo.drawlist.drawXluListFirstPerson();
+}
+#endif
+
 inline void dComIfGd_setXluList2DScreen() {
     g_dComIfG_gameInfo.drawlist.setXluList2DScreen();
 }

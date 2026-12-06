@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
+#if PLATFORM_PC
+#include "cr/interp/interp.hpp"
+#endif
 
 #include "d/actor/d_a_e_vt.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
@@ -1263,7 +1266,15 @@ void daE_VA_c::calcOpRopePos() {
             mCardFlags[i] |= 0x8;
         }
 
+#if PLATFORM_PC
+        const s16 prevAngleY = field_0x660[i].y;
+#endif
         field_0x660[i].y = cLib_targetAngleY(&field_0x994[idx - 1], &field_0x994[idx + 1]) + 0x4000;
+#if PLATFORM_PC
+        if (abs((s16)(field_0x660[i].y - prevAngleY)) > 0x4000) {
+            cr::interp::snapModel(mpCardModels[i]);
+        }
+#endif
     }
 }
 
