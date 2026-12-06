@@ -2716,6 +2716,7 @@ int daAlink_c::procWolfDashReverseInit(int param_0) {
         mProcVar2.field_0x300c = 0;
     }
 
+    correctLaunchSpeed();
     dComIfGp_getVibration().StartShock(5, 15, cXyz(0.0f, 1.0f, 0.0f));
     dKy_Sound_set(current.pos, 100, fopAcM_GetID(this), 5);
     seStartOnlyReverb(Z2SE_WOLF_BODYATTACK);
@@ -2908,6 +2909,8 @@ int daAlink_c::procWolfSideStepInit(int param_0) {
         mProcVar1.field_0x300a = 1;
     }
 
+    correctLaunchSpeed();
+
     mProcVar5.field_0x3012 = 0;
     mProcVar3.field_0x300e = 0;
     voiceStart(Z2SE_WL_V_BREATH_JUMP);
@@ -3025,6 +3028,8 @@ int daAlink_c::procWolfBackJumpInit(int param_0) {
         mNormalSpeed = mpHIO->mWolf.mWlBackJump.m.mBackJumpHorizSpeed;
         speed.y = mpHIO->mWolf.mWlBackJump.m.mBackJumpVertSpeed;
     }
+
+    correctLaunchSpeed();
 
     if (mTargetedActor != NULL && param_0 == 0) {
         mProcVar2.field_0x300c = cLib_targetAngleY(&current.pos, &mTargetedActor->eyePos);
@@ -3204,6 +3209,7 @@ int daAlink_c::procWolfAutoJumpInit(int param_0) {
     mNormalSpeed = speedF * speedRate;
     speed.y = mNormalSpeed * cM_ssin(angle);
     mNormalSpeed *= cM_scos(angle);
+    correctLaunchSpeed();
 
     field_0x3588 = l_wolfBaseAnime;
     field_0x33b0 = l_wolfBaseAnime.y;
@@ -3291,6 +3297,7 @@ int daAlink_c::procWolfFallInit(int param_0, f32 i_morf) {
 
         mNormalSpeed = field_0x3408;
         speed.y = field_0x340c;
+        correctLaunchSpeed();
         mProcVar5.field_0x3012 = 1;
     }
 
