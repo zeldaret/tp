@@ -9,6 +9,7 @@ extern "C" {
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_sensor.h>
+#include <SDL3/SDL_timer.h>
 #endif
 #include <cmath>
 #include <cstdint>
@@ -22,6 +23,28 @@ std::uint64_t lastTimestampNs = 0;
 std::uint64_t lastAccelNs = 0;
 float gravity[3] = {0.0f, 0.0f, 0.0f};
 bool haveGravity = false;
+std::uint64_t lastSampleNs = 0;
+
+constexpr std::uint64_t staleSampleNs = 100000000;
+
+std::uint64_t hostNowNs() {
+#ifdef __SWITCH__
+    return armTicksToNs(armGetSystemTick());
+#else
+    return SDL_GetTicksNS();
+#endif
+}
+
+void resetMotion() {
+    rateYaw = 0.0f;
+    ratePitch = 0.0f;
+    smoothYaw = 0.0f;
+    smoothPitch = 0.0f;
+    lastTimestampNs = 0;
+    lastAccelNs = 0;
+    haveGravity = false;
+    lastSampleNs = 0;
+}
 
 float worldYawRate(const float* gyro) {
     float mag = std::sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1] + gravity[2] * gravity[2]);
@@ -77,6 +100,7 @@ void processGyro(const float* data, std::uint64_t timestampNs) {
     smoothPitch += (pitch - smoothPitch) * alpha;
     rateYaw = smoothYaw;
     ratePitch = smoothPitch;
+    lastSampleNs = hostNowNs();
 }
 
 #ifdef __SWITCH__
@@ -120,6 +144,7 @@ void pollSensors() {
     }
     const HidSixAxisSensorHandle* handle = activeHandle();
     if (handle == nullptr) {
+        resetMotion();
         return;
     }
     HidSixAxisSensorState state{};
@@ -128,7 +153,7 @@ void pollSensors() {
     }
     lastSamplingNumber = state.sampling_number;
 
-    const std::uint64_t timestampNs = armTicksToNs(armGetSystemTick());
+    const std::uint64_t timestampNs = hostNowNs();
     const float accel[3] = {
         state.acceleration.x * standardGravity,
         state.acceleration.y * standardGravity,
@@ -151,6 +176,10 @@ void processEvent(void* event) {
     (void)event;
 #else
     const SDL_Event* e = static_cast<const SDL_Event*>(event);
+    if (e->type == SDL_EVENT_GAMEPAD_ADDED || e->type == SDL_EVENT_GAMEPAD_REMOVED) {
+        resetMotion();
+        return;
+    }
     if (e->type != SDL_EVENT_GAMEPAD_SENSOR_UPDATE) {
         return;
     }
@@ -198,6 +227,11 @@ void tick() {
 bool getAimRate(float* outYaw, float* outPitch) {
     if (!Config::input.gyro_enabled) {
         return false;
+    }
+    if (lastSampleNs == 0 || hostNowNs() - lastSampleNs > staleSampleNs) {
+        *outYaw = 0.0f;
+        *outPitch = 0.0f;
+        return true;
     }
     *outYaw = rateYaw;
     *outPitch = ratePitch;
