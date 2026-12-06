@@ -111,6 +111,19 @@ void applyMouseMode(float) {
     Config::input.registerWithRainfall();
 }
 
+std::vector<MenuItem> controllerOptions() {
+    std::vector<MenuItem> options = {
+        MenuOption{{
+            .label = "Background Input",
+            .description = "Accept controller input while the window is unfocused",
+            .boolPtr = &Config::input.background_input,
+            .onChange = applyInput}},
+    };
+    std::vector<MenuItem> rebinds = rebindOptions(RebindSource::Gamepad);
+    options.insert(options.end(), rebinds.begin(), rebinds.end());
+    return options;
+}
+
 void backToTitle(float) {
     mDoRst_resetCallBack(0, nullptr);
 }
@@ -370,7 +383,7 @@ const std::vector<MenuItem>& rootItems() {
                     .onChange = applyInput}},
             }},
             MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
-            MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
+            MenuCategory{"Controller", controllerOptions()},
             MenuCategory{"Gyro", {
                 MenuOption{{
                     .label = "Gyro Aiming",
@@ -411,11 +424,6 @@ const std::vector<MenuItem>& rootItems() {
                     .sliderMax = 1.0f,
                     .sliderStep = 0.05f,
                     .fvaluePtr = &Config::input.mouse_sensitivity,
-                    .onChange = applyInput}},
-                MenuOption{{
-                    .label = "Background Input",
-                    .description = "Accept input while the window is unfocused",
-                    .boolPtr = &Config::input.background_input,
                     .onChange = applyInput}},
             }},
         }},
