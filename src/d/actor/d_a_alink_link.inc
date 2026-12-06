@@ -255,6 +255,7 @@ void daAlink_c::setThirdPersonAimAngles() {
     }
 
     cXyz to_target = target - eyePos;
+    multVecMagneBootInvMtx(&to_target);
     f32 horizontal = JMAFastSqrt(to_target.x * to_target.x + to_target.z * to_target.z);
     if (horizontal > 1.0f || fabsf(to_target.y) > 1.0f) {
         shape_angle.y = cM_atan2s(to_target.x, to_target.z);
