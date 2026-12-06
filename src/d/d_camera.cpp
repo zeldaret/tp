@@ -9685,7 +9685,7 @@ bool dCamera_c::rideCamera(s32 param_0) {
     var_f31 *= wk->field_0x80;
     f32 sp160 = 0.05f;
     if (!mCamParam.Flag(param_0, 0x40) && (fabsf(sp174) > sp160 || wk->field_0x90 != 0)) {
-        cSAngle sp8C = mViewCache.mDirection.U() + (cSAngle)(sp164 * dCamMath::rationalBezierRatio(sp174, 0.5f));
+        cSAngle sp8C = mViewCache.mDirection.U() + (cSAngle)(sp164 * dCamMath::rationalBezierRatio(sp174, 0.5f) * DELTA_TIME);
         var_f31 = fabsf(sp174) - sp160;
         sp11C.Val(mViewCache.mDirection.U() +
                         (sp8C - mViewCache.mDirection.U()) * var_f31);
