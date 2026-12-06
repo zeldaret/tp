@@ -1601,7 +1601,7 @@ static void captureScreenPerspDrawInfo(JPADrawInfo& info) {
 #if PLATFORM_PC
 static void setFirstPersonProjection(view_class* i_view) {
     Mtx44 proj;
-    MTX44Copy(i_view->projMtx, proj);
+    PSMTX44Copy(i_view->projMtx, proj);
     proj[0][2] -= dComIfGd_getFirstPersonShift(i_view->aspect);
     GXSetProjection(proj, GX_PERSPECTIVE);
 }
