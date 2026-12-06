@@ -307,6 +307,7 @@ void snapModel(J3DModel* pModel) {
             if (J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j)) {
                 rState.tex.srts.erase(&pTexMtx->getTexMtxInfo());
                 rState.matrix.tracked.erase(&pTexMtx->getMtx()[0][0]);
+                rState.matrix.tracked.erase(ownerKey(pModel, &pTexMtx->getMtx()[0][0]));
             }
         }
         for (u32 j = 0; j < 4; j++) {
