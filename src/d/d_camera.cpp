@@ -11646,6 +11646,11 @@ static int camera_draw(camera_process_class* i_this) {
 
 #if PLATFORM_PC
     cr::freecam::apply(process->view);
+
+    if (mDoGph_gInf_c::mWideZoom) {
+        cr::render::overrideAspect(cr::render::BASE_GAME_RATIO);
+        fopCamM_SetAspect(a_this, mDoGph_gInf_c::getAspect());
+    }
 #endif
 
     int trim_height = body->TrimHeight();

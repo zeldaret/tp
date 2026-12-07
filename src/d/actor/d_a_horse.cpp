@@ -3956,7 +3956,11 @@ int daHorse_c::procTurnInit(int param_0) {
     field_0x171e = shape_angle.y + 0x8000;
 
     if (!dComIfGp_event_runCheck() && !checkStateFlg0(FLG0_UNK_4000000)) {
+#if PLATFORM_PC
+        ANGLE_ADD(field_0x170a, 0x8000);
+#else
         ANGLE_ADD(field_0x170a, (f32)0x8000);
+#endif
     } else if (checkStateFlg0(FLG0_UNK_4000000)) {
         field_0x171e = shape_angle.y;
     }

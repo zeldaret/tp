@@ -80,6 +80,10 @@ void setAspectRatio(AspectRatio value) {
 
 
 double getAspectRatio() {
+    if (aspectOverride > 0.0) {
+        return aspectOverride;
+    }
+
     const double ww = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rainfall::renderer::getWindowWidth()  : Config::display.width;
     const double wh = Config::display.aspect_ratio.value == AspectRatio::DYNAMIC ? rainfall::renderer::getWindowHeight() : Config::display.height;
     const double ratio = ww / wh;
@@ -93,7 +97,7 @@ void init() {
 }
 
 void tickViewport() {
-    setAspectRatio(aspectOverride > 0.0 ? aspectOverride : getAspectRatio());
+    setAspectRatio(getAspectRatio());
 
     dMw_c* menu = dMeter2Info_getMenuWindowClass();
     if (shouldToggleMenuScale(menu)) {
@@ -115,7 +119,12 @@ void overrideAspect(const double ratio) {
 }
 
 void clearAspectOverride() {
+    if (aspectOverride <= 0.0) {
+        return;
+    }
+
     aspectOverride = 0.0;
+    setAspectRatio(getAspectRatio());
 }
 
 }

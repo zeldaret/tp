@@ -120,7 +120,9 @@ void beginDraw(float alpha, bool ticked) {
     State& rState = state();
     rState.fx.scratch.clear();
     applyPendingEnable(rState);
-    rState.drawAlpha = rState.syncLastTick >= rState.tick ? 1.0f : alpha;
+    const CameraState& rCamera = rState.camera.track;
+    const bool cameraCut = rCamera.cut && rCamera.curTick == rState.tick;
+    rState.drawAlpha = (rState.syncLastTick >= rState.tick || cameraCut) ? 1.0f : alpha;
     rState.replay = !ticked;
     rState.drawTicks = rState.pendingTicks;
     rState.pendingTicks = 0;

@@ -3,6 +3,7 @@
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/core/render/render.hpp"
 #define GXLoadPosMtxImm_SHADOW cr::interp::loadShadowMtx
 #else
 #define GXLoadPosMtxImm_SHADOW GXLoadPosMtxImm
@@ -1804,6 +1805,11 @@ dDlst_list_c::dDlst_list_c() {
         *buffer = NULL;
         buffer++;
     }
+#if PLATFORM_PC
+    mOpaListFirstPerson = NULL;
+    mXluListFirstPerson = NULL;
+    mFirstPersonSide = 0.0f;
+#endif
 }
 
 dDlst_shadowSimple_c::dDlst_shadowSimple_c() {}
@@ -1840,6 +1846,12 @@ void dDlst_list_c::init() {
         mDrawBuffers[*var_r5_2++]->setZSort();
     }
 
+#if PLATFORM_PC
+    mOpaListFirstPerson = J3DDrawBuffer__create(0x20);
+    mXluListFirstPerson = J3DDrawBuffer__create(0x20);
+    mXluListFirstPerson->setZSort();
+#endif
+
     setOpaList();
     setXluList();
     mpCopy2DStart = mpCopy2DDrawLists;
@@ -1858,10 +1870,23 @@ dDlst_list_c::~dDlst_list_c() {
 
         JKR_DELETE(tmp);
     }
+
+#if PLATFORM_PC
+    JKR_DELETE(mOpaListFirstPerson);
+    JKR_DELETE(mXluListFirstPerson);
+#endif
 }
 
 #if PLATFORM_PC
 u32 g_dDlstListEpoch = 1;
+
+f32 dDlst_list_c::getFirstPersonShift(f32 aspect) const {
+    if (aspect <= cr::render::BASE_GAME_RATIO) {
+        return 0.0f;
+    }
+
+    return mFirstPersonSide * (1.0f - (f32)cr::render::BASE_GAME_RATIO / aspect);
+}
 #endif
 
 void dDlst_list_c::reset() {
@@ -1878,6 +1903,12 @@ void dDlst_list_c::reset() {
 
         tmp->frameInit();
     }
+
+#if PLATFORM_PC
+    mOpaListFirstPerson->frameInit();
+    mXluListFirstPerson->frameInit();
+    mFirstPersonSide = 0.0f;
+#endif
 
     setOpaList();
     setXluList();

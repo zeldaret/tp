@@ -19483,6 +19483,14 @@ void daAlink_c::initTevCustomColor() {
     tevStr.TevKColor.b = 0;
 }
 
+#if PLATFORM_PC
+static bool checkModelAtPos(J3DModel* i_model, const cXyz& i_pos) {
+    MtxP mtx = i_model->getBaseTRMtx();
+    cXyz modelPos(mtx[0][3], mtx[1][3], mtx[2][3]);
+    return modelPos.abs2(i_pos) < 1.0f;
+}
+#endif
+
 int daAlink_c::draw() {
     if (checkWolf()) {
         g_env_light.settingTevStruct(9, &current.pos, &tevStr);
@@ -19670,6 +19678,17 @@ int daAlink_c::draw() {
             }
         }
 
+#if PLATFORM_PC
+        BOOL firstPersonHookshot = dComIfGp_checkCameraAttentionStatus(field_0x317c, 0x20) &&
+                                   checkHookshotReadyMaterialOffMode() && dComIfGd_getView() != NULL;
+        if (firstPersonHookshot) {
+            cXyz viewRootPos;
+            mDoMtx_multVec(dComIfGd_getView()->viewMtx, &mHeldItemRootPos, &viewRootPos);
+            dComIfGd_setFirstPersonSide(viewRootPos.x < 0.0f ? -1.0f : 1.0f);
+            dComIfGd_setListFirstPerson();
+        }
+#endif
+
         modelDraw(mpLinkModel, isPlayerNoDraw);
 
         if (dComIfGp_checkCameraAttentionStatus(field_0x317c, 0x20)) {
@@ -19762,7 +19781,19 @@ int daAlink_c::draw() {
             modelDraw(mHeldItemModel, isPlayerNoDraw);
 
             if (mpHookTipModel != NULL) {
+#if PLATFORM_PC
+                if (firstPersonHookshot && !checkModelAtPos(mpHookTipModel, mHeldItemRootPos) &&
+                    !checkModelAtPos(mpHookTipModel, field_0x3810))
+                {
+                    dComIfGd_setList();
+                }
+#endif
                 modelDraw(mpHookTipModel, isPlayerNoDraw);
+#if PLATFORM_PC
+                if (firstPersonHookshot) {
+                    dComIfGd_setListFirstPerson();
+                }
+#endif
             }
 
             if (mEquipItem == dItemNo_W_HOOKSHOT_e && !checkPlayerGuardAndAttack() &&
@@ -19773,7 +19804,19 @@ int daAlink_c::draw() {
                 }
 
                 if (field_0x0714 != NULL) {
+#if PLATFORM_PC
+                    if (firstPersonHookshot && !checkModelAtPos(field_0x0714, mHeldItemRootPos) &&
+                        !checkModelAtPos(field_0x0714, field_0x3810))
+                    {
+                        dComIfGd_setList();
+                    }
+#endif
                     modelDraw(field_0x0714, isPlayerNoDraw);
+#if PLATFORM_PC
+                    if (firstPersonHookshot) {
+                        dComIfGd_setListFirstPerson();
+                    }
+#endif
                 }
             }
 
@@ -19787,6 +19830,12 @@ int daAlink_c::draw() {
                 dComIfGd_getOpaListDark()->entryImm(mpHookChain, 0);
             }
         }
+
+#if PLATFORM_PC
+        if (firstPersonHookshot) {
+            dComIfGd_setList();
+        }
+#endif
 
         if (checkNoResetFlg2(FLG2_UNK_1)) {
             modelDraw(mpKanteraModel, isPlayerNoDraw);

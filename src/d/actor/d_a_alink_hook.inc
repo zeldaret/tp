@@ -17,6 +17,25 @@ enum {
     HS_MODE_RETURN_e = 6,
 };
 
+#if PLATFORM_PC
+static cXyz getFirstPersonDrawPos(const cXyz& i_pos) {
+    view_class* view = dComIfGd_getView();
+    if (view == NULL) {
+        return i_pos;
+    }
+
+    f32 shift = dComIfGd_getFirstPersonShift(view->aspect);
+    if (shift == 0.0f) {
+        return i_pos;
+    }
+
+    MtxP viewMtx = j3dSys.getViewMtx();
+    f32 depth = -(viewMtx[2][0] * i_pos.x + viewMtx[2][1] * i_pos.y + viewMtx[2][2] * i_pos.z + viewMtx[2][3]);
+    cXyz right(viewMtx[0][0], viewMtx[0][1], viewMtx[0][2]);
+    return i_pos + right * (shift * depth / view->projMtx[0][0]);
+}
+#endif
+
 void daAlink_c::hsChainShape_c::draw() {
     static const int dummy = 0;
 
@@ -147,7 +166,11 @@ void daAlink_c::hsChainShape_c::draw() {
             }
         }
     } else {
+#if PLATFORM_PC
+        cXyz chainRootPos = getFirstPersonDrawPos(alink->getHsChainRootPos());
+#else
         const cXyz& chainRootPos = alink->getHsChainRootPos();
+#endif
         const cXyz& chainTopPos = alink->getHsChainTopPos();
         cXyz maxDistance = chainRootPos - chainTopPos;
 
@@ -210,7 +233,11 @@ void daAlink_c::hsChainShape_c::draw() {
             }
         }
 
+#if PLATFORM_PC
+        cXyz subChainRootPos = getFirstPersonDrawPos(alink->getHsSubChainRootPos());
+#else
         const cXyz& subChainRootPos = alink->getHsSubChainRootPos();
+#endif
         const cXyz& subChainTopPos = alink->getHsSubChainTopPos();
         maxDistance = subChainRootPos - subChainTopPos;
 
