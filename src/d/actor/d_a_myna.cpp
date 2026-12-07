@@ -366,6 +366,12 @@ int daMyna_c::destroy() {
 #if DEBUG
     l_HOSTIO.removeHIO();
 #endif
+#if PLATFORM_PC
+    daMyna_LightActor = NULL;
+    daMyna_evtTagActor0 = NULL;
+    daMyna_evtTagActor1 = NULL;
+    daMyna_actor_count = 0;
+#endif
     return 1;
 }
 
