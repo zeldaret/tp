@@ -43,6 +43,7 @@ CR_FILENAME_LOGGER();
 #include "cr/core/frames/frame_pacer.hpp"
 #include "cr/interp/interp.hpp"
 #include "cr/debug/dev/save_states.hpp"
+#include "cr/debug/dev/frame_control.hpp"
 #include "cr/core/settings/settings.hpp"
 
 #include "dolphin/dvd.h"
@@ -227,6 +228,9 @@ namespace {
 
             const bool running = gameRunning();
             cr::vdt::setPaused(running && pauseMenuOpen());
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
+            cr::dev::framecontrol::pollHotkey();
+#endif
             if (!running) {
                 presentOverlayOnly(platform, frameStart, dtSeconds, gameInitialized);
             }
@@ -460,6 +464,9 @@ int main(int argc, char *argv[]) {
 #endif
     cr::patching::initBloPatches();
     cr::dev::savestates::loadFromDisk();
+#if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
+    cr::dev::framecontrol::loadFromDisk();
+#endif
     cr::render::init();
 
     runStaticInit();
