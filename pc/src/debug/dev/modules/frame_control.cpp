@@ -40,8 +40,7 @@ std::string bindPath() {
 void saveBind() {
     FILE* f = pc_fopen(bindPath().c_str(), "w");
     if (!f) return;
-    fprintf(f, "%d %d
-", static_cast<int>(toggleBind.type), toggleBind.code);
+    fprintf(f, "%d %d\n", static_cast<int>(toggleBind.type), toggleBind.code);
     fclose(f);
 }
 
