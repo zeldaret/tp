@@ -49,9 +49,6 @@ bool dShopItemCtrl_c::isHomePos(int i_itemIdx) {
 }
 
 void dShopItemCtrl_c::setRotateAnime(int i_itemIdx) {
-#if PLATFORM_PC
-    for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
-#endif
     for (int i = 0; i < 7; i++) {
         if (mItemIndex[i] != -1) {
             daShopItem_c* item = (daShopItem_c*)fopAcM_SearchByID(mItemIndex[i]);
@@ -69,9 +66,6 @@ void dShopItemCtrl_c::setRotateAnime(int i_itemIdx) {
 }
 
 void dShopItemCtrl_c::setZoomAnime(int param_1, cXyz* param_2, s16 param_3, bool param_4) {
-#if PLATFORM_PC
-    for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
-#endif
     for (int i = 0; i < 7; i++) {
         if (mItemIndex[i] == -1) {
             continue;
