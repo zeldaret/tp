@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include "cr/core/frames/vdt.hpp"
+
 namespace cr::interp {
 
 using namespace detail;
@@ -66,6 +68,7 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
     }
 
     const float back = 1.0f - rState.drawAlpha;
+    const float tickBack = back * cr::vdt::get();
     const JGeometry::TVec3<f32>& rScale = pEmitter->mGlobalScl;
 
     const float trs[3] = {pEmitter->mGlobalTrs.x, pEmitter->mGlobalTrs.y, pEmitter->mGlobalTrs.z};
@@ -118,10 +121,15 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
 
             ParticleTrack& rTrack = rState.fx.particles[pParticle];
             if (rTrack.tick != rState.tick) {
-                rTrack.frozen = rTrack.tick + 1 == rState.tick && rTrack.age == pParticle->mAge;
-                rTrack.hasPrev = rTrack.tick + 1 == rState.tick && rTrack.age + 1 == pParticle->mAge;
+                const int gap = static_cast<int>(rState.tick - rTrack.tick);
+                const bool known = rTrack.tick != 0;
+                rTrack.frozen = known && rTrack.age == pParticle->mAge;
+                rTrack.hasPrev = known && rTrack.age + gap == pParticle->mAge;
                 if (rTrack.hasPrev) {
-                    std::memcpy(rTrack.prev, rTrack.cur, sizeof(rTrack.prev));
+                    const float keep = static_cast<float>(gap - 1) / static_cast<float>(gap);
+                    rTrack.prev[0] = rTrack.cur[0] + (pParticle->mPosition.x - rTrack.cur[0]) * keep;
+                    rTrack.prev[1] = rTrack.cur[1] + (pParticle->mPosition.y - rTrack.cur[1]) * keep;
+                    rTrack.prev[2] = rTrack.cur[2] + (pParticle->mPosition.z - rTrack.cur[2]) * keep;
                 }
                 rTrack.cur[0] = pParticle->mPosition.x;
                 rTrack.cur[1] = pParticle->mPosition.y;
@@ -153,9 +161,9 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
                 continue;
             }
 
-            pParticle->mPosition.x -= pParticle->mVelocity.x * rScale.x * back;
-            pParticle->mPosition.y -= pParticle->mVelocity.y * rScale.y * back;
-            pParticle->mPosition.z -= pParticle->mVelocity.z * rScale.z * back;
+            pParticle->mPosition.x -= pParticle->mVelocity.x * rScale.x * tickBack;
+            pParticle->mPosition.y -= pParticle->mVelocity.y * rScale.y * tickBack;
+            pParticle->mPosition.z -= pParticle->mVelocity.z * rScale.z * tickBack;
         }
     }
 }
