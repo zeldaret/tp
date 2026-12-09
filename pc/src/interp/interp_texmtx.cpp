@@ -291,7 +291,8 @@ namespace {
 
             float* pLive = &pTexMtx->getMtx()[0][0];
             float scratch[12];
-            if (resolveTexMtxKeyed(ownerKey(pOwner, pLive), pLive, scratch, false) == pLive) {
+            const bool periodic = pTexMtx->getTexMtxInfo().mProjection == GX_MTX2x4;
+            if (resolveTexMtxKeyed(ownerKey(pOwner, pLive), pLive, scratch, false, periodic) == pLive) {
                 continue;
             }
 
@@ -637,10 +638,14 @@ void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
 }
 
 const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict) {
-    return resolveTexMtxKeyed(pMtx, pMtx, pScratch, strict);
+    return resolveTexMtxKeyed(pMtx, pMtx, pScratch, strict, true);
 }
 
-const float* detail::resolveTexMtxKeyed(const void* pKey, const float* pMtx, float* pScratch, bool strict) {
+static bool isAffineTexMtx(const float* pMtx) {
+    return std::fabs(pMtx[8]) < 1e-5f && std::fabs(pMtx[9]) < 1e-5f && std::fabs(pMtx[10] - 1.0f) < 1e-5f && std::fabs(pMtx[11]) < 1e-5f;
+}
+
+const float* detail::resolveTexMtxKeyed(const void* pKey, const float* pMtx, float* pScratch, bool strict, bool periodic) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
         return pMtx;
@@ -659,9 +664,15 @@ const float* detail::resolveTexMtxKeyed(const void* pKey, const float* pMtx, flo
         delta[i] = rEntry.cur[i] - rEntry.prev[i];
     }
 
+    const bool wrap = periodic || (isAffineTexMtx(rEntry.prev) && isAffineTexMtx(rEntry.cur));
+    const float transJump = kTexMtxJumpDist * (1.0f + std::fabs(rEntry.cur[11]));
     for (int i = 0; i < 12; i++) {
         if (i == 3 || i == 7) {
-            delta[i] -= std::round(delta[i]);
+            if (wrap) {
+                delta[i] -= std::round(delta[i]);
+            } else if (std::fabs(delta[i]) > transJump) {
+                return pMtx;
+            }
         } else if (std::fabs(delta[i]) > kTexMtxJumpDist * 8.0f) {
             return pMtx;
         }
