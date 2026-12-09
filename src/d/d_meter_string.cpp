@@ -95,6 +95,25 @@ int dMeterString_c::_execute(u32 unused) {
         }
     }
 
+    if (mpMapArchive != NULL && !dComIfGp_isPauseFlag()) {
+        f32 wait_end = (f32)g_drawHIO.mMiniGame.mReadyFightTextWaitFrames + 60.0f;
+        f32 end = (f32)g_drawHIO.mMiniGame.field_0x172 + wait_end;
+        if (mAnimFrame > 0.0f && mAnimFrame < end) {
+            if (mAnimFrame < 60.0f) {
+                mAnimFrame += g_drawHIO.mMiniGame.mReadyFightTextAnimSpeed * DELTA_TIME;
+                if (mAnimFrame > 60.0f) {
+                    mAnimFrame = 60.0f;
+                }
+            } else {
+                mAnimFrame += DELTA_TIME;
+            }
+
+            if (mAnimFrame >= end) {
+                dMeter2Info_resetMeterString();
+            }
+        }
+    }
+
     return 1;
 }
 
@@ -110,19 +129,12 @@ void dMeterString_c::draw() {
                       ((f32)g_drawHIO.mMiniGame.mReadyFightTextWaitFrames + 60.0f);
         if (mAnimFrame > 0.0f && mAnimFrame < var_f31) {
             f32 var_f30 = 1.0f;
+            f32 wait_end = (f32)g_drawHIO.mMiniGame.mReadyFightTextWaitFrames + 60.0f;
 
-            if (mAnimFrame < 60.0f) {
-                mAnimFrame += g_drawHIO.mMiniGame.mReadyFightTextAnimSpeed * drawDelta();
-                if (mAnimFrame > 60.0f) {
-                    mAnimFrame = 60.0f;
-                }
-
-                playBckAnimation(mAnimFrame);
-            } else if (mAnimFrame < (f32)g_drawHIO.mMiniGame.mReadyFightTextWaitFrames + 60.0f) {
-                mAnimFrame += drawDelta();
-            } else if (mAnimFrame < var_f31) {
-                mAnimFrame += drawDelta();
-                var_f30 = acc(g_drawHIO.mMiniGame.field_0x172, var_f31 - mAnimFrame, 0);
+            playBckAnimation(mAnimFrame < 60.0f ? mAnimFrame : 60.0f);
+            if (mAnimFrame > wait_end) {
+                f32 fade = (var_f31 - mAnimFrame) / (f32)g_drawHIO.mMiniGame.field_0x172;
+                var_f30 = fade * fade;
             }
 
             mpParentPane->setAlphaRate(var_f30);
@@ -138,10 +150,6 @@ void dMeterString_c::draw() {
                        mAnimFrame > g_drawHIO.mMiniGame.mReadyFightPikariAppearFrames)
             {
                 mPikariAnimFrame = 18.0f - g_drawHIO.mMiniGame.mReadyFightPikariAnimSpeed;
-            }
-
-            if (mAnimFrame >= var_f31) {
-                dMeter2Info_resetMeterString();
             }
         }
     }
