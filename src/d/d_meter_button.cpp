@@ -235,6 +235,27 @@ int dMeterButton_c::_execute(u32 i_flags, bool i_drawA, bool i_drawB, bool i_dra
 
         trans_button(i, field_0x2fc[i]);
     }
+
+    for (int i = 0; i < 2; i++) {
+        if (field_0x4be[i] == BUTTON_A_e && dComIfGp_isDoSetFlag(4)) {
+            if (field_0x4b8[i] == 0 && field_0x4bc[i] == 0) {
+                field_0x2e8[i] = 18.0f - g_drawHIO.mEmpButton.mPikariRepeatHitAnimSpeed;
+            }
+
+            s16 frame_num = g_drawHIO.mEmpButton.mRepeatHitFrameNum;
+            field_0x4b8[i] += DELTA_TIME;
+
+            if (field_0x4b8[i] >= frame_num) {
+                field_0x4b8[i] = 0;
+
+                if (field_0x4bc[i] == 0) {
+                    field_0x4bc[i] = 1;
+                } else {
+                    field_0x4bc[i] = 0;
+                }
+            }
+        }
+    }
     return 1;
 }
 
@@ -278,6 +299,20 @@ void dMeterButton_c::draw() {
         strcpy(static_cast<J2DTextBox*>(mpTm_c[0]->getPanePtr())->getStringPtr(), tmp_buf);
     }
 
+#if PLATFORM_PC
+    static bool s_blinkA = false;
+    static bool s_blinkB = false;
+    if (!cr::interp::isReplayDraw()) {
+        s_blinkA = dMeter2Info_isBlinkButton(1);
+        s_blinkB = dMeter2Info_isBlinkButton(2);
+    }
+    const bool blink_a = s_blinkA;
+    const bool blink_b = s_blinkB;
+#else
+    const bool blink_a = dMeter2Info_isBlinkButton(1);
+    const bool blink_b = dMeter2Info_isBlinkButton(2);
+#endif
+
     for (int i = 0; i < 2; i++) {
         bool var_r22 = 0;
         bool var_r23 = 0;
@@ -285,23 +320,8 @@ void dMeterButton_c::draw() {
         if (field_0x4be[i] == BUTTON_A_e && dComIfGp_isDoSetFlag(4)) {
             var_r23 = 1;
 
-            if (field_0x4b8[i] == 0 && field_0x4bc[i] == 0) {
-                field_0x2e8[i] = 18.0f - g_drawHIO.mEmpButton.mPikariRepeatHitAnimSpeed;
-            }
-
             s16 temp_r6 = g_drawHIO.mEmpButton.mRepeatHitFrameNum;
             s16 temp_r6_2 = g_drawHIO.mEmpButton.mRepeatHitFrameNum / 2;
-            field_0x4b8[i] += drawDelta();
-
-            if (field_0x4b8[i] >= temp_r6) {
-                field_0x4b8[i] = 0;
-
-                if (field_0x4bc[i] == 0) {
-                    field_0x4bc[i] = 1;
-                } else {
-                    field_0x4bc[i] = 0;
-                }
-            }
 
             f32 var_f2;
             if (temp_r6_2 < field_0x4b8[i]) {
@@ -315,9 +335,9 @@ void dMeterButton_c::draw() {
         } else if ((field_0x4be[i] == BUTTON_A_e &&
                     (dComIfGp_getDoStatus() == 0x3B || dComIfGp_getDoStatus() == 0x3F ||
                      dComIfGp_getDoStatus() == 0x40) &&
-                    dMeter2Info_isBlinkButton(1)) ||
+                    blink_a) ||
                    (field_0x4be[i] == BUTTON_B_e && dComIfGp_getAStatus() == 0x3A &&
-                    dMeter2Info_isBlinkButton(2)))
+                    blink_b))
         {
             var_r22 = 1;
             if (field_0x2e8[i] <= 0.0f) {
@@ -374,7 +394,11 @@ void dMeterButton_c::draw() {
 
             if (var_r3) {
                 if (var_r22) {
+#if PLATFORM_PC
+                    if (field_0x2e8[i] == 18.0f && !cr::interp::isReplayDraw()) {
+#else
                     if (field_0x2e8[i] == 18.0f) {
+#endif
                         mDoAud_seStart(Z2SE_SY_HINT_BUTTON_BLINK, NULL, 0, 0);
                     }
 
