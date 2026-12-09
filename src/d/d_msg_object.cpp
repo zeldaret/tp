@@ -829,6 +829,24 @@ void dMsgObject_c::openProc() {
         }
     }
     field_0x16a += DELTA_TIME;
+#if PLATFORM_PC
+    {
+        s16 openEnd = g_MsgObject_HIO_c.mBoxAppearFrame;
+        if (isKanbanMessage()) {
+            openEnd = g_MsgObject_HIO_c.mBoxAppearFrame;
+        } else if (isPlaceMessage() || isStaffMessage()) {
+            openEnd = g_MsgObject_HIO_c.mStageTitleFadeIn;
+        } else if (isBossMessage()) {
+            openEnd = g_MsgObject_HIO_c.mBossNameFadeIn;
+        } else if (isBookMessage()) {
+            openEnd = g_MsgObject_HIO_c.mBoxAppearFrame + g_MsgObject_HIO_c.mWaitFrame +
+                      g_MsgObject_HIO_c.mLightAppearFrame;
+        }
+        if (field_0x16a > openEnd) {
+            field_0x16a = openEnd;
+        }
+    }
+#endif
     s16 sVar7;
     if (isKanbanMessage()) {
         sVar7 = g_MsgObject_HIO_c.mBoxAppearFrame;
@@ -1243,6 +1261,11 @@ void dMsgObject_c::endProc() {
     } else if (isBossMessage()) {
         sVar4 = g_MsgObject_HIO_c.mBossNameFadeOut;
     }
+#if PLATFORM_PC
+    if (field_0x16a > sVar4) {
+        field_0x16a = sVar4;
+    }
+#endif
     f32 dVar6 = (f32)field_0x16a / sVar4;
     mpScrnDraw->fukiAlpha(1.0f - dVar6);
     if (isBookMessage()) {
