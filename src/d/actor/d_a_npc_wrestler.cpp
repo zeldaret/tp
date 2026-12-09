@@ -4127,7 +4127,7 @@ bool daNpcWrestler_c::demoSumouLose(void* param_1) {
                         mDoMtx_stack_c::multVecZero(&sp74);
                         fopAcM_effSmokeSet1(&field_0xde8, &field_0xdec, &sp74, NULL, 1.6f, &tevStr, 1);
                     } else if (mMotionPhase == 0) {
-                        if (mAnm_p->getFrame() > mAnm_p->getEndFrame() - 1.0f) {
+                        if (mAnm_p->getFrame() > mAnm_p->getEndFrame() - 1.0f && mAnm_p->isStop()) {
                             mDoMtx_stack_c::transS(current.pos);
                             mDoMtx_stack_c::YrotM(mCurAngle.y);
 
@@ -4371,7 +4371,7 @@ bool daNpcWrestler_c::demoSumouLose2(void* param_1) {
                         mDoMtx_stack_c::multVecZero(&sp74);
                         fopAcM_effSmokeSet1(&field_0xde8, &field_0xdec, &sp74, NULL, 1.6f, &tevStr, 1);
                     } else if (mMotionPhase == 0) {
-                        if (mAnm_p->getFrame() > mAnm_p->getEndFrame() - 1.0f) {
+                        if (mAnm_p->getFrame() > mAnm_p->getEndFrame() - 1.0f && mAnm_p->isStop()) {
                             mDoMtx_stack_c::transS(current.pos);
                             mDoMtx_stack_c::YrotM(mCurAngle.y);
 
