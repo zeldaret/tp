@@ -139,6 +139,10 @@ export function Pause() {
         sound.click();
         router.replace(ERoute.PauseScreenshots);
         return;
+      case EPauseItem.Updates:
+        sound.click();
+        router.replace(ERoute.Updates);
+        return;
       default:
         notReady(entry);
     }

@@ -669,7 +669,12 @@ void dMeter2Draw_c::draw() {
     }
 
     for (int i = 0; i < 2; i++) {
+#if PLATFORM_PC
+        cr::render::viewport::beginFrame(mpKanteraMeter[i]->getScreen(), false, false, false);
+        cr::render::viewport::end();
+#else
         mpKanteraMeter[i]->drawSelf();
+#endif
     }
 
     if (!dComIfGp_isPauseFlag() && mpButtonParent->getAlphaRate() != 0.0f) {

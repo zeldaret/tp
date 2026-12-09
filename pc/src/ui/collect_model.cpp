@@ -237,7 +237,7 @@ namespace cr::ui::collectModel {
 
         bool backendSupported() {
             return g_rfBackend &&
-                   (g_rfBackend->kind == RF_BACKEND_KIND_OPENGL || g_rfBackend->kind == RF_BACKEND_KIND_SDL3GPU);
+                   (g_rfBackend->kind == rainfall::backend::Kind::Opengl || g_rfBackend->kind == rainfall::backend::Kind::Sdl3gpu);
         }
     }
 

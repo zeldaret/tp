@@ -1598,6 +1598,15 @@ static void captureScreenPerspDrawInfo(JPADrawInfo& info) {
 }
 #endif
 
+#if PLATFORM_PC
+static void setFirstPersonProjection(view_class* i_view) {
+    Mtx44 proj;
+    PSMTX44Copy(i_view->projMtx, proj);
+    proj[0][2] -= dComIfGd_getFirstPersonShift(i_view->aspect);
+    GXSetProjection(proj, GX_PERSPECTIVE);
+}
+#endif
+
 static void drawItem3D() {
     Mtx item_mtx;
     dMenu_Collect3D_c::setupItem3D(item_mtx);
@@ -1805,6 +1814,12 @@ int mDoGph_Painter() {
             }
 
             dComIfGd_drawOpaListPacket();
+
+#if PLATFORM_PC
+            setFirstPersonProjection(&camera_p->view);
+            dComIfGd_drawOpaListFirstPerson();
+            GXSetProjection(camera_p->view.projMtx, GX_PERSPECTIVE);
+#endif
             
             #if DEBUG
             // "drawing up to special-use drawing (Opaque) except J3D (Rendering)"
@@ -1837,6 +1852,12 @@ int mDoGph_Painter() {
             } else {
                 dComIfGd_drawXluListDark();
             }
+
+#if PLATFORM_PC
+            setFirstPersonProjection(&camera_p->view);
+            dComIfGd_drawXluListFirstPerson();
+            GXSetProjection(camera_p->view.projMtx, GX_PERSPECTIVE);
+#endif
 
             #if DEBUG
             // "drawing up to Object (Translucent)"

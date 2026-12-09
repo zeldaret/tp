@@ -22,6 +22,12 @@ const listLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Back, label: "Back" },
 ];
 
+const panelLegend: readonly TLegendEntry[] = [
+  { key: EMenuKey.Confirm, label: "Toggle" },
+  { key: EMenuKey.Extra, label: "Menu" },
+  { key: EMenuKey.Back, label: "Back" },
+];
+
 const pickedLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Place" },
   { key: EMenuKey.Back, label: "Reset" },
@@ -29,6 +35,7 @@ const pickedLegend: readonly TLegendEntry[] = [
 
 function modsLegend(focus: TModsFocus): readonly TLegendEntry[] {
   if (focus.moving) return pickedLegend;
+  if (focus.zone === EModsZone.List && focus.mod?.hasPanel) return panelLegend;
   if (focus.zone === EModsZone.List && focus.mod) return listLegend;
 
   return confirmBackLegend;
@@ -70,6 +77,7 @@ export function ModsTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMods
             onHover={focus.focusRow}
             onPress={focus.focusRow}
             onToggle={focus.toggle}
+            onOpenMenu={focus.openMenu}
             onShift={focus.shift}
             onDragStart={focus.dragStart}
             onDragTo={focus.dragTo}
@@ -89,6 +97,7 @@ export function ModsTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMods
             onToggle={() => focus.toggle(index)}
             onToggleMove={focus.toggleMove}
             onCancelMove={focus.cancelMove}
+            onOpenMenu={() => focus.openMenu(index)}
           />
         )}
         <Toast toast={toast} />

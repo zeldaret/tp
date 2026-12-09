@@ -12,47 +12,47 @@
 
 namespace cr::ui {
     namespace {
-        RFBackendKind activeBackendKind() {
-            return g_rfBackend ? g_rfBackend->kind : RF_BACKEND_KIND_NONE;
+        rainfall::backend::Kind activeBackendKind() {
+            return g_rfBackend ? g_rfBackend->kind : rainfall::backend::Kind::None;
         }
 
-        const char *backendKindName(RFBackendKind kind) {
+        const char *backendKindName(rainfall::backend::Kind kind) {
             switch (kind) {
-                case RF_BACKEND_KIND_SDL3GPU:
+                case rainfall::backend::Kind::Sdl3gpu:
                     return "sdl3gpu";
-                case RF_BACKEND_KIND_OPENGL:
+                case rainfall::backend::Kind::Opengl:
                     return "opengl";
-                case RF_BACKEND_KIND_DEKO3D:
+                case rainfall::backend::Kind::Deko3d:
                     return "deko3d";
-                case RF_BACKEND_KIND_NONE:
+                case rainfall::backend::Kind::None:
                     return "none";
             }
             return "unknown";
         }
 
-        bool creactBackendFor(RFBackendKind kind, creact_render_backend &out) {
+        bool creactBackendFor(rainfall::backend::Kind kind, creact_render_backend &out) {
             switch (kind) {
-                case RF_BACKEND_KIND_SDL3GPU:
+                case rainfall::backend::Kind::Sdl3gpu:
                     out = CREACT_RENDER_BACKEND_SDL3GPU;
                     return true;
-                case RF_BACKEND_KIND_OPENGL:
+                case rainfall::backend::Kind::Opengl:
                     out = CREACT_RENDER_BACKEND_OPENGL;
                     return true;
-                case RF_BACKEND_KIND_DEKO3D:
+                case rainfall::backend::Kind::Deko3d:
                     out = CREACT_RENDER_BACKEND_DEKO3D;
                     return true;
-                case RF_BACKEND_KIND_NONE:
+                case rainfall::backend::Kind::None:
                     return false;
             }
             return false;
         }
 
-        bool backendNeedsGpuDevice(RFBackendKind kind) {
-            return kind == RF_BACKEND_KIND_SDL3GPU || kind == RF_BACKEND_KIND_DEKO3D;
+        bool backendNeedsGpuDevice(rainfall::backend::Kind kind) {
+            return kind == rainfall::backend::Kind::Sdl3gpu || kind == rainfall::backend::Kind::Deko3d;
         }
 
-        std::string unsupportedBackendError(RFBackendKind kind) {
-            const char *reported = rfRendererGetBackend();
+        std::string unsupportedBackendError(rainfall::backend::Kind kind) {
+            const char *reported = rainfall::renderer::getBackend();
             return std::string("rainfall backend '") + backendKindName(kind) + "' (driver '" +
                    (reported ? reported : "") + "') has no creact equivalent";
         }
@@ -60,13 +60,13 @@ namespace cr::ui {
 
     SurfaceMetrics readSurfaceMetrics(float /*uiScale*/) {
         int logicalW = 0, logicalH = 0, pixelW = 0, pixelH = 0;
-        RFWindow &window = rfRendererGetWindow();
+        rainfall::Window &window = rainfall::renderer::getWindow();
         window.getSize(&logicalW, &logicalH);
         window.getSizeInPixels(&pixelW, &pixelH);
 
         if (logicalW <= 0 || logicalH <= 0) {
-            logicalW = rfRendererGetWindowWidth();
-            logicalH = rfRendererGetWindowHeight();
+            logicalW = rainfall::renderer::getWindowWidth();
+            logicalH = rainfall::renderer::getWindowHeight();
             pixelW = logicalW;
             pixelH = logicalH;
         }
@@ -89,7 +89,7 @@ namespace cr::ui {
     }
 #else
     float readDisplayRefreshRate() {
-        SDL_Window *window = static_cast<SDL_Window *>(rfRendererGetWindow().getNativeHandle());
+        SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
         const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
         const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
         return mode && mode->refresh_rate > 0.0f ? mode->refresh_rate : 0.0f;
@@ -97,27 +97,27 @@ namespace cr::ui {
 #endif
 
     bool describeRainfallBackend(creact::Host::CreateInfo &info, std::string &error) {
-        const RFBackendKind kind = activeBackendKind();
+        const rainfall::backend::Kind kind = activeBackendKind();
 
         if (!creactBackendFor(kind, info.backend)) {
             error = unsupportedBackendError(kind);
             return false;
         }
 
-        info.nativeWindow = rfRendererGetWindow().getNativeHandle();
+        info.nativeWindow = rainfall::renderer::getWindow().getNativeHandle();
 
         if (!backendNeedsGpuDevice(kind))
             return true;
 
-        info.nativeDevice = rfRendererGetDevice();
+        info.nativeDevice = rainfall::renderer::getDevice();
         if (!info.nativeDevice) {
             error =
                     std::string("rainfall backend '") + backendKindName(kind) + "' exposed no GPU device";
             return false;
         }
 
-        if (kind == RF_BACKEND_KIND_DEKO3D) {
-            info.nativeQueue = rfRendererGetQueue();
+        if (kind == rainfall::backend::Kind::Deko3d) {
+            info.nativeQueue = rainfall::renderer::getQueue();
             if (!info.nativeQueue) {
                 error = "rainfall backend 'deko3d' exposed no GPU queue";
                 return false;

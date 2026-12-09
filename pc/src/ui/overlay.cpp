@@ -102,7 +102,7 @@ namespace cr::ui {
             std::vector<creact_event> events;
 
             for (int padButton = 0; padButton < kPadButtonCount; ++padButton) {
-                const bool held = rfInputGamepadButtonHeld(kPadDevice, padButton);
+                const bool held = rainfall::input::gamepadButtonHeld(kPadDevice, padButton);
                 if (held == sPadButtons[padButton])
                     continue;
                 sPadButtons[padButton] = held;
@@ -111,7 +111,7 @@ namespace cr::ui {
             }
 
             for (int axis = 0; axis < kPadAxisCount; ++axis) {
-                const int value = static_cast<int>(std::lround(rfInputGamepadAxisValue(kPadDevice, axis) * kPadAxisMax));
+                const int value = static_cast<int>(std::lround(rainfall::input::gamepadAxisValue(kPadDevice, axis) * kPadAxisMax));
                 if (value == sPadAxes[axis])
                     continue;
                 sPadAxes[axis] = value;
@@ -189,20 +189,20 @@ namespace cr::ui {
         close();
     }
 
-    void Overlay::installHooks(RFRendererConfig &config) {
+    void Overlay::installHooks(rainfall::RendererConfig &config) {
         chainedOnEvent_ = config.onEvent;
         config.onEvent = &Overlay::onEvent;
         config.onGLPresentOverlay = &Overlay::onGLPresent;
         config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
         config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
-        rfInput_RegisterPauseQuery(&Overlay::isMenuOpen);
+        rainfall::input::registerPauseQuery(&Overlay::isMenuOpen);
     }
 
     bool Overlay::open(const Config &config) {
         if (host_)
             return true;
 
-        if (!rfRendererIsInitialized()) {
+        if (!rainfall::renderer::isInitialized()) {
             error_ = "rainfall renderer is not initialized";
             return false;
         }
@@ -248,7 +248,7 @@ namespace cr::ui {
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
         LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
-                 rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
+                 rainfall::renderer::getBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
                  metrics_.logicalHeight, metrics_.scale);
         return true;
     }
@@ -259,7 +259,7 @@ namespace cr::ui {
     }
 
     void Overlay::destroyHost() {
-        rfRenderThreadWaitIdle();
+        rainfall::renderthread::waitIdle();
         host_.reset();
         router_.reset();
         assets_.reset();
@@ -366,8 +366,14 @@ namespace cr::ui {
             return;
         }
 
-        if (!host_ && !config_.assetsRoot.empty() && !open(config_))
+        if (host_ || config_.assetsRoot.empty())
+            return;
+        if (!open(config_)) {
             LOG_ERROR("creact overlay failed to open: {}", error());
+            return;
+        }
+        if (phase() == Phase::Game)
+            defer([this] { openMenu("/pause"); });
     }
 
     void Overlay::tick(float dt) {

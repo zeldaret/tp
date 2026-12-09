@@ -11,7 +11,9 @@
 #include "d/actor/d_a_alink.h"
 #include "d/d_com_inf_game.h"
 
-#include <SDL3/SDL.h>
+#ifndef __SWITCH__
+#include <SDL3/SDL_keyboard.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -43,14 +45,38 @@ namespace cr::freecam {
             bool menuRequested = false;
         };
 
+        enum class Key { Forward, Back, Left, Right, Rise, Sink, Slow, Faster, Slower, Menu, Freeze, Hud };
+
         State sState;
 
         float deadzone(float value) {
             return std::fabs(value) < kStickDeadzone ? 0.0f : value;
         }
 
-        bool keyDown(const bool *keys, SDL_Scancode key) {
-            return keys != nullptr && keys[key];
+        bool keyDown(Key key) {
+#ifdef __SWITCH__
+            return false;
+#else
+            const bool *keys = SDL_GetKeyboardState(nullptr);
+            if (keys == nullptr) {
+                return false;
+            }
+            switch (key) {
+                case Key::Forward: return keys[SDL_SCANCODE_W];
+                case Key::Back: return keys[SDL_SCANCODE_S];
+                case Key::Left: return keys[SDL_SCANCODE_A];
+                case Key::Right: return keys[SDL_SCANCODE_D];
+                case Key::Rise: return keys[SDL_SCANCODE_SPACE];
+                case Key::Sink: return keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+                case Key::Slow: return keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
+                case Key::Faster: return keys[SDL_SCANCODE_EQUALS];
+                case Key::Slower: return keys[SDL_SCANCODE_MINUS];
+                case Key::Menu: return keys[SDL_SCANCODE_TAB];
+                case Key::Freeze: return keys[SDL_SCANCODE_F];
+                case Key::Hud: return keys[SDL_SCANCODE_H];
+            }
+            return false;
+#endif
         }
 
         cXyz forward() {
@@ -83,7 +109,7 @@ namespace cr::freecam {
             float mouseX = 0.0f;
             float mouseY = 0.0f;
             rainfall::input::getMouseDelta(&mouseX, &mouseY);
-            if (!(rainfall::input::isMouseModeEnabled() || rainfall::input::isMouseButtonDown(RF_MOUSE_BUTTON_RIGHT))) {
+            if (!(rainfall::input::isMouseModeEnabled() || rainfall::input::isMouseButtonDown(rainfall::input::kMouseButtonRight))) {
                 mouseX = 0.0f;
                 mouseY = 0.0f;
             }
@@ -94,13 +120,13 @@ namespace cr::freecam {
             sState.pitch = std::clamp(sState.pitch, -kMaxPitch, kMaxPitch);
         }
 
-        cXyz moveDirection(const bool *keys, const rainfall::pad::Status &pad) {
+        cXyz moveDirection(const rainfall::pad::Status &pad) {
             const cXyz ahead = forward();
             const cXyz right = {std::cos(sState.yaw), 0.0f, -std::sin(sState.yaw)};
-            const float strafe = (keyDown(keys, SDL_SCANCODE_D) ? 1.0f : 0.0f) - (keyDown(keys, SDL_SCANCODE_A) ? 1.0f : 0.0f) - deadzone(pad.stickX);
-            const float push = (keyDown(keys, SDL_SCANCODE_W) ? 1.0f : 0.0f) - (keyDown(keys, SDL_SCANCODE_S) ? 1.0f : 0.0f) + deadzone(pad.stickY);
+            const float strafe = (keyDown(Key::Right) ? 1.0f : 0.0f) - (keyDown(Key::Left) ? 1.0f : 0.0f) - deadzone(pad.stickX);
+            const float push = (keyDown(Key::Forward) ? 1.0f : 0.0f) - (keyDown(Key::Back) ? 1.0f : 0.0f) + deadzone(pad.stickY);
 
-            float rise = (keyDown(keys, SDL_SCANCODE_SPACE) ? 1.0f : 0.0f) - ((keyDown(keys, SDL_SCANCODE_LSHIFT) || keyDown(keys, SDL_SCANCODE_RSHIFT)) ? 1.0f : 0.0f);
+            float rise = (keyDown(Key::Rise) ? 1.0f : 0.0f) - (keyDown(Key::Sink) ? 1.0f : 0.0f);
             if (pad.triggerR > kTriggerDeadzone) {
                 rise += pad.triggerR / 255.0f;
             }
@@ -114,36 +140,36 @@ namespace cr::freecam {
             return length > 1.0f ? move / length : move;
         }
 
-        void adjustSpeed(float dt, const bool *keys) {
+        void adjustSpeed(float dt) {
             const float step = std::pow(kSpeedStepPerSecond, dt);
             float &speed = Config::freecam.speed.value;
-            if (keyDown(keys, SDL_SCANCODE_EQUALS)) {
+            if (keyDown(Key::Faster)) {
                 speed *= step;
             }
-            if (keyDown(keys, SDL_SCANCODE_MINUS)) {
+            if (keyDown(Key::Slower)) {
                 speed /= step;
             }
             speed = std::clamp(speed, kMinSpeed, kMaxSpeed);
         }
 
-        void watchMenuRequest(const bool *keys, const rainfall::pad::Status &pad) {
-            const bool held = keyDown(keys, SDL_SCANCODE_TAB) || (pad.button & PAD_BUTTON_LEFT) != 0;
+        void watchMenuRequest(const rainfall::pad::Status &pad) {
+            const bool held = keyDown(Key::Menu) || (pad.button & PAD_BUTTON_LEFT) != 0;
             if (held && !sState.menuKeyHeld) {
                 sState.menuRequested = true;
             }
             sState.menuKeyHeld = held;
         }
 
-        void toggleFreeze(const bool *keys) {
-            const bool held = keyDown(keys, SDL_SCANCODE_F);
+        void toggleFreeze() {
+            const bool held = keyDown(Key::Freeze);
             if (held && !sState.freezeKeyHeld) {
                 Config::freecam.freeze_world.value = !Config::freecam.freeze_world.value;
             }
             sState.freezeKeyHeld = held;
         }
 
-        void toggleHud(const bool *keys) {
-            const bool held = keyDown(keys, SDL_SCANCODE_H);
+        void toggleHud() {
+            const bool held = keyDown(Key::Hud);
             if (held && !sState.hudKeyHeld) {
                 Config::freecam.hide_hud.value = !Config::freecam.hide_hud.value;
             }
@@ -222,23 +248,21 @@ namespace cr::freecam {
         dt = std::min(dt, kMaxFrameSeconds);
         rainfall::pad::Status pad = {};
         input::ReadRawPad(kPad, &pad);
-        const bool *keys = SDL_GetKeyboardState(nullptr);
-
-        toggleHud(keys);
-        toggleFreeze(keys);
-        watchMenuRequest(keys, pad);
+        toggleHud();
+        toggleFreeze();
+        watchMenuRequest(pad);
         if (controlling) {
             look(dt, pad);
-            adjustSpeed(dt, keys);
+            adjustSpeed(dt);
 
             float speed = Config::freecam.speed.value;
-            if (keyDown(keys, SDL_SCANCODE_LCTRL) || keyDown(keys, SDL_SCANCODE_RCTRL)) {
+            if (keyDown(Key::Slow)) {
                 speed *= kSlowFactor;
             }
             if (pad.button & PAD_TRIGGER_Z) {
                 speed *= kFastFactor;
             }
-            sState.eye += moveDirection(keys, pad) * (speed * dt);
+            sState.eye += moveDirection(pad) * (speed * dt);
         }
     }
 

@@ -159,6 +159,7 @@ extern "C" void __libnx_exception_handler(ThreadExceptionDump* dump) {
 namespace cr::platform::impl {
 
     bool PlatformSwitch::Initialize() {
+        rainfall::platform::setDataDir("/switch/tpnx/");
         std::string appDir = Paths::GetWriteDir();
         if (!appDir.empty() && appDir.back() == '/') {
             appDir.pop_back();
@@ -182,10 +183,10 @@ namespace cr::platform::impl {
         return "Nintendo Switch (deko3d)";
     }
 
-    RFRendererConfig PlatformSwitch::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
+    rainfall::RendererConfig PlatformSwitch::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
         (void)backend;
 
-        RFRendererConfig config;
+        rainfall::RendererConfig config;
         memset(&config, 0, sizeof(config));
         config.shaderCacheDir = cacheDir.c_str();
         config.gameWidth      = 608;
@@ -193,9 +194,9 @@ namespace cr::platform::impl {
         config.windowWidth    = kWindowWidth;
         config.windowHeight   = kWindowHeight;
         config.renderScale    = ClampRenderScale(static_cast<float>(Config::display.render_scale));
-        config.windowMode     = RF_WINDOW_MODE_FULLSCREEN;
+        config.windowMode     = rainfall::WindowMode::Fullscreen;
         config.windowTitle    = APP_NAME;
-        config.backendChoice  = RF_BACKEND_CHOICE_DEKO3D;
+        config.backendChoice  = rainfall::backend::Choice::Deko3d;
 
         config.getClearColor  = [](float* red, float* green, float* blue, float* alpha) {
             *red = 0.0f;
@@ -209,19 +210,19 @@ namespace cr::platform::impl {
     }
 
     uint64_t PlatformSwitch::GetTickNS() {
-        return rfPlatformGetTicksNS();
+        return rainfall::platform::getTicksNS();
     }
 
     void PlatformSwitch::DelayNS(uint64_t ns) {
-        rfPlatformDelayNS(ns);
+        rainfall::platform::delayNS(ns);
     }
 
     uint64_t PlatformSwitch::GetTicks() {
-        return rfPlatformGetTicks();
+        return rainfall::platform::getTicks();
     }
 
     void PlatformSwitch::Delay(uint32_t ms) {
-        rfPlatformDelayNS(static_cast<uint64_t>(ms) * 1000000ull);
+        rainfall::platform::delayNS(static_cast<uint64_t>(ms) * 1000000ull);
     }
 
     void PlatformSwitch::PumpEvents() {

@@ -15,7 +15,7 @@ void currentMtxLoad(u32 regA, u32 regB)
 {
 	GXSetCurrentMtx(regA & 0x3F);
 
-	RFGXState* submitState = rainfall::gx::GetDevice().SubmitState();
+	rainfall::gx::State* submitState = rainfall::gx::getDevice().SubmitState();
 
 	submitState->texCoordGens[0].mtx = (GXTexMtx)((regA >> 6) & 0x3F);
 	submitState->texCoordGens[1].mtx = (GXTexMtx)((regA >> 12) & 0x3F);
@@ -26,7 +26,7 @@ void currentMtxLoad(u32 regA, u32 regB)
 	submitState->texCoordGens[6].mtx = (GXTexMtx)((regB >> 12) & 0x3F);
 	submitState->texCoordGens[7].mtx = (GXTexMtx)((regB >> 18) & 0x3F);
 
-	rainfall::gx::state::setDirty(submitState, RF_DIRTY_TEXGEN | RF_DIRTY_MATRIX);
+	rainfall::gx::state::setDirty(submitState, rainfall::gx::dirty::Texgen | rainfall::gx::dirty::Matrix);
 }
 
 void resetTevColors(void)

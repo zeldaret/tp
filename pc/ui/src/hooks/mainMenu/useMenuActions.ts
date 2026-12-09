@@ -64,6 +64,7 @@ export function useMenuActions(openMore: () => void, preferences: TMenuPreferenc
         return;
       case EMenuItem.Updates:
         sound.click();
+        router.replace(ERoute.Updates);
         return;
       case EMenuItem.Music:
         sound.click();

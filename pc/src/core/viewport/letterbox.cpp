@@ -1,14 +1,11 @@
 #include <cstddef>
 #include <string.h>
-#include <math.h>
 
 #include "JSystem/JKernel/JKRHeap.h"
-#include "JSystem/J2DGraph/J2DGrafContext.h"
+#include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 
 #include "d/d_com_inf_game.h"
-
-#include "rainfall/render/rf/renderer.h"
 
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/ortho.hpp"
@@ -58,16 +55,15 @@ void drawInternal(J2DGrafContext* grafPort, J2DPicture* picture = nullptr, bool 
 
     cr::render::ortho::fullWidthOrtho(grafPort);
 
-    if (picture != nullptr) {
+    J2DOrthoGraph* orthoGraph = dynamic_cast<J2DOrthoGraph*>(grafPort);
+    if (picture != nullptr && orthoGraph != nullptr) {
         u8 oldAlpha = picture->getAlpha();
         if (useAlpha) picture->setAlpha(alpha);
 
-        f32 screenWidth = ceilf(rfRendererGetWindowWidth() * (448.0f / rfRendererGetWindowHeight())) + 50.0f;
-        if (screenWidth < 608.0f) screenWidth = 608.0f;
-
-        picture->draw(-ceilf((screenWidth - 608.0f) / 2.0f), 0.0f, screenWidth, 448.0f,
+        const JGeometry::TBox2<f32>* screen = orthoGraph->getOrtho();
+        picture->draw(screen->i.x, screen->i.y, screen->getWidth(), screen->getHeight(),
                   false, false, false);
-        
+
         if (useAlpha) picture->setAlpha(oldAlpha);
     }
 

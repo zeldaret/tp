@@ -1,0 +1,15 @@
+#ifndef CR_NET_TRANSPORT_HPP
+#define CR_NET_TRANSPORT_HPP
+
+#include "cr/net/http.hpp"
+
+namespace cr::net {
+    struct Transfer {
+        std::function<void(std::uint64_t total)> started;
+        Chunk received;
+    };
+
+    Response send(const std::string &url, const Transfer &transfer);
+}
+
+#endif

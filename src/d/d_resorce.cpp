@@ -46,8 +46,8 @@ dRes_info_c::~dRes_info_c() {
 #if PLATFORM_PC
             uintptr_t crStart = (uintptr_t)mDataHeap->getStartAddr();
             uintptr_t crEnd = crStart + (uintptr_t)mDataHeap->getSize();
-            rfTextureCacheInvalidateRange(crStart, crEnd);
-            rfDLCacheInvalidateRange((const void*)crStart, (const void*)crEnd);
+            rainfall::texturecache::invalidateRange(crStart, crEnd);
+            rainfall::dl::cacheInvalidateRange((const void*)crStart, (const void*)crEnd);
 #endif
             mDoExt_destroySolidHeap(mDataHeap);
             mDataHeap = NULL;

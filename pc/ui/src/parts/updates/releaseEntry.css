@@ -1,0 +1,42 @@
+.releaseEntry {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.releaseEntryHead {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.releaseEntryName {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #fbf3dc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.releaseEntryTag {
+  font-family: Inter-Bold;
+  color: #d8bd72;
+  white-space: nowrap;
+}
+
+.releaseEntryDate {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #8c826e;
+}
+
+.releaseEntryHeading {
+  font-family: Inter-Bold;
+  color: #d8bd72;
+}
+
+.releaseEntryLine {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #d9cfb2;
+}
