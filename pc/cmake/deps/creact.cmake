@@ -55,7 +55,16 @@ elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
     set(_cr_spirv_dxc "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
 endif()
 
-if(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
+set(CR_HOST_SHADERCROSS "" CACHE FILEPATH
+    "Prebuilt shadercross CLI that runs on the build host, for cross builds")
+
+if(CR_HOST_SHADERCROSS)
+    if(NOT EXISTS "${CR_HOST_SHADERCROSS}")
+        message(FATAL_ERROR "courage: CR_HOST_SHADERCROSS=${CR_HOST_SHADERCROSS} does not exist")
+    endif()
+    set(CREACT_SHADERCROSS_EXE "${CR_HOST_SHADERCROSS}" CACHE STRING
+        "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
+elseif(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
     set(CREACT_SHADERCROSS_EXE "$<TARGET_FILE:shadercross>" CACHE STRING
         "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
 else()
@@ -80,7 +89,7 @@ set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${_creact_root}" "${CMAKE_BINARY_DIR}/_creact" EXCLUDE_FROM_ALL)
 
-if(TARGET creact_shaders AND TARGET shadercross)
+if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
     add_dependencies(creact_shaders shadercross)
     if(_cr_spirv_dxc)
         add_custom_target(cr_stage_dxc_for_shadercross
