@@ -801,12 +801,14 @@ int daObjSwpush::Act_c::Mthd_Execute() {
 
     calc_top_pos();
 
-    mPrevRiding = mRidingMode != 0;
-    mPrevHeavyRiding = mHeavyRiding;
-    mRidingMode = 0;
-    mHeavyRiding = false;
-    field_0x5f3 = field_0x5f2;
-    field_0x5f2 = 0;
+    if (retailSteps(mRideStepTime) > 0) {
+        mPrevRiding = mRidingMode != 0;
+        mPrevHeavyRiding = mHeavyRiding;
+        mRidingMode = 0;
+        mHeavyRiding = false;
+        field_0x5f3 = field_0x5f2;
+        field_0x5f2 = 0;
+    }
 
     set_mtx();
     mpBgW->CopyBackVtx();

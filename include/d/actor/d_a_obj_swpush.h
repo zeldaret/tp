@@ -187,6 +187,7 @@ namespace daObjSwpush {
         /* 0x5F4 */ u8 mMdl;
         /* 0x5F8 */ cXyz field_0x5f8;
         f32 mSpringStepTime;
+        f32 mRideStepTime;
     };
 
     #if DEBUG
