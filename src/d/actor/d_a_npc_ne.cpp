@@ -2756,7 +2756,7 @@ static void demo_camera(npc_ne_class* i_this) {
             center += _this->current.pos;
         }
 
-        if (i_this->mDemoCounter <= 38) {
+        if (i_this->mDemoCounter - DELTA_TIME < 38) {
             mg_fish_class* fish = (mg_fish_class*)fopAcM_SearchByID(i_this->mFishID);
             if (demo_start) {
                 vec.x = 0.0f;
@@ -2805,7 +2805,7 @@ static void demo_camera(npc_ne_class* i_this) {
                 bvar1 = true;
             }
 
-            if (i_this->mDemoCounter >= 80 && i_this->mDemoCounter <= 120) {
+            if (i_this->mDemoCounter >= 80 && i_this->mDemoCounter - DELTA_TIME < 120) {
                 bird_check = true;
                 if (i_this->mDemoCounter >= 80 && i_this->mDemoCounter - DELTA_TIME < 80) {
                     i_this->mCameraCenter2 = player->eyePos;
