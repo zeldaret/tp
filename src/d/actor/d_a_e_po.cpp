@@ -535,14 +535,14 @@ static void e_po_attack(e_po_class* i_this) {
         break;
 
     case 1:
-        if (frame == 6) {
+        if (i_this->mpMorf->checkFrame(6.0f)) {
             i_this->mSound1.startCreatureVoice(Z2SE_EN_PO_V_ATTACK, -1);
         }
         if (mArg0Check(i_this, 0xFF) == 2) {
             temp_float = 15.0f;
         }
         if (frame >= 23 && frame <= 33) {
-            if (frame == 23) {
+            if (i_this->mpMorf->checkFrame(23.0f)) {
                 i_this->field_0xA68 = 2;
                 i_this->mSound1.startCreatureSound(Z2SE_EN_PO_ATTACK, 0, -1);
             } else {

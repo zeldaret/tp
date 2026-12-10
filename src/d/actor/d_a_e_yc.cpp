@@ -388,7 +388,7 @@ static void e_yc_attack(e_yc_class* i_this) {
         break;
 
     case 6:
-        if (frame == 30) {
+        if (i_this->mpMorf->checkFrame(30.0f)) {
             rider->mDemoMode = 3;
         }
 
@@ -434,7 +434,6 @@ static void e_yc_wolfbite(e_yc_class* i_this) {
     daPy_py_c* player = static_cast<daPy_py_c*>(dComIfGp_getPlayer(0));
     e_rdy_class* rider = (e_rdy_class*) fopAcM_SearchByID(i_this->mRiderID);
 
-    int frame = i_this->mpMorf->getFrame();
     i_this->mCcDisableTimer = 10;
     cLib_addCalc0(&_this->speedF, 1.0f, 2.0f);
 
@@ -497,7 +496,7 @@ static void e_yc_wolfbite(e_yc_class* i_this) {
 
     case 3:
         _this->current.pos.y += 10.0f * DELTA_TIME;
-        if (i_this->mAnm == e_yc_class::ANM_HANGED_BRUSH2 && frame == 24) {
+        if (i_this->mAnm == e_yc_class::ANM_HANGED_BRUSH2 && i_this->mpMorf->checkFrame(24.0f)) {
             rider->field_0xa8f = 1;
         }
 

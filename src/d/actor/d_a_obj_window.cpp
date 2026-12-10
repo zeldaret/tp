@@ -99,7 +99,7 @@ int daObjWindow_c::Execute(Mtx** i_mtx) {
     if (mpBckAnm != NULL) {
         mpBckAnm->play();
         f32 frame = mpBckAnm->getFrame();
-        if (frame == 164.0f || frame == 757.0f) {
+        if (mpBckAnm->checkFrame(164.0f) || mpBckAnm->checkFrame(757.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_SPIRALSTEP_DOOR_BOUND, 0);
         }
         if (frame < 125.0f) {
