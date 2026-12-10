@@ -271,6 +271,9 @@ void dSelect_cursor_c::draw() {
 #if PLATFORM_PC
     else {
         mpPaneMgr->translate(mPositionX, mPositionY);
+        if (mUpdateFlag) {
+            mpScreen->animation();
+        }
     }
 #endif
     J2DGrafContext* gphCtx = dComIfGp_getCurrentGrafPort();
