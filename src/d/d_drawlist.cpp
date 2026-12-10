@@ -1707,7 +1707,7 @@ static u16 const l_drawlistSize[] = {
 
 static u8 const l_nonSortId[] = {
     0x00, 0x01, 0x02, 0x04, 0x05, 0x06, 0x09, 0x12, 0x0D,
-    #if PLATFORM_WII || PLATFORM_SHIELD || PLATFORM_PC
+    #if PLATFORM_WII || PLATFORM_SHIELD
     0x15, //0x00, 0x00
     #endif
 };
