@@ -69,6 +69,7 @@ services:
           -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x64/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
+          -DCR_HOST_SHADERCROSS=/build/windows-x64/host-tools/SDL_shadercross/shadercross \
           -DVCPKG_TARGET_TRIPLET=x64-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DPC_MOD=ON \
@@ -115,6 +116,7 @@ services:
           -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x86/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/i686-w64-mingw32.cmake \
+          -DCR_HOST_SHADERCROSS=/build/windows-x86/host-tools/SDL_shadercross/shadercross \
           -DVCPKG_TARGET_TRIPLET=x86-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
