@@ -5,7 +5,7 @@ import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
 import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { TitlePlate } from "@/components/panels/TitlePlate";
-import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMoreMenu } from "@/hooks/mainMenu";
+import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMenuPreferences, useMoreMenu } from "@/hooks/mainMenu";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
@@ -25,8 +25,9 @@ export function MainMenu() {
 
   const ready = useReadyAfter(returnTo ? returnInputDelayMS : inputDelayMS);
   const nav = useMenuFocus(items, returnTo);
-  const more = useMoreMenu(items, nav.setFocus);
-  const actions = useMenuActions(more.open);
+  const more = useMoreMenu(items, nav.setFocus, nav.focus.zone === EMenuZone.More);
+  const preferences = useMenuPreferences();
+  const actions = useMenuActions(more.open, preferences);
 
   useMenuMusic(leaving);
 
@@ -72,6 +73,7 @@ export function MainMenu() {
     items,
     entry: nav.entry,
     moreOpen: more.isOpen,
+    preferences,
     pressed: actions.pressed,
     isFocused: nav.isFocused,
     hover,
@@ -81,7 +83,7 @@ export function MainMenu() {
 
   return (
     <MenuContext.Provider value={menu}>
-      <MenuLayout intro={!returnTo}>
+      <MenuLayout intro={!returnTo} screenshots={preferences.screenshotsShown}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
           <TitlePlate box={{ left: px(96), top: px(79), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
           <MenuLegend />

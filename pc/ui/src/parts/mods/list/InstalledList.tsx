@@ -16,6 +16,7 @@ export interface IInstalledListProps {
   onHover: (index: number) => void;
   onPress: (index: number) => void;
   onToggle: (index: number) => void;
+  onOpenMenu: (index: number) => void;
   onShift: (delta: number) => void;
   onDragStart: (index: number) => void;
   onDragTo: (index: number) => void;
@@ -32,6 +33,7 @@ export function InstalledList({
   onHover,
   onPress,
   onToggle,
+  onOpenMenu,
   onShift,
   onDragStart,
   onDragTo,
@@ -83,6 +85,7 @@ export function InstalledList({
               onHover={() => onHover(index)}
               onPress={() => onPress(index)}
               onToggle={() => onToggle(index)}
+              onOpenMenu={() => onOpenMenu(index)}
               onShift={onShift}
               onDragStart={() => onDragStart(index)}
               onDragTo={onDragTo}

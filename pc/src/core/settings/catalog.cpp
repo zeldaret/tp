@@ -46,17 +46,17 @@ float scaleForHeight(int height) {
 }
 
 void applyVSync(float) {
-    rfRendererSetVSync(Config::display.vsync.value);
+    rainfall::renderer::setVSync(Config::display.vsync.value);
 }
 
 void applyWindowMode(float) {
-    rfRendererSetWindowMode(Config::display.window_mode.value);
+    rainfall::renderer::setWindowMode(static_cast<rainfall::WindowMode>(Config::display.window_mode.value));
 }
 
 void applyRenderScale(float) {
     const float scale = Config::display.render_scale.value;
     cr::platform::IPlatform* platform = cr::core::service_locator::GetPlatform();
-    rfRendererSetRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
+    rainfall::renderer::setRenderScale(platform != nullptr ? platform->ClampRenderScale(scale) : scale);
 }
 
 void applyFrameInterpolation(float) {
@@ -74,17 +74,17 @@ void applyAspectRatio(float) {
 #if RAINFALL_DEV_MODE
 void applyFpsCounter(float) {
 #if !CR_UI_CREACT
-    rfDevOverlaySetFpsCounterVisible(Config::display.fps_counter.value);
+    rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
 }
 #endif
 
 void applyEnhancedBloom(float) {
-    rfRendererSetBloomBlur(Config::enhancements.enhanced_bloom.value);
+    rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);
 }
 
 void applyMirrorMode(float) {
-    rfRendererSetMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::renderer::setMirrorMode(Config::enhancements.mirror_mode.value);
 }
 
 void applyVolume(float) {
@@ -107,8 +107,22 @@ void applyInput(float) {
 }
 
 void applyMouseMode(float) {
-    rfInputSetMouseModeEnabled(Config::input.mouse_mode);
+    rainfall::input::setMouseModeEnabled(Config::input.mouse_mode);
     Config::input.registerWithRainfall();
+}
+
+std::vector<MenuItem> controllerOptions() {
+    std::vector<MenuItem> options;
+#ifndef __SWITCH__
+    options.push_back(MenuOption{{
+        .label = "Background Input",
+        .description = "Accept controller input while the window is unfocused",
+        .boolPtr = &Config::input.background_input,
+        .onChange = applyInput}});
+#endif
+    std::vector<MenuItem> rebinds = rebindOptions(RebindSource::Gamepad);
+    options.insert(options.end(), rebinds.begin(), rebinds.end());
+    return options;
 }
 
 void backToTitle(float) {
@@ -138,7 +152,7 @@ const std::vector<MenuItem>& rootItems() {
     static const std::vector<MenuItem> kRootItems = {
         MenuCategory{"Video", "Display and scaling", {
             MenuCategory{"Display", {
-#if !(PLATFORM_ANDROID || PLATFORM_IOS)
+#if !(PLATFORM_ANDROID || PLATFORM_IOS || defined(__SWITCH__))
                 MenuOption{{
                     .label = "Window Mode",
                     .description = "How the game window is presented",
@@ -195,6 +209,7 @@ const std::vector<MenuItem>& rootItems() {
                     .rawValues = {0, 1, 2, 3},
                     .valuePtr = &Config::display.shadow_quality.value,
                     .onChange = applyShadowQuality}},
+#ifndef __SWITCH__
                 MenuOption{{
                     .label = "Graphics Backend",
                     .description = "Which GPU API the renderer runs on",
@@ -203,6 +218,7 @@ const std::vector<MenuItem>& rootItems() {
                     .choices = {"Automatic", "SDL3 GPU", "OpenGL"},
                     .rawValues = {0, 1, 2},
                     .valuePtr = &Config::display.backend.value}},
+#endif
                 MenuOption{{
                     .label = "Scale Menus",
                     .description = "Stretch the in-game menus to fill wide screens",
@@ -370,7 +386,7 @@ const std::vector<MenuItem>& rootItems() {
                     .onChange = applyInput}},
             }},
             MenuCategory{"Keyboard", rebindOptions(RebindSource::Keyboard)},
-            MenuCategory{"Controller", rebindOptions(RebindSource::Gamepad)},
+            MenuCategory{"Controller", controllerOptions()},
             MenuCategory{"Gyro", {
                 MenuOption{{
                     .label = "Gyro Aiming",
@@ -411,11 +427,6 @@ const std::vector<MenuItem>& rootItems() {
                     .sliderMax = 1.0f,
                     .sliderStep = 0.05f,
                     .fvaluePtr = &Config::input.mouse_sensitivity,
-                    .onChange = applyInput}},
-                MenuOption{{
-                    .label = "Background Input",
-                    .description = "Accept input while the window is unfocused",
-                    .boolPtr = &Config::input.background_input,
                     .onChange = applyInput}},
             }},
         }},
@@ -543,6 +554,49 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Mute battle music during Midna's Desperate Hour",
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value}},
             }},
+        }},
+        MenuCategory{"Freecam", "Fly the camera around freely", {
+            MenuOption{{
+                .label = "Control Camera",
+                .description = "Off holds the camera still so you can walk Link around",
+                .boolPtr = &Config::freecam.control_camera.value}},
+            MenuOption{{
+                .label = "Freeze World",
+                .description = "Pause the game while the camera keeps moving",
+                .boolPtr = &Config::freecam.freeze_world.value}},
+            MenuOption{{
+                .label = "Move Speed",
+                .description = "Camera speed in game units per second",
+                .type = OptionType::Slider,
+                .sliderMin = 50.0f,
+                .sliderMax = 2000.0f,
+                .sliderStep = 50.0f,
+                .fvaluePtr = &Config::freecam.speed.value}},
+            MenuOption{{
+                .label = "Look Speed",
+                .description = "How fast the mouse and right stick turn the camera",
+                .type = OptionType::Slider,
+                .sliderMin = 0.25f,
+                .sliderMax = 3.0f,
+                .sliderStep = 0.25f,
+                .fvaluePtr = &Config::freecam.look_speed.value,
+                .unit = OptionUnit::Times}},
+            MenuOption{{
+                .label = "Invert Y",
+                .description = "Flip the vertical look direction",
+                .boolPtr = &Config::freecam.invert_y.value}},
+            MenuOption{{
+                .label = "Hide HUD",
+                .description = "Hide the HUD while the freecam is on",
+                .boolPtr = &Config::freecam.hide_hud.value}},
+            MenuOption{{
+                .label = "Hide Panel",
+                .description = "Hide this panel while flying. Tab brings it back",
+                .boolPtr = &Config::freecam.hide_panel.value}},
+            MenuOption{{
+                .label = "Exit on Damage",
+                .description = "Turn the freecam off when Link takes damage",
+                .boolPtr = &Config::freecam.exit_on_damage.value}},
         }},
         MenuCategory{"Interface", "Language and menus", {
             MenuCategory{"Language", {

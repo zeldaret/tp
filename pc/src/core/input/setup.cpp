@@ -25,6 +25,8 @@ namespace {
                status.analogB == 0;
     }
 
+    unsigned sMaskedButtons = 0;
+
     class GatedSource final : public rainfall::pad::ISource {
     public:
         void attach(ISource *inner) { mInner = inner; }
@@ -57,6 +59,13 @@ namespace {
                 }
                 mState = State::Open;
             }
+            out->button &= ~sMaskedButtons;
+        }
+
+        void ReadUngated(rainfall::pad::Status *out) {
+            if (mInner != nullptr) {
+                mInner->Read(out);
+            }
         }
 
         void Reset() override { mInner->Reset(); }
@@ -76,16 +85,17 @@ namespace {
 
     std::array<GatedSource, PAD_MAX_CONTROLLERS> sGates;
     int sGateCount = 0;
+    unsigned sBlockers = 0;
 
     void gateSources() {
         const int channels = std::min<int>(rainfall::pad::GetMaxChannels(), PAD_MAX_CONTROLLERS);
         for (int ch = 0; ch < channels; ch++) {
-            rainfall::pad::ISource *inner = rainfall::pad::internal::GetSource(ch);
+            rainfall::pad::ISource *inner = rainfall::pad::internal::getSource(ch);
             if (inner == nullptr) {
                 continue;
             }
             sGates[ch].attach(inner);
-            rainfall::pad::RegisterSource(ch, &sGates[ch]);
+            rainfall::pad::registerSource(ch, &sGates[ch]);
             sGateCount = ch + 1;
         }
     }
@@ -93,7 +103,7 @@ namespace {
 
 void cr::input::ProcessEvent(void* event) {
     cr::input::gyro::processEvent(event);
-    rfInputProcessEvent(event);
+    rainfall::input::processEvent(event);
 #if PC_MOD
     mod::api::MicrophoneManager::instance().handleEvent(static_cast<const SDL_Event*>(event));
 #endif
@@ -103,24 +113,30 @@ void cr::input::Initialize() {
 #if PLATFORM_ANDROID
     cr::input::touch::android::Install();
 #endif
-    rfGamepadInitAttached();
-    rainfall::pad::InitLocalSources();
+    rainfall::input::gamepadInitAttached();
+    rainfall::pad::initLocalSources();
     gateSources();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::updateGamepadAssignments();
 
     Config::input.registerWithRainfall();
 }
 
 void cr::input::Tick() {
-    rainfall::pad::TickAll();
-    rainfall::pad::UpdateGamepadAssignments();
+    rainfall::pad::tickAll();
+    rainfall::pad::updateGamepadAssignments();
     cr::input::dpad::update();
     cr::input::gyro::tick();
 }
 
-void cr::input::SetGameInputBlocked(bool blocked) {
+void cr::input::SetGameInputBlocked(InputBlocker blocker, bool blocked) {
+    const unsigned bit = static_cast<unsigned>(blocker);
+    const bool wasBlocked = sBlockers != 0;
+    sBlockers = blocked ? (sBlockers | bit) : (sBlockers & ~bit);
+    if (wasBlocked == (sBlockers != 0)) {
+        return;
+    }
     for (int ch = 0; ch < sGateCount; ch++) {
-        if (blocked) {
+        if (sBlockers != 0) {
             sGates[ch].block();
         } else {
             sGates[ch].unblock();
@@ -128,17 +144,33 @@ void cr::input::SetGameInputBlocked(bool blocked) {
     }
 }
 
-bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, RF_InputBinding &captured) {
+void cr::input::SetMaskedButtons(unsigned buttons) {
+    sMaskedButtons = buttons;
+}
+
+bool cr::input::IsGameInputBlockedBy(InputBlocker blocker) {
+    return (sBlockers & static_cast<unsigned>(blocker)) != 0;
+}
+
+bool cr::input::ReadRawPad(int channel, rainfall::pad::Status* out) {
+    if (channel < 0 || channel >= sGateCount) {
+        return false;
+    }
+    sGates[channel].ReadUngated(out);
+    return true;
+}
+
+bool cr::input::PollBindingCapture(bool keyboard, bool gamepad, rainfall::input::Binding &captured) {
     if (keyboard) {
         int key = 0;
-        if (rfInputPollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
-            captured = {RF_SRC_KEYBOARD, key};
+        if (rainfall::input::pollLastPressedKey(&key) && InputConfig::isListenCandidate(key)) {
+            captured = {rainfall::input::SourceType::Keyboard, key};
             return true;
         }
     }
     if (gamepad) {
         int device = -1;
-        if (rfInputPollLastGamepadInput(&device, &captured)) {
+        if (rainfall::input::pollLastGamepadInput(&device, &captured)) {
             return true;
         }
     }

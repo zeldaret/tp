@@ -6,6 +6,7 @@ const returnItems: Readonly<Partial<Record<ERoute, EMenuItem>>> = {
   [ERoute.Settings]: EMenuItem.Settings,
   [ERoute.Mods]: EMenuItem.Mods,
   [ERoute.Updates]: EMenuItem.More,
+  [ERoute.Screenshots]: EMenuItem.Screenshots,
 };
 
 export function returnItem(from: ERoute | null): EMenuItem | undefined {

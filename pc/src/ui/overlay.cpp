@@ -3,8 +3,10 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
+#include "cr/freecam/freecam.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/game_images.hpp"
+#include "cr/ui/screenshots.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/ui/creact_log.hpp"
 #include "cr/mod/runtime.hpp"
@@ -24,6 +26,8 @@ CR_FILENAME_LOGGER();
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 #include <string>
@@ -37,6 +41,8 @@ namespace cr::ui {
         float uiScale() {
             return std::clamp(::Config::game.creact_ui_scale.value, 0.5f, 2.0f);
         }
+
+        constexpr float kFreecamStateSeconds = 0.1f;
 
         std::string menuOpenEventJson(std::string_view screen) {
             const nlohmann::json event = {{"type", "menu/open"}, {"screen", screen}};
@@ -72,6 +78,10 @@ namespace cr::ui {
             }
         }
 
+        bool isScreenshotEvent(const SDL_Event *ev) {
+            return ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat && ev->key.key == SDLK_F12;
+        }
+
         bool isCaptureInput(const SDL_Event *ev) {
             switch (ev->type) {
                 case SDL_EVENT_KEY_DOWN:
@@ -94,20 +104,20 @@ namespace cr::ui {
         close();
     }
 
-    void Overlay::installHooks(RFRendererConfig &config) {
+    void Overlay::installHooks(rainfall::RendererConfig &config) {
         chainedOnEvent_ = config.onEvent;
         config.onEvent = &Overlay::onEvent;
         config.onGLPresentOverlay = &Overlay::onGLPresent;
         config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
         config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
-        rfInput_RegisterPauseQuery(&Overlay::isMenuOpen);
+        rainfall::input::registerPauseQuery(&Overlay::isMenuOpen);
     }
 
     bool Overlay::open(const Config &config) {
         if (host_)
             return true;
 
-        if (!rfRendererIsInitialized()) {
+        if (!rainfall::renderer::isInitialized()) {
             error_ = "rainfall renderer is not initialized";
             return false;
         }
@@ -153,7 +163,7 @@ namespace cr::ui {
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
         LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
-                 rfRendererGetBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
+                 rainfall::renderer::getBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
                  metrics_.logicalHeight, metrics_.scale);
         return true;
     }
@@ -164,7 +174,7 @@ namespace cr::ui {
     }
 
     void Overlay::destroyHost() {
-        rfRenderThreadWaitIdle();
+        rainfall::renderthread::waitIdle();
         host_.reset();
         router_.reset();
         assets_.reset();
@@ -204,9 +214,7 @@ namespace cr::ui {
             settings::save();
         }
         if (host_) {
-            const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-            const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
-            host_->setOpen(visible_ || fpsActive || popupsActive);
+            host_->setOpen(wantsHost());
             host_->requestRedraw();
         }
     }
@@ -215,12 +223,12 @@ namespace cr::ui {
         if (!host_)
             return;
         setVisible(true);
-        input::SetGameInputBlocked(true);
+        input::SetGameInputBlocked(input::InputBlocker::Menu, true);
         pushEvent(menuOpenEventJson(screen));
     }
 
     void Overlay::closeMenu() {
-        input::SetGameInputBlocked(false);
+        input::SetGameInputBlocked(input::InputBlocker::Menu, false);
         setVisible(false);
         pushEvent(R"({"type":"menu/close"})");
     }
@@ -230,16 +238,20 @@ namespace cr::ui {
             host_->pushEvent(json);
     }
 
+    bool Overlay::wantsHost() const {
+        if (visible_)
+            return true;
+        if (phase() != Phase::Game)
+            return false;
+        return ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
+    }
+
     bool Overlay::shouldRender() const {
-        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
-        return host_ && (visible_ || fpsActive || popupsActive);
+        return host_ && wantsHost();
     }
 
     bool Overlay::needsRedraw() const {
-        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
-        return host_ && (visible_ || fpsActive || popupsActive) && host_->needsRedraw();
+        return shouldRender() && host_->needsRedraw();
     }
 
     void Overlay::requestRedraw() {
@@ -248,9 +260,7 @@ namespace cr::ui {
     }
 
     float Overlay::nextDeadlineSeconds() const {
-        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
-        if (!host_ || (!visible_ && !fpsActive && !popupsActive))
+        if (!shouldRender())
             return std::numeric_limits<float>::infinity();
         return host_->nextDeadlineSeconds();
     }
@@ -271,8 +281,14 @@ namespace cr::ui {
             return;
         }
 
-        if (!host_ && !config_.assetsRoot.empty() && !open(config_))
+        if (host_ || config_.assetsRoot.empty())
+            return;
+        if (!open(config_)) {
             LOG_ERROR("creact overlay failed to open: {}", error());
+            return;
+        }
+        if (phase() == Phase::Game)
+            defer([this] { openMenu("/pause"); });
     }
 
     void Overlay::tick(float dt) {
@@ -299,15 +315,29 @@ namespace cr::ui {
             }
         }
 
-        const bool fpsActive = ::Config::display.fps_counter.value && phase() == Phase::Game;
-        const bool popupsActive = mod::uiHasActivePopups() && phase() == Phase::Game;
-        host_->setOpen(visible_ || fpsActive || popupsActive);
+        pushFreecamState(dt);
+        host_->setOpen(wantsHost());
 
         syncSurfaceMetrics();
         router_->tick(dt);
         host_->tick(dt);
         if (gameImages::buildPending())
             requestRedraw();
+    }
+
+    void Overlay::pushFreecamState(float dt) {
+        const bool active = freecam::active();
+        freecamTimer_ += dt;
+        const freecam::Position position = freecam::position();
+        const std::array<int, 3> rounded = {static_cast<int>(std::lround(position.x)), static_cast<int>(std::lround(position.y)), static_cast<int>(std::lround(position.z))};
+        const bool moved = active && rounded != freecamLastPosition_;
+        if (active == freecamWasActive_ && !(moved && freecamTimer_ >= kFreecamStateSeconds))
+            return;
+        freecamTimer_ = 0.0f;
+        freecamWasActive_ = active;
+        freecamLastPosition_ = rounded;
+        const nlohmann::json event = {{"type", "freecam/state"}, {"active", active}, {"x", rounded[0]}, {"y", rounded[1]}, {"z", rounded[2]}};
+        pushEvent(event.dump());
     }
 
     void Overlay::syncSurfaceMetrics() {
@@ -385,6 +415,11 @@ namespace cr::ui {
         const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
         if (!ev)
             return;
+
+        if (isScreenshotEvent(ev)) {
+            screenshots::capture();
+            return;
+        }
 
         if (router_ && router_->capturingInput() && isCaptureInput(ev)) {
             if (isEscapeEvent(ev, config_.toggleKey))

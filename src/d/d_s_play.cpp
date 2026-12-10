@@ -842,7 +842,7 @@ static int dScnPly_Delete(dScnPly_c* i_this) {
     UNUSED(i_this);
 
 #if PLATFORM_PC
-    rfDLCacheClear();
+    rainfall::dl::cacheClear();
 #endif
 
     #if VERSION == VERSION_SHIELD_DEBUG

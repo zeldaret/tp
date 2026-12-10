@@ -22,8 +22,8 @@ namespace cr::platform::impl {
         return true;
     }
 
-    RFRendererConfig PlatformDesktop::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
-        RFRendererConfig config;
+    rainfall::RendererConfig PlatformDesktop::CreateRainfallConfig(std::string& cacheDir, std::string& backend) {
+        rainfall::RendererConfig config;
         memset(&config, 0, sizeof(config));
         config.shaderCacheDir = cacheDir.c_str();
         config.gameWidth      = 608;
@@ -31,7 +31,7 @@ namespace cr::platform::impl {
         config.windowWidth    = Config::display.width;
         config.windowHeight   = Config::display.height;
         config.renderScale    = ClampRenderScale(static_cast<float>(Config::display.render_scale));
-        config.windowMode     = Config::display.window_mode;
+        config.windowMode     = static_cast<rainfall::WindowMode>(static_cast<int>(Config::display.window_mode));
         config.windowTitle    = APP_NAME;
 
         config.getClearColor  = [](float* r, float* g, float* b, float* a) {
@@ -43,19 +43,19 @@ namespace cr::platform::impl {
 
         config.onEvent = cr::input::ProcessEvent;
 
-        config.backendChoice = RF_BACKEND_CHOICE_AUTO;
+        config.backendChoice = rainfall::backend::Choice::Auto;
         if (backend == "opengl") {
             if (!SupportsOpenGLBackend()) {
                 LOG_INFO("[GPU] OpenGL backend is unavailable on {}, falling back to auto", GetName());
             } else {
-                config.backendChoice = RF_BACKEND_CHOICE_OPENGL;
+                config.backendChoice = rainfall::backend::Choice::Opengl;
             }
         } else if (backend == "sdl3gpu") {
-            config.backendChoice = RF_BACKEND_CHOICE_SDL3GPU;
+            config.backendChoice = rainfall::backend::Choice::Sdl3gpu;
             ApplyDefaultGpuDriverHint();
             SDL_SetHint(SDL_HINT_HIDAPI_IGNORE_DEVICES, "0x1e71/0x0000");
         } else if (backend == "auto") {
-            config.backendChoice = RF_BACKEND_CHOICE_AUTO;
+            config.backendChoice = rainfall::backend::Choice::Auto;
             ApplyDefaultGpuDriverHint();
         } else {
             LOG_INFO("[GPU] Unknown backend: {}", backend);
@@ -142,7 +142,7 @@ namespace cr::platform::impl {
     }
 
     bool PlatformDesktop::InitVideo() {
-        if (!SDL_Init(SDL_INIT_VIDEO)) {
+        if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
             LOG_INFO("SDL_Init failed: {}", SDL_GetError());
             return false;
         }

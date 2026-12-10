@@ -1,5 +1,6 @@
 #if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
 
+#include <algorithm>
 #include <ctype.h>
 
 #include "rainfall/dev/console.h"
@@ -41,22 +42,22 @@ namespace {
 
     void playCutscene(const Cutscene &cutscene) {
         cr::dev::cutscenetargets::Play(cutscene);
-        rfDevConsolePrint(RF_CON_SUCCESS, "Playing %s: %s R%d S%d L%d", cutscene.event, cutscene.stage,
+        rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Success, "Playing %s: %s R%d S%d L%d", cutscene.event, cutscene.stage,
                           cutscene.room, cutscene.spawn, cutscene.layer);
     }
 
     void cmdCutscene(int argc, const char **argv) {
         if (argc < 2) {
-            rfDevConsolePrint(RF_CON_INFO, "Usage: cutscene <event> [stage]");
+            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Info, "Usage: cutscene <event> [stage]");
             return;
         }
         const Cutscene *cutscene = cr::dev::cutscenetargets::FindCutscene(argv[1], argc > 2 ? argv[2] : nullptr);
         if (!cutscene) {
-            rfDevConsolePrint(RF_CON_ERROR, "Unknown cutscene: %s", argv[1]);
+            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Error, "Unknown cutscene: %s", argv[1]);
             return;
         }
         if (cutscene->disabled) {
-            rfDevConsolePrint(RF_CON_ERROR, "%s is disabled", cutscene->event);
+            rainfall::dev::consolePrint(rainfall::dev::ConsoleOutputType::Error, "%s is disabled", cutscene->event);
             return;
         }
         playCutscene(*cutscene);
@@ -72,12 +73,13 @@ namespace cr::dev::cutscenes {
         if (ImGui::Begin("Cutscene Player", &showCutscenePlayer)) {
             int count = 0;
             const Cutscene *cutscenes = cr::dev::cutscenetargets::Cutscenes(&count);
+            const int enabledCount = (int) std::count_if(cutscenes, cutscenes + count, [](const Cutscene &cutscene) { return !cutscene.disabled; });
 
             static char filterBuf[32] = "";
             ImGui::SetNextItemWidth(200);
             ImGui::InputTextWithHint("##filter", "Search cutscenes...", filterBuf, sizeof(filterBuf));
             ImGui::SameLine();
-            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "(%d cutscenes)", count);
+            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "(%d cutscenes)", enabledCount);
 
             ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                                     ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
@@ -91,11 +93,10 @@ namespace cr::dev::cutscenes {
 
                 for (int i = 0; i < count; i++) {
                     const Cutscene &cutscene = cutscenes[i];
-                    if (!matchesFilter(cutscene, filterBuf)) continue;
+                    if (cutscene.disabled || !matchesFilter(cutscene, filterBuf)) continue;
 
                     ImGui::PushID(i);
                     ImGui::TableNextRow();
-                    ImGui::BeginDisabled(cutscene.disabled);
 
                     ImGui::TableNextColumn();
                     if (ImGui::SmallButton("Play")) {
@@ -124,7 +125,6 @@ namespace cr::dev::cutscenes {
                     ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "%s R%d S%d L%d", cutscene.stage,
                                        cutscene.room, cutscene.spawn, cutscene.layer);
 
-                    ImGui::EndDisabled();
                     ImGui::PopID();
                 }
                 ImGui::EndTable();
@@ -138,7 +138,7 @@ namespace cr::dev::cutscenes {
     }
 
     void registerCommands(void) {
-        rfDevConsoleRegisterCommand("cutscene", "Play a cutscene (cutscene <event> [stage])", cmdCutscene);
+        rainfall::dev::consoleRegisterCommand("cutscene", "Play a cutscene (cutscene <event> [stage])", cmdCutscene);
     }
 } // namespace cr::dev::cutscenes
 

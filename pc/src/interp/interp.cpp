@@ -1,5 +1,7 @@
 #include "interp_internal.hpp"
 
+#include "cr/freecam/freecam.hpp"
+
 namespace cr::interp::detail {
 
 State& state() {
@@ -118,7 +120,9 @@ void beginDraw(float alpha, bool ticked) {
     State& rState = state();
     rState.fx.scratch.clear();
     applyPendingEnable(rState);
-    rState.drawAlpha = rState.syncLastTick >= rState.tick ? 1.0f : alpha;
+    const CameraState& rCamera = rState.camera.track;
+    const bool cameraCut = rCamera.cut && rCamera.curTick == rState.tick;
+    rState.drawAlpha = (rState.syncLastTick >= rState.tick || cameraCut) ? 1.0f : alpha;
     rState.replay = !ticked;
     rState.drawTicks = rState.pendingTicks;
     rState.pendingTicks = 0;
@@ -130,7 +134,7 @@ void beginDraw(float alpha, bool ticked) {
     rState.pane.pendingKey = 0;
     std::memset(rState.pane.sequenceCalls, 0, sizeof(rState.pane.sequenceCalls));
 
-    if (!rState.enabled.load(std::memory_order_relaxed) || rState.drawAlpha >= 1.0f) {
+    if (!rState.enabled.load(std::memory_order_relaxed) || (rState.drawAlpha >= 1.0f && !cr::freecam::active())) {
         return;
     }
 

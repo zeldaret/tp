@@ -2,13 +2,19 @@
 
 #include "cr/ui/game_images.hpp"
 #include "cr/ui/qr_codes.hpp"
+#include "cr/ui/screenshots.hpp"
 #if PC_MOD
 #include "cr/modbrowser/images.hpp"
 #endif
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/themes/registry.hpp"
 
+#if PC_MOD
+#include "cr/mod/registry.hpp"
+#endif
+
 #include <fstream>
+#include <optional>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -32,10 +38,41 @@ namespace cr::ui {
             return !name.empty() && !name.starts_with('.') && name.find_first_of("/\\:") == std::string_view::npos;
         }
 
+        bool isScreenshot(std::string_view relPath) {
+            return relPath.starts_with(screenshots::kPrefix);
+        }
+
+        std::string_view screenshotPath(std::string_view relPath) {
+            relPath.remove_prefix(screenshots::kPrefix.size());
+            return relPath;
+        }
+
         std::string_view packName(std::string_view relPath) {
             relPath.remove_prefix(kPackPrefix.size());
             relPath.remove_suffix(kPreviewSuffix.size());
             return relPath;
+        }
+
+        constexpr std::string_view kModAssetDir = "assets";
+
+        std::filesystem::path modAssetPath(std::string_view relPath) {
+#if PC_MOD
+            const size_t slash = relPath.find('/');
+            if (slash == std::string_view::npos || slash == 0)
+                return {};
+
+            const std::string_view file = relPath.substr(slash + 1);
+            if (file.empty() || file.front() == '/' || file.find("..") != std::string_view::npos || file.find('\\') != std::string_view::npos)
+                return {};
+
+            const std::optional<mod::registry::Record> record = mod::registry::find(relPath.substr(0, slash));
+            if (!record || record->dir.empty())
+                return {};
+            return record->dir / kModAssetDir / std::filesystem::path(std::u8string(file.begin(), file.end()));
+#else
+            (void) relPath;
+            return {};
+#endif
         }
 
         std::filesystem::path toPath(std::string_view text) {
@@ -62,6 +99,8 @@ namespace cr::ui {
         if (modbrowser::images::handles(relPath))
             return modbrowser::images::read(relPath, out);
 #endif
+        if (isScreenshot(relPath))
+            return screenshots::read(screenshotPath(relPath), out);
 
         std::ifstream file(pathOf(relPath), std::ios::binary | std::ios::ate);
         if (!file)
@@ -92,6 +131,8 @@ namespace cr::ui {
             return modbrowser::images::read(relPath, image);
         }
 #endif
+        if (isScreenshot(relPath))
+            return screenshots::exists(screenshotPath(relPath));
 
         std::error_code ec;
         return std::filesystem::is_regular_file(pathOf(relPath), ec);
@@ -121,6 +162,8 @@ namespace cr::ui {
             return engineRoot_ / toPath(relPath);
         if (isPackPreview(relPath))
             return texpack::previewPath(packName(relPath));
+        if (std::filesystem::path modAsset = modAssetPath(relPath); !modAsset.empty())
+            return modAsset;
         return relPath.empty() ? root_ : root_ / toPath(relPath);
     }
 }

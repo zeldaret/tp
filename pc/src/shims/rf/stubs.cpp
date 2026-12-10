@@ -26,17 +26,7 @@ void rfDLTexImageDims(u32 texIdx, u16 width, u16 height, u8 format)
 
 bool pcMirrorModeIsActive(void)
 {
-	return rfRendererIsMirrorModeEnabled();
+	return rainfall::renderer::isMirrorModeEnabled();
 }
 
-}
-
-bool pcFreecamIsEnabled(void)
-{
-	return false;
-}
-
-bool pcFreecamIsMenuFocused(void)
-{
-	return false;
 }

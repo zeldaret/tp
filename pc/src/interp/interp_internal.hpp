@@ -46,6 +46,8 @@ struct MaterialSnapshot {
     u8 amb[2][4] = {};
     J3DLightObj* lights[8] = {};
     J3DLightInfo lightInfo[8] = {};
+    bool texMtxPresent[8] = {};
+    float texMtx[8][12] = {};
 };
 
 struct JointBinding {
@@ -403,6 +405,11 @@ void applyModelsForDraw(State& rState, bool cameraInterp, float alpha);
 void restoreModels(State& rState);
 
 const float* resolveTracked(State& rState, const void* pKey, const float* pData, float jumpDist, float distScale, float* pScratch);
+const float* resolveTexMtxKeyed(const void* pKey, const float* pMtx, float* pScratch, bool strict, bool periodic);
+
+inline const void* ownerKey(const void* pOwner, const void* pData) {
+    return reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pOwner) * 1469598103ull + reinterpret_cast<uintptr_t>(pData));
+}
 
 void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut);
 void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<MaterialSnapshot>& rSnapshot, camera_process_class* pCamera, bool mainView);

@@ -26,6 +26,12 @@
   align-items: center;
 }
 
+.pageHintRight {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
 .pageHintDiamond {
   background-color: #c9a84c;
   transform: rotate(45deg);

@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import { useBridgeEvent } from "creact";
-import { EBridgeEvent } from "@/types/bridge";
+import { useEffect, useMemo, useState } from "react";
+import { useBridgeEvent, useBridgeQuery } from "creact";
+import { useAppBridge } from "@/bridge/useAppBridge";
+import { EBridgeEvent, EBridgeQuery } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { EMenuScreen, ERoute } from "@/types/router";
 import { useModLinkRoute } from "@/hooks/modBrowser/useModLinkRoute";
@@ -10,6 +11,8 @@ import { RouterContext } from "./routerContext";
 import { ROUTES } from "./routes";
 
 export function Router() {
+  const bridge = useAppBridge();
+  const boot = useBridgeQuery(bridge, EBridgeQuery.BootState);
   const [state, setState] = useState<TRouterState>({ route: ERoute.Rainfall, leaving: null, from: null });
   const [menu, setMenu] = useState(EMenuScreen.Main);
 
@@ -21,6 +24,12 @@ export function Router() {
     }),
     [],
   );
+
+  const bootedIntoGame = boot.data?.phase === "game";
+  useEffect(() => {
+    if (!bootedIntoGame) return;
+    setState((current) => (current.route === ERoute.Rainfall ? { route: ERoute.Game, leaving: null, from: current.route } : current));
+  }, [bootedIntoGame]);
 
   useBridgeEvent<TEvent>((event) => {
     const next = menuRoute(event);

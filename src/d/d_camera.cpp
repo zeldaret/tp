@@ -29,6 +29,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
+#include "cr/freecam/freecam.hpp"
 #include "cr/input/stick_click.hpp"
 #include "cr/utility/endian.hpp"
 
@@ -4693,7 +4694,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         mHdCamHold = false;
     }
     f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
-    f32 yawScale = Config::enhancements.hd_cam_sensitivity_x.value * yawSign;
+    f32 yawScale = hdCam ? Config::enhancements.hd_cam_sensitivity_x.value * yawSign : 1.0f;
 #endif
 
     if (sp11 || (!mCamParam.Flag(param_0, 0x40) && std::fabs(last_pos_x) > sp140)) {
@@ -11120,6 +11121,11 @@ s16 dCam_getAngleX(camera_class* i_cam) {
 }
 
 s16 dCam_getControledAngleY(camera_class* i_cam) {
+#if PLATFORM_PC
+    if (cr::freecam::drivesPlayerControls()) {
+        return cr::freecam::viewAngleY();
+    }
+#endif
     return ((camera_process_class*)i_cam)->mCamera.U2();
 }
 
@@ -11334,6 +11340,9 @@ static int camera_execute(camera_process_class* i_this) {
 
     store(i_this);
     view_setup(i_this);
+#if PLATFORM_PC
+    cr::freecam::apply(i_this->view);
+#endif
     return 1;
 }
 
@@ -11387,6 +11396,10 @@ static int camera_draw(camera_process_class* i_this) {
             fopCamM_SetAngleX(a_this, body->V());
         }
     }
+#endif
+
+#if PLATFORM_PC
+    cr::freecam::apply(process->view);
 #endif
 
     int trim_height = body->TrimHeight();

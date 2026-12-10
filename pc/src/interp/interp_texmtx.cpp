@@ -66,6 +66,12 @@ namespace {
     }
 
     void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
+        for (const TexMtxBackup& rBackup : rState.tex.backups) {
+            if (rBackup.pTexMtx == pTexMtx) {
+                return;
+            }
+        }
+
         TexMtxBackup backup;
         backup.pTexMtx = pTexMtx;
         std::memcpy(backup.mtx, &pTexMtx->getMtx()[0][0], sizeof(backup.mtx));
@@ -201,10 +207,6 @@ namespace {
 
     constexpr float kColorJumpDelta = 160.0f;
 
-    const void* ownerKey(const void* pOwner, const void* pData) {
-        return reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pOwner) * 1469598103ull + reinterpret_cast<uintptr_t>(pData));
-    }
-
     bool lerpColor(State& rState, const void* pOwner, void* pColor, bool wide) {
         float cur[4];
         if (wide) {
@@ -278,7 +280,7 @@ namespace {
         return changed;
     }
 
-    bool lerpMaterialTexMtx(State& rState, J3DMaterial* pMaterial, bool skipFirst, bool skipSecond) {
+    bool lerpMaterialTexMtx(State& rState, const void* pOwner, J3DMaterial* pMaterial, bool skipFirst, bool skipSecond) {
         bool changed = false;
         const u32 texGenNum = pMaterial->getTexGenNum();
         for (u32 j = skipFirst ? 1 : 0; j < texGenNum; j++) {
@@ -289,7 +291,8 @@ namespace {
 
             float* pLive = &pTexMtx->getMtx()[0][0];
             float scratch[12];
-            if (resolveTexMtx(pLive, scratch) == pLive) {
+            const bool periodic = pTexMtx->getTexMtxInfo().mProjection == GX_MTX2x4;
+            if (resolveTexMtxKeyed(ownerKey(pOwner, pLive), pLive, scratch, false, periodic) == pLive) {
                 continue;
             }
 
@@ -349,6 +352,13 @@ void captureMaterials(J3DModel* pModel, std::vector<MaterialSnapshot>& rOut) {
                 if (rSnap.lights[j] != nullptr) {
                     rSnap.lightInfo[j] = *rSnap.lights[j]->getLightInfo();
                 }
+            }
+        }
+        const u32 texGenNum = std::min<u32>(pMaterial->getTexGenNum(), 8);
+        for (u32 j = 0; j < texGenNum; j++) {
+            if (J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j)) {
+                rSnap.texMtxPresent[j] = true;
+                std::memcpy(rSnap.texMtx[j], &pTexMtx->getMtx()[0][0], sizeof(rSnap.texMtx[j]));
             }
         }
     }
@@ -418,6 +428,14 @@ void loadSnapshot(State& rState, J3DModel* pModel, const std::vector<MaterialSna
         J3DMaterial* pMaterial = pData->getMaterialNodePointer(i);
         const MaterialSnapshot& rSnap = rSnapshot[i];
         loadSnapshotLights(rState, pMaterial, rSnap);
+        const u32 texGenNum = std::min<u32>(pMaterial->getTexGenNum(), 8);
+        for (u32 j = 0; j < texGenNum; j++) {
+            J3DTexMtx* pTexMtx = pMaterial->getTexMtx(j);
+            if (pTexMtx != nullptr && rSnap.texMtxPresent[j]) {
+                backupTexMtx(rState, pTexMtx);
+                std::memcpy(&pTexMtx->getMtx()[0][0], rSnap.texMtx[j], sizeof(rSnap.texMtx[j]));
+            }
+        }
         for (u32 j = 0; j < 4; j++) {
             if (J3DGXColorS10* pColor = pMaterial->getTevColor(j)) {
                 if (rSnap.tevPresent[j]) {
@@ -501,7 +519,7 @@ void applyInterpolatedTexMtx(State& rState, J3DModel* pModel, const std::vector<
         if (water || cloudShadow) {
             materialChanged = true;
         }
-        if (lerpMaterialTexMtx(rState, pMaterial, water, cloudShadow)) {
+        if (lerpMaterialTexMtx(rState, pModel, pMaterial, water, cloudShadow)) {
             materialChanged = true;
         }
         if (lerpMaterialColors(rState, pModel, pMaterial)) {
@@ -620,6 +638,14 @@ void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type) {
 }
 
 const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict) {
+    return resolveTexMtxKeyed(pMtx, pMtx, pScratch, strict, true);
+}
+
+static bool isAffineTexMtx(const float* pMtx) {
+    return std::fabs(pMtx[8]) < 1e-5f && std::fabs(pMtx[9]) < 1e-5f && std::fabs(pMtx[10] - 1.0f) < 1e-5f && std::fabs(pMtx[11]) < 1e-5f;
+}
+
+const float* detail::resolveTexMtxKeyed(const void* pKey, const float* pMtx, float* pScratch, bool strict, bool periodic) {
     State& rState = state();
     if (!rState.enabled.load(std::memory_order_relaxed)) {
         return pMtx;
@@ -627,7 +653,7 @@ const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict) {
 
     const uint32_t tick = rState.tick;
 
-    MtxEntry& rEntry = rState.matrix.tracked[pMtx];
+    MtxEntry& rEntry = rState.matrix.tracked[pKey];
     const bool steady = advance(rEntry, pMtx, tick);
     if (!rState.inDraw || !steady || std::memcmp(rEntry.prev, rEntry.cur, sizeof(rEntry.cur)) == 0) {
         return pMtx;
@@ -638,9 +664,15 @@ const float* resolveTexMtx(const float* pMtx, float* pScratch, bool strict) {
         delta[i] = rEntry.cur[i] - rEntry.prev[i];
     }
 
+    const bool wrap = periodic || (isAffineTexMtx(rEntry.prev) && isAffineTexMtx(rEntry.cur));
+    const float transJump = kTexMtxJumpDist * (1.0f + std::fabs(rEntry.cur[11]));
     for (int i = 0; i < 12; i++) {
         if (i == 3 || i == 7) {
-            delta[i] -= std::round(delta[i]);
+            if (wrap) {
+                delta[i] -= std::round(delta[i]);
+            } else if (std::fabs(delta[i]) > transJump) {
+                return pMtx;
+            }
         } else if (std::fabs(delta[i]) > kTexMtxJumpDist * 8.0f) {
             return pMtx;
         }

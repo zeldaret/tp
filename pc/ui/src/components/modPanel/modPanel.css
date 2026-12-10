@@ -1,0 +1,80 @@
+@keyframes modPanelFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modPanelShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+  animation: modPanelFadeIn 220ms ease-out 0s 1 both;
+}
+
+.modPanelCard {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #0d120d;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #8a7340;
+  border-radius: 12px;
+}
+
+.modPanelHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.modPanelTitle {
+  font-family: CinzelDecorative-Black;
+  font-weight: 700;
+  color: #c9a84c;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.modPanelContent {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.modPanelScrollView {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+}
+
+.modPanelScrollContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.modPanelScrollBar {
+  position: absolute;
+  display: flex;
+}
+
+.modPanelClose {
+  display: flex;
+  pointer-events: auto;
+}

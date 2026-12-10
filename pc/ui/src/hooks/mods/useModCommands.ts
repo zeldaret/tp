@@ -43,5 +43,10 @@ export function useModCommands(showToast: TShowToast): TModCommands {
     showToast(`${mod.name} moved to position ${index + 1}`, EToastTone.Success);
   };
 
-  return { browse, openFolder, reload, toggle, move, placed };
+  const openMenu = (mod: TMod): void => {
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.ModUiShow, modId: mod.id });
+  };
+
+  return { browse, openFolder, reload, toggle, move, placed, openMenu };
 }

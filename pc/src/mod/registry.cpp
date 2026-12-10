@@ -403,7 +403,7 @@ namespace cr::mod::registry {
                 const bool archive = isArchiveName(path);
                 std::error_code typeEc;
                 if (!archive && (!it->is_directory(typeEc) || lowerAscii(pathString(path.filename())) ==
-                                 RF_TEXPACK_SUBDIR))
+                                 rainfall::texpack::kSubdir))
                     continue;
                 if (!isLoadedEntry(path, archive))
                     entries.push_back(path.lexically_normal());

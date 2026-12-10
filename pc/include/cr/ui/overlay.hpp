@@ -10,6 +10,7 @@
 #include <creact/creact.hpp>
 
 #include <cstdint>
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -39,7 +40,7 @@ namespace cr::ui {
 
         Overlay &operator=(const Overlay &) = delete;
 
-        void installHooks(RFRendererConfig &config);
+        void installHooks(rainfall::RendererConfig &config);
 
         bool open(const Config &config);
 
@@ -84,6 +85,10 @@ namespace cr::ui {
 
         bool shouldRender() const;
 
+        bool wantsHost() const;
+
+        void pushFreecamState(float dt);
+
         void processEvent(void *sdlEvent);
 
         bool handleMenuKey(const void *sdlEvent);
@@ -123,6 +128,9 @@ namespace cr::ui {
         float fps_ = 0.0f;
         float fpsTimer_ = 0.0f;
         int lastPushedFps_ = -1;
+        float freecamTimer_ = 0.0f;
+        bool freecamWasActive_ = false;
+        std::array<int, 3> freecamLastPosition_ = {0, 0, 0};
 
         void (*chainedOnEvent_)(void *) = nullptr;
     };

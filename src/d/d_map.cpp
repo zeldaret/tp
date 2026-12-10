@@ -1332,7 +1332,7 @@ void dMap_c::_remove() {
     if (mImage_p != NULL) {
 #if PLATFORM_PC
         uintptr_t imageStart = (uintptr_t)mImage_p;
-        rfTextureCacheInvalidateRange(imageStart, imageStart + GXGetTexBufferSize(mTexSizeX, mTexSizeY, GX_TF_C8, GX_FALSE, 0));
+        rainfall::texturecache::invalidateRange(imageStart, imageStart + GXGetTexBufferSize(mTexSizeX, mTexSizeY, GX_TF_C8, GX_FALSE, 0));
 #endif
         JKR_DELETE_ARRAY(mImage_p);
         mImage_p = NULL;
