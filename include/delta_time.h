@@ -21,12 +21,12 @@ inline float drawDelta() {
 #endif
 }
 
-inline bool reachedThisTick(float timer, float mark) {
-    return timer <= mark && timer + DELTA_TIME > mark;
+inline bool reachedThisTick(float timer, float mark, float step = DELTA_TIME) {
+    return timer <= mark && timer + step > mark;
 }
 
-inline bool passedThisTick(float counter, float mark) {
-    return counter >= mark && counter - DELTA_TIME < mark;
+inline bool passedThisTick(float counter, float mark, float step = DELTA_TIME) {
+    return counter >= mark && counter - step < mark;
 }
 
 inline float stepRatio(float elapsed, float duration) {
@@ -34,8 +34,8 @@ inline float stepRatio(float elapsed, float duration) {
     return ratio < 1.0f ? ratio : 1.0f;
 }
 
-inline bool crossedEvery(float counter, float interval) {
-    return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
+inline bool crossedEvery(float counter, float interval, float step = DELTA_TIME) {
+    return floorf(counter / interval) != floorf((counter - step) / interval);
 }
 
 inline int retailSteps(float &accum, float amount = DELTA_TIME) {

@@ -1930,8 +1930,9 @@ static void demo_camera(e_gob_class* i_this) {
         my->current.pos.y = 1000.0f + (ms->field_0x58c - 700.0f) + YREG_F(1);
         dComIfGp_getVibration().StartQuake(VIBMODE_Q_POWER2, 1, cXyz(0.0f, 1.0f, 0.0f));
         // fallthrough
-    case 15:
-        if ((i_this->mDemoCamTimer >= 2 && i_this->mDemoCamTimer - DELTA_TIME < 2)) {
+    case 15: {
+        f32 timerStep = ms->field_0x58c < (1150.0f + YREG_F(0)) - 50.0f ? 2.0f * DELTA_TIME : DELTA_TIME;
+        if (passedThisTick(i_this->mDemoCamTimer, 2, timerStep)) {
             i_this->mDemoCamFovy = 60.0f;
             i_this->mDemoCamCenter.set(-2218.0f, 3100.0f, 1256.0f);
             i_this->mDemoCamEye.set(-2486.0f, 3256.0f, 1418.0f);
@@ -1964,6 +1965,7 @@ static void demo_camera(e_gob_class* i_this) {
             fopAcM_onSwitch(actor, 14);
         }
         break;
+    }
 
     case 100:
         camera->mCamera.Reset(i_this->mDemoCamCenter, i_this->mDemoCamEye, i_this->mDemoCamFovy, 0);
