@@ -1530,7 +1530,7 @@ int daNpcRafrel_c::EvCut_Appear(int i_staffId) {
     cutname = evtmgr.getMyNowCutName(i_staffId);
 
     if (evtmgr.getIsAddvance(i_staffId)) {
-        switch (*(u32*)cutname) {
+        switch (CUT_TAG(cutname)) {
         case '0001':
             setLookMode(LOOK_NONE, NULL);
             initTalk(field_0xe0c, NULL);
@@ -1573,7 +1573,7 @@ int daNpcRafrel_c::EvCut_Appear(int i_staffId) {
         }
     }
 
-    switch (*(u32*)cutname) {
+    switch (CUT_TAG(cutname)) {
     case '0001':
         if (talkProc(NULL, 1, NULL)) {
             return 1;
@@ -1644,7 +1644,7 @@ int daNpcRafrel_c::EvCut_WiretapSponsor(int i_staffId) {
     cutname = (int*)evtmgr.getMyNowCutName(i_staffId);
 
     if (evtmgr.getIsAddvance(i_staffId)) {
-        switch (*cutname) {
+        switch (CUT_TAG(cutname)) {
         case '0001':
             dComIfGp_setMesgCameraInfoActor(actors[0], actors[1], actors[2], actors[3], NULL, NULL, NULL, NULL, NULL, NULL);
             initTalk(field_0xe0c, actors);
@@ -1663,7 +1663,7 @@ int daNpcRafrel_c::EvCut_WiretapSponsor(int i_staffId) {
         setExpressionTalkAfter();
     }
 
-    switch (*cutname) {
+    switch (CUT_TAG(cutname)) {
     case '0001': {
         if (talkProc(NULL, 1, actors)) {
             return 1;

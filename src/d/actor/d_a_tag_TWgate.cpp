@@ -880,7 +880,7 @@ void daTagTWGate_c::executeDemoHyral2() {
     }
     int* piVar3 = (int*)eventMgr.getMyNowCutName(staffId);
     if (eventMgr.getIsAddvance(staffId)) {
-        switch(*piVar3) {
+        switch (CUT_TAG(piVar3)) {
         case '0001':
         case '0003':
             break;
@@ -891,7 +891,7 @@ void daTagTWGate_c::executeDemoHyral2() {
             JUT_ASSERT(1288, FALSE);
         }
     }
-    switch (*piVar3) {
+    switch (CUT_TAG(piVar3)) {
     case '0001':
     case '0003':
         eventMgr.cutEnd(staffId);
@@ -938,7 +938,7 @@ void daTagTWGate_c::executeDemoHyral3() {
     }
     int* piVar3 = (int*)eventMgr.getMyNowCutName(staffId);
     if (eventMgr.getIsAddvance(staffId)) {
-        switch(*piVar3) {
+        switch (CUT_TAG(piVar3)) {
         case '0001':
             break;
         case '0002':
@@ -954,7 +954,7 @@ void daTagTWGate_c::executeDemoHyral3() {
             JUT_ASSERT(1368, FALSE);
         }
     }
-    switch(*piVar3) {
+    switch (CUT_TAG(piVar3)) {
     case '0001':
         int downloadRes;
         downloadRes = downloadModels();

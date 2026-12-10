@@ -1,6 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
 
 #include "d/d_camera.h"
+#include "d/d_event_data.h"
 #include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/actor/d_a_alink.h"
@@ -2331,7 +2332,7 @@ fopAc_ac_c* dCamera_c::getParamTargetActor(s32 param_0) {
     fopAc_ac_c* result;
     u32* name = (u32*)(mCamTypeData[param_0].name + 16);
     //name += 16;
-    switch (*name) {
+    switch (CUT_TAG(name)) {
     case '@LOC':
         result = dComIfGp_getAttention()->LockonTarget(0);
         break;
