@@ -210,10 +210,10 @@ void daObjStopper_c::actionEvent() {
         if (reachedThisTick(field_0x9e8, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_DIRT, 0);
         }
-        if (field_0x9e8 >= 0) {
+        if (field_0x9e8 > -DELTA_TIME) {
             field_0x9e8 -= DELTA_TIME;
         }
-        if (field_0x97e >= 0) {
+        if (field_0x97e > -DELTA_TIME) {
             field_0x97e -= DELTA_TIME;
         }
         break;
@@ -229,10 +229,10 @@ void daObjStopper_c::actionEvent() {
         if (reachedThisTick(field_0x9ea, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_DIRT, 0);
         }
-        if (field_0x9ea >= 0) {
+        if (field_0x9ea > -DELTA_TIME) {
             field_0x9ea -= DELTA_TIME;
         }
-        if (field_0x980 >= 0) {
+        if (field_0x980 > -DELTA_TIME) {
             field_0x980 -= DELTA_TIME;
         }
         break;
@@ -253,13 +253,13 @@ void daObjStopper_c::actionEvent() {
         if (reachedThisTick(field_0x9ee, 0.0f)) {
             fopAcM_seStart(this, Z2SE_OBJ_BOOMSHTR2_PARA, 0);
         }
-        if (field_0x9ec >= 0) {
+        if (field_0x9ec > -DELTA_TIME) {
             field_0x9ec -= DELTA_TIME;
         }
-        if (field_0x9ee >= 0) {
+        if (field_0x9ee > -DELTA_TIME) {
             field_0x9ee -= DELTA_TIME;
         }
-        if (field_0x982 >= 0) {
+        if (field_0x982 > -DELTA_TIME) {
             field_0x982 -= DELTA_TIME;
         }
         break;
