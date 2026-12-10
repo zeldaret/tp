@@ -92,6 +92,7 @@ public:
     void menuOutBgm();
     void fanfareFramework();
     void stopWolfHowlSong();
+    bool isWolfHowlSongPending();
     void setHeightVolMod(bool isVolMod, u32 fadeTime);
     void setTimeProcVolMod(bool isVolMod, u32 fadeTime);
     void processBgmFramework();

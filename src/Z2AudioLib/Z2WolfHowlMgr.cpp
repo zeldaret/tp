@@ -36,6 +36,10 @@ static f32 lagStep(f32 diff, u8 divisor) {
     return diff * dtEase(1.0f / divisor);
 }
 
+static bool isCorrectSongPlaying() {
+    return Z2GetSeqMgr()->isItemGetDemo() || Z2GetSeqMgr()->isWolfHowlSongPending();
+}
+
 static Z2WolfHowlLine sHowlTobikusa[4] = {
     {HOWL_LINE_HIGH, 30},
     {HOWL_LINE_LOW, 30},
@@ -270,7 +274,7 @@ s8 Z2WolfHowlMgr::startWolfHowlSound(f32 param_0, f32 stickValue, bool isHowl, f
         Z2GetSeqMgr()->setWindStoneVol(0.0f, 0);
     }
 
-    if (Z2GetSeqMgr()->isItemGetDemo() || mReleaseTimer != 0) {
+    if (isCorrectSongPlaying() || mReleaseTimer != 0) {
         isHowl = false;
     } else {
         if (stickValue > sStickCenter) {
@@ -455,7 +459,7 @@ s8 Z2WolfHowlMgr::checkLine() {
         return -1;
     }
 
-    if (Z2GetSeqMgr()->isItemGetDemo()) {
+    if (isCorrectSongPlaying()) {
         return mCorrectCurveID;
     }
 

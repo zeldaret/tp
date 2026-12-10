@@ -1424,6 +1424,29 @@ void Z2SeqMgr::stopWolfHowlSong() {
     }
 }
 
+bool Z2SeqMgr::isWolfHowlSongPending() {
+    switch (mFanfareID) {
+    case Z2BGM_HOWL_TOBIKUSA:
+    case Z2BGM_HOWL_UMAKUSA:
+    case Z2BGM_HOWL_ZELDASONG:
+    case Z2BGM_HOWL_LIGHT_PRLD:
+    case Z2BGM_LIGHT_PRLD_DUO:
+    case Z2BGM_SOUL_REQ_HOWL:
+    case Z2BGM_SOUL_REQ_DUO:
+    case Z2BGM_HEALING_HOWL:
+    case Z2BGM_HEALING_DUO:
+    case Z2BGM_NEW_01_HOWL:
+    case Z2BGM_NEW_01_DUO:
+    case Z2BGM_NEW_02_HOWL:
+    case Z2BGM_NEW_02_DUO:
+    case Z2BGM_NEW_03_HOWL:
+    case Z2BGM_NEW_03_DUO:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void Z2SeqMgr::setHeightVolMod(bool isVolMod, u32 fadeTime) {
     mFlags.mHeightVolMod = isVolMod;
     if (!isVolMod) {
