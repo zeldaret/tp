@@ -175,7 +175,7 @@ void JPADynamicsBlock::init() {
 }
 
 void JPADynamicsBlock::create(JPAEmitterWorkData* work) {
-    if (DELTA_TIME <= 0.0f) {
+    if (!work->mpEmtr->mRetailStep) {
         return;
     }
 
@@ -188,8 +188,7 @@ void JPADynamicsBlock::create(JPAEmitterWorkData* work) {
             work->mVolumeEmitIdx = 0;
         } else {
             f32 newPtclCount =
-                work->mpEmtr->mRate * (getRateRndm() * work->mpEmtr->get_r_zp() + 1.0f) *
-                (work->mpEmtr->mRateStep == 0 ? DELTA_TIME : 1.0f);
+                work->mpEmtr->mRate * (getRateRndm() * work->mpEmtr->get_r_zp() + 1.0f);
             emitCount = work->mpEmtr->mEmitCount += newPtclCount;
             work->mpEmtr->mEmitCount -= emitCount;
 
@@ -213,14 +212,8 @@ void JPADynamicsBlock::create(JPAEmitterWorkData* work) {
         }
     }
 
-    const bool perTick = work->mpEmtr->mRateStep == 0 && !work->mpEmtr->checkFlag(JPADynFlag_FixedInterval);
-    work->mpEmtr->mRateStepAccum += DELTA_TIME;
-    if (perTick || work->mpEmtr->mRateStepAccum >= (work->mpEmtr->mRateStep + 1)) {
-        if (!perTick) {
-            work->mpEmtr->mRateStepAccum -= work->mpEmtr->mRateStep + 1;
-        } else {
-            work->mpEmtr->mRateStepAccum = 0.0f;
-        }
+    if (++work->mpEmtr->mRateStepTimer >= (work->mpEmtr->mRateStep + 1)) {
+        work->mpEmtr->mRateStepTimer -= work->mpEmtr->mRateStep + 1;
         work->mpEmtr->setStatus(JPAEmtrStts_RateStepEmit);
     } else {
         work->mpEmtr->clearStatus(JPAEmtrStts_RateStepEmit);

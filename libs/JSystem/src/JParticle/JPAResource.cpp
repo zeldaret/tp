@@ -730,6 +730,7 @@ bool JPAResource::calc(JPAEmitterWorkData* work, JPABaseEmitter* emtr) {
         }
 
     } else {
+        emtr->calcRetailStep();
         calcKey(work);
 
         for (int i = fldNum - 1; i >= 0; i--) {

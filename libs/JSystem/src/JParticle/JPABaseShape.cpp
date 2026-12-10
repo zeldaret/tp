@@ -11,8 +11,7 @@
 #include "global.h"
 
 static s32 getParticleAnimFrame(const JPABaseParticle* i_particle) {
-    f32 frame = i_particle->f_mAge;
-    return frame >= 0.0f ? (s32)(frame + 0.001f) : 0;
+    return i_particle->mRetailAge >= 0 ? i_particle->mRetailAge : 0;
 }
 
 void JPASetPointSize(JPAEmitterWorkData* work) {

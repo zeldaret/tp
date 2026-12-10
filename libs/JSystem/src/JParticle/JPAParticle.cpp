@@ -8,18 +8,6 @@
 #include "JSystem/JParticle/JPAExtraShape.h"
 #include "global.h"
 
-static bool particleAgeExpired(f32 i_age, f32 i_lifeTime) {
-    return i_age >= i_lifeTime;
-}
-
-static f32 clampParticleTime(f32 i_age, f32 i_lifeTime) {
-    if (i_lifeTime <= 0.0f) {
-        return 1.0f;
-    }
-    f32 time = i_age / i_lifeTime;
-    return time < 0.0f ? 0.0f : (time > 1.0f ? 1.0f : time);
-}
-
 static bool stepParticlePhysics(f32* i_accum) {
     *i_accum += DELTA_TIME;
     if (*i_accum < 0.999f) {
@@ -54,10 +42,10 @@ void JPABaseParticle::init_p(JPAEmitterWorkData* work) {
     JPADynamicsBlock* dyn = work->mpRes->getDyn();
 
     mAge = -1;
-    f_mAge = -DELTA_TIME;
+    mRetailAge = -1;
+    f_mAge = emtr->mRetailPhase - DELTA_TIME;
     f_mPhysAccum = 1.0f;
     mLifeTime = (1.0f - dyn->getLifetimeRndm() * emtr->get_r_f()) * emtr->mLifeTime;
-    f_mLifeTime = mLifeTime;
     mTime = 0.0f;
 
     initStatus(0);
@@ -167,10 +155,10 @@ void JPABaseParticle::init_c(JPAEmitterWorkData* work, JPABaseParticle* parent) 
     JPAChildShape* csp = work->mpRes->getCsp();
 
     mAge = -1;
-    f_mAge = -DELTA_TIME;
+    mRetailAge = -1;
+    f_mAge = emtr->mRetailPhase - DELTA_TIME;
     f_mPhysAccum = 1.0f;
     mLifeTime = csp->getLife();
-    f_mLifeTime = mLifeTime;
     mTime = 0.0f;
     initStatus(4);
     mLocalPosition.set(parent->mLocalPosition);
@@ -255,10 +243,13 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData* work) {
     }
     f_mAge += DELTA_TIME;
     mAge++;
-    if (particleAgeExpired(f_mAge, f_mLifeTime)) {
+    if (work->mpEmtr->mRetailStep || mRetailAge < 0) {
+        mRetailAge++;
+    }
+    if (mRetailAge >= mLifeTime) {
         return true;
     }
-    mTime = clampParticleTime(f_mAge, f_mLifeTime);
+    mTime = (f32)mRetailAge / (f32)mLifeTime;
 
     if (checkStatus(0x20)) {
         mOffsetPosition.set(work->mGlobalPos);
@@ -310,10 +301,13 @@ bool JPABaseParticle::calc_c(JPAEmitterWorkData* work) {
     }
     f_mAge += DELTA_TIME;
     mAge++;
-    if (particleAgeExpired(f_mAge, f_mLifeTime)) {
+    if (work->mpEmtr->mRetailStep || mRetailAge < 0) {
+        mRetailAge++;
+    }
+    if (mRetailAge >= mLifeTime) {
         return true;
     }
-    mTime = clampParticleTime(f_mAge, f_mLifeTime);
+    mTime = (f32)mRetailAge / (f32)mLifeTime;
 
     if (mAge != 0) {
         if (checkStatus(0x20)) {
@@ -359,10 +353,10 @@ bool JPABaseParticle::canCreateChild(JPAEmitterWorkData* work) {
     JPAChildShape* csp = work->mpRes->getCsp();
     bool ret = false;
 #if PLATFORM_PC
-    if (floorf(f_mAge + 0.001f) == floorf(f_mAge - DELTA_TIME + 0.001f)) {
+    if (!work->mpEmtr->mRetailStep) {
         return false;
     }
-    int time = (s32)(f_mAge + 0.001f) - (int)((f_mLifeTime - 1) * csp->getTiming());
+    int time = mRetailAge - (int)((mLifeTime - 1) * csp->getTiming());
 #else
     int time = mAge - (int)((mLifeTime - 1) * csp->getTiming());
 #endif

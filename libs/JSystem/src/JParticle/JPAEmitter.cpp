@@ -50,7 +50,8 @@ void JPABaseEmitter::init(JPAEmitterManager* param_0, JPAResource* param_1) {
     mRateStepTimer = 0;
     mTickAccum = 0.0f;
     mWaitAccum = 0.0f;
-    mRateStepAccum = 0.0f;
+    mRetailPhase = -1.0f;
+    mRetailStep = false;
     mTexAnmIdx = 0;
 }
 
@@ -120,6 +121,26 @@ bool JPABaseEmitter::processTermination() {
         return getParticleNumber() == 0;
     }
     return false;
+}
+
+void JPABaseEmitter::calcRetailStep() {
+    mRetailStep = false;
+    if (DELTA_TIME <= 0.0f) {
+        return;
+    }
+    if (mRetailPhase < 0.0f) {
+        mRetailPhase = 0.0f;
+        mRetailStep = true;
+        return;
+    }
+    mRetailPhase += DELTA_TIME;
+    if (mRetailPhase >= 0.999f) {
+        mRetailPhase -= 1.0f;
+        if (mRetailPhase < 0.0f) {
+            mRetailPhase = 0.0f;
+        }
+        mRetailStep = true;
+    }
 }
 
 void JPABaseEmitter::calcEmitterGlobalPosition(JGeometry::TVec3<f32>* dst) const {

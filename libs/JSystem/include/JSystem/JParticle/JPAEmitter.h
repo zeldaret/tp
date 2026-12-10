@@ -103,6 +103,7 @@ public:
     void init(JPAEmitterManager*, JPAResource*);
     bool processTillStartFrame();
     bool processTermination();
+    void calcRetailStep();
     void calcEmitterGlobalPosition(JGeometry::TVec3<f32>*) const;
     void deleteAllParticle();
     JPABaseParticle* createChild(JPABaseParticle*);
@@ -269,7 +270,8 @@ public:
     /* 0x106 */ s16 mRateStepTimer;
     f32 mTickAccum;
     f32 mWaitAccum;
-    f32 mRateStepAccum;
+    f32 mRetailPhase;
+    bool mRetailStep;
     /* 0x108 */ GXColor mPrmClr;
     /* 0x10C */ GXColor mEnvClr;
     /* 0x110 */ u8 mDrawTimes;

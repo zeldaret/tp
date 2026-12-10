@@ -8,8 +8,7 @@
 #include "global.h"
 
 static inline s32 JPA_ANIM_AGE(const JPABaseParticle* ptcl) {
-    f32 age = ptcl->f_mAge;
-    return age >= 0.0f ? (s32)(age + 0.001f) : 0;
+    return ptcl->mRetailAge >= 0 ? ptcl->mRetailAge : 0;
 }
 
 #if PLATFORM_PC

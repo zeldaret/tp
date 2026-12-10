@@ -1843,12 +1843,6 @@ u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
             }
             if (pJVar4->checkStatus(JPAEmtrStts_StopEmit)) {
                 pJVar4->playCreateParticle();
-                #ifdef PLATFORM_PC
-                if (DELTA_TIME != 1.0f) {
-                    pJVar4->mRateStepAccum = 0.0f;
-                    pJVar4->setStatus(JPAEmtrStts_RateStepEmit);
-                }
-                #endif
             }
             dPa_kankyocolor_set(param_13, pJVar4, param_4, uVar3, pos, param_10, param_11);
 #if PC_MOD
