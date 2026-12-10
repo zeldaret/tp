@@ -109,7 +109,7 @@ void daObjYobikusa_c::executePickLeaf() {
     mLeafAngles[1].y = amplitude * cM_scos(mPlayerDeltaAngle);
     mLeafAngles[1].z = amplitude * cM_ssin(mPlayerDeltaAngle);
 
-    cLib_chaseF(&mPickLeafAmplitude, 0.0f, attr()->mPickLeafAmplitudeDecay);
+    cLib_chaseF(&mPickLeafAmplitude, 0.0f, attr()->mPickLeafAmplitudeDecay * DELTA_TIME);
 
     mPickLeafTick = wrapAngle(mPickLeafTick + attr()->mPickLeafTickSpeed * DELTA_TIME);
 
@@ -248,7 +248,7 @@ bool daObjYobikusa_c::toPickLeaf() {
 }
 
 bool daObjYobikusa_c::setNewLeaf() {
-    cLib_chaseF(&mJointScale, 1.0f, attr()->mJointScaleStep);
+    cLib_chaseF(&mJointScale, 1.0f, attr()->mJointScaleStep * DELTA_TIME);
 
     mNewLeafAmplitude = attr()->mNewLeafInitialAmplitude;
 
