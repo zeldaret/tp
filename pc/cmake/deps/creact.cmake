@@ -64,8 +64,12 @@ if(CR_HOST_SHADERCROSS)
     endif()
     set(CREACT_SHADERCROSS_EXE "${CR_HOST_SHADERCROSS}" CACHE STRING
         "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
-    # DXBC needs D3DCompile, which a non-Windows host doesn't have
-    set(CREACT_SHADER_FORMATS SPIRV DXIL CACHE STRING "" FORCE)
+    if(WIN32)
+        # DXBC needs D3DCompile, which a non-Windows host doesn't have
+        set(CREACT_SHADER_FORMATS SPIRV DXIL CACHE STRING "" FORCE)
+    elseif(ANDROID)
+        set(CREACT_SHADER_FORMATS SPIRV CACHE STRING "" FORCE)
+    endif()
 elseif(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
     set(CREACT_SHADERCROSS_EXE "$<TARGET_FILE:shadercross>" CACHE STRING
         "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
