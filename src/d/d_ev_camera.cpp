@@ -1277,11 +1277,11 @@ bool dCamera_c::transEvCamera(int param_1) {
                 mEventData.field_0xf0.Step();
                 my_main_f32 = mEventData.field_0xf0.Calc(curve_p);
             } else {
-                my_main_f32 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(trans->mTimer);
+                my_main_f32 = stepRatio(EVENT_TIMER_FRAMES, f32(trans->mTimer));
             }
         } else {
             // Linear transition progress ratio.
-            my_main_f32 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(trans->mTimer);
+            my_main_f32 = stepRatio(EVENT_TIMER_FRAMES, f32(trans->mTimer));
         }
 
         if (trans->mRelActor) {
@@ -2727,7 +2727,7 @@ bool dCamera_c::loadEvCamera() {
             mEventData.field_0xf0.Step();
             fVar5 = mEventData.field_0xf0.Calc(local_58);
         } else {
-            fVar5 = (EVENT_TIMER_FRAMES + DELTA_TIME) / f32(load->mTimer);
+            fVar5 = stepRatio(EVENT_TIMER_FRAMES, f32(load->mTimer));
         }
 
         mViewCache.mCenter = load->field_0x1c + ((load->field_0x28 - load->field_0x1c) * fVar5);

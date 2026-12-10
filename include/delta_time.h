@@ -29,6 +29,11 @@ inline bool passedThisTick(float counter, float mark) {
     return counter >= mark && counter - DELTA_TIME < mark;
 }
 
+inline float stepRatio(float elapsed, float duration) {
+    float ratio = (elapsed + DELTA_TIME) / duration;
+    return ratio < 1.0f ? ratio : 1.0f;
+}
+
 inline bool crossedEvery(float counter, float interval) {
     return floorf(counter / interval) != floorf((counter - DELTA_TIME) / interval);
 }
