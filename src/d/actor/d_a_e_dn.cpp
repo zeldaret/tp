@@ -796,7 +796,7 @@ static void e_dn_bomb_action(e_dn_class* i_this) {
             i_this->field_0x6f2 = 0;
             target_angle_y = i_this->search_angle_y;
 
-            if (i_this->timer[0] >= 10) {
+            if (i_this->timer[0] + DELTA_TIME > 10) {
                 cMtx_YrotS(*calc_mtx, target_angle_y);
                 work.x = TREG_F(15) + -30.0f;
                 work.y = 0.0f;

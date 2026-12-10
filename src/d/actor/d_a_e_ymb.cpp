@@ -2475,7 +2475,7 @@ void daE_YMB_c::executeStartDemo() {
         case 4:
             dComIfGp_getEvent()->setSkipProc(this, DemoSkipCallBack, 1);
 
-            if (field_0x6fc >= 95) {
+            if (field_0x6fc + DELTA_TIME > 95) {
                 setBoilEffect(1);
 
                 if (reachedThisTick(field_0x6fc, 95)) {

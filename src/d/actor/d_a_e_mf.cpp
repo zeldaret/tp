@@ -722,7 +722,7 @@ static void e_mf_bomb_action(e_mf_class* i_this) {
             i_this->field_0x6d2 = 0;
             sVar1 = i_this->mYAngleToPlayer;
 
-            if (i_this->field_0x6c0[0] >= 10) {
+            if (i_this->field_0x6c0[0] + DELTA_TIME > 10) {
                 cMtx_YrotS(*calc_mtx, sVar1);
                 sp3c.x = -30.0f;
                 sp3c.y = 0.0f;

@@ -523,7 +523,7 @@ void daObjRBridge_c::init_cut() {
 
 void daObjRBridge_c::mode_cut() {
     if (mFallTimer >= 0) {
-        if (reachedThisTick(mFallTimer, 0.0f) && !checkE3Special()) {
+        if (mFallTimer - DELTA_TIME < 0.0f && !checkE3Special()) {
             static u32 l_fall_start_se[] = {Z2SE_OBJ_ROPEBRDG_MOVE_S, Z2SE_OBJ_ROPEBRDG_MOVE_L};
             fopAcM_seStart(this, l_fall_start_se[mType], 0);
         }
