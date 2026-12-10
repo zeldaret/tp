@@ -375,7 +375,7 @@ static s16 e_th_shot(e_th_class* i_this) {
             angle_chase_step = 0x500;
         }
 
-        if (NREG_S(1) + 25 == (int)i_this->mpModelMorf->getFrame()) {
+        if (i_this->mpModelMorf->checkFrame(NREG_S(1) + 25)) {
             i_this->field_0x68a |= 2;
         }
 
@@ -421,7 +421,7 @@ static void e_th_return(e_th_class* i_this) {
         }
         break;
     case 1:
-        if (NREG_S(2) + 9 == (int)i_this->mpModelMorf->getFrame()) {
+        if (i_this->mpModelMorf->checkFrame(NREG_S(2) + 9)) {
             i_this->field_0x68a |= 1;
         }
 
