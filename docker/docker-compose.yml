@@ -23,7 +23,7 @@ services:
       - bash
       - -c
       - |
-        cmake -B /build/linux-x64 -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/linux-x64 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_C_COMPILER=/usr/bin/clang \
           -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
@@ -55,12 +55,12 @@ services:
       - -c
       - |
         /src/pc/scripts/setup_vcpkg.sh &&
-        cmake -B /build/windows-x64/host-tools -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/windows-x64/host-tools -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x64/host-tools --target shadercross -j$(nproc) &&
-        cmake --fresh -B /build/windows-x64 -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/windows-x64 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x64/dxcompiler.dll \
@@ -102,12 +102,12 @@ services:
       - -c
       - |
         /src/pc/scripts/setup_vcpkg.sh &&
-        cmake -B /build/windows-x86/host-tools -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/windows-x86/host-tools -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x86/host-tools --target shadercross -j$(nproc) &&
-        cmake --fresh -B /build/windows-x86 -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/windows-x86 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
           -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x86/dxcompiler.dll \
@@ -155,13 +155,13 @@ services:
         RD=$$(/usr/bin/clang-19 -print-resource-dir) \
         && mkdir -p $$RD/lib/darwin \
         && cp /opt/mac/libclang_rt.osx.a $$RD/lib/darwin/ \
-        && cmake -B /build/host-tools -S /src/pc -G Ninja \
+        && /src/docker/configure.sh /build/host-tools -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
         && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
-        && cmake -B /build/macos-cross -S /src/pc -G Ninja \
+        && /src/docker/configure.sh /build/macos-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/darwin-cross.cmake \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
@@ -204,13 +204,13 @@ services:
         RD=$$(/usr/bin/clang-19 -print-resource-dir) \
         && mkdir -p $$RD/lib/darwin \
         && cp /opt/mac/libclang_rt.ios.a $$RD/lib/darwin/ \
-        && cmake -B /build/host-tools -S /src/pc -G Ninja \
+        && /src/docker/configure.sh /build/host-tools -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
         && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
-        && cmake -B /build/ios-cross -S /src/pc -G Ninja \
+        && /src/docker/configure.sh /build/ios-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
@@ -260,7 +260,7 @@ services:
              rm -rf app/build ; \
              echo "Clean build requested: wiped app/.cxx and app/build." ; \
            fi \
-        && cmake -B /build/android-host-tools -S /src/pc -G Ninja \
+        && /src/docker/configure.sh /build/android-host-tools -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
@@ -305,7 +305,7 @@ services:
       - bash
       - -c
       - |
-        cmake -B /build/switch -S /src/pc -G Ninja \
+        /src/docker/configure.sh /build/switch -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DBUILD_SWITCH=ON \
           -DCMAKE_BUILD_TYPE=Release \
