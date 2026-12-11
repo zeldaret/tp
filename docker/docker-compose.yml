@@ -38,9 +38,10 @@ services:
         && cmake --build /build/linux-x64 --target courage -j$(nproc) \
         && /src/pc/scripts/package.sh /build/linux-x64/ \
         && mkdir -p /out \
-        && cp /build/linux-x64/CourageReborn /out/ \
+        && cp /build/linux-x64/appimage-workspace/AppDir/usr/bin/CourageReborn /out/ \
         && rm -rf /out/ui && cp -R /build/linux-x64/ui /out/ \
-        && cp /build/linux-x64/appimage-workspace/out/Courage-Reborn-x86_64.AppImage /out/
+        && cp /build/linux-x64/appimage-workspace/out/Courage-Reborn-x86_64.AppImage \
+            /build/linux-x64/appimage-workspace/out/CourageReborn.debug /out/
     volumes:
         - ..:/src
         - cpm-cache:/cpm-cache
