@@ -68,6 +68,10 @@ namespace cr::ui::setup {
         return sState;
     }
 
+#ifdef __SWITCH__
+    void browse() {
+    }
+#else
     void browse() {
         {
             std::lock_guard lock(sMutex);
@@ -78,6 +82,7 @@ namespace cr::ui::setup {
 
         cr::platform::common::dialogs::ShowOpenFileDialog(onPicked, nullptr, nullptr, &kDiscFilter, 1, nullptr, false);
     }
+#endif
 
     void extract(const std::string &path) {
         {
