@@ -1,0 +1,89 @@
+.modSidebar {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  pointer-events: auto;
+}
+
+.modSidebarHeading {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #c9a84c;
+  white-space: nowrap;
+}
+
+.modSidebarProgress {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e9d9a6;
+}
+
+.modSidebarButton {
+  display: flex;
+}
+
+.modSidebarNote {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #d8bd72;
+}
+
+.modSidebarWarning {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #f0b4a2;
+}
+
+.modSidebarRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modSidebarLabel {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.5);
+  white-space: nowrap;
+}
+
+.modSidebarValue {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+}
+
+.modSidebarGood {
+  color: #b6d97c;
+}
+
+.modSidebarStats {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.modSidebarStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.modSidebarStatValue {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #f1e8cc;
+  white-space: nowrap;
+}
+
+.modSidebarQr {
+  display: flex;
+  justify-content: center;
+}

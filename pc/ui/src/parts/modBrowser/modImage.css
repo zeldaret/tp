@@ -1,0 +1,30 @@
+.modImage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #0b100b;
+}
+
+.modImageBackdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.45;
+}
+
+.modImageShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: rgba(6, 9, 6, 0.62);
+}
+
+.modImagePicture {
+  position: absolute;
+}
+
+.modImageEmpty {
+  opacity: 0.18;
+}

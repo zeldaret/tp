@@ -2,6 +2,7 @@ import { ERoute } from "@/types/router";
 import type { TRouteScreen } from "@/types/router";
 import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
+import { ModBrowser } from "@/screens/modBrowser/ModBrowser";
 import { ModsPacks } from "@/screens/modsPacks/ModsPacks";
 import { Pause } from "@/screens/pause/Pause";
 import { PauseScreenshots } from "@/screens/pauseScreenshots/PauseScreenshots";
@@ -27,6 +28,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Saves, screen: Saves },
   { route: ERoute.Settings, screen: Settings },
   { route: ERoute.Mods, screen: ModsPacks },
+  { route: ERoute.ModBrowser, screen: ModBrowser },
   { route: ERoute.Updates, screen: Updates },
   { route: ERoute.Screenshots, screen: Screenshots },
   { route: ERoute.Title, screen: PressStart },

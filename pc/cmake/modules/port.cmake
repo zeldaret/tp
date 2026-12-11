@@ -21,24 +21,30 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/ui_audio_switch\\.cpp$")
-list(FILTER PORT_SOURCES EXCLUDE REGEX "/net/transport_(windows|posix)\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/net/(transport|sha256)_(windows|posix)\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/updater/install_(windows|manual)\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/modbrowser/instance_(windows|posix)\\.cpp$")
 
 if(NOT CR_UI_CREACT)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/ui/")
-    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/(net|updater)/")
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/(net|updater|modbrowser)/")
 elseif(WIN32)
     list(APPEND PORT_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_windows.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_windows.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/sha256_windows.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_windows.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/modbrowser/instance_windows.cpp")
 else()
     list(APPEND PORT_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/src/net/transport_posix.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_manual.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/net/sha256_posix.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/updater/install_manual.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/modbrowser/instance_posix.cpp")
 endif()
 
 if(NOT PC_MOD)
     list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/mod/")
+    list(FILTER PORT_SOURCES EXCLUDE REGEX "/src/modbrowser/")
     list(APPEND PORT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/mod/texture_pack.cpp")
 endif()
 

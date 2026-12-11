@@ -27,8 +27,9 @@ export enum EModsZone {
 }
 
 export enum EModsHeadAction {
-  Reload = 0,
-  OpenFolder = 1,
+  Browse = 0,
+  Reload = 1,
+  OpenFolder = 2,
 }
 
 export type TModsLayout = {
@@ -51,6 +52,7 @@ export type TModsLayout = {
 };
 
 export type TModCommands = {
+  browse: () => void;
   openFolder: () => void;
   reload: () => void;
   toggle: (mod: TMod) => void;

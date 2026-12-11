@@ -705,4 +705,9 @@ namespace cr::mod::registry {
             sStored.erase(stored);
         normalize();
     }
+
+    void detach(std::string_view id) {
+        std::erase_if(sRecords, [id](const Record &record) { return record.info.id == id; });
+        normalize();
+    }
 }

@@ -7,6 +7,7 @@ namespace cr::args {
         std::string backend = "";
         std::string assets_root = "";
         std::string disc_location = "";
+        std::string link = "";
     };
 
     Config parse(int& argc, char** argv);

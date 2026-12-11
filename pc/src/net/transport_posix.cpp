@@ -4,6 +4,8 @@
 #include <httplib.h>
 
 #include <cstdlib>
+#include <map>
+#include <memory>
 #endif
 
 namespace cr::net {
@@ -11,6 +13,19 @@ namespace cr::net {
     namespace {
         constexpr int connectTimeoutSeconds = 10;
         constexpr int transferTimeoutSeconds = 30;
+
+        httplib::Client &clientFor(const std::string &base) {
+            thread_local std::map<std::string, std::unique_ptr<httplib::Client>> clients;
+            std::unique_ptr<httplib::Client> &client = clients[base];
+            if (!client) {
+                client = std::make_unique<httplib::Client>(base);
+                client->set_follow_location(true);
+                client->set_keep_alive(true);
+                client->set_connection_timeout(connectTimeoutSeconds);
+                client->set_read_timeout(transferTimeoutSeconds);
+            }
+            return *client;
+        }
     }
 
     bool available() {
@@ -24,13 +39,22 @@ namespace cr::net {
         const std::string base = url.substr(0, hostEnd);
         const std::string path = hostEnd == std::string::npos ? "/" : url.substr(hostEnd);
 
-        httplib::Client client(base);
-        client.set_follow_location(true);
-        client.set_connection_timeout(connectTimeoutSeconds);
-        client.set_read_timeout(transferTimeoutSeconds);
+        httplib::Client &client = clientFor(base);
 
         bool canceled = false;
         const httplib::Headers headers = {{"User-Agent", "CourageReborn"}};
+        if (transfer.post) {
+            const auto result = client.Post(path, headers, std::string(), "application/json");
+            if (!result)
+                return {0, {}, "network error: " + httplib::to_string(result.error())};
+            response.status = result->status;
+            if (transfer.started)
+                transfer.started(result->body.size());
+            if (!transfer.received(result->body.data(), result->body.size()))
+                response.error = "transfer canceled";
+            return response;
+        }
+
         const auto result = client.Get(
             path, headers,
             [&](const httplib::Response &reply) {

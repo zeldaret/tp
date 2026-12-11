@@ -1,0 +1,21 @@
+.qrCode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qrCodeFrame {
+  display: flex;
+  background-color: #f4ecd2;
+  border: 1px solid rgba(92, 66, 26, 0.45);
+}
+
+.qrCodeImage {
+}
+
+.qrCodeCaption {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+}

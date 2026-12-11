@@ -1,0 +1,14 @@
+.browsePager {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.browsePagerText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.7);
+  white-space: nowrap;
+}

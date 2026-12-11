@@ -1,6 +1,7 @@
 #ifndef CR_MOD_RUNTIME_HPP
 #define CR_MOD_RUNTIME_HPP
 
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -81,6 +82,8 @@ namespace cr::mod {
 
     void requestUninstall(std::string_view id);
 
+    void requestReplace(std::string_view id, const std::filesystem::path &stagedFile, std::string_view fileName);
+
     void requestSetLoadOrder(std::vector<std::string> orderedIds);
 
     void requestReload();
@@ -145,6 +148,8 @@ namespace cr::mod {
     inline void requestSetEnabled(std::string_view, bool) {
     }
     inline void requestUninstall(std::string_view) {
+    }
+    inline void requestReplace(std::string_view, const std::filesystem::path &, std::string_view) {
     }
     inline void requestSetLoadOrder(std::vector<std::string>) {
     }

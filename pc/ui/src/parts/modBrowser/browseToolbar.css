@@ -1,0 +1,55 @@
+.browseToolbar {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.browseToolbarChip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+}
+
+.browseToolbarChipOn {
+  border-color: rgba(201, 168, 76, 0.6);
+}
+
+.browseToolbarChipFocused {
+  border-color: rgba(201, 168, 76, 0.95);
+  background-color: rgba(201, 168, 76, 0.12);
+}
+
+.browseToolbarText {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #e6dcc0;
+  white-space: nowrap;
+}
+
+.browseToolbarDim {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.5);
+  white-space: nowrap;
+}
+
+.browseToolbarBadge {
+  display: flex;
+  align-items: center;
+  background-color: #e0823d;
+}
+
+.browseToolbarBadgeText {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #160b03;
+}
+
+.browseToolbarSpacer {
+  flex-grow: 1;
+}

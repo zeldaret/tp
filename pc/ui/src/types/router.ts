@@ -14,6 +14,7 @@ export enum ERoute {
   PauseSettings = "pauseSettings",
   Freecam = "freecam",
   Mods = "mods",
+  ModBrowser = "modBrowser",
   Updates = "updates",
   Screenshots = "screenshots",
   PauseScreenshots = "pauseScreenshots",
@@ -46,6 +47,7 @@ export type TNavigation = {
 export type TRouter = TNavigation & {
   route: ERoute;
   from: ERoute | null;
+  inGame: boolean;
   leaving: boolean;
   entering: boolean;
 };

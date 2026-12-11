@@ -1,0 +1,28 @@
+.modGallery {
+  display: flex;
+  flex-direction: column;
+}
+
+.modGalleryMain {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.modGalleryThumbs {
+  display: flex;
+  flex-direction: row;
+}
+
+.modGalleryThumb {
+  display: flex;
+  overflow: hidden;
+  border: 2px solid transparent;
+  opacity: 0.7;
+  pointer-events: auto;
+}
+
+.modGalleryThumbOn {
+  border-color: #c9a84c;
+  opacity: 1;
+}
