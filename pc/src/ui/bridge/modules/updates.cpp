@@ -5,7 +5,9 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
+#ifndef __SWITCH__
 #include <SDL3/SDL.h>
+#endif
 
 namespace cr::ui::bridge {
     namespace {
@@ -116,8 +118,12 @@ namespace cr::ui::bridge {
                 const std::string url = message.value("url", "");
                 if (!url.starts_with("https://github.com/"))
                     return;
+#ifdef __SWITCH__
+                LOG_WARN("cannot open {} on Switch", url);
+#else
                 if (!SDL_OpenURL(url.c_str()))
                     LOG_WARN("failed to open {}: {}", url, SDL_GetError());
+#endif
             }
         };
 

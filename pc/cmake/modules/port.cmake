@@ -20,6 +20,7 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/ui_audio_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/net/transport_(windows|posix)\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/updater/install_(windows|manual)\\.cpp$")
 
@@ -56,6 +57,10 @@ if(BUILD_SWITCH)
         "${CR_PLATFORM_IMPL_DIR}/platform_switch.cpp"
         "${CR_ASSET_IMPL_DIR}/asset_source_switch.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/core/input/platform/switch.cpp")
+    if(CR_UI_CREACT)
+        list(FILTER PORT_SOURCES EXCLUDE REGEX "/ui/ui_audio\\.cpp$")
+        list(APPEND PORT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/ui_audio_switch.cpp")
+    endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"

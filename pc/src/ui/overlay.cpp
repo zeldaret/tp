@@ -13,12 +13,19 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
+#ifdef __SWITCH__
+#include <creact/creact_event.h>
+#include <rainfall/input/backend/input_backend.h>
+#else
 #include <creact/creact_sdl.h>
+#endif
 
 #include <rainfall/heap_diag.h>
 #include <rainfall/input/hooks.h>
 
+#ifndef __SWITCH__
 #include <SDL3/SDL.h>
+#endif
 
 #include <nlohmann/json.hpp>
 
@@ -30,8 +37,10 @@ CR_FILENAME_LOGGER();
 #include <string>
 #include <utility>
 
+#ifndef __SWITCH__
 static_assert(cr::ui::kDefaultToggleKey == SDLK_ESCAPE,
               "kDefaultToggleKey must stay in sync with SDLK_ESCAPE");
+#endif
 
 namespace cr::ui {
     namespace {
@@ -46,6 +55,89 @@ namespace cr::ui {
             return event.dump();
         }
 
+        const char *menuButtonEvent(int button) {
+            switch (button) {
+                case CREACT_GAMEPAD_BUTTON_LEFT_SHOULDER:
+                    return R"({"type":"input/prev"})";
+                case CREACT_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+                    return R"({"type":"input/next"})";
+                case CREACT_GAMEPAD_BUTTON_NORTH:
+                    return R"({"type":"input/extra"})";
+                default:
+                    return nullptr;
+            }
+        }
+
+#ifdef __SWITCH__
+        constexpr int kPadDevice = 0;
+        constexpr int kPadButtonCount = 15;
+        constexpr int kPadAxisCount = 4;
+        constexpr int kPadAxisMax = 32767;
+
+        std::array<bool, kPadButtonCount> sPadButtons{};
+        std::array<int, kPadAxisCount> sPadAxes{};
+
+        int nintendoLayoutButton(int padButton) {
+            switch (padButton) {
+                case CREACT_GAMEPAD_BUTTON_SOUTH:
+                    return CREACT_GAMEPAD_BUTTON_EAST;
+                case CREACT_GAMEPAD_BUTTON_EAST:
+                    return CREACT_GAMEPAD_BUTTON_SOUTH;
+                default:
+                    return padButton;
+            }
+        }
+
+        creact_event gamepadEvent(creact_event_type type, int button, int axis, int value) {
+            creact_event event{};
+            event.type = type;
+            event.data.gamepad.device_id = kPadDevice;
+            event.data.gamepad.button = button;
+            event.data.gamepad.axis = axis;
+            event.data.gamepad.value = value;
+            return event;
+        }
+
+        std::vector<creact_event> pollGamepadEvents() {
+            std::vector<creact_event> events;
+
+            for (int padButton = 0; padButton < kPadButtonCount; ++padButton) {
+                const bool held = rainfall::input::gamepadButtonHeld(kPadDevice, padButton);
+                if (held == sPadButtons[padButton])
+                    continue;
+                sPadButtons[padButton] = held;
+                events.push_back(gamepadEvent(held ? CREACT_EVENT_GAMEPAD_BUTTON_DOWN : CREACT_EVENT_GAMEPAD_BUTTON_UP,
+                                              nintendoLayoutButton(padButton), CREACT_GAMEPAD_AXIS_INVALID, 0));
+            }
+
+            for (int axis = 0; axis < kPadAxisCount; ++axis) {
+                const int value = static_cast<int>(std::lround(rainfall::input::gamepadAxisValue(kPadDevice, axis) * kPadAxisMax));
+                if (value == sPadAxes[axis])
+                    continue;
+                sPadAxes[axis] = value;
+                events.push_back(gamepadEvent(CREACT_EVENT_GAMEPAD_AXIS, CREACT_GAMEPAD_BUTTON_INVALID, axis, value));
+            }
+
+            return events;
+        }
+
+        MenuInput menuInputFromGamepad(const creact_event &event) {
+            MenuInput input;
+            if (event.type == CREACT_EVENT_GAMEPAD_AXIS) {
+                input.capture = std::abs(event.data.gamepad.value) > kPadAxisMax / 2;
+                return input;
+            }
+            if (event.type != CREACT_EVENT_GAMEPAD_BUTTON_DOWN)
+                return input;
+
+            const int button = event.data.gamepad.button;
+            input.capture = true;
+            input.escape = button == CREACT_GAMEPAD_BUTTON_BACK;
+            input.confirm = button == CREACT_GAMEPAD_BUTTON_SOUTH || button == CREACT_GAMEPAD_BUTTON_START;
+            input.buttonEvent = menuButtonEvent(button);
+            return input;
+        }
+#else
         bool isEscapeEvent(const SDL_Event *ev, std::uint32_t toggleKey) {
             if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
                 return toggleKey != 0 && ev->key.key == toggleKey;
@@ -58,21 +150,6 @@ namespace cr::ui {
             if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
                 return ev->gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH || ev->gbutton.button == SDL_GAMEPAD_BUTTON_START;
             return false;
-        }
-
-        const char *menuButtonEvent(const SDL_Event *ev) {
-            if (ev->type != SDL_EVENT_GAMEPAD_BUTTON_DOWN)
-                return nullptr;
-            switch (ev->gbutton.button) {
-                case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
-                    return R"({"type":"input/prev"})";
-                case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
-                    return R"({"type":"input/next"})";
-                case SDL_GAMEPAD_BUTTON_NORTH:
-                    return R"({"type":"input/extra"})";
-                default:
-                    return nullptr;
-            }
         }
 
         bool isScreenshotEvent(const SDL_Event *ev) {
@@ -90,6 +167,17 @@ namespace cr::ui {
                     return false;
             }
         }
+
+        MenuInput menuInputFromSdl(const SDL_Event *ev, std::uint32_t toggleKey) {
+            MenuInput input;
+            input.escape = isEscapeEvent(ev, toggleKey);
+            input.confirm = isConfirmEvent(ev);
+            input.capture = isCaptureInput(ev);
+            if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+                input.buttonEvent = menuButtonEvent(ev->gbutton.button);
+            return input;
+        }
+#endif
     } // namespace
 
     Overlay &overlay() {
@@ -379,14 +467,13 @@ namespace cr::ui {
         host_->invalidateTexture(std::string(collectModel::kImageName));
     }
 
-    bool Overlay::handleMenuKey(const void *sdlEvent) {
+    bool Overlay::handleMenuInput(const MenuInput &input) {
         if (!host_)
             return false;
 
-        const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
         const bool booting = phase() == Phase::Boot;
 
-        if (isEscapeEvent(ev, config_.toggleKey)) {
+        if (input.escape) {
             if (booting || visible_)
                 pushEvent(R"({"type":"input/escape"})");
             else
@@ -394,16 +481,38 @@ namespace cr::ui {
             return true;
         }
 
-        if (booting || visible_) {
-            if (const char *event = menuButtonEvent(ev))
-                pushEvent(event);
-        }
+        if ((booting || visible_) && input.buttonEvent)
+            pushEvent(input.buttonEvent);
 
-        if ((booting || visible_) && isConfirmEvent(ev))
+        if ((booting || visible_) && input.confirm)
             pushEvent(R"({"type":"input/confirm"})");
         return false;
     }
 
+    bool Overlay::acceptInput(const MenuInput &input) {
+        if (router_ && router_->capturingInput() && input.capture) {
+            if (input.escape)
+                router_->cancelCapture();
+            return false;
+        }
+
+        if (handleMenuInput(input))
+            return false;
+
+        return host_ && visible_;
+    }
+
+#ifdef __SWITCH__
+    void Overlay::processEvent(void *) {
+        for (const creact_event &event: pollGamepadEvents()) {
+            if (!acceptInput(menuInputFromGamepad(event)))
+                continue;
+
+            const std::lock_guard<std::mutex> lock(hostMutex_);
+            host_->handleEvent(event);
+        }
+    }
+#else
     void Overlay::processEvent(void *sdlEvent) {
         const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
         if (!ev)
@@ -414,16 +523,7 @@ namespace cr::ui {
             return;
         }
 
-        if (router_ && router_->capturingInput() && isCaptureInput(ev)) {
-            if (isEscapeEvent(ev, config_.toggleKey))
-                router_->cancelCapture();
-            return;
-        }
-
-        if (handleMenuKey(ev))
-            return;
-
-        if (!host_ || !visible_)
+        if (!acceptInput(menuInputFromSdl(ev, config_.toggleKey)))
             return;
 
         creact_event translated;
@@ -433,6 +533,7 @@ namespace cr::ui {
         const std::lock_guard<std::mutex> lock(hostMutex_);
         host_->handleEvent(translated);
     }
+#endif
 
     void Overlay::onGLPresent(int framebufferWidth, int framebufferHeight) {
         overlay().presentGL(framebufferWidth, framebufferHeight);
