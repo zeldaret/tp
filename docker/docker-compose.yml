@@ -271,7 +271,7 @@ services:
         && cmake --build /build/android-host-tools --target shadercross -j$${ANDROID_JOBS:-12} \
         && env -u CMAKE_LIBRARY_PATH -u CMAKE_INCLUDE_PATH -u FFI_INCLUDE_DIR -u FFI_LIBRARY \
         PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
-        gradle assembleDebug --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
+        gradle assembleDebug --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} -PCR_HOST_SHADERCROSS=/build/android-host-tools/SDL_shadercross/shadercross 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
         BUILD_RC=$${PIPESTATUS[0]} ; \
         if [ "$${BUILD_RC:-1}" -ne 0 ]; then \
           echo "=== BUILD FAILED (rc=$${BUILD_RC:-no-gradle-run}) ===" ; \

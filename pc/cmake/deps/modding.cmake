@@ -80,6 +80,11 @@ else()
     )
 
     FetchContent_MakeAvailable(opus)
+    if (ANDROID AND TARGET opus)
+        set_target_properties(opus PROPERTIES
+            POSITION_INDEPENDENT_CODE ON
+            C_VISIBILITY_PRESET hidden)
+    endif()
 
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/external/augment" EXCLUDE_FROM_ALL)
     unset(AUGMENT_PREFIX_EXCLUSIONS)
