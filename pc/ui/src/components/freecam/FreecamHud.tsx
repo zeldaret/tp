@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { useBridgeEvent } from "creact";
-import { EBridgeEvent } from "@/types/bridge";
+import { EBridgeEvent, EDispatchType } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
-import { useFreecamActive, useSettings } from "@/hooks";
+import { EFormFactor } from "@/types/engine";
+import { useFreecamActive, useSettings, useUiScale, useUiSound } from "@/hooks";
+import { useAppBridge } from "@/bridge/useAppBridge";
 import { freecamSettings } from "@/utils/settings/freecamSettings";
 import { FreecamPanel } from "./FreecamPanel";
 
+const desktopHint = "Tab or D-Pad Left: edit settings";
+
 export function FreecamHud() {
   const active = useFreecamActive();
+  const bridge = useAppBridge();
+  const sound = useUiSound();
+  const { formFactor } = useUiScale();
   const settings = freecamSettings(useSettings());
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -19,5 +26,12 @@ export function FreecamHud() {
   const hidden = Boolean(settings.values["freecam.hide_panel"]);
   if (!active || menuOpen || hidden) return null;
 
-  return <FreecamPanel settings={settings} hint="Tab or D-Pad Left: edit settings" />;
+  if (formFactor !== EFormFactor.Phone) return <FreecamPanel settings={settings} hint={desktopHint} />;
+
+  const openSettings = (): void => {
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.FreecamMenu });
+  };
+
+  return <FreecamPanel settings={settings} hint="" onSettings={openSettings} />;
 }

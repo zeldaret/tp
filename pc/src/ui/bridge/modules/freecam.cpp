@@ -10,12 +10,18 @@ namespace cr::ui::bridge {
             Freecam() {
                 on("freecam/set", &Freecam::set);
                 on("freecam/toggle", &Freecam::toggle);
+                on("freecam/menu", &Freecam::menu);
             }
 
         private:
             static void toggle(const Json &) {
                 if (phase() == Phase::Game)
                     freecam::setEnabled(!freecam::active());
+            }
+
+            static void menu(const Json &) {
+                if (phase() == Phase::Game)
+                    freecam::requestMenu();
             }
 
             static void set(const Json &message) {

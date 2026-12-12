@@ -22,23 +22,27 @@ export function FreecamMenu() {
   const settings = freecamSettings(useSettings());
   const focus = useSettingsFocus(settings);
 
+  const fly = (): void => {
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.GameResume });
+  };
+
+  const turnOff = (): void => {
+    sound.click();
+    bridge.dispatch({ type: EDispatchType.FreecamSet, enabled: false });
+    bridge.dispatch({ type: EDispatchType.GameResume });
+  };
+
   useMenuKeys(true, (key) => {
-    if (key === EMenuKey.Back) {
-      sound.click();
-      bridge.dispatch({ type: EDispatchType.GameResume });
-    } else if (key === EMenuKey.Extra) {
-      sound.click();
-      bridge.dispatch({ type: EDispatchType.FreecamSet, enabled: false });
-      bridge.dispatch({ type: EDispatchType.GameResume });
-    } else {
-      focus.handleKey(key);
-    }
+    if (key === EMenuKey.Back) fly();
+    else if (key === EMenuKey.Extra) turnOff();
+    else focus.handleKey(key);
   });
 
   return (
     <OverlayLayout clear>
       <PageLegend entries={legend} />
-      <FreecamPanel settings={settings} focus={focus} hint={settingHint(focus.focusedItem) ?? ""} />
+      <FreecamPanel settings={settings} focus={focus} hint={settingHint(focus.focusedItem) ?? ""} onFly={fly} onTurnOff={turnOff} />
     </OverlayLayout>
   );
 }
