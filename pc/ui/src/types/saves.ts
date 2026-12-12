@@ -75,15 +75,34 @@ export enum ESavesTool {
   DeleteFile = 1,
 }
 
+export type TSavesRail = {
+  card: TBox;
+  switcher: TBox;
+  tools: TBox;
+  detailFont: number;
+  countFont: number;
+  arrowSize: number;
+};
+
 export type TSavesLayout = {
   content: TBox;
   fileBar: TBox;
   slots: TBox[];
   footer: TBox;
+  rail: TSavesRail | null;
   logCard: TBox;
   logDetail: TBox;
   logActions: TBox;
+  logActionsStacked: boolean;
   picker: TBox;
+  pickerRowHeight: number;
+  pickerRowFont: number;
+  pickerRowGap: number;
+  pickerToolHeight: number;
+  pickerToolGap: number;
+  emptyButtonWidth: number;
+  emptyGap: number;
+  toolGap: number;
   buttonHeight: number;
   buttonWidth: number;
   barFont: number;

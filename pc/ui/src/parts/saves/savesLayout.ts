@@ -1,8 +1,9 @@
+import { EFormFactor } from "@/types/engine";
 import type { TUiScale } from "@/types/engine";
 import type { TSavesLayout } from "@/types/saves";
 import { centerBox, pageContent, snapBox, takeBottom, takeTop } from "@/engine/boxes";
 
-export function savesLayout(ui: TUiScale): TSavesLayout {
+function desktopSaves(ui: TUiScale): TSavesLayout {
   const { screen, px } = ui;
   const content = pageContent(ui);
   const columnWidth = Math.min(content.width, px(1040));
@@ -36,10 +37,20 @@ export function savesLayout(ui: TUiScale): TSavesLayout {
     fileBar,
     slots,
     footer,
+    rail: null,
     logCard,
     logDetail,
     logActions,
+    logActionsStacked: false,
     picker,
+    pickerRowHeight: px(66),
+    pickerRowFont: px(23),
+    pickerRowGap: px(8),
+    pickerToolHeight: px(50),
+    pickerToolGap: px(20),
+    emptyButtonWidth: px(280),
+    emptyGap: px(32),
+    toolGap: px(28),
     buttonHeight,
     buttonWidth: px(250),
     barFont: px(24),
@@ -47,4 +58,69 @@ export function savesLayout(ui: TUiScale): TSavesLayout {
     bodyFont: px(21),
     smallFont: px(16),
   };
+}
+
+function phoneSaves(ui: TUiScale): TSavesLayout {
+  const { screen, px, safeArea } = ui;
+  const content = pageContent(ui);
+  const columnGap = px(24);
+  const gap = px(14);
+  const buttonHeight = px(88);
+  const railWidth = px(380);
+  const actionsWidth = px(300);
+
+  const slotHeight = Math.round(Math.min(px(170), (content.height - gap * 2) / 3));
+  const stackHeight = slotHeight * 3 + gap * 2;
+  const top = Math.round(content.top + (content.height - stackHeight) / 2);
+  const slotsLeft = content.left + railWidth + columnGap;
+  const slotsWidth = content.left + content.width - slotsLeft;
+  const slots = [0, 1, 2].map((index) =>
+    snapBox({ left: slotsLeft, top: top + index * (slotHeight + gap), width: slotsWidth, height: slotHeight }),
+  );
+
+  const railColumn = { left: content.left, top, width: railWidth, height: stackHeight };
+  const toolsHeight = buttonHeight * 2 + gap;
+  const [railTop, tools] = takeBottom(railColumn, toolsHeight, gap);
+  const [card, switcher] = takeBottom(railTop, buttonHeight, gap);
+
+  const logLeftWidth = content.width - actionsWidth - columnGap;
+  const logLeft = { left: content.left, top: content.top, width: logLeftWidth, height: content.height };
+  const [logCard, logDetail] = takeTop(logLeft, slotHeight, gap);
+  const logActions = { left: content.left + logLeftWidth + columnGap, top: content.top, width: actionsWidth, height: content.height };
+
+  const pickerWidth = Math.min(content.width, px(860));
+  const pickerTop = px(safeArea.top + 32);
+  const pickerHeight = screen.height - pickerTop - px(safeArea.bottom + 32);
+  const picker = snapBox({ left: (screen.width - pickerWidth) / 2, top: pickerTop, width: pickerWidth, height: pickerHeight });
+
+  return {
+    content,
+    fileBar: card,
+    slots,
+    footer: tools,
+    rail: { card, switcher, tools, detailFont: px(20), countFont: px(24), arrowSize: px(48) },
+    logCard,
+    logDetail,
+    logActions,
+    logActionsStacked: true,
+    picker,
+    pickerRowHeight: buttonHeight,
+    pickerRowFont: px(24),
+    pickerRowGap: px(10),
+    pickerToolHeight: buttonHeight,
+    pickerToolGap: px(20),
+    emptyButtonWidth: px(320),
+    emptyGap: px(24),
+    toolGap: gap,
+    buttonHeight,
+    buttonWidth: actionsWidth,
+    barFont: px(26),
+    buttonFont: px(24),
+    bodyFont: px(22),
+    smallFont: px(20),
+  };
+}
+
+export function savesLayout(ui: TUiScale): TSavesLayout {
+  return ui.formFactor === EFormFactor.Phone ? phoneSaves(ui) : desktopSaves(ui);
 }

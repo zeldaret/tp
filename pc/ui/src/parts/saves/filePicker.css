@@ -35,3 +35,8 @@
   display: flex;
   animation: filePickerIn 260ms ease-out 0s 1 both;
 }
+
+.filePickerPanel {
+  position: absolute;
+  display: flex;
+}
