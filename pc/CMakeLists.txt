@@ -154,6 +154,8 @@ if(COMMAND target_precompile_headers)
     ${GAME_ROOT}/include/d/dolzel_base.pch
     ${GAME_ROOT}/include/m_Do/machine.pch
     )
+    target_compile_options(courage PRIVATE
+        "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:Clang,AppleClang>>:SHELL:-Xclang -fno-pch-timestamp>")
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 

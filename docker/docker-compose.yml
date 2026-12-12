@@ -318,10 +318,16 @@ services:
         && cp /build/switch/CourageReborn.elf /symbols/ \
         && rm -rf /out/ui \
         && cp -r /build/switch/ui /out/ui
+    environment:
+      CCACHE_DIR: /ccache
+      CCACHE_MAXSIZE: 10G
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
     volumes:
       - ..:/src
       - cpm-cache:/cpm-cache
       - build-switch:/build/switch
+      - ccache:/ccache
       - ./out/switch:/out
       - ./out/switch-symbols:/symbols
 
