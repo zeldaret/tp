@@ -38,6 +38,7 @@ namespace cr::mod {
         enum class OpType {
             SetEnabled,
             Uninstall,
+            Replace,
             SetLoadOrder,
             Reload,
         };
@@ -47,6 +48,8 @@ namespace cr::mod {
             std::string id;
             bool enabled = false;
             std::vector<std::string> orderedIds;
+            fs::path stagedFile;
+            std::string fileName;
         };
 
         constexpr float kPollIntervalSeconds = 0.5f;
@@ -269,6 +272,53 @@ namespace cr::mod {
             LOG_INFO("mod {} uninstalled", id);
         }
 
+        bool moveIntoModsFolder(const fs::path &stagedFile, const fs::path &target) {
+            std::error_code ec;
+            fs::rename(stagedFile, target, ec);
+            if (!ec)
+                return true;
+
+            ec.clear();
+            fs::copy_file(stagedFile, target, fs::copy_options::overwrite_existing, ec);
+            std::error_code removeEc;
+            fs::remove(stagedFile, removeEc);
+            return !ec;
+        }
+
+        void applyReplace(const std::string &id, const fs::path &stagedFile, const std::string &fileName) {
+            const fs::path target = host().modsRoot() / fileName;
+            const auto record = registry::find(id);
+            if (record) {
+                if (!canRemoveSource(id, *record)) {
+                    std::error_code ec;
+                    fs::remove(stagedFile, ec);
+                    return;
+                }
+
+                unloadMod(id);
+                std::error_code ec;
+                fs::remove_all(record->source, ec);
+                if (ec) {
+                    LOG_ERROR("replace: could not remove {}: {}", record->source.string(), ec.message());
+                    fs::remove(stagedFile, ec);
+                    registry::setNeedsRestart(id, true);
+                    markDirty();
+                    return;
+                }
+                if (record->archive)
+                    fs::remove_all(host().extractRoot() / record->source.stem(), ec);
+                registry::detach(id);
+            }
+
+            if (!moveIntoModsFolder(stagedFile, target))
+                LOG_ERROR("replace: could not move {} into the mods folder", target.filename().string());
+
+            rescanDir();
+            afterRescan();
+            persist();
+            LOG_INFO("mod {} replaced with {}", id, fileName);
+        }
+
         void applySetLoadOrder(const std::vector<std::string> &orderedIds) {
             registry::setLoadOrder(orderedIds);
             hooks::reprioritize();
@@ -304,6 +354,9 @@ namespace cr::mod {
                         break;
                     case OpType::Uninstall:
                         applyUninstall(op.id);
+                        break;
+                    case OpType::Replace:
+                        applyReplace(op.id, op.stagedFile, op.fileName);
                         break;
                     case OpType::SetLoadOrder:
                         applySetLoadOrder(op.orderedIds);
@@ -515,6 +568,15 @@ namespace cr::mod {
         PendingOp op;
         op.type = OpType::Uninstall;
         op.id = id;
+        enqueue(std::move(op));
+    }
+
+    void requestReplace(std::string_view id, const fs::path &stagedFile, std::string_view fileName) {
+        PendingOp op;
+        op.type = OpType::Replace;
+        op.id = id;
+        op.stagedFile = stagedFile;
+        op.fileName = fileName;
         enqueue(std::move(op));
     }
 

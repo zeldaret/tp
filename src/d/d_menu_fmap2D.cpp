@@ -460,7 +460,11 @@ void dMenu_Fmap2DBack_c::draw() {
         }
 
         mpPointParent->setAlphaRate(mArrowAlpha * mSpotTextureFadeAlpha);
+#if PLATFORM_PC
+        mpPointParent->translate(unstretchScreenX(mArrowPos2DX + mTransX), mArrowPos2DY + mTransZ);
+#else
         mpPointParent->translate(mArrowPos2DX + mTransX, mArrowPos2DY + mTransZ);
+#endif
         mpPointScreen->draw(0.0f, 0.0f, grafPort);
     }
 

@@ -1,0 +1,64 @@
+.labelPicker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b100b;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.labelPickerTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #c9a84c;
+  white-space: nowrap;
+}
+
+.labelPickerHint {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.55);
+}
+
+.labelPickerChips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.labelPickerChip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+}
+
+.labelPickerChipOn {
+  background-color: rgba(201, 168, 76, 0.16);
+  border-color: rgba(201, 168, 76, 0.7);
+}
+
+.labelPickerChipFocused {
+  border-color: #f0d585;
+}
+
+.labelPickerName {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.75);
+  white-space: nowrap;
+}
+
+.labelPickerNameOn {
+  color: #f3e6bf;
+}
+
+.labelPickerCount {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(224, 130, 61, 0.75);
+  white-space: nowrap;
+}

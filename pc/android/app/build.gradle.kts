@@ -46,6 +46,10 @@ android {
                 cmakeArgs += "-DCMAKE_JOB_POOLS=compile=$jobs;link=$linkJobs"
                 cmakeArgs += "-DCMAKE_JOB_POOL_COMPILE=compile"
                 cmakeArgs += "-DCMAKE_JOB_POOL_LINK=link"
+                val hostShadercross = project.findProperty("CR_HOST_SHADERCROSS") as String?
+                if (!hostShadercross.isNullOrBlank()) {
+                    cmakeArgs += "-DCR_HOST_SHADERCROSS=$hostShadercross"
+                }
                 arguments += cmakeArgs
             }
         }

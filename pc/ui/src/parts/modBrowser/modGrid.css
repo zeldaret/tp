@@ -1,0 +1,13 @@
+.modGrid {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: hidden;
+  transition: opacity 160ms ease-out;
+}
+
+.modGridLoading {
+  opacity: 0.5;
+}

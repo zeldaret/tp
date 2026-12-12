@@ -55,12 +55,27 @@ elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
     set(_cr_spirv_dxc "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
 endif()
 
-if(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
+set(CR_HOST_SHADERCROSS "" CACHE FILEPATH
+    "Prebuilt shadercross CLI that runs on the build host, for cross builds")
+
+if(CR_HOST_SHADERCROSS)
+    if(NOT EXISTS "${CR_HOST_SHADERCROSS}")
+        message(FATAL_ERROR "courage: CR_HOST_SHADERCROSS=${CR_HOST_SHADERCROSS} does not exist")
+    endif()
+    set(CREACT_SHADERCROSS_EXE "${CR_HOST_SHADERCROSS}" CACHE STRING
+        "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
+    if(WIN32)
+        # DXBC needs D3DCompile, which a non-Windows host doesn't have
+        set(CREACT_SHADER_FORMATS SPIRV DXIL CACHE STRING "" FORCE)
+    elseif(ANDROID)
+        set(CREACT_SHADER_FORMATS SPIRV CACHE STRING "" FORCE)
+    endif()
+elseif(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
     set(CREACT_SHADERCROSS_EXE "$<TARGET_FILE:shadercross>" CACHE STRING
         "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
 else()
     unset(CREACT_SHADERCROSS_EXE CACHE)
-    if(NOT CR_UI_CREACT_SHADER_DIR)
+    if(NOT CR_UI_CREACT_SHADER_DIR AND NOT BUILD_SWITCH)
         message(WARNING
             "courage: no SPIR-V capable dxcompiler.dll, "
             "Install the Vulkan SDK, drop a SPIR-V capable dxcompiler.dll in "
@@ -70,17 +85,23 @@ else()
     endif()
 endif()
 
-set(CREACT_BACKEND_SDL3GPU ON  CACHE BOOL "" FORCE)
-if(TARGET glad)
-    set(CREACT_BACKEND_OPENGL ON  CACHE BOOL "" FORCE)
-else()
+if(BUILD_SWITCH)
+    set(CREACT_BACKEND_SDL3GPU OFF CACHE BOOL "" FORCE)
     set(CREACT_BACKEND_OPENGL OFF CACHE BOOL "" FORCE)
+    set(CREACT_BACKEND_DEKO3D ON CACHE BOOL "" FORCE)
+else()
+    set(CREACT_BACKEND_SDL3GPU ON  CACHE BOOL "" FORCE)
+    if(TARGET glad)
+        set(CREACT_BACKEND_OPENGL ON  CACHE BOOL "" FORCE)
+    else()
+        set(CREACT_BACKEND_OPENGL OFF CACHE BOOL "" FORCE)
+    endif()
 endif()
 set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${_creact_root}" "${CMAKE_BINARY_DIR}/_creact" EXCLUDE_FROM_ALL)
 
-if(TARGET creact_shaders AND TARGET shadercross)
+if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
     add_dependencies(creact_shaders shadercross)
     if(_cr_spirv_dxc)
         add_custom_target(cr_stage_dxc_for_shadercross

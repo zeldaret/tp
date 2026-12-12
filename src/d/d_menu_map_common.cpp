@@ -8,6 +8,7 @@
 
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
+#include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #endif
 
 struct map_icon_size_t {
@@ -309,6 +310,24 @@ static unsigned iconKey(const dMenuMapCommon_c::IconInfo_s& rInfo, int index) {
 }
 #endif
 
+#if PLATFORM_PC
+f32 dMenuMapCommon_c::unstretchScreenX(f32 i_posX) {
+    J2DGrafContext* grafPort = dComIfGp_getCurrentGrafPort();
+    if (grafPort == NULL || grafPort->getGrafType() != 1) {
+        return i_posX;
+    }
+
+    const JGeometry::TBox2<f32>* ortho = static_cast<J2DOrthoGraph*>(grafPort)->getOrtho();
+    const f32 stretch = (ortho->f.x - ortho->i.x) / FB_WIDTH_BASE;
+    if (stretch <= 0.0f || stretch == 1.0f) {
+        return i_posX;
+    }
+
+    const f32 center = FB_WIDTH_BASE * 0.5f;
+    return center + (i_posX - center) / stretch;
+}
+#endif
+
 void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4) {
     s16 icon_draw_list[128];
     if (g_fmapHIO.mMapIconHIO.mIconDebug) {
@@ -364,6 +383,9 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                     }
 
                     f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
+#if PLATFORM_PC
+                    pos_x = unstretchScreenX(pos_x);
+#endif
                     mpDrawCursor->setPos(pos_x, icon_pos_y + i_posY);
                     mpDrawCursor->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalCursorScale);
 #if PLATFORM_PC
@@ -391,6 +413,9 @@ void dMenuMapCommon_c::drawIcon(f32 i_posX, f32 i_posY, f32 param_3, f32 param_4
                     }
 
                     f32 pos_x = STRETCH_ICON_X(icon_pos_x + i_posX);
+#if PLATFORM_PC
+                    pos_x = unstretchScreenX(pos_x);
+#endif
                     mpPortalIcon->setPos(pos_x, icon_pos_y + i_posY);
                     mpPortalIcon->setScale(mIconInfo[info_idx].scale * g_fmapHIO.mMapIconHIO.mPortalIconScale);
 #if PLATFORM_PC

@@ -4,7 +4,7 @@ import { useUiScale } from "@/hooks";
 import { ButtonRow } from "@/components/buttons/ButtonRow";
 import "./modsHead.css";
 
-const headButtons: readonly TRowButton[] = [{ label: "Reload Mods" }, { label: "Open Mods Folder" }];
+const headButtons: readonly TRowButton[] = [{ label: "Browse Mods" }, { label: "Reload Mods" }, { label: "Open Mods Folder" }];
 
 export interface IModsHeadProps {
   layout: TModsLayout;

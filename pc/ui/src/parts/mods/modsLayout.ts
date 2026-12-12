@@ -12,7 +12,7 @@ export function modsLayout(ui: TUiScale, content: TBox): TModsLayout {
   const sideGap = px(32);
 
   const [head, rest] = takeTop(content, px(54), px(30));
-  const headActionsWidth = headButtonWidth * 2 + buttonGap;
+  const headActionsWidth = headButtonWidth * 3 + buttonGap * 2;
   const headActions = snapBox({ left: head.left + head.width - headActionsWidth, top: head.top, width: headActionsWidth, height: head.height });
   const folder = snapBox({ left: head.left + head.width - headButtonWidth, top: head.top, width: headButtonWidth, height: head.height });
   const summary = { left: head.left, top: head.top, width: head.width - headActionsWidth - sideGap, height: head.height };

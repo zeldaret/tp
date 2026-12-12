@@ -91,6 +91,7 @@ namespace cr::ui::bridge {
 
         const auto answer = answers_.find(name);
         if (answer == answers_.end()) {
+            LOG_WARN("bridge: nobody answers {}", name);
             done(false, "nobody answers " + name);
             return;
         }
@@ -102,6 +103,7 @@ namespace cr::ui::bridge {
         try {
             done(true, answer->second(request).dump());
         } catch (const Json::exception &error) {
+            LOG_WARN("bridge: query {} failed: {}", name, error.what());
             done(false, error.what());
         }
     }

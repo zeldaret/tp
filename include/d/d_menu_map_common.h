@@ -71,6 +71,7 @@ public:
 
 #if PLATFORM_PC
     void setIconStretchX(f32 stretch) { mIconStretchX = stretch; }
+    static f32 unstretchScreenX(f32 i_posX);
 #endif
 
     struct Stage_c {
