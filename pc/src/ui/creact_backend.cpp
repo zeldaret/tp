@@ -51,6 +51,19 @@ namespace cr::ui {
             return kind == rainfall::backend::Kind::Sdl3gpu || kind == rainfall::backend::Kind::Deko3d;
         }
 
+        Insets windowSafeArea(int logicalW, int logicalH, float density) {
+            SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+            SDL_Rect safe{};
+            if (!window || !SDL_GetWindowSafeArea(window, &safe) || safe.w <= 0 || safe.h <= 0)
+                return {};
+            return {
+                    static_cast<float>(safe.y) * density,
+                    static_cast<float>(logicalW - safe.x - safe.w) * density,
+                    static_cast<float>(logicalH - safe.y - safe.h) * density,
+                    static_cast<float>(safe.x) * density,
+            };
+        }
+
         std::string unsupportedBackendError(rainfall::backend::Kind kind) {
             const char *reported = rainfall::renderer::getBackend();
             return std::string("rainfall backend '") + backendKindName(kind) + "' (driver '" +
@@ -80,6 +93,7 @@ namespace cr::ui {
         metrics.logicalHeight = logicalH;
         metrics.scale = windowDensity;
         metrics.windowDensity = windowDensity;
+        metrics.safeArea = windowSafeArea(logicalW, logicalH, windowDensity);
         return metrics;
     }
 

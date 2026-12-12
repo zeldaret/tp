@@ -105,6 +105,8 @@ namespace cr::ui {
 
         void syncSurfaceMetrics();
 
+        void applySafeArea();
+
         void refreshFrameInterval();
 
         void destroyHost();

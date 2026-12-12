@@ -247,6 +247,7 @@ namespace cr::ui {
         }
 
         refreshFrameInterval();
+        applySafeArea();
         router_->attach(host_.get());
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
@@ -436,6 +437,12 @@ namespace cr::ui {
         metrics_ = current;
         refreshFrameInterval();
         host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
+        applySafeArea();
+    }
+
+    void Overlay::applySafeArea() {
+        const Insets &safe = metrics_.safeArea;
+        host_->setSafeArea(safe.top, safe.right, safe.bottom, safe.left);
     }
 
     void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
