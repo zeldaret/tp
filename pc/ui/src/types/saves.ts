@@ -72,7 +72,8 @@ export enum ELogAction {
 
 export enum ESavesTool {
   OpenFolder = 0,
-  DeleteFile = 1,
+  NewFile = 1,
+  DeleteFile = 2,
 }
 
 export type TSavesLayout = {

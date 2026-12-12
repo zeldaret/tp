@@ -28,6 +28,12 @@ const slotsLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Extra, label: "Files" },
 ];
 
+const emptySlotLegend: readonly TLegendEntry[] = [
+  { key: EMenuKey.Confirm, label: "New Game" },
+  { key: EMenuKey.Back, label: "Back" },
+  { key: EMenuKey.Extra, label: "Files" },
+];
+
 export function Saves() {
   const router = useRouter();
   const bridge = useAppBridge();
@@ -81,10 +87,15 @@ export function Saves() {
   };
 
   const openSlot = (index: number): void => {
+    const opened = file?.slots[index];
+    if (file && opened?.empty) {
+      startGame({ mode: EStartMode.Fresh, file: file.id, slot: opened.index });
+      return;
+    }
+
     sound.click();
     setSlotIndex(index);
-    if (file?.slots[index]?.empty) showToast("This quest log is empty", EToastTone.Warn);
-    else setView(ESavesView.Log);
+    setView(ESavesView.Log);
   };
 
   const closeLog = (): void => {
@@ -101,6 +112,8 @@ export function Saves() {
   const runTool = (tool: ESavesTool, target: TSaveFile | undefined = file): void => {
     if (tool === ESavesTool.OpenFolder) {
       openFolder();
+    } else if (tool === ESavesTool.NewFile) {
+      startGame({ mode: EStartMode.FreshFile });
     } else if (target) {
       sound.click();
       setDeleting(target);
@@ -122,12 +135,13 @@ export function Saves() {
 
   const inLog = view === ESavesView.Log;
   const title = inLog ? `Quest Log ${slotIndex + 1}` : "Choose a Quest Log";
-  const legend = file && !inLog ? slotsLegend : confirmBackLegend;
+  const slotsViewLegend = slot?.empty ? emptySlotLegend : slotsLegend;
+  const legend = file && !inLog ? slotsViewLegend : confirmBackLegend;
 
   return (
     <MenuLayout intro={false}>
       <PageFrame title={title} legend={legend}>
-      {files && !file && <EmptySaves layout={layout} onOpenFolder={openFolder} onBack={back} />}
+      {files && !file && <EmptySaves layout={layout} onNewGame={() => startGame({ mode: EStartMode.Fresh })} onOpenFolder={openFolder} onBack={back} />}
       {file && !inLog && (
         <SlotsView
           layout={layout}

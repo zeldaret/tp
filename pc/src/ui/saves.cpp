@@ -9,6 +9,7 @@ CR_FILENAME_LOGGER();
 
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
+#include "d/d_meter2_info.h"
 #include "f_op/f_op_overlap_mng.h"
 #include "f_op/f_op_scene_mng.h"
 #include "f_pc/f_pc_manager.h"
@@ -42,6 +43,7 @@ namespace cr::ui::saves {
         constexpr std::string_view kExtension = ".gci";
         constexpr std::string_view kDefaultCardId = "gczelda2";
         constexpr int kCardChannel = 0;
+        constexpr int kMaxCardNumber = 999;
         constexpr size_t kNameLength = 16;
         constexpr size_t kStageNameLength = 8;
         constexpr u8 kFusedShadowCount = 3;
@@ -157,6 +159,7 @@ namespace cr::ui::saves {
             bool active = false;
             bool requested = false;
             int slot = 0;
+            bool fresh = false;
         };
 
         PendingLoad sPendingLoad;
@@ -165,9 +168,16 @@ namespace cr::ui::saves {
         std::optional<std::string> sListJson;
         std::vector<CardInfo> sCards;
         std::array<u8, SAVEFILE_SIZE> sCardBuffer = {};
+        std::string sLastError;
 
         fs::path saveFolder() {
             return Paths::UserDirFolder(Config::paths.save_folder.value);
+        }
+
+        bool fail(std::string message) {
+            LOG_WARN("save start refused: {}", message);
+            sLastError = std::move(message);
+            return false;
         }
 
         bool isValidId(std::string_view id) {
@@ -477,6 +487,58 @@ namespace cr::ui::saves {
             return stem.empty() ? std::string(kDefaultCardId) : stem;
         }
 
+        bool cardExists(std::string_view id) {
+            std::error_code ec;
+            return fs::exists(cardPath(id), ec);
+        }
+
+        std::optional<int> firstFreeSlot(const std::string &id) {
+            if (!cardExists(id))
+                return 0;
+            const std::optional<CardInfo> card = readCard(id);
+            if (!card)
+                return std::nullopt;
+            for (int slot = 0; slot < SAVEDATA_NUM; slot++) {
+                if (!card->slots[slot].used)
+                    return slot;
+            }
+            return std::nullopt;
+        }
+
+        std::optional<std::string> unusedCardId() {
+            if (!cardExists(kDefaultCardId))
+                return std::string(kDefaultCardId);
+            for (int number = 2; number <= kMaxCardNumber; number++) {
+                std::string id = std::string(kDefaultCardId) + "_" + std::to_string(number);
+                if (!cardExists(id))
+                    return id;
+            }
+            return std::nullopt;
+        }
+
+        bool isSaveFolderWritable() {
+            std::error_code ec;
+            const fs::path folder = saveFolder();
+            fs::create_directories(folder, ec);
+            return !ec && Paths::IsDirectoryWritable(folder);
+        }
+
+        bool startFresh(const std::string &id, int slot) {
+            if (!isSaveFolderWritable())
+                return fail("The saves folder cannot be written to");
+            if (!setActiveSave(id))
+                return fail("A game is already running");
+            sPendingLoad = {.active = true, .slot = slot, .fresh = true};
+            return true;
+        }
+
+        bool startFreshCard() {
+            const std::optional<std::string> id = unusedCardId();
+            if (!id)
+                return fail("There is no free save file name left");
+            return startFresh(*id, 0);
+        }
+
         bool readCardSlot(int slot) {
             mDoMemCd_Load();
             if (mDoMemCd_LoadSync(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0) != 1)
@@ -530,6 +592,36 @@ namespace cr::ui::saves {
             menuSelectStart(slot);
             brightCheckEnd();
             changeGameScene();
+        }
+
+        void readOrInitCard() {
+            mDoMemCd_Load();
+            if (mDoMemCd_LoadSync(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0) == 1)
+                return;
+            sCardBuffer.fill(0);
+            for (int slot = 0; slot < SAVEDATA_NUM; slot++) {
+                dComIfGs_setInitDataToCard(sCardBuffer.data(), slot);
+                mDoMemCdRWm_SetCheckSumGameData(sCardBuffer.data(), slot);
+            }
+        }
+
+        void defaultName(u32 messageId, const char *fallback, void (*apply)(const char *)) {
+            char name[32] = {};
+            dMeter2Info_getString(messageId, name, nullptr);
+            apply(name[0] != 0 ? name : fallback);
+        }
+
+        void startFreshSlot(int slot) {
+            nameSceneCreate();
+            defaultName(0x382, "Link", [](const char *name) { dComIfGs_setPlayerName(name); });
+            defaultName(899, "Epona", [](const char *name) { dComIfGs_setHorseName(name); });
+            dComIfGs_setDataNum(static_cast<u8>(slot));
+            brightCheckEnd();
+            dComIfGs_setMemoryToCard(sCardBuffer.data(), slot);
+            mDoMemCdRWm_SetCheckSumGameData(sCardBuffer.data(), slot);
+            mDoMemCd_save(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0);
+            changeGameScene();
+            dComIfGp_setNextStage("F_SP108", 21, 1, 13);
         }
 
         bool isReady(const std::future<std::vector<CardInfo>> &scan) {
@@ -599,16 +691,55 @@ namespace cr::ui::saves {
     }
 
     bool requestLoad(std::string_view id, int slot) {
-        if (phase() != Phase::Boot || slot < 0 || slot >= SAVEDATA_NUM)
-            return false;
+        if (phase() != Phase::Boot)
+            return fail("A game is already running");
         const std::string stem = stripExtension(id);
-        if (!isValidId(stem))
-            return false;
+        if (slot < 0 || slot >= SAVEDATA_NUM || !isValidId(stem))
+            return fail("That quest log does not exist");
         const std::optional<CardInfo> card = readCard(stem);
-        if (!card || !card->slots[slot].used || !setActiveSave(stem))
-            return false;
+        if (!card)
+            return fail("That save file cannot be read");
+        if (!card->slots[slot].used)
+            return fail("That quest log is empty");
+        if (!setActiveSave(stem))
+            return fail("A game is already running");
         sPendingLoad = {.active = true, .slot = slot};
         return true;
+    }
+
+    bool requestNew() {
+        if (phase() != Phase::Boot)
+            return fail("A game is already running");
+        const std::string id = activeCardId();
+        if (const std::optional<int> slot = firstFreeSlot(id))
+            return startFresh(id, *slot);
+        return startFreshCard();
+    }
+
+    bool requestNewInSlot(std::string_view id, int slot) {
+        if (phase() != Phase::Boot)
+            return fail("A game is already running");
+        const std::string stem = stripExtension(id);
+        if (slot < 0 || slot >= SAVEDATA_NUM || !isValidId(stem))
+            return fail("That quest log does not exist");
+        if (cardExists(stem)) {
+            const std::optional<CardInfo> card = readCard(stem);
+            if (!card)
+                return fail("That save file cannot be read");
+            if (card->slots[slot].used)
+                return fail("That quest log is already in use");
+        }
+        return startFresh(stem, slot);
+    }
+
+    bool requestNewCard() {
+        if (phase() != Phase::Boot)
+            return fail("A game is already running");
+        return startFreshCard();
+    }
+
+    std::string lastError() {
+        return sLastError;
     }
 
     void cancelPendingLoad() {
@@ -636,21 +767,27 @@ namespace cr::ui::saves {
         if (!sPendingLoad.active || !scene || phase() != Phase::Game || mDoRst::isReset())
             return false;
         const int slot = sPendingLoad.slot;
-        if (!readCardSlot(slot)) {
+        const bool fresh = sPendingLoad.fresh;
+        if (fresh) {
+            readOrInitCard();
+        } else if (!readCardSlot(slot)) {
             LOG_WARN("save load: slot {} of {} is unreadable, staying on the title screen", slot, activeCardId());
             sPendingLoad = {};
             return false;
         }
         if (!fopScnM_ChangeReq(scene, fpcNm_PLAY_SCENE_e, 0, 5))
             return false;
-        sPendingLoad = {.requested = true, .slot = slot};
+        sPendingLoad = {.requested = true, .slot = slot, .fresh = fresh};
         return true;
     }
 
     void applyPendingLoad() {
         if (!sPendingLoad.requested)
             return;
-        startCardSlot(sPendingLoad.slot);
+        if (sPendingLoad.fresh)
+            startFreshSlot(sPendingLoad.slot);
+        else
+            startCardSlot(sPendingLoad.slot);
         sPendingLoad = {};
     }
 

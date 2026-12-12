@@ -16,8 +16,15 @@ namespace cr::ui::saves {
     bool hasAny();
 
     bool requestContinue();
+    bool requestNew();
 
     bool requestLoad(std::string_view id, int slot);
+
+    bool requestNewInSlot(std::string_view id, int slot);
+
+    bool requestNewCard();
+
+    std::string lastError();
 
     void cancelPendingLoad();
 

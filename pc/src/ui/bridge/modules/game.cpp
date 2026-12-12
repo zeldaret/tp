@@ -42,18 +42,31 @@ namespace cr::ui::bridge {
                 float waitedSeconds = 0.0f;
             };
 
-            static void start(const Json &message) {
-                if (phase() != Phase::Boot)
-                    return;
-
+            void start(const Json &message) {
                 const std::string mode = message.value("mode", "new");
+                LOG_INFO("game/start: mode {}, file \"{}\", slot {}", mode, message.value("file", ""), message.value("slot", -1));
+                if (phase() != Phase::Boot) {
+                    LOG_WARN("game/start ignored, a game is already running");
+                    return;
+                }
+
+                bool started = true;
                 if (mode == "continue") {
                     saves::requestContinue();
                 } else if (mode == "load") {
-                    if (!saves::requestLoad(message.value("file", ""), message.value("slot", -1)))
-                        return;
+                    started = saves::requestLoad(message.value("file", ""), message.value("slot", -1));
+                } else if (mode == "fresh") {
+                    const std::string file = message.value("file", "");
+                    started = file.empty() ? saves::requestNew() : saves::requestNewInSlot(file, message.value("slot", -1));
+                } else if (mode == "freshFile") {
+                    started = saves::requestNewCard();
                 } else {
                     saves::cancelPendingLoad();
+                }
+
+                if (!started) {
+                    emit({{"type", "game/start-failed"}, {"message", saves::lastError()}});
+                    return;
                 }
 
                 enterGame();

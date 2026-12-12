@@ -35,6 +35,8 @@ export function useMenuActions(openMore: () => void, preferences: TMenuPreferenc
         startGame({ mode: EStartMode.Continue });
         return;
       case EMenuItem.New:
+        startGame({ mode: EStartMode.Fresh });
+        return;
       case EMenuItem.Classic:
         startGame({ mode: EStartMode.New });
         return;

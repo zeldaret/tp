@@ -86,6 +86,8 @@ export type TUiSound = {
 
 export enum EStartMode {
   New = "new",
+  Fresh = "fresh",
+  FreshFile = "freshFile",
   Continue = "continue",
   Load = "load",
 }
@@ -132,6 +134,7 @@ export enum EBridgeEvent {
   Fps = "game/fps",
   FreecamState = "freecam/state",
   Phase = "game/phase",
+  StartFailed = "game/start-failed",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
   ModUiPanelShow = "modui/panel/show",
@@ -237,6 +240,7 @@ export type TEvent =
   | { type: EBridgeEvent.Fps; fps: number }
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
+  | { type: EBridgeEvent.StartFailed; message: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
   | { type: EBridgeEvent.ModUiPanelShow; modId: string }
