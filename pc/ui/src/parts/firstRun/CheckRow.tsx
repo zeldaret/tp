@@ -4,6 +4,7 @@ import "./checkRow.css";
 export interface ICheckRowProps {
   width: number;
   height: number;
+  font: number;
   label: string;
   checked: boolean;
   focused: boolean;
@@ -11,7 +12,7 @@ export interface ICheckRowProps {
   onToggle: () => void;
 }
 
-export function CheckRow({ width, height, label, checked, focused, onHover, onToggle }: ICheckRowProps) {
+export function CheckRow({ width, height, font, label, checked, focused, onHover, onToggle }: ICheckRowProps) {
   const { px } = useUiScale();
   const boxSize = Math.round(height * 0.52);
   const borderWidth = Math.max(1, px(2));
@@ -31,7 +32,7 @@ export function CheckRow({ width, height, label, checked, focused, onHover, onTo
           </svg>
         )}
       </box>
-      <text className={checked ? "checkRowLabel checkRowLabelOn" : "checkRowLabel"} style={{ fontSize: px(21) }}>
+      <text className={checked ? "checkRowLabel checkRowLabelOn" : "checkRowLabel"} style={{ fontSize: font }}>
         {label}
       </text>
     </box>

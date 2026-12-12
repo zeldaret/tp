@@ -8,6 +8,7 @@ import { setupButtons } from "@/utils/setup/setupButtons";
 import { setupFocus } from "@/utils/setup/setupFocus";
 import { setupProgress } from "@/utils/setup/setupProgress";
 import { setupSubtitle } from "@/utils/setup/setupSubtitle";
+import { SetupActionStack } from "./SetupActionStack";
 import { SetupPathField } from "./SetupPathField";
 import { SetupProgress } from "./SetupProgress";
 import "./setupPanel.css";
@@ -51,8 +52,9 @@ export function SetupPanel({ layout, setup, locked, onAction }: ISetupPanelProps
   };
 
   useMenuKeys(buttons.length > 0 && !locked, (key) => {
-    if (key === EMenuKey.Left || key === EMenuKey.Prev) move(-1);
-    else if (key === EMenuKey.Right || key === EMenuKey.Next) move(1);
+    const stacked = layout.actionsStacked;
+    if (key === EMenuKey.Left || key === EMenuKey.Prev || (stacked && key === EMenuKey.Up)) move(-1);
+    else if (key === EMenuKey.Right || key === EMenuKey.Next || (stacked && key === EMenuKey.Down)) move(1);
     else if (key === EMenuKey.Confirm) press(index);
   });
 
@@ -60,19 +62,57 @@ export function SetupPanel({ layout, setup, locked, onAction }: ISetupPanelProps
   const failed = setup.step === ESetupStep.Error;
   const picking = setup.step === ESetupStep.Pick || failed;
   const subtitleFont = layout.subtitleFont;
+  const subtitleClass = ["setupPanelSubtitle", failed && "setupPanelSubtitleFailed", layout.actionsStacked && "setupPanelSubtitleLeft"].filter(Boolean).join(" ");
+
+  const subtitle = (
+    <text
+      key={`${setup.step}${setup.error ?? ""}`}
+      className={subtitleClass}
+      style={{ fontSize: subtitleFont, width, lineHeight: `${Math.round(subtitleFont * 1.45)}px` }}
+    >
+      {setupSubtitle(setup)}
+    </text>
+  );
+
+  const body = (
+    <box className="setupPanelBody" style={{ width, height: layout.bodyHeight, marginTop: layout.bodyGap }}>
+      {picking ? (
+        <SetupPathField width={width} path={setup.path} failed={failed} layout={layout} />
+      ) : (
+        <SetupProgress width={width} progress={setupProgress(setup)} layout={layout} />
+      )}
+    </box>
+  );
+
+  if (layout.actionsStacked) {
+    return (
+      <box className="setupPanel setupPanelColumns">
+        <box className="setupPanelText" style={{ width }}>
+          {subtitle}
+          {body}
+        </box>
+        <box className="setupPanelStack" style={{ width: layout.buttonWidth, marginLeft: layout.actionsGap }}>
+          {buttons.length > 0 && (
+            <SetupActionStack
+              buttons={buttons}
+              width={layout.buttonWidth}
+              height={layout.buttonHeight}
+              gap={layout.buttonGap}
+              font={layout.buttonFont}
+              focus={index}
+              onFocus={focusOn}
+              onPress={press}
+            />
+          )}
+        </box>
+      </box>
+    );
+  }
 
   return (
     <box className="setupPanel" style={{ width }}>
-      <text
-        key={`${setup.step}${setup.error ?? ""}`}
-        className={failed ? "setupPanelSubtitle setupPanelSubtitleFailed" : "setupPanelSubtitle"}
-        style={{ fontSize: subtitleFont, width, lineHeight: `${Math.round(subtitleFont * 1.45)}px` }}
-      >
-        {setupSubtitle(setup)}
-      </text>
-      <box className="setupPanelBody" style={{ width, height: layout.bodyHeight, marginTop: layout.bodyGap }}>
-        {picking ? <SetupPathField width={width} path={setup.path} failed={failed} /> : <SetupProgress width={width} progress={setupProgress(setup)} />}
-      </box>
+      {subtitle}
+      {body}
       <box className="setupPanelActions" style={{ height: layout.buttonHeight, marginTop: layout.actionsGap }}>
         {buttons.length > 0 && (
           <ButtonRow
