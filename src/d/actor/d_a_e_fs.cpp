@@ -636,7 +636,7 @@ static int daE_Fs_Execute(e_fs_class* i_this) {
 
     cXyz* move_p = i_this->mCcStts.GetCCMoveP();
     if (move_p != NULL) {
-        a_this->current.pos += *move_p * 0.2f;
+        a_this->current.pos += *move_p * (0.2f * DELTA_TIME);
     }
 
     i_this->mAcch.CrrPos(dComIfG_Bgsp());
