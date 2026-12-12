@@ -32,17 +32,29 @@ export enum EEmptyPacksAction {
   Reload = 1,
 }
 
+export enum EPackPopupAction {
+  Toggle = 0,
+  LoadOrder = 1,
+}
+
 export type TTexturePacksLayout = {
   head: TBox;
+  showSummary: boolean;
   headActions: TBox;
   list: TBox;
   listBody: TBox;
   side: TBox;
   preview: TBox;
   detailBelowPreview: TBox;
+  popupPreview: TBox;
+  popupDetail: TBox;
   rowHeight: number;
   rowGap: number;
   rowFont: number;
+  toggleWidth: number;
+  toggleHeight: number;
+  detailsWidth: number;
+  clipRowText: boolean;
   buttonHeight: number;
   headButtonWidth: number;
   buttonGap: number;

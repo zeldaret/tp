@@ -73,3 +73,14 @@
   color: rgba(234, 225, 198, 0.62);
   white-space: nowrap;
 }
+
+.packRowTextClip {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.packRowClip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

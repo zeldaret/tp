@@ -8,6 +8,7 @@ import "./browseToolbar.css";
 export interface IBrowseToolbarProps {
   box: TBox;
   font: number;
+  showStatus: boolean;
   filters: TBrowseFilters;
   listing: TCatalogListing | undefined;
   focus: number | null;
@@ -15,7 +16,7 @@ export interface IBrowseToolbarProps {
   onPress: (item: EToolbarItem) => void;
 }
 
-export function BrowseToolbar({ box, font, filters, listing, focus, onHover, onPress }: IBrowseToolbarProps) {
+export function BrowseToolbar({ box, font, showStatus, filters, listing, focus, onHover, onPress }: IBrowseToolbarProps) {
   const { px } = useUiScale();
   const chipStyle = { height: box.height, paddingLeft: px(14), paddingRight: px(14), marginRight: px(10), borderRadius: px(8) };
   const chipClass = (item: EToolbarItem, on: boolean): string =>
@@ -54,10 +55,12 @@ export function BrowseToolbar({ box, font, filters, listing, focus, onHover, onP
           Official only
         </text>
       </box>
-      <box className="browseToolbarSpacer" />
-      <text className="browseToolbarDim" style={{ fontSize: font }}>
-        {listingStatus(listing)}
-      </text>
+      {showStatus && <box className="browseToolbarSpacer" />}
+      {showStatus && (
+        <text className="browseToolbarDim" style={{ fontSize: font }}>
+          {listingStatus(listing)}
+        </text>
+      )}
     </box>
   );
 }

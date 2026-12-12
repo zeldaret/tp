@@ -1,0 +1,121 @@
+.phoneModCard {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: auto;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.phoneModCardFocused {
+  background-color: #0c110c;
+  border-color: rgba(201, 168, 76, 0.85);
+}
+
+.phoneModCardCover {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.phoneModCardBadges {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+}
+
+.phoneModCardBadge {
+  font-family: Inter-Bold;
+  white-space: nowrap;
+}
+
+.phoneModCardBadgeOfficial {
+  background-color: #c9a84c;
+  color: #0a0f0a;
+}
+
+.phoneModCardBadgeAdult {
+  background-color: #e0823d;
+  color: #160b03;
+}
+
+.phoneModCardBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.phoneModCardName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #ece6d2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phoneModCardNameFocused {
+  color: #f3e6bf;
+}
+
+.phoneModCardByline {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #d8bd72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phoneModCardSummary {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phoneModCardFooter {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.phoneModCardDim {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.5);
+  white-space: nowrap;
+}
+
+.phoneModCardSpacer {
+  flex-grow: 1;
+}
+
+.phoneModCardStatus {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.phoneModCardStatusGood {
+  color: #b6d97c;
+}
+
+.phoneModCardStatusUpdate {
+  color: #e0823d;
+}
+
+.phoneModCardStatusManual {
+  color: #d8bd72;
+}
+
+.phoneModCardStatusBusy {
+  color: #e9d9a6;
+}

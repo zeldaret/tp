@@ -1,0 +1,50 @@
+.themeRow {
+  position: relative;
+  display: flex;
+}
+
+.themeRowBody {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.themeRowText {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.themeRowName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.themeRowNameOn {
+  color: #fbf3dc;
+}
+
+.themeRowSub {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.themeRowActive {
+  flex-shrink: 0;
+  font-family: Inter-Medium;
+  color: rgba(234, 225, 198, 0.66);
+  white-space: nowrap;
+}

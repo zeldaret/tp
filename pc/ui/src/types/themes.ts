@@ -38,13 +38,17 @@ export type TThemesLayout = {
   head: TBox;
   headActions: TBox;
   summary: TBox;
+  showSummary: boolean;
   list: TBox;
   listBody: TBox;
   preview: TBox;
   detail: TBox;
+  popupPreview: TBox;
+  popupDetail: TBox;
   rowHeight: number;
   rowFont: number;
   rowGap: number;
+  detailsWidth: number;
   buttonHeight: number;
   headButtonWidth: number;
   buttonGap: number;

@@ -13,13 +13,14 @@ export interface IPageFrameProps {
   title: string;
   hint?: string;
   legend: readonly TLegendEntry[];
+  onBack?: () => void;
   children: ReactNode;
 }
 
-export function PageFrame({ title, hint, legend, children }: IPageFrameProps) {
+export function PageFrame({ title, hint, legend, onBack, children }: IPageFrameProps) {
   const ui = useUiScale();
   const frame = pageFrameLayout(ui);
-  const back = ui.formFactor === EFormFactor.Phone ? () => pressMenuKey(EMenuKey.Back) : undefined;
+  const back = ui.formFactor === EFormFactor.Phone ? (onBack ?? (() => pressMenuKey(EMenuKey.Back))) : undefined;
 
   return (
     <box className="pageFrame">

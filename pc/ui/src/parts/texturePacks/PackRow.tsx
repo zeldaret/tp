@@ -6,6 +6,7 @@ import { GoldSlab } from "@/components/buttons/GoldSlab";
 import { RowToggle } from "@/components/buttons/RowToggle";
 import { MoveArrows } from "@/components/lists/MoveArrows";
 import { RowGrab } from "@/components/lists/RowGrab";
+import { DetailsButton } from "@/parts/modsPacks/DetailsButton";
 import "./packRow.css";
 
 export interface IPackRowProps {
@@ -15,6 +16,10 @@ export interface IPackRowProps {
   height: number;
   pitch: number;
   font: number;
+  toggleWidth: number;
+  toggleHeight: number;
+  detailsWidth: number;
+  clipText: boolean;
   allEnabled: boolean;
   selected: boolean;
   picked: boolean;
@@ -26,6 +31,7 @@ export interface IPackRowProps {
   onHover: () => void;
   onPress: () => void;
   onToggle: () => void;
+  onDetails?: () => void;
   onShift: (delta: number) => void;
   onDragStart: () => void;
   onDragTo: (index: number) => void;
@@ -39,6 +45,10 @@ export function PackRow({
   height,
   pitch,
   font,
+  toggleWidth,
+  toggleHeight,
+  detailsWidth,
+  clipText,
   allEnabled,
   selected,
   picked,
@@ -50,6 +60,7 @@ export function PackRow({
   onHover,
   onPress,
   onToggle,
+  onDetails,
   onShift,
   onDragStart,
   onDragTo,
@@ -61,10 +72,16 @@ export function PackRow({
   const pad = px(16);
   const rankWidth = px(60);
   const small = Math.round(font * 0.64);
-  const toggleWidth = px(116);
-  const toggleHeight = Math.round(Math.min(px(44), height * 0.5));
+  const gap = px(10);
+  const showDetails = onDetails !== undefined && !moving;
+  const actionsWidth = toggleWidth + (showDetails ? detailsWidth + gap : 0);
+  const buttonTop = Math.round((height - toggleHeight) / 2);
+  const dividerSpace = px(10) + 1 + px(18);
+  const textWidth = Math.max(0, width - pad * 2 - rankWidth - dividerSpace - actionsWidth - gap);
+  const textStyle = clipText ? { width: textWidth } : undefined;
+  const clipClass = clipText ? " packRowClip" : "";
 
-  const nameClass = lit ? "packRowName packRowNameOn" : pack.enabled && allEnabled ? "packRowName" : "packRowName packRowNameOff";
+  const nameClass = (lit ? "packRowName packRowNameOn" : pack.enabled && allEnabled ? "packRowName" : "packRowName packRowNameOff") + clipClass;
 
   return (
     <box className={moving ? "packRow packRowMoving" : "packRow"} style={{ width, height, opacity: dim ? 0.35 : 1 }} ref={scrollRef}>
@@ -76,18 +93,30 @@ export function PackRow({
             </text>
           </box>
           <box className="packRowDivider" style={{ height: Math.round(height * 0.62), marginLeft: px(10), marginRight: px(18) }} />
-          <box className="packRowText">
-            <text className={nameClass} style={{ fontSize: font }}>
+          <box className={clipText ? "packRowText packRowTextClip" : "packRowText"} style={textStyle}>
+            <text className={nameClass} style={{ fontSize: font, ...textStyle }}>
               {pack.name}
             </text>
-            <text className="packRowSub" style={{ fontSize: small, marginTop: px(5) }}>
+            <text className={`packRowSub${clipClass}`} style={{ fontSize: small, marginTop: px(5), ...textStyle }}>
               {`texturepacks/${pack.id}`}
             </text>
           </box>
-          <box style={{ width: toggleWidth, height: toggleHeight }} />
+          <box style={{ width: actionsWidth, height: toggleHeight }} />
         </box>
         <RowGrab width={width} height={height} index={index} pitch={pitch} onDragStart={onDragStart} onDragTo={onDragTo} onDragEnd={onDragEnd} />
-        <box className="packRowToggle" style={{ top: Math.round((height - toggleHeight) / 2), right: pad }}>
+        {showDetails && onDetails && (
+          <DetailsButton
+            width={detailsWidth}
+            height={toggleHeight}
+            font={Math.round(font * 0.72)}
+            top={buttonTop}
+            right={pad + toggleWidth + gap}
+            selected={false}
+            onHover={onHover}
+            onPress={onDetails}
+          />
+        )}
+        <box className="packRowToggle" style={{ top: buttonTop, right: pad }}>
           <RowToggle value={pack.enabled} width={toggleWidth} height={toggleHeight} font={Math.round(font * 0.84)} lit={selected && !picked} onToggle={onToggle} />
         </box>
       </GoldSlab>

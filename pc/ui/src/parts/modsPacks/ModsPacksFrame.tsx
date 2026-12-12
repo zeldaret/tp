@@ -11,14 +11,15 @@ export interface IModsPacksFrameProps {
   tab: EModsPacksTab;
   legend: readonly TLegendEntry[];
   onSelectTab: (tab: EModsPacksTab) => void;
+  onBack: () => void;
   children: ReactNode;
 }
 
-export function ModsPacksFrame({ tab, legend, onSelectTab, children }: IModsPacksFrameProps) {
+export function ModsPacksFrame({ tab, legend, onSelectTab, onBack, children }: IModsPacksFrameProps) {
   const layout = modsPacksLayout(useUiScale());
 
   return (
-    <PageFrame title="Mods & Packs" legend={legend}>
+    <PageFrame title="Mods & Packs" legend={legend} onBack={onBack}>
       <TabBar box={layout.tabs} font={layout.tabFont} labels={modsPacksTabs} selectedIndex={tab} focused={false} onSelect={onSelectTab} />
       {children}
     </PageFrame>

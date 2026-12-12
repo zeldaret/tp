@@ -17,6 +17,7 @@ export interface IInstalledListProps {
   onPress: (index: number) => void;
   onToggle: (index: number) => void;
   onOpenMenu: (index: number) => void;
+  onDetails?: (index: number) => void;
   onShift: (delta: number) => void;
   onDragStart: (index: number) => void;
   onDragTo: (index: number) => void;
@@ -34,6 +35,7 @@ export function InstalledList({
   onPress,
   onToggle,
   onOpenMenu,
+  onDetails,
   onShift,
   onDragStart,
   onDragTo,
@@ -75,6 +77,12 @@ export function InstalledList({
               height={layout.rowHeight}
               pitch={layout.rowHeight + layout.rowGap}
               font={layout.rowFont}
+              orderWidth={layout.orderWidth}
+              toggleWidth={layout.toggleWidth}
+              toggleHeight={layout.toggleHeight}
+              menuWidth={layout.menuWidth}
+              detailsWidth={layout.detailsWidth}
+              clipText={layout.clipRowText}
               selected={focus === index}
               picked={pickedId === mod.id}
               moving={moving && pickedId === mod.id}
@@ -86,6 +94,7 @@ export function InstalledList({
               onPress={() => onPress(index)}
               onToggle={() => onToggle(index)}
               onOpenMenu={() => onOpenMenu(index)}
+              onDetails={onDetails ? () => onDetails(index) : undefined}
               onShift={onShift}
               onDragStart={() => onDragStart(index)}
               onDragTo={onDragTo}

@@ -6,6 +6,8 @@ import "./labelPicker.css";
 export interface ILabelPickerProps {
   box: TBox;
   font: number;
+  chipHeight: number;
+  chipRadius: number;
   labels: readonly TFilterOption[];
   selected: readonly string[];
   focus: number;
@@ -13,7 +15,7 @@ export interface ILabelPickerProps {
   onToggle: (slug: string) => void;
 }
 
-export function LabelPicker({ box, font, labels, selected, focus, onHover, onToggle }: ILabelPickerProps) {
+export function LabelPicker({ box, font, chipHeight, chipRadius, labels, selected, focus, onHover, onToggle }: ILabelPickerProps) {
   const { px } = useUiScale();
 
   return (
@@ -33,7 +35,7 @@ export function LabelPicker({ box, font, labels, selected, focus, onHover, onTog
             <box
               key={label.slug}
               className={className}
-              style={{ height: px(38), paddingLeft: px(14), paddingRight: px(14), borderRadius: px(19) }}
+              style={{ height: chipHeight, paddingLeft: px(14), paddingRight: px(14), borderRadius: chipRadius }}
               onPointerEnter={() => onHover(index)}
               onClick={() => onToggle(label.slug)}
             >

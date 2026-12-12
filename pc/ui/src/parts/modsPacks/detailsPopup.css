@@ -1,0 +1,36 @@
+@keyframes detailsPopupFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes detailsPopupCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.detailsPopupShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.62);
+  pointer-events: auto;
+  animation: detailsPopupFadeIn 200ms ease-out 0s 1 both;
+}
+
+.detailsPopupCard {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+  animation: detailsPopupCardIn 240ms ease-out 0s 1 both;
+}

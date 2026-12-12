@@ -1,10 +1,42 @@
+import { EFormFactor } from "@/types/engine";
 import type { TUiScale } from "@/types/engine";
 import type { TBox } from "@/types/layout";
+import type { TModsPacksLayout } from "@/types/modsPacks";
 import type { TThemesLayout } from "@/types/themes";
 import { snapBox, splitRow, takeTop } from "@/engine/boxes";
 import { panelBody } from "@/utils/panels/panelBody";
 
-export function themesLayout(ui: TUiScale, content: TBox): TThemesLayout {
+function phoneLayout(ui: TUiScale, frame: TModsPacksLayout): TThemesLayout {
+  const { px } = ui;
+  const { actions, list, side } = frame;
+  const buttonGap = px(12);
+  const [preview, detail] = takeTop(side, Math.round(side.height * 0.42), px(14));
+  const [popupPreview, popupDetail] = splitRow(frame.popup.body, 0.46, px(20));
+  const body = panelBody(ui, list, false);
+
+  return {
+    head: actions,
+    headActions: actions,
+    summary: actions,
+    showSummary: false,
+    list,
+    listBody: { left: 0, top: 0, width: body.width, height: body.height },
+    preview,
+    detail,
+    popupPreview,
+    popupDetail,
+    rowHeight: px(104),
+    rowFont: px(26),
+    rowGap: px(10),
+    detailsWidth: px(150),
+    buttonHeight: px(88),
+    headButtonWidth: Math.floor((actions.width - buttonGap) / 2),
+    buttonGap,
+    buttonFont: px(22),
+  };
+}
+
+function desktopLayout(ui: TUiScale, content: TBox, popup: TBox): TThemesLayout {
   const { px } = ui;
   const buttonHeight = px(56);
   const buttonGap = px(12);
@@ -24,16 +56,24 @@ export function themesLayout(ui: TUiScale, content: TBox): TThemesLayout {
     head,
     headActions,
     summary,
+    showSummary: true,
     list,
     listBody: { left: 0, top: 0, width: body.width, height: body.height },
     preview,
     detail,
+    popupPreview: popup,
+    popupDetail: popup,
     rowHeight: px(66),
     rowFont: px(23),
     rowGap: px(8),
+    detailsWidth: 0,
     buttonHeight,
     headButtonWidth,
     buttonGap,
     buttonFont: px(20),
   };
+}
+
+export function themesLayout(ui: TUiScale, frame: TModsPacksLayout): TThemesLayout {
+  return ui.formFactor === EFormFactor.Phone ? phoneLayout(ui, frame) : desktopLayout(ui, frame.body, frame.popup.body);
 }

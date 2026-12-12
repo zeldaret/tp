@@ -1,0 +1,17 @@
+.phoneModGrid {
+  position: absolute;
+  display: flex;
+  transition: opacity 160ms ease-out;
+}
+
+.phoneModGridLoading {
+  opacity: 0.5;
+}
+
+.phoneModGridWrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  flex-shrink: 0;
+}
