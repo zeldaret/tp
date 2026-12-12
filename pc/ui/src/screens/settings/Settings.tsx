@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/panels/EmptyState";
 import { menuSettingsLayout } from "@/parts/settings/menuSettingsLayout";
 import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
 import { SettingsDetail } from "@/parts/settings/SettingsDetail";
+import { settingHint } from "@/utils/settings/settingHint";
 
 const legend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Change" },
@@ -26,6 +27,7 @@ export function Settings() {
   const settings = useSettings();
   const focus = useSettingsFocus(settings);
   const { category, focusedItem } = focus;
+  const hint = layout.detail ? undefined : (settingHint(focusedItem) ?? category?.description);
 
   useMenuMusic(false);
 
@@ -41,12 +43,14 @@ export function Settings() {
 
   return (
     <MenuLayout intro={false}>
-      <PageFrame title="Settings" legend={legend}>
+      <PageFrame title="Settings" hint={hint} legend={legend}>
         {settings.schema && !category && (
           <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
         )}
         <SettingsBrowser layout={layout.browser} settings={settings} focus={focus} />
-        {category && <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? settings.values[focusedItem.id] : undefined} />}
+        {category && layout.detail && (
+          <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? settings.values[focusedItem.id] : undefined} />
+        )}
       </PageFrame>
     </MenuLayout>
   );
