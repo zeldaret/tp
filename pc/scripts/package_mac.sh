@@ -52,7 +52,7 @@ if [[ -d "$SYMBOL_DIR" ]]; then
     rm -f "$SYMBOL_FILE"
     (
         cd "$BUILD_DIR"
-        zip -qry "$SYMBOL_FILE" CourageReborn.dSYM
+        zip -1 -qry "$SYMBOL_FILE" CourageReborn.dSYM
     )
 fi
 

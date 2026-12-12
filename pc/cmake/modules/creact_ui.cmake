@@ -30,6 +30,8 @@ endif()
 
 message(STATUS "creact: bun = ${_bun}")
 
+set(CR_UI_DIST_DIR "${CMAKE_CURRENT_BINARY_DIR}/ui_dist" CACHE INTERNAL "Built creact UI bundle")
+
 file(GLOB_RECURSE _ui_sources CONFIGURE_DEPENDS
     "${CR_UI_SRC_DIR}/src/*.ts"
     "${CR_UI_SRC_DIR}/src/*.tsx"
@@ -55,7 +57,7 @@ add_custom_command(
         -DUI_DIR=${CR_UI_SRC_DIR}
         -DCREACT_ROOT=${_creact_root}
         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/install_creact_ui_deps.cmake"
-    COMMAND "${_bun}" run build
+    COMMAND "${_bun}" run build --outDir "${CR_UI_DIST_DIR}" --emptyOutDir
     COMMAND ${CMAKE_COMMAND} -E touch "${_ui_stamp}"
     WORKING_DIRECTORY "${CR_UI_SRC_DIR}"
     DEPENDS ${_ui_sources}

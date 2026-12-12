@@ -3,16 +3,20 @@ name: port-build
 on:
   push:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, closed, labeled]
   workflow_dispatch:
 
 concurrency:
-  group: port-build-${{ github.event.pull_request.number || github.ref }}${{ github.run_attempt > 1 && github.run_id || '' }}
+  group: >-
+    port-build-${{ github.event.pull_request.number || github.ref }}${{ github.run_attempt > 1 && github.run_id || '' }}${{
+    github.event.action == 'labeled' && github.event.label.name != 'Full Build' && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   ci:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+    if: >-
+      (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)
+      && (github.event.action != 'labeled' || (github.event.label.name == 'Full Build' && github.event.pull_request.state == 'open'))
     uses: Linifadomra/ci/.github/workflows/port.yml@main
     permissions:
       contents: read
@@ -26,12 +30,13 @@ jobs:
       altstore-base: https://repo.couragereborn.com
       targets: >-
         [
-          {"target": "linux-x64", "service": "linux-x64"},
+          {"target": "linux-x64", "service": "linux-x64"}
+          ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build')) && ',
           {"target": "windows-x64", "service": "windows-x64"},
           {"target": "windows-x86", "service": "windows-x86"},
-          {"target": "android", "service": "android", "runs-on": ["self-hosted", "vps"],
-           "env": {"ANDROID_CPUS": "$(nproc)", "ANDROID_JOBS": "$(nproc)"}},
+          {"target": "android", "service": "android", "runs-on": ["self-hosted", "vps"], "env": {"ANDROID_CPUS": "$(nproc)", "ANDROID_JOBS": "$(nproc)"}},
           {"target": "macos-arm64", "service": "macos-cross"},
-          {"target": "ios-arm64", "service": "ios-cross", "env": {"CR_RUN_NUMBER": "${{ github.run_number }}"}},
-          {"target": "switch", "service": "switch"}
+          {"target": "switch", "service": "switch"}' || '' }}
+          ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build'))
+              && format(', {{"target": "ios-arm64", "service": "ios-cross", "env": {{"CR_RUN_NUMBER": "{0}"}}}}', github.run_number) || '' }}
         ]

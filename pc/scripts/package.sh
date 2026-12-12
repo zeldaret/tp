@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "==> Ensuring dependencies..."
-for cmd in wget ldd awk file; do
+for cmd in wget ldd awk file objcopy; do
     command -v "$cmd" &>/dev/null || { echo "Error: '$cmd' is required but not found."; exit 1; }
 done
 
@@ -40,10 +40,15 @@ APPDIR="$WORK_DIR/AppDir"
 
 echo "==> Cleaning workspace..."
 rm -rf "$WORK_DIR"
-mkdir -p "$APPDIR/usr/bin"
+mkdir -p "$APPDIR/usr/bin" "$WORK_DIR/out"
+
+echo "==> Splitting debug info..."
+objcopy --only-keep-debug --compress-debug-sections=zstd \
+    "$EXECUTABLE" "$WORK_DIR/out/$EXECUTABLE_NAME.debug"
 
 echo "==> Copying executable..."
-cp "$EXECUTABLE" "$APPDIR/usr/bin/$EXECUTABLE_NAME"
+objcopy --strip-debug --add-gnu-debuglink="$WORK_DIR/out/$EXECUTABLE_NAME.debug" \
+    "$EXECUTABLE" "$APPDIR/usr/bin/$EXECUTABLE_NAME"
 chmod +x "$APPDIR/usr/bin/$EXECUTABLE_NAME"
 
 AUGMENT_BIN="$BUILD_DIR/augment.bin"
@@ -126,7 +131,6 @@ fi
 
 echo "==> Packing AppImage..."
 cd "$WORK_DIR"
-mkdir "out"
 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "out/Courage-Reborn-x86_64.AppImage"
 
 echo ""

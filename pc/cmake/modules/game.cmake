@@ -15,12 +15,12 @@ set(GAME_SRC_DIRS
 
 set(GAME_SOURCES ${GAME_ROOT}/src/m_Do/m_Do_main.cpp)
 foreach(dir ${GAME_SRC_DIRS})
-    file(GLOB_RECURSE _dir_sources "${GAME_ROOT}/src/${dir}/*.cpp" "${GAME_ROOT}/src/${dir}/*.c")
+    file(GLOB_RECURSE _dir_sources CONFIGURE_DEPENDS "${GAME_ROOT}/src/${dir}/*.cpp" "${GAME_ROOT}/src/${dir}/*.c")
     list(APPEND GAME_SOURCES ${_dir_sources})
 endforeach()
 
 # JSystem
-file(GLOB_RECURSE _jsystem_sources "${GAME_ROOT}/libs/JSystem/src/*.cpp" "${GAME_ROOT}/libs/JSystem/src/*.c")
+file(GLOB_RECURSE _jsystem_sources CONFIGURE_DEPENDS "${GAME_ROOT}/libs/JSystem/src/*.cpp" "${GAME_ROOT}/libs/JSystem/src/*.c")
 list(APPEND GAME_SOURCES ${_jsystem_sources})
 
 # Excludes a source file from GAME_SOURCES by exact filename (basename match)

@@ -125,3 +125,6 @@ dropped from the matrix automatically when the `CR_APPLE_SDK_URL` secret is not 
 forks get a green four target build instead of two permanent failures. When the secret is set,
 the workflow downloads the bundle, extracts it, checks that every file listed in the tree above
 is present, and exports `CR_MACOS_SDK_DIR`.
+
+A pull request builds `linux-x64` only. Add the `Full Build` label to build every target. Pushes to
+the default branch always build every target.
