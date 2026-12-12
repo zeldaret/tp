@@ -25,7 +25,7 @@ export function MenuColumn() {
     <box className="menuColumn" style={{ top: px(112), bottom: px(168) }}>
       <box className="menuColumnAnchor">
         <box className="menuColumnStack" style={{ transform: `translateX(${shift}px)`, opacity: moreOpen ? oppacity : 1 }}>
-          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelayMS} />}
+          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelayMS} width={width} height={px(176)} />}
           {first && first.key !== EMenuItem.Continue && (
             <MenuSlab
               entry={first}

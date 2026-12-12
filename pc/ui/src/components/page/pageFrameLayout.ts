@@ -40,7 +40,7 @@ function phoneFrame({ screen, px, safeArea }: TUiScale): TPageFrameLayout {
     footerPadBottom,
     gutterLeft,
     gutterRight,
-    titlePlate: { left: gutterLeft, top: headerHeight - Math.round(plateHeight / 2), width: px(320), height: plateHeight },
+    titlePlate: { left: gutterLeft, top: headerHeight - Math.round(plateHeight / 2), width: px(360), height: plateHeight },
     hintFont: px(22),
     versionFont: px(20),
     legendRight: gutterRight,

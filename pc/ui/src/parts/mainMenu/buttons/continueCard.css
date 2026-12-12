@@ -5,6 +5,19 @@
   justify-content: flex-start;
 }
 
+.continueCardBodyStacked {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.continueCardSlotStacked {
+  display: flex;
+  flex-direction: row;
+  align-self: stretch;
+  justify-content: center;
+}
+
 .continueCardHead {
   position: absolute;
   top: 0;
