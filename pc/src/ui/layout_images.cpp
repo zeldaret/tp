@@ -48,6 +48,8 @@ namespace cr::ui::layoutImages {
             Color black;
             Color white;
             const gameTextures::Image *texture = nullptr;
+            u8 wrapS = GX_CLAMP;
+            u8 wrapT = GX_CLAMP;
         };
 
         struct Canvas {
@@ -106,19 +108,35 @@ namespace cr::ui::layoutImages {
             return {from.x + (to.x - from.x) * amount, from.y + (to.y - from.y) * amount};
         }
 
-        Color texel(const gameTextures::Image &image, int x, int y) {
-            const size_t index = (static_cast<size_t>(std::clamp(y, 0, image.height - 1)) * image.width +
-                                  std::clamp(x, 0, image.width - 1)) * 4;
+        int wrapIndex(int index, int size, u8 mode) {
+            if (mode == GX_REPEAT) {
+                const int wrapped = index % size;
+                return wrapped < 0 ? wrapped + size : wrapped;
+            }
+            if (mode == GX_MIRROR) {
+                const int period = size * 2;
+                int wrapped = index % period;
+                if (wrapped < 0)
+                    wrapped += period;
+                return wrapped < size ? wrapped : period - 1 - wrapped;
+            }
+            return std::clamp(index, 0, size - 1);
+        }
+
+        Color texel(const Piece &piece, int x, int y) {
+            const gameTextures::Image &image = *piece.texture;
+            const size_t index = (static_cast<size_t>(wrapIndex(y, image.height, piece.wrapT)) * image.width +
+                                  wrapIndex(x, image.width, piece.wrapS)) * 4;
             return toColor(GXColor{image.rgba[index], image.rgba[index + 1], image.rgba[index + 2], image.rgba[index + 3]});
         }
 
-        Color sample(const gameTextures::Image &image, Point uv) {
-            const float x = uv.x * image.width - 0.5f;
-            const float y = uv.y * image.height - 0.5f;
+        Color sample(const Piece &piece, Point uv) {
+            const float x = uv.x * piece.texture->width - 0.5f;
+            const float y = uv.y * piece.texture->height - 0.5f;
             const int left = static_cast<int>(std::floor(x));
             const int top = static_cast<int>(std::floor(y));
-            const Color upper = mix(texel(image, left, top), texel(image, left + 1, top), x - left);
-            const Color lower = mix(texel(image, left, top + 1), texel(image, left + 1, top + 1), x - left);
+            const Color upper = mix(texel(piece, left, top), texel(piece, left + 1, top), x - left);
+            const Color lower = mix(texel(piece, left, top + 1), texel(piece, left + 1, top + 1), x - left);
             return mix(upper, lower, y - top);
         }
 
@@ -148,6 +166,9 @@ namespace cr::ui::layoutImages {
             piece.black = toColor(picture.getBlack());
             piece.white = toColor(picture.getWhite());
             piece.texture = texture;
+            const ResTIMG *info = picture.getTexture(0)->getTexInfo();
+            piece.wrapS = info->wrapS;
+            piece.wrapT = info->wrapT;
 
             const JGeometry::TVec2<s16> *texCoords = PictureFields::texCoords(picture);
             for (int corner = 0; corner < 4; corner++)
@@ -220,7 +241,7 @@ namespace cr::ui::layoutImages {
                 const float down = ((pixelY + 0.5f) / kScale + canvas.top - piece.top) / piece.height;
                 for (int pixelX = startX; pixelX < endX; pixelX++) {
                     const float across = ((pixelX + 0.5f) / kScale + canvas.left - piece.left) / piece.width;
-                    const Color shade = sample(*piece.texture, texCoordAt(piece, across, down));
+                    const Color shade = sample(piece, texCoordAt(piece, across, down));
                     blend(canvas.pixels[static_cast<size_t>(pixelY) * canvas.width + pixelX], tint(piece, shade));
                 }
             }
