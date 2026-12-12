@@ -12,6 +12,10 @@
   margin-right: 4px;
 }
 
+.mapStepperLabelGrow {
+  flex: 1 1 auto;
+}
+
 .mapStepperButton {
   display: flex;
   align-items: center;
@@ -39,4 +43,17 @@
   font-weight: 600;
   color: #fbf3dc;
   text-align: center;
+}
+
+.mapStepperVertical {
+  flex-direction: column;
+  gap: 0;
+}
+
+.mapStepperReadout {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }

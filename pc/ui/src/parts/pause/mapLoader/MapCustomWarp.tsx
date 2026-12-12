@@ -1,5 +1,4 @@
 import type { TMapLoaderLayout } from "@/types/mapLoader";
-import { useUiScale } from "@/hooks";
 import { FrameButton } from "@/components/buttons/FrameButton";
 import { useMapLoader } from "@/hooks/mapLoader/useMapLoader";
 import { MapStepper } from "./MapStepper";
@@ -11,19 +10,23 @@ export interface IMapCustomWarpProps {
 }
 
 export function MapCustomWarp({ layout }: IMapCustomWarpProps) {
-  const { px } = useUiScale();
   const { stages, rooms } = useMapLoader();
+  const infoClass = layout.stepperVertical ? "mapFooterInfo mapFooterSteppers" : layout.stacked ? "mapFooterInfo mapFooterInfoStacked" : "mapFooterInfo";
 
   return (
-    <box className="mapFooter" style={layout.footer}>
-      <box className="mapFooterInfo" style={{ gap: px(28) }}>
+    <box className={layout.stacked ? "mapFooter mapFooterStacked" : "mapFooter"} style={layout.footer}>
+      <box className={infoClass} style={{ gap: layout.stepperGap }}>
         {customWarpFields.map(({ field, label }) => (
           <MapStepper
             key={field}
             label={label}
             value={rooms.target[field]}
-            size={px(30)}
-            font={Math.round(layout.font * 0.9)}
+            width={layout.stepperWidth}
+            height={layout.stepperHeight}
+            font={layout.stepperFont}
+            stretch={layout.stacked}
+            vertical={layout.stepperVertical}
+            labelHeight={layout.stepperLabelHeight}
             onStep={(delta) => rooms.step(field, delta)}
           />
         ))}

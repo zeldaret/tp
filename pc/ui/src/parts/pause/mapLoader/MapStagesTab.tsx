@@ -15,13 +15,13 @@ export interface IMapStagesTabProps {
 export function MapStagesTab({ layout }: IMapStagesTabProps) {
   const ui = useUiScale();
   const { stages, rooms } = useMapLoader();
-  const columns = mapStagesLayout(ui, layout.body, layout.headerHeight);
+  const columns = mapStagesLayout(ui, layout);
   const { rowHeight, headerHeight, font } = layout;
   const headerFont = Math.round(font * 0.78);
 
   return (
     <>
-      <MapSearch box={columns.search} value={stages.query} placeholder={`Search ${stages.count} stages...`} onChange={stages.setQuery} />
+      <MapSearch box={columns.search} value={stages.query} placeholder={`Search ${stages.count} stages...`} font={layout.searchFont} onChange={stages.setQuery} />
       <List box={columns.stages} gap={0}>
         {(rowWidth) =>
           stages.groups.map((group) => [
@@ -32,6 +32,7 @@ export function MapStagesTab({ layout }: IMapStagesTabProps) {
                 width={rowWidth}
                 height={rowHeight}
                 font={font}
+                detailFont={layout.detailFont}
                 label={stage.name}
                 detail={stage.id}
                 selected={stage.id === stages.selected?.id}
@@ -52,6 +53,7 @@ export function MapStagesTab({ layout }: IMapStagesTabProps) {
               width={rowWidth}
               height={rowHeight}
               font={font}
+              detailFont={layout.detailFont}
               label={room.name}
               detail={`R${room.roomNo}`}
               selected={room === rooms.selected}

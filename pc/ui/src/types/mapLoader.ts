@@ -118,8 +118,19 @@ export type TMapLoaderLayout = {
   rowHeight: number;
   headerHeight: number;
   font: number;
+  detailFont: number;
   buttonWidth: number;
   buttonHeight: number;
+  searchHeight: number;
+  searchFont: number;
+  searchShare: number;
+  stepperWidth: number;
+  stepperHeight: number;
+  stepperFont: number;
+  stepperGap: number;
+  stepperLabelHeight: number;
+  stepperVertical: boolean;
+  stacked: boolean;
 };
 
 export type TMapStagesLayout = {
