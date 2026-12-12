@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import { EFormFactor } from "@/types/engine";
+import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
-import { useUiScale } from "@/hooks";
+import { pressMenuKey, useUiScale } from "@/hooks";
 import { TitlePlate } from "@/components/panels/TitlePlate";
+import { pageFrameLayout } from "./pageFrameLayout";
 import { PageHint } from "./PageHint";
 import { PageLegend } from "./PageLegend";
 import "./pageFrame.css";
@@ -14,12 +17,14 @@ export interface IPageFrameProps {
 }
 
 export function PageFrame({ title, hint, legend, children }: IPageFrameProps) {
-  const { px } = useUiScale();
+  const ui = useUiScale();
+  const frame = pageFrameLayout(ui);
+  const back = ui.formFactor === EFormFactor.Phone ? () => pressMenuKey(EMenuKey.Back) : undefined;
 
   return (
     <box className="pageFrame">
       <box key={title} className="pageFrameTitle">
-        <TitlePlate box={{ left: px(96), top: px(79), width: px(400), height: px(66) }} title={title} />
+        <TitlePlate box={frame.titlePlate} title={title} onBack={back} />
       </box>
       <PageLegend entries={legend} />
       <box className="pageFrame pageFrameContent">{children}</box>

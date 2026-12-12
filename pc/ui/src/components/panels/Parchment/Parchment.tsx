@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EFormFactor } from "@/types/engine";
 import type { TBox } from "@/types/layout";
 import type { TParchmentScale } from "@/types/panels";
 import { useUiScale } from "@/hooks";
@@ -9,6 +10,7 @@ const swirlPath = "game/blo/letres/zelda_letter_window_base";
 const swirlWidth = 150;
 const swirlHeight = 60;
 const swirlInset = 16;
+const phoneSwirlScale = 0.6;
 
 export interface IParchmentProps {
   box: TBox;
@@ -18,14 +20,16 @@ export interface IParchmentProps {
 }
 
 export function Parchment({ box, title, fadeKey, children }: IParchmentProps) {
-  const { px } = useUiScale();
-  const padX = px(64);
-  const padY = px(84);
-  const titleFont = px(28);
-  const titleHeight = Math.round(titleFont * 1.9);
+  const { px, formFactor } = useUiScale();
+  const phone = formFactor === EFormFactor.Phone;
+  const swirlScale = phone ? phoneSwirlScale : 1;
+  const padX = px(phone ? 32 : 64);
+  const padY = px(phone ? 40 : 84);
+  const titleFont = px(phone ? 26 : 28);
+  const titleHeight = Math.round(titleFont * (phone ? 1.6 : 1.9));
   const radius = Math.max(2, px(6));
-  const swirl = { width: px(swirlWidth), height: px(swirlHeight) };
-  const inset = px(swirlInset);
+  const swirl = { width: px(swirlWidth * swirlScale), height: px(swirlHeight * swirlScale) };
+  const inset = px(swirlInset * swirlScale);
   const edge = px(10);
   const scale: TParchmentScale = {
     width: box.width - padX * 2,

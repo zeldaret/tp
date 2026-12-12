@@ -1,3 +1,4 @@
+import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
 import type { TBox } from "@/types/layout";
 import { useUiScale } from "@/hooks";
@@ -16,20 +17,23 @@ export interface ITabBarProps {
 }
 
 export function TabBar({ box, font, labels, selectedIndex, focused, onSelect }: ITabBarProps) {
-  const { scale, px } = useUiScale();
+  const { scale, px, formFactor } = useUiScale();
+  const showGlyphs = formFactor !== EFormFactor.Phone;
   const gap = px(8);
   const glyphSize = Math.round(Math.min(box.height * 0.62, px(34)));
   const glyphBox = Math.round(glyphSize * 1.8);
   const count = Math.max(1, labels.length);
-  const tabsWidth = box.width - glyphBox * 2 - gap * 2;
+  const tabsWidth = showGlyphs ? box.width - glyphBox * 2 - gap * 2 : box.width;
   const tabWidth = Math.floor((tabsWidth - gap * (count - 1)) / count);
   const frameScale = scale * 0.6;
 
   return (
     <box className="tabBar" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
-      <box className="tabBarGlyph" style={{ width: glyphBox, marginRight: gap }}>
-        <PromptGlyph action={EMenuKey.Prev} size={glyphSize} />
-      </box>
+      {showGlyphs && (
+        <box className="tabBarGlyph" style={{ width: glyphBox, marginRight: gap }}>
+          <PromptGlyph action={EMenuKey.Prev} size={glyphSize} />
+        </box>
+      )}
       {labels.map((label, tabIndex) => {
         const selected = tabIndex === selectedIndex;
 
@@ -48,9 +52,11 @@ export function TabBar({ box, font, labels, selectedIndex, focused, onSelect }: 
           </box>
         );
       })}
-      <box className="tabBarGlyph" style={{ width: glyphBox, marginLeft: gap }}>
-        <PromptGlyph action={EMenuKey.Next} size={glyphSize} />
-      </box>
+      {showGlyphs && (
+        <box className="tabBarGlyph" style={{ width: glyphBox, marginLeft: gap }}>
+          <PromptGlyph action={EMenuKey.Next} size={glyphSize} />
+        </box>
+      )}
     </box>
   );
 }

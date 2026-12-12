@@ -6,6 +6,7 @@ export * from "./input/useMenuKeys";
 export * from "./system/useUiScale";
 export * from "./system/useGameVersion";
 export * from "./system/useViewport";
+export * from "./system/useSafeArea";
 export * from "./timing/useReadyAfter";
 export * from "./timing/useTimeout";
 export * from "./timing/useWarmFrame";

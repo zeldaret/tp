@@ -9,8 +9,23 @@ export type TViewport = {
   height: number;
 };
 
+export enum EFormFactor {
+  Desktop = "desktop",
+  Phone = "phone",
+}
+
+export type TSafeArea = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
 export type TUiScale = {
   screen: TViewport;
   scale: number;
   px: (basePixels: number) => number;
+  formFactor: EFormFactor;
+  frame: TViewport;
+  safeArea: TSafeArea;
 };
