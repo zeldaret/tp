@@ -1,4 +1,4 @@
-import { EMenuKey } from "@/types/input";
+import { EInputMethod, EMenuKey } from "@/types/input";
 import type { TPressStartLayout } from "@/types/pressStart";
 import { useGameVersion, useInputMethod, useUiScale } from "@/hooks";
 import { ButtonGlyph } from "@/components/buttons/ButtonGlyph";
@@ -16,8 +16,9 @@ export interface ITitleFooterProps {
 export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProps) {
   const version = useGameVersion();
   const method = useInputMethod();
-  const { screen, px } = useUiScale();
+  const { screen } = useUiScale();
   const confirm = promptGlyph(method, EMenuKey.Confirm);
+  const tapToStart = layout.touchPrompt && method === EInputMethod.Keyboard;
 
   const { promptFont, cornerFont } = layout;
   const spacing = promptFont * 0.5;
@@ -33,19 +34,27 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
             className={leaving ? "titleFooterPrompt titleFooterPromptFlash" : "titleFooterPrompt titleFooterPromptPulse"}
             style={{ paddingLeft: spacing }}
           >
-            <text className="titleFooterPromptText" style={prompt}>
-              PRESS
-            </text>
-            <box style={{ marginLeft: glyphGap, marginRight: glyphGap + spacing }}>
-              <ButtonGlyph kind={confirm.kind} text={confirm.text} size={px(28)} />
-            </box>
-            <text className="titleFooterPromptText" style={prompt}>
-              TO START
-            </text>
+            {tapToStart ? (
+              <text className="titleFooterPromptText" style={prompt}>
+                TAP TO START
+              </text>
+            ) : (
+              <>
+                <text className="titleFooterPromptText" style={prompt}>
+                  PRESS
+                </text>
+                <box style={{ marginLeft: glyphGap, marginRight: glyphGap + spacing }}>
+                  <ButtonGlyph kind={confirm.kind} text={confirm.text} size={layout.promptGlyph} />
+                </box>
+                <text className="titleFooterPromptText" style={prompt}>
+                  TO START
+                </text>
+              </>
+            )}
           </box>
         </box>
       )}
-      <box className="titleFooterCorner" style={{ left: layout.cornerInset, bottom: layout.cornerBottom }}>
+      <box className="titleFooterCorner" style={{ left: layout.cornerLeft, bottom: layout.cornerBottom }}>
         {/*<text className="titleFooterSmall" style={{ fontSize: cornerFont, marginRight: Math.round(cornerFont * 0.6) }}>*/}
           {/*{""}*/}
         {/*</text>*/}
@@ -53,7 +62,7 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
           <Wordmark className="titleFooterWordmark" animate={false} />
         </box>
       </box>
-      <box className="titleFooterCorner" style={{ right: layout.cornerInset, bottom: layout.cornerBottom }}>
+      <box className="titleFooterCorner" style={{ right: layout.cornerRight, bottom: layout.cornerBottom }}>
         <text className="titleFooterSmall" style={{ fontSize: cornerFont }}>
           {version}
         </text>

@@ -23,11 +23,11 @@ function baseClassName(leaving: boolean, fromMenu: boolean): string {
 export function PressStart() {
   const router = useRouter();
   const { leaving, entering } = router;
-  const { screen, scale } = useUiScale();
+  const ui = useUiScale();
   const sound = useUiSound();
   const ready = useReadyAfter(inputDelayMS);
   const [fromMenu] = useState(entering);
-  const layout = pressStartLayout(screen, scale);
+  const layout = pressStartLayout(ui);
   const listening = ready && !leaving && !entering;
 
   useMusic(ETrack.Rain);
@@ -49,7 +49,7 @@ export function PressStart() {
       }}
     >
       <box className={baseClassName(leaving, fromMenu)}>
-        <Backdrop screen={screen} bright />
+        <Backdrop screen={ui.screen} bright />
       </box>
       <box className={leaving ? "pressStartLayer pressStartParticlesOut" : "pressStartLayer pressStartParticlesIn"}>
         <TitleParticles />
