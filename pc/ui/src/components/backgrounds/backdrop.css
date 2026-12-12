@@ -14,17 +14,12 @@
   width: 100%;
   height: 100%;
   display: flex;
+  overflow: hidden;
   pointer-events: none;
 }
 
 .backdropMottle {
   position: absolute;
-}
-
-.backdropRing {
-  position: absolute;
-  border-style: solid;
-  border-color: rgba(230, 214, 168, 0.045);
 }
 
 .backdropVignette {
