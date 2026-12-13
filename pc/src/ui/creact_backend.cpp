@@ -62,10 +62,10 @@ namespace cr::ui {
             if (!window || !SDL_GetWindowSafeArea(window, &safe) || safe.w <= 0 || safe.h <= 0)
                 return {};
             return {
-                    static_cast<float>(safe.y) * density,
-                    static_cast<float>(logicalW - safe.x - safe.w) * density,
-                    static_cast<float>(logicalH - safe.y - safe.h) * density,
-                    static_cast<float>(safe.x) * density,
+                    .top = static_cast<float>(safe.y) * density,
+                    .right = static_cast<float>(logicalW - safe.x - safe.w) * density,
+                    .bottom = static_cast<float>(logicalH - safe.y - safe.h) * density,
+                    .left = static_cast<float>(safe.x) * density,
             };
         }
 #endif
