@@ -670,7 +670,7 @@ void daE_PZ_c::executeOpeningDemo() {
                 break;
             }
 
-            if (mpModelMorf->checkFrame(36.0f)) {
+            if (passedThisTick(mpModelMorf->getFrame(), 36.0f)) {
                 ((daE_PZ_c*)parent)->mMoveMode = 20;
                 dComIfGp_particle_set(0x889D, &parent->current.pos, &shape_angle, NULL);
 
