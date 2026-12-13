@@ -45,12 +45,20 @@ namespace cr::audio {
         constexpr double resyncSeconds = 0.25;
         constexpr double minTickScale = 0.5;
         constexpr int stallTicks = 30;
+        constexpr double seekThresholdSeconds = 0.3;
+        constexpr uint64_t seekIntervalMS = 400;
+        constexpr uint64_t turboGraceMS = 500;
+        constexpr uint64_t nsPerMS = 1000000;
 
         struct Playback {
             const DemoSync *sync;
             uint32_t demoFrame;
             uint32_t token;
+            uint32_t sampleRate;
+            uint32_t totalSamples;
             uint64_t playedSamples;
+            double rawSeconds;
+            double streamEndSeconds;
             double streamSeconds;
         };
 
@@ -69,6 +77,15 @@ namespace cr::audio {
         };
 
         StreamClock streamClock;
+
+        struct TurboWatch {
+            bool held = false;
+            uint64_t lastHeldNs = 0;
+        };
+
+        TurboWatch turboWatch;
+
+        uint64_t lastSeekNs = 0;
 
         uint64_t steadyNs() {
             return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -145,14 +162,31 @@ namespace cr::audio {
             return from.streamSeconds + (demoFrame - from.demoFrame) * secondsPerFrameAt(keyframes, demoFrame);
         }
 
-        bool readPlayback(Playback &rPlayback) {
-            if (cr::game::IsWii()) {
-                return false;
-            }
-
+        bool turboHeld() {
             rainfall::InputSnapshot input;
             rainfall::input::hooksGetSnapshot(&input);
-            if (input.turbo || dDemo_c::getMode() != 1) {
+            return input.turbo;
+        }
+
+        bool updateTurboWatch() {
+            const bool held = turboHeld();
+            const bool released = turboWatch.held && !held;
+            turboWatch.held = held;
+            if (held) {
+                turboWatch.lastHeldNs = steadyNs();
+            }
+            return released;
+        }
+
+        bool turboInvolved() {
+            if (turboHeld()) {
+                return true;
+            }
+            return turboWatch.lastHeldNs != 0 && steadyNs() - turboWatch.lastHeldNs < turboGraceMS * nsPerMS;
+        }
+
+        bool readStream(Playback &rPlayback) {
+            if (cr::game::IsWii() || dDemo_c::getMode() != 1) {
                 return false;
             }
 
@@ -167,18 +201,66 @@ namespace cr::audio {
             }
 
             const uint32_t demoFrame = dDemo_c::getFrameNoMsg();
-            if (demoFrame < sync->keyframes.front().demoFrame || demoFrame >= sync->keyframes.back().demoFrame) {
+            if (demoFrame < sync->keyframes.front().demoFrame) {
                 return false;
             }
 
+            const double sampleRate = static_cast<double>(position.sampleRate);
             rPlayback.sync = sync;
             rPlayback.demoFrame = demoFrame;
             rPlayback.token = position.token;
+            rPlayback.sampleRate = position.sampleRate;
+            rPlayback.totalSamples = position.totalSamples;
             rPlayback.playedSamples = position.playedSamples;
-            const double rawSeconds = static_cast<double>(position.playedSamples) / static_cast<double>(position.
-                                          sampleRate);
-            rPlayback.streamSeconds = smoothedStreamSeconds(position.token, rawSeconds);
+            rPlayback.rawSeconds = static_cast<double>(position.playedSamples) / sampleRate;
+            rPlayback.streamEndSeconds = position.totalSamples != 0
+                                             ? static_cast<double>(position.totalSamples) / sampleRate
+                                             : sync->keyframes.back().streamSeconds;
+            rPlayback.streamSeconds = rPlayback.rawSeconds;
             return true;
+        }
+
+        bool readPlayback(Playback &rPlayback) {
+            if (turboInvolved() || !readStream(rPlayback)) {
+                return false;
+            }
+
+            if (streamSecondsAt(rPlayback.sync->keyframes, rPlayback.demoFrame) >= rPlayback.streamEndSeconds) {
+                return false;
+            }
+
+            rPlayback.streamSeconds = smoothedStreamSeconds(rPlayback.token, rPlayback.rawSeconds);
+            return true;
+        }
+
+        void seekStreamToPicture(bool force) {
+            Playback playback;
+            if (!readStream(playback)) {
+                return;
+            }
+
+            const double pictureSeconds = streamSecondsAt(playback.sync->keyframes, playback.demoFrame);
+            const bool pastStreamEnd = pictureSeconds >= playback.streamEndSeconds;
+            const double targetSeconds = std::min(pictureSeconds, playback.streamEndSeconds);
+            if (std::abs(targetSeconds - playback.rawSeconds) < seekThresholdSeconds) {
+                return;
+            }
+
+            const uint64_t nowNs = steadyNs();
+            if (!force && !pastStreamEnd && nowNs - lastSeekNs < seekIntervalMS * nsPerMS) {
+                return;
+            }
+
+            uint64_t targetSample = static_cast<uint64_t>(targetSeconds * static_cast<double>(playback.sampleRate));
+            if (playback.totalSamples != 0 && targetSample >= playback.totalSamples) {
+                targetSample = playback.totalSamples - 1;
+            }
+
+            if (PC_SeekAST(playback.token, targetSample)) {
+                lastSeekNs = nowNs;
+                streamClock = {};
+                stallWatch = {};
+            }
         }
 
         bool updateStall(const Playback &playback) {
@@ -193,6 +275,14 @@ namespace cr::audio {
     }
 
     bool shouldHoldDemoFrame() {
+        const bool turboReleased = updateTurboWatch();
+        if (turboInvolved()) {
+            seekStreamToPicture(turboReleased);
+            stallWatch = {};
+            streamClock = {};
+            return false;
+        }
+
         Playback playback;
         if (!readPlayback(playback)) {
             stallWatch = {};
