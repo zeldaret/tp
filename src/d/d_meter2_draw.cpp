@@ -24,6 +24,7 @@
 #include <cstring>
 
 #if PLATFORM_PC
+#include "cr/core/render/render.hpp"
 #include "cr/core/render/viewport.hpp"
 #include "cr/interp/interp.hpp"
 #endif
@@ -670,11 +671,11 @@ void dMeter2Draw_c::draw() {
 
     for (int i = 0; i < 2; i++) {
 #if PLATFORM_PC
-        cr::render::viewport::beginFrame(mpKanteraMeter[i]->getScreen(), false, false, false);
-        cr::render::viewport::end();
-#else
-        mpKanteraMeter[i]->drawSelf();
+        if (cr::render::isMenuScale() && mDoGph_gInf_c::isWide()) {
+            continue;
+        }
 #endif
+        mpKanteraMeter[i]->drawSelf();
     }
 
     if (!dComIfGp_isPauseFlag() && mpButtonParent->getAlphaRate() != 0.0f) {
