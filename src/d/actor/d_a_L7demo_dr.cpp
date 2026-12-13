@@ -186,11 +186,7 @@ void daDr_c::bridge_destroy() {
 
         field_0x654++;
     } else if (field_0x654 != -1) {
-        if (mpModelMorf->getFrame() < 156.0f) {
-            mDemoCamCenter.set(field_0x618.x, field_0x618.y, field_0x618.z);
-            mDemoCamEye.set(-4600.0f + hREG_F(4), 80.0f + hREG_F(5), -12450.0f + hREG_F(6));
-            camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
-        } else if (mpModelMorf->checkFrame(156.0f)) {
+        if (mpModelMorf->checkFrame(156.0f)) {
             cXyz sp5C;
             daObjLv7Brg_c* brg = (daObjLv7Brg_c*)fopAcM_SearchByName(fpcNm_Obj_Lv7Bridge_e);
             if (brg != NULL) {
@@ -205,6 +201,10 @@ void daDr_c::bridge_destroy() {
             player->setPlayerPosAndAngle(&sp5C, -0x4000, 0);
             player->changeDemoMoveAngle(-0x4000);
             player->changeDemoMode(4, 0, 0, 0);
+        } else if (mpModelMorf->getFrame() < 156.0f) {
+            mDemoCamCenter.set(field_0x618.x, field_0x618.y, field_0x618.z);
+            mDemoCamEye.set(-4600.0f + hREG_F(4), 80.0f + hREG_F(5), -12450.0f + hREG_F(6));
+            camera->mCamera.Set(mDemoCamCenter, mDemoCamEye);
         } else if (mpModelMorf->getFrame() >= 210.0f) {
             mpModelMorf->setPlaySpeed(0.0f);
 
