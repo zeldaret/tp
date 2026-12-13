@@ -30,6 +30,7 @@ namespace cr::interp::detail {
 
 constexpr uint32_t kInvalidTick = 0xFFFFFFFFu;
 constexpr float kModelJumpDistSq = 1000.0f * 1000.0f;
+constexpr float kModelMinQuatDot = 0.5f;
 constexpr float kCameraJumpDist = 1000.0f;
 constexpr float kCameraMinQuatDot = 0.92f;
 constexpr float kCameraJumpFovy = 15.0f;

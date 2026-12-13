@@ -66,7 +66,10 @@ namespace {
                     rEntry.jump = true;
                     break;
                 }
-
+                if (rEntry.prev[i].rigid && rEntry.cur[i].rigid && std::fabs(quatDot(rEntry.prev[i].q, rEntry.cur[i].q)) < kModelMinQuatDot) {
+                    rEntry.jump = true;
+                    break;
+                }
             }
         }
     }
