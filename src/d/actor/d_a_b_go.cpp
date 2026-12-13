@@ -96,7 +96,7 @@ static void h_attack(b_go_class* i_this) {
         break;
     case 1:
         if (anm_frame >= 25 && anm_frame <= 33) {
-            if (i_this->mpMorf->checkFrame(25.0f)) {
+            if (passedThisTick(i_this->mpMorf->getFrame(), 25.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_CM_KAZAKIRI_S, 0, -1);
                 i_this->unk_0x660 = 1;
             } else {

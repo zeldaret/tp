@@ -1835,7 +1835,7 @@ static void e_wb_b_ikki(e_wb_class* i_this) {
         }
 
         if (frame >= 112) {
-            if (i_this->anm_p->checkFrame(112.0f)) {
+            if (passedThisTick(i_this->anm_p->getFrame(), 112.0f)) {
                 i_this->status_flag |= (u16)0x10;
                 i_this->sound.startCreatureSound(Z2SE_EN_WB_KICK_GROUND, 0, -1);
                 i_this->sound.startCreatureVoice(Z2SE_EN_RDB_V_HOICK, -1);

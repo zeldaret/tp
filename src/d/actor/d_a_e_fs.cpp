@@ -300,7 +300,7 @@ static void e_fs_attack(e_fs_class* i_this) {
         }
 
         if (frame >= 31 && frame < 36) {
-            if (i_this->mpMorf->checkFrame(31.0f)) {
+            if (passedThisTick(i_this->mpMorf->getFrame(), 31.0f)) {
                 i_this->field_0x692 = 1;
                 i_this->mCreatureSound.startCreatureSound(Z2SE_EN_FS_ATTACK, 0, -1);
             } else {

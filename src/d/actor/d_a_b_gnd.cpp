@@ -1613,7 +1613,7 @@ static BOOL b_gnd_g_attack(b_gnd_class* i_this) {
         if (anm_frame >= 5) {
             speed_target = 60.0f;
             speed_step = 30.0f;
-            if (i_this->mpModelMorf->checkFrame(5.0f)) {
+            if (passedThisTick(i_this->mpModelMorf->getFrame(), 5.0f)) {
                 a_this->speed.y = 20.0f;
             }
         }
@@ -2006,7 +2006,7 @@ static void b_gnd_g_down(b_gnd_class* i_this) {
         if (anm_frame >= 16) {
             cLib_addCalc0(&a_this->speedF, 1.0f, 3.0f);
 
-            if (i_this->mpModelMorf->checkFrame(16.0f)) {
+            if (passedThisTick(i_this->mpModelMorf->getFrame(), 16.0f)) {
                 cXyz eff_pos;
                 MTXCopy(i_this->mpModelMorf->getModel()->getAnmMtx(1), mDoMtx_stack_c::get());
                 mDoMtx_stack_c::multVecZero(&eff_pos);

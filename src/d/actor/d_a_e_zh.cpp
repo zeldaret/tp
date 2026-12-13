@@ -1060,7 +1060,7 @@ void daE_ZH_c::executeOpenStart() {
                 break;
             }
 
-            if (mpModelMorf->checkFrame(84.0f)) {
+            if (passedThisTick(mpModelMorf->getFrame(), 84.0f)) {
                 dCam_getBody()->StartBlure(50, this, 0.8f, 1.2f);
             }
 

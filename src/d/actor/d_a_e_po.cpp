@@ -542,7 +542,7 @@ static void e_po_attack(e_po_class* i_this) {
             temp_float = 15.0f;
         }
         if (frame >= 23 && frame <= 33) {
-            if (i_this->mpMorf->checkFrame(23.0f)) {
+            if (passedThisTick(i_this->mpMorf->getFrame(), 23.0f)) {
                 i_this->field_0xA68 = 2;
                 i_this->mSound1.startCreatureSound(Z2SE_EN_PO_ATTACK, 0, -1);
             } else {

@@ -756,7 +756,7 @@ static void e_fm_n_fight(e_fm_class* i_this) {
                 i_this->field_0x2399 = 2;
             }
 
-            if (i_this->mpFmModelMorf->checkFrame(30)) {
+            if (passedThisTick(i_this->mpFmModelMorf->getFrame(), 30.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_FM_BUN, 0, -1);
                 i_this->mSound.startCreatureVoice(Z2SE_EN_FM_V_UDEHURI, -1);
             }
@@ -2025,7 +2025,7 @@ static s8 e_fm_start(e_fm_class* i_this) {
             i_this->field_0x1829 = 1;
             i_this->field_0x1828 = 1;
 
-            if (i_this->mpFmModelMorf->checkFrame(576)) {
+            if (passedThisTick(i_this->mpFmModelMorf->getFrame(), 576.0f)) {
                 carry_off(i_this, 1);
                 var_r26 = 2;
                 dComIfGp_getVibration().StartShock(VIBMODE_S_POWER3, 1, cXyz(0.0f, 1.0f, 0.0f));
@@ -2036,7 +2036,7 @@ static s8 e_fm_start(e_fm_class* i_this) {
             i_this->field_0x1829 = 1;
             i_this->field_0x1828 = 0;
 
-            if (i_this->mpFmModelMorf->checkFrame(651)) {
+            if (passedThisTick(i_this->mpFmModelMorf->getFrame(), 651.0f)) {
                 carry_off(i_this, 0);
                 var_r26 = 1;
                 dComIfGp_getVibration().StartShock(VIBMODE_S_POWER3, 1, cXyz(0.0f, 1.0f, 0.0f));

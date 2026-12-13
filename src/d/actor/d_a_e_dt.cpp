@@ -1403,7 +1403,7 @@ void daE_DT_c::executeBombDamage() {
             setSmallWaterEffect();
         }
         if (mpMorf->getFrame() >= 150.0f) {
-            if (mpMorf->checkFrame(150.0f)) {
+            if (passedThisTick(mpMorf->getFrame(), 150.0f)) {
                 Z2GetAudioMgr()->changeSubBgmStatus(3);
             }
             mTimer = l_HIO.mStunTimer;

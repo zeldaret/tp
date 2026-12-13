@@ -389,7 +389,7 @@ static void e_bs_attack(e_bs_class* i_this) {
         
         if (anm_frame >= 13 && anm_frame <= 20) {
             i_this->is_wep_attack = TRUE;
-            if (i_this->modelMorf->checkFrame(13.0f)) {
+            if (passedThisTick(i_this->modelMorf->getFrame(), 13.0f)) {
                 i_this->sound.startCreatureSound(Z2SE_EN_BS_ATTACK_SPEAR, 0, -1);
             }
         }

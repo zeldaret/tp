@@ -352,7 +352,7 @@ static void e_gb_attack_2(e_gb_class* i_this) {
                 attack_spd = 0.0f;
             } else if (frame >= 6.0f) {
                 attack_spd = JREG_F(17) + 50.0f;
-                if (i_this->anmP->checkFrame(6.0f)) {
+                if (passedThisTick(i_this->anmP->getFrame(), 6.0f)) {
                     actor->speed.y = JREG_F(15) + 50.0f + (JREG_F(12) + 10.0f) * (1.0f - DELTA_TIME) * 0.5f;
                 }
 

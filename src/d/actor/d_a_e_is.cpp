@@ -237,7 +237,7 @@ static void e_is_attack(e_is_class* a_this) {
         break;
     case 1:
         if (anm_frame >= 25 && anm_frame <= 33) {
-            if (a_this->model_morf->checkFrame(25.0f)) {
+            if (passedThisTick(a_this->model_morf->getFrame(), 25.0f)) {
                 a_this->sound.startCreatureSound(Z2SE_CM_KAZAKIRI_S, 0, -1);
                 a_this->field_0x688 = 1;
             } else {

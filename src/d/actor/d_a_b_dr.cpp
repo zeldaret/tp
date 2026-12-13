@@ -1488,7 +1488,7 @@ void daB_DR_c::executeTailHit() {
                 mMoveMode = 10;
             }
         } else {
-            if (mpModelMorf->checkFrame(28)) {
+            if (passedThisTick(mpModelMorf->getFrame(), 28.0f)) {
                 dComIfGp_getVibration().StartShock(VIBMODE_S_POWER5, 0x4F, cXyz(0.0f, 1.0f, 0.0f));
             }
 

@@ -624,7 +624,7 @@ static void e_s1_fight(e_s1_class* i_this) {
         if (i_this->mIsSlowAttack == 0 && anm_frame >= 21 && anm_frame <= 30) {
             i_this->field_0x6b9 = 1;
 
-            if (i_this->mpMorf->checkFrame(21.0f)) {
+            if (passedThisTick(i_this->mpMorf->getFrame(), 21.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_NS_UDEHURI, 0, -1);
             }
 
@@ -634,7 +634,7 @@ static void e_s1_fight(e_s1_class* i_this) {
         } else if (i_this->mIsSlowAttack == 1 && anm_frame >= 25 && anm_frame <= 33) {
             i_this->field_0x6b9 = 1;
 
-            if (i_this->mpMorf->checkFrame(25.0f)) {
+            if (passedThisTick(i_this->mpMorf->getFrame(), 25.0f)) {
                 i_this->mSound.startCreatureSound(Z2SE_EN_NS_UDEHURI, 0, -1);
             }
         }

@@ -3483,7 +3483,7 @@ void daB_DS_c::executeBattle2Damage() {
         }
 
         if ((int)mpMorf->getFrame() >= 20) {
-            if (mpMorf->checkFrame(20.0f)) {
+            if (passedThisTick(mpMorf->getFrame(), 20.0f)) {
                 mSound.startCreatureSound(Z2SE_EN_DS_H_DOWN_UP, 0, -1);
             }
 
