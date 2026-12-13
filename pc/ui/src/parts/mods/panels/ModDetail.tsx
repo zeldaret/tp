@@ -18,15 +18,16 @@ export interface IModDetailProps {
   total: number;
   moving: boolean;
   canMove: boolean;
+  showHints?: boolean;
   onToggle: () => void;
   onToggleMove: () => void;
   onCancelMove: () => void;
   onOpenMenu: () => void;
 }
 
-export function ModDetail({ layout, mod, order, total, moving, canMove, onToggle, onToggleMove, onCancelMove, onOpenMenu }: IModDetailProps) {
+export function ModDetail({ layout, mod, order, total, moving, canMove, showHints = true, onToggle, onToggleMove, onCancelMove, onOpenMenu }: IModDetailProps) {
   const { px } = useUiScale();
-  const hints = layout.detail.height >= px(480);
+  const hints = showHints && layout.detail.height >= px(480);
   const showFolder = layout.detail.height >= px(520);
   const hasPanel = mod.hasPanel;
 

@@ -22,12 +22,14 @@ export interface IModSidebarProps {
   gameVersion: string;
   font: number;
   buttonHeight: number;
+  uninstallHeight: number;
+  showQr: boolean;
   qrSize: number;
   onInstall: () => void;
   onUninstall: () => void;
 }
 
-export function ModSidebar({ box, mod, status, installed, install, ready, gameVersion, font, buttonHeight, qrSize, onInstall, onUninstall }: IModSidebarProps) {
+export function ModSidebar({ box, mod, status, installed, install, ready, gameVersion, font, buttonHeight, uninstallHeight, showQr, qrSize, onInstall, onUninstall }: IModSidebarProps) {
   const { px } = useUiScale();
   const pad = px(20);
   const innerWidth = box.width - pad * 2;
@@ -66,7 +68,7 @@ export function ModSidebar({ box, mod, status, installed, install, ready, gameVe
       )}
       {canUninstall && (
         <box className="modSidebarButton" style={{ marginTop: px(10) }}>
-          <FrameButton width={innerWidth} height={Math.round(buttonHeight * 0.85)} font={small} label="Uninstall" danger selected={false} onPress={onUninstall} />
+          <FrameButton width={innerWidth} height={uninstallHeight} font={small} label="Uninstall" danger selected={false} onPress={onUninstall} />
         </box>
       )}
       {manual && (
@@ -109,9 +111,11 @@ export function ModSidebar({ box, mod, status, installed, install, ready, gameVe
           </text>
         </box>
       ))}
-      <box className="modSidebarQr" style={{ marginTop: px(16) }}>
-        <QrCode text={mod.pageUrl} size={qrSize} caption="Open this page on your phone" />
-      </box>
+      {showQr && (
+        <box className="modSidebarQr" style={{ marginTop: px(16) }}>
+          <QrCode text={mod.pageUrl} size={qrSize} caption="Open this page on your phone" />
+        </box>
+      )}
     </box>
   );
 }

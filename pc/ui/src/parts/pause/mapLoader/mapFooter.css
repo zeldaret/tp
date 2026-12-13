@@ -23,3 +23,23 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.mapFooterStacked {
+  flex-direction: column;
+  align-items: stretch;
+  border-top: none;
+}
+
+.mapFooterInfoStacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mapFooterLabelWrap {
+  white-space: normal;
+}
+
+.mapFooterSteppers {
+  flex-direction: row;
+  justify-content: space-between;
+}

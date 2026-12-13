@@ -1,4 +1,4 @@
-import type { TSetupProgress } from "@/types/setup";
+import type { TSetupLayout, TSetupProgress } from "@/types/setup";
 import { useUiScale } from "@/hooks";
 import { clamp } from "@/utils/math/clamp";
 import "./setupProgress.css";
@@ -6,9 +6,10 @@ import "./setupProgress.css";
 export interface ISetupProgressProps {
   width: number;
   progress: TSetupProgress;
+  layout: TSetupLayout;
 }
 
-export function SetupProgress({ width, progress }: ISetupProgressProps) {
+export function SetupProgress({ width, progress, layout }: ISetupProgressProps) {
   const { px } = useUiScale();
   const height = px(6);
   const marker = px(12);
@@ -18,11 +19,11 @@ export function SetupProgress({ width, progress }: ISetupProgressProps) {
   return (
     <box className="setupProgress" style={{ width }}>
       <box className="setupProgressRow" style={{ width, marginBottom: px(14) }}>
-        <text key={progress.label} className="setupProgressLabel" style={{ fontSize: px(19) }}>
+        <text key={progress.label} className="setupProgressLabel" style={{ fontSize: layout.progressFont }}>
           {progress.label}
         </text>
         {!busy && (
-          <text className="setupProgressPercent" style={{ fontSize: px(19) }}>
+          <text className="setupProgressPercent" style={{ fontSize: layout.progressFont }}>
             {`${Math.round((progress.value ?? 0) * 100)}%`}
           </text>
         )}

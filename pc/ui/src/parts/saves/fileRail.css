@@ -1,0 +1,52 @@
+.fileRailCard {
+  position: absolute;
+  display: flex;
+}
+
+.fileRailText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.fileRailName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #d9cfb2;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.fileRailNameOn {
+  color: #fbf3dc;
+}
+
+.fileRailDetail {
+  font-family: Inter-Bold;
+  color: #b6d97c;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.fileRailSwitcher {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+
+.fileRailArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fileRailCount {
+  font-family: Inter-Medium;
+  color: rgba(234, 225, 198, 0.62);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}

@@ -51,4 +51,12 @@
 
 .settingRowArrow {
   display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settingRowPillHit {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
 }

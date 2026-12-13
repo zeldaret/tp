@@ -12,12 +12,12 @@ export interface IPauseSlabProps {
   selected: boolean;
   delay: number;
   frameScale?: number;
-  showHint?: boolean;
+  hintFont?: number;
   onHover: () => void;
   onPress: () => void;
 }
 
-export function PauseSlab({ entry, box, font, selected, delay, frameScale, showHint = false, onHover, onPress }: IPauseSlabProps) {
+export function PauseSlab({ entry, box, font, selected, delay, frameScale, hintFont, onHover, onPress }: IPauseSlabProps) {
   const { px } = useUiScale();
   const danger = entry.danger === true;
 
@@ -38,8 +38,8 @@ export function PauseSlab({ entry, box, font, selected, delay, frameScale, showH
           <text className="pauseSlabLabel" style={{ fontSize: font, color: frameLabelColor(selected, danger) }}>
             {entry.label}
           </text>
-          {showHint && entry.hint && (
-            <text className="pauseSlabHint" style={{ fontSize: Math.round(font * 0.62), marginTop: px(6) }}>
+          {hintFont !== undefined && entry.hint && (
+            <text className="pauseSlabHint" style={{ fontSize: hintFont, marginTop: px(6) }}>
               {entry.hint}
             </text>
           )}

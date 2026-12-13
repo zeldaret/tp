@@ -5,12 +5,12 @@ import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
 import { EUpdatePhase } from "@/types/updates";
 import { useAppBridge } from "@/bridge/useAppBridge";
-import { useMusic, useTimeout, useWarmFrame } from "@/hooks";
+import { useMusic, useTimeout, useUiScale, useWarmFrame } from "@/hooks";
 import { useUpdater } from "@/hooks/updates/useUpdater";
 import { useRouter } from "@/router/routerContext";
 import { Wordmark } from "@/components/branding/Wordmark";
 import { WORDMARK_DURATION_MS } from "@/components/branding/wordmarkGeometry";
-import { studioByGap, studioByHeight, studioMarkHeight, studioMarkWidth } from "@/utils/branding/studioMark";
+import { studioMarkLayout } from "@/utils/branding/studioMark";
 import "./studioSplash.css";
 
 const HOLD_MS = 1400;
@@ -24,6 +24,7 @@ export function StudioSplash() {
   const updater = useUpdater();
   const arrived = router.from === ERoute.Setup;
   const warm = useWarmFrame();
+  const layout = studioMarkLayout(useUiScale());
   const [written, setWritten] = useState(arrived);
   const [leaving, setLeaving] = useState(false);
 
@@ -51,10 +52,13 @@ export function StudioSplash() {
   return (
     <box className="studioSplash" onClick={leave}>
       <box className={arrived ? "studioSplashContent" : "studioSplashContent studioSplashContentIn"}>
-        <text className={arrived ? "studioSplashBy studioSplashByIn" : "studioSplashBy"} style={{ lineHeight: `${studioByHeight}px` }}>
+        <text
+          className={arrived ? "studioSplashBy studioSplashByIn" : "studioSplashBy"}
+          style={{ fontSize: layout.byFont, letterSpacing: layout.bySpacing, lineHeight: `${layout.byHeight}px` }}
+        >
           A PRODUCTION BY
         </text>
-        <box style={{ width: studioMarkWidth, height: studioMarkHeight, marginTop: studioByGap }}>
+        <box style={{ width: layout.mark.width, height: layout.mark.height, marginTop: layout.byGap }}>
           <Wordmark className="studioSplashWordmark" animate={!arrived} onWritten={markWritten} />
         </box>
       </box>

@@ -18,6 +18,7 @@ namespace cr::freecam {
 
     void update(float dt);
 
+    void requestMenu();
     bool consumeMenuRequest();
 
     void apply(view_class &view);

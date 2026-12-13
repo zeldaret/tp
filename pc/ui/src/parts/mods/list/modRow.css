@@ -88,3 +88,19 @@
   color: rgba(234, 225, 198, 0.62);
   white-space: nowrap;
 }
+
+.modRowTextClip {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.modRowClip {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modRowFixed {
+  flex-shrink: 0;
+}

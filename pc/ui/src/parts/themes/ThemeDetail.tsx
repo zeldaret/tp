@@ -7,9 +7,10 @@ import { Parchment } from "@/components/panels/Parchment";
 export interface IThemeDetailProps {
   box: TBox;
   theme: TTheme;
+  showHints?: boolean;
 }
 
-export function ThemeDetail({ box, theme }: IThemeDetailProps) {
+export function ThemeDetail({ box, theme, showHints = true }: IThemeDetailProps) {
   const status = theme.active ? "Active" : theme.selected ? "Active after restart" : "Installed";
   const source = theme.builtIn ? "Built in" : theme.packed ? "Theme pack (.crt)" : "Theme folder";
 
@@ -25,7 +26,7 @@ export function ThemeDetail({ box, theme }: IThemeDetailProps) {
       <Parchment.Row label="SOURCE">{source}</Parchment.Row>
       <Parchment.Divider />
       <Parchment.Text>{theme.description}</Parchment.Text>
-      {!theme.active && (
+      {showHints && !theme.active && (
         <Parchment.Footer>
           <Parchment.Hint action={EMenuKey.Confirm} label="USE THEME" />
         </Parchment.Footer>

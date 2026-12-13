@@ -1,4 +1,5 @@
 import type { TViewport } from "@/types/engine";
+import { DamaskPattern } from "./DamaskPattern";
 import { ScreenshotBackdrop } from "./ScreenshotBackdrop";
 import "./backdrop.css";
 
@@ -11,8 +12,6 @@ const MOTTLES = [
   { x: 0.3, y: 0.86, w: 0.45, h: 0.4, a: 0.16 },
 ];
 
-const RINGS = [0.36, 0.52, 0.7, 0.9];
-
 export interface IBackdropProps {
   screen: TViewport;
   bright?: boolean;
@@ -20,12 +19,12 @@ export interface IBackdropProps {
 }
 
 export function Backdrop({ screen, bright = false, screenshots = false }: IBackdropProps) {
-  const base = Math.max(screen.width, screen.height);
   const haloWidth = screen.width * 1.1;
   const haloHeight = screen.height * 1.15;
 
   return (
     <box className="backdrop">
+      <DamaskPattern screen={screen} />
       {screenshots && <ScreenshotBackdrop screen={screen} />}
       {MOTTLES.map((mottle, i) => (
         <box
@@ -40,24 +39,6 @@ export function Backdrop({ screen, bright = false, screenshots = false }: IBackd
           }}
         />
       ))}
-      {RINGS.map((ring, i) => {
-        const size = Math.round(ring * base);
-
-        return (
-          <box
-            key={i}
-            className="backdropRing"
-            style={{
-              left: Math.round(screen.width / 2 - size / 2),
-              top: Math.round(screen.height / 2 - size / 2),
-              width: size,
-              height: size,
-              borderRadius: size,
-              borderWidth: Math.max(1, Math.round(base * 0.0012)),
-            }}
-          />
-        );
-      })}
       <box className="backdropVignette" />
       <box className={bright ? "backdropHalo backdropHaloBright" : "backdropHalo"}>
         <box

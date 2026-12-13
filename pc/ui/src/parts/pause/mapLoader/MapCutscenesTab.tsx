@@ -13,7 +13,7 @@ export interface IMapCutscenesTabProps {
 export function MapCutscenesTab({ layout }: IMapCutscenesTabProps) {
   const ui = useUiScale();
   const { cutscenes } = useMapLoader();
-  const areas = mapCutscenesLayout(ui, layout.body);
+  const areas = mapCutscenesLayout(ui, layout);
 
   return (
     <>
@@ -21,6 +21,7 @@ export function MapCutscenesTab({ layout }: IMapCutscenesTabProps) {
         box={areas.search}
         value={cutscenes.query}
         placeholder={`Search ${cutscenes.list.length} cutscenes...`}
+        font={layout.searchFont}
         onChange={cutscenes.setQuery}
       />
       <List box={areas.list} gap={0}>
@@ -31,6 +32,7 @@ export function MapCutscenesTab({ layout }: IMapCutscenesTabProps) {
               width={rowWidth}
               height={layout.rowHeight}
               font={layout.font}
+              detailFont={layout.detailFont}
               label={cutscene.label}
               detail={`${cutscene.stageName} / ${cutscene.roomName}`}
               selected={cutscene === cutscenes.selected}

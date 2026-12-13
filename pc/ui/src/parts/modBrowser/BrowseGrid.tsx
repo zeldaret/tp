@@ -1,3 +1,4 @@
+import { EFormFactor } from "@/types/engine";
 import { EBrowseZone, ELoad, ESearchItem } from "@/types/modBrowser";
 import type { TBrowseFilters, TBrowseFocus, TCatalogRow, TFilterOption, TModBrowserLayout, TModBrowserState } from "@/types/modBrowser";
 import { useUiScale } from "@/hooks";
@@ -7,8 +8,10 @@ import { BrowseHeader } from "./BrowseHeader";
 import { BrowsePager } from "./BrowsePager";
 import { BrowseToolbar } from "./BrowseToolbar";
 import { CategoryBar } from "./CategoryBar";
+import { CategoryRail } from "./CategoryRail";
 import { LabelPicker } from "./LabelPicker";
 import { ModGrid } from "./ModGrid";
+import { PhoneModGrid } from "./PhoneModGrid";
 
 export interface IBrowseGridProps {
   layout: TModBrowserLayout;
@@ -43,18 +46,20 @@ export function BrowseGrid({
   onPickerHover,
   onPress,
 }: IBrowseGridProps) {
-  const { px } = useUiScale();
+  const { formFactor } = useUiScale();
+  const phone = formFactor === EFormFactor.Phone;
+  const Grid = phone ? PhoneModGrid : ModGrid;
   const focusIn = (zone: EBrowseZone): number | null => (focus.zone === zone && pickerIndex === null ? focus.indexOf(zone) : null);
   const searchFocus = focusIn(EBrowseZone.Search);
 
   return (
     <>
-      <BrowseHeader layout={layout} total={state?.listing.total ?? 0} />
+      {layout.showHeader && <BrowseHeader layout={layout} total={state?.listing.total ?? 0} />}
       <BrowseField
         box={layout.code}
         font={layout.smallFont}
         value={codeText}
-        placeholder="Have a code? K7Q-2XP or a link"
+        placeholder={phone ? "Code or link" : "Have a code? K7Q-2XP or a link"}
         selected={searchFocus === ESearchItem.Code}
         editing={editing === ESearchItem.Code}
         onChange={onCodeText}
@@ -64,7 +69,7 @@ export function BrowseGrid({
       />
       <BrowseField
         box={layout.search}
-        font={px(20)}
+        font={layout.searchFont}
         value={filters.search.text}
         placeholder="Search mods, authors, labels"
         selected={searchFocus === ESearchItem.Search}
@@ -74,25 +79,39 @@ export function BrowseGrid({
         onHover={() => focus.focus(EBrowseZone.Search, ESearchItem.Search)}
         onEditEnd={onEditEnd}
       />
-      <CategoryBar
-        box={layout.categories}
-        font={layout.smallFont}
-        categories={categories}
-        selected={filters.category.selected}
-        focus={focusIn(EBrowseZone.Categories)}
-        onHover={(index) => focus.focus(EBrowseZone.Categories, index)}
-        onSelect={filters.category.select}
-      />
+      {phone ? (
+        <CategoryRail
+          box={layout.categories}
+          font={layout.smallFont}
+          rowHeight={layout.categoryHeight}
+          categories={categories}
+          selected={filters.category.selected}
+          focus={focusIn(EBrowseZone.Categories)}
+          onHover={(index) => focus.focus(EBrowseZone.Categories, index)}
+          onSelect={filters.category.select}
+        />
+      ) : (
+        <CategoryBar
+          box={layout.categories}
+          font={layout.smallFont}
+          categories={categories}
+          selected={filters.category.selected}
+          focus={focusIn(EBrowseZone.Categories)}
+          onHover={(index) => focus.focus(EBrowseZone.Categories, index)}
+          onSelect={filters.category.select}
+        />
+      )}
       <BrowseToolbar
         box={layout.toolbar}
         font={layout.smallFont}
+        showStatus={layout.showStatus}
         filters={filters}
         listing={state?.listing}
         focus={focusIn(EBrowseZone.Toolbar)}
         onHover={(item) => focus.focus(EBrowseZone.Toolbar, item)}
         onPress={(item) => onPress(EBrowseZone.Toolbar, item)}
       />
-      <ModGrid
+      <Grid
         layout={layout}
         rows={rows}
         message={catalogMessage(state)}
@@ -104,6 +123,8 @@ export function BrowseGrid({
       <BrowsePager
         box={layout.pager}
         font={layout.smallFont}
+        buttonWidth={layout.pagerButtonWidth}
+        gap={layout.pagerGap}
         listing={state?.listing}
         focus={focusIn(EBrowseZone.Pager)}
         onHover={(item) => focus.focus(EBrowseZone.Pager, item)}
@@ -113,6 +134,8 @@ export function BrowseGrid({
         <LabelPicker
           box={layout.grid}
           font={layout.smallFont}
+          chipHeight={layout.chipHeight}
+          chipRadius={layout.chipRadius}
           labels={state?.labels ?? []}
           selected={filters.labels.selected}
           focus={pickerIndex}

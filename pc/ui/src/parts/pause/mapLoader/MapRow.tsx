@@ -5,6 +5,7 @@ export interface IMapRowProps {
   width: number;
   height: number;
   font: number;
+  detailFont: number;
   label: string;
   detail: string;
   selected: boolean;
@@ -12,7 +13,7 @@ export interface IMapRowProps {
   onPress: () => void;
 }
 
-export function MapRow({ width, height, font, label, detail, selected, danger = false, onPress }: IMapRowProps) {
+export function MapRow({ width, height, font, detailFont, label, detail, selected, danger = false, onPress }: IMapRowProps) {
   const { px } = useUiScale();
   const sound = useUiSound();
   const labelClass = danger ? "mapRowLabel mapRowLabelDanger" : selected ? "mapRowLabel mapRowLabelOn" : "mapRowLabel";
@@ -31,7 +32,7 @@ export function MapRow({ width, height, font, label, detail, selected, danger = 
       <text className={labelClass} style={{ fontSize: font }}>
         {label}
       </text>
-      <text className="mapRowDetail" style={{ fontSize: Math.round(font * 0.72), marginLeft: px(12) }}>
+      <text className="mapRowDetail" style={{ fontSize: detailFont, marginLeft: px(12) }}>
         {detail}
       </text>
     </box>

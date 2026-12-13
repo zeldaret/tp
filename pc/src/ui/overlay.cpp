@@ -171,6 +171,22 @@ namespace cr::ui {
             }
         }
 
+        bool isTouchEvent(const SDL_Event *ev) {
+            switch (ev->type) {
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_CANCELED:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        bool freecamHudShown() {
+            return phase() == Phase::Game && freecam::active();
+        }
+
         MenuInput menuInputFromSdl(const SDL_Event *ev, std::uint32_t toggleKey) {
             MenuInput input;
             input.escape = isEscapeEvent(ev, toggleKey);
@@ -247,6 +263,7 @@ namespace cr::ui {
         }
 
         refreshFrameInterval();
+        applySafeArea();
         router_->attach(host_.get());
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
@@ -436,6 +453,12 @@ namespace cr::ui {
         metrics_ = current;
         refreshFrameInterval();
         host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
+        applySafeArea();
+    }
+
+    void Overlay::applySafeArea() {
+        const Insets &safe = metrics_.safeArea;
+        host_->setSafeArea(safe.top, safe.right, safe.bottom, safe.left);
     }
 
     void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
@@ -530,7 +553,9 @@ namespace cr::ui {
             return;
         }
 
-        if (!acceptInput(menuInputFromSdl(ev, config_.toggleKey)))
+        const bool accepted = acceptInput(menuInputFromSdl(ev, config_.toggleKey));
+        const bool hudTouch = host_ && isTouchEvent(ev) && freecamHudShown();
+        if (!accepted && !hudTouch)
             return;
 
         creact_event translated;

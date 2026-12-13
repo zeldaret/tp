@@ -16,8 +16,11 @@ export type TPressStartLayout = {
   raised: TLockupPose;
   promptTop: number;
   promptFont: number;
+  promptGlyph: number;
+  touchPrompt: boolean;
   cornerFont: number;
-  cornerInset: number;
+  cornerLeft: number;
+  cornerRight: number;
   cornerBottom: number;
 };
 

@@ -6,10 +6,22 @@ export enum EModsPacksTab {
   Themes = 2,
 }
 
+export type TDetailsPopupLayout = {
+  card: TBox;
+  body: TBox;
+  actions: TBox;
+  buttonGap: number;
+  buttonFont: number;
+};
+
 export type TModsPacksLayout = {
   tabs: TBox;
+  actions: TBox;
   body: TBox;
+  list: TBox;
+  side: TBox;
   tabFont: number;
+  popup: TDetailsPopupLayout;
 };
 
 export type TModsPacksTabProps = {

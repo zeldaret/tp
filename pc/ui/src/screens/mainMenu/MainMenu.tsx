@@ -1,4 +1,5 @@
 import { ESound } from "@/types/bridge";
+import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
 import { EMenuZone } from "@/types/mainMenu";
 import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
@@ -8,6 +9,8 @@ import { TitlePlate } from "@/components/panels/TitlePlate";
 import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMenuPreferences, useMoreMenu } from "@/hooks/mainMenu";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
+import { PhoneMenu } from "@/parts/mainMenu/layout/PhoneMenu";
+import { pageFrameLayout } from "@/components/page/pageFrameLayout";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import { mainItems } from "@/utils/mainMenu/mainItems";
 import { returnItem } from "@/utils/mainMenu/returnItem";
@@ -18,7 +21,8 @@ const returnInputDelayMS = 150;
 
 export function MainMenu() {
   const { leaving, from } = useRouter();
-  const { px } = useUiScale();
+  const ui = useUiScale();
+  const frame = pageFrameLayout(ui);
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
   const returnTo = returnItem(from);
@@ -85,9 +89,9 @@ export function MainMenu() {
     <MenuContext.Provider value={menu}>
       <MenuLayout intro={!returnTo} screenshots={preferences.screenshotsShown}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
-          <TitlePlate box={{ left: px(96), top: px(79), width: px(400), height: px(66) }} title="Courage Reborn" crest entering />
+          <TitlePlate box={frame.titlePlate} title="Courage Reborn" crest entering />
           <MenuLegend />
-          <MenuColumn />
+          {ui.formFactor === EFormFactor.Phone ? <PhoneMenu /> : <MenuColumn />}
           <MenuSecondary />
           <MenuHint />
         </box>

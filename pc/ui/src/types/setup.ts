@@ -58,6 +58,11 @@ export type TSetupLayout = {
   subtitleFont: number;
   bodyHeight: number;
   bodyGap: number;
+  fieldHeight: number;
+  fieldFont: number;
+  fieldLabelFont: number;
+  progressFont: number;
+  actionsStacked: boolean;
   actionsGap: number;
   buttonWidth: number;
   buttonHeight: number;

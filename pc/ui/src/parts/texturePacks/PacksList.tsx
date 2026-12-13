@@ -12,6 +12,7 @@ export interface IPacksListProps {
   moving: boolean;
   onFocus: (index: number) => void;
   onToggle: (index: number) => void;
+  onDetails?: (index: number) => void;
   onShift: (delta: number) => void;
   onDragStart: (index: number) => void;
   onDragTo: (index: number) => void;
@@ -27,6 +28,7 @@ export function PacksList({
   moving,
   onFocus,
   onToggle,
+  onDetails,
   onShift,
   onDragStart,
   onDragTo,
@@ -45,6 +47,10 @@ export function PacksList({
               height={layout.rowHeight}
               pitch={layout.rowHeight + layout.rowGap}
               font={layout.rowFont}
+              toggleWidth={layout.toggleWidth}
+              toggleHeight={layout.toggleHeight}
+              detailsWidth={layout.detailsWidth}
+              clipText={layout.clipRowText}
               allEnabled={allEnabled}
               selected={focus === index}
               picked={pickedId === pack.id}
@@ -56,6 +62,7 @@ export function PacksList({
               onHover={() => onFocus(index)}
               onPress={() => onFocus(index)}
               onToggle={() => onToggle(index)}
+              onDetails={onDetails ? () => onDetails(index) : undefined}
               onShift={onShift}
               onDragStart={() => onDragStart(index)}
               onDragTo={onDragTo}
