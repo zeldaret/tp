@@ -21,14 +21,15 @@ export interface IPackDetailProps {
   allEnabled: boolean;
   moving: boolean;
   canMove: boolean;
+  showHints?: boolean;
   onToggle: () => void;
   onToggleMove: () => void;
   onCancelMove: () => void;
 }
 
-export function PackDetail({ box, pack, rank, total, allEnabled, moving, canMove, onToggle, onToggleMove, onCancelMove }: IPackDetailProps) {
+export function PackDetail({ box, pack, rank, total, allEnabled, moving, canMove, showHints = true, onToggle, onToggleMove, onCancelMove }: IPackDetailProps) {
   const { px } = useUiScale();
-  const roomy = box.height > px(400);
+  const roomy = showHints && box.height > px(400);
 
   return (
     <Parchment box={box} title={pack.name} fadeKey={pack.id}>

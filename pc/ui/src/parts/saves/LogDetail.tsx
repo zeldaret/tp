@@ -5,6 +5,7 @@ import { ELogAction } from "@/types/saves";
 import type { TSaveSlot, TSavesLayout } from "@/types/saves";
 import { useMenuKeys, useUiScale, useUiSound } from "@/hooks";
 import { ButtonRow } from "@/components/buttons/ButtonRow";
+import { ActionColumn } from "./ActionColumn";
 import { QuestLogPanel } from "./record/QuestLogPanel";
 import { SaveSlotCard } from "./SaveSlotCard";
 import "./logDetail.css";
@@ -45,10 +46,13 @@ export function LogDetail({ layout, slot, onStart, onBack }: ILogDetailProps) {
     if (action === ELogAction.Start) onStart();
   };
 
+  const previousKey = layout.logActionsStacked ? EMenuKey.Up : EMenuKey.Left;
+  const nextKey = layout.logActionsStacked ? EMenuKey.Down : EMenuKey.Right;
+
   useMenuKeys(true, (key) => {
     if (key === EMenuKey.Back) onBack();
-    else if (key === EMenuKey.Left) move(-1);
-    else if (key === EMenuKey.Right) move(1);
+    else if (key === previousKey) move(-1);
+    else if (key === nextKey) move(1);
     else if (key === EMenuKey.Confirm) press(focus);
   });
 
@@ -63,17 +67,30 @@ export function LogDetail({ layout, slot, onStart, onBack }: ILogDetailProps) {
         <SaveSlotCard width={logCard.width} height={logCard.height} slot={slot} selected={false} />
       </box>
       <QuestLogPanel box={logDetail} slot={slot} />
-      <ButtonRow
-        box={actionsBox}
-        buttons={logActions}
-        buttonWidth={actionWidth}
-        height={actionsBox.height}
-        gap={actionGap}
-        font={layout.buttonFont}
-        focus={focus}
-        onFocus={focusOn}
-        onPress={press}
-      />
+      {layout.logActionsStacked ? (
+        <ActionColumn
+          box={actionsBox}
+          buttons={logActions}
+          height={layout.buttonHeight}
+          gap={layout.toolGap}
+          font={layout.buttonFont}
+          focus={focus}
+          onFocus={focusOn}
+          onPress={press}
+        />
+      ) : (
+        <ButtonRow
+          box={actionsBox}
+          buttons={logActions}
+          buttonWidth={actionWidth}
+          height={actionsBox.height}
+          gap={actionGap}
+          font={layout.buttonFont}
+          focus={focus}
+          onFocus={focusOn}
+          onPress={press}
+        />
+      )}
     </>
   );
 }

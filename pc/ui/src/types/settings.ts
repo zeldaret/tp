@@ -83,11 +83,31 @@ export enum ESettingsZone {
   Rows = "rows",
 }
 
+export enum ESettingsNav {
+  Tabs = "tabs",
+  Rail = "rail",
+}
+
+export type TSettingsTabsNav = {
+  kind: ESettingsNav.Tabs;
+  box: TBox;
+  font: number;
+};
+
+export type TSettingsRailNav = {
+  kind: ESettingsNav.Rail;
+  box: TBox;
+  font: number;
+  tabHeight: number;
+  tabGap: number;
+};
+
+export type TSettingsNav = TSettingsTabsNav | TSettingsRailNav;
+
 export type TSettingsLayout = {
-  tabs: TBox;
+  nav: TSettingsNav;
   list: TBox;
   listBody: TBox;
-  tabFont: number;
   rowFont: number;
   headerFont: number;
   rowHeight: number;
@@ -97,7 +117,7 @@ export type TSettingsLayout = {
 
 export type TMenuSettingsLayout = {
   browser: TSettingsLayout;
-  detail: TBox;
+  detail: TBox | null;
 };
 
 export type TSettingsFocus = {
@@ -118,8 +138,11 @@ export type TRowGeometry = {
   labelWidth: number;
   padLeft: number;
   arrowSize: number;
+  arrowHitWidth: number;
+  arrowHitHeight: number;
   arrowGap: number;
   rightPad: number;
   controlWidth: number;
   controlHeight: number;
+  controlHitHeight: number;
 };

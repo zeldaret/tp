@@ -1,5 +1,6 @@
 import type { TUiScale } from "@/types/engine";
 import type { TBox } from "@/types/layout";
+import { ESettingsNav } from "@/types/settings";
 import type { TSettingsLayout } from "@/types/settings";
 import { snapBox, takeTop } from "@/engine/boxes";
 import { panelBody } from "@/utils/panels/panelBody";
@@ -11,10 +12,9 @@ export function settingsLayout(ui: TUiScale, area: TBox, listWidth: number): TSe
   const body = panelBody(ui, list, false);
 
   return {
-    tabs,
+    nav: { kind: ESettingsNav.Tabs, box: tabs, font: px(19) },
     list,
     listBody: { left: 0, top: 0, width: body.width, height: body.height },
-    tabFont: px(19),
     rowFont: px(22),
     headerFont: px(16),
     rowHeight: px(60),

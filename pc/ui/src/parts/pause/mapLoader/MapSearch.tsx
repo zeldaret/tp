@@ -10,10 +10,11 @@ export interface IMapSearchProps {
   box: TBox;
   value: string;
   placeholder: string;
+  font: number;
   onChange: (value: string) => void;
 }
 
-export function MapSearch({ box, value, placeholder, onChange }: IMapSearchProps) {
+export function MapSearch({ box, value, placeholder, font, onChange }: IMapSearchProps) {
   const { px } = useUiScale();
   const inputRef = useRef<CrNodeHandle>(null);
   const [focused, setFocused] = useState(false);
@@ -34,7 +35,7 @@ export function MapSearch({ box, value, placeholder, onChange }: IMapSearchProps
         placeholder={placeholder}
         placeholderColor="rgba(140, 130, 110, 0.9)"
         focused={focused}
-        style={{ fontSize: px(17), color: "#fbf3dc", width: "100%", height: "100%" }}
+        style={{ fontSize: font, color: "#fbf3dc", width: "100%", height: "100%" }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onTextInput={(event) => onChange(value + event.text)}

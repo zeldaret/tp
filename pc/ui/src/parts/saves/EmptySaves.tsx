@@ -49,10 +49,10 @@ export function EmptySaves({ layout, onNewGame, onOpenFolder, onBack }: IEmptySa
       title="No Quest Logs Found"
       body="There are no save files yet. Start a new game to create one"
     >
-      <box className="emptySavesActions" style={{ marginTop: px(32) }}>
+      <box className="emptySavesActions" style={{ marginTop: layout.emptyGap }}>
         <ButtonRow
           buttons={actions}
-          buttonWidth={px(280)}
+          buttonWidth={layout.emptyButtonWidth}
           height={layout.buttonHeight}
           gap={px(28)}
           font={layout.buttonFont}

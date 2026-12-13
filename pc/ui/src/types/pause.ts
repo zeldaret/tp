@@ -41,6 +41,12 @@ export type TPauseFocus = {
   index: number;
 };
 
+export type TPauseGridCell = {
+  row: number;
+  column: number;
+  span: boolean;
+};
+
 export type TPlayTime = {
   sessionMinutes: number;
   playedMinutes: number;
@@ -55,4 +61,6 @@ export type TPauseLayout = {
   moreGap: number;
   slabFont: number;
   bottomFont: number;
+  hintFont: number;
+  bottomFrameScale: number;
 };

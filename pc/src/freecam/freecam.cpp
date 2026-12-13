@@ -208,6 +208,12 @@ namespace cr::freecam {
         return {sState.eye.x, sState.eye.y, sState.eye.z};
     }
 
+    void requestMenu() {
+        if (sState.active) {
+            sState.menuRequested = true;
+        }
+    }
+
     bool consumeMenuRequest() {
         const bool requested = sState.menuRequested;
         sState.menuRequested = false;

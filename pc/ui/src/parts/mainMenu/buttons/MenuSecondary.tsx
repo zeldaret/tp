@@ -4,6 +4,7 @@ import { GoldSlab } from "@/components/buttons/GoldSlab";
 import { useUiScale } from "@/hooks";
 import { useMenu } from "@/hooks/mainMenu/useMenu";
 import { openDelayMS, stagger } from "@/parts/mainMenu/layout/MenuColumn";
+import { menuSecondaryLayout } from "@/parts/mainMenu/layout/menuSecondaryLayout";
 import "./menuSecondary.css";
 
 const frameScale = 0.7;
@@ -21,13 +22,12 @@ function labelColor(selected: boolean, danger: boolean): string {
 
 export function MenuSecondary() {
   const { items, pressed, isFocused, hover, activate } = useMenu();
-  const { px } = useUiScale();
-  const width = px(330);
-  const height = px(46);
+  const layout = menuSecondaryLayout(useUiScale(), items.length - 1);
+  const { row } = layout;
   const delay = openDelayMS + stagger * (items.length + 1);
 
   return (
-    <box className="menuSecondary" style={{ bottom: px(122), gap: px(28) }}>
+    <box className="menuSecondary" style={{ left: row.left, top: row.top, width: row.width, height: row.height, gap: layout.gap }}>
       {BOTTOM_ITEMS.map((entry, index) => {
         const selected = isFocused(EMenuZone.Bottom, index);
         const danger = entry.danger === true;
@@ -35,8 +35,8 @@ export function MenuSecondary() {
         return (
           <GoldSlab
             key={entry.key}
-            width={width}
-            height={height}
+            width={layout.buttonWidth}
+            height={layout.buttonHeight}
             selected={selected}
             pressed={pressed === entry.key}
             danger={danger}
@@ -45,7 +45,7 @@ export function MenuSecondary() {
             onHover={() => hover({ zone: EMenuZone.Bottom, index })}
             onPress={() => activate(entry)}
           >
-            <text className="menuSecondaryLabel" style={{ fontSize: px(19), color: labelColor(selected, danger) }}>
+            <text className="menuSecondaryLabel" style={{ fontSize: layout.font, color: labelColor(selected, danger) }}>
               {entry.label}
             </text>
           </GoldSlab>

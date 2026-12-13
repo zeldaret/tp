@@ -37,6 +37,10 @@
   color: #f0b4a2;
 }
 
+.setupPanelSubtitleLeft {
+  text-align: left;
+}
+
 .setupPanelBody {
   display: flex;
   flex-direction: column;
@@ -47,4 +51,18 @@
   display: flex;
   flex-direction: row;
   justify-content: center;
+}
+
+.setupPanelColumns {
+  flex-direction: row;
+}
+
+.setupPanelText {
+  display: flex;
+  flex-direction: column;
+}
+
+.setupPanelStack {
+  display: flex;
+  flex-direction: column;
 }

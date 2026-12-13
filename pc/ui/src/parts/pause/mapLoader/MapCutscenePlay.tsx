@@ -11,9 +11,9 @@ export function MapCutscenePlay({ layout }: IMapCutscenePlayProps) {
   const { cutscenes } = useMapLoader();
 
   return (
-    <box className="mapFooter" style={layout.footer}>
-      <box className="mapFooterInfo">
-        <text className="mapFooterLabel" style={{ fontSize: layout.font }}>
+    <box className={layout.stacked ? "mapFooter mapFooterStacked" : "mapFooter"} style={layout.footer}>
+      <box className={layout.stacked ? "mapFooterInfo mapFooterInfoStacked" : "mapFooterInfo"}>
+        <text className={layout.stacked ? "mapFooterLabel mapFooterLabelWrap" : "mapFooterLabel"} style={{ fontSize: layout.font }}>
           {cutscenes.selected?.label ?? ""}
         </text>
       </box>

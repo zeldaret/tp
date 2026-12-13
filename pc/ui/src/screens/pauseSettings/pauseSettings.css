@@ -7,3 +7,7 @@
   background: linear-gradient(90deg, rgba(4, 4, 3, 0.82) 0%, rgba(6, 6, 4, 0.6) 45%, rgba(8, 8, 6, 0) 70%);
   pointer-events: none;
 }
+
+.pauseSettingsShadePhone {
+  background: linear-gradient(90deg, rgba(4, 4, 3, 0.86) 0%, rgba(6, 6, 4, 0.76) 60%, rgba(8, 8, 6, 0.6) 100%);
+}

@@ -23,6 +23,7 @@ export enum EDispatchType {
   GameTitle = "game/title",
   FreecamSet = "freecam/set",
   FreecamToggle = "freecam/toggle",
+  FreecamMenu = "freecam/menu",
   SystemOpen = "system/open",
   Log = "system/log",
   SaveDelete = "save/delete",
@@ -180,6 +181,7 @@ export type TCommand =
   | { type: EDispatchType.GameTitle }
   | { type: EDispatchType.FreecamSet; enabled: boolean }
   | { type: EDispatchType.FreecamToggle }
+  | { type: EDispatchType.FreecamMenu }
   | { type: EDispatchType.SystemOpen; target: ESystemTarget }
   | { type: EDispatchType.SaveDelete; file: string }
   | { type: EDispatchType.ModEnable; id: string; enabled: boolean }

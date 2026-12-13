@@ -5,6 +5,7 @@ import { useUiScale } from "@/hooks";
 import { useMenu } from "@/hooks/mainMenu/useMenu";
 import { TitlePlate } from "@/components/panels/TitlePlate";
 import { MenuSlab } from "@/parts/mainMenu/buttons/MenuSlab";
+import { morePanelLayout } from "@/parts/mainMenu/layout/morePanelLayout";
 import "./morePanel.css";
 
 export const morePanelItems: readonly TMenuEntry[] = [
@@ -14,19 +15,24 @@ export const morePanelItems: readonly TMenuEntry[] = [
 
 export function MorePanel() {
   const { moreOpen, closeMore } = useMenu();
-  const { px } = useUiScale();
+  const ui = useUiScale();
+  const { px } = ui;
   if (!moreOpen) return null;
 
-  const width = px(640);
-  const height = px(440);
-  const pad = px(40);
+  const layout = morePanelLayout(ui);
+  const { width, height } = layout.panel;
+  const pad = layout.pad;
   const plateWidth = px(200);
   const plateHeight = px(54);
   const inset = px(8);
-  const crestSize = px(150);
+  const crestSize = layout.crestSize;
 
   return (
-    <box className="morePanel" style={{ left: px(685), top: px(28), width, height }} onClick={(event) => event.stopPropagation()}>
+    <box
+      className="morePanel"
+      style={{ left: layout.panel.left, top: layout.panel.top, width, height }}
+      onClick={(event) => event.stopPropagation()}
+    >
       <box
         className="morePanelFrame"
         style={{
@@ -59,7 +65,7 @@ export function MorePanel() {
       >
         <TitlePlate box={{ left: pad, top: 0, width: plateWidth, height: plateHeight }} title="More" />
       </box>
-      <box className="morePanelSlabs" style={{ left: pad, top: px(70), gap: px(22) }}>
+      <box className="morePanelSlabs" style={{ left: pad, top: layout.slabTop, gap: layout.slabGap }}>
         {morePanelItems.map((entry, i) => (
           <MenuSlab
             key={entry.key}
@@ -67,7 +73,7 @@ export function MorePanel() {
             zone={EMenuZone.More}
             index={i}
             width={width - pad * 2}
-            height={px(112)}
+            height={layout.slabHeight}
             delay={120 + i * 70}
             showHint
           />

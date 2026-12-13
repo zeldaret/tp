@@ -1,0 +1,45 @@
+.viewerControls {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.viewerControlsInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.viewerControlsTitle {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: #fbf3dc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.viewerControlsText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #efe6cc;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.viewerControlsMuted {
+  color: rgba(239, 230, 204, 0.62);
+}
+
+.viewerControlsSteps {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.viewerControlsStep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

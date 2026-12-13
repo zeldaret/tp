@@ -1,3 +1,4 @@
+import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { ERoute } from "@/types/router";
@@ -19,7 +20,8 @@ const legend: readonly TLegendEntry[] = [
 export function PauseSettings() {
   const router = useRouter();
   const sound = useUiSound();
-  const layout = pauseSettingsLayout(useUiScale());
+  const ui = useUiScale();
+  const layout = pauseSettingsLayout(ui);
   const settings = useSettings();
   const focus = useSettingsFocus(settings);
 
@@ -35,7 +37,7 @@ export function PauseSettings() {
 
   return (
     <OverlayLayout clear>
-      <box className="pauseSettingsShade" />
+      <box className={ui.formFactor === EFormFactor.Phone ? "pauseSettingsShade pauseSettingsShadePhone" : "pauseSettingsShade"} />
       <PageFrame title="Settings" hint={settingHint(focus.focusedItem)} legend={legend}>
         <SettingsBrowser layout={layout} settings={settings} focus={focus} />
       </PageFrame>

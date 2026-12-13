@@ -5,6 +5,7 @@ import type { TSaveFile, TSavesLayout } from "@/types/saves";
 import { useMenuKeys, useUiScale, useUiSound } from "@/hooks";
 import { ButtonRow } from "@/components/buttons/ButtonRow";
 import { FileBar } from "./FileBar";
+import { FileRail } from "./FileRail";
 import { SaveSlotCard } from "./SaveSlotCard";
 import { logsLabel } from "@/utils/saves/logsLabel";
 import { fileTools } from "./fileTools";
@@ -42,7 +43,7 @@ export function SlotsView({
   const [zone, setZone] = useState(ESavesZone.Slots);
   const [tool, setTool] = useState(ESavesTool.OpenFolder);
   const lastSlot = file.slots.length - 1;
-  const toolGap = px(28);
+  const toolGap = layout.toolGap;
   const toolWidth = Math.min(px(330), Math.round((layout.footer.width - toolGap * 2) / fileTools.length));
 
   const focusFile = (): void => {
@@ -104,19 +105,21 @@ export function SlotsView({
 
   return (
     <>
-      <FileBar
-        box={layout.fileBar}
-        font={layout.barFont}
-        label={file.filename}
-        detail={logsLabel(file)}
-        index={fileIndex}
-        total={fileCount}
-        focused={zone === ESavesZone.File}
-        onPrev={() => onSwitchFile(-1)}
-        onNext={() => onSwitchFile(1)}
-        onOpen={onOpenPicker}
-        onHover={focusFile}
-      />
+      {!layout.rail && (
+        <FileBar
+          box={layout.fileBar}
+          font={layout.barFont}
+          label={file.filename}
+          detail={logsLabel(file)}
+          index={fileIndex}
+          total={fileCount}
+          focused={zone === ESavesZone.File}
+          onPrev={() => onSwitchFile(-1)}
+          onNext={() => onSwitchFile(1)}
+          onOpen={onOpenPicker}
+          onHover={focusFile}
+        />
+      )}
       {file.slots.map((slot, i) => {
         const box = layout.slots[i];
         if (!box) return null;
@@ -135,17 +138,40 @@ export function SlotsView({
           </box>
         );
       })}
-      <ButtonRow
-        box={layout.footer}
-        buttons={fileTools}
-        buttonWidth={toolWidth}
-        height={layout.footer.height}
-        gap={toolGap}
-        font={layout.buttonFont}
-        focus={zone === ESavesZone.Tools ? tool : null}
-        onFocus={focusTool}
-        onPress={onTool}
-      />
+      {!layout.rail && (
+        <ButtonRow
+          box={layout.footer}
+          buttons={fileTools}
+          buttonWidth={toolWidth}
+          height={layout.footer.height}
+          gap={toolGap}
+          font={layout.buttonFont}
+          focus={zone === ESavesZone.Tools ? tool : null}
+          onFocus={focusTool}
+          onPress={onTool}
+        />
+      )}
+      {layout.rail && (
+        <FileRail
+          rail={layout.rail}
+          font={layout.barFont}
+          buttonHeight={layout.buttonHeight}
+          buttonFont={layout.buttonFont}
+          gap={toolGap}
+          label={file.filename}
+          detail={logsLabel(file)}
+          index={fileIndex}
+          total={fileCount}
+          focused={zone === ESavesZone.File}
+          tool={zone === ESavesZone.Tools ? tool : null}
+          onPrev={() => onSwitchFile(-1)}
+          onNext={() => onSwitchFile(1)}
+          onOpen={onOpenPicker}
+          onHover={focusFile}
+          onFocusTool={focusTool}
+          onTool={onTool}
+        />
+      )}
     </>
   );
 }

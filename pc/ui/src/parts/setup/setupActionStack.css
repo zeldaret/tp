@@ -1,0 +1,9 @@
+.setupActionStack {
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+.setupActionStackItem {
+  display: flex;
+}
