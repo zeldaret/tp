@@ -135,6 +135,7 @@ export enum EBridgeEvent {
   FreecamState = "freecam/state",
   Phase = "game/phase",
   StartFailed = "game/start-failed",
+  ControllerConnected = "input/controller-connected",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
   ModUiPanelShow = "modui/panel/show",
@@ -241,6 +242,7 @@ export type TEvent =
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.StartFailed; message: string }
+  | { type: EBridgeEvent.ControllerConnected; name: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
   | { type: EBridgeEvent.ModUiPanelShow; modId: string }

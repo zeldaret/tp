@@ -233,7 +233,7 @@ class TouchOverlayView(context: Context) : View(context) {
             }
         }
 
-        if (haveDpad) {
+        if (haveDpad && state != 1) {
             var chip = dpadToggle
             if (chip == null) {
                 val w = 56f * resources.displayMetrics.density * 0.6f
@@ -325,7 +325,7 @@ class TouchOverlayView(context: Context) : View(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val chip = dpadToggle
-                if (chip != null && chip.contains(x, y)) {
+                if (chip != null && state != 1 && chip.contains(x, y)) {
                     dpadHidden = !dpadHidden
                     return true
                 }

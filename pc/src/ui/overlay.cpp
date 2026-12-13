@@ -326,12 +326,17 @@ namespace cr::ui {
             host_->pushEvent(json);
     }
 
+    void Overlay::holdOpen(float seconds) {
+        if (seconds > holdSeconds_)
+            holdSeconds_ = seconds;
+    }
+
     bool Overlay::wantsHost() const {
         if (visible_)
             return true;
         if (phase() != Phase::Game)
             return false;
-        return ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
+        return holdSeconds_ > 0.0f || ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
     }
 
     bool Overlay::shouldRender() const {
@@ -404,6 +409,7 @@ namespace cr::ui {
         }
 
         pushFreecamState(dt);
+        holdSeconds_ = holdSeconds_ > dt ? holdSeconds_ - dt : 0.0f;
         host_->setOpen(wantsHost());
 
         syncSurfaceMetrics();

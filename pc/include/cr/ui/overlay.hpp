@@ -71,6 +71,8 @@ namespace cr::ui {
 
         void pushEvent(std::string_view json);
 
+        void holdOpen(float seconds);
+
         bool needsRedraw() const;
 
         void requestRedraw();
@@ -141,6 +143,7 @@ namespace cr::ui {
         float freecamTimer_ = 0.0f;
         bool freecamWasActive_ = false;
         std::array<int, 3> freecamLastPosition_ = {0, 0, 0};
+        float holdSeconds_ = 0.0f;
 
         void (*chainedOnEvent_)(void *) = nullptr;
     };
