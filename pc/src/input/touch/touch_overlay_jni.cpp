@@ -5,6 +5,7 @@
 #include <rainfall/input/backend/touch/touch_overlay.h>
 
 #include "cr/input/touch/touch_overlay_android.hpp"
+#include "cr/ui/overlay.hpp"
 
 #define CR_TOUCH_JNI(name) \
     Java_org_linifadomra_couragereborn_TouchOverlayView_native##name
@@ -58,6 +59,10 @@ JNIEXPORT jboolean JNICALL CR_TOUCH_JNI(IsVisible)(JNIEnv*, jobject) {
 
 JNIEXPORT jint JNICALL CR_TOUCH_JNI(GetState)(JNIEnv*, jobject) {
     return cr::input::touch::android::GetState();
+}
+
+JNIEXPORT jboolean JNICALL CR_TOUCH_JNI(IsMenuOpen)(JNIEnv*, jobject) {
+    return cr::ui::overlay().visible() ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL CR_TOUCH_JNI(ToggleUserForced)(JNIEnv*, jobject) {

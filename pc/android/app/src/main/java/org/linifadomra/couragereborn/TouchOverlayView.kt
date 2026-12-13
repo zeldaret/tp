@@ -279,7 +279,7 @@ class TouchOverlayView(context: Context) : View(context) {
         return RectF(width - size - margin, margin, width - margin, size + margin)
     }
 
-    private fun hitControlFor(x: Float, y: Float): Int {
+    private fun hitControlFor(x: Float, y: Float, menuOpen: Boolean): Int {
         val count = nativeGetControlCount()
         for (i in 0 until count) {
             nativeGetControlRect(i, rectBuf, controlIdBuf)
@@ -289,6 +289,7 @@ class TouchOverlayView(context: Context) : View(context) {
             if (x >= rectBuf[0] && x <= rectBuf[0] + rectBuf[2] &&
                 y >= rectBuf[1] && y <= rectBuf[1] + rectBuf[3]) return cid
         }
+        if (menuOpen) return NO_CONTROL
         return if (x < width * 0.5f) CTRL_LSTICK else CTRL_CSTICK
     }
 
@@ -315,6 +316,7 @@ class TouchOverlayView(context: Context) : View(context) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!nativeIsVisible()) return false
         if (state == 0) return false
+        val menuOpen = nativeIsMenuOpen()
         lastTouchMs = System.nanoTime() / 1_000_000L
 
         val actionIndex = event.actionIndex
@@ -334,9 +336,10 @@ class TouchOverlayView(context: Context) : View(context) {
                     nativeToggleUserForced()
                     return true
                 }
-                if (state == 1) return true
+                if (state == 1) return !menuOpen
+                val hit = hitControlFor(x, y, menuOpen)
+                if (hit == NO_CONTROL) return false
                 nativeTouchDown(touchId, x, y)
-                val hit = hitControlFor(x, y)
                 if (hit == CTRL_LSTICK || hit == CTRL_CSTICK) {
                     if (!stickByTouch.containsValue(hit)) {
                         stickByTouch[touchId] = hit
@@ -381,9 +384,11 @@ class TouchOverlayView(context: Context) : View(context) {
     private external fun nativeGetControlRect(idx: Int, outRect: FloatArray, outControlId: IntArray)
     private external fun nativeIsVisible(): Boolean
     private external fun nativeGetState(): Int
+    private external fun nativeIsMenuOpen(): Boolean
     private external fun nativeToggleUserForced()
 
     companion object {
+        private const val NO_CONTROL = -1
         private const val CTRL_LSTICK = 0
         private const val CTRL_CSTICK = 1
         private const val CTRL_A = 2
