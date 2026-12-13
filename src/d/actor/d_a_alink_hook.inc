@@ -34,6 +34,14 @@ static cXyz getFirstPersonDrawPos(const cXyz& i_pos) {
     cXyz right(viewMtx[0][0], viewMtx[0][1], viewMtx[0][2]);
     return i_pos + right * (shift * depth / view->projMtx[0][0]);
 }
+
+static cXyz getFirstPersonChainRoot(const cXyz& i_root, const cXyz& i_top) {
+    if (i_root.abs2(i_top) <= 1.0f) {
+        return i_root;
+    }
+
+    return getFirstPersonDrawPos(i_root);
+}
 #endif
 
 void daAlink_c::hsChainShape_c::draw() {
@@ -167,7 +175,7 @@ void daAlink_c::hsChainShape_c::draw() {
         }
     } else {
 #if PLATFORM_PC
-        cXyz chainRootPos = getFirstPersonDrawPos(alink->getHsChainRootPos());
+        cXyz chainRootPos = getFirstPersonChainRoot(alink->getHsChainRootPos(), alink->getHsChainTopPos());
 #else
         const cXyz& chainRootPos = alink->getHsChainRootPos();
 #endif
@@ -234,7 +242,7 @@ void daAlink_c::hsChainShape_c::draw() {
         }
 
 #if PLATFORM_PC
-        cXyz subChainRootPos = getFirstPersonDrawPos(alink->getHsSubChainRootPos());
+        cXyz subChainRootPos = getFirstPersonChainRoot(alink->getHsSubChainRootPos(), alink->getHsSubChainTopPos());
 #else
         const cXyz& subChainRootPos = alink->getHsSubChainRootPos();
 #endif
