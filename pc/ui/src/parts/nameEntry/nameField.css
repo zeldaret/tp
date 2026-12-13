@@ -1,0 +1,51 @@
+.nameField {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 18, 14, 0.55);
+  border: 1px solid rgba(214, 202, 166, 0.2);
+  pointer-events: auto;
+  transition: border-color 120ms ease-out;
+}
+
+.nameFieldActive {
+  border-color: rgba(232, 193, 90, 0.55);
+}
+
+.nameFieldEditing {
+  border-color: rgba(232, 193, 90, 0.9);
+}
+
+.nameFieldHeader {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.nameFieldLabel {
+  font-family: Raleway-Variable;
+  font-weight: 700;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+  letter-spacing: 2px;
+}
+
+.nameFieldLabelOn {
+  color: #e8c15a;
+}
+
+.nameFieldCount {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.45);
+  white-space: nowrap;
+}
+
+.nameFieldInput {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+}
+
+.nameFieldInputPassive {
+  pointer-events: none;
+}

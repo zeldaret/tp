@@ -104,6 +104,8 @@ export type TGameStart = {
   mode: EStartMode;
   file?: string;
   slot?: number;
+  playerName?: string;
+  horseName?: string;
 };
 
 export enum ESystemTarget {

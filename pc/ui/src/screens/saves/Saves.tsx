@@ -8,7 +8,7 @@ import type { TSaveFile } from "@/types/saves";
 import { EToastTone } from "@/types/toast";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMenuKeys, useSaveFiles, useToast, useUiScale, useUiSound } from "@/hooks";
-import { useMenuMusic, useStartGame } from "@/hooks/mainMenu";
+import { useMenuMusic, useNewGame, useStartGame } from "@/hooks/mainMenu";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { useRouter } from "@/router/routerContext";
 import { confirmBackLegend } from "@/components/buttons/prompts";
@@ -17,6 +17,7 @@ import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { EmptySaves } from "@/parts/saves/EmptySaves";
 import { FilePicker } from "@/parts/saves/FilePicker";
+import { NameEntry } from "@/parts/nameEntry/NameEntry";
 import { LogDetail } from "@/parts/saves/LogDetail";
 import { SlotsView } from "@/parts/saves/SlotsView";
 import { newestFileIndex } from "@/utils/saves/newestFileIndex";
@@ -39,6 +40,7 @@ export function Saves() {
   const bridge = useAppBridge();
   const sound = useUiSound();
   const startGame = useStartGame();
+  const newGame = useNewGame();
   const files = useSaveFiles();
   const layout = savesLayout(useUiScale());
 
@@ -89,7 +91,7 @@ export function Saves() {
   const openSlot = (index: number): void => {
     const opened = file?.slots[index];
     if (file && opened?.empty) {
-      startGame({ mode: EStartMode.Fresh, file: file.id, slot: opened.index });
+      newGame.begin({ mode: EStartMode.Fresh, file: file.id, slot: opened.index });
       return;
     }
 
@@ -113,7 +115,7 @@ export function Saves() {
     if (tool === ESavesTool.OpenFolder) {
       openFolder();
     } else if (tool === ESavesTool.NewFile) {
-      startGame({ mode: EStartMode.FreshFile });
+      newGame.begin({ mode: EStartMode.FreshFile });
     } else if (target) {
       sound.click();
       setDeleting(target);
@@ -141,7 +143,7 @@ export function Saves() {
   return (
     <MenuLayout intro={false}>
       <PageFrame title={title} legend={legend}>
-      {files && !file && <EmptySaves layout={layout} onNewGame={() => startGame({ mode: EStartMode.Fresh })} onOpenFolder={openFolder} onBack={back} />}
+      {files && !file && <EmptySaves layout={layout} onNewGame={() => newGame.begin({ mode: EStartMode.Fresh })} onOpenFolder={openFolder} onBack={back} />}
       {file && !inLog && (
         <SlotsView
           layout={layout}
@@ -179,6 +181,7 @@ export function Saves() {
         />
       )}
       <Toast toast={toast} />
+      {newGame.naming && <NameEntry onConfirm={newGame.confirm} onCancel={newGame.cancel} />}
       {deleting && (
         <Dialog
           title="Delete Save File?"

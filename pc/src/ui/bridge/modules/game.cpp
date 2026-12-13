@@ -42,6 +42,10 @@ namespace cr::ui::bridge {
                 float waitedSeconds = 0.0f;
             };
 
+            static saves::FreshNames freshNames(const Json &message) {
+                return {.player = message.value("playerName", ""), .horse = message.value("horseName", "")};
+            }
+
             void start(const Json &message) {
                 const std::string mode = message.value("mode", "new");
                 LOG_INFO("game/start: mode {}, file \"{}\", slot {}", mode, message.value("file", ""), message.value("slot", -1));
@@ -57,9 +61,10 @@ namespace cr::ui::bridge {
                     started = saves::requestLoad(message.value("file", ""), message.value("slot", -1));
                 } else if (mode == "fresh") {
                     const std::string file = message.value("file", "");
-                    started = file.empty() ? saves::requestNew() : saves::requestNewInSlot(file, message.value("slot", -1));
+                    const saves::FreshNames names = freshNames(message);
+                    started = file.empty() ? saves::requestNew(names) : saves::requestNewInSlot(file, message.value("slot", -1), names);
                 } else if (mode == "freshFile") {
-                    started = saves::requestNewCard();
+                    started = saves::requestNewCard(freshNames(message));
                 } else {
                     saves::cancelPendingLoad();
                 }

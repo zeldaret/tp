@@ -1,0 +1,84 @@
+@keyframes nameEntryFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nameEntryIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nameEntryShade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.62);
+  pointer-events: auto;
+  animation: nameEntryFadeIn 220ms ease-out 0s 1 both;
+}
+
+.nameEntry {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  animation: nameEntryIn 260ms ease-out 0s 1 both;
+}
+
+.nameEntryLegend {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nameEntryLegendItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.nameEntryLegendItem:hover .nameEntryLegendText {
+  color: #fffaea;
+}
+
+.nameEntryLegendText {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #eae1c6;
+  white-space: nowrap;
+}
+
+.nameEntryHint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+
+.nameEntryHintText {
+  font-family: Inter-Medium;
+  color: rgba(234, 225, 198, 0.62);
+  letter-spacing: 1px;
+}
+
+.nameEntryActions {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}

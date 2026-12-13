@@ -45,6 +45,7 @@ namespace cr::ui::saves {
         constexpr int kCardChannel = 0;
         constexpr int kMaxCardNumber = 999;
         constexpr size_t kNameLength = 16;
+        constexpr size_t kMaxNameChars = 8;
         constexpr size_t kStageNameLength = 8;
         constexpr u8 kFusedShadowCount = 3;
         constexpr u8 kMirrorShardCount = 4;
@@ -160,6 +161,7 @@ namespace cr::ui::saves {
             bool requested = false;
             int slot = 0;
             bool fresh = false;
+            FreshNames names;
         };
 
         PendingLoad sPendingLoad;
@@ -523,20 +525,20 @@ namespace cr::ui::saves {
             return !ec && Paths::IsDirectoryWritable(folder);
         }
 
-        bool startFresh(const std::string &id, int slot) {
+        bool startFresh(const std::string &id, int slot, const FreshNames &names) {
             if (!isSaveFolderWritable())
                 return fail("The saves folder cannot be written to");
             if (!setActiveSave(id))
                 return fail("A game is already running");
-            sPendingLoad = {.active = true, .slot = slot, .fresh = true};
+            sPendingLoad = {.active = true, .slot = slot, .fresh = true, .names = names};
             return true;
         }
 
-        bool startFreshCard() {
+        bool startFreshCard(const FreshNames &names) {
             const std::optional<std::string> id = unusedCardId();
             if (!id)
                 return fail("There is no free save file name left");
-            return startFresh(*id, 0);
+            return startFresh(*id, 0, names);
         }
 
         bool readCardSlot(int slot) {
@@ -605,16 +607,45 @@ namespace cr::ui::saves {
             }
         }
 
-        void defaultName(u32 messageId, const char *fallback, void (*apply)(const char *)) {
+        bool isNameCharacter(char character) {
+            return (character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
+                   (character >= '0' && character <= '9') || character == ' ' || character == ',' || character == '.';
+        }
+
+        std::string trimSpaces(const std::string &text) {
+            const size_t first = text.find_first_not_of(' ');
+            if (first == std::string::npos)
+                return {};
+            return text.substr(first, text.find_last_not_of(' ') - first + 1);
+        }
+
+        std::string cleanName(std::string_view name) {
+            std::string kept;
+            for (char character: name) {
+                if (isNameCharacter(character))
+                    kept.push_back(character);
+            }
+            std::string clean = trimSpaces(kept);
+            if (clean.size() > kMaxNameChars)
+                clean = trimSpaces(clean.substr(0, kMaxNameChars));
+            return clean;
+        }
+
+        void applyName(std::string_view chosen, u32 messageId, const char *fallback, void (*apply)(const char *)) {
+            const std::string clean = cleanName(chosen);
+            if (!clean.empty()) {
+                apply(clean.c_str());
+                return;
+            }
             char name[32] = {};
             dMeter2Info_getString(messageId, name, nullptr);
             apply(name[0] != 0 ? name : fallback);
         }
 
-        void startFreshSlot(int slot) {
+        void startFreshSlot(int slot, const FreshNames &names) {
             nameSceneCreate();
-            defaultName(0x382, "Link", [](const char *name) { dComIfGs_setPlayerName(name); });
-            defaultName(899, "Epona", [](const char *name) { dComIfGs_setHorseName(name); });
+            applyName(names.player, 0x382, "Link", [](const char *name) { dComIfGs_setPlayerName(name); });
+            applyName(names.horse, 899, "Epona", [](const char *name) { dComIfGs_setHorseName(name); });
             dComIfGs_setDataNum(static_cast<u8>(slot));
             brightCheckEnd();
             dComIfGs_setMemoryToCard(sCardBuffer.data(), slot);
@@ -707,16 +738,16 @@ namespace cr::ui::saves {
         return true;
     }
 
-    bool requestNew() {
+    bool requestNew(const FreshNames &names) {
         if (phase() != Phase::Boot)
             return fail("A game is already running");
         const std::string id = activeCardId();
         if (const std::optional<int> slot = firstFreeSlot(id))
-            return startFresh(id, *slot);
-        return startFreshCard();
+            return startFresh(id, *slot, names);
+        return startFreshCard(names);
     }
 
-    bool requestNewInSlot(std::string_view id, int slot) {
+    bool requestNewInSlot(std::string_view id, int slot, const FreshNames &names) {
         if (phase() != Phase::Boot)
             return fail("A game is already running");
         const std::string stem = stripExtension(id);
@@ -729,13 +760,13 @@ namespace cr::ui::saves {
             if (card->slots[slot].used)
                 return fail("That quest log is already in use");
         }
-        return startFresh(stem, slot);
+        return startFresh(stem, slot, names);
     }
 
-    bool requestNewCard() {
+    bool requestNewCard(const FreshNames &names) {
         if (phase() != Phase::Boot)
             return fail("A game is already running");
-        return startFreshCard();
+        return startFreshCard(names);
     }
 
     std::string lastError() {
@@ -777,7 +808,8 @@ namespace cr::ui::saves {
         }
         if (!fopScnM_ChangeReq(scene, fpcNm_PLAY_SCENE_e, 0, 5))
             return false;
-        sPendingLoad = {.requested = true, .slot = slot, .fresh = fresh};
+        sPendingLoad.active = false;
+        sPendingLoad.requested = true;
         return true;
     }
 
@@ -785,7 +817,7 @@ namespace cr::ui::saves {
         if (!sPendingLoad.requested)
             return;
         if (sPendingLoad.fresh)
-            startFreshSlot(sPendingLoad.slot);
+            startFreshSlot(sPendingLoad.slot, sPendingLoad.names);
         else
             startCardSlot(sPendingLoad.slot);
         sPendingLoad = {};
