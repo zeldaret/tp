@@ -605,6 +605,7 @@ namespace cr::ui::saves {
                 dComIfGs_setInitDataToCard(sCardBuffer.data(), slot);
                 mDoMemCdRWm_SetCheckSumGameData(sCardBuffer.data(), slot);
             }
+            mDoMemCd_save(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0);
         }
 
         bool isNameCharacter(char character) {
@@ -648,9 +649,6 @@ namespace cr::ui::saves {
             applyName(names.horse, 899, "Epona", [](const char *name) { dComIfGs_setHorseName(name); });
             dComIfGs_setDataNum(static_cast<u8>(slot));
             brightCheckEnd();
-            dComIfGs_setMemoryToCard(sCardBuffer.data(), slot);
-            mDoMemCdRWm_SetCheckSumGameData(sCardBuffer.data(), slot);
-            mDoMemCd_save(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0);
             changeGameScene();
             dComIfGp_setNextStage("F_SP108", 21, 1, 13);
         }
