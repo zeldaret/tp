@@ -369,6 +369,7 @@ int main(int argc, char *argv[]) {
     rainfall::renderer::setVSync(Config::display.vsync.value);
     rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);
     rainfall::renderer::setMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::render::setDepthAwareRefraction(true);
 #if RAINFALL_DEV_MODE && !CR_UI_CREACT
     rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif
