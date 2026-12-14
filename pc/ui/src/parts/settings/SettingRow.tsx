@@ -1,4 +1,5 @@
 import { EArrowDirection } from "@/types/buttons";
+import { EFormFactor } from "@/types/engine";
 import { ESettingKind } from "@/types/settings";
 import type { CrNodeHandle } from "creact";
 import type { TSettingValue, TValueItem } from "@/types/settings";
@@ -26,10 +27,12 @@ export interface ISettingRowProps {
 }
 
 export function SettingRow({ item, value, width, height, font, selected, followed, view, onHover, onChange }: ISettingRowProps) {
-  const { px } = useUiScale();
+  const ui = useUiScale();
+  const { px } = ui;
   const scrollRef = useScrollIntoView(followed, view);
-  const geometry = rowGeometry(width, height, px);
+  const geometry = rowGeometry(width, height, ui);
   const lampSize = Math.max(4, Math.round(geometry.controlHeight * 0.26));
+  const selectOnPress = ui.formFactor === EFormFactor.Phone ? onHover : undefined;
 
   const step = (delta: number): void => {
     const next = stepSetting(item, value, delta);
@@ -37,13 +40,17 @@ export function SettingRow({ item, value, width, height, font, selected, followe
   };
 
   const arrowButton = (direction: EArrowDirection, delta: number) => (
-    <box className="settingRowArrow" style={{ width: geometry.arrowSize, height: geometry.arrowSize }}>
+    <box
+      className="settingRowArrow"
+      style={{ width: geometry.arrowHitWidth, height: geometry.arrowHitHeight }}
+      onClick={selected ? () => step(delta) : undefined}
+    >
       {selected && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
     </box>
   );
 
   return (
-    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} ref={scrollRef}>
+    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} onPointerDown={selectOnPress} ref={scrollRef}>
       {selected && <box className="settingRowGlow" style={{ width, height, borderRadius: px(6) }} />}
       {selected && <box className="settingRowLine" style={{ top: height - 1, width }} />}
       <box className="settingRowLabelBox" style={{ width: geometry.labelWidth, paddingLeft: geometry.padLeft }}>
@@ -60,24 +67,26 @@ export function SettingRow({ item, value, width, height, font, selected, followe
             item={item}
             value={typeof value === "number" ? value : item.min}
             width={geometry.controlWidth}
-            height={geometry.controlHeight}
+            height={geometry.controlHitHeight}
             rowHeight={height}
             font={font}
             selected={selected}
             onChange={onChange}
           />
         ) : (
-          <SettingPill width={geometry.controlWidth} height={geometry.controlHeight} lit={selected} onPress={() => step(1)}>
-            {item.kind === ESettingKind.Toggle && (
-              <box
-                className={value === true ? "settingPillLamp settingPillLampOn" : "settingPillLamp"}
-                style={{ width: lampSize, height: lampSize, borderRadius: lampSize, marginRight: px(10) }}
-              />
-            )}
-            <text className={selected ? "settingPillText settingPillTextOn" : "settingPillText"} style={{ fontSize: Math.round(font * 0.92) }}>
-              {formatSetting(item, value)}
-            </text>
-          </SettingPill>
+          <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => step(1)}>
+            <SettingPill width={geometry.controlWidth} height={geometry.controlHeight} lit={selected}>
+              {item.kind === ESettingKind.Toggle && (
+                <box
+                  className={value === true ? "settingPillLamp settingPillLampOn" : "settingPillLamp"}
+                  style={{ width: lampSize, height: lampSize, borderRadius: lampSize, marginRight: px(10) }}
+                />
+              )}
+              <text className={selected ? "settingPillText settingPillTextOn" : "settingPillText"} style={{ fontSize: Math.round(font * 0.92) }}>
+                {formatSetting(item, value)}
+              </text>
+            </SettingPill>
+          </box>
         )}
         <box className="settingRowArrowSlot" style={{ marginLeft: geometry.arrowGap }}>
           {arrowButton(EArrowDirection.Right, 1)}

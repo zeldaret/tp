@@ -4685,8 +4685,8 @@ inline void dComIfGd_setList3Dlast() {
 }
 
 #if PLATFORM_PC
-inline void dComIfGd_setFirstPersonSide(f32 side) {
-    g_dComIfG_gameInfo.drawlist.setFirstPersonSide(side);
+inline void dComIfGd_setFirstPersonActive(bool active) {
+    g_dComIfG_gameInfo.drawlist.setFirstPersonActive(active);
 }
 
 inline void dComIfGd_setListFirstPerson() {
@@ -4694,8 +4694,8 @@ inline void dComIfGd_setListFirstPerson() {
     g_dComIfG_gameInfo.drawlist.setXluListFirstPerson();
 }
 
-inline f32 dComIfGd_getFirstPersonShift(f32 aspect) {
-    return g_dComIfG_gameInfo.drawlist.getFirstPersonShift(aspect);
+inline f32 dComIfGd_getFirstPersonDrop(f32 aspect) {
+    return g_dComIfG_gameInfo.drawlist.getFirstPersonDrop(aspect);
 }
 
 inline void dComIfGd_drawOpaListFirstPerson() {

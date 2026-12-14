@@ -29,9 +29,6 @@ public:
     virtual ~dKantera_icon_c();
 
     void drawSelf() { mpKanteraIcon->draw(); }
-#if PLATFORM_PC
-    J2DScreen* getScreen() { return mpKanteraIcon->getScreen(); }
-#endif
 
 private:
     /* 0x04 */ dDlst_KanteraIcon_c* mpKanteraIcon;

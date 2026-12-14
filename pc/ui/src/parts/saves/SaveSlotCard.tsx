@@ -46,7 +46,7 @@ export function SaveSlotCard({ width, height, slot, selected, delay = 0, onHover
               className={selected ? "saveSlotCardEmpty saveSlotCardEmptyOn" : "saveSlotCardEmpty"}
               style={{ fontSize: Math.round(Math.min(px(27), height * 0.26)) }}
             >
-              Empty Quest Log
+              New Game
             </text>
           ) : (
             <SaveSummary save={slot} size={summarySize} />

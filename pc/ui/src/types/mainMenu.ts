@@ -1,6 +1,7 @@
 import type { ESound } from "./bridge";
 import type { EMenuKey } from "./input";
 import type { TSaveSlot } from "./saves";
+import type { TBox } from "./layout";
 
 export enum EMenuItem {
   Continue = "continue",
@@ -56,6 +57,52 @@ export type TMenuPreferences = {
   screenshotsShown: boolean;
   toggleMusic: () => void;
   toggleScreenshots: () => void;
+};
+
+export type TMenuSecondaryLayout = {
+  row: TBox;
+  buttonWidth: number;
+  buttonHeight: number;
+  gap: number;
+  font: number;
+};
+
+export type TMorePanelLayout = {
+  panel: TBox;
+  pad: number;
+  slabTop: number;
+  slabHeight: number;
+  slabGap: number;
+  crestSize: number;
+};
+
+export type TPhoneMenuLayout = {
+  hero: TBox;
+  slabs: TBox;
+  slabHeight: number;
+  slabGap: number;
+};
+
+export type TPhoneContinueLayout = {
+  pad: number;
+  innerWidth: number;
+  titleFont: number;
+  titleGap: number;
+  ruleGap: number;
+  nameFont: number;
+  areaFont: number;
+  areaGap: number;
+  heartSize: number;
+  heartSpacing: number;
+  heartsPerRow: number;
+  heartsGap: number;
+  statsGap: number;
+  columnGap: number;
+  columnWidth: number;
+  captionFont: number;
+  captionGap: number;
+  valueFont: number;
+  skeletonBar: number;
 };
 
 export type TMenuTogglesLayout = {

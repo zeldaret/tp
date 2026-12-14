@@ -51,6 +51,25 @@ namespace cr::ui {
             return kind == rainfall::backend::Kind::Sdl3gpu || kind == rainfall::backend::Kind::Deko3d;
         }
 
+#ifdef __SWITCH__
+        Insets windowSafeArea(int, int, float) {
+            return {};
+        }
+#else
+        Insets windowSafeArea(int logicalW, int logicalH, float density) {
+            SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+            SDL_Rect safe{};
+            if (!window || !SDL_GetWindowSafeArea(window, &safe) || safe.w <= 0 || safe.h <= 0)
+                return {};
+            return {
+                    .top = static_cast<float>(safe.y) * density,
+                    .right = static_cast<float>(logicalW - safe.x - safe.w) * density,
+                    .bottom = static_cast<float>(logicalH - safe.y - safe.h) * density,
+                    .left = static_cast<float>(safe.x) * density,
+            };
+        }
+#endif
+
         std::string unsupportedBackendError(rainfall::backend::Kind kind) {
             const char *reported = rainfall::renderer::getBackend();
             return std::string("rainfall backend '") + backendKindName(kind) + "' (driver '" +
@@ -80,6 +99,7 @@ namespace cr::ui {
         metrics.logicalHeight = logicalH;
         metrics.scale = windowDensity;
         metrics.windowDensity = windowDensity;
+        metrics.safeArea = windowSafeArea(logicalW, logicalH, windowDensity);
         return metrics;
     }
 
@@ -93,6 +113,19 @@ namespace cr::ui {
         const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
         const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
         return mode && mode->refresh_rate > 0.0f ? mode->refresh_rate : 0.0f;
+    }
+#endif
+
+#ifdef __SWITCH__
+    float readDisplayContentScale() {
+        return 1.0f;
+    }
+#else
+    float readDisplayContentScale() {
+        SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+        const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
+        const float scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+        return scale > 0.0f ? scale : 1.0f;
     }
 #endif
 

@@ -10,7 +10,7 @@ if(BUILD_SWITCH)
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
 endif()
 
-project(CourageReborn VERSION 0.3.0 LANGUAGES C CXX)
+project(CourageReborn VERSION 0.3.2 LANGUAGES C CXX)
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
     set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
@@ -117,6 +117,7 @@ elseif(APPLE)
     set(CR_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in")
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_GENERATOR STREQUAL "Xcode")
         set(_cr_ios_plist_keys "\t<key>MinimumOSVersion</key>\n\t<string>15.0</string>\n\t<key>CFBundleSupportedPlatforms</key>\n\t<array>\n\t\t<string>iPhoneOS</string>\n\t</array>\n\t<key>UIDeviceFamily</key>\n\t<array>\n\t\t<integer>1</integer>\n\t\t<integer>2</integer>\n\t</array>\n")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in")
         file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in" _cr_plist)
         string(REGEX REPLACE "</dict>[ \t\r\n]*</plist>" "${_cr_ios_plist_keys}</dict>\n</plist>\n" _cr_plist "${_cr_plist}")
         file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Info.ios.plist.in" "${_cr_plist}")
@@ -154,6 +155,8 @@ if(COMMAND target_precompile_headers)
     ${GAME_ROOT}/include/d/dolzel_base.pch
     ${GAME_ROOT}/include/m_Do/machine.pch
     )
+    target_compile_options(courage PRIVATE
+        "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:Clang,AppleClang>>:SHELL:-Xclang -fno-pch-timestamp>")
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/shims/game/os/pch_fix.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 

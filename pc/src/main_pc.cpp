@@ -126,11 +126,16 @@ namespace {
     }
 
     const char *backendName(int choice) {
+#if defined(__ANDROID__) && HAS_OPENGL_BACKEND
+        return "opengl";
+#endif
         switch (choice) {
             case BackendChoice::SDL3_GPU:
                 return "sdl3gpu";
+#if HAS_OPENGL_BACKEND
             case BackendChoice::OPENGL:
                 return "opengl";
+#endif
             default:
                 return "auto";
         }
@@ -416,6 +421,7 @@ int main(int argc, char *argv[]) {
     rainfall::renderer::setVSync(Config::display.vsync.value);
     rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);
     rainfall::renderer::setMirrorMode(Config::enhancements.mirror_mode.value);
+    rainfall::render::setDepthAwareRefraction(true);
 #if RAINFALL_DEV_MODE && !CR_UI_CREACT
     rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
 #endif

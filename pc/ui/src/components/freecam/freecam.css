@@ -13,3 +13,8 @@
   color: rgba(234, 225, 198, 0.7);
   letter-spacing: 0.5px;
 }
+
+.freecamSettings {
+  position: absolute;
+  pointer-events: auto;
+}

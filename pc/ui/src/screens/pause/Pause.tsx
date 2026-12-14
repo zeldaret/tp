@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EDispatchType } from "@/types/bridge";
+import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { EPauseItem, EPauseZone } from "@/types/pause";
@@ -20,13 +21,13 @@ import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex, 
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
+import { movePhonePauseFocus } from "@/utils/pause/movePhonePauseFocus";
 import { pauseReturnFocus } from "@/utils/pause/pauseReturnFocus";
 import { playTimeLabel } from "@/utils/pause/playTimeLabel";
 import "./pause.css";
 
 const firstSlabDelayMS = 40;
 const staggerMS = 50;
-const bottomFrameScale = 0.7;
 
 const pauseLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Select" },
@@ -188,7 +189,7 @@ export function Pause() {
       return;
     }
 
-    focusOn(movePauseFocus(focus, key));
+    focusOn(ui.formFactor === EFormFactor.Phone ? movePhonePauseFocus(focus, key) : movePauseFocus(focus, key));
   });
 
   return (
@@ -225,7 +226,7 @@ export function Pause() {
                   font={layout.bottomFont}
                   selected={isFocused(EPauseZone.Bottom, index)}
                   delay={firstSlabDelayMS + (pauseMainItems.length + index) * staggerMS}
-                  frameScale={bottomFrameScale}
+                  frameScale={layout.bottomFrameScale}
                   onHover={() => hover({ zone: EPauseZone.Bottom, index })}
                   onPress={() => press(entry)}
                 />

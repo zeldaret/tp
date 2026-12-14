@@ -19,6 +19,7 @@ import { moveGridFocus } from "@/utils/screenshots/moveGridFocus";
 import { screenshotDate } from "@/utils/screenshots/screenshotDate";
 import { viewerLegend } from "@/utils/screenshots/viewerLegend";
 import { EmptyScreenshots } from "./EmptyScreenshots";
+import { GalleryPager } from "./GalleryPager";
 import { ScreenshotGrid } from "./ScreenshotGrid";
 import { ScreenshotViewer } from "./ScreenshotViewer";
 import { screenshotsLayout } from "./screenshotsLayout";
@@ -122,11 +123,13 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
     setDeleting(null);
   };
 
+  const stepViewer = (delta: number): void => focusIndex(clamp(index + delta, 0, list.length - 1));
+
   const viewerKey = (key: EMenuKey): void => {
     if (key === EMenuKey.Back) closeViewer();
     else if (key === EMenuKey.Confirm) toggleInMenu();
-    else if (key === EMenuKey.Left || key === EMenuKey.Prev) focusIndex(clamp(index - 1, 0, list.length - 1));
-    else if (key === EMenuKey.Right || key === EMenuKey.Next) focusIndex(clamp(index + 1, 0, list.length - 1));
+    else if (key === EMenuKey.Left || key === EMenuKey.Prev) stepViewer(-1);
+    else if (key === EMenuKey.Right || key === EMenuKey.Next) stepViewer(1);
     else if (key === EMenuKey.Extra) askDelete();
   };
 
@@ -168,6 +171,8 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
           total={list.length}
           onClose={closeViewer}
           onToggleInMenu={toggleInMenu}
+          onStep={stepViewer}
+          onDelete={askDelete}
         />
       )}
       {!viewed && list.length > 0 && (
@@ -180,6 +185,7 @@ export function ScreenshotGallery({ onBack }: IScreenshotGalleryProps) {
             onHover={focusIndex}
             onPress={openViewer}
           />
+          {layout.pager && <GalleryPager pager={layout.pager} page={page} pages={pages} onTurn={turnPage} />}
           <ButtonRow
             box={layout.footer}
             buttons={tools}

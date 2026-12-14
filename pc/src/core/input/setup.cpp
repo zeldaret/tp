@@ -136,6 +136,9 @@ void cr::input::Initialize() {
 
 void cr::input::Tick() {
     scaleMouseToTickRate();
+#if PLATFORM_ANDROID
+    cr::input::touch::android::Update();
+#endif
     rainfall::pad::tickAll();
     rainfall::pad::updateGamepadAssignments();
     cr::input::dpad::update();

@@ -175,11 +175,12 @@ void dMenu_Insect_c::_draw() {
         mpScreen->draw(0.0f, 0.0f, grafPort);
         mpDrawCursor->draw();
         field_0xfc = mpExpParent->getAlphaRate() * 150.0f;
-#if PLATFORM_PC
-        cr::render::letterbox::draw();
-#endif
         mpBlackTex->setAlpha(field_0xfc);
+#if PLATFORM_PC
+        cr::render::letterbox::draw(mpBlackTex);
+#else
         mpBlackTex->draw(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0, 0, 0);
+#endif
         mpExpScreen->draw(0.0f, 0.0f, grafPort);
 
         // the magic numbers here are correlated with the framebuffer size, but

@@ -1,3 +1,5 @@
+import type { TBox } from "./layout";
+
 export enum EChoiceIcon {
   Wolf = "wolf",
   Triforce = "triforce",
@@ -27,7 +29,13 @@ export type TChoiceCard<TValue> = {
   icon: EChoiceIcon;
 };
 
+export type TFirstRunColumns = {
+  text: TBox;
+  cards: TBox;
+};
+
 export type TFirstRunLayout = {
+  columns: TFirstRunColumns | null;
   subtitleFont: number;
   subtitleGap: number;
   cardWidth: number;
@@ -36,6 +44,7 @@ export type TFirstRunLayout = {
   rowGap: number;
   checkWidth: number;
   checkHeight: number;
+  checkFont: number;
   buttonGap: number;
   buttonWidth: number;
   buttonHeight: number;

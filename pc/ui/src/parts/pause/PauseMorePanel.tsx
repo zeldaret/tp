@@ -17,7 +17,7 @@ export interface IPauseMorePanelProps {
 
 export function PauseMorePanel({ layout, focus, onHover, onPress }: IPauseMorePanelProps) {
   const ui = useUiScale();
-  const { more, moreSlab, moreGap, slabFont } = layout;
+  const { more, moreSlab, moreGap, slabFont, hintFont } = layout;
   const body = panelBody(ui, more, true);
   const count = pauseMoreItems.length;
   const height = Math.min(moreSlab, Math.floor((body.height - moreGap * (count - 1)) / count));
@@ -33,7 +33,7 @@ export function PauseMorePanel({ layout, focus, onHover, onPress }: IPauseMorePa
             font={slabFont}
             selected={focus === index}
             delay={staggerMS + index * staggerMS}
-            showHint
+            hintFont={hintFont}
             onHover={() => onHover(index)}
             onPress={() => onPress(index)}
           />

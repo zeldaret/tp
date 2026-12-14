@@ -1,0 +1,22 @@
+.settingsRail {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.settingsRailView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+}
+
+.settingsRailContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}

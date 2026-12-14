@@ -77,6 +77,7 @@ export function PlayStyleStep({ layout, onDone }: IPlayStyleStepProps) {
           <CheckRow
             width={layout.checkWidth}
             height={layout.checkHeight}
+            font={layout.checkFont}
             label="Enable Courage Reborn menu"
             checked={menuEnabled}
             focused={focus === toggleFocus}

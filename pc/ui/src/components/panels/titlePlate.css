@@ -45,3 +45,11 @@
 .titlePlateIn {
   animation: titlePlateIn 600ms ease-out 700ms 1 both;
 }
+
+.titlePlateChevron {
+  border-style: solid;
+  border-top-width: 0;
+  border-right-width: 0;
+  border-color: #e6d6a8;
+  transform: rotate(45deg);
+}

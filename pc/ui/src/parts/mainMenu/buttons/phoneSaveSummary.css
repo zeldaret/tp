@@ -1,0 +1,89 @@
+.phoneSaveSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.phoneSaveSummaryHead {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.phoneSaveSummaryName {
+  font-family: Inter-Medium;
+  font-weight: 500;
+  color: #e4e2dc;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.phoneSaveSummaryHearts {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.phoneSaveSummaryHeartRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.phoneSaveSummaryHeart {
+  display: flex;
+}
+
+.phoneSaveSummaryArea {
+  font-family: Inter-Medium;
+  font-weight: 500;
+  color: rgba(228, 226, 220, 0.78);
+  letter-spacing: 1px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.phoneSaveSummaryStats {
+  display: flex;
+  flex-direction: row;
+}
+
+.phoneSaveSummaryStat {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.phoneSaveSummaryCaption {
+  font-family: Inter-Bold;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phoneSaveSummaryValue {
+  font-family: Inter-Medium;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.phoneSaveSummarySkeleton {
+  display: flex;
+  flex-direction: column;
+}

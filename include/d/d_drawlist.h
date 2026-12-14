@@ -444,8 +444,8 @@ public:
 #if PLATFORM_PC
     void setOpaListFirstPerson() { setOpaDrawList(mOpaListFirstPerson); }
     void setXluListFirstPerson() { setXluDrawList(mXluListFirstPerson); }
-    void setFirstPersonSide(f32 side) { mFirstPersonSide = side; }
-    f32 getFirstPersonShift(f32 aspect) const;
+    void setFirstPersonActive(bool active) { mFirstPersonActive = active; }
+    f32 getFirstPersonDrop(f32 aspect) const;
 #endif
     #if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
     void setOpaListCursor() { setOpaDrawList(mDrawBuffers[DB_LIST_CURSOR]); }
@@ -559,7 +559,7 @@ private:
 #if PLATFORM_PC
     J3DDrawBuffer* mOpaListFirstPerson;
     J3DDrawBuffer* mXluListFirstPerson;
-    f32 mFirstPersonSide;
+    bool mFirstPersonActive;
 #endif
 };  // Size: 0x16394
 

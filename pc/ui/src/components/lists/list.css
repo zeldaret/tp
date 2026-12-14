@@ -32,13 +32,21 @@
   align-items: center;
 }
 
+.scrollRail {
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+}
+
 .scrollTrack {
+  pointer-events: none;
   position: relative;
   display: flex;
   background-color: rgba(214, 200, 160, 0.18);
 }
 
 .scrollThumb {
+  pointer-events: none;
   position: absolute;
   left: 0;
   background: linear-gradient(180deg, #f0d585 0%, #c9a84c 100%);

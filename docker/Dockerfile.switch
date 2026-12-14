@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       cmake ninja-build make python3 git file xz-utils \
       pkg-config bison flex python3-mako python3-pip \
-      curl unzip \
+      curl unzip ccache \
  && rm -rf /var/lib/apt/lists/*
 
 RUN ARCH=$(uname -m) \

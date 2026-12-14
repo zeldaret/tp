@@ -7,6 +7,11 @@
 class scene_class;
 
 namespace cr::ui::saves {
+    struct FreshNames {
+        std::string player;
+        std::string horse;
+    };
+
     void rescan();
 
     bool finishScan();
@@ -16,8 +21,15 @@ namespace cr::ui::saves {
     bool hasAny();
 
     bool requestContinue();
+    bool requestNew(const FreshNames &names);
 
     bool requestLoad(std::string_view id, int slot);
+
+    bool requestNewInSlot(std::string_view id, int slot, const FreshNames &names);
+
+    bool requestNewCard(const FreshNames &names, std::string_view fileName);
+
+    std::string lastError();
 
     void cancelPendingLoad();
 

@@ -1817,6 +1817,15 @@ int daAlink_c::setMoveBGClimbCorrect() {
         return procFallInit(1, mpHIO->mAutoJump.m.mFallInterpolation);
     }
 
+#if PLATFORM_PC
+    if (mProcID == PROC_CLIMB_MOVE_UPDOWN && field_0x2f98 == DIR_FORWARD &&
+        Config::enhancements.climb_speed.value > 1.0f && !checkClimbMoveUpDownProc(DIR_FORWARD) &&
+        checkBgClimbMove(DIR_NONE))
+    {
+        return 1;
+    }
+#endif
+
     f32 var_f31 = cM_ssin(shape_angle.y);
     f32 var_f30 = cM_scos(shape_angle.y);
 

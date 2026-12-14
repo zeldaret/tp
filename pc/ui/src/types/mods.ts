@@ -32,9 +32,16 @@ export enum EModsHeadAction {
   OpenFolder = 2,
 }
 
+export enum EModPopupAction {
+  Toggle = 0,
+  LoadOrder = 1,
+  OpenMenu = 2,
+}
+
 export type TModsLayout = {
   content: TBox;
   summary: TBox;
+  showSummary: boolean;
   headActions: TBox;
   folder: TBox;
   list: TBox;
@@ -44,8 +51,15 @@ export type TModsLayout = {
   rowHeight: number;
   rowGap: number;
   rowFont: number;
+  orderWidth: number;
+  toggleWidth: number;
+  toggleHeight: number;
+  menuWidth: number;
+  detailsWidth: number;
+  clipRowText: boolean;
   buttonHeight: number;
   headButtonWidth: number;
+  moveButtonWidth: number;
   buttonGap: number;
   buttonFont: number;
   smallFont: number;

@@ -132,6 +132,12 @@ export function ModBrowser() {
     setView(EBrowseView.Grid);
   };
 
+  const plateBack = (): void => {
+    if (view !== EBrowseView.Grid) backToGrid();
+    else if (pickerIndex !== null) setPickerIndex(null);
+    else exit();
+  };
+
   const submit = (item: ESearchItem): void => {
     if (item === ESearchItem.Search) filters.search.submit();
     else if (codeText.trim()) {
@@ -213,7 +219,7 @@ export function ModBrowser() {
   const loading = detailMessage(state?.detail);
 
   const body = (
-    <PageFrame title="Browse Mods" legend={legend}>
+    <PageFrame title="Browse Mods" legend={legend} onBack={plateBack}>
       {view === EBrowseView.Grid && (
         <BrowseGrid
           layout={layout}
@@ -255,6 +261,8 @@ export function ModBrowser() {
             gameVersion={state?.gameVersion ?? ""}
             font={layout.font}
             buttonHeight={layout.buttonHeight}
+            uninstallHeight={layout.uninstallHeight}
+            showQr={layout.showQr}
             qrSize={layout.qrSize}
             onInstall={installDetail}
             onUninstall={uninstallDetail}

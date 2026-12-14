@@ -7,11 +7,13 @@ export interface ITitlePlateProps {
   title: string;
   crest?: boolean;
   entering?: boolean;
+  onBack?: () => void;
 }
 
-export function TitlePlate({ box, title, crest = false, entering = false }: ITitlePlateProps) {
+export function TitlePlate({ box, title, crest = false, entering = false, onBack }: ITitlePlateProps) {
   const { px } = useUiScale();
   const crestSize = px(42);
+  const chevronSize = px(14);
 
   return (
     <box
@@ -24,8 +26,15 @@ export function TitlePlate({ box, title, crest = false, entering = false }: ITit
         borderRadius: px(12),
         borderWidth: Math.max(1, px(2)),
       }}
+      onClick={onBack}
     >
       <box className="titlePlateSheen" style={{ height: Math.round(box.height * 0.45), borderRadius: px(10) }} />
+      {onBack && (
+        <box
+          className="titlePlateChevron"
+          style={{ width: chevronSize, height: chevronSize, marginRight: px(16), borderLeftWidth: px(3), borderBottomWidth: px(3) }}
+        />
+      )}
       {crest && (
         <image
           className="titlePlateCrest"

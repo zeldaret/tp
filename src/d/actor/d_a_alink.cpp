@@ -19682,9 +19682,7 @@ int daAlink_c::draw() {
         BOOL firstPersonHookshot = dComIfGp_checkCameraAttentionStatus(field_0x317c, 0x20) &&
                                    checkHookshotReadyMaterialOffMode() && dComIfGd_getView() != NULL;
         if (firstPersonHookshot) {
-            cXyz viewRootPos;
-            mDoMtx_multVec(dComIfGd_getView()->viewMtx, &mHeldItemRootPos, &viewRootPos);
-            dComIfGd_setFirstPersonSide(viewRootPos.x < 0.0f ? -1.0f : 1.0f);
+            dComIfGd_setFirstPersonActive(true);
             dComIfGd_setListFirstPerson();
         }
 #endif

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { EDispatchType, EStartMode } from "@/types/bridge";
+import type { TGameStart } from "@/types/bridge";
 import { EMenuItem } from "@/types/mainMenu";
 import { ERoute } from "@/types/router";
 import type { TMenuActions, TMenuEntry, TMenuPreferences } from "@/types/mainMenu";
@@ -12,7 +13,7 @@ const pressMS = 300;
 
 //TODO could be better
 
-export function useMenuActions(openMore: () => void, preferences: TMenuPreferences): TMenuActions {
+export function useMenuActions(openMore: () => void, preferences: TMenuPreferences, beginNewGame: (start: TGameStart) => void): TMenuActions {
   const bridge = useAppBridge();
   const router = useRouter();
   const sound = useUiSound();
@@ -35,6 +36,8 @@ export function useMenuActions(openMore: () => void, preferences: TMenuPreferenc
         startGame({ mode: EStartMode.Continue });
         return;
       case EMenuItem.New:
+        beginNewGame({ mode: EStartMode.Fresh });
+        return;
       case EMenuItem.Classic:
         startGame({ mode: EStartMode.New });
         return;

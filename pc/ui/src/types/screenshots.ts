@@ -12,6 +12,34 @@ export enum EScreenshotsZone {
   Tools = "tools",
 }
 
+export type TScreenshotsGridMetrics = {
+  columns: number;
+  rows: number;
+  gap: number;
+  captionHeight: number;
+  frameInset: number;
+};
+
+export type TScreenshotsGrid = {
+  grid: TBox;
+  cells: TBox[];
+};
+
+export type TScreenshotsPager = {
+  previous: TBox;
+  next: TBox;
+  arrowSize: number;
+};
+
+export type TScreenshotsPanel = {
+  box: TBox;
+  buttonHeight: number;
+  gap: number;
+  titleFont: number;
+  bodyFont: number;
+  arrowSize: number;
+};
+
 export type TScreenshotsLayout = {
   content: TBox;
   cells: TBox[];
@@ -20,6 +48,8 @@ export type TScreenshotsLayout = {
   footer: TBox;
   viewer: TBox;
   viewerCaption: TBox;
+  pager: TScreenshotsPager | null;
+  panel: TScreenshotsPanel | null;
   frameInset: number;
   buttonHeight: number;
   buttonWidth: number;

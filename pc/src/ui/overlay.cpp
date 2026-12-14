@@ -171,6 +171,31 @@ namespace cr::ui {
             }
         }
 
+        bool isTouchEvent(const SDL_Event *ev) {
+            switch (ev->type) {
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_CANCELED:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        constexpr float kTouchDragThresholdDp = 10.0f;
+
+        float touchDragThreshold() {
+            SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+            const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
+            const float scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+            return kTouchDragThresholdDp * (scale > 0.0f ? scale : 1.0f);
+        }
+
+        bool freecamHudShown() {
+            return phase() == Phase::Game && freecam::active();
+        }
+
         MenuInput menuInputFromSdl(const SDL_Event *ev, std::uint32_t toggleKey) {
             MenuInput input;
             input.escape = isEscapeEvent(ev, toggleKey);
@@ -247,6 +272,7 @@ namespace cr::ui {
         }
 
         refreshFrameInterval();
+        applySafeArea();
         router_->attach(host_.get());
         host_->setOpen(visible_ || ::Config::display.fps_counter.value);
 
@@ -326,12 +352,17 @@ namespace cr::ui {
             host_->pushEvent(json);
     }
 
+    void Overlay::holdOpen(float seconds) {
+        if (seconds > holdSeconds_)
+            holdSeconds_ = seconds;
+    }
+
     bool Overlay::wantsHost() const {
         if (visible_)
             return true;
         if (phase() != Phase::Game)
             return false;
-        return ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
+        return holdSeconds_ > 0.0f || ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
     }
 
     bool Overlay::shouldRender() const {
@@ -404,6 +435,7 @@ namespace cr::ui {
         }
 
         pushFreecamState(dt);
+        holdSeconds_ = holdSeconds_ > dt ? holdSeconds_ - dt : 0.0f;
         host_->setOpen(wantsHost());
 
         syncSurfaceMetrics();
@@ -436,6 +468,12 @@ namespace cr::ui {
         metrics_ = current;
         refreshFrameInterval();
         host_->resize(metrics_.logicalWidth, metrics_.logicalHeight, metrics_.scale);
+        applySafeArea();
+    }
+
+    void Overlay::applySafeArea() {
+        const Insets &safe = metrics_.safeArea;
+        host_->setSafeArea(safe.top, safe.right, safe.bottom, safe.left);
     }
 
     void Overlay::presentGL(int framebufferWidth, int framebufferHeight) {
@@ -530,7 +568,9 @@ namespace cr::ui {
             return;
         }
 
-        if (!acceptInput(menuInputFromSdl(ev, config_.toggleKey)))
+        const bool accepted = acceptInput(menuInputFromSdl(ev, config_.toggleKey));
+        const bool hudTouch = host_ && isTouchEvent(ev) && freecamHudShown();
+        if (!accepted && !hudTouch)
             return;
 
         creact_event translated;
@@ -538,6 +578,10 @@ namespace cr::ui {
             return;
 
         const std::lock_guard<std::mutex> lock(hostMutex_);
+        if (isTouchEvent(ev)) {
+            touchScroll_.deliver(*host_, translated, metrics_.windowDensity, touchDragThreshold());
+            return;
+        }
         host_->handleEvent(translated);
     }
 #endif

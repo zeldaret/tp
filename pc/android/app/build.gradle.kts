@@ -37,7 +37,8 @@ android {
                     "-DCPM_SOURCE_CACHE=${project.rootDir}/.cpm-cache",
                     "-DCMAKE_LIBRARY_PATH=",
                     "-DCMAKE_SYSTEM_IGNORE_PATH=/usr/lib/x86_64-linux-gnu;/usr/include/x86_64-linux-gnu",
-                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                    "-DRAINFALL_USE_GLES3=ON"
                 )
                 val defaultJobs = maxOf(1, Runtime.getRuntime().availableProcessors() / 2)
                 val jobs = (project.findProperty("CR_NATIVE_JOBS") as String?)?.toIntOrNull()

@@ -1,0 +1,43 @@
+.categoryRailItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: auto;
+}
+
+.categoryRailItemActive {
+  border-left-color: #c9a84c;
+  background-color: rgba(201, 168, 76, 0.06);
+}
+
+.categoryRailItemFocused {
+  background-color: rgba(201, 168, 76, 0.12);
+}
+
+.categoryRailName {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.categoryRailNameActive {
+  color: #f1e8cc;
+}
+
+.categoryRailCount {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(224, 130, 61, 0.75);
+  white-space: nowrap;
+}
+
+.categoryRailCountActive {
+  color: #c9a84c;
+}
