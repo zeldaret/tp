@@ -129,7 +129,7 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
             mReCPd::stopMoter();
 #endif
 
-            for (s32 i = 0; i < FPCM_MANAGEMENT_GAMEPAD_COUNT; i++) {
+            for (u32 i = 0; i < FPCM_MANAGEMENT_GAMEPAD_COUNT; i++) {
 #if PLATFORM_WII
                 mReCPd::stopMoterWave(i);
 #else
