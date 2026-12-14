@@ -64,7 +64,7 @@ namespace cr::ui::bridge {
                     const saves::FreshNames names = freshNames(message);
                     started = file.empty() ? saves::requestNew(names) : saves::requestNewInSlot(file, message.value("slot", -1), names);
                 } else if (mode == "freshFile") {
-                    started = saves::requestNewCard(freshNames(message));
+                    started = saves::requestNewCard(freshNames(message), message.value("fileName", ""));
                 } else {
                     saves::cancelPendingLoad();
                 }

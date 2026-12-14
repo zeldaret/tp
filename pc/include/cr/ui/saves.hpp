@@ -27,7 +27,7 @@ namespace cr::ui::saves {
 
     bool requestNewInSlot(std::string_view id, int slot, const FreshNames &names);
 
-    bool requestNewCard(const FreshNames &names);
+    bool requestNewCard(const FreshNames &names, std::string_view fileName);
 
     std::string lastError();
 

@@ -46,6 +46,7 @@ namespace cr::ui::saves {
         constexpr int kMaxCardNumber = 999;
         constexpr size_t kNameLength = 16;
         constexpr size_t kMaxNameChars = 8;
+        constexpr size_t kMaxCardIdChars = 24;
         constexpr size_t kStageNameLength = 8;
         constexpr u8 kFusedShadowCount = 3;
         constexpr u8 kMirrorShardCount = 4;
@@ -75,6 +76,11 @@ namespace cr::ui::saves {
         struct StageLabel {
             std::string_view prefix;
             std::string_view label;
+        };
+
+        constexpr std::string_view kReservedCardIds[] = {
+            "CON",  "PRN",  "AUX",  "NUL",  "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7",
+            "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
         };
 
         constexpr StageLabel kStageLabels[] = {
@@ -620,6 +626,49 @@ namespace cr::ui::saves {
             return clean;
         }
 
+        bool isCardIdCharacter(char character) {
+            return isNameCharacter(character) || character == '_' || character == '-';
+        }
+
+        std::string upperCased(std::string_view text) {
+            std::string upper(text);
+            for (char &character: upper) {
+                if (character >= 'a' && character <= 'z')
+                    character = static_cast<char>(character - 32);
+            }
+            return upper;
+        }
+
+        bool isReservedCardId(std::string_view id) {
+            const std::string device = upperCased(trimSpaces(std::string(id.substr(0, id.find('.')))));
+            return std::find(std::begin(kReservedCardIds), std::end(kReservedCardIds), device) != std::end(kReservedCardIds);
+        }
+
+        bool isCardIdTaken(std::string_view id) {
+            if (cardExists(id))
+                return true;
+            const std::string wanted = upperCased(id);
+            for (const fs::directory_entry &entry: cardEntries()) {
+                if (upperCased(fromUtf8Path(entry.path().stem())) == wanted)
+                    return true;
+            }
+            return false;
+        }
+
+        std::optional<std::string> cardIdProblem(std::string_view id) {
+            if (id.empty())
+                return "The save file needs a name";
+            if (id.size() > kMaxCardIdChars)
+                return "That save file name is too long";
+            if (!std::all_of(id.begin(), id.end(), isCardIdCharacter))
+                return "That save file name has characters that cannot be used";
+            if (id.front() == '.' || id.back() == '.' || isReservedCardId(id))
+                return "That save file name cannot be used";
+            if (isCardIdTaken(id))
+                return "A save file with that name already exists";
+            return std::nullopt;
+        }
+
         void applyName(std::string_view chosen, u32 messageId, const char *fallback, void (*apply)(const char *)) {
             const std::string clean = cleanName(chosen);
             if (!clean.empty()) {
@@ -749,10 +798,15 @@ namespace cr::ui::saves {
         return startFresh(stem, slot, names);
     }
 
-    bool requestNewCard(const FreshNames &names) {
+    bool requestNewCard(const FreshNames &names, std::string_view fileName) {
         if (phase() != Phase::Boot)
             return fail("A game is already running");
-        return startFreshCard(names);
+        const std::string id = stripExtension(trimSpaces(std::string(fileName)));
+        if (id.empty())
+            return startFreshCard(names);
+        if (std::optional<std::string> problem = cardIdProblem(id))
+            return fail(std::move(*problem));
+        return startFresh(id, 0, names);
     }
 
     std::string lastError() {
