@@ -209,7 +209,7 @@ const std::vector<MenuItem>& rootItems() {
                     .rawValues = {0, 1, 2, 3},
                     .valuePtr = &Config::display.shadow_quality.value,
                     .onChange = applyShadowQuality}},
-#ifndef __SWITCH__
+#if !defined(__SWITCH__) && !defined(__ANDROID__)
                 MenuOption{{
                     .label = "Graphics Backend",
                     .description = "Which GPU API the renderer runs on",
