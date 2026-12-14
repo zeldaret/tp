@@ -10,7 +10,7 @@ if(BUILD_SWITCH)
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
 endif()
 
-project(CourageReborn VERSION 0.3.0 LANGUAGES C CXX)
+project(CourageReborn VERSION 0.3.2 LANGUAGES C CXX)
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
     set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
