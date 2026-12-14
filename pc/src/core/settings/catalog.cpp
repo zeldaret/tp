@@ -215,8 +215,13 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Which GPU API the renderer runs on",
                     .note = kRestartNote,
                     .type = OptionType::Cycle,
+#if HAS_OPENGL_BACKEND
                     .choices = {"Automatic", "SDL3 GPU", "OpenGL"},
                     .rawValues = {0, 1, 2},
+#else
+                    .choices = {"Automatic", "SDL3 GPU"},
+                    .rawValues = {0, 1},
+#endif
                     .valuePtr = &Config::display.backend.value}},
 #endif
                 MenuOption{{

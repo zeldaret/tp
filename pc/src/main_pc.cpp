@@ -96,8 +96,10 @@ namespace {
         switch (choice) {
             case BackendChoice::SDL3_GPU:
                 return "sdl3gpu";
+#if HAS_OPENGL_BACKEND
             case BackendChoice::OPENGL:
                 return "opengl";
+#endif
             default:
                 return "auto";
         }
