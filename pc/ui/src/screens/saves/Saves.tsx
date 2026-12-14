@@ -17,7 +17,7 @@ import { Dialog } from "@/components/panels/Dialog";
 import { Toast } from "@/components/panels/Toast";
 import { EmptySaves } from "@/parts/saves/EmptySaves";
 import { FilePicker } from "@/parts/saves/FilePicker";
-import { NameEntry } from "@/parts/nameEntry/NameEntry";
+import { NewGameEntry } from "@/parts/nameEntry/NewGameEntry";
 import { LogDetail } from "@/parts/saves/LogDetail";
 import { SlotsView } from "@/parts/saves/SlotsView";
 import { newestFileIndex } from "@/utils/saves/newestFileIndex";
@@ -181,7 +181,7 @@ export function Saves() {
         />
       )}
       <Toast toast={toast} />
-      {newGame.naming && <NameEntry onConfirm={newGame.confirm} onCancel={newGame.cancel} />}
+      <NewGameEntry newGame={newGame} />
       {deleting && (
         <Dialog
           title="Delete Save File?"

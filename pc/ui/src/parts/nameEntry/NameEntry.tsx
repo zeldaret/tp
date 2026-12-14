@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { EKeyLayer, EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { ENameField, ENameKeyAction } from "@/types/nameEntry";
-import type { TNameCursor, TNameKey, TNewGameNames } from "@/types/nameEntry";
+import type { TNameCursor, TNameKey, TNameValues } from "@/types/nameEntry";
 import { pressMenuKey, useMenuKeys, useUiScale, useUiSound } from "@/hooks";
 import { FrameButton } from "@/components/buttons/FrameButton";
 import { PromptGlyph } from "@/components/buttons/PromptGlyph";
@@ -16,7 +16,7 @@ import { NameField } from "./NameField";
 import { NameKeyboard } from "./NameKeyboard";
 import { nameEntryLayout } from "./nameEntryLayout";
 import { nameKeys } from "./nameKeys";
-import { defaultNames, nameCharacters } from "./nameRules";
+import { nameRules } from "./nameRules";
 import "./nameEntry.css";
 
 const legend: readonly TLegendEntry[] = [
@@ -25,41 +25,43 @@ const legend: readonly TLegendEntry[] = [
   { key: EMenuKey.Extra, label: "Shift" },
 ];
 
-const nameFields: readonly ENameField[] = [ENameField.Hero, ENameField.Horse];
-
-const fieldLabels: Readonly<Record<ENameField, string>> = {
-  [ENameField.Hero]: "HERO",
-  [ENameField.Horse]: "HORSE",
-};
-
-const fieldDefaults: Readonly<Record<ENameField, string>> = {
-  [ENameField.Hero]: defaultNames.playerName,
-  [ENameField.Horse]: defaultNames.horseName,
-};
-
 export interface INameEntryProps {
-  onConfirm: (names: TNewGameNames) => void;
+  title: string;
+  fields: readonly ENameField[];
+  defaults?: Partial<TNameValues>;
+  lastLabel: string;
+  problem?: (field: ENameField, value: string) => string | null;
+  onConfirm: (names: TNameValues) => void;
   onCancel: () => void;
 }
 
-export function NameEntry({ onConfirm, onCancel }: INameEntryProps) {
+export function NameEntry({ title, fields, defaults, lastLabel, problem, onConfirm, onCancel }: INameEntryProps) {
   const ui = useUiScale();
   const { screen, px } = ui;
   const sound = useUiSound();
-  const layout = nameEntryLayout(ui);
-  const [names, setNames] = useState<Record<ENameField, string>>(fieldDefaults);
-  const [field, setField] = useState(ENameField.Hero);
+  const layout = nameEntryLayout(ui, fields);
+  const fallback = (entry: ENameField): string => defaults?.[entry] ?? nameRules[entry].fallback;
+  const [names, setNames] = useState<TNameValues>(() => ({
+    [ENameField.Hero]: fallback(ENameField.Hero),
+    [ENameField.Horse]: fallback(ENameField.Horse),
+    [ENameField.File]: fallback(ENameField.File),
+  }));
+  const [field, setField] = useState(fields[0] ?? ENameField.Hero);
   const [editing, setEditing] = useState(false);
   const [upper, setUpper] = useState(false);
   const [cursor, setCursor] = useState<TNameCursor>({ row: 0, column: 0 });
 
   const name = names[field];
+  const rule = nameRules[field];
+  const fieldIndex = fields.indexOf(field);
+  const previousField = fields[fieldIndex - 1];
+  const nextField = fields[fieldIndex + 1];
 
   const updateName = (change: (value: string) => string): void => setNames((current) => ({ ...current, [field]: change(current[field]) }));
 
   const type = (text: string): void => {
     if (name.length === 0) setUpper(false);
-    updateName((value) => appendName(value, text));
+    updateName((value) => appendName(value, text, rule));
   };
 
   const erase = (): void => {
@@ -76,23 +78,25 @@ export function NameEntry({ onConfirm, onCancel }: INameEntryProps) {
 
   const submit = (): void => {
     sound.click();
-    const settled = { ...names, [field]: finalName(name, fieldDefaults[field]) };
+    const settled = { ...names, [field]: finalName(name, fallback(field)) };
+    if (problem?.(field, settled[field])) return;
+
     setNames(settled);
 
-    if (field === ENameField.Hero) setField(ENameField.Horse);
-    else onConfirm({ playerName: settled[ENameField.Hero], horseName: settled[ENameField.Horse] });
+    if (nextField !== undefined) setField(nextField);
+    else onConfirm(settled);
   };
 
   const back = (): void => {
     sound.click();
     if (name.length > 0) erase();
-    else if (field === ENameField.Horse) setField(ENameField.Hero);
+    else if (previousField !== undefined) setField(previousField);
     else onCancel();
   };
 
   const stepBack = (): void => {
     sound.click();
-    if (field === ENameField.Horse) setField(ENameField.Hero);
+    if (previousField !== undefined) setField(previousField);
     else onCancel();
   };
 
@@ -142,7 +146,7 @@ export function NameEntry({ onConfirm, onCancel }: INameEntryProps) {
     if (editing) return;
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key.length !== 1 || !nameCharacters.test(event.key)) return;
+      if (event.key.length !== 1 || !rule.characters.test(event.key)) return;
 
       setEditing(true);
       type(event.shiftKey ? event.key.toUpperCase() : event.key.toLowerCase());
@@ -172,19 +176,21 @@ export function NameEntry({ onConfirm, onCancel }: INameEntryProps) {
     EKeyLayer.Dialog,
   );
 
-  const doneLabel = field === ENameField.Hero ? "Next" : "Start";
+  const doneLabel = nextField !== undefined ? "Next" : lastLabel;
 
   return (
     <box className="nameEntryShade" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
       <box className="nameEntry" style={{ width: screen.width, height: screen.height }}>
-        <Panel box={layout.panel} title="New Game">
-          {nameFields.map((entry) => (
+        <Panel box={layout.panel} title={title}>
+          {fields.map((entry) => (
             <NameField
               key={entry}
               box={layout.fields[entry]}
               labelFont={layout.fieldLabelFont}
               font={layout.fieldFont}
-              label={fieldLabels[entry]}
+              label={nameRules[entry].label}
+              maxLength={nameRules[entry].maxLength}
+              problem={problem?.(entry, names[entry]) ?? null}
               value={names[entry]}
               active={field === entry}
               editing={editing && field === entry}

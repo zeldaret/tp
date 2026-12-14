@@ -105,6 +105,7 @@ export type TGameStart = {
   mode: EStartMode;
   file?: string;
   slot?: number;
+  fileName?: string;
   playerName?: string;
   horseName?: string;
 };

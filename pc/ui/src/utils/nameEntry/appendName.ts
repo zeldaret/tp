@@ -1,7 +1,7 @@
-import { nameCharacters, nameMaxLength } from "@/parts/nameEntry/nameRules";
+import type { TNameRule } from "@/types/nameEntry";
 
-export function appendName(name: string, text: string): string {
-  const typed = [...text].filter((character) => nameCharacters.test(character)).join("");
+export function appendName(name: string, text: string, rule: TNameRule): string {
+  const typed = [...text].filter((character) => rule.characters.test(character)).join("");
 
-  return (name + typed).slice(0, nameMaxLength);
+  return (name + typed).slice(0, rule.maxLength);
 }

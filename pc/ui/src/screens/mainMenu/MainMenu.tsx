@@ -11,7 +11,7 @@ import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { PhoneMenu } from "@/parts/mainMenu/layout/PhoneMenu";
 import { pageFrameLayout } from "@/components/page/pageFrameLayout";
-import { NameEntry } from "@/parts/nameEntry/NameEntry";
+import { NewGameEntry } from "@/parts/nameEntry/NewGameEntry";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import { mainItems } from "@/utils/mainMenu/mainItems";
 import { returnItem } from "@/utils/mainMenu/returnItem";
@@ -97,7 +97,7 @@ export function MainMenu() {
           <MenuSecondary />
           <MenuHint />
         </box>
-        {newGame.naming && <NameEntry onConfirm={newGame.confirm} onCancel={newGame.cancel} />}
+        <NewGameEntry newGame={newGame} />
       </MenuLayout>
     </MenuContext.Provider>
   );

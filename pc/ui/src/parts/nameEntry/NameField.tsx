@@ -3,7 +3,6 @@ import { setFocus } from "creact";
 import type { CrNodeHandle } from "creact";
 import type { TBox } from "@/types/layout";
 import { useUiScale } from "@/hooks";
-import { nameMaxLength } from "./nameRules";
 import "./nameField.css";
 
 const submitKeys: ReadonlySet<string> = new Set(["Return", "Enter", "KeypadEnter"]);
@@ -13,6 +12,8 @@ export interface INameFieldProps {
   labelFont: number;
   font: number;
   label: string;
+  maxLength: number;
+  problem: string | null;
   value: string;
   active: boolean;
   editing: boolean;
@@ -25,7 +26,7 @@ export interface INameFieldProps {
   onSubmit: () => void;
 }
 
-export function NameField({ box, labelFont, font, label, value, active, editing, focusOnSelect, onSelect, onFocus, onBlur, onType, onErase, onSubmit }: INameFieldProps) {
+export function NameField({ box, labelFont, font, label, maxLength, problem, value, active, editing, focusOnSelect, onSelect, onFocus, onBlur, onType, onErase, onSubmit }: INameFieldProps) {
   const { px } = useUiScale();
   const inputRef = useRef<CrNodeHandle>(null);
 
@@ -33,6 +34,7 @@ export function NameField({ box, labelFont, font, label, value, active, editing,
     if (editing) setFocus(inputRef.current);
   }, [editing]);
 
+  const labelClass = problem ? "nameFieldLabel nameFieldLabelBad" : active ? "nameFieldLabel nameFieldLabelOn" : "nameFieldLabel";
   const className = editing ? "nameField nameFieldEditing" : active ? "nameField nameFieldActive" : "nameField";
 
   return (
@@ -45,11 +47,11 @@ export function NameField({ box, labelFont, font, label, value, active, editing,
       }}
     >
       <box className="nameFieldHeader">
-        <text className={active ? "nameFieldLabel nameFieldLabelOn" : "nameFieldLabel"} style={{ fontSize: labelFont }}>
-          {label}
+        <text className={labelClass} style={{ fontSize: labelFont }}>
+          {problem ?? label}
         </text>
         <text className="nameFieldCount" style={{ fontSize: labelFont }}>
-          {`${value.length}/${nameMaxLength}`}
+          {`${value.length}/${maxLength}`}
         </text>
       </box>
       <textinput

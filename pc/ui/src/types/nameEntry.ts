@@ -4,7 +4,22 @@ import type { TBox } from "./layout";
 export enum ENameField {
   Hero = 0,
   Horse = 1,
+  File = 2,
 }
+
+export enum ENewGameStep {
+  File = "file",
+  Names = "names",
+}
+
+export type TNameRule = {
+  label: string;
+  fallback: string;
+  maxLength: number;
+  characters: RegExp;
+};
+
+export type TNameValues = Record<ENameField, string>;
 
 export enum ENameKeyAction {
   Type = "type",
@@ -32,9 +47,11 @@ export type TNewGameNames = {
 };
 
 export type TNewGame = {
-  naming: boolean;
+  step: ENewGameStep | null;
+  fileName: string | null;
   begin: (start: TGameStart) => void;
   cancel: () => void;
+  nameFile: (fileName: string) => void;
   confirm: (names: TNewGameNames) => void;
 };
 

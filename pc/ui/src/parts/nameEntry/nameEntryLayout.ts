@@ -2,14 +2,30 @@ import { EFormFactor } from "@/types/engine";
 import type { TUiScale } from "@/types/engine";
 import { ENameField } from "@/types/nameEntry";
 import type { TNameEntryLayout } from "@/types/nameEntry";
+import type { TBox } from "@/types/layout";
 import { centerBox, takeBottom, takeTop } from "@/engine/boxes";
 import { panelBody } from "@/utils/panels/panelBody";
 import { panelPadding } from "@/utils/panels/panelPadding";
 import { keyboardUnits, nameKeys } from "./nameKeys";
 
 const keyRows = nameKeys.length;
+const hiddenField: TBox = { left: 0, top: 0, width: 0, height: 0 };
 
-function desktopNameEntry(ui: TUiScale): TNameEntryLayout {
+function fieldBoxes(row: TBox, shown: readonly ENameField[], gap: number): Record<ENameField, TBox> {
+  const width = Math.round((row.width - gap * (shown.length - 1)) / shown.length);
+  const boxes: Record<ENameField, TBox> = {
+    [ENameField.Hero]: hiddenField,
+    [ENameField.Horse]: hiddenField,
+    [ENameField.File]: hiddenField,
+  };
+  shown.forEach((field, index) => {
+    boxes[field] = { left: row.left + index * (width + gap), top: row.top, width, height: row.height };
+  });
+
+  return boxes;
+}
+
+function desktopNameEntry(ui: TUiScale, shown: readonly ENameField[]): TNameEntryLayout {
   const { screen, px } = ui;
   const keyHeight = px(54);
   const keyGap = px(10);
@@ -28,12 +44,7 @@ function desktopNameEntry(ui: TUiScale): TNameEntryLayout {
   const area = { left: 0, top: 0, width: body.width, height: body.height };
   const [fieldRow, belowFields] = takeTop(area, fieldHeight, sectionGap);
   const [keyboard, legend] = takeBottom(belowFields, legendHeight, sectionGap);
-  const fieldGap = px(24);
-  const fieldWidth = Math.round((fieldRow.width - fieldGap) / 2);
-  const fields = {
-    [ENameField.Hero]: { left: fieldRow.left, top: fieldRow.top, width: fieldWidth, height: fieldRow.height },
-    [ENameField.Horse]: { left: fieldRow.left + fieldWidth + fieldGap, top: fieldRow.top, width: fieldWidth, height: fieldRow.height },
-  };
+  const fields = fieldBoxes(fieldRow, shown, px(24));
 
   return {
     panel,
@@ -61,7 +72,7 @@ function desktopNameEntry(ui: TUiScale): TNameEntryLayout {
   };
 }
 
-function phoneNameEntry(ui: TUiScale): TNameEntryLayout {
+function phoneNameEntry(ui: TUiScale, shown: readonly ENameField[]): TNameEntryLayout {
   const { screen, px, safeArea } = ui;
   const fieldHeight = px(128);
   const fieldGap = px(24);
@@ -87,14 +98,10 @@ function phoneNameEntry(ui: TUiScale): TNameEntryLayout {
   const area = { left: 0, top: 0, width: body.width, height: body.height };
   const [fieldRow, belowFields] = takeTop(area, fieldHeight, sectionGap);
   const [hint, actions] = takeTop(belowFields, hintHeight, sectionGap);
-  const fieldWidth = Math.round((fieldRow.width - fieldGap) / 2);
 
   return {
     panel,
-    fields: {
-      [ENameField.Hero]: { left: fieldRow.left, top: fieldRow.top, width: fieldWidth, height: fieldRow.height },
-      [ENameField.Horse]: { left: fieldRow.left + fieldWidth + fieldGap, top: fieldRow.top, width: fieldWidth, height: fieldRow.height },
-    },
+    fields: fieldBoxes(fieldRow, shown, fieldGap),
     keyboard: { left: 0, top: 0, width: 0, height: 0 },
     legend: { left: 0, top: 0, width: 0, height: 0 },
     hint,
@@ -118,6 +125,6 @@ function phoneNameEntry(ui: TUiScale): TNameEntryLayout {
   };
 }
 
-export function nameEntryLayout(ui: TUiScale): TNameEntryLayout {
-  return ui.formFactor === EFormFactor.Phone ? phoneNameEntry(ui) : desktopNameEntry(ui);
+export function nameEntryLayout(ui: TUiScale, shown: readonly ENameField[]): TNameEntryLayout {
+  return ui.formFactor === EFormFactor.Phone ? phoneNameEntry(ui, shown) : desktopNameEntry(ui, shown);
 }
