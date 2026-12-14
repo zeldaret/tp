@@ -596,18 +596,6 @@ namespace cr::ui::saves {
             changeGameScene();
         }
 
-        void readOrInitCard() {
-            mDoMemCd_Load();
-            if (mDoMemCd_LoadSync(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0) == 1)
-                return;
-            sCardBuffer.fill(0);
-            for (int slot = 0; slot < SAVEDATA_NUM; slot++) {
-                dComIfGs_setInitDataToCard(sCardBuffer.data(), slot);
-                mDoMemCdRWm_SetCheckSumGameData(sCardBuffer.data(), slot);
-            }
-            mDoMemCd_save(sCardBuffer.data(), static_cast<u32>(sCardBuffer.size()), 0);
-        }
-
         bool isNameCharacter(char character) {
             return (character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
                    (character >= '0' && character <= '9') || character == ' ' || character == ',' || character == '.';
@@ -797,9 +785,7 @@ namespace cr::ui::saves {
             return false;
         const int slot = sPendingLoad.slot;
         const bool fresh = sPendingLoad.fresh;
-        if (fresh) {
-            readOrInitCard();
-        } else if (!readCardSlot(slot)) {
+        if (!fresh && !readCardSlot(slot)) {
             LOG_WARN("save load: slot {} of {} is unreadable, staying on the title screen", slot, activeCardId());
             sPendingLoad = {};
             return false;
