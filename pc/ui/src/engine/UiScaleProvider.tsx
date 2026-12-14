@@ -4,6 +4,7 @@ import type { TSafeArea, TViewport } from "@/types/engine";
 import { UiScaleContext } from "@/hooks/system/useUiScale";
 import { useViewport } from "@/hooks/system/useViewport";
 import { useSafeArea } from "@/hooks/system/useSafeArea";
+import { useDisplayScale } from "@/hooks/system/useDisplayScale";
 import { useSettings } from "@/hooks/settings/useSettings";
 import { pickFormFactor } from "@/utils/engine/pickFormFactor";
 
@@ -21,9 +22,10 @@ function settingNumber(value: unknown, fallback: number): number {
 export function UiScaleProvider({ children }: IUiScaleProviderProps) {
   const screen = useViewport();
   const insets = useSafeArea();
+  const displayScale = useDisplayScale();
   const settings = useSettings();
   const menuScale = settingNumber(settings.values["game.creact_ui_scale"], 1.0);
-  const formFactor = pickFormFactor(settingNumber(settings.values["game.ui_form_factor"], 0), screen);
+  const formFactor = pickFormFactor(settingNumber(settings.values["game.ui_form_factor"], 0), screen, displayScale);
   const base = formFactor === EFormFactor.Phone ? phoneBase : desktopBase;
   const scale = Math.min(screen.width / base.width, screen.height / base.height) * menuScale;
   const px = (basePixels: number): number => Math.round(basePixels * scale);

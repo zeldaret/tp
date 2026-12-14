@@ -1,4 +1,5 @@
 import type { CrBridge } from "creact";
+import type { TDisplayMetrics } from "./engine";
 import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
@@ -170,6 +171,7 @@ export enum EBridgeQuery {
   MapScan = "map/scan",
   MapCutscenes = "map/cutscenes",
   UpdaterState = "updater/state",
+  DisplayMetrics = "display/metrics",
 }
 
 export type TCommand =
@@ -288,6 +290,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
   [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
   [EBridgeQuery.UpdaterState]: { req: void; res: TUpdateState };
+  [EBridgeQuery.DisplayMetrics]: { req: void; res: TDisplayMetrics };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

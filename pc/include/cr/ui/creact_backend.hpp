@@ -38,6 +38,8 @@ namespace cr::ui {
 
     float readDisplayRefreshRate();
 
+    float readDisplayContentScale();
+
     bool describeRainfallBackend(creact::Host::CreateInfo &info, std::string &error);
 } // namespace cr::ui
 

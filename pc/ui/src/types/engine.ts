@@ -9,6 +9,10 @@ export type TViewport = {
   height: number;
 };
 
+export type TDisplayMetrics = {
+  contentScale: number;
+};
+
 export enum EFormFactor {
   Desktop = "desktop",
   Phone = "phone",
