@@ -101,6 +101,10 @@ set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${_creact_root}" "${CMAKE_BINARY_DIR}/_creact" EXCLUDE_FROM_ALL)
 
+if(RAINFALL_USE_GLES3 AND TARGET creact_render)
+    target_compile_definitions(creact_render PRIVATE RAINFALL_USE_GLES3=1)
+endif()
+
 if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
     add_dependencies(creact_shaders shadercross)
     if(_cr_spirv_dxc)

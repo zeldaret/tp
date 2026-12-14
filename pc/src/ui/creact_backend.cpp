@@ -116,6 +116,19 @@ namespace cr::ui {
     }
 #endif
 
+#ifdef __SWITCH__
+    float readDisplayContentScale() {
+        return 1.0f;
+    }
+#else
+    float readDisplayContentScale() {
+        SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+        const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
+        const float scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+        return scale > 0.0f ? scale : 1.0f;
+    }
+#endif
+
     bool describeRainfallBackend(creact::Host::CreateInfo &info, std::string &error) {
         const rainfall::backend::Kind kind = activeBackendKind();
 

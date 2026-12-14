@@ -83,6 +83,28 @@ export type TPhoneMenuLayout = {
   slabGap: number;
 };
 
+export type TPhoneContinueLayout = {
+  pad: number;
+  innerWidth: number;
+  titleFont: number;
+  titleGap: number;
+  ruleGap: number;
+  nameFont: number;
+  areaFont: number;
+  areaGap: number;
+  heartSize: number;
+  heartSpacing: number;
+  heartsPerRow: number;
+  heartsGap: number;
+  statsGap: number;
+  columnGap: number;
+  columnWidth: number;
+  captionFont: number;
+  captionGap: number;
+  valueFont: number;
+  skeletonBar: number;
+};
+
 export type TMenuTogglesLayout = {
   button: number;
   icon: number;

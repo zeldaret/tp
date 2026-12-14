@@ -1,0 +1,37 @@
+.nameKeyboard {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+}
+
+.nameKey {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 18, 14, 0.55);
+  border: 1px solid rgba(214, 202, 166, 0.18);
+  cursor: pointer;
+  transition: border-color 100ms ease-out;
+}
+
+.nameKeyLit {
+  border-color: rgba(232, 193, 90, 0.45);
+}
+
+.nameKeySelected {
+  background: rgba(232, 193, 90, 0.16);
+  border-color: rgba(232, 193, 90, 0.9);
+}
+
+.nameKeyLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #e6dcc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.nameKeyLabelOn {
+  color: #fbf3dc;
+}

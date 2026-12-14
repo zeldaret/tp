@@ -93,11 +93,16 @@ namespace {
     }
 
     const char *backendName(int choice) {
+#if defined(__ANDROID__) && HAS_OPENGL_BACKEND
+        return "opengl";
+#endif
         switch (choice) {
             case BackendChoice::SDL3_GPU:
                 return "sdl3gpu";
+#if HAS_OPENGL_BACKEND
             case BackendChoice::OPENGL:
                 return "opengl";
+#endif
             default:
                 return "auto";
         }

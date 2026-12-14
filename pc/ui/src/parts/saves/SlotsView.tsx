@@ -43,6 +43,8 @@ export function SlotsView({
   const [zone, setZone] = useState(ESavesZone.Slots);
   const [tool, setTool] = useState(ESavesTool.OpenFolder);
   const lastSlot = file.slots.length - 1;
+  const toolGap = layout.toolGap;
+  const toolWidth = Math.min(px(330), Math.round((layout.footer.width - toolGap * 2) / fileTools.length));
 
   const focusFile = (): void => {
     if (zone === ESavesZone.File) return;
@@ -85,8 +87,8 @@ export function SlotsView({
   };
 
   const toolKey = (key: EMenuKey): void => {
-    if (key === EMenuKey.Left) focusTool(ESavesTool.OpenFolder);
-    else if (key === EMenuKey.Right) focusTool(ESavesTool.DeleteFile);
+    if (key === EMenuKey.Left) focusTool(Math.max(ESavesTool.OpenFolder, tool - 1));
+    else if (key === EMenuKey.Right) focusTool(Math.min(ESavesTool.DeleteFile, tool + 1));
     else if (key === EMenuKey.Up) focusSlot(lastSlot);
     else if (key === EMenuKey.Confirm) onTool(tool);
   };
@@ -140,9 +142,9 @@ export function SlotsView({
         <ButtonRow
           box={layout.footer}
           buttons={fileTools}
-          buttonWidth={px(330)}
+          buttonWidth={toolWidth}
           height={layout.footer.height}
-          gap={layout.toolGap}
+          gap={toolGap}
           font={layout.buttonFont}
           focus={zone === ESavesZone.Tools ? tool : null}
           onFocus={focusTool}
@@ -155,7 +157,7 @@ export function SlotsView({
           font={layout.barFont}
           buttonHeight={layout.buttonHeight}
           buttonFont={layout.buttonFont}
-          gap={layout.toolGap}
+          gap={toolGap}
           label={file.filename}
           detail={logsLabel(file)}
           index={fileIndex}

@@ -6,11 +6,12 @@ import type { TMenuContext, TMenuEntry, TMenuFocus } from "@/types/mainMenu";
 import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { TitlePlate } from "@/components/panels/TitlePlate";
-import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMenuPreferences, useMoreMenu } from "@/hooks/mainMenu";
+import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMenuPreferences, useMoreMenu, useNewGame } from "@/hooks/mainMenu";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { PhoneMenu } from "@/parts/mainMenu/layout/PhoneMenu";
 import { pageFrameLayout } from "@/components/page/pageFrameLayout";
+import { NewGameEntry } from "@/parts/nameEntry/NewGameEntry";
 import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import { mainItems } from "@/utils/mainMenu/mainItems";
 import { returnItem } from "@/utils/mainMenu/returnItem";
@@ -31,7 +32,8 @@ export function MainMenu() {
   const nav = useMenuFocus(items, returnTo);
   const more = useMoreMenu(items, nav.setFocus, nav.focus.zone === EMenuZone.More);
   const preferences = useMenuPreferences();
-  const actions = useMenuActions(more.open, preferences);
+  const newGame = useNewGame();
+  const actions = useMenuActions(more.open, preferences, newGame.begin);
 
   useMenuMusic(leaving);
 
@@ -95,6 +97,7 @@ export function MainMenu() {
           <MenuSecondary />
           <MenuHint />
         </box>
+        <NewGameEntry newGame={newGame} />
       </MenuLayout>
     </MenuContext.Provider>
   );

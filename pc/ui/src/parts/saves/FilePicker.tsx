@@ -28,6 +28,7 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
   const sound = useUiSound();
   const [row, setRow] = useState(current);
   const [tool, setTool] = useState<ESavesTool | null>(null);
+  const newFileRow = files.length;
 
   const focusRow = (index: number): void => {
     if (tool === null && index === row) return;
@@ -45,11 +46,20 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
   };
 
   const pressRow = (index: number): void => {
+    if (index === newFileRow) {
+      onTool(ESavesTool.NewFile, index);
+      return;
+    }
+
     sound.click();
     onSelect(index);
   };
 
-  const pressTool = (pressed: ESavesTool): void => onTool(pressed, row);
+  const pressTool = (pressed: ESavesTool): void => {
+    if (pressed === ESavesTool.DeleteFile && row === newFileRow) return;
+
+    onTool(pressed, row);
+  };
 
   const dismiss = (): void => {
     sound.click();
@@ -66,13 +76,13 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
       } else if (tool === null) {
         if (key === EMenuKey.Up) focusRow(Math.max(0, row - 1));
         else if (key === EMenuKey.Down) {
-          if (row >= files.length - 1) focusTool(ESavesTool.OpenFolder);
+          if (row >= newFileRow) focusTool(ESavesTool.OpenFolder);
           else focusRow(row + 1);
         } else if (key === EMenuKey.Confirm) pressRow(row);
       } else {
         if (key === EMenuKey.Up) focusRow(row);
-        else if (key === EMenuKey.Left) focusTool(ESavesTool.OpenFolder);
-        else if (key === EMenuKey.Right) focusTool(ESavesTool.DeleteFile);
+        else if (key === EMenuKey.Left) focusTool(Math.max(ESavesTool.OpenFolder, tool - 1));
+        else if (key === EMenuKey.Right) focusTool(Math.min(ESavesTool.DeleteFile, tool + 1));
         else if (key === EMenuKey.Confirm) pressTool(tool);
       }
     },
@@ -102,8 +112,8 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
         >
           <Panel box={{ left: 0, top: 0, width: picker.width, height: picker.height }} title="Save Files">
             <List box={listBox} gap={layout.pickerRowGap}>
-              {(rowWidth, view) =>
-                files.map((file, index) => (
+              {(rowWidth, view) => [
+                ...files.map((file, index) => (
                   <ListRow
                     key={file.id}
                     width={rowWidth}
@@ -118,13 +128,25 @@ export function FilePicker({ layout, files, current, onSelect, onTool, onClose }
                     onHover={() => focusRow(index)}
                     onPress={() => pressRow(index)}
                   />
-                ))
-              }
+                )),
+                <ListRow
+                  key="newFile"
+                  width={rowWidth}
+                  height={layout.pickerRowHeight}
+                  font={layout.pickerRowFont}
+                  label="New File"
+                  sub="STARTS A NEW GAME IN QUEST LOG 1"
+                  selected={tool === null && row === newFileRow}
+                  view={view}
+                  onHover={() => focusRow(newFileRow)}
+                  onPress={() => pressRow(newFileRow)}
+                />,
+              ]}
             </List>
             <ButtonRow
               box={toolBox}
               buttons={fileTools}
-              buttonWidth={Math.round((toolBox.width - toolGap) / 2)}
+              buttonWidth={Math.round((toolBox.width - toolGap * (fileTools.length - 1)) / fileTools.length)}
               height={toolHeight}
               gap={toolGap}
               font={layout.buttonFont}

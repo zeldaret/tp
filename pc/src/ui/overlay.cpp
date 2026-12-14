@@ -183,6 +183,15 @@ namespace cr::ui {
             }
         }
 
+        constexpr float kTouchDragThresholdDp = 10.0f;
+
+        float touchDragThreshold() {
+            SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
+            const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
+            const float scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+            return kTouchDragThresholdDp * (scale > 0.0f ? scale : 1.0f);
+        }
+
         bool freecamHudShown() {
             return phase() == Phase::Game && freecam::active();
         }
@@ -343,12 +352,17 @@ namespace cr::ui {
             host_->pushEvent(json);
     }
 
+    void Overlay::holdOpen(float seconds) {
+        if (seconds > holdSeconds_)
+            holdSeconds_ = seconds;
+    }
+
     bool Overlay::wantsHost() const {
         if (visible_)
             return true;
         if (phase() != Phase::Game)
             return false;
-        return ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
+        return holdSeconds_ > 0.0f || ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
     }
 
     bool Overlay::shouldRender() const {
@@ -421,6 +435,7 @@ namespace cr::ui {
         }
 
         pushFreecamState(dt);
+        holdSeconds_ = holdSeconds_ > dt ? holdSeconds_ - dt : 0.0f;
         host_->setOpen(wantsHost());
 
         syncSurfaceMetrics();
@@ -563,6 +578,10 @@ namespace cr::ui {
             return;
 
         const std::lock_guard<std::mutex> lock(hostMutex_);
+        if (isTouchEvent(ev)) {
+            touchScroll_.deliver(*host_, translated, metrics_.windowDensity, touchDragThreshold());
+            return;
+        }
         host_->handleEvent(translated);
     }
 #endif

@@ -11871,7 +11871,7 @@ BOOL daAlink_c::checkRAction() {
 BOOL daAlink_c::checkMoveDoAction() {
     if (doTrigger()
 #if PLATFORM_PC
-    || (Config::enhancements.hold_roll.value && mDoCPd_c::getHoldA(PAD_1)
+    || (Config::enhancements.hold_roll.value && doButton()
         && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
 #endif
     ) {
@@ -19581,9 +19581,7 @@ int daAlink_c::draw() {
         BOOL firstPersonHookshot = dComIfGp_checkCameraAttentionStatus(field_0x317c, 0x20) &&
                                    checkHookshotReadyMaterialOffMode() && dComIfGd_getView() != NULL;
         if (firstPersonHookshot) {
-            cXyz viewRootPos;
-            mDoMtx_multVec(dComIfGd_getView()->viewMtx, &mHeldItemRootPos, &viewRootPos);
-            dComIfGd_setFirstPersonSide(viewRootPos.x < 0.0f ? -1.0f : 1.0f);
+            dComIfGd_setFirstPersonActive(true);
             dComIfGd_setListFirstPerson();
         }
 #endif

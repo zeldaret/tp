@@ -1,4 +1,5 @@
 import type { CrBridge } from "creact";
+import type { TDisplayMetrics } from "./engine";
 import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
@@ -87,6 +88,8 @@ export type TUiSound = {
 
 export enum EStartMode {
   New = "new",
+  Fresh = "fresh",
+  FreshFile = "freshFile",
   Continue = "continue",
   Load = "load",
 }
@@ -102,6 +105,9 @@ export type TGameStart = {
   mode: EStartMode;
   file?: string;
   slot?: number;
+  fileName?: string;
+  playerName?: string;
+  horseName?: string;
 };
 
 export enum ESystemTarget {
@@ -133,6 +139,8 @@ export enum EBridgeEvent {
   Fps = "game/fps",
   FreecamState = "freecam/state",
   Phase = "game/phase",
+  StartFailed = "game/start-failed",
+  ControllerConnected = "input/controller-connected",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
   ModUiPanelShow = "modui/panel/show",
@@ -164,6 +172,7 @@ export enum EBridgeQuery {
   MapScan = "map/scan",
   MapCutscenes = "map/cutscenes",
   UpdaterState = "updater/state",
+  DisplayMetrics = "display/metrics",
 }
 
 export type TCommand =
@@ -239,6 +248,8 @@ export type TEvent =
   | { type: EBridgeEvent.Fps; fps: number }
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
+  | { type: EBridgeEvent.StartFailed; message: string }
+  | { type: EBridgeEvent.ControllerConnected; name: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
   | { type: EBridgeEvent.ModUiPanelShow; modId: string }
@@ -280,6 +291,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
   [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
   [EBridgeQuery.UpdaterState]: { req: void; res: TUpdateState };
+  [EBridgeQuery.DisplayMetrics]: { req: void; res: TDisplayMetrics };
 }
 
 export type TBridge = CrBridge<TCommand, TEvent, IBridgeQueries>;

@@ -3,6 +3,8 @@ import { EMenuZone } from "@/types/mainMenu";
 import { GoldSlab } from "@/components/buttons/GoldSlab";
 import { useUiScale } from "@/hooks";
 import { useMenu } from "@/hooks/mainMenu/useMenu";
+import { phoneContinueLayout } from "@/parts/mainMenu/layout/phoneContinueLayout";
+import { PhoneSaveSlot } from "./PhoneSaveSlot";
 import { SaveSlot } from "./SaveSlot";
 import "./continueCard.css";
 
@@ -14,12 +16,14 @@ export interface IContinueCardProps {
 
 export function ContinueCard({ delay, width, height }: IContinueCardProps) {
   const { items, pressed, isFocused, hover, activate } = useMenu();
-  const { px, formFactor } = useUiScale();
+  const ui = useUiScale();
+  const { px, formFactor } = ui;
   const entry = items[0];
   if (!entry) return null;
 
   const selected = isFocused(EMenuZone.Main, 0);
   const labelColor = selected ? "#fbf3dc" : "#e6dcc0";
+  const phone = phoneContinueLayout(ui, width);
 
   return (
     <GoldSlab
@@ -32,13 +36,12 @@ export function ContinueCard({ delay, width, height }: IContinueCardProps) {
       onPress={() => activate(entry)}
     >
       {formFactor === EFormFactor.Phone ? (
-        <box className="continueCardBody continueCardBodyStacked" style={{ width, height, padding: px(32), gap: px(20) }}>
-          <text className="continueCardLabel" style={{ fontSize: px(40), color: labelColor }}>
+        <box className="continueCardBody continueCardBodyStacked" style={{ width, height, padding: phone.pad }}>
+          <text className="continueCardLabel" style={{ fontSize: phone.titleFont, color: labelColor }}>
             {entry.label}
           </text>
-          <box className="continueCardSlotStacked">
-            <SaveSlot />
-          </box>
+          <box className="continueCardRule" style={{ width: phone.innerWidth, marginTop: phone.titleGap, marginBottom: phone.ruleGap }} />
+          <PhoneSaveSlot layout={phone} />
         </box>
       ) : (
         <box className="continueCardBody" style={{ width, height, paddingLeft: px(36), paddingRight: px(30) }}>

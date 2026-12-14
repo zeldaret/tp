@@ -42,18 +42,36 @@ namespace cr::ui::bridge {
                 float waitedSeconds = 0.0f;
             };
 
-            static void start(const Json &message) {
-                if (phase() != Phase::Boot)
-                    return;
+            static saves::FreshNames freshNames(const Json &message) {
+                return {.player = message.value("playerName", ""), .horse = message.value("horseName", "")};
+            }
 
+            void start(const Json &message) {
                 const std::string mode = message.value("mode", "new");
+                LOG_INFO("game/start: mode {}, file \"{}\", slot {}", mode, message.value("file", ""), message.value("slot", -1));
+                if (phase() != Phase::Boot) {
+                    LOG_WARN("game/start ignored, a game is already running");
+                    return;
+                }
+
+                bool started = true;
                 if (mode == "continue") {
                     saves::requestContinue();
                 } else if (mode == "load") {
-                    if (!saves::requestLoad(message.value("file", ""), message.value("slot", -1)))
-                        return;
+                    started = saves::requestLoad(message.value("file", ""), message.value("slot", -1));
+                } else if (mode == "fresh") {
+                    const std::string file = message.value("file", "");
+                    const saves::FreshNames names = freshNames(message);
+                    started = file.empty() ? saves::requestNew(names) : saves::requestNewInSlot(file, message.value("slot", -1), names);
+                } else if (mode == "freshFile") {
+                    started = saves::requestNewCard(freshNames(message), message.value("fileName", ""));
                 } else {
                     saves::cancelPendingLoad();
+                }
+
+                if (!started) {
+                    emit({{"type", "game/start-failed"}, {"message", saves::lastError()}});
+                    return;
                 }
 
                 enterGame();

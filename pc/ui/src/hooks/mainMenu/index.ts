@@ -4,5 +4,6 @@ export * from "./useMenuActions";
 export * from "./useMenuFocus";
 export * from "./useMoreMenu";
 export * from "./useStartGame";
+export * from "./useNewGame";
 export * from "./useMenuMusic";
 export * from "./useMenuPreferences";

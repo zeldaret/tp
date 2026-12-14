@@ -79,7 +79,7 @@ function phoneSaves(ui: TUiScale): TSavesLayout {
   );
 
   const railColumn = { left: content.left, top, width: railWidth, height: stackHeight };
-  const toolsHeight = buttonHeight * 2 + gap;
+  const toolsHeight = buttonHeight * 3 + gap * 2;
   const [railTop, tools] = takeBottom(railColumn, toolsHeight, gap);
   const [card, switcher] = takeBottom(railTop, buttonHeight, gap);
 

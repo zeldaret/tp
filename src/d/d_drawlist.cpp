@@ -1808,7 +1808,7 @@ dDlst_list_c::dDlst_list_c() {
 #if PLATFORM_PC
     mOpaListFirstPerson = NULL;
     mXluListFirstPerson = NULL;
-    mFirstPersonSide = 0.0f;
+    mFirstPersonActive = false;
 #endif
 }
 
@@ -1880,12 +1880,12 @@ dDlst_list_c::~dDlst_list_c() {
 #if PLATFORM_PC
 u32 g_dDlstListEpoch = 1;
 
-f32 dDlst_list_c::getFirstPersonShift(f32 aspect) const {
-    if (aspect <= cr::render::BASE_GAME_RATIO) {
+f32 dDlst_list_c::getFirstPersonDrop(f32 aspect) const {
+    if (!mFirstPersonActive || aspect <= cr::render::BASE_GAME_RATIO) {
         return 0.0f;
     }
 
-    return mFirstPersonSide * (1.0f - (f32)cr::render::BASE_GAME_RATIO / aspect);
+    return 0.5f * (1.0f - (f32)cr::render::BASE_GAME_RATIO / aspect);
 }
 #endif
 
@@ -1907,7 +1907,7 @@ void dDlst_list_c::reset() {
 #if PLATFORM_PC
     mOpaListFirstPerson->frameInit();
     mXluListFirstPerson->frameInit();
-    mFirstPersonSide = 0.0f;
+    mFirstPersonActive = false;
 #endif
 
     setOpaList();

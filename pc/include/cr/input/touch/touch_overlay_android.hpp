@@ -11,5 +11,7 @@ namespace cr::input::touch::android {
     void SetUserForced(int forced);
     int  GetUserForced();
     void ToggleUserForced();
+    bool IsPhysicalGamepad(int device);
+    void Update();
 
 }

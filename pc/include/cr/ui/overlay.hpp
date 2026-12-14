@@ -4,6 +4,7 @@
 #include "cr/ui/bridge/router.hpp"
 #include "cr/ui/creact_backend.hpp"
 #include "cr/ui/game_assets.hpp"
+#include "cr/ui/touch_scroll.hpp"
 
 #include "rainfall/render/rf/renderer.h"
 
@@ -71,6 +72,8 @@ namespace cr::ui {
 
         void pushEvent(std::string_view json);
 
+        void holdOpen(float seconds);
+
         bool needsRedraw() const;
 
         void requestRedraw();
@@ -128,6 +131,7 @@ namespace cr::ui {
         std::unique_ptr<GameAssetSource> assets_;
         std::unique_ptr<bridge::Router> router_;
         std::unique_ptr<creact::Host> host_;
+        TouchScroll touchScroll_;
         std::mutex hostMutex_;
         std::vector<std::function<void()>> deferred_;
         std::string error_;
@@ -143,6 +147,7 @@ namespace cr::ui {
         float freecamTimer_ = 0.0f;
         bool freecamWasActive_ = false;
         std::array<int, 3> freecamLastPosition_ = {0, 0, 0};
+        float holdSeconds_ = 0.0f;
 
         void (*chainedOnEvent_)(void *) = nullptr;
     };

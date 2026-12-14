@@ -32,6 +32,11 @@ export function Router() {
   }, [bootedIntoGame]);
 
   useBridgeEvent<TEvent>((event) => {
+    if (event.type === EBridgeEvent.StartFailed) {
+      setState((current) => (current.route === ERoute.Game && current.from ? { route: current.from, leaving: null, from: current.from } : current));
+      return;
+    }
+
     const next = menuRoute(event);
     if (next) navigation.replace(next);
     if (event.type === EBridgeEvent.MenuOpen && event.screen === EMenuScreen.Pause) setMenu(EMenuScreen.Pause);
