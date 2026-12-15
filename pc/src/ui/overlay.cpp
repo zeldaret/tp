@@ -547,10 +547,25 @@ namespace cr::ui {
         return host_ && visible_;
     }
 
+    void Overlay::navigateWithStick(const creact_event &event, bool menuActive) {
+        const std::vector<creact_event> events = stickNavigation_.update(event, menuActive);
+        if (!host_ || events.empty())
+            return;
+
+        const std::lock_guard<std::mutex> lock(hostMutex_);
+        for (const creact_event &navigation: events)
+            host_->handleEvent(navigation);
+    }
+
 #ifdef __SWITCH__
     void Overlay::processEvent(void *) {
         for (const creact_event &event: pollGamepadEvents()) {
-            if (!acceptInput(menuInputFromGamepad(event)))
+            const bool accepted = acceptInput(menuInputFromGamepad(event));
+            if (StickNavigation::handles(event)) {
+                navigateWithStick(event, accepted);
+                continue;
+            }
+            if (!accepted)
                 continue;
 
             const std::lock_guard<std::mutex> lock(hostMutex_);
@@ -570,11 +585,19 @@ namespace cr::ui {
 
         const bool accepted = acceptInput(menuInputFromSdl(ev, config_.toggleKey));
         const bool hudTouch = host_ && isTouchEvent(ev) && freecamHudShown();
-        if (!accepted && !hudTouch)
+        const bool stickMoved = ev->type == SDL_EVENT_GAMEPAD_AXIS_MOTION;
+        if (!accepted && !hudTouch && !stickMoved)
             return;
 
         creact_event translated;
         if (!creact_event_from_sdl(ev, metrics_.windowDensity, &translated))
+            return;
+
+        if (StickNavigation::handles(translated)) {
+            navigateWithStick(translated, accepted);
+            return;
+        }
+        if (!accepted && !hudTouch)
             return;
 
         const std::lock_guard<std::mutex> lock(hostMutex_);
