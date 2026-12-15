@@ -7192,7 +7192,7 @@ dKankyo_navyHIO_c::dKankyo_navyHIO_c() {
     field_0x264.r = 124;
     field_0x264.g = 60;
     field_0x264.b = 50;
-    field_0x267 = 255;
+    field_0x264.a = 255;
     field_0x268 = 150;
     adjust_custom_R = 70;
     adjust_custom_G = 70;
