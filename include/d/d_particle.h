@@ -448,6 +448,7 @@ public:
 
     void levelAllForceOnEventMove() { mLevel.allForceOnEventMove(); }
 
+    // TODO: MWCC isn't inlining this on Wii.
     void levelExecute(u32 i_emitterID) {
         level_c::emitter_c* emitter = mLevel.get(i_emitterID);
         if (emitter != NULL) {
