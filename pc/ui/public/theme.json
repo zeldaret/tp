@@ -11,7 +11,7 @@
   "audio": {
     "tracks": {
       "splash": { "file": "music/rainfallSplash.ogg", "gain": 0.8, "loop": false },
-      "menu": { "file": "music/mainMenu.ogg", "gain": 0.6, "loop": true },
+      "menu": { "file": "music/mainMenu.ogg", "gain": 1.0, "loop": true },
       "rain": { "file": "music/rainAndFire.ogg", "gain": 0.5, "loop": true },
       "bells": { "file": "music/bells.ogg", "gain": 0.5, "loop": true }
     },
