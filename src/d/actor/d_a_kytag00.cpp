@@ -9,6 +9,8 @@
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_camera_mng.h"
 
+#include "d/d_debug_viewer.h"
+
 static cXyz get_check_pos(kytag00_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)i_this;
     camera_class* camera_p = (camera_class*)dComIfGp_getCamera(0);
@@ -381,7 +383,19 @@ static void wether_tag_efect_move(kytag00_class* i_this) {
 }
 
 static int daKytag00_Draw(kytag00_class* i_this) {
+    cXyz sp10;
     wether_tag_efect_move(i_this);
+
+    #if DEBUG
+    if (g_kankyoHIO.display_env_tag_debug) {
+        fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
+        dDbVw_drawCylinderOpa(actor->current.pos, i_this->field_0x580, actor->scale.y * 5000.0f, (GXColor){0x00, 0xFF, 0x9B, 0x96}, TRUE);
+        sp10 = actor->current.pos;
+        sp10.y -= i_this->field_0x57c * 100.0f;
+        dDbVw_drawCylinderXlu(sp10, i_this->field_0x584, actor->scale.y * 5000.0f + i_this->field_0x57c * 100.0f * 2.0f, (GXColor){0xFF, 0xFF, 0x9B, 0x96}, TRUE);
+    }
+    #endif
+
     return 1;
 }
 

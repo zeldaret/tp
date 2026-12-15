@@ -1178,6 +1178,7 @@ int dComIfG_resDelete(request_of_phase_process_class* i_phase, char const* i_res
 void dComIfG_playerStatusD();
 void dComIfG_playerStatusD_pre_clear();
 u32 dComIfG_getTrigA(u32 i_padNo);
+u32 dComIfG_getTrigB(u32 i_padNo);
 u8 dComIfG_getNowCalcRegion();
 void* dComIfG_getStageRes(char const* i_resName);
 void* dComIfG_getOldStageRes(char const* i_resName);
@@ -1951,7 +1952,7 @@ inline void dComIfGs_offDungeonItemCompass() {
     g_dComIfG_gameInfo.info.getMemory().getBit().offDungeonItemCompass();
 }
 
-inline s32 dComIfGs_isDungeonItemCompass() {
+inline BOOL dComIfGs_isDungeonItemCompass() {
     return g_dComIfG_gameInfo.info.getMemory().getBit().isDungeonItemCompass();
 }
 
@@ -3175,8 +3176,8 @@ inline JPABaseEmitter* dComIfGp_particle_setPolyColor(u16 param_1, cBgS_PolyInfo
         param_1, param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9, param_10);
 }
 
-inline void dComIfGp_particle_setSimple(u16 param_0, cXyz* i_pos, u8 param_2, _GXColor& param_3,
-                                        _GXColor& param_4, int param_5, float param_6) {
+inline void dComIfGp_particle_setSimple(u16 param_0, cXyz* i_pos, u8 param_2, GXColor& param_3,
+                                        GXColor& param_4, int param_5, float param_6) {
     g_dComIfG_gameInfo.play.getParticle()->setSimple(param_0, i_pos, 0, param_2, param_3, param_4,
                                                      param_5, param_6);
 }
@@ -3211,33 +3212,33 @@ inline JPABaseEmitter* dComIfGp_particle_getEmitter(u32 param_0) {
     return g_dComIfG_gameInfo.play.getParticle()->getEmitter(param_0);
 }
 
-inline u32 dComIfGp_particle_set(u32 param_0, u16 param_1, const cXyz* i_pos,
-                                 const dKy_tevstr_c* param_3, const csXyz* i_rotation,
-                                 const cXyz* i_scale, u8 i_alpha, dPa_levelEcallBack* param_7,
-                                 s8 param_8, const GXColor* param_9, const GXColor* param_10,
-                                 const cXyz* param_11) {
+inline u32 dComIfGp_particle_set(u32 param_0, u16 i_resID, const cXyz* i_pos,
+                                 const dKy_tevstr_c* i_tevstr, const csXyz* i_rotation,
+                                 const cXyz* i_scale, u8 i_alpha, dPa_levelEcallBack* i_callback,
+                                 s8 param_8, const GXColor* i_prmColor, const GXColor* i_envColor,
+                                 const cXyz* i_particleScale) {
     return g_dComIfG_gameInfo.play.getParticle()->setNormal(
-        param_0, param_1, i_pos, param_3, i_rotation, i_scale, i_alpha, param_7, param_8, param_9,
-        param_10, param_11, 1.0f);
+        param_0, i_resID, i_pos, i_tevstr, i_rotation, i_scale, i_alpha, i_callback, param_8, i_prmColor,
+        i_envColor, i_particleScale, 1.0f);
 }
 
-inline u32 dComIfGp_particle_set(u32 param_0, u16 param_1, const cXyz* i_pos,
-                                 const csXyz* i_rotation, const cXyz* i_scale, u8 param_5,
-                                 dPa_levelEcallBack* param_6, s8 param_7, const GXColor* param_8,
-                                 const GXColor* param_9, const cXyz* param_10) {
+inline u32 dComIfGp_particle_set(u32 param_0, u16 i_resID, const cXyz* i_pos,
+                                 const csXyz* i_rotation, const cXyz* i_scale, u8 i_alpha,
+                                 dPa_levelEcallBack* i_callback, s8 param_7, const GXColor* i_prmColor,
+                                 const GXColor* i_envColor, const cXyz* i_particleScale) {
     return g_dComIfG_gameInfo.play.getParticle()->setNormal(
-        param_0, param_1, i_pos, NULL, i_rotation, i_scale, param_5, param_6, param_7, param_8,
-        param_9, param_10, 1.0f);
+        param_0, i_resID, i_pos, NULL, i_rotation, i_scale, i_alpha, i_callback, param_7, i_prmColor,
+        i_envColor, i_particleScale, 1.0f);
 }
 
 inline JPABaseEmitter* dComIfGp_particle_set(u16 i_resID, const cXyz* i_pos,
-                                             const dKy_tevstr_c* param_3, const csXyz* i_rotation,
+                                             const dKy_tevstr_c* i_tevstr, const csXyz* i_rotation,
                                              const cXyz* i_scale, u8 i_alpha,
                                              dPa_levelEcallBack* i_callback, s8 param_8,
                                              const GXColor* i_prmColor, const GXColor* i_envColor,
                                              const cXyz* i_particleScale) {
     return g_dComIfG_gameInfo.play.getParticle()->setNormal(
-        i_resID, i_pos, param_3, i_rotation, i_scale, i_alpha, i_callback, param_8, i_prmColor,
+        i_resID, i_pos, i_tevstr, i_rotation, i_scale, i_alpha, i_callback, param_8, i_prmColor,
         i_envColor, i_particleScale, 1.0f);
 }
 
@@ -3251,9 +3252,9 @@ inline JPABaseEmitter* dComIfGp_particle_set(u16 i_resID, const cXyz* i_pos,
         i_envColor, i_particleScale, 1.0f);
 }
 
-inline u32 dComIfGp_particle_set(u32 param_0, u16 param_1, const cXyz* i_pos,
-                                 const dKy_tevstr_c* param_3) {
-    return dComIfGp_particle_set(param_0, param_1, i_pos, param_3, NULL, NULL, 0xFF, NULL, -1, NULL,
+inline u32 dComIfGp_particle_set(u32 param_0, u16 i_resID, const cXyz* i_pos,
+                                 const dKy_tevstr_c* i_tevstr) {
+    return dComIfGp_particle_set(param_0, i_resID, i_pos, i_tevstr, NULL, NULL, 0xFF, NULL, -1, NULL,
                                  NULL, NULL);
 }
 
@@ -3264,45 +3265,45 @@ inline JPABaseEmitter* dComIfGp_particle_set(u16 i_resID, const cXyz* i_pos,
 }
 
 inline JPABaseEmitter* dComIfGp_particle_set(u16 i_resID, const cXyz* i_pos,
-                                             const dKy_tevstr_c* param_2, const csXyz* i_rotation,
+                                             const dKy_tevstr_c* i_tevstr, const csXyz* i_rotation,
                                              const cXyz* i_scale) {
-    return dComIfGp_particle_set(i_resID, i_pos, param_2, i_rotation, i_scale, 255, NULL, -1, NULL,
+    return dComIfGp_particle_set(i_resID, i_pos, i_tevstr, i_rotation, i_scale, 255, NULL, -1, NULL,
                                  NULL, NULL);
 }
 
-inline u32 dComIfGp_particle_set(u32 param_0, u16 param_1, const cXyz* i_pos,
-                                 const csXyz* param_3, const cXyz* param_4) {
-    return dComIfGp_particle_set(param_0, param_1, i_pos, param_3, param_4, 0xFF, NULL, -1, NULL,
+inline u32 dComIfGp_particle_set(u32 param_0, u16 i_resID, const cXyz* i_pos,
+                                 const csXyz* i_rotation, const cXyz* i_scale) {
+    return dComIfGp_particle_set(param_0, i_resID, i_pos, i_rotation, i_scale, 0xFF, NULL, -1, NULL,
                                  NULL, NULL);
 }
 
-inline u32 dComIfGp_particle_setColor(u32 param_0, u16 param_1, const cXyz* i_pos,
-                                      const dKy_tevstr_c* param_3, const GXColor* param_4,
-                                      const GXColor* param_5, f32 param_6, u8 param_7,
-                                      const csXyz* param_8, const cXyz* param_9,
-                                      dPa_levelEcallBack* param_10, s8 param_11,
-                                      const cXyz* param_12) {
+inline u32 dComIfGp_particle_setColor(u32 param_0, u16 i_resID, const cXyz* i_pos,
+                                      const dKy_tevstr_c* i_tevstr, const GXColor* i_prmColor,
+                                      const GXColor* i_envColor, f32 i_ratio, u8 i_alpha,
+                                      const csXyz* i_rotation, const cXyz* i_scale,
+                                      dPa_levelEcallBack* i_callback, s8 param_11,
+                                      const cXyz* i_particleScale) {
     return g_dComIfG_gameInfo.play.getParticle()->setNormal(
-        param_0, param_1, i_pos, param_3, param_8, param_9, param_7, param_10, param_11, param_4,
-        param_5, param_12, param_6);
+        param_0, i_resID, i_pos, i_tevstr, i_rotation, i_scale, i_alpha, i_callback, param_11, i_prmColor,
+        i_envColor, i_particleScale, i_ratio);
 }
 
-inline JPABaseEmitter* dComIfGp_particle_setColor(u16 param_0, const cXyz* i_pos,
-                                                  const dKy_tevstr_c* param_2,
-                                                  const GXColor* param_3, const GXColor* param_4,
-                                                  f32 param_5, u8 param_6, const csXyz* param_7,
-                                                  const cXyz* param_8, dPa_levelEcallBack* param_9,
-                                                  s8 param_10, const cXyz* param_11) {
-    return g_dComIfG_gameInfo.play.getParticle()->setNormal(param_0, i_pos, param_2, param_7,
-                                                            param_8, param_6, param_9, param_10,
-                                                            param_3, param_4, param_11, param_5);
+inline JPABaseEmitter* dComIfGp_particle_setColor(u16 i_resID, const cXyz* i_pos,
+                                                  const dKy_tevstr_c* i_tevstr,
+                                                  const GXColor* i_prmColor, const GXColor* i_envColor,
+                                                  f32 i_ratio, u8 i_alpha, const csXyz* i_rotation,
+                                                  const cXyz* i_scale, dPa_levelEcallBack* i_callback,
+                                                  s8 param_10, const cXyz* i_particleScale) {
+    return g_dComIfG_gameInfo.play.getParticle()->setNormal(i_resID, i_pos, i_tevstr, i_rotation,
+                                                            i_scale, i_alpha, i_callback, param_10,
+                                                            i_prmColor, i_envColor, i_particleScale, i_ratio);
 }
 
-inline JPABaseEmitter* dComIfGp_particle_setColor(u16 param_0, const cXyz* i_pos,
-                                                  const dKy_tevstr_c* param_2,
-                                                  const GXColor* param_3, const GXColor* param_4,
-                                                  f32 param_5, u8 param_6) {
-    return dComIfGp_particle_setColor(param_0, i_pos, param_2, param_3, param_4, param_5, param_6,
+inline JPABaseEmitter* dComIfGp_particle_setColor(u16 i_resID, const cXyz* i_pos,
+                                                  const dKy_tevstr_c* i_tevstr,
+                                                  const GXColor* i_prmColor, const GXColor* i_envColor,
+                                                  f32 i_ratio, u8 i_alpha) {
+    return dComIfGp_particle_setColor(i_resID, i_pos, i_tevstr, i_prmColor, i_envColor, i_ratio, i_alpha,
                                       NULL, NULL, NULL, -1, NULL);
 }
 
@@ -4431,10 +4432,6 @@ inline void dComIfG_setBrightness(u8 brightness) {
 
 inline BOOL dComIfG_isDebugMode() {
     return g_dComIfG_gameInfo.mIsDebugMode;
-}
-
-inline u32 dComIfG_getTrigB(u32 i_padNo) {
-    return mDoCPd_c::getTrig(i_padNo) & PAD_BUTTON_B;
 }
 
 inline u32 dComIfG_getObjectAllSize() {

@@ -21,7 +21,6 @@ static const int LETTER_INFO_BIT = 64;
 static const int MAX_INSECT_NUM = 24;
 static const int MAX_VISIBLE_HEARTPIECES = 4;
 static const int MAX_POH_NUM = 100;
-static const int TBOX_MAX = 64;
 static const int DSV_MEMBIT_ENUM_MAX = 8;
 static const int ITEM_MAX_DAN = 128;
 static const int SWITCH_ZONE_MAX = 0x20;
@@ -657,6 +656,8 @@ public:
     void onStageBossEnemy2() { onDungeonItem(STAGE_BOSS_ENEMY_2); }
     void offStageBossEnemy2() { offDungeonItem(STAGE_BOSS_ENEMY_2); }
     s32 isStageBossEnemy2() const { return isDungeonItem(STAGE_BOSS_ENEMY_2); }
+
+    static const int TBOX_MAX = 64;
 
 private:
     /* 0x00 */ u32 mTbox[2];

@@ -32,7 +32,7 @@ void dPath_Dt();
 void dPath_Ct();
 #endif
 
-inline BOOL dPath_ChkClose(const dPath* i_path) { return i_path->m_closed & 1; }
+inline BOOL dPath_ChkClose(const dPath* i_path) { return (i_path->m_closed & 1) != 0; }
 
 dPath* dPath_GetRoomPath(int path_index, int room_no);
 dPath* dPath_GetNextRoomPath(dPath const* i_path, int room_no);

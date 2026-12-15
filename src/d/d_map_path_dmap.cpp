@@ -10,64 +10,397 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_map_path.h"
 #include "d/d_meter_HIO.h"
+#include "JSystem/JHostIO/JORFile.h"
 #include "float.h"
 
+#if DEBUG
+class dMapInfo_HIO_c : public JORReflexible {
+public:
+    dMapInfo_HIO_c();
+    virtual ~dMapInfo_HIO_c();
+
+    void listenPropertyEvent(const JORPropertyEvent*);
+    void genMessage(JORMContext*);
+
+    void setAllVisitedRoom(bool);
+
+    static dMapInfo_HIO_c* mMySelfPointer;
+
+    /* 0x04 */ s8 id;
+    /* 0x05 */ s8 unk_0x5[0xC - 0x5];
+    /* 0x0C */ u8 is_compass_test;
+    /* 0x0D */ u8 is_obtain_compass;
+    /* 0x0E */ u8 is_map_test;
+    /* 0x0F */ u8 is_obtain_map;
+    /* 0x10 */ u8 is_apply_to_all;
+};
+
+dMapInfo_HIO_c g_mapInfo_HIO;
+
+dMapInfo_HIO_c::~dMapInfo_HIO_c() {}
+
+dMapInfo_HIO_c::dMapInfo_HIO_c() {
+    mMySelfPointer = this;
+    is_compass_test = FALSE;
+    is_obtain_compass = TRUE;
+    is_map_test = FALSE;
+    is_obtain_map = TRUE;
+    is_apply_to_all = TRUE;
+}
+
+void dMapInfo_HIO_c::genMessage(JORMContext* mctx) {
+    mctx->genLabel("", 0);
+    // "*Map Adjustment Items* (Permanent)  SRD in-charge: Shigeki Yoshida"
+    mctx->genLabel("※マップ用調整項目※(常駐)　担当SRD吉田茂樹", 0);
+
+    mctx->genLabel("", 0);
+    mctx->genLabel("■マップテスト用 ダンジョン毎アイテムフラグチェック関係■", 0);
+    mctx->genLabel("・コンパス", 0);
+    mctx->genCheckBox("コンパステストスイッチ　ONで↓を有効", &is_compass_test, 1);
+    mctx->genCheckBox("コンパス取得スイッチ ONで取得", &is_obtain_compass, 1);
+    mctx->genLabel("・マップ", 0);
+    mctx->genCheckBox("マップテストスイッチ　ONで↓を有効", &is_map_test, 1);
+    mctx->genCheckBox("マップ取得スイッチ ONで取得", &is_obtain_map, 1);
+    mctx->genLabel("■部屋来訪ビット コントロール■", 0);
+    mctx->genLabel(" 状態の結果はターミナルへ表示", 0);
+    mctx->genCheckBox("←チェックの時来訪　↓で全部屋に対して変更", &is_apply_to_all, 1);
+    mctx->genButton("変更実行", 0x4000001);
+    mctx->genButton("状態表示 O訪問 X非訪問", 0x4000002);
+    mctx->genLabel("■いろいろデバック用ターミナル出力■", 0);
+    mctx->genButton("アイコンリスト", 0x4000003);
+    mctx->genButton("マップ用部屋情報 fileList2", 0x4000004);
+    mctx->genButton("その他", 0x4000005);
+    mctx->genButton("ドアリスト", 0x4000006);
+    mctx->genButton("部屋最高階フロア最低階フロア", 0x4000007);
+    mctx->genButton("部屋サイズ", 0x4000008);
+    mctx->genButton("部屋ポインタ", 0x4000009);
+    mctx->genButton("到達部屋", 0x400000b);
+    mctx->genLabel("----------------------------------------", 0);
+}
+
+void dMapInfo_HIO_c::setAllVisitedRoom(bool i_setOn) {
+    for (int i = 0; i < 64; i++) {
+        if (i_setOn)
+            dComIfGs_onVisitedRoom(i);
+        else
+            dComIfGs_offVisitedRoom(i);
+    }
+}
+
+void dMapInfo_HIO_c::listenPropertyEvent(const JORPropertyEvent* event) {
+    JORReflexible::listenPropertyEvent(event);
+    JORFile file;
+    switch(reinterpret_cast<u32>(event->id)) {
+    case 0x4000001:
+        setAllVisitedRoom(g_mapInfo_HIO.is_apply_to_all);
+        break;
+    case 0x4000002:
+        for (int i = 0; i < 64; i++) {
+            if (dComIfGs_isVisitedRoom(i)) {
+                OS_REPORT("O");
+            } else {
+                OS_REPORT("X");
+            }
+        }
+
+        OS_REPORT("\n");
+        break;
+    case 0x4000003:
+        OS_REPORT("Player x<%10.3f>z<%10.3f> RoomNo<%d> Ypos<%10.3f>\n",
+                  daPy_getPlayerActorClass()->current.pos.x,
+                  daPy_getPlayerActorClass()->current.pos.z,
+                  dComIfGp_roomControl_getStayNo(),
+                  daPy_getPlayerActorClass()->getYPos());
+
+        for (int i = 0; i < dTres_c::TYPE_GROUP_ENUM_NUMBER; i++) {
+            dTres_c::typeGroupData_c* groupData = dTres_c::getFirstData(i);
+            int j = 0;
+            for (; groupData != NULL; groupData = dTres_c::getNextData(groupData)) {
+                OS_REPORT("<%02d> mRoomNo<%2d> No<%3d> Open<%1d> Draw<%1d> FloorNo<%3d> mSwBit<%3d> mArg1<%3d>mArg2<%3d> <%10.3f><%10.3f>rY<%4d>mType<%2d><%s>\n",
+                          j,
+                          groupData->getRoomNo(),
+                          groupData->getNo(),
+                          groupData->getNo() >= 0 && groupData->getNo() < 64 ? dComIfGs_isTbox(groupData->getNo()) : false,
+                          dTres_c::chkStatus(groupData->getConstDataPointer(), 1),
+                          dMapInfo_c::calcFloorNo(groupData->getPos()->y),
+                          groupData->getSwBit(),
+                          groupData->getArg1(),
+                          groupData->getArg2(),
+                          groupData->getPos()->x,
+                          groupData->getPos()->z,
+                          groupData->getAngleY(),
+                          i,
+                          dTres_c::getTresTypeGroupString(i));
+                j++;
+            }
+        }
+        break;
+    case 0x4000004:
+        OS_REPORT("Player x<%10.3f>z<%10.3f> RoomNo<%d> Ypos<%10.3f> FloorNo<%d>\n",
+                  daPy_getPlayerActorClass()->current.pos.x,
+                  daPy_getPlayerActorClass()->current.pos.z,
+                  dComIfGp_roomControl_getStayNo(),
+                  daPy_getPlayerActorClass()->getYPos(),
+                  dMapInfo_c::calcFloorNo(daPy_getPlayerActorClass()->getYPos(), false));
+        
+        for (int i = 0; i < 64; i++) {
+            dStage_FileList2_dt_c* filelist = dStage_roomControl_c::getFileList2(i);
+            if (filelist != NULL) {
+                OS_REPORT("room<%2d>", i);
+
+                f32 x = filelist->field_0x14;
+                f32 z = filelist->field_0x18;
+
+                OS_REPORT("x<%11.3f>z<%11.3f>lx<%11.3f>rx<%11.3f>iz<%11.3f>fz<%11.3f>",
+                          x,
+                          z,
+                          filelist->mLeftRmX,
+                          filelist->mRightRmX,
+                          filelist->mInnerRmZ,
+                          filelist->mFrontRmZ);
+                OS_REPORT("\n");
+            }
+        }
+
+        OS_REPORT("minX<%11.3f>minZ<%11.3f>maxX<%11.3f>maxZ<%11.3f>\n", dMpath_c::getMinX(), dMpath_c::getMinZ(), dMpath_c::getMaxX(), dMpath_c::getMaxZ());
+        OS_REPORT("CenterX<%11.3f>CenterZ<%11.3f>\n", dMpath_c::getCenterX(), dMpath_c::getCenterZ());
+        OS_REPORT("SizeX<%11.3f>SizeZ<%11.3f>\n", dMpath_c::getSizeX(), dMpath_c::getSizeZ());
+        break;
+    case 0x4000005:
+        OS_REPORT("StageName<%s>\n", dComIfGp_getStartStageName());
+        OS_REPORT("GetSTType<%d>\n", dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo()));
+        OS_REPORT("GetUpButton<%d>\n", dStage_stagInfo_GetUpButton(dComIfGp_getStage()->getStagInfo()));
+        OS_REPORT("ChkMiniMap<%d> 1=ON\n", dStage_stagInfo_ChkMiniMap(dComIfGp_getStage()->getStagInfo()));
+        break;
+    case 0x4000006: {
+        dStage_KeepDoorInfo* door = dStage_GetKeepDoorInfo();
+        stage_tgsc_data_class* data = door->mDrTgData;
+
+        OS_REPORT("******部屋切り替えドア\n");
+
+        OS_REPORT("Player x<%10.3f>z<%10.3f> RoomNo<%d> Ypos<%10.3f> FloorNo<%d>\n",
+                  daPy_getPlayerActorClass()->current.pos.x,
+                  daPy_getPlayerActorClass()->current.pos.z,
+                  dComIfGp_roomControl_getStayNo(),
+                  daPy_getPlayerActorClass()->getYPos(),
+                  dMapInfo_c::calcFloorNo(daPy_getPlayerActorClass()->getYPos(), false));
+        
+        OS_REPORT("door->m_door<%d>\n", door->mNum);
+
+        for (int i = 0; i < door->mNum; i++, data++) {
+            s8 f = (data->base.parameters >> 13) & 0x3F;
+            s8 b = (data->base.parameters >> 19) & 0x3F;
+            s8 op1 = (data->base.parameters >> 8) & 0x3;
+            s8 op2 = (data->base.parameters >> 10) & 0x7;
+            s8 arg = data->base.parameters & 0xF;
+
+            OS_REPORT("[%3d]pos x<%10.3f> z<%10.3f> y<%10.3f> FloorNo<%2d> F<%3d> B<%3d> op1<%1d> op2<%1d>prm<%08x>angle.sx<%d>name<%8s>\n",
+                      i,
+                      data->base.position.x,
+                      data->base.position.z,
+                      data->base.position.y,
+                      dMapInfo_c::calcFloorNo(data->base.position.y, false),
+                      f,
+                      b,
+                      op1,
+                      op2,
+                      data->base.parameters,
+                      data->base.angle.x,
+                      data->name
+                    );
+        }
+
+        door = dStage_GetRoomKeepDoorInfo();
+        data = door->mDrTgData;
+
+        OS_REPORT("******シーン切り替えドア\n");
+
+        OS_REPORT("Player x<%10.3f>z<%10.3f> RoomNo<%d> Ypos<%10.3f> FloorNo<%d>\n",
+                  daPy_getPlayerActorClass()->current.pos.x,
+                  daPy_getPlayerActorClass()->current.pos.z,
+                  dComIfGp_roomControl_getStayNo(),
+                  daPy_getPlayerActorClass()->getYPos(),
+                  dMapInfo_c::calcFloorNo(daPy_getPlayerActorClass()->getYPos(), false));
+        
+        OS_REPORT("door->m_door<%d>\n", door->mNum);
+
+        for (int i = 0; i < door->mNum; i++, data++) {
+            s8 f = (data->base.parameters >> 13) & 0x3F;
+            s8 b = (data->base.parameters >> 19) & 0x3F;
+            s8 op1 = (data->base.parameters >> 8) & 0x3;
+            s8 op2 = (data->base.parameters >> 10) & 0x7;
+            s8 arg = data->base.parameters & 0xF;
+
+            OS_REPORT("[%3d]arg<%3d>pos x<%10.3f> z<%10.3f> y<%10.3f> FloorNo<%2d> F<%3d> B<%3d> op1<%1d> op2<%1d>prm<%08x>name<%8s>\n",
+                      i,
+                      data->base.parameters & 0xF,
+                      data->base.position.x,
+                      data->base.position.z,
+                      data->base.position.y,
+                      dMapInfo_c::calcFloorNo(data->base.position.y, false),
+                      f,
+                      b,
+                      op1,
+                      op2,
+                      data->base.parameters,
+                      data->name
+                    );
+        }
+        break;
+    }
+    case 0x4000007:
+        OS_REPORT("******部屋階層 最高 最低\n");
+        for (int i = 0; i < 64; i++) {
+            dStage_FileList2_dt_c* filelist = dStage_roomControl_c::getFileList2(i);
+            if (filelist != NULL) {
+                OS_REPORT("<%02d><%010p>", i, filelist);
+                s8 min = dStage_FileList2_dt_GetMinFloorNo(filelist);
+                s8 max = dStage_FileList2_dt_GetMaxFloorNo(filelist);
+                OS_REPORT("min<%3d> max<%3d>", min, max);
+                OS_REPORT("\n");
+            }
+        }
+        break;
+    case 0x4000008:
+        OS_REPORT("各クラスサイズ\n");
+        OS_REPORT("pos_c<%d>\n", 8);
+        OS_REPORT("line_c<%d>\n", sizeof(dDrawPath_c::line_class));
+        OS_REPORT("poly_c<%d>\n", sizeof(dDrawPath_c::poly_class));
+        OS_REPORT("group_c<%d>\n", sizeof(dDrawPath_c::group_class));
+        OS_REPORT("floor_c<%d>\n", sizeof(dDrawPath_c::floor_class));
+        OS_REPORT("room_c<%d>\n", sizeof(dDrawPath_c::room_class));
+        break;
+    case 0x4000009: {
+        bool sp24 = true;
+        const dDrawPath_c::room_class* room_ptr = NULL;
+        for (u8 layer = 0; layer < 2; layer++) {
+            OS_REPORT("Layer<%d>(0=NORAL)(1=COMMON)\n", layer);
+            for (s8 room = 0; room < 64; room++) {
+                room_ptr = dMpath_c::getRoomPointerConst(layer, room);
+                if (room_ptr != NULL) {
+                    if (!sp24) {
+                        OS_REPORT("\n");
+                        sp24 = true;
+                    }
+
+                    OS_REPORT("[%d][%2d][%010p]\n", layer, room, room_ptr);
+                } else {
+                    OS_REPORT("[%2d]", room);
+                    sp24 = false;
+                }
+            }
+
+            if (!sp24) {
+                OS_REPORT("\n");
+                sp24 = true;
+            }
+        }    
+        break;
+    }
+    case 0x400000B:
+        for (int i = 0; i < 64; i++) {
+            int sp48 = 0;
+            for (int j = 0; j < 64; j++) {
+                if (dComIfGs_isSaveVisitedRoom(i, j)) {
+                    if (sp48 == 0) {
+                        OS_REPORT("<%02d>::", i);
+                    }
+
+                    OS_REPORT("[%02d]", j);
+                    sp48++;
+                }
+            }
+
+            if (sp48 > 0) {
+                OS_REPORT("\n");
+            }
+        }
+        break;
+    }
+}
+#endif
+
 bool dMapInfo_n::chkGetCompass() {
-    return dComIfGs_isDungeonItemCompass() ? true : false;
+    bool rt = dComIfGs_isDungeonItemCompass() ? true : false;
+
+    #if DEBUG
+    if (g_mapInfo_HIO.is_compass_test) {
+        rt = g_mapInfo_HIO.is_obtain_compass;
+    }
+    #endif
+
+    return rt;
 }
 
 bool dMapInfo_n::chkGetMap() {
-    return dComIfGs_isDungeonItemMap() ? true : false;
+    bool rt = dComIfGs_isDungeonItemMap() ? true : false;
+
+    #if DEBUG
+    if (g_mapInfo_HIO.is_map_test) {
+        rt = g_mapInfo_HIO.is_obtain_map;
+    }
+    #endif
+
+    return rt;
 }
 
 bool dMapInfo_n::isVisitedRoom(int i_roomNo) {
     return g_fmapHIO.mAllRegionsUnlocked || dComIfGs_isVisitedRoom(i_roomNo);
 }
 
-void dMapInfo_n::correctionOriginPos(s8 i_roomNo, Vec* o_pos) {
+void dMapInfo_n::correctionOriginPos(s8 i_roomNo, Vec* pos_p) {
     dStage_FileList2_dt_c* filelist = dStage_roomControl_c::getFileList2(i_roomNo);
 
-    if (o_pos != NULL) {
-        rotAngle(filelist, o_pos);
-        offsetPlus(filelist, o_pos);
+    JUT_ASSERT(646, pos_p != NULL);
+    if (pos_p != NULL) {
+        rotAngle(filelist, pos_p);
+        offsetPlus(filelist, pos_p);
     }
 }
 
-void dMapInfo_n::offsetPlus(dStage_FileList2_dt_c const* filelist, Vec* o_pos) {
+void dMapInfo_n::offsetPlus(dStage_FileList2_dt_c const* filelist, Vec* pos_p) {
     if (filelist == NULL) {
         return;
     }
 
-    o_pos->x += filelist->field_0x14;
-    o_pos->z += filelist->field_0x18;
+    pos_p->x += filelist->field_0x14;
+    pos_p->z += filelist->field_0x18;
 }
 
-void dMapInfo_n::rotAngle(dStage_FileList2_dt_c const* filelist, Vec* o_pos) {
+void dMapInfo_n::rotAngle(dStage_FileList2_dt_c const* filelist, Vec* pos_p) {
     s16 rot = 0;
-
     if (filelist != NULL) {
         rot = filelist->field_0x1c;
     }
+
     mDoMtx_stack_c::YrotS(rot);
 
     Vec mult;
-    mDoMtx_stack_c::multVec(o_pos, &mult);
+    mDoMtx_stack_c::multVec(pos_p, &mult);
 
-    *o_pos = mult;
+    pos_p->x = mult.x;
+    pos_p->y = mult.y;
+    pos_p->z = mult.z;
 }
 
 Vec dMapInfo_n::getMapPlayerPos() {
     Vec pos;
-    fopAc_ac_c* player = daPy_getPlayerActorClass();
+    daPy_py_c* player = daPy_getPlayerActorClass();
+    JUT_ASSERT(733, player != NULL);
+
     if (player != NULL) {
-        pos = player->current.pos;
+        pos.x = player->current.pos.x;
+        pos.y = player->getYPos();
+        pos.z = player->current.pos.z;
     } else {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
     }
 
-    dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(dComIfGp_roomControl_getStayNo());
+    int roomNo = dComIfGp_roomControl_getStayNo();
+    dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(roomNo);
+    JUT_ASSERT(746, fileList2_p != NULL);
     if (fileList2_p != NULL) {
         rotAngle(fileList2_p, &pos);
         offsetPlus(fileList2_p, &pos);
@@ -94,8 +427,8 @@ s16 dMapInfo_n::getMapPlayerAngleY() {
 }
 
 const dTres_c::typeGroupData_c* dMapInfo_n::getConstRestartIconPointer() {
-    int group_num = dTres_c::getTypeGroupNumber(7);
-    const dTres_c::typeGroupData_c* group_data = dTres_c::getFirstData(7);
+    int group_num = dTres_c::getTypeGroupNumber(dTres_c::TYPE_GROUP_RESTART);
+    const dTres_c::typeGroupData_c* group_data = dTres_c::getFirstData(dTres_c::TYPE_GROUP_RESTART);
 
     for (int i = 0; i < group_num && group_data != NULL; i++) {
         if (group_data->getRoomNo() == dComIfGs_getRestartRoomNo()) {
@@ -139,13 +472,13 @@ s16 dMapInfo_n::getMapRestartAngleY() {
     const dTres_c::typeGroupData_c* icon_data = getConstRestartIconPointer();
     if (icon_data != NULL) {
         angle = icon_data->getAngleY();
-        bool tmp = angle > 0;
+        bool tmp = angle > 0 ? TRUE : FALSE;
 
         if (tmp) {
             angle = -angle;
         }
 
-        angle = angle * 0x0100;
+        angle = angle * 0x100;
         if (tmp) {
             angle = -angle;
         }
@@ -160,17 +493,21 @@ s16 dMapInfo_n::getMapRestartAngleY() {
     return angle;
 }
 
-void dMapInfo_n::getRoomCenter(int i_roomNo, f32* i_roomPosX, f32* i_roomPosZ) {
-    dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(i_roomNo);
+void dMapInfo_n::getRoomCenter(int i_roomNo, f32* i_roomCenterX, f32* i_roomCenterZ) {
+    JUT_ASSERT(893, i_roomCenterX != NULL);
+    JUT_ASSERT(894, i_roomCenterZ != NULL);
 
-    if (i_roomPosX != NULL) {
-        *i_roomPosX = (dStage_FileList2_dt_GetRightRmX(fileList2_p) +
+    dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(i_roomNo);
+    JUT_ASSERT(896, fileList2_p != NULL);
+
+    if (i_roomCenterX != NULL) {
+        *i_roomCenterX = (dStage_FileList2_dt_GetRightRmX(fileList2_p) +
                           dStage_FileList2_dt_GetLeftRmX(fileList2_p)) *
                          0.5f;
     }
 
-    if (i_roomPosZ != NULL) {
-        *i_roomPosZ = (dStage_FileList2_dt_GetFrontRmZ(fileList2_p) +
+    if (i_roomCenterZ != NULL) {
+        *i_roomCenterZ = (dStage_FileList2_dt_GetFrontRmZ(fileList2_p) +
                           dStage_FileList2_dt_GetInnerRmZ(fileList2_p)) *
                          0.5f;
     }
@@ -179,6 +516,7 @@ void dMapInfo_n::getRoomCenter(int i_roomNo, f32* i_roomPosX, f32* i_roomPosZ) {
 void dMapInfo_n::getRoomMinMaxXZ(int i_roomNo, f32* i_roomLeftX, f32* i_roomInnerZ,
                                  f32* i_roomRightX, f32* i_roomFrontZ) {
     dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(i_roomNo);
+    JUT_ASSERT(940, fileList2_p != NULL);
 
     if (i_roomLeftX != NULL) {
         *i_roomLeftX = dStage_FileList2_dt_GetLeftRmX(fileList2_p);
@@ -202,7 +540,7 @@ void dMapInfo_n::getFloorParameter(f32 param_0, s8* i_floorNo, f32* param_2, f32
     f32 gap_level = (f32)dStage_stagInfo_GetGapLevel(dComIfGp_getStageStagInfo());
     f32 range_up = fabsf((f32)dStage_stagInfo_GetRangeUp(dComIfGp_getStageStagInfo()));
     f32 range_down = fabsf((f32)dStage_stagInfo_GetRangeDown(dComIfGp_getStageStagInfo()));
-    s8 floorNo = (s8)(f32)floor(param_0 / gap_level);
+    s8 floorNo = (s8)(f32)std::floor(param_0 / gap_level);
 
     if (i_floorNo != NULL) {
         *i_floorNo = floorNo;
@@ -310,7 +648,8 @@ s8 dMapInfo_c::calcNowStayFloorNo(f32 param_0, bool i_chkMinMax) {
 
 void dMapInfo_c::move(int i_roomNo, f32 param_1) {
     mNowStayRoomNo = i_roomNo;
-    mNowStayFloorNo = calcNowStayFloorNo(param_1, true);
+    f32 var_f31 = param_1;
+    mNowStayFloorNo = calcNowStayFloorNo(var_f31, true);
     mNowStayFloorNoDecisionFlg = true;
 }
 
@@ -326,9 +665,17 @@ void dMapInfo_c::reset() {
 
 void dMapInfo_c::create() {
     init();
+
+    #if DEBUG
+    g_mapInfo_HIO.id = mDoHIO_CREATE_CHILD("マップ情報", &g_mapInfo_HIO);
+    #endif
 }
 
-void dMapInfo_c::remove() {}
+void dMapInfo_c::remove() {
+    #if DEBUG
+    mDoHIO_DELETE_CHILD(g_mapInfo_HIO.id);
+    #endif
+}
 
 dDrawPath_c::layer_data* dMpath_c::mLayerList;
 
@@ -388,11 +735,13 @@ void dMpath_c::createWork() {
     JUT_ASSERT(1416, mLayerList!=NULL);
 }
 
-int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param_2) {
+int dMpath_c::setPointer(dDrawPath_c::room_class* room, s8* param_1, s8* param_2) {
+    JUT_ASSERT(1518, room != NULL);
+
     int var_r6 = 0;
-    if ((uintptr_t)i_room->mpFloor >= 0x80000000) {
-        dDrawPath_c::floor_class* floor_p = i_room->mpFloor;
-        for (int i = 0; i < i_room->mFloorNum; i++) {
+    if ((uintptr_t)room->mpFloor >= 0x80000000) {
+        dDrawPath_c::floor_class* floor_p = room->mpFloor;
+        for (int i = 0; i < room->mFloorNum; i++) {
             if (floor_p->mFloorNo < *param_1) {
                 *param_1 = floor_p->mFloorNo;
             }
@@ -404,59 +753,61 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
             floor_p++;
         }
 
-        dDrawPath_c::floor_class* floor_e = &i_room->mpFloor[i_room->mFloorNum - 1];
-        dDrawPath_c::group_class* group_e = &floor_e->mpGroup[floor_e->mGroupNum - 1];
+        dDrawPath_c::floor_class* floor = &room->mpFloor[room->mFloorNum - 1];
+        dDrawPath_c::group_class* group = &floor->mpGroup[floor->mGroupNum - 1];
 
-        if (group_e->mPolyNum != 0) {
-            dDrawPath_c::poly_class* poly_e = &group_e->mpPoly[group_e->mPolyNum - 1];
-            return (uintptr_t)(poly_e->mpData + poly_e->mDataNum) - (uintptr_t)i_room;
+        if (group->mPolyNum != 0) {
+            dDrawPath_c::poly_class* poly = &group->mpPoly[group->mPolyNum - 1];
+            return (uintptr_t)(poly->mpData + poly->mDataNum) - (uintptr_t)room;
         }
 
-        dDrawPath_c::line_class* line_e = &group_e->mpLine[group_e->mLineNum - 1];
-        return (uintptr_t)(line_e->mpData + line_e->mDataNum) - (uintptr_t)i_room;
+        JUT_ASSERT(1551, group->mLineNum > 0);
+
+        dDrawPath_c::line_class* line = &group->mpLine[group->mLineNum - 1];
+        return (uintptr_t)(line->mpData + line->mDataNum) - (uintptr_t)room;
     }
     
-    i_room->mpFloor = (dDrawPath_c::floor_class*)((uintptr_t)i_room + (uintptr_t)i_room->mpFloor);
-    i_room->mpFloatData = (f32*)((uintptr_t)i_room + (uintptr_t)i_room->mpFloatData);
+    room->mpFloor = (dDrawPath_c::floor_class*)((uintptr_t)room + (uintptr_t)room->mpFloor);
+    room->mpFloatData = (f32*)((uintptr_t)room + (uintptr_t)room->mpFloatData);
 
-    dDrawPath_c::floor_class* floor_p = i_room->mpFloor;
-    int room = (intptr_t)i_room;
-    for (int i = 0; i < i_room->mFloorNum; i++) {
-        floor_p->mpGroup = (dDrawPath_c::group_class*)(room + (uintptr_t)floor_p->mpGroup);
+    dDrawPath_c::floor_class* floor = room->mpFloor;
+    int room_uptr = (intptr_t)room;
+    for (int i = 0; i < room->mFloorNum; i++) {
+        floor->mpGroup = (dDrawPath_c::group_class*)(room_uptr + (uintptr_t)floor->mpGroup);
 
-        dDrawPath_c::group_class* group_p = floor_p->mpGroup;
-        for (int j = 0; j < floor_p->mGroupNum; j++) {
-            var_r6 = (uintptr_t)group_p->mpPoly;
-            group_p->mpLine = (dDrawPath_c::line_class*)(room + (uintptr_t)group_p->mpLine);
+        dDrawPath_c::group_class* group = floor->mpGroup;
+        for (int j = 0; j < floor->mGroupNum; j++) {
+            var_r6 = (uintptr_t)group->mpPoly;
+            group->mpLine = (dDrawPath_c::line_class*)(room_uptr + (uintptr_t)group->mpLine);
 
-            dDrawPath_c::line_class* line_p = group_p->mpLine;
-            for (int k = 0; k < group_p->mLineNum; k++) {
-                var_r6 = (uintptr_t)(line_p->mpData + line_p->mDataNum);
-                line_p->mpData = (u16*)(room + (uintptr_t)line_p->mpData);
-                line_p++;
+            dDrawPath_c::line_class* line = group->mpLine;
+            for (int k = 0; k < group->mLineNum; k++) {
+                var_r6 = (uintptr_t)(line->mpData + line->mDataNum);
+                line->mpData = (u16*)(room_uptr + (uintptr_t)line->mpData);
+                line++;
             }
 
-            group_p->mpPoly = (dDrawPath_c::poly_class*)(room + (uintptr_t)group_p->mpPoly);
+            group->mpPoly = (dDrawPath_c::poly_class*)(room_uptr + (uintptr_t)group->mpPoly);
             
-            dDrawPath_c::poly_class* poly_p = group_p->mpPoly;
-            for (int l = 0; l < group_p->mPolyNum; l++) {
-                var_r6 = (uintptr_t)(poly_p->mpData + poly_p->mDataNum);
-                poly_p->mpData = (u16*)(room + (uintptr_t)poly_p->mpData);
-                poly_p++;
+            dDrawPath_c::poly_class* poly = group->mpPoly;
+            for (int l = 0; l < group->mPolyNum; l++) {
+                var_r6 = (uintptr_t)(poly->mpData + poly->mDataNum);
+                poly->mpData = (u16*)(room_uptr + (uintptr_t)poly->mpData);
+                poly++;
             }
 
-            group_p++;
+            group++;
         }
         
-        if (floor_p->mFloorNo < *param_1) {
-            *param_1 = floor_p->mFloorNo;
+        if (floor->mFloorNo < *param_1) {
+            *param_1 = floor->mFloorNo;
         }
 
-        if (floor_p->mFloorNo > *param_2) {
-            *param_2 = floor_p->mFloorNo;
+        if (floor->mFloorNo > *param_2) {
+            *param_2 = floor->mFloorNo;
         }
 
-        floor_p++;
+        floor++;
     }
 
     return var_r6;
@@ -465,15 +816,21 @@ int dMpath_c::setPointer(dDrawPath_c::room_class* i_room, s8* param_1, s8* param
 #pragma push
 #pragma optimization_level 2
 void dMpath_c::setPointer(s8 i_roomNo, void* i_data, int i_mapLayerNo) {
+    JUT_ASSERT(1660, i_mapLayerNo < 2);
+    JUT_ASSERT(1661, (i_roomNo >= 0) && (i_roomNo < 64));
+
     s32 roomNo;
     dDrawPath_c::room_class* room = (dDrawPath_c::room_class*)((map_path_class*)i_data)->m_entries;
 
     if (room != NULL) {
         roomNo = i_roomNo;
 
+        dStage_FileList2_dt_c* fileList2_p = dStage_roomControl_c::getFileList2(i_roomNo);
+        JUT_ASSERT(1674, fileList2_p != NULL);
+
         reset();
         data_80450E88 = true;
-        setPointer(room, &mBottomFloorNo, &mTopFloorNo);
+        int var_r25 = setPointer(room, &mBottomFloorNo, &mTopFloorNo);
 
         f32 minX = 0.0f;
         f32 maxX = 0.0f;
@@ -508,8 +865,8 @@ void dMpath_c::setPointer(s8 i_roomNo, void* i_data, int i_mapLayerNo) {
 #pragma pop
 
 void dMpath_c::create() {
-    stage_stag_info_class* p_stag = dComIfGp_getStage()->getStagInfo();
-    if (dStage_stagInfo_GetSTType(p_stag) != ST_BOSS_ROOM) {
+    u32 sttype = dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo());
+    if (sttype != ST_BOSS_ROOM) {
         reset();
         data_80450E88 = false;
     }
@@ -565,14 +922,16 @@ void renderingDAmap_c::init(u8* param_0, u16 param_1, u16 param_2, u16 param_3, 
     mRenderedFloor = 0;
 }
 
-void renderingDAmap_c::entry(f32 param_0, f32 param_1, f32 i_cmPerTexel, int i_roomNoSingle,
+void renderingDAmap_c::entry(f32 param_0, f32 param_1, f32 i_cmPerTexel, int i_roomNo,
                              s8 param_4) {
+    JUT_ASSERT(1922, (i_roomNo >= 0) && (i_roomNo < 64));
+
     mPosX = param_0;
     mPosZ = param_1;
     mCmPerTexel = i_cmPerTexel;
     field_0x8 = mCmPerTexel * field_0x20;
     field_0xc = mCmPerTexel * field_0x22;
-    mRoomNoSingle = i_roomNoSingle;
+    mRoomNoSingle = i_roomNo;
     mRenderedFloor = param_4;
     dComIfGd_setCopy2D(this);
 }
@@ -649,8 +1008,8 @@ int renderingDAmap_c::getFirstDrawRoomNo() {
     int roomNo = 0;
 
     if (isRendAllRoom()) {
-        if (!isDrawRoom(0, mRoomNoSingle)) {
-            roomNo = getNextDrawRoomNo(0);
+        if (!isDrawRoom(roomNo, mRoomNoSingle)) {
+            roomNo = getNextDrawRoomNo(roomNo);
         }
     } else {
         roomNo = getRoomNoSingle();
@@ -791,13 +1150,17 @@ void renderingPlusDoor_c::afterDrawPath() {
 }
 
 void renderingPlusDoor_c::drawDoor1() {
-    dStage_KeepDoorInfo* door_info = dStage_GetKeepDoorInfo();
-    drawDoorCommon(door_info->mDrTgData, door_info->mNum, true);
+    dStage_KeepDoorInfo* door = dStage_GetKeepDoorInfo();
+    stage_tgsc_data_class* data = door->mDrTgData;
+
+    drawDoorCommon(data, door->mNum, true);
 }
 
 void renderingPlusDoor_c::drawDoor2() {
-    dStage_KeepDoorInfo* door_info = dStage_GetRoomKeepDoorInfo();
-    drawDoorCommon(door_info->mDrTgData, door_info->mNum, false);
+    dStage_KeepDoorInfo* door = dStage_GetRoomKeepDoorInfo();
+    stage_tgsc_data_class* data = door->mDrTgData;
+
+    drawDoorCommon(data, door->mNum, false);
 }
 
 static const GXColor l_doorWhite = {100, 0, 0, 0};
@@ -904,11 +1267,17 @@ bool renderingDAmap_c::isDrawRoomIcon(int param_0, int param_1) const {
 
 bool renderingDAmap_c::isDrawIconSingle(dTres_c::data_s const* data, int param_1, int param_2,
                                         bool param_3, bool param_4, Vec const* param_5) const {
+    UNUSED(param_3);
+
+    JUT_ASSERT(2663, data != NULL);
+
+    bool var_r30 = false;
     bool draw_room_icon = isDrawRoomIcon(data->mRoomNo, param_1);
     bool tmp = false;
 
+    int floorNo;
     if (param_4) {
-        int floorNo = calcFloorNoForObjectByMapPathRend(param_5->y, data->mRoomNo);
+        floorNo = calcFloorNoForObjectByMapPathRend(param_5->y, data->mRoomNo);
         if (floorNo == param_2) {
             tmp = true;
         }

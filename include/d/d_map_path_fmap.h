@@ -50,11 +50,14 @@ public:
 
 class fmpTresTypeGroupDataListAll_c {
 public:
-    void addTypeGroupData(u8 i_typeGroupNo, const dTres_c::data_s* i_data) {
-        mpTypeGroupData[i_typeGroupNo].addTypeGroupData(i_typeGroupNo, i_data);
-    }
     fmpTresTypeGroupDataList_c* getTypeGroupDataList(int i_typeGroupNo) {
+        JUT_ASSERT(281, (i_typeGroupNo >= 0) && (i_typeGroupNo < dTres_c::TYPE_GROUP_ENUM_NUMBER));
         return &mpTypeGroupData[i_typeGroupNo];
+    }
+
+    void addTypeGroupData(u8 i_typeGroupNo, const dTres_c::data_s* i_data) {
+        JUT_ASSERT(285, (i_typeGroupNo >= 0) && (i_typeGroupNo < dTres_c::TYPE_GROUP_ENUM_NUMBER));
+        mpTypeGroupData[i_typeGroupNo].addTypeGroupData(i_typeGroupNo, i_data);
     }
 
     /* 0x0 */ fmpTresTypeGroupDataList_c mpTypeGroupData[17];
@@ -70,10 +73,27 @@ public:
     }
 
     dTres_c::list_class* getTresure() { return mp_tresure; }
-    f32 getFilelist2MinX() { return m_fileList2->mLeftRmX; }
-    f32 getFilelist2MinZ() { return m_fileList2->mInnerRmZ; }
-    f32 getFilelist2MaxX() { return m_fileList2->mRightRmX; }
-    f32 getFilelist2MaxZ() { return m_fileList2->mFrontRmZ; }
+
+    f32 getFilelist2MinX() {
+        JUT_ASSERT(123, m_fileList2 != NULL);
+        return m_fileList2->mLeftRmX;
+    }
+
+    f32 getFilelist2MinZ() {
+        JUT_ASSERT(127, m_fileList2 != NULL);
+        return m_fileList2->mInnerRmZ;
+    }
+
+    f32 getFilelist2MaxX() {
+        JUT_ASSERT(131, m_fileList2 != NULL);
+        return m_fileList2->mRightRmX;
+    }
+
+    f32 getFilelist2MaxZ() {
+        JUT_ASSERT(135, m_fileList2 != NULL);
+        return m_fileList2->mFrontRmZ;
+    }
+
     dDrawPath_c::room_class* getMapPath() { return mp_mapPath; }
     void* getDzsData() { return mp_dzsData; }
 
@@ -111,13 +131,30 @@ public:
     }
 
     fmpTresTypeGroupDataListAll_c* getTypeGroupDataListAll() { return mp_fmpTresTypeGroupDataListAll; }
-    f32 getFileList2MinX() { return mp_fmapData->getFilelist2MinX(); }
-    f32 getFileList2MinZ() { return mp_fmapData->getFilelist2MinZ(); }
-    f32 getFileList2MaxX() { return mp_fmapData->getFilelist2MaxX(); }
-    f32 getFileList2MaxZ() { return mp_fmapData->getFilelist2MaxZ(); }
+
+    f32 getFileList2MinX() {
+        JUT_ASSERT(379, mp_fmapData != NULL);
+        return mp_fmapData->getFilelist2MinX();
+    }
+
+    f32 getFileList2MinZ() {
+        JUT_ASSERT(383, mp_fmapData != NULL);
+        return mp_fmapData->getFilelist2MinZ();
+    }
+
+    f32 getFileList2MaxX() {
+        JUT_ASSERT(387, mp_fmapData != NULL);
+        return mp_fmapData->getFilelist2MaxX();
+    }
+
+    f32 getFileList2MaxZ() {
+        JUT_ASSERT(391, mp_fmapData != NULL);
+        return mp_fmapData->getFilelist2MaxZ();
+    }
+
     dMenu_Fmap_room_data_c* getNextData() { return mp_nextData; }
     dMenu_Fmap_data_c* getFmapData() { return mp_fmapData; }
-    int getRoomNo() { return m_roomNo; }
+    u8 getRoomNo() { return m_roomNo; }
     void setNextData(dMenu_Fmap_room_data_c* i_nextData) { mp_nextData = i_nextData; }
 
     /* 0x00 */ dMenu_Fmap_data_c* mp_fmapData;
@@ -285,13 +322,13 @@ public:
     /* 0x08 */ int mStayRoomNo;
     /* 0x0C */ int mSaveTbl;
     /* 0x10 */ dMenu_Fmap_region_data_c* mpRegionData;
-    /* 0x14 */ dMenu_Fmap_stage_data_c* mpStageData;
-    /* 0x18 */ dMenu_Fmap_room_data_c* mpRoomData;
+    /* 0x14 */ dMenu_Fmap_stage_data_c* m_menuFmapStageData;
+    /* 0x18 */ dMenu_Fmap_room_data_c* m_menuFmapRoomData;
     /* 0x1C */ fmpTresTypeGroupDataListAll_c* mpFmpTresTypeGroupDataListAll;
     /* 0x20 */ fmpTresTypeGroupDataList_c* mpFmpTresTypeGroupDataList;
     /* 0x24 */ fmpTresTypeGroupData_c* mpFmpTresTypeGroupData;
     /* 0x28 */ dTres_c::typeGroupData_c* mpTresTypeGroupData;
-    /* 0x2C */ const dTres_c::data_s* mpTresData;
+    /* 0x2C */ const dTres_c::data_s* m_tresData;
     /* 0x30 */ u8 mTypeGroupNo;
     /* 0x31 */ u8 mType;
 };

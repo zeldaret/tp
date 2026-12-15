@@ -14,8 +14,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 #include "m_Do/m_Do_audio.h"
+#include "d/d_debug_viewer.h"
 
 static void dKyw_pntlight_set(WIND_INFLUENCE* pntwind);
+static void pntwind_test_disp();
 
 static J3DPacket* dKyw_setDrawPacketList(J3DPacket* i_packet, int i_type) {
     if (i_packet == NULL) {
@@ -142,8 +144,12 @@ static void dKyw_drawSun(int i_type) {
     dKyw_setDrawPacketListSky(g_env_light.mpSunPacket, i_type);
 }
 
-static void dKyw_Sun_Draw() {
+inline void dKyw_drawSunXlu() {
     dKyw_drawSun(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Sun_Draw() {
+    dKyw_drawSunXlu();
 }
 
 static void dKyw_drawSunlenz(int i_type) {
@@ -154,88 +160,132 @@ static void dKyw_drawSunlenz(int i_type) {
     }
 }
 
-static void dKyw_Sunlenz_Draw() {
+inline void dKyw_drawSunlenzXlu() {
     dKyw_drawSunlenz(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Sunlenz_Draw() {
+    dKyw_drawSunlenzXlu();
 }
 
 static void dKyw_drawRain(int i_type) {
     dKyw_setDrawPacketList(g_env_light.mpRainPacket, i_type);
 }
 
-static void dKyw_Rain_Draw() {
+inline void dKyw_drawRainXlu() {
     dKyw_drawRain(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Rain_Draw() {
+    dKyw_drawRainXlu();
 }
 
 static void dKyw_drawSnow(int i_type) {
     dKyw_setDrawPacketList(g_env_light.mpSnowPacket, i_type);
 }
 
-static void dKyw_Snow_Draw() {
+inline void dKyw_drawSnowXlu() {
     dKyw_drawSnow(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Snow_Draw() {
+    dKyw_drawSnowXlu();
 }
 
 static void dKyw_drawStar(int i_type) {
     dKyw_setDrawPacketListSky(g_env_light.mpStarPacket, i_type);
 }
 
-static void dKyw_Star_Draw() {
+inline void dKyw_drawStarXlu() {
     dKyw_drawStar(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Star_Draw() {
+    dKyw_drawStarXlu();
 }
 
 static void dKyw_drawHousi(int i_type) {
     dKyw_setDrawPacketList(g_env_light.mpHousiPacket, i_type);
 }
 
-static void dKyw_Housi_Draw() {
+inline void dKyw_drawHousiXlu() {
     dKyw_drawHousi(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Housi_Draw() {
+    dKyw_drawHousiXlu();
 }
 
 static void dKyw_drawCloud(int i_type) {
     dKyw_setDrawPacketListIndScreen(g_env_light.mpCloudPacket, i_type);
 }
 
-static void dKyw_Cloud_Draw() {
+inline void dKyw_drawCloudXlu() {
     dKyw_drawCloud(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Cloud_Draw() {
+    dKyw_drawCloudXlu();
 }
 
 static void dKyw_drawVrkumo(int i_type) {
     dKyw_setDrawPacketListSky(g_env_light.mpVrkumoPacket, i_type);
 }
 
-static void dKyw_Vrkumo_Draw() {
+inline void dKyw_drawVrkumoXlu() {
     dKyw_drawVrkumo(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Vrkumo_Draw() {
+    dKyw_drawVrkumoXlu();
 }
 
 static void dKyw_shstar_packet(int i_type) {
     dKyw_setDrawPacketListSky(g_env_light.mpShstarPacket, i_type);
 }
 
-static void dKyw_shstar_Draw() {
+inline void dKyw_shstar_changeXlu() {
     dKyw_shstar_packet(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_shstar_Draw() {
+    dKyw_shstar_changeXlu();
 }
 
 static void dKyw_odour_packet(int i_type) {
     dKyw_setDrawPacketListIndScreen(g_env_light.mOdourData.mpOdourPacket, i_type);
 }
 
-static void dKyw_Odour_Draw() {
+inline void dKyw_odour_Xlu() {
     dKyw_odour_packet(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_Odour_Draw() {
+    dKyw_odour_Xlu();
 }
 
 static void dKyw_mud_packet(int i_type) {
     dKyw_setDrawPacketListXluBg(g_env_light.mpMudPacket, i_type);
 }
 
-static void dKyw_mud_Draw() {
+inline void dKyw_mud_Xlu() {
     dKyw_mud_packet(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_mud_Draw() {
+    dKyw_mud_Xlu();
 }
 
 static void dKyw_evil_packet(int i_type) {
     dKyw_setDrawPacketListXluBg(g_env_light.mpEvilPacket, i_type);
 }
 
-static void dKyw_evil_Draw() {
+inline void dKyw_evil_Xlu() {
     dKyw_evil_packet(J3DSysDrawBuf_Xlu);
+}
+
+static void dKyw_evil_Draw() {
+    dKyw_evil_Xlu();
 }
 
 void dKyw_wether_init() {
@@ -279,9 +329,7 @@ void dKyw_wether_init() {
         dComIfG_play_c::getLayerNo(0) < 8)
     {
         cXyz tmp;
-        tmp.z = 0.0f;
-        tmp.y = 0.0f;
-        tmp.x = 0.0f;
+        tmp.x = tmp.y = tmp.z = 0.0f;
 
         dComIfGp_particle_set(0x878F, &tmp, NULL, NULL);
         dComIfGp_particle_set(0x8790, &tmp, NULL, NULL);
@@ -304,7 +352,7 @@ void dKyw_wether_init() {
         if ((dComIfGp_roomControl_getStayNo() == 0 || dComIfGp_roomControl_getStayNo() == 3) ||
             dComIfGp_roomControl_getStayNo() == 6 || dComIfGp_roomControl_getStayNo() == 13)
         {
-            g_mEnvSeMgr.initStrongWindSe();
+            mDoAud_mEnvse_initStrongWind();
         }
     }
 }
@@ -626,12 +674,21 @@ static void wether_move_star() {
                 g_env_light.mStarCount = (s16)(1200.0f * g_env_light.mStarDensity);
 
                 // Stage is Hyrule Field or Outside Castle Town or Hidden Village
-                if (!strcmp(dComIfGp_getStartStageName(), "F_SP121") ||
-                    !strcmp(dComIfGp_getStartStageName(), "F_SP122") ||
-                    !strcmp(dComIfGp_getStartStageName(), "F_SP128"))
+                if (!strcmp(dComIfGp_getStartStageName(), "F_SP121")
+                    || !strcmp(dComIfGp_getStartStageName(), "F_SP122")
+                    #if VERSION != VERSION_SHIELD_DEBUG
+                    || !strcmp(dComIfGp_getStartStageName(), "F_SP128")
+                    #endif
+                   )
                 {
                     g_env_light.mStarCount = (s16)(500.0f * g_env_light.mStarDensity);
                 }
+
+                #if DEBUG
+                if (g_kankyoHIO.navy.stars_max_number != -1) {
+                    g_env_light.mStarCount = (s16)(g_kankyoHIO.navy.stars_max_number * g_env_light.mStarDensity);
+                }
+                #endif
 
                 switch (g_env_light.mStarInitialized) {
                 case FALSE:
@@ -702,6 +759,12 @@ static void wether_move_housi() {
         }
     }
 
+    #if DEBUG
+    if (g_kankyoHIO.navy.field_0x235 != 0) {
+        g_env_light.mHousiCount = 0;
+    }
+    #endif
+
     switch (g_env_light.mHousiInitialized) {
     case FALSE:
         if (g_env_light.mHousiCount != 0) {
@@ -734,7 +797,7 @@ static void wether_move_housi() {
                 }
 
                 g_env_light.mpHousiPacket->field_0x5de8 = 0.0f;
-                g_env_light.mpHousiPacket->field_0x10.set(0.0f, 0.0f, 0.0f);
+                g_env_light.mpHousiPacket->field_0x10.zero();
                 for (int i = 0; i < 300; i++) {
                     g_env_light.mpHousiPacket->mHousiEff[i].mStatus = 0;
                 }
@@ -807,6 +870,19 @@ static void wether_move_moya() {
                     g_env_light.mpCloudPacket->mCloudEff[i].mStatus = 0;
                 }
                 g_env_light.mpCloudPacket->mCount = 0;
+
+                #if DEBUG
+                g_kankyoHIO.navy.moya_col.r = 0xFF;
+                g_kankyoHIO.navy.moya_col.g = 0xFF;
+                g_kankyoHIO.navy.moya_col.b = 0xFF;
+                
+                if (g_env_light.mMoyaMode == 8) {
+                    g_kankyoHIO.navy.moya_col.r = 0xB4;
+                    g_kankyoHIO.navy.moya_col.g = 0x64;
+                    g_kankyoHIO.navy.moya_col.b = 0x14;
+                }
+                #endif
+
                 cloud_shadow_move();
                 g_env_light.mCloudInitialized++;
             }
@@ -814,7 +890,9 @@ static void wether_move_moya() {
         break;
     case 1:
         if (g_env_light.mMoyaMode == 0) {
-            dKyw_get_wind_pow();
+            if (dKyw_get_wind_pow() > 0.2f) {
+                g_env_light.mMoyaCount;  // DEBUG: needed to match g_env_light load
+            }
         }
 
         cloud_shadow_move();
@@ -830,6 +908,8 @@ static void wether_move_moya() {
 }
 
 static void wether_move_vrkumo() {
+    camera_class* camera = dComIfGp_getCamera(0);
+
     BOOL var_r31 = false;
     static cXyz r09o(-180000.0f, 750.0f, -200000.0f);
 
@@ -896,6 +976,15 @@ static void wether_move_vrkumo() {
             g_env_light.mpVrkumoPacket->mpResCloudtx_03 =
                 (u8*)dComIfG_getStageRes("cloudtx_03.bti");
 
+            #if DEBUG
+            if (g_env_light.mpVrkumoPacket->mpResCloudtx_01 == NULL ||
+                g_env_light.mpVrkumoPacket->mpResCloudtx_02 == NULL ||
+                g_env_light.mpVrkumoPacket->mpResCloudtx_03 == NULL)
+            {
+                OS_REPORT_ERROR("\nあるはずの雲のテクスチャcloudtx_xx.btiがありませんでした!\n");
+            }
+            #endif
+
             if (g_env_light.mpVrkumoPacket->mpResCloudtx_01 == NULL ||
                 g_env_light.mpVrkumoPacket->mpResCloudtx_02 == NULL ||
                 g_env_light.mpVrkumoPacket->mpResCloudtx_03 == NULL)
@@ -916,7 +1005,7 @@ static void wether_move_vrkumo() {
         break;
     case 1:
         vrkumo_move();
-        dKyw_get_wind_vec();
+        cXyz* sp08 = dKyw_get_wind_vec();
 
         cXyz sp8;
         f32 wind_vec_x = g_env_light.global_wind_influence.vec.x;
@@ -1041,9 +1130,7 @@ void dKyw_wether_draw() {
     }
 
     if (strcmp(dComIfGp_getStartStageName(), "Name") && g_env_light.mSunInitialized) {
-        stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
-
-        if (dStage_stagInfo_GetArg0(stag_info) != 0) {
+        if (dStage_stagInfo_GetArg0(dComIfGp_getStage()->getStagInfo()) != 0) {
             dKyw_Sun_Draw();
             dKyw_Sunlenz_Draw();
         }
@@ -1078,6 +1165,12 @@ void dKyw_wether_draw() {
         if (g_env_light.mEvilInitialized != 0) {
             dKyw_evil_Draw();
         }
+
+        #if DEBUG
+        if (g_kankyoHIO.wind.display_wind_trajectory) {
+            pntwind_test_disp();
+        }
+        #endif
 
         dKy_undwater_filter_draw();
     }
@@ -1133,6 +1226,104 @@ lbl1:
         }
         g_env_light.field_0xea9 = 2;
     }
+
+#if DEBUG
+    if (g_kankyoHIO.wether_palette != 0) {
+        g_env_light.mColpatPrevGather = 0;
+
+        if (g_kankyoHIO.wether_palette == 0x40) {
+            g_env_light.mColpatCurrGather = 0;
+        } else {
+            g_env_light.mColpatCurrGather = g_kankyoHIO.wether_palette;
+        }
+
+        g_env_light.mColPatBlendGather = 1.0f;
+    }
+
+    switch (g_kankyoHIO.wether_effect) {
+    case 0:
+    case 5:
+    case 9:
+    case 17:
+        break;
+    case 16:
+        g_env_light.mMoyaMode = 0;
+        g_env_light.mMoyaCount = 50;
+        break;
+    case 1:
+        dKyw_rain_set(250);
+        break;
+    case 3:
+        g_env_light.mStarCount = 2800;
+        break;
+    case 4:
+        g_env_light.mHousiCount = 300;
+        g_env_light.field_0xea9 = 0;
+        break;
+    case 2:
+        g_env_light.mSnowCount = 500;
+        break;
+    case 6:
+        g_env_light.mOdourData.field_0xf24 = 2000;
+        break;
+    case 7:
+        g_env_light.field_0x1048 = 50;
+        break;
+    case 8:
+        g_env_light.mHousiCount = 300;
+        g_env_light.field_0xea9 = 1;
+        break;
+    case 0x99:
+        g_env_light.mMoyaCount = 0;
+        dKyw_rain_set(0);
+        g_env_light.mStarCount = 0;
+        g_env_light.mHousiCount = 0;
+        g_env_light.mSnowCount = 0;
+        g_env_light.mOdourData.field_0xf24 = 0;
+        g_env_light.field_0x1048 = 0;
+        break;
+    }
+
+    if (g_kankyoHIO.start_rain != 0) {
+        switch (g_kankyoHIO.start_rain) {
+        case 1:
+            dKyw_rain_set(25);
+            g_env_light.mColpatCurrGather = 1;
+            break;
+        case 2:
+            dKyw_rain_set(250);
+            g_env_light.mColpatCurrGather = 1;
+            break;
+        case 3:
+            dKyw_rain_set(0);
+            g_env_light.mColpatCurrGather = 1;
+            break;
+        case 4:
+            dKyw_rain_set(0);
+            g_env_light.mThunderEff.mMode = 0;
+            g_env_light.mColpatCurrGather = 0;
+            break;
+        case 5:
+            g_env_light.mColpatCurrGather = 1;
+            g_env_light.mThunderEff.mMode = 1;
+            break;
+        case 6:
+            dKyw_rain_set(250);
+            g_env_light.mColpatCurrGather = 1;
+            g_env_light.mThunderEff.mMode = 1;
+            break;
+        case 0:
+        case 99:
+            break;
+        }
+
+        g_kankyoHIO.start_rain = 99;
+        if (g_env_light.wether_pat1 != g_env_light.mColpatCurrGather) {
+            g_env_light.mColPatBlendGather = 0.0f;
+        }
+    }
+#endif
+
     squal_proc();
 }
 
@@ -1153,17 +1344,22 @@ static void dKyw_wind_init() {
 void dKyw_wind_set() {
     s16 var_r30;
     s16 var_r29;
-    int var_r28 = 0;
 
     cXyz wind_vec;
+    int var_r28 = 0;
     f32 strength;
 
-    if (g_env_light.global_wind_influence.vec_override != NULL) {
+    if (g_env_light.global_wind_influence.vec_override != NULL
+        #if DEBUG
+        && !g_kankyoHIO.wind.use_HOSTIO_adjustment
+        #endif
+       )
+    {
         wind_vec = *g_env_light.global_wind_influence.vec_override;
         strength = g_env_light.custom_windpower;
 
-        cM_atan2s(wind_vec.x, wind_vec.z);
-        cM_atan2s(wind_vec.absXZ(), wind_vec.y);
+        var_r29 = -cM_atan2s(wind_vec.x, wind_vec.z);
+        var_r30 = -(cM_atan2s(wind_vec.absXZ(), wind_vec.y) + 0x4000);
     } else {
         dStage_FileList_dt_c* fili_p = NULL;
         int wind_level = 0;
@@ -1218,6 +1414,13 @@ void dKyw_wind_set() {
             var_r29 = g_env_light.evt_wind_angle_y;
         }
 
+        #if DEBUG
+        if (g_kankyoHIO.wind.use_HOSTIO_adjustment) {
+            var_r30 = g_kankyoHIO.wind.global_x_angle;
+            var_r29 = g_kankyoHIO.wind.global_y_angle;
+        }
+        #endif
+
         wind_vec.x = cM_scos(var_r30) * cM_ssin(var_r29);
         wind_vec.y = cM_ssin(var_r30);
         wind_vec.z = cM_scos(var_r30) * cM_scos(var_r29);
@@ -1258,6 +1461,12 @@ void dKyw_wind_set() {
         strength = g_env_light.custom_windpower;
     }
 
+    #if DEBUG
+    if (g_kankyoHIO.wind.use_HOSTIO_adjustment) {
+        strength = g_kankyoHIO.wind.global_wind_power;
+    }
+    #endif
+
     if (strength > 1.0f) {
         strength = 1.0f;
     }
@@ -1277,15 +1486,34 @@ void dKyw_wind_set() {
         mDoAud_mEnvse_startStrongWindSe(reverb);
     }
 
-    if (g_env_light.light_init_timer != 0) {
+    if (g_env_light.light_init_timer != 0
+        #if DEBUG
+        || g_kankyoHIO.wind.use_HOSTIO_adjustment
+        #endif
+       )
+    {
         g_env_light.global_wind_influence.vec = wind_vec;
         g_env_light.global_wind_influence.pow = strength;
     } else {
-        cLib_addCalc(&g_env_light.global_wind_influence.vec.x, wind_vec.x, 0.05f, 2.0f, 0.001f);
-        cLib_addCalc(&g_env_light.global_wind_influence.vec.y, wind_vec.y, 0.05f, 2.0f, 0.001f);
-        cLib_addCalc(&g_env_light.global_wind_influence.vec.z, wind_vec.z, 0.05f, 2.0f, 0.001f);
-        cLib_addCalc(&g_env_light.global_wind_influence.pow, strength, 0.05f, 1.0f, 0.005f);
+        f32 var_f30;
+        #if DEBUG
+        var_f30 = g_kankyoHIO.wind.wind_change_speed;
+        #else
+        var_f30 = 0.05f;
+        #endif
+
+        cLib_addCalc(&g_env_light.global_wind_influence.vec.x, wind_vec.x, var_f30, 2.0f, 0.001f);
+        cLib_addCalc(&g_env_light.global_wind_influence.vec.y, wind_vec.y, var_f30, 2.0f, 0.001f);
+        cLib_addCalc(&g_env_light.global_wind_influence.vec.z, wind_vec.z, var_f30, 2.0f, 0.001f);
+        cLib_addCalc(&g_env_light.global_wind_influence.pow, strength, var_f30, 1.0f, 0.005f);
     }
+
+    #if DEBUG
+    if (g_kankyoHIO.wind.field_0x8 != 0xFFFFFFFF) {
+        g_env_light.daytime = g_kankyoHIO.wind.field_0x8;
+        dComIfGs_setTime(g_env_light.daytime);
+    }
+    #endif
 }
 
 cXyz* dKyw_get_wind_vec() {
@@ -1297,7 +1525,8 @@ f32 dKyw_get_wind_pow() {
 }
 
 cXyz dKyw_get_wind_vecpow() {
-    cXyz vec = g_env_light.global_wind_influence.vec * g_env_light.global_wind_influence.pow;
+    cXyz vec;
+    vec = g_env_light.global_wind_influence.vec * g_env_light.global_wind_influence.pow;
     return vec;
 }
 
@@ -1381,6 +1610,7 @@ static void pntwind_set(WIND_INFLUENCE* i_pntwind) {
     }
 
     if (i >= 30) {
+        OS_REPORT("\nPNTWIND COUNT OVER!!!");
         i_pntwind->field_0x24 = 9999;
     }
 }
@@ -1398,70 +1628,98 @@ static void dKyw_pntlight_set(WIND_INFLUENCE* i_pntwind) {
 }
 
 void dKyw_pntwind_cut(WIND_INFLUENCE* i_pntwind) {
-    if (i_pntwind != NULL && i_pntwind->field_0x24 >= 0 && i_pntwind->field_0x24 < 30) {
+    if (i_pntwind == NULL) {
+        OS_REPORT("\nd_kankyo_wether.cpp Pntwind_cut NULL!!");
+    } else if (i_pntwind->field_0x24 >= 0 && i_pntwind->field_0x24 < 30) {
         g_env_light.pntwind[i_pntwind->field_0x24] = NULL;
     }
 }
 
-static void pntwind_get_info(cXyz* param_0, cXyz* i_dir, f32* i_power, u8 param_3) {
+static void pntwind_test_disp() {
+    cXyz sp8;
+
+    for (int i = 0; i < 30; i++) {
+        if (g_env_light.pntwind[i] != NULL) {
+            static GXColor c = {0xFF, 0x80, 0x80, 0x80};
+            static GXColor c2 = {0x00, 0x00, 0x00, 0x80};
+
+            WIND_INFLUENCE* inf = g_env_light.pntwind[i];
+            c.a = inf->mStrength * 64.0f;
+            c2.a = inf->mStrength * 64.0f;
+
+            dDbVw_drawSphereXlu(inf->position, inf->mRadius, c, TRUE);
+
+            sp8.x = inf->position.x + -inf->mDirection.x * inf->mRadius;
+            sp8.y = inf->position.y + -inf->mDirection.y * inf->mRadius;
+            sp8.z = inf->position.z + -inf->mDirection.z * inf->mRadius;
+            dDbVw_drawSphereXlu(sp8, inf->mRadius, c2, TRUE);
+        }
+    }
+}
+
+static void pntwind_get_info(cXyz* param_0, cXyz* i_dir, f32* power, u8 param_3) {
+    cXyz sp10;
+
     i_dir->x = 0.0f;
     i_dir->y = 0.0f;
     i_dir->z = 0.0f;
-    *i_power = 0.0f;
+    *power = 0.0f;
 
-    WIND_INFLUENCE* influence;
-    s32 influence_count = ARRAY_SIZEU(g_env_light.pntwind);
-    for (int i = 0; i < influence_count; i++) {
-        influence = g_env_light.pntwind[i];
-        if (influence != NULL && influence->field_0x29 == param_3) {
-            f32 dist = param_0->abs(influence->position);
+    WIND_INFLUENCE* pt;
+    for (int i = 0; i < ARRAY_SIZE(g_env_light.pntwind); i++) {
+        if (g_env_light.pntwind[i] != NULL) {
+            pt = g_env_light.pntwind[i];
+            if (pt->field_0x29 == param_3) {
+                JUT_ASSERT(2853, !(fpclassify(pt->position.x) == FP_QNAN));
+                JUT_ASSERT(2854, !(fpclassify(pt->position.y) == FP_QNAN));
+                JUT_ASSERT(2855, !(fpclassify(pt->position.z) == FP_QNAN));
 
-            if (influence->mConstant == 0) {
-                if (dist < influence->mRadius && influence->mStrength > 0.0f && dist != 0.0f) {
-                    f32 temp_f0;
-                    if (influence->mRadius > 0.0f) {
-                        f32 temp_f0_4 = (dist / influence->mRadius);
-                        temp_f0 = 1.0f - (temp_f0_4 * temp_f0_4);
-                    } else {
-                        temp_f0 = 1.0f;
+                f32 dist = param_0->abs(pt->position);
+
+                if (pt->mConstant == 0) {
+                    if (dist < pt->mRadius && pt->mStrength > 0.0f && dist != 0.0f) {
+                        f32 temp_f0;
+                        if (pt->mRadius > 0.0f) {
+                            f32 temp_f0_4 = (dist / pt->mRadius);
+                            temp_f0 = 1.0f - (temp_f0_4 * temp_f0_4);
+                        } else {
+                            temp_f0 = 1.0f;
+                        }
+
+                        *power = pt->mStrength * temp_f0;
+                        
+                        sp10.x = pt->position.x + -(pt->mDirection.x) * pt->mRadius;
+                        sp10.y = pt->position.y + -(pt->mDirection.y) * pt->mRadius;
+                        sp10.z = pt->position.z + -(pt->mDirection.z) * pt->mRadius;
+                        dKyr_get_vectle_calc(&sp10, param_0, i_dir);
+
+                        f32 var_f31 = param_0->abs(sp10);
+                        if (var_f31 < pt->mRadius) {
+                            i_dir->x = 0.0f;
+                            i_dir->y = 0.0f;
+                            i_dir->z = 0.0f;
+                        }
+                        return;
                     }
+                } else {
+                    if (dist < pt->mRadius && pt->mStrength > 0.0f && dist != 0.0f) {
+                        f32 temp_f0;
+                        if (pt->mRadius > 0.0f) {
+                            temp_f0 = 1.0f - (dist / pt->mRadius);
+                        } else {
+                            temp_f0 = 1.0f;
+                        }
 
-                    *i_power = influence->mStrength * temp_f0;
-
-                    cXyz sp10;
-                    sp10.x =
-                        influence->position.x + -(influence->mDirection.x) * influence->mRadius;
-                    sp10.y =
-                        influence->position.y + -(influence->mDirection.y) * influence->mRadius;
-                    sp10.z =
-                        influence->position.z + -(influence->mDirection.z) * influence->mRadius;
-                    dKyr_get_vectle_calc(&sp10, param_0, i_dir);
-
-                    if (param_0->abs(sp10) < influence->mRadius) {
-                        i_dir->x = 0.0f;
-                        i_dir->y = 0.0f;
-                        i_dir->z = 0.0f;
+                        *i_dir = pt->mDirection;
+                        *power = pt->mStrength * temp_f0;
+                        return;
                     }
-                    return;
-                }
-            } else {
-                if (dist < influence->mRadius && influence->mStrength > 0.0f && dist != 0.0f) {
-                    f32 temp_f0;
-                    if (influence->mRadius > 0.0f) {
-                        temp_f0 = 1.0f - (dist / influence->mRadius);
-                    } else {
-                        temp_f0 = 1.0f;
-                    }
-
-                    i_dir->x = influence->mDirection.x;
-                    i_dir->y = influence->mDirection.y;
-                    i_dir->z = influence->mDirection.z;
-                    *i_power = influence->mStrength * temp_f0;
-                    return;
                 }
             }
         }
     }
+
+    JUT_ASSERT(2914, !(fpclassify(*power) == FP_QNAN));
 }
 
 static void dKyw_pntwind_get_info(cXyz* param_0, cXyz* param_1, f32* param_2) {
@@ -1483,30 +1741,28 @@ cXyz dKyw_pntwind_get_vecpow(cXyz* param_0) {
 
 void dKyw_get_AllWind_vec(cXyz* i_position, cXyz* i_direction, f32* i_power) {
     dScnKy_env_light_c* env_light = dKy_getEnvlight();
-    dKyw_pntwind_get_info(i_position, i_direction, i_power);
-
     cXyz sp54;
     cXyz sp30;
     cXyz sp24;
 
-    sp30 = env_light->global_wind_influence.vec * (env_light->global_wind_influence.pow * (1.0f - *i_power));
+    dKyw_pntwind_get_info(i_position, i_direction, i_power);
+
+    f32 var_f31 = env_light->global_wind_influence.pow * (1.0f - *i_power);
+    sp30 = env_light->global_wind_influence.vec * var_f31;
     sp24 = *i_direction * (*i_power * 5.0f);
     sp54 = sp30 + sp24;
     *i_power = sp54.abs();
 
     sp54 = sp54.normZP();
     if (sp54 != cXyz::Zero) {
-        i_direction->x = sp54.x;
-        i_direction->y = sp54.y;
-        i_direction->z = sp54.z;
+        *i_direction = sp54;
     } else {
-        i_direction->x = env_light->global_wind_influence.vec.x;
-        i_direction->y = env_light->global_wind_influence.vec.y;
-        i_direction->z = env_light->global_wind_influence.vec.z;
+        *i_direction = env_light->global_wind_influence.vec;
     }
 }
 
 cXyz dKyw_get_AllWind_vecpow(cXyz* param_0) {
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
     f32 sp8;
     cXyz spC;
     cXyz sp18;
@@ -1514,7 +1770,8 @@ cXyz dKyw_get_AllWind_vecpow(cXyz* param_0) {
     cXyz sp30;
 
     dKyw_pntwind_get_info(param_0, &sp30, &sp8);
-    sp18 = g_env_light.global_wind_influence.vec * (g_env_light.global_wind_influence.pow * (1.0f - sp8));
+    f32 var_f31 = kankyo->global_wind_influence.pow * (1.0f - sp8);
+    sp18 = kankyo->global_wind_influence.vec * var_f31;
     sp24 = sp30 * (5.0f * sp8);
     spC = sp18 + sp24;
 
@@ -1526,16 +1783,19 @@ void dKyw_custom_windpower(f32 pow) {
 }
 
 void dKyw_evt_wind_set(s16 angleX, s16 angleY) {
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
     g_env_light.evt_wind_go = 1;
-    g_env_light.evt_wind_angle_x = angleX;
-    g_env_light.evt_wind_angle_y = angleY;
+    kankyo->evt_wind_angle_x = angleX;
+    kankyo->evt_wind_angle_y = angleY;
 }
 
 void dKyw_evt_wind_set_go() {
-    g_env_light.evt_wind_go = 1;
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
+    kankyo->evt_wind_go = 1;
 }
 
 void dKyw_rain_set(int count) {
-    g_env_light.raincnt = count;
-    g_env_light.base_raincnt = count;
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
+    kankyo->raincnt = count;
+    kankyo->base_raincnt = count;
 }

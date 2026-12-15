@@ -12,6 +12,8 @@
 #include "d/d_kankyo_rain.h"
 #include "f_op/f_op_camera_mng.h"
 
+#include "d/d_debug_viewer.h"
+
 static cXyz get_check_pos(kytag01_class* i_this) {
     fopAc_ac_c* a_this = (fopAc_ac_c*)i_this;
     camera_class* camera = (camera_class*)dComIfGp_getCamera(0);
@@ -35,6 +37,7 @@ static cXyz get_check_pos(kytag01_class* i_this) {
 }
 
 static void mist_tag_move(kytag01_class* i_this) {
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
     fopAc_ac_c* a_this = (fopAc_ac_c*)i_this;
     camera_class* camera = (camera_class*)dComIfGp_getCamera(0);
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
@@ -50,25 +53,27 @@ static void mist_tag_move(kytag01_class* i_this) {
     sp80 = a_this->current.pos;
     sp80.y = check_pos.y;
 
-    f32 var_f31 = sp80.abs(check_pos);
-    if (var_f31 > i_this->mNamiInnerRange) {
-        if (var_f31 > i_this->mNamiOuterRange) {
-            if (var_f31 > i_this->mNamiOuterRange + 100.0f) {
-                var_f31 = 1.0f;
+    f32 var_f29 = sp80.abs(check_pos);
+
+    f32 var_f30;
+    if (var_f29 > i_this->mNamiInnerRange) {
+        if (var_f29 > i_this->mNamiOuterRange) {
+            if (var_f29 > i_this->mNamiOuterRange + 100.0f) {
+                var_f30 = 1.0f;
             } else {
-                var_f31 = 1.0f;
+                var_f30 = 1.0f;
             }
         } else {
-            var_f31 = (var_f31 - i_this->mNamiInnerRange) /
+            var_f30 = (var_f29 - i_this->mNamiInnerRange) /
                       (i_this->mNamiOuterRange - i_this->mNamiInnerRange);
             i_this->field_0x59c = 1;
         }
     } else {
-        var_f31 = 0.0f;
+        var_f30 = 0.0f;
         i_this->field_0x59c = 1;
     }
 
-    var_f31 *= i_this->field_0x594;
+    var_f30 *= i_this->field_0x594;
 
     spBC = camera->view.lookat.center;
     spBC.y = camera->view.lookat.eye.y;
@@ -80,32 +85,58 @@ static void mist_tag_move(kytag01_class* i_this) {
 
     s16 var_r29_2 = cM_atan2s(sp98.x, sp98.z);
     s16 var_r26 = cM_atan2s(spA4.x, spA4.z);
+    s16 var_r28 = abs((s16)(var_r29_2 - var_r26));
 
-    f32 temp_f2_2 = 1.0f - ((s16)abs((s16)(var_r29_2 - var_r26)) / 32768.0f);
-    temp_f2_2 *= temp_f2_2 * temp_f2_2 * temp_f2_2;
+    f32 temp_f31 = var_r28 / 32768.0f;
+    temp_f31 = 1.0f - temp_f31;
+    temp_f31 *= temp_f31 * temp_f31 * temp_f31;
 
-    f32 var_f3 = 1.0f - temp_f2_2;
-    var_f3 += 0.2f;
+    temp_f31 = 1.0f - temp_f31;
+    temp_f31 += 0.2f;
 
-    if (var_f3 > 1.0f) {
-        var_f3 = 1.0f;
+    if (temp_f31 > 1.0f) {
+        temp_f31 = 1.0f;
     }
 
-    dKy_fog_startendz_set(-2000.0f, 200.0f, var_f31 * var_f3);
+    #if DEBUG
+    dKy_fog_startendz_set(g_kankyoHIO.navy.mist_tag_fog_near, g_kankyoHIO.navy.mist_tag_fog_far, var_f30 * temp_f31);
+    #else
+    dKy_fog_startendz_set(-2000.0f, 200.0f, var_f30 * temp_f31);
+    #endif
+
     f32 temp_f1 = i_this->field_0x594;
     g_env_light.mColpatPrevGather = 0;
     g_env_light.mColpatCurrGather = 1;
     g_env_light.mColPatBlendGather = temp_f1;
     g_env_light.mColPatModeGather = 1;
     g_env_light.mMoyaMode = 3;
-    g_env_light.mMoyaCount = g_env_light.mColPatBlendGather * 50.0f;
+    g_env_light.mMoyaCount = temp_f1 * 50.0f;
 
-    if (g_env_light.mColPatBlendGather > 0.5f) {
+    if (temp_f1 > 0.5f) {
         mDoAud_startFogSe();
     }
 }
 
 static int daKytag01_Draw(kytag01_class* i_this) {
+    #if DEBUG
+    cXyz sp20;
+    fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
+
+    if (g_kankyoHIO.display_env_tag_debug) {
+        if (actor->argument == 0) {
+            dDbVw_drawCylinderOpa(actor->current.pos, 10.0f, 200.0f, (GXColor){0xFF, 0x00, 0x00, 0xFF}, TRUE);
+            dDbVw_drawCylinderOpa(actor->current.pos, i_this->mNamiInnerRange, 100.0f, (GXColor){0x00, 0xFF, 0x9B, 0x96}, TRUE);
+            dDbVw_drawCylinderXlu(actor->current.pos, i_this->mNamiOuterRange, 50.0f, (GXColor){0xFF, 0xFF, 0x9B, 0x96}, TRUE);
+        }
+    } else if (g_kankyoHIO.display_env_tag_debug) {
+        if (actor->argument == 2) {
+            dDbVw_drawCylinderOpa(actor->current.pos, 10.0f, 200.0f, (GXColor){0xFF, 0x00, 0x00, 0xFF}, TRUE);
+            dDbVw_drawCylinderOpa(actor->current.pos, i_this->mNamiInnerRange, 100.0f, (GXColor){0x00, 0xFF, 0x9B, 0x96}, TRUE);
+            dDbVw_drawCylinderXlu(actor->current.pos, i_this->mNamiInnerRange + 100.0f, 50.0f, (GXColor){0xFF, 0xFF, 0x9B, 0x96}, TRUE);
+        }
+    }
+    #endif
+
     return 1;
 }
 
@@ -120,6 +151,15 @@ static int daKytag01_Execute(kytag01_class* i_this) {
             dKy_change_colpat(i_this->field_0x59e);
         }
     } else if ((a_this->argument & 0xFF) == 0) {
+        #if DEBUG
+        if (g_kankyoHIO.display_env_tag_debug) {
+            dDbVw_Report(40, a_this->home.roomNo * 18 + 80, "R%d sw1[%d] sw2[%d]",
+                a_this->home.roomNo,
+                dComIfGs_isSwitch(i_this->mSwNo1, dComIfGp_roomControl_getStayNo()),
+                dComIfGs_isSwitch(i_this->mSwNo2, dComIfGp_roomControl_getStayNo()));
+        }
+        #endif
+
         if (a_this->home.roomNo == dComIfGp_roomControl_getStayNo()) {
             if (i_this->mSwNo1 != 0xFF) {
                 if (dComIfGs_isSwitch(i_this->mSwNo1, a_this->home.roomNo)) {
@@ -162,17 +202,22 @@ static int daKytag01_IsDelete(kytag01_class* i_this) {
 }
 
 static int daKytag01_Delete(kytag01_class* i_this) {
+    fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
+    fpc_ProcID id = fopAcM_GetID(i_this);
     return 1;
 }
 
 static int daKytag01_Create(fopAc_ac_c* i_this) {
     kytag01_class* a_this = (kytag01_class*)i_this;
-    fopAcM_ct(i_this, kytag01_class);
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
+    fpc_ProcID id = fopAcM_GetID(i_this);
 
-    if ((a_this->argument & 0xFF) == 2) {
+    fopAcM_ct(a_this, kytag01_class);
+
+    if ((i_this->argument & 0xFF) == 2) {
         a_this->mNamiInnerRange = i_this->scale.x * 100.0f;
         a_this->field_0x59d = fopAcM_GetParam(i_this);
-        a_this->mStartPoint = fopAcM_GetParam(i_this) >> 8;
+        a_this->mStartPoint = (fopAcM_GetParam(i_this) & 0xFF00) >> 8;
 
         if (a_this->mStartPoint == dComIfGs_getStartPoint() &&
             i_this->home.roomNo == dComIfGp_roomControl_getStayNo())
@@ -180,15 +225,15 @@ static int daKytag01_Create(fopAc_ac_c* i_this) {
             a_this->field_0x59e = g_env_light.wether_pat0;
             g_env_light.mColpatWeather = a_this->field_0x59d;
             g_env_light.wether_pat0 = a_this->field_0x59d;
-            g_env_light.wether_pat1 = g_env_light.wether_pat0;
+            g_env_light.wether_pat1 = a_this->field_0x59d;
         }
     } else {
-        a_this->mNamiSize = (int)((fopAcM_GetParam(i_this) >> 0x10) & 0xFF);
+        a_this->mNamiSize = (int)((fopAcM_GetParam(i_this) & 0xFF0000) >> 0x10);
         a_this->mSwNo1 = i_this->current.angle.x & 0xFF;
-        a_this->mSwNo2 = (i_this->current.angle.x >> 8) & 0xFF;
+        a_this->mSwNo2 = (i_this->current.angle.x & 0xFF00) >> 8;
         a_this->field_0x594 = 0.0f;
 
-        if ((a_this->argument & 0xFF) == 0) {
+        if ((i_this->argument & 0xFF) == 0) {
             if (a_this->mNamiSize == 255.0f) {
                 a_this->mNamiSize = 10.0f;
             }

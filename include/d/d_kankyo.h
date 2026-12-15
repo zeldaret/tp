@@ -755,7 +755,9 @@ public:
     /* 0x22D */ u8 field_0x22d;
     /* 0x22E */ u8 field_0x22E[0x231 - 0x22E];
     /* 0x231 */ u8 light_adjust_ON;
-    /* 0x232 */ u8 field_0x232[0x23C - 0x232];
+    /* 0x232 */ u8 field_0x232[0x235 - 0x232];
+    /* 0x235 */ u8 field_0x235;
+    /* 0x236 */ u8 field_0x236[0x23C - 0x236];
     /* 0x23C */ color_RGB_class adjust_light_ambcol;
     /* 0x240 */ s16 adjust_light_dif0_col_R;
     /* 0x242 */ s16 adjust_light_dif0_col_G;
@@ -764,8 +766,7 @@ public:
     /* 0x24C */ Vec adjust_light_main_pos;
     /* 0x258 */ GXColorS10 mist_twilight_c1_col;
     /* 0x260 */ GXColor mist_twilight_c2_col;
-    /* 0x264 */ color_RGB_class field_0x264;
-    /* 0x267 */ u8 field_0x267;
+    /* 0x264 */ GXColor field_0x264;
     /* 0x268 */ u8 field_0x268;
     /* 0x26A */ s16 adjust_custom_R;
     /* 0x26C */ s16 adjust_custom_G;
@@ -830,8 +831,7 @@ public:
     /* 0x302 */ s16 field_0x302;
     /* 0x304 */ f32 field_0x304;
     /* 0x308 */ u8 field_0x308;
-    /* 0x309 */ color_RGB_class moya_col;
-    /* 0x30C */ u8 field_0x30c;
+    /* 0x309 */ GXColor moya_col;
     /* 0x30D */ u8 field_0x30d;
     /* 0x30E */ u8 twilight_sense_saturation_mode;
     /* 0x30F */ u8 twilight_sense_pat;

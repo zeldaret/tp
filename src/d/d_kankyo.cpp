@@ -9630,7 +9630,7 @@ static f32 dummy() {
     return 50.0f;
 }
 
-void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* param_2,
+void dKy_ParticleColor_get_base(cXyz* pos, dKy_tevstr_c* tevstr, GXColor* param_2,
                                 GXColor* param_3, GXColor* param_4, GXColor* param_5, f32 param_6) {
     GXColor sp70[3];
     cXyz sp64;
@@ -9649,8 +9649,8 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
     int sp30;
 
     for (i = 0; i < 6; i++) {
-        if (param_1 != NULL) {
-            sp44 = param_1->mLights[i].getLightInfo();
+        if (tevstr != NULL) {
+            sp44 = tevstr->mLights[i].getLightInfo();
             sp40 = sp44->mColor;
         } else {
             sp38 = dComIfGp_roomControl_getStayNo();
@@ -9717,10 +9717,10 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
             }
         } else if (sp40.r != 0 || sp40.g != 0 || sp40.b != 0) {
             stage_pure_lightvec_info_class* stage_light_info_p;
-            if (param_1 != NULL && param_1->room_no >= 0) {
-                stage_light_info_p = dComIfGp_roomControl_getStatusRoomDt(param_1->room_no)
+            if (tevstr != NULL && tevstr->room_no >= 0) {
+                stage_light_info_p = dComIfGp_roomControl_getStatusRoomDt(tevstr->room_no)
                                          ->getLightVecInfo();
-                sp3C = dComIfGp_roomControl_getStatusRoomDt(param_1->room_no)
+                sp3C = dComIfGp_roomControl_getStatusRoomDt(tevstr->room_no)
                            ->getLightVecInfoNum();
             } else {
                 stage_light_info_p = dComIfGp_roomControl_getStatusRoomDt(dComIfGp_roomControl_getStayNo())->getLightVecInfo();
@@ -9735,8 +9735,8 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
                     sp64.y = stage_light_info_p[i].position.y;
                     sp64.z = stage_light_info_p[i].position.z;
 
-                    if (param_1 != NULL && param_1->room_no >= 0) {
-                        room_no = param_1->room_no;
+                    if (tevstr != NULL && tevstr->room_no >= 0) {
+                        room_no = tevstr->room_no;
                     } else {
                         room_no = dComIfGp_roomControl_getStayNo();
                     }
@@ -9759,7 +9759,7 @@ void dKy_ParticleColor_get_base(cXyz* param_0, dKy_tevstr_c* param_1, GXColor* p
                 var_f27 = 0.0f;
             }
 
-            var_f31 = param_0->abs(sp64);
+            var_f31 = pos->abs(sp64);
             if (var_f31 <= 0.0f) {
                 var_f31 = 0.0000000000001f;
             }

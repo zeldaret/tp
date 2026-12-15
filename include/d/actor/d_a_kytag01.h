@@ -13,7 +13,9 @@
  */
 class kytag01_class : public fopAc_ac_c {
 public:
-    /* 0x568 */ u8 field_0x568[0x588 - 0x568];
+    /* 0x568 */ cXyz field_0x568;
+    /* 0x574 */ cXyz field_0x574;
+    /* 0x580 */ u8 field_0x580[0x588 - 0x580];
     /* 0x588 */ f32 mNamiInnerRange;
     /* 0x58C */ f32 mNamiOuterRange;
     /* 0x590 */ f32 mNamiSize;

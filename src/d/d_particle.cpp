@@ -63,16 +63,17 @@ dPa_followEcallBack::dPa_followEcallBack(u8 param_0, u8 param_1) {
 
 void dPa_followEcallBack::execute(JPABaseEmitter* i_emitter) {
     if ((field_0x12 == 0) && ((field_0x10 & 2) == 0)) {
-        i_emitter->setGlobalTranslation(field_0x8->x, field_0x8->y, field_0x8->z);
-        if (field_0xc != NULL) {
-            JGeometry::TVec3<s16> aTStack_24(field_0xc->x, field_0xc->y, field_0xc->z);
-            i_emitter->setGlobalRotation(aTStack_24);
+        i_emitter->setGlobalTranslation(mpPosition->x, mpPosition->y, mpPosition->z);
+        if (mpRotation != NULL) {
+            JGeometry::TVec3<s16> rot(mpRotation->x, mpRotation->y, mpRotation->z);
+            i_emitter->setGlobalRotation(rot);
         }
     }
 
     if (i_emitter->isEnableDeleteEmitter()) {
         end();
     }
+
     if (isEnd()) {
         s16 globalAlpha = i_emitter->getGlobalAlpha();
         cLib_chaseS(&globalAlpha, 1, 4);
@@ -81,12 +82,11 @@ void dPa_followEcallBack::execute(JPABaseEmitter* i_emitter) {
 }
 
 void dPa_followEcallBack::draw(JPABaseEmitter* i_emitter) {
-    if (i_emitter->getGroupID() == 3) {
-    }
+    if (i_emitter->getGroupID() == dPa_control_c::dPa_GROUP_PROJECTION_e) {}
 }
 
-void dPa_followEcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1,
-                                csXyz const* param_2, s8) {
+void dPa_followEcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* i_pos,
+                                csXyz const* i_rot, s8) {
     remove();
 
     if (field_0x13 == 0) {
@@ -98,8 +98,8 @@ void dPa_followEcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1,
         if (field_0x11 != 0) {
             i_emitter->becomeContinuousParticle();
         }
-        field_0x8 = param_1;
-        field_0xc = param_2;
+        mpPosition = i_pos;
+        mpRotation = i_rot;
         field_0x10 = 0;
     }
 }
@@ -131,119 +131,122 @@ u8 dPa_modelEcallBack::mNum;
 static u8 struct_80450E9C;
 static u8 struct_80450E9D;
 
-void dPa_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1, csXyz const* param_2, s8 param_3) {
-    UNUSED(param_1);
-    UNUSED(param_2);
+void dPa_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* i_pos, csXyz const* i_rot, s8 param_3) {
+    UNUSED(i_pos);
+    UNUSED(i_rot);
     UNUSED(param_3);
     i_emitter->setDrawTimes(2);
     i_emitter->setParticleCallBackPtr(dPa_control_c::getLight8PcallBack());
 }
 
-void dPa_gen_b_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1, csXyz const* param_2, s8 param_3) {
-    UNUSED(param_1);
-    UNUSED(param_2);
+void dPa_gen_b_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* i_pos, csXyz const* i_rot, s8 param_3) {
+    UNUSED(i_pos);
+    UNUSED(i_rot);
     UNUSED(param_3);
     i_emitter->setDrawTimes(2);
     i_emitter->setParticleCallBackPtr(dPa_control_c::getGen_b_Light8PcallBack());
     i_emitter->setUserWork(param_3);
 }
 
-void dPa_gen_d_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1, csXyz const* param_2, s8 param_3) {
-    UNUSED(param_1);
-    UNUSED(param_2);
+void dPa_gen_d_light8EcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* i_pos, csXyz const* i_rot, s8 param_3) {
+    UNUSED(i_pos);
+    UNUSED(i_rot);
     UNUSED(param_3);
     i_emitter->setDrawTimes(2);
     i_emitter->setParticleCallBackPtr(dPa_control_c::getGen_d_Light8PcallBack());
     i_emitter->setUserWork(param_3);
 }
 
-static void dPa_group_id_change(u32* param_0, u8* param_1) {
-    if (*param_1 >= 15) {
+static void dPa_group_id_change(u32* i_userwork, u8* o_groupID) {
+    if (*o_groupID >= 15) {
         return;
     }
 
-    if (*param_0 & 1) {
-        param_1[0] = 0;
-    } else if (*param_0 & 2) {
-        param_1[0] = 1;
-    } else if (*param_0 & 4) {
-        param_1[0] = 2;
-    } else if (*param_0 & 8) {
-        param_1[0] = 3;
-    } else if (*param_0 & 0x4000) {
-        param_1[0] = 4;
-    } else if (*param_0 & 0x8000) {
-        param_1[0] = 5;
+    if (*i_userwork & 1) {
+        *o_groupID = 0;
+    } else if (*i_userwork & 2) {
+        *o_groupID = 1;
+    } else if (*i_userwork & 4) {
+        *o_groupID = 2;
+    } else if (*i_userwork & 8) {
+        *o_groupID = 3;
+    } else if (*i_userwork & 0x4000) {
+        *o_groupID = 4;
+    } else if (*i_userwork & 0x8000) {
+        *o_groupID = 5;
     }
 
-    if (*param_0 & 0x10) {
-        switch(*param_1) {
+    if (*i_userwork & 0x10) {
+        switch(*o_groupID) {
         case 0:
-            *param_1 = 8;
+            *o_groupID = 8;
             break;
         case 1:
-            *param_1 = 9;
+            *o_groupID = 9;
             break;
         case 2:
-            *param_1 = 10;
+            *o_groupID = 10;
             break;
         case 3:
-            *param_1 = 11;
+            *o_groupID = 11;
             break;
         case 4:
-            *param_1 = 6;
+            *o_groupID = 6;
             break;
         case 5:
-            *param_1 = 7;
+            *o_groupID = 7;
             break;
         }
     }
 
-    if (*param_0 & 0x80) {
-        *param_1 = 13;
-    } else if (*param_0 & 0x1000) {
-        *param_1 = 12;
-    } else if (*param_0 & 0x2000) {
-        *param_1 = 14;
+    if (*i_userwork & 0x80) {
+        *o_groupID = 13;
+    } else if (*i_userwork & 0x1000) {
+        *o_groupID = 12;
+    } else if (*i_userwork & 0x2000) {
+        *o_groupID = 14;
     }
 }
 
-static void initiateLighting8(_GXColor& param_0, s16 param_1) {
+static void initiateLighting8(GXColor& color, s16 param_1) {
     GXSetChanCtrl(GX_COLOR0, true, GX_SRC_REG, GX_SRC_VTX, 0xfe, GX_DF_CLAMP, GX_AF_SPOT);
     GXSetChanCtrl(GX_ALPHA0, false, GX_SRC_REG, GX_SRC_VTX, 0xfe, GX_DF_CLAMP, GX_AF_SPOT);
-    s32 r,g,b;
-    GXColor color0;
-    color0.r = (param_1 & 0x1F) << 1;
-    color0.g = ((param_1 >> 5) & 0x1F) << 1;
-    color0.b = ((param_1 >> 10) & 0x1F) << 1;
+
+    s32 r, g, b;
+    GXColor amb_color;
+    amb_color.r = (param_1 & 0x1F) << 1;
+    amb_color.g = ((param_1 >> 5) & 0x1F) << 1;
+    amb_color.b = ((param_1 >> 10) & 0x1F) << 1;
+
     if (daPy_py_c::checkNowWolfPowerUp()) {
-        f32 fVar1 = (g_env_light.bg_amb_col[0].r / 255.0f);
-        color0.r = (((param_1 & 0x1F) << 1) + 0x10) * (4.0f * (fVar1));
+        f32 bg_amb_ratio = (g_env_light.bg_amb_col[0].r / 255.0f);
+        amb_color.r = (((param_1 & 0x1F) << 1) + 0x10) * (4.0f * (bg_amb_ratio));
 
-        fVar1 = (g_env_light.bg_amb_col[0].g / 255.0f);
-        color0.g = ((((param_1 >> 5) & 0x1F) << 1) + 0x10) * (4.0f * (fVar1));
+        bg_amb_ratio = (g_env_light.bg_amb_col[0].g / 255.0f);
+        amb_color.g = ((((param_1 >> 5) & 0x1F) << 1) + 0x10) * (4.0f * (bg_amb_ratio));
 
-        fVar1 = (g_env_light.bg_amb_col[0].b / 255.0f);
-        color0.b = ((((param_1 >> 10) & 0x1F) << 1) + 0x10) * (4.0f * (fVar1));
+        bg_amb_ratio = (g_env_light.bg_amb_col[0].b / 255.0f);
+        amb_color.b = ((((param_1 >> 10) & 0x1F) << 1) + 0x10) * (4.0f * (bg_amb_ratio));
     }
 
-    if (color0.r == 0x3e) {
-        color0.r = param_0.r & 0xFF;
+    if (amb_color.r == 0x3e) {
+        amb_color.r = color.r & 0xFF;
     }
-    if (color0.g == 0x3e) {
-        color0.g = param_0.g & 0xFF;
+    if (amb_color.g == 0x3e) {
+        amb_color.g = color.g & 0xFF;
     }
-    if (color0.b == 0x3e) {
-        color0.b = param_0.b & 0xFF;
+    if (amb_color.b == 0x3e) {
+        amb_color.b = color.b & 0xFF;
     }
-    GXSetChanAmbColor(GX_COLOR0A0, color0);
+
+    GXSetChanAmbColor(GX_COLOR0A0, amb_color);
     GXSetChanMatColor(GX_COLOR0A0, g_whiteColor);
 }
 
-static void initiate_b_Lighting8(_GXColor& param_0) {
+static void initiate_b_Lighting8(GXColor& amb_color) {
     GXSetChanCtrl(GX_COLOR0, true, GX_SRC_REG, GX_SRC_VTX, 0xfe, GX_DF_CLAMP, GX_AF_SPOT);
     GXSetChanCtrl(GX_ALPHA0, false, GX_SRC_REG, GX_SRC_VTX, 0xfe, GX_DF_CLAMP, GX_AF_SPOT);
-    GXSetChanAmbColor(GX_COLOR0A0, param_0);
+    GXSetChanAmbColor(GX_COLOR0A0, amb_color);
     GXSetChanMatColor(GX_COLOR0A0, g_whiteColor);
 }
 
@@ -267,23 +270,28 @@ static void dummy2() {
 static void drawSecond_light8(JPABaseEmitter* i_emitter) {
     GXColor globalPrmColor;
     i_emitter->getGlobalPrmColor(&globalPrmColor);
+
     s16 sVar3 = globalPrmColor.r;
     sVar3 <<= 8;
     sVar3 = sVar3 + globalPrmColor.g;
+
     dScnKy_env_light_c* envLight = dKy_getEnvlight();
+
     dKy_setLight_nowroom_grass(dComIfGp_roomControl_getStayNo(), 0.0f);
-    GXSetColorUpdate(1);
+    GXSetColorUpdate(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GXSetZMode(true, GX_LEQUAL, false);
-    GXSetZCompLoc(0);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     GXSetNumChans(1);
+
     GXColor color;
     color.r = envLight->bg_amb_col[0].r;
     color.g = envLight->bg_amb_col[0].g;
     color.b = envLight->bg_amb_col[0].b;
     color.a = envLight->bg_amb_col[0].a;
     initiateLighting8(color, sVar3);
+
     GXSetNumTexGens(1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3c);
     GXSetNumTevStages(2);
@@ -301,23 +309,27 @@ static void drawSecond_light8(JPABaseEmitter* i_emitter) {
 
 static void drawSecond_b_light8(JPABaseEmitter* i_emitter) {
     UNUSED(i_emitter);
+
     dScnKy_env_light_c* envLight = dKy_getEnvlight();
     dKy_setLight_nowroom(dComIfGp_roomControl_getStayNo());
     GXSetColorUpdate(true);
     GXSetNumChans(1);
-    GXColor local_18;
-    if (i_emitter->getUserWork() == 0) {
-        local_18.r = envLight->actor_amb_col.r;
-        local_18.g = envLight->actor_amb_col.g;
-        local_18.b = envLight->actor_amb_col.b;
-        local_18.a = envLight->actor_amb_col.a;
+
+    GXColor amb_color;
+    if (i_emitter->getUserWork() == NULL) {
+        amb_color.r = envLight->actor_amb_col.r;
+        amb_color.g = envLight->actor_amb_col.g;
+        amb_color.b = envLight->actor_amb_col.b;
+        amb_color.a = envLight->actor_amb_col.a;
     } else {
-        local_18.r = envLight->bg_amb_col[0].r;
-        local_18.g = envLight->bg_amb_col[0].g;
-        local_18.b = envLight->bg_amb_col[0].b;
-        local_18.a = envLight->bg_amb_col[0].a;
+        amb_color.r = envLight->bg_amb_col[0].r;
+        amb_color.g = envLight->bg_amb_col[0].g;
+        amb_color.b = envLight->bg_amb_col[0].b;
+        amb_color.a = envLight->bg_amb_col[0].a;
     }
-    initiate_b_Lighting8(local_18);
+
+    initiate_b_Lighting8(amb_color);
+
     GXSetNumTevStages(2);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C1, GX_CC_C0, GX_CC_TEXC, GX_CC_ZERO);
@@ -420,120 +432,127 @@ void dPa_gen_d_light8EcallBack::draw(JPABaseEmitter* i_emitter) {
     static_gen_d_light8EcallBack(i_emitter);
 }
 
-static void dPa_setWindPower(JPABaseParticle* param_0) {
-    f32 sp08;
+static void dPa_setWindPower(JPABaseParticle* i_particle) {
+    f32 power;
     JGeometry::TVec3<f32> sp48;
-    JGeometry::TVec3<f32> sp3C;
+    JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> sp30;
-    cXyz sp24;
-    param_0->getOffsetPosition(&sp3C);
-    dKyw_get_AllWind_vec((cXyz*)&sp3C, &sp24, &sp08);
-    sp24.y = 0.65f;
-    sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08));
-    param_0->setOffsetPosition(sp3C);
+    cXyz direction;
+
+    i_particle->getOffsetPosition(&pos);
+    dKyw_get_AllWind_vec((cXyz*)&pos, &direction, &power);
+    direction.y = 0.65f;
+    pos += JGeometry::TVec3<f32>(direction * (9.0f * power));
+    i_particle->setOffsetPosition(pos);
 }
 
-void dPa_modelPcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    Mtx local_74;
-    Mtx local_44;
-    JGeometry::TVec3<f32> local_cc;
+void dPa_modelPcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
+    Mtx m;
+    Mtx rot_mtx;
+    JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> aTStack_24;
     JGeometry::TVec3<f32> aTStack_30;
     JGeometry::TVec3<f32> aTStack_36;
-    JGeometry::TVec3<f32> local_fc;
-    MTXIdentity(local_74);
-    MTXIdentity(local_44);
-    f32 f31 = -90.0f / 16384.0f * param_1->getRotateAngle();
-    if (f31) {
+    JGeometry::TVec3<f32> scale;
+
+    MTXIdentity(m);
+    MTXIdentity(rot_mtx);
+
+    f32 rot = -90.0f / 16384.0f * i_particle->getRotateAngle();
+    if (rot) {
         switch(dPa_modelEcallBack::getRotAxis(i_emitter)) {
         case 0:
-            MTXRotRad(local_44, 0x79, DEG_TO_RAD(f31));
+            MTXRotRad(rot_mtx, 'y', DEG_TO_RAD(rot));
             break;
         case 1:
-            MTXRotRad(local_44, 0x78, DEG_TO_RAD(f31));
+            MTXRotRad(rot_mtx, 'x', DEG_TO_RAD(rot));
             break;
         case 2:
-            MTXRotRad(local_44, 0x7a, DEG_TO_RAD(f31));
+            MTXRotRad(rot_mtx, 'z', DEG_TO_RAD(rot));
             break;
         case 3:
             Vec vec = {1.0f, 1.0f, 1.0f};
-            MTXRotAxisRad(local_44, &vec, DEG_TO_RAD(f31));
+            MTXRotAxisRad(rot_mtx, &vec, DEG_TO_RAD(rot));
         }
 
-        MTXConcat(local_74, local_44, local_74);
+        MTXConcat(m, rot_mtx, m);
     }
-    param_1->getGlobalPosition(&local_cc);
-    local_74[0][3] = local_cc.x;
-    local_74[1][3] = local_cc.y;
-    local_74[2][3] = local_cc.z;
-    i_emitter->getGlobalParticleScale(&local_fc);
-    local_fc.x *= param_1->getParticleScaleX();
-    local_fc.y *= param_1->getParticleScaleY();
-    Mtx auStack_c0;
-    local_fc.z = local_fc.x;
-    MTXScale(auStack_c0, local_fc.x, local_fc.y, local_fc.z);
-    MTXConcat(local_74, auStack_c0, local_74);
-    dPa_modelEcallBack::drawModel(i_emitter, local_74);
-    param_1->setInvisibleParticleFlag();
+
+    i_particle->getGlobalPosition(&pos);
+    m[0][3] = pos.x;
+    m[1][3] = pos.y;
+    m[2][3] = pos.z;
+
+    i_emitter->getGlobalParticleScale(&scale);
+    scale.x *= i_particle->getParticleScaleX();
+    scale.y *= i_particle->getParticleScaleY();
+    Mtx scale_mtx;
+    scale.z = scale.x;
+    MTXScale(scale_mtx, scale.x, scale.y, scale.z);
+    MTXConcat(m, scale_mtx, m);
+
+    dPa_modelEcallBack::drawModel(i_emitter, m);
+    i_particle->setInvisibleParticleFlag();
 }
 
-bool dPa_modelEcallBack::model_c::set(J3DModelData* i_modelData, dKy_tevstr_c const& param_1,
-                                          u8 rotAxis, void* param_3, u8 param_4, u8 param_5) {
+bool dPa_modelEcallBack::model_c::set(J3DModelData* i_modelData, const dKy_tevstr_c& i_tevstr,
+                                      u8 i_rotAxis, void* i_anm, u8 param_4, u8 i_anmFrame) {
     if (mModelData != NULL) {
         return false;
     }
 
     mModelData = i_modelData;
     #if DEBUG
-    field_0x8 = param_1;
+    mTevstr = i_tevstr;
     #else
-    field_0x8.mLightObj = param_1.mLightObj;
+    mTevstr.mLightObj = i_tevstr.mLightObj;
 
-    // Supposedly dKy_tevstr_c::operator= but it's too big to inline
+    // Fakematch: Supposedly dKy_tevstr_c::operator= but it's too big to inline
     J3DLightObj* end;
     J3DLightObj* src;
     J3DLightObj* dst;
-    dst = (J3DLightObj*)field_0x8.mLights;
-    src = (J3DLightObj*)param_1.mLights;
-    end = field_0x8.mLights + 6;
+    dst = (J3DLightObj*)mTevstr.mLights;
+    src = (J3DLightObj*)i_tevstr.mLights;
+    end = mTevstr.mLights + 6;
     do {
         *dst = *src;
         dst++;
         src++;
     } while (dst < end);
-    field_0x8.field_0x32c = param_1.field_0x32c;
-    field_0x8.mLightPosWorld = param_1.mLightPosWorld;
-    field_0x8.field_0x344 = param_1.field_0x344;
+    mTevstr.field_0x32c = i_tevstr.field_0x32c;
+    mTevstr.mLightPosWorld = i_tevstr.mLightPosWorld;
+    mTevstr.field_0x344 = i_tevstr.field_0x344;
     typedef struct Arr{
         int field_0x0[2];
     } Arr;
-    *(Arr*)&field_0x8.AmbCol = *(Arr*)&param_1.AmbCol;
-    *(Arr*)&field_0x8.FogCol = *(Arr*)&param_1.FogCol;
-    *(Arr*)&field_0x8.TevColor = *(Arr*)&param_1.TevColor;
-    *(int*)&field_0x8.TevKColor = *(int*)&param_1.TevKColor;
-    *(int*)&field_0x8.mLightInf = *(int*)&param_1.mLightInf;
+    *(Arr*)&mTevstr.AmbCol = *(Arr*)&i_tevstr.AmbCol;
+    *(Arr*)&mTevstr.FogCol = *(Arr*)&i_tevstr.FogCol;
+    *(Arr*)&mTevstr.TevColor = *(Arr*)&i_tevstr.TevColor;
+    *(int*)&mTevstr.TevKColor = *(int*)&i_tevstr.TevKColor;
+    *(int*)&mTevstr.mLightInf = *(int*)&i_tevstr.mLightInf;
 
-    field_0x8.mFogStartZ = param_1.mFogStartZ;
-    field_0x8.mFogEndZ = param_1.mFogEndZ;
-    field_0x8.pat_ratio = param_1.pat_ratio;
-    field_0x8.field_0x374 = param_1.field_0x374;
-    field_0x8.Material_id = param_1.Material_id;
-    field_0x8.Type = param_1.Type;
-    field_0x8.mInitTimer = param_1.mInitTimer;
-    field_0x8.UseCol = param_1.UseCol;
-    field_0x8.PrevCol = param_1.PrevCol;
-    field_0x8.wether_pat1 = param_1.wether_pat1;
-    field_0x8.wether_pat0 = param_1.wether_pat0;
-    field_0x8.room_no = param_1.room_no;
-    field_0x8.YukaCol = param_1.YukaCol;
-    field_0x8.mLightMode = param_1.mLightMode;
-    field_0x8.Material_use_fg = param_1.Material_use_fg;
-    field_0x8.field_0x384 = param_1.field_0x384;
-    field_0x8.field_0x385 = param_1.field_0x385;
+    mTevstr.mFogStartZ = i_tevstr.mFogStartZ;
+    mTevstr.mFogEndZ = i_tevstr.mFogEndZ;
+    mTevstr.pat_ratio = i_tevstr.pat_ratio;
+    mTevstr.field_0x374 = i_tevstr.field_0x374;
+    mTevstr.Material_id = i_tevstr.Material_id;
+    mTevstr.Type = i_tevstr.Type;
+    mTevstr.mInitTimer = i_tevstr.mInitTimer;
+    mTevstr.UseCol = i_tevstr.UseCol;
+    mTevstr.PrevCol = i_tevstr.PrevCol;
+    mTevstr.wether_pat1 = i_tevstr.wether_pat1;
+    mTevstr.wether_pat0 = i_tevstr.wether_pat0;
+    mTevstr.room_no = i_tevstr.room_no;
+    mTevstr.YukaCol = i_tevstr.YukaCol;
+    mTevstr.mLightMode = i_tevstr.mLightMode;
+    mTevstr.Material_use_fg = i_tevstr.Material_use_fg;
+    mTevstr.field_0x384 = i_tevstr.field_0x384;
+    mTevstr.field_0x385 = i_tevstr.field_0x385;
     #endif
-    mRotAxis = rotAxis;
-    field_0x391 = param_5;
-    field_0x4 = (J3DAnmBase*)param_3;
+
+    mRotAxis = i_rotAxis;
+    mAnmFrame = i_anmFrame;
+    mAnm = (J3DAnmBase*)i_anm;
     field_0x392 = param_4;
 
     return true;
@@ -542,16 +561,16 @@ bool dPa_modelEcallBack::model_c::set(J3DModelData* i_modelData, dKy_tevstr_c co
 void dPa_modelEcallBack::model_c::setup() {
     JUT_ASSERT(1284, mModelData != NULL);
 
-    if (field_0x4 != NULL) {
+    if (mAnm != NULL) {
         if (field_0x392 == 0) {
-            J3DAnmTexPattern* pattern = (J3DAnmTexPattern*)field_0x4;
+            J3DAnmTexPattern* pattern = (J3DAnmTexPattern*)mAnm;
             pattern->searchUpdateMaterialID(mModelData);
-            pattern->setFrame(field_0x391);
+            pattern->setFrame(mAnmFrame);
             mModelData->entryTexNoAnimator(pattern);
         } else {
-            J3DAnmTevRegKey* tevRegKey = (J3DAnmTevRegKey*)field_0x4;
+            J3DAnmTevRegKey* tevRegKey = (J3DAnmTevRegKey*)mAnm;
             tevRegKey->searchUpdateMaterialID(mModelData);
-            tevRegKey->setFrame(field_0x391);
+            tevRegKey->setFrame(mAnmFrame);
             mModelData->entryTevRegAnimator(tevRegKey);
         }
     }
@@ -560,40 +579,43 @@ void dPa_modelEcallBack::model_c::setup() {
     J3DShape::resetVcdVatCache();
 }
 
-
 void dPa_modelEcallBack::model_c::cleanup() {
-    if (field_0x4 == NULL) {
+    if (mAnm == NULL) {
         return;
     }
 
     if (field_0x392 == 0) {
-        J3DAnmTexPattern* anm = (J3DAnmTexPattern*)field_0x4;
+        J3DAnmTexPattern* anm = (J3DAnmTexPattern*)mAnm;
         mModelData->removeTexNoAnimator(anm);
     } else {
-        J3DAnmTevRegKey* anm = (J3DAnmTevRegKey*)field_0x4;
+        J3DAnmTevRegKey* anm = (J3DAnmTevRegKey*)mAnm;
         mModelData->removeTevRegAnimator(anm);
     }
 }
 
-void dPa_modelEcallBack::model_c::draw(f32 (*param_0)[4]) {
+void dPa_modelEcallBack::model_c::draw(Mtx i_mtx) {
     J3DJoint* joint = mModelData->getJointNodePointer(0);
     for (J3DMaterial* material = joint->getMesh(); material != NULL; material = material->getNext())
     {
         material->loadSharedDL();
         material->getShape()->loadPreDrawSetting();
+
         if (material->getMaterialAnm() != NULL) {
             material->getMaterialAnm()->calc(material);
         }
-        material->calc(param_0);
+    
+        material->calc(i_mtx);
         u16 texNo = material->getTevBlock()->getTexNo(0);
         mModelData->getTexture()->loadGX(texNo, GX_TEXMAP0);
+
         dKy_setLight_again();
-        dKy_Global_amb_set(&field_0x8);
-        dKy_GxFog_tevstr_set(&field_0x8);
-        Mtx auStack_48;
-        MTXConcat(j3dSys.getViewMtx(), param_0, auStack_48);
-        GXLoadPosMtxImm(auStack_48, 0);
-        GXLoadNrmMtxImm(auStack_48, 0);
+        dKy_Global_amb_set(&mTevstr);
+        dKy_GxFog_tevstr_set(&mTevstr);
+
+        Mtx draw_mtx;
+        MTXConcat(j3dSys.getViewMtx(), i_mtx, draw_mtx);
+        GXLoadPosMtxImm(draw_mtx, 0);
+        GXLoadNrmMtxImm(draw_mtx, 0);
         material->getShape()->simpleDrawCache();
     }
 }
@@ -609,10 +631,9 @@ void dPa_modelEcallBack::draw(JPABaseEmitter* i_emitter) {
     }
 }
 
-void dPa_modelEcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* param_1, csXyz const* param_2, s8 param_3) {
+void dPa_modelEcallBack::setup(JPABaseEmitter* i_emitter, cXyz const* i_pos, csXyz const* i_rot, s8 param_3) {
     i_emitter->setEmitterCallBackPtr(NULL);
     if (mModel != NULL) {
-        int sVar1;// = struct_80450E9C;
         for (int var_r30 = 0; var_r30 < struct_80450E9C; var_r30++) {
             struct_80450E9D %= struct_80450E9C;
             if (mModel[struct_80450E9D].getModelData() == NULL) {
@@ -639,17 +660,18 @@ void dPa_modelEcallBack::remove() {
 }
 
 int dPa_modelEcallBack::setModel(JPABaseEmitter* i_emitter, J3DModelData* i_modelData,
-                                      dKy_tevstr_c const& param_2, u8 param_3, void* param_4,
-                                      u8 param_5, u8 param_6) {
+                                 dKy_tevstr_c const& i_tevstr, u8 i_rotAxis, void* i_anm,
+                                 u8 param_5, u8 i_anmFrame) {
     JUT_ASSERT(1478, i_modelData != NULL);
 
     model_c* pModel = getModel(i_emitter);
     if (pModel != NULL) {
-        pModel->set(i_modelData, param_2, param_3, param_4, param_5, param_6);
+        pModel->set(i_modelData, i_tevstr, i_rotAxis, i_anm, param_5, i_anmFrame);
         i_emitter->setEmitterCallBackPtr((JPAEmitterCallBack*)&mEcallback);
         i_emitter->becomeImmortalEmitter();
         return 1;
     }
+
     return 0;
 }
 
@@ -671,12 +693,12 @@ void dPa_modelEcallBack::setupModel(JPABaseEmitter* i_emitter) {
     }
 }
 
-void dPa_modelEcallBack::drawModel(JPABaseEmitter* i_emitter, f32 (*param_1)[4]) {
+void dPa_modelEcallBack::drawModel(JPABaseEmitter* i_emitter, Mtx i_mtx) {
     JUT_ASSERT(1542, i_emitter != NULL);
     
     model_c* pModel = getModel(i_emitter);
     if (pModel) {
-        pModel->draw(param_1);
+        pModel->draw(i_mtx);
     }
 }
 
@@ -687,6 +709,7 @@ void dPa_modelEcallBack::cleanupModel(JPABaseEmitter* i_emitter) {
     if (pModel) {
         pModel->cleanup();
     }
+
     dPa_cleanupGX();
 }
 
@@ -706,42 +729,46 @@ u8 dPa_modelEcallBack::getRotAxis(JPABaseEmitter* i_emitter) {
     if (pModel) {
         return pModel->getRotAxis();
     }
+
     return 0;
 }
 
 void dPa_selectTexEcallBack::draw(JPABaseEmitter* i_emitter) {
-    i_emitter->loadTexture(field_0x4, GX_TEXMAP0);
+    i_emitter->loadTexture(mTexNo, GX_TEXMAP0);
 }
 
 dPa_simpleEcallBack::dPa_simpleEcallBack() {
     mEmitter = NULL;
-    field_0xc = 0;
+    mDataNum = 0;
 }
 
 void dPa_simpleEcallBack::executeAfter(JPABaseEmitter* i_emitter) {
     int currentCreateNumber = i_emitter->getCurrentCreateNumber();
     if (currentCreateNumber <= 0) {
-        field_0xc = 0;
+        mDataNum = 0;
     } else {
         dPa_simpleData_c* pData = mData;
         i_emitter->playCreateParticle();
-        for (; field_0xc != 0; field_0xc--) {
+
+        for (; mDataNum != 0; mDataNum--) {
             Vec local_3c;
-            if ((int)mDoLib_clipper::clip(j3dSys.getViewMtx(), pData->field_0x00, 200.0f) == 0) {
-                JGeometry::TVec3<f32> aTStack_30;
-                i_emitter->getLocalTranslation(&aTStack_30);
-                i_emitter->setGlobalTranslation(pData->field_0x00.x, pData->field_0x00.y + aTStack_30.y, pData->field_0x00.z);
-                i_emitter->setGlobalPrmColor(pData->field_0x0c.r, pData->field_0x0c.g, pData->field_0x0c.b);
-                i_emitter->setGlobalAlpha(pData->field_0x0c.a);
-                i_emitter->setGlobalEnvColor(pData->field_0x10.r, pData->field_0x10.g, pData->field_0x10.b);
+            if ((int)mDoLib_clipper::clip(j3dSys.getViewMtx(), pData->mPosition, 200.0f) == 0) {
+                JGeometry::TVec3<f32> local_trans;
+                i_emitter->getLocalTranslation(&local_trans);
+                i_emitter->setGlobalTranslation(pData->mPosition.x, pData->mPosition.y + local_trans.y, pData->mPosition.z);
+                i_emitter->setGlobalPrmColor(pData->mPrmColor.r, pData->mPrmColor.g, pData->mPrmColor.b);
+                i_emitter->setGlobalAlpha(pData->mPrmColor.a);
+                i_emitter->setGlobalEnvColor(pData->mEnvColor.r, pData->mEnvColor.g, pData->mEnvColor.b);
+
                 for (int i = 0; i < currentCreateNumber; i++) {
                     JPABaseParticle* particle;
                     if ((particle = (JPABaseParticle*)i_emitter->createParticle()) == NULL) {
                         break;
                     }
-                    particle->setOffsetPosition(pData->field_0x00.x, pData->field_0x00.y + aTStack_30.y, pData->field_0x00.z);
+                    particle->setOffsetPosition(pData->mPosition.x, pData->mPosition.y + local_trans.y, pData->mPosition.z);
                 }
             }
+
             pData++;
         }
     }
@@ -750,42 +777,40 @@ void dPa_simpleEcallBack::executeAfter(JPABaseEmitter* i_emitter) {
 }
 
 void dPa_simpleEcallBack::draw(JPABaseEmitter* i_emitter) {
-    if (i_emitter->getGroupID() != 3 && i_emitter->getGroupID() != 11) {
-        if (i_emitter->getGroupID() == 13) {
-        }
+    if (i_emitter->getGroupID() != dPa_control_c::dPa_GROUP_PROJECTION_e && i_emitter->getGroupID() != dPa_control_c::dPa_GROUP_FOG_PRI4_e) {
+        if (i_emitter->getGroupID() == dPa_control_c::dPa_GROUP_FOG_SCREEN_e) {}
     }
 }
 
-JPABaseEmitter* dPa_simpleEcallBack::create(JPAEmitterManager* param_0, u16 id, u8 param_2) {
+JPABaseEmitter* dPa_simpleEcallBack::create(JPAEmitterManager* i_mng, u16 i_id, u8 i_groupID) {
     mEmitter = NULL;
-    field_0xa = param_2;
-    mID = id;
-    field_0xe = 0x20;
-    mData = new dPa_simpleData_c[field_0xe];
+    mGroupID = i_groupID;
+    mID = i_id;
+    mMaxDataNum = 32;
+    mData = new dPa_simpleData_c[mMaxDataNum];
     JUT_ASSERT(1747, mData != NULL);
-    createEmitter(param_0);
+    createEmitter(i_mng);
     return mEmitter;
 }
 
 dPa_simpleData_c::~dPa_simpleData_c() {}
 
-dPa_simpleData_c::dPa_simpleData_c() {
-    /* empty function */
-}
+dPa_simpleData_c::dPa_simpleData_c() {}
 
-JPABaseEmitter* dPa_simpleEcallBack::createEmitter(JPAEmitterManager* param_0) {
-    u8 id = dPa_control_c::getRM_ID(mID);
-    JPAResourceManager* this_00 = param_0->getResourceManager(id);
-    u32 uVar1 = this_00->getResUserWork(mID);
+JPABaseEmitter* dPa_simpleEcallBack::createEmitter(JPAEmitterManager* i_mng) {
+    u8 rm_id = dPa_control_c::getRM_ID(mID);
+    JPAResourceManager* res_mgr = i_mng->getResourceManager(rm_id);
+    u32 userwork = res_mgr->getResUserWork(mID);
+
     if (mEmitter == NULL) {
         static JGeometry::TVec3<f32> pos(0.0f, 0.0f, 0.0f);
 
-        mEmitter = param_0->createSimpleEmitterID(pos, mID, field_0xa, dPa_control_c::getRM_ID(mID), NULL, NULL);
+        mEmitter = i_mng->createSimpleEmitterID(pos, mID, mGroupID, dPa_control_c::getRM_ID(mID), NULL, NULL);
         if (mEmitter == NULL) {
             return NULL;
         }
 
-        if ((uVar1 & 0x100) != 0) {
+        if ((userwork & 0x100) != 0) {
             mEmitter->setParticleCallBackPtr(dPa_control_c::getFsenthPcallBack());
         }
 
@@ -797,12 +822,12 @@ JPABaseEmitter* dPa_simpleEcallBack::createEmitter(JPAEmitterManager* param_0) {
     return mEmitter;
 }
 
-u32 dPa_simpleEcallBack::set(cXyz const* i_pos, dKy_tevstr_c const* param_2, u8 param_3,
-                             _GXColor const& param_4, _GXColor const& param_5, int param_6,
-                             f32 param_7) {
+u32 dPa_simpleEcallBack::set(cXyz const* i_pos, dKy_tevstr_c const* i_tevstr, u8 i_prmAlpha,
+                             GXColor const& i_prmColor, GXColor const& i_envColor, int i_envAlpha,
+                             f32 i_ratio) {
     f32 fVar1;
-    f32 dVar7 = param_7;
-    if (param_2 != NULL && param_2->Material_use_fg != 124) {
+    f32 dVar7 = i_ratio;
+    if (i_tevstr != NULL && i_tevstr->Material_use_fg != 124) {
         OS_REPORT("\x1b[43;30mSimple Particle tevstr nonset !!\n");
         return 0;
     }
@@ -810,7 +835,7 @@ u32 dPa_simpleEcallBack::set(cXyz const* i_pos, dKy_tevstr_c const* param_2, u8 
     // FAKEMATCH: Debug indicates this temporary is fake and mData is used directly, but doing this
     //            causes an r3/r4 regswap on GCN retail
     dPa_simpleData_c* pData = mData;
-    if (pData == NULL || field_0xc >= field_0xe) {
+    if (pData == NULL || mDataNum >= mMaxDataNum) {
         if (pData == NULL) {
             OS_REPORT("\x1b[43;30mSimple Particle Nothing !!\n");
         } else {
@@ -820,88 +845,91 @@ u32 dPa_simpleEcallBack::set(cXyz const* i_pos, dKy_tevstr_c const* param_2, u8 
         return 0;
     }
 
-    pData = mData + field_0xc;
-    pData->field_0x00 = *i_pos;
-    u8 id = dPa_control_c::getRM_ID(mID);
-    JPAResourceManager* manager = dPa_control_c::getEmitterManager()->getResourceManager(id);
-    u32 uVar5 = manager->getResUserWork(mID);
-    if (((uVar5 & 0xEF0000) >> 16) < 100) {
-        dVar7 = ((uVar5 & 0xEF0000) >> 16) / 99.0f;
+    pData = mData + mDataNum;
+    pData->mPosition = *i_pos;
+
+    u8 rm_id = dPa_control_c::getRM_ID(mID);
+    JPAResourceManager* manager = dPa_control_c::getEmitterManager()->getResourceManager(rm_id);
+
+    u32 userwork = manager->getResUserWork(mID);
+    if (((userwork & 0xEF0000) >> 16) < 100) {
+        dVar7 = ((userwork & 0xEF0000) >> 16) / 99.0f;
     }
 
-    if (((uVar5 & 0xEF0000) >> 16) < 100) {
-        dVar7 = ((uVar5 & 0xEF0000) >> 16) / 99.0f;
+    if (((userwork & 0xEF0000) >> 16) < 100) {
+        dVar7 = ((userwork & 0xEF0000) >> 16) / 99.0f;
     }
 
-    if ((uVar5 & 0x20) != 0) {
-        GXColor local_5c;
-        GXColor local_60;
+    if ((userwork & 0x20) != 0) {
+        GXColor envcolor;
+        GXColor prmcolor;
         GXColor local_64 = {0xff, 0xff, 0xff, 0xff};
         GXColor local_68 = {0xff, 0xff, 0xff, 0xff};
-        if (IS_REF_NONNULL(param_5)) {
-            local_64 = param_5;
+        if (IS_REF_NONNULL(i_envColor)) {
+            local_64 = i_envColor;
         }
 
-        if (IS_REF_NONNULL(param_4)) {
-            local_68 = param_4;
+        if (IS_REF_NONNULL(i_prmColor)) {
+            local_68 = i_prmColor;
         }
 
-        dKy_ParticleColor_get_actor((cXyz*)i_pos, (dKy_tevstr_c*)param_2, &local_5c, &local_60,
-                                                &local_64, &local_68, dVar7);
-        pData->field_0x0c.r = local_60.r;
-        pData->field_0x0c.g = local_60.g;
-        pData->field_0x0c.b = local_60.b;
-        pData->field_0x10.r = local_5c.r;
-        pData->field_0x10.g = local_5c.g;
-        pData->field_0x10.b = local_5c.b;
-    } else if ((uVar5 & 0x40) != 0) {
-        GXColor local_6c;
-        GXColor local_70;
+        dKy_ParticleColor_get_actor((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &envcolor, &prmcolor,
+                                    &local_64, &local_68, dVar7);
+        pData->mPrmColor.r = prmcolor.r;
+        pData->mPrmColor.g = prmcolor.g;
+        pData->mPrmColor.b = prmcolor.b;
+        pData->mEnvColor.r = envcolor.r;
+        pData->mEnvColor.g = envcolor.g;
+        pData->mEnvColor.b = envcolor.b;
+    } else if ((userwork & 0x40) != 0) {
+        GXColor envcolor;
+        GXColor prmcolor;
         GXColor local_74 = {0xff, 0xff, 0xff, 0xff};
         GXColor local_78 = {0xff, 0xff, 0xff, 0xff};
-        if (IS_REF_NONNULL(param_5)) {
-            local_74 = param_5;
+        if (IS_REF_NONNULL(i_envColor)) {
+            local_74 = i_envColor;
         }
 
-        if (IS_REF_NONNULL(param_4)) {
-            local_78 = param_4;
+        if (IS_REF_NONNULL(i_prmColor)) {
+            local_78 = i_prmColor;
         }
 
-        dKy_ParticleColor_get_bg((cXyz*)i_pos, (dKy_tevstr_c*)param_2, &local_6c, &local_70, &local_74, &local_78,
-                                    dVar7);
-        f32 work__ratio = g_env_light.bg_light_influence +
-                (1.0f - g_env_light.bg_light_influence) * dVar7;
+        dKy_ParticleColor_get_bg((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &envcolor, &prmcolor, &local_74, &local_78,
+                                 dVar7);
+        f32 work__ratio = g_env_light.bg_light_influence + (1.0f - g_env_light.bg_light_influence) * dVar7;
         OS_REPORT("\nwork__ratio=[%f]", work__ratio);
-        local_6c = dKy_light_influence_col(&local_6c, work__ratio);
-        local_70 = dKy_light_influence_col(&local_70, work__ratio);
-        pData->field_0x0c.r = local_70.r;
-        pData->field_0x0c.g = local_70.g;
-        pData->field_0x0c.b = local_70.b;
-        pData->field_0x10.r = local_6c.r;
-        pData->field_0x10.g = local_6c.g;
-        pData->field_0x10.b = local_6c.b;
+
+        envcolor = dKy_light_influence_col(&envcolor, work__ratio);
+        prmcolor = dKy_light_influence_col(&prmcolor, work__ratio);
+
+        pData->mPrmColor.r = prmcolor.r;
+        pData->mPrmColor.g = prmcolor.g;
+        pData->mPrmColor.b = prmcolor.b;
+        pData->mEnvColor.r = envcolor.r;
+        pData->mEnvColor.g = envcolor.g;
+        pData->mEnvColor.b = envcolor.b;
     } else {
-        if (IS_REF_NONNULL(param_4)) {
-            pData->field_0x0c.r = param_4.r;
-            pData->field_0x0c.g = param_4.g;
-            pData->field_0x0c.b = param_4.b;
+        if (IS_REF_NONNULL(i_prmColor)) {
+            pData->mPrmColor.r = i_prmColor.r;
+            pData->mPrmColor.g = i_prmColor.g;
+            pData->mPrmColor.b = i_prmColor.b;
         }
 
-        if (IS_REF_NONNULL(param_5)) {
-            pData->field_0x10.r = param_5.r;
-            pData->field_0x10.g = param_5.g;
-            pData->field_0x10.b = param_5.b;
+        if (IS_REF_NONNULL(i_envColor)) {
+            pData->mEnvColor.r = i_envColor.r;
+            pData->mEnvColor.g = i_envColor.g;
+            pData->mEnvColor.b = i_envColor.b;
         }
     }
 
-    pData->field_0x0c.a = param_3;
-    pData->field_0x10.a = param_6;
-    field_0xc++;
+    pData->mPrmColor.a = i_prmAlpha;
+    pData->mEnvColor.a = i_envAlpha;
+    mDataNum++;
     return 1;
 }
 
-void dPa_windPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    dPa_setWindPower(param_1);
+void dPa_windPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
+    dPa_setWindPower(i_particle);
 }
 
 void dPa_control_c::level_c::emitter_c::onActive() {
@@ -914,20 +942,20 @@ void dPa_control_c::level_c::emitter_c::onActive() {
     }
 }
 
-void dPa_control_c::level_c::emitter_c::entry(u32 id, u16 name, JPABaseEmitter* i_emitter,
-                                              dPa_levelEcallBack* p_callback) {
-    mId = id;
-    mNameId = name;
+void dPa_control_c::level_c::emitter_c::entry(u32 i_id, u16 i_name, JPABaseEmitter* i_emitter,
+                                              dPa_levelEcallBack* i_callback) {
+    mId = i_id;
+    mNameId = i_name;
     onActive();
     mEmitter = i_emitter;
-    mCallback = p_callback;
+    mCallback = i_callback;
     mPre = NULL;
     mNext = NULL;
     mEmitter->becomeImmortalEmitter();
 }
 
 void dPa_control_c::level_c::emitter_c::cleanup() {
-    JPAEmitterCallBack* pdVar1 = mEmitter->getEmitterCallBackPtr();
+    JPAEmitterCallBack* callback_ptr = mEmitter->getEmitterCallBackPtr();
     if (mCallback != NULL) {
         mCallback->cleanup();
 
@@ -936,9 +964,10 @@ void dPa_control_c::level_c::emitter_c::cleanup() {
         }
     }
 
-    if (pdVar1 != dPa_control_c::getGen_b_Light8EcallBack() &&
-         pdVar1 != dPa_control_c::getGen_d_Light8EcallBack() &&
-         pdVar1 != dPa_control_c::getLight8EcallBack()) {
+    if (callback_ptr != dPa_control_c::getGen_b_Light8EcallBack() &&
+         callback_ptr != dPa_control_c::getGen_d_Light8EcallBack() &&
+         callback_ptr != dPa_control_c::getLight8EcallBack())
+    {
         mEmitter->setEmitterCallBackPtr(NULL);
         JPAParticleCallBack* cb = mEmitter->getParticleCallBackPtr();
         if (cb == &JPTracePCB4 || cb == dPa_control_c::getParticleTracePCB()) {
@@ -952,7 +981,7 @@ void dPa_control_c::level_c::emitter_c::cleanup() {
 }
 
 dPa_control_c::level_c::level_c() {
-    field_0x0 = 0;
+    mID = 0;
     mFreeNo = 0;
 
     for (int i = 0; i < 0x100; i++) {
@@ -976,9 +1005,9 @@ void dPa_control_c::level_c::execute(dPa_control_c::level_c::emitter_c* i_emitte
 }
 
 void dPa_control_c::level_c::execute() {
-    JUT_ASSERT(2134, dComIfG_inf_c::baseCsr_c::getNavi() != NULL);
     #if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
-    u32 prtclId = dComIfG_inf_c::baseCsr_c::getNavi()->getParticleId();
+    JUT_ASSERT(2134, dComIfG_inf_c::baseCsr_c::getNavi() != NULL);
+    u32 naviParticleId = dComIfG_inf_c::baseCsr_c::getNavi()->getParticleId();
     u32 blurID = mDoGph_gInf_c::csr_c::getBlurID();
     #endif
     emitter_c* emitter = mEmitter;
@@ -987,7 +1016,7 @@ void dPa_control_c::level_c::execute() {
         u32 id = emitter->getId();
         if (id != 0) {
             #if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
-            if (id != prtclId && id != blurID)
+            if (id != naviParticleId && id != blurID)
             #endif
             execute(emitter);
         }
@@ -1008,15 +1037,15 @@ void dPa_control_c::level_c::cleanup() {
     }
 }
 
-dPa_control_c::level_c::emitter_c* dPa_control_c::level_c::get(u32 id) {
-    if (id == 0) {
+dPa_control_c::level_c::emitter_c* dPa_control_c::level_c::get(u32 i_id) {
+    if (i_id == 0) {
         return NULL;
     }
 
-    u8 idx = id;
+    u8 idx = i_id;
     emitter_c* emitter = mTable[idx];
     while (emitter != NULL) {
-        if (id == emitter->getId()) {
+        if (i_id == emitter->getId()) {
             return emitter;
         }
         emitter = emitter->getNext();
@@ -1025,8 +1054,8 @@ dPa_control_c::level_c::emitter_c* dPa_control_c::level_c::get(u32 id) {
     return NULL;
 }
 
-void dPa_control_c::level_c::forceOnEventMove(u32 id) {
-    emitter_c* emitter = get(id);
+void dPa_control_c::level_c::forceOnEventMove(u32 i_id) {
+    emitter_c* emitter = get(i_id);
 
     if (emitter != NULL) {
         emitter->onEventMove();
@@ -1043,8 +1072,8 @@ void dPa_control_c::level_c::allForceOnEventMove() {
     }
 }
 
-JPABaseEmitter* dPa_control_c::level_c::getEmitter(u32 id) {
-    emitter_c* emitter = get(id);
+JPABaseEmitter* dPa_control_c::level_c::getEmitter(u32 i_id) {
+    emitter_c* emitter = get(i_id);
     
     if (emitter == NULL) {
         return NULL;
@@ -1058,21 +1087,21 @@ u32 dPa_control_c::level_c::entry(u16 i_name, JPABaseEmitter* i_emitter, dPa_lev
 
     for (int i = 0; i < EMITTER_MAX; i++) {
         if (mEmitter[mFreeNo].getId() == 0) {
-            if ((field_0x0 = field_0x0 + 1) == 0) {
-                field_0x0++;
+            if ((mID = mID + 1) == 0) {
+                mID++;
             }
 
-            mEmitter[mFreeNo].entry(field_0x0, i_name, i_emitter, i_callback);
+            mEmitter[mFreeNo].entry(mID, i_name, i_emitter, i_callback);
             addTable(&mEmitter[mFreeNo]);
-            return field_0x0;
+            return mID;
         }
 
         mFreeNo = (mFreeNo + 1) % EMITTER_MAX;
     }
 
     #if DEBUG
-    BOOL isConnect = mDoCPd_c::isConnect(PAD_3);
-    if (isConnect) {
+    BOOL isDebugPadConnect = mDoCPd_c::isConnect(PAD_3);
+    if (isDebugPadConnect) {
         JUT_WARN(2284, "%s", "Level Emitter Max Over !!\n");
     }
     #endif
@@ -1170,9 +1199,9 @@ dPa_control_c::dPa_control_c() {
     JUT_ASSERT(2426, m_resHeap != NULL);
     mHeap = NULL;
     mSceneHeap = NULL;
-    field_0x18 = 0xFF;
+    mSceneNo = 0xFF;
     mEmitterMng = NULL;
-    field_0x19 = 0;
+    mSimpleNum = 0;
     mCommonResMng = NULL;
     mSceneResMng = NULL;
     m_sceneRes = NULL;
@@ -1184,35 +1213,39 @@ dPa_control_c::dPa_control_c() {
 #endif
 }
 
-u8 dPa_control_c::getRM_ID(u16 param_0) {
-    return (param_0 & 0x8000) == 0 ? FALSE : TRUE;
+u8 dPa_control_c::getRM_ID(u16 i_id) {
+    return (i_id & 0x8000) == 0 ? FALSE : TRUE;
 }
 
-void dPa_control_c::createCommon(void const* param_0) {
+void dPa_control_c::createCommon(void const* i_res) {
 #if DEBUG
-    s32 heapSize = m_resHeap->getSize((void*)param_0);
-    // "Resident particle resource size"
+    s32 heapSize = m_resHeap->getSize((void*)i_res);
+    // "permanent particle resource size"
     OS_REPORT("常駐パーティクルリソースサイズ<%d>\n", heapSize);
 #endif
     mHeap = mDoExt_createSolidHeapFromSystem(0, 0);
     JUT_ASSERT(2518, mHeap != NULL);
-    mCommonResMng = new (mHeap, 0) JPAResourceManager(param_0, mHeap);
+
+    mCommonResMng = new (mHeap, 0) JPAResourceManager(i_res, mHeap);
     JUT_ASSERT(2521, mCommonResMng != NULL);
+
     mCommonResMng->swapTexture(mDoGph_gInf_c::getFrameBufferTimg(), "dummy");
-    mEmitterMng = new (mHeap, 0) JPAEmitterManager(3000, 250, *(JKRHeap**)this, 0x13, 2);
+    mEmitterMng = new (mHeap, 0) JPAEmitterManager(3000, 250, mHeap, 19, 2);
     JUT_ASSERT(2531, mEmitterMng != NULL);
     mEmitterMng->entryResourceManager(mCommonResMng, 0);
+
     JKRHeap* prevHeap = mDoExt_setCurrentHeap(mHeap);
     for (u16 i = 0; i < 5; i++) {
-        u16 uVar1 = dPa_name::j_o_id[i];
-        if (mCommonResMng->checkUserIndexDuplication(uVar1)) {
-            u32 local_30 = mCommonResMng->getResUserWork(uVar1);
-            u8 local_38 = 0;
-            dPa_group_id_change(&local_30, &local_38);
-            newSimple(uVar1, local_38, &local_30);
+        u16 id = dPa_name::j_o_id[i];
+        if (mCommonResMng->checkUserIndexDuplication(id)) {
+            u32 userwork = mCommonResMng->getResUserWork(id);
+            u8 group_id = 0;
+            dPa_group_id_change(&userwork, &group_id);
+            newSimple(id, group_id, &userwork);
         }
     }
-    field_0x1a = field_0x19;
+
+    field_0x1a = mSimpleNum;
     mDoExt_setCurrentHeap(prevHeap);
     u32 memory = mDoExt_adjustSolidHeap(mHeap);
     OS_REPORT("-------<Common Particle Memory> %d\n", memory);
@@ -1221,27 +1254,30 @@ void dPa_control_c::createCommon(void const* param_0) {
 void dPa_control_c::createRoomScene() {
     mSceneHeap = mDoExt_createSolidHeapFromGame(0, 0);
     JUT_ASSERT(2573, mSceneHeap != NULL);
+
     mSceneResMng = new (mSceneHeap, 0) JPAResourceManager(m_sceneRes, mSceneHeap);
     JUT_ASSERT(2576, mSceneResMng != NULL);
     mSceneResMng->swapTexture(mDoGph_gInf_c::getFrameBufferTimg(), "dummy");
     mEmitterMng->entryResourceManager(mSceneResMng, 1);
+
     JKRHeap* prevHeap = mDoExt_setCurrentHeap(mSceneHeap);
     for (u16 i = 0; i < 14; i++) {
-        u16 uVar1 = dPa_name::s_o_id[i];
-        if (mSceneResMng->checkUserIndexDuplication(uVar1)) {
-            u32 local_30 = mSceneResMng->getResUserWork(uVar1);
-            u8 local_38 = 0;
-            dPa_group_id_change(&local_30, &local_38);
-            newSimple(uVar1, local_38, &local_30);
+        u16 id = dPa_name::s_o_id[i];
+        if (mSceneResMng->checkUserIndexDuplication(id)) {
+            u32 userwork = mSceneResMng->getResUserWork(id);
+            u8 group_id = 0;
+            dPa_group_id_change(&userwork, &group_id);
+            newSimple(id, group_id, &userwork);
         }
     }
+
     mDoExt_setCurrentHeap(prevHeap);
     u32 memory = mDoExt_adjustSolidHeap(mSceneHeap);
     OS_REPORT("-------<Scene Particle Memory> %d\n", memory);
 }
 
-bool dPa_control_c::readScene(u8 param_0, mDoDvdThd_toMainRam_c** param_1) {
-    if (param_0 == 0xff || param_0 == field_0x18) {
+bool dPa_control_c::readScene(u8 i_sceneNo, mDoDvdThd_toMainRam_c** i_ppCommand) {
+    if (i_sceneNo == 0xFF || i_sceneNo == mSceneNo) {
         return 0;
     }
 
@@ -1250,29 +1286,34 @@ bool dPa_control_c::readScene(u8 param_0, mDoDvdThd_toMainRam_c** param_1) {
         JKRFree(m_sceneRes);
         m_sceneRes = NULL;
     }
+
     JUT_ASSERT(2647, !mSceneCount++);
-    field_0x18 = param_0;
+    mSceneNo = i_sceneNo;
+
     static char jpcName[32];
-    sprintf(jpcName, "/res/Particle/Pscene%03d.jpc", param_0);
-    *param_1 = mDoDvdThd_toMainRam_c::create(jpcName, 0, m_resHeap);
+    sprintf(jpcName, "/res/Particle/Pscene%03d.jpc", i_sceneNo);
+    *i_ppCommand = mDoDvdThd_toMainRam_c::create(jpcName, 0, m_resHeap);
     return 1;
 }
 
-void dPa_control_c::createScene(void const* param_0) {
+void dPa_control_c::createScene(void const* i_res) {
     for (int i = 0; i < field_0x1a; i++) {
-        field_0x1c[i].createEmitter(mEmitterMng);
+        mSimple[i].createEmitter(mEmitterMng);
     }
-    if (param_0 != NULL) {
-        m_sceneRes = (void*)param_0;
+
+    if (i_res != NULL) {
+        m_sceneRes = (void*)i_res;
 #if DEBUG
         s32 resHeapSize = m_resHeap->getSize(m_sceneRes);
         // "Scene-dependent particle resource size"
         OS_REPORT("シーン依存パーティクルリソースサイズ<%d>\n", resHeapSize);
 #endif
     }
+
     if (m_sceneRes != NULL) {
         createRoomScene();
     }
+
     dPa_modelEcallBack::create(0x80);
 }
 
@@ -1285,22 +1326,24 @@ bool dPa_control_c::removeRoomScene(bool param_0) {
     mDoExt_destroySolidHeap(mSceneHeap);
     mSceneHeap = NULL;
     mSceneResMng = NULL;
-    field_0x19 = field_0x1a;
+    mSimpleNum = field_0x1a;
+
     if (param_0) {
         JUT_ASSERT(2710, !(--mSceneCount));
         JKRFree(m_sceneRes);
         m_sceneRes = NULL;
-        field_0x18 = 0xff;
+        mSceneNo = 0xff;
     }
 
     return true;
 }
 
 void dPa_control_c::removeScene(bool param_0) {
-    field_0x210.cleanup();
+    mLevel.cleanup();
     removeRoomScene(param_0);
+
     for (int i = 0; i < field_0x1a; i++) {
-        field_0x1c[i].removeEmitter();
+        mSimple[i].removeEmitter();
     }
 
     mEmitterMng->forceDeleteAllEmitter();
@@ -1312,29 +1355,29 @@ void dPa_control_c::removeScene(bool param_0) {
 }
 
 void dPa_control_c::cleanup() {
-    field_0x210.cleanup();
+    mLevel.cleanup();
 }
 
 void dPa_control_c::calc3D() {
     if (isStatus(2)) {
         offStatus(2);
     } else {
-        for (u8 i = 0; i <= 13; i++) {
+        for (u8 i = dPa_GROUP_NORMAL_e; i <= dPa_GROUP_FOG_SCREEN_e; i++) {
             mEmitterMng->calc(i);
         }
-        field_0x210.execute();
+        mLevel.execute();
     }
 }
 
 void dPa_control_c::calc2D() {
-    for (u8 i = 14; i <= 16; i++) {
+    for (u8 i = dPa_GROUP_2D_GAME_e; i <= dPa_GROUP_2D_BACK_e; i++) {
         mEmitterMng->calc(i);
     }
 }
 
 void dPa_control_c::calcMenu() {
     if (mEmitterMng != NULL) {
-        for (u8 i = 17; i <= 18; i++) {
+        for (u8 i = dPa_GROUP_2D_MENU_FORE_e; i <= dPa_GROUP_2D_MENU_BACK_e; i++) {
             mEmitterMng->calc(i);
         }
 
@@ -1345,140 +1388,148 @@ void dPa_control_c::calcMenu() {
     }
 }
 
-void dPa_control_c::draw(JPADrawInfo* param_0, u8 param_1) {
+void dPa_control_c::draw(JPADrawInfo* i_drawinfo, u8 i_groupID) {
     if (mEmitterMng != NULL) {
         j3dSys.reinitGX();
         dKy_setLight_again();
 
-        if (param_1 >= 6 && param_1 <= 11) {
+        if (i_groupID >= dPa_GROUP_FOG_PRI0_A_e && i_groupID <= dPa_GROUP_FOG_PRI4_e) {
             dKy_GxFog_set();
         }
 
-        mEmitterMng->draw(param_0, param_1);
+        mEmitterMng->draw(i_drawinfo, i_groupID);
         GXSetAlphaUpdate(GX_FALSE);
         GXSetNumIndStages(0);
         GXSetClipMode(GX_CLIP_ENABLE);
     }
 }
 
-void dPa_control_c::setHitMark(u16 param_1, fopAc_ac_c* param_2, cXyz const* param_3,
-                               csXyz const* param_4, cXyz const* param_5, u32 param_6) {
-    cXyz const* pPos = param_3;
-    csXyz const* pAngle = param_4;
+void dPa_control_c::setHitMark(u16 i_type, fopAc_ac_c* i_actor, cXyz const* i_pos,
+                               csXyz const* i_angle, cXyz const* i_scale, u32 param_6) {
+    cXyz const* pPos = i_pos;
+    csXyz const* pAngle = i_angle;
     cXyz cStack_34;
     csXyz cStack_78;
-    if (param_2 != NULL) {
-        if (fopAcM_CheckStatus(param_2, 0x40000000)) {
+
+    if (i_actor != NULL) {
+        if (fopAcM_CheckStatus(i_actor, fopAcStts_UNK_0x40000000_e)) {
             return;
         }
 
-        fopAcM_OnStatus(param_2, 0x40000000);
-        if (fopAcM_GetJntCol(param_2) != NULL) {
-            if (fopAcM_GetJntCol(param_2)->getHitmarkPosAndAngle(param_3, param_4, &cStack_34,
-                                                                 &cStack_78, param_1 == 6) >= 0) {
+        fopAcM_OnStatus(i_actor, fopAcStts_UNK_0x40000000_e);
+
+        if (fopAcM_GetJntCol(i_actor) != NULL) {
+            if (fopAcM_GetJntCol(i_actor)->getHitmarkPosAndAngle(i_pos, i_angle, &cStack_34, &cStack_78, i_type == 6) >= 0)
+            {
                 pPos = &cStack_34;
                 pAngle = &cStack_78;
             }
         }
     }
 
-    if (param_1 == 3) {
-        dComIfGp_particle_set(ID_ZI_J_HITCR_A, pPos, pAngle, param_5);
-        dComIfGp_particle_set(ID_ZI_J_HITCR_B, pPos, 0, param_5);
-        dComIfGp_particle_set(ID_ZI_J_HITCR_C, pPos, 0, param_5);
-        if ((param_6 & 2) != 0 && param_2 != NULL && fopAcM_GetGroup(param_2) == 2) {
-            dComIfGp_particle_set(ID_ZI_J_HITCR_D, pPos, 0, param_5);
-        }
-        dComIfGp_particle_set(ID_ZI_J_HITCR_IND, pPos, 0, param_5);
-        dKy_SordFlush_set(*pPos, 1);
-    } else if (param_1 == 2 || param_1 == 5 || param_1 == 9 || param_1 == 8 || param_1 == 6) {
-        dComIfGp_particle_set(ID_ZI_J_HITNG_A, pPos, pAngle, param_5);
-        dComIfGp_particle_set(ID_ZI_J_HITNG_B, pPos, 0, param_5);
-        if (param_1 != 9) {
-            dKy_SordFlush_set(*pPos, 0);
-        }
-    } else if (param_1 == 7) {
-        cXyz cStack_40;
-        if (param_5 != NULL) {
-            cStack_40 = *param_5 * 0.5f;
-        } else {
-            cStack_40.set(0.5f, 0.5f, 0.5f);
+    if (i_type == 3) {
+        dComIfGp_particle_set(ID_ZI_J_HITCR_A, pPos, pAngle, i_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITCR_B, pPos, NULL, i_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITCR_C, pPos, NULL, i_scale);
+
+        if ((param_6 & 2) != 0 && i_actor != NULL && fopAcM_GetGroup(i_actor) == fopAc_ENEMY_e) {
+            dComIfGp_particle_set(ID_ZI_J_HITCR_D, pPos, NULL, i_scale);
         }
 
-        dComIfGp_particle_set(ID_ZI_J_HITOK_A, pPos, pAngle, &cStack_40);
-        dComIfGp_particle_set(ID_ZI_J_HITOK_B, pPos, 0, &cStack_40);
-        dComIfGp_particle_set(ID_ZI_J_HITOK_C, pPos, 0, &cStack_40);
-        if ((param_6 & 2) != 0 && param_2 != NULL && fopAcM_GetGroup(param_2) == 2) {
-            dComIfGp_particle_set(ID_ZI_J_HITOK_D, pPos, 0, &cStack_40);
+        dComIfGp_particle_set(ID_ZI_J_HITCR_IND, pPos, NULL, i_scale);
+        dKy_SordFlush_set(*pPos, 1);
+    } else if (i_type == 2 || i_type == 5 || i_type == 9 || i_type == 8 || i_type == 6) {
+        dComIfGp_particle_set(ID_ZI_J_HITNG_A, pPos, pAngle, i_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITNG_B, pPos, NULL, i_scale);
+
+        if (i_type != 9) {
+            dKy_SordFlush_set(*pPos, 0);
         }
-    } else if (param_1 == 1 || param_1 == 4) {
-        dComIfGp_particle_set(ID_ZI_J_HITOK_A, pPos, pAngle, param_5);
-        dComIfGp_particle_set(ID_ZI_J_HITOK_B, pPos, 0, param_5);
-        dComIfGp_particle_set(ID_ZI_J_HITOK_C, pPos, 0, param_5);
-        if ((param_6 & 2) != 0 && param_2 != NULL && fopAcM_GetGroup(param_2) == 2) {
-            dComIfGp_particle_set(ID_ZI_J_HITOK_D, pPos, 0, param_5);
+    } else if (i_type == 7) {
+        cXyz new_scale;
+        if (i_scale != NULL) {
+            new_scale = *i_scale * 0.5f;
+        } else {
+            new_scale.set(0.5f, 0.5f, 0.5f);
+        }
+
+        dComIfGp_particle_set(ID_ZI_J_HITOK_A, pPos, pAngle, &new_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITOK_B, pPos, NULL, &new_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITOK_C, pPos, NULL, &new_scale);
+
+        if ((param_6 & 2) != 0 && i_actor != NULL && fopAcM_GetGroup(i_actor) == fopAc_ENEMY_e) {
+            dComIfGp_particle_set(ID_ZI_J_HITOK_D, pPos, NULL, &new_scale);
+        }
+    } else if (i_type == 1 || i_type == 4) {
+        dComIfGp_particle_set(ID_ZI_J_HITOK_A, pPos, pAngle, i_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITOK_B, pPos, NULL, i_scale);
+        dComIfGp_particle_set(ID_ZI_J_HITOK_C, pPos, NULL, i_scale);
+
+        if ((param_6 & 2) != 0 && i_actor != NULL && fopAcM_GetGroup(i_actor) == fopAc_ENEMY_e) {
+            dComIfGp_particle_set(ID_ZI_J_HITOK_D, pPos, NULL, i_scale);
         }
 
         dKy_SordFlush_set(*pPos, 1);
     }
 }
 
-void dPa_control_c::setWaterRipple(u32* param_0, cBgS_PolyInfo& param_1, cXyz const* param_2,
-                                       f32 param_3, dKy_tevstr_c const* param_4,
-                                       cXyz const* param_5, s8 param_6) {
+void dPa_control_c::setWaterRipple(u32* o_emitterId, cBgS_PolyInfo& i_polyinfo, cXyz const* param_2,
+                                   f32 param_3, dKy_tevstr_c const* i_tevstr,
+                                   cXyz const* param_5, s8 param_6) {
     f32 rate = 0.05f + 0.15f * (0.1f * param_3);
     if (rate > 1.0f) {
         rate = 1.0f;
     }
-    csXyz local_50;
-    cM3dGPla acStack_48;
-    if (dComIfG_Bgsp().GetTriPla(param_1, &acStack_48)) {
-        local_50.x = cM_atan2s(acStack_48.mNormal.absXZ(), acStack_48.mNormal.y);
-        local_50.y = acStack_48.mNormal.atan2sX_Z();
-        local_50.z = 0;
+
+    csXyz poly_angle;
+    cM3dGPla tri;
+    if (dComIfG_Bgsp().GetTriPla(i_polyinfo, &tri)) {
+        poly_angle.x = cM_atan2s(tri.mNormal.absXZ(), tri.mNormal.y);
+        poly_angle.y = tri.mNormal.atan2sX_Z();
+        poly_angle.z = 0;
     }
 
     static u16 const particleID[2] = {ID_ZI_J_HAMON_IND, ID_ZI_J_HAMON_A};
-    for (int i = 0; i < 2; i++, param_0++) {
-        *param_0 = dComIfGp_particle_setPolyColor(
-            *param_0, particleID[i], param_1, param_2, param_4,
-            &local_50, param_5, 0, 0, param_6, 0);
-        JPABaseEmitter* emitter = getEmitter(*param_0);
+    for (int i = 0; i < 2; i++, o_emitterId++) {
+        *o_emitterId = dComIfGp_particle_setPolyColor(
+            *o_emitterId, particleID[i], i_polyinfo, param_2, i_tevstr,
+            &poly_angle, param_5, 0, 0, param_6, 0);
+        JPABaseEmitter* emitter = getEmitter(*o_emitterId);
         if (emitter != NULL) {
             emitter->setRate(rate);
         }
     }
 }
 
-JPABaseEmitter* dPa_control_c::set(u8 param_0, u16 param_1, cXyz const* i_pos,
-                                   dKy_tevstr_c const* param_3, csXyz const* i_rotation,
-                                   cXyz const* i_scale, u8 i_alpha, dPa_levelEcallBack* param_7,
-                                   s8 param_8, _GXColor const* param_9, _GXColor const* param_10,
-                                   cXyz const* param_11, f32 param_12) {
-    u8 local_e0 = getRM_ID(param_1);
-    JPAResourceManager* local_a8 = mEmitterMng->getResourceManager(local_e0);
-    if (local_a8 == NULL) {
+JPABaseEmitter* dPa_control_c::set(u8 i_groupID, u16 i_resID, cXyz const* i_pos,
+                                   dKy_tevstr_c const* i_tevstr, csXyz const* i_rotation,
+                                   cXyz const* i_scale, u8 i_alpha, dPa_levelEcallBack* i_callback,
+                                   s8 param_8, GXColor const* i_prmColor, GXColor const* i_envColor,
+                                   cXyz const* i_particleScale, f32 i_ratio) {
+    u8 rm_id = getRM_ID(i_resID);
+    JPAResourceManager* rm = mEmitterMng->getResourceManager(rm_id);
+    if (rm == NULL) {
         return NULL;
     }
 
-    u32 local_ac = local_a8->getResUserWork(param_1);
-    f32 var_f31 = param_12;
-    if (param_3 != NULL && param_3->Material_use_fg != 0x7c) {
+    u32 userwork = rm->getResUserWork(i_resID);
+    f32 ratio = i_ratio;
+    if (i_tevstr != NULL && i_tevstr->Material_use_fg != 0x7c) {
         return NULL;
     }
 
-    dPa_group_id_change(&local_ac, &param_0);
-    JGeometry::TVec3<f32> aTStack_78(i_pos->x, i_pos->y, i_pos->z);
-    JPABaseEmitter* this_00 = mEmitterMng->createSimpleEmitterID(
-        aTStack_78, param_1, param_0,
-        local_e0, NULL, NULL
+    dPa_group_id_change(&userwork, &i_groupID);
+    JGeometry::TVec3<f32> pos(i_pos->x, i_pos->y, i_pos->z);
+    JPABaseEmitter* emitter = mEmitterMng->createSimpleEmitterID(
+        pos, i_resID, i_groupID,
+        rm_id, NULL, NULL
     );
 
     #if DEBUG
-    g_envHIO.mOther.addSetEmitterID(param_1);
+    g_envHIO.mOther.addSetEmitterID(i_resID);
     #endif
 
-    if (this_00 == NULL) {
+    if (emitter == NULL) {
         #if DEBUG
         g_envHIO.mOther.field_0x4e = 1;
         #endif
@@ -1486,439 +1537,469 @@ JPABaseEmitter* dPa_control_c::set(u8 param_0, u16 param_1, cXyz const* i_pos,
     }
 
     if (i_rotation != NULL) {
-        JGeometry::TVec3<s16> aTStack_a4(i_rotation->x, i_rotation->y, i_rotation->z);
-        this_00->setGlobalRotation(aTStack_a4);
+        JGeometry::TVec3<s16> rot(i_rotation->x, i_rotation->y, i_rotation->z);
+        emitter->setGlobalRotation(rot);
     }
 
     if (i_scale != NULL) {
-        JGeometry::TVec3<f32> aTStack_84(i_scale->x, i_scale->y, i_scale->z);
-        this_00->setGlobalScale(aTStack_84);
+        JGeometry::TVec3<f32> scale(i_scale->x, i_scale->y, i_scale->z);
+        emitter->setGlobalScale(scale);
     }
 
     #if DEBUG
-    if ((local_ac & 0xFF000000) == 0xFF000000) {
-        JGeometry::TVec3<f32> local_90;
-        this_00->getGlobalParticleScale(local_90);
-        local_90.x *= mDoGph_gInf_c::getScale();
-        this_00->setGlobalScale(local_90);
+    if ((userwork & 0xFF000000) == 0xFF000000) {
+        JGeometry::TVec3<f32> scale;
+        emitter->getGlobalParticleScale(scale);
+        scale.x *= mDoGph_gInf_c::getScale();
+        emitter->setGlobalScale(scale);
     }
     #endif
 
-    this_00->setGlobalAlpha(i_alpha);
-    if (param_7 != NULL) {
-        this_00->setEmitterCallBackPtr(param_7);
-        param_7->setup(this_00, i_pos, i_rotation, param_8);
+    emitter->setGlobalAlpha(i_alpha);
+
+    if (i_callback != NULL) {
+        emitter->setEmitterCallBackPtr(i_callback);
+        i_callback->setup(emitter, i_pos, i_rotation, param_8);
     }
 
-    if ((local_ac & 0x100) != 0) {
-        this_00->setParticleCallBackPtr(getFsenthPcallBack());
+    if ((userwork & 0x100) != 0) {
+        emitter->setParticleCallBackPtr(getFsenthPcallBack());
     }
 
-    if ((local_ac & 0x800) != 0) {
-        this_00->setEmitterCallBackPtr(getGen_d_Light8EcallBack());
-        if ((local_ac & 0x20) != 0) {
-            getGen_d_Light8EcallBack()->setup(this_00, i_pos, i_rotation, 0);
+    if ((userwork & 0x800) != 0) {
+        emitter->setEmitterCallBackPtr(getGen_d_Light8EcallBack());
+        if ((userwork & 0x20) != 0) {
+            getGen_d_Light8EcallBack()->setup(emitter, i_pos, i_rotation, 0);
         } else {
-            getGen_d_Light8EcallBack()->setup(this_00, i_pos, i_rotation, 1);
+            getGen_d_Light8EcallBack()->setup(emitter, i_pos, i_rotation, 1);
         }
-    } else if ((local_ac & 0x400) != 0) {
-        this_00->setEmitterCallBackPtr(getGen_b_Light8EcallBack());
-        if ((local_ac & 0x20) != 0) {
-            getGen_b_Light8EcallBack()->setup(this_00, i_pos, i_rotation, 0);
+    } else if ((userwork & 0x400) != 0) {
+        emitter->setEmitterCallBackPtr(getGen_b_Light8EcallBack());
+        if ((userwork & 0x20) != 0) {
+            getGen_b_Light8EcallBack()->setup(emitter, i_pos, i_rotation, 0);
         } else {
-            getGen_b_Light8EcallBack()->setup(this_00, i_pos, i_rotation, 1);
+            getGen_b_Light8EcallBack()->setup(emitter, i_pos, i_rotation, 1);
         }
     } else {
-        if ((local_ac & 0xef0000) >> 0x10 < 100) {
-            var_f31 = ((local_ac & 0xef0000) >> 0x10) / 99.0f;
+        if ((userwork & 0xef0000) >> 0x10 < 100) {
+            ratio = ((userwork & 0xef0000) >> 0x10) / 99.0f;
         }
 
-        if ((local_ac & 0x20) != 0) {
-            GXColor local_b0;
-            GXColor local_b4;
+        if ((userwork & 0x20) != 0) {
+            GXColor envcolor;
+            GXColor prmcolor;
             GXColor local_b8 = {0xff, 0xff, 0xff, 0xff};
             GXColor local_bc = {0xff, 0xff, 0xff, 0xff};
-            if (param_10 != NULL) {
-                local_b8 = *param_10;
+            if (i_envColor != NULL) {
+                local_b8 = *i_envColor;
             }
 
-            if (param_9 != NULL) {
-                local_bc = *param_9;
+            if (i_prmColor != NULL) {
+                local_bc = *i_prmColor;
             }
 
-            dKy_ParticleColor_get_actor((cXyz*)i_pos, (dKy_tevstr_c*)param_3, &local_b0,
-                                        &local_b4, &local_b8, &local_bc, var_f31);
-            this_00->setGlobalEnvColor(local_b0.r, local_b0.g, local_b0.b);
-            this_00->setGlobalPrmColor(local_b4.r, local_b4.g, local_b4.b);
-        } else if ((local_ac & 0x40) != 0) {
-            GXColor local_c0;
-            GXColor local_c4;
+            dKy_ParticleColor_get_actor((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &envcolor,
+                                        &prmcolor, &local_b8, &local_bc, ratio);
+            emitter->setGlobalEnvColor(envcolor.r, envcolor.g, envcolor.b);
+            emitter->setGlobalPrmColor(prmcolor.r, prmcolor.g, prmcolor.b);
+        } else if ((userwork & 0x40) != 0) {
+            GXColor envcolor;
+            GXColor prmcolor;
             GXColor local_c8 = {0xff, 0xff, 0xff, 0xff};
             GXColor local_cc = {0xff, 0xff, 0xff, 0xff};
             f32 fVar1 = 0.0f;
-            if (param_10 != NULL) {
-                local_c8 = *param_10;
+            if (i_envColor != NULL) {
+                local_c8 = *i_envColor;
             }
 
-            if (param_9 != NULL) {
-                local_cc = *param_9;
+            if (i_prmColor != NULL) {
+                local_cc = *i_prmColor;
             }
 
-            dKy_ParticleColor_get_bg((cXyz*)i_pos, (dKy_tevstr_c*)param_3, &local_c0,
-                                    &local_c4, &local_c8, &local_cc, var_f31);
-            f32 var_f30 = g_env_light.bg_light_influence +
-                (1.0f - g_env_light.bg_light_influence) * var_f31;
-            local_c0 = dKy_light_influence_col(&local_c0, var_f30);
-            local_c4 = dKy_light_influence_col(&local_c4, var_f30);
-            this_00->setGlobalEnvColor(local_c0.r, local_c0.g, local_c0.b);
-            this_00->setGlobalPrmColor(local_c4.r, local_c4.g, local_c4.b);
+            dKy_ParticleColor_get_bg((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &envcolor,
+                                    &prmcolor, &local_c8, &local_cc, ratio);
+            f32 var_f30 = g_env_light.bg_light_influence + (1.0f - g_env_light.bg_light_influence) * ratio;
+            envcolor = dKy_light_influence_col(&envcolor, var_f30);
+            prmcolor = dKy_light_influence_col(&prmcolor, var_f30);
+            emitter->setGlobalEnvColor(envcolor.r, envcolor.g, envcolor.b);
+            emitter->setGlobalPrmColor(prmcolor.r, prmcolor.g, prmcolor.b);
         } else {
-            if (param_9 != NULL) {
-                this_00->setGlobalPrmColor(param_9->r, param_9->g, param_9->b);
+            if (i_prmColor != NULL) {
+                emitter->setGlobalPrmColor(i_prmColor->r, i_prmColor->g, i_prmColor->b);
             }
 
-            if (param_10 != NULL) {
-                this_00->setGlobalEnvColor(param_10->r, param_10->g, param_10->b);
+            if (i_envColor != NULL) {
+                emitter->setGlobalEnvColor(i_envColor->r, i_envColor->g, i_envColor->b);
             }
         }
     }
 
-    if (param_11 != NULL) {
-        JGeometry::TVec3<f32> aTStack_9c(param_11->x, param_11->y, param_11->z);
-        this_00->setGlobalParticleScale(aTStack_9c);
+    if (i_particleScale != NULL) {
+        JGeometry::TVec3<f32> aTStack_9c(i_particleScale->x, i_particleScale->y, i_particleScale->z);
+        emitter->setGlobalParticleScale(aTStack_9c);
     }
-    return this_00;
+
+    return emitter;
 }
 
-s32 dPa_control_c::getPolyColor(cBgS_PolyInfo& param_0, int param_1, _GXColor* param_2,
-                                     _GXColor* param_3, u8* param_4, f32* param_5) {
-    if (!dComIfG_Bgsp().ChkPolySafe(param_0)) {
+s32 dPa_control_c::getPolyColor(cBgS_PolyInfo& i_polyinfo, int param_1, GXColor* o_prmColor,
+                                GXColor* o_envColor, u8* o_alpha, f32* o_ratio) {
+    if (!dComIfG_Bgsp().ChkPolySafe(i_polyinfo)) {
         return 0;
     }
 
     if (param_1 == 0) {
-        dKy_pol_eff_prim_get(&param_0, param_2);
-        dKy_pol_eff_env_get(&param_0, param_3);
-        *param_4 = dKy_pol_eff_alpha_get(&param_0);
-        *param_5 = dKy_pol_eff_ratio_get(&param_0);
+        dKy_pol_eff_prim_get(&i_polyinfo, o_prmColor);
+        dKy_pol_eff_env_get(&i_polyinfo, o_envColor);
+        *o_alpha = dKy_pol_eff_alpha_get(&i_polyinfo);
+        *o_ratio = dKy_pol_eff_ratio_get(&i_polyinfo);
     } else {
-        dKy_pol_eff2_prim_get(&param_0, param_2);
-        dKy_pol_eff2_env_get(&param_0, param_3);
-        *param_4 = dKy_pol_eff2_alpha_get(&param_0);
-        *param_5 = dKy_pol_eff2_ratio_get(&param_0);
+        dKy_pol_eff2_prim_get(&i_polyinfo, o_prmColor);
+        dKy_pol_eff2_env_get(&i_polyinfo, o_envColor);
+        *o_alpha = dKy_pol_eff2_alpha_get(&i_polyinfo);
+        *o_ratio = dKy_pol_eff2_ratio_get(&i_polyinfo);
     }
 
     return 1;
 }
 
-JPABaseEmitter* dPa_control_c::setPoly(u16 param_0, cBgS_PolyInfo& param_1, cXyz const* param_2,
-                                dKy_tevstr_c const* param_3, csXyz const* param_4,
-                                cXyz const* param_5, int param_6, dPa_levelEcallBack* param_7,
-                                s8 param_8, cXyz const* param_9) {
-    u8 local_18;
-    float local_c;
-    GXColor a_Stack_10;
-    GXColor a_Stack_14;
+JPABaseEmitter* dPa_control_c::setPoly(u16 i_resID, cBgS_PolyInfo& i_polyinfo, cXyz const* i_pos,
+                                       dKy_tevstr_c const* i_tevstr, csXyz const* i_rotation,
+                                       cXyz const* i_scale, int param_6, dPa_levelEcallBack* i_callback,
+                                       s8 param_8, cXyz const* i_particleScale) {
+    u8 alpha;
+    f32 ratio;
+    GXColor prmcolor;
+    GXColor envcolor;
 
-    if (!getPolyColor(param_1, param_6, &a_Stack_10,
-                         &a_Stack_14, &local_18, &local_c)) {
+    if (!getPolyColor(i_polyinfo, param_6, &prmcolor,
+                      &envcolor, &alpha, &ratio))
+    {
         return NULL;
     }
 
-    return setNormal(param_0, param_2, param_3, param_4, param_5, local_18,
-                        param_7, param_8, &a_Stack_10, &a_Stack_14, param_9, local_c);
+    return setNormal(i_resID, i_pos, i_tevstr, i_rotation, i_scale, alpha,
+                     i_callback, param_8, &prmcolor, &envcolor, i_particleScale, ratio);
 }
 
 void dummy3() {
     ((dPa_control_c*)NULL)->levelExecute(0);
 }
 
-bool dPa_control_c::newSimple(u16 param_0, u8 param_1, u32* param_2) {
-    if (field_0x19 >= ARRAY_SIZE(field_0x1c)) {
+bool dPa_control_c::newSimple(u16 i_resID, u8 i_groupID, u32* i_userwork) {
+    if (mSimpleNum >= ARRAY_SIZE(mSimple)) {
         OSReport("\x1B[43;30m１エミッター登録数オーバー！！\n");
         return false;
     }
 
-    JPABaseEmitter* emitter = field_0x1c[field_0x19].create(mEmitterMng, param_0, param_1);
+    JPABaseEmitter* emitter = mSimple[mSimpleNum].create(mEmitterMng, i_resID, i_groupID);
     if (emitter == NULL) {
         return false;
     }
-    field_0x19++;
+
+    mSimpleNum++;
     return true;
 }
 
-u32 dPa_control_c::setSimple(u16 param_0, cXyz const* i_pos, dKy_tevstr_c const* param_2,
-                                  u8 param_3, _GXColor const& param_4, _GXColor const& param_5,
-                                  int param_6, f32 param_7) {
-    dPa_simpleEcallBack* cb = getSimple(param_0);
+u32 dPa_control_c::setSimple(u16 i_resID, cXyz const* i_pos, dKy_tevstr_c const* i_tevstr,
+                             u8 i_prmAlpha, GXColor const& i_prmColor, GXColor const& i_envColor,
+                             int i_envAlpha, f32 i_ratio) {
+    dPa_simpleEcallBack* cb = getSimple(i_resID);
     if (cb == NULL) {
-        JUT_WARN(3443, "One Emitter Error !! <%s>\n", dPa_name::getName(param_0));
+        JUT_WARN(3443, "One Emitter Error !! <%s>\n", dPa_name::getName(i_resID));
         return 0;
     }
 
-    return cb->set(i_pos, param_2, param_3, param_4, param_5, param_6, param_7);
+    return cb->set(i_pos, i_tevstr, i_prmAlpha, i_prmColor, i_envColor, i_envAlpha, i_ratio);
 }
 
-dPa_simpleEcallBack* dPa_control_c::getSimple(u16 param_0) {
-    dPa_simpleEcallBack* arr = field_0x1c;
-    for (int i = 0; i < field_0x19; i++) {
-        if (param_0 == arr->getID()) {
-            return arr;
+dPa_simpleEcallBack* dPa_control_c::getSimple(u16 i_resID) {
+    dPa_simpleEcallBack* cb = mSimple;
+    for (int i = 0; i < mSimpleNum; i++) {
+        if (i_resID == cb->getID()) {
+            return cb;
         }
-        arr++;
+        cb++;
     }
 
     return NULL;
 }
 
-static void dPa_kankyocolor_set(f32 param_0, JPABaseEmitter* param_1,
-                                    dKy_tevstr_c const* param_2, u32 param_3, cXyz const* param_4,
-                                    _GXColor const* param_5, _GXColor const* param_6) {
-    f32 fVar1 = param_0;
-    if ((param_3 & 0xef0000) >> 0x10 < 100) {
-        fVar1 = ((param_3 & 0xef0000) >> 0x10) / 99.0f;
+static void dPa_kankyocolor_set(f32 i_ratio, JPABaseEmitter* i_emitter,
+                                dKy_tevstr_c const* i_tevstr, u32 i_userwork, cXyz const* i_pos,
+                                GXColor const* i_prmColor, GXColor const* i_envColor) {
+    f32 fVar1 = i_ratio;
+    if ((i_userwork & 0xef0000) >> 0x10 < 100) {
+        fVar1 = ((i_userwork & 0xef0000) >> 0x10) / 99.0f;
     }
 
-    if ((param_3 & 0x20) != 0) {
+    if ((i_userwork & 0x20) != 0) {
         GXColor local_60;
         GXColor local_64;
         GXColor local_68 = {0xff, 0xff, 0xff, 0xff};
         GXColor local_6c = {0xff, 0xff, 0xff, 0xff};
-        if (param_6 != NULL) {
-            local_68 = *param_6;
+        if (i_envColor != NULL) {
+            local_68 = *i_envColor;
         }
-        if (param_5 != NULL) {
-            local_6c = *param_5;
+        if (i_prmColor != NULL) {
+            local_6c = *i_prmColor;
         }
-        dKy_ParticleColor_get_actor((cXyz*)param_4, (dKy_tevstr_c*)param_2, &local_60, &local_64,
+        dKy_ParticleColor_get_actor((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &local_60, &local_64,
                                               &local_68, &local_6c, fVar1);
-        param_1->setGlobalEnvColor(local_60.r, local_60.g, local_60.b);
-        param_1->setGlobalPrmColor(local_64.r, local_64.g, local_64.b);
-    } else if ((param_3 & 0x40) != 0) {
+        i_emitter->setGlobalEnvColor(local_60.r, local_60.g, local_60.b);
+        i_emitter->setGlobalPrmColor(local_64.r, local_64.g, local_64.b);
+    } else if ((i_userwork & 0x40) != 0) {
         GXColor local_70;
         GXColor local_74;
         GXColor local_78 = {0xff, 0xff, 0xff, 0xff};
         GXColor local_7c = {0xff, 0xff, 0xff, 0xff};
-        if (param_6 != NULL) {
-            local_78 = *param_6;
+        if (i_envColor != NULL) {
+            local_78 = *i_envColor;
         }
-        if (param_5 != NULL) {
-            local_7c = *param_5;
+        if (i_prmColor != NULL) {
+            local_7c = *i_prmColor;
         }
-        dKy_ParticleColor_get_bg((cXyz*)param_4, (dKy_tevstr_c*)param_2, &local_70, &local_74,
+        dKy_ParticleColor_get_bg((cXyz*)i_pos, (dKy_tevstr_c*)i_tevstr, &local_70, &local_74,
                                 &local_78, &local_7c, fVar1);
         f32 var_f30 = g_env_light.bg_light_influence + (1.0f - g_env_light.bg_light_influence) * fVar1;
         local_70 = dKy_light_influence_col(&local_70, var_f30);
         local_74 = dKy_light_influence_col(&local_74, var_f30);
-        param_1->setGlobalEnvColor(local_70.r, local_70.g, local_70.b);
-        param_1->setGlobalPrmColor(local_74.r, local_74.g, local_74.b);
+        i_emitter->setGlobalEnvColor(local_70.r, local_70.g, local_70.b);
+        i_emitter->setGlobalPrmColor(local_74.r, local_74.g, local_74.b);
     }
 }
 
-u32 dPa_control_c::set(u32 param_0, u8 param_1, u16 param_2, cXyz const* pos,
-                       dKy_tevstr_c const* param_4, csXyz const* i_rotation, cXyz const* i_scale,
-                       u8 alpha, dPa_levelEcallBack* param_8, s8 param_9, _GXColor const* param_10,
-                       _GXColor const* param_11, cXyz const* param_12, f32 param_13) {
-    level_c::emitter_c* this_00 = field_0x210.get(param_0);
-    u8 uVar7 = getRM_ID(param_2);
-    JPAResourceManager* this_01 = mEmitterMng->getResourceManager(uVar7);
-    u32 uVar3 = this_01->getResUserWork(param_2);
-    if (this_00 != NULL) {
-        if (param_2 == this_00->getNameId()) {
-            this_00->onActive();
-            JPABaseEmitter* pJVar4 = this_00->getEmitter();
-            pJVar4->playCalcEmitter();
-            if (this_00->getCallback() == 0) {
-                pJVar4->setGlobalTranslation(pos->x, pos->y, pos->z);
+u32 dPa_control_c::set(u32 i_emitterID, u8 i_groupID, u16 i_resID, cXyz const* i_pos,
+                       dKy_tevstr_c const* i_tevstr, csXyz const* i_rotation, cXyz const* i_scale,
+                       u8 i_alpha, dPa_levelEcallBack* i_callback, s8 param_9, GXColor const* i_prmColor,
+                       GXColor const* i_envColor, cXyz const* i_particleScale, f32 i_ratio) {
+    level_c::emitter_c* emitter = mLevel.get(i_emitterID);
+    u8 rm_id = getRM_ID(i_resID);
+    JPAResourceManager* rm = mEmitterMng->getResourceManager(rm_id);
+    u32 userwork = rm->getResUserWork(i_resID);
+
+    if (emitter != NULL) {
+        if (i_resID == emitter->getNameId()) {
+            emitter->onActive();
+            JPABaseEmitter* base_emitter = emitter->getEmitter();
+            base_emitter->playCalcEmitter();
+
+            if (emitter->getCallback() == NULL) {
+                base_emitter->setGlobalTranslation(i_pos->x, i_pos->y, i_pos->z);
                 if (i_rotation != NULL) {
                     JGeometry::TVec3<s16> rot(i_rotation->x, i_rotation->y, i_rotation->z);
-                    pJVar4->setGlobalRotation(rot);
+                    base_emitter->setGlobalRotation(rot);
                 }
             }
-            if (pJVar4->checkStatus(JPAEmtrStts_StopEmit)) {
-                pJVar4->playCreateParticle();
+
+            if (base_emitter->checkStatus(JPAEmtrStts_StopEmit)) {
+                base_emitter->playCreateParticle();
             }
-            dPa_kankyocolor_set(param_13, pJVar4, param_4, uVar3, pos, param_10, param_11);
-            return this_00->getId();
+
+            dPa_kankyocolor_set(i_ratio, base_emitter, i_tevstr, userwork, i_pos, i_prmColor, i_envColor);
+            return emitter->getId();
         }
-        field_0x210.cutTable(this_00);
+    
+        mLevel.cutTable(emitter);
     }
-    if (param_8 != NULL) {
-        param_8->cleanup();
+
+    if (i_callback != NULL) {
+        i_callback->cleanup();
     }
-    JPABaseEmitter* pJVar5 = set(param_1, param_2, pos, param_4, i_rotation, i_scale, alpha,
-                             param_8, param_9, param_10, param_11, param_12, param_13);
-    if (pJVar5 == NULL) {
+
+    JPABaseEmitter* new_emitter = set(i_groupID, i_resID, i_pos, i_tevstr, i_rotation, i_scale, i_alpha,
+                                      i_callback, param_9, i_prmColor, i_envColor, i_particleScale, i_ratio);
+    if (new_emitter == NULL) {
         return 0;
     } 
     
-    return field_0x210.entry(param_2, pJVar5, param_8);
+    return mLevel.entry(i_resID, new_emitter, i_callback);
 }
 
-u32 dPa_control_c::setPoly(u32 param_0, u16 param_1, cBgS_PolyInfo& param_2,
-                               cXyz const* param_3, dKy_tevstr_c const* param_4,
-                               csXyz const* param_5, cXyz const* param_6, int param_7,
-                               dPa_levelEcallBack* param_8, s8 param_9, cXyz const* param_10) {
-    f32 local_8;
-    GXColor local_10;
-    GXColor local_c;
-    u8 local_4;
-    if (!getPolyColor(param_2, param_7, &local_10,
-                         &local_c, &local_4, (f32*)&local_8)) {
+u32 dPa_control_c::setPoly(u32 i_emitterID, u16 i_resID, cBgS_PolyInfo& i_polyinfo,
+                           cXyz const* i_pos, dKy_tevstr_c const* i_tevstr,
+                           csXyz const* i_rotation, cXyz const* i_scale, int param_7,
+                           dPa_levelEcallBack* i_callback, s8 param_9, cXyz const* i_particleScale) {
+    f32 ratio;
+    GXColor prmcolor;
+    GXColor envcolor;
+    u8 alpha;
+    if (!getPolyColor(i_polyinfo, param_7, &prmcolor,
+                      &envcolor, &alpha, &ratio))
+    {
         return 0;
     }
 
-    return setNormal(param_0, param_1, param_3, param_4, param_5, param_6,
-                    local_4, param_8, param_9, &local_10, &local_c, param_10, local_8);
+    return setNormal(i_emitterID, i_resID, i_pos, i_tevstr, i_rotation, i_scale,
+                     alpha, i_callback, param_9, &prmcolor, &envcolor, i_particleScale, ratio);
 }
 
-u32 dPa_control_c::setStopContinue(u32 param_0) {
-    level_c::emitter_c* emitter = field_0x210.get(param_0);
+u32 dPa_control_c::setStopContinue(u32 i_emitterID) {
+    level_c::emitter_c* emitter = mLevel.get(i_emitterID);
     if (emitter != NULL) {
         emitter->onActive();
         emitter->getEmitter()->stopCreateParticle();
         return emitter->getId();
     }
+
     return 0;
 }
 
-u32 dPa_control_c::setSimpleFoot(u32 param_0, u32* param_1, cBgS_PolyInfo& param_2,
-                                      cXyz const* param_3, dKy_tevstr_c const* param_4, int param_5,
-                                      csXyz const* param_6, cXyz const* param_7,
-                                      dPa_levelEcallBack* param_8, s8 param_9,
-                                      cXyz const* param_10) {
-    f32 local_44;
-    u8 local_50;
-    GXColor a_Stack_48;
-    GXColor a_Stack_4c;
-    if (getPolyColor(param_2, 0, &a_Stack_48, &a_Stack_4c, &local_50,
-                     &local_44) == 0)
+u32 dPa_control_c::setSimpleFoot(u32 i_emitterID, u32* i_emitterID2, cBgS_PolyInfo& i_polyinfo,
+                                 cXyz const* i_pos, dKy_tevstr_c const* i_tevstr, int param_5,
+                                 csXyz const* i_rotation, cXyz const* i_scale,
+                                 dPa_levelEcallBack* i_callback, s8 param_9,
+                                 cXyz const* i_particlescale) {
+    f32 ratio;
+    u8 alpha;
+    GXColor prmcolor;
+    GXColor envcolor;
+    if (getPolyColor(i_polyinfo, 0, &prmcolor, &envcolor, &alpha, &ratio) == 0)
     {
         return 0;
     }
 
-    u8 effType = dKy_pol_efftype_get(&param_2);
+    u8 effType = dKy_pol_efftype_get(&i_polyinfo);
     if (effType >= 6) {
         return 0;
     }
+
     static u16 effectIDTable[6][2] = {
-        {ID_ZI_J_DASHSMOKE_A, ID_ZI_J_DOWNSMOKE_A}, {ID_ZI_J_DASHKUSA_A, ID_ZI_J_DOWNKUSA_A}, {ID_ZI_J_DASHWTRA_A, ID_ZI_J_DOWNWTRA_A},
-        {dPa_RM(ID_ZI_S_DASHSAND_A), dPa_RM(ID_ZI_S_DOWNSAND_A)}, {dPa_RM(ID_ZI_S_DASHSNOW_A), dPa_RM(ID_ZI_S_DOWNSNOW_A)}, {dPa_RM(ID_ZI_S_DASHSMOKE_INWTR_A), dPa_RM(ID_ZI_S_DOWNSMOKE_INWTR_A)},
+        {ID_ZI_J_DASHSMOKE_A, ID_ZI_J_DOWNSMOKE_A},
+        {ID_ZI_J_DASHKUSA_A, ID_ZI_J_DOWNKUSA_A},
+        {ID_ZI_J_DASHWTRA_A, ID_ZI_J_DOWNWTRA_A},
+        {dPa_RM(ID_ZI_S_DASHSAND_A), dPa_RM(ID_ZI_S_DOWNSAND_A)},
+        {dPa_RM(ID_ZI_S_DASHSNOW_A), dPa_RM(ID_ZI_S_DOWNSNOW_A)},
+        {dPa_RM(ID_ZI_S_DASHSMOKE_INWTR_A), dPa_RM(ID_ZI_S_DOWNSMOKE_INWTR_A)},
     };
-    param_0 = setNormal(param_0, effectIDTable[effType][param_5],
-        param_3, param_4, param_6, param_7, local_50, param_8, param_9, &a_Stack_48,
-        &a_Stack_4c, param_10, local_44);
-    u8 effType2 = dKy_pol_efftype2_get(&param_2);
-    int polyAtt = dComIfG_Bgsp().GetPolyAtt0(param_2);
+
+    i_emitterID = setNormal(i_emitterID, effectIDTable[effType][param_5],
+        i_pos, i_tevstr, i_rotation, i_scale, alpha, i_callback, param_9, &prmcolor,
+        &envcolor, i_particlescale, ratio);
+
+    u8 effType2 = dKy_pol_efftype2_get(&i_polyinfo);
+    int polyAtt = dComIfG_Bgsp().GetPolyAtt0(i_polyinfo);
+
     if (effType2 < 6 && (polyAtt != 1 || polyAtt != 3)) {
-        getPolyColor(param_2, 1, &a_Stack_48, &a_Stack_4c,
-                        &local_50, &local_44);
-        *param_1 = setNormal(*param_1, effectIDTable[effType2][param_5],
-            param_3, param_4, param_6, param_7, local_50, param_8, param_9, &a_Stack_48,
-            &a_Stack_4c, param_10, local_44);
+        getPolyColor(i_polyinfo, 1, &prmcolor, &envcolor, &alpha, &ratio);
+        *i_emitterID2 = setNormal(*i_emitterID2, effectIDTable[effType2][param_5],
+            i_pos, i_tevstr, i_rotation, i_scale, alpha, i_callback, param_9, &prmcolor,
+            &envcolor, i_particlescale, ratio);
     }
-    return param_0;
+
+    return i_emitterID;
 }
 
-u16 dPa_control_c::setCommonPoly(u32* param_0, cBgS_PolyInfo* param_1, cXyz const* param_2,
-                                      cXyz const* param_3, dKy_tevstr_c const* param_4, u32 param_5,
-                                      u32 param_6, csXyz const* param_7, cXyz const* param_8,
-                                      s8 param_9) {
+u16 dPa_control_c::setCommonPoly(u32* i_emitterID, cBgS_PolyInfo* i_polyinfo, cXyz const* param_2,
+                                 cXyz const* param_3, dKy_tevstr_c const* i_tevstr, u32 param_5,
+                                 u32 param_6, csXyz const* i_rotation, cXyz const* i_scale,
+                                 s8 param_9) {
     static u16 ringID[6][4] = {
-        {ID_ZI_J_DOWNSMOKE_A, 0xFFFF, 0xFFFF, 0xFFFF}, {ID_ZI_J_DOWNKUSA_A, 0xFFFF, 0xFFFF, 0xFFFF},
-        {ID_ZI_J_DASHWTRA_A, ID_ZI_J_DASHWTRA_B, ID_ZI_J_DASHWTRA_C, 0xFFFF}, {dPa_RM(ID_ZI_S_DOWNSAND_A), 0xFFFF, 0xFFFF, 0xFFFF},
-        {dPa_RM(ID_ZI_S_DOWNSNOW_A), dPa_RM(ID_ZI_S_DOWNSNOW_B), 0xFFFF, 0xFFFF}, {dPa_RM(ID_ZI_S_DOWNSMOKE_INWTR_A), 0xFFFF, 0xFFFF, 0xFFFF},
-    };
-    static u16 normalID[6][4] = {
-        {ID_ZI_J_DASHSMOKE_A, 0xFFFF, 0xFFFF, 0xFFFF}, {ID_ZI_J_DASHKUSA_A, 0xFFFF, 0xFFFF, 0xFFFF},
-        {ID_ZI_J_DOWNWTRA_A, ID_ZI_J_DOWNWTRA_B, ID_ZI_J_DOWNWTRA_C, ID_ZI_J_DOWNWTRA_D}, {dPa_RM(ID_ZI_S_DASHSAND_A), 0xFFFF, 0xFFFF, 0xFFFF},
-        {dPa_RM(ID_ZI_S_DASHSNOW_A), dPa_RM(ID_ZI_S_DASHSNOW_B), 0xFFFF, 0xFFFF}, {dPa_RM(ID_ZI_S_DASHSMOKE_INWTR_A), 0xFFFF, 0xFFFF, 0xFFFF},
+        {ID_ZI_J_DOWNSMOKE_A, 0xFFFF, 0xFFFF, 0xFFFF},
+        {ID_ZI_J_DOWNKUSA_A, 0xFFFF, 0xFFFF, 0xFFFF},
+        {ID_ZI_J_DASHWTRA_A, ID_ZI_J_DASHWTRA_B, ID_ZI_J_DASHWTRA_C, 0xFFFF},
+        {dPa_RM(ID_ZI_S_DOWNSAND_A), 0xFFFF, 0xFFFF, 0xFFFF},
+        {dPa_RM(ID_ZI_S_DOWNSNOW_A), dPa_RM(ID_ZI_S_DOWNSNOW_B), 0xFFFF, 0xFFFF},
+        {dPa_RM(ID_ZI_S_DOWNSMOKE_INWTR_A), 0xFFFF, 0xFFFF, 0xFFFF},
     };
 
-    f32 local_30;
-    GXColor a_Stack_34;
-    GXColor a_Stack_38;
+    static u16 normalID[6][4] = {
+        {ID_ZI_J_DASHSMOKE_A, 0xFFFF, 0xFFFF, 0xFFFF},
+        {ID_ZI_J_DASHKUSA_A, 0xFFFF, 0xFFFF, 0xFFFF},
+        {ID_ZI_J_DOWNWTRA_A, ID_ZI_J_DOWNWTRA_B, ID_ZI_J_DOWNWTRA_C, ID_ZI_J_DOWNWTRA_D},
+        {dPa_RM(ID_ZI_S_DASHSAND_A), 0xFFFF, 0xFFFF, 0xFFFF},
+        {dPa_RM(ID_ZI_S_DASHSNOW_A), dPa_RM(ID_ZI_S_DASHSNOW_B), 0xFFFF, 0xFFFF},
+        {dPa_RM(ID_ZI_S_DASHSMOKE_INWTR_A), 0xFFFF, 0xFFFF, 0xFFFF},
+    };
+
+    f32 ratio;
+    GXColor prmcolor;
+    GXColor envcolor;
     int j;
     int i;
     u8 bVar3;
-    u16* puVar7;
-    const cXyz* local_40;
-    u32* ptr;
-    u16 uVar5 = 0;
-    u8 local_4c;
-    if (dComIfG_Bgsp().ChkPolySafe(*param_1) == 0) {
-        return uVar5;
+    u16* effList;
+    const cXyz* pos;
+    u32* emitterID_p;
+    u16 rt = 0;
+    u8 alpha;
+
+    if (dComIfG_Bgsp().ChkPolySafe(*i_polyinfo) == 0) {
+        return rt;
     }
 
-    int local_44 = dComIfG_Bgsp().GetPolyAtt0(*param_1);
+    int poly_att0 = dComIfG_Bgsp().GetPolyAtt0(*i_polyinfo);
     for (i = 0; i < 2; i++) {
-        if (getPolyColor(*param_1, i, &a_Stack_34, &a_Stack_38, &local_4c, &local_30) == 0) {
+        if (getPolyColor(*i_polyinfo, i, &prmcolor, &envcolor, &alpha, &ratio) == 0) {
             return 0xffff;
         }
+
         if ((param_6 & 0x80000000) != 0) {
-            if (i == 1 && dKy_camera_water_in_status_check() && (local_44 == 1 || local_44 == 3)) {
+            if (i == 1 && dKy_camera_water_in_status_check() && (poly_att0 == 1 || poly_att0 == 3)) {
                 bVar3 = 5;
             } else {
                 bVar3 = 6;
             }
         } else {
             if (i == 0) {
-                bVar3 = dKy_pol_efftype_get(param_1);
-            } else if (local_44 == 1 || local_44 == 3) {
+                bVar3 = dKy_pol_efftype_get(i_polyinfo);
+            } else if (poly_att0 == 1 || poly_att0 == 3) {
                 bVar3 = 6;
             } else {
-                bVar3 = dKy_pol_efftype2_get(param_1);
+                bVar3 = dKy_pol_efftype2_get(i_polyinfo);
             }
         }
 
         if (bVar3 >= 6 || (param_6 & (1 << bVar3)) != 0 ||
             (bVar3 == 2 && (param_6 & 0x10000) != 0 && i == 1))
         {
-            uVar5 |= (0xff << (i << 3));
+            rt |= (0xff << (i << 3));
         } else {
-            uVar5 |= (bVar3 << (i << 3));
+            rt |= (bVar3 << (i << 3));
             if (bVar3 == 2 && ((param_6 & 0x10000) != 0)) {
-                puVar7 = ringID[bVar3];
-                local_40 = param_2;
+                effList = ringID[bVar3];
+                pos = param_2;
             } else {
                 if ((param_5 & (1 << bVar3)) != 0) {
-                    puVar7 = ringID[bVar3];
-                    local_40 = param_3;
+                    effList = ringID[bVar3];
+                    pos = param_3;
                 } else {
-                    puVar7 = normalID[bVar3];
-                    local_40 = param_3;
+                    effList = normalID[bVar3];
+                    pos = param_3;
                 }
             }
-            ptr = param_0 + 4*i;
-            for (j = 0; j < 4; j++, ptr++, puVar7++) {
-                if (puVar7[0] == 0xffff) {
+
+            emitterID_p = i_emitterID + 4*i;
+            for (j = 0; j < 4; j++, emitterID_p++, effList++) {
+                if (*effList == 0xffff) {
                     break;
                 }
-                ptr[0] = setNormal(ptr[0], puVar7[0], local_40, param_4, param_7, param_8,
-                                  local_4c, NULL, param_9, &a_Stack_34, &a_Stack_38, NULL, local_30);
-                dComIfGp_particle_levelEmitterOnEventMove(ptr[0]);
+                *emitterID_p = setNormal(*emitterID_p, *effList, pos, i_tevstr, i_rotation, i_scale,
+                                 alpha, NULL, param_9, &prmcolor, &envcolor, NULL, ratio);
+                dComIfGp_particle_levelEmitterOnEventMove(*emitterID_p);
             }
         }
     }
 
-    return uVar5;
+    return rt;
 }
 
-void dPa_wbPcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
+void dPa_wbPcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
     UNUSED(i_emitter);
-    JGeometry::TVec3<f32> local_18;
-    param_1->getGlobalPosition(&local_18);
-    cXyz cStack_24(local_18.x, local_18.y, local_18.z);
-    if (fopAcM_wt_c::waterCheck(&cStack_24) && cStack_24.y > fopAcM_wt_c::getWaterY()) {
-        param_1->setInvisibleParticleFlag();
-        param_1->setDeleteParticleFlag();
+    JGeometry::TVec3<f32> pos;
+    i_particle->getGlobalPosition(&pos);
+
+    cXyz wtchk_pos(pos.x, pos.y, pos.z);
+    if (fopAcM_wt_c::waterCheck(&wtchk_pos) && wtchk_pos.y > fopAcM_wt_c::getWaterY()) {
+        i_particle->setInvisibleParticleFlag();
+        i_particle->setDeleteParticleFlag();
     }
 }
 
-void dPa_fsenthPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    UNUSED(param_1);
+void dPa_fsenthPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
+    UNUSED(i_particle);
     dScnKy_env_light_c* envLight = dKy_getEnvlight();
-    if (envLight->now_senses_effect == 1 && envLight->senses_effect_strength > 0.0f) {
+    if (envLight->now_senses_effect == TRUE && envLight->senses_effect_strength > 0.0f) {
         i_emitter->setGlobalAlpha(255.0f * envLight->senses_effect_strength);
         i_emitter->playDrawParticle();
     } else {
@@ -1927,54 +2008,51 @@ void dPa_fsenthPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* pa
     }
 }
 
-void dPa_fsenthPcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    /* empty function */
-}
+void dPa_fsenthPcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {}
 
-void dPa_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    /* empty function */
-}
+void dPa_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {}
 
-void dPa_gen_b_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    /* empty function */
-}
+void dPa_gen_b_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {}
 
-void dPa_gen_d_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    /* empty function */
-}
+void dPa_gen_d_light8PcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {}
 
-void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2) {
+void dPa_light8PcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
     Mtx local_60;
-    Mtx auStack_90;
+    Mtx rot_mtx;
     Mtx auStack_c0;
     Mtx auStack_f0;
-    JGeometry::TVec3<f32> local_100;
+    JGeometry::TVec3<f32> global_pos;
     JGeometry::TVec3<f32> local_10c;
     JGeometry::TVec3<f32> local_118;
     JGeometry::TVec3<f32> local_124;
-    JGeometry::TVec3<f32> local_130;
-    u8 globalAlpha = param_1->getGlobalAlpha();
+    JGeometry::TVec3<f32> global_scale;
+
+    u8 globalAlpha = i_emitter->getGlobalAlpha();
     JGeometry::TVec3<f32> local_13c;
     JGeometry::TVec3<f32> local_148;
     JGeometry::TVec3<f32> local_154;
     JGeometry::TVec3<f32> local_160;
     JGeometry::TVec3<f32> local_16c;
-    dPa_setWindPower(param_2);
+
+    dPa_setWindPower(i_particle);
     MTXIdentity(local_60);
-    MTXIdentity(auStack_90);
-    param_2->getBaseAxis(&local_10c);
-    param_2->getLocalPosition(&local_118);
+    MTXIdentity(rot_mtx);
+    i_particle->getBaseAxis(&local_10c);
+    i_particle->getLocalPosition(&local_118);
+
     if (local_118.isZero()) {
         local_118.set(0.0f, 1.0f, 0.0f);
     } else {
         local_118.normalize();
     }
+
     local_124.cross(local_10c, local_118);
     if (local_124.isZero()) {
         local_124.set(0.0f, 0.0f, 1.0f);
     } else {
         local_124.normalize();
     }
+
     local_10c.cross(local_118, local_124);
     local_10c.normalize();
     local_60[0][0] = local_10c.x;
@@ -1986,28 +2064,33 @@ void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2
     local_60[2][0] = local_10c.z;
     local_60[2][1] = local_118.z;
     local_60[2][2] = local_124.z;
-    f32 fVar3 = (-90.0f / 16384.0f) * param_2->getRotateAngle();
+
+    f32 fVar3 = (-90.0f / 16384.0f) * i_particle->getRotateAngle();
     if (fVar3) {
-        Vec local_178 = {1.0f, 1.0f, 1.0f};
-        MTXRotAxisRad(auStack_90, &local_178, (M_PI / 180.0f) * fVar3);
-        MTXConcat(local_60, auStack_90, local_60);
+        Vec rot_axis = {1.0f, 1.0f, 1.0f};
+        MTXRotAxisRad(rot_mtx, &rot_axis, (M_PI / 180.0f) * fVar3);
+        MTXConcat(local_60, rot_mtx, local_60);
     }
-    param_2->getGlobalPosition(&local_100);
-    local_60[0][3] = local_100.x;
-    local_60[1][3] = local_100.y;
-    local_60[2][3] = local_100.z;
-    param_1->getGlobalParticleScale(local_130);
-    local_130.x *= param_2->getParticleScaleX();
-    local_130.y *= param_2->getParticleScaleY();
-    local_130.x *= param_2->getWidth(param_1);
-    local_130.y *= param_2->getHeight(param_1);
-    local_130.x *= 10.0f;
-    local_130.y *= 10.0f;
-    local_130.z = 0.0f;
-    MTXScale(auStack_f0, local_130.x, local_130.y, local_130.z);
+
+    i_particle->getGlobalPosition(&global_pos);
+
+    local_60[0][3] = global_pos.x;
+    local_60[1][3] = global_pos.y;
+    local_60[2][3] = global_pos.z;
+    i_emitter->getGlobalParticleScale(global_scale);
+
+    global_scale.x *= i_particle->getParticleScaleX();
+    global_scale.y *= i_particle->getParticleScaleY();
+    global_scale.x *= i_particle->getWidth(i_emitter);
+    global_scale.y *= i_particle->getHeight(i_emitter);
+    global_scale.x *= 10.0f;
+    global_scale.y *= 10.0f;
+    global_scale.z = 0.0f;
+    MTXScale(auStack_f0, global_scale.x, global_scale.y, global_scale.z);
     MTXConcat(local_60, auStack_f0, local_60);
     MTXConcat(j3dSys.getViewMtx(), local_60, auStack_c0);
     GXLoadPosMtxImm(auStack_c0, 0);
+
     JGeometry::TVec3<f32> local_184;
     JGeometry::TVec3<f32> local_190;
     JGeometry::TVec3<f32> local_19c;
@@ -2016,6 +2099,7 @@ void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2
     local_190.set(1.0f, 0.0f, 0.0f);
     local_19c.set(-1.0f, 0.0f, 0.0f);
     local_1a8.set(-1.0f, 2.0f, 0.0f);
+
     local_13c.x = 0.0f;
     local_13c.y = 1.0f;
     local_13c.z = 0.0f;
@@ -2031,11 +2115,13 @@ void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2
     local_16c.x = 0.0f;
     local_16c.y = 1.0f;
     local_16c.z = 0.0f;
+
     local_13c.normalize();
     local_148.normalize();
     local_154.normalize();
     local_160.normalize();
     local_16c.normalize();
+
     GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 6);
     GXPosition3f32(0.0f, 1.0f, 0.0f);
     GXNormal3f32(local_13c.x, local_13c.y, local_13c.z);
@@ -2062,29 +2148,34 @@ void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2
     GXColor4u8(0xff, 0xff, 0xff, globalAlpha);
     GXTexCoord2f32(1.0f, 0.0f);
     GXEnd();
-    param_2->setInvisibleParticleFlag();
+
+    i_particle->setInvisibleParticleFlag();
 }
 
-void dPa_gen_b_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2) {
+void dPa_gen_b_light8PcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
     Mtx local_80;
     JGeometry::TVec3<f32> local_8c;
     JGeometry::TVec3<f32> aTStack_98;
     JGeometry::TVec3<f32> aTStack_a4;
     JGeometry::TVec3<f32> aTStack_b0;
     JGeometry::TVec3<f32> local_bc;
-    u8 uVar7 = param_1->getGlobalAlpha();
+
+    u8 uVar7 = i_emitter->getGlobalAlpha();
     JGeometry::TVec3<f32> local_c8;
     JGeometry::TVec3<f32> local_d4;
     JGeometry::TVec3<f32> local_e0;
     JGeometry::TVec3<f32> local_ec;
     JGeometry::TVec3<f32> local_f8;
-    param_2->getGlobalPosition(&local_8c);
+
+    i_particle->getGlobalPosition(&local_8c);
     MTXMultVec(j3dSys.getViewMtx(), &local_8c, &local_8c);
-    f32 dVar9 = JMASSin(param_2->getRotateAngle());
-    f32 dVar10 = JMASCos(param_2->getRotateAngle());
-    param_1->getGlobalParticleScale(&local_bc);
-    f32 var_f29 = local_bc.x * param_2->getWidth(param_1);
-    f32 var_f28 = local_bc.y * param_2->getHeight(param_1);
+
+    f32 dVar9 = JMASSin(i_particle->getRotateAngle());
+    f32 dVar10 = JMASCos(i_particle->getRotateAngle());
+    i_emitter->getGlobalParticleScale(&local_bc);
+
+    f32 var_f29 = local_bc.x * i_particle->getWidth(i_emitter);
+    f32 var_f28 = local_bc.y * i_particle->getHeight(i_emitter);
     local_80[0][0] = dVar10 * var_f29;
     local_80[0][1] = -dVar9 * var_f28;
     local_80[0][3] = local_8c.x;
@@ -2094,12 +2185,15 @@ void dPa_gen_b_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     local_80[2][2] = 1.0f;
     local_80[2][3] = local_8c.z;
     local_80[0][2] = local_80[1][2] = local_80[2][0] = local_80[2][1] = 0.0f;
+
     GXLoadPosMtxImm(local_80, 0);
     GXLoadNrmMtxImm(local_80, 0);
+
     JGeometry::TVec3<f32> local_104;
     JGeometry::TVec3<f32> local_110;
     JGeometry::TVec3<f32> local_11c;
     JGeometry::TVec3<f32> local_128;
+
     local_104.set(12.5f, 12.5f, 0.0f);
     local_110.set(12.5f, -12.5f, 0.0f);
     local_11c.set(-12.5f, -12.5f, 0.0f);
@@ -2119,11 +2213,13 @@ void dPa_gen_b_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     local_f8.x = -1.0f;
     local_f8.y = 1.0f;
     local_f8.z = 0.0f;
+
     local_c8.normalize();
     local_d4.normalize();
     local_e0.normalize();
     local_ec.normalize();
     local_f8.normalize();
+
     GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 6);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXNormal3f32(local_c8.x, local_c8.y, local_c8.z);
@@ -2150,10 +2246,11 @@ void dPa_gen_b_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     GXColor4u8(0xff, 0xff, 0xff, uVar7);
     GXTexCoord2f32(1.0f, 0.0f);
     GXEnd();
-    param_2->setInvisibleParticleFlag();
+
+    i_particle->setInvisibleParticleFlag();
 }
 
-void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2) {
+void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
     Mtx local_60;
     Mtx auStack_90;
     Mtx auStack_c0;
@@ -2163,27 +2260,33 @@ void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     JGeometry::TVec3<f32> local_118;
     JGeometry::TVec3<f32> local_124;
     JGeometry::TVec3<f32> local_130;
-    u8 uVar6 = param_1->getGlobalAlpha();
+
+    u8 uVar6 = i_emitter->getGlobalAlpha();
     JGeometry::TVec3<f32> local_13c;
     JGeometry::TVec3<f32> local_148;
     JGeometry::TVec3<f32> local_154;
     JGeometry::TVec3<f32> local_160;
     JGeometry::TVec3<f32> local_16c;
+
     MTXIdentity(local_60);
     MTXIdentity(auStack_90);
-    param_2->getBaseAxis(local_10c);
-    param_2->getLocalPosition(&local_118);
+    i_particle->getBaseAxis(local_10c);
+    i_particle->getLocalPosition(&local_118);
+
     if (local_118.isZero()) {
         local_118.set(0.0f, 1.0f, 0.0f);
     } else {
         local_118.normalize();
     }
+
     local_124.cross(local_10c, local_118);
+
     if (local_124.isZero()) {
         local_124.set(0.0f, 0.0f, 1.0f);
     } else {
         local_124.normalize();
     }
+
     local_10c.cross(local_118, local_124);
     local_10c.normalize();
     local_60[0][0] = local_10c.x;
@@ -2195,25 +2298,30 @@ void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     local_60[2][0] = local_10c.z;
     local_60[2][1] = local_118.z;
     local_60[2][2] = local_124.z;
-    f32 fVar3 = (-90.0f / 16384.0f) * param_2->getRotateAngle();
+
+    f32 fVar3 = (-90.0f / 16384.0f) * i_particle->getRotateAngle();
     if (fVar3) {
-        Vec local_178 = {1.0f, 1.0f, 1.0f};
-        MTXRotAxisRad(auStack_90, &local_178, (M_PI / 180.0f) * fVar3);
+        Vec rot_axis = {1.0f, 1.0f, 1.0f};
+        MTXRotAxisRad(auStack_90, &rot_axis, (M_PI / 180.0f) * fVar3);
         MTXConcat(local_60, auStack_90, local_60);
     }
-    param_2->getGlobalPosition(&local_100);
+
+    i_particle->getGlobalPosition(&local_100);
     local_60[0][3] = local_100.x;
     local_60[1][3] = local_100.y;
     local_60[2][3] = local_100.z;
-    param_1->getGlobalParticleScale(local_130);
-    local_130.x *= param_2->getWidth(param_1);
-    local_130.y *= param_2->getHeight(param_1);
+
+    i_emitter->getGlobalParticleScale(local_130);
+    local_130.x *= i_particle->getWidth(i_emitter);
+    local_130.y *= i_particle->getHeight(i_emitter);
     local_130.z = 0.0f;
     MTXScale(auStack_f0, local_130.x, local_130.y, local_130.z);
     MTXConcat(local_60, auStack_f0, local_60);
     MTXConcat(j3dSys.getViewMtx(), local_60, auStack_c0);
+
     GXLoadPosMtxImm(auStack_c0, 0);
     GXLoadNrmMtxImm(auStack_c0, 0);
+
     JGeometry::TVec3<f32> local_184;
     JGeometry::TVec3<f32> local_190;
     JGeometry::TVec3<f32> local_19c;
@@ -2237,11 +2345,13 @@ void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     local_16c.x = -1.0f;
     local_16c.y = 1.0f;
     local_16c.z = 0.0f;
+
     local_13c.normalize();
     local_148.normalize();
     local_154.normalize();
     local_160.normalize();
     local_16c.normalize();
+
     GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 6);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXNormal3f32(local_13c.x, local_13c.y, local_13c.z);
@@ -2268,7 +2378,8 @@ void dPa_gen_d_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* p
     GXColor4u8(0xff, 0xff, 0xff, uVar6);
     GXTexCoord2f32(1.0f, 0.0f);
     GXEnd();
-    param_2->setInvisibleParticleFlag();
+
+    i_particle->setInvisibleParticleFlag();
 }
 
 void dPa_hermiteEcallBack_c::setOldPosP(cXyz const* param_0, cXyz const* param_1) {
@@ -2276,20 +2387,23 @@ void dPa_hermiteEcallBack_c::setOldPosP(cXyz const* param_0, cXyz const* param_1
     field_0x14 = param_1;
 }
 
-void dPa_hermiteEcallBack_c::executeAfter(JPABaseEmitter* param_1) {
+void dPa_hermiteEcallBack_c::executeAfter(JPABaseEmitter* i_emitter) {
     JGeometry::TVec3<f32> aTStack_68;
     JGeometry::TVec3<f32> local_74(field_0x10->x, field_0x10->y, field_0x10->z);
     JGeometry::TVec3<f32> local_80(field_0xc->x, field_0xc->y, field_0xc->z);
     JGeometry::TVec3<f32> local_8c;
     JGeometry::TVec3<f32> local_98;
-    param_1->setGlobalTranslation(local_80);
-    if (param_1->checkStatus(2) == 0) {
+
+    i_emitter->setGlobalTranslation(local_80);
+
+    if (i_emitter->checkStatus(2) == 0) {
         local_98.x = 0.5f * (local_80.x - local_74.x);
         local_98.y = 0.5f * (local_80.y - local_74.y);
         local_98.z = 0.5f * (local_80.z - local_74.z);
         local_8c.x = 0.5f * (local_74.x - field_0x14->x);
         local_8c.y = 0.5f * (local_74.y - field_0x14->y);
         local_8c.z = 0.5f * (local_74.z - field_0x14->z);
+
         f32 fVar2 = field_0xc->abs(*field_0x10);
         f32 fVar1 = (0.1f * fVar2) * mRate;
         if (mMaxCnt != 0) {
@@ -2297,12 +2411,13 @@ void dPa_hermiteEcallBack_c::executeAfter(JPABaseEmitter* param_1) {
                 fVar1 = mMaxCnt;
             }
         }
+    
         if (fVar1 > 1.0f) {
             f32 dVar9 = 1.0f / fVar1;
             f32 dVar8 = dVar9;
             for (dVar8 = dVar9; dVar8 < 1.0f; dVar8 += dVar9) {
                 aTStack_68.cubic(local_74, local_8c, local_98, local_80, dVar8);
-                JPABaseParticle* particle = param_1->createParticle();
+                JPABaseParticle* particle = i_emitter->createParticle();
                 if (particle != NULL) {
                     particle->setOffsetPosition(aTStack_68);
                 }
@@ -2312,20 +2427,20 @@ void dPa_hermiteEcallBack_c::executeAfter(JPABaseEmitter* param_1) {
 }
 
 void dPa_hermiteEcallBack_c::setup(JPABaseEmitter* i_emitter, cXyz const* param_1,
-                                       csXyz const* param_2, s8 param_3) {
+                                   csXyz const* param_2, s8 param_3) {
     field_0xc = param_1;
     mRate = 1.0f;
     mMaxCnt = 0;
 }
 
-void dPa_particleTracePcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    if (param_1->getAge() > 0) {
+void dPa_particleTracePcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* i_particle) {
+    if (i_particle->getAge() > 0) {
         Vec* vec = (Vec*)i_emitter->getUserWork();
         JGeometry::TVec3<f32> local_24;
-        param_1->getOffsetPosition(&local_24);
+        i_particle->getOffsetPosition(&local_24);
         local_24.x += vec->x;
         local_24.y += vec->y;
         local_24.z += vec->z;
-        param_1->setOffsetPosition(local_24);
+        i_particle->setOffsetPosition(local_24);
     }
 }

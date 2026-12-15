@@ -388,6 +388,18 @@ void dKyr_sun_move() {
             (f32)sun_color2[2].b + parcent * ((f32)sun_color2[1].b - (f32)sun_color2[2].b);
     }
 
+    #if DEBUG
+    if (g_kankyoHIO.navy.sun_adjust_ON) {
+        sun_packet->mColor.r = (u8)g_kankyoHIO.navy.sun_col.r;
+        sun_packet->mColor.g = (u8)g_kankyoHIO.navy.sun_col.g;
+        sun_packet->mColor.b = (u8)g_kankyoHIO.navy.sun_col.b;
+
+        sun_packet->field_0x74.r = (u8)g_kankyoHIO.navy.sun_col2.r;
+        sun_packet->field_0x74.g = (u8)g_kankyoHIO.navy.sun_col2.g;
+        sun_packet->field_0x74.b = (u8)g_kankyoHIO.navy.sun_col2.b;
+    }
+    #endif
+
     if (dKyr_moon_arrival_check()) {
         f32 alpha = (sun_packet->mPos[0].y - camera_p2->view.lookat.eye.y) / -8000.0f;
         alpha *= alpha;
@@ -1758,6 +1770,15 @@ void cloud_shadow_move() {
                 alpha_max = 0.38f * dKyw_get_wind_pow();
             } else if (g_env_light.mMoyaMode == 50) {
                 alpha_max = 0.25f * (envlight->senses_effect_strength * envlight->senses_effect_strength * envlight->senses_effect_strength);
+
+                #if DEBUG
+                if (g_kankyoHIO.navy.smell_adjust_ON) {
+                    alpha_max = g_kankyoHIO.navy.smell_alpha * (envlight->senses_effect_strength * envlight->senses_effect_strength * envlight->senses_effect_strength);
+                } else {
+                    g_kankyoHIO.navy.smell_alpha = 0.25f;
+                }
+                #endif
+
                 packet->mCloudEff[i].mAlpha = alpha_max * alpha_target;
             } else if (g_env_light.mMoyaMode == 5) {
                 alpha_max = 0.09f;
@@ -2557,6 +2578,17 @@ void dKyr_drawSun(Mtx drawMtx, cXyz* ppos, GXColor& unused, u8** tex) {
                 }
 
                 color_reg0.a = 255.0f * sun_packet->mMoonAlpha;
+
+                #if DEBUG
+                if (g_kankyoHIO.navy.rainbow_adjust_ON) {
+                    color_reg0.r = (u8)g_kankyoHIO.navy.moon_col.r;
+                    color_reg0.g = (u8)g_kankyoHIO.navy.moon_col.g;
+                    color_reg0.b = (u8)g_kankyoHIO.navy.moon_col.b;
+                    color_reg0.a = sun_packet->mMoonAlpha * g_kankyoHIO.navy.moon_col.a;
+                    size = g_kankyoHIO.navy.moon_scale;
+                }
+                #endif
+
                 GXSetTevColor(GX_TEVREG0, color_reg0);
 
                 for (int i = 0; i < 2; i++) {
@@ -4196,6 +4228,12 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
                 star_pos.y = hokuto_position[i].y;
                 star_pos.z = hokuto_position[i].z;
 
+                #if DEBUG
+                if (g_kankyoHIO.navy.constellation_maker_ON && i < 10) {
+                    star_pos = g_kankyoHIO.navy.constellation_maker_pos[i];
+                }
+                #endif
+
                 if (i <= 4) {
                     var_f31 = 540.0f + star_packet->mEffect[0].field_0x28;
                 } else {
@@ -4338,6 +4376,10 @@ void drawCloudShadow(Mtx drawMtx, u8** tex) {
         if (g_env_light.mMoyaMode < 50) {
             dKy_ParticleColor_get_bg(&camera->view.lookat.eye, NULL, &sp48, &sp44, &sp40, &sp3C, 0.0f);
             f32 temp_f30 = 0.4f;
+
+            #if DEBUG
+            color_reg0 = g_kankyoHIO.navy.moya_col;
+            #endif
             
             color_reg0.r = (sp38.r * temp_f30) + (sp44.r * (1.0f - temp_f30));
             color_reg0.g = (sp38.g * temp_f30) + (sp44.g * (1.0f - temp_f30));
@@ -4391,6 +4433,18 @@ void drawCloudShadow(Mtx drawMtx, u8** tex) {
             color_reg1.g = 0x32;
             color_reg1.b = 0;
             color_reg1.a = 0xFF;
+
+            #if DEBUG
+            if (g_kankyoHIO.navy.smell_adjust_ON) {
+                color_reg0.r = (u8)g_kankyoHIO.navy.smell_col.r;
+                color_reg0.g = (u8)g_kankyoHIO.navy.smell_col.g;
+                color_reg0.b = (u8)g_kankyoHIO.navy.smell_col.b;
+
+                color_reg1.r = (u8)g_kankyoHIO.navy.smell_col2.r;
+                color_reg1.g = (u8)g_kankyoHIO.navy.smell_col2.g;
+                color_reg1.b = (u8)g_kankyoHIO.navy.smell_col2.b;
+            }
+            #endif
 
             dKyr_set_btitex_common(&texobj, (ResTIMG*)tex[0], GX_TEXMAP1);
 
@@ -5020,6 +5074,21 @@ void dKyr_thunder_move() {
         effect->field_0x14 = cM_rndFX(10000.0f);
         effect->field_0x18 = cM_rndFX(10000.0f);
 
+        #if DEBUG
+        if (g_kankyoHIO.navy.lightning_debug_mode) {
+            effect->mLightInfluence.mPosition = camera->view.lookat.eye;
+            effect->mLightInfluence.mColor.r = 0;
+            effect->mLightInfluence.mColor.g = 0;
+            effect->mLightInfluence.mColor.b = 0;
+            effect->mLightInfluence.mPow = 90000.0f;
+            effect->mLightInfluence.mFluctuation = 150.0f;
+            dKy_plight_priority_set(&effect->mLightInfluence);
+            fopKyM_create(fpcNm_KY_THUNDER_e, 0xFFFFFFFF, NULL, NULL, NULL);
+            effect->mState++;
+            break;
+        }
+        #endif
+
         if (dDemo_c::getMode() != 0) {
             u8 sp8 = 0;
             u32 demo_frame = dDemo_c::getFrame();
@@ -5107,10 +5176,22 @@ void dKyr_thunder_move() {
     }
 
     if (effect->mState != 0) {
+        #if DEBUG
+        s16 col_r = g_kankyoHIO.navy.thunder_col.r;
+        s16 col_g = g_kankyoHIO.navy.thunder_col.g;
+        s16 col_b = g_kankyoHIO.navy.thunder_col.b;
+        #endif
+
         if (effect->mState < 10) {
             dKyr_get_vectle_calc(&camera->view.lookat.eye, &camera->view.lookat.center, &sp28);
             effect->mLightInfluence.mPosition.x = camera->view.lookat.eye.x - (sp28.x * effect->field_0x14);
+
+            #if DEBUG
+            effect->mLightInfluence.mPosition.y = camera->view.lookat.eye.y + g_kankyoHIO.navy.thunder_height;
+            #else
             effect->mLightInfluence.mPosition.y = camera->view.lookat.eye.y + 2000.0f;
+            #endif
+
             effect->mLightInfluence.mPosition.z = camera->view.lookat.eye.z - (sp28.z * effect->field_0x18);
 
             if (sp10 == 2) {
@@ -5119,9 +5200,15 @@ void dKyr_thunder_move() {
                 effect->mLightInfluence.mPosition.z = 1385.0f;
             }
 
+            #if DEBUG
+            effect->mLightInfluence.mColor.r = (u8)(effect->mFlashTimer * col_r);
+            effect->mLightInfluence.mColor.g = (u8)(effect->mFlashTimer * col_g);
+            effect->mLightInfluence.mColor.b = (u8)(effect->mFlashTimer * col_b);
+            #else
             effect->mLightInfluence.mColor.r = (u8)(effect->mFlashTimer * 75.0f);
             effect->mLightInfluence.mColor.g = (u8)(effect->mFlashTimer * 130.0f);
             effect->mLightInfluence.mColor.b = (u8)(effect->mFlashTimer * 150.0f);
+            #endif
 
             if (g_env_light.field_0x12d6 == 0) {
                 if (sp10 == 0) {
@@ -5137,7 +5224,12 @@ void dKyr_thunder_move() {
                     } else {
                         temp_f31 = 1.0f;
                     }
+
+                    #if DEBUG
+                    temp_f31 = g_kankyoHIO.navy.thunder_blacken_rate;
+                    #else
                     temp_f31 = 0.75f;
+                    #endif
 
                     f32 temp_f29 = 0.25f * (1.0f - temp_f31);
                     f32 temp_f30 = effect->mFlashTimer * effect->mFlashTimer * effect->mFlashTimer;
@@ -5184,7 +5276,10 @@ void dKyr_thunder_move() {
 
 void dKyr_shstar_init() {}
 
-void dKyr_shstar_move() {}
+void dKyr_shstar_move() {
+    dScnKy_env_light_c* kankyo = dKy_getEnvlight();
+    u8* unk_r30 = kankyo->field_0xf18;
+}
 
 void dKyr_odour_init() {
     dScnKy_env_light_c* envlight = dKy_getEnvlight();
@@ -5370,6 +5465,18 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
         break;
     }
 
+    #if DEBUG
+    if (g_kankyoHIO.navy.smell_adjust_ON) {
+        color_reg0.r = (u8)g_kankyoHIO.navy.smell_col.r;
+        color_reg0.g = (u8)g_kankyoHIO.navy.smell_col.g;
+        color_reg0.b = (u8)g_kankyoHIO.navy.smell_col.b;
+
+        color_reg1.r = (u8)g_kankyoHIO.navy.smell_col2.r;
+        color_reg1.g = (u8)g_kankyoHIO.navy.smell_col2.g;
+        color_reg1.b = (u8)g_kankyoHIO.navy.smell_col2.b;
+    }
+    #endif
+
     GXTexObj texobj, fb_texobj;
     dKyr_set_btitex_common(&texobj, (ResTIMG*)tex[0], GX_TEXMAP1);
 
@@ -5454,6 +5561,13 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
             if (effect->mStatus != 0) {
                 if (!(temp_f29 <= 0.000001f)) {
                     color_reg0.a = 255.0f * temp_f29;
+
+                    #if DEBUG
+                    if (g_kankyoHIO.navy.smell_adjust_ON) {
+                        color_reg0.a = temp_f29 * (g_kankyoHIO.navy.smell_alpha * 255.0f);
+                    }
+                    #endif
+
                     GXSetTevColor(GX_TEVREG0, color_reg0);
 
                     sp70 = sp4C;
@@ -5697,6 +5811,12 @@ void dKyr_mud_draw(Mtx drawMtx, u8** tex) {
         if (g_env_light.field_0x1300 != -1) {
             spC = g_env_light.field_0x1300;
         }
+
+        #if DEBUG
+        if (g_kankyoHIO.navy.water_mud_adjust_ON) {
+            spC = g_kankyoHIO.navy.field_0x2ea;
+        }
+        #endif
     
         sp50.r = 1.3f * g_env_light.bg_amb_col[1].r;
         sp50.g = 1.3f * g_env_light.bg_amb_col[1].g;
@@ -5729,6 +5849,22 @@ void dKyr_mud_draw(Mtx drawMtx, u8** tex) {
         color_reg1.g = 0.5f * g_env_light.bg_amb_col[1].g;
         color_reg1.b = 0.5f * g_env_light.bg_amb_col[1].b;
         color_reg1.a = 0xFF;
+
+        #if DEBUG
+        if (g_kankyoHIO.navy.light_adjust_ON) {
+            color_reg0.r = g_kankyoHIO.navy.mist_twilight_c2_col.r;
+            color_reg0.g = g_kankyoHIO.navy.mist_twilight_c2_col.g;
+            color_reg0.b = g_kankyoHIO.navy.mist_twilight_c2_col.b;
+            color_reg0.a = g_kankyoHIO.navy.mist_twilight_c2_col.a;
+
+            var_f31 = g_kankyoHIO.navy.mist_twilight_c2_col.a;
+
+            color_reg1.r = g_kankyoHIO.navy.field_0x264.r;
+            color_reg1.g = g_kankyoHIO.navy.field_0x264.g;
+            color_reg1.b = g_kankyoHIO.navy.field_0x264.b;
+            color_reg1.a = g_kankyoHIO.navy.field_0x264.a;
+        }
+        #endif
 
         if (strcmp(dComIfGp_getStartStageName(), "D_MN05A") == 0) {
             f32 temp_f29 = 1.0f - mud_packet->field_0x1c3c;
@@ -6017,6 +6153,12 @@ static void dKyr_evil_draw2(Mtx drawMtx, u8** tex) {
                     if (!(sp40 <= 0.000001f)) {
                         color_reg0.a = 255.0f * sp40;
 
+                        #if DEBUG
+                        if (g_kankyoHIO.navy.smell_adjust_ON) {
+                            color_reg0.a = sp40 * (255.0f * g_kankyoHIO.navy.smell_alpha);
+                        }
+                        #endif
+
                         if (daPy_py_c::checkNowWolfPowerUp()) {
                             color_reg0.r = 80.0f * temp_f30;
                             color_reg0.g = 0;
@@ -6272,6 +6414,12 @@ void dKyr_evil_draw(Mtx drawMtx, u8** tex) {
 
                             color_reg0.a = 255.0f * sp48;
                         }
+
+                        #if DEBUG
+                        if (g_kankyoHIO.navy.smell_adjust_ON) {
+                            color_reg0.a = sp54 * (255.0f * g_kankyoHIO.navy.smell_alpha);
+                        }
+                        #endif
 
                         f32 sp2C = (f32)i / (f32)g_env_light.field_0x1054;
                         sp2C = (i & 15) / 15.0f;

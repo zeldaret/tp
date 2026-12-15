@@ -117,6 +117,13 @@ dOvlpFd3_c::dOvlpFd3_c() {
 
     mTimer = 2;
     field_0x11f = dComIfGp_getNextStageWipeSpeed();
+
+    #if DEBUG
+    if (g_kankyoHIO.navy.fade_test_speed != 0) {
+        field_0x11f = g_kankyoHIO.navy.fade_test_speed;
+    }
+    #endif
+
     if (field_0x11f == 0) {
         field_0x11f = 1;
     }

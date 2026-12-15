@@ -78,12 +78,12 @@ static fopMsg_prm_timer* createTimerAppend(int i_mode, u32 i_limitMs, u8 i_type,
     appen->field_0x18 = param_8;
     appen->timer_mode = i_mode;
     appen->limit_ms = i_limitMs;
-    appen->type = i_type;
-    appen->field_0x25 = param_3;
-    appen->field_0x28 = param_4;
-    appen->field_0x2c = param_5;
-    appen->field_0x30 = param_6;
-    appen->field_0x34 = param_7;
+    appen->show_type = i_type;
+    appen->icon_type = param_3;
+    appen->timer_pos_x = param_4;
+    appen->timer_pos_y = param_5;
+    appen->rupee_pos_x = param_6;
+    appen->rupee_pos_y = param_7;
     return appen;
 }
 

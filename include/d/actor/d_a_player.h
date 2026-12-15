@@ -877,6 +877,7 @@ public:
     /* vt 0X2A8 */ virtual BOOL checkCutJumpMode() const { return FALSE; }
 
     f32 getSpeedF() const { return speedF; }
+    f32 getYPos() const { return current.pos.y; }
 
     bool getSumouCameraMode() const {
         bool sumouCameraMode = false;

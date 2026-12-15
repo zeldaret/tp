@@ -63,21 +63,6 @@ static calibrationFunc calibration_process[] = {
     &dMenu_Option_c::calibration_close2_move,
 };
 
-enum SelectType {
-#if VERSION == VERSION_GCN_JPN
-    SelectType0_JPN,
-#endif
-    SelectType0,
-    SelectType1,
-    SelectType2,
-    SelectType3,
-    SelectType4,
-    SelectType5,
-    SelectType6,
-    SelectType7,
-    SelectType8,
-};
-
 dMenu_Option_c::dMenu_Option_c(JKRArchive* i_archive, STControl* i_stick) {
     mUseFlag = 0;
     mBarScale[0] = g_drawHIO.mOptionScreen.mBarScale[0];
@@ -484,9 +469,9 @@ void dMenu_Option_c::_move() {
     }
 
     if (mDoGph_gInf_c::getFader()->getStatus() == 1) {
-        if (mDoCPd_c::getTrigA(PAD_1) != 0 && field_0x3ef != SelectType3 && field_0x3f3 == 5) {
-            if (field_0x3f4 == 5 && field_0x3ef != SelectType4 && field_0x3ef != SelectType5 && field_0x3ef != SelectType6 &&
-                field_0x3ef != SelectType7)
+        if (mDoCPd_c::getTrigA(PAD_1) != 0 && field_0x3ef != PROC_CHANGE_MOVE_e && field_0x3f3 == 5) {
+            if (field_0x3f4 == 5 && field_0x3ef != PROC_CONFIRM_OPEN_MOVE_e && field_0x3ef != PROC_CONFIRM_MOVE_MOVE_e && field_0x3ef != PROC_CONFIRM_SELECT_MOVE_e &&
+                field_0x3ef != PROC_CONFIRM_CLOSE_MOVE_e)
             {
                 if (mDoCPd_c::getTrigStart(PAD_1) == 0 && mDoCPd_c::getTrigB(PAD_1) == 0) {
                     if (mDoCPd_c::getTrigUp(PAD_1) == 0 && mDoCPd_c::getTrigDown(PAD_1) == 0 &&
@@ -494,7 +479,7 @@ void dMenu_Option_c::_move() {
                     {
                         field_0x3f7 = 1;
                         field_0x3f5 = field_0x3ef;
-                        field_0x3ef = SelectType4;
+                        field_0x3ef = PROC_CONFIRM_OPEN_MOVE_e;
                         dMeter2Info_set2DVibration();
                         (this->*init[field_0x3ef])();
                         goto skip;
@@ -503,8 +488,8 @@ void dMenu_Option_c::_move() {
             }
         }
 
-        if (mDoCPd_c::getTrigB(PAD_1) != 0 && field_0x3ef != SelectType3 && field_0x3f3 == 5 &&
-            field_0x3ef != SelectType4 && field_0x3ef != SelectType5 && field_0x3ef != SelectType6 && field_0x3ef != SelectType7)
+        if (mDoCPd_c::getTrigB(PAD_1) != 0 && field_0x3ef != PROC_CHANGE_MOVE_e && field_0x3f3 == 5 &&
+            field_0x3ef != PROC_CONFIRM_OPEN_MOVE_e && field_0x3ef != PROC_CONFIRM_MOVE_MOVE_e && field_0x3ef != PROC_CONFIRM_SELECT_MOVE_e && field_0x3ef != PROC_CONFIRM_CLOSE_MOVE_e)
         {
             if (field_0x3f4 == 5 && mDoCPd_c::getTrigStart(PAD_1) == 0 &&
                 mDoCPd_c::getTrigA(PAD_1) == 0 && mDoCPd_c::getTrigUp(PAD_1) == 0 &&
@@ -513,7 +498,7 @@ void dMenu_Option_c::_move() {
             {
                 field_0x3f7 = 0;
                 field_0x3f5 = field_0x3ef;
-                field_0x3ef = SelectType4;
+                field_0x3ef = PROC_CONFIRM_OPEN_MOVE_e;
                 dMeter2Info_set2DVibration();
                 (this->*init[field_0x3ef])();
             }
@@ -521,7 +506,7 @@ void dMenu_Option_c::_move() {
     }
 skip:
     u8 oldValue = field_0x3ef;
-    if (field_0x3f3 == 5 && oldValue != SelectType4 && oldValue != SelectType5 && oldValue != SelectType6 && oldValue != SelectType7) {
+    if (field_0x3f3 == 5 && oldValue != PROC_CONFIRM_OPEN_MOVE_e && oldValue != PROC_CONFIRM_MOVE_MOVE_e && oldValue != PROC_CONFIRM_SELECT_MOVE_e && oldValue != PROC_CONFIRM_CLOSE_MOVE_e) {
         dpdMenuMove();
     }
 
@@ -584,8 +569,8 @@ void dMenu_Option_c::drawHaihai() {
     field_0x3f6 = 0;
     field_0x3f6 |= 1;
     field_0x3f6 |= 4;
-    if (selectType < SelectType4 && field_0x3f6 != 0 && field_0x3f3 == 5 && field_0x3ef != SelectType4 &&
-        field_0x3ef != SelectType5 && field_0x3ef != SelectType6 && field_0x3ef != SelectType7)
+    if (selectType < PROC_CONFIRM_OPEN_MOVE_e && field_0x3f6 != 0 && field_0x3f3 == 5 && field_0x3ef != PROC_CONFIRM_OPEN_MOVE_e &&
+        field_0x3ef != PROC_CONFIRM_MOVE_MOVE_e && field_0x3ef != PROC_CONFIRM_SELECT_MOVE_e && field_0x3ef != PROC_CONFIRM_CLOSE_MOVE_e)
     {
         mpMeterHaihai->_execute(0);
         Vec haihaiPosL =
@@ -736,7 +721,7 @@ void dMenu_Option_c::atten_move() {
             field_0x3e4 = 0;
             field_0x3da = -5;
         }
-        field_0x3ef = SelectType3;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
         field_0x3f5 = 0;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (rightTrigger) {
@@ -747,7 +732,7 @@ void dMenu_Option_c::atten_move() {
             field_0x3e4 = 0;
             field_0x3da = 5;
         }
-        field_0x3ef = SelectType3;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
         field_0x3f5 = 0;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else {
@@ -773,10 +758,10 @@ void dMenu_Option_c::ruby_move() {
     if (field_0x3f3 != 5) {
         (this->*tv_process[field_0x3f3])();
     } else if (upTrigger) {
-        field_0x3ef = SelectType0_JPN;
+        field_0x3ef = PROC_ATTEN_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (downTrigger) {
-        field_0x3ef = SelectType1;
+        field_0x3ef = PROC_VIB_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (leftTrigger) {
         if (field_0x3e5_JPN == 0) {
@@ -786,8 +771,8 @@ void dMenu_Option_c::ruby_move() {
             field_0x3e5_JPN = 0;
             field_0x3da = -5;
         }
-        field_0x3ef = SelectType3;
-        field_0x3f5 = SelectType0;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
+        field_0x3f5 = PROC_RUBY_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (rightTrigger) {
         if (field_0x3e5_JPN == 0) {
@@ -797,8 +782,8 @@ void dMenu_Option_c::ruby_move() {
             field_0x3e5_JPN = 0;
             field_0x3da = 5;
         }
-        field_0x3ef = SelectType3;
-        field_0x3f5 = SelectType0;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
+        field_0x3f5 = PROC_RUBY_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else {
         changeTVCheck();
@@ -808,7 +793,7 @@ void dMenu_Option_c::ruby_move() {
 
 void dMenu_Option_c::vib_init() {
     mpDrawCursor->setAlphaRate(1.0f);
-    setCursorPos(SelectType1);
+    setCursorPos(PROC_VIB_e);
     setAButtonString(0x40C);
     setBButtonString(0x3F9);
 }
@@ -822,10 +807,14 @@ void dMenu_Option_c::vib_move() {
     if (field_0x3f3 != 5) {
         (this->*tv_process[field_0x3f3])();
     } else if (upTrigger) {
-        field_0x3ef = SelectType0;
+        #if VERSION == VERSION_GCN_JPN
+        field_0x3ef = PROC_RUBY_e;
+        #else
+        field_0x3ef = PROC_ATTEN_e;
+        #endif
         Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (downTrigger) {
-        field_0x3ef = SelectType2;
+        field_0x3ef = PROC_SOUND_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (leftTrigger) {
         if (isRumbleSupported()) {
@@ -837,8 +826,8 @@ void dMenu_Option_c::vib_move() {
                 field_0x3ea = 0;
                 field_0x3da = -5;
             }
-            field_0x3ef = SelectType3;
-            field_0x3f5 = SelectType1;
+            field_0x3ef = PROC_CHANGE_MOVE_e;
+            field_0x3f5 = PROC_VIB_e;
             Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                      0);
         }
@@ -852,8 +841,8 @@ void dMenu_Option_c::vib_move() {
                 field_0x3ea = 0;
                 field_0x3da = 5;
             }
-            field_0x3ef = SelectType3;
-            field_0x3f5 = SelectType1;
+            field_0x3ef = PROC_CHANGE_MOVE_e;
+            field_0x3f5 = PROC_VIB_e;
             Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f,
                                      0);
         }
@@ -864,7 +853,7 @@ void dMenu_Option_c::vib_move() {
 
 void dMenu_Option_c::sound_init() {
     mpDrawCursor->setAlphaRate(1.0f);
-    setCursorPos(SelectType2);
+    setCursorPos(PROC_SOUND_e);
     setAButtonString(0x40C);
     setBButtonString(0x3F9);
 }
@@ -878,7 +867,7 @@ void dMenu_Option_c::sound_move() {
     if (field_0x3f3 != 5) {
         (this->*tv_process[field_0x3f3])();
     } else if (upTrigger) {
-        field_0x3ef = SelectType1;
+        field_0x3ef = PROC_VIB_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (leftTrigger) {
         if (field_0x3e9 == 2) {
@@ -903,8 +892,8 @@ void dMenu_Option_c::sound_move() {
         }
         mDoAud_setOutputMode(dMo_soundMode[field_0x3e9]);
         setSoundMode(dMo_soundMode[field_0x3e9]);
-        field_0x3ef = SelectType3;
-        field_0x3f5 = SelectType2;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
+        field_0x3f5 = PROC_SOUND_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else if (rightTrigger) {
         if (field_0x3e9 == 0) {
@@ -929,8 +918,8 @@ void dMenu_Option_c::sound_move() {
         }
         mDoAud_setOutputMode(dMo_soundMode[field_0x3e9]);
         setSoundMode(dMo_soundMode[field_0x3e9]);
-        field_0x3ef = SelectType3;
-        field_0x3f5 = SelectType2;
+        field_0x3ef = PROC_CHANGE_MOVE_e;
+        field_0x3f5 = PROC_SOUND_e;
         Z2GetAudioMgr()->seStart(Z2SE_SY_OPTION_SWITCH, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     } else {
         changeTVCheck();
@@ -952,32 +941,28 @@ void dMenu_Option_c::change_move() {
     }
     u8 index;
     switch (field_0x3f5) {
-#if VERSION == VERSION_GCN_JPN
-    case SelectType0_JPN:
-        index = SelectType0_JPN;
+    case PROC_ATTEN_e:
+        index = PROC_ATTEN_e;
         if (field_0x3da == 0) {
             setAttenString();
         }
         break;
-#endif
-    case SelectType0:
-        index = SelectType0;
-        if (field_0x3da == 0) {
 #if VERSION == VERSION_GCN_JPN
+    case PROC_RUBY_e:
+        index = PROC_RUBY_e;
+        if (field_0x3da == 0) {
             setRubyString();
-#else
-            setAttenString();
-#endif
         }
         break;
-    case SelectType1:
-        index = SelectType1;
+#endif
+    case PROC_VIB_e:
+        index = PROC_VIB_e;
         if (field_0x3da == 0) {
             setVibString();
         }
         break;
-    case SelectType2:
-        index = SelectType2;
+    case PROC_SOUND_e:
+        index = PROC_SOUND_e;
         if (field_0x3da == 0) {
             setSoundString();
         }
@@ -1043,7 +1028,7 @@ void dMenu_Option_c::confirm_open_move() {
     }
     if (status == 1 && yesNoMenuMove == 1 && field_0x374 == 1.0f) {
         yesnoCursorShow();
-        field_0x3ef = SelectType5;
+        field_0x3ef = PROC_CONFIRM_MOVE_MOVE_e;
     }
     mpWarning->_move();
     setAnimation();
@@ -1060,12 +1045,12 @@ void dMenu_Option_c::confirm_move_move() {
 
     if (mDoCPd_c::getTrigA(PAD_1) != 0) {
         yesNoSelectStart();
-        field_0x3ef = SelectType7;
+        field_0x3ef = PROC_CONFIRM_CLOSE_MOVE_e;
         dMeter2Info_set2DVibrationM();
     } else if (mDoCPd_c::getTrigB(PAD_1) != 0) {
         field_0x3f9 = 0;
         yesnoCancelAnmSet();
-        field_0x3ef = SelectType7;
+        field_0x3ef = PROC_CONFIRM_CLOSE_MOVE_e;
         dMeter2Info_set2DVibrationM();
     } else if (rightTrigger != 0) {
         if (field_0x3f9 != 0) {
@@ -1074,7 +1059,7 @@ void dMenu_Option_c::confirm_move_move() {
             field_0x3fa = field_0x3f9;
             field_0x3f9 = 0;
             yesnoSelectAnmSet();
-            field_0x3ef = SelectType6;
+            field_0x3ef = PROC_CONFIRM_SELECT_MOVE_e;
         }
     } else if (leftTrigger != 0) {
         if (field_0x3f9 != 1) {
@@ -1083,7 +1068,7 @@ void dMenu_Option_c::confirm_move_move() {
             field_0x3fa = field_0x3f9;
             field_0x3f9 = 1;
             yesnoSelectAnmSet();
-            field_0x3ef = SelectType6;
+            field_0x3ef = PROC_CONFIRM_SELECT_MOVE_e;
         }
     }
     mpWarning->_move();
@@ -1099,7 +1084,7 @@ void dMenu_Option_c::confirm_select_move() {
 
     if (selectMoveAnm == 1 && wakuAlphaAnm == 1) {
         yesnoCursorShow();
-        field_0x3ef = SelectType5;
+        field_0x3ef = PROC_CONFIRM_MOVE_MOVE_e;
     }
     mpWarning->_move();
     setAnimation();
@@ -1243,7 +1228,7 @@ void dMenu_Option_c::calibration_close2_move() {
 
 void dMenu_Option_c::menuVisible() {
     for (int i = 0; i < 6; i++) {
-        if (i < SelectType3) {
+        if (i < PROC_CHANGE_MOVE_e) {
             menuShow(i);
         } else {
             menuHide(i);
@@ -1934,10 +1919,10 @@ void dMenu_Option_c::setSelectColor(u8 param_0, bool param_1) {
 }
 
 u8 dMenu_Option_c::getSelectType() {
-    if (field_0x3ef < SelectType3) {
+    if (field_0x3ef < PROC_CHANGE_MOVE_e) {
         return field_0x3ef;
     }
-    if (field_0x3f5 < SelectType3) {
+    if (field_0x3f5 < PROC_CHANGE_MOVE_e) {
         return field_0x3f5;
     }
     return 0;
