@@ -153,9 +153,9 @@ void beginEmitterDraw(JPABaseEmitter* pEmitter) {
                 continue;
             }
 
-            pParticle->mPosition.x -= pParticle->mVelocity.x * rScale.x * back;
-            pParticle->mPosition.y -= pParticle->mVelocity.y * rScale.y * back;
-            pParticle->mPosition.z -= pParticle->mVelocity.z * rScale.z * back;
+            pParticle->mPosition.x -= pParticle->mVelocity.x * rScale.x * back * DELTA_TIME;
+            pParticle->mPosition.y -= pParticle->mVelocity.y * rScale.y * back * DELTA_TIME;
+            pParticle->mPosition.z -= pParticle->mVelocity.z * rScale.z * back * DELTA_TIME;
         }
     }
 }

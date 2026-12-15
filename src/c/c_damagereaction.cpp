@@ -22,7 +22,7 @@ void debug_actor_create() {
 
 void JPTraceParticleCallBack4::execute(JPABaseEmitter* param_0, JPABaseParticle* param_1) {
     f32 age = param_1->f_mAge;
-    if ((s32)age > 0) {
+    if (param_1->getAge() > 0) {
         Vec* user_work = (Vec*)param_0->getUserWork();
         JGeometry::TVec3<f32> vec1, vec2, vec3;
         f32 fVar1 = ((25.0f + nREG_F(18)) - age) / (25.0f + nREG_F(18));
