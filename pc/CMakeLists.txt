@@ -12,6 +12,10 @@ endif()
 
 project(CourageReborn VERSION 0.4.0 LANGUAGES C CXX)
 
+if(POLICY CMP0112)
+    cmake_policy(SET CMP0112 NEW)
+endif()
+
 if(CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" AND NOT CMAKE_HOST_APPLE)
     set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
     set(CMAKE_SHARED_LIBRARY_RUNTIME_CXX_FLAG "-Wl,-rpath,")
@@ -188,9 +192,14 @@ if(CR_UI_CREACT)
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
     target_include_directories(courage PRIVATE ${nlohmann_json_SOURCE_DIR}/include)
 
+    set(_cr_stage_ui_without_link OFF)
     if(TARGET cr_creact_ui_dist)
         add_dependencies(courage cr_creact_ui_dist)
-        set_property(TARGET courage APPEND PROPERTY LINK_DEPENDS "${CR_UI_STAMP}")
+        if(POLICY CMP0112 AND (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+            set(_cr_stage_ui_without_link ON)
+        else()
+            set_property(TARGET courage APPEND PROPERTY LINK_DEPENDS "${CR_UI_STAMP}")
+        endif()
     endif()
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -203,13 +212,38 @@ if(CR_UI_CREACT)
         set(_cr_ui_target_dir "$<TARGET_FILE_DIR:courage>/ui")
     endif()
 
-    add_custom_command(TARGET courage POST_BUILD
-        COMMAND ${CMAKE_COMMAND}
-            -DUI_DIST_DIR=${CR_UI_DIST_DIR}
-            -DUI_TARGET_DIR=${_cr_ui_target_dir}
-            -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
-            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake
-        VERBATIM)
+    set(_cr_stage_ui_command ${CMAKE_COMMAND}
+        -DUI_DIST_DIR=${CR_UI_DIST_DIR}
+        -DUI_TARGET_DIR=${_cr_ui_target_dir}
+        -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake)
+
+    if(_cr_stage_ui_without_link)
+        set(_cr_ui_staged_stamp "${CMAKE_CURRENT_BINARY_DIR}/creact_ui_staged.stamp")
+        set(_cr_ui_shader_files "")
+        if(TARGET creact_shaders)
+            get_target_property(_cr_ui_shader_files creact CREACT_COMPILED_SHADERS)
+            if(NOT _cr_ui_shader_files)
+                set(_cr_ui_shader_files "")
+            endif()
+        endif()
+
+        add_custom_command(
+            OUTPUT "${_cr_ui_staged_stamp}"
+            COMMAND ${_cr_stage_ui_command}
+            COMMAND ${CMAKE_COMMAND} -E touch "${_cr_ui_staged_stamp}"
+            DEPENDS "${CR_UI_STAMP}" ${_cr_ui_shader_files} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake"
+            COMMENT "courage: staging the creact UI"
+            VERBATIM)
+        add_custom_target(cr_stage_ui DEPENDS "${_cr_ui_staged_stamp}")
+        add_dependencies(cr_stage_ui cr_creact_ui_dist)
+        if(TARGET creact_shaders)
+            add_dependencies(cr_stage_ui creact_shaders)
+        endif()
+        add_dependencies(courage cr_stage_ui)
+    else()
+        add_custom_command(TARGET courage POST_BUILD COMMAND ${_cr_stage_ui_command} VERBATIM)
+    endif()
 endif()
 
 # =============================================================================
