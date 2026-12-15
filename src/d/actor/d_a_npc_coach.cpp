@@ -691,6 +691,7 @@ void daNpcCoach_c::setCoachBlazing(u8 damage) {
     }
 
     mChCoach.field_0x5d4 = mChCoach.field_0x5c8 * 0.8f;
+    mChCoach.field_0x5d4.y *= DELTA_TIME;
     mChCoach.field_0x5f8[0]->setGlobalAlpha(reg_r27);
     mChCoach.field_0x5f8[0]->setRate(reg_f31);
     mChCoach.field_0x5f8[0]->setUserWork((uintptr_t)&mChCoach.field_0x5d4);

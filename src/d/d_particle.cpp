@@ -2445,13 +2445,13 @@ void dPa_hermiteEcallBack_c::setup(JPABaseEmitter* i_emitter, cXyz const* param_
 }
 
 void dPa_particleTracePcallBack_c::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    if ((s32)param_1->f_mAge > 0) {
+    if (param_1->getAge() > 0) {
         Vec* vec = (Vec*)i_emitter->getUserWork();
         JGeometry::TVec3<f32> local_24;
         param_1->getOffsetPosition(&local_24);
-        local_24.x += vec->x * DELTA_TIME;
-        local_24.y += vec->y * DELTA_TIME;
-        local_24.z += vec->z * DELTA_TIME;
+        local_24.x += vec->x;
+        local_24.y += vec->y;
+        local_24.z += vec->z;
         param_1->setOffsetPosition(local_24);
     }
 }

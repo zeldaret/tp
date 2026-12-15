@@ -1094,7 +1094,7 @@ static void e_po_dead(e_po_class* i_this) {
             i_this->field_0x814.y =
                 i_this->field_0x788.y - (i_this->field_0x788.y + i_this->field_0x7C4);
             i_this->field_0x814.z = i_this->field_0x788.z - i_this->field_0x788.z;
-            i_this->field_0x814 *= 0.8f;
+            i_this->field_0x814 *= 0.8f * DELTA_TIME;
             for (i = 0; i < 2; i++) {
                 i_this->mParticleKey5[i] =
                     dComIfGp_particle_set(i_this->mParticleKey5[i], dead_eff_Dt4[i],

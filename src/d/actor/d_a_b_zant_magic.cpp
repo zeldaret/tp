@@ -68,7 +68,7 @@ void daB_ZANTM_c::setMagicEffect() {
 
     cXyz size(0.5f, 0.5f, 0.5f);
     cXyz sp30(current.pos);
-    field_0x5dc = speed * 0.8f;
+    field_0x5dc = speed * (0.8f * DELTA_TIME);
 
     for (int i = 0; i < 4; i++) {
         field_0xbfc[i] = dComIfGp_particle_set(field_0xbfc[i], magic_effect_id[i], &sp30, &tevStr, &shape_angle, &size, 0xFF, NULL, -1, NULL, NULL, NULL);

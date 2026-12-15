@@ -82,6 +82,9 @@ static void fire_eff_set(e_arrow_class* i_this) {
         i_this->field_0x5d8 *= 0.8f;
     }
 
+    bool isTracing = i_this->field_0x5d8.abs() > 1.0f;
+    i_this->field_0x5d8 *= DELTA_TIME;
+
     for (int i = 0; i < emitter_num; i++) {
         i_this->mFireEMKeys[i] = dComIfGp_particle_set(i_this->mFireEMKeys[i], particle_names[i],
                                                        &sp44, &i_this->shape_angle, NULL);
@@ -89,7 +92,7 @@ static void fire_eff_set(e_arrow_class* i_this) {
         if (i == 0) {
             JPABaseEmitter* emitter_p = dComIfGp_particle_getEmitter(i_this->mFireEMKeys[i]);
             if (emitter_p != NULL) {
-                if (i_this->field_0x5d8.abs() > 1.0f) {
+                if (isTracing) {
                     emitter_p->setParticleCallBackPtr(dPa_control_c::getParticleTracePCB());
                     emitter_p->setUserWork((uintptr_t)&i_this->field_0x5d8);
                 } else {
