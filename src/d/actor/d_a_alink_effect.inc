@@ -626,11 +626,11 @@ void daAlink_c::setEffect() {
         }
 
         if (checkResetFlg1(RFLG1_UNK_10)) {
-            setFootMark(&mLeftFootPos, field_0x30bc, var_r26);
+            setFootMark(&mLeftFootPos, mLeftFootJnt, var_r26);
         }
 
         if (checkResetFlg1(RFLG1_UNK_20)) {
-            setFootMark(&mRightFootPos, field_0x30be, var_r26);
+            setFootMark(&mRightFootPos, mRightFootJnt, var_r26);
         }
 
         if (checkResetFlg1(RFLG1_UNK_4)) {
@@ -2036,8 +2036,8 @@ void daAlink_blur_c::draw() {
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                     GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBA4, 8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
