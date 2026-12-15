@@ -1962,6 +1962,7 @@ u8 dComIfGs_getMixItemIndex(int i_no) {
 }
 
 void dComIfGp_setSelectItem(int i_selItemIdx) {
+    #if VERSION != VERSION_SHIELD_DEBUG
     if (i_selItemIdx == SELECT_ITEM_DOWN) {
         if (dComIfGs_getSelectItemIndex(i_selItemIdx) != 0xFF) {
             u8 selItem_slotNo = dComIfGs_getSelectItemIndex(i_selItemIdx);
@@ -1973,7 +1974,9 @@ void dComIfGp_setSelectItem(int i_selItemIdx) {
         } else {
             g_dComIfG_gameInfo.play.setSelectItem(i_selItemIdx, dItemNo_NONE_e);
         }
-    } else if (dComIfGs_getSelectItemIndex(i_selItemIdx) != 0xFF) {
+    } else
+    #endif
+    if (dComIfGs_getSelectItemIndex(i_selItemIdx) != 0xFF) {
         u8 item = dComIfGs_getItem(dComIfGs_getSelectItemIndex(i_selItemIdx), false);
         g_dComIfG_gameInfo.play.setSelectItem(i_selItemIdx, item);
 
@@ -1988,8 +1991,13 @@ void dComIfGp_setSelectItem(int i_selItemIdx) {
 u8 dComIfGp_getSelectItem(int i_selItemIdx) {
     u8 playItem = g_dComIfG_gameInfo.play.getSelectItem(i_selItemIdx);
 
-    if ((i_selItemIdx == SELECT_ITEM_X || i_selItemIdx == SELECT_ITEM_Y) &&
-        dComIfGs_getMixItemIndex(i_selItemIdx) != 0xFF)
+    if ((i_selItemIdx == SELECT_ITEM_X
+        || i_selItemIdx == SELECT_ITEM_Y
+        #if VERSION == VERSION_SHIELD_DEBUG
+        || i_selItemIdx == 2
+        || i_selItemIdx == 3
+        #endif
+        ) && dComIfGs_getMixItemIndex(i_selItemIdx) != 0xFF)
     {
         u8 saveItem = dComIfGs_getItem(dComIfGs_getMixItemIndex(i_selItemIdx), false);
 
@@ -2438,8 +2446,16 @@ void dComIfG_playerStatusD_pre_clear() {
 }
 #endif
 
+BOOL dComIfG_isSceneResetButton() {
+    return mDoCPd_c::getHoldL(PAD_1) && mDoCPd_c::getHoldR(PAD_1) && mDoCPd_c::getTrigZ(PAD_1);
+}
+
 u32 dComIfG_getTrigA(u32 i_padNo) {
     return mDoCPd_c::getTrigA(i_padNo);
+}
+
+u32 dComIfG_getTrigB(u32 i_padNo) {
+    return mDoCPd_c::getTrigB(i_padNo);
 }
 
 struct field_data_header {
@@ -2929,10 +2945,11 @@ int dComLbG_PhaseHandler(request_of_phase_process_class* i_phaseReq, cPhs__Handl
     int phase = cPhs_Handler(i_phaseReq, i_handler, i_data);
     switch (phase) {
     case cPhs_NEXT_e:
-        phase = dComLbG_PhaseHandler(i_phaseReq, i_handler, i_data);
-        break;
+        return dComLbG_PhaseHandler(i_phaseReq, i_handler, i_data);
     case cPhs_LOADING_e:
     case cPhs_UNK3_e:
+    case cPhs_COMPLEATE_e:
+    case cPhs_ERROR_e:
         break;
     }
 

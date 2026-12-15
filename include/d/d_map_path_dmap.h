@@ -22,6 +22,10 @@ public:
         return mLayerList->mRooms[layerNo][roomNo];
     }
 
+    static const dDrawPath_c::room_class* getRoomPointerConst(int layerNo, int roomNo) {
+        return mLayerList->mRooms[layerNo][roomNo];
+    }
+
     static f32 getMinX() { return mMinX; }
     static f32 getMinZ() { return mMinZ; }
     static f32 getMaxX() { return mMaxX; }
@@ -89,6 +93,14 @@ public:
 
     static void setNextRoomNoForMapPat0(int i_roomNo) { mNextRoomNo = i_roomNo; }
     static int getNextRoomNoForMapPat0() { return mNextRoomNo; }
+
+    static s8 calcFloorNo(f32 param_0) {
+        return calcFloorNo(param_0, true, mNowStayRoomNo);
+    }
+
+    static s8 calcFloorNo(f32 param_0, bool param_1) {
+        return calcFloorNo(param_0, param_1, mNowStayRoomNo);
+    }
 
     static int mNextRoomNo;
     static int mNowStayRoomNo;

@@ -26,12 +26,12 @@ struct fopMsg_prm_class {
 struct fopMsg_prm_timer : public fopMsg_prm_class {
     /* 0x1C */ int timer_mode;
     /* 0x20 */ u32 limit_ms;
-    /* 0x24 */ u8 type;
-    /* 0x25 */ u8 field_0x25;
-    /* 0x28 */ f32 field_0x28;
-    /* 0x2C */ f32 field_0x2c;
-    /* 0x30 */ f32 field_0x30;
-    /* 0x34 */ f32 field_0x34;
+    /* 0x24 */ u8 show_type;
+    /* 0x25 */ u8 icon_type;
+    /* 0x28 */ f32 timer_pos_x;
+    /* 0x2C */ f32 timer_pos_y;
+    /* 0x30 */ f32 rupee_pos_x;
+    /* 0x34 */ f32 rupee_pos_y;
 };  // Size: 0x38
 
 typedef int (*fopMsgCreateFunc)(void*);
@@ -55,11 +55,11 @@ fpc_ProcID fop_Timer_create(s16 i_procName, u8 i_mode, u32 i_limitMs, u8 i_type,
                             f32 param_5, f32 param_6, f32 param_7, f32 param_8,
                             fopMsgCreateFunc i_createFunc);
 
-inline fpc_ProcID fopMsgM_Timer_create(s16 i_procName, u8 i_mode, u32 i_limitMs, u8 i_type,
-                                       u8 param_4, f32 param_5, f32 param_6, f32 param_7,
-                                       f32 param_8, fopMsgCreateFunc i_createFunc) {
-    return fop_Timer_create(i_procName, i_mode, i_limitMs, i_type, param_4, param_5, param_6,
-                            param_7, param_8, i_createFunc);
+inline fpc_ProcID fopMsgM_Timer_create(s16 i_procName, u8 i_mode, u32 i_limitMs, u8 i_showType,
+                                       u8 i_iconType, f32 i_posX, f32 i_posY, f32 i_rupeeX,
+                                       f32 i_rupeeY, fopMsgCreateFunc i_createFunc) {
+    return fop_Timer_create(i_procName, i_mode, i_limitMs, i_showType, i_iconType, i_posX, i_posY,
+                            i_rupeeX, i_rupeeY, i_createFunc);
 }
 u8 fopMsgM_itemNumIdx(u8 i_no);
 

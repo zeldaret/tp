@@ -31,6 +31,14 @@ static int daVrbox_Draw(vrbox_class* i_this) {
         fvar = dStage_FileList_dt_SeaLevel(filelist_p);
     }
 
+    #if DEBUG
+    if (g_kankyoHIO.vrbox.field_0x14) {
+        fvar = g_kankyoHIO.vrbox.m_horizonHeight;
+    } else {
+        g_kankyoHIO.vrbox.m_horizonHeight = fvar;
+    }
+    #endif
+
     if (dComIfGd_getView() != NULL) {
         fvar = (dComIfGd_getInvViewMtx()[1][3] - fvar) * 0.09f;
     } else {

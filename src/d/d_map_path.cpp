@@ -14,9 +14,17 @@
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
 
+#include "res/Object/Always.h"
+
 void dMpath_n::dTexObjAggregate_c::create() {
     static int const data[7] = {
-        79, 80, 77, 78, 76, 81, 82,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_SQUARE_4I_e,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_TRESUREBOX_4I_e,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_ENTER_4I_e,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_NIJUMARU_4I_e,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_CIRCLE_4I_e,
+        dRes_ID_ALWAYS_BTI_IM_MAP_ICON_TRY_FORCE_4I_e,
+        dRes_ID_ALWAYS_BTI_MAP_ICON_CIRCLE16X16_4I_e,
     };
 
     for (int lp1 = 0; lp1 < 7; lp1++) {
@@ -37,7 +45,7 @@ void dMpath_n::dTexObjAggregate_c::remove() {
     }
 }
 
-void dMpath_ColorCnv_n::convertRGB5A3_To_GXColor(_GXColor& color32, const dMpath_RGB5A3_s& color16) {
+void dMpath_ColorCnv_n::convertRGB5A3_To_GXColor(GXColor& color32, const dMpath_RGB5A3_s& color16) {
     int r, g, b, a;
     u16 color = color16.color;
     if (color & 0x8000) {
@@ -58,6 +66,7 @@ void dMpath_ColorCnv_n::convertRGB5A3_To_GXColor(_GXColor& color32, const dMpath
         a = color16.color >> 7 & 0xe0;
         a |= a >> 3 | a >> 6;
     }
+
     color32.r = r;
     color32.g = g;
     color32.b = b;
@@ -86,16 +95,207 @@ void dMpath_HIO_n::hioList_c::gen(JORMContext* mctx) {
         "48", "49", "50", "51", "52", "53", "54", "55",
         "56", "57", "58", "59", "60", "61", "62", "63",
     };
-    // DEBUG NONMATCHING
+    
+    int nodeNum = 0;
+    int controlType;
+    for (int i = 0; i < entryNum; i++) {
+        const listData_s* data = &pdata[i];
+        void* srcData = data->pSrcData;
+        const char* label = data->label;
+        f32 arg0 = data->arg0;
+        f32 arg1 = data->arg1;
+
+        controlType = data->type;
+        switch (controlType) {
+        case 0:
+        case 14:
+            mctx->genSlider(label, (u8*)srcData, arg0, arg1);
+            break;
+        case 1:
+        case 15:
+            mctx->genSlider(label, (s16*)srcData, arg0, arg1);
+            break;
+        case 2:
+        case 16:
+            mctx->genSlider(label, (s32*)srcData, arg0, arg1);
+            break;
+        case 3:
+        case 17:
+            mctx->genSlider(label, (f32*)srcData, arg0, arg1);
+            break;
+        case 4:
+        case 18:
+            mctx->genCheckBox(label, (u8*)srcData, arg0, 0);
+            break;
+        default:
+            JUT_ASSERT(229, FALSE);
+            break;
+        case 7:
+        case 21:
+            mctx->genLabel(label, 0);
+            break;
+        case 8:
+            mctx->startNode(label, NULL, 0, 0);
+            nodeNum++;
+            break;
+        case 9:
+            mctx->startNode(label, NULL, 0, 0);
+            nodeNum++;
+            break;
+        case 10:
+            if (nodeNum > 0) {
+                nodeNum--;
+                mctx->endNode();
+            } else {
+                JUT_ASSERT(248, FALSE);
+            }
+            break;
+        case 11:
+        case 12: {
+            GXColor* colorData = (GXColor*)srcData;
+            mctx->genLabel(label, 0);
+            mctx->genSlider("R", &colorData->r, 0, 0xFF);
+            mctx->genSlider("G", &colorData->g, 0, 0xFF);
+            mctx->genSlider("B", &colorData->b, 0, 0xFF);
+            mctx->genSlider("A", &colorData->a, 0, 0xFF);
+            break;
+        }
+        case 13:
+            mctx->startComboBox(label, (u8*)srcData, 0);
+            for (int j = 0; j < 64; j++) {
+                mctx->genComboBoxItem(number[j], j);
+            }
+            mctx->endComboBox();
+            break;
+        }
+    }
+
+    for (int i = 0; i < nodeNum; i++) {
+        mctx->endNode();
+    }
 }
 
 void dMpath_HIO_n::hioList_c::update(JORMContext* mctx) {
-    // DEBUG NONMATCHING
+    for (int i = 0; i < entryNum; i++) {
+        const listData_s* data = &pdata[i];
+        int controlType = data->type;
+        void* srcData = data->pSrcData;
+
+        switch (controlType) {
+        case 0:
+        case 14:
+            mctx->updateSlider(2, (u8*)srcData, 0, 0, 0);
+            break;
+        case 1:
+        case 15:
+            mctx->updateSlider(2, (s16*)srcData, 0, 0, 0);
+            break;
+        case 2:
+        case 16:
+            mctx->updateSlider(2, (s32*)srcData, 0, 0, 0);
+            break;
+        case 3:
+        case 17:
+            mctx->updateSlider(2, (f32*)srcData, 0, 0, 0);
+            break;
+        case 4:
+        case 18:
+            mctx->updateCheckBox(2, (u8*)srcData, 1, 0);
+            break;
+        default:
+            JUT_ASSERT(328, FALSE);
+            break;
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 21:
+            break;
+        case 11:
+        case 12: {
+            GXColor* colorData = (GXColor*)srcData;
+            mctx->updateSlider(2, &colorData->r, 0, 0, 0);
+            mctx->updateSlider(2, &colorData->g, 0, 0, 0);
+            mctx->updateSlider(2, &colorData->b, 0, 0, 0);
+            mctx->updateSlider(2, &colorData->a, 0, 0, 0);
+            break;
+        }
+        case 13:
+            mctx->updateComboBox(2, (u8*)srcData, 0);
+            break;
+        }
+    }
 }
 
-u32 dMpath_HIO_n::hioList_c::addString(char* param_1, u32 param_2, u32 param_3) const {
-    // DEBUG NONMATCHING
-    return param_2;
+u32 dMpath_HIO_n::hioList_c::addString(char* i_buffer, u32 i_offset, u32 param_3) const {
+    UNUSED(param_3);
+    u32 offset = i_offset;
+    int lineNum = 0;
+
+    void* srcData;
+    const char* label;
+    int controlType;
+    for (int i = 0; i < entryNum; i++) {
+        const listData_s* data = &pdata[i];
+        void* srcData = data->pSrcData;
+        label = data->label;
+
+        controlType = data->type;
+        switch (controlType) {
+        case 0:
+            offset += sprintf(i_buffer + offset, "%3d, //%3d %s\r\n", *(u8*)srcData, lineNum, label);
+            lineNum++;
+            break;
+        case 1:
+            offset += sprintf(i_buffer + offset, "%5d, //%3d %s\r\n", *(s16*)srcData, lineNum, label);
+            lineNum++;
+            break;
+        case 2:
+            offset += sprintf(i_buffer + offset, "%6d, //%3d %s\r\n", *(s32*)srcData, lineNum, label);
+            lineNum++;
+            break;
+        case 3:
+            offset += sprintf(i_buffer + offset, "%10.3ff, //%3d %s\r\n", *(f32*)srcData, lineNum, label);
+            lineNum++;
+            break;
+        case 4:
+            offset += sprintf(i_buffer + offset, "%d, //%3d %s\r\n", *(u8*)srcData, lineNum, label);
+            lineNum++;
+            break;
+        default:
+            OS_REPORT("assert type<%d>\n", controlType);
+            JUT_ASSERT(394, FALSE);
+            break;
+        case 7:
+            offset += sprintf(i_buffer + offset, "//%s\r\n", label);
+            break;
+        case 8:
+        case 9:
+        case 10:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+            break;
+        case 11:
+            offset += sprintf(i_buffer + offset, "%3d, %3d, %3d, %3d, //%3d %s\r\n", ((GXColor*)srcData)->r, ((GXColor*)srcData)->g, ((GXColor*)srcData)->b, ((GXColor*)srcData)->a, lineNum, label);
+            lineNum++;
+            break;
+        case 12:
+            GXColor colorData = *(GXColor*)srcData;
+            dMpath_RGB5A3_c sp38(colorData);
+            offset += sprintf(i_buffer + offset, "0x%04x, //%3d [%3d %3d %3d %3d] %s\r\n", sp38.getRGB5A3_U16().color, lineNum, colorData.r, colorData.g, colorData.b, colorData.a, label);
+            lineNum++;
+            break;
+        }
+    }
+
+    return offset;
 }
 
 u32 dMpath_HIO_n::hioList_c::addStringBinary(char* param_1, u32 param_2, u32 param_3) const {

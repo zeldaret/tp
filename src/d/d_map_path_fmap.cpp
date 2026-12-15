@@ -2,12 +2,14 @@
 
 #include "d/d_com_inf_game.h"
 #include "d/d_map_path_fmap.h"
+#include "d/d_meter_HIO.h"
 #include <cstring>
 
 void fmpTresTypeGroupDataList_c::addTypeGroupData(u8 i_typeGroupNo,
                                                   dTres_c::data_s const* i_tresData) {
     fmpTresTypeGroupData_c* next = mpNextData;
     fmpTresTypeGroupData_c* fmpTresTypeGroupData_p = new fmpTresTypeGroupData_c();
+    JUT_ASSERT(47, fmpTresTypeGroupData_p != NULL);
 
     if (mpTypeGroupDataHead == NULL) {
         mpTypeGroupDataHead = fmpTresTypeGroupData_p;
@@ -25,18 +27,32 @@ void fmpTresTypeGroupDataList_c::addTypeGroupData(u8 i_typeGroupNo,
 }
 
 bool dMenu_Fmap_room_data_c::isArrival() {
-    u8 table_no = mp_parentStage->getStageArc()->mVisitedRoomSaveTableNo;
-    return dComIfGs_isSaveVisitedRoom(table_no, m_roomNo) != false;
+    #if DEBUG
+    if (g_fmapHIO.mAllRegionsUnlocked) {
+        return true;
+    }
+    #endif
+
+    JUT_ASSERT(84, mp_parentStage != NULL);
+    dMenu_Fmap_stage_arc_data_c* stageArc = mp_parentStage->getStageArc();
+    JUT_ASSERT(86, stageArc != NULL);
+
+    return dComIfGs_isSaveVisitedRoom(stageArc->getVisitedRoomSaveTableNo(), m_roomNo) != false;
 }
 
 void dMenu_Fmap_room_data_c::buildTresTypeGroup(int i_stageNo, int i_roomIndex, int i_roomNo) {
+    UNUSED(i_stageNo);
+    UNUSED(i_roomIndex);
+
     dTres_c::list_class* tresure_p = mp_fmapData->getTresure();
     if (tresure_p != NULL) {
         int num = tresure_p->field_0x0;
-        dTres_c::data_s* data_p = tresure_p->field_0x4->getDataPointer();
+        dTres_c::data_s* data_p = tresure_p->mData;
+        JUT_ASSERT(107, data_p != NULL);
 
         if (mp_fmpTresTypeGroupDataListAll == NULL) {
             mp_fmpTresTypeGroupDataListAll = new fmpTresTypeGroupDataListAll_c();
+            JUT_ASSERT(113, mp_fmpTresTypeGroupDataListAll != NULL);
         }
 
         for (int i = 0; i < num; i++) {
@@ -51,7 +67,12 @@ void dMenu_Fmap_room_data_c::buildTresTypeGroup(int i_stageNo, int i_roomIndex, 
 void dMenu_Fmap_room_data_c::buildFmapRoomData(int i_stageNo, int i_index, f32 i_regionOffsetX,
                                                f32 i_regionOffsetZ, f32 i_stageOffsetX,
                                                f32 i_stageOffsetZ) {
-    int roomNo = m_roomNo;
+    UNUSED(i_regionOffsetX);
+    UNUSED(i_regionOffsetZ);
+    UNUSED(i_stageOffsetX);
+    UNUSED(i_stageOffsetZ);
+
+    u8 roomNo = m_roomNo;
 
     if (mp_fmapData != NULL) {
         buildTresTypeGroup(i_stageNo, i_index, roomNo);
@@ -59,12 +80,20 @@ void dMenu_Fmap_room_data_c::buildFmapRoomData(int i_stageNo, int i_index, f32 i
 }
 
 bool dMenu_Fmap_stage_data_c::isArrival() {
+    #if DEBUG
+    if (g_fmapHIO.mAllRegionsUnlocked) {
+        return true;
+    }
+    #endif
+
+    JUT_ASSERT(186, mpStageArc != NULL);
+    JUT_ASSERT(187, mp_roomTop != NULL);
+
     bool is_arrival = false;
     dMenu_Fmap_room_data_c* room = mp_roomTop;
     int table_no = mpStageArc->getVisitedRoomSaveTableNo();
     for (; !is_arrival && room != NULL; room = room->getNextData()) {
-        // fakematch: should be room->getRoomNo()
-        is_arrival = dComIfGs_isSaveVisitedRoom(table_no, room->m_roomNo) != false;
+        is_arrival = dComIfGs_isSaveVisitedRoom(table_no, room->getRoomNo()) != false;
     }
 
     return is_arrival;
@@ -158,8 +187,7 @@ int dMenu_Fmap_region_data_c::getPointStagePathInnerNo(f32 i_pointX, f32 i_point
         room = stage->getFmapRoomDataTop();
         for (; room != NULL; room = room->getNextData()) {
             if (!(i_stageNo == stage_no || stage->isArrival())) continue;
-            // fakematch: should be room->getRoomNo()
-            if (!dComIfGs_isSaveVisitedRoom(save_table_no, room->m_roomNo)) continue;
+            if (!dComIfGs_isSaveVisitedRoom(save_table_no, room->getRoomNo())) continue;
             
             f32 offsetX = mRegionOffsetX + stage->getOffsetX();
             f32 offsetZ = mRegionOffsetZ + stage->getOffsetZ();
@@ -244,6 +272,8 @@ int dMenu_Fmap_region_data_c::getPointStagePathInnerNo(f32 i_pointX, f32 i_point
 }
 
 int dMenu_Fmap_region_data_c::buildFmapRegionData(int param_0) {
+    UNUSED(param_0);
+
     f32 region_min_x = FLT_MAX;
     f32 region_min_z = FLT_MAX;
     f32 region_max_x = -FLT_MAX;
@@ -340,14 +370,16 @@ int dMenu_Fmap_world_data_c::buildFmapWorldData() {
 bool dMenuFmapIconPointer_c::init(dMenu_Fmap_region_data_c* i_regionData,
                                  dMenu_Fmap_stage_data_c* i_stageData, u8 i_typeGroupNo,
                                  int i_stayStageNo, int i_stayRoomNo) {
-    stage_stag_info_class* stag_info = dComIfGp_getStage()->getStagInfo();
-    if (stag_info == NULL) {
+    stage_stag_info_class* pstag = dComIfGp_getStage()->getStagInfo();
+    JUT_ASSERT(1458, pstag != NULL);
+
+    if (pstag == NULL) {
         return false;
     }
 
-    mSaveTbl = dStage_stagInfo_GetSaveTbl(stag_info);
+    mSaveTbl = dStage_stagInfo_GetSaveTbl(pstag);
     mpRegionData = i_regionData;
-    mpStageData = i_stageData;
+    m_menuFmapStageData = i_stageData;
     mType = dTres_c::getTypeGroupNoToType(i_typeGroupNo);
     mTypeGroupNo = i_typeGroupNo;
     mStayStageNo = i_stayStageNo;
@@ -359,14 +391,18 @@ bool dMenuFmapIconPointer_c::init(dMenu_Fmap_region_data_c* i_regionData,
 
 bool dMenuFmapIconPointer_c::getFirstData() {
     bool ret = false;
-    if (!strcmp(mpStageData->getStageName(), dComIfGp_getStartStageName())) {
+    
+    JUT_ASSERT(1510, m_menuFmapStageData != NULL);
+    JUT_ASSERT(1511, m_menuFmapStageData->getStageArc() != NULL);
+    
+    if (!strcmp(m_menuFmapStageData->getStageName(), dComIfGp_getStartStageName())) {
         mpTresTypeGroupData = dTres_c::getFirstData(mTypeGroupNo);
-        mpTresData = mpTresTypeGroupData->getConstDataPointer();
+        m_tresData = mpTresTypeGroupData->getConstDataPointer();
     } else {
         mpFmpTresTypeGroupDataList = NULL;
         mpFmpTresTypeGroupData = NULL;
-        mpTresData = NULL;
-        mpFmpTresTypeGroupDataListAll = mpRoomData->getTypeGroupDataListAll();
+        m_tresData = NULL;
+        mpFmpTresTypeGroupDataListAll = m_menuFmapRoomData->getTypeGroupDataListAll();
         if (mpFmpTresTypeGroupDataListAll != NULL) {
             mpFmpTresTypeGroupDataList =
                 mpFmpTresTypeGroupDataListAll->getTypeGroupDataList(mTypeGroupNo);
@@ -374,13 +410,13 @@ bool dMenuFmapIconPointer_c::getFirstData() {
                 mpFmpTresTypeGroupData = mpFmpTresTypeGroupDataList->getTypeGroupDataHead();
                 if (mpFmpTresTypeGroupData != NULL) {
                     do {
-                        mpTresData = mpFmpTresTypeGroupData->getTresData();
-                        if (mpTresData != NULL) {
+                        m_tresData = mpFmpTresTypeGroupData->getTresData();
+                        if (m_tresData != NULL) {
                             ret = true;
                             break;
                         }
                         mpFmpTresTypeGroupData = mpFmpTresTypeGroupData->getNextData();
-                    } while (mpTresData != NULL);  // !@bug presumably supposed to be mpFmpTresTypeGroupData != NULL
+                    } while (m_tresData != NULL);  // !@bug presumably supposed to be mpFmpTresTypeGroupData != NULL
                 }
             }
         }
@@ -390,15 +426,15 @@ bool dMenuFmapIconPointer_c::getFirstData() {
 
 bool dMenuFmapIconPointer_c::getData() {
     bool ret = false;
-    if (!strcmp(mpStageData->getStageName(), dComIfGp_getStartStageName())) {
+    if (!strcmp(m_menuFmapStageData->getStageName(), dComIfGp_getStartStageName())) {
         if (mpTresTypeGroupData != NULL
-            && mpRoomData->getRoomNo() == mpTresTypeGroupData->getRoomNo())
+            && m_menuFmapRoomData->getRoomNo() == mpTresTypeGroupData->getRoomNo())
         {
-            mpTresData = mpTresTypeGroupData->getConstDataPointer();
+            m_tresData = mpTresTypeGroupData->getConstDataPointer();
             ret = true;
         }
     } else {
-        if (mpTresData != NULL) {
+        if (m_tresData != NULL) {
             ret = true;
         }
     }
@@ -406,14 +442,14 @@ bool dMenuFmapIconPointer_c::getData() {
 }
 
 void dMenuFmapIconPointer_c::getFirstRoomData() {
-    mpRoomData = mpStageData->getFmapRoomDataTop();
+    m_menuFmapRoomData = m_menuFmapStageData->getFmapRoomDataTop();
     getFirstData();
 }
 
 bool dMenuFmapIconPointer_c::getNextRoomData() {
     bool ret = false;
-    mpRoomData = mpRoomData->getNextData();
-    if (mpRoomData == NULL) {
+    m_menuFmapRoomData = m_menuFmapRoomData->getNextData();
+    if (m_menuFmapRoomData == NULL) {
         ret = true;
     }
     return ret;
@@ -422,8 +458,8 @@ bool dMenuFmapIconPointer_c::getNextRoomData() {
 bool dMenuFmapIconPointer_c::getNextStageData() {
     bool ret = false;
     mStageNo++;
-    mpStageData = mpStageData->getNextData();
-    if (mpStageData == NULL) {
+    m_menuFmapStageData = m_menuFmapStageData->getNextData();
+    if (m_menuFmapStageData == NULL) {
         ret = true;
     }
     return ret;
@@ -431,11 +467,11 @@ bool dMenuFmapIconPointer_c::getNextStageData() {
 
 bool dMenuFmapIconPointer_c::getNextData() {
     bool ret = true;
-    if (!strcmp(mpStageData->getStageName(), dComIfGp_getStartStageName())) {
+    if (!strcmp(m_menuFmapStageData->getStageName(), dComIfGp_getStartStageName())) {
         if (mpTresTypeGroupData != NULL) {
             mpTresTypeGroupData = dTres_c::getNextData(mpTresTypeGroupData);
             if (mpTresTypeGroupData != NULL) {
-                mpTresData = mpTresTypeGroupData->getConstDataPointer();
+                m_tresData = mpTresTypeGroupData->getConstDataPointer();
                 ret = false;
             }
         }
@@ -443,8 +479,8 @@ bool dMenuFmapIconPointer_c::getNextData() {
         if (mpFmpTresTypeGroupData != NULL) {
             mpFmpTresTypeGroupData = mpFmpTresTypeGroupData->getNextData();
             if (mpFmpTresTypeGroupData != NULL) {
-                mpTresData = mpFmpTresTypeGroupData->getTresData();
-                if (mpTresData != NULL) {
+                m_tresData = mpFmpTresTypeGroupData->getTresData();
+                if (m_tresData != NULL) {
                     ret = false;
                 }
             }
@@ -470,20 +506,23 @@ bool dMenuFmapIconPointer_c::nextData() {
 }
 
 bool dMenuFmapIconPointer_c::getValidData() {
-    bool iVar1, iVar2 = false;
+    bool iVar2 = false;
+    bool iVar1 = false;
+
     do {
         iVar1 = getData();
         if (!iVar1) {
             iVar2 = nextData();
         }
     } while (!iVar2 && !iVar1);
+
     return iVar2;
 }
 
 bool dMenuFmapIconDisp_c::getPosition(int* o_stageNo, int* o_roomNo, f32* o_posX, f32* o_posZ,
                                       dTres_c::data_s const** o_tresData) {
-    f32 offset_x = mpRegionData->getRegionOffsetX() + mpStageData->getOffsetX();
-    f32 offset_z = mpRegionData->getRegionOffsetZ() + mpStageData->getOffsetZ();
+    f32 offset_x = mpRegionData->getRegionOffsetX() + m_menuFmapStageData->getOffsetX();
+    f32 offset_z = mpRegionData->getRegionOffsetZ() + m_menuFmapStageData->getOffsetZ();
 
     if (o_posX != NULL) {
         *o_posX = 0.0f;
@@ -495,10 +534,10 @@ bool dMenuFmapIconDisp_c::getPosition(int* o_stageNo, int* o_roomNo, f32* o_posX
         *o_stageNo = mStageNo;
     }
     if (o_roomNo != NULL) {
-        *o_roomNo = mpRoomData->getRoomNo();
+        *o_roomNo = m_menuFmapRoomData->getRoomNo();
     }
 
-    if (!strcmp(mpStageData->getStageName(), dComIfGp_getStartStageName())) {
+    if (!strcmp(m_menuFmapStageData->getStageName(), dComIfGp_getStartStageName())) {
         if (mpTresTypeGroupData != NULL) {
             if (o_tresData != NULL) {
                 *o_tresData = mpTresTypeGroupData->getConstDataPointer();
@@ -511,15 +550,15 @@ bool dMenuFmapIconDisp_c::getPosition(int* o_stageNo, int* o_roomNo, f32* o_posX
             }
         }
     } else {
-        if (mpTresData != NULL) {
+        if (m_tresData != NULL) {
             if (o_tresData != NULL) {
-                *o_tresData = mpTresData;
+                *o_tresData = m_tresData;
             }
             if (o_posX != NULL) {
-                *o_posX = offset_x + mpTresData->mPos.x;
+                *o_posX = offset_x + m_tresData->mPos.x;
             }
             if (o_posZ != NULL) {
-                *o_posZ = offset_z + mpTresData->mPos.z;
+                *o_posZ = offset_z + m_tresData->mPos.z;
             }
         }
     }
@@ -528,35 +567,48 @@ bool dMenuFmapIconDisp_c::getPosition(int* o_stageNo, int* o_roomNo, f32* o_posX
 }
 
 bool dMenuFmapIconDisp_c::isDrawDisp() {
-    dMenu_Fmap_stage_arc_data_c* stage_arc = mpStageData->getStageArc();
-    if (stage_arc == NULL) {
+    JUT_ASSERT(1960, m_menuFmapStageData != NULL);
+    JUT_ASSERT(1961, m_menuFmapRoomData != NULL);
+
+    dMenu_Fmap_stage_arc_data_c* m_fmapStageArc = m_menuFmapStageData->getStageArc();
+    JUT_ASSERT(1964, m_fmapStageArc != NULL);
+    if (m_fmapStageArc == NULL) {
         return false;
     }
 
-    u8 save_table_no = stage_arc->getSaveTableNo();
-    s32 room_no = mpRoomData->getRoomNo();
-    bool bVar2 = (mStayStageNo == mStageNo && mStayRoomNo == room_no) || mpRoomData->isArrival();
+    int save_table_no = m_fmapStageArc->getSaveTableNo();
+    s32 room_no = m_menuFmapRoomData->getRoomNo();
+    bool bVar2 = (mStayStageNo == mStageNo && mStayRoomNo == room_no) || m_menuFmapRoomData->isArrival();
     bool ret = false;
     bool bVar1;
 
     switch (mTypeGroupNo) {
-    case 1:
-    case 8:
+    case dTres_c::TYPE_GROUP_TBOX:
+        JUT_ASSERT(1980, FALSE);
+        break;
+    case dTres_c::TYPE_GROUP_ENTRANCE:
+    case dTres_c::TYPE_GROUP_ENTRANCE_LV8:
         if (save_table_no == mSaveTbl) {
-            ret = bVar2 && (mpTresData->mSwBit == 0xff ||
-                (mpTresData->mSwBit != 0xff && dComIfGs_isSwitch(mpTresData->mSwBit, room_no)));
+            ret = bVar2 && (m_tresData->mSwBit == 0xff ||
+                (m_tresData->mSwBit != 0xff && dComIfGs_isSwitch(m_tresData->mSwBit, room_no)));
         } else {
-            ret = bVar2 && (mpTresData->mSwBit == 0xff ||
-                    (mpTresData->mSwBit != 0xff && mpTresData->mSwBit < 0x80
-                        && dComIfGs_isStageSwitch(save_table_no, mpTresData->mSwBit)));
+            ret = bVar2 && (m_tresData->mSwBit == 0xff ||
+                    (m_tresData->mSwBit != 0xff && m_tresData->mSwBit < 0x80
+                        && dComIfGs_isStageSwitch(save_table_no, m_tresData->mSwBit)));
         }
         break;
-
-    case 4:
+    case dTres_c::TYPE_GROUP_SMALL_KEY:
+        JUT_ASSERT(2016, FALSE);
+        break;
+    case dTres_c::TYPE_GROUP_BOSS:
+        JUT_ASSERT(2019, FALSE);
+        break;
+    case dTres_c::TYPE_GROUP_LIGHT_DROP:
+        JUT_ASSERT(2026, m_tresData->mNo != 255);
         bVar1 = false;
         if (dComIfGp_isLightDropMapVisible()) {
             if (dComIfGp_getStartStageDarkArea() == 2) {
-                int tres_no = mpTresData->mNo;
+                int tres_no = m_tresData->mNo;
                 if (tres_no == 0x33 || tres_no == 0x34 || tres_no == 0x35) {
                         /* dSv_event_flag_c::M_086 - Twilight Hyrule Field - Show Boss Bug's Tear of Light on the map */
                     if (dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[119])) {
@@ -569,48 +621,51 @@ bool dMenuFmapIconDisp_c::isDrawDisp() {
                 bVar1 = true;
             }
         }
-        if (bVar1 && mpTresData->mNo != 0xff && !dComIfGs_isStageTbox(save_table_no, mpTresData->mNo)) {
+        if (bVar1 && m_tresData->mNo != 0xff && !dComIfGs_isStageTbox(save_table_no, m_tresData->mNo)) {
             ret = true;
         }
         break;
-
-    case 5:
+    case dTres_c::TYPE_GROUP_DESTINATION:
         if (save_table_no == mSaveTbl) {
-            ret = (mpTresData->mNo == 0xff ||
-                    (mpTresData->mNo != 0xff && !dComIfGs_isTbox(mpTresData->mNo)))
-                && (mpTresData->mSwBit == 0xff || (mpTresData->mSwBit != 0xff
-                    && dComIfGs_isSwitch(mpTresData->mSwBit, room_no)));
+            ret = (m_tresData->mNo == 0xff ||
+                    (m_tresData->mNo != 0xff && !dComIfGs_isTbox(m_tresData->mNo)))
+                && (m_tresData->mSwBit == 0xff || (m_tresData->mSwBit != 0xff
+                    && dComIfGs_isSwitch(m_tresData->mSwBit, room_no)));
         } else {
-            ret = (mpTresData->mNo == 0xff || (mpTresData->mNo != 0xff
-                    && !dComIfGs_isStageTbox(save_table_no, mpTresData->mNo)))
-                && (mpTresData->mSwBit == 0xff ||
-                    (mpTresData->mSwBit != 0xff && mpTresData->mSwBit < 0x80 &&
-                    dComIfGs_isStageSwitch(save_table_no, mpTresData->mSwBit)));
+            ret = (m_tresData->mNo == 0xff || (m_tresData->mNo != 0xff
+                    && !dComIfGs_isStageTbox(save_table_no, m_tresData->mNo)))
+                && (m_tresData->mSwBit == 0xff ||
+                    (m_tresData->mSwBit != 0xff && m_tresData->mSwBit < 0x80 &&
+                    dComIfGs_isStageSwitch(save_table_no, m_tresData->mSwBit)));
         }
         break;
-
-    case 6:
+    case dTres_c::TYPE_GROUP_GOLD_WOLF:
+        JUT_ASSERT(2106, m_tresData->mSwBit != 255);
         if (save_table_no == mSaveTbl) {
-            ret = dComIfGs_isSwitch(mpTresData->mSwBit, room_no) != FALSE;
-        } else if (mpTresData->mSwBit < 0x80) {
-            ret = dComIfGs_isStageSwitch(save_table_no, mpTresData->mSwBit) != FALSE;
+            ret = dComIfGs_isSwitch(m_tresData->mSwBit, room_no) != FALSE;
+        } else if (m_tresData->mSwBit < 0x80) {
+            ret = dComIfGs_isStageSwitch(save_table_no, m_tresData->mSwBit) != FALSE;
         }
         break;
-
-    case 10:
-        ret = mpTresData->mNo != 0xff && dComIfGs_isStageTbox(save_table_no, mpTresData->mNo);
+    case dTres_c::TYPE_GROUP_NPC0:
+        JUT_ASSERT(2118, FALSE);
         break;
-
-    case 13:
-    case 14:
+    case dTres_c::TYPE_GROUP_COACH:
+        JUT_ASSERT(2122, m_tresData->mNo != 255);
+        ret = m_tresData->mNo != 0xff && dComIfGs_isStageTbox(save_table_no, m_tresData->mNo);
+        break;
+    case dTres_c::TYPE_GROUP_SNOW_MAN:
+    case dTres_c::TYPE_GROUP_SNOW_WOMAN:
         if (save_table_no == mSaveTbl) {
-            ret = mpTresData->mSwBit == 0xff ||
-                (mpTresData->mSwBit != 0xff && dComIfGs_isSwitch(mpTresData->mSwBit, room_no));
+            ret = m_tresData->mSwBit == 0xff ||
+                (m_tresData->mSwBit != 0xff && dComIfGs_isSwitch(m_tresData->mSwBit, room_no));
         } else {
-            ret = mpTresData->mSwBit == 0xff || (mpTresData->mSwBit < 0x80
-                && dComIfGs_isStageSwitch(save_table_no, mpTresData->mSwBit));
+            ret = m_tresData->mSwBit == 0xff || (m_tresData->mSwBit < 0x80
+                && dComIfGs_isStageSwitch(save_table_no, m_tresData->mSwBit));
         }
         break;
+    default:
+        JUT_ASSERT(2150, FALSE);
     }
 
     return ret;

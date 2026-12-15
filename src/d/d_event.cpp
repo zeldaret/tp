@@ -1163,6 +1163,12 @@ int dEvt_control_c::moveApproval(void* param_0) {
         break;
     }
 
+    #if VERSION == VERSION_SHIELD_DEBUG
+    if (actor->demoActorID != 0) {
+        return 2;
+    }
+    #endif
+
     if (fopAcM_CheckStatus(actor, fopAcStts_STAFF_PRIMARY_e)) {
         return 2;
     }

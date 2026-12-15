@@ -262,13 +262,17 @@ public:
         mpShape = pShape;
     }
 
+    void setBaseMtxPtr(Mtx* pMtx) {
+        J3D_ASSERT_NULLPTR(528, pMtx);
+        mpBaseMtxPtr = pMtx;
+    }
+
     void setModel(J3DModel* pModel) {
         J3D_ASSERT_NULLPTR(533, pModel != NULL);
         mpModel = pModel;
     }
 
     void setMtxBuffer(J3DMtxBuffer* pMtxBuffer) { mpMtxBuffer = pMtxBuffer; }
-    void setBaseMtxPtr(Mtx* pMtx) { mpBaseMtxPtr = pMtx; }
 
     J3DShape* getShape() const { return mpShape; }
     J3DModel* getModel() const { return mpModel; }

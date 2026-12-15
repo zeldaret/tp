@@ -8,7 +8,7 @@ class CPaneMgr;
 class JKRArchive;
 class JKRExpHeap;
 
-s32 dTimer_createStockTimer();
+fpc_ProcID dTimer_createStockTimer();
 fpc_ProcID dTimer_createTimer(s32 i_mode, u32 i_limitMs, u8 i_type, u8 param_3, f32 param_4, f32 param_5,
                        f32 param_6, f32 param_7);
 u32 dTimer_createGetIn2D(s32 param_0, cXyz i_pos);
@@ -20,6 +20,11 @@ u8 dTimer_isReadyFlag();
 
 class dDlst_TimerScrnDraw_c : public dDlst_base_c {
 public:
+    enum ShowType_e {
+        SHOWTYPE_TIMER_e = (1 << 0),
+        SHOWTYPE_COUNTER_e = (1 << 1),
+    };
+
     struct getin_info {
         /* 0x0 */ f32 bck_frame;
         /* 0x4 */ f32 pikari_frame;
@@ -100,7 +105,7 @@ private:
     /* 0x3BC */ f32 mImageAlpha;
     /* 0x3C0 */ f32 mTimerTransX;
     /* 0x3C4 */ f32 mTimerTransY;
-    /* 0x3C8 */ s32 field_0x3C8;
+    /* 0x3C8 */ s32 mTimerMode;
     /* 0x3CC */ int field_0x3CC;
     /* 0x3D0 */ int field_0x3D0;
     /* 0x3D4 */ int field_0x3D4;
@@ -135,7 +140,7 @@ public:
     bool isStart();
     int createGetIn(cXyz);
 
-    s32 createStart(u16 param_0) { return mp_tm_scrn->createStart(param_0); }
+    s32 createStart(u16 i_msgID) { return mp_tm_scrn->createStart(i_msgID); }
     void show() { mp_tm_scrn->show(); }
     void hide() { mp_tm_scrn->hide(); }
     void setShowType(u8 i_type) { mp_tm_scrn->setShowType(i_type); }

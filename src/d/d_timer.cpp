@@ -23,7 +23,7 @@
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
 
-static int dTimer_createStart2D(s32 param_0, u16 param_1);
+static int dTimer_createStart2D(s32 param_0, u16 i_msgID);
 
 int dTimer_c::_create() {
     int phase_state = dComIfG_resLoad(&m_phase, "Timer");
@@ -61,7 +61,7 @@ int dTimer_c::_create() {
         return phase_state;
     }
 
-    setShowType(appen->type);
+    setShowType(appen->show_type);
 
     if (appen->timer_mode == 10) {
         m_timer_mode = dComIfG_getTimerMode();
@@ -587,19 +587,19 @@ void dDlst_TimerScrnDraw_c::setHIO() {
     }
 }
 
-void dDlst_TimerScrnDraw_c::setScreen(s32 param_0, JKRArchive* i_archive) {
-    field_0x3C8 = param_0;
+void dDlst_TimerScrnDraw_c::setScreen(s32 i_mode, JKRArchive* i_archive) {
+    mTimerMode = i_mode;
     mpArchive = i_archive;
 
-    if (field_0x3C8 == 3 || field_0x3C8 == 4) {
+    if (mTimerMode == 3 || mTimerMode == 4) {
         setScreenBoatRace();
-    } else if (field_0x3C8 == 8) {
+    } else if (mTimerMode == 8) {
         setScreenRider();
     } else {
         setScreenBase();
     }
 
-    setShowType(3);
+    setShowType(SHOWTYPE_TIMER_e | SHOWTYPE_COUNTER_e);
 
     mpGetInScreen = new J2DScreen();
     JUT_ASSERT(0, mpGetInScreen != NULL);
@@ -773,7 +773,7 @@ void dDlst_TimerScrnDraw_c::hideDenominator() {
         }
     }
 
-    if (field_0x3C8 == 8) {
+    if (mTimerMode == 8) {
         mpScreen->search(MULTI_CHAR('n_sl_s'))->hide();
         mpScreen->search('n_sl')->hide();
     } else {
@@ -919,7 +919,7 @@ void dDlst_TimerScrnDraw_c::setCounter(u8 i_count, u8 i_max) {
         if (i_count < field_0x3CC) {
             field_0x3CC--;
 
-            if (field_0x3C8 == 3 || field_0x3C8 == 4) {
+            if (mTimerMode == 3 || mTimerMode == 4) {
                 field_0x3D4 = 60;
             }
         } else if (i_count > field_0x3CC) {
@@ -1084,18 +1084,18 @@ void dDlst_TimerScrnDraw_c::setImagePos(f32 i_posX, f32 i_posY) {
     }
 }
 
-void dDlst_TimerScrnDraw_c::setShowType(u8 i_type) {
-    dComIfG_setTimerType(i_type);
+void dDlst_TimerScrnDraw_c::setShowType(u8 i_showType) {
+    dComIfG_setTimerType(i_showType);
 
     if (mpTimeParent != NULL) {
-        if (i_type & 1) {
+        if (i_showType & 1) {
             mpTimeParent->show();
         } else {
             mpTimeParent->hide();
         }
     }
 
-    if (i_type & 2) {
+    if (i_showType & 2) {
         if (mpCowParent != NULL) {
             mpCowParent->show();
         }
@@ -1554,31 +1554,31 @@ static int dTimer_Create(msg_class* i_this) {
     return static_cast<dTimer_c*>(i_this)->_create();
 }
 
-fpc_ProcID dTimer_createTimer(s32 i_mode, u32 i_limitMs, u8 i_type, u8 param_3, f32 param_4, f32 param_5,
-                       f32 param_6, f32 param_7) {
+fpc_ProcID dTimer_createTimer(s32 i_mode, u32 i_limitMs, u8 i_showType, u8 i_iconType, f32 i_posX, f32 i_posY,
+                              f32 i_rupeeX, f32 i_rupeeY) {
     if (dComIfG_getTimerMode() == -1) {
-        return fopMsgM_Timer_create(fpcNm_TIMER_e, i_mode, i_limitMs, i_type, param_3, param_4,
-                                    param_5, param_6, param_7, NULL);
+        return fopMsgM_Timer_create(fpcNm_TIMER_e, i_mode, i_limitMs, i_showType, i_iconType, i_posX,
+                                    i_posY, i_rupeeX, i_rupeeY, NULL);
     }
 
-    return -1;
+    return fpcM_ERROR_PROCESS_ID_e;
 }
 
-s32 dTimer_createStockTimer() {
+fpc_ProcID dTimer_createStockTimer() {
     if (dComIfG_getTimerMode() != -1) {
         if ((dComIfG_getTimerMode() == 3 || dComIfG_getTimerMode() == 4) &&
-            strcmp(dComIfGp_getStartStageName(), "F_SP115"))
+            strcmp(dComIfGp_getStartStageName(), "F_SP115") != 0)
         {
             dComIfG_setTimerMode(-1);
-            return -1;
+            return fpcM_ERROR_PROCESS_ID_e;
         } else {
             u8 timer_type = dComIfG_getTimerType();
             return fopMsgM_Timer_create(fpcNm_TIMER_e, 10, 0, timer_type, 0, 221.0f, 439.0f, 32.0f,
                                         419.0f, NULL);
         }
-    } else {
-        return -1;
     }
+
+    return fpcM_ERROR_PROCESS_ID_e;
 }
 
 u32 dTimer_createGetIn2D(s32 param_0, cXyz i_pos) {
@@ -1593,9 +1593,9 @@ u32 dTimer_createGetIn2D(s32 param_0, cXyz i_pos) {
     return param_0;
 }
 
-static int dTimer_createStart2D(s32 param_0, u16 param_1) {
+static int dTimer_createStart2D(s32 param_0, u16 i_msgID) {
     if (dComIfG_getTimerPtr() != NULL) {
-        param_0 = dComIfG_getTimerPtr()->createStart(param_1);
+        param_0 = dComIfG_getTimerPtr()->createStart(i_msgID);
     } else {
         param_0 = 0;
     }

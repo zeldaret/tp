@@ -8,15 +8,37 @@
 
 static bool data_80450680 = true;
 
+const char* dTres_c::mTresTypeGroupString[dTres_c::TYPE_GROUP_ENUM_NUMBER] = {
+    "TBOX",
+    "ENTRANCE",
+    "SMALL_KEY",
+    "BOSS",
+    "LIGHT_DROP",
+    "DESTINATION",
+    "GOLD WOLF",
+    "RESTART",
+    "ENTRANCE_LV8",
+    "NPC0",
+    "COACH",
+    "CARRY_IRON",
+    "CARRY_LIGHT",
+    "SNOW_MAN",
+    "SNOW_WOMAN",
+    "C_STATUE",
+    "TKS",
+};
+
 dTres_c::typeGroupData_c* dTres_c::mTypeGroupData;
 
 int dTres_c::createWork() {
-    mTypeGroupData = new dTres_c::typeGroupData_c[0x40];
+    mTypeGroupData = new dTres_c::typeGroupData_c[64];
+    JUT_ASSERT(56, mTypeGroupData != NULL);
     return 1;
 }
 
 void dTres_c::create() {
-    if (dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo()) != ST_BOSS_ROOM) {
+    u32 sttype = dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo());
+    if (sttype != ST_BOSS_ROOM) {
         reset();
     }
 }
@@ -25,7 +47,7 @@ void dTres_c::remove() {
     data_80450680 = true;
 }
 
-dTres_c::type_group_list dTres_c::mTypeGroupListAll[17];
+dTres_c::type_group_list dTres_c::mTypeGroupListAll[dTres_c::TYPE_GROUP_ENUM_NUMBER];
 
 u16 dTres_c::mNum;
 
@@ -34,125 +56,163 @@ void dTres_c::reset() {
         mNum = 0;
         data_80450680 = false;
 
-        for (int i = 0; i < 17; i++) {
-            mTypeGroupListAll[i].field_0x0 = NULL;
+        for (int i = 0; i < TYPE_GROUP_ENUM_NUMBER; i++) {
+            mTypeGroupListAll[i].mpFirstData = NULL;
             mTypeGroupListAll[i].field_0x4 = NULL;
             mTypeGroupListAll[i].mNumber = 0;
         }
     }
 }
 
-void dTres_c::addData(dTres_c::list_class* p_list, s8 roomNo) {
-    if (dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo()) != ST_BOSS_ROOM) {
-        reset();
+void dTres_c::addData(dTres_c::list_class* i_list, s8 i_roomNo) {
+    u32 sttype = dStage_stagInfo_GetSTType(dComIfGp_getStage()->getStagInfo());
+    if (sttype == ST_BOSS_ROOM) {
+        return;
+    }
 
-        data_s* listData = p_list->field_0x4->getDataPointer();
-        typeGroupData_c* groupData = &mTypeGroupData[mNum];
-        for (int i = 0; i < p_list->field_0x0; i++, listData++, groupData++) {
-            *(data_s*)groupData = *listData;
-            groupData->mRoomNo = roomNo;
-            groupData->mStatus = 0;
+    reset();
 
-            u32 typeGroupNo = getTypeToTypeGroupNo(groupData->mType);
-            groupData->setNextDataPointer(NULL);
-            groupData->setTypeGroupNo(typeGroupNo);
+    data_s* listData = i_list->mData;
+    typeGroupData_c* groupData = &mTypeGroupData[mNum];
+    int typeGroupNo;
+    for (int i = 0; i < i_list->field_0x0; i++) {
+        JUT_ASSERT(175, mNum < dSv_memBit_c::TBOX_MAX);
+        data_s* sp10 = (data_s*)groupData->getDataPointer();
 
-            type_group_list* typeGroupList = mTypeGroupListAll + typeGroupNo;
-            if (typeGroupList->field_0x0 == NULL) {
-                typeGroupList->field_0x0 = groupData;
-            }
+        *sp10 = *listData;
+        sp10->mRoomNo = i_roomNo;
+        sp10->mStatus = 0;
 
-            if (typeGroupList->field_0x4 != NULL) {
-                typeGroupList->field_0x4->setNextDataPointer(groupData);
-            }
-            typeGroupList->field_0x4 = groupData;
-            typeGroupList->mNumber++;
+        typeGroupNo = getTypeToTypeGroupNo(sp10->mType);
+        JUT_ASSERT(186, (typeGroupNo >= 0) && (typeGroupNo < TYPE_GROUP_ENUM_NUMBER));
 
-            switch (groupData->mType) {
-                case 0xFF:
-                    checkTreasureBox(groupData);
-                    break;
-            }
+        groupData->setNextDataPointer(NULL);
+        groupData->setTypeGroupNo(typeGroupNo);
 
-            mNum++;
+        type_group_list* typeGroupList = mTypeGroupListAll + typeGroupNo;
+        if (typeGroupList->mpFirstData == NULL) {
+            typeGroupList->mpFirstData = groupData;
         }
+        if (typeGroupList->field_0x4 != NULL) {
+            typeGroupList->field_0x4->setNextDataPointer(groupData);
+        }
+        typeGroupList->field_0x4 = groupData;
+        typeGroupList->mNumber++;
+
+        JUT_ASSERT(205, typeGroupList != NULL);
+        JUT_ASSERT(206, typeGroupList->mNumber < dSv_memBit_c::TBOX_MAX);
+
+        switch (sp10->mType) {
+        case 0xFF:
+            checkTreasureBox(sp10);
+            break;
+        }
+
+        listData++;
+        groupData++;
+        mNum++;
+        JUT_ASSERT(218, mNum <= dSv_memBit_c::TBOX_MAX);
     }
 }
 
-void dTres_c::checkTreasureBox(dTres_c::data_s* param_0) {
-    if (param_0->mSwBit != 0xff && param_0->mArg1 != 0xff){
-        dPath* path = dPath_GetRoomPath(param_0->mArg1, -1);
+void dTres_c::checkTreasureBox(dTres_c::data_s* i_data) {
+    if (i_data->mSwBit != 0xff && i_data->mArg1 != 0xff) {
+        bool sp8 = false;
+        dPath* path = dPath_GetRoomPath(i_data->mArg1, -1);
+        dPnt* point;
 
         if (path == NULL) return;
 
-        if (param_0->mArg2 == 0) {
+        if (i_data->mArg2 == 0) {
             s16 sVar5 = 0;
             for (int i = 0; i < 4; i++) {
                 int sStack_62;
-                if (dComIfGs_isSwitch(param_0->mSwBit + i, param_0->mRoomNo) != 0) {
+                if (dComIfGs_isSwitch(i_data->mSwBit + i, i_data->mRoomNo)) {
                     sStack_62 = (1 << i);
                 } else {
                     sStack_62 = 0;
                 }
                 sVar5 += sStack_62;
             }
+
             if (sVar5 != 0) {
-                s16 uStack_34 = cM_deg2s((sVar5 - 1) * 0x18 + 12);
-                cXyz cStack_48(path->m_points[0].m_position);
-                cXyz cStack_54(path->m_points[path->m_num - 1].m_position);
-                f32 dVar7 = cStack_48.absXZ(cStack_54);
-                cXyz local_60(0.0f, 0.0f, dVar7);
-                mDoMtx_stack_c::YrotS(uStack_34);
-                mDoMtx_stack_c::multVec(&local_60, &local_60);
-                local_60 += cStack_48;
-                local_60.y = cStack_54.y;
-                param_0->mPos = local_60;
+                s16 rotY = cM_deg2s((sVar5 - 1) * 24 + 12);
+
+                cXyz start_pos;
+                cXyz end_pos;
+                start_pos = path->m_points[0].m_position;
+                end_pos = path->m_points[path->m_num - 1].m_position;
+
+                f32 xz_dist = start_pos.absXZ(end_pos);
+                cXyz pos(0.0f, 0.0f, xz_dist);
+                mDoMtx_stack_c::YrotS(rotY);
+                mDoMtx_stack_c::multVec(&pos, &pos);
+                pos += start_pos;
+                pos.y = end_pos.y;
+
+                i_data->mPos.x = pos.x;
+                i_data->mPos.y = pos.y;
+                i_data->mPos.z = pos.z;
             } else {
-                param_0->mPos = path->m_points[0].m_position;
+                point = &path->m_points[0];
+                i_data->mPos.x = point->m_position.x;
+                i_data->mPos.y = point->m_position.y;
+                i_data->mPos.z = point->m_position.z;
             }
-            dMapInfo_n::correctionOriginPos(param_0->mRoomNo, &param_0->mPos);
+
+            dMapInfo_n::correctionOriginPos(i_data->mRoomNo, &i_data->mPos);
         } else {
-            dPnt* point;
-            if (dComIfGs_isSwitch(param_0->mSwBit, param_0->mRoomNo)) {
+            if (dComIfGs_isSwitch(i_data->mSwBit, i_data->mRoomNo)) {
                 point = &path->m_points[path->m_num - 1];
             } else {
                 point = &path->m_points[0];
             }
 
-            param_0->mPos = point->m_position;
-            dMapInfo_n::correctionOriginPos(param_0->mRoomNo, &param_0->mPos);
+            i_data->mPos.x = point->m_position.x;
+            i_data->mPos.y = point->m_position.y;
+            i_data->mPos.z = point->m_position.z;
+            dMapInfo_n::correctionOriginPos(i_data->mRoomNo, &i_data->mPos);
         }
     }
 }
 
-void dTres_c::onStatus(u8 listIdx, int param_1, int flag) {
-    typeGroupData_c* groupData = getFirstData(listIdx);
-    int typeGroupNo = getTypeGroupNumber(listIdx);
+void dTres_c::onStatus(u8 i_typeGroupNo, int i_no, int i_flag) {
+    typeGroupData_c* groupData = getFirstData(i_typeGroupNo);
+    int number = getTypeGroupNumber(i_typeGroupNo);
 
-    for (int i = 0; i < typeGroupNo; i++) {
-        if (param_1 == groupData->getNo()) {
-            u8 status = groupData->getStatus();
+    int i;
+    u8 status;
+    for (i = 0; i < number; i++) {
+        if (i_no == groupData->getNo()) {
+            status = groupData->getStatus();
 
-            cLib_onBit<u8>(status, flag);
+            cLib_onBit<u8>(status, i_flag);
             groupData->setStatus(status);
         }
         groupData = getNextData(groupData);
     }
 }
 
-void dTres_c::offStatus(u8 listIdx, int param_1, int flag) {
-    typeGroupData_c* groupData = getFirstData(listIdx);
-    s32 typeGroupNo = getTypeGroupNumber(listIdx);
+void dTres_c::offStatus(u8 i_typeGroupNo, int i_no, int i_flag) {
+    typeGroupData_c* groupData = getFirstData(i_typeGroupNo);
+    int number = getTypeGroupNumber(i_typeGroupNo);
 
-    for (int i = 0; i < typeGroupNo; i++) {
-        if (param_1 == groupData->getNo()) {
-            u8 status = groupData->getStatus();
+    int i;
+    u8 status;
+    for (i = 0; i < number; i++) {
+        if (i_no == groupData->getNo()) {
+            status = groupData->getStatus();
 
-            cLib_offBit<u8>(status, flag);
+            cLib_offBit<u8>(status, i_flag);
             groupData->setStatus(status);
         }
         groupData = getNextData(groupData);
     }
+}
+
+BOOL dTres_c::chkStatus(const dTres_c::data_s* i_data, int i_flag) {
+    int status = i_data->mStatus;
+    return cLib_checkBit<u8>(status, i_flag);
 }
 
 bool dTres_c::getBossIconFloorNo(int* o_floorNo) {
@@ -162,77 +222,98 @@ bool dTres_c::getBossIconFloorNo(int* o_floorNo) {
         return 0;
     }
 
-    ret = 0;
+    ret = false;
     *o_floorNo = 0;
-    typeGroupData_c* groupData = getFirstData(3);
 
+    typeGroupData_c* groupData = getFirstData(TYPE_GROUP_BOSS);
     if (groupData != NULL && dComIfGs_isDungeonItemCompass()) {
-        if ((groupData->getSwBit() == 0xFF ||
-             (groupData->getSwBit() != 0xFF &&
-              dComIfGs_isSwitch(groupData->getSwBit(), groupData->getRoomNo()))) &&
-            !dComIfGs_isStageBossEnemy()) {
-            *o_floorNo =
-                dMapInfo_c::calcFloorNo(groupData->getPos()->y, true, groupData->getRoomNo());
-            ret = 1;
+        if ((groupData->getSwBit() == 0xFF
+             || (groupData->getSwBit() != 0xFF
+                 && dComIfGs_isSwitch(groupData->getSwBit(), groupData->getRoomNo())
+                )
+            ) && !dComIfGs_isStageBossEnemy())
+        {
+            *o_floorNo = dMapInfo_c::calcFloorNo(groupData->getPos()->y, true, groupData->getRoomNo());
+            ret = true;
         }
     }
 
     return ret;
 }
 
-dTres_c::typeGroupData_c* dTres_c::getFirstData(u8 listIdx) {
-    if (mTypeGroupListAll + listIdx == NULL) {
+dTres_c::typeGroupData_c* dTres_c::getFirstData(u8 i_typeGroupNo) {
+    type_group_list* list = &mTypeGroupListAll[i_typeGroupNo];
+    if (list == NULL) {
         return NULL;
     }
 
-    if ((s32)mTypeGroupListAll[listIdx].mNumber == 0) {
+    int number = list->mNumber;
+    if (number == 0) {
         return NULL;
     }
 
-    return mTypeGroupListAll[listIdx].field_0x0;
+    return list->mpFirstData;
 }
 
-dTres_c::typeGroupData_c* dTres_c::getNextData(dTres_c::typeGroupData_c* p_data) {
-    if (p_data == NULL) {
+dTres_c::typeGroupData_c* dTres_c::getNextData(dTres_c::typeGroupData_c* i_typeGroupData) {
+    if (i_typeGroupData == NULL) {
         return NULL;
     }
 
-    return p_data->getNextDataPointer();
+    return i_typeGroupData->getNextDataPointer();
 }
 
-dTres_c::typeGroupData_c* dTres_c::getNextData(dTres_c::typeGroupData_c const* p_data) {
-    if (p_data == NULL) {
+dTres_c::typeGroupData_c* dTres_c::getNextData(dTres_c::typeGroupData_c const* i_typeGroupData) {
+    if (i_typeGroupData == NULL) {
         return NULL;
     }
 
-    return p_data->getNextDataPointer();
+    return i_typeGroupData->getNextDataPointer();
 }
 
-void dTres_c::setPosition(int dataNo, u8 listIdx, Vec const* i_pos, int i_roomNo) {
-    typeGroupData_c* groupData = getFirstData(listIdx);
+void dTres_c::setPosition(int i_no, u8 i_typeGroupNo, Vec const* i_pos, int i_roomNo) {
+    JUT_ASSERT(569, i_pos != NULL);
 
-    for (int i = getTypeGroupNumber(listIdx); i > 0; i--) {
-        if (dataNo == groupData->getNo()) {
-            Vec pos;
-            pos.x = i_pos->x;
-            pos.y = i_pos->y;
-            pos.z = i_pos->z;
+    typeGroupData_c* groupData = getFirstData(i_typeGroupNo);
+
+    int number = getTypeGroupNumber(i_typeGroupNo);
+    int i;
+    Vec pos;
+    for (i = 0; i < number; i++) {
+        if (i_no == groupData->getNo()) {
+            pos = *i_pos;
 
             if (i_roomNo >= 0) {
                 groupData->setRoomNo(i_roomNo);
             }
+
             dMapInfo_n::correctionOriginPos(groupData->getRoomNo(), &pos);
             groupData->setPos(pos);
             return;
         }
+    
         groupData = groupData->getNextDataPointer();
     }
 }
 
-u8 const dTres_c::typeToTypeGroup[17][2] = {
-    {0xFF, 0x00}, {0x00, 0x01}, {0x01, 0x02}, {0x02, 0x03}, {0x03, 0x04}, {0x04, 0x05},
-    {0x05, 0x06}, {0x06, 0x07}, {0x07, 0x08}, {0x80, 0x09}, {0x81, 0x0A}, {0x82, 0x0B},
-    {0x83, 0x0C}, {0x84, 0x0D}, {0x85, 0x0E}, {0x87, 0x0F}, {0x88, 0x10},
+u8 const dTres_c::typeToTypeGroup[dTres_c::TYPE_GROUP_ENUM_NUMBER][2] = {
+    /* TBOX         */ {0xFF, TYPE_GROUP_TBOX},
+    /* ENTRANCE     */ {0x00, TYPE_GROUP_ENTRANCE},
+    /* SMALL_KEY    */ {0x01, TYPE_GROUP_SMALL_KEY},
+    /* BOSS         */ {0x02, TYPE_GROUP_BOSS},
+    /* LIGHT_DROP   */ {0x03, TYPE_GROUP_LIGHT_DROP},
+    /* DESTINATION  */ {0x04, TYPE_GROUP_DESTINATION},
+    /* GOLD_WOLF    */ {0x05, TYPE_GROUP_GOLD_WOLF},
+    /* RESTART      */ {0x06, TYPE_GROUP_RESTART},
+    /* ENTRANCE_LV8 */ {0x07, TYPE_GROUP_ENTRANCE_LV8},
+    /* NPC0         */ {0x80, TYPE_GROUP_NPC0},
+    /* COACH        */ {0x81, TYPE_GROUP_COACH},
+    /* CARRY_IRON   */ {0x82, TYPE_GROUP_CARRY_IRON},
+    /* CARRY_LIGHT  */ {0x83, TYPE_GROUP_CARRY_LIGHT},
+    /* SNOW_MAN     */ {0x84, TYPE_GROUP_SNOW_MAN},
+    /* SNOW_WOMAN   */ {0x85, TYPE_GROUP_SNOW_WOMAN},
+    /* C_STATUE     */ {0x87, TYPE_GROUP_C_STATUE},
+    /* TKS          */ {0x88, TYPE_GROUP_TKS},
 };
 
 u8 dTres_c::getTypeGroupNoToType(u8 i_typeGroupNo) {
@@ -241,8 +322,8 @@ u8 dTres_c::getTypeGroupNoToType(u8 i_typeGroupNo) {
 }
 
 u8 dTres_c::getTypeToTypeGroupNo(u8 i_type) {
-    int rt = 17;
-    for (int i = 0; i < 17; i++) {
+    int rt = TYPE_GROUP_ENUM_NUMBER;
+    for (int i = 0; i < TYPE_GROUP_ENUM_NUMBER; i++) {
         if (i_type == typeToTypeGroup[i][0]) {
             rt = typeToTypeGroup[i][1];
             break;
@@ -250,6 +331,5 @@ u8 dTres_c::getTypeToTypeGroupNo(u8 i_type) {
     }
 
     JUT_ASSERT(674, rt < TYPE_GROUP_ENUM_NUMBER);
-
     return rt;
 }

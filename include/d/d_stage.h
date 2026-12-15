@@ -1455,6 +1455,10 @@ inline u32 dStage_stagInfo_GetMiniMap(stage_stag_info_class* pstag) {
     return (pstag->field_0x0a >> 0xD) & 7;
 }
 
+inline bool dStage_stagInfo_ChkMiniMap(stage_stag_info_class* pstag) {
+    return dStage_stagInfo_GetMiniMap(pstag);
+}
+
 inline u32 dStage_stagInfo_GetParticleNo(stage_stag_info_class* p_info) {
     return (p_info->field_0x0a >> 0x3) & 0xFF;
 }
@@ -1484,15 +1488,15 @@ inline BOOL dStage_staginfo_GetArchiveHeap(stage_stag_info_class* p_info) {
     return p_info->field_0x0a & 0x1000;
 }
 
-inline int dStage_stagInfo_GetGapLevel(stage_stag_info_class* pstag) {
+inline s16 dStage_stagInfo_GetGapLevel(stage_stag_info_class* pstag) {
     return pstag->mGapLevel;
 }
 
-inline int dStage_stagInfo_GetRangeUp(stage_stag_info_class* pstag) {
+inline s16 dStage_stagInfo_GetRangeUp(stage_stag_info_class* pstag) {
     return pstag->mRangeUp;
 }
 
-inline int dStage_stagInfo_GetRangeDown(stage_stag_info_class* pstag) {
+inline s16 dStage_stagInfo_GetRangeDown(stage_stag_info_class* pstag) {
     return pstag->mRangeDown;
 }
 
@@ -1584,11 +1588,11 @@ inline f32 dStage_FileList2_dt_GetFrontRmZ(const dStage_FileList2_dt_c* p_fList2
     return p_fList2->mFrontRmZ;
 }
 
-inline s8 dStage_FileList2_dt_GetMinFloorNo(dStage_FileList2_dt_c* p_fList2) {
+inline s8 dStage_FileList2_dt_GetMinFloorNo(const dStage_FileList2_dt_c* p_fList2) {
     return p_fList2->mMinFloorNo;
 }
 
-inline s8 dStage_FileList2_dt_GetMaxFloorNo(dStage_FileList2_dt_c* p_fList2) {
+inline s8 dStage_FileList2_dt_GetMaxFloorNo(const dStage_FileList2_dt_c* p_fList2) {
     return p_fList2->mMaxFloorNo;
 }
 

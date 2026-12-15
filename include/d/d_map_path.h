@@ -31,9 +31,41 @@ public:
 };
 
 namespace dMpath_HIO_n {
+    enum controlType_e {
+        TYPE_SLIDER_U8 = 0,
+        TYPE_SLIDER_S16 = 1,
+        TYPE_SLIDER_S32 = 2,
+        TYPE_SLIDER_F32 = 3,
+        TYPE_CHECKBOX = 4,
+        TYPE_LABEL = 7,
+        TYPE_START_NODE = 8,
+        TYPE_START_NODE2 = 9,
+        TYPE_END_ALL_NODES = 10,
+        TYPE_SLIDER_RGBA = 11,
+        TYPE_SLIDER_RGB5A3 = 12,
+        TYPE_COMBOBOX_U8 = 13,
+
+        TYPE_TEMP_SLIDER_U8 = 14,
+        TYPE_TEMP_SLIDER_S16 = 15,
+        TYPE_TEMP_SLIDER_S32 = 16,
+        TYPE_TEMP_SLIDER_F32 = 17,
+        TYPE_TEMP_CHECKBOX = 18,
+        TYPE_TEMP_LABEL = 21,
+    };
+
+    struct listData_s {
+        /* 0x00 */ s8 type;
+        /* 0x04 */ char* _0x4;
+        /* 0x08 */ char* label;
+        /* 0x0C */ void* pSrcData;
+        /* 0x10 */ f32 arg0;
+        /* 0x14 */ f32 arg1;
+        /* 0x18 */ u8 unk_0x18[4];
+    };
+
     struct list_s {
-        /* 0x00 */ const void* field_0x0;
-        /* 0x04 */ u32 field_0x4;
+        /* 0x00 */ const listData_s* pdata;
+        /* 0x04 */ int entryNum;
     };
 
     struct resData_s {};
@@ -89,6 +121,7 @@ public:
     }
     void set(const GXColor& c) { set(c.r, c.g, c.b, c.a); }
     const dMpath_RGB5A3_s& getRGB5A3() const { return mColor; }
+    const dMpath_RGB5A3_s& getRGB5A3_U16() const { return mColor; }
 };
 
 class dMpath_RGB5A3_palDt_c {

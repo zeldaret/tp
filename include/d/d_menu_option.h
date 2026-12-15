@@ -17,6 +17,20 @@ class dSelect_cursor_c;
 
 class dMenu_Option_c : public dDlst_base_c {
 public:
+    enum {
+        PROC_ATTEN_e,
+#if VERSION == VERSION_GCN_JPN
+        PROC_RUBY_e,
+#endif
+        PROC_VIB_e,
+        PROC_SOUND_e,
+        PROC_CHANGE_MOVE_e,
+        PROC_CONFIRM_OPEN_MOVE_e,
+        PROC_CONFIRM_MOVE_MOVE_e,
+        PROC_CONFIRM_SELECT_MOVE_e,
+        PROC_CONFIRM_CLOSE_MOVE_e,
+    };
+
     dMenu_Option_c(JKRArchive*, STControl*);
     void _create();
     void _delete();

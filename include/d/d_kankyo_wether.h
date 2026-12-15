@@ -188,7 +188,7 @@ struct HOUSI_EFF {
     /* 0x04 */ cXyz mPosition;
     /* 0x10 */ cXyz mBasePos;
     /* 0x1C */ cXyz mSpeed;
-    /* 0x28 */ cXyz mScale;
+    /* 0x28 */ Vec mScale;
     /* 0x34 */ f32 field_0x34;
     /* 0x38 */ f32 field_0x38;
     /* 0x3C */ u16 field_0x3c;

@@ -2364,10 +2364,7 @@ s16 fopAcM_getPolygonAngle(cM3dGPla const* p_plane, s16 param_1) {
 #endif
     }
 
-    f32 cos = cM_scos(p_plane->mNormal.atan2sX_Z() - param_1);
-    f32 xz = JMAFastSqrt(SQUARE(p_plane->mNormal.x) + SQUARE(p_plane->mNormal.z));
-    xz *= cos;
-    return cM_atan2s(xz, p_plane->mNormal.y);
+    return cM_atan2s(JMAFastSqrt(SQUARE(p_plane->mNormal.x) + SQUARE(p_plane->mNormal.z)) * cM_scos(p_plane->mNormal.atan2sX_Z() - param_1), p_plane->mNormal.y);
 }
 
 bool fopAcM_lc_c::lineCheck(cXyz const* i_start, cXyz const* i_end, fopAc_ac_c const* i_actor) {

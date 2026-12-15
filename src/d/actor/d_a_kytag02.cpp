@@ -8,8 +8,6 @@
 #include "d/actor/d_a_kytag02.h"
 #include "f_op/f_op_actor_mng.h"
 
-/* -80855AC0 000078 0008+00 1/0 0/0 0/0 .text            daKytag02_Draw__FP13kytag02_class
- */
 static int daKytag02_Draw(kytag02_class* i_this) {
     return 1;
 }

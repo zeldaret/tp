@@ -11,6 +11,8 @@
 #include "d/d_com_inf_game.h"
 #include <cstring>
 
+#include "d/d_debug_viewer.h"
+
 static int daKytag04_Draw(kytag04_class* i_this) {
     dScnKy_env_light_c* kankyo = dKy_getEnvlight();
     camera_process_class* camera = dComIfGp_getCamera(0);
@@ -32,6 +34,12 @@ static int daKytag04_Draw(kytag04_class* i_this) {
 
     a_this->attention_info.position = sp68;
     a_this->eyePos = a_this->attention_info.position;
+
+    #if DEBUG
+    if (g_kankyoHIO.display_env_tag_debug) {
+        dDbVw_drawCylinderOpa(a_this->current.pos, 100.0f, 100.0f, (GXColor){0x00, 0xFF, 0xFF, 0x78}, TRUE);
+    }
+    #endif
 
     if (i_this->field_0x5b4 == 4 || i_this->field_0x5b4 == 5) {
         if (i_this->field_0x5b4 == 4) {

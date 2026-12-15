@@ -353,7 +353,7 @@ inline dMsgObject_c* dMsgObject_getMsgObjectClass() {
 }
 
 inline void dMsgObject_demoMessageGroup() {
-    dMsgObject_c::demoMessageGroup();
+    dMsgObject_getMsgObjectClass()->demoMessageGroup();
 }
 
 inline bool dMsgObject_isTalkNowCheck() {
@@ -438,11 +438,11 @@ inline void dMsgObject_offCameraCancelFlag() {
 }
 
 inline void dMsgObject_onKillMessageFlag() {
-    dMsgObject_c::onKillMessageFlag();
+    dMsgObject_getMsgObjectClass()->onKillMessageFlag();
 }
 
 inline void dMsgObject_setKillMessageFlag() {
-    dMsgObject_c::setKillMessageFlag();
+    dMsgObject_getMsgObjectClass()->setKillMessageFlag();
 }
 
 inline void dMsgObject_endFlowGroup() {
