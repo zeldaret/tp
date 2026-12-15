@@ -74,14 +74,16 @@ void dTres_c::addData(dTres_c::list_class* i_list, s8 i_roomNo) {
 
     data_s* listData = i_list->mData;
     typeGroupData_c* groupData = &mTypeGroupData[mNum];
+    int typeGroupNo;
     for (int i = 0; i < i_list->field_0x0; i++) {
         JUT_ASSERT(175, mNum < dSv_memBit_c::TBOX_MAX);
+        data_s* sp10 = (data_s*)groupData->getDataPointer();
 
-        *(data_s*)groupData = *listData;
-        groupData->mRoomNo = i_roomNo;
-        groupData->mStatus = 0;
+        *sp10 = *listData;
+        sp10->mRoomNo = i_roomNo;
+        sp10->mStatus = 0;
 
-        int typeGroupNo = getTypeToTypeGroupNo(groupData->mType);
+        typeGroupNo = getTypeToTypeGroupNo(sp10->mType);
         JUT_ASSERT(186, (typeGroupNo >= 0) && (typeGroupNo < TYPE_GROUP_ENUM_NUMBER));
 
         groupData->setNextDataPointer(NULL);
@@ -100,9 +102,9 @@ void dTres_c::addData(dTres_c::list_class* i_list, s8 i_roomNo) {
         JUT_ASSERT(205, typeGroupList != NULL);
         JUT_ASSERT(206, typeGroupList->mNumber < dSv_memBit_c::TBOX_MAX);
 
-        switch (groupData->mType) {
+        switch (sp10->mType) {
         case 0xFF:
-            checkTreasureBox(groupData);
+            checkTreasureBox(sp10);
             break;
         }
 
