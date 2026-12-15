@@ -13,7 +13,7 @@ import { WORDMARK_DURATION_MS } from "@/components/branding/wordmarkGeometry";
 import { studioMarkLayout } from "@/utils/branding/studioMark";
 import "./studioSplash.css";
 
-const HOLD_MS = 1400;
+const HOLD_MS = 3500;
 const FADE_OUT_MS = 900;
 const bellsStartMS = 36000;
 

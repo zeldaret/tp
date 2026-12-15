@@ -62,5 +62,5 @@
   left: 0;
   background-color: #000000;
   pointer-events: none;
-  animation: rainfallSplashFadeIn 4000ms linear 4000ms both;
+  animation: rainfallSplashFadeIn 1000ms linear 7000ms both;
 }
