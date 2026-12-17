@@ -5219,15 +5219,16 @@ void daAlink_c::setStepsOffset() {
     if (!(fabsf(speedF) < 1.0f)) {
         s16 temp_r3 = getGroundAngle(&mLinkAcch.m_gnd, current.angle.y);
         f32 temp_f30 = cM_ssin(temp_r3) / cM_scos(temp_r3);
+        f32 stepDist = speedF * DELTA_TIME;
 
-        cXyz sp14(current.pos.x + (speedF * cM_ssin(current.angle.y)), current.pos.y + l_autoUpHeight, current.pos.z + (speedF * cM_scos(current.angle.y)));
+        cXyz sp14(current.pos.x + (stepDist * cM_ssin(current.angle.y)), current.pos.y + l_autoUpHeight, current.pos.z + (stepDist * cM_scos(current.angle.y)));
         mLinkGndChk.SetPos(&sp14);
 
         f32 temp_f1 = dComIfG_Bgsp().GroundCross(&mLinkGndChk);
-        f32 temp_f31 = (temp_f1 - current.pos.y) - (-speedF * temp_f30);
+        f32 temp_f31 = (temp_f1 - current.pos.y) - (-stepDist * temp_f30);
         if (temp_f31 > 1.0f) {
             field_0x2b9c = temp_f1 - current.pos.y;
-            field_0x2b98 -= 0.7f * temp_f31 * DELTA_TIME;
+            field_0x2b98 -= 0.7f * temp_f31;
         } else {
             sp14 = field_0x3798 - current.pos;
 
