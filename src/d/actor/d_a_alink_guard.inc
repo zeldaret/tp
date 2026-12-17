@@ -478,7 +478,7 @@ int daAlink_c::procGuardAttack() {
         if (framectrl->getFrame() > field_0x3484) {
             onModeFlg(4);
             checkNextAction(1);
-        } else if (framectrl->getFrame() >= field_0x3478 && framectrl->getFrame() < field_0x347c) {
+        } else if (framectrl->getFrame() >= field_0x3478 && framectrl->getFrame() <= field_0x347c - 1.0f) {
             if (mProcVar5.field_0x3012 == 0) {
                 mNormalSpeed = field_0x3480;
             }
