@@ -146,9 +146,35 @@ elseif(APPLE)
         XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "${IOS_CODE_SIGN_IDENTITY}"
         XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "${IOS_DEVELOPMENT_TEAM}"
     )
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(CR_IOS_ICONS
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/ios/AppIcon60x60@2x.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/ios/AppIcon60x60@3x.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/ios/AppIcon76x76@2x~ipad.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/ios/AppIcon83.5x83.5@2x~ipad.png")
+        add_custom_command(TARGET courage POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CR_IOS_ICONS} "$<TARGET_BUNDLE_DIR:courage>"
+            VERBATIM)
+    else()
+        set(CR_MACOS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/macos/CourageReborn.icns")
+        target_sources(courage PRIVATE "${CR_MACOS_ICON}")
+        set_source_files_properties("${CR_MACOS_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+        set_target_properties(courage PROPERTIES MACOSX_BUNDLE_ICON_FILE "CourageReborn.icns")
+    endif()
 else()
     add_executable(courage ${GAME_SOURCES} ${PORT_SOURCES})
     set_target_properties(courage PROPERTIES OUTPUT_NAME "CourageReborn")
+endif()
+
+if(WIN32)
+    enable_language(RC)
+    set(CR_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/windows/CourageReborn.ico")
+    set(CR_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/generated/CourageReborn.rc")
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/assets/windows/CourageReborn.rc.in" "${CR_WINDOWS_RC}" @ONLY)
+    set_source_files_properties("${CR_WINDOWS_RC}" PROPERTIES OBJECT_DEPENDS "${CR_WINDOWS_ICON}")
+    add_library(cr_windows_resources OBJECT "${CR_WINDOWS_RC}")
+    target_link_libraries(courage PRIVATE cr_windows_resources)
 endif()
 
 if(COMMAND target_precompile_headers)

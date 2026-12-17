@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Courage Reborn
+Exec=CourageReborn
+Icon=org.linifadomra.courage_reborn
+StartupWMClass=org.linifadomra.courage_reborn
+Categories=Game;

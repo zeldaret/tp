@@ -96,4 +96,5 @@ else()
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
         "${CR_PLATFORM_IMPL_DIR}/platform_linux.cpp"
         "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/window_icon.cmake)
 endif()
