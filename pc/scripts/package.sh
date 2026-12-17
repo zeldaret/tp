@@ -24,16 +24,8 @@ if [[ ! -f "$EXECUTABLE" ]]; then
     exit 1
 fi
 
-ICON_PATH=""
-for candidate in \
-    "$PROJECT_ROOT/assets/WolfSymbol.png" \
-    "$BUILD_DIR/ui/wolf.png" \
-    "$PROJECT_ROOT/ui/dist/wolf.png"; do
-    if [[ -f "$candidate" ]]; then
-        ICON_PATH="$candidate"
-        break
-    fi
-done
+APP_ID="org.linifadomra.courage_reborn"
+LINUX_ASSETS="$PROJECT_ROOT/assets/linux"
 
 WORK_DIR="$BUILD_DIR/appimage-workspace"
 APPDIR="$WORK_DIR/AppDir"
@@ -68,23 +60,11 @@ if [[ -d "$DEPS_DIR" ]]; then
     done
 fi
 
-echo "==> Creating .desktop file..."
-cat > "$APPDIR/courage-reborn.desktop" <<EOF
-[Desktop Entry]
-Name=Courage Reborn
-Exec=$EXECUTABLE_NAME
-Icon=courage-reborn
-Type=Application
-Categories=Game;
-EOF
-
-if [[ -n "$ICON_PATH" ]]; then
-    echo "==> Copying icon from $ICON_PATH..."
-    cp "$ICON_PATH" "$APPDIR/courage-reborn.png"
-else
-    echo "Error: no application icon found" >&2
-    exit 1
-fi
+echo "==> Copying .desktop file and icons..."
+cp "$LINUX_ASSETS/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
+cp "$LINUX_ASSETS/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
+mkdir -p "$APPDIR/usr/share/icons"
+cp -r "$LINUX_ASSETS/hicolor" "$APPDIR/usr/share/icons/hicolor"
 
 echo "==> Downloading appimagetool..."
 APPIMAGETOOL="$WORK_DIR/appimagetool-x86_64.AppImage"

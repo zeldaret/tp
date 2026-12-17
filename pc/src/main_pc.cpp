@@ -370,6 +370,7 @@ int main(int argc, char *argv[]) {
     if (!rainfall::renderer::init(&rfConfig)) {
         failStartup(*platform, "The renderer failed to start.");
     }
+    platform->OnWindowCreated();
 
     rainfall::renderer::setVSync(Config::display.vsync.value);
     rainfall::renderer::setBloomBlur(Config::enhancements.enhanced_bloom.value);

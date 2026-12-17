@@ -11,6 +11,7 @@ namespace cr::platform::impl {
         virtual ~PlatformLinux() = default;
 
         std::string GetName() const override;
+        void OnWindowCreated() override;
 
     protected:
         void WriteRegisters(FILE* log, void* ctx) override;
