@@ -1770,6 +1770,7 @@ public:
     int procSlideLandInit(int);
     int procSlideLand();
     int procFrontRollInit();
+    bool checkFrontRollStepWall(s16* o_wallAngle);
     int procFrontRoll();
     int procFrontRollCrashInit();
     int procFrontRollCrash();

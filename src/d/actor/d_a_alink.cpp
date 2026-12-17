@@ -16227,9 +16227,45 @@ int daAlink_c::procFrontRollInit() {
     return 1;
 }
 
+bool daAlink_c::checkFrontRollStepWall(s16* o_wallAngle) {
+    f32 reach = speedF * (1.0f - DELTA_TIME);
+    if (reach <= 0.0f || !mLinkAcch.ChkGroundHit()) {
+        return false;
+    }
+
+    f32 sinY = cM_ssin(current.angle.y);
+    f32 cosY = cM_scos(current.angle.y);
+
+    cXyz groundPos(current.pos.x + reach * sinY, current.pos.y + l_autoUpHeight, current.pos.z + reach * cosY);
+    mLinkGndChk.SetPos(&groundPos);
+    if (dComIfG_Bgsp().GroundCross(&mLinkGndChk) - current.pos.y <= 1.0f) {
+        return false;
+    }
+
+    f32 wallReach = reach + mAcchCir[0].GetWallR();
+    cXyz startPos(current.pos.x, current.pos.y + mAcchCir[0].GetWallH(), current.pos.z);
+    cXyz endPos(startPos.x + wallReach * sinY, startPos.y, startPos.z + wallReach * cosY);
+    if (!commonLineCheck(&startPos, &endPos) || !dBgS_CheckBWallPoly(mLinkLinChk)) {
+        return false;
+    }
+
+    cM3dGPla plane;
+    dComIfG_Bgsp().GetTriPla(mLinkLinChk, &plane);
+    *o_wallAngle = plane.mNormal.atan2sX_Z();
+    return true;
+}
+
 int daAlink_c::procFrontRoll() {
     daPy_frameCtrl_c* frameCtrl_p = mUnderFrameCtrl;
     onEndResetFlg0(ERFLG0_UNK_8000000);
+
+    cBgS_PolyInfo* crashWall = &mAcchCir[0];
+    s16 crashWallAngle = mAcchCir[0].GetWallAngleY();
+    bool crashWallHit = mAcchCir[0].ChkWallHit();
+    if (!crashWallHit && checkFrontRollStepWall(&crashWallAngle)) {
+        crashWall = &mLinkLinChk;
+        crashWallHit = true;
+    }
 
     cM3dGPla poly;
     if (getSlidePolygon(&poly)) {
@@ -16277,9 +16313,9 @@ int daAlink_c::procFrontRoll() {
                 && speedF >= mpHIO->mFrontRoll.m.mCrashSpeedThreshold
                 &&
                (checkNoResetFlg0(daPy_FLG0(FLG0_UNK_10 | FLG0_UNK_8))
-                || ((mAcchCir[0].ChkWallHit() && !dComIfG_Bgsp().GetPolyAttackThrough(mAcchCir[0]))
-                    && dComIfG_Bgsp().GetWallCode(mAcchCir[0]) != 7
-                    && cLib_distanceAngleS(current.angle.y + 0x8000, mAcchCir[0].GetWallAngleY()) <= mpHIO->mFrontRoll.m.mCrashAngleThreshold
+                || ((crashWallHit && !dComIfG_Bgsp().GetPolyAttackThrough(*crashWall))
+                    && dComIfG_Bgsp().GetWallCode(*crashWall) != 7
+                    && cLib_distanceAngleS(current.angle.y + 0x8000, crashWallAngle) <= mpHIO->mFrontRoll.m.mCrashAngleThreshold
                     && frameCtrl_p->getFrame() >= mpHIO->mFrontRoll.m.mCrashInitF
                     && frameCtrl_p->getFrame() <= mpHIO->mFrontRoll.m.mCrashEndF
                     )
@@ -16287,7 +16323,7 @@ int daAlink_c::procFrontRoll() {
             )
     {
         if (!checkNoResetFlg0(daPy_FLG0(FLG0_UNK_10 | FLG0_UNK_8))) {
-            mRollCrashFlg = dKy_pol_sound_get(&mAcchCir[0]);
+            mRollCrashFlg = dKy_pol_sound_get(crashWall);
         }
 
         if (checkNoResetFlg0(FLG0_UNK_10) ||
