@@ -15,12 +15,6 @@
   box-shadow: 0 14px 34px -8px rgba(224, 130, 61, 0.3);
 }
 
-.modCardCover {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
 .modCardBadges {
   position: absolute;
   display: flex;

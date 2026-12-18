@@ -7,6 +7,7 @@ import { ModImage } from "./ModImage";
 import "./modCard.css";
 
 const coverSourceWidth = 640;
+const cardBorderWidth = 1;
 
 const statusTones: Readonly<Record<ECatalogModStatus, string>> = {
   [ECatalogModStatus.Available]: "",
@@ -31,15 +32,12 @@ export function ModCard({ row, width, height, coverHeight, font, focused, onHove
   const { px } = useUiScale();
   const { mod, status } = row;
   const pad = px(14);
-  const coverInset = px(5);
   const small = Math.round(font * 0.78);
   const statusTag = catalogStatusTags[status];
 
   return (
     <box className={focused ? "modCard modCardFocused" : "modCard"} style={{ width, height, borderRadius: px(12) }} onPointerEnter={onHover} onClick={onOpen}>
-      <box className="modCardCover" style={{ width, height: coverHeight, paddingTop: coverInset, paddingLeft: coverInset, paddingRight: coverInset }}>
-        <ModImage image={mod.cover} sourceWidth={coverSourceWidth} width={width - coverInset * 2} height={coverHeight - coverInset} />
-      </box>
+      <ModImage image={mod.cover} sourceWidth={coverSourceWidth} width={width - cardBorderWidth * 2} height={coverHeight} rounded radius={px(11)} />
       <box className="modCardBadges" style={{ top: px(8), left: px(8), right: px(8) }}>
         <box className="modCardBadgeGroup">
           {mod.official && (
