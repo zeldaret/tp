@@ -21,6 +21,11 @@ namespace cr::ui::bridge {
                 {"note", option.note},
             };
 
+            if (option.preview)
+                item["preview"] = true;
+            if (option.confirmOnChange)
+                item["confirm"] = true;
+
             switch (option.type) {
                 case OptionType::Toggle:
                     item["kind"] = "toggle";

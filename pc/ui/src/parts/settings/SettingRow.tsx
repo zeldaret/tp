@@ -24,15 +24,22 @@ export interface ISettingRowProps {
   view: CrNodeHandle | null;
   onHover: () => void;
   onChange: (value: TSettingValue) => void;
+  onDrag?: (dragging: boolean) => void;
+  anchorRef?: (handle: CrNodeHandle | null) => void;
 }
 
-export function SettingRow({ item, value, width, height, font, selected, followed, view, onHover, onChange }: ISettingRowProps) {
+export function SettingRow({ item, value, width, height, font, selected, followed, view, onHover, onChange, onDrag, anchorRef }: ISettingRowProps) {
   const ui = useUiScale();
   const { px } = ui;
   const scrollRef = useScrollIntoView(followed, view);
   const geometry = rowGeometry(width, height, ui);
   const lampSize = Math.max(4, Math.round(geometry.controlHeight * 0.26));
   const selectOnPress = ui.formFactor === EFormFactor.Phone ? onHover : undefined;
+
+  const attach = (handle: CrNodeHandle | null): void => {
+    scrollRef(handle);
+    anchorRef?.(handle);
+  };
 
   const step = (delta: number): void => {
     const next = stepSetting(item, value, delta);
@@ -50,7 +57,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
   );
 
   return (
-    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} onPointerDown={selectOnPress} ref={scrollRef}>
+    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} onPointerDown={selectOnPress} ref={attach}>
       {selected && <box className="settingRowGlow" style={{ width, height, borderRadius: px(6) }} />}
       {selected && <box className="settingRowLine" style={{ top: height - 1, width }} />}
       <box className="settingRowLabelBox" style={{ width: geometry.labelWidth, paddingLeft: geometry.padLeft }}>
@@ -72,6 +79,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
             font={font}
             selected={selected}
             onChange={onChange}
+            onDrag={onDrag}
           />
         ) : (
           <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => step(1)}>

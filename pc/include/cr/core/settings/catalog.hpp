@@ -56,6 +56,7 @@ struct MenuOption {
     OptionUnit unit = OptionUnit::None;
 
     bool confirmOnChange = false;
+    bool preview = false;
     MenuTarget target = MenuTarget::Both;
 
     int rebindAction = -1;
@@ -186,6 +187,7 @@ struct MenuOption {
         bool*  boolPtr         = nullptr;
         OptionUnit unit        = OptionUnit::None;
         bool   confirmOnChange = false;
+        bool   preview         = false;
         MenuTarget target      = MenuTarget::Both;
         int    rebindAction    = -1;
         int    rebindSlot      = 0;
@@ -198,7 +200,7 @@ struct MenuOption {
         , choices(std::move(i.choices)), rawValues(std::move(i.rawValues))
         , sliderMin(i.sliderMin), sliderMax(i.sliderMax), sliderStep(i.sliderStep)
         , valuePtr(i.valuePtr), fvaluePtr(i.fvaluePtr), boolPtr(i.boolPtr)
-        , unit(i.unit), confirmOnChange(i.confirmOnChange), target(i.target)
+        , unit(i.unit), confirmOnChange(i.confirmOnChange), preview(i.preview), target(i.target)
         , onChange(i.onChange), actionText(i.actionText)
     {}
 };

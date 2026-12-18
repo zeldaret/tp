@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { EMenuKey } from "@/types/input";
 import { ESettingKind, ESettingsZone } from "@/types/settings";
-import type { TSettings, TSettingsFocus, TSettingValue } from "@/types/settings";
+import type { TSettings, TSettingsFocus, TSettingValue, TValueItem } from "@/types/settings";
 import { useUiSound } from "@/hooks";
 import { nextRow } from "@/utils/settings/nextRow";
 import { stepSetting } from "@/utils/settings/stepSetting";
+import { useSettingConfirm } from "./useSettingConfirm";
+import { useSettingPeek } from "./useSettingPeek";
 
 export function useSettingsFocus(settings: TSettings): TSettingsFocus {
   const sound = useUiSound();
@@ -20,6 +22,8 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
   const rowIndex = chosenRow ?? nextRow(items, -1, 1);
   const rowItem = items[rowIndex];
   const focusedItem = zone === ESettingsZone.Rows && rowItem && rowItem.kind !== ESettingKind.Header ? rowItem : undefined;
+  const confirm = useSettingConfirm(settings);
+  const peek = useSettingPeek(focusedItem, confirm.pending !== null);
 
   const switchCategory = (index: number): void => {
     if (categories.length < 2) return;
@@ -62,9 +66,11 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
     setZone(ESettingsZone.Tabs);
   };
 
-  const change = (id: string, value: TSettingValue): void => {
-    sound.click();
-    settings.set(id, value);
+  const change = (item: TValueItem, value: TSettingValue): void => {
+    if (!peek.dragging) sound.click();
+    confirm.track(item, settings.values[item.id]);
+    settings.set(item.id, value);
+    peek.show(item);
   };
 
   const stepFocused = (delta: number): void => {
@@ -72,7 +78,7 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
 
     const current = settings.values[focusedItem.id];
     const next = stepSetting(focusedItem, current, delta);
-    if (next !== undefined && next !== current) change(focusedItem.id, next);
+    if (next !== undefined && next !== current) change(focusedItem, next);
   };
 
   const tabsKey = (key: EMenuKey): void => {
@@ -103,5 +109,5 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
     else rowsKey(key);
   };
 
-  return { categories, categoryIndex, category, zone, rowIndex, followFocus, focusedItem, selectTab, hoverRow, change, handleKey };
+  return { categories, categoryIndex, category, zone, rowIndex, followFocus, focusedItem, selectTab, hoverRow, peek, confirm, change, handleKey };
 }

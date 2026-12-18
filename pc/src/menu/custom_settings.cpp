@@ -1072,10 +1072,11 @@ void dMenuCust_Settings_c::processOptionListInput() {
         } else {
             resetSliderHold();
             int oldInt  = opt.valuePtr ? *opt.valuePtr : 0;
+            float oldFloat = opt.fvaluePtr ? *opt.fvaluePtr : 0.0f;
             bool oldBool = opt.boolPtr ? *opt.boolPtr : false;
 
             if (opt.confirmOnChange)
-                openConfirmDialog(activeCategoryOptionIdx(), oldInt, oldBool);
+                openConfirmDialog(activeCategoryOptionIdx(), oldInt, oldFloat, oldBool);
 
             const char* previous = opt.currentLabel();
             const std::string previousLabel = previous ? previous : "";
@@ -1188,13 +1189,14 @@ void dMenuCust_Settings_c::resetSliderHold() {
     mSliderInput = {};
 }
 
-void dMenuCust_Settings_c::openConfirmDialog(int optionIdx, int oldIntVal, bool oldBoolVal) {
-    mConfirm.revertFrames = CONFIRM_REVERT_FRAMES;
-    mConfirm.open         = true;
-    mConfirm.selection    = ConfirmSel::Yes;
-    mConfirm.optionIdx    = optionIdx;
-    mConfirm.snapshotInt  = oldIntVal;
-    mConfirm.snapshotBool = oldBoolVal;
+void dMenuCust_Settings_c::openConfirmDialog(int optionIdx, int oldIntVal, float oldFloatVal, bool oldBoolVal) {
+    mConfirm.revertFrames  = CONFIRM_REVERT_FRAMES;
+    mConfirm.open          = true;
+    mConfirm.selection     = ConfirmSel::Yes;
+    mConfirm.optionIdx     = optionIdx;
+    mConfirm.snapshotInt   = oldIntVal;
+    mConfirm.snapshotFloat = oldFloatVal;
+    mConfirm.snapshotBool  = oldBoolVal;
     mStatus               = MenuStatus::Confirm;
 
     mpWarning->openInit();
@@ -1248,6 +1250,8 @@ void dMenuCust_Settings_c::revertConfirmChange() {
 
     if (opt.valuePtr)
         *opt.valuePtr = mConfirm.snapshotInt;
+    if (opt.fvaluePtr)
+        *opt.fvaluePtr = mConfirm.snapshotFloat;
     if (opt.boolPtr)
         *opt.boolPtr  = mConfirm.snapshotBool;
 

@@ -71,6 +71,7 @@ struct ConfirmState {
     float revertFrames  = CONFIRM_REVERT_FRAMES;
 
     int snapshotInt  = 0;
+    float snapshotFloat = 0.0f;
     bool snapshotBool = false;
     int optionIdx    = -1;
 };
@@ -204,7 +205,7 @@ private:
     void updateRebindText();
 
     int  applyOptionChange(const MenuOption& opt, int dir);
-    void openConfirmDialog(int optionIdx, int oldIntVal, bool oldBoolVal);
+    void openConfirmDialog(int optionIdx, int oldIntVal, float oldFloatVal, bool oldBoolVal);
 
     void processConfirmInput();
     void tickConfirmCountdown();
