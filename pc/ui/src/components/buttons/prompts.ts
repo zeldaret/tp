@@ -30,7 +30,7 @@ const promptGlyphs: Readonly<Record<EInputMethod, Readonly<Record<TPromptKey, TG
     [EMenuKey.Back]: { kind: EGlyphKind.Circle, text: "" },
     [EMenuKey.Prev]: { kind: EGlyphKind.Key, text: "L1" },
     [EMenuKey.Next]: { kind: EGlyphKind.Key, text: "R1" },
-    [EMenuKey.Extra]: { kind: EGlyphKind.Key, text: "Tri" },
+    [EMenuKey.Extra]: { kind: EGlyphKind.Triangle, text: "" },
   },
 };
 

@@ -78,3 +78,22 @@ export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, la
     };
   }, [enabled, layer]);
 }
+
+export function useExtraRelease(onRelease: () => void): void {
+  const handlerRef = useRef(onRelease);
+  handlerRef.current = onRelease;
+
+  useBridgeEvent<TEvent>((event) => {
+    if (event.type === EBridgeEvent.InputExtraRelease) handlerRef.current();
+  });
+
+  useEffect(() => {
+    const onKeyUp = (event: KeyboardEvent): void => {
+      if (navKeys[event.key] === EMenuKey.Extra) handlerRef.current();
+    };
+
+    window.addEventListener("keyup", onKeyUp);
+
+    return () => window.removeEventListener("keyup", onKeyUp);
+  }, []);
+}

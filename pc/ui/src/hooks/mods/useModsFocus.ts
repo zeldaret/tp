@@ -1,12 +1,14 @@
+import { useEffect, useRef } from "react";
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
 import { EModsHeadAction, EModsZone } from "@/types/mods";
 import type { TMod, TModCommands, TModsFocus } from "@/types/mods";
-import { useUiSound } from "@/hooks";
+import { useExtraRelease, useUiSound } from "@/hooks";
 import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useMoveMode } from "@/hooks/lists/useMoveMode";
 
 const headButtonCount = 3;
+const holdMs = 450;
 
 function modsZones(modCount: number): TZone<EModsZone>[] {
   return [
@@ -25,6 +27,18 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
   const mod = mods[index];
   const button = zones.index;
   const canMove = mods.length > 1;
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; row: number } | null>(null);
+
+  const cancelHold = (): { row: number } | null => {
+    const pending = hold.current;
+    if (!pending) return null;
+
+    clearTimeout(pending.timer);
+    hold.current = null;
+    return pending;
+  };
+
+  useEffect(() => () => void cancelHold(), []);
 
   const focusZone = (zone: EModsZone, next?: number): void => {
     if (!picked) zones.focus(zone, next);
@@ -100,6 +114,23 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
     else commands.openFolder();
   };
 
+  const startHold = (row: number): void => {
+    if (hold.current) return;
+
+    hold.current = {
+      row,
+      timer: setTimeout(() => {
+        hold.current = null;
+        pickUp(row);
+      }, holdMs),
+    };
+  };
+
+  useExtraRelease(() => {
+    const pending = cancelHold();
+    if (pending) openMenu(pending.row);
+  });
+
   const confirm = (): void => {
     if (zones.zone === EModsZone.Head) runHeadAction(button);
     else if (mod) toggle(index);
@@ -120,7 +151,7 @@ export function useModsFocus(source: TMod[] | null, commands: TModCommands): TMo
       else zones.focus(EModsZone.List);
     } else if (picked) pickedKey(key);
     else if (key === EMenuKey.Confirm) confirm();
-    else if (key === EMenuKey.Extra && zones.zone === EModsZone.List && mod?.hasPanel) openMenu(index);
+    else if (key === EMenuKey.Extra && zones.zone === EModsZone.List && mod?.hasPanel) startHold(index);
     else if (key === EMenuKey.Extra && zones.zone === EModsZone.List) pickUp(index);
     else zones.move(key);
   };

@@ -2,6 +2,8 @@ import React from "react";
 import type { TModUiKit } from "@/types/modUi";
 import { FrameButton } from "@/components/buttons/FrameButton";
 import { GoldSlab } from "@/components/buttons/GoldSlab";
+import { Panel } from "@/components/panels/Panel";
+import { TabBar } from "@/components/tabs/TabBar";
 import { modUiClassNames, modUiColors, modUiFonts, modUiStyles } from "@/components/modPanel/modUiKit";
 import { modGlobals } from "./modGlobals";
 
@@ -16,7 +18,8 @@ export function installModUi(): TModUiKit {
     classNames: modUiClassNames,
     styles: modUiStyles,
     layout: designLayout,
-    components: { FrameButton, GoldSlab },
+    input: { handler: null, reveal: null },
+    components: { FrameButton, GoldSlab, Panel, TabBar },
   };
   modGlobals.__CREACT_REACT__ = React;
   modGlobals.React ??= React;
