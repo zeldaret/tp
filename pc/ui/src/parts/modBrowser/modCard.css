@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgba(12, 17, 12, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.06);
   pointer-events: auto;
   transition: border-color 160ms ease-out, background-color 160ms ease-out;
@@ -13,6 +13,12 @@
   background-color: #0c110c;
   border-color: rgba(201, 168, 76, 0.85);
   box-shadow: 0 14px 34px -8px rgba(224, 130, 61, 0.3);
+}
+
+.modCardCover {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
 }
 
 .modCardBadges {
