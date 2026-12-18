@@ -545,6 +545,9 @@ namespace cr::ui {
     }
 
     bool Overlay::acceptInput(const MenuInput &input) {
+        if (textCapture_ && host_)
+            return true;
+
         if (router_ && router_->capturingInput() && input.capture) {
             if (input.escape)
                 router_->cancelCapture();
@@ -638,7 +641,7 @@ namespace cr::ui {
 
     void Overlay::onEvent(void *sdlEvent) {
         Overlay &self = overlay();
-        if (self.chainedOnEvent_)
+        if (self.chainedOnEvent_ && !self.textCapture_)
             self.chainedOnEvent_(sdlEvent);
         self.processEvent(sdlEvent);
     }
