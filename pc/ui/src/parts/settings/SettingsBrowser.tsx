@@ -50,7 +50,9 @@ export function SettingsBrowser({ layout, settings, focus }: ISettingsBrowserPro
                   followed={focus.followFocus && selected}
                   view={view}
                   onHover={() => focus.hoverRow(index)}
-                  onChange={(value) => focus.change(item.id, value)}
+                  onChange={(value) => focus.change(item, value)}
+                  onDrag={(dragging) => focus.peek.drag(item, dragging)}
+                  anchorRef={selected ? focus.peek.anchor : undefined}
                 />
               );
             })

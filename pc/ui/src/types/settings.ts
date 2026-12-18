@@ -1,3 +1,4 @@
+import type { CrNodeHandle, CrNodeRect } from "creact";
 import type { EMenuKey } from "./input";
 import type { TBox } from "./layout";
 
@@ -45,6 +46,8 @@ export type TToggleItem = {
   label: string;
   description: string;
   note?: string;
+  preview?: boolean;
+  confirm?: boolean;
 };
 
 export type TSliderItem = {
@@ -57,6 +60,8 @@ export type TSliderItem = {
   min: number;
   max: number;
   note?: string;
+  preview?: boolean;
+  confirm?: boolean;
 };
 
 export type TSelectItem = {
@@ -66,6 +71,8 @@ export type TSelectItem = {
   description: string;
   options: readonly TSettingOption[];
   note?: string;
+  preview?: boolean;
+  confirm?: boolean;
 };
 
 export type TValueItem = TToggleItem | TSliderItem | TSelectItem;
@@ -130,8 +137,32 @@ export type TSettingsFocus = {
   focusedItem: TValueItem | undefined;
   selectTab: (index: number) => void;
   hoverRow: (index: number) => void;
-  change: (id: string, value: TSettingValue) => void;
+  peek: TSettingPeek;
+  confirm: TSettingConfirm;
+  change: (item: TValueItem, value: TSettingValue) => void;
   handleKey: (key: EMenuKey) => void;
+};
+
+export type TSettingPeek = {
+  item: TValueItem | undefined;
+  rect: CrNodeRect | null;
+  dragging: boolean;
+  anchor: (handle: CrNodeHandle | null) => void;
+  show: (item: TValueItem) => void;
+  drag: (item: TValueItem, dragging: boolean) => void;
+  hide: () => void;
+};
+
+export type TPendingSetting = {
+  item: TValueItem;
+  previous: TSettingValue;
+};
+
+export type TSettingConfirm = {
+  pending: TPendingSetting | null;
+  track: (item: TValueItem, previous: TSettingValue | undefined) => void;
+  keep: () => void;
+  revert: () => void;
 };
 
 export type TRowGeometry = {

@@ -46,7 +46,7 @@ export function FreecamPanel({ settings, focus, hint, onFly, onTurnOff, onSettin
                 followed={Boolean(focus?.followFocus) && selected}
                 view={view}
                 onHover={() => focus?.hoverRow(index)}
-                onChange={(value) => (focus ? focus.change(item.id, value) : settings.set(item.id, value))}
+                onChange={(value) => (focus ? focus.change(item, value) : settings.set(item.id, value))}
               />
             );
           })

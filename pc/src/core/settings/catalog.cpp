@@ -175,6 +175,8 @@ const std::vector<MenuItem>& rootItems() {
                     .rawValues = {1.0f, scaleForHeight(720), scaleForHeight(1080), scaleForHeight(1440), scaleForHeight(2160)},
 #endif
                     .fvaluePtr = &Config::display.render_scale.value,
+                    .confirmOnChange = true,
+                    .preview = true,
                     .onChange = applyRenderScale}},
                 MenuOption{{
                     .label = "Aspect Ratio",
@@ -183,6 +185,7 @@ const std::vector<MenuItem>& rootItems() {
                     .choices = {"Dynamic", "4:3", "16:9", "21:9"},
                     .rawValues = {0, 1, 2, 3},
                     .valuePtr = &Config::display.aspect_ratio.value,
+                    .preview = true,
                     .onChange = applyAspectRatio}},
                 MenuOption{{
                     .label = "FPS Limit",
@@ -208,6 +211,7 @@ const std::vector<MenuItem>& rootItems() {
                     .choices = {"Low", "Normal", "High", "Ultra"},
                     .rawValues = {0, 1, 2, 3},
                     .valuePtr = &Config::display.shadow_quality.value,
+                    .preview = true,
                     .onChange = applyShadowQuality}},
 #if !defined(__SWITCH__) && !defined(__ANDROID__)
                 MenuOption{{
@@ -245,16 +249,19 @@ const std::vector<MenuItem>& rootItems() {
                     .sliderMax = 200,
                     .sliderStep = 5,
                     .valuePtr = &Config::enhancements.bloom.value,
-                    .unit = OptionUnit::Percent}},
+                    .unit = OptionUnit::Percent,
+                    .preview = true}},
                 MenuOption{{
                     .label = "Enhanced Bloom",
                     .description = "Smoother, wider bloom blur",
                     .boolPtr = &Config::enhancements.enhanced_bloom.value,
+                    .preview = true,
                     .onChange = applyEnhancedBloom}},
                 MenuOption{{
                     .label = "Mirror Mode",
                     .description = "Flip the world horizontally",
                     .boolPtr = &Config::enhancements.mirror_mode.value,
+                    .preview = true,
                     .onChange = applyMirrorMode}},
             }},
         }},

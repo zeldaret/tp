@@ -16,9 +16,10 @@ export interface ISettingSliderProps {
   font: number;
   selected: boolean;
   onChange: (value: number) => void;
+  onDrag?: (dragging: boolean) => void;
 }
 
-export function SettingSlider({ item, value, width, height, rowHeight, font, selected, onChange }: ISettingSliderProps) {
+export function SettingSlider({ item, value, width, height, rowHeight, font, selected, onChange, onDrag }: ISettingSliderProps) {
   const { px } = useUiScale();
   const [dragValue, setDragValue] = useState<number | null>(null);
   const shownValue = dragValue ?? value;
@@ -37,11 +38,21 @@ export function SettingSlider({ item, value, width, height, rowHeight, font, sel
   const valueAt = (event: CrPointerEvent): number =>
     quantize(item.min + (clamp(event.localX - 1, 0, innerWidth) / innerWidth) * (item.max - item.min), item.min, item.max, item.step);
 
+  const grab = (event: CrPointerEvent): void => {
+    const next = valueAt(event);
+    setDragValue(next);
+    onDrag?.(true);
+    if (item.preview && next !== value) onChange(next);
+  };
+
   const drag = (event: CrPointerEvent): void => {
     if (dragValue === null) return;
 
     const next = valueAt(event);
-    if (next !== dragValue) setDragValue(next);
+    if (next === dragValue) return;
+
+    setDragValue(next);
+    if (item.preview) onChange(next);
   };
 
   const release = (): void => {
@@ -49,6 +60,7 @@ export function SettingSlider({ item, value, width, height, rowHeight, font, sel
 
     if (dragValue !== value) onChange(dragValue);
     setDragValue(null);
+    onDrag?.(false);
   };
 
   return (
@@ -56,7 +68,7 @@ export function SettingSlider({ item, value, width, height, rowHeight, font, sel
       <box
         className="settingSliderHit"
         style={{ width: trackWidth, height }}
-        onPointerDown={(event) => setDragValue(valueAt(event))}
+        onPointerDown={grab}
         onPointerMove={drag}
         onPointerUp={release}
       >
