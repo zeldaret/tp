@@ -46,7 +46,7 @@ public:
     void setParentAlpha(u8 alpha) { mParentAlpha = alpha; }
 
     static JUTResFont* sFont;
-    static bool lbl_8074CD30;
+    static bool sEnabled;
 };
 
 #endif /* JAWGRAPHCONTEXT_H */

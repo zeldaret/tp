@@ -128,9 +128,9 @@ bool Z2SoundMgr::startSound(JAISoundID soundID, JAISoundHandle* handle, const JG
 
         #if PLATFORM_WII || PLATFORM_SHIELD
         if ((u32)soundID == 12) {
-            Z2AudioCS::start(0, 0);
+            Z2AudioCS::start(Z2CS_READ_RIDDLE_A, 0);
         } else if ((u32)soundID == 13) {
-            Z2AudioCS::start(0x66, 0);
+            Z2AudioCS::start(Z2CS_READ_RIDDLE_B, 0);
         }
         #endif
         

@@ -3,7 +3,7 @@
 
 class JKRHeap;
 
-void JASReportInit(JKRHeap*, int);
+void JASReportInit(JKRHeap* heap, int lineMax);
 int JASReportGetLineMax();
 int JASReportCopyBuffer(char *, int);
 void JASReport(const char* message, ...);

@@ -5,7 +5,7 @@
 #include "JSystem/JUtility/JUTResFont.h"
 
 JUTResFont* JAWGraphContext::sFont;
- bool JAWGraphContext::lbl_8074CD30;
+bool JAWGraphContext::sEnabled;
 
 JAWGraphContext::JAWGraphContext() :
     field_0x0(NULL),
