@@ -45,8 +45,12 @@ void Z2DebugSys::initJAW() {
     Z2DSPCheck* dspCheck;
     Z2EntrySeView* entrySeView;
     JAWPlayerChView* playerChView;
+
     JKRSetCurrentHeap(heap);
+
     u32 local_50 = heap->getFreeSize();
+    (void)"[Z2DebugSys::initJAW] debugHeap->getFreeSize() == %08x\n";
+
     soundPlayer = new (heap, 0) Z2SoundPlayer("GC-Zelda2");
     sysMemView = new (heap, 0) JAWSysMemView();
     bankView = new (heap, 0) JAWBankView();
@@ -60,6 +64,7 @@ void Z2DebugSys::initJAW() {
     playSeView = new (heap, 0) Z2PlaySeView();
     audSettingView = new (heap, 0) Z2AudSettingView();
     dspCheck = new (heap, 0) Z2DSPCheck();
+
     JAWExtSystem::registWindow(1, soundPlayer, 10, 22);
     entrySeView = new (heap, 0) Z2EntrySeView();
     JAWExtSystem::registWindow(2, entrySeView, 10, 22);
@@ -76,6 +81,7 @@ void Z2DebugSys::initJAW() {
     JAWExtSystem::registWindow(15, waveArcLoader, 10, 100);
     JAWExtSystem::registWindow(16, dspCheck, 10, 100);
     JAWExtSystem::registWindow(17, audSettingView, 10, 100);
+
     JKRSetCurrentHeap(oldHeap);
 }
 
@@ -83,26 +89,34 @@ void Z2DebugSys::initSoundHioNode() {
     JKRHeap* oldHeap = JKRHeap::getCurrentHeap();
     JKRExpHeap* heap = mDoExt_getGameHeap();
     JKRSetCurrentHeap(heap);
+
     s32 freeSize = heap->getFreeSize();
+    (void)"[Z2DebugSys::initSoundHioNode] debugHeap->getFreeSize() == %08x\n";
+
     JAHSingletonBase<JAHioMgr>::newInstance();
     JAHioNode* soundRoot = new (heap, 0) JAHioNode("サウンド");
     JUT_ASSERT(239, soundRoot);
     JAHSingletonBase<JAHioMgr>::getIns()->init_OnGame();
     JAHSingletonBase<JAHioMgr>::getIns()->appendRootNode(&mDoHIO_root, soundRoot);
     mDoHIO_createChild("サウンド", soundRoot);
+
     JAHSoundPlayerNode* soundPlayerNode = new (heap, 0) JAHSoundPlayerNode();
     JUT_ASSERT(258, soundPlayerNode);
     soundRoot->appendNode(soundPlayerNode, NULL);
+
     Z2ParamNode* paramNode = new (heap, 0) Z2ParamNode();
     JUT_ASSERT(262, paramNode);
     soundRoot->appendNode(paramNode, NULL);
+
     Z2FxLineEditNode* fxNode = new (heap, 0) Z2FxLineEditNode(heap);
     JUT_ASSERT(267, fxNode);
     soundRoot->appendNode(fxNode, NULL);
+
     Z2F1SwingTestNode* f1TestWin = new (heap, 0) Z2F1SwingTestNode();
     JUT_ASSERT(284, f1TestWin);
     soundRoot->appendNode(f1TestWin, NULL);
     JAWExtSystem::registWindow(10, f1TestWin, 10, 22);
+
     JKRSetCurrentHeap(oldHeap);
 }
 
@@ -115,7 +129,10 @@ JAISeqDataMgr* Z2DebugSys::initSeSeqDataMgr(const void* param_1) {
     JKRHeap* oldHeap = JKRHeap::getCurrentHeap();
     JKRExpHeap* heap = mDoExt_getGameHeap();
     JKRSetCurrentHeap(heap);
+
     s32 freeSize = heap->getFreeSize();
+    (void)"[Z2DebugSys::initSeSeqDataMgr] debugHeap->getFreeSize() == %08x\n";
+
     JAWHioReceiver* receiver = new (heap, 0) JAWHioReceiver();
     JAWExtSystem::registWindow(0, receiver, 10, 22);
     seqDataMgr = new (heap, 0) Z2HioSeSeqDataMgr(param_1, receiver);
@@ -134,11 +151,13 @@ void Z2ParamNode::message(JAHControl& ctrl) {
     ctrl.makeCheckBox("ＢＧＭ強制ボリュームＯＮ", &Z2GetSeqMgr()->field_0x04_debug, 1, false, 0);
     ctrl.makeSlider("ＢＧＭ強制ボリューム", &Z2GetSeqMgr()->field_0x00_debug, 0.0f, 1.0f, 0);
     ctrl.returnY(1);
+
     ctrl.makeComment("-- ミドナボイス --", 0, 5, 0);
     ctrl.indent(1);
     ctrl.makeSlider("発話スタイル", (s16*)Z2GetSpeechMgr2()->getStylePtr(), 0, 0x10, 0);
     ctrl.makeSlider("語尾(1=UP)", Z2GetSpeechMgr2()->getTalkerPtr(), 0, 1, 0);
     ctrl.indent(-1);
+
     ctrl.makeComment("-- ＢＧＭ汎用パラメータ --", 0, 5, 0);
     ctrl.indent(1);
     ctrl.makeSlider("シーンチェンジ時のＢＧＭフェードアウトタイム",
@@ -147,6 +166,7 @@ void Z2ParamNode::message(JAHControl& ctrl) {
     ctrl.makeSlider("ＢＧＭクロスフェードアウトタイム", &Z2Param::BGM_CROSS_FADEOUT_TIME, 0, 0xff,
                     0);
     ctrl.indent(-1);
+
     ctrl.makeComment("-- 戦闘ＢＧＭパラメータ --", 0, 5, 0);
     ctrl.indent(1);
     ctrl.makeSlider("戦闘ＢＧＭスタート禁止時間", &Z2Param::BATTLE_BGM_WAIT_TIME, 0, 0xff, 0);
@@ -167,6 +187,7 @@ void Z2ParamNode::message(JAHControl& ctrl) {
                     0xff, 0);
     ctrl.indent(-1);
     ctrl.returnY(1);
+
     ctrl.makeComment("-- オーディブル演算パラメータ --", 0, 5, 0);
     ctrl.indent(1);
     ctrl.makeSlider("ボリューム変化許容範囲(+-)", &Z2Param::AUDIBLE_DELTA_RANGE_VOLUME, 0.0f, 1.0f,
@@ -177,16 +198,17 @@ void Z2ParamNode::message(JAHControl& ctrl) {
                     1.0f, 2.0f, 0);
     ctrl.indent(-1);
     ctrl.returnY(1);
-    Z2SpotMic* pfVar2 = Z2GetAudience()->getLinkMic();
-    if (pfVar2 != NULL) {
+
+    Z2SpotMic* pLinkMic = Z2GetAudience()->getLinkMic();
+    if (pLinkMic != NULL) {
         ctrl.makeComment("-- リンクスポットマイク設定 --", 0, 5, 0);
         ctrl.indent(1);
         ctrl.makeCheckBox("マイクＯＮ？", &gMicOn, 1, false, 0);
         ctrl.makeCheckBox("視野外でマイクオフ？", &gMicOffWhenOutOfSight, 1, false, 0);
-        ctrl.makeSlider("マイク音量最大距離", &pfVar2->field_0x0, 0.0f, 1000.0f, 0);
-        ctrl.makeSlider("マイク音量最小距離", &pfVar2->field_0x4, 0.0f, 1000.0f, 0);
-        ctrl.makeSlider("最小音量", &pfVar2->field_0x8, 0.0f, 1.0f, 0);
-        ctrl.makeSlider("最大音量の最小値", &pfVar2->field_0xc, 0.0f, 1.0f, 0);
+        ctrl.makeSlider("マイク音量最大距離", &pLinkMic->field_0x0, 0.0f, 1000.0f, 0);
+        ctrl.makeSlider("マイク音量最小距離", &pLinkMic->field_0x4, 0.0f, 1000.0f, 0);
+        ctrl.makeSlider("最小音量", &pLinkMic->field_0x8, 0.0f, 1.0f, 0);
+        ctrl.makeSlider("最大音量の最小値", &pLinkMic->field_0xc, 0.0f, 1.0f, 0);
         ctrl.makeButton("マイク設定更新", 3, 3, 0);
         ctrl.returnY(1);
         ctrl.makeCheckBox("マイク圏外をボリュームダウン", &gMuffleOutOfRangeMic, 1, false, 0);
@@ -195,6 +217,7 @@ void Z2ParamNode::message(JAHControl& ctrl) {
         ctrl.indent(-1);
         ctrl.indent(-1);
     }
+
     ctrl.makeComment("-- 闇のＳＥフィルタ実験 --", 0, 5, 0);
     ctrl.indent(1);
     ctrl.makeButton("フィルタリセット", 2, 3, 0);

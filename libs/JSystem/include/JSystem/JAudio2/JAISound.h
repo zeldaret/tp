@@ -362,11 +362,14 @@ public:
     void fadeIn(u32 maxSteps) { fader_.fadeInFromOut(maxSteps); }
     void fadeOut(u32 maxSteps) { fader_.fadeOut(maxSteps); }
 
+    JAISoundParams& getParams() { return params_; }
     JAISoundParamsProperty& getProperty() { return params_.property_; }
 
     s32 getCount() const { return count_; }
 
     JAISoundParamsMove& getAuxiliary() { return params_.move_; }
+
+    bool hasAudible() const { return audible_ != NULL; }
 
     /* 0x04 */ JAISoundHandle* handle_;
     /* 0x08 */ JAIAudible* audible_;

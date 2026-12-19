@@ -8,8 +8,8 @@ class JAWWindow;
 struct JUTGamePad;
 
 namespace JAWExtSystem {
-    BOOL registWindow(u32, JAWWindow*, int, int);
-    BOOL destroyWindow(u32, JAWWindow*);
+    BOOL registWindow(u32 pageIdx, JAWWindow* pWindow, int xPos, int yPos);
+    BOOL destroyWindow(u32 pageIdx, JAWWindow* pWindow);
     void nextPage();
     void prevPage();
     void nextWindow();
@@ -43,7 +43,7 @@ namespace JAWExtSystem {
     extern JGadget::TList<JAWWindow*> sPage[128];
     extern TSystemInterface sInterface;
     extern s32 sCurrentPage;
-    extern u8 lbl_80748E44;
+    extern u8 sAlpha;
 }
 
 #endif  /* JAWEXTSYSTEM_H */

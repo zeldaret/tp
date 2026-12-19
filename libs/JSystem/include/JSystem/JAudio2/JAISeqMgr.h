@@ -58,6 +58,7 @@ public:
     JAISoundParamsMove* getParams() { return &mMove; }
     bool isActive() const { return mSeqList.getNumLinks() != 0; }
     int getNumActiveSeqs() const { return mSeqList.getNumLinks(); }
+    JSUList<JAISeq>* getSeqList() const { return (JSUList<JAISeq>*)&mSeqList; }
     void pause(bool paused) { mActivity.field_0x0.flags.flag2 = paused; }
 
 private:

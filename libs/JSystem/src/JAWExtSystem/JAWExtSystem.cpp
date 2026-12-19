@@ -10,31 +10,36 @@
 JGadget::TList<JAWWindow*> JAWExtSystem::sPage[128];
 JAWExtSystem::TSystemInterface JAWExtSystem::sInterface;
 s32 JAWExtSystem::sCurrentPage = ARRAY_SIZE(sPage) - 1;
-u8 JAWExtSystem::lbl_80748E44;
+u8 JAWExtSystem::sAlpha;
 
-BOOL JAWExtSystem::registWindow(u32 param_1, JAWWindow* param_2, int param_3, int param_4) {
+BOOL JAWExtSystem::registWindow(u32 pageIdx, JAWWindow* pWindow, int xPos, int yPos) {
     TCurrentHeap heap(sInterface);
-    if (param_1 >= ARRAY_SIZE(sPage)) {
+    if (pageIdx >= ARRAY_SIZE(sPage)) {
         return FALSE;
     }
-    param_2->move(param_3, param_4);
-    sPage[param_1].push_back(param_2);
-    if (sCurrentPage > param_1) {
-        sCurrentPage = param_1;
+
+    pWindow->move(xPos, yPos);
+
+    sPage[pageIdx].push_back(pWindow);
+    if (sCurrentPage > pageIdx) {
+        sCurrentPage = pageIdx;
     }
+
     return TRUE;
 }
 
-BOOL JAWExtSystem::destroyWindow(u32 param_1, JAWWindow* param_2) {
+BOOL JAWExtSystem::destroyWindow(u32 pageIdx, JAWWindow* pWindow) {
     TCurrentHeap heap(sInterface);
-    if (param_1 >= ARRAY_SIZE(sPage)) {
+    if (pageIdx >= ARRAY_SIZE(sPage)) {
         return FALSE;
     }
-    JGadget::TList<JAWWindow*>* page = &sPage[param_1];
-    JGadget::TList<JAWWindow*>::iterator it = std::find(page->begin(), page->end(), param_2);
+
+    JGadget::TList<JAWWindow*>* page = &sPage[pageIdx];
+    JGadget::TList<JAWWindow*>::iterator it = std::find(page->begin(), page->end(), pWindow);
     if (it == page->end()) {
         return FALSE;
     }
+
     page->erase(it);
     return TRUE;
 }
@@ -90,20 +95,23 @@ void JAWExtSystem::prevWindow() {
 
 void JAWExtSystem::draw() {
     TCurrentHeap heap(sInterface);
-    if (!JAWGraphContext::lbl_8074CD30) {
+    if (!JAWGraphContext::sEnabled) {
         return;
     }
+
     J2DOrthoGraph ortho(0.0f, 0.0f, 640.0f, 480.0f, -1.0f, 1.0f);
     ortho.setOrtho(0.0f, -20.0f, 640.0f, 520.0f, -1.0, 1.0f);
     ortho.setPort();
+
     JGadget::TList<JAWWindow*>* page = &sPage[sCurrentPage];
     JGadget::TIterator_reverse<JGadget::TList<JAWWindow*>::iterator> it;
     for (it = page->rbegin(); it != page->rend(); it++) {
         JAWWindow** window = &*it;
         (*window)->initIf();
-        (*window)->setAlpha(lbl_80748E44);
+        (*window)->setAlpha(sAlpha);
         (*window)->draw(0, 0, &ortho);
     }
+
     for (int i = 0; i < ARRAY_SIZE(sPage); i++) {
         JGadget::TList<JAWWindow*>* page = &sPage[i];
         JGadget::TIterator_reverse<JGadget::TList<JAWWindow*>::iterator> it;
@@ -112,42 +120,50 @@ void JAWExtSystem::draw() {
             (*window)->frameWork();
         }
     }
+
     GXSetScissor(0, 0, 640, 480);
 }
 
 void JAWExtSystem::padProc(const JUTGamePad& pad) {
     TCurrentHeap heap(sInterface);
+
     if (pad.getAnalogR() && pad.testTrigger(PAD_BUTTON_MENU)) {
-        JAWGraphContext::lbl_8074CD30 ^= true;
+        JAWGraphContext::sEnabled ^= true;
     }
-    if (!JAWGraphContext::lbl_8074CD30) {
+
+    if (!JAWGraphContext::sEnabled) {
         return;
     }
+
     JGadget::TList<JAWWindow*>* page = &sPage[sCurrentPage];
     JGadget::TList<JAWWindow*>::iterator begin = page->begin();
     if (begin == page->end()) {
         return;
     }
     JAWWindow* window = *begin;
+
+    // holding R controls the main window, otherwise controls go to the current page window
     if (pad.getAnalogR()) {
-        f32 f31 = pad.getAnalogL() * 0.1f + 8.0f;
-        int r25 = f31 * pad.getMainStickX();
-        int r28 = -int(f31 * pad.getMainStickY());
+        f32 move_speed = pad.getAnalogL() * 0.1f + 8.0f;
+        int x_move = move_speed * pad.getMainStickX();
+        int y_move = -int(move_speed * pad.getMainStickY());
+
         if (pad.testButton(PAD_BUTTON_X)) {
-            window->addSize(r25, r28);
+            window->addSize(x_move, y_move);
         } else if (pad.testButton(PAD_BUTTON_B)) {
-            int r29 = lbl_80748E44;
-            r29 += (r28 > 0 ? -2 : r28 < 0 ? 2 : 0) * (pad.getAnalogL() ? 2 : 1);
-            if (r29 < 0) {
-                r29 = 0;
+            int alpha = sAlpha;
+            alpha += (y_move > 0 ? -2 : y_move < 0 ? 2 : 0) * (pad.getAnalogL() ? 2 : 1);
+            if (alpha < 0) {
+                alpha = 0;
             }
-            if (r29 >= 256) {
-                r29 = 255;
+            if (alpha >= 256) {
+                alpha = 255;
             }
-            lbl_80748E44 = r29;
+            sAlpha = alpha;
         } else {
-            window->addPosition(r25, r28);
+            window->addPosition(x_move, y_move);
         }
+
         if (pad.testTrigger(PAD_BUTTON_RIGHT)) {
             nextPage();
         }

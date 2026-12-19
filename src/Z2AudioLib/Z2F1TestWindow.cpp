@@ -1,4 +1,5 @@
 #include "Z2AudioLib/Z2F1TestWindow.h"
+#include "JSystem/JUtility/JUTGamePad.h"
 #include "JSystem/JAHostIO/JAHioMessage.h"
 #include "JSystem/JAudio2/JASAudioThread.h"
 #include "JSystem/JKernel/JKRHeap.h"
@@ -11,19 +12,168 @@ s32 sF1_Frame = 200;
 f32 sF1_Pitch_Width = 0.2f;
 f32 sF1_Pan_Width;
 
-Z2F1TestWindow::Z2F1TestWindow() : JAWWindow("Z2F1TestWindow", 500, 450) {}
+f32 sGraphScale = 1.0f;
+f32 ymod = 1.0f;
 
-void Z2F1TestWindow::onDraw(JAWGraphContext*) {}
+// array necessary to force into sdata2?
+const f32 GRAPH_OFFSET_X[] = {20.0f};
+const f32 GRAPH_OFFSET_Y[] = {100.0f};
 
-void Z2F1TestWindow::frameWork() {}
+Z2F1TestWindow::Z2F1TestWindow() : JAWWindow("Z2F1TestWindow", 500, 450) {
+    field_0x3f0 = tau(sF1_i);
+    field_0x3f4 = tau(field_0x3f0);
+    field_0xbc8 = (((getWidth() - 30.0f) - GRAPH_OFFSET_X[0]) / 2) + GRAPH_OFFSET_X[0];
+    mCurX2 = field_0xbc8 + 200;
+    field_0xbd0 = 0;
+    field_0xbd4 = 0.005091973f;
 
-void Z2F1TestWindow::calcF1() {}
+    for (u16 i = 0; i < 500; i++) {
+        field_0x3f8[i] = 0.0f;
+    }
+}
 
-void Z2F1TestWindow::onPadProc(const JUTGamePad&) {}
+void Z2F1TestWindow::onDraw(JAWGraphContext* pCtx) {
+    u8 var_r27 = 0;
+    if (field_0xbd0 != 0)
+        var_r27 = 2;
 
-f32 Z2F1TestWindow::tau(f32) {}
+    pCtx->color(0xFF >> var_r27, 0x40 >> var_r27, 0x40 >> var_r27, 0xFF);
+    pCtx->print(1, 0, "param Diff: %.3f", sF1_Diff);
+    pCtx->print(1, 1, "param i   : %.3f", sF1_i);
+    pCtx->print(1, 2, "param geta: %.3f", sF1_Geta);
+    pCtx->print(1, 3, "param frame: %d", sF1_Frame);
+    pCtx->print(1, 4, "mCurX2: %d", mCurX2);
+    pCtx->print(1, 5, "param threshold: %.10f", field_0xbd4);
 
-f32 Z2F1TestWindow::calcThreshold(int) {}
+    pCtx->color(0xFF >> var_r27, 0xFF >> var_r27, 0xFF >> var_r27, 0xFF);
+    pCtx->print(1, 6, "1/f Value : %.6f", field_0x3f8[field_0xbc8]);
+
+    pCtx->color(0x19, 0xC8, 0x4B, 0xFF);
+    pCtx->print(22, 0, "<OPERATION>");
+    pCtx->print(22, 1, "MainStick  : Move Bar L");
+    pCtx->print(22, 2, "Button Y   : Reset");
+    pCtx->print(22, 3, "Button S/P : Pause");
+    pCtx->print(22, 4, "SubStick   : Move Bar R");
+
+    pCtx->color(0xFF, 0x00, 0x00, 0xFF);
+    pCtx->print(22, 6, "%s", field_0xbd0 ? "PAUSE ON" : "");
+
+    f32 var_f30 = getWidth() - 30.0f;
+    f32 var_f31 = getHeight() - 50.0f;
+
+    pCtx->color(0x40, 0x40, 0x40, 0xFF);
+    pCtx->fillBox(JGeometry::TBox2<f32>(GRAPH_OFFSET_X[0], GRAPH_OFFSET_Y[0], var_f30, var_f31));
+
+    pCtx->color(0x00, 0xFF, 0x00, 0xFF);
+    pCtx->line(JGeometry::TVec2<f32>(GRAPH_OFFSET_X[0], GRAPH_OFFSET_Y[0]),
+               JGeometry::TVec2<f32>(GRAPH_OFFSET_X[0], var_f31));
+    pCtx->line(JGeometry::TVec2<f32>(GRAPH_OFFSET_X[0], var_f31),
+               JGeometry::TVec2<f32>(var_f30, var_f31));
+
+    pCtx->color(0x40, 0xFF, 0x40, 0xFF);
+    pCtx->line(JGeometry::TVec2<f32>((f32)field_0xbc8 + GRAPH_OFFSET_X[0], GRAPH_OFFSET_Y[0]),
+               JGeometry::TVec2<f32>((f32)field_0xbc8 + GRAPH_OFFSET_X[0], var_f31));
+
+    pCtx->color(0x80, 0xFF, 0x80, 0xFF);
+    pCtx->line(JGeometry::TVec2<f32>((f32)mCurX2 + GRAPH_OFFSET_X[0], GRAPH_OFFSET_Y[0]),
+               JGeometry::TVec2<f32>((f32)mCurX2 + GRAPH_OFFSET_X[0], var_f31));
+
+    pCtx->color(0xFF, 0x40, 0x40, 0xFF);
+    JGeometry::TVec2<f32> sp50(0);
+    JGeometry::TVec2<f32> sp48(0);
+
+    for (u16 i = 0; i < 500; i++) {
+        sp48.x = (f32)i + GRAPH_OFFSET_X[0];
+        sp48.y = (sGraphScale - field_0x3f8[i]) * (1.0f - sF1_Geta) * ((var_f31 - GRAPH_OFFSET_Y[0]) + sF1_Geta) + GRAPH_OFFSET_Y[0];
+
+        if (i != 0) {
+            pCtx->line(sp50, sp48);
+        }
+
+        sp50 = sp48;
+    }
+}
+
+void Z2F1TestWindow::frameWork() {
+    if (field_0xbd0 == 0) {
+        for (u16 i = 0; i < 499; i++) {
+            field_0x3f8[i] = field_0x3f8[i + 1];
+        }
+
+        field_0x3f8[499] = calcF1();
+    }
+}
+
+f32 Z2F1TestWindow::calcF1() {
+    if (field_0x3f0 < field_0x3f4) {
+        field_0x3f0 += sF1_Diff;
+        if (field_0x3f0 < field_0x3f4) {
+            return field_0x3f0;
+        }
+    } else {
+        field_0x3f0 -= sF1_Diff;
+        if (field_0x3f0 > field_0x3f4) {
+            return field_0x3f0;
+        }
+    }
+
+    field_0x3f0 = field_0x3f4;
+    field_0x3f4 = tau(field_0x3f0);
+    return field_0x3f0;
+}
+
+void Z2F1TestWindow::onPadProc(const JUTGamePad& pad) {
+    field_0xbc8 += pad.getMainStickX() * ((pad.getAnalogL() * 0.1f) + 1.0f);
+    mCurX2      += pad.getSubStickX()  * ((pad.getAnalogL() * 0.1f) + 1.0f);
+
+    if (field_0xbc8 < 0)
+        field_0xbc8 = 0;
+    else if (field_0xbc8 > 499)
+        field_0xbc8 = 499;
+
+    if (mCurX2 < 0)
+        mCurX2 = 0;
+    else if (mCurX2 > 499)
+        mCurX2 = 499;
+}
+
+f32 Z2F1TestWindow::tau(f32 x) {
+    f32 var_f31 = x + (x * x);
+
+    if (var_f31 > ymod) {
+        var_f31 -= ymod;
+        if (x < field_0xbd4) {
+            var_f31 += field_0xbd4;
+        }
+        return var_f31;
+    }
+
+    if (x < field_0xbd4) {
+        var_f31 += field_0xbd4;
+    }
+
+    return var_f31;
+}
+
+f32 Z2F1TestWindow::calcThreshold(int param_0) {
+    Z2F1TestWindow window;
+
+    if (param_0 < 2)
+        param_0 = 2;
+
+    window.setValue(5.960465E-8f, 0.0f);
+
+    int i;
+    for (i = 0; i < 0xF38FD1; i++) {
+        window.calcNoise();
+
+        if (i + param_0 >= 0xF38FD1) {
+            return window.getRawX();
+        }
+    }
+
+    return 0.0f;
+}
 
 f32 Z2F1TestWindow::getRawX() const {
     return field_0x3f0;
@@ -65,10 +215,10 @@ Z2F1SwingTestNode::Z2F1SwingTestNode()
     mModulatePitch = 0;
     mModulatePan = 0;
     mModulateDolby = 0;
-    field_0xd5c = 0.0f;
-    field_0xd60 = 0.0f;
-    field_0xd64 = 0.0f;
-    field_0xd68 = 0.0f;
+    field_0xd5c = 0.5f;
+    field_0xd60 = 0.5f;
+    field_0xd64 = 0.5f;
+    field_0xd68 = 0.5f;
 }
 
 void Z2F1SwingTestNode::message(JAHControl& ctrl) {
@@ -111,12 +261,12 @@ void Z2F1SwingTestNode::onFrame() {
 
         if (mModulatePitch)
             field_0xc48.unk40->getAuxiliary().movePitch(
-                getValue2() * sF1_Pitch_Width + (1.0f - sF1_Pitch_Width), 0);
+                getValue() * sF1_Pitch_Width + (1.0f - sF1_Pitch_Width), 0);
         else
             field_0xc48.unk40->getAuxiliary().movePitch(1.0f, 0);
 
         if (mModulatePan)
-            field_0xc48.unk40->getAuxiliary().movePan(0.5f - getValue2() * sF1_Pan_Width / 2, 0);
+            field_0xc48.unk40->getAuxiliary().movePan(0.5f - getValue() * sF1_Pan_Width / 2, 0);
         else
             field_0xc48.unk40->getAuxiliary().movePan(0.5f, 0);
 
@@ -149,7 +299,7 @@ void Z2F1SwingTestNode::onFrame() {
 }
 
 f32 Z2F1TestWindow::getValue2() {
-    return field_0x3f8[field_0xbcc];
+    return field_0x3f8[mCurX2];
 }
 
 f32 Z2F1TestWindow::getValue() {

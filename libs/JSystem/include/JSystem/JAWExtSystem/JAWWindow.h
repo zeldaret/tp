@@ -102,6 +102,9 @@ public:
         setWindowColor(JUtility::TColor(r, g, b, a));
     }
 
+    f32 getWidth() const { return m_drawWindow.getWidth(); }
+    f32 getHeight() const { return m_drawWindow.getHeight(); }
+
     /* 0x004 */ Mtx mMatrix;
     /* 0x034 */ u8 field_0x34[0x38 - 0x34];
     /* 0x038 */ TJ2DWindowDraw m_drawWindow;

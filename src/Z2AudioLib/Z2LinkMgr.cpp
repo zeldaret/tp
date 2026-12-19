@@ -121,6 +121,7 @@ void Z2CreatureLink::deleteKantera() {
 }
 
 void Z2CreatureLink::setKanteraState(u8 state) {
+    u8 var_r31 = state;
     mKanteraState = state;
 }
 
@@ -174,6 +175,7 @@ void Z2CreatureLink::framework(u32 mapinfo, s8 reverb) {
 }
 
 void Z2CreatureLink::setSinkDepth(s8 sinkDepth) {
+    s8 var_r31 = sinkDepth;
     mSinkDepth = sinkDepth;
 }
 
@@ -201,7 +203,7 @@ void Z2CreatureLink::setWolfEyeOpen(bool wolfEyeOpen) {
     if (mWolfEyeOpen) {
         #if PLATFORM_WII || PLATFORM_SHIELD
         if (Z2GetSceneMgr()->isSceneExist()) {
-            Z2AudioCS::start(0x55, 0);
+            Z2AudioCS::start(Z2CS_WOLF_SENSE_START, 0);
         }
         #endif
 
@@ -211,7 +213,7 @@ void Z2CreatureLink::setWolfEyeOpen(bool wolfEyeOpen) {
     } else {
         #if PLATFORM_WII || PLATFORM_SHIELD
         if (Z2GetSceneMgr()->isSceneExist()) {
-            Z2AudioCS::start(0x56, 0);
+            Z2AudioCS::start(Z2CS_WOLF_SENSE_END, 0);
         }
         #endif
 
@@ -259,20 +261,20 @@ Z2SoundHandlePool* Z2CreatureLink::startLinkSound(JAISoundID soundID, u32 mapinf
 JAISoundHandle* Z2CreatureLink::startLinkSoundLevel(JAISoundID soundID, u32 mapinfo, s8 reverb) {
     #if PLATFORM_WII || PLATFORM_SHIELD
     if (Z2GetSceneMgr()->isSceneExist()) {
-        int iVar3 = -1;
+        int csid = -1;
         switch((u32)soundID) {
         case Z2SE_AL_REEL_SLOW_LOOP:
-            iVar3 = 0x16;
+            csid = Z2CS_REEL_CRANK;
             break;
         case Z2SE_AL_REEL_FAST_LOOP:
-            iVar3 = 0x17;
+            csid = Z2CS_REEL_FAST;
             break;
         case Z2SE_LK_HS_WIND_UP:
-            iVar3 = 0x19;
+            csid = Z2CS_HOOK_WIND_UP;
             break;
         }
         
-        if (iVar3 >= 0 && Z2AudioCS::startLevel(iVar3, 0) != 0)
+        if (csid >= 0 && Z2AudioCS::startLevel(csid, 0) != 0)
         {
             return NULL;
         }
@@ -371,6 +373,13 @@ Z2SoundHandlePool* Z2CreatureLink::startLinkVoice(JAISoundID soundID, s8 reverb)
                 return NULL;
             }
             break;
+#if PLATFORM_WII || PLATFORM_SHIELD
+        case Z2SE_WL_V_LOCK_JUMP:
+            if (Z2GetSceneMgr()->isSceneExist()) {
+                Z2AudioCS::start(Z2CS_WOLF_MIDNA_JUMP, 0);
+            }
+            break;
+#endif
         }
     } else {
         if (soundID == Z2SE_AL_V_ATTACK_RUN) {
@@ -379,6 +388,23 @@ Z2SoundHandlePool* Z2CreatureLink::startLinkVoice(JAISoundID soundID, s8 reverb)
             }
             field_0xc1 = 0;
         }
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+        if (Z2GetSceneMgr()->isSceneExist()) {
+            switch (soundID) {
+            case Z2SE_AL_V_TATE_OSHI:
+                if (!isInWater()) {
+                    Z2AudioCS::start(Z2CS_SHIELD_ATTACK, 0);
+                }
+                break;
+            case Z2SE_AL_V_THROW_S:
+                if (!isInWater()) {
+                    Z2AudioCS::start(Z2CS_BOMB_THROW, 0);
+                }
+                break;
+            }
+        }
+#endif
 
         if (mMarkState != 3 && Z2GetSoundObjMgr()->getEnemyNumNear() == 0 && !Z2GetSoundObjMgr()->isForceBattle())
         {
@@ -462,7 +488,7 @@ void Z2CreatureLink::startLinkSwordSound(JAISoundID soundID, u32 mapinfo, s8 rev
     case Z2SE_SWORD_POWER_COME:
         #if PLATFORM_WII || PLATFORM_SHIELD
         if (Z2GetSceneMgr()->isSceneExist()) {
-            Z2AudioCS::startLevel(0x2F, 0);
+            Z2AudioCS::startLevel(Z2CS_SWORD_POWER_COME, 0);
         }
         #endif
         startCreatureExtraSoundLevel(sound_ID, mapinfo, reverb);
@@ -470,7 +496,7 @@ void Z2CreatureLink::startLinkSwordSound(JAISoundID soundID, u32 mapinfo, s8 rev
     case Z2SE_WOLF_POWER_COME:
         #if PLATFORM_WII || PLATFORM_SHIELD
         if (Z2GetSceneMgr()->isSceneExist()) {
-            Z2AudioCS::startLevel(0x6B, 0);
+            Z2AudioCS::startLevel(Z2CS_WOLF_POWER_COME, 0);
         }
         #endif
         startCreatureExtraSoundLevel(sound_ID, mapinfo, reverb);
@@ -482,6 +508,37 @@ void Z2CreatureLink::startLinkSwordSound(JAISoundID soundID, u32 mapinfo, s8 rev
 }
 
 Z2SoundHandlePool* Z2CreatureLink::startCollisionSE(u32 hitID, u32 mapinfo) {
+    #if VERSION == VERSION_WII_USA_R0
+    if (Z2GetSceneMgr()->isSceneExist()) {
+        int csid = -1;
+        f32 rnd = Z2Calc::getRandom_0_1();
+
+        switch (mapinfo) {
+        case 0x29:
+            csid = Z2CS_WOODSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_WOODSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_WOODSHIELD_HIT_C;
+            }
+            break;
+        case 0x28:
+        case 0x2A:
+            csid = Z2CS_METALSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_METALSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_METALSHIELD_HIT_C;
+            }
+            break;
+        }
+
+        if (csid >= 0 && Z2AudioCS::start(csid, 0)) {
+            return NULL;
+        }
+    }
+    #endif
+
     switch (mapinfo) {
     case 0x28:
     case 0x29:
@@ -494,6 +551,37 @@ Z2SoundHandlePool* Z2CreatureLink::startCollisionSE(u32 hitID, u32 mapinfo) {
         }
         break;
     }
+
+    #if (PLATFORM_WII || PLATFORM_SHIELD) && VERSION != VERSION_WII_USA_R0
+    if (Z2GetSceneMgr()->isSceneExist()) {
+        int csid = -1;
+        f32 rnd = Z2Calc::getRandom_0_1();
+
+        switch (mapinfo) {
+        case 0x29:
+            csid = Z2CS_WOODSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_WOODSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_WOODSHIELD_HIT_C;
+            }
+            break;
+        case 0x28:
+        case 0x2A:
+            csid = Z2CS_METALSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_METALSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_METALSHIELD_HIT_C;
+            }
+            break;
+        }
+
+        if (csid >= 0 && Z2AudioCS::start(csid, 0)) {
+            return NULL;
+        }
+    }
+    #endif
 
     return mSoundObjAnime.startCollisionSE(hitID, mapinfo, NULL);
 }
@@ -531,8 +619,15 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
                                     const JGeometry::TVec3<f32>* posPtr, u32 mapinfo,
                                     f32 fxMix, f32 pitch, f32 volume, f32 pan,
                                     f32 dolby, u32 moveSteps) {
-    bool bVar2 = false;
-    bool bVar3 = false;
+#if PLATFORM_WII || PLATFORM_SHIELD
+    if (posPtr != NULL)
+        f32 var_f28 = fxMix;
+    int csid = -1;
+    f32 rnd = Z2Calc::getRandom_0_1();
+    BOOL var_r27 = TRUE;
+#endif
+    bool sp22 = false;
+    bool sp21 = false;
 
     if (Z2GetLink()->isInWater() && Z2GetStatusMgr()->getCameraInWaterDepthRatio() > 0.0f) {
         switch (soundID) {
@@ -578,7 +673,7 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
     case Z2SE_FN_WALK_DUMMY:
     case Z2SE_FN_LADDER_CLIMB:
     case Z2SE_FN_LADDER_DOWN:
-        bVar2 = true;
+        sp22 = true;
         // fallthrough
     case Z2SE_GORON_FOOTNOTE:
     case Z2SE_FN_GOB_JUMP:
@@ -588,11 +683,11 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
                 mapinfo = 127;
             }
         }
-        bVar3 = true;
+        sp21 = true;
         break;
     case Z2SE_FN_JUMP_DUMMY:
-        bVar2 = true;
-        bVar3 = true;
+        sp22 = true;
+        sp21 = true;
         if (Z2GetLink()->mLinkBootsType == 1) {
             soundID = Z2SE_FN_JUMP_HEAVY;
             if (Z2GetLink()->mMagnetized) {
@@ -605,20 +700,200 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
         break;
     case Z2SE_FN_BOUND_DUMMY:
     case Z2SE_FN_HAND_DUMMY:
-        bVar2 = true;
+        sp22 = true;
         break;
     case Z2SE_BODY_FALL_DOWN:
         if (Z2GetLink()->mSoundObjSimple1.getHandleSoundID(Z2SE_AL_V_FALL) != NULL) {
             Z2GetLink()->startLinkVoice(Z2SE_AL_V_LANDING_FAIL, -1);
         }
         break;
+#if PLATFORM_WII || PLATFORM_SHIELD
+    case Z2SE_OBJ_ARROW_SHOT_NORMAL:
+    case Z2SE_OBJ_ARROW_SHOT_GAIN:
+        csid = Z2CS_ARROW_SHOT;
+        Z2GetLink()->mSoundObjAnime.stopSound(Z2SE_AL_DRAW_BOW, 0);
+        break;
+    case Z2SE_OBJ_ARROWBOMB_SHOT:
+    case Z2SE_OBJ_ARROWBOMB_SHOTGAIN:
+        Z2GetLink()->mSoundObjAnime.stopSound(Z2SE_AL_DRAW_BOW, 0);
+        csid = Z2CS_ARROW_BOMB_SHOT;
+        break;
+#else
     case Z2SE_OBJ_ARROW_SHOT_NORMAL:
     case Z2SE_OBJ_ARROW_SHOT_GAIN:
     case Z2SE_OBJ_ARROWBOMB_SHOT:
     case Z2SE_OBJ_ARROWBOMB_SHOTGAIN:
         Z2GetLink()->mSoundObjAnime.stopSound(Z2SE_AL_DRAW_BOW, 0);
         break;
+#endif
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+    case Z2SE_AL_DRAW_BOW:
+        csid = Z2CS_ARROW_DRAW;
+        break;
+    case Z2SE_AL_ARROW_EMPTY:
+        csid = Z2CS_ARROW_EMPTY;
+        break;
+    case Z2SE_AL_HS_OPEN:
+        csid = Z2CS_HOOK_READY;
+        break;
+    case Z2SE_LK_HS_SHOOT:
+        csid = Z2CS_HOOK_SHOT;
+        break;
+    case Z2SE_LK_HS_WIND_UP_FIN:
+        csid = Z2CS_HOOK_CATCH;
+        break;
+    case Z2SE_AL_ROD_SWING_LURE:
+        csid = Z2CS_ROD_THROW_LURE;
+        break;
+    case Z2SE_AL_ROD_SWING_UKI:
+        csid = Z2CS_ROD_THROW_UKI;
+        break;
+    case Z2SE_AL_REEL_CRATCH_OFF:
+        csid = Z2CS_REEL_CRATCH_OFF;
+        break;
+    case Z2SE_AL_REEL_ROLL_THROW:
+        csid = Z2CS_REEL_THROW;
+        break;
+    case Z2SE_AL_SWORD_THRUST:
+    case Z2SE_AL_SWORD_SWING_S:
+        if (rnd < 0.5f)
+            csid = Z2CS_SWORD_SWING_B;
+        else
+            csid = Z2CS_SWORD_SWING_C;
+        break;
+    case Z2SE_AL_SWORD_SWING_L:
+        csid = Z2CS_SWORD_SWING_A;
+        break;
+    case Z2SE_AL_KAITEN_L_SLASH:
+        var_r27 = FALSE;
+        // fallthrough
+    case Z2SE_AL_KAITENGIRI:
+        csid = Z2CS_SWORD_SWING_L;
+        break;
+    case Z2SE_WOLFATTACK_WIND_S:
+        if (rnd < 0.5f)
+            csid = Z2CS_WOLF_ATK_WIND_S_1;
+        else
+            csid = Z2CS_WOLF_ATK_WIND_S_2;
+        break;
+    case Z2SE_WOLFATTACK_WIND_L:
+        csid = Z2CS_WOLF_ATK_WIND_L;
+        break;
+    case Z2SE_WOLFATTACK_WIND_TAIL:
+        csid = Z2CS_WOLF_ATK_WIND_TAIL;
+        break;
+    case Z2SE_WOLFATTACK_WIND_SCREW:
+        csid = Z2CS_WOLF_ATK_WIND_SCREW;
+        break;
+    case Z2SE_AL_CHANGE_BOOTS:
+        csid = Z2CS_CHANGE_BOOTS;
+        break;
+    case Z2SE_AL_SWORD_PULLOUT:
+        csid = Z2CS_SWORD_PULLOUT;
+        break;
+    case Z2SE_AL_SWORD_PUTIN:
+        csid = Z2CS_SWORD_PUTIN;
+        break;
+    case Z2SE_AL_FINISH_SWING1:
+        csid = Z2CS_FINISH_SWING1;
+        var_r27 = FALSE;
+        break;
+    case Z2SE_AL_FINISH_SWING2:
+        if (rnd < 0.5f)
+            csid = Z2CS_FINISH_SWING2;
+        else
+            csid = Z2CS_FINISH_SWING3;
+        var_r27 = FALSE;
+        break;
+    case Z2SE_AL_FINISH_PUTIN:
+        csid = Z2CS_FINISH_PUTIN;
+        var_r27 = FALSE;
+        break;
+    case Z2SE_AL_ITEM_TAKEOUT:
+        csid = Z2CS_ITEM_TAKEOUT;
+        break;
+    case Z2SE_AL_GRAB_CHAIN:
+        csid = Z2CS_GRAB_CHAIN;
+        break;
+    case Z2SE_LK_BOTTLE_OPEN:
+        csid = Z2CS_BOTTLE_OPEN;
+        break;
+    case Z2SE_LK_BOTTLE_CLOSE:
+        csid = Z2CS_BOTTLE_CLOSE;
+        break;
+    case Z2SE_AL_SWING_BOTTLE:
+        csid = Z2CS_BOTTLE_SWING;
+        break;
+    case Z2SE_AL_KANTERA_SWING:
+        if (rnd < 0.5f)
+            csid = Z2CS_KANTERA_SWING1;
+        else
+            csid = Z2CS_KANTERA_SWING2;
+        break;
+    case Z2SE_AL_KANTERA_OFF_SWING:
+        if (rnd < 0.5f)
+            csid = Z2CS_KANTERA_OFF_SWING1;
+        else
+            csid = Z2CS_KANTERA_OFF_SWING2;
+        break;
+    case Z2SE_AL_KANTERA_OFF:
+        csid = Z2CS_KANTERA_OFF;
+        break;
+    case Z2SE_AL_IB_SWING:
+        csid = Z2CS_IB_SWING;
+        break;
+    case Z2SE_AL_IB_THROW:
+        csid = Z2CS_IB_THROW;
+        break;
+    case Z2SE_AL_IB_CATCH:
+        csid = Z2CS_IB_CATCH;
+        break;
+    case Z2SE_AL_PACHINKO_DRAW:
+        csid = Z2CS_PACHINKO_DRAW;
+        break;
+    case Z2SE_AL_PACHINKO_SHOT:
+        csid = Z2CS_PACHINKO_SHOT;
+        break;
+    case Z2SE_AL_COPYROD_READY:
+        csid = Z2CS_COPYROD_READY;
+        break;
+    case Z2SE_AL_COPYROD_READY_OFF:
+        csid = Z2CS_COPYROD_OFF_READY;
+        break;
+    case Z2SE_AL_COPYROD_SWING:
+        csid = Z2CS_COPYROD_OFF_SWING;
+        break;
+    case Z2SE_AL_WOOD_SHIELD_BURN:
+        csid = Z2CS_WOODSHIELD_BURN;
+        break;
+    case Z2SE_AL_OPEN_LETTER:
+        csid = Z2CS_OPEN_LETTER;
+        break;
+    case Z2SE_SUMO_HARITE_HIT:
+        csid = Z2CS_SUMO_HARITE_HIT;
+        break;
+    case Z2SE_AL_BODYATTACK:
+    case Z2SE_SUMO_TUCKLE_HIT:
+        var_r27 = FALSE;
+        csid = Z2CS_SUMO_TUCKLE_HIT;
+        break;
+    case Z2SE_AL_SPINNER_START:
+        csid = Z2CS_SPINNER_START;
+        break;
+    case Z2SE_AL_SPINNER_EXTEND:
+        csid = Z2CS_SPINNER_EXTEND;
+        break;
+#endif
     }
+
+#if PLATFORM_WII || PLATFORM_SHIELD
+    if (Z2GetSceneMgr()->isSceneExist()) {
+        if (csid >= 0 && Z2AudioCS::start(csid, 0) && var_r27) {
+            return false;
+        }
+    }
+#endif
 
     if (Z2GetLink()->mSinkDepth > 0) {
         switch (soundID) {
@@ -646,7 +921,7 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
     bool ret = Z2SoundStarter::startSound(soundID, handle, posPtr, mapinfo, fxMix, pitch,
                                           volume, pan, dolby, moveSteps);
 
-    if (bVar2 && Z2GetSceneMgr()->getDemoSeWaveNum() != 114) {
+    if (sp22 && Z2GetSceneMgr()->getDemoSeWaveNum() != 114) {
         if (Z2GetLink()->mFlag5) {
             Z2GetLink()->startLinkSound(Z2SE_AL_SWORD_SHIELD_ADD, 0, fxMix * 127.0f);
         }
@@ -665,7 +940,7 @@ bool Z2LinkSoundStarter::startSound(JAISoundID soundID, JAISoundHandle* handle,
         }
     }
 
-    if (bVar3) {
+    if (sp21) {
         if (Z2GetLink()->getLinkState() == 4) {
             Z2GetLink()->startLinkSound(Z2SE_FN_ARMER_LIGHT_ADD, 0, fxMix * 127.0f);
         } else if (Z2GetLink()->getLinkState() == 5) {

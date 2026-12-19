@@ -15,7 +15,7 @@ public:
     virtual void onTrigY(const JUTGamePad&);
     virtual void onTrigMenu(const JUTGamePad&);
 
-    void calcF1();
+    f32 calcF1();
     f32 tau(f32);
     static f32 calcThreshold(int);
     f32 getRawX() const;
@@ -28,7 +28,7 @@ public:
     /* 0x3F4 */ f32 field_0x3f4;
     /* 0x3F8 */ f32 field_0x3f8[500];
     /* 0xBC8 */ int field_0xbc8;
-    /* 0xBCC */ int field_0xbcc;
+    /* 0xBCC */ int mCurX2;
     /* 0xBD0 */ u8 field_0xbd0;
     /* 0xBD4 */ f32 field_0xbd4;
 };

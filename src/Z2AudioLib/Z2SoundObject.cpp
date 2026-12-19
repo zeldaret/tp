@@ -171,16 +171,16 @@ Z2SoundHandlePool* Z2SoundObjBase::startLevelSound(JAISoundID soundID, u32 mapin
                 if (Z2GetSceneMgr()->isSceneExist()) {
                     switch (soundID) {
                     case Z2SE_BOOM_POWER_RESUME:
-                        Z2AudioCS::start(0x12, 0);
+                        Z2AudioCS::start(Z2CS_BOOM_READY, 0);
                         break;
                     case Z2SE_BOOM_TORNADO:
-                        Z2AudioCS::start(0x13, 0);
+                        Z2AudioCS::start(Z2CS_BOOM_THROW, 0);
                         break;
                     case Z2SE_AL_SPINNER_RAIL:
-                        Z2AudioCS::start(0x3C, 0);
+                        Z2AudioCS::start(Z2CS_SPINNER_RAIL_START, 0);
                         break;
                     case Z2SE_WOLFATTACK_WIND_RUSH:
-                        Z2AudioCS::start(0x58, 0);
+                        Z2AudioCS::start(Z2CS_WOLF_ATTACK_THURST, 0);
                         break;
                     }
                 }

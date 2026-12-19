@@ -423,6 +423,7 @@ template <typename T>
 struct TVec2 {
     TVec2() {}
     TVec2(T v) { setAll(v); }
+    TVec2(int v) { setAll(v); }
 
     template <class U>
     TVec2(U x, U y) { set(x, y); }

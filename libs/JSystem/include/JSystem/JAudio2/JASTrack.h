@@ -151,6 +151,10 @@ struct JASTrack : public JASPoolAllocObject_MultiThreaded<JASTrack> {
         JUT_ASSERT(115, index < MAX_CHILDREN)
         return mChildren[index];
     }
+    JASTrack* getChild(u32 index) const { 
+        JUT_ASSERT(119, index < MAX_CHILDREN)
+        return mChildren[index];
+    }
     int getChannelMgrCount() const { return mChannelMgrCount; }
     f32 getVibDepth() const { return mVibDepth; }
     void setVibDepth(f32 param_0) { mVibDepth = param_0; }
