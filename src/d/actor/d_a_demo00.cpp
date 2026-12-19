@@ -22,6 +22,10 @@
 #include "d/d_debug_viewer.h"
 #include <cstring>
 #endif
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#include <cstring>
+#endif
 
 struct UnknownLightData {
     u32 field_0x00;
@@ -226,6 +230,21 @@ static BOOL awaCheck(J3DModel* i_model) {
     return TRUE;
 }
 
+#if PLATFORM_PC
+static const u16 iliaMemoryBackdropShapeId = 57;
+
+static bool isIliaMemoryBackdrop(u16 shapeId) {
+    return shapeId == iliaMemoryBackdropShapeId && strcmp(dStage_roomControl_c::getDemoArcName(), "Demo37_01") == 0;
+}
+
+static void stretchBackdropToAspect(J3DModel* model, u32) {
+    const f32 widthScale = cr::render::getAspectRatio() / cr::render::BASE_GAME_RATIO;
+    mDoMtx_stack_c::copy(model->getAnmMtx(0));
+    mDoMtx_stack_c::scaleM(widthScale, 1.0f, 1.0f);
+    model->setAnmMtx(0, mDoMtx_stack_c::get());
+}
+#endif
+
 static int createHeapCallBack(fopAc_ac_c* a_this) {
     daDemo00_c* i_this = (daDemo00_c*)a_this;
     return i_this->createHeap();
@@ -367,6 +386,12 @@ int daDemo00_c::createHeap() {
             if (!awaCheck(mModel.field_0x5d4)) {
                 return 0;
             }
+
+#if PLATFORM_PC
+            if (isIliaMemoryBackdrop((u16)mModel.mID.mShapeID)) {
+                mModel.field_0x5d4->mCalcCallBack = stretchBackdropToAspect;
+            }
+#endif
         }
 
         if (field_0x6b4 != 0) {
