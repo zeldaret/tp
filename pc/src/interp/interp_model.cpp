@@ -311,11 +311,11 @@ void snapModel(J3DModel* pModel) {
             }
         }
         for (u32 j = 0; j < 4; j++) {
-            rState.tex.colors.erase(pMaterial->getTevColor(j));
-            rState.tex.colors.erase(pMaterial->getTevKColor(j));
+            rState.tex.colors.erase(ownerKey(pModel, pMaterial->getTevColor(j)));
+            rState.tex.colors.erase(ownerKey(pModel, pMaterial->getTevKColor(j)));
         }
         for (u32 j = 0; j < 2; j++) {
-            rState.tex.colors.erase(pMaterial->getMatColor(j));
+            rState.tex.colors.erase(ownerKey(pModel, pMaterial->getMatColor(j)));
         }
     }
     for (u16 i = 0; i < pData->getShapeNum(); i++) {
