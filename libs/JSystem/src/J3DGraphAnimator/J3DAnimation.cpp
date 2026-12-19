@@ -690,17 +690,20 @@ static void quatToEuler(const Quaternion& quat, S16Vec* pRotation) {
 static void blendFrameRotation(f32 frame, const J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, S16Vec* pRotation) {
     const int wholeFrame = (int)frame;
     const f32 rate = frame - wholeFrame;
-    if (DELTA_TIME == 1.0f || rate <= 0.0f) {
+    if (rate <= 0.0f) {
         return;
     }
 
+    const s16 sampled[3] = {pRotation->x, pRotation->y, pRotation->z};
     int from[3];
     int to[3];
     bool needsBlend = false;
     for (int i = 0; i < 3; i++) {
         from[i] = getKeyRotation(wholeFrame, pEntry[i].mRotationInfo, pRotData, decShift);
         to[i] = getKeyRotation(wholeFrame + 1, pEntry[i].mRotationInfo, pRotData, decShift);
-        needsBlend |= abs(to[i] - from[i]) >= 0x400;
+        const int straight = from[i] + (int)((to[i] - from[i]) * rate);
+        const s16 overshoot = (s16)(sampled[i] - straight);
+        needsBlend |= abs(to[i] - from[i]) >= 0x400 || abs(overshoot) >= 0x80;
     }
     if (!needsBlend) {
         return;
