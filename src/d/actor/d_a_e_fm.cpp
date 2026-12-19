@@ -1509,6 +1509,10 @@ static void demo_camera(e_fm_class* i_this) {
                 i_this->mChain[i].pos[j].x -= actor->current.pos.x;
                 i_this->mChain[i].pos[j].z -= actor->current.pos.z;
                 i_this->mChain[i].field_0x1ac[j] = i_this->mChain[i].pos[j];
+                i_this->mChain[i].prevPos[j].x -= actor->current.pos.x;
+                i_this->mChain[i].prevPos[j].z -= actor->current.pos.z;
+                i_this->mChain[i].simPos[j].x -= actor->current.pos.x;
+                i_this->mChain[i].simPos[j].z -= actor->current.pos.z;
             }
         }
 
@@ -2202,6 +2206,26 @@ static void damage_check(e_fm_class* i_this) {
     }
 }
 
+static void easeChainAngle(s16* pAngle, s16 target, s16 scale, s16 maxStep) {
+    s16 step = (s16)(target - *pAngle) / scale;
+    if (step > maxStep) {
+        step = maxStep;
+    } else if (step < -maxStep) {
+        step = -maxStep;
+    }
+    *pAngle += step;
+}
+
+static void easeChainOffset(f32* pOffset, f32 target, f32 scale, f32 maxStep) {
+    f32 step = (target - *pOffset) * scale;
+    if (step > maxStep) {
+        step = maxStep;
+    } else if (step < -maxStep) {
+        step = -maxStep;
+    }
+    *pOffset += step;
+}
+
 static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) {
     fopAc_ac_c* actor = i_this;
     cXyz sp80;
@@ -2215,7 +2239,7 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
     cXyz* var_r27 = &i_chain_s->field_0x2e4[1];
     csXyz* prot = &i_chain_s->rot[1];
 
-    cXyz sp68 = i_chain_s->sound_pos - i_chain_s->field_0x6094;
+    cXyz sp68 = i_chain_s->pos[(i_chain_s->field_0x61d0 / 2) + 4] - i_chain_s->field_0x6094;
 
     f32 temp_f28;
     f32 temp_f27;
@@ -2277,15 +2301,15 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
     cXyz sp50(0.75f, 0.75f, 0.75f);
 
     for (i = 1; i < i_chain_s->field_0x61d0; i++, ppos++, prot++, var_r27++) {
-        temp_f28 = sp5C.x * DELTA_TIME + (var_r27[0].x * DELTA_TIME + (ppos[0].x - ppos[-1].x));
-        temp_f27 = sp5C.z * DELTA_TIME + (var_r27[0].z * DELTA_TIME + (ppos[0].z - ppos[-1].z));
+        temp_f28 = sp5C.x + (var_r27[0].x + (ppos[0].x - ppos[-1].x));
+        temp_f27 = sp5C.z + (var_r27[0].z + (ppos[0].z - ppos[-1].z));
 
         if (i_this->field_0x79c > 1.0f) {
             sp24 = (i_this->field_0x79c * (0.3f + KREG_F(15))) +
                    ((0.3f + KREG_F(15)) * (i_this->field_0x79c * cM_ssin((((int)(i_this->mCounter * 6000)) + (i * (KREG_S(4) - 3000))))));
         }
 
-        var_f26 = sp24 * DELTA_TIME + (sp5C.y * DELTA_TIME + (sp20 * DELTA_TIME + (ppos->y + var_r27->y * DELTA_TIME)));
+        var_f26 = sp24 + (sp5C.y + (sp20 + (ppos->y + var_r27->y)));
         if (var_f26 <= sp1C) {
             var_f26 = sp1C;
             if (var_f29 >= (10.0f + DREG_F(0)) && i_this->mTimers[3] == 0) {
@@ -2294,7 +2318,7 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
                         var_f29 = 110.0f;
                     }
 
-                    i_this->mSound.startChainSoundLevel(Z2SE_EN_FM_CHAIN_HIKIZURI, param_2, var_f29 - 10.0f, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
+                    i_chain_s->dragSpeed = var_f29;
                 }
             }
         }
@@ -2307,20 +2331,14 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
         cMtx_YrotS(*calc_mtx, spC);
         cMtx_XrotM(*calc_mtx, spE);
         MtxPosition(&sp80, &sp74);
-        cXyz chainVel = *var_r27;
         *var_r27 = *ppos;
 
         ppos[0].x = ppos[-1].x + sp74.x;
         ppos[0].y = ppos[-1].y + sp74.y;
         ppos[0].z = ppos[-1].z + sp74.z;
-        if (DELTA_TIME > 0.0f) {
-            f32 velScale = dtDecay(var_f31) / DELTA_TIME;
-            var_r27[0].x = velScale * (ppos[0].x - var_r27[0].x);
-            var_r27[0].y = velScale * (ppos[0].y - var_r27[0].y);
-            var_r27[0].z = velScale * (ppos[0].z - var_r27[0].z);
-        } else {
-            *var_r27 = chainVel;
-        }
+        var_r27[0].x = var_f31 * (ppos[0].x - var_r27[0].x);
+        var_r27[0].y = var_f31 * (ppos[0].y - var_r27[0].y);
+        var_r27[0].z = var_f31 * (ppos[0].z - var_r27[0].z);
 
         if (i_chain_s->field_0x617c == 0) {
             prot[-1].x = spE;
@@ -2338,7 +2356,7 @@ static void chain_control1(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
                     var_r27->set(0.0f, 0.0f, 0.0f);
                 }
 
-                cLib_addCalcAngleS2(&prot[-1].y, spC, 2, var_f30);
+                easeChainAngle(&prot[-1].y, spC, 2, var_f30);
             }
         }
     }
@@ -2382,9 +2400,9 @@ static void chain_control2(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
                 var_f28 = 35.0f;
             }
 
-            cLib_addCalcAngleS2(&i_chain_s->field_0x619e, spC, 2, 1000);
-            cLib_addCalc2(&i_chain_s->field_0x61a0, var_f29, 0.5f, 5.0f);
-            cLib_addCalc2(&i_chain_s->field_0x61a4, var_f28, 0.5f, 5.0f);
+            easeChainAngle(&i_chain_s->field_0x619e, spC, 2, 1000);
+            easeChainOffset(&i_chain_s->field_0x61a0, var_f29, 0.5f, 5.0f);
+            easeChainOffset(&i_chain_s->field_0x61a4, var_f28, 0.5f, 5.0f);
 
             cMtx_YrotS(*calc_mtx, player->shape_angle.y);
             sp64.x = (25.0f + NREG_F(0)) - 7.0f;
@@ -2402,13 +2420,13 @@ static void chain_control2(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
             MtxPosition(&sp64, &sp58);
             i_chain_s->pos[i_chain_s->field_0x61d0 - 1] = i_chain_s->field_0x6180 + sp58;
         } else if (i_chain_s->field_0x619c != 0) {
-            i_chain_s->field_0x619c = countDown(i_chain_s->field_0x619c);
+            i_chain_s->field_0x619c--;
             if (i_chain_s->field_0x619c == 0) {
                 daPy_py_c::setPlayerSe(Z2SE_AL_GRAB_CHAIN);
             }
 
-            i_chain_s->field_0x618c.y += i_chain_s->field_0x6198 * DELTA_TIME;
-            i_chain_s->field_0x6198 -= 7.0f * DELTA_TIME;
+            i_chain_s->field_0x618c.y += i_chain_s->field_0x6198;
+            i_chain_s->field_0x6198 -= 7.0f;
 
             if (i_chain_s->field_0x618c.y <= 15.0f + i_this->mAcch.GetGroundH()) {
                 i_chain_s->field_0x618c.y = 15.0f + i_this->mAcch.GetGroundH();
@@ -2444,13 +2462,114 @@ static void chain_control2(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
             }
 
             if (i_chain_s->field_0x617c != 0 && i == ((i_chain_s->field_0x61d0 + KREG_S(2)) - 2)) {
-                cLib_addCalcAngleS2(&prot->y, player->shape_angle.y + 0x8000, 2, 0x2000);
-                cLib_addCalcAngleS2(&prot->x, i_chain_s->field_0x619e, 2, 0x2000);
+                easeChainAngle(&prot->y, player->shape_angle.y + 0x8000, 2, 0x2000);
+                easeChainAngle(&prot->x, i_chain_s->field_0x619e, 2, 0x2000);
             } else {
                 prot->x = -sp10;
                 prot->y = (spE + 0x8000);
             }
         }
+    }
+}
+
+static void closeChainGap(chain_s* i_chain_s) {
+    cXyz sp68;
+    sp68 = i_chain_s->field_0x1ac[i_chain_s->field_0x6170] - i_chain_s->pos[i_chain_s->field_0x6170];
+    i_chain_s->field_0x6174 = sp68.abs();
+    
+    cXyz* ppos = &i_chain_s->pos[i_chain_s->field_0x6170];
+    for (int i = i_chain_s->field_0x6170; i < i_chain_s->field_0x61d0; i++, ppos++) {
+        *ppos += sp68 * ((f32)(i_chain_s->field_0x61d0 - (i - i_chain_s->field_0x6170)) / (f32)i_chain_s->field_0x61d0);
+    }
+}
+
+static void getHeldChainPos(cXyz* pPos) {
+    mDoMtx_multVecZero(daPy_getPlayerActorClass()->getRightItemMatrix(), pPos);
+}
+
+static void stepChain(e_fm_class* i_this, chain_s* i_chain_s, int i_chainNo) {
+    i_chain_s->field_0x6094 = i_chain_s->prevPos[(i_chain_s->field_0x61d0 / 2) + 4];
+    i_chain_s->dragSpeed = 0.0f;
+
+    for (int i = 0; i < 26; i++) {
+        i_chain_s->prevPos[i] = i_chain_s->pos[i] = i_chain_s->simPos[i];
+        i_chain_s->prevRot[i] = i_chain_s->rot[i] = i_chain_s->simRot[i];
+    }
+
+    chain_control1(i_this, i_chain_s, i_chainNo);
+    chain_control2(i_this, i_chain_s, i_chainNo);
+    closeChainGap(i_chain_s);
+
+    for (int i = 0; i < 26; i++) {
+        i_chain_s->simPos[i] = i_chain_s->pos[i];
+        i_chain_s->simRot[i] = i_chain_s->rot[i];
+    }
+
+    if (i_chain_s->field_0x617c != 0) {
+        cXyz heldPos;
+        getHeldChainPos(&heldPos);
+        i_chain_s->prevHeldPos = i_chain_s->heldStep ? i_chain_s->simHeldPos : heldPos;
+        i_chain_s->simHeldPos = heldPos;
+    }
+    i_chain_s->heldStep = i_chain_s->field_0x617c != 0;
+}
+
+static void blendChain(e_fm_class* i_this, chain_s* i_chain_s) {
+    f32 ratio = 1.0f + i_chain_s->stepTime;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
+    }
+
+    for (int i = 0; i < 26; i++) {
+        i_chain_s->pos[i] = i_chain_s->prevPos[i] + (i_chain_s->simPos[i] - i_chain_s->prevPos[i]) * ratio;
+        i_chain_s->rot[i].x = i_chain_s->prevRot[i].x + (s16)((s16)(i_chain_s->simRot[i].x - i_chain_s->prevRot[i].x) * ratio);
+        i_chain_s->rot[i].y = i_chain_s->prevRot[i].y + (s16)((s16)(i_chain_s->simRot[i].y - i_chain_s->prevRot[i].y) * ratio);
+    }
+
+    cXyz rootGap = i_chain_s->field_0x68 - i_chain_s->pos[0];
+    cXyz heldGap(0.0f, 0.0f, 0.0f);
+    if (i_chain_s->field_0x617c != 0 && i_chain_s->heldStep) {
+        cXyz heldPos;
+        getHeldChainPos(&heldPos);
+        heldGap = heldPos - (i_chain_s->prevHeldPos + (i_chain_s->simHeldPos - i_chain_s->prevHeldPos) * ratio);
+    }
+
+    f32 groundY = 15.0f + i_this->mAcch.GetGroundH();
+    int last = i_chain_s->field_0x61d0 - 1;
+    for (int i = 0; i <= last; i++) {
+        f32 heldRatio = (f32)i / (f32)last;
+        f32 rootRatio = 1.0f - heldRatio;
+        f32 minY = i_chain_s->pos[i].y < groundY ? i_chain_s->pos[i].y : groundY;
+
+        i_chain_s->pos[i] += rootGap * (rootRatio * rootRatio) + heldGap * (heldRatio * heldRatio);
+        if (i != 0 && i_chain_s->pos[i].y < minY) {
+            i_chain_s->pos[i].y = minY;
+        }
+    }
+}
+
+static void moveChain(e_fm_class* i_this, chain_s* i_chain_s, int i_chainNo) {
+    cXyz rootMove = i_chain_s->field_0x68 - i_chain_s->pos[0];
+    bool rootJumped = rootMove.abs() > 300.0f;
+
+    i_chain_s->stepTime += DELTA_TIME;
+    if (rootJumped && i_chain_s->stepTime < 1.0f) {
+        i_chain_s->stepTime = 1.0f;
+    }
+
+    while (i_chain_s->stepTime > 0.001f) {
+        i_chain_s->stepTime -= 1.0f;
+        stepChain(i_this, i_chain_s, i_chainNo);
+    }
+
+    if (rootJumped) {
+        i_chain_s->stepTime = 0.0f;
+    }
+
+    blendChain(i_this, i_chain_s);
+
+    if (i_chain_s->dragSpeed > 0.0f) {
+        i_this->mSound.startChainSoundLevel(Z2SE_EN_FM_CHAIN_HIKIZURI, i_chainNo, i_chain_s->dragSpeed - 10.0f, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(i_this)));
     }
 }
 
@@ -2460,17 +2579,9 @@ static void chain_control3(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
     cXyz sp68;
     cXyz sp5C;
 
-    sp68 = i_chain_s->field_0x1ac[i_chain_s->field_0x6170] - i_chain_s->pos[i_chain_s->field_0x6170];
-    i_chain_s->field_0x6174 = sp68.abs();
-    
-    cXyz* ppos = &i_chain_s->pos[i_chain_s->field_0x6170];
-    for (int i = i_chain_s->field_0x6170; i < i_chain_s->field_0x61d0; i++, ppos++) {
-        *ppos += sp68 * ((f32)(i_chain_s->field_0x61d0 - (i - i_chain_s->field_0x6170)) / (f32)i_chain_s->field_0x61d0);
-    }
-
     if (i_chain_s->field_0x617c != 0) {
         i_chain_s->field_0x6180 = player->current.pos;
-        sp68 = i_chain_s->pos[i_chain_s->field_0x61d0 - 2] - i_chain_s->pos[i_chain_s->field_0x61d0 - 1];
+        sp68 = i_chain_s->simPos[i_chain_s->field_0x61d0 - 2] - i_chain_s->simPos[i_chain_s->field_0x61d0 - 1];
 
         if (daPy_getPlayerActorClass()->checkEquipHeavyBoots()) {
             if (i_chain_s->field_0x6174 > 300.0f) {
@@ -2499,7 +2610,7 @@ static void chain_control3(e_fm_class* i_this, chain_s* i_chain_s, int param_2) 
         }
 
         if (i_chain_s->field_0x6174 > var_f30) {
-            sp68 = i_chain_s->pos[i_chain_s->field_0x61d0 - 2] - i_chain_s->pos[i_chain_s->field_0x61d0 - 1];
+            sp68 = i_chain_s->simPos[i_chain_s->field_0x61d0 - 2] - i_chain_s->simPos[i_chain_s->field_0x61d0 - 1];
             cMtx_YrotS(*calc_mtx, cM_atan2s(sp68.x, sp68.z));
             sp68.y = 0.0f;
             sp68.x = 0.0f;
@@ -3250,8 +3361,7 @@ static int daE_FM_Execute(e_fm_class* i_this) {
         MtxPosition(&sp130, &i_this->mChain[i].field_0x68);
 
         if ((i_this->field_0x2399 != 1 || i != 0) && (i_this->field_0x2399 != 2 || i != 1)) {
-            chain_control1(i_this, &i_this->mChain[i], i);
-            chain_control2(i_this, &i_this->mChain[i], i);
+            moveChain(i_this, &i_this->mChain[i], i);
             chain_control3(i_this, &i_this->mChain[i], i);
         }
 
@@ -3294,7 +3404,6 @@ static int daE_FM_Execute(e_fm_class* i_this) {
             }
         }
 
-        i_this->mChain[i].field_0x6094 = i_this->mChain[i].sound_pos;
         i_this->mChain[i].sound_pos = i_this->mChain[i].pos[(i_this->mChain[i].field_0x61d0 / 2) + 4];
     }
 

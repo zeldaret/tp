@@ -33,6 +33,15 @@ struct chain_s {
     /* 0x61A4 */ f32 field_0x61a4;
     /* 0x61A8 */ u8 field_0x61A8[0x61D0 - 0x61A8];
     /* 0x61D0 */ int field_0x61d0;
+    cXyz prevPos[26];
+    cXyz simPos[26];
+    csXyz prevRot[26];
+    csXyz simRot[26];
+    cXyz prevHeldPos;
+    cXyz simHeldPos;
+    f32 stepTime;
+    f32 dragSpeed;
+    bool heldStep;
 };
 
 /**
