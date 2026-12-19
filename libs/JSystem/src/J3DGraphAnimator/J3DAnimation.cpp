@@ -649,6 +649,51 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
     }
 }
 
+#if PLATFORM_PC
+static s16 getKeyRotation(f32 frame, J3DAnmKeyTableBase* pKeyTable, s16* pRotData, int decShift) {
+    s16* pData = &pRotData[pKeyTable->mOffset];
+    switch (pKeyTable->mMaxFrame) {
+    case 0:
+        return 0;
+    case 1:
+        return pData[0] << decShift;
+    default:
+        return (int)J3DGetKeyFrameInterpolation(frame, pKeyTable, pData) << decShift;
+    }
+}
+
+static void blendRotationFlip(f32 frame, J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, S16Vec* pRotation) {
+    const int wholeFrame = (int)frame;
+    const f32 rate = frame - wholeFrame;
+    if (DELTA_TIME == 1.0f || rate <= 0.0f || pEntry[0].mRotationInfo.mMaxFrame <= 1) {
+        return;
+    }
+
+    const f32 nextFrame = wholeFrame + 1;
+    const s16 fromX = getKeyRotation(wholeFrame, &pEntry[0].mRotationInfo, pRotData, decShift);
+    const s16 toX = getKeyRotation(nextFrame, &pEntry[0].mRotationInfo, pRotData, decShift);
+    if (abs((s16)(toX - fromX)) < 0x4000) {
+        return;
+    }
+
+    const s16 fromY = getKeyRotation(wholeFrame, &pEntry[1].mRotationInfo, pRotData, decShift);
+    const s16 toY = getKeyRotation(nextFrame, &pEntry[1].mRotationInfo, pRotData, decShift);
+    const s16 fromZ = getKeyRotation(wholeFrame, &pEntry[2].mRotationInfo, pRotData, decShift);
+    const s16 toZ = getKeyRotation(nextFrame, &pEntry[2].mRotationInfo, pRotData, decShift);
+
+    const s16 turnX = toX + 0x8000 - fromX;
+    const s16 turnY = 0x8000 - toY - fromY;
+    const s16 turnZ = toZ + 0x8000 - fromZ;
+    if (abs(turnX) + abs(turnY) + abs(turnZ) >= 0x4000) {
+        return;
+    }
+
+    pRotation->x = fromX + (int)(turnX * rate);
+    pRotation->y = fromY + (int)(turnY * rate);
+    pRotation->z = fromZ + (int)(turnZ * rate);
+}
+#endif
+
 void J3DAnmTransformKey::calcTransform(f32 frame, u16 jointNo, J3DTransformInfo* pTransform) const {
 #if PLATFORM_PC
     if (jointNo >= field_0x1e) {
@@ -736,6 +781,10 @@ void J3DAnmTransformKey::calcTransform(f32 frame, u16 jointNo, J3DTransformInfo*
         pTransform->mRotation.z = (int)J3DGetKeyFrameInterpolation(frame, &entryZ->mRotationInfo,
                                             &mRotData[entryZ->mRotationInfo.mOffset]) << mDecShift;
     }
+
+#if PLATFORM_PC
+    blendRotationFlip(frame, entryX, mRotData, mDecShift, &pTransform->mRotation);
+#endif
 
     switch (entryX->mTranslateInfo.mMaxFrame) {
     case 0:
