@@ -154,15 +154,14 @@ void daAlink_c::setMagneBootsMtx(cBgS_PolyInfo* i_polyinfo, int param_1) {
             sp44.normalizeZP();
 
             f32 temp_f1_2 = cM_atan2f(JMAFastSqrt(1.0f - temp_f1 * temp_f1), temp_f1);
-            f32 var_f2 = temp_f1_2 * 0.2f;
+            f32 var_f2 = temp_f1_2 * dtEase(0.2f);
 
-            if (var_f2 > 0.4f) {
-                var_f2 = 0.4f;
-            } else if (var_f2 < 0.025f) {
-                var_f2 = 0.025f;
+            if (var_f2 > 0.4f * DELTA_TIME) {
+                var_f2 = 0.4f * DELTA_TIME;
+            } else if (var_f2 < 0.025f * DELTA_TIME) {
+                var_f2 = 0.025f * DELTA_TIME;
             }
 
-            var_f2 *= DELTA_TIME;
             if (var_f2 > temp_f1_2) {
                 var_f2 = temp_f1_2;
             }
@@ -175,10 +174,11 @@ void daAlink_c::setMagneBootsMtx(cBgS_PolyInfo* i_polyinfo, int param_1) {
 
             field_0x3114 = cM_atan2s(sp40.absXZ(), sp40.y);
 
+            const int flatSnapRange = (int)(500 * DELTA_TIME);
             temp_r3_2 = abs(field_0x3114);
-            if (temp_r3_2 < 500) {
+            if (temp_r3_2 < flatSnapRange) {
                 field_0x3114 = 0;
-            } else if (temp_r3_2 > 0x7E0B) {
+            } else if (temp_r3_2 > 0x7FFF - flatSnapRange) {
                 field_0x3114 = -0x8000;
             }
 
