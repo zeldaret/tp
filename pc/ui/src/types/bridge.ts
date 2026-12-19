@@ -124,6 +124,7 @@ export enum EBridgeEvent {
   InputPrev = "input/prev",
   InputNext = "input/next",
   InputExtra = "input/extra",
+  InputExtraRelease = "input/extra-release",
   SavesChanged = "saves/changed",
   ModsChanged = "mods/changed",
   ModBrowserChanged = "modbrowser/changed",
@@ -233,6 +234,7 @@ export type TEvent =
   | { type: EBridgeEvent.InputPrev }
   | { type: EBridgeEvent.InputNext }
   | { type: EBridgeEvent.InputExtra }
+  | { type: EBridgeEvent.InputExtraRelease }
   | { type: EBridgeEvent.SavesChanged; files: TSaveFile[] }
   | { type: EBridgeEvent.ModsChanged; mods: TMod[] }
   | ({ type: EBridgeEvent.ModBrowserChanged } & TModBrowserState)

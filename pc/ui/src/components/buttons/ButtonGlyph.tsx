@@ -38,6 +38,18 @@ export function ButtonGlyph({ kind, text, size }: IButtonGlyphProps) {
     );
   }
 
+  if (kind === EGlyphKind.Triangle) {
+    const mark = size * 0.52;
+
+    return (
+      <box className="buttonGlyph" style={{ width: size, height: size, borderRadius: size }}>
+        <svg viewBox="0 0 20 18" style={{ width: mark, height: mark * 0.9 }}>
+          <path d="M 10 2 L 18 16 L 2 16 Z" fill="none" stroke="#26231a" strokeWidth={2.6} strokeLinejoin="round" />
+        </svg>
+      </box>
+    );
+  }
+
   if (kind === EGlyphKind.Circle) {
     const ring = size * 0.48;
 

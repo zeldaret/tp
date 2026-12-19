@@ -22,7 +22,7 @@ export function ModGallery({ images, selected, width, onSelect }: IModGalleryPro
   return (
     <box className="modGallery">
       <box className="modGalleryMain" style={{ borderRadius: px(12) }}>
-        <ModImage image={images[selected]} sourceWidth={mainSourceWidth} width={width} height={mainHeight} />
+        <ModImage image={images[selected]} sourceWidth={mainSourceWidth} width={width} height={mainHeight} rounded roundBottom radius={px(11)} />
       </box>
       {images.length > 1 && (
         <box className="modGalleryThumbs" style={{ marginTop: px(10), gap: px(10) }}>
@@ -33,7 +33,7 @@ export function ModGallery({ images, selected, width, onSelect }: IModGalleryPro
               style={{ borderRadius: px(8) }}
               onClick={() => onSelect(index)}
             >
-              <ModImage image={image} sourceWidth={thumbSourceWidth} width={thumbWidth} height={thumbHeight} />
+              <ModImage image={image} sourceWidth={thumbSourceWidth} width={thumbWidth} height={thumbHeight} rounded roundBottom radius={px(6)} />
             </box>
           ))}
         </box>

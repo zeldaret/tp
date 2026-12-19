@@ -34,23 +34,22 @@ export type TModUiLayout = {
 };
 
 export type TModPanelLayout = {
-  card: TBox;
-  pad: number;
-  headerHeight: number;
-  headerGap: number;
+  box: TBox;
   contentWidth: number;
   contentHeight: number;
   viewWidth: number;
   barWidth: number;
   barGap: number;
-  titleFont: number;
-  closeWidth: number;
-  closeHeight: number;
-  closeFont: number;
   content: TModUiLayout;
 };
 
+export type TModUiInput = {
+  handler: ((key: string) => void) | null;
+  reveal: ((ratio: number) => void) | null;
+};
+
 export type TModUiKit = {
+  input: TModUiInput;
   colors: Record<string, string>;
   fonts: Record<string, string>;
   classNames: Record<string, string>;

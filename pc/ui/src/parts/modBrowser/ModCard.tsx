@@ -7,6 +7,7 @@ import { ModImage } from "./ModImage";
 import "./modCard.css";
 
 const coverSourceWidth = 640;
+const cardBorderWidth = 1;
 
 const statusTones: Readonly<Record<ECatalogModStatus, string>> = {
   [ECatalogModStatus.Available]: "",
@@ -36,7 +37,7 @@ export function ModCard({ row, width, height, coverHeight, font, focused, onHove
 
   return (
     <box className={focused ? "modCard modCardFocused" : "modCard"} style={{ width, height, borderRadius: px(12) }} onPointerEnter={onHover} onClick={onOpen}>
-      <ModImage image={mod.cover} sourceWidth={coverSourceWidth} width={width} height={coverHeight} />
+      <ModImage image={mod.cover} sourceWidth={coverSourceWidth} width={width - cardBorderWidth * 2} height={coverHeight} rounded radius={px(11)} />
       <box className="modCardBadges" style={{ top: px(8), left: px(8), right: px(8) }}>
         <box className="modCardBadgeGroup">
           {mod.official && (

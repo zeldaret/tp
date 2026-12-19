@@ -54,7 +54,7 @@ export function ModDetail({ layout, mod, order, total, moving, canMove, showHint
           </Parchment.Row>
         )}
         {hints && !moving && <Parchment.Hint action={EMenuKey.Confirm} label={mod.enabled ? "DISABLE MOD" : "ENABLE MOD"} onPress={onToggle} />}
-        {hints && !moving && hasPanel && <Parchment.Hint action={EMenuKey.Extra} label="OPEN MENU" onPress={onOpenMenu} />}
+        {hints && !moving && hasPanel && <Parchment.Hint action={EMenuKey.Extra} label="OPEN MENU, HOLD FOR LOAD ORDER" onPress={onOpenMenu} />}
         {hints && !moving && canMove && !hasPanel && <Parchment.Hint action={EMenuKey.Extra} label="CHANGE LOAD ORDER" onPress={onToggleMove} />}
         {hints && moving && <Parchment.Hint action={EMenuKey.Confirm} label="PLACE HERE" onPress={onToggleMove} />}
         {hints && moving && <Parchment.Hint action={EMenuKey.Back} label="RESET" onPress={onCancelMove} />}

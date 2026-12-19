@@ -3,6 +3,7 @@
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
 #include "cr/mod/runtime.hpp"
+#include "cr/ui/overlay.hpp"
 
 #include <lua.h>
 #include <lualib.h>
@@ -103,6 +104,18 @@ namespace cr::mod::modui {
         int uiHidePopup(lua_State *L) {
             ownerArgs(L, "Courage.UI.hidePopup");
             lua_pushboolean(L, hidePopup(activeModId()));
+            return 1;
+        }
+
+        int uiCaptureText(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.captureText", 1);
+            cr::ui::overlay().setTextCapture(lua_toboolean(L, index) != 0);
+            return 0;
+        }
+
+        int uiMenuVisible(lua_State *L) {
+            ownerArgs(L, "Courage.UI.menuVisible");
+            lua_pushboolean(L, cr::ui::overlay().visible() ? 1 : 0);
             return 1;
         }
 
@@ -224,6 +237,8 @@ namespace cr::mod::modui {
         lua::setFunction(L, "showPopup", uiShowPopup);
         lua::setFunction(L, "hidePopup", uiHidePopup);
         lua::setFunction(L, "isShown", uiIsShown);
+        lua::setFunction(L, "captureText", uiCaptureText);
+        lua::setFunction(L, "menuVisible", uiMenuVisible);
         lua::setFunction(L, "isPopupShown", uiIsPopupShown);
         lua::setFunction(L, "setState", uiSetState);
         lua::setFunction(L, "getState", uiGetState);
