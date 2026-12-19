@@ -1,24 +1,30 @@
 import { useState } from "react";
+import { getMaxScroll, scrollTo } from "creact";
 import type { CrNodeHandle } from "creact";
 import { EKeyLayer, EMenuKey } from "@/types/input";
+import type { TLegendEntry } from "@/types/input";
 import { useMenuKeys, useUiScale } from "@/hooks";
 import { useModPanel } from "@/hooks/mods/useModPanel";
-import { FrameButton } from "@/components/buttons/FrameButton";
+import { Backdrop } from "@/components/backgrounds/Backdrop";
+import { PageFrame } from "@/components/page/PageFrame";
 import { ScrollBar } from "@/components/lists/ScrollBar";
+import { installModUi } from "@/utils/modUi/installModUi";
 import { setModUiLayout } from "@/utils/modUi/setModUiLayout";
 import { modPanelLayout } from "./modPanelLayout";
 import "./modPanel.css";
 
+const legend: readonly TLegendEntry[] = [{ key: EMenuKey.Back, label: "Close" }];
+
 export function ModPanelHost() {
   const ui = useUiScale();
   const { panel, state, emit, close } = useModPanel();
-  const [closeHovered, setCloseHovered] = useState(false);
   const [scrollView, setScrollView] = useState<CrNodeHandle | null>(null);
 
   useMenuKeys(
     panel !== null,
     (key) => {
       if (key === EMenuKey.Back) close();
+      else installModUi().input.handler?.(key);
     },
     EKeyLayer.Dialog,
   );
@@ -26,29 +32,16 @@ export function ModPanelHost() {
   if (!panel) return null;
 
   const layout = modPanelLayout(ui);
-  const { card } = layout;
   setModUiLayout(layout.content);
+  installModUi().input.reveal = (ratio) => {
+    if (scrollView) scrollTo(scrollView, Math.max(0, Math.min(1, ratio)) * getMaxScroll(scrollView));
+  };
 
   return (
     <box className="modPanelShade" style={{ width: ui.screen.width, height: ui.screen.height }} onClick={(event) => event.stopPropagation()}>
-      <box className="modPanelCard" style={{ left: card.left, top: card.top, width: card.width, height: card.height, padding: layout.pad }}>
-        <box className="modPanelHeader" style={{ width: layout.contentWidth, height: layout.headerHeight, marginBottom: layout.headerGap }}>
-          <text className="modPanelTitle" style={{ fontSize: layout.titleFont }}>
-            {panel.title}
-          </text>
-          <box className="modPanelClose" onPointerLeave={() => setCloseHovered(false)}>
-            <FrameButton
-              width={layout.closeWidth}
-              height={layout.closeHeight}
-              font={layout.closeFont}
-              label="CLOSE"
-              selected={closeHovered}
-              onHover={() => setCloseHovered(true)}
-              onPress={close}
-            />
-          </box>
-        </box>
-        <box className="modPanelContent" style={{ width: layout.contentWidth, height: layout.contentHeight }}>
+      <Backdrop screen={ui.screen} />
+      <PageFrame title={panel.title} legend={legend} onBack={close}>
+        <box className="modPanelContent" style={{ left: layout.box.left, top: layout.box.top, width: layout.box.width, height: layout.box.height }}>
           <box className="modPanelScrollView" style={{ width: layout.viewWidth, height: layout.contentHeight }} ref={setScrollView}>
             <box className="modPanelScrollContent" style={{ width: layout.viewWidth }}>
               <panel.Panel modId={panel.modId} state={state} emit={emit} />
@@ -58,7 +51,7 @@ export function ModPanelHost() {
             <ScrollBar view={scrollView} width={layout.barWidth} height={layout.contentHeight} />
           </box>
         </box>
-      </box>
+      </PageFrame>
     </box>
   );
 }

@@ -29,7 +29,7 @@ const listLegend: readonly TLegendEntry[] = [
 
 const panelLegend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Toggle" },
-  { key: EMenuKey.Extra, label: "Menu" },
+  { key: EMenuKey.Extra, label: "Menu (hold: Load Order)" },
   { key: EMenuKey.Back, label: "Back" },
 ];
 

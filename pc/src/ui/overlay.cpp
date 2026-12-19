@@ -58,6 +58,10 @@ namespace cr::ui {
             return event.dump();
         }
 
+        const char *menuButtonReleaseEvent(int button) {
+            return button == CREACT_GAMEPAD_BUTTON_NORTH ? R"({"type":"input/extra-release"})" : nullptr;
+        }
+
         const char *menuButtonEvent(int button) {
             switch (button) {
                 case CREACT_GAMEPAD_BUTTON_LEFT_SHOULDER:
@@ -128,6 +132,10 @@ namespace cr::ui {
             MenuInput input;
             if (event.type == CREACT_EVENT_GAMEPAD_AXIS) {
                 input.capture = std::abs(event.data.gamepad.value) > kPadAxisMax / 2;
+                return input;
+            }
+            if (event.type == CREACT_EVENT_GAMEPAD_BUTTON_UP) {
+                input.buttonEvent = menuButtonReleaseEvent(event.data.gamepad.button);
                 return input;
             }
             if (event.type != CREACT_EVENT_GAMEPAD_BUTTON_DOWN)
@@ -203,6 +211,8 @@ namespace cr::ui {
             input.capture = isCaptureInput(ev);
             if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
                 input.buttonEvent = menuButtonEvent(ev->gbutton.button);
+            else if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_UP)
+                input.buttonEvent = menuButtonReleaseEvent(ev->gbutton.button);
             return input;
         }
 #endif
@@ -535,6 +545,9 @@ namespace cr::ui {
     }
 
     bool Overlay::acceptInput(const MenuInput &input) {
+        if (textCapture_ && host_)
+            return true;
+
         if (router_ && router_->capturingInput() && input.capture) {
             if (input.escape)
                 router_->cancelCapture();
@@ -628,7 +641,7 @@ namespace cr::ui {
 
     void Overlay::onEvent(void *sdlEvent) {
         Overlay &self = overlay();
-        if (self.chainedOnEvent_)
+        if (self.chainedOnEvent_ && !self.textCapture_)
             self.chainedOnEvent_(sdlEvent);
         self.processEvent(sdlEvent);
     }
