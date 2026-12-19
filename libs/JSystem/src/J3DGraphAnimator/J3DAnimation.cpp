@@ -650,47 +650,84 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
 }
 
 #if PLATFORM_PC
-static s16 getKeyRotation(f32 frame, J3DAnmKeyTableBase* pKeyTable, s16* pRotData, int decShift) {
-    s16* pData = &pRotData[pKeyTable->mOffset];
-    switch (pKeyTable->mMaxFrame) {
+static int getKeyRotation(f32 frame, const J3DAnmKeyTableBase& table, s16* pRotData, int decShift) {
+    J3DAnmKeyTableBase keyTable = table;
+    s16* pData = &pRotData[keyTable.mOffset];
+    switch (keyTable.mMaxFrame) {
     case 0:
         return 0;
     case 1:
         return pData[0] << decShift;
     default:
-        return (int)J3DGetKeyFrameInterpolation(frame, pKeyTable, pData) << decShift;
+        return (int)J3DGetKeyFrameInterpolation(frame, &keyTable, pData) << decShift;
     }
 }
 
-static void blendRotationFlip(f32 frame, J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, S16Vec* pRotation) {
+static s16 radToAngle(f32 radians) {
+    return (s16)(int)(radians * (32768.0f / 3.14159265f));
+}
+
+static void quatToEuler(const Quaternion& quat, S16Vec* pRotation) {
+    const f32 xAxisX = 1.0f - 2.0f * (quat.y * quat.y + quat.z * quat.z);
+    const f32 xAxisY = 2.0f * (quat.x * quat.y + quat.w * quat.z);
+    const f32 xAxisZ = 2.0f * (quat.x * quat.z - quat.w * quat.y);
+    const f32 flatLength = sqrtf(xAxisX * xAxisX + xAxisY * xAxisY);
+
+    pRotation->y = radToAngle(atan2f(-xAxisZ, flatLength));
+    if (flatLength < 0.001f) {
+        const f32 yAxisY = 1.0f - 2.0f * (quat.x * quat.x + quat.z * quat.z);
+        const f32 zAxisY = 2.0f * (quat.y * quat.z - quat.w * quat.x);
+        pRotation->x = radToAngle(atan2f(-zAxisY, yAxisY));
+        pRotation->z = 0;
+    } else {
+        const f32 yAxisZ = 2.0f * (quat.y * quat.z + quat.w * quat.x);
+        const f32 zAxisZ = 1.0f - 2.0f * (quat.x * quat.x + quat.y * quat.y);
+        pRotation->x = radToAngle(atan2f(yAxisZ, zAxisZ));
+        pRotation->z = radToAngle(atan2f(xAxisY, xAxisX));
+    }
+}
+
+static void blendFrameRotation(f32 frame, const J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, S16Vec* pRotation) {
     const int wholeFrame = (int)frame;
     const f32 rate = frame - wholeFrame;
-    if (DELTA_TIME == 1.0f || rate <= 0.0f || pEntry[0].mRotationInfo.mMaxFrame <= 1) {
+    if (DELTA_TIME == 1.0f || rate <= 0.0f) {
         return;
     }
 
-    const f32 nextFrame = wholeFrame + 1;
-    const s16 fromX = getKeyRotation(wholeFrame, &pEntry[0].mRotationInfo, pRotData, decShift);
-    const s16 toX = getKeyRotation(nextFrame, &pEntry[0].mRotationInfo, pRotData, decShift);
-    if (abs((s16)(toX - fromX)) < 0x4000) {
+    int from[3];
+    int to[3];
+    bool needsBlend = false;
+    for (int i = 0; i < 3; i++) {
+        from[i] = getKeyRotation(wholeFrame, pEntry[i].mRotationInfo, pRotData, decShift);
+        to[i] = getKeyRotation(wholeFrame + 1, pEntry[i].mRotationInfo, pRotData, decShift);
+        needsBlend |= abs(to[i] - from[i]) >= 0x400;
+    }
+    if (!needsBlend) {
         return;
     }
 
-    const s16 fromY = getKeyRotation(wholeFrame, &pEntry[1].mRotationInfo, pRotData, decShift);
-    const s16 toY = getKeyRotation(nextFrame, &pEntry[1].mRotationInfo, pRotData, decShift);
-    const s16 fromZ = getKeyRotation(wholeFrame, &pEntry[2].mRotationInfo, pRotData, decShift);
-    const s16 toZ = getKeyRotation(nextFrame, &pEntry[2].mRotationInfo, pRotData, decShift);
+    Quaternion fromQuat;
+    Quaternion toQuat;
+    JMAEulerToQuat(from[0], from[1], from[2], &fromQuat);
+    JMAEulerToQuat(to[0], to[1], to[2], &toQuat);
 
-    const s16 turnX = toX + 0x8000 - fromX;
-    const s16 turnY = 0x8000 - toY - fromY;
-    const s16 turnZ = toZ + 0x8000 - fromZ;
-    if (abs(turnX) + abs(turnY) + abs(turnZ) >= 0x4000) {
+    const f32 dot = fromQuat.x * toQuat.x + fromQuat.y * toQuat.y + fromQuat.z * toQuat.z + fromQuat.w * toQuat.w;
+    const f32 maxBlendTurnCos = 0.5f;
+    if (fabsf(dot) < maxBlendTurnCos) {
+        pRotation->x = from[0];
+        pRotation->y = from[1];
+        pRotation->z = from[2];
         return;
     }
 
-    pRotation->x = fromX + (int)(turnX * rate);
-    pRotation->y = fromY + (int)(turnY * rate);
-    pRotation->z = fromZ + (int)(turnZ * rate);
+    Quaternion blended;
+    JMAQuatLerp(&fromQuat, &toQuat, rate, &blended);
+    const f32 scale = 1.0f / sqrtf(blended.x * blended.x + blended.y * blended.y + blended.z * blended.z + blended.w * blended.w);
+    blended.x *= scale;
+    blended.y *= scale;
+    blended.z *= scale;
+    blended.w *= scale;
+    quatToEuler(blended, pRotation);
 }
 #endif
 
@@ -783,7 +820,7 @@ void J3DAnmTransformKey::calcTransform(f32 frame, u16 jointNo, J3DTransformInfo*
     }
 
 #if PLATFORM_PC
-    blendRotationFlip(frame, entryX, mRotData, mDecShift, &pTransform->mRotation);
+    blendFrameRotation(frame, entryX, mRotData, mDecShift, &pTransform->mRotation);
 #endif
 
     switch (entryX->mTranslateInfo.mMaxFrame) {
