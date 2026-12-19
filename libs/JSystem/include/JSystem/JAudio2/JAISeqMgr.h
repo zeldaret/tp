@@ -58,7 +58,7 @@ public:
     JAISoundParamsMove* getParams() { return &mMove; }
     bool isActive() const { return mSeqList.getNumLinks() != 0; }
     int getNumActiveSeqs() const { return mSeqList.getNumLinks(); }
-    JSUList<JAISeq>* getSeqList() const { return &mSeqList; }
+    JSUList<JAISeq>* getSeqList() const { return (JSUList<JAISeq>*)&mSeqList; }
     void pause(bool paused) { mActivity.field_0x0.flags.flag2 = paused; }
 
 private:
@@ -66,7 +66,7 @@ private:
     /* 0x0C */ JAISeqDataMgr* seqDataMgr_;
     /* 0x10 */ JAISoundStrategyMgr<JAISeq>* field_0x10;
     /* 0x14 */ JAISoundParamsMove mMove;
-    /* 0x64 */ mutable JSUList<JAISeq> mSeqList;
+    /* 0x64 */ JSUList<JAISeq> mSeqList;
     /* 0x70 */ int field_0x70;
 };  // Size: 0x74
 

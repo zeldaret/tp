@@ -508,6 +508,37 @@ void Z2CreatureLink::startLinkSwordSound(JAISoundID soundID, u32 mapinfo, s8 rev
 }
 
 Z2SoundHandlePool* Z2CreatureLink::startCollisionSE(u32 hitID, u32 mapinfo) {
+    #if VERSION == VERSION_WII_USA_R0
+    if (Z2GetSceneMgr()->isSceneExist()) {
+        int csid = -1;
+        f32 rnd = Z2Calc::getRandom_0_1();
+
+        switch (mapinfo) {
+        case 0x29:
+            csid = Z2CS_WOODSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_WOODSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_WOODSHIELD_HIT_C;
+            }
+            break;
+        case 0x28:
+        case 0x2A:
+            csid = Z2CS_METALSHIELD_HIT_A;
+            if (rnd < 0.33f) {
+                csid = Z2CS_METALSHIELD_HIT_B;
+            } else if (rnd < 0.66f) {
+                csid = Z2CS_METALSHIELD_HIT_C;
+            }
+            break;
+        }
+
+        if (csid >= 0 && Z2AudioCS::start(csid, 0)) {
+            return NULL;
+        }
+    }
+    #endif
+
     switch (mapinfo) {
     case 0x28:
     case 0x29:
@@ -521,7 +552,7 @@ Z2SoundHandlePool* Z2CreatureLink::startCollisionSE(u32 hitID, u32 mapinfo) {
         break;
     }
 
-    #if PLATFORM_WII || PLATFORM_SHIELD
+    #if (PLATFORM_WII || PLATFORM_SHIELD) && VERSION != VERSION_WII_USA_R0
     if (Z2GetSceneMgr()->isSceneExist()) {
         int csid = -1;
         f32 rnd = Z2Calc::getRandom_0_1();
