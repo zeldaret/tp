@@ -1,6 +1,8 @@
 #ifndef CR_MOD_OVERRIDES_HPP
 #define CR_MOD_OVERRIDES_HPP
 
+#include <dolphin/dvd.h>
+
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -20,6 +22,10 @@ namespace cr::mod::overrides {
 
     Bytes read(std::string_view gamePath);
 
+    bool rawFilePath(std::string_view gamePath, std::string &out);
+
+    BOOL fastOpen(s32 entryNum, DVDFileInfo *info);
+
     void invalidate();
 
 #else
@@ -30,6 +36,14 @@ namespace cr::mod::overrides {
 
     inline Bytes load(std::string_view) {
         return {};
+    }
+
+    inline bool rawFilePath(std::string_view, std::string &) {
+        return false;
+    }
+
+    inline BOOL fastOpen(s32 entryNum, DVDFileInfo *info) {
+        return DVDFastOpen(entryNum, info);
     }
 
     inline void invalidate() {

@@ -17,6 +17,7 @@
 #include <cstring>
 #include <cstdio>
 #include "rainfall/utility/helpers.hpp"
+#include "cr/mod/overrides.hpp"
 
 extern "C" const char* DVDGetPathFromEntrynum(s32 entryNum);
 extern "C" const char* DVDGetRoot();
@@ -139,7 +140,11 @@ void JASAramStream::init(uintptr_t aramAddress, u32 aramSize, StreamCallback i_c
 }
 
 bool JASAramStream::prepare(s32 param_0, int param_1) {
+#if PLATFORM_PC
+    if (!cr::mod::overrides::fastOpen(param_0, &mDvdFileInfo)) {
+#else
     if (!DVDFastOpen(param_0, &mDvdFileInfo)) {
+#endif
         JUT_WARN(240, "%s", "DVDFastOpen Failed");
         return false;
     }
@@ -165,6 +170,10 @@ bool JASAramStream::prepare(s32 param_0, int param_1) {
             std::string normalized = rainfall::utils::normalizePathCasing(slot.path);
             snprintf(slot.path, sizeof(slot.path), "%s", normalized.c_str());
 #endif
+            std::string modded;
+            if (cr::mod::overrides::rawFilePath(rel, modded)) {
+                snprintf(slot.path, sizeof(slot.path), "%s", modded.c_str());
+            }
             slot.token = 0;
         }
     }
