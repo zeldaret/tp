@@ -974,7 +974,7 @@ static s8 e_mk_e_demo(e_mk_class* i_this) {
             }
     
             if (i_this->anmP->checkFrame(AREG_S(1) + 1) || i_this->anmP->checkFrame(AREG_S(2) + 18)) {
-                actor->speed.y = AREG_F(14) + 50.0f;
+                actor->speed.y = AREG_F(14) + 50.0f - actor->gravity * (1.0f - DELTA_TIME) * 0.5f;
                 actor->speedF = AREG_F(13) + 30.0f;
                 i_this->sound.startCreatureSound(Z2SE_EN_MK_JUMP_START, 0, -1);
             }
