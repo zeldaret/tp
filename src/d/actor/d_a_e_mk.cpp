@@ -866,12 +866,12 @@ static void e_mk_s_demo(e_mk_class* i_this) {
             break;
 
         case 5:
-            if (i_this->anmP->checkFrame(hREG_S(3) + 8)) {
+            if (i_this->anmP->checkFrame(hREG_S(3) + 9.0f - DELTA_TIME)) {
                 i_this->unkFlag4 = 1;
                 Z2GetAudioMgr()->bgmStreamPlay();
             }
 
-            if (frame == hREG_S(4) + 8) {
+            if (i_this->anmP->checkFrame(hREG_S(4) + 9.0f - DELTA_TIME)) {
                 i_this->boomerangStatus = 0;
             }
     
