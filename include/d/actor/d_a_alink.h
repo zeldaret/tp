@@ -1476,6 +1476,7 @@ public:
     int create();
     int setRoomInfo();
     void setShapeAngleOnGround();
+    f32 getUpcomingStepLift(f32 stepDist, f32 groundSlope);
     void setStepsOffset();
     void iceSlipBgCheck();
     void setIceSlipSpeed();

@@ -5212,6 +5212,28 @@ void daAlink_c::setShapeAngleOnGround() {
     }
 }
 
+f32 daAlink_c::getUpcomingStepLift(f32 stepDist, f32 groundSlope) {
+    if (DELTA_TIME <= 0.0f) {
+        return 0.0f;
+    }
+
+    f32 sinY = cM_ssin(current.angle.y);
+    f32 cosY = cM_scos(current.angle.y);
+
+    for (int ticksAhead = 1; ticksAhead * DELTA_TIME < 1.0f; ticksAhead++) {
+        f32 reach = stepDist * (ticksAhead + 1);
+        cXyz groundPos(current.pos.x + reach * sinY, current.pos.y + l_autoUpHeight, current.pos.z + reach * cosY);
+        mLinkGndChk.SetPos(&groundPos);
+
+        f32 stepHeight = (dComIfG_Bgsp().GroundCross(&mLinkGndChk) - current.pos.y) + reach * groundSlope;
+        if (stepHeight > 1.0f) {
+            return 0.3f * stepHeight * (1.0f - ticksAhead * DELTA_TIME);
+        }
+    }
+
+    return 0.0f;
+}
+
 void daAlink_c::setStepsOffset() {
     field_0x2b9c = 0.0f;
     cLib_addCalc(&field_0x2b98, 0.0f, 0.5f, 25.0f, 5.0f);
@@ -5230,11 +5252,12 @@ void daAlink_c::setStepsOffset() {
             field_0x2b9c = temp_f1 - current.pos.y;
             field_0x2b98 -= 0.7f * temp_f31;
         } else {
+            field_0x2b9c = getUpcomingStepLift(stepDist, temp_f30);
             sp14 = field_0x3798 - current.pos;
 
             temp_f31 = sp14.y - (temp_f30 * sp14.absXZ());
             if (temp_f31 >= 0.0f) {
-                field_0x2b98 += 0.7f * temp_f31;
+                field_0x2b98 += (1.0f - 0.3f * DELTA_TIME) * temp_f31;
             }
         }
 
