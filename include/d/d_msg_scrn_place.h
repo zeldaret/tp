@@ -9,6 +9,9 @@ public:
 
     virtual ~dMsgScrnPlace_c();
     virtual void exec();
+#if PLATFORM_PC
+    virtual void draw();
+#endif
     virtual void drawSelf();
     virtual void fukiAlpha(f32);
     virtual void fukiScale(f32);

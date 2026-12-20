@@ -12,6 +12,15 @@
 #include "d/d_msg_object.h"
 #include "d/d_pane_class.h"
 
+#if PLATFORM_PC
+#include "cr/core/render/render.hpp"
+#include "cr/core/render/viewport.hpp"
+
+static f32 getPlaceShiftX() {
+    return cr::render::is3DScene() ? -cr::render::viewport::GetHUDPadX() : 0.0f;
+}
+#endif
+
 dMsgScrnPlace_c::dMsgScrnPlace_c() {
     static u64 t_tag[7] = {
         MULTI_CHAR('sfontb0'), MULTI_CHAR('sfontb1'), MULTI_CHAR('sfontb2'), MULTI_CHAR('sfontl0'), MULTI_CHAR('sfontl1'), MULTI_CHAR('sfontl2'), MULTI_CHAR('sfont00'),
@@ -109,20 +118,44 @@ dMsgScrnPlace_c::~dMsgScrnPlace_c() {
 void dMsgScrnPlace_c::exec() {
     mpPmP_c->scale(g_MsgObject_HIO_c.mStageTitleScaleX, g_MsgObject_HIO_c.mStageTitleScaleY);
 
+#if PLATFORM_PC
+    const f32 xShift = getPlaceShiftX();
+#else
+    const f32 xShift = 0.0f;
+#endif
+
     mpFontParent->scale(g_MsgObject_HIO_c.mStageTitleCharSizeX,
                         g_MsgObject_HIO_c.mStageTitleCharSizeY);
-    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX,
+    mpFontParent->paneTrans(g_MsgObject_HIO_c.mStageTitleCharPosX + xShift,
                             g_MsgObject_HIO_c.mStageTitleCharPosY - mScaleX);
 
     mpBaseParent->scale(g_MsgObject_HIO_c.mStageTitleBaseSizeX,
                         g_MsgObject_HIO_c.mStageTitleBaseSizeY);
-    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX,
+    mpBaseParent->paneTrans(g_MsgObject_HIO_c.mStageTitleBasePosX + xShift,
                             g_MsgObject_HIO_c.mStageTitleBasePosY - mScaleY);
 
     if (isTalkNow()) {
         fukiAlpha(1.0f);
     }
 }
+
+#if PLATFORM_PC
+void dMsgScrnPlace_c::draw() {
+    if (!cr::render::is3DScene()) {
+        dMsgScrnBase_c::draw();
+        return;
+    }
+
+    J2DGrafContext* ctx = dComIfGp_getCurrentGrafPort();
+    J2DOrthoGraph* wideGraph = cr::render::viewport::beginFrame(nullptr, false, false, false);
+    mpScreen->draw(0.0f, 0.0f, wideGraph);
+    wideGraph->setup2D();
+    drawOutFont(getPlaceShiftX(), 0.0f, 1.0f);
+    cr::render::viewport::end();
+    ctx->setPort();
+    ctx->setup2D();
+}
+#endif
 
 void dMsgScrnPlace_c::drawSelf() {
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
