@@ -240,6 +240,11 @@ inline JKRArchive* JKRMountArchive(void* ptr, JKRHeap* heap,
     return JKRArchive::mount(ptr, heap, mountDirection);
 }
 
+inline JKRArchive* JKRMountArchive(const char* path, JKRArchive::EMountMode mode, JKRHeap* heap,
+                                   JKRArchive::EMountDirection mountDirection) {
+    return JKRArchive::mount(path, mode, heap, mountDirection);
+}
+
 inline void JKRUnmountArchive(JKRArchive* arc) {
     arc->unmount();
 }

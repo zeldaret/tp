@@ -2,6 +2,7 @@
 #define CAPTURESCREEN_H
 
 #include "JSystem/JFramework/JFWDisplay.h"
+#include "JSystem/JHostIO/JORFile.h"
 
 class CProjectionDivider {
 public:
@@ -14,7 +15,17 @@ public:
     /* 0x18 */ s32 field_0x18;
     /* 0x1C */ s32 field_0x1c;
 
-    CProjectionDivider(s32, s32);
+    CProjectionDivider(s32 param_0, s32 param_1) {
+        field_0x0 = 0.0f;
+        field_0x4 = 0.0f;
+        field_0x8 = 0.0f;
+        field_0xc = 0.0f;
+        field_0x10 = 0.0f;
+        field_0x14 = 0.0f;
+        field_0x18 = param_0;
+        field_0x1c = param_1;
+    }
+
     virtual ~CProjectionDivider() {}
     f32 calcDivRatioH(s32) const;
     f32 calcDivRatioV(s32) const;
@@ -40,13 +51,15 @@ public:
 
     static int getAlignedWidthBytes(int);
     static int getBmpBufferSize(int, int);
-    void makeBmpFromEfb(void*, int, int, int, int, int, int);
-    void openBmp(int, int);
+    int makeBmpFromEfb(void*, int, int, int, int, int, int);
+    int openBmp(int, int);
     void closeBmp();
     void saveBmp(void*, u32);
 
+    static const u8 cBmpHeader[];
+
     /* 0x0 */ const JFWDisplay* mpDisplay;
-    /* 0x4 */ int field_0x4;
+    /* 0x4 */ JORFile* mFile;
 };
 
 #endif /* CAPTURESCREEN_H */
