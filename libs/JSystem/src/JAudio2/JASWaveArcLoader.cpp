@@ -9,6 +9,13 @@
 #include <dolphin/os.h>
 #include <stdint.h>
 
+#if PLATFORM_PC
+#include "cr/mod/overrides.hpp"
+#define JAS_DVD_FAST_OPEN cr::mod::overrides::fastOpen
+#else
+#define JAS_DVD_FAST_OPEN DVDFastOpen
+#endif
+
 JASHeap* JASWaveArcLoader::sAramHeap;
 
 JASHeap* JASWaveArcLoader::getRootHeap() {
@@ -83,7 +90,7 @@ void JASWaveArc::loadToAramCallback(void* this_) {
         return;
     }
     DVDFileInfo fileInfo;
-    if (!DVDFastOpen(tmp->mEntryNum, &fileInfo)) {
+    if (!JAS_DVD_FAST_OPEN(tmp->mEntryNum, &fileInfo)) {
         JUT_WARN(129, "%s", "loadToAram Failed");
         return;
     }
@@ -179,7 +186,7 @@ void JASWaveArc::setEntryNum(s32 entryNum) {
     if (entryNum < 0) {
         return;
     }
-    if (DVDFastOpen(entryNum, &fileInfo) == FALSE) {
+    if (JAS_DVD_FAST_OPEN(entryNum, &fileInfo) == FALSE) {
         return;
     }
     mFileLength = fileInfo.length;

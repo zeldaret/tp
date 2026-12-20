@@ -16,12 +16,15 @@ CR_FILENAME_LOGGER();
 #include "gcesfa/formats/archives/rarc.hpp"
 
 #include <rainfall/utility/helpers.hpp>
+#include <dolphin/dvd.h>
+#include "cr/core/paths.hpp"
 
 #include <algorithm>
 #include <any>
 #include <array>
 #include <atomic>
 #include <cctype>
+#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +48,8 @@ namespace cr::mod {
         return s;
     }
 }
+
+extern "C" const char *DVDGetPathFromEntrynum(s32 entryNum);
 
 namespace cr::mod::overrides {
     namespace {
@@ -529,6 +534,54 @@ namespace cr::mod::overrides {
         Bytes bytes = built.bytes;
         sBuilt[key] = std::move(built);
         return bytes;
+    }
+
+    bool rawFilePath(std::string_view gamePath, std::string &out) {
+        if (gamePath.empty())
+            return false;
+
+        std::lock_guard<std::mutex> lock(sMutex);
+        ensureListener();
+        if (sStale.load(std::memory_order_acquire))
+            rescan();
+        if (sFiles.empty())
+            return false;
+
+        const std::string key = gameKey(gamePath);
+        const auto file = sFiles.find(key);
+        if (file == sFiles.end() || sMembers.find(key) != sMembers.end())
+            return false;
+
+        const std::string extension = extensionOf(key);
+        if (isArchiveName(key) || swappable(extension))
+            return false;
+
+        std::error_code ec;
+        if (!fs::is_regular_file(file->second.path, ec))
+            return false;
+        out = pathString(file->second.path);
+        return true;
+    }
+
+    BOOL fastOpen(s32 entryNum, DVDFileInfo *info) {
+        const char *gamePath = DVDGetPathFromEntrynum(entryNum);
+        std::string real;
+        if (gamePath && rawFilePath(gamePath, real)) {
+            if (FILE *fp = pc_fopen(real.c_str(), "rb")) {
+                if (fseek(fp, 0, SEEK_END) == 0) {
+                    const long size = ftell(fp);
+                    if (size >= 0 && fseek(fp, 0, SEEK_SET) == 0) {
+                        *info = {};
+                        info->startAddr = 0;
+                        info->length = static_cast<u32>(size);
+                        info->pcFileHandle = fp;
+                        return TRUE;
+                    }
+                }
+                fclose(fp);
+            }
+        }
+        return DVDFastOpen(entryNum, info);
     }
 
     Bytes read(std::string_view gamePath) {
