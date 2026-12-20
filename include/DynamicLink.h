@@ -2,7 +2,7 @@
 #define DYNAMICLINK_H
 
 #include <os.h>
-#include "JSystem/JKernel/JKRHeap.h"
+#include "JSystem/JKernel/JKRExpHeap.h"
 #include "global.h"
 
 class JKRArchive;
@@ -17,9 +17,9 @@ struct DynamicModuleControlBase {
 
     /* 0x0C */ /*vtable*/
     virtual ~DynamicModuleControlBase();
-    virtual const char* getModuleName() const { return NULL; };
-    virtual int getModuleSize() const { return 0; };
-    virtual const char* getModuleTypeString() const {return "Base";};
+    virtual const char* getModuleName() const { return NULL; }
+    virtual int getModuleSize() const { return 0; }
+    virtual const char* getModuleTypeString() const { return "Base"; }
 #if __MWERKS__ && __MWERKS__ < 0x4200
     // This is illegal function overloading, but MWCC for GC allows it. MWCC for Wii does not.
     virtual void dump();
@@ -27,12 +27,12 @@ struct DynamicModuleControlBase {
     static void dump();
     static void dump(char*);
 
-    virtual void dump2() {};
-    virtual bool do_load() {return true;};
-    virtual BOOL do_load_async() {return true;};
-    virtual bool do_unload() {return true;};
-    virtual BOOL do_link() {return TRUE;};
-    virtual bool do_unlink() {return true; };
+    virtual void dump2() {}
+    virtual bool do_load() { return true; }
+    virtual BOOL do_load_async() { return true; }
+    virtual bool do_unload() { return true; }
+    virtual BOOL do_link() { return TRUE; }
+    virtual bool do_unlink() { return true; }
     DynamicModuleControlBase();
     BOOL link();
     BOOL unlink();
@@ -41,11 +41,13 @@ struct DynamicModuleControlBase {
     static JKRHeap* createHeap(u32, JKRHeap*);
 
     static inline DynamicModuleControlBase* getFirstClass() { return mFirst; }
-    inline DynamicModuleControlBase* getNextClass() { return mNext; }
+    inline DynamicModuleControlBase* getNextClass() const { return mNext; }
     bool isLinked() const { return mLinkCount != 0; }
+    u32 getDoLinkCount() const { return mDoLinkCount; }
+    u32 getLinkCount() const { return mLinkCount; }
 
-    static void resetDoLinkCount() {} // TODO
-    static void dumpTag() {} // TODO
+    static void resetDoLinkCount();
+    static void dumpTag();
 
     static DynamicModuleControlBase* mFirst;
     static DynamicModuleControlBase* mLast;
@@ -55,9 +57,9 @@ struct DynamicModuleControlBase {
     #endif
 
     #if PLATFORM_WII || PLATFORM_SHIELD
-    static JKRHeap* getHeap() { return m_heap; }
+    static JKRExpHeap* getHeap();
 
-    static JKRHeap* m_heap;
+    static JKRExpHeap* m_heap;
     #endif
 };
 

@@ -18,6 +18,7 @@ struct DynamicNameTableEntry {
 
 int cDyl_InitAsyncIsDone();
 void cDyl_InitAsync();
+BOOL cDyl_IsInitialized();
 
 BOOL cDyl_IsLinked(s16 i_ProfName);
 BOOL cDyl_Unlink(s16 i_ProfName);
