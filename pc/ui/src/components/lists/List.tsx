@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TBox } from "@/types/layout";
 import { useUiScale } from "@/hooks";
 import { ScrollBar } from "./ScrollBar";
@@ -9,12 +9,12 @@ import "./list.css";
 export interface IListProps {
   box: TBox;
   gap: number;
-  children: (rowWidth: number, view: CrNodeHandle | null) => ReactNode;
+  children: (rowWidth: number, view: CrElement | null) => ReactNode;
 }
 
 export function List({ box, gap, children }: IListProps) {
   const { px } = useUiScale();
-  const [view, setView] = useState<CrNodeHandle | null>(null);
+  const [view, setView] = useState<CrElement | null>(null);
   const bleed = px(16);
   const barWidth = px(20);
   const barGap = px(10);

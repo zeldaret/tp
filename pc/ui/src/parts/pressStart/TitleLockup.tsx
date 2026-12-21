@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TLockupFrame, TPressStartLayout } from "@/types/pressStart";
 import { hasDirectEngine, setDirectProps } from "@/engine/directProps";
 import { useUiScale } from "@/hooks";
@@ -26,8 +26,8 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
   layoutRef.current = layout;
   const onSettleRef = useRef(onSettle);
   onSettleRef.current = onSettle;
-  const crestRef = useRef<CrNodeHandle | null>(null);
-  const wordsRef = useRef<CrNodeHandle | null>(null);
+  const crestRef = useRef<CrElement | null>(null);
+  const wordsRef = useRef<CrElement | null>(null);
   const [, setRevision] = useState(0);
 
   if (!flyingRef.current && settledRef.current === raised) frameRef.current = restingFrame(layout, raised);
@@ -93,7 +93,7 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
   return (
     <box className="titleLockup">
       <box
-        ref={(handle: CrNodeHandle | null) => {
+        ref={(handle: CrElement | null) => {
           crestRef.current = handle;
         }}
         className="titleLockupFlight"
@@ -106,7 +106,7 @@ export function TitleLockup({ layout, raised, startRaised = false, onSettle }: I
         />
       </box>
       <box
-        ref={(handle: CrNodeHandle | null) => {
+        ref={(handle: CrElement | null) => {
           wordsRef.current = handle;
         }}
         className="titleLockupFlight"

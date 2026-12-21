@@ -1,4 +1,4 @@
-import type { CrBridge } from "creact";
+import type { CrBridge } from "@getcreact/creact";
 import type { TDisplayMetrics } from "./engine";
 import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";

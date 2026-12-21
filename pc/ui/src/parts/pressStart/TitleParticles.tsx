@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TTitleParticle } from "@/types/pressStart";
 import { hasDirectEngine, setDirectProps } from "@/engine/directProps";
 import { useUiScale } from "@/hooks";
@@ -19,7 +19,7 @@ export const TitleParticles = memo(function TitleParticles() {
     particlesRef.current = Array.from({ length: particleCount }, () => spawnParticle(screen, scale, false));
   }
 
-  const handlesRef = useRef<(CrNodeHandle | null)[]>([]);
+  const handlesRef = useRef<(CrElement | null)[]>([]);
   const [, setRevision] = useState(0);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export const TitleParticles = memo(function TitleParticles() {
       {particlesRef.current.map((particle, i) => (
         <box
           key={i}
-          ref={(handle: CrNodeHandle | null) => {
+          ref={(handle: CrElement | null) => {
             handlesRef.current[i] = handle;
           }}
           className="titleParticle"

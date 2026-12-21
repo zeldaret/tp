@@ -3,33 +3,21 @@ if(NOT CR_UI_CREACT)
 endif()
 
 set(CREACT_DIR "" CACHE PATH
-    "Path to a creact checkout; empty searches pc/external/creact, then $ENV{CREACT_DIR}")
-
-set(_creact_candidates "")
+    "Path to a local creact checkout to build instead of the pinned release")
+if(NOT CREACT_DIR AND DEFINED ENV{CREACT_DIR})
+    set(CREACT_DIR "$ENV{CREACT_DIR}")
+endif()
 if(CREACT_DIR)
-    list(APPEND _creact_candidates "${CREACT_DIR}")
-endif()
-list(APPEND _creact_candidates "${CMAKE_CURRENT_SOURCE_DIR}/external/creact")
-if(DEFINED ENV{CREACT_DIR})
-    list(APPEND _creact_candidates "$ENV{CREACT_DIR}")
+    set(CPM_creact_SOURCE "${CREACT_DIR}")
 endif()
 
-set(_creact_root "")
-foreach(_candidate IN LISTS _creact_candidates)
-    if(EXISTS "${_candidate}/runtime/include/creact/creact.hpp")
-        set(_creact_root "${_candidate}")
-        break()
-    endif()
-endforeach()
-
-if(NOT _creact_root)
-    message(FATAL_ERROR
-        "creact not found. Tried:\n"
-        "    ${_creact_candidates}\n"
-        "Init submodules with git submodule update --init --recursive, "
-        "Clone creact to pc/external/creact, "
-        "set -DCREACT_DIR=<path>, export CREACT_DIR, "
-        "or configure with -DCR_UI_CREACT=OFF to build without the React overlay.")
+set(CREACT_NX_DIR "" CACHE PATH
+    "Path to a local creact-nx checkout to build instead of the pinned commit")
+if(NOT CREACT_NX_DIR AND DEFINED ENV{CREACT_NX_DIR})
+    set(CREACT_NX_DIR "$ENV{CREACT_NX_DIR}")
+endif()
+if(CREACT_NX_DIR)
+    set(CPM_creact_nx_SOURCE "${CREACT_NX_DIR}")
 endif()
 
 set(_rainfall_glad_include "${CMAKE_CURRENT_SOURCE_DIR}/external/rainfall/external/glad/include")
@@ -88,7 +76,6 @@ endif()
 if(BUILD_SWITCH)
     set(CREACT_BACKEND_SDL3GPU OFF CACHE BOOL "" FORCE)
     set(CREACT_BACKEND_OPENGL OFF CACHE BOOL "" FORCE)
-    set(CREACT_BACKEND_DEKO3D ON CACHE BOOL "" FORCE)
 else()
     set(CREACT_BACKEND_SDL3GPU ON  CACHE BOOL "" FORCE)
     if(TARGET glad)
@@ -99,10 +86,27 @@ else()
 endif()
 set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 
-add_subdirectory("${_creact_root}" "${CMAKE_BINARY_DIR}/_creact" EXCLUDE_FROM_ALL)
+CPMAddPackage(
+    NAME creact
+    GITHUB_REPOSITORY getcreact/Creact
+    GIT_TAG v1.0.0
+    EXCLUDE_FROM_ALL YES
+)
 
-if(RAINFALL_USE_GLES3 AND TARGET creact_render)
+set(_creact_shader_owner creact)
+if(BUILD_SWITCH)
+    CPMAddPackage(
+        NAME creact_nx
+        GITHUB_REPOSITORY Linifadomra/creact-nx
+        GIT_TAG 4ce8effa113a0bd162d66d09e6c95ae627589fa2
+        EXCLUDE_FROM_ALL YES
+    )
+    set(_creact_shader_owner creact_nx)
+endif()
+
+if(RAINFALL_USE_GLES3)
     target_compile_definitions(creact_render PRIVATE RAINFALL_USE_GLES3=1)
+    target_compile_definitions(creact_texture_resolver PRIVATE RAINFALL_USE_GLES3=1)
 endif()
 
 if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
@@ -118,8 +122,10 @@ if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
     endif()
 endif()
 
-if(TARGET creact_shaders)
-    get_target_property(_creact_shader_dir creact CREACT_COMPILED_SHADERS_DIR)
+set(CREACT_SHADER_TARGET "${_creact_shader_owner}_shaders")
+if(TARGET ${CREACT_SHADER_TARGET})
+    get_target_property(_creact_shader_dir ${_creact_shader_owner} CREACT_COMPILED_SHADERS_DIR)
+    get_target_property(CREACT_SHADER_FILES ${_creact_shader_owner} CREACT_COMPILED_SHADERS)
     set(CREACT_STAGED_SHADER_DIR "${_creact_shader_dir}"
         CACHE INTERNAL "Where creact writes its compiled shader blobs")
 else()
@@ -127,6 +133,6 @@ else()
         CACHE INTERNAL "Where creact's shader blobs come from")
 endif()
 
-message(STATUS "courage: creact = ${_creact_root}")
+message(STATUS "courage: creact = ${creact_SOURCE_DIR}")
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/creact_ui.cmake)

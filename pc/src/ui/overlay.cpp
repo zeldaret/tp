@@ -22,6 +22,7 @@ CR_FILENAME_LOGGER();
 #else
 #include <creact/creact_sdl.h>
 #endif
+#include <creact/modules/svg_raster.hpp>
 
 #include <rainfall/heap_diag.h>
 #include <rainfall/input/hooks.h>
@@ -51,6 +52,7 @@ namespace cr::ui {
             return std::clamp(::Config::game.creact_ui_scale.value, 0.5f, 2.0f);
         }
 
+        constexpr float kTouchSlopDp = 10.0f;
         constexpr float kFreecamStateSeconds = 0.1f;
 
         std::string menuOpenEventJson(std::string_view screen) {
@@ -191,15 +193,6 @@ namespace cr::ui {
             }
         }
 
-        constexpr float kTouchDragThresholdDp = 10.0f;
-
-        float touchDragThreshold() {
-            SDL_Window *window = static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle());
-            const SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : 0;
-            const float scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
-            return kTouchDragThresholdDp * (scale > 0.0f ? scale : 1.0f);
-        }
-
         bool freecamHudShown() {
             return phase() == Phase::Game && freecam::active();
         }
@@ -257,6 +250,8 @@ namespace cr::ui {
         info.logicalWidth = metrics_.valid() ? metrics_.logicalWidth : config_.fallbackWidth;
         info.logicalHeight = metrics_.valid() ? metrics_.logicalHeight : config_.fallbackHeight;
         info.deviceScale = metrics_.scale;
+        info.conventions.touchSlopPx = kTouchSlopDp * readDisplayContentScale();
+        info.availableModules = {creact::svgRaster()};
         info.assetsRoot = config_.assetsRoot.string();
         assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot, config_.engineRoot);
         info.assetSource = assets_.get();
@@ -614,10 +609,6 @@ namespace cr::ui {
             return;
 
         const std::lock_guard<std::mutex> lock(hostMutex_);
-        if (isTouchEvent(ev)) {
-            touchScroll_.deliver(*host_, translated, metrics_.windowDensity, touchDragThreshold());
-            return;
-        }
         host_->handleEvent(translated);
     }
 #endif

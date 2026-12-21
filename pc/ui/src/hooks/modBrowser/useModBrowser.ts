@@ -1,4 +1,4 @@
-import { useBridgeEvent } from "creact";
+import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent, EDispatchType } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import type { TModBrowser } from "@/types/modBrowser";

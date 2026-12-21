@@ -3,7 +3,9 @@
 #include "rainfall/render/backend.h"
 #include "rainfall/render/rf/renderer.h"
 
-#ifndef __SWITCH__
+#ifdef __SWITCH__
+#include <creact_nx/creact_nx.h>
+#else
 #include <SDL3/SDL.h>
 #endif
 
@@ -39,7 +41,7 @@ namespace cr::ui {
                     out = CREACT_RENDER_BACKEND_OPENGL;
                     return true;
                 case rainfall::backend::Kind::Deko3d:
-                    out = CREACT_RENDER_BACKEND_DEKO3D;
+                    out = CREACT_RENDER_BACKEND_EXTERNAL;
                     return true;
                 case rainfall::backend::Kind::None:
                     return false;
@@ -149,13 +151,16 @@ namespace cr::ui {
             return false;
         }
 
+#ifdef __SWITCH__
         if (kind == rainfall::backend::Kind::Deko3d) {
+            creact_nx_register();
             info.nativeQueue = rainfall::renderer::getQueue();
             if (!info.nativeQueue) {
                 error = "rainfall backend 'deko3d' exposed no GPU queue";
                 return false;
             }
         }
+#endif
         return true;
     }
 } // namespace cr::ui

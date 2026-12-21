@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { setFocus } from "creact";
-import type { CrNodeHandle } from "creact";
+import { setFocus } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import { EKeyLayer } from "@/types/input";
 import type { TBox } from "@/types/layout";
 import { useMenuKeys, useUiScale } from "@/hooks";
@@ -16,7 +16,7 @@ export interface IMapSearchProps {
 
 export function MapSearch({ box, value, placeholder, font, onChange }: IMapSearchProps) {
   const { px } = useUiScale();
-  const inputRef = useRef<CrNodeHandle>(null);
+  const inputRef = useRef<CrElement>(null);
   const [focused, setFocused] = useState(false);
 
   useMenuKeys(focused, () => {}, EKeyLayer.Dialog);
@@ -40,8 +40,10 @@ export function MapSearch({ box, value, placeholder, font, onChange }: IMapSearc
         onBlur={() => setFocused(false)}
         onTextInput={(event) => onChange(value + event.text)}
         onKeyDown={(event) => {
-          if (event.key === "Backspace") onChange(value.slice(0, -1));
-          else if (event.key === "Escape" && value) onChange("");
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            onChange(value.slice(0, -1));
+          } else if (event.key === "Escape" && value) onChange("");
           else if (event.key === "Escape") setFocus(null);
         }}
       />

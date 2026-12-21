@@ -1,4 +1,4 @@
-import type { CrPointerEvent } from "creact";
+import type { CrPointerEvent } from "@getcreact/creact";
 import { useUiScale } from "@/hooks";
 import { ArrowDown } from "@/components/buttons/ArrowButton/ArrowDown";
 import { ArrowUp } from "@/components/buttons/ArrowButton/ArrowUp";

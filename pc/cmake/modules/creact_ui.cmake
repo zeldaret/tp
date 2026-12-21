@@ -41,8 +41,6 @@ file(GLOB_RECURSE _ui_sources CONFIGURE_DEPENDS
     "${CR_UI_SRC_DIR}/bun.lock"
     "${CR_UI_SRC_DIR}/tsconfig.json"
     "${CR_UI_SRC_DIR}/vite.config.ts"
-    "${_creact_root}/compiler/runtime-js/src/*"
-    "${_creact_root}/compiler/vite-plugin-creact/src/*"
 )
 
 set(_ui_stamp "${CMAKE_CURRENT_BINARY_DIR}/creact_ui.stamp")
@@ -52,11 +50,7 @@ endif()
 
 add_custom_command(
     OUTPUT  "${_ui_stamp}"
-    COMMAND ${CMAKE_COMMAND}
-        -DBUN=${_bun}
-        -DUI_DIR=${CR_UI_SRC_DIR}
-        -DCREACT_ROOT=${_creact_root}
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/install_creact_ui_deps.cmake"
+    COMMAND "${_bun}" install --frozen-lockfile
     COMMAND "${_bun}" run build --outDir "${CR_UI_DIST_DIR}" --emptyOutDir
     COMMAND ${CMAKE_COMMAND} -E touch "${_ui_stamp}"
     WORKING_DIRECTORY "${CR_UI_SRC_DIR}"

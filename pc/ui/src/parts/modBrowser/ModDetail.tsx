@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TBox } from "@/types/layout";
 import { ECatalogModStatus } from "@/types/modBrowser";
 import type { TCatalogDetail } from "@/types/modBrowser";
@@ -16,8 +16,8 @@ export interface IModDetailProps {
   font: number;
   titleFont: number;
   galleryIndex: number;
-  view: CrNodeHandle | null;
-  onView: (handle: CrNodeHandle | null) => void;
+  view: CrElement | null;
+  onView: (handle: CrElement | null) => void;
   onGallery: (index: number) => void;
 }
 

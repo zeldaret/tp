@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useBridgeQuery } from "creact";
+import { useBridgeQuery } from "@getcreact/creact";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { EBridgeQuery } from "@/types/bridge";
 import type { TMapStage, TMapStages, TMapState } from "@/types/mapLoader";

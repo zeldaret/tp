@@ -1,7 +1,7 @@
 import { EArrowDirection } from "@/types/buttons";
 import { EFormFactor } from "@/types/engine";
 import { ESettingKind } from "@/types/settings";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TSettingValue, TValueItem } from "@/types/settings";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
@@ -21,11 +21,11 @@ export interface ISettingRowProps {
   font: number;
   selected: boolean;
   followed: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onHover: () => void;
   onChange: (value: TSettingValue) => void;
   onDrag?: (dragging: boolean) => void;
-  anchorRef?: (handle: CrNodeHandle | null) => void;
+  anchorRef?: (handle: CrElement | null) => void;
 }
 
 export function SettingRow({ item, value, width, height, font, selected, followed, view, onHover, onChange, onDrag, anchorRef }: ISettingRowProps) {
@@ -36,7 +36,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
   const lampSize = Math.max(4, Math.round(geometry.controlHeight * 0.26));
   const selectOnPress = ui.formFactor === EFormFactor.Phone ? onHover : undefined;
 
-  const attach = (handle: CrNodeHandle | null): void => {
+  const attach = (handle: CrElement | null): void => {
     scrollRef(handle);
     anchorRef?.(handle);
   };

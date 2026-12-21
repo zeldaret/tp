@@ -214,7 +214,10 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 
 if(CR_UI_CREACT)
-    target_link_libraries(courage PRIVATE creact ZLIB::ZLIB)
+    target_link_libraries(courage PRIVATE creact creact::module_svg_raster ZLIB::ZLIB)
+    if(BUILD_SWITCH)
+        target_link_libraries(courage PRIVATE creact::nx)
+    endif()
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
     target_include_directories(courage PRIVATE ${nlohmann_json_SOURCE_DIR}/include)
 
@@ -246,25 +249,17 @@ if(CR_UI_CREACT)
 
     if(_cr_stage_ui_without_link)
         set(_cr_ui_staged_stamp "${CMAKE_CURRENT_BINARY_DIR}/creact_ui_staged.stamp")
-        set(_cr_ui_shader_files "")
-        if(TARGET creact_shaders)
-            get_target_property(_cr_ui_shader_files creact CREACT_COMPILED_SHADERS)
-            if(NOT _cr_ui_shader_files)
-                set(_cr_ui_shader_files "")
-            endif()
-        endif()
-
         add_custom_command(
             OUTPUT "${_cr_ui_staged_stamp}"
             COMMAND ${_cr_stage_ui_command}
             COMMAND ${CMAKE_COMMAND} -E touch "${_cr_ui_staged_stamp}"
-            DEPENDS "${CR_UI_STAMP}" ${_cr_ui_shader_files} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake"
+            DEPENDS "${CR_UI_STAMP}" ${CREACT_SHADER_FILES} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake"
             COMMENT "courage: staging the creact UI"
             VERBATIM)
         add_custom_target(cr_stage_ui DEPENDS "${_cr_ui_staged_stamp}")
         add_dependencies(cr_stage_ui cr_creact_ui_dist)
-        if(TARGET creact_shaders)
-            add_dependencies(cr_stage_ui creact_shaders)
+        if(TARGET ${CREACT_SHADER_TARGET})
+            add_dependencies(cr_stage_ui ${CREACT_SHADER_TARGET})
         endif()
         add_dependencies(courage cr_stage_ui)
     else()

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { getMaxScroll, getScrollY, scrollTo } from "creact";
-import type { CrNodeHandle, CrPointerEvent } from "creact";
+import { getMaxScroll, getScrollY, scrollTo } from "@getcreact/creact";
+import type { CrElement, CrPointerEvent } from "@getcreact/creact";
 import { EArrowDirection } from "@/types/buttons";
 import { ArrowButton } from "@/components/buttons/ArrowButton/ArrowButton";
 import { clamp } from "@/utils/math/clamp";
 import "./list.css";
 
 export interface IScrollBarProps {
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   width: number;
   height: number;
 }
