@@ -3234,6 +3234,9 @@ int daAlink_c::procWolfAutoJump() {
     field_0x2f99 = 7;
 
     if (mLinkAcch.ChkGroundHit()) {
+        if (!mFrameStart) {
+            return 1;
+        }
         return checkWolfLandAction(0);
     }
 

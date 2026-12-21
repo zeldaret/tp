@@ -4732,6 +4732,7 @@ int daAlink_c::setStartProcInit() {
         }
         mNormalSpeed = 55.0f;
         speed.y = 0.0f;
+        correctLaunchSpeed();
     } else if (checkCanoeStart()) {
         procCanoeJumpRideInit(NULL);
     } else if (checkBoarStart()) {
@@ -4856,6 +4857,7 @@ int daAlink_c::setStartProcInit() {
 
 int daAlink_c::create() {
     fopAcM_ct(this, daAlink_c);
+    mFrameStep = true;
 
     static BOOL bgWaitFlg = FALSE;
 
@@ -17876,6 +17878,7 @@ int daAlink_c::procGoronRideWait() {
 }
 
 int daAlink_c::execute() {
+    mFrameStart = mFrameStep;
     if (mFrameStep) {
         mSpinBaseStickAngle = mStickAngle;
     }

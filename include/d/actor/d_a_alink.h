@@ -4369,6 +4369,7 @@ public:
     s16 mSpinBaseStickAngle;
     f32 mFrameAccum;
     bool mFrameStep;
+    bool mFrameStart;
     s16 mStickAngleHistory[8];
     u8 mStickAngleHistoryIdx;
     f32 mFrontWallHoldF;
