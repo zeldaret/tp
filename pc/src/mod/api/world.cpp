@@ -9,8 +9,10 @@
 #include "cr/ui/overlay.hpp"
 #endif
 
+#include "d/actor/d_a_alink.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_view.h"
+#include "m_Do/m_Do_audio.h"
 #include "m_Do/m_Do_lib.h"
 #include "m_Do/m_Do_mtx.h"
 #include "dolphin/dvd.h"
@@ -23,6 +25,37 @@
 #include <string_view>
 
 namespace cr::mod {
+    void reloadAudio() {
+        mDoAud_requestSoundReload();
+    }
+
+    bool reloadScene() {
+        fopAc_ac_c *player = dComIfGp_getPlayer(0);
+        daAlink_c *link = daAlink_getAlinkActorClass();
+        if (!inPlayScene() || !player || !link || dComIfGp_isEnableNextStage())
+            return false;
+
+        dComIfGs_setTurnRestart(player->current.pos, player->shape_angle.y, fopAcM_GetRoomNo(player),
+                                fopAcM_GetParam(player));
+        if (const view_class *camera = reinterpret_cast<view_class *>(dComIfGp_getCamera(0))) {
+            dComIfGs_getTurnRestart().setCameraEye(camera->lookat.eye);
+            dComIfGs_getTurnRestart().setCameraCtr(camera->lookat.center);
+            dComIfGs_getTurnRestart().setCameraUp(camera->lookat.up);
+            dComIfGs_getTurnRestart().setCameraFvy(camera->fovy);
+        }
+
+        u32 lastMode = 0;
+        link->setLastSceneMode(&lastMode);
+        dSv_info_c *info = dComIfGs_getSaveInfo();
+        info->getRestart().setLastSceneInfo(0.0f, lastMode, 0);
+        dComIfGp_setSuppressWorldChangeOut(true);
+        dComIfGp_setReloadResidentArchives(true);
+        dComIfGp_setNextStage(dComIfGp_getStartStageName(), -2, dComIfGs_getTurnRestartRoomNo(), -1, 0.0f, 0, 0, 9, 0,
+                              1, 0);
+        info->getRestart().setLastSceneInfo(0.0f, lastMode, 0);
+        return true;
+    }
+
     namespace {
         constexpr std::size_t kMaxStageNameLength = 7;
 

@@ -439,6 +439,12 @@ static JAUSectionHeap* JAUNewSectionHeap(JKRSolidHeap* heap, bool param_1) {
     return sectionHeap;
 }
 
+#if PLATFORM_PC
+JAUSectionHeap* JAUNewSectionHeapIn(JKRSolidHeap* heap, bool param_0) {
+    return JAUNewSectionHeap(heap, param_0);
+}
+#endif
+
 JAUSectionHeap* JAUNewSectionHeap(bool param_0) {
     s32 freeSize = JASDram->getFreeSize();
     JKRSolidHeap* sectionHeap = JKRCreateSolidHeap(freeSize, JASDram, true);

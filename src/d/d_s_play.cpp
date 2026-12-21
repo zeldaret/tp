@@ -1104,6 +1104,10 @@ void dScnPly_c::offReset() {
     }
 }
 
+#if PLATFORM_PC
+void dScnLogo_pcReloadResidentArchives();
+#endif
+
 static int phase_00(dScnPly_c* i_this) {
     #if PLATFORM_PC && CR_UI_CREACT
     if (fpcM_GetName(i_this) == fpcNm_PLAY_SCENE_e) {
@@ -1114,6 +1118,13 @@ static int phase_00(dScnPly_c* i_this) {
     if (!i_this->resetGame()) {
         return cPhs_INIT_e;
     }
+
+    #if PLATFORM_PC
+    if (dComIfGp_isReloadResidentArchives()) {
+        dComIfGp_setReloadResidentArchives(false);
+        dScnLogo_pcReloadResidentArchives();
+    }
+    #endif
 
     #if PLATFORM_WII
     g_rvlEnableExtraFramebufferCopy = true;

@@ -23,6 +23,10 @@ public:
     Z2AudioMgr();
     ~Z2AudioMgr() {}
     void init(JKRSolidHeap* heap, u32 memSize, void* baaData, JKRArchive* seqArc);
+    void buildSoundSection(void* baaData, JKRArchive* seqArc, JKRSolidHeap* reuseHeap = NULL);
+#if PLATFORM_PC
+    void reloadSoundData(void* baaData, JKRArchive* seqArc);
+#endif
     void setOutputMode(u32 mode);
     void zeldaGFrameWork();
     void gframeProcess();

@@ -2,9 +2,11 @@
 
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "JSystem/JAudio2/JASAiCtrl.h"
+#include "JSystem/JAudio2/JASBankTable.h"
 #include "JSystem/JAudio2/JASDriverIF.h"
 #include "JSystem/JAudio2/JASResArcLoader.h"
 #include "JSystem/JAudio2/JASSeqParser.h"
+#include "JSystem/JAudio2/JASWaveArcLoader.h"
 #include "JSystem/JAudio2/JAUInitializer.h"
 #include "JSystem/JAudio2/JAUSectionHeap.h"
 #include "JSystem/JAudio2/JAUStreamAramMgr.h"
@@ -106,7 +108,24 @@ void Z2AudioMgr::init(JKRSolidHeap* heap, u32 memSize, void* baaData, JKRArchive
     JASPoolAllocObject<Z2SoundHandlePool>::newMemPool(0x4e);
     OS_REPORT("[Z2AudioMgr::init]before Create Section: %d\n", heap->getFreeSize());
 
+    buildSoundSection(baaData, seqArc);
+
+    #if DEBUG
+    mDebugSys.initSoundHioNode();
+    mDebugSys.initJAW();
+    #endif
+}
+
+void Z2AudioMgr::buildSoundSection(void* baaData, JKRArchive* seqArc, JKRSolidHeap* reuseHeap) {
+    JAISeMgr* seMgr = mSoundMgr.getSeMgr();
+    JAISeqMgr* seqMgr = mSoundMgr.getSeqMgr();
+    JAIStreamMgr* streamMgr = mSoundMgr.getStreamMgr();
+
+#if PLATFORM_PC
+    JAUSectionHeap* sectionHeap = reuseHeap != NULL ? JAUNewSectionHeapIn(reuseHeap, true) : JAUNewSectionHeap(true);
+#else
     JAUSectionHeap* sectionHeap = JAUNewSectionHeap(true);
+#endif
     sectionHeap->setSeqDataArchive(seqArc);
     size_t resMaxSize = JASResArcLoader::getResMaxSize(seqArc);
     sectionHeap->newDynamicSeqBlock(0xE00);
@@ -136,12 +155,57 @@ void Z2AudioMgr::init(JKRSolidHeap* heap, u32 memSize, void* baaData, JKRArchive
     sectionHeap->finishBuild();
     initSe();
     JASSeqParser::registerSeqCallback(seqCallback);
-
-    #if DEBUG
-    mDebugSys.initSoundHioNode();
-    mDebugSys.initJAW();
-    #endif
 }
+
+#if PLATFORM_PC
+void Z2AudioMgr::reloadSoundData(void* baaData, JKRArchive* seqArc) {
+    JAUSectionHeap* old = JASGlobalInstance<JAUSectionHeap>::getInstance();
+    if (old == NULL) {
+        return;
+    }
+
+    mSoundMgr.getSeMgr()->stop();
+    mSoundMgr.getSeqMgr()->stop();
+    mSoundMgr.getStreamMgr()->stop();
+    mSoundMgr.getSeMgr()->resetSeqDataMgr();
+    mSoundMgr.getSeqMgr()->resetSeqDataMgr();
+    mSoundMgr.getStreamMgr()->setStreamDataMgr(NULL);
+
+    for (u32 bank = 0; bank < 255; bank++) {
+        JASWaveBank* wave_bank = old->getWaveBankTable().getWaveBank(bank);
+        if (wave_bank == NULL) {
+            continue;
+        }
+        const u32 count = wave_bank->getArcCount();
+        for (u32 index = 0; index < count; index++) {
+            JASWaveArc* wave_arc = wave_bank->getWaveArc(index);
+            if (wave_arc != NULL) {
+                wave_arc->erase();
+            }
+        }
+    }
+
+    for (u32 bank = 0; bank < 255; bank++) {
+        if (old->data_.registeredBankTables.test(bank)) {
+            JASDefaultBankTable::getInstance()->registBank(bank, NULL);
+        }
+    }
+    old->data_.resetRegisteredBankTables();
+    old->data_.resetRegisteredWaveBankTables();
+
+    JKRArchive* oldSeqArc = old->sectionHeapData_.seqDataBlocks.getSeqDataArchive();
+    JKRSolidHeap* solidHeap = static_cast<JKRSolidHeap*>(old->mHeap);
+    old->dispose();
+    solidHeap->freeAll();
+
+    buildSoundSection(baaData, seqArc, solidHeap);
+    reloadSceneWaves();
+
+    if (oldSeqArc != NULL && oldSeqArc != seqArc) {
+        oldSeqArc->unmount();
+    }
+}
+#endif
 
 void Z2AudioMgr::setOutputMode(u32 mode) {
     if (mode <= JAS_OUTPUT_SURROUND) {

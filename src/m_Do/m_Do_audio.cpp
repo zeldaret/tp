@@ -10,6 +10,7 @@
 #if PLATFORM_PC
 #include "cr/audio/volume.hpp"
 #endif
+#include "JSystem/JAudio2/JASAiCtrl.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "JSystem/JKernel/JKRMemArchive.h"
 #include "JSystem/JKernel/JKRSolidHeap.h"
@@ -166,6 +167,78 @@ static void mDoAud_Create() {
     }
 }
 
+#if PLATFORM_PC
+namespace {
+    enum class SoundReload { Idle, Loading, Fading };
+    SoundReload s_soundReload = SoundReload::Idle;
+    mDoDvdThd_toMainRam_c* s_reloadBaa;
+    mDoDvdThd_mountXArchive_c* s_reloadSeqs;
+    constexpr u32 kReloadFadeFrames = 6;
+
+    void stopAllSounds() {
+        Z2AudioMgr* audio = Z2AudioMgr::getInterface();
+        audio->mSoundMgr.getSeMgr()->stop();
+        audio->mSoundMgr.getSeqMgr()->stop();
+        audio->mSoundMgr.getStreamMgr()->stop();
+    }
+
+    void finishSoundReload() {
+        JKRFree(s_reloadBaa->getMemAddress());
+        s_reloadBaa->destroy();
+        s_reloadSeqs->destroy();
+        s_reloadBaa = NULL;
+        s_reloadSeqs = NULL;
+        s_soundReload = SoundReload::Idle;
+    }
+
+    void tickSoundReload() {
+        if (s_soundReload == SoundReload::Idle) {
+            return;
+        }
+
+        Z2AudioMgr* audio = Z2AudioMgr::getInterface();
+        if (s_soundReload == SoundReload::Loading) {
+            if (!s_reloadBaa->sync() || !s_reloadSeqs->sync()) {
+                return;
+            }
+            audio->mAudioReseter.start(kReloadFadeFrames * JASDriver::getSubFrames(), false);
+            s_soundReload = SoundReload::Fading;
+        }
+
+        stopAllSounds();
+        if (!audio->mAudioReseter.checkDone()) {
+            return;
+        }
+
+        audio->reloadSoundData(s_reloadBaa->getMemAddress(), s_reloadSeqs->getArchive());
+        audio->mAudioReseter.resume();
+        finishSoundReload();
+    }
+}
+
+void mDoAud_requestSoundReload() {
+    if (!mDoAud_zelAudio_c::isInitFlag() || s_soundReload != SoundReload::Idle ||
+        Z2AudioMgr::getInterface()->isResetting()) {
+        return;
+    }
+
+    s_reloadBaa = mDoDvdThd_toMainRam_c::create("/Audiores/Z2Sound.baa", 2, NULL);
+    s_reloadSeqs = mDoDvdThd_mountXArchive_c::create("/Audiores/Seqs/Z2SoundSeqs.arc", 0, JKRArchive::MOUNT_DVD, NULL);
+    if (s_reloadBaa == NULL || s_reloadSeqs == NULL) {
+        if (s_reloadBaa != NULL) {
+            s_reloadBaa->destroy();
+        }
+        if (s_reloadSeqs != NULL) {
+            s_reloadSeqs->destroy();
+        }
+        s_reloadBaa = NULL;
+        s_reloadSeqs = NULL;
+        return;
+    }
+    s_soundReload = SoundReload::Loading;
+}
+#endif
+
 void mDoAud_Execute() {
     if (!mDoAud_zelAudio_c::isInitFlag()) {
         if (!mDoRst::isShutdown() && !mDoRst::isReturnToMenu()) {
@@ -192,6 +265,9 @@ void mDoAud_Execute() {
             g_mDoAud_zelAudio.setOutputMode(l_outputMode[g_mDoAud_zelAudio.getMode()]);
         }
         dDbVw_Report(20, 30, "%s", l_outputModeName[g_mDoAud_zelAudio.getMode()]);
+#endif
+#if PLATFORM_PC
+        tickSoundReload();
 #endif
         g_mDoAud_zelAudio.gframeProcess();
 #if DEBUG && !PLATFORM_PC

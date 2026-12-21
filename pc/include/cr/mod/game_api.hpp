@@ -33,6 +33,10 @@ namespace cr::mod {
     void requireGameReady(lua_State *L, const char *what);
 
     bool inPlayScene();
+
+    bool reloadScene();
+
+    void reloadAudio();
 }
 
 #endif
