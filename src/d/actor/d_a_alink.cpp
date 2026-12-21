@@ -13043,9 +13043,10 @@ void daAlink_c::setFootSpeed() {
         cXyz sp8 = foot[footNo] - mLastFootPos[footNo];
         s16 ya = current.angle.y - shape_angle.y;
         speed = fabsf(sp8.z * cM_scos(ya)) + fabsf(sp8.x * cM_ssin(ya));
+        speed = DELTA_TIME > 0.0f ? speed / DELTA_TIME : mFootSpeed;
 
         if (fabsf(mSpeedModifier) < 1.0f && checkInputOnR() && fabsf(mOldStickValue - mStickValue) < 0.2f) {
-            speed = (0.3f * speed) + (0.7f * mFootSpeed);
+            speed = (dtEase(0.3f) * speed) + (dtDecay(0.7f) * mFootSpeed);
         }
     } else {
         speed = 0.0f;
@@ -13092,7 +13093,7 @@ void daAlink_c::posMove() {
 
     speedF = mNormalSpeed * (1.0f - fabsf(mSpeedModifier));
 
-    f32 mod = DELTA_TIME > 0.0f ? (mFootSpeed / DELTA_TIME) * (1.0f - m_oldFrameCalc->getOldFrameRate()) * mSpeedModifier : 0.0f;
+    f32 mod = mFootSpeed * (1.0f - m_oldFrameCalc->getOldFrameRate()) * mSpeedModifier;
     if (speedF < 0.0f) {
         speedF -= mod;
     } else {
