@@ -1013,8 +1013,15 @@ void dMenu_DmapBg_c::draw() {
 
         f32 local_28c = mpBackTexture->getBounds().i.x;
         mpBackTexture->setBlackWhite(color_black, color_white);
+#if PLATFORM_PC
+        const f32 stretchX = Config::display.scale_menus ? mDoGph_gInf_c::getScale() : 1.0f;
+        const f32 centerX = FB_WIDTH * 0.5f;
+        mpBackTexture->draw(centerX + (local_28c - centerX) * stretchX, field_0xd94 + mpBackTexture->getBounds().i.y,
+                            mpBackTexture->getWidth() * stretchX, mpBackTexture->getHeight(), false, false, false);
+#else
         mpBackTexture->draw(local_28c, field_0xd94 + mpBackTexture->getBounds().i.y, mpBackTexture->getWidth(),
                             mpBackTexture->getHeight(), false, false, false);
+#endif
 
         grafContext->scissor(field_0xd94 + mDoGph_gInf_c::getMinXF(),
                              scissor_top, mDoGph_gInf_c::getWidthF(),
