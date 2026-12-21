@@ -22,8 +22,8 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
   const rowIndex = chosenRow ?? nextRow(items, -1, 1);
   const rowItem = items[rowIndex];
   const focusedItem = zone === ESettingsZone.Rows && rowItem && rowItem.kind !== ESettingKind.Header ? rowItem : undefined;
-  const confirm = useSettingConfirm(settings);
-  const peek = useSettingPeek(focusedItem, confirm.pending !== null);
+  const confirm = useSettingConfirm(settings, focusedItem);
+  const peek = useSettingPeek(focusedItem);
 
   const switchCategory = (index: number): void => {
     if (categories.length < 2) return;
@@ -68,7 +68,11 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
 
   const change = (item: TValueItem, value: TSettingValue): void => {
     if (!peek.dragging) sound.click();
-    confirm.track(item, settings.values[item.id]);
+    if (item.confirm) {
+      confirm.choose(item, value);
+      return;
+    }
+
     settings.set(item.id, value);
     peek.show(item);
   };
@@ -76,7 +80,7 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
   const stepFocused = (delta: number): void => {
     if (!focusedItem) return;
 
-    const current = settings.values[focusedItem.id];
+    const current = confirm.shownValues[focusedItem.id];
     const next = stepSetting(focusedItem, current, delta);
     if (next !== undefined && next !== current) change(focusedItem, next);
   };

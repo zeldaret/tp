@@ -29,7 +29,7 @@ export function Settings() {
   const settings = useSettings();
   const focus = useSettingsFocus(settings);
   const { category, focusedItem } = focus;
-  const { pending } = focus.confirm;
+  const { pending, shownValues } = focus.confirm;
   const hint = layout.detail ? undefined : (settingHint(focusedItem) ?? category?.description);
 
   useMenuMusic(false);
@@ -41,7 +41,7 @@ export function Settings() {
     }
 
     sound.click();
-    router.replace(ERoute.MainMenu);
+    focus.confirm.leave(() => router.replace(ERoute.MainMenu));
   });
 
   return (
@@ -51,9 +51,9 @@ export function Settings() {
           {settings.schema && !category && (
             <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
           )}
-          <SettingsBrowser layout={layout.browser} settings={settings} focus={focus} />
+          <SettingsBrowser layout={layout.browser} focus={focus} />
           {category && layout.detail && (
-            <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? settings.values[focusedItem.id] : undefined} />
+            <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? shownValues[focusedItem.id] : undefined} />
           )}
         </PageFrame>
       </SettingsPeek>
