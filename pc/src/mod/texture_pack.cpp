@@ -1,6 +1,8 @@
 #include "cr/mod/texture_pack.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/mod/registry.hpp"
+#include "cr/mod/runtime.hpp"
 #include <rainfall/render/texture/texture_pack.h>
 #include <algorithm>
 #include <filesystem>
@@ -11,6 +13,15 @@ namespace fs = std::filesystem;
 
 namespace cr::texpack {
     static bool s_initialized = false;
+    static int s_changeListener = 0;
+    struct ModPack {
+        std::string name;
+        std::string path;
+        std::string title;
+        std::string location;
+        bool operator==(const ModPack &) const = default;
+    };
+    static std::vector<ModPack> s_modPacks;
 
     namespace {
         constexpr char kListSeparator = '/';
@@ -58,6 +69,51 @@ namespace cr::texpack {
             rainfall::texpack::setPackOrder(names.data(), static_cast<u32>(names.size()));
         }
 
+        constexpr const char *kModTextureDir = "textures";
+        constexpr const char *kModPackPrefix = "mod_";
+
+        std::vector<ModPack> collectModPacks() {
+            std::vector<ModPack> packs;
+            for (const mod::registry::Record &record: mod::registry::snapshot()) {
+                if (!record.info.enabled || !record.loaded)
+                    continue;
+                std::error_code ec;
+                const fs::path dir = record.dir / kModTextureDir;
+                if (!fs::is_directory(dir, ec))
+                    continue;
+                const std::string title = record.info.name.empty() ? record.info.id : record.info.name;
+                const std::string source = record.source.filename().string();
+                packs.push_back({kModPackPrefix + record.info.id, dir.string(), title,
+                                 "mods/" + (source.empty() ? record.info.id : source) + "/" + kModTextureDir});
+            }
+            return packs;
+        }
+
+        void applyModPacks() {
+            std::vector<rainfall::texpack::CustomPackDir> dirs;
+            for (const ModPack &pack: s_modPacks)
+                dirs.push_back({pack.name.c_str(), pack.path.c_str()});
+            rainfall::texpack::setCustomPackDirs(dirs.data(), static_cast<u32>(dirs.size()));
+        }
+
+        void syncModPacks() {
+            auto packs = collectModPacks();
+            if (packs == s_modPacks)
+                return;
+            const std::vector<ModPack> previous = std::move(s_modPacks);
+            s_modPacks = std::move(packs);
+            applyModPacks();
+
+            const std::vector<std::string> disabled = splitList(Config::game.disabled_texture_packs.value);
+            for (const ModPack &pack: s_modPacks) {
+                const bool added = std::find_if(previous.begin(), previous.end(), [&](const ModPack &old) {
+                    return old.name == pack.name;
+                }) == previous.end();
+                if (added && std::find(disabled.begin(), disabled.end(), pack.name) != disabled.end())
+                    setPackEnabled(pack.name, true);
+            }
+        }
+
         void applySavedState() {
             applyOrder(splitList(Config::game.texture_pack_order.value));
             for (const std::string &name: splitList(Config::game.disabled_texture_packs.value)) {
@@ -78,15 +134,23 @@ namespace cr::texpack {
         Paths::EnsureDirectory(packDir);
         Paths::EnsureDirectory(dumpDir);
 
+        s_modPacks = collectModPacks();
+        applyModPacks();
+
         rainfall::texpack::initCustom(packDir.string().c_str(), dumpDir.string().c_str());
         applySavedState();
         s_initialized = true;
+        s_changeListener = mod::subscribeChanged([] { syncModPacks(); });
     }
 
     void shutdown() {
         if (!s_initialized) {
             return;
         }
+
+        mod::unsubscribeChanged(s_changeListener);
+        s_changeListener = 0;
+        s_modPacks.clear();
 
         rainfall::texpack::shutdown();
         s_initialized = false;
@@ -150,6 +214,14 @@ namespace cr::texpack {
         applyOrder(order);
         Config::game.texture_pack_order.value = joinList(order);
         Config::WriteConfig();
+    }
+
+    PackLabel describePack(std::string_view packName) {
+        for (const ModPack &pack: s_modPacks) {
+            if (pack.name == packName)
+                return {pack.title, pack.location};
+        }
+        return {std::string(packName), "texturepacks/" + std::string(packName)};
     }
 
     const char *getRootDir() {

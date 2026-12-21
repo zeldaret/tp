@@ -4,6 +4,7 @@ import type { TBox } from "./layout";
 export type TTexturePack = {
   id: string;
   name: string;
+  path: string;
   preview: boolean;
   enabled: boolean;
 };
