@@ -12,20 +12,22 @@ const introMS = openDelayMS + 1200;
 const oppacity = 0.62;
 
 export function MenuColumn() {
-  const { items, moreOpen } = useMenu();
+  const { intro, items, moreOpen } = useMenu();
   const { px } = useUiScale();
   const introDone = useReadyAfter(introMS);
 
   const [first, ...rest] = items;
   const width = px(1040);
   const shift = moreOpen ? px(-400) : 0;
-  const slabDelay = introDone ? 0 : openDelayMS;
+  const openDelay = intro ? openDelayMS : 0;
+  const slabDelay = introDone ? 0 : openDelay;
+  const slabStagger = intro ? stagger : 0;
 
   return (
     <box className="menuColumn" style={{ top: px(112), bottom: px(168) }}>
       <box className="menuColumnAnchor">
         <box className="menuColumnStack" style={{ transform: `translateX(${shift}px)`, opacity: moreOpen ? oppacity : 1 }}>
-          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelayMS} width={width} height={px(176)} />}
+          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelay} width={width} height={px(176)} />}
           {first && first.key !== EMenuItem.Continue && (
             <MenuSlab
               entry={first}
@@ -33,7 +35,7 @@ export function MenuColumn() {
               index={0}
               width={width}
               height={px(176)}
-              delay={openDelayMS}
+              delay={openDelay}
               large
               showHint
             />
@@ -47,7 +49,7 @@ export function MenuColumn() {
                 index={i + 1}
                 width={width}
                 height={px(72)}
-                delay={slabDelay + stagger * (i + 1)}
+                delay={slabDelay + slabStagger * (i + 1)}
               />
             ))}
           </box>

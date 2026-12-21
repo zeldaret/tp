@@ -12,19 +12,21 @@ const introMS = openDelayMS + 1200;
 const dimmedOpacity = 0.35;
 
 export function PhoneMenu() {
-  const { items, moreOpen } = useMenu();
+  const { intro, items, moreOpen } = useMenu();
   const ui = useUiScale();
   const introDone = useReadyAfter(introMS);
   const [first, ...rest] = items;
   const layout = phoneMenuLayout(ui, rest.length);
   const { hero, slabs } = layout;
-  const slabDelay = introDone ? 0 : openDelayMS;
+  const openDelay = intro ? openDelayMS : 0;
+  const slabDelay = introDone ? 0 : openDelay;
+  const slabStagger = intro ? stagger : 0;
 
   return (
     <>
       <box className="phoneMenu" style={{ opacity: moreOpen ? dimmedOpacity : 1 }}>
         <box className="phoneMenuHero" style={{ left: hero.left, top: hero.top }}>
-          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelayMS} width={hero.width} height={hero.height} />}
+          {first?.key === EMenuItem.Continue && <ContinueCard delay={openDelay} width={hero.width} height={hero.height} />}
           {first && first.key !== EMenuItem.Continue && (
             <MenuSlab
               entry={first}
@@ -32,7 +34,7 @@ export function PhoneMenu() {
               index={0}
               width={hero.width}
               height={hero.height}
-              delay={openDelayMS}
+              delay={openDelay}
               large
               showHint
             />
@@ -47,7 +49,7 @@ export function PhoneMenu() {
               index={index + 1}
               width={slabs.width}
               height={layout.slabHeight}
-              delay={slabDelay + stagger * (index + 1)}
+              delay={slabDelay + slabStagger * (index + 1)}
             />
           ))}
         </box>
