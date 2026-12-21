@@ -8,6 +8,7 @@
 #include "d/d_msg_unit.h"
 #include "JSystem/J2DGraph/J2DTextBox.h"
 #include "d/d_msg_out_font.h"
+#include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_graphic.h"
 #include "d/d_lib.h"
 #include "JSystem/JUtility/JUTFont.h"
@@ -3650,7 +3651,31 @@ void jmessage_tRenderingProcessor::do_transY(s16 i_transY, bool unused) {
     }
 }
 
+#if PLATFORM_PC
+static u8 getMirroredIconNo(u8 i_iconNo) {
+    if (!mDoCPd_c::isStickMirrored()) {
+        return i_iconNo;
+    }
+
+    switch (i_iconNo) {
+    case 10:
+        return 11;
+    case 11:
+        return 10;
+    case 16:
+        return 17;
+    case 17:
+        return 16;
+    default:
+        return i_iconNo;
+    }
+}
+#endif
+
 void jmessage_tRenderingProcessor::do_outfont(u8 i_iconNo, u32 i_color) {
+#if PLATFORM_PC
+    i_iconNo = getMirroredIconNo(i_iconNo);
+#endif
     jmessage_tReference* pReference = (jmessage_tReference*)getReference();
     JUTFont* pFont = pReference->getFont();  // fakematch
     f32 cellWidth = pFont->getCellWidth();
@@ -5234,6 +5259,9 @@ void jmessage_string_tRenderingProcessor::do_rubystrcat(char* i_str) {
 }
 
 void jmessage_string_tRenderingProcessor::do_outfont(u8 i_iconNo) {
+#if PLATFORM_PC
+    i_iconNo = getMirroredIconNo(i_iconNo);
+#endif
     if (mpReference->getPanePtr() != NULL) {
         f32 charSpace = mpReference->getPanePtr()->getCharSpace();
         f32 dVar13 = 0.0f;
