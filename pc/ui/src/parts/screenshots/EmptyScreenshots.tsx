@@ -23,7 +23,7 @@ export function EmptyScreenshots({ layout, onOpenFolder, onBack }: IEmptyScreens
   });
 
   return (
-    <EmptyState box={layout.content} title="No Screenshots Yet" body="Press F12 while playing to capture a screenshot">
+    <EmptyState box={layout.content} title="No Screenshots Yet" body="Press F12 or Print Screen while playing to capture a screenshot">
       <box className="emptyScreenshotsActions" style={{ marginTop: px(32) }}>
         <ButtonRow
           buttons={actions}

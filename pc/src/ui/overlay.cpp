@@ -164,7 +164,11 @@ namespace cr::ui {
         }
 
         bool isScreenshotEvent(const SDL_Event *ev) {
-            return ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat && ev->key.key == SDLK_F12;
+            if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
+                return ev->key.key == SDLK_F12;
+            if (ev->type == SDL_EVENT_KEY_UP)
+                return ev->key.scancode == SDL_SCANCODE_PRINTSCREEN;
+            return false;
         }
 
         bool isCaptureInput(const SDL_Event *ev) {

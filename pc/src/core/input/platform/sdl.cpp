@@ -96,6 +96,7 @@ bool isListenCandidate(int keyCode) {
     if (keyCode == rainfall::input::kKeyUnknown) return false;
     if (keyCode == SDL_SCANCODE_ESCAPE) return false;
     if (keyCode >= SDL_SCANCODE_F1 && keyCode <= SDL_SCANCODE_F12) return false;
+    if (keyCode == SDL_SCANCODE_PRINTSCREEN) return false;
     return true;
 }
 
