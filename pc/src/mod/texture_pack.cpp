@@ -1,8 +1,10 @@
 #include "cr/mod/texture_pack.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
-#include "cr/mod/registry.hpp"
 #include "cr/mod/runtime.hpp"
+#if PC_MOD
+#include "cr/mod/registry.hpp"
+#endif
 #include <rainfall/render/texture/texture_pack.h>
 #include <algorithm>
 #include <filesystem>
@@ -74,6 +76,7 @@ namespace cr::texpack {
 
         std::vector<ModPack> collectModPacks() {
             std::vector<ModPack> packs;
+#if PC_MOD
             for (const mod::registry::Record &record: mod::registry::snapshot()) {
                 if (!record.info.enabled || !record.loaded)
                     continue;
@@ -86,6 +89,7 @@ namespace cr::texpack {
                 packs.push_back({kModPackPrefix + record.info.id, dir.string(), title,
                                  "mods/" + (source.empty() ? record.info.id : source) + "/" + kModTextureDir});
             }
+#endif
             return packs;
         }
 
