@@ -4427,7 +4427,7 @@ void daAlink_c::playerInit() {
     mAtSph.StartCAt(current.pos);
 
 #if PLATFORM_PC
-    mAnmHeap3.setBufferSize(0x40000); //if this isn't doubled half of link's shit doesn't alloc and falls back
+    mAnmHeap3.setBufferSize(0x100000); //if this isn't doubled half of link's shit doesn't alloc and falls back
 #else
     mAnmHeap3.setBufferSize(0x20000);
 #endif
@@ -4439,7 +4439,7 @@ void daAlink_c::playerInit() {
         changeLink(0);
     }
 #if PLATFORM_PC
-    mAnmHeap4.setBufferSize(0xC00); //same thing here
+    mAnmHeap4.setBufferSize(0x4000); //same thing here
 #else
     mAnmHeap4.setBufferSize(0xB00);
 #endif
@@ -4948,7 +4948,11 @@ int daAlink_c::create() {
         }
 
         setShieldArcName();
+#if PLATFORM_PC
+        setOriginalHeap(&mpShieldArcHeap, 0x40000);
+#else
         setOriginalHeap(&mpShieldArcHeap, 0x7000);
+#endif
         if (dComIfG_resLoad(&mShieldPhaseReq, mShieldArcName, mpShieldArcHeap) != cPhs_COMPLEATE_e) {
             return cPhs_INIT_e;
         }

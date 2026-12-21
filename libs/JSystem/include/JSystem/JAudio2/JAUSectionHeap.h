@@ -132,5 +132,8 @@ inline JKRHeap* JAUSection::getHeap_() { return sectionHeap_->mHeap; }
 inline bool JAUSection::isOpen() const { return sectionHeap_->getOpenSection() == this; }
 
 JAUSectionHeap* JAUNewSectionHeap(bool);
+#if PLATFORM_PC
+JAUSectionHeap* JAUNewSectionHeapIn(JKRSolidHeap*, bool);
+#endif
 
 #endif /* JAUSECTIONHEAP_H */

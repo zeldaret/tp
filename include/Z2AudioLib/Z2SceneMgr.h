@@ -26,6 +26,9 @@ public:
     void loadStaticWaves();
     BOOL checkFirstWaves();
     bool eraseSeWave(u32 wave);
+#if PLATFORM_PC
+    void reloadSceneWaves();
+#endif
     bool eraseBgmWave(u32 wave);
     s32 getWaveLoadStatus(u32 wave, u32 bank);
     bool loadSeWave(u32 wave);

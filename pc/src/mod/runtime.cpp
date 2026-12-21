@@ -59,6 +59,8 @@ namespace cr::mod {
         std::vector<std::pair<int, ChangedListener> > sListeners;
         int sNextListenerToken = 1;
         bool sDirty = false;
+        bool sReloadScene = false;
+        bool sReloadAudio = false;
         bool sPersistNeeded = false;
         bool sInitialized = false;
         bool sGameReady = false;
@@ -157,6 +159,46 @@ namespace cr::mod {
             return added;
         }
 
+        bool sameDirectory(const fs::path &a, const fs::path &b);
+
+        bool isDiscovered(const std::string &id) {
+            for (const PetrichorManifest &manifest: petrichor_get_mods()) {
+                if (id == manifest.id)
+                    return true;
+            }
+            return false;
+        }
+
+        bool hotStart(const registry::Record &record) {
+            const fs::path source = record.source;
+            if (record.sourceAmbiguous || source.empty() || !sameDirectory(source.parent_path(), host().modsRoot()))
+                return false;
+
+            const fs::path hidden = source.parent_path() / ("." + source.filename().string());
+            std::error_code ec;
+            if (fs::exists(hidden, ec) || fs::is_symlink(hidden, ec))
+                return false;
+
+            fs::rename(source, hidden, ec);
+            if (ec) {
+                LOG_WARN("mod {} could not be started: {}", record.info.id, ec.message());
+                return false;
+            }
+
+            rescanDir();
+            fs::rename(hidden, source, ec);
+            if (ec) {
+                LOG_ERROR("mod {} could not be restored to {}: {}", record.info.id, source.string(), ec.message());
+                return false;
+            }
+            registry::setLoaded(record.info.id, true);
+            rescanDir();
+            const bool started = isDiscovered(record.info.id);
+            if (!started)
+                registry::setLoaded(record.info.id, false);
+            return started;
+        }
+
         void applySetEnabled(const std::string &id, bool enabled) {
             const auto record = registry::find(id);
             if (!record) {
@@ -174,11 +216,36 @@ namespace cr::mod {
                 LOG_INFO("mod {} disabled", id);
             } else {
                 registry::setEnabled(id, true);
-                if (!record->loaded) {
-                    registry::setNeedsRestart(id, true);
-                    LOG_INFO("mod {} enabled, takes effect after restart", id);
+                if (!record->loaded && record->info.kind == Kind::Asset) {
+                    registry::setLoaded(id, true);
+                    registry::setNeedsRestart(id, false);
+                    LOG_INFO("mod {} enabled", id);
+                } else if (!record->loaded) {
+                    if (hotStart(*record)) {
+                        afterRescan();
+                        registry::setLoaded(id, true);
+                        registry::setNeedsRestart(id, false);
+                        LOG_INFO("mod {} enabled", id);
+                    } else {
+                        registry::setNeedsRestart(id, true);
+                        LOG_INFO("mod {} enabled, takes effect after restart", id);
+                    }
                 } else {
                     registry::setNeedsRestart(id, false);
+                }
+            }
+            std::error_code assetsEc;
+            const fs::path overrides = record->dir / "assets" / "overrides";
+            if (fs::is_directory(overrides, assetsEc))
+                sReloadScene = true;
+            for (fs::recursive_directory_iterator it(overrides, assetsEc), end; !assetsEc && it != end;
+                 it.increment(assetsEc)) {
+                std::string name = it->path().filename().string();
+                std::transform(name.begin(), name.end(), name.begin(),
+                               [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                if (name == "audiores") {
+                    sReloadAudio = true;
+                    break;
                 }
             }
             requestPersist();
@@ -492,6 +559,18 @@ namespace cr::mod {
         if (sDirty) {
             sDirty = false;
             notifyListeners();
+        }
+
+        if (sReloadAudio) {
+            sReloadAudio = false;
+            if (gameReady())
+                reloadAudio();
+        }
+
+        if (sReloadScene) {
+            sReloadScene = false;
+            if (gameReady() && reloadScene())
+                LOG_INFO("reloading the scene :)");
         }
     }
 

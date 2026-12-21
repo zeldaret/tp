@@ -4910,6 +4910,8 @@ inline void dComIfGd_setListCursor() {
 #if PLATFORM_PC
 namespace dComIfGp_pc {
 inline bool s_instantMapTransition = false;
+inline bool s_suppressWorldChangeOut = false;
+inline bool s_reloadResidentArchives = false;
 }
 
 inline bool dComIfGp_isInstantMapTransition() {
@@ -4918,6 +4920,22 @@ inline bool dComIfGp_isInstantMapTransition() {
 
 inline void dComIfGp_setInstantMapTransition(bool i_active) {
     dComIfGp_pc::s_instantMapTransition = i_active;
+}
+
+inline bool dComIfGp_isSuppressWorldChangeOut() {
+    return dComIfGp_pc::s_suppressWorldChangeOut;
+}
+
+inline void dComIfGp_setSuppressWorldChangeOut(bool i_active) {
+    dComIfGp_pc::s_suppressWorldChangeOut = i_active;
+}
+
+inline bool dComIfGp_isReloadResidentArchives() {
+    return dComIfGp_pc::s_reloadResidentArchives;
+}
+
+inline void dComIfGp_setReloadResidentArchives(bool i_active) {
+    dComIfGp_pc::s_reloadResidentArchives = i_active;
 }
 #endif
 

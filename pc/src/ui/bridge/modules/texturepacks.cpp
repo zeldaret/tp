@@ -17,9 +17,11 @@ namespace cr::ui::bridge {
 
                 std::error_code error;
                 const bool preview = std::filesystem::is_regular_file(texpack::previewPath(name), error);
+                const texpack::PackLabel label = texpack::describePack(name);
                 packs.push_back({
                     {"id", name},
-                    {"name", name},
+                    {"name", label.name},
+                    {"path", label.path},
                     {"preview", preview},
                     {"enabled", texpack::isPackEnabled(index)}
                 });

@@ -34,7 +34,7 @@ export function PackDetail({ box, pack, rank, total, allEnabled, moving, canMove
   return (
     <Parchment box={box} title={pack.name} fadeKey={pack.id}>
       <Parchment.Row label="FOLDER" tone={EParchmentTone.Mono}>
-        {`texturepacks/${pack.id}`}
+        {pack.path}
       </Parchment.Row>
       <Parchment.Row label="PRIORITY">{priorityText(rank, total)}</Parchment.Row>
       <Parchment.Row label="STATUS">{!pack.enabled ? "Turned off" : allEnabled ? "Active" : "On"}</Parchment.Row>
