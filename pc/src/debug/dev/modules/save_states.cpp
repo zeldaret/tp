@@ -108,6 +108,7 @@ static bool doLoadFromSlot(int slot) {
     }
     pendingCameraRestore = { true, st.camEye, st.camCenter, st.camUp, st.camFvy };
     suppressWorldChangeOut = true;
+    dComIfGp_setSuppressWorldChangeOut(true);
     dComIfGp_setNextStage(st.stageName, (s16)st.spawnPoint, (s8)st.roomNo, (s8)st.layer);
     if (info) {
         info->getRestart().setLastSceneInfo(0.0f, st.saveInfo.getRestart().getLastMode(), 0);

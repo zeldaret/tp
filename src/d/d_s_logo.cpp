@@ -1996,3 +1996,43 @@ scene_process_profile_definition g_profile_LOGO_SCENE = {
     /* Scene SubMtd */ &l_dScnLogo_Method,
                        0,
 };
+
+#if PLATFORM_PC
+static void remountResident(const char* i_path, bool i_aram, JKRHeap* i_heap, JKRArchive* i_old,
+                            void (*i_set)(JKRArchive*)) {
+    mDoDvdThd_mountXArchive_c* command = mDoDvdThd_mountXArchive_c::create(
+        i_path, 0, i_aram ? JKRArchive::MOUNT_ARAM : JKRArchive::MOUNT_MEM, i_heap);
+    JKRArchive* archive = command != NULL ? command->getArchive() : NULL;
+    if (archive != NULL) {
+        i_set(archive);
+        if (i_old != NULL && i_old != archive) {
+            JKRUnmountArchive(i_old);
+        }
+    }
+    if (command != NULL) {
+        command->destroy();
+    }
+}
+
+void dScnLogo_pcReloadResidentArchives() {
+    JKRHeap* j2d = mDoExt_getJ2dHeap();
+
+    dComIfG_deleteObjectResMain("Always");
+    dComIfG_setObjectRes("Always", (u8)0, NULL);
+    dComIfG_deleteObjectResMain("Alink");
+    dComIfG_setObjectRes("Alink", (u8)0, NULL);
+
+    remountResident("/res/Object/AlAnm.arc", true, NULL, dComIfGp_getAnmArchive(), dComIfGp_setAnmArchive);
+    remountResident(FMAP_RES_PATH, true, j2d, dComIfGp_getFmapResArchive(), dComIfGp_setFmapResArchive);
+    remountResident(DMAP_RES_PATH, true, j2d, dComIfGp_getDmapResArchive(), dComIfGp_setDmapResArchive);
+    remountResident(COLLECT_RES_PATH, true, j2d, dComIfGp_getCollectResArchive(), dComIfGp_setCollectResArchive);
+    remountResident("/res/Layout/itemicon.arc", true, j2d, dComIfGp_getItemIconArchive(), dComIfGp_setItemIconArchive);
+    remountResident(RING_RES_PATH, true, j2d, dComIfGp_getRingResArchive(), dComIfGp_setRingResArchive);
+    remountResident("/res/Layout/playerName.arc", true, j2d, dComIfGp_getNameResArchive(), dComIfGp_setNameResArchive);
+    remountResident(ITEM_INF_RES_PATH, true, j2d, dComIfGp_getDemoMsgArchive(), dComIfGp_setDemoMsgArchive);
+    remountResident(BUTTON_RES_PATH, true, j2d, dComIfGp_getMeterButtonArchive(), dComIfGp_setMeterButtonArchive);
+    remountResident(ICON_RES_PATH, true, j2d, dComIfGp_getCardIconResArchive(), dComIfGp_setCardIconResArchive);
+    remountResident(MSG_COM_PATH, true, j2d, dComIfGp_getMsgCommonArchive(), dComIfGp_setMsgCommonArchive);
+    remountResident(MAIN2D_PATH, false, NULL, dComIfGp_getMain2DArchive(), dComIfGp_setMain2DArchive);
+}
+#endif

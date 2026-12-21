@@ -2018,6 +2018,20 @@ BOOL Z2SceneMgr::checkFirstWaves() {
     return false;
 }
 
+#if PLATFORM_PC
+void Z2SceneMgr::reloadSceneWaves() {
+    loadedSeWave_1 = 0;
+    loadedSeWave_2 = 0;
+    loadedBgmWave_1 = 0;
+    loadedBgmWave_2 = 0;
+    loadedDemoWave = 0;
+    loadStaticWaves();
+    _load1stWaveInner_1();
+    _load1stWaveInner_2();
+    load2ndDynamicWave();
+}
+#endif
+
 bool Z2SceneMgr::eraseSeWave(u32 wave) {
     JAUSectionHeap* sectionHeap = JASGlobalInstance<JAUSectionHeap>::getInstance();
     JUT_ASSERT(2976, sectionHeap);

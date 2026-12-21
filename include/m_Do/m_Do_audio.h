@@ -319,4 +319,8 @@ inline int mDoAud_monsSeStart(u32 i_soundId, const Vec* i_pos, u32 i_actorId, u3
                                     0);
 }
 
+#if PLATFORM_PC
+void mDoAud_requestSoundReload();
+#endif
+
 #endif /* M_DO_M_DO_AUDIO_H */

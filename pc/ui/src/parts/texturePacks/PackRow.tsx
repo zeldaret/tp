@@ -98,7 +98,7 @@ export function PackRow({
               {pack.name}
             </text>
             <text className={`packRowSub${clipClass}`} style={{ fontSize: small, marginTop: px(5), ...textStyle }}>
-              {`texturepacks/${pack.id}`}
+              {pack.path}
             </text>
           </box>
           <box style={{ width: actionsWidth, height: toggleHeight }} />

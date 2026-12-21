@@ -459,12 +459,20 @@ int dEvent_manager_c::orderStartDemo() {
         JUT_ASSERT(679, evId != (-1));
 
         success = fopAcM_orderMapToolAutoNextEvent(var_r26, eventInfoIdx, evId, 0xFFFF, 1, 5);
-    } else if (dComIfGp_getStartStagePoint() == -2 || dComIfGp_getStartStagePoint() == -3) {
+    } else if ((dComIfGp_getStartStagePoint() == -2 || dComIfGp_getStartStagePoint() == -3)
+#if PLATFORM_PC
+               && !dComIfGp_isSuppressWorldChangeOut()
+#endif
+    ) {
         evId = getEventIdx( daPy_py_c::checkNowWolf() ? "WOLF_WORLD_CHANGE_OUT" : "WORLD_CHANGE_OUT", 0xFF, -1);
         OS_REPORT("event manager: event ID %d (WORLD_CHANGE_OUT) order for [%d]\n", evId, mException.mEventInfoIdx);
 
         success = fopAcM_orderOtherEventId(var_r26, evId, 0xFF, 0xFFFF, 5, 1);
     }
+
+#if PLATFORM_PC
+    dComIfGp_setSuppressWorldChangeOut(false);
+#endif
 
     if (success == FALSE) {
         evId = getEventIdx("DEFAULT_START", 0xFF, -1);
