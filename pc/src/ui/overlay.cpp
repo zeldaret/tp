@@ -58,6 +58,12 @@ namespace cr::ui {
             return event.dump();
         }
 
+        creact_event pointerLeaveEvent() {
+            creact_event event{};
+            event.type = CREACT_EVENT_POINTER_LEAVE;
+            return event;
+        }
+
         const char *menuButtonReleaseEvent(int button) {
             return button == CREACT_GAMEPAD_BUTTON_NORTH ? R"({"type":"input/extra-release"})" : nullptr;
         }
@@ -181,6 +187,52 @@ namespace cr::ui {
                 default:
                     return false;
             }
+        }
+
+        bool isButtonPress(const SDL_Event *ev) {
+            return ev->type == SDL_EVENT_KEY_DOWN || ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+        }
+
+        bool isMouseInput(const SDL_Event *ev) {
+            switch (ev->type) {
+                case SDL_EVENT_MOUSE_MOTION:
+                    return ev->motion.xrel != 0.0f || ev->motion.yrel != 0.0f;
+                case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                case SDL_EVENT_MOUSE_WHEEL:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        std::array<bool, SDL_GAMEPAD_AXIS_COUNT> sAxisHeld{};
+
+        bool isAxisPress(const SDL_GamepadAxisEvent &axis) {
+            const bool held = std::abs(static_cast<int>(axis.value)) > SDL_JOYSTICK_AXIS_MAX / 2;
+            const bool wasHeld = std::exchange(sAxisHeld[axis.axis], held);
+            return held && !wasHeld;
+        }
+
+        bool isControllerInput(const SDL_Event *ev) {
+            if (ev->type == SDL_EVENT_GAMEPAD_AXIS_MOTION)
+                return isAxisPress(ev->gaxis);
+            return ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+        }
+
+        void updateMouseCursor(const SDL_Event *ev) {
+            if (isMouseInput(ev))
+                SDL_ShowCursor();
+            else if (isControllerInput(ev))
+                SDL_HideCursor();
+        }
+
+        creact_event pointerMoveEvent(const creact_scroll_event &scroll) {
+            creact_event event{};
+            event.type = CREACT_EVENT_POINTER_MOVE;
+            event.data.pointer.x = scroll.x;
+            event.data.pointer.y = scroll.y;
+            event.data.pointer.button = CREACT_POINTER_BUTTON_NONE;
+            return event;
         }
 
         bool isTouchEvent(const SDL_Event *ev) {
@@ -570,8 +622,11 @@ namespace cr::ui {
             return;
 
         const std::lock_guard<std::mutex> lock(hostMutex_);
-        for (const creact_event &navigation: events)
+        for (const creact_event &navigation: events) {
+            if (navigation.type == CREACT_EVENT_GAMEPAD_BUTTON_DOWN)
+                host_->handleEvent(pointerLeaveEvent());
             host_->handleEvent(navigation);
+        }
     }
 
 #ifdef __SWITCH__
@@ -595,12 +650,19 @@ namespace cr::ui {
         if (!ev)
             return;
 
+        updateMouseCursor(ev);
+
         if (isScreenshotEvent(ev)) {
             screenshots::capture();
             return;
         }
 
         const bool accepted = acceptInput(menuInputFromSdl(ev, config_.toggleKey));
+        if (host_ && visible_ && isButtonPress(ev)) {
+            const std::lock_guard<std::mutex> lock(hostMutex_);
+            host_->handleEvent(pointerLeaveEvent());
+        }
+
         const bool hudTouch = host_ && isTouchEvent(ev) && freecamHudShown();
         const bool stickMoved = ev->type == SDL_EVENT_GAMEPAD_AXIS_MOTION;
         if (!accepted && !hudTouch && !stickMoved)
@@ -622,6 +684,8 @@ namespace cr::ui {
             touchScroll_.deliver(*host_, translated, metrics_.windowDensity, touchDragThreshold());
             return;
         }
+        if (translated.type == CREACT_EVENT_SCROLL)
+            host_->handleEvent(pointerMoveEvent(translated.data.scroll));
         host_->handleEvent(translated);
     }
 #endif

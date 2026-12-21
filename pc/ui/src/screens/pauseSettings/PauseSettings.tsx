@@ -35,7 +35,7 @@ export function PauseSettings() {
     }
 
     sound.click();
-    router.replace(ERoute.Pause);
+    focus.confirm.leave(() => router.replace(ERoute.Pause));
   });
 
   return (
@@ -43,7 +43,7 @@ export function PauseSettings() {
       <SettingsPeek layout={layout} settings={settings} focus={focus}>
         <box className={ui.formFactor === EFormFactor.Phone ? "pauseSettingsShade pauseSettingsShadePhone" : "pauseSettingsShade"} />
         <PageFrame title="Settings" hint={settingHint(focus.focusedItem)} legend={legend}>
-          <SettingsBrowser layout={layout} settings={settings} focus={focus} />
+          <SettingsBrowser layout={layout} focus={focus} />
         </PageFrame>
       </SettingsPeek>
       {pending && <SettingConfirm label={pending.item.label} onKeep={focus.confirm.keep} onRevert={focus.confirm.revert} />}

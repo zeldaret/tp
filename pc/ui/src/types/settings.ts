@@ -153,14 +153,23 @@ export type TSettingPeek = {
   hide: () => void;
 };
 
+export type TChosenSetting = {
+  item: TValueItem;
+  value: TSettingValue;
+  previous: TSettingValue;
+};
+
 export type TPendingSetting = {
   item: TValueItem;
   previous: TSettingValue;
+  onSettled?: () => void;
 };
 
 export type TSettingConfirm = {
   pending: TPendingSetting | null;
-  track: (item: TValueItem, previous: TSettingValue | undefined) => void;
+  shownValues: TSettingValues;
+  choose: (item: TValueItem, value: TSettingValue) => void;
+  leave: (onLeave: () => void) => void;
   keep: () => void;
   revert: () => void;
 };

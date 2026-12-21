@@ -5,7 +5,7 @@ import type { TSettingPeek, TValueItem } from "@/types/settings";
 
 const peekHoldMS = 1500;
 
-export function useSettingPeek(focusedItem: TValueItem | undefined, held: boolean): TSettingPeek {
+export function useSettingPeek(focusedItem: TValueItem | undefined): TSettingPeek {
   const anchorRef = useRef<CrNodeHandle | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -23,12 +23,12 @@ export function useSettingPeek(focusedItem: TValueItem | undefined, held: boolea
   }, [focusedId, peekId]);
 
   useEffect(() => {
-    if (peekId === null || dragging || held) return;
+    if (peekId === null || dragging) return;
 
     const hide = setTimeout(() => setPeekId(null), peekHoldMS);
 
     return () => clearTimeout(hide);
-  }, [peekId, dragging, held, changeCount]);
+  }, [peekId, dragging, changeCount]);
 
   const anchor = (handle: CrNodeHandle | null): void => {
     anchorRef.current = handle;

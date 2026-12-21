@@ -13,13 +13,14 @@ export interface ISettingsPeekProps {
 
 export function SettingsPeek({ layout, settings, focus, children }: ISettingsPeekProps) {
   const { px } = useUiScale();
-  const { peek } = focus;
+  const { peek, confirm } = focus;
   const { item, rect } = peek;
   const bleed = px(12);
+  const hidden = item !== undefined || confirm.pending?.item.preview === true;
 
   return (
     <>
-      <box className={item ? "settingsPeek settingsPeekHidden" : "settingsPeek"}>{children}</box>
+      <box className={hidden ? "settingsPeek settingsPeekHidden" : "settingsPeek"}>{children}</box>
       {item && <box className="settingsPeekCatch" onClick={peek.hide} />}
       {item && rect && (
         <box className="settingsPeekRow" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}>
