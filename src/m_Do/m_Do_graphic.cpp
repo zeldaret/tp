@@ -1073,6 +1073,22 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
     }
 }
 
+#if PLATFORM_PC
+static void drawTrimmingBar(s32 top, s32 bottom) {
+    if (bottom <= top) {
+        return;
+    }
+
+    GXSetScissor(0, top, FB_WIDTH, bottom - top);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(0, 0, -5);
+    GXPosition3s16(FB_WIDTH, 0, -5);
+    GXPosition3s16(FB_WIDTH, FB_HEIGHT, -5);
+    GXPosition3s16(0, FB_HEIGHT, -5);
+    GXEnd();
+}
+#endif
+
 static void trimming(view_class* param_0, view_port_class* param_1) {
     UNUSED(param_0);
 
@@ -1110,8 +1126,9 @@ static void trimming(view_class* param_0, view_port_class* param_1) {
         GXSetCurrentMtx(0);
 #ifdef PLATFORM_PC
         GXSetViewport(0.0f, 0.0f, FB_WIDTH, FB_HEIGHT, 0.0f, 1.0f);
-        GXSetScissor(0, 0, FB_WIDTH, FB_HEIGHT);
-#endif
+        drawTrimmingBar(0, sc_top);
+        drawTrimmingBar(sc_bottom, FB_HEIGHT);
+#else
         GXBegin(GX_QUADS, GX_VTXFMT0, 8);
         GXPosition3s16(0, 0, -5);
         GXPosition3s16(FB_WIDTH, 0, -5);
@@ -1122,6 +1139,7 @@ static void trimming(view_class* param_0, view_port_class* param_1) {
         GXPosition3s16(FB_WIDTH, FB_HEIGHT, -5);
         GXPosition3s16(0, FB_HEIGHT, -5);
         GXEnd();
+#endif
     }
     GXSetScissor(param_1->scissor.x_orig, param_1->scissor.y_orig, param_1->scissor.width,
                  param_1->scissor.height);
