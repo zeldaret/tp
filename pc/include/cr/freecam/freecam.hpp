@@ -25,6 +25,7 @@ namespace cr::freecam {
 
     bool hidesHud();
     bool freezesActor(const fopAc_ac_c *actor);
+    bool freezesWorld();
     bool drivesPlayerControls();
     short viewAngleY();
 }

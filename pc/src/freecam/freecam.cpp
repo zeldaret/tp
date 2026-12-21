@@ -220,8 +220,12 @@ namespace cr::freecam {
         return requested;
     }
 
-    bool freezesActor(const fopAc_ac_c *) {
+    bool freezesWorld() {
         return sState.active && Config::freecam.freeze_world.value;
+    }
+
+    bool freezesActor(const fopAc_ac_c *) {
+        return freezesWorld();
     }
 
     bool drivesPlayerControls() {

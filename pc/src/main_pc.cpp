@@ -235,7 +235,8 @@ namespace {
             cr::mod::tickIdle(dtSeconds);
 
             const bool running = gameRunning();
-            cr::vdt::setPaused(running && pauseMenuOpen());
+            const bool worldFrozen = cr::freecam::freezesWorld();
+            cr::vdt::setPaused(running && (pauseMenuOpen() || worldFrozen));
 #if RAINFALL_DEV_MODE && defined(RAINFALL_HAS_IMGUI)
             cr::dev::framecontrol::pollHotkey();
 #endif
@@ -248,7 +249,7 @@ namespace {
                 rainfall::renderer::setVSync(Config::display.vsync.value);
                 gameInitialized = true;
             }
-            holdGameClock(!running || pauseMenuOpen());
+            holdGameClock(!running || pauseMenuOpen() || worldFrozen);
 
             if (!running) {
                 continue;
