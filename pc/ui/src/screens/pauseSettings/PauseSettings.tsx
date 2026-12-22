@@ -1,3 +1,4 @@
+import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { ERoute } from "@/types/router";
@@ -42,7 +43,7 @@ export function PauseSettings() {
   return (
     <OverlayLayout clear>
       <SettingsPeek layout={layout} settings={settings} focus={focus}>
-        <box className="pauseSettingsShade" />
+        <box className={ui.formFactor === EFormFactor.Phone ? "pauseSettingsShade pauseSettingsShadePhone" : "pauseSettingsShade"} />
         <PageFrame title={focus.controls?.label ?? "Settings"} hint={focus.controls ? undefined : settingHint(focus.focusedItem)} legend={legend}>
           {focus.controls ? (
             <ControlsScreen controls={focus.controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
