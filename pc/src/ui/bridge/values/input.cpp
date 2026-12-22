@@ -10,6 +10,11 @@
 
 #include <rainfall/input/backend/input_backend.h>
 #include <rainfall/input/gamepad.h>
+#ifndef __SWITCH__
+#include <SDL3/SDL_gamepad.h>
+#include <SDL3/SDL_stdinc.h>
+#include <rainfall/input/input.hpp>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -23,10 +28,29 @@ namespace cr::ui::bridge {
         constexpr float kControllerToastSeconds = 2.8f;
         constexpr float kStickSteps = 100.0f;
         constexpr int kStickAxes = 4;
+        constexpr float kPadPollSeconds = 0.5f;
 
         const char *bindingName(int action, int slot) {
             const char *name = InputConfig::getBindingDisplayName(Config::input.bindings[action][slot]);
             return name ? name : "";
+        }
+
+        Json padList() {
+            Json devices = Json::array();
+            Json slots = Json::array();
+#ifndef __SWITCH__
+            int count = 0;
+            SDL_JoystickID *ids = SDL_GetGamepads(&count);
+            for (int i = 0; ids && i < count; ++i) {
+                const char *name = SDL_GetGamepadNameForID(ids[i]);
+                devices.push_back({{"id", ids[i]}, {"name", name ? name : "Unknown Controller"}});
+            }
+            SDL_free(ids);
+
+            for (int slot = 0; slot < rainfall::input::kMaxGamepads; ++slot)
+                slots.push_back(rainfall::input::gamepadIdForSlot(slot));
+#endif
+            return {{"devices", devices}, {"slots", slots}};
         }
 
         class InputValues final : public Module {
@@ -34,12 +58,17 @@ namespace cr::ui::bridge {
             InputValues() {
                 answer("input/bindings", &InputValues::bindings);
                 answer("input/controller", &InputValues::controller);
+                answer("input/pads", &InputValues::pads);
+                on("input/assign-pad", &InputValues::assignPad);
                 on("input/sticks-watch", &InputValues::watchSticks);
                 on("input/sticks-test", &InputValues::testSticks);
             }
 
-            void tick(float) override {
+            void tick(float dt) override {
                 emitSticks();
+                padPollSeconds_ += dt;
+                if (padPollSeconds_ >= kPadPollSeconds)
+                    emitPads();
 #if PLATFORM_ANDROID
                 std::vector<std::string> pads;
                 for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
@@ -73,6 +102,32 @@ namespace cr::ui::bridge {
         private:
             void testSticks(const Json &message) {
                 testingSticks_ = message.value("active", false);
+            }
+
+            static Json pads(const Json &) {
+                return padList();
+            }
+
+            void assignPad(const Json &message) {
+#ifndef __SWITCH__
+                const std::uint32_t id = message.value("id", 0u);
+                if (id == 0)
+                    return;
+                rainfall::input::assignGamepadToSlot(id, message.value("slot", -1));
+                emitPads();
+#else
+                (void)message;
+#endif
+            }
+
+            void emitPads() {
+                padPollSeconds_ = 0.0f;
+                Json list = padList();
+                if (list == sentPads_)
+                    return;
+                sentPads_ = list;
+                list["type"] = "input/pads-changed";
+                emit(list);
             }
 
             void watchSticks(const Json &message) {
@@ -122,6 +177,8 @@ namespace cr::ui::bridge {
                 return {{"connected", false}, {"name", ""}};
             }
 
+            float padPollSeconds_ = 0.0f;
+            Json sentPads_;
             bool watchingSticks_ = false;
             bool testingSticks_ = false;
             std::optional<std::array<float, kStickAxes>> sentSticks_;

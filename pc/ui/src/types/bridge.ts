@@ -20,6 +20,11 @@ export type TSticks = {
   ry: number;
 };
 
+export type TPads = {
+  devices: readonly { id: number; name: string }[];
+  slots: readonly number[];
+};
+
 export enum EDispatchType {
   AudioPlay = "audio/play",
   AudioStop = "audio/stop",
@@ -55,6 +60,7 @@ export enum EDispatchType {
   SetupFinish = "setup/finish",
   PlayStyleChoose = "playstyle/choose",
   SettingSet = "setting/set",
+  InputAssignPad = "input/assign-pad",
   InputSticksWatch = "input/sticks-watch",
   InputSticksTest = "input/sticks-test",
   SettingRebind = "setting/rebind",
@@ -146,6 +152,7 @@ export enum EBridgeEvent {
   MenuOpen = "menu/open",
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
+  InputPadsChanged = "input/pads-changed",
   InputSticks = "input/sticks",
   SettingRebindResult = "setting/rebind-result",
   TexturePacksChanged = "texturepacks/changed",
@@ -168,6 +175,7 @@ export enum EBridgeQuery {
   ModBrowserState = "modbrowser/state",
   ScreenshotsList = "screenshots/list",
   InputController = "input/controller",
+  InputPads = "input/pads",
   BootState = "boot/state",
   SetupState = "setup/state",
   GamePlayTime = "game/playtime",
@@ -225,6 +233,7 @@ export type TCommand =
   | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }
   | { type: EDispatchType.SettingRebind; action: number; slot: number; source: "keyboard" | "gamepad" }
   | { type: EDispatchType.SettingRebindCancel }
+  | { type: EDispatchType.InputAssignPad; slot: number; id: number }
   | { type: EDispatchType.InputSticksWatch; active: boolean }
   | { type: EDispatchType.InputSticksTest; active: boolean }
   | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
@@ -263,6 +272,7 @@ export type TEvent =
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.InputSticks } & TSticks)
+  | ({ type: EBridgeEvent.InputPadsChanged } & TPads)
   | { type: EBridgeEvent.SettingRebindResult; status: string; action: number; slot: number; displayName?: string }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.UpdaterChanged; state: TUpdateState }
@@ -297,6 +307,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
   [EBridgeQuery.GamePlayTime]: { req: void; res: TPlayTime | null };
+  [EBridgeQuery.InputPads]: { req: void; res: TPads };
   [EBridgeQuery.SettingsSchema]: { req: void; res: TSchemaCategory[] };
   [EBridgeQuery.SettingsValues]: { req: void; res: TSettingValues };
   [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
