@@ -28,6 +28,7 @@ export enum EGlyphKind {
   Cross = "cross",
   Circle = "circle",
   Triangle = "triangle",
+  Square = "square",
 }
 
 export type TPromptKey = EMenuKey.Confirm | EMenuKey.Back | EMenuKey.Prev | EMenuKey.Next | EMenuKey.Extra;

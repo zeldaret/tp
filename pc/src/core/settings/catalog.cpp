@@ -229,10 +229,10 @@ const std::vector<MenuItem>& rootItems() {
                     .note = kRestartNote,
                     .type = OptionType::Cycle,
 #if HAS_OPENGL_BACKEND
-                    .choices = {"Automatic", "SDL3 GPU", "OpenGL"},
+                    .choices = {"Automatic", "Vulkan", "OpenGL"},
                     .rawValues = {0, 1, 2},
 #else
-                    .choices = {"Automatic", "SDL3 GPU"},
+                    .choices = {"Automatic", "Vulkan"},
                     .rawValues = {0, 1},
 #endif
                     .valuePtr = &Config::display.backend.value}},

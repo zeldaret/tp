@@ -22,6 +22,8 @@ export enum ESettingKind {
   Toggle = "toggle",
   Slider = "slider",
   Select = "select",
+  Rebind = "rebind",
+  Controls = "controls",
 }
 
 export enum ESliderUnit {
@@ -75,9 +77,43 @@ export type TSelectItem = {
   confirm?: boolean;
 };
 
-export type TValueItem = TToggleItem | TSliderItem | TSelectItem;
+export type TRebindItem = {
+  kind: ESettingKind.Rebind;
+  id: string;
+  label: string;
+  description: string;
+  action: number;
+  slot: number;
+  source: "keyboard" | "gamepad";
+};
+
+export type TControlsItem = {
+  kind: ESettingKind.Controls;
+  id: string;
+  label: string;
+  description: string;
+  source: "keyboard" | "gamepad";
+  items: readonly TRebindItem[];
+  deadzones: readonly TSliderItem[];
+  note?: string;
+  preview?: boolean;
+  confirm?: boolean;
+};
+
+export type TValueItem = TToggleItem | TSliderItem | TSelectItem | TControlsItem;
+
+export type TRebind = {
+  waitingId: string | null;
+  start: (item: TRebindItem) => void;
+};
 
 export type TSettingItem = THeaderItem | TValueItem;
+
+export type TSchemaCategory = {
+  label: string;
+  description: string;
+  items: readonly (TSettingItem | TRebindItem)[];
+};
 
 export type TSettingsCategory = {
   label: string;
@@ -141,6 +177,8 @@ export type TSettingsFocus = {
   confirm: TSettingConfirm;
   change: (item: TValueItem, value: TSettingValue) => void;
   handleKey: (key: EMenuKey) => void;
+  controls: TControlsItem | null;
+  closeControls: () => void;
 };
 
 export type TSettingPeek = {

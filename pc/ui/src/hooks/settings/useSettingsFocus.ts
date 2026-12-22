@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { EMenuKey } from "@/types/input";
 import { ESettingKind, ESettingsZone } from "@/types/settings";
-import type { TSettings, TSettingsFocus, TSettingValue, TValueItem } from "@/types/settings";
+import type { TControlsItem, TSettings, TSettingsFocus, TSettingValue, TValueItem } from "@/types/settings";
 import { useUiSound } from "@/hooks";
 import { nextRow } from "@/utils/settings/nextRow";
 import { stepSetting } from "@/utils/settings/stepSetting";
@@ -24,6 +24,7 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
   const focusedItem = zone === ESettingsZone.Rows && rowItem && rowItem.kind !== ESettingKind.Header ? rowItem : undefined;
   const confirm = useSettingConfirm(settings, focusedItem);
   const peek = useSettingPeek(focusedItem);
+  const [controls, setControls] = useState<TControlsItem | null>(null);
 
   const switchCategory = (index: number): void => {
     if (categories.length < 2) return;
@@ -68,6 +69,11 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
 
   const change = (item: TValueItem, value: TSettingValue): void => {
     if (!peek.dragging) sound.click();
+    if (item.kind === ESettingKind.Controls) {
+      setControls(item);
+      return;
+    }
+
     if (item.confirm) {
       confirm.choose(item, value);
       return;
@@ -101,6 +107,7 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
       if (following >= 0) stepRow(following);
     } else if (key === EMenuKey.Left) stepFocused(-1);
     else if (key === EMenuKey.Right) stepFocused(1);
+    else if (key === EMenuKey.Confirm && focusedItem?.kind === ESettingKind.Controls) change(focusedItem, "");
     else if (key === EMenuKey.Confirm && focusedItem?.kind !== ESettingKind.Slider) stepFocused(1);
   };
 
@@ -113,5 +120,5 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
     else rowsKey(key);
   };
 
-  return { categories, categoryIndex, category, zone, rowIndex, followFocus, focusedItem, selectTab, hoverRow, peek, confirm, change, handleKey };
+  return { categories, categoryIndex, category, zone, rowIndex, followFocus, focusedItem, selectTab, hoverRow, peek, confirm, change, handleKey, controls, closeControls: () => setControls(null) };
 }

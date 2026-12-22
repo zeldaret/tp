@@ -144,3 +144,19 @@ export type TMapCutscenesLayout = {
   search: TBox;
   list: TBox;
 };
+
+export enum EMapZone {
+  Primary = 0,
+  Rooms = 1,
+  Footer = 2,
+}
+
+export type TMapFocus = {
+  zone: EMapZone;
+  footer: number;
+};
+
+export type TMapNavigation = {
+  focus: TMapFocus;
+  point: (zone: EMapZone, footer?: number) => void;
+};

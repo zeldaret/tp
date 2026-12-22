@@ -56,6 +56,14 @@ namespace cr::ui::bridge {
         return false;
     }
 
+    bool Router::holdsSticks() const {
+        for (const auto &module: modules_) {
+            if (module->holdsSticks())
+                return true;
+        }
+        return false;
+    }
+
     void Router::cancelCapture() {
         for (const auto &module: modules_)
             module->cancelCapture();

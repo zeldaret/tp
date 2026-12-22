@@ -50,3 +50,10 @@
   color: #8c826e;
   white-space: nowrap;
 }
+
+.mapRowFocus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid rgba(232, 193, 90, 0.75);
+}
