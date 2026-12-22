@@ -16,6 +16,7 @@ import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
 import { SettingsDetail } from "@/parts/settings/SettingsDetail";
 import { SettingsPeek } from "@/parts/settings/SettingsPeek";
 import { settingHint } from "@/utils/settings/settingHint";
+import { withoutFreecam } from "@/utils/settings/freecamSettings";
 
 const legend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Change" },
@@ -26,7 +27,7 @@ export function Settings() {
   const router = useRouter();
   const sound = useUiSound();
   const ui = useUiScale();
-  const settings = useSettings();
+  const settings = withoutFreecam(useSettings());
   const focus = useSettingsFocus(settings);
   const { category, focusedItem, controls } = focus;
   const layout = menuSettingsLayout(ui);

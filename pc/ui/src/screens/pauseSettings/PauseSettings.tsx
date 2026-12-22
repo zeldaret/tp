@@ -13,6 +13,7 @@ import { SettingConfirm } from "@/parts/settings/SettingConfirm";
 import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
 import { SettingsPeek } from "@/parts/settings/SettingsPeek";
 import { settingHint } from "@/utils/settings/settingHint";
+import { withoutFreecam } from "@/utils/settings/freecamSettings";
 import "./pauseSettings.css";
 
 const legend: readonly TLegendEntry[] = [
@@ -25,7 +26,7 @@ export function PauseSettings() {
   const sound = useUiSound();
   const ui = useUiScale();
   const layout = pauseSettingsLayout(ui);
-  const settings = useSettings();
+  const settings = withoutFreecam(useSettings());
   const focus = useSettingsFocus(settings);
   const { pending } = focus.confirm;
 

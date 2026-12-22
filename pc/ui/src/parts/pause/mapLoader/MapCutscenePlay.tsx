@@ -1,13 +1,15 @@
-import type { TMapLoaderLayout } from "@/types/mapLoader";
+import { EMapZone } from "@/types/mapLoader";
+import type { TMapLoaderLayout, TMapNavigation } from "@/types/mapLoader";
 import { FrameButton } from "@/components/buttons/FrameButton";
 import { useMapLoader } from "@/hooks/mapLoader/useMapLoader";
 import "./mapFooter.css";
 
 export interface IMapCutscenePlayProps {
   layout: TMapLoaderLayout;
+  navigation: TMapNavigation;
 }
 
-export function MapCutscenePlay({ layout }: IMapCutscenePlayProps) {
+export function MapCutscenePlay({ layout, navigation }: IMapCutscenePlayProps) {
   const { cutscenes } = useMapLoader();
 
   return (
@@ -22,7 +24,7 @@ export function MapCutscenePlay({ layout }: IMapCutscenePlayProps) {
         height={layout.buttonHeight}
         font={layout.font}
         label="Play"
-        selected={false}
+        selected={navigation.focus.zone === EMapZone.Footer}
         disabled={!cutscenes.selected}
         onPress={cutscenes.play}
       />
