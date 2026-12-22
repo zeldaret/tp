@@ -1,4 +1,6 @@
+import type { CrNodeHandle } from "creact";
 import { useUiScale, useUiSound } from "@/hooks";
+import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
 import "./mapRow.css";
 
 export interface IMapRowProps {
@@ -10,17 +12,21 @@ export interface IMapRowProps {
   detail: string;
   selected: boolean;
   danger?: boolean;
+  focused: boolean;
+  view: CrNodeHandle | null;
   onPress: () => void;
 }
 
-export function MapRow({ width, height, font, detailFont, label, detail, selected, danger = false, onPress }: IMapRowProps) {
+export function MapRow({ width, height, font, detailFont, label, detail, selected, danger = false, focused, view, onPress }: IMapRowProps) {
   const { px } = useUiScale();
   const sound = useUiSound();
+  const scrollRef = useScrollIntoView(selected, view);
   const labelClass = danger ? "mapRowLabel mapRowLabelDanger" : selected ? "mapRowLabel mapRowLabelOn" : "mapRowLabel";
 
   return (
     <box
       className="mapRow"
+      ref={scrollRef}
       style={{ width, height, paddingLeft: px(14), paddingRight: px(14) }}
       onClick={() => {
         sound.click();
@@ -29,6 +35,7 @@ export function MapRow({ width, height, font, detailFont, label, detail, selecte
     >
       {selected && <box className="mapRowGlow" style={{ width, height, borderRadius: px(6) }} />}
       {selected && <box className="mapRowLine" style={{ top: height - 1, width }} />}
+      {focused && <box className="mapRowFocus" style={{ width, height, borderRadius: px(6) }} />}
       <text className={labelClass} style={{ fontSize: font }}>
         {label}
       </text>
