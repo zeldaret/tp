@@ -25,7 +25,7 @@
 
 namespace cr::ui::bridge {
     namespace {
-        constexpr float kControllerToastSeconds = 2.8f;
+        constexpr float kControllerToastSeconds = 3.6f;
         constexpr float kStickSteps = 100.0f;
         constexpr int kStickAxes = 4;
         constexpr float kPadPollSeconds = 0.5f;
@@ -67,28 +67,10 @@ namespace cr::ui::bridge {
             void tick(float dt) override {
                 emitSticks();
                 padPollSeconds_ += dt;
-                if (padPollSeconds_ >= kPadPollSeconds)
+                if (padPollSeconds_ >= kPadPollSeconds) {
                     emitPads();
-#if PLATFORM_ANDROID
-                std::vector<std::string> pads;
-                for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
-                    if (cr::input::touch::android::IsPhysicalGamepad(device)) {
-                        pads.emplace_back(rainfall::input::gamepadGetName(device));
-                    }
+                    emitPadChanges();
                 }
-
-                std::vector<std::string> known = knownPads_;
-                for (const std::string &name : pads) {
-                    const auto match = std::find(known.begin(), known.end(), name);
-                    if (match != known.end()) {
-                        known.erase(match);
-                        continue;
-                    }
-                    overlay().holdOpen(kControllerToastSeconds);
-                    emit({{"type", "input/controller-connected"}, {"name", name}});
-                }
-                knownPads_ = std::move(pads);
-#endif
             }
 
             bool holdsSticks() const override {
@@ -128,6 +110,51 @@ namespace cr::ui::bridge {
                 sentPads_ = list;
                 list["type"] = "input/pads-changed";
                 emit(list);
+            }
+
+            static std::vector<std::string> connectedPads() {
+                std::vector<std::string> pads;
+                for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
+#if PLATFORM_ANDROID
+                    if (!cr::input::touch::android::IsPhysicalGamepad(device))
+                        continue;
+#else
+                    if (!rainfall::input::gamepadIsConnected(device))
+                        continue;
+#endif
+                    const char *name = rainfall::input::gamepadGetName(device);
+                    pads.emplace_back(name ? name : "");
+                }
+                return pads;
+            }
+
+            void emitPadChange(const char *type, const std::string &name, const std::vector<std::string> &pads) {
+                overlay().holdOpen(kControllerToastSeconds);
+                emit({{"type", type}, {"name", name}, {"current", pads.empty() ? std::string() : pads.front()}});
+            }
+
+            void emitPadChanges() {
+                std::vector<std::string> pads = connectedPads();
+                if (!knownPads_) {
+                    knownPads_ = std::move(pads);
+                    return;
+                }
+
+                std::vector<std::string> removed = *knownPads_;
+                std::vector<std::string> added;
+                for (const std::string &name: pads) {
+                    const auto match = std::find(removed.begin(), removed.end(), name);
+                    if (match != removed.end())
+                        removed.erase(match);
+                    else
+                        added.push_back(name);
+                }
+
+                for (const std::string &name: removed)
+                    emitPadChange("input/controller-disconnected", name, pads);
+                for (const std::string &name: added)
+                    emitPadChange("input/controller-connected", name, pads);
+                knownPads_ = std::move(pads);
             }
 
             void watchSticks(const Json &message) {
@@ -182,9 +209,7 @@ namespace cr::ui::bridge {
             bool watchingSticks_ = false;
             bool testingSticks_ = false;
             std::optional<std::array<float, kStickAxes>> sentSticks_;
-#if PLATFORM_ANDROID
-            std::vector<std::string> knownPads_;
-#endif
+            std::optional<std::vector<std::string>> knownPads_;
         };
 
         CR_BRIDGE_MODULE(InputValues)
