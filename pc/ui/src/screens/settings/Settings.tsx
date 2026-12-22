@@ -53,7 +53,7 @@ export function Settings() {
             <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
           )}
           {controls ? (
-            <ControlsScreen controls={controls} values={settings.values} onClose={focus.closeControls} />
+            <ControlsScreen controls={controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
           ) : (
             <SettingsBrowser layout={layout.browser} focus={focus} />
           )}

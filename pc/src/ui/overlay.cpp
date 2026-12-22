@@ -658,6 +658,11 @@ namespace cr::ui {
     void Overlay::processEvent(void *) {
         for (const creact_event &event: pollGamepadEvents()) {
             const bool accepted = acceptInput(menuInputFromGamepad(event));
+            if (event.type == CREACT_EVENT_GAMEPAD_AXIS && router_ && router_->holdsSticks()) {
+                if (StickNavigation::handles(event))
+                    navigateWithStick(event, false);
+                continue;
+            }
             if (StickNavigation::handles(event)) {
                 navigateWithStick(event, accepted);
                 continue;
@@ -696,6 +701,12 @@ namespace cr::ui {
         creact_event translated;
         if (!creact_event_from_sdl(ev, metrics_.windowDensity, &translated))
             return;
+
+        if (translated.type == CREACT_EVENT_GAMEPAD_AXIS && router_ && router_->holdsSticks()) {
+            if (StickNavigation::handles(translated))
+                navigateWithStick(translated, false);
+            return;
+        }
 
         if (StickNavigation::handles(translated)) {
             navigateWithStick(translated, accepted);

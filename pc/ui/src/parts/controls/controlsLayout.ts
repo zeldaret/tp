@@ -4,7 +4,9 @@ export const chip = { width: 390, height: 56, gap: 8, top: 0, leftX: 0, rightX: 
 
 export const bottomRow = { top: 684, width: 385, gap: 20, left: 405 };
 
-export const gamepadArt = { left: 420, top: 0, width: 760 };
+export const gamepadArt = { left: 520, top: 34, width: 560 };
+
+export const deadzone = { top: 540, left: 400, width: 395, gap: 14, height: 132, gate: 112, pad: 12 };
 
 export const keyboardArt = { left: 420, top: 50 };
 

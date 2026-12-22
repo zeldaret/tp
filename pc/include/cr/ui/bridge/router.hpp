@@ -33,6 +33,8 @@ namespace cr::ui::bridge {
 
         void cancelCapture();
 
+        bool holdsSticks() const;
+
         void pushEvent(const std::string &json);
 
         void onDispatch(std::string_view json) override;

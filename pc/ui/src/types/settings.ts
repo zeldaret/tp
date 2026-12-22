@@ -94,6 +94,7 @@ export type TControlsItem = {
   description: string;
   source: "keyboard" | "gamepad";
   items: readonly TRebindItem[];
+  deadzones: readonly TSliderItem[];
   note?: string;
   preview?: boolean;
   confirm?: boolean;

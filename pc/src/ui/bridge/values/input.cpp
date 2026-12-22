@@ -8,15 +8,21 @@
 #include "cr/input/touch/touch_overlay_android.hpp"
 #endif
 
+#include <rainfall/input/backend/input_backend.h>
 #include <rainfall/input/gamepad.h>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace cr::ui::bridge {
     namespace {
         constexpr float kControllerToastSeconds = 2.8f;
+        constexpr float kStickSteps = 100.0f;
+        constexpr int kStickAxes = 4;
 
         const char *bindingName(int action, int slot) {
             const char *name = InputConfig::getBindingDisplayName(Config::input.bindings[action][slot]);
@@ -28,10 +34,13 @@ namespace cr::ui::bridge {
             InputValues() {
                 answer("input/bindings", &InputValues::bindings);
                 answer("input/controller", &InputValues::controller);
+                on("input/sticks-watch", &InputValues::watchSticks);
+                on("input/sticks-test", &InputValues::testSticks);
             }
 
-#if PLATFORM_ANDROID
             void tick(float) override {
+                emitSticks();
+#if PLATFORM_ANDROID
                 std::vector<std::string> pads;
                 for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
                     if (cr::input::touch::android::IsPhysicalGamepad(device)) {
@@ -50,10 +59,46 @@ namespace cr::ui::bridge {
                     emit({{"type", "input/controller-connected"}, {"name", name}});
                 }
                 knownPads_ = std::move(pads);
-            }
 #endif
+            }
+
+            bool holdsSticks() const override {
+                return testingSticks_;
+            }
+
+            void cancelCapture() override {
+                testingSticks_ = false;
+            }
 
         private:
+            void testSticks(const Json &message) {
+                testingSticks_ = message.value("active", false);
+            }
+
+            void watchSticks(const Json &message) {
+                watchingSticks_ = message.value("active", false);
+                sentSticks_.reset();
+            }
+
+            void emitSticks() {
+                if (!watchingSticks_)
+                    return;
+
+                std::array<float, kStickAxes> axes{};
+                for (int device = 0; device < rainfall::input::kMaxGamepads; ++device) {
+                    if (!rainfall::input::gamepadIsConnected(device))
+                        continue;
+                    for (int axis = 0; axis < kStickAxes; ++axis)
+                        axes[axis] = std::round(rainfall::input::gamepadAxisValue(device, axis) * kStickSteps) / kStickSteps;
+                    break;
+                }
+
+                if (sentSticks_ == axes)
+                    return;
+                sentSticks_ = axes;
+                emit({{"type", "input/sticks"}, {"lx", axes[0]}, {"ly", axes[1]}, {"rx", axes[2]}, {"ry", axes[3]}});
+            }
+
             static Json bindings(const Json &) {
                 Json list = Json::array();
                 for (int action = 0; action < GC_ACTION_COUNT; ++action) {
@@ -77,6 +122,9 @@ namespace cr::ui::bridge {
                 return {{"connected", false}, {"name", ""}};
             }
 
+            bool watchingSticks_ = false;
+            bool testingSticks_ = false;
+            std::optional<std::array<float, kStickAxes>> sentSticks_;
 #if PLATFORM_ANDROID
             std::vector<std::string> knownPads_;
 #endif

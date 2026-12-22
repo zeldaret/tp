@@ -45,7 +45,7 @@ export function PauseSettings() {
         <box className={ui.formFactor === EFormFactor.Phone ? "pauseSettingsShade pauseSettingsShadePhone" : "pauseSettingsShade"} />
         <PageFrame title={focus.controls?.label ?? "Settings"} hint={focus.controls ? undefined : settingHint(focus.focusedItem)} legend={legend}>
           {focus.controls ? (
-            <ControlsScreen controls={focus.controls} values={settings.values} onClose={focus.closeControls} />
+            <ControlsScreen controls={focus.controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
           ) : (
             <SettingsBrowser layout={layout} focus={focus} />
           )}
