@@ -430,8 +430,8 @@ void daObjFlag3_c::initBaseMtx() {
 }
 
 void daObjFlag3_c::create_init() {
-    int* pOffset = (int*)dComIfG_getObjectRes(daSetBgObj_c::getArcName(this), "spec.dat");
-    f32 offset = (u16)*pOffset;
+    u16* pSpec = (u16*)dComIfG_getObjectRes(daSetBgObj_c::getArcName(this), "spec.dat");
+    f32 offset = pSpec[1];
     field_0x1320.set(current.pos.x, current.pos.y + offset, current.pos.z);
     fopAcM_setCullSizeBox(this, -600.0f, -offset, -600.0f, 600.0f, 400.0f, 600.0f);
     eyePos.set(mFlagCloth.getTargetPos());
