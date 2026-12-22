@@ -7,14 +7,15 @@ import { useAppBridge } from "@/bridge/useAppBridge";
 export function useControllerName(): string {
   const bridge = useAppBridge();
   const controller = useBridgeQuery(bridge, EBridgeQuery.InputController);
-  const [connected, setConnected] = useState<string | null>(null);
+  const [current, setCurrent] = useState<string | null>(null);
 
   useBridgeEvent<TEvent>((event) => {
-    if (event.type === EBridgeEvent.ControllerConnected) setConnected(event.name);
+    if (event.type === EBridgeEvent.ControllerConnected || event.type === EBridgeEvent.ControllerDisconnected) setCurrent(event.current);
   });
 
-  if (connected !== null) return connected;
+  const none = "No controller connected";
+  if (current !== null) return current || none;
   if (!controller.data) return "";
 
-  return controller.data.connected ? controller.data.name : "No controller connected";
+  return controller.data.connected ? controller.data.name : none;
 }

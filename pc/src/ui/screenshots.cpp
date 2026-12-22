@@ -12,6 +12,7 @@ CR_FILENAME_LOGGER();
 #include <cstdio>
 #include <ctime>
 #include <fstream>
+#include <mutex>
 #include <system_error>
 #include <thread>
 #include <utility>
@@ -24,6 +25,8 @@ namespace cr::ui::screenshots {
         constexpr char kListSeparator = '/';
 
         std::atomic<std::uint32_t> changes{0};
+        std::mutex savedMutex;
+        std::vector<std::string> savedFiles;
 
         std::filesystem::path toPath(std::string_view text) {
             return std::filesystem::path(std::u8string(text.begin(), text.end()));
@@ -178,6 +181,10 @@ namespace cr::ui::screenshots {
             }
 
             LOG_INFO("saved screenshot {}", file);
+            {
+                const std::lock_guard<std::mutex> lock(savedMutex);
+                savedFiles.push_back(file);
+            }
             changes.fetch_add(1);
         }
     }
@@ -274,5 +281,10 @@ namespace cr::ui::screenshots {
 
     std::uint32_t revision() {
         return changes.load();
+    }
+
+    std::vector<std::string> takeSaved() {
+        const std::lock_guard<std::mutex> lock(savedMutex);
+        return std::exchange(savedFiles, {});
     }
 }

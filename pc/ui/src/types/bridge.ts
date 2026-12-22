@@ -1,3 +1,4 @@
+import type { EToastTone } from "./toast";
 import type { CrBridge } from "creact";
 import type { TDisplayMetrics } from "./engine";
 import type { EPlayStyle } from "./firstRun";
@@ -147,6 +148,7 @@ export enum EBridgeEvent {
   ModBrowserChanged = "modbrowser/changed",
   ModBrowserInstalled = "modbrowser/installed",
   ScreenshotsChanged = "screenshots/changed",
+  ScreenshotSaved = "screenshots/saved",
   SetupChanged = "setup/changed",
   ThemesChanged = "themes/changed",
   MenuOpen = "menu/open",
@@ -161,7 +163,9 @@ export enum EBridgeEvent {
   FreecamState = "freecam/state",
   Phase = "game/phase",
   StartFailed = "game/start-failed",
+  ModToast = "modui/toast",
   ControllerConnected = "input/controller-connected",
+  ControllerDisconnected = "input/controller-disconnected",
   ModUiPopupShow = "modui/popup/show",
   ModUiPopupHide = "modui/popup/hide",
   ModUiPanelShow = "modui/panel/show",
@@ -280,7 +284,10 @@ export type TEvent =
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
   | { type: EBridgeEvent.StartFailed; message: string }
-  | { type: EBridgeEvent.ControllerConnected; name: string }
+  | { type: EBridgeEvent.ModToast; modId: string; title: string; detail: string; tone: EToastTone }
+  | { type: EBridgeEvent.ControllerConnected; name: string; current: string }
+  | { type: EBridgeEvent.ControllerDisconnected; name: string; current: string }
+  | { type: EBridgeEvent.ScreenshotSaved; file: string }
   | { type: EBridgeEvent.ModUiPopupShow; modId: string }
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
   | { type: EBridgeEvent.ModUiPanelShow; modId: string }
