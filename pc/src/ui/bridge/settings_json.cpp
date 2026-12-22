@@ -1,5 +1,7 @@
 #include "cr/ui/bridge/settings_json.hpp"
 
+#include "cr/core/config/config.hpp"
+
 #include <charconv>
 #include <cstdlib>
 #include <type_traits>
@@ -16,6 +18,15 @@ namespace cr::ui::bridge {
             return std::strtod(buffer, nullptr);
         }
     } // namespace
+
+    std::string bindingSettingId(int action, int slot) {
+        return "rebind." + std::to_string(action) + "." + std::to_string(slot);
+    }
+
+    const char *bindingName(int action, int slot) {
+        const char *name = InputConfig::getBindingDisplayName(Config::input.bindings[action][slot]);
+        return name ? name : "";
+    }
 
     Json settingToJson(const settings::Value &value) {
         return std::visit(

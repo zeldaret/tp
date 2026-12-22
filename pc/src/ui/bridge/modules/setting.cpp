@@ -13,11 +13,6 @@ namespace cr::ui::bridge {
         constexpr float kRebindGuardSeconds = 10.0f / 30.0f;
         constexpr float kRebindTimeoutSeconds = 290.0f / 30.0f;
 
-        const char *bindingName(int action, int slot) {
-            const char *name = InputConfig::getBindingDisplayName(Config::input.bindings[action][slot]);
-            return name ? name : "";
-        }
-
         std::optional<settings::Value> settingFromJson(const Json &json) {
             if (json.is_boolean())
                 return json.get<bool>();
@@ -66,6 +61,7 @@ namespace cr::ui::bridge {
                 if (input::PollBindingCapture(rebind_.keyboard, rebind_.gamepad, captured)) {
                     Config::input.applyRebind(rebind_.action, rebind_.slot, captured);
                     Config::WriteConfig();
+                    emitBindings();
                     finishRebind("captured", bindingName(rebind_.action, rebind_.slot));
                     return;
                 }
@@ -143,6 +139,18 @@ namespace cr::ui::bridge {
 
                 rebind_ = {};
                 emit(event);
+            }
+
+            void emitBindings() const {
+                for (int action = 0; action < GC_ACTION_COUNT; action++) {
+                    for (int slot = 0; slot < 2; slot++) {
+                        emit({
+                            {"type", "setting/changed"},
+                            {"id", bindingSettingId(action, slot)},
+                            {"value", bindingName(action, slot)},
+                        });
+                    }
+                }
             }
 
             void changed(const settings::Entry &entry) {

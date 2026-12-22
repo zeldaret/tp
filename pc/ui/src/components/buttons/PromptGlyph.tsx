@@ -1,7 +1,6 @@
 import type { TPromptKey } from "@/types/input";
-import { useInputMethod } from "@/hooks";
 import { ButtonGlyph } from "./ButtonGlyph";
-import { promptGlyph } from "./prompts";
+import { usePromptGlyph } from "./usePromptGlyph";
 
 export interface IPromptGlyphProps {
   action: TPromptKey;
@@ -9,7 +8,7 @@ export interface IPromptGlyphProps {
 }
 
 export function PromptGlyph({ action, size }: IPromptGlyphProps) {
-  const glyph = promptGlyph(useInputMethod(), action);
+  const glyph = usePromptGlyph(action);
 
   return <ButtonGlyph kind={glyph.kind} text={glyph.text} size={size} />;
 }

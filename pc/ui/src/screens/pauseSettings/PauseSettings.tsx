@@ -6,6 +6,7 @@ import { useMenuKeys, useSettings, useUiScale, useUiSound } from "@/hooks";
 import { useSettingsFocus } from "@/hooks/settings/useSettingsFocus";
 import { OverlayLayout } from "@/layouts/overlay/OverlayLayout";
 import { useRouter } from "@/router/routerContext";
+import { ControlsScreen } from "@/parts/controls/ControlsScreen";
 import { PageFrame } from "@/components/page/PageFrame";
 import { pauseSettingsLayout } from "@/parts/pauseSettings/pauseSettingsLayout";
 import { SettingConfirm } from "@/parts/settings/SettingConfirm";
@@ -42,8 +43,12 @@ export function PauseSettings() {
     <OverlayLayout clear>
       <SettingsPeek layout={layout} settings={settings} focus={focus}>
         <box className={ui.formFactor === EFormFactor.Phone ? "pauseSettingsShade pauseSettingsShadePhone" : "pauseSettingsShade"} />
-        <PageFrame title="Settings" hint={settingHint(focus.focusedItem)} legend={legend}>
-          <SettingsBrowser layout={layout} focus={focus} />
+        <PageFrame title={focus.controls?.label ?? "Settings"} hint={focus.controls ? undefined : settingHint(focus.focusedItem)} legend={legend}>
+          {focus.controls ? (
+            <ControlsScreen controls={focus.controls} values={settings.values} onClose={focus.closeControls} />
+          ) : (
+            <SettingsBrowser layout={layout} focus={focus} />
+          )}
         </PageFrame>
       </SettingsPeek>
       {pending && <SettingConfirm label={pending.item.label} onKeep={focus.confirm.keep} onRevert={focus.confirm.revert} />}

@@ -1,0 +1,139 @@
+.controlsCanvas {
+  position: absolute;
+  display: flex;
+}
+
+.controlsSlot,
+.controlsChip {
+  position: absolute;
+  display: flex;
+}
+
+.controlsChipRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controlsChipName {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.controlsChipValue {
+  font-family: Inter-Bold;
+  font-weight: 700;
+  color: #fbf3dc;
+  white-space: nowrap;
+}
+
+.controlsKey {
+  background-color: #55534a;
+}
+
+.controlsPartLit {
+  background-color: #e8c15a;
+}
+
+.controlsPartText {
+  font-family: Inter-Bold;
+  font-weight: 700;
+  color: #f4ecd2;
+}
+
+.controlsPartTextLit {
+  color: #26231a;
+}
+
+.controlsKeyboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.controlsKeyRow {
+  display: flex;
+  flex-direction: row;
+}
+
+.controlsKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controlsKeyUsed {
+  background-color: #7a6a3c;
+}
+
+@keyframes controlsDeviceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes controlsFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes controlsFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes controlsFromBelow {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.controlsDeviceIn {
+  animation: controlsDeviceIn 320ms ease-out 0s 1 both;
+}
+
+.controlsFromLeft {
+  animation: controlsFromLeft 260ms ease-out 0s 1 both;
+}
+
+.controlsFromRight {
+  animation: controlsFromRight 260ms ease-out 0s 1 both;
+}
+
+.controlsFromBelow {
+  animation: controlsFromBelow 260ms ease-out 0s 1 both;
+}
+
+.controlsName {
+  position: absolute;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}

@@ -7,6 +7,7 @@ import { useSettingsFocus } from "@/hooks/settings/useSettingsFocus";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { useRouter } from "@/router/routerContext";
 import { pageContent } from "@/engine/boxes";
+import { ControlsScreen } from "@/parts/controls/ControlsScreen";
 import { PageFrame } from "@/components/page/PageFrame";
 import { EmptyState } from "@/components/panels/EmptyState";
 import { menuSettingsLayout } from "@/parts/settings/menuSettingsLayout";
@@ -25,10 +26,10 @@ export function Settings() {
   const router = useRouter();
   const sound = useUiSound();
   const ui = useUiScale();
-  const layout = menuSettingsLayout(ui);
   const settings = useSettings();
   const focus = useSettingsFocus(settings);
-  const { category, focusedItem } = focus;
+  const { category, focusedItem, controls } = focus;
+  const layout = menuSettingsLayout(ui);
   const { pending, shownValues } = focus.confirm;
   const hint = layout.detail ? undefined : (settingHint(focusedItem) ?? category?.description);
 
@@ -47,12 +48,16 @@ export function Settings() {
   return (
     <MenuLayout intro={false}>
       <SettingsPeek layout={layout.browser} settings={settings} focus={focus}>
-        <PageFrame title="Settings" hint={hint} legend={legend}>
+        <PageFrame title={controls?.label ?? "Settings"} hint={controls ? undefined : hint} legend={legend}>
           {settings.schema && !category && (
             <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
           )}
-          <SettingsBrowser layout={layout.browser} focus={focus} />
-          {category && layout.detail && (
+          {controls ? (
+            <ControlsScreen controls={controls} values={settings.values} onClose={focus.closeControls} />
+          ) : (
+            <SettingsBrowser layout={layout.browser} focus={focus} />
+          )}
+          {!controls && category && layout.detail && (
             <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? shownValues[focusedItem.id] : undefined} />
           )}
         </PageFrame>

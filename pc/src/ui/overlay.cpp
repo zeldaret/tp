@@ -68,7 +68,12 @@ namespace cr::ui {
             return button == CREACT_GAMEPAD_BUTTON_NORTH ? R"({"type":"input/extra-release"})" : nullptr;
         }
 
+        int padConfirmButton();
+        int padCancelButton();
+
         const char *menuButtonEvent(int button) {
+            if (button == padConfirmButton() || button == padCancelButton())
+                return nullptr;
             switch (button) {
                 case CREACT_GAMEPAD_BUTTON_LEFT_SHOULDER:
                     return R"({"type":"input/prev"})";
@@ -150,7 +155,7 @@ namespace cr::ui {
             const int button = event.data.gamepad.button;
             input.capture = true;
             input.escape = button == CREACT_GAMEPAD_BUTTON_BACK;
-            input.confirm = button == CREACT_GAMEPAD_BUTTON_SOUTH || button == CREACT_GAMEPAD_BUTTON_START;
+            input.confirm = button == padConfirmButton() || button == CREACT_GAMEPAD_BUTTON_START;
             input.buttonEvent = menuButtonEvent(button);
             return input;
         }
@@ -165,7 +170,7 @@ namespace cr::ui {
             if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
                 return ev->key.key == SDLK_RETURN || ev->key.key == SDLK_SPACE || ev->key.key == SDLK_KP_ENTER;
             if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
-                return ev->gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH || ev->gbutton.button == SDL_GAMEPAD_BUTTON_START;
+                return ev->gbutton.button == padConfirmButton() || ev->gbutton.button == SDL_GAMEPAD_BUTTON_START;
             return false;
         }
 
@@ -268,6 +273,23 @@ namespace cr::ui {
             return input;
         }
 #endif
+
+        int menuButton(int action, int fallback) {
+#ifdef __SWITCH__
+            const int bound = ::Config::input.gamepadButtonFor(action, -1);
+            return bound < 0 ? fallback : nintendoLayoutButton(bound);
+#else
+            return ::Config::input.gamepadButtonFor(action, fallback);
+#endif
+        }
+
+        int padConfirmButton() {
+            return menuButton(GC_A, CREACT_GAMEPAD_BUTTON_SOUTH);
+        }
+
+        int padCancelButton() {
+            return menuButton(GC_B, CREACT_GAMEPAD_BUTTON_EAST);
+        }
     } // namespace
 
     Overlay &overlay() {
@@ -312,6 +334,13 @@ namespace cr::ui {
         info.assetsRoot = config_.assetsRoot.string();
         assets_ = std::make_unique<GameAssetSource>(config_.assetsRoot, config_.engineRoot);
         info.assetSource = assets_.get();
+        info.resolveButton = [](creact_button_role role) -> int32_t {
+            if (role == CREACT_BUTTON_ROLE_CONFIRM)
+                return padConfirmButton();
+            if (role == CREACT_BUTTON_ROLE_CANCEL)
+                return padCancelButton();
+            return -1;
+        };
         info.resolveGLTexture = [](const std::string &name) { return collectModel::resolve(name); };
         info.resolveNativeTexture = [](const std::string &name) {
             return reinterpret_cast<void *>(collectModel::resolve(name));
