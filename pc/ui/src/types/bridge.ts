@@ -6,12 +6,24 @@ import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TScreenshot } from "./screenshots";
-import type { TSettingsCategory, TSettingValue, TSettingValues } from "./settings";
+import type { TSchemaCategory, TSettingValue, TSettingValues } from "./settings";
 import type { TSetupState } from "./setup";
 import type { TTexturePack, TTexturePackState, TTexturePacks } from "./texturePacks";
 import type { TTheme } from "./themes";
 import type { TUpdateState } from "./updates";
 import type { TMapCutscene, TMapScan, TMapStage, TMapState, TMapWarp } from "./mapLoader";
+
+export type TSticks = {
+  lx: number;
+  ly: number;
+  rx: number;
+  ry: number;
+};
+
+export type TPads = {
+  devices: readonly { id: number; name: string }[];
+  slots: readonly number[];
+};
 
 export enum EDispatchType {
   AudioPlay = "audio/play",
@@ -48,6 +60,11 @@ export enum EDispatchType {
   SetupFinish = "setup/finish",
   PlayStyleChoose = "playstyle/choose",
   SettingSet = "setting/set",
+  InputAssignPad = "input/assign-pad",
+  InputSticksWatch = "input/sticks-watch",
+  InputSticksTest = "input/sticks-test",
+  SettingRebind = "setting/rebind",
+  SettingRebindCancel = "setting/rebind-cancel",
   TexturePacksEnable = "texturepacks/enable",
   TexturePacksRescan = "texturepacks/rescan",
   TexturePackEnable = "texturepacks/pack-enable",
@@ -135,6 +152,9 @@ export enum EBridgeEvent {
   MenuOpen = "menu/open",
   MenuClose = "menu/close",
   SettingChanged = "setting/changed",
+  InputPadsChanged = "input/pads-changed",
+  InputSticks = "input/sticks",
+  SettingRebindResult = "setting/rebind-result",
   TexturePacksChanged = "texturepacks/changed",
   UpdaterChanged = "updater/changed",
   Fps = "game/fps",
@@ -155,6 +175,7 @@ export enum EBridgeQuery {
   ModBrowserState = "modbrowser/state",
   ScreenshotsList = "screenshots/list",
   InputController = "input/controller",
+  InputPads = "input/pads",
   BootState = "boot/state",
   SetupState = "setup/state",
   GamePlayTime = "game/playtime",
@@ -210,6 +231,11 @@ export type TCommand =
   | { type: EDispatchType.SetupFinish }
   | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean }
   | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }
+  | { type: EDispatchType.SettingRebind; action: number; slot: number; source: "keyboard" | "gamepad" }
+  | { type: EDispatchType.SettingRebindCancel }
+  | { type: EDispatchType.InputAssignPad; slot: number; id: number }
+  | { type: EDispatchType.InputSticksWatch; active: boolean }
+  | { type: EDispatchType.InputSticksTest; active: boolean }
   | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
   | { type: EDispatchType.TexturePacksRescan }
   | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
@@ -245,6 +271,9 @@ export type TEvent =
   | { type: EBridgeEvent.MenuOpen; screen: string }
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
+  | ({ type: EBridgeEvent.InputSticks } & TSticks)
+  | ({ type: EBridgeEvent.InputPadsChanged } & TPads)
+  | { type: EBridgeEvent.SettingRebindResult; status: string; action: number; slot: number; displayName?: string }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.UpdaterChanged; state: TUpdateState }
   | { type: EBridgeEvent.Fps; fps: number }
@@ -278,7 +307,8 @@ export interface IBridgeQueries {
   [EBridgeQuery.BootState]: { req: void; res: TBootState };
   [EBridgeQuery.SetupState]: { req: void; res: TSetupState };
   [EBridgeQuery.GamePlayTime]: { req: void; res: TPlayTime | null };
-  [EBridgeQuery.SettingsSchema]: { req: void; res: TSettingsCategory[] };
+  [EBridgeQuery.InputPads]: { req: void; res: TPads };
+  [EBridgeQuery.SettingsSchema]: { req: void; res: TSchemaCategory[] };
   [EBridgeQuery.SettingsValues]: { req: void; res: TSettingValues };
   [EBridgeQuery.TexturePacksList]: { req: void; res: TTexturePack[] };
   [EBridgeQuery.TexturePacksState]: { req: void; res: TTexturePackState };

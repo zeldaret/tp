@@ -151,6 +151,14 @@ void InputConfig::clearBinding(int action, int slot) {
     bindings[action][slot] = rainfall::input::bindingNone();
 }
 
+int InputConfig::gamepadButtonFor(int action, int fallback) const {
+    for (int slot = 1; slot >= 0; slot--) {
+        if (bindings[action][slot].type == rainfall::input::SourceType::GamepadButton)
+            return bindings[action][slot].code;
+    }
+    return fallback;
+}
+
 static bool bindingsEqual(rainfall::input::Binding a, rainfall::input::Binding b) {
     return a.type == b.type && a.code == b.code && a.type != rainfall::input::SourceType::None;
 }
