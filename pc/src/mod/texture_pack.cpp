@@ -1,8 +1,10 @@
 #include "cr/mod/texture_pack.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
-#include "cr/mod/registry.hpp"
 #include "cr/mod/runtime.hpp"
+#if PC_MOD
+#include "cr/mod/registry.hpp"
+#endif
 #include <rainfall/render/texture/texture_pack.h>
 #include <algorithm>
 #include <filesystem>
@@ -69,6 +71,7 @@ namespace cr::texpack {
             rainfall::texpack::setPackOrder(names.data(), static_cast<u32>(names.size()));
         }
 
+#if PC_MOD
         constexpr const char *kModTextureDir = "textures";
         constexpr const char *kModPackPrefix = "mod_";
 
@@ -88,6 +91,11 @@ namespace cr::texpack {
             }
             return packs;
         }
+#else
+        std::vector<ModPack> collectModPacks() {
+            return {};
+        }
+#endif
 
         void applyModPacks() {
             std::vector<rainfall::texpack::CustomPackDir> dirs;
