@@ -257,7 +257,8 @@ void daObjMovebox::Bgc_c::proc_vertical(daObjMovebox::Act_c* i_actor) {
     gnd_pos(i_actor, i_actor->attr().mUseLargeGrid ? M_lin20 : M_lin5,
             i_actor->attr().mUseLargeGrid ? 21 : 5, 100.0f);
 
-    if (field_0x5c >= 0 && field_0x0[field_0x5c] > i_actor->current.pos.y) {
+    bool restingWhilePaused = DELTA_TIME <= 0.0f && cLib_checkBit<State_e>(var_r29, STATE_1_e);
+    if (field_0x5c >= 0 && (field_0x0[field_0x5c] > i_actor->current.pos.y || restingWhilePaused)) {
         i_actor->current.pos.y = field_0x0[field_0x5c];
         cLib_onBit<State_e>(mState, STATE_1_e);
         i_actor->speed.y = 0.0f;
