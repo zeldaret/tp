@@ -12,7 +12,7 @@ if(CREACT_DIR)
 endif()
 
 set(CREACT_NX_DIR "" CACHE PATH
-    "Path to a local creact-nx checkout to build instead of the pinned commit")
+    "Path to a local creact-deko3d checkout to build instead of the pinned commit")
 if(NOT CREACT_NX_DIR AND DEFINED ENV{CREACT_NX_DIR})
     set(CREACT_NX_DIR "$ENV{CREACT_NX_DIR}")
 endif()
@@ -89,7 +89,7 @@ set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 CPMAddPackage(
     NAME creact
     GITHUB_REPOSITORY getcreact/Creact
-    GIT_TAG ba1f0b7b3080bd5c20e6ddaceb2ade23b00b5321
+    GIT_TAG 60aa65277d47bcf4d00c72b9112e69ae2024bb43
     EXCLUDE_FROM_ALL YES
 )
 
@@ -97,8 +97,8 @@ set(_creact_shader_owner creact)
 if(BUILD_SWITCH)
     CPMAddPackage(
         NAME creact_nx
-        GITHUB_REPOSITORY Linifadomra/creact-nx
-        GIT_TAG 4ce8effa113a0bd162d66d09e6c95ae627589fa2
+        GITHUB_REPOSITORY Linifadomra/creact-deko3d
+        GIT_TAG 9fa33aceced942bba40609701d79b4248acf712c
         EXCLUDE_FROM_ALL YES
     )
     set(_creact_shader_owner creact_nx)
