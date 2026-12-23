@@ -617,10 +617,6 @@ f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* pKeyTable, T* pDa
             }
         }
 
-        if (isStepSegment(frame, pFirst, pData, pKeyTable->mMaxFrame, 3)) {
-            return pData[1];
-        }
-
         f32 interpolated = J3DHermiteInterpolation(frame, &pData[0], &pData[1], &pData[2], &pData[3], &pData[4], &pData[5]);
         return interpolated;
     } else {
@@ -687,6 +683,28 @@ static void quatToEuler(const Quaternion& quat, S16Vec* pRotation) {
     }
 }
 
+static f32 quatTurn(const Quaternion& from, const Quaternion& to) {
+    const f32 dot = fabsf(from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w);
+    return dot < 1.0f ? 2.0f * acosf(dot) : 0.0f;
+}
+
+static bool curveFollowsTurn(int wholeFrame, const J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, const Quaternion& from, const Quaternion& to) {
+    const int stepNum = 4;
+    const f32 maxDetour = 0.1f;
+    Quaternion last = from;
+    f32 turned = 0.0f;
+    for (int step = 1; step < stepNum; step++) {
+        const f32 frame = wholeFrame + (f32)step / stepNum;
+        Quaternion next;
+        JMAEulerToQuat(getKeyRotation(frame, pEntry[0].mRotationInfo, pRotData, decShift),
+                       getKeyRotation(frame, pEntry[1].mRotationInfo, pRotData, decShift),
+                       getKeyRotation(frame, pEntry[2].mRotationInfo, pRotData, decShift), &next);
+        turned += quatTurn(last, next);
+        last = next;
+    }
+    return turned + quatTurn(last, to) < quatTurn(from, to) + maxDetour;
+}
+
 static void blendFrameRotation(f32 frame, const J3DAnmTransformKeyTable* pEntry, s16* pRotData, int decShift, S16Vec* pRotation) {
     const int wholeFrame = (int)frame;
     const f32 rate = frame - wholeFrame;
@@ -717,6 +735,9 @@ static void blendFrameRotation(f32 frame, const J3DAnmTransformKeyTable* pEntry,
     const f32 dot = fromQuat.x * toQuat.x + fromQuat.y * toQuat.y + fromQuat.z * toQuat.z + fromQuat.w * toQuat.w;
     const f32 maxBlendTurnCos = 0.5f;
     if (fabsf(dot) < maxBlendTurnCos) {
+        if (curveFollowsTurn(wholeFrame, pEntry, pRotData, decShift, fromQuat, toQuat)) {
+            return;
+        }
         pRotation->x = from[0];
         pRotation->y = from[1];
         pRotation->z = from[2];
