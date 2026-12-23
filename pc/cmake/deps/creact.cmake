@@ -89,7 +89,7 @@ set(CREACT_BUILD_TESTS     OFF CACHE BOOL "" FORCE)
 CPMAddPackage(
     NAME creact
     GITHUB_REPOSITORY getcreact/Creact
-    GIT_TAG v1.0.0
+    GIT_TAG ba1f0b7b3080bd5c20e6ddaceb2ade23b00b5321
     EXCLUDE_FROM_ALL YES
 )
 
