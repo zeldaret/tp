@@ -1273,7 +1273,7 @@ bool dBgW::RwgWallCorrect(dBgS_Acch* pwi, u16 poly_index) {
                 if (!pwi->ChkWallHDirect(cir_index)) {
                     sp7C =
                         (pwi->GetWallAddY(sp50) + (pwi->GetPos()->y + pwi->GetWallH(cir_index))) -
-                        pwi->GetSpeedY();
+                        pwi->GetSpeedY() * DELTA_TIME;
                 } else {
                     sp7C = pwi->GetWallHDirect(cir_index);
                 }
@@ -1736,7 +1736,7 @@ bool dBgW::WallCorrectSort(dBgS_Acch* pwi) {
             f32 sp7C;
             if (!pwi->ChkWallHDirect(cir_index)) {
                 sp7C = (pwi->GetWallAddY(sp50) + (pwi->GetPos()->y + pwi->GetWallH(cir_index))) -
-                       pwi->GetSpeedY();
+                       pwi->GetSpeedY() * DELTA_TIME;
             } else {
                 sp7C = pwi->GetWallHDirect(cir_index);
             }

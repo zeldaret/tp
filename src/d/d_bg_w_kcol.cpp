@@ -1265,7 +1265,7 @@ bool dBgWKCol::WallCorrectSort(dBgS_Acch* pwi) {
                 sp_18c.z = sp_98->z * sp_88;
                 f32 sp_84;
                 if (!pwi->ChkWallHDirect(cir_index)) {
-                    sp_84 = pwi->GetPos()->y + pwi->GetWallH(cir_index) + pwi->GetWallAddY(sp_18c) - pwi->GetSpeedY();
+                    sp_84 = pwi->GetPos()->y + pwi->GetWallH(cir_index) + pwi->GetWallAddY(sp_18c) - pwi->GetSpeedY() * DELTA_TIME;
                 } else {
                     sp_84 = pwi->GetWallHDirect(cir_index);
                 }
@@ -1647,7 +1647,7 @@ bool dBgWKCol::WallCorrect(dBgS_Acch* pwi) {
                         if (!pwi->ChkWallHDirect(cir_index)) {
                             sp84 = pwi->GetWallAddY(sp154) +
                                    (pwi->GetPos()->y + pwi->GetWallH(cir_index)) -
-                                   pwi->GetSpeedY();
+                                   pwi->GetSpeedY() * DELTA_TIME;
                         } else {
                             sp84 = pwi->GetWallHDirect(cir_index);
                         }
