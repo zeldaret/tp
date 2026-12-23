@@ -7,6 +7,7 @@
 
 #include "d/actor/d_a_b_yo_ice.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "SSystem/SComponent/c_math.h"
 #include "f_op/f_op_actor_mng.h"
 #include "d/actor/d_a_b_yo.h"
@@ -335,8 +336,10 @@ void daB_YOI_c::executeRiseUp() {
         mSoundObj.startLevelSound(Z2SE_EN_YO_ICE_VIBERATE, 0, -1);
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
-        mWobbleAngle.x = cM_rndFX(0x40);
-        mWobbleAngle.z = cM_rndFX(0x40);
+        if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+            mWobbleAngle.x = cM_rndFX(0x40);
+            mWobbleAngle.z = cM_rndFX(0x40);
+        }
         
         if (mMode == 5) {
             current.pos.y += 0.5f * DELTA_TIME;
@@ -591,8 +594,10 @@ void daB_YOI_c::executeYose() {
         }
         cLib_chaseAngleS(&shape_angle.x, 0, 0x40);
         cLib_chaseAngleS(&shape_angle.z, 0, 0x40);
-        mWobbleAngle.x = cM_rndFX(0x40);
-        mWobbleAngle.z = cM_rndFX(0x40);
+        if (crossedEvery(g_Counter.mCounter0Dt, 1.0f)) {
+            mWobbleAngle.x = cM_rndFX(0x40);
+            mWobbleAngle.z = cM_rndFX(0x40);
+        }
         current.pos.y += 0.5f * DELTA_TIME;
 
         if (mTimer1 == 0) {
