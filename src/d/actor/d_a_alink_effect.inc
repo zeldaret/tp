@@ -558,6 +558,9 @@ void daAlink_c::setEffect() {
     }
 
     f32 temp_f30 = field_0x3798.absXZ(current.pos);
+    if (DELTA_TIME > 0.0f) {
+        temp_f30 /= DELTA_TIME;
+    }
     if ((!checkModeFlg(0x70C52) && (mLinkAcch.ChkGroundHit() || checkMagneBootsOn())) ||
         mProcID == PROC_SUMOU_WIN_LOSE || (checkBoardRide() && !checkModeFlg(2)) ||
         mProcID == PROC_WOLF_TAG_JUMP)
