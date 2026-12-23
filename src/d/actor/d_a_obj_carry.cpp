@@ -1768,6 +1768,7 @@ int daObjCarry_c::execute() {
 
             if (mpCannonActor != NULL && fopAcM_IsActor(mpCannonActor) && fopAcM_GetProfName(mpCannonActor) == fpcNm_Obj_Ytaihou_e) {
                 mStts.ClrCcMove();
+                speed.y += gravity * (1.0f - DELTA_TIME) * 0.5f;
                 mCyl.SetAtAtp(100);
                 mAcch.SetIronBall();
                 // "Fired from cannon! speedF<%f> speed.y<%f>\n"
