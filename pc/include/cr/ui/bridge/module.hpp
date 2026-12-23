@@ -28,6 +28,8 @@ namespace cr::ui::bridge {
 
         virtual void cancelCapture() {}
 
+        virtual bool holdsSticks() const { return false; }
+
     protected:
         void on(std::string type, void (*handler)(const Json &)) {
             handlers_.emplace_back(std::move(type), handler);

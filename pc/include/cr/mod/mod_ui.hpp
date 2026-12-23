@@ -34,6 +34,8 @@ namespace cr::mod::modui {
 
     bool popupShown(std::string_view modId);
 
+    void showToast(std::string_view modId, std::string_view title, std::string_view detail, std::string_view tone);
+
     void setState(std::string_view modId, std::string_view json);
 
     const std::string *findState(std::string_view modId);

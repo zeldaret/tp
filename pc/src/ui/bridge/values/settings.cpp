@@ -1,3 +1,4 @@
+#include "cr/core/config/config.hpp"
 #include "cr/core/settings/catalog.hpp"
 #include "cr/ui/bridge/module.hpp"
 #include "cr/ui/bridge/settings_json.hpp"
@@ -9,6 +10,19 @@ namespace cr::ui::bridge {
         std::optional<Json> optionJson(const MenuOption &option) {
             if (option.target == MenuTarget::Native)
                 return std::nullopt;
+
+            if (option.type == OptionType::Rebind) {
+                const bool keyboard = option.rebindSource == RebindSource::Keyboard;
+                return Json{
+                    {"kind", "rebind"},
+                    {"id", bindingSettingId(option.rebindAction, option.rebindSlot)},
+                    {"label", option.label},
+                    {"description", keyboard ? "Press Confirm, then the new key" : "Press Confirm, then the new button"},
+                    {"action", option.rebindAction},
+                    {"slot", option.rebindSlot},
+                    {"source", keyboard ? "keyboard" : "gamepad"},
+                };
+            }
 
             const settings::Entry *entry = settings::findByTarget(option.valueAddress());
             if (entry == nullptr)
@@ -106,6 +120,10 @@ namespace cr::ui::bridge {
                 Json result = Json::object();
                 for (const settings::Entry &entry: settings::entries())
                     result[entry.id] = settingToJson(settings::get(entry));
+                for (int action = 0; action < GC_ACTION_COUNT; action++) {
+                    for (int slot = 0; slot < 2; slot++)
+                        result[bindingSettingId(action, slot)] = bindingName(action, slot);
+                }
                 return result;
             }
         };

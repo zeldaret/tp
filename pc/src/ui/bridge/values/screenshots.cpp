@@ -1,9 +1,12 @@
 #include "cr/ui/bridge/module.hpp"
 
+#include "cr/ui/overlay.hpp"
 #include "cr/ui/screenshots.hpp"
 
 namespace cr::ui::bridge {
     namespace {
+        constexpr float kScreenshotToastSeconds = 3.6f;
+
         class ScreenshotValues final : public Module {
         public:
             ScreenshotValues() {
@@ -11,6 +14,11 @@ namespace cr::ui::bridge {
             }
 
             void tick(float) override {
+                for (const std::string &file: screenshots::takeSaved()) {
+                    overlay().holdOpen(kScreenshotToastSeconds);
+                    emit({{"type", "screenshots/saved"}, {"file", file}});
+                }
+
                 const std::uint32_t current = screenshots::revision();
                 if (current == seen_)
                     return;

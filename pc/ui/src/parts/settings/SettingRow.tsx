@@ -41,6 +41,8 @@ export function SettingRow({ item, value, width, height, font, selected, followe
     anchorRef?.(handle);
   };
 
+  const opens = item.kind === ESettingKind.Controls;
+
   const step = (delta: number): void => {
     const next = stepSetting(item, value, delta);
     if (next !== undefined && next !== value) onChange(next);
@@ -50,9 +52,9 @@ export function SettingRow({ item, value, width, height, font, selected, followe
     <box
       className="settingRowArrow"
       style={{ width: geometry.arrowHitWidth, height: geometry.arrowHitHeight }}
-      onClick={selected ? () => step(delta) : undefined}
+      onClick={selected && !opens ? () => step(delta) : undefined}
     >
-      {selected && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
+      {selected && !opens && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
     </box>
   );
 
@@ -82,7 +84,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
             onDrag={onDrag}
           />
         ) : (
-          <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => step(1)}>
+          <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => (opens ? onChange("") : step(1))}>
             <SettingPill width={geometry.controlWidth} height={geometry.controlHeight} lit={selected}>
               {item.kind === ESettingKind.Toggle && (
                 <box

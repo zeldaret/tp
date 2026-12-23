@@ -19,6 +19,8 @@ namespace cr::mod::modui {
     namespace {
         constexpr std::size_t kMaxStateBytes = 1u << 20;
         constexpr const char *kModuleKey = "_cr_courage_ui";
+        constexpr std::size_t kMaxToastTitle = 40;
+        constexpr std::size_t kMaxToastDetail = 52;
 
         std::vector<ModUiPanel> sListScratch;
 
@@ -105,6 +107,26 @@ namespace cr::mod::modui {
             ownerArgs(L, "Courage.UI.hidePopup");
             lua_pushboolean(L, hidePopup(activeModId()));
             return 1;
+        }
+
+        int uiToast(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.toast", 1);
+            luaL_checktype(L, index, LUA_TTABLE);
+            const char *title = optionalField(L, index, "title", "Courage.UI.toast");
+            const char *detail = optionalField(L, index, "detail", "Courage.UI.toast");
+            const char *tone = optionalField(L, index, "tone", "Courage.UI.toast");
+            if (!title[0])
+                luaL_error(L, "Courage.UI.toast: 'title' is required");
+            if (std::strlen(title) > kMaxToastTitle)
+                luaL_error(L, "Courage.UI.toast: 'title' is longer than %d bytes", static_cast<int>(kMaxToastTitle));
+            if (std::strlen(detail) > kMaxToastDetail)
+                luaL_error(L, "Courage.UI.toast: 'detail' is longer than %d bytes", static_cast<int>(kMaxToastDetail));
+            if (!tone[0])
+                tone = "info";
+            if (std::strcmp(tone, "info") != 0 && std::strcmp(tone, "success") != 0 && std::strcmp(tone, "warn") != 0)
+                luaL_error(L, "Courage.UI.toast: tone '%s' must be info, success or warn", tone);
+            showToast(activeModId(), title, detail, tone);
+            return 0;
         }
 
         int uiCaptureText(lua_State *L) {
@@ -231,11 +253,12 @@ namespace cr::mod::modui {
     }
 
     int openCourageUi(lua_State *L) {
-        lua_createtable(L, 0, 13);
+        lua_createtable(L, 0, 15);
         lua::setFunction(L, "show", uiShow);
         lua::setFunction(L, "hide", uiHide);
         lua::setFunction(L, "showPopup", uiShowPopup);
         lua::setFunction(L, "hidePopup", uiHidePopup);
+        lua::setFunction(L, "toast", uiToast);
         lua::setFunction(L, "isShown", uiIsShown);
         lua::setFunction(L, "captureText", uiCaptureText);
         lua::setFunction(L, "menuVisible", uiMenuVisible);

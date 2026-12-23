@@ -1,4 +1,5 @@
-import type { TMapLoaderLayout } from "@/types/mapLoader";
+import { EMapZone } from "@/types/mapLoader";
+import type { TMapLoaderLayout, TMapNavigation } from "@/types/mapLoader";
 import { useUiScale } from "@/hooks";
 import { List } from "@/components/lists/List";
 import { useMapLoader } from "@/hooks/mapLoader/useMapLoader";
@@ -10,20 +11,22 @@ import "./mapStagesTab.css";
 
 export interface IMapStagesTabProps {
   layout: TMapLoaderLayout;
+  navigation: TMapNavigation;
 }
 
-export function MapStagesTab({ layout }: IMapStagesTabProps) {
+export function MapStagesTab({ layout, navigation }: IMapStagesTabProps) {
   const ui = useUiScale();
   const { stages, rooms } = useMapLoader();
   const columns = mapStagesLayout(ui, layout);
   const { rowHeight, headerHeight, font } = layout;
   const headerFont = Math.round(font * 0.78);
+  const { zone } = navigation.focus;
 
   return (
     <>
       <MapSearch box={columns.search} value={stages.query} placeholder={`Search ${stages.count} stages...`} font={layout.searchFont} onChange={stages.setQuery} />
       <List box={columns.stages} gap={0}>
-        {(rowWidth) =>
+        {(rowWidth, view) =>
           stages.groups.map((group) => [
             <MapColumnHeader key={`header:${group.category}`} width={rowWidth} height={headerHeight} font={headerFont} label={group.category} />,
             ...group.stages.map((stage) => (
@@ -36,7 +39,12 @@ export function MapStagesTab({ layout }: IMapStagesTabProps) {
                 label={stage.name}
                 detail={stage.id}
                 selected={stage.id === stages.selected?.id}
-                onPress={() => stages.select(stage)}
+                focused={zone === EMapZone.Primary && stage.id === stages.selected?.id}
+                view={view}
+                onPress={() => {
+                  stages.select(stage);
+                  navigation.point(EMapZone.Primary);
+                }}
               />
             )),
           ])
@@ -46,7 +54,7 @@ export function MapStagesTab({ layout }: IMapStagesTabProps) {
         <MapColumnHeader width={columns.roomsHeader.width} height={headerHeight} font={headerFont} label="Rooms" />
       </box>
       <List box={columns.rooms} gap={0}>
-        {(rowWidth) =>
+        {(rowWidth, view) =>
           rooms.list.map((room) => (
             <MapRow
               key={room.roomNo}
@@ -58,7 +66,12 @@ export function MapStagesTab({ layout }: IMapStagesTabProps) {
               detail={`R${room.roomNo}`}
               selected={room === rooms.selected}
               danger={room.isBuggy}
-              onPress={() => rooms.select(room)}
+              focused={zone === EMapZone.Rooms && room === rooms.selected}
+              view={view}
+              onPress={() => {
+                rooms.select(room);
+                navigation.point(EMapZone.Rooms);
+              }}
             />
           ))
         }

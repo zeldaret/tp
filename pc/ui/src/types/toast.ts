@@ -11,3 +11,14 @@ export type TToast = {
 };
 
 export type TShowToast = (message: string, tone?: EToastTone) => void;
+
+export type TGameToastContent = {
+  title: string;
+  detail?: string;
+  image?: string;
+  color: string;
+};
+
+export type TGameToast = TGameToastContent & {
+  id: number;
+};

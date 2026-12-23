@@ -57,3 +57,12 @@
   justify-content: center;
   gap: 8px;
 }
+
+.mapStepperButtonFocused {
+  border: 1px solid rgba(232, 193, 90, 0.9);
+  background-color: rgba(232, 193, 90, 0.16);
+}
+
+.mapStepperLabelFocused {
+  color: #fbf3dc;
+}

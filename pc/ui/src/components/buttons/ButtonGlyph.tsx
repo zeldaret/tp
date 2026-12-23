@@ -50,6 +50,16 @@ export function ButtonGlyph({ kind, text, size }: IButtonGlyphProps) {
     );
   }
 
+  if (kind === EGlyphKind.Square) {
+    const side = size * 0.44;
+
+    return (
+      <box className="buttonGlyph" style={{ width: size, height: size, borderRadius: size }}>
+        <box className="buttonGlyphRing" style={{ width: side, height: side, borderWidth: Math.max(2, size * 0.08) }} />
+      </box>
+    );
+  }
+
   if (kind === EGlyphKind.Circle) {
     const ring = size * 0.48;
 
