@@ -161,7 +161,7 @@ int daAlink_c::boardCommon(BOOL i_canMove) {
         cLib_addCalcAngleS(&mProcVar2.field_0x300c, var_r24, 30, 0x800, 0x10);
 
         if (!checkModeFlg(2)) {
-            current.angle.y += mProcVar2.field_0x300c;
+            current.angle.y += dtStepS(mProcVar2.field_0x300c);
         }
     
         shape_angle.y = current.angle.y;
@@ -195,8 +195,8 @@ int daAlink_c::boardCommon(BOOL i_canMove) {
 
                 var_f31 *= cM_fsin(1.5707964f * var_f25);
                 if (var_f31 > 0.1f) {
-                    temp_f27 = (var_f31 * cM_ssin(var_r27)) + (mNormalSpeed * cM_ssin(shape_angle.y));
-                    temp_f26 = (var_f31 * cM_scos(var_r27)) + (mNormalSpeed * cM_scos(shape_angle.y));
+                    temp_f27 = (var_f31 * DELTA_TIME * cM_ssin(var_r27)) + (mNormalSpeed * cM_ssin(shape_angle.y));
+                    temp_f26 = (var_f31 * DELTA_TIME * cM_scos(var_r27)) + (mNormalSpeed * cM_scos(shape_angle.y));
 
                     mNormalSpeed = JMAFastSqrt((temp_f27 * temp_f27) + (temp_f26 * temp_f26));
                     if (mNormalSpeed > mMaxSpeed) {
