@@ -18,6 +18,10 @@ namespace {
         return !pModel->checkFlag(J3DMdlFlag_SkinPosCpu | J3DMdlFlag_SkinNrmCpu);
     }
 
+    bool turnedTooFar(const Xform& rPrev, const Xform& rCur) {
+        return rPrev.rigid && rCur.rigid && std::fabs(quatDot(rPrev.q, rCur.q)) < kModelMinQuatDot;
+    }
+
     void capturePose(State& rState, J3DModel* pModel, ModelEntry& rEntry) {
         const uint32_t tick = rState.tick;
         const uint16_t jointNum = pModel->mModelData->getJointNum();
@@ -61,15 +65,18 @@ namespace {
 
         rEntry.jump = rEntry.snapTick == tick;
         if (!rEntry.jump && rEntry.prevTick + 1 == tick && rEntry.prev.size() == count) {
+            size_t turnedJoints = 0;
             for (size_t i = 0; i < count; i++) {
                 if (translationDistSq(rEntry.prev[i], rEntry.cur[i]) > kModelJumpDistSq) {
                     rEntry.jump = true;
                     break;
                 }
-                if (rEntry.prev[i].rigid && rEntry.cur[i].rigid && std::fabs(quatDot(rEntry.prev[i].q, rEntry.cur[i].q)) < kModelMinQuatDot) {
-                    rEntry.jump = true;
-                    break;
+                if (i < jointNum && turnedTooFar(rEntry.prev[i], rEntry.cur[i])) {
+                    turnedJoints++;
                 }
+            }
+            if (turnedJoints * 2 > jointNum || turnedTooFar(rEntry.prev.back(), rEntry.cur.back())) {
+                rEntry.jump = true;
             }
         }
     }
@@ -182,7 +189,16 @@ namespace {
         float tmp[12];
 
         for (uint16_t i = 0; i < rEntry.jointNum; i++) {
-            lerpXform(rEntry.prev[i], rEntry.cur[i], alpha, tmp);
+            const Xform& rPrev = rEntry.prev[i];
+            const Xform& rCur = rEntry.cur[i];
+            if (turnedTooFar(rPrev, rCur)) {
+                std::memcpy(tmp, rCur.m, sizeof(tmp));
+                for (int axis = 3; axis < 12; axis += 4) {
+                    tmp[axis] = rPrev.m[axis] + (rCur.m[axis] - rPrev.m[axis]) * alpha;
+                }
+            } else {
+                lerpXform(rPrev, rCur, alpha, tmp);
+            }
             std::memcpy(pModel->mMtxBuffer->mpAnmMtx[i], tmp, sizeof(Mtx));
         }
         if (rEntry.evlpNum > 0) {
