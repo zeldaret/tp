@@ -11,6 +11,7 @@ export * from "./system/useDisplayScale";
 export * from "./timing/useReadyAfter";
 export * from "./timing/useTimeout";
 export * from "./timing/useWarmFrame";
+export * from "./timing/useGameToasts";
 export * from "./timing/useToast";
 export * from "./timing/useSlideIndex";
 export * from "./saves/useSaveFiles";

@@ -52,12 +52,16 @@ namespace cr::mod {
         PopupShow,
         PopupHide,
         State,
+        Toast,
     };
 
     struct UiEvent {
         UiEventType type = UiEventType::Hide;
         std::string modId;
         std::string stateJson;
+        std::string title;
+        std::string detail;
+        std::string tone;
     };
 
     using UiEventSink = std::function<void(const UiEvent &event)>;

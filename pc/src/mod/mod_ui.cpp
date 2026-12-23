@@ -27,6 +27,7 @@ namespace cr::mod {
         namespace {
             constexpr std::size_t kMaxQueuedEmits = 256;
             constexpr std::size_t kMaxItemsPerMod = 16;
+            constexpr std::size_t kMaxPendingToasts = 8;
             constexpr std::uintmax_t kMaxBundleBytes = 32u * 1024u * 1024u;
 
             struct Item {
@@ -46,6 +47,7 @@ namespace cr::mod {
             std::vector<Item> sItems;
             std::map<std::string, std::string, std::less<> > sStates;
             std::vector<std::string> sPendingShows;
+            std::vector<UiEvent> sPendingToasts;
             std::vector<std::string> sPopups;
             std::string sCurrentPanel;
 
@@ -90,6 +92,14 @@ namespace cr::mod {
                 return sUiReady && !sSinks.empty();
             }
 
+            void send(const UiEvent &event) {
+                const auto sinks = sSinks;
+                for (const auto &[token, sink]: sinks) {
+                    if (sink)
+                        sink(event);
+                }
+            }
+
             void broadcast(UiEventType type, std::string_view modId) {
                 if (!deliverable())
                     return;
@@ -100,11 +110,7 @@ namespace cr::mod {
                     const auto it = sStates.find(modId);
                     event.stateJson = it != sStates.end() ? it->second : emptyState();
                 }
-                const auto sinks = sSinks;
-                for (const auto &[token, sink]: sinks) {
-                    if (sink)
-                        sink(event);
-                }
+                send(event);
             }
 
             void eraseValue(std::vector<std::string> &values, std::string_view value) {
@@ -195,6 +201,21 @@ namespace cr::mod {
             return contains(sPopups, modId);
         }
 
+        void showToast(std::string_view modId, std::string_view title, std::string_view detail, std::string_view tone) {
+            UiEvent event;
+            event.type = UiEventType::Toast;
+            event.modId = modId;
+            event.title = title;
+            event.detail = detail;
+            event.tone = tone;
+            if (deliverable()) {
+                send(event);
+                return;
+            }
+            if (sPendingToasts.size() < kMaxPendingToasts)
+                sPendingToasts.push_back(std::move(event));
+        }
+
         void setState(std::string_view modId, std::string_view json) {
             if (modId.empty())
                 return;
@@ -275,6 +296,7 @@ namespace cr::mod {
                 sStates.erase(it);
             unregisterItems(modId);
             eraseValue(sPendingShows, modId);
+            std::erase_if(sPendingToasts, [modId](const UiEvent &event) { return event.modId == modId; });
             hidePopup(modId);
             if (sCurrentPanel == modId)
                 hidePanel(modId);
@@ -286,6 +308,7 @@ namespace cr::mod {
             sItems.clear();
             sStates.clear();
             sPendingShows.clear();
+            sPendingToasts.clear();
             sPopups.clear();
             sCurrentPanel.clear();
             sDirtyStates.clear();
@@ -350,6 +373,10 @@ namespace cr::mod {
             modui::broadcast(UiEventType::PopupShow, modId);
             modui::broadcast(UiEventType::State, modId);
         }
+        std::vector<UiEvent> toasts;
+        toasts.swap(modui::sPendingToasts);
+        for (const UiEvent &toast: toasts)
+            modui::send(toast);
         return shows;
     }
 

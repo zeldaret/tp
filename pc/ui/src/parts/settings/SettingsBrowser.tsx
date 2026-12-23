@@ -1,5 +1,5 @@
 import { ESettingKind, ESettingsNav, ESettingsZone } from "@/types/settings";
-import type { TSettings, TSettingsFocus, TSettingsLayout } from "@/types/settings";
+import type { TSettingsFocus, TSettingsLayout } from "@/types/settings";
 import { List } from "@/components/lists/List";
 import { Panel } from "@/components/panels/Panel";
 import { TabBar } from "@/components/tabs/TabBar";
@@ -9,11 +9,10 @@ import { SettingsRail } from "./SettingsRail";
 
 export interface ISettingsBrowserProps {
   layout: TSettingsLayout;
-  settings: TSettings;
   focus: TSettingsFocus;
 }
 
-export function SettingsBrowser({ layout, settings, focus }: ISettingsBrowserProps) {
+export function SettingsBrowser({ layout, focus }: ISettingsBrowserProps) {
   const { category } = focus;
   const { nav } = layout;
   if (!category) return null;
@@ -42,7 +41,7 @@ export function SettingsBrowser({ layout, settings, focus }: ISettingsBrowserPro
                 <SettingRow
                   key={item.id}
                   item={item}
-                  value={settings.values[item.id]}
+                  value={focus.confirm.shownValues[item.id]}
                   width={rowWidth}
                   height={layout.rowHeight}
                   font={layout.rowFont}

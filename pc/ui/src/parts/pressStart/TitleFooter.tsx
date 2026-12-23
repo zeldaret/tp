@@ -2,7 +2,7 @@ import { EInputMethod, EMenuKey } from "@/types/input";
 import type { TPressStartLayout } from "@/types/pressStart";
 import { useGameVersion, useInputMethod, useUiScale } from "@/hooks";
 import { ButtonGlyph } from "@/components/buttons/ButtonGlyph";
-import { promptGlyph } from "@/components/buttons/prompts";
+import { usePromptGlyph } from "@/components/buttons/usePromptGlyph";
 import { Wordmark } from "@/components/branding/Wordmark";
 import { WORDMARK_ASPECT } from "@/components/branding/wordmarkGeometry";
 import "./titleFooter.css";
@@ -17,7 +17,7 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
   const version = useGameVersion();
   const method = useInputMethod();
   const { screen } = useUiScale();
-  const confirm = promptGlyph(method, EMenuKey.Confirm);
+  const confirm = usePromptGlyph(EMenuKey.Confirm);
   const tapToStart = layout.touchPrompt && method === EInputMethod.Keyboard;
 
   const { promptFont, cornerFont } = layout;

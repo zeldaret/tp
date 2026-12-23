@@ -7,6 +7,7 @@ import { useSettingsFocus } from "@/hooks/settings/useSettingsFocus";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { useRouter } from "@/router/routerContext";
 import { pageContent } from "@/engine/boxes";
+import { ControlsScreen } from "@/parts/controls/ControlsScreen";
 import { PageFrame } from "@/components/page/PageFrame";
 import { EmptyState } from "@/components/panels/EmptyState";
 import { menuSettingsLayout } from "@/parts/settings/menuSettingsLayout";
@@ -15,6 +16,7 @@ import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
 import { SettingsDetail } from "@/parts/settings/SettingsDetail";
 import { SettingsPeek } from "@/parts/settings/SettingsPeek";
 import { settingHint } from "@/utils/settings/settingHint";
+import { withoutFreecam } from "@/utils/settings/freecamSettings";
 
 const legend: readonly TLegendEntry[] = [
   { key: EMenuKey.Confirm, label: "Change" },
@@ -25,11 +27,11 @@ export function Settings() {
   const router = useRouter();
   const sound = useUiSound();
   const ui = useUiScale();
-  const layout = menuSettingsLayout(ui);
-  const settings = useSettings();
+  const settings = withoutFreecam(useSettings());
   const focus = useSettingsFocus(settings);
-  const { category, focusedItem } = focus;
-  const { pending } = focus.confirm;
+  const { category, focusedItem, controls } = focus;
+  const layout = menuSettingsLayout(ui);
+  const { pending, shownValues } = focus.confirm;
   const hint = layout.detail ? undefined : (settingHint(focusedItem) ?? category?.description);
 
   useMenuMusic(false);
@@ -41,19 +43,23 @@ export function Settings() {
     }
 
     sound.click();
-    router.replace(ERoute.MainMenu);
+    focus.confirm.leave(() => router.replace(ERoute.MainMenu));
   });
 
   return (
     <MenuLayout intro={false}>
       <SettingsPeek layout={layout.browser} settings={settings} focus={focus}>
-        <PageFrame title="Settings" hint={hint} legend={legend}>
+        <PageFrame title={controls?.label ?? "Settings"} hint={controls ? undefined : hint} legend={legend}>
           {settings.schema && !category && (
             <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
           )}
-          <SettingsBrowser layout={layout.browser} settings={settings} focus={focus} />
-          {category && layout.detail && (
-            <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? settings.values[focusedItem.id] : undefined} />
+          {controls ? (
+            <ControlsScreen controls={controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
+          ) : (
+            <SettingsBrowser layout={layout.browser} focus={focus} />
+          )}
+          {!controls && category && layout.detail && (
+            <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? shownValues[focusedItem.id] : undefined} />
           )}
         </PageFrame>
       </SettingsPeek>

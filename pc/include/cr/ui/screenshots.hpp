@@ -34,6 +34,8 @@ namespace cr::ui::screenshots {
     void capture();
 
     std::uint32_t revision();
+
+    std::vector<std::string> takeSaved();
 }
 
 #endif

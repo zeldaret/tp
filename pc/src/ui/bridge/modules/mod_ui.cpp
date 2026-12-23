@@ -1,6 +1,7 @@
 #include "cr/ui/bridge/module.hpp"
 
 #include "cr/mod/runtime.hpp"
+#include "cr/ui/overlay.hpp"
 
 #include <mutex>
 #include <string>
@@ -8,6 +9,8 @@
 
 namespace cr::ui::bridge {
     namespace {
+        constexpr float kModToastSeconds = 3.6f;
+
         class ModUi final : public Module {
         public:
             ModUi() {
@@ -40,8 +43,11 @@ namespace cr::ui::bridge {
                     std::lock_guard lock(mutex_);
                     queued.swap(pendingEvents_);
                 }
-                for (const auto &ev: queued)
+                for (const auto &ev: queued) {
+                    if (ev.value("type", "") == "modui/toast")
+                        overlay().holdOpen(kModToastSeconds);
                     emit(ev);
+                }
             }
 
         private:
@@ -65,6 +71,15 @@ namespace cr::ui::bridge {
                             {"type", "modui/state"},
                             {"modId", event.modId},
                             {"state", event.stateJson.empty() ? "{}" : event.stateJson},
+                        });
+                        break;
+                    case mod::UiEventType::Toast:
+                        pendingEvents_.push_back({
+                            {"type", "modui/toast"},
+                            {"modId", event.modId},
+                            {"title", event.title},
+                            {"detail", event.detail},
+                            {"tone", event.tone},
                         });
                         break;
                 }

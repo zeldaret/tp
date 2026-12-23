@@ -71,12 +71,12 @@ namespace cr::texpack {
             rainfall::texpack::setPackOrder(names.data(), static_cast<u32>(names.size()));
         }
 
+#if PC_MOD
         constexpr const char *kModTextureDir = "textures";
         constexpr const char *kModPackPrefix = "mod_";
 
         std::vector<ModPack> collectModPacks() {
             std::vector<ModPack> packs;
-#if PC_MOD
             for (const mod::registry::Record &record: mod::registry::snapshot()) {
                 if (!record.info.enabled || !record.loaded)
                     continue;
@@ -89,9 +89,13 @@ namespace cr::texpack {
                 packs.push_back({kModPackPrefix + record.info.id, dir.string(), title,
                                  "mods/" + (source.empty() ? record.info.id : source) + "/" + kModTextureDir});
             }
-#endif
             return packs;
         }
+#else
+        std::vector<ModPack> collectModPacks() {
+            return {};
+        }
+#endif
 
         void applyModPacks() {
             std::vector<rainfall::texpack::CustomPackDir> dirs;

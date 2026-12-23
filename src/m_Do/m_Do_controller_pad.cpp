@@ -136,7 +136,7 @@ void mDoCPd_c::convert(interface_of_controller_pad* pInterface, JUTGamePad* pPad
     pInterface->mGamepadErrorFlags = pPad->getErrorStatus();
 
 #if PLATFORM_PC
-    if (rainfall::render::isMirrored() && cr::render::is3DScene() && !dComIfGp_isPauseFlag()) {
+    if (isStickMirrored()) {
         pInterface->mMainStickPosX = -pInterface->mMainStickPosX;
         pInterface->mMainStickAngle = -pInterface->mMainStickAngle;
         pInterface->mCStickPosX = -pInterface->mCStickPosX;
@@ -146,6 +146,12 @@ void mDoCPd_c::convert(interface_of_controller_pad* pInterface, JUTGamePad* pPad
     }
 #endif
 }
+
+#if PLATFORM_PC
+bool mDoCPd_c::isStickMirrored() {
+    return rainfall::render::isMirrored() && cr::render::is3DScene() && !dComIfGp_isPauseFlag();
+}
+#endif
 
 void mDoCPd_c::LRlockCheck(interface_of_controller_pad* interface) {
     f32 trigger = interface->mTriggerLeft;

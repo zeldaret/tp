@@ -38,6 +38,8 @@ struct InputConfig {
     void clearBinding(int action, int slot);
     void applyRebind(int action, int slot, rainfall::input::Binding binding);
 
+    int gamepadButtonFor(int action, int fallback) const;
+
     void parseSection(inih::INIReader& r);
     void writeSection(inih::INIReader& r);
     static bool isListenCandidate(int scancode);
