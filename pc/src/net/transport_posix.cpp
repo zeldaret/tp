@@ -4,6 +4,7 @@
 #include <httplib.h>
 
 #include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <memory>
 #endif
@@ -14,11 +15,31 @@ namespace cr::net {
         constexpr int connectTimeoutSeconds = 10;
         constexpr int transferTimeoutSeconds = 30;
 
+        constexpr const char *caBundles[] = {
+            "/etc/ssl/certs/ca-certificates.crt",
+            "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+            "/etc/pki/tls/certs/ca-bundle.crt",
+            "/etc/ssl/ca-bundle.pem",
+            "/etc/ssl/cert.pem",
+        };
+
+        std::string findCaBundle() {
+            if (std::getenv("SSL_CERT_FILE") || std::getenv("SSL_CERT_DIR"))
+                return {};
+            for (const char *bundle : caBundles) {
+                std::error_code error;
+                if (std::filesystem::is_regular_file(bundle, error))
+                    return bundle;
+            }
+            return {};
+        }
+
         httplib::Client &clientFor(const std::string &base) {
             thread_local std::map<std::string, std::unique_ptr<httplib::Client>> clients;
             std::unique_ptr<httplib::Client> &client = clients[base];
             if (!client) {
                 client = std::make_unique<httplib::Client>(base);
+                client->set_ca_cert_path(findCaBundle());
                 client->set_follow_location(true);
                 client->set_keep_alive(true);
                 client->set_connection_timeout(connectTimeoutSeconds);
