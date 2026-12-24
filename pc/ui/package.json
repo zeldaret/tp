@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@getcreact/creact": "0.1.0",
+    "@getcreact/creact": "1.0.0",
     "react": "~19.3.0",
     "react-reconciler": "~0.34.0"
   },
@@ -20,6 +20,6 @@
     "@types/react-reconciler": "^0.33.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
-    "vite-plugin-creact": "0.1.0"
+    "vite-plugin-creact": "1.0.0"
   }
 }

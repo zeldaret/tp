@@ -5,6 +5,7 @@ import type { TEvent } from "@/types/bridge";
 import { EKeyLayer, EMenuKey } from "@/types/input";
 import type { TKeyListener } from "@/types/input";
 import { isTopListener } from "@/utils/input/isTopListener";
+import { isTypingKey } from "@/utils/input/isTypingKey";
 
 const navKeys: Readonly<Record<string, EMenuKey>> = {
   ArrowUp: EMenuKey.Up,
@@ -63,6 +64,8 @@ export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, la
     listenerRef.current = listener;
 
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (isTypingKey(event)) return;
+
       const key = navKeys[event.key];
       if (key || menuOwnedKeys.has(event.key)) event.preventDefault();
       if (key) deliver(key);

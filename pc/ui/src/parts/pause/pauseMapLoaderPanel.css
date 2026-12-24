@@ -22,5 +22,4 @@
 .pauseMapLoaderBody {
   position: relative;
   pointer-events: auto;
-  overflow: hidden;
 }

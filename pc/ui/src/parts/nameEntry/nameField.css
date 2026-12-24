@@ -48,6 +48,7 @@
 .nameFieldInput {
   font-family: Raleway-Variable;
   font-weight: 600;
+  outline: none;
 }
 
 .nameFieldInputPassive {
