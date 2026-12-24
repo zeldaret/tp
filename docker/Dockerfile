@@ -56,6 +56,7 @@ RUN --mount=type=cache,target=/var/cache/apt \
     bison \
     flex \
     ca-certificates \
+    libssl-dev \
     unzip \
     wget \
     file \
