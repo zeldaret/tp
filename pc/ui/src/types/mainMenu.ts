@@ -118,6 +118,7 @@ export type TMenuActions = {
 };
 
 export type TMenuContext = {
+  intro: boolean;
   save: TSaveSlot | null;
   saveLoading: boolean;
   items: TMenuEntry[];

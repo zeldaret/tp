@@ -5,7 +5,7 @@ import { MenuToggles } from "@/parts/mainMenu/buttons/MenuToggles";
 const fadeDelayMS = 900;
 
 export function MenuHint() {
-  const { entry } = useMenu();
+  const { intro, entry } = useMenu();
 
-  return <PageHint text={entry?.hint ?? ""} delay={fadeDelayMS} aside={<MenuToggles />} />;
+  return <PageHint text={entry?.hint ?? ""} delay={intro ? fadeDelayMS : 0} aside={<MenuToggles />} />;
 }

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { useBridgeEvent } from "creact";
+import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 
-const PASSIVE_KEYS = /^(F\d+|Tab|PrintScreen|.*(Shift|Ctrl|Control|Alt|GUI|Meta))$/;
+const PASSIVE_KEYS = /^(F\d+|Tab|PrintScreen|Shift|Control|Alt|AltGraph|Meta)$/;
 
 export function useAnyKey(enabled: boolean, onPress: () => void): void {
   const handlerRef = useRef(onPress);

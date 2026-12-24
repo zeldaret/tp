@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { getNodeRect } from "creact";
-import type { CrNodeHandle } from "creact";
+import { getNodeRect } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TSettingPeek, TValueItem } from "@/types/settings";
 
 const peekHoldMS = 1500;
 
 export function useSettingPeek(focusedItem: TValueItem | undefined): TSettingPeek {
-  const anchorRef = useRef<CrNodeHandle | null>(null);
+  const anchorRef = useRef<CrElement | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [changeCount, setChangeCount] = useState(0);
@@ -30,7 +30,7 @@ export function useSettingPeek(focusedItem: TValueItem | undefined): TSettingPee
     return () => clearTimeout(hide);
   }, [peekId, dragging, changeCount]);
 
-  const anchor = (handle: CrNodeHandle | null): void => {
+  const anchor = (handle: CrElement | null): void => {
     anchorRef.current = handle;
   };
 

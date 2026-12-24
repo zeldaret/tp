@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
 import { GoldFrameArcs } from "@/components/buttons/GoldFrameArcs";
@@ -12,7 +12,7 @@ export interface ISettingsRailTabProps {
   font: number;
   selected: boolean;
   focused: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onSelect: () => void;
 }
 

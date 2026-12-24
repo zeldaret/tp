@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { getMaxScroll, scrollTo } from "creact";
-import type { CrNodeHandle } from "creact";
+import { getMaxScroll, scrollTo } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import { EKeyLayer, EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { useMenuKeys, useUiScale } from "@/hooks";
@@ -18,7 +18,7 @@ const legend: readonly TLegendEntry[] = [{ key: EMenuKey.Back, label: "Close" }]
 export function ModPanelHost() {
   const ui = useUiScale();
   const { panel, state, emit, close } = useModPanel();
-  const [scrollView, setScrollView] = useState<CrNodeHandle | null>(null);
+  const [scrollView, setScrollView] = useState<CrElement | null>(null);
 
   useMenuKeys(
     panel !== null,

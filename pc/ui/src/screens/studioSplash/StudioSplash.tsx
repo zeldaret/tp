@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useBridgeEvent, useBridgeQuery } from "creact";
+import { useBridgeEvent, useBridgeQuery } from "@getcreact/creact";
 import { EBridgeEvent, EBridgeQuery, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";

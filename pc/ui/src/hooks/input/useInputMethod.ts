@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EBridgeQuery } from "@/types/bridge";
 import { EInputMethod } from "@/types/input";
+import type { TSourceKeyEvent } from "@/types/input";
 import { useAppBridge } from "@/bridge/useAppBridge";
 
 const keyboardKeys = new Set(["Return", "Keypad Enter", "Up", "Down", "Left", "Right", "Backspace", "Space", "Tab"]);
@@ -42,10 +43,11 @@ export function useInputMethod(): EInputMethod {
         .catch(() => undefined);
     };
 
-    const onKey = (event: KeyboardEvent): void => {
-      if (keyboardKeys.has(event.key)) {
+    const onKey = (event: TSourceKeyEvent): void => {
+      const sourceKey = event.legacyKey ?? event.key;
+      if (keyboardKeys.has(sourceKey)) {
         show(EInputMethod.Keyboard);
-      } else if (padKeys.has(event.key)) {
+      } else if (padKeys.has(sourceKey)) {
         show(padRef.current);
         readController();
       }

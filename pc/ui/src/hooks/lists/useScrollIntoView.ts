@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { getMaxScroll, getNodeRect, getScrollY, getViewportHeight, scrollTo } from "creact";
-import type { CrNodeHandle } from "creact";
+import { getMaxScroll, getNodeRect, getScrollY, getViewportHeight, scrollTo } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import { followOffset } from "@/utils/lists/followOffset";
 
-export function useScrollIntoView(followed: boolean, view: CrNodeHandle | null): (handle: CrNodeHandle | null) => void {
-  const rowRef = useRef<CrNodeHandle | null>(null);
+export function useScrollIntoView(followed: boolean, view: CrElement | null): (handle: CrElement | null) => void {
+  const rowRef = useRef<CrElement | null>(null);
 
   useEffect(() => {
     if (!followed || !view || !rowRef.current) return;

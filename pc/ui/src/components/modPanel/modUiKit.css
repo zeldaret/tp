@@ -17,6 +17,7 @@
   flex-direction: column;
   flex-grow: 1;
   overflow: scroll;
+  scrollbar-width: none;
 }
 
 .crHeader {

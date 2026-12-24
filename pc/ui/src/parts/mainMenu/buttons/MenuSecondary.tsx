@@ -21,10 +21,10 @@ function labelColor(selected: boolean, danger: boolean): string {
 }
 
 export function MenuSecondary() {
-  const { items, pressed, isFocused, hover, activate } = useMenu();
+  const { intro, items, pressed, isFocused, hover, activate } = useMenu();
   const layout = menuSecondaryLayout(useUiScale(), items.length - 1);
   const { row } = layout;
-  const delay = openDelayMS + stagger * (items.length + 1);
+  const delay = intro ? openDelayMS + stagger * (items.length + 1) : 0;
 
   return (
     <box className="menuSecondary" style={{ left: row.left, top: row.top, width: row.width, height: row.height, gap: layout.gap }}>

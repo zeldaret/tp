@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TMod } from "@/types/mods";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
@@ -30,7 +30,7 @@ export interface IModRowProps {
   dim: boolean;
   canUp: boolean;
   canDown: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onHover: () => void;
   onPress: () => void;
   onToggle: () => void;

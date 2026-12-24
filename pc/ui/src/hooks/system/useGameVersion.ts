@@ -1,4 +1,4 @@
-import { useBridgeQuery } from "creact";
+import { useBridgeQuery } from "@getcreact/creact";
 import { EBridgeQuery } from "@/types/bridge";
 import { useAppBridge } from "@/bridge/useAppBridge";
 

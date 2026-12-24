@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TTexturePack } from "@/types/texturePacks";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
@@ -27,7 +27,7 @@ export interface IPackRowProps {
   dim: boolean;
   canUp: boolean;
   canDown: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onHover: () => void;
   onPress: () => void;
   onToggle: () => void;

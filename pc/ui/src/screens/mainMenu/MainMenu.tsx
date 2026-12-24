@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ESound } from "@/types/bridge";
 import { EFormFactor } from "@/types/engine";
 import { EMenuKey } from "@/types/input";
@@ -27,6 +28,7 @@ export function MainMenu() {
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
   const returnTo = returnItem(from);
+  const [intro] = useState(!returnTo);
 
   const ready = useReadyAfter(returnTo ? returnInputDelayMS : inputDelayMS);
   const nav = useMenuFocus(items, returnTo);
@@ -74,6 +76,7 @@ export function MainMenu() {
   };
 
   const menu: TMenuContext = {
+    intro,
     save,
     saveLoading,
     items,
@@ -89,9 +92,9 @@ export function MainMenu() {
 
   return (
     <MenuContext.Provider value={menu}>
-      <MenuLayout intro={!returnTo} screenshots={preferences.screenshotsShown}>
+      <MenuLayout intro={intro} screenshots={preferences.screenshotsShown}>
         <box className={leaving ? "mainMenu mainMenuLeaving" : "mainMenu"} onClick={clickAway}>
-          <TitlePlate box={frame.titlePlate} title="Courage Reborn" crest entering />
+          <TitlePlate box={frame.titlePlate} title="Courage Reborn" crest entering={intro} />
           <MenuLegend />
           {ui.formFactor === EFormFactor.Phone ? <PhoneMenu /> : <MenuColumn />}
           <MenuSecondary />

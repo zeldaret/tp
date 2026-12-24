@@ -1,4 +1,5 @@
-import type { CrNodeHandle } from "creact";
+import { handleOf } from "@getcreact/creact";
+import type { CrElement, CrNodeHandle } from "@getcreact/creact";
 import type { TDirectEngine } from "@/types/engine";
 
 function directEngine(): TDirectEngine | null {
@@ -10,7 +11,7 @@ export function hasDirectEngine(): boolean {
   return directEngine() !== null;
 }
 
-export function setDirectProps(handle: CrNodeHandle | null, propsJson: string): void {
-  if (handle === null) return;
-  directEngine()?.setProps(handle, propsJson);
+export function setDirectProps(element: CrElement | null, propsJson: string): void {
+  if (element === null) return;
+  directEngine()?.setProps(handleOf(element) as CrNodeHandle, propsJson);
 }

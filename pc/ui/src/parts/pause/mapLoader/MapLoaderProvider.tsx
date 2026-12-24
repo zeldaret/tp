@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useBridgeQuery } from "creact";
+import { useBridgeQuery } from "@getcreact/creact";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { EBridgeQuery } from "@/types/bridge";
 import { MapLoaderContext } from "@/hooks/mapLoader/useMapLoader";

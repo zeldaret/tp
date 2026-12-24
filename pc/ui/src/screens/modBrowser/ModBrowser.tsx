@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import { EMenuKey } from "@/types/input";
 import type { TLegendEntry } from "@/types/input";
 import { EBrowseView, EBrowseZone, ECatalogModStatus, EInstallPhase, ELinkKind, ELoad, EPagerItem, ESearchItem, EToolbarItem } from "@/types/modBrowser";
@@ -80,7 +80,7 @@ export function ModBrowser() {
   const [editing, setEditing] = useState<ESearchItem | null>(null);
   const [pickerIndex, setPickerIndex] = useState<number | null>(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const [detailView, setDetailView] = useState<CrNodeHandle | null>(null);
+  const [detailView, setDetailView] = useState<CrElement | null>(null);
 
   useMenuMusic(false, !inGame);
 

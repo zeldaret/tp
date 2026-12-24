@@ -1,4 +1,4 @@
-import type {CrNodeHandle} from "creact";
+import type {CrElement} from "@getcreact/creact";
 import {useUiScale} from "@/hooks";
 import {useScrollIntoView} from "@/hooks/lists/useScrollIntoView";
 import {listRowLabelClass} from "@/utils/lists/listRowLabelClass";
@@ -11,7 +11,7 @@ export interface IListRowProps {
   font: number;
   label: string;
   selected: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   sub?: string;
   detail?: string;
   danger?: boolean;

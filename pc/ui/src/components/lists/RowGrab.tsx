@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { CrPointerEvent } from "creact";
+import type { CrPointerEvent } from "@getcreact/creact";
 import { useUiScale } from "@/hooks";
 import "./rowGrab.css";
 

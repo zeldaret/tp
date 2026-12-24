@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import { useUiScale, useUiSound } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
 import "./mapRow.css";
@@ -13,7 +13,7 @@ export interface IMapRowProps {
   selected: boolean;
   danger?: boolean;
   focused: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onPress: () => void;
 }
 
