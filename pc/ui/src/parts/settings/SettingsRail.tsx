@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TSettingsRailNav } from "@/types/settings";
 import { SettingsRailTab } from "./SettingsRailTab";
 import "./settingsRail.css";
@@ -13,7 +13,7 @@ export interface ISettingsRailProps {
 }
 
 export function SettingsRail({ layout, labels, selectedIndex, focused, onSelect }: ISettingsRailProps) {
-  const [view, setView] = useState<CrNodeHandle | null>(null);
+  const [view, setView] = useState<CrElement | null>(null);
   const { box } = layout;
 
   return (

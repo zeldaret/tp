@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useBridgeEvent, useBridgeQuery } from "creact";
+import { useBridgeEvent, useBridgeQuery } from "@getcreact/creact";
 import { EBridgeEvent, EBridgeQuery } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { useAppBridge } from "@/bridge/useAppBridge";

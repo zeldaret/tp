@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrNodeHandle } from "@getcreact/creact";
 
 export type TDirectEngine = {
   setProps: (handle: CrNodeHandle, propsJson: string) => void;

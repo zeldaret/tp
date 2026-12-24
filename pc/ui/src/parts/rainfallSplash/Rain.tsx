@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TDrop } from "@/types/rain";
 import { hasDirectEngine, setDirectProps } from "@/engine/directProps";
 import { viewport } from "@/engine/viewport";
@@ -32,7 +32,7 @@ export const Rain = memo(function Rain({ count }: IRainProps) {
   if (dropsRef.current.length !== count) {
     dropsRef.current = Array.from({ length: count }, spawnDrop);
   }
-  const handlesRef = useRef<(CrNodeHandle | null)[]>([]);
+  const handlesRef = useRef<(CrElement | null)[]>([]);
   const [, setRevision] = useState(0);
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export const Rain = memo(function Rain({ count }: IRainProps) {
       {dropsRef.current.map((drop, i) => (
         <box
           key={i}
-          ref={(handle: CrNodeHandle | null) => {
+          ref={(handle: CrElement | null) => {
             handlesRef.current[i] = handle;
           }}
           className="rainDrop"

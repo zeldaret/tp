@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useBridgeEvent } from "creact";
+import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { EKeyLayer, EMenuKey } from "@/types/input";
@@ -7,13 +7,9 @@ import type { TKeyListener } from "@/types/input";
 import { isTopListener } from "@/utils/input/isTopListener";
 
 const navKeys: Readonly<Record<string, EMenuKey>> = {
-  Up: EMenuKey.Up,
   ArrowUp: EMenuKey.Up,
-  Down: EMenuKey.Down,
   ArrowDown: EMenuKey.Down,
-  Left: EMenuKey.Left,
   ArrowLeft: EMenuKey.Left,
-  Right: EMenuKey.Right,
   ArrowRight: EMenuKey.Right,
   Escape: EMenuKey.Back,
   Backspace: EMenuKey.Back,
@@ -26,6 +22,8 @@ const navKeys: Readonly<Record<string, EMenuKey>> = {
   r: EMenuKey.Extra,
   R: EMenuKey.Extra,
 };
+
+const menuOwnedKeys: ReadonlySet<string> = new Set([" ", "Enter", "Tab", "Home", "End"]);
 
 const eventKeys: Readonly<Partial<Record<EBridgeEvent, EMenuKey>>> = {
   [EBridgeEvent.InputConfirm]: EMenuKey.Confirm,
@@ -66,6 +64,7 @@ export function useMenuKeys(enabled: boolean, onKey: (key: EMenuKey) => void, la
 
     const onKeyDown = (event: KeyboardEvent): void => {
       const key = navKeys[event.key];
+      if (key || menuOwnedKeys.has(event.key)) event.preventDefault();
       if (key) deliver(key);
     };
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useBridgeEvent } from "creact";
+import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent, EDispatchType } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import type { TRebind, TRebindItem } from "@/types/settings";

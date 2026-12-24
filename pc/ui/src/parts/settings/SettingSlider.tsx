@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CrPointerEvent } from "creact";
+import type { CrPointerEvent } from "@getcreact/creact";
 import type { TSliderItem } from "@/types/settings";
 import { useUiScale } from "@/hooks";
 import { clamp } from "@/utils/math/clamp";

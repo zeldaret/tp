@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TFilterOption } from "@/types/modBrowser";
 import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
@@ -11,7 +11,7 @@ export interface ICategoryRailItemProps {
   font: number;
   active: boolean;
   focused: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onHover: () => void;
   onSelect: () => void;
 }

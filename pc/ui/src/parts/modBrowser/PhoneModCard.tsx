@@ -1,4 +1,4 @@
-import type { CrNodeHandle } from "creact";
+import type { CrElement } from "@getcreact/creact";
 import { ECatalogModStatus } from "@/types/modBrowser";
 import type { TCatalogRow } from "@/types/modBrowser";
 import { useUiScale } from "@/hooks";
@@ -26,7 +26,7 @@ export interface IPhoneModCardProps {
   font: number;
   smallFont: number;
   focused: boolean;
-  view: CrNodeHandle | null;
+  view: CrElement | null;
   onHover: () => void;
   onOpen: () => void;
 }

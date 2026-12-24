@@ -1,4 +1,4 @@
-import type { CrNodeHandle, CrNodeRect } from "creact";
+import type { CrElement, CrNodeRect } from "@getcreact/creact";
 import type { EMenuKey } from "./input";
 import type { TBox } from "./layout";
 
@@ -185,7 +185,7 @@ export type TSettingPeek = {
   item: TValueItem | undefined;
   rect: CrNodeRect | null;
   dragging: boolean;
-  anchor: (handle: CrNodeHandle | null) => void;
+  anchor: (handle: CrElement | null) => void;
   show: (item: TValueItem) => void;
   drag: (item: TValueItem, dragging: boolean) => void;
   hide: () => void;

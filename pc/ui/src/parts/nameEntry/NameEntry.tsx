@@ -146,7 +146,7 @@ export function NameEntry({ title, fields, defaults, lastLabel, problem, onConfi
     if (editing) return;
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key.length !== 1 || !rule.characters.test(event.key)) return;
+      if (event.key.length !== 1 || event.key === " " || !rule.characters.test(event.key)) return;
 
       setEditing(true);
       type(event.shiftKey ? event.key.toUpperCase() : event.key.toLowerCase());

@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { setFocus } from "creact";
-import type { CrNodeHandle } from "creact";
+import { setFocus } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import { EKeyLayer } from "@/types/input";
 import type { TBox } from "@/types/layout";
 import { useMenuKeys, useUiScale } from "@/hooks";
 import "./browseField.css";
-
-const submitKeys: ReadonlySet<string> = new Set(["Return", "Enter", "KeypadEnter"]);
 
 export interface IBrowseFieldProps {
   box: TBox;
@@ -23,7 +21,7 @@ export interface IBrowseFieldProps {
 
 export function BrowseField({ box, font, value, placeholder, selected, editing, onChange, onSubmit, onHover, onEditEnd }: IBrowseFieldProps) {
   const { px } = useUiScale();
-  const inputRef = useRef<CrNodeHandle>(null);
+  const inputRef = useRef<CrElement>(null);
   const [focused, setFocused] = useState(false);
 
   useMenuKeys(focused, () => {}, EKeyLayer.Dialog);
@@ -57,8 +55,10 @@ export function BrowseField({ box, font, value, placeholder, selected, editing, 
         }}
         onTextInput={(event) => onChange(value + event.text)}
         onKeyDown={(event) => {
-          if (event.key === "Backspace") onChange(value.slice(0, -1));
-          else if (submitKeys.has(event.key)) {
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            onChange(value.slice(0, -1));
+          } else if (event.key === "Enter") {
             onSubmit();
             setFocus(null);
           } else if (event.key === "Escape") setFocus(null);

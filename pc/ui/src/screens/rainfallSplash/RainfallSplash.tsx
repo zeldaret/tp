@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useBridgeEvent } from "creact";
+import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";

@@ -38,6 +38,10 @@ export type TGlyph = {
   text: string;
 };
 
+export type TSourceKeyEvent = KeyboardEvent & {
+  legacyKey?: string;
+};
+
 export type TKeyListener = {
   id: number;
   layer: EKeyLayer;

@@ -10,6 +10,7 @@ export default defineConfig({
     creact({
       target: "es2020",
       assetsBase: "/ui",
+      browserLayout: false,
     }),
   ],
   resolve: {
@@ -18,7 +19,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["creact/jsx-runtime", "creact/jsx-dev-runtime", "react", "react/jsx-dev-runtime"],
+    include: ["@getcreact/creact/jsx-runtime", "@getcreact/creact/jsx-dev-runtime", "react", "react/jsx-dev-runtime"],
   },
   build: {
     target: "es2020",

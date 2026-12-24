@@ -1,11 +1,9 @@
 import { useEffect, useRef } from "react";
-import { setFocus } from "creact";
-import type { CrNodeHandle } from "creact";
+import { setFocus } from "@getcreact/creact";
+import type { CrElement } from "@getcreact/creact";
 import type { TBox } from "@/types/layout";
 import { useUiScale } from "@/hooks";
 import "./nameField.css";
-
-const submitKeys: ReadonlySet<string> = new Set(["Return", "Enter", "KeypadEnter"]);
 
 export interface INameFieldProps {
   box: TBox;
@@ -28,7 +26,7 @@ export interface INameFieldProps {
 
 export function NameField({ box, labelFont, font, label, maxLength, problem, value, active, editing, focusOnSelect, onSelect, onFocus, onBlur, onType, onErase, onSubmit }: INameFieldProps) {
   const { px } = useUiScale();
-  const inputRef = useRef<CrNodeHandle>(null);
+  const inputRef = useRef<CrElement>(null);
 
   useEffect(() => {
     if (editing) setFocus(inputRef.current);
@@ -65,8 +63,10 @@ export function NameField({ box, labelFont, font, label, maxLength, problem, val
         onBlur={onBlur}
         onTextInput={(event) => onType(event.text)}
         onKeyDown={(event) => {
-          if (event.key === "Backspace") onErase();
-          else if (submitKeys.has(event.key)) onSubmit();
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            onErase();
+          } else if (event.key === "Enter") onSubmit();
           else if (event.key === "Escape") setFocus(null);
         }}
       />
