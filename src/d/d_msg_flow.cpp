@@ -516,6 +516,11 @@ int dMsgFlow_c::setSelectMsg(mesg_flow_node* i_flowNode_p, mesg_flow_node* param
     } else {
         if (dMeter2Info_getFloatingFlowID() == 0xFFFF) {
             mMsg = fopMsgM_messageSet(msg_no, i_speaker_p, temp_r25);
+#if PLATFORM_PC
+            if (mMsg == 0) {
+                mMsg = fpcM_ERROR_PROCESS_ID_e;
+            }
+#endif
             if (mMsg == fpcM_ERROR_PROCESS_ID_e) {
                 return 0;
             }
@@ -564,6 +569,11 @@ int dMsgFlow_c::setNormalMsg(mesg_flow_node* i_flowNode_p, fopAc_ac_c* i_speaker
     } else {
         if (dMeter2Info_getFloatingFlowID() == 0xFFFF) {
             mMsg = fopMsgM_messageSet(msg_no, i_speaker_p, 1000);
+#if PLATFORM_PC
+            if (mMsg == 0) {
+                mMsg = fpcM_ERROR_PROCESS_ID_e;
+            }
+#endif
             if (mMsg == fpcM_ERROR_PROCESS_ID_e) {
                 return 0;
             }
