@@ -1425,6 +1425,17 @@ public:
         virtual ~hsChainShape_c() {}
     };  // Size: 0x10
 
+#if PLATFORM_PC
+    struct hsChainEnds_c {
+        cXyz mRoot;
+        cXyz mTop;
+        cXyz mSubRoot;
+        cXyz mSubTop;
+    };
+
+    hsChainEnds_c getHsChainEnds() const;
+#endif
+
     static BOOL getE3Zhint();
     static const char* getAlinkArcName();
     static bool checkStageName(char const* i_stageName);

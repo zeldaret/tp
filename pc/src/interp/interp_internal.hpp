@@ -96,6 +96,7 @@ struct DeformBackup {
 };
 
 constexpr float kMtxJumpDist = 300.0f;
+constexpr float kWorldPosJumpDist = 1000.0f;
 constexpr float kTexMtxJumpDist = 0.5f;
 constexpr float kPaneTexMtxJumpDist = 0.1f;
 

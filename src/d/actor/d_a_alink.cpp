@@ -19888,10 +19888,19 @@ int daAlink_c::draw() {
 
             changeHookshotDrawModel();
 
+#if PLATFORM_PC
+            if (checkHookshotItem(mEquipItem)) {
+                getHsChainEnds();
+            }
+
+            if (mpHookChain != NULL && !isPlayerNoDraw &&
+                (checkHookshotItem(mEquipItem) || mEquipItem == dItemNo_IRONBALL_e))
+#else
             if (mpHookChain != NULL && !isPlayerNoDraw &&
                 ((checkHookshotItem(mEquipItem) && (mHeldItemRootPos.abs(mHookshotTopPos) > 1.0f || field_0x3810.abs(mIronBallBgChkPos) > 1.0f))
                     || mEquipItem == dItemNo_IRONBALL_e)
                 )
+#endif
             {
                 dComIfGd_getOpaListDark()->entryImm(mpHookChain, 0);
             }
