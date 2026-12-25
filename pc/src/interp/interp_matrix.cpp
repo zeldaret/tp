@@ -28,6 +28,10 @@ const float* resolveTracked(State& rState, const void* pKey, const float* pData,
     return pScratch;
 }
 
+const void* worldKey(const void* pBase, unsigned index) {
+    return reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pBase) * 1469598103ull + index * 2 + 1);
+}
+
 }  // namespace detail
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id) {
@@ -174,21 +178,38 @@ bool resolveShadowLight(const void* pKey, const void* pPrevKey, const float* pCu
     return true;
 }
 
+void loadResolvedMtx(const float mtx[3][4], unsigned int id) {
+    Mtx world;
+    std::memcpy(world, mtx, sizeof(world));
+    Mtx view;
+    cMtx_concat(j3dSys.mViewMtx, world, view);
+    GXLoadPosMtxImm(view, id);
+    GXLoadNrmMtxImm(view, id);
+}
+
 void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id) {
     State& rState = state();
     const float* pWorld = &mtx[0][0];
     float out[12];
     if (rState.enabled.load(std::memory_order_relaxed)) {
-        const void* pKey = reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(pBase) * 1469598103ull + index * 2 + 1);
-        pWorld = resolveTracked(rState, pKey, pWorld, kMtxJumpDist, 0.0f, out);
+        pWorld = resolveTracked(rState, worldKey(pBase, index), pWorld, kMtxJumpDist, 0.0f, out);
     }
 
-    Mtx world;
-    std::memcpy(world, pWorld, sizeof(world));
-    Mtx view;
-    cMtx_concat(j3dSys.mViewMtx, world, view);
-    GXLoadPosMtxImm(view, id);
-    GXLoadNrmMtxImm(view, id);
+    loadResolvedMtx(reinterpret_cast<const float(*)[4]>(pWorld), id);
+}
+
+void resolveWorldPos(const void* pBase, unsigned index, const float* pCur, float* pOut) {
+    State& rState = state();
+    const float cur[12] = {1.0f, 0.0f, 0.0f, pCur[0], 0.0f, 1.0f, 0.0f, pCur[1], 0.0f, 0.0f, 1.0f, pCur[2]};
+    const float* pWorld = cur;
+    float out[12];
+    if (rState.enabled.load(std::memory_order_relaxed)) {
+        pWorld = resolveTracked(rState, worldKey(pBase, index), cur, kWorldPosJumpDist, 0.0f, out);
+    }
+
+    pOut[0] = pWorld[3];
+    pOut[1] = pWorld[7];
+    pOut[2] = pWorld[11];
 }
 
 void setMatrixInterpSuppressed(bool suppressed) {

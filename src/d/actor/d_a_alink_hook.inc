@@ -42,6 +42,21 @@ static cXyz getFirstPersonChainRoot(const cXyz& i_root, const cXyz& i_top) {
 
     return getFirstPersonDrawPos(i_root);
 }
+
+static cXyz getInterpPos(const void* i_base, unsigned i_index, const cXyz& i_pos) {
+    cXyz pos;
+    cr::interp::resolveWorldPos(i_base, i_index, &i_pos.x, &pos.x);
+    return pos;
+}
+
+daAlink_c::hsChainEnds_c daAlink_c::getHsChainEnds() const {
+    hsChainEnds_c ends;
+    ends.mRoot = getInterpPos(this, 0x1000, getHsChainRootPos());
+    ends.mTop = getInterpPos(this, 0x1001, getHsChainTopPos());
+    ends.mSubRoot = getInterpPos(this, 0x1002, getHsSubChainRootPos());
+    ends.mSubTop = getInterpPos(this, 0x1003, getHsSubChainTopPos());
+    return ends;
+}
 #endif
 
 void daAlink_c::hsChainShape_c::draw() {
@@ -175,11 +190,13 @@ void daAlink_c::hsChainShape_c::draw() {
         }
     } else {
 #if PLATFORM_PC
-        cXyz chainRootPos = getFirstPersonChainRoot(alink->getHsChainRootPos(), alink->getHsChainTopPos());
+        hsChainEnds_c chainEnds = alink->getHsChainEnds();
+        cXyz chainRootPos = getFirstPersonChainRoot(chainEnds.mRoot, chainEnds.mTop);
+        const cXyz& chainTopPos = chainEnds.mTop;
 #else
         const cXyz& chainRootPos = alink->getHsChainRootPos();
-#endif
         const cXyz& chainTopPos = alink->getHsChainTopPos();
+#endif
         cXyz maxDistance = chainRootPos - chainTopPos;
 
         f32 maxDistanceF = maxDistance.abs();
@@ -209,9 +226,6 @@ void daAlink_c::hsChainShape_c::draw() {
             }
             (void)0;
 
-#if PLATFORM_PC
-            unsigned hsIdx = 0;
-#endif
             while (maxDistanceF > var_f30) {
                 temp_f27 = var_f28 * cM_fsin(sp34 * var_f30);
                 s16 spC = cM_atan2s(temp_f27 - var_f26, 5.0f);
@@ -224,7 +238,7 @@ void daAlink_c::hsChainShape_c::draw() {
                 mDoMtx_stack_c::multVec(&hsVec, &sp98);
 
 #if PLATFORM_PC
-                cr::interp::loadWorldMtx(alink, 0x1000 + hsIdx++, mDoMtx_stack_c::get(), GX_PNMTX0);
+                cr::interp::loadResolvedMtx(mDoMtx_stack_c::get(), GX_PNMTX0);
 #else
                 mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
 
@@ -242,11 +256,12 @@ void daAlink_c::hsChainShape_c::draw() {
         }
 
 #if PLATFORM_PC
-        cXyz subChainRootPos = getFirstPersonChainRoot(alink->getHsSubChainRootPos(), alink->getHsSubChainTopPos());
+        cXyz subChainRootPos = getFirstPersonChainRoot(chainEnds.mSubRoot, chainEnds.mSubTop);
+        const cXyz& subChainTopPos = chainEnds.mSubTop;
 #else
         const cXyz& subChainRootPos = alink->getHsSubChainRootPos();
-#endif
         const cXyz& subChainTopPos = alink->getHsSubChainTopPos();
+#endif
         maxDistance = subChainRootPos - subChainTopPos;
 
         maxDistanceF = maxDistance.abs();
@@ -257,14 +272,11 @@ void daAlink_c::hsChainShape_c::draw() {
             sp98 = subChainTopPos;
             sp6C.set(maxDistance.atan2sY_XZ(), maxDistance.atan2sX_Z(), 0);
 
-#if PLATFORM_PC
-            unsigned subIdx = 0;
-#endif
             while (maxDistanceF > var_f30) {
 #if PLATFORM_PC
                 mDoMtx_stack_c::transS(sp98);
                 mDoMtx_stack_c::ZXYrotM(sp6C);
-                cr::interp::loadWorldMtx(alink, 0x2000 + subIdx++, mDoMtx_stack_c::get(), GX_PNMTX0);
+                cr::interp::loadResolvedMtx(mDoMtx_stack_c::get(), GX_PNMTX0);
 #else
                 mDoMtx_stack_c::copy(j3dSys.getViewMtx());
                 mDoMtx_stack_c::transM(sp98);

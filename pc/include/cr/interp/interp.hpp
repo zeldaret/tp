@@ -34,6 +34,8 @@ void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);
 void loadWorldMtx(const void* pBase, unsigned index, const float mtx[3][4], unsigned int id);
+void loadResolvedMtx(const float mtx[3][4], unsigned int id);
+void resolveWorldPos(const void* pBase, unsigned index, const float* pCur, float* pOut);
 void loadShadowMtx(const float mtx[3][4], unsigned int id);
 bool resolveShadowLight(const void* pKey, const void* pPrevKey, const float* pCur, float* pOut);
 
