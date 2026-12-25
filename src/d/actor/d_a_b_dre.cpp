@@ -628,7 +628,7 @@ void daB_DRE_c::DrAction() {
         if (ystone != NULL && mTimers[0] == 0) {
             player->changeDemoMode(0x2F, 3, 0, 0);
             cXyz pos(ystone->current.pos);
-            pos.y -= 1.0f;
+            pos.y -= DELTA_TIME;
             ((obj_ystone_class*)ystone)->setCurrentPos(pos);
 
             if (mCamCenterTarget.y >= (pos.y - 70.0f) + XREG_F(6)) {
