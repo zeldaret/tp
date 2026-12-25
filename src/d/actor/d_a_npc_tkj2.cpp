@@ -255,7 +255,7 @@ static void CheckRoof(npc_tkj2_class* i_this) {
 
 static bool CheckWall(npc_tkj2_class* i_this, s16 param_2) {
     fopAc_ac_c* a_this = &i_this->actor;
-    cXyz sp1b0(0.0f, -100.0f, a_this->speedF);
+    cXyz sp1b0(0.0f, -100.0f, a_this->speedF * DELTA_TIME);
     cXyz sp1bc(0.0f, 100.0f, 0.0f);
     cXyz sp1c8(0.0f, 100.0f, 100.0f);
     cXyz sp1d4(0.0f, -100.0f, 100.0f);
