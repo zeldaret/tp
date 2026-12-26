@@ -193,7 +193,16 @@ void daDbDoor00_c::demoProc() {
             break;
         case 4:
             field_0x58c = 0;
+#if PLATFORM_PC
+            field_0x5c2 = dComIfGp_scaleMapTransitionTime(0x1e);
+            if (dComIfGp_tryInstantDoorTransition(door_param2_c::getExitNo(this),
+                                                  fopAcM_GetRoomNo(this), player->shape_angle.y))
+            {
+                return;
+            }
+#else
             field_0x5c2 = 0x1e;
+#endif
             fopAcM_seStart(this, Z2SE_OBJ_OPEN_ZELDAROOM_DOOR, 0);
             break;
         case 6:
@@ -209,24 +218,33 @@ void daDbDoor00_c::demoProc() {
             field_0x590 = 0;
             int* integerP = dComIfGp_evmng_getMyIntegerP(field_0x598, "Timer");
             if (integerP != NULL) {
+#if PLATFORM_PC
+                field_0x590 = dComIfGp_scaleMapTransitionTime(*integerP);
+#else
                 field_0x590 = *integerP;
+#endif
             }
         }
     }
 
     switch (demoAction) {
-    case 4:
+    case 4: {
+#if PLATFORM_PC
+        f32 dt = DELTA_TIME * dComIfGp_getMapTransitionSpeed();
+#else
+        f32 dt = DELTA_TIME;
+#endif
         if (field_0x58c < 0xfa) {
-            field_0x58c += 0x32 * DELTA_TIME;
+            field_0x58c += 0x32 * dt;
             if (field_0x58c > 0xfa) {
                 field_0x58c = 0xfa;
             }
         }
-        if (field_0x58a - field_0x58c * DELTA_TIME < -0x1c71) {
+        if (field_0x58a - field_0x58c * dt < -0x1c71) {
             field_0x58a = -0x1c71;
             dComIfGp_evmng_cutEnd(field_0x598);
         } else {
-            field_0x58a -= field_0x58c * DELTA_TIME;
+            field_0x58a -= field_0x58c * dt;
         }
         calcMtx();
         if (field_0x585 != 0) {
@@ -241,6 +259,8 @@ void daDbDoor00_c::demoProc() {
                                                           NULL);
         }
         field_0x5c2 -= DELTA_TIME;
+        return;
+    }
     case 3:
     case 5:
         return;

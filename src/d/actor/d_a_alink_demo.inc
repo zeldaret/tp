@@ -2679,7 +2679,11 @@ int daAlink_c::procDoorOpenInit() {
         mProcVar2.field_0x300c = 0;
     }
 
+#if PLATFORM_PC
+    setSingleAnime(open_anm, dComIfGp_getMapTransitionSpeed(), start_f, end_f, 0.0f);
+#else
     setSingleAnime(open_anm, 1.0f, start_f, end_f, 0.0f);
+#endif
     mNormalSpeed = 0.0f;
 
     mLinkAcch.SetWallNone();

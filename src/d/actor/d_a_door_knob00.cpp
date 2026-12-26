@@ -351,7 +351,11 @@ int daKnob20_c::demoProc() {
             setAngle();
             break;
         case 3:
+#if PLATFORM_PC
+            field_0x610 = dComIfGp_scaleMapTransitionTime(10);
+#else
             field_0x610 = 10;
+#endif
             break;
         case 10:
             int msgNo;
@@ -474,7 +478,11 @@ int daKnob20_c::openInit(int param_1) {
     J3DAnmTransform* anm =
         (J3DAnmTransform*)dComIfG_getObjectRes(getAlwaysArcName(), bck_table[param_1]);
     JUT_ASSERT(937, anm != NULL);
+#if PLATFORM_PC
+    field_0x57c.init(anm, 1, 0, dComIfGp_getMapTransitionSpeed(), 0, -1, true);
+#else
     field_0x57c.init(anm, 1, 0, 1.0f, 0, -1, true);
+#endif
     onFlag(1);
     if (param_1 >= 2) {
         field_0x57c.setFrame(38.0f);
@@ -482,6 +490,13 @@ int daKnob20_c::openInit(int param_1) {
     } else {
         dComIfG_Bgsp().Release(field_0x5a0);
         fopAcM_seStart(this, Z2SE_OBJ_KNOB_DOOR_OPEN, 0);
+#if PLATFORM_PC
+        if (dComIfGp_tryInstantDoorTransition(knob_param_c::getExitNo(this), fopAcM_GetRoomNo(this),
+                                              daPy_getPlayerActorClass()->shape_angle.y))
+        {
+            return 1;
+        }
+#endif
     }
     return 1;
 }
@@ -544,6 +559,13 @@ void daKnob20_c::startDemoProc() {
 
 int daKnob20_c::actionWait() {
     if (eventInfo.checkCommandDoor()) {
+#if PLATFORM_PC
+        if (dComIfGp_tryInstantDoorTransition(knob_param_c::getExitNo(this), fopAcM_GetRoomNo(this),
+                                              daPy_getPlayerActorClass()->shape_angle.y))
+        {
+            return 1;
+        }
+#endif
         initOpenDemo();
         setAction(ACTION_DEMO);
         demoProc();

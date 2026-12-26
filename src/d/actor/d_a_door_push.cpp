@@ -248,13 +248,22 @@ int daDoorPush_c::demoProc() {
             if (integerP == NULL) {
                 field_0x648 = 1;
             } else {
+#if PLATFORM_PC
+                field_0x648 = dComIfGp_scaleMapTransitionTime(*integerP);
+#else
                 field_0x648 = *integerP;
+#endif
             }
             break;
         }
         case OPEN_e:
             rotateInit();
             field_0x641 = 0;
+#if PLATFORM_PC
+            if (dComIfGp_tryInstantDoorTransition(getSceneNo(), fopAcM_GetRoomNo(this), 0)) {
+                return 0;
+            }
+#endif
             break;
         case SCENE_CHG_e:
         default:
@@ -300,7 +309,11 @@ void daDoorPush_c::rotateInit() {
 }
 
 int daDoorPush_c::rotate() {
+#if PLATFORM_PC
+    field_0x649 += DELTA_TIME * dComIfGp_getMapTransitionSpeed();
+#else
     field_0x649 += DELTA_TIME;
+#endif
     if (field_0x649 > 60.0f) {
         field_0x649 = 60.0f;
     }

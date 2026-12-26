@@ -550,9 +550,12 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Skip the goat herding sequences",
                     .boolPtr = &Config::enhancements.goat_herding_skip.value}},
                 MenuOption{{
-                    .label = "Instant Map Transitions",
-                    .description = "Remove the delay between areas",
-                    .boolPtr = &Config::enhancements.one_frame_map_transitions.value}},
+                    .label = "Map Transitions",
+                    .description = "Speed up or remove transitions between areas",
+                    .type = OptionType::Cycle,
+                    .choices = {"Vanilla", "Fast (2x)", "Instant"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::enhancements.map_transitions.value}},
                 MenuOption{{
                     .label = "Instant Text",
                     .description = "Text boxes print instantly",
