@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace cr::modbrowser {
-    inline constexpr const char *siteUrl = "https://preview.couragereborn.com";
+    inline constexpr const char *siteUrl = "https://couragereborn.com";
 
     struct FilterOption {
         std::string slug;
