@@ -351,7 +351,11 @@ void TControl::reset() {
 
 bool TControl::forward(f32 param_0) {
     _54 = mObject_control.getSuspend();
+    f32 wait = mObject_control.mWait;
     bool rv = mObject_control.forward(param_0);
+    if (!isSuspended() && mObject_control.isSuspended() && wait > 0.0f) {
+        param_0 = wait;
+    }
     int uVar7 = 0xf;
     int uVar6 = 0;
     JGadget::TContainerEnumerator<JGadget::TLinkList<JStudio::stb::TObject, TObject::NodeOffset> > aTStack_38(ocObject_);
