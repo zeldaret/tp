@@ -16,6 +16,7 @@ jobs:
   ci:
     if: >-
       (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)
+      && (github.event_name != 'pull_request' || github.event.action == 'closed' || github.head_ref != github.event.repository.default_branch)
       && (github.event.action != 'labeled' || (contains(fromJSON('["Full Build","Windows","MacOS","Switch","Android","iOS"]'), github.event.label.name) && github.event.pull_request.state == 'open'))
     uses: Linifadomra/ci/.github/workflows/port.yml@main
     permissions:
