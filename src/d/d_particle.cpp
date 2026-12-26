@@ -425,7 +425,7 @@ void dPa_gen_d_light8EcallBack::draw(JPABaseEmitter* i_emitter) {
     static_gen_d_light8EcallBack(i_emitter);
 }
 
-static void dPa_setWindPower(JPABaseParticle* param_0) {
+static void dPa_setWindPower(JPABaseParticle* param_0, f32 i_step) {
     f32 sp08;
     JGeometry::TVec3<f32> sp48;
     JGeometry::TVec3<f32> sp3C;
@@ -435,7 +435,7 @@ static void dPa_setWindPower(JPABaseParticle* param_0) {
     dKyw_get_AllWind_vec((cXyz*)&sp3C, &sp24, &sp08);
     sp24.y = 0.65f;
 #ifdef PLATFORM_PC
-    sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08 * DELTA_TIME));
+    sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08 * i_step));
 #else
     sp3C += JGeometry::TVec3<f32>(sp24 * (9.0f * sp08));
 #endif
@@ -916,7 +916,7 @@ u32 dPa_simpleEcallBack::set(cXyz const* i_pos, dKy_tevstr_c const* param_2, u8 
 }
 
 void dPa_windPcallBack::execute(JPABaseEmitter* i_emitter, JPABaseParticle* param_1) {
-    dPa_setWindPower(param_1);
+    dPa_setWindPower(param_1, DELTA_TIME);
 }
 
 void dPa_control_c::level_c::emitter_c::onActive() {
@@ -2082,7 +2082,7 @@ void dPa_light8PcallBack::draw(JPABaseEmitter* param_1, JPABaseParticle* param_2
     JGeometry::TVec3<f32> local_154;
     JGeometry::TVec3<f32> local_160;
     JGeometry::TVec3<f32> local_16c;
-    dPa_setWindPower(param_2);
+    dPa_setWindPower(param_2, drawDelta());
     MTXIdentity(local_60);
     MTXIdentity(auStack_90);
     param_2->getBaseAxis(&local_10c);
