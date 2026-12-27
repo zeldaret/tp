@@ -89,6 +89,7 @@ export type TMapRooms = {
   selected: TMapRoom | null;
   target: TMapTarget;
   select: (room: TMapRoom) => void;
+  selectLayer: (layer: TMapLayer) => void;
   step: (field: keyof TMapTarget, delta: number) => void;
   warp: () => void;
 };
@@ -138,6 +139,8 @@ export type TMapStagesLayout = {
   stages: TBox;
   roomsHeader: TBox;
   rooms: TBox;
+  layersHeader: TBox;
+  layers: TBox;
 };
 
 export type TMapCutscenesLayout = {
@@ -148,7 +151,8 @@ export type TMapCutscenesLayout = {
 export enum EMapZone {
   Primary = 0,
   Rooms = 1,
-  Footer = 2,
+  Layers = 2,
+  Footer = 3,
 }
 
 export type TMapFocus = {

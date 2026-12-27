@@ -87,14 +87,16 @@ void dropCachedScan(const char* stageId) {
     }
 }
 
-u32 readBe32(const void* ptr) {
-    const u8* p = (const u8*)ptr;
-    return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | (u32)p[3];
+u32 readU32(const void* ptr) {
+    u32 v;
+    memcpy(&v, ptr, sizeof(v));
+    return v;
 }
 
-u16 readBe16(const void* ptr) {
-    const u8* p = (const u8*)ptr;
-    return (u16)(((u16)p[0] << 8) | (u16)p[1]);
+u16 readU16(const void* ptr) {
+    u16 v;
+    memcpy(&v, ptr, sizeof(v));
+    return v;
 }
 
 bool layerHasSpawn(const LayerInfo& layer, int spawn) {
@@ -119,54 +121,93 @@ void layerAddSpawn(LayerInfo* layer, int spawn) {
 int layerFromTag(char tag) {
     if (tag >= '0' && tag <= '9') return tag - '0';
     if (tag >= 'a' && tag <= 'e') return tag - 'a' + 10;
+    if (tag >= 'A' && tag <= 'E') return tag - 'A' + 10;
     return -1;
 }
 
 namespace fs = std::filesystem;
 
-void scanLayerSpawns(const char* arcPath, int roomNo, LayerInfo* layerInfo) {
-    if (!arcPath || !layerInfo) {
+constexpr u32 fourcc(const char (&tag)[5]) {
+    return ((u32)(u8)tag[0] << 24) | ((u32)(u8)tag[1] << 16) |
+           ((u32)(u8)tag[2] << 8) | (u32)(u8)tag[3];
+}
+
+constexpr u32 threecc(const char (&tag)[4]) {
+    return ((u32)(u8)tag[0] << 16) | ((u32)(u8)tag[1] << 8) | (u32)(u8)tag[2];
+}
+
+LayerInfo* roomAddLayer(RoomInfo* roomInfo, int layerNo) {
+    for (int i = 0; i < roomInfo->layerCount; i++) {
+        if (roomInfo->layers[i].layerNo == layerNo) {
+            return nullptr;
+        }
+    }
+    if (roomInfo->layerCount >= 15) {
+        return nullptr;
+    }
+    LayerInfo* layer = &roomInfo->layers[roomInfo->layerCount++];
+    layer->layerNo = layerNo;
+    layer->spawnCount = 0;
+    return layer;
+}
+
+JKRArchive* mountRoomArchive(const char* stageId, const fs::path& stageDir, int roomNo, int fileLayer) {
+    char arcName[32];
+    snprintf(arcName, sizeof(arcName), "R%02d_%02d.arc", roomNo, fileLayer);
+
+    char dvdPath[128];
+    snprintf(dvdPath, sizeof(dvdPath), "/res/Stage/%s/%s", stageId, arcName);
+
+    if (JKRArchive* arc = JKRArchive::mount(dvdPath, JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD)) {
+        return arc;
+    }
+
+    std::string hostPath = (stageDir / arcName).string();
+    return JKRArchive::mount(hostPath.c_str(), JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
+}
+
+void scanDzrLayersAndSpawns(const u8* dzr, RoomInfo* roomInfo, LayerInfo* mainLayer) {
+    if (!dzr || !roomInfo) {
         return;
     }
 
-    JKRArchive* arc = JKRArchive::mount(arcPath, JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
-    if (!arc) {
+    const u32 chunkCount = readU32(dzr);
+    if (chunkCount == 0 || chunkCount > 1024) {
         return;
     }
 
-    const u8* dzr = (const u8*)arc->getResource(0, "room.dzr");
-    if (!dzr) {
-        dzr = (const u8*)arc->getResource("room.dzr");
-    }
-    if (!dzr) {
-        JKRUnmountArchive(arc);
-        return;
-    }
-
-    const int chunkCount = (int)readBe32(dzr);
     const u8* chunks = dzr + 4;
-    for (int i = 0; i < chunkCount; i++) {
+    for (u32 i = 0; i < chunkCount; i++) {
         const u8* chunk = chunks + (i * 12);
-        if (chunk[0] != 'P' || chunk[1] != 'L' || chunk[2] != 'Y' || chunk[3] != 'R') {
-            continue;
-        }
+        const u32 tag = readU32(chunk);
+        const u32 prefix = tag >> 8;
+        const char suffix = (char)(tag & 0xFF);
 
-        const int entryCount = (int)readBe32(chunk + 4);
-        const int entryOffset = (int)readBe32(chunk + 8);
-        const u8* entries = dzr + entryOffset;
-        for (int e = 0; e < entryCount; e++) {
-            const u8* entry = entries + (e * 0x20);
-            const u32 params = readBe32(entry + 0x08);
-            const int entryRoom = (int)(params & 0x3F);
-            if (entryRoom != 0x3F && entryRoom != roomNo) {
-                continue;
+        if (tag == fourcc("PLYR")) {
+            if (mainLayer) {
+                const u32 entryCount = readU32(chunk + 4);
+                const u32 entryOffset = readU32(chunk + 8);
+                const u8* entries = dzr + entryOffset;
+                for (u32 e = 0; e < entryCount; e++) {
+                    const u8* entry = entries + (e * 0x20);
+                    const u32 params = readU32(entry + 0x08);
+                    const int entryRoom = (int)(params & 0x3F);
+                    if (entryRoom != 0x3F && entryRoom != roomInfo->roomNo) {
+                        continue;
+                    }
+                    const int spawn = (int)(readU16(entry + 0x1C) & 0xFF);
+                    layerAddSpawn(mainLayer, spawn);
+                }
             }
-            const int spawn = (int)(readBe16(entry + 0x1C) & 0xFF);
-            layerAddSpawn(layerInfo, spawn);
+        } else if (prefix == threecc("ACT") || prefix == threecc("SCO") ||
+                   prefix == threecc("TRE") || prefix == threecc("Doo"))
+        {
+            int foundLayer = layerFromTag(suffix);
+            if (foundLayer != -1) {
+                roomAddLayer(roomInfo, foundLayer);
+            }
         }
     }
-
-    JKRUnmountArchive(arc);
 }
 
 fs::path resolveStageDirectory(const char* stageId) {
@@ -284,48 +325,16 @@ void scanStage(const char* stageId, ScanResult* out) {
         RoomInfo roomInfo = {};
         roomInfo.roomNo = ri.roomNo;
 
-        auto addLayerIfNew = [&](int lNo) -> LayerInfo* {
-            for (int i = 0; i < roomInfo.layerCount; i++) {
-                if (roomInfo.layers[i].layerNo == lNo) return nullptr;
-            }
-            if (roomInfo.layerCount >= 15) return nullptr;
-            LayerInfo* lInfo = &roomInfo.layers[roomInfo.layerCount++];
-            lInfo->layerNo = lNo;
-            lInfo->spawnCount = 0;
-            return lInfo;
-        };
-
         for (int fileLayer : ri.fileLayers) {
-            fs::path filePath = stageDir / (std::string("R") + (ri.roomNo < 10 ? "0" : "") + std::to_string(ri.roomNo) + "_" + (fileLayer < 10 ? "0" : "") + std::to_string(fileLayer) + ".arc");
-            std::string pathStr = filePath.string();
-
-            JKRArchive* arc = JKRArchive::mount(pathStr.c_str(), JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
+            JKRArchive* arc = mountRoomArchive(stageId, stageDir, ri.roomNo, fileLayer);
             if (!arc) continue;
 
-            LayerInfo* mainLayer = addLayerIfNew(fileLayer);
-            if (mainLayer) {
-                scanLayerSpawns(pathStr.c_str(), ri.roomNo, mainLayer);
-            }
-
+            LayerInfo* mainLayer = roomAddLayer(&roomInfo, fileLayer);
             const u8* dzr = (const u8*)arc->getResource(0, "room.dzr");
             if (!dzr) {
                 dzr = (const u8*)arc->getResource("room.dzr");
             }
-            if (dzr) {
-                const int chunkCount = (int)readBe32(dzr);
-                const u8* chunks = dzr + 4;
-                for (int i = 0; i < chunkCount; i++) {
-                    const u8* chunk = chunks + (i * 12);
-                    if (memcmp(chunk, "ACT", 3) == 0 || memcmp(chunk, "SCO", 3) == 0 ||
-                        memcmp(chunk, "TRE", 3) == 0 || memcmp(chunk, "Doo", 3) == 0)
-                    {
-                        int foundLayer = layerFromTag(chunk[3]);
-                        if (foundLayer != -1) {
-                            addLayerIfNew(foundLayer);
-                        }
-                    }
-                }
-            }
+            scanDzrLayersAndSpawns(dzr, &roomInfo, mainLayer);
             JKRUnmountArchive(arc);
         }
 

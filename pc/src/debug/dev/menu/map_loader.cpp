@@ -338,38 +338,35 @@ void drawSceneChangerPanel(void) {
                         memset(s_roomLayerIndices, 0, sizeof(s_roomLayerIndices));
                     }
 
+                    auto resolveSpawnForLayer = [&](int li) {
+                        int defSpawn = cr::dev::warptargets::DefaultSpawn(selectedStage, roomInfo.roomNo);
+                        if (li < 0 || li >= roomInfo.layerCount || roomInfo.layers[li].spawnCount == 0) {
+                            return defSpawn;
+                        }
+                        for (int si = 0; si < roomInfo.layers[li].spawnCount; si++) {
+                            if (roomInfo.layers[li].spawns[si] == defSpawn) {
+                                return defSpawn;
+                            }
+                        }
+                        return roomInfo.layers[li].spawns[0];
+                    };
+
                     ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
                     if (ImGui::Selectable(roomLabel, isSelected, ImGuiSelectableFlags_AllowOverlap, ImVec2(0, 18))) {
                         selectedQuickRoomNo = roomInfo.roomNo;
                         warpRoom = roomInfo.roomNo;
 
+                        int li = (forcedLayer != -1) ? 0 : s_roomLayerIndices[ri];
+                        if (li >= roomInfo.layerCount) li = 0;
+
                         if (forcedLayer != -1) {
                             warpLayer = forcedLayer;
                         } else if (roomInfo.layerCount > 0) {
-                            int li = s_roomLayerIndices[ri];
-                            if (li >= roomInfo.layerCount) li = 0;
                             warpLayer = roomInfo.layers[li].layerNo;
                         } else {
                             warpLayer = 0;
                         }
-
-                        if (roomInfo.layerCount > 0) {
-                            int li = (forcedLayer != -1) ? 0 : s_roomLayerIndices[ri];
-                            if (li >= roomInfo.layerCount) li = 0;
-                            
-                            int defSpawn = cr::dev::warptargets::DefaultSpawn(selectedStage, roomInfo.roomNo);
-                            bool foundSpawn = false;
-                            for (int si = 0; si < roomInfo.layers[li].spawnCount; si++) {
-                                if (roomInfo.layers[li].spawns[si] == defSpawn) {
-                                    warpSpawn = defSpawn;
-                                    foundSpawn = true;
-                                    break;
-                                }
-                            }
-                            if (!foundSpawn && roomInfo.layers[li].spawnCount > 0) {
-                                warpSpawn = roomInfo.layers[li].spawns[0];
-                            }
-                        }
+                        warpSpawn = resolveSpawnForLayer(li);
                     }
                     ImGui::PopStyleVar();
                     
@@ -397,7 +394,7 @@ void drawSceneChangerPanel(void) {
                             int lNo = roomInfo.layers[li].layerNo;
                             const char* lName = cr::dev::warptargets::LayerName(selectedStage, roomInfo.roomNo, lNo);
                             if (lName) {
-                                snprintf(layerNames[li], 32, "%s", lName);
+                                snprintf(layerNames[li], 32, "%s (L%d)", lName, lNo);
                             } else {
                                 snprintf(layerNames[li], 32, "Layer %d", lNo);
                             }
@@ -408,9 +405,10 @@ void drawSceneChangerPanel(void) {
                         
                         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2, 0));
                         if (ImGui::Combo(comboLabel, &s_roomLayerIndices[ri], layerLabels, roomInfo.layerCount)) {
-                            if (isSelected) {
-                                warpLayer = roomInfo.layers[s_roomLayerIndices[ri]].layerNo;
-                            }
+                            selectedQuickRoomNo = roomInfo.roomNo;
+                            warpRoom = roomInfo.roomNo;
+                            warpLayer = roomInfo.layers[s_roomLayerIndices[ri]].layerNo;
+                            warpSpawn = resolveSpawnForLayer(s_roomLayerIndices[ri]);
                         }
                         ImGui::PopStyleVar();
                     } else if (roomInfo.layerCount == 1) {
