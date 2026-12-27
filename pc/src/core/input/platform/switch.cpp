@@ -77,27 +77,27 @@ void resetDefaults(rainfall::input::Binding bindings[GC_ACTION_COUNT][2]) {
         bindings[action][0] = bindings[action][1] = rainfall::input::bindingNone();
     }
 
-    BIND(GC_A,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_A);
-    BIND(GC_B,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_B);
-    BIND(GC_X,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_X);
-    BIND(GC_Y,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_Y);
-    BIND(GC_L,            0, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZL);
-    BIND(GC_L,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_L);
-    BIND(GC_R,            0, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZR);
-    BIND(GC_Z,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_R);
-    BIND(GC_START,        0, rainfall::input::SourceType::GamepadButton,   BUTTON_PLUS);
-    BIND(GC_DPAD_UP,      0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_UP);
-    BIND(GC_DPAD_DOWN,    0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_DOWN);
-    BIND(GC_DPAD_LEFT,    0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_LEFT);
-    BIND(GC_DPAD_RIGHT,   0, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_RIGHT);
-    BIND(GC_STICK_UP,     0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_Y);
-    BIND(GC_STICK_DOWN,   0, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_Y);
-    BIND(GC_STICK_LEFT,   0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_X);
-    BIND(GC_STICK_RIGHT,  0, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_X);
-    BIND(GC_CSTICK_UP,    0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_Y);
-    BIND(GC_CSTICK_DOWN,  0, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_Y);
-    BIND(GC_CSTICK_LEFT,  0, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_X);
-    BIND(GC_CSTICK_RIGHT, 0, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_X);
+    BIND(GC_A,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_A);
+    BIND(GC_B,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_B);
+    BIND(GC_X,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_X);
+    BIND(GC_Y,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_Y);
+    BIND(GC_L,            0, rainfall::input::SourceType::GamepadButton,   BUTTON_L);
+    BIND(GC_L,            1, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZL);
+    BIND(GC_R,            1, rainfall::input::SourceType::GamepadAxisPos, AXIS_ZR);
+    BIND(GC_Z,            1, rainfall::input::SourceType::GamepadButton,   BUTTON_R);
+    BIND(GC_START,        1, rainfall::input::SourceType::GamepadButton,   BUTTON_PLUS);
+    BIND(GC_DPAD_UP,      1, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_UP);
+    BIND(GC_DPAD_DOWN,    1, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_DOWN);
+    BIND(GC_DPAD_LEFT,    1, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_LEFT);
+    BIND(GC_DPAD_RIGHT,   1, rainfall::input::SourceType::GamepadButton,   BUTTON_DPAD_RIGHT);
+    BIND(GC_STICK_UP,     1, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_Y);
+    BIND(GC_STICK_DOWN,   1, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_Y);
+    BIND(GC_STICK_LEFT,   1, rainfall::input::SourceType::GamepadAxisNeg, AXIS_LEFT_X);
+    BIND(GC_STICK_RIGHT,  1, rainfall::input::SourceType::GamepadAxisPos, AXIS_LEFT_X);
+    BIND(GC_CSTICK_UP,    1, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_Y);
+    BIND(GC_CSTICK_DOWN,  1, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_Y);
+    BIND(GC_CSTICK_LEFT,  1, rainfall::input::SourceType::GamepadAxisNeg, AXIS_RIGHT_X);
+    BIND(GC_CSTICK_RIGHT, 1, rainfall::input::SourceType::GamepadAxisPos, AXIS_RIGHT_X);
 
 #undef BIND
 }
