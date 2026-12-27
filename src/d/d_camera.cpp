@@ -10775,11 +10775,7 @@ bool dCamera_c::eventCamera(s32 param_0) {
             cr::utility::swapBytes32(sp90, 1);
 #endif
             sp90_i = (int*)sp90;
-#ifdef PLATFORM_PC
-            int trim_tag = (int)BSWAP32(*(u32*)sp90_i);
-#else
             int trim_tag = *sp90_i;
-#endif
             if (trim_tag == 'STAN') {
                 mEventData.field_0x1c = 0;
             } else if (trim_tag == 'VIST') {
