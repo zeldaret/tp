@@ -49,6 +49,7 @@
 #ifdef PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "rainfall/render/rf/render.hpp"
+#include "rainfall/render/rf/renderer.h"
 bool g_inItem3DDrawMode = false;
 #endif
 
@@ -1025,17 +1026,23 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
                     param_1->x_orig + param_1->width, 0.0f, 10.0f);
             GXLoadPosMtxImm(cMtx_getIdentity(), 0);
 
+            const int renderHeight = rainfall::renderer::getRenderHeight();
+            const int gameHeight = rainfall::renderer::getGameHeight();
+            const f32 resolutionScale =
+                renderHeight > gameHeight && gameHeight > 0 ? (f32)gameHeight / (f32)renderHeight : 1.0f;
+            const f32 focusOffset = 0.0025f * resolutionScale;
+
             #if DEBUG
             mDoMtx_stack_c::transS(g_kankyoHIO.navy.demo_focus_offset_x, g_kankyoHIO.navy.demo_focus_offset_y, 0.0f);
             #else
-            mDoMtx_stack_c::transS(0.0025f, 0.0025f, 0.0f);
+            mDoMtx_stack_c::transS(focusOffset, focusOffset, 0.0f);
             #endif
             GXLoadTexMtxImm(mDoMtx_stack_c::get(), 0x1e, GX_MTX2x4);
 
             #if DEBUG
             mDoMtx_stack_c::transS(-g_kankyoHIO.navy.demo_focus_offset_x, -g_kankyoHIO.navy.demo_focus_offset_y, 0.0f);
             #else
-            mDoMtx_stack_c::transS(-0.0025f, -0.0025f, 0.0f);
+            mDoMtx_stack_c::transS(-focusOffset, -focusOffset, 0.0f);
             #endif
             GXLoadTexMtxImm(mDoMtx_stack_c::get(), 0x21, GX_MTX2x4);
 
