@@ -2681,6 +2681,8 @@ public:
     BOOL checkWaterInKandelaarOffset(f32);
     void checkWaterInKandelaar(f32);
     void offKandelaarModel();
+    csXyz getKandelaarSwayAngle(const cXyz&, s16) const;
+    void setKandelaarFlamePos(const cXyz&, const csXyz&);
     int kandelaarModelCallBack();
     BOOL checkKandelaarEquipAnime() const;
     void preKandelaarDraw();
@@ -4344,6 +4346,7 @@ public:
     f32 mBoomChargeQuakeTimeF;
     f32 mKandelaarSwayTime;
     cXyz mKandelaarSwayDir;
+    cXyz mKandelaarSwayPrevDir;
     cXyz mKandelaarSwayFlamePos;
     f32 mKandelaarOilLoss;
     f32 mHookStopTimer;
