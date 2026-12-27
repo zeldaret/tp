@@ -115,6 +115,7 @@ struct EnhancementConfig {
     ConfigEntry<bool> story_skip        = CONFIG_ENTRY_BOOLEAN("story_skip");
     ConfigEntry<bool> goat_herding_skip = CONFIG_ENTRY_BOOLEAN("skip_goats");
     ConfigEntry<bool> instant_text  = CONFIG_ENTRY_BOOLEAN("instant_text");
+    ConfigEntry<bool> fast_saving   = CONFIG_ENTRY_BOOLEAN("fast_saving");
     ConfigEntry<bool> one_frame_map_transitions = CONFIG_ENTRY_BOOLEAN("one_frame_map_transitions");
     ConfigEntry<bool> rupee_anim        = CONFIG_ENTRY_BOOLEAN("rupee_anim");
     ConfigEntry<bool> dpad_transform    = CONFIG_ENTRY_BOOLEAN("dpad_transform");
@@ -185,6 +186,7 @@ struct EnhancementConfig {
             one_frame_map_transitions,
             rupee_anim,
             instant_text,
+            fast_saving,
             warp_as_human,
             dpad_transform,
             disable_screen_freeze,

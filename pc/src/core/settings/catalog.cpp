@@ -549,6 +549,10 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Text boxes print instantly",
                     .boolPtr = &Config::enhancements.instant_text.value}},
                 MenuOption{{
+                    .label = "Fast Saving",
+                    .description = "Remove the forced wait when saving, copying, erasing and creating files",
+                    .boolPtr = &Config::enhancements.fast_saving.value}},
+                MenuOption{{
                     .label = "Skip Rupee Animations",
                     .description = "Skip the pickup animation for new rupees",
                     .boolPtr = &Config::enhancements.rupee_anim.value}},
