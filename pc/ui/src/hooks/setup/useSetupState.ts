@@ -6,7 +6,7 @@ import { ESetupStep } from "@/types/setup";
 import type { TSetupState } from "@/types/setup";
 import { useAppBridge } from "@/bridge/useAppBridge";
 
-const inactive: TSetupState = { active: false, step: ESetupStep.Idle, path: "", done: 0, total: 0, error: null };
+const inactive: TSetupState = { active: false, step: ESetupStep.Idle, path: "", isFolder: false, done: 0, total: 0, error: null };
 
 export function useSetupState(): TSetupState | null {
   const bridge = useAppBridge();

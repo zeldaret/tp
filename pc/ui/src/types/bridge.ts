@@ -57,6 +57,8 @@ export enum EDispatchType {
   CollectShow = "collect/show",
   CollectHide = "collect/hide",
   SetupBrowse = "setup/browse",
+  SetupBrowseFolder = "setup/browseFolder",
+  SetupBack = "setup/back",
   SetupExtract = "setup/extract",
   SetupFinish = "setup/finish",
   PlayStyleChoose = "playstyle/choose",
@@ -231,7 +233,9 @@ export type TCommand =
   | ({ type: EDispatchType.CollectShow } & TCollectModel)
   | { type: EDispatchType.CollectHide }
   | { type: EDispatchType.SetupBrowse }
-  | { type: EDispatchType.SetupExtract; path: string }
+  | { type: EDispatchType.SetupBrowseFolder }
+  | { type: EDispatchType.SetupBack }
+  | { type: EDispatchType.SetupExtract; path: string; mode: number }
   | { type: EDispatchType.SetupFinish }
   | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean }
   | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }

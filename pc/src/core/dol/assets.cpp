@@ -1,4 +1,5 @@
 #include "cr/core/dol/assets.hpp"
+#include "cr/boot/assets/dvd_provider.hpp"
 #include "rainfall/platform/pc.h"
 
 #include <stdint.h>
@@ -44,6 +45,22 @@ std::string s_gameDataDir;
 std::unordered_map<std::string, std::pair<unsigned char*, size_t>> s_relCache;
 
 bool LoadFile(const char* path, unsigned char** outBuf, size_t* outSize) {
+    if (cr::assets::dvd::isMounted() && !s_gameDataDir.empty() && path) {
+        const std::string p(path);
+        const std::string prefix = s_gameDataDir + "/";
+        if (p.rfind(prefix, 0) == 0) {
+            std::vector<uint8_t> data;
+            if (cr::assets::dvd::readRawFile(p.substr(prefix.size()), data) && !data.empty()) {
+                unsigned char* buf = (unsigned char*)malloc(data.size());
+                if (!buf) return false;
+                memcpy(buf, data.data(), data.size());
+                *outBuf = buf;
+                *outSize = data.size();
+                return true;
+            }
+        }
+    }
+
     FILE* f = fopen(path, "rb");
     if (!f) return false;
     fseek(f, 0, SEEK_END);
@@ -136,16 +153,25 @@ unsigned char* DecompressYaz0(const unsigned char* src, size_t srcSize, size_t* 
 bool ExtractFromRARC(const unsigned char* arc, size_t arcSize, const char* fileName,
                      unsigned char** outBuf, size_t* outSize) {
     if (arcSize < 0x60) return false;
-    if (host32(arc) != 0x52415243u) return false;
 
-    uint32_t headerLen     = host32(arc + 0x08);
-    uint32_t fileDataOff   = host32(arc + 0x0C);
+    bool isBE = false;
+    if (host32(arc) == 0x52415243u) {
+        isBE = false;
+    } else if (be32(arc) == 0x52415243u) {
+        isBE = true;
+    } else {
+        return false;
+    }
+    auto rd32 = [isBE](const unsigned char* p) { return isBE ? be32(p) : host32(p); };
+
+    uint32_t headerLen     = rd32(arc + 0x08);
+    uint32_t fileDataOff   = rd32(arc + 0x0C);
     if ((uint64_t)headerLen + 0x20 > arcSize) return false;
 
     const unsigned char* info = arc + headerLen;
-    uint32_t numFiles      = host32(info + 0x08);
-    uint32_t fileEntryOff  = host32(info + 0x0C);
-    uint32_t stringTableOff= host32(info + 0x14);
+    uint32_t numFiles      = rd32(info + 0x08);
+    uint32_t fileEntryOff  = rd32(info + 0x0C);
+    uint32_t stringTableOff= rd32(info + 0x14);
 
     const unsigned char* files   = info + fileEntryOff;
     const char*          strings = (const char*)info + stringTableOff;
@@ -155,15 +181,15 @@ bool ExtractFromRARC(const unsigned char* arc, size_t arcSize, const char* fileN
 
     for (uint32_t i = 0; i < numFiles; i++) {
         const unsigned char* e = files + i * 20;
-        uint32_t typeFlagsName = host32(e + 0x04);
+        uint32_t typeFlagsName = rd32(e + 0x04);
         uint32_t flags         = (typeFlagsName >> 24) & 0xFF;
         uint32_t nameOff       = typeFlagsName & 0xFFFFFF;
         if (flags & 0x02) continue;
         const char* name = strings + nameOff;
         if (strcmp(name, fileName) != 0) continue;
 
-        uint32_t dataOff  = host32(e + 0x08);
-        uint32_t dataSize = host32(e + 0x0C);
+        uint32_t dataOff  = rd32(e + 0x08);
+        uint32_t dataSize = rd32(e + 0x0C);
         if ((uint64_t)(dataBase - arc) + dataOff + dataSize > arcSize) return false;
 
         unsigned char* buf = (unsigned char*)malloc(dataSize);

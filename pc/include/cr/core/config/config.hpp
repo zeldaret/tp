@@ -38,6 +38,12 @@ enum CreactMode {
     CREACT_DISABLED  = 2
 };
 
+enum AssetSourceMode {
+    ASSET_SOURCE_DISC_IMAGE          = 0,
+    ASSET_SOURCE_EXTRACTED_UNSWAPPED = 1,
+    ASSET_SOURCE_EXTRACTED_SWAPPED   = 2
+};
+
 /* Default Names */
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
@@ -267,6 +273,8 @@ struct PathConfig {
     ConfigEntry<std::string> log_dumps       = configEntry("log_dumps", std::string(LOGS_FOLDERNAME));
 
     ConfigEntry<std::string> active_save     = configEntry("active_save",  std::string("gczelda2"));
+    ConfigEntry<int>         asset_source_mode = configEntry("asset_source_mode", (int)AssetSourceMode::ASSET_SOURCE_DISC_IMAGE);
+    ConfigEntry<std::string> disc_path         = configEntry("disc_path", std::string(""));
 
     auto entries() {
         return std::tie(
@@ -276,7 +284,9 @@ struct PathConfig {
             game_folder, 
             save_folder,
             shader_cache,
-            active_save
+            active_save,
+            asset_source_mode,
+            disc_path
         );
     }
 };

@@ -8,6 +8,8 @@ namespace cr::ui::bridge {
             switch (step) {
                 case setup::Step::Pick:
                     return "pick";
+                case setup::Step::ChooseMode:
+                    return "chooseMode";
                 case setup::Step::Extracting:
                     return "extracting";
                 case setup::Step::Converting:
@@ -47,6 +49,7 @@ namespace cr::ui::bridge {
                 {"active", state.step != setup::Step::Idle && state.step != setup::Step::Finished},
                 {"step", stepName(state.step)},
                 {"path", state.path},
+                {"isFolder", state.isFolder},
                 {"done", state.done},
                 {"total", state.total},
                 {"error", errorName(state.error)},
@@ -58,6 +61,8 @@ namespace cr::ui::bridge {
             Setup() {
                 answer("setup/state", &Setup::current);
                 on("setup/browse", &Setup::browse);
+                on("setup/browseFolder", &Setup::browseFolder);
+                on("setup/back", &Setup::back);
                 on("setup/extract", &Setup::extract);
                 on("setup/finish", &Setup::finish);
             }
@@ -82,8 +87,16 @@ namespace cr::ui::bridge {
                 setup::browse();
             }
 
+            static void browseFolder(const Json &) {
+                setup::browseFolder();
+            }
+
+            static void back(const Json &) {
+                setup::back();
+            }
+
             static void extract(const Json &message) {
-                setup::extract(message.value("path", ""));
+                setup::extract(message.value("path", ""), message.value("mode", 0));
             }
 
             static void finish(const Json &) {

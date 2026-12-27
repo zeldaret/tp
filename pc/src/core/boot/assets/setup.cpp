@@ -1,5 +1,6 @@
 #include "cr/boot/assets/setup.hpp"
 #include "cr/boot/assets/asset_factory.hpp"
+#include "cr/boot/assets/dvd_provider.hpp"
 #include "cr/boot/assets/formats/dat.hpp"
 
 #include "cr/core/config/config.hpp"
@@ -279,11 +280,17 @@ bool swapCatalog(const std::filesystem::path& dir, const std::vector<esfa::inter
     }
 }
 
-bool runGCESFA(const std::filesystem::path& dir, cr::boot::assets::IAssetSource& source) {
+void registerFormats() {
+    static bool registered = false;
+    if (registered) return;
     gcesfa::setLogger(gcesfaLog);
     gcesfa::RegisterDefaultFormats(cr::assets::registry);
-
     cr::assets::RegisterDat(cr::assets::registry);
+    registered = true;
+}
+
+bool runGCESFA(const std::filesystem::path& dir, cr::boot::assets::IAssetSource& source) {
+    registerFormats();
 
     if (gcesfa::IsSwapped(dir).status == gcesfa::SwapStatus::Complete) {
         return true;
@@ -392,10 +399,57 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
     using cr::assets::InstallError;
     using cr::assets::InstallStage;
 
+    registerFormats();
+
+    const int mode = Config::paths.asset_source_mode.value;
+    std::error_code dirEc;
+    const bool isDir = std::filesystem::is_directory(isoPath, dirEc) && !dirEc;
+
+    if (isDir) {
+        if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
+            Config::paths.disc_path.value = isoPath;
+            cr::assets::dvd::mountExtractedUnswapped(isoPath);
+            return InstallError::None;
+        }
+
+        const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+        std::error_code eqEc;
+        if (!std::filesystem::equivalent(isoPath, extractRoot, eqEc) || eqEc) {
+            std::error_code cpEc;
+            std::filesystem::remove_all(extractRoot, cpEc);
+            std::filesystem::copy(isoPath, extractRoot, std::filesystem::copy_options::recursive, cpEc);
+            if (cpEc) {
+                LOG_ERROR("Failed to copy extracted assets from '{}': {}", isoPath, cpEc.message());
+                setupFailure = "Failed to copy extracted assets from:\n" + isoPath;
+                return InstallError::Read;
+            }
+        }
+
+        cr::assets::dvd::unmount();
+        if (report) {
+            report(InstallStage::Converting, 0, 0);
+        }
+        if (!runGCESFA(extractRoot, source)) {
+            setupFailure = conversionFailedMessage(extractRoot);
+            return InstallError::Convert;
+        }
+        writeSwapSchema(extractRoot);
+        return InstallError::None;
+    }
+
     if (!cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
         LOG_INFO("Invalid disc location: {}", isoPath);
         setupFailure = "'" + isoPath + "' is not a valid Twilight Princess disc image.";
         return InstallError::NotDisc;
+    }
+
+    if (mode == AssetSourceMode::ASSET_SOURCE_DISC_IMAGE) {
+        if (!cr::assets::dvd::mountDiscImage(isoPath)) {
+            setupFailure = "Failed to mount disc image:\n" + isoPath;
+            return InstallError::Read;
+        }
+        Config::paths.disc_path.value = isoPath;
+        return InstallError::None;
     }
 
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
@@ -406,6 +460,12 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
         return extracted;
     }
 
+    if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
+        cr::assets::dvd::mountExtractedUnswapped();
+        return InstallError::None;
+    }
+
+    cr::assets::dvd::unmount();
     saveMaster(extractRoot);
 
     if (report) {
@@ -437,6 +497,26 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
         return Readiness::Failed;
     }
 
+    registerFormats();
+
+    const int mode = Config::paths.asset_source_mode.value;
+
+    if (mode == AssetSourceMode::ASSET_SOURCE_DISC_IMAGE) {
+        const std::string isoPath = !disc_location.empty() ? disc_location : Config::paths.disc_path.value;
+        if (isoPath.empty() || !cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
+            return Readiness::NeedsDisc;
+        }
+        if (!cr::assets::dvd::mountDiscImage(isoPath)) {
+            setupFailure = "Failed to mount disc image:\n" + isoPath;
+            return Readiness::Failed;
+        }
+        if (Config::paths.disc_path.value != isoPath) {
+            Config::paths.disc_path.value = isoPath;
+            Config::WriteConfig();
+        }
+        return Readiness::Ready;
+    }
+
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
 
     if (dataExists() && !disc_location.empty() &&
@@ -445,6 +525,22 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
             return Readiness::Failed;
         }
     }
+
+    if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
+        const std::string configuredPath = !disc_location.empty() ? disc_location : Config::paths.disc_path.value;
+        std::error_code ec;
+        if (!configuredPath.empty() && std::filesystem::is_directory(configuredPath, ec) && !ec) {
+            cr::assets::dvd::mountExtractedUnswapped(configuredPath);
+            return Readiness::Ready;
+        }
+        if (dataExists()) {
+            cr::assets::dvd::mountExtractedUnswapped();
+            return Readiness::Ready;
+        }
+        return Readiness::NeedsDisc;
+    }
+
+    cr::assets::dvd::unmount();
 
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {

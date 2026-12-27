@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { EDispatchType } from "@/types/bridge";
 import { ERoute } from "@/types/router";
-import { ESetupAction } from "@/types/setup";
+import { EAssetSourceMode, ESetupAction } from "@/types/setup";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useGameVersion, useUiScale } from "@/hooks";
 import { useSetupState } from "@/hooks/setup/useSetupState";
@@ -21,9 +21,13 @@ export function Setup() {
 
   const act = (action: ESetupAction): void => {
     if (action === ESetupAction.Browse) bridge.dispatch({ type: EDispatchType.SetupBrowse });
+    else if (action === ESetupAction.BrowseFolder) bridge.dispatch({ type: EDispatchType.SetupBrowseFolder });
+    else if (action === ESetupAction.Back) bridge.dispatch({ type: EDispatchType.SetupBack });
     else if (action === ESetupAction.Continue) setLeaving(true);
     else if (action === ESetupAction.Quit) bridge.dispatch({ type: EDispatchType.GameExit });
-    else bridge.dispatch({ type: EDispatchType.SetupExtract, path: setup?.path ?? "" });
+    else if (action === ESetupAction.ModeDisc) bridge.dispatch({ type: EDispatchType.SetupExtract, path: setup?.path ?? "", mode: EAssetSourceMode.DiscImage });
+    else if (action === ESetupAction.ModeExtractedUnswapped) bridge.dispatch({ type: EDispatchType.SetupExtract, path: setup?.path ?? "", mode: EAssetSourceMode.ExtractedUnswapped });
+    else bridge.dispatch({ type: EDispatchType.SetupExtract, path: setup?.path ?? "", mode: EAssetSourceMode.ExtractedSwapped });
   };
 
   const land = (): void => {

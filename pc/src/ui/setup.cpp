@@ -15,7 +15,7 @@ namespace cr::ui::setup {
         bool sBrowsing = false;
 
         bool canPick(Step step) {
-            return step == Step::Pick || step == Step::Error;
+            return step == Step::Pick || step == Step::ChooseMode || step == Step::Error;
         }
 
         void update(Step step, int done, int total) {
@@ -26,16 +26,25 @@ namespace cr::ui::setup {
             sState.revision++;
         }
 
-        void onPicked(void *, const char *const *files, int) {
+        void onPicked(void *userdata, const char *const *files, int) {
             std::lock_guard lock(sMutex);
             sBrowsing = false;
             if (!files || !files[0] || !canPick(sState.step))
                 return;
 
             sState.path = files[0];
-            sState.step = Step::Pick;
+            sState.isFolder = (userdata != nullptr);
+            sState.step = Step::ChooseMode;
             sState.error = assets::InstallError::None;
             sState.revision++;
+        }
+
+        bool tryBeginBrowse() {
+            std::lock_guard lock(sMutex);
+            if (sBrowsing || !canPick(sState.step))
+                return false;
+            sBrowsing = true;
+            return true;
         }
 
         void onReport(assets::InstallStage stage, int done, int total) {
@@ -71,26 +80,45 @@ namespace cr::ui::setup {
 #ifdef __SWITCH__
     void browse() {
     }
+
+    void browseFolder() {
+    }
 #else
     void browse() {
-        {
-            std::lock_guard lock(sMutex);
-            if (sBrowsing || !canPick(sState.step))
-                return;
-            sBrowsing = true;
-        }
+        if (!tryBeginBrowse())
+            return;
 
         cr::platform::common::dialogs::ShowOpenFileDialog(onPicked, nullptr, nullptr, &kDiscFilter, 1, nullptr, false);
     }
+
+    void browseFolder() {
+        if (!tryBeginBrowse())
+            return;
+
+        cr::platform::common::dialogs::ShowOpenFolderDialog(onPicked, reinterpret_cast<void *>(1), nullptr, nullptr, false);
+    }
 #endif
 
-    void extract(const std::string &path) {
+    void back() {
+        std::lock_guard lock(sMutex);
+        if (sState.step != Step::ChooseMode && sState.step != Step::Error)
+            return;
+        sState.step = Step::Pick;
+        sState.error = assets::InstallError::None;
+        sState.revision++;
+    }
+
+    void extract(const std::string &path, int mode) {
         {
             std::lock_guard lock(sMutex);
             if (path.empty() || !canPick(sState.step))
                 return;
 
-            sState.step = Step::Extracting;
+            const int resolvedMode = mode >= 0 ? mode : Config::paths.asset_source_mode.value;
+            Config::paths.asset_source_mode.value = resolvedMode;
+            sState.step = (resolvedMode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_SWAPPED && sState.isFolder)
+                              ? Step::Converting
+                              : Step::Extracting;
             sState.path = path;
             sState.done = 0;
             sState.total = 0;

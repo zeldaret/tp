@@ -3,6 +3,7 @@ import type { TBox } from "./layout";
 export enum ESetupStep {
   Idle = "idle",
   Pick = "pick",
+  ChooseMode = "chooseMode",
   Extracting = "extracting",
   Converting = "converting",
   Done = "done",
@@ -19,8 +20,19 @@ export enum ESetupError {
   Convert = "convert",
 }
 
+export enum EAssetSourceMode {
+  DiscImage = 0,
+  ExtractedUnswapped = 1,
+  ExtractedSwapped = 2,
+}
+
 export enum ESetupAction {
   Browse = "browse",
+  BrowseFolder = "browseFolder",
+  Back = "back",
+  ModeDisc = "modeDisc",
+  ModeExtractedUnswapped = "modeExtractedUnswapped",
+  ModeExtractedSwapped = "modeExtractedSwapped",
   Extract = "extract",
   Retry = "retry",
   Continue = "continue",
@@ -31,6 +43,7 @@ export type TSetupState = {
   active: boolean;
   step: ESetupStep;
   path: string;
+  isFolder: boolean;
   done: number;
   total: number;
   error: ESetupError | null;
