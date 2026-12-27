@@ -578,7 +578,11 @@ bool Z2SeMgr::seStartLevel(JAISoundID soundID, const Vec* posPtr, u32 param_2, s
         break;
     case Z2SE_ENV_PEOPLE_CROWD: {
         f32 scale = 1.0f;
+#if PLATFORM_PC
+        if (Z2GetSceneMgr()->getCurrentRoomNum() == 3 && Z2GetLink() != NULL && Z2GetLink()->getCurrentPos() != NULL) {
+#else
         if (Z2GetSceneMgr()->getCurrentRoomNum() == 3) {
+#endif
             scale = Z2Calc::linearTransform(J3DUD::JMAAbs(Z2GetLink()->getCurrentPos()->x),
                                             600.0f, 3500.0f, 1.0f, 0.1f, false);
         }
