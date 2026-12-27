@@ -4592,6 +4592,8 @@ void daAlink_c::playerInit() {
 #if PLATFORM_PC
     if (!checkInstantMapTransitionStart()) {
         dComIfGp_getPEvtManager()->orderStartDemo();
+    } else {
+        applyInstantDoorStartPos();
     }
 #else
     dComIfGp_getPEvtManager()->orderStartDemo();
@@ -4635,8 +4637,35 @@ void daAlink_c::playerInit() {
 
 #if PLATFORM_PC
 BOOL daAlink_c::checkInstantMapTransitionStart() {
-    return dComIfGp_isInstantMapTransition() && mStartEventID == 0xFF &&
-           getStartMode() != 10 && getStartMode() != 11;
+    if (!dComIfGp_isInstantMapTransition()) {
+        return FALSE;
+    }
+    if (mStartEventID == 0xFF) {
+        return TRUE;
+    }
+    return getStartEvent() == 0xFF && (mStartEventID == 0xCF || mStartEventID == 0xD0);
+}
+
+void daAlink_c::applyInstantDoorStartPos() {
+    if ((mStartEventID != 0xCF && mStartEventID != 0xD0) || checkWolf()) {
+        return;
+    }
+    daAlink_ANM open_anm = (mStartEventID == 0xD0) ? ANM_DOOR_OPEN_RIGHT : ANM_DOOR_OPEN_LEFT;
+    J3DAnmTransform* under_bck = NULL;
+    J3DAnmTransform* upper_bck = NULL;
+    getUnderUpperAnime(open_anm, &under_bck, &upper_bck, 0, 0x10800);
+    if (under_bck != NULL) {
+        J3DTransformInfo end_srt;
+        under_bck->setFrame((f32)(under_bck->getFrameMax() - 1));
+        under_bck->getTransform(0, &end_srt);
+        f32 dx = end_srt.mTranslate.x - l_waitBaseAnime.x;
+        f32 dz = (end_srt.mTranslate.z - l_waitBaseAnime.z) - 70.0f;
+        f32 sin_y = cM_ssin(shape_angle.y);
+        f32 cos_y = cM_scos(shape_angle.y);
+        current.pos.x += dz * sin_y + dx * cos_y;
+        current.pos.z += dz * cos_y - dx * sin_y;
+        old.pos = current.pos;
+    }
 }
 #endif
 
@@ -4765,7 +4794,11 @@ int daAlink_c::setStartProcInit() {
                 mDemo.setStartDemoType();
                 mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
                 mDemo.setMoveAngle(current.angle.y);
+#if PLATFORM_PC
+                mDemo.setTimer(dComIfGp_scaleMapTransitionTime(35));
+#else
                 mDemo.setTimer(35);
+#endif
             }
 
             if (checkModeFlg(0x400)) {

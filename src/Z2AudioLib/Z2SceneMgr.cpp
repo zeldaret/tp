@@ -82,12 +82,17 @@ void Z2SceneMgr::setFadeOutStart(u8 fadeType) {
     s_pcWaveHoldFrames = 0.0f;
 #endif
     setSceneExist(false);
+#if PLATFORM_PC
+    Z2GetSeqMgr()->bgmAllMute(dComIfGp_scaleMapTransitionTime(33), 3.0f / 10.0f);
+    Z2GetSeMgr()->seMoveVolumeAll(0.0f, dComIfGp_scaleMapTransitionTime(33));
+#else
     Z2GetSeqMgr()->bgmAllMute(33,  3.0f / 10.0f);
     Z2GetSeMgr()->seMoveVolumeAll(0.0f, 33);
+#endif
     Z2GetSeqMgr()->setBattleBgmOff(true);
     Z2GetSeqMgr()->stopWolfHowlSong();
 #if PLATFORM_PC
-    load1stWait = dComIfGp_isInstantMapTransition() ? 1 : 40;
+    load1stWait = dComIfGp_isInstantMapTransition() ? 1 : dComIfGp_scaleMapTransitionTime(40);
 #else
     load1stWait = 40;
 #endif
@@ -100,7 +105,11 @@ void Z2SceneMgr::setFadeInStart(u8 fadeType) {
     if (requestDemoWave == 0x7f) {
         Z2GetSeMgr()->seMoveVolumeAll(0.0f, 0);
     } else {
+#if PLATFORM_PC
+        Z2GetSeMgr()->seMoveVolumeAll(1.0f, dComIfGp_scaleMapTransitionTime(33));
+#else
         Z2GetSeMgr()->seMoveVolumeAll(1.0f, 33);
+#endif
 
         if (requestDemoWave == 0x85) {
             Z2GetSoundMgr()->getSeMgr()->getCategory(9)->getParams()->moveVolume(0.0f, 0);
@@ -1792,8 +1801,9 @@ void Z2SceneMgr::_load1stWaveInner_1() {
             Z2GetSeqMgr()->bgmStop(0, 0);
             _load1stWaveInner_2();
         } else {
-            Z2GetSeqMgr()->bgmStop(15, 0);
-            load1stWait = -15;
+            int stopCount = dComIfGp_scaleMapTransitionTime(15);
+            Z2GetSeqMgr()->bgmStop(stopCount, 0);
+            load1stWait = -stopCount;
         }
     } else {
         _load1stWaveInner_2();

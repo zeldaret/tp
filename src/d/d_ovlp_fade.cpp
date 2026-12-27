@@ -41,7 +41,11 @@ static int dOvlpFd_FadeOut(overlap1_class* i_this) {
         mDoAud_setFadeInStart(0);
 
         if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e) {
+#if PLATFORM_PC
+            i_this->field_0xcc = dComIfGp_scaleMapTransitionTime(10);
+#else
             i_this->field_0xcc = 10;
+#endif
         } else if (fpcM_GetProfName(i_this) != fpcNm_OVERLAP6_e) {
             dOvlpFd_startFadeIn(var_r31);
             i_this->field_0xcc = var_r31;
@@ -51,11 +55,20 @@ static int dOvlpFd_FadeOut(overlap1_class* i_this) {
         }
     }
 
+#if PLATFORM_PC
+    f32 ovlp11Threshold = dComIfGp_scaleMapTransitionTimeF(7.0f);
+    if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e && i_this->field_0xcc <= ovlp11Threshold &&
+        i_this->field_0xcc + DELTA_TIME > ovlp11Threshold)
+    {
+        dOvlpFd_startFadeIn(dComIfGp_scaleMapTransitionTime(7));
+    }
+#else
     if (fpcM_GetProfName(i_this) == fpcNm_OVERLAP11_e && i_this->field_0xcc <= 7.0f &&
         i_this->field_0xcc + DELTA_TIME > 7.0f)
     {
         dOvlpFd_startFadeIn(7);
     }
+#endif
 
     fopOvlpM_SceneIsStart();
 
@@ -87,6 +100,9 @@ static int dOvlpFd_FadeIn(overlap1_class* i_this) {
             if (dComIfGp_isEnableNextStage() == 1) {
                 var_r30 = dComIfGp_getNextStageWipeSpeed();
             }
+#if PLATFORM_PC
+            var_r30 = dComIfGp_scaleMapTransitionTime(var_r30);
+#endif
 
             if (!JFWDisplay::getManager()->startFadeOut(var_r30)) {
                 return 1;
@@ -98,7 +114,12 @@ static int dOvlpFd_FadeIn(overlap1_class* i_this) {
         {
             i_this->field_0xd0 = 1;
         } else {
+#if PLATFORM_PC
+            var_r30 = dComIfGp_scaleMapTransitionTime(var_r30);
+            i_this->field_0xd0 = var_r30;
+#else
             i_this->field_0xd0 = 30;
+#endif
         }
 
         i_this->field_0xd4 = var_r30;

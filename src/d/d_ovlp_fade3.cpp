@@ -131,9 +131,17 @@ dOvlpFd3_c::dOvlpFd3_c() {
     if (field_0x11f == 0) {
         field_0x11f = 1;
     }
+#if PLATFORM_PC
+    mTimer = dComIfGp_scaleMapTransitionTime(2);
+    field_0x11f = dComIfGp_scaleMapTransitionTime(field_0x11f);
+#endif
 
     dCam_getBody()->Stop();
+#if PLATFORM_PC
+    mDoGph_gInf_c::startFadeOut(dComIfGp_scaleMapTransitionTime(XREG_S(3) + ((int)field_0x11f >> 1) + 90));
+#else
     mDoGph_gInf_c::startFadeOut(XREG_S(3) + ((int)field_0x11f >> 1) + 90);
+#endif
 }
 
 void dOvlpFd3_c::execFirstSnap() {
@@ -172,8 +180,13 @@ void dOvlpFd3_c::execFadeOut() {
     if (mTimer < 0.0f) {
         mTimer += DELTA_TIME;
         if (mTimer >= 0.0f) {
+#if PLATFORM_PC
+            mDoGph_gInf_c::startFadeOut(dComIfGp_scaleMapTransitionTime(XREG_S(1) + 75));
+            mTimer = dComIfGp_scaleMapTransitionTime(XREG_S(2) + 90);
+#else
             mDoGph_gInf_c::startFadeOut(XREG_S(1) + 75);
             mTimer = XREG_S(2) + 90;
+#endif
             mDoAud_setFadeOutStart(0);
         }
     } else {
@@ -194,7 +207,11 @@ void dOvlpFd3_c::execNextSnap() {
             return;
         }
 #endif
+#if PLATFORM_PC
+        if (!JFWDisplay::getManager()->getFader()->startFadeIn(dComIfGp_scaleMapTransitionTime(XREG_S(4) + 26))) {
+#else
         if (!JFWDisplay::getManager()->getFader()->startFadeIn(XREG_S(4) + 26)) {
+#endif
             mDoAud_setFadeInStart(0);
             field_0x110 += field_0x112;
 

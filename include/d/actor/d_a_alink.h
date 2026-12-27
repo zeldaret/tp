@@ -3579,8 +3579,8 @@ public:
     BOOL peepSubjectCancelTrigger() { return itemTriggerCheck(BTN_B); }
     int getStartMode() { return (fopAcM_GetParam(this) >> 0xC) & 0x1F; }
 #if PLATFORM_PC
-    BOOL checkDoorOpenAnimeRun() const { return mProcID == PROC_DOOR_OPEN && field_0x3198 == 0; }
     BOOL checkInstantMapTransitionStart();
+    void applyInstantDoorStartPos();
 #endif
     bool checkInputOnR() const { return mMoveValue > 0.05f; }
     static u16 getSightBti() { return 0x5B; }
