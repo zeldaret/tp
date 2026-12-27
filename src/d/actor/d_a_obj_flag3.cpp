@@ -225,6 +225,9 @@ inline void FlagCloth2_c::draw() {
     dKy_setLight_again();
     dKy_GxFog_tevstr_set(&mTevStr);
     dKy_setLight_mine(&mTevStr);
+#if PLATFORM_PC
+    for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
     g_env_light.settingTevStruct(0x10, mpFlagPosition, &mTevStr);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);

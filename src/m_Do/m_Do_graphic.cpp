@@ -911,6 +911,9 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
                 }
             }
 
+#if PLATFORM_PC
+            for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
             cLib_addCalc(&g_env_light.field_0x1264, var_f28, SREG_F(5) + 0.1f, SREG_F(4) + 100.0f, 0.0001f);
             l_tevColor0.a = g_env_light.field_0x1264;
             if (l_tevColor0.a <= -254) {

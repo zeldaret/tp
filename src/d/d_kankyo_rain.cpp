@@ -3699,9 +3699,15 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                                     }
 
                                     if (housi_packet->mHousiEff[j].field_0x38 > 32765.0f) {
+#if PLATFORM_PC
+                                        for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
                                         cLib_addCalc(&housi_packet->mHousiEff[j].field_0x44,
                                                         -16384.0f, 0.1f, 500.0f, 0.0001f);
                                     } else {
+#if PLATFORM_PC
+                                        for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
                                         cLib_addCalc(&housi_packet->mHousiEff[j].field_0x44,
                                                         16384.0f, 0.1f, 500.0f, 0.0001f);
                                     }
@@ -3871,6 +3877,9 @@ void dKyr_drawSnow(Mtx drawMtx, u8** tex) {
                     GXSetCurrentMtx(GX_PNMTX0);
 
                     if (g_env_light.field_0xe92 == 0 && sp4C == 0) {
+#if PLATFORM_PC
+                        for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
                         cLib_addCalc(&S_fubuki_ratio, 0.0f, 0.25f, 0.1f, 0.001f);
                         if (S_fubuki_ratio > 0.0f) {
                             spC = 2;
@@ -3879,6 +3888,9 @@ void dKyr_drawSnow(Mtx drawMtx, u8** tex) {
                         if (g_env_light.field_0xe92) {
                             spC = 2;
                         }
+#if PLATFORM_PC
+                        for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
                         cLib_addCalc(&S_fubuki_ratio, 1.0f, 0.25f, 0.1f, 0.001f);
                     }
 
@@ -6292,6 +6304,9 @@ void dKyr_evil_draw(Mtx drawMtx, u8** tex) {
                         } else {
                             sp5C = 0.0f;
                         }
+#if PLATFORM_PC
+                        for (unsigned tick = 0; tick < cr::interp::ticksThisDraw(); tick++)
+#endif
                         cLib_addCalc(&effect->field_0x2c, sp5C, 0.5f, 0.1f, 0.01f);
 
                         daPy_py_c* player = (daPy_py_c*)dComIfGp_getPlayer(0);
