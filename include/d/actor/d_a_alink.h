@@ -2047,6 +2047,7 @@ public:
     bool checkHookshotHang();
     void setThirdPersonAimAngles();
     bool mThirdPersonAimPrev;
+    bool mHoldRollBlocked;
     int mHookHangAutoLook;
     s16 mThirdPersonLookYaw;
     s16 mThirdPersonLookPitch;
