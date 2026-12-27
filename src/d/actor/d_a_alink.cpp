@@ -4182,6 +4182,7 @@ int daAlink_c::createHeap() {
 
 #if PLATFORM_PC
     mThirdPersonAimPrev = false;
+    mHoldRollBlocked = false;
     mHookHangAutoLook = 0;
     mThirdPersonLookYaw = 0;
     mThirdPersonLookPitch = 0;
@@ -9413,6 +9414,9 @@ void daAlink_c::setStickData() {
         && (mProcID != PROC_METAMORPHOSE || mFallVoiceInit == 0)
         )
     {
+#if PLATFORM_PC
+        mHoldRollBlocked = mDoCPd_c::getHoldA(PAD_1) != 0;
+#endif
         u32 demoMode = mDemo.getDemoMode();
 
         if (checkDemoMoveMode(mDemo.getDemoMode())) {
@@ -9452,6 +9456,11 @@ void daAlink_c::setStickData() {
         var_r31 = TRUE;
         field_0x2fe4 = shape_angle.y;
     } else {
+#if PLATFORM_PC
+        if (!mDoCPd_c::getHoldA(PAD_1)) {
+            mHoldRollBlocked = false;
+        }
+#endif
         if (!checkInputOnR()) {
             field_0x2fb9 = 0;
         }
@@ -11984,7 +11993,7 @@ BOOL daAlink_c::checkRAction() {
 BOOL daAlink_c::checkMoveDoAction() {
     if (doTrigger()
 #if PLATFORM_PC
-    || (Config::enhancements.hold_roll.value && doButton() && !checkEventRun()
+    || (Config::enhancements.hold_roll.value && doButton() && !mHoldRollBlocked && !checkEventRun()
         && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
 #endif
     ) {
@@ -16261,13 +16270,11 @@ int daAlink_c::procFrontRollInit() {
         mNormalSpeed = mpHIO->mFrontRoll.m.mMinSpeed;
     }
 
+    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)
 #if PLATFORM_PC
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE) &&
-        !(checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f))
-#else
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE))
+        && (!checkEquipHeavyBoots() || Config::enhancements.iron_boots_speed.value < 1.0f)
 #endif
-    {
+    ) {
         mNormalSpeed *= mpHIO->mItem.mIronBoots.m.mWaterVelocityX;
     } else if (checkHeavyStateOn(TRUE, TRUE)) {
         mNormalSpeed *= mHeavySpeedMultiplier;
@@ -16557,13 +16564,11 @@ int daAlink_c::procSideRollInit(int param_0) {
                    mpHIO->mGuard.mTurnMove.m.mTurnAnm.mInterpolation);
     mNormalSpeed = mpHIO->mGuard.mTurnMove.m.mSideRollSpeed;
 
+    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)
 #if PLATFORM_PC
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE) &&
-        !(checkEquipHeavyBoots() && Config::enhancements.iron_boots_speed.value >= 1.0f))
-#else
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE))
+        && (!checkEquipHeavyBoots() || Config::enhancements.iron_boots_speed.value < 1.0f)
 #endif
-    {
+    ) {
         mNormalSpeed *= mpHIO->mItem.mIronBoots.m.mWaterVelocityX;
     } else if (checkHeavyStateOn(TRUE, TRUE)) {
         mNormalSpeed *= mHeavySpeedMultiplier;

@@ -328,11 +328,18 @@ void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platf
     rainfall::renderer::shutdown();
 }
 
+[[noreturn]] void quitStartup() {
+#if CR_UI_CREACT
+    cr::ui::overlay().close();
+#endif
+    exit(1);
+}
+
 void failStartup(cr::platform::IPlatform& platform, const std::string& message) {
     LOG_ERROR("{}", message.c_str());
     platform.ShowSimpleMessageBox(cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                                   "Courage Reborn could not start", message.c_str(), nullptr);
-    exit(1);
+    quitStartup();
 }
 
 #if PLATFORM_ANDROID
@@ -453,7 +460,7 @@ int main(int argc, char *argv[]) {
 
     if (readiness == cr::assets::Readiness::NeedsDisc && !installGameData(*platform, config.disc_location)) {
         LOG_ERROR("Asset setup failed.");
-        exit(1);
+        quitStartup();
     }
 
     std::string gameData = Paths::UserDirFolder(Config::paths.game_folder).string();

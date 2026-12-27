@@ -277,7 +277,11 @@ static void chain_move(obj_keyhole_class* i_this) {
 
     int chainSteps = 0;
     if (i_this->field_0x2ca6 != 0) {
-        chainSteps = retailSteps(i_this->chainStep);
+        i_this->chainStep += DELTA_TIME;
+        while (i_this->chainStep > 0.001f) {
+            i_this->chainStep -= 1.0f;
+            chainSteps++;
+        }
     }
 
     for (int i = 0; i < 6; i++) {
@@ -294,6 +298,9 @@ static void chain_move(obj_keyhole_class* i_this) {
             cLib_addCalc0(&i_this->chain_s[i].field_0x238, 0.2f, 0.5f + TREG_F(5));
         } else {
             for (int step = 0; step < chainSteps; step++) {
+                for (int j = 0; j < i_this->chain_num; j++) {
+                    i_this->chain_s[i].prevPos[j] = i_this->chain_s[i].field_0x58[j];
+                }
                 chain_control1_2(i_this, &i_this->chain_s[i], i);
             }
             f32 var_f28 = 0.5f + TREG_F(5);
@@ -350,6 +357,7 @@ static void chain_move(obj_keyhole_class* i_this) {
     }
 
     f32 temp_f31 = 0.25f + (0.7f + TREG_F(2));
+    f32 stepRemain = i_this->chainStep < 0.0f ? -i_this->chainStep : 0.0f;
 
     kh_chain_s* chain;
     s16 sp8;
@@ -357,15 +365,22 @@ static void chain_move(obj_keyhole_class* i_this) {
         chain = &i_this->chain_s[i];
         sp8 = 0;
 
+        cXyz drawPos[16];
         for (int j = 0; j < i_this->chain_num; j++) {
-            MtxTrans(chain->field_0x58[j].x, chain->field_0x58[j].y, chain->field_0x58[j].z, 0);
+            drawPos[j] = chain->field_0x58[j] + (chain->prevPos[j] - chain->field_0x58[j]) * stepRemain;
+        }
+
+        for (int j = 0; j < i_this->chain_num; j++) {
+            MtxTrans(drawPos[j].x, drawPos[j].y, drawPos[j].z, 0);
 
             if (i_this->field_0x2ca6 == 0) {
                 cMtx_YrotM(*calc_mtx, chain->field_0x1d8[j].y);
                 cMtx_XrotM(*calc_mtx, chain->field_0x1d8[j].x);
             } else {
-                cMtx_XrotM(*calc_mtx, chain->field_0x1d8[j].x);
-                cMtx_YrotM(*calc_mtx, chain->field_0x1d8[j].y);
+                int link = j < i_this->chain_num - 1 ? j : j - 1;
+                cXyz linkDir = drawPos[link + 1] - drawPos[link];
+                cMtx_XrotM(*calc_mtx, -cM_atan2s(linkDir.y, linkDir.z));
+                cMtx_YrotM(*calc_mtx, cM_atan2s(linkDir.x, JMAFastSqrt(SQUARE(linkDir.y) + SQUARE(linkDir.z))));
             }
 
             cMtx_ZrotM(*calc_mtx, sp8);

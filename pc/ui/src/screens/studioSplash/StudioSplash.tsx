@@ -16,6 +16,7 @@ import "./studioSplash.css";
 const HOLD_MS = 3500;
 const FADE_OUT_MS = 900;
 const bellsStartMS = 36000;
+const splashStartMS = 7800;
 
 export function StudioSplash() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export function StudioSplash() {
 
   const markWritten = useCallback(() => setWritten(true), []);
 
-  useMusic(arrived ? ETrack.Bells : ETrack.Splash, { startMs: arrived ? bellsStartMS : 0 });
+  useMusic(arrived ? ETrack.Bells : ETrack.Splash, { startMs: arrived ? bellsStartMS : splashStartMS });
 
   useBridgeEvent<TEvent>((event) => {
     if (event.type === EBridgeEvent.InputConfirm) leave();

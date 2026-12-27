@@ -15,6 +15,7 @@ struct kh_chain_s {
     /* 0x238 */ f32 field_0x238;
     /* 0x23C */ dCcD_Stts ccStts;
     /* 0x278 */ dCcD_Sph ccSph[3];
+    cXyz prevPos[16];
 };
 
 /**
