@@ -3,7 +3,7 @@ import { useBridgeEvent } from "@getcreact/creact";
 import { EBridgeEvent, ETrack } from "@/types/bridge";
 import type { TEvent } from "@/types/bridge";
 import { ERoute } from "@/types/router";
-import { useMusic, useTimeout, useUiScale, useWarmFrame } from "@/hooks";
+import { useMusic, useMusicControl, useTimeout, useUiScale, useWarmFrame } from "@/hooks";
 import { useSetupState } from "@/hooks/setup/useSetupState";
 import { useRouter } from "@/router/routerContext";
 import { Rain } from "@/parts/rainfallSplash/Rain";
@@ -17,6 +17,7 @@ const RAIN_COUNT = 180;
 
 export function RainfallSplash() {
   const router = useRouter();
+  const music = useMusicControl();
   const warm = useWarmFrame();
   const { px } = useUiScale();
   const setup = useSetupState();
@@ -30,7 +31,10 @@ export function RainfallSplash() {
   };
 
   const skip = (): void => {
-    if (setup?.active === false) finish();
+    if (finishedRef.current || setup?.active !== false) return;
+
+    music.stopAll();
+    finish();
   };
 
   useBridgeEvent<TEvent>((event) => {
