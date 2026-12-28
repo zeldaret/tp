@@ -1,0 +1,32 @@
+.reportLink {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.reportLinkLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.8);
+  white-space: nowrap;
+}
+
+.reportLinkLabelQuiet {
+  color: rgba(234, 225, 198, 0.52);
+}
+
+.reportLinkLabelOn {
+  color: #f0cf6a;
+}
+
+.reportLinkLine {
+  background-color: rgba(240, 207, 106, 0);
+}
+
+.reportLinkLineOn {
+  background-color: rgba(240, 207, 106, 0.7);
+}

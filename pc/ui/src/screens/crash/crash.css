@@ -1,0 +1,34 @@
+@keyframes crashIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.crash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at center, #17120c 0%, #0f0c08 55%, #080604 100%);
+}
+
+.crashColumn {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 400ms ease-in-out;
+  animation: crashIn 500ms ease-out 0s 1 both;
+}
+
+.crashButtons {
+  display: flex;
+  flex-shrink: 0;
+}

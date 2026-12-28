@@ -1,0 +1,38 @@
+.reportField {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  background-color: rgba(9, 8, 5, 0.5);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: background-color 120ms ease-out;
+}
+
+.reportFieldOn {
+  background-color: rgba(30, 25, 15, 0.62);
+}
+
+.reportFieldTyping {
+  background-color: #17130c;
+}
+
+.reportFieldInput {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  caret-color: #f0cf6a;
+}
+
+.reportFieldLine {
+  position: absolute;
+  left: 0;
+  background-color: rgba(214, 200, 160, 0.22);
+  pointer-events: none;
+}
+
+.reportFieldLineOn {
+  background-color: rgba(232, 193, 90, 0.75);
+}
+
+.reportFieldLineTyping {
+  background-color: #f2e6c0;
+}

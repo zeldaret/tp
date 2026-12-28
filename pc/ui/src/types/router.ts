@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 export enum ERoute {
   Rainfall = "rainfall",
+  Crash = "crash",
   Setup = "setup",
   Studio = "studio",
   UpdatePrompt = "updatePrompt",

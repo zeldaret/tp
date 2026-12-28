@@ -208,7 +208,7 @@ export function NameEntry({ title, fields, defaults, lastLabel, problem, onConfi
               onSubmit={submit}
             />
           ))}
-          {layout.showKeyboard && <NameKeyboard layout={layout} cursor={cursor} upper={upper} doneLabel={doneLabel} onHover={hover} onPress={press} />}
+          {layout.showKeyboard && <NameKeyboard layout={layout} rows={nameKeys} cursor={cursor} upper={upper} doneLabel={doneLabel} onHover={hover} onPress={press} />}
           {layout.showLegend && (
             <box className="nameEntryLegend" style={layout.legend}>
               {legend.map((entry) => (

@@ -1,5 +1,6 @@
 import { ERoute } from "@/types/router";
 import type { TRouteScreen } from "@/types/router";
+import { Crash } from "@/screens/crash/Crash";
 import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
 import { ModBrowser } from "@/screens/modBrowser/ModBrowser";
@@ -19,6 +20,7 @@ import { UpdatePrompt } from "@/screens/updatePrompt/UpdatePrompt";
 import { Updates } from "@/screens/updates/Updates";
 
 export const ROUTES: readonly TRouteScreen[] = [
+  { route: ERoute.Crash, screen: Crash },
   { route: ERoute.Rainfall, screen: RainfallSplash },
   { route: ERoute.Setup, screen: Setup },
   { route: ERoute.Studio, screen: StudioSplash },

@@ -1,0 +1,15 @@
+.reportProgress {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: rgba(214, 200, 160, 0.16);
+}
+
+.reportProgressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(90deg, #b8913f 0%, #e8c15a 100%);
+  transition: width 200ms ease-out;
+}

@@ -1,0 +1,32 @@
+@keyframes reportKeyboardIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reportKeyboard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.62);
+  pointer-events: auto;
+  animation: reportKeyboardIn 200ms ease-out 0s 1 both;
+}
+
+.reportKeyboardText {
+  position: absolute;
+  display: flex;
+  background-color: rgba(9, 8, 5, 0.6);
+  overflow: hidden;
+}
+
+.reportKeyboardValue {
+  position: absolute;
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: #f4ecd2;
+}
