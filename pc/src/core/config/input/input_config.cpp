@@ -80,7 +80,6 @@ void InputConfig::parseSection(inih::INIReader& r) {
     deadzone_left      = r.Get<float>(header, "deadzone_left",     std::move(float(deadzone_left)));
     deadzone_right     = r.Get<float>(header, "deadzone_right",    std::move(float(deadzone_right)));
     mouse_sensitivity  = r.Get<float>(header, "mouse_sensitivity", std::move(float(mouse_sensitivity)));
-    mouse_mode         = r.Get<bool> (header, "mousemode",         std::move(bool(mouse_mode)));
     background_input   = r.Get<bool> (header, "background_input",  std::move(bool(background_input)));
     virtual_notches    = r.Get<bool> (header, "virtual_notches",   std::move(bool(virtual_notches)));
     virtual_notch_intensity = r.Get<float>(header, "virtual_notch_intensity", std::move(float(virtual_notch_intensity)));
@@ -123,7 +122,6 @@ void InputConfig::writeSection(inih::INIReader& r) {
     r.InsertEntry(header, "deadzone_left",     deadzone_left);
     r.InsertEntry(header, "deadzone_right",    deadzone_right);
     r.InsertEntry(header, "mouse_sensitivity", mouse_sensitivity);
-    r.InsertEntry(header, "mousemode",         mouse_mode);
 
     r.InsertEntry(header, "invert_x",          invert_x);
     r.InsertEntry(header, "invert_y",          invert_y);
@@ -158,8 +156,6 @@ void InputConfig::resetDefaults() {
 }
 
 void InputConfig::registerWithRainfall() const {
-    rainfall::input::setMouseModeEnabled(mouse_mode);
-
 #ifndef __SWITCH__
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background_input ? "1" : "0");
 #endif
