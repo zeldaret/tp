@@ -663,6 +663,11 @@ int daObjIceBlk_c::checkBgHit() {
 }
 
 void daObjIceBlk_c::bgCheck() {
+    if (DELTA_TIME <= 0.0f) {
+        cLib_offBit<State_e>(mState, STATE_LAND_e);
+        return;
+    }
+
     State_e prev_state = mState;
     mState = STATE_0_e;
 
