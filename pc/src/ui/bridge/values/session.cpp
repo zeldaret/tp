@@ -18,6 +18,17 @@ namespace cr::ui::bridge {
 #endif
         }
 
+        const char *phaseName() {
+            switch (phase()) {
+                case Phase::Boot:
+                    return "menu";
+                case Phase::Crash:
+                    return "crash";
+                default:
+                    return "game";
+            }
+        }
+
         long long ticksToMinutes(OSTime ticks) {
             return ticks > 0 ? ticks / (static_cast<OSTime>(OS_TIMER_CLOCK) * 60) : 0;
         }
@@ -33,7 +44,7 @@ namespace cr::ui::bridge {
         private:
             static Json bootState(const Json &) {
                 return {
-                    {"phase", phase() == Phase::Boot ? "menu" : "game"},
+                    {"phase", phaseName()},
                     {"version", APP_VERSION},
                     {"assetsReady", true},
                     {"defaultIsoPath", nullptr},
@@ -43,7 +54,7 @@ namespace cr::ui::bridge {
 
             static Json gameState(const Json &) {
                 return {
-                    {"scene", phase() == Phase::Boot ? "boot" : "field"},
+                    {"scene", phase() == Phase::Game ? "field" : "boot"},
                     {"paused", phase() == Phase::Game && overlay().visible()},
                     {"fps", 30},
                     {"region", regionName()},

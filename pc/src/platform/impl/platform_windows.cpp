@@ -1,8 +1,13 @@
 #include "cr/platform/impl/platform_windows.hpp"
 
 #include "cr/platform/common/crash_handler.hpp"
+#include "cr/platform/common/privacy.hpp"
+#include "cr/platform/common/process.hpp"
+#include "cr/platform/common/system_facts.hpp"
 #include "cr/utility/log.hpp"
+#include "cr/utility/log_ring.hpp"
 
+#include <atomic>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -21,8 +26,15 @@
 
 CR_FILENAME_LOGGER();
 
-static CRITICAL_SECTION sLogLock;
-static char sCrashDumpDir[512] = {};
+namespace common = cr::platform::common;
+namespace crash_handler = cr::platform::common::crash_handler;
+
+constexpr ULONG kCrashStackBytes = 128 * 1024;
+constexpr DWORD kLogDrainMS = 50;
+constexpr DWORD kCppExceptionCode = 0xE06D7363;
+
+static std::atomic_flag sCrashing = ATOMIC_FLAG_INIT;
+static std::atomic<DWORD> sCrashedThread = 0;
 static wchar_t sCrashDumpDirW[512] = {};
 static wchar_t sCfgPathW[512] = {};
 
@@ -77,17 +89,19 @@ namespace cr::platform::impl {
     }
 
     void PlatformWindows::InstallCrashHandler() {
-        std::string dir = cr::platform::common::crash_handler::GetCrashDumpDirectory();
-        snprintf(sCrashDumpDir, sizeof(sCrashDumpDir), "%s", dir.c_str());
-        MultiByteToWideChar(CP_UTF8, 0, sCrashDumpDir, -1, sCrashDumpDirW, _countof(sCrashDumpDirW));
+        common::privacy::rememberUser();
+        common::process::rememberExecutable();
+        common::rememberSystemFacts();
 
-        std::string cfgUtf8 = cr::platform::common::crash_handler::GetConfigPath();
-        MultiByteToWideChar(CP_UTF8, 0, cfgUtf8.c_str(), -1, sCfgPathW, _countof(sCfgPathW));
+        const std::wstring folder = crash_handler::crashFolder().wstring();
+        wcsncpy_s(sCrashDumpDirW, folder.c_str(), _TRUNCATE);
+        const std::wstring config = std::filesystem::path(crash_handler::GetConfigPath()).wstring();
+        wcsncpy_s(sCfgPathW, config.c_str(), _TRUNCATE);
 
-        InitializeCriticalSection(&sLogLock);
-        cr::platform::common::crash_handler::sLogLockInit = true;
+        ULONG stackBytes = kCrashStackBytes;
+        SetThreadStackGuarantee(&stackBytes);
         SetUnhandledExceptionFilter(PlatformWindows::CrashHandler);
-        LOG_INFO("Crash handler armed (dumps -> {})\n", sCrashDumpDir);
+        LOG_INFO("Crash handler armed (reports -> {})", crash_handler::GetCrashDumpDirectory());
     }
 
     // === Private ===
@@ -99,7 +113,29 @@ namespace cr::platform::impl {
             case EXCEPTION_ILLEGAL_INSTRUCTION:   return "ILLEGAL_INSTRUCTION";
             case EXCEPTION_INT_DIVIDE_BY_ZERO:    return "INT_DIVIDE_BY_ZERO";
             case EXCEPTION_FLT_DIVIDE_BY_ZERO:    return "FLT_DIVIDE_BY_ZERO";
+            case kCppExceptionCode:               return "CPP_EXCEPTION";
             default:                              return "UNKNOWN";
+        }
+    }
+
+    static const char* summarize(DWORD code) {
+        switch (code) {
+            case EXCEPTION_ACCESS_VIOLATION:      return "The game used memory that was not there";
+            case EXCEPTION_ARRAY_BOUNDS_EXCEEDED: return "The game read past the end of a list";
+            case EXCEPTION_STACK_OVERFLOW:        return "The game ran out of stack memory";
+            case EXCEPTION_ILLEGAL_INSTRUCTION:   return "The game ran an instruction the processor does not know";
+            case EXCEPTION_INT_DIVIDE_BY_ZERO:
+            case EXCEPTION_FLT_DIVIDE_BY_ZERO:    return "The game divided by zero";
+            case kCppExceptionCode:               return "The game hit an error it did not handle";
+            default:                              return "The game stopped unexpectedly";
+        }
+    }
+
+    static const char* faultKind(ULONG_PTR operation) {
+        switch (operation) {
+            case 0:  return "reading";
+            case 1:  return "writing";
+            default: return "running";
         }
     }
 
@@ -109,6 +145,7 @@ namespace cr::platform::impl {
 
     void PlatformWindows::WriteSystemInfo(FILE* log) {
         fprintf(log, "\nSystem:\n");
+        fprintf(log, "  OS: %s\n", crash_handler::system().c_str());
 
         MEMORYSTATUSEX mem = {};
         mem.dwLength = sizeof(mem);
@@ -116,11 +153,6 @@ namespace cr::platform::impl {
             fprintf(log, "  RAM: %llu MB total, %llu MB available\n",
                     mem.ullTotalPhys / (1024*1024), mem.ullAvailPhys / (1024*1024));
         }
-
-        OSVERSIONINFOEXA osvi = {};
-        osvi.dwOSVersionInfoSize = sizeof(osvi);
-        fprintf(log, "  OS: Windows %d.%d build %d\n",
-                osvi.dwMajorVersion, osvi.dwMinorVersion, osvi.dwBuildNumber);
 
         SYSTEM_INFO si;
         GetSystemInfo(&si);
@@ -137,37 +169,62 @@ namespace cr::platform::impl {
             return;
         }
         fprintf(log, "\nConfig (config.ini):\n");
+        common::FileOutput output(log);
         char line[512];
         while (fgets(line, sizeof(line), cfg)) {
-            char* nl = strchr(line, '\n');
-            if (nl) *nl = '\0';
-            fprintf(log, "  %s\n", line);
+            output.put("  ");
+            common::privacy::writeRedacted(output, line);
         }
+        output.put("\n");
         fclose(cfg);
     }
 
     LONG WINAPI PlatformWindows::CrashHandler(EXCEPTION_POINTERS* ep) {
-        wchar_t wLogPath[600];
-        wchar_t wDmpPath[600];
-        const wchar_t* base = sCrashDumpDirW[0] ? sCrashDumpDirW : L".";
+        if (sCrashing.test_and_set()) {
+            if (sCrashedThread == GetCurrentThreadId())
+                return EXCEPTION_EXECUTE_HANDLER;
+            Sleep(INFINITE);
+        }
+        sCrashedThread = GetCurrentThreadId();
+        Sleep(kLogDrainMS);
 
-        time_t now = time(NULL);
+        const time_t now = time(NULL);
         struct tm t;
         localtime_s(&t, &now);
 
-        _snwprintf_s(wLogPath, _countof(wLogPath), _TRUNCATE,
-                     L"%s\\crash_%04d%02d%02d_%02d%02d%02d.txt",
-                     base, t.tm_year+1900, t.tm_mon+1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec);
-        _snwprintf_s(wDmpPath, _countof(wDmpPath), _TRUNCATE,
-                     L"%s\\crash_%04d%02d%02d_%02d%02d%02d.dmp",
-                     base, t.tm_year+1900, t.tm_mon+1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec);
+        char name[64];
+        snprintf(name, sizeof(name), "%s%04d%02d%02d_%02d%02d%02d", crash_handler::kFolderPrefix,
+                 t.tm_year+1900, t.tm_mon+1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec);
 
-        char logPath[600];
-        WideCharToMultiByte(CP_UTF8, 0, wLogPath, -1, logPath, sizeof(logPath), nullptr, nullptr);
-        char dmpPath[600];
-        WideCharToMultiByte(CP_UTF8, 0, wDmpPath, -1, dmpPath, sizeof(dmpPath), nullptr, nullptr);
+        static wchar_t folder[600];
+        static wchar_t path[700];
+        _snwprintf_s(folder, _TRUNCATE, L"%s\\%hs", sCrashDumpDirW[0] ? sCrashDumpDirW : L".", name);
+        CreateDirectoryW(folder, NULL);
+        const auto openReportFile = [](const char* file) {
+            _snwprintf_s(path, _TRUNCATE, L"%s\\%hs", folder, file);
+            return _wfopen(path, L"wb");
+        };
 
-        HANDLE dmpFile = CreateFileW(wDmpPath, GENERIC_WRITE, 0, NULL,
+        if (!crash_handler::reporterEnabled()) {
+            if (FILE* handled = openReportFile(crash_handler::kHandledFile))
+                fclose(handled);
+        }
+
+        const DWORD exceptionCode = ep->ExceptionRecord->ExceptionCode;
+        const char* exception = ExceptionCodeToString(exceptionCode);
+        if (FILE* report = openReportFile(crash_handler::kReportFile)) {
+            common::FileOutput output(report);
+            crash_handler::writeReport(output, {name, summarize(exceptionCode), exception, now});
+            fclose(report);
+        }
+        if (FILE* console = openReportFile(crash_handler::kLogFile)) {
+            common::FileOutput output(console);
+            cr::log_ring::write(output);
+            fclose(console);
+        }
+
+        _snwprintf_s(path, _TRUNCATE, L"%s\\%hs", folder, crash_handler::kDumpFile);
+        HANDLE dmpFile = CreateFileW(path, GENERIC_WRITE, 0, NULL,
                                      CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (dmpFile != INVALID_HANDLE_VALUE) {
             MINIDUMP_EXCEPTION_INFORMATION mei;
@@ -179,7 +236,7 @@ namespace cr::platform::impl {
             CloseHandle(dmpFile);
         }
 
-        FILE* log = _wfopen(wLogPath, L"w");
+        FILE* log = openReportFile(crash_handler::kTextFile);
         if (log) {
             fprintf(log, "=== CRASH REPORT ===\n");
             fprintf(log, "Version: %s\n", APP_VERSION);
@@ -195,7 +252,7 @@ namespace cr::platform::impl {
             fprintf(log, "Address:   %p\n", ep->ExceptionRecord->ExceptionAddress);
 
             if (code == EXCEPTION_ACCESS_VIOLATION && ep->ExceptionRecord->NumberParameters >= 2) {
-                const char* op = ep->ExceptionRecord->ExceptionInformation[0] == 0 ? "reading" : "writing";
+                const char* op = faultKind(ep->ExceptionRecord->ExceptionInformation[0]);
                 fprintf(log, "Fault:     %s address 0x%016llX\n", op,
                         (unsigned long long)ep->ExceptionRecord->ExceptionInformation[1]);
             }
@@ -264,8 +321,12 @@ namespace cr::platform::impl {
                 fprintf(log, "  [%02d] 0x%016llX", i, (unsigned long long)addr);
                 if (SymFromAddr(proc, addr, &disp64, sym))
                     fprintf(log, "  %s+0x%X", sym->Name, (unsigned)disp64);
-                if (SymGetLineFromAddr64(proc, addr, &disp, &srcLine))
-                    fprintf(log, "  (%s:%d)", srcLine.FileName, srcLine.LineNumber);
+                if (SymGetLineFromAddr64(proc, addr, &disp, &srcLine)) {
+                    common::FileOutput output(log);
+                    fprintf(log, "  (");
+                    common::privacy::writeRedacted(output, srcLine.FileName);
+                    fprintf(log, ":%lu)", srcLine.LineNumber);
+                }
                 fprintf(log, "\n");
             }
             SymCleanup(proc);
@@ -288,24 +349,24 @@ namespace cr::platform::impl {
             WriteGameState(log);
             WriteConfig(log);
             WriteSystemInfo(log);
-            cr::platform::common::crash_handler::WriteLogRing(log);
 
             fprintf(log, "\n=== END CRASH REPORT ===\n");
             fclose(log);
         }
 
-        char msg[1024];
+        if (crash_handler::reporterEnabled() && common::process::startCrashReporter(name))
+            return EXCEPTION_EXECUTE_HANDLER;
+
+        char folderUtf8[1200];
+        WideCharToMultiByte(CP_UTF8, 0, folder, -1, folderUtf8, sizeof(folderUtf8), nullptr, nullptr);
+        char msg[1600];
         snprintf(msg, sizeof(msg),
                  "The game has crashed.\n\n"
                  "Exception: 0x%08X (%s)\n"
                  "Address: %p\n\n"
-                 "Crash log: %s\n"
-                 "Minidump: %s\n\n"
-                 "Please share the crash log when reporting.",
-                 ep->ExceptionRecord->ExceptionCode,
-                 ExceptionCodeToString(ep->ExceptionRecord->ExceptionCode),
-                 ep->ExceptionRecord->ExceptionAddress,
-                 logPath, dmpPath);
+                 "Crash report: %s\n\n"
+                 "Please share the crash report when reporting.",
+                 exceptionCode, exception, ep->ExceptionRecord->ExceptionAddress, folderUtf8);
 
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Courage-Reborn - Program crash", msg, NULL);
         return EXCEPTION_EXECUTE_HANDLER;

@@ -1,0 +1,22 @@
+.reportCrest {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.reportCrestGlow {
+  position: absolute;
+  background: radial-gradient(ellipse at center, rgba(232, 193, 90, 0.12) 0%, rgba(232, 193, 90, 0) 70%);
+}
+
+.reportCrestGlowBroken {
+  background: radial-gradient(ellipse at center, rgba(214, 104, 48, 0.24) 0%, rgba(214, 104, 48, 0) 70%);
+}
+
+.reportCrestHalf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 700ms ease-in-out;
+}

@@ -15,6 +15,8 @@ namespace cr::ui::gameTextures {
 
     Image decode(const ResTIMG *timg);
 
+    Image shrink(const Image &image, int maxWidth);
+
     std::vector<std::uint8_t> encodePng(const Image &image);
 }
 

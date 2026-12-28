@@ -13,6 +13,7 @@ export enum EPauseItem {
   Freecam = "freecam",
   Screenshots = "screenshots",
   Updates = "updates",
+  BugReport = "bugReport",
 }
 
 export enum EPauseZone {

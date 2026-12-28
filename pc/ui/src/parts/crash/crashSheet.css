@@ -1,0 +1,25 @@
+@keyframes crashSheetIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.crashSheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  background-color: rgba(4, 3, 2, 0.72);
+  pointer-events: auto;
+  animation: crashSheetIn 200ms ease-out 0s 1 both;
+}
+
+.crashSheetPanel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+}

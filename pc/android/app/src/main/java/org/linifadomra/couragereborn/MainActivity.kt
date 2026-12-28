@@ -81,6 +81,12 @@ class MainActivity : SDLActivity() {
 
     private external fun nativeNotifyIsoPicked(path: String?)
 
+    fun uploadReport(url: String, contentType: String, body: ByteArray, progress: Long, status: IntArray): ByteArray {
+        return ReportUploader.upload(url, contentType, body, status) { sent, total -> nativeReportSent(progress, sent, total) }
+    }
+
+    private external fun nativeReportSent(progress: Long, sent: Long, total: Long): Boolean
+
     private fun syncBundledAssets() {
         val stamp = File(filesDir, ".assets_stamp")
         val version = try {

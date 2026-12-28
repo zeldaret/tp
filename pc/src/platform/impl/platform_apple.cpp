@@ -1,5 +1,9 @@
 #include "cr/platform/impl/platform_apple.hpp"
 
+#if !PLATFORM_IOS
+#include "cr/platform/common/signal_crash.hpp"
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
@@ -27,6 +31,12 @@ namespace cr::platform::impl {
             return 0;
         return (size_t)info.phys_footprint;
     }
+
+#if !PLATFORM_IOS
+    void PlatformApple::InstallCrashHandler() {
+        cr::platform::common::signal_crash::install();
+    }
+#endif
 
     void PlatformApple::WriteBacktrace(FILE* log) {
         void* frames[64];

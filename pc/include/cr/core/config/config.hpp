@@ -449,6 +449,7 @@ public:
     static bool ConfigExists();
     static const void ParseConfig();
     static const void WriteConfig();
+    static void setReadOnly();
 
     /* Color Helpers */
     static bool parseColor(const std::string& str, uint8_t& r, uint8_t& g, uint8_t& b, uint8_t& a);

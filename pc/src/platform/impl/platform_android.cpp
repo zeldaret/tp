@@ -1,5 +1,7 @@
 #include "cr/platform/impl/platform_android.hpp"
 
+#include "cr/platform/common/signal_crash.hpp"
+
 #include <string>
 #include <thread>
 
@@ -40,7 +42,9 @@ namespace cr::platform::impl {
         return 8.0f;
     }
 
-    void PlatformAndroid::InstallCrashHandler() {}
+    void PlatformAndroid::InstallCrashHandler() {
+        cr::platform::common::signal_crash::install();
+    }
 
     void PlatformAndroid::OnInitialized() {
         SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");

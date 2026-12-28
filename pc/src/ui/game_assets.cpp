@@ -1,5 +1,6 @@
 #include "cr/ui/game_assets.hpp"
 
+#include "cr/report/screen.hpp"
 #include "cr/ui/game_images.hpp"
 #include "cr/ui/qr_codes.hpp"
 #include "cr/ui/screenshots.hpp"
@@ -99,6 +100,10 @@ namespace cr::ui {
         if (modbrowser::images::handles(relPath))
             return modbrowser::images::read(relPath, out);
 #endif
+        if (relPath == report::screen::kImageName) {
+            out = report::screen::png();
+            return !out.empty();
+        }
         if (isScreenshot(relPath))
             return screenshots::read(screenshotPath(relPath), out);
 
@@ -131,6 +136,8 @@ namespace cr::ui {
             return modbrowser::images::read(relPath, image);
         }
 #endif
+        if (relPath == report::screen::kImageName)
+            return !report::screen::png().empty();
         if (isScreenshot(relPath))
             return screenshots::exists(screenshotPath(relPath));
 

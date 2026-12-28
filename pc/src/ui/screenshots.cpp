@@ -114,38 +114,6 @@ namespace cr::ui::screenshots {
             return name;
         }
 
-        gameTextures::Image thumbnail(const gameTextures::Image &image) {
-            if (image.width <= kThumbWidth)
-                return image;
-
-            const int width = kThumbWidth;
-            const int height = std::max(1, image.height * width / image.width);
-            gameTextures::Image thumb{width, height, std::vector<std::uint8_t>(static_cast<size_t>(width) * height * 4)};
-
-            for (int row = 0; row < height; ++row) {
-                const int top = row * image.height / height;
-                const int bottom = std::max(top + 1, (row + 1) * image.height / height);
-                for (int column = 0; column < width; ++column) {
-                    const int left = column * image.width / width;
-                    const int right = std::max(left + 1, (column + 1) * image.width / width);
-                    unsigned sums[4] = {};
-                    for (int sourceRow = top; sourceRow < bottom; ++sourceRow) {
-                        for (int sourceColumn = left; sourceColumn < right; ++sourceColumn) {
-                            const std::uint8_t *pixel = &image.rgba[(static_cast<size_t>(sourceRow) * image.width + sourceColumn) * 4];
-                            for (int channel = 0; channel < 4; ++channel)
-                                sums[channel] += pixel[channel];
-                        }
-                    }
-
-                    const unsigned count = static_cast<unsigned>((bottom - top) * (right - left));
-                    std::uint8_t *out = &thumb.rgba[(static_cast<size_t>(row) * width + column) * 4];
-                    for (int channel = 0; channel < 4; ++channel)
-                        out[channel] = static_cast<std::uint8_t>(sums[channel] / count);
-                }
-            }
-            return thumb;
-        }
-
         bool writeFile(const std::filesystem::path &path, const std::vector<std::uint8_t> &bytes) {
             if (bytes.empty())
                 return false;
@@ -174,7 +142,7 @@ namespace cr::ui::screenshots {
             std::filesystem::create_directories(thumbFolder(), ec);
 
             const std::string file = newFileName();
-            writeFile(thumbFolder() / toPath(file), gameTextures::encodePng(thumbnail(image)));
+            writeFile(thumbFolder() / toPath(file), gameTextures::encodePng(gameTextures::shrink(image, kThumbWidth)));
             if (!writeFile(folder() / toPath(file), gameTextures::encodePng(image))) {
                 LOG_WARN("failed to save screenshot {}", file);
                 return;
