@@ -269,6 +269,7 @@ services:
           -DCMAKE_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu \
           -DFFI_INCLUDE_DIR=/usr/include/x86_64-linux-gnu \
           -DFFI_LIBRARY=/usr/lib/x86_64-linux-gnu/libffi.so \
+          -DRAINFALL_LLD=$$(dirname $$(readlink -f /usr/bin/clang))/ld.lld \
         && cmake --build /build/android-host-tools --target shadercross -j$${ANDROID_JOBS:-12} \
         && env -u CMAKE_LIBRARY_PATH -u CMAKE_INCLUDE_PATH -u FFI_INCLUDE_DIR -u FFI_LIBRARY \
         PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
