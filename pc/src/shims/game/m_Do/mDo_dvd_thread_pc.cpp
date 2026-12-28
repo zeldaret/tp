@@ -20,6 +20,7 @@
 #if PC_MOD
 #include "cr/mod/api/stage.hpp"
 #endif
+#include "cr/boot/assets/dvd_provider.hpp"
 #include "cr/mod/overrides.hpp"
 #include "cr/utility/log.hpp"
 
@@ -53,19 +54,25 @@ static void convertGamePathForDvd(char* pcPath, size_t size, const char* gamePat
 #endif
 }
 
+static std::string fallbackJpcPath(const std::string& path) {
+    static const char kPrimary[] = "common.jpc"; // GC file
+    static const char kFallback[] = "common-r.jpc"; // Wii file
+    const size_t primaryLen = sizeof(kPrimary) - 1;
+
+    if (path.size() >= primaryLen &&
+        path.compare(path.size() - primaryLen, primaryLen, kPrimary) == 0) {
+        return path.substr(0, path.size() - primaryLen) + kFallback;
+    }
+    return {};
+}
+
 static FILE* openGameFileWithFallback(const std::string& pcPath) {
     FILE* fp = pc_fopen(pcPath.c_str(), "rb");
     if (fp)
         return fp;
 
-    static const char kPrimary[] = "common.jpc"; // GC file
-    static const char kFallback[] = "common-r.jpc"; // Wii file
-    const size_t primaryLen = sizeof(kPrimary) - 1;
-
-    if (pcPath.size() >= primaryLen &&
-        pcPath.compare(pcPath.size() - primaryLen, primaryLen, kPrimary) == 0) {
-        std::string alt = pcPath.substr(0, pcPath.size() - primaryLen);
-        alt += kFallback;
+    const std::string alt = fallbackJpcPath(pcPath);
+    if (!alt.empty()) {
         return pc_fopen(alt.c_str(), "rb");
     }
 
@@ -241,29 +248,51 @@ mDoDvdThd_toMainRam_c* mDoDvdThd_toMainRam_c::create(const char* path, unsigned 
         }
     }
 
-    std::thread t([cmd, pathStr, modded]() {
-        FILE* fp = modded ? nullptr : openGameFileWithFallback(pathStr);
+    const std::string rawPath = path ? path : "";
+    std::thread t([cmd, pathStr, rawPath, modded]() {
+        JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
+        bool loaded = false;
+
         if (modded) {
             cmd->mDataSize = (s32)modded->size();
-            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
             cmd->mData = JKRAllocFromHeap(heap, cmd->mDataSize, 32);
             if (cmd->mData)
                 memcpy(cmd->mData, modded->data(), modded->size());
-        } else if (fp) {
+            loaded = true;
+        } else if (cr::assets::dvd::isMounted()) {
+            DVDFileInfo fi{};
+            bool opened = DVDOpen(rawPath.c_str(), &fi);
+            if (!opened) {
+                const std::string alt = fallbackJpcPath(rawPath);
+                if (!alt.empty()) {
+                    opened = DVDOpen(alt.c_str(), &fi);
+                }
+            }
+            if (opened) {
+                cmd->mDataSize = static_cast<s32>(fi.length);
+                cmd->mData = JKRAllocFromHeap(heap, cmd->mDataSize, 32);
+                if (cmd->mData && cmd->mDataSize > 0) {
+                    DVDReadPrio(&fi, cmd->mData, cmd->mDataSize, 0, 2);
+                }
+                DVDClose(&fi);
+                loaded = true;
+            }
+        } else if (FILE* fp = openGameFileWithFallback(pathStr)) {
             fseek(fp, 0, SEEK_END);
             cmd->mDataSize = ftell(fp);
             fseek(fp, 0, SEEK_SET);
 
-            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
             cmd->mData = JKRAllocFromHeap(heap, cmd->mDataSize, 32);
-
             if (cmd->mData) {
                 fread(cmd->mData, 1, cmd->mDataSize, fp);
             }
             fclose(fp);
-        } else {
-            printf("[mDoDvdThd] WARNING: Could not load: %s (using empty data)\n", pathStr.c_str());
-            JKRHeap* heap = cmd->mHeap ? cmd->mHeap : (JKRHeap*)mDoExt_getArchiveHeap();
+            loaded = true;
+        }
+
+        if (!loaded) {
+            printf("[mDoDvdThd] WARNING: Could not load: %s (using empty data)\n",
+                   cr::assets::dvd::isMounted() ? rawPath.c_str() : pathStr.c_str());
             cmd->mData = JKRAllocFromHeap(heap, 256, 32);
             if (cmd->mData)
                 memset(cmd->mData, 0, 256);

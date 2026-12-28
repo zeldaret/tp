@@ -9,6 +9,7 @@ namespace cr::ui::setup {
     enum class Step {
         Idle,
         Pick,
+        ChooseMode,
         Extracting,
         Converting,
         Done,
@@ -19,6 +20,7 @@ namespace cr::ui::setup {
     struct State {
         Step step = Step::Idle;
         std::string path;
+        bool isFolder = false;
         int done = 0;
         int total = 0;
         assets::InstallError error = assets::InstallError::None;
@@ -33,7 +35,11 @@ namespace cr::ui::setup {
 
     void browse();
 
-    void extract(const std::string &path);
+    void browseFolder();
+
+    void back();
+
+    void extract(const std::string &path, int mode = -1);
 
     void finish();
 } // namespace cr::ui::setup

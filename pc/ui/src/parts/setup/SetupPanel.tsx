@@ -60,7 +60,7 @@ export function SetupPanel({ layout, setup, locked, onAction }: ISetupPanelProps
 
   const width = layout.columnWidth;
   const failed = setup.step === ESetupStep.Error;
-  const picking = setup.step === ESetupStep.Pick || failed;
+  const picking = setup.step === ESetupStep.Pick || setup.step === ESetupStep.ChooseMode || failed;
   const subtitleFont = layout.subtitleFont;
   const subtitleClass = ["setupPanelSubtitle", failed && "setupPanelSubtitleFailed", layout.actionsStacked && "setupPanelSubtitleLeft"].filter(Boolean).join(" ");
 

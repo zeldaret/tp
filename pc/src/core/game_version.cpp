@@ -1,5 +1,6 @@
 #include "cr/core/game_version.hpp"
 
+#include "cr/boot/assets/dvd_provider.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/utility/log.hpp"
 
@@ -165,20 +166,23 @@ namespace {
 } // namespace
 
 bool cr::game::ReadDiscIdentity(const std::filesystem::path &gameRoot, DiscIdentity &out) {
-    const std::filesystem::path bootPath = gameRoot / "sys" / "boot.bin";
-
-    std::ifstream in(bootPath, std::ios::binary);
-    if (!in) {
-        LOG_ERROR("Cannot open disc header at {}", bootPath.string());
-        return false;
-    }
-
     char header[kDiscHeaderLength];
-    in.read(header, sizeof(header));
-    if (static_cast<size_t>(in.gcount()) != sizeof(header)) {
-        LOG_ERROR("Disc header at {} is truncated ({} of {} bytes)",
-                  bootPath.string(), in.gcount(), sizeof(header));
-        return false;
+
+    if (!cr::assets::dvd::readBootHeader(header, sizeof(header))) {
+        const std::filesystem::path bootPath = gameRoot / "sys" / "boot.bin";
+
+        std::ifstream in(bootPath, std::ios::binary);
+        if (!in) {
+            LOG_ERROR("Cannot open disc header at {}", bootPath.string());
+            return false;
+        }
+
+        in.read(header, sizeof(header));
+        if (static_cast<size_t>(in.gcount()) != sizeof(header)) {
+            LOG_ERROR("Disc header at {} is truncated ({} of {} bytes)",
+                      bootPath.string(), in.gcount(), sizeof(header));
+            return false;
+        }
     }
 
     std::memcpy(out.gameCode, header + kGameCodeOffset, kGameCodeLength);
