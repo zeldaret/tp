@@ -32,6 +32,7 @@
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/viewport.hpp"
 #include "cr/interp/interp.hpp"
+#include "rainfall/render/rf/render.hpp"
 #endif
 
 #if (PLATFORM_WII || PLATFORM_SHIELD)
@@ -1016,7 +1017,8 @@ void dMenu_DmapBg_c::draw() {
         const f32 stretchX = Config::display.scale_menus ? mDoGph_gInf_c::getScale() : 1.0f;
         const f32 centerX = FB_WIDTH * 0.5f;
         mpBackTexture->draw(centerX + (local_28c - centerX) * stretchX, field_0xd94 + mpBackTexture->getBounds().i.y,
-                            mpBackTexture->getWidth() * stretchX, mpBackTexture->getHeight(), false, false, false);
+                            mpBackTexture->getWidth() * stretchX, mpBackTexture->getHeight(),
+                            rainfall::render::isMirrored(), false, false);
 #else
         mpBackTexture->draw(local_28c, field_0xd94 + mpBackTexture->getBounds().i.y, mpBackTexture->getWidth(),
                             mpBackTexture->getHeight(), false, false, false);
@@ -1933,11 +1935,25 @@ void dMenu_Dmap_c::_move() {
 void dMenu_Dmap_c::setMapTexture() {
     f32 mapBlendPer = mMapCtrl->getMapBlendPer();
     mpDrawBg->getMapPane()->setBlendRatio(mapBlendPer, 1.0f - mapBlendPer);
+#if PLATFORM_PC
+    mpDrawBg->getMapPane()->setMirror(rainfall::render::isMirrored() ? J2DMirror_X : MIRROR0);
+#endif
 }
 
 void dMenu_Dmap_c::mapBgAnime() {
     mpDrawBg->mapScreenAnime();
 }
+
+#if PLATFORM_PC
+static u8 swapHorizontalArrows(u8 i_direction) {
+    const u8 horizontal = dMeterHaihai_c::DIR_LEFT_e | dMeterHaihai_c::DIR_RIGHT_e;
+    const u8 shown = i_direction & horizontal;
+    if (shown == dMeterHaihai_c::DIR_LEFT_e || shown == dMeterHaihai_c::DIR_RIGHT_e) {
+        i_direction ^= horizontal;
+    }
+    return i_direction;
+}
+#endif
 
 void dMenu_Dmap_c::mapControl() {
     u8 temp_r27 = field_0x17e;
@@ -1983,6 +1999,11 @@ void dMenu_Dmap_c::mapControl() {
         f32 temp_f28 = (var_f29 / 100.0f) * var_f31;
         f32 sp18 = temp_f28 * cM_ssin(stick_angle);
         f32 sp14 = temp_f28 * cM_scos(stick_angle);
+#if PLATFORM_PC
+        if (rainfall::render::isMirrored()) {
+            sp18 = -sp18;
+        }
+#endif
         mMapCtrl->setPlusZoomCenterX(sp18);
         mMapCtrl->setPlusZoomCenterZ(sp14);
     }
@@ -2014,6 +2035,12 @@ void dMenu_Dmap_c::mapControl() {
         if (mMapCtrl->getDispCenterZ() < mMapCtrl->getZoomCenterMaxZ()) {
             mpDrawBg->field_0xdda |= 2;
         }
+
+#if PLATFORM_PC
+        if (rainfall::render::isMirrored()) {
+            mpDrawBg->field_0xdda = swapHorizontalArrows(mpDrawBg->field_0xdda);
+        }
+#endif
 
         mpDrawBg->mpMeterHaihai->_execute(0);
     }
@@ -2176,6 +2203,11 @@ void dMenu_Dmap_c::_draw() {
                 f32 sp14[2];
                 sp14[0] = -(field_0x134 + (100.0f * (sp24 * mMapCtrl->getPixelPerCm())));
                 sp14[1] = -(field_0x138 + 100.0f * (sp20 * mMapCtrl->getPixelPerCm()));
+#if PLATFORM_PC
+                if (rainfall::render::isMirrored()) {
+                    sp14[0] = -sp14[0];
+                }
+#endif
 
                 Vec spC;
                 spC.x = mpDrawBg->mMapScreen[0]->search(MULTI_CHAR('center_n'))->getGlbBounds().i.x + (mpDrawBg->mMapScreen[0]->search(MULTI_CHAR('center_n'))->getWidth() / 2);
