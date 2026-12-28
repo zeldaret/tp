@@ -564,6 +564,9 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
     dComIfG_Bgsp().ClrMoveFlag();
 
     if (!fopOvlpM_IsPeek() && !dComIfG_resetToOpening(i_this)) {
+#if PLATFORM_PC
+        dComIfGp_setMapTransitionMode(Config::enhancements.map_transitions.value);
+#endif
         if (dComIfGp_isEnableNextStage()
             #if DEBUG
             && !dScnMenu_c::isAutoSelect()
@@ -578,23 +581,18 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
             }
             #endif
 
-#ifdef PLATFORM_PC
-            daAlink_c* player = daAlink_getAlinkActorClass();
-            bool instant = Config::enhancements.one_frame_map_transitions.value;
-            bool door_open_anime = player != NULL && player->checkDoorOpenAnimeRun();
-
-            if (instant && door_open_anime) {
-                dComIfGp_setInstantMapTransition(false);
-            } else if (instant) {
-                dComIfGp_setInstantMapTransition(true);
+#if PLATFORM_PC
+            if (dComIfGp_isInstantMapTransition()) {
                 fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, fpcNm_OVERLAP3_e, 0);
             } else
 #endif
             {
-#ifdef PLATFORM_PC
-                dComIfGp_setInstantMapTransition(false);
-#endif
+#if PLATFORM_PC
+                int rt = fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, l_wipeType[wipe],
+                                           dComIfGp_scaleMapTransitionTime(5));
+#else
                 int rt = fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, l_wipeType[wipe], 5);
+#endif
 
                 int hour = dKy_getdaytime_hour();
                 BOOL isDaytime = (hour >= 6 && hour < 18) ? FALSE : TRUE;

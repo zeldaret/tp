@@ -512,8 +512,8 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Warp without transforming into a wolf",
                     .boolPtr = &Config::enhancements.human_warp.value}},
                 MenuOption{{
-                    .label = "Retain Wolf Sense",
-                    .description = "Keep wolf senses on after leaving wolf form",
+                    .label = "Retain Wolf Sense on hit",
+                    .description = "Keep wolf senses on when getting hit",
                     .boolPtr = &Config::enhancements.retain_wolf_sense.value}},
                 MenuOption{{
                     .label = "Auto-Collect Tears",
@@ -550,13 +550,20 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Skip the goat herding sequences",
                     .boolPtr = &Config::enhancements.goat_herding_skip.value}},
                 MenuOption{{
-                    .label = "Instant Map Transitions",
-                    .description = "Remove the delay between areas",
-                    .boolPtr = &Config::enhancements.one_frame_map_transitions.value}},
+                    .label = "Map Transitions",
+                    .description = "Speed up or remove transitions between areas",
+                    .type = OptionType::Cycle,
+                    .choices = {"Vanilla", "Fast (2x)", "Instant"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::enhancements.map_transitions.value}},
                 MenuOption{{
                     .label = "Instant Text",
                     .description = "Text boxes print instantly",
                     .boolPtr = &Config::enhancements.instant_text.value}},
+                MenuOption{{
+                    .label = "Fast Saving",
+                    .description = "Remove the forced wait when saving, copying, erasing and creating files",
+                    .boolPtr = &Config::enhancements.fast_saving.value}},
                 MenuOption{{
                     .label = "Skip Rupee Animations",
                     .description = "Skip the pickup animation for new rupees",

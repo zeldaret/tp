@@ -44,6 +44,12 @@ enum AssetSourceMode {
     ASSET_SOURCE_EXTRACTED_SWAPPED   = 2
 };
 
+enum MapTransitionMode {
+    MAP_TRANSITION_VANILLA = 0,
+    MAP_TRANSITION_FAST    = 1,
+    MAP_TRANSITION_INSTANT = 2
+};
+
 /* Default Names */
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
@@ -121,7 +127,8 @@ struct EnhancementConfig {
     ConfigEntry<bool> story_skip        = CONFIG_ENTRY_BOOLEAN("story_skip");
     ConfigEntry<bool> goat_herding_skip = CONFIG_ENTRY_BOOLEAN("skip_goats");
     ConfigEntry<bool> instant_text  = CONFIG_ENTRY_BOOLEAN("instant_text");
-    ConfigEntry<bool> one_frame_map_transitions = CONFIG_ENTRY_BOOLEAN("one_frame_map_transitions");
+    ConfigEntry<bool> fast_saving   = CONFIG_ENTRY_BOOLEAN("fast_saving");
+    ConfigEntry<int> map_transitions = configEntry("map_transitions", (int)MapTransitionMode::MAP_TRANSITION_VANILLA);
     ConfigEntry<bool> rupee_anim        = CONFIG_ENTRY_BOOLEAN("rupee_anim");
     ConfigEntry<bool> dpad_transform    = CONFIG_ENTRY_BOOLEAN("dpad_transform");
     ConfigEntry<bool> warp_as_human     = CONFIG_ENTRY_BOOLEAN("warp_as_human");
@@ -188,9 +195,10 @@ struct EnhancementConfig {
             title_skip,
             story_skip,
             goat_herding_skip,
-            one_frame_map_transitions,
+            map_transitions,
             rupee_anim,
             instant_text,
+            fast_saving,
             warp_as_human,
             dpad_transform,
             disable_screen_freeze,

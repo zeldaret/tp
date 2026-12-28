@@ -29,6 +29,52 @@ static const char* sActionKeys[] = {
 
 static const int sActionTableCount = (int)(sizeof(sActionNames) / sizeof(sActionNames[0]));
 
+static bool bindingsEqual(rainfall::input::Binding a, rainfall::input::Binding b) {
+    return a.type == b.type && a.code == b.code && a.type != rainfall::input::SourceType::None;
+}
+
+static rainfall::input::Binding readBinding(inih::INIReader& r, const char* header, int action, int slot) {
+    char key[32];
+    snprintf(key, sizeof(key), "%s_%d", sActionKeys[action], slot);
+    std::string val = r.Get<std::string>(header, key, std::string("none"));
+    rainfall::input::Binding parsed;
+    return rainfall::input::parseBinding(val.c_str(), &parsed) ? parsed : rainfall::input::bindingNone();
+}
+
+#ifdef __SWITCH__
+static bool hasControllerInKeyboardSlot(inih::INIReader& r, const char* header) {
+    for (int a = 0; a < GC_ACTION_COUNT; a++) {
+        if (a != GC_L && readBinding(r, header, a, 0).type != rainfall::input::SourceType::None)
+            return true;
+    }
+    return false;
+}
+
+static void loadKeyboardSlotLayout(InputConfig& config, inih::INIReader& r) {
+    for (int a = 0; a < GC_ACTION_COUNT; a++) {
+        rainfall::input::Binding original = readBinding(r, config.header, a, 0);
+        if (original.type != rainfall::input::SourceType::None)
+            config.setBinding(a, 1, original);
+    }
+
+    rainfall::input::Binding reboundL = readBinding(r, config.header, GC_L, 1);
+    if (reboundL.type != rainfall::input::SourceType::None && !bindingsEqual(reboundL, config.bindings[GC_L][0])) {
+        config.setBinding(GC_L, 0, config.bindings[GC_L][1]);
+        config.setBinding(GC_L, 1, reboundL);
+    }
+
+    for (int a = 0; a < GC_ACTION_COUNT; a++) {
+        rainfall::input::Binding rebound = readBinding(r, config.header, a, 1);
+        if (a == GC_L || rebound.type == rainfall::input::SourceType::None) continue;
+
+        if (config.bindings[a][1].type == rainfall::input::SourceType::None)
+            config.setBinding(a, 1, rebound);
+        else
+            config.applyRebind(a, 1, rebound);
+    }
+}
+#endif
+
 void InputConfig::parseSection(inih::INIReader& r) {
     resetDefaults();
     deadzone_left      = r.Get<float>(header, "deadzone_left",     std::move(float(deadzone_left)));
@@ -54,13 +100,17 @@ void InputConfig::parseSection(inih::INIReader& r) {
     invert_x_aiming    = r.Get<bool>(header, "invert_x_aiming",    std::move(bool(invert_x_aiming)));
     invert_y_aiming    = r.Get<bool>(header, "invert_y_aiming",    std::move(bool(invert_y_aiming)));
 
+#ifdef __SWITCH__
+    if (hasControllerInKeyboardSlot(r, header)) {
+        loadKeyboardSlotLayout(*this, r);
+        return;
+    }
+#endif
+
     for (int a = 0; a < GC_ACTION_COUNT && a < sActionTableCount; a++) {
         for (int s = 0; s < 2; s++) {
-            char key[32];
-            snprintf(key, sizeof(key), "%s_%d", sActionKeys[a], s);
-            std::string val = r.Get<std::string>(header, key, std::string("none"));
-            rainfall::input::Binding parsed;
-            if (rainfall::input::parseBinding(val.c_str(), &parsed) && parsed.type != rainfall::input::SourceType::None)
+            rainfall::input::Binding parsed = readBinding(r, header, a, s);
+            if (parsed.type != rainfall::input::SourceType::None)
                 bindings[a][s] = parsed;
         }
     }
@@ -157,10 +207,6 @@ int InputConfig::gamepadButtonFor(int action, int fallback) const {
             return bindings[action][slot].code;
     }
     return fallback;
-}
-
-static bool bindingsEqual(rainfall::input::Binding a, rainfall::input::Binding b) {
-    return a.type == b.type && a.code == b.code && a.type != rainfall::input::SourceType::None;
 }
 
 void InputConfig::applyRebind(int action, int slot, rainfall::input::Binding binding) {

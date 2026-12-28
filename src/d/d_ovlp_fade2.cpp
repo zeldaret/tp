@@ -107,7 +107,11 @@ void dOvlpFd2_dlst_c::draw() {
 dOvlpFd2_c::dOvlpFd2_c() {
     setExecute(&dOvlpFd2_c::execFirstSnap);
     dComIfGp_2dShowOff();
+#if PLATFORM_PC
+    mTimer = dComIfGp_scaleMapTransitionTime(2);
+#else
     mTimer = 2;
+#endif
 }
 
 void dOvlpFd2_c::execFirstSnap() {
@@ -115,7 +119,11 @@ void dOvlpFd2_c::execFirstSnap() {
         if ((mTimer = countDown(mTimer)) == 0.0f) {
             setExecute(&dOvlpFd2_c::execFadeOut);
             fopOvlpM_Done(this);
+#if PLATFORM_PC
+            mTimer = dComIfGp_scaleMapTransitionTimeF(-12.0f);
+#else
             mTimer = -12.0f;
+#endif
         }
 
         dComIfGp_setWindowNum(0);
@@ -124,7 +132,11 @@ void dOvlpFd2_c::execFirstSnap() {
 
 void dOvlpFd2_c::execFadeOut() {
     dComIfGp_setWindowNum(0);
+#if PLATFORM_PC
+    cLib_chaseAngleS(&field_0x112, 2000, (s16)(100 * dComIfGp_getMapTransitionSpeed()));
+#else
     cLib_chaseAngleS(&field_0x112, 2000, 100);
+#endif
 
     // fake match?
     s16 temp_r5 = ((((field_0x110 + 0x4000) & 0x8000) | 0x4000) - field_0x112);
@@ -137,7 +149,11 @@ void dOvlpFd2_c::execFadeOut() {
                 fopOvlpM_SceneIsStart();
                 setExecute(&dOvlpFd2_c::execNextSnap);
                 field_0x110 = -0x4000;
+#if PLATFORM_PC
+                mTimer = dComIfGp_scaleMapTransitionTime(15);
+#else
                 mTimer = 15;
+#endif
             }
         }
     }
@@ -145,20 +161,34 @@ void dOvlpFd2_c::execFadeOut() {
     if (mTimer < 0.0f) {
         mTimer += DELTA_TIME;
         if (mTimer >= 0.0f) {
+#if PLATFORM_PC
+            mDoGph_gInf_c::startFadeOut(dComIfGp_scaleMapTransitionTime(16));
+            mTimer = dComIfGp_scaleMapTransitionTime(TREG_S(1) + 20);
+#else
             mDoGph_gInf_c::startFadeOut(16);
             mTimer = TREG_S(1) + 20;
+#endif
         }
     } else {
         mTimer = countDown(mTimer);
     }
 
     ANGLE_ADD(field_0x114, dtStepS(TREG_S(0) + 0x800));
+#if PLATFORM_PC
+    cLib_addCalc2(&field_0x118, TREG_F(1) + 1.0f, 1.0f,
+                  (TREG_F(2) + 0.05f) * dComIfGp_getMapTransitionSpeed());
+#else
     cLib_addCalc2(&field_0x118, TREG_F(1) + 1.0f, 1.0f, TREG_F(2) + 0.05f);
+#endif
 }
 
 void dOvlpFd2_c::execNextSnap() {
     if ((mTimer = countDown(mTimer)) == 0.0f) {
+#if PLATFORM_PC
+        if (!JFWDisplay::getManager()->getFader()->startFadeIn(dComIfGp_scaleMapTransitionTime(16))) {
+#else
         if (!JFWDisplay::getManager()->getFader()->startFadeIn(16)) {
+#endif
             field_0x110 += field_0x112;
             field_0x11c = 0;
 
@@ -172,7 +202,11 @@ void dOvlpFd2_c::execNextSnap() {
 void dOvlpFd2_c::execFadeIn() {
     field_0x114 -= dtStepS(TREG_S(0) + 0x800);
 
+#if PLATFORM_PC
+    cLib_addCalc0(&field_0x118, 1.0f, (TREG_F(3) + 0.03f) * dComIfGp_getMapTransitionSpeed());
+#else
     cLib_addCalc0(&field_0x118, 1.0f, TREG_F(3) + 0.03f);
+#endif
     if (field_0x118 < 0.001f) {
         if (field_0x11e == 0) {
             fopOvlpM_SceneIsStart();

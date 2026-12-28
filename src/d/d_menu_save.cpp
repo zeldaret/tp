@@ -22,6 +22,7 @@
 #include "f_op/f_op_msg_mng.h"
 
 #if PLATFORM_PC
+#include "cr/core/config/config.hpp"
 #include "cr/core/render/letterbox.hpp"
 #endif
 
@@ -57,6 +58,15 @@ static int YnSelStartFrameTbl[2][2] = {
 static int YnSelEndFrameTbl[2][2] = {{2138, 3171}, {2150, 3181}};
 
 static dMs_HIO_c g_msHIO;
+
+static u8 cardWaitFrames() {
+#if PLATFORM_PC
+    if (Config::enhancements.fast_saving.value) {
+        return 0;
+    }
+#endif
+    return g_msHIO.mCardWaitFrames;
+}
 
 dMs_HIO_c::dMs_HIO_c() {
     mDisplayWaitFrames = 15;
@@ -1271,7 +1281,7 @@ void dMenu_save_c::cardFormatYesSel2Disp() {
     bool moveAnm = yesnoMenuMoveAnm();
 
     if (txtChangeAnm == true && moveAnm == true) {
-        mWaitTimer = g_msHIO.mCardWaitFrames;
+        mWaitTimer = cardWaitFrames();
         g_mDoMemCd_control.command_format();
         mMenuProc = PROC_MEMCARD_FORMAT;
     }
@@ -1343,7 +1353,7 @@ void dMenu_save_c::makeGameFileDisp() {
     bool ketteiDispAnm = ketteiTxtDispAnm();
 
     if (txtChangeAnm == true && moveAnm == true && ketteiDispAnm == true) {
-        mWaitTimer = g_msHIO.mCardWaitFrames;
+        mWaitTimer = cardWaitFrames();
         setInitSaveData();
         dataSave();
         mMenuProc = PROC_MEMCARD_MAKE_GAME_FILE;
@@ -2037,7 +2047,7 @@ void dMenu_save_c::saveMoveDisp() {
 
     if (headerTxtChanged == true && yesnoAnmComplete == true && ketteiAnmComplete == true &&
         modoruAnmComplete == 1 && check == 1) {
-        mWaitTimer = g_msHIO.mCardWaitFrames;
+        mWaitTimer = cardWaitFrames();
         dataWrite();
         mMenuProc = PROC_MEMCARD_DATA_SAVE_WAIT;
     }
@@ -2055,7 +2065,7 @@ void dMenu_save_c::saveMoveDisp2() {
 
     if (headerTxtChanged == true && dataMoveAnm == true && wakuAnmComplete == true &&
         ketteiAnmComplete == true && modoruAnmComplete == 1 && check == 1) {
-        mWaitTimer = g_msHIO.mCardWaitFrames;
+        mWaitTimer = cardWaitFrames();
         dataWrite();
         mMenuProc = PROC_MEMCARD_DATA_SAVE_WAIT;
     }

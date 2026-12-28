@@ -983,7 +983,7 @@ static s8 e_mk_e_demo(e_mk_class* i_this) {
             sqrt_val = JMAFastSqrt(work.x * work.x + work.z * work.z);
             if (sqrt_val < AREG_F(16) + 200.0f) {
                 rv = 2;
-                if (sqrt_val <AREG_F(17) + 100.0f) {
+                if (sqrt_val < AREG_F(17) + 100.0f || sqrt_val - actor->speedF * DELTA_TIME < 80.0f) {
                     i_this->mode = 3;
                     anm_init(i_this, dRes_INDEX_E_MK_BCK_MK_DEMO_HIT_e, 2.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
                     actor->speedF = 0.0f;

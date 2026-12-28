@@ -5,6 +5,7 @@
 
 #ifdef __SWITCH__
 #include <creact_nx/creact_nx.h>
+#include <deko3d.h>
 #else
 #include <SDL3/SDL.h>
 #endif
@@ -159,6 +160,7 @@ namespace cr::ui {
                 error = "rainfall backend 'deko3d' exposed no GPU queue";
                 return false;
             }
+            info.nativeDeviceFlags = DkDeviceFlags_DepthMinusOneToOne | DkDeviceFlags_OriginLowerLeft;
         }
 #endif
         return true;

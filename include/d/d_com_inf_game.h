@@ -4909,17 +4909,53 @@ inline void dComIfGd_setListCursor() {
 
 #if PLATFORM_PC
 namespace dComIfGp_pc {
-inline bool s_instantMapTransition = false;
+inline int s_mapTransitionMode = 0;
 inline bool s_suppressWorldChangeOut = false;
 inline bool s_reloadResidentArchives = false;
 }
 
-inline bool dComIfGp_isInstantMapTransition() {
-    return dComIfGp_pc::s_instantMapTransition;
+inline void dComIfGp_setMapTransitionMode(int i_mode) {
+    dComIfGp_pc::s_mapTransitionMode = i_mode;
 }
 
-inline void dComIfGp_setInstantMapTransition(bool i_active) {
-    dComIfGp_pc::s_instantMapTransition = i_active;
+inline bool dComIfGp_isFastMapTransition() {
+    return dComIfGp_pc::s_mapTransitionMode == 1;
+}
+
+inline bool dComIfGp_isInstantMapTransition() {
+    return dComIfGp_pc::s_mapTransitionMode == 2;
+}
+
+inline int dComIfGp_scaleMapTransitionTime(int i_frames) {
+    if (!dComIfGp_isFastMapTransition()) {
+        return i_frames;
+    }
+    if (i_frames > 1) {
+        return (i_frames + 1) / 2;
+    }
+    if (i_frames < -1) {
+        return (i_frames - 1) / 2;
+    }
+    return i_frames;
+}
+
+inline f32 dComIfGp_scaleMapTransitionTimeF(f32 i_frames) {
+    return dComIfGp_isFastMapTransition() ? (i_frames * 0.5f) : i_frames;
+}
+
+inline f32 dComIfGp_getMapTransitionSpeed() {
+    return dComIfGp_isFastMapTransition() ? 2.0f : 1.0f;
+}
+
+inline bool dComIfGp_tryInstantDoorTransition(int i_exitId, s8 i_roomNo, s16 i_angle) {
+    if (!dComIfGp_isInstantMapTransition() || i_exitId == 0x3F) {
+        return false;
+    }
+    if (dStage_changeScene(i_exitId, 0.0f, 0, i_roomNo, i_angle, -1)) {
+        dComIfGp_event_reset();
+        return true;
+    }
+    return false;
 }
 
 inline bool dComIfGp_isSuppressWorldChangeOut() {

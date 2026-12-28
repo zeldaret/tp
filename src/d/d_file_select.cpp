@@ -14,6 +14,7 @@
 #include "d/d_file_select.h"
 
 #if PLATFORM_PC
+#include "cr/core/config/config.hpp"
 #include "cr/menu/main_menu.hpp"
 #endif
 #include "d/d_lib.h"
@@ -132,6 +133,15 @@ void dFs_HIO_c::genMessage(JORMContext* mctx) {
 #endif
 
 static dFs_HIO_c g_fsHIO;
+
+static u8 cardWaitFrames() {
+#if PLATFORM_PC
+    if (Config::enhancements.fast_saving.value) {
+        return 0;
+    }
+#endif
+    return g_fsHIO.card_wait_frames;
+}
 
 dFile_select_c::dFile_select_c(JKRArchive* i_archiveP) {
     mpArchive = i_archiveP;
@@ -2395,7 +2405,7 @@ void dFile_select_c::CommandExec() {
         break;
     }
 
-    mWaitTimer = g_fsHIO.card_wait_frames;
+    mWaitTimer = cardWaitFrames();
 }
 
 void dFile_select_c::DataEraseWait() {
@@ -2726,7 +2736,7 @@ void dFile_select_c::cardToNandDataCopy() {
         mDoMemCdRWm_SetCheckSumGameData((u8*)&mSaveData[0], 1);
         mDoMemCdRWm_SetCheckSumGameData((u8*)&mSaveData[0], 2);
         mDoMemCd_saveNAND(&mSaveData, SAVEFILE_SIZE, 0);
-        mWaitTimer = g_fsHIO.card_wait_frames;
+        mWaitTimer = cardWaitFrames();
         mDataSelProc = DATASELPROC_CARD_TO_NAND_DATA_COPY_WAIT;
     }
 }
@@ -4794,7 +4804,7 @@ void dFile_select_c::MemCardFormatYesSel2Disp() {
     bool isErrorTxtChange = errorTxtChangeAnm();
     bool isYnMenuMove = yesnoMenuMoveAnm();
     if (isErrorTxtChange == true && isYnMenuMove == true) {
-        mWaitTimer = g_fsHIO.card_wait_frames;
+        mWaitTimer = cardWaitFrames();
         mDoMemCd_Format();
         mCardCheckProc = MEMCARDCHECKPROC_FORMAT;
     }
@@ -4865,7 +4875,7 @@ void dFile_select_c::MemCardMakeGameFileSelDisp() {
 
     if (isErrorTxtChange == true && isYnMenuMove == true && isKetteiTxtDisp == true) {
         if (field_0x0268 != 0) {
-            mWaitTimer = g_fsHIO.card_wait_frames;
+            mWaitTimer = cardWaitFrames();
             setInitSaveData();
             dataSave();
             mCardCheckProc = MEMCARDCHECKPROC_MAKE_GAMEFILE;
@@ -4953,7 +4963,7 @@ void dFile_select_c::gameFileInitSelDisp() {
     bool isYnMenuMove = yesnoMenuMoveAnm();
     
     if (isErrorTxtChange == true && isYnMenuMove == true) {
-        mWaitTimer = g_fsHIO.card_wait_frames;
+        mWaitTimer = cardWaitFrames();
         setInitSaveData();
         dataSave();
         mCardCheckProc = MEMCARDCHECKPROC_GAMEFILE_INIT;

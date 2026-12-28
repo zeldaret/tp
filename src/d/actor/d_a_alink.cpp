@@ -4182,6 +4182,7 @@ int daAlink_c::createHeap() {
 
 #if PLATFORM_PC
     mThirdPersonAimPrev = false;
+    mHoldRollBlocked = false;
     mHookHangAutoLook = 0;
     mThirdPersonLookYaw = 0;
     mThirdPersonLookPitch = 0;
@@ -4591,6 +4592,8 @@ void daAlink_c::playerInit() {
 #if PLATFORM_PC
     if (!checkInstantMapTransitionStart()) {
         dComIfGp_getPEvtManager()->orderStartDemo();
+    } else {
+        applyInstantDoorStartPos();
     }
 #else
     dComIfGp_getPEvtManager()->orderStartDemo();
@@ -4634,8 +4637,35 @@ void daAlink_c::playerInit() {
 
 #if PLATFORM_PC
 BOOL daAlink_c::checkInstantMapTransitionStart() {
-    return dComIfGp_isInstantMapTransition() && mStartEventID == 0xFF &&
-           getStartMode() != 10 && getStartMode() != 11;
+    if (!dComIfGp_isInstantMapTransition()) {
+        return FALSE;
+    }
+    if (mStartEventID == 0xFF) {
+        return TRUE;
+    }
+    return getStartEvent() == 0xFF && (mStartEventID == 0xCF || mStartEventID == 0xD0);
+}
+
+void daAlink_c::applyInstantDoorStartPos() {
+    if ((mStartEventID != 0xCF && mStartEventID != 0xD0) || checkWolf()) {
+        return;
+    }
+    daAlink_ANM open_anm = (mStartEventID == 0xD0) ? ANM_DOOR_OPEN_RIGHT : ANM_DOOR_OPEN_LEFT;
+    J3DAnmTransform* under_bck = NULL;
+    J3DAnmTransform* upper_bck = NULL;
+    getUnderUpperAnime(open_anm, &under_bck, &upper_bck, 0, 0x10800);
+    if (under_bck != NULL) {
+        J3DTransformInfo end_srt;
+        under_bck->setFrame((f32)(under_bck->getFrameMax() - 1));
+        under_bck->getTransform(0, &end_srt);
+        f32 dx = end_srt.mTranslate.x - l_waitBaseAnime.x;
+        f32 dz = (end_srt.mTranslate.z - l_waitBaseAnime.z) - 70.0f;
+        f32 sin_y = cM_ssin(shape_angle.y);
+        f32 cos_y = cM_scos(shape_angle.y);
+        current.pos.x += dz * sin_y + dx * cos_y;
+        current.pos.z += dz * cos_y - dx * sin_y;
+        old.pos = current.pos;
+    }
 }
 #endif
 
@@ -4764,7 +4794,11 @@ int daAlink_c::setStartProcInit() {
                 mDemo.setStartDemoType();
                 mDemo.setDemoMode(daPy_demo_c::DEMO_UNK_14_e);
                 mDemo.setMoveAngle(current.angle.y);
+#if PLATFORM_PC
+                mDemo.setTimer(dComIfGp_scaleMapTransitionTime(35));
+#else
                 mDemo.setTimer(35);
+#endif
             }
 
             if (checkModeFlg(0x400)) {
@@ -9380,6 +9414,9 @@ void daAlink_c::setStickData() {
         && (mProcID != PROC_METAMORPHOSE || mFallVoiceInit == 0)
         )
     {
+#if PLATFORM_PC
+        mHoldRollBlocked = mDoCPd_c::getHoldA(PAD_1) != 0;
+#endif
         u32 demoMode = mDemo.getDemoMode();
 
         if (checkDemoMoveMode(mDemo.getDemoMode())) {
@@ -9419,6 +9456,11 @@ void daAlink_c::setStickData() {
         var_r31 = TRUE;
         field_0x2fe4 = shape_angle.y;
     } else {
+#if PLATFORM_PC
+        if (!mDoCPd_c::getHoldA(PAD_1)) {
+            mHoldRollBlocked = false;
+        }
+#endif
         if (!checkInputOnR()) {
             field_0x2fb9 = 0;
         }
@@ -11951,7 +11993,7 @@ BOOL daAlink_c::checkRAction() {
 BOOL daAlink_c::checkMoveDoAction() {
     if (doTrigger()
 #if PLATFORM_PC
-    || (Config::enhancements.hold_roll.value && doButton() && !checkEventRun()
+    || (Config::enhancements.hold_roll.value && doButton() && !mHoldRollBlocked && !checkEventRun()
         && dComIfGp_getDoStatus() == BUTTON_STATUS_UNK_121)
 #endif
     ) {
@@ -16228,7 +16270,11 @@ int daAlink_c::procFrontRollInit() {
         mNormalSpeed = mpHIO->mFrontRoll.m.mMinSpeed;
     }
 
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)) {
+    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)
+#if PLATFORM_PC
+        && (!checkEquipHeavyBoots() || Config::enhancements.iron_boots_speed.value < 1.0f)
+#endif
+    ) {
         mNormalSpeed *= mpHIO->mItem.mIronBoots.m.mWaterVelocityX;
     } else if (checkHeavyStateOn(TRUE, TRUE)) {
         mNormalSpeed *= mHeavySpeedMultiplier;
@@ -16518,7 +16564,11 @@ int daAlink_c::procSideRollInit(int param_0) {
                    mpHIO->mGuard.mTurnMove.m.mTurnAnm.mInterpolation);
     mNormalSpeed = mpHIO->mGuard.mTurnMove.m.mSideRollSpeed;
 
-    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)) {
+    if (checkNoResetFlg0(FLG0_WATER_IN_MOVE)
+#if PLATFORM_PC
+        && (!checkEquipHeavyBoots() || Config::enhancements.iron_boots_speed.value < 1.0f)
+#endif
+    ) {
         mNormalSpeed *= mpHIO->mItem.mIronBoots.m.mWaterVelocityX;
     } else if (checkHeavyStateOn(TRUE, TRUE)) {
         mNormalSpeed *= mHeavySpeedMultiplier;

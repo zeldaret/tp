@@ -2047,6 +2047,7 @@ public:
     bool checkHookshotHang();
     void setThirdPersonAimAngles();
     bool mThirdPersonAimPrev;
+    bool mHoldRollBlocked;
     int mHookHangAutoLook;
     s16 mThirdPersonLookYaw;
     s16 mThirdPersonLookPitch;
@@ -2681,6 +2682,8 @@ public:
     BOOL checkWaterInKandelaarOffset(f32);
     void checkWaterInKandelaar(f32);
     void offKandelaarModel();
+    csXyz getKandelaarSwayAngle(const cXyz&, s16) const;
+    void setKandelaarFlamePos(const cXyz&, const csXyz&);
     int kandelaarModelCallBack();
     BOOL checkKandelaarEquipAnime() const;
     void preKandelaarDraw();
@@ -3576,8 +3579,8 @@ public:
     BOOL peepSubjectCancelTrigger() { return itemTriggerCheck(BTN_B); }
     int getStartMode() { return (fopAcM_GetParam(this) >> 0xC) & 0x1F; }
 #if PLATFORM_PC
-    BOOL checkDoorOpenAnimeRun() const { return mProcID == PROC_DOOR_OPEN && field_0x3198 == 0; }
     BOOL checkInstantMapTransitionStart();
+    void applyInstantDoorStartPos();
 #endif
     bool checkInputOnR() const { return mMoveValue > 0.05f; }
     static u16 getSightBti() { return 0x5B; }
@@ -4344,6 +4347,7 @@ public:
     f32 mBoomChargeQuakeTimeF;
     f32 mKandelaarSwayTime;
     cXyz mKandelaarSwayDir;
+    cXyz mKandelaarSwayPrevDir;
     cXyz mKandelaarSwayFlamePos;
     f32 mKandelaarOilLoss;
     f32 mHookStopTimer;

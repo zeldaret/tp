@@ -18,6 +18,13 @@
 
 #include <siphon.h>
 
+#ifdef __SWITCH__
+extern "C" {
+#include <switch/result.h>
+#include <switch/runtime/devices/fs_dev.h>
+}
+#endif
+
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -51,6 +58,42 @@ std::filesystem::path partialDir() {
     return Paths::UserDirFolder(Config::paths.game_folder.value + "_partial");
 }
 
+bool removeTree(const std::filesystem::path& dir) {
+    std::error_code ec;
+    if (!std::filesystem::exists(dir, ec)) {
+        return true;
+    }
+
+#ifdef __SWITCH__
+    const Result result = fsdevDeleteDirectoryRecursively(dir.string().c_str());
+    if (R_FAILED(result)) {
+        LOG_ERROR("Failed to remove {}: {:#x}", dir.string(), result);
+        return false;
+    }
+#else
+    std::filesystem::remove_all(dir, ec);
+    if (ec) {
+        LOG_ERROR("Failed to remove {}: {}", dir.string(), ec.message());
+        return false;
+    }
+#endif
+    return true;
+}
+
+bool replaceWithPartial(const std::filesystem::path& root) {
+    if (!removeTree(root)) {
+        return false;
+    }
+
+    std::error_code ec;
+    std::filesystem::rename(partialDir(), root, ec);
+    if (ec) {
+        LOG_ERROR("Failed to move game data to {}: {}", root.string(), ec.message());
+        return false;
+    }
+    return true;
+}
+
 void siphonLog(void* userdata, const char* msg) {
     LOG_INFO("[siphon] {}", msg);
 
@@ -81,8 +124,9 @@ cr::assets::InstallError siphonExtract(const char* path, const std::filesystem::
     LOG_INFO("Extracting GameCube disc image: {}", path);
 
     const auto partial = partialDir();
-    std::error_code ec;
-    std::filesystem::remove_all(partial, ec);
+    if (!removeTree(partial)) {
+        return cr::assets::InstallError::Read;
+    }
 
     cr::assets::InstallReport progress = report;
     const SiphonError err = siphon_disc_extract(
@@ -90,14 +134,11 @@ cr::assets::InstallError siphonExtract(const char* path, const std::filesystem::
 
     if (err != SIPHON_OK) {
         LOG_INFO("Disc extraction failed with code {}", (int)err);
-        std::filesystem::remove_all(partial, ec);
+        removeTree(partial);
         return installError(err);
     }
 
-    std::filesystem::remove(root, ec);
-    std::filesystem::rename(partial, root, ec);
-    if (ec) {
-        LOG_ERROR("Failed to move extracted game data to {}: {}", root.string(), ec.message());
+    if (!replaceWithPartial(root)) {
         return cr::assets::InstallError::Read;
     }
 
@@ -210,21 +251,7 @@ bool installedDiscMatches(const std::filesystem::path& dir, const std::string& i
 }
 
 bool discardInstalledData(const std::filesystem::path& dir) {
-    std::error_code ec;
-
-    std::filesystem::remove_all(dir, ec);
-    if (ec) {
-        LOG_ERROR("Failed to remove game data at {}: {}", dir.string(), ec.message());
-        return false;
-    }
-
-    std::filesystem::remove_all(masterDir(), ec);
-    if (ec) {
-        LOG_ERROR("Failed to remove pristine copy at {}: {}", masterDir().string(), ec.message());
-        return false;
-    }
-
-    return true;
+    return removeTree(dir) && removeTree(masterDir());
 }
 
 bool restoreFromMaster(const std::filesystem::path& dir) {
@@ -234,12 +261,16 @@ bool restoreFromMaster(const std::filesystem::path& dir) {
     if (std::filesystem::directory_iterator(master, ec) == std::filesystem::directory_iterator()) return false;
 
     LOG_INFO("Restoring game data from pristine copy at {}", master.string());
-    std::filesystem::copy(master, dir, std::filesystem::copy_options::recursive, ec);
+    const auto partial = partialDir();
+    if (!removeTree(partial)) return false;
+
+    std::filesystem::copy(master, partial, std::filesystem::copy_options::recursive, ec);
     if (ec) {
         LOG_ERROR("Failed to restore from pristine copy: {}", ec.message());
+        removeTree(partial);
         return false;
     }
-    return true;
+    return replaceWithPartial(dir);
 }
 
 void saveMaster(const std::filesystem::path& dir) {
@@ -550,17 +581,6 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
         LOG_INFO("Game data at {} was converted by an older gcesfa "
                  "(schema {} vs current {}); reconverting from pristine data",
                  extractRoot.string(), readSwapSchema(extractRoot), kSwapSchemaVersion);
-
-        std::error_code ec;
-        std::filesystem::remove_all(extractRoot, ec);
-        if (ec) {
-            LOG_ERROR("Failed to remove stale game data at {}: {}",
-                      extractRoot.string(), ec.message());
-            setupFailure = "The game data in\n" + extractRoot.string() +
-                "\nis damaged (an earlier asset conversion did not finish) and could not be removed.\n\n"
-                "Delete that folder, copy in a fresh unconverted game_data, then start again.";
-            return Readiness::Failed;
-        }
     }
 
     if (restoreFromMaster(extractRoot)) {

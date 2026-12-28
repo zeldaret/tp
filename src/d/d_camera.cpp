@@ -83,6 +83,30 @@ static inline int dCam_settleFrames(int i_frames) {
     return frames;
 }
 
+#if PLATFORM_PC
+static bool dCam_isDoorMapTransitionEvent() {
+    if (!dComIfGp_isFastMapTransition()) {
+        return false;
+    }
+    if (dComIfGp_evmng_getMyStaffId("SHUTTER_DOOR", 0, 0) != -1 &&
+        dComIfGp_evmng_checkStartDemo())
+    {
+        return true;
+    }
+    fopAc_ac_c* pt2 = dComIfGp_getEvent()->getPt2();
+    if (pt2 != NULL) {
+        s16 name = fopAcM_GetName(pt2);
+        if (name == fpcNm_KNOB20_e || name == fpcNm_DBDOOR_e || name == fpcNm_PushDoor_e ||
+            name == fpcNm_BOSS_DOOR_e || name == fpcNm_L1BOSS_DOOR_e ||
+            name == fpcNm_L1MBOSS_DOOR_e || name == fpcNm_L5BOSS_DOOR_e)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 static inline f32 dCam_settleRate(int i_frames, u32 i_timer) {
     f32 remaining = (f32)(i_frames - (s32)i_timer);
     if (remaining < 1.0f) {
@@ -1271,8 +1295,8 @@ bool dCamera_c::Run() {
             field_0x170++;
             field_0x160++;
             mCurCamStyleTimer++;
-#ifdef PLATFORM_PC
-            mCamStyleElapsed += DELTA_TIME;
+#if PLATFORM_PC
+            mCamStyleElapsed += DELTA_TIME * (dCam_isDoorMapTransitionEvent() ? dComIfGp_getMapTransitionSpeed() : 1.0f);
 #endif
         }
     }
@@ -1518,8 +1542,8 @@ bool dCamera_c::NotRun() {
             field_0x170++;
             field_0x160++;
             mCurCamStyleTimer++;
-#ifdef PLATFORM_PC
-            mCamStyleElapsed += DELTA_TIME;
+#if PLATFORM_PC
+            mCamStyleElapsed += DELTA_TIME * (dCam_isDoorMapTransitionEvent() ? dComIfGp_getMapTransitionSpeed() : 1.0f);
 #endif
         }
     }
@@ -10775,11 +10799,7 @@ bool dCamera_c::eventCamera(s32 param_0) {
             cr::utility::swapBytes32(sp90, 1);
 #endif
             sp90_i = (int*)sp90;
-#ifdef PLATFORM_PC
-            int trim_tag = (int)BSWAP32(*(u32*)sp90_i);
-#else
             int trim_tag = *sp90_i;
-#endif
             if (trim_tag == 'STAN') {
                 mEventData.field_0x1c = 0;
             } else if (trim_tag == 'VIST') {
@@ -10810,6 +10830,11 @@ bool dCamera_c::eventCamera(s32 param_0) {
         }
 
         getEvIntData(&sp24, "Recover", 0);
+#if PLATFORM_PC
+        if (dCam_isDoorMapTransitionEvent()) {
+            sp24 = dComIfGp_scaleMapTransitionTime(sp24);
+        }
+#endif
         mRecovery.field_0x4 = (s16)sp24;
 
         getEvIntData(&sp24, "WaitAnyKey", 0);

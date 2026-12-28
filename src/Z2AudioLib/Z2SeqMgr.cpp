@@ -2046,7 +2046,11 @@ void Z2SeqMgr::fieldBgmStart() {
             changeBgmStatus(0);
             field_0xc4 = 0;
 
+#if PLATFORM_PC
+            if (Z2GetLink() != NULL && Z2GetLink()->isRiding()) {
+#else
             if (Z2GetLink()->isRiding()) {
+#endif
                 mFlags.mRiding = true;
                 mRideCount = 0;
                 fieldRidingMute();
@@ -2114,6 +2118,12 @@ void Z2SeqMgr::onFieldBgmJumpEnd() {
 }
 
 void Z2SeqMgr::fieldBgmFramework() {
+#if PLATFORM_PC
+    if (Z2GetLink() == NULL) {
+        return;
+    }
+#endif
+
     if (Z2GetSceneMgr()->isSceneExist() && !Z2GetSceneMgr()->isInDarkness()
         && (Z2GetSceneMgr()->getCurrentSceneNum() == Z2SCENE_HYRULE_FIELD || Z2GetSceneMgr()->getCurrentSceneNum() == Z2SCENE_CASTLE_TOWN_GATES)
         && mFlags.mFieldBgmPlay)
