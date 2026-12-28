@@ -2656,6 +2656,9 @@ void daE_PM_c::setGakkiBaseMtx() {
 
 void daE_PM_c::setLampBaseMtx() {
     cXyz vec1, vec2;
+#if AVOID_UB || PLATFORM_PC
+    vec1.set(0.0f, 0.0f, 0.0f);
+#endif
     MTXCopy(mpMorf->getModel()->getAnmMtx(JNT_HAND_R), *calc_mtx);
     cXyz vec3(0.0f, -30.0f, -5.0f);
     //! @bug vec1 is not initialized in its first two uses, which are probably supposed to be vec3
