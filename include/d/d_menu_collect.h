@@ -209,6 +209,9 @@ public:
     static void setupItem3D(Mtx);
     static void toItem3Dpos(f32, f32, f32, cXyz*);
     static void calcViewMtx(Mtx);
+#if PLATFORM_PC
+    static bool isMirrored();
+#endif
 
     virtual ~dMenu_Collect3D_c();
 

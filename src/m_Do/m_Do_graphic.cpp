@@ -1644,7 +1644,7 @@ static void drawItem3D() {
     j3dSys.setViewMtx(item_mtx);
     #ifdef PLATFORM_PC
     g_inItem3DDrawMode = true;
-    rainfall::render::setItem3DDrawMode(true);
+    rainfall::render::setItem3DDrawMode(!dMenu_Collect3D_c::isMirrored());
     #endif
     GXSetClipMode(GX_CLIP_DISABLE);
     dComIfGd_drawListItem3d();
