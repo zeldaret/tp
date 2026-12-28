@@ -512,8 +512,8 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Warp without transforming into a wolf",
                     .boolPtr = &Config::enhancements.human_warp.value}},
                 MenuOption{{
-                    .label = "Retain Wolf Sense",
-                    .description = "Keep wolf senses on after leaving wolf form",
+                    .label = "Retain Wolf Sense on hit",
+                    .description = "Keep wolf senses on when getting hit",
                     .boolPtr = &Config::enhancements.retain_wolf_sense.value}},
                 MenuOption{{
                     .label = "Auto-Collect Tears",
