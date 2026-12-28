@@ -124,6 +124,11 @@ bool Z2SoundMgr::startSound(JAISoundID soundID, JAISoundHandle* handle, const JG
     int soundType = Z2GetSoundInfo()->getSoundType(soundID);
     switch (soundType) {
     case 0: {
+#if PLATFORM_PC
+        if (cr::vdt::isPaused()) {
+            return false;
+        }
+#endif
         if (Z2GetSoundInfo()->getSwBit(soundID) & 8) {
             OS_REPORT("[Z2SoundMgr::startSound] se seq Mute! id = %08x\n", *(u32*)&soundID);
             Z2GetSeqMgr()->bgmAllMute(3, 0.3f);
@@ -357,6 +362,25 @@ void Z2SoundMgr::pauseAllSe(bool paused) {
     } else {
         Z2GetSeMgr()->seMoveVolumeAll(1.0f, 10);
     }
+}
+
+void Z2SoundMgr::freezeGameSound(bool frozen) {
+    seqMgr_.pause(frozen);
+    streamMgr_.pause(frozen);
+
+    if (frozen) {
+        for (int i = 0; i < JAISeMgr::NUM_CATEGORIES; i++) {
+            for (JSULink<JAISe>* link = seMgr_.getCategory(i)->getSeList()->getFirst(); link != NULL; link = link->getNext()) {
+                JASTrack* track = link->getObject()->getTrack();
+                if (track->getStatus() == JASTrack::STATUS_RUN) {
+                    track->pause(true);
+                }
+            }
+        }
+        seqMgr_.mixOut();
+    }
+
+    streamMgr_.mixOut();
 }
 #endif
 

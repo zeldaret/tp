@@ -25,6 +25,7 @@ public:
     void pauseAllGameSound(bool paused);
 #if PLATFORM_PC
     void pauseAllSe(bool paused);
+    void freezeGameSound(bool frozen);
 #endif
     void stopSoundID(JAISoundID soundID);
     void stopSync();

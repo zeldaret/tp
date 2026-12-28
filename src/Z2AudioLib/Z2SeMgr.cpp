@@ -840,6 +840,11 @@ void Z2SeMgr::menuInSe() {
 }
 
 void Z2SeMgr::setLevObjSE(u32 soundID, Vec* posPtr, s8 reverb) {
+#if PLATFORM_PC
+    if (cr::vdt::isPaused()) {
+        return;
+    }
+#endif
     u8 i = 0;
     for (; i < mLevelObjectSeCount; i++) {
         if (mLevelObjSe[i].soundID_ == soundID) {
@@ -883,6 +888,11 @@ void Z2SeMgr::setLevObjSE(u32 soundID, Vec* posPtr, s8 reverb) {
 }
 
 void Z2SeMgr::setMultiTriggerSE(u32 soundID, Vec* posPtr, s8 reverb) {
+#if PLATFORM_PC
+    if (cr::vdt::isPaused()) {
+        return;
+    }
+#endif
     u8 i = 0;
     for (; i < mMultiTriggerSeCount; i++) {
         if (mMultiTriggerSe[i].soundID_ == soundID) {

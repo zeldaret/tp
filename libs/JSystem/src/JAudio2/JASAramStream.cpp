@@ -211,9 +211,6 @@ bool JASAramStream::stop(u16 param_0) {
 }
 
 bool JASAramStream::pause(bool param_0) {
-#if PLATFORM_PC
-    PC_PauseAST(param_0);
-#endif
     OSMessage msg = param_0 ? (OSMessage)2 : (OSMessage)3;
     if (!OSSendMessage(&field_0x000, msg, OS_MESSAGE_NOBLOCK)) {
         JUT_WARN(308, "%s", "OSSendMessage Failed");
@@ -701,9 +698,15 @@ s32 JASAramStream::channelProc() {
             break;
         case 2:
             field_0x0ae |= 1;
+#if PLATFORM_PC
+            PC_PauseAST(true);
+#endif
             break;
         case 3:
             field_0x0ae &= ~1;
+#if PLATFORM_PC
+            PC_PauseAST(false);
+#endif
             break;
         }
     }

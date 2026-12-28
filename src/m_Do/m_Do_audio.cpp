@@ -268,6 +268,11 @@ void mDoAud_Execute() {
 #endif
 #if PLATFORM_PC
         tickSoundReload();
+        static bool soundFrozen = false;
+        if (soundFrozen != cr::vdt::isPaused()) {
+            soundFrozen = cr::vdt::isPaused();
+            g_mDoAud_zelAudio.mSoundMgr.freezeGameSound(soundFrozen);
+        }
         static f32 audioFrameBudget = 0.0f;
         audioFrameBudget += DELTA_TIME;
         while (audioFrameBudget >= 1.0f) {
