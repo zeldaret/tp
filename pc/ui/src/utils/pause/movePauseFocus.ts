@@ -1,14 +1,14 @@
 import { EMenuKey } from "@/types/input";
 import { EPauseZone } from "@/types/pause";
 import type { TPauseFocus } from "@/types/pause";
-import { pauseBottomItems, pauseMainItems, pauseMoreItems } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems } from "@/parts/pause/pauseItems";
 
-export function movePauseFocus(focus: TPauseFocus, key: EMenuKey): TPauseFocus {
+export function movePauseFocus(focus: TPauseFocus, key: EMenuKey, moreCount: number): TPauseFocus {
   const { zone, index } = focus;
 
   if (zone === EPauseZone.More) {
     if (key === EMenuKey.Up) return { zone, index: Math.max(0, index - 1) };
-    if (key === EMenuKey.Down) return { zone, index: Math.min(pauseMoreItems.length - 1, index + 1) };
+    if (key === EMenuKey.Down) return { zone, index: Math.min(moreCount - 1, index + 1) };
 
     return focus;
   }

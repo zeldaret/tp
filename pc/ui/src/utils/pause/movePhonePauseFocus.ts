@@ -24,8 +24,8 @@ function focusAt(row: number, column: number): TPauseFocus | null {
   return position < gridCount ? { zone: EPauseZone.Main, index: position + 1 } : null;
 }
 
-export function movePhonePauseFocus(focus: TPauseFocus, key: EMenuKey): TPauseFocus {
-  if (focus.zone === EPauseZone.More) return movePauseFocus(focus, key);
+export function movePhonePauseFocus(focus: TPauseFocus, key: EMenuKey, moreCount: number): TPauseFocus {
+  if (focus.zone === EPauseZone.More) return movePauseFocus(focus, key, moreCount);
 
   const cell = cellOf(focus);
 

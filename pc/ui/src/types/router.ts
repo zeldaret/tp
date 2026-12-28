@@ -17,6 +17,7 @@ export enum ERoute {
   Mods = "mods",
   ModBrowser = "modBrowser",
   Updates = "updates",
+  BugReport = "bugReport",
   Screenshots = "screenshots",
   PauseScreenshots = "pauseScreenshots",
   Game = "game",

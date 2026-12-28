@@ -1,0 +1,22 @@
+.bugReport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.bugReportShade {
+  background-color: rgba(8, 7, 5, 0.5);
+  pointer-events: none;
+}
+
+.bugReportPage {
+  transition: transform 260ms ease-out;
+}
+
+.bugReportSend {
+  position: absolute;
+  display: flex;
+}

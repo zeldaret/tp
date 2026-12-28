@@ -1,0 +1,29 @@
+.bugExtrasScreenshot {
+  position: absolute;
+  object-fit: cover;
+  transition: opacity 160ms ease-out;
+}
+
+.bugExtrasScreenshotOff {
+  opacity: 0.18;
+}
+
+.bugExtrasSlot {
+  position: absolute;
+  display: flex;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bugExtrasFacts {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bugExtrasFact {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(230, 220, 192, 0.55);
+}

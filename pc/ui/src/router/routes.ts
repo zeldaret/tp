@@ -1,5 +1,6 @@
 import { ERoute } from "@/types/router";
 import type { TRouteScreen } from "@/types/router";
+import { BugReport } from "@/screens/bugReport/BugReport";
 import { Crash } from "@/screens/crash/Crash";
 import { FirstRun } from "@/screens/firstRun/FirstRun";
 import { MainMenu } from "@/screens/mainMenu/MainMenu";
@@ -32,6 +33,7 @@ export const ROUTES: readonly TRouteScreen[] = [
   { route: ERoute.Mods, screen: ModsPacks },
   { route: ERoute.ModBrowser, screen: ModBrowser },
   { route: ERoute.Updates, screen: Updates },
+  { route: ERoute.BugReport, screen: BugReport },
   { route: ERoute.Screenshots, screen: Screenshots },
   { route: ERoute.Title, screen: PressStart },
   { route: ERoute.Pause, screen: Pause },

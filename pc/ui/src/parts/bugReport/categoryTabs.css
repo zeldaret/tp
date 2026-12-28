@@ -1,0 +1,38 @@
+.categoryTabs {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+}
+
+.categoryTab {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.categoryTabLabel {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: rgba(234, 225, 198, 0.6);
+  white-space: nowrap;
+}
+
+.categoryTabLabelPicked {
+  color: #f4ecd2;
+}
+
+.categoryTabLabelOn {
+  color: #f0cf6a;
+}
+
+.categoryTabLine {
+  background-color: rgba(232, 193, 90, 0);
+}
+
+.categoryTabLinePicked {
+  background-color: #e8c15a;
+}

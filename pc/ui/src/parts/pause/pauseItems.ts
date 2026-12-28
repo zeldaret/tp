@@ -47,6 +47,7 @@ export const pauseMoreItems: readonly TPauseEntry[] = [
   { key: EPauseItem.Freecam, label: "Freecam", hint: "Fly the camera around freely" },
   { key: EPauseItem.Screenshots, label: "Screenshots", hint: "View and manage your screenshots" },
   { key: EPauseItem.Updates, label: "Check for Updates", hint: "See what's new and update the game" },
+  { key: EPauseItem.BugReport, label: "Report a Bug", hint: "Tell us what went wrong" },
 ];
 
 export const pauseMoreIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.More);
@@ -58,3 +59,5 @@ export const pauseModsIndex = pauseMainItems.findIndex((entry) => entry.key === 
 export const pauseSettingsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Settings);
 
 export const pauseScreenshotsIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.Screenshots);
+
+export const pauseBugReportIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.BugReport);
