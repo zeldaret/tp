@@ -60,19 +60,6 @@ int s_refOnSlots = LUA_NOREF;
 int s_refTryFlow = LUA_NOREF;
 int s_refShouldSkipBottle = LUA_NOREF;
 
-u32 bmgFontCCColor(u8 colorNo) {
-    static const u32 colorTable[12] = {
-        0xFFFFFFFF, 0xF07878FF, 0xAADC8CFF, 0xA0B4DCFF, 0xDCDC82FF,
-        0xB4C8E6FF, 0xC8A0DCFF, 0xFFFFFFFF, 0xDCAA78FF,
-        0x4BBE4BFF, 0x4B96D7FF, 0xBFBFBFFF,
-    };
-    return colorNo <= 11 ? colorTable[colorNo] : 0xFFFFFFFF;
-}
-
-u32 bmgFontGCColor(u8 colorNo) {
-    return bmgFontCCColor(colorNo);
-}
-
 u64 flowNodeKey(u32 flowId, u16 infIndex) {
     return (static_cast<u64>(flowId) << 16) | infIndex;
 }
@@ -172,7 +159,7 @@ std::string expandTpColorTagsForJ2d(const char* text, size_t len) {
             const u8 colorNo = static_cast<u8>(text[i + 5]);
             char buffer[40];
             std::snprintf(buffer, sizeof(buffer), "\x1b" "CC[%08x]" "\x1b" "GC[%08x]",
-                          bmgFontCCColor(colorNo), bmgFontGCColor(colorNo));
+                          bmg::fontColor(colorNo), bmg::fontColor(colorNo));
             out += buffer;
             i += 5;
             continue;
@@ -931,6 +918,15 @@ u8 getActiveShopItem() {
 
 bool shouldSkipBottleCheck(u8 itemNo) {
     return cr::mod::api::J2DManager::instance().shouldSkipBottleCheck(itemNo);
+}
+
+u32 fontColor(u8 colorNo) {
+    static const u32 colorTable[12] = {
+        0xFFFFFFFF, 0xF07878FF, 0xAADC8CFF, 0xA0B4DCFF, 0xDCDC82FF,
+        0xB4C8E6FF, 0xC8A0DCFF, 0xFFFFFFFF, 0xDCAA78FF,
+        0x4BBE4BFF, 0x4B96D7FF, 0xBFBFBFFF,
+    };
+    return colorNo <= 11 ? colorTable[colorNo] : 0xFFFFFFFF;
 }
 
 } // namespace cr::mod::bmg

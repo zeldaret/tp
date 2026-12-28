@@ -16,6 +16,7 @@ namespace cr::mod::bmg {
     void clearActiveShopItem();
     u8 getActiveShopItem();
     bool shouldSkipBottleCheck(u8 itemNo);
+    u32 fontColor(u8 colorNo);
 }
 
 #endif

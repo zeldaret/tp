@@ -13,6 +13,10 @@
 #include "d/d_lib.h"
 #include "JSystem/JUtility/JUTFont.h"
 
+#if PC_MOD
+#include "cr/mod/bmg.hpp"
+#endif
+
 #if PLATFORM_PC
 static inline u16 MSG_U16(const void* p) {
     const u8* b = (const u8*)p;
@@ -246,7 +250,11 @@ static u32 getFontCCColorTable(u8 i_colorNo, u8 i_fukiKind) {
     };
 
     if (i_colorNo > 8) {
+#if PC_MOD
+        return cr::mod::bmg::fontColor(i_colorNo);
+#else
         return 0xFFFFFFFF;
+#endif
     }
 
     if (g_MsgObject_HIO_c.mTextColorDebug) {
@@ -280,7 +288,11 @@ static u32 getFontGCColorTable(u8 i_colorNo, u8 i_fukiKind) {
     };
 
     if (i_colorNo > 8) {
+#if PC_MOD
+        return cr::mod::bmg::fontColor(i_colorNo);
+#else
         return 0xFFFFFFFF;
+#endif
     }
 
     if (g_MsgObject_HIO_c.mTextColorDebug) {
