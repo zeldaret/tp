@@ -17,6 +17,7 @@ static int ios_main(int argc, char *argv[]);
 
 #include "rainfall/render/rf/renderer.h"
 #include "rainfall/render/rf/render.hpp"
+#include "rainfall/dev/crash.h"
 #include "rainfall/dev/overlay.h"
 
 #include <algorithm>
@@ -377,6 +378,7 @@ int main(int argc, char *argv[]) {
     if (!rainfall::renderer::init(&rfConfig)) {
         failStartup(*platform, "The renderer failed to start.");
     }
+    rainfall::dev::crashHandlerRemove();
     platform->OnWindowCreated();
 
     rainfall::renderer::setVSync(Config::display.vsync.value);

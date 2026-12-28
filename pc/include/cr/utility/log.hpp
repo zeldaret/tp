@@ -183,6 +183,7 @@ inline void crLogPrint(const char* prefix, const char* fmt, Args&&... args) {
 
 #include "cr/core/paths.hpp"
 #include "cr/core/config/config.hpp"
+#include "cr/utility/log_ring.hpp"
 
 // Core macros: always active, write to the per-file console logger
 
@@ -217,8 +218,10 @@ inline std::shared_ptr<spdlog::logger> GetFileLogger()
 #define CR_FILENAME_LOGGER() \
     static auto logger = [] { \
         InitAsyncLogging(); \
-        return spdlog::stdout_color_mt<spdlog::async_factory>( \
+        auto created = spdlog::stdout_color_mt<spdlog::async_factory>( \
             std::filesystem::path(__FILE__).filename().string()); \
+        created->sinks().push_back(cr::log_ring::sink()); \
+        return created; \
     }()
 
 // DEBUG_LOG_*: console only, stripped in release

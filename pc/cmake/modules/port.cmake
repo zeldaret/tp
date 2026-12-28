@@ -17,6 +17,7 @@ list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_desktop\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_android\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/sdl\\.cpp$")
+list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform/common/(signal_crash|system_facts)\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/platform_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/asset_source_switch\\.cpp$")
 list(FILTER PORT_SOURCES EXCLUDE REGEX "/input/platform/switch\\.cpp$")
@@ -54,7 +55,8 @@ set(CR_ASSET_IMPL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/boot/assets/impl")
 if(NOT BUILD_SWITCH)
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_desktop.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/sdl.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/system_facts.cpp")
 endif()
 
 if(BUILD_SWITCH)
@@ -71,6 +73,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
         "${CR_PLATFORM_IMPL_DIR}/platform_android.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/signal_crash.cpp"
         "${CR_ASSET_IMPL_DIR}/asset_source_android.cpp")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     enable_language(OBJC)
@@ -90,11 +93,13 @@ elseif(APPLE)
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
         "${CR_PLATFORM_IMPL_DIR}/platform_apple.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/signal_crash.cpp"
         "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
 else()
     list(APPEND PORT_SOURCES
         "${CR_PLATFORM_IMPL_DIR}/platform_posix.cpp"
         "${CR_PLATFORM_IMPL_DIR}/platform_linux.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/common/signal_crash.cpp"
         "${CR_ASSET_IMPL_DIR}/asset_source_desktop.cpp")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/window_icon.cmake)
 endif()

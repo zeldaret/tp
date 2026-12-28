@@ -2,7 +2,6 @@
 
 #include "cr/platform/impl/platform_posix.hpp"
 
-#include <cstdio>
 #include <string>
 
 namespace cr::platform::impl {
@@ -14,8 +13,6 @@ namespace cr::platform::impl {
         void OnWindowCreated() override;
 
     protected:
-        void WriteRegisters(FILE* log, void* ctx) override;
-        void WriteBacktrace(FILE* log) override;
-        void WriteMemoryInfo(FILE* log) override;
+        void InstallCrashHandler() override;
     };
 }
