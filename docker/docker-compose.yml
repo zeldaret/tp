@@ -29,7 +29,7 @@ services:
           -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
           -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
           "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -fuse-ld=mold" \
-          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_BUILD_TYPE=Release \
           -DSDL_X11_XFIXES=OFF \
           -DPC_MOD=ON \
           -DCR_AUGMENT_MANIFEST=ON \
@@ -75,13 +75,14 @@ services:
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DPC_MOD=ON \
           -DCR_AUGMENT_MANIFEST=ON \
-          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x64 --target courage -j$(nproc) &&
         mkdir -p /out &&
+        rm -f /out/CourageReborn.pdb &&
+        cp /build/windows-x64/CourageReborn.pdb /out/CourageReborn.pdb.debug &&
         cp /build/windows-x64/CourageReborn.exe \
-          /build/windows-x64/CourageReborn.pdb \
           /build/windows-x64/augment.bin \
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
@@ -120,13 +121,14 @@ services:
           -DCR_HOST_SHADERCROSS=/build/windows-x86/host-tools/SDL_shadercross/shadercross \
           -DVCPKG_TARGET_TRIPLET=x86-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
-          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
         cmake --build /build/windows-x86 --target courage -j$(nproc) &&
         mkdir -p /out &&
+        rm -f /out/CourageReborn.pdb &&
+        cp /build/windows-x86/CourageReborn.pdb /out/CourageReborn.pdb.debug &&
         cp /build/windows-x86/CourageReborn.exe \
-          /build/windows-x86/CourageReborn.pdb \
           /opt/dxc/windows/bin/x86/dxcompiler.dll \
           /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
@@ -165,7 +167,7 @@ services:
         && /src/docker/configure.sh /build/macos-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/darwin-cross.cmake \
-          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
           -DDirectXShaderCompiler_INCLUDE_PATH=/opt/mac/dxc-macos/include/dxc \
           -DDirectXShaderCompiler_dxcompiler_LIBRARY=/opt/mac/dxc-macos/lib/libdxcompiler.dylib \
@@ -179,7 +181,8 @@ services:
         && mkdir -p /out \
         && rm -rf /out/CourageReborn.app \
         && cp -R /build/macos-cross/CourageReborn.app /out/ \
-        && if [ -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip ]; then cp -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip /out/ ; fi
+        && rm -f /out/CourageReborn-macos-arm64-dSYM.zip \
+        && if [ -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip ]; then cp -f /build/macos-cross/CourageReborn-macos-arm64-dSYM.zip /out/CourageReborn-macos-arm64-dSYM.zip.debug ; fi
     volumes:
         - ..:/src
         - cpm-cache:/cpm-cache
@@ -214,7 +217,7 @@ services:
         && /src/docker/configure.sh /build/ios-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
-          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_BUILD_TYPE=Release \
           -DPC_MOD=ON \
         && cmake --build /build/ios-cross --target courage -j$$(nproc) \
         && APP=/build/ios-cross/CourageReborn.app \
@@ -273,7 +276,7 @@ services:
         && cmake --build /build/android-host-tools --target shadercross -j$${ANDROID_JOBS:-12} \
         && env -u CMAKE_LIBRARY_PATH -u CMAKE_INCLUDE_PATH -u FFI_INCLUDE_DIR -u FFI_LIBRARY \
         PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
-        gradle assembleDebug --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} -PCR_HOST_SHADERCROSS=/build/android-host-tools/SDL_shadercross/shadercross 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
+        gradle assembleRelease --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} -PCR_HOST_SHADERCROSS=/build/android-host-tools/SDL_shadercross/shadercross 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
         BUILD_RC=$${PIPESTATUS[0]} ; \
         if [ "$${BUILD_RC:-1}" -ne 0 ]; then \
           echo "=== BUILD FAILED (rc=$${BUILD_RC:-no-gradle-run}) ===" ; \
@@ -288,7 +291,8 @@ services:
           exit 1 ; \
         fi \
         && mkdir -p /out \
-        && cp app/build/outputs/apk/debug/*.apk /out/
+        && rm -f /out/app-debug.apk \
+        && cp app/build/outputs/apk/release/*.apk /out/
     volumes:
       - ..:/src
       - cpm-cache:/cpm-cache

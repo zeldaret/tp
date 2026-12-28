@@ -13,11 +13,11 @@ Run every command from the `docker/` directory.
 | Service | Produces | Lands in |
 | --- | --- | --- |
 | `linux-x64` | `CourageReborn` and `Courage-Reborn-x86_64.AppImage` | `docker/out/linux-x64/` |
-| `windows-x64` | `CourageReborn.exe`, `.pdb` and the runtime DLLs | `docker/out/windows-x64/` |
-| `windows-x86` | 32 bit `CourageReborn.exe`, `.pdb` and the runtime DLLs | `docker/out/windows-x86/` |
+| `windows-x64` | `CourageReborn.exe`, the runtime DLLs and `CourageReborn.pdb.debug` | `docker/out/windows-x64/` |
+| `windows-x86` | 32 bit `CourageReborn.exe`, the runtime DLLs and `CourageReborn.pdb.debug` | `docker/out/windows-x86/` |
 | `macos-cross` | `CourageReborn.app` and the dSYM zip when one is produced | `docker/out/macos-arm64/` |
 | `ios-cross` | `CourageReborn-ios-arm64-unsigned.ipa` | `docker/out/ios-arm64/` |
-| `android` | the debug `.apk` | `docker/out/android/` |
+| `android` | the release `.apk` | `docker/out/android/` |
 
 Note that the output directory name does not always match the service name: `macos-cross`
 writes to `out/macos-arm64` and `ios-cross` writes to `out/ios-arm64`.

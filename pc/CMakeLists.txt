@@ -175,6 +175,7 @@ if(WIN32)
     set_source_files_properties("${CR_WINDOWS_RC}" PROPERTIES OBJECT_DEPENDS "${CR_WINDOWS_ICON}")
     add_library(cr_windows_resources OBJECT "${CR_WINDOWS_RC}")
     target_link_libraries(courage PRIVATE cr_windows_resources)
+    set_target_properties(courage PROPERTIES WIN32_EXECUTABLE $<CONFIG:Release>)
 endif()
 
 if(COMMAND target_precompile_headers)
@@ -303,11 +304,13 @@ if(MSVC)
     target_link_options(courage PRIVATE
         /INCREMENTAL:NO
         $<$<CONFIG:Debug>:/DEBUG:FULL>
+        $<$<CONFIG:Release>:/DEBUG:FULL>
         $<$<CONFIG:RelWithDebInfo>:/DEBUG:FULL>)
 endif()
 
 if(WIN32 AND NOT MSVC)
     target_compile_options(courage PRIVATE
+        $<$<CONFIG:Release>:-g>
         $<$<CONFIG:Release>:-gcodeview>
         $<$<CONFIG:RelWithDebInfo>:-gcodeview>)
     target_link_options(courage PRIVATE

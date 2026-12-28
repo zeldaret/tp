@@ -79,7 +79,7 @@ void applyAspectRatio(float) {
     cr::render::setAspectRatio(static_cast<AspectRatio>(Config::display.aspect_ratio.value));
 }
 
-#if RAINFALL_DEV_MODE
+#if RAINFALL_DEV_MODE || CR_UI_CREACT
 void applyFpsCounter(float) {
 #if !CR_UI_CREACT
     rainfall::dev::overlaySetFpsCounterVisible(Config::display.fps_counter.value);
@@ -241,7 +241,7 @@ const std::vector<MenuItem>& rootItems() {
                     .label = "Scale Menus",
                     .description = "Stretch the in-game menus to fill wide screens",
                     .boolPtr = &Config::display.scale_menus.value}},
-#if RAINFALL_DEV_MODE
+#if RAINFALL_DEV_MODE || CR_UI_CREACT
                 MenuOption{{
                     .label = "FPS Counter",
                     .description = "Show the frame rate in the corner",
