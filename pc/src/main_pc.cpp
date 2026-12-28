@@ -362,7 +362,7 @@ namespace {
 
             if (interpolating) {
                 rPacer.setLimit(Config::display.fps_limit.value);
-                const uint64_t step = delta > MAX_TICKS_PER_FRAME * stepNs ? stepNs : delta;
+                const uint64_t step = std::min<uint64_t>(delta, MAX_TICKS_PER_FRAME * stepNs);
                 accumulator += static_cast<uint64_t>(static_cast<double>(step) * speed);
             } else {
                 rPacer.setFrameNs(stepNs);

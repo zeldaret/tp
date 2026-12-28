@@ -32,7 +32,9 @@ static cXyz getFirstPersonDrawPos(const cXyz& i_pos) {
     MtxP viewMtx = j3dSys.getViewMtx();
     f32 depth = -(viewMtx[2][0] * i_pos.x + viewMtx[2][1] * i_pos.y + viewMtx[2][2] * i_pos.z + viewMtx[2][3]);
     cXyz up(viewMtx[1][0], viewMtx[1][1], viewMtx[1][2]);
-    return i_pos - up * (drop * depth / view->projMtx[1][1]);
+    cXyz back(viewMtx[2][0], viewMtx[2][1], viewMtx[2][2]);
+    f32 pull = dComIfGd_getFirstPersonPull(view->aspect);
+    return i_pos + back * pull - up * (drop * (depth - pull) / view->projMtx[1][1]);
 }
 
 static cXyz getFirstPersonChainRoot(const cXyz& i_root, const cXyz& i_top) {

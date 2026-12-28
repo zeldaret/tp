@@ -7,6 +7,7 @@
 
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/J2DGraph/J2DPrint.h"
+#include "JSystem/J3DGraphBase/J3DFifo.h"
 #include "JSystem/JAWExtSystem/JAWExtSystem.h"
 #include "JSystem/JFramework/JFWSystem.h"
 #include "JSystem/JParticle/JPADrawInfo.h"
@@ -1627,11 +1628,17 @@ static void captureScreenPerspDrawInfo(JPADrawInfo& info) {
 #endif
 
 #if PLATFORM_PC
-static void setFirstPersonProjection(view_class* i_view) {
+static void beginFirstPersonDraw(view_class* i_view) {
     Mtx44 proj;
     PSMTX44Copy(i_view->projMtx, proj);
     proj[1][2] += dComIfGd_getFirstPersonDrop(i_view->aspect);
     GXSetProjection(proj, GX_PERSPECTIVE);
+    J3DFifoSetPosMtxPull(dComIfGd_getFirstPersonPull(i_view->aspect));
+}
+
+static void endFirstPersonDraw(view_class* i_view) {
+    J3DFifoSetPosMtxPull(0.0f);
+    GXSetProjection(i_view->projMtx, GX_PERSPECTIVE);
 }
 #endif
 
@@ -1845,9 +1852,9 @@ int mDoGph_Painter() {
             dComIfGd_drawOpaListPacket();
 
 #if PLATFORM_PC
-            setFirstPersonProjection(&camera_p->view);
+            beginFirstPersonDraw(&camera_p->view);
             dComIfGd_drawOpaListFirstPerson();
-            GXSetProjection(camera_p->view.projMtx, GX_PERSPECTIVE);
+            endFirstPersonDraw(&camera_p->view);
 #endif
             
             #if DEBUG
@@ -1883,9 +1890,9 @@ int mDoGph_Painter() {
             }
 
 #if PLATFORM_PC
-            setFirstPersonProjection(&camera_p->view);
+            beginFirstPersonDraw(&camera_p->view);
             dComIfGd_drawXluListFirstPerson();
-            GXSetProjection(camera_p->view.projMtx, GX_PERSPECTIVE);
+            endFirstPersonDraw(&camera_p->view);
 #endif
 
             #if DEBUG

@@ -1887,6 +1887,10 @@ f32 dDlst_list_c::getFirstPersonDrop(f32 aspect) const {
 
     return 0.5f * (1.0f - (f32)cr::render::BASE_GAME_RATIO / aspect);
 }
+
+f32 dDlst_list_c::getFirstPersonPull(f32 aspect) const {
+    return 36.0f * getFirstPersonDrop(aspect);
+}
 #endif
 
 void dDlst_list_c::reset() {

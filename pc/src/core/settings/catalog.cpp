@@ -11,7 +11,6 @@
 #include "d/d_drawlist.h"
 #include "m_Do/m_Do_Reset.h"
 
-#include <rainfall/input/backend/input_backend.h>
 #include <rainfall/render/rf/renderer.h>
 
 #if RAINFALL_DEV_MODE
@@ -111,11 +110,6 @@ void applyAudioMode(float) {
 }
 
 void applyInput(float) {
-    Config::input.registerWithRainfall();
-}
-
-void applyMouseMode(float) {
-    rainfall::input::setMouseModeEnabled(Config::input.mouse_mode);
     Config::input.registerWithRainfall();
 }
 
@@ -432,22 +426,6 @@ const std::vector<MenuItem>& rootItems() {
                     .label = "Invert Gyro Y",
                     .description = "Flip vertical motion aiming",
                     .boolPtr = &Config::input.gyro_invert_y,
-                    .onChange = applyInput}},
-            }},
-            MenuCategory{"Mouse and Keyboard", {
-                MenuOption{{
-                    .label = "Mouse Input",
-                    .description = "Use the mouse for camera and aiming",
-                    .boolPtr = &Config::input.mouse_mode,
-                    .onChange = applyMouseMode}},
-                MenuOption{{
-                    .label = "Mouse Sensitivity",
-                    .description = "Mouse camera speed",
-                    .type = OptionType::Slider,
-                    .sliderMin = 0.1f,
-                    .sliderMax = 1.0f,
-                    .sliderStep = 0.05f,
-                    .fvaluePtr = &Config::input.mouse_sensitivity,
                     .onChange = applyInput}},
             }},
         }},

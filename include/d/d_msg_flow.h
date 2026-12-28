@@ -222,6 +222,9 @@ private:
     /* 0x46 */ u8 mSelType;
     /* 0x47 */ u8 field_0x47;
     /* 0x48 */ u8 mNonStopJunpFlowFlag;
+#if PLATFORM_PC
+    int mWaitingFlow;
+#endif
 }; // size 0x4c
 
 #endif /* D_MSG_D_MSG_FLOW_H */

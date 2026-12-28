@@ -45,7 +45,6 @@ namespace cr::settings {
             addInput(out, "deadzone_left", in.deadzone_left);
             addInput(out, "deadzone_right", in.deadzone_right);
             addInput(out, "mouse_sensitivity", in.mouse_sensitivity);
-            addInput(out, "mouse_mode", in.mouse_mode);
             addInput(out, "gyro_enabled", in.gyro_enabled);
             addInput(out, "gyro_sensitivity", in.gyro_sensitivity);
             addInput(out, "gyro_invert_x", in.gyro_invert_x);

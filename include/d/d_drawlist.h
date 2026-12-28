@@ -446,6 +446,7 @@ public:
     void setXluListFirstPerson() { setXluDrawList(mXluListFirstPerson); }
     void setFirstPersonActive(bool active) { mFirstPersonActive = active; }
     f32 getFirstPersonDrop(f32 aspect) const;
+    f32 getFirstPersonPull(f32 aspect) const;
 #endif
     #if PLATFORM_WII || VERSION == VERSION_SHIELD_DEBUG
     void setOpaListCursor() { setOpaDrawList(mDrawBuffers[DB_LIST_CURSOR]); }

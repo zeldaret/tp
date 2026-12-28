@@ -58,6 +58,9 @@ inline void J3DFifoLoadNrmMtxIndx3x3(u16 index, u32 addr) {
 }
 
 void J3DFifoLoadPosMtxImm(f32 (*)[4], u32);
+#if PLATFORM_PC
+void J3DFifoSetPosMtxPull(f32 pull);
+#endif
 void J3DFifoLoadNrmMtxImm(f32 (*)[4], u32);
 void J3DFifoLoadNrmMtxImm3x3(f32 (*)[3], u32);
 void J3DFifoLoadNrmMtxToTexMtx(f32 (*)[4], u32);

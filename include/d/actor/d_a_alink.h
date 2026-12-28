@@ -1982,6 +1982,9 @@ public:
     int procStEscapeInit();
     int procStEscape();
     int procDkCaughtInit(fpc_ProcID);
+#if PLATFORM_PC
+    bool breakDkCaught(fopAc_ac_c* i_hitActor);
+#endif
     int procDkCaught();
     void setScreamWaitAnime();
     int procScreamWaitInit();

@@ -40,12 +40,12 @@ namespace cr::config {
             enhancements.intro_skip.value = true;
             enhancements.disp_setup_skip.value = true;
             enhancements.title_skip.value = true;
-            enhancements.goat_herding_skip.value = true;
             enhancements.dpad_transform.value = true;
 
             enhancements.autosave_on_transition.value = true;
             enhancements.tears_collect_speed.value = 2.0f;
             enhancements.climb_speed.value = 2.0f;
+            enhancements.disable_lament_battle_music.value = true;
         }
     }
 

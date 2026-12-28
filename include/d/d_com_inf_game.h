@@ -4698,6 +4698,10 @@ inline f32 dComIfGd_getFirstPersonDrop(f32 aspect) {
     return g_dComIfG_gameInfo.drawlist.getFirstPersonDrop(aspect);
 }
 
+inline f32 dComIfGd_getFirstPersonPull(f32 aspect) {
+    return g_dComIfG_gameInfo.drawlist.getFirstPersonPull(aspect);
+}
+
 inline void dComIfGd_drawOpaListFirstPerson() {
     g_dComIfG_gameInfo.drawlist.drawOpaListFirstPerson();
 }
