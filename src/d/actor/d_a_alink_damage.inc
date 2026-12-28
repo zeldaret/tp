@@ -697,7 +697,11 @@ BOOL daAlink_c::checkDamageAction() {
                 }
             }
 
-            if (checkModeFlg(0x4000000)) {
+            if (checkModeFlg(0x4000000)
+#if PLATFORM_PC
+                && !breakDkCaught(tghit_ac)
+#endif
+            ) {
                 if (checkWolf()) {
                     setWolfHeadDamage();
                 } else if (!armor_no_dmg) {
@@ -1775,6 +1779,17 @@ int daAlink_c::procStEscape() {
 
     return 1;
 }
+
+#if PLATFORM_PC
+bool daAlink_c::breakDkCaught(fopAc_ac_c* i_hitActor) {
+    if (mProcID != PROC_DK_CAUGHT || (i_hitActor != NULL && fopAcM_GetID(i_hitActor) == field_0x28f8)) {
+        return false;
+    }
+
+    offNoResetFlg1(FLG1_DK_CAUGHT);
+    return true;
+}
+#endif
 
 int daAlink_c::procDkCaughtInit(fpc_ProcID param_0) {
     if (!commonProcInitNotSameProc(PROC_DK_CAUGHT)) {
