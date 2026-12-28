@@ -1,12 +1,25 @@
 #include "cr/core/config/qol_presets.hpp"
 #include "cr/core/config/config.hpp"
 
+#include <tuple>
+
 namespace cr::config {
     namespace {
+        auto cameraPreferences(EnhancementConfig &enhancements) {
+            return std::tie(
+                enhancements.hd_cam_enabled,
+                enhancements.third_person_aim,
+                enhancements.hd_cam_sensitivity_x,
+                enhancements.hd_cam_sensitivity_y,
+                enhancements.hd_cam_invert_x
+            );
+        }
+
         void restoreDefaults() {
-            const int selectedPreset = Config::enhancements.qol_preset.value;
-            Config::enhancements = EnhancementConfig{};
-            Config::enhancements.qol_preset.value = selectedPreset;
+            EnhancementConfig restored;
+            restored.qol_preset = Config::enhancements.qol_preset;
+            cameraPreferences(restored) = cameraPreferences(Config::enhancements);
+            Config::enhancements = restored;
         }
 
         void applyWiiU() {
@@ -52,5 +65,11 @@ namespace cr::config {
             case QolPreset::Custom:
                 break;
         }
+    }
+
+    bool belongsToQolPreset(const void *target) {
+        return std::apply([target](const auto &... preference) {
+            return ((target != &preference.value) && ...);
+        }, cameraPreferences(Config::enhancements));
     }
 }
