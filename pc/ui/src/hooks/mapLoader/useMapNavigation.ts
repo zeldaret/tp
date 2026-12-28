@@ -35,10 +35,16 @@ export function useMapNavigation(tab: EMapLoaderTab, onTab: (tab: EMapLoaderTab)
     onTab(next);
   };
 
+  const layers = rooms.selected?.layers ?? [];
+  const selectedLayer = layers.find((layer) => layer.layerNo === rooms.target.layer) ?? null;
+
   const stepList = (delta: number): void => {
     if (tab === EMapLoaderTab.Cutscenes) {
       const next = neighbour(cutscenes.list, cutscenes.selected, delta);
       if (next) cutscenes.select(next);
+    } else if (focus.zone === EMapZone.Layers) {
+      const next = neighbour(layers, selectedLayer, delta);
+      if (next) rooms.selectLayer(next);
     } else if (focus.zone === EMapZone.Rooms) {
       const next = neighbour(rooms.list, rooms.selected, delta);
       if (next) rooms.select(next);
@@ -51,11 +57,13 @@ export function useMapNavigation(tab: EMapLoaderTab, onTab: (tab: EMapLoaderTab)
 
   const forward = (): void => {
     if (tab === EMapLoaderTab.Stages && focus.zone === EMapZone.Primary && rooms.list.length > 0) move(EMapZone.Rooms);
+    else if (tab === EMapLoaderTab.Stages && focus.zone === EMapZone.Rooms && layers.length > 0) move(EMapZone.Layers);
     else move(EMapZone.Footer);
   };
 
   const back = (): void => {
-    if (focus.zone === EMapZone.Footer && tab === EMapLoaderTab.Stages && rooms.list.length > 0) move(EMapZone.Rooms);
+    if (focus.zone === EMapZone.Footer && tab === EMapLoaderTab.Stages && layers.length > 0) move(EMapZone.Layers);
+    else if ((focus.zone === EMapZone.Footer || focus.zone === EMapZone.Layers) && tab === EMapLoaderTab.Stages && rooms.list.length > 0) move(EMapZone.Rooms);
     else if (focus.zone !== EMapZone.Primary) move(EMapZone.Primary);
     else onClose();
   };
@@ -90,6 +98,7 @@ export function useMapNavigation(tab: EMapLoaderTab, onTab: (tab: EMapLoaderTab)
     else if (key === EMenuKey.Up) stepList(-1);
     else if (key === EMenuKey.Down) stepList(1);
     else if (key === EMenuKey.Confirm || key === EMenuKey.Right) forward();
+    else if (key === EMenuKey.Left && focus.zone === EMapZone.Layers) move(EMapZone.Rooms);
     else if (key === EMenuKey.Left && focus.zone === EMapZone.Rooms) move(EMapZone.Primary);
   });
 

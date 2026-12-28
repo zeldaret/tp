@@ -76,6 +76,32 @@ export function MapStagesTab({ layout, navigation }: IMapStagesTabProps) {
           ))
         }
       </List>
+      <box className="mapStagesTabHeader" style={columns.layersHeader}>
+        <MapColumnHeader width={columns.layersHeader.width} height={headerHeight} font={headerFont} label="Layers" />
+      </box>
+      <List box={columns.layers} gap={0}>
+        {(rowWidth, view) =>
+          (rooms.selected?.layers ?? []).map((layer) => (
+            <MapRow
+              key={layer.layerNo}
+              width={rowWidth}
+              height={rowHeight}
+              font={font}
+              detailFont={layout.detailFont}
+              label={layer.name || `Layer ${layer.layerNo}`}
+              detail={`L${layer.layerNo}`}
+              selected={layer.layerNo === rooms.target.layer}
+              danger={layer.isBuggy}
+              focused={zone === EMapZone.Layers && layer.layerNo === rooms.target.layer}
+              view={view}
+              onPress={() => {
+                rooms.selectLayer(layer);
+                navigation.point(EMapZone.Layers);
+              }}
+            />
+          ))
+        }
+      </List>
     </>
   );
 }
