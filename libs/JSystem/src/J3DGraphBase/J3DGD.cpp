@@ -626,9 +626,20 @@ void J3DGDSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable* table) {
     J3DGDWriteBPCmd(range_c);
 }
 
+#if PLATFORM_PC
+static f32 sPosMtxPull = 0.0f;
+
+void J3DFifoSetPosMtxPull(f32 pull) {
+    sPosMtxPull = pull;
+}
+#endif
+
 void J3DFifoLoadPosMtxImm(MtxP mtx, u32 id) {
 #if PLATFORM_PC
-    GXLoadPosMtxImm(mtx, id);
+    Mtx pulledMtx;
+    MTXCopy(mtx, pulledMtx);
+    pulledMtx[2][3] += sPosMtxPull;
+    GXLoadPosMtxImm(pulledMtx, id);
 #else
     J3DFifoWriteXFCmdHdr(4 * id, 12);
     J3DGXCmd1f32ptr(&mtx[0][0]);
