@@ -21,6 +21,7 @@
 
 #if PLATFORM_PC
 #include "cr/core/render/viewport.hpp"
+#include "rainfall/render/rf/render.hpp"
 #endif
 
 #if PC_MOD
@@ -880,9 +881,21 @@ int dShopSystem_c::seq_wait(fopAc_ac_c* param_0, dMsgFlow_c* param_1) {
 inline void pos3Dto2D(Vec* a, Vec* b) {
     mDoLib_project(a, b);
 #if PLATFORM_PC
+    if (rainfall::render::isMirrored()) {
+        b->x = (2.0f * mDoGph_gInf_c::getMinXF() + mDoGph_gInf_c::getWidthF()) - b->x;
+    }
     b->x = cr::render::viewport::TvOrthoXToHudViewportX(b->x);
 #endif
 }
+
+#if PLATFORM_PC
+static f32 magicArmorCursorOffsetX() {
+    const f32 offsetX = g_cursorHIO.mMagicArmorCursorOffsetX;
+    return rainfall::render::isMirrored() ? -offsetX : offsetX;
+}
+#else
+#define magicArmorCursorOffsetX() g_cursorHIO.mMagicArmorCursorOffsetX
+#endif
 
 int dShopSystem_c::seq_start(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {
     if (field_0xf79 != 0) {
@@ -1109,7 +1122,7 @@ int dShopSystem_c::seq_select(fopAc_ac_c* actor, dMsgFlow_c* i_flow) {
         pos3Dto2D(&pos3d, &pos2d);
 
         if (old_cursor == 7) {
-            pos2d.x += g_cursorHIO.mMagicArmorCursorOffsetX;
+            pos2d.x += magicArmorCursorOffsetX();
             pos2d.y += g_cursorHIO.mMagicArmorCursorOffsetY;
         } else {
             pos2d.y += g_cursorHIO.mShopCursorOffsetY;
@@ -1133,7 +1146,7 @@ int dShopSystem_c::seq_moving(fopAc_ac_c*, dMsgFlow_c*) {
     pos3Dto2D(&pos3d, &pos2d);
 
     if (mCursorPos == 7) {
-        pos2d.x += g_cursorHIO.mMagicArmorCursorOffsetX;
+        pos2d.x += magicArmorCursorOffsetX();
         pos2d.y += g_cursorHIO.mMagicArmorCursorOffsetY;
     } else {
         pos2d.y += g_cursorHIO.mShopCursorOffsetY;
@@ -1144,7 +1157,7 @@ int dShopSystem_c::seq_moving(fopAc_ac_c*, dMsgFlow_c*) {
         pos3Dto2D(&last_pos3d, &last_pos2d);
 
         if (mLastCursorPos == 7) {
-            last_pos2d.x += g_cursorHIO.mMagicArmorCursorOffsetX;
+            last_pos2d.x += magicArmorCursorOffsetX();
             last_pos2d.y += g_cursorHIO.mMagicArmorCursorOffsetY;
         } else {
             last_pos2d.y += g_cursorHIO.mShopCursorOffsetY;
