@@ -12,6 +12,7 @@ namespace cr::config {
     };
 
     void applyQolPreset(QolPreset preset);
+    bool belongsToQolPreset(const void *target);
 }
 
 #endif

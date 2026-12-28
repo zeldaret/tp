@@ -14,7 +14,6 @@ import { menuSettingsLayout } from "@/parts/settings/menuSettingsLayout";
 import { SettingConfirm } from "@/parts/settings/SettingConfirm";
 import { SettingsBrowser } from "@/parts/settings/SettingsBrowser";
 import { SettingsDetail } from "@/parts/settings/SettingsDetail";
-import { SettingsPeek } from "@/parts/settings/SettingsPeek";
 import { settingHint } from "@/utils/settings/settingHint";
 import { withoutFreecam } from "@/utils/settings/freecamSettings";
 
@@ -48,21 +47,19 @@ export function Settings() {
 
   return (
     <MenuLayout intro={false}>
-      <SettingsPeek layout={layout.browser} settings={settings} focus={focus}>
-        <PageFrame title={controls?.label ?? "Settings"} hint={controls ? undefined : hint} legend={legend}>
-          {settings.schema && !category && (
-            <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
-          )}
-          {controls ? (
-            <ControlsScreen controls={controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
-          ) : (
-            <SettingsBrowser layout={layout.browser} focus={focus} />
-          )}
-          {!controls && category && layout.detail && (
-            <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? shownValues[focusedItem.id] : undefined} />
-          )}
-        </PageFrame>
-      </SettingsPeek>
+      <PageFrame title={controls?.label ?? "Settings"} hint={controls ? undefined : hint} legend={legend}>
+        {settings.schema && !category && (
+          <EmptyState box={pageContent(ui)} title="No Settings Available" body="The game did not report any settings this menu can change" />
+        )}
+        {controls ? (
+          <ControlsScreen controls={controls} values={settings.values} onSet={settings.set} onClose={focus.closeControls} />
+        ) : (
+          <SettingsBrowser layout={layout.browser} focus={focus} />
+        )}
+        {!controls && category && layout.detail && (
+          <SettingsDetail box={layout.detail} category={category} item={focusedItem} value={focusedItem ? shownValues[focusedItem.id] : undefined} />
+        )}
+      </PageFrame>
       {pending && <SettingConfirm label={pending.item.label} onKeep={focus.confirm.keep} onRevert={focus.confirm.revert} />}
     </MenuLayout>
   );

@@ -45,6 +45,7 @@
 #include "cr/core/render/letterbox.hpp"
 #include "cr/core/render/render.hpp"
 #include "cr/core/render/ortho.hpp"
+#include "rainfall/render/rf/render.hpp"
 #endif
 
 typedef void (dMenu_Collect2D_c::*initFunc)();
@@ -2722,6 +2723,13 @@ u8 dMenu_Collect3D_c::getMaskMdlVisible() {
     return 2;
 }
 
+#if PLATFORM_PC
+bool dMenu_Collect3D_c::isMirrored() {
+    const daAlink_c* linkActor = daAlink_getAlinkActorClass();
+    return rainfall::render::isMirrored() && linkActor != NULL && linkActor->checkStatusWindowDraw();
+}
+#endif
+
 f32 dMenu_Collect3D_c::mViewOffsetY = -100.0f;
 
 void dMenu_Collect3D_c::setupItem3D(Mtx param_0) {
@@ -2766,6 +2774,9 @@ void dMenu_Collect3D_c::toItem3Dpos(f32 param_0, f32 param_1, f32 param_2, cXyz*
     f32 vpX = -padX;
 
     param_0 = 2.0f * ((param_0 - vpX) / vpW) - 1.0f;
+    if (isMirrored()) {
+        param_0 = -param_0;
+    }
 #else
     param_0 = (2.0f * ((param_0 - mDoGph_gInf_c::getMinXF()) / mDoGph_gInf_c::getWidthF()) - 1.0f);
 #endif
