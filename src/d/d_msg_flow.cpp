@@ -83,6 +83,11 @@ void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac
 #endif
         dMsgObject_setSelectWordFlag(0);
     }
+#if PLATFORM_PC
+    else if (mFlow_p == NULL && param_2 == 0) {
+        mWaitingFlow = i_flowID;
+    }
+#endif
 }
 
 void dMsgFlow_c::initWord(fopAc_ac_c* i_partner, const char* i_word, u8 i_outputType, int param_3, fopAc_ac_c** param_4) {
@@ -194,6 +199,9 @@ int dMsgFlow_c::doFlow(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartners, int
     if (dMsgObject_getMsgObjectClass() == NULL) {
         return 0;
     }
+    if (mFlow_p == NULL && mWaitingFlow != -1 && !dMsgObject_isTalkNowCheck()) {
+        init(i_speaker_p, mWaitingFlow, 0, i_talkPartners);
+    }
     if (mFlow_p == NULL || mLabelInfo_p == NULL || mFlowNodeTBL == NULL || mFlowIdxTBL == NULL) {
         return 0;
     }
@@ -266,6 +274,9 @@ int dMsgFlow_c::checkEventRender(int* param_0, int* param_1, int* param_2, int* 
 void dMsgFlow_c::remove() {
     field_0x27 = 0;
     field_0x26 = 1;
+#if PLATFORM_PC
+    mWaitingFlow = -1;
+#endif
 
     msg_class* aMsg_p = fopMsgM_SearchByID(mMsg);
     if (aMsg_p != NULL) {
@@ -309,6 +320,9 @@ void dMsgFlow_c::setInitValue(int param_0) {
         mMsg = fpcM_ERROR_PROCESS_ID_e;
         mMsgNo = 0;
         mNowMsgNo = 0;
+#if PLATFORM_PC
+        mWaitingFlow = -1;
+#endif
     }
 
     mNodeIdx = -1;
