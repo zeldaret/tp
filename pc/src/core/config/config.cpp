@@ -67,7 +67,15 @@ const void Config::ParseConfig() {
                        audio, cosmetics, updater, freecam);
 }
 
+static bool readOnly = false;
+
+void Config::setReadOnly() {
+    readOnly = true;
+}
+
 const void Config::WriteConfig() {
+    if (readOnly)
+        return;
     std::string path = configDir() + CONFIG_FILENAME;
     writeConfiguration(path, meta, paths, display, enhancements, input, game, audio, cosmetics, updater, freecam);
 #ifndef _WIN32

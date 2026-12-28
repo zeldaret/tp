@@ -19,6 +19,7 @@ static int ios_main(int argc, char *argv[]);
 
 #include "rainfall/render/rf/renderer.h"
 #include "rainfall/render/rf/render.hpp"
+#include "rainfall/dev/crash.h"
 #include "rainfall/dev/overlay.h"
 
 #include <algorithm>
@@ -56,6 +57,11 @@ CR_FILENAME_LOGGER();
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
 #if CR_UI_CREACT
+#include "cr/platform/common/crash_handler.hpp"
+#include "cr/platform/common/process.hpp"
+#include "cr/report/facts.hpp"
+#include "cr/report/report.hpp"
+#include "cr/utility/log_ring.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/overlay.hpp"
 #include "cr/ui/session.hpp"
@@ -180,14 +186,11 @@ namespace {
 #endif
     }
 
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
-    bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
-        if (!discLocation.empty()) {
-            cr::ui::setup::extract(discLocation);
-        }
-
+#if CR_UI_CREACT
+    template<typename Finished>
+    bool runOverlayUntil(cr::platform::IPlatform &platform, const Finished &finished) {
         uint64_t lastNs = platform.GetTickNS();
-        while (!cr::ui::setup::finished()) {
+        while (!finished()) {
             if (!rainfall::renderer::processEvents() || exitRequested()) {
                 return false;
             }
@@ -200,6 +203,96 @@ namespace {
             presentOverlayOnly(platform, frameStart, dt, false);
         }
         return true;
+    }
+
+    void showCrashMessage(cr::platform::IPlatform &platform) {
+        const std::string message = "The game has crashed.\n\nThe report was saved in\n" + cr::report::state().folder.string();
+        platform.ShowSimpleMessageBox(cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR, "Courage Reborn has crashed", message.c_str(), nullptr);
+    }
+
+    bool runCrashScreen(cr::platform::IPlatform &platform) {
+        cr::ui::Overlay &ui = cr::ui::overlay();
+        cr::ui::showCrash();
+        if (!cr::ui::themes::openDefault()) {
+            LOG_ERROR("crash screen failed to open: {}", ui.error());
+            cr::ui::hideCrash();
+            showCrashMessage(platform);
+            return true;
+        }
+
+        ui.setVisible(true);
+        const bool stayed = runOverlayUntil(platform, [&ui] { return cr::report::crashLeft() || !ui.opened(); });
+        ui.close();
+        cr::ui::hideCrash();
+        return stayed;
+    }
+
+    bool showPendingCrash(cr::platform::IPlatform &platform) {
+        if (!cr::report::openPendingCrash()) {
+            return true;
+        }
+        cr::platform::common::crash_handler::setReporterEnabled(false);
+        const bool stayed = runCrashScreen(platform);
+        cr::report::closeCrash();
+        cr::platform::common::crash_handler::setReporterEnabled(true);
+        return stayed;
+    }
+
+    void readReporterConfig() {
+        try {
+            if (Config::ConfigExists()) {
+                Config::ParseConfig();
+            }
+        } catch (const std::exception &error) {
+            LOG_WARN("crash screen: could not read the config: {}", error.what());
+        }
+        Config::display.window_mode.value = static_cast<int>(WindowMode::WINDOWED);
+    }
+
+    int runCrashReporter(const std::string &reportName) {
+        cr::platform::common::crash_handler::setReporterEnabled(false);
+        Config::setReadOnly();
+        cr::log_ring::copyTo(cr::platform::common::crash_handler::crashFolder() / reportName / "reporter.log");
+
+        std::unique_ptr<cr::platform::IPlatform> platform = cr::platform::CreatePlatform();
+        if (!platform) {
+            return 1;
+        }
+        cr::core::service_locator::ProvidePlatform(platform.get());
+        if (!platform->Initialize() || !cr::report::openCrash(reportName)) {
+            return 1;
+        }
+
+        readReporterConfig();
+        std::string shaderCache = Paths::UserDirFolder(Config::paths.shader_cache).string();
+        std::string backend = backendName(Config::display.backend.value);
+        rainfall::RendererConfig rendererConfig = platform->CreateRainfallConfig(shaderCache, backend);
+        cr::ui::overlay().installHooks(rendererConfig);
+        if (!rainfall::renderer::init(&rendererConfig)) {
+            showCrashMessage(*platform);
+            return 1;
+        }
+        rainfall::dev::crashHandlerRemove();
+        platform->OnWindowCreated();
+        rainfall::renderer::setVSync(true);
+
+        runCrashScreen(*platform);
+        cr::report::shutdown();
+        rainfall::renderer::shutdown();
+        if (cr::report::restartWanted() && !cr::platform::common::process::startGame()) {
+            LOG_ERROR("could not start the game again");
+        }
+        platform->Shutdown();
+        return 0;
+    }
+#endif
+
+#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+    bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
+        if (!discLocation.empty()) {
+            cr::ui::setup::extract(discLocation);
+        }
+        return runOverlayUntil(platform, cr::ui::setup::finished);
     }
 #endif
 
@@ -250,6 +343,9 @@ namespace {
                 gameInitialized = true;
             }
             holdGameClock(!running || pauseMenuOpen() || worldFrozen);
+#if CR_UI_CREACT
+            cr::report::facts::track(running);
+#endif
 
             if (!running) {
                 continue;
@@ -359,6 +455,10 @@ int main(int argc, char *argv[]) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 
+#if CR_UI_CREACT
+    if (const std::string reportName = cr::args::crashReportName(argc, argv); !reportName.empty())
+        return runCrashReporter(reportName);
+#endif
 #if CR_UI_CREACT && PC_MOD
     if (cr::modbrowser::forwardLaunchLink(argc, argv))
         return 0;
@@ -425,6 +525,7 @@ int main(int argc, char *argv[]) {
     if (!rainfall::renderer::init(&rfConfig)) {
         failStartup(*platform, "The renderer failed to start.");
     }
+    rainfall::dev::crashHandlerRemove();
     platform->OnWindowCreated();
 
     rainfall::renderer::setVSync(Config::display.vsync.value);
@@ -436,6 +537,13 @@ int main(int argc, char *argv[]) {
 #endif
 
     cr::rf::initCard();
+
+#if CR_UI_CREACT
+    cr::report::facts::start();
+    if (!showPendingCrash(*platform)) {
+        quitStartup();
+    }
+#endif
 
 #if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
     if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
@@ -499,6 +607,8 @@ int main(int argc, char *argv[]) {
     run(argc, argv, platform);
 
 #if CR_UI_CREACT
+    cr::report::shutdown();
+    cr::report::facts::stop();
     cr::updater::shutdown();
 #endif
 #if CR_UI_CREACT && PC_MOD

@@ -11,4 +11,6 @@ namespace cr::args {
     };
 
     Config parse(int& argc, char** argv);
+
+    std::string crashReportName(int argc, char** argv);
 }

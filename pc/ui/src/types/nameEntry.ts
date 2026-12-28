@@ -55,6 +55,8 @@ export type TNewGame = {
   confirm: (names: TNewGameNames) => void;
 };
 
+export type TNameKeyboardLayout = Pick<TNameEntryLayout, "keyboard" | "keyHeight" | "keyGap" | "keyUnit" | "keyRadius" | "keyFont">;
+
 export type TNameEntryLayout = {
   panel: TBox;
   fields: Record<ENameField, TBox>;

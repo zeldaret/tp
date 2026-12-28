@@ -12,6 +12,8 @@ namespace cr::ui::themes {
 
     bool openOverlay();
 
+    bool openDefault();
+
     void configureOverlay();
 
     void switchTo(const Theme &theme);

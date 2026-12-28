@@ -8,6 +8,7 @@ import { ERoute } from "@/types/router";
 import type { TPauseEntry, TPauseFocus } from "@/types/pause";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMenuKeys, useToast, useUiScale, useUiSound } from "@/hooks";
+import { usePauseMoreItems } from "@/hooks/pause/usePauseMoreItems";
 import { usePlayTime } from "@/hooks/pause/usePlayTime";
 import { OverlayLayout } from "@/layouts/overlay/OverlayLayout";
 import { useRouter } from "@/router/routerContext";
@@ -17,7 +18,7 @@ import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseMapLoaderPanel } from "@/parts/pause/PauseMapLoaderPanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex, pauseMoreItems } from "@/parts/pause/pauseItems";
+import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
@@ -44,8 +45,9 @@ export function Pause() {
   const router = useRouter();
   const sound = useUiSound();
   const playTime = usePlayTime();
+  const moreItems = usePauseMoreItems();
   const ui = useUiScale();
-  const layout = pauseLayout(ui, pauseMainItems.length, pauseMoreItems.length);
+  const layout = pauseLayout(ui, pauseMainItems.length, moreItems.length);
 
   const [focus, setFocus] = useState<TPauseFocus>(() => pauseReturnFocus(router.from));
   const [moreOpen, setMoreOpen] = useState(focus.zone === EPauseZone.More);
@@ -144,6 +146,10 @@ export function Pause() {
         sound.click();
         router.replace(ERoute.Updates);
         return;
+      case EPauseItem.BugReport:
+        sound.click();
+        router.replace(ERoute.BugReport);
+        return;
       default:
         notReady(entry);
     }
@@ -175,7 +181,7 @@ export function Pause() {
     }
 
     if (key === EMenuKey.Confirm) {
-      activate(focusedPauseEntry(focus));
+      activate(focusedPauseEntry(focus, moreItems));
       return;
     }
 
@@ -189,7 +195,7 @@ export function Pause() {
       return;
     }
 
-    focusOn(ui.formFactor === EFormFactor.Phone ? movePhonePauseFocus(focus, key) : movePauseFocus(focus, key));
+    focusOn(ui.formFactor === EFormFactor.Phone ? movePhonePauseFocus(focus, key, moreItems.length) : movePauseFocus(focus, key, moreItems.length));
   });
 
   return (
@@ -236,9 +242,10 @@ export function Pause() {
           {moreOpen && (
             <PauseMorePanel
               layout={layout}
+              items={moreItems}
               focus={focus.zone === EPauseZone.More ? focus.index : null}
               onHover={(index) => hover({ zone: EPauseZone.More, index })}
-              onPress={(index) => activate(pauseMoreItems[index])}
+              onPress={(index) => activate(moreItems[index])}
             />
           )}
           {mapLoaderOpen && (

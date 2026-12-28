@@ -25,6 +25,10 @@ export function Router() {
     [],
   );
 
+  const crashed = boot.data?.phase === "crash";
+  const booting = boot.data === null && boot.error === null;
+  const route = crashed ? ERoute.Crash : state.route;
+
   const bootedIntoGame = boot.data?.phase === "game";
   useEffect(() => {
     if (!bootedIntoGame) return;
@@ -32,6 +36,8 @@ export function Router() {
   }, [bootedIntoGame]);
 
   useBridgeEvent<TEvent>((event) => {
+    if (crashed) return;
+
     if (event.type === EBridgeEvent.StartFailed) {
       setState((current) => (current.route === ERoute.Game && current.from ? { route: current.from, leaving: null, from: current.from } : current));
       return;
@@ -43,22 +49,24 @@ export function Router() {
     else if (event.type === EBridgeEvent.MenuOpen && event.screen === EMenuScreen.Main) setMenu(EMenuScreen.Main);
   });
 
-  useModLinkRoute(navigation, state.route);
+  useModLinkRoute(navigation, route);
 
-  const shown = ROUTES.filter(({ route }) => route === state.route || route === state.leaving);
+  if (booting) return null;
+
+  const shown = ROUTES.filter((entry) => entry.route === route || (!crashed && entry.route === state.leaving));
 
   return (
     <>
-      {shown.map(({ route, screen: Screen }) => (
+      {shown.map(({ route: shownRoute, screen: Screen }) => (
         <RouterContext.Provider
-          key={route}
+          key={shownRoute}
           value={{
             ...navigation,
-            route,
+            route: shownRoute,
             from: state.from,
             inGame: menu === EMenuScreen.Pause,
-            leaving: route === state.leaving,
-            entering: route === state.route && state.leaving !== null,
+            leaving: shownRoute === state.leaving,
+            entering: shownRoute === route && state.leaving !== null,
           }}
         >
           <Screen />

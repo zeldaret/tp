@@ -1,0 +1,54 @@
+.crashDetails {
+  position: relative;
+  display: flex;
+}
+
+.crashDetailsView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.crashDetailsText {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.crashDetailsSummary {
+  font-family: Raleway-Variable;
+  font-weight: 600;
+  color: #f0b4a2;
+}
+
+.crashDetailsFacts {
+  font-family: Raleway-Variable;
+  font-weight: 500;
+  color: rgba(230, 220, 192, 0.55);
+}
+
+.crashDetailsLine {
+  flex-shrink: 0;
+  font-family: GeistMono-Regular;
+  color: rgba(234, 225, 198, 0.8);
+}
+
+.crashDetailsBar {
+  position: absolute;
+  top: 0;
+  display: flex;
+}
+
+.crashDetailsFoot {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}

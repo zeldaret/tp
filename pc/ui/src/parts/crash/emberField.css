@@ -1,0 +1,30 @@
+@keyframes emberFieldRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0px);
+  }
+  30% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-220px);
+  }
+}
+
+.emberField {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.emberFieldEmber {
+  position: absolute;
+  background-color: #c9793a;
+  opacity: 0;
+  animation: emberFieldRise 9000ms linear 0s infinite;
+}

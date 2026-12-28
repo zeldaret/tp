@@ -29,7 +29,8 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
 
   const moreSlab = px(100);
   const moreGap = px(18);
-  const moreHeight = px(70) + moreCount * moreSlab + (moreCount - 1) * moreGap;
+  const moreHeight = Math.min(content.height, px(70) + moreCount * moreSlab + (moreCount - 1) * moreGap);
+  const moreTop = Math.min(top + px(26), content.top + content.height - moreHeight);
 
   const mapLoaderGap = px(24);
   const mapLoaderLeft = left + columnWidth + mapLoaderGap;
@@ -44,7 +45,7 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
       snapBox({ left, top: bottomTop, width: bottomWidth, height: bottomHeight }),
       snapBox({ left: left + bottomWidth + bottomGap, top: bottomTop, width: columnWidth - bottomWidth - bottomGap, height: bottomHeight }),
     ],
-    more: snapBox({ left: left + columnWidth + px(64), top: top + px(26), width: px(640), height: moreHeight }),
+    more: snapBox({ left: left + columnWidth + px(64), top: moreTop, width: px(640), height: moreHeight }),
     mapLoader: snapBox({
       left: mapLoaderLeft,
       top: mapLoaderTop,

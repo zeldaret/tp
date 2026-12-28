@@ -22,6 +22,10 @@ namespace cr::net {
 
     Response post(const std::string &url);
 
+    bool canUpload();
+
+    Response upload(const std::string &url, const std::string &contentType, const std::string &body, const Progress &progress);
+
     bool download(const std::string &url, const std::filesystem::path &file, const Progress &progress, std::string &error);
 }
 

@@ -5,6 +5,7 @@ import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
+import type { EReportKind, TBugReport, TCrashReport, TReportFacts, TReportState } from "./report";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TScreenshot } from "./screenshots";
 import type { TSchemaCategory, TSettingValue, TSettingValues } from "./settings";
@@ -84,6 +85,12 @@ export enum EDispatchType {
   UpdaterRestart = "updater/restart",
   UpdaterAcknowledge = "updater/acknowledge",
   UpdaterOpen = "updater/open",
+  ReportSend = "report/send",
+  ReportRetry = "report/retry",
+  ReportReset = "report/reset",
+  ReportRestart = "report/restart",
+  ReportClose = "report/close",
+  ReportOpenFolder = "report/openFolder",
 }
 
 export enum ETrack {
@@ -161,6 +168,7 @@ export enum EBridgeEvent {
   SettingRebindResult = "setting/rebind-result",
   TexturePacksChanged = "texturepacks/changed",
   UpdaterChanged = "updater/changed",
+  ReportChanged = "report/changed",
   Fps = "game/fps",
   FreecamState = "freecam/state",
   Phase = "game/phase",
@@ -200,6 +208,8 @@ export enum EBridgeQuery {
   MapScan = "map/scan",
   MapCutscenes = "map/cutscenes",
   UpdaterState = "updater/state",
+  ReportState = "report/state",
+  ReportFacts = "report/facts",
   DisplayMetrics = "display/metrics",
 }
 
@@ -260,6 +270,13 @@ export type TCommand =
   | { type: EDispatchType.UpdaterRestart }
   | { type: EDispatchType.UpdaterAcknowledge }
   | { type: EDispatchType.UpdaterOpen; url: string }
+  | ({ type: EDispatchType.ReportSend; kind: EReportKind.Crash } & TCrashReport)
+  | ({ type: EDispatchType.ReportSend; kind: EReportKind.Bug } & TBugReport)
+  | { type: EDispatchType.ReportRetry }
+  | { type: EDispatchType.ReportReset }
+  | { type: EDispatchType.ReportRestart }
+  | { type: EDispatchType.ReportClose }
+  | { type: EDispatchType.ReportOpenFolder }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };
 
 export type TEvent =
@@ -284,6 +301,7 @@ export type TEvent =
   | { type: EBridgeEvent.SettingRebindResult; status: string; action: number; slot: number; displayName?: string }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
   | { type: EBridgeEvent.UpdaterChanged; state: TUpdateState }
+  | { type: EBridgeEvent.ReportChanged; state: TReportState; facts: TReportFacts }
   | { type: EBridgeEvent.Fps; fps: number }
   | { type: EBridgeEvent.FreecamState; active: boolean; x: number; y: number; z: number }
   | { type: EBridgeEvent.Phase; phase: string }
@@ -334,6 +352,8 @@ export interface IBridgeQueries {
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };
   [EBridgeQuery.MapCutscenes]: { req: void; res: TMapCutscene[] };
   [EBridgeQuery.UpdaterState]: { req: void; res: TUpdateState };
+  [EBridgeQuery.ReportState]: { req: void; res: TReportState };
+  [EBridgeQuery.ReportFacts]: { req: void; res: TReportFacts };
   [EBridgeQuery.DisplayMetrics]: { req: void; res: TDisplayMetrics };
 }
 

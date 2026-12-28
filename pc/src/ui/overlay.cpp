@@ -4,6 +4,7 @@
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
 #include "cr/freecam/freecam.hpp"
+#include "cr/report/screen.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/game_images.hpp"
 #include "cr/ui/screenshots.hpp"
@@ -52,6 +53,7 @@ namespace cr::ui {
             return std::clamp(::Config::game.creact_ui_scale.value, 0.5f, 2.0f);
         }
 
+        constexpr std::string_view kPauseScreen = "/pause";
         constexpr float kTouchSlopDp = 10.0f;
         constexpr float kFreecamStateSeconds = 0.1f;
 
@@ -426,6 +428,8 @@ namespace cr::ui {
     void Overlay::openMenu(std::string_view screen) {
         if (!host_)
             return;
+        if (phase() == Phase::Game && !visible_ && screen == kPauseScreen)
+            report::screen::capture();
         setVisible(true);
         input::SetGameInputBlocked(input::InputBlocker::Menu, true);
         pushEvent(menuOpenEventJson(screen));
@@ -475,6 +479,9 @@ namespace cr::ui {
     }
 
     void Overlay::syncCreactMode() {
+        if (phase() == Phase::Crash)
+            return;
+
         const int mode = ::Config::game.creact_mode.value;
         if (mode == creactMode_)
             return;
@@ -497,7 +504,7 @@ namespace cr::ui {
             return;
         }
         if (phase() == Phase::Game)
-            defer([this] { openMenu("/pause"); });
+            defer([this] { openMenu(kPauseScreen); });
     }
 
     void Overlay::tick(float dt) {
@@ -588,6 +595,8 @@ namespace cr::ui {
     }
 
     void Overlay::refreshNativeTextures() {
+        if (report::screen::takeChanged())
+            host_->invalidateTexture(std::string(report::screen::kImageName));
         for (const std::string &asset: gameImages::takeFinished())
             host_->invalidateTexture(asset);
 #if PC_MOD
@@ -612,7 +621,7 @@ namespace cr::ui {
             if (booting || visible_)
                 pushEvent(R"({"type":"input/escape"})");
             else
-                openMenu("/pause");
+                openMenu(kPauseScreen);
             return true;
         }
 

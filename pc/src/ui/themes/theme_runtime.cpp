@@ -93,15 +93,6 @@ namespace cr::ui::themes {
             reportCrash(crashedName, reason);
         }
 
-        bool openDefault() {
-            const std::optional<Theme> fallback = find(kDefaultId);
-            if (!fallback) {
-                LOG_ERROR("built-in ui theme {} is missing from {}", kDefaultId, builtInDir().string());
-                return false;
-            }
-            return openWith(*fallback);
-        }
-
         void applySwitch(const Theme &theme) {
             stopTracks(0.0f);
             if (reopenWith(theme)) {
@@ -122,6 +113,15 @@ namespace cr::ui::themes {
 
     std::string_view activeId() {
         return sActive ? std::string_view(sActive->id) : std::string_view();
+    }
+
+    bool openDefault() {
+        const std::optional<Theme> fallback = find(kDefaultId);
+        if (!fallback) {
+            LOG_ERROR("built-in ui theme {} is missing from {}", kDefaultId, builtInDir().string());
+            return false;
+        }
+        return openWith(*fallback);
     }
 
     bool openOverlay() {
