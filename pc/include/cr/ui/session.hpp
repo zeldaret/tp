@@ -4,10 +4,15 @@
 namespace cr::ui {
     enum class Phase {
         Boot,
+        Crash,
         Game,
     };
 
     Phase phase();
+
+    void showCrash();
+
+    void hideCrash();
 
     void enterGame();
 

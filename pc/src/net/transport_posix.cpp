@@ -3,6 +3,7 @@
 #if CR_HTTPS
 #include <httplib.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <map>
@@ -14,6 +15,7 @@ namespace cr::net {
     namespace {
         constexpr int connectTimeoutSeconds = 10;
         constexpr int transferTimeoutSeconds = 30;
+        constexpr std::size_t uploadChunkBytes = 64 * 1024;
 
         constexpr const char *caBundles[] = {
             "/etc/ssl/certs/ca-certificates.crt",
@@ -44,8 +46,21 @@ namespace cr::net {
                 client->set_keep_alive(true);
                 client->set_connection_timeout(connectTimeoutSeconds);
                 client->set_read_timeout(transferTimeoutSeconds);
+                client->set_write_timeout(transferTimeoutSeconds);
             }
             return *client;
+        }
+
+        httplib::Result postBody(httplib::Client &client, const std::string &path, const httplib::Headers &headers, const Transfer &transfer) {
+            if (!transfer.body)
+                return client.Post(path, headers, std::string(), "application/json");
+
+            const std::string &body = *transfer.body;
+            const auto provide = [&](std::size_t offset, std::size_t length, httplib::DataSink &sink) {
+                const std::size_t size = std::min(length, uploadChunkBytes);
+                return sink.write(body.data() + offset, size) && (!transfer.sent || transfer.sent(offset + size, body.size()));
+            };
+            return client.Post(path, headers, body.size(), provide, transfer.contentType);
         }
     }
 
@@ -65,7 +80,7 @@ namespace cr::net {
         bool canceled = false;
         const httplib::Headers headers = {{"User-Agent", "CourageReborn"}};
         if (transfer.post) {
-            const auto result = client.Post(path, headers, std::string(), "application/json");
+            const auto result = postBody(client, path, headers, transfer);
             if (!result)
                 return {0, {}, "network error: " + httplib::to_string(result.error())};
             response.status = result->status;

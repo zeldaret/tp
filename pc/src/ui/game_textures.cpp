@@ -6,6 +6,8 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
+#include <algorithm>
+
 namespace cr::ui::gameTextures {
     namespace {
         void appendBytes(void *context, void *data, int size) {
@@ -51,6 +53,38 @@ namespace cr::ui::gameTextures {
             return {};
 
         return image;
+    }
+
+    Image shrink(const Image &image, int maxWidth) {
+        if (image.width <= maxWidth)
+            return image;
+
+        const int width = maxWidth;
+        const int height = std::max(1, image.height * width / image.width);
+        Image smaller{width, height, std::vector<std::uint8_t>(static_cast<size_t>(width) * height * 4)};
+
+        for (int row = 0; row < height; ++row) {
+            const int top = row * image.height / height;
+            const int bottom = std::max(top + 1, (row + 1) * image.height / height);
+            for (int column = 0; column < width; ++column) {
+                const int left = column * image.width / width;
+                const int right = std::max(left + 1, (column + 1) * image.width / width);
+                unsigned sums[4] = {};
+                for (int sourceRow = top; sourceRow < bottom; ++sourceRow) {
+                    for (int sourceColumn = left; sourceColumn < right; ++sourceColumn) {
+                        const std::uint8_t *pixel = &image.rgba[(static_cast<size_t>(sourceRow) * image.width + sourceColumn) * 4];
+                        for (int channel = 0; channel < 4; ++channel)
+                            sums[channel] += pixel[channel];
+                    }
+                }
+
+                const unsigned count = static_cast<unsigned>((bottom - top) * (right - left));
+                std::uint8_t *out = &smaller.rgba[(static_cast<size_t>(row) * width + column) * 4];
+                for (int channel = 0; channel < 4; ++channel)
+                    out[channel] = static_cast<std::uint8_t>(sums[channel] / count);
+            }
+        }
+        return smaller;
     }
 
     std::vector<std::uint8_t> encodePng(const Image &image) {

@@ -1,8 +1,20 @@
 #include "external/CLI11.hpp"
 
 #include "cr/boot/arguments.hpp"
+#include "cr/platform/common/crash_handler.hpp"
+#include "cr/platform/common/process.hpp"
+
+#include <string_view>
 
 namespace cr::args {
+
+std::string crashReportName(int argc, char** argv) {
+    if (argc < 3 || std::string_view(argv[1]) != cr::platform::common::process::kCrashReportOption)
+        return {};
+    const std::string name = argv[2];
+    const bool isPlainName = name.starts_with(cr::platform::common::crash_handler::kFolderPrefix) && name.find_first_of("/\\:.") == std::string::npos;
+    return isPlainName ? name : std::string();
+}
 
 Config parse(int& argc, char** argv) {
     CLI::App app{"Courage Reborn"};

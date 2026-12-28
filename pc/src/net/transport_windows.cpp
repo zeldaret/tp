@@ -1,5 +1,6 @@
 #include "cr/net/transport.hpp"
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -14,6 +15,7 @@ namespace cr::net {
         constexpr wchar_t userAgent[] = L"CourageReborn";
         constexpr int connectTimeoutMS = 10000;
         constexpr int transferTimeoutMS = 30000;
+        constexpr std::size_t uploadChunkBytes = 64 * 1024;
 
         struct HandleCloser {
             void operator()(HINTERNET handle) const {
@@ -58,6 +60,41 @@ namespace cr::net {
                 connections.emplace(key, connection);
             return connection;
         }
+
+        bool sendBody(HINTERNET request, const Transfer &transfer, std::string &error) {
+            const std::string &body = *transfer.body;
+            const std::wstring header = L"Content-Type: " + widen(transfer.contentType);
+            const auto total = static_cast<DWORD>(body.size());
+            if (!WinHttpSendRequest(request, header.c_str(), static_cast<DWORD>(-1), WINHTTP_NO_REQUEST_DATA, 0, total, 0)) {
+                error = failure("connecting");
+                return false;
+            }
+
+            std::size_t sent = 0;
+            while (sent < body.size()) {
+                const auto size = static_cast<DWORD>((std::min)(uploadChunkBytes, body.size() - sent));
+                DWORD written = 0;
+                if (!WinHttpWriteData(request, body.data() + sent, size, &written)) {
+                    error = failure("uploading");
+                    return false;
+                }
+                sent += written;
+                if (transfer.sent && !transfer.sent(sent, body.size())) {
+                    error = "transfer canceled";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        bool sendRequest(HINTERNET request, const Transfer &transfer, std::string &error) {
+            if (transfer.body)
+                return sendBody(request, transfer, error);
+            if (WinHttpSendRequest(request, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0))
+                return true;
+            error = failure("sending the request");
+            return false;
+        }
     }
 
     bool available() {
@@ -97,8 +134,9 @@ namespace cr::net {
             return response;
         }
 
-        if (!WinHttpSendRequest(request.get(), WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) ||
-            !WinHttpReceiveResponse(request.get(), nullptr)) {
+        if (!sendRequest(request.get(), transfer, response.error))
+            return response;
+        if (!WinHttpReceiveResponse(request.get(), nullptr)) {
             response.error = failure("sending the request");
             return response;
         }

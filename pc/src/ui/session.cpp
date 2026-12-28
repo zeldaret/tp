@@ -14,6 +14,14 @@ namespace cr::ui {
         return sPhase;
     }
 
+    void showCrash() {
+        sPhase = Phase::Crash;
+    }
+
+    void hideCrash() {
+        sPhase = Phase::Boot;
+    }
+
     void enterGame() {
         if (sPhase != Phase::Game) {
             sPhase = Phase::Game;
