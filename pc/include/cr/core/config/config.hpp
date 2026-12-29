@@ -281,7 +281,11 @@ struct PathConfig {
     ConfigEntry<std::string> log_dumps       = configEntry("log_dumps", std::string(LOGS_FOLDERNAME));
 
     ConfigEntry<std::string> active_save     = configEntry("active_save",  std::string("gczelda2"));
+    #if defined(__SWITCH__)
+    ConfigEntry<int>         asset_source_mode = configEntry("asset_source_mode", (int)AssetSourceMode::ASSET_SOURCE_EXTRACTED_SWAPPED);
+    #else
     ConfigEntry<int>         asset_source_mode = configEntry("asset_source_mode", (int)AssetSourceMode::ASSET_SOURCE_DISC_IMAGE);
+    #endif
     ConfigEntry<std::string> disc_path         = configEntry("disc_path", std::string(""));
 
     auto entries() {
