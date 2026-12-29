@@ -10,7 +10,7 @@ if(BUILD_SWITCH)
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/switch.cmake)
 endif()
 
-project(CourageReborn VERSION 0.4.5 LANGUAGES C CXX)
+project(CourageReborn VERSION 1.0.0 LANGUAGES C CXX)
 
 if(POLICY CMP0112)
     cmake_policy(SET CMP0112 NEW)
