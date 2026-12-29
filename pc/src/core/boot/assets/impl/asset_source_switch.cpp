@@ -7,6 +7,7 @@
 
 extern "C" {
 #include <switch/runtime/devices/console.h>
+#include <sys/iosupport.h>
 }
 
 #include <algorithm>
@@ -47,6 +48,24 @@ std::string findDiscImage(const std::filesystem::path& folder) {
     return "";
 }
 
+const devoptab_t* sGameOutput = nullptr;
+const devoptab_t* sConsoleOutput = nullptr;
+
+void openConsole() {
+    sGameOutput = devoptab_list[STD_OUT];
+    if (sConsoleOutput != nullptr) {
+        devoptab_list[STD_OUT] = sConsoleOutput;
+    }
+    consoleInit(nullptr);
+    sConsoleOutput = devoptab_list[STD_OUT];
+}
+
+void closeConsole() {
+    fflush(stdout);
+    consoleExit(nullptr);
+    devoptab_list[STD_OUT] = sGameOutput;
+}
+
 void showExtractionNotice(const std::string& discPath) {
     printf("\n  %s\n\n", GAME_TITLE);
     printf("  Extracting %s\n\n", discPath.c_str());
@@ -85,7 +104,7 @@ namespace cr::boot::assets::impl {
 
         LOG_INFO("Selected disc image: {}", discPath);
         if (!mConsoleReady) {
-            consoleInit(nullptr);
+            openConsole();
             mConsoleReady = true;
         }
         showExtractionNotice(discPath);
@@ -95,7 +114,7 @@ namespace cr::boot::assets::impl {
 
     void AssetSourceSwitch::ShowConversionProgress(std::size_t processed, std::size_t total) {
         if (!mConsoleReady) {
-            consoleInit(nullptr);
+            openConsole();
             mConsoleReady = true;
         }
 
@@ -114,7 +133,7 @@ namespace cr::boot::assets::impl {
 
     void AssetSourceSwitch::HideConversionProgress() {
         if (mConsoleReady) {
-            consoleExit(nullptr);
+            closeConsole();
             mConsoleReady = false;
         }
     }
