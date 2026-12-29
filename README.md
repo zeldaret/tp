@@ -5,7 +5,7 @@
 <h1 align="center">Courage Reborn</h1>
 <p align="center">
   <sub><b>A PC port of <em>The Legend of Zelda: Twilight Princess</em></b></sub><br>
-  <b>By Oga The Real</b><br>
+  <b>By Linifadomra</b><br>
   <sub>With many thanks to the wonderful development team ❤️</sub>
 </p>
 
