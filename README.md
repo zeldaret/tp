@@ -49,9 +49,11 @@ Need help? See the [wiki](https://couragereborn.com/wiki) or join our [Discord](
 - **Windows** (32-bit and 64-bit)
 - **macOS**
 - **Linux**
-- **iOS**
-- **Android**
-- **Modern consoles**
+- **Atmosphère/NX**
+- ~~**iOS**~~
+- ~~**Android**~~
+
+iOS and Android will be supported in a later update.
 
 ---
 
@@ -93,8 +95,6 @@ Place mods (`.crm` files) in the `mods/` folder next to the game binary (or unde
 - [SDL3](https://github.com/libsdl-org/SDL) - Cross-platform windowing, audio, GPU
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross) - Shader cross-compilation
 - [stb_image](https://github.com/nothings/stb) - JPEG decoder used by the THP video path (public domain)
-
-- 
 
 ### Attributions outside of Linifadomra
 
