@@ -23,6 +23,7 @@ static int ios_main(int argc, char *argv[]);
 #include "rainfall/dev/overlay.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 #include "cr/audio/volume.hpp"
 #include "cr/boot/arguments.hpp"
@@ -428,7 +429,8 @@ void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platf
 #if CR_UI_CREACT
     cr::ui::overlay().close();
 #endif
-    exit(1);
+    rainfall::renderer::shutdown();
+    std::_Exit(1);
 }
 
 void failStartup(cr::platform::IPlatform& platform, const std::string& message) {

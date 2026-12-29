@@ -25,6 +25,7 @@ extern "C" {
 }
 #endif
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -32,6 +33,7 @@ extern "C" {
 #include <string>
 #include <atomic>
 #include <chrono>
+#include <system_error>
 #include <thread>
 
 CR_FILENAME_LOGGER();
@@ -41,6 +43,8 @@ esfa::interface::Registry cr::assets::registry{};
 namespace {
 
 constexpr int kSwapSchemaVersion = gcesfa::kSwapSchemaVersion;
+constexpr std::chrono::seconds kBusyRetryTime{5};
+constexpr std::chrono::milliseconds kBusyRetryDelay{100};
 
 bool dataExists() {
     const std::filesystem::path dataPath =
@@ -58,6 +62,34 @@ std::filesystem::path partialDir() {
     return Paths::UserDirFolder(Config::paths.game_folder.value + "_partial");
 }
 
+std::filesystem::path previousDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_previous");
+}
+
+std::filesystem::path masterDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
+}
+
+std::filesystem::path masterPartialDir() {
+    return Paths::UserDirFolder(Config::paths.game_folder.value + "_master_partial");
+}
+
+bool canPassByItself(const std::error_code& ec) {
+    return ec == std::errc::permission_denied || ec == std::errc::device_or_resource_busy ||
+           ec == std::errc::directory_not_empty;
+}
+
+template<typename Action>
+std::error_code retryWhileBusy(const Action& action) {
+    const auto giveUpAt = std::chrono::steady_clock::now() + kBusyRetryTime;
+    std::error_code ec = action();
+    while (canPassByItself(ec) && std::chrono::steady_clock::now() < giveUpAt) {
+        std::this_thread::sleep_for(kBusyRetryDelay);
+        ec = action();
+    }
+    return ec;
+}
+
 bool removeTree(const std::filesystem::path& dir) {
     std::error_code ec;
     if (!std::filesystem::exists(dir, ec)) {
@@ -71,7 +103,11 @@ bool removeTree(const std::filesystem::path& dir) {
         return false;
     }
 #else
-    std::filesystem::remove_all(dir, ec);
+    ec = retryWhileBusy([&dir] {
+        std::error_code removeEc;
+        std::filesystem::remove_all(dir, removeEc);
+        return removeEc;
+    });
     if (ec) {
         LOG_ERROR("Failed to remove {}: {}", dir.string(), ec.message());
         return false;
@@ -80,18 +116,98 @@ bool removeTree(const std::filesystem::path& dir) {
     return true;
 }
 
+bool moveFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
+    const std::error_code ec = retryWhileBusy([&from, &to] {
+        std::error_code renameEc;
+        std::filesystem::rename(from, to, renameEc);
+        return renameEc;
+    });
+    if (ec) {
+        LOG_ERROR("Failed to move {} to {}: {}", from.string(), to.string(), ec.message());
+        return false;
+    }
+    return true;
+}
+
+std::filesystem::path finishedFile(const std::filesystem::path& dir) {
+    return dir / ".cr_finished";
+}
+
+void markPartialFinished(const std::string& source) {
+    std::ofstream out(finishedFile(partialDir()), std::ios::trunc);
+    out << source << '\n';
+}
+
+bool partialFinished() {
+    std::error_code ec;
+    return std::filesystem::exists(finishedFile(partialDir()), ec);
+}
+
+std::string discImageKey(const std::string& isoPath) {
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(isoPath, ec);
+    return ec ? "" : isoPath + "|" + std::to_string(size);
+}
+
+bool partialFinishedFrom(const std::string& source) {
+    std::ifstream in(finishedFile(partialDir()));
+    std::string finishedSource;
+    return !source.empty() && std::getline(in, finishedSource) && finishedSource == source;
+}
+
+bool discardPartial() {
+    std::error_code ec;
+    std::filesystem::remove(finishedFile(partialDir()), ec);
+    return removeTree(partialDir());
+}
+
 bool replaceWithPartial(const std::filesystem::path& root) {
-    if (!removeTree(root)) {
+    const auto previous = previousDir();
+    if (dataExists()) {
+        if (!removeTree(previous) || !moveFolder(root, previous)) {
+            return false;
+        }
+    } else if (!removeTree(root)) {
         return false;
     }
 
     std::error_code ec;
-    std::filesystem::rename(partialDir(), root, ec);
-    if (ec) {
-        LOG_ERROR("Failed to move game data to {}: {}", root.string(), ec.message());
+    if (!moveFolder(partialDir(), root)) {
+        if (std::filesystem::exists(previous, ec)) {
+            moveFolder(previous, root);
+        }
         return false;
     }
+
+    std::filesystem::remove(finishedFile(root), ec);
+    removeTree(previous);
     return true;
+}
+
+void recoverInterruptedInstall(const std::filesystem::path& root) {
+    removeTree(masterPartialDir());
+
+    const auto previous = previousDir();
+    std::error_code ec;
+    if (!std::filesystem::exists(previous, ec)) {
+        return;
+    }
+    if (dataExists()) {
+        removeTree(previous);
+        return;
+    }
+    LOG_INFO("Putting back the game data from {}", previous.string());
+    if (removeTree(root)) {
+        moveFolder(previous, root);
+    }
+}
+
+bool adoptFinishedPartial(const std::filesystem::path& root) {
+    if (dataExists() || !partialFinished()) {
+        return false;
+    }
+    LOG_INFO("Using the finished game data from {}", partialDir().string());
+    return replaceWithPartial(root);
 }
 
 void siphonLog(void* userdata, const char* msg) {
@@ -123,23 +239,28 @@ cr::assets::InstallError installError(SiphonError err) {
 cr::assets::InstallError siphonExtract(const char* path, const std::filesystem::path& root, const cr::assets::InstallReport& report) {
     LOG_INFO("Extracting GameCube disc image: {}", path);
 
-    const auto partial = partialDir();
-    if (!removeTree(partial)) {
-        return cr::assets::InstallError::Read;
-    }
+    const std::string source = discImageKey(path);
+    if (partialFinishedFrom(source)) {
+        LOG_INFO("The disc image is already extracted to {}", partialDir().string());
+    } else {
+        if (!discardPartial()) {
+            return cr::assets::InstallError::Busy;
+        }
 
-    cr::assets::InstallReport progress = report;
-    const SiphonError err = siphon_disc_extract(
-        path, partial.string().c_str(), REGIONS, NUM_REGIONS, siphonLog, &progress);
+        cr::assets::InstallReport progress = report;
+        const SiphonError err = siphon_disc_extract(
+            path, partialDir().string().c_str(), REGIONS, NUM_REGIONS, siphonLog, &progress);
 
-    if (err != SIPHON_OK) {
-        LOG_INFO("Disc extraction failed with code {}", (int)err);
-        removeTree(partial);
-        return installError(err);
+        if (err != SIPHON_OK) {
+            LOG_INFO("Disc extraction failed with code {}", (int)err);
+            discardPartial();
+            return installError(err);
+        }
+        markPartialFinished(source);
     }
 
     if (!replaceWithPartial(root)) {
-        return cr::assets::InstallError::Read;
+        return cr::assets::InstallError::Busy;
     }
 
     LOG_INFO("Asset extraction complete.");
@@ -196,8 +317,33 @@ bool swapSchemaCurrent(const std::filesystem::path& dir) {
     return readSwapSchema(dir) == kSwapSchemaVersion;
 }
 
-std::filesystem::path masterDir() {
-    return Paths::UserDirFolder(Config::paths.game_folder.value + "_master");
+bool isTwilightPrincess(const std::filesystem::path& dir) {
+    cr::game::DiscIdentity identity{};
+    cr::game::Version version{};
+    return cr::game::ReadDiscIdentity(dir, identity) && cr::game::IdentifyDisc(identity, version);
+}
+
+bool hasGameData(const std::filesystem::path& dir) {
+    std::error_code ec;
+    return std::filesystem::is_directory(dir / "files", ec) &&
+           std::filesystem::is_regular_file(dir / "sys" / "main.dol", ec) &&
+           isTwilightPrincess(dir);
+}
+
+std::filesystem::path resolvedPath(const std::filesystem::path& path) {
+    std::error_code ec;
+    const auto resolved = std::filesystem::weakly_canonical(path, ec);
+    return ec ? std::filesystem::absolute(path).lexically_normal() : resolved;
+}
+
+bool isInside(const std::filesystem::path& inner, const std::filesystem::path& outer) {
+    const auto innerPath = resolvedPath(inner);
+    const auto outerPath = resolvedPath(outer);
+    return std::mismatch(outerPath.begin(), outerPath.end(), innerPath.begin(), innerPath.end()).first == outerPath.end();
+}
+
+bool overlaps(const std::filesystem::path& first, const std::filesystem::path& second) {
+    return isInside(first, second) || isInside(second, first);
 }
 
 bool isSupportedGameId(const char* gameId) {
@@ -217,7 +363,7 @@ bool installedDiscMatches(const std::filesystem::path& dir, const std::string& i
     cr::game::DiscIdentity installed{};
     if (!cr::game::ReadDiscIdentity(dir, installed)) {
         LOG_WARN("Installed game data at {} has no readable disc header! "
-                 "discarding it and reextracting from {}.", dir.string(), isoPath);
+                 "reextracting from {}.", dir.string(), isoPath);
         return false;
     }
 
@@ -250,24 +396,38 @@ bool installedDiscMatches(const std::filesystem::path& dir, const std::string& i
     return false;
 }
 
-bool discardInstalledData(const std::filesystem::path& dir) {
-    return removeTree(dir) && removeTree(masterDir());
+bool isSameDisc(const std::filesystem::path& first, const std::filesystem::path& second) {
+    cr::game::DiscIdentity firstDisc{};
+    cr::game::DiscIdentity secondDisc{};
+    return cr::game::ReadDiscIdentity(first, firstDisc) && cr::game::ReadDiscIdentity(second, secondDisc) &&
+           std::strcmp(firstDisc.gameCode, secondDisc.gameCode) == 0 &&
+           std::strcmp(firstDisc.makerCode, secondDisc.makerCode) == 0 &&
+           firstDisc.discRevision == secondDisc.discRevision;
+}
+
+void discardOutdatedMaster(const std::filesystem::path& dir) {
+    std::error_code ec;
+    if (std::filesystem::exists(masterDir(), ec) && !isSameDisc(masterDir(), dir)) {
+        removeTree(masterDir());
+    }
 }
 
 bool restoreFromMaster(const std::filesystem::path& dir) {
     const auto master = masterDir();
     std::error_code ec;
     if (!std::filesystem::exists(master, ec)) return false;
-    if (std::filesystem::directory_iterator(master, ec) == std::filesystem::directory_iterator()) return false;
+    if (!hasGameData(master)) {
+        LOG_ERROR("The pristine copy at {} is not complete", master.string());
+        return false;
+    }
 
     LOG_INFO("Restoring game data from pristine copy at {}", master.string());
-    const auto partial = partialDir();
-    if (!removeTree(partial)) return false;
+    if (!discardPartial()) return false;
 
-    std::filesystem::copy(master, partial, std::filesystem::copy_options::recursive, ec);
+    std::filesystem::copy(master, partialDir(), std::filesystem::copy_options::recursive, ec);
     if (ec) {
         LOG_ERROR("Failed to restore from pristine copy: {}", ec.message());
-        removeTree(partial);
+        discardPartial();
         return false;
     }
     return replaceWithPartial(dir);
@@ -280,10 +440,19 @@ void saveMaster(const std::filesystem::path& dir) {
     const auto master = masterDir();
     std::error_code ec;
     if (std::filesystem::exists(master, ec)) return;
+    if (gcesfa::IsSwapped(dir).status != gcesfa::SwapStatus::NotStarted) return;
 
     LOG_INFO("Saving pristine copy of extracted game data to {}", master.string());
-    std::filesystem::copy(dir, master, std::filesystem::copy_options::recursive, ec);
-    if (ec) LOG_ERROR("Failed to save pristine copy: {}", ec.message());
+    const auto partial = masterPartialDir();
+    if (!removeTree(partial)) return;
+
+    std::filesystem::copy(dir, partial, std::filesystem::copy_options::recursive, ec);
+    if (ec) {
+        LOG_ERROR("Failed to save pristine copy: {}", ec.message());
+        removeTree(partial);
+        return;
+    }
+    moveFolder(partial, master);
 #endif
 }
 
@@ -291,6 +460,10 @@ std::string setupFailure;
 
 std::string conversionFailedMessage(const std::filesystem::path& dir) {
     return "Converting the game assets in\n" + dir.string() + "\nfailed. See the log for details.";
+}
+
+std::string folderBusyMessage(const std::filesystem::path& dir) {
+    return "Another program is using the folder\n" + dir.string() + "\nClose it and try again.";
 }
 
 bool swapCatalog(const std::filesystem::path& dir, const std::vector<esfa::interface::AssetMeta>& catalog) {
@@ -425,6 +598,61 @@ bool convertInstalled(const std::filesystem::path& dir, cr::boot::assets::IAsset
     return true;
 }
 
+bool isUsableFolder(const std::filesystem::path& folder, bool unswapped) {
+    if (!hasGameData(folder)) {
+        return false;
+    }
+    if (unswapped) {
+        return gcesfa::IsSwapped(folder).status == gcesfa::SwapStatus::NotStarted;
+    }
+    return swapSchemaCurrent(folder);
+}
+
+cr::assets::InstallError copyExtracted(const std::filesystem::path& folder, const std::filesystem::path& root) {
+    using cr::assets::InstallError;
+
+    if (overlaps(folder, root) || overlaps(folder, partialDir()) || overlaps(folder, previousDir())) {
+        setupFailure = "The folder overlaps the game's own data folder:\n" + folder.string();
+        return InstallError::NotGameFolder;
+    }
+
+    if (!discardPartial()) {
+        setupFailure = folderBusyMessage(partialDir());
+        return InstallError::Busy;
+    }
+
+    std::error_code ec;
+    std::filesystem::copy(folder, partialDir(), std::filesystem::copy_options::recursive, ec);
+    if (ec) {
+        LOG_ERROR("Failed to copy extracted assets from '{}': {}", folder.string(), ec.message());
+        setupFailure = "Failed to copy extracted assets from:\n" + folder.string();
+        discardPartial();
+        return InstallError::Read;
+    }
+    markPartialFinished(folder.string());
+
+    if (!replaceWithPartial(root)) {
+        setupFailure = folderBusyMessage(root);
+        return InstallError::Busy;
+    }
+    return InstallError::None;
+}
+
+cr::assets::InstallError mountGameDisc(const std::string& isoPath) {
+    using cr::assets::InstallError;
+
+    if (!cr::assets::dvd::mountDiscImage(isoPath)) {
+        setupFailure = "Failed to mount disc image:\n" + isoPath;
+        return InstallError::Read;
+    }
+    if (!isTwilightPrincess({})) {
+        cr::assets::dvd::unmount();
+        setupFailure = "'" + isoPath + "' is not a supported Twilight Princess disc.";
+        return InstallError::WrongDisc;
+    }
+    return InstallError::None;
+}
+
 cr::assets::InstallError installFrom(const std::string& isoPath, const cr::assets::InstallReport& report,
                                      cr::boot::assets::IAssetSource& source) {
     using cr::assets::InstallError;
@@ -436,27 +664,36 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
     std::error_code dirEc;
     const bool isDir = std::filesystem::is_directory(isoPath, dirEc) && !dirEc;
 
+    const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+    cr::assets::dvd::unmount();
+
     if (isDir) {
-        if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
+        const bool unswapped = mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED;
+        if (!isUsableFolder(isoPath, unswapped)) {
+            LOG_ERROR("'{}' has no usable Twilight Princess game data", isoPath);
+            setupFailure = "This folder has no usable Twilight Princess game data:\n" + isoPath;
+            return InstallError::NotGameFolder;
+        }
+
+        if (unswapped) {
             Config::paths.disc_path.value = isoPath;
             cr::assets::dvd::mountExtractedUnswapped(isoPath);
             return InstallError::None;
         }
 
-        const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
         std::error_code eqEc;
-        if (!std::filesystem::equivalent(isoPath, extractRoot, eqEc) || eqEc) {
-            std::error_code cpEc;
-            std::filesystem::remove_all(extractRoot, cpEc);
-            std::filesystem::copy(isoPath, extractRoot, std::filesystem::copy_options::recursive, cpEc);
-            if (cpEc) {
-                LOG_ERROR("Failed to copy extracted assets from '{}': {}", isoPath, cpEc.message());
-                setupFailure = "Failed to copy extracted assets from:\n" + isoPath;
-                return InstallError::Read;
+        const bool alreadyInPlace = std::filesystem::equivalent(isoPath, extractRoot, eqEc);
+        if (!alreadyInPlace) {
+            const InstallError copied = copyExtracted(isoPath, extractRoot);
+            if (copied != InstallError::None) {
+                return copied;
             }
         }
+        discardOutdatedMaster(extractRoot);
+        if (alreadyInPlace) {
+            saveMaster(extractRoot);
+        }
 
-        cr::assets::dvd::unmount();
         if (report) {
             report(InstallStage::Converting, 0, 0);
         }
@@ -475,28 +712,26 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
     }
 
     if (mode == AssetSourceMode::ASSET_SOURCE_DISC_IMAGE) {
-        if (!cr::assets::dvd::mountDiscImage(isoPath)) {
-            setupFailure = "Failed to mount disc image:\n" + isoPath;
-            return InstallError::Read;
+        const InstallError mounted = mountGameDisc(isoPath);
+        if (mounted == InstallError::None) {
+            Config::paths.disc_path.value = isoPath;
         }
-        Config::paths.disc_path.value = isoPath;
-        return InstallError::None;
+        return mounted;
     }
-
-    const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
 
     const InstallError extracted = siphonExtract(isoPath.c_str(), extractRoot, report);
     if (extracted != InstallError::None) {
-        setupFailure = "Extracting the disc image failed:\n" + isoPath;
+        setupFailure = extracted == InstallError::Busy ? folderBusyMessage(extractRoot)
+                                                       : "Extracting the disc image failed:\n" + isoPath;
         return extracted;
     }
+    discardOutdatedMaster(extractRoot);
 
     if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
         cr::assets::dvd::mountExtractedUnswapped();
         return InstallError::None;
     }
 
-    cr::assets::dvd::unmount();
     saveMaster(extractRoot);
 
     if (report) {
@@ -530,6 +765,9 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
 
     registerFormats();
 
+    const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+    recoverInterruptedInstall(extractRoot);
+
     const int mode = Config::paths.asset_source_mode.value;
 
     if (mode == AssetSourceMode::ASSET_SOURCE_DISC_IMAGE) {
@@ -537,8 +775,11 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
         if (isoPath.empty() || !cr::boot::assets::IsValidDiscImage(isoPath.c_str())) {
             return Readiness::NeedsDisc;
         }
-        if (!cr::assets::dvd::mountDiscImage(isoPath)) {
-            setupFailure = "Failed to mount disc image:\n" + isoPath;
+        const InstallError mounted = mountGameDisc(isoPath);
+        if (mounted == InstallError::WrongDisc) {
+            return Readiness::NeedsDisc;
+        }
+        if (mounted != InstallError::None) {
             return Readiness::Failed;
         }
         if (Config::paths.disc_path.value != isoPath) {
@@ -548,19 +789,18 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
         return Readiness::Ready;
     }
 
-    const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
+    const bool adopted = adoptFinishedPartial(extractRoot);
 
     if (dataExists() && !disc_location.empty() &&
         !installedDiscMatches(extractRoot, disc_location)) {
-        if (!discardInstalledData(extractRoot)) {
-            return Readiness::Failed;
-        }
+        return Readiness::NeedsDisc;
     }
 
     if (mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED) {
         const std::string configuredPath = !disc_location.empty() ? disc_location : Config::paths.disc_path.value;
         std::error_code ec;
-        if (!configuredPath.empty() && std::filesystem::is_directory(configuredPath, ec) && !ec) {
+        if (!configuredPath.empty() && std::filesystem::is_directory(configuredPath, ec) &&
+            isTwilightPrincess(configuredPath)) {
             cr::assets::dvd::mountExtractedUnswapped(configuredPath);
             return Readiness::Ready;
         }
@@ -575,6 +815,10 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
 
     if (dataExists()) {
         if (swapSchemaCurrent(extractRoot)) {
+            if (adopted) {
+                discardOutdatedMaster(extractRoot);
+                saveMaster(extractRoot);
+            }
             return convertInstalled(extractRoot, *source) ? Readiness::Ready : Readiness::Failed;
         }
 

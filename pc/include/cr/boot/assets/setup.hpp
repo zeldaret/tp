@@ -27,6 +27,8 @@ namespace cr::assets {
         Read,
         Corrupt,
         Convert,
+        Busy,
+        NotGameFolder,
     };
 
     using InstallReport = std::function<void(InstallStage stage, int done, int total)>;

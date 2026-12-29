@@ -18,6 +18,8 @@ export enum ESetupError {
   Read = "read",
   Corrupt = "corrupt",
   Convert = "convert",
+  Busy = "busy",
+  NotGameFolder = "notGameFolder",
 }
 
 export enum EAssetSourceMode {

@@ -7,6 +7,9 @@ const help: Readonly<Record<ESetupError, string>> = {
   [ESetupError.Read]: "The disc image could not be read. Check that the drive is connected and has free space.",
   [ESetupError.Corrupt]: "The disc image is damaged. Dump the disc again or verify its checksum.",
   [ESetupError.Convert]: "The files were extracted but could not be converted. Try again.",
+  [ESetupError.Busy]: "Another program is using the game data folder. Close programs and Explorer windows that have it open, then try again.",
+  [ESetupError.NotGameFolder]:
+    "That folder cannot be used. Pick an extracted Twilight Princess disc with the folders files and sys inside.",
 };
 
 export function setupErrorHelp(error: ESetupError | null): string {

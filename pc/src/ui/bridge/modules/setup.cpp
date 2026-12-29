@@ -39,6 +39,10 @@ namespace cr::ui::bridge {
                     return "corrupt";
                 case assets::InstallError::Convert:
                     return "convert";
+                case assets::InstallError::Busy:
+                    return "busy";
+                case assets::InstallError::NotGameFolder:
+                    return "notGameFolder";
                 default:
                     return nullptr;
             }
