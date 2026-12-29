@@ -581,6 +581,7 @@ int main(int argc, char *argv[]) {
     }
 
     cr::game::ApplyLanguage();
+    cr::audio::applyChannels();
     cr::audio::applyReverb();
 
     if (!cr::dol::init(gameData.c_str())) {

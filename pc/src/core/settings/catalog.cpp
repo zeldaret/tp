@@ -7,7 +7,6 @@
 #include "cr/core/service_locator.hpp"
 #include "cr/interp/interp.hpp"
 
-#include "Z2AudioLib/Z2AudioMgr.h"
 #include "d/d_drawlist.h"
 #include "m_Do/m_Do_Reset.h"
 
@@ -102,11 +101,8 @@ void applyReverb(float) {
     cr::audio::applyReverb();
 }
 
-void applyAudioMode(float) {
-    Z2AudioMgr* mgr = Z2GetAudioMgr();
-    if (mgr == nullptr)
-        return;
-    mgr->setOutputMode(Config::audio.audio_mode.value == 0 ? 1 : 0);
+void applyChannels(float) {
+    cr::audio::applyChannels();
 }
 
 void applyInput(float) {
@@ -295,8 +291,8 @@ const std::vector<MenuItem>& rootItems() {
                 .type = OptionType::Cycle,
                 .choices = {"Stereo", "Mono"},
                 .rawValues = {0, 1},
-                .valuePtr = &Config::audio.audio_mode.value,
-                .onChange = applyAudioMode}},
+                .valuePtr = &Config::audio.channels.value,
+                .onChange = applyChannels}},
             MenuOption{{
                 .label = "Reverb",
                 .description = "Room echo on music and sound effects",

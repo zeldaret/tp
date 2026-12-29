@@ -326,14 +326,14 @@ struct AudioConfig {
     const char* header = "audio";
     ConfigEntry<int> music_vol      = configEntry("music_vol", 100);
     ConfigEntry<int> sfx_vol        = configEntry("sfx_vol", 100);
-    ConfigEntry<int> audio_mode     = configEntry("audio_mode", 1);
+    ConfigEntry<int> channels       = configEntry("channels", 0);
     ConfigEntry<bool> reverb_enabled = configEntry("reverb_enabled", true);
 
     auto entries() {
         return std::tie(
             music_vol, 
             sfx_vol, 
-            audio_mode, 
+            channels, 
             reverb_enabled
         );
     }

@@ -4,6 +4,8 @@
 
 #include "Z2AudioLib/Z2AudioMgr.h"
 
+#include <dolphin/os.h>
+
 #include <algorithm>
 
 extern "C" void PC_SetReverbEnabled(bool enabled);
@@ -24,6 +26,14 @@ float musicVolumeScale() {
 
 float sfxVolumeScale() {
     return percentToScale(Config::audio.sfx_vol.value);
+}
+
+void applyChannels() {
+    const u32 soundMode = Config::audio.channels.value == 0 ? OS_SOUND_MODE_STEREO : OS_SOUND_MODE_MONO;
+    OSSetSoundMode(soundMode);
+    if (Z2AudioMgr* pAudioMgr = Z2GetAudioMgr()) {
+        pAudioMgr->setOutputMode(soundMode);
+    }
 }
 
 void applyReverb() {
