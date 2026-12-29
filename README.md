@@ -1,130 +1,118 @@
-# The Legend of Zelda: Twilight Princess
+<p align="center">
+  <img src="pc/assets/WolfSymbol.png" width="140" alt="Courage Reborn">
+</p>
 
-[![Build Status]][actions] [![Discord Badge]][discord] [![GZ2E01]][progress] [![GZ2P01]][progress] [![GZ2J01]][progress] [![ShieldD]][progress]
+<h1 align="center">Courage Reborn</h1>
+<p align="center">
+  <sub><b>A PC port of <em>The Legend of Zelda: Twilight Princess</em></b></sub><br>
+  <b>By Oga The Real</b><br>
+  <sub>With many thanks to the wonderful development team ❤️</sub>
+</p>
 
-[Build Status]: https://github.com/zeldaret/tp/actions/workflows/build.yml/badge.svg
-[actions]: https://github.com/zeldaret/tp/actions/workflows/build.yml
-[Discord Badge]: https://img.shields.io/discord/688807550715560050?color=%237289DA&logo=discord&logoColor=%23FFFFFF
-[discord]: https://discord.com/invite/DqwyCBYKqf
-
-[GZ2E01]: https://decomp.dev/zeldaret/tp/GZ2E01.svg?mode=shield&label=GZ2E01
-[GZ2P01]: https://decomp.dev/zeldaret/tp/GZ2P01.svg?mode=shield&label=GZ2P01
-[GZ2J01]: https://decomp.dev/zeldaret/tp/GZ2J01.svg?mode=shield&label=GZ2J01
-<!-- [RZDE01_00]: https://decomp.dev/zeldaret/tp/RZDE01_00.svg?mode=shield&label=RZDE01_00
-[RZDE01_02]: https://decomp.dev/zeldaret/tp/RZDE01_02.svg?mode=shield&label=RZDE01_02
-[RZDP01]: https://decomp.dev/zeldaret/tp/RZDP01.svg?mode=shield&label=RZDP01
-[RZDJ01]: https://decomp.dev/zeldaret/tp/RZDJ01.svg?mode=shield&label=RZDJ01
-[DZDE01]: https://decomp.dev/zeldaret/tp/DZDE01.svg?mode=shield&label=DZDE01
-[Shield]: https://decomp.dev/zeldaret/tp/Shield.svg?mode=shield&label=Shield -->
-[ShieldD]: https://decomp.dev/zeldaret/tp/ShieldD.svg?mode=shield&label=ShieldD
-[progress]: https://decomp.dev/zeldaret/tp
-
-A work-in-progress decompilation of The Legend of Zelda: Twilight Princess.
-
-The code for the GameCube releases is completely matching. However, not every Translation Unit (TU) has been linked yet. Work is continuing by aligning the Debug version and getting the Wii versions to match. All versions are built from the same codebase using conditional compilation.
+<p align="center">
+  <a href="https://couragereborn.com"><img src="https://img.shields.io/badge/Website-couragereborn.com-2ea44f?style=for-the-badge" alt="Website"></a>
+  <a href="https://docs.couragereborn.com"><img src="https://img.shields.io/badge/Docs-docs.couragereborn.com-2ea44f?style=for-the-badge" alt="Documentation"></a>
+  <a href="https://discord.gg/pcport"><img src="https://img.shields.io/badge/Discord-pcport-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+</p>
 
 > [!IMPORTANT]
-> This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
->
-> This project itself **is not**, and will not, produce a port, to PC or any other platform. It is a decompilation of the original game code, which can be compiled back into a binary identical to the original.
+> This repository does **not** contain any game assets. A legally obtained copy of the original game is required. Linifadomra is not affiliated with, endorsed by, or sponsored by Nintendo Co., Ltd. Linifadomra does not distribute Nintendo's original game assets or binaries.
 
-<!-- markdownlint-disable MD033 -->
-[<img src="https://decomp.dev/zeldaret/tp.svg?w=512&h=256" width="512" height="256" alt="A visual">][Progress]
-<!-- markdownlint-enable MD033 -->
+---
 
-The project can target the following supported versions:
+## About
 
-- **`GZ2E01`**: GameCube - North America
-- **`GZ2P01`**: GameCube - Europe/Australia
-- **`GZ2J01`**: GameCube - Japan
-- `RZDE01_00`: Wii - North America (Rev 0)
-- `RZDE01_02`: Wii - North America (Rev 2)
-- `RZDP01`: Wii - Europe/Australia
-- `RZDJ01`: Wii - Japan
-- `DZDE01`: Wii - North America (Kiosk Demo) 
-- `Shield`: Nvidia Shield - China
-- `ShieldD`: Nvidia Shield - China (Debug Version)
+Courage Reborn is a native, cross-platform port of *The Legend of Zelda: Twilight Princess*, built on top of the [Twilight Princess decompilation](https://github.com/zeldaret/tp). It runs the decompiled game code, with changes for modern platforms, bug fixes and optional enhancements.
 
-More information about the project can be found here: <https://zsrtp.link>  
+It is built on these parts:
 
-<!--ts-->
-- [Progress](https://zsrtp.link/progress)
-- [Dependencies](#dependencies)
-- [Building](#building)
-- [Diffing](#diffing)
-- [Contributing](#contributing)
-- [FAQ](https://zsrtp.link/about)
+- **Rainfall** - GameCube/Wii compatibility layer: rendering (GX), audio, input, saves and video playback
+- **[Siphon](https://github.com/Linifadomra/Siphon)** - Reads the disc image
+- **gcesfa** - Converts the game's big-endian assets for modern hardware
+- **[Petrichor](https://github.com/Linifadomra/Petrichor)** and **[Augment](https://github.com/Linifadomra/Augment)** - Mod loader and runtime hooks
+- **creact** - The menus
 
-## Dependencies
+---
 
-You will need the following dependencies:
+## Installation
 
-- git
-- ninja
-- python3
-- clang-format (optional)
+1. Download the latest version for your platform from [couragereborn.com](https://couragereborn.com/#Download).
+2. Start the game and select your own disc image of Twilight Princess.
+3. Follow the setup on screen.
 
-### Windows
+Need help? See the [wiki](https://couragereborn.com/wiki) or join our [Discord](https://discord.gg/pcport).
 
-On Windows, it's **highly recommended** to use native tooling. WSL or msys2 are **not** required.  
-When running under WSL, [objdiff](#diffing) is unable to get filesystem notifications for automatic rebuilds.
+---
 
-- Install [Python](https://www.python.org/downloads/) and add it to `%PATH%`.
-  - Also available from the [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K).
-- Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`.
-  - Quick install via pip: `pip install ninja`
+## Supported platforms
 
-### macOS
+- **Windows** (32-bit and 64-bit)
+- **macOS**
+- **Linux**
+- **iOS**
+- **Android**
+- **Modern consoles**
 
-- Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages):
+---
 
-  ```sh
-  brew install ninja
-  ```
+## Supported game versions
 
-[wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
+| Version | Game ID |
+|---|---|
+| GameCube - North America | `GZ2E01` |
+| GameCube - Europe/Australia | `GZ2P01` |
+| GameCube - Japan | `GZ2J01` |
+| Wii - North America (Rev 0 and Rev 2) | `RZDE01` |
+| Wii - Europe/Australia | `RZDP01` |
+| Wii - Japan | `RZDJ01` |
 
-### Linux
+Supported disc image formats: ISO/GCM, RVZ, WIA, WBFS, CISO and GCZ.
 
-- Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages).
-
-[wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
+---
 
 ## Building
 
-- Clone the repository:
+See the [build instructions](https://docs.couragereborn.com/building/).
 
-  ```sh
-  git clone https://github.com/zeldaret/tp.git
-  ```
+---
 
-- Copy your game's disc image to `orig/GZ2E01`.
-  - Supported formats: ISO (GCM), RVZ, WIA, WBFS, CISO, NFS, GCZ, TGC.
-  - After the initial build, the disc image can be deleted to save space.
+## Modding
 
-- Configure:
+Courage Reborn supports mods through [Petrichor](https://github.com/Linifadomra/Petrichor) (mod loader) and [Augment](https://github.com/Linifadomra/Augment) (runtime hooks).
 
-  ```sh
-  python configure.py
-  ```
+Browse mods on [couragereborn.com](https://couragereborn.com/mods). Guides, the API reference and a searchable hook list are on the **[documentation site](https://docs.couragereborn.com/modding/)**.
 
-  To use a version other than `GZ2E01` (GCN USA), specify it with `--version`.
-- Build:
+Place mods (`.crm` files) in the `mods/` folder next to the game binary (or under your user data directory). See [folders and paths](https://docs.couragereborn.com/modding/mod-system/folders-and-paths/) on the docs site.
 
-  ```sh
-  ninja
-  ```
+---
 
-## Diffing
+## Credits
 
-Once the initial build succeeds, an `objdiff.json` should exist in the project root.
+- [zeldaret/tp](https://github.com/zeldaret/tp) - The Twilight Princess decompilation project
+- [libogc](https://github.com/devkitPro/libogc) - GX API reference
+- [SDL3](https://github.com/libsdl-org/SDL) - Cross-platform windowing, audio, GPU
+- [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross) - Shader cross-compilation
+- [stb_image](https://github.com/nothings/stb) - JPEG decoder used by the THP video path (public domain)
 
-Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
+- 
 
-Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
+### Attributions outside of Linifadomra
 
-![objdiff application window](assets/objdiff.png)
+- **SkilarBabcock** - Logo creation, and contribution in port name discussions
 
-## Contributing
+---
 
-If you've got all the requirements set up and want to learn how to contribute to the decompilation effort, join our [Discord server][discord] and check out our [contribution guide](https://zsrtp.link/contribute).
+## License
+
+This repository is released under [CC0 1.0 Universal](LICENSE.md), like the [decompilation](https://github.com/zeldaret/tp) it is based on. This does not cover Nintendo's intellectual property.
+
+Submodules and other dependencies keep their own licenses:
+
+| Component | License |
+|---|---|
+| Rainfall, Siphon, Petrichor, Augment | MIT |
+| gcesfa | 0BSD |
+| miniaudio | Public domain or MIT-0 |
+| creact | PolyForm Noncommercial 1.0.0 |
+
+creact is included in the game by default, so builds that contain it may only be used for noncommercial purposes.
