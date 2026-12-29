@@ -1,5 +1,6 @@
 #include "cr/debug/dev/warp_targets.hpp"
 #include "JSystem/JKernel/JKRArchive.h"
+#include "d/d_stage.h"
 #if PC_MOD
 #include "cr/mod/api/stage.hpp"
 #include "cr/mod/registry.hpp"
@@ -87,18 +88,6 @@ void dropCachedScan(const char* stageId) {
     }
 }
 
-u32 readU32(const void* ptr) {
-    u32 v;
-    memcpy(&v, ptr, sizeof(v));
-    return v;
-}
-
-u16 readU16(const void* ptr) {
-    u16 v;
-    memcpy(&v, ptr, sizeof(v));
-    return v;
-}
-
 bool layerHasSpawn(const LayerInfo& layer, int spawn) {
     for (int i = 0; i < layer.spawnCount; i++) {
         if (layer.spawns[i] == spawn) {
@@ -166,37 +155,45 @@ JKRArchive* mountRoomArchive(const char* stageId, const fs::path& stageDir, int 
     return JKRArchive::mount(hostPath.c_str(), JKRArchive::MOUNT_MEM, nullptr, JKRArchive::MOUNT_DIRECTION_HEAD);
 }
 
-void scanDzrLayersAndSpawns(const u8* dzr, RoomInfo* roomInfo, LayerInfo* mainLayer) {
-    if (!dzr || !roomInfo) {
+const stage_actor_data_class* findSpawnEntries(const dStage_fileHeader* dzr, u32 dzrSize, const dStage_nodeHeader& chunk) {
+    const u8* base = (const u8*)dzr;
+    const u8* entries = chunk.m_offset.isRelocated() ? (const u8*)chunk.m_offset.get() : base + chunk.m_offset.value;
+
+    const s64 start = entries - base;
+    const s64 end = start + (s64)chunk.m_entryNum * (s64)sizeof(stage_actor_data_class);
+    if (start < 0 || end > (s64)dzrSize) {
+        return nullptr;
+    }
+    return (const stage_actor_data_class*)entries;
+}
+
+void scanDzrLayersAndSpawns(const dStage_fileHeader* dzr, u32 dzrSize, RoomInfo* roomInfo, LayerInfo* mainLayer) {
+    if (!dzr || !roomInfo || dzrSize < sizeof(dzr->m_chunkCount)) {
         return;
     }
 
-    const u32 chunkCount = readU32(dzr);
-    if (chunkCount == 0 || chunkCount > 1024) {
+    const int chunkCount = dzr->m_chunkCount;
+    const u32 maxChunkCount = (dzrSize - sizeof(dzr->m_chunkCount)) / sizeof(dStage_nodeHeader);
+    if (chunkCount <= 0 || chunkCount > 1024 || (u32)chunkCount > maxChunkCount) {
         return;
     }
 
-    const u8* chunks = dzr + 4;
-    for (u32 i = 0; i < chunkCount; i++) {
-        const u8* chunk = chunks + (i * 12);
-        const u32 tag = readU32(chunk);
+    for (int i = 0; i < chunkCount; i++) {
+        const dStage_nodeHeader& chunk = dzr->m_nodes[i];
+        const u32 tag = chunk.m_tag;
         const u32 prefix = tag >> 8;
         const char suffix = (char)(tag & 0xFF);
 
         if (tag == fourcc("PLYR")) {
-            if (mainLayer) {
-                const u32 entryCount = readU32(chunk + 4);
-                const u32 entryOffset = readU32(chunk + 8);
-                const u8* entries = dzr + entryOffset;
-                for (u32 e = 0; e < entryCount; e++) {
-                    const u8* entry = entries + (e * 0x20);
-                    const u32 params = readU32(entry + 0x08);
-                    const int entryRoom = (int)(params & 0x3F);
+            const stage_actor_data_class* entries = findSpawnEntries(dzr, dzrSize, chunk);
+            if (mainLayer && entries) {
+                for (int e = 0; e < chunk.m_entryNum; e++) {
+                    const fopAcM_prmBase_class& entry = entries[e].base;
+                    const int entryRoom = (int)(entry.parameters & 0x3F);
                     if (entryRoom != 0x3F && entryRoom != roomInfo->roomNo) {
                         continue;
                     }
-                    const int spawn = (int)(readU16(entry + 0x1C) & 0xFF);
-                    layerAddSpawn(mainLayer, spawn);
+                    layerAddSpawn(mainLayer, entry.angle.z & 0xFF);
                 }
             }
         } else if (prefix == threecc("ACT") || prefix == threecc("SCO") ||
@@ -330,11 +327,13 @@ void scanStage(const char* stageId, ScanResult* out) {
             if (!arc) continue;
 
             LayerInfo* mainLayer = roomAddLayer(&roomInfo, fileLayer);
-            const u8* dzr = (const u8*)arc->getResource(0, "room.dzr");
+            const void* dzr = arc->getResource(0, "room.dzr");
             if (!dzr) {
-                dzr = (const u8*)arc->getResource("room.dzr");
+                dzr = arc->getResource("room.dzr");
             }
-            scanDzrLayersAndSpawns(dzr, &roomInfo, mainLayer);
+            if (dzr) {
+                scanDzrLayersAndSpawns((const dStage_fileHeader*)dzr, arc->getResSize(dzr), &roomInfo, mainLayer);
+            }
             JKRUnmountArchive(arc);
         }
 
