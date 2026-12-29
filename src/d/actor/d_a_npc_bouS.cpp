@@ -788,7 +788,7 @@ void daNpcBouS_c::playMotion() {
     daNpcF_anmPlayData dat12 = {ANM_WALK, mHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat12[1] = {&dat12};
     daNpcF_anmPlayData dat13 = {ANM_STEP, 4.0f, 1};
-    daNpcF_anmPlayData* pDat13[1] = {&dat13};
+    daNpcF_anmPlayData* pDat13[2] = {&dat13};
 
     daNpcF_anmPlayData** ppDat[20] = {
         pDat0,

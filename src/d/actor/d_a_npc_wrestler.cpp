@@ -1436,7 +1436,7 @@ void daNpcWrestler_c::playExpression() {
     daNpcF_anmPlayData playData0 = {0x13, field_0xbd8->common.morf_frame, 0};
     daNpcF_anmPlayData* pDat0[1] = {&playData0};
     daNpcF_anmPlayData playData1 = {0x17, field_0xbd8->common.morf_frame, 1};
-    daNpcF_anmPlayData* pDat1[1] = {&playData1};
+    daNpcF_anmPlayData* pDat1[2] = {&playData1, NULL};
     daNpcF_anmPlayData playData2 = {0x19, field_0xbd8->common.morf_frame, 1};
     daNpcF_anmPlayData playData3 = {0x1A, field_0xbd8->common.morf_frame, 0};
     daNpcF_anmPlayData* pDat2[2] = {&playData2, &playData3};

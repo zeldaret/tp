@@ -751,9 +751,9 @@ void daNpcMoiR_c::playExpression() {
     daNpcF_anmPlayData dat0 = {ANM_F_TALK_A, mpHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat0[1] = {&dat0};
     daNpcF_anmPlayData dat1 = {ANM_F_HOLD_S_LOOP, mpHIO->m.common.morf_frame, 1};
-    daNpcF_anmPlayData* pDat1[1] = {&dat1};
+    daNpcF_anmPlayData* pDat1[2] = {&dat1};
     daNpcF_anmPlayData dat2 = {ANM_3, mpHIO->m.common.morf_frame, 1};
-    daNpcF_anmPlayData* pDat2[1] = {&dat2};
+    daNpcF_anmPlayData* pDat2[2] = {&dat2};
     daNpcF_anmPlayData dat3 = {ANM_FH_SERIOUS, mpHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat3[1] = {&dat3};
     daNpcF_anmPlayData dat4 = {ANM_F_TAKAJO_HI, mpHIO->m.common.morf_frame, 0};
@@ -857,7 +857,7 @@ void daNpcMoiR_c::playMotion() {
     daNpcF_anmPlayData dat21b = {ANM_SQUAREUP, 0.0f, 0};
     daNpcF_anmPlayData* pDat21[2] = {&dat21a, &dat21b};
     daNpcF_anmPlayData dat22 = {ANM_SQUAREUP_STEP, 2.0f, 1};
-    daNpcF_anmPlayData* pDat22[1] = {&dat22};
+    daNpcF_anmPlayData* pDat22[2] = {&dat22};
     daNpcF_anmPlayData dat23a = {ANM_TAKAJO_NI, mpHIO->m.common.morf_frame, 1};
     daNpcF_anmPlayData dat23b = {ANM_TAKAJO_WAIT_NI, 0.0f, 0};
     daNpcF_anmPlayData* pDat23[2] = {&dat23a, &dat23b};
@@ -866,7 +866,7 @@ void daNpcMoiR_c::playMotion() {
     daNpcF_anmPlayData dat25 = {ANM_LOOK_AROUND, mpHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat25[1] = {&dat25};
     daNpcF_anmPlayData dat26 = {ANM_STEP, 4.0f, 1};
-    daNpcF_anmPlayData* pDat26[1] = {&dat26};
+    daNpcF_anmPlayData* pDat26[2] = {&dat26};
     daNpcF_anmPlayData dat27 = {ANM_NONE, mpHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat27[1] = {&dat27};
 

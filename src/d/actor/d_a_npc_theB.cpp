@@ -813,7 +813,7 @@ void daNpcTheB_c::reset() {
 
 void daNpcTheB_c::playExpression() {
     daNpcF_anmPlayData dat0 = {ANM_F_TALK_A, mpHIO->m.common.morf_frame, 1};
-    daNpcF_anmPlayData* pDat0[1] = {&dat0};
+    daNpcF_anmPlayData* pDat0[2] = {&dat0};
     daNpcF_anmPlayData dat1a = {ANM_F_TALK_B, mpHIO->m.common.morf_frame, 1};
     daNpcF_anmPlayData dat1b = {ANM_FH_TALK_B, mpHIO->m.common.morf_frame, 0};
     daNpcF_anmPlayData* pDat1[2] = {&dat1a, &dat1b};
