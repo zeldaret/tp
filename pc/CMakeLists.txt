@@ -212,6 +212,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 # Dependencies
 # =============================================================================
 
+set(RAINFALL_SHADERCROSS_FROM_SOURCE ON CACHE BOOL "" FORCE)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 
 if(CR_UI_CREACT)
