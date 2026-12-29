@@ -35,12 +35,8 @@ jobs:
           ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build') || contains(github.event.pull_request.labels.*.name, 'Windows')) && ',
           {"target": "windows-x64", "service": "windows-x64"},
           {"target": "windows-x86", "service": "windows-x86"}' || '' }}
-          ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build') || contains(github.event.pull_request.labels.*.name, 'Android')) && ',
-          {"target": "android", "service": "android", "runs-on": ["self-hosted", "vps"], "env": {"ANDROID_CPUS": "$(nproc)", "ANDROID_JOBS": "$(nproc)"}}' || '' }}
           ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build') || contains(github.event.pull_request.labels.*.name, 'MacOS')) && ',
           {"target": "macos-arm64", "service": "macos-cross"}' || '' }}
           ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build') || contains(github.event.pull_request.labels.*.name, 'Switch')) && ',
           {"target": "switch", "service": "switch"}' || '' }}
-          ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'Full Build') || contains(github.event.pull_request.labels.*.name, 'iOS'))
-              && format(', {{"target": "ios-arm64", "service": "ios-cross", "env": {{"CR_RUN_NUMBER": "{0}"}}}}', github.run_number) || '' }}
         ]
