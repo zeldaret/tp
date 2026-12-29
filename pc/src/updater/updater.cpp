@@ -33,7 +33,7 @@ namespace cr::updater {
             });
         }
 
-        constexpr const char *releasesUrl = "https://api.github.com/repos/Linifadomra/Courage-Rebirthed/releases?per_page=30";
+        constexpr const char *releasesUrl = "https://api.github.com/repos/Linifadomra/Courage-Reborn/releases?per_page=30";
 
         void runCheck() {
             update([](Status &status) {
