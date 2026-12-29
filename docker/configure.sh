@@ -8,6 +8,7 @@ fi
 
 BUILD_DIR=$1
 shift
+set -- -DRAINFALL_SHADERCROSS_FROM_SOURCE=ON "$@"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KEY="$(printf '%s\n' "$@" && { env | grep -E '^(CMAKE|VCPKG)_' | sort || true; } && cat "$SCRIPT_DIR"/Dockerfile* | sha256sum)"
 STAMP="$BUILD_DIR/.configure-key"
