@@ -275,19 +275,9 @@ static void mant_build_anchor_frame(const cXyz& anchor_a, const cXyz& anchor_b, 
         out[r][3] = t[r];
     }
 }
-#include "gcesfa/utils/j3d_anim_swap.hpp"
 #endif
 
 void daMant_packet_c::draw() {
-#if PLATFORM_PC
-    // note(port): embedded as big-endian byte arrays,
-    // so we endian-swap in the ctor.
-    static bool s_swapped = false;
-    if (!s_swapped) {
-        gcesfa::utils::SwapArray32(l_texCoord);
-        s_swapped = true;
-    }
-#endif
     void* image = (void*)l_Egnd_mantTEX;
     void* lut = (void*)l_Egnd_mantPAL;
 
@@ -586,13 +576,9 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
                         (sp34 * (-7000 + JREG_S(3))) + sp08);
             }
 
-            f32 keep = sp14 > 0.0f ? powf(sp14, DELTA_TIME) : 0.0f;
-            f32 inertia = sp14 > 0.0f ? DELTA_TIME * keep / sp14 : DELTA_TIME;
-            f32 push = sp14 < 1.0f ? DELTA_TIME * (1.0f - keep) / (1.0f - sp14) : DELTA_TIME;
-
-            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x * inertia + spB4.x * push + sp84.x * push;
-            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z * inertia + spB4.z * push + sp84.z * push;
-            var_f31 = var_r30->y + sp24->y * inertia + sp18 * push + sp84.y * push;
+            sp30 = (var_r30->x - var_r30[-1].x) + sp24->x + spB4.x + sp84.x;
+            sp28 = (var_r30->z - var_r30[-1].z) + sp24->z + spB4.z + sp84.z;
+            var_f31 = var_r30->y + sp24->y + sp18 + sp84.y;
 
             if (sp20) {
                 var_f30 = var_f27;
@@ -634,17 +620,15 @@ static void joint_control(mant_class* i_this, mant_j_s* param_2, int param_3, f3
             cMtx_YrotM(*calc_mtx, sp0A);
             MtxPosition(&spFC, &spE4);
 
-            cXyz prevPos = *var_r30;
+            *sp24 = *var_r30;
 
             var_r30->x = var_r30[-1].x + spE4.x;
             var_r30->y = var_r30[-1].y + spE4.y;
             var_r30->z = var_r30[-1].z + spE4.z;
 
-            if (DELTA_TIME > 0.0f) {
-                sp24->x = sp14 * (var_r30->x - prevPos.x) / DELTA_TIME;
-                sp24->y = sp14 * (var_r30->y - prevPos.y) / DELTA_TIME;
-                sp24->z = sp14 * (var_r30->z - prevPos.z) / DELTA_TIME;
-            }
+            sp24->x = sp14 * (var_r30->x - sp24->x);
+            sp24->y = sp14 * (var_r30->y - sp24->y);
+            sp24->z = sp14 * (var_r30->z - sp24->z);
         }
     }
 }
@@ -668,7 +652,7 @@ static void mant_v_calc(mant_class* i_this) {
 
     local_108 = (i_this->current.pos - i_this->field_0x3940) * 0.9f;
 
-    if (DELTA_TIME == 0.0f || local_108.abs() < 10.0f * DELTA_TIME) {
+    if (local_108.abs() < 10.0f) {
         uVar15 = 0.0f;
     } else {
         local_134.y = cM_atan2s(local_108.x, local_108.z);
@@ -720,6 +704,58 @@ static void mant_v_calc(mant_class* i_this) {
     }
 }
 
+#if PLATFORM_PC
+static void retailStep(mant_class* i_this, const Mtx toAnchor) {
+    i_this->field_0x25a0 = wrapAngle(i_this->field_0x25a0 + 1.0f);
+    mant_v_calc(i_this);
+    i_this->field_0x3965 = 0;
+    i_this->field_0x3966 = 0;
+    i_this->field_0x3940 = i_this->current.pos;
+
+    for (int i = 0; i < 13; i++) {
+        for (int j = 0; j < 13; j++) {
+            const int vertex = i + j * 13;
+            i_this->mPrevStepPos[vertex] = i_this->mStepPos[vertex];
+            MTXMultVec(toAnchor, &i_this->field_0x25a8[i].field_0x0[12 - j], &i_this->mStepPos[vertex]);
+            if (!i_this->mStepReady) {
+                i_this->mPrevStepPos[vertex] = i_this->mStepPos[vertex];
+            }
+        }
+    }
+    i_this->mStepReady = true;
+}
+
+static void mant_move(mant_class* i_this) {
+    cXyz* pcVar5 = i_this->field_0x0570.getPos();
+    MtxP anchor = i_this->field_0x0570.field_0x74 == 0 ? i_this->field_0x0570.mMtx : i_this->field_0x0570.mMtx2;
+    mant_build_anchor_frame(i_this->field_0x3928[0], i_this->field_0x3928[1], anchor);
+    Mtx toAnchor;
+    MTXInverse(anchor, toAnchor);
+
+    bool stepped = false;
+    i_this->mStepTime += DELTA_TIME;
+    while (i_this->mStepTime > 0.001f) {
+        i_this->mStepTime -= 1.0f;
+        retailStep(i_this, toAnchor);
+        stepped = true;
+    }
+
+    const f32 remain = i_this->mStepTime < 0.0f ? -i_this->mStepTime : 0.0f;
+    for (int i = 0; i < 13; i++) {
+        for (int j = 0; j < 13; j++) {
+            const int vertex = i + j * 13;
+            if (stepped && remain == 0.0f) {
+                pcVar5[vertex] = i_this->field_0x25a8[i].field_0x0[12 - j];
+            } else {
+                cXyz local = i_this->mStepPos[vertex] + (i_this->mPrevStepPos[vertex] - i_this->mStepPos[vertex]) * remain;
+                MTXMultVec(anchor, &local, &pcVar5[vertex]);
+            }
+        }
+    }
+
+    DCStoreRangeNoSync(i_this->field_0x0570.getPos(), 0x7ec);
+}
+#else
 static void mant_move(mant_class* i_this) {
     u8 uVar1 = i_this->field_0x0570.field_0x74;
     cXyz* pcVar5 = i_this->field_0x0570.getPos();
@@ -730,13 +766,9 @@ static void mant_move(mant_class* i_this) {
         }
     }
 
-#if PLATFORM_PC
-    mant_build_anchor_frame(i_this->field_0x3928[0], i_this->field_0x3928[1],
-                            i_this->field_0x0570.field_0x74 == 0 ? i_this->field_0x0570.mMtx : i_this->field_0x0570.mMtx2);
-#endif
-
     DCStoreRangeNoSync(i_this->field_0x0570.getPos(), 0x7ec);
 }
+#endif
 
 static int mant_cut_type;
 
@@ -751,11 +783,12 @@ static int daMant_Execute(mant_class* i_this) {
     fopAc_ac_c* unusedPlayerActor = dComIfGp_getPlayer(0);
     daPy_py_c* unusedPlayer = (daPy_py_c*)unusedPlayerActor;
 
-    i_this->field_0x25a0 = wrapAngle(i_this->field_0x25a0 + DELTA_TIME);
     lbl_277_bss_0++;
 #if PLATFORM_PC
     s_tickCount++;
     i_this->field_0x0570.field_0x74 = lbl_277_bss_0 & 1;
+#else
+    i_this->field_0x25a0++;
 #endif
 
     if (i_this->field_0x399e != 0) {
@@ -785,10 +818,12 @@ static int daMant_Execute(mant_class* i_this) {
 
     mant_move(i_this);
 
+#if !PLATFORM_PC
     i_this->field_0x3965 = 0;
     i_this->field_0x3966 = 0;
 
     i_this->field_0x3940 = mant_actor->current.pos;
+#endif
 
     iVar8 = 0;
 
@@ -904,12 +939,17 @@ static int daMant_Create(fopAc_ac_c* i_this) {
     for (int i = 0; i < 0x4000; i++) {
         l_Egnd_mantTEX_U[i] = 6;
     }
+#if PLATFORM_PC
+    cr::dol::loadRelRange(l_Egnd_mantTEX, "d_a_mant", 0x1C00, 0x4000);
+#endif
 
     lbl_277_bss_0 = 0;
+    daMant_Execute(m_this);
 #if PLATFORM_PC
     s_tickCount = 0;
+    m_this->mStepTime = 0.0f;
+    m_this->mStepReady = false;
 #endif
-    daMant_Execute(m_this);
     return 4;
 }
 

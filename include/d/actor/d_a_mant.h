@@ -89,8 +89,16 @@ public:
     /* 0x399E */ s16 field_0x399e;
     /* 0x39A0 */ u8 field_0x39A0[0x39A4 - 0x39A0];
     
+#if PLATFORM_PC
+    f32 mStepTime;
+    bool mStepReady;
+    cXyz mStepPos[169];
+    cXyz mPrevStepPos[169];
+#endif
 };
 
+#if !PLATFORM_PC
 STATIC_ASSERT(sizeof(mant_class) == 0x39a4);
+#endif
 
 #endif /* D_A_MANT_H */

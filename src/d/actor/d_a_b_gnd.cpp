@@ -4482,8 +4482,14 @@ static int daB_GND_Execute(b_gnd_class* i_this) {
         f32 var_f26 = 2.5f;
         for (int i = 0; i < 6; i++) {
             for (int j = 0; j < 6; j++) {
+#if PLATFORM_PC
+                cXyz* mantPos = mant_p->field_0x0570.getPos();
+                cXyz* sp30 = &mantPos[i * 2 + 1 + (12 - j * 2) * 13];
+                cXyz* sp2C = &mantPos[i * 2 + 1 + (11 - j * 2) * 13];
+#else
                 cXyz* sp30 = &mant_p->field_0x25a8[i * 2 + 1].field_0x0[j * 2];
                 cXyz* sp2C = &mant_p->field_0x25a8[i * 2 + 1].field_0x0[j * 2 + 1];
+#endif
                 mDoMtx_stack_c::transS(sp30->x, sp30->y, sp30->z);
                 sp118 = *sp2C - *sp30;
 
