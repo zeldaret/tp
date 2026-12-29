@@ -582,7 +582,7 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
             #endif
 
 #if PLATFORM_PC
-            if (dComIfGp_isInstantMapTransition()) {
+            if (dComIfGp_isInstantMapTransition() && !dDemo_c::isStaffrollCut()) {
                 fopScnM_ChangeReq(i_this, fpcNm_PLAY_SCENE_e, fpcNm_OVERLAP3_e, 0);
             } else
 #endif

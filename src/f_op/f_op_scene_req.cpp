@@ -9,8 +9,16 @@
 #include "f_op/f_op_scene_pause.h"
 #include "f_pc/f_pc_executor.h"
 #include "f_pc/f_pc_manager.h"
+#if PLATFORM_PC
+#include "d/d_demo.h"
+#endif
 
 static cPhs_Step fopScnRq_phase_ClearOverlap(scene_request_class* i_sceneReq) {
+#if PLATFORM_PC
+    if (dDemo_c::isStaffrollBlack()) {
+        return cPhs_INIT_e;
+    }
+#endif
     return fopOvlpM_ClearOfReq() == 1 ? cPhs_NEXT_e : cPhs_INIT_e;
     UNUSED(i_sceneReq);
 }

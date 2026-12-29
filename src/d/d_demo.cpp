@@ -11,6 +11,7 @@
 #include "JSystem/JGadget/define.h"
 #include <cstring>
 #if PLATFORM_PC
+#include "SSystem/SComponent/c_counter.h"
 #include "cr/audio/demo_sync.hpp"
 #endif
 
@@ -219,6 +220,20 @@ const u8* dDemo_c::m_branchData;
 
 #if DEBUG
 u16 dDemo_c::m_branchNum = 0;
+#endif
+
+#if PLATFORM_PC
+static const f64 STAFFROLL_CUT_FRAMES = 160.0;
+
+f64 dDemo_c::m_staffrollFadeStart = -STAFFROLL_CUT_FRAMES;
+
+bool dDemo_c::isStaffrollCut() {
+    return g_Counter.mCounter0Total < m_staffrollFadeStart + STAFFROLL_CUT_FRAMES;
+}
+
+bool dDemo_c::isStaffrollBlack() {
+    return isStaffrollCut() && strncmp(dStage_roomControl_c::getDemoArcName(), "Demo31", 6) == 0;
+}
 #endif
 
 int dDemo_actor_c::getDemoIDData(int* o_arg0, int* o_arg1, int* o_arg2, u16* o_resID,
@@ -1133,8 +1148,11 @@ int dDemo_c::update() {
             env_light->staffroll_next_timer = 0.0f;
             m_mode = 2;
         } else {
-            if (dComIfGs_staffroll_next_go_check() == 1) {
+            if (env_light->staffroll_next_timer == 1.0f) {
                 mDoGph_gInf_c::fadeOut(0.1f, g_blackColor);
+#if PLATFORM_PC
+                m_staffrollFadeStart = g_Counter.mCounter0Total;
+#endif
             }
             env_light->staffroll_next_timer += DELTA_TIME;
         }

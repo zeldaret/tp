@@ -349,6 +349,10 @@ public:
     static void setBranchType(u16);
     static void setBranchId(u16, s16);
     static void reset();
+#if PLATFORM_PC
+    static bool isStaffrollCut();
+    static bool isStaffrollBlack();
+#endif
 
     static dDemo_actor_c* getActor(u8 param_0) {
         JUT_ASSERT(546, m_object != NULL);
@@ -399,6 +403,9 @@ public:
     static u32 m_status;
     static u16 m_branchType;
     static const u8* m_branchData;
+#if PLATFORM_PC
+    static f64 m_staffrollFadeStart;
+#endif
 };
 
 #endif /* D_D_DEMO_H */
