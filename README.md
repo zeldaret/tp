@@ -64,9 +64,9 @@ iOS and Android will be supported in a later update.
 | GameCube - North America | `GZ2E01` |
 | GameCube - Europe/Australia | `GZ2P01` |
 | GameCube - Japan | `GZ2J01` |
-| Wii - North America (Rev 0 and Rev 2) | `RZDE01` |
-| Wii - Europe/Australia | `RZDP01` |
-| Wii - Japan | `RZDJ01` |
+| ~~Wii - North America~~ (Rev 0 and Rev 2) | `RZDE01` |
+| ~~Wii - Europe/Australia~~ | `RZDP01` |
+| ~~Wii - Japan~~ | `RZDJ01` |
 
 Supported disc image formats: ISO/GCM, RVZ, WIA, WBFS, CISO and GCZ.
 

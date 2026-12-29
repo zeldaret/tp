@@ -24,13 +24,13 @@ constexpr std::array<DiscImageFormat,7> IMAGE_FORMATS = {{
 }};
 
 // Raw discs carry no container magic. ISO and GCM
-constexpr std::array<std::array<uint8_t,6>,6> RAW_DISC_IDS = {{
+constexpr std::array<std::array<uint8_t,6>,3> RAW_DISC_IDS = {{
     {'G','Z','2','E','0','1'}, // GC USA
     {'G','Z','2','J','0','1'}, // GC Japan
-    {'G','Z','2','P','0','1'}, // GC PAL
-    {'R','Z','D','E','0','1'}, // Wii USA
-    {'R','Z','D','J','0','1'}, // Wii Japan
-    {'R','Z','D','P','0','1'}  // Wii PAL
+    {'G','Z','2','P','0','1'}  // GC PAL
+    // {'R','Z','D','E','0','1'}, // Wii USA
+    // {'R','Z','D','J','0','1'}, // Wii Japan
+    // {'R','Z','D','P','0','1'}  // Wii PAL
 }};
 
 /*
@@ -54,10 +54,10 @@ constexpr const char* REGIONS[] = {
     "GZ2E01", // GC US
     "GZ2J01", // GC Japan
     "GZ2P01", // GC PAL
-    "RZDE01_00", // Wii US
-    "RZDE01_02", // Wii US
-    "RZDJ01", // Wii Japan
-    "RZDP01", // Wii PAL
+    // "RZDE01_00", // Wii US
+    // "RZDE01_02", // Wii US
+    // "RZDJ01", // Wii Japan
+    // "RZDP01", // Wii PAL
 };
 constexpr size_t NUM_REGIONS = sizeof(REGIONS) / sizeof(REGIONS[0]);
 

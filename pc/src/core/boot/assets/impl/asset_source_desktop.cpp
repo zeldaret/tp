@@ -111,6 +111,7 @@ namespace cr::boot::assets::impl {
                 cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                 "Invalid ISO",
                 "Not a recognized Twilight Princess disc image.\n"
+                "Wii discs are not supported yet.\n"
                 "Supported formats: ISO, GCM, CISO, GCZ, WIA, RVZ, WBFS\n\n"
                 "Please select the correct file.",
                 nullptr);

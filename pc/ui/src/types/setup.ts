@@ -14,6 +14,7 @@ export enum ESetupStep {
 export enum ESetupError {
   NotDisc = "notDisc",
   WrongDisc = "wrongDisc",
+  WiiDisc = "wiiDisc",
   Format = "format",
   Read = "read",
   Corrupt = "corrupt",

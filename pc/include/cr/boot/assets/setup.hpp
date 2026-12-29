@@ -29,6 +29,7 @@ namespace cr::assets {
         Convert,
         Busy,
         NotGameFolder,
+        WiiDisc,
     };
 
     using InstallReport = std::function<void(InstallStage stage, int done, int total)>;

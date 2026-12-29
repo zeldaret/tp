@@ -653,6 +653,23 @@ cr::assets::InstallError mountGameDisc(const std::string& isoPath) {
     return InstallError::None;
 }
 
+bool isWiiDisc(const std::string& location, bool isDir) {
+    constexpr char kWiiIdPrefix[] = "RZD";
+    constexpr size_t kWiiIdPrefixLength = sizeof(kWiiIdPrefix) - 1;
+
+    if (isDir) {
+        cr::game::DiscIdentity identity{};
+        return cr::game::ReadDiscIdentity(location, identity) &&
+               std::strncmp(identity.gameCode, kWiiIdPrefix, kWiiIdPrefixLength) == 0;
+    }
+
+    SiphonDiscInfo info{};
+    const SiphonError err = siphon_disc_inspect(
+        location.c_str(), &info,
+        [](void*, const char* msg) { LOG_INFO("[siphon] {}", msg); }, nullptr);
+    return err == SIPHON_OK && std::strncmp(info.game_id, kWiiIdPrefix, kWiiIdPrefixLength) == 0;
+}
+
 cr::assets::InstallError installFrom(const std::string& isoPath, const cr::assets::InstallReport& report,
                                      cr::boot::assets::IAssetSource& source) {
     using cr::assets::InstallError;
@@ -666,6 +683,12 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
 
     const auto extractRoot = Paths::UserDirFolder(Config::paths.game_folder);
     cr::assets::dvd::unmount();
+
+    if (isWiiDisc(isoPath, isDir)) {
+        LOG_ERROR("Wii discs are not supported: {}", isoPath);
+        setupFailure = "Wii discs are not supported yet. Pick a GameCube disc.";
+        return InstallError::WiiDisc;
+    }
 
     if (isDir) {
         const bool unswapped = mode == AssetSourceMode::ASSET_SOURCE_EXTRACTED_UNSWAPPED;
@@ -804,7 +827,7 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
             cr::assets::dvd::mountExtractedUnswapped(configuredPath);
             return Readiness::Ready;
         }
-        if (dataExists()) {
+        if (dataExists() && isTwilightPrincess(extractRoot)) {
             cr::assets::dvd::mountExtractedUnswapped();
             return Readiness::Ready;
         }
@@ -813,7 +836,7 @@ cr::assets::Readiness cr::assets::prepare(const std::string& disc_location) {
 
     cr::assets::dvd::unmount();
 
-    if (dataExists()) {
+    if (dataExists() && isTwilightPrincess(extractRoot)) {
         if (swapSchemaCurrent(extractRoot)) {
             if (adopted) {
                 discardOutdatedMaster(extractRoot);

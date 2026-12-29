@@ -44,10 +44,10 @@ namespace {
         {"GZ2E", "01", kAnyRevision, cr::game::Version::GcnUsa},
         {"GZ2P", "01", kAnyRevision, cr::game::Version::GcnPal},
         {"GZ2J", "01", kAnyRevision, cr::game::Version::GcnJpn},
-        {"RZDE", "01", 0x00, cr::game::Version::WiiUsaR0},
-        {"RZDE", "01", 0x02, cr::game::Version::WiiUsaR2},
-        {"RZDP", "01", kAnyRevision, cr::game::Version::WiiPal},
-        {"RZDJ", "01", kAnyRevision, cr::game::Version::WiiJpn},
+        // {"RZDE", "01", 0x00, cr::game::Version::WiiUsaR0},
+        // {"RZDE", "01", 0x02, cr::game::Version::WiiUsaR2},
+        // {"RZDP", "01", kAnyRevision, cr::game::Version::WiiPal},
+        // {"RZDJ", "01", kAnyRevision, cr::game::Version::WiiJpn},
     };
 
     struct VersionName {
@@ -231,7 +231,7 @@ bool cr::game::Init(const std::filesystem::path &gameRoot) {
     Version version = Version::GcnUsa;
     if (!IdentifyDisc(identity, version)) {
         LOG_ERROR("Unsupported disc {}{} (revision {}). "
-                  "Supported discs are GZ2E01, GZ2P01, GZ2J01, RZDE01, RZDP01 and RZDJ01.",
+                  "Supported discs are GZ2E01, GZ2P01 and GZ2J01. Wii discs are not supported yet.",
                   identity.gameCode, identity.makerCode, identity.discRevision);
         return false;
     }

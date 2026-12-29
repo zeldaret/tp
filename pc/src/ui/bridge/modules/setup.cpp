@@ -31,6 +31,8 @@ namespace cr::ui::bridge {
                     return "notDisc";
                 case assets::InstallError::WrongDisc:
                     return "wrongDisc";
+                case assets::InstallError::WiiDisc:
+                    return "wiiDisc";
                 case assets::InstallError::Format:
                     return "format";
                 case assets::InstallError::Read:
