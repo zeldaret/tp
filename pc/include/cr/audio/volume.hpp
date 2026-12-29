@@ -3,6 +3,7 @@
 namespace cr::audio {
 
 void applyConfig();
+void applyChannels();
 void applyReverb();
 
 float musicVolumeScale();
