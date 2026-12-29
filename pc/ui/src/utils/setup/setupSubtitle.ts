@@ -17,9 +17,9 @@ export function setupSubtitle(setup: TSetupState): string {
   if (setup.step === ESetupStep.Error) return setupErrorHelp(setup.error);
   if (setup.step === ESetupStep.ChooseMode) {
     if (setup.isFolder) {
-      return "Choose how to use this folder: swap assets statically (takes more space) or keep unswapped assets (lower performance).";
+      return "Swap Statically (recommended) runs best but uses more storage. Keep Unswapped uses less storage but lowers performance.";
     }
-    return "Choose how to use this disc: extract and swap (recommended for lower end PCs, uses more storage), extract without swapping (less storage, perf drop), or read directly from disc (lowest storage, unmodified disc, higher perf drop).";
+    return "Extract & Swap (recommended) runs best but uses the most storage. Extract (Unswapped) uses less storage but lowers performance. Use Disc Directly uses the least storage but has the lowest performance.";
   }
   return subtitles[setup.step];
 }
