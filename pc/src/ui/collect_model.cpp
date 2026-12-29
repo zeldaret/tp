@@ -42,6 +42,7 @@ namespace cr::ui::collectModel {
         };
 
         JKRArchive *sArchive = nullptr;
+        JKRArchive *sGameArchive = nullptr;
         std::unique_ptr<Stage> sStage;
         Selection sLoaded;
         Selection sWanted;
@@ -116,6 +117,7 @@ namespace cr::ui::collectModel {
                 LOG_WARN("Could not mount {}", kArchivePath);
                 return false;
             }
+            sGameArchive = dComIfGp_getCollectResArchive();
             dComIfGp_setCollectResArchive(sArchive);
             return true;
         }
@@ -301,9 +303,10 @@ namespace cr::ui::collectModel {
         if (!sArchive)
             return;
         if (dComIfGp_getCollectResArchive() == sArchive)
-            dComIfGp_setCollectResArchive(nullptr);
+            dComIfGp_setCollectResArchive(sGameArchive);
         sArchive->unmount();
         sArchive = nullptr;
+        sGameArchive = nullptr;
     }
 
     std::uintptr_t texture() {
