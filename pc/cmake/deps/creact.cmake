@@ -29,20 +29,6 @@ endif()
 set(CR_UI_CREACT_SHADER_DIR "" CACHE PATH
     "Prebuilt creact shader blobs, staged when shadercross cannot compile them here")
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(_cr_dxc_arch "x64")
-else()
-    set(_cr_dxc_arch "x86")
-endif()
-set(_cr_spirv_dxc "")
-if(CR_DXC_RUNTIME_DLL AND EXISTS "${CR_DXC_RUNTIME_DLL}")
-    set(_cr_spirv_dxc "${CR_DXC_RUNTIME_DLL}")
-elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/dxc/${_cr_dxc_arch}/dxcompiler.dll")
-    set(_cr_spirv_dxc "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/dxc/${_cr_dxc_arch}/dxcompiler.dll")
-elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
-    set(_cr_spirv_dxc "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
-endif()
-
 set(CR_HOST_SHADERCROSS "" CACHE FILEPATH
     "Prebuilt shadercross CLI that runs on the build host, for cross builds")
 
@@ -58,16 +44,14 @@ if(CR_HOST_SHADERCROSS)
     elseif(ANDROID)
         set(CREACT_SHADER_FORMATS SPIRV CACHE STRING "" FORCE)
     endif()
-elseif(TARGET shadercross AND (_cr_spirv_dxc OR NOT WIN32))
+elseif(TARGET shadercross AND (CR_DXC_RUNTIME_DLL OR NOT WIN32))
     set(CREACT_SHADERCROSS_EXE "$<TARGET_FILE:shadercross>" CACHE STRING
         "SDL3 shadercross CLI used to compile creact's shaders" FORCE)
 else()
     unset(CREACT_SHADERCROSS_EXE CACHE)
     if(NOT CR_UI_CREACT_SHADER_DIR AND NOT BUILD_SWITCH)
         message(WARNING
-            "courage: no SPIR-V capable dxcompiler.dll, "
-            "Install the Vulkan SDK, drop a SPIR-V capable dxcompiler.dll in "
-            "pc/thirdparty/dxc/${_cr_dxc_arch}/, pass "
+            "courage: creact's shaders cannot be compiled here. Pass "
             "-DCR_UI_CREACT_SHADER_DIR=<dir of prebuilt blobs>, or run with "
             "--backend opengl, which compiles its shaders at runtime.")
     endif()
@@ -111,10 +95,10 @@ endif()
 
 if(TARGET creact_shaders AND TARGET shadercross AND NOT CR_HOST_SHADERCROSS)
     add_dependencies(creact_shaders shadercross)
-    if(_cr_spirv_dxc)
+    if(CR_DXC_RUNTIME_DLL)
         add_custom_target(cr_stage_dxc_for_shadercross
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${_cr_spirv_dxc}" "$<TARGET_FILE_DIR:shadercross>"
+                    "${CR_DXC_RUNTIME_DLL}" "$<TARGET_FILE_DIR:shadercross>"
             DEPENDS shadercross
             COMMENT "courage: staging a SPIR-V capable dxcompiler.dll next to shadercross"
             VERBATIM)
