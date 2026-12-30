@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { TZone } from "@/types/focus";
 import { EMenuKey } from "@/types/input";
 import { EAfterReport, ECrashZone, EReportField, EReportPhase } from "@/types/report";
-import type { TCrashCheck, TReportButton } from "@/types/report";
+import type { TCrashCheck, TCrashLink, TReportButton } from "@/types/report";
 import { useMenuKeys, useUiScale, useUiSound } from "@/hooks";
 import { useZoneFocus } from "@/hooks/input/useZoneFocus";
 import { useReport } from "@/hooks/report/useReport";
@@ -14,6 +14,9 @@ import { CrashIncluded } from "@/parts/crash/CrashIncluded";
 import { CrashLinks } from "@/parts/crash/CrashLinks";
 import { EmberField } from "@/parts/crash/EmberField";
 import { crashLayout } from "@/parts/crash/crashLayout";
+import { crashModNote } from "@/parts/crash/crashModNote";
+import { crashModQuestion } from "@/parts/crash/crashModQuestion";
+import { crashQuestions, includedNote, modIncludedNote } from "@/parts/crash/crashText";
 import { ReportButtons } from "@/parts/report/ReportButtons";
 import { ReportKeyboard } from "@/parts/report/ReportKeyboard";
 import { keptNote } from "@/parts/report/keptNote";
@@ -38,6 +41,7 @@ export function Crash() {
   const [after, setAfter] = useState(EAfterReport.Restart);
 
   const crash = state?.crash ?? null;
+  const crashMod = crash?.mod ?? null;
   const layout = crashLayout(ui);
   const logSize = crash?.logSize ?? 0;
   const dumpSize = crash?.dumpSize ?? 0;
@@ -96,8 +100,11 @@ export function Crash() {
     ...(logSize > 0 ? [{ label: "Game log", detail: formatFileSize(logSize), checked: includeLog, onToggle: pressed(() => setIncludeLog(!includeLog)) }] : []),
     ...(dumpSize > 0 ? [{ label: "Memory dump", detail: formatFileSize(dumpSize), checked: includeDump, onToggle: pressed(() => setIncludeDump(!includeDump)) }] : []),
   ];
-  const askLinks: TReportButton[] = [{ label: "Technical details", onPress: pressed(() => setShowDetails(true)) }];
-  const folderLinks: TReportButton[] = mobile ? [] : [{ label: "Open report folder", onPress: pressed(actions.openFolder) }];
+  const modLinks: TCrashLink[] = crashMod?.canTurnOff
+    ? [{ label: mobile ? "Turn off this mod and continue" : "Turn off this mod and restart", quiet: false, onPress: pressed(actions.turnOffMod) }]
+    : [];
+  const askLinks: TCrashLink[] = [...modLinks, { label: "Technical details", quiet: true, onPress: pressed(() => setShowDetails(true)) }];
+  const folderLinks: TCrashLink[] = [...modLinks, ...(mobile ? [] : [{ label: "Open report folder", quiet: true, onPress: pressed(actions.openFolder) }])];
   const links = idle ? askLinks : phase === EReportPhase.Failed ? folderLinks : [];
 
   const hasChecks = idle && checks.length > 0;
@@ -126,8 +133,10 @@ export function Crash() {
   if (!state) return <box className="crash" />;
 
   const leavingNote = after === EAfterReport.Close ? "Courage Reborn is closing" : "Courage Reborn is starting";
+  const question = idle && crashMod ? crashModQuestion(crashMod) : crashQuestions[phase];
+  const crashFacts = joinFacts([crash?.place, crashTime(crash?.time ?? ""), crash?.version]);
   const notes: Readonly<Record<EReportPhase, string>> = {
-    [EReportPhase.Idle]: joinFacts([crash?.place, crashTime(crash?.time ?? ""), crash?.version]),
+    [EReportPhase.Idle]: crashMod ? crashModNote(crashMod) : crashFacts,
     [EReportPhase.Sending]: "",
     [EReportPhase.Sent]: joinFacts([leavingNote, state.reportId]),
     [EReportPhase.Failed]: joinFacts([state.error, keptNote]),
@@ -141,11 +150,12 @@ export function Crash() {
     <box className="crash">
       <EmberField />
       <box className="crashColumn" style={{ ...layout.column, transform: `translateY(${shift}px)` }}>
-        <CrashHeadline layout={layout} phase={phase} progress={state.progress} note={notes[phase]} />
+        <CrashHeadline layout={layout} phase={phase} progress={state.progress} question={question} note={notes[phase]} />
         {idle && <CrashFields layout={layout} text={text} zone={focus.zone} onZone={focus.focus} />}
         {idle && (
           <CrashIncluded
             layout={layout}
+            note={crashMod ? modIncludedNote : includedNote}
             checks={checks}
             hasDump={dumpSize > 0}
             focus={focus.zone === ECrashZone.Included ? focus.index : null}

@@ -16,4 +16,6 @@ export const crashQuestions: Readonly<Record<EReportPhase, string>> = {
 
 export const includedNote = "Sends the error, your system, the place you were in, your settings and your mods";
 
+export const modIncludedNote = "Sends Linifadomra the error, your system, the place, your settings and your mods";
+
 export const dumpNote = "A memory dump can hold personal data, such as your user name and file paths";

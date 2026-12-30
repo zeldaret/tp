@@ -274,6 +274,8 @@ namespace cr::platform::impl {
                 fprintf(log, "Fault:     %s address 0x%016llX\n", op,
                         (unsigned long long)ep->ExceptionRecord->ExceptionInformation[1]);
             }
+            common::FileOutput modOutput(log);
+            crash_handler::writeRunningMod(modOutput);
 
             CONTEXT* ctx = ep->ContextRecord;
             fprintf(log, "\nRegisters:\n");

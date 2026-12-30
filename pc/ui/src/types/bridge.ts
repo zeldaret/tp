@@ -89,6 +89,7 @@ export enum EDispatchType {
   ReportRetry = "report/retry",
   ReportReset = "report/reset",
   ReportRestart = "report/restart",
+  ReportTurnOffMod = "report/turnOffMod",
   ReportClose = "report/close",
   ReportOpenFolder = "report/openFolder",
 }
@@ -275,6 +276,7 @@ export type TCommand =
   | { type: EDispatchType.ReportRetry }
   | { type: EDispatchType.ReportReset }
   | { type: EDispatchType.ReportRestart }
+  | { type: EDispatchType.ReportTurnOffMod }
   | { type: EDispatchType.ReportClose }
   | { type: EDispatchType.ReportOpenFolder }
   | { type: EDispatchType.Log; level: ELogLevel; values: any[] };

@@ -3,6 +3,7 @@
 
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/running_mod.hpp"
 #include "cr/utility/log.hpp"
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_player.h"
@@ -56,6 +57,7 @@ thread_local u8 t_activeShopItem = 0xFF;
 thread_local std::string t_activeOverrideText;
 
 lua_State* s_bridgeL = nullptr;
+std::string s_shopModId;
 int s_refOnSlots = LUA_NOREF;
 int s_refTryFlow = LUA_NOREF;
 int s_refShouldSkipBottle = LUA_NOREF;
@@ -247,6 +249,7 @@ bool pcallRef(lua_State* L, int ref, int nargs, int nresults, int restoreTop) {
     lua_pushcfunction(L, l_msgh, "msgh");
     lua_insert(L, argBase);
     const int errfunc = argBase;
+    running::RunScope running(s_shopModId);
     const int status = lua_pcall(L, nargs, nresults, errfunc);
     if (status != LUA_OK) {
         LOG_ERROR("[bmg] shop lua error: {}", lua_tostring(L, -1));
@@ -465,6 +468,7 @@ u8 J2DManager::getActiveShopItem() const {
 void J2DManager::bindShopHandlers(lua_State *L) {
     if (!L) return;
     s_bridgeL = L;
+    s_shopModId = activeModId();
     luaL_checktype(L, 1, LUA_TTABLE);
 
     if (s_refOnSlots != LUA_NOREF) {

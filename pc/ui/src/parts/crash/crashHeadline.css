@@ -16,6 +16,9 @@
   font-weight: 600;
   color: #e0bd62;
   white-space: nowrap;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .crashHeadlineProgress {

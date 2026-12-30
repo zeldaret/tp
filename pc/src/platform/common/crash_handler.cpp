@@ -3,6 +3,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
 #include "cr/cr.hpp"
+#include "cr/mod/running_mod.hpp"
 #include "cr/utility/log_ring.hpp"
 
 #include <algorithm>
@@ -138,6 +139,7 @@ namespace cr::platform::common::crash_handler {
 
     void writeReport(Output &output, const CrashSummary &crash) {
         const char *mods = sMods.get();
+        const mod::running::RunningMod runningMod = mod::running::current();
 
         output.put("{\n");
         writeField(output, "kind", "crash");
@@ -149,10 +151,24 @@ namespace cr::platform::common::crash_handler {
         writeField(output, "system", sSystem.get());
         writeField(output, "memory", sMemory.get());
         writeField(output, "graphics", sGraphics.get());
+        if (*runningMod.id) {
+            writeField(output, "runningModId", runningMod.id);
+            output.put("  \"runningModStarting\": ");
+            output.put(runningMod.starting ? "true,\n" : "false,\n");
+        }
         output.put("  \"timestamp\": ");
         output.number(crash.timestamp);
         output.put(",\n  \"mods\": ");
         output.put(*mods ? mods : "[]");
         output.put("\n}\n");
+    }
+
+    void writeRunningMod(Output &output) {
+        const mod::running::RunningMod runningMod = mod::running::current();
+        if (!*runningMod.id)
+            return;
+        output.put("Mod:       ");
+        output.put(runningMod.id);
+        output.put(runningMod.starting ? " (was starting)\n" : " (was running)\n");
     }
 }

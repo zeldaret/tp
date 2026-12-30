@@ -25,6 +25,7 @@ export function useReport(): TReport {
       retry: () => bridge.dispatch({ type: EDispatchType.ReportRetry }),
       reset: () => bridge.dispatch({ type: EDispatchType.ReportReset }),
       restart: () => bridge.dispatch({ type: EDispatchType.ReportRestart }),
+      turnOffMod: () => bridge.dispatch({ type: EDispatchType.ReportTurnOffMod }),
       close: () => bridge.dispatch({ type: EDispatchType.ReportClose }),
       openFolder: () => bridge.dispatch({ type: EDispatchType.ReportOpenFolder }),
     },

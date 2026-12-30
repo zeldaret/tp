@@ -289,6 +289,7 @@ namespace cr::platform::common::signal_crash {
             output.put("\nAddress:   0x");
             output.hex(reinterpret_cast<std::uintptr_t>(info->si_addr), 16);
             output.put("\n");
+            crash_handler::writeRunningMod(output);
             writeFrames(output, writeRegisters(output, context));
             output.put("\n=== END CRASH REPORT ===\n");
         }

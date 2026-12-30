@@ -506,6 +506,12 @@ namespace cr::mod::registry {
         return writeAtomically(statePath(), content);
     }
 
+    bool storeDisabled(std::string_view id) {
+        loadState();
+        sStored[std::string(id)].enabled = false;
+        return saveState();
+    }
+
     std::vector<std::string> refresh(const std::vector<PetrichorManifest> &manifests) {
         std::vector<std::string> added;
         std::vector<Record> next;

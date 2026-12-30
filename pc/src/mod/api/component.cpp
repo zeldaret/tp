@@ -2,6 +2,7 @@
 
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/running_mod.hpp"
 #include "f_op/f_op_actor_mng.h"
 
 #include <lua.h>
@@ -96,6 +97,7 @@ void ComponentManager::onActorExecute(fopAc_ac_c* actor) {
             lua_getfield(L, -1, "onExecute");
             lua_pushvalue(L, -2);
             lua_pushlightuserdata(L, actor);
+            running::RunScope running(comp.modId);
             lua_pcall(L, 2, 0, 0);
         }
         lua_pop(L, 1);
@@ -116,6 +118,7 @@ void ComponentManager::onActorDraw(fopAc_ac_c* actor) {
             lua_getfield(L, -1, "onDraw");
             lua_pushvalue(L, -2);
             lua_pushlightuserdata(L, actor);
+            running::RunScope running(comp.modId);
             lua_pcall(L, 2, 0, 0);
         }
         lua_pop(L, 1);
