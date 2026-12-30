@@ -4,6 +4,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/utility/log.hpp"
 
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
 
 #ifdef __SWITCH__
@@ -78,6 +79,15 @@ namespace {
     bool matchesDisc(const KnownDisc &known, const cr::game::DiscIdentity &identity) {
         return std::strcmp(known.gameCode, identity.gameCode) == 0 &&
                std::strcmp(known.makerCode, identity.makerCode) == 0;
+    }
+
+    void insertDisc(const cr::game::DiscIdentity &identity) {
+        DVDDiskID diskId{};
+        std::memcpy(diskId.gameName, identity.gameCode, sizeof(diskId.gameName));
+        std::memcpy(diskId.company, identity.makerCode, sizeof(diskId.company));
+        diskId.diskNumber = identity.discNumber;
+        diskId.gameVersion = identity.discRevision;
+        DVDSetCurrentDiskID(&diskId);
     }
 
     constexpr int kAutoLanguage = -1;
@@ -239,6 +249,7 @@ bool cr::game::Init(const std::filesystem::path &gameRoot) {
     g_identity = identity;
     g_version = version;
     g_initialized = true;
+    insertDisc(identity);
 
     LOG_INFO("Game version: {} ({}{} revision {})",
              Name(version), identity.gameCode, identity.makerCode, identity.discRevision);
