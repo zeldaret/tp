@@ -10143,7 +10143,18 @@ bool dCamera_c::observeCamera(s32 param_0) {
             sp50[1] = dCamMath::rationalBezierRatio(mPadInfo.mMainStick.mLastPosY * (4.0f / 3.0f), curveWeight);
         }
 
-        if (dComIfGs_getOptCameraControl() != 0) {
+#if PLATFORM_PC
+        if (Config::input.invert_x_aiming) {
+            sp50[0] = -sp50[0];
+        }
+#endif
+        bool invert_aim_y = dComIfGs_getOptCameraControl() != 0;
+#if PLATFORM_PC
+        if (Config::input.invert_y_aiming) {
+            invert_aim_y = !invert_aim_y;
+        }
+#endif
+        if (invert_aim_y) {
             sp50[1] = -sp50[1];
         }
     }
