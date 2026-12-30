@@ -794,9 +794,69 @@ static void resetResInfo(dRes_info_c* i_resInfo) {
     i_resInfo->~dRes_info_c();
     ::new (static_cast<void*>(i_resInfo)) dRes_info_c();
 }
+
+static bool isPackedIn(dRes_info_c* i_resInfo, dRes_info_c* i_packInfo) {
+    SArcHeader* header = getArcHeader(i_resInfo->getArchive());
+    SArcHeader* packHeader = getArcHeader(i_packInfo->getArchive());
+    if (header == NULL || packHeader == NULL) {
+        return false;
+    }
+
+    uintptr_t address = (uintptr_t)header;
+    uintptr_t packStart = (uintptr_t)packHeader;
+    return address > packStart && address < packStart + packHeader->file_length;
+}
+
+static bool isPackHeld(dRes_info_c* i_packInfo, dRes_info_c* i_resInfo, int i_infoNum) {
+    for (int i = 0; i < i_infoNum; i++) {
+        if (i_resInfo[i].getCount() > 1 && isPackedIn(&i_resInfo[i], i_packInfo)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static dRes_info_c* getHeldPackInfo(char const* i_arcName, dRes_info_c* i_resInfo, int i_infoNum) {
+    for (int i = 0; i < i_infoNum; i++) {
+        if (i_resInfo[i].getCount() == 0 && i_resInfo[i].getArchive() != NULL &&
+            !stricmp(i_arcName, i_resInfo[i].getArchiveName()))
+        {
+            return &i_resInfo[i];
+        }
+    }
+
+    return NULL;
+}
+
+static void releaseHeldPack(dRes_info_c* i_packedInfo, dRes_info_c* i_resInfo, int i_infoNum) {
+    for (int i = 0; i < i_infoNum; i++) {
+        if (i_resInfo[i].getCount() == 0 && isPackedIn(i_packedInfo, &i_resInfo[i])) {
+            if (!isPackHeld(&i_resInfo[i], i_resInfo, i_infoNum)) {
+                resetResInfo(&i_resInfo[i]);
+            }
+            return;
+        }
+    }
+}
+
+static void resetPackedInfo(dRes_info_c* i_resInfo, int i_infoNum) {
+    for (int i = 0; i < i_infoNum; i++) {
+        for (int j = 0; j < i_infoNum; j++) {
+            if (isPackedIn(&i_resInfo[i], &i_resInfo[j])) {
+                resetResInfo(&i_resInfo[i]);
+                break;
+            }
+        }
+    }
+}
 #endif
 
 dRes_control_c::~dRes_control_c() {
+#if PLATFORM_PC
+    resetPackedInfo(mObjectInfo, ARRAY_SIZEU(mObjectInfo));
+#endif
+
     for (int i = 0; i < ARRAY_SIZE(mObjectInfo); i++) {
         mObjectInfo[i].~dRes_info_c();
     }
@@ -809,6 +869,12 @@ dRes_control_c::~dRes_control_c() {
 int dRes_control_c::setRes(char const* i_arcName, dRes_info_c* i_resInfo, int i_infoNum,
                            char const* i_path, u8 i_mountDirection, JKRHeap* i_heap) {
     dRes_info_c* resInfo = getResInfo(i_arcName, i_resInfo, i_infoNum);
+
+#if PLATFORM_PC
+    if (resInfo == NULL) {
+        resInfo = getHeldPackInfo(i_arcName, i_resInfo, i_infoNum);
+    }
+#endif
 
     if (resInfo == NULL) {
         resInfo = newResInfo(i_resInfo, i_infoNum);
@@ -870,13 +936,17 @@ int dRes_control_c::deleteRes(char const* i_arcName, dRes_info_c* i_resInfo, int
         return 0;
     }
 
-    if (resInfo->decCount() == 0) {
 #if PLATFORM_PC
+    if (resInfo->decCount() != 0) {
+        releaseHeldPack(resInfo, i_resInfo, i_infoNum);
+    } else if (!isPackHeld(resInfo, i_resInfo, i_infoNum)) {
         resetResInfo(resInfo);
-#else
-        resInfo->~dRes_info_c();
-#endif
     }
+#else
+    if (resInfo->decCount() == 0) {
+        resInfo->~dRes_info_c();
+    }
+#endif
     return 1;
 }
 
@@ -895,7 +965,11 @@ dRes_info_c* dRes_control_c::getResInfo(char const* i_arcName, dRes_info_c* i_re
 
 dRes_info_c* dRes_control_c::newResInfo(dRes_info_c* i_resInfo, int i_infoNum) {
     for (int i = 0; i < i_infoNum; i++) {
+#if PLATFORM_PC
+        if (i_resInfo->getCount() == 0 && i_resInfo->getArchive() == NULL) {
+#else
         if (i_resInfo->getCount() == 0) {
+#endif
             return i_resInfo;
         }
         i_resInfo++;
@@ -1038,6 +1112,14 @@ int dRes_control_c::setObjectRes(char const* i_arcName, void* i_archiveRes, u32 
 #if DEBUG
     dRes_info_c* nowInfo = getResInfo(i_arcName, mObjectInfo, ARRAY_SIZEU(mObjectInfo));
     JUT_ASSERT(1958, nowInfo == NULL);
+#endif
+
+#if PLATFORM_PC
+    dRes_info_c* loadedInfo = getResInfo(i_arcName, mObjectInfo, ARRAY_SIZEU(mObjectInfo));
+    if (loadedInfo != NULL && (loadedInfo->getArchive() != NULL || loadedInfo->getDMCommand() != NULL)) {
+        loadedInfo->incCount();
+        return 1;
+    }
 #endif
 
     int r26 = setRes(i_arcName, mObjectInfo, ARRAY_SIZEU(mObjectInfo), "", mDoDvd_MOUNT_DIRECTION_HEAD, NULL);
