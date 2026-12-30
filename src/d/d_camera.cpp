@@ -9709,6 +9709,12 @@ bool dCamera_c::rideCamera(s32 param_0) {
     f32 sp164 = 8.0f;
     var_f31 *= wk->field_0x80;
     f32 sp160 = 0.05f;
+#if PLATFORM_PC
+    if (Config::enhancements.hd_cam_enabled.value) {
+        f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
+        sp164 *= Config::enhancements.hd_cam_sensitivity_x.value * yawSign;
+    }
+#endif
     if (!mCamParam.Flag(param_0, 0x40) && (fabsf(sp174) > sp160 || wk->field_0x90 != 0)) {
         cSAngle sp8C = mViewCache.mDirection.U() + (cSAngle)(sp164 * dCamMath::rationalBezierRatio(sp174, 0.5f) * DELTA_TIME);
         var_f31 = fabsf(sp174) - sp160;
