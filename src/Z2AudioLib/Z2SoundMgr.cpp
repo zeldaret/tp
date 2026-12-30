@@ -364,9 +364,24 @@ void Z2SoundMgr::pauseAllSe(bool paused) {
     }
 }
 
+static bool isCutscenePlaying() {
+    return dComIfGp_event_runCheck() && fpcM_SearchByName(fpcNm_OPENING_SCENE_e) == NULL;
+}
+
+template <typename MusicMgr>
+static void mixOutQuietly(MusicMgr& musicMgr) {
+    static const f32 MENU_MUSIC_VOLUME = 0.4f;
+    f32& volume = musicMgr.getParams()->params_.mVolume;
+    const f32 fullVolume = volume;
+    volume = fullVolume * MENU_MUSIC_VOLUME;
+    musicMgr.mixOut();
+    volume = fullVolume;
+}
+
 void Z2SoundMgr::freezeGameSound(bool frozen) {
-    seqMgr_.pause(frozen);
-    streamMgr_.pause(frozen);
+    const bool musicFrozen = frozen && isCutscenePlaying();
+    seqMgr_.pause(musicFrozen);
+    streamMgr_.pause(musicFrozen);
 
     if (frozen) {
         for (int i = 0; i < JAISeMgr::NUM_CATEGORIES; i++) {
@@ -377,10 +392,11 @@ void Z2SoundMgr::freezeGameSound(bool frozen) {
                 }
             }
         }
-        seqMgr_.mixOut();
+        mixOutQuietly(seqMgr_);
+        mixOutQuietly(streamMgr_);
+    } else {
+        streamMgr_.mixOut();
     }
-
-    streamMgr_.mixOut();
 }
 #endif
 
