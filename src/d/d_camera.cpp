@@ -9751,6 +9751,10 @@ bool dCamera_c::rideCamera(s32 param_0) {
     var_f31 *= wk->field_0x80;
     f32 sp160 = 0.05f;
 #if PLATFORM_PC
+    if (Config::enhancements.hd_cam_enabled.value) {
+        f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
+        sp164 *= Config::enhancements.hd_cam_sensitivity_x.value * yawSign;
+    }
     const bool analogCam = Config::enhancements.analog_cam_enabled.value && !mCamParam.Flag(param_0, 0x40);
     const f32 stickY = mPadInfo.mCStick.mLastPosY;
     if (analogCam && (fabsf(sp174) > analogCamDeadzone || fabsf(stickY) > analogCamDeadzone)) {
