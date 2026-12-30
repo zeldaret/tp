@@ -33,6 +33,11 @@ if [[ -d "$DEPS_DIR" ]]; then
         -exec cp -Lf {} "$MACOS_DIR/" \;
 fi
 
+if ! compgen -G "$RESOURCES_DIR/ui/shaders/*.msl" >/dev/null; then
+    echo "Error: no Metal UI shaders in $RESOURCES_DIR/ui/shaders"
+    exit 1
+fi
+
 echo "==> Copying shader compiler..."
 for library in libdxcompiler.dylib libdxil.dylib; do
     if [[ ! -f "$DXC_LIB_DIR/$library" ]]; then

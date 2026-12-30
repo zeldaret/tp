@@ -166,6 +166,7 @@ services:
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
         && /src/docker/configure.sh /build/macos-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCR_HOST_SHADERCROSS=/build/host-tools/SDL_shadercross/shadercross \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/darwin-cross.cmake \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
@@ -216,6 +217,7 @@ services:
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
         && /src/docker/configure.sh /build/ios-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
+          -DCR_HOST_SHADERCROSS=/build/host-tools/SDL_shadercross/shadercross \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
           -DCMAKE_BUILD_TYPE=Release \
           -DPC_MOD=ON \
