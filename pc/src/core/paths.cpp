@@ -2,6 +2,8 @@
 #include "cr/core/config/config.hpp"
 #include <rainfall/platform.h>
 
+#include <fstream>
+
 #ifdef _WIN32
 #include "cr/core/platform/windows.hpp"
 FILE* pc_fopen(const char* path, const char* mode) {
