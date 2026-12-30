@@ -50,7 +50,8 @@ static void convertGamePathForDvd(char* pcPath, size_t size, const char* gamePat
             *p = '\\';
     }
 #else
-    rainfall::utils::normalizePathCasing(pcPath);
+    const std::string diskPath = rainfall::utils::normalizePathCasing(pcPath);
+    snprintf(pcPath, size, "%s", diskPath.c_str());
 #endif
 }
 

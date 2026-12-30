@@ -588,6 +588,13 @@ int main(int argc, char *argv[]) {
         failStartup(*platform, "Loading main.dol from the game data failed.");
     }
 
+    const std::string unusableFile = cr::assets::findUnusableBootFile();
+    if (!unusableFile.empty()) {
+        failStartup(*platform, "The game file\n" + unusableFile +
+                                   "\nis missing, damaged or was changed.\n\nInstalled game data:\n" + gameData +
+                                   "\n\nRemove that folder and start again to set the game up from your disc.");
+    }
+
     cr::input::Initialize();
     cr::discord::init();
     cr::mod::init();
