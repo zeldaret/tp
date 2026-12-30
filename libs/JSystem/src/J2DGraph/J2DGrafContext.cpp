@@ -38,7 +38,11 @@ void J2DGrafContext::setup2D() {
     }
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_GREATER, 0);
+#if PLATFORM_PC
+    GXSetZMode(mDepthTest2D ? GX_TRUE : GX_FALSE, mDepthTest2D ? GX_ALWAYS : GX_LEQUAL, GX_FALSE);
+#else
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+#endif
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetNumChans(1);
     GXSetNumTevStages(1);

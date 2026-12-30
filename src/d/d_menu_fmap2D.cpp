@@ -342,12 +342,13 @@ void dMenu_Fmap2DBack_c::draw() {
                                             scissorW, (vec2.y - vec1.y) / height);
     }
     if (mapMirror) {
-        // Perspective type keeps Rainfall's UI flip off this draw; the matrix is still orthographic.
         Mtx44 mapMtx;
         memcpy(mapMtx, grafPort->mMtx44, sizeof(mapMtx));
         const f32 pivotX = mTransX + (vec1.x + vec2.x) * 0.5f;
         mapMtx[0][3] = -mapMtx[0][3] - 2.0f * mapMtx[0][0] * pivotX;
-        GXSetProjection(mapMtx, GX_PERSPECTIVE);
+        grafPort->mDepthTest2D = true;
+        GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
+        GXSetProjection(mapMtx, GX_ORTHOGRAPHIC);
     }
 #else
     grafPort->scissor(mTransX + ((vec1.x - mDoGph_gInf_c::getMinXF()) / width),
@@ -470,6 +471,8 @@ void dMenu_Fmap2DBack_c::draw() {
 
 #if PLATFORM_PC
     if (mapMirror) {
+        grafPort->mDepthTest2D = false;
+        GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
         GXSetProjection(grafPort->mMtx44, GX_ORTHOGRAPHIC);
     }
 #endif
