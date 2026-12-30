@@ -950,7 +950,7 @@ void dCamera_c::updatePad() {
         }
 
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value && cr::input::rightStickClicked()) {
+        if (Config::enhancements.stickCameraEnabled() && cr::input::rightStickClicked()) {
             if (mGear == -1 && mCurMode == 4) {
                 mGear = 0;
                 setComStat(0x2000);
@@ -961,7 +961,7 @@ void dCamera_c::updatePad() {
 #endif
 
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value && (mCurMode == 0 || mCurMode == 4)) {
+        if (Config::enhancements.stickCameraEnabled() && (mCurMode == 0 || mCurMode == 4)) {
             mCStickYState = 0;
             mCStickYHoldCount = 0;
         } else
@@ -1901,7 +1901,7 @@ s32 dCamera_c::nextMode(s32 i_curMode) {
         } else if (link->checkFastShotTime()) {
             mFastShotState = 1;
 #if PLATFORM_PC
-        } else if (Config::enhancements.hd_cam_enabled.value && check_owner_action(mPadID, 0x12000)) {
+        } else if (Config::enhancements.stickCameraEnabled() && check_owner_action(mPadID, 0x12000)) {
             next_mode = 4;
 #endif
         } else if (check_owner_action1(mPadID, 0x10)) {
@@ -3664,6 +3664,29 @@ void dCamera_c::requestLookMode() {
 #endif
 
 #if PLATFORM_PC
+static constexpr f32 analogCamDeadzone = 0.05f;
+static constexpr f32 analogCamDegreesPerTick = 5.0f;
+static constexpr f32 analogCamMinPitch = -20.0f;
+static constexpr f32 analogCamMaxPitch = 75.0f;
+
+static f32 analogCamYawStep(f32 i_stickX) {
+    if (std::fabs(i_stickX) <= analogCamDeadzone) {
+        return 0.0f;
+    }
+    return -i_stickX * analogCamDegreesPerTick * Config::enhancements.analog_cam_sensitivity_x.value * DELTA_TIME;
+}
+
+static cSAngle analogCamPitch(cSAngle i_pitch, f32 i_stickY) {
+    if (std::fabs(i_stickY) <= analogCamDeadzone) {
+        return i_pitch;
+    }
+    f32 step = -i_stickY * analogCamDegreesPerTick * Config::enhancements.analog_cam_sensitivity_y.value * DELTA_TIME;
+    f32 pitch = i_pitch.Degree();
+    f32 minPitch = std::min(pitch, analogCamMinPitch);
+    f32 maxPitch = std::max(pitch, analogCamMaxPitch);
+    return cSAngle(std::clamp(pitch + step, minPitch, maxPitch));
+}
+
 static f32 hdCamCurve(int i_type, f32 i_t) {
     switch (i_type) {
     case 0:
@@ -4303,7 +4326,8 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 #if PLATFORM_PC
     f32 heightEase = 0.08f;
     f32 fovEase = 0.01f;
-    if (!Config::enhancements.hd_cam_enabled.value) {
+    const bool analogCam = Config::enhancements.analog_cam_enabled.value;
+    if (!Config::enhancements.hd_cam_enabled.value || analogCam) {
         mHdCamGear = false;
     } else if (mCurCamStyleTimer != 0) {
         f32 hdCamValues[5] = {
@@ -4832,8 +4856,12 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
 #if PLATFORM_PC
     bool hdCam = Config::enhancements.hd_cam_enabled.value;
-    if (!hdCam || mCurCamStyleTimer == 0 || mHoldLockL) {
+    if (!Config::enhancements.stickCameraEnabled() || mCurCamStyleTimer == 0 || mHoldLockL) {
         mHdCamHold = false;
+    }
+    if (analogCam && !mHdCamHold && !mHoldLockL && !mCamParam.Flag(param_0, 0x40) && sp130 > sp140) {
+        mHdCamHold = true;
+        mHdCamHoldYaw = mViewCache.mDirection.U().Val();
     }
     f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
     f32 yawScale = hdCam ? Config::enhancements.hd_cam_sensitivity_x.value * yawSign : 1.0f;
@@ -4847,7 +4875,13 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 #endif
         ang3 = globe.U() + cSAngle(chase->field_0xac);
 #if PLATFORM_PC
-        if (hdCam) {
+        if (analogCam) {
+            chase->field_0xac = analogCamYawStep(last_pos_x);
+            ang3 = mViewCache.mDirection.U() + cSAngle(chase->field_0xac);
+            chase->field_0x93 = true;
+            chase->field_0x9a = ang3;
+        }
+        if (hdCam || analogCam) {
             mHdCamHold = true;
         }
 #endif
@@ -4999,6 +5033,13 @@ bool dCamera_c::chaseCamera(s32 param_0) {
         holdEyeV = false;
     }
     f32 vFollow = holdEyeV ? chase->field_0x78 : dCam_springK(chase->field_0x78);
+#if PLATFORM_PC
+    if (analogCam && mHdCamHold && chase->field_0x1a == 0 && chase->field_0x1c == 0) {
+        ang4 = analogCamPitch(mViewCache.mDirection.V(), sp134);
+        chase->field_0x50 = ang4.Degree();
+        vFollow = 1.0f;
+    }
+#endif
     mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * vFollow);
 
     f32 fVar55 = globe.R();
@@ -7376,7 +7417,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
             subject->field_0x1d = directionOf(mpPlayerActor) - mViewCache.mDirection.U() > cSAngle::_0;
         } else if (sp13) {
 #if PLATFORM_PC
-            if (Config::enhancements.hd_cam_enabled.value || Config::enhancements.third_person_aim.value) {
+            if (Config::enhancements.stickCameraEnabled() || Config::enhancements.third_person_aim.value) {
                 subject->field_0x1d = directionOf(mpPlayerActor) - mViewCache.mDirection.U() > cSAngle::_0;
             } else
 #endif
@@ -7490,7 +7531,7 @@ bool dCamera_c::subjectCamera(s32 param_0) {
     } else if (mCurMode == 4) {
         mGear = -1;
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value) {
+        if (Config::enhancements.stickCameraEnabled()) {
             mCStickYState = 0;
         } else
 #endif
@@ -9709,6 +9750,18 @@ bool dCamera_c::rideCamera(s32 param_0) {
     f32 sp164 = 8.0f;
     var_f31 *= wk->field_0x80;
     f32 sp160 = 0.05f;
+#if PLATFORM_PC
+    const bool analogCam = Config::enhancements.analog_cam_enabled.value && !mCamParam.Flag(param_0, 0x40);
+    const f32 stickY = mPadInfo.mCStick.mLastPosY;
+    if (analogCam && (fabsf(sp174) > analogCamDeadzone || fabsf(stickY) > analogCamDeadzone)) {
+        wk->field_0x90 = 1;
+    }
+    if (analogCam && wk->field_0x90 != 0) {
+        sp11C.Val(mViewCache.mDirection.U() + cSAngle(analogCamYawStep(sp174)));
+        wk->field_0x80 = 0.0f;
+        sp0B = true;
+    } else
+#endif
     if (!mCamParam.Flag(param_0, 0x40) && (fabsf(sp174) > sp160 || wk->field_0x90 != 0)) {
         cSAngle sp8C = mViewCache.mDirection.U() + (cSAngle)(sp164 * dCamMath::rationalBezierRatio(sp174, 0.5f) * DELTA_TIME);
         var_f31 = fabsf(sp174) - sp160;
@@ -9767,6 +9820,12 @@ bool dCamera_c::rideCamera(s32 param_0) {
     sp260.V(sp260.V() + (sp258.V() - sp260.V()) * dCam_springK(sp15C));
 
     cSAngle sp10C = mViewCache.mDirection.V() + (sp260.V() - mViewCache.mDirection.V()) * dCam_springK(wk->field_0x7c);
+#if PLATFORM_PC
+    if (analogCam) {
+        cSAngle heldPitch = analogCamPitch(mViewCache.mDirection.V(), stickY);
+        sp10C = heldPitch + (sp10C - mViewCache.mDirection.V()) * wk->field_0x80;
+    }
+#endif
     if (sp10C < LatMin) {
         sp10C.Val(LatMin);
     } else {

@@ -309,6 +309,10 @@ const std::vector<MenuItem>& rootItems() {
                     .description = "Free right-stick camera like the HD release",
                     .boolPtr = &Config::enhancements.hd_cam_enabled.value}},
                 MenuOption{{
+                    .label = "Analog Camera",
+                    .description = "Orbit freely around Link with the right stick, replaces the HD camera movement",
+                    .boolPtr = &Config::enhancements.analog_cam_enabled.value}},
+                MenuOption{{
                     .label = "Third-Person Aiming",
                     .description = "Aim items over Link's shoulder",
                     .boolPtr = &Config::enhancements.third_person_aim.value}},
@@ -333,6 +337,24 @@ const std::vector<MenuItem>& rootItems() {
                     .sliderMax = 3.0f,
                     .sliderStep = 0.25f,
                     .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "Analog Camera Speed X",
+                    .description = "Horizontal analog camera speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.25f,
+                    .sliderMax = 3.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.analog_cam_sensitivity_x.value,
+                    .unit = OptionUnit::Times}},
+                MenuOption{{
+                    .label = "Analog Camera Speed Y",
+                    .description = "Vertical analog camera speed",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.25f,
+                    .sliderMax = 3.0f,
+                    .sliderStep = 0.25f,
+                    .fvaluePtr = &Config::enhancements.analog_cam_sensitivity_y.value,
                     .unit = OptionUnit::Times}},
                 MenuOption{{
                     .label = "Invert Camera X",
