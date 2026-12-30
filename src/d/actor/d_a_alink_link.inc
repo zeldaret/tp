@@ -138,13 +138,25 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 var_f31 /= dComIfGp_getCameraZoomScale(field_0x317c);
             }
 
-            shape_angle.y = shape_angle.y + (var_f31 * cM_ssin(mStickAngle));
 #if PLATFORM_PC
+            f32 aim_yaw = var_f31 * cM_ssin(mStickAngle);
+            f32 aim_pitch = var_f31 * cM_scos(mStickAngle);
+            if (Config::input.invert_x_aiming) {
+                aim_yaw = -aim_yaw;
+            }
+            if (Config::input.invert_y_aiming) {
+                aim_pitch = -aim_pitch;
+            }
+            shape_angle.y = shape_angle.y + aim_yaw;
             if (tp_aim) {
-                sp8 = mBodyAngle.x - (var_f31 * cM_scos(mStickAngle));
-            } else
-#endif
+                sp8 = mBodyAngle.x - aim_pitch;
+            } else {
+                sp8 = mBodyAngle.x + aim_pitch;
+            }
+#else
+            shape_angle.y = shape_angle.y + (var_f31 * cM_ssin(mStickAngle));
             sp8 = mBodyAngle.x + (var_f31 * cM_scos(mStickAngle));
+#endif
 
             if (checkNotItemSinkLimit() && sp8 > 0 && sp8 > mBodyAngle.x) {
                 sp8 = mBodyAngle.x;
