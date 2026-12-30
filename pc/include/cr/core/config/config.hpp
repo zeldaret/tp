@@ -244,7 +244,7 @@ struct DisplayConfig {
     ConfigEntry<bool>  blos_patched       = CONFIG_ENTRY_BOOLEAN("blos_patched");
     ConfigEntry<bool>  scale_menus        = CONFIG_ENTRY_BOOLEAN("scale_menus");
     ConfigEntry<int>   aspect_ratio       = configEntry("aspect_ratio", (int)AspectRatio::DYNAMIC);
-    ConfigEntry<bool>  frame_interpolation = configEntry("frame_interpolation", true);
+    ConfigEntry<bool>  delta_time         = configEntry("delta_time", true);
     ConfigEntry<float> turbo_speed        = configEntry("turbo_speed", 2.0f);
     ConfigEntry<int>   shadow_quality     = configEntry("shadow_quality", 1);
 
@@ -261,7 +261,7 @@ struct DisplayConfig {
             blos_patched,
             vsync,
             scale_menus,
-            frame_interpolation,
+            delta_time,
             turbo_speed,
             shadow_quality
         );

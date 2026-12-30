@@ -6,6 +6,7 @@ namespace cr::vdt {
 
 constexpr int MAX_SIM_RATE = 120;
 
+bool exceedsNativeRate(int fps);
 int simRateForFPS(float fps);
 void setSimRate(int rate);
 void requestSimRate(int rate);

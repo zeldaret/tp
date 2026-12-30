@@ -410,11 +410,13 @@ namespace {
 }
 
 void run(int argc, char *argv[], std::unique_ptr<cr::platform::IPlatform> &platform) {
-    const bool interpolate = Config::display.frame_interpolation.value;
-    cr::vdt::setSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
-    cr::vdt::setEnabled(interpolate);
+    const int limit = Config::display.fps_limit.value;
+    const bool interpolate = cr::vdt::exceedsNativeRate(limit);
+    const bool deltaTime = interpolate && Config::display.delta_time.value;
+    cr::vdt::setSimRate(deltaTime ? cr::vdt::simRateForFPS(limit) : 30);
+    cr::vdt::setEnabled(deltaTime);
     cr::interp::setEnabled(interpolate);
-    cr::core::FramePacer pacer(*platform, interpolate ? Config::display.fps_limit.value : 30);
+    cr::core::FramePacer pacer(*platform, interpolate ? limit : 30);
     runFrames(argc, argv, *platform, pacer);
 
     cr::mod::shutdown();

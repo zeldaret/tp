@@ -59,14 +59,12 @@ void applyRenderScale(float) {
 }
 
 void applySimRate(float) {
-    const bool interpolate = Config::display.frame_interpolation.value;
-    cr::vdt::requestSimRate(interpolate ? cr::vdt::simRateForFPS(Config::display.fps_limit.value) : 30);
-    cr::vdt::setEnabled(interpolate);
-}
-
-void applyFrameInterpolation(float value) {
-    cr::interp::setEnabled(Config::display.frame_interpolation.value);
-    applySimRate(value);
+    const int limit = Config::display.fps_limit.value;
+    const bool interpolate = cr::vdt::exceedsNativeRate(limit);
+    const bool deltaTime = interpolate && Config::display.delta_time.value;
+    cr::interp::setEnabled(interpolate);
+    cr::vdt::requestSimRate(deltaTime ? cr::vdt::simRateForFPS(limit) : 30);
+    cr::vdt::setEnabled(deltaTime);
 }
 
 void applyShadowQuality(float) {
@@ -187,7 +185,7 @@ const std::vector<MenuItem>& rootItems() {
                     .onChange = applyAspectRatio}},
                 MenuOption{{
                     .label = "FPS Limit",
-                    .description = "Maximum frame rate while frame interpolation is on",
+                    .description = "Maximum frame rate.",
                     .type = OptionType::Cycle,
                     .choices = {"30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS", "Unlimited"},
                     .rawValues = {30, 60, 90, 120, 144, 165, 240, 0},
@@ -199,10 +197,10 @@ const std::vector<MenuItem>& rootItems() {
                     .boolPtr = &Config::display.vsync.value,
                     .onChange = applyVSync}},
                 MenuOption{{
-                    .label = "Frame Interpolation",
-                    .description = "Render smooth frames between the game's 30 FPS updates",
-                    .boolPtr = &Config::display.frame_interpolation.value,
-                    .onChange = applyFrameInterpolation}},
+                    .label = "Delta Time",
+                    .description = "Update game logic faster than 30 Ticks, increases responsiveness but makes some speedrun tricks not work.",
+                    .boolPtr = &Config::display.delta_time.value,
+                    .onChange = applySimRate}},
                 MenuOption{{
                     .label = "Shadow Quality",
                     .description = "Resolution of real-time shadows",

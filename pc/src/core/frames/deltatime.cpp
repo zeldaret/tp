@@ -64,6 +64,10 @@ void resetAdaptation() {
 
 namespace cr::vdt {
 
+bool exceedsNativeRate(int fps) {
+    return fps <= 0 || fps > LADDER[0];
+}
+
 int simRateForFPS(float fps) {
     if (fps <= 0.0f) {
         return LADDER[LADDER_SIZE - 1];
