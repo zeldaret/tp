@@ -67,6 +67,20 @@ void daAlink_c::setSlingModel() {
     field_0x2f94 = 103;
 }
 
+#if PLATFORM_PC
+cXyz daAlink_c::getBowArrowPos(s16 i_angleX, s16 i_angleY) {
+    static const Vec localPos = {3.45f, 45.32f, -7.0f};
+
+    mDoMtx_stack_c::transS(field_0x3834);
+    concatMagneBootMtx();
+    mDoMtx_stack_c::ZXYrotM(i_angleX, i_angleY, 0);
+
+    cXyz arrowPos;
+    mDoMtx_stack_c::multVec(&localPos, &arrowPos);
+    return arrowPos;
+}
+#endif
+
 cXyz* daAlink_c::checkBowCameraArrowPosP(s16* o_angleX, s16* o_angleY) {
     if (!checkBowAnime() || mEquipItem == dItemNo_PACHINKO_e) {
         return NULL;
@@ -83,12 +97,16 @@ cXyz* daAlink_c::checkBowCameraArrowPosP(s16* o_angleX, s16* o_angleY) {
 
     angle_y += mBodyAngle.y;
 
+#if PLATFORM_PC
+    mHeldItemRootPos = getBowArrowPos(mBodyAngle.x, angle_y);
+#else
     mDoMtx_stack_c::transS(field_0x3834);
     concatMagneBootMtx();
     mDoMtx_stack_c::ZXYrotM(mBodyAngle.x, angle_y, 0);
 
     static const Vec localPos = {3.45f, 45.32f, -7.0f};
     mDoMtx_stack_c::multVec(&localPos, &mHeldItemRootPos);
+#endif
 
     *o_angleX = mBodyAngle.x;
     *o_angleY = angle_y;

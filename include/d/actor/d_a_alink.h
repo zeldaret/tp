@@ -2049,6 +2049,12 @@ public:
     bool checkThirdPersonAim();
     bool checkHookshotHang();
     void setThirdPersonAimAngles();
+    bool checkThirdPersonBowAim();
+    void findThirdPersonAimTarget();
+    f32 getThirdPersonAimRange();
+    cXyz getThirdPersonAimStart();
+    cXyz getBowArrowPos(s16 i_angleX, s16 i_angleY);
+    f32 mThirdPersonAimDepth;
     bool mThirdPersonAimPrev;
     bool mHoldRollBlocked;
     int mHookHangAutoLook;
