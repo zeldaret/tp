@@ -50,6 +50,7 @@ namespace cr::settings {
             addInput(out, "gyro_invert_x", in.gyro_invert_x);
             addInput(out, "gyro_invert_y", in.gyro_invert_y);
             addInput(out, "background_input", in.background_input);
+            addInput(out, "rumble", in.rumble);
             addInput(out, "invert_x", in.invert_x);
             addInput(out, "invert_y", in.invert_y);
             addInput(out, "invert_x_camera", in.invert_x_camera);

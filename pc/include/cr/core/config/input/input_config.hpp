@@ -19,6 +19,7 @@ struct InputConfig {
     bool  gyro_invert_x      = false;
     bool  gyro_invert_y      = false;
     bool  background_input   = false;
+    bool  rumble             = true;
     bool  virtual_notches    = false;
     float virtual_notch_intensity = 1.0f;
 

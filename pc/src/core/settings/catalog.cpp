@@ -111,6 +111,11 @@ void applyInput(float) {
 
 std::vector<MenuItem> controllerOptions() {
     std::vector<MenuItem> options;
+    options.push_back(MenuOption{{
+        .label = "Rumble",
+        .description = "Let the game vibrate your controller",
+        .boolPtr = &Config::input.rumble,
+        .onChange = applyInput}});
 #ifndef __SWITCH__
     options.push_back(MenuOption{{
         .label = "Background Input",
