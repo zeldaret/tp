@@ -41,6 +41,8 @@ namespace cr::assets {
     bool installWithDialogs(const std::string& disc_location);
 
     const std::string& failureReason();
+
+    std::string findUnusableBootFile();
 }
 
 namespace cr::boot::assets {

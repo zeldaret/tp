@@ -16,6 +16,7 @@
 #include "gcesfa/progress.hpp"
 #include "gcesfa/search/search.hpp"
 
+#include <dolphin/dvd.h>
 #include <siphon.h>
 
 #ifdef __SWITCH__
@@ -35,6 +36,7 @@ extern "C" {
 #include <chrono>
 #include <system_error>
 #include <thread>
+#include <vector>
 
 CR_FILENAME_LOGGER();
 
@@ -768,6 +770,55 @@ cr::assets::InstallError installFrom(const std::string& isoPath, const cr::asset
     writeSwapSchema(extractRoot);
     return InstallError::None;
 }
+}
+
+namespace {
+constexpr u32 kSoundArchiveSignature = 0x41415F3C;
+constexpr u32 kArchiveSignature = 0x52415243;
+
+struct BootFile {
+    std::string path;
+    u32 signature;
+};
+
+std::vector<std::string> messageFolders() {
+    if (cr::game::IsRegionJpn()) {
+        return {"Msgjp"};
+    }
+    if (cr::game::IsRegionPal()) {
+        return {"Msguk", "Msgde", "Msgfr", "Msgsp", "Msgit"};
+    }
+    return {"Msgus"};
+}
+
+bool isUsable(const BootFile& file) {
+    DVDFileInfo info{};
+    if (!DVDOpen(file.path.c_str(), &info)) {
+        return false;
+    }
+
+    u32 signature = 0;
+    const s32 bytesRead = DVDReadPrio(&info, &signature, sizeof(signature), 0, 2);
+    DVDClose(&info);
+    return bytesRead == static_cast<s32>(sizeof(signature)) && signature == file.signature;
+}
+}
+
+std::string cr::assets::findUnusableBootFile() {
+    std::vector<BootFile> bootFiles = {
+        {"/Audiores/Z2Sound.baa", kSoundArchiveSignature},
+        {"/Audiores/Seqs/Z2SoundSeqs.arc", kArchiveSignature},
+    };
+    for (const std::string& folder : messageFolders()) {
+        bootFiles.push_back({"/res/" + folder + "/bmgres.arc", kArchiveSignature});
+    }
+
+    for (const BootFile& file : bootFiles) {
+        if (!isUsable(file)) {
+            return file.path;
+        }
+    }
+    return {};
 }
 
 const std::string& cr::assets::failureReason() {
