@@ -26,11 +26,11 @@ Courage Reborn is a native, cross-platform port of *The Legend of Zelda: Twiligh
 
 It is built on these parts:
 
-- **Rainfall** - GameCube/Wii compatibility layer: rendering (GX), audio, input, saves and video playback
+- **[Rainfall](https://github.com/Linifadomra/rainfall)** - GameCube/Wii compatibility layer: rendering (GX), audio, input, saves and video playback
 - **[Siphon](https://github.com/Linifadomra/Siphon)** - Reads the disc image
-- **gcesfa** - Converts the game's big-endian assets for modern hardware
+- **[gcesfa](https://github.com/Linifadomra/gcesfa)** - Converts the game's big-endian assets for modern hardware
 - **[Petrichor](https://github.com/Linifadomra/Petrichor)** and **[Augment](https://github.com/Linifadomra/Augment)** - Mod loader and runtime hooks
-- **creact** - The menus
+- **[creact](https://github.com/getcreact/Creact)** - The menus
 
 ---
 
