@@ -4976,18 +4976,22 @@ int daAlink_c::create() {
         }
 
         setArcName(checkWolf());
+#if PLATFORM_PC
+        if (dComIfG_resLoad(&mPhaseReq, mArcName) != cPhs_COMPLEATE_e) {
+#else
         setOriginalHeap(&mpArcHeap, 0xA2800);
         if (dComIfG_resLoad(&mPhaseReq, mArcName, mpArcHeap) != cPhs_COMPLEATE_e) {
+#endif
             return cPhs_INIT_e;
         }
 
         setShieldArcName();
 #if PLATFORM_PC
-        setOriginalHeap(&mpShieldArcHeap, 0x40000);
+        if (dComIfG_resLoad(&mShieldPhaseReq, mShieldArcName) != cPhs_COMPLEATE_e) {
 #else
         setOriginalHeap(&mpShieldArcHeap, 0x7000);
-#endif
         if (dComIfG_resLoad(&mShieldPhaseReq, mShieldArcName, mpShieldArcHeap) != cPhs_COMPLEATE_e) {
+#endif
             return cPhs_INIT_e;
         }
         

@@ -76,7 +76,9 @@ int daAlink_c::loadModelDVD() {
             if (!checkNoResetFlg2(FLG2_UNK_280000)) {
                 dComIfG_resDelete(&mPhaseReq, mArcName);
                 cPhs_Reset(&mPhaseReq);
+#if !PLATFORM_PC
                 mpArcHeap->freeAll();
+#endif
 
                 if (mProcID == PROC_METAMORPHOSE || mProcID == PROC_METAMORPHOSE_ONLY) {
                     setArcName(!checkWolf());
@@ -89,7 +91,11 @@ int daAlink_c::loadModelDVD() {
                 mClothesChangeWaitTimer = 0;
                 changeLink(1);
             } else {
+#if PLATFORM_PC
+                int phase_state = dComIfG_resLoad(&mPhaseReq, mArcName);
+#else
                 int phase_state = dComIfG_resLoad(&mPhaseReq, mArcName, mpArcHeap);
+#endif
                 if (phase_state == cPhs_COMPLEATE_e) {
                     mClothesChangeWaitTimer = 0;
 
@@ -130,10 +136,16 @@ int daAlink_c::loadShieldModelDVD() {
             mShieldModel = NULL;
             dComIfG_resDelete(&mShieldPhaseReq, mShieldArcName);
             cPhs_Reset(&mShieldPhaseReq);
+#if !PLATFORM_PC
             mpShieldArcHeap->freeAll();
+#endif
             setShieldArcName();
         } else if (mShieldChangeWaitTimer == 1) {
+#if PLATFORM_PC
+            int phase_state = dComIfG_resLoad(&mShieldPhaseReq, mShieldArcName);
+#else
             int phase_state = dComIfG_resLoad(&mShieldPhaseReq, mShieldArcName, mpShieldArcHeap);
+#endif
             if (phase_state == cPhs_COMPLEATE_e) {
                 mShieldChangeWaitTimer = 0;
                 setShieldModel();
