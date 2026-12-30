@@ -2,6 +2,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/platform.hpp"
 #include "rainfall/input/local_source.hpp"
+#include "rainfall/input/rumble.h"
 
 #include <rainfall/input/backend/input_backend.h>
 #ifndef __SWITCH__
@@ -81,6 +82,7 @@ void InputConfig::parseSection(inih::INIReader& r) {
     deadzone_right     = r.Get<float>(header, "deadzone_right",    std::move(float(deadzone_right)));
     mouse_sensitivity  = r.Get<float>(header, "mouse_sensitivity", std::move(float(mouse_sensitivity)));
     background_input   = r.Get<bool> (header, "background_input",  std::move(bool(background_input)));
+    rumble             = r.Get<bool> (header, "rumble",            std::move(bool(rumble)));
     virtual_notches    = r.Get<bool> (header, "virtual_notches",   std::move(bool(virtual_notches)));
     virtual_notch_intensity = r.Get<float>(header, "virtual_notch_intensity", std::move(float(virtual_notch_intensity)));
 
@@ -117,6 +119,7 @@ void InputConfig::parseSection(inih::INIReader& r) {
 
 void InputConfig::writeSection(inih::INIReader& r) {
     r.InsertEntry(header, "background_input",  background_input);
+    r.InsertEntry(header, "rumble",            rumble);
     r.InsertEntry(header, "virtual_notches",   virtual_notches);
     r.InsertEntry(header, "virtual_notch_intensity", virtual_notch_intensity);
     r.InsertEntry(header, "deadzone_left",     deadzone_left);
@@ -150,6 +153,7 @@ void InputConfig::writeSection(inih::INIReader& r) {
 
 void InputConfig::resetDefaults() {
     background_input = false;
+    rumble = true;
     virtual_notches = false;
     virtual_notch_intensity = 1.0f;
     cr::input::platform::resetDefaults(bindings);
@@ -159,6 +163,8 @@ void InputConfig::registerWithRainfall() const {
 #ifndef __SWITCH__
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background_input ? "1" : "0");
 #endif
+
+    pcRumbleSetStrength(rumble ? 1.0f : 0.0f);
 
     for (int ch = 0; ch < rainfall::input::kMaxGamepads; ch++) {
         rainfall::pad::LocalSource* src = rainfall::pad::getLocalSource(ch);
