@@ -50,6 +50,13 @@ export enum EBugZone {
   Send = "send",
 }
 
+export type TCrashMod = {
+  id: string;
+  name: string;
+  starting: boolean;
+  canTurnOff: boolean;
+};
+
 export type TCrashInfo = {
   summary: string;
   exception: string;
@@ -60,6 +67,7 @@ export type TCrashInfo = {
   details: string;
   logSize: number;
   dumpSize: number;
+  mod: TCrashMod | null;
 };
 
 export type TReportState = {
@@ -104,6 +112,7 @@ export type TReportActions = {
   retry: () => void;
   reset: () => void;
   restart: () => void;
+  turnOffMod: () => void;
   close: () => void;
   openFolder: () => void;
 };
@@ -143,6 +152,10 @@ export type TCrashCheck = {
 export type TReportButton = {
   label: string;
   onPress: () => void;
+};
+
+export type TCrashLink = TReportButton & {
+  quiet: boolean;
 };
 
 export type TBugCategory = {

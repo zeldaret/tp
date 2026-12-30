@@ -162,6 +162,23 @@ namespace cr::platform::impl {
                 si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_INTEL ? "x86" : "other");
     }
 
+    static void writeModuleOffset(FILE* log, DWORD64 address) {
+        HMODULE module = nullptr;
+        const DWORD flags = GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT;
+        if (!GetModuleHandleExW(flags, reinterpret_cast<LPCWSTR>(static_cast<uintptr_t>(address)), &module))
+            return;
+
+        wchar_t modulePath[MAX_PATH] = {};
+        GetModuleFileNameW(module, modulePath, MAX_PATH);
+        const wchar_t* separator = wcsrchr(modulePath, L'\\');
+        const wchar_t* moduleName = separator ? separator + 1 : modulePath;
+
+        char moduleNameUtf8[MAX_PATH * 3] = {};
+        WideCharToMultiByte(CP_UTF8, 0, moduleName, -1, moduleNameUtf8, sizeof(moduleNameUtf8), nullptr, nullptr);
+        fprintf(log, "  %s+0x%llX", moduleNameUtf8,
+                (unsigned long long)(address - reinterpret_cast<uintptr_t>(module)));
+    }
+
     void WriteConfig(FILE* log) {
         FILE* cfg = sCfgPathW[0] ? _wfopen(sCfgPathW, L"r") : nullptr;
         if (!cfg) {
@@ -245,6 +262,7 @@ namespace cr::platform::impl {
             char timeBuf[64];
             ctime_s(timeBuf, sizeof(timeBuf), &now);
             fprintf(log, "Time:    %s", timeBuf);
+            fprintf(log, "Game Base: 0x%llX\n", (unsigned long long)reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
             fprintf(log, "==========================================\n");
 
             DWORD code = ep->ExceptionRecord->ExceptionCode;
@@ -256,6 +274,8 @@ namespace cr::platform::impl {
                 fprintf(log, "Fault:     %s address 0x%016llX\n", op,
                         (unsigned long long)ep->ExceptionRecord->ExceptionInformation[1]);
             }
+            common::FileOutput modOutput(log);
+            crash_handler::writeRunningMod(modOutput);
 
             CONTEXT* ctx = ep->ContextRecord;
             fprintf(log, "\nRegisters:\n");
@@ -283,6 +303,7 @@ namespace cr::platform::impl {
     #endif
 
             fprintf(log, "\nStack Trace:\n");
+            CONTEXT walkedContext = *ctx;
             SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
             HANDLE proc = GetCurrentProcess();
             SymInitialize(proc, NULL, TRUE);
@@ -310,7 +331,7 @@ namespace cr::platform::impl {
 
             for (int i = 0; i < 64; i++) {
                 if (!StackWalk64(machineType, proc, GetCurrentThread(),
-                                 &frame, ctx, NULL,
+                                 &frame, &walkedContext, NULL,
                                  SymFunctionTableAccess64, SymGetModuleBase64, NULL))
                     break;
                 if (frame.AddrPC.Offset == 0) break;
@@ -319,6 +340,7 @@ namespace cr::platform::impl {
                 DWORD   disp   = 0;
                 DWORD64 disp64 = 0;
                 fprintf(log, "  [%02d] 0x%016llX", i, (unsigned long long)addr);
+                writeModuleOffset(log, addr);
                 if (SymFromAddr(proc, addr, &disp64, sym))
                     fprintf(log, "  %s+0x%X", sym->Name, (unsigned)disp64);
                 if (SymGetLineFromAddr64(proc, addr, &disp, &srcLine)) {

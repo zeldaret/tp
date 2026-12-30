@@ -14,6 +14,13 @@ namespace cr::report {
         Failed,
     };
 
+    struct CrashMod {
+        std::string id;
+        std::string name;
+        bool starting = false;
+        bool canTurnOff = false;
+    };
+
     struct Crash {
         std::string id;
         std::string summary;
@@ -27,6 +34,7 @@ namespace cr::report {
         std::string details;
         std::uintmax_t logSize = 0;
         std::uintmax_t dumpSize = 0;
+        std::optional<CrashMod> mod;
     };
 
     struct State {
@@ -70,6 +78,8 @@ namespace cr::report {
     void reset();
 
     void leaveCrash(bool restart);
+
+    void turnOffModAndRestart();
 
     bool crashLeft();
 

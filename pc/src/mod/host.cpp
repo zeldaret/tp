@@ -4,6 +4,7 @@
 #include "cr/core/paths.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/events.hpp"
+#include "cr/mod/running_mod.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -111,10 +112,12 @@ namespace cr::mod {
             }
         }
         pushContext(modId);
+        running::enter(modId);
         events::attach();
     }
 
     void Host::mod_ctx_exit() {
+        running::leave();
         popContext();
     }
 

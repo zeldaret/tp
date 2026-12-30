@@ -29,6 +29,17 @@ namespace cr::ui::bridge {
             return text.empty() ? Json(nullptr) : Json(text);
         }
 
+        Json crashModJson(const std::optional<report::CrashMod> &crashMod) {
+            if (!crashMod)
+                return nullptr;
+            return {
+                {"id", crashMod->id},
+                {"name", crashMod->name},
+                {"starting", crashMod->starting},
+                {"canTurnOff", crashMod->canTurnOff},
+            };
+        }
+
         Json crashJson(const std::optional<report::Crash> &crash) {
             if (!crash)
                 return nullptr;
@@ -45,6 +56,7 @@ namespace cr::ui::bridge {
                 {"details", crash->details},
                 {"logSize", crash->logSize},
                 {"dumpSize", crash->dumpSize},
+                {"mod", crashModJson(crash->mod)},
             };
         }
 
@@ -82,6 +94,7 @@ namespace cr::ui::bridge {
                 on("report/retry", &Report::retry);
                 on("report/reset", &Report::reset);
                 on("report/restart", &Report::restart);
+                on("report/turnOffMod", &Report::turnOffMod);
                 on("report/close", &Report::close);
                 on("report/openFolder", &Report::openReportFolder);
             }
@@ -136,6 +149,11 @@ namespace cr::ui::bridge {
             static void restart(const Json &) {
                 if (phase() == Phase::Crash)
                     report::leaveCrash(true);
+            }
+
+            static void turnOffMod(const Json &) {
+                if (phase() == Phase::Crash)
+                    report::turnOffModAndRestart();
             }
 
             static void close(const Json &) {

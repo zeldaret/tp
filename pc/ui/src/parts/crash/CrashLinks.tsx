@@ -1,10 +1,10 @@
-import type { TCrashLayout, TReportButton } from "@/types/report";
+import type { TCrashLayout, TCrashLink } from "@/types/report";
 import { ReportLink } from "@/parts/report/ReportLink";
 import "./crashLinks.css";
 
 export interface ICrashLinksProps {
   layout: TCrashLayout;
-  links: readonly TReportButton[];
+  links: readonly TCrashLink[];
   focus: number | null;
   onFocus: (index: number) => void;
 }
@@ -18,7 +18,7 @@ export function CrashLinks({ layout, links, focus, onFocus }: ICrashLinksProps) 
           height={layout.linkHeight}
           font={layout.linkFont}
           label={link.label}
-          quiet
+          quiet={link.quiet}
           selected={focus === index}
           onHover={() => onFocus(index)}
           onPress={link.onPress}

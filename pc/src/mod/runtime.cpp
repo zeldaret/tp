@@ -10,6 +10,7 @@
 #include "cr/mod/lua_util.hpp"
 #include "cr/mod/mod_ui.hpp"
 #include "cr/mod/registry.hpp"
+#include "cr/mod/running_mod.hpp"
 #include "cr/mod/module.hpp"
 #include "cr/mod/timers.hpp"
 #include "cr/utility/log.hpp"
@@ -97,6 +98,7 @@ namespace cr::mod {
         }
 
         void rescanDir() {
+            running::StartScope starting;
             callPetrichor("rescan", [] { petrichor_rescan_dir(host(), archiveFormats()); });
         }
 
@@ -137,6 +139,7 @@ namespace cr::mod {
         }
 
         void reloadMod(const std::string &id) {
+            running::StartScope starting;
             releaseMod(id);
             callPetrichor("reload of " + id, [&] { petrichor_reload_mod(id.c_str()); });
         }
@@ -527,7 +530,10 @@ namespace cr::mod {
         registerAugmentModules();
         registerGameModules();
         modui::registerModules();
-        callPetrichor("startup", [] { petrichor_run(host(), archiveFormats()); });
+        callPetrichor("startup", [] {
+            running::StartScope starting;
+            petrichor_run(host(), archiveFormats());
+        });
         events::attach();
         afterRescan();
 
@@ -641,6 +647,13 @@ namespace cr::mod {
         op.id = id;
         op.enabled = enabled;
         enqueue(std::move(op));
+    }
+
+    bool disableBeforeStart(std::string_view id) {
+        if (sInitialized || sShuttingDown)
+            return false;
+        host().configure();
+        return registry::storeDisabled(id);
     }
 
     void requestUninstall(std::string_view id) {

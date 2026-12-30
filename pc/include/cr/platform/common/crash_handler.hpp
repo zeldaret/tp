@@ -59,4 +59,6 @@ namespace cr::platform::common::crash_handler {
     bool reporterEnabled();
 
     void writeReport(Output &output, const CrashSummary &crash);
+
+    void writeRunningMod(Output &output);
 }

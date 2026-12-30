@@ -25,6 +25,8 @@ namespace cr::mod::registry {
 
     bool saveState();
 
+    bool storeDisabled(std::string_view id);
+
     std::vector<std::string> refresh(const std::vector<PetrichorManifest> &manifests);
 
     void sortMods(std::vector<Record> &records);

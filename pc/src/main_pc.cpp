@@ -58,6 +58,9 @@ CR_FILENAME_LOGGER();
 #include "cr/platform/platform_factory.hpp"
 #include "cr/core/service_locator.hpp"
 #if CR_UI_CREACT
+#ifndef __SWITCH__
+#include <SDL3/SDL.h>
+#endif
 #include "cr/platform/common/crash_handler.hpp"
 #include "cr/platform/common/process.hpp"
 #include "cr/report/facts.hpp"
@@ -250,6 +253,13 @@ namespace {
         Config::display.window_mode.value = static_cast<int>(WindowMode::WINDOWED);
     }
 
+    void bringWindowToFront() {
+#ifndef __SWITCH__
+        SDL_SetHint(SDL_HINT_FORCE_RAISEWINDOW, "1");
+        SDL_RaiseWindow(static_cast<SDL_Window *>(rainfall::renderer::getWindow().getNativeHandle()));
+#endif
+    }
+
     int runCrashReporter(const std::string &reportName) {
         cr::platform::common::crash_handler::setReporterEnabled(false);
         Config::setReadOnly();
@@ -276,6 +286,7 @@ namespace {
         rainfall::dev::crashHandlerRemove();
         platform->OnWindowCreated();
         rainfall::renderer::setVSync(true);
+        bringWindowToFront();
 
         runCrashScreen(*platform);
         cr::report::shutdown();

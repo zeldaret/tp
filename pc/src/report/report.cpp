@@ -1,6 +1,7 @@
 #include "cr/report/report.hpp"
 
 #include "cr/core/paths.hpp"
+#include "cr/mod/runtime.hpp"
 #include "cr/platform/common/crash_handler.hpp"
 #include "cr/report/crash_trace.hpp"
 #include "cr/report/facts.hpp"
@@ -122,6 +123,22 @@ namespace cr::report {
                 LOG_WARN("report: could not mark {} as handled", folder.filename().string());
         }
 
+        std::string modName(const Json &report, const std::string &id) {
+            for (const Json &listed: report.value("mods", Json::array())) {
+                if (listed.value("id", "") == id)
+                    return listed.value("name", id);
+            }
+            return id;
+        }
+
+        std::optional<CrashMod> readCrashMod(const Json &report) {
+            const std::string id = report.value("runningModId", "");
+            if (id.empty())
+                return std::nullopt;
+            const bool starting = report.value("runningModStarting", false);
+            return CrashMod{.id = id, .name = modName(report, id), .starting = starting, .canTurnOff = !starting};
+        }
+
         bool loadCrash(const fs::path &folder) {
             Json report = readJson(folder / crash_handler::kReportFile);
             if (!report.is_object())
@@ -130,6 +147,9 @@ namespace cr::report {
             crash_trace::nameFrames(folder);
             report["time"] = formatTime(report.value("timestamp", std::int64_t{0}), "%Y-%m-%dT%H:%M:%S");
             report["settings"] = facts::settings();
+            const std::optional<CrashMod> crashMod = readCrashMod(report);
+            if (crashMod)
+                report["runningModName"] = crashMod->name;
             writeJson(folder / crash_handler::kReportFile, report);
 
             Crash crash;
@@ -145,6 +165,7 @@ namespace cr::report {
             crash.details = crash_trace::details(folder);
             crash.logSize = sizeOf(folder / crash_handler::kLogFile);
             crash.dumpSize = sendableDumpSize(folder);
+            crash.mod = crashMod;
 
             leftCrash = false;
             wantsRestart = false;
@@ -307,6 +328,17 @@ namespace cr::report {
     void leaveCrash(bool restart) {
         leftCrash = true;
         wantsRestart = restart;
+    }
+
+    void turnOffModAndRestart() {
+        const State opened = state();
+        if (opened.phase == Phase::Sending || !opened.crash || !opened.crash->mod || !opened.crash->mod->canTurnOff)
+            return;
+        if (mod::disableBeforeStart(opened.crash->mod->id))
+            return leaveCrash(true);
+
+        LOG_WARN("report: could not turn off {}", opened.crash->mod->id);
+        update([](State &state) { state.crash->mod->canTurnOff = false; });
     }
 
     bool crashLeft() {

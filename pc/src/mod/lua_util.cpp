@@ -1,5 +1,6 @@
 #include "cr/mod/lua_util.hpp"
 
+#include "cr/mod/running_mod.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -356,6 +357,7 @@ namespace cr::mod::lua {
     }
 
     bool protectedCall(lua_State *L, int nargs, int nresults, std::string_view modId, std::string_view what) {
+        running::RunScope running(modId);
         const int handlerIndex = lua_gettop(L) - nargs;
         lua_pushcfunction(L, messageHandler, "messageHandler");
         lua_insert(L, handlerIndex);

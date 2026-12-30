@@ -16,6 +16,7 @@
 #include <string>
 #include <cstring>
 #include <cstdio>
+#include "rainfall/dvd_hook.hpp"
 #include "rainfall/utility/helpers.hpp"
 #include "cr/mod/overrides.hpp"
 
@@ -155,7 +156,9 @@ bool JASAramStream::prepare(s32 param_0, int param_1) {
             PcAstSlot& slot = s_pcAstSlots[this];
             const char* root = DVDGetRoot();
             const char* rel = gamePath[0] == '/' ? gamePath + 1 : gamePath;
-            if (strncmp(rel, "files/", 6) == 0 || strncmp(rel, "files\\", 6) == 0) {
+            if (rainfall::getDvdFileHook() != NULL) {
+                snprintf(slot.path, sizeof(slot.path), "%s", gamePath);
+            } else if (strncmp(rel, "files/", 6) == 0 || strncmp(rel, "files\\", 6) == 0) {
                 snprintf(slot.path, sizeof(slot.path), "%s/%s", root, rel);
             } else {
                 snprintf(slot.path, sizeof(slot.path), "%s/files/%s", root, rel);
