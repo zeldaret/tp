@@ -357,6 +357,7 @@ namespace cr::ui {
             error_ = host_->lastError();
             if (error_.empty())
                 error_ = "creact host failed to initialize";
+            LOG_ERROR("creact UI shaders are read from {}", (config_.engineRoot / "shaders").string().c_str());
             host_.reset();
             router_.reset();
             assets_.reset();
