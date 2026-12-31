@@ -1775,6 +1775,7 @@ int daObjCarry_c::execute() {
                 OS_REPORT("大砲から発射されました！speedF<%f>speed.y<%f>\n", speedF, speed.y);
                 mpCannonActor = NULL;
                 mCannon = true;
+                field_0xd14 = static_cast<u8>(1.0f / DELTA_TIME + 0.5f) - 1;
             }
 
             field_0xdea = 0;
@@ -2127,6 +2128,7 @@ int daObjCarry_c::_delete() {
 
 void daObjCarry_c::crr_pos() {
     if (field_0xd14 != 0) {
+        field_0xd14--;
         mAcch.ClrRoofHit();
         mAcch.ClrWallHit();
         mAcch.ClrGroundLanding();
