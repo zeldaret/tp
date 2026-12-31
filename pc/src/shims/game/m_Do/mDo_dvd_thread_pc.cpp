@@ -162,6 +162,9 @@ static JKRArchive* mountOverrideArchive(const char* path, JKRHeap* heap) {
 }
 
 static JKRArchive* mountGameArchive(const char* path, JKRHeap* heap) {
+    if (!heap)
+        heap = (JKRHeap*)mDoExt_getArchiveHeap();
+
     const std::string customPath = resolveCustomStagePath(path);
     if (!customPath.empty()) {
         if (JKRArchive* archive = mountOverrideArchive(customPath.c_str(), heap))
