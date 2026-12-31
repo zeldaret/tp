@@ -317,6 +317,8 @@ struct TexMtxState {
     std::vector<LightSlotBackup> lightSlotBackups;
     std::vector<LightInfoBackup> lightInfoBackups;
     std::unordered_set<const void*> lightsApplied;
+    std::unordered_set<const void*> lightInfoSaved;
+    std::unordered_set<const void*> texMtxSaved;
 };
 
 struct PaneState {
