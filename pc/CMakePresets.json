@@ -75,7 +75,7 @@
     },
     {
       "name": "clang-x64",
-      "displayName": "Clang / G++ x64 (Ninja, Linux).",
+      "displayName": "Clang / Clang++ x64 (Ninja, Linux).",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build_x64-clang",
       "cacheVariables": {
