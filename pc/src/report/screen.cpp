@@ -7,8 +7,8 @@ CR_FILENAME_LOGGER();
 #include "rainfall/render/rf/renderer.h"
 
 #include <atomic>
+#include <future>
 #include <mutex>
-#include <thread>
 #include <utility>
 
 namespace cr::report::screen {
@@ -20,6 +20,7 @@ namespace cr::report::screen {
         std::atomic<int> changes{0};
         std::atomic<int> captures{0};
         std::atomic<bool> changed{false};
+        std::future<void> encoder;
 
         void replaceImage(std::vector<std::uint8_t> bytes) {
             {
@@ -44,7 +45,7 @@ namespace cr::report::screen {
                 return;
             const std::size_t size = static_cast<std::size_t>(width) * height * 4;
             ui::gameTextures::Image frame{width, height, std::vector<std::uint8_t>(rgba, rgba + size)};
-            std::thread([capture = captures.load(), frame = std::move(frame)] { encode(capture, frame); }).detach();
+            encoder = std::async(std::launch::async, [capture = captures.load(), frame = std::move(frame)] { encode(capture, frame); });
         }
     }
 
