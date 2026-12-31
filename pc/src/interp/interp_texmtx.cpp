@@ -66,10 +66,8 @@ namespace {
     }
 
     void backupTexMtx(State& rState, J3DTexMtx* pTexMtx) {
-        for (const TexMtxBackup& rBackup : rState.tex.backups) {
-            if (rBackup.pTexMtx == pTexMtx) {
-                return;
-            }
+        if (!rState.tex.texMtxSaved.insert(pTexMtx).second) {
+            return;
         }
 
         TexMtxBackup backup;
@@ -404,14 +402,7 @@ void loadSnapshotLights(State& rState, J3DMaterial* pMaterial, const MaterialSna
         }
 
         J3DLightInfo* pInfo = pSnap->getLightInfo();
-        bool saved = false;
-        for (const LightInfoBackup& rBackup : rState.tex.lightInfoBackups) {
-            if (rBackup.pInfo == pInfo) {
-                saved = true;
-                break;
-            }
-        }
-        if (!saved) {
+        if (rState.tex.lightInfoSaved.insert(pInfo).second) {
             rState.tex.lightInfoBackups.push_back({pInfo, *pInfo});
             *pInfo = rSnap.lightInfo[j];
         }
@@ -571,6 +562,7 @@ void restoreTexMtx(State& rState) {
         std::memcpy(&rBackup.pTexMtx->getMtx()[0][0], rBackup.mtx, sizeof(rBackup.mtx));
     }
     rState.tex.backups.clear();
+    rState.tex.texMtxSaved.clear();
 
     for (const InfoBackup& rBackup : rState.tex.infoBackups) {
         rBackup.pInfo->mSRT = rBackup.srt;
@@ -608,6 +600,7 @@ void restoreTexMtx(State& rState) {
         *it->pInfo = it->info;
     }
     rState.tex.lightInfoBackups.clear();
+    rState.tex.lightInfoSaved.clear();
 
     for (auto it = rState.tex.lightSlotBackups.rbegin(); it != rState.tex.lightSlotBackups.rend(); ++it) {
         it->pBlock->setLight(it->slot, it->pLight);
