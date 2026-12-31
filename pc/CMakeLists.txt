@@ -303,6 +303,8 @@ target_compile_options(courage PRIVATE
 target_compile_options(courage PRIVATE
     $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-finline-hint-functions>)
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/inline_helpers.cmake)
+
 if(MSVC)
     target_compile_options(courage PRIVATE
         /permissive
