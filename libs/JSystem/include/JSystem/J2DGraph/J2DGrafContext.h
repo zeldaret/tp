@@ -65,6 +65,9 @@ public:
     /* 0xB0 */ Blend field_0xb0;
     /* 0xB3 */ Blend mLinePart;
     /* 0xB6 */ Blend mBoxPart;
+#if PLATFORM_PC
+    bool mDepthTest2D = false;
+#endif
 };
 
 #endif /* J2DGRAFCONTEXT_H */
