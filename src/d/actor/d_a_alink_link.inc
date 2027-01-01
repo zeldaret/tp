@@ -265,6 +265,23 @@ cXyz daAlink_c::getThirdPersonAimStart() {
     return eyePos;
 }
 
+dBgS_LinChk* daAlink_c::getThirdPersonAimLineCheck() {
+    if (mEquipItem == dItemNo_BOOMERANG_e) {
+        return &mBoomerangLinChk;
+    }
+    if (checkBowAndSlingItem(mEquipItem)) {
+        return &mArrowLinChk;
+    }
+    if (checkHookshotItem(mEquipItem)) {
+        return &mRopeLinChk;
+    }
+    return &mLinkLinChk;
+}
+
+f32 daAlink_c::getThirdPersonLinkDepth(const cXyz& i_eye, const cXyz& i_dir) {
+    return std::max(0.0f, i_dir.inprod(eyePos - i_eye));
+}
+
 void daAlink_c::findThirdPersonAimTarget() {
     mThirdPersonAimDepth = 0.0f;
     if (!checkThirdPersonBowAim()) {
@@ -279,7 +296,8 @@ void daAlink_c::findThirdPersonAimTarget() {
     }
     dir.normalize();
 
-    const f32 linkDepth = std::max(0.0f, dir.inprod(eyePos - eye));
+    const u32 arrowTargetGroup = 0x1A;
+    const f32 linkDepth = getThirdPersonLinkDepth(eye, dir);
     const u32 attackType = mEquipItem == dItemNo_PACHINKO_e ? AT_TYPE_SLINGSHOT : AT_TYPE_ARROW;
     const fopAc_ac_c* horse = dComIfGp_getHorseActor();
     cCcD_CpsAttr aimLine;
@@ -288,7 +306,9 @@ void daAlink_c::findThirdPersonAimTarget() {
     dCcS* collision = dComIfG_Ccsp();
     for (u16 i = 0; i < collision->mObjTgCount; i++) {
         cCcD_Obj* target = collision->mpObjTg[i];
-        if (target == NULL || !target->ChkTgSet() || !(target->GetTgType() & attackType)) {
+        if (target == NULL || !target->ChkTgSet() || !(target->GetTgType() & attackType) ||
+            !(target->GetTgGrp() & arrowTargetGroup))
+        {
             continue;
         }
 
@@ -297,8 +317,9 @@ void daAlink_c::findThirdPersonAimTarget() {
             continue;
         }
 
+        cCcD_ShapeAttr* shape = target->GetShapeAttr();
         cXyz hitPos;
-        if (!aimLine.CrossAtTg(*target->GetShapeAttr(), &hitPos)) {
+        if (shape == NULL || !aimLine.CrossAtTg(*shape, &hitPos)) {
             continue;
         }
 
@@ -319,9 +340,12 @@ void daAlink_c::setThirdPersonAimAngles() {
     dir.normalize();
 
     cXyz far_pos = eye + dir * getThirdPersonAimRange();
+    cXyz line_start = eye + dir * getThirdPersonLinkDepth(eye, dir);
     cXyz target = far_pos;
-    if (commonLineCheck(&eye, &far_pos)) {
-        target = mLinkLinChk.GetCross();
+    dBgS_LinChk* line_check = getThirdPersonAimLineCheck();
+    line_check->Set(&line_start, &far_pos, this);
+    if (dComIfG_Bgsp().LineCross(line_check)) {
+        target = line_check->GetCross();
     }
 
     if (mThirdPersonAimDepth > 0.0f && mThirdPersonAimDepth < (target - eye).abs()) {
