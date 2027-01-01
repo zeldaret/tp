@@ -116,7 +116,7 @@ BOOL daAlink_c::setBodyAngleToCamera() {
             mBodyAngle.x = mThirdPersonLookPitch;
         }
         mThirdPersonAimPrev = tp_aim;
-        const bool hd_cam = Config::enhancements.hd_cam_enabled.value || Config::enhancements.third_person_aim.value;
+        const bool hd_cam = Config::enhancements.stickCameraEnabled() || Config::enhancements.third_person_aim.value;
         const bool hd_center = hd_cam && !tp_aim && mDoCPd_c::getHoldL(PAD_1);
         if (hd_center) {
             sp8 = (s16)((f32)mBodyAngle.x * std::pow(1.0f / 1.4f, DELTA_TIME));
@@ -467,7 +467,7 @@ int daAlink_c::procCoSubjectivity() {
     } else {
         setBodyAngleToCamera();
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value && !checkWolf()) {
+        if (Config::enhancements.stickCameraEnabled() && !checkWolf()) {
             if (mDoCPd_c::getHoldL(PAD_1)) {
                 s16 aim_yaw = shape_angle.y;
                 mMaxSpeed = mpHIO->mNoActAtnMove.m.mMaxSpeed;

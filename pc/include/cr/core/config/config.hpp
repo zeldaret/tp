@@ -149,9 +149,17 @@ struct EnhancementConfig {
     ConfigEntry<float> hd_cam_sensitivity_x = configEntry("hd_cam_sensitivity_x",1.0f);
     ConfigEntry<float> hd_cam_sensitivity_y = configEntry("hd_cam_sensitivity_y",0.5f);
     ConfigEntry<bool> hd_cam_invert_x = configEntry("hd_cam_invert_x", false);
+    ConfigEntry<bool> analog_cam_enabled = CONFIG_ENTRY_BOOLEAN("analog_cam_enabled");
+    ConfigEntry<float> analog_cam_sensitivity_x = configEntry("analog_cam_sensitivity_x",1.0f);
+    ConfigEntry<float> analog_cam_sensitivity_y = configEntry("analog_cam_sensitivity_y",1.0f);
+    ConfigEntry<bool> analog_cam_invert_x = configEntry("analog_cam_invert_x", false);
 
     /* GAMEPLAY */
     ConfigEntry<bool> disable_lament_battle_music = CONFIG_ENTRY_BOOLEAN("disable_lament_battle_music");
+
+    bool stickCameraEnabled() const {
+        return hd_cam_enabled.value || analog_cam_enabled.value;
+    }
 
     auto entries() {
         return std::tie(
@@ -218,6 +226,10 @@ struct EnhancementConfig {
             hd_cam_sensitivity_x,
             hd_cam_sensitivity_y,
             hd_cam_invert_x,
+            analog_cam_enabled,
+            analog_cam_sensitivity_x,
+            analog_cam_sensitivity_y,
+            analog_cam_invert_x,
 
             /* GAMEPLAY */
             disable_lament_battle_music
