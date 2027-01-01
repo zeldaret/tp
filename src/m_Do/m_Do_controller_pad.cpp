@@ -28,7 +28,7 @@ void mDoCPd_c::create() {
     #endif
 
 #if PLATFORM_PC
-    if (false)
+    if (false) {
 #else
     if (DEBUG || mDoMain::developmentMode != 0) {
 #endif
