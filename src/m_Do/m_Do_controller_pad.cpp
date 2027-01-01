@@ -27,7 +27,11 @@ void mDoCPd_c::create() {
     m_gamePad[0] = JKR_NEW JUTGamePad(JUTGamePad::EPort1);
     #endif
 
+#if PLATFORM_PC
+    if (false) {
+#else
     if (DEBUG || mDoMain::developmentMode != 0) {
+#endif
         #if PLATFORM_WII
         m_gamePad[0] = JKR_NEW JUTGamePad(JUTGamePad::EPort1);
         #endif
