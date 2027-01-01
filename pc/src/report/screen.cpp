@@ -33,8 +33,6 @@ namespace cr::report::screen {
 
         void encode(int capture, const ui::gameTextures::Image &frame) {
             ui::gameTextures::Image smaller = ui::gameTextures::shrink(frame, maxWidth);
-            for (std::size_t index = 3; index < smaller.rgba.size(); index += 4)
-                smaller.rgba[index] = 0xFF;
             std::vector<std::uint8_t> bytes = ui::gameTextures::encodePng(smaller);
             if (capture == captures)
                 replaceImage(std::move(bytes));
