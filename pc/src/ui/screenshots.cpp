@@ -136,9 +136,6 @@ namespace cr::ui::screenshots {
         }
 
         void writeScreenshot(gameTextures::Image image) {
-            for (size_t index = 3; index < image.rgba.size(); index += 4)
-                image.rgba[index] = 0xFF;
-
             std::error_code ec;
             std::filesystem::create_directories(thumbFolder(), ec);
 
