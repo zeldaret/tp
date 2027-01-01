@@ -263,7 +263,13 @@ void daArrow_c::arrowShooting() {
     if (mArrowType == ARROW_TYPE_SLING) {
         current.angle.x = -link->getBodyAngleX();
         current.angle.y = link->shape_angle.y + link->getBodyAngleY();
+#if PLATFORM_PC
+    } else if (dComIfGp_checkPlayerStatus0(0, 0x200000) || fopAcM_GetParam(this) == 2 ||
+               (mArrowType != ARROW_TYPE_LIGHT && link->checkThirdPersonBowAim()))
+    {
+#else
     } else if (dComIfGp_checkPlayerStatus0(0, 0x200000) || fopAcM_GetParam(this) == 2)  {
+#endif
         cXyz* pos = link->checkBowCameraArrowPosP(&shape_angle.x, &shape_angle.y);
         if (pos != NULL) {
             current.pos = *pos;

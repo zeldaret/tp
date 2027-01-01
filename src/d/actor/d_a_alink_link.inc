@@ -252,6 +252,96 @@ bool daAlink_c::checkThirdPersonAim() {
            dComIfGp_checkPlayerStatus0(0, 0x5040) && !dComIfGp_checkPlayerStatus0(0, 0x202000);
 }
 
+bool daAlink_c::checkThirdPersonBowAim() {
+    return checkThirdPersonAim() && checkBowAndSlingItem(mEquipItem) && mSight.getDrawFlg();
+}
+
+f32 daAlink_c::getThirdPersonAimRange() {
+    f32 range = 2500.0f;
+    if (checkBowAndSlingItem(mEquipItem)) {
+        f32 flyDistance;
+        f32 flySpeed;
+        getArrowFlyData(&flyDistance, &flySpeed, FALSE);
+        range = std::max(range, flyDistance);
+    }
+    return range;
+}
+
+cXyz daAlink_c::getThirdPersonAimStart() {
+    if (mEquipItem == dItemNo_PACHINKO_e) {
+        return mHeldItemRootPos;
+    }
+    if (checkBowItem(mEquipItem)) {
+        return getBowArrowPos(mBodyAngle.x, shape_angle.y);
+    }
+    return eyePos;
+}
+
+dBgS_LinChk* daAlink_c::getThirdPersonAimLineCheck() {
+    if (mEquipItem == dItemNo_BOOMERANG_e) {
+        return &mBoomerangLinChk;
+    }
+    if (checkBowAndSlingItem(mEquipItem)) {
+        return &mArrowLinChk;
+    }
+    if (checkHookshotItem(mEquipItem)) {
+        return &mRopeLinChk;
+    }
+    return &mLinkLinChk;
+}
+
+f32 daAlink_c::getThirdPersonLinkDepth(const cXyz& i_eye, const cXyz& i_dir) {
+    return std::max(0.0f, i_dir.inprod(eyePos - i_eye));
+}
+
+void daAlink_c::findThirdPersonAimTarget() {
+    mThirdPersonAimDepth = 0.0f;
+    if (!checkThirdPersonBowAim()) {
+        return;
+    }
+
+    dCamera_c* camera = dCam_getBody();
+    cXyz eye = camera->Eye();
+    cXyz dir = camera->Center() - eye;
+    if (dir.abs() < 1.0f) {
+        return;
+    }
+    dir.normalize();
+
+    const u32 arrowTargetGroup = 0x1A;
+    const f32 linkDepth = getThirdPersonLinkDepth(eye, dir);
+    const u32 attackType = mEquipItem == dItemNo_PACHINKO_e ? AT_TYPE_SLINGSHOT : AT_TYPE_ARROW;
+    const fopAc_ac_c* horse = dComIfGp_getHorseActor();
+    cCcD_CpsAttr aimLine;
+    aimLine.Set(eye + dir * linkDepth, eye + dir * getThirdPersonAimRange(), 5.0f);
+
+    dCcS* collision = dComIfG_Ccsp();
+    for (u16 i = 0; i < collision->mObjTgCount; i++) {
+        cCcD_Obj* target = collision->mpObjTg[i];
+        if (target == NULL || !target->ChkTgSet() || !(target->GetTgType() & attackType) ||
+            !(target->GetTgGrp() & arrowTargetGroup))
+        {
+            continue;
+        }
+
+        fopAc_ac_c* actor = target->GetAc();
+        if (actor == NULL || actor == this || actor == horse || fopAcM_GetName(actor) == fpcNm_ARROW_e) {
+            continue;
+        }
+
+        cCcD_ShapeAttr* shape = target->GetShapeAttr();
+        cXyz hitPos;
+        if (shape == NULL || !aimLine.CrossAtTg(*shape, &hitPos)) {
+            continue;
+        }
+
+        const f32 depth = dir.inprod(hitPos - eye);
+        if (depth > linkDepth && (mThirdPersonAimDepth == 0.0f || depth < mThirdPersonAimDepth)) {
+            mThirdPersonAimDepth = depth;
+        }
+    }
+}
+
 void daAlink_c::setThirdPersonAimAngles() {
     dCamera_c* camera = dCam_getBody();
     cXyz eye = camera->Eye();
@@ -261,13 +351,20 @@ void daAlink_c::setThirdPersonAimAngles() {
     }
     dir.normalize();
 
-    cXyz far_pos = eye + dir * 2500.0f;
+    cXyz far_pos = eye + dir * getThirdPersonAimRange();
+    cXyz line_start = eye + dir * getThirdPersonLinkDepth(eye, dir);
     cXyz target = far_pos;
-    if (commonLineCheck(&eye, &far_pos)) {
-        target = mLinkLinChk.GetCross();
+    dBgS_LinChk* line_check = getThirdPersonAimLineCheck();
+    line_check->Set(&line_start, &far_pos, this);
+    if (dComIfG_Bgsp().LineCross(line_check)) {
+        target = line_check->GetCross();
     }
 
-    cXyz to_target = target - eyePos;
+    if (mThirdPersonAimDepth > 0.0f && mThirdPersonAimDepth < (target - eye).abs()) {
+        target = eye + dir * mThirdPersonAimDepth;
+    }
+
+    cXyz to_target = target - getThirdPersonAimStart();
     multVecMagneBootInvMtx(&to_target);
     f32 horizontal = JMAFastSqrt(to_target.x * to_target.x + to_target.z * to_target.z);
     if (horizontal > 1.0f || fabsf(to_target.y) > 1.0f) {

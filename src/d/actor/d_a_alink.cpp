@@ -4186,6 +4186,7 @@ int daAlink_c::createHeap() {
     mHookHangAutoLook = 0;
     mThirdPersonLookYaw = 0;
     mThirdPersonLookPitch = 0;
+    mThirdPersonAimDepth = 0.0f;
 #endif
     if (!mSight.create()) {
         return 0;

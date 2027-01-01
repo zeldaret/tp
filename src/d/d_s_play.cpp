@@ -560,6 +560,11 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
     dStage_DebugDisp();
     #endif
 
+#if PLATFORM_PC
+    if (daAlink_c* link = daAlink_getAlinkActorClass()) {
+        link->findThirdPersonAimTarget();
+    }
+#endif
     dComIfG_Ccsp()->Move();
     dComIfG_Bgsp().ClrMoveFlag();
 
