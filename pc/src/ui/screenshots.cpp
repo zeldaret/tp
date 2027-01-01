@@ -12,9 +12,9 @@ CR_FILENAME_LOGGER();
 #include <cstdio>
 #include <ctime>
 #include <fstream>
+#include <future>
 #include <mutex>
 #include <system_error>
-#include <thread>
 #include <utility>
 
 namespace cr::ui::screenshots {
@@ -27,6 +27,7 @@ namespace cr::ui::screenshots {
         std::atomic<std::uint32_t> changes{0};
         std::mutex savedMutex;
         std::vector<std::string> savedFiles;
+        std::future<void> writer;
 
         std::filesystem::path toPath(std::string_view text) {
             return std::filesystem::path(std::u8string(text.begin(), text.end()));
@@ -244,7 +245,7 @@ namespace cr::ui::screenshots {
         if (width <= 0 || height <= 0 || rgba.size() < static_cast<size_t>(width) * height * 4)
             return;
 
-        std::thread(writeScreenshot, gameTextures::Image{width, height, std::move(rgba)}).detach();
+        writer = std::async(std::launch::async, writeScreenshot, gameTextures::Image{width, height, std::move(rgba)});
     }
 
     std::uint32_t revision() {

@@ -3,8 +3,8 @@
 #include "cr/core/config/config.hpp"
 #include "cr/platform/common/sdl.hpp"
 
+#include <future>
 #include <mutex>
-#include <thread>
 
 namespace cr::ui::setup {
     namespace {
@@ -59,6 +59,8 @@ namespace cr::ui::setup {
             sState.error = error;
             sState.revision++;
         }
+
+        std::future<void> sInstaller;
     } // namespace
 
     void begin() {
@@ -126,7 +128,7 @@ namespace cr::ui::setup {
             sState.revision++;
         }
 
-        std::thread(runInstall, path).detach();
+        sInstaller = std::async(std::launch::async, runInstall, path);
     }
 
     void finish() {
