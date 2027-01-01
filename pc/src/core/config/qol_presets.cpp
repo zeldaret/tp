@@ -15,6 +15,7 @@ namespace cr::config {
                 enhancements.analog_cam_enabled,
                 enhancements.analog_cam_sensitivity_x,
                 enhancements.analog_cam_sensitivity_y,
+                enhancements.analog_cam_invert_x,
                 enhancements.mirror_mode
             );
         }

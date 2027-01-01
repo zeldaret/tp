@@ -3669,11 +3669,19 @@ static constexpr f32 analogCamDegreesPerTick = 5.0f;
 static constexpr f32 analogCamMinPitch = -20.0f;
 static constexpr f32 analogCamMaxPitch = 75.0f;
 
+static f32 analogCamYawScale() {
+    if (!Config::enhancements.analog_cam_enabled.value) {
+        return 1.0f;
+    }
+    const f32 direction = Config::enhancements.analog_cam_invert_x.value ? 1.0f : -1.0f;
+    return direction * Config::enhancements.analog_cam_sensitivity_x.value;
+}
+
 static f32 analogCamYawStep(f32 i_stickX) {
     if (std::fabs(i_stickX) <= analogCamDeadzone) {
         return 0.0f;
     }
-    return -i_stickX * analogCamDegreesPerTick * Config::enhancements.analog_cam_sensitivity_x.value * DELTA_TIME;
+    return i_stickX * analogCamDegreesPerTick * analogCamYawScale() * DELTA_TIME;
 }
 
 static cSAngle analogCamPitch(cSAngle i_pitch, f32 i_stickY) {
@@ -4881,7 +4889,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
             chase->field_0x93 = true;
             chase->field_0x9a = ang3;
         }
-        if (hdCam || analogCam) {
+        if ((hdCam || analogCam) && !mHoldLockL) {
             mHdCamHold = true;
         }
 #endif
@@ -5546,7 +5554,11 @@ bool dCamera_c::lockonCamera(s32 param_0) {
 
     bool bVar3 = false;
     if (std::fabsf(sp158) > 0.05f) {
+#if PLATFORM_PC
+        cSAngle ang = globe2.U() + cSAngle(dCamMath::rationalBezierRatio(sp158, 0.5f) * 7.5f * DELTA_TIME * analogCamYawScale());
+#else
         cSAngle ang = globe2.U() + cSAngle(dCamMath::rationalBezierRatio(sp158, 0.5f) * 7.5f * DELTA_TIME);
+#endif
         sp15C = std::fabsf(sp158) - 0.05f;
         lockon->field_0x42 = ang;
         lockon->field_0x4c = 0.0f;
@@ -7875,7 +7887,11 @@ bool dCamera_c::magneCamera(s32 param_0) {
     if (mCurMode == 1) {
         stack_238 = sp54.Inv();
     } else if (std::fabs(cstick_x) > 0.05f) {
+#if PLATFORM_PC
+        stack_238 = magne->field_0x1c.U() + cSAngle(dCamMath::rationalBezierRatio(cstick_x, 0.5f) * 10.0f * DELTA_TIME * analogCamYawScale());
+#else
         stack_238 = magne->field_0x1c.U() + cSAngle(dCamMath::rationalBezierRatio(cstick_x, 0.5f) * 10.0f);
+#endif
     } else {
         cSAngle stack_23c = sp54.Inv() - stack_230.U();
         f32 sin = stack_23c.Sin();
@@ -8329,7 +8345,11 @@ bool dCamera_c::towerCamera(s32 param_0) {
     cSAngle sp104 = stack_454 + (stack_454 - stack_458) * sp188;
 
     if (!mCamParam.Flag(param_0, 0x40) && std::fabs(sp18C) > sp184) {
+#if PLATFORM_PC
+        cSAngle sp100 = mViewCache.mDirection.U() + cSAngle(dCamMath::rationalBezierRatio(sp18C, 0.5f) * sp180 * analogCamYawScale());
+#else
         cSAngle sp100 = mViewCache.mDirection.U() + cSAngle(dCamMath::rationalBezierRatio(sp18C, 0.5f) * sp180);
+#endif
         f32 sp17C = std::fabs(sp18C) - sp184;
         sp108.Val(mViewCache.mDirection.U() + (sp100 - mViewCache.mDirection.U()) * sp17C);
         tower->field_0x6a = true;

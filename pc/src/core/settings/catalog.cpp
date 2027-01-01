@@ -339,6 +339,10 @@ const std::vector<MenuItem>& rootItems() {
                     .fvaluePtr = &Config::enhancements.hd_cam_sensitivity_y.value,
                     .unit = OptionUnit::Times}},
                 MenuOption{{
+                    .label = "Invert Analog Camera X",
+                    .description = "Flip the horizontal analog camera direction",
+                    .boolPtr = &Config::enhancements.analog_cam_invert_x.value}},
+                MenuOption{{
                     .label = "Analog Camera Speed X",
                     .description = "Horizontal analog camera speed",
                     .type = OptionType::Slider,
